@@ -34,14 +34,16 @@ public class ScuttlerGolemRenderer extends MobRenderer<ScuttlerGolem, ScuttlerGo
 	public static final Identifier GLOW = BubbasWorldTweaks.id("textures/entity/scuttler_golem/scuttler_golem_glow.png");
 	private static final BlockDisplayContext CARGO_CONTEXT = BlockDisplayContext.create();
 	private static final BlockState BARREL = Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP);
-	/** Scale of the carried barrel, and how deep (blocks) it goes when fully sunk. */
-	private static final float CARGO_SCALE = 0.625F;
-	private static final double SINK_DEPTH = 1.4;
+	/** Size of the whole creature (model units to world), and how deep (blocks) it goes when fully sunk. */
+	public static final float BODY_SCALE = 1.25F;
+	private static final double SINK_DEPTH = 1.9;
+	/** Size of the carried barrel in blocks (test hook: comparison shots change it). */
+	public static float cargoScale = 1.0F;
 
 	private final BlockModelResolver blockModelResolver;
 
 	public ScuttlerGolemRenderer(EntityRendererProvider.Context context) {
-		super(context, new ScuttlerGolemModel(context.bakeLayer(LAYER)), 0.5F);
+		super(context, new ScuttlerGolemModel(context.bakeLayer(LAYER)), 0.75F * BODY_SCALE);
 		this.blockModelResolver = context.getBlockModelResolver();
 		this.addLayer(new GlowLayer(this));
 		this.addLayer(new CargoLayer(this));
@@ -82,6 +84,11 @@ public class ScuttlerGolemRenderer extends MobRenderer<ScuttlerGolem, ScuttlerGo
 	}
 
 	@Override
+	protected void scale(ScuttlerGolemRenderState state, PoseStack poseStack) {
+		poseStack.scale(BODY_SCALE, BODY_SCALE, BODY_SCALE);
+	}
+
+	@Override
 	protected float getShadowRadius(ScuttlerGolemRenderState state) {
 		return super.getShadowRadius(state) * (1.0F - state.sunk);
 	}
@@ -117,7 +124,8 @@ public class ScuttlerGolemRenderer extends MobRenderer<ScuttlerGolem, ScuttlerGo
 			model.root().translateAndRotate(poseStack);
 			model.body.translateAndRotate(poseStack);
 			model.cargo.translateAndRotate(poseStack);
-			poseStack.scale(-CARGO_SCALE, -CARGO_SCALE, CARGO_SCALE);
+			float scale = cargoScale / BODY_SCALE;
+			poseStack.scale(-scale, -scale, scale);
 			poseStack.translate(-0.5F, 0.0F, -0.5F);
 			state.cargo.submit(poseStack, collector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
 			poseStack.popPose();
