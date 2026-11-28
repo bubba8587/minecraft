@@ -3,6 +3,7 @@ package io.github.bubba8587.bubbas_world_tweaks.test;
 
 import java.util.stream.Stream;
 
+import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import io.github.bubba8587.bubbas_world_tweaks.golem.AmethystGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.AmethystGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.GolemSong;
@@ -127,18 +128,20 @@ public class AmethystGolemClientGameTest implements FabricClientGameTest {
 		server.runCommand("setblock %d %d %d minecraft:jukebox".formatted(x, y - 1, z));
 		context.waitTicks(5);
 		int[] tune = {4, 12, 20, 9, 16, 24, 7, 14, 22, 11};
+		int[] notes = new int[tune.length * 3];
+		for (int i = 0; i < notes.length; i++) {
+			notes[i] = GolemSong.pack(i * NOTE_SPACING, tune[i % tune.length]);
+		}
+		GolemSong testSong = new GolemSong(notes);
+		long startTick = (6000L / testSong.period(WorldTweaksTuning.GOLEM_BEAT_TICKS) + 1) * testSong.period(WorldTweaksTuning.GOLEM_BEAT_TICKS);
 		server.runOnServer(s -> {
 			AmethystGolem golem = golem(s);
-			int[] song = new int[tune.length * 3];
-			for (int i = 0; i < song.length; i++) {
-				song[i] = GolemSong.pack(i * NOTE_SPACING, tune[i % tune.length]);
-			}
-			golem.setSong(new GolemSong(song));
+			golem.setSong(testSong);
 			if (!golem.claimJukebox(s.overworld())) {
 				throw new AssertionError("golem could not claim the jukebox under it");
 			}
 		});
-		server.runCommand("time set 5990");
+		server.runCommand("time set " + (startTick - 10));
 		server.runCommand("gamerule advance_time true");
 		context.waitTicks(30);
 		if (!context.computeOnClient(mc -> clientGolems(mc).anyMatch(AmethystGolem::isSinging))) {
@@ -158,7 +161,7 @@ public class AmethystGolemClientGameTest implements FabricClientGameTest {
 
 		// Song over, the next beat far off: it waits on the jukebox
 		server.runOnServer(s -> golem(s).setSong(golem(s).song()));
-		server.runCommand("time set 6200");
+		server.runCommand("time set " + (startTick + testSong.period(WorldTweaksTuning.GOLEM_BEAT_TICKS) - 50));
 		context.waitTicks(20);
 		if (!context.computeOnClient(mc -> clientGolems(mc).anyMatch(g -> g.isWaiting() && !g.isSinging()))) {
 			throw new AssertionError("golem between songs is not waiting for the beat");
