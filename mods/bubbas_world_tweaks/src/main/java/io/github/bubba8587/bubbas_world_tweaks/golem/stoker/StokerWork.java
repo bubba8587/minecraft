@@ -137,6 +137,9 @@ public final class StokerWork {
 		if (task == null) {
 			task = loadFurnace(level, site, golem.lastInput());
 		}
+		if (task == null) {
+			task = emptyAnyOutput(site);
+		}
 		return task;
 	}
 
@@ -175,6 +178,17 @@ public final class StokerWork {
 			ItemStack left = f.getItem(SLOT_FUEL);
 			if (!left.isEmpty() && !left.has(DataComponents.COOKING_FUEL) && chestFor(site, left) != null) {
 				return new Task(Step.TAKE_OUTPUT, furnace.pos, SLOT_FUEL, left.getItem(), left.getCount(), null);
+			}
+		}
+		return null;
+	}
+
+	/** With nothing else to do, any finished output goes to a chest, even short of a batch. */
+	private static @Nullable Task emptyAnyOutput(Site site) {
+		for (Furnace furnace : site.furnaces) {
+			ItemStack out = furnace.entity.getItem(SLOT_RESULT);
+			if (!out.isEmpty() && chestFor(site, out) != null) {
+				return new Task(Step.TAKE_OUTPUT, furnace.pos, SLOT_RESULT, out.getItem(), out.getCount(), null);
 			}
 		}
 		return null;

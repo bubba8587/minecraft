@@ -40,11 +40,12 @@ A **Stoker Golem** is a walking blackstone furnace that keeps the furnaces, smok
   - **Logs are always cooked into charcoal, never burned.**
   - It only fuels a furnace that has something to cook, and only about as much fuel as that batch needs.
 - **Output:** finished items go into a chest that already holds that item, otherwise any chest with room. Empty buckets left over from lava fuel are put away too.
-  - While a furnace is still cooking, it waits until 8 items are ready before emptying it.
+  - While a furnace is still cooking and it has other work, it waits until 8 items are ready before emptying it; when it has nothing else to do, it empties any finished items.
   - Experience stays in the furnace for the next player who takes from it.
 - It carries up to 16 items at a time and opens chest lids while it works them.
 - To keep something out of the loop, pull it out of the chest with a hopper.
 - A chest or furnace it can't reach is skipped for a while.
+- It stays within a few blocks of the furnace it last worked (or where it was built) instead of wandering off.
 
 ## Appearance
 

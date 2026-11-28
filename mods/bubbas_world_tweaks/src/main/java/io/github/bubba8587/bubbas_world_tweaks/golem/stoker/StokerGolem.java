@@ -30,6 +30,7 @@ import net.minecraft.world.entity.ai.behavior.TransportItemsBetweenContainers;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
@@ -107,7 +108,8 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new StokeGoal());
-		this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
+		this.goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 0.8));
+		this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6));
 		this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
 		this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 	}
@@ -193,6 +195,9 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 				this.level().addParticle(ParticleTypes.SMOKE, this.getX() + back.x, this.getY() + 1.4, this.getZ() + back.z, 0.0, 0.04, 0.0);
 			}
 		} else if (this.level() instanceof ServerLevel level && this.isAlive()) {
+			if (!this.hasHome()) {
+				this.setHomeTo(this.blockPosition(), WorldTweaksTuning.STOKER_HOME_RADIUS);
+			}
 			boolean lit = level.getGameTime() < this.litUntil;
 			if (lit != this.isLit()) {
 				this.entityData.set(DATA_LIT, lit);
@@ -341,6 +346,7 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 					if (!taken.isEmpty()) {
 						this.hold(taken);
 						this.kindle(level);
+						this.settleAt(task.pos());
 						this.playSound(SoundEvents.COPPER_GOLEM_ITEM_GET);
 						next = StokerWork.store(StokerWork.scan(level, this, pos -> this.unreachable(level, pos)), taken);
 						replan = next == null;
@@ -359,6 +365,7 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 						}
 						this.loads++;
 						this.kindle(level);
+						this.settleAt(task.pos());
 						level.playSound(null, task.pos(), SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 1.0F);
 						level.sendParticles(ParticleTypes.FLAME, task.pos().getX() + 0.5, task.pos().getY() + 0.6, task.pos().getZ() + 0.5, 4, 0.25,
 								0.15, 0.25, 0.01);
@@ -381,6 +388,13 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 		this.setTask(next);
 		if (replan) {
 			this.planWork(level);
+		}
+	}
+
+	/** Its home moves to the furnace it just worked, unless leashed. */
+	private void settleAt(BlockPos furnace) {
+		if (!this.isLeashed()) {
+			this.setHomeTo(furnace.immutable(), WorldTweaksTuning.STOKER_HOME_RADIUS);
 		}
 	}
 

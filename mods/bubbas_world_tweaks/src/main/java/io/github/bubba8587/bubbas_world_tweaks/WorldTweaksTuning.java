@@ -100,4 +100,6 @@ public final class WorldTweaksTuning {
 	public static final int STOKER_TRIP_TICKS = 600;
 	/** How many cooking steps it follows to spot an item that cooks back into itself. */
 	public static final int STOKER_CHAIN_DEPTH = 8;
+	/** How far it strays from the furnace it last worked (or where it was built). */
+	public static final int STOKER_HOME_RADIUS = 6;
 }

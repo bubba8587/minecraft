@@ -56,7 +56,7 @@ public class StokerGolemModel extends EntityModel<StokerGolemRenderState> implem
 		// Furnace door, hinged at its bottom edge
 		body.addOrReplaceChild("belly",
 				CubeListBuilder.create().texOffs(44, 0).addBox(-4.0F, -5.0F, -1.0F, 8.0F, 5.0F, 1.0F),
-				PartPose.offset(0.0F, -1.0F, -5.0F));
+				PartPose.offset(0.0F, -1.0F, -5.1F));
 
 		// Short arms with block hands
 		body.addOrReplaceChild("right_arm",

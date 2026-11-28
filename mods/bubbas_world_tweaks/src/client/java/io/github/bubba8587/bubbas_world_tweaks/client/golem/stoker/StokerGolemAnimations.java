@@ -18,6 +18,10 @@ public final class StokerGolemAnimations {
 	/** Furnace door lying open. */
 	private static final float DOOR_OPEN = 1.4F;
 
+	/** Walk strength per unit of walk speed and step rate per unit of walk position (the copper golem's 2.5 and 0.8 s cycle). */
+	private static final float WALK_SCALE = 2.5F;
+	private static final float WALK_RATE = 0.754F;
+
 	private StokerGolemAnimations() {
 	}
 
@@ -26,7 +30,7 @@ public final class StokerGolemAnimations {
 		float t = state.ageInTicks;
 		model.head.xRot = state.xRot * DEG * 0.5F;
 		model.head.yRot = state.yRot * DEG;
-		float speed = Math.min(state.walkAnimationSpeed, 1.0F);
+		float speed = Math.min(state.walkAnimationSpeed * WALK_SCALE, 1.0F);
 		walk(model, state.walkAnimationPos, speed, state.carrying);
 		idle(model, t, state.glow);
 		if (state.carrying) {
@@ -42,14 +46,18 @@ public final class StokerGolemAnimations {
 
 	/** Heavy, short steps; arms swing unless they carry. */
 	private static void walk(StokerGolemModel model, float pos, float speed, boolean carrying) {
-		float swing = Mth.cos(pos * 0.6662F) * 0.9F * speed;
-		model.rightLeg.xRot = swing;
-		model.leftLeg.xRot = -swing;
+		float phase = pos * WALK_RATE;
+		float swing = Mth.cos(phase) * speed;
+		float sway = Mth.sin(phase) * speed;
+		model.rightLeg.xRot = swing * 0.95F;
+		model.leftLeg.xRot = -swing * 0.95F;
 		if (!carrying) {
-			model.rightArm.xRot = -swing * 0.6F;
-			model.leftArm.xRot = swing * 0.6F;
+			model.rightArm.xRot = -swing * 1.1F;
+			model.leftArm.xRot = swing * 1.1F;
 		}
-		model.body.zRot = Mth.sin(pos * 0.6662F) * 0.06F * speed;
+		model.body.yRot = swing * 0.18F;
+		model.body.zRot = sway * 0.12F;
+		model.head.zRot = -sway * 0.12F;
 	}
 
 	/** A slow breath; a lit golem's breath is a touch deeper. */
