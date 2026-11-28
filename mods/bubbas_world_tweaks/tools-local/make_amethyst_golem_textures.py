@@ -511,40 +511,60 @@ def paint(s):
 	return cv.img
 
 
-# Spawn egg: amethyst egg, crystal cluster crown, golem face, amethyst feet
+# Spawn egg: 26.x-style amethyst egg, the golem's crystal crown breaking the top, a hint of its eyes
 EGG_GRID = [
 	"........c.......",
-	".......hK.......",
-	".......hKS......",
-	"....c..tKS..c...",
-	"....hq.qKS.hS...",
-	".....tKqKSKS....",
-	".....oSSSSSo....",
-	"....ohhglllo....",
-	"...ohLlllllao...",
-	"...oLWPaaPWso...",
-	"...olWPaaPWso...",
-	"...olanaanaso...",
-	"...oaaannasso...",
-	"....oaaaasso....",
-	"....bboooobb....",
-	"....bb....bb....",
+	"...c...hp...c...",
+	"...hK..hKS.KSk..",
+	"....hKkhKSKSk...",
+	".....oKhKSSo....",
+	"....o3H5443O....",
+	"...o3H544332O...",
+	"...o34H43432O...",
+	"..o3433343221O..",
+	"..o33EP33PE21O..",
+	"..o2343332311O..",
+	"..o23433221d1O..",
+	"...o232211d1O...",
+	"....O21d1d1O....",
+	".....OOOOOO.....",
+	"................",
 ]
 EGG_PAL = {
-	"o": CRY[0], "L": CRY[3], "l": CRY[3], "a": CRY[3], "s": CRY[2],
-	"t": CRY[5], "c": CREAM, "h": ICE, "g": CRY[5], "K": CRY[4], "q": CRY[3], "S": CRY[1],
-	"W": EYE_WHITE, "P": PUPIL, "w": GLINT, "e": EYE, "m": (46, 26, 82), "n": (70, 43, 125), "b": CRY[1],
+	"o": CRY[0], "O": (70, 43, 125), "d": CRY[0],
+	"1": CRY[1], "2": CRY[2], "3": CRY[3], "4": CRY[4], "5": CRY[5], "H": ICE,
+	"c": CREAM, "h": ICE, "p": CRY[5], "K": CRY[4], "S": CRY[2], "k": CRY[0],
+	"E": EYE_WHITE, "P": PUPIL, "w": GLINT, "e": EYE,
 }
-EGG_MAT = {"L": "ame", "l": "ame", "a": "ame", "s": "ame", "t": "cry", "c": "cry", "K": "cry", "q": "cry", "S": "cry"}
+EGG_MAT = {ch: "ame" for ch in "d12345H"} | {ch: "cry" for ch in "chpKSk"}
+# 32x crown drawn at 32x (the 16x crown's diagonals don't scale): (row, first x, pixels)
+EGG_CROWN32 = [
+	(0, 16, "cc"),
+	(1, 15, "hcpS"),
+	(2, 14, "hpKKSk"), (3, 14, "hpKKSk"), (4, 14, "hKKKSk"), (5, 14, "hKKLSk"), (6, 14, "hKKLSk"),
+	(7, 14, "hKLLSk"), (8, 14, "KKLLSk"), (9, 14, "KLLSSk"),
+	(2, 6, "cc"), (3, 6, "hcp"), (4, 7, "hhKk"), (5, 7, "hpKk"), (6, 8, "hKKk"), (7, 8, "hKLk"),
+	(8, 9, "KKLk"), (9, 10, "KLSk"),
+	(2, 24, "cp"), (3, 23, "pKS"), (4, 22, "hKSk"), (5, 22, "KKSk"), (6, 21, "hKSk"), (7, 21, "KLSk"),
+	(8, 20, "KLSk"), (9, 20, "LSSk"),
+]
 
 
 def egg(s):
 	grid = EGG_GRID
 	if DARK_EYES:
-		grid = [r.replace("LWPaaPWs", "Lweaawes").replace("lWPaaPWs", "leeaaees") for r in EGG_GRID]
+		grid = [r.replace("EP", "we").replace("PE", "ew") for r in EGG_GRID]
 	if s == 1:
 		return pixelart.render(grid, EGG_PAL)
-	return pixelart.render32(grid, EGG_PAL, material=EGG_MAT, outline="o", cf=True, grain=("ame",), seed=4)
+	img = pixelart.render32(grid, EGG_PAL, material=EGG_MAT, outline="oO", cf=True, grain=("ame",), seed=4, bevel=0)
+	for y in range(8):
+		for x in range(32):
+			img.putpixel((x, y), (0, 0, 0, 0))
+	pal = dict(EGG_PAL, L=CRY[3])
+	for y, x0, row in EGG_CROWN32:
+		for i, ch in enumerate(row):
+			img.putpixel((x0 + i, y), pixelart.rgba(pal[ch]))
+	return img
 
 
 def save(img, root, rel):
