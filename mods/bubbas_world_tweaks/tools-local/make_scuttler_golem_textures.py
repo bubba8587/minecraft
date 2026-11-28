@@ -153,20 +153,24 @@ def solid(c):
 
 # (name, u, v, w, h, d) per cube, as in ScuttlerGolemModel.createBodyLayer()
 BOXES = [
-	("shell", 0, 0, 20, 6, 19),
-	("belly", 0, 25, 16, 2, 15),
-	("lip_fb", 78, 0, 20, 1, 1),
-	("lip_side", 78, 2, 1, 1, 17),
-	("head", 0, 42, 12, 7, 5),
-	("jaw", 34, 42, 10, 2, 3),
-	("mandible", 34, 47, 1, 2, 1),
-	("rib", 62, 24, 2, 5, 2),
-	("rib_tip", 70, 24, 1, 4, 2),
-	("back_tip", 76, 24, 2, 4, 1),
-	("thigh", 62, 33, 6, 3, 3),
-	("shin", 80, 33, 2, 11, 2),
-	("ant_a", 88, 33, 4, 5, 0),
-	("ant_b", 96, 33, 0, 5, 4),
+	("shell", 0, 0, 18, 3, 18),
+	("belly", 0, 21, 14, 2, 12),
+	("lip_front", 72, 0, 18, 1, 1),
+	("lip_back", 72, 2, 18, 1, 1),
+	("lip_left", 72, 4, 1, 1, 16),
+	("lip_right", 52, 21, 1, 1, 16),
+	("head", 86, 21, 10, 5, 5),
+	("mandible", 110, 0, 1, 2, 3),
+	("rib_low", 106, 5, 2, 4, 2),
+	("rib_up", 114, 5, 1, 3, 2),
+	("brib_low", 106, 11, 2, 4, 2),
+	("brib_up", 114, 11, 2, 3, 1),
+	("leg", 0, 35, 3, 5, 3),
+	("ant_a", 22, 35, 4, 4, 0),
+	("ant_b", 30, 35, 0, 4, 4),
+	("tip_a", 40, 35, 4, 4, 0),
+	("tip_b", 48, 35, 0, 4, 4),
+	("gaster", 0, 45, 8, 4, 6),
 ]
 
 
@@ -174,16 +178,7 @@ def up(rows):
 	return pixelart.upscale_grid(rows)
 
 
-def overlay(grid, stamp, x0, y0, keep="."):
-	g = [list(r) for r in grid]
-	for y, row in enumerate(stamp):
-		for x, ch in enumerate(row):
-			if ch not in keep:
-				g[y0 + y][x0 + x] = ch
-	return ["".join(r) for r in g]
-
-
-def grid_face(g16, g32, pal, s, glow=None, glowchars="EG", mirror=False):
+def grid_face(g16, g32, pal, s, glow=None, glowchars="E", mirror=False):
 	"""A hand-drawn grid on a face; mirror for the far side of a flat plane, so both sides line up pixel for pixel."""
 	rows = g16 if s == 1 else g32
 
@@ -197,223 +192,222 @@ def grid_face(g16, g32, pal, s, glow=None, glowchars="EG", mirror=False):
 	return fn
 
 
-# Face plate (12x7): teal brow, two big sensor eyes, a sensor nub, a dark shrieker mouth with bone teeth
+# Head front (10x5): two sensor eyes, a teal brow, a dark shrieker mouth between the bone mandibles
 # d dark sculk, D darker, t deep teal, T teal, E cyan eye, G eye mid, g eye rim, b bone, B pale bone, m mouth
 FACE16 = [
-	"TtTtTttTtTtT",
-	"dEEGddddGEEd",
-	"dEEGddddGEEd",
-	"dGGgdttdgGGd",
-	"ddDdtTTtdDdd",
-	"dDbmmmmmmbDd",
-	"DdDbmbbmbDdD",
+	"tTtTttTtTt",
+	"dEGddddGEd",
+	"dGgdttdgGd",
+	"ddDbmmbDdd",
+	"dDdbmmbdDd",
 ]
 EYE32 = [
 	".gggg.",
 	"gEEEGg",
-	"gEEEGg",
 	"gEEGGg",
+	"gEGGGg",
 	"gGGGgg",
 	".gggg.",
 ]
 MOUTH32 = [
-	"..bbbbbbbbbbbb..",
-	".bmmmmmmmmmmmmb.",
-	"bBmmmmmmmmmmmmBb",
-	"DbBmmBbmmbBmmBbD",
+	".bbmmbb.",
+	"bmmmmmmb",
+	"bmmmmmmb",
+	".BbmmbB.",
 ]
-FACE32 = overlay(overlay(overlay(up(FACE16), EYE32, 1, 2), EYE32, 17, 2), MOUTH32, 4, 10)
+
+
+def face32():
+	"""The 16x face doubled, then the eyes and mouth redrawn round at 32x."""
+	g = [list(row) for row in up(FACE16)]
+	for x0 in (1, 13):
+		for y, row in enumerate(EYE32):
+			for x, ch in enumerate(row):
+				if ch != ".":
+					g[2 + y][x0 + x] = ch
+	for y, row in enumerate(MOUTH32):
+		for x, ch in enumerate(row):
+			if ch != ".":
+				g[6 + y][6 + x] = ch
+			elif g[6 + y][6 + x] in "bm":
+				g[6 + y][6 + x] = "d"
+	return ["".join(r) for r in g]
+
+
+FACE32 = face32()
 FACE_PAL = {
 	"d": SK[2], "D": SK[1], "t": SK[4], "T": SK[6], "E": CYAN, "G": GL[5], "g": GL[3],
 	"b": BN[3], "B": BN[4], "m": SK[0],
 }
-JAW16 = [
-	"BbBbBbBbBb",
-	"bbbbbbbbbb",
-]
-JAW32 = [
-	"BBbBBbBBbBBbBBbBBbBB",
-	"BbbBbbBbbBbbBbbBbbBb",
-	"bbbbbbbbbbbbbbbbbbbb",
-	"aabbaabbaabbaabbaabb",
-]
-JAW_PAL = {"b": BN[3], "B": BN[5], "a": BN[2]}
 
-# Feeler (crossed planes, 4x5 per face): a sensor tendril stalk with a glowing tip
+# Elbowed feelers (crossed planes, 4x4 per face per segment): a dark tendril stalk, then a club with a glowing tip
 ANT16 = [
-	"..E.",
-	".EG.",
-	".Gc.",
+	".cb.",
 	".ca.",
+	".ab.",
 	".aa.",
 ]
 ANT32 = [
+	"..ccb...",
+	"..cca...",
+	"..cca...",
+	"..caa...",
+	"..caab..",
+	"..aab...",
+	"..aab...",
+	"..aaa...",
+]
+TIP16 = [
+	"..E.",
+	".EG.",
+	".Gc.",
+	".cc.",
+]
+TIP32 = [
 	"....EE..",
-	"...EEE..",
-	"..EEG...",
+	"...EEEG.",
+	"..EEGG..",
 	"..EGG...",
 	"..GGc...",
 	"..Gcc...",
-	"..cca...",
-	"..caab..",
-	"..aab...",
-	"..aaa...",
+	"..ccb...",
+	"..ccb...",
 ]
 ANT_PAL = {"a": GL[0], "b": GL[1], "c": GL[2], "G": GL[4], "E": CYAN}
 
 
 def paint(s):
-	"""The Scuttler: a chunky sculk carapace wider than its barrel, face jutting out in front, bone pincers and ribs."""
+	"""The Scuttler, a sculk ant: low carapace with a bone lip and ribs gripping the barrel, a low head with bone mandibles and
+	elbowed feelers, a little gaster behind and three pairs of stubby legs."""
 	cv = Canvas(s)
 	glow = set()
 	F = {name: faces(u, v, w, h, d) for name, u, v, w, h, d in BOXES}
 
-	# Shell: tray on top (a darker socket where the barrel sits, glowing pores), sculk sides with a teal top edge and a
-	# skirt of catalyst-bone plates along the bottom
+	# Shell: tray floor on top (seen without a barrel), sculk sides with a teal top edge
 	sh = F["shell"]
-	rim = sculk(s, 1, 0.05, 1, glow)
-	socket = sculk(s, -1, 0.10, 2, glow)
-
-	def tray(x, y, Wd, Ht, X, Y):
-		tx, ty = x // s, y // s
-		if 4 <= tx < 16 and 3 <= ty < 16:
-			if tx in (4, 15) or ty in (3, 15):
-				return SK[0]
-			return socket(x, y, Wd, Ht, X, Y)
-		return rim(x, y, Wd, Ht, X, Y)
-	cv.face(sh["top"], tray)
-	cv.face(sh["bottom"], sculk(s, -1, 0.0, 3))
+	cv.face(sh["top"], sculk(s, 0, 0.06, 1, glow))
+	cv.face(sh["bottom"], sculk(s, -1, 0.0, 2))
 	for side in ("front", "back", "left", "right"):
-		base = sculk(s, 1 if side in ("left", "right") else 0, 0.07, 4, glow)
+		base = sculk(s, 1 if side in ("left", "right") else 0, 0.07, 3, glow)
 
-		def skirt(x, y, Wd, Ht, X, Y, base=base):
-			fx, fy = (x + 0.5) / s, (y + 0.5) / s
-			if fy < 1:
+		def edged(x, y, Wd, Ht, X, Y, base=base):
+			if y < s:
 				return SK[6] if (X // s + (X % 2 if s == 2 else 0)) % 3 else SK[5]
-			lx = fx % 5.0
-			arc = 4.2 - 1.6 * (1 - ((lx - 2.5) / 2.5) ** 2)
-			if fy >= arc:
-				if lx < 0.5 or lx > 4.5:
-					return BN[0]
-				i = 4 if fy < arc + 0.5 * (1 if s == 1 else 1.5) else 3
-				if fy > 5.5:
-					i = 2
-				g = h01(X // 2 + (Y % 2), Y, 5) if s == 2 else h01(X, Y, 6)
-				if g > 0.88:
-					i += 1
-				elif g < 0.12:
-					i -= 1
-				return BN[max(0, min(5, i))]
-			if fy >= arc - 0.5 * (2 if s == 1 else 1):
+			if y >= Ht - s:
 				return SK[1]
 			return base(x, y, Wd, Ht, X, Y)
-		cv.face(sh[side], skirt)
+		cv.face(sh[side], edged)
 
 	for side, rect in F["belly"].items():
-		cv.face(rect, sculk(s, -1, 0.03, 7))
+		cv.face(rect, sculk(s, -1, 0.03, 4))
 
 	# Bone lip round the tray
-	for name in ("lip_fb", "lip_side"):
+	for name in ("lip_front", "lip_back", "lip_left", "lip_right"):
 		for side, rect in F[name].items():
 			if side == "top":
-				cv.face(rect, bone(s, 5, 0, 0, 8))
+				cv.face(rect, bone(s, 5, 0, 0, 6))
 			elif side == "bottom":
 				cv.face(rect, solid(BN[0]))
 			else:
+				cv.face(rect, bone(s, 4, 0, 0, 6))
+
+	# Ribs: bone rising from the lip, paler toward the tip
+	for name in ("rib_low", "brib_low"):
+		for side, rect in F[name].items():
+			if side == "top":
 				cv.face(rect, bone(s, 4, 0, 0, 8))
-
-	# Head: face plate in front, sculk round it with a teal crown
-	hd = F["head"]
-	cv.face(hd["front"], grid_face(FACE16, FACE32, FACE_PAL, s, glow))
-	cv.face(hd["top"], sculk(s, 2, 0.10, 12, glow))
-	cv.face(hd["bottom"], sculk(s, -1, 0.0, 13))
-	cv.face(hd["back"], sculk(s, -1, 0.0, 14))
-	for side in ("left", "right"):
-		cv.face(hd[side], sculk(s, 1, 0.08, 15, glow))
-
-	# Jaw: bone with a row of teeth in front
-	for side, rect in F["jaw"].items():
-		if side == "front":
-			cv.face(rect, grid_face(JAW16, JAW32, JAW_PAL, s))
-		elif side == "top":
-			cv.face(rect, solid(SK[0]))
-		elif side == "bottom":
-			cv.face(rect, bone(s, 2, 0, 0, 16))
-		else:
-			cv.face(rect, bone(s, 3, 0, 0, 16))
-
-	# Mandibles: little shrieker bone fangs, pale tips
-	for side, rect in F["mandible"].items():
-		if side == "top":
-			cv.face(rect, solid(BN[1]))
-		elif side == "bottom":
-			cv.face(rect, solid(BN[5]))
-		else:
-			cv.face(rect, lambda x, y, Wd, Ht, X, Y: BN[2] if y < Ht // 2 else BN[4])
-
-	# Ribs: catalyst bone, slate root, a groove down the outer edge; tips paler, pointed
-	for side, rect in F["rib"].items():
-		if side == "top":
-			cv.face(rect, solid(BN[4]))
-		elif side == "bottom":
-			cv.face(rect, solid(BN[0]))
-		else:
-			cv.face(rect, bone(s, 3, 2, 0, 18, grooves=True))
-	for name in ("rib_tip", "back_tip"):
+			elif side == "bottom":
+				cv.face(rect, solid(BN[0]))
+			else:
+				cv.face(rect, bone(s, 3, 1, 0, 8, grooves=True))
+	for name in ("rib_up", "brib_up"):
 		for side, rect in F[name].items():
 			if side == "top":
 				cv.face(rect, solid(BN[5]))
 			elif side == "bottom":
 				cv.face(rect, solid(BN[2]))
 			else:
-				def tip(x, y, Wd, Ht, X, Y):
-					fy = (y + 0.5) / s
-					i = 5 if fy < 1 else (4 if fy < 3 else 3)
-					if s == 2 and x == Wd - 1:
-						i -= 1
-					return BN[i]
-				cv.face(rect, tip)
+				cv.face(rect, bone(s, 4, 0, 1, 9))
 
-	# Legs: sculk thigh with a bone knee cap, sculk shin with a bone claw tip
-	for side, rect in F["thigh"].items():
-		if side in ("left", "right"):
-			cv.face(rect, bone(s, 3, 0, 0, 25) if side == "left" else sculk(s, 0, 0.0, 26))
-		else:
-			base = sculk(s, 1 if side == "top" else 0, 0.08, 27, glow)
+	# Head: dark sculk with a teal crown, face in front
+	hd = F["head"]
+	cv.face(hd["front"], grid_face(FACE16, FACE32, FACE_PAL, s, glow))
+	cv.face(hd["top"], sculk(s, 1, 0.08, 12, glow))
+	cv.face(hd["bottom"], sculk(s, -1, 0.0, 13))
+	for side in ("left", "right", "back"):
+		cv.face(hd[side], sculk(s, 1, 0.08, 14, glow))
 
-			def knee(x, y, Wd, Ht, X, Y, base=base):
-				fx = (x + 0.5) / s
-				if fx >= Wd / s - 1.5:
-					return BN[4] if fx >= Wd / s - 1 else BN[2]
-				return base(x, y, Wd, Ht, X, Y)
-			cv.face(rect, knee)
-	for side, rect in F["shin"].items():
+	# Mandibles: shrieker bone, slate root, pale tip
+	for side, rect in F["mandible"].items():
 		if side == "top":
-			cv.face(rect, bone(s, 4, 0, 0, 28))
+			cv.face(rect, bone(s, 4, 0, 0, 15))
+		elif side == "bottom":
+			cv.face(rect, bone(s, 2, 0, 0, 15))
+		elif side == "back":
+			cv.face(rect, solid(BN[0]))
+		elif side == "front":
+			cv.face(rect, bone(s, 3, 0, 0, 15))
+		else:
+			def fang(x, y, Wd, Ht, X, Y, side=side):
+				tip = x < Wd // 3 if side == "right" else x >= Wd - Wd // 3
+				root = x >= Wd - Wd // 3 if side == "right" else x < Wd // 3
+				if root:
+					return BN[1]
+				return BN[4] if tip and y < Ht // 2 else (BN[3] if tip else BN[2])
+			cv.face(rect, fang)
+
+	# Legs: stubby sculk with bone toes
+	for side, rect in F["leg"].items():
+		if side == "top":
+			cv.face(rect, solid(SK[2]))
 		elif side == "bottom":
 			cv.face(rect, solid(BN[2]))
 		else:
-			base = sculk(s, 1, 0.06, 29, glow)
+			base = sculk(s, 1, 0.06, 45, glow)
 
-			def shin(x, y, Wd, Ht, X, Y, base=base):
+			def leg(x, y, Wd, Ht, X, Y, base=base):
 				r = y // s
-				if r >= 9:
-					i = 4 if r == 9 else 3
-					if s == 2 and x == Wd - 1:
-						i -= 1
-					return BN[i]
-				if r == 8:
-					return BN[1] if (x // s) % 2 == 0 else SK[3]
+				if r == 4:
+					return BN[3] if (x // s) % 2 == 0 else BN[2]
+				if r == 3:
+					return BN[4] if (x // s) % 2 == 0 else BN[3]
 				if r == 0:
-					return BN[2]
+					return SK[1]
 				return base(x, y, Wd, Ht, X, Y)
-			cv.face(rect, shin)
+			cv.face(rect, leg)
 
-	# Feelers: tendril planes
-	for name in ("ant_a", "ant_b"):
+	# Gaster: sculk segments with dark seams and teal ridges, a glowing pore at the tip
+	ga = F["gaster"]
+	gbase = sculk(s, 0, 0.0, 51)
+
+	def seg(x, y, Wd, Ht, X, Y, along_x):
+		t = (x if along_x else y) / s
+		if int(t) % 2 == 1 and (t % 1.0) < (0.5 if s == 2 else 1.0):
+			return SK[0]
+		if int(t) % 2 == 0 and (t % 1.0) < (0.5 if s == 2 else 1.0):
+			return SK[6]
+		return gbase(x, y, Wd, Ht, X, Y)
+	cv.face(ga["top"], lambda x, y, Wd, Ht, X, Y: seg(x, y, Wd, Ht, X, Y, False))
+	cv.face(ga["left"], lambda x, y, Wd, Ht, X, Y: seg(x, y, Wd, Ht, X, Y, True))
+	cv.face(ga["right"], lambda x, y, Wd, Ht, X, Y: seg(x, y, Wd, Ht, X, Y, True))
+	cv.face(ga["bottom"], sculk(s, -1, 0.0, 52))
+	cv.face(ga["front"], solid(SK[0]))
+
+	def tail(x, y, Wd, Ht, X, Y):
+		fx, fy = x / s, y / s
+		if 3 <= fx < 5 and 1 <= fy < 3:
+			if s == 1 or (x % 2 == 0 and y % 2 == 0) or (3.5 <= fx < 4.5 and 1.5 <= fy < 2.5):
+				glow.add((X, Y))
+				return CYAN
+			return GL[4]
+		return gbase(x, y, Wd, Ht, X, Y)
+	cv.face(ga["back"], tail)
+
+	# Feelers: tendril planes, stalk then glowing club
+	for name, g16, g32 in (("ant_a", ANT16, ANT32), ("ant_b", ANT16, ANT32), ("tip_a", TIP16, TIP32), ("tip_b", TIP16, TIP32)):
 		for side, rect in F[name].items():
 			if rect[2] and rect[3]:
-				cv.face(rect, grid_face(ANT16, ANT32, ANT_PAL, s, glow, "E", mirror=side in ("back", "left")))
+				cv.face(rect, grid_face(g16, g32, ANT_PAL, s, glow, mirror=side in ("back", "left")))
 	return cv.img, glow
 
 

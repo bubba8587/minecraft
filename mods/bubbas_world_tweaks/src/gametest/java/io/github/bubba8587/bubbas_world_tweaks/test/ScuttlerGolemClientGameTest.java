@@ -3,7 +3,6 @@ package io.github.bubba8587.bubbas_world_tweaks.test;
 
 import java.util.function.Predicate;
 
-import io.github.bubba8587.bubbas_world_tweaks.client.golem.scuttler.ScuttlerGolemRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerTransit;
@@ -95,7 +94,7 @@ public class ScuttlerGolemClientGameTest implements FabricClientGameTest {
 		}
 	}
 
-	/** The final design by eye: carrying from every side, close face, top, far, night, walking, empty, a smaller-barrel comparison. */
+	/** The final design by eye: carrying from every side, close face, top, far, night, walking, empty. */
 	private static void art(ClientGameTestContext context, TestServerContext server, int x, int y, int z) {
 		double gx = x + 0.5;
 		double gz = z + 0.5;
@@ -138,12 +137,6 @@ public class ScuttlerGolemClientGameTest implements FabricClientGameTest {
 		}
 		server.runCommand("tp @e[type=bubbas_world_tweaks:scuttler_golem] %.1f %d %.1f 180 0".formatted(gx, y, gz));
 		context.waitTicks(30);
-
-		// The barrel at 0.875 for comparison (not the default)
-		ScuttlerGolemRenderer.cargoScale = 0.875F;
-		shot(context, gx, y, gz, -40.0F, 4.2, 2.3, 22.0F, "scuttler-art-34-barrel875");
-		shot(context, gx, y, gz, 0.0F, 4.2, 1.5, 12.0F, "scuttler-art-front-barrel875");
-		ScuttlerGolemRenderer.cargoScale = 1.0F;
 
 		// Empty: the tray with nothing on it
 		server.runOnServer(s -> golem(s).setCarried(ItemStack.EMPTY));

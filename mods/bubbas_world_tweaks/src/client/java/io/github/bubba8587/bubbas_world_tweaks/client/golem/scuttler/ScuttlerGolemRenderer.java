@@ -35,15 +35,13 @@ public class ScuttlerGolemRenderer extends MobRenderer<ScuttlerGolem, ScuttlerGo
 	private static final BlockDisplayContext CARGO_CONTEXT = BlockDisplayContext.create();
 	private static final BlockState BARREL = Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP);
 	/** Size of the whole creature (model units to world), and how deep (blocks) it goes when fully sunk. */
-	public static final float BODY_SCALE = 1.25F;
-	private static final double SINK_DEPTH = 1.9;
-	/** Size of the carried barrel in blocks (test hook: comparison shots change it). */
-	public static float cargoScale = 1.0F;
+	public static final float BODY_SCALE = ScuttlerGolemModel.SCALE;
+	private static final double SINK_DEPTH = 1.6;
 
 	private final BlockModelResolver blockModelResolver;
 
 	public ScuttlerGolemRenderer(EntityRendererProvider.Context context) {
-		super(context, new ScuttlerGolemModel(context.bakeLayer(LAYER)), 0.75F * BODY_SCALE);
+		super(context, new ScuttlerGolemModel(context.bakeLayer(LAYER)), 0.6F * BODY_SCALE);
 		this.blockModelResolver = context.getBlockModelResolver();
 		this.addLayer(new GlowLayer(this));
 		this.addLayer(new CargoLayer(this));
@@ -124,7 +122,7 @@ public class ScuttlerGolemRenderer extends MobRenderer<ScuttlerGolem, ScuttlerGo
 			model.root().translateAndRotate(poseStack);
 			model.body.translateAndRotate(poseStack);
 			model.cargo.translateAndRotate(poseStack);
-			float scale = cargoScale / BODY_SCALE;
+			float scale = 1.0F / BODY_SCALE;
 			poseStack.scale(-scale, -scale, scale);
 			poseStack.translate(-0.5F, 0.0F, -0.5F);
 			state.cargo.submit(poseStack, collector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);

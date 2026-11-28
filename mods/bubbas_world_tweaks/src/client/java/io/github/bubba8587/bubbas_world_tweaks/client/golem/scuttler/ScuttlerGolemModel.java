@@ -13,74 +13,66 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 /**
- * Scuttler Golem model: root > body > (head > (jaw > (left_mandible, right_mandible), left_antenna, right_antenna), cargo,
- * left_rib_0/1, right_rib_0/1, left_back_rib, right_back_rib, each rib > tip); root > left_leg_0..2, right_leg_0..2, each leg >
- * thigh > shin.
+ * Scuttler Golem model: root > body > (head > (left_antenna > tip, right_antenna > tip, left_mandible, right_mandible), cargo,
+ * gaster, left_rib_0/1, right_rib_0/1, back_rib_0/1); root > left_leg_0..2, right_leg_0..2.
  */
 public class ScuttlerGolemModel extends EntityModel<ScuttlerGolemRenderState> {
-	/** Leg rest pose: hip z per pair, splay, thigh lift and shin bend. */
-	private static final float[] HIP_Z = {-5.0F, 1.0F, 7.0F};
-	private static final float[] SPLAY = {0.5F, 0.0F, -0.5F};
-	private static final float THIGH_TILT = 0.7F;
-	private static final float SHIN_TILT = 0.45F;
+	/** Whole-model scale in the renderer; the barrel is drawn at 1 / SCALE so it stays one block. */
+	public static final float SCALE = 1.0F;
+	/** Leg rest pose: hip z per pair, splay, outward tilt. */
+	private static final float[] HIP_Z = {-5.0F, 0.0F, 5.0F};
+	private static final float[] SPLAY = {0.45F, 0.0F, -0.45F};
+	public static final float LEG_TILT = 0.55F;
+	/** Feeler elbow bend and rib rest flare. */
+	public static final float ANTENNA_ELBOW = 1.0F;
+	public static final float RIB_FLARE = 0.22F;
 
 	public final ModelPart body;
 	public final ModelPart head;
 	/** Anchor on its back where the carried barrel sits (bottom centre of the barrel). */
 	public final ModelPart cargo;
-	public final ModelPart jaw;
+	public final ModelPart gaster;
+	/** Feelers: base segment and the elbowed tip segment. */
 	public final ModelPart leftAntenna;
 	public final ModelPart rightAntenna;
-	/** Side ribs front to back (lower segment; each has a "tip" child that curls onto the barrel). */
+	public final ModelPart leftAntennaTip;
+	public final ModelPart rightAntennaTip;
+	public final ModelPart leftMandible;
+	public final ModelPart rightMandible;
+	/** Bone ribs front to back on each side, and the two behind (left, right). */
 	public final List<ModelPart> leftRibs;
 	public final List<ModelPart> rightRibs;
-	public final List<ModelPart> leftRibTips;
-	public final List<ModelPart> rightRibTips;
-	public final ModelPart leftBackRib;
-	public final ModelPart rightBackRib;
-	/** Legs front to back: each leg's hip, its thigh and its shin. */
+	public final List<ModelPart> backRibs;
+	/** Stubby legs front to back. */
 	public final List<ModelPart> leftLegs;
 	public final List<ModelPart> rightLegs;
-	public final List<ModelPart> leftThighs;
-	public final List<ModelPart> rightThighs;
-	public final List<ModelPart> leftShins;
-	public final List<ModelPart> rightShins;
 
 	public ScuttlerGolemModel(ModelPart root) {
 		super(root);
 		this.body = root.getChild("body");
 		this.head = this.body.getChild("head");
 		this.cargo = this.body.getChild("cargo");
-		this.jaw = this.head.getChild("jaw");
+		this.gaster = this.body.getChild("gaster");
 		this.leftAntenna = this.head.getChild("left_antenna");
 		this.rightAntenna = this.head.getChild("right_antenna");
-		this.leftRibs = legs(this.body, this.body, "left_rib_");
-		this.rightRibs = legs(this.body, this.body, "right_rib_");
-		this.leftRibTips = this.leftRibs.stream().map(r -> r.getChild("tip")).toList();
-		this.rightRibTips = this.rightRibs.stream().map(r -> r.getChild("tip")).toList();
-		this.leftBackRib = this.body.getChild("left_back_rib");
-		this.rightBackRib = this.body.getChild("right_back_rib");
-		this.leftLegs = legs(root, this.body, "left_leg_");
-		this.rightLegs = legs(root, this.body, "right_leg_");
-		this.leftThighs = this.leftLegs.stream().map(l -> l.getChild("thigh")).toList();
-		this.rightThighs = this.rightLegs.stream().map(l -> l.getChild("thigh")).toList();
-		this.leftShins = this.leftThighs.stream().map(t -> t.getChild("shin")).toList();
-		this.rightShins = this.rightThighs.stream().map(t -> t.getChild("shin")).toList();
+		this.leftAntennaTip = this.leftAntenna.getChild("tip");
+		this.rightAntennaTip = this.rightAntenna.getChild("tip");
+		this.leftMandible = this.head.getChild("left_mandible");
+		this.rightMandible = this.head.getChild("right_mandible");
+		this.leftRibs = numbered(this.body, "left_rib_");
+		this.rightRibs = numbered(this.body, "right_rib_");
+		this.backRibs = numbered(this.body, "back_rib_");
+		this.leftLegs = numbered(root, "left_leg_");
+		this.rightLegs = numbered(root, "right_leg_");
 	}
 
-	/** Numbered parts (prefix0, prefix1...) under root or body. */
-	private static List<ModelPart> legs(ModelPart root, ModelPart body, String prefix) {
-		List<ModelPart> legs = new ArrayList<>();
-		for (int i = 0; ; i++) {
-			String name = prefix + i;
-			if (root.hasChild(name)) {
-				legs.add(root.getChild(name));
-			} else if (body.hasChild(name)) {
-				legs.add(body.getChild(name));
-			} else {
-				return List.copyOf(legs);
-			}
+	/** Numbered children (prefix0, prefix1...). */
+	private static List<ModelPart> numbered(ModelPart parent, String prefix) {
+		List<ModelPart> parts = new ArrayList<>();
+		for (int i = 0; parent.hasChild(prefix + i); i++) {
+			parts.add(parent.getChild(prefix + i));
 		}
+		return List.copyOf(parts);
 	}
 
 	/** Geometry, 128x64 texture (layout in tools-local/make_scuttler_golem_textures.py). */
@@ -88,83 +80,75 @@ public class ScuttlerGolemModel extends EntityModel<ScuttlerGolemRenderState> {
 		MeshDefinition mesh = new MeshDefinition().transformed(p -> p.translated(0.0F, 24.0F, 0.0F));
 		PartDefinition root = mesh.getRoot();
 
-		// Carapace: shell (tray on top), belly, bone lip round the tray
+		// Low carapace: shell, belly, bone lip round the barrel tray
 		PartDefinition body = root.addOrReplaceChild("body",
 				CubeListBuilder.create()
-						.texOffs(0, 0).addBox(-10.0F, -4.0F, -9.0F, 20.0F, 6.0F, 19.0F)
-						.texOffs(0, 25).addBox(-8.0F, 2.0F, -7.0F, 16.0F, 2.0F, 15.0F)
-						.texOffs(78, 0).addBox(-10.0F, -5.0F, -9.0F, 20.0F, 1.0F, 1.0F)
-						.texOffs(78, 0).addBox(-10.0F, -5.0F, 9.0F, 20.0F, 1.0F, 1.0F)
-						.texOffs(78, 2).addBox(9.0F, -5.0F, -8.0F, 1.0F, 1.0F, 17.0F)
-						.texOffs(78, 2).mirror().addBox(-10.0F, -5.0F, -8.0F, 1.0F, 1.0F, 17.0F),
-				PartPose.offset(0.0F, -7.0F, 0.0F));
+						.texOffs(0, 0).addBox(-9.0F, -2.0F, -9.0F, 18.0F, 3.0F, 18.0F)
+						.texOffs(0, 21).addBox(-7.0F, 1.0F, -6.0F, 14.0F, 2.0F, 12.0F)
+						.texOffs(72, 0).addBox(-9.0F, -3.0F, -9.0F, 18.0F, 1.0F, 1.0F)
+						.texOffs(72, 2).addBox(-9.0F, -3.0F, 8.0F, 18.0F, 1.0F, 1.0F)
+						.texOffs(72, 4).addBox(8.0F, -3.0F, -8.0F, 1.0F, 1.0F, 16.0F)
+						.texOffs(52, 21).addBox(-9.0F, -3.0F, -8.0F, 1.0F, 1.0F, 16.0F),
+				PartPose.offset(0.0F, -6.0F, 0.0F));
 
-		// Barrel anchor on the tray floor
-		body.addOrReplaceChild("cargo", CubeListBuilder.create(), PartPose.offset(0.0F, -4.0F, 1.0F));
+		// Barrel anchor: bottom centre of the carried block, on the tray floor
+		body.addOrReplaceChild("cargo", CubeListBuilder.create(), PartPose.offset(0.0F, -2.0F, 0.0F));
 
-		// Head jutting out in front of the barrel: face plate, jaw with mandibles, sensor feelers
-		PartDefinition head = body.addOrReplaceChild("head",
-				CubeListBuilder.create().texOffs(0, 42).addBox(-6.0F, -5.0F, -5.0F, 12.0F, 7.0F, 5.0F),
-				PartPose.offset(0.0F, -1.0F, -9.0F));
-		PartDefinition jaw = head.addOrReplaceChild("jaw",
-				CubeListBuilder.create().texOffs(34, 42).addBox(-5.0F, 0.0F, -3.0F, 10.0F, 2.0F, 3.0F),
-				PartPose.offset(0.0F, 2.0F, -2.0F));
-		jaw.addOrReplaceChild("left_mandible",
-				CubeListBuilder.create().texOffs(34, 47).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F),
-				PartPose.offsetAndRotation(4.0F, 1.5F, -2.5F, -0.3F, 0.0F, -0.2F));
-		jaw.addOrReplaceChild("right_mandible",
-				CubeListBuilder.create().texOffs(34, 47).mirror().addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F),
-				PartPose.offsetAndRotation(-4.0F, 1.5F, -2.5F, -0.3F, 0.0F, 0.2F));
-		head.addOrReplaceChild("left_antenna",
-				CubeListBuilder.create()
-						.texOffs(88, 33).addBox(-2.0F, -5.0F, 0.0F, 4.0F, 5.0F, 0.0F)
-						.texOffs(96, 33).addBox(0.0F, -5.0F, -2.0F, 0.0F, 5.0F, 4.0F),
-				PartPose.offsetAndRotation(4.5F, -5.0F, -3.0F, -0.35F, 0.0F, 0.4F));
-		head.addOrReplaceChild("right_antenna",
-				CubeListBuilder.create()
-						.texOffs(88, 33).mirror().addBox(-2.0F, -5.0F, 0.0F, 4.0F, 5.0F, 0.0F)
-						.texOffs(96, 33).mirror().addBox(0.0F, -5.0F, -2.0F, 0.0F, 5.0F, 4.0F),
-				PartPose.offsetAndRotation(-4.5F, -5.0F, -3.0F, -0.35F, 0.0F, -0.4F));
+		// Gaster poking out behind, under the barrel's back edge
+		body.addOrReplaceChild("gaster",
+				CubeListBuilder.create().texOffs(0, 45).addBox(-4.0F, -2.0F, 0.0F, 8.0F, 4.0F, 6.0F),
+				PartPose.offsetAndRotation(0.0F, 0.5F, 8.5F, -0.3F, 0.0F, 0.0F));
 
-		// Bone ribs curling up round the barrel like fingers: two on each side, two behind
-		float[] ribZ = {-2.5F, 4.5F};
-		for (int side = -1; side <= 1; side += 2) {
-			String name = side > 0 ? "left" : "right";
-			boolean mirror = side < 0;
-			for (int i = 0; i < ribZ.length; i++) {
-				PartDefinition rib = body.addOrReplaceChild(name + "_rib_" + i,
-						CubeListBuilder.create().texOffs(62, 24).mirror(mirror).addBox(-1.0F, -5.0F, -1.0F, 2.0F, 5.0F, 2.0F),
-						PartPose.offsetAndRotation(7.8F * side, -4.0F, ribZ[i], 0.0F, 0.0F, 0.1F * side));
-				rib.addOrReplaceChild("tip",
-						CubeListBuilder.create().texOffs(70, 24).mirror(mirror).addBox(-0.5F, -4.0F, -1.0F, 1.0F, 4.0F, 2.0F),
-						PartPose.offsetAndRotation(0.0F, -5.0F, 0.0F, 0.0F, 0.0F, -0.5F * side));
-			}
-			PartDefinition back = body.addOrReplaceChild(name + "_back_rib",
-					CubeListBuilder.create().texOffs(62, 24).mirror(mirror).addBox(-1.0F, -5.0F, -1.0F, 2.0F, 5.0F, 2.0F),
-					PartPose.offsetAndRotation(3.5F * side, -4.0F, 8.4F, -0.1F, 0.0F, 0.0F));
-			back.addOrReplaceChild("tip",
-					CubeListBuilder.create().texOffs(76, 24).mirror(mirror).addBox(-1.0F, -4.0F, -0.5F, 2.0F, 4.0F, 1.0F),
-					PartPose.offsetAndRotation(0.0F, -5.0F, 0.0F, 0.5F, 0.0F, 0.0F));
+		// Bone ribs flared up the barrel's sides and back like fingers holding it
+		for (int i = 0; i < 2; i++) {
+			float z = i == 0 ? -4.0F : 4.0F;
+			body.addOrReplaceChild("left_rib_" + i,
+					CubeListBuilder.create()
+							.texOffs(106, 5).addBox(0.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F)
+							.texOffs(114, 5).addBox(0.0F, -7.0F, -1.0F, 1.0F, 3.0F, 2.0F),
+					PartPose.offsetAndRotation(8.0F, -3.0F, z, 0.0F, 0.0F, RIB_FLARE));
+			body.addOrReplaceChild("right_rib_" + i,
+					CubeListBuilder.create()
+							.texOffs(106, 5).mirror().addBox(-2.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F)
+							.texOffs(114, 5).mirror().addBox(-1.0F, -7.0F, -1.0F, 1.0F, 3.0F, 2.0F),
+					PartPose.offsetAndRotation(-8.0F, -3.0F, z, 0.0F, 0.0F, -RIB_FLARE));
+			body.addOrReplaceChild("back_rib_" + i,
+					CubeListBuilder.create()
+							.texOffs(106, 11).addBox(-1.0F, -4.0F, 0.0F, 2.0F, 4.0F, 2.0F)
+							.texOffs(114, 11).addBox(-1.0F, -7.0F, 0.0F, 2.0F, 3.0F, 1.0F),
+					PartPose.offsetAndRotation(i == 0 ? 4.0F : -4.0F, -3.0F, 8.0F, -RIB_FLARE, 0.0F, 0.0F));
 		}
 
-		// Crab legs: hip (splay), thigh up and out to a bone knee, shin down to a bone claw tip
+		// Head low at the front, under the barrel's front edge: sensor eyes, shrieker mouth, bone mandibles, elbowed feelers
+		PartDefinition head = body.addOrReplaceChild("head",
+				CubeListBuilder.create().texOffs(86, 21).addBox(-5.0F, -3.0F, -5.0F, 10.0F, 5.0F, 5.0F),
+				PartPose.offset(0.0F, 0.0F, -9.0F));
+		for (int side = -1; side <= 1; side += 2) {
+			boolean mirror = side < 0;
+			String name = side > 0 ? "left" : "right";
+			PartDefinition antenna = head.addOrReplaceChild(name + "_antenna",
+					CubeListBuilder.create()
+							.texOffs(22, 35).mirror(mirror).addBox(-2.0F, -4.0F, 0.0F, 4.0F, 4.0F, 0.0F)
+							.texOffs(30, 35).mirror(mirror).addBox(0.0F, -4.0F, -2.0F, 0.0F, 4.0F, 4.0F),
+					PartPose.offsetAndRotation(3.0F * side, -3.0F, -2.5F, -0.2F, 0.0F, 0.4F * side));
+			antenna.addOrReplaceChild("tip",
+					CubeListBuilder.create()
+							.texOffs(40, 35).mirror(mirror).addBox(-2.0F, -4.0F, 0.0F, 4.0F, 4.0F, 0.0F)
+							.texOffs(48, 35).mirror(mirror).addBox(0.0F, -4.0F, -2.0F, 0.0F, 4.0F, 4.0F),
+					PartPose.offsetAndRotation(0.0F, -4.0F, 0.0F, ANTENNA_ELBOW, 0.0F, 0.0F));
+			head.addOrReplaceChild(name + "_mandible",
+					CubeListBuilder.create().texOffs(110, 0).mirror(mirror).addBox(-0.5F, -1.0F, -3.0F, 1.0F, 2.0F, 3.0F),
+					PartPose.offsetAndRotation(2.0F * side, 1.0F, -5.0F, 0.3F, 0.45F * side, 0.0F));
+		}
+
+		// Stubby legs poking out sideways from under the shell, bone toes
 		for (int i = 0; i < HIP_Z.length; i++) {
-			PartDefinition left = root.addOrReplaceChild("left_leg_" + i, CubeListBuilder.create(),
-					PartPose.offsetAndRotation(9.0F, -7.0F, HIP_Z[i], 0.0F, SPLAY[i], 0.0F));
-			PartDefinition leftThigh = left.addOrReplaceChild("thigh",
-					CubeListBuilder.create().texOffs(62, 33).addBox(0.0F, -1.5F, -1.5F, 6.0F, 3.0F, 3.0F),
-					PartPose.rotation(0.0F, 0.0F, -THIGH_TILT));
-			leftThigh.addOrReplaceChild("shin",
-					CubeListBuilder.create().texOffs(80, 33).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 11.0F, 2.0F),
-					PartPose.offsetAndRotation(6.0F, 0.0F, 0.0F, 0.0F, 0.0F, SHIN_TILT));
-			PartDefinition right = root.addOrReplaceChild("right_leg_" + i, CubeListBuilder.create(),
-					PartPose.offsetAndRotation(-9.0F, -7.0F, HIP_Z[i], 0.0F, -SPLAY[i], 0.0F));
-			PartDefinition rightThigh = right.addOrReplaceChild("thigh",
-					CubeListBuilder.create().texOffs(62, 33).mirror().addBox(-6.0F, -1.5F, -1.5F, 6.0F, 3.0F, 3.0F),
-					PartPose.rotation(0.0F, 0.0F, THIGH_TILT));
-			rightThigh.addOrReplaceChild("shin",
-					CubeListBuilder.create().texOffs(80, 33).mirror().addBox(-1.0F, 0.0F, -1.0F, 2.0F, 11.0F, 2.0F),
-					PartPose.offsetAndRotation(-6.0F, 0.0F, 0.0F, 0.0F, 0.0F, -SHIN_TILT));
+			root.addOrReplaceChild("left_leg_" + i,
+					CubeListBuilder.create().texOffs(0, 35).addBox(-1.0F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F),
+					PartPose.offsetAndRotation(8.5F, -4.8F, HIP_Z[i], 0.0F, SPLAY[i], -LEG_TILT));
+			root.addOrReplaceChild("right_leg_" + i,
+					CubeListBuilder.create().texOffs(0, 35).mirror().addBox(-2.0F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F),
+					PartPose.offsetAndRotation(-8.5F, -4.8F, HIP_Z[i], 0.0F, -SPLAY[i], LEG_TILT));
 		}
 		return LayerDefinition.create(mesh, 128, 64);
 	}

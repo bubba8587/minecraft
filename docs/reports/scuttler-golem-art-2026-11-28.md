@@ -93,3 +93,32 @@ Builder's shots kept (`scuttler-front/side/close/back` [+`-32x`] now show the em
 - Hitbox width (see above).
 - The face plate has teeth in the mouth and on the jaw; the mouth could be plain dark.
 - The surfacing pose lifts the legs out of the ground ahead of the body (reads as clawing out; could be toned down).
+
+## Revision (owner feedback on the final design, what ships now)
+
+Owner: "I preferred old scuttler A's head and bone ribs and old scuttler C's tiny lil legs", then: "'ant' is the best theme for the scuttler, lifting bodyweight". The **Final design** section above is replaced by this one.
+
+### What the merged design had lost, and what came back
+- **A's head**: the merge swapped it for a big 12x7 face plate standing up in front of the barrel (huge eyes, teeth, a jaw). Back to A's 10x5x5 head set low under the barrel's front edge, A's face exactly (two small cyan sensor eyes, dark shrieker mouth with a bone rim, A's round 32x eyes and mouth) and A's two bone fangs angled in like ant mandibles.
+- **A's ribs**: the merge made them thick two-part ribs curling inward. Back to A's thin straight bone fingers (2x4 root, 1x3 or 2x3 tip, 7 px tall) flared out 0.22 rad, two a side at z -4/+4 on the lip and two behind at x -4/+4, A's spacing.
+- **C's legs**: the merge had long two-segment crab legs (2.5 blocks across). Back to C's single 3x5x3 stubby legs with bone toes, three pairs, poking out sideways from under the shell (tilted out a bit more than C, 0.55 rad, so they show past A's wider shell).
+- **Body**: A's low 18x3x18 carapace with the bone lip round the barrel tray (merge's chunky 20x6x19 shell and bone skirt dropped).
+
+### How the ant idea shaped it
+- Small creature, big load: scale back to **1.0** (was 1.25), so the full-size barrel is as wide as the whole body and towers over it; the creature is about 0.5 blocks tall without the barrel and 1.5 with it.
+- Feelers are elbowed ant antennae (a dark stalk, then a glowing club bent forward 1.0 rad) instead of straight tendrils.
+- A small segmented sculk gaster (8x4x6, dark seams and teal ridges, a glowing pore at its tip) pokes out behind under the barrel's back edge, so from the side it reads head, thorax, gaster.
+- The ribs are the "arms" holding the load; the legs take quick little shuffling steps.
+
+### Spec facts
+- `ScuttlerGolemModel`: `SCALE` 1.0 (renderer `BODY_SCALE` reads it; the barrel is drawn at 1 / SCALE, so one block). `root` > `body` (pivot 0,-6,0; shell 18x3x18, belly 14x2x12, 1 px bone lip) > `cargo` (0,-2,0), `gaster` (pivot 0,0.5,8.5, xRot -0.3), `left_rib_0/1` / `right_rib_0/1` (pivot +-8,-3,-4/+4, zRot +-0.22), `back_rib_0/1` (pivot +-4,-3,8, xRot -0.22), `head` (pivot 0,0,-9; 10x5x5) > `left_antenna`/`right_antenna` (crossed 4x4 planes, pivot +-3,-3,-2.5, xRot -0.2, zRot +-0.4) > `tip` (crossed 4x4, elbow xRot 1.0), `left_mandible`/`right_mandible` (1x2x3, A's pose). `root` > `left_leg_0..2`/`right_leg_0..2` (3x5x3, hip +-8.5,-4.8, z -5/0/5, splay +-0.45, tilt out 0.55). Public fields: body, head, cargo, gaster, antennae and antenna tips, mandibles, leftRibs/rightRibs/backRibs, leftLegs/rightLegs. Texture 128x64 (32x 256x128), UV layout from variant A plus the leg, antenna tips and gaster.
+- Renderer: shadow radius 0.6, sink depth 1.6 blocks (barrel top at about 1.5 blocks). The 0.875-barrel test hook and its comparison shots are gone.
+- Hitbox unchanged (0.98 x 1.0, `ScuttlerGolems`): under 1 wide so it still passes 1-wide gaps; the body (1.125 blocks) and legs (about 1.6 across) overhang slightly.
+- `ScuttlerGolemAnimations`: scuttle is alternating tripods (L0, R1, L2 vs R0, L1, R2) at gait rate 2.6 x walk position: each stubby leg swings fore/aft (xRot 0.55) and kicks out on its forward half (zRot 0.35); body wobbles (zRot 0.07, yRot 0.04, bob 0.5 px), gaster swings opposite, ribs jiggle. Idle: feelers and their tips sway, fangs click now and then, ribs flex in round the barrel now and then, gaster breathes. Dig: legs paddle fast, nose down sinking / back surfacing, legs reach out while surfacing, fangs open, feelers probe, ribs grip. Waiting: front left leg taps twice every 50 ticks, head tilts.
+- Generator `tools-local/make_scuttler_golem_textures.py` rewritten for this design (16x + full 32x). Spawn egg unchanged (its bone ribs and small leg tips still fit).
+- `python3 tools/texcheck.py bubbas_world_tweaks`: OK.
+
+### Choices the owner might want to tweak
+- Size 1.0 (the creature is small under the barrel on purpose); 1.1 to 1.15 would make the face easier to see from afar.
+- Gaster: could be bigger (more ant) or removed (pure A).
+- Antenna elbow angle (1.0 rad) and the stubby legs' outward tilt.
