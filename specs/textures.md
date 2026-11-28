@@ -88,3 +88,13 @@ The 32x set of every mod lives in the mod (`src/main/resources/resourcepacks/<mo
 - Combined-pack mechanism: a `COMBINE` glob file read by `tools/pack.py`, rather than a Gradle task or a generated folder, because pack.py already owns pack checking/zipping and CI's datapacks job already runs `pack.py check`; no copy on disk means nothing to gitignore or go stale.
 - Tests: registered from shared gametest code (one class for all mods) instead of loading the combined pack, since it keeps pack ids and every test unchanged.
 - Pack version starts at 0.1.0.
+
+## Spawn eggs (26.x style, owner 2026-11-28)
+
+Since 1.21.5 every vanilla spawn egg is its own flat 16x16 sprite (`item/generated`, no tint layers), and they all follow one pattern. Ours must match it (owner: our first amethyst egg was "very wrong comparatively", a cartoon figure instead of an egg).
+
+- **Always an egg silhouette:** a rounded egg about 10-12 px wide and 13-14 px tall, wider at the bottom, filling the sprite like vanilla's. The egg is the body; never draw a little figure with arms and legs.
+- **Wrapped in the mob's own materials:** the egg's surface uses the mob's texture colours and pattern (sculk, blackstone, amethyst...), shaded vanilla-style: lit from the top left, darkest shade as the outline along the bottom right.
+- **One or two signature features break the silhouette:** the thing you'd recognise the mob by, sticking out of the egg (copper golem: its rod on top; allay: wings; warden: horns; snow golem: pumpkin cap; iron golem: vines). Keep it to the most iconic one or two.
+- **Faces only in the mob's own style:** if the mob's face is iconic, paint it the way the mob's texture does (creeper face, sniffer's mouth), never cartoon eyes and smiles.
+- Before drawing, put the new egg next to 6-8 vanilla eggs at 12x (e.g. copper golem, iron golem, snow golem, allay, warden, creeper, blaze, sniffer from `build/mcsrc/26.3/vanilla/assets/minecraft/textures/item/`) and compare; check it in the hotbar and in hand in a client shot. 32x follows the same design in Classic Faithful 32x Jappa style.
