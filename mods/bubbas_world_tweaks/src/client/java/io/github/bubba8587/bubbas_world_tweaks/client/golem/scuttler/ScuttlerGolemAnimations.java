@@ -8,6 +8,8 @@ import net.minecraft.util.Mth;
 
 /** Scuttler Golem poses: head look, idle feelers and ribs, shuffling scuttle, digging in and climbing out, waiting taps. */
 public final class ScuttlerGolemAnimations {
+	/** Rib splay with no barrel (rad; the model rests at {@link ScuttlerGolemModel#RIB_FLARE}). */
+	private static final float EMPTY_RIB_FLARE = 0.62F;
 	private static final float DEG = Mth.DEG_TO_RAD;
 	/** Gait cycles per walked unit, stride swing, foot lift. */
 	private static final float GAIT_RATE = 2.6F;
@@ -31,6 +33,24 @@ public final class ScuttlerGolemAnimations {
 			dig(model, t, state.sunk, state.sinking);
 		} else if (state.waiting) {
 			tap(model, t);
+		}
+		ribPose(model, state.carrying);
+	}
+
+	/** Holding a barrel the ribs stand straight up against it; empty they splay outward. */
+	private static void ribPose(ScuttlerGolemModel model, boolean carrying) {
+		float out = EMPTY_RIB_FLARE - ScuttlerGolemModel.RIB_FLARE;
+		for (ModelPart rib : model.leftRibs) {
+			rib.zRot = carrying ? 0.0F : rib.zRot + out;
+			rib.xRot = carrying ? 0.0F : rib.xRot;
+		}
+		for (ModelPart rib : model.rightRibs) {
+			rib.zRot = carrying ? 0.0F : rib.zRot - out;
+			rib.xRot = carrying ? 0.0F : rib.xRot;
+		}
+		for (ModelPart rib : model.backRibs) {
+			rib.xRot = carrying ? 0.0F : rib.xRot - out;
+			rib.zRot = carrying ? 0.0F : rib.zRot;
 		}
 	}
 

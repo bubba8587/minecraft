@@ -12,6 +12,8 @@ public class ScuttlerGolemRenderState extends LivingEntityRenderState {
 	public boolean sinking;
 	/** Waiting at a blocked drop-off. */
 	public boolean waiting;
+	/** Has a barrel on its back. */
+	public boolean carrying;
 	/** The carried barrel (empty when not carrying). */
 	public final BlockModelRenderState cargo = new BlockModelRenderState();
 }

@@ -138,8 +138,9 @@ public final class ScuttlerGolemGameTest {
 	public static void waitsAtBlockedDropoff(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		ScuttlerGolem golem = station(helper);
-		helper.setBlock(DROPOFF.above(), Blocks.BARREL);
 		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(golem.isCarrying(), "did not take the full barrel"))
+				.thenExecute(() -> helper.setBlock(DROPOFF.above(), Blocks.BARREL))
 				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "never went underground"))
 				.thenExecute(() -> ScuttlerTransit.get(level).arriveNow(level, golem.getUUID()))
 				.thenWaitUntil(() -> {

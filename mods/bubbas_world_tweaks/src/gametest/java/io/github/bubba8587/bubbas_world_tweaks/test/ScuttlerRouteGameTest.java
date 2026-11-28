@@ -156,6 +156,38 @@ public class ScuttlerRouteGameTest {
 		helper.succeed();
 	}
 
+	/** The drop-off stays blocked: it waits a while, brings the barrel back and sets it on the pickup, and won't lift it again until the drop-off is clear. */
+	@GameTest(structure = DeepseaTestPieces.YARD, maxTicks = 2400)
+	public void bringsTheBarrelBackFromABlockedDropoff(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ScuttlerGolem golem = route(helper, true, true);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(golem.isCarrying(), "did not take the barrel"))
+				.thenExecute(() -> helper.setBlock(DROPOFF.above(), Blocks.BARREL))
+				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "never dug in"))
+				.thenExecute(() -> ScuttlerTransit.get(level).arriveNow(level, golem.getUUID()))
+				.thenWaitUntil(() -> {
+					ScuttlerGolem g = live(helper, golem);
+					helper.assertTrue(g != null && g.phase() == ScuttlerGolem.WAITING && g.isCarrying(), "not waiting at the blocked drop-off");
+				})
+				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "never headed back with the barrel"))
+				.thenExecute(() -> ScuttlerTransit.get(level).arriveNow(level, golem.getUUID()))
+				.thenWaitUntil(() -> {
+					helper.assertBlockPresent(Blocks.BARREL, PICKUP);
+					BarrelBlockEntity barrel = helper.getBlockEntity(PICKUP, BarrelBlockEntity.class);
+					helper.assertTrue(barrel.getItem(0).is(Items.DIAMOND) && barrel.getItem(0).getCount() == 64, "diamonds lost on the way back");
+					ScuttlerGolem g = live(helper, golem);
+					helper.assertTrue(g != null && !g.isCarrying() && !g.isReturning(), "still carrying after putting it back");
+				})
+				.thenIdle(60)
+				.thenExecute(() -> {
+					helper.assertBlockPresent(Blocks.BARREL, PICKUP);
+					helper.setBlock(DROPOFF.above(), Blocks.AIR);
+				})
+				.thenWaitUntil(() -> helper.assertTrue(live(helper, golem) != null && live(helper, golem).isCarrying(), "did not take it again once the drop-off cleared"))
+				.thenSucceed();
+	}
+
 	/** No patch by the pickup: it lifts the barrel and waits there instead of digging in; a patch placed later sends it on its way. */
 	@GameTest(structure = DeepseaTestPieces.YARD, maxTicks = 600)
 	public void waitsForAPatch(GameTestHelper helper) {

@@ -19,7 +19,7 @@ mod: "Bubba's World Tweaks"
 
 A **Scuttler Golem** is a small sculk ant that carries a whole barrel, with everything in it, from a pickup to a drop-off, travelling underground however far apart they are.
 
-- It holds the barrel on its back with bone ribs, scuttles on six stubby legs and has a big ant abdomen.
+- It holds the barrel on its back with bone ribs that stand straight up against it (and splay outward when it has no barrel), scuttles on six stubby legs and has a big ant abdomen.
 - Its eyes, feeler tips and pores glow in the dark.
 
 ## Obtaining
@@ -64,6 +64,7 @@ A **Scuttler Golem** is a small sculk ant that carries a whole barrel, with ever
 - If a patch it needs is missing or it can't reach it, it tries another patch nearby, or waits until one is there.
 - If the patch by the drop-off is covered when it is due, it stays underground until the patch is clear.
 - If the drop-off is still occupied by the last barrel, or its sculk is gone, it waits beside it tapping a leg and sets the barrel down as soon as the spot is clear.
+- If the drop-off is still blocked after about 20 seconds, it brings the barrel back and sets it on the pickup again. It doesn't pick up a barrel while its drop-off is blocked.
 - Its steps, digging and block changes are ordinary vibrations: sculk sensors and wardens hear them.
 
 ## Drops

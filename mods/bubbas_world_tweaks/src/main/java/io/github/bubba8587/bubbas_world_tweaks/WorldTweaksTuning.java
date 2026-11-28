@@ -76,6 +76,8 @@ public final class WorldTweaksTuning {
 	public static final int SCUTTLER_PAUSE_TICKS = 25;
 	/** How far from a station (across, and up or down) its 2x2 sculk patch may be. */
 	public static final int SCUTTLER_PATCH_RADIUS = 4;
+	/** How long it waits at a blocked drop-off before bringing the barrel back. */
+	public static final int SCUTTLER_RETURN_TICKS = 400;
 	public static final int SCUTTLER_PATCH_HEIGHT = 2;
 	/** How close to its pickup it must stand to take the barrel; farther than the walk limit it travels underground instead. */
 	public static final double SCUTTLER_REACH = 2.5;
