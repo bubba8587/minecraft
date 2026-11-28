@@ -31,7 +31,7 @@ import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRe
 public final class ScuttlerGolems {
 	private static final ResourceKey<EntityType<?>> KEY = ResourceKey.create(Registries.ENTITY_TYPE, BubbasWorldTweaks.id("scuttler_golem"));
 	public static final EntityType<ScuttlerGolem> SCUTTLER_GOLEM = Registry.register(BuiltInRegistries.ENTITY_TYPE, KEY,
-			EntityType.Builder.<ScuttlerGolem>of(ScuttlerGolem::new, MobCategory.MISC).sized(0.9F, 0.7F).eyeHeight(0.5F)
+			EntityType.Builder.<ScuttlerGolem>of(ScuttlerGolem::new, MobCategory.MISC).sized(0.98F, 1.0F).eyeHeight(0.75F)
 					.clientTrackingRange(10).build(KEY));
 
 	private static final ResourceKey<Item> EGG_KEY = ResourceKey.create(Registries.ITEM, BubbasWorldTweaks.id("scuttler_golem_spawn_egg"));

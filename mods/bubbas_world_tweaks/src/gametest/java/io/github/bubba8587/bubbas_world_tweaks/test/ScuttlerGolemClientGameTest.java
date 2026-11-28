@@ -3,6 +3,7 @@ package io.github.bubba8587.bubbas_world_tweaks.test;
 
 import java.util.function.Predicate;
 
+import io.github.bubba8587.bubbas_world_tweaks.client.golem.scuttler.ScuttlerGolemRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerTransit;
@@ -89,8 +90,71 @@ public class ScuttlerGolemClientGameTest implements FabricClientGameTest {
 			}
 			BubbasWorldTweaksClientGameTest.setPack(context, false);
 
+			art(context, server, x, y, z);
 			states(context, server, x, y, z);
 		}
+	}
+
+	/** The final design by eye: carrying from every side, close face, top, far, night, walking, empty, a smaller-barrel comparison. */
+	private static void art(ClientGameTestContext context, TestServerContext server, int x, int y, int z) {
+		double gx = x + 0.5;
+		double gz = z + 0.5;
+		server.runCommand("item replace entity @p hotbar.0 with minecraft:air");
+		server.runCommand("gamemode spectator @p");
+		BubbasWorldTweaksClientGameTest.hud(context, false);
+		server.runOnServer(s -> golem(s).setCarried(new ItemStack(Items.BARREL)));
+		context.waitTicks(5);
+		for (boolean x32 : new boolean[] {false, true}) {
+			BubbasWorldTweaksClientGameTest.setPack(context, x32);
+			String sfx = x32 ? "-32x" : "";
+			shot(context, gx, y, gz, 0.0F, 4.2, 1.5, 12.0F, "scuttler-art-front" + sfx);
+			shot(context, gx, y, gz, -90.0F, 4.2, 1.5, 12.0F, "scuttler-art-side" + sfx);
+			shot(context, gx, y, gz, 180.0F, 4.2, 1.5, 12.0F, "scuttler-art-back" + sfx);
+			shot(context, gx, y, gz, -40.0F, 4.2, 2.3, 22.0F, "scuttler-art-34" + sfx);
+			shot(context, gx, y, gz, 15.0F, 2.0, 0.9, 12.0F, "scuttler-art-face" + sfx);
+			shot(context, gx, y, gz, 0.0F, 0.8, 4.6, 80.0F, "scuttler-art-top" + sfx);
+			shot(context, gx, y, gz, -30.0F, 9.0, 2.6, 14.0F, "scuttler-art-far" + sfx);
+		}
+		BubbasWorldTweaksClientGameTest.setPack(context, false);
+		shot(context, gx, y, gz, 30.0F, 2.6, 0.4, -5.0F, "scuttler-art-low");
+
+		// Night
+		server.runCommand("time set 18000");
+		context.waitTicks(5);
+		shot(context, gx, y, gz, -40.0F, 4.2, 2.3, 22.0F, "scuttler-art-night");
+		server.runCommand("time set 6000");
+
+		// Walking: moved a little every tick so the client runs its gait
+		for (int i = 0; i < 24; i++) {
+			double px = gx - 1.5 + i * 0.12;
+			server.runCommand("tp @e[type=bubbas_world_tweaks:scuttler_golem] %.2f %d %.1f -90 0".formatted(px, y, gz));
+			if (i == 0) {
+				context.runOnClient(mc -> mc.player.snapTo(gx + 2.6, y + 1.8 - mc.player.getEyeHeight(), gz - 3.4, 37.0F, 18.0F));
+			}
+			if (i == 14 || i == 19) {
+				context.takeScreenshot("scuttler-art-walk-" + (i == 14 ? "a" : "b"));
+			}
+			context.waitTick();
+		}
+		server.runCommand("tp @e[type=bubbas_world_tweaks:scuttler_golem] %.1f %d %.1f 180 0".formatted(gx, y, gz));
+		context.waitTicks(30);
+
+		// The barrel at 0.875 for comparison (not the default)
+		ScuttlerGolemRenderer.cargoScale = 0.875F;
+		shot(context, gx, y, gz, -40.0F, 4.2, 2.3, 22.0F, "scuttler-art-34-barrel875");
+		shot(context, gx, y, gz, 0.0F, 4.2, 1.5, 12.0F, "scuttler-art-front-barrel875");
+		ScuttlerGolemRenderer.cargoScale = 1.0F;
+
+		// Empty: the tray with nothing on it
+		server.runOnServer(s -> golem(s).setCarried(ItemStack.EMPTY));
+		context.waitTicks(5);
+		for (boolean x32 : new boolean[] {false, true}) {
+			BubbasWorldTweaksClientGameTest.setPack(context, x32);
+			String sfx = x32 ? "-32x" : "";
+			shot(context, gx, y, gz, -40.0F, 3.6, 2.2, 28.0F, "scuttler-art-empty-34" + sfx);
+		}
+		BubbasWorldTweaksClientGameTest.setPack(context, false);
+		BubbasWorldTweaksClientGameTest.hud(context, true);
 	}
 
 	/** Behaviour states (16x): carrying a barrel, sinking in mid-way, surfacing at the drop-off mid-way, the barrel set down. */
