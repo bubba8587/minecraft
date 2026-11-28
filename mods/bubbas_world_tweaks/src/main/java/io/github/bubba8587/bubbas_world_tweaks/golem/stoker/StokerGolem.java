@@ -188,8 +188,9 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 			this.rummage = approach(this.rummage, action == ACTION_RUMMAGING);
 			this.glow = approach(this.glow, this.isLit());
 			if (this.isLit() && this.random.nextInt(12) == 0) {
-				Vec3 front = Vec3.directionFromRotation(0.0F, this.yBodyRot).scale(0.32);
-				this.level().addParticle(ParticleTypes.SMOKE, this.getX() + front.x, this.getY() + 1.15, this.getZ() + front.z, 0.0, 0.03, 0.0);
+				// chimney top, 22 px up, half a pixel behind the middle
+				Vec3 back = Vec3.directionFromRotation(0.0F, this.yBodyRot).scale(-0.03);
+				this.level().addParticle(ParticleTypes.SMOKE, this.getX() + back.x, this.getY() + 1.4, this.getZ() + back.z, 0.0, 0.04, 0.0);
 			}
 		} else if (this.level() instanceof ServerLevel level && this.isAlive()) {
 			boolean lit = level.getGameTime() < this.litUntil;
