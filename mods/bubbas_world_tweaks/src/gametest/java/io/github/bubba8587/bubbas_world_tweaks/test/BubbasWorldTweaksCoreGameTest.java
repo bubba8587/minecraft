@@ -137,4 +137,30 @@ public class BubbasWorldTweaksCoreGameTest {
 	public void amethystGolemWindChimeFloor(GameTestHelper helper) {
 		AmethystGolemGameTest.windChimeFloor(helper);
 	}
+
+	// --- Stoker Golem ---
+
+	/** A carved pumpkin on chiseled polished blackstone builds one stoker golem. */
+	@GameTest
+	public void pumpkinOnBlackstoneBuildsAStoker(GameTestHelper helper) {
+		StokerGolemGameTest.pumpkinOnBlackstoneBuilds(helper);
+	}
+
+	/** Stoker Golem: raw iron and coal from a chest are smelted and the ingot ends in a chest. */
+	@GameTest(maxTicks = 1500)
+	public void stokerSmeltsIronChestToChest(GameTestHelper helper) {
+		StokerGolemGameTest.smeltsIronChestToChest(helper);
+	}
+
+	/** Stoker Golem: a log is cooked into charcoal, never burned. */
+	@GameTest(maxTicks = 2000)
+	public void stokerLogBecomesCharcoal(GameTestHelper helper) {
+		StokerGolemGameTest.logBecomesCharcoal(helper);
+	}
+
+	/** Stoker Golem: food goes to a smoker when one is near. */
+	@GameTest(maxTicks = 800)
+	public void stokerFoodGoesToSmoker(GameTestHelper helper) {
+		StokerGolemGameTest.foodGoesToSmoker(helper);
+	}
 }

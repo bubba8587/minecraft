@@ -7,5 +7,7 @@
 	"entity.bubbas_world_tweaks.lava_geyser": "Lava Geyser",
 	"filled_map.bubbas_world_tweaks.deepsea_fortress": "Deep-Sea Fortress Map",
 	"item.bubbas_world_tweaks.amethyst_golem_spawn_egg": "Amethyst Golem Spawn Egg",
-	"structure.bubbas_world_tweaks.deepsea_fortress": "Deep-Sea Fortress"
+	"structure.bubbas_world_tweaks.deepsea_fortress": "Deep-Sea Fortress",
+	"entity.bubbas_world_tweaks.stoker_golem": "Stoker Golem",
+	"item.bubbas_world_tweaks.stoker_golem_spawn_egg": "Stoker Golem Spawn Egg"
 }
