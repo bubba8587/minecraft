@@ -4,6 +4,7 @@ package io.github.bubba8587.bubbas_world_tweaks.mixin;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -27,13 +28,19 @@ abstract class CarvedPumpkinScuttlerGolemMixin {
 
 	@Inject(method = "trySpawnGolem", at = @At("HEAD"), cancellable = true)
 	private void bubbas_world_tweaks$trySpawnScuttlerGolem(Level level, BlockPos topPos, CallbackInfo ci) {
-		BlockPattern.BlockPatternMatch match = ScuttlerGolems.fullPattern().find(level, topPos);
+		BlockPattern.BlockPatternMatch match = ScuttlerGolems.findFlat(ScuttlerGolems.fullPattern(), level, topPos);
 		if (match == null) {
 			return;
 		}
 		ScuttlerGolem golem = ScuttlerGolems.SCUTTLER_GOLEM.create(level, EntitySpawnReason.TRIGGERED);
 		if (golem != null) {
-			CarvedPumpkinBlockInvoker.bubbas_world_tweaks$spawnGolemInWorld(level, match, golem, match.getBlock(0, 1, 0).getPos());
+			BlockPos head = match.getBlock(0, 0, 0).getPos();
+			BlockPos middle = match.getBlock(1, 0, 0).getPos();
+			CarvedPumpkinBlockInvoker.bubbas_world_tweaks$spawnGolemInWorld(level, match, golem, middle);
+			float yaw = Direction.getApproximateNearest(head.getX() - middle.getX(), 0, head.getZ() - middle.getZ()).toYRot();
+			golem.setYRot(yaw);
+			golem.setYHeadRot(yaw);
+			golem.setYBodyRot(yaw);
 			ci.cancel();
 		}
 	}

@@ -247,7 +247,7 @@ A small built golem that records note block tunes and sings them back in amethys
 
 A sculk golem that carries a whole barrel, with everything in it, from one place to another, however far.
 
-- **Built (owner):** a carved pumpkin on a **sculk block**.
+- **Built (owner, 2026-11-28):** a carved pumpkin (or jack o'lantern) in front of **two sculk blocks in a line**, all three lying on the ground like an ant (head, thorax, abdomen). It spawns on the middle block facing the pumpkin. A pumpkin stacked on sculk builds nothing.
 - **Carries the barrel itself (owner):** it picks up the entire barrel (contents kept) and sets it down at the other end.
 - **Travels underground (owner):** at the pickup it sinks into the ground like spreading sculk, and it surfaces at the drop-off after a delay based on the distance (builder's start: about the time it would take to walk). In transit it exists only as data ("arriving at tick X"), so unloaded chunks along the way don't matter. If the drop-off's chunk isn't loaded when it's due, it surfaces as soon as that chunk loads.
 - **One-way (owner):** from a pickup to a drop-off. It returns empty the same way (sinks, surfaces back at the pickup).

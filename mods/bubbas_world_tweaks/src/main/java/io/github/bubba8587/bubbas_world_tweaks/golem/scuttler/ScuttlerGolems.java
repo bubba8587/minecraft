@@ -3,6 +3,7 @@ package io.github.bubba8587.bubbas_world_tweaks.golem.scuttler;
 
 import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -38,7 +39,7 @@ public final class ScuttlerGolems {
 	public static final Item SCUTTLER_GOLEM_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, EGG_KEY,
 			new SpawnEggItem(new Item.Properties().spawnEgg(SCUTTLER_GOLEM).setId(EGG_KEY)));
 
-	/** Pumpkin spot over one sculk block, and the full build with a carved pumpkin or jack o'lantern. */
+	/** Pumpkin spot in front of two sculk blocks in a line, and the full build with a carved pumpkin or jack o'lantern. */
 	private static @Nullable BlockPattern base;
 	private static @Nullable BlockPattern full;
 
@@ -56,7 +57,7 @@ public final class ScuttlerGolems {
 
 	public static BlockPattern basePattern() {
 		if (base == null) {
-			base = BlockPatternBuilder.start().aisle(" ", "#")
+			base = BlockPatternBuilder.start().aisle(" ##")
 					.where('#', BlockInWorld.hasState(BlockStatePredicate.forBlock(Blocks.SCULK))).build();
 		}
 		return base;
@@ -64,15 +65,26 @@ public final class ScuttlerGolems {
 
 	public static BlockPattern fullPattern() {
 		if (full == null) {
-			full = BlockPatternBuilder.start().aisle("^", "#")
+			full = BlockPatternBuilder.start().aisle("^##")
 					.where('^', BlockInWorld.hasState(state -> state.is(Blocks.CARVED_PUMPKIN) || state.is(Blocks.JACK_O_LANTERN)))
 					.where('#', BlockInWorld.hasState(BlockStatePredicate.forBlock(Blocks.SCULK))).build();
 		}
 		return full;
 	}
 
+	/** The pattern lying flat on the ground in any horizontal direction, starting at the pumpkin spot. */
+	public static BlockPattern.@Nullable BlockPatternMatch findFlat(BlockPattern pattern, LevelReader level, BlockPos pumpkinPos) {
+		for (Direction forwards : Direction.Plane.HORIZONTAL) {
+			BlockPattern.BlockPatternMatch match = pattern.matches(level, pumpkinPos, forwards, Direction.UP);
+			if (match != null) {
+				return match;
+			}
+		}
+		return null;
+	}
+
 	/** Whether a pumpkin placed at this spot would complete a scuttler golem. */
 	public static boolean canBuild(LevelReader level, BlockPos topPos) {
-		return basePattern().find(level, topPos) != null;
+		return findFlat(basePattern(), level, topPos) != null;
 	}
 }

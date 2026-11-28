@@ -149,15 +149,35 @@ public final class ScuttlerGolemGameTest {
 				.thenSucceed();
 	}
 
-	/** A carved pumpkin on one sculk block builds one scuttler golem and uses up both blocks. */
+	/** A carved pumpkin in front of two sculk blocks in a line builds one scuttler golem facing the pumpkin and uses up all three; a pumpkin on top of sculk builds nothing. */
 	public static void pumpkinOnSculkBuildsAGolem(GameTestHelper helper) {
-		BlockPos block = new BlockPos(2, 1, 2);
-		helper.setBlock(block.below(), Blocks.STONE);
-		helper.setBlock(block, Blocks.SCULK);
-		helper.setBlock(block.above(), Blocks.CARVED_PUMPKIN);
+		BlockPos head = new BlockPos(1, 1, 2);
+		BlockPos middle = head.east();
+		BlockPos tail = middle.east();
+		for (BlockPos pos : new BlockPos[] {head, middle, tail}) {
+			helper.setBlock(pos.below(), Blocks.STONE);
+		}
+		helper.setBlock(middle, Blocks.SCULK);
+		helper.setBlock(tail, Blocks.SCULK);
+		helper.setBlock(head, Blocks.CARVED_PUMPKIN);
 		helper.assertEntitiesPresent(ScuttlerGolems.SCUTTLER_GOLEM, 1);
-		helper.assertBlockPresent(Blocks.AIR, block);
-		helper.assertBlockPresent(Blocks.AIR, block.above());
+		helper.assertBlockPresent(Blocks.AIR, head);
+		helper.assertBlockPresent(Blocks.AIR, middle);
+		helper.assertBlockPresent(Blocks.AIR, tail);
+		ScuttlerGolem golem = helper.getLevel().getEntities(ScuttlerGolems.SCUTTLER_GOLEM, e -> true).stream()
+				.filter(e -> e.blockPosition().equals(helper.absolutePos(middle))).findFirst()
+				.orElseThrow(() -> helper.assertionException("golem not on the middle block"));
+		if (golem.getDirection() != net.minecraft.core.Direction.WEST) {
+			throw helper.assertionException("golem faces " + golem.getDirection() + ", not its pumpkin head (west)");
+		}
+		golem.discard();
+
+		BlockPos stack = new BlockPos(1, 1, 4);
+		helper.setBlock(stack.below(), Blocks.STONE);
+		helper.setBlock(stack, Blocks.SCULK);
+		helper.setBlock(stack.above(), Blocks.CARVED_PUMPKIN);
+		helper.assertEntitiesPresent(ScuttlerGolems.SCUTTLER_GOLEM, 0);
+		helper.assertBlockPresent(Blocks.CARVED_PUMPKIN, stack.above());
 		helper.succeed();
 	}
 }

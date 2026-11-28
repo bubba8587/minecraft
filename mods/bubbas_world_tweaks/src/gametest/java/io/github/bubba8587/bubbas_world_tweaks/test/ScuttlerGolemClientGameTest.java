@@ -53,7 +53,8 @@ public class ScuttlerGolemClientGameTest implements FabricClientGameTest {
 
 			// Built from the blocks the vanilla way, then held still facing the camera
 			server.runCommand("setblock %d %d %d minecraft:sculk".formatted(x, y, z));
-			server.runCommand("setblock %d %d %d minecraft:carved_pumpkin".formatted(x, y + 1, z));
+			server.runCommand("setblock %d %d %d minecraft:sculk".formatted(x, y, z + 1));
+			server.runCommand("setblock %d %d %d minecraft:carved_pumpkin".formatted(x, y, z - 1));
 			context.waitTicks(5);
 			int built = server.computeOnServer(s -> s.overworld().getEntities(ScuttlerGolems.SCUTTLER_GOLEM, e -> true).size());
 			if (built != 1) {
