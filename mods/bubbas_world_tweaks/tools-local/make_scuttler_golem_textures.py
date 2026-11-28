@@ -23,7 +23,7 @@ PACK32 = RES / "resourcepacks" / "bubbas_world_tweaks_32x"
 TEX = Path("assets/bubbas_world_tweaks/textures")
 ENTITY_DIR = TEX / "entity/scuttler_golem"
 EGG = TEX / "item/scuttler_golem_spawn_egg.png"
-W, H = 128, 64
+W, H = 128, 128
 
 # Material ramps, darkest to lightest (vanilla block colours)
 RAMPS = {
@@ -170,7 +170,8 @@ BOXES = [
 	("ant_b", 30, 35, 0, 4, 4),
 	("tip_a", 40, 35, 4, 4, 0),
 	("tip_b", 48, 35, 0, 4, 4),
-	("gaster", 0, 45, 8, 4, 6),
+	("petiole", 56, 80, 4, 3, 3),
+	("node", 72, 80, 2, 1, 2),
 ]
 
 
@@ -376,32 +377,18 @@ def paint(s):
 				return base(x, y, Wd, Ht, X, Y)
 			cv.face(rect, leg)
 
-	# Gaster: sculk segments with dark seams and teal ridges, a glowing pore at the tip
-	ga = F["gaster"]
-	gbase = sculk(s, 0, 0.0, 51)
+	# Petiole: dark sculk waist with a teal-capped node
+	for name in ("petiole", "node"):
+		for side, rect in F[name].items():
+			if side == "top" and name == "node":
+				cv.face(rect, solid(SK[5]))
+			elif side == "bottom":
+				cv.face(rect, solid(SK[0]))
+			else:
+				cv.face(rect, sculk(s, 0 if name == "petiole" else 2, 0.0, 53))
 
-	def seg(x, y, Wd, Ht, X, Y, along_x):
-		t = (x if along_x else y) / s
-		if int(t) % 2 == 1 and (t % 1.0) < (0.5 if s == 2 else 1.0):
-			return SK[0]
-		if int(t) % 2 == 0 and (t % 1.0) < (0.5 if s == 2 else 1.0):
-			return SK[6]
-		return gbase(x, y, Wd, Ht, X, Y)
-	cv.face(ga["top"], lambda x, y, Wd, Ht, X, Y: seg(x, y, Wd, Ht, X, Y, False))
-	cv.face(ga["left"], lambda x, y, Wd, Ht, X, Y: seg(x, y, Wd, Ht, X, Y, True))
-	cv.face(ga["right"], lambda x, y, Wd, Ht, X, Y: seg(x, y, Wd, Ht, X, Y, True))
-	cv.face(ga["bottom"], sculk(s, -1, 0.0, 52))
-	cv.face(ga["front"], solid(SK[0]))
-
-	def tail(x, y, Wd, Ht, X, Y):
-		fx, fy = x / s, y / s
-		if 3 <= fx < 5 and 1 <= fy < 3:
-			if s == 1 or (x % 2 == 0 and y % 2 == 0) or (3.5 <= fx < 4.5 and 1.5 <= fy < 2.5):
-				glow.add((X, Y))
-				return CYAN
-			return GL[4]
-		return gbase(x, y, Wd, Ht, X, Y)
-	cv.face(ga["back"], tail)
+	# Gaster: round shaded abdomen from its overlapping boxes
+	gaster(cv, s, glow)
 
 	# Feelers: tendril planes, stalk then glowing club
 	for name, g16, g32 in (("ant_a", ANT16, ANT32), ("ant_b", ANT16, ANT32), ("tip_a", TIP16, TIP32), ("tip_b", TIP16, TIP32)):
@@ -409,6 +396,106 @@ def paint(s):
 			if rect[2] and rect[3]:
 				cv.face(rect, grid_face(g16, g32, ANT_PAL, s, glow, mirror=side in ("back", "left")))
 	return cv.img, glow
+
+
+# Gaster boxes (name, u, v, x0, y0, z0, w, h, d) in gaster space (y down, z toward the rear), as in ScuttlerGolemModel
+GASTER_BOXES = [
+	("core", 0, 64, -6, -4, 2, 12, 8, 8),
+	("wide", 44, 64, -7, -3, 3, 14, 6, 6),
+	("tall", 88, 64, -4, -5, 3, 8, 10, 6),
+	("front", 0, 80, -3, -3, 0, 6, 6, 3),
+	("tip", 22, 80, -3, -3, 9, 6, 6, 2),
+	("point", 44, 80, -2, -2, 11, 4, 3, 1),
+]
+# Ellipsoid the boxes approximate: centre and radii, for normals
+G_C = (0.0, 0.0, 6.0)
+G_R = (7.5, 5.5, 6.5)
+# Light from above, a little left and behind (so the rear face reads lit in the middle)
+_L = (-0.35, -0.85, 0.4)
+_LN = sum(c * c for c in _L) ** 0.5
+G_L = tuple(c / _LN for c in _L)
+# Segment seams (z) and glowing pores (x, y, z, radius) on the gaster surface
+G_SEAMS = (4.5, 7.5)
+G_PORES = [
+	(-2.5, -5.0, 6.0, 0.75), (3.0, -5.0, 3.6, 0.6), (1.5, -5.0, 8.4, 0.6),
+	(7.0, -0.5, 6.0, 0.75), (-7.0, 0.5, 5.8, 0.75),
+	(5.0, -2.5, 10.0, 0.6), (-4.5, 1.5, 10.0, 0.5),
+]
+
+
+def face_point(box, side, fx, fy):
+	"""3D point (gaster space) of a face texel position (fx, fy in 16x texels), from ModelPart.Cube's UV winding."""
+	_, _, _, x0, y0, z0, w, h, d = box
+	if side == "top":
+		return x0 + fx, y0, z0 + d - fy
+	if side == "bottom":
+		return x0 + fx, y0 + h, z0 + d - fy
+	if side == "right":
+		return x0, y0 + fy, z0 + d - fx
+	if side == "left":
+		return x0 + w, y0 + fy, z0 + fx
+	if side == "front":
+		return x0 + fx, y0 + fy, z0
+	return x0 + w - fx, y0 + fy, z0 + d
+
+
+FACE_N = {"top": (0, -1, 0), "bottom": (0, 1, 0), "right": (-1, 0, 0), "left": (1, 0, 0), "front": (0, 0, -1), "back": (0, 0, 1)}
+
+
+def gaster(cv, s, glow):
+	"""Shaded like a lit ellipsoid so the stepped boxes read round from every side; seams with sculk veins, a few glowing pores."""
+	for box in GASTER_BOXES:
+		name, u, v, x0, y0, z0, w, h, d = box
+		for side, rect in faces(u, v, w, h, d).items():
+			fn_ = FACE_N[side]
+
+			def fn(x, y, Wd, Ht, X, Y, box=box, side=side, fn_=fn_):
+				fx, fy = (x + 0.5) / s, (y + 0.5) / s
+				px, py, pz = face_point(box, side, fx, fy)
+				n = [(p - c) / (r * r) for p, c, r in zip((px, py, pz), G_C, G_R)]
+				ln = sum(c * c for c in n) ** 0.5 or 1.0
+				n = [0.75 * c / ln + 0.25 * f for c, f in zip(n, fn_)]
+				ln = sum(c * c for c in n) ** 0.5 or 1.0
+				lit = sum(a * b / ln for a, b in zip(n, G_L))
+				# pores
+				for qx, qy, qz, qr in G_PORES:
+					dist = ((px - qx) ** 2 + (py - qy) ** 2 + (pz - qz) ** 2) ** 0.5
+					if dist < qr * (0.55 if s == 2 else 0.7):
+						glow.add((X, Y))
+						return CYAN
+					if dist < qr + (0.35 if s == 2 else 0.0):
+						return GL[4] if s == 2 and dist < qr else GL[3]
+				# plates: each tucks under the one in front (darker front, lit rear edge), dark seam, sparse sculk veins on it
+				bounds = (G_SEAMS[0] - 4.5,) + G_SEAMS + (G_SEAMS[-1] + 4.5,)
+				plate = 0.5
+				for k in range(len(bounds) - 1):
+					if bounds[k] <= pz < bounds[k + 1]:
+						plate = (pz - bounds[k]) / (bounds[k + 1] - bounds[k])
+				vein = h01(int(px * s) + 40, int(py * s) + 40, 61)
+				if side not in ("front", "back"):
+					for zb in G_SEAMS:
+						dz = pz - zb
+						if 0.0 <= dz < 1.0 / s:
+							return GL[2] if vein > 0.78 else SK[0]
+						if s == 2 and -0.5 <= dz < 0.0 and vein > 0.86:
+							return GL[1]
+				# body: shade from the light, gently mottled like the sculk block
+				i = 2.0 + (lit + 0.35) * 4.0 + (plate - 0.5) * 1.2
+				n_ = blob(X / s + 0.5, Y / s + 0.5, 57, 2.4)
+				if n_ > 0.75:
+					i += 0.6
+				elif n_ < 0.2:
+					i -= 0.5
+				g = h01(X // 2 + (Y % 2), Y, 58) if s == 2 else h01(X, Y, 59)
+				if g > 0.93:
+					i += 1
+				elif g < 0.05:
+					i -= 1
+				rim = abs(sum(a * b for a, b in zip(n, fn_)))
+				if rim < 0.5:
+					i -= 0.6
+				return SK[max(0, min(len(SK) - 1, int(round(i))))]
+			cv.face(rect, fn)
 
 
 def glow_layer(s, glow):
@@ -502,7 +589,7 @@ def preview(dirpath):
 		img, g = paint(s)
 		bg = Image.new("RGBA", img.size, (120, 120, 120, 255))
 		bg.alpha_composite(img)
-		bg.resize((1024, 512), Image.NEAREST).save(d / f"scuttler-uv-{16 * s}.png")
+		bg.resize((1024, 1024), Image.NEAREST).save(d / f"scuttler-uv-{16 * s}.png")
 		e = egg(s)
 		bg = Image.new("RGBA", e.size, (120, 120, 120, 255))
 		bg.alpha_composite(e)
