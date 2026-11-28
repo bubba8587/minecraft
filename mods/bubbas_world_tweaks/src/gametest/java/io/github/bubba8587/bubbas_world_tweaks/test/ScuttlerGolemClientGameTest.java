@@ -179,12 +179,14 @@ public class ScuttlerGolemClientGameTest implements FabricClientGameTest {
 		shot(context, gx, y, gz, -60.0F, 2.6, 1.2, 22.0F, "scuttler-carrying-side");
 		shot(context, gx, y, gz, 140.0F, 2.2, 1.6, 35.0F, "scuttler-carrying-back");
 
-		// A route: pickup barrel on sculk to the west, drop-off sculk to the east; carrying, it sinks at once
+		// A route: pickup barrel on sculk to the west, drop-off sculk to the east, a 2x2 sculk patch under the golem and one by the drop-off
 		BlockPos pickup = new BlockPos(x - 3, y, z);
 		BlockPos dropoff = new BlockPos(x + 3, y - 1, z);
 		server.runCommand("setblock %d %d %d minecraft:sculk".formatted(pickup.getX(), pickup.getY() - 1, pickup.getZ()));
 		server.runCommand("setblock %d %d %d minecraft:barrel[facing=up]".formatted(pickup.getX(), pickup.getY(), pickup.getZ()));
 		server.runCommand("setblock %d %d %d minecraft:sculk".formatted(dropoff.getX(), dropoff.getY(), dropoff.getZ()));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:sculk".formatted(x - 1, y - 1, z - 1, x, y - 1, z));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:sculk".formatted(x + 1, y - 1, z + 1, x + 2, y - 1, z + 2));
 		server.runOnServer(s -> golem(s).setRoute(pickup, dropoff));
 		waitFor(context, server, g -> g.phase() == ScuttlerGolem.SINKING, "never started sinking");
 		context.waitTicks(MID_TICKS);

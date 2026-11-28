@@ -103,7 +103,7 @@ public class ScuttlerTransit extends SavedData {
 		return Math.max(WorldTweaksTuning.SCUTTLER_MIN_TRIP_TICKS, Mth.ceil(distance * WorldTweaksTuning.SCUTTLER_TICKS_PER_BLOCK));
 	}
 
-	/** Takes the golem out of the world into transit toward a station's barrel spot. */
+	/** Takes the golem out of the world into transit toward a sculk patch (its corner block). */
 	public static boolean send(ServerLevel level, ScuttlerGolem golem, BlockPos target) {
 		CompoundTag tag;
 		try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(golem.problemPath(), LOGGER)) {
@@ -202,16 +202,16 @@ public class ScuttlerTransit extends SavedData {
 	}
 
 	private static boolean surface(ServerLevel level, Traveller t) {
-		BlockPos stand = ScuttlerStations.standSpot(level, t.target);
+		BlockPos corner = t.target;
 		Entity entity = EntityType.loadEntityRecursive(t.golem, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true), e -> {
-			e.snapTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, e.getYRot(), e.getXRot());
+			e.snapTo(corner.getX() + 1.0, corner.getY() + 1.0, corner.getZ() + 1.0, e.getYRot(), e.getXRot());
 			return e;
 		});
 		if (!(entity instanceof ScuttlerGolem golem)) {
 			LOGGER.error("Scuttler {} in transit could not be loaded; keeping its data", t.id);
 			return false;
 		}
-		golem.surfacing(level, t.target);
+		golem.surfacing(level);
 		return level.addFreshEntity(golem);
 	}
 }

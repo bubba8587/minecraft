@@ -35,6 +35,7 @@ A **Scuttler Golem** is a small sculk ant that carries a whole barrel, with ever
 
 - **Pickup:** a barrel standing on a sculk block.
 - **Drop-off:** a bare sculk block with air above it.
+- **Sculk patch:** each station needs a 2x2 patch of sculk blocks, with nothing solid above it, within 4 blocks. The golem can only dig in and come up through these patches.
 - Both must be in the golem's dimension.
 
 ### Setting a route
@@ -44,19 +45,20 @@ A **Scuttler Golem** is a small sculk ant that carries a whole barrel, with ever
 3. Right-click the drop-off sculk.
 
 - A line above the hotbar says what to click next, and each step clicks like sculk; a finished route plays the sculk catalyst bloom.
-- Clicking the wrong block shows a red hint and the step stays open. Other blocks, such as doors, still work as normal.
+- Clicking the wrong block, or a station with no sculk patch near it, shows a red hint and the step stays open. Other blocks, such as doors, still work as normal.
 - The setup lapses after 30 seconds.
 
 ## Behavior
 
-- With a route, it stays beside its pickup. If it is more than 16 blocks away, it travels back underground.
+- With a route, it stays beside its pickup, walking back to it if it wanders off.
 - When the pickup barrel is **full** (every slot a full stack, a comparator's 15) or gets a **redstone signal**, it lifts the whole barrel off the sculk and carries it on its back. The barrel's contents, name and lock go with it.
 - **Underground travel:**
-  - it digs into the ground where it stands, in sculk crumbs and soul wisps, and is gone after about 1.5 seconds;
-  - it comes up beside the drop-off after about the time it would take to walk there (at least 2 seconds);
+  - it walks onto the sculk patch by its pickup and digs in, in sculk crumbs and soul wisps, and is gone after about 1.5 seconds;
+  - it comes up through the sculk patch by the drop-off after about the time it would take to walk there (at least 2 seconds);
   - the trip doesn't depend on the chunks in between being loaded; if the drop-off's area isn't loaded when it is due, it comes up as soon as the area loads.
-- It climbs out beside the drop-off, sets the barrel on the sculk with its lid up, then digs back in and returns empty to its pickup the same way.
-- It pauses for a moment between each step: after lifting the barrel, after climbing out, and after setting the barrel down.
+- It climbs out, walks to the drop-off and sets the barrel on the sculk with its lid up, then digs back in at the same patch and returns empty through the patch by its pickup.
+- It pauses for a moment between each step.
+- If a patch it needs is missing, it waits where it is until one is there.
 - If the drop-off is still occupied by the last barrel, or its sculk is gone, it waits beside it tapping a leg and sets the barrel down as soon as the spot is clear.
 - Its steps, digging and block changes are ordinary vibrations: sculk sensors and wardens hear them.
 

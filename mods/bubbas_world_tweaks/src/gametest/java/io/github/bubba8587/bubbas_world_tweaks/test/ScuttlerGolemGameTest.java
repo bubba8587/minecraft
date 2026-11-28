@@ -28,11 +28,14 @@ public final class ScuttlerGolemGameTest {
 	/** Pickup barrel (on sculk at y 1) and drop-off sculk, test-relative. */
 	static final BlockPos PICKUP = new BlockPos(1, 2, 1);
 	static final BlockPos DROPOFF = new BlockPos(6, 1, 6);
+	/** The 2x2 sculk patches it digs in and comes up through (north-west corners): under the golem, and beside the drop-off. */
+	static final BlockPos PICKUP_PATCH = new BlockPos(2, 0, 1);
+	static final BlockPos DROPOFF_PATCH = new BlockPos(4, 0, 6);
 
 	private ScuttlerGolemGameTest() {
 	}
 
-	/** A stone floor, a pickup barrel on sculk filled to the brim (diamonds first), a bare sculk drop-off, and a golem beside the pickup. */
+	/** A stone floor, a pickup barrel on sculk filled to the brim (diamonds first), a bare sculk drop-off, a sculk patch by each, and a golem beside the pickup. */
 	private static ScuttlerGolem station(GameTestHelper helper) {
 		for (int x = 0; x <= 7; x++) {
 			for (int z = 0; z <= 7; z++) {
@@ -42,6 +45,12 @@ public final class ScuttlerGolemGameTest {
 		helper.setBlock(PICKUP.below(), Blocks.SCULK);
 		helper.setBlock(PICKUP, Blocks.BARREL);
 		helper.setBlock(DROPOFF, Blocks.SCULK);
+		for (int dx = 0; dx <= 1; dx++) {
+			for (int dz = 0; dz <= 1; dz++) {
+				helper.setBlock(PICKUP_PATCH.offset(dx, 0, dz), Blocks.SCULK);
+				helper.setBlock(DROPOFF_PATCH.offset(dx, 0, dz), Blocks.SCULK);
+			}
+		}
 		BarrelBlockEntity barrel = helper.getBlockEntity(PICKUP, BarrelBlockEntity.class);
 		for (int i = 0; i < barrel.getContainerSize(); i++) {
 			barrel.setItem(i, new ItemStack(i == 0 ? Items.DIAMOND : Items.COBBLESTONE, 64));
@@ -94,7 +103,7 @@ public final class ScuttlerGolemGameTest {
 				.thenWaitUntil(() -> {
 					ScuttlerGolem home = helper.getLevel().getEntity(golem.getUUID()) instanceof ScuttlerGolem g ? g : null;
 					helper.assertTrue(home != null && !home.isCarrying() && home.phase() == ScuttlerGolem.IDLE, "not home and idle");
-					helper.assertTrue(home.distanceToSqr(helper.absoluteVec(Vec3.atCenterOf(PICKUP))) < 4.0, "surfaced away from the pickup");
+					helper.assertTrue(home.distanceToSqr(helper.absoluteVec(Vec3.atCenterOf(PICKUP))) < 6.25, "surfaced away from the pickup");
 				})
 				.thenSucceed();
 	}

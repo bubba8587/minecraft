@@ -51,9 +51,15 @@ public class ScuttlerGolem extends AbstractGolem {
 	public static final int SURFACING = 2;
 	public static final int WAITING = 3;
 	public static final int PAUSED = 4;
-	/** What it does when a pause ends. */
-	private static final int THEN_SINK = 0;
-	private static final int THEN_DELIVER = 1;
+	public static final int GOING = 5;
+	/** What it does next, after a pause or a walk, or what it retries while waiting. */
+	private static final int NEXT_SINK = 0;
+	private static final int NEXT_DELIVER = 1;
+	private static final int NEXT_GO_SINK = 2;
+	private static final int NEXT_GO_STATION = 3;
+	private static final int NEXT_IDLE = 4;
+	/** Gives up a walk after this long and waits, then tries again. */
+	private static final int WALK_TICKS = 400;
 
 	private static final EntityDataAccessor<Integer> DATA_PHASE = SynchedEntityData.defineId(ScuttlerGolem.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> DATA_PHASE_START = SynchedEntityData.defineId(ScuttlerGolem.class, EntityDataSerializers.LONG);
@@ -64,7 +70,9 @@ public class ScuttlerGolem extends AbstractGolem {
 	private @Nullable BlockPos dropoff;
 	private ItemStack carried = ItemStack.EMPTY;
 	private int phaseTicks;
-	private int pauseThen = THEN_SINK;
+	private int next = NEXT_GO_SINK;
+	/** The patch it is walking to (its corner sculk), or null while walking to a station. */
+	private @Nullable BlockPos patch;
 
 	public ScuttlerGolem(EntityType<? extends ScuttlerGolem> type, Level level) {
 		super(type, level);
@@ -170,25 +178,18 @@ public class ScuttlerGolem extends AbstractGolem {
 					this.groundEffects(level, 6);
 				}
 				if (this.phaseTicks >= WorldTweaksTuning.SCUTTLER_SURFACE_TICKS) {
-					if (this.isCarrying()) {
-						this.pause(THEN_DELIVER);
-					} else {
-						this.setPhase(IDLE);
-					}
+					this.pause(this.nearDestination() ? NEXT_GO_STATION : NEXT_GO_SINK);
 				}
 			}
 			case PAUSED -> {
 				if (this.phaseTicks >= WorldTweaksTuning.SCUTTLER_PAUSE_TICKS) {
-					if (this.pauseThen == THEN_DELIVER) {
-						this.tryDeliver(level);
-					} else {
-						this.startSinking(level);
-					}
+					this.act(level, this.next);
 				}
 			}
+			case GOING -> this.tickWalk();
 			case WAITING -> {
 				if (this.phaseTicks % WorldTweaksTuning.SCUTTLER_CHECK_TICKS == 0) {
-					this.tryDeliver(level);
+					this.act(level, this.next);
 				}
 			}
 			default -> {
@@ -199,24 +200,126 @@ public class ScuttlerGolem extends AbstractGolem {
 		}
 	}
 
-	/** At home: takes a ready barrel, or heads off when carrying or too far from the pickup to walk. */
+	/** Where it is heading: the drop-off with a barrel, the pickup without. */
+	private @Nullable BlockPos destination() {
+		return this.isCarrying() ? this.dropoff : this.pickup;
+	}
+
+	/** Where it sets off from: the pickup with a barrel, the drop-off without. */
+	private @Nullable BlockPos origin() {
+		return this.isCarrying() ? this.pickup : this.dropoff;
+	}
+
+	private boolean nearDestination() {
+		BlockPos to = this.destination();
+		double near = WorldTweaksTuning.SCUTTLER_PATCH_RADIUS + 2.0;
+		return to != null && this.distanceToSqr(Vec3.atCenterOf(to)) <= near * near;
+	}
+
+	private @Nullable BlockPos patchNear(ServerLevel level, @Nullable BlockPos station) {
+		return station == null || this.pickup == null || this.dropoff == null ? null
+				: ScuttlerStations.patchNear(level, station, this.pickup, this.dropoff);
+	}
+
+	/** One step of the job: walk to a patch, sink, set the barrel down, or walk to its station. */
+	private void act(ServerLevel level, int what) {
+		if (this.pickup == null || this.dropoff == null) {
+			this.setPhase(IDLE);
+			return;
+		}
+		switch (what) {
+			case NEXT_GO_SINK -> {
+				BlockPos found = this.patchNear(level, this.origin());
+				if (found == null) {
+					this.waitFor(NEXT_GO_SINK);
+				} else {
+					this.walkTo(found, NEXT_SINK);
+				}
+			}
+			case NEXT_SINK -> {
+				if (this.patchNear(level, this.destination()) == null) {
+					this.waitFor(NEXT_SINK);
+				} else {
+					this.startSinking(level);
+				}
+			}
+			case NEXT_GO_STATION -> this.walkTo(null, this.isCarrying() ? NEXT_DELIVER : NEXT_IDLE);
+			case NEXT_DELIVER -> this.tryDeliver(level);
+			default -> this.setPhase(IDLE);
+		}
+	}
+
+	private void waitFor(int what) {
+		this.next = what;
+		if (this.phase() != WAITING) {
+			this.getNavigation().stop();
+			this.setPhase(WAITING);
+		}
+	}
+
+	/** Walks to a patch middle, or beside its destination station when {@code to} is null; then pauses and does {@code then}. */
+	private void walkTo(@Nullable BlockPos to, int then) {
+		this.patch = to;
+		this.next = then;
+		this.setPhase(GOING);
+	}
+
+	private Vec3 walkTarget() {
+		if (this.patch != null) {
+			return new Vec3(this.patch.getX() + 1.0, this.patch.getY() + 1.0, this.patch.getZ() + 1.0);
+		}
+		BlockPos station = this.destination();
+		if (station == null) {
+			return this.position();
+		}
+		return Vec3.atBottomCenterOf(ScuttlerStations.standSpot(this.level(), this.isCarrying() ? ScuttlerStations.barrelSpot(station) : station));
+	}
+
+	private boolean arrived() {
+		if (this.patch != null) {
+			Vec3 at = this.walkTarget();
+			double dx = this.getX() - at.x;
+			double dz = this.getZ() - at.z;
+			return dx * dx + dz * dz < 0.6 && Math.abs(this.getY() - at.y) < 1.5;
+		}
+		BlockPos station = this.destination();
+		if (station == null) {
+			return true;
+		}
+		BlockPos spot = this.isCarrying() ? ScuttlerStations.barrelSpot(station) : station;
+		double reach = WorldTweaksTuning.SCUTTLER_REACH;
+		return this.distanceToSqr(Vec3.atCenterOf(spot)) <= reach * reach;
+	}
+
+	private void tickWalk() {
+		if (this.arrived()) {
+			this.pause(this.next);
+			return;
+		}
+		if (this.phaseTicks > WALK_TICKS) {
+			this.waitFor(this.patch != null ? NEXT_GO_SINK : NEXT_GO_STATION);
+			return;
+		}
+		if (this.phaseTicks % 20 == 1) {
+			Vec3 at = this.walkTarget();
+			this.getNavigation().moveTo(at.x, at.y, at.z, 1.0);
+		}
+	}
+
+	/** At home: takes a ready barrel; carrying already, heads for a patch. */
 	private void checkPickup(ServerLevel level) {
 		if (this.pickup == null || this.dropoff == null) {
 			return;
 		}
 		if (this.isCarrying()) {
-			this.startSinking(level);
+			this.act(level, NEXT_GO_SINK);
 			return;
 		}
 		double distSq = this.distanceToSqr(Vec3.atCenterOf(this.pickup));
 		double reach = WorldTweaksTuning.SCUTTLER_REACH;
-		if (distSq <= reach * reach) {
-			if (ScuttlerStations.isPickup(level, this.pickup) && ScuttlerStations.isReady(level, this.pickup)) {
-				this.takeBarrel(level, this.pickup);
-				this.pause(THEN_SINK);
-			}
-		} else if (distSq > WorldTweaksTuning.SCUTTLER_WALK_LIMIT * WorldTweaksTuning.SCUTTLER_WALK_LIMIT) {
-			this.startSinking(level);
+		if (distSq <= reach * reach && ScuttlerStations.isPickup(level, this.pickup) && ScuttlerStations.isReady(level, this.pickup)) {
+			this.takeBarrel(level, this.pickup);
+			this.pause(NEXT_GO_SINK);
 		}
 	}
 
@@ -234,12 +337,10 @@ public class ScuttlerGolem extends AbstractGolem {
 		this.setCarried(stack);
 	}
 
-	/** Sets the barrel down on the drop-off, or waits there while it's occupied. */
+	/** Sets the barrel down on the drop-off, or waits there while it is occupied. */
 	private void tryDeliver(ServerLevel level) {
 		if (this.dropoff == null || !ScuttlerStations.isDropoff(level, this.dropoff)) {
-			if (this.phase() != WAITING) {
-				this.setPhase(WAITING);
-			}
+			this.waitFor(NEXT_DELIVER);
 			return;
 		}
 		BlockPos spot = ScuttlerStations.barrelSpot(this.dropoff);
@@ -251,13 +352,13 @@ public class ScuttlerGolem extends AbstractGolem {
 		level.gameEvent(this, GameEvent.BLOCK_PLACE, spot);
 		this.playSound(SoundEvents.BARREL_OPEN, 1.0F, 0.8F);
 		this.setCarried(ItemStack.EMPTY);
-		this.pause(THEN_SINK);
+		this.pause(NEXT_GO_SINK);
 	}
 
-	/** Stands still a beat, then sinks or sets the barrel down. */
+	/** Stands still a beat, then does {@code then}. */
 	private void pause(int then) {
 		this.getNavigation().stop();
-		this.pauseThen = then;
+		this.next = then;
 		this.setPhase(PAUSED);
 	}
 
@@ -268,18 +369,21 @@ public class ScuttlerGolem extends AbstractGolem {
 		this.gameEvent(GameEvent.ENTITY_ACTION);
 	}
 
-	/** Fully under: into transit, toward the drop-off with a barrel, home to the pickup without. */
+	/** Fully under: into transit to the patch by its destination; with none there any more, it comes back up where it is. */
 	private void travel(ServerLevel level) {
-		BlockPos target = this.isCarrying() && this.dropoff != null ? ScuttlerStations.barrelSpot(this.dropoff) : this.pickup;
+		BlockPos target = this.patchNear(level, this.destination());
 		if (target == null || !ScuttlerTransit.send(level, this, target)) {
-			this.setPhase(IDLE);
+			this.setPhase(SURFACING);
 		}
 	}
 
-	/** Called on the reloaded golem just before it is added back at a station. */
-	public void surfacing(ServerLevel level, BlockPos station) {
+	/** Called on the reloaded golem just before it is added back on a patch. */
+	public void surfacing(ServerLevel level) {
 		this.setPhase(SURFACING);
-		this.lookAt(EntityAnchorArgument.Anchor.FEET, Vec3.atCenterOf(station));
+		BlockPos to = this.destination();
+		if (to != null) {
+			this.lookAt(EntityAnchorArgument.Anchor.FEET, Vec3.atCenterOf(to));
+		}
 		this.yBodyRot = this.getYRot();
 		this.yHeadRot = this.getYRot();
 		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.SCULK_BLOCK_CHARGE, SoundSource.NEUTRAL, 1.0F, 1.0F);
@@ -359,7 +463,9 @@ public class ScuttlerGolem extends AbstractGolem {
 
 		@Override
 		public void start() {
-			ScuttlerGolem.this.getNavigation().stop();
+			if (ScuttlerGolem.this.phase() != GOING) {
+				ScuttlerGolem.this.getNavigation().stop();
+			}
 		}
 	}
 
@@ -406,7 +512,8 @@ public class ScuttlerGolem extends AbstractGolem {
 		}
 		output.putInt("phase", this.phase());
 		output.putInt("phase_ticks", this.phaseTicks);
-		output.putInt("pause_then", this.pauseThen);
+		output.putInt("next", this.next);
+		output.storeNullable("patch", BlockPos.CODEC, this.patch);
 	}
 
 	@Override
@@ -416,8 +523,9 @@ public class ScuttlerGolem extends AbstractGolem {
 		this.dropoff = input.read("dropoff", BlockPos.CODEC).orElse(null);
 		this.setCarried(input.read("carried", ItemStack.CODEC).orElse(ItemStack.EMPTY));
 		int phase = input.getIntOr("phase", IDLE);
-		this.entityData.set(DATA_PHASE, phase >= IDLE && phase <= PAUSED ? phase : IDLE);
-		this.pauseThen = input.getIntOr("pause_then", THEN_SINK);
+		this.entityData.set(DATA_PHASE, phase >= IDLE && phase <= GOING ? phase : IDLE);
+		this.next = input.getIntOr("next", NEXT_GO_SINK);
+		this.patch = input.read("patch", BlockPos.CODEC).orElse(null);
 		this.phaseTicks = input.getIntOr("phase_ticks", 0);
 	}
 }

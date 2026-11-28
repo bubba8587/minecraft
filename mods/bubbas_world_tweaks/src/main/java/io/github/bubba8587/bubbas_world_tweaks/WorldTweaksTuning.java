@@ -74,9 +74,11 @@ public final class WorldTweaksTuning {
 	public static final int SCUTTLER_SURFACE_TICKS = 30;
 	/** The beat it stands still between surfacing, setting down, picking up and sinking. */
 	public static final int SCUTTLER_PAUSE_TICKS = 25;
+	/** How far from a station (across, and up or down) its 2x2 sculk patch may be. */
+	public static final int SCUTTLER_PATCH_RADIUS = 4;
+	public static final int SCUTTLER_PATCH_HEIGHT = 2;
 	/** How close to its pickup it must stand to take the barrel; farther than the walk limit it travels underground instead. */
 	public static final double SCUTTLER_REACH = 2.5;
-	public static final double SCUTTLER_WALK_LIMIT = 16.0;
 	/** How often it checks its pickup, a blocked drop-off, and an unloaded arrival chunk (ticks). */
 	public static final int SCUTTLER_CHECK_TICKS = 10;
 	public static final int SCUTTLER_UNLOADED_RECHECK_TICKS = 20;

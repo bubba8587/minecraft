@@ -65,6 +65,35 @@ public final class ScuttlerStations {
 		return dropoff.above();
 	}
 
+	/**
+	 * The nearest 2x2 patch of open sculk near a station, as its north-west corner block: four sculk blocks level with each other,
+	 * nothing solid or liquid above them, and neither the pickup's sculk nor the drop-off.
+	 */
+	public static @Nullable BlockPos patchNear(Level level, BlockPos station, BlockPos pickup, BlockPos dropoff) {
+		BlockPos pickupSculk = pickup.below();
+		return level.findBlocksInBoxByManhattanDistance(station, WorldTweaksTuning.SCUTTLER_PATCH_RADIUS, WorldTweaksTuning.SCUTTLER_PATCH_HEIGHT)
+				.filterState(state -> state.is(Blocks.SCULK))
+				.findFirst((pos, state) -> isPatch(level, pos, pickupSculk, dropoff))
+				.map(BlockPos::immutable)
+				.orElse(null);
+	}
+
+	private static boolean isPatch(Level level, BlockPos corner, BlockPos pickupSculk, BlockPos dropoff) {
+		for (int dx = 0; dx <= 1; dx++) {
+			for (int dz = 0; dz <= 1; dz++) {
+				BlockPos pos = corner.offset(dx, 0, dz);
+				if (pos.equals(pickupSculk) || pos.equals(dropoff) || !level.getBlockState(pos).is(Blocks.SCULK)) {
+					return false;
+				}
+				BlockState above = level.getBlockState(pos.above());
+				if (!above.getCollisionShape(level, pos.above()).isEmpty() || !above.getFluidState().isEmpty()) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
 	/** A free spot beside a station's barrel (level with it, then one lower, then one higher), or above it. */
 	public static BlockPos standSpot(Level level, BlockPos barrel) {
 		for (int dy : new int[] {0, -1, 1}) {
@@ -122,12 +151,20 @@ public final class ScuttlerStations {
 				tell(level, player, "not_pickup", true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
 				return InteractionResult.SUCCESS;
 			}
+			if (patchNear(level, pos, pos, pos.below()) == null) {
+				tell(level, player, "no_pickup_patch", true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
+				return InteractionResult.SUCCESS;
+			}
 			LINKS.put(player.getUUID(), new Link(link.golem(), link.dimension(), pos.immutable(), link.expires()));
 			tell(level, player, "pick_dropoff", false, SoundEvents.SCULK_CLICKING, 1.3F);
 			return InteractionResult.SUCCESS;
 		}
 		if (!isDropoff(level, pos)) {
 			tell(level, player, "not_dropoff", true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
+			return InteractionResult.SUCCESS;
+		}
+		if (patchNear(level, pos, link.pickup(), pos) == null) {
+			tell(level, player, "no_dropoff_patch", true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
 			return InteractionResult.SUCCESS;
 		}
 		LINKS.remove(player.getUUID());

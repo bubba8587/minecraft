@@ -23,7 +23,7 @@
 
 | Need | Use | Not |
 |---|---|---|
-| Nearest block of a type or tag | `level.findBlocksInBoxByManhattanDistance(pos, h, v).filterState(state -> state.is(TAG))` (how `HoglinSpecificSensor` finds repellents), or `BlockPos.findClosestMatch(pos, h, v, pred)` | nested dx/dy/dz loops |
+| Nearest block of a type or tag | `level.findBlocksInBoxByManhattanDistance(pos, h, v).filterState(state -> state.is(TAG))` (how `HoglinSpecificSensor` finds repellents) (its `findFirst((pos, state) -> ...)` takes a position test too; 26.3 has no `BlockPos.findClosestMatch`) | nested dx/dy/dz loops |
 | Visiting positions nearest-first | `BlockPos.withinManhattan(...)` or `BlockPos.spiralAround(...)` | building a list of positions and sorting it |
 | Points of interest (bells, beds, workstations, lodestones, nether portals) | `level.getPoiManager().findClosest(...)`, `findAll(...)`, `getInRange(...)` | block scans |
 | "Repels mob X" blocks | a **block tag** (like `BlockTags.PIGLIN_REPELLENTS` and `HOGLIN_REPELLENTS`) plus the search above | hard-coded block lists |
