@@ -157,9 +157,9 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: lava geysers with black smoke ([§](world-tweaks.md#as-built-2026-11-22-agent-3))
 - built: lift and speed from lava and sulfur geysers ([§](world-tweaks.md#as-built-2026-11-22-agent-3))
 - built: bubble art redrawn from vanilla lava, soot plume, slow and sparse bubbles ([§](world-tweaks.md#art-redo-and-slower-bubbles-2026-11-22-agent-3-owner-feedback))
-- designed: Amethyst Golem: records note blocks, sings them back in chimes, dances at jukeboxes, wind chime when empty ([§](world-tweaks.md#amethyst-golem-designed-not-built))
-- designed: Scuttler Golem (sculk): carries a whole barrel underground from a pickup to a drop-off ([§](world-tweaks.md#scuttler-golem-owner-2026-11-28-designed-building))
-- designed: Stoker Golem (chiseled polished blackstone): works furnaces from nearby chests ([§](world-tweaks.md#stoker-golem-owner-2026-11-28-designed-building))
+- built: Amethyst Golem: records note blocks, sings them back in amethyst on its jukebox, dances to discs, wind chime when empty ([§](world-tweaks.md#amethyst-golem-built))
+- built: Scuttler Golem (sculk ant): carries a whole barrel underground from a pickup to a drop-off; stations are a placeholder ([§](world-tweaks.md#scuttler-golem-built-stations-are-a-placeholder))
+- built: Stoker Golem (chiseled polished blackstone): works furnaces, smokers and blast furnaces from nearby chests ([§](world-tweaks.md#stoker-golem-built))
 
 ## Repo
 - designed (low priority, owner): settings for every mod: game rules in a per-mod category, structure datapacks at world creation, optional Mod Menu button ([§](settings.md))

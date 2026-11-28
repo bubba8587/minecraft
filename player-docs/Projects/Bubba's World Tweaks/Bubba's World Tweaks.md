@@ -23,6 +23,7 @@ side: client and server
 - The Nether's lava seas bubble and erupt, and their geysers are updrafts.
 - Adds the Parasitic enchantment.
 - Flooded fortresses sit on the floor of the deep oceans.
+- Adds three golems the player can build: one that sings, one that carries barrels and one that tends furnaces.
 
 ## Lava bubbles and geysers
 
@@ -43,6 +44,13 @@ side: client and server
 *Main article: [[Deep-Sea Fortresses]]*
 
 - Flooded fortresses on deep-ocean floors, with a Nether fortress's layout in stone brick and prismarine, drowned and guardians, ocean loot in barrels, a conduit shrine and bubble lifts.
+
+## Golems
+
+- Built like vanilla golems, with a carved pumpkin or jack o'lantern; none spawn naturally.
+- [[Amethyst Golem]]: records note block tunes and sings them back in amethyst from its jukebox; dances to discs and chimes to vibrations.
+- [[Scuttler Golem]]: a sculk ant that carries a whole barrel underground from a pickup to a drop-off.
+- [[Stoker Golem]]: a walking furnace that keeps nearby furnaces, smokers and blast furnaces cooking from nearby chests.
 
 ## Installation
 

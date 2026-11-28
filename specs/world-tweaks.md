@@ -214,62 +214,110 @@ Golems in World Tweaks are play or work (tool-like, like the copper golem). **Ru
 
 Other golem ideas pitched to the owner and not picked (2026-11-27/28): magma golem riding lava geysers, grave-tender iron golem, storm-chasing copper golems, snowball-fight snow golems, ice sled, target golem, slime golem, a percussion golem for the amethyst band, storyteller, mime, garden statue, coral and patchwork golems, librarian, curator, archaeologist and waxer golems. Owner (2026-11-28): golems can be tool-like, like the copper golem, as long as the job isn't one our other mods already own (mining, farming, item pickup, animals, repair, light).
 
-### Amethyst Golem (designed, not built)
+### Amethyst Golem (built)
 
-A small built golem that records note block tunes and sings them back in amethyst chimes.
+A small built golem that records note block tunes and sings them back in amethyst.
 
-- **Built only (owner):** never spawns naturally. Built like every vanilla golem: a carved pumpkin placed on **one amethyst block** (copper golem size, owner). No new blocks (B15).
-- **Recording (owner):** right-click it and it starts listening. Every note block played nearby is stored (pitch and timing) until it's right-clicked again. Time cap: long (builder's start: 5 minutes); notes are a few bytes each, so storage is cheap.
-  - If it heard nothing between the two clicks, the recording is wiped.
-- **Singing in amethyst (owner):** it plays its recording back with amethyst chime sounds at the recorded pitches, not the note block instruments.
-  - **Voice:** its own sound event `bubbas_world_tweaks:entity.amethyst_golem.sing` plays vanilla's amethyst resonance (`block/amethyst/resonate1` only, the tone amethyst makes by a calibrated sculk sensor, pitched with note block math; owner: vanilla's four resonate recordings sit at different pitches, so a random pick made one note wander). Owner: the amethyst chime (`block.amethyst_block.chime`, shimmer at 0.2 volume) was nearly inaudible and, even at full volume, did not sound good as a note. Being tried against the note block chime (`note/icechime`).
-- **Tuning (owner):** right-click with an amethyst shard (not used up) to step the whole song up a semitone, wrapping around like a note block.
-- **Jukebox as workstation (owner):** the nearest jukebox is its assigned spot, like a villager's job block.
-  - If a jukebox nearby is playing a disc, it dances to it (like an allay).
-  - Otherwise it stands on its jukebox and sings its recorded song **non-stop** (owner).
-  - **One golem per jukebox (owner).** For a choir, put jukeboxes side by side and record the same tune into each golem.
-- **Synced starts (owner):** a song only ever starts on a fixed beat of the day clock (every second, day time a multiple of 20 ticks; owner: a 1000-tick hour beat left golems silent most of the time). When a song ends it waits for the next beat. Golems with the same song stay in step, and a new one falls in at the next beat.
-- **Wind chime (owner):** a golem with no recording echoes the world instead: every vibration at or above a **numeric floor** on vanilla's vibration frequency (1-15) becomes an amethyst chime, pitched by that frequency. Owner: the floor is the only filter, no other exceptions. Builder's start: 2 (footsteps are 1).
-- **Noise (owner):** its sounds are ordinary noise. Nothing special for Reworked Mobs; if sleepers there hear it like any other noise, that's fine. Don't special-case it.
-- **Drops:** never more amethyst than it was built from.
+**Design (owner):**
 
-**How (builder's plan, to check against the 26.3 source):**
+- **Built only:** never spawns naturally. A carved pumpkin (or jack o'lantern) on **one amethyst block** (copper golem size), by hand or dispenser. No new blocks (B15).
+- **Recording:** right-click it and it listens; every note block played nearby is stored (pitch and timing) until it's right-clicked again. Nothing heard between the clicks wipes the recording.
+- **Singing in amethyst:** it plays its recording back in amethyst at the recorded pitches, not with note block instruments.
+- **Tuning:** right-click with an amethyst shard (not used up) to step the song up a semitone, wrapping round like a note block.
+- **Jukebox as workstation:** the nearest jukebox is its spot, like a villager's job block; one golem per jukebox (a choir is several jukeboxes side by side). It stands on it and sings its song non-stop; if a jukebox nearby plays a disc, it dances (like an allay).
+- **Synced starts:** a song only starts on a fixed beat of the day clock, so golems with the same song stay in step.
+- **Wind chime:** a golem with no recording chimes at every vibration at or above a numeric floor of vanilla's vibration frequency, pitched by the frequency. The floor is the only filter.
+- **Noise:** its sounds are ordinary; nothing special-cased for Reworked Mobs.
+- **Drops:** never more amethyst than it was built from (drops nothing).
 
-- Listening uses vanilla's game event system, the way the allay hears note blocks (`GameEvent.NOTE_BLOCK_PLAY`), reading pitch from the note block's `NOTE` state at the event position. A plain listener rather than a vibration listener, so distance doesn't add a travel delay that would bend the timing.
-- Dancing uses `GameEvent.JUKEBOX_PLAY` / `JUKEBOX_STOP_PLAY` like the allay.
-- The jukebox spot: a POI search (`specs/vanilla-subsystems.md`), one golem per jukebox like a claimed job site.
-- The build pattern: hook the carved pumpkin's golem check, next to vanilla's snow, iron and copper golem patterns.
-- Recording stored on the entity as (tick offset, pitch) pairs.
+**As built:**
 
-**Open (owner):** the numbers: recording cap (5 min), beat spacing (1 s), wind chime floor (2).
+- Entity `bubbas_world_tweaks:amethyst_golem`, `golem.AmethystGolem extends AbstractGolem implements VibrationSystem`. `MobCategory.MISC`, 0.49 x 0.98, eye height 0.8125, tracking range 10, 12 health, speed 0.2, step height 1 (the copper golem's numbers). Spawn egg after the Copper Golem's in Spawn Eggs.
+- Goals: float; hold still while recording or dancing; stand on its jukebox (paths to the block above, re-paths every 20 ticks, then holds MOVE); water-avoiding stroll; look at player; random look.
+- Build: `mixin/CarvedPumpkinAmethystGolemMixin` at HEAD of `CarvedPumpkinBlock.trySpawnGolem` and RETURN of `canSpawnGolem` (dispensers); `aisle("^", "#")` on `minecraft:amethyst_block`; spawns through vanilla's `spawnGolemInWorld` (`mixin/CarvedPumpkinBlockInvoker`) at the amethyst block's position.
+- **Listening:** one plain `GameEventListener` (`SongListener`, no vibration travel delay), radius = `NOTE_BLOCK_PLAY`'s notification radius (16, the allay's range). Pitch from the note block's `NOTE` state; a non-tunable instrument (mob head) records as note 12. `JUKEBOX_PLAY` / `JUKEBOX_STOP_PLAY` drive dancing like the allay; every 20 ticks it checks the disc jukebox is within 10 blocks and still has a record.
+- **Recording** (`golem/GolemSong`): `tick << 5 | note` ints, ticks from the first note, sorted. Cap `GOLEM_RECORD_CAP_TICKS` 6000 (5 min, then it stops itself), `GOLEM_MAX_NOTES` 4096. Saved as `song`, `tuning` (0-24), `jukebox`; a recording in progress isn't saved.
+- **Voice:** sound event `bubbas_world_tweaks:entity.amethyst_golem.sing` = vanilla `block/amethyst/resonate1` only (owner: vanilla's four resonate recordings sit at different pitches, so a random pick made notes wander; the amethyst chime, shimmer at 0.2 volume, was nearly inaudible and didn't sound like a note even at full volume). Pitch `NoteBlock.getPitchFromNote(note)`, volume `GOLEM_CHIME_VOLUME` 1.0, NEUTRAL, plus a `NOTE` particle coloured `note / 24`. Tuning: `(note + tuning) mod 25` per note (builder: literal "like a note block"; a melody over the top gets a note two octaves down).
+- **Beat clock:** the dimension's day clock (`Level.getDefaultClockTime()`), or game time on ticks where it stood still (`advance_time` false, no clock). `GOLEM_BEAT_TICKS` 20 (owner: the first 1000-tick hour beat left golems silent most of the time). A song starts only when the clock is a multiple of its period = length rounded up to whole beats, so every golem with the same song is on the same bar and a newcomer joins at the next start of the song.
+- **Wind chime:** vanilla `VibrationSystem` (like the allay and sculk sensor), radius `GOLEM_CHIME_RADIUS` 8 (builder: sculk sensor range rather than the allay's 16). Only with no song and not recording, frequency >= `GOLEM_CHIME_FLOOR` 2 (footsteps are 1). Vanilla's rules still apply (sneaking, wool, spectators) and the vibration particle shows. Note = `round((frequency - 1) * 24 / 14)` + tuning; holds the singing pose 10 ticks.
+- **No feedback loops:** chimes, cues and particles are plain `level.playSound` / particles with no game event, so nothing hears them as a vibration; it only records note blocks.
+- **Jukebox claim:** POI `bubbas_world_tweaks:golem_jukebox` on all jukebox states, 1 ticket, via vanilla `PoiTypes.register` (Fabric's `PoiHelper` is deprecated for removal). Every `GOLEM_JUKEBOX_CHECK_TICKS` 100 (staggered) it checks its claim exists within 32 blocks, or claims the nearest free one within `GOLEM_JUKEBOX_RADIUS` 16 (`PoiManager.findClosest` + `take`). Released on death or discard; kept while unloaded. Singing needs the jukebox (builder's choice: a golem off its jukebox is silent and wanders).
+- **Cues:** start recording `AMETHYST_BLOCK_RESONATE` pitch 1.2 + note particles; stop with a song: the sing sound at pitch 1.6 + happy-villager sparkles; stop with nothing heard `AMETHYST_CLUSTER_BREAK` pitch 0.6 + smoke.
+- Loot table `entities/amethyst_golem.json` empty.
+- **Animation sync:** synced flags `dancing`, `singing` (song in progress or within 10 ticks of a wind chime), `waiting` (has a song, on its jukebox, between songs), `recording`. Every chime sends `level.broadcastEntityEvent(golem, 100 + note)` (events 100-124; vanilla uses up to 72): one tiny packet per note per tracking player, nothing per tick. Chords count once and keep the highest pitch.
+- **Poses** (`client/golem/AmethystGolemAnimations`): note envelope 1.5-tick attack, 5.5-tick quadratic decay (fast passages keep the mouth fluttering); jaw `0.55 rad x envelope` (+0.12 held while performing); the four crystals ring with a damped flick and the cluster swells up to 14 %; head tips back 0.2 + 0.3 x pitch; body and head sway to alternate sides about every 12 ticks of notes. Waiting: head bowed, hands folded in front. Dance (arms up, rocking) and listen (head cocked, hand to the head) take priority. Sing and wait blend over 5 ticks.
+- **Cost (server):** idle vibration ticker, an index pointer into the sorted notes, a block read every 20 ticks while dancing, a POI lookup every 100 ticks. No world scans.
+- **Model and art:** in `docs/art-todo.md`; generator `tools-local/make_amethyst_golem_textures.py` (`--preview DIR`, `--dark-eyes` for the earlier dark-eyed face). Lilac amethyst-cluster palette only, white eyes, crystal crown on its head (`crystals` > `crystal_center/left/right/back`, separate parts for the animation), a geode hole in its belly, `jaw` hinged at its back top edge (xRot positive opens). Body 16 px tall, crown to 23 px. Entity faces render at 100 % (top), 74 % (front/back), 50 % (sides), so whites are placed per face (cream up, cool white front/back, lilac-white sides); truly unshaded whites would need an emissive layer.
+- **Not vanilla:** the jukebox POI (vanilla has none). Vanilla indexes POIs only on a section's first scan or a block change, so a jukebox placed before the mod was installed counts only after it's broken and replaced (fix if the owner wants: a one-time section rescan).
 
-### Scuttler Golem (owner, 2026-11-28; designed, building)
+### Scuttler Golem (built; stations are a placeholder)
 
-A sculk golem that carries a whole barrel, with everything in it, from one place to another, however far.
+A small sculk ant that carries a whole barrel, with everything in it, from a pickup to a drop-off, travelling underground however far.
 
-- **Built (owner, 2026-11-28):** a carved pumpkin (or jack o'lantern) in front of **two sculk blocks in a line**, all three lying on the ground like an ant (head, thorax, abdomen). It spawns on the middle block facing the pumpkin. A pumpkin stacked on sculk builds nothing.
-- **Carries the barrel itself (owner):** it picks up the entire barrel (contents kept) and sets it down at the other end.
-- **Travels underground (owner):** at the pickup it sinks into the ground like spreading sculk, and it surfaces at the drop-off after a delay based on the distance (builder's start: about the time it would take to walk). In transit it exists only as data ("arriving at tick X"), so unloaded chunks along the way don't matter. If the drop-off's chunk isn't loaded when it's due, it surfaces as soon as that chunk loads.
-- **One-way (owner):** from a pickup to a drop-off. It returns empty the same way (sinks, surfaces back at the pickup).
-- **Not silent (owner):** its sounds and vibrations are ordinary.
-- **Stations (owner: sculk-specific named setups rather than naming containers; still thinking it through).** Placeholder until the owner decides, kept in one small swappable piece of code:
-  - Pickup: a barrel standing on a sculk block.
-  - Drop-off: a bare sculk block with air above.
-  - Route: right-click the Scuttler, then the pickup, then the drop-off.
-  - It takes the barrel when the barrel gets a redstone signal or is full.
-  - If the drop-off is still occupied by the last barrel, it waits there until it's cleared.
-- Same dimension only (builder's start).
+**Design (owner):**
 
-### Stoker Golem (owner, 2026-11-28; designed, building)
+- **Built:** a carved pumpkin (or jack o'lantern) in front of **two sculk blocks in a line**, all three lying flat on the ground like an ant (head, thorax, abdomen). It spawns on the middle block facing the pumpkin. A pumpkin stacked on sculk builds nothing.
+- **Carries the barrel itself:** it picks up the entire barrel (contents kept) and sets it down at the other end.
+- **Travels underground:** it sinks into the ground like spreading sculk and surfaces at the drop-off after a delay based on the distance. In transit it exists only as data, so unloaded chunks between don't matter; if the drop-off's chunk isn't loaded when it's due, it surfaces when that chunk loads.
+- **One-way:** pickup to drop-off; it returns empty the same way.
+- **Not silent:** its sounds and vibrations are ordinary.
+- **Look:** an ant lifting its bodyweight: A's low head and bone-rib "arms" holding the barrel, C's stubby legs, a big ant abdomen (owner's picks across three art rounds).
+- **Stations (owner: sculk-specific named setups; still thinking it through).** The placeholder below lives in one swappable class.
 
-Works furnaces, smokers and blast furnaces from nearby chests, like the copper golem sorts chests.
+**As built:**
 
-- **Built (owner: a tough black block):** a carved pumpkin on **chiseled polished blackstone** (builder's pick from the owner's list; owner may change).
-- **Keep it as simple as possible (owner).** It cooks everything cookable. Fuel is only what can't be cooked (coal, charcoal, blaze rods, lava buckets, planks, sticks...). Logs get cooked into charcoal, never burned. Players who want to pull certain items out of the loop use hoppers.
-- It sends each item to a furnace that can cook it (food to a smoker or furnace, ores to a blast furnace or furnace), and empties finished output into a chest.
+- Entity `bubbas_world_tweaks:scuttler_golem`, `golem.scuttler.ScuttlerGolem extends AbstractGolem`. `MobCategory.MISC`, hitbox **0.98 x 1.0**, eye height 0.75, tracking range 10, 20 health (builder: it carries valuables; copper golem is 12), speed 0.25, step height 1. The body (1.125 blocks) and legs (about 1.6 across) overhang the hitbox; under 1 wide so it passes 1-wide gaps and stands on the one-block station spots (a body-sized hitbox is the owner's call). The barrel sits above the hitbox.
+- Registration, build pattern, events: `golem.scuttler.ScuttlerGolems`. Build: `mixin/CarvedPumpkinScuttlerGolemMixin` (HEAD of `trySpawnGolem`, RETURN of `canSpawnGolem` for dispensers); flat pattern `aisle("^##")` (pumpkin or jack o'lantern, then two `minecraft:sculk`), found lying on the ground; spawns at the middle block via `spawnGolemInWorld`, turned toward the pumpkin.
+- **Stations (placeholder, `golem.scuttler.ScuttlerStations`):** pickup = barrel with sculk below (stored as the barrel position); drop-off = sculk with air above (stored as the sculk position; the barrel goes on top). Ready = `level.hasNeighborSignal(barrel)` or `AbstractContainerMenu.getRedstoneSignalFromContainer(barrel) >= 15` (full = comparator 15, every slot a full stack). Stand spot: the first free spot (no collision, no fluid, sturdy below) beside the station, level, then one lower, then one higher (N, E, S, W), else on top.
+- **Route clicks:** right-click the golem empty-handed, then the pickup, then the drop-off; action-bar hints, sculk click per step, catalyst bloom at the end; a wrong block shows a red hint and keeps the step; the pickup barrel doesn't open during setup; lapses after `SCUTTLER_LINK_TICKS` 600 (30 s). Per-player in-memory map driven by Fabric `UseBlockCallback`; only clicks on barrels or sculk are consumed (builder: doors still work during setup). Same dimension only.
+- **States** (synced `phase`, `phase_start` game time, `carrying`): IDLE, SINKING (`SCUTTLER_SINK_TICKS` 30), SURFACING (`SCUTTLER_SURFACE_TICKS` 30), WAITING. The client animates sinking from the synced start tick, no per-tick packets.
+- **Work:** with a route it stays by its pickup (walks back within `SCUTTLER_WALK_LIMIT` 16, else travels back underground); checks the pickup every `SCUTTLER_CHECK_TICKS` 10 (staggered): two block reads, one block entity, a comparator calculation. Reach 2.5.
+- **Taking the barrel:** `ItemStack(BARREL).applyComponents(barrel.collectComponents())` (contents, custom name, lock), then `clearContent()` and air (so nothing drops). Carried in entity data `carried`. **Setting down:** `barrel[facing=up]` (barrel items don't remember facing) + `applyComponentsFromItemStack`, the same path as placing a barrel item with contents. Game events `block_destroy` / `block_place` with the golem as source; barrel open/close sounds.
+- **Drop-off occupied or broken:** it waits beside it with the barrel, tapping a leg, and sets it down once a valid, clear drop-off is there.
+- **Transit** (`golem.scuttler.ScuttlerTransit`): a `SavedData` per dimension (`scuttler_transit.dat`). Each traveller: golem UUID, the golem's full saved data (`Entity.save`: barrel, route, health, name), target, arrival tick. Saved and discarded in the same tick; removed from transit in the same tick it's added back, so it's in exactly one place at any save. If it can't be added (duplicate UUID) it's kept and retried.
+- **Trip time:** `max(SCUTTLER_MIN_TRIP_TICKS 40, ceil(distance * SCUTTLER_TICKS_PER_BLOCK 5))`, straight-line blocks (about walking pace).
+- **Per-tick cost:** the transit list is sorted by next check; each level tick looks only at its head. A due traveller whose target isn't entity-ticking is parked, rechecked every `SCUTTLER_UNLOADED_RECHECK_TICKS` 20, and made due at once by Fabric `ServerChunkEvents.CHUNK_LOAD` (per-chunk count map, one hash lookup per chunk load). No world scans.
+- **Surfacing:** `EntityType.loadEntityRecursive` (reason LOAD) at the stand spot, facing the station; sculk charge sound, `entity_place` game event.
+- **Sounds:** sculk steps, sculk hit and break when hurt or killed, sculk spread while digging, barrel open/close.
+- **Death:** `dropEquipment` (runs with mob loot off) drops the carried barrel item with its contents; loot table `entities/scuttler_golem.json` empty.
+- **Client** (`client/golem/scuttler/`): model at `SCALE` 1.0 (the barrel is drawn at 1 / SCALE, so exactly one block, the real `barrel[facing=up]` block model on the `cargo` part via `BlockModelResolver`, like the enderman's carried block). Parts: `root` > `body` (18x3x18 shell with a bone-lipped tray) > `cargo`, `petiole` > `gaster` (14 x 10 x 12 stepped oval abdomen), side and back ribs, `head` (10x5x5) > elbowed `left/right_antenna` > `tip`, mandibles; `root` > three pairs of stubby legs (under root so a body bob doesn't lift the feet). Sinking moves the model down by `sunk * 1.6` blocks and shrinks the shadow (0.6). Eyes-style emissive layer `scuttler_golem_glow.png` (eyes, feeler tips, pores). Animations: alternating tripod scuttle (gait 2.6 x walk position), gaster sways a beat behind; dig: legs paddle, nose down, fangs open; waiting: front-left leg taps twice every 50 ticks. Texture 128x128 (32x 256x256), generator `tools-local/make_scuttler_golem_textures.py`, vanilla sculk, sensor and catalyst-bone ramps only.
+- Tuning: `WorldTweaksTuning` "Scuttler Golem".
+
+### Stoker Golem (built)
+
+A walking furnace that works the furnaces, smokers and blast furnaces near it from nearby chests, the way the copper golem sorts chests.
+
+**Design (owner):**
+
+- **Built (a tough black block):** a carved pumpkin (or jack o'lantern) on **chiseled polished blackstone** (builder's pick from the owner's list).
+- **As simple as possible:** it cooks everything cookable. Fuel is only what can't be cooked (coal, charcoal, blaze rods, lava buckets, planks, sticks...). Logs are cooked into charcoal, never burned. Players keep items out of the loop with hoppers.
+- Each item goes to a furnace that can cook it (food to a smoker, ores to a blast furnace, else a furnace); finished output goes to a chest.
+- **Look:** variant B, "the tall one with the hat": a furnace body on stubby legs, a brick chimney-stack head with slit eyes and a crown cap (owner's pick of three).
+
+**As built:**
+
+- Entity `bubbas_world_tweaks:stoker_golem`, `golem.stoker.StokerGolem` (`AbstractGolem`, goal-based). Hitbox 0.8 x 1.4, eyes 1.05; speed 0.2, step height 1, 20 health, knockback resistance 0.4, fire immune. Spawn egg after the Amethyst Golem's.
+- Registration and build: `golem.stoker.StokerGolems`, `mixin/CarvedPumpkinStokerGolemMixin` (same hook as the Amethyst Golem), `aisle("^", "#")` on `minecraft:chiseled_polished_blackstone`.
+- **Work loop** (`golem.stoker.StokerWork`, recipes in `StokerCooking`). With no trip and its cooldown up, it scans block entities in the loaded chunks round it (the copper golem's way: `ChunkPos.rangeClosed` over `getBlockEntities()`) within `STOKER_SEARCH_RADIUS` 32 / `STOKER_SEARCH_HEIGHT` 8, keeps unlocked, unblocked chests (`ChestBlockEntity`: chests, trapped and copper chests; not barrels) and furnaces (`AbstractFurnaceBlockEntity`), nearest first, and picks one trip:
+  1. **Empty a furnace** whose output has items and input is empty, or whose output reached `STOKER_OUTPUT_BATCH` 8 (or is full); also takes a non-fuel item from the fuel slot (an empty bucket). Output always goes to a chest (one holding that item first, else any with room).
+  2. **Fuel a furnace** that is short: burn ticks needed = input count x cook time - progress, minus the flame left and the fuel in the slot; brings ceil(short / burn time) pieces (max 16) of a fuel that fits.
+  3. **Load a furnace** with a cooking input from a chest (max `STOKER_CARRY` 16).
+  - Already holding something: input goes to a furnace that takes it, fuel to one short of fuel, anything else to a chest.
+- **Input or fuel:** input if any furnace type here has a recipe for it; fuel only if not cookable and it has the `cooking_fuel` component (26.3's fuel; no `FuelValues`). Burn time from the furnace's own `getBurnDuration` (`mixin/AbstractFurnaceStokerAccessor`).
+- **Routing:** furnaces whose recipe type cooks the item and whose input is empty or the same item with room: smokers and blast furnaces first, then an empty input, then nearest. A busy smoker sends the next food to a plain furnace.
+- **Loop rule:** output goes to a chest and everything cookable there is input, so chains run to the end (cobblestone, stone, smooth stone). An item whose chain comes back to itself (followed `STOKER_CHAIN_DEPTH` 8 steps) is never input. Inputs take turns: after loading one item it prefers a different cookable item next.
+- **Cooldowns:** next plan at once after a finished trip; with nothing to do it looks again after `STOKER_IDLE_COOLDOWN` 140 (vanilla's transport cooldown), or `STOKER_BUSY_COOLDOWN` 40 while a nearby furnace burns. An unreachable place is skipped for `STOKER_UNREACHABLE_TICKS` 6000 (vanilla's memory time); a trip gives up after `STOKER_TRIP_TICKS` 600.
+- **At a container:** walks to within 1 block (vanilla's transport reach), faces it, works `STOKER_WORK_TICKS` 20, then items move. Chest lids open and close via `Container.startOpen/stopOpen` with the golem as `ContainerUser` (the copper golem's way). Furnace XP stays in the furnace for the next player (as with hoppers).
+- **Sounds:** iron golem hurt and death, basalt steps, furnace fire crackle when it feeds a furnace, copper golem item get/drop at chests.
+- **Visual state:** synced `lit` (worked a furnace in the last `STOKER_LIT_TICKS` 600) and `action` (none / stoking / rummaging). Glow layer `LivingEntityEmissiveLayer` with `RenderTypes::eyes`, alpha = glow blend; the door bars are real holes over a painted firebox, so the base layer stays cutout. Smoke from the crown's flue (1.4 above the feet) while lit. Held items sit upright between both hands at 0.85 scale (`translateToHand` in `StokerGolemAnimations`). Poses: carry (arms out), stoke (door `belly.xRot` 1.4, lying open, small lean), rummage, idle breath.
+- **Model** (`client/golem/stoker/StokerGolemModel`): `root` > `body` (12x10x10 furnace) > `head` (6x7x6 chimney stack) > `chimney` (8x2x8 crown cap), `belly` (door, bottom hinge), arms; `root` > legs. 22 px tall. Texture 64x64 (32x 128x128), generator `tools-local/make_stoker_golem_textures.py`; polished blackstone, gilded blackstone gold, furnace fire colours.
+- Drops what it carries, nothing else. Tuning: `WorldTweaksTuning.STOKER_*`.
+- **Not vanilla** (also in `specs/vanilla-subsystems.md`): `TransportItemsBetweenContainers` isn't reused as a behavior (its target scan only takes `ChestBlockEntity` and its pickup and drop rules are private and fixed, so it can't fill furnace slots); the Stoker reuses its pieces instead (chunk block-entity scan, `TransportItemTarget.tryCreatePossibleTarget`, `ChestBlock.isChestBlockedAt`, the lock check, its cooldown, memory time, carry size, reach and lid handling). Goals instead of a Brain (one activity; matches the Amethyst Golem). It reads chest and furnace contents from where it stands instead of visiting chests blind, since it must know what's cookable and what each furnace needs before choosing a trip.
 
 ## Open (owner)
 
+- Amethyst Golem numbers: recording cap 5 min, beat 1 s, wind chime floor 2.
+- Scuttler Golem stations (the placeholder above) and hitbox width.
 - How often a magma spot bubbles and erupts, and the boost numbers (all builder's starting values above).
 - Whether the bubbles should be brighter (they're subtle from a medium distance).
 
@@ -278,3 +326,6 @@ Works furnaces, smokers and blast furnaces from nearby chests, like the copper g
 - Magma under lava makes bubbles on the surface nearby; they swell for a few seconds, then pop with the plop sound. The core test covers the bubbling spot; no test yet that bubbles appear only over magma.
 - A lava geyser erupts now and then with black smoke and lifts a player standing or gliding over it, with a speed boost. A sulfur geyser gives the same boost. Core tests cover lift and boost, and `VentRhythmGameTest` the rhythm; no test yet for eruptions near players at about the tuned rate, or a gliding player circling a geyser to climb.
 - Parasitic (`ParasiticGameTest`, core `parasiticBiteTradesHealthForDurability`): a level III bite takes 0.5-2 health and mends about 27.5 a point; it can't sit with Mending; an undamaged item doesn't bite. Objectives, no test yet: the cooldown holds between bites; a bite can kill; creative players are never bitten.
+- Amethyst Golem (`AmethystGolemGameTest`; core: `pumpkinOnAmethystBuildsAGolem`, `amethystGolemRecordsAndSings`, `amethystGolemEmptyRecordingWipes`, `amethystGolemSongsStartOnTheBeat`, `amethystGolemWindChimeFloor`; client part `golem`). Objectives, no test yet: a jack o'lantern and a dispenser also build it, budding amethyst doesn't; recording stops itself after 5 minutes; notes beyond 16 blocks aren't heard; a mob-head note block records as pitch 1.0; the shard tune wraps back after 25 steps and isn't used up; two golems claim two jukeboxes, killing one frees its jukebox; it dances while a nearby disc plays and stops after; song, tuning and jukebox survive a reload; with `advance_time` false songs still start; no wind chime with a song, while recording, or through wool; a chord opens the mouth once at the higher pitch; the waiting flag clears when pushed off its jukebox, dancing or recording.
+- Scuttler Golem (`ScuttlerGolemGameTest`; client part `scuttler`). Objectives, no test yet: a powered (not full) pickup is taken, an unpowered not-full one isn't; route clicks through the real `useItemOn` path (wrong block keeps the step, barrel doesn't open, lapsed setup does nothing); killed carrying drops one barrel with contents (also with `doMobLoot` off), killed idle drops nothing; a due traveller with an unloaded target waits and surfaces within a second of the chunk loading; a golem over 16 blocks from its pickup travels underground; a golem in transit survives a real world reload.
+- Stoker Golem (`StokerGolemGameTest`; core: `pumpkinOnBlackstoneBuildsAStoker`, `stokerSmeltsIronChestToChest`, `stokerLogBecomesCharcoal`, `stokerFoodGoesToSmoker`; client part `stoker`). Objectives, no test yet: ores go to a free blast furnace, a busy smoker sends food to a furnace; inputs take turns; cobblestone ends as smooth stone, a self-looping recipe is never taken; 16 raw iron get 2 coal, a furnace with no input gets none; a lava bucket's empty bucket ends in a chest; a full chest sends output elsewhere, no room anywhere keeps it holding; an unreachable chest is skipped; killed drops only what it carries; glow only while lit, the carried stack between its hands.

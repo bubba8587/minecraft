@@ -1,0 +1,61 @@
+---
+type: mob
+mod: "Bubba's World Tweaks"
+---
+# Stoker Golem
+
+*Part of [[Bubba's World Tweaks]].*
+
+> [!infobox] Stoker Golem
+> | | |
+> |---|---|
+> | **Type** | Golem (built) |
+> | **Mod** | [[Bubba's World Tweaks]] |
+> | **Health** | 20 (10 hearts) |
+> | **Size** | 0.8 blocks wide, 1.4 blocks tall |
+> | **Built from** | Carved pumpkin or jack o'lantern on one chiseled polished blackstone |
+> | **Fire immune** | Yes |
+> | **Spawn egg** | Yes |
+> | **Drops** | Only what it is carrying |
+
+A **Stoker Golem** is a walking blackstone furnace that keeps the furnaces, smokers and blast furnaces near it cooking from the chests around it.
+
+- Its body is a furnace with a barred door, and its head is a brick chimney stack with glowing slit eyes and a crown cap.
+- While it is working, and for 30 seconds after it last tended a furnace, its fire and eyes glow and its chimney puffs smoke.
+
+## Obtaining
+
+- Place a carved pumpkin or a jack o'lantern on top of one chiseled polished blackstone, by hand or with a dispenser. Both blocks are used up and the golem appears.
+- It never spawns naturally.
+- In Creative, the Stoker Golem Spawn Egg is in the Spawn Eggs tab.
+
+## Behavior
+
+- It works every furnace, smoker and blast furnace within about 32 blocks across (8 up and down), using the chests near it: chests, trapped chests and copper chests (not barrels).
+- **Cooking:** everything cookable in those chests gets cooked.
+  - Food goes to a smoker and ores and armour to a blast furnace when one is free, otherwise to a plain furnace.
+  - Cooked items that can be cooked again are cooked again (cobblestone, then stone, then smooth stone). An item whose cooking leads back to itself is left alone.
+  - Different items take turns, so a big stack of one thing doesn't hold up the rest.
+- **Fuel:** anything in the chests that can't be cooked but burns (coal, charcoal, blaze rods, lava buckets, planks, sticks...).
+  - **Logs are always cooked into charcoal, never burned.**
+  - It only fuels a furnace that has something to cook, and only about as much fuel as that batch needs.
+- **Output:** finished items go into a chest that already holds that item, otherwise any chest with room. Empty buckets left over from lava fuel are put away too.
+  - While a furnace is still cooking, it waits until 8 items are ready before emptying it.
+  - Experience stays in the furnace for the next player who takes from it.
+- It carries up to 16 items at a time and opens chest lids while it works them.
+- To keep something out of the loop, pull it out of the chest with a hopper.
+- A chest or furnace it can't reach is skipped for a while.
+
+## Appearance
+
+- Shovelling at a furnace, it swings its furnace door open so the fire shows.
+- It digs in chests, carries items upright between its hands, and breathes slowly when idle.
+
+## Compatibility
+
+- A copper golem can share chests with it, for example sorting the Stoker's output out of a copper chest.
+
+## See also
+
+- [[Amethyst Golem]]
+- [[Scuttler Golem]]
