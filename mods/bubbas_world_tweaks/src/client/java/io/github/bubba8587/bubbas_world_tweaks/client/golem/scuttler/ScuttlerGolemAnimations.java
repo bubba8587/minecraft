@@ -34,7 +34,7 @@ public final class ScuttlerGolemAnimations {
 		}
 	}
 
-	/** Feelers sway, fangs click now and then, the ribs flex in round the barrel now and then. */
+	/** Feelers sway, fangs click now and then, the gaster breathes, the ribs flex in round the barrel now and then. */
 	private static void idle(ScuttlerGolemModel model, float t) {
 		model.leftAntenna.zRot += Mth.sin(t * 0.11F) * 0.09F;
 		model.rightAntenna.zRot -= Mth.sin(t * 0.11F + 1.3F) * 0.09F;
@@ -42,7 +42,11 @@ public final class ScuttlerGolemAnimations {
 		model.rightAntenna.xRot += Mth.sin(t * 0.07F + 0.9F) * 0.07F;
 		model.leftAntennaTip.xRot += Mth.sin(t * 0.13F + 0.4F) * 0.12F;
 		model.rightAntennaTip.xRot += Mth.sin(t * 0.13F + 2.0F) * 0.12F;
-		model.gaster.xRot += Mth.sin(t * 0.08F + 1.0F) * 0.03F;
+		float breath = Mth.sin(t * 0.08F + 1.0F);
+		model.gaster.xRot += breath * 0.04F;
+		model.gaster.yScale += breath * 0.03F;
+		model.gaster.xScale += breath * 0.025F;
+		model.petiole.yRot += Mth.sin(t * 0.045F) * 0.05F;
 		float click = Math.max(0.0F, Mth.sin(t * 0.09F) - 0.8F) * 2.5F;
 		model.leftMandible.yRot -= click * 0.3F;
 		model.rightMandible.yRot += click * 0.3F;
@@ -65,7 +69,8 @@ public final class ScuttlerGolemAnimations {
 
 	/**
 	 * Quick shuffling scuttle: alternating tripods (left front, right middle, left back, then the other three) take short fast
-	 * steps, each stepping leg swinging forward with its foot lifted out; the body wobbles side to side.
+	 * steps, each stepping leg swinging forward with its foot lifted out; the body wobbles side to side and
+	 * the gaster sways a beat behind it, bobbing twice per step cycle.
 	 */
 	private static void gait(ScuttlerGolemModel model, float pos, float speed) {
 		legs(model.leftLegs, pos, speed, 1.0F, 0.0F);
@@ -75,8 +80,10 @@ public final class ScuttlerGolemAnimations {
 		model.body.yRot += Mth.cos(pos) * 0.04F * speed;
 		model.body.y += -Mth.abs(Mth.sin(pos)) * 0.5F * speed;
 		model.head.zRot -= wobble * 0.05F * speed;
-		model.gaster.yRot -= wobble * 0.12F * speed;
-		model.gaster.xRot += Mth.abs(wobble) * 0.06F * speed;
+		model.petiole.yRot -= wobble * 0.08F * speed;
+		model.gaster.yRot -= Mth.sin(pos - 0.6F) * 0.14F * speed;
+		model.gaster.zRot += wobble * 0.05F * speed;
+		model.gaster.xRot += Mth.sin(pos * 2.0F - 0.8F) * 0.07F * speed;
 		model.leftAntenna.xRot += Mth.abs(wobble) * 0.15F * speed;
 		model.rightAntenna.xRot += Mth.abs(wobble) * 0.15F * speed;
 		ribs(model, Mth.sin(pos * 2.0F) * 0.04F * speed);
@@ -92,7 +99,8 @@ public final class ScuttlerGolemAnimations {
 		}
 	}
 
-	/** Digging in (nose first, legs paddling) or climbing out (legs reaching up and hauling); fangs open, feelers probe. */
+	/** Digging in (nose first, legs paddling, gaster tucked down) or climbing out (legs reaching up and hauling, gaster tucked and
+	 * wriggling free); fangs open, feelers probe. */
 	private static void dig(ScuttlerGolemModel model, float t, float sunk, boolean sinking) {
 		float churn = Mth.sin(Math.min(sunk, 1.0F) * Mth.PI) * 0.7F + 0.3F;
 		float rate = 1.8F;
@@ -113,11 +121,17 @@ public final class ScuttlerGolemAnimations {
 		model.rightMandible.yRot -= 0.3F * churn;
 		model.leftAntenna.xRot += (sinking ? 0.5F : -0.3F) * churn;
 		model.rightAntenna.xRot += (sinking ? 0.5F : -0.3F) * churn;
-		model.gaster.xRot -= (sinking ? 0.25F : 0.0F) * churn;
+		if (sinking) {
+			model.gaster.xRot -= 0.3F * churn;
+		} else {
+			model.gaster.xRot -= 0.1F * churn;
+			model.gaster.yRot += Mth.sin(t * 0.7F) * 0.18F * churn;
+		}
+		model.petiole.xRot += (sinking ? -0.1F : 0.1F) * churn;
 		ribs(model, 0.12F * churn);
 	}
 
-	/** Waiting at a blocked drop-off: the front left leg taps twice now and then, the head tilts. */
+	/** Waiting at a blocked drop-off: the front left leg taps twice now and then, the head tilts, the gaster twitches. */
 	private static void tap(ScuttlerGolemModel model, float t) {
 		if (model.leftLegs.isEmpty()) {
 			return;
@@ -130,5 +144,6 @@ public final class ScuttlerGolemAnimations {
 			leg.xRot -= tap * 0.35F;
 		}
 		model.head.zRot += Mth.sin(t * 0.05F) * 0.08F;
+		model.gaster.yRot += Mth.sin(t * 0.21F) * 0.06F;
 	}
 }

@@ -14,7 +14,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 
 /**
  * Scuttler Golem model: root > body > (head > (left_antenna > tip, right_antenna > tip, left_mandible, right_mandible), cargo,
- * gaster, left_rib_0/1, right_rib_0/1, back_rib_0/1); root > left_leg_0..2, right_leg_0..2.
+ * petiole > gaster, left_rib_0/1, right_rib_0/1, back_rib_0/1); root > left_leg_0..2, right_leg_0..2.
  */
 public class ScuttlerGolemModel extends EntityModel<ScuttlerGolemRenderState> {
 	/** Whole-model scale in the renderer; the barrel is drawn at 1 / SCALE so it stays one block. */
@@ -26,11 +26,15 @@ public class ScuttlerGolemModel extends EntityModel<ScuttlerGolemRenderState> {
 	/** Feeler elbow bend and rib rest flare. */
 	public static final float ANTENNA_ELBOW = 1.0F;
 	public static final float RIB_FLARE = 0.22F;
+	/** Gaster rest droop (negative tips its rear end down). */
+	public static final float GASTER_DROOP = -0.25F;
 
 	public final ModelPart body;
 	public final ModelPart head;
 	/** Anchor on its back where the carried barrel sits (bottom centre of the barrel). */
 	public final ModelPart cargo;
+	/** Narrow waist between the carapace and the gaster. */
+	public final ModelPart petiole;
 	public final ModelPart gaster;
 	/** Feelers: base segment and the elbowed tip segment. */
 	public final ModelPart leftAntenna;
@@ -52,7 +56,8 @@ public class ScuttlerGolemModel extends EntityModel<ScuttlerGolemRenderState> {
 		this.body = root.getChild("body");
 		this.head = this.body.getChild("head");
 		this.cargo = this.body.getChild("cargo");
-		this.gaster = this.body.getChild("gaster");
+		this.petiole = this.body.getChild("petiole");
+		this.gaster = this.petiole.getChild("gaster");
 		this.leftAntenna = this.head.getChild("left_antenna");
 		this.rightAntenna = this.head.getChild("right_antenna");
 		this.leftAntennaTip = this.leftAntenna.getChild("tip");
@@ -75,7 +80,7 @@ public class ScuttlerGolemModel extends EntityModel<ScuttlerGolemRenderState> {
 		return List.copyOf(parts);
 	}
 
-	/** Geometry, 128x64 texture (layout in tools-local/make_scuttler_golem_textures.py). */
+	/** Geometry, 128x128 texture (layout in tools-local/make_scuttler_golem_textures.py). */
 	public static LayerDefinition createBodyLayer() {
 		MeshDefinition mesh = new MeshDefinition().transformed(p -> p.translated(0.0F, 24.0F, 0.0F));
 		PartDefinition root = mesh.getRoot();
@@ -94,10 +99,21 @@ public class ScuttlerGolemModel extends EntityModel<ScuttlerGolemRenderState> {
 		// Barrel anchor: bottom centre of the carried block, on the tray floor
 		body.addOrReplaceChild("cargo", CubeListBuilder.create(), PartPose.offset(0.0F, -2.0F, 0.0F));
 
-		// Gaster poking out behind, under the barrel's back edge
-		body.addOrReplaceChild("gaster",
-				CubeListBuilder.create().texOffs(0, 45).addBox(-4.0F, -2.0F, 0.0F, 8.0F, 4.0F, 6.0F),
-				PartPose.offsetAndRotation(0.0F, 0.5F, 8.5F, -0.3F, 0.0F, 0.0F));
+		// Petiole: narrow waist with a little node, then the big rounded gaster drooping behind the barrel
+		PartDefinition petiole = body.addOrReplaceChild("petiole",
+				CubeListBuilder.create()
+						.texOffs(56, 80).addBox(-2.0F, -1.5F, 0.0F, 4.0F, 3.0F, 3.0F)
+						.texOffs(72, 80).addBox(-1.0F, -2.5F, 0.5F, 2.0F, 1.0F, 2.0F),
+				PartPose.offset(0.0F, -1.0F, 8.0F));
+		petiole.addOrReplaceChild("gaster",
+				CubeListBuilder.create()
+						.texOffs(0, 64).addBox(-6.0F, -4.0F, 2.0F, 12.0F, 8.0F, 8.0F)
+						.texOffs(44, 64).addBox(-7.0F, -3.0F, 3.0F, 14.0F, 6.0F, 6.0F)
+						.texOffs(88, 64).addBox(-4.0F, -5.0F, 3.0F, 8.0F, 10.0F, 6.0F)
+						.texOffs(0, 80).addBox(-3.0F, -3.0F, 0.0F, 6.0F, 6.0F, 3.0F)
+						.texOffs(22, 80).addBox(-3.0F, -3.0F, 9.0F, 6.0F, 6.0F, 2.0F)
+						.texOffs(44, 80).addBox(-2.0F, -2.0F, 11.0F, 4.0F, 3.0F, 1.0F),
+				PartPose.offsetAndRotation(0.0F, -1.0F, 2.0F, GASTER_DROOP, 0.0F, 0.0F));
 
 		// Bone ribs flared up the barrel's sides and back like fingers holding it
 		for (int i = 0; i < 2; i++) {
@@ -150,7 +166,7 @@ public class ScuttlerGolemModel extends EntityModel<ScuttlerGolemRenderState> {
 					CubeListBuilder.create().texOffs(0, 35).mirror().addBox(-2.0F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F),
 					PartPose.offsetAndRotation(-8.5F, -4.8F, HIP_Z[i], 0.0F, -SPLAY[i], LEG_TILT));
 		}
-		return LayerDefinition.create(mesh, 128, 64);
+		return LayerDefinition.create(mesh, 128, 128);
 	}
 
 	@Override

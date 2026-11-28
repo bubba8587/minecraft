@@ -110,6 +110,9 @@ public class ScuttlerGolemClientGameTest implements FabricClientGameTest {
 			shot(context, gx, y, gz, 0.0F, 4.2, 1.5, 12.0F, "scuttler-art-front" + sfx);
 			shot(context, gx, y, gz, -90.0F, 4.2, 1.5, 12.0F, "scuttler-art-side" + sfx);
 			shot(context, gx, y, gz, 180.0F, 4.2, 1.5, 12.0F, "scuttler-art-back" + sfx);
+			shot(context, gx, y, gz, 180.0F, 2.6, 1.0, 12.0F, "scuttler-art-rear" + sfx);
+			shot(context, gx, y, gz, 140.0F, 3.0, 1.4, 18.0F, "scuttler-art-rear34" + sfx);
+			shot(context, gx, y, gz, -90.0F, 2.8, 0.8, 8.0F, "scuttler-art-side-close" + sfx);
 			shot(context, gx, y, gz, -40.0F, 4.2, 2.3, 22.0F, "scuttler-art-34" + sfx);
 			shot(context, gx, y, gz, 15.0F, 2.0, 0.9, 12.0F, "scuttler-art-face" + sfx);
 			shot(context, gx, y, gz, 0.0F, 0.8, 4.6, 80.0F, "scuttler-art-top" + sfx);
@@ -133,6 +136,12 @@ public class ScuttlerGolemClientGameTest implements FabricClientGameTest {
 			}
 			if (i == 14 || i == 19) {
 				context.takeScreenshot("scuttler-art-walk-" + (i == 14 ? "a" : "b"));
+			}
+			if (i == 20) {
+				context.runOnClient(mc -> mc.player.snapTo(px - 2.4, y + 1.5 - mc.player.getEyeHeight(), gz + 1.9, -129.0F, 18.0F));
+			}
+			if (i == 23) {
+				context.takeScreenshot("scuttler-art-walk-rear");
 			}
 			context.waitTick();
 		}
