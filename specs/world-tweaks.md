@@ -210,7 +210,7 @@ Not the mod: the first client screenshots were taken in the client test's flat w
 
 ## Golems (owner, 2026-11-27)
 
-Golems in World Tweaks are flavor and play, not tools. **Rule (owner):** a golem must not supplant or fill gaps in another mod's utility, above all Totems & Artifacts, Reworked Beacons and Infused Gems. So no buffs, no warding or fighting for the player, no item gathering, farming, herding, terrain repair, light sources or locating. Amethyst is a gem and beacon material, so an amethyst golem is never a source of shards.
+Golems in World Tweaks are play or work (tool-like, like the copper golem). **Rule (owner):** a golem must not supplant or fill gaps in another mod's utility, above all Totems & Artifacts, Reworked Beacons and Infused Gems. So no buffs, no warding or fighting for the player, no mining, item gathering, farming, herding, gear or terrain repair, light sources or locating. Amethyst is a gem and beacon material, so an amethyst golem is never a source of shards.
 
 Other golem ideas pitched to the owner and not picked (2026-11-27/28): magma golem riding lava geysers, grave-tender iron golem, storm-chasing copper golems, snowball-fight snow golems, ice sled, target golem, slime golem, a percussion golem for the amethyst band, storyteller, mime, garden statue, coral and patchwork golems, librarian, curator, archaeologist and waxer golems. Owner (2026-11-28): golems can be tool-like, like the copper golem, as long as the job isn't one our other mods already own (mining, farming, item pickup, animals, repair, light).
 
