@@ -212,7 +212,7 @@ Not the mod: the first client screenshots were taken in the client test's flat w
 
 Golems in World Tweaks are flavor and play, not tools. **Rule (owner):** a golem must not supplant or fill gaps in another mod's utility, above all Totems & Artifacts, Reworked Beacons and Infused Gems. So no buffs, no warding or fighting for the player, no item gathering, farming, herding, terrain repair, light sources or locating. Amethyst is a gem and beacon material, so an amethyst golem is never a source of shards.
 
-Other golem ideas pitched to the owner, not yet picked: magma golem riding lava geysers, grave-tender iron golem at crypt yards, storm-chasing copper golems, snowball-fight snow golems, ice sled golem.
+Other golem ideas pitched to the owner and not picked (2026-11-27/28): magma golem riding lava geysers, grave-tender iron golem, storm-chasing copper golems, snowball-fight snow golems, ice sled, target golem, slime golem, a percussion golem for the amethyst band, storyteller, mime, garden statue, coral and patchwork golems, librarian, curator, archaeologist and waxer golems. Owner (2026-11-28): golems can be tool-like, like the copper golem, as long as the job isn't one our other mods already own (mining, farming, item pickup, animals, repair, light).
 
 ### Amethyst Golem (designed, not built)
 
@@ -242,6 +242,31 @@ A small built golem that records note block tunes and sings them back in amethys
 - Recording stored on the entity as (tick offset, pitch) pairs.
 
 **Open (owner):** the numbers: recording cap (5 min), beat spacing (1 s), wind chime floor (2).
+
+### Scuttler Golem (owner, 2026-11-28; designed, building)
+
+A sculk golem that carries a whole barrel, with everything in it, from one place to another, however far.
+
+- **Built (owner):** a carved pumpkin on a **sculk block**.
+- **Carries the barrel itself (owner):** it picks up the entire barrel (contents kept) and sets it down at the other end.
+- **Travels underground (owner):** at the pickup it sinks into the ground like spreading sculk, and it surfaces at the drop-off after a delay based on the distance (builder's start: about the time it would take to walk). In transit it exists only as data ("arriving at tick X"), so unloaded chunks along the way don't matter. If the drop-off's chunk isn't loaded when it's due, it surfaces as soon as that chunk loads.
+- **One-way (owner):** from a pickup to a drop-off. It returns empty the same way (sinks, surfaces back at the pickup).
+- **Not silent (owner):** its sounds and vibrations are ordinary.
+- **Stations (owner: sculk-specific named setups rather than naming containers; still thinking it through).** Placeholder until the owner decides, kept in one small swappable piece of code:
+  - Pickup: a barrel standing on a sculk block.
+  - Drop-off: a bare sculk block with air above.
+  - Route: right-click the Scuttler, then the pickup, then the drop-off.
+  - It takes the barrel when the barrel gets a redstone signal or is full.
+  - If the drop-off is still occupied by the last barrel, it waits there until it's cleared.
+- Same dimension only (builder's start).
+
+### Stoker Golem (owner, 2026-11-28; designed, building)
+
+Works furnaces, smokers and blast furnaces from nearby chests, like the copper golem sorts chests.
+
+- **Built (owner: a tough black block):** a carved pumpkin on **chiseled polished blackstone** (builder's pick from the owner's list; owner may change).
+- **Keep it as simple as possible (owner).** It cooks everything cookable. Fuel is only what can't be cooked (coal, charcoal, blaze rods, lava buckets, planks, sticks...). Logs get cooked into charcoal, never burned. Players who want to pull certain items out of the loop use hoppers.
+- It sends each item to a furnace that can cook it (food to a smoker or furnace, ores to a blast furnace or furnace), and empties finished output into a chest.
 
 ## Open (owner)
 
