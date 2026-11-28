@@ -5,6 +5,7 @@
 	"mixins": [
 		"CarvedPumpkinAmethystGolemMixin",
 		"CarvedPumpkinBlockInvoker",
+		"CarvedPumpkinScuttlerGolemMixin",
 		"LavaFluidBubbleMixin",
 		"MonsterThroneDeepseaMixin",
 		"PlayerGeyserMixin",

@@ -1,0 +1,163 @@
+// dte:C8
+package io.github.bubba8587.bubbas_world_tweaks.test;
+
+import java.util.List;
+
+import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolem;
+import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolems;
+import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerTransit;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityProcessor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.phys.Vec3;
+
+/** Scuttler Golem: build, carrying a barrel across, surviving a save, waiting at a blocked drop-off. */
+public final class ScuttlerGolemGameTest {
+	/** Pickup barrel (on sculk at y 1) and drop-off sculk, test-relative. */
+	static final BlockPos PICKUP = new BlockPos(1, 2, 1);
+	static final BlockPos DROPOFF = new BlockPos(6, 1, 6);
+
+	private ScuttlerGolemGameTest() {
+	}
+
+	/** A stone floor, a pickup barrel on sculk filled to the brim (diamonds first), a bare sculk drop-off, and a golem beside the pickup. */
+	private static ScuttlerGolem station(GameTestHelper helper) {
+		for (int x = 0; x <= 7; x++) {
+			for (int z = 0; z <= 7; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+			}
+		}
+		helper.setBlock(PICKUP.below(), Blocks.SCULK);
+		helper.setBlock(PICKUP, Blocks.BARREL);
+		helper.setBlock(DROPOFF, Blocks.SCULK);
+		BarrelBlockEntity barrel = helper.getBlockEntity(PICKUP, BarrelBlockEntity.class);
+		for (int i = 0; i < barrel.getContainerSize(); i++) {
+			barrel.setItem(i, new ItemStack(i == 0 ? Items.DIAMOND : Items.COBBLESTONE, 64));
+		}
+		ScuttlerGolem golem = helper.spawn(ScuttlerGolems.SCUTTLER_GOLEM, new BlockPos(2, 1, 1));
+		golem.setNoAi(true);
+		golem.setRoute(helper.absolutePos(PICKUP), helper.absolutePos(DROPOFF));
+		return golem;
+	}
+
+	private static boolean fullBarrel(ItemContainerContents contents) {
+		List<ItemStack> items = contents.itemCopies().toList();
+		return items.size() == 27 && items.getFirst().is(Items.DIAMOND) && items.getFirst().getCount() == 64
+				&& items.stream().skip(1).allMatch(s -> s.is(Items.COBBLESTONE) && s.getCount() == 64);
+	}
+
+	private static void assertBarrelDelivered(GameTestHelper helper) {
+		BlockPos spot = DROPOFF.above();
+		helper.assertBlockPresent(Blocks.BARREL, spot);
+		BarrelBlockEntity barrel = helper.getBlockEntity(spot, BarrelBlockEntity.class);
+		helper.assertTrue(barrel.getItem(0).is(Items.DIAMOND) && barrel.getItem(0).getCount() == 64, "diamonds lost: " + barrel.getItem(0));
+		for (int i = 1; i < barrel.getContainerSize(); i++) {
+			helper.assertTrue(barrel.getItem(i).is(Items.COBBLESTONE) && barrel.getItem(i).getCount() == 64, "slot " + i + " lost");
+		}
+	}
+
+	private static boolean inTransit(GameTestHelper helper, ScuttlerGolem golem) {
+		return ScuttlerTransit.get(helper.getLevel()).find(golem.getUUID()) != null;
+	}
+
+	/** A full barrel on the pickup is lifted whole, travels underground, and is set down on the drop-off with everything in it; the golem comes home. */
+	public static void carriesFullBarrel(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ScuttlerGolem golem = station(helper);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(golem.isCarrying(), "did not take the full barrel"))
+				.thenExecute(() -> {
+					helper.assertBlockPresent(Blocks.AIR, PICKUP);
+					helper.assertTrue(fullBarrel(golem.carried().getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)),
+							"carried barrel lost items");
+				})
+				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "never went underground"))
+				.thenExecute(() -> {
+					helper.assertEntityNotPresent(ScuttlerGolems.SCUTTLER_GOLEM);
+					ScuttlerTransit.get(level).arriveNow(level, golem.getUUID());
+				})
+				.thenWaitUntil(() -> assertBarrelDelivered(helper))
+				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "did not head home"))
+				.thenExecute(() -> ScuttlerTransit.get(level).arriveNow(level, golem.getUUID()))
+				.thenWaitUntil(() -> {
+					ScuttlerGolem home = helper.getLevel().getEntity(golem.getUUID()) instanceof ScuttlerGolem g ? g : null;
+					helper.assertTrue(home != null && !home.isCarrying() && home.phase() == ScuttlerGolem.IDLE, "not home and idle");
+					helper.assertTrue(home.distanceToSqr(helper.absoluteVec(Vec3.atCenterOf(PICKUP))) < 4.0, "surfaced away from the pickup");
+				})
+				.thenSucceed();
+	}
+
+	/** The transit data, written out and read back the way a restart does, still holds the golem with the barrel and every item. */
+	public static void transitSurvivesSaveLoad(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ScuttlerGolem golem = station(helper);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "never went underground"))
+				.thenExecute(() -> {
+					var ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+					Tag saved = ScuttlerTransit.CODEC.encodeStart(ops, ScuttlerTransit.get(level)).getOrThrow();
+					ScuttlerTransit reloaded = ScuttlerTransit.CODEC.parse(ops, saved).getOrThrow();
+					ScuttlerTransit.Traveller t = reloaded.find(golem.getUUID());
+					helper.assertTrue(t != null, "traveller lost in save/load");
+					ScuttlerGolem copy = (ScuttlerGolem) EntityType.loadEntityRecursive(t.golem, level,
+							new EntitySpawnRequest(EntitySpawnReason.LOAD, true), EntityProcessor.NOP);
+					helper.assertTrue(copy != null && copy.isCarrying(), "reloaded golem lost its barrel");
+					helper.assertTrue(fullBarrel(copy.carried().getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)),
+							"reloaded barrel lost items");
+					level.getDataStorage().set(ScuttlerTransit.TYPE, reloaded);
+					reloaded.arriveNow(level, golem.getUUID());
+				})
+				.thenWaitUntil(() -> assertBarrelDelivered(helper))
+				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "did not head home"))
+				.thenExecute(() -> ScuttlerTransit.get(level).forget(golem.getUUID()))
+				.thenSucceed();
+	}
+
+	/** An occupied drop-off makes it wait there with the barrel until it's cleared. */
+	public static void waitsAtBlockedDropoff(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ScuttlerGolem golem = station(helper);
+		helper.setBlock(DROPOFF.above(), Blocks.BARREL);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "never went underground"))
+				.thenExecute(() -> ScuttlerTransit.get(level).arriveNow(level, golem.getUUID()))
+				.thenWaitUntil(() -> {
+					ScuttlerGolem g = level.getEntity(golem.getUUID()) instanceof ScuttlerGolem s ? s : null;
+					helper.assertTrue(g != null && g.phase() == ScuttlerGolem.WAITING && g.isCarrying(), "not waiting with the barrel");
+				})
+				.thenIdle(20)
+				.thenExecute(() -> {
+					ScuttlerGolem g = (ScuttlerGolem) level.getEntity(golem.getUUID());
+					helper.assertTrue(g != null && g.phase() == ScuttlerGolem.WAITING && g.isCarrying(), "stopped waiting while blocked");
+					helper.setBlock(DROPOFF.above(), Blocks.AIR);
+				})
+				.thenWaitUntil(() -> assertBarrelDelivered(helper))
+				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "did not head home"))
+				.thenExecute(() -> ScuttlerTransit.get(level).forget(golem.getUUID()))
+				.thenSucceed();
+	}
+
+	/** A carved pumpkin on one sculk block builds one scuttler golem and uses up both blocks. */
+	public static void pumpkinOnSculkBuildsAGolem(GameTestHelper helper) {
+		BlockPos block = new BlockPos(2, 1, 2);
+		helper.setBlock(block.below(), Blocks.STONE);
+		helper.setBlock(block, Blocks.SCULK);
+		helper.setBlock(block.above(), Blocks.CARVED_PUMPKIN);
+		helper.assertEntitiesPresent(ScuttlerGolems.SCUTTLER_GOLEM, 1);
+		helper.assertBlockPresent(Blocks.AIR, block);
+		helper.assertBlockPresent(Blocks.AIR, block.above());
+		helper.succeed();
+	}
+}

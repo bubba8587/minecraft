@@ -1,0 +1,217 @@
+// dte:C8
+package io.github.bubba8587.bubbas_world_tweaks.golem.scuttler;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
+import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.TagValueOutput;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+
+/** Scuttlers underground, per dimension: each one's saved entity data, where it surfaces and when, sorted by that time. */
+public class ScuttlerTransit extends SavedData {
+	private static final Logger LOGGER = LogUtils.getLogger();
+
+	/** One scuttler in transit; the carried barrel is inside {@code golem}. */
+	public static final class Traveller {
+		static final Codec<Traveller> CODEC = RecordCodecBuilder.create(i -> i.group(
+				UUIDUtil.CODEC.fieldOf("id").forGetter(t -> t.id),
+				CompoundTag.CODEC.fieldOf("golem").forGetter(t -> t.golem),
+				BlockPos.CODEC.fieldOf("target").forGetter(t -> t.target),
+				Codec.LONG.fieldOf("arrival").forGetter(t -> t.arrival)
+		).apply(i, Traveller::new));
+
+		public final UUID id;
+		public final CompoundTag golem;
+		/** The station barrel spot it surfaces beside. */
+		public final BlockPos target;
+		public final long arrival;
+		/** Next tick to try surfacing (the arrival tick, later while the chunk is unloaded). */
+		long nextCheck;
+		/** Counted in {@code waitingChunks}. */
+		boolean parked;
+
+		Traveller(UUID id, CompoundTag golem, BlockPos target, long arrival) {
+			this.id = id;
+			this.golem = golem;
+			this.target = target;
+			this.arrival = arrival;
+			this.nextCheck = arrival;
+		}
+	}
+
+	private static final Comparator<Traveller> ORDER = Comparator.comparingLong(t -> t.nextCheck);
+
+	public static final Codec<ScuttlerTransit> CODEC = Traveller.CODEC.listOf()
+			.xmap(ScuttlerTransit::new, data -> List.copyOf(data.travellers))
+			.fieldOf("travellers").codec();
+	public static final SavedDataType<ScuttlerTransit> TYPE = new SavedDataType<>(BubbasWorldTweaks.id("scuttler_transit"),
+			ScuttlerTransit::new, CODEC, null);
+
+	private final List<Traveller> travellers = new ArrayList<>();
+	/** Unloaded arrival chunks with how many scuttlers wait on each. */
+	private final Long2IntOpenHashMap waitingChunks = new Long2IntOpenHashMap();
+
+	public ScuttlerTransit() {
+	}
+
+	private ScuttlerTransit(List<Traveller> list) {
+		this.travellers.addAll(list);
+		this.travellers.sort(ORDER);
+	}
+
+	public static ScuttlerTransit get(ServerLevel level) {
+		return level.getDataStorage().computeIfAbsent(TYPE);
+	}
+
+	public List<Traveller> travellers() {
+		return List.copyOf(this.travellers);
+	}
+
+	public @Nullable Traveller find(UUID id) {
+		for (Traveller t : this.travellers) {
+			if (t.id.equals(id)) {
+				return t;
+			}
+		}
+		return null;
+	}
+
+	/** Underground travel time for a trip of this many blocks. */
+	public static int tripTicks(double distance) {
+		return Math.max(WorldTweaksTuning.SCUTTLER_MIN_TRIP_TICKS, Mth.ceil(distance * WorldTweaksTuning.SCUTTLER_TICKS_PER_BLOCK));
+	}
+
+	/** Takes the golem out of the world into transit toward a station's barrel spot. */
+	public static boolean send(ServerLevel level, ScuttlerGolem golem, BlockPos target) {
+		CompoundTag tag;
+		try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(golem.problemPath(), LOGGER)) {
+			TagValueOutput output = TagValueOutput.createWithContext(reporter, golem.registryAccess());
+			if (!golem.save(output)) {
+				return false;
+			}
+			tag = output.buildResult();
+		}
+		long arrival = level.getGameTime() + tripTicks(Math.sqrt(golem.blockPosition().distSqr(target)));
+		get(level).add(new Traveller(golem.getUUID(), tag, target.immutable(), arrival));
+		golem.discard();
+		return true;
+	}
+
+	private void add(Traveller t) {
+		int i = 0;
+		while (i < this.travellers.size() && this.travellers.get(i).nextCheck <= t.nextCheck) {
+			i++;
+		}
+		this.travellers.add(i, t);
+		this.setDirty();
+	}
+
+	/** Makes this scuttler due now (tests drive the clock with it). */
+	public void arriveNow(ServerLevel level, UUID id) {
+		Traveller t = this.find(id);
+		if (t != null) {
+			this.travellers.remove(t);
+			t.nextCheck = level.getGameTime();
+			this.add(t);
+		}
+	}
+
+	/** Drops a traveller and what it carries (tests clean up with it). */
+	public void forget(UUID id) {
+		Traveller t = this.find(id);
+		if (t != null) {
+			this.unpark(t, ChunkPos.pack(t.target));
+			this.travellers.remove(t);
+			this.setDirty();
+		}
+	}
+
+	/** Surfaces every scuttler that is due and whose arrival chunk is loaded. */
+	public static void tick(ServerLevel level) {
+		ScuttlerTransit data = get(level);
+		if (data.travellers.isEmpty()) {
+			return;
+		}
+		long now = level.getGameTime();
+		while (!data.travellers.isEmpty() && data.travellers.getFirst().nextCheck <= now) {
+			Traveller t = data.travellers.removeFirst();
+			BlockPos spot = t.target;
+			long chunk = ChunkPos.pack(spot);
+			data.unpark(t, chunk);
+			if (level.isPositionEntityTicking(spot) && surface(level, t)) {
+				data.setDirty();
+				continue;
+			}
+			t.nextCheck = now + WorldTweaksTuning.SCUTTLER_UNLOADED_RECHECK_TICKS;
+			t.parked = true;
+			data.waitingChunks.addTo(chunk, 1);
+			data.add(t);
+		}
+	}
+
+	private void unpark(Traveller t, long chunk) {
+		if (t.parked) {
+			t.parked = false;
+			if (this.waitingChunks.addTo(chunk, -1) <= 1) {
+				this.waitingChunks.remove(chunk);
+			}
+		}
+	}
+
+	/** An arrival chunk loaded: its waiting scuttlers try again on the next tick. */
+	public static void chunkLoaded(ServerLevel level, long chunk) {
+		ScuttlerTransit data = get(level);
+		if (!data.waitingChunks.containsKey(chunk)) {
+			return;
+		}
+		long now = level.getGameTime();
+		List<Traveller> due = new ArrayList<>();
+		for (Traveller t : data.travellers) {
+			if (ChunkPos.pack(t.target) == chunk) {
+				due.add(t);
+			}
+		}
+		for (Traveller t : due) {
+			data.unpark(t, chunk);
+			data.travellers.remove(t);
+			t.nextCheck = Math.max(t.arrival, now);
+			data.add(t);
+		}
+	}
+
+	private static boolean surface(ServerLevel level, Traveller t) {
+		BlockPos stand = ScuttlerStations.standSpot(level, t.target);
+		Entity entity = EntityType.loadEntityRecursive(t.golem, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true), e -> {
+			e.snapTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, e.getYRot(), e.getXRot());
+			return e;
+		});
+		if (!(entity instanceof ScuttlerGolem golem)) {
+			LOGGER.error("Scuttler {} in transit could not be loaded; keeping its data", t.id);
+			return false;
+		}
+		golem.surfacing(level, t.target);
+		return level.addFreshEntity(golem);
+	}
+}

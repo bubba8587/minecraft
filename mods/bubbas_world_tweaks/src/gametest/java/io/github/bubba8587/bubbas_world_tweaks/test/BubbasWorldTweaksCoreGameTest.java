@@ -137,4 +137,30 @@ public class BubbasWorldTweaksCoreGameTest {
 	public void amethystGolemWindChimeFloor(GameTestHelper helper) {
 		AmethystGolemGameTest.windChimeFloor(helper);
 	}
+
+	// --- Scuttler Golem ---
+
+	/** Scuttler Golem: a carved pumpkin on one sculk block builds one. */
+	@GameTest
+	public void pumpkinOnSculkBuildsAScuttler(GameTestHelper helper) {
+		ScuttlerGolemGameTest.pumpkinOnSculkBuildsAGolem(helper);
+	}
+
+	/** Scuttler Golem: a full barrel is carried underground to the drop-off with its contents, and the golem comes home. */
+	@GameTest(maxTicks = 300)
+	public void scuttlerCarriesFullBarrel(GameTestHelper helper) {
+		ScuttlerGolemGameTest.carriesFullBarrel(helper);
+	}
+
+	/** Scuttler Golem: the transit data survives a save and load with the barrel and its items. */
+	@GameTest(maxTicks = 300)
+	public void scuttlerTransitSurvivesSaveLoad(GameTestHelper helper) {
+		ScuttlerGolemGameTest.transitSurvivesSaveLoad(helper);
+	}
+
+	/** Scuttler Golem: a blocked drop-off makes it wait with the barrel until cleared. */
+	@GameTest(maxTicks = 300)
+	public void scuttlerWaitsAtBlockedDropoff(GameTestHelper helper) {
+		ScuttlerGolemGameTest.waitsAtBlockedDropoff(helper);
+	}
 }

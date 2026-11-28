@@ -7,5 +7,14 @@
 	"entity.bubbas_world_tweaks.lava_geyser": "Lava Geyser",
 	"filled_map.bubbas_world_tweaks.deepsea_fortress": "Deep-Sea Fortress Map",
 	"item.bubbas_world_tweaks.amethyst_golem_spawn_egg": "Amethyst Golem Spawn Egg",
+	"entity.bubbas_world_tweaks.scuttler_golem": "Scuttler Golem",
+	"item.bubbas_world_tweaks.scuttler_golem_spawn_egg": "Scuttler Golem Spawn Egg",
+	"message.bubbas_world_tweaks.scuttler.pick_pickup": "Scuttler: now click its pickup, a barrel standing on sculk",
+	"message.bubbas_world_tweaks.scuttler.pick_dropoff": "Pickup set. Now click the drop-off, a bare sculk block with air above",
+	"message.bubbas_world_tweaks.scuttler.route_set": "Route set: it carries the barrel over when it's full or powered",
+	"message.bubbas_world_tweaks.scuttler.not_pickup": "Not a pickup: it needs a barrel standing on a sculk block",
+	"message.bubbas_world_tweaks.scuttler.not_dropoff": "Not a drop-off: it needs a sculk block with air above",
+	"message.bubbas_world_tweaks.scuttler.other_dimension": "The Scuttler can only travel within its own dimension",
+	"message.bubbas_world_tweaks.scuttler.golem_gone": "The Scuttler is no longer here",
 	"structure.bubbas_world_tweaks.deepsea_fortress": "Deep-Sea Fortress"
 }

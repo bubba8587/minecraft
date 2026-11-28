@@ -64,4 +64,20 @@ public final class WorldTweaksTuning {
 	public static final int GOLEM_JUKEBOX_CHECK_TICKS = 100;
 	/** Loudness of its chimes (1 = heard 16 blocks away). */
 	public static final float GOLEM_CHIME_VOLUME = 1.0F;
+
+	// --- Scuttler Golem ---
+	/** Underground travel time: ticks per block of straight-line distance (about walking pace), and the shortest trip. */
+	public static final int SCUTTLER_TICKS_PER_BLOCK = 5;
+	public static final int SCUTTLER_MIN_TRIP_TICKS = 40;
+	/** How long sinking into and rising out of the ground take. */
+	public static final int SCUTTLER_SINK_TICKS = 30;
+	public static final int SCUTTLER_SURFACE_TICKS = 30;
+	/** How close to its pickup it must stand to take the barrel; farther than the walk limit it travels underground instead. */
+	public static final double SCUTTLER_REACH = 2.5;
+	public static final double SCUTTLER_WALK_LIMIT = 16.0;
+	/** How often it checks its pickup, a blocked drop-off, and an unloaded arrival chunk (ticks). */
+	public static final int SCUTTLER_CHECK_TICKS = 10;
+	public static final int SCUTTLER_UNLOADED_RECHECK_TICKS = 20;
+	/** How long a route click stays open (ticks). */
+	public static final int SCUTTLER_LINK_TICKS = 600;
 }
