@@ -130,3 +130,8 @@ Left for next session:
 
 ## Bubba's World Tweaks (C8)
 - Built (`specs/world-tweaks.md`). Owner to playtest bubble and eruption frequency and the boost numbers.
+- **Golems, open owner calls (2026-11-28; `specs/world-tweaks.md` "Golems"):**
+  - Amethyst Golem: brighter front whites need an unshaded highlight layer (Java; textures alone top out at light grey on front faces); tuning wraps each note separately (owner may want the whole song shifted as one); it only sings standing on its jukebox; jukeboxes placed before the mod was installed aren't found until replaced (vanilla POI indexing).
+  - Scuttler Golem: stations are a placeholder (barrel on sculk -> bare sculk; full or redstone triggers); owner is still designing "sculk-specific named setups". Hitbox kept under 1 block (legs overhang) so it passes 1-wide gaps; trip speed 5 ticks per block. Abdomen made bigger 2026-11-28; size could go 10-15 % up so the face reads from afar.
+  - Stoker Golem: egg's eyes plus glowing window may read as a face with an open mouth; while carrying, the stack hides the door glow; chests only (not barrels).
+  - Docs: `docs/reports/world-tweaks-*`, `scuttler-golem-*`, `stoker-golem-*` reports still to merge into `specs/world-tweaks.md` and the player docs vault; add `scuttler` and `stoker` to the client test part names in CLAUDE.md.
