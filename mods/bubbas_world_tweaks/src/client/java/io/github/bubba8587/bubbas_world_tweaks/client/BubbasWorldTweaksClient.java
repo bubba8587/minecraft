@@ -3,6 +3,7 @@ package io.github.bubba8587.bubbas_world_tweaks.client;
 
 import io.github.bubba8587.bubbas_world_tweaks.client.golem.AmethystGolemRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.client.golem.scuttler.ScuttlerGolemRenderer;
+import io.github.bubba8587.bubbas_world_tweaks.client.golem.stoker.StokerGolemRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.lava.LavaGeysers;
 import io.github.bubba8587.bubbas_world_tweaks.lava.ModParticles;
 import net.fabricmc.api.ClientModInitializer;
@@ -18,5 +19,6 @@ public class BubbasWorldTweaksClient implements ClientModInitializer {
 		EntityRenderers.register(LavaGeysers.LAVA_GEYSER, NoopRenderer::new);
 		AmethystGolemRenderer.initialize();
 		ScuttlerGolemRenderer.initialize();
+		StokerGolemRenderer.initialize();
 	}
 }

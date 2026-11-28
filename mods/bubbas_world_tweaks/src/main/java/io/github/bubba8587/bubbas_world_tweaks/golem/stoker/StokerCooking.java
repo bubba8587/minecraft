@@ -1,0 +1,132 @@
+// dte:C8
+package io.github.bubba8587.bubbas_world_tweaks.golem.stoker;
+
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
+import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BlastFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.SmokerBlockEntity;
+import org.jspecify.annotations.Nullable;
+
+/** What cooks where, what is fuel, and items whose cooking leads back to themselves. */
+public final class StokerCooking {
+	private static final int SMELTS = 1;
+	private static final int SMOKES = 2;
+	private static final int BLASTS = 4;
+	private static final int LOOPS = 8;
+	private static final int KNOWN = 16;
+	private static final List<RecipeType<? extends AbstractCookingRecipe>> TYPES = List.of(RecipeType.SMELTING, RecipeType.SMOKING,
+			RecipeType.BLASTING);
+
+	/** Per-item flags, for the recipe set they were worked out from. */
+	private static @Nullable RecipeManager cachedFor;
+	private static final Map<Item, Integer> CACHE = new IdentityHashMap<>();
+
+	private StokerCooking() {
+	}
+
+	/** The recipe type a furnace block entity cooks. */
+	public static RecipeType<? extends AbstractCookingRecipe> typeOf(AbstractFurnaceBlockEntity furnace) {
+		if (furnace instanceof SmokerBlockEntity) {
+			return RecipeType.SMOKING;
+		}
+		if (furnace instanceof BlastFurnaceBlockEntity) {
+			return RecipeType.BLASTING;
+		}
+		return RecipeType.SMELTING;
+	}
+
+	/** Whether a furnace of this type has a recipe for the item. */
+	public static boolean cooksIn(ServerLevel level, RecipeType<? extends AbstractCookingRecipe> type, ItemStack stack) {
+		return !stack.isEmpty() && (flags(level, stack) & bit(type)) != 0;
+	}
+
+	/** Some furnace type cooks it (a cooking input, never fuel). */
+	public static boolean cookable(ServerLevel level, ItemStack stack) {
+		return !stack.isEmpty() && (flags(level, stack) & (SMELTS | SMOKES | BLASTS)) != 0;
+	}
+
+	/** Cookable and its cooking chain doesn't come back to it: the golem takes it as input. */
+	public static boolean input(ServerLevel level, ItemStack stack) {
+		if (stack.isEmpty()) {
+			return false;
+		}
+		int flags = flags(level, stack);
+		return (flags & (SMELTS | SMOKES | BLASTS)) != 0 && (flags & LOOPS) == 0;
+	}
+
+	/** Furnace fuel that nothing cooks. */
+	public static boolean fuel(ServerLevel level, ItemStack stack) {
+		return stack.has(DataComponents.COOKING_FUEL) && !cookable(level, stack);
+	}
+
+	/** Whether the type is a smoker's or blast furnace's (preferred over a plain furnace). */
+	public static boolean specialised(RecipeType<? extends AbstractCookingRecipe> type) {
+		return type != RecipeType.SMELTING;
+	}
+
+	private static int bit(RecipeType<?> type) {
+		return type == RecipeType.SMOKING ? SMOKES : type == RecipeType.BLASTING ? BLASTS : SMELTS;
+	}
+
+	private static synchronized int flags(ServerLevel level, ItemStack stack) {
+		RecipeManager recipes = level.recipeAccess();
+		if (recipes != cachedFor) {
+			CACHE.clear();
+			cachedFor = recipes;
+		}
+		Integer cached = CACHE.get(stack.getItem());
+		if (cached != null) {
+			return cached;
+		}
+		int flags = KNOWN;
+		for (RecipeType<? extends AbstractCookingRecipe> type : TYPES) {
+			if (!result(level, type, stack).isEmpty()) {
+				flags |= bit(type);
+			}
+		}
+		if ((flags & (SMELTS | SMOKES | BLASTS)) != 0 && loops(level, stack)) {
+			flags |= LOOPS;
+		}
+		CACHE.put(stack.getItem(), flags);
+		return flags;
+	}
+
+	/** Follows the first cooking result of each step and says whether it reaches the start item again. */
+	private static boolean loops(ServerLevel level, ItemStack start) {
+		ItemStack step = start;
+		for (int i = 0; i < WorldTweaksTuning.STOKER_CHAIN_DEPTH; i++) {
+			ItemStack next = ItemStack.EMPTY;
+			for (RecipeType<? extends AbstractCookingRecipe> type : TYPES) {
+				next = result(level, type, step);
+				if (!next.isEmpty()) {
+					break;
+				}
+			}
+			if (next.isEmpty()) {
+				return false;
+			}
+			if (next.is(start.getItem())) {
+				return true;
+			}
+			step = next;
+		}
+		return false;
+	}
+
+	private static <T extends AbstractCookingRecipe> ItemStack result(ServerLevel level, RecipeType<T> type, ItemStack stack) {
+		SingleRecipeInput input = new SingleRecipeInput(stack.copyWithCount(1));
+		return level.recipeAccess().getRecipeFor(type, input, level).map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+	}
+}

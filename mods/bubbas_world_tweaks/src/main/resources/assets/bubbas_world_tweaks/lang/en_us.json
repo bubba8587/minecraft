@@ -16,5 +16,7 @@
 	"message.bubbas_world_tweaks.scuttler.not_dropoff": "Not a drop-off: it needs a sculk block with air above",
 	"message.bubbas_world_tweaks.scuttler.other_dimension": "The Scuttler can only travel within its own dimension",
 	"message.bubbas_world_tweaks.scuttler.golem_gone": "The Scuttler is no longer here",
+	"entity.bubbas_world_tweaks.stoker_golem": "Stoker Golem",
+	"item.bubbas_world_tweaks.stoker_golem_spawn_egg": "Stoker Golem Spawn Egg",
 	"structure.bubbas_world_tweaks.deepsea_fortress": "Deep-Sea Fortress"
 }

@@ -80,4 +80,24 @@ public final class WorldTweaksTuning {
 	public static final int SCUTTLER_UNLOADED_RECHECK_TICKS = 20;
 	/** How long a route click stays open (ticks). */
 	public static final int SCUTTLER_LINK_TICKS = 600;
+	// --- Stoker Golem ---
+	/** How far it looks for chests and furnaces (the copper golem's 32 across, 8 up and down). */
+	public static final int STOKER_SEARCH_RADIUS = 32;
+	public static final int STOKER_SEARCH_HEIGHT = 8;
+	/** Most items it carries from a chest to a furnace (the copper golem's 16). */
+	public static final int STOKER_CARRY = 16;
+	/** Ticks it works at a chest or furnace before the items move. */
+	public static final int STOKER_WORK_TICKS = 20;
+	/** Ticks between looks for work when there is none; shorter while a furnace near it is burning. */
+	public static final int STOKER_IDLE_COOLDOWN = 140;
+	public static final int STOKER_BUSY_COOLDOWN = 40;
+	/** It glows this long after it last loaded, fuelled or emptied a furnace. */
+	public static final int STOKER_LIT_TICKS = 600;
+	/** It empties a furnace still cooking once this much output is waiting. */
+	public static final int STOKER_OUTPUT_BATCH = 8;
+	/** A place it couldn't reach is skipped this long (vanilla's transport memory time); a trip gives up after STOKER_TRIP_TICKS. */
+	public static final int STOKER_UNREACHABLE_TICKS = 6000;
+	public static final int STOKER_TRIP_TICKS = 600;
+	/** How many cooking steps it follows to spot an item that cooks back into itself. */
+	public static final int STOKER_CHAIN_DEPTH = 8;
 }
