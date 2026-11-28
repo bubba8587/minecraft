@@ -2,13 +2,17 @@
 package io.github.bubba8587.bubbas_world_tweaks.golem.scuttler;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -66,19 +70,27 @@ public final class ScuttlerStations {
 	}
 
 	/**
-	 * The nearest 2x2 patch of open sculk near a station, as its north-west corner block: four sculk blocks level with each other,
-	 * nothing solid or liquid above them, and neither the pickup's sculk nor the drop-off.
+	 * The nearest 2x2 patch of open sculk near a station, as its north-west corner block (see {@link #isPatch}), skipping corners
+	 * {@code skip} rules out.
 	 */
-	public static @Nullable BlockPos patchNear(Level level, BlockPos station, BlockPos pickup, BlockPos dropoff) {
-		BlockPos pickupSculk = pickup.below();
+	public static @Nullable BlockPos patchNear(Level level, BlockPos station, BlockPos pickup, BlockPos dropoff, Predicate<BlockPos> skip) {
 		return level.findBlocksInBoxByManhattanDistance(station, WorldTweaksTuning.SCUTTLER_PATCH_RADIUS, WorldTweaksTuning.SCUTTLER_PATCH_HEIGHT)
 				.filterState(state -> state.is(Blocks.SCULK))
-				.findFirst((pos, state) -> isPatch(level, pos, pickupSculk, dropoff))
+				.findFirst((pos, state) -> !skip.test(pos) && isPatch(level, pos, pickup, dropoff))
 				.map(BlockPos::immutable)
 				.orElse(null);
 	}
 
-	private static boolean isPatch(Level level, BlockPos corner, BlockPos pickupSculk, BlockPos dropoff) {
+	public static @Nullable BlockPos patchNear(Level level, BlockPos station, BlockPos pickup, BlockPos dropoff) {
+		return patchNear(level, station, pickup, dropoff, pos -> false);
+	}
+
+	/**
+	 * A patch: four sculk blocks level with each other, {@code corner} the north-west one, with room to stand on each (nothing solid
+	 * or liquid above), and neither the pickup's sculk nor the drop-off among them.
+	 */
+	public static boolean isPatch(Level level, BlockPos corner, BlockPos pickup, BlockPos dropoff) {
+		BlockPos pickupSculk = pickup.below();
 		for (int dx = 0; dx <= 1; dx++) {
 			for (int dz = 0; dz <= 1; dz++) {
 				BlockPos pos = corner.offset(dx, 0, dz);
@@ -94,6 +106,15 @@ public final class ScuttlerStations {
 		return true;
 	}
 
+	/** Sculk charge sparks over a patch, so the player sees which one a route uses. */
+	public static void showPatch(ServerLevel level, @Nullable BlockPos corner) {
+		if (corner == null) {
+			return;
+		}
+		level.sendParticles(ParticleTypes.SCULK_CHARGE_POP, corner.getX() + 1.0, corner.getY() + 1.05, corner.getZ() + 1.0, 24, 0.5, 0.02, 0.5,
+				0.01);
+	}
+
 	/** A free spot beside a station's barrel (level with it, then one lower, then one higher), or above it. */
 	public static BlockPos standSpot(Level level, BlockPos barrel) {
 		for (int dy : new int[] {0, -1, 1}) {
@@ -107,6 +128,20 @@ public final class ScuttlerStations {
 		return barrel.above();
 	}
 
+	/** Every free spot beside a station's barrel (level with it, one lower or one higher). */
+	public static Set<BlockPos> standSpots(Level level, BlockPos barrel) {
+		Set<BlockPos> spots = new HashSet<>();
+		for (int dy : new int[] {0, -1, 1}) {
+			for (Direction dir : Direction.Plane.HORIZONTAL) {
+				BlockPos spot = barrel.relative(dir).above(dy);
+				if (canStand(level, spot)) {
+					spots.add(spot);
+				}
+			}
+		}
+		return spots;
+	}
+
 	private static boolean canStand(Level level, BlockPos spot) {
 		BlockState at = level.getBlockState(spot);
 		BlockState below = level.getBlockState(spot.below());
@@ -118,12 +153,19 @@ public final class ScuttlerStations {
 
 	/** Right-click on the golem: the next two block clicks set its pickup and drop-off. */
 	public static void startLink(ServerLevel level, Player player, ScuttlerGolem golem) {
+		if (golem.isCarrying()) {
+			tell(level, player, "busy", true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
+			return;
+		}
 		LINKS.put(player.getUUID(), new Link(golem.getUUID(), level.dimension(), null,
 				level.getGameTime() + WorldTweaksTuning.SCUTTLER_LINK_TICKS));
 		tell(level, player, "pick_pickup", false, SoundEvents.SCULK_CLICKING, 1.0F);
 	}
 
-	/** Block clicks while a route is being set. */
+	/**
+	 * Block clicks while a route is being set. Only empty-handed, non-sneaking clicks on a barrel or sculk count; the first click that
+	 * is anything else, or isn't a valid next station, ends the setup (with a hint), so the player's clicks are never held up.
+	 */
 	public static InteractionResult onUseBlock(Player player, Level world, InteractionHand hand, BlockHitResult hit) {
 		if (!(world instanceof ServerLevel level) || hand != InteractionHand.MAIN_HAND) {
 			return InteractionResult.PASS;
@@ -132,49 +174,59 @@ public final class ScuttlerStations {
 		if (link == null) {
 			return InteractionResult.PASS;
 		}
-		if (level.getGameTime() > link.expires()) {
+		BlockPos pos = hit.getBlockPos();
+		BlockState state = level.getBlockState(pos);
+		if (level.getGameTime() > link.expires() || player.isSecondaryUseActive() || !player.getMainHandItem().isEmpty()
+				|| !state.is(Blocks.BARREL) && !state.is(Blocks.SCULK)) {
 			LINKS.remove(player.getUUID());
 			return InteractionResult.PASS;
 		}
-		BlockPos pos = hit.getBlockPos();
-		BlockState state = level.getBlockState(pos);
-		if (!state.is(Blocks.BARREL) && !state.is(Blocks.SCULK)) {
-			tell(level, player, link.pickup() == null ? "not_pickup" : "not_dropoff", true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
-			return InteractionResult.PASS;
-		}
 		if (!level.dimension().equals(link.dimension())) {
-			tell(level, player, "other_dimension", true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
-			return InteractionResult.SUCCESS;
+			return fail(level, player, "other_dimension");
 		}
 		if (link.pickup() == null) {
 			if (!isPickup(level, pos)) {
-				tell(level, player, "not_pickup", true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
-				return InteractionResult.SUCCESS;
+				return fail(level, player, "not_pickup");
 			}
 			if (patchNear(level, pos, pos, pos.below()) == null) {
-				tell(level, player, "no_pickup_patch", true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
-				return InteractionResult.SUCCESS;
+				return fail(level, player, "no_pickup_patch");
 			}
 			LINKS.put(player.getUUID(), new Link(link.golem(), link.dimension(), pos.immutable(), link.expires()));
 			tell(level, player, "pick_dropoff", false, SoundEvents.SCULK_CLICKING, 1.3F);
 			return InteractionResult.SUCCESS;
 		}
 		if (!isDropoff(level, pos)) {
-			tell(level, player, "not_dropoff", true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
-			return InteractionResult.SUCCESS;
+			return fail(level, player, "not_dropoff");
 		}
 		if (patchNear(level, pos, link.pickup(), pos) == null) {
-			tell(level, player, "no_dropoff_patch", true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
-			return InteractionResult.SUCCESS;
+			return fail(level, player, "no_dropoff_patch");
+		}
+		if (patchNear(level, link.pickup(), link.pickup(), pos) == null) {
+			return fail(level, player, "no_pickup_patch");
+		}
+		if (!(level.getEntity(link.golem()) instanceof ScuttlerGolem golem)) {
+			return fail(level, player, "golem_gone");
+		}
+		if (!golem.setRoute(link.pickup(), pos.immutable())) {
+			return fail(level, player, "busy");
 		}
 		LINKS.remove(player.getUUID());
-		if (!(level.getEntity(link.golem()) instanceof ScuttlerGolem golem)) {
-			tell(level, player, "golem_gone", true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
-			return InteractionResult.SUCCESS;
-		}
-		golem.setRoute(link.pickup(), pos.immutable());
+		showPatch(level, patchNear(level, link.pickup(), link.pickup(), pos));
+		showPatch(level, patchNear(level, pos, link.pickup(), pos));
 		tell(level, player, "route_set", false, SoundEvents.SCULK_CATALYST_BLOOM, 1.0F);
 		return InteractionResult.SUCCESS;
+	}
+
+	/** A wrong station click: the hint, and the setup ends (only this one click is used up). */
+	private static InteractionResult fail(ServerLevel level, Player player, String key) {
+		LINKS.remove(player.getUUID());
+		tell(level, player, key, true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
+		return InteractionResult.SUCCESS;
+	}
+
+	/** Whether this player is setting a route (tests). */
+	public static boolean isLinking(Player player) {
+		return LINKS.containsKey(player.getUUID());
 	}
 
 	private static void tell(ServerLevel level, Player player, String key, boolean warn, SoundEvent sound, float pitch) {

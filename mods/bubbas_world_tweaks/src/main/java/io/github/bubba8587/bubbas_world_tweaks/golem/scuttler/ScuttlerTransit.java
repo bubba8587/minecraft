@@ -44,7 +44,7 @@ public class ScuttlerTransit extends SavedData {
 
 		public final UUID id;
 		public final CompoundTag golem;
-		/** The station barrel spot it surfaces beside. */
+		/** The patch (its corner sculk) it was sent to; it surfaces on a clear patch by its destination, this one if still clear. */
 		public final BlockPos target;
 		public final long arrival;
 		/** Next tick to try surfacing (the arrival tick, later while the chunk is unloaded). */
@@ -201,16 +201,18 @@ public class ScuttlerTransit extends SavedData {
 		}
 	}
 
+	/** Back up on a clear patch by its destination; false (stays under, tried again shortly) when there is none clear or it can't load. */
 	private static boolean surface(ServerLevel level, Traveller t) {
-		BlockPos corner = t.target;
-		Entity entity = EntityType.loadEntityRecursive(t.golem, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true), e -> {
-			e.snapTo(corner.getX() + 1.0, corner.getY() + 1.0, corner.getZ() + 1.0, e.getYRot(), e.getXRot());
-			return e;
-		});
+		Entity entity = EntityType.loadEntityRecursive(t.golem, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true), e -> e);
 		if (!(entity instanceof ScuttlerGolem golem)) {
 			LOGGER.error("Scuttler {} in transit could not be loaded; keeping its data", t.id);
 			return false;
 		}
+		BlockPos corner = golem.arrivalPatch(level);
+		if (corner == null) {
+			return false;
+		}
+		golem.snapTo(corner.getX() + 1.0, corner.getY() + 1.0, corner.getZ() + 1.0, golem.getYRot(), golem.getXRot());
 		golem.surfacing(level);
 		return level.addFreshEntity(golem);
 	}

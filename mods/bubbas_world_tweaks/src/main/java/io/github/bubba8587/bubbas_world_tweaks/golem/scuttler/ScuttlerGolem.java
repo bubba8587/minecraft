@@ -2,6 +2,9 @@
 package io.github.bubba8587.bubbas_world_tweaks.golem.scuttler;
 
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -39,8 +42,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -58,8 +63,14 @@ public class ScuttlerGolem extends AbstractGolem {
 	private static final int NEXT_GO_SINK = 2;
 	private static final int NEXT_GO_STATION = 3;
 	private static final int NEXT_IDLE = 4;
-	/** Gives up a walk after this long and waits, then tries again. */
+	/** Gives up a walk after this long, or after this many paths that don't get there. */
 	private static final int WALK_TICKS = 400;
+	private static final int WALK_FAILS = 4;
+	/** A patch it couldn't reach is skipped this long. */
+	private static final int BAD_PATCH_TICKS = 1200;
+	/** Steps toward a patch's middle once on it: close enough (squared), or this many ticks at most. */
+	private static final double CENTRED_SQ = 0.04;
+	private static final int CENTRE_TICKS = 20;
 
 	private static final EntityDataAccessor<Integer> DATA_PHASE = SynchedEntityData.defineId(ScuttlerGolem.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> DATA_PHASE_START = SynchedEntityData.defineId(ScuttlerGolem.class, EntityDataSerializers.LONG);
@@ -73,6 +84,9 @@ public class ScuttlerGolem extends AbstractGolem {
 	private int next = NEXT_GO_SINK;
 	/** The patch it is walking to (its corner sculk), or null while walking to a station. */
 	private @Nullable BlockPos patch;
+	private int walkFails;
+	private int centring;
+	private final Map<BlockPos, Long> badPatches = new HashMap<>();
 
 	public ScuttlerGolem(EntityType<? extends ScuttlerGolem> type, Level level) {
 		super(type, level);
@@ -134,9 +148,21 @@ public class ScuttlerGolem extends AbstractGolem {
 		return this.dropoff;
 	}
 
-	public void setRoute(BlockPos pickup, BlockPos dropoff) {
+	/** A new route; refused while it carries a barrel (it finishes the trip it is on). */
+	public boolean setRoute(BlockPos pickup, BlockPos dropoff) {
+		if (this.isCarrying()) {
+			return false;
+		}
 		this.pickup = pickup.immutable();
 		this.dropoff = dropoff.immutable();
+		this.patch = null;
+		this.badPatches.clear();
+		int phase = this.phase();
+		if (phase == PAUSED || phase == GOING || phase == WAITING) {
+			this.getNavigation().stop();
+			this.setPhase(IDLE);
+		}
+		return true;
 	}
 
 	/** Client: how far into the ground it is (0 standing, 1 fully under). */
@@ -178,7 +204,7 @@ public class ScuttlerGolem extends AbstractGolem {
 					this.groundEffects(level, 6);
 				}
 				if (this.phaseTicks >= WorldTweaksTuning.SCUTTLER_SURFACE_TICKS) {
-					this.pause(this.nearDestination() ? NEXT_GO_STATION : NEXT_GO_SINK);
+					this.pause(this.next);
 				}
 			}
 			case PAUSED -> {
@@ -186,7 +212,7 @@ public class ScuttlerGolem extends AbstractGolem {
 					this.act(level, this.next);
 				}
 			}
-			case GOING -> this.tickWalk();
+			case GOING -> this.tickWalk(level);
 			case WAITING -> {
 				if (this.phaseTicks % WorldTweaksTuning.SCUTTLER_CHECK_TICKS == 0) {
 					this.act(level, this.next);
@@ -210,18 +236,22 @@ public class ScuttlerGolem extends AbstractGolem {
 		return this.isCarrying() ? this.pickup : this.dropoff;
 	}
 
-	private boolean nearDestination() {
-		BlockPos to = this.destination();
-		double near = WorldTweaksTuning.SCUTTLER_PATCH_RADIUS + 2.0;
-		return to != null && this.distanceToSqr(Vec3.atCenterOf(to)) <= near * near;
-	}
-
+	/** The nearest usable patch by a station, skipping patches it recently failed to reach. */
 	private @Nullable BlockPos patchNear(ServerLevel level, @Nullable BlockPos station) {
-		return station == null || this.pickup == null || this.dropoff == null ? null
-				: ScuttlerStations.patchNear(level, station, this.pickup, this.dropoff);
+		if (station == null || this.pickup == null || this.dropoff == null) {
+			return null;
+		}
+		long now = level.getGameTime();
+		this.badPatches.values().removeIf(until -> until <= now);
+		return ScuttlerStations.patchNear(level, station, this.pickup, this.dropoff, this.badPatches::containsKey);
 	}
 
-	/** One step of the job: walk to a patch, sink, set the barrel down, or walk to its station. */
+	/** Where it comes up at the end of a trip: a clear patch by its destination, or null to stay under a while longer. */
+	public @Nullable BlockPos arrivalPatch(ServerLevel level) {
+		return this.patchNear(level, this.destination());
+	}
+
+	/** One step of the job: walk to a patch, sink, walk to its station, or set the barrel down. */
 	private void act(ServerLevel level, int what) {
 		if (this.pickup == null || this.dropoff == null) {
 			this.setPhase(IDLE);
@@ -237,7 +267,9 @@ public class ScuttlerGolem extends AbstractGolem {
 				}
 			}
 			case NEXT_SINK -> {
-				if (this.patchNear(level, this.destination()) == null) {
+				if (this.patch == null || !this.onPatch(this.patch) || !ScuttlerStations.isPatch(level, this.patch, this.pickup, this.dropoff)) {
+					this.act(level, NEXT_GO_SINK);
+				} else if (this.patchNear(level, this.destination()) == null) {
 					this.waitFor(NEXT_SINK);
 				} else {
 					this.startSinking(level);
@@ -257,52 +289,108 @@ public class ScuttlerGolem extends AbstractGolem {
 		}
 	}
 
-	/** Walks to a patch middle, or beside its destination station when {@code to} is null; then pauses and does {@code then}. */
+	/** Walks onto a patch, or within reach of its destination station when {@code to} is null; then pauses and does {@code then}. */
 	private void walkTo(@Nullable BlockPos to, int then) {
 		this.patch = to;
 		this.next = then;
+		this.walkFails = 0;
+		this.getNavigation().stop();
 		this.setPhase(GOING);
 	}
 
-	private Vec3 walkTarget() {
-		if (this.patch != null) {
-			return new Vec3(this.patch.getX() + 1.0, this.patch.getY() + 1.0, this.patch.getZ() + 1.0);
-		}
-		BlockPos station = this.destination();
-		if (station == null) {
-			return this.position();
-		}
-		return Vec3.atBottomCenterOf(ScuttlerStations.standSpot(this.level(), this.isCarrying() ? ScuttlerStations.barrelSpot(station) : station));
+	/** The four blocks a golem stands in on a patch (above its sculk). */
+	private static Set<BlockPos> patchCells(BlockPos corner) {
+		return Set.of(corner.offset(0, 1, 0), corner.offset(1, 1, 0), corner.offset(0, 1, 1), corner.offset(1, 1, 1));
 	}
 
-	private boolean arrived() {
-		if (this.patch != null) {
-			Vec3 at = this.walkTarget();
-			double dx = this.getX() - at.x;
-			double dz = this.getZ() - at.z;
-			return dx * dx + dz * dz < 0.6 && Math.abs(this.getY() - at.y) < 1.5;
-		}
+	private static Vec3 patchMiddle(BlockPos corner) {
+		return new Vec3(corner.getX() + 1.0, corner.getY() + 1.0, corner.getZ() + 1.0);
+	}
+
+	/** Standing on the patch: the block under its feet is one of the patch's four sculk blocks. */
+	private boolean onPatch(BlockPos corner) {
+		BlockPos feet = BlockPos.containing(this.getX(), this.getY() + 0.01, this.getZ());
+		return patchCells(corner).contains(feet);
+	}
+
+	private @Nullable BlockPos stationSpot() {
 		BlockPos station = this.destination();
-		if (station == null) {
+		return station == null ? null : this.isCarrying() ? ScuttlerStations.barrelSpot(station) : station;
+	}
+
+	/** Within reach of the station, and (with a barrel) clear of the spot the barrel goes. */
+	private boolean atStation() {
+		BlockPos spot = this.stationSpot();
+		if (spot == null) {
 			return true;
 		}
-		BlockPos spot = this.isCarrying() ? ScuttlerStations.barrelSpot(station) : station;
 		double reach = WorldTweaksTuning.SCUTTLER_REACH;
-		return this.distanceToSqr(Vec3.atCenterOf(spot)) <= reach * reach;
+		return this.distanceToSqr(Vec3.atCenterOf(spot)) <= reach * reach
+				&& !(this.isCarrying() && this.getBoundingBox().intersects(new AABB(spot)));
 	}
 
-	private void tickWalk() {
-		if (this.arrived()) {
+	private void tickWalk(ServerLevel level) {
+		if (this.patch != null) {
+			if (this.onPatch(this.patch)) {
+				Vec3 middle = patchMiddle(this.patch);
+				double dx = middle.x - this.getX();
+				double dz = middle.z - this.getZ();
+				if (dx * dx + dz * dz > CENTRED_SQ && this.centring++ < CENTRE_TICKS) {
+					this.getNavigation().stop();
+					this.getMoveControl().setWantedPosition(middle.x, middle.y, middle.z, 0.6);
+					return;
+				}
+				this.centring = 0;
+				this.pause(this.next);
+				return;
+			}
+		} else if (this.atStation()) {
 			this.pause(this.next);
 			return;
 		}
 		if (this.phaseTicks > WALK_TICKS) {
-			this.waitFor(this.patch != null ? NEXT_GO_SINK : NEXT_GO_STATION);
+			this.giveUpWalk(level);
 			return;
 		}
-		if (this.phaseTicks % 20 == 1) {
-			Vec3 at = this.walkTarget();
-			this.getNavigation().moveTo(at.x, at.y, at.z, 1.0);
+		if (this.phaseTicks == 1 || this.getNavigation().isDone() && this.phaseTicks % 10 == 0 || this.phaseTicks % 40 == 0) {
+			Path path = this.patch != null ? this.getNavigation().createPath(patchCells(this.patch), 0) : this.pathToStation(level);
+			if (path == null || !path.canReach()) {
+				if (++this.walkFails >= WALK_FAILS) {
+					this.giveUpWalk(level);
+					return;
+				}
+				Vec3 at = this.patch != null ? patchMiddle(this.patch) : this.stationSpot() == null ? this.position() : Vec3.atBottomCenterOf(this.stationSpot());
+				if (this.distanceToSqr(at) < 9.0) {
+					this.getMoveControl().setWantedPosition(at.x, at.y, at.z, 0.8);
+				} else if (path != null) {
+					this.getNavigation().moveTo(path, 1.0);
+				}
+			} else {
+				this.getNavigation().moveTo(path, 1.0);
+			}
+		}
+	}
+
+	private @Nullable Path pathToStation(ServerLevel level) {
+		BlockPos spot = this.stationSpot();
+		if (spot == null) {
+			return null;
+		}
+		Set<BlockPos> spots = ScuttlerStations.standSpots(level, spot);
+		return spots.isEmpty() ? null : this.getNavigation().createPath(spots, 0);
+	}
+
+	/** Couldn't get there: skip that patch a while and look again, or wait at the station walk and retry. */
+	private void giveUpWalk(ServerLevel level) {
+		this.getNavigation().stop();
+		if (this.patch != null) {
+			this.badPatches.put(this.patch, level.getGameTime() + BAD_PATCH_TICKS);
+			this.patch = null;
+			this.waitFor(NEXT_GO_SINK);
+		} else if (this.isCarrying()) {
+			this.waitFor(NEXT_GO_STATION);
+		} else {
+			this.setPhase(IDLE);
 		}
 	}
 
@@ -337,10 +425,14 @@ public class ScuttlerGolem extends AbstractGolem {
 		this.setCarried(stack);
 	}
 
-	/** Sets the barrel down on the drop-off, or waits there while it is occupied. */
+	/** Sets the barrel down on the drop-off; waits while it is occupied, steps aside if it stands in the way. */
 	private void tryDeliver(ServerLevel level) {
 		if (this.dropoff == null || !ScuttlerStations.isDropoff(level, this.dropoff)) {
 			this.waitFor(NEXT_DELIVER);
+			return;
+		}
+		if (!this.atStation()) {
+			this.act(level, NEXT_GO_STATION);
 			return;
 		}
 		BlockPos spot = ScuttlerStations.barrelSpot(this.dropoff);
@@ -371,14 +463,17 @@ public class ScuttlerGolem extends AbstractGolem {
 
 	/** Fully under: into transit to the patch by its destination; with none there any more, it comes back up where it is. */
 	private void travel(ServerLevel level) {
-		BlockPos target = this.patchNear(level, this.destination());
+		BlockPos target = this.arrivalPatch(level);
 		if (target == null || !ScuttlerTransit.send(level, this, target)) {
+			this.next = NEXT_GO_SINK;
 			this.setPhase(SURFACING);
 		}
 	}
 
-	/** Called on the reloaded golem just before it is added back on a patch. */
+	/** Called on the reloaded golem just before it is added back on the patch by its destination. */
 	public void surfacing(ServerLevel level) {
+		this.next = NEXT_GO_STATION;
+		this.patch = null;
 		this.setPhase(SURFACING);
 		BlockPos to = this.destination();
 		if (to != null) {

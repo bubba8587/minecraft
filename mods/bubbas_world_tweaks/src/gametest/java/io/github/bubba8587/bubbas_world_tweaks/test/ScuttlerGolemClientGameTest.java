@@ -187,7 +187,13 @@ public class ScuttlerGolemClientGameTest implements FabricClientGameTest {
 		server.runCommand("setblock %d %d %d minecraft:sculk".formatted(dropoff.getX(), dropoff.getY(), dropoff.getZ()));
 		server.runCommand("fill %d %d %d %d %d %d minecraft:sculk".formatted(x - 1, y - 1, z - 1, x, y - 1, z));
 		server.runCommand("fill %d %d %d %d %d %d minecraft:sculk".formatted(x + 1, y - 1, z + 1, x + 2, y - 1, z + 2));
-		server.runOnServer(s -> golem(s).setRoute(pickup, dropoff));
+		server.runOnServer(s -> {
+			ScuttlerGolem g = golem(s);
+			ItemStack held = g.carried();
+			g.setCarried(ItemStack.EMPTY);
+			g.setRoute(pickup, dropoff);
+			g.setCarried(held);
+		});
 		waitFor(context, server, g -> g.phase() == ScuttlerGolem.SINKING, "never started sinking");
 		context.waitTicks(MID_TICKS);
 		server.runOnServer(s -> s.tickRateManager().setFrozen(true));

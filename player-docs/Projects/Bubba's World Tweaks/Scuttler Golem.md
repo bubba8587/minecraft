@@ -45,7 +45,10 @@ A **Scuttler Golem** is a small sculk ant that carries a whole barrel, with ever
 3. Right-click the drop-off sculk.
 
 - A line above the hotbar says what to click next, and each step clicks like sculk; a finished route plays the sculk catalyst bloom.
-- Clicking the wrong block, or a station with no sculk patch near it, shows a red hint and the step stays open. Other blocks, such as doors, still work as normal.
+- Clicking the wrong barrel or sculk, or a station with no sculk patch near it, shows a red hint and ends the setup; right-click the golem to start again.
+- Any other click (another block, sneaking, or with an item in hand) ends the setup and works as normal.
+- When the route is set, sculk sparks show the patch it will use at each end.
+- A golem carrying a barrel can't be given a new route until it has delivered it.
 - The setup lapses after 30 seconds.
 
 ## Behavior
@@ -58,7 +61,8 @@ A **Scuttler Golem** is a small sculk ant that carries a whole barrel, with ever
   - the trip doesn't depend on the chunks in between being loaded; if the drop-off's area isn't loaded when it is due, it comes up as soon as the area loads.
 - It climbs out, walks to the drop-off and sets the barrel on the sculk with its lid up, then digs back in at the same patch and returns empty through the patch by its pickup.
 - It pauses for a moment between each step.
-- If a patch it needs is missing, it waits where it is until one is there.
+- If a patch it needs is missing or it can't reach it, it tries another patch nearby, or waits until one is there.
+- If the patch by the drop-off is covered when it is due, it stays underground until the patch is clear.
 - If the drop-off is still occupied by the last barrel, or its sculk is gone, it waits beside it tapping a leg and sets the barrel down as soon as the spot is clear.
 - Its steps, digging and block changes are ordinary vibrations: sculk sensors and wardens hear them.
 
