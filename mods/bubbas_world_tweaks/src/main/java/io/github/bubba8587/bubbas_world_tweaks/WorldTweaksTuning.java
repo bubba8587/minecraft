@@ -72,6 +72,8 @@ public final class WorldTweaksTuning {
 	/** How long sinking into and rising out of the ground take. */
 	public static final int SCUTTLER_SINK_TICKS = 30;
 	public static final int SCUTTLER_SURFACE_TICKS = 30;
+	/** The beat it stands still between surfacing, setting down, picking up and sinking. */
+	public static final int SCUTTLER_PAUSE_TICKS = 25;
 	/** How close to its pickup it must stand to take the barrel; farther than the walk limit it travels underground instead. */
 	public static final double SCUTTLER_REACH = 2.5;
 	public static final double SCUTTLER_WALK_LIMIT = 16.0;

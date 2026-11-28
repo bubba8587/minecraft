@@ -50,6 +50,10 @@ public class ScuttlerGolem extends AbstractGolem {
 	public static final int SINKING = 1;
 	public static final int SURFACING = 2;
 	public static final int WAITING = 3;
+	public static final int PAUSED = 4;
+	/** What it does when a pause ends. */
+	private static final int THEN_SINK = 0;
+	private static final int THEN_DELIVER = 1;
 
 	private static final EntityDataAccessor<Integer> DATA_PHASE = SynchedEntityData.defineId(ScuttlerGolem.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> DATA_PHASE_START = SynchedEntityData.defineId(ScuttlerGolem.class, EntityDataSerializers.LONG);
@@ -60,6 +64,7 @@ public class ScuttlerGolem extends AbstractGolem {
 	private @Nullable BlockPos dropoff;
 	private ItemStack carried = ItemStack.EMPTY;
 	private int phaseTicks;
+	private int pauseThen = THEN_SINK;
 
 	public ScuttlerGolem(EntityType<? extends ScuttlerGolem> type, Level level) {
 		super(type, level);
@@ -166,9 +171,18 @@ public class ScuttlerGolem extends AbstractGolem {
 				}
 				if (this.phaseTicks >= WorldTweaksTuning.SCUTTLER_SURFACE_TICKS) {
 					if (this.isCarrying()) {
-						this.tryDeliver(level);
+						this.pause(THEN_DELIVER);
 					} else {
 						this.setPhase(IDLE);
+					}
+				}
+			}
+			case PAUSED -> {
+				if (this.phaseTicks >= WorldTweaksTuning.SCUTTLER_PAUSE_TICKS) {
+					if (this.pauseThen == THEN_DELIVER) {
+						this.tryDeliver(level);
+					} else {
+						this.startSinking(level);
 					}
 				}
 			}
@@ -199,7 +213,7 @@ public class ScuttlerGolem extends AbstractGolem {
 		if (distSq <= reach * reach) {
 			if (ScuttlerStations.isPickup(level, this.pickup) && ScuttlerStations.isReady(level, this.pickup)) {
 				this.takeBarrel(level, this.pickup);
-				this.startSinking(level);
+				this.pause(THEN_SINK);
 			}
 		} else if (distSq > WorldTweaksTuning.SCUTTLER_WALK_LIMIT * WorldTweaksTuning.SCUTTLER_WALK_LIMIT) {
 			this.startSinking(level);
@@ -237,7 +251,14 @@ public class ScuttlerGolem extends AbstractGolem {
 		level.gameEvent(this, GameEvent.BLOCK_PLACE, spot);
 		this.playSound(SoundEvents.BARREL_OPEN, 1.0F, 0.8F);
 		this.setCarried(ItemStack.EMPTY);
-		this.startSinking(level);
+		this.pause(THEN_SINK);
+	}
+
+	/** Stands still a beat, then sinks or sets the barrel down. */
+	private void pause(int then) {
+		this.getNavigation().stop();
+		this.pauseThen = then;
+		this.setPhase(PAUSED);
 	}
 
 	public void startSinking(ServerLevel level) {
@@ -385,6 +406,7 @@ public class ScuttlerGolem extends AbstractGolem {
 		}
 		output.putInt("phase", this.phase());
 		output.putInt("phase_ticks", this.phaseTicks);
+		output.putInt("pause_then", this.pauseThen);
 	}
 
 	@Override
@@ -394,7 +416,8 @@ public class ScuttlerGolem extends AbstractGolem {
 		this.dropoff = input.read("dropoff", BlockPos.CODEC).orElse(null);
 		this.setCarried(input.read("carried", ItemStack.CODEC).orElse(ItemStack.EMPTY));
 		int phase = input.getIntOr("phase", IDLE);
-		this.entityData.set(DATA_PHASE, phase >= IDLE && phase <= WAITING ? phase : IDLE);
+		this.entityData.set(DATA_PHASE, phase >= IDLE && phase <= PAUSED ? phase : IDLE);
+		this.pauseThen = input.getIntOr("pause_then", THEN_SINK);
 		this.phaseTicks = input.getIntOr("phase_ticks", 0);
 	}
 }

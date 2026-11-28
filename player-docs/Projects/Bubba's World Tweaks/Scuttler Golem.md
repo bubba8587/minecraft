@@ -56,6 +56,7 @@ A **Scuttler Golem** is a small sculk ant that carries a whole barrel, with ever
   - it comes up beside the drop-off after about the time it would take to walk there (at least 2 seconds);
   - the trip doesn't depend on the chunks in between being loaded; if the drop-off's area isn't loaded when it is due, it comes up as soon as the area loads.
 - It climbs out beside the drop-off, sets the barrel on the sculk with its lid up, then digs back in and returns empty to its pickup the same way.
+- It pauses for a moment between each step: after lifting the barrel, after climbing out, and after setting the barrel down.
 - If the drop-off is still occupied by the last barrel, or its sculk is gone, it waits beside it tapping a leg and sets the barrel down as soon as the spot is clear.
 - Its steps, digging and block changes are ordinary vibrations: sculk sensors and wardens hear them.
 

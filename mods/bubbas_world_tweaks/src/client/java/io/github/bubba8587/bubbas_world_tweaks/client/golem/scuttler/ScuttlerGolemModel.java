@@ -2,6 +2,7 @@
 package io.github.bubba8587.bubbas_world_tweaks.client.golem.scuttler;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 
 import net.minecraft.client.model.EntityModel;
@@ -11,6 +12,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.core.Direction;
 
 /**
  * Scuttler Golem model: root > body > (head > (left_antenna > tip, right_antenna > tip, left_mandible, right_mandible), cargo,
@@ -144,13 +146,13 @@ public class ScuttlerGolemModel extends EntityModel<ScuttlerGolemRenderState> {
 			String name = side > 0 ? "left" : "right";
 			PartDefinition antenna = head.addOrReplaceChild(name + "_antenna",
 					CubeListBuilder.create()
-							.texOffs(22, 35).mirror(mirror).addBox(-2.0F, -4.0F, 0.0F, 4.0F, 4.0F, 0.0F)
-							.texOffs(30, 35).mirror(mirror).addBox(0.0F, -4.0F, -2.0F, 0.0F, 4.0F, 4.0F),
+							.texOffs(22, 35).mirror(mirror).addBox(-2.0F, -4.0F, 0.0F, 4.0F, 4.0F, 0.0F, EnumSet.of(Direction.NORTH))
+							.texOffs(30, 35).mirror(mirror).addBox(0.0F, -4.0F, -2.0F, 0.0F, 4.0F, 4.0F, EnumSet.of(Direction.WEST)),
 					PartPose.offsetAndRotation(3.0F * side, -3.0F, -2.5F, -0.2F, 0.0F, 0.4F * side));
 			antenna.addOrReplaceChild("tip",
 					CubeListBuilder.create()
-							.texOffs(40, 35).mirror(mirror).addBox(-2.0F, -4.0F, 0.0F, 4.0F, 4.0F, 0.0F)
-							.texOffs(48, 35).mirror(mirror).addBox(0.0F, -4.0F, -2.0F, 0.0F, 4.0F, 4.0F),
+							.texOffs(40, 35).mirror(mirror).addBox(-2.0F, -4.0F, 0.0F, 4.0F, 4.0F, 0.0F, EnumSet.of(Direction.NORTH))
+							.texOffs(48, 35).mirror(mirror).addBox(0.0F, -4.0F, -2.0F, 0.0F, 4.0F, 4.0F, EnumSet.of(Direction.WEST)),
 					PartPose.offsetAndRotation(0.0F, -4.0F, 0.0F, ANTENNA_ELBOW, 0.0F, 0.0F));
 			head.addOrReplaceChild(name + "_mandible",
 					CubeListBuilder.create().texOffs(110, 0).mirror(mirror).addBox(-0.5F, -1.0F, -3.0F, 1.0F, 2.0F, 3.0F),
