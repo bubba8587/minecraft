@@ -65,10 +65,15 @@ public class StokerGolemClientGameTest implements FabricClientGameTest {
 				BubbasWorldTweaksClientGameTest.setPack(context, x32);
 				String sfx = x32 ? "-32x" : "";
 				BubbasWorldTweaksClientGameTest.hud(context, false);
-				shot(context, gx, y, gz, 0.0F, 2.6, 0.85, 8.0F, "stoker-front" + sfx);
-				shot(context, gx, y, gz, -40.0F, 2.6, 1.05, 12.0F, "stoker-side" + sfx);
-				shot(context, gx, y, gz, 25.0F, 1.4, 1.15, 18.0F, "stoker-close" + sfx);
-				shot(context, gx, y, gz, 160.0F, 2.6, 1.05, 12.0F, "stoker-back" + sfx);
+				shot(context, gx, y, gz, 0.0F, 3.0, 1.0, 6.0F, "stoker-front" + sfx);
+				shot(context, gx, y, gz, -40.0F, 3.0, 1.3, 14.0F, "stoker-side" + sfx);
+				shot(context, gx, y, gz, 25.0F, 1.5, 1.25, 12.0F, "stoker-close" + sfx);
+				shot(context, gx, y, gz, 160.0F, 3.0, 1.3, 14.0F, "stoker-back" + sfx);
+				// Art shots: profile, from above, the face up close, and far off
+				shot(context, gx, y, gz, -90.0F, 3.0, 1.0, 6.0F, "stoker-profile" + sfx);
+				shot(context, gx, y, gz, 35.0F, 2.6, 2.6, 42.0F, "stoker-above" + sfx);
+				shot(context, gx, y, gz, 10.0F, 1.1, 1.1, 5.0F, "stoker-face" + sfx);
+				shot(context, gx, y, gz, -30.0F, 8.0, 1.6, 4.0F, "stoker-far" + sfx);
 				BubbasWorldTweaksClientGameTest.hud(context, true);
 			}
 			BubbasWorldTweaksClientGameTest.setPack(context, false);
@@ -100,29 +105,49 @@ public class StokerGolemClientGameTest implements FabricClientGameTest {
 		// Lit (worked a furnace recently) against unlit, in a dim spot so the glow reads
 		server.runCommand("time set 18000");
 		context.waitTicks(10);
-		shot(context, gx, y, gz, 0.0F, 2.6, 0.85, 8.0F, "stoker-unlit");
+		shot(context, gx, y, gz, 0.0F, 3.0, 1.0, 6.0F, "stoker-unlit");
 		server.runOnServer(s -> golem(s).kindle(s.overworld()));
 		context.waitTicks(15);
 		if (!context.computeOnClient(mc -> clientGolem(mc, StokerGolem::isLit))) {
 			throw new AssertionError("kindled stoker golem is not lit on the client");
 		}
-		shot(context, gx, y, gz, 0.0F, 2.6, 0.85, 8.0F, "stoker-lit");
-		shot(context, gx, y, gz, 25.0F, 1.4, 1.15, 18.0F, "stoker-lit-close");
+		shot(context, gx, y, gz, 0.0F, 3.0, 1.0, 6.0F, "stoker-lit");
+		shot(context, gx, y, gz, 25.0F, 1.5, 1.25, 12.0F, "stoker-lit-close");
+
+		// Art shots: the glow at night at both resolutions, and the door swung open while it stokes
+		for (boolean x32 : new boolean[] {false, true}) {
+			BubbasWorldTweaksClientGameTest.setPack(context, x32);
+			String sfx = x32 ? "-32x" : "";
+			server.runOnServer(s -> golem(s).showAction(StokerGolem.ACTION_NONE));
+			context.waitTicks(15);
+			shot(context, gx, y, gz, -35.0F, 3.0, 1.3, 12.0F, "stoker-night-lit" + sfx);
+			server.runOnServer(s -> golem(s).showAction(StokerGolem.ACTION_STOKING));
+			context.waitTicks(17);
+			shot(context, gx, y, gz, -20.0F, 2.4, 0.9, 8.0F, "stoker-door-open-night" + sfx);
+			server.runCommand("time set 6000");
+			context.waitTicks(5);
+			shot(context, gx, y, gz, -20.0F, 2.4, 0.9, 8.0F, "stoker-door-open" + sfx);
+			server.runCommand("time set 18000");
+		}
+		BubbasWorldTweaksClientGameTest.setPack(context, false);
+		server.runOnServer(s -> golem(s).showAction(StokerGolem.ACTION_NONE));
 		server.runCommand("time set 6000");
 
 		// Held poses: carrying, stoking, rummaging
 		server.runOnServer(s -> golem(s).setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.RAW_IRON, 8)));
 		context.waitTicks(10);
-		shot(context, gx, y, gz, -40.0F, 2.6, 1.05, 12.0F, "stoker-carry-pose");
+		shot(context, gx, y, gz, -40.0F, 3.0, 1.3, 14.0F, "stoker-carry-pose");
+		shot(context, gx, y, gz, -90.0F, 3.0, 1.0, 6.0F, "stoker-carry-profile");
+		shot(context, gx, y, gz, 0.0F, 2.2, 1.2, 12.0F, "stoker-carry-front");
 		server.runOnServer(s -> {
 			golem(s).setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 			golem(s).showAction(StokerGolem.ACTION_STOKING);
 		});
 		context.waitTicks(17);
-		shot(context, gx, y, gz, -60.0F, 2.6, 1.05, 12.0F, "stoker-stoke-pose");
+		shot(context, gx, y, gz, -60.0F, 3.0, 1.3, 14.0F, "stoker-stoke-pose");
 		server.runOnServer(s -> golem(s).showAction(StokerGolem.ACTION_RUMMAGING));
 		context.waitTicks(15);
-		shot(context, gx, y, gz, -60.0F, 2.6, 1.05, 12.0F, "stoker-rummage-pose");
+		shot(context, gx, y, gz, -60.0F, 3.0, 1.3, 14.0F, "stoker-rummage-pose");
 		server.runOnServer(s -> golem(s).showAction(StokerGolem.ACTION_NONE));
 
 		// Working for real: a chest of raw iron and coal to its left, a furnace to its right

@@ -18,7 +18,7 @@ For the orchestrator / docs agent to merge into `specs/world-tweaks.md` ("Stoker
 
 ## Spec facts (specs/world-tweaks.md, "Stoker Golem", as built)
 
-- Entity `bubbas_world_tweaks:stoker_golem`, `golem.stoker.StokerGolem` (an `AbstractGolem`, goal-based). Hitbox 0.6 × 1.1, eyes at 0.9 (copper golem is 0.49 × 0.98: a bit wider and taller). Movement 0.2, step height 1, 20 health, knockback resistance 0.4, fire immune.
+- Entity `bubbas_world_tweaks:stoker_golem`, `golem.stoker.StokerGolem` (an `AbstractGolem`, goal-based). Hitbox 0.8 × 1.4, eyes at 1.05 (set by the art pass to fit the walking-furnace model; copper golem is 0.49 × 0.98). Movement 0.2, step height 1, 20 health, knockback resistance 0.4, fire immune.
 - Registration and the build pattern: `golem.stoker.StokerGolems`; pumpkin hook `mixin/CarvedPumpkinStokerGolemMixin` (same hook as the Amethyst Golem). Spawn egg after the Amethyst Golem's in the Spawn Eggs tab.
 - **The work loop** (`golem.stoker.StokerWork`, recipes in `StokerCooking`):
   - When it has no trip and its look cooldown is up, it scans the block entities in the loaded chunks around it (the copper golem's way: `ChunkPos.rangeClosed` over `getBlockEntities()`), keeps chests (`ChestBlockEntity`, unlocked, not blocked) and furnaces (`AbstractFurnaceBlockEntity`), nearest first, and picks one trip in this order:

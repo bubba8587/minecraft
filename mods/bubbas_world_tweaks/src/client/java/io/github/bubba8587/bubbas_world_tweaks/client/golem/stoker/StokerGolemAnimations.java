@@ -2,14 +2,21 @@
 package io.github.bubba8587.bubbas_world_tweaks.client.golem.stoker;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /** Stoker Golem poses: head look, walk, carry, stoke (shovelling into a furnace), rummage (in a chest), warm idle. */
 public final class StokerGolemAnimations {
 	private static final float DEG = Mth.DEG_TO_RAD;
-	/** Arms held out in front while carrying. */
-	private static final float CARRY_ARMS = -0.95F;
+	/** Arms held out in front while carrying, turned in so the hands meet the load. */
+	private static final float CARRY_ARMS = -1.2F;
+	private static final float CARRY_IN = 0.42F;
+	/** Furnace door lying open. */
+	private static final float DOOR_OPEN = 1.4F;
 
 	private StokerGolemAnimations() {
 	}
@@ -17,7 +24,7 @@ public final class StokerGolemAnimations {
 	/** Poses the model from a freshly reset pose. */
 	public static void apply(StokerGolemModel model, StokerGolemRenderState state) {
 		float t = state.ageInTicks;
-		model.head.xRot = state.xRot * DEG;
+		model.head.xRot = state.xRot * DEG * 0.5F;
 		model.head.yRot = state.yRot * DEG;
 		float speed = Math.min(state.walkAnimationSpeed, 1.0F);
 		walk(model, state.walkAnimationPos, speed, state.carrying);
@@ -35,7 +42,7 @@ public final class StokerGolemAnimations {
 
 	/** Heavy, short steps; arms swing unless they carry. */
 	private static void walk(StokerGolemModel model, float pos, float speed, boolean carrying) {
-		float swing = Mth.cos(pos * 0.6662F) * 1.1F * speed;
+		float swing = Mth.cos(pos * 0.6662F) * 0.9F * speed;
 		model.rightLeg.xRot = swing;
 		model.leftLeg.xRot = -swing;
 		if (!carrying) {
@@ -59,8 +66,8 @@ public final class StokerGolemAnimations {
 		float bob = Mth.sin(t * 0.3F) * 0.04F;
 		model.rightArm.xRot = CARRY_ARMS + bob;
 		model.leftArm.xRot = CARRY_ARMS + bob;
-		model.rightArm.yRot = -0.25F;
-		model.leftArm.yRot = 0.25F;
+		model.rightArm.yRot = -CARRY_IN;
+		model.leftArm.yRot = CARRY_IN;
 		model.rightArm.zRot = 0.0F;
 		model.leftArm.zRot = 0.0F;
 	}
@@ -68,22 +75,22 @@ public final class StokerGolemAnimations {
 	/** Leaning in, arms reaching down and digging in turns. */
 	private static void rummage(StokerGolemModel model, float t, float w) {
 		float dig = Mth.sin(t * 0.45F);
-		model.body.xRot = Mth.lerp(w, model.body.xRot, 0.3F);
-		model.head.xRot = Mth.lerp(w, model.head.xRot, 0.35F);
+		model.body.xRot = Mth.lerp(w, model.body.xRot, 0.12F);
+		model.head.xRot = Mth.lerp(w, model.head.xRot, 0.15F);
 		model.rightArm.xRot = Mth.lerp(w, model.rightArm.xRot, -1.35F + dig * 0.3F);
 		model.leftArm.xRot = Mth.lerp(w, model.leftArm.xRot, -1.35F - dig * 0.3F);
 		model.rightArm.yRot = Mth.lerp(w, model.rightArm.yRot, -0.15F);
 		model.leftArm.yRot = Mth.lerp(w, model.leftArm.yRot, 0.15F);
 	}
 
-	/** Shovelling: both arms scoop low and heave up into the furnace mouth, the body rocking with each heave. */
+	/** Shovelling with its own door swung open: both arms scoop low and heave up into the furnace mouth, the body rocking with each heave. */
 	private static void stoke(StokerGolemModel model, float t, float w) {
 		float phase = t * 0.32F;
 		float heave = Mth.sin(phase);
 		float scoop = Math.max(0.0F, -heave);
 		float lift = Math.max(0.0F, heave);
-		model.body.xRot = Mth.lerp(w, model.body.xRot, 0.18F + scoop * 0.2F - lift * 0.08F);
-		model.head.xRot = Mth.lerp(w, model.head.xRot, 0.2F);
+		model.body.xRot = Mth.lerp(w, model.body.xRot, 0.06F + scoop * 0.08F - lift * 0.03F);
+		model.head.xRot = Mth.lerp(w, model.head.xRot, 0.1F);
 		float arms = -0.55F - lift * 0.95F + scoop * 0.25F;
 		model.rightArm.xRot = Mth.lerp(w, model.rightArm.xRot, arms);
 		model.leftArm.xRot = Mth.lerp(w, model.leftArm.xRot, arms);
@@ -91,6 +98,7 @@ public final class StokerGolemAnimations {
 		model.leftArm.yRot = Mth.lerp(w, model.leftArm.yRot, 0.3F);
 		model.rightArm.zRot = Mth.lerp(w, model.rightArm.zRot, 0.0F);
 		model.leftArm.zRot = Mth.lerp(w, model.leftArm.zRot, 0.0F);
+		model.belly.xRot = Mth.lerp(w, model.belly.xRot, DOOR_OPEN);
 		model.rightLeg.xRot = Mth.lerp(w, model.rightLeg.xRot, -scoop * 0.25F);
 		model.leftLeg.xRot = Mth.lerp(w, model.leftLeg.xRot, scoop * 0.15F);
 	}
@@ -99,13 +107,26 @@ public final class StokerGolemAnimations {
 		return x * x * (3.0F - 2.0F * x);
 	}
 
-	/** The carried stack sits between the hands, at the ends of the arms. */
+	/** Carried stack scale, and where the item layer's own offsets (forward, up, sideways) would move it, in pixels. */
+	private static final float ITEM_SCALE = 0.85F;
+	private static final float ITEM_FORWARD = 10.0F * ITEM_SCALE;
+	private static final float ITEM_UP = 5.0F * ITEM_SCALE;
+	private static final float ITEM_SIDE = 1.0F * ITEM_SCALE;
+
+	/** The carried stack stands upright between the hands, facing forward. */
 	public static void translateToHand(StokerGolemModel model, StokerGolemRenderState state, HumanoidArm arm, PoseStack poseStack) {
 		model.root().translateAndRotate(poseStack);
 		model.body.translateAndRotate(poseStack);
-		(arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm).translateAndRotate(poseStack);
-		float inward = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
-		poseStack.translate(inward * 5.0F / 16.0F, -0.5F / 16.0F, 0.0F);
-		poseStack.scale(0.75F, 0.75F, 0.75F);
+		Vector3f mid = handCentre(model.rightArm, -1.0F).add(handCentre(model.leftArm, 1.0F)).mul(0.5F);
+		float side = arm == HumanoidArm.RIGHT ? ITEM_SIDE : -ITEM_SIDE;
+		poseStack.translate((mid.x + side) / 16.0F, (mid.y + ITEM_UP - 1.0F) / 16.0F, (mid.z + ITEM_FORWARD - 1.5F) / 16.0F);
+		poseStack.rotateDegrees(Axis.XP, -90.0F);
+		poseStack.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
+	}
+
+	/** Centre of a block hand in body space (side -1 right, 1 left). */
+	private static Vector3f handCentre(ModelPart arm, float side) {
+		Vector3f hand = new Vector3f(side, 7.5F, 0.0F).rotate(new Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot));
+		return hand.add(arm.x, arm.y, arm.z);
 	}
 }
