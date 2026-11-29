@@ -181,7 +181,7 @@ Owner: a full quartz set "for use in the nether". These are new items (B15 only 
 
 ## Planned: make "won't drop" easy to tell from "slow" (owner, 2026-11-29; not built)
 
-Owner playtest: a copper pickaxe on a gold block was surprising. That is vanilla: copper harvests like stone, so no gold, diamond, redstone or emerald. But our slowdowns blur vanilla's signal. A stone pickaxe on deepslate (about 9 s, drops) feels much like a copper pickaxe on a gold block (about 15 s, vanilla's incorrect-tool rate, no drop). **Copper is not buffed (owner).** The fix is **a mix of speed balance and a hit cue (owner)**:
+Owner playtest: a copper pickaxe on a gold block was surprising. That is vanilla: copper harvests like stone, so no gold, diamond, redstone or emerald. But our slowdowns blur vanilla's signal. A copper pickaxe on a gold block takes about 3 s and drops nothing (26.3: a too-low tier keeps its tier speed, only the /100 instead of /30 penalty), quicker than slow mining that does drop, like a stone pickaxe on deepslate (about 9 s). Full break-time tables: `docs/reports/mining-nodrop-design-2026-11-29.md`. **Copper is not buffed (owner).** The fix is **a mix of speed balance and a hit cue (owner)**:
 - speed: a block the tool can't harvest is clearly slower than the slowest tool that does harvest it (near fist speed), including wood and gold on deepslate;
 - cue: a small in-world signal when hitting a block the held tool can't harvest (a vanilla sound or particles, no tooltip). The builder proposes the exact sound and particles to the owner, with screenshots.
 

@@ -101,8 +101,13 @@ The owner asked for guaranteed shade spots and one small-to-medium underground r
 - **roofed towers:** lookouts on the platform and mobs under it are shaded;
 - **one underground room** under the fire: 3 high, dark, rock walls, a beamed plank ceiling, cobwebs in the corners, a few bones, and a small chest (`chests/camp_room`: bones, arrows, rotten flesh, coal, iron and gold nuggets, string, candles; usually also an iron or gold ingot, emeralds, golden carrots, an enchanted book, sword or bow, or a golden apple; Chest tiers, below). Its size varies (Variety, above). It is reached by a 2-wide stair tunnel, and skipped where the world isn't deep enough (superflat).
 
-**Taking cover is vanilla's own behaviour** (owner: don't reinvent it):
-- skeletons, strays and bogged already have `RestrictSunGoal` and `FleeSunGoal` (they keep out of the sun and run for shade once burning); camp zombies are given the same two goals;
+**Taking cover is vanilla's own behaviour, only when not fighting** (owner: don't reinvent it; owner 2026-11-29: sun avoidance is a when-not-fighting behaviour; built 2026-11-29):
+- camp members (`CAMP_TAG`; zombies and the skeleton family that burn in daylight, `CampSunGoals.applies`) get `camp/CampSunGoals`: `Shelter` (vanilla's `RestrictSunGoal`, priority 2) and `Flee` (vanilla's `FleeSunGoal`, priority 3, speed 1.0), both only while the mob has no live target (`CampSunGoals.fighting`). So they shelter while idle, and once they have a target they chase it into the sun and burn;
+  - `Shelter` adds the no-target check to `canUse`; when a target appears it stops and vanilla's `stop()` turns `GroundPathNavigation.setAvoidSun` off (the target selector runs before the goal selector, and stops run before starts, so the attack that starts that tick already paths into the sun); target gone, it starts again;
+  - `Flee` adds it to `canContinueToUse` (vanilla's `canUse` already won't start with a target), so a target cuts a run for shade short (vanilla skeletons' flee, 3, outranks their bow, 4; zombies' attack shares priority 3);
+  - the skeleton family's vanilla pair is removed (`GoalSelector.removeAllGoals`, exact vanilla classes) and the camp pair added, once per mob (`CampMemberMixin`); zombies have no vanilla sun goals. Patrols and world mobs stay vanilla;
+  - why: while `RestrictSunGoal` runs, `trimPath` cuts every path at its first sunlit node (when the mob stands in shade), chase or not, and the stair tunnel is open to the sky from its first step, so by day a chasing mob stopped at the bottom step;
+  - leash: walking home clears the target, so `Shelter` is on; a mob in shade outside its home range waits in the shade (as before). The fire ward also runs only without a target;
 - husks don't burn; a helmet keeps the sun off, as in vanilla;
 - a roster that appears by day appears in the shade (the room first).
 
@@ -198,7 +203,9 @@ Owner playtest: camps are too easy to clear, especially by day: the whole roster
 - **A banner in each room (owner)**, counted with the surface banners, so disarming a camp means going all the way down.
 - **The leader waits in the bottom room (owner)** and tries to stay there, day and night. Other members are guarded in the rooms but aren't tied to them (owner: "only the leader necessarily tries to stay in its room").
 - **Treasure in each room, better as you go down (owner)**; don't overdo the top end (Chest tiers). Today's room chest becomes the top room's.
-- **Sun AI more like vanilla (owner):** camp mobs avoid the sun only when they aren't fighting. Found 2026-11-29: camp zombies are given vanilla's `RestrictSunGoal` (`CampMemberMixin`), and skeletons have it already. While it is running, the navigation's `setAvoidSun(true)` trims every path at its first sunlit node, *even while chasing a target*. The stair tunnel is open to the sky from its first step (Room stairs fix), so by day a mob chasing the player up the tunnel stops at the bottom step and gets hit. Vanilla zombies don't avoid the sun at all; vanilla skeletons do it the same way, fight or no fight. Plan: camp members get a `RestrictSunGoal` that only runs while they have no target (skeletons' vanilla one swapped out), so they shelter when idle and chase into the sun and burn when fighting. `FleeSunGoal` stays for skeletons (it only runs while they're burning).
+- **Sun AI: built 2026-11-29** (Shade and the underground room, "Taking cover"): camp mobs avoid the sun only when they aren't fighting.
+- **Floor guards (owner, 2026-11-29):** guard their own floor and may always follow the player down to lower floors, never up past their own floor (they turn back at the tunnel going up). Only surface members chase out into the open, so the sun can't be used to burn the guards by day.
+- **Patrols unchanged (owner, 2026-11-29). Roster counts: the designer fills them in (owner: "fill it however you need").**
 - Open (for the builder to propose to the owner): room sizes and the depth between floors, how many guards per room, and the chest tier per floor. Nether outposts are unchanged unless the owner asks.
 
 ## Pillager outposts become camps too (owner)
@@ -266,7 +273,7 @@ Owner playtest: camps are too easy to clear, especially by day: the whole roster
   - `CampSites` (registry as a Fabric level attachment `bubbas_reworked_mobs:camp_sites`; discovery from structure references of loaded chunks within 4 chunks of each player every second; arming; roster trigger; daily reset; outposts; `disarmedOutpostAt`);
   - `CampRoster` (spawning, leader), `CampCommand`, `Camps` (registration, tick and entity-unload hooks), `CampShade`.
   - Shared `worldgen/ClippedBuild` (chunk-clipped placing, also used by `CryptYardPiece` and trader posts).
-- **Mixins:** `CampMemberMixin` (`Mob.customServerAiStep` HEAD: gives camp zombies vanilla's `RestrictSunGoal` and `FleeSunGoal` once), `OutpostSpawnMixin` (`ChunkGenerator.getMobsAt` HEAD: inside a disarmed outpost, return the biome's spawns). `BoggedLurk` skips camp mobs.
+- **Mixins:** `CampMemberMixin` (`Mob.customServerAiStep` HEAD: installs `CampSunGoals` once per camp zombie and skeleton-family member; the leash; the patrol goal), `OutpostSpawnMixin` (`ChunkGenerator.getMobsAt` HEAD: inside a disarmed outpost, return the biome's spawns). `BoggedLurk` skips camp mobs.
 - **Roster deaths:** Fabric `ServerEntityEvents.ENTITY_UNLOAD` with a destroying removal reason (killed or discarded, so conversions count too) removes the mob from its camp. Entity tags: `bubbas_reworked_mobs.camp` and `bubbas_reworked_mobs.camp:<id>`; the leader also `bubbas_reworked_mobs.camp.leader`.
 - **Data:** `worldgen/structure/monster_camp.json` (step `top_layer_modification`), `worldgen/structure_set/monster_camps.json`, `tags/worldgen/biome/has_structure/monster_camp.json`, `loot_table/chests/monster_camp.json`, `camp_room.json`, `camp_tower.json`, `camp_skull.json`.
 
@@ -302,7 +309,8 @@ Owner playtest: camps are too easy to clear, especially by day: the whole roster
   - `bannersAreTheKey`: break every banner → disarmed, roster removal counted, never resets; another kind's banner doesn't arm it; put the kind's banner back → re-armed, resets at the next check;
   - `aLitFireQuietsTheCamp`: lit campfire, no roster; fire out, roster appears; lit again after clearing, no reset;
   - `campsHaveShadeAndARoom`: every shade spot is roofed, at least 4 are in the room and 2 above ground; a zombie on the tunnel's stairs can walk down into the room (`roomSpot()`);
-  - `exposedCampMobsSeekShade`: at noon the roster appears in shade; a skeleton put in the sun walks into shade;
+  - `exposedCampMobsSeekShade`: at noon the roster appears in shade; a bare-headed camp zombie put in the sun walks into shade;
+  - `campMobsChaseIntoTheSun` (`camp_noon`): in a shelter open on one side, a camp zombie and skeleton have the camp sun goals once and no vanilla ones; idle, their path to a sunlit spot 11 out has no sunlit nodes; targeting a player there, the skeleton's path reaches the sun and the zombie walks out; target gone, the skeleton's path stops at the shade again. Objective, no test yet: a burning camp skeleton running for shade stops and fights the moment it gets a target;
   - `outpostWithoutBannersSpawnsNoPillagers`: a registered outpost box; banner gone → disarmed and `getMobsAt` has no pillagers; banner back → armed;
   - `everyCampBlockIsSupported` (each kind): every built block passes `canSurvive` (nothing pops off on a block update), and no block in an overworld camp gives off light;
   - plus the objectives above (`campPiecesNeverOverlap`, `campKindFollowsTheBiome`, the big-piece walks, `campFencesEndCleanly`, the outpost tests).

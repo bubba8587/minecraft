@@ -98,6 +98,7 @@ A camp has up to four chests. From least to most valuable:
 - They wear armor about as often as ordinary monsters do (rarely), and some zombies and husks carry stone swords or axes.
 - They guard their camp rather than hunt the player down: chased more than about 32 blocks from camp, one gives up and walks back.
 - By day they keep to the shade: under the lean-to, under the tower roofs, or down in the underground room. Caught in the sun, they burn like any other undead (husks don't).
+- Once they've spotted you, though, they come after you, sun or no sun: chase a camp's monsters out of their room by day and they follow you up the stairs and burn for it. When they lose you, they head back for the shade.
 
 **The leader:**
 

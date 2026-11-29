@@ -567,7 +567,7 @@ public class CampsGameTest {
 	 * shade); given a survival player in the sun as a target, their paths reach the sun and the zombie walks out into
 	 * it; with the target gone, the skeleton's paths stop at the shade again.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_noon", structure = FIELD, maxTicks = 500)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_chase_noon", structure = FIELD, maxTicks = 500)
 	public void campMobsChaseIntoTheSun(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		for (int x = 4; x <= 10; x++) {
