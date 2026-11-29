@@ -851,22 +851,31 @@ public final class CampDungeon {
 			int x = BlockPos.getX(pos);
 			int y = BlockPos.getY(pos);
 			int z = BlockPos.getZ(pos);
-			if (y > sealTop) {
-				continue;
+			int s = CampTuning.LAVA_SEAL;
+			if (y > sealTop || !b.inside(x - s, y, z - s) && !b.inside(x + s, y, z + s) && !b.inside(x - s, y, z + s) && !b.inside(x + s, y, z - s)) {
+				continue; // above the ground, or too far from this chunk
 			}
 			Room room = room(layout, e.getIntValue());
+			boolean boundary = false;
 			for (Direction d : Direction.values()) {
 				int nx = x + d.getStepX();
 				int ny = y + d.getStepY();
 				int nz = z + d.getStepZ();
 				long n = BlockPos.asLong(nx, ny, nz);
-				if (!b.inside(nx, ny, nz) || carved.containsKey(n) || steps.contains(n)) {
+				if (carved.containsKey(n)) {
+					continue;
+				}
+				boundary = true;
+				if (!b.inside(nx, ny, nz) || steps.contains(n)) {
 					continue;
 				}
 				BlockState state = level.getBlockState(at.set(nx, ny, nz));
 				if (leaky(state, d == Direction.UP)) {
 					b.put(nx, ny, nz, sealRock(kind, room, roll(seed, nx, ny, nz, 0x5EA1L)));
 				}
+			}
+			if (!boundary) {
+				continue;
 			}
 			// lava a little further out
 			for (int dx = -CampTuning.LAVA_SEAL; dx <= CampTuning.LAVA_SEAL; dx++) {
