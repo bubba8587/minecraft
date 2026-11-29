@@ -718,6 +718,80 @@ public class CampDungeonGameTest {
 		});
 	}
 
+	/**
+	 * Posts hold, at night and at noon, while a (damage-proof) player walks the camp: the hall, the hall's stairs above
+	 * its landing, room 2, room 1, the top of the surface tunnel and the fire's side, 60 ticks each. Sampled every 10
+	 * ticks: the leader never leaves its hall (its doorway allowed), no floor guard stands higher than a step above its
+	 * own floor, and none stands under open sky.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep", structure = DEEP, skyAccess = true, maxTicks = 440)
+	public void postsHoldAtNight(GameTestHelper helper) {
+		postsHold(helper);
+	}
+
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep_noon", structure = DEEP, skyAccess = true, maxTicks = 440)
+	public void postsHoldAtNoon(GameTestHelper helper) {
+		postsHold(helper);
+	}
+
+	private static void postsHold(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		resetDeep(helper);
+		CampPiece piece = build(helper, CampKind.ZOMBIE, CampTuning.Size.LARGE, 13L);
+		CampSite site = site(helper, piece);
+		List<CampSite.Floor> floors = site.floors();
+		helper.assertTrue(floors.size() == 3, "three floors: " + floors.size());
+		List<Mob> roster = CampRoster.spawn(level, site);
+		var player = TestPlayers.survival(helper);
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 20 * 60, 4, false, false));
+		List<BoundingBox> hallTunnel = floors.get(2).tunnel();
+		List<BoundingBox> surfaceTunnel = floors.get(0).tunnel();
+		List<BlockPos> stops = List.of(floors.get(2).spot(), standOn(hallTunnel.get(3)), floors.get(1).spot(), floors.get(0).spot(),
+				standOn(surfaceTunnel.get(surfaceTunnel.size() - 2)), piece.fireSide());
+		BoundingBox hall = floors.get(2).room().inflatedBy(1);
+		List<String> faults = new ArrayList<>();
+		Set<Mob> faulted = new java.util.HashSet<>();
+		for (int t = 0; t < stops.size() * 60; t += 10) {
+			int tick = t;
+			helper.runAfterDelay(t + 1, () -> {
+				if (tick % 60 == 0) {
+					BlockPos stop = stops.get(tick / 60);
+					player.snapTo(stop.getX() + 0.5, stop.getY(), stop.getZ() + 0.5, 0.0F, 0.0F);
+				}
+				for (Mob mob : roster) {
+					int post = CampPosts.postOf(mob);
+					if (!mob.isAlive() || post < 1 || faulted.contains(mob)) {
+						continue;
+					}
+					BlockPos at = mob.blockPosition();
+					String where = " at tick " + tick + ", " + at.toShortString() + " (player at stop " + tick / 60 + ")";
+					if (CampRoster.isLeader(mob) && !hall.isInside(at)) {
+						faults.add("the leader left its hall" + where);
+						faulted.add(mob);
+					} else if (at.getY() > floors.get(post - 1).room().minY() + 1) {
+						faults.add("a floor-" + post + " guard climbed above its floor" + where);
+						faulted.add(mob);
+					} else if (level.canSeeSky(at)) {
+						faults.add("a floor-" + post + " guard under open sky" + where);
+						faulted.add(mob);
+					}
+				}
+			});
+		}
+		helper.runAfterDelay(stops.size() * 60 + 10, () -> {
+			TestPlayers.remove(helper, player);
+			roster.forEach(Entity::discard);
+			resetDeep(helper);
+			helper.assertTrue(faults.isEmpty(), faults.size() + " faults: " + faults.subList(0, Math.min(5, faults.size())));
+			helper.succeed();
+		});
+	}
+
+	/** Standing height on a tunnel row's walking block. */
+	private static BlockPos standOn(BoundingBox row) {
+		return new BlockPos(row.minX(), row.minY() + 1, row.minZ());
+	}
+
 	private static boolean inTunnel(CampSite site, int floor, BlockPos pos) {
 		for (BoundingBox box : site.floors().get(floor - 1).tunnel()) {
 			if (box.inflatedBy(1).isInside(pos)) {

@@ -7,12 +7,16 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampCommand;
+import io.github.bubba8587.bubbas_reworked_mobs.camp.CampDungeon;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampKind;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampPiece;
+import io.github.bubba8587.bubbas_reworked_mobs.camp.CampRoster;
+import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.Camps;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampTuning;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -277,11 +281,13 @@ public class CampsClientGameTest implements FabricClientGameTest {
 
 	/**
 	 * The mini dungeons (part {@code campdungeon}, also run by {@code camps}): large zombie and husk camps and a small
-	 * skeleton camp, each built into a raised stone block on the flat world with its roster out, at night vision: per
-	 * floor from the up doorway and from the back (camp-floor&lt;n&gt;-&lt;kind&gt;, -back), each lower tunnel from its
-	 * mid landing (camp-tunnel&lt;n&gt;-&lt;kind&gt;), the stairs up from each doorway (camp-stairs-up&lt;n&gt;-&lt;kind&gt;),
-	 * the hall with its dais, banner and leader (camp-hall-&lt;kind&gt;); then a cut-away per size (camp-cutaway-large,
-	 * -small): one side of the camp cleared away down a plane through its middle, shot from the side.
+	 * skeleton camp, each built into a raised stone block on the flat world, at night vision. Empty rooms first: per floor
+	 * from its up doorway and from the back (camp-floor&lt;n&gt;-&lt;kind&gt;, -back), the stairs up from each doorway
+	 * (camp-stairs-up&lt;n&gt;-&lt;kind&gt;), each lower tunnel from its mid landing down its second flight
+	 * (camp-tunnel&lt;n&gt;-&lt;kind&gt;); then the roster, frozen where it appeared: the hall with its dais, banner and
+	 * leader (camp-hall-&lt;kind&gt;) and room 1 (camp-floor1-&lt;kind&gt;-roster). Last, the same camp built again into
+	 * a block of smooth basalt that is then cleared away, leaving the dungeon standing in the air, shot from two corners
+	 * (camp-cutaway-&lt;size&gt;-&lt;kind&gt;, -b).
 	 */
 	private static void dungeon(ClientGameTestContext context) {
 		try (TestSingleplayerContext sp = context.worldBuilder().adjustSettings(s -> s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE)).create()) {
@@ -292,74 +298,107 @@ public class CampsClientGameTest implements FabricClientGameTest {
 			BlockPos base = context.computeOnClient(mc -> mc.player.blockPosition());
 			int bottom = server.computeOnServer(s -> s.overworld().getMinY()) + 1;
 			int top = bottom + 29;
-			record Case(CampKind kind, CampTuning.Size size, long seed, String cut) {
+			record Case(CampKind kind, CampTuning.Size size, long seed) {
 			}
-			List<Case> cases = List.of(new Case(CampKind.ZOMBIE, CampTuning.Size.LARGE, 7L, "large"), new Case(CampKind.HUSK, CampTuning.Size.LARGE, 8L, null),
-					new Case(CampKind.SKELETON, CampTuning.Size.SMALL, 9L, "small"));
+			List<Case> cases = List.of(new Case(CampKind.ZOMBIE, CampTuning.Size.LARGE, 7L), new Case(CampKind.HUSK, CampTuning.Size.LARGE, 8L),
+					new Case(CampKind.SKELETON, CampTuning.Size.SMALL, 9L));
 			for (int i = 0; i < cases.size(); i++) {
 				Case c = cases.get(i);
-				BlockPos at = new BlockPos(base.getX() + i * 70, top + 1, base.getZ() + 80);
-				tp(context, server, at.getX() + 0.5, top + 40, at.getZ() - 30.5, 0, 50);
-				sp.getConnection().waitForChunksRender();
-				// a block of stone 48 x 48 rising to the camp's ground, grass on top (fills of 14 layers, under the fill limit)
-				for (int y = bottom; y < top; y += 14) {
-					server.runCommand("fill %d %d %d %d %d %d stone".formatted(at.getX() - 24, y, at.getZ() - 24, at.getX() + 23, Math.min(top - 1, y + 13), at.getZ() + 23));
-				}
-				server.runCommand("fill %d %d %d %d %d %d grass_block".formatted(at.getX() - 24, top, at.getZ() - 24, at.getX() + 23, top, at.getZ() + 23));
-				CampPiece piece = server.computeOnServer(sv -> CampCommand.build(sv.overworld(), at, c.kind(), c.size(), c.seed()));
-				System.out.println("[camps] dungeon " + c.kind().id() + "/" + c.size().id() + ": " + piece.floors().size() + " of " + piece.floorsPlanned() + " floors, options "
-						+ java.util.Arrays.toString(piece.dungeonOptions()));
-				server.runOnServer(sv -> {
-					for (var site : io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites.all(sv.overworld())) {
-						if (site.centre().equals(piece.centre())) {
-							io.github.bubba8587.bubbas_reworked_mobs.camp.CampRoster.spawn(sv.overworld(), site);
-						}
-					}
-				});
-				server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
 				String kind = c.kind().id();
-				for (var room : piece.floors()) {
-					var air = room.air();
-					net.minecraft.core.Direction in = room.up.getOpposite();
-					int half = (in.getAxis() == net.minecraft.core.Direction.Axis.X ? air.getXSpan() : air.getZSpan()) / 2;
-					BlockPos mid = room.spot();
-					Vec3 door = Vec3.atBottomCenterOf(mid.relative(room.up, half)).add(room.up.getStepX() * 0.4, 0.0, room.up.getStepZ() * 0.4);
-					tp(context, server, door.x, door.y, door.z, in.toYRot(), room.leaderHall() ? 12 : 18);
+				BlockPos at = new BlockPos(base.getX() + i * 70, top + 1, base.getZ() + 80);
+				CampPiece piece = rockBlock(context, sp, server, at, bottom, top, "stone", c.kind(), c.size(), c.seed());
+				System.out.println("[camps] dungeon " + kind + "/" + c.size().id() + ": " + piece.floors().size() + " of " + piece.floorsPlanned() + " floors, options "
+						+ java.util.Arrays.toString(piece.dungeonOptions()));
+				server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
+				for (CampDungeon.Room room : piece.floors()) {
+					Direction in = room.up.getOpposite();
+					Vec3 door = Vec3.atBottomCenterOf(upDoor(room));
+					tp(context, server, door.x, door.y, door.z, in.toYRot(), 14);
 					context.takeScreenshot("camp-floor" + room.n + "-" + kind);
-					Vec3 back = Vec3.atBottomCenterOf(mid.relative(in, half)).add(in.getStepX() * 0.3, 0.0, in.getStepZ() * 0.3);
-					tp(context, server, back.x, back.y, back.z, room.up.toYRot(), 15);
+					Vec3 back = Vec3.atBottomCenterOf(upDoor(room).relative(in, depth(room) - (room.leaderHall() ? 1 : 0)));
+					tp(context, server, back.x, back.y, back.z, room.up.toYRot(), 12);
 					context.takeScreenshot("camp-floor" + room.n + "-" + kind + "-back");
-					// the stairs up from the doorway
-					tp(context, server, door.x - room.up.getStepX() * 1.2, door.y + 0.1, door.z - room.up.getStepZ() * 1.2, room.up.toYRot(), -28);
+					tp(context, server, door.x - room.up.getStepX() * 0.6, door.y + 0.1, door.z - room.up.getStepZ() * 0.6, room.up.toYRot(), -28);
 					context.takeScreenshot("camp-stairs-up" + room.n + "-" + kind);
 					BlockPos landing = room.midLanding();
 					if (landing != null) {
-						net.minecraft.core.Direction down = room.tunnel().getLast().up().getOpposite();
-						tp(context, server, landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5, down.toYRot(), 30);
-						context.takeScreenshot("camp-tunnel" + room.n + "-" + kind);
-					}
-					if (room.leaderHall()) {
-						net.minecraft.core.Direction toBanner = room.bannerWall();
-						Vec3 eye = Vec3.atBottomCenterOf(mid).add(-toBanner.getStepX() * 1.5, 0.3, -toBanner.getStepZ() * 1.5);
-						tp(context, server, eye.x, eye.y, eye.z, toBanner.toYRot(), 8);
-						context.takeScreenshot("camp-hall-" + kind);
+						for (CampDungeon.Step s : room.tunnel()) {
+							if (s.cell() == CampDungeon.Cell.STAIR && s.y() == landing.getY() - 1) {
+								BlockPos eye = new BlockPos(s.x(), landing.getY(), s.z()).relative(s.up());
+								tp(context, server, eye.getX() + 0.5, eye.getY(), eye.getZ() + 0.5, s.up().getOpposite().toYRot(), 32);
+								context.takeScreenshot("camp-tunnel" + room.n + "-" + kind);
+								break;
+							}
+						}
 					}
 				}
+				// the roster, frozen where it appeared
+				server.runOnServer(sv -> {
+					for (var site : CampSites.all(sv.overworld())) {
+						if (site.centre().equals(piece.centre())) {
+							for (var mob : CampRoster.spawn(sv.overworld(), site)) {
+								mob.setNoAi(true);
+							}
+						}
+					}
+				});
+				CampDungeon.Room hall = piece.floors().getLast();
+				Direction toBanner = hall.bannerWall();
+				Vec3 eye = Vec3.atBottomCenterOf(hall.spot().relative(toBanner.getOpposite(), 2));
+				tp(context, server, eye.x, eye.y, eye.z, toBanner.toYRot(), 10);
+				context.takeScreenshot("camp-hall-" + kind);
+				CampDungeon.Room room1 = piece.floors().getFirst();
+				if (room1 != hall) {
+					Vec3 door = Vec3.atBottomCenterOf(upDoor(room1));
+					tp(context, server, door.x, door.y, door.z, room1.up.getOpposite().toYRot(), 14);
+					context.takeScreenshot("camp-floor1-" + kind + "-roster");
+				}
+				server.runCommand("kill @e[type=!player,x=%d,y=%d,z=%d,distance=..60]".formatted(at.getX(), top, at.getZ()));
+				// the same camp in basalt, the basalt cleared away
+				BlockPos cut = at.offset(0, 0, 70);
+				CampPiece twin = rockBlock(context, sp, server, cut, bottom, top, "smooth_basalt", c.kind(), c.size(), c.seed());
+				for (int y = bottom; y <= top; y += 14) {
+					server.runCommand("fill %d %d %d %d %d %d air replace smooth_basalt".formatted(cut.getX() - 24, y, cut.getZ() - 24, cut.getX() + 23, Math.min(top, y + 13),
+							cut.getZ() + 23));
+				}
+				server.runCommand("fill %d %d %d %d %d %d air replace grass_block".formatted(cut.getX() - 24, top, cut.getZ() - 24, cut.getX() + 23, top, cut.getZ() + 23));
+				server.runCommand("kill @e[type=!player,x=%d,y=%d,z=%d,distance=..60]".formatted(cut.getX(), top, cut.getZ()));
+				server.runCommand("time set noon");
+				int cx = twin.centre().getX();
+				int cz = twin.centre().getZ();
+				tp(context, server, cx + 27.5, top + 2, cz + 27.5, 135, 18);
+				sp.getConnection().waitForChunksRender();
+				context.takeScreenshot("camp-cutaway-" + c.size().id() + "-" + kind);
+				tp(context, server, cx - 26.5, top - 4, cz + 27.5, -135, 12);
+				sp.getConnection().waitForChunksRender();
+				context.takeScreenshot("camp-cutaway-" + c.size().id() + "-" + kind + "-b");
+				server.runCommand("time set midnight");
 				server.runCommand("effect clear @p");
-				if (c.cut() != null) {
-					// clear everything east of the camp's middle and look in from the east, 30 out
-					int cx = piece.centre().getX();
-					for (int y = bottom; y <= top + 24; y += 14) {
-						server.runCommand("fill %d %d %d %d %d %d air".formatted(cx + 1, y, at.getZ() - 26, cx + 26, Math.min(top + 24, y + 13), at.getZ() + 25));
-					}
-					server.runCommand("kill @e[type=!player,x=%d,y=%d,z=%d,distance=..60]".formatted(cx, top, at.getZ()));
-					context.waitTicks(20);
-					int h = top - 10;
-					tp(context, server, cx + 36.5, h + 2, at.getZ() + 0.5, 90, 8);
-					context.takeScreenshot("camp-cutaway-" + c.cut());
-				}
 			}
 		}
+	}
+
+	/** A room's up doorway cell (the middle of its up wall), at standing height. */
+	private static BlockPos upDoor(CampDungeon.Room room) {
+		return room.spot().relative(room.up, depth(room) / 2 + 1);
+	}
+
+	/** A room's inside depth toward its up doorway. */
+	private static int depth(CampDungeon.Room room) {
+		var air = room.air();
+		return room.up.getAxis() == Direction.Axis.X ? air.getXSpan() : air.getZSpan();
+	}
+
+	/** Fills a 48 x 48 block of {@code rock} from {@code bottom} up to the camp's ground (grass on top) and builds a camp on it. */
+	private static CampPiece rockBlock(ClientGameTestContext context, TestSingleplayerContext sp, TestServerContext server, BlockPos at, int bottom, int top, String rock,
+			CampKind kind, CampTuning.Size size, long seed) {
+		tp(context, server, at.getX() + 0.5, top + 40, at.getZ() - 30.5, 0, 50);
+		sp.getConnection().waitForChunksRender();
+		for (int y = bottom; y < top; y += 14) {
+			server.runCommand("fill %d %d %d %d %d %d %s".formatted(at.getX() - 24, y, at.getZ() - 24, at.getX() + 23, Math.min(top - 1, y + 13), at.getZ() + 23, rock));
+		}
+		server.runCommand("fill %d %d %d %d %d %d grass_block".formatted(at.getX() - 24, top, at.getZ() - 24, at.getX() + 23, top, at.getZ() + 23));
+		return server.computeOnServer(sv -> CampCommand.build(sv.overworld(), at, kind, size, seed));
 	}
 
 	/** Whether a camp plan has the chest piece: 0 a full skull rock, 1 a half-buried one, 2 a winding tower. */
@@ -395,7 +434,10 @@ public class CampsClientGameTest implements FabricClientGameTest {
 				tp(context, server, c.getX() + 9.5, c.getY() + 9.0, c.getZ() - 9.5, 45, 32);
 				context.takeScreenshot("camp-natural-" + i + "-close");
 				if (i == 0) {
-					// A zombie on the camp's surface can walk down into its room.
+					// A zombie on the camp's surface can walk down into its bottom room.
+					BlockPos bottomRoom = piece.floors().isEmpty() ? piece.roomSpot() : piece.floors().getLast().spot();
+					System.out.println("[camps] natural camp " + piece.kind().id() + "/" + piece.size().id() + ": " + piece.floors().size() + " of " + piece.floorsPlanned()
+							+ " floors, options " + java.util.Arrays.toString(piece.dungeonOptions()));
 					String reach = server.computeOnServer(srv -> {
 						var level = srv.overworld();
 						var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
@@ -403,12 +445,13 @@ public class CampsClientGameTest implements FabricClientGameTest {
 						int sz = c.getZ();
 						zombie.snapTo(sx + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sx, sz), sz + 0.5, 0, 0);
 						zombie.setOnGround(true);
+						zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(64.0);
 						level.addFreshEntity(zombie);
-						var path = zombie.getNavigation().createPath(piece.roomSpot(), 2); // a bone block may sit on the exact cell
+						var path = zombie.getNavigation().createPath(bottomRoom, 2); // a bone block may sit on the exact cell
 						zombie.discard();
 						return path == null ? "no path" : path.canReach() ? "reachable" : "ends at " + path.getEndNode();
 					});
-					System.out.println("[camps] natural camp room from the surface: " + reach);
+					System.out.println("[camps] natural camp bottom room from the surface: " + reach);
 					if (!"reachable".equals(reach)) {
 						throw new AssertionError("a camp's room should be reachable from the surface: " + reach);
 					}
@@ -419,6 +462,11 @@ public class CampsClientGameTest implements FabricClientGameTest {
 					context.takeScreenshot("camp-room");
 					tp(context, server, room.getX() + 0.5, room.getY() + 0.6, room.getZ() + 0.5, 180, 15);
 					context.takeScreenshot("camp-room-back");
+					for (CampDungeon.Room floor : piece.floors()) {
+						Vec3 door = Vec3.atBottomCenterOf(upDoor(floor));
+						tp(context, server, door.x, door.y, door.z, floor.up.getOpposite().toYRot(), 14);
+						context.takeScreenshot("camp-natural-floor" + floor.n);
+					}
 					server.runCommand("effect clear @p");
 				}
 			}
