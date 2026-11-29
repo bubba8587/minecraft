@@ -55,8 +55,8 @@ public class MiningMilestoneGameTest {
 	/** Break seconds, x = no drop: fist, wood, gold, stone, copper, quartz, iron, diamond, netherite. */
 	private static final String[] TABLE = {
 			"46.9x 3.5 0.3 0.8 0.5 0.4 0.4 0.3 0.2",
-			"93.8x 15.0x 2.5x 9.0 2.2 1.9 1.9 0.6 0.5",
-			"109.4x 17.5x 2.95x 10.5 2.6 2.2 2.2 0.7 0.5",
+			"93.8x 22.5 3.0 9.0 2.2 1.9 1.9 0.6 0.5",
+			"109.4x 26.25 3.5 10.5 2.6 2.2 2.2 0.7 0.5",
 			"93.8x 15.0x 2.5x 1.7 0.9 0.8 0.8 0.6 0.5",
 			"93.8x 15.0x 2.5x 7.5x 6.0x 0.8 0.8 0.6 0.5",
 			"140.7x 22.5x 3.75x 11.25x 9.0x 2.9 2.9 0.8 0.7",

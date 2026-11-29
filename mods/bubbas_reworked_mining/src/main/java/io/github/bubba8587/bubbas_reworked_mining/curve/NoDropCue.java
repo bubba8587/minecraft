@@ -6,7 +6,6 @@ import java.util.Optional;
 import io.github.bubba8587.bubbas_reworked_mining.MiningTuning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -53,7 +52,7 @@ public final class NoDropCue {
 			Vec3 jitter = across(face, random, MiningTuning.NO_DROP_SPARK_SPREAD);
 			Vec3 at = hit.add(jitter).add(normal.scale(0.03));
 			Vec3 fly = normal.add(across(face, random, 0.8)).add(0.0, 0.25, 0.0);
-			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 0, fly.x, fly.y, fly.z, MiningTuning.NO_DROP_SPARK_SPEED);
+			level.sendParticles(MiningTuning.NO_DROP_PARTICLE, at.x, at.y, at.z, 0, fly.x, fly.y, fly.z, MiningTuning.NO_DROP_SPARK_SPEED);
 		}
 	}
 

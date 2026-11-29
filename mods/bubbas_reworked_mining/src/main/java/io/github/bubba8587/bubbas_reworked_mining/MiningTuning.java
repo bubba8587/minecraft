@@ -3,6 +3,8 @@ package io.github.bubba8587.bubbas_reworked_mining;
 
 import java.util.Map;
 
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -20,11 +22,11 @@ public final class MiningTuning {
 		}
 	}
 
-	public static final Tier WOOD = new Tier(0.33F, 0.33F, 0.70F, 2, 3);
+	public static final Tier WOOD = new Tier(0.33F, 0.10F, 0.70F, 2, 3);
 	public static final Tier STONE = new Tier(0.67F, 0.125F, 0.75F, 1, 3);
 	public static final Tier COPPER = new Tier(1.0F, 0.40F, 1.0F, 1, 4);
 	public static final Tier IRON = new Tier(1.0F, 0.40F, 1.0F, 1, 3);
-	public static final Tier GOLD = new Tier(0.67F, 0.33F, 1.0F, 1, 3);
+	public static final Tier GOLD = new Tier(0.67F, 0.125F, 1.0F, 1, 3);
 	public static final Tier DIAMOND = new Tier(1.0F, 1.0F, 1.0F, 1, 1);
 	public static final Tier NETHERITE = new Tier(1.2F, 1.2F, 1.1F, 1, 1);
 	public static final Tier QUARTZ = new Tier(1.0F, 0.40F, 1.0F, 1.6F, 1, 3);
@@ -59,11 +61,11 @@ public final class MiningTuning {
 	public static final float NO_DROP_CUE_VOLUME = 0.3F;
 	public static final float NO_DROP_CUE_PITCH_MIN = 1.6F;
 	public static final float NO_DROP_CUE_PITCH_MAX = 1.8F;
-	public static final int NO_DROP_SPARKS = 3;
-	/** Spark scatter around the hit point, in blocks across the face. */
-	public static final double NO_DROP_SPARK_SPREAD = 0.12;
-	/** Spark launch speed (the particle scales it by 0.25). */
-	public static final double NO_DROP_SPARK_SPEED = 0.5;
+	/** The cue's particle (vanilla's failed-taming smoke), how many, scatter across the face, launch speed. */
+	public static final SimpleParticleType NO_DROP_PARTICLE = ParticleTypes.ANGRY_VILLAGER;
+	public static final int NO_DROP_SPARKS = 1;
+	public static final double NO_DROP_SPARK_SPREAD = 0.0;
+	public static final double NO_DROP_SPARK_SPEED = 0.08;
 
 	/** Stronger Unbreaking: extra cancel chance per level. */
 	public static final float[] UNBREAKING_EXTRA_CANCEL = {0.333F, 0.40F, 0.43F};

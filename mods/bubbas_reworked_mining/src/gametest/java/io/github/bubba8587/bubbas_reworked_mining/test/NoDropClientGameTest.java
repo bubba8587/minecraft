@@ -132,6 +132,8 @@ public class NoDropClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot(shot + "-t1");
 			context.waitTicks(1);
 			context.takeScreenshot(shot + "-t2");
+			context.waitTicks(8);
+			context.takeScreenshot(shot + "-t10");
 		} else if (shot != null) {
 			context.takeScreenshot(shot);
 		}
