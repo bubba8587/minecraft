@@ -19,7 +19,8 @@
 			"io.github.bubba8587.bubbas_world_tweaks.test.DeepseaFortressClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.AmethystGolemClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.ScuttlerGolemClientGameTest",
-			"io.github.bubba8587.bubbas_world_tweaks.test.StokerGolemClientGameTest"
+			"io.github.bubba8587.bubbas_world_tweaks.test.StokerGolemClientGameTest",
+			"io.github.bubba8587.bubbas_world_tweaks.test.GolemShowcaseClientGameTest"
 		]
 	}
 }

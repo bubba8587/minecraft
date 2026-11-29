@@ -17,4 +17,9 @@ public final class ClientTests {
 	public static boolean run(String name) {
 		return ONLY.isEmpty() || ONLY.contains(name);
 	}
+
+	/** Whether this name, or a sub-part of it ("name-part"), was asked for by name (never in an unfiltered run). */
+	public static boolean named(String name) {
+		return ONLY.stream().anyMatch(n -> n.equals(name) || n.startsWith(name + "-"));
+	}
 }
