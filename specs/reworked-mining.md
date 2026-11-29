@@ -177,7 +177,7 @@ Owner: a full quartz set "for use in the nether". These are new items (B15 only 
 - Haste and gem `block_break_speed` stack on top.
 - Fist factors on deepslate and a Nether block match `MiningTuning.FIST`; Haste and gem `block_break_speed` stack on fists.
 - True Unbreaking stops all durability loss, isn't offered by the enchanting table or villagers, and can't combine with Mending (core); books in noble crypts at about 20 % with Reworked Mobs.
-- Every quartz recipe crafts; repairing with a quartz block works; quartz on each Nether block is 1.6x; quartz armor protection values.
+- Every quartz recipe crafts; repairing with nether quartz works; quartz on each Nether block is 1.6x; quartz armor protection values.
 
 ## Open (owner)
 
