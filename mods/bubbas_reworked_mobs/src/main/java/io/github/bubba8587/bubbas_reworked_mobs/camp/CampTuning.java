@@ -123,6 +123,8 @@ public final class CampTuning {
 	public static final int HALL_EXTRA_HEIGHT = 1;
 	/** Stairs in a tunnel's upper flight. */
 	public static final int FLIGHT_A = 4;
+	/** Rows of the mid landing where the tunnel turns into the hall (2 elsewhere): one more hides the hall from the last stair above. */
+	public static final int HALL_TURN_LANDING = 3;
 	/** Medium camps: chance of three floors (else two). */
 	public static final float MEDIUM_THIRD_FLOOR_CHANCE = 0.5F;
 	/** Ground over a lower room or a mid landing: its shell top at least this far below the lowest ground sample. */

@@ -93,7 +93,7 @@ public class CampsGameTest {
 		helper.succeed();
 	}
 
-	/** Core. A survival player within range makes the roster appear: a small camp's three and one larger, tougher, better-geared leader. */
+	/** Core. A survival player within range makes the roster appear: a small camp's five and one larger, tougher, better-geared leader (the floors this shallow field can't fit send their guards to the ones it can). */
 	public void rosterAppearsWithALeader(GameTestHelper helper) {
 		CampPiece piece = camp(helper, CampKind.SKELETON, 7L);
 		CampSite site = site(helper, piece);
@@ -104,7 +104,7 @@ public class CampsGameTest {
 		player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		helper.succeedWhen(() -> {
 			helper.assertTrue(site.spawned(), "the roster should appear with a player near");
-			helper.assertTrue(site.members().size() == CampTuning.Size.SMALL.roster + 1, "roster of " + site.members().size());
+			helper.assertTrue(site.planned() == 2 && site.members().size() == CampTuning.rosterTotal(CampTuning.Size.SMALL, 2), "a small camp's roster of 6, found " + site.members().size());
 			int leaders = 0;
 			for (var uuid : site.members()) {
 				Entity e = helper.getLevel().getEntity(uuid);

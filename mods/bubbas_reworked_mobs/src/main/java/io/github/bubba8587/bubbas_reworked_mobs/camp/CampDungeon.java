@@ -131,10 +131,12 @@ public final class CampDungeon {
 		final @Nullable List<Step> tunnel;
 		/** The tunnel's air, row by row (null for room 1). */
 		final @Nullable List<BoundingBox> tunnelAir;
-		final int option;
+		public final int option;
 		/** The down doorway's wall and cells (null for the deepest room). */
 		@Nullable Direction down;
 		List<int[]> downCells = List.of();
+		/** The deepest room built: the leader's hall (room 1 too, when it's the only one). */
+		boolean deepest;
 		// furnishing
 		Direction bannerWall;
 		BlockPos banner;
@@ -166,7 +168,7 @@ public final class CampDungeon {
 		}
 
 		/** Walls, floor and ceiling round the air. */
-		BoundingBox shell() {
+		public BoundingBox shell() {
 			return new BoundingBox(minX - 1, floorY, minZ - 1, maxX + 1, floorY + height + 1, maxZ + 1);
 		}
 
@@ -184,6 +186,11 @@ public final class CampDungeon {
 			return banner;
 		}
 
+		/** Whether it's the leader's hall: the deepest room built. */
+		public boolean leaderHall() {
+			return deepest;
+		}
+
 		public BlockPos chest() {
 			return chest;
 		}
@@ -195,6 +202,16 @@ public final class CampDungeon {
 		/** The cell on the floor in front of the banner (one out from the wall row). */
 		public BlockPos bannerFront() {
 			return banner.atY(floorY + 1).relative(bannerWall.getOpposite());
+		}
+
+		/** The tunnel down to this room (empty for room 1). */
+		public List<Step> tunnel() {
+			return tunnel == null ? List.of() : tunnel;
+		}
+
+		/** The down doorway's wall, or null for the deepest room. */
+		public @Nullable Direction down() {
+			return down;
 		}
 
 		public @Nullable List<BoundingBox> tunnelAir() {
@@ -234,6 +251,11 @@ public final class CampDungeon {
 		List<int[]> upCells() {
 			int[] m = wallMiddle(up);
 			return List.of(m, new int[] { m[0] + upSide.getStepX(), m[1] + upSide.getStepZ() });
+		}
+
+		/** Whether a cell lies in the row along the banner wall. */
+		public boolean inBannerRow(BlockPos p) {
+			return inRow(bannerWall, p.getX(), p.getZ());
 		}
 
 		/** The inside cells along wall {@code w}, in order along it. */
@@ -485,11 +507,14 @@ public final class CampDungeon {
 			int y = j <= 1 ? f : f - (j - 2);
 			row(steps, air, cellAt(o, d, l, j, 0), cellAt(o, d, l, j, 1), y, cell, upD);
 		}
-		// the mid landing, 2 x 2
-		int jm = 2 + CampTuning.FLIGHT_A;
-		row(steps, air, cellAt(o, d, l, jm, 0), cellAt(o, d, l, jm, 1), m, Cell.LANDING, upD);
-		row(steps, air, cellAt(o, d, l, jm + 1, 0), cellAt(o, d, l, jm + 1, 1), m, Cell.LANDING, upD);
+		// the mid landing, 2 x 2 (2 x 3 where it turns into the hall, so the last stair above can't see round the corner)
 		int turn = option % 3;
+		int landingRows = hall && turn != 0 ? CampTuning.HALL_TURN_LANDING : 2;
+		int jm = 2 + CampTuning.FLIGHT_A;
+		for (int r = 0; r < landingRows; r++) {
+			row(steps, air, cellAt(o, d, l, jm + r, 0), cellAt(o, d, l, jm + r, 1), m, Cell.LANDING, upD);
+		}
+		jm += landingRows - 2;
 		Direction dir;
 		int[] doorMid;
 		Direction roomSide;
@@ -555,6 +580,7 @@ public final class CampDungeon {
 				r.down = first.up.getOpposite();
 				r.downCells = List.of(new int[] { first.x, first.z }, new int[] { next.tunnel.get(1).x, next.tunnel.get(1).z });
 			}
+			r.deepest = next == null;
 			furnish(r, next == null, draws);
 		}
 		return new Layout(List.copyOf(rooms), planned, options);

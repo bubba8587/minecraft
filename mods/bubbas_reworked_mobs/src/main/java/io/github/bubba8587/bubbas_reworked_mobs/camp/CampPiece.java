@@ -2166,6 +2166,26 @@ public class CampPiece extends StructurePiece {
 		return out;
 	}
 
+	/** Every carved (air) cell of the mini dungeon and its tunnels, room 1's surface tunnel included (tests). */
+	public java.util.Set<BlockPos> carvedCells() {
+		java.util.Set<BlockPos> out = new java.util.HashSet<>();
+		for (long pos : carved().keySet()) {
+			out.add(BlockPos.of(pos));
+		}
+		return out;
+	}
+
+	/** Every tunnel's walking blocks: stairs, landings and doorways (tests). */
+	public java.util.Set<BlockPos> stepBlocks() {
+		java.util.Set<BlockPos> out = new java.util.HashSet<>(surfaceSteps());
+		for (CampDungeon.Room room : plan.dungeon.rooms()) {
+			for (CampDungeon.Step s : room.tunnel()) {
+				out.add(new BlockPos(s.x(), s.y(), s.z()));
+			}
+		}
+		return out;
+	}
+
 	private Long2IntOpenHashMap carved() {
 		if (carved == null) {
 			carved = CampDungeon.carved(plan.dungeon, surfaceAir());

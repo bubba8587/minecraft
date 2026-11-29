@@ -221,6 +221,11 @@ public final class CampSite {
 		return floors;
 	}
 
+	/** How many tower spots it has (archers man them first). */
+	public int towerCount() {
+		return towers.size();
+	}
+
 	/** Underground floors planned (0: a single-room camp, its roster as before). */
 	public int planned() {
 		return planned;
