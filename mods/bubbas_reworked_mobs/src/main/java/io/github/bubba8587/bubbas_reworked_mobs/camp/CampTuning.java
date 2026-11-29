@@ -94,12 +94,14 @@ public final class CampTuning {
 	public static final float PATROL_CHANCE = 0.1F;
 	/** Ticks after a camp's patrol appears before it may send another. */
 	public static final int PATROL_COOLDOWN = 6000;
-	/** A patrol appears this far from the player (horizontal)... */
+	/** Chance a patrol leader drops its camp map. */
+	public static final float PATROL_MAP_CHANCE = 0.25F;
+	/** A patrol's offset from the player on each axis, min inclusive, max exclusive (vanilla PatrolSpawner's 24 + nextInt(24))... */
 	public static final int PATROL_MIN_DISTANCE = 24;
 	public static final int PATROL_MAX_DISTANCE = 48;
-	/** ...or this far for the command. */
-	public static final int PATROL_COMMAND_MIN_DISTANCE = 12;
-	public static final int PATROL_COMMAND_MAX_DISTANCE = 20;
+	/** ...or for the command. */
+	public static final int PATROL_COMMAND_MIN_DISTANCE = 8;
+	public static final int PATROL_COMMAND_MAX_DISTANCE = 15;
 	/** Spots tried per patrol (an unseen one wins). */
 	public static final int PATROL_SPOT_TRIES = 10;
 	/** Most block light at a patrol's spawn spot (vanilla's patrol rule). */

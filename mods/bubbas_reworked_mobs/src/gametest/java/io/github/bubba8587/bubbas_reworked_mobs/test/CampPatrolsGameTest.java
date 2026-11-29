@@ -160,7 +160,7 @@ public class CampPatrolsGameTest {
 		helper.succeed();
 	}
 
-	/** The leader drops a filled map centred on its camp with the camp marked, and never its banner. */
+	/** The leader's map (its drop chance aside) is a filled map centred on its camp with the camp marked; it never drops its banner. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 20)
 	public void leaderDropsAMapNotItsBanner(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
@@ -171,6 +171,7 @@ public class CampPatrolsGameTest {
 		Mob leader = patrol.stream().filter(m -> m.entityTags().contains(CampTuning.PATROL_LEADER_TAG)).findFirst().orElseThrow();
 		Vec3 at = leader.position();
 		leader.kill(level);
+		CampPatrols.dropMap(level, leader);
 		helper.runAfterDelay(2, () -> {
 			List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(3.0));
 			TestCleanup.whenDone(helper, () -> drops.forEach(Entity::discard));

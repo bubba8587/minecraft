@@ -270,14 +270,12 @@ public final class CampPatrols {
 
 	// --- where ------------------------------------------------------------------------------------
 
-	/** A spawn spot {@code min} to {@code max} blocks from the player, out of their sight if any is; or null. */
+	/** A spawn spot {@code min} to {@code max - 1} blocks from the player on each axis (vanilla's PatrolSpawner offset), out of their sight if any is; or null. */
 	private static @Nullable BlockPos spot(ServerLevel level, ServerPlayer player, RandomSource random, int min, int max, EntityType<?> type) {
 		BlockPos seen = null;
 		for (int i = 0; i < CampTuning.PATROL_SPOT_TRIES; i++) {
-			double angle = random.nextDouble() * Math.PI * 2.0;
-			int distance = min + random.nextInt(max - min + 1);
-			int x = player.getBlockX() + (int) Math.round(Math.cos(angle) * distance);
-			int z = player.getBlockZ() + (int) Math.round(Math.sin(angle) * distance);
+			int x = player.getBlockX() + (min + random.nextInt(max - min)) * (random.nextBoolean() ? -1 : 1);
+			int z = player.getBlockZ() + (min + random.nextInt(max - min)) * (random.nextBoolean() ? -1 : 1);
 			if (!level.hasChunksAt(x - 10, z - 10, x + 10, z + 10)) {
 				continue;
 			}
@@ -430,9 +428,16 @@ public final class CampPatrols {
 				|| !level.getGameRules().get(GameRules.MOB_DROPS)) {
 			return;
 		}
-		CampSite site = siteOf(mob);
+		if (level.getRandom().nextFloat() < CampTuning.PATROL_MAP_CHANCE) {
+			dropMap(level, mob);
+		}
+	}
+
+	/** The leader's camp map, dropped where it stands. */
+	public static void dropMap(ServerLevel level, Mob leader) {
+		CampSite site = siteOf(leader);
 		if (site != null) {
-			mob.spawnAtLocation(level, map(level, site.centre));
+			leader.spawnAtLocation(level, map(level, site.centre));
 		}
 	}
 

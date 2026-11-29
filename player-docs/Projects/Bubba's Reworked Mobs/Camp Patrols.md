@@ -11,7 +11,7 @@
 > | **Range** | About 320 blocks round the camp |
 > | **When** | At night; husk patrols day or night |
 > | **Size** | 2-3 (small camp), 3-4 (medium), 4-5 (large) |
-> | **Leader drops** | A map to its camp |
+> | **Leader drops** | Sometimes a map to its camp (1 in 4) |
 
 A **camp patrol** is a small band of a monster camp's monsters that leaves the camp to look for players in the land around it.
 
@@ -21,7 +21,7 @@ A **camp patrol** is a small band of a monster camp's monsters that leaves the c
 
 - Every **armed** camp (one of its banners still standing, and no lit campfire in it) watches the land within about 320 blocks of it.
 - At night, a player in that land may be found by a patrol of the camp's kind. A player out at night usually meets about one patrol a night.
-- Patrols appear some distance from the player, in a dark spot, out of sight where they can.
+- Patrols appear about as far from the player as vanilla pillager patrols (roughly 35 to 65 blocks), in a dark spot, out of sight where they can.
 - Skeleton, zombie, stray and bogged patrols come only at night, when the sun would not burn them. Husk patrols come by day too.
 - A player standing in the land of more than one camp can meet a patrol from either.
 - Nether outposts send no patrols, and vanilla pillager patrols are unchanged.
@@ -37,7 +37,7 @@ A **camp patrol** is a small band of a monster camp's monsters that leaves the c
 ### The leader
 
 - The **leader** carries the camp's banner on its head. It is otherwise an ordinary member of the patrol.
-- When killed, it always drops a **Monster Camp Explorer Map** centred on its camp, with the camp marked by a white X.
+- When killed, it drops a **Monster Camp Explorer Map** 1 time in 4, centred on its camp, with the camp marked by a white X.
 - The banner itself does not drop.
 
 ### Riders
