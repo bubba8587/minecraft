@@ -15,23 +15,21 @@ public final class MiningTuning {
 	private MiningTuning() {
 	}
 
-	/** One tool tier's curve. */
-	public record Tier(float stone, float deepslate, float other, float nether, int stoneWear, int deepslateWear) {
-		Tier(float stone, float deepslate, float other, int stoneWear, int deepslateWear) {
-			this(stone, deepslate, other, other, stoneWear, deepslateWear);
-		}
+	/** How many times longer than vanilla every tool takes on each kind of block (the same for every material). */
+	public static final float SOFT_SLOWDOWN = 1.2F;
+	public static final float STONE_SLOWDOWN = 1.5F;
+	public static final float DEEPSLATE_SLOWDOWN = 2.5F;
+	/** Quartz tools on the Nether's natural blocks, on top of the slowdown. */
+	public static final float QUARTZ_NETHER_SPEED = 1.6F;
+	/** Durability a tool loses per stone and per deepslate block (vanilla 1). */
+	public static final int STONE_WEAR = 1;
+	public static final int DEEPSLATE_WEAR = 2;
+
+	/** Bare hands (and anything without a Tool component): share of a vanilla hand's speed. */
+	public record Fist(float stone, float deepslate, float other) {
 	}
 
-	public static final Tier WOOD = new Tier(0.33F, 0.10F, 0.70F, 2, 3);
-	public static final Tier STONE = new Tier(0.67F, 0.125F, 0.75F, 1, 3);
-	public static final Tier COPPER = new Tier(1.0F, 0.40F, 1.0F, 1, 4);
-	public static final Tier IRON = new Tier(1.0F, 0.40F, 1.0F, 1, 3);
-	public static final Tier GOLD = new Tier(0.67F, 0.125F, 1.0F, 1, 3);
-	public static final Tier DIAMOND = new Tier(1.0F, 1.0F, 1.0F, 1, 1);
-	public static final Tier NETHERITE = new Tier(1.2F, 1.2F, 1.1F, 1, 1);
-	public static final Tier QUARTZ = new Tier(1.0F, 0.40F, 1.0F, 1.6F, 1, 3);
-	/** Bare hands and anything without a Tool component; wear unused. */
-	public static final Tier FIST = new Tier(0.16F, 0.16F, 0.65F, 0, 0);
+	public static final Fist FIST = new Fist(0.16F, 0.16F, 0.65F);
 
 	// The quartz set
 	/** Tool durability. */
@@ -53,15 +51,13 @@ public final class MiningTuning {
 
 	// Won't drop
 
-	/** A tool too weak to harvest the block: vanilla's speed (with Efficiency) times this; never slower than a bare hand. */
-	public static final float NO_DROP_FACTOR = 0.5F;
 	/** The tink-and-sparks cue: first hit tick, then the interval while the hold goes on. */
 	public static final int NO_DROP_CUE_FIRST_TICK = 4;
 	public static final int NO_DROP_CUE_INTERVAL = 20;
 	public static final float NO_DROP_CUE_VOLUME = 0.3F;
 	public static final float NO_DROP_CUE_PITCH_MIN = 1.6F;
 	public static final float NO_DROP_CUE_PITCH_MAX = 1.8F;
-	/** The cue's particle (vanilla's failed-taming smoke), how many, scatter across the face, launch speed. */
+	/** The cue's particle, how many, scatter across the face, launch speed. */
 	public static final SimpleParticleType NO_DROP_PARTICLE = ParticleTypes.ANGRY_VILLAGER;
 	public static final int NO_DROP_SPARKS = 1;
 	public static final double NO_DROP_SPARK_SPREAD = 0.0;

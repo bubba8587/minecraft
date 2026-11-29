@@ -2,47 +2,35 @@
 
 *Part of [[Bubba's Reworked Mining]].*
 
-The **mining curve** is how fast each tool tier mines and how quickly it wears out in [[Bubba's Reworked Mining]].
+The **mining curve** is how much slower than vanilla blocks are to mine in [[Bubba's Reworked Mining]], and how quickly tools wear out on them.
 
-- Every tier mines at its own pace.
-- Stone and deepslate are the steep part of the curve.
+- Every tool is slowed by the same amount on the same block, so the tool materials compare just as they do in vanilla.
+- Stone is a little slower, and deepslate is much slower.
+- Which tools get drops from which blocks is the same as in vanilla.
 
-## Pickaxes on stone and deepslate
+## How much slower
 
-| Tool | Speed on stone | Wear per stone block | Speed on deepslate | Wear per deepslate block |
-|---|---|---|---|---|
-| Wood | about 3x slower than vanilla | 2 | about 10x slower (22.5 s a block) | 3 |
-| Stone | about 1.5x slower | 1 | about 8x slower | 3 |
-| Copper | as vanilla | 1 | about 2.5x slower | 4 |
-| Iron | as vanilla | 1 | about 2.5x slower | 3 |
-| Gold | about 1.5x slower | 1 | about 8x slower (3 s a block) | 3 |
-| Diamond | as vanilla | 1 | as vanilla | 1 |
-| Netherite | 1.2x faster | 1 | 1.2x faster | 1 |
+| Blocks | Time to mine | Wear per block |
+|---|---|---|
+| Stone layer: stone, cobblestone, granite, diorite, andesite, tuff and their ores | 1.5x vanilla | 1, as vanilla |
+| Deepslate: deepslate, cobbled deepslate and the deepslate ores | 2.5x vanilla | 2 |
+| Everything else: dirt, wood, crafted stone, obsidian, the Nether | 1.2x vanilla | 1, as vanilla |
 
-- An iron pickaxe takes about 1.9 seconds per deepslate block (vanilla 0.75 s).
-- An iron pickaxe lasts about 83 deepslate blocks without Unbreaking, or about 580 with Unbreaking III.
-- "Stone" here means stone, cobblestone, mossy cobblestone, granite, diorite, andesite, tuff, their infested versions and the stone ores.
-- "Deepslate" means deepslate, cobbled deepslate, infested deepslate and the deepslate ores.
-- Bricks, polished and other crafted versions follow the gentler curve below.
+- An iron pickaxe takes about 0.6 seconds per stone block (vanilla 0.4 s) and about 1.9 seconds per deepslate block (vanilla 0.75 s). A diamond pickaxe takes about 1.45 seconds per deepslate block (vanilla 0.6 s).
+- An iron pickaxe lasts about 125 deepslate blocks without Unbreaking, or about 875 with Unbreaking III.
+- "Stone" here also means mossy cobblestone, the infested versions and the stone ores; "deepslate" also means infested deepslate.
+- Bricks, polished and other crafted versions count as "everything else".
+- A tool on a block it isn't meant for (a pickaxe on a log) mines at vanilla's speed.
+- Tools from other mods are slowed the same way.
 
 ## Pickaxes too weak for a block
 
-- A pickaxe too weak for a block (the same blocks as in vanilla: copper or stone on gold, diamond or redstone ore, iron on obsidian) still breaks it, but **twice as slowly as in vanilla**, and the block drops nothing. A copper pickaxe on a gold block takes about 6 seconds.
+- A pickaxe too weak for a block (the same as in vanilla: copper or stone on gold, diamond or redstone ore, iron on obsidian) still breaks it, as slowly as vanilla does times the block's slowdown, and the block drops nothing. A copper pickaxe on gold ore takes about 4.5 seconds.
 - While you hold it on that block, the pick **skips off with a high metallic tink and a small angry storm cloud** where you're hitting: first after a moment, then once a second. Bare hands and non-tools don't make it.
-- Efficiency, Haste and mining-speed gems still speed it up.
-
-## Other tools and blocks
-
-- Axes, shovels, hoes, and pickaxes on other blocks follow a gentler curve:
-  - wood and stone tools are a little slower than vanilla;
-  - iron and up are as vanilla;
-  - netherite is a little faster.
-- Swords wear as in vanilla.
-- Spears, shears and maces are unchanged from vanilla.
 
 ## Bare hands
 
-- Mining by hand is slower than in vanilla, a step below wooden tools.
+- Mining by hand is slower than in vanilla, more than tools are slowed.
 - Holding something that isn't a tool (a stick, a block, food) counts as bare hands, as in vanilla.
 
 | Block | Vanilla | With the mod |
@@ -60,11 +48,10 @@ The **mining curve** is how fast each tool tier mines and how quickly it wears o
 
 ## Enchantments and Haste
 
-- **Efficiency** multiplies the tool's own speed: x1.5, 2.1, 2.8, 3.5 and 4.25 at levels I to V. An Efficiency V iron pickaxe beats a bare diamond one on deepslate; Efficiency V diamond is as fast as in vanilla.
+- **Efficiency** multiplies the tool's own speed: x1.5, 2.1, 2.8, 3.5 and 4.25 at levels I to V, on every block, including ones the tool can't harvest.
 - **Unbreaking** keeps a durability point with odds 1 in 3, 1 in 5 and 1 in 7 at levels I to III. Armor gets the same extra protection.
 - **[[True Unbreaking]]**, found only in rare chests, stops all durability loss.
 - **Haste**, from potions, beacons or [[Bubba's Infused Gems]] Haste gems, multiplies on top.
-- Tools from other mods stay vanilla.
 
 ## See also
 

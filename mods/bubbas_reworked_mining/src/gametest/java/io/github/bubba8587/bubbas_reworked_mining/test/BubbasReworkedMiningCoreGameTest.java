@@ -50,24 +50,26 @@ public class BubbasReworkedMiningCoreGameTest {
 		helper.assertTrue(Math.abs(actual - expected) < 0.01F, what + ": expected " + expected + ", got " + actual);
 	}
 
-	/** Speed: the tier factors and the Efficiency multiplier reach the player's real dig speed. */
+	/** Speed: the layer slowdown (the same for every material) and the Efficiency multiplier reach the player's real dig speed. */
 	@GameTest
 	public void curveSlowsDeepslateAndEfficiencyMultiplies(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setGameMode(GameType.SURVIVAL);
+		player.setOnGround(true);
 		BlockState stone = Blocks.STONE.defaultBlockState();
 		BlockState deepslate = Blocks.DEEPSLATE.defaultBlockState();
 		BlockState planks = Blocks.OAK_PLANKS.defaultBlockState();
 
 		float ironStone = speed(player, new ItemStack(Items.IRON_PICKAXE), stone);
 		float ironDeepslate = speed(player, new ItemStack(Items.IRON_PICKAXE), deepslate);
-		near(helper, ironDeepslate / ironStone, MiningTuning.IRON.deepslate() / MiningTuning.IRON.stone(), "iron deepslate/stone");
+		near(helper, ironDeepslate / ironStone, MiningTuning.STONE_SLOWDOWN / MiningTuning.DEEPSLATE_SLOWDOWN, "iron deepslate/stone");
 		float woodStone = speed(player, new ItemStack(Items.WOODEN_PICKAXE), stone);
 		float diamondStone = speed(player, new ItemStack(Items.DIAMOND_PICKAXE), stone);
-		near(helper, (woodStone / 2.0F) / (diamondStone / 8.0F), MiningTuning.WOOD.stone() / MiningTuning.DIAMOND.stone(), "wood vs diamond on stone");
+		near(helper, (woodStone / 2.0F) / (diamondStone / 8.0F), 1.0F, "wood vs diamond on stone (vanilla ratio)");
 		float woodAxe = speed(player, new ItemStack(Items.WOODEN_AXE), planks);
 		float diamondAxe = speed(player, new ItemStack(Items.DIAMOND_AXE), planks);
-		near(helper, (woodAxe / 2.0F) / (diamondAxe / 8.0F), MiningTuning.WOOD.other() / MiningTuning.DIAMOND.other(), "wood vs diamond axe on planks");
+		near(helper, (woodAxe / 2.0F) / (diamondAxe / 8.0F), 1.0F, "wood vs diamond axe on planks (vanilla ratio)");
+		near(helper, diamondStone, 8.0F / MiningTuning.STONE_SLOWDOWN, "diamond on stone");
 
 		float efficient = speed(player, tool(helper, new ItemStack(Items.IRON_PICKAXE), Enchantments.EFFICIENCY, 5), deepslate);
 		near(helper, efficient / ironDeepslate, MiningTuning.efficiency(5), "Efficiency V multiplier");
@@ -85,16 +87,16 @@ public class BubbasReworkedMiningCoreGameTest {
 		helper.succeed();
 	}
 
-	/** Won't drop: a tool too weak for the block takes twice vanilla's time, and the cue knows when to play. */
+	/** Won't drop: a tool too weak for the block takes vanilla's time times the layer slowdown, and the cue knows when to play. */
 	@GameTest
-	public void wrongTierTakesTwiceVanilla(GameTestHelper helper) {
+	public void wrongTierTakesVanillaTimesTheSlowdown(GameTestHelper helper) {
 		ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
 		player.setOnGround(true);
 		BlockState goldOre = Blocks.GOLD_ORE.defaultBlockState();
-		within(helper, breakTicks(helper, player, new ItemStack(Items.COPPER_PICKAXE), goldOre), 120, "copper on gold ore");
-		within(helper, breakTicks(helper, player, new ItemStack(Items.COPPER_PICKAXE), Blocks.GOLD_BLOCK.defaultBlockState()), 120, "copper on a gold block");
-		within(helper, breakTicks(helper, player, new ItemStack(Items.IRON_PICKAXE), Blocks.OBSIDIAN.defaultBlockState()), 1667, "iron on obsidian");
-		within(helper, breakTicks(helper, player, new ItemStack(Items.STONE_PICKAXE), Blocks.DEEPSLATE.defaultBlockState()), 180, "stone on deepslate (unchanged)");
+		within(helper, breakTicks(helper, player, new ItemStack(Items.COPPER_PICKAXE), goldOre), 90, "copper on gold ore");
+		within(helper, breakTicks(helper, player, new ItemStack(Items.COPPER_PICKAXE), Blocks.GOLD_BLOCK.defaultBlockState()), 72, "copper on a gold block");
+		within(helper, breakTicks(helper, player, new ItemStack(Items.IRON_PICKAXE), Blocks.OBSIDIAN.defaultBlockState()), 1000, "iron on obsidian");
+		within(helper, breakTicks(helper, player, new ItemStack(Items.STONE_PICKAXE), Blocks.DEEPSLATE.defaultBlockState()), 57, "stone on deepslate");
 
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COPPER_PICKAXE));
 		helper.assertTrue(NoDropCue.shouldCue(player, goldOre, 4), "copper on gold ore: no cue at tick 4");
@@ -126,10 +128,10 @@ public class BubbasReworkedMiningCoreGameTest {
 		BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
 		ItemStack iron = new ItemStack(Items.IRON_PICKAXE);
 		iron.mineBlock(helper.getLevel(), Blocks.DEEPSLATE.defaultBlockState(), pos, player);
-		helper.assertValueEqual(iron.getDamageValue(), MiningTuning.IRON.deepslateWear(), "iron wear on deepslate");
+		helper.assertValueEqual(iron.getDamageValue(), MiningTuning.DEEPSLATE_WEAR, "iron wear on deepslate");
 		ItemStack ironOnStone = new ItemStack(Items.IRON_PICKAXE);
 		ironOnStone.mineBlock(helper.getLevel(), Blocks.STONE.defaultBlockState(), pos, player);
-		helper.assertValueEqual(ironOnStone.getDamageValue(), MiningTuning.IRON.stoneWear(), "iron wear on stone");
+		helper.assertValueEqual(ironOnStone.getDamageValue(), MiningTuning.STONE_WEAR, "iron wear on stone");
 		helper.assertTrue(new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(Blocks.DEEPSLATE.defaultBlockState()), "wood should harvest deepslate (vanilla)");
 		helper.assertTrue(new ItemStack(Items.GOLDEN_PICKAXE).isCorrectToolForDrops(Blocks.DEEPSLATE.defaultBlockState()), "gold should harvest deepslate (vanilla)");
 		helper.assertTrue(!new ItemStack(Items.COPPER_PICKAXE).isCorrectToolForDrops(Blocks.GOLD_ORE.defaultBlockState()), "copper shouldn't harvest gold ore (vanilla)");
@@ -178,10 +180,10 @@ public class BubbasReworkedMiningCoreGameTest {
 		BlockState netherrack = Blocks.NETHERRACK.defaultBlockState();
 		float quartz = speed(player, new ItemStack(ModItems.QUARTZ_PICKAXE), netherrack);
 		float iron = speed(player, new ItemStack(Items.IRON_PICKAXE), netherrack);
-		near(helper, quartz / iron, MiningTuning.QUARTZ.nether() / MiningTuning.IRON.other(), "quartz vs iron on netherrack");
+		near(helper, quartz / iron, MiningTuning.QUARTZ_NETHER_SPEED, "quartz vs iron on netherrack");
 		float quartzDeepslate = speed(player, new ItemStack(ModItems.QUARTZ_PICKAXE), Blocks.DEEPSLATE.defaultBlockState());
 		float ironDeepslate = speed(player, new ItemStack(Items.IRON_PICKAXE), Blocks.DEEPSLATE.defaultBlockState());
-		near(helper, quartzDeepslate / ironDeepslate, MiningTuning.QUARTZ.deepslate() / MiningTuning.IRON.deepslate(), "quartz vs iron on deepslate");
+		near(helper, quartzDeepslate / ironDeepslate, 1.0F, "quartz vs iron on deepslate");
 		ItemStack pick = new ItemStack(ModItems.QUARTZ_PICKAXE);
 		helper.assertTrue(!pick.isCorrectToolForDrops(Blocks.ANCIENT_DEBRIS.defaultBlockState()), "quartz harvests ancient debris");
 		helper.assertTrue(pick.isCorrectToolForDrops(Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState()), "quartz can't harvest diamond ore");

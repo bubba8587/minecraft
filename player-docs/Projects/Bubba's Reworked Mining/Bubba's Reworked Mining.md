@@ -29,17 +29,15 @@ side: client and server
 
 *Main article: [[Mining Curve]]*
 
-- **Bare hands** are slower than in vanilla, a step below wood: about 1.5x slower on logs, dirt and other soft blocks, and very slow on stone.
-- **Wood** barely gets anywhere, and on deepslate it crawls (about 22 seconds a block).
+- Every tool mines **stone about 1.5x slower** and **deepslate about 2.5x slower** than in vanilla, and everything else a little slower (1.2x).
+- All tool materials are slowed the same, so they compare just as in vanilla.
+- Deepslate also wears tools twice as fast.
+- **Bare hands** are slower still: about 1.5x slower on logs, dirt and other soft blocks, and very slow on stone.
 - Which tools get drops from which blocks is the same as in vanilla; only the speed changes.
-- **Stone** is a bit slower on stone and very slow on deepslate.
-- **Copper and iron** are about normal on stone, but slow on deepslate, which wears them down fast.
-- **Diamond** mines deepslate as in vanilla, and **netherite** is faster than vanilla.
-- Axes, shovels and hoes follow a gentler version of the same curve.
 
 ## Enchantments
 
-- **Efficiency** multiplies a tool's own speed, so an Efficiency V iron pickaxe mines deepslate a little faster than a bare diamond one.
+- **Efficiency** multiplies a tool's own speed (x4.25 at level V) instead of adding to it.
 - **Unbreaking** is stronger than in vanilla: at level III a tool loses about 1 durability in 7.
 
 *Main article: [[True Unbreaking]]*
@@ -69,7 +67,7 @@ side: client and server
 
 - [[Bubba's Infused Gems]]: Haste gems speed mining up on top of everything here, like the Haste effect.
 - [[Bubba's Reworked Mobs]]: noble crypts are the best place to find [[True Unbreaking]].
-- Tools from other mods stay vanilla.
+- Tools from other mods are slowed the same way as vanilla ones.
 
 ## See also
 

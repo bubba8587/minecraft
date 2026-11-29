@@ -3,7 +3,6 @@ package io.github.bubba8587.bubbas_reworked_mining.curve;
 
 import io.github.bubba8587.bubbas_reworked_mining.BubbasReworkedMining;
 import io.github.bubba8587.bubbas_reworked_mining.MiningTuning;
-import io.github.bubba8587.bubbas_reworked_mining.MiningTuning.Tier;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -18,51 +17,20 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jspecify.annotations.Nullable;
 
-/** The mining curve: how fast and how hard each tool tier works on each kind of block. */
+/** The mining curve: how much slower than vanilla each kind of block mines, and how hard it wears tools. */
 public final class MiningCurve {
 	public static final TagKey<Block> HARSH_STONE = TagKey.create(Registries.BLOCK, BubbasReworkedMining.id("harsh_stone"));
 	public static final TagKey<Block> HARSH_DEEPSLATE = TagKey.create(Registries.BLOCK, BubbasReworkedMining.id("harsh_deepslate"));
 	/** The Nether's natural blocks, where quartz tools are faster. */
 	public static final TagKey<Block> NETHER_BLOCKS = TagKey.create(Registries.BLOCK, BubbasReworkedMining.id("nether_blocks"));
+	/** Quartz tools. */
+	public static final TagKey<Item> QUARTZ_TOOLS = TagKey.create(Registries.ITEM, BubbasReworkedMining.id("tier/quartz"));
 
 	/** Id vanilla gives Efficiency's mining_efficiency modifier on the main hand. */
 	public static final Identifier VANILLA_EFFICIENCY_MODIFIER = Identifier.withDefaultNamespace("enchantment.efficiency/mainhand");
 
-	private enum TierTag {
-		WOOD("wood", MiningTuning.WOOD),
-		STONE("stone", MiningTuning.STONE),
-		COPPER("copper", MiningTuning.COPPER),
-		IRON("iron", MiningTuning.IRON),
-		GOLD("gold", MiningTuning.GOLD),
-		DIAMOND("diamond", MiningTuning.DIAMOND),
-		NETHERITE("netherite", MiningTuning.NETHERITE),
-		QUARTZ("quartz", MiningTuning.QUARTZ);
-
-		final TagKey<Item> tag;
-		final Tier tier;
-
-		TierTag(String name, Tier tier) {
-			this.tag = TagKey.create(Registries.ITEM, BubbasReworkedMining.id("tier/" + name));
-			this.tier = tier;
-		}
-	}
-
 	private MiningCurve() {
-	}
-
-	/** The tier of a tool, or null for anything outside the curve. */
-	public static @Nullable Tier tier(ItemStack stack) {
-		if (stack.isEmpty()) {
-			return null;
-		}
-		for (TierTag t : TierTag.values()) {
-			if (stack.is(t.tag)) {
-				return t.tier;
-			}
-		}
-		return null;
 	}
 
 	/** Whether the player is mining bare-handed: an empty hand or an item without a Tool component. */
@@ -80,22 +48,40 @@ public final class MiningCurve {
 		return 0;
 	}
 
-	/** The tool's speed on a block after the curve and Efficiency, given its vanilla speed and vanilla's flat Efficiency bonus. */
-	public static float speed(ItemStack stack, BlockState state, float vanillaSpeed, float flatEfficiency) {
+	/** The tool's speed on a block after the curve and Efficiency, given its vanilla speed (without Efficiency). */
+	public static float speed(ItemStack stack, BlockState state, float vanillaSpeed) {
 		if (isFist(stack)) {
-			return vanillaSpeed * factor(MiningTuning.FIST, stack, state);
+			return vanillaSpeed * fistFactor(state);
 		}
 		if (vanillaSpeed <= 1.0F) {
 			return vanillaSpeed;
 		}
-		if (wontDrop(stack, state)) {
-			return noDropSpeed(stack, state, vanillaSpeed + flatEfficiency);
+		float speed = vanillaSpeed * MiningTuning.efficiency(efficiencyLevel(stack)) / slowdown(state);
+		if (stack.is(QUARTZ_TOOLS) && state.is(NETHER_BLOCKS)) {
+			speed *= MiningTuning.QUARTZ_NETHER_SPEED;
 		}
-		Tier tier = tier(stack);
-		if (tier == null) {
-			return vanillaSpeed;
+		return speed;
+	}
+
+	/** How many times vanilla's time a tool takes on this block. */
+	public static float slowdown(BlockState state) {
+		if (state.is(HARSH_DEEPSLATE)) {
+			return MiningTuning.DEEPSLATE_SLOWDOWN;
 		}
-		return vanillaSpeed * factor(tier, stack, state) * MiningTuning.efficiency(efficiencyLevel(stack));
+		if (state.is(HARSH_STONE)) {
+			return MiningTuning.STONE_SLOWDOWN;
+		}
+		return MiningTuning.SOFT_SLOWDOWN;
+	}
+
+	private static float fistFactor(BlockState state) {
+		if (state.is(HARSH_DEEPSLATE)) {
+			return MiningTuning.FIST.deepslate();
+		}
+		if (state.is(HARSH_STONE)) {
+			return MiningTuning.FIST.stone();
+		}
+		return MiningTuning.FIST.other();
 	}
 
 	/** Whether the block needs a better tool than this one to drop anything. */
@@ -108,41 +94,22 @@ public final class MiningCurve {
 		return state.getDestroySpeed(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
 	}
 
-	/** The no-drop speed: vanilla's speed with flat Efficiency, times NO_DROP_FACTOR, but never below a bare hand. */
-	private static float noDropSpeed(ItemStack stack, BlockState state, float vanillaSpeed) {
-		return Math.max(factor(MiningTuning.FIST, stack, state), vanillaSpeed * MiningTuning.NO_DROP_FACTOR);
-	}
-
-	private static float factor(Tier tier, ItemStack stack, BlockState state) {
-		if (state.is(HARSH_DEEPSLATE)) {
-			return tier.deepslate();
-		}
-		if (state.is(HARSH_STONE)) {
-			return tier.stone();
-		}
-		if (state.is(NETHER_BLOCKS)) {
-			return tier.nether();
-		}
-		return tier.other();
-	}
-
 	/** Durability a tool loses on this block, given vanilla's amount. */
 	public static int wear(ItemStack stack, BlockState state, int vanillaWear) {
-		Tier tier = tier(stack);
-		if (tier == null || vanillaWear != 1) {
+		if (isFist(stack) || vanillaWear != 1) {
 			return vanillaWear;
 		}
 		if (state.is(HARSH_DEEPSLATE)) {
-			return tier.deepslateWear();
+			return MiningTuning.DEEPSLATE_WEAR;
 		}
 		if (state.is(HARSH_STONE)) {
-			return tier.stoneWear();
+			return MiningTuning.STONE_WEAR;
 		}
 		return vanillaWear;
 	}
 
-	/** Whether vanilla's flat Efficiency bonus should be taken back out. */
+	/** Whether vanilla's flat Efficiency bonus should be taken back out (the curve applies its own). */
 	public static boolean replacesEfficiency(ItemStack stack, BlockState state) {
-		return tier(stack) != null || !isFist(stack) && wontDrop(stack, state);
+		return !isFist(stack);
 	}
 }

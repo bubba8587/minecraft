@@ -27,7 +27,7 @@ public abstract class PlayerMixin {
 	@ModifyExpressionValue(method = "getDestroySpeed", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/item/ItemStack;getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F"))
 	private float bubbas_reworked_mining$curve(float speed, @Local(argsOnly = true) BlockState state) {
-		return MiningCurve.speed(this.inventory.getSelectedItem(), state, speed, (float) this.bubbas_reworked_mining$flatEfficiency());
+		return MiningCurve.speed(this.inventory.getSelectedItem(), state, speed);
 	}
 
 	@ModifyExpressionValue(method = "getDestroySpeed", at = @At(value = "INVOKE",
