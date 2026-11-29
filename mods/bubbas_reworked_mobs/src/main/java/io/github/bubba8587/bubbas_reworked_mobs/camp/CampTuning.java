@@ -5,11 +5,15 @@ import net.minecraft.util.RandomSource;
 
 /** Numbers for monster camps (specs/monster-camps.md). Builder's starting values, for the owner to playtest. */
 public final class CampTuning {
-	/** Camp sizes: clearing radius, roster (not counting the leader), most towers, banners, outcrops, largest room half-width, chance of each. */
+	/**
+	 * Camp sizes: clearing radius, single-room roster (Nether outposts and camps saved before the mini dungeons; not
+	 * counting the leader), most towers, banners, outcrops, largest single-room half-width, chance of each; then the mini
+	 * dungeon's room width step and reach.
+	 */
 	public enum Size {
-		SMALL(6, 3, 1, 1, 1, 2, 0.45F),
-		MEDIUM(8, 5, 2, 2, 2, 3, 0.35F),
-		LARGE(11, 7, 3, 3, 3, 4, 0.20F);
+		SMALL(6, 3, 1, 1, 1, 2, 0.45F, -2, 16),
+		MEDIUM(8, 5, 2, 2, 2, 3, 0.35F, 0, 19),
+		LARGE(11, 7, 3, 3, 3, 4, 0.20F, 2, 21);
 
 		public final int radius;
 		public final int roster;
@@ -18,8 +22,12 @@ public final class CampTuning {
 		public final int outcrops;
 		public final int maxRoomHalf;
 		final float weight;
+		/** Added to ROOM_BASE_WIDTH for this size's dungeon rooms. */
+		public final int widthStep;
+		/** Every dungeon shell block lies within this of the fire on each axis. */
+		public final int dungeonReach;
 
-		Size(int radius, int roster, int maxTowers, int banners, int outcrops, int maxRoomHalf, float weight) {
+		Size(int radius, int roster, int maxTowers, int banners, int outcrops, int maxRoomHalf, float weight, int widthStep, int dungeonReach) {
 			this.radius = radius;
 			this.roster = roster;
 			this.maxTowers = maxTowers;
@@ -27,6 +35,17 @@ public final class CampTuning {
 			this.banners = banners;
 			this.outcrops = outcrops;
 			this.weight = weight;
+			this.widthStep = widthStep;
+			this.dungeonReach = dungeonReach;
+		}
+
+		/** Underground floors planned: small 2, medium 2 or 3, large 3. */
+		public int floors(boolean third) {
+			return switch (this) {
+				case SMALL -> 2;
+				case MEDIUM -> third ? 3 : 2;
+				case LARGE -> 3;
+			};
 		}
 
 		public static Size pick(RandomSource random) {
@@ -83,6 +102,60 @@ public final class CampTuning {
 
 	/** Entity tag on every camp mob; a second tag {@code CAMP_TAG + ":" + id} says which camp. */
 	public static final String CAMP_TAG = "bubbas_reworked_mobs.camp";
+	/** Entity tag {@code FLOOR_TAG + ":" + n}: the member's post, 0 the surface, n the dungeon floor. */
+	public static final String FLOOR_TAG = CAMP_TAG + ".floor";
+	/** Entity tag on a tower lookout (its home stays its platform). */
+	public static final String LOOKOUT_TAG = CAMP_TAG + ".lookout";
+
+	// --- mini dungeons (specs/monster-camps.md "Camps become mini dungeons") ---
+
+	/** Saved camp layout: 1 the single room (camps generated before the mini dungeons), 2 the mini dungeon. */
+	public static final int LAYOUT = 2;
+	/** Base room inside: wide (across the up doorway), deep (toward it), high (air). */
+	public static final int ROOM_BASE_WIDTH = 7;
+	public static final int ROOM_BASE_DEPTH = 5;
+	public static final int ROOM_BASE_HEIGHT = 3;
+	/** Blocks from one floor to the next; one more into the leader's hall. */
+	public static final int FLOOR_DEPTH = 7;
+	public static final int HALL_EXTRA_DEPTH = 1;
+	/** The hall: this much deeper (toward its up doorway) and higher than its base. */
+	public static final int HALL_EXTRA_ROOM_DEPTH = 2;
+	public static final int HALL_EXTRA_HEIGHT = 1;
+	/** Stairs in a tunnel's upper flight. */
+	public static final int FLIGHT_A = 4;
+	/** Medium camps: chance of three floors (else two). */
+	public static final float MEDIUM_THIRD_FLOOR_CHANCE = 0.5F;
+	/** Ground over a lower room or a mid landing: its shell top at least this far below the lowest ground sample. */
+	public static final int DUNGEON_COVER = 3;
+	/** A room's floor block at least this far above the world's lowest block. */
+	public static final int MIN_FLOOR_ABOVE_BOTTOM = 4;
+	/** Lava within this many blocks of a carved cell becomes rock. */
+	public static final int LAVA_SEAL = 2;
+	/** Caves, ravines and holes round the rooms and tunnels are sealed with a rock shell (false: only fluids, falling ground and spawners). */
+	public static final boolean SEAL_CAVES = true;
+	/** Every leader's hall holds the hoard chest (false: only a third floor does; two-floor camps' halls hold the hall tier). */
+	public static final boolean HOARD_IN_EVERY_HALL = false;
+
+	/**
+	 * Roster posts, leader not counted (it waits in the hall): surface, floor 1, floor 2, floor 3, by size and floors
+	 * planned. Guards of a floor that wasn't built go to the deepest floor that was, or to the surface.
+	 */
+	public static int[] posts(Size size, int floorsPlanned) {
+		return switch (size) {
+			case SMALL -> new int[] { 2, 2, 1, 0 };
+			case MEDIUM -> floorsPlanned >= 3 ? new int[] { 2, 2, 2, 1 } : new int[] { 3, 2, 2, 0 };
+			case LARGE -> new int[] { 3, 2, 2, 2 };
+		};
+	}
+
+	/** Members (leader included) of a camp with this many floors planned. */
+	public static int rosterTotal(Size size, int floorsPlanned) {
+		int total = 1;
+		for (int n : posts(size, floorsPlanned)) {
+			total += n;
+		}
+		return total;
+	}
 
 	// --- patrols (specs/monster-camps.md "Camp patrols") ---
 

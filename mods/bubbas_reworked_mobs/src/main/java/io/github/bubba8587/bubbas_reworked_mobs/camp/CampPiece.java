@@ -32,6 +32,8 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import org.jspecify.annotations.Nullable;
 
 /**
  * One monster camp, built in code (specs/monster-camps.md). Its layout is planned from its own seed before any block
@@ -48,14 +50,28 @@ public class CampPiece extends StructurePiece {
 	private final CampKind kind;
 	private final CampTuning.Size size;
 	private final Plan plan;
+	/** 1: the single room (camps saved before the mini dungeons); 2: the mini dungeon. */
+	private final int layout;
+	private @Nullable Long2IntOpenHashMap carved;
 
+	/** A camp planned on deep flat ground (every floor fits): tests, plan checks. */
 	public CampPiece(long seed, BlockPos centre, CampKind kind, CampTuning.Size size) {
-		super(Camps.CAMP_PIECE, 0, box(centre, size, kind));
+		this(seed, centre, kind, size, null);
+	}
+
+	/** A new camp; its lower floors are checked against {@code ground}'s cover and floor. */
+	public CampPiece(long seed, BlockPos centre, CampKind kind, CampTuning.Size size, CampDungeon.@Nullable Ground ground) {
+		this(new Plan(seed, centre, size, kind, CampTuning.LAYOUT, ground, null), seed, centre, kind, size, CampTuning.LAYOUT);
+	}
+
+	private CampPiece(Plan plan, long seed, BlockPos centre, CampKind kind, CampTuning.Size size, int layout) {
+		super(Camps.CAMP_PIECE, 0, plan.box);
 		this.seed = seed;
 		this.centre = centre;
 		this.kind = kind;
 		this.size = size;
-		this.plan = new Plan(seed, centre, size, kind);
+		this.plan = plan;
+		this.layout = layout;
 	}
 
 	public CampPiece(CompoundTag tag) {
@@ -64,7 +80,8 @@ public class CampPiece extends StructurePiece {
 		this.centre = BlockPos.of(tag.getLongOr("Centre", 0L));
 		this.kind = CampKind.values()[Math.floorMod(tag.getIntOr("Kind", 0), CampKind.values().length)];
 		this.size = CampTuning.Size.values()[Math.floorMod(tag.getIntOr("Size", 0), CampTuning.Size.values().length)];
-		this.plan = new Plan(seed, centre, size, kind);
+		this.layout = tag.getIntOr("Layout", 1);
+		this.plan = new Plan(seed, centre, size, kind, layout, null, tag.getIntArray("Dungeon").orElse(new int[] { -1, -1, -1 }));
 	}
 
 	@Override
@@ -73,6 +90,33 @@ public class CampPiece extends StructurePiece {
 		tag.putLong("Centre", centre.asLong());
 		tag.putInt("Kind", kind.ordinal());
 		tag.putInt("Size", size.ordinal());
+		tag.putInt("Layout", layout);
+		tag.putIntArray("Dungeon", plan.dungeon.options().clone());
+	}
+
+	/** The saved layout: 1 the single room, 2 the mini dungeon. */
+	public int layout() {
+		return layout;
+	}
+
+	/** The mini dungeon's rooms (room 1 first; empty for a single-room camp, a Nether outpost, or no room at all). */
+	public List<CampDungeon.Room> floors() {
+		return plan.dungeon.rooms();
+	}
+
+	/** Underground floors planned (built ones may be fewer). */
+	public int floorsPlanned() {
+		return plan.dungeon.planned();
+	}
+
+	/** The plan's options per floor (tests). */
+	public int[] dungeonOptions() {
+		return plan.dungeon.options().clone();
+	}
+
+	/** Whether this piece builds the mini dungeon (else the single room). */
+	private boolean dungeon() {
+		return plan.draws != null;
 	}
 
 	static BoundingBox box(BlockPos centre, CampTuning.Size size, CampKind kind) {
@@ -239,9 +283,14 @@ public class CampPiece extends StructurePiece {
 		final int roomHalfZ;
 		final int roomDx;
 		final int roomDz;
+		/** The mini dungeon's draws (null: the single room). */
+		final CampDungeon.@Nullable Draws draws;
+		CampDungeon.Layout dungeon = CampDungeon.Layout.NONE;
+		BoundingBox box;
 
-		Plan(long seed, BlockPos centre, CampTuning.Size size, CampKind kind) {
+		Plan(long seed, BlockPos centre, CampTuning.Size size, CampKind kind, int layout, CampDungeon.@Nullable Ground ground, int @Nullable [] saved) {
 			RandomSource random = RandomSource.create(net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(seed));
+			draws = layout >= 2 && !kind.nether() ? new CampDungeon.Draws(seed, size) : null;
 			int r = size.radius;
 			int cx = centre.getX();
 			int cz = centre.getZ();
@@ -254,6 +303,13 @@ public class CampPiece extends StructurePiece {
 			int hz = 1 + random.nextInt(alongX ? max : reach);
 			int dx = random.nextInt(3) - 1;
 			int dz = random.nextInt(3) - 1;
+			if (draws != null) {
+				// the mini dungeon's room 1: its size from the dungeon stream (the main stream's draws stay in place)
+				int across = draws.room1HalfAcross(size);
+				int toward = draws.room1HalfToward(size);
+				hx = alongX ? toward : across;
+				hz = alongX ? across : toward;
+			}
 			// never toward the stairs; centred when one wide toward them
 			if (alongX && (dx * stairs.getStepX() > 0 || hx == 1)) {
 				dx = 0;
@@ -461,6 +517,34 @@ public class CampPiece extends StructurePiece {
 					if (claim(Footprint.around("banner", x, z, 0))) {
 						banners.add(new Spot(x, z, 0, pieceSeed));
 						break;
+					}
+				}
+			}
+			box = CampPiece.box(centre, size, kind);
+			if (draws != null) {
+				// the floors below room 1, last: checked against everything above, the buried skull included
+				int floor = centre.getY() - 5;
+				int rcx = cx + roomDx;
+				int rcz = cz + roomDz;
+				CampDungeon.Room room1 = new CampDungeon.Room(1, rcx - roomHalfX, rcz - roomHalfZ, rcx + roomHalfX, rcz + roomHalfZ, floor,
+						CampTuning.ROOM_BASE_HEIGHT, stairs, side, false, null, null, 0);
+				List<BoundingBox> surface = new ArrayList<>();
+				for (int i = 0; i <= 6; i++) {
+					int ax2 = rcx + stairs.getStepX() * (h + 1 + i) - side.getStepX();
+					int az2 = rcz + stairs.getStepZ() * (h + 1 + i) - side.getStepZ();
+					int bx2 = rcx + stairs.getStepX() * (h + 1 + i) + side.getStepX() * 2;
+					int bz2 = rcz + stairs.getStepZ() * (h + 1 + i) + side.getStepZ() * 2;
+					surface.add(new BoundingBox(Math.min(ax2, bx2), floor + i - 1, Math.min(az2, bz2), Math.max(ax2, bx2), floor + i + 5, Math.max(az2, bz2)));
+				}
+				BoundingBox skullBox = skull == null ? null
+						: new BoundingBox(skull.x - 6, centre.getY() - 5, skull.z - 6, skull.x + 6, centre.getY() + 12, skull.z + 6);
+				dungeon = CampDungeon.plan(centre, size, draws, room1, surface, skullBox, ground, saved);
+				for (CampDungeon.Room room : dungeon.rooms()) {
+					box.encapsulate(room.shell().inflatedBy(1));
+					if (room.tunnel != null) {
+						for (CampDungeon.Step s : room.tunnel) {
+							box.encapsulate(new BoundingBox(s.x() - 2, s.y() - 2, s.z() - 2, s.x() + 2, s.y() + 6, s.z() + 2));
+						}
 					}
 				}
 			}
@@ -699,7 +783,13 @@ public class CampPiece extends StructurePiece {
 		for (Spot pen : plan.pens) {
 			pen(b, pen);
 		}
-		if (roomFloor() > level.getMinY()) {
+		if (dungeon()) {
+			if (!plan.dungeon.rooms().isEmpty() && roomFloor() > level.getMinY()) {
+				CampDungeon.buildRooms(b, plan.dungeon, kind, seed);
+				surfaceTunnel(b);
+				CampDungeon.buildRest(b, plan.dungeon, kind, seed, carved(), surfaceSteps(), centre.getY() - 2);
+			}
+		} else if (roomFloor() > level.getMinY()) {
 			room(b); // (a superflat world is too shallow for it)
 		}
 		b.tidyFences(getBoundingBox());
@@ -2021,6 +2111,76 @@ public class CampPiece extends StructurePiece {
 		if (kind.nether()) {
 			portalFrame(b);
 		}
+		surfaceTunnel(b);
+	}
+
+	/** The surface tunnel's air: each cell of its two lanes, from its walking block's top to its headroom. */
+	private int tunnelClearTo(int i, int step) {
+		return i >= 3 ? Math.max(step + TUNNEL_HEADROOM, centre.getY() + 2) : step + TUNNEL_HEADROOM;
+	}
+
+	/** Every air cell of room 1's stair tunnel up to the surface (the dungeon's seal). */
+	private List<BlockPos> surfaceAir() {
+		List<BlockPos> out = new ArrayList<>();
+		BlockPos rc = roomCentre();
+		Direction out2 = plan.stairs;
+		Direction side = plan.stairsClockwise ? out2.getClockWise() : out2.getCounterClockWise();
+		for (int w = 0; w <= 1; w++) {
+			for (int i = 0; i <= roomDepth() + 1; i++) {
+				int x = rc.getX() + out2.getStepX() * (roomHalf() + 1 + i) + side.getStepX() * w;
+				int z = rc.getZ() + out2.getStepZ() * (roomHalf() + 1 + i) + side.getStepZ() * w;
+				int step = roomFloor() + i;
+				for (int y = step + 1; y <= tunnelClearTo(i, step); y++) {
+					out.add(new BlockPos(x, y, z));
+				}
+			}
+		}
+		return out;
+	}
+
+	/** The surface tunnel's walking blocks: its doorway and stairs. */
+	private List<BlockPos> surfaceSteps() {
+		List<BlockPos> out = new ArrayList<>();
+		BlockPos rc = roomCentre();
+		Direction side = plan.stairsClockwise ? plan.stairs.getClockWise() : plan.stairs.getCounterClockWise();
+		for (int w = 0; w <= 1; w++) {
+			for (int i = 0; i <= roomDepth(); i++) {
+				out.add(rc.relative(plan.stairs, roomHalf() + 1 + i).relative(side, w).atY(roomFloor() + i));
+			}
+		}
+		return out;
+	}
+
+	/** The surface tunnel's air, a box per step (both lanes), its walking block included. */
+	public List<BoundingBox> surfaceTunnelAir() {
+		List<BoundingBox> out = new ArrayList<>();
+		BlockPos rc = roomCentre();
+		Direction side = plan.stairsClockwise ? plan.stairs.getClockWise() : plan.stairs.getCounterClockWise();
+		for (int i = 0; i <= roomDepth() + 1; i++) {
+			BlockPos a = rc.relative(plan.stairs, roomHalf() + 1 + i);
+			BlockPos b2 = a.relative(side);
+			int step = roomFloor() + i;
+			out.add(new BoundingBox(Math.min(a.getX(), b2.getX()), step, Math.min(a.getZ(), b2.getZ()), Math.max(a.getX(), b2.getX()), Math.min(tunnelClearTo(i, step),
+					step + TUNNEL_HEADROOM), Math.max(a.getZ(), b2.getZ())));
+		}
+		return out;
+	}
+
+	private Long2IntOpenHashMap carved() {
+		if (carved == null) {
+			carved = CampDungeon.carved(plan.dungeon, surfaceAir());
+		}
+		return carved;
+	}
+
+	/** The stair tunnel from room 1 up to the surface: 2 wide, walled either side, its way out cut flush. */
+	private void surfaceTunnel(ClippedBuild b) {
+		int h = roomHalf();
+		int floor = roomFloor();
+		int cx = roomCentre().getX();
+		int cz = roomCentre().getZ();
+		Direction out = plan.stairs;
+		Direction side = plan.stairsClockwise ? out.getClockWise() : out.getCounterClockWise();
 		// The stair tunnel: from the room's edge up to the ground, 2 wide, walled either side.
 		for (int w = 0; w <= 1; w++) {
 			for (int i = 0; i <= roomDepth() + 1; i++) {
@@ -2217,6 +2377,17 @@ public class CampPiece extends StructurePiece {
 				for (int dz = 0; dz <= 1; dz++) {
 					spots.add(new BlockPos(t.x + dx, centre.getY() + 1, t.z + dz));
 					spots.add(new BlockPos(t.x + dx, centre.getY() + t.height + 1, t.z + dz));
+				}
+			}
+		}
+		// the lower floors' cells
+		for (CampDungeon.Room lower : plan.dungeon.rooms()) {
+			if (lower.n >= 2) {
+				BoundingBox air = lower.air();
+				for (int x = air.minX(); x <= air.maxX(); x++) {
+					for (int z = air.minZ(); z <= air.maxZ(); z++) {
+						spots.add(new BlockPos(x, air.minY(), z));
+					}
 				}
 			}
 		}

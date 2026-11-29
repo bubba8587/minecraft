@@ -15,6 +15,7 @@
 		"SoulFireBlockMixin",
 		"TotemBypassMixin",
 		"BoggedLurkMixin",
+		"CampGuardClimbMixin",
 		"CampMemberMixin",
 		"FireWardMixin",
 		"HoglinHuntInvoker",

@@ -69,7 +69,24 @@ public class CampStructure extends Structure {
 			return Optional.empty();
 		}
 		BlockPos centre = new BlockPos(cx, centreY, cz);
-		return Optional.of(new GenerationStub(centre, builder -> builder.addPiece(new CampPiece(seed, centre, kind, size))));
+		// the lower floors' cover: the ground heights there, sampled once per column
+		var heights = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
+		var heightAccessor = context.heightAccessor();
+		var randomState = context.randomState();
+		CampDungeon.Ground ground = new CampDungeon.Ground() {
+			@Override
+			public int minY() {
+				return heightAccessor.getMinY();
+			}
+
+			@Override
+			public int top(int x, int z) {
+				return heights.computeIfAbsent(((long) x << 32) | (z & 0xFFFFFFFFL),
+						k -> generator.getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, heightAccessor, randomState) - 1);
+			}
+		};
+		CampPiece piece = new CampPiece(seed, centre, kind, size, ground);
+		return Optional.of(new GenerationStub(centre, builder -> builder.addPiece(piece)));
 	}
 
 	@Override

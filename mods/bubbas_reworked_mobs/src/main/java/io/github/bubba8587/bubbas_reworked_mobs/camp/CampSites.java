@@ -143,6 +143,9 @@ public final class CampSites {
 		for (CampSite site : sites.byId.values()) {
 			if (nearest(players, site.centre) <= CampTuning.AWAY_RANGE) {
 				changed |= refresh(level, site);
+				if (!site.tidied && tidy(level, site)) {
+					changed = true;
+				}
 			}
 			if (!site.isOutpost() && site.armed && !site.quiet && !site.spawned && nearest(fighters, site.centre) <= CampTuning.TRIGGER_RANGE
 					&& level.getChunkSource().getChunkNow(site.centre.getX() >> 4, site.centre.getZ() >> 4) != null) {
@@ -216,6 +219,45 @@ public final class CampSites {
 			}
 		}
 		return changed;
+	}
+
+	/**
+	 * First-visit tidy of a mini dungeon (once, when every chunk of its rooms and tunnels is loaded): fluids and
+	 * light-giving blocks a neighbouring chunk's features left in its air become air. Returns whether it ran.
+	 */
+	static boolean tidy(ServerLevel level, CampSite site) {
+		List<BoundingBox> boxes = new ArrayList<>();
+		for (CampSite.Floor floor : site.floors) {
+			boxes.add(floor.room());
+			boxes.addAll(floor.tunnel());
+		}
+		for (BoundingBox box : boxes) {
+			for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+				for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
+					if (level.getChunkSource().getChunkNow(cx, cz) == null) {
+						return false;
+					}
+				}
+			}
+		}
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		for (BoundingBox box : boxes) {
+			for (int x = box.minX(); x <= box.maxX(); x++) {
+				for (int y = box.minY(); y <= box.maxY(); y++) {
+					for (int z = box.minZ(); z <= box.maxZ(); z++) {
+						var state = level.getBlockState(at.set(x, y, z));
+						if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)
+								&& state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)) {
+							level.setBlock(at, state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, false), 3);
+						} else if (!state.getFluidState().isEmpty() || state.getLightEmission() > 0) {
+							level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+						}
+					}
+				}
+			}
+		}
+		site.tidied = true;
+		return true;
 	}
 
 	private static double nearest(List<ServerPlayer> players, BlockPos centre) {
@@ -304,7 +346,8 @@ public final class CampSites {
 		}
 	}
 
-	private static @Nullable CampSite siteOf(ServerLevel level, Entity entity) {
+	/** The camp a member belongs to (its camp tag), or null. */
+	static @Nullable CampSite siteOf(ServerLevel level, Entity entity) {
 		for (String tag : entity.entityTags()) {
 			if (tag.startsWith(CampTuning.CAMP_TAG + ":")) {
 				try {

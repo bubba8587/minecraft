@@ -38,7 +38,30 @@ public final class CampSite {
 			Codec.BOOL.optionalFieldOf("rearmed", false).forGetter(s -> s.rearmed),
 			Codec.BOOL.optionalFieldOf("quiet", false).forGetter(s -> s.quiet),
 			UUIDUtil.CODEC.listOf().optionalFieldOf("members", List.of()).forGetter(s -> s.members),
-			Throne.CODEC.optionalFieldOf("throne").forGetter(s -> Optional.ofNullable(s.throne))).apply(i, CampSite::new));
+			Extras.MAP_CODEC.forGetter(Extras::of)).apply(i, CampSite::new));
+
+	/** One floor of a camp's mini dungeon: its room's air, its up tunnel's air (row by row), its middle spot and its banner. */
+	public record Floor(BoundingBox room, List<BoundingBox> tunnel, BlockPos spot, BlockPos banner) {
+		public static final Codec<Floor> CODEC = RecordCodecBuilder.create(i -> i.group(
+				BoundingBox.CODEC.fieldOf("room").forGetter(Floor::room),
+				BoundingBox.CODEC.listOf().optionalFieldOf("tunnel", List.of()).forGetter(Floor::tunnel),
+				BlockPos.CODEC.fieldOf("spot").forGetter(Floor::spot),
+				BlockPos.CODEC.fieldOf("banner").forGetter(Floor::banner)).apply(i, Floor::new));
+	}
+
+	/** The fields past the first fifteen (a record codec holds sixteen), saved at the same level. */
+	private record Extras(Optional<Throne> throne, List<Floor> floors, int planned, Optional<BlockPos> leader, boolean tidied) {
+		static final com.mojang.serialization.MapCodec<Extras> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+				Throne.CODEC.optionalFieldOf("throne").forGetter(Extras::throne),
+				Floor.CODEC.listOf().optionalFieldOf("floors", List.of()).forGetter(Extras::floors),
+				Codec.INT.optionalFieldOf("planned", 0).forGetter(Extras::planned),
+				BlockPos.CODEC.optionalFieldOf("leader").forGetter(Extras::leader),
+				Codec.BOOL.optionalFieldOf("tidied", false).forGetter(Extras::tidied)).apply(i, Extras::new));
+
+		static Extras of(CampSite s) {
+			return new Extras(Optional.ofNullable(s.throne), s.floors, s.planned, Optional.ofNullable(s.leader), s.tidied);
+		}
+	}
 
 	/** A Nether outpost's throne: its front-left floor cell, which way it faces, and the portal cell its boss escapes by. */
 	public record Throne(BlockPos anchor, Direction facing, Optional<BlockPos> portal) {
@@ -77,10 +100,18 @@ public final class CampSite {
 	final List<UUID> members;
 	/** A Nether outpost's throne, or null. */
 	final @Nullable Throne throne;
+	/** The mini dungeon's floors built (room 1 first; empty: a single room or none). */
+	final List<Floor> floors;
+	/** Underground floors planned (the roster's split; 0 for a single-room camp). */
+	final int planned;
+	/** Where the leader waits (the hall's spot), or null: by the fire. */
+	final @Nullable BlockPos leader;
+	/** Its rooms and tunnels have had their first-visit tidy. */
+	boolean tidied;
 
 	private CampSite(long id, Optional<String> kind, BoundingBox box, BlockPos centre, int size, List<BlockPos> towers, List<BlockPos> ground,
 			List<BlockPos> shade, List<BlockPos> pens, boolean stable, boolean spawned, boolean armed, boolean rearmed, boolean quiet, List<UUID> members,
-			Optional<Throne> throne) {
+			Extras extras) {
 		this.id = id;
 		this.kind = kind.map(k -> CampKind.valueOf(k.toUpperCase(java.util.Locale.ROOT))).orElse(null);
 		this.box = box;
@@ -96,19 +127,33 @@ public final class CampSite {
 		this.rearmed = rearmed;
 		this.quiet = quiet;
 		this.members = new ArrayList<>(members);
-		this.throne = throne.orElse(null);
+		this.throne = extras.throne().orElse(null);
+		this.floors = List.copyOf(extras.floors());
+		this.planned = extras.planned();
+		this.leader = extras.leader().orElse(null);
+		this.tidied = extras.tidied();
 	}
 
 	/** A camp, from its piece. */
 	static CampSite camp(long id, CampPiece piece, List<BlockPos> towers, List<BlockPos> ground) {
 		return new CampSite(id, Optional.of(piece.kind().id()), piece.getBoundingBox(), piece.centre(), piece.size().ordinal(), towers, ground,
 				piece.shadeSpots(), piece.tetherPosts(), piece.hasStable(), false, true,
-				false, false, List.of(), Optional.ofNullable(piece.throne()));
+				false, false, List.of(), new Extras(Optional.ofNullable(piece.throne()), floorsOf(piece), piece.layout() >= 2 && !piece.kind().nether() ? piece.floorsPlanned() : 0,
+						piece.floors().isEmpty() ? Optional.empty() : Optional.of(piece.floors().getLast().leaderSpot()), false));
+	}
+
+	private static List<Floor> floorsOf(CampPiece piece) {
+		List<Floor> out = new ArrayList<>();
+		for (CampDungeon.Room room : piece.floors()) {
+			out.add(new Floor(room.air(), room.n == 1 ? piece.surfaceTunnelAir() : room.tunnelAir(), room.spot(), room.banner()));
+		}
+		return out;
 	}
 
 	/** A pillager outpost. */
 	static CampSite outpost(long id, BoundingBox box) {
-		return new CampSite(id, Optional.empty(), box, box.getCenter(), 0, List.of(), List.of(), List.of(), List.of(), false, false, true, false, false, List.of(), Optional.empty());
+		return new CampSite(id, Optional.empty(), box, box.getCenter(), 0, List.of(), List.of(), List.of(), List.of(), false, false, true, false, false, List.of(),
+				new Extras(Optional.empty(), List.of(), 0, Optional.empty(), true));
 	}
 
 	public long id() {
@@ -169,6 +214,21 @@ public final class CampSite {
 	/** Its throne (medium and large Nether outposts), or null. */
 	public @Nullable Throne throne() {
 		return throne;
+	}
+
+	/** The mini dungeon's floors built (room 1 first); empty for a single-room camp. */
+	public List<Floor> floors() {
+		return floors;
+	}
+
+	/** Underground floors planned (0: a single-room camp, its roster as before). */
+	public int planned() {
+		return planned;
+	}
+
+	/** Where the leader waits, or null (by the fire). */
+	public @Nullable BlockPos leader() {
+		return leader;
 	}
 
 	/** Its roster still alive (UUIDs). */

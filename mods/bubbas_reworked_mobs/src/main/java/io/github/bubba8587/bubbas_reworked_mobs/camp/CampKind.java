@@ -267,6 +267,100 @@ public enum CampKind {
 		return sag ? slab() : planks();
 	}
 
+	// --- mini dungeon materials (specs/monster-camps.md "Camps become mini dungeons") ---
+
+	private static BlockState b(net.minecraft.world.level.block.Block block) {
+		return block.defaultBlockState();
+	}
+
+	/** Middle floor walls: the old masonry the camp moved into, by roll in [0, 1). */
+	public BlockState oldRock(float roll) {
+		return switch (this) {
+			case SKELETON -> roll < 0.4F ? b(Blocks.COBBLESTONE) : roll < 0.7F ? b(Blocks.STONE_BRICKS) : roll < 0.9F ? b(Blocks.CRACKED_STONE_BRICKS) : b(Blocks.ANDESITE);
+			case ZOMBIE -> roll < 0.4F ? b(Blocks.MOSSY_COBBLESTONE) : roll < 0.7F ? b(Blocks.MOSSY_STONE_BRICKS) : roll < 0.9F ? b(Blocks.TUFF) : b(Blocks.COBBLESTONE);
+			case HUSK -> roll < 0.4F ? b(Blocks.SANDSTONE) : roll < 0.7F ? b(Blocks.CUT_SANDSTONE) : roll < 0.9F ? b(Blocks.SMOOTH_SANDSTONE) : b(Blocks.TERRACOTTA);
+			case STRAY -> roll < 0.3F ? b(Blocks.STONE) : roll < 0.6F ? b(Blocks.PACKED_ICE) : roll < 0.8F ? b(Blocks.POLISHED_DIORITE) : b(Blocks.COBBLESTONE);
+			case BOGGED -> roll < 0.4F ? b(Blocks.MUD_BRICKS) : roll < 0.65F ? b(Blocks.PACKED_MUD) : roll < 0.9F ? b(Blocks.MOSSY_COBBLESTONE) : b(Blocks.MOSSY_STONE_BRICKS);
+			case PIGLIN -> rock(roll);
+		};
+	}
+
+	/** The leader's hall walls: the oldest masonry, a tenth of it bone, by roll in [0, 1). */
+	public BlockState ancientRock(float roll) {
+		if (roll >= 0.9F) {
+			return b(Blocks.BONE_BLOCK);
+		}
+		float r = roll / 0.9F;
+		return switch (this) {
+			case SKELETON -> r < 0.5F ? b(Blocks.STONE_BRICKS) : r < 0.83F ? b(Blocks.CRACKED_STONE_BRICKS) : r < 0.89F ? b(Blocks.CHISELED_STONE_BRICKS) : b(Blocks.COBBLESTONE);
+			case ZOMBIE -> r < 0.45F ? b(Blocks.MOSSY_STONE_BRICKS) : r < 0.73F ? b(Blocks.TUFF_BRICKS) : r < 0.89F ? b(Blocks.CRACKED_STONE_BRICKS) : b(Blocks.CHISELED_TUFF_BRICKS);
+			case HUSK -> r < 0.5F ? b(Blocks.CUT_SANDSTONE) : r < 0.81F ? b(Blocks.SMOOTH_SANDSTONE) : b(Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE));
+			case STRAY -> r < 0.44F ? b(Blocks.PACKED_ICE) : r < 0.72F ? b(Blocks.STONE_BRICKS) : r < 0.89F ? b(Blocks.BLUE_ICE) : b(Blocks.POLISHED_DIORITE);
+			case BOGGED -> r < 0.5F ? b(Blocks.MUD_BRICKS) : r < 0.72F ? b(Blocks.MOSSY_STONE_BRICKS) : r < 0.89F ? b(Blocks.PACKED_MUD) : b(Blocks.MOSSY_COBBLESTONE);
+			case PIGLIN -> rock(r);
+		};
+	}
+
+	/** A band through the hall's walls two above its floor (husks: chiseled sandstone, a temple nod), or null. */
+	public @Nullable BlockState hallBand() {
+		return this == HUSK ? b(Blocks.CHISELED_SANDSTONE) : null;
+	}
+
+	/** The middle floor's or the hall's floor blocks, by roll in [0, 1). */
+	public BlockState deepFloor(float roll, boolean hall) {
+		if (hall) {
+			return switch (this) {
+				case SKELETON -> roll < 0.5F ? b(Blocks.POLISHED_ANDESITE) : roll < 0.8F ? b(Blocks.STONE_BRICKS) : b(Blocks.CRACKED_STONE_BRICKS);
+				case ZOMBIE -> roll < 0.4F ? b(Blocks.TUFF_BRICKS) : roll < 0.7F ? b(Blocks.POLISHED_TUFF) : b(Blocks.MOSSY_STONE_BRICKS);
+				case HUSK -> roll < 0.5F ? b(Blocks.SMOOTH_SANDSTONE) : roll < 0.8F ? b(Blocks.CUT_SANDSTONE) : b(Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE));
+				case STRAY -> roll < 0.4F ? b(Blocks.PACKED_ICE) : roll < 0.7F ? b(Blocks.STONE_BRICKS) : b(Blocks.POLISHED_DIORITE);
+				case BOGGED -> roll < 0.5F ? b(Blocks.MUD_BRICKS) : roll < 0.8F ? b(Blocks.PACKED_MUD) : b(Blocks.MOSSY_STONE_BRICKS);
+				case PIGLIN -> trodden(roll);
+			};
+		}
+		return switch (this) {
+			case SKELETON -> roll < 0.5F ? b(Blocks.COBBLESTONE) : roll < 0.75F ? b(Blocks.STONE) : b(Blocks.GRAVEL);
+			case ZOMBIE -> roll < 0.3F ? b(Blocks.ROOTED_DIRT) : roll < 0.6F ? b(Blocks.COARSE_DIRT) : b(Blocks.MOSSY_COBBLESTONE);
+			case HUSK -> roll < 0.5F ? b(Blocks.SMOOTH_SANDSTONE) : roll < 0.8F ? b(Blocks.SANDSTONE) : b(Blocks.SAND);
+			case STRAY -> roll < 0.4F ? b(Blocks.STONE) : roll < 0.7F ? b(Blocks.PACKED_ICE) : b(Blocks.SNOW_BLOCK);
+			case BOGGED -> roll < 0.5F ? b(Blocks.PACKED_MUD) : roll < 0.8F ? b(Blocks.MUD_BRICKS) : b(Blocks.COARSE_DIRT);
+			case PIGLIN -> trodden(roll);
+		};
+	}
+
+	/** The hall's dais slabs. */
+	public BlockState hallSlab() {
+		return switch (this) {
+			case SKELETON, STRAY, PIGLIN -> b(Blocks.STONE_BRICK_SLAB);
+			case ZOMBIE -> b(Blocks.TUFF_BRICK_SLAB);
+			case HUSK -> b(Blocks.CUT_SANDSTONE_SLAB);
+			case BOGGED -> b(Blocks.MUD_BRICK_SLAB);
+		};
+	}
+
+	/** Stairs of the tunnel down into the hall. */
+	public BlockState hallStairs() {
+		return switch (this) {
+			case SKELETON, STRAY, PIGLIN -> b(Blocks.STONE_BRICK_STAIRS);
+			case ZOMBIE -> b(Blocks.MOSSY_STONE_BRICK_STAIRS);
+			case HUSK -> b(Blocks.SMOOTH_SANDSTONE_STAIRS);
+			case BOGGED -> b(Blocks.MUD_BRICK_STAIRS);
+		};
+	}
+
+	/** Whether its lower rooms grow hanging roots from the ceiling. */
+	public boolean roots() {
+		return this == ZOMBIE || this == BOGGED;
+	}
+
+	/** A dungeon room's chest loot by its floor: 1 the room tier, 2 the hall tier, 3 the hoard ({@link CampTuning#HOARD_IN_EVERY_HALL}). */
+	public net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> floorLoot(int floor, boolean hall) {
+		if (floor >= 3 || floor >= 2 && hall && CampTuning.HOARD_IN_EVERY_HALL) {
+			return Camps.CAMP_HOARD_LOOT;
+		}
+		return floor == 2 ? Camps.CAMP_HALL_LOOT : Camps.CAMP_ROOM_LOOT;
+	}
+
 	/** The loot of the chest by the fire, and of the room's. */
 	public net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> loot(boolean room) {
 		if (this == PIGLIN) {

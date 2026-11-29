@@ -52,6 +52,9 @@ public final class CampRoster {
 			return mobs;
 		}
 		RandomSource random = level.getRandom();
+		if (site.planned > 0) {
+			return spawnPosted(level, site, kind, random);
+		}
 		int count = site.size.roster;
 		int ground = 0;
 		int tower = 0;
@@ -80,6 +83,114 @@ public final class CampRoster {
 		livestock(level, site, random);
 		io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins.seat(level, site); // the outpost's boss, off the roster
 		return mobs;
+	}
+
+	/**
+	 * A mini dungeon's roster (specs/monster-camps.md "Roster and AI"): the leader in the hall, guards posted per floor
+	 * ({@link CampTuning#posts}; a floor that wasn't built sends its guards to the deepest one that was, or to the
+	 * surface), and the surface members: archers on the towers first, the rest round the fire (by day in the surface
+	 * shade, then room 1).
+	 */
+	private static List<Mob> spawnPosted(ServerLevel level, CampSite site, CampKind kind, RandomSource random) {
+		List<Mob> mobs = new ArrayList<>();
+		int built = site.floors.size();
+		int[] planned = CampTuning.posts(site.size, site.planned);
+		int[] count = new int[4];
+		for (int f = 0; f < planned.length; f++) {
+			count[f == 0 ? 0 : Math.min(f, built)] += planned[f];
+		}
+		List<List<BlockPos>> rooms = new ArrayList<>();
+		for (CampSite.Floor floor : site.floors) {
+			rooms.add(roomSpots(level, floor, random));
+		}
+		BlockPos leaderAt = site.leader != null && built > 0 ? site.leader : groundSpot(level, site, 0);
+		Mob leader = one(level, site, kind, kind.mob(), leaderAt, random, true, false);
+		if (leader != null) {
+			CampPosts.post(leader, site, built);
+			mobs.add(leader);
+		}
+		for (int f = 1; f <= built; f++) {
+			List<BlockPos> spots = rooms.get(f - 1);
+			for (int i = 0; i < count[f]; i++) {
+				BlockPos at = spots.isEmpty() ? site.floors.get(f - 1).spot() : spots.get(i % spots.size());
+				Mob mob = one(level, site, kind, kind.mob(), at, random, false, false);
+				if (mob != null) {
+					CampPosts.post(mob, site, f);
+					mobs.add(mob);
+				}
+			}
+		}
+		List<BlockPos> shade = dayShade(level, site, rooms.isEmpty() ? List.of() : rooms.getFirst());
+		int tower = 0;
+		int ground = 1;
+		for (int i = 0; i < count[0]; i++) {
+			boolean lookout = kind.archers() && tower < site.towers.size();
+			BlockPos at;
+			if (lookout) {
+				at = site.towers.get(tower++);
+			} else if (shade != null) {
+				at = shade.isEmpty() ? groundSpot(level, site, ground++) : shade.get(Math.min(ground++ - 1, shade.size() - 1));
+			} else {
+				at = groundSpot(level, site, ground++);
+			}
+			Mob mob = one(level, site, kind, kind.mob(), at, random, false, lookout);
+			if (mob != null) {
+				if (lookout) {
+					mob.addTag(CampTuning.LOOKOUT_TAG);
+					mob.setHomeTo(at, 2); // the lookout stays up its tower
+				} else {
+					CampPosts.post(mob, site, 0);
+				}
+				mobs.add(mob);
+			}
+		}
+		site.spawned = true;
+		site.rearmed = false;
+		for (Mob mob : mobs) {
+			site.members.add(mob.getUUID());
+		}
+		livestock(level, site, random);
+		return mobs;
+	}
+
+	/** A room's standing cells (two free above, three where the room is that high), shuffled. */
+	private static List<BlockPos> roomSpots(ServerLevel level, CampSite.Floor floor, RandomSource random) {
+		List<BlockPos> spots = new ArrayList<>();
+		var box = floor.room();
+		int y = box.minY();
+		for (int x = box.minX(); x <= box.maxX(); x++) {
+			for (int z = box.minZ(); z <= box.maxZ(); z++) {
+				BlockPos at = new BlockPos(x, y, z);
+				if (level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP) && free(level, at) && free(level, at.above())) {
+					spots.add(at);
+				}
+			}
+		}
+		net.minecraft.util.Util.shuffle(spots, random);
+		return spots;
+	}
+
+	/** By day (burning kinds): the surface shade spots, then room 1's cells; null by night. */
+	private static @Nullable List<BlockPos> dayShade(ServerLevel level, CampSite site, List<BlockPos> room1) {
+		if (!CampShade.sunBurns(level, site.centre) || site.kind == CampKind.HUSK) {
+			return null;
+		}
+		List<BlockPos> out = new ArrayList<>();
+		for (BlockPos spot : site.shade) {
+			boolean below = false;
+			for (CampSite.Floor floor : site.floors) {
+				below |= floor.room().inflatedBy(1).isInside(spot);
+			}
+			if (below) {
+				continue;
+			}
+			BlockPos at = CampShade.resolve(level, spot);
+			if (at != null && !out.contains(at)) {
+				out.add(at);
+			}
+		}
+		out.addAll(room1);
+		return out;
 	}
 
 	/** Entity tag on an outpost's hoglins (not on its roster: they are livestock, not counted). */

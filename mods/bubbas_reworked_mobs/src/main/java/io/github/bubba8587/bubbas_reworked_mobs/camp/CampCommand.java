@@ -173,10 +173,30 @@ public final class CampCommand {
 		}
 	}
 
+	/** The live world's ground for a camp built by hand: heights from its heightmap, and solid rock under each lower room. */
+	public static CampDungeon.Ground liveGround(ServerLevel level) {
+		return new CampDungeon.Ground() {
+			@Override
+			public int minY() {
+				return level.getMinY();
+			}
+
+			@Override
+			public int top(int x, int z) {
+				return level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+			}
+
+			@Override
+			public boolean solid(int x, int y, int z) {
+				return level.getBlockState(new BlockPos(x, y, z)).isSolid();
+			}
+		};
+	}
+
 	/** Builds a camp centred on {@code at}'s column (on its ground) and registers it; returns its piece. */
 	public static CampPiece build(ServerLevel level, BlockPos at, CampKind kind, CampTuning.Size size, long seed) {
 		int ground = level.dimensionType().hasCeiling() ? at.getY() - 1 : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 1;
-		CampPiece piece = new CampPiece(seed, new BlockPos(at.getX(), ground, at.getZ()), kind, size);
+		CampPiece piece = new CampPiece(seed, new BlockPos(at.getX(), ground, at.getZ()), kind, size, liveGround(level));
 		ClippedBuild.buildNow(level, piece, at);
 		CampSites.register(level, piece);
 		return piece;
