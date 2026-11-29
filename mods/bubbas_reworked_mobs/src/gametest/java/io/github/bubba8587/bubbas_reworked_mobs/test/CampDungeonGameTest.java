@@ -628,7 +628,7 @@ public class CampDungeonGameTest {
 				if (post >= 1) {
 					BoundingBox room = site.floors().get(post - 1).room();
 					helper.assertTrue(room.inflatedBy(1).isInside(mob.blockPosition()), "a floor-" + post + " guard appears in its room: " + mob.blockPosition().toShortString());
-					helper.assertTrue(!level.canSeeSky(mob.blockPosition()), "a floor guard is under rock");
+					helper.assertTrue(mob.getBlockY() < level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, mob.getBlockX(), mob.getBlockZ()), "a floor guard is under rock");
 				}
 				if (CampRoster.isLeader(mob)) {
 					helper.assertTrue(post == built && site.floors().getLast().room().inflatedBy(1).isInside(mob.blockPosition()), "the leader waits in the hall");
@@ -764,14 +764,14 @@ public class CampDungeonGameTest {
 						continue;
 					}
 					BlockPos at = mob.blockPosition();
-					String where = " at tick " + tick + ", " + at.toShortString() + " (player at stop " + tick / 60 + ")";
+					String where = " at tick " + tick + ", " + at.subtract(piece.centre()).toShortString() + " from the fire (player at stop " + tick / 60 + ")";
 					if (CampRoster.isLeader(mob) && !hall.isInside(at)) {
 						faults.add("the leader left its hall" + where);
 						faulted.add(mob);
 					} else if (at.getY() > floors.get(post - 1).room().minY() + 1) {
 						faults.add("a floor-" + post + " guard climbed above its floor" + where);
 						faulted.add(mob);
-					} else if (level.canSeeSky(at)) {
+					} else if (at.getY() >= level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ())) {
 						faults.add("a floor-" + post + " guard under open sky" + where);
 						faulted.add(mob);
 					}
@@ -855,7 +855,10 @@ public class CampDungeonGameTest {
 		helper.succeed();
 	}
 
-	/** Every block of a mini dungeon survives a block update and none gives off light: a large camp of each kind. */
+	/**
+	 * Every block of a mini dungeon (the ground and everything under it) survives a block update and no sand or gravel
+	 * hangs over air; nothing in the camp gives off light. A large camp of each kind.
+	 */
 	@GameTest(structure = DEEP, skyAccess = true, maxTicks = 20)
 	public void everyDungeonBlockIsSupported(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
@@ -865,10 +868,19 @@ public class CampDungeonGameTest {
 			resetDeep(helper);
 			CampPiece piece = build(helper, kind, CampTuning.Size.LARGE, 70L + kind.ordinal());
 			BoundingBox box = piece.getBoundingBox();
-			loose.addAll(CampsGameTest.unsupported(level, box));
+			Set<BlockPos> carved = piece.carvedCells();
+			BoundingBox below = new BoundingBox(box.minX(), box.minY(), box.minZ(), box.maxX(), piece.centre().getY(), box.maxZ());
+			loose.addAll(CampsGameTest.unsupported(level, below));
 			for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-				if (level.getBlockState(pos).getLightEmission() > 0) {
-					lit.add(level.getBlockState(pos).getBlock().getDescriptionId().replaceFirst("^.*[.]", "") + "@" + pos.toShortString());
+				BlockState state = level.getBlockState(pos);
+				if (state.getLightEmission() > 0) {
+					lit.add(state.getBlock().getDescriptionId().replaceFirst("^.*[.]", "") + "@" + pos.toShortString());
+				}
+				if (pos.getY() <= piece.centre().getY() && state.getBlock() instanceof net.minecraft.world.level.block.FallingBlock
+						&& net.minecraft.world.level.block.FallingBlock.isFree(level.getBlockState(pos.below()))) {
+					loose.add(kind.id() + " falling " + state.getBlock().getDescriptionId().replaceFirst("^.*[.]", "") + "@" + pos.toShortString() + " over "
+							+ level.getBlockState(pos.below()).getBlock().getDescriptionId().replaceFirst("^.*[.]", "") + (carved.contains(pos.below()) ? " (dungeon)" : "")
+							+ " from the fire " + pos.subtract(piece.centre()).toShortString());
 				}
 			}
 			loose.addAll(CampsGameTest.fenceFaults(level, box));

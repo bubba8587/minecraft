@@ -11,13 +11,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Camp floor guards and leaders: cells of their own up tunnel above their feet are blocked (camp/CampPosts). */
+/** Camp floor guards and leaders: their own up tunnel is blocked for their paths (camp/CampPosts). */
 @Mixin(WalkNodeEvaluator.class)
 abstract class CampGuardClimbMixin {
 	@Inject(method = "getPathTypeOfMob", at = @At("HEAD"), cancellable = true)
 	private void brm$guardsNeverClimb(PathfindingContext context, int x, int y, int z, Mob mob, CallbackInfoReturnable<PathType> cir) {
 		CampPosts.Area area = ((CampPosts.Holder) mob).brm$area();
-		if (area != null && area.blocksClimb(x, y, z, mob.getBlockY())) {
+		if (area != null && area.blocksClimb(x, y, z, mob.blockPosition())) {
 			cir.setReturnValue(PathType.BLOCKED);
 		}
 	}

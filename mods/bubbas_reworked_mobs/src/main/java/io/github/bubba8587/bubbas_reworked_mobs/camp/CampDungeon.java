@@ -689,12 +689,12 @@ public final class CampDungeon {
 
 	// --- building ---------------------------------------------------------------------------------
 
-	/** Every carved (air) cell of the dungeon and its tunnels, with the floor it belongs to; built once per piece. */
+	/** Every carved (air) cell of the dungeon and its tunnels, with the floor it belongs to (0: the surface tunnel); built once per piece. */
 	static Long2IntOpenHashMap carved(Layout layout, List<BlockPos> surfaceAir) {
 		Long2IntOpenHashMap out = new Long2IntOpenHashMap();
 		out.defaultReturnValue(-1);
 		for (BlockPos p : surfaceAir) {
-			out.put(p.asLong(), 1);
+			out.put(p.asLong(), 0);
 		}
 		for (Room r : layout.rooms) {
 			for (int x = r.minX; x <= r.maxX; x++) {
@@ -852,8 +852,8 @@ public final class CampDungeon {
 			int y = BlockPos.getY(pos);
 			int z = BlockPos.getZ(pos);
 			int s = CampTuning.LAVA_SEAL;
-			if (y > sealTop || !b.inside(x - s, y, z - s) && !b.inside(x + s, y, z + s) && !b.inside(x - s, y, z + s) && !b.inside(x + s, y, z - s)) {
-				continue; // above the ground, or too far from this chunk
+			if (y > sealTop && e.getIntValue() == 0 || !b.inside(x - s, y, z - s) && !b.inside(x + s, y, z + s) && !b.inside(x - s, y, z + s) && !b.inside(x + s, y, z - s)) {
+				continue; // the surface tunnel's open top, or too far from this chunk
 			}
 			Room room = room(layout, e.getIntValue());
 			boolean boundary = false;

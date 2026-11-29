@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  * Camp members' posts (specs/monster-camps.md "Camps become mini dungeons"): a member is posted to the surface or to
  * one floor. Its walk area is its room, everything below and the tunnels between (surface members: the clearing and
  * every floor); its sight area adds its own up tunnel. The mob's vanilla home answers with these areas
- * (mixin/CampMemberMixin), and a floor guard's path treats its own up tunnel's rising cells as blocked.
+ * (mixin/CampMemberMixin), and a floor guard's path treats its own up tunnel as blocked.
  */
 public final class CampPosts {
 	private CampPosts() {
@@ -80,13 +80,17 @@ public final class CampPosts {
 			return inSphere(pos) || in(sight, pos);
 		}
 
-		/** A cell of its own up tunnel above its feet: blocked for its paths. */
-		public boolean blocksClimb(int x, int y, int z, int feetY) {
-			if (y <= feetY || upTunnel.isEmpty()) {
+		/** A cell of its own up tunnel its paths treat as blocked: any above its feet, and the doorway from outside the tunnel. */
+		public boolean blocksClimb(int x, int y, int z, BlockPos feet) {
+			if (y < feet.getY() || upTunnel.isEmpty() || !in(upTunnel, x, y, z)) {
 				return false;
 			}
-			for (BoundingBox box : upTunnel) {
-				if (box.isInside(x, y, z)) {
+			return y > feet.getY() || !in(upTunnel, feet.getX(), feet.getY(), feet.getZ());
+		}
+
+		private static boolean in(List<BoundingBox> boxes, int x, int y, int z) {
+			for (int i = 0; i < boxes.size(); i++) {
+				if (boxes.get(i).isInside(x, y, z)) {
 					return true;
 				}
 			}
