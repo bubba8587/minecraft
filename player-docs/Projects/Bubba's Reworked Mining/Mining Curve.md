@@ -11,11 +11,11 @@ The **mining curve** is how fast each tool tier mines and how quickly it wears o
 
 | Tool | Speed on stone | Wear per stone block | Speed on deepslate | Wear per deepslate block |
 |---|---|---|---|---|
-| Wood | about 3x slower than vanilla | 2 | breaks slowly and drops nothing | 3 |
+| Wood | about 3x slower than vanilla | 2 | twice vanilla's time, drops nothing (see below) | 3 |
 | Stone | about 1.5x slower | 1 | about 8x slower | 3 |
 | Copper | as vanilla | 1 | about 2.5x slower | 4 |
 | Iron | as vanilla | 1 | about 2.5x slower | 3 |
-| Gold | about 1.5x slower | 1 | breaks slowly and drops nothing | 3 |
+| Gold | about 1.5x slower | 1 | twice vanilla's time, drops nothing (see below) | 3 |
 | Diamond | as vanilla | 1 | as vanilla | 1 |
 | Netherite | 1.2x faster | 1 | 1.2x faster | 1 |
 
@@ -24,6 +24,12 @@ The **mining curve** is how fast each tool tier mines and how quickly it wears o
 - "Stone" here means stone, cobblestone, mossy cobblestone, granite, diorite, andesite, tuff, their infested versions and the stone ores.
 - "Deepslate" means deepslate, cobbled deepslate, infested deepslate and the deepslate ores.
 - Bricks, polished and other crafted versions follow the gentler curve below.
+
+## Pickaxes too weak for a block
+
+- A pickaxe too weak for a block (copper on gold or diamond ore, stone on diamond ore, wood or gold on deepslate) still breaks it, but **twice as slowly as in vanilla**, and the block drops nothing. A copper pickaxe on a gold block takes about 6 seconds.
+- While you hold it on that block, the pick **skips off with a high metallic tink and a few sparks** where you're hitting: first after a moment, then once a second. Bare hands and non-tools don't make it.
+- Efficiency, Haste and mining-speed gems still speed it up.
 
 ## Other tools and blocks
 
