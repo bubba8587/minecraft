@@ -238,7 +238,7 @@ public class CreeperGameTest {
 	 * watching them; a second isn't placed while it's near. Vanilla's random creeper spawns are blocked.
 	 */
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_spawn", structure = FIELD, maxTicks = 200)
-	public void oneWatcherSpawnsBehindCoverOutOfView(GameTestHelper helper) {
+	public void watcherSpawnsBehindCoverOutOfViewAndSpacedOut(GameTestHelper helper) {
 		forceNight(helper);
 		for (int x = 2; x <= 22; x += 3) {
 			for (int y = 1; y <= 3; y++) {
@@ -269,8 +269,14 @@ public class CreeperGameTest {
 			helper.assertTrue(distance >= CreeperTuning.SPAWN_MIN_DISTANCE - 1.5 && distance <= CreeperTuning.SPAWN_MAX_DISTANCE + 1.5, "distance " + distance);
 			helper.assertTrue(mind(creeper).watched() == player, "it should be watching its player");
 			helper.assertTrue(io.github.bubba8587.bubbas_reworked_mobs.creeper.WatcherSpawning.watchersOf(level, player) == 1, "one watcher");
-			helper.assertTrue(io.github.bubba8587.bubbas_reworked_mobs.creeper.WatcherSpawning.watchersOf(level, player) >= CreeperTuning.WATCHERS_PER_PLAYER,
-					"the per-player limit is reached");
+			for (int i = 0; i < 20; i++) {
+				Creeper second = io.github.bubba8587.bubbas_reworked_mobs.creeper.WatcherSpawning.trySpawnFor(level, player);
+				if (second != null) {
+					second.discard();
+					helper.fail("a second watcher spawned " + Math.sqrt(second.distanceToSqr(creeper)) + " blocks from the first (spacing "
+							+ CreeperTuning.WATCHER_SPACING + ")");
+				}
+			}
 			creeper.discard();
 			TestPlayers.remove(helper, player);
 			helper.succeed();

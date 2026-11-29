@@ -6,7 +6,7 @@
 > | | |
 > |---|---|
 > | **Behavior** | Watches, explodes when startled |
-> | **Spawning** | One watcher per player at night |
+> | **Spawning** | Watchers at night, never within 48 blocks of each other |
 > | **Skins** | One per biome, kept for life |
 > | **Charged creepers** | Unchanged |
 
@@ -18,7 +18,7 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
 ## Spawning
 
 - Creepers do not spawn randomly.
-- At night, each player has one creeper of their own somewhere nearby:
+- At night, watching creepers appear near players, spaced at least 48 blocks apart. A player who stays put has one nearby; one who travels keeps meeting new ones:
   - It appears 15 to 21 blocks away, behind cover and out of the player's view, and watches them.
   - A player who turns around quickly can catch it half behind a tree or a wall, looking at them.
 - Creepers from spawners and trial spawners are ordinary creepers: they hunt players and explode next to them.

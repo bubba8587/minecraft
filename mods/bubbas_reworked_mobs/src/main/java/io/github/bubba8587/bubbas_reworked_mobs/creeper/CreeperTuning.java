@@ -180,9 +180,7 @@ public final class CreeperTuning {
 	/** A sneaking player closer than this and getting closer makes it back behind cover. */
 	public static final double SNEAK_NOTICE_RANGE = 18.0;
 
-	// --- spawning (owner: vanilla's random creeper spawns off; one watcher per player at night) -------
-	/** At most this many mod-natural watcher creepers per player (owner: per player). */
-	public static final int WATCHERS_PER_PLAYER = 1;
+	// --- spawning (owner: vanilla's random creeper spawns off; watchers at night, spaced apart) -------
 	/** Ticks between spawn attempts per player. */
 	public static final int SPAWN_INTERVAL = 200;
 	/** Random spots tried per attempt. */
@@ -192,8 +190,8 @@ public final class CreeperTuning {
 	public static final double SPAWN_MAX_DISTANCE = 21.0;
 	/** It spawns outside this half-angle of the player's view (degrees), so never on screen. */
 	public static final double SPAWN_OUTSIDE_VIEW_HALF_ANGLE = 70.0;
-	/** A player's watcher this far away no longer counts as theirs (a new one may come). */
-	public static final double WATCHER_RELEASE_DISTANCE = 48.0;
+	/** No watcher spawns within this many blocks (horizontal) of another one. */
+	public static final double WATCHER_SPACING = 48.0;
 
 	private CreeperTuning() {
 	}

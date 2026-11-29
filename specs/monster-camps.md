@@ -190,6 +190,17 @@ Mobs had trouble climbing the stair tunnel out of the lower room. Reproduced wit
 - **The way out on uneven land:** past the top step the ground is cut or filled flush with it for 3 cells (`MOUTH_LEVEL`), then may rise at most a block a cell over the next 6 (`MOUTH_SLOPE`) back up to the land. Only earth is cut, and never under something built; the camp's own weeds there are cleared.
 - Small camps whose banner found no spot in 16 tries now try 48 more a block further out (a camp must always have a banner).
 
+## Planned: camps become mini dungeons (owner, 2026-11-29; not built)
+
+Owner playtest: camps are too easy to clear, especially by day: the whole roster is underground, the banners are up top, and a player can stand at the top of the stairs, block them off, and take the banners. The fix:
+
+- **Underground rooms by size (owner):** small 2, medium 2-3, large 3, going down by stair tunnels, one floor below the next (they replace today's single room).
+- **A banner in each room (owner)**, counted with the surface banners, so disarming a camp means going all the way down.
+- **The leader waits in the bottom room (owner)** and tries to stay there, day and night. Other members are guarded in the rooms but aren't tied to them (owner: "only the leader necessarily tries to stay in its room").
+- **Treasure in each room, better as you go down (owner)**; don't overdo the top end (Chest tiers). Today's room chest becomes the top room's.
+- **Sun AI more like vanilla (owner):** camp mobs avoid the sun only when they aren't fighting. Found 2026-11-29: camp zombies are given vanilla's `RestrictSunGoal` (`CampMemberMixin`), and skeletons have it already. While it is running, the navigation's `setAvoidSun(true)` trims every path at its first sunlit node, *even while chasing a target*. The stair tunnel is open to the sky from its first step (Room stairs fix), so by day a mob chasing the player up the tunnel stops at the bottom step and gets hit. Vanilla zombies don't avoid the sun at all; vanilla skeletons do it the same way, fight or no fight. Plan: camp members get a `RestrictSunGoal` that only runs while they have no target (skeletons' vanilla one swapped out), so they shelter when idle and chase into the sun and burn when fighting. `FleeSunGoal` stays for skeletons (it only runs while they're burning).
+- Open (for the builder to propose to the owner): room sizes and the depth between floors, how many guards per room, and the chest tier per floor. Nether outposts are unchanged unless the owner asks.
+
 ## Pillager outposts become camps too (owner)
 <a id="pillager-outposts-become-camps-too-owner"></a>
 

@@ -2,6 +2,7 @@
 package io.github.bubba8587.bubbas_reworked_mobs.creeper;
 
 import io.github.bubba8587.bubbas_reworked_mobs.world.NaturalSpawns;
+import java.util.List;
 import java.util.UUID;
 
 import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
@@ -59,8 +60,7 @@ public final class WatcherSpawning {
 			return;
 		}
 		for (ServerPlayer player : level.players()) {
-			if (!player.isSpectator() && !(CreeperTuning.IGNORE_CREATIVE_PLAYERS && player.isCreative())
-					&& watchersOf(level, player) < CreeperTuning.WATCHERS_PER_PLAYER) {
+			if (!player.isSpectator() && !(CreeperTuning.IGNORE_CREATIVE_PLAYERS && player.isCreative())) {
 				trySpawnFor(level, player);
 			}
 		}
@@ -69,8 +69,14 @@ public final class WatcherSpawning {
 	/** This player's mod-natural creepers still near them. */
 	public static int watchersOf(ServerLevel level, ServerPlayer player) {
 		UUID id = player.getUUID();
-		return level.getEntitiesOfClass(Creeper.class, player.getBoundingBox().inflate(CreeperTuning.WATCHER_RELEASE_DISTANCE),
+		return level.getEntitiesOfClass(Creeper.class, player.getBoundingBox().inflate(CreeperTuning.WATCHER_SPACING),
 				c -> c.isAlive() && id.equals(c.getAttached(WATCHER_FOR))).size();
+	}
+
+	/** Mod-natural watchers (anyone's) that could sit within spacing of a spawn spot around this player. */
+	private static List<Creeper> watchersAround(ServerLevel level, ServerPlayer player) {
+		return level.getEntitiesOfClass(Creeper.class, player.getBoundingBox().inflate(CreeperTuning.SPAWN_MAX_DISTANCE + CreeperTuning.WATCHER_SPACING),
+				c -> c.isAlive() && c.hasAttached(WATCHER_FOR));
 	}
 
 	/** Tries to place one watcher for {@code player}; the creeper, or null when no spot worked this time. */
@@ -78,6 +84,8 @@ public final class WatcherSpawning {
 		RandomSource random = level.getRandom();
 		Vec3 eye = player.getEyePosition();
 		float lookYaw = player.getYHeadRot();
+		List<Creeper> others = watchersAround(level, player);
+		double spacingSq = CreeperTuning.WATCHER_SPACING * CreeperTuning.WATCHER_SPACING;
 		for (int i = 0; i < CreeperTuning.SPAWN_TRIES; i++) {
 			// Anywhere outside the player's view cone, at a watching distance.
 			double off = CreeperTuning.SPAWN_OUTSIDE_VIEW_HALF_ANGLE + random.nextDouble() * (180.0 - CreeperTuning.SPAWN_OUTSIDE_VIEW_HALF_ANGLE);
@@ -86,6 +94,9 @@ public final class WatcherSpawning {
 			// Minecraft's yaw: 0 faces +Z (south), 90 faces -X.
 			int x = Mth.floor(player.getX() - Math.sin(yaw) * distance);
 			int z = Mth.floor(player.getZ() + Math.cos(yaw) * distance);
+			if (others.stream().anyMatch(c -> c.distanceToSqr(x + 0.5, c.getY(), z + 0.5) < spacingSq)) {
+				continue;
+			}
 			BlockPos cell = spawnCell(level, x, player.getBlockY(), z, random);
 			if (cell == null) {
 				continue;

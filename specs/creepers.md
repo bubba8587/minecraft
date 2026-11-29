@@ -26,7 +26,7 @@ A creeper is a **nervous watcher**, not a hunter:
 - **Direction for the whole mobs mod:** almost no random spawning. Mobs come from deliberate placement (sleepers, structures, camps), not vanilla's random spawns.
 - **Creepers:** vanilla's random natural creeper spawns are off. The mod spawns its own "natural" creepers at night:
   - **behind cover, just outside the player's view**, at a watching distance;
-  - **at most one at a time per player** (owner: each player gets their own watcher).
+  - **as many as needed, spaced apart** (owner, 2026-11-29: was one per player): a new watcher never spawns within 48 blocks of another, so a player travelling at night keeps meeting new ones peeking at them, and one standing still keeps one.
   - At any point at night the player could turn around fast and see one, half behind a tree in the distance, looking at them.
   - Creepers from spawners, structures and commands are unaffected.
 - **Peekaboo:** a half-hidden creeper that the player looks at moves about **95 % behind its cover** until they look away, then eases back out and keeps watching.
@@ -113,12 +113,13 @@ Charged creepers keep vanilla's suicide-bomber behavior.
 
 **Spawning (owner).**
 - Vanilla's random natural creeper spawns are blocked (`SpawnStateMixin`, the same hook as the monster cap cut). Creepers from a structure's own spawn list, spawners, trial spawners, eggs and commands are untouched.
-- Instead each player gets **one** "natural" watcher (owner's answer):
-  - every 10 s at night (`isDarkOutside`), for each player (not spectators) with no watcher of their own within 48 blocks;
+- Instead the mod spawns "natural" watchers, **spaced apart** (owner, 2026-11-29; was one per player, which a following watcher kept the player at, so travellers rarely met a new one):
+  - every 10 s at night (`isDarkOutside`), a try for each player (not spectators);
+  - no spot within `WATCHER_SPACING` (48) blocks of any other mod-natural watcher (anyone's, horizontal). Spawn spots are 15-21 blocks out, so two around one standing player are at most 42 apart: a still player keeps one, and a moving one gets a new one once they've left theirs about 30 blocks behind;
   - up to 16 random tries for a spot 15-21 blocks away and outside 70 degrees of where they're looking;
   - the spot must pass vanilla's own rules (the biome's natural monster list includes creepers, the creeper's spawn placement, the light/darkness rule) and be a peek spot from the player's eyes whose hidden place is out of their sight.
   - It spawns there hidden, already watching the player, then eases out to half-hidden. A player who turns round fast can catch it half behind the tree; it ducks back when looked at.
-- A watcher remembers whose it is (persistent attachment `bubbas_reworked_mobs:watcher_for`), so reloads keep the one-per-player count. One more than 48 blocks from its player no longer counts as theirs. Watchers despawn like any vanilla creeper (not persistent).
+- A watcher remembers whose it is (persistent attachment `bubbas_reworked_mobs:watcher_for`), which also marks it as mod-natural for the spacing rule (and for leaving by day). Watchers despawn like any vanilla creeper (not persistent).
 - *Leaving by day:* `CreeperMind.tickLeaving` runs once a second, only for creepers with the `watcher_for` attachment, only while `Level.isBrightOutside()` (dark again resets it). Spawner, structure, egg and command creepers never leave.
   - A random countdown of 200-3000 ticks (10 s to 2.5 min), ticking down 2x while its player hasn't looked toward it (peekaboo cone) for 600 ticks; then it is leaving.
   - The goal's LEAVE plan picks a peek spot (3-23 blocks, best distance + 7) whose hidden place is out of the player's sight and sits hidden there; none found: it walks away 16 blocks at a time.
@@ -135,7 +136,7 @@ Charged creepers keep vanilla's suicide-bomber behavior.
 - Creeping closer: a try every 5-8 s, up to 4 path searches and 7 rays each. Flee and leave searches run once when those start.
 - Leaving: up to 3 rays per nearby player once a second, only while leaving.
 - Pillars: one 13 x 13 column scan (a few block lookups each) per try, at most every 30 s (5 min after a build); during a job, one path per walk.
-- Spawner: every 10 s per player without a watcher, at most 16 column probes and a few raycasts.
+- Spawner: every 10 s per player, one entity lookup for nearby watchers, at most 16 column probes and a few raycasts.
 
 ## Numbers (all in `CreeperTuning`; builder's starting values, owner to playtest)
 
@@ -164,7 +165,7 @@ Charged creepers keep vanilla's suicide-bomber behavior.
 | Peekaboo look cone | 25 degrees round any of 5 body points |
 | Slide speed | 0.08 blocks a tick |
 | Sneak notice | 18 blocks |
-| Watcher spawning | 1 per player, every 10 s at night, 15-21 blocks, outside 70 degrees of view, released beyond 48 blocks |
+| Watcher spawning | every 10 s per player at night, 15-21 blocks, outside 70 degrees of view, never within 48 blocks of another watcher |
 
 ## Builder's choices (the owner may change these)
 
@@ -263,7 +264,7 @@ The creeper grove (`specs/testworld.md`, Layout).
   - `chargedCreeperStaysVanilla`;
   - `nearMissesStartle` (a snowball 1 block off counts, one 7.5 off doesn't);
   - `hidesWhenLookedAt` (behind a wall it walks to a half-hidden spot with its eyes in view; peekaboo: hidden when looked at, half out again when looked away);
-  - `oneWatcherSpawnsBehindCoverOutOfView` (spawns out of sight, outside the view cone, 15-21 blocks away, watching; one per player; vanilla random spawns blocked). It failed once in about 12 runs early on and never again (maxTicks 200); watch it;
+  - `watcherSpawnsBehindCoverOutOfViewAndSpacedOut` (spawns out of sight, outside the view cone, 15-21 blocks away, watching; no second one within 48 blocks of it in 20 tries; vanilla random spawns blocked). It failed once in about 12 runs early on and never again (maxTicks 200); watch it;
   - `creepsToCloserCoverWhenUnseen` (far wall spot first, over 14 blocks, then a spot 3+ blocks closer, never closer than 3);
   - `runsToFartherCoverWhenApproached` (player walks at it for 24 ticks; it notices; meter stays 0; it reaches a spot 3+ blocks farther);
   - `approachThroughSolidWallGoesUnnoticed` (stone wall between: no reaction; fails with the sight check off) and `approachThroughGlassIsNoticed`;
