@@ -29,6 +29,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class CreeperMind {
 	private float meter;
+	/** Game time it was last running from a player. */
+	private long chasedAt = Long.MIN_VALUE / 2;
 	private boolean fusing;
 	private boolean hitDuringFuse;
 	private @Nullable LivingEntity watched;
@@ -162,6 +164,15 @@ public final class CreeperMind {
 		}
 	}
 
+	/** Running from {@code by} this tick: the meter climbs toward CHASE_CAP and doesn't drain. */
+	public void chased(LivingEntity by, long gameTime) {
+		chasedAt = gameTime;
+		if (!fusing && meter < CreeperTuning.CHASE_CAP) {
+			startler = by;
+			meter = Math.min(CreeperTuning.CHASE_CAP, meter + CreeperTuning.CHASE_POINTS_PER_TICK);
+		}
+	}
+
 	/** The hiss is called off: the meter drops to DEFUSED_METER and vanilla's swell runs back down. */
 	public void defuse(Creeper creeper) {
 		fusing = false;
@@ -183,7 +194,7 @@ public final class CreeperMind {
 			lastPositions.clear();
 			return;
 		}
-		if (!fusing) {
+		if (!fusing && time - chasedAt > CreeperTuning.CHASE_GRACE_TICKS) {
 			meter = Math.max(0.0F, meter - CreeperTuning.METER_DECAY_PER_TICK);
 		}
 		if (startler != null && (!startler.isAlive() || startler.distanceToSqr(creeper) > CreeperTuning.WATCH_RANGE * CreeperTuning.WATCH_RANGE)) {

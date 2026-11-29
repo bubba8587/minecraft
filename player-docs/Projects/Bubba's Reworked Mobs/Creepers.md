@@ -60,14 +60,15 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
 
 ### Startling
 
-- Being startled fills a meter that empties again over a few seconds.
+- Being startled fills a meter that empties again over several seconds.
 - The game rule `bubbas_reworked_mobs:show_meters` shows the meter as a red bar above the creeper.
 - Things that startle it:
-  - being attacked: one hit calms down in a few seconds; three quick hits set it off;
+  - being attacked: one hit calms down in about 8 seconds; three hits set it off;
+  - being chased: walking at it sends it running, and running from you makes it jumpy (never enough to set it off on its own, but chase it and land one hit, and it hisses);
   - anything moving faster than a walk within about 6 blocks: sprinting, riding, gliding, running or panicking mobs and animals, being knocked back toward it;
   - projectiles flying close past it, even when they miss.
 - Falls, fire and cactus do not startle it.
-- Walking calmly near a creeper is safe.
+- Walking calmly near a creeper is safe, as long as you don't walk at it. Sneaking up on it keeps it calm.
 
 ### Hissing
 

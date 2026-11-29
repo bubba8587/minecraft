@@ -123,6 +123,9 @@ public final class CreeperWatchGoal extends Goal {
 		if (mind.leaving() && plan != Plan.LEAVE && plan != Plan.FLEE) {
 			startLeaving(mind, target);
 		}
+		if (plan == Plan.FLEE && (mind.spot == null || !mind.spotReached)) {
+			mind.chased(target, creeper.level().getGameTime());
+		}
 		if (ticks % (CreeperTuning.APPROACH_WINDOW / 2) == 0) {
 			noticeApproach(mind, target, distance);
 		}

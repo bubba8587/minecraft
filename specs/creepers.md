@@ -19,7 +19,8 @@ A creeper is a **nervous watcher**, not a hunter:
 - Things that **attack it** or **move quickly near it** startle it. Startles fill an **explosion meter**; a full meter means it explodes.
 - **One attack** fills it partway, and it **calms down** from that. **Repeated attacks** keep building it until it blows.
 - **Repeated speed** near it (sprinting, fast movement) builds the meter the same way.
-- So a player can approach a creeper calmly; rushing it, sprinting around it or hitting it repeatedly sets it off.
+- **Being chased (owner, 2026-11-29):** a creeper running from a player fills the meter a bit, up to a limit: never enough to explode alone, but chasing plus one hit sets it off.
+- So a player can approach a creeper calmly (sneaking); chasing it, rushing it, sprinting around it or hitting it repeatedly sets it off.
 
 ## Spawning (owner)
 
@@ -60,7 +61,8 @@ Charged creepers keep vanilla's suicide-bomber behavior.
 - Every 4 ticks (phase spread by entity id): one box query of 24 blocks (`WATCH_RANGE`) for living things. Speed = distance moved since the last scan / 4 (horizontal, plus vertical at half weight).
 - Every 2 ticks: a box query of 8 blocks for moving projectiles.
 - *Watching:* moving things (>= 0.03 blocks/tick) in its 120-degree field of view and in line of sight catch its eye; players first (nearest), else the nearest other mob. A player is watched while within 24 blocks, whatever they do (C2); anything else for 15 s, then it may pick something new. Never other creepers, spectators or invisible things.
-- *Startle meter:* 0-100, drains 0.5 a tick (10/s) when nothing startles it; frozen while hissing.
+- *Startle meter:* 0-100, drains 0.25 a tick (5/s; owner 2026-11-29, was 10/s) when nothing startles it; frozen while hissing.
+  - Running from a player (`CreeperWatchGoal` FLEE while its flee spot isn't reached, or backing away with no spot): `CreeperMind.chased` adds 1 a tick up to `CHASE_CAP` (60) and the meter doesn't drain (nor for `CHASE_GRACE_TICKS`, 2, after). The chaser becomes the startler (the fuse target). So a chase alone never lights it, and one hit (+40) during or within about 8 s after does. A sneaking approach (HIDE) doesn't count. No visible tell below full (owner, 2026-11-29: no).
   - An attack (any damage with an attacking entity: hits, arrows, thrown things): +40 (Fabric `ServerLivingEntityEvents.AFTER_DAMAGE`). Falls, cactus and fire don't startle it (vanilla's own fall-swell still shows).
   - Anything living moving faster than 0.24 blocks/tick within 6 blocks and in line of sight (field of view not needed): +8 per scan, per mover. Covers sprinting, gliding, riding, panicking or hopping animals, running mobs and being knocked back (B18, one rule). A rider counts through its mount, once.
   - A projectile whose path passes within 2 blocks of its middle: +25, once per projectile (near-misses, C4).
@@ -142,8 +144,9 @@ Charged creepers keep vanilla's suicide-bomber behavior.
 
 | | Value |
 |---|---|
-| Meter full / decay | 100 / 0.5 a tick (10/s) |
-| One attack | +40 (three sword hits 0.6 s apart set it off; one or two calm in ~4 s) |
+| Meter full / decay | 100 / 0.25 a tick (5/s) |
+| Being chased | +1 a tick while running from a player, up to 60, no drain meanwhile |
+| One attack | +40 (three hits set it off; one calms in ~8 s; one hit after a chase sets it off) |
 | Fast movement | faster than 0.24 blocks/tick (walk 0.216, sprint 0.28) within 6 blocks, +8 per 4-tick scan per mover (sprinting circles set it off in ~3.3 s) |
 | Near-miss | path within 2 blocks, +25 once per projectile (four snowballs) |
 | After defusing | meter 60 |
@@ -258,7 +261,8 @@ The creeper grove (`specs/testworld.md`, Layout).
 - **Core** (every build, `ReworkedMobsCoreGameTest`): `creeperSprintingNearbyStartlesWalkingDoesNot`.
 - **Core** (`ReworkedMobsCoreGameTest`): `biomeCreepersKeepTheirSkins`: creepers spawned after `fillbiome` to birch forest, desert and nether wastes get birch, sand and vanilla, and keep them after a save/load round trip.
 - **`CreeperGameTest`** (milestone):
-  - `hitsFillTheMeterAndItDrains`;
+  - `hitsFillTheMeterAndItDrains` (one hit still lingers after 5 s, gone by ~8 s; three hits light it);
+  - `chasedThenHitOnceLightsIt` (80 ticks of `chased` reach the cap without lighting it; one hit then does);
   - `fullMeterHissesAndDefuses` (sneak, then backing out of range; then a hit during the hiss means sneaking no longer saves the player);
   - `blindedCreeperIgnoresMotion`;
   - `chargedCreeperStaysVanilla`;
@@ -266,7 +270,7 @@ The creeper grove (`specs/testworld.md`, Layout).
   - `hidesWhenLookedAt` (behind a wall it walks to a half-hidden spot with its eyes in view; peekaboo: hidden when looked at, half out again when looked away);
   - `watcherSpawnsBehindCoverOutOfViewAndSpacedOut` (spawns out of sight, outside the view cone, 15-21 blocks away, watching; no second one within 48 blocks of it in 20 tries; vanilla random spawns blocked). It failed once in about 12 runs early on and never again (maxTicks 200); watch it;
   - `creepsToCloserCoverWhenUnseen` (far wall spot first, over 14 blocks, then a spot 3+ blocks closer, never closer than 3);
-  - `runsToFartherCoverWhenApproached` (player walks at it for 24 ticks; it notices; meter stays 0; it reaches a spot 3+ blocks farther);
+  - `runsToFartherCoverWhenApproached` (player walks at it for 24 ticks; it notices; the meter never passes the chase cap or lights; it reaches a spot 3+ blocks farther, jumpy (meter above 0));
   - `approachThroughSolidWallGoesUnnoticed` (stone wall between: no reaction; fails with the sight check off) and `approachThroughGlassIsNoticed`;
   - client part `pillarmock` (`PillarMockClientGameTest`, named-only, never in the full suite): staged mock-ups of the planned pillar creeper, six biomes; no feature code;
   - `neverOpenGroundWithCoverAround` (one 3-tall log 9 blocks out; never open ground for 240 ticks, and it reaches a spot);

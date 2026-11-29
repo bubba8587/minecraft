@@ -63,7 +63,7 @@ public class CreeperGameTest {
 	// --- startle meter ------------------------------------------------------------------------------
 
 	/** One hit fills the meter partway and it calms down; three hits in a row light the hiss. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_meter", structure = FIELD, maxTicks = 140)
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_meter", structure = FIELD, maxTicks = 230)
 	public void hitsFillTheMeterAndItDrains(GameTestHelper helper) {
 		Creeper creeper = creeper(helper, 12.5, 8.5, false);
 		creeper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100.0);
@@ -74,14 +74,16 @@ public class CreeperGameTest {
 			float meter = mind(creeper).meter();
 			helper.assertTrue(meter > CreeperTuning.ATTACK_POINTS - 2 && meter <= CreeperTuning.ATTACK_POINTS, "one hit should add ~" + CreeperTuning.ATTACK_POINTS + ", got " + meter);
 		});
-		helper.runAtTickTime(2 + 85, () -> helper.assertTrue(mind(creeper).meter() == 0.0F && !mind(creeper).isFusing(),
-				"one hit should calm down within ~4 s, meter " + mind(creeper).meter()));
-		helper.runAtTickTime(100, () -> hit(helper, creeper, player));
-		helper.runAtTickTime(112, () -> {
+		helper.runAtTickTime(2 + 100, () -> helper.assertTrue(mind(creeper).meter() > 0.0F,
+				"one hit should still linger after 5 s, meter " + mind(creeper).meter()));
+		helper.runAtTickTime(2 + 165, () -> helper.assertTrue(mind(creeper).meter() == 0.0F && !mind(creeper).isFusing(),
+				"one hit should calm down within ~8 s, meter " + mind(creeper).meter()));
+		helper.runAtTickTime(180, () -> hit(helper, creeper, player));
+		helper.runAtTickTime(192, () -> {
 			hit(helper, creeper, player);
 			helper.assertTrue(!mind(creeper).isFusing(), "two hits shouldn't light it yet, meter " + mind(creeper).meter());
 		});
-		helper.runAtTickTime(124, () -> {
+		helper.runAtTickTime(204, () -> {
 			hit(helper, creeper, player);
 			helper.assertTrue(mind(creeper).isFusing(), "three hits in a row should fill it, meter " + mind(creeper).meter());
 			creeper.discard();
@@ -379,6 +381,30 @@ public class CreeperGameTest {
 		});
 	}
 
+	/** Running from a player fills the meter to CHASE_CAP and no further, without draining; one hit then lights the hiss. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_chase", structure = FIELD, maxTicks = 140)
+	public void chasedThenHitOnceLightsIt(GameTestHelper helper) {
+		Creeper creeper = creeper(helper, 12.5, 8.5, false);
+		creeper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100.0);
+		creeper.setHealth(100.0F);
+		ServerPlayer player = TestPlayers.survivalAt(helper, 12.5, 11.5);
+		CreeperMind mind = mind(creeper);
+		helper.onEachTick(() -> {
+			long tick = helper.getTick();
+			if (tick >= 2 && tick < 82) {
+				mind.chased(player, helper.getLevel().getGameTime());
+				helper.assertTrue(!mind.isFusing() && mind.meter() <= CreeperTuning.CHASE_CAP, "a chase alone never sets it off, meter " + mind.meter());
+			} else if (tick == 82) {
+				helper.assertTrue(mind.meter() >= CreeperTuning.CHASE_CAP - 1.0F, "80 ticks of running should reach the cap, meter " + mind.meter());
+				hit(helper, creeper, player);
+				helper.assertTrue(mind.isFusing(), "chased and hit once, it should hiss, meter " + mind.meter());
+				creeper.discard();
+				TestPlayers.remove(helper, player);
+				helper.succeed();
+			}
+		});
+	}
+
 	/** A player walking toward it (not sneaking) sends it running to a peek spot farther away. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_flee", structure = FIELD, maxTicks = 400)
 	public void runsToFartherCoverWhenApproached(GameTestHelper helper) {
@@ -404,9 +430,11 @@ public class CreeperGameTest {
 				fledFrom[0] = Math.sqrt(creeper.distanceToSqr(player));
 				return;
 			}
-			helper.assertTrue(mind.meter() == 0.0F, "walking at it shouldn't startle it, meter " + mind.meter());
+			helper.assertTrue(mind.meter() <= CreeperTuning.CHASE_CAP && !mind.isFusing(),
+					"running from a walker never sets it off alone, meter " + mind.meter());
 			helper.assertTrue(mind.lastNoticedApproach() >= 0, "it should have seen the player coming");
 			if (spot != null && mind.spotReached() && spotDistance(spot, player) > fledFrom[0] + CreeperTuning.FLEE_MIN_GAIN - 0.5) {
+				helper.assertTrue(mind.meter() > 0.0F, "running from the player should have made it jumpy, meter " + mind.meter());
 				creeper.discard();
 				TestPlayers.remove(helper, player);
 				helper.succeed();

@@ -10,9 +10,15 @@ public final class CreeperTuning {
 	// --- the startle meter ---------------------------------------------------------------------
 	/** A full meter starts the hiss. */
 	public static final float METER_FULL = 100.0F;
-	/** Points lost per tick while nothing startles it (10 a second: one hit's worth calms in 4 s). */
-	public static final float METER_DECAY_PER_TICK = 0.5F;
-	/** One attack (any damage with an attacker behind it). Three sword hits in a row (0.6 s apart) set it off; one or two calm down. */
+	/** Points lost per tick while nothing startles it (5 a second: one hit's worth calms in 8 s). */
+	public static final float METER_DECAY_PER_TICK = 0.25F;
+	/** Points a tick while it runs from a player (60 in 3 s); the meter doesn't drain meanwhile. */
+	public static final float CHASE_POINTS_PER_TICK = 1.0F;
+	/** Running alone fills the meter no higher than this, so a chase plus one hit sets it off. */
+	public static final float CHASE_CAP = 60.0F;
+	/** Ticks after the last chased tick before the meter drains again. */
+	public static final int CHASE_GRACE_TICKS = 2;
+	/** One attack (any damage with an attacker behind it). Three hits set it off; one hit while chased (CHASE_CAP) does too. */
 	public static final float ATTACK_POINTS = 40.0F;
 	/** Each motion scan, per living thing within FAST_RANGE moving faster than FAST_SPEED. Sprinting circles fill it in about 3.3 s. */
 	public static final float FAST_MOVE_POINTS = 8.0F;
