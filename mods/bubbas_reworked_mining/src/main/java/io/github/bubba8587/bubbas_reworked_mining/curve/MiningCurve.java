@@ -5,6 +5,7 @@ import io.github.bubba8587.bubbas_reworked_mining.BubbasReworkedMining;
 import io.github.bubba8587.bubbas_reworked_mining.MiningTuning;
 import io.github.bubba8587.bubbas_reworked_mining.MiningTuning.Tier;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -14,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -78,19 +80,37 @@ public final class MiningCurve {
 		return 0;
 	}
 
-	/** The tool's speed on a block after the curve and Efficiency, given its vanilla speed. */
-	public static float speed(ItemStack stack, BlockState state, float vanillaSpeed) {
+	/** The tool's speed on a block after the curve and Efficiency, given its vanilla speed and vanilla's flat Efficiency bonus. */
+	public static float speed(ItemStack stack, BlockState state, float vanillaSpeed, float flatEfficiency) {
 		if (isFist(stack)) {
 			return vanillaSpeed * factor(MiningTuning.FIST, stack, state);
 		}
 		if (vanillaSpeed <= 1.0F) {
 			return vanillaSpeed;
 		}
+		if (wontDrop(stack, state)) {
+			return noDropSpeed(stack, state, vanillaSpeed + flatEfficiency);
+		}
 		Tier tier = tier(stack);
 		if (tier == null) {
 			return vanillaSpeed;
 		}
 		return vanillaSpeed * factor(tier, stack, state) * MiningTuning.efficiency(efficiencyLevel(stack));
+	}
+
+	/** Whether the block needs a better tool than this one to drop anything. */
+	public static boolean wontDrop(ItemStack stack, BlockState state) {
+		return state.requiresCorrectToolForDrops() && !stack.isCorrectToolForDrops(state);
+	}
+
+	/** The block's hardness, without a level. */
+	public static float hardness(BlockState state) {
+		return state.getDestroySpeed(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+	}
+
+	/** The no-drop speed: vanilla's speed with flat Efficiency, times NO_DROP_FACTOR, but never below a bare hand. */
+	private static float noDropSpeed(ItemStack stack, BlockState state, float vanillaSpeed) {
+		return Math.max(factor(MiningTuning.FIST, stack, state), vanillaSpeed * MiningTuning.NO_DROP_FACTOR);
 	}
 
 	private static float factor(Tier tier, ItemStack stack, BlockState state) {
@@ -122,7 +142,7 @@ public final class MiningCurve {
 	}
 
 	/** Whether vanilla's flat Efficiency bonus should be taken back out. */
-	public static boolean replacesEfficiency(ItemStack stack) {
-		return tier(stack) != null;
+	public static boolean replacesEfficiency(ItemStack stack, BlockState state) {
+		return tier(stack) != null || !isFist(stack) && wontDrop(stack, state);
 	}
 }

@@ -4,6 +4,7 @@ package io.github.bubba8587.bubbas_reworked_mining.test;
 import java.util.List;
 
 import io.github.bubba8587.bubbas_reworked_mining.MiningTuning;
+import io.github.bubba8587.bubbas_reworked_mining.curve.NoDropCue;
 import io.github.bubba8587.bubbas_reworked_mining.enchant.ModEnchantments;
 import io.github.bubba8587.bubbas_reworked_mining.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -82,6 +83,39 @@ public class BubbasReworkedMiningCoreGameTest {
 		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		helper.assertTrue(helper.getLevel().getBlockState(grassPos).getDestroyProgress(player, helper.getLevel(), grassPos) >= 1.0F, "short grass still breaks instantly by hand");
 		helper.succeed();
+	}
+
+	/** Won't drop: a tool too weak for the block takes twice vanilla's time, and the cue knows when to play. */
+	@GameTest
+	public void wrongTierTakesTwiceVanilla(GameTestHelper helper) {
+		ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+		player.setOnGround(true);
+		BlockState goldOre = Blocks.GOLD_ORE.defaultBlockState();
+		within(helper, breakTicks(helper, player, new ItemStack(Items.COPPER_PICKAXE), goldOre), 120, "copper on gold ore");
+		within(helper, breakTicks(helper, player, new ItemStack(Items.COPPER_PICKAXE), Blocks.GOLD_BLOCK.defaultBlockState()), 120, "copper on a gold block");
+		within(helper, breakTicks(helper, player, new ItemStack(Items.IRON_PICKAXE), Blocks.OBSIDIAN.defaultBlockState()), 1667, "iron on obsidian");
+		within(helper, breakTicks(helper, player, new ItemStack(Items.STONE_PICKAXE), Blocks.DEEPSLATE.defaultBlockState()), 180, "stone on deepslate (unchanged)");
+
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COPPER_PICKAXE));
+		helper.assertTrue(NoDropCue.shouldCue(player, goldOre, 4), "copper on gold ore: no cue at tick 4");
+		helper.assertTrue(NoDropCue.shouldCue(player, goldOre, 24), "copper on gold ore: no cue at tick 24");
+		helper.assertTrue(!NoDropCue.shouldCue(player, goldOre, 5), "copper on gold ore: cue at tick 5");
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
+		helper.assertTrue(!NoDropCue.shouldCue(player, goldOre, 4), "iron on gold ore: cue");
+		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		helper.assertTrue(!NoDropCue.shouldCue(player, goldOre, 4), "empty hand on gold ore: cue");
+		helper.succeed();
+	}
+
+	/** Ticks to break the block with this tool in hand. */
+	static int breakTicks(GameTestHelper helper, ServerPlayer player, ItemStack tool, BlockState state) {
+		player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+		float progress = state.getDestroyProgress(player, helper.getLevel(), BlockPos.ZERO);
+		return (int) Math.ceil(1.0F / progress);
+	}
+
+	static void within(GameTestHelper helper, int actual, int expected, String what) {
+		helper.assertTrue(Math.abs(actual - expected) <= 1, what + ": expected " + expected + " ticks, got " + actual);
 	}
 
 	/** Wear: an iron pickaxe loses the tuned durability per deepslate block. */

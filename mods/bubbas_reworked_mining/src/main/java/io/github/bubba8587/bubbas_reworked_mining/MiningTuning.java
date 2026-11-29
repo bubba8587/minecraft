@@ -49,6 +49,22 @@ public final class MiningTuning {
 	/** Efficiency multiplies the tool's speed instead of vanilla's flat bonus. */
 	public static final float[] EFFICIENCY_MULTIPLIER = {1.0F, 1.5F, 2.1F, 2.8F, 3.5F, 4.25F};
 
+	// Won't drop
+
+	/** A tool too weak to harvest the block: vanilla's speed (with Efficiency) times this; never slower than a bare hand. */
+	public static final float NO_DROP_FACTOR = 0.5F;
+	/** The tink-and-sparks cue: first hit tick, then the interval while the hold goes on. */
+	public static final int NO_DROP_CUE_FIRST_TICK = 4;
+	public static final int NO_DROP_CUE_INTERVAL = 20;
+	public static final float NO_DROP_CUE_VOLUME = 0.3F;
+	public static final float NO_DROP_CUE_PITCH_MIN = 1.6F;
+	public static final float NO_DROP_CUE_PITCH_MAX = 1.8F;
+	public static final int NO_DROP_SPARKS = 3;
+	/** Spark scatter around the hit point, in blocks across the face. */
+	public static final double NO_DROP_SPARK_SPREAD = 0.12;
+	/** Spark launch speed (the particle scales it by 0.25). */
+	public static final double NO_DROP_SPARK_SPEED = 0.5;
+
 	/** Stronger Unbreaking: extra cancel chance per level. */
 	public static final float[] UNBREAKING_EXTRA_CANCEL = {0.333F, 0.40F, 0.43F};
 
