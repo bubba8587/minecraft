@@ -563,6 +563,123 @@ public class CampsGameTest {
 	}
 
 	/**
+	 * By day a camp zombie and skeleton in a roofed shelter keep to the shade while idle (their paths stop at the
+	 * shade); given a survival player in the sun as a target, their paths reach the sun and the zombie walks out into
+	 * it; with the target gone, the skeleton's paths stop at the shade again.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_noon", structure = FIELD, maxTicks = 500)
+	public void campMobsChaseIntoTheSun(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (int x = 4; x <= 10; x++) {
+			for (int z = 4; z <= 10; z++) {
+				helper.setBlock(new BlockPos(x, 11, z), Blocks.STONE);
+				for (int y = 8; y <= 10; y++) {
+					if (x == 4 || z == 4 || z == 10) {
+						helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+					}
+				}
+			}
+		}
+		helper.runAfterDelay(20, () -> afterLight(helper, level));
+	}
+
+	private static void afterLight(GameTestHelper helper, ServerLevel level) {
+		boolean settled = true;
+		for (int x = 5; x <= 18 && settled; x++) {
+			for (int z = 5; z <= 9 && settled; z++) {
+				settled = level.canSeeSky(helper.absolutePos(new BlockPos(x, 8, z))) == (x > 10);
+			}
+		}
+		if (settled) {
+			sunChase(helper, level);
+			return;
+		}
+		helper.assertTrue(helper.getTick() < 200, "the shelter's light should settle: shaded under the roof, sunlit past it");
+		helper.runAfterDelay(1, () -> afterLight(helper, level));
+	}
+
+	private static Mob sunMob(GameTestHelper helper, net.minecraft.world.entity.EntityType<? extends Mob> type, BlockPos at) {
+		Mob mob = helper.spawn(type, at);
+		mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.ItemStack.EMPTY);
+		mob.setPersistenceRequired();
+		mob.addTag(CampTuning.CAMP_TAG);
+		return mob;
+	}
+
+	private static long sunlitNodes(ServerLevel level, Mob mob, Vec3 to) {
+		mob.getNavigation().stop();
+		mob.getNavigation().moveTo(to.x, to.y, to.z, 1.0);
+		net.minecraft.world.level.pathfinder.Path path = mob.getNavigation().getPath();
+		if (path == null) {
+			return -1;
+		}
+		long lit = 0;
+		for (int i = 0; i < path.getNodeCount(); i++) {
+			if (level.canSeeSky(path.getNodePos(i))) {
+				lit++;
+			}
+		}
+		return lit;
+	}
+
+	private static void sunChase(GameTestHelper helper, ServerLevel level) {
+		BlockPos zombieAt = new BlockPos(6, 8, 6);
+		BlockPos skeletonAt = new BlockPos(6, 8, 8);
+		Vec3 sun = helper.absoluteVec(new Vec3(17.5, 8.0, 7.5));
+		helper.assertTrue(level.canSeeSky(BlockPos.containing(sun)) && !level.canSeeSky(helper.absolutePos(zombieAt))
+				&& !level.canSeeSky(helper.absolutePos(skeletonAt)), "the shelter is shaded and the player's spot is sunlit");
+		Mob zombie = sunMob(helper, net.minecraft.world.entity.EntityTypes.ZOMBIE, zombieAt);
+		Mob skeleton = sunMob(helper, net.minecraft.world.entity.EntityTypes.SKELETON, skeletonAt);
+		skeleton.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Items.BOW));
+		((net.minecraft.world.entity.monster.skeleton.AbstractSkeleton) skeleton).reassessWeaponGoal();
+		List<Mob> mobs = List.of(zombie, skeleton);
+		helper.runAfterDelay(6, () -> {
+			for (Mob mob : mobs) {
+				var goals = mob.getGoalSelector().getAvailableGoals();
+				helper.assertTrue(goals.stream().noneMatch(g -> g.getGoal().getClass() == net.minecraft.world.entity.ai.goal.RestrictSunGoal.class
+						|| g.getGoal().getClass() == net.minecraft.world.entity.ai.goal.FleeSunGoal.class), mob.getType() + " has no vanilla sun goals left");
+				helper.assertTrue(goals.stream().filter(g -> g.getGoal() instanceof io.github.bubba8587.bubbas_reworked_mobs.camp.CampSunGoals.Shelter).count() == 1
+						&& goals.stream().filter(g -> g.getGoal() instanceof io.github.bubba8587.bubbas_reworked_mobs.camp.CampSunGoals.Flee).count() == 1,
+						mob.getType() + " has the camp sun goals once");
+				helper.assertTrue(mob.getTarget() == null, mob.getType() + " starts with no target");
+				long lit = sunlitNodes(level, mob, sun);
+				helper.assertTrue(lit == 0, "idle, a camp " + mob.getType() + "'s path stops at the shade (sunlit nodes " + lit + ")");
+			}
+			ServerPlayer player = TestPlayers.survival(helper);
+			player.snapTo(sun.x, sun.y, sun.z, 0.0F, 0.0F);
+			zombie.setTarget(player);
+			skeleton.setTarget(player);
+			helper.runAfterDelay(4, () -> {
+				long lit = sunlitNodes(level, skeleton, sun);
+				helper.assertTrue(lit > 0, "fighting, a camp skeleton's path reaches the sun (sunlit nodes " + lit + ")");
+				awaitZombieInSun(helper, level, zombie, skeleton, player, Vec3.atBottomCenterOf(skeletonAt), sun);
+			});
+		});
+	}
+
+	private static void awaitZombieInSun(GameTestHelper helper, ServerLevel level, Mob zombie, Mob skeleton, ServerPlayer player, Vec3 skeletonAt, Vec3 sun) {
+		if (!level.canSeeSky(BlockPos.containing(zombie.getX(), zombie.getEyeY(), zombie.getZ()))) {
+			helper.assertTrue(zombie.getTarget() == player, "the zombie keeps its target");
+			helper.assertTrue(helper.getTick() < 480, "the zombie should chase out into the sun, still at " + helper.relativePos(zombie.blockPosition()).toShortString());
+			helper.runAfterDelay(1, () -> awaitZombieInSun(helper, level, zombie, skeleton, player, skeletonAt, sun));
+			return;
+		}
+		// the zombie chased out into the sun; with the player gone, the skeleton shelters again
+		TestPlayers.remove(helper, player);
+		skeleton.setTarget(null);
+		Vec3 back = helper.absoluteVec(skeletonAt);
+		skeleton.snapTo(back.x, back.y, back.z, 0.0F, 0.0F);
+		helper.runAfterDelay(4, () -> {
+			long again = sunlitNodes(level, skeleton, sun);
+			helper.assertTrue(skeleton.getTarget() == null && again == 0, "target gone, the skeleton's path stops at the shade again (sunlit nodes " + again
+					+ ", target " + skeleton.getTarget() + ")");
+			zombie.discard();
+			skeleton.discard();
+			helper.succeed();
+		});
+	}
+
+	/**
 	 * Every block of a built camp can stay where it is: nothing that needs support (ladders, banners, carpets, plants,
 	 * skulls) is placed without it, so no block update pops it off. And camps are dark (owner, 2026-11-22: no fire, no
 	 * light at all): no block in one gives off light. One camp of each kind.
