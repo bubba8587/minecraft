@@ -9,26 +9,34 @@ Mod id `bubbas_reworked_mining`. Owner's design: "really just establishing a cur
 
 Nothing on 26.3 does this. The nearest mods go the other way (Deepslate Tweaks: deepslate as fast as stone) or rework tool tiers with new materials (Spelunkery, Harry's Armor and Tools, First Steps; none on 26.3). Nothing to build on, so it's built here, mostly from data (tool components, enchantment JSON, loot modifiers) where 26.3 allows.
 
-## The curve (owner, 2026-11-29; numbers the builder's, tune by playing)
+## The curve (owner, 2026-11-29; ramp numbers the builder's, tune by playing)
 
-**Owner's direction (2026-11-29, replacing the per-material tuning of 2026-11-22):** "take vanilla, slow it down, in a smooth fashion, with deepslate smoothly hit harder. The point is to separate out deepslate and slow down the game, not hit any particular target number. Sensibility and feel are priority." **Don't change the relative strength of tool materials against vanilla.** **Drops follow vanilla's harvest rules**, whatever the speed.
+**Owner's rules (keep all of them; each was restated after an agent broke it):**
+- **Diamond mines at vanilla speed and netherite is faster than vanilla, on every block, deepslate included.** Only tools below diamond are slowed. (2026-11-22 targets; 2026-11-29: "diamond and netherite weren't supposed to slow down".)
+- "Take vanilla, slow it down, in a smooth fashion, with deepslate smoothly hit harder. The point is to separate out deepslate and slow down the game, not hit any particular target number. Sensibility and feel are priority." (2026-11-29)
+- **"Don't change vanilla relative strength" means the tools below iron keep vanilla's strength relative to iron**: no hand-picked per-material oddities, one smooth ramp. (2026-11-29; it does not mean slowing every material alike.)
+- **Gold keeps a speed bump over its peers** (wood, stone), "akin to but not exactly vanilla". (2026-11-29)
+- **Drops follow vanilla's harvest rules**, whatever the speed; no special speed rule for a tool too weak to harvest. (2026-11-29)
+- Efficiency and Unbreaking are stronger; bare hands are weaker than a vanilla hand (2026-11-22, 2026-11-24).
 
-So every tool takes a fixed multiple of vanilla's time on each kind of block, **the same multiple for every material**:
+**The ramp:** a tool takes vanilla's time x e^(ramp x (3 - rank)), where the material's rank places it on a ladder with diamond at 3 (`MiningTuning.Tier`, `ANCHOR_RANK`) and the ramp depends on the block kind (`SOFT_RAMP`, `STONE_RAMP`, `DEEPSLATE_RAMP`):
 
-| Block kind (tags) | Slowdown | Wear per block |
-|---|---|---|
-| Stone layer: stone, cobblestone, granite, diorite, andesite, tuff and the stone ores (`harsh_stone`) | 1.5x vanilla's time | 1 (vanilla) |
-| Deepslate: deepslate, cobbled deepslate and the deepslate ores (`harsh_deepslate`) | 2.5x | 2 |
-| Everything else (dirt, wood, crafted stone, obsidian, the Nether...) | 1.2x | 1 (vanilla) |
+| Times vanilla's time | Wood (rank 0) | Gold (0.5) | Stone (1) | Copper (1.5) | Iron, quartz (2) | Diamond (3) | Netherite (3.25) |
+|---|---|---|---|---|---|---|---|
+| Soft blocks: dirt, wood, crafted stone, obsidian, Nether (ramp 0.112) | 1.40 | 1.32 | 1.25 | 1.18 | 1.12 | 1 | 0.97 |
+| Stone layer and its ores, `harsh_stone` (ramp 0.203) | 1.84 | 1.66 | 1.50 | 1.36 | 1.23 | 1 | 0.95 |
+| Deepslate and its ores, `harsh_deepslate` (ramp 0.916) | 15.6 | 9.9 | 6.25 | 3.95 | 2.50 | 1 | 0.80 |
 
-- Materials keep vanilla's ratios to each other (gold stays the fastest, netherite stays faster than diamond, wood and gold harvest deepslate). Diamond and netherite are slowed like everything else.
-- A pickaxe too weak for a block (vanilla: drops nothing, and vanilla's own /100 instead of /30) gets the same slowdown on top, so "drops nothing" stays as much slower than "drops" as in vanilla, and never comes out quicker.
-- 2.5 keeps an iron pickaxe at about 1.9 s per deepslate block, the midgame feel the earlier curve had; 1.5 is what the stone pickaxe had on stone.
-- **Kept from the owner's earlier calls** (they aren't material strength): **bare hands** are weaker than a vanilla hand (`MiningTuning.FIST`: 0.16 of a hand's speed on stone and deepslate, still no drops there; 0.65 on everything else); **Efficiency** multiplies the tool's speed (x1.5, 2.1, 2.8, 3.5, 4.25 at I-V) instead of vanilla's flat bonus; **stronger Unbreaking**; **quartz tools 1.6x on Nether blocks**.
-- **Wear (owner: "generally extra durability wear on deepslate", how it hits materials left to the builder):** 2 per deepslate block for every tool, so the cost goes with the layer and every material keeps its vanilla durability ratio. Swords and other tools whose vanilla wear isn't 1 keep theirs.
-- Applies to any item with a Tool component (other mods' tools too); a tool on a block it isn't meant for (vanilla speed 1, a pickaxe on a log) keeps vanilla's speed.
-- Times (seconds, on the ground, no Haste or Efficiency), vanilla -> now: iron on stone 0.4 -> 0.6, on deepslate 0.75 -> 1.9; diamond on deepslate 0.6 -> 1.45; stone pickaxe on stone 0.6 -> 0.85, on deepslate 1.15 -> 2.85; wood on stone 1.15 -> 1.7, on deepslate 2.25 -> 5.65; copper on gold ore (drops nothing) 3.0 -> 4.5. Full tables: the Mining Speed Curves page (artifact) and `MiningMilestoneGameTest.TABLE`.
-- Replaced 2026-11-29: per-material factors (wood 0.33 / stone 0.67 / iron 1.0 on stone, wood 0.10 / stone 0.125 / iron 0.40 / diamond 1.0 / netherite 1.2 on deepslate), per-material wear (copper 4, iron 3, diamond 1 on deepslate, wood 2 on stone) and the no-drop "vanilla x0.5" rule. The owner's 2026-11-22 targets ("wood barely does anything", "diamond about vanilla on deepslate") gave way to "keep materials' relative strength".
+- Each step down the ladder costs the same factor on a given kind of block, so the curve is smooth and the materials keep vanilla's order; deepslate's steps are much bigger.
+- Gold sits half a step above wood: its high vanilla speed (12) keeps it well ahead of wood and stone (deepslate: gold 3.75 s, stone 7.05 s, wood 28 s, copper 3.6 s).
+- A tool too weak to harvest a block gets the same multiplier on top of vanilla's no-drop rate (/100), so "drops nothing" keeps vanilla's distance from "drops" and never comes out quicker.
+- A tool is never slower than a bare hand on the same block (only bites for wood on deepslate, where the ramp would pass it).
+- **Wear:** 1 per stone block (vanilla); per deepslate block 2 for every tier below diamond, 1 for diamond and netherite (owner: "generally extra durability wear on deepslate", how it hits materials left to the builder).
+- **Bare hands** (`MiningTuning.FIST`): 0.16 of a hand's speed on stone and deepslate (still no drops there), 0.65 elsewhere.
+- **Efficiency** multiplies a tiered tool's speed (x1.5, 2.1, 2.8, 3.5, 4.25 at I-V) instead of vanilla's flat bonus. **Quartz** is iron's rank, plus 1.6x on Nether blocks.
+- Tools in no tier tag (other mods') stay exactly vanilla. A tool on a block it isn't meant for (vanilla speed 1) keeps vanilla's speed.
+- Times, seconds on the ground, no Haste or Efficiency (vanilla -> now): stone: wood 1.15 -> 2.1, gold 0.2 -> 0.35, stone 0.6 -> 0.85, copper 0.45 -> 0.65, iron 0.4 -> 0.5, diamond 0.3, netherite 0.25. Deepslate: wood 2.25 -> 28, gold 0.4 -> 3.75, stone 1.15 -> 7.05, copper 0.9 -> 3.6, iron 0.75 -> 1.9, diamond 0.6, netherite 0.5 -> 0.4. Gold/diamond ore with copper (drops nothing) 3.0 -> 4.1. Full tables: the Mining Speed Curves page and `MiningMilestoneGameTest.TABLE`.
+- History: 2026-11-22 per-material factors (wood 0.33/0.10, stone 0.67/0.125, iron 1/0.40...); 2026-11-29 morning a "vanilla x0.5" rule for too-weak tools (dropped: it made no-drop quicker than drops in deepslate); 2026-11-29 a same-for-every-material slowdown (reverted the same day: it slowed diamond and netherite).
 
 ## Rare finds in plain stone (owner, 2026-11-22)
 
@@ -87,13 +95,13 @@ Owner: a full quartz set "for use in the nether". These are new items (B15 only 
 
 ## Builder's choices (owner may want to look)
 
-- **Efficiency is a multiplier** (x4.25 at V) instead of vanilla's flat +26: a flat bonus would erase the slowdown at every level. It applies to every tool on every block it's meant for, harvesting or not.
+- **Efficiency is a multiplier** (x4.25 at V) instead of vanilla's flat +26: a flat bonus would erase the slowdown at every level. It applies to every tiered tool on every block it's meant for, harvesting or not.
 - **Which blocks are "stone" and "deepslate"** (block tags `bubbas_reworked_mining:harsh_stone` / `harsh_deepslate`):
   - stone: stone, cobblestone, mossy cobblestone, granite, diorite, andesite, tuff, infested stone and cobblestone, and the 8 stone ores;
   - deepslate: deepslate, cobbled deepslate, infested deepslate and the 8 deepslate ores;
   - crafted variants (bricks, polished, tiles, slabs) use the gentle "other" factor.
 - **Which blocks give finds:** stone, granite, diorite, andesite, tuff and deepslate. Not cobblestone, calcite or the ores.
-- **Which tools are on the curve:** every item with a Tool component, other mods' too (2026-11-29; the per-tier item tags are gone, `tier/quartz` stays for the Nether bonus). Swords keep vanilla wear (2 per block).
+- **Which tools are on the curve:** the vanilla pickaxe, axe, shovel, hoe and sword of each tier, through item tags `bubbas_reworked_mining:tier/<wood|stone|copper|iron|gold|diamond|netherite|quartz>`. Other mods' tools stay vanilla unless a datapack adds them to a tier tag. Swords keep vanilla wear (2 per block); spears, shears and maces aren't on the curve.
 - **Fist factors** (0.16 on stone and deepslate, 0.65 elsewhere) come from the old wood-below-stone curve and were kept when materials went back to vanilla ratios (hands aren't a material).
 - **What counts as a fist:** an empty hand or any item without a `minecraft:tool` component. A tool on a block it isn't meant for (a pickaxe on a log) keeps vanilla's speed 1, so it is a little faster than a fist there.
 - **Unbreaking on armor** gets the same extra roll as tools (the owner said Unbreaking is stronger; armor wasn't singled out).
@@ -105,12 +113,12 @@ Owner: a full quartz set "for use in the nether". These are new items (B15 only 
 
 ## How it's built
 
-- **Speed:** a mixin on `Player.getDestroySpeed` divides the held tool's speed by the block kind's slowdown and multiplies it by the Efficiency multiplier (`MiningCurve.speed`, `slowdown`), and takes vanilla's flat Efficiency modifier (`minecraft:enchantment.efficiency/mainhand` on `mining_efficiency`) back out for every tool.
+- **Speed:** a mixin on `Player.getDestroySpeed` divides the held tool's speed by its tier's ramp on the block (`MiningCurve.speed`, `slowdown`), multiplies it by the Efficiency multiplier, floors it at the bare-hand speed, and takes vanilla's flat Efficiency modifier (`minecraft:enchantment.efficiency/mainhand` on `mining_efficiency`) back out for tiered tools.
   - Haste, Mining Fatigue, `block_break_speed` (gems), water and air apply after it, as in vanilla.
   - It runs on both sides, and both sides read only synced data (tags, components).
   - Like vanilla's Efficiency, the curve leaves the speed alone when the tool isn't meant for the block (speed 1, the hand's).
   - Fists: when `MiningCurve.isFist(stack)`, `MiningCurve.speed` multiplies the held item's speed by `MiningTuning.FIST`'s factor for the block kind, in the same mixin.
-- **Wear:** a mixin on `Item.mineBlock` replaces the Tool component's damage-per-block (when it is 1) with `STONE_WEAR` / `DEEPSLATE_WEAR` on harsh blocks. It still goes through `hurtAndBreak`, so Unbreaking rolls for every point.
+- **Wear:** a mixin on `Item.mineBlock` replaces a tiered tool's damage-per-block (when it is 1) with `STONE_WEAR` / the tier's `deepslateWear` on harsh blocks. It still goes through `hurtAndBreak`, so Unbreaking rolls for every point.
 - **Harvest rules are vanilla's:** the mod adds nothing to any `incorrect_for_*` tag.
 - **Stronger Unbreaking:** Fabric `EnchantmentEvents.MODIFY_WITH_LOOKUP` appends a second `remove_binomial` item-damage effect to vanilla Unbreaking. Vanilla's file is untouched.
 - **True Unbreaking:** data, `data/bubbas_reworked_mining/enchantment/true_unbreaking.json` (`minecraft:set` item damage to 0, `exclusive_set` Mending, in no enchantment tag).
@@ -120,7 +128,7 @@ Owner: a full quartz set "for use in the nether". These are new items (B15 only 
 ## Tests
 
 - **Core** (`BubbasReworkedMiningCoreGameTest`, every build):
-  - `curveSlowsDeepslateAndEfficiencyMultiplies`: the layer slowdowns (iron deepslate/stone = 1.5/2.5, diamond on stone 8/1.5, wood vs diamond the vanilla ratio) and the Efficiency V multiplier reach `Player.getDestroySpeed`. Fists: an empty hand on an oak log gets `FIST.other()`, a stick on stone `FIST.stone()`, a wooden axe beats a fist on a log, and short grass still breaks instantly by hand (`getDestroyProgress >= 1`).
+  - `curveSlowsDeepslateAndEfficiencyMultiplies`: the ramp (iron's deepslate/stone ratio, wood vs diamond on stone and on planks, diamond exactly vanilla on stone and deepslate) and the Efficiency V multiplier reach `Player.getDestroySpeed`. Fists: an empty hand on an oak log gets `FIST.other()`, a stick on stone `FIST.stone()`, a wooden axe beats a fist on a log, and short grass still breaks instantly by hand (`getDestroyProgress >= 1`).
   - `deepslateWearsToolsAndHarvestRulesAreVanilla`: iron wear on deepslate and on stone; wood and gold harvest deepslate, copper doesn't harvest gold ore (all vanilla).
   - `findsFromStoneButNotWithSilkTouch`: 3000 rolls with Fortune III give about the tuned rate; Silk Touch gives zero.
   - `unbreakingStrongerAndTrueUnbreakingIsTotal`: Unbreaking III keeps about 1/7. True Unbreaking takes zero damage on an elytra, is incompatible with Mending, and is in none of the enchanting table, tradeable or random-loot tags.
@@ -149,7 +157,7 @@ Owner playtest: it wasn't clear which tool/block pairs just mine slowly and whic
 
 #### Speed (superseded the same day)
 
-The first build gave a too-weak pickaxe vanilla's speed x0.5 and skipped the tier curve; with the per-material curve that made some no-drop cells quicker than drops in deepslate. Now there is no special rule: a too-weak pickaxe gets the same layer slowdown as everything else on top of vanilla's /100 (The curve), so vanilla's ordering always holds. Tests: `wrongTierTakesVanillaTimesTheSlowdown` (core: copper on gold ore 90 ticks, on a gold block 72, iron on obsidian 1000, stone pickaxe on deepslate 57) and `MiningMilestoneGameTest.noDropTable` (every cell of the curve's table), `noDropWithEfficiencyHasteAndGems` (Efficiency V copper on gold ore 22 ticks, Efficiency V iron on obsidian 236, Haste II copper on gold ore 65, +50% gem 60), `noDropOnlyForTheRightToolType` (iron axe on stone 150, iron pickaxe on a log 60, another mod's speed-6 Efficiency V pickaxe on gold ore 18 and iron ore 6, a speed-1.2 one on a gold block 300).
+The first build gave a too-weak pickaxe vanilla's speed x0.5; that made some no-drop cells quicker than drops in deepslate. Now a too-weak pickaxe just gets its tier's ramp on top of vanilla's /100 (The curve), so vanilla's ordering holds. Tests: `wrongTierTakesVanillaTimesTheRamp` (core: copper on gold ore 82 ticks, on a gold block 71, iron on obsidian 933, stone pickaxe on deepslate 141), `MiningMilestoneGameTest.noDropTable` (every cell of the curve), `noDropWithEfficiencyHasteAndGems` (Efficiency V copper on gold ore 20 ticks, Efficiency V iron on obsidian 220, Haste II copper on gold ore 59, +50% gem 55), `noDropOnlyForTheRightToolType` (iron axe on stone 150, iron pickaxe on a log 60; another mod's pickaxe stays vanilla: Efficiency V speed-6 one on gold ore 10, iron ore 3, a speed-1.2 one on a gold block 250).
 
 #### The cue (tink and a particle)
 
@@ -174,10 +182,10 @@ The first build gave a too-weak pickaxe vanilla's speed x0.5 and skipped the tie
 - Exact numbers: speeds, wear, Efficiency and Unbreaking curves, find odds, book odds (tune by playing; all in `MiningTuning`).
 - How progress shows to the player (tooltips stay minimal, per the owner; today there are no new tooltip lines).
 - Builder's calls to review (see "Builder's choices"):
-  - the slowdowns 1.2 / 1.5 / 2.5 and deepslate wear 2 for every material;
-  - Efficiency as a multiplier (x4.25 at V) on every tool and block;
+  - the ramp numbers (ranks, 0.112 / 0.203 / 0.916) and deepslate wear 2 below diamond;
+  - Efficiency as a multiplier (x4.25 at V) on every tiered tool and block;
   - which blocks count as stone or deepslate, and which give finds;
-  - every Tool-component item on the curve (other mods' too); swords keep vanilla wear;
+  - swords, spears, shears and maces off the curve; other mods' tools vanilla;
   - fist factors (0.65 soft, 0.16 stone and deepslate), and whether a tool on the wrong block (pickaxe on a log) should count as a fist;
   - Unbreaking's extra roll on armor;
   - explosions give finds;

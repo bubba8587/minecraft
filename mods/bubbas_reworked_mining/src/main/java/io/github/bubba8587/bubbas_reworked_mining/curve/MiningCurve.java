@@ -3,6 +3,7 @@ package io.github.bubba8587.bubbas_reworked_mining.curve;
 
 import io.github.bubba8587.bubbas_reworked_mining.BubbasReworkedMining;
 import io.github.bubba8587.bubbas_reworked_mining.MiningTuning;
+import io.github.bubba8587.bubbas_reworked_mining.MiningTuning.Tier;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -17,20 +18,51 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
-/** The mining curve: how much slower than vanilla each kind of block mines, and how hard it wears tools. */
+/** The mining curve: how much slower than vanilla each tool tier mines each kind of block, and how hard it wears tools. */
 public final class MiningCurve {
 	public static final TagKey<Block> HARSH_STONE = TagKey.create(Registries.BLOCK, BubbasReworkedMining.id("harsh_stone"));
 	public static final TagKey<Block> HARSH_DEEPSLATE = TagKey.create(Registries.BLOCK, BubbasReworkedMining.id("harsh_deepslate"));
 	/** The Nether's natural blocks, where quartz tools are faster. */
 	public static final TagKey<Block> NETHER_BLOCKS = TagKey.create(Registries.BLOCK, BubbasReworkedMining.id("nether_blocks"));
-	/** Quartz tools. */
-	public static final TagKey<Item> QUARTZ_TOOLS = TagKey.create(Registries.ITEM, BubbasReworkedMining.id("tier/quartz"));
 
 	/** Id vanilla gives Efficiency's mining_efficiency modifier on the main hand. */
 	public static final Identifier VANILLA_EFFICIENCY_MODIFIER = Identifier.withDefaultNamespace("enchantment.efficiency/mainhand");
 
+	private enum TierTag {
+		WOOD("wood", MiningTuning.WOOD),
+		STONE("stone", MiningTuning.STONE),
+		COPPER("copper", MiningTuning.COPPER),
+		IRON("iron", MiningTuning.IRON),
+		GOLD("gold", MiningTuning.GOLD),
+		DIAMOND("diamond", MiningTuning.DIAMOND),
+		NETHERITE("netherite", MiningTuning.NETHERITE),
+		QUARTZ("quartz", MiningTuning.QUARTZ);
+
+		final TagKey<Item> tag;
+		final Tier tier;
+
+		TierTag(String name, Tier tier) {
+			this.tag = TagKey.create(Registries.ITEM, BubbasReworkedMining.id("tier/" + name));
+			this.tier = tier;
+		}
+	}
+
 	private MiningCurve() {
+	}
+
+	/** The tier of a tool, or null for anything outside the curve. */
+	public static @Nullable Tier tier(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return null;
+		}
+		for (TierTag t : TierTag.values()) {
+			if (stack.is(t.tag)) {
+				return t.tier;
+			}
+		}
+		return null;
 	}
 
 	/** Whether the player is mining bare-handed: an empty hand or an item without a Tool component. */
@@ -53,25 +85,30 @@ public final class MiningCurve {
 		if (isFist(stack)) {
 			return vanillaSpeed * fistFactor(state);
 		}
-		if (vanillaSpeed <= 1.0F) {
+		Tier tier = tier(stack);
+		if (vanillaSpeed <= 1.0F || tier == null) {
 			return vanillaSpeed;
 		}
-		float speed = vanillaSpeed * MiningTuning.efficiency(efficiencyLevel(stack)) / slowdown(state);
-		if (stack.is(QUARTZ_TOOLS) && state.is(NETHER_BLOCKS)) {
+		float speed = vanillaSpeed * MiningTuning.efficiency(efficiencyLevel(stack)) / slowdown(tier, state);
+		if (tier == MiningTuning.QUARTZ && state.is(NETHER_BLOCKS)) {
 			speed *= MiningTuning.QUARTZ_NETHER_SPEED;
 		}
-		return speed;
+		return Math.max(speed, fistFactor(state));
 	}
 
-	/** How many times vanilla's time a tool takes on this block. */
-	public static float slowdown(BlockState state) {
+	/** How many times vanilla's time this tier takes on this block. */
+	public static float slowdown(Tier tier, BlockState state) {
+		return (float) Math.exp(ramp(state) * (MiningTuning.ANCHOR_RANK - tier.rank()));
+	}
+
+	private static float ramp(BlockState state) {
 		if (state.is(HARSH_DEEPSLATE)) {
-			return MiningTuning.DEEPSLATE_SLOWDOWN;
+			return MiningTuning.DEEPSLATE_RAMP;
 		}
 		if (state.is(HARSH_STONE)) {
-			return MiningTuning.STONE_SLOWDOWN;
+			return MiningTuning.STONE_RAMP;
 		}
-		return MiningTuning.SOFT_SLOWDOWN;
+		return MiningTuning.SOFT_RAMP;
 	}
 
 	private static float fistFactor(BlockState state) {
@@ -96,11 +133,12 @@ public final class MiningCurve {
 
 	/** Durability a tool loses on this block, given vanilla's amount. */
 	public static int wear(ItemStack stack, BlockState state, int vanillaWear) {
-		if (isFist(stack) || vanillaWear != 1) {
+		Tier tier = tier(stack);
+		if (tier == null || vanillaWear != 1) {
 			return vanillaWear;
 		}
 		if (state.is(HARSH_DEEPSLATE)) {
-			return MiningTuning.DEEPSLATE_WEAR;
+			return tier.deepslateWear();
 		}
 		if (state.is(HARSH_STONE)) {
 			return MiningTuning.STONE_WEAR;
@@ -110,6 +148,6 @@ public final class MiningCurve {
 
 	/** Whether vanilla's flat Efficiency bonus should be taken back out (the curve applies its own). */
 	public static boolean replacesEfficiency(ItemStack stack, BlockState state) {
-		return !isFist(stack);
+		return tier(stack) != null;
 	}
 }

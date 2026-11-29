@@ -54,21 +54,21 @@ public class MiningMilestoneGameTest {
 			Blocks.IRON_BLOCK, Blocks.DIAMOND_BLOCK, Blocks.RAW_GOLD_BLOCK, Blocks.ANCIENT_DEBRIS};
 	/** Break seconds, x = no drop: fist, wood, gold, stone, copper, quartz, iron, diamond, netherite. */
 	private static final String[] TABLE = {
-			"46.9x 1.7 0.3 0.85 0.7 0.6 0.6 0.45 0.4",
-			"93.75x 5.65 0.95 2.85 2.25 1.9 1.9 1.45 1.25",
-			"109.4x 6.6 1.1 3.3 2.65 2.2 2.2 1.65 1.5",
-			"93.75x 11.25x 1.9x 1.7 1.35 1.15 1.15 0.85 0.75",
-			"93.75x 11.25x 1.9x 5.65x 4.5x 1.15 1.15 0.85 0.75",
-			"140.65x 28.15x 4.7x 14.1x 11.25x 2.85 2.85 2.15 1.9",
-			"93.75x 11.25x 1.9x 5.65x 4.5x 1.15 1.15 0.85 0.75",
-			"140.65x 28.15x 4.7x 14.1x 11.25x 2.85 2.85 2.15 1.9",
-			"93.75x 11.25x 1.9x 5.65x 4.5x 1.15 1.15 0.85 0.75",
-			"384.65x 150x 25x 75x 60x 50x 50x 11.25 10",
-			"23.1x 9x 1.5x 4.5x 3.6x 0.9 0.9 0.7 0.6",
-			"38.5x 15x 2.5x 2.25 1.8 1.5 1.5 1.15 1",
-			"38.5x 15x 2.5x 7.5x 6x 1.5 1.5 1.15 1",
-			"38.5x 15x 2.5x 7.5x 6x 1.5 1.5 1.15 1",
-			"230.8x 90x 15x 45x 36x 30x 30x 6.75 6"};
+			"46.9x 2.1 0.35 0.85 0.65 0.5 0.5 0.3 0.25",
+			"93.75x 28.15 3.75 7.05 3.6 1.9 1.9 0.6 0.4",
+			"109.4x 32.85 4.35 8.2 4.15 2.2 2.2 0.7 0.5",
+			"93.75x 13.8x 2.1x 1.7 1.25 0.95 0.95 0.6 0.5",
+			"93.75x 13.8x 2.1x 5.65x 4.1x 0.95 0.95 0.6 0.5",
+			"140.65x 140.65x 18.55x 35.15x 17.8x 2.85 2.85 0.85 0.6",
+			"93.75x 13.8x 2.1x 5.65x 4.1x 0.95 0.95 0.6 0.5",
+			"140.65x 140.65x 18.55x 35.15x 17.8x 2.85 2.85 0.85 0.6",
+			"93.75x 13.8x 2.1x 5.65x 4.1x 0.95 0.95 0.6 0.5",
+			"384.65x 174.95x 27.6x 78.2x 59.15x 46.65x 46.65x 9.4 8.15",
+			"23.1x 10.5x 1.7x 4.7x 3.55x 0.85 0.85 0.6 0.5",
+			"38.5x 17.5x 2.8x 2.35 1.8 1.4 1.4 0.95 0.85",
+			"38.5x 17.5x 2.8x 7.85x 5.95x 1.4 1.4 0.95 0.85",
+			"38.5x 17.5x 2.8x 7.85x 5.95x 1.4 1.4 0.95 0.85",
+			"230.8x 105x 16.55x 46.95x 35.5x 28x 28x 5.65 4.9"};
 
 	private static ServerPlayer survivor(GameTestHelper helper) {
 		ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
@@ -120,20 +120,20 @@ public class MiningMilestoneGameTest {
 		ServerPlayer efficient = survivor(helper);
 		flatEfficiency(efficient, 5);
 		within(helper, ticks(helper, efficient, enchanted(helper, Items.COPPER_PICKAXE, Enchantments.EFFICIENCY, 5), Blocks.GOLD_ORE),
-				22, "Efficiency V copper on gold ore");
+				20, "Efficiency V copper on gold ore");
 		within(helper, ticks(helper, efficient, enchanted(helper, Items.IRON_PICKAXE, Enchantments.EFFICIENCY, 5), Blocks.OBSIDIAN),
-				236, "Efficiency V iron on obsidian");
+				220, "Efficiency V iron on obsidian");
 
 		@SuppressWarnings("removal")
 		ServerPlayer hasted = helper.makeMockServerPlayerInLevel();
 		hasted.setOnGround(true);
 		hasted.addEffect(new MobEffectInstance(MobEffects.HASTE, 200, 1));
-		within(helper, ticks(helper, hasted, new ItemStack(Items.COPPER_PICKAXE), Blocks.GOLD_ORE), 65, "Haste II copper on gold ore");
+		within(helper, ticks(helper, hasted, new ItemStack(Items.COPPER_PICKAXE), Blocks.GOLD_ORE), 59, "Haste II copper on gold ore");
 
 		ServerPlayer gem = survivor(helper);
 		gem.getAttribute(Attributes.BLOCK_BREAK_SPEED).addTransientModifier(new AttributeModifier(
 				Identifier.fromNamespaceAndPath("bubbas_reworked_mining", "test_gem"), 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-		within(helper, ticks(helper, gem, new ItemStack(Items.COPPER_PICKAXE), Blocks.GOLD_ORE), 60, "gem +50% copper on gold ore");
+		within(helper, ticks(helper, gem, new ItemStack(Items.COPPER_PICKAXE), Blocks.GOLD_ORE), 55, "gem +50% copper on gold ore");
 		helper.succeed();
 	}
 
@@ -143,7 +143,7 @@ public class MiningMilestoneGameTest {
 				MiningCurve.VANILLA_EFFICIENCY_MODIFIER, level * level + 1, AttributeModifier.Operation.ADD_VALUE));
 	}
 
-	/** Wrong tool types keep vanilla's speed 1; another mod's pickaxe gets the slowdown, with Efficiency counted once. */
+	/** Wrong tool types keep vanilla's speed 1; another mod's pickaxe (in no tier tag) stays vanilla, Efficiency included. */
 	@GameTest
 	public void noDropOnlyForTheRightToolType(GameTestHelper helper) {
 		ServerPlayer player = survivor(helper);
@@ -154,9 +154,9 @@ public class MiningMilestoneGameTest {
 		foreign.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY), 5);
 		ServerPlayer efficient = survivor(helper);
 		flatEfficiency(efficient, 5);
-		within(helper, ticks(helper, efficient, foreign, Blocks.GOLD_ORE), 18, "untagged Efficiency V pickaxe on gold ore");
-		within(helper, ticks(helper, efficient, foreign, Blocks.IRON_ORE), 6, "untagged Efficiency V pickaxe on iron ore");
-		within(helper, ticks(helper, player, foreignPickaxe(helper, 1.2F), Blocks.GOLD_BLOCK), 300, "untagged slow pickaxe on a gold block");
+		within(helper, ticks(helper, efficient, foreign, Blocks.GOLD_ORE), 10, "untagged Efficiency V pickaxe on gold ore (vanilla)");
+		within(helper, ticks(helper, efficient, foreign, Blocks.IRON_ORE), 3, "untagged Efficiency V pickaxe on iron ore (vanilla)");
+		within(helper, ticks(helper, player, foreignPickaxe(helper, 1.2F), Blocks.GOLD_BLOCK), 250, "untagged slow pickaxe on a gold block (vanilla)");
 		helper.succeed();
 	}
 

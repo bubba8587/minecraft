@@ -15,15 +15,28 @@ public final class MiningTuning {
 	private MiningTuning() {
 	}
 
-	/** How many times longer than vanilla every tool takes on each kind of block (the same for every material). */
-	public static final float SOFT_SLOWDOWN = 1.2F;
-	public static final float STONE_SLOWDOWN = 1.5F;
-	public static final float DEEPSLATE_SLOWDOWN = 2.5F;
-	/** Quartz tools on the Nether's natural blocks, on top of the slowdown. */
+	/** A tool material's place on the ramp (diamond = ANCHOR_RANK) and its wear per deepslate block. */
+	public record Tier(float rank, int deepslateWear) {
+	}
+
+	public static final Tier WOOD = new Tier(0.0F, 2);
+	public static final Tier GOLD = new Tier(0.5F, 2);
+	public static final Tier STONE = new Tier(1.0F, 2);
+	public static final Tier COPPER = new Tier(1.5F, 2);
+	public static final Tier IRON = new Tier(2.0F, 2);
+	public static final Tier QUARTZ = new Tier(2.0F, 2);
+	public static final Tier DIAMOND = new Tier(3.0F, 1);
+	public static final Tier NETHERITE = new Tier(3.25F, 1);
+	/** The rank that mines at vanilla speed. */
+	public static final float ANCHOR_RANK = 3.0F;
+	/** Ramp per rank below the anchor: time = vanilla time x e^(ramp x (anchor - rank)). */
+	public static final float SOFT_RAMP = 0.112F;
+	public static final float STONE_RAMP = 0.203F;
+	public static final float DEEPSLATE_RAMP = 0.916F;
+	/** Quartz tools on the Nether's natural blocks, on top of the ramp. */
 	public static final float QUARTZ_NETHER_SPEED = 1.6F;
-	/** Durability a tool loses per stone and per deepslate block (vanilla 1). */
+	/** Durability a tool loses per stone block (vanilla 1); deepslate wear is per tier. */
 	public static final int STONE_WEAR = 1;
-	public static final int DEEPSLATE_WEAR = 2;
 
 	/** Bare hands (and anything without a Tool component): share of a vanilla hand's speed. */
 	public record Fist(float stone, float deepslate, float other) {

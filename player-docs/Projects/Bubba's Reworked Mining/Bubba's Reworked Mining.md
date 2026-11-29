@@ -29,9 +29,9 @@ side: client and server
 
 *Main article: [[Mining Curve]]*
 
-- Every tool mines **stone about 1.5x slower** and **deepslate about 2.5x slower** than in vanilla, and everything else a little slower (1.2x).
-- All tool materials are slowed the same, so they compare just as in vanilla.
-- Deepslate also wears tools twice as fast.
+- **Diamond mines at vanilla speed and netherite a little faster.** Every tool below diamond is slowed, the weaker the tool the more.
+- Stone is a little slower; deepslate is much slower below diamond (an iron pickaxe takes about 1.9 s a block, vanilla 0.75 s) and wears tools twice as fast.
+- Gold stays the fast one among the weak tools.
 - **Bare hands** are slower still: about 1.5x slower on logs, dirt and other soft blocks, and very slow on stone.
 - Which tools get drops from which blocks is the same as in vanilla; only the speed changes.
 
@@ -67,7 +67,7 @@ side: client and server
 
 - [[Bubba's Infused Gems]]: Haste gems speed mining up on top of everything here, like the Haste effect.
 - [[Bubba's Reworked Mobs]]: noble crypts are the best place to find [[True Unbreaking]].
-- Tools from other mods are slowed the same way as vanilla ones.
+- Tools from other mods stay vanilla.
 
 ## See also
 

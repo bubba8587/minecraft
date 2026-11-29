@@ -2,30 +2,33 @@
 
 *Part of [[Bubba's Reworked Mining]].*
 
-The **mining curve** is how much slower than vanilla blocks are to mine in [[Bubba's Reworked Mining]], and how quickly tools wear out on them.
+The **mining curve** is how much slower than vanilla each tool mines in [[Bubba's Reworked Mining]], and how quickly tools wear out.
 
-- Every tool is slowed by the same amount on the same block, so the tool materials compare just as they do in vanilla.
-- Stone is a little slower, and deepslate is much slower.
+- **Diamond mines at vanilla speed and netherite a little faster.** Every tool below diamond is slowed, the weaker the tool the more, in even steps.
+- Stone is a little slower; deepslate is much slower for anything below diamond.
 - Which tools get drops from which blocks is the same as in vanilla.
 
-## How much slower
+## Seconds per block
 
-| Blocks | Time to mine | Wear per block |
-|---|---|---|
-| Stone layer: stone, cobblestone, granite, diorite, andesite, tuff and their ores | 1.5x vanilla | 1, as vanilla |
-| Deepslate: deepslate, cobbled deepslate and the deepslate ores | 2.5x vanilla | 2 |
-| Everything else: dirt, wood, crafted stone, obsidian, the Nether | 1.2x vanilla | 1, as vanilla |
+| Pickaxe | Stone (vanilla) | Deepslate (vanilla) | Wear per deepslate block |
+|---|---|---|---|
+| Wood | 2.1 (1.15) | 28 (2.25) | 2 |
+| Gold | 0.35 (0.2) | 3.75 (0.4) | 2 |
+| Stone | 0.85 (0.6) | 7 (1.15) | 2 |
+| Copper | 0.65 (0.45) | 3.6 (0.9) | 2 |
+| Iron | 0.5 (0.4) | 1.9 (0.75) | 2 |
+| Diamond | 0.3 (0.3) | 0.6 (0.6) | 1 |
+| Netherite | 0.25 (0.25) | 0.4 (0.5) | 1 |
 
-- An iron pickaxe takes about 0.6 seconds per stone block (vanilla 0.4 s) and about 1.9 seconds per deepslate block (vanilla 0.75 s). A diamond pickaxe takes about 1.45 seconds per deepslate block (vanilla 0.6 s).
-- An iron pickaxe lasts about 125 deepslate blocks without Unbreaking, or about 875 with Unbreaking III.
-- "Stone" here also means mossy cobblestone, the infested versions and the stone ores; "deepslate" also means infested deepslate.
-- Bricks, polished and other crafted versions count as "everything else".
-- A tool on a block it isn't meant for (a pickaxe on a log) mines at vanilla's speed.
-- Tools from other mods are slowed the same way.
+- Gold is the fast one among the weak tools, as in vanilla, but it wears out quickly.
+- Stone blocks (and their ores) wear tools 1 per block, as in vanilla.
+- "Stone" here means stone, cobblestone, mossy cobblestone, granite, diorite, andesite, tuff, their infested versions and the stone ores; "deepslate" means deepslate, cobbled deepslate, infested deepslate and the deepslate ores.
+- Other blocks (dirt, wood, crafted stone, obsidian, the Nether) are slowed a little for tools below diamond.
+- A tool on a block it isn't meant for (a pickaxe on a log) mines at vanilla's speed. Tools from other mods stay vanilla.
 
 ## Pickaxes too weak for a block
 
-- A pickaxe too weak for a block (the same as in vanilla: copper or stone on gold, diamond or redstone ore, iron on obsidian) still breaks it, as slowly as vanilla does times the block's slowdown, and the block drops nothing. A copper pickaxe on gold ore takes about 4.5 seconds.
+- A pickaxe too weak for a block (the same as in vanilla: copper or stone on gold, diamond or redstone ore, iron on obsidian) still breaks it, as slowly as vanilla does plus the tool's usual slowdown, and the block drops nothing. A copper pickaxe on gold ore takes about 4 seconds.
 - While you hold it on that block, the pick **skips off with a high metallic tink and a small angry storm cloud** where you're hitting: first after a moment, then once a second. Bare hands and non-tools don't make it.
 
 ## Bare hands
@@ -48,7 +51,7 @@ The **mining curve** is how much slower than vanilla blocks are to mine in [[Bub
 
 ## Enchantments and Haste
 
-- **Efficiency** multiplies the tool's own speed: x1.5, 2.1, 2.8, 3.5 and 4.25 at levels I to V, on every block, including ones the tool can't harvest.
+- **Efficiency** multiplies the tool's own speed: x1.5, 2.1, 2.8, 3.5 and 4.25 at levels I to V.
 - **Unbreaking** keeps a durability point with odds 1 in 3, 1 in 5 and 1 in 7 at levels I to III. Armor gets the same extra protection.
 - **[[True Unbreaking]]**, found only in rare chests, stops all durability loss.
 - **Haste**, from potions, beacons or [[Bubba's Infused Gems]] Haste gems, multiplies on top.
