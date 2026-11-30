@@ -130,12 +130,12 @@ def main():
 				if not name.endswith(".md"):
 					continue
 				p = os.path.join(dirpath, name)
-				rel = os.path.relpath(p, ROOT)
-				in_index = rel in index or os.path.relpath(p, os.path.join(ROOT, "docs")) in index
+				rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
+				in_index = rel in index or os.path.relpath(p, os.path.join(ROOT, "docs")).replace(os.sep, "/") in index
 				folder_listed = False
-				folder = os.path.relpath(dirpath, ROOT)
+				folder = os.path.relpath(dirpath, ROOT).replace(os.sep, "/")
 				while folder not in (".", "docs", "specs", ""):
-					if folder + "/" in index or os.path.relpath(os.path.join(ROOT, folder), os.path.join(ROOT, "docs")) + "/" in index:
+					if folder + "/" in index or os.path.relpath(os.path.join(ROOT, folder), os.path.join(ROOT, "docs")).replace(os.sep, "/") + "/" in index:
 						folder_listed = True
 						break
 					folder = os.path.dirname(folder)
