@@ -65,6 +65,12 @@ abstract class FailureContextMixin {
 				+ " goals=" + ((MobAccessor) m).sharedTest$goals().getAvailableGoals().stream().filter(g -> g.isRunning())
 						.map(g -> g.getGoal().getClass().getSimpleName()).toList()
 				+ " hand=" + BuiltInRegistries.ITEM.getKey(m.getMainHandItem().getItem()).getPath() + " navDone=" + m.getNavigation().isDone()
-				+ " ground=" + m.onGround() + " age=" + m.tickCount;
+				+ " ground=" + m.onGround() + " age=" + m.tickCount + minds(m);
+	}
+
+	@Unique
+	private static String minds(Mob m) {
+		String text = io.github.bubba8587.shared.test.MobTrace.minds(m);
+		return text.startsWith("(") ? "" : " minds=[" + text.replace("\n", "; ") + "]";
 	}
 }

@@ -45,7 +45,7 @@ public final class MobTrace {
 	public MobTrace at(long tick, String action, Runnable run) {
 		helper.runAtTickTime(tick, () -> {
 			run.run();
-			rows.add(List.of(Long.toString(helper.getTick()), "**" + action + "**", "", "", "", ""));
+			rows.add(List.of(Long.toString(helper.getTick()), "**" + action + "**", "", "", "", "", ""));
 		});
 		return this;
 	}
@@ -55,10 +55,16 @@ public final class MobTrace {
 		LivingEntity target = mob.getTarget();
 		rows.add(List.of(Long.toString(helper.getTick()),
 				mob.isAlive() ? minds(mob).replace("\n", "<br>").replace("|", "/") : "dead",
+				goals(mob),
 				String.format(Locale.ROOT, "%.1f %.1f %.1f", at.x, at.y, at.z),
 				target == null ? "-" : target.getType().toShortString(),
 				player == null ? "-" : Report.num(mob.distanceTo(player)),
 				mob.getNavigation().isDone() ? "done" : "moving"));
+	}
+
+	private static String goals(Mob mob) {
+		return String.join(", ", ((io.github.bubba8587.shared.test.mixin.MobAccessor) mob).sharedTest$goals().getAvailableGoals().stream()
+				.filter(g -> g.isRunning()).map(g -> g.getGoal().getClass().getSimpleName()).toList());
 	}
 
 	/** Every tracked mind of the mob, from whichever of our mods made it. */
@@ -82,7 +88,7 @@ public final class MobTrace {
 	}
 
 	public void write() {
-		report.table(List.of("Tick", "Mind", "Where (test coords)", "Target", "To player", "Path"), rows);
+		report.table(List.of("Tick", "Mind", "Running goals", "Where (test coords)", "Target", "To player", "Path"), rows);
 		report.write();
 	}
 }
