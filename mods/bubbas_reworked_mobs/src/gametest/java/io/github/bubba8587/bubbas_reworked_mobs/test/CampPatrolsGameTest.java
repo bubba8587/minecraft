@@ -50,8 +50,8 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Camp patrols (specs/monster-camps/patrols.md "Camp patrols", milestone test objectives). Milestone; the spawn test is core
- * (through ReworkedMobsCoreGameTest). Patrols here spawn 6-10 blocks from the player so they stay on the test's field.
+ * Camp patrols (specs/monster-camps/patrols.md "Camp patrols", milestone test objectives). Milestone.
+ * Patrols here spawn 6-10 blocks from the player so they stay on the test's field.
  */
 public class CampPatrolsGameTest {
 	private static final BlockPos CENTRE = new BlockPos(16, 8, 16);
@@ -101,7 +101,8 @@ public class CampPatrolsGameTest {
 		return List.of();
 	}
 
-	/** Core. At night a player in an armed camp's territory gets a patrol of its kind, size-scaled, led by one banner carrier. */
+	/** At night a player in an armed camp's territory gets a patrol of its kind, size-scaled, led by one banner carrier. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 5)
 	public void patrolSpawnsFromAnArmedCamp(GameTestHelper helper) {
 		CampSite site = camp(helper, CampKind.SKELETON, 21L);
 		ServerPlayer player = player(helper);

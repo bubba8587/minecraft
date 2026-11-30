@@ -456,7 +456,8 @@ public class TotemsGameTest {
 		helper.succeed();
 	}
 
-	/** Core. An empty map used on a Seeking statue goes in, and a second map is refused while it works. */
+	/** An empty map used on a Seeking statue goes in, and a second map is refused while it works. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
 	public void seekingStatueTakesAMap(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos statue = new BlockPos(8, 1, 8);

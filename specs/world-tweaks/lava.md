@@ -53,10 +53,8 @@ The vent model, after vanilla's sulfur geysers (owner):
 
 ### Tests
 
-- **Core:**
-  - `magmaUnderLavaIsABubblingSpot`
-  - `lavaGeyserLiftsAndBoosts`: nothing without an eruption; lift and boost with one; no second geyser on the same spot.
-  - `sulfurGeyserBoosts`: boost, no extra lift.
+- **Core:** `lavaGeyserLiftsAndBoosts` (body in `LavaGameTest`): nothing without an eruption; lift and boost with one; no second geyser on the same spot.
+- **Milestone** (`LavaGameTest`): `magmaUnderLavaIsABubblingSpot`; `sulfurGeyserBoosts` (boost, no extra lift).
 - **Milestone** (`VentRhythmGameTest`): `everyVentKeepsItsOwnSteadyRhythm` (steady per-vent rhythms, slower under deeper lava); `aLoneMagmaBlockErupts` (a lone magma block under a pool erupts through the real check).
 - **Client** (`BubbasWorldTweaksClientGameTest`): the shots under "Art" below. The bubble scene fills a whole pool with magma, so it's denser than a natural lava sea.
 

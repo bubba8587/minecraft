@@ -68,7 +68,8 @@ public class SpiderTerritoryGameTest {
 		return web;
 	}
 
-	/** Core: a giant's first web claims the 2x2 chunk square round it; a second giant can't spin inside it. */
+	/** A giant's first web claims the 2x2 chunk square round it; a second giant can't spin inside it. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:spider_territory_claim", structure = SpiderGameTest.ROOM)
 	public void claimsATerritoryOthersCantWebIn(GameTestHelper helper) {
 		roomTrunks(helper);
 		ServerLevel level = helper.getLevel();

@@ -19,11 +19,10 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.phys.Vec3;
 
-/** Amethyst Golem: recording, playback, beat sync, wind chime. */
-public final class AmethystGolemGameTest {
-	private AmethystGolemGameTest() {
-	}
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
+/** Amethyst Golem: recording, playback, beat sync, wind chime. */
+public class AmethystGolemGameTest {
 	private static void floor(GameTestHelper helper) {
 		for (int x = 0; x <= 6; x++) {
 			for (int z = 0; z <= 6; z++) {
@@ -168,5 +167,36 @@ public final class AmethystGolemGameTest {
 			helper.assertTrue(golem.chimes() == base[0] + 1, "no chime at the floor: " + (golem.chimes() - base[0]));
 			helper.succeed();
 		});
+	}
+
+	// --- milestone tests (the core suite runs recordsAndPlaysBack) ---
+
+	/** A carved pumpkin on one amethyst block builds one amethyst golem and uses up both blocks. */
+	@GameTest
+	public void pumpkinOnAmethystBuildsAGolem(GameTestHelper helper) {
+		BlockPos block = new BlockPos(2, 1, 2);
+		helper.setBlock(block.below(), Blocks.STONE);
+		helper.setBlock(block, Blocks.AMETHYST_BLOCK);
+		helper.setBlock(block.above(), Blocks.CARVED_PUMPKIN);
+		helper.assertEntitiesPresent(AmethystGolems.AMETHYST_GOLEM, 1);
+		helper.assertBlockPresent(Blocks.AIR, block);
+		helper.assertBlockPresent(Blocks.AIR, block.above());
+		helper.assertEntityPresent(AmethystGolems.AMETHYST_GOLEM, block, 0.6);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void amethystGolemEmptyRecordingWipes(GameTestHelper helper) {
+		emptyRecordingWipes(helper);
+	}
+
+	@GameTest
+	public void amethystGolemSongsStartOnTheBeat(GameTestHelper helper) {
+		songsStartOnTheBeatInStep(helper);
+	}
+
+	@GameTest(maxTicks = 60)
+	public void amethystGolemWindChimeFloor(GameTestHelper helper) {
+		windChimeFloor(helper);
 	}
 }

@@ -24,8 +24,8 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
  * What calms or stirs sleepers here (specs/totems-artifacts/warding.md "Warding"): strong light, bells, and the api/Sleepers hook other
- * mods use (Bubba's Totems & Artifacts' Totem of Warding and Grave Talisman). Milestone, but the api/Sleepers test is
- * core (through ReworkedMobsCoreGameTest), and the light test runs through SleeperNoiseGameTest.
+ * mods use (Bubba's Totems & Artifacts' Totem of Warding and Grave Talisman). Milestone; the light test runs
+ * through SleeperNoiseGameTest.
  */
 public class SleeperCalmGameTest {
 	private static SleeperBlockEntity sleeper(GameTestHelper helper, BlockPos pos) {
@@ -114,9 +114,10 @@ public class SleeperCalmGameTest {
 	}
 
 	/**
-	 * Core (the contract other mods rely on). The api/Sleepers hook: calm takes points off sleepers in range only; keepAsleep zeroes the sensitivity of
+	 * The contract other mods rely on. The api/Sleepers hook: calm takes points off sleepers in range only; keepAsleep zeroes the sensitivity of
 	 * sleepers inside its area until released (or until it lapses); isSleeper and nearestSqr find sleepers.
 	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:warding_bell", structure = "bubbas_reworked_mobs-test:hearing_field", maxTicks = 20)
 	public void apiCalmsSensesAndKeepsSleepersAsleep(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos nearPos = new BlockPos(9, 1, 8);

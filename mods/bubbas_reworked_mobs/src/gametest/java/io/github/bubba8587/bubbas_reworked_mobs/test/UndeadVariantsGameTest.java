@@ -26,8 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Husk and stray sleepers and the lurking bogged (specs/undead/variants.md "Undead variants"). Milestone; the husk test is core
- * (through ReworkedMobsCoreGameTest).
+ * Husk and stray sleepers and the lurking bogged (specs/undead/variants.md "Undead variants"). Milestone.
  */
 public class UndeadVariantsGameTest {
 	private static final BlockPos SLEEPER = new BlockPos(3, 1, 3);
@@ -38,7 +37,8 @@ public class UndeadVariantsGameTest {
 		return helper.getBlockEntity(SLEEPER, SleeperBlockEntity.class);
 	}
 
-	/** Core: a husk sleeper under sand bursts out, the sand gone, blinding a player close by. */
+	/** A husk sleeper under sand bursts out, the sand gone, blinding a player close by. */
+	@GameTest(maxTicks = 40)
 	public void huskBurstsOutOfSandAndBlinds(GameTestHelper helper) {
 		TestFloors.stone(helper);
 		SleeperBlockEntity husk = sleeper(helper, UndeadVariant.HUSK);

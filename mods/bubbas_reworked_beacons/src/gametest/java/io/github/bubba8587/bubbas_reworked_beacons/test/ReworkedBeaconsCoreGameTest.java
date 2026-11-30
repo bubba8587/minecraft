@@ -21,9 +21,4 @@ public class ReworkedBeaconsCoreGameTest {
 	public void pairedBeaconsMakeAWideBox(GameTestHelper helper) {
 		new BeaconGameTest().pairedBeaconsMakeAWideBox(helper);
 	}
-
-	@GameTest
-	public void beaconHangsUnderABlock(GameTestHelper helper) {
-		new BeaconGameTest().beaconHangsUnderABlock(helper);
-	}
 }

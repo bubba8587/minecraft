@@ -24,7 +24,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 public class BalanceGameTest {
 	private static final String[] PIECES = {"helmet", "chestplate", "leggings", "boots"};
 
-	// Core test: registered by InfusedGemsCoreGameTest
+	@GameTest
 	public void balanceJsonLoadsWithKnownValues(GameTestHelper helper) {
 		Balance b = Balance.get();
 		check(helper, b.cap > 0 && !b.gemEffects.isEmpty() && b.infusions.size() == 6, "balance.json did not load whole");

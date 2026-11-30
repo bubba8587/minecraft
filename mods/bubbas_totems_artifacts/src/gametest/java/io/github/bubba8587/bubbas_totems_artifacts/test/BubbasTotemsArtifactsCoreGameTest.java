@@ -28,13 +28,6 @@ public class BubbasTotemsArtifactsCoreGameTest {
 		new WardingGameTest().heldTotemPulsesAndScaresMonsters(helper);
 	}
 
-	@GameTest(environment = "bubbas_totems_artifacts-test:warding_ward", structure = TestSupport.FIELD, maxTicks = 300)
-	public void wardStopsSpawnsAndSendsMonstersOut(GameTestHelper helper) {
-		new WardingGameTest().wardStopsSpawnsAndSendsMonstersOut(helper);
-	}
-
-	// --- the five totems of 2026-11-16 (bodies in TotemsGameTest) ---
-
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
 	public void keepingKeepsEverythingOnce(GameTestHelper helper) {
 		new TotemsGameTest().keepingKeepsEverythingOnce(helper);
@@ -56,11 +49,6 @@ public class BubbasTotemsArtifactsCoreGameTest {
 	}
 
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
-	public void seekingStatueTakesAMap(GameTestHelper helper) {
-		new TotemsGameTest().seekingStatueTakesAMap(helper);
-	}
-
-	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
 	public void seekingFindsAndRemembers(GameTestHelper helper) {
 		new TotemsGameTest().seekingFindsAndRemembers(helper);
 	}
@@ -68,13 +56,6 @@ public class BubbasTotemsArtifactsCoreGameTest {
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
 	public void endLandingRules(GameTestHelper helper) {
 		new BeginningEndGameTest().endLandingRules(helper);
-	}
-
-	// --- 2026-11-22: Gathering ring, Growth planting, Herding, Clear Skies, statues (bodies in NewTotemsGameTest) ---
-
-	@GameTest(structure = TestSupport.FIELD, maxTicks = 300)
-	public void gatheringRingFeedsASideHopper(GameTestHelper helper) {
-		new NewTotemsGameTest().gatheringRingFeedsASideHopper(helper);
 	}
 
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
@@ -88,24 +69,12 @@ public class BubbasTotemsArtifactsCoreGameTest {
 	}
 
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
-	public void statuesPulseTheirArea(GameTestHelper helper) {
-		new NewTotemsGameTest().statuesPulseTheirArea(helper);
-	}
-
-	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
 	public void northWindGustsGlidersOnly(GameTestHelper helper) {
 		new NorthWindGameTest().usedWhileGlidingBoosts(helper);
 	}
 
-	// --- relic maps and vaults (bodies in RelicMapsGameTest) ---
-
 	@GameTest
 	public void relicShredsCombineOnlySameNameAndSize(GameTestHelper helper) {
 		new RelicMapsGameTest().shredsCombineOnlySameNameAndSize(helper);
-	}
-
-	@GameTest(structure = TestSupport.NS + ":crypt_field", maxTicks = 20)
-	public void relicVaultBuildsSealedWithPartwayStair(GameTestHelper helper) {
-		new RelicMapsGameTest().vaultBuildsSealedWithPartwayStair(helper);
 	}
 }

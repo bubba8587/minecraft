@@ -5,8 +5,8 @@ Part of the [Bubba's Infused Gems spec](README.md).
 
 Test-lite policy (`specs/quality.md`, Test suites): `InfusedGemsCoreGameTest` runs on every build and push; the rest is the milestone suite (release tags, manual CI dispatch, `-PmilestoneTests`). What each class proves:
 
-- Core (`InfusedGemsCoreGameTest`, 8): balance.json loads and the Java math matches the model's check numbers; a potion and a base gem brew an Infused Gem; the enchanting table finishes a gem; the smithing table sockets up to the limit (armor and one weapon); worn effects match the JSON; melee weapon gems hit the target; `/gems` lists combined effects; every listed loot table keeps its loot and gems turn up.
-- `BalanceGameTest` (milestone part): the model's example builds (best build included) come out the same from real items.
+- Core (`InfusedGemsCoreGameTest`, 7): a potion and a base gem brew an Infused Gem; the enchanting table finishes a gem; the smithing table sockets up to the limit (armor and one weapon); worn effects match the JSON; melee weapon gems hit the target; `/gems` lists combined effects; every listed loot table keeps its loot and gems turn up.
+- `BalanceGameTest` (milestone): balance.json loads and the Java math matches the model's check numbers (`balanceJsonLoadsWithKnownValues`); the model's example builds (best build included) come out the same from real items.
 - `BrewingGameTest` (milestone part): every brewable source and variant brews, suspicious stews brew by their effect, nothing raises an Infused Gem's form, a real brewing stand accepts and brews.
 - `GemNameGameTest` (milestone): gems made at every effect, variant and tier read back the Infusion and Enchant levels they were made with, and an inverted gem's Enchant drops one.
 - `EnchantingGameTest` (milestone part): the form and the bookshelves cap the tiers (item-sourced gems reach tier 3), fixed seeds give what the preview says, at the model's grades, rolls keep their kind and never the direct opposite.

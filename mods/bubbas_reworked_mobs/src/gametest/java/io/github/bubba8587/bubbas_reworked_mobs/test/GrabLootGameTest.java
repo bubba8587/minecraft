@@ -62,7 +62,7 @@ public class GrabLootGameTest {
 	// --- waking -----------------------------------------------------------------------------------
 
 	/** Weapons first: a loose sword 2.5 blocks off beats a golden carrot on display right next to the sleeper. */
-	// Core test: registered by ReworkedMobsCoreGameTest (test-lite, specs/quality.md).
+	@GameTest(environment = "bubbas_reworked_mobs-test:grab_loot", maxTicks = 40)
 	public void wakePrefersAWeaponOverACloserOtherItem(GameTestHelper helper) {
 		TestFloors.stone(helper);
 		BlockPos at = new BlockPos(4, 1, 4);

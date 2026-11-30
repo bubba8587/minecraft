@@ -20,9 +20,12 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
 /** Biome creeper skins (specs/creepers/README.md): picked from the spawn biome and kept across a save and load. */
 public class BiomeCreeperGameTest {
 	/** Birch forest and desert creepers get those skins and keep them through a save round trip. */
+	@GameTest(maxTicks = 20, skyAccess = true)
 	public void birchAndDesertCreepersKeepTheirSkins(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos at = helper.absolutePos(new BlockPos(1, 1, 1));

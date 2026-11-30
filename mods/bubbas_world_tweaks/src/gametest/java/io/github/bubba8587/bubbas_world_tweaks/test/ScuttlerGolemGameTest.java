@@ -23,17 +23,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
 /** Scuttler Golem: build, carrying a barrel across, surviving a save, waiting at a blocked drop-off. */
-public final class ScuttlerGolemGameTest {
+public class ScuttlerGolemGameTest {
 	/** Pickup barrel (on sculk at y 1) and drop-off sculk, test-relative. */
 	static final BlockPos PICKUP = new BlockPos(1, 2, 1);
 	static final BlockPos DROPOFF = new BlockPos(6, 1, 6);
 	/** The 2x2 sculk patches it digs in and comes up through (north-west corners): under the golem, and beside the drop-off. */
 	static final BlockPos PICKUP_PATCH = new BlockPos(2, 0, 1);
 	static final BlockPos DROPOFF_PATCH = new BlockPos(4, 0, 6);
-
-	private ScuttlerGolemGameTest() {
-	}
 
 	/** A stone floor, a pickup barrel on sculk filled to the brim (diamonds first), a bare sculk drop-off, a sculk patch by each, and a golem beside the pickup. */
 	private static ScuttlerGolem station(GameTestHelper helper) {
@@ -189,5 +188,22 @@ public final class ScuttlerGolemGameTest {
 		helper.assertEntitiesPresent(ScuttlerGolems.SCUTTLER_GOLEM, 0);
 		helper.assertBlockPresent(Blocks.CARVED_PUMPKIN, stack.above());
 		helper.succeed();
+	}
+
+	// --- milestone tests (the core suite runs carriesFullBarrel) ---
+
+	@GameTest
+	public void pumpkinOnSculkBuildsAScuttler(GameTestHelper helper) {
+		pumpkinOnSculkBuildsAGolem(helper);
+	}
+
+	@GameTest(maxTicks = 600)
+	public void scuttlerTransitSurvivesSaveLoad(GameTestHelper helper) {
+		transitSurvivesSaveLoad(helper);
+	}
+
+	@GameTest(maxTicks = 600)
+	public void scuttlerWaitsAtBlockedDropoff(GameTestHelper helper) {
+		waitsAtBlockedDropoff(helper);
 	}
 }
