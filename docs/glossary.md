@@ -255,4 +255,4 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Glider**: a craftable, weaker cousin of the elytra made with the owner's old elytra recipe: 324 durability, slower and less nimble. (`registry/ModItems`, `glider/GliderHandling`)
 - **Bamboo Paper**: paper crafted from 3 bamboo, tinted green by the companion resource pack. (`specs/extra-recipes.md`)
 - **Synthetic Diamond Ore**: deepslate diamond ore blasted from a coal block; with the mod, placed ore is marked `synthetic` and drops a diamond only 25 % of the time. (`blockstate/SyntheticOre`, `specs/extra-recipes-mod.md`)
-- **Quartz Shard**: blasted from andesite (2), diorite (4) or granite (8); four make one nether quartz, so the stone gives back the quartz it cost. (`registry/ModItems`, `specs/extra-recipes-mod.md`)
+- **Quartz Shard**: blasted from andesite (2), diorite (4), granite (8) or netherrack (1); four make one nether quartz, so the stone gives back the quartz it cost. (`registry/ModItems`, `specs/extra-recipes-mod.md`)

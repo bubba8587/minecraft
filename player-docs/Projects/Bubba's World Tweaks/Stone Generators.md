@@ -35,6 +35,7 @@ Lava touching blue ice reacts over any floor, not only soul soil:
 | Anything else | Netherrack |
 
 - This works in every dimension, so netherrack and blackstone can be farmed in the Overworld.
+- With [[Bubba's Extra Recipes]]' companion mod, netherrack blasts into Quartz Shards, so a netherrack generator is a quartz farm.
 - Any build where lava happens to touch blue ice now makes netherrack.
 
 ## Unchanged

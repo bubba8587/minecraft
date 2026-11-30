@@ -61,7 +61,7 @@ The **recipe list** covers every crafting, blasting and smoking recipe added by 
 | Smooth Basalt | Basalt | Smooth basalt | 10 s | 0.1 |
 | [[Synthetic Diamond Ore]] | Block of coal | Deepslate diamond ore, named "Synthetic Diamond Ore" | 200 s | 5 |
 
-- Quartz from andesite, diorite or granite is only in the [[Extra Recipes Companion Mod]], as Quartz Shards: andesite gives 2, diorite 4, granite 8, and four make one nether quartz.
+- Quartz from andesite, diorite, granite or netherrack is only in the [[Extra Recipes Companion Mod]], as Quartz Shards: andesite gives 2, diorite 4, granite 8, netherrack 1, and four make one nether quartz.
 - Cobbled deepslate smelts into deepslate in a normal furnace; only the blast furnace makes tuff.
 - Basalt also smelts into smooth basalt in a normal furnace, as in vanilla.
 - With the datapack alone, Synthetic Diamond Ore mines like normal diamond ore. With the [[Extra Recipes Companion Mod]] it rarely drops a diamond; see [[Synthetic Diamond Ore]].

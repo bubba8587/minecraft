@@ -16,7 +16,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
-/** Quartz shards: andesite, diorite and granite blast into 2, 4 and 8 shards; four shards craft one nether quartz. */
+/** Quartz shards: andesite, diorite, granite and netherrack blast into 2, 4, 8 and 1 shards; four shards craft one nether quartz. */
 public class QuartzShardGameTest {
 	@SuppressWarnings("unchecked")
 	private static <T extends net.minecraft.world.item.crafting.RecipeInput> Recipe<T> recipe(GameTestHelper helper, String path) {
@@ -45,8 +45,8 @@ public class QuartzShardGameTest {
 
 	@GameTest
 	public void stoneBlastsToShardsAndFourMakeQuartz(GameTestHelper helper) {
-		helper.assertTrue(shards(helper, Items.ANDESITE) == 2 && shards(helper, Items.DIORITE) == 4 && shards(helper, Items.GRANITE) == 8,
-				"andesite, diorite, granite should blast into 2, 4, 8 shards");
+		helper.assertTrue(shards(helper, Items.ANDESITE) == 2 && shards(helper, Items.DIORITE) == 4 && shards(helper, Items.GRANITE) == 8
+				&& shards(helper, Items.NETHERRACK) == 1, "andesite, diorite, granite, netherrack should blast into 2, 4, 8, 1 shards");
 		Recipe<CraftingInput> craft = recipe(helper, "quartz_from_shards");
 		CraftingInput four = CraftingInput.of(2, 2, Collections.nCopies(4, new ItemStack(ModItems.QUARTZ_SHARD)));
 		helper.assertTrue(craft.matches(four, helper.getLevel()), "four shards in a square don't craft");
