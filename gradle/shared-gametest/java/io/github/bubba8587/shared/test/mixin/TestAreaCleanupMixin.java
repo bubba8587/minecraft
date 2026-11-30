@@ -1,8 +1,9 @@
-// dte:C1
-package io.github.bubba8587.bubbas_reworked_mobs.test.mixin;
+// dte:A2
+package io.github.bubba8587.shared.test.mixin;
 
 import java.util.List;
 
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.gametest.framework.StructureUtils;
@@ -17,33 +18,27 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Test isolation (specs/quality.md "Test isolation"): once a test is done, pass or fail, its area is wiped (blocks,
- * scheduled ticks, entities) and the mock players it made are logged out.
- * <p>
- * The vanilla game test server never clears a finished test: batches run one after another along a grid 5 blocks
- * apart, and on a pass it only discards the entities inside the area (players excepted, and nothing at all on a
- * fail). So sleepers, loot displays, dropped items and barrier-free areas of earlier tests sat right next to later
- * ones: a leftover sleeper 5 blocks away heard a later test and woke, a later mob walked off for a leftover display
- * (notice range 8), a mock player left by a failed test drew natural spawns and targets. Each test now starts next
- * to empty air. Anything a test registered with {@code TestCleanup} (outside its area) is cleaned up here too.
+ * Test isolation (specs/quality.md "Test isolation"): a finished test's registered cleanup, area wipe and mock player
+ * logout, pass or fail.
  */
 @Mixin(GameTestInfo.class)
 abstract class TestAreaCleanupMixin {
 	@Unique
-	private boolean brmTest$cleaned;
+	private boolean sharedTest$cleaned;
 
 	@Inject(method = "tick", at = @At("RETURN"))
-	private void brmTest$cleanWhenDone(GameTestRunner runner, CallbackInfo ci) {
+	private void sharedTest$cleanWhenDone(GameTestRunner runner, CallbackInfo ci) {
 		GameTestInfo self = (GameTestInfo) (Object) this;
-		if (this.brmTest$cleaned || !self.isDone()) {
+		if (this.sharedTest$cleaned || !self.isDone()) {
 			return;
 		}
-		this.brmTest$cleaned = true;
-		// What the test put outside its area (a far-off Fabricator site, forced chunks, players there): pass or fail.
-		io.github.bubba8587.bubbas_reworked_mobs.test.TestCleanup.run(self);
+		this.sharedTest$cleaned = true;
+		// Outside the area
+		TestCleanup.run(self);
 		if (self.getTestBlockPos() == null) {
 			return;
 		}
+		// Mock players, then the area
 		ServerLevel level = self.getLevel();
 		BoundingBox box = self.getTestInstanceBlockEntity().getTestBoundingBox();
 		AABB area = AABB.of(box).inflate(2.0);

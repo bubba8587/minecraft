@@ -8,6 +8,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.soulfire.Soulfire;
 import io.github.bubba8587.bubbas_reworked_mobs.soulfire.SoulfireTuning;
 import io.github.bubba8587.bubbas_reworked_mobs.soulfire.phasing.Phasing;
 import io.github.bubba8587.bubbas_reworked_mobs.test.mixin.MoveCheckInvoker;
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;

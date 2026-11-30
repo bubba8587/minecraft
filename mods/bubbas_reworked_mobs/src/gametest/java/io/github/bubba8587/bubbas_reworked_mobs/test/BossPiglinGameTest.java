@@ -15,6 +15,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.camp.CampRoster;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSite;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampTuning;
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -415,9 +416,9 @@ public class BossPiglinGameTest {
 
 	/** Vanilla zombified piglin goals: its melee attack, hurt-by targeting and the anger-gated player target. */
 	private static void assertZombifiedPiglinGoals(GameTestHelper helper, Mob mob) {
-		helper.assertTrue(((io.github.bubba8587.bubbas_reworked_mobs.test.mixin.MobAccessor) mob).brmTest$goals().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof ZombieAttackGoal), "vanilla's zombie attack goal");
-		helper.assertTrue(((io.github.bubba8587.bubbas_reworked_mobs.test.mixin.MobAccessor) mob).brmTest$targets().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof HurtByTargetGoal), "a hurt-by target goal");
-		helper.assertTrue(((io.github.bubba8587.bubbas_reworked_mobs.test.mixin.MobAccessor) mob).brmTest$targets().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof NearestAttackableTargetGoal<?>),
+		helper.assertTrue(((io.github.bubba8587.shared.test.mixin.MobAccessor) mob).sharedTest$goals().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof ZombieAttackGoal), "vanilla's zombie attack goal");
+		helper.assertTrue(((io.github.bubba8587.shared.test.mixin.MobAccessor) mob).sharedTest$targets().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof HurtByTargetGoal), "a hurt-by target goal");
+		helper.assertTrue(((io.github.bubba8587.shared.test.mixin.MobAccessor) mob).sharedTest$targets().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof NearestAttackableTargetGoal<?>),
 				"vanilla's anger-gated player target goal");
 	}
 

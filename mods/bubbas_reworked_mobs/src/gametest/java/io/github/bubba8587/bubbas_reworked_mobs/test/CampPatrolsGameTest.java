@@ -17,6 +17,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampTuning;
 import io.github.bubba8587.bubbas_reworked_mobs.undead.FireWard;
 import io.github.bubba8587.bubbas_reworked_mobs.undead.UndeadTuning;
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;

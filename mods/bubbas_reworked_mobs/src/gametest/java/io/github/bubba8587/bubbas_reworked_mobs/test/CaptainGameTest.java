@@ -12,6 +12,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.captain.SoulfireBlaze;
 import io.github.bubba8587.bubbas_reworked_mobs.captain.SoulfireCharge;
 import io.github.bubba8587.bubbas_reworked_mobs.captain.WitherCaptain;
 import io.github.bubba8587.bubbas_reworked_mobs.registry.ModItems;
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
