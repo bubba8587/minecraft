@@ -18,7 +18,6 @@ Each with the default that stands until the owner says otherwise.
 ## Agent work
 
 ### Bubba's Reworked Mobs
-- **Every mob mind onto `Phases`** (owner, 2026-11-30: all of them now): endermen are left; the list and progress are in `specs/mob-behavior.md`.
 - **SmartBrainLib pilot on the nest and giant spiders** (`docs/knowledge/mob-ai/README.md`, recommendation b): our own `Spider` subclasses can be `SmartBrainOwner`s without touching vanilla spiders; build it beside their `Phases` mind and keep whichever reads better in traces and action tests (Jar-in-Jar, 518 KB, MPL-2.0; `depends` and the Modrinth list if kept). Boss Piglin and Wither Captain follow only if the pilot wins.
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Warded spiders that hang where no walk starts** (`specs/mob-behavior.md` rule 10): a vanilla spider resting in its web (`WebSettleGoal` REST) ignores a Totem of Warding's pulse until its rest ends (no memory store, and the flee goal can't plan off the ground; a ward over its web already sends it down), and a nest spider's mind runs with no AI, so a pulse neither scares it nor makes a reeling one drop its victim. Give both a warded cell: a memory store on spiders (a `Spider` mixin, ticked every tick) read by REST; for the nest spider, letting go and climbing back to its nest rather than DANGLING (its thread snaps into a new vanilla spider that targets the player it held, the holder).
