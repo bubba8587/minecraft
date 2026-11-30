@@ -42,7 +42,8 @@ public class NewTotemsGameTest {
 		return item;
 	}
 
-	/** Core. */
+	/** An item 6 blocks out ends up in a chest through a side hopper. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 300)
 	public void gatheringRingFeedsASideHopper(GameTestHelper helper) {
 		BlockPos beacon = new BlockPos(4, 1, 8);
 		helper.setBlock(beacon, Blocks.BEACON);
@@ -256,7 +257,8 @@ public class NewTotemsGameTest {
 		});
 	}
 
-	/** Core. */
+	/** Growth and Herding statues set their areas, nothing past radius + 2; Keeping none. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
 	public void statuesPulseTheirArea(GameTestHelper helper) {
 		BlockPos growth = new BlockPos(3, 1, 8);
 		BlockPos herding = new BlockPos(9, 1, 8);

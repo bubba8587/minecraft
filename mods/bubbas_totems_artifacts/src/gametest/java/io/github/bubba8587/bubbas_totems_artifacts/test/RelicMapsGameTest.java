@@ -250,6 +250,7 @@ public class RelicMapsGameTest {
 	}
 
 	/** Each vault kind: sealed room under the door's level, an iron door, a stair that stops partway, its chests and guards. */
+	@GameTest(structure = TestSupport.NS + ":crypt_field", maxTicks = 20)
 	public void vaultBuildsSealedWithPartwayStair(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos door = helper.absolutePos(new BlockPos(16, 1, 14));

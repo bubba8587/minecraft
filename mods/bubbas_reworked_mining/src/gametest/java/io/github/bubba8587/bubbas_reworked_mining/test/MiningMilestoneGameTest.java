@@ -229,4 +229,22 @@ public class MiningMilestoneGameTest {
 		helper.assertValueEqual(EnchantmentHelper.processDurabilityChange(level, chestplate, 200), 0, "armor damage with True Unbreaking");
 		helper.succeed();
 	}
+
+	/** Wear: an iron pickaxe loses the tuned durability per deepslate block. */
+	@GameTest
+	public void deepslateWearsToolsAndHarvestRulesAreVanilla(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+		ItemStack iron = new ItemStack(Items.IRON_PICKAXE);
+		iron.mineBlock(helper.getLevel(), Blocks.DEEPSLATE.defaultBlockState(), pos, player);
+		helper.assertValueEqual(iron.getDamageValue(), MiningTuning.IRON.deepslateWear(), "iron wear on deepslate");
+		ItemStack ironOnStone = new ItemStack(Items.IRON_PICKAXE);
+		ironOnStone.mineBlock(helper.getLevel(), Blocks.STONE.defaultBlockState(), pos, player);
+		helper.assertValueEqual(ironOnStone.getDamageValue(), MiningTuning.STONE_WEAR, "iron wear on stone");
+		helper.assertTrue(new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(Blocks.DEEPSLATE.defaultBlockState()), "wood should harvest deepslate (vanilla)");
+		helper.assertTrue(new ItemStack(Items.GOLDEN_PICKAXE).isCorrectToolForDrops(Blocks.DEEPSLATE.defaultBlockState()), "gold should harvest deepslate (vanilla)");
+		helper.assertTrue(!new ItemStack(Items.COPPER_PICKAXE).isCorrectToolForDrops(Blocks.GOLD_ORE.defaultBlockState()), "copper shouldn't harvest gold ore (vanilla)");
+		helper.succeed();
+	}
 }

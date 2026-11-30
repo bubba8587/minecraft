@@ -24,7 +24,8 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /** Trading at cairns and laying items on the ground. */
 public class CairnTradeGameTest {
-	/** Core. An item on a cairn's trade pad is taken, and an answer is laid there; the answer isn't taken again. */
+	/** An item on a cairn's trade pad is taken, and an answer is laid there; the answer isn't taken again. */
+	@GameTest(structure = EndermanGameTest.FIELD, maxTicks = 20)
 	public void tradePadTakesAndAnswers(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CairnSite site = EndermanGameTest.site(helper, new BlockPos(16, 1, 8), 1234L);

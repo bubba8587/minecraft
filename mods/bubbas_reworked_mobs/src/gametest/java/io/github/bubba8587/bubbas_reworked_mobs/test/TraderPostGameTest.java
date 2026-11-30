@@ -30,7 +30,6 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 /**
  * Trader posts (specs/monster-camps/trader-posts.md "Trader posts"): biomes, footprint plan, sound blocks and clean fences,
  * walkability, the trader's arrival with its llamas tethered in the pens, and vanilla placement left alone otherwise.
- * {@link #traderArrivesWithLlamasPenned} is also in the core suite (ReworkedMobsCoreGameTest).
  */
 public class TraderPostGameTest {
 	private static final String FIELD = CampsGameTest.FIELD;
@@ -167,6 +166,7 @@ public class TraderPostGameTest {
 		});
 	}
 
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 60)
 	public void traderArrivesWithLlamasPenned(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		for (int pens : new int[] { 2, 1 }) {

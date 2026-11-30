@@ -13,14 +13,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
 /** Stoker Golem: building, and moving items between its chests and furnaces. */
-public final class StokerGolemGameTest {
+public class StokerGolemGameTest {
 	private static final BlockPos CHEST = new BlockPos(1, 1, 1);
 	private static final BlockPos FURNACE = new BlockPos(5, 1, 1);
 	private static final BlockPos SMOKER = new BlockPos(5, 1, 5);
-
-	private StokerGolemGameTest() {
-	}
 
 	private static void floor(GameTestHelper helper) {
 		for (int x = 0; x <= 6; x++) {
@@ -107,5 +106,22 @@ public final class StokerGolemGameTest {
 		helper.onEachTick(() -> helper.assertTrue(furnace.getItem(0).isEmpty(), "beef went into the plain furnace"));
 		helper.succeedWhen(() -> helper.assertTrue(smoker.getItem(0).is(Items.BEEF) || smoker.getItem(2).is(Items.COOKED_BEEF),
 				"no beef in the smoker yet"));
+	}
+
+	// --- milestone tests (the core suite runs smeltsIronChestToChest) ---
+
+	@GameTest
+	public void pumpkinOnBlackstoneBuildsAStoker(GameTestHelper helper) {
+		pumpkinOnBlackstoneBuilds(helper);
+	}
+
+	@GameTest(maxTicks = 2000)
+	public void stokerLogBecomesCharcoal(GameTestHelper helper) {
+		logBecomesCharcoal(helper);
+	}
+
+	@GameTest(maxTicks = 800)
+	public void stokerFoodGoesToSmoker(GameTestHelper helper) {
+		foodGoesToSmoker(helper);
 	}
 }

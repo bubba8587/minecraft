@@ -4,7 +4,7 @@
 Part of the [Reworked Mobs: creepers spec](README.md).
 
 - **Core** (every build, `ReworkedMobsCoreGameTest`): `creeperSprintingNearbyStartlesWalkingDoesNot`.
-- **Core** (`ReworkedMobsCoreGameTest`): `biomeCreepersKeepTheirSkins`: creepers spawned after `fillbiome` to birch forest, desert and nether wastes get birch, sand and vanilla, and keep them after a save/load round trip.
+- **Milestone `BiomeCreeperGameTest`:** `birchAndDesertCreepersKeepTheirSkins`: creepers spawned after `fillbiome` to birch forest, desert and nether wastes get birch, sand and vanilla, and keep them after a save/load round trip.
 - **`CreeperGameTest`** (milestone):
   - `hitsFillTheMeterAndItDrains` (two hits linger 13 s, gone by ~16 s; three hits light it; hits 12 ticks apart, past vanilla's hurt immunity);
   - `chasedThenHitOnceLightsIt` (80 ticks of `chased` reach the cap without lighting it; one hit then does);

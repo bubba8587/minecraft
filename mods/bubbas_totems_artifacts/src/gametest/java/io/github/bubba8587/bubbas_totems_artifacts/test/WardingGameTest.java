@@ -414,9 +414,10 @@ public class WardingGameTest {
 	// --- wards -------------------------------------------------------------------------------------
 
 	/**
-	 * Core. A ward over part of the field: natural monster spawns are refused inside it (not animals, not outside); a
+	 * A ward over part of the field: natural monster spawns are refused inside it (not animals, not outside); a
 	 * zombie inside walks out. Works without Reworked Mobs.
 	 */
+	@GameTest(environment = "bubbas_totems_artifacts-test:warding_ward", structure = TestSupport.FIELD, maxTicks = 300)
 	public void wardStopsSpawnsAndSendsMonstersOut(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		AABB area = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(0, 0, 0))), Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(10, 4, 16))));

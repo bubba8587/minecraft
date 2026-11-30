@@ -29,6 +29,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
 /** Beacon tests. */
 public class BeaconGameTest {
 	/** Builds a square pyramid under or over beacon. */
@@ -134,6 +136,7 @@ public class BeaconGameTest {
 	}
 
 	/** Placing a beacon against the underside of a block hangs it upside down. */
+	@GameTest
 	public void beaconHangsUnderABlock(GameTestHelper helper) {
 		helper.assertTrue(!HangingBeacon.isUpsideDown(Blocks.BEACON.defaultBlockState()), "beacons should default to upright");
 		Player player = helper.makeMockPlayer(GameType.CREATIVE);

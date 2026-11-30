@@ -5,7 +5,9 @@ Part of the [Reworked Mobs: endermen spec](README.md).
 
 **Core** (every build, `ReworkedMobsCoreGameTest`):
 - `endermanBuilderDeliversCairnBlock`: a builder carrying a missing block completes the cairn.
-- `cairnTradePadTakesAndAnswers`: a built cairn has a pad (purpur under the spot, the spot not a design block). An item on it brings one enderman that looks at it and doesn't take it while it stares; it's taken once the stare is over and the enderman leaves. It isn't answered early, is answered once due, and the answer isn't taken back. An empty pad does nothing.
+
+**Milestone, `CairnTradeGameTest`:**
+- `tradePadTakesAndAnswers`: a built cairn has a pad (purpur under the spot, the spot not a design block). An item on it brings one enderman that looks at it and doesn't take it while it stares; it's taken once the stare is over and the enderman leaves. It isn't answered early, is answered once due, and the answer isn't taken back. An empty pad does nothing.
 
 **Milestone, `EndermanGameTest`:**
 - `terrainOracleAnswersFlatLayersAndCairns`: a regenerated superflat column equals the generator's; a cairn's design is the target inside its site.

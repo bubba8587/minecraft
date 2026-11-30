@@ -59,7 +59,7 @@ Owner: "really want these giant spiders to be able to take over a chunk of fores
 
 ## Tests
 
-- Core: `ReworkedMobsCoreGameTest.giantClaimsATerritoryOthersCantWebIn` (body `SpiderTerritoryGameTest.claimsATerritoryOthersCantWebIn`): the home web's chunk and 3 neighbours (4 chunks) are claimed, the home web is first; a second giant spins 0 strands there and has no territory.
+- Milestone `SpiderTerritoryGameTest.claimsATerritoryOthersCantWebIn`: the home web's chunk and 3 neighbours (4 chunks) are claimed, the home web is first; a second giant spins 0 strands there and has no territory.
 - Milestone `SpiderTerritoryGameTest`:
   - `homeWebAndFourSubsidiaryWebs`: home web, then a subsidiary on the other trunk row (both inside the territory); with 5 webs it spins nothing though a free trunk pair is in reach; after one goes it spins the 5th; 4 subsidiary webs.
   - `aSpiderSettlesByASubsidiaryWeb`: a vanilla spider in the territory takes the subsidiary web's hub as its home (not the home web's) and walks to within 4 blocks of it.

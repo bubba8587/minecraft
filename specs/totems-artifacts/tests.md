@@ -8,28 +8,31 @@ Test-lite (`specs/quality.md`, "Test suites").
 - **Run:** `./gradlew :bubbas_totems_artifacts:build` (standalone core); `:bubbas_totems_artifacts:runGameTest -PwithMobs -PwithBeacons -PmilestoneTests` for every test for real.
 - `-PwithMobs` puts Reworked Mobs on the test classpath and `-PwithBeacons` Reworked Beacons. Without them, sleeper tests and beacon tests pass trivially.
 
-## Core (`BubbasTotemsArtifactsCoreGameTest`, 17, one per mechanic)
+## Core (`BubbasTotemsArtifactsCoreGameTest`, 13, one per artifact)
 
-Most bodies live in the milestone classes below and are called from the core class.
+The bodies live in the milestone classes below and are called from the core class. The Totem of the Beginning has no core test: standalone its held use does nothing (it needs Reworked Mobs), and its statue and beacon pulse waits a full 60 s rhythm window (`BeginningAreaGameTest`, milestone).
 
 - `sensesUndeadMobs`: the talisman senses undead mobs at 29/17/11 blocks.
 - `heldTotemPulsesAndScaresMonsters`: a held Warding totem pulses onto the cooldown and scares a zombie away.
-- `wardStopsSpawnsAndSendsMonstersOut`: a ward stops spawns and sends monsters out.
 - `sneakPlacesStatueAndBreakingGivesTotemBack`: sneaking places a statue facing the player; breaking it drops the totem.
 - `keepingKeepsEverythingOnce`: with keep_inventory off, a player with the totem in the backpack dies: no item or XP drops, one totem used, tagged; respawned with the dirt and 5 levels, tag gone; the next death drops.
 - `gatheringPullsNearbyItems`: an armor stand holding it pulls a dirt item from 6 blocks; an item 12 blocks away stays.
 - `fortificationStopsBlockDamage`: a TNT-type blast inside a 5x3x5 dirt cube next to a holder breaks nothing.
 - `growthSpeedsUpCrops`: 40 boosted ticks in the held box grow a 3x3 wheat patch; one outside the box doesn't grow.
-- `seekingStatueTakesAMap`: an empty map goes into a Seeking statue and the statue holds it; a second is refused while it works. (The fill itself is milestone: `TotemsGameTest.seekingStatueFillsAMap`, the map pops out with over 90 % of its pixels drawn; its 24000-tick limit is generous because the fill waits on world generation of the map's area while the test server spins through ticks as fast as it can: about 5600 ticks in 17 s locally, about 340 ticks of real play.)
 - `seekingFindsAndRemembers`: a biome search finds the test world's biome at least 128 blocks away, not above the ground, and, skipping that spot, at least 384 from it; arriving records the find and the next target is never the biome underfoot; after the saved biomes of the found spot's chunk are repainted with /fillbiome, the search passes that chunk over; the memory keeps only the newest 32.
 - `endLandingRules` (body in `BeginningEndGameTest`): top face, side with room, side without room → floor in front, slab top, fire on top → nowhere, bottom face → floor under it, miss → nowhere.
-- `gatheringRingFeedsASideHopper`: an item 6 blocks out ends up in a chest through a side hopper.
 - `herdingPastureKeepsLivestockIn`: a cow is blocked at the pasture edge, not inside; a zombie never.
 - `clearSkiesKeepsRainOff`: an area column gets no precipitation while it rains; outside does.
-- `statuesPulseTheirArea`: Growth and Herding statues set `STATUE_RADIUS` areas, nothing past radius + 2; Keeping none.
 - `northWindGustsGlidersOnly`: see [Totem of the North Wind](north-wind.md).
 - `relicShredsCombineOnlySameNameAndSize`: shreds combine only with the same name and size, totals no more than the whole; 2x2 and 3x3; the recipe loads and is found for the inventory grid.
-- `relicVaultBuildsSealedWithPartwayStair`: every vault kind builds sealed (flood fill stays inside), iron door, the stair climbs 7 and (named) stops at stone, chests, stands, cushions, the pedestal prize the seed says.
+
+Second checks of the same artifacts, milestone (each with its own `@GameTest` in its class):
+
+- `WardingGameTest.wardStopsSpawnsAndSendsMonstersOut`: a ward stops spawns and sends monsters out.
+- `TotemsGameTest.seekingStatueTakesAMap`: an empty map goes into a Seeking statue and the statue holds it; a second is refused while it works. (The fill itself is milestone: `TotemsGameTest.seekingStatueFillsAMap`, the map pops out with over 90 % of its pixels drawn; its 24000-tick limit is generous because the fill waits on world generation of the map's area while the test server spins through ticks as fast as it can: about 5600 ticks in 17 s locally, about 340 ticks of real play.)
+- `NewTotemsGameTest.gatheringRingFeedsASideHopper`: an item 6 blocks out ends up in a chest through a side hopper.
+- `NewTotemsGameTest.statuesPulseTheirArea`: Growth and Herding statues set `STATUE_RADIUS` areas, nothing past radius + 2; Keeping none.
+- `RelicMapsGameTest.vaultBuildsSealedWithPartwayStair`: every vault kind builds sealed (flood fill stays inside), iron door, the stair climbs 7 and (named) stops at stone, chests, stands, cushions, the pedestal prize the seed says.
 
 ## Milestone
 

@@ -45,7 +45,8 @@
 			"io.github.bubba8587.bubbas_reworked_mobs.test.CaptainGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.BossPiglinGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.SoulfireGameTest",
-			"io.github.bubba8587.bubbas_reworked_mobs.test.PhasingGameTest"
+			"io.github.bubba8587.bubbas_reworked_mobs.test.PhasingGameTest",
+			"io.github.bubba8587.bubbas_reworked_mobs.test.BiomeCreeperGameTest"
 		],
 		"bubba-report-gametest": [
 			"io.github.bubba8587.bubbas_reworked_mobs.test.MobsReports",
