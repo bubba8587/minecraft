@@ -107,6 +107,10 @@ abstract class DrownedMixin extends Zombie implements DrownedAccess {
 		super.readAdditionalSaveData(input);
 		// The saved attributes are already vanilla's; only the flag is needed.
 		brm$vanilla = input.getBooleanOr(io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs.VANILLA_KEY, false);
+		// Saved while lurking
+		if (!brm$vanilla && !isNoAi()) {
+			setNoGravity(false);
+		}
 	}
 
 	@Inject(method = "createAttributes", at = @At("RETURN"))

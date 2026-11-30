@@ -26,6 +26,8 @@ Sky beacons (at most 49 chunks) fit in the cache and should be fine. Suggested: 
 
 A related smaller thing: asking for a chunk's regenerated terrain reads the chunk's structure starts on the server thread with vanilla's loading call (`TerrainOracle.request` -> `StructureManager.startsForStructure`), which can load start chunks from disk synchronously. `CampSites.register` already uses the non-loading form.
 
+Another one of the same kind: every time the game tries to spawn a wandering trader and the player isn't near a village meeting point, `traderpost/TraderPosts.nearest` asks for the structure-start data of every grid cell within 96 blocks with the loading form of the call (`level.getChunk(..., STRUCTURE_STARTS, true)`), on the server thread. For a chunk that was never generated that means generating it up to that stage right there. It is rare (vanilla tries about once every 20 minutes per world) and one-off per chunk, so it is a short hitch at worst; the non-loading form would simply skip posts that aren't generated yet.
+
 ## 3. Things the owner already decided, with consequences worth knowing
 
 No action needed unless these surprise you.
@@ -46,6 +48,9 @@ Each of these runs for every mob or every block lookup, so a careless edit there
 - `mixin/PhasingCollisionMixin` (Reworked Mobs) wraps every block collision-shape lookup; it exits after an `instanceof` and, for players, one effect lookup.
 - `mixin/CampMemberMixin`, `BoggedLurkMixin`, `MobDeactivatedMixin` run in every mob's AI step; each does one to three small lookups.
 - Infused Gems' `WornEffects.gravity` runs for every living thing every tick (two or three effect lookups even with no gems).
+- Reworked Mobs' fire ward (`undead/FireWard`): every fire-fearing monster with no target looks through about 1,200 blocks round it for a repelling block, twice a second.
+- Reworked Mobs' creepers (`creeper/CreeperMind`): each one lists every living thing within 24 blocks five times a second. Fine while creepers are rare: the watcher spawner keeps them 48 blocks apart, and spawner creepers are plain vanilla ones that skip this.
+- Reworked Mobs' spun webs (`spider/SpunWeb`): each web lists the living things inside its box every tick, now on the client as well.
 - Totems' `WalkNodeEvaluatorMixin` asks wards and pastures about every path node; with no wards or pastures it is one map check.
 - World Tweaks' `StructurePieceDeepseaMixin` adds a thread-local read to every block any structure places during world generation.
 - World Tweaks' lava geyser check scans every chunk section with magma within 24 blocks of each player every 2 seconds; players standing together scan the same chunks once each.

@@ -1058,8 +1058,9 @@ public class CryptYardPiece extends StructurePiece {
 		}
 
 		void loot(int x, int y, int z, net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> table, RandomSource random) {
-			if (inside(x, y, z)) {
-				RandomizableContainer.setBlockEntityLootTable(level, random, new BlockPos(x, y, z), table);
+			long lootSeed = random.nextLong();
+			if (inside(x, y, z) && level.getBlockEntity(new BlockPos(x, y, z)) instanceof RandomizableContainer container) {
+				container.setLootTable(table, lootSeed);
 			}
 		}
 	}

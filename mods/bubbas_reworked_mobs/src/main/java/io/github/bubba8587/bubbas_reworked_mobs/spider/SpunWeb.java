@@ -333,23 +333,25 @@ public class SpunWeb extends Entity {
 	@Override
 	public void tick() {
 		super.tick();
+		List<Strand> strands = strands();
+		// Slowing, client and server
+		if (!strands.isEmpty()) {
+			for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, span(), EntitySelector.NO_SPECTATORS.and(e -> !(e instanceof Spider)))) {
+				if (touching(e)) {
+					e.makeStuckInBlock(Blocks.COBWEB.defaultBlockState(), e.hasEffect(net.minecraft.world.effect.MobEffects.WEAVING)
+							? SpiderTuning.WEB_STUCK_WEAVING : SpiderTuning.WEB_STUCK);
+				}
+			}
+		}
 		if (!(level() instanceof ServerLevel level)) {
 			return;
 		}
 		if (born < 0) {
 			born = level.getGameTime();
 		}
-		List<Strand> strands = strands();
 		if (strands.isEmpty()) {
 			discard();
 			return;
-		}
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, span(), EntitySelector.NO_SPECTATORS.and(e -> !(e instanceof Spider)))) {
-			if (touching(e)) {
-				// Exactly vanilla's cobweb (WebBlock.entityInside), Weaving included.
-				e.makeStuckInBlock(Blocks.COBWEB.defaultBlockState(), e.hasEffect(net.minecraft.world.effect.MobEffects.WEAVING)
-						? SpiderTuning.WEB_STUCK_WEAVING : SpiderTuning.WEB_STUCK);
-			}
 		}
 		if ((tickCount + getId()) % 20 == 0) {
 			if (fireNear(level, strands)) {

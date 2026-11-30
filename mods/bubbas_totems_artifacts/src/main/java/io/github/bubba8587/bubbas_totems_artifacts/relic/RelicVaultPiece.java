@@ -281,8 +281,9 @@ public class RelicVaultPiece extends StructurePiece {
 	private void chests(Build b, RandomSource random) {
 		for (BlockPos pos : chestSpots()) {
 			b.put(pos.getX(), pos.getY(), pos.getZ(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
-			if (b.inside(pos.getX(), pos.getY(), pos.getZ())) {
-				RandomizableContainer.setBlockEntityLootTable(b.level, random, pos, kind.loot);
+			long lootSeed = random.nextLong();
+			if (b.inside(pos.getX(), pos.getY(), pos.getZ()) && b.level.getBlockEntity(pos) instanceof RandomizableContainer container) {
+				container.setLootTable(kind.loot, lootSeed);
 			}
 		}
 	}
