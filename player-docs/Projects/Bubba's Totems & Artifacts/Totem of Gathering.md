@@ -34,6 +34,7 @@ The **Totem of Gathering** is an artifact that pulls in dropped items.
 - In a [[Bubba's Reworked Beacons]] beacon, dropped items and experience anywhere in the beacon's area fly to the beacon and circle it in a slowly turning ring just above its top.
 - A hopper placed against any side of the beacon, leading into a chest, catches the items as they come round.
 - Items in the ring never despawn.
+- When the ring ends (the totem is taken out, or the beacon or statue is removed), its items fall and despawn after 10 minutes if nobody picks them up.
 - Experience stays in the ring until a player comes close to the beacon, then flies to them.
 - The ring holds up to 48 things.
 - When the beacon stops working, the ring falls apart after a few seconds and everything drops.
