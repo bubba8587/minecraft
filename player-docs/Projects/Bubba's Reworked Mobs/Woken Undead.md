@@ -31,6 +31,7 @@ A **woken undead** is a skeleton, zombie, husk or stray that has woken from slee
   - Woken skeletons stagger toward the player with both arms reaching out.
 - **Groups:** idle woken zombies slowly drift together into groups.
 - **Husks and strays:** woken husks don't burn by day and their bare-handed hits cause Hunger; woken strays shoot Slowness arrows, as in vanilla. See [[Sleeping Undead#Husks and strays]].
+- **Water and powder snow:** a woken zombie stays a woken zombie under water, and a woken stray never freezes in powder snow. A woken skeleton stuck in powder snow freezes into a woken stray (about 7 seconds in the snow, then 15 seconds shaking), never a vanilla one.
 - **Back to sleep:** survivors of the night lie down again at dawn; see [[Sleeping Undead]].
 
 ### Picking up loot

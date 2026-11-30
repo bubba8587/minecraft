@@ -15,8 +15,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.skeleton.Bogged;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -65,6 +68,48 @@ public class UndeadVariantsGameTest {
 			helper.assertEntityPresent(ModEntities.woken(UndeadVariant.STRAY));
 			helper.assertBlockPresent(Blocks.AIR, SLEEPER.above());
 			helper.succeed();
+		});
+	}
+
+	/** A 1x1 shaft of powder snow two deep at (5, 1, 5), walled and roofed with stone: a mob stood in it stays in it. */
+	private static Vec3 powderSnowShaft(GameTestHelper helper) {
+		TestFloors.stone(helper);
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				for (int y = 1; y <= 4; y++) {
+					boolean shaft = dx == 0 && dz == 0 && y < 4;
+					helper.setBlock(5 + dx, y, 5 + dz, !shaft ? Blocks.STONE : y <= 2 ? Blocks.POWDER_SNOW : Blocks.AIR);
+				}
+			}
+		}
+		return new Vec3(5.5, 1.0, 5.5);
+	}
+
+	/** A woken stray standing in powder snow past vanilla's freezing time (7 s) is still our woken stray, not shaking. */
+	@GameTest(maxTicks = 200)
+	public void wokenStrayInPowderSnowStaysAWokenStray(GameTestHelper helper) {
+		Monster stray = helper.spawn(ModEntities.woken(UndeadVariant.STRAY), powderSnowShaft(helper));
+		helper.runAfterDelay(160, () -> {
+			helper.assertTrue(stray.isInPowderSnow || stray.wasInPowderSnow, "the woken stray isn't in the powder snow");
+			helper.assertTrue(stray.isAlive(), "the woken stray was replaced");
+			helper.assertTrue(!((Skeleton) stray).isShaking(), "the woken stray started freezing");
+			helper.assertEntityNotPresent(EntityTypes.STRAY);
+			helper.succeed();
+		});
+	}
+
+	/** A woken skeleton freezing in powder snow (vanilla's conversion, started early) becomes a woken stray, never a vanilla one. */
+	@GameTest(maxTicks = 100)
+	public void wokenSkeletonFreezesIntoAWokenStray(GameTestHelper helper) {
+		Skeleton skeleton = (Skeleton) helper.spawn(ModEntities.woken(UndeadVariant.SKELETON), powderSnowShaft(helper));
+		helper.runAfterDelay(5, () -> {
+			helper.assertTrue(skeleton.isInPowderSnow || skeleton.wasInPowderSnow, "the woken skeleton isn't in the powder snow");
+			skeleton.startFreezeConversion(10);
+		});
+		helper.succeedWhen(() -> {
+			helper.assertTrue(skeleton.isRemoved(), "the woken skeleton hasn't frozen yet");
+			helper.assertEntityPresent(ModEntities.woken(UndeadVariant.STRAY));
+			helper.assertEntityNotPresent(EntityTypes.STRAY);
 		});
 	}
 

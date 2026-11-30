@@ -22,6 +22,7 @@
 		"MapCentreInvoker",
 		"PatrolMountDespawnMixin",
 		"ShipwreckCrewMixin",
+		"SkeletonFreezeMixin",
 		"OutpostSpawnMixin",
 		"CreeperMixin",
 		"DrownedMixin",

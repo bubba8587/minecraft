@@ -17,7 +17,7 @@ Our entity types' default attributes (`FabricDefaultAttributeRegistry.register`)
 | Woken zombie (and husk) | 40 (owner, 2026-11-29: "too much health relative to normal spawns") | 0.13 | 1 |
 | Vanilla, for comparison | 20 | 0.25 skeleton / 0.23 zombie | 2-3 |
 
-Zombies get no reinforcements and don't turn into vanilla drowned.
+Zombies get no reinforcements and don't turn into vanilla drowned. Woken undead stay ours in powder snow too: a woken stray never freezes (vanilla's stray doesn't either), and a woken skeleton freezing in powder snow turns into a woken stray, not a vanilla one (vanilla's freeze timing: 7 s in the snow, then 15 s shaking; `mixin/SkeletonFreezeMixin`, the woken stray type is `immuneTo(#stray_immune_to)` like vanilla's).
 
 ## Combat
 

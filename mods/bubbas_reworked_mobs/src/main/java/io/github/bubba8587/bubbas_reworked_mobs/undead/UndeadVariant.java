@@ -9,6 +9,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.undead.entity.WokenHusk;
 import io.github.bubba8587.bubbas_reworked_mobs.undead.entity.WokenSkeleton;
 import io.github.bubba8587.bubbas_reworked_mobs.undead.entity.WokenStray;
 import io.github.bubba8587.bubbas_reworked_mobs.undead.entity.WokenZombie;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.Monster;
@@ -44,8 +45,8 @@ public enum UndeadVariant {
 			UndeadTuning::wokenZombieAttributes),
 	/** Snow: lies frozen in ice or packed snow that cracks as a warning before it breaks free. */
 	STRAY("stray", List.of(SleeperPose.LYING, SleeperPose.SITTING, SleeperPose.PRONE), SoundType.BONE_BLOCK, MapColor.SNOW, Items.BONE,
-			() -> EntityType.Builder.of(WokenStray::new, MobCategory.MONSTER).sized(0.6F, 1.99F).eyeHeight(1.74F).ridingOffset(-0.7F)
-					.clientTrackingRange(8).notInPeaceful(),
+			() -> EntityType.Builder.of(WokenStray::new, MobCategory.MONSTER).immuneTo(BlockTags.STRAY_IMMUNE_TO).sized(0.6F, 1.99F).eyeHeight(1.74F)
+					.ridingOffset(-0.7F).clientTrackingRange(8).notInPeaceful(),
 			UndeadTuning::wokenSkeletonAttributes);
 
 	private final String name;
