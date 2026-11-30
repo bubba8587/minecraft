@@ -75,8 +75,6 @@ Each with the default that stands until the owner says otherwise.
 Reports: `docs/research/audit-bugs-2026-11-29.md`, `docs/research/audit-repo-hygiene-2026-11-29.md`, `docs/research/audit-balance-and-performance-2026-11-29.md`. The audit's compiled-only fixes were run on 2026-11-30 and pass every suite. Done since the reports: `recipe-unlocks.py --check` runs in CI (hygiene 9.2); relic shreds and the skull chest: the skull chest is a barrel on the skull's shelf now.
 
 Owner calls:
-- **Cartographer relic shreds:** really sold by 40-50 % of apprentice cartographers (about 30 % with Reworked Mobs), not 1 in 5. Keep and fix the page, or add a chance to the trade? (bugs report B9)
-- **Relic shreds in camp dungeon chests:** hall, hoard, tower and skull chests hold none; should they, and at what chance?
 - **"You" in player pages** (Totem of Seeking, Monster Camps, Creepers, Mining Curve) against the vault's "the player" rule: rewrite or leave?
 - **Store text:** World Tweaks' `MODRINTH.md` needs owner wording for Parasitic, deep-sea fortresses and golems; Extra Recipes' still says stone blasts to Quartz.
 

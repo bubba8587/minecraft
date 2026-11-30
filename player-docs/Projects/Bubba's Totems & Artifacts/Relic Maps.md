@@ -31,7 +31,8 @@ A **relic map shred** is a torn piece of an old map; shreds of the same relic pu
 | Village weaponsmith and toolsmith, trial chamber corridor, bastion | 10 % |
 | Village house | 8 % |
 | With Bubba's Reworked Mobs: noble / family / pauper crypt | 50 % / 35 % / 15 % |
-| With Bubba's Reworked Mobs: monster camp, Fabricator office | 30 %, 25 % |
+| With Bubba's Reworked Mobs: monster camp chests (the fire, the rooms, the hall, towers and the skull rock), Fabricator office | 30 %, 25 % |
+| With Bubba's Reworked Mobs: the hoard in a monster camp's bottom hall | 40 % |
 
 - A found shred is usually a single piece, sometimes two or three, never a whole map.
 - About a third of shreds belong to nine-piece maps.
@@ -42,7 +43,7 @@ A **relic map shred** is a torn piece of an old map; shreds of the same relic pu
 
 | Level | Trade | Price | How often |
 |---|---|---|---|
-| Apprentice | One relic map shred (four- or nine-piece, sometimes two or three pieces) | 4-6 emeralds | About 1 apprentice cartographer in 5 |
+| Apprentice | One relic map shred (four- or nine-piece, sometimes two or three pieces) | 4-6 emeralds | About 1 apprentice cartographer in 3 (nearly 1 in 2 without Bubba's Reworked Mobs) |
 | Master | A finished four-piece relic map | 20-24 emeralds and a compass | About 1 master cartographer in 8 |
 
 - A shred bought from a cartographer shows no relic name in the trade window ("Relic Map Shred (1/4)").

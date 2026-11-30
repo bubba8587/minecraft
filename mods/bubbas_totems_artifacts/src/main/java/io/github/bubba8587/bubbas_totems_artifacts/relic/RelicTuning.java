@@ -76,6 +76,11 @@ public final class RelicTuning {
 		put(m, "bubbas_reworked_mobs:chests/crypt_pauper", 0.15F);
 		put(m, "bubbas_reworked_mobs:chests/monster_camp", 0.30F);
 		put(m, "bubbas_reworked_mobs:chests/camp_room", 0.30F);
+		put(m, "bubbas_reworked_mobs:chests/camp_hall", 0.30F);
+		put(m, "bubbas_reworked_mobs:chests/camp_tower", 0.30F);
+		put(m, "bubbas_reworked_mobs:chests/camp_skull", 0.30F);
+		put(m, "bubbas_reworked_mobs:chests/camp_hoard", 0.40F);
+		put(m, "bubbas_reworked_mobs:chests/camp_hoard_lesser", 0.40F);
 		put(m, "bubbas_reworked_mobs:chests/fabricator_office", 0.25F);
 		put(m, "bubbas_reworked_mobs:chests/fabricator_office_with_gems", 0.25F);
 		put(m, "bubbas_reworked_mobs:gameplay/enderman_trade", 0.10F);
