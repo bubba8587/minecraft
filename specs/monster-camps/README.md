@@ -16,6 +16,7 @@ The owner's design started from the idea in `docs/research/camps-blood-moon-idea
 ## Parts
 
 - [What a camp is](camp-basics.md): kinds by biome, sizes, roster, leader, leash, the fire chest.
+- [Camp member minds](minds.md): at home, walking home, fighting back, stranded; the player-action tables.
 - [Look and layout](layout.md): every camp's pieces, variety, the footprint plan, big pieces (skull rock, winding tower, ribcage, ramps, bridges), the room stairs.
 - [Shade and the underground room](shade.md): lean-tos, roofed towers, the room; vanilla's sun goals only when not fighting.
 - [Banners, refilling, fire, pillager outposts](banners-and-resets.md): arming and disarming, daily resets, a lit fire quiets a camp, outposts without banners.

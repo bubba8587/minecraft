@@ -44,6 +44,8 @@ Each mob mind has milestone game tests that walk its table: for each acting stat
 
 | Mind | Mod | Phases | Table | Action tests |
 |---|---|---|---|---|
-| (none yet) | | | | |
+| Camp member: at home, walking home, fighting back, stranded (`CampMemberMind`) | Reworked Mobs | `camp member` | [camp member minds](monster-camps/minds.md) | `CampMindsGameTest.hitWhileWalkingHomeFightsBack`, `walledOffFromHomeGivesUp`; trace `MobsReports.walkingHome` |
+| Camp patrol member: patrolling, stuck, alone (`CampPatrolGoal`) | Reworked Mobs | `camp patrol` | [patrols](monster-camps/patrols.md#the-patrol-mind) | `CampMindsGameTest.aLonePatrolMemberPatrolsAgainLater` |
+| Boss Piglin: seated, fighting, returning, fleeing (`BossPiglin`) | Reworked Mobs | `boss piglin` | [boss piglin](boss-piglin.md#player-action-table) | `BossPiglinGameTest.hitOnHisThroneHeStandsAndFights`, `standsWhenHisRosterIsOnlyInUnloadedChunks` |
 
-Minds still on their own state handling, worst first for players (audit 2026-11-30): camp members walking home (`CampMemberMixin`), drowned travel, lunge and drag (`DrownedMind`), camp patrol (`CampPatrolGoal`, its `done` flag), nest spider holds (`NestSpider`), the seated Boss Piglin (`BossPiglin`), giant spiders (`GiantSpider`, `WebSettleGoal`), creeper watch and pillar (`CreeperWatchGoal`, `CreeperPillar`), enderman jobs (`EndermanJobGoal`), bogged lurk (`BoggedLurk`), the Scuttler and Stoker (`ScuttlerGolem`, `StokerWork`). A change to one of these moves it onto `Phases` and into the table above.
+Minds still on their own state handling, worst first for players (audit 2026-11-30): drowned travel, lunge and drag (`DrownedMind`), nest spider holds (`NestSpider`), giant spiders (`GiantSpider`, `WebSettleGoal`), creeper watch and pillar (`CreeperWatchGoal`, `CreeperPillar`), enderman jobs (`EndermanJobGoal`), bogged lurk (`BoggedLurk`), the Scuttler and Stoker (`ScuttlerGolem`, `StokerWork`). A change to one of these moves it onto `Phases` and into the table above.

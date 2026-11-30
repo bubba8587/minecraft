@@ -4,7 +4,7 @@
 Part of the [Reworked Mobs: monster camps spec](README.md).
 
 - A camp's roster appears when a player comes within range, by day or night, with one larger, tougher, better-geared leader.
-- A camp mob lured more than 32 blocks from home drops its target and walks back inside its home radius.
+- A camp mob lured more than 32 blocks from home drops its target and walks back inside its home radius; hit on the way, it fights back within a second; walled off from home, it gives up within 5 s of walking and tries again 30 s later; a lone patrol member patrols again within 20 s (`CampMindsGameTest`, [camp member minds](minds.md)).
 - Breaking every banner in a camp stops it for good. Placing a matching banner back in its area brings it back.
 - An outpost with every banner broken spawns no pillagers. Putting one back restores them.
 - Camp pieces never overlap, 32 seeds per kind and size (`CampsGameTest.campPiecesNeverOverlap`).

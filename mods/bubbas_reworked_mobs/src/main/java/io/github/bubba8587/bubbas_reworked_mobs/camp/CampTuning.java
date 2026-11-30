@@ -71,6 +71,24 @@ public final class CampTuning {
 	public static final float RESET_CHANCE = 1.0F / 3.0F;
 	/** Chase distance from home before a camp mob walks back. */
 	public static final double LEASH_RANGE = 32.0;
+	/** Walking home: the beat on letting go (ticks), the longest walk, and the walk's speed. */
+	public static final int LET_GO_BEAT = 10;
+	public static final int WALK_HOME_TICKS = 1200;
+	public static final double WALK_HOME_SPEED = 1.1;
+	/** Walking home: its path is renewed this often (ticks); a renewal this much closer to home is progress... */
+	public static final int WALK_HOME_REPATH = 20;
+	public static final double WALK_HOME_PROGRESS = 1.0;
+	/** ...and this many renewals in a row without progress, or without a path, give up (5 s). */
+	public static final int WALK_HOME_TRIES = 5;
+	/** Given up on home: it stays where it is this long, then tries again (ticks). */
+	public static final int STRANDED_TICKS = 600;
+	/** Fighting back when hit away from home: the beat (stop, turn, groan) and the longest fight (ticks). */
+	public static final int FIGHT_BACK_BEAT = 10;
+	public static final int FIGHT_BACK_TICKS = 200;
+	/** An attacker out of sight this long is let go (vanilla TargetGoal 60). */
+	public static final int FIGHT_BACK_UNSEEN = 60;
+	/** A floor guard hit from beyond its floor looks at the attacker this long (ticks). */
+	public static final int GLARE_TICKS = 20;
 	/** Players are checked for nearby camps this often (ticks). */
 	public static final int CHECK_TICKS = 20;
 	/** Camps and outposts are looked for this many chunks round each player. */
@@ -205,6 +223,8 @@ public final class CampTuning {
 	public static final double PATROL_LEADER_SPEED = 0.85;
 	/** Ticks a member waits after a path fails (vanilla 200). */
 	public static final int PATROL_STUCK_COOLDOWN = 200;
+	/** Ticks a member with no companion near waits before it looks for its patrol again. */
+	public static final int PATROL_ALONE_TICKS = 400;
 
 	/** Entity tag on every patrol member; a second tag {@code PATROL_TAG + ":" + id} says which camp. */
 	public static final String PATROL_TAG = "bubbas_reworked_mobs.patrol";

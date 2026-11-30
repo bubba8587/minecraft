@@ -14,7 +14,7 @@ The owner asked for guaranteed shade spots and one small-to-medium underground r
   - `Flee` adds it to `canContinueToUse` (vanilla's `canUse` already won't start with a target), so a target cuts a run for shade short (vanilla skeletons' flee, 3, outranks their bow, 4; zombies' attack shares priority 3);
   - the skeleton family's vanilla pair is removed (`GoalSelector.removeAllGoals`, exact vanilla classes) and the camp pair added, once per mob (`CampMemberMixin`); zombies have no vanilla sun goals. Patrols and world mobs stay vanilla;
   - why: while `RestrictSunGoal` runs, `trimPath` cuts every path at its first sunlit node (when the mob stands in shade), chase or not, and the stair tunnel is open to the sky from its first step, so by day a chasing mob stopped at the bottom step;
-  - leash: walking home clears the target, so `Shelter` is on; a mob in shade outside its home range waits in the shade. The fire ward also runs only without a target;
+  - leash: walking home clears the target, so `Shelter` is on; a mob in shade outside its home range gets no closer, so it gives up for 30 s and waits in the shade, then tries again ([camp member minds](minds.md)). The fire ward also runs only without a target;
 - husks don't burn; a helmet keeps the sun off, as in vanilla;
 - a roster that appears by day appears in the shade (the room first).
 

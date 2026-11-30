@@ -28,6 +28,7 @@
 			"io.github.bubba8587.bubbas_reworked_mobs.test.CampsGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.CampDungeonGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.CampPatrolsGameTest",
+			"io.github.bubba8587.bubbas_reworked_mobs.test.CampMindsGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.DawnGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.FireWardGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.ShipwreckCrewGameTest",
@@ -42,6 +43,9 @@
 			"io.github.bubba8587.bubbas_reworked_mobs.test.BossPiglinGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.SoulfireGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.PhasingGameTest"
+		],
+		"bubba-report-gametest": [
+			"io.github.bubba8587.bubbas_reworked_mobs.test.MobsReports"
 		],
 		"fabric-client-gametest": [
 			"io.github.bubba8587.bubbas_reworked_mobs.test.BubbasReworkedMobsClientGameTest",

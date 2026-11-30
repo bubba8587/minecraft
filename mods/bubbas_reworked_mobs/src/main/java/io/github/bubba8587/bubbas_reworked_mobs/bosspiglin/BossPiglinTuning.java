@@ -32,8 +32,29 @@ public final class BossPiglinTuning {
 	public static final float VOICE_PITCH = 0.75F;
 	/** Getting up: it steps this far forward off the seat (blocks), the first that is clear. */
 	public static final double[] STAND_STEPS = { 2.0, 1.95, 2.1 };
-	/** How often (ticks) it checks whether its outpost's roster still lives. */
+	/** How often (ticks) it checks whether its outpost's roster still lives... */
 	public static final int ROSTER_CHECK = 10;
+	/** ...and how long (ticks) no member may be loaded and alive before the roster counts as gone. */
+	public static final int ROSTER_GONE_TICKS = 100;
+	/** Standing up (hit, or his roster gone): the beat in which he grunts and looks before acting (ticks). */
+	public static final int STAND_BEAT = 10;
+
+	// --- hit on his throne ---------------------------------------------------------------------------
+
+	/** He fights whoever hit him at most this long (ticks)... */
+	public static final int FIGHT_TICKS = 200;
+	/** ...at this speed, and lets go of one out of sight this long (vanilla TargetGoal 60). */
+	public static final double FIGHT_SPEED = 1.0;
+	public static final int FIGHT_UNSEEN = 60;
+	/** Walking back to his throne: at most this long (ticks), at this speed... */
+	public static final int RETURN_TICKS = 400;
+	public static final double RETURN_SPEED = 1.0;
+	/** ...renewing the path this often (ticks); this much closer is progress, and this many renewals in a row without it give up. */
+	public static final int RETURN_REPATH = 20;
+	public static final double RETURN_PROGRESS = 0.5;
+	public static final int RETURN_TRIES = 5;
+	/** He sits back down within this of the spot in front of the seat (blocks). */
+	public static final double SIT_REACH = 1.5;
 
 	// --- fleeing -------------------------------------------------------------------------------------
 

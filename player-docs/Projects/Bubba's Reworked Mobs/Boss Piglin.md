@@ -7,7 +7,7 @@
 > |---|---|
 > | **Type** | Mob, outpost boss |
 > | **Health** | 70 (a piglin brute: 50) |
-> | **Attack** | A slap when cornered: 5 damage, strong knockback |
+> | **Attack** | A punch when hit on his throne, a slap when cornered: 5 damage, strong knockback |
 > | **Speed** | Slow (a waddle) |
 > | **Size** | About 2.5 blocks tall and nearly 2 wide |
 > | **Spawns** | On the throne of medium and large [[Monster Camps#Nether outposts\|Nether outposts]] |
@@ -34,12 +34,13 @@ The **Boss Piglin** is a huge, fat piglin that sits on a throne in medium and la
 ### On the throne
 
 - While any of the outpost's piglins are alive, the Boss Piglin stays seated.
-- He doesn't move or fight, even when hit.
+- He doesn't move or fight while left alone.
+- **Hit him, though,** and he gets up with an angry grunt, turns on you and fights (about a piglin's punch, 5 damage) for up to 10 seconds. Then, or once you get away, he waddles back to his throne and sits down again. A player in creative mode can hit him without a reaction.
 - He turns his head to watch the nearest player and shouts now and then in a deep piglin voice.
 
 ### Running away
 
-- When the last of his piglins dies, he gets up, steps off the throne and runs, keeping about 10 blocks from players.
+- When the last of his piglins dies, he gets up, steps off the throne and runs, keeping about 10 blocks from players. Piglins that wandered off far away (into land nobody is near) don't keep him on his throne.
 - He heads for the outpost's portal room. If the portal there is lit and he reaches it, he steps through and is gone, with his loot. He doesn't come out anywhere else.
 - He is **too fat for the stair tunnel** down to the portal room. Mostly he gets stuck, gives up with an angry grunt and keeps running and hiding round the outpost, trying the portal again a while later.
 - If the portal is unlit or broken, he just runs round the outpost.

@@ -3,7 +3,6 @@
 1 random-spot mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/bogged/BoggedLurk.java
 1 repath mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/bogged/BoggedLurk.java
 2 block-scan mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/camp/CampDungeon.java
-1 life-flag mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/camp/CampPatrolGoal.java
 1 random-spot mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/camp/CampPatrolGoal.java
 1 player-filter mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/camp/CampPatrols.java
 1 block-scan mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/camp/NetherOutpostStructure.java

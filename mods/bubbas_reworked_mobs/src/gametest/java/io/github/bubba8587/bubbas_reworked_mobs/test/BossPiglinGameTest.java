@@ -6,6 +6,7 @@ import java.util.List;
 
 import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
 import io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglin;
+import io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglinTuning;
 import io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins;
 import io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.ZombifiedBossPiglin;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampCommand;
@@ -40,6 +41,7 @@ import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
@@ -197,6 +199,89 @@ public class BossPiglinGameTest {
 				.thenExecute(() -> start[0] = boss.distanceTo(player))
 				.thenWaitUntil(() -> helper.assertTrue(boss.distanceTo(player) > start[0] + 3.0,
 						"moves away from the player: " + boss.distanceTo(player) + " from " + start[0]))
+				.thenSucceed();
+	}
+
+	/** One roster member kept, standing still (no AI), so the roster lives and nobody else joins the fight. */
+	private static void keepOneStill(List<Mob> roster) {
+		Mob keep = roster.getFirst();
+		keep.setNoAi(true);
+		for (Mob member : roster) {
+			if (member != keep) {
+				member.discard();
+			}
+		}
+	}
+
+	/**
+	 * Hit on his throne while his roster lives, he stands within a second and punches the player; once the player is
+	 * no foe (creative) he lets go within a second, walks back and sits on his throne again.
+	 */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 700)
+	public void hitOnHisThroneHeStandsAndFights(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
+		CampSite site = site(helper, piece);
+		List<Mob> roster = roster(helper, site);
+		BossPiglin boss = boss(helper, site);
+		keepOneStill(roster);
+		Vec3 seat = site.throne().seat();
+		Vec3 front = seat.add(site.throne().facing().getStepX() * 4.5, 0.0, site.throne().facing().getStepZ() * 4.5);
+		ServerPlayer player = TestPlayers.connected(helper, GameType.SURVIVAL);
+		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 2, false, false));
+		player.snapTo(front.x, Math.floor(seat.y), front.z, 0.0F, 0.0F);
+		long[] at = new long[1];
+		helper.startSequence()
+				.thenIdle(20)
+				.thenExecute(() -> {
+					helper.assertTrue(boss.isSeated() && boss.mind() == BossPiglin.Mind.SEATED, "seated while his roster lives");
+					player.setHealth(player.getMaxHealth());
+					boss.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+					at[0] = helper.getTick();
+				})
+				.thenWaitUntil(() -> helper.assertTrue(!boss.isSeated() && boss.mind() == BossPiglin.Mind.FIGHTING, "hit, he stands up: "
+						+ io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenExecute(() -> helper.assertTrue(helper.getTick() - at[0] <= 20, "stands within a second, took " + (helper.getTick() - at[0]) + " ticks"))
+				.thenWaitUntil(() -> helper.assertTrue(boss.getTarget() == player && player.getHealth() < player.getMaxHealth(),
+						"he punches the player: " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenExecute(() -> {
+					player.setGameMode(GameType.CREATIVE);
+					at[0] = helper.getTick();
+				})
+				.thenWaitUntil(() -> helper.assertTrue(boss.mind() == BossPiglin.Mind.RETURNING, "with the player no foe, he heads back: "
+						+ io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenExecute(() -> helper.assertTrue(helper.getTick() - at[0] <= 20, "lets go within a second, took " + (helper.getTick() - at[0]) + " ticks"))
+				.thenWaitUntil(() -> helper.assertTrue(boss.isSeated() && boss.position().distanceTo(seat) < 0.1,
+						"sits on his throne again: at " + boss.position() + " seat " + seat + " " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenSucceed();
+	}
+
+	/**
+	 * A roster that is only in unloaded chunks (removed the way a chunk unload removes them, so still on the outpost's
+	 * list) doesn't keep him seated: he waits out the chunk-loading grace, then stands and flees.
+	 */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 300)
+	public void standsWhenHisRosterIsOnlyInUnloadedChunks(GameTestHelper helper) {
+		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
+		CampSite site = site(helper, piece);
+		List<Mob> roster = roster(helper, site);
+		BossPiglin boss = boss(helper, site);
+		long[] at = new long[1];
+		helper.startSequence()
+				.thenIdle(5)
+				.thenExecute(() -> {
+					roster.forEach(m -> m.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK));
+					helper.assertTrue(site.members().size() == roster.size(), "unloaded members stay on the outpost's list");
+					at[0] = helper.getTick();
+				})
+				.thenIdle(BossPiglinTuning.ROSTER_GONE_TICKS / 2)
+				.thenExecute(() -> helper.assertTrue(boss.isSeated(), "he waits while chunks might still be loading"))
+				.thenWaitUntil(() -> helper.assertTrue(boss.isFleeing(), "stands once no member is loaded: " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenExecute(() -> {
+					long took = helper.getTick() - at[0];
+					helper.assertTrue(took <= BossPiglinTuning.ROSTER_GONE_TICKS + 2 * BossPiglinTuning.ROSTER_CHECK, "stands within the grace, took " + took);
+				})
 				.thenSucceed();
 	}
 
