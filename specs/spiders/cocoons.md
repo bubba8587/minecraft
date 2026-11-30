@@ -42,6 +42,7 @@ Part of the [Reworked Mobs: spiders spec](README.md).
     - `anotherPlayerCutsAPigFree`
     - `poisonNeverKills`
     - `spiderComesBackToFeed`
+    - `releaseReachesTheCocoonedPlayer` (a cocoon that gives sets its player down at 0.1 up, with `syncVelocity` set so the player's own game gets it)
   - The latch and snatch tests expect a cocoon.
   - Spider tests run in their own test environment `bubbas_reworked_mobs-test:spiders`, so they don't shift the big Fabricator tests' layout.
 - **Screenshots.** Client parts `spiders` and `webs`, all looked at:

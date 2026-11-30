@@ -282,8 +282,10 @@ public class NestSpider extends Spider implements Gripper {
 		if (held != null && held.getVehicle() == this) {
 			held.stopRiding();
 			if (push) {
-				Vec3 away = position().subtract(held.position()).multiply(1.0, 0.0, 1.0);
-				held.setDeltaMovement(away.lengthSqr() < 1.0E-6 ? Vec3.ZERO : away.normalize().scale(-SpiderTuning.RECOIL_SPEED));
+				// Pushed away, or out the way it faces when hanging straight under
+				Vec3 away = held.position().subtract(position()).multiply(1.0, 0.0, 1.0);
+				away = away.lengthSqr() < 1.0E-6 ? Vec3.directionFromRotation(0.0F, getYRot()) : away.normalize();
+				held.setDeltaMovement(away.scale(SpiderTuning.RECOIL_SPEED));
 				held.syncVelocity = true;
 			}
 		}

@@ -539,6 +539,46 @@ public class DrownedGameTest {
 		});
 	}
 
+	/** A drowned saved while lurking (gravity off) comes back from the save with gravity on, sinking rather than hanging. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_reload", structure = FIELD, maxTicks = 5)
+	public void savedWhileLurkingHasGravityAfterReload(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Drowned drowned = lurker(helper);
+		helper.assertTrue(mind(drowned).state() == DrownedMind.State.LURK && drowned.isNoGravity(), "lurking hangs it with gravity off: " + mind(drowned).phases());
+		var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(net.minecraft.util.ProblemReporter.DISCARDING);
+		drowned.saveWithoutId(output);
+		drowned.discard();
+		Drowned loaded = EntityTypes.DROWNED.create(level, EntitySpawnReason.LOAD);
+		loaded.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), output.buildResult()));
+		helper.assertTrue(!loaded.isNoGravity(), "a drowned saved while lurking came back with gravity off");
+		loaded.discard();
+		helper.succeed();
+	}
+
+	/** Letting go with a recoil lifts the held player, and the lift is sent to the player's own game (vanilla's knockback flag). */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_release", structure = FIELD, maxTicks = 20)
+	public void releaseLiftReachesTheHeldPlayer(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Drowned drowned = drowned(helper, 9.5, 7.0, 8.5);
+		ServerPlayer player = TestPlayers.connected(helper, GameType.SURVIVAL);
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		Vec3 abs = helper.absoluteVec(new Vec3(9.5, 7.0, 9.5));
+		player.snapTo(abs.x, abs.y, abs.z, 0.0F, 0.0F);
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 600, 4));
+		helper.runAtTickTime(2, () -> {
+			mind(drowned).grab(drowned, level, player);
+			helper.assertTrue(player.getVehicle() == drowned, "the survival player should be held");
+			player.syncVelocity = false;
+			double before = player.getDeltaMovement().y;
+			mind(drowned).release(drowned, true);
+			helper.assertTrue(player.getVehicle() == null, "still held after the release");
+			helper.assertTrue(player.getDeltaMovement().y >= before + DrownedTuning.RELEASE_LIFT - 1.0E-6, "no lift: " + player.getDeltaMovement());
+			helper.assertTrue(player.syncVelocity, "the lift isn't sent to the player's own game");
+			drowned.discard();
+			helper.succeed();
+		});
+	}
+
 	/**
 	 * Warded off (an avoid target in its brain, as a Totem of Warding's pulse leaves; Totems & Artifacts' WardingGameTest
 	 * checks the pulse itself): lurking, dragging, backing off or travelling, it leaves the state within a tick or two,

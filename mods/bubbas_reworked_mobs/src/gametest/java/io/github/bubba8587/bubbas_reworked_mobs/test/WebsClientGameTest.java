@@ -217,7 +217,53 @@ public class WebsClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("web-cave-close-32x");
 			setPack(context, false);
 			hud(context, true);
+			slowsAWalkingPlayer(context, server, x, y + 60, z);
 		}
+	}
+
+	/**
+	 * A survival player walking through a spun web is slowed on their own game, like a cobweb: two lanes, one crossed by a
+	 * web strung between stone posts, walked the same distance.
+	 */
+	private static void slowsAWalkingPlayer(ClientGameTestContext context, TestServerContext server, int x, int ly, int z) {
+		server.runCommand("fill %d %d %d %d %d %d minecraft:stone".formatted(x - 2, ly - 1, z - 2, x + 24, ly - 1, z + 10));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(x - 2, ly, z - 2, x + 24, ly + 4, z + 10));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:stone".formatted(x + 12, ly, z + 4, x + 12, ly + 2, z + 4));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:stone".formatted(x + 12, ly, z + 8, x + 12, ly + 2, z + 8));
+		context.waitTicks(5);
+		boolean spun = onServer(server, level -> {
+			List<Vec3> anchors = new java.util.ArrayList<>();
+			for (double h : new double[] {0.3, 0.9, 1.5, 2.1}) {
+				anchors.add(new Vec3(x + 12.5, ly + h, z + 5.0));
+				anchors.add(new Vec3(x + 12.5, ly + h, z + 8.0));
+			}
+			return SpunWeb.spin(level, new Vec3(x + 12.5, ly + 1.2, z + 6.5), 7L, 0, 0.0, 3.0, anchors, 6, 0.0F) != null;
+		});
+		if (!spun) {
+			throw new AssertionError("no web strung across the lane");
+		}
+		server.runCommand("gamemode survival @p");
+		int open = walkTicks(context, server, x + 2.5, ly, z + 0.5, x + 20.5);
+		int web = walkTicks(context, server, x + 2.5, ly, z + 6.5, x + 20.5);
+		System.out.println("[web-walk] ticks to walk 18 blocks: open " + open + ", through a spun web " + web);
+		if (web < open + 20) {
+			throw new AssertionError("a spun web didn't slow a walking player: " + web + " ticks through it, " + open + " in the open");
+		}
+		server.runCommand("gamemode spectator @p");
+	}
+
+	/** Ticks a player holding forward takes from (x, y, z) facing +x to pass {@code endX} (at most 600). */
+	private static int walkTicks(ClientGameTestContext context, TestServerContext server, double x, int y, double z, double endX) {
+		tp(context, server, x, y, z, -90.0F, 0.0F);
+		context.waitFor(mc -> mc.player.onGround());
+		context.getInput().holdKey(o -> o.keyUp);
+		int t = 0;
+		while (t < 600 && context.computeOnClient(mc -> mc.player.getX()) < endX) {
+			context.waitTick();
+			t++;
+		}
+		context.getInput().releaseKey(o -> o.keyUp);
+		return t;
 	}
 
 	private static List<SpunWeb> webs(ServerLevel level, int x, int y, int z) {

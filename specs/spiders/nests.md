@@ -63,6 +63,7 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
   - `hitsBreakTheGrip` (four iron axe hits free you; it turns vanilla).
   - `heldPlayerGoingCreativeIsLetGo` (held on the thread, a player who goes creative is let go within a second; the spider dangles).
   - `cocoonedPlayerGoingCreativeIsLetOut` (a cocooned player who goes creative drops out within a second).
+  - `releasePushReachesTheHeldPlayer` (a broken grip pushes the hanging player off at `RECOIL_SPEED`, out the way the spider faces since the victim hangs straight under it, with vanilla's knockback flag `syncVelocity` set so the player's own game moves).
   - `nestsGenerateAtTheTopOfTallRooms` (cobwebs, one brain and at least 2 sleepers in a 14-high room; none under a 5-high ceiling).
 - Client part `spiders`: spider-nest, spider-nest-close, spider-drop, spider-dangle, spider-latch, spider-held, spider-held-below. Checked by eye:
   - Sleepers hang upside down in the cobwebs.

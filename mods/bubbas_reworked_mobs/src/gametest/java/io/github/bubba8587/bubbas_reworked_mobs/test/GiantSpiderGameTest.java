@@ -569,6 +569,24 @@ public class GiantSpiderGameTest {
 		});
 	}
 
+	/** Letting go with a recoil shoves the held player up off its back, and the shove is sent to the player's own game (vanilla's knockback flag). */
+	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM, maxTicks = 5)
+	public void letGoShoveReachesTheHeldPlayer(GameTestHelper helper) {
+		trunks(helper);
+		ServerLevel level = helper.getLevel();
+		GiantSpider giant = giant(helper, 4.5, 2.5);
+		ServerPlayer player = TestPlayers.survivalAt(helper, 4.5, 3.5);
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		helper.assertTrue(giant.snatch(level, player), "no snatch");
+		player.syncVelocity = false;
+		double before = player.getDeltaMovement().y;
+		giant.letGo(true);
+		helper.assertTrue(player.getVehicle() == null, "still held after letting go");
+		helper.assertTrue(player.getDeltaMovement().y >= before + 0.3 - 1.0E-6, "no shove: " + player.getDeltaMovement());
+		helper.assertTrue(player.syncVelocity, "the shove isn't sent to the player's own game");
+		helper.succeed();
+	}
+
 	/** Without a territory a giant spins no web where AREA_WEB_CAP webs already stand within AREA_RADIUS; with one fewer it does. */
 	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM)
 	public void spinningStopsAtTheAreaCap(GameTestHelper helper) {

@@ -89,6 +89,23 @@ public class CocoonGameTest {
 		helper.succeed();
 	}
 
+	/** A cocoon that gives sets the player inside down gently, and that movement is sent to the player's own game (vanilla's knockback flag). */
+	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM, maxTicks = 5)
+	public void releaseReachesTheCocoonedPlayer(GameTestHelper helper) {
+		ServerPlayer player = TestPlayers.survival(helper);
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		Vec3 p = at(helper, 4.5, 6.0, 4.5);
+		player.snapTo(p.x, p.y, p.z, 0.0F, 0.0F);
+		SilkCocoon cocoon = wrap(helper, player);
+		player.setDeltaMovement(0.0, -1.0, 0.0);
+		player.syncVelocity = false;
+		cocoon.release(helper.getLevel());
+		helper.assertTrue(player.getVehicle() == null, "still in the cocoon");
+		helper.assertTrue(player.getDeltaMovement().y > 0.0, "not set down gently: " + player.getDeltaMovement());
+		helper.assertTrue(player.syncVelocity, "the release isn't sent to the player's own game");
+		helper.succeed();
+	}
+
 	/** The poison of a cocoon never kills: a pig on its last hearts is poisoned down to half a heart and stays there. */
 	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM, maxTicks = 240)
 	public void poisonNeverKills(GameTestHelper helper) {

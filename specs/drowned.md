@@ -374,6 +374,8 @@ Time to drown with nobody fighting: see "Death times" (about 8.5 s unarmored wit
   - `gripPointsFavourAxesImpalingKnockback`
   - `strongerAndNoTridents`: 200 natural spawns, tuned health and armor, no tridents.
   - `spawnerDrownedStayVanilla`: spawner and trial spawner drowned get the vanilla flag, 20 health, tridents possible; the flag survives a save.
+  - `savedWhileLurkingHasGravityAfterReload` (own environment `drowned_reload`): lurking switches gravity off; saved and loaded, it has gravity again (`DrownedMixin.readAdditionalSaveData`).
+  - `releaseLiftReachesTheHeldPlayer` (`drowned_release`): a recoil release lifts a held survival player by 0.3 and sets vanilla's knockback flag (`syncVelocity`), so the player's own game gets it.
   - `buriedTreasureCanHoldATrident`: 10-90 in 400 rolls.
   - Player-action cells (ways out):
     - `givesUpAnUnreachableSpotAndPicksAnother`: the pool walled off from the pit, a player standing still on the bank; it gives the first spot up within the travel limit for can't-get-there (a few paths, not one a tick), picks another, never lurks.

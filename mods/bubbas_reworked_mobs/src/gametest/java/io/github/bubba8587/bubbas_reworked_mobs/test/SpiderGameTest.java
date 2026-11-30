@@ -149,6 +149,24 @@ public class SpiderGameTest {
 				.thenSucceed();
 	}
 
+	/** A broken grip pushes the held player off the thread, and the push is sent to the player's own game (vanilla's knockback flag). */
+	@GameTest(environment = SpiderGameTest.ENV, structure = ROOM, maxTicks = 200)
+	public void releasePushReachesTheHeldPlayer(GameTestHelper helper) {
+		NestSpider spider = nest(helper);
+		ServerPlayer player = playerUnder(helper);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(spider.victim() == player && player.getVehicle() == spider, "latches on: " + spider.mind()))
+				.thenExecute(() -> {
+					player.syncVelocity = false;
+					((io.github.bubba8587.bubbas_reworked_mobs.test.mixin.NestSpiderInvoker) (Object) spider).brmTest$release(true);
+					helper.assertTrue(player.getVehicle() == null, "still held after the release");
+					Vec3 push = player.getDeltaMovement();
+					helper.assertTrue(push.horizontalDistance() > SpiderTuning.RECOIL_SPEED * 0.99, "no push off the thread: " + push);
+					helper.assertTrue(player.syncVelocity, "the push isn't sent to the player's own game");
+				})
+				.thenSucceed();
+	}
+
 	/** A cocooned player who goes creative drops out of the cocoon within a second. */
 	@GameTest(environment = SpiderGameTest.ENV, structure = ROOM, maxTicks = 400)
 	public void cocoonedPlayerGoingCreativeIsLetOut(GameTestHelper helper) {
