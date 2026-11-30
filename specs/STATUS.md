@@ -74,6 +74,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 
 **Creepers** ([spec](creepers/README.md))
 - built: watcher creepers at night (a new one wherever no other watcher is within 48 blocks), startle meter, peekaboo ([§](creepers/senses-and-fuse.md))
+- built: creeper minds with a way out: straight back-off steps in the open instead of zig-zags, a flinch before fleeing, pillar creepers dig on the far side and drop a frozen build after 3 s; the audit's bugs fixed (a melee hit during the hiss counts, the hiss target stays fixed, jumps don't count as fast, one count per arrow, blasts don't chain, spawner creepers stay vanilla, path length only while watching) ([§](creepers/minds.md))
 - built: charged and spawner creepers stay vanilla ([§](creepers/design.md#charged-creepers))
 - built: `show_meters` game rule for the creeper and drowned meters (off by default) ([§](creepers/senses-and-fuse.md))
 
