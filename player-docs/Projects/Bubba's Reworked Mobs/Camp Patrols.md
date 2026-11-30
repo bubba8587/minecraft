@@ -30,6 +30,8 @@ A **camp patrol** is a small band of a monster camp's monsters that leaves the c
 
 - A patrol has **2-3 members from a small camp, 3-4 from a medium one and 4-5 from a large one**, the leader included.
 - The patrol first heads toward where the player stood when it appeared, then wanders the camp's land, keeping together.
+- Members follow the banner carrier in a tight group, and a patrol sets off as soon as it appears.
+- A camp remembers its last patrol across restarts: reloading a world doesn't let every camp send one at once.
 - Its members attack any player they see.
 - Patrol members are ordinary monsters of the camp's kind, with the usual chance of armor and weapons. They despawn like ordinary monsters.
 - Patrols are not part of the camp's roster: killing a patrol does not clear the camp or count toward clearing it.
