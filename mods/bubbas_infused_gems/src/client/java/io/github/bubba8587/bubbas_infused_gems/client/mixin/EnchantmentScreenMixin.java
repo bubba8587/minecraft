@@ -50,8 +50,9 @@ public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enc
 						MutableComponent lapis = cost == 1 ? Component.translatable("container.enchant.lapis.one")
 								: Component.translatable("container.enchant.lapis.many", cost);
 						lines.add(lapis.withStyle(this.menu.getGoldCount() >= cost ? ChatFormatting.GRAY : ChatFormatting.RED));
-						lines.add((cost == 1 ? Component.translatable("container.enchant.level.one")
-								: Component.translatable("container.enchant.level.many", cost)).withStyle(ChatFormatting.GRAY));
+						int levels = this.menu.costs[i];
+						lines.add((levels == 1 ? Component.translatable("container.enchant.level.one")
+								: Component.translatable("container.enchant.level.many", levels)).withStyle(ChatFormatting.GRAY));
 					}
 				}
 				graphics.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);

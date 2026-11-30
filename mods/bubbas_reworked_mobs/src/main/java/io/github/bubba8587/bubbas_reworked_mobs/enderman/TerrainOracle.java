@@ -164,6 +164,12 @@ public final class TerrainOracle {
 		CACHE.remove(level);
 	}
 
+	/** Forgets every level's regenerated chunks (the server stopped). */
+	public static void clearAll() {
+		CACHE.clear();
+		registries = null;
+	}
+
 	private static CompletableFuture<TerrainChunk> request(ServerLevel level, int chunkX, int chunkZ) {
 		// Structure pieces are read here, on the main thread, from the loaded chunk's references.
 		List<StructureStart> starts = level.hasChunk(chunkX, chunkZ)

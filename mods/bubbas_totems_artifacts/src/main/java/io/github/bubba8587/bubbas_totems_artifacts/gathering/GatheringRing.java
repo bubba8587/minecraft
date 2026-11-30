@@ -22,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 /** The Totem of Gathering in a beacon or as a statue: the ring. */
@@ -50,6 +51,7 @@ public final class GatheringRing {
 
 	public static void initialize() {
 		ServerTickEvents.END_LEVEL_TICK.register(GatheringRing::tick);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> RINGS.clear());
 	}
 
 	/** Start or refresh the ring round a beacon. */
@@ -106,6 +108,9 @@ public final class GatheringRing {
 	}
 
 	private static void collect(ServerLevel level, Ring ring, Set<Entity> taken) {
+		if (ring.members.size() >= TotemsTuning.RING_MAX_MEMBERS) {
+			return;
+		}
 		for (Entity e : level.getEntities((Entity) null, ring.area, e -> !taken.contains(e)
 				&& (e instanceof ItemEntity item && Gathering.pullable(item, null) || e instanceof ExperienceOrb && EntitySelector.ENTITY_STILL_ALIVE.test(e)))) {
 			if (ring.members.size() >= TotemsTuning.RING_MAX_MEMBERS) {

@@ -139,6 +139,12 @@ public final class Ripples {
 		return list != null && !list.isEmpty();
 	}
 
+	/** Forgets every running ripple (the server stopped). */
+	static void clearAll() {
+		ACTIVE.clear();
+		LAST_SOUND.clear();
+	}
+
 	static void tick(ServerLevel level) {
 		List<Ripple> list = ACTIVE.get(level);
 		if (list == null || list.isEmpty()) {

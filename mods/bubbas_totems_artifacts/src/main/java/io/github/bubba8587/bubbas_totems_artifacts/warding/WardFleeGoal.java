@@ -2,13 +2,13 @@
 package io.github.bubba8587.bubbas_totems_artifacts.warding;
 
 import java.util.EnumSet;
-import java.util.Map;
-import java.util.WeakHashMap;
 
 import io.github.bubba8587.bubbas_totems_artifacts.mixin.MobAccessor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
@@ -18,8 +18,6 @@ import org.jspecify.annotations.Nullable;
 
 /** Vanilla's flee behavior. */
 public final class WardFleeGoal extends Goal {
-	private static final Map<PathfinderMob, WardFleeGoal> GOALS = new WeakHashMap<>();
-
 	private final PathfinderMob mob;
 	private @Nullable Entity scarer;
 	private long scaredUntil;
@@ -35,21 +33,33 @@ public final class WardFleeGoal extends Goal {
 
 	/** This mob's flee goal, added to its goals the first time. */
 	public static WardFleeGoal of(PathfinderMob mob) {
-		return GOALS.computeIfAbsent(mob, m -> {
-			WardFleeGoal goal = new WardFleeGoal(m);
-			((MobAccessor) m).bta$goalSelector().addGoal(0, goal);
-			return goal;
-		});
+		WardFleeGoal goal = find(mob);
+		if (goal == null) {
+			goal = new WardFleeGoal(mob);
+			((MobAccessor) mob).bta$goalSelector().addGoal(0, goal);
+		}
+		return goal;
+	}
+
+	/** This mob's flee goal among its own goals, or null before the first scare. */
+	private static @Nullable WardFleeGoal find(PathfinderMob mob) {
+		GoalSelector selector = ((MobAccessor) mob).bta$goalSelector();
+		for (WrappedGoal wrapped : selector.getAvailableGoals()) {
+			if (wrapped.getGoal() instanceof WardFleeGoal goal) {
+				return goal;
+			}
+		}
+		return null;
 	}
 
 	/** Whether the mob runs on goals (zombies, skeletons, creepers, spiders, endermen...). */
 	public static boolean isGoalDriven(PathfinderMob mob) {
-		return GOALS.containsKey(mob) || !((MobAccessor) mob).bta$goalSelector().getAvailableGoals().isEmpty();
+		return !((MobAccessor) mob).bta$goalSelector().getAvailableGoals().isEmpty();
 	}
 
 	/** Whether this mob is fleeing a totem holder right now (for tests). */
 	public static boolean isScared(PathfinderMob mob) {
-		WardFleeGoal goal = GOALS.get(mob);
+		WardFleeGoal goal = find(mob);
 		return goal != null && goal.scarer != null && mob.level().getGameTime() < goal.scaredUntil;
 	}
 
@@ -80,7 +90,7 @@ public final class WardFleeGoal extends Goal {
 
 	/** Inside a ward with no way out (an enclosed room under a beacon pair). */
 	public static boolean isTrapped(PathfinderMob mob) {
-		WardFleeGoal goal = GOALS.get(mob);
+		WardFleeGoal goal = find(mob);
 		return goal != null && mob.level().getGameTime() < goal.trappedUntil;
 	}
 

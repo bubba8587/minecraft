@@ -19,6 +19,7 @@ import net.minecraft.world.phys.AABB;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 
@@ -44,6 +45,10 @@ public final class Endermen {
 		Object registerTrades = CairnTrades.TRADES;
 		ServerTickEvents.END_LEVEL_TICK.register(CairnTrades::tick);
 		ServerTickEvents.END_LEVEL_TICK.register(Ripples::tick);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			TerrainOracle.clearAll();
+			Ripples.clearAll();
+		});
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (level instanceof ServerLevel server) {
 				if (isStandingCairnBlock(server, pos, state)) {
