@@ -554,9 +554,11 @@ public class GiantSpiderGameTest {
 		ServerPlayer player = TestPlayers.survivalAt(helper, 4.5, 6.5);
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
 		int[] hits = {0};
+		long[] lastHit = {-100};
 		helper.onEachTick(() -> {
-			if (helper.getTick() % 22 == 0 && pig.getVehicle() == giant) {
+			if (helper.getTick() - lastHit[0] >= 12 && pig.getVehicle() == giant) {
 				giant.hurtServer(level, level.damageSources().playerAttack(player), 9.0F);
+				lastHit[0] = helper.getTick();
 				hits[0]++;
 			}
 		});
