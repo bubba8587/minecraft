@@ -78,7 +78,7 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
 - Under every camp lies a small dungeon: two or three rooms, each a floor below the last, joined by stair tunnels.
 - The top room is the camp's cellar, under the fire: timber ceiling, bedrolls, cobwebs and bones.
 - The rooms below are older and rougher: old stone masonry, hanging chains and roots, and a skull on the floor under the room's banner.
-- The bottom room is the **leader's hall**: taller, the oldest stonework with bone in its walls, bone pillars in the corners, and a stepped dais under the banner with the kind's skull on it. The stairs into it always turn on the way down, so you can't see into the hall until you're nearly there.
+- The bottom room is the **leader's hall**: taller, the oldest stonework with bone in its walls, bone pillars in the corners, and a stepped dais under the banner with the kind's skull on it. The stairs into it always turn on the way down, so the hall can't be seen until the player is nearly there.
 - The rooms and stairs are sealed in rock, so caves, water and lava never break into them.
 - Where the ground is too shallow (or on a superflat world) a camp gets fewer floors, or none.
 
@@ -100,15 +100,15 @@ A camp has a chest by the fire and one in every underground room, and sometimes 
 - The camp's monsters appear when a player comes within about 48 blocks, day or night.
 - Some stand guard above ground: archers man the towers first, the rest stand round the fire (by day in the shade, or down in the top room when there isn't enough shade).
 - The others guard the floors below, at least two monsters on each floor, and the leader waits in its hall at the bottom, day and night.
-- **Guards defend their own floor.** They follow you down to the floors below theirs, but never up: run back up the stairs and they stop at the foot of them (archers keep shooting). Hit one from up the stairs and it turns to look at you, but it stays on its floor. So only the monsters above ground ever chase you out into the sun.
+- **Guards defend their own floor.** They follow the player down to the floors below theirs, but never up: if the player runs back up the stairs, they stop at the foot of them (archers keep shooting). A guard hit from up the stairs turns to look at the player, but it stays on its floor. So only the monsters above ground ever chase the player out into the sun.
 - They stay at their camp and never despawn. Zombie camps have no babies and no chicken jockeys.
 - They wear armor about as often as ordinary monsters do (rarely), and some zombies and husks carry stone swords or axes.
 - Above ground they guard their camp rather than hunt the player down: chased more than about 32 blocks from camp, one gives up and walks back.
-  - Hit it on the way back and it turns and fights you, for up to about 10 seconds, then heads home again.
-  - Hit one from outside the camp (an arrow from beyond the clearing, say) and it comes after you too, rather than ignoring you.
+  - Hit it on the way back and it turns and fights the player, for up to about 10 seconds, then heads home again.
+  - Hit one from outside the camp (an arrow from beyond the clearing, say) and it comes after the player too, rather than ignoring them.
   - One that can't get back (walled in, or waiting in the shade by day) stays where it is for half a minute, then tries again.
 - By day they keep to the shade: in the towers and the skull rock first, then under the lean-to or down in the underground room. Those posted to a tower or the skull only chase about 10 blocks before turning back; at night the ones round the fire chase much further. Caught in the sun, they burn like any other undead (husks don't).
-- Once they've spotted you, though, the ones above ground come after you, sun or no sun, and burn for it. When they lose you, they head back for the shade.
+- Once they've spotted the player, though, the ones above ground give chase, sun or no sun, and burn for it. When they lose the player, they head back for the shade.
 
 **The leader:**
 
@@ -123,7 +123,7 @@ A camp has a chest by the fire and one in every underground room, and sometimes 
 - The banners keep the camp alive:
   - **Break every banner** of the camp's kind and the camp is gone for good.
   - **Leave one standing** and a cleared camp comes back. About once a day there is a chance it refills, but only while nobody is within about 96 blocks.
-  - Every underground room has a banner too, hung on its wall, so to disarm a camp you have to fight your way down to the bottom.
+  - Every underground room has a banner too, hung on its wall, so disarming a camp means fighting all the way down to the bottom.
   - **Put a banner back** anywhere in the camp and it is armed again. Camp banners drop with their pattern; a banner of another kind does not count.
 - A re-armed camp refills the next day the player is away, so a camp can be kept as a farm.
 

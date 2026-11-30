@@ -71,7 +71,7 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
   - Blocks are moved exactly as they are, never dropped: a grass block stays a grass block.
   - It never digs a hole deeper than 1 block.
   - If a single block already sticks up out of the ground at a good spot, it only adds one block on top.
-  - If the player looks at it while it builds, it freezes and stares. Look away within 3 seconds and it carries on; keep looking and it drops the block it was carrying beside itself and backs off. It doesn't start digging while you watch.
+  - If the player looks at it while it builds, it freezes and stares. Look away within 3 seconds and it carries on; keep looking and it drops the block it was carrying beside itself and backs off. It doesn't start digging while the player watches.
   - Walking at it makes it run off, and hitting it makes it stop; either way it puts the block it was carrying back where it came from.
   - Each creeper builds at most one pillar every 5 minutes; after that it simply uses the pillar it built. If it gives up partway, it won't try that spot again for about 30 seconds.
 
@@ -81,19 +81,19 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
 - The game rule `bubbas_reworked_mobs:show_meters` shows the meter as a red bar above the creeper.
 - Things that startle it:
   - being attacked: one hit calms down in about 8 seconds; three hits set it off;
-  - being chased: walking at it sends it running, and running from you makes it jumpy (never enough to set it off on its own, but chase it and land one hit, and it hisses);
-  - anything moving faster than a walk within about 6 blocks: sprinting, riding, gliding, running or panicking mobs and animals, being knocked back toward it. Jumping while you walk doesn't count, and neither does walking with a Speed effect (sprinting with it does);
+  - being chased: walking at it sends it running, and running from the player makes it jumpy (never enough to set it off on its own, but chase it and land one hit, and it hisses);
+  - anything moving faster than a walk within about 6 blocks: sprinting, riding, gliding, running or panicking mobs and animals, being knocked back toward it. Jumping while walking doesn't count, and neither does walking with a Speed effect (sprinting with it does);
   - projectiles flying close past it, even when they miss. An arrow that hits counts as one hit, not as a near-miss as well.
 - Another creeper's explosion doesn't startle it.
 - Shooting a creeper sends it running for farther cover, like walking at it does, so it gets jumpy; a second hit soon after can set it off.
 - Falls, fire and cactus do not startle it.
-- Walking calmly near a creeper is safe, as long as you don't walk at it. Sneaking up on it keeps it calm.
+- Walking calmly near a creeper is safe, as long as the player doesn't walk at it. Sneaking up on it keeps it calm.
 
 ### Hissing
 
 - A full meter makes the creeper hiss and swell as normal.
 - During the hiss it defuses if the player who set it off crouches or backs away beyond 7 blocks. Something else startling it during the hiss doesn't change who that is.
-- This does not work if something hits it while it hisses, and a hit from close by that sets it off counts too: hit it three times and crouching won't save you. A creeper set off by an arrow from more than 7 blocks away still calms down.
+- This does not work if something hits it while it hisses, and a hit from close by that sets it off counts too: hit it three times and crouching won't save the player. A creeper set off by an arrow from more than 7 blocks away still calms down.
 - A defused creeper stays jumpy for a while.
 - Flint and steel lights a creeper as normal.
 

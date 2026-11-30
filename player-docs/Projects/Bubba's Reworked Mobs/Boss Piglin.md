@@ -35,7 +35,7 @@ The **Boss Piglin** is a huge, fat piglin that sits on a throne in medium and la
 
 - While any of the outpost's piglins are alive, the Boss Piglin stays seated.
 - He doesn't move or fight while left alone.
-- **Hit him, though,** and he gets up with an angry grunt, turns on you and fights (about a piglin's punch, 5 damage) for up to 10 seconds. Then, or once you get away, he waddles back to his throne and sits down again. A player in creative mode can hit him without a reaction.
+- **Hit him, though,** and he gets up with an angry grunt, turns on the player and fights (about a piglin's punch, 5 damage) for up to 10 seconds. Then, or once the player gets away, he waddles back to his throne and sits down again. A player in creative mode can hit him without a reaction.
 - He turns his head to watch the nearest player and shouts now and then in a deep piglin voice.
 
 ### Running away

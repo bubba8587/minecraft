@@ -11,7 +11,7 @@
 > | **Works from** | Anywhere in the inventory |
 > | **Works in a beacon** | No |
 
-The **Totem of Seeking** is an artifact that points toward a random structure or biome, like a compass. When you reach it, it picks somewhere new.
+The **Totem of Seeking** is an artifact that points toward a random structure or biome, like a compass. When the player reaches it, it picks somewhere new.
 
 ## Obtaining
 
@@ -24,32 +24,32 @@ The **Totem of Seeking** is an artifact that points toward a random structure or
 
 ### Pointing
 
-- Anywhere in your inventory, the totem's needle points to its current target, like a lodestone compass.
-- The target is a random structure or biome in your dimension, between about 128 and 2000 blocks away.
+- Anywhere in the player's inventory, the totem's needle points to its current target, like a lodestone compass.
+- The target is a random structure or biome in the player's dimension, between about 128 and 2000 blocks away.
   - Structures include villages, temples, strongholds, trial chambers, mansions and structures from other mods, like [[Deep-Sea Fortresses|deep-sea fortresses]].
   - [[Relic Vaults]] are never targets.
   - Biomes include cave biomes, so some targets are underground.
   - In land that already exists, it goes by the biomes actually there, even if a terrain mod was added later.
-  - It never picks the biome you're standing in.
-- The totem doesn't say what it's pointing at. You find out when you get there.
+  - It never picks the biome the player is standing in.
+- The totem doesn't say what it's pointing at; the player finds out on arrival.
 - The needle spins while the totem is picking a new target. A lodestone click plays when it settles.
-- If you change dimensions, it picks a new target in the new dimension.
+- If the player changes dimensions, it picks a new target in the new dimension.
 
 ### Finding
 
-- **Structure:** you've found it when you're within 24 blocks of where the needle points, or inside the structure.
-- **Biome:** you've found it when you're standing in that biome, within 48 blocks of where the needle points.
-  - Right at the spot (within 24 blocks), it also counts if the biome is anywhere above or below you, so a cave biome can be found from the surface there.
-- When you find a target:
-  - Totem particles burst around you and a chime plays.
-  - A message shows what you found and the count, for example "Found: Jungle Temple (4/32)".
-  - The totem picks the next target from where you're standing.
+- **Structure:** the player has found it when within 24 blocks of where the needle points, or inside the structure.
+- **Biome:** the player has found it when standing in that biome, within 48 blocks of where the needle points.
+  - Right at the spot (within 24 blocks), it also counts if the biome is anywhere above or below the player, so a cave biome can be found from the surface there.
+- When the player finds a target:
+  - Totem particles burst around the player and a chime plays.
+  - A message shows what was found and the count, for example "Found: Jungle Temple (4/32)".
+  - The totem picks the next target from where the player is standing.
 
 ### Memory
 
-- The totem remembers its last 32 finds and won't lead you back to them.
+- The totem remembers its last 32 finds and won't lead the player back to them.
   - A remembered structure is never picked again.
-  - A remembered biome is only picked again at least 384 blocks from where you found it.
+  - A remembered biome is only picked again at least 384 blocks from where it was found.
 - After 32 finds, the oldest is forgotten.
 - The tooltip shows how full the memory is, for example "Found: 4/32".
 
@@ -61,7 +61,7 @@ The **Totem of Seeking** is an artifact that points toward a random structure or
 ### Filling maps
 
 - Using a map on the statue puts it inside.
-  - A filled map is drawn in across its whole area: places you've never visited are filled in, and places already on the map are brought up to date.
+  - A filled map is drawn in across its whole area: places the player has never visited are filled in, and places already on the map are brought up to date.
   - An empty map first becomes a map of the statue's surroundings, then gets filled in.
 - After a while the map pops back out of the statue's front, with a chime and green sparkles.
   - A small map takes seconds. The biggest maps take a few minutes, because the statue has to load (and if needed generate) all the land they show.

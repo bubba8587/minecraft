@@ -39,7 +39,7 @@ The **recipe list** covers every crafting, blasting and smoking recipe added by 
 
 - Gunpowder without creepers: saltpeter, charcoal and sulfur, with calcite standing in for the saltpeter.
 - Calcite comes from blasting bone blocks (see Blasting below), so one bone block's worth of bones makes 6 gunpowder.
-- Sulfur spikes come from the Sulfur Caves. A spike hanging under a sulfur block slowly regrows, so you can farm them.
+- Sulfur spikes come from the Sulfur Caves. A spike hanging under a sulfur block slowly regrows, so they can be farmed.
 - Coal and charcoal both work, mixed or not.
 
 ### Bamboo Paper

@@ -44,7 +44,7 @@ side: client and server
 - [[Totem of Gathering]]: pulls in dropped items; in a beacon, items and experience circle it for a hopper to collect.
 - [[Totem of Fortification]]: stops explosions from breaking blocks.
 - [[Totem of Growth]]: makes plants grow faster and plants dropped seeds.
-- [[Totem of Seeking]]: points toward a random structure or biome, then a new one once you find it.
+- [[Totem of Seeking]]: points toward a random structure or biome, then a new one once the player finds it.
 - [[Totem of the Beginning]]: slowly returns the ground around its user to how it was first generated (reusable, with a cooldown; needs Bubba's Reworked Mobs).
 - [[Totem of the End]]: endermen treat its holder as one of their own; teleports its user to the block they aim at.
 - [[Totem of Herding]]: animals follow its holder; in a beacon, they stay in the area.

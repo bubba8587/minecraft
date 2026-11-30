@@ -6,7 +6,7 @@
 > | | |
 > |---|---|
 > | **Type** | World feature |
-> | **Where** | Any lava generator you build |
+> | **Where** | Any lava generator a player builds |
 
 **Stone generators** are a feature of [[Bubba's World Tweaks]]: the block under a lava generator decides what stone it makes, so stone that never comes back in vanilla can be farmed. It works like vanilla's basalt generator, where lava touching blue ice over soul soil makes basalt.
 

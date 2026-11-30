@@ -5,7 +5,7 @@
 The **mining curve** is how much slower than vanilla each tool mines in [[Bubba's Reworked Mining]], and how quickly tools wear out.
 
 - **Diamond mines at vanilla speed and netherite a little faster.**
-- Every tool below iron (and your bare hands) is slowed by the same amount, so they compare to each other and to iron just as in vanilla. Iron is slowed a little less.
+- Every tool below iron (and bare hands) is slowed by the same amount, so they compare to each other and to iron just as in vanilla. Iron is slowed a little less.
 - Stone is a little slower; deepslate is much slower below diamond.
 - Which tools get drops from which blocks is the same as in vanilla.
 
@@ -30,7 +30,7 @@ The **mining curve** is how much slower than vanilla each tool mines in [[Bubba'
 ## Pickaxes too weak for a block
 
 - A pickaxe too weak for a block (the same as in vanilla: copper or stone on gold, diamond or redstone ore, iron on obsidian) still breaks it, as slowly as vanilla does plus the tool's usual slowdown, and the block drops nothing. A copper pickaxe on gold ore takes about 4 seconds.
-- While you hold it on that block, the pick **skips off with a high metallic tink and a small angry storm cloud** where you're hitting: first after a moment, then once a second. Bare hands and non-tools don't make it.
+- While the player keeps mining that block with it, the pick **skips off with a high metallic tink and a small angry storm cloud** where it hits: first after a moment, then once a second. Bare hands and non-tools don't make it.
 
 ## Bare hands
 
