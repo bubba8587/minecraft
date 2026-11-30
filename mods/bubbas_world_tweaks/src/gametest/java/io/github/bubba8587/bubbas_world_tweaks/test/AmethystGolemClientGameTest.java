@@ -4,30 +4,43 @@ package io.github.bubba8587.bubbas_world_tweaks.test;
 import java.util.stream.Stream;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import io.github.bubba8587.bubbas_world_tweaks.client.golem.AmethystGolemLook;
 import io.github.bubba8587.bubbas_world_tweaks.golem.AmethystGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.AmethystGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.GolemSong;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
+import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 
-/** Amethyst Golem and its spawn egg by eye, at 16x and 32x (client test part "golem"). */
+/**
+ * Amethyst Golem and its spawn egg by eye, at 16x and 32x (client test part "golem"); every look one at a time and side by side
+ * (part "golem-looks", only when named).
+ */
 @SuppressWarnings("UnstableApiUsage")
 public class AmethystGolemClientGameTest implements FabricClientGameTest {
 	/** Ticks between the notes of the singing test song. */
 	private static final int NOTE_SPACING = 16;
+	/** Screenshot sizes of the looks part: one golem (square), the row of them. */
+	private static final int[] LOOK_SIZE = {720, 720};
+	private static final int[] LINEUP_SIZE = {1600, 900};
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (ClientTests.named("golem-looks")) {
+			looks(context);
+		}
 		if (!ClientTests.run("golem")) {
 			return;
 		}
@@ -186,6 +199,117 @@ public class AmethystGolemClientGameTest implements FabricClientGameTest {
 		BubbasWorldTweaksClientGameTest.hud(context, true);
 	}
 
+	/** Each look in turn on one golem (renamed), still, singing and dancing, at 16x and 32x; then all of them in a row. */
+	private static void looks(ClientGameTestContext context) {
+		try (TestSingleplayerContext sp = context.worldBuilder()
+				.adjustSettings(s -> s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE))
+				.create()) {
+			sp.getConnection().waitForChunksRender();
+			TestServerContext server = sp.getServer();
+			BlockPos base = context.computeOnClient(mc -> mc.player.blockPosition());
+			int x = base.getX();
+			int y = base.getY() + 12;
+			int z = base.getZ();
+			server.runCommand("gamerule send_command_feedback false");
+			server.runCommand("gamerule spawn_mobs false");
+			server.runCommand("gamerule advance_time false");
+			server.runCommand("time set 6000");
+			server.runCommand("weather clear");
+			server.runCommand("gamemode spectator @p");
+			server.runCommand("tp @p %d %d %d".formatted(x, y + 2, z - 3));
+			context.waitTicks(5);
+			server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(x - 9, y, z - 6, x + 9, y + 6, z + 6));
+			server.runCommand("fill %d %d %d %d %d %d minecraft:polished_andesite".formatted(x - 8, y - 1, z - 5, x + 8, y - 1, z + 5));
+			server.runCommand("setblock %d %d %d minecraft:jukebox".formatted(x, y - 1, z));
+			server.runCommand("summon bubbas_world_tweaks:amethyst_golem %.1f %d %.1f {NoAI:1b,Rotation:[180f,0f]}".formatted(x + 0.5, y, z + 0.5));
+			context.waitTicks(40);
+			double gx = x + 0.5;
+			double gz = z + 0.5;
+			AmethystGolemLook[] all = AmethystGolemLook.values();
+
+			BubbasWorldTweaksClientGameTest.hud(context, false);
+			for (boolean x32 : new boolean[] {false, true}) {
+				BubbasWorldTweaksClientGameTest.setPack(context, x32);
+				for (AmethystGolemLook look : all) {
+					String n = "look-" + look.name().toLowerCase() + (x32 ? "-32x" : "");
+					rename(context, server, look);
+					shot(context, LOOK_SIZE, gx, y, gz, 0.0F, 2.1, 0.8, 4.0F, n + "-front");
+					shot(context, LOOK_SIZE, gx, y, gz, -40.0F, 2.1, 1.0, 10.0F, n + "-quarter");
+					shot(context, LOOK_SIZE, gx, y, gz, -90.0F, 2.1, 0.8, 4.0F, n + "-side");
+					shot(context, LOOK_SIZE, gx, y, gz, 150.0F, 2.1, 1.1, 12.0F, n + "-back");
+					shot(context, LOOK_SIZE, gx, y, gz, 20.0F, 1.4, 1.6, 35.0F, n + "-top");
+				}
+			}
+			BubbasWorldTweaksClientGameTest.setPack(context, false);
+
+			// Singing: a song on its jukebox, frozen on a note (mouth open, crystals flicked)
+			int[] notes = new int[40];
+			for (int i = 0; i < notes.length; i++) {
+				notes[i] = GolemSong.pack(i * NOTE_SPACING, new int[] {4, 12, 20, 9, 16, 24, 7, 14}[i % 8]);
+			}
+			GolemSong song = new GolemSong(notes);
+			server.runOnServer(s -> {
+				golem(s).setSong(song);
+				if (golem(s).jukebox() == null && !golem(s).claimJukebox(s.overworld())) {
+					throw new AssertionError("golem could not claim the jukebox under it");
+				}
+			});
+			long period = song.period(WorldTweaksTuning.GOLEM_BEAT_TICKS);
+			server.runCommand("time set " + ((6000L / period + 1) * period - 10));
+			server.runCommand("gamerule advance_time true");
+			context.waitTicks(30);
+			for (AmethystGolemLook look : all) {
+				rename(context, server, look);
+				freezeAfterNote(context, server, 1);
+				String n = "look-" + look.name().toLowerCase();
+				shot(context, LOOK_SIZE, gx, y, gz, 0.0F, 2.1, 0.8, 4.0F, n + "-singing");
+				shot(context, LOOK_SIZE, gx, y, gz, -40.0F, 2.1, 1.0, 10.0F, n + "-singing-quarter");
+				server.runOnServer(s -> s.tickRateManager().setFrozen(false));
+			}
+			server.runCommand("gamerule advance_time false");
+
+			// Dancing to a disc
+			server.runOnServer(s -> {
+				if (s.overworld().getBlockEntity(new BlockPos(x, y - 1, z)) instanceof JukeboxBlockEntity jukebox) {
+					jukebox.setTheItem(new ItemStack(Items.MUSIC_DISC_CAT));
+				}
+			});
+			context.waitTicks(10);
+			for (AmethystGolemLook look : all) {
+				rename(context, server, look);
+				context.waitTicks(3);
+				shot(context, LOOK_SIZE, gx, y, gz, -30.0F, 2.1, 0.9, 6.0F, "look-" + look.name().toLowerCase() + "-dancing");
+			}
+
+			// All of them in a row (Crowned on the left), a copper golem and an amethyst cluster at the ends
+			server.runOnServer(s -> golem(s).discard());
+			server.runCommand("setblock %d %d %d minecraft:polished_andesite".formatted(x, y - 1, z));
+			for (int i = 0; i < all.length; i++) {
+				server.runCommand("summon bubbas_world_tweaks:amethyst_golem %.1f %d %.1f {NoAI:1b,Rotation:[180f,0f],CustomName:\"%s\"}"
+						.formatted(gx + 2.25 - 1.5 * i, y, gz, all[i].magicName));
+			}
+			server.runCommand("summon minecraft:copper_golem %.1f %d %.1f {NoAI:1b,Rotation:[180f,0f]}".formatted(gx - 3.75, y, gz));
+			server.runCommand("setblock %d %d %d minecraft:amethyst_cluster".formatted(x + 4, y, z));
+			context.waitTicks(20);
+			for (boolean x32 : new boolean[] {false, true}) {
+				BubbasWorldTweaksClientGameTest.setPack(context, x32);
+				String sfx = x32 ? "-32x" : "";
+				shot(context, LINEUP_SIZE, gx, y, gz, 0.0F, 3.6, 0.8, 3.0F, "look-lineup" + sfx);
+				shot(context, LINEUP_SIZE, gx, y, gz, -30.0F, 3.8, 1.3, 12.0F, "look-lineup-quarter" + sfx);
+			}
+			BubbasWorldTweaksClientGameTest.setPack(context, false);
+			BubbasWorldTweaksClientGameTest.hud(context, true);
+		}
+	}
+
+	private static void rename(ClientGameTestContext context, TestServerContext server, AmethystGolemLook look) {
+		server.runOnServer(s -> golem(s).setCustomName(Component.literal(look.magicName)));
+		context.waitTicks(3);
+		if (context.computeOnClient(mc -> clientGolems(mc).noneMatch(g -> AmethystGolemLook.of(g.getCustomName()) == look))) {
+			throw new AssertionError("golem on the client does not wear the " + look + " look");
+		}
+	}
+
 	/** Freezes the server (and the golem with it) the given number of ticks after one of its notes. */
 	private static void freezeAfterNote(ClientGameTestContext context, TestServerContext server, int since) {
 		for (int i = 0; i < 400; i++) {
@@ -216,11 +340,17 @@ public class AmethystGolemClientGameTest implements FabricClientGameTest {
 	/** Camera at a yaw around the golem, dist blocks away, eye height above its feet. */
 	private static void shot(ClientGameTestContext context, double gx, int gy, double gz, float yaw, double dist, double eye, float pitch,
 			String name) {
+		shot(context, null, gx, gy, gz, yaw, dist, eye, pitch, name);
+	}
+
+	/** The same, at a set size (width, height) or the window's (null). */
+	private static void shot(ClientGameTestContext context, int @Nullable [] size, double gx, int gy, double gz, float yaw, double dist,
+			double eye, float pitch, String name) {
 		double rad = Math.toRadians(yaw);
 		double cx = gx + Math.sin(rad) * dist;
 		double cz = gz - Math.cos(rad) * dist;
 		context.runOnClient(mc -> mc.player.snapTo(cx, gy + eye - mc.player.getEyeHeight(), cz, yaw, pitch));
 		context.waitTicks(4);
-		context.takeScreenshot(name);
+		context.takeScreenshot(size == null ? TestScreenshotOptions.of(name) : TestScreenshotOptions.of(name).withSize(size[0], size[1]));
 	}
 }

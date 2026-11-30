@@ -1,4 +1,4 @@
-# Cairns and endermen (specs/endermen.md, Reworked Mobs), far west of everything (x -232..-182): endermen roam up to
+# Cairns and endermen (specs/endermen/README.md, Reworked Mobs), far west of everything (x -232..-182): endermen roam up to
 # 64 blocks around a cairn and fix any stray dirt, gravel or path within ~16 of where they stand, so every other
 # station is kept more than 80 blocks from these cairns.
 # Reached by click signs at the hub and back. Row of three finished cairns (seeds 7349201, 91827364, 5550123) at z 42, south of the arrival spot; a yard

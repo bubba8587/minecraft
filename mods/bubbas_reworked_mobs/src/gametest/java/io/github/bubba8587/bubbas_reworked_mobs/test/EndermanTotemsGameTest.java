@@ -8,7 +8,6 @@ import io.github.bubba8587.bubbas_reworked_mobs.enderman.CairnSite;
 import io.github.bubba8587.bubbas_reworked_mobs.enderman.CairnSites;
 import io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanAccess;
 import io.github.bubba8587.bubbas_reworked_mobs.enderman.Ripples;
-import io.github.bubba8587.bubbas_reworked_mobs.enderman.TargetWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -25,7 +24,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
  * What Reworked Mobs does for Bubba's Totems & Artifacts' Totems of the Beginning and the End, through api/Endermen
- * (specs/endermen.md): the ripple back to generated ground and the once-ever offering (no reward for completing a cairn, owner 2026-11-22).
+ * (specs/endermen/README.md): the ripple back to generated ground and the once-ever offering (no reward for completing a cairn, owner 2026-11-22).
  * Gifts are stood in by vanilla items here, so this runs without that mod.
  */
 public class EndermanTotemsGameTest {
@@ -41,7 +40,7 @@ public class EndermanTotemsGameTest {
 		int floor = helper.absolutePos(BlockPos.ZERO).getY();
 		// The generated ground here, as the target world sees it: grass at the floor, stone under it, air above.
 		BoundingBox box = BoundingBox.fromCorners(helper.absolutePos(new BlockPos(4, -8, 0)), helper.absolutePos(new BlockPos(20, 9, 16)));
-		Runnable undo = TargetWorld.overrideTerrain(level, box,
+		Runnable undo = EndermanGameTest.overrideTerrain(helper, box,
 				pos -> pos.getY() > floor ? Blocks.AIR.defaultBlockState() : pos.getY() == floor ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.STONE.defaultBlockState(),
 				(x, z) -> floor);
 		// And the real ground made to match it, inside the ripple's reach.
@@ -67,10 +66,11 @@ public class EndermanTotemsGameTest {
 		}
 		helper.setBlock(new BlockPos(12, -2, 12), Blocks.OAK_PLANKS);
 
-		helper.assertTrue(Endermen.restoreAround(level, helper.absolutePos(new BlockPos(12, 1, 8)), 6, 1), "the ripple didn't start");
+		BlockPos centre = helper.absolutePos(new BlockPos(12, 1, 8));
+		helper.assertTrue(Endermen.restoreAround(level, centre, 6, 1), "the ripple didn't start");
 		helper.runAtTickTime(30, () -> {
 			try {
-				helper.assertFalse(Ripples.running(level), "the ripple is still running");
+				helper.assertFalse(Ripples.running(level, centre), "the ripple is still running");
 				helper.assertBlockPresent(Blocks.GRASS_BLOCK, new BlockPos(14, 0, 8));
 				helper.assertBlockPresent(Blocks.STONE, new BlockPos(14, -1, 8));
 				for (int y = 1; y <= 3; y++) {
@@ -139,7 +139,7 @@ public class EndermanTotemsGameTest {
 		ServerLevel level = helper.getLevel();
 		int floor = helper.absolutePos(BlockPos.ZERO).getY();
 		BoundingBox box = BoundingBox.fromCorners(helper.absolutePos(new BlockPos(4, -8, 0)), helper.absolutePos(new BlockPos(20, 9, 16)));
-		Runnable undo = TargetWorld.overrideTerrain(level, box,
+		Runnable undo = EndermanGameTest.overrideTerrain(helper, box,
 				pos -> pos.getY() > floor ? Blocks.AIR.defaultBlockState() : pos.getY() == floor ? Blocks.GRASS_BLOCK.defaultBlockState()
 						: pos.getY() == floor - 2 ? Blocks.IRON_ORE.defaultBlockState() : Blocks.STONE.defaultBlockState(),
 				(x, z) -> floor);

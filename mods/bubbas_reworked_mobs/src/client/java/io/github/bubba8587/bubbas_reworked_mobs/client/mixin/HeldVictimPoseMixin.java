@@ -22,7 +22,7 @@ abstract class HeldVictimPoseMixin {
 		if (entity.getVehicle() instanceof Drowned || entity.getVehicle() instanceof io.github.bubba8587.bubbas_reworked_mobs.grip.Gripper) {
 			state.isPassenger = false;
 		}
-		// Cocooned upright (players, villagers, zombies): they hang head down in the silk (owner, specs/spiders.md "Cocoons").
+		// Cocooned upright (players, villagers, zombies): they hang head down in the silk (owner, specs/spiders/cocoons.md "Cocoons").
 		if (entity.getVehicle() instanceof io.github.bubba8587.bubbas_reworked_mobs.spider.SilkCocoon
 				&& !io.github.bubba8587.bubbas_reworked_mobs.spider.SilkCocoon.horizontal(entity)) {
 			state.isUpsideDown = true;

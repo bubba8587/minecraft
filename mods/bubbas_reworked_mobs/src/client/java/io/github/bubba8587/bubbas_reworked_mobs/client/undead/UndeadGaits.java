@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
 
 /**
- * Walk animations for our woken undead (specs/undead.md "Tuning", owner's brief). Applied at the end of our own model
+ * Walk animations for our woken undead (specs/undead/tuning.md "Tuning", owner's brief). Applied at the end of our own model
  * subclasses' setupAnim, so the matching armor models (same subclasses, same state) move identically and vanilla
  * zombies and skeletons are untouched.
  * <ul>

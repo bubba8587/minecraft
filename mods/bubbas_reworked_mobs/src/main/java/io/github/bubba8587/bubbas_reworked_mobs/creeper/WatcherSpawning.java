@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -59,10 +60,8 @@ public final class WatcherSpawning {
 				|| !level.getGameRules().get(GameRules.SPAWN_MONSTERS) || level.getDifficulty() == Difficulty.PEACEFUL) {
 			return;
 		}
-		for (ServerPlayer player : level.players()) {
-			if (!player.isSpectator() && !(CreeperTuning.IGNORE_CREATIVE_PLAYERS && player.isCreative())) {
-				trySpawnFor(level, player);
-			}
+		for (ServerPlayer player : level.getPlayers(CreeperTuning.IGNORE_CREATIVE_PLAYERS ? EntitySelector.NO_CREATIVE_OR_SPECTATOR : EntitySelector.NO_SPECTATORS)) {
+			trySpawnFor(level, player);
 		}
 	}
 

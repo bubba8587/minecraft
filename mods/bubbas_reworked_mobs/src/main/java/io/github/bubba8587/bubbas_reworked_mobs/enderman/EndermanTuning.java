@@ -2,7 +2,7 @@
 package io.github.bubba8587.bubbas_reworked_mobs.enderman;
 
 /**
- * Numbers for the caretaker endermen (specs/endermen.md). One place to tweak them. Every value here is a starting value
+ * Numbers for the caretaker endermen (specs/endermen/README.md). One place to tweak them. Every value here is a starting value
  * picked by the builder (2026-11-16), owner to playtest and tune, unless it says "vanilla" or "owner".
  * Distances in blocks, times in ticks (20 a second), chances per check.
  */
@@ -57,10 +57,20 @@ public final class EndermanTuning {
 	public static final int STAND_SEARCH = 3;
 	/** Farther than this from the job, or stuck, it teleports next to it. */
 	public static final double TELEPORT_DISTANCE = 20.0;
-	/** Ticks without getting closer before it teleports. */
-	public static final int STUCK_TICKS = 60;
-	/** A job not done in this long is dropped (the block, if carried, is kept). */
+	/** A job not done in this long is dropped (the block, if carried, is kept) and its spot skipped for JOB_FORGET_TICKS. */
 	public static final int JOB_TIMEOUT = 600;
+	/** Starting a job, it stands and turns to it this long before setting off (and after giving one up, before the next). */
+	public static final int JOB_BEAT = 10;
+	/** Failed tries at a spot (a path that gets no closer with nowhere to teleport, or someone standing in it) before it gives the spot up. */
+	public static final int JOB_TRIES = 3;
+	/** Ticks between tries at a spot. */
+	public static final int JOB_RETRY_TICKS = 10;
+	/** A spot given up on is skipped this long. */
+	public static final int JOB_FORGET_TICKS = 1200;
+	/** Trampling: the last step onto the farmland (straight there, its path ends beside it) counts as a failed try after this long. */
+	public static final int TRAMPLE_STEP_TICKS = 40;
+	/** Carrying a block with nowhere to put it, it keeps looking this long, then leaves with it. */
+	public static final int HOLD_TICKS = 200;
 	/** Vigil: endermen with nothing to do at a complete cairn stand in a ring around it, staring at it. */
 	/** The ring is this far outside the cairn's footprint. */
 	public static final int VIGIL_GAP = 3;
@@ -72,22 +82,30 @@ public final class EndermanTuning {
 	public static final double VIGIL_GAZE_SPREAD = 3.0;
 	/** By day a caretaker under open sky leaves with a 1-in-this chance each tick. */
 	public static final int DAY_LEAVE_ONE_IN = 400;
-	/** A picked-up block nothing needs: the enderman teleports this far off with it, then vanishes after MIN + up to SPREAD ticks. */
+	/**
+	 * Leaving with a block: after its beat it teleports to a random land spot (LandRandomPos.getPosAway) between MIN and MAX
+	 * out, away from its cairn and at most MAX along each axis (vanilla's own random teleport reach), within HEIGHT up or
+	 * down; then vanishes after MIN + up to SPREAD ticks.
+	 */
 	public static final int LEAVE_DISTANCE_MIN = 16;
 	public static final int LEAVE_DISTANCE_MAX = 32;
+	public static final int LEAVE_HEIGHT = 8;
+	public static final int LEAVE_BEAT = 10;
 	public static final int LEAVE_MIN_TICKS = 60;
 	public static final int LEAVE_SPREAD_TICKS = 100;
 	/** A builder whose block can't go in yet sets it down this many blocks outside its cairn's footprint (a random one of these). */
 	public static final int SET_DOWN_GAP_MIN = 2;
 	public static final int SET_DOWN_GAP_MAX = 4;
 	/**
-	 * New tasks: an empty-handed enderman with
-	 * nothing to do near it (and one whose vigil just ended) has this chance per look round to go on an errand: it looks
-	 * for something to take or trample round a random spot ERRAND_MIN-ERRAND_MAX blocks away and goes there.
+	 * New tasks: an empty-handed enderman with nothing to do near it (and one whose vigil just ended) has this chance per
+	 * look round to go on an errand: it looks for something to take or trample round a random land spot
+	 * (LandRandomPos) at least ERRAND_MIN away and at most ERRAND_MAX along each axis, within ERRAND_HEIGHT up or down,
+	 * and goes there.
 	 */
 	public static final float ERRAND_CHANCE = 0.25F;
 	public static final int ERRAND_MIN = 12;
-	public static final int ERRAND_MAX = 40;
+	public static final int ERRAND_MAX = 32;
+	public static final int ERRAND_HEIGHT = 7;
 
 	// --- particles on complete cairns -------------------------------------------------
 	/** Ticks between puffs (a few portal particles and one end rod sparkle per complete cairn). */
@@ -158,6 +176,10 @@ public final class EndermanTuning {
 	/** An enderman stares at the offered item this long, plus up to the spread, before taking it. */
 	public static final int TRADE_STARE_MIN_TICKS = 40;
 	public static final int TRADE_STARE_SPREAD_TICKS = 40;
+	/** The staring enderman's own limit: the longest stare plus a check's slack; past it, the stare is off. */
+	public static final int TRADE_STARE_LIMIT = TRADE_STARE_MIN_TICKS + TRADE_STARE_SPREAD_TICKS + 2 * TRADE_CHECK_TICKS;
+	/** A staring enderman pushed or teleported farther than this from the pad has broken off. */
+	public static final double TRADE_STARE_RANGE = 4.0;
 	/** The answer comes back after this long, plus up to the spread. */
 	public static final int TRADE_RETURN_MIN_TICKS = 80;
 	public static final int TRADE_RETURN_SPREAD_TICKS = 120;

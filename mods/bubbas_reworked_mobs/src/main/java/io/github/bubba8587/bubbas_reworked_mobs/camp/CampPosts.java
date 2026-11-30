@@ -13,10 +13,10 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Camp members' posts (specs/monster-camps.md "Camps become mini dungeons"): a member is posted to the surface or to
+ * Camp members' posts (specs/monster-camps/dungeons.md "Camps become mini dungeons"): a member is posted to the surface or to
  * one floor. Its walk area is its room, everything below and the tunnels between (surface members: the clearing and
- * every floor); its sight area adds its own up tunnel. The mob's vanilla home answers with these areas
- * (mixin/CampMemberMixin), and a floor guard's path treats its own up tunnel as blocked.
+ * every floor). A floor guard's or leader's sight area is everything within the chase leash of its walk area. The mob's
+ * vanilla home answers with these areas (mixin/CampMemberMixin).
  */
 public final class CampPosts {
 	private CampPosts() {
@@ -32,9 +32,10 @@ public final class CampPosts {
 	/** Where a posted member may walk and whom it may target. */
 	public static final class Area {
 		public final int floor;
+		/** Floors and shelters: chases end at the chase leash and it walks back to its walk area. */
+		public final boolean leashed;
 		final List<BoundingBox> walk;
 		final List<BoundingBox> sight;
-		final List<BoundingBox> upTunnel;
 		final @Nullable BlockPos sphere;
 		final int sphereRadius;
 		public final BlockPos spot;
@@ -42,11 +43,11 @@ public final class CampPosts {
 		public final BlockPos home;
 		public final int homeRadius;
 
-		Area(int floor, List<BoundingBox> walk, List<BoundingBox> sight, List<BoundingBox> upTunnel, @Nullable BlockPos sphere, int sphereRadius, BlockPos spot) {
+		Area(int floor, boolean leashed, List<BoundingBox> walk, List<BoundingBox> sight, @Nullable BlockPos sphere, int sphereRadius, BlockPos spot) {
 			this.floor = floor;
+			this.leashed = leashed;
 			this.walk = List.copyOf(walk);
 			this.sight = List.copyOf(sight);
-			this.upTunnel = List.copyOf(upTunnel);
 			this.sphere = sphere;
 			this.sphereRadius = sphereRadius;
 			this.spot = spot;
@@ -75,26 +76,25 @@ public final class CampPosts {
 			return inSphere(pos) || in(walk, pos);
 		}
 
-		/** Inside the sight area. */
+		/** Inside the sight area: the surface members' sphere, or within the chase leash of a floor's walk area. */
 		public boolean sees(BlockPos pos) {
-			return inSphere(pos) || in(sight, pos);
+			if (inSphere(pos) || in(sight, pos)) {
+				return true;
+			}
+			return leashed && pastWalk(pos) <= CampTuning.CHASE_LEASH;
 		}
 
-		/** A cell of its own up tunnel its paths treat as blocked: any above its feet, and the doorway from outside the tunnel. */
-		public boolean blocksClimb(int x, int y, int z, BlockPos feet) {
-			if (y < feet.getY() || upTunnel.isEmpty() || !in(upTunnel, x, y, z)) {
-				return false;
+		/** Straight-line blocks from the walk area (0 inside it). */
+		public double pastWalk(BlockPos pos) {
+			double best = Double.MAX_VALUE;
+			for (int i = 0; i < walk.size(); i++) {
+				BoundingBox b = walk.get(i);
+				double dx = Math.max(0, Math.max(b.minX() - pos.getX(), pos.getX() - b.maxX()));
+				double dy = Math.max(0, Math.max(b.minY() - pos.getY(), pos.getY() - b.maxY()));
+				double dz = Math.max(0, Math.max(b.minZ() - pos.getZ(), pos.getZ() - b.maxZ()));
+				best = Math.min(best, Math.sqrt(dx * dx + dy * dy + dz * dz));
 			}
-			return y > feet.getY() || !in(upTunnel, feet.getX(), feet.getY(), feet.getZ());
-		}
-
-		private static boolean in(List<BoundingBox> boxes, int x, int y, int z) {
-			for (int i = 0; i < boxes.size(); i++) {
-				if (boxes.get(i).isInside(x, y, z)) {
-					return true;
-				}
-			}
-			return false;
+			return best;
 		}
 
 		private static boolean in(List<BoundingBox> boxes, BlockPos pos) {
@@ -131,13 +131,51 @@ public final class CampPosts {
 			}
 		}
 		List<BoundingBox> sight = new ArrayList<>(walk);
-		List<BoundingBox> up = floor >= 1 ? floors.get(floor - 1).tunnel() : List.of();
-		if (floor >= 1) {
-			sight.addAll(up);
-		}
 		BlockPos spot = floor >= 1 ? floors.get(floor - 1).spot() : site.centre.above();
 		int radius = site.size == null ? 8 : site.size.radius + 2;
-		return new Area(floor, walk, sight, up, floor == 0 ? site.centre : null, radius, spot);
+		return new Area(floor, floor >= 1, walk, sight, floor == 0 ? site.centre : null, radius, spot);
+	}
+
+	private static final Map<CampSite, Area[]> SHELTERS = new WeakHashMap<>();
+
+	/** The area of the camp's i-th shelter (a tower or the skull rock): its cells with headroom, a block round; null when it has none. */
+	public static @Nullable Area shelter(CampSite site, int i) {
+		if (i < 0 || i >= site.shelters.size() || site.shelters.get(i).isEmpty()) {
+			return null;
+		}
+		Area[] areas = SHELTERS.computeIfAbsent(site, s -> new Area[s.shelters.size()]);
+		if (areas[i] == null) {
+			List<BlockPos> cells = site.shelters.get(i);
+			BoundingBox box = BoundingBox.encapsulatingPositions(cells).orElseThrow();
+			box = new BoundingBox(box.minX() - 1, box.minY(), box.minZ() - 1, box.maxX() + 1, box.maxY() + 2, box.maxZ() + 1);
+			areas[i] = new Area(0, true, List.of(box), List.of(box), null, 0, cells.getFirst());
+		}
+		return areas[i];
+	}
+
+	/** A member's shelter from its tags, or -1. */
+	public static int shelterOf(Mob mob) {
+		for (String tag : mob.entityTags()) {
+			if (tag.startsWith(CampTuning.SHELTER_TAG + ":")) {
+				try {
+					return Integer.parseInt(tag.substring(CampTuning.SHELTER_TAG.length() + 1));
+				} catch (NumberFormatException ignored) {
+					return -1;
+				}
+			}
+		}
+		return -1;
+	}
+
+	/** Posts a new surface member to one of the camp's shelters by day. */
+	static void postShelter(Mob mob, CampSite site, int i) {
+		mob.addTag(CampTuning.FLOOR_TAG + ":0");
+		mob.addTag(CampTuning.SHELTER_TAG + ":" + i);
+		Area area = shelter(site, i);
+		if (area != null) {
+			((Holder) mob).brm$setArea(area);
+			mob.setHomeTo(area.home, area.homeRadius);
+		}
 	}
 
 	/** A member's post from its tags: 0 the surface, n a floor; -1 when it has none (lookouts, older camps). */
@@ -164,7 +202,11 @@ public final class CampPosts {
 			return null;
 		}
 		CampSite site = CampSites.siteOf(level, mob);
-		return site == null ? null : area(site, post);
+		if (site == null) {
+			return null;
+		}
+		int shelter = shelterOf(mob);
+		return shelter >= 0 ? shelter(site, shelter) : area(site, post);
 	}
 
 	/** Posts a new member: its tag, its area and the home that goes with it. */

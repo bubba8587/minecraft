@@ -36,6 +36,8 @@ public final class CaptainTuning {
 	public static final int SUMMON_INTERVAL = 50;
 	/** Ticks it stays in the phase after the last blaze. */
 	public static final int LINGER_AFTER_LAST = 60;
+	/** The longest phase (three blazes and the linger after), plus a second: its mind's limit on the phase. */
+	public static final int SUMMON_LIMIT = FIRST_SUMMON_DELAY + (BLAZES_MAX - 1) * SUMMON_INTERVAL + LINGER_AFTER_LAST + 20;
 	/** Damage it takes in the phase, as a share of normal. */
 	public static final float SUMMONING_DAMAGE_FACTOR = 0.25F;
 	/** No more summons while this many of its blazes are alive. */
@@ -46,6 +48,12 @@ public final class CaptainTuning {
 	public static final double SUMMON_HEIGHT = 1.5;
 	/** Its summoned blazes are looked for this far out (burning out on its death, the live count). */
 	public static final double BLAZE_LINK_RANGE = 48.0;
+
+	// --- warded off ------------------------------------------------------------------------------------
+
+	/** Warded off (an avoid target in its brain, or a ward's goal moving it): its tell, then at most this long before it is a plain wither skeleton again. */
+	public static final int WARDED_BEAT = 10;
+	public static final int WARDED_TICKS = 200;
 
 	// --- loot ------------------------------------------------------------------------------------------
 	// Shards 1-2 and the helm 1 in 4: data/bubbas_reworked_mobs/loot_table/entities/wither_captain.json.

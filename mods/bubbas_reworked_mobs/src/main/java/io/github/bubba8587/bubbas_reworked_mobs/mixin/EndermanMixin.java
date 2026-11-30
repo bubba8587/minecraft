@@ -29,11 +29,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Overworld endermen become caretakers (specs/endermen.md), no new entity type: vanilla's random take-block and
- * leave-block goals are swapped for {@link EndermanJobGoal}. Nether and End endermen (made in those levels) stay
- * vanilla, and so do vanilla's random natural spawns, saved as
- * {@code bubbas_reworked_mobs:vanilla}. E4: an enderman busy on a job ignores eye contact. A caretaker carrying a block still despawns (vanilla
- * keeps every block-carrying enderman forever), so a block it couldn't place vanishes with it.
+ * Overworld endermen become caretakers (specs/endermen/how-its-built.md): vanilla's random take-block and leave-block
+ * goals swapped for {@link EndermanJobGoal}, the mind's clock, E4's busy enderman ignoring eye contact, leaving by day,
+ * and despawning with a carried block. Vanilla endermen (other levels, random natural spawns) are saved as
+ * {@code bubbas_reworked_mobs:vanilla}.
  */
 @Mixin(Enderman.class)
 abstract class EndermanMixin extends Monster implements EndermanAccess {
@@ -66,7 +65,7 @@ abstract class EndermanMixin extends Monster implements EndermanAccess {
 		if (this.level().isClientSide() || this.level().dimension() != Level.OVERWORLD) {
 			return;
 		}
-		brm$mind = new EndermanMind();
+		brm$mind = new EndermanMind((Enderman) (Object) this);
 		brm$vanillaGoals = new ArrayList<>();
 		List<WrappedGoal> goals = new ArrayList<>(goalSelector.getAvailableGoals());
 		for (WrappedGoal wrapped : goals) {
@@ -144,13 +143,15 @@ abstract class EndermanMixin extends Monster implements EndermanAccess {
 		}
 	}
 
-	/**
-	 * By day a caretaker out under the sky leaves (owner, 2026-11-16: they shouldn't hang around a cairn in daylight,
-	 * teleporting in and out of the vigil): it vanishes in a puff of portal particles, any block it carries with it.
-	 * Name-tagged ones (the player's choice), angry ones and ridden or leashed ones stay. Persistence alone doesn't keep
-	 * one: the builders that `cairn builders` summons are persistent (so they don't vanish at a distance) and were the
-	 * ones that never left (2026-11-16 audit). Off on the game test server (tests run at any time of day).
-	 */
+	/** The mind's clock, once per server AI tick. */
+	@Inject(method = "customServerAiStep", at = @At("HEAD"))
+	private void brm$tickMind(ServerLevel level, CallbackInfo ci) {
+		if (brm$mind != null) {
+			brm$mind.tick(level);
+		}
+	}
+
+	/** Leaving by day under open sky, carried block and all (specs/endermen/minds.md); off on the game test server. */
 	@Inject(method = "customServerAiStep", at = @At("HEAD"), cancellable = true)
 	private void brm$leaveByDay(ServerLevel level, CallbackInfo ci) {
 		if (brm$mind == null || this.hasCustomName() || this.isPassenger() || this.isLeashed() || this.getTarget() != null

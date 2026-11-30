@@ -27,7 +27,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
-/** Silk drawn as pixel art: webs, cocoons and spider threads (specs/spiders.md "pixel art"). */
+/** Silk drawn as pixel art: webs, cocoons and spider threads (specs/spiders/webs.md "pixel art"). */
 public final class PixelStrands {
 	public static final Identifier PIXEL = BubbasReworkedMobs.id("textures/entity/spun_web_strand.png");
 	public static final RenderType TYPE = RenderTypes.entityCutout(PIXEL);

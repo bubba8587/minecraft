@@ -11,7 +11,7 @@ import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * How loud a noise is to a sleeper (specs/undead.md "Hearing and waking"): points by event, built on vanilla's
+ * How loud a noise is to a sleeper (specs/undead/hearing-and-waking.md "Hearing and waking"): points by event, built on vanilla's
  * vibration frequency table (the one sculk sensors and the warden use), times a steep distance falloff and a
  * penalty per solid block in between. Pure functions; the meter itself lives on the block entity.
  */

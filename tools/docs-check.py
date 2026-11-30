@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+# dte:A2
+"""Docs pointer check: dead links, the docs index, and size budgets.
+
+    python3 tools/docs-check.py            check everything, exit 1 on an error
+    python3 tools/docs-check.py --sizes    also list every doc over its size budget
+
+Errors (exit 1):
+  - a path to a .md file (backticked or a markdown link) that doesn't exist, in any live doc, code
+    file, tool or build script;
+  - a `#anchor` on such a path that matches no heading in the target;
+  - a live doc under docs/ or specs/ that docs/README.md doesn't name (the index lists every doc);
+  - CLAUDE.md over its line budget (it is a pointer map, not a manual).
+Warnings: docs over the size budget (split them into a folder: specs/<topic>/README.md plus one file
+per part), and stale docs/reports/ files (a report is merged, then deleted).
+Rules: docs/README.md, "Keeping docs healthy".
+"""
+import os
+import re
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKIP_DIRS = {".git", "build", ".gradle", "run", "node_modules", "vendor", "player-docs", "testworlds", "previews", "patches", "worktrees"}
+SCAN_EXT = (".md", ".java", ".py", ".gradle", ".json", ".yml", ".yaml", ".ps1", ".sh", ".mcfunction", ".properties")
+CLAUDE_MD_MAX_LINES = 120
+DOC_MAX_BYTES = 40_000
+REPORT_MAX_DAYS = 3
+
+PATH_RE = re.compile(r"(?<![\w/.-])((?:\.\./|\./)?(?:[\w.-]+/)*[\w.-]+\.md)(#[\w-]+)?")
+LINK_RE = re.compile(r"\]\(([^)\s]+?\.md)(#[^)\s]*)?\)")
+HEADING_RE = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$")
+
+
+def slug(text):
+	text = re.sub(r"`|\*|_(?=\W)|(?<=\W)_", "", text.strip().lower())
+	text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+	text = re.sub(r"[^\w\- ]", "", text)
+	return text.replace(" ", "-")
+
+
+_anchor_cache = {}
+
+
+def anchors(path):
+	if path not in _anchor_cache:
+		found = set()
+		counts = {}
+		in_code = False
+		with open(path, encoding="utf-8", errors="replace") as f:
+			for line in f:
+				if line.lstrip().startswith("```"):
+					in_code = not in_code
+					continue
+				m = None if in_code else HEADING_RE.match(line)
+				if m:
+					s = slug(m.group(1))
+					n = counts.get(s, 0)
+					found.add(s if n == 0 else f"{s}-{n}")
+					counts[s] = n + 1
+		_anchor_cache[path] = found
+	return _anchor_cache[path]
+
+
+def walk():
+	for dirpath, dirnames, filenames in os.walk(ROOT):
+		rel = os.path.relpath(dirpath, ROOT)
+		dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not (rel == "." and d.startswith("."))
+				or (rel == "." and d in (".github", ".claude"))]
+		for name in filenames:
+			if name.endswith(SCAN_EXT):
+				yield os.path.join(dirpath, name)
+
+
+def resolve(src, ref):
+	"""A referenced .md path, tried from the referring file's folder, then the repo root."""
+	for base in (os.path.dirname(src), ROOT):
+		p = os.path.normpath(os.path.join(base, ref))
+		if os.path.isfile(p):
+			return p
+	return None
+
+
+def main():
+	show_sizes = "--sizes" in sys.argv
+	errors, warnings = [], []
+
+	for src in walk():
+		rel_src = os.path.relpath(src, ROOT)
+		try:
+			text = open(src, encoding="utf-8").read()
+		except UnicodeDecodeError:
+			continue
+		refs = set()
+		for m in LINK_RE.finditer(text):
+			if "://" not in m.group(1):
+				refs.add((m.group(1), (m.group(2) or "")[1:]))
+		for m in PATH_RE.finditer(text):
+			ref = m.group(1)
+			if "/" not in ref and not src.endswith(".md"):
+				continue
+			line = text[text.rfind("\n", 0, m.start()) + 1:text.find("\n", m.end())]
+			if "src:" in line or "://" in line or "github.com" in line:
+				continue
+			refs.add((ref, (m.group(2) or "")[1:]))
+		for ref, anchor in sorted(refs):
+			if "<" in ref or "*" in ref or ref.startswith(("http", "mods/<", "specs/<")):
+				continue
+			target = resolve(src, ref)
+			if target is None:
+				# bare names like `README.md` in prose, or names inside other repos, only count when they look like ours
+				parent = os.path.dirname(ref)
+				ours = any(os.path.isdir(os.path.normpath(os.path.join(b, parent))) for b in (os.path.dirname(src), ROOT))
+				if "/" in ref and ours and ref.split("/")[0] in ("specs", "docs", "tools", "decisions", ".claude", "mods", "datapacks", "resourcepacks", "..", "."):
+					errors.append(f"{rel_src}: dead link {ref}")
+				elif "/" not in ref and src.endswith(".md") and os.path.dirname(src) != ROOT and ref[0].islower():
+					sib = os.path.join(os.path.dirname(src), ref)
+					if not os.path.exists(sib) and not os.path.exists(os.path.join(ROOT, ref)):
+						errors.append(f"{rel_src}: dead link {ref}")
+				continue
+			if anchor and anchor not in anchors(target):
+				errors.append(f"{rel_src}: no heading #{anchor} in {os.path.relpath(target, ROOT)}")
+
+	index_path = os.path.join(ROOT, "docs", "README.md")
+	index = open(index_path, encoding="utf-8").read() if os.path.exists(index_path) else ""
+	for top in ("docs", "specs"):
+		for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, top)):
+			dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+			for name in filenames:
+				if not name.endswith(".md"):
+					continue
+				p = os.path.join(dirpath, name)
+				rel = os.path.relpath(p, ROOT)
+				in_index = rel in index or os.path.relpath(p, os.path.join(ROOT, "docs")) in index
+				folder_listed = False
+				folder = os.path.relpath(dirpath, ROOT)
+				while folder not in (".", "docs", "specs", ""):
+					if folder + "/" in index or os.path.relpath(os.path.join(ROOT, folder), os.path.join(ROOT, "docs")) + "/" in index:
+						folder_listed = True
+						break
+					folder = os.path.dirname(folder)
+				if p != index_path and not in_index and not folder_listed:
+					errors.append(f"docs/README.md doesn't list {rel}")
+				size = os.path.getsize(p)
+				if size > DOC_MAX_BYTES and not name.startswith("README") and name != "glossary.md":
+					warnings.append(f"{rel}: {size // 1000} KB, over the {DOC_MAX_BYTES // 1000} KB budget: split it into a folder")
+				if "/reports/" in p and time.time() - os.path.getmtime(p) > REPORT_MAX_DAYS * 86400:
+					warnings.append(f"{rel}: a docs report older than {REPORT_MAX_DAYS} days: merge it and delete it")
+
+	claude = os.path.join(ROOT, "CLAUDE.md")
+	n = sum(1 for _ in open(claude, encoding="utf-8"))
+	if n > CLAUDE_MD_MAX_LINES:
+		errors.append(f"CLAUDE.md: {n} lines, over its {CLAUDE_MD_MAX_LINES}-line budget: move detail to the doc it points at")
+
+	errors = [e + " (a leaf: fix the wording and log it, vendor/dte/SPEC.md R6)" if e.startswith("decisions/") else e for e in errors]
+	try:
+		for e in errors:
+			print("ERROR", e)
+		if show_sizes:
+			for w in warnings:
+				print("warn ", w)
+		elif warnings:
+			print(f"({len(warnings)} size/staleness warnings; --sizes lists them)")
+		print("OK" if not errors else f"{len(errors)} error(s)")
+	except BrokenPipeError:
+		pass
+	return 1 if errors else 0
+
+
+if __name__ == "__main__":
+	sys.exit(main())

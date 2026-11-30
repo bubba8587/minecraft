@@ -28,7 +28,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Trader posts by eye and in real terrain (specs/monster-camps.md "Trader posts"; client part {@code traderposts}).
+ * Trader posts by eye and in real terrain (specs/monster-camps/trader-posts.md "Trader posts"; client part {@code traderposts}).
  * In a real world (seed 20261116), the natural posts nearest a few points: each is checked for its biome, a flat dry
  * floor, sound blocks and clean fences, no monster spawns, and a trader's walk from the entrance to the counter and
  * the pen gates; each is shot from above, the front, both sides and the pens (traderpost-&lt;i&gt;-*). Then a wandering
@@ -74,6 +74,17 @@ public class TraderPostsClientGameTest implements FabricClientGameTest {
 						+ " wagon " + p.hasWagon() + ": " + checked);
 				if (!checked.startsWith("ok")) {
 					failures.add("post at " + p.centre().toShortString() + ": " + checked);
+				}
+				// trees: nothing over the plaza, no stuck canopy round it (after the leaves' ticks have passed along)
+				context.waitTicks(40);
+				TreeChecks.Report trees = server.computeOnServer(s -> {
+					var plaza = p.plaza();
+					return TreeChecks.survey(s.overworld(), new net.minecraft.world.level.levelgen.structure.BoundingBox(plaza.minX(), p.centre().getY(),
+							plaza.minZ(), plaza.maxX(), p.centre().getY() + 20, plaza.maxZ()), p.centre().getY() + 1, q -> true);
+				});
+				System.out.println("[trees] post at " + p.centre().toShortString() + ": " + trees);
+				if (trees.leavesOver() > 0 || trees.stuckLeaves() > 0) {
+					failures.add("post at " + p.centre().toShortString() + " left trees: " + trees);
 				}
 				look(context, server, p.at(0, 16, 18), p.at(0, 0, -1));
 				context.takeScreenshot("traderpost-" + i + "-above");

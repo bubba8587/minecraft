@@ -6,6 +6,7 @@ import java.util.List;
 
 import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
 import io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglin;
+import io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglinTuning;
 import io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins;
 import io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.ZombifiedBossPiglin;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampCommand;
@@ -15,6 +16,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.camp.CampRoster;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSite;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampTuning;
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -39,6 +41,7 @@ import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
@@ -196,6 +199,140 @@ public class BossPiglinGameTest {
 				.thenExecute(() -> start[0] = boss.distanceTo(player))
 				.thenWaitUntil(() -> helper.assertTrue(boss.distanceTo(player) > start[0] + 3.0,
 						"moves away from the player: " + boss.distanceTo(player) + " from " + start[0]))
+				.thenSucceed();
+	}
+
+	/** One roster member kept, standing still (no AI), so the roster lives and nobody else joins the fight. */
+	private static void keepOneStill(List<Mob> roster) {
+		Mob keep = roster.getFirst();
+		keep.setNoAi(true);
+		for (Mob member : roster) {
+			if (member != keep) {
+				member.discard();
+			}
+		}
+	}
+
+	/**
+	 * Hit on his throne while his roster lives, he stands within a second and punches the player; once the player is
+	 * no foe (creative) he lets go within a second, walks back and sits on his throne again.
+	 */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 700)
+	public void hitOnHisThroneHeStandsAndFights(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
+		CampSite site = site(helper, piece);
+		List<Mob> roster = roster(helper, site);
+		BossPiglin boss = boss(helper, site);
+		keepOneStill(roster);
+		Vec3 seat = site.throne().seat();
+		Vec3 front = seat.add(site.throne().facing().getStepX() * 4.5, 0.0, site.throne().facing().getStepZ() * 4.5);
+		ServerPlayer player = TestPlayers.connected(helper, GameType.SURVIVAL);
+		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 2, false, false));
+		player.snapTo(front.x, Math.floor(seat.y), front.z, 0.0F, 0.0F);
+		long[] at = new long[1];
+		helper.startSequence()
+				.thenIdle(20)
+				.thenExecute(() -> {
+					helper.assertTrue(boss.isSeated() && boss.mind() == BossPiglin.Mind.SEATED, "seated while his roster lives");
+					player.setHealth(player.getMaxHealth());
+					boss.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+					at[0] = helper.getTick();
+				})
+				.thenWaitUntil(() -> helper.assertTrue(!boss.isSeated() && boss.mind() == BossPiglin.Mind.FIGHTING, "hit, he stands up: "
+						+ io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenExecute(() -> helper.assertTrue(helper.getTick() - at[0] <= 20, "stands within a second, took " + (helper.getTick() - at[0]) + " ticks"))
+				.thenWaitUntil(() -> helper.assertTrue(boss.getTarget() == player && player.getHealth() < player.getMaxHealth(),
+						"he punches the player: " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenExecute(() -> {
+					player.setGameMode(GameType.CREATIVE);
+					at[0] = helper.getTick();
+				})
+				.thenWaitUntil(() -> helper.assertTrue(boss.mind() == BossPiglin.Mind.RETURNING, "with the player no foe, he heads back: "
+						+ io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenExecute(() -> helper.assertTrue(helper.getTick() - at[0] <= 20, "lets go within a second, took " + (helper.getTick() - at[0]) + " ticks"))
+				.thenWaitUntil(() -> helper.assertTrue(boss.isSeated() && boss.position().distanceTo(seat) < 0.1,
+						"sits on his throne again: at " + boss.position() + " seat " + seat + " " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenSucceed();
+	}
+
+	/**
+	 * Warded off (an avoid target in his brain, as a Totem of Warding's pulse leaves; Totems & Artifacts' warding tests
+	 * check the pulse itself): seated, fighting or walking back, he leaves the state within a tick or two, and when the
+	 * scare wears off he heads back and sits down again.
+	 */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 600)
+	public void wardedOffHeLeavesEveryStateThenSitsAgain(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BossPiglin boss = BossPiglins.BOSS_PIGLIN.create(level, EntitySpawnReason.COMMAND);
+		Vec3 seat = helper.absoluteVec(new Vec3(11.5, 8.0, 16.5));
+		boss.snapTo(seat.x, seat.y, seat.z, 90.0F, 0.0F);
+		level.addFreshEntity(boss);
+		boss.seatAt(seat, 90.0F);
+		TestCleanup.whenDone(helper, boss::discard);
+		ServerPlayer player = TestPlayers.connected(helper, GameType.SURVIVAL);
+		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 4, false, false));
+		Vec3 p = helper.absoluteVec(new Vec3(6.5, 8.0, 16.5));
+		player.snapTo(p.x, p.y, p.z, -90.0F, 0.0F);
+		long[] at = new long[1];
+		Runnable ward = () -> {
+			boss.getBrain().setMemoryWithExpiry(net.minecraft.world.entity.ai.memory.MemoryModuleType.AVOID_TARGET, player, 40L);
+			at[0] = helper.getTick();
+		};
+		Runnable leftAtOnce = () -> {
+			helper.assertTrue(boss.mind() == BossPiglin.Mind.WARDED && !boss.isSeated() && boss.getTarget() == null,
+					"warded off, he leaves what he was doing: " + io.github.bubba8587.shared.test.MobTrace.minds(boss));
+			helper.assertTrue(helper.getTick() - at[0] <= 2, "within a tick or two, took " + (helper.getTick() - at[0]));
+		};
+		Runnable seatedAgain = () -> helper.assertTrue(boss.isSeated() && boss.position().distanceTo(seat) < 0.1,
+				"the scare over, he sits on his throne again: at " + boss.position() + " " + io.github.bubba8587.shared.test.MobTrace.minds(boss));
+		helper.startSequence()
+				.thenIdle(5)
+				.thenExecute(() -> {
+					helper.assertTrue(boss.mind() == BossPiglin.Mind.SEATED, "seated to start");
+					ward.run();
+				})
+				.thenWaitUntil(leftAtOnce)
+				.thenWaitUntil(() -> helper.assertTrue(boss.mind() == BossPiglin.Mind.RETURNING, "the scare wears off: " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenWaitUntil(seatedAgain)
+				.thenExecute(() -> boss.hurtServer(level, level.damageSources().playerAttack(player), 1.0F))
+				.thenWaitUntil(() -> helper.assertTrue(boss.mind() == BossPiglin.Mind.FIGHTING && !boss.settling(), "hit, he fights: " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenExecute(ward)
+				.thenWaitUntil(leftAtOnce)
+				.thenWaitUntil(() -> helper.assertTrue(boss.mind() == BossPiglin.Mind.RETURNING, "the scare wears off: " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenExecute(ward)
+				.thenWaitUntil(leftAtOnce)
+				.thenWaitUntil(seatedAgain)
+				.thenSucceed();
+	}
+
+	/**
+	 * A roster that is only in unloaded chunks (removed the way a chunk unload removes them, so still on the outpost's
+	 * list) doesn't keep him seated: he waits out the chunk-loading grace, then stands and flees.
+	 */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 300)
+	public void standsWhenHisRosterIsOnlyInUnloadedChunks(GameTestHelper helper) {
+		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
+		CampSite site = site(helper, piece);
+		List<Mob> roster = roster(helper, site);
+		BossPiglin boss = boss(helper, site);
+		long[] at = new long[1];
+		helper.startSequence()
+				.thenIdle(5)
+				.thenExecute(() -> {
+					roster.forEach(m -> m.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK));
+					helper.assertTrue(site.members().size() == roster.size(), "unloaded members stay on the outpost's list");
+					at[0] = helper.getTick();
+				})
+				.thenIdle(BossPiglinTuning.ROSTER_GONE_TICKS / 2)
+				.thenExecute(() -> helper.assertTrue(boss.isSeated(), "he waits while chunks might still be loading"))
+				.thenWaitUntil(() -> helper.assertTrue(boss.isFleeing(), "stands once no member is loaded: " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenExecute(() -> {
+					long took = helper.getTick() - at[0];
+					helper.assertTrue(took <= BossPiglinTuning.ROSTER_GONE_TICKS + 2 * BossPiglinTuning.ROSTER_CHECK, "stands within the grace, took " + took);
+				})
 				.thenSucceed();
 	}
 
@@ -415,9 +552,9 @@ public class BossPiglinGameTest {
 
 	/** Vanilla zombified piglin goals: its melee attack, hurt-by targeting and the anger-gated player target. */
 	private static void assertZombifiedPiglinGoals(GameTestHelper helper, Mob mob) {
-		helper.assertTrue(((io.github.bubba8587.bubbas_reworked_mobs.test.mixin.MobAccessor) mob).brmTest$goals().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof ZombieAttackGoal), "vanilla's zombie attack goal");
-		helper.assertTrue(((io.github.bubba8587.bubbas_reworked_mobs.test.mixin.MobAccessor) mob).brmTest$targets().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof HurtByTargetGoal), "a hurt-by target goal");
-		helper.assertTrue(((io.github.bubba8587.bubbas_reworked_mobs.test.mixin.MobAccessor) mob).brmTest$targets().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof NearestAttackableTargetGoal<?>),
+		helper.assertTrue(((io.github.bubba8587.shared.test.mixin.MobAccessor) mob).sharedTest$goals().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof ZombieAttackGoal), "vanilla's zombie attack goal");
+		helper.assertTrue(((io.github.bubba8587.shared.test.mixin.MobAccessor) mob).sharedTest$targets().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof HurtByTargetGoal), "a hurt-by target goal");
+		helper.assertTrue(((io.github.bubba8587.shared.test.mixin.MobAccessor) mob).sharedTest$targets().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof NearestAttackableTargetGoal<?>),
 				"vanilla's anger-gated player target goal");
 	}
 

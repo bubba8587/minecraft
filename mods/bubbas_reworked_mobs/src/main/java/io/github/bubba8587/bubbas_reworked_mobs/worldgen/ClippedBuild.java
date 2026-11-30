@@ -47,6 +47,10 @@ public class ClippedBuild {
 		return level.getFluidState(pos).isEmpty() ? pos.getY() : Integer.MIN_VALUE;
 	}
 
+	/** Clearing scans this far up a column at most (the tallest trees), and stops after this much open air. */
+	private static final int CLEAR_SCAN = 48;
+	private static final int CLEAR_OPEN = 8;
+
 	/** Trees and plants standing on the ground (cleared out of a yard), and air. */
 	public static boolean cover(BlockState state) {
 		return state.isAir() || state.is(net.minecraft.tags.BlockTags.LOGS) || state.is(net.minecraft.tags.BlockTags.LEAVES)
@@ -55,14 +59,31 @@ public class ClippedBuild {
 				|| state.is(net.minecraft.tags.BlockTags.FLOWERS) || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.PUMPKIN);
 	}
 
-	/** Clears trees and plants from the ground up to {@code height} above it, in this column. */
-	public void clearCover(int x, int z, int height) {
+	/**
+	 * Clears trees and plants from the ground to the top of this column (a tree is never cut off at a height). A column in
+	 * a neighbouring chunk (one this chunk's features may still grow into) loses its leaves and vines only: a chunk
+	 * decorated after its neighbour was built grows canopy over it, and the last of them to be built takes it off again.
+	 * Logs there are left alone (they may be the piece's own posts).
+	 */
+	public void clearCover(int x, int z) {
+		if (!chunk.isInside(x, chunk.minY(), z)) {
+			clearCanopy(x, z);
+			return;
+		}
 		int g = ground(x, z);
 		if (g == Integer.MIN_VALUE) {
 			return;
 		}
-		for (int y = g + 1; y <= g + height; y++) {
-			if (inside(x, y, z) && !level.getBlockState(new BlockPos(x, y, z)).isAir() && cover(level.getBlockState(new BlockPos(x, y, z)))) {
+		// up from the ground until clear sky: no heightmap, since a finished chunk's worldgen heightmaps are stale
+		int open = 0;
+		for (int y = g + 1; y <= g + CLEAR_SCAN && y < level.getMaxY() && open < CLEAR_OPEN; y++) {
+			BlockState state = level.getBlockState(new BlockPos(x, y, z));
+			if (state.isAir()) {
+				open++;
+				continue;
+			}
+			open = 0;
+			if (inside(x, y, z) && cover(state)) {
 				put(x, y, z, Blocks.AIR.defaultBlockState());
 			}
 		}
@@ -70,10 +91,55 @@ public class ClippedBuild {
 
 	private final java.util.Set<BlockPos> fences = new java.util.HashSet<>();
 
+	/** A neighbouring chunk's column: its leaves and vines over the ground go, where this chunk may write. */
+	private void clearCanopy(int x, int z) {
+		int cx = x >> 4;
+		int cz = z >> 4;
+		if (Math.abs(cx - (chunk.minX() >> 4)) > 1 || Math.abs(cz - (chunk.minZ() >> 4)) > 1) {
+			return;
+		}
+		int top = Math.max(level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, top - 1, z);
+		if (!level.ensureCanWrite(pos)) {
+			return;
+		}
+		for (; pos.getY() > level.getMinY(); pos.move(0, -1, 0)) {
+			BlockState state = level.getBlockState(pos);
+			boolean leaf = state.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock && !state.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT);
+			if (leaf || state.is(Blocks.VINE)) {
+				BlockPos at = pos.immutable();
+				level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+				wakeLeaves(at);
+			} else if (!cover(state)) {
+				return; // the ground, or the piece's own blocks
+			}
+		}
+	}
+
+	/**
+	 * A tree block was replaced: the leaves beside it re-check how far they are from a log (vanilla's leaf tick, which
+	 * then passes the change on), so a canopy whose trunk went decays as vanilla's do. Worldgen block changes send no
+	 * neighbour updates, so without this those leaves would float for ever.
+	 */
+	private void wakeLeaves(BlockPos pos) {
+		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+			BlockPos n = pos.relative(d);
+			BlockState leaf = level.getBlockState(n);
+			if (leaf.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock && !leaf.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
+					&& level.ensureCanWrite(n)) {
+				level.scheduleTick(n, leaf.getBlock(), 1);
+			}
+		}
+	}
+
 	public void put(int x, int y, int z, BlockState state) {
 		if (inside(x, y, z)) {
 			BlockPos pos = new BlockPos(x, y, z);
+			BlockState was = level.getBlockState(pos);
 			level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+			if (was != state && (was.is(net.minecraft.tags.BlockTags.LOGS) || was.is(net.minecraft.tags.BlockTags.LEAVES))) {
+				wakeLeaves(pos);
+			}
 			if (state.getBlock() instanceof net.minecraft.world.level.block.FenceBlock) {
 				fences.add(pos);
 			} else {

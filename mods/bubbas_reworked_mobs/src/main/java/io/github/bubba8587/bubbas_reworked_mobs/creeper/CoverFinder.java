@@ -5,6 +5,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.world.NaturalSpawns;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
@@ -24,7 +25,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Finding a spot "halfway behind a wall" (specs/creepers.md). Works from the watched entity's eyes: a spot is a floor
+ * Finding a spot "halfway behind a wall" (specs/creepers/README.md). Works from the watched entity's eyes: a spot is a floor
  * cell where, sliding sideways across the line of sight, the view of the creeper's eyes goes from clear to blocked
  * (the edge of a tree trunk, a wall's end, a window frame, a boulder; leaves block the view, glass and panes don't).
  * The creeper stands with its middle just on the open side of that edge (half hidden, eyes peeking) or slides past it
@@ -136,16 +137,11 @@ public final class CoverFinder {
 	private static boolean coverNextTo(Level level, BlockPos cell, Vec3 viewer) {
 		double vx = viewer.x - (cell.getX() + 0.5);
 		double vz = viewer.z - (cell.getZ() + 0.5);
-		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		for (int dx = -2; dx <= 2; dx++) {
-			for (int dz = -2; dz <= 2; dz++) {
-				if (dx * vx + dz * vz <= 0.0) {
-					continue;
-				}
-				pos.set(cell.getX() + dx, cell.getY() + 1, cell.getZ() + dz);
-				if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
-					return true;
-				}
+		for (BlockPos pos : BlockPos.betweenClosed(cell.offset(-2, 1, -2), cell.offset(2, 1, 2))) {
+			int dx = pos.getX() - cell.getX();
+			int dz = pos.getZ() - cell.getZ();
+			if (dx * vx + dz * vz > 0.0 && !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+				return true;
 			}
 		}
 		return false;
@@ -173,12 +169,12 @@ public final class CoverFinder {
 	/** Up to {@code limit} peek spots as {@link #find} picks them, best first. */
 	public static List<PeekSpot> findAll(Level level, EntityDimensions body, BlockPos around, Vec3 viewer,
 			double minDistance, double maxDistance, double preferred, int limit) {
-		return findAll(level, body, around, viewer, minDistance, maxDistance, preferred, limit, LongSet.of());
+		return findAll(level, body, around, viewer, minDistance, maxDistance, preferred, limit, cell -> false);
 	}
 
-	/** As above, skipping the floor cells in {@code skip} (packed BlockPos longs). */
+	/** As above, skipping the floor cells {@code skip} accepts (spots it gave up walking to). */
 	public static List<PeekSpot> findAll(Level level, EntityDimensions body, BlockPos around, Vec3 viewer,
-			double minDistance, double maxDistance, double preferred, int limit, LongSet skip) {
+			double minDistance, double maxDistance, double preferred, int limit, Predicate<BlockPos> skip) {
 		record Candidate(BlockPos cell, double score, boolean edge) {
 		}
 		List<PeekSpot> found = new ArrayList<>();
@@ -229,7 +225,7 @@ public final class CoverFinder {
 				continue;
 			}
 			BlockPos cell = standableIn(level, x, around.getY(), z, 3, 3);
-			if (cell == null || skip.contains(cell.asLong()) || !coverNextTo(level, cell, viewer)) {
+			if (cell == null || skip.test(cell) || !coverNextTo(level, cell, viewer)) {
 				continue;
 			}
 			candidates.add(new Candidate(cell, Math.abs(toViewer - preferred) + 0.3 * Math.sqrt(walkSqr), i < edgeCells));

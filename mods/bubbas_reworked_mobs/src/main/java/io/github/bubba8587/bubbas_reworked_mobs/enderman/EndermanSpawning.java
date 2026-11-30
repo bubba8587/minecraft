@@ -21,7 +21,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
-/** Cairn-site enderman spawning (specs/endermen.md "Spawning"). */
+/** Cairn-site enderman spawning (specs/endermen/spawning.md "Spawning"). */
 public final class EndermanSpawning {
 	private EndermanSpawning() {
 	}
@@ -202,7 +202,7 @@ public final class EndermanSpawning {
 			return false;
 		}
 		enderman.setCarriedBlock(target);
-		mind.set(EndermanMind.Job.DELIVER, hole, level.getGameTime());
+		mind.go(EndermanMind.State.DELIVER, hole, "arrives with a hole's block");
 		return true;
 	}
 
@@ -224,7 +224,7 @@ public final class EndermanSpawning {
 				BlockState want = site.at(spot);
 				enderman.setCarriedBlock(want);
 				if (CairnSite.canPlace(level, spot, want)) {
-					mind.set(EndermanMind.Job.DELIVER, spot, level.getGameTime());
+					mind.go(EndermanMind.State.DELIVER, spot, "arrives with its cairn's next block");
 				}
 				return;
 			}
@@ -236,7 +236,7 @@ public final class EndermanSpawning {
 		// cairn site calls for removal of dirt/trees/etc, then a block-less enderman can remove one").
 		BlockPos obstacle = site.nextObstacle(level);
 		if (obstacle != null) {
-			mind.set(EndermanMind.Job.TAKE, obstacle, level.getGameTime());
+			mind.go(EndermanMind.State.TAKE, obstacle, "arrives to clear its cairn's way");
 			return;
 		}
 		if (random.nextBoolean()) {

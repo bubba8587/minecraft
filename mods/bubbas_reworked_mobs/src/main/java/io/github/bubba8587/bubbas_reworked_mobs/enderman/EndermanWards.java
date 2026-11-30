@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
-/** Areas endermen leave alone, set through api/Endermen (specs/endermen.md, E2). */
+/** Areas endermen leave alone, set through api/Endermen (specs/endermen/README.md, E2). */
 public final class EndermanWards {
 	private static final LapsingAreas AREAS = new LapsingAreas();
 

@@ -50,7 +50,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * One relic vault, built in code from its own seed (specs/totems-artifacts.md, "Relic vaults"). Layout, x across, z
+ * One relic vault, built in code from its own seed (specs/totems-artifacts/relics.md, "Relic vaults"). Layout, x across, z
  * from the door south: a stair climbs north from the iron door {@link RelicTuning#STAIR_STEPS} steps and stops (a
  * named vault's ends at solid stone; a crypt's comes out just behind the noble crypt's far wall); south of the door, the
  * sealed room.

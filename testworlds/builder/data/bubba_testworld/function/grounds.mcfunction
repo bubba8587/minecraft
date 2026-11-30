@@ -1,4 +1,4 @@
-# Gem Testing Grounds: x -47..46, z 11..63, south of the hub (specs/testworld.md). Paths and hub signs;
+# Gem Testing Grounds: x -47..46, z 11..63, south of the hub (specs/testworld/gem-grounds.md). Paths and hub signs;
 # each area has its own grounds_* function.
 gamerule command_block_output false
 scoreboard objectives add tw_clock dummy

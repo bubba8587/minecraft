@@ -18,7 +18,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Draws a spun web (specs/spiders.md "Spun webs"): a tangle of strands criss-crossing between anchor points (owner,
+ * Draws a spun web (specs/spiders/webs.md "Spun webs"): a tangle of strands criss-crossing between anchor points (owner,
  * 2026-11-22), in pixels, so it sits next to vanilla's cobweb block.
  * <ul>
  * <li>Each strand is a stepped line of crisp square pixels snapped to the world grid at the cobweb texture's own texel

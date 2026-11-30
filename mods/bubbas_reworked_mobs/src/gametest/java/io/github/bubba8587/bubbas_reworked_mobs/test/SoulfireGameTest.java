@@ -12,6 +12,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.registry.ModItems;
 import io.github.bubba8587.bubbas_reworked_mobs.soulfire.SoulBurning;
 import io.github.bubba8587.bubbas_reworked_mobs.soulfire.Soulfire;
 import io.github.bubba8587.bubbas_reworked_mobs.soulfire.SoulfireTuning;
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;

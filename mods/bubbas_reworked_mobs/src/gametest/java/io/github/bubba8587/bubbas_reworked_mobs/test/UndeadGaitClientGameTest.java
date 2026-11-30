@@ -20,7 +20,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Looks at the woken undead walking (specs/undead.md "Tuning", walk animations) with their own AI: each mob chases a
+ * Looks at the woken undead walking (specs/undead/tuning.md "Tuning", walk animations) with their own AI: each mob chases a
  * pig standing still far to the east, so the zombies' real drag-and-lurch speed pulses are on screen, not a constant
  * push. Our zombies (plain and armored) shamble: drag... drag... LURCH. Our skeletons walk with arms out like
  * vanilla zombies; a vanilla zombie walks alongside for comparison.

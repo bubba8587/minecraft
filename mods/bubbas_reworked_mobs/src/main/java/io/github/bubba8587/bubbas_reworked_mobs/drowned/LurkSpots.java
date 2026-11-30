@@ -1,6 +1,8 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.drowned;
 
+import java.util.function.Predicate;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -49,9 +51,10 @@ public final class LurkSpots {
 	 * Up to {@link DrownedTuning#SPOT_SEARCH_COLUMNS} random columns around {@code around} (a player), between the
 	 * min and max player distance and within travel range of the drowned; the best is the one nearest to 6 blocks from
 	 * the player, then nearest the drowned. {@code avoid} (a spot it just left) and anything within 3 blocks of it is
-	 * skipped.
+	 * skipped, and so is a spot whose floor {@code skipped} names (one it couldn't get to).
 	 */
-	public static @Nullable Spot find(Level level, Entity drowned, Entity around, @Nullable BlockPos avoid, RandomSource random) {
+	public static @Nullable Spot find(Level level, Entity drowned, Entity around, @Nullable BlockPos avoid, Predicate<BlockPos> skipped,
+			RandomSource random) {
 		Spot best = null;
 		double bestScore = Double.MAX_VALUE;
 		double minSqr = DrownedTuning.SPOT_MIN_PLAYER_DISTANCE * DrownedTuning.SPOT_MIN_PLAYER_DISTANCE;
@@ -68,7 +71,7 @@ public final class LurkSpots {
 			if (spot == null) {
 				continue;
 			}
-			if (avoid != null && spot.floor().distSqr(avoid) <= 9.0) {
+			if (avoid != null && spot.floor().distSqr(avoid) <= 9.0 || skipped.test(spot.floor())) {
 				continue;
 			}
 			double toPlayer = spot.horizontalDistanceSqr(around);
@@ -175,27 +178,28 @@ public final class LurkSpots {
 		int bestFloor = currentFloorY;
 		double bestDistance = Double.MAX_VALUE;
 		Vec3 best = null;
-		int r = DrownedTuning.DEEP_SEARCH_RADIUS;
-		for (int dx = -r; dx <= r; dx += DrownedTuning.DEEP_SEARCH_STEP) {
-			for (int dz = -r; dz <= r; dz += DrownedTuning.DEEP_SEARCH_STEP) {
-				int x = from.getX() + dx;
-				int z = from.getZ() + dz;
-				pos.set(x, surfaceBlockY, z);
-				if (!isOpenWater(level, pos)) {
-					continue;
-				}
-				int y = surfaceBlockY;
-				int limit = surfaceBlockY - DrownedTuning.DEEP_MAX_DEPTH;
-				while (y > limit && isOpenWater(level, pos.set(x, y - 1, z))) {
-					y--;
-				}
-				// y is now the lowest water block; the floor is below it.
-				double distance = dx * dx + dz * dz;
-				if (y < bestFloor || y == bestFloor && best != null && distance < bestDistance) {
-					bestFloor = y;
-					bestDistance = distance;
-					best = new Vec3(x + 0.5, y, z + 0.5);
-				}
+		int step = DrownedTuning.DEEP_SEARCH_STEP;
+		int cells = DrownedTuning.DEEP_SEARCH_RADIUS / step;
+		for (BlockPos cell : BlockPos.betweenClosed(-cells, 0, -cells, cells, 0, cells)) {
+			int dx = cell.getX() * step;
+			int dz = cell.getZ() * step;
+			int x = from.getX() + dx;
+			int z = from.getZ() + dz;
+			pos.set(x, surfaceBlockY, z);
+			if (!isOpenWater(level, pos)) {
+				continue;
+			}
+			int y = surfaceBlockY;
+			int limit = surfaceBlockY - DrownedTuning.DEEP_MAX_DEPTH;
+			while (y > limit && isOpenWater(level, pos.set(x, y - 1, z))) {
+				y--;
+			}
+			// y is now the lowest water block; the floor is below it.
+			double distance = dx * dx + dz * dz;
+			if (y < bestFloor || y == bestFloor && best != null && distance < bestDistance) {
+				bestFloor = y;
+				bestDistance = distance;
+				best = new Vec3(x + 0.5, y, z + 0.5);
 			}
 		}
 		return best;

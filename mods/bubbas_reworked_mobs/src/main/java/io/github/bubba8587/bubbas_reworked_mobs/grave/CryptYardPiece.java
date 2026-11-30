@@ -170,7 +170,7 @@ public class CryptYardPiece extends StructurePiece {
 		// Yards are built after trees (structure step top_layer_modification): clear them out of the yard first.
 		for (int x = minX(); x <= maxX(); x++) {
 			for (int z = minZ(); z <= maxZ(); z++) {
-				b.clearCover(x, z, 24);
+				b.clearCover(x, z);
 			}
 		}
 		fence(b, RandomSource.create(net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(seed) ^ 0xFE11CEL));

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # dte:A3
-"""Build the pristine test world, testworlds/bubba-test-world/ (specs/testworld.md).
+"""Build the pristine test world, testworlds/bubba-test-world/ (specs/testworld/README.md).
 
   python tools/build-testworld.py              build the mods, then build and verify the world
   options: --no-build     use the mod jars already in mods/*/build/libs
@@ -331,7 +331,7 @@ def copy_world(mc, jars):
     stamp = datetime.datetime.now().astimezone().replace(microsecond=0).isoformat()
     (OUT / "BUILD_INFO.txt").write_text(
         f"built: {stamp}\nminecraft: {mc}\nmods: {', '.join(j.name for j in jars)}\n"
-        "builder: testworlds/builder (python tools/build-testworld.py); spec: specs/testworld.md\n"
+        "builder: testworlds/builder (python tools/build-testworld.py); spec: specs/testworld/README.md\n"
         "Pristine copy: never open this folder in the game. tools/install-to-modrinth.ps1 copies it into saves/.\n",
         encoding="utf-8")
     size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())

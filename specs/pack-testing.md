@@ -63,6 +63,6 @@ The client test (`PackcheckClientGameTest`) gives a survival player the assemble
 - refpack's barrel loot override: a marked barrel's own drop, vanilla drops otherwise, and that `location_check` sees air on a player break;
 - that bubbas_extra_recipes' "Synthetic Diamond Ore" places plain ore that mines like natural ore, also when the item carries `block_state {synthetic:"true"}` without the mod.
 
-Background: `docs/knowledge/item-keyed-block-drops.md`.
+Background: `docs/knowledge/item-keyed-block-drops/README.md`.
 
 PackTest functions in each pack (`data/<ns>/test/`) are still the pack's own behaviour tests for CI (`specs/quality.md`). Packcheck adds the Java-level and visual checks on top.

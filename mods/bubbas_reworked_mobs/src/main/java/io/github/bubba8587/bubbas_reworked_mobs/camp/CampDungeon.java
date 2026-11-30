@@ -19,14 +19,13 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A camp's mini dungeon (specs/monster-camps.md "Camps become mini dungeons"): the rooms under the camp, each a floor
+ * A camp's mini dungeon (specs/monster-camps/dungeons.md "Camps become mini dungeons"): the rooms under the camp, each a floor
  * below the last, joined by stair tunnels. Planned from the camp's dungeon random stream (so the surface layout keeps
  * its own stream), checked against reach, clearance, the world's floor and the ground's cover, then built per chunk.
  */
@@ -1011,7 +1010,7 @@ public final class CampDungeon {
 			b.put(c[0], r.floorY + 1, c[1], Blocks.CARPET.pick(grey ? net.minecraft.world.item.DyeColor.GRAY : net.minecraft.world.item.DyeColor.BROWN).defaultBlockState());
 		}
 		Direction into = r.bannerWall.getOpposite();
-		int skullRotation = RotationSegment.convertToSegment(into);
+		int skullRotation = io.github.bubba8587.bubbas_reworked_mobs.world.Skulls.facing(into);
 		if (!r.dais.isEmpty()) {
 			for (int i = 0; i < r.dais.size(); i++) {
 				BlockPos p = r.dais.get(i);

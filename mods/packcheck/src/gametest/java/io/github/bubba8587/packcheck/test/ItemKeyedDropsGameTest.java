@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Item-keyed block drops, data only (docs/knowledge/item-keyed-block-drops.md, approaches A and B).
+ * Item-keyed block drops, data only (docs/knowledge/item-keyed-block-drops/README.md, approaches A and B).
  *
  * <p>refpack overrides {@code minecraft:blocks/barrel}: a barrel placed from an item named "Marked Barrel" drops a
  * diamond, one placed from an item with {@code custom_data {refpack_marker:1b}} drops an emerald, anything else drops

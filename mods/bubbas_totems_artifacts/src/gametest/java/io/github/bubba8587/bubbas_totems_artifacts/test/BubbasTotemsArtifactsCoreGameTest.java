@@ -10,7 +10,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
  * main mechanic. Each runs a test whose body lives with its siblings in a milestone class (no {@code @GameTest} of its
  * own there, so the full suite runs it once). Everything else is milestone, registered only with -PmilestoneTests.
  * The sleeper tests need Bubba's Reworked Mobs (-PwithMobs) and pass at once without it.
- * Objectives: specs/totems-artifacts.md, "Milestone test objectives".
+ * Objectives: specs/totems-artifacts/tests.md, "Milestone test objectives".
  */
 public class BubbasTotemsArtifactsCoreGameTest {
 	@GameTest
@@ -55,9 +55,9 @@ public class BubbasTotemsArtifactsCoreGameTest {
 		new TotemsGameTest().growthSpeedsUpCrops(helper);
 	}
 
-	@GameTest(structure = TestSupport.FIELD, maxTicks = 1200)
-	public void seekingStatueFillsAMap(GameTestHelper helper) {
-		new TotemsGameTest().seekingStatueFillsAMap(helper);
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void seekingStatueTakesAMap(GameTestHelper helper) {
+		new TotemsGameTest().seekingStatueTakesAMap(helper);
 	}
 
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)

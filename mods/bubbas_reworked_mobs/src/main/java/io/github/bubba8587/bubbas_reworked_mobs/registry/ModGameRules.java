@@ -15,11 +15,11 @@ public final class ModGameRules {
 	public static final GameRule<Integer> MONSTER_CAP_PERCENT = GameRuleBuilder.forInteger(15).range(0, 100)
 			.category(GameRuleCategory.SPAWNING).buildAndRegister(BubbasReworkedMobs.id("monster_cap_percent"));
 
-	/** Creepers come as watchers (one per player at night, behind cover) instead of vanilla's random natural spawns (specs/creepers.md). */
+	/** Creepers come as watchers (one per player at night, behind cover) instead of vanilla's random natural spawns (specs/creepers/README.md). */
 	public static final GameRule<Boolean> WATCHER_CREEPERS = GameRuleBuilder.forBoolean(true)
 			.category(GameRuleCategory.SPAWNING).buildAndRegister(BubbasReworkedMobs.id("watcher_creepers"));
 
-	/** Overworld endermen spawn at cairn sites instead of vanilla's random natural spawns (specs/endermen.md, D2). */
+	/** Overworld endermen spawn at cairn sites instead of vanilla's random natural spawns (specs/endermen/README.md, D2). */
 	public static final GameRule<Boolean> CAIRN_ENDERMEN = GameRuleBuilder.forBoolean(true)
 			.category(GameRuleCategory.SPAWNING).buildAndRegister(BubbasReworkedMobs.id("cairn_endermen"));
 

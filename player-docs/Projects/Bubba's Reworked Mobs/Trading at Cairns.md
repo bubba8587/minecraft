@@ -21,8 +21,10 @@
 
 1. Lay any item on the plinth with **sneak + middle click** (see [[Placing Items Anywhere]]).
 2. Walk away. Once nobody is within 16 blocks, an enderman teleports in beside the pad, stares at the item for a few seconds, then takes it and vanishes with portal particles. If the player picks the item back up before then, the enderman leaves without it.
-3. 4 to 10 seconds later an enderman teleports in beside the pad holding its answer and lays it on the plinth. The answer stays there until the player picks it up.
+3. 4 to 10 seconds later an enderman teleports in beside the pad holding its answer and lays it on the plinth. The answer stays there until the player picks it up. When the answer is more than one item (two or three ender pearls, say), one lies on the plinth and the rest drop beside it.
 
+- An item laid on the plinth while the answer is on its way stays there as the next offer; the answer is laid beside the pad instead.
+- Hitting the staring enderman calls the trade off: it turns on the player, the item stays on the plinth, and the endermen come again once nobody is near. Looking at it while it stares doesn't anger it.
 - No trades happen while the cairn is warded.
 
 ## Answers

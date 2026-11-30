@@ -17,7 +17,7 @@ import net.minecraft.world.item.Items;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * The shamble's real motion (specs/undead.md "Tuning", walk animations): a woken zombie chasing with its own AI moves
+ * The shamble's real motion (specs/undead/tuning.md "Tuning", walk animations): a woken zombie chasing with its own AI moves
  * in pulses (a long, slower drag, then a quicker step) but covers the same ground as a zombie of the same speed walking steadily. The
  * steady reference is a vanilla zombie with our zombie's speed, chasing in the next lane.
  */

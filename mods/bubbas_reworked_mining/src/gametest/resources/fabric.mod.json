@@ -11,6 +11,9 @@
 		"bubba-milestone-gametest": [
 			"io.github.bubba8587.bubbas_reworked_mining.test.MiningMilestoneGameTest"
 		],
+		"bubba-report-gametest": [
+			"io.github.bubba8587.bubbas_reworked_mining.test.MiningReports"
+		],
 		"fabric-client-gametest": [
 			"io.github.bubba8587.bubbas_reworked_mining.test.BubbasReworkedMiningClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mining.test.NoDropClientGameTest"

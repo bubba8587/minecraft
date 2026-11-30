@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One registered camp or pillager outpost (specs/monster-camps.md), saved with the level: where it is, its kind, and
+ * One registered camp or pillager outpost (specs/monster-camps/README.md), saved with the level: where it is, its kind, and
  * its state (armed: a banner of its kind stands; spawned: its roster has appeared since the last reset; the roster
  * still alive). Fixed from the structure at worldgen; registered the first time a player comes near.
  */
@@ -57,17 +57,19 @@ public final class CampSite {
 	}
 
 	/** The fields past the first fifteen (a record codec holds sixteen), saved at the same level. */
-	private record Extras(Optional<Throne> throne, List<Floor> floors, int planned, Optional<BlockPos> leader, boolean tidied, Optional<Patrol> patrol) {
+	private record Extras(Optional<Throne> throne, List<Floor> floors, int planned, Optional<BlockPos> leader, boolean tidied, Optional<Patrol> patrol,
+			List<List<BlockPos>> shelters) {
 		static final com.mojang.serialization.MapCodec<Extras> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 				Throne.CODEC.optionalFieldOf("throne").forGetter(Extras::throne),
 				Floor.CODEC.listOf().optionalFieldOf("floors", List.of()).forGetter(Extras::floors),
 				Codec.INT.optionalFieldOf("planned", 0).forGetter(Extras::planned),
 				BlockPos.CODEC.optionalFieldOf("leader").forGetter(Extras::leader),
 				Codec.BOOL.optionalFieldOf("tidied", false).forGetter(Extras::tidied),
-				Patrol.CODEC.optionalFieldOf("patrol").forGetter(Extras::patrol)).apply(i, Extras::new));
+				Patrol.CODEC.optionalFieldOf("patrol").forGetter(Extras::patrol),
+				BlockPos.CODEC.listOf().listOf().optionalFieldOf("shelters", List.of()).forGetter(Extras::shelters)).apply(i, Extras::new));
 
 		static Extras of(CampSite s) {
-			return new Extras(Optional.ofNullable(s.throne), s.floors, s.planned, Optional.ofNullable(s.leader), s.tidied, Optional.ofNullable(s.patrol));
+			return new Extras(Optional.ofNullable(s.throne), s.floors, s.planned, Optional.ofNullable(s.leader), s.tidied, Optional.ofNullable(s.patrol), s.shelters);
 		}
 	}
 
@@ -114,6 +116,8 @@ public final class CampSite {
 	final int planned;
 	/** Where the leader waits (the hall's spot), or null: by the fire. */
 	final @Nullable BlockPos leader;
+	/** Day posts on the surface: each tower's and the skull rock's standing cells (empty for older camps). */
+	final List<List<BlockPos>> shelters;
 	/** Its rooms and tunnels have had their first-visit tidy. */
 	boolean tidied;
 	/** Its last patrol, or null: none yet (old saves too). */
@@ -141,6 +145,7 @@ public final class CampSite {
 		this.floors = List.copyOf(extras.floors());
 		this.planned = extras.planned();
 		this.leader = extras.leader().orElse(null);
+		this.shelters = extras.shelters().stream().map(List::copyOf).toList();
 		this.tidied = extras.tidied();
 		this.patrol = extras.patrol().orElse(null);
 	}
@@ -150,7 +155,8 @@ public final class CampSite {
 		return new CampSite(id, Optional.of(piece.kind().id()), piece.getBoundingBox(), piece.centre(), piece.size().ordinal(), towers, ground,
 				piece.shadeSpots(), piece.tetherPosts(), piece.hasStable(), false, true,
 				false, false, List.of(), new Extras(Optional.ofNullable(piece.throne()), floorsOf(piece), piece.layout() >= 2 && !piece.kind().nether() ? piece.floorsPlanned() : 0,
-						piece.floors().isEmpty() ? Optional.empty() : Optional.of(piece.floors().getLast().leaderSpot()), false, Optional.empty()));
+						piece.floors().isEmpty() ? Optional.empty() : Optional.of(piece.floors().getLast().leaderSpot()), false, Optional.empty(),
+						piece.shelters()));
 	}
 
 	private static List<Floor> floorsOf(CampPiece piece) {
@@ -164,7 +170,7 @@ public final class CampSite {
 	/** A pillager outpost. */
 	static CampSite outpost(long id, BoundingBox box) {
 		return new CampSite(id, Optional.empty(), box, box.getCenter(), 0, List.of(), List.of(), List.of(), List.of(), false, false, true, false, false, List.of(),
-				new Extras(Optional.empty(), List.of(), 0, Optional.empty(), true, Optional.empty()));
+				new Extras(Optional.empty(), List.of(), 0, Optional.empty(), true, Optional.empty(), List.of()));
 	}
 
 	public long id() {
@@ -240,6 +246,11 @@ public final class CampSite {
 	/** Underground floors planned (0: a single-room camp, its roster as before). */
 	public int planned() {
 		return planned;
+	}
+
+	/** Day posts: each tower's and the skull rock's standing cells. */
+	public List<List<BlockPos>> shelters() {
+		return shelters;
 	}
 
 	/** Where the leader waits, or null (by the fire). */

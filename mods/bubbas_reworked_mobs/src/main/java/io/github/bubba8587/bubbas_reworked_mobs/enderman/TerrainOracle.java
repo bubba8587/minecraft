@@ -39,7 +39,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Natural terrain as first generated, worked out again from the seed (specs/endermen.md, "The target world"). Never
+ * Natural terrain as first generated, worked out again from the seed (specs/endermen/how-its-built.md, "The target world"). Never
  * stored in the world: a chunk's terrain is regenerated on demand off the main thread by running the world's own
  * noise generator (fill, surface rules, carvers: {@link NoiseBasedChunkGenerator#buildTerrain}) into a scratch chunk,
  * and kept in a small per-level cache. Features (trees, ores, flowers, lakes) and structures are not reproduced, which

@@ -1,7 +1,7 @@
 <!-- dte:C8 -->
 # Golem ideas (World Tweaks)
 
-Every golem pitched to the owner, 2026-11-27 to 2026-11-29, with the owner's reaction. Built golems and their rules live in `specs/world-tweaks.md` "Golems"; this is the idea pool.
+Every golem pitched to the owner, 2026-11-27 to 2026-11-29, with the owner's reaction. Built golems and their rules live in `specs/world-tweaks/README.md` "Golems"; this is the idea pool.
 
 **Rules every idea had to pass (owner):** a golem never supplants or fills a gap in another mod's utility (Totems & Artifacts, Reworked Beacons, Infused Gems above all). So no buffs, no fighting or warding, no mining (it would skip Reworked Mining's tool curve), no farming or planting (Totem of Growth), no item pickup (Gathering), no animals (Herding), no gear or terrain repair (True Unbreaking, caretaker endermen), no light sources (light calms sleepers and quiets camps), no locating (Seeking). Amethyst is a gem and beacon material, so never a shard source. Built by placing a carved pumpkin on a vanilla block pattern; no new blocks (B15).
 

@@ -35,7 +35,7 @@ import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A silk cocoon (specs/spiders.md "Cocoons", owner 2026-11-22): a spider's victim, wrapped and hanging from a thread
+ * A silk cocoon (specs/spiders/cocoons.md "Cocoons", owner 2026-11-22): a spider's victim, wrapped and hanging from a thread
  * under the nest or the giant's perch. The victim rides it, so it can't move (B18: players and livestock alike).
  * <ul>
  * <li>Wrapping poisons it; vanilla Poison never takes the last half heart, so the cocoon alone never kills. The spider
@@ -51,6 +51,10 @@ public class SilkCocoon extends Entity implements Gripper {
 	/** Where its thread is tied (the nest ceiling, or the spider's perch). */
 	private static final EntityDataAccessor<Vector3fc> DATA_ANCHOR = SynchedEntityData.defineId(SilkCocoon.class, EntityDataSerializers.VECTOR3);
 	private static final EntityDataAccessor<Float> DATA_SILK = SynchedEntityData.defineId(SilkCocoon.class, EntityDataSerializers.FLOAT);
+
+	/** Who stays wrapped: vanilla's combat rules (no creative or spectator players). */
+	private static final net.minecraft.world.entity.ai.targeting.TargetingConditions HOLD =
+			net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
 
 	private int cryCooldown;
 
@@ -137,6 +141,10 @@ public class SilkCocoon extends Entity implements Gripper {
 		LivingEntity victim = victim();
 		if (victim == null || !victim.isAlive()) {
 			discard();
+			return;
+		}
+		if (victim instanceof Player && !HOLD.test(level, null, victim)) {
+			release(level); // a player gone creative or spectator
 			return;
 		}
 		if (tickCount % 20 == 0) {

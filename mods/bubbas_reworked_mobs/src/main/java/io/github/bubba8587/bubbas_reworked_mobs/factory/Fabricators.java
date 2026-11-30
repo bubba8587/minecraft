@@ -49,7 +49,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Ancient Fabricators at work (specs/mob-factory.md). A site runs while a player is within
+ * Ancient Fabricators at work (specs/mob-factory/README.md). A site runs while a player is within
  * {@link FabricatorTuning#ACTIVE_RANGE} of its pad. Each count: the dripper drops its mob onto the pad,
  * deactivated; the eight timer lamps light one by one ({@link FabricatorTuning#STEP_TICKS} each) while portal
  * particles over the pad thicken (they run with nothing on it too); with all eight lit, whatever stands on the pad

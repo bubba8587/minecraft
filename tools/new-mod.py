@@ -39,7 +39,7 @@ def main(argv):
     pdir = pkg.replace(".", "/")
     cls = camel(modid)
 
-    write(d / "build.gradle", "plugins {\n\tid 'net.fabricmc.fabric-loom'\n}\napply from: rootProject.file('gradle/fabric-mod.gradle')\n\ndependencies {\n\t// Extra mod dependencies go here; see docs/knowledge/libraries.md.\n}\n")
+    write(d / "build.gradle", "plugins {\n\tid 'net.fabricmc.fabric-loom'\n}\napply from: rootProject.file('gradle/fabric-mod.gradle')\n\ndependencies {\n\t// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.\n}\n")
     write(d / "gradle.properties", f"mod_id={modid}\nmod_version=0.1.0\nmaven_group={GROUP}\n")
 
     fmj = {
@@ -101,6 +101,7 @@ public class {cls}Client implements ClientModInitializer {{
                 # classes go in "bubba-milestone-gametest", run only with -PmilestoneTests.
                 "fabric-gametest": [f"{tpkg}.{cls}CoreGameTest"],
                 "bubba-milestone-gametest": [],
+                "bubba-report-gametest": [f"{tpkg}.{cls}Reports"],
                 "fabric-client-gametest": [f"{tpkg}.{cls}ClientGameTest"]}}
     write(d / "src/gametest/resources/fabric.mod.json", json.dumps(tfmj, indent="\t") + "\n")
     write(d / f"src/gametest/java/{pdir}/test/{cls}CoreGameTest.java", f"""package {tpkg};
@@ -140,7 +141,56 @@ public class {cls}ClientGameTest implements FabricClientGameTest {{
 	}}
 }}
 """)
-    print(f"created mods/{modid}/ ({pkg})")
+    write(d / f"src/main/java/{pdir}/{cls}Tuning.java", f"""package {pkg};
+
+/** Every number the owner tunes by playing. */
+public final class {cls}Tuning {{
+	private {cls}Tuning() {{
+	}}
+}}
+""")
+    write(d / f"src/gametest/java/{pdir}/test/{cls}Reports.java", f"""package {tpkg};
+
+import java.util.List;
+
+import io.github.bubba8587.shared.test.Report;
+import net.minecraft.gametest.framework.GameTestHelper;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
+/** Reports: numbers next to vanilla's, as text (python3 tools/report.py {modid}). */
+public class {cls}Reports {{
+	@GameTest
+	public void tuning(GameTestHelper helper) {{
+		Report.named("{modid}-tuning").line("What {name}'s numbers come to, next to vanilla's.").blank()
+				.table(List.of("What", "Ours (vanilla, multiple)"), List.of()).write();
+		helper.succeed();
+	}}
+}}
+""")
+    spec = ROOT / "specs" / (modid.removeprefix("bubbas_").replace("_", "-") + ".md")
+    if not spec.exists():
+        write(spec, f"""# {name} (spec)
+
+**Status: started.** Mod id `{modid}`. One paragraph: what it adds for players and why.
+
+## Owner's rules
+
+The owner's words, quoted, each with what it fixes. Rules that are numbers become tests (`docs/process/tuning.md`).
+
+## How it works
+
+What the player sees, part by part. Every number lives in `{cls}Tuning`; tables come from `python3 tools/report.py {modid}` between report markers, never typed by hand.
+
+## Not vanilla, and why
+
+## Builder's choices
+
+## Milestone test objectives
+
+## Open
+""")
+    print(f"created mods/{modid}/ ({pkg}) and {spec}")
     print(f"next: add assets/{modid}/icon.png (made by a person, not AI), then ./gradlew :{modid}:build")
 
 

@@ -7,6 +7,37 @@
 - The build that publishes a release runs all of them first (core and milestone, below).
 - Packs get the equivalent: they are loaded on a headless server and must load clean.
 
+## Which test: the fastest one that answers the question
+
+Pick by the question, not by habit. Each step down the table costs more, and a client boot is the last resort, not the default.
+
+| Question | Use | Time (cloud) |
+|---|---|---|
+| Is this maths right? Does this state machine end up where it should? | a JUnit unit test, `mods/<mod>/src/test/java` (`./gradlew :<mod>:test`). No server; mixins applied; call `Bootstrap.bootStrap()` only if it touches items or blocks | 4 s, 9 s with the bootstrap |
+| What numbers does it come to, next to vanilla's? What did this mob do, tick by tick? | a report (below): `python3 tools/report.py <mod> [name]` | ~16 s |
+| Does it work in a real world? | a server game test, alone: `./gradlew :<mod>:runGameTest -PgametestFilter=<selector>` | ~20 s |
+| What does it look like? | one client test part (`-PclientTests=<part>`), then read the PNG | 25-60 s |
+| Does the whole release work? | the release milestone below | minutes |
+
+- **A number never needs a client.** Densities, spawn rates, loot totals, eruption counts, break times, timings: a report or a unit test. Client parts that measure numbers are moved to reports when touched.
+- **Logic goes where a unit test can reach it.** A rule that is pure maths or a state machine lives in a plain class the mixin or goal calls, so JUnit tests it without a level (`docs/knowledge/testing-debugging/README.md`, unit tests).
+
+- **Build and test only what you touched:** `./gradlew :<mod>:build`, not `./gradlew build`.
+
+## Client test parts
+
+Run only the parts a change touches: `-PclientTests=talisman,gait`. Each mod's `ClientTests` helper holds the names its tests answer to (`grep -rn "ClientTests.run(" mods/<mod>/src/gametest`). Today: Reworked Mobs: sleepers, displays, gait, creepers, endermen, drowned, factories, graves, camps (campnatural alone: the natural camps and their trees), outposts, traderposts, prone, soulfire, phasing and more; Totems & Artifacts: talisman, warding, totems, statues, crypts; Reworked Beacons: beacons; World Tweaks: lava, deepsea, golem, golem-looks (only when named), scuttler, stoker; Reworked Mining: nodrop; Infused Gems: worn and more. The test world tour: `./gradlew :testworldshots:runClientGameTest -PclientTests=<stations>` (`specs/testworld/README.md`).
+
+## Reports
+
+A report is a game test that writes text instead of asserting: a table of numbers next to vanilla's, a mob's state timeline, a density count. Agents read it in seconds; the owner reads it instead of playing to find a number.
+
+- **Write:** a class `<Mod>Reports` in the mod's gametest source set, listed under `"bubba-report-gametest"` in `src/gametest/resources/fabric.mod.json`. Each `@GameTest` method builds a `Report` (`gradle/shared-gametest/.../Report.java`: `line`, `table`, `vs(ours, vanilla)`, `flag`) and calls `write()`. Model: `MiningReports.curve`.
+- **Run:** `python3 tools/report.py <mod> [method]` (`--list` shows every report). It runs only the report tests (`-Preport=<name>`), prints what they wrote (`mods/<mod>/build/reports/bubba/`), and never counts as a passing test run.
+- **One source for numbers in specs:** a spec shows a report by holding `<!-- report:<file> -->` and `<!-- /report:<file> -->`; `report.py` rewrites what's between them. Never type out a table the code can print.
+- **Flags:** `report.flag(...)` lists numbers that look wrong under "Check these" (far from vanilla, outside their range). Read the flags and the "vs vanilla" column before showing the owner anything (`docs/process/tuning.md`).
+- Every tuning class (`*Tuning`) gets a report the first time its numbers change.
+
 ## Test suites: core and milestone (test-lite, owner's standing instruction)
 
 The owner, for speed: "For things that you are confident in, write down the test objectives and what they SHOULD achieve, but separate out those tests and do not run them except upon major release milestones. This should be an ongoing policy as part of speedy development." Every commit stays in history, so a test that isn't run every day is still there to run (or write) later.
@@ -36,6 +67,7 @@ The owner, for speed: "For things that you are confident in, write down the test
   - A filtered run (`-PgametestFilter`) never records a pass.
 - `-PgametestFilter=<selector>` runs only the matching tests (vanilla's selector, wildcards allowed).
 - `runClientGameTest` is skipped unless `-PclientTests=<names>` or `-PmilestoneTests` is given.
+- The configuration cache and the skip-unchanged fingerprint are measured speedups: don't undo either without measuring.
 
 ## Speed
 
@@ -61,8 +93,12 @@ The owner never runs builds or tests; agents keep this loop fast unprompted (CLA
 | Client tests on the default loop (per mod) | 32 s (Extra Recipes), 40 s+ (Infused Gems), 59 s (Reworked Mobs), 72 s (tour) | 0 s (skipped); one part 25 s | client tests and the tour are milestone; agents run only the parts they changed (PC) |
 | Switching suites (`-PmilestoneTests` on or off) | - | +2-3 s once | one configuration cache entry per property set; gametest resources reprocessed |
 | `pack.py check` / `packload.py` / `packtest.py` | - | 0.4 s / 15 s / 14 s | fast enough to stay on every push (PC) |
+| A question that needs a number (mining break times for 9 tools on 17 blocks, vs vanilla) | client part or hand-typed table (25-60 s, or a recompute by hand) | 16 s | `tools/report.py mining curve`: a report game test, no client (cloud, 2026-11-30) |
+| A unit test (maths, a state machine) | a server game test (~20 s) | 4 s (no bootstrap), 9 s with `Bootstrap.bootStrap()` | JUnit through fabric-loader-junit (cloud, 2026-11-30); the shared `Phases` tests run in 0.1 s |
+| Full server suites with shared test isolation | - | Mining 13 in 26 s, Extra Recipes 16 in 19 s, Beacons 7 in 18 s, Gems 80 in 24 s, World Tweaks 38 in 24 s, Totems 70 in 27 s (40 s with Mobs and Beacons), Mobs 278 in 68 s | whole build, `-PmilestoneTests -PrerunGametests` (cloud, 2026-11-30) |
 
 **Next candidates:**
+- move number-measuring client parts (camp density, patrol coverage, trader posts, Fabricator light, cairn pace) to reports;
 - run the game tests of several mods in one server boot;
 - a smaller or void test world for packload;
 - reuse the packload world between runs;
@@ -91,16 +127,16 @@ The vanilla game test server does not isolate tests:
 - nothing is cleared after a test (on a pass it only removes entities inside the area, not players or blocks; on a fail nothing);
 - the clock keeps running while a test waits for its chunks.
 
-Reworked Mobs' test mod fixes that for every test that loads it:
+Every published mod's test mod fixes that with shared code in `gradle/shared-gametest/` (classes in `shared/test/` and `shared/test/mixin/`, config `bubbas_shared_test.mixins.json`), which `gradle/fabric-mod.gradle` adds to its gametest source set and `"mixins"` list. A test that needs a time of day or weather sets it (a `clock_time` environment, `clockManager().setTotalTicks`); the clock never moves on its own:
 - `TestAreaCleanupMixin`: when a test finishes (pass or fail), its area is wiped (blocks, scheduled ticks, entities) and the mock players in it are logged out.
 - `FrozenClockMixin`: clock and weather stand still (`advance_time` and `advance_weather` off). The time is the test environment's, else the world start (morning); the weather is always clear.
 - `FailureContextMixin`: a failure logs its surroundings ("FAILURE CONTEXT").
-- `TestCleanup`: cleanup a test registers for whatever it put outside its own area (the Fabricator tests' far-off sites, forced chunks and players). It runs when the test is done, pass or fail. Fabricator test sites also have fixed origins (x 30000 + n·256) and count their forced chunks, so one test can't overlap another's site or un-force its chunks.
+- `TestCleanup`: cleanup a test registers for whatever it put outside its own area (the Fabricator tests' far-off sites, forced chunks and players, the enderman tests' terrain stand-ins and hand-placed cairns). It runs as the test is decided (`GameTestInfo.finish`), pass or fail, before the runner's listeners: those start the next batch, and a cleanup run after them once un-forced the chunks the next batch had just forced, so its test waited for its chunks for ever. Fabricator test sites also have fixed origins (x 30000 + n·256) and count their forced chunks, so one test can't overlap another's site or un-force its chunks.
 
 Rules:
 - `maxAttempts` does nothing on the test server (only a test's first attempt counts). Don't use it to paper over a flake.
 - Chase one test with `-PgametestFilter=<selector>`.
-- Open flakes are listed in `BACKLOG.md`.
+- Open flakes are listed under "Flaky tests" below; a flake is a bug (`docs/process/fixing.md`).
 
 Still unexplained, and not seen since the fixes below: the light engine standing still (`strongLightCalmsSleepersInWorld`), and a drowned freezing mid-water at path node 2 (`swimsToALurkSpotNearThePlayer`).
 
@@ -115,6 +151,11 @@ Still unexplained, and not seen since the fixes below: the light engine standing
 | `CreeperGameTest.watcherSpawnsBehindCoverOutOfViewAndSpacedOut` | Daylight from the same clock drift. | Frozen clock (`forceNight` kept, harmless). |
 | `SleeperNoiseGameTest.strongLightCalmsSleepersInWorld` (block light 0 for 600 ticks) | (1) `maxAttempts = 3` never worked: the tracker counts only a test's first attempt (the retry runs, but its pass never clears the failure, and the server may stop before the retry ends). (2) The level's whole light engine stood still: an update was scheduled (`ThreadedLevelLightEngine.scheduled` stuck true, 1 task queued, dispatcher idle). 5 times in ~45 runs before the clock freeze; 0 in ~60 full runs since. Root cause in vanilla not found. | `maxAttempts` removed. On timeout the message reports the light engine's state and dumps worker threads to the log (`LIGHT ENGINE THREADS`), so a recurrence shows what holds the light executor. |
 | `DrownedGameTest.swimsToALurkSpotNearThePlayer` ("state TRAVEL on tick 402") | **Real bug.** Swimming up the pit wall, the drowned's move control aims at the next node's height, which at the pit's lip is exactly the top of the shallows' floor; it eased up to 6.99 and hovered there for good, pressed against the lip. Vanilla's ledge hop (`LivingEntity#jumpOutOfFluid`) needs open air above, and vanilla drowned skip it while swimming. About 1 in 20-30 runs. | `DrownedMixin#brm$climbLedges`: while our mind steers a swim, blocked sideways, heading level or up, with room above, the drowned rises at `DrownedTuning.LEDGE_RISE_SPEED` (0.04 a tick, about 0.4 block with drag). 45/45 single runs after. A second, rarer mode (frozen mid-water at path node 2, no move target; 2 in ~90 single runs, before the fix) has not been seen again and is not explained. |
+| `CreeperGameTest.noSurfaceWatcherByDay` ("under leaves it can't see the sky", 3 of 3 runs once 15 more creeper tests ran before it) and `undergroundCreepersWearStoneOrDeepslate` ("want stone, got sand", 1 full run) | **Light lag.** `canSeeSky` and the cave rule read sky light; the tests checked it 15-20 ticks after placing blocks, and late in a long run the light engine hadn't caught up. | They wait for the light instead of a fixed tick. |
+| `GiantSpiderGameTest.leavesItsPerchAndComesBackToFeed` ("only wandered 1.0") | **Real bug, and a test scene.** Prowling, the giant's stroll dropped random points from a box 10 blocks round its perch to the first sturdy top face: in the 9-wide nest room most fell beside or under the room's floating floor, out of reach, so it stood at its landing spot until it went back. | Vanilla `LandRandomPos` spots inside its prowl area, each walked with `Travel` (an unreachable one skipped 30 s), and a stroll on landing; the test fills the gap under the room (`GiantSpiderGameTest.fillGapUnder`). 20/20 alone. |
+| `EndermanGameTest.outOfOrderBuildersFinishHalfBuiltCairn` (92 of 93 standing) | **No exit for a builder knocked away from its cairn.** Not reproduced; the one way the code allowed the cairn to stop a block short with no builder idle: a builder hurt by something that isn't a mob (a fall off the cairn or the field's roof, a block put in its face) takes vanilla's random teleport (up to 32 along each axis); landing more than 48 from the cairn, no cairn "wanted" its block, so it left with it, and with cairn spawning off in the test nobody brought another. | A builder's own (home) cairn is searched for its block from anywhere loaded, before cairns near where it stands; the test's builders are homed as `cairn builders` builders are, and the test fails at once, naming the builder, if one ever leaves with a block the cairn needs. An enderman no longer puts a block into its own cell. 5/5 single runs, farthest carrier 16-18 blocks out. |
+| `EndermanTotemsGameTest.rippleRestoresGroundButNotBuilds` ("the ripple is still running on tick 30") | **The test asked about every ripple in the level.** `Ripples.running(level)` was true while another test of the same batch ran its pulses (`pulseOddsTerrainOverOre` every 30 ticks, `pulseRepeatsAndBuilds` at 0 and 20), whenever the tests' start ticks lined one up with tick 30. | `Ripples.running(level, centre)`: the test asks about its own ripple. 5/5 runs of the class. |
+| `EndermanTotemsGameTest.pulseRepeatsAndBuilds` (grass missing on tick 20; seen once while fixing the ripple) | **A failed test's terrain stand-in leaked.** Enderman tests undid `TargetWorld.overrideTerrain` only when they passed; a failed `trampleFarmlandBackToDirt` left its stand-in (32 blocks round its field, "as it is" outside the field) over a later batch's pulse field, so the pulse found nothing to restore. | Every enderman test's stand-in and hand-placed cairn is undone through `TestCleanup` (`EndermanGameTest.overrideTerrain`, `site`); Totems' `BeginningAreaGameTest` too. |
 | `EndermanGameTest.siteSpawnsBuildersUpToItsCap` ("spawned 8.06 blocks out") | **Real bug.** `EndermanSpawning.trySpawnAt` measured the spawn ring from the origin block's corner, not its centre, so spawns sat half a block toward -x/-z and could land 8+ blocks out (the bound is 4-7). | The ring is measured from the block centre: every roll lands within 3.3-7.7 blocks, so the test checks the rule, not a roll. |
 
 ### Flakes found and fixed: Totems & Artifacts core
@@ -125,6 +166,17 @@ Still unexplained, and not seen since the fixes below: the light engine standing
 | `wardStopsSpawnsAndSendsMonstersOut` (zombie "stuck" inside; about 2 in 10) | One null `getPosTowards` roll marked the zombie trapped for `TRAPPED_RECHECK_TICKS` (200), longer than the rest of the test. | Leaving a ward tries up to 6 positions and counts as trapped only if none gives a path out. |
 
 Both verified with `-PrerunGametests`: 10/10 each alone and 10/10 of the whole core suite.
+
+## Flaky tests
+
+Open, oldest first. Each was seen to fail and then pass on a rerun. Since 2026-11-30 the test isolation (frozen clock, area cleanup, failure context) is shared by every published mod, which may already cure some; a failure now logs each nearby mob's tracked minds. Investigate one at a time in short loops (`docs/process/fixing.md`); delete a line when its cause is fixed or it hasn't been seen in 50 runs. A builder's unverified half-finished diff from 2026-11-24 is in `docs/patches/flaky-tests-wip-2026-11-24.patch`.
+
+- Reworked Mobs, light engine standing still (`strongLightCalmsSleepersInWorld`; its failure message dumps the light engine and worker threads; possibly the same class as the Seeking statue's fill, fixed 2026-11-30: a tick limit on work that runs on another thread, which the test server spins through ticks waiting for, so its limit is 6000 since then; but the old dumps showed the light executor stalled, not slow, `docs/process/fixing.md`) and a drowned freezing mid-water at path node 2 (`swimsToALurkSpotNearThePlayer`, 2 in ~90 single runs): not seen since 2026-11-16.
+- Reworked Mobs camps, "fence faults" (`ClippedBuild.tidyFences` at chunk edges): `outpost_portal_room_can_be_reached`, `camp_fences_end_cleanly`, `outpost_ramp_can_be_climbed`; and `outpost_roster_and_penned_hoglins` (one leader found 1). 2026-11-23.
+- Reworked Mobs: `CampsGameTest.exposedCampMobsSeekShade` (once, with `-PwithGems`). 2026-11-24.
+- Totems & Artifacts: `WardingGameTest.pulseSendsFightingPiglinsAndHoglinsAway` ("hoglin did not run", its activity idle; once in a full `-PmilestoneTests` build, passed 3 of 3 alone). 2026-11-30.
+- Totems & Artifacts: `CryptWardsGameTest.cryptStatuesStandInEveryWing` ("PAUPER: the statues split the crypt floor into 2 walkable areas", with `-PwithMobs`, in builders' worktrees; passed 3 of 3 alone on 2026-11-30 with shared isolation).
+- Reworked Mobs: `CampsGameTest.stablesHoldTetheredMounts` (tether post check, 1 in 4) and `CampsGameTest.zombieCanClimbOutOfTheRoom` (1 fault in 138 walks, 1 in 15 runs: a leader-sized husk-camp path ending at the first step). 2026-11-29.
 
 ## Shared name check (B20)
 

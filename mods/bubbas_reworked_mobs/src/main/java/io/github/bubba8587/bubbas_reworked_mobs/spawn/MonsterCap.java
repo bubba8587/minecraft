@@ -16,7 +16,7 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 
 /**
- * Natural monster cap cut (specs/undead.md "Natural spawning"). The game rules scale vanilla's global monster cap;
+ * Natural monster cap cut (specs/undead/natural-spawning.md "Natural spawning"). The game rules scale vanilla's global monster cap;
  * spawns picked from a structure's own spawn list (witch huts, monuments, outposts, fortresses) keep the full cap.
  * Spawners, trial spawners and raids never go through here. Called from {@code SpawnStateMixin}.
  */

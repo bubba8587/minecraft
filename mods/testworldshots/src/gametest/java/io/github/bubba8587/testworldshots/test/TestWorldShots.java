@@ -43,7 +43,7 @@ import net.fabricmc.fabric.impl.client.gametest.world.TestWorldSaveImpl;
  * world from testworlds/ into this run's saves/ folder, opens the copy with every repo mod loaded, switches the
  * player to spectator (sleepers ignore spectators, and a spectator floats and can't bump anything), hides the HUD,
  * and for each shot teleports the camera to an eye position looking at a target, waits for the chunks to render,
- * and screenshots. Chest shots open the chest's menu on the server. Coordinates follow specs/testworld.md, Layout.
+ * and screenshots. Chest shots open the chest's menu on the server. Coordinates follow specs/testworld/layout.md, Layout.
  * Screenshots: build/run/clientGameTest/screenshots/NNNN_<name>.png.
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -205,6 +205,7 @@ public class TestWorldShots implements FabricClientGameTest {
 			shot("showcase_strip", -16, -55, 95, -36, -60.5, 101);
 			shot("showcase_lava", 18, -56, 92, 18, -61.5, 100.5);
 			shot("showcase_geyser", 34, -56, 93, 34, -61.5, 100);
+			generators();
 			shot("showcase_crypt_row", 0.5, -28, 98, 0.5, -52, 128);
 			shot("showcase_noble_yard", 30, -42, 104, 30, -52, 132);
 			shot("showcase_pauper_yard", -32, -46, 106, -32, -52, 122);
@@ -217,7 +218,29 @@ public class TestWorldShots implements FabricClientGameTest {
 		}
 	}
 
-	/** Gem Testing Grounds, south of the hub (x -47..46, z 11..63; specs/testworld.md, Layout). */
+	/** Stone generators (x 40..45, z 96..106): mines each slot, pours lava in the crying obsidian one, checks what forms. */
+	private void generators() {
+		shot("showcase_generators", 35, -54, 101, 43, -60.5, 101);
+		shot("showcase_generator_signs", 37.2, -58.4, 99, 39, -59.5, 99);
+		for (int z : new int[] {97, 101, 103, 105}) {
+			world.getServer().runCommand("setblock 42 -60 " + z + " minecraft:air");
+		}
+		world.getServer().runCommand("setblock 42 -60 99 minecraft:lava");
+		context.waitTicks(60);
+		world.getServer().runOnServer(server -> {
+			Object[][] expected = {{97, Blocks.COBBLED_DEEPSLATE}, {99, Blocks.CRYING_OBSIDIAN}, {101, Blocks.BASALT},
+					{103, Blocks.BLACKSTONE}, {105, Blocks.NETHERRACK}};
+			for (Object[] row : expected) {
+				BlockState got = server.overworld().getBlockState(new BlockPos(42, -60, (int) row[0]));
+				if (!got.is((net.minecraft.world.level.block.Block) row[1])) {
+					throw new AssertionError("stone generator z " + row[0] + ": expected " + row[1] + ", got " + got);
+				}
+			}
+		});
+		shot("showcase_generators_after", 35, -54, 101, 43, -60.5, 101);
+	}
+
+	/** Gem Testing Grounds, south of the hub (x -47..46, z 11..63; specs/testworld/layout.md, Layout). */
 	private void grounds() {
 		shot("grounds_hub_signs", 0, -58.4, 7.5, 0, -59.5, 11.5);
 		shot("grounds_hub_west_sign", -7, -58.6, 6.2, -7, -59.5, 3.5);
@@ -484,7 +507,7 @@ public class TestWorldShots implements FabricClientGameTest {
 		}
 	}
 
-	/** Copies the pristine world into the run's saves folder (never opened in place, specs/testworld.md). */
+	/** Copies the pristine world into the run's saves folder (never opened in place, specs/testworld/README.md). */
 	private static void copyWorld(Path from, Path to) {
 		if (!Files.isRegularFile(from.resolve("level.dat"))) {
 			throw new AssertionError("no test world at " + from.toAbsolutePath() + " (python tools/build-testworld.py)");

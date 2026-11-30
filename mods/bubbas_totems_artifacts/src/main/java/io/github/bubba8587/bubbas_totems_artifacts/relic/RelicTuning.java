@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.storage.loot.LootTable;
 
-/** Relic maps' numbers (specs/totems-artifacts.md, "Relic maps"). */
+/** Relic maps' numbers (specs/totems-artifacts/relics.md, "Relic maps"). */
 public final class RelicTuning {
 	/** Named /4 vaults lie this far from the world's middle (blocks). */
 	public static final int SMALL_MIN_DISTANCE = 400;

@@ -22,7 +22,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 /**
- * The Totem of Keeping (specs/totems-artifacts.md): a Totem of Undying for your things. Carried anywhere in a player's
+ * The Totem of Keeping (specs/totems-artifacts/README.md): a Totem of Undying for your things. Carried anywhere in a player's
  * inventory, it is used up when the player dies and that death goes exactly as with vanilla's keep_inventory rule
  * (B17): the whole inventory, XP and score come back on respawn, nothing drops, curse-of-vanishing items stay.
  *

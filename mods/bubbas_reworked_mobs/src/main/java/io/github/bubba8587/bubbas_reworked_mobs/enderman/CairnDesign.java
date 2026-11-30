@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 
 /**
- * The design of one cairn (specs/endermen.md, "Cairn look"), fixed by its seed. Cairns come in several forms
+ * The design of one cairn (specs/endermen/design.md, "Cairn look"), fixed by its seed. Cairns come in several forms
  * ({@link Form}, owner 2026-11-22: "as much variety as you like"): twisting chorus-like spires, thickets, tall tiered
  * columns, arches, canopies, rings of standing posts and leaning stalks, each on an end stone footing of varying shape
  * and size, with end-rod 'flowers', end-city touches (purpur stairs and slabs, magenta, purple or pink glass) and

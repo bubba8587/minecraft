@@ -1,0 +1,40 @@
+<!-- dte:C1,B15,B17,B19 -->
+# Ancient Fabricators: milestone test objectives
+
+Part of the [Reworked Mobs: Ancient Fabricators spec](README.md).
+
+**Test isolation:** each test builds a whole Fabricator far from the test grid with forced chunks and runs it without a player. Every site has its own absolute spot (x 30000 + n x 256), forced chunks are counted per chunk, and the site, chunks, entities and players are cleaned up when the test is done, pass or fail (`TestCleanup`, `TestAreaCleanupMixin`).
+
+- **Core** (`ReworkedMobsCoreGameTest`, body in `MobFactoryGameTest`): `fabricatorSendsItUpAndItWakesReworked`: the drop lands limp on the pad (looking down, unhurt, silent, no target), the lamps count, the lift, it's sent up, and it wakes as a watcher creeper.
+- **Milestone** (`MobFactoryGameTest`):
+  - `redstoneStopsTheTeleporter`: the count never starts, lamps dark, the mob stays, nothing sent;
+  - `breakingTheHiddenSpawnerStopsItForGood`: once a mob has dropped, the spawner is broken; broken is saved, the deck mob wakes, no more drops;
+  - `wardenWakesWhenItHearsAPlayerAtTheMachine`: one Warden, passive and persistent, wakes angry at a survival player at the floor beacon;
+  - `debuffsWithoutReworkedBeacons`: Mining Fatigue III, Weakness, Slowness. Its Fabricator also carries the secrets checks: the tell is chiseled over a ladder; reject and buried chests carry their tables and the buried ones can open; the throat holds twisting vines; the intake is open; the spawner is where the design says and hidden on all six sides;
+  - `officeGemPoolRollsOneInThree`: the office gem pool rolls about 1 in 3 (900 rolls, 25-42 %; the real table with Infused Gems, else the pool's `condition` decoded from the file);
+  - `officeGemsCarryTheirEffect`: with Infused Gems, office-chest gems carry their effect component (they came out blank when the entries used the pre-26.x `functions` key);
+  - `lootFilesUseCurrentKeys`: no `bubbas_*` loot table or item modifier on the server uses an old-form key (`"function"`, `"functions"` outside a sequence, a `"conditions"` list);
+  - `chestTablesRollTheirLoot` (no Fabricator built): reject and buried tables roll items, reject gear comes out damaged, every office chest holds valuables and a treasure.
+- **Client part `factories`** (`FactoriesClientGameTest`):
+  - the look shots, one per camera: the overview, intake and lower-front shots as in play only; the city door with night vision only;
+  - the secrets shots (`secrets(...)`), printing `[fabricator] design blocks ...` with the intake, terrace and causeway light;
+  - `factory-countdown`: a deactivated zombie on the pad mid-count;
+  - `factory-lift`: all lamps lit, lifted;
+  - `factory-burst`: the moment it fires, the departure burst over the pad (preview `docs/previews/factories/fabricator-burst.png`);
+  - `factory-arrival`: the zombie limp on the surface at night in its particles;
+  - `factory-worldgen` and `factory-city-door-nightvision`: the natural Fabricator nearest spawn and its doorway, with the "real ancient city there: true" check printed.
+- **Not yet tested (objectives):**
+  - with the surface lit and a dark cave pocket 20 above the pad, a deactivated zombie fired from the pad arrives in the pocket;
+  - a natural (unforced) site rests before its first drop and between counts;
+  - a ward over the drop point stops drops while a deactivated mob already on the pad is still lifted and sent (needs Totems & Artifacts + Reworked Beacons in the test run, or a stand-in ward through `api/Endermen.keepOut`);
+  - a player riding the pad lands on the surface;
+  - the Warden ignores its jukebox after waking;
+  - a woken Warden never digs;
+  - the heart / Infused Gems gem in the beacon (with `-PwithBeacons`, and with Infused Gems), and taking it out ends the debuffs;
+  - office loot with and without Infused Gems;
+  - a pile caps at 12;
+  - the Fabricator survives a save and reload (sites, states, persistent deactivated mobs);
+  - `ancient_fabricator locate`;
+  - a natural Fabricator near every city in a large area;
+  - a natural (city-turned) Fabricator's causeway meets its city tunnel;
+  - the hut lands on the side away from a leaning causeway.

@@ -50,7 +50,17 @@ public final class WorldTweaksTuning {
 	/** A bite takes this share of the level's caps at least (up to all of them), health and repair alike. */
 	public static final float PARASITIC_MIN_SHARE = 0.25F;
 
+	// --- All golems ---
+	/** Hit: it stops and looks at the attacker this long, then runs (vanilla's panic, at the copper golem's speed) until this long has passed. */
+	public static final int GOLEM_STARTLE_BEAT_TICKS = 8;
+	public static final int GOLEM_STARTLED_TICKS = 60;
+	public static final double GOLEM_PANIC_SPEED = 1.5;
+
 	// --- Amethyst Golem ---
+	/** A walk to its jukebox gives up after this long; a jukebox it can't path to this many times is let go and skipped this long. */
+	public static final int GOLEM_WALK_TICKS = 400;
+	public static final int GOLEM_PATH_TRIES = 4;
+	public static final int GOLEM_UNREACHABLE_TICKS = 1200;
 	/** Longest recording, in ticks (5 minutes), and the most notes it keeps. */
 	public static final int GOLEM_RECORD_CAP_TICKS = 6000;
 	public static final int GOLEM_MAX_NOTES = 4096;
@@ -76,7 +86,7 @@ public final class WorldTweaksTuning {
 	public static final int SCUTTLER_PAUSE_TICKS = 25;
 	/** How far from a station (across, and up or down) its 2x2 sculk patch may be. */
 	public static final int SCUTTLER_PATCH_RADIUS = 4;
-	/** How long it waits at a blocked drop-off before bringing the barrel back. */
+	/** How long it waits with a barrel (at a blocked drop-off, for a patch, to put it back) before bringing it back or setting it down beside itself. */
 	public static final int SCUTTLER_RETURN_TICKS = 400;
 	public static final int SCUTTLER_PATCH_HEIGHT = 2;
 	/** How close to its pickup it must stand to take the barrel; farther than the walk limit it travels underground instead. */
@@ -101,9 +111,14 @@ public final class WorldTweaksTuning {
 	public static final int STOKER_LIT_TICKS = 600;
 	/** It empties a furnace still cooking once this much output is waiting. */
 	public static final int STOKER_OUTPUT_BATCH = 8;
-	/** A place it couldn't reach is skipped this long (vanilla's transport memory time); a trip gives up after STOKER_TRIP_TICKS. */
+	/**
+	 * A place it couldn't path to this many times is skipped this long (vanilla's transport: once, 6000); a trip gives up after
+	 * STOKER_TRIP_TICKS; giving up, it stands and looks at the spot STOKER_GIVE_UP_TICKS.
+	 */
+	public static final int STOKER_PATH_TRIES = 1;
 	public static final int STOKER_UNREACHABLE_TICKS = 6000;
 	public static final int STOKER_TRIP_TICKS = 600;
+	public static final int STOKER_GIVE_UP_TICKS = 15;
 	/** How many cooking steps it follows to spot an item that cooks back into itself. */
 	public static final int STOKER_CHAIN_DEPTH = 8;
 	/** How far it strays from the furnace it last worked (or where it was built). */

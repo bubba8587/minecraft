@@ -1,7 +1,7 @@
 """Camp chest loot tables from one description, vanilla-dungeon style: every pool is weighted rolls (with empty
 entries), nothing guaranteed. Deeper chests get more treasure rolls, fewer empties, less filler, rarer items.
 
-Rules (owner, 2026-11-29; specs/monster-camps.md "Chest tiers"): every chest going down beats the one above,
+Rules (owner, 2026-11-29; specs/monster-camps/chest-tiers.md "Chest tiers"): every chest going down beats the one above,
 roughly doubling, value following how well defended each chest is (fire < tower and skull rock on the surface <
 top room < middle room < hoard); the leader's hall always holds a hoard, the full one only three floors down, so two-floor camps
 have a lower curve; nothing guaranteed, vanilla-style weighted rolls with empty entries.

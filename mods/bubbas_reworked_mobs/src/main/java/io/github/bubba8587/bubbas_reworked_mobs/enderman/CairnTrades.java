@@ -77,15 +77,19 @@ public final class CairnTrades {
 		boolean item = LootDisplays.hasItemAt(level, spot);
 		if (state == null) {
 			if (stare != null) {
-				if (item && level.getGameTime() < stare) {
+				List<Enderman> staring = staring(level, spot);
+				if (item && !staring.isEmpty() && level.getGameTime() < stare) {
 					return Step.STARING;
 				}
 				stares.remove(key);
 				level.setAttached(STARES, Map.copyOf(stares));
-				sendTakersAway(level, spot);
-				if (!item) {
+				if (!item || staring.isEmpty()) {
+					// taken back, or the stare broke off: no trade
+					sendAway(level, staring);
+					release(level, spot);
 					return Step.NONE;
 				}
+				sendAway(level, staring);
 				take(level, key, spot, trades);
 				return Step.TAKEN;
 			}
@@ -108,13 +112,29 @@ public final class CairnTrades {
 			}
 			return Step.NONE;
 		}
-		if (level.getGameTime() < state || item || !level.getBlockState(spot).isAir()) {
+		if (level.getGameTime() < state) {
 			return Step.NONE;
 		}
-		answer(level, site, spot);
-		trades.put(key, ANSWERED);
+		if (item || !level.getBlockState(spot).isAir()) {
+			// pad taken: the answer goes beside it
+			answer(level, site, spot, besidePad(level, spot));
+			trades.remove(key);
+		} else {
+			answer(level, site, spot, spot);
+			trades.put(key, ANSWERED);
+		}
 		level.setAttached(TRADES, Map.copyOf(trades));
 		return Step.ANSWERED;
+	}
+
+	/** The nearest free floor round the pad where an answer can lie, or null. */
+	private static @Nullable BlockPos besidePad(ServerLevel level, BlockPos spot) {
+		for (BlockPos at : BlockPos.withinBoxByManhattanDistance(spot, 2, 1, 2)) {
+			if (!at.equals(spot) && HandPlacing.canLayAt(level, at)) {
+				return at.immutable();
+			}
+		}
+		return null;
 	}
 
 	private static void take(ServerLevel level, long key, BlockPos spot, Map<Long, Long> trades) {
@@ -139,27 +159,45 @@ public final class CairnTrades {
 		((EndermanAccess) taker).brm$markCairnSpawn();
 		((EndermanAccess) taker).brm$setHome(site.origin());
 		taker.addTag(TAKER_TAG);
-		taker.setNoAi(true);
 		lookAt(taker, spot);
+		EndermanMind mind = EndermanMind.of(taker);
+		if (mind != null) {
+			mind.go(EndermanMind.State.TRADE, spot, "stares at the offered item");
+		}
 		level.addFreshEntity(taker);
 		level.sendParticles(ParticleTypes.PORTAL, taker.getX(), taker.getY() + 1.5, taker.getZ(), 40, 0.4, 1.0, 0.4, 0.3);
 		level.playSound(null, taker.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.0F, 1.0F);
 		return true;
 	}
 
-	/** Body and head turned to the item on the pad, eyes down on it. */
+	/** Arriving: body and head already turned to the item on the pad, eyes down on it. */
 	private static void lookAt(Enderman taker, BlockPos spot) {
 		taker.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, new net.minecraft.world.phys.Vec3(spot.getX() + 0.5, spot.getY() + 0.1, spot.getZ() + 0.5));
 		taker.setYBodyRot(taker.getYRot());
 		taker.setYHeadRot(taker.getYRot());
 	}
 
-	/** The endermen staring at a pad teleport away. */
-	private static void sendTakersAway(ServerLevel level, BlockPos spot) {
-		for (Enderman taker : level.getEntitiesOfClass(Enderman.class, new net.minecraft.world.phys.AABB(spot).inflate(4.0),
-				e -> e.entityTags().contains(TAKER_TAG))) {
+	/** The endermen still staring at a pad's item, beside it. */
+	private static List<Enderman> staring(ServerLevel level, BlockPos spot) {
+		return level.getEntitiesOfClass(Enderman.class, new net.minecraft.world.phys.AABB(spot).inflate(EndermanTuning.TRADE_STARE_RANGE), e -> {
+			EndermanMind mind = EndermanMind.of(e);
+			return e.isAlive() && e.entityTags().contains(TAKER_TAG) && mind != null && mind.is(EndermanMind.State.TRADE);
+		});
+	}
+
+	/** Staring endermen teleport away. */
+	private static void sendAway(ServerLevel level, List<Enderman> takers) {
+		for (Enderman taker : takers) {
 			level.sendParticles(ParticleTypes.PORTAL, taker.getX(), taker.getY() + 1.5, taker.getZ(), 40, 0.4, 1.0, 0.4, 0.3);
 			taker.discard();
+		}
+	}
+
+	/** Takers that broke off their stare are ordinary caretakers from now on. */
+	private static void release(ServerLevel level, BlockPos spot) {
+		for (Enderman taker : level.getEntitiesOfClass(Enderman.class, new net.minecraft.world.phys.AABB(spot).inflate(32.0),
+				e -> e.entityTags().contains(TAKER_TAG))) {
+			taker.removeTag(TAKER_TAG);
 		}
 	}
 
@@ -192,24 +230,35 @@ public final class CairnTrades {
 		level.playSound(null, spot, SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.0F, 1.0F);
 	}
 
-	/** An enderman comes back with the answer and lays it on the pad. */
-	private static void answer(ServerLevel level, CairnSite site, BlockPos spot) {
+	/**
+	 * An enderman comes back with the answer and lays it at {@code at} (the pad, or beside it when the pad is taken);
+	 * with nowhere to lay it ({@code at} null), it drops on the pad as a plain item.
+	 */
+	private static void answer(ServerLevel level, CairnSite site, BlockPos spot, @Nullable BlockPos at) {
 		Direction out = Direction.getApproximateNearest(spot.getX() - site.origin().getX(), 0, spot.getZ() - site.origin().getZ());
 		BlockPos stand = EndermanSpawning.spawnCell(level, spot.getX() + out.getStepX() * 2, spot.getY(), spot.getZ() + out.getStepZ() * 2);
 		Enderman courier = stand == null ? null
 				: NaturalSpawns.create(level, EntityTypes.ENDERMAN, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, out.getOpposite().toYRot());
+		ItemStack answer;
 		if (courier == null) {
-			HandPlacing.lay(level, null, spot, roll(level, EntityTypes.ENDERMAN.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD)));
+			answer = roll(level, EntityTypes.ENDERMAN.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD));
 			vanishEffects(level, spot);
-			return;
+		} else {
+			((EndermanAccess) courier).brm$markCairnSpawn();
+			((EndermanAccess) courier).brm$setHome(site.origin());
+			courier.setItemSlot(EquipmentSlot.MAINHAND, roll(level, courier));
+			level.addFreshEntity(courier);
+			level.sendParticles(ParticleTypes.PORTAL, courier.getX(), courier.getY() + 1.5, courier.getZ(), 40, 0.4, 1.0, 0.4, 0.3);
+			level.playSound(null, courier.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.0F, 1.0F);
+			answer = courier.getMainHandItem();
 		}
-		((EndermanAccess) courier).brm$markCairnSpawn();
-		((EndermanAccess) courier).brm$setHome(site.origin());
-		courier.setItemSlot(EquipmentSlot.MAINHAND, roll(level, courier));
-		level.addFreshEntity(courier);
-		level.sendParticles(ParticleTypes.PORTAL, courier.getX(), courier.getY() + 1.5, courier.getZ(), 40, 0.4, 1.0, 0.4, 0.3);
-		level.playSound(null, courier.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.0F, 1.0F);
-		HandPlacing.lay(level, courier, spot, courier.getMainHandItem());
+		if (at != null) {
+			HandPlacing.lay(level, courier, at, answer);
+		}
+		if (!answer.isEmpty()) {
+			// the rest of the answer
+			level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, spot.getX() + 0.5, spot.getY() + 1.0, spot.getZ() + 0.5, answer.copyAndClear()));
+		}
 	}
 
 	/** One answer from the trade table (always one item; an empty roll gives a poppy). */

@@ -14,7 +14,7 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
 
 /**
- * A husk that woke from a sleeper buried in sand (specs/undead.md "Undead variants"). Our woken zombie (its shamble,
+ * A husk that woke from a sleeper buried in sand (specs/undead/variants.md "Undead variants"). Our woken zombie (its shamble,
  * loot grabbing, headshots) with the husk's own ways, copied from vanilla's Husk: it doesn't burn by day, its bare-handed
  * hits make you hungry, and it sounds like a husk. Drawn with the husk's texture.
  */

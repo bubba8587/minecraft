@@ -3,12 +3,15 @@ package io.github.bubba8587.bubbas_totems_artifacts.warding;
 
 import java.util.EnumSet;
 
+import io.github.bubba8587.bubbas_totems_artifacts.mixin.BrainAccessor;
 import io.github.bubba8587.bubbas_totems_artifacts.mixin.MobAccessor;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
@@ -18,6 +21,9 @@ import org.jspecify.annotations.Nullable;
 
 /** Vanilla's flee behavior. */
 public final class WardFleeGoal extends Goal {
+	/** Outranks every goal a mob registers, a mind's own priority-0 goals included. */
+	public static final int PRIORITY = -1;
+
 	private final PathfinderMob mob;
 	private @Nullable Entity scarer;
 	private long scaredUntil;
@@ -36,7 +42,7 @@ public final class WardFleeGoal extends Goal {
 		WardFleeGoal goal = find(mob);
 		if (goal == null) {
 			goal = new WardFleeGoal(mob);
-			((MobAccessor) mob).bta$goalSelector().addGoal(0, goal);
+			((MobAccessor) mob).bta$goalSelector().addGoal(PRIORITY, goal);
 		}
 		return goal;
 	}
@@ -52,9 +58,14 @@ public final class WardFleeGoal extends Goal {
 		return null;
 	}
 
-	/** Whether the mob runs on goals (zombies, skeletons, creepers, spiders, endermen...). */
+	/** Whether goals move the mob (zombies, skeletons, creepers, spiders, endermen, the Boss Piglin...): it has goals and no brain behaviours. */
 	public static boolean isGoalDriven(PathfinderMob mob) {
-		return !((MobAccessor) mob).bta$goalSelector().getAvailableGoals().isEmpty();
+		return find(mob) != null || !isBrainDriven(mob) && !((MobAccessor) mob).bta$goalSelector().getAvailableGoals().isEmpty();
+	}
+
+	/** Whether vanilla's Brain moves the mob (piglins, hoglins, wardens, breezes...): its brain has behaviours. */
+	public static boolean isBrainDriven(Mob mob) {
+		return !((BrainAccessor) mob.getBrain()).bta$behaviorsByPriority().isEmpty();
 	}
 
 	/** Whether this mob is fleeing a totem holder right now (for tests). */
@@ -103,7 +114,9 @@ public final class WardFleeGoal extends Goal {
 		if (pos == null && leaving()) {
 			Path out = wayOut();
 			if (out == null) {
-				trappedUntil = now() + WardingTuning.TRAPPED_RECHECK_TICKS;
+				if (canPlan()) {
+					trappedUntil = now() + WardingTuning.TRAPPED_RECHECK_TICKS;
+				}
 				return false;
 			}
 			path = out;
@@ -114,6 +127,12 @@ public final class WardFleeGoal extends Goal {
 		}
 		path = mob.getNavigation().createPath(pos.x, pos.y, pos.z, 0);
 		return path != null;
+	}
+
+	/** Whether a walk can start where it is: its body clear of blocks, and ground navigation only from the ground, a liquid or a ride. */
+	private boolean canPlan() {
+		boolean placed = !(mob.getNavigation() instanceof GroundPathNavigation) || mob.onGround() || mob.isInLiquid() || mob.isPassenger();
+		return placed && mob.level().noCollision(mob, mob.getBoundingBox().deflate(0.01));
 	}
 
 	/** A path that ends outside the ward, from a few vanilla positions toward the nearest side, or null. */

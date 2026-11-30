@@ -6,7 +6,7 @@ import net.minecraft.world.entity.monster.Creeper;
 
 /**
  * Wraps one of vanilla's hunting goals (target selection, melee approach, the swell-when-close) so it only runs for
- * charged creepers, which keep vanilla's suicide-bomber behavior (specs/creepers.md). Same flags and priority as the
+ * charged creepers, which keep vanilla's suicide-bomber behavior (specs/creepers/README.md). Same flags and priority as the
  * goal it wraps, so a charged creeper's goal list is exactly vanilla's.
  */
 public final class ChargedOnlyGoal extends Goal {

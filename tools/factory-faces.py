@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mob factory face walls (specs/mob-factory.md, F3): turn each mob's 8x8 face texture into vanilla blocks.
+"""Mob factory face walls (specs/mob-factory/README.md, F3): turn each mob's 8x8 face texture into vanilla blocks.
 
 Reads the vanilla textures unpacked by tools/mcsrc.py (build/mcsrc/<version>/vanilla in the main checkout), maps
 every face texel to the nearest block from a fixed palette by the block texture's average colour (in a perceptual
@@ -158,7 +158,7 @@ def main():
 	lines.append('')
 	lines.append('import java.util.Map;')
 	lines.append('')
-	lines.append('/** Each factory mob\'s face as an 8 x 8 grid of vanilla blocks, top row first (specs/mob-factory.md, F3). */')
+	lines.append('/** Each factory mob\'s face as an 8 x 8 grid of vanilla blocks, top row first (specs/mob-factory/README.md, F3). */')
 	lines.append('public final class FactoryFaces {')
 	lines.append('\t/** Letter to block id (with block state where needed). */')
 	lines.append('\tpublic static final Map<Character, String> BLOCKS = Map.ofEntries(')

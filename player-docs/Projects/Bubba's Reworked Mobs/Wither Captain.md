@@ -44,6 +44,7 @@ Limits:
 
 - It summons no more blazes while four of its blazes are alive.
 - Its summoned blazes burn out when it dies.
+- A [[Totem of Warding]] pulse stops its summoning (blazes already called stay) and sends it back like any monster; while warded it doesn't start a new summoning.
 
 ## Drops
 

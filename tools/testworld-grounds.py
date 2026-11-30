@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # dte:A3
 """Generate the Gem Testing Grounds builder functions, testworlds/builder/data/bubba_testworld/function/grounds*.mcfunction
-(specs/testworld.md). Edit this script, not the generated .mcfunction files, then run:
+(specs/testworld/README.md). Edit this script, not the generated .mcfunction files, then run:
 
   python tools/testworld-grounds.py          then  python tools/build-testworld.py
 
@@ -242,7 +242,7 @@ def cmdblock(x, y, z, kind, facing, command, auto):
 
 
 # ---------------------------------------------------------------- paths, hub signs, game rules
-begin("grounds", "Gem Testing Grounds: x -47..46, z 11..63, south of the hub (specs/testworld.md). Paths and hub signs;"
+begin("grounds", "Gem Testing Grounds: x -47..46, z 11..63, south of the hub (specs/testworld/gem-grounds.md). Paths and hub signs;"
       "\n# each area has its own grounds_* function.")
 c("gamerule command_block_output false")
 c("scoreboard objectives add tw_clock dummy")

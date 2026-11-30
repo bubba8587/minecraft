@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
-/** Cocoons (specs/spiders.md "Cocoons", owner 2026-11-22). In the 9x16x9 nest room. */
+/** Cocoons (specs/spiders/cocoons.md "Cocoons", owner 2026-11-22). In the 9x16x9 nest room. */
 public class CocoonGameTest {
 	private static Vec3 at(GameTestHelper helper, double x, double y, double z) {
 		return helper.absoluteVec(new Vec3(x, y, z));

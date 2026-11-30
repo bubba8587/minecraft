@@ -24,7 +24,8 @@
 | Need | Use | Not |
 |---|---|---|
 | Nearest block of a type or tag | `level.findBlocksInBoxByManhattanDistance(pos, h, v).filterState(state -> state.is(TAG))` (how `HoglinSpecificSensor` finds repellents) (its `findFirst((pos, state) -> ...)` takes a position test too; 26.3 has no `BlockPos.findClosestMatch`) | nested dx/dy/dz loops |
-| Visiting positions nearest-first | `BlockPos.withinManhattan(...)` or `BlockPos.spiralAround(...)` | building a list of positions and sorting it |
+| Visiting positions nearest-first | `BlockPos.withinBoxByManhattanDistance(pos, x, y, z)` (a box, nearest first by Manhattan distance), `BlockPos.withinManhattan(pos, r)` (a diamond of Manhattan radius r) or `BlockPos.spiralAround(...)` | building a list of positions and sorting it |
+| Every position of a box, or a few random ones | `BlockPos.betweenClosed(...)`, `BlockPos.randomBetweenClosed(random, n, ...)` (both hand out one mutable position: `immutable()` to keep one) | nested dx/dy/dz loops |
 | Points of interest (bells, beds, workstations, lodestones, nether portals) | `level.getPoiManager().findClosest(...)`, `findAll(...)`, `getInRange(...)` | block scans |
 | "Repels mob X" blocks | a **block tag** (like `BlockTags.PIGLIN_REPELLENTS` and `HOGLIN_REPELLENTS`) plus the search above | hard-coded block lists |
 | A mob walking to a kind of block | a `MoveToBlockGoal` subclass with `isValidTarget` (nearest-first search within its home, throttled, with arrival handling) | hand searches plus `createPath` loops |
@@ -53,5 +54,5 @@
 
 A code audit adds them here, or fixes the code.
 
-- **Stoker Golem** ([world-tweaks.md](world-tweaks.md#stoker-golem-built)): doesn't reuse `TransportItemsBetweenContainers` as a behavior (its target scan only takes chests and its pickup and drop rules are private, so it can't fill furnace slots); reuses its pieces instead. Goals rather than a Brain. Reads chest and furnace contents from where it stands rather than visiting chests blind.
-- **Amethyst Golem jukebox POI** ([world-tweaks.md](world-tweaks.md#amethyst-golem-built)): vanilla has no jukebox POI, so the mod registers one; jukeboxes placed before the mod was installed count only once replaced.
+- **Stoker Golem** ([world-tweaks/README.md](world-tweaks/stoker-golem.md)): doesn't reuse `TransportItemsBetweenContainers` as a behavior (its target scan only takes chests and its pickup and drop rules are private, so it can't fill furnace slots); reuses its pieces instead. Goals rather than a Brain. Reads chest and furnace contents from where it stands rather than visiting chests blind.
+- **Amethyst Golem jukebox POI** ([world-tweaks/README.md](world-tweaks/amethyst-golem.md)): vanilla has no jukebox POI, so the mod registers one; jukeboxes placed before the mod was installed count only once replaced.

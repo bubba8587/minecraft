@@ -46,6 +46,8 @@ An **Amethyst Golem** is a small lilac golem that records tunes played on note b
 - On its jukebox it sings its song over and over, in amethyst at the recorded pitches, with coloured note particles.
 - With each note its mouth pops open and its crystals flick; higher notes tip its head further back, and it sways in time with the tune.
 - A golem without a jukebox doesn't sing.
+- If its jukebox is broken, it lets it go at once and later claims another free one nearby.
+- If it can't reach its jukebox (walled in, or nothing to stand on), it gives up on that jukebox for about a minute and wanders, so another golem can have it.
 
 ### Keeping time
 
@@ -62,6 +64,11 @@ An **Amethyst Golem** is a small lilac golem that records tunes played on note b
 
 - When a jukebox within 10 blocks plays a disc, the golem stops and dances with its arms up, like an allay, until the disc ends.
 
+### Hit, leashed or in a boat
+
+- **Hit:** it stops, looks at whoever hit it, and runs off for about 3 seconds, then goes back to its jukebox. A recording carries on while it runs.
+- **On a lead or in a boat:** it stops walking to its jukebox; let go, it heads back.
+
 ### Wind chime
 
 - A golem with no song chimes when it senses a vibration within 8 blocks that is louder than footsteps (landing, splashes, doors, eating, placing blocks, explosions...).
@@ -70,6 +77,7 @@ An **Amethyst Golem** is a small lilac golem that records tunes played on note b
 
 ## Notes
 
+- A name tag changes how it looks: name it **Fork** (a big round head with a crystal tuning fork on top), **Shardback** (broad and hunched, crystals growing out of its back), **Choir** (a little robed singer with a crystal tiara) or **Crowned** (the usual look). Upper or lower case both work.
 - Its singing is ordinary sound. It isn't a vibration, so other golems and sculk don't hear it.
 - A jukebox that was already in the world before the mod was installed is only found after it is broken and placed again.
 

@@ -42,7 +42,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import org.jspecify.annotations.Nullable;
 
-/** An Ancient Fabricator's whole build from a seed and mob, in local coordinates (specs/mob-factory.md). */
+/** An Ancient Fabricator's whole build from a seed and mob, in local coordinates (specs/mob-factory/README.md). */
 public final class FactoryDesign {
 	// Bounds of the local grid.
 	private static final int MIN_X = -34;
@@ -155,8 +155,28 @@ public final class FactoryDesign {
 		d.intake();
 		d.sculkSeeds();
 		d.cityTunnel();
+		d.headsFaceOut();
 		d.bounds();
 		return d;
+	}
+
+	/** Heads: a face that would look straight into a solid block turns round (or a quarter turn) to look into the open. */
+	private void headsFaceOut() {
+		for (Map.Entry<BlockPos, BlockState> e : this.attached.entrySet()) {
+			BlockState head = e.getValue();
+			if (!head.hasProperty(SkullBlock.ROTATION)) {
+				continue;
+			}
+			int rotation = head.getValue(SkullBlock.ROTATION);
+			for (int turn : new int[] { 0, 8, 4, 12 }) {
+				int r = (rotation + turn) & 15;
+				BlockState front = this.blocks.get(e.getKey().relative(io.github.bubba8587.bubbas_reworked_mobs.world.Skulls.faceOf(r)));
+				if (front == null || !front.isSolid()) {
+					e.setValue(head.setValue(SkullBlock.ROTATION, r));
+					break;
+				}
+			}
+		}
 	}
 
 	private void bounds() {
@@ -999,7 +1019,7 @@ public final class FactoryDesign {
 			}
 		}
 		solid(x1 - 1, OFFICE_LOFT_Y + 1, -2, Blocks.LECTERN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
-		attach(x1 - 1, OFFICE_LOFT_Y + 1, 3, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 4));
+		attach(x1 - 1, OFFICE_LOFT_Y + 1, 3, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, io.github.bubba8587.bubbas_reworked_mobs.world.Skulls.facing(Direction.WEST)));
 		attach(x1 - 1, OFFICE_LOFT_Y + 1, -3, unlitCandle(3));
 		// The desk, along the south wall: a lectern with a stair "chair" in front of it and a slab desktop beside.
 		solid(17, 6, 3, Blocks.LECTERN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
@@ -1585,7 +1605,8 @@ public final class FactoryDesign {
 		attach(outX, fy + 1, z0 + 1, unlitCandle(2));
 		this.attached.remove(new BlockPos(inX, fy + 1, z0 + 1));
 		solid(inX, fy + 1, z0 + 1, Blocks.WOOL.lightBlue().defaultBlockState());
-		attach(inX, fy + 2, z0 + 1, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, side > 0 ? 12 : 4));
+		attach(inX, fy + 2, z0 + 1, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION,
+				io.github.bubba8587.bubbas_reworked_mobs.world.Skulls.facing(side > 0 ? Direction.EAST : Direction.WEST)));
 		this.newTops.add(new BlockPos(x0 + 2, fy, z0 + 2));
 	}
 
@@ -1824,7 +1845,7 @@ public final class FactoryDesign {
 		this.rejectChests.add(chest);
 		this.attached.remove(chest.above());
 		solid(chest.getX() - 1, chest.getY(), chest.getZ(), Blocks.AIR.defaultBlockState());
-		attach(chest.getX() - 1, chest.getY(), chest.getZ(), head.setValue(SkullBlock.ROTATION, 6));
+		attach(chest.getX() - 1, chest.getY(), chest.getZ(), head.setValue(SkullBlock.ROTATION, io.github.bubba8587.bubbas_reworked_mobs.world.Skulls.facing(Direction.WEST)));
 	}
 
 	/**

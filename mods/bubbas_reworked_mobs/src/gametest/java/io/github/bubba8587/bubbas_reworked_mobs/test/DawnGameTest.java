@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
-/** Back to sleep at dawn (specs/undead.md). Milestone. */
+/** Back to sleep at dawn (specs/undead/README.md). Milestone. */
 public class DawnGameTest {
 	private static final String FIELD = CreeperGameTest.FIELD;
 	/** A niche: stone either side and behind, a stone roof over it. */

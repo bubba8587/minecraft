@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The kinds of monster camp (specs/monster-camps.md): skeletons and zombies, and the biome versions with the
+ * The kinds of monster camp (specs/monster-camps/README.md): skeletons and zombies, and the biome versions with the
  * same rules: husks in deserts, strays in snow, bogged in swamps; and the Nether outpost's piglins (camp/NetherOutpostStructure). Each has its own mob, its own banner (readable from a
  * distance) and its own materials.
  */
@@ -267,7 +267,7 @@ public enum CampKind {
 		return sag ? slab() : planks();
 	}
 
-	// --- mini dungeon materials (specs/monster-camps.md "Camps become mini dungeons") ---
+	// --- mini dungeon materials (specs/monster-camps/dungeons.md "Camps become mini dungeons") ---
 
 	private static BlockState b(net.minecraft.world.level.block.Block block) {
 		return block.defaultBlockState();

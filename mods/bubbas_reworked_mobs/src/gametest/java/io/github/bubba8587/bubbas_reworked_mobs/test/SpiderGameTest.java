@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Cave nests (specs/spiders.md). The room: 9x16x9, stone floor (y 0) and ceiling (y 15), 14 blocks of air between.
+ * Cave nests (specs/spiders/README.md). The room: 9x16x9, stone floor (y 0) and ceiling (y 15), 14 blocks of air between.
  */
 public class SpiderGameTest {
 	public static final String ROOM = "bubbas_reworked_mobs-test:nest_room";
@@ -115,6 +115,56 @@ public class SpiderGameTest {
 			helper.assertTrue(hits[0] >= 3, "broke free too easily: " + hits[0] + " hits");
 			helper.assertTrue(player.getY() > helper.absoluteVec(Vec3.ZERO).y + 5.0, "freed too low to matter: " + (player.getY() - helper.absoluteVec(Vec3.ZERO).y));
 		});
+	}
+
+	/** A connected survival player under the nest (game mode changeable), cleaned up when the test ends. */
+	private static ServerPlayer playerUnder(GameTestHelper helper) {
+		ServerPlayer player = TestPlayers.connected(helper, net.minecraft.world.level.GameType.SURVIVAL);
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		Vec3 at = helper.absoluteVec(new Vec3(4.5, 1.0, 4.5));
+		player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 600, 4));
+		return player;
+	}
+
+	/** A player held on the thread who goes creative is let go within a second; the spider hangs, then turns vanilla. */
+	@GameTest(environment = SpiderGameTest.ENV, structure = ROOM, maxTicks = 300)
+	public void heldPlayerGoingCreativeIsLetGo(GameTestHelper helper) {
+		NestSpider spider = nest(helper);
+		ServerPlayer player = playerUnder(helper);
+		long[] at = new long[1];
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(spider.victim() == player && player.getVehicle() == spider, "latches on: " + spider.mind()))
+				.thenIdle(5)
+				.thenExecute(() -> {
+					player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+					at[0] = helper.getTick();
+				})
+				.thenWaitUntil(() -> helper.assertTrue(player.getVehicle() == null, "a creative player is still held: " + spider.mind()))
+				.thenExecute(() -> {
+					long took = helper.getTick() - at[0];
+					helper.assertTrue(took <= 20, "let go within a second, took " + took);
+					helper.assertTrue(spider.isRemoved() || spider.phase() == NestSpider.Phase.DANGLING, "it should dangle: " + spider.mind());
+				})
+				.thenSucceed();
+	}
+
+	/** A cocooned player who goes creative drops out of the cocoon within a second. */
+	@GameTest(environment = SpiderGameTest.ENV, structure = ROOM, maxTicks = 400)
+	public void cocoonedPlayerGoingCreativeIsLetOut(GameTestHelper helper) {
+		NestSpider spider = nest(helper);
+		ServerPlayer player = playerUnder(helper);
+		long[] at = new long[1];
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(player.getVehicle() instanceof io.github.bubba8587.bubbas_reworked_mobs.spider.SilkCocoon,
+						"cocooned: " + spider.mind()))
+				.thenExecute(() -> {
+					player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+					at[0] = helper.getTick();
+				})
+				.thenWaitUntil(() -> helper.assertTrue(player.getVehicle() == null, "a creative player is still cocooned"))
+				.thenExecute(() -> helper.assertTrue(helper.getTick() - at[0] <= 20, "let out within a second, took " + (helper.getTick() - at[0])))
+				.thenSucceed();
 	}
 
 	/** Worldgen: a nest of cobwebs with a brain and sleepers at the top of a tall room; none in a low one. */

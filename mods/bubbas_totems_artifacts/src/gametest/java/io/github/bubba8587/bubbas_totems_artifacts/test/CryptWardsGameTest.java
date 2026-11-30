@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Warding statues and Reworked Mobs' crypts (specs/totems-artifacts.md, specs/graveyards.md). Milestone. Needs Bubba's
+ * Warding statues and Reworked Mobs' crypts (specs/totems-artifacts/README.md, specs/graveyards.md). Milestone. Needs Bubba's
  * Reworked Mobs (-PwithMobs); passes at once without it.
  */
 public class CryptWardsGameTest {

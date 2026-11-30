@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
- * A clipped build under a ceiling (Nether outposts, specs/monster-camps.md "Nether outposts"): the ground of a column is
+ * A clipped build under a ceiling (Nether outposts, specs/monster-camps/nether-outposts.md "Nether outposts"): the ground of a column is
  * the surface nearest the outpost's own height (at or below it first), not the top of the world, and a column whose
  * surface there is lava has none.
  */
@@ -63,13 +63,16 @@ public class NetherBuild extends ClippedBuild {
 		return Integer.MIN_VALUE;
 	}
 
+	/** Under the Nether's roof: fungi and plants this high over the ground are cleared (never the roof itself). */
+	private static final int CLEAR_HEIGHT = 24;
+
 	@Override
-	public void clearCover(int x, int z, int height) {
+	public void clearCover(int x, int z) {
 		int g = ground(x, z);
 		if (g == Integer.MIN_VALUE) {
 			return;
 		}
-		for (int y = g + 1; y <= g + height; y++) {
+		for (int y = g + 1; y <= g + CLEAR_HEIGHT; y++) {
 			BlockState state = level.getBlockState(new BlockPos(x, y, z));
 			if (inside(x, y, z) && !state.isAir() && netherCover(state) && state.getFluidState().isEmpty()) {
 				put(x, y, z, Blocks.AIR.defaultBlockState());

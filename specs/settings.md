@@ -18,7 +18,7 @@
    - In a world, it opens vanilla's in-game Game Rules screen.
    - Outside a world, it shows a short page listing that mod's rules and how to change them at world creation.
    - Without Mod Menu, everything still works through vanilla's screens.
-4. **Client-only options (a config file plus a YACL screen) are added only when one is needed.** None are needed today: the meters already have a game rule (`show_meters`). If a purely visual option comes up (particle density, say), YACL is the library (`docs/knowledge/libraries.md`; a 26.3 build is available). Its Maven repository is not in the build now, so add it back then.
+4. **Client-only options (a config file plus a YACL screen) are added only when one is needed.** None are needed today: the meters already have a game rule (`show_meters`). If a purely visual option comes up (particle density, say), YACL is the library (`docs/knowledge/libraries/README.md`; a 26.3 build is available). Its Maven repository is not in the build now, so add it back then.
 
 ## What settings cover
 

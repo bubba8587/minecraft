@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Ordinary bells are extra loud to sleepers (owner, specs/undead.md "Warding"). Vanilla's vibration for a ring is a plain
+ * Ordinary bells are extra loud to sleepers (owner, specs/totems-artifacts/warding.md "Warding"). Vanilla's vibration for a ring is a plain
  * block change (16 blocks, like breaking a block), but the bell's sound plays at volume 2, which players hear to 32
  * blocks; sleepers hear it as far as players do. Called from the bell mixin after every ring (players, projectiles,
  * redstone). Walls and wool count as for any other noise.

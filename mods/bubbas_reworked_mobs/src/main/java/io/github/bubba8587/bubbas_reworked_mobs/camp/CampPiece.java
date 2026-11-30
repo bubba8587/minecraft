@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
@@ -36,7 +37,7 @@ import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One monster camp, built in code (specs/monster-camps.md). Its layout is planned from its own seed before any block
+ * One monster camp, built in code (specs/monster-camps/README.md). Its layout is planned from its own seed before any block
  * is read (so every chunk it spans builds its part of the same camp); each column then follows the ground there.
  *
  * <p>A round clearing of trodden ground (coarse dirt and gravel; sand, snow or mud by kind) with weeds at its edge; a
@@ -726,7 +727,7 @@ public class CampPiece extends StructurePiece {
 				float tread = column.nextFloat();
 				float what = column.nextFloat();
 				float weed = column.nextFloat();
-				b.clearCover(x, z, 20);
+				b.clearCover(x, z);
 				if (b instanceof NetherBuild nether) {
 					nether.carve(x, z, centre.getY() + HEADROOM);
 					levelWalk(nether, x, z, what);
@@ -804,7 +805,7 @@ public class CampPiece extends StructurePiece {
 		Footprint area = throneFootprint(t.x, t.z, t.facing);
 		for (int x = area.minX(); x <= area.maxX(); x++) {
 			for (int z = area.minZ(); z <= area.maxZ(); z++) {
-				b.clearCover(x, z, 6);
+				b.clearCover(x, z);
 				if (b instanceof NetherBuild nether) {
 					nether.carve(x, z, y0 + 5);
 				}
@@ -1107,6 +1108,8 @@ public class CampPiece extends StructurePiece {
 			"...#######...", };
 	/** How deep a half-buried skull sits: its eye sockets just off the ground, a step up into one. */
 	static final int SKULL_BURIED_SINK = 4;
+	/** The skull shelf's slabs at most this many blocks over the inside floor (it goes as high as the hollow allows). */
+	static final int SKULL_SHELF_MAX_RISE = 8;
 	/** How high a Nether outpost clears its clearing above its ground. */
 	static final int HEADROOM = 12;
 
@@ -1201,7 +1204,7 @@ public class CampPiece extends StructurePiece {
 				}
 				int x = s.x + across.getStepX() * u + f.getStepX() * w;
 				int z = s.z + across.getStepZ() * u + f.getStepZ() * w;
-				b.clearCover(x, z, 20);
+				b.clearCover(x, z);
 				int g = b.ground(x, z);
 				if (g == Integer.MIN_VALUE) {
 					continue;
@@ -1237,19 +1240,110 @@ public class CampPiece extends StructurePiece {
 		int x = s.x - f.getStepX() * 2;
 		int z = s.z - f.getStepZ() * 2;
 		b.put(x, y0 + 1, z, kind.skull().setValue(SkullBlock.ROTATION, random.nextInt(16)));
-		// the skull chest, at the back inside
+		// the shelf up the back wall: top slabs, a log post with a ladder, the banner hanging off it, the barrel on it
+		SkullShelf shelf = skullShelf();
+		if (shelf != null) {
+			for (BlockPos board : shelf.boards()) {
+				b.put(board.getX(), board.getY(), board.getZ(), kind.slab().trySetValue(SlabBlock.TYPE, SlabType.TOP));
+			}
+			for (BlockPos post : shelf.post()) {
+				b.put(post.getX(), post.getY(), post.getZ(), kind.log());
+			}
+			for (BlockPos rung : shelf.ladder()) {
+				b.put(rung.getX(), rung.getY(), rung.getZ(), Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, f));
+			}
+			BlockPos banner = shelf.banner();
+			b.put(banner.getX(), banner.getY(), banner.getZ(), CampBanners.wall(kind).defaultBlockState().setValue(WallBannerBlock.FACING, f));
+			if (b.inside(banner.getX(), banner.getY(), banner.getZ())) {
+				CampBanners.paint(b.level().getBlockEntity(banner), kind, b.level().registryAccess());
+			}
+		}
 		BlockPos chest = skullChest();
 		if (chest != null && b.inside(chest.getX(), chest.getY(), chest.getZ())) {
-			b.put(chest.getX(), chest.getY(), chest.getZ(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, f));
+			b.put(chest.getX(), chest.getY(), chest.getZ(), shelf != null ? Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, f)
+					: Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, f));
 			RandomizableContainer.setBlockEntityLootTable(b.level(), RandomSource.create(s.seed ^ 0x5C011L), chest, Camps.CAMP_SKULL_LOOT);
 		}
 	}
 
-	/** The skull chest's cell: the hollow floor cell furthest back, beside the middle path (null without a skull). */
+	/** The skull rock's shelf: its slabs, the log post and the ladder on it, the banner hanging off it and the barrel on it. */
+	public record SkullShelf(List<BlockPos> boards, List<BlockPos> post, List<BlockPos> ladder, BlockPos banner, BlockPos chest) {
+	}
+
+	/**
+	 * The shelf high on the skull's back wall: as high as it fits, flush against the wall, one block deep. Two top slabs,
+	 * the skull's barrel on the one by the ladder, the kind's banner hanging off the other's front; at its end a log post
+	 * against the wall (where the wall doesn't hold it already) with the ladder on its face, reachable from the floor
+	 * (its lowest rung at most two up). Null without a skull or where the hollow has no such place.
+	 */
+	public @Nullable SkullShelf skullShelf() {
+		Skull s = plan.skull;
+		if (s == null) {
+			return null;
+		}
+		int sink = s.buried ? SKULL_BURIED_SINK : 0;
+		int floor = sink + 1;
+		for (int board = Math.min(11, floor + SKULL_SHELF_MAX_RISE - 1); board >= floor + 2; board--) {
+			int back = Integer.MIN_VALUE;
+			boolean flush = true;
+			for (int u = -1; u <= 1 && flush; u++) {
+				int first = Integer.MAX_VALUE;
+				for (int w = -6; w <= 5 && first == Integer.MAX_VALUE; w++) {
+					if (skullHollow(u, w, board)) {
+						first = w;
+					}
+				}
+				flush = first != Integer.MAX_VALUE && (back == Integer.MIN_VALUE || back == first);
+				back = first;
+			}
+			if (!flush || !skullHollow(0, back, board + 1) || !skullHollow(1, back + 1, board) || !skullHollow(1, back + 1, board - 1)) {
+				continue;
+			}
+			int start = -1;
+			for (int d = floor; d <= floor + 2 && start < 0; d++) {
+				boolean clear = true;
+				for (int x = d; x <= board + 1; x++) {
+					clear &= skullHollow(-1, back + 1, x);
+				}
+				if (clear) {
+					start = d;
+				}
+			}
+			if (start < 0) {
+				continue;
+			}
+			List<BlockPos> post = new ArrayList<>();
+			for (int dy = start; dy <= board; dy++) {
+				if (skullHollow(-1, back, dy)) {
+					post.add(skullCellPos(s, -1, back, dy)); // elsewhere the skull's own wall holds the ladder
+				}
+			}
+			List<BlockPos> ladder = new ArrayList<>();
+			for (int dy = start; dy <= board; dy++) {
+				ladder.add(skullCellPos(s, -1, back + 1, dy));
+			}
+			return new SkullShelf(List.of(skullCellPos(s, 0, back, board), skullCellPos(s, 1, back, board)), post, ladder,
+					skullCellPos(s, 1, back + 1, board), skullCellPos(s, 0, back, board + 1));
+		}
+		return null;
+	}
+
+	/** A skull-local cell (u across, w toward the fire, dy up from the skull's base) in the world. */
+	private BlockPos skullCellPos(Skull s, int u, int w, int dy) {
+		Direction across = s.facing.getClockWise();
+		int sink = s.buried ? SKULL_BURIED_SINK : 0;
+		return new BlockPos(s.x + across.getStepX() * u + s.facing.getStepX() * w, centre.getY() + dy - sink, s.z + across.getStepZ() * u + s.facing.getStepZ() * w);
+	}
+
+	/** The skull chest's cell: on the shelf, or where there is no shelf the hollow floor cell furthest back, beside the middle path (null without a skull). */
 	public BlockPos skullChest() {
 		Skull s = plan.skull;
 		if (s == null) {
 			return null;
+		}
+		SkullShelf shelf = skullShelf();
+		if (shelf != null) {
+			return shelf.chest();
 		}
 		int sink = s.buried ? SKULL_BURIED_SINK : 0;
 		for (int w = -6; w <= 5; w++) {
@@ -1275,7 +1369,7 @@ public class CampPiece extends StructurePiece {
 			for (int u = -3; u <= 3; u++) {
 				int x = ribs.x + d.getStepX() * k + across.getStepX() * u;
 				int z = ribs.z + d.getStepZ() * k + across.getStepZ() * u;
-				b.clearCover(x, z, 12);
+				b.clearCover(x, z);
 				for (int dy = 1; dy <= 6; dy++) {
 					b.put(x, y0 + dy, z, Blocks.AIR.defaultBlockState());
 				}
@@ -1370,7 +1464,7 @@ public class CampPiece extends StructurePiece {
 			for (int dz = -2; dz <= 2; dz++) {
 				int x = wt.x + dx;
 				int z = wt.z + dz;
-				b.clearCover(x, z, 24);
+				b.clearCover(x, z);
 				int g = b.ground(x, z);
 				if (g == Integer.MIN_VALUE) {
 					continue;
@@ -1397,7 +1491,7 @@ public class CampPiece extends StructurePiece {
 			int x = wt.x + cells[i][0];
 			int z = wt.z + cells[i][1];
 			int y = cy + heights[i];
-			b.clearCover(x, z, 24);
+			b.clearCover(x, z);
 			int g = b.ground(x, z);
 			if (g == Integer.MIN_VALUE) {
 				continue;
@@ -1491,6 +1585,11 @@ public class CampPiece extends StructurePiece {
 	}
 
 	/** Whether the camp's skull rock is the half-buried one (tests); false without one. */
+	/** Which way the skull rock faces (toward the fire); null without one. */
+	public @Nullable Direction skullFacing() {
+		return plan.skull == null ? null : plan.skull.facing;
+	}
+
 	public boolean skullBuried() {
 		return plan.skull != null && plan.skull.buried;
 	}
@@ -1668,7 +1767,7 @@ public class CampPiece extends StructurePiece {
 			int x = gate.x + across.getStepX() * u;
 			int z = gate.z + across.getStepZ() * u;
 			int au = Math.abs(u);
-			b.clearCover(x, z, 12);
+			b.clearCover(x, z);
 			int g = b.ground(x, z);
 			if (g == Integer.MIN_VALUE) {
 				continue;
@@ -1727,7 +1826,7 @@ public class CampPiece extends StructurePiece {
 			for (int dz = -m; dz <= m; dz++) {
 				int x = pen.x + dx;
 				int z = pen.z + dz;
-				b.clearCover(x, z, 6);
+				b.clearCover(x, z);
 				if (b instanceof NetherBuild nether) {
 					nether.carve(x, z, y0 + 4);
 				}
@@ -1813,7 +1912,7 @@ public class CampPiece extends StructurePiece {
 				BlockPos cell = stableCell(u, row);
 				int x = cell.getX();
 				int z = cell.getZ();
-				b.clearCover(x, z, 20);
+				b.clearCover(x, z);
 				int g = b.ground(x, z);
 				if (g == Integer.MIN_VALUE) {
 					continue;
@@ -2233,13 +2332,13 @@ public class CampPiece extends StructurePiece {
 		// the tunnel's mouth: trees and plants cleared round it, back to the clearing
 		for (int i = 3; i <= roomDepth() + 4; i++) {
 			for (int w = -1; w <= 2; w++) {
-				b.clearCover(cx + out.getStepX() * (h + 1 + i) + side.getStepX() * w, cz + out.getStepZ() * (h + 1 + i) + side.getStepZ() * w, 20);
+				b.clearCover(cx + out.getStepX() * (h + 1 + i) + side.getStepX() * w, cz + out.getStepZ() * (h + 1 + i) + side.getStepZ() * w);
 			}
 		}
 		for (int i = 0; i <= h + 1; i++) {
 			for (int w = -1; w <= 2; w++) {
 				b.clearCover(centre.getX() + out.getStepX() * (size.radius + i) + side.getStepX() * w,
-						centre.getZ() + out.getStepZ() * (size.radius + i) + side.getStepZ() * w, 20);
+						centre.getZ() + out.getStepZ() * (size.radius + i) + side.getStepZ() * w);
 			}
 		}
 		if (!kind.nether()) {
@@ -2292,7 +2391,7 @@ public class CampPiece extends StructurePiece {
 					return;
 				}
 			}
-			b.clearCover(x, z, 20);
+			b.clearCover(x, z);
 			for (int y = cap + 1; y <= g + 1; y++) {
 				b.put(x, y, z, Blocks.AIR.defaultBlockState());
 			}
@@ -2324,7 +2423,7 @@ public class CampPiece extends StructurePiece {
 
 	/** Under a ceiling: one column of walkway at the outpost's own height, its growth and rock cleared over it and filled under it. */
 	private void levelWalk(NetherBuild b, int x, int z, float roll) {
-		b.clearCover(x, z, 16);
+		b.clearCover(x, z);
 		b.carve(x, z, centre.getY() + 4);
 		int g = b.ground(x, z);
 		if (g == Integer.MIN_VALUE || g < centre.getY() - NetherBuild.BELOW + 2) {
@@ -2347,6 +2446,67 @@ public class CampPiece extends StructurePiece {
 	 * height), under the lean-to and under each tower's platform (height near the camp's ground), and on each roofed
 	 * platform. Heights are resolved against the world when used (camp/CampShade).
 	 */
+	/** The skull rock's inside standing cells (not the chest, the shelf's post or its ladder); empty without a skull. */
+	private List<BlockPos> skullFloorSpots() {
+		List<BlockPos> spots = new ArrayList<>();
+		if (plan.skull == null) {
+			return spots;
+		}
+		Direction f = plan.skull.facing;
+		Direction across = f.getClockWise();
+		int sink = plan.skull.buried ? SKULL_BURIED_SINK : 0;
+		BlockPos chest = skullChest();
+		SkullShelf shelf = skullShelf();
+		for (int u = -2; u <= 2; u++) {
+			for (int w = -3; w <= 1; w++) {
+				if (skullHollow(u, w, sink + 1) && skullHollow(u, w, sink + 3)) {
+					BlockPos spot = new BlockPos(plan.skull.x + across.getStepX() * u + f.getStepX() * w, centre.getY() + 1,
+							plan.skull.z + across.getStepZ() * u + f.getStepZ() * w);
+					if (!spot.equals(chest) && (shelf == null || !shelf.post().contains(spot) && !shelf.ladder().contains(spot))) {
+						spots.add(spot);
+					}
+				}
+			}
+		}
+		return spots;
+	}
+
+	/**
+	 * Day posts on the surface (specs/monster-camps/dungeons.md "Day posts"): each tower's cells under and on its
+	 * platform, the winding tower's top, and the skull rock's inside floor.
+	 */
+	public List<List<BlockPos>> shelters() {
+		List<List<BlockPos>> out = new ArrayList<>();
+		for (Tower t : plan.towers) {
+			List<BlockPos> cells = new ArrayList<>();
+			for (int dx = 0; dx <= 1; dx++) {
+				for (int dz = 0; dz <= 1; dz++) {
+					cells.add(new BlockPos(t.x + dx, centre.getY() + 1, t.z + dz));
+				}
+			}
+			for (int dx = 0; dx <= 1; dx++) {
+				for (int dz = 0; dz <= 1; dz++) {
+					cells.add(new BlockPos(t.x + dx, centre.getY() + t.height + 1, t.z + dz));
+				}
+			}
+			out.add(cells);
+		}
+		if (plan.winding != null) {
+			List<BlockPos> cells = new ArrayList<>();
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					cells.add(windingTop().offset(dx, 0, dz));
+				}
+			}
+			out.add(cells);
+		}
+		List<BlockPos> skull = skullFloorSpots();
+		if (!skull.isEmpty()) {
+			out.add(skull);
+		}
+		return out;
+	}
+
 	public List<BlockPos> shadeSpots() {
 		List<BlockPos> spots = new ArrayList<>();
 		BlockPos room = roomCentre();
@@ -2372,18 +2532,7 @@ public class CampPiece extends StructurePiece {
 			Direction f = plan.skull.facing;
 			Direction across = f.getClockWise();
 			int sink = plan.skull.buried ? SKULL_BURIED_SINK : 0;
-			BlockPos chest = skullChest();
-			for (int u = -2; u <= 2; u++) {
-				for (int w = -3; w <= 1; w++) {
-					if (skullHollow(u, w, sink + 1) && skullHollow(u, w, sink + 3)) {
-						BlockPos spot = new BlockPos(plan.skull.x + across.getStepX() * u + f.getStepX() * w, centre.getY() + 1,
-								plan.skull.z + across.getStepZ() * u + f.getStepZ() * w);
-						if (!spot.equals(chest)) {
-							spots.add(spot);
-						}
-					}
-				}
-			}
+			spots.addAll(skullFloorSpots());
 		}
 		if (plan.winding != null) {
 			for (int dx = -1; dx <= 1; dx++) {

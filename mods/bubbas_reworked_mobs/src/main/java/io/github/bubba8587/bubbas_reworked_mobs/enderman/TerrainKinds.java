@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 
 /**
- * How endermen sort blocks (specs/endermen.md, E1). No record of placed blocks: each spot is bucketed by what kind of
+ * How endermen sort blocks (specs/endermen/README.md, E1). No record of placed blocks: each spot is bucketed by what kind of
  * block it is.
  * <ul>
  * <li>{@link Family terrain families}: the blocks natural terrain is made of (dirt, sand, stone...). Freely reverted

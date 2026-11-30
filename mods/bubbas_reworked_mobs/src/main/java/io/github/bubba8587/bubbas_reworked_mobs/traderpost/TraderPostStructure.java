@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 
 /**
- * A trader post (specs/monster-camps.md "Trader posts"), placed by its structure set like any vanilla structure (so
+ * A trader post (specs/monster-camps/trader-posts.md "Trader posts"), placed by its structure set like any vanilla structure (so
  * /locate finds it). Needs dry, nearly flat open ground in its biomes; in a desert only near its edge; never near a
  * monster camp or crypt yard.
  */

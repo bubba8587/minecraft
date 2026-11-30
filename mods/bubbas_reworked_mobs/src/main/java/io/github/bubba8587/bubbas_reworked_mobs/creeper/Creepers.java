@@ -6,7 +6,7 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
-/** Wiring for the watcher creeper (specs/creepers.md): attacks startle it; the per-player watcher spawner ticks. */
+/** Wiring for the watcher creeper (specs/creepers/README.md): attacks startle it; the per-player watcher spawner ticks. */
 public final class Creepers {
 	private Creepers() {
 	}
@@ -20,14 +20,10 @@ public final class Creepers {
 				CreeperPillar.putDown(creeper, null);
 			}
 		});
-		// One attack fills the meter partway (owner). Only damage with an attacker counts (hits, arrows, thrown things);
-		// a fall or a cactus doesn't startle it (vanilla's fall-swell still happens).
+		// Damage with an attacker behind it startles it.
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseTaken, taken, blocked) -> {
-			if (entity instanceof Creeper creeper && source.getEntity() != null && CreeperMind.active(creeper)) {
-				if (!((CreeperAccess) creeper).brm$isVanilla()) {
-					CreeperAccess.mind(creeper).attacked(source.getEntity(), creeper.level().getGameTime(),
-							source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile);
-				}
+			if (entity instanceof Creeper creeper && source.getEntity() != null && CreeperMind.active(creeper) && !((CreeperAccess) creeper).brm$isVanilla()) {
+				CreeperAccess.mind(creeper).attacked(source.getEntity(), source.getDirectEntity(), creeper.level().getGameTime());
 			}
 		});
 		ServerTickEvents.END_LEVEL_TICK.register(WatcherSpawning::tick);

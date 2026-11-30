@@ -66,6 +66,9 @@ public class PackcheckGameTest {
 			grid(Map.of('m', Items.MUD, 's', Items.RED_SAND), "   ", " s ", "  m")),
 		crafting("sand2redsand", Items.RED_SAND, 8, null, List.of(),
 			grid(Map.of('s', Items.SAND, 'n', Items.IRON_NUGGET), "sss", "sns", "sss")),
+		crafting("calcite2gunpowder", Items.GUNPOWDER, 6, null, List.of(),
+			grid(Map.of('C', Items.CALCITE, 'c', Items.CHARCOAL, 's', Items.SULFUR_SPIKE), "Ccc", " s ", "  s"),
+			grid(Map.of('C', Items.CALCITE, 'c', Items.COAL, 'h', Items.CHARCOAL, 's', Items.SULFUR_SPIKE), "   ", "sCs", "ch ")),
 		// block_state {synthetic:"true"}: read by the companion mod (specs/extra-recipes-mod.md); ignored without it.
 		cooking(RecipeType.BLASTING, "blast2diamond", Items.DEEPSLATE_DIAMOND_ORE, "Synthetic Diamond Ore", List.of(), 4000, 5.0F,
 			Items.COAL_BLOCK).withBlockState(Map.of("synthetic", "true")),
@@ -107,6 +110,7 @@ public class PackcheckGameTest {
 	@GameTest public void mudToClay(GameTestHelper helper) { check(helper, "mud2clay"); }
 	@GameTest public void sandToRedSand(GameTestHelper helper) { check(helper, "sand2redsand"); }
 	@GameTest public void boneToCalcite(GameTestHelper helper) { check(helper, "bone2calcite"); }
+	@GameTest public void calciteToGunpowder(GameTestHelper helper) { check(helper, "calcite2gunpowder"); }
 	@GameTest public void deepslateToTuff(GameTestHelper helper) { check(helper, "deepslate2tuff"); }
 	@GameTest public void basaltToSmooth(GameTestHelper helper) { check(helper, "basalt2smooth"); }
 	@GameTest public void ironNugget(GameTestHelper helper) { check(helper, "ironnugget"); }

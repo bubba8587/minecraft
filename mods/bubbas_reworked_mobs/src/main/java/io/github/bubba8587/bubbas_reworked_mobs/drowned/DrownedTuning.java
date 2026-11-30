@@ -85,8 +85,44 @@ public final class DrownedTuning {
 	/** ... for this many ticks plus up to DIP_TICKS_EXTRA more. */
 	public static final int DIP_TICKS = 20;
 	public static final int DIP_TICKS_EXTRA = 40;
-	/** Creative players' stares count; creative players are never grabbed (they can't drown). */
-	public static final boolean GRAB_CREATIVE_PLAYERS = false;
+
+	// --- ways out: each state's time limit and entry beat (specs/drowned.md "The mind") ---------------
+	/** Travelling to its spot: at most this long (30 s), then it gives the spot up and looks for another. */
+	public static final int TRAVEL_LIMIT = 600;
+	/** Setting off (it noticed a player, or moves on unseen): a pause first, looking at the player. */
+	public static final int TRAVEL_BEAT = 10;
+	/** Tries at a path to its spot before it gives the spot up ... */
+	public static final int PATH_TRIES = 3;
+	/** ... with this pause between tries ... */
+	public static final int PATH_PAUSE_TICKS = 20;
+	/** ... after which the spot is skipped this long (1 min). */
+	public static final int SPOT_FORGET_TICKS = 1200;
+	/** Lurking, pushed farther than this from its spot's centre: it swims back. */
+	public static final double PUSHED_OFF_DISTANCE = 2.5;
+	/** The lunge's wind-up: it comes up and turns toward the victim this long before it lunges. */
+	public static final int SURGE_WIND_UP = 8;
+	/** The lunge, wind-up included, lasts at most this long (2 s); then it backs off. */
+	public static final int SURGE_LIMIT = 40;
+	/** Lunges that run out of time at one victim (a fence, a bank too high) before it leaves them be ... */
+	public static final int LUNGE_TRIES = 2;
+	/** ... for this long (30 s). */
+	public static final int VICTIM_FORGET_TICKS = 600;
+	/** Dragging, or holding on beside the one that drags, at most this long (1 min, past every death time); then it lets go. */
+	public static final int DRAG_LIMIT = 1200;
+	/** Swimming over to join: a pause first, then at most this long (10 s). */
+	public static final int JOIN_BEAT = 5;
+	public static final int JOIN_LIMIT = 200;
+	/** Backing off (after letting go, a lunge that failed, or being hit): a pause looking at what happened, then it swims away for the rest of this (3 s in all). */
+	public static final int RETREAT_BEAT = 10;
+	public static final int RETREAT_LIMIT = 60;
+	/** It swims up to this far away (and this far up or down) when it backs off. */
+	public static final int RETREAT_RANGE = 8;
+	public static final int RETREAT_HEIGHT = 4;
+	/** Warded off (an avoid target in its brain, or a ward's goal moving it): its tell, then at most this long before it rests (IDLE). */
+	public static final int WARDED_BEAT = 10;
+	public static final int WARDED_TICKS = 200;
+	/** Turning: at most this many degrees a tick (half a turn in 9 ticks). */
+	public static final float TURN_SPEED = 20.0F;
 
 	// --- the surge --------------------------------------------------------------------------------
 	/** A victim this close (horizontally) ... */

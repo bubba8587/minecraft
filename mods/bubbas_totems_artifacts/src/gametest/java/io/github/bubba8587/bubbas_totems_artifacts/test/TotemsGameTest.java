@@ -56,7 +56,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * The five totems of 2026-11-16 (specs/totems-artifacts.md): Keeping, Gathering, Fortification, Growth, Seeking. Core
+ * The five totems of 2026-11-16 (specs/totems-artifacts/README.md): Keeping, Gathering, Fortification, Growth, Seeking. Core
  * tests (one per totem) run through BubbasTotemsArtifactsCoreGameTest; the rest is milestone. The beacon side:
  * TotemsBeaconGameTest.
  */
@@ -431,10 +431,27 @@ public class TotemsGameTest {
 		helper.succeed();
 	}
 
+	/** Core. An empty map used on a Seeking statue goes in, and a second map is refused while it works. */
+	public void seekingStatueTakesAMap(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos statue = new BlockPos(8, 1, 8);
+		helper.setBlock(statue, io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock.stateFor(io.github.bubba8587.bubbas_totems_artifacts.statue.TotemType.SEEKING));
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.MAP, 2));
+		BlockPos at = helper.absolutePos(statue);
+		helper.assertTrue(io.github.bubba8587.bubbas_totems_artifacts.seeking.SeekingMap.insert(level, at, player, InteractionHand.MAIN_HAND), "the map didn't go in");
+		helper.assertFalse(io.github.bubba8587.bubbas_totems_artifacts.seeking.SeekingMap.insert(level, at, player, InteractionHand.MAIN_HAND), "a busy statue took a second map");
+		helper.assertTrue(player.getMainHandItem().getCount() == 1, "maps left in hand: " + player.getMainHandItem().getCount());
+		helper.assertTrue(io.github.bubba8587.bubbas_totems_artifacts.seeking.SeekingMap.display(level, at) != null, "the statue doesn't hold the map");
+		helper.succeed();
+	}
+
 	/**
-	 * Core. An empty map used on a Seeking statue goes in (a second map is refused while it works), and after a while
-	 * pops out of the statue's front filled in: almost every pixel drawn.
+	 * Milestone. An empty map used on a Seeking statue goes in (a second map is refused while it works), and after a
+	 * while pops out of the statue's front filled in: almost every pixel drawn. The limit is generous: the fill waits on
+	 * world generation of the map's area, and the test server spins through thousands of ticks while it runs.
 	 */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 24000)
 	public void seekingStatueFillsAMap(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos statue = new BlockPos(8, 1, 8);

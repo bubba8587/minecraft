@@ -28,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Every vanilla creeper becomes a nervous watcher (specs/creepers.md), no new entity type: vanilla's hunting goals
+ * Every vanilla creeper becomes a nervous watcher (specs/creepers/README.md), no new entity type: vanilla's hunting goals
  * (both target goals, MeleeAttackGoal, SwellGoal) are wrapped so they run only while the creeper is charged, and the
  * watcher's fuse and watch goals take their priorities. Floating, cat avoidance, strolling and looking around stay.
  * Creepers from spawners and trial spawners stay vanilla, saved as
@@ -49,7 +49,7 @@ abstract class CreeperMixin extends Monster implements CreeperAccess {
 	public CreeperMind brm$mind() {
 		// Lazy: registerGoals runs inside Mob's constructor, before this class's fields are initialised.
 		if (brm$mind == null) {
-			brm$mind = new CreeperMind();
+			brm$mind = new CreeperMind((Creeper) (Object) this);
 		}
 		return brm$mind;
 	}
@@ -91,7 +91,7 @@ abstract class CreeperMixin extends Monster implements CreeperAccess {
 				}
 			}
 		}
-		getNavigation().setRequiredPathLength(16.0F); // vanilla's default, raised by the watch goal
+		getNavigation().setRequiredPathLength(io.github.bubba8587.bubbas_reworked_mobs.creeper.CreeperTuning.VANILLA_PATH_LENGTH);
 	}
 
 	@Override

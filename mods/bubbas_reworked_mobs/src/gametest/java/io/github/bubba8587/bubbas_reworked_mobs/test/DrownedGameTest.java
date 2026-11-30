@@ -422,6 +422,193 @@ public class DrownedGameTest {
 		helper.succeed();
 	}
 
+	// --- ways out: the player-action table's cells (specs/drowned.md "Player actions") -------------------
+
+	/**
+	 * The pool split by a wall (x 12, three blocks over the surface, across the whole structure): the pit's drowned
+	 * can't reach any of the shallows' lurk spots. A survival player stands still on the bank, back to the water.
+	 */
+	static Drowned walledOff(GameTestHelper helper, ServerPlayer[] player) {
+		for (int z = 0; z < 16; z++) {
+			for (int y = 7; y <= 10; y++) {
+				helper.setBlock(12, y, z, net.minecraft.world.level.block.Blocks.STONE);
+			}
+		}
+		player[0] = playerOnLand(helper, 2.5, 8.5, 90.0F, 0.0F);
+		return drowned(helper, 16.5, 1.0, 8.5);
+	}
+
+	/**
+	 * A player standing still by spots the drowned can't reach: it gives the first up well inside its travel limit
+	 * (a few failed paths, not one every tick) and picks another, and never lurks.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_unreach", structure = FIELD, maxTicks = 800)
+	public void givesUpAnUnreachableSpotAndPicksAnother(GameTestHelper helper) {
+		ServerPlayer[] player = new ServerPlayer[1];
+		Drowned drowned = walledOff(helper, player);
+		BlockPos[] first = {null};
+		long[] travelFrom = {-1, -1};
+		int[] paths = {0};
+		Object[] lastPath = {null};
+		helper.onEachTick(() -> {
+			face(player[0], 90.0F, 0.0F);
+			DrownedMind mind = mind(drowned);
+			Object path = drowned.getNavigation().getPath();
+			if (path != null && path != lastPath[0]) {
+				paths[0]++;
+			}
+			lastPath[0] = path;
+			helper.assertTrue(mind.state() != DrownedMind.State.LURK, "it can't reach any spot, so it should never lurk: " + mind.phases());
+			if (first[0] == null && mind.state() == DrownedMind.State.TRAVEL && mind.spot() != null) {
+				first[0] = mind.spot().floor();
+				travelFrom[0] = helper.getTick();
+			} else if (first[0] != null && travelFrom[1] < 0 && mind.state() != DrownedMind.State.TRAVEL) {
+				travelFrom[1] = helper.getTick();
+				long took = travelFrom[1] - travelFrom[0];
+				helper.assertTrue(took <= DrownedTuning.TRAVEL_LIMIT + 20, "it should give the spot up within its travel limit, took " + took);
+				String why = mind.phases().history().getLast().reason();
+				helper.assertTrue(why.contains("can't reach") || why.contains("timed out"), "it should give up for can't-get-there, not: " + mind.phases());
+			} else if (travelFrom[1] >= 0 && mind.state() == DrownedMind.State.TRAVEL && mind.spot() != null) {
+				helper.assertTrue(!mind.spot().floor().equals(first[0]), "it should pick another spot, not the one it gave up: " + mind.phases());
+				helper.assertTrue(paths[0] <= 3 * DrownedTuning.PATH_TRIES, "a few paths per spot, not one a tick: " + paths[0]);
+				drowned.discard();
+				TestPlayers.remove(helper, player[0]);
+				helper.succeed();
+			}
+		});
+	}
+
+	/**
+	 * A survival player at the edge turns their back, and as it winds up they step back behind a fence: it lunges but
+	 * can't get over. The lunge ends within its limit and it backs off; the player is never grabbed.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_fence", structure = FIELD, maxTicks = 200)
+	public void lungeAtAFencedPlayerEndsInTime(GameTestHelper helper) {
+		Drowned drowned = lurker(helper);
+		ServerPlayer player = playerOnLand(helper, 5.5, 8.5, 90.0F, 0.0F);
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 600, 4));
+		long[] lunge = {-1};
+		helper.onEachTick(() -> {
+			face(player, 90.0F, 0.0F);
+			DrownedMind mind = mind(drowned);
+			helper.assertTrue(player.getVehicle() == null, "it can't reach a player behind a fence: " + mind.phases());
+			if (lunge[0] < 0 && mind.state() == DrownedMind.State.SURGE) {
+				lunge[0] = helper.getTick();
+				for (int z = 3; z <= 13; z++) {
+					helper.setBlock(5, 9, z, net.minecraft.world.level.block.Blocks.OAK_FENCE);
+				}
+				Vec3 back = helper.absoluteVec(new Vec3(3.5, 9.0, 8.5));
+				player.snapTo(back.x, back.y, back.z, 90.0F, 0.0F);
+			} else if (lunge[0] >= 0 && mind.state() != DrownedMind.State.SURGE) {
+				long took = helper.getTick() - lunge[0];
+				helper.assertTrue(took <= DrownedTuning.SURGE_LIMIT + 20, "the lunge should end within its limit, took " + took);
+				helper.assertTrue(mind.state() == DrownedMind.State.RETREAT, "a failed lunge backs off: " + mind.phases());
+				drowned.discard();
+				TestPlayers.remove(helper, player);
+				helper.succeed();
+			}
+			if (lunge[0] < 0 && helper.getTick() == 80) {
+				helper.fail("a back turned at the edge should start a lunge: " + mind.phases());
+			}
+		});
+	}
+
+	/** A held player who switches to creative is let go within a second (vanilla's combat rules: monsters leave creative players be). */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_creative", structure = FIELD, maxTicks = 100)
+	public void heldPlayerGoingCreativeIsLetGo(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Drowned drowned = drowned(helper, 9.5, 7.0, 8.5);
+		ServerPlayer player = TestPlayers.connected(helper, GameType.SURVIVAL);
+		Vec3 abs = helper.absoluteVec(new Vec3(9.5, 7.0, 9.5));
+		player.snapTo(abs.x, abs.y, abs.z, 0.0F, 0.0F);
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 600, 4));
+		helper.runAtTickTime(2, () -> {
+			mind(drowned).grab(drowned, level, player);
+			helper.assertTrue(player.getVehicle() == drowned, "the survival player should be held");
+		});
+		helper.runAtTickTime(20, () -> {
+			helper.assertTrue(player.getVehicle() == drowned, "still held while in survival: " + mind(drowned).phases());
+			player.setGameMode(GameType.CREATIVE);
+		});
+		helper.runAtTickTime(40, () -> {
+			helper.assertTrue(player.getVehicle() == null, "a creative player should be let go within a second: " + mind(drowned).phases());
+			helper.assertTrue(mind(drowned).state() == DrownedMind.State.RETREAT, "letting go, it backs off: " + mind(drowned).phases());
+			drowned.discard();
+			TestPlayers.remove(helper, player);
+			helper.succeed();
+		});
+	}
+
+	/**
+	 * Warded off (an avoid target in its brain, as a Totem of Warding's pulse leaves; Totems & Artifacts' WardingGameTest
+	 * checks the pulse itself): lurking, dragging, backing off or travelling, it leaves the state within a tick or two,
+	 * letting go of its victim, and rests (IDLE) once the scare wears off.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_warded", structure = FIELD, maxTicks = 500)
+	public void wardedOffItLeavesEveryState(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = playerOnLand(helper, 3.5, 8.5, -90.0F, 0.0F);
+		Drowned drowned = lurker(helper);
+		Villager[] villager = new Villager[1];
+		long[] at = new long[1];
+		Runnable ward = () -> {
+			drowned.getBrain().setMemoryWithExpiry(net.minecraft.world.entity.ai.memory.MemoryModuleType.AVOID_TARGET, player, 40L);
+			at[0] = helper.getTick();
+		};
+		Runnable leftAtOnce = () -> {
+			helper.assertTrue(mind(drowned).state() == DrownedMind.State.WARDED && mind(drowned).victim() == null && !drowned.isVehicle(),
+					"warded off, it leaves what it was doing: " + mind(drowned).phases());
+			helper.assertTrue(helper.getTick() - at[0] <= 2, "within a tick or two, took " + (helper.getTick() - at[0]));
+		};
+		int[] calmed = {0};
+		Runnable rests = () -> {
+			long rested = mind(drowned).phases().history().stream().filter(t -> t.from() == DrownedMind.State.WARDED && t.to() == DrownedMind.State.IDLE).count();
+			helper.assertTrue(mind(drowned).state() != DrownedMind.State.WARDED && rested > calmed[0], "the scare over, it rests: " + mind(drowned).phases());
+			calmed[0]++;
+		};
+		helper.startSequence()
+				.thenIdle(2)
+				.thenExecute(() -> {
+					helper.assertTrue(mind(drowned).state() == DrownedMind.State.LURK, "lurking to start: " + mind(drowned).phases());
+					ward.run();
+				})
+				.thenWaitUntil(leftAtOnce)
+				.thenWaitUntil(rests)
+				.thenExecute(() -> {
+					villager[0] = helper.spawn(EntityTypes.VILLAGER, new Vec3(9.5, 7.0, 9.5));
+					mind(drowned).grab(drowned, level, villager[0]);
+				})
+				.thenExecute(() -> {
+					helper.assertTrue(villager[0].getVehicle() == drowned, "dragging: " + mind(drowned).phases());
+					ward.run();
+				})
+				.thenWaitUntil(leftAtOnce)
+				.thenExecute(() -> helper.assertTrue(villager[0].getVehicle() == null, "it let go of the villager"))
+				.thenWaitUntil(rests)
+				.thenExecute(() -> mind(drowned).grab(drowned, level, villager[0]))
+				.thenExecute(() -> mind(drowned).release(drowned, false))
+				.thenExecute(() -> {
+					helper.assertTrue(mind(drowned).state() == DrownedMind.State.RETREAT, "backing off: " + mind(drowned).phases());
+					ward.run();
+				})
+				.thenWaitUntil(leftAtOnce)
+				.thenWaitUntil(rests)
+				.thenExecute(() -> mind(drowned).pinTo(drowned, spot(helper)))
+				.thenExecute(() -> {
+					helper.assertTrue(mind(drowned).state() == DrownedMind.State.TRAVEL, "travelling: " + mind(drowned).phases());
+					ward.run();
+				})
+				.thenWaitUntil(leftAtOnce)
+				.thenExecute(() -> {
+					drowned.discard();
+					if (villager[0] != null) {
+						villager[0].discard();
+					}
+					TestPlayers.remove(helper, player);
+				})
+				.thenSucceed();
+	}
+
 	/** Buried treasure can hold a trident (rare). */
 	@GameTest(maxTicks = 5)
 	public void buriedTreasureCanHoldATrident(GameTestHelper helper) {
@@ -430,7 +617,7 @@ public class DrownedGameTest {
 		int found = 0;
 		for (int i = 0; i < 400; i++) {
 			LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO)).create(LootContextParamSets.CHEST);
-			for (ItemStack stack : table.getRandomItems(params)) {
+			for (ItemStack stack : table.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED01L * 100000L + i))) {
 				if (stack.is(Items.TRIDENT)) {
 					found++;
 				}

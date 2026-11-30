@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # dte:C1,B16
-"""The spun web's pixel texture (specs/spiders.md "Spun webs"), 16x and its 32x twin.
+"""The spun web's pixel texture (specs/spiders/webs.md "Spun webs"), 16x and its 32x twin.
 
 The renderer draws each strand as a stepped line of square pixels snapped to the world's texel grid and colours each
 pixel from vanilla's cobweb palette (white, pale and cool grey) itself, so this texture is just a crisp, opaque white

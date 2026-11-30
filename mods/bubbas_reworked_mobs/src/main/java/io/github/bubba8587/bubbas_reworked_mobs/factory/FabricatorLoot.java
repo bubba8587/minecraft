@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * Fabricator chest loot (specs/mob-factory.md, "Loot"; owner, 2026-11-22: there's a whole Warden, it should be
+ * Fabricator chest loot (specs/mob-factory/running.md, "Loot"; owner, 2026-11-22: there's a whole Warden, it should be
  * rewarding). The Warden's office chests: "the factory's paperwork" (3-5 rolls), valuables (2-4 rolls of diamonds,
  * emeralds, gold, iron, echo shards, experience bottles) and one guaranteed treasure (Swift Sneak or a 30-39 level
  * book or diamond piece, god apple, totem, netherite template, recovery compass, ward/silence trim, a disc). Data:

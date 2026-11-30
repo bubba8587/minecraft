@@ -20,7 +20,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Endermen in a real (default-preset, fixed-seed) world, specs/endermen.md: the three natural cairn sites nearest spawn
+ * Endermen in a real (default-preset, fixed-seed) world, specs/endermen/README.md: the three natural cairn sites nearest spawn
  * as they generate (the footing stub), and an enderman carrying a cairn block. Screenshots: cairn-N-stub,
  * enderman-carrying. Built cairns of every form are the {@code cairnforms} part (CairnFormsClientGameTest).
  */

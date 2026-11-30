@@ -52,7 +52,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 /**
- * One trader post, built in code (specs/monster-camps.md "Trader posts"). Laid out in a local frame round its centre:
+ * One trader post, built in code (specs/monster-camps/trader-posts.md "Trader posts"). Laid out in a local frame round its centre:
  * u across (right), w toward the front (the path out). Everything is decided from the seed before any block is read.
  */
 public class TraderPostPiece extends StructurePiece {
@@ -364,15 +364,16 @@ public class TraderPostPiece extends StructurePiece {
 		BlockState centreTop = null;
 		for (int x = centre.getX() - REACH; x <= centre.getX() + REACH; x++) {
 			for (int z = centre.getZ() - REACH; z <= centre.getZ() + REACH; z++) {
-				if (!b.inside(x, centre.getY(), z)) {
-					continue;
-				}
 				int u = lu(x, z);
 				int w = lw(x, z);
 				int du = Math.max(0, Math.abs(u) - HALF_U);
 				int dw = w < BACK_W ? BACK_W - w : Math.max(0, w - FRONT_W);
 				int d = Math.max(du, dw);
 				if (d > SKIRT) {
+					continue;
+				}
+				if (!b.inside(x, centre.getY(), z)) {
+					b.clearCover(x, z); // a neighbouring chunk's column: its canopy over the post goes (ClippedBuild)
 					continue;
 				}
 				int g = b.ground(x, z);
@@ -408,13 +409,13 @@ public class TraderPostPiece extends StructurePiece {
 				if (t != g || surface != top) {
 					b.put(x, t, z, surface);
 				}
-				for (int y = Math.max(t, g) + 1; y <= t + (d == 0 ? 14 : 8); y++) {
-					BlockPos pos = new BlockPos(x, y, z);
-					BlockState s = b.level().getBlockState(pos);
-					if (!s.isAir() && b.inside(x, y, z) && (ClippedBuild.cover(s) || d == 0 && y <= t + 6)) {
+				// the plaza's headroom: anything solid (a rock, a bank) cleared 6 up; then every tree and plant to the sky
+				for (int y = Math.max(t, g) + 1; d == 0 && y <= t + 6; y++) {
+					if (!b.level().getBlockState(new BlockPos(x, y, z)).isAir()) {
 						b.put(x, y, z, Blocks.AIR.defaultBlockState());
 					}
 				}
+				b.clearCover(x, z);
 			}
 		}
 		k.sandy = centreTop != null && centreTop.is(BlockTags.SAND);
@@ -503,6 +504,14 @@ public class TraderPostPiece extends StructurePiece {
 			RandomizableContainer.setBlockEntityLootTable(k.b.level(), RandomSource.create(seed ^ 0xBA22E1L), at(-1, 1, -7), TraderPosts.LOOT);
 		}
 		k.put(0, 1, -7, hay(side(1).getAxis()));
+		// the trader's cache: an oxidized copper chest under the floor beneath the rug, no tell (as vanilla's abandoned camps)
+		BlockPos cache = cache();
+		if (cache != null) {
+			k.put(0, -1, -6, Blocks.COPPER_CHEST.weathering().oxidized().defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, front()));
+			if (k.inside(0, -1, -6)) {
+				RandomizableContainer.setBlockEntityLootTable(k.b.level(), RandomSource.create(seed ^ 0xCAC4EL), cache, TraderPosts.CACHE_LOOT);
+			}
+		}
 		k.put(1, 1, -7, barrel(Direction.UP));
 		k.put(2, 1, -7, barrel(front()));
 		// counter
@@ -681,5 +690,11 @@ public class TraderPostPiece extends StructurePiece {
 	private static void add(BannerPatternLayers.Builder builder, HolderLookup.RegistryLookup<BannerPattern> patterns, ResourceKey<BannerPattern> key,
 			DyeColor color) {
 		builder.add(patterns.getOrThrow(key), color);
+	}
+
+	/** The trader's buried cache under the stall's rug (half of all posts, from the seed), or null. */
+	public @org.jspecify.annotations.Nullable BlockPos cache() {
+		return RandomSource.create(net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(seed ^ 0xCAC4E5L)).nextFloat() < TraderPosts.CACHE_CHANCE
+				? at(0, -1, -6) : null;
 	}
 }

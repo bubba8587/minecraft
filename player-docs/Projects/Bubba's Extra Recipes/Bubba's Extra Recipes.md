@@ -19,6 +19,7 @@ modrinth:
 **Bubba's Extra Recipes** is a datapack that adds a handful of recipes for awkward or grindy items, with an optional Fabric mod that adds features of its own.
 
 - Renewable sand, red sand, clay, calcite, tuff, smooth basalt and glowstone dust.
+- Gunpowder from calcite, charcoal and sulfur spikes, no creepers needed.
 - A way to make tridents.
 - Uses for rotten flesh and spare charcoal.
 - The optional mod adds the Glider, Quartz Shards (quartz from stone) and Synthetic Diamond Ore.

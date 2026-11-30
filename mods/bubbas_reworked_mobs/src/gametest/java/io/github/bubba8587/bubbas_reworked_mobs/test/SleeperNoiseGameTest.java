@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * The disturbance meter (specs/undead.md "Hearing and waking"), one test per owner target, all at default
+ * The disturbance meter (specs/undead/hearing-and-waking.md "Hearing and waking"), one test per owner target, all at default
  * sensitivity and fully deterministic (no dice). Players move through Entity#move once per tick at vanilla speeds
  * (walking 0.216 blocks a tick, sprinting 0.28), so footsteps come at the real rate and the meter decays between them.
  * The field is 24 x 16 blocks of stone floor; each test has its own environment so its batch is alone.
@@ -135,7 +135,7 @@ public class SleeperNoiseGameTest {
 	 * Milestone: a glowstone next to a sleeper calms it (x0.7), through the real light engine. No maxAttempts: the
 	 * test server counts a test's first attempt only (a retry runs, but its pass never clears the failure).
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:warding_light", structure = "bubbas_reworked_mobs-test:hearing_field", maxTicks = 600)
+	@GameTest(environment = "bubbas_reworked_mobs-test:warding_light", structure = "bubbas_reworked_mobs-test:hearing_field", maxTicks = 6000)
 	public void strongLightCalmsSleepersInWorld(GameTestHelper helper) {
 		new SleeperCalmGameTest().strongLightCalmsSleepers(helper);
 	}

@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 
-/** Cairn offerings: one item, once ever per picked site (specs/endermen.md "Cairn gifts"). */
+/** Cairn offerings: one item, once ever per picked site (specs/endermen/ripple-and-pulse.md "Cairn gifts"). */
 public final class CairnGifts {
 	/** Sites whose offering was laid, by origin. */
 	public record Given(List<Long> offered) {

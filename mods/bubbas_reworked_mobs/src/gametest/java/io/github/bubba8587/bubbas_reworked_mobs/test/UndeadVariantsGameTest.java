@@ -2,6 +2,7 @@
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
 import io.github.bubba8587.bubbas_reworked_mobs.bogged.BoggedLurk;
+import io.github.bubba8587.bubbas_reworked_mobs.bogged.BoggedTuning;
 import io.github.bubba8587.bubbas_reworked_mobs.registry.ModBlocks;
 import io.github.bubba8587.bubbas_reworked_mobs.registry.ModEntities;
 import io.github.bubba8587.bubbas_reworked_mobs.undead.SleeperPose;
@@ -22,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Husk and stray sleepers and the lurking bogged (specs/undead.md "Undead variants"). Milestone; the husk test is core
+ * Husk and stray sleepers and the lurking bogged (specs/undead/variants.md "Undead variants"). Milestone; the husk test is core
  * (through ReworkedMobsCoreGameTest).
  */
 public class UndeadVariantsGameTest {
@@ -108,6 +109,50 @@ public class UndeadVariantsGameTest {
 			helper.assertTrue(!BoggedLurk.isLurking(bogged) && bogged.getTarget() == player, "it should ambush once the player's back is turned");
 			TestPlayers.remove(helper, player);
 			helper.succeed();
+		});
+	}
+
+	/**
+	 * Sent to a hiding spot walled in by glass, with a survival player standing still nearby: it gives the spot up
+	 * within its travel limit (a few failed paths) and doesn't go back to it.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:bogged_unreach", maxTicks = 800)
+	public void boggedGivesUpASpotItCantReach(GameTestHelper helper) {
+		BlockPos spot = pool(helper);
+		for (int x = 0; x <= 4; x++) {
+			for (int z = 0; z <= 4; z++) {
+				if (x == 0 || x == 4 || z == 0 || z == 4) {
+					for (int y = 3; y <= 5; y++) {
+						helper.setBlock(x, y, z, Blocks.GLASS);
+					}
+				}
+			}
+		}
+		BlockPos abs = helper.absolutePos(spot);
+		Bogged bogged = helper.spawn(net.minecraft.world.entity.EntityTypes.BOGGED, new Vec3(6.5, 3.0, 6.5));
+		ServerPlayer player = TestPlayers.survivalAt(helper, 6.5, 1.5, 0.0F);
+		player.snapTo(player.getX(), helper.absoluteVec(new Vec3(0, 3.0, 0)).y, player.getZ(), 0.0F, 0.0F);
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.RESISTANCE, 1200, 4));
+		helper.runAtTickTime(2, () -> BoggedLurk.travelTo(bogged, abs));
+		long[] gaveUp = {-1};
+		helper.onEachTick(() -> {
+			if (helper.getTick() < 3) {
+				return;
+			}
+			String mind = io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Phases.describe(bogged);
+			helper.assertTrue(!BoggedLurk.isLurking(bogged), "it can't reach the walled-in pool: " + mind);
+			if (gaveUp[0] < 0 && !"TRAVEL".equals(BoggedLurk.state(bogged))) {
+				gaveUp[0] = helper.getTick();
+				helper.assertTrue(gaveUp[0] - 2 <= BoggedTuning.TRAVEL_TIMEOUT + 20, "it should give up within its travel limit: " + mind);
+				helper.assertTrue(mind.contains("can't reach") || mind.contains("timed out"), "it should give up for can't-get-there: " + mind);
+			}
+			if (gaveUp[0] >= 0) {
+				helper.assertTrue(!abs.equals(BoggedLurk.spot(bogged)), "a spot given up is skipped for a while: " + mind);
+				if (helper.getTick() > gaveUp[0] + 60) {
+					TestPlayers.remove(helper, player);
+					helper.succeed();
+				}
+			}
 		});
 	}
 }

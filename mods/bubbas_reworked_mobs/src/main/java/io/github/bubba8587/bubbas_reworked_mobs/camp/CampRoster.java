@@ -28,7 +28,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A camp's roster (specs/monster-camps.md): its kind's mobs, {@link CampTuning.Size#roster} of them plus a leader.
+ * A camp's roster (specs/monster-camps/README.md): its kind's mobs, {@link CampTuning.Size#roster} of them plus a leader.
  * Archers take the tower platforms first (roofed); the rest stand round the fire, or by day in the camp's shade (the
  * room, the lean-to, under the towers) since they burn in the sun like any other (camp/CampShade). They stay at the
  * camp (a home radius), never despawn, and are tagged with their camp so their deaths are counted.
@@ -86,7 +86,7 @@ public final class CampRoster {
 	}
 
 	/**
-	 * A mini dungeon's roster (specs/monster-camps.md "Roster and AI"): the leader in the hall, guards posted per floor
+	 * A mini dungeon's roster (specs/monster-camps/dungeons.md "Roster and AI"): the leader in the hall, guards posted per floor
 	 * ({@link CampTuning#posts}; a floor that wasn't built sends its guards to the deepest one that was, or to the
 	 * surface), and the surface members: archers on the towers first, the rest round the fire (by day in the surface
 	 * shade, then room 1).
@@ -121,13 +121,26 @@ public final class CampRoster {
 			}
 		}
 		List<BlockPos> shade = dayShade(level, site, rooms.isEmpty() ? List.of() : rooms.getFirst());
+		List<List<BlockPos>> shelters = shade == null ? List.of() : shelterSpots(level, site);
+		int[] taken = new int[shelters.size()];
 		int tower = 0;
 		int ground = 1;
+		int next = 0;
 		for (int i = 0; i < count[0]; i++) {
 			boolean lookout = kind.archers() && tower < site.towers.size();
 			BlockPos at;
+			int shelter = -1;
+			for (int k = 0; k < shelters.size() && !lookout && shelter < 0; k++) {
+				int s = (next + k) % shelters.size();
+				if (taken[s] < shelters.get(s).size()) {
+					shelter = s;
+					next = s + 1;
+				}
+			}
 			if (lookout) {
 				at = site.towers.get(tower++);
+			} else if (shelter >= 0) {
+				at = shelters.get(shelter).get(taken[shelter]++);
 			} else if (shade != null) {
 				at = shade.isEmpty() ? groundSpot(level, site, ground++) : shade.get(Math.min(ground++ - 1, shade.size() - 1));
 			} else {
@@ -138,6 +151,8 @@ public final class CampRoster {
 				if (lookout) {
 					mob.addTag(CampTuning.LOOKOUT_TAG);
 					mob.setHomeTo(at, 2); // the lookout stays up its tower
+				} else if (shelter >= 0) {
+					CampPosts.postShelter(mob, site, shelter);
 				} else {
 					CampPosts.post(mob, site, 0);
 				}
@@ -168,6 +183,22 @@ public final class CampRoster {
 		}
 		net.minecraft.util.Util.shuffle(spots, random);
 		return spots;
+	}
+
+	/** Each shelter's standable, covered cells (the ground under a tower's platform, its platform, the skull's inside); a lookout's cell left out. */
+	private static List<List<BlockPos>> shelterSpots(ServerLevel level, CampSite site) {
+		List<List<BlockPos>> out = new ArrayList<>();
+		for (List<BlockPos> cells : site.shelters) {
+			List<BlockPos> spots = new ArrayList<>();
+			for (BlockPos cell : cells) {
+				BlockPos at = CampShade.resolve(level, cell);
+				if (at != null && !spots.contains(at) && !site.towers.contains(at)) {
+					spots.add(at);
+				}
+			}
+			out.add(spots);
+		}
+		return out;
 	}
 
 	/** By day (burning kinds): the surface shade spots, then room 1's cells; null by night. */

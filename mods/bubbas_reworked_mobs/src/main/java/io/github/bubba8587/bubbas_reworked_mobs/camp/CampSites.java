@@ -28,7 +28,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The camps and pillager outposts of a level (specs/monster-camps.md), saved with the level (a Fabric data attachment).
+ * The camps and pillager outposts of a level (specs/monster-camps/README.md), saved with the level (a Fabric data attachment).
  * Camps are found from the structure references of the chunks round each player, registered the first time, then:
  * <ul>
  * <li><b>armed</b> while a banner of the camp's kind stands in its box (read from the box's block entities while a

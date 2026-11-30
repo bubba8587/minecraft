@@ -66,8 +66,8 @@ public class ScuttlerGolemRenderer extends MobRenderer<ScuttlerGolem, ScuttlerGo
 	public void extractRenderState(ScuttlerGolem entity, ScuttlerGolemRenderState state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
 		state.sunk = entity.sunk(partialTicks);
-		state.sinking = entity.phase() == ScuttlerGolem.SINKING;
-		state.waiting = entity.phase() == ScuttlerGolem.WAITING;
+		state.sinking = entity.phase() == ScuttlerGolem.State.SINKING;
+		state.waiting = entity.phase() == ScuttlerGolem.State.WAITING;
 		state.carrying = entity.isCarrying();
 		if (entity.isCarrying()) {
 			this.blockModelResolver.update(state.cargo, BARREL, CARGO_CONTEXT);

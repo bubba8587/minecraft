@@ -1,48 +1,49 @@
-// dte:C1
+// dte:C1,A4
 package io.github.bubba8587.bubbas_reworked_mobs.enderman;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.function.Predicate;
 
+import io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind.State;
+import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Travel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The caretaker's work loop (specs/endermen.md, "Two jobs"), replacing vanilla's random take-block and leave-block
- * goals: carrying a block, it takes it to a spot that needs it (a cairn's missing block, or a hole whose original
- * terrain is its family); empty-handed, it takes a block that doesn't belong, or jumps on farmland that should be dirt.
- * It walks, and teleports when far or stuck. A cairn block that can't go in yet is set down near its cairn; any other
- * block nothing needs, it teleports away with and vanishes. With nothing to do at a complete cairn
- * it stands vigil in a ring around it, staring at it. Off while angry, and off when mob griefing is off (vanilla's rule for enderman blocks).
+ * The caretaker's job goal, in place of vanilla's random take-block and leave-block goals: finds a job for its mind
+ * ({@link EndermanMind}) and carries it out (specs/endermen/minds.md).
  */
 public final class EndermanJobGoal extends Goal {
 	private final Enderman enderman;
 	private final EndermanMind mind;
 	private int nextSearch;
-	private int nextPath;
-	private double bestDistance;
-	private int stuckTicks;
 	/** What a vigil stares at: the middle of its cairn. */
 	private BlockPos vigilCentre = BlockPos.ZERO;
 	/** Where a vigil's gaze rests now (drifts over the cairn). */
 	private Vec3 vigilGaze = Vec3.ZERO;
 	private int nextGaze;
-	/** Ticks a leaving enderman waits before it vanishes. */
-	private int leaveTicks;
+	/** Leaving: it has teleported away. */
+	private boolean leftCairn;
+	/** Trampling: since when it has been stepping onto the farmland. */
+	private long stepSince;
 
 	public EndermanJobGoal(Enderman enderman, EndermanMind mind) {
 		this.enderman = enderman;
@@ -51,16 +52,12 @@ public final class EndermanJobGoal extends Goal {
 		this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.JUMP, Goal.Flag.LOOK));
 	}
 
-	private boolean allowed(ServerLevel level) {
-		return enderman.getTarget() == null && level.getGameRules().get(GameRules.MOB_GRIEFING) && !enderman.isPassenger();
-	}
-
 	@Override
 	public boolean canUse() {
-		if (!(enderman.level() instanceof ServerLevel level) || !allowed(level)) {
+		if (!(enderman.level() instanceof ServerLevel level) || mind.cannot(level) != null) {
 			return false;
 		}
-		if (mind.job() != null) {
+		if (mind.acting()) {
 			return true;
 		}
 		if (enderman.tickCount < nextSearch) {
@@ -70,136 +67,23 @@ public final class EndermanJobGoal extends Goal {
 		return plan(level);
 	}
 
-	/** Looks for a job; true when it found one. */
-	boolean plan(ServerLevel level) {
-		long now = level.getGameTime();
-		BlockPos here = enderman.blockPosition();
-		BlockState carried = enderman.getCarriedBlock();
-		if (carried != null) {
-			BlockPos spot = EndermanWork.destination(level, here, carried, enderman.getRandom());
-			if (spot != null) {
-				mind.set(EndermanMind.Job.DELIVER, spot, now);
-				return true;
-			}
-			// a cairn block that can't go in yet: set down near its cairn for a later enderman to bring in
-			CairnSite waitingFor = siteWanting(level, here, carried);
-			if (waitingFor == null && !TerrainKinds.isNatural(carried)) {
-				// one of a cairn's own blocks no cairn wants any more: set down by the nearest cairn built of it
-				CairnSite nearest = CairnSites.nearest(level, here, EndermanTuning.SITE_WORK_RADIUS);
-				waitingFor = nearest != null && nearest.uses(carried.getBlock()) ? nearest : null;
-			}
-			if (waitingFor == null) {
-				// a picked-up block nothing needs: off with it
-				return leave(level, now);
-			}
-			BlockPos ground = setDownSpot(level, waitingFor, carried);
-			if (ground != null) {
-				mind.set(EndermanMind.Job.SET_DOWN, ground, now);
-				return true;
-			}
-		} else {
-			EndermanWork.Found found = EndermanWork.findWork(level, here, enderman.getRandom(), EndermanWork.wanted(level, here));
-			if (found != null) {
-				mind.set(found.kind() == EndermanWork.Kind.TRAMPLE ? EndermanMind.Job.TRAMPLE : EndermanMind.Job.TAKE, found.pos(), now);
-				return true;
-			}
-			// Now and then it goes farther afield for something to do (owner, 2026-11-16: "should endermen occasionally
-			// pick up a new task? I think yes"): a look round a random spot ERRAND_MIN-ERRAND_MAX blocks off.
-			if (enderman.getRandom().nextFloat() < EndermanTuning.ERRAND_CHANCE && errand(level, here, now)) {
-				return true;
-			}
-		}
-		// Nothing to do near it: at a complete cairn (its home first) it stands vigil in the ring around it.
-		CairnSite site = homeSite(level);
-		if (site == null || !site.complete(level)) {
-			site = CairnSites.nearest(level, here, EndermanTuning.SITE_RADIUS);
-		}
-		if (site != null && site.complete(level)) {
-			BlockPos place = vigilPlace(level, site);
-			if (place != null) {
-				mind.set(EndermanMind.Job.VIGIL, place, now);
-				return true;
-			}
-		}
-		return false;
-	}
-
-	/** Teleports well away with its block and starts the wait before it vanishes; false for one that stays (named, leashed, ridden). */
-	private boolean leave(ServerLevel level, long now) {
-		if (enderman.hasCustomName() || enderman.isLeashed() || enderman.isPassenger()) {
-			return false;
-		}
-		var random = enderman.getRandom();
-		for (int i = 0; i < 8; i++) {
-			double angle = random.nextDouble() * Math.PI * 2.0;
-			double distance = Mth.lerp(random.nextDouble(), EndermanTuning.LEAVE_DISTANCE_MIN, EndermanTuning.LEAVE_DISTANCE_MAX);
-			int x = Mth.floor(enderman.getX() + Math.cos(angle) * distance);
-			int z = Mth.floor(enderman.getZ() + Math.sin(angle) * distance);
-			if (level.hasChunk(x >> 4, z >> 4)
-					&& enderman.teleport(x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5)) {
-				break;
-			}
-		}
-		leaveTicks = EndermanTuning.LEAVE_MIN_TICKS + random.nextInt(EndermanTuning.LEAVE_SPREAD_TICKS + 1);
-		mind.set(EndermanMind.Job.LEAVE, enderman.blockPosition(), now);
-		return true;
-	}
-
-	/** Gone in a puff of portal particles, its block with it. */
-	private void vanish(ServerLevel level) {
-		level.sendParticles(net.minecraft.core.particles.ParticleTypes.PORTAL, enderman.getX(), enderman.getY() + enderman.getBbHeight() * 0.5, enderman.getZ(), 48,
-				enderman.getBbWidth() * 0.5, enderman.getBbHeight() * 0.25, enderman.getBbWidth() * 0.5, 0.6);
-		level.playSound(null, enderman.getX(), enderman.getY(), enderman.getZ(), net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT,
-				enderman.getSoundSource(), 1.0F, 1.0F);
-		enderman.discard();
-	}
-
-	/** Its home site, if it has one and it is loaded. */
-	private @Nullable CairnSite homeSite(ServerLevel level) {
-		BlockPos home = enderman instanceof EndermanAccess access ? access.brm$home() : null;
-		return home == null || !level.isLoaded(home) ? null : CairnSites.covering(level, home);
-	}
-
-	/** Looks for a block to take or farmland to trample round a random spot a way off; true when it found one. */
-	private boolean errand(ServerLevel level, BlockPos here, long now) {
-		double angle = enderman.getRandom().nextDouble() * Math.PI * 2.0;
-		double distance = Mth.lerp(enderman.getRandom().nextDouble(), EndermanTuning.ERRAND_MIN, EndermanTuning.ERRAND_MAX);
-		int x = Mth.floor(here.getX() + Math.cos(angle) * distance);
-		int z = Mth.floor(here.getZ() + Math.sin(angle) * distance);
-		if (!level.hasChunk(x >> 4, z >> 4)) {
-			return false;
-		}
-		BlockPos there = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-		EndermanWork.Found found = EndermanWork.findWork(level, there, enderman.getRandom(), EndermanWork.wanted(level, there));
-		if (found == null) {
-			return false;
-		}
-		mind.set(found.kind() == EndermanWork.Kind.TRAMPLE ? EndermanMind.Job.TRAMPLE : EndermanMind.Job.TAKE, found.pos(), now);
-		return true;
-	}
-
 	@Override
 	public boolean canContinueToUse() {
-		return mind.job() != null && enderman.level() instanceof ServerLevel level && allowed(level)
-				&& level.getGameTime() - mind.started() < switch (mind.job()) {
-					case VIGIL -> EndermanTuning.VIGIL_TICKS;
-					case LEAVE -> EndermanTuning.LEAVE_MIN_TICKS + EndermanTuning.LEAVE_SPREAD_TICKS + 20;
-					default -> EndermanTuning.JOB_TIMEOUT;
-				};
+		return enderman.level() instanceof ServerLevel level && mind.cannot(level) == null
+				&& (mind.acting() || mind.is(State.IDLE) && mind.settling());
 	}
 
 	@Override
 	public void start() {
-		mind.setBusy(true);
-		bestDistance = Double.MAX_VALUE;
-		stuckTicks = 0;
-		nextPath = 0;
+		enderman.getNavigation().stop();
+		leftCairn = false;
 	}
 
 	@Override
 	public void stop() {
-		mind.setBusy(false);
-		mind.clear();
+		if (mind.acting()) {
+			mind.go(State.IDLE, mind.target(), "interrupted");
+		}
 		enderman.getNavigation().stop();
 	}
 
@@ -208,102 +92,103 @@ public final class EndermanJobGoal extends Goal {
 		return true;
 	}
 
-	@Override
-	public void tick() {
-		if (!(enderman.level() instanceof ServerLevel level) || mind.job() == null || mind.target() == null) {
-			return;
+	// planning
+
+	/** Looks for a job; true when it found one the goal carries out. */
+	boolean plan(ServerLevel level) {
+		long now = level.getGameTime();
+		BlockPos here = enderman.blockPosition();
+		BlockState carried = enderman.getCarriedBlock();
+		RandomSource random = enderman.getRandom();
+		Predicate<BlockPos> skip = pos -> mind.skipped(pos, now);
+		if (carried == null && mind.is(State.HOLD)) {
+			mind.go(State.IDLE, null, "nothing in its hands");
 		}
-		BlockPos target = mind.target();
-		switch (mind.job()) {
-			case DELIVER, TAKE, SET_DOWN -> {
-				Vec3 centre = Vec3.atCenterOf(target);
-				if (enderman.getEyePosition().distanceTo(centre) <= EndermanTuning.REACH) {
-					enderman.getNavigation().stop();
-					enderman.getLookControl().setLookAt(centre);
-					if (mind.job() == EndermanMind.Job.DELIVER) {
-						deliver(level, target);
-					} else if (mind.job() == EndermanMind.Job.SET_DOWN) {
-						setDown(level, target);
-					} else {
-						take(level, target);
-					}
-				} else {
-					approach(level, target, Vec3.atBottomCenterOf(target));
+		if (carried != null) {
+			CairnSite home = homeSite(level);
+			BlockPos spot = EndermanWork.destination(level, here, home, carried, random, skip);
+			if (spot != null) {
+				mind.go(State.DELIVER, spot, "carries " + name(carried) + " to where it belongs");
+				return true;
+			}
+			CairnSite waitingFor = siteWanting(level, here, home, carried);
+			if (waitingFor == null && !TerrainKinds.isNatural(carried)) {
+				CairnSite nearest = home != null ? home : CairnSites.nearest(level, here, EndermanTuning.SITE_WORK_RADIUS);
+				waitingFor = nearest != null && nearest.uses(carried.getBlock()) ? nearest : null;
+			}
+			if (waitingFor != null) {
+				BlockPos ground = setDownSpot(level, waitingFor, carried, skip);
+				if (ground != null) {
+					mind.go(State.SET_DOWN, ground, "sets " + name(carried) + " down by its cairn");
+					return true;
 				}
 			}
-			case TRAMPLE -> {
-				if (!level.getBlockState(target).is(Blocks.FARMLAND)) {
-					mind.clear();
-					return;
-				}
-				Vec3 on = Vec3.atBottomCenterOf(target.above());
-				if (enderman.position().distanceToSqr(on) < 0.3) {
-					enderman.getNavigation().stop();
-					if (enderman.onGround()) {
-						enderman.getJumpControl().jump();
-					}
-				} else {
-					approach(level, target.above(), on);
-				}
+			if (!kept() && !mind.is(State.HOLD)) {
+				mind.go(State.HOLD, null, waitingFor == null ? "nothing needs its " + name(carried) : "no room by its cairn for its " + name(carried));
 			}
-			case LEAVE -> {
-				enderman.getNavigation().stop();
-				if (level.getGameTime() - mind.started() >= leaveTicks) {
-					vanish(level);
-				}
-			}
-			case VIGIL -> {
-				Vec3 at = Vec3.atBottomCenterOf(target);
-				CairnSite site = CairnSites.covering(level, vigilCentre);
-				if (site == null || ((level.getGameTime() - mind.started()) % 20 == 0 && !site.complete(level))) {
-					// cairn damaged or gone: back to work
-					mind.clear();
-					return;
-				}
-				if (enderman.position().distanceToSqr(at) > 1.0) {
-					approach(level, target, at);
-				} else {
-					enderman.getNavigation().stop();
-				}
-				if (enderman.tickCount >= nextGaze || vigilGaze == Vec3.ZERO) {
-					var random = enderman.getRandom();
-					double half = site.box().getYSpan() / 2.0;
-					vigilGaze = Vec3.atCenterOf(vigilCentre).add((random.nextDouble() - 0.5) * EndermanTuning.VIGIL_GAZE_SPREAD, (random.nextDouble() - 0.5) * half * 2.0,
-							(random.nextDouble() - 0.5) * EndermanTuning.VIGIL_GAZE_SPREAD);
-					nextGaze = enderman.tickCount + Mth.nextInt(random, EndermanTuning.VIGIL_GAZE_MIN_TICKS, EndermanTuning.VIGIL_GAZE_MAX_TICKS);
-				}
-				enderman.getLookControl().setLookAt(vigilGaze.x, vigilGaze.y, vigilGaze.z, 3.0F, 3.0F);
+			return false;
+		}
+		EndermanWork.Found found = EndermanWork.findWork(level, here, random, EndermanWork.wanted(level, here), skip);
+		if (found != null) {
+			take(found, "found");
+			return true;
+		}
+		if (random.nextFloat() < EndermanTuning.ERRAND_CHANCE && errand(level, here, skip)) {
+			return true;
+		}
+		CairnSite site = homeSite(level);
+		if (site == null || !site.complete(level)) {
+			site = CairnSites.nearest(level, here, EndermanTuning.SITE_RADIUS);
+		}
+		if (site != null && site.complete(level)) {
+			BlockPos place = vigilPlace(level, site);
+			if (place != null && !skip.test(place)) {
+				mind.go(State.VIGIL, place, "keeps vigil at its cairn");
+				return true;
 			}
 		}
+		return false;
 	}
 
-	/** Walks toward {@code goal}; teleports next to the job when it is far away or stuck. */
-	private void approach(ServerLevel level, BlockPos job, Vec3 goal) {
-		double distance = enderman.position().distanceTo(goal);
-		if (distance < bestDistance - 0.5) {
-			bestDistance = distance;
-			stuckTicks = 0;
+	private void take(EndermanWork.Found found, String how) {
+		if (found.kind() == EndermanWork.Kind.TRAMPLE) {
+			mind.go(State.TRAMPLE, found.pos(), how + " farmland that should be dirt");
 		} else {
-			stuckTicks++;
-		}
-		if (distance > EndermanTuning.TELEPORT_DISTANCE || stuckTicks > EndermanTuning.STUCK_TICKS) {
-			if (!teleportWithinReach(level, enderman, job)) {
-				mind.clear(); // nowhere to stand within reach
-				return;
-			}
-			bestDistance = Double.MAX_VALUE;
-			stuckTicks = 0;
-			nextPath = 0;
-			return;
-		}
-		if (--nextPath <= 0) {
-			nextPath = 10;
-			enderman.getNavigation().moveTo(goal.x, goal.y, goal.z, 1.0);
+			mind.go(State.TAKE, found.pos(), how + " " + name(enderman.level().getBlockState(found.pos())) + " out of place");
 		}
 	}
 
-	/** The nearest unfinished cairn within SITE_WORK_RADIUS that is missing {@code carried}'s block, or null. */
-	private static @Nullable CairnSite siteWanting(ServerLevel level, BlockPos here, BlockState carried) {
+	/** Looks for a block to take or farmland to trample round a random land spot a way off; true when it found one. */
+	private boolean errand(ServerLevel level, BlockPos here, Predicate<BlockPos> skip) {
+		Vec3 spot = LandRandomPos.getPos(enderman, EndermanTuning.ERRAND_MAX, EndermanTuning.ERRAND_HEIGHT);
+		if (spot == null || Mth.lengthSquared(spot.x - enderman.getX(), spot.z - enderman.getZ()) < EndermanTuning.ERRAND_MIN * EndermanTuning.ERRAND_MIN) {
+			return false;
+		}
+		BlockPos there = BlockPos.containing(spot);
+		EndermanWork.Found found = EndermanWork.findWork(level, there, enderman.getRandom(), EndermanWork.wanted(level, there), skip);
+		if (found == null) {
+			return false;
+		}
+		take(found, "on an errand:");
+		return true;
+	}
+
+	/** Named, leashed or ridden: it keeps what it holds rather than leave with it. */
+	private boolean kept() {
+		return enderman.hasCustomName() || enderman.isLeashed() || enderman.isPassenger();
+	}
+
+	/** Its home site, if it has one and it is loaded. */
+	private @Nullable CairnSite homeSite(ServerLevel level) {
+		BlockPos home = enderman instanceof EndermanAccess access ? access.brm$home() : null;
+		return home == null || !level.isLoaded(home) ? null : CairnSites.covering(level, home);
+	}
+
+	/** The nearest unfinished cairn (its home, or one within SITE_WORK_RADIUS) missing {@code carried}'s block, or null. */
+	private static @Nullable CairnSite siteWanting(ServerLevel level, BlockPos here, @Nullable CairnSite home, BlockState carried) {
+		if (home != null && home.wants(level, carried.getBlock())) {
+			return home;
+		}
 		CairnSite best = null;
 		for (CairnSite site : CairnSites.near(level, here, EndermanTuning.SITE_WORK_RADIUS)) {
 			if (site.wants(level, carried.getBlock()) && (best == null || CairnSites.horizontalDistSqr(site.origin(), here) < CairnSites.horizontalDistSqr(best.origin(), here))) {
@@ -313,34 +198,153 @@ public final class EndermanJobGoal extends Goal {
 		return best;
 	}
 
-	/** Steps aside from {@code job}: a standing spot within reach, else anywhere close by. */
+	// carrying it out
+
+	@Override
+	public void tick() {
+		if (!(enderman.level() instanceof ServerLevel level)) {
+			return;
+		}
+		if (!mind.is(State.LEAVE)) {
+			leftCairn = false;
+		}
+		BlockPos target = mind.target();
+		if (mind.settling()) {
+			stepSince = level.getGameTime();
+			holdStill();
+			if (target != null) {
+				enderman.getLookControl().setLookAt(Vec3.atCenterOf(target));
+			}
+			return;
+		}
+		if (target == null && mind.state() != State.LEAVE) {
+			return;
+		}
+		long now = level.getGameTime();
+		switch (mind.state()) {
+			case DELIVER, TAKE, SET_DOWN -> {
+				Vec3 centre = Vec3.atCenterOf(target);
+				if (enderman.getEyePosition().distanceTo(centre) <= EndermanTuning.REACH) {
+					holdStill();
+					enderman.getLookControl().setLookAt(centre);
+					if (mind.travel().pausing(now)) {
+						return;
+					}
+					switch (mind.state()) {
+						case DELIVER -> deliver(level, target);
+						case SET_DOWN -> setDown(level, target);
+						default -> takeBlock(level, target);
+					}
+				} else {
+					approach(level, target, Vec3.atBottomCenterOf(target));
+				}
+			}
+			case TRAMPLE -> {
+				if (!level.getBlockState(target).is(Blocks.FARMLAND)) {
+					mind.done("the farmland is dirt again");
+					return;
+				}
+				Vec3 on = Vec3.atBottomCenterOf(target.above());
+				double across = Mth.length(enderman.getX() - on.x, enderman.getZ() - on.z);
+				if (enderman.getBlockX() == target.getX() && enderman.getBlockZ() == target.getZ()) {
+					enderman.getNavigation().stop();
+					if (enderman.onGround()) {
+						enderman.getJumpControl().jump();
+					}
+					stepSince = now;
+				} else if (!enderman.onGround()) {
+					stepSince = now;
+				} else if (across < 1.6 && Math.abs(enderman.getY() - on.y) < 1.0) {
+					// the last step onto it
+					enderman.getNavigation().stop();
+					enderman.getMoveControl().setWantedPosition(on.x, on.y, on.z, 1.0);
+					if (now - stepSince > EndermanTuning.TRAMPLE_STEP_TICKS) {
+						stepSince = now;
+						blocked(level, "can't step onto the farmland");
+					}
+				} else {
+					stepSince = now;
+					approach(level, target.above(), on);
+				}
+			}
+			case LEAVE -> leave(level);
+			case VIGIL -> vigil(level, target);
+			case TRADE -> {
+				holdStill();
+				enderman.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.1, target.getZ() + 0.5);
+				if (enderman.position().distanceTo(Vec3.atBottomCenterOf(target)) > EndermanTuning.TRADE_STARE_RANGE) {
+					mind.done("broke off its stare");
+				}
+			}
+			default -> {
+			}
+		}
+	}
+
+	/** Walks toward {@code goal} (one path per try); teleports next to the job when far off or stuck, and gives the spot up when it can't. */
+	private void approach(ServerLevel level, BlockPos job, Vec3 goal) {
+		if (!enderman.onGround() && !enderman.isInLiquid()) {
+			return;
+		}
+		if (enderman.position().distanceTo(goal) > EndermanTuning.TELEPORT_DISTANCE) {
+			teleportOrGiveUp(level, job, "far off");
+			return;
+		}
+		Travel.Step step = mind.travel().tick(enderman, job, goal, 1.0, level.getGameTime());
+		if (step == Travel.Step.GAVE_UP) {
+			mind.giveUp(level, "can't get to its job");
+		} else if (step == Travel.Step.WAITING) {
+			teleportOrGiveUp(level, job, "stuck");
+		}
+	}
+
+	private void teleportOrGiveUp(ServerLevel level, BlockPos job, String why) {
+		if (teleportWithinReach(level, enderman, job)) {
+			mind.travel().restart();
+			enderman.getNavigation().stop();
+		} else {
+			mind.giveUp(level, "nowhere to stand within reach (" + why + ")");
+		}
+	}
+
+	/** A try at the spot failed (someone in the way): after JOB_TRIES of them it gives the spot up. */
+	private void blocked(ServerLevel level, String why) {
+		if (mind.travel().fail(mind.target(), level.getGameTime()) == Travel.Step.GAVE_UP) {
+			mind.giveUp(level, why);
+		}
+	}
+
+	/** The beat: no path and no step toward the last one. */
+	private void holdStill() {
+		enderman.getNavigation().stop();
+		enderman.getMoveControl().setWait();
+	}
+
+	/** Steps aside from {@code job}: a standing spot within reach, else a random land spot close by. */
 	private static void teleportNear(ServerLevel level, Enderman enderman, BlockPos job) {
 		if (!teleportWithinReach(level, enderman, job)) {
-			enderman.teleport(job.getX() + 0.5 + enderman.getRandom().nextInt(5) - 2, job.getY(), job.getZ() + 0.5 + enderman.getRandom().nextInt(5) - 2);
+			Vec3 aside = LandRandomPos.getPos(enderman, 4, 3);
+			if (aside != null) {
+				enderman.teleport(aside.x, aside.y, aside.z);
+			}
 		}
 	}
 
 	/** Teleports to a free standing spot within reach of {@code job} (on the cairn or a tree's canopy for high blocks); false if there is none. */
 	private static boolean teleportWithinReach(ServerLevel level, Enderman enderman, BlockPos job) {
 		List<BlockPos> spots = new ArrayList<>();
-		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		Vec3 centre = Vec3.atCenterOf(job);
 		double eye = enderman.getEyeHeight();
-		for (int dx = -EndermanTuning.STAND_SEARCH; dx <= EndermanTuning.STAND_SEARCH; dx++) {
-			for (int dz = -EndermanTuning.STAND_SEARCH; dz <= EndermanTuning.STAND_SEARCH; dz++) {
-				for (int dy = EndermanTuning.STAND_SEARCH; dy >= -6; dy--) {
-					at.set(job.getX() + dx, job.getY() + dy, job.getZ() + dz);
-					if (at.equals(job) || (dx == 0 && dz == 0 && dy <= 0 && dy >= -3)) {
-						continue;
-					}
-					Vec3 feet = Vec3.atBottomCenterOf(at);
-					if (feet.add(0.0, eye, 0.0).distanceTo(centre) > EndermanTuning.REACH) {
-						continue;
-					}
-					if (standable(level, enderman, at) && !AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(job)).intersects(enderman.getType().getDimensions().makeBoundingBox(feet))) {
-						spots.add(at.immutable());
-					}
-				}
+		AABB jobCell = new AABB(job);
+		int s = EndermanTuning.STAND_SEARCH;
+		for (BlockPos at : BlockPos.betweenClosed(job.offset(-s, -6, -s), job.offset(s, s, s))) {
+			if (at.equals(job) || at.getX() == job.getX() && at.getZ() == job.getZ() && at.getY() < job.getY() && at.getY() >= job.getY() - 3) {
+				continue;
+			}
+			Vec3 feet = Vec3.atBottomCenterOf(at);
+			if (feet.add(0.0, eye, 0.0).distanceTo(centre) <= EndermanTuning.REACH && standable(level, enderman, at)
+					&& !jobCell.intersects(enderman.getType().getDimensions().makeBoundingBox(feet))) {
+				spots.add(at.immutable());
 			}
 		}
 		while (!spots.isEmpty()) {
@@ -353,10 +357,6 @@ public final class EndermanJobGoal extends Goal {
 	}
 
 	/** A sturdy floor, room for an enderman's 2.9-block height, and no water. */
-	private boolean standable(ServerLevel level, BlockPos feet) {
-		return standable(level, enderman, feet);
-	}
-
 	private static boolean standable(ServerLevel level, Enderman enderman, BlockPos feet) {
 		BlockPos below = feet.below();
 		if (!level.getBlockState(below).isFaceSturdy(level, below, Direction.UP) || !level.getFluidState(feet).isEmpty()) {
@@ -366,70 +366,127 @@ public final class EndermanJobGoal extends Goal {
 		return level.noCollision(enderman, box) && !level.containsAnyLiquid(box);
 	}
 
+	/** True when it stands in {@code pos} itself and found nowhere within reach to step to. */
+	private boolean inTheSpot(ServerLevel level, BlockPos pos) {
+		return enderman.getBoundingBox().intersects(new AABB(pos)) && !teleportWithinReach(level, enderman, pos);
+	}
+
 	private void deliver(ServerLevel level, BlockPos pos) {
 		BlockState carried = enderman.getCarriedBlock();
 		if (carried == null) {
-			mind.clear();
+			mind.done("has nothing to put in");
 			return;
 		}
 		BlockState placed = EndermanWork.placement(level, pos, carried);
-		List<net.minecraft.world.entity.Entity> inTheWay = placed == null ? List.of() : level.getEntities(enderman, AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(pos)));
-		if (placed != null && !inTheWay.isEmpty() && inTheWay.stream().allMatch(e -> e instanceof Enderman other && EndermanMind.of(other) != null)) {
-			// caretakers standing where the block goes step aside
-			inTheWay.forEach(e -> teleportNear(level, (Enderman) e, pos));
-			inTheWay = level.getEntities(enderman, AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(pos)));
+		if (placed == null) {
+			mind.done("the spot doesn't need it now");
+			nextSearch = enderman.tickCount + EndermanTuning.JOB_BEAT;
+			return;
 		}
-		if (placed == null || !inTheWay.isEmpty()) {
-			// Someone got there first, or the spot changed: look again next time.
-			mind.clear();
-			nextSearch = enderman.tickCount + 5;
+		AABB cell = new AABB(pos);
+		List<Entity> inTheWay = level.getEntities(enderman, cell);
+		if (!inTheWay.isEmpty() && inTheWay.stream().allMatch(e -> e instanceof Enderman other && EndermanMind.of(other) != null)) {
+			inTheWay.forEach(e -> teleportNear(level, (Enderman) e, pos));
+			inTheWay = level.getEntities(enderman, cell);
+		}
+		if (!inTheWay.isEmpty() || inTheSpot(level, pos)) {
+			blocked(level, "someone stands where its block goes");
 			return;
 		}
 		placed = Block.updateFromNeighbourShapes(placed, level, pos);
 		level.setBlockAndUpdate(pos, placed);
 		level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(enderman, placed));
 		enderman.setCarriedBlock(null);
-		mind.clear();
+		mind.done("put " + name(placed) + " in");
+		nextSearch = enderman.tickCount + EndermanTuning.JOB_BEAT;
 	}
 
-	private void take(ServerLevel level, BlockPos pos) {
+	private void takeBlock(ServerLevel level, BlockPos pos) {
 		BlockState real = level.getBlockState(pos);
 		BlockState target = TargetWorld.target(level, pos);
 		if (enderman.getCarriedBlock() != null || real.isAir() || target == null || TerrainKinds.matches(real, target)
-				|| !(real.is(Blocks.FARMLAND) || TerrainKinds.clearable(level, pos, real) || EndermanWork.readyCairnBlock(level, pos, real))) {
-			mind.clear();
+				|| !(real.is(Blocks.FARMLAND) || TerrainKinds.clearable(level, pos, real) || EndermanWork.readyCairnBlock(level, pos, real, p -> mind.skipped(p, level.getGameTime())))) {
+			mind.done("nothing to take there now");
 			return;
 		}
 		level.removeBlock(pos, false);
 		level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(enderman, real));
 		enderman.setCarriedBlock(real);
-		mind.clear();
-		// Find where it goes straight away.
-		nextSearch = enderman.tickCount;
+		mind.done("took " + name(real));
+		// next look: once the beat is over
+		nextSearch = enderman.tickCount + EndermanTuning.JOB_BEAT;
 	}
 
 	/** Sets its carried block down at {@code pos} as it is. */
 	private void setDown(ServerLevel level, BlockPos pos) {
 		BlockState carried = enderman.getCarriedBlock();
-		if (carried == null || !groundFor(level, pos, carried)
-				|| !level.getEntities(enderman, AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(pos))).isEmpty()) {
-			mind.clear();
-			nextSearch = enderman.tickCount + 5;
+		if (carried == null || !groundFor(level, pos, carried)) {
+			mind.done("the ground there changed");
+			nextSearch = enderman.tickCount + EndermanTuning.JOB_BEAT;
+			return;
+		}
+		if (!level.getEntities(enderman, new AABB(pos)).isEmpty() || inTheSpot(level, pos)) {
+			blocked(level, "something lies where it would set its block down");
 			return;
 		}
 		BlockState placed = Block.updateFromNeighbourShapes(carried, level, pos);
 		level.setBlockAndUpdate(pos, placed);
 		level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(enderman, placed));
 		enderman.setCarriedBlock(null);
-		mind.clear();
-		nextSearch = enderman.tickCount;
+		mind.done("set " + name(placed) + " down");
+		nextSearch = enderman.tickCount + EndermanTuning.JOB_BEAT;
+	}
+
+	/** After its beat it teleports away from its cairn with its block (its mind vanishes it later); a kept one holds on instead. */
+	private void leave(ServerLevel level) {
+		holdStill();
+		if (!leftCairn) {
+			leftCairn = true;
+			if (kept()) {
+				mind.go(State.IDLE, null, "kept: holds its block");
+				return;
+			}
+			CairnSite from = homeSite(level);
+			if (from == null) {
+				from = CairnSites.nearest(level, enderman.blockPosition(), EndermanTuning.SITE_WORK_RADIUS);
+			}
+			Vec3 away = from == null ? enderman.position() : Vec3.atBottomCenterOf(from.origin());
+			Vec3 spot = LandRandomPos.getPosAway(enderman, EndermanTuning.LEAVE_DISTANCE_MIN / Mth.SQRT_OF_TWO, EndermanTuning.LEAVE_DISTANCE_MAX,
+					EndermanTuning.LEAVE_HEIGHT, away);
+			if (spot != null) {
+				enderman.teleport(spot.x, spot.y, spot.z);
+			}
+		}
+	}
+
+	private void vigil(ServerLevel level, BlockPos place) {
+		CairnSite site = CairnSites.covering(level, vigilCentre);
+		if (site == null || mind.ticksIn() % 20 == 0 && !site.complete(level)) {
+			mind.done("its cairn is no longer whole");
+			return;
+		}
+		Vec3 at = Vec3.atBottomCenterOf(place);
+		if (enderman.position().distanceToSqr(at) > 1.0) {
+			approach(level, place, at);
+		} else {
+			enderman.getNavigation().stop();
+		}
+		if (enderman.tickCount >= nextGaze || vigilGaze == Vec3.ZERO) {
+			RandomSource random = enderman.getRandom();
+			double half = site.box().getYSpan() / 2.0;
+			vigilGaze = Vec3.atCenterOf(vigilCentre).add((random.nextDouble() - 0.5) * EndermanTuning.VIGIL_GAZE_SPREAD, (random.nextDouble() - 0.5) * half * 2.0,
+					(random.nextDouble() - 0.5) * EndermanTuning.VIGIL_GAZE_SPREAD);
+			nextGaze = enderman.tickCount + Mth.nextInt(random, EndermanTuning.VIGIL_GAZE_MIN_TICKS, EndermanTuning.VIGIL_GAZE_MAX_TICKS);
+		}
+		enderman.getLookControl().setLookAt(vigilGaze.x, vigilGaze.y, vigilGaze.z, 3.0F, 3.0F);
 	}
 
 	/** A spot on the ground SET_DOWN_GAP_MIN-MAX outside {@code site}'s footprint where {@code carried} can lie, or null. */
-	private @Nullable BlockPos setDownSpot(ServerLevel level, CairnSite site, BlockState carried) {
+	private @Nullable BlockPos setDownSpot(ServerLevel level, CairnSite site, BlockState carried, Predicate<BlockPos> skip) {
+		RandomSource random = enderman.getRandom();
 		for (int i = 0; i < 12; i++) {
-			double angle = enderman.getRandom().nextDouble() * Math.PI * 2.0;
-			double radius = site.radius() + 0.5 + Mth.nextInt(enderman.getRandom(), EndermanTuning.SET_DOWN_GAP_MIN, EndermanTuning.SET_DOWN_GAP_MAX);
+			double angle = random.nextDouble() * Math.PI * 2.0;
+			double radius = site.radius() + 0.5 + Mth.nextInt(random, EndermanTuning.SET_DOWN_GAP_MIN, EndermanTuning.SET_DOWN_GAP_MAX);
 			int x = Mth.floor(site.origin().getX() + 0.5 + Math.cos(angle) * radius);
 			int z = Mth.floor(site.origin().getZ() + 0.5 + Math.sin(angle) * radius);
 			if (!level.hasChunk(x >> 4, z >> 4)) {
@@ -437,7 +494,7 @@ public final class EndermanJobGoal extends Goal {
 			}
 			BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
 			BlockPos pad = site.tradeSpot();
-			if (Math.abs(pos.getY() - site.origin().getY()) <= 4 && (pad == null || pad.distSqr(pos) > 9.0) && groundFor(level, pos, carried)) {
+			if (Math.abs(pos.getY() - site.origin().getY()) <= 4 && (pad == null || pad.distSqr(pos) > 9.0) && !skip.test(pos) && groundFor(level, pos, carried)) {
 				return pos;
 			}
 		}
@@ -459,7 +516,7 @@ public final class EndermanJobGoal extends Goal {
 	 */
 	private @Nullable BlockPos vigilPlace(ServerLevel level, CairnSite site) {
 		double radius = site.radius() + EndermanTuning.VIGIL_GAP + 0.5;
-		double base = enderman.getId() * 2.399963; // golden angle: neighbours' ids land far apart on the ring
+		double base = enderman.getId() * 2.399963; // golden angle
 		for (int i = 0; i < 6; i++) {
 			double angle = base + i * 0.35;
 			int x = Mth.floor(site.origin().getX() + 0.5 + Math.cos(angle) * radius);
@@ -468,13 +525,17 @@ public final class EndermanJobGoal extends Goal {
 				continue;
 			}
 			BlockPos feet = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-			if (Math.abs(feet.getY() - site.origin().getY()) <= 4 && standable(level, feet)) {
+			if (Math.abs(feet.getY() - site.origin().getY()) <= 4 && standable(level, enderman, feet)) {
 				int top = site.box().maxY();
-				vigilCentre = new BlockPos(site.origin().getX(), (site.origin().getY() + top) / 2, site.origin().getZ()); vigilGaze = Vec3.ZERO;
+				vigilCentre = new BlockPos(site.origin().getX(), (site.origin().getY() + top) / 2, site.origin().getZ());
+				vigilGaze = Vec3.ZERO;
 				return feet;
 			}
 		}
 		return null;
 	}
 
+	private static String name(BlockState state) {
+		return BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+	}
 }

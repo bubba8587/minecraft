@@ -31,7 +31,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Monster camps by eye (specs/monster-camps.md; client part {@code camps}).
+ * Monster camps by eye (specs/monster-camps/README.md; client part {@code camps}).
  * <ul>
  * <li>Built on a flat world, one of each kind and size: camp-&lt;kind&gt;-above and camp-&lt;kind&gt;-close, then a
  * skeleton camp with its roster out at noon, in the shade (camp-roster), inside its room (camp-room) and at night (camp-roster-night).</li>
@@ -48,6 +48,9 @@ public class CampsClientGameTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		if (ClientTests.named("campsurvey")) {
 			surveyOnly(context);
+		}
+		if (ClientTests.named("campnatural")) {
+			natural(context);
 		}
 		boolean all = ClientTests.run("camps");
 		if (all || ClientTests.named("campdungeon")) {
@@ -257,7 +260,19 @@ public class CampsClientGameTest implements FabricClientGameTest {
 				double ey = f == 2 ? chest.getY() + 0.3 : eye.getY() - 0.2;
 				double ez = eye.getZ() + 0.5;
 				float yaw = (float) (Math.toDegrees(Math.atan2(chest.getZ() + 0.5 - ez, chest.getX() + 0.5 - ex)) - 90.0);
-				tp(context, server, ex, ey, ez, yaw, 30);
+				float pitch = 30;
+				if (f != 2) {
+					// the skull chest stands on its shelf: from 3.5 blocks in front of it, at its height, looking a little down
+					double dx = eye.getX() - chest.getX();
+					double dz = eye.getZ() - chest.getZ();
+					double len = Math.max(1.0, Math.hypot(dx, dz));
+					ex = chest.getX() + 0.5 + dx / len * 3.5;
+					ez = chest.getZ() + 0.5 + dz / len * 3.5;
+					ey = chest.getY() - 0.3;
+					yaw = (float) (Math.toDegrees(Math.atan2(chest.getZ() + 0.5 - ez, chest.getX() + 0.5 - ex)) - 90.0);
+					pitch = 20;
+				}
+				tp(context, server, ex, ey, ez, yaw, pitch);
 				context.takeScreenshot("camp-" + chests[i] + "-chest");
 			}
 			// the room stairs from the room's doorway, looking up and out
@@ -424,6 +439,25 @@ public class CampsClientGameTest implements FabricClientGameTest {
 			TestServerContext server = sp.getServer();
 			setup(server);
 			List<CampPiece> found = server.computeOnServer(s -> survey(s.overworld()));
+			List<CampPiece> near = found.stream().filter(p -> !p.kind().nether())
+					.sorted(java.util.Comparator.comparingDouble(p -> p.centre().distSqr(BlockPos.ZERO))).limit(8).toList();
+			// visit each (its chunks tick only near a player), give the leaves' ticks time to pass along (vanilla's leaf distance)
+			for (CampPiece piece : near) {
+				BlockPos v = piece.centre();
+				tp(context, server, v.getX() + 0.5, v.getY() + 30, v.getZ() + 0.5, 0, 90);
+				context.waitTicks(60);
+				TreeChecks.Report trees = server.computeOnServer(s -> {
+					BlockPos c = piece.centre();
+					double r = piece.size().radius + 0.5;
+					var lvl = s.overworld();
+					return TreeChecks.survey(lvl, piece.getBoundingBox(), c.getY() + 1,
+							p -> (p.getX() - c.getX()) * (p.getX() - c.getX()) + (p.getZ() - c.getZ()) * (p.getZ() - c.getZ()) <= r * r);
+				});
+				System.out.println("[trees] camp " + piece.kind().id() + "/" + piece.size().id() + " at " + piece.centre().toShortString() + ": " + trees);
+				if (trees.leavesOver() > 0 || trees.stuckLeaves() > 0) {
+					throw new AssertionError("a natural camp left trees: " + piece.kind().id() + " at " + piece.centre().toShortString() + ", " + trees);
+				}
+			}
 			for (int i = 0; i < Math.min(1, found.size()); i++) {
 				CampPiece piece = found.get(i);
 				BlockPos c = piece.centre();
@@ -537,7 +571,7 @@ public class CampsClientGameTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * Patrol territory coverage (specs/monster-camps.md "Camp patrols"): the share of land points (every 64 blocks within
+	 * Patrol territory coverage (specs/monster-camps/patrols.md "Camp patrols"): the share of land points (every 64 blocks within
 	 * 1536 of spawn, so camps lie round every point) within {@code radius} of a camp, for camp-biome land and
 	 * all dry land (not ocean, river or beach). Every camp counts as armed, as generated.
 	 */

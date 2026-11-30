@@ -31,7 +31,7 @@ An **enderman** in [[Bubba's Reworked Mobs]] is a caretaker of the overworld.
 ### Mending the land
 
 - An enderman takes blocks that don't belong in the natural landscape (a pile of dirt, a pillar, the wrong block on the ground's surface) and carries them to where they are missing.
-- If nowhere needs a block it picked up (a tree cleared out of a cairn's way, say), it teleports off with it and vanishes a few seconds later.
+- If nowhere needs a block it picked up (a tree cleared out of a cairn's way, say), it carries it around for about ten seconds, then teleports off with it and vanishes a few seconds later. A name-tagged enderman keeps its block instead.
 - Holes dug near the surface slowly fill back in with the right kind of block.
 - Farmland on what was natural dirt gets jumped on until it turns back to dirt.
 - Mines, caves and deep pits are left alone, and water and lava are never put back.
@@ -64,8 +64,9 @@ How a cairn goes up:
 - Some endermen arrive carrying an End block the cairn is missing, each bringing a different one. Others arrive empty-handed and clear grass, dirt or trees out of its way, or bring a block it wants if they happen to spot one nearby.
 - Building starts with an end stone footing sunk into the ground.
 - A cairn reaches its full shape over two to six weeks of nights; bigger forms take longer.
-- An enderman whose block can't go in yet sets it down near the cairn (never on the cairn or by the trade pad) and goes on with other work. Others bring it in once the blocks below it are in place.
+- An enderman whose block can't go in yet sets it down near the cairn (never on the cairn or by the trade pad) and goes on with other work. Others bring it in once the blocks below it are in place. With no free ground by the cairn (the ground built over, or the cairn warded), it gives up after about ten seconds and leaves with the block; the cairn calls another enderman for it later.
 - Endermen standing where a block has to go step aside so it can go in.
+- An enderman never puts a block inside a player. One that finds a player standing where its block goes, or can't get anywhere near the spot (walled off), tries for a moment and then leaves that spot alone for a minute, putting its block somewhere else.
 - A killed enderman drops the block it carries.
 
 ### Finished cairns

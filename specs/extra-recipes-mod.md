@@ -63,9 +63,11 @@ Constants in `glider/GliderHandling`. They apply only while the chest slot holds
 Owner, 2026-11-24: quartz from andesite, diorite and granite cost a quarter as much as before (there is far too much of that stone), replacing the datapack's direct blasting recipe.
 
 - Item `registry/ModItems.QUARTZ_SHARD` (plain item, stacks to 64), in the Ingredients tab after nether quartz. Lang "Quartz Shard".
-- Recipes (mod data): `blast_quartz_shard` (blasting; andesite, diorite or granite → 1 shard, 200 ticks, 0.05 XP, builder's number) and `quartz_from_shards` (shaped 2x2 of shards → 1 nether quartz, like amethyst shards into a block).
+- Recipes (mod data): `blast_quartz_shard_andesite`, `_diorite`, `_granite`, `_netherrack` (blasting → 2, 4, 8 and 1 shards, 200 ticks, 0.05 XP, builder's number; recipe book group `quartz_shard`) and `quartz_from_shards` (shaped 2x2 of shards → 1 nether quartz, like amethyst shards into a block).
+- **Reversible, never a gain (owner, 2026-11-30):** each stone blasts back into exactly the quartz vanilla's recipes spend on it (diorite 1, andesite ½, granite 2), so crafting stone from quartz and blasting it back breaks even on every path and no loop makes quartz. Mined stone is worth the same: ½, 1 and 2 quartz.
+- **Netherrack → 1 shard (owner, 2026-11-30):** quartz ore is netherrack with quartz in it. With World Tweaks' blue-ice netherrack generator this makes quartz renewable, which is fine because a generator has to be mined (renewability rule in `specs/extra-recipes.md`). 4 netherrack per quartz; a 100-block 1x2 Nether tunnel is about 50 quartz; one blast furnace makes about 90 quartz an hour. Plentiful quartz is welcome: it's the main block for white builds (owner).
 - Art: agent-made 16x and 32x (`tools-local/make_quartz_shard.py`, one broken-off crystal in vanilla quartz's palette); in `docs/art-todo.md`.
-- Test: `QuartzShardGameTest` (milestone): each stone blasts into one shard, four craft one quartz, the old `blast_quartz` recipe is gone. Client part `glider` shows shards in the inventory shot.
+- Test: `QuartzShardGameTest` (milestone): the shard counts (netherrack included), four craft one quartz, the old recipes are gone; `everyStoneLoopBreaksEven` works out each stone's quartz cost from vanilla's own recipes and checks the shards match. Client part `glider` shows shards in the inventory shot.
 
 ## Synthetic Diamond Ore
 
@@ -82,7 +84,7 @@ The datapack's blasting recipe (coal block → "Synthetic Diamond Ore") sets `mi
 
 ### How it's built
 
-Technique, tests and tradeoffs: `docs/knowledge/item-keyed-block-drops.md` (approach C), proven first in refmod (requirement 18). This is a port of refmod's approach C; refmod keeps its copy as the reference.
+Technique, tests and tradeoffs: `docs/knowledge/item-keyed-block-drops/README.md` (approach C), proven first in refmod (requirement 18). This is a port of refmod's approach C; refmod keeps its copy as the reference.
 
 - **Classes:**
   - `blockstate/SyntheticOre`;
@@ -99,7 +101,7 @@ Technique, tests and tradeoffs: `docs/knowledge/item-keyed-block-drops.md` (appr
   - `StateDefinition#any()` is the first state and `BooleanProperty` lists `true` first, so the mixin sets `synthetic=false` as the default explicitly. Otherwise worldgen, `/setblock` and old saves would give synthetic ore.
   - `SyntheticOre` is loaded while `Blocks` is initialising, so it must not touch any registry.
   - Why the handshake: an added property shifts every block state id after that block. Fabric's registry sync rebuilds state ids from each side's own blocks and sends nothing when no registry has modded entries, so a client without the property would join and decode chunks with shifted ids.
-- **Reopen if:** Minecraft adds more data-driven blocks, or lets blocks without a block entity carry item data. Then the added `synthetic` property moves to pure data and merges back toward vanilla (see `docs/knowledge/item-keyed-block-drops.md`, Reopen if).
+- **Reopen if:** Minecraft adds more data-driven blocks, or lets blocks without a block entity carry item data. Then the added `synthetic` property moves to pure data and merges back toward vanilla (see `docs/knowledge/item-keyed-block-drops/README.md`, Reopen if).
 
 ## Milestone test objectives
 

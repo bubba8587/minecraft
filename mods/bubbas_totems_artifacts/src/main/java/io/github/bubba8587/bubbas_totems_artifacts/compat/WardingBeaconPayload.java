@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The Totem of Warding in a Bubba's Reworked Beacons beacon (owner, 2026-11-16; specs/undead.md "Warding"): the
+ * The Totem of Warding in a Bubba's Reworked Beacons beacon (owner, 2026-11-16; specs/totems-artifacts/warding.md "Warding"): the
  * beacon's area becomes a ward. Any pyramid: no natural monster spawns and monsters don't enter; a full 4-layer
  * pyramid also keeps sleepers asleep (Bubba's Reworked Mobs). Range is the beacon's (sky column or paired box). Each pulse refreshes the ward
  * for a little longer than one pulse, so a beacon that goes idle, is broken or unloads stops warding within about

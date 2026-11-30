@@ -3,7 +3,7 @@ package io.github.bubba8587.bubbas_reworked_mobs.camp;
 
 import net.minecraft.util.RandomSource;
 
-/** Numbers for monster camps (specs/monster-camps.md). Builder's starting values, for the owner to playtest. */
+/** Numbers for monster camps (specs/monster-camps/README.md). Builder's starting values, for the owner to playtest. */
 public final class CampTuning {
 	/**
 	 * Camp sizes: clearing radius, single-room roster (Nether outposts and camps saved before the mini dungeons; not
@@ -71,6 +71,28 @@ public final class CampTuning {
 	public static final float RESET_CHANCE = 1.0F / 3.0F;
 	/** Chase distance from home before a camp mob walks back. */
 	public static final double LEASH_RANGE = 32.0;
+	/** Walking home: the beat on letting go (ticks), the longest walk, and the walk's speed. */
+	public static final int LET_GO_BEAT = 10;
+	public static final int WALK_HOME_TICKS = 1200;
+	public static final double WALK_HOME_SPEED = 1.1;
+	/** Walking home: its path is renewed this often (ticks); a renewal this much closer to home is progress... */
+	public static final int WALK_HOME_REPATH = 20;
+	public static final double WALK_HOME_PROGRESS = 1.0;
+	/** ...and this many renewals in a row without progress, or without a path, give up (5 s). */
+	public static final int WALK_HOME_TRIES = 5;
+	/** Given up on home: it stays where it is this long, then tries again (ticks). */
+	public static final int STRANDED_TICKS = 600;
+	/** Fighting back when hit away from home: the beat (stop, turn, groan) and the longest fight (ticks). */
+	public static final int FIGHT_BACK_BEAT = 10;
+	public static final int FIGHT_BACK_TICKS = 200;
+	/** An attacker out of sight this long is let go (vanilla TargetGoal 60). */
+	public static final int FIGHT_BACK_UNSEEN = 60;
+	/** Floor guards and the leader chase this far past their floor's walk area (blocks), then let go and walk back. */
+	public static final double CHASE_LEASH = 10.0;
+	/** After letting go at the leash, a guard won't take up the chase again for this long unless hit within it (ticks). */
+	public static final int LET_GO_HOLD_TICKS = 200;
+	/** A floor guard hit from beyond its floor looks at the attacker this long (ticks). */
+	public static final int GLARE_TICKS = 20;
 	/** Players are checked for nearby camps this often (ticks). */
 	public static final int CHECK_TICKS = 20;
 	/** Camps and outposts are looked for this many chunks round each player. */
@@ -102,12 +124,14 @@ public final class CampTuning {
 
 	/** Entity tag on every camp mob; a second tag {@code CAMP_TAG + ":" + id} says which camp. */
 	public static final String CAMP_TAG = "bubbas_reworked_mobs.camp";
+	/** Entity tag {@code SHELTER_TAG + ":" + i}: a surface member posted by day to the camp's i-th shelter (a tower or the skull rock). */
+	public static final String SHELTER_TAG = CAMP_TAG + ".shelter";
 	/** Entity tag {@code FLOOR_TAG + ":" + n}: the member's post, 0 the surface, n the dungeon floor. */
 	public static final String FLOOR_TAG = CAMP_TAG + ".floor";
 	/** Entity tag on a tower lookout (its home stays its platform). */
 	public static final String LOOKOUT_TAG = CAMP_TAG + ".lookout";
 
-	// --- mini dungeons (specs/monster-camps.md "Camps become mini dungeons") ---
+	// --- mini dungeons (specs/monster-camps/dungeons.md "Camps become mini dungeons") ---
 
 	/** Saved camp layout: 1 the single room (camps generated before the mini dungeons), 2 the mini dungeon. */
 	public static final int LAYOUT = 2;
@@ -157,7 +181,7 @@ public final class CampTuning {
 		return total;
 	}
 
-	// --- patrols (specs/monster-camps.md "Camp patrols") ---
+	// --- patrols (specs/monster-camps/patrols.md "Camp patrols") ---
 
 	/** An armed camp's territory: the land within this many blocks of its centre. */
 	public static final int PATROL_TERRITORY = 320;
@@ -205,6 +229,14 @@ public final class CampTuning {
 	public static final double PATROL_LEADER_SPEED = 0.85;
 	/** Ticks a member waits after a path fails (vanilla 200). */
 	public static final int PATROL_STUCK_COOLDOWN = 200;
+	/** Ticks a member with no companion near waits before it looks for its patrol again. */
+	public static final int PATROL_ALONE_TICKS = 400;
+	/** A follower with no step walks back to its leader when farther than this... */
+	public static final double PATROL_REGROUP_DISTANCE = 6.0;
+	/** ...looking for it this far away... */
+	public static final double PATROL_REGROUP_RANGE = 48.0;
+	/** ...once every this many ticks. */
+	public static final int PATROL_REGROUP_SCAN = 20;
 
 	/** Entity tag on every patrol member; a second tag {@code PATROL_TAG + ":" + id} says which camp. */
 	public static final String PATROL_TAG = "bubbas_reworked_mobs.patrol";

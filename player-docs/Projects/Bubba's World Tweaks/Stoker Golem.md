@@ -44,7 +44,10 @@ A **Stoker Golem** is a walking blackstone furnace that keeps the furnaces, smok
   - Experience stays in the furnace for the next player who takes from it.
 - It carries up to 16 items at a time and opens chest lids while it works them.
 - To keep something out of the loop, pull it out of the chest with a hopper.
-- A chest or furnace it can't reach is skipped for a while.
+- A chest or furnace it can't reach is skipped for 5 minutes.
+- If a chest or furnace it is heading for, or working at, is broken, moved or locked, it stops, looks at the spot with a little shrug, and finds other work. Anything it is carrying goes into another furnace that takes it, or back into a chest.
+- **Hit:** it stops, looks at whoever hit it, and runs off for about 3 seconds, then goes back to work. Fire and lava don't hurt it.
+- **On a lead or in a boat:** it stops working and keeps what it is carrying; let go, it starts again.
 - It stays within a few blocks of the furnace it last worked (or where it was built) instead of wandering off.
 
 ## Appearance

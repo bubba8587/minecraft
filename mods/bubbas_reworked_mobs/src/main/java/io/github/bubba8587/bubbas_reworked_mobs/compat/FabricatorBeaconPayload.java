@@ -18,7 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The Fabricator Heart in a Bubba's Reworked Beacons beacon (specs/mob-factory.md, F7): every player in the beacon's
+ * The Fabricator Heart in a Bubba's Reworked Beacons beacon (specs/mob-factory/README.md, F7): every player in the beacon's
  * area (a Fabricator's paired box) gets Mining Fatigue III, Weakness and Slowness, so tunnelling in is slow. The only
  * class that touches the beacons API, loaded only through its entrypoint (so only with that mod installed).
  */

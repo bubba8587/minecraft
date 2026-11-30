@@ -17,6 +17,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampTuning;
 import io.github.bubba8587.bubbas_reworked_mobs.undead.FireWard;
 import io.github.bubba8587.bubbas_reworked_mobs.undead.UndeadTuning;
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -49,7 +50,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Camp patrols (specs/monster-camps.md "Camp patrols", milestone test objectives). Milestone; the spawn test is core
+ * Camp patrols (specs/monster-camps/patrols.md "Camp patrols", milestone test objectives). Milestone; the spawn test is core
  * (through ReworkedMobsCoreGameTest). Patrols here spawn 6-10 blocks from the player so they stay on the test's field.
  */
 public class CampPatrolsGameTest {

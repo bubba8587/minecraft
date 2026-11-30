@@ -17,7 +17,7 @@ A **drowned** in [[Bubba's Reworked Mobs]] is a tough lurker that waits in shall
 - The reduced monster rate (see [[Monster Spawning]]) holds them back less than other monsters: once the reduced limit is full, a drowned can still spawn naturally as long as fewer than five drowned are within about 48 blocks of the spot, so a player travelling along a coast or river can expect up to five nearby.
 - Zombies that drown turn into drowned.
 - Drowned from spawners and trial spawners behave as normal vanilla drowned.
-- The crew sleeping inside shipwrecks wake up as reworked drowned (see [[Shipwreck Crew]]).
+- The crew sleeping inside shipwrecks wake up as ordinary vanilla drowned (see [[Shipwreck Crew]]).
 
 ## Behavior
 
@@ -28,12 +28,19 @@ A **drowned** in [[Bubba's Reworked Mobs]] is a tough lurker that waits in shall
 - Is never quite still: drifts a little and now and then dips under for a moment.
 - When nobody is looking its way, it may move to another shallow spot.
 - Follows a player who walks along the shore, so a drowned seen a moment ago may be somewhere else when the player looks back.
+- Notices players within about 32 blocks; a sneaking player only from closer, and an invisible one only from right next to it.
+- If it cannot get to a shallow spot, it gives up on that spot after a few seconds and picks another.
+- Hit while it lurks or swims, it ducks under and swims off, then lurks somewhere else.
 
 ### The grab
 
 - Lunges at a player, animal or villager near the water's edge that has its back turned; it can come a few blocks up onto the bank.
+- Just before the lunge it comes up and turns with a splash. Looking at it in that moment sends it back under.
+- A lunge that cannot reach its victim (behind a fence, up a high bank) ends after two seconds. After two such lunges it leaves that player alone for about half a minute.
+- After a lunge that misses, or after letting go, it backs away under the water for a few seconds.
 - Grabs its victim by the ankles and drags it backwards, feet first, into the deepest water nearby. On land it crawls, low and sideways.
-- A held player cannot swim up, and sneaking does not get them free.
+- A held player cannot swim up, and sneaking does not get them free. A player who switches to Creative or Spectator mode is let go at once.
+- It lets go of anything it has not drowned within a minute.
 - Now and then hits its victim; each hit knocks out some of the victim's breath.
 
 ### Grip
@@ -46,6 +53,8 @@ A **drowned** in [[Bubba's Reworked Mobs]] is a tough lurker that waits in shall
 - Water Breathing, Respiration and Conduit Power only buy time.
 - An unarmored player who doesn't fight back drowns in under ten seconds.
 - The game rule `bubbas_reworked_mobs:show_meters` shows the grip as a blue bar.
+
+- A [[Totem of Warding]] frees you too: one pulse and the drowned lets go, gurgles and swims away for about 5 seconds, then looks for a new spot (not the one it left).
 
 ### Others join in
 

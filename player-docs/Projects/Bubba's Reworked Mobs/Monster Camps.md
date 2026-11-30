@@ -50,7 +50,7 @@ A **monster camp** is a dark, trodden clearing held by a band of monsters.
 
 Large camps can have bigger landmarks, so a camp often reads as a plan from a distance:
 
-- **Skull rocks:** a huge hollow skull of bone, calcite and quartz, with a heavy brow over dark eye sockets.
+- **Skull rocks:** a huge hollow skull of bone, calcite and quartz, with a heavy brow over dark eye sockets. Inside, a ladder climbs to a high shelf against the back wall, with a barrel of loot on it and the camp's banner hanging below.
   - The way in is through the mouth.
   - Half of them are **half-buried**, with only the top of the skull and the eyes showing; the way in is through one eye.
   - A chest stands at the back inside the skull.
@@ -93,18 +93,21 @@ A camp has a chest by the fire and one in every underground room, and sometimes 
 | Middle room chest | On the middle floor of three-floor camps | Fewer bones and more ingots, emeralds and golden carrots; enchanted gear and books more often, including iron armor; rarely a golden apple |
 | Leader's hoard | In the leader's hall at the bottom of every camp | Gold, iron, emeralds, golden carrots; good odds of enchanted iron gear or a book; sometimes a golden apple or (rarely) a diamond. A three-floor camp's hoard is bigger and better. |
 | Tower chest | On the sealed ground floor of a winding tower (some large camps) | An archer's stock: many arrows, tipped arrows (slowness, poison, weakness), string, feathers, flint, bread, a little iron; often a bow or crossbow (now and then enchanted); sometimes a spyglass, golden carrots or an emerald |
-| Skull chest | At the back inside a skull rock (some large camps) | Bones, arrows, rotten flesh, string, nuggets, golden carrots; sometimes an ingot, an emerald or an enchanted book or weapon; and sometimes (about 1 in 12) a music disc: 13, cat, blocks, chirp, far, mall, mellohi, stal, strad, ward, 11, wait or Lava Chicken |
+| Skull chest | A barrel on a shelf high inside a skull rock, up a ladder (some large camps) | Bones, arrows, rotten flesh, string, nuggets, golden carrots; sometimes an ingot, an emerald or an enchanted book or weapon; and sometimes (about 1 in 12) a music disc: 13, cat, blocks, chirp, far, mall, mellohi, stal, strad, ward, 11, wait or Lava Chicken |
 
 ## The roster
 
 - The camp's monsters appear when a player comes within about 48 blocks, day or night.
 - Some stand guard above ground: archers man the towers first, the rest stand round the fire (by day in the shade, or down in the top room when there isn't enough shade).
 - The others guard the floors below, at least two monsters on each floor, and the leader waits in its hall at the bottom, day and night.
-- **Guards defend their own floor.** They follow you down to the floors below theirs, but never up: run back up the stairs and they stop at the foot of them (archers keep shooting). So only the monsters above ground ever chase you out into the sun.
+- **Guards defend their own floor.** They follow you down to the floors below theirs, but never up: run back up the stairs and they stop at the foot of them (archers keep shooting). Hit one from up the stairs and it turns to look at you, but it stays on its floor. So only the monsters above ground ever chase you out into the sun.
 - They stay at their camp and never despawn. Zombie camps have no babies.
 - They wear armor about as often as ordinary monsters do (rarely), and some zombies and husks carry stone swords or axes.
 - Above ground they guard their camp rather than hunt the player down: chased more than about 32 blocks from camp, one gives up and walks back.
-- By day they keep to the shade: under the lean-to, under the tower roofs, or down in the underground room. Caught in the sun, they burn like any other undead (husks don't).
+  - Hit it on the way back and it turns and fights you, for up to about 10 seconds, then heads home again.
+  - Hit one from outside the camp (an arrow from beyond the clearing, say) and it comes after you too, rather than ignoring you.
+  - One that can't get back (walled in, or waiting in the shade by day) stays where it is for half a minute, then tries again.
+- By day they keep to the shade: in the towers and the skull rock first, then under the lean-to or down in the underground room. Those posted to a tower or the skull only chase about 10 blocks before turning back; at night the ones round the fire chase much further. Caught in the sun, they burn like any other undead (husks don't).
 - Once they've spotted you, though, the ones above ground come after you, sun or no sun, and burn for it. When they lose you, they head back for the shade.
 
 **The leader:**

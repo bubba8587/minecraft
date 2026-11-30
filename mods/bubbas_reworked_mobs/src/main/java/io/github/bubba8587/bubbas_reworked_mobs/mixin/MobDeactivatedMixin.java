@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * An Ancient Fabricator's deactivated mob (specs/mob-factory.md): its whole server AI step (goals, brain, navigation,
+ * An Ancient Fabricator's deactivated mob (specs/mob-factory/README.md): its whole server AI step (goals, brain, navigation,
  * look, move and jump controls) is skipped while {@code FabricatorMobs.DEACTIVATED} is attached; it still falls,
  * can be pushed and hurt. {@code FabricatorMobs.tick} keeps it limp, looking down, and wakes it when due.
  */

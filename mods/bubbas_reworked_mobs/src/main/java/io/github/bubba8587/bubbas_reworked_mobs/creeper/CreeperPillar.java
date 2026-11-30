@@ -3,9 +3,13 @@ package io.github.bubba8587.bubbas_reworked_mobs.creeper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
 import io.github.bubba8587.bubbas_reworked_mobs.sense.Gaze;
+import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Attempts;
+import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Phases;
+import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Travel;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -34,9 +38,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Pillar creeper (specs/creepers.md, "Making its own cover"): with no cover anywhere and mobGriefing on, a watcher
- * stacks a 2-high pillar of surface blocks (moved as they are) and peeks from behind it. One job per creeper, run by
- * {@link CreeperWatchGoal}.
+ * Pillar creeper (specs/creepers/pillars.md): with no cover anywhere and mobGriefing on, a watcher stacks a 2-high pillar
+ * of surface blocks (moved as they are) and peeks from behind it. One job per creeper, its stages a {@link Phases}, run
+ * by {@link CreeperWatchGoal} while the mind is in BUILD.
  */
 public final class CreeperPillar {
 	/** Natural terrain a creeper may stack (data: tags/block/creeper_pillar). */
@@ -47,8 +51,24 @@ public final class CreeperPillar {
 			builder -> builder.persistent(BlockState.CODEC).syncWith(ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), AttachmentSyncPredicate.all()));
 
 	/** Job stages. */
-	private enum Stage {
-		TO_SOURCE, TAKING, TO_SITE, PLACING
+	public enum Stage {
+		/** No job. */
+		IDLE,
+		/** Walking to the block it will dig. */
+		TO_SOURCE,
+		/** Looking at the block, then taking it. */
+		TAKING,
+		/** Carrying it to where it stands to build. */
+		TO_SITE,
+		/** Looking at the cell, then placing it. */
+		PLACING,
+		/** Looked at mid-build: frozen, staring. */
+		CAUGHT
+	}
+
+	/** What a tick of the job came to. */
+	enum Outcome {
+		RUNNING, BUILT, GAVE_UP, CAUGHT_OUT
 	}
 
 	/** A planned pillar: base cell, the cells to fill (bottom first), where it stands to place, and where blocks come from. */
@@ -56,21 +76,55 @@ public final class CreeperPillar {
 	}
 
 	private final Creeper creeper;
+	private final Phases<Stage> phases;
+	/** Walking to a block or the stand cell; a block it can't reach is skipped for the rest of the job. */
+	private final Travel<BlockPos> travel = new Travel<>(CreeperTuning.PILLAR_WALK_TRIES, CreeperTuning.PILLAR_SITE_FORGET_TICKS, CreeperTuning.PATH_PAUSE_TICKS);
+	/** Sites whose job was given up, skipped a while. */
+	private final Attempts<BlockPos> sites = new Attempts<>(1, CreeperTuning.PILLAR_SITE_FORGET_TICKS);
 	private @Nullable Plan plan;
-	private Stage stage = Stage.TO_SOURCE;
+	private Stage resume = Stage.TO_SOURCE;
 	private int placed;
 	private int sourceIndex;
-	private int timer;
-	private int budget;
-	private int walks;
+	private long nextSiteSearch = Long.MIN_VALUE;
 	private @Nullable BlockPos takenFrom;
+	/** How a time limit ended the job, for the watch goal's next tick. */
+	private @Nullable Outcome endedBy;
 
 	CreeperPillar(Creeper creeper) {
 		this.creeper = creeper;
+		Phases.Builder<Stage> builder = Phases.of("creeper pillar", Stage.class)
+				.openEnded(Stage.IDLE, "no job: the watcher decides when to build")
+				.limit(Stage.TO_SOURCE, CreeperTuning.PILLAR_WALK_TICKS, Stage.IDLE)
+				.limit(Stage.TAKING, CreeperTuning.PILLAR_TAKE_TICKS + 10, Stage.IDLE)
+				.beat(Stage.TAKING, CreeperTuning.PILLAR_TAKE_TICKS)
+				.limit(Stage.TO_SITE, CreeperTuning.PILLAR_WALK_TICKS, Stage.IDLE)
+				.limit(Stage.PLACING, CreeperTuning.PILLAR_PLACE_TICKS + 10, Stage.IDLE)
+				.beat(Stage.PLACING, CreeperTuning.PILLAR_PLACE_TICKS)
+				.limit(Stage.CAUGHT, CreeperTuning.PILLAR_CAUGHT_TICKS, Stage.IDLE)
+				.onExit(Stage.CAUGHT, why -> {
+					if (why.startsWith("timed out")) {
+						end(null, Outcome.CAUGHT_OUT);
+					}
+				});
+		for (Stage stage : List.of(Stage.TO_SOURCE, Stage.TAKING, Stage.TO_SITE, Stage.PLACING)) {
+			builder.onExit(stage, why -> {
+				if (why.startsWith("timed out")) {
+					end(takenFrom, Outcome.GAVE_UP);
+				}
+			});
+		}
+		this.phases = builder.start(Stage.IDLE);
+		if (!creeper.level().isClientSide()) {
+			phases.track(creeper);
+		}
 	}
 
 	boolean active() {
 		return plan != null;
+	}
+
+	public Stage stage() {
+		return phases.state();
 	}
 
 	/** Whether this creeper may move blocks: vanilla's mobGriefing rule, as endermen. */
@@ -79,75 +133,82 @@ public final class CreeperPillar {
 	}
 
 	/** Plans and starts a pillar against {@code target} if allowed and a site exists; false otherwise. */
-	boolean tryStart(CreeperMind mind, LivingEntity target, double distance) {
+	boolean tryStart(CreeperMind mind, LivingEntity target, double distance, boolean looked) {
 		long now = creeper.level().getGameTime();
-		if (!griefing(creeper.level()) || mind.leaving() || now < mind.nextPillarTime || creeper.hasAttached(CARRIED)) {
+		if (!griefing(creeper.level()) || mind.leaving() || looked || now < mind.nextPillarTime || now < nextSiteSearch || creeper.hasAttached(CARRIED)) {
 			return false;
 		}
-		Plan found = planFor(creeper.level(), creeper, target, distance);
+		Plan found = planFor(creeper.level(), creeper, target, distance, base -> sites.skipped(base, now));
 		if (found == null) {
-			mind.nextPillarTime = now + CreeperTuning.PILLAR_RETRY_TICKS;
+			nextSiteSearch = now + CreeperTuning.PILLAR_SITE_FORGET_TICKS;
 			return false;
 		}
-		mind.nextPillarTime = now + CreeperTuning.PILLAR_RETRY_TICKS;
 		plan = found;
-		stage = Stage.TO_SOURCE;
 		placed = 0;
 		sourceIndex = 0;
-		timer = 0;
-		budget = CreeperTuning.PILLAR_MAX_TICKS;
-		walks = 0;
-		walkToSource();
+		endedBy = null;
+		travel.startNew();
+		phases.go(Stage.TO_SOURCE, "no cover: builds its own at " + found.base().toShortString());
 		return true;
 	}
 
-	/** One tick of the job; returns true once the pillar stands or the job is given up. */
-	boolean tick(CreeperMind mind, LivingEntity target, boolean looked) {
+	/** One tick of the job. */
+	Outcome tick(CreeperMind mind, LivingEntity target, boolean looked) {
+		phases.tick();
+		Outcome ended = endedBy;
+		endedBy = null;
 		Plan p = plan;
-		if (p == null) {
-			return true;
+		if (ended != null || p == null) {
+			return ended != null ? ended : Outcome.GAVE_UP;
 		}
 		Level level = creeper.level();
-		if (!griefing(level) || --budget < 0) {
-			abort();
-			return true;
+		long now = level.getGameTime();
+		if (!griefing(level)) {
+			return giveUp();
 		}
-		// Caught in the open: freezes and stares until looked away.
-		if (looked && CoverFinder.clear(level, target.getEyePosition(), creeper.getEyePosition())) {
+		boolean caught = looked && CoverFinder.clear(level, target.getEyePosition(), creeper.getEyePosition());
+		if (phases.is(Stage.CAUGHT)) {
 			creeper.getNavigation().stop();
-			budget++;
-			return false;
+			if (!caught) {
+				travel.restart();
+				phases.go(resume, "looked away");
+			}
+			return Outcome.RUNNING;
 		}
-		switch (stage) {
+		if (caught) {
+			resume = phases.state();
+			creeper.getNavigation().stop();
+			phases.go(Stage.CAUGHT, "looked at mid-build");
+			return Outcome.RUNNING;
+		}
+		switch (phases.state()) {
 			case TO_SOURCE -> {
 				BlockPos source = p.sources().get(sourceIndex);
-				boolean done = creeper.getNavigation().isDone();
-				if (horizontal(source) < CreeperTuning.PILLAR_REACH || done && horizontal(source) < CreeperTuning.PILLAR_FAR_REACH) {
+				if (horizontal(source) < CreeperTuning.PILLAR_REACH || creeper.getNavigation().isDone() && horizontal(source) < CreeperTuning.PILLAR_FAR_REACH) {
 					creeper.getNavigation().stop();
-					stage = Stage.TAKING;
-					timer = CreeperTuning.PILLAR_TAKE_TICKS;
-				} else if (done && !walkToSource()) {
-					return nextSource();
+					travel.arrived();
+					phases.go(Stage.TAKING, "at its block");
+				} else if (travel.tick(creeper, source, Vec3.atBottomCenterOf(source.above()), CreeperTuning.WATCH_SPEED, now) == Travel.Step.GAVE_UP) {
+					return nextSource("can't reach its block");
 				}
 			}
 			case TAKING -> {
 				BlockPos source = p.sources().get(sourceIndex);
 				creeper.getLookControl().setLookAt(Vec3.atCenterOf(source));
-				if (--timer > 0) {
-					return false;
+				if (phases.settling()) {
+					return Outcome.RUNNING;
 				}
 				BlockState state = level.getBlockState(source);
 				if (!takeable(level, source, state)) {
-					return nextSource();
+					return nextSource("its block changed");
 				}
 				level.removeBlock(source, false);
 				level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, source, Block.getId(state));
 				level.gameEvent(GameEvent.BLOCK_DESTROY, source, GameEvent.Context.of(creeper, state));
 				creeper.setAttached(CARRIED, state);
 				takenFrom = source;
-				stage = Stage.TO_SITE;
-				walks = 0;
-				walkToSite();
+				travel.startNew();
+				phases.go(Stage.TO_SITE, "took " + state.getBlock().getName().getString());
 			}
 			case TO_SITE -> {
 				Vec3 stand = Vec3.atBottomCenterOf(p.stand());
@@ -157,13 +218,12 @@ public final class CreeperPillar {
 				boolean inTheWay = creeper.getBoundingBox().intersects(new AABB(at));
 				if (!inTheWay && (dx * dx + dz * dz < 0.6 * 0.6 || creeper.getNavigation().isDone() && horizontal(at) < CreeperTuning.PILLAR_FAR_REACH)) {
 					creeper.getNavigation().stop();
-					stage = Stage.PLACING;
-					timer = CreeperTuning.PILLAR_PLACE_TICKS;
+					travel.arrived();
+					phases.go(Stage.PLACING, "at its site");
 				} else if (inTheWay && creeper.getNavigation().isDone()) {
 					creeper.getMoveControl().setWantedPosition(stand.x, stand.y, stand.z, CreeperTuning.WATCH_SPEED);
-				} else if (creeper.getNavigation().isDone() && !walkToSite()) {
-					abort();
-					return true;
+				} else if (!inTheWay && travel.tick(creeper, p.stand(), stand, CreeperTuning.WATCH_SPEED, now, 0) == Travel.Step.GAVE_UP) {
+					return giveUp();
 				}
 			}
 			case PLACING -> {
@@ -171,20 +231,18 @@ public final class CreeperPillar {
 				creeper.getLookControl().setLookAt(Vec3.atCenterOf(at));
 				BlockState carried = creeper.getAttached(CARRIED);
 				if (carried == null) {
-					abort();
-					return true;
+					return giveUp();
 				}
-				if (--timer > 0) {
-					return false;
+				if (phases.settling()) {
+					return Outcome.RUNNING;
 				}
 				if (!level.getBlockState(at).isAir()) {
-					abort();
-					return true;
+					return giveUp();
 				}
 				if (!level.isUnobstructed(carried, at, CollisionContext.empty())) {
-					// Something stands in the way: step back, or wait for it.
-					stage = Stage.TO_SITE;
-					return false;
+					travel.restart();
+					phases.go(Stage.TO_SITE, "something in the way");
+					return Outcome.RUNNING;
 				}
 				place(level, at, carried);
 				creeper.removeAttached(CARRIED);
@@ -192,65 +250,58 @@ public final class CreeperPillar {
 				placed++;
 				if (placed >= p.fill().size()) {
 					mind.pillar = p.base();
-					mind.nextPillarTime = level.getGameTime() + CreeperTuning.PILLAR_COOLDOWN_TICKS;
+					mind.nextPillarTime = now + CreeperTuning.PILLAR_COOLDOWN_TICKS;
 					plan = null;
-					return true;
+					phases.go(Stage.IDLE, "built");
+					return Outcome.BUILT;
 				}
-				sourceIndex++;
-				if (sourceIndex >= p.sources().size()) {
-					plan = null;
-					return true;
-				}
-				stage = Stage.TO_SOURCE;
-				walks = 0;
-				walkToSource();
+				return nextSource("placed one");
+			}
+			default -> {
 			}
 		}
-		return false;
+		return Outcome.RUNNING;
 	}
 
-	/** Gives up: whatever it carries goes back where it came from (or close by). */
+	/** Gives up: whatever it carries goes back where it came from (or close by); the site is skipped a while. */
 	void abort() {
+		if (plan != null) {
+			sites.giveUp(plan.base(), creeper.level().getGameTime());
+		}
 		plan = null;
+		phases.go(Stage.IDLE, "job stopped");
 		putDown(creeper, takenFrom);
 		takenFrom = null;
 	}
 
-	private boolean nextSource() {
+	private Outcome giveUp() {
+		abort();
+		return Outcome.GAVE_UP;
+	}
+
+	/** A stage's time limit ended the job: the block goes back to {@code dent} (null: beside it); the site is skipped a while. */
+	private void end(@Nullable BlockPos dent, Outcome outcome) {
+		if (plan != null) {
+			sites.giveUp(plan.base(), creeper.level().getGameTime());
+		}
+		plan = null;
+		putDown(creeper, dent);
+		takenFrom = null;
+		endedBy = outcome;
+	}
+
+	private Outcome nextSource(String why) {
 		Plan p = plan;
 		if (p == null) {
-			return true;
+			return Outcome.GAVE_UP;
 		}
 		sourceIndex++;
 		if (sourceIndex >= p.sources().size()) {
-			abort();
-			return true;
+			return giveUp();
 		}
-		stage = Stage.TO_SOURCE;
-		walks = 0;
-		if (!walkToSource()) {
-			return nextSource();
-		}
-		return false;
-	}
-
-	private boolean walkToSource() {
-		Plan p = plan;
-		if (p == null || ++walks > CreeperTuning.PILLAR_MAX_WALKS) {
-			return false;
-		}
-		BlockPos source = p.sources().get(sourceIndex);
-		return horizontal(source) < CreeperTuning.PILLAR_REACH
-				|| creeper.getNavigation().moveTo(source.getX() + 0.5, source.getY() + 1, source.getZ() + 0.5, 1, CreeperTuning.WATCH_SPEED);
-	}
-
-	private boolean walkToSite() {
-		Plan p = plan;
-		if (p == null || ++walks > CreeperTuning.PILLAR_MAX_WALKS) {
-			return false;
-		}
-		BlockPos stand = p.stand();
-		return creeper.getNavigation().moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0, CreeperTuning.WATCH_SPEED);
+		travel.startNew();
+		phases.go(Stage.TO_SOURCE, why);
+		return Outcome.RUNNING;
 	}
 
 	private double horizontal(BlockPos pos) {
@@ -310,41 +361,41 @@ public final class CreeperPillar {
 	 * room to stand behind it and enough surface blocks around to dig. A lone natural block sticking up is used as the
 	 * bottom block. Prefers sites the target isn't looking at. Block lookups only.
 	 */
-	static @Nullable Plan planFor(Level level, Creeper creeper, LivingEntity target, double distance) {
+	static @Nullable Plan planFor(Level level, Creeper creeper, LivingEntity target, double distance, Predicate<BlockPos> skip) {
 		Vec3 eye = target.getEyePosition();
 		double preferred = Math.clamp(distance, CreeperTuning.PILLAR_MIN_DISTANCE + 2.0, CreeperTuning.PILLAR_PREFERRED_DISTANCE);
 		BlockPos around = creeper.blockPosition();
 		int r = CreeperTuning.PILLAR_SITE_RADIUS;
 		Plan best = null;
 		double bestScore = Double.MAX_VALUE;
-		for (int dx = -r; dx <= r; dx++) {
-			for (int dz = -r; dz <= r; dz++) {
-				int x = around.getX() + dx;
-				int z = around.getZ() + dz;
-				double vx = x + 0.5 - eye.x;
-				double vz = z + 0.5 - eye.z;
-				double toViewer = Math.sqrt(vx * vx + vz * vz);
-				if (toViewer < CreeperTuning.PILLAR_MIN_DISTANCE || toViewer > CreeperTuning.PILLAR_MAX_DISTANCE || !level.hasChunk(x >> 4, z >> 4)) {
-					continue;
-				}
-				double score = Math.abs(toViewer - preferred) + 0.3 * Math.sqrt(dx * dx + dz * dz);
-				if (score - CreeperTuning.PILLAR_BUMP_BONUS >= bestScore) {
-					continue;
-				}
-				Plan plan = site(level, x, around.getY(), z, eye, vx / toViewer, vz / toViewer);
-				if (plan == null) {
-					continue;
-				}
-				if (plan.fill().size() == 1) {
-					score -= CreeperTuning.PILLAR_BUMP_BONUS;
-				}
-				if (target instanceof Player && Gaze.looksAt(level, target, CreeperTuning.PLAYER_LOOK_HALF_ANGLE, false, Vec3.atCenterOf(plan.base()))) {
-					score += CreeperTuning.PILLAR_SEEN_PENALTY;
-				}
-				if (score < bestScore) {
-					best = plan;
-					bestScore = score;
-				}
+		for (BlockPos column : BlockPos.betweenClosed(around.offset(-r, 0, -r), around.offset(r, 0, r))) {
+			int x = column.getX();
+			int z = column.getZ();
+			double vx = x + 0.5 - eye.x;
+			double vz = z + 0.5 - eye.z;
+			double toViewer = Math.sqrt(vx * vx + vz * vz);
+			if (toViewer < CreeperTuning.PILLAR_MIN_DISTANCE || toViewer > CreeperTuning.PILLAR_MAX_DISTANCE || !level.hasChunk(x >> 4, z >> 4)) {
+				continue;
+			}
+			double walkX = x - around.getX();
+			double walkZ = z - around.getZ();
+			double score = Math.abs(toViewer - preferred) + 0.3 * Math.sqrt(walkX * walkX + walkZ * walkZ);
+			if (score - CreeperTuning.PILLAR_BUMP_BONUS >= bestScore) {
+				continue;
+			}
+			Plan plan = site(level, x, around.getY(), z, eye, vx / toViewer, vz / toViewer);
+			if (plan == null || skip.test(plan.base())) {
+				continue;
+			}
+			if (plan.fill().size() == 1) {
+				score -= CreeperTuning.PILLAR_BUMP_BONUS;
+			}
+			if (target instanceof Player && Gaze.looksAt(level, target, CreeperTuning.PLAYER_LOOK_HALF_ANGLE, false, Vec3.atCenterOf(plan.base()))) {
+				score += CreeperTuning.PILLAR_SEEN_PENALTY;
+			}
+			if (score < bestScore) {
+				best = plan;
+				bestScore = score;
 			}
 		}
 		return best;
@@ -385,7 +436,7 @@ public final class CreeperPillar {
 		if (!CoverFinder.clear(level, eye, behind.add(0.0, 1.4, 0.0))) {
 			return null;
 		}
-		List<BlockPos> sources = sources(level, base, floor, keep, fill.size() + CreeperTuning.PILLAR_SPARE_SOURCES);
+		List<BlockPos> sources = sources(level, base, floor, keep, ax, az, fill.size() + CreeperTuning.PILLAR_SPARE_SOURCES);
 		if (sources.size() < fill.size()) {
 			return null;
 		}
@@ -412,28 +463,24 @@ public final class CreeperPillar {
 	}
 
 	/**
-	 * Surface blocks to dig near the pillar, nearest first, each the top of its own column on level ground (no side
-	 * higher than it), never two side by side, so every dent is 1 deep.
+	 * Surface blocks to dig, nearest first: on the pillar's far side from the viewer ({@code ax, az}: away from it),
+	 * PILLAR_DIG_MIN_DISTANCE to PILLAR_DIG_RADIUS out, each the top of its own column on level ground (no side higher
+	 * than it), never two side by side, so every dent is 1 deep and out of the viewer's sight behind the pillar.
 	 */
-	private static List<BlockPos> sources(Level level, BlockPos base, int floor, List<BlockPos> keep, int limit) {
+	private static List<BlockPos> sources(Level level, BlockPos base, int floor, List<BlockPos> keep, double ax, double az, int limit) {
 		List<BlockPos> found = new ArrayList<>();
 		int r = CreeperTuning.PILLAR_DIG_RADIUS;
-		List<int[]> offsets = new ArrayList<>();
-		for (int dx = -r; dx <= r; dx++) {
-			for (int dz = -r; dz <= r; dz++) {
-				if (dx != 0 || dz != 0) {
-					offsets.add(new int[] {dx, dz});
-				}
-			}
-		}
-		offsets.sort((a, b) -> Integer.compare(a[0] * a[0] + a[1] * a[1], b[0] * b[0] + b[1] * b[1]));
-		for (int[] o : offsets) {
+		for (BlockPos.MutableBlockPos column : BlockPos.spiralAround(base, r, Direction.EAST, Direction.SOUTH)) {
 			if (found.size() >= limit) {
 				break;
 			}
-			int x = base.getX() + o[0];
-			int z = base.getZ() + o[1];
-			if (kept(keep, x, z) || nextTo(found, x, z)) {
+			int x = column.getX();
+			int z = column.getZ();
+			double dx = x - base.getX();
+			double dz = z - base.getZ();
+			double out = Math.sqrt(dx * dx + dz * dz);
+			if (out < CreeperTuning.PILLAR_DIG_MIN_DISTANCE || out > r || (dx * ax + dz * az) / out < CreeperTuning.PILLAR_DIG_FAR_SIDE
+					|| kept(keep, x, z) || nextTo(found, x, z)) {
 				continue;
 			}
 			BlockPos top = CoverFinder.standableIn(level, x, floor, z, 1, 2);
@@ -444,15 +491,15 @@ public final class CreeperPillar {
 			if (!takeable(level, source, level.getBlockState(source))) {
 				continue;
 			}
-			boolean level0 = true;
+			boolean flat = true;
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				BlockPos side = source.above().relative(d);
 				if (!level.getBlockState(side).getCollisionShape(level, side).isEmpty()) {
-					level0 = false;
+					flat = false;
 					break;
 				}
 			}
-			if (level0) {
+			if (flat) {
 				found.add(source);
 			}
 		}

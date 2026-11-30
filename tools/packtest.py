@@ -7,7 +7,7 @@
            --timeout S    seconds before giving up (default 600)
 
 Tests are PackTest test functions: data/<ns>/test/*.mcfunction inside a pack, using
-assert / await / fail / succeed / dummy (see docs/knowledge/datapacks.md and
+assert / await / fail / succeed / dummy (see docs/knowledge/datapacks/README.md and
 https://github.com/misode/packtest). This script only wires things up: it builds the
 packs with tools/pack.py, downloads Fabric's server launcher, Fabric API and PackTest
 (SHA-512 checked against Modrinth), installs the packs in a fresh world and starts the

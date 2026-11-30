@@ -44,7 +44,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Camp mini dungeons (specs/monster-camps.md "Camps become mini dungeons", milestone test objectives). Most build on
+ * Camp mini dungeons (specs/monster-camps/dungeons.md "Camps become mini dungeons", milestone test objectives). Most build on
  * their own deep field ({@link #DEEP}: 48 x 46 x 48, the ground 22 above its bottom), filled and put back by
  * {@link #resetDeep}, so a large camp's three floors fit inside it.
  */
@@ -474,12 +474,12 @@ public class CampDungeonGameTest {
 		for (int i = 0; i < 1000; i++) {
 			LootTable[] both = {hoard, lesser};
 			for (int t = 0; t < 2; t++) {
-				var items = both[t].getRandomItems(params);
+				var items = both[t].getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x40A2DL * 1000 + i * 2L + t));
 				diamonds[t] += items.stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
 				gear[t] += items.stream().anyMatch(s -> pieces.contains(s.getItem()) && s.isEnchanted()) ? 1 : 0;
 			}
-			shallowDiamonds += hall.getRandomItems(params).stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
-			shallowDiamonds += room.getRandomItems(params).stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
+			shallowDiamonds += hall.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0xA11L * 1000 + i)).stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
+			shallowDiamonds += room.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x2005L * 1000 + i)).stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
 		}
 		helper.assertTrue(diamonds[0] >= 35 && diamonds[0] <= 85, diamonds[0] + " hoards of 1000 with a diamond (about 59)");
 		helper.assertTrue(gear[0] >= 560 && gear[0] <= 655, gear[0] + " hoards of 1000 with an enchanted gear piece (about 607)");
@@ -600,6 +600,138 @@ public class CampDungeonGameTest {
 		return new BoundingBox(centre.getX() - r, centre.getY() - 6, centre.getZ() - r, centre.getX() + r, centre.getY() + 22, centre.getZ() + r);
 	}
 
+	/** A large zombie camp seed on deep ground with a three-floor dungeon and a skull rock (buried or not, as asked). */
+	private static long skullSeed(GameTestHelper helper, boolean buried) {
+		BlockPos at = helper.absolutePos(CENTRE).below();
+		for (long seed = 0; seed < 4000; seed++) {
+			CampPiece plan = new CampPiece(seed, at, CampKind.ZOMBIE, CampTuning.Size.LARGE);
+			if (plan.skullChest() != null && plan.skullBuried() == buried && plan.floors().size() == 3 && !plan.towerSpots().isEmpty()) {
+				return seed;
+			}
+		}
+		throw helper.assertionException("no large camp with a " + (buried ? "buried " : "") + "skull rock");
+	}
+
+	/**
+	 * The skull rock's shelf, full and half-buried: top slabs up the back wall, a log post with a ladder from the floor to them,
+	 * flush against the wall and at least 4 up, the skull's barrel on it and the kind's banner hanging off it.
+	 */
+	@GameTest(structure = DEEP, skyAccess = true, maxTicks = 40)
+	public void skullShelfHoldsTheChestAndBanner(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (boolean buried : new boolean[] { false, true }) {
+			resetDeep(helper);
+			CampPiece piece = build(helper, CampKind.ZOMBIE, CampTuning.Size.LARGE, skullSeed(helper, buried));
+			CampPiece.SkullShelf shelf = piece.skullShelf();
+			String which = buried ? "buried skull" : "skull";
+			helper.assertTrue(shelf != null, which + ": no room for the shelf");
+			helper.assertTrue(level.getBlockState(shelf.chest()).is(net.minecraft.world.level.block.Blocks.BARREL) && shelf.chest().equals(piece.skullChest()),
+					which + ": the barrel isn't on the shelf");
+			helper.assertTrue(level.getBlockState(shelf.banner()).is(net.minecraft.tags.BlockTags.BANNERS), which + ": no banner hanging off the shelf");
+			for (BlockPos board : shelf.boards()) {
+				helper.assertTrue(level.getBlockState(board).is(net.minecraft.tags.BlockTags.WOODEN_SLABS), which + ": a slab is missing at " + board.toShortString());
+				helper.assertTrue(level.getBlockState(board.relative(piece.skullFacing().getOpposite())).isSolidRender(), which + ": the shelf isn't against the wall at " + board.toShortString());
+			}
+			for (BlockPos rung : shelf.ladder()) {
+				helper.assertTrue(level.getBlockState(rung).is(net.minecraft.world.level.block.Blocks.LADDER), which + ": a rung is missing");
+			}
+			helper.assertTrue(shelf.ladder().getLast().getY() == shelf.boards().getFirst().getY(), which + ": the ladder doesn't reach the shelf");
+			helper.assertTrue(shelf.boards().getFirst().getY() - piece.centre().getY() >= 4, which + ": the shelf is low: " + (shelf.boards().getFirst().getY() - piece.centre().getY()));
+		}
+		resetDeep(helper);
+		helper.succeed();
+	}
+
+	/**
+	 * Walking back: from the fire, a zombie finds a path into every shelter's area (the ground under a ladder tower's
+	 * platform: vanilla's pathfinder never plans a ladder climb; the winding tower's top by its stair; the skull's floor),
+	 * so a member chased off its post can always get back to it. Two camps: one with ladder towers, one with the skull.
+	 */
+	@GameTest(structure = DEEP, skyAccess = true, maxTicks = 80)
+	public void sheltersCanBeWalkedBackInto(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos at = helper.absolutePos(CENTRE).below();
+		long ladders = -1;
+		for (long seed = 0; seed < 4000 && ladders < 0; seed++) {
+			CampPiece plan = new CampPiece(seed, at, CampKind.ZOMBIE, CampTuning.Size.LARGE);
+			if (plan.floors().size() == 3 && plan.shelters().stream().anyMatch(c -> c.stream().mapToInt(BlockPos::getY).distinct().count() > 1)) {
+				ladders = seed;
+			}
+		}
+		helper.assertTrue(ladders >= 0, "no large camp with a ladder tower");
+		List<String> faults = new ArrayList<>();
+		walkBack(helper, level, ladders, faults, () -> walkBack(helper, level, skullSeed(helper, false), faults, () -> {
+			resetDeep(helper);
+			helper.assertTrue(faults.isEmpty(), faults.size() + " shelters can't be walked back into: " + faults);
+			helper.succeed();
+		}));
+	}
+
+	private static void walkBack(GameTestHelper helper, ServerLevel level, long seed, List<String> faults, Runnable then) {
+		resetDeep(helper);
+		CampPiece piece = build(helper, CampKind.ZOMBIE, CampTuning.Size.LARGE, seed);
+		CampSite site = site(helper, piece);
+		List<net.minecraft.world.entity.monster.zombie.Zombie> zombies = new ArrayList<>();
+		for (int i = 0; i < site.shelters().size(); i++) {
+			net.minecraft.world.entity.monster.zombie.Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			BlockPos from = piece.fireSide();
+			zombie.snapTo(from.getX() + 0.5, from.getY(), from.getZ() + 0.5, 0.0F, 0.0F);
+			level.addFreshEntity(zombie);
+			zombies.add(zombie);
+		}
+		// paths are planned once they stand on the ground (vanilla won't plan for a mob in the air)
+		helper.runAfterDelay(10, () -> {
+			for (int i = 0; i < zombies.size(); i++) {
+				var zombie = zombies.get(i);
+				zombie.setOnGround(true); // vanilla plans no path for a mob in the air; under load it may not have landed yet
+				List<BlockPos> cells = site.shelters().get(i);
+				int low = cells.stream().mapToInt(BlockPos::getY).min().orElseThrow();
+				BlockPos to = cells.stream().filter(c -> c.getY() == low).findFirst().orElseThrow();
+				var path = zombie.getNavigation().createPath(to, 1);
+				CampPosts.Area area = CampPosts.shelter(site, i);
+				if (path == null || !area.walks(path.getTarget()) && !path.canReach()) {
+					faults.add("seed " + seed + ", shelter " + i + " at " + to.subtract(piece.centre()).toShortString()
+							+ (path == null ? ": no path" : ": ends at " + path.getTarget().subtract(piece.centre()).toShortString()));
+				}
+				zombie.discard();
+			}
+			then.run();
+		});
+	}
+
+	/**
+	 * At noon, surface members are posted to the towers and the skull rock first, each standing in its shelter with the
+	 * chase leash; at night none are.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep_noon", structure = DEEP, skyAccess = true, maxTicks = 60)
+	public void dayPostsFillTheTowersAndTheSkull(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		resetDeep(helper);
+		CampPiece piece = build(helper, CampKind.ZOMBIE, CampTuning.Size.LARGE, skullSeed(helper, false));
+		CampSite site = site(helper, piece);
+		helper.runAfterDelay(20, () -> {
+			List<Mob> roster = CampRoster.spawn(level, site);
+			java.util.Set<Integer> used = new java.util.HashSet<>();
+			for (Mob mob : roster) {
+				int shelter = CampPosts.shelterOf(mob);
+				if (shelter < 0) {
+					continue;
+				}
+				used.add(shelter);
+				CampPosts.Area area = ((CampPosts.Holder) mob).brm$area();
+				helper.assertTrue(area != null && area.leashed && area == CampPosts.shelter(site, shelter), "a shelter member carries its leashed area");
+				helper.assertTrue(area.walks(mob.blockPosition()), "a shelter member stands in its shelter: " + mob.blockPosition().toShortString());
+				helper.assertTrue(mob.isWithinHome(mob.blockPosition()), "its home is its shelter");
+			}
+			int skull = site.shelters().size() - 1;
+			helper.assertTrue(used.contains(skull), "nobody posted in the skull rock (shelters used: " + used + ")");
+			helper.assertTrue(used.size() >= Math.min(site.shelters().size(), 2), "the day posts aren't spread over the shelters: " + used);
+			roster.forEach(net.minecraft.world.entity.Entity::discard);
+			resetDeep(helper);
+			helper.succeed();
+		});
+	}
+
 	/**
 	 * The roster split (noon and midnight): members per post match the posts table for the floors built, the leader
 	 * waits in the hall, archers man the towers first; nobody posted below ground stands under open sky.
@@ -658,11 +790,11 @@ public class CampDungeonGameTest {
 	}
 
 	/**
-	 * Guards: a floor-1 guard targets a player down on floor 3 and keeps them; a floor-2 guard drops a player up in
-	 * room 1 and its path toward them never climbs above its doorway; the leader keeps a player in its hall and drops
-	 * one in the room above. No floor guard's path toward the surface leaves its own floor.
+	 * Guards: a floor-1 guard targets a player down on floor 3 and keeps them; a floor-2 guard and the leader keep a
+	 * player up in room 1 only while room 1 is within the chase leash of their floor, and let go past it; a guard that
+	 * lets go walks back and won't take the chase up again during its hold.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep", structure = DEEP, skyAccess = true, maxTicks = 120)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep", structure = DEEP, skyAccess = true, maxTicks = 160)
 	public void guardsDefendTheirFloor(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		resetDeep(helper);
@@ -687,56 +819,95 @@ public class CampDungeonGameTest {
 		var player = TestPlayers.survival(helper);
 		BlockPos hall = site.floors().get(2).spot();
 		BlockPos room1 = site.floors().get(0).spot();
+		BlockPos fire = piece.fireSide();
 		CampPosts.Area a1 = ((CampPosts.Holder) guard1).brm$area();
 		CampPosts.Area a2 = ((CampPosts.Holder) guard2).brm$area();
 		CampPosts.Area al = ((CampPosts.Holder) leader).brm$area();
 		helper.assertTrue(a1 != null && a2 != null && al != null, "posted guards carry their areas");
-		helper.assertTrue(guard1.isWithinHome(hall) && !guard2.isWithinHome(room1) && leader.isWithinHome(hall) && !leader.isWithinHome(site.floors().get(1).spot()),
-				"homes: floor 1 reaches the hall, floor 2 not room 1, the leader its hall only");
-		// a floor-2 guard's path to room 1 stops at its own doorway
-		var path = guard2.getNavigation().createPath(room1, 0);
-		int doorY = site.floors().get(1).room().minY();
-		if (path != null) {
-			for (int i = 0; i < path.getNodeCount(); i++) {
-				helper.assertTrue(path.getNodePos(i).getY() <= doorY + 1, "a floor-2 guard never climbs past its doorway: node " + path.getNodePos(i).toShortString()
-						+ " floor " + doorY);
+		for (Mob mob : List.of(guard1, guard2, leader)) {
+			CampPosts.Area a = ((CampPosts.Holder) mob).brm$area();
+			for (BlockPos pos : List.of(hall, room1, fire)) {
+				helper.assertTrue(mob.isWithinHome(pos) == (a.pastWalk(pos) <= CampTuning.CHASE_LEASH),
+						"home is the chase leash: floor " + a.floor + " at " + pos.subtract(piece.centre()).toShortString() + " is " + a.pastWalk(pos) + " past");
 			}
 		}
+		helper.assertTrue(guard1.isWithinHome(hall) && !leader.isWithinHome(fire), "floor 1 reaches the hall; the leader never reaches the fire");
 		Mob g1 = guard1;
 		Mob g2 = guard2;
 		Mob l = leader;
+		boolean g2Reaches = a2.pastWalk(room1) <= CampTuning.CHASE_LEASH;
+		boolean lReaches = al.pastWalk(room1) <= CampTuning.CHASE_LEASH;
 		// the player down in the hall: floor 1 keeps them, the leader too
 		player.snapTo(hall.getX() + 0.5, hall.getY(), hall.getZ() + 0.5, 0.0F, 0.0F);
 		g1.setTarget(player);
-		g2.setTarget(player);
 		l.setTarget(player);
 		helper.runAfterDelay(25, () -> {
 			helper.assertTrue(g1.getTarget() == player && l.getTarget() == player, "a floor-1 guard and the leader keep a player in the hall");
-			// up in room 1: floor 2 and the leader drop them, floor 1 keeps them
+			// up in room 1: each keeps them only within its leash
 			player.snapTo(room1.getX() + 0.5, room1.getY(), room1.getZ() + 0.5, 0.0F, 0.0F);
+			g1.setTarget(player);
 			g2.setTarget(player);
 			l.setTarget(player);
-			g1.setTarget(player);
 			helper.runAfterDelay(25, () -> {
-				helper.assertTrue(g2.getTarget() == null, "a floor-2 guard drops a player up in room 1");
-				helper.assertTrue(l.getTarget() == null, "the leader drops a player out of its hall");
 				helper.assertTrue(g1.getTarget() == player, "a floor-1 guard keeps a player in its room");
-				helper.assertTrue(site.floors().get(1).room().inflatedBy(1).isInside(g2.blockPosition())
-						|| site.floors().get(2).room().inflatedBy(1).isInside(g2.blockPosition()) || inTunnel(site, 3, g2.blockPosition()),
-						"the floor-2 guard stays on its floor or below: " + g2.blockPosition().toShortString());
-				TestPlayers.remove(helper, player);
-				roster.forEach(Entity::discard);
-				resetDeep(helper);
-				helper.succeed();
+				helper.assertTrue((g2.getTarget() == player) == g2Reaches, "a floor-2 guard keeps a player in room 1 only within its leash (" + g2Reaches + ")");
+				helper.assertTrue((l.getTarget() == player) == lReaches, "the leader keeps a player in room 1 only within its leash (" + lReaches + ")");
+				// out by the fire, past every guard's leash below floor 1: they let go and walk back, and hold
+				player.snapTo(fire.getX() + 0.5, fire.getY(), fire.getZ() + 0.5, 0.0F, 0.0F);
+				helper.runAfterDelay(25, () -> {
+					for (Mob mob : List.of(g2, l)) {
+						CampPosts.Area a = ((CampPosts.Holder) mob).brm$area();
+						if (a.pastWalk(fire) > CampTuning.CHASE_LEASH) {
+							helper.assertTrue(mob.getTarget() == null, "floor " + a.floor + " lets go of a player past its leash");
+							helper.assertTrue(a.pastWalk(mob.blockPosition()) <= CampTuning.CHASE_LEASH + 2,
+									"floor " + a.floor + " stays within its leash: " + a.pastWalk(mob.blockPosition()));
+						}
+					}
+					TestPlayers.remove(helper, player);
+					roster.forEach(Entity::discard);
+					resetDeep(helper);
+					helper.succeed();
+				});
 			});
 		});
+	}
+
+	/** Every standing skull in a floor's room (the banner skull, the hall's dais skull) faces into that room. Every kind. */
+	@GameTest(maxTicks = 20, structure = DEEP, skyAccess = true)
+	public void skullsFaceIntoTheirRooms(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		List<String> faults = new ArrayList<>();
+		int seen = 0;
+		for (CampKind kind : KINDS) {
+			resetDeep(helper);
+			CampPiece piece = build(helper, kind, CampTuning.Size.LARGE, 13L + kind.ordinal());
+			for (CampSite.Floor floor : site(helper, piece).floors()) {
+				BoundingBox room = floor.room();
+				for (BlockPos pos : BlockPos.betweenClosed(room.minX(), room.minY(), room.minZ(), room.maxX(), room.maxY(), room.maxZ())) {
+					net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+					if (!state.hasProperty(net.minecraft.world.level.block.SkullBlock.ROTATION)) {
+						continue;
+					}
+					seen++;
+					net.minecraft.core.Direction face = io.github.bubba8587.bubbas_reworked_mobs.world.Skulls.faceOf(state.getValue(net.minecraft.world.level.block.SkullBlock.ROTATION));
+					net.minecraft.world.phys.Vec3 toMiddle = net.minecraft.world.phys.Vec3.atCenterOf(room.getCenter()).subtract(net.minecraft.world.phys.Vec3.atCenterOf(pos));
+					if (face.getStepX() * toMiddle.x + face.getStepZ() * toMiddle.z <= 0) {
+						faults.add(kind.id() + " " + pos.subtract(piece.centre()).toShortString() + " faces " + face + ", away from its room");
+					}
+				}
+			}
+		}
+		resetDeep(helper);
+		helper.assertTrue(seen > 0, "no skulls found in any room");
+		helper.assertTrue(faults.isEmpty(), faults.size() + " skulls face away: " + faults.subList(0, Math.min(5, faults.size())));
+		helper.succeed();
 	}
 
 	/**
 	 * Posts hold, at night and at noon, while a (damage-proof) player walks the camp: the hall, the hall's stairs above
 	 * its landing, room 2, room 1, the top of the surface tunnel and the fire's side, 60 ticks each. Sampled every 10
-	 * ticks: the leader never leaves its hall (its doorway allowed), no floor guard stands higher than a step above its
-	 * own floor, and none stands under open sky.
+	 * ticks: no floor guard or leader stands more than the chase leash past its floor's walk area, and some guard does
+	 * follow the player up past its floor (the chase).
 	 */
 	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep", structure = DEEP, skyAccess = true, maxTicks = 440)
 	public void postsHoldAtNight(GameTestHelper helper) {
@@ -762,9 +933,9 @@ public class CampDungeonGameTest {
 		List<BoundingBox> surfaceTunnel = floors.get(0).tunnel();
 		List<BlockPos> stops = List.of(floors.get(2).spot(), standOn(hallTunnel.get(3)), floors.get(1).spot(), floors.get(0).spot(),
 				standOn(surfaceTunnel.get(surfaceTunnel.size() - 2)), piece.fireSide());
-		BoundingBox hall = floors.get(2).room().inflatedBy(1);
 		List<String> faults = new ArrayList<>();
 		Set<Mob> faulted = new java.util.HashSet<>();
+		boolean[] chased = {false};
 		for (int t = 0; t < stops.size() * 60; t += 10) {
 			int tick = t;
 			helper.runAfterDelay(t + 1, () -> {
@@ -779,15 +950,13 @@ public class CampDungeonGameTest {
 					}
 					BlockPos at = mob.blockPosition();
 					String where = " at tick " + tick + ", " + at.subtract(piece.centre()).toShortString() + " from the fire (player at stop " + tick / 60 + ")";
-					if (CampRoster.isLeader(mob) && !hall.isInside(at)) {
-						faults.add("the leader left its hall" + where);
+					CampPosts.Area area = CampPosts.area(site, post);
+					double past = area.pastWalk(at);
+					if (past > CampTuning.CHASE_LEASH + 2) {
+						faults.add((CampRoster.isLeader(mob) ? "the leader" : "a floor-" + post + " guard") + " " + (int) past + " blocks past its floor" + where);
 						faulted.add(mob);
-					} else if (at.getY() > floors.get(post - 1).room().minY() + 1) {
-						faults.add("a floor-" + post + " guard climbed above its floor" + where);
-						faulted.add(mob);
-					} else if (at.getY() >= level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ())) {
-						faults.add("a floor-" + post + " guard under open sky" + where);
-						faulted.add(mob);
+					} else if (past >= 2) {
+						chased[0] = true;
 					}
 				}
 			});
@@ -797,6 +966,7 @@ public class CampDungeonGameTest {
 			roster.forEach(Entity::discard);
 			resetDeep(helper);
 			helper.assertTrue(faults.isEmpty(), faults.size() + " faults: " + faults.subList(0, Math.min(5, faults.size())));
+			helper.assertTrue(chased[0], "no guard followed the player up past its floor");
 			helper.succeed();
 		});
 	}

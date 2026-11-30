@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Natural monster cap cut and the natural creeper block (specs/undead.md "monster cap", specs/creepers.md). */
+/** Natural monster cap cut and the natural creeper block (specs/undead/natural-spawning.md "monster cap", specs/creepers/README.md). */
 @Mixin(targets = "net.minecraft.world.level.NaturalSpawner$SpawnState")
 abstract class SpawnStateMixin {
 	@Shadow

@@ -10,6 +10,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorSite;
 import io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorSites;
 import io.github.bubba8587.bubbas_reworked_mobs.factory.Fabricators;
 import io.github.bubba8587.bubbas_reworked_mobs.factory.FactoryDesign;
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +29,7 @@ import net.minecraft.world.phys.AABB;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Ancient Fabricators at work (specs/mob-factory.md). Each test puts up a whole Fabricator far out from the test grid
+ * Ancient Fabricators at work (specs/mob-factory/README.md). Each test puts up a whole Fabricator far out from the test grid
  * (its own spot, chunks force-loaded), waits until its chunks tick entities, then runs it without a player
  * ({@code Fabricators.force}) and sends what the teleporter fires to a stone ledge 30 above the pad
  * ({@code Fabricators.destinationOverride}; the superflat test world has no surface above it). It stands in the open
@@ -265,6 +266,35 @@ public class MobFactoryGameTest {
 	 * With Infused Gems, the office chests' spare gems carry their effect (bug 2026-11-16: the entries used the old
 	 * "functions" key, which 26.3 ignores, so they came out blank). Rolls the table until a few gems turn up.
 	 */
+	/** No standing skull or head in a Fabricator looks straight into a solid block. */
+	@GameTest(maxTicks = SETTLE + 40)
+	public void skullsFaceOpenAir(GameTestHelper helper) {
+		run(helper, FactoryDesign.Mob.SPIDER, (site, t) -> {
+			if (t != 0) {
+				return;
+			}
+			ServerLevel level = helper.getLevel();
+			net.minecraft.world.level.levelgen.structure.BoundingBox box = site.box();
+			java.util.List<String> faults = new java.util.ArrayList<>();
+			int seen = 0;
+			for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+				net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+				if (!state.hasProperty(net.minecraft.world.level.block.SkullBlock.ROTATION)) {
+					continue;
+				}
+				seen++;
+				net.minecraft.core.Direction face = io.github.bubba8587.bubbas_reworked_mobs.world.Skulls.faceOf(state.getValue(net.minecraft.world.level.block.SkullBlock.ROTATION));
+				BlockPos front = pos.relative(face);
+				if (level.getBlockState(front).isCollisionShapeFullBlock(level, front)) {
+					faults.add(pos.subtract(site.origin()).toShortString() + " faces " + face + " into " + level.getBlockState(front).getBlock().getName().getString());
+				}
+			}
+			helper.assertTrue(seen > 0, "no skulls found");
+			helper.assertTrue(faults.isEmpty(), faults.size() + " of " + seen + " skulls face a wall: " + faults);
+			done(helper, site);
+		});
+	}
+
 	@GameTest
 	public void officeGemsCarryTheirEffect(GameTestHelper helper) {
 		if (!io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLink.gemsLoaded()) {
@@ -280,7 +310,7 @@ public class MobFactoryGameTest {
 		var gemComponent = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(net.minecraft.resources.Identifier.parse("bubbas_infused_gems:gem"));
 		int gems = 0;
 		for (int i = 0; i < 300 && gems < 5; i++) {
-			for (var stack : table.getRandomItems(params)) {
+			for (var stack : table.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED01L * 100000L + i))) {
 				if (stack.is(gemItem)) {
 					gems++;
 					helper.assertTrue(gemComponent != null && stack.has(gemComponent), "an office gem without its effect: " + stack.getComponents());
@@ -307,7 +337,7 @@ public class MobFactoryGameTest {
 			var table = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.OFFICE_WITH_GEMS);
 			var gemItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse("bubbas_infused_gems:gem"));
 			for (int i = 0; i < tries; i++) {
-				if (table.getRandomItems(params).stream().anyMatch(s -> s.is(gemItem))) {
+				if (table.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED02L * 100000L + i)).stream().anyMatch(s -> s.is(gemItem))) {
 					hits++;
 				}
 			}
@@ -392,7 +422,7 @@ public class MobFactoryGameTest {
 	}
 
 	/**
-	 * The Fabricator chest tables (specs/mob-factory.md): rejects and buried chests both roll items, reject armor and
+	 * The Fabricator chest tables (specs/mob-factory/README.md): rejects and buried chests both roll items, reject armor and
 	 * weapons come out damaged (the 26.3 "modifier" key works), and every office chest holds valuables and a treasure.
 	 * No Fabricator needed: the tables are rolled directly.
 	 */
@@ -404,8 +434,8 @@ public class MobFactoryGameTest {
 				.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
 		boolean damaged = false;
 		for (int i = 0; i < 20; i++) {
-			var rejects = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.REJECTS).getRandomItems(params);
-			var buried = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.BURIED).getRandomItems(params);
+			var rejects = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.REJECTS).getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED03L * 100000L + i));
+			var buried = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.BURIED).getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED04L * 100000L + i));
 			helper.assertTrue(!rejects.isEmpty() && !buried.isEmpty(), "both tables roll items");
 			for (var stack : rejects) {
 				damaged |= stack.isDamageableItem() && stack.getDamageValue() > 0;
@@ -415,7 +445,7 @@ public class MobFactoryGameTest {
 		// Office chests are the Warden's hoard (owner, 2026-11-22: "it should be rewarding"): every one holds valuables
 		// and a treasure (an enchanted book or diamond gear, a template, a totem, a god apple, a compass or a disc).
 		for (int i = 0; i < 20; i++) {
-			var office = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.OFFICE).getRandomItems(params);
+			var office = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.OFFICE).getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED05L * 100000L + i));
 			helper.assertTrue(office.stream().anyMatch(s -> s.isEnchanted() || s.has(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS)
 					|| s.has(net.minecraft.core.component.DataComponents.JUKEBOX_PLAYABLE) || s.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)
 					|| s.is(net.minecraft.world.item.Items.ENCHANTED_GOLDEN_APPLE) || s.is(net.minecraft.world.item.Items.RECOVERY_COMPASS)
@@ -429,7 +459,7 @@ public class MobFactoryGameTest {
 	}
 
 	/**
-	 * The generated area's secrets stand as built (specs/mob-factory.md): the reject vault's tell over a ladder, its
+	 * The generated area's secrets stand as built (specs/mob-factory/README.md): the reject vault's tell over a ladder, its
 	 * chest and the buried chests with their tables, the intake's throat of twisting vines from a chain, and the
 	 * spawner still hidden on all six sides. Checked on the debuffs test's Fabricator, as soon as it runs.
 	 */

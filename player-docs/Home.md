@@ -51,6 +51,7 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 
 **[[Bubba's World Tweaks]]**
 - [[Lava Bubbles and Geysers]]: lava bubbles over magma and erupts in geysers of black smoke; lava and sulfur geysers lift and speed up players above them, so circling one climbs.
+- [[Stone Generators]]: the floor under a lava generator picks its stone, so deepslate, end stone, crying obsidian, blackstone and netherrack can be farmed.
 - [[Parasitic]], an enchantment that mends its item with the player's health.
 - Flooded [[Deep-Sea Fortresses]] on deep-ocean floors.
 - Three golems to build: the singing [[Amethyst Golem]], the barrel-carrying [[Scuttler Golem]] and the furnace-tending [[Stoker Golem]].
