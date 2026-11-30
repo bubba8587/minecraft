@@ -29,10 +29,9 @@ side: client and server
 
 *Main article: [[Mining Curve]]*
 
-- **Diamond mines at vanilla speed and netherite a little faster.** Every tool below diamond is slowed, the weaker the tool the more.
-- Stone is a little slower; deepslate is much slower below diamond (an iron pickaxe takes about 1.9 s a block, vanilla 0.75 s) and wears tools twice as fast.
-- Gold stays the fast one among the weak tools.
-- **Bare hands** are slower still: about 1.5x slower on logs, dirt and other soft blocks, and very slow on stone.
+- **Diamond mines at vanilla speed and netherite a little faster.**
+- Every tool below iron, and bare hands, are slowed by the same amount, so they compare just as in vanilla; iron is slowed a little less.
+- Stone is a little slower (about 1.6x below iron); deepslate is much slower below diamond (about 3.2x; an iron pickaxe takes about 2 s a block, vanilla 0.75 s) and wears tools twice as fast.
 - Which tools get drops from which blocks is the same as in vanilla; only the speed changes.
 
 ## Enchantments

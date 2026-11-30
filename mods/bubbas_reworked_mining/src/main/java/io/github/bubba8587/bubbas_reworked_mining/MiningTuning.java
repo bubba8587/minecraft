@@ -15,34 +15,33 @@ public final class MiningTuning {
 	private MiningTuning() {
 	}
 
-	/** A tool material's place on the ramp (diamond = ANCHOR_RANK) and its wear per deepslate block. */
-	public record Tier(float rank, int deepslateWear) {
+	/** A tool material's share of the block's extra slowdown (1 = the plateau, 0 = vanilla) and its wear per deepslate block. */
+	public record Tier(float share, int deepslateWear) {
 	}
 
-	public static final Tier WOOD = new Tier(0.0F, 2);
-	public static final Tier GOLD = new Tier(0.5F, 2);
+	/** Below iron, every material shares the plateau, keeping vanilla's strength relative to iron and to each other. */
+	public static final Tier WOOD = new Tier(1.0F, 2);
+	public static final Tier GOLD = new Tier(1.0F, 2);
 	public static final Tier STONE = new Tier(1.0F, 2);
-	public static final Tier COPPER = new Tier(1.5F, 2);
-	public static final Tier IRON = new Tier(2.0F, 2);
-	public static final Tier QUARTZ = new Tier(2.0F, 2);
-	public static final Tier DIAMOND = new Tier(3.0F, 1);
-	public static final Tier NETHERITE = new Tier(3.25F, 1);
-	/** The rank that mines at vanilla speed. */
-	public static final float ANCHOR_RANK = 3.0F;
-	/** Ramp per rank below the anchor: time = vanilla time x e^(ramp x (anchor - rank)). */
-	public static final float SOFT_RAMP = 0.112F;
-	public static final float STONE_RAMP = 0.203F;
-	public static final float DEEPSLATE_RAMP = 0.916F;
-	/** Quartz tools on the Nether's natural blocks, on top of the ramp. */
+	public static final Tier COPPER = new Tier(1.0F, 2);
+	public static final Tier IRON = new Tier(0.75F, 2);
+	public static final Tier QUARTZ = new Tier(0.75F, 2);
+	public static final Tier DIAMOND = new Tier(0.0F, 1);
+	public static final Tier NETHERITE = new Tier(0.0F, 1);
+	/** Bare hands, non-tools and tools on blocks they aren't made for (vanilla speed 1) sit on the plateau too. */
+	public static final float HAND_SHARE = 1.0F;
+
+	/** The plateau: how many times vanilla's time a tool below iron takes on each kind of block. */
+	public static final float SOFT_PLATEAU = 1.3F;
+	public static final float STONE_PLATEAU = 1.6F;
+	public static final float DEEPSLATE_PLATEAU = 3.2F;
+	/** Netherite's speed over vanilla on each kind of block. */
+	public static final float NETHERITE_SOFT_BONUS = 1.1F;
+	public static final float NETHERITE_HARSH_BONUS = 1.2F;
+	/** Quartz tools on the Nether's natural blocks. */
 	public static final float QUARTZ_NETHER_SPEED = 1.6F;
 	/** Durability a tool loses per stone block (vanilla 1); deepslate wear is per tier. */
 	public static final int STONE_WEAR = 1;
-
-	/** Bare hands (and anything without a Tool component): share of a vanilla hand's speed. */
-	public record Fist(float stone, float deepslate, float other) {
-	}
-
-	public static final Fist FIST = new Fist(0.16F, 0.16F, 0.65F);
 
 	// The quartz set
 	/** Tool durability. */

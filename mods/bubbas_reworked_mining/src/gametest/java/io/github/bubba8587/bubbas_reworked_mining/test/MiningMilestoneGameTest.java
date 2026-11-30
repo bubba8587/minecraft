@@ -54,21 +54,21 @@ public class MiningMilestoneGameTest {
 			Blocks.IRON_BLOCK, Blocks.DIAMOND_BLOCK, Blocks.RAW_GOLD_BLOCK, Blocks.ANCIENT_DEBRIS};
 	/** Break seconds, x = no drop: fist, wood, gold, stone, copper, quartz, iron, diamond, netherite. */
 	private static final String[] TABLE = {
-			"46.9x 2.1 0.35 0.85 0.65 0.5 0.5 0.3 0.25",
-			"93.75x 28.15 3.75 7.05 3.6 1.9 1.9 0.6 0.4",
-			"109.4x 32.85 4.35 8.2 4.15 2.2 2.2 0.7 0.5",
-			"93.75x 13.8x 2.1x 1.7 1.25 0.95 0.95 0.6 0.5",
-			"93.75x 13.8x 2.1x 5.65x 4.1x 0.95 0.95 0.6 0.5",
-			"140.65x 140.65x 18.55x 35.15x 17.8x 2.85 2.85 0.85 0.6",
-			"93.75x 13.8x 2.1x 5.65x 4.1x 0.95 0.95 0.6 0.5",
-			"140.65x 140.65x 18.55x 35.15x 17.8x 2.85 2.85 0.85 0.6",
-			"93.75x 13.8x 2.1x 5.65x 4.1x 0.95 0.95 0.6 0.5",
-			"384.65x 174.95x 27.6x 78.2x 59.15x 46.65x 46.65x 9.4 8.15",
-			"23.1x 10.5x 1.7x 4.7x 3.55x 0.85 0.85 0.6 0.5",
-			"38.5x 17.5x 2.8x 2.35 1.8 1.4 1.4 0.95 0.85",
-			"38.5x 17.5x 2.8x 7.85x 5.95x 1.4 1.4 0.95 0.85",
-			"38.5x 17.5x 2.8x 7.85x 5.95x 1.4 1.4 0.95 0.85",
-			"230.8x 105x 16.55x 46.95x 35.5x 28x 28x 5.65 4.9"};
+			"12x 1.8 0.3 0.9 0.75 0.55 0.55 0.3 0.25",
+			"48x 7.2 1.2 3.6 2.9 2 2 0.6 0.45",
+			"56x 8.4 1.4 4.2 3.4 2.35 2.35 0.7 0.5",
+			"24x 12x 2x 1.8 1.45 1.1 1.1 0.6 0.45",
+			"24x 12x 2x 6x 4.8x 1.1 1.1 0.6 0.45",
+			"72x 36x 6x 18x 14.4x 3 3 0.85 0.65",
+			"24x 12x 2x 6x 4.8x 1.1 1.1 0.6 0.45",
+			"72x 36x 6x 18x 14.4x 3 3 0.85 0.65",
+			"24x 12x 2x 6x 4.8x 1.1 1.1 0.6 0.45",
+			"325x 162.5x 27.1x 81.25x 65x 51.05x 51.05x 9.4 7.6",
+			"19.5x 9.75x 1.65x 4.9x 3.9x 0.95 0.95 0.6 0.5",
+			"32.5x 16.25x 2.75x 2.45 1.95 1.55 1.55 0.95 0.8",
+			"32.5x 16.25x 2.75x 8.15x 6.5x 1.55 1.55 0.95 0.8",
+			"32.5x 16.25x 2.75x 8.15x 6.5x 1.55 1.55 0.95 0.8",
+			"195x 97.5x 16.25x 48.75x 39x 30.65x 30.65x 5.65 4.55"};
 
 	private static ServerPlayer survivor(GameTestHelper helper) {
 		ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
@@ -114,26 +114,83 @@ public class MiningMilestoneGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * The owner's rules (specs/reworked-mining.md "The curve") on every table block: diamond exactly vanilla, netherite
+	 * faster, every tool below iron and a bare hand the same multiple of vanilla, iron between that and vanilla, and
+	 * a weaker tool never faster than a stronger one (gold aside, as in vanilla).
+	 */
+	@GameTest
+	public void curveFollowsTheOwnersRules(GameTestHelper helper) {
+		ServerPlayer player = survivor(helper);
+		StringBuilder wrong = new StringBuilder();
+		Item[] ladder = {Items.AIR, Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.COPPER_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE,
+				Items.NETHERITE_PICKAXE};
+		Item[] belowIron = {Items.AIR, Items.WOODEN_PICKAXE, Items.GOLDEN_PICKAXE, Items.STONE_PICKAXE, Items.COPPER_PICKAXE};
+		for (Block block : TABLE_BLOCKS) {
+			BlockState state = block.defaultBlockState();
+			float diamond = multiple(player, Items.DIAMOND_PICKAXE, state);
+			if (Math.abs(diamond - 1.0F) > 0.001F) {
+				wrong.append("\n  ").append(block).append(": diamond x").append(diamond);
+			}
+			if (multiple(player, Items.NETHERITE_PICKAXE, state) >= 1.0F) {
+				wrong.append("\n  ").append(block).append(": netherite not faster than vanilla");
+			}
+			float plateau = multiple(player, Items.AIR, state);
+			for (Item item : belowIron) {
+				float m = multiple(player, item, state);
+				if (Math.abs(m - plateau) > 0.001F) {
+					wrong.append("\n  ").append(block).append(": ").append(item).append(" x").append(m).append(", the rest below iron x").append(plateau);
+				}
+			}
+			float iron = multiple(player, Items.IRON_PICKAXE, state);
+			if (iron < 1.0F || iron > plateau) {
+				wrong.append("\n  ").append(block).append(": iron x").append(iron).append(" outside 1..").append(plateau);
+			}
+			float last = Float.MAX_VALUE;
+			for (Item item : ladder) {
+				float seconds = BubbasReworkedMiningCoreGameTest.breakTicks(helper, player, stack(item), state) / 20.0F;
+				if (seconds > last) {
+					wrong.append("\n  ").append(block).append(": ").append(item).append(" slower than the tool below it");
+				}
+				last = seconds;
+			}
+		}
+		helper.assertTrue(wrong.isEmpty(), "the curve breaks the owner's rules:" + wrong);
+		helper.succeed();
+	}
+
+	private static ItemStack stack(Item item) {
+		return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
+	}
+
+	/** How many times vanilla's time this item takes on the block (vanilla speed over ours, on the ground). */
+	private static float multiple(ServerPlayer player, Item item, BlockState state) {
+		ItemStack tool = stack(item);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+		float vanilla = tool.isEmpty() ? 1.0F : tool.getDestroySpeed(state);
+		return vanilla / player.getDestroySpeed(state);
+	}
+
 	/** On a block the tool can't harvest, our Efficiency, Haste and a gem's block_break_speed scale the slowed speed. */
 	@GameTest
 	public void noDropWithEfficiencyHasteAndGems(GameTestHelper helper) {
 		ServerPlayer efficient = survivor(helper);
 		flatEfficiency(efficient, 5);
 		within(helper, ticks(helper, efficient, enchanted(helper, Items.COPPER_PICKAXE, Enchantments.EFFICIENCY, 5), Blocks.GOLD_ORE),
-				20, "Efficiency V copper on gold ore");
+				23, "Efficiency V copper on gold ore");
 		within(helper, ticks(helper, efficient, enchanted(helper, Items.IRON_PICKAXE, Enchantments.EFFICIENCY, 5), Blocks.OBSIDIAN),
-				220, "Efficiency V iron on obsidian");
+				241, "Efficiency V iron on obsidian");
 
 		@SuppressWarnings("removal")
 		ServerPlayer hasted = helper.makeMockServerPlayerInLevel();
 		hasted.setOnGround(true);
 		hasted.addEffect(new MobEffectInstance(MobEffects.HASTE, 200, 1));
-		within(helper, ticks(helper, hasted, new ItemStack(Items.COPPER_PICKAXE), Blocks.GOLD_ORE), 59, "Haste II copper on gold ore");
+		within(helper, ticks(helper, hasted, new ItemStack(Items.COPPER_PICKAXE), Blocks.GOLD_ORE), 69, "Haste II copper on gold ore");
 
 		ServerPlayer gem = survivor(helper);
 		gem.getAttribute(Attributes.BLOCK_BREAK_SPEED).addTransientModifier(new AttributeModifier(
 				Identifier.fromNamespaceAndPath("bubbas_reworked_mining", "test_gem"), 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-		within(helper, ticks(helper, gem, new ItemStack(Items.COPPER_PICKAXE), Blocks.GOLD_ORE), 55, "gem +50% copper on gold ore");
+		within(helper, ticks(helper, gem, new ItemStack(Items.COPPER_PICKAXE), Blocks.GOLD_ORE), 64, "gem +50% copper on gold ore");
 		helper.succeed();
 	}
 
@@ -143,12 +200,12 @@ public class MiningMilestoneGameTest {
 				MiningCurve.VANILLA_EFFICIENCY_MODIFIER, level * level + 1, AttributeModifier.Operation.ADD_VALUE));
 	}
 
-	/** Wrong tool types keep vanilla's speed 1; another mod's pickaxe (in no tier tag) stays vanilla, Efficiency included. */
+	/** Wrong tool types sit on the plateau like a bare hand; another mod's pickaxe (in no tier tag) stays vanilla, Efficiency included. */
 	@GameTest
 	public void noDropOnlyForTheRightToolType(GameTestHelper helper) {
 		ServerPlayer player = survivor(helper);
-		within(helper, ticks(helper, player, new ItemStack(Items.IRON_AXE), Blocks.STONE), 150, "iron axe on stone");
-		within(helper, ticks(helper, player, new ItemStack(Items.IRON_PICKAXE), Blocks.OAK_LOG), 60, "iron pickaxe on a log");
+		within(helper, ticks(helper, player, new ItemStack(Items.IRON_AXE), Blocks.STONE), 240, "iron axe on stone (plateau, like a hand)");
+		within(helper, ticks(helper, player, new ItemStack(Items.IRON_PICKAXE), Blocks.OAK_LOG), 78, "iron pickaxe on a log (plateau, like a hand)");
 
 		ItemStack foreign = foreignPickaxe(helper, 6.0F);
 		foreign.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY), 5);

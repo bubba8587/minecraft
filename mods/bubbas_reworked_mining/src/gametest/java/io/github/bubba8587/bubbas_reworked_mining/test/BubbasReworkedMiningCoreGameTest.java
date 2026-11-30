@@ -51,7 +51,7 @@ public class BubbasReworkedMiningCoreGameTest {
 		helper.assertTrue(Math.abs(actual - expected) < 0.01F, what + ": expected " + expected + ", got " + actual);
 	}
 
-	/** Speed: the tier ramp and the Efficiency multiplier reach the player's real dig speed; diamond is vanilla. */
+	/** Speed: the plateau curve and the Efficiency multiplier reach the player's real dig speed; diamond is vanilla. */
 	@GameTest
 	public void curveSlowsDeepslateAndEfficiencyMultiplies(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -63,13 +63,13 @@ public class BubbasReworkedMiningCoreGameTest {
 
 		float ironStone = speed(player, new ItemStack(Items.IRON_PICKAXE), stone);
 		float ironDeepslate = speed(player, new ItemStack(Items.IRON_PICKAXE), deepslate);
-		near(helper, ironDeepslate / ironStone, MiningCurve.slowdown(MiningTuning.IRON, stone) / MiningCurve.slowdown(MiningTuning.IRON, deepslate), "iron deepslate/stone");
+		near(helper, ironDeepslate / ironStone, MiningCurve.slowdown(MiningTuning.IRON.share(), stone) / MiningCurve.slowdown(MiningTuning.IRON.share(), deepslate), "iron deepslate/stone");
 		float woodStone = speed(player, new ItemStack(Items.WOODEN_PICKAXE), stone);
 		float diamondStone = speed(player, new ItemStack(Items.DIAMOND_PICKAXE), stone);
-		near(helper, (woodStone / 2.0F) / (diamondStone / 8.0F), 1.0F / MiningCurve.slowdown(MiningTuning.WOOD, stone), "wood vs diamond on stone");
+		near(helper, (woodStone / 2.0F) / (diamondStone / 8.0F), 1.0F / MiningTuning.STONE_PLATEAU, "wood vs diamond on stone");
 		float woodAxe = speed(player, new ItemStack(Items.WOODEN_AXE), planks);
 		float diamondAxe = speed(player, new ItemStack(Items.DIAMOND_AXE), planks);
-		near(helper, (woodAxe / 2.0F) / (diamondAxe / 8.0F), 1.0F / MiningCurve.slowdown(MiningTuning.WOOD, planks), "wood vs diamond axe on planks");
+		near(helper, (woodAxe / 2.0F) / (diamondAxe / 8.0F), 1.0F / MiningTuning.SOFT_PLATEAU, "wood vs diamond axe on planks");
 		near(helper, diamondStone, 8.0F, "diamond on stone (vanilla)");
 		near(helper, speed(player, new ItemStack(Items.DIAMOND_PICKAXE), deepslate), 8.0F, "diamond on deepslate (vanilla)");
 
@@ -78,8 +78,8 @@ public class BubbasReworkedMiningCoreGameTest {
 
 		BlockState log = Blocks.OAK_LOG.defaultBlockState();
 		player.setOnGround(true);
-		near(helper, speed(player, ItemStack.EMPTY, log), MiningTuning.FIST.other(), "fist on a log");
-		near(helper, speed(player, new ItemStack(Items.STICK), stone), MiningTuning.FIST.stone(), "stick (fist) on stone");
+		near(helper, speed(player, ItemStack.EMPTY, log), 1.0F / MiningTuning.SOFT_PLATEAU, "fist on a log");
+		near(helper, speed(player, new ItemStack(Items.STICK), stone), 1.0F / MiningTuning.STONE_PLATEAU, "stick (fist) on stone");
 		helper.assertTrue(speed(player, new ItemStack(Items.WOODEN_AXE), log) > speed(player, ItemStack.EMPTY, log), "wood axe beats fist on a log");
 		BlockPos grassPos = helper.absolutePos(new BlockPos(1, 2, 1));
 		helper.setBlock(new BlockPos(1, 1, 1), Blocks.GRASS_BLOCK);
@@ -89,16 +89,16 @@ public class BubbasReworkedMiningCoreGameTest {
 		helper.succeed();
 	}
 
-	/** Won't drop: a tool too weak for the block takes vanilla's time times its ramp, and the cue knows when to play. */
+	/** Won't drop: a tool too weak for the block takes vanilla's time times its slowdown, and the cue knows when to play. */
 	@GameTest
-	public void wrongTierTakesVanillaTimesTheRamp(GameTestHelper helper) {
+	public void wrongTierTakesVanillaTimesItsSlowdown(GameTestHelper helper) {
 		ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
 		player.setOnGround(true);
 		BlockState goldOre = Blocks.GOLD_ORE.defaultBlockState();
-		within(helper, breakTicks(helper, player, new ItemStack(Items.COPPER_PICKAXE), goldOre), 82, "copper on gold ore");
-		within(helper, breakTicks(helper, player, new ItemStack(Items.COPPER_PICKAXE), Blocks.GOLD_BLOCK.defaultBlockState()), 71, "copper on a gold block");
-		within(helper, breakTicks(helper, player, new ItemStack(Items.IRON_PICKAXE), Blocks.OBSIDIAN.defaultBlockState()), 933, "iron on obsidian");
-		within(helper, breakTicks(helper, player, new ItemStack(Items.STONE_PICKAXE), Blocks.DEEPSLATE.defaultBlockState()), 141, "stone on deepslate");
+		within(helper, breakTicks(helper, player, new ItemStack(Items.COPPER_PICKAXE), goldOre), 96, "copper on gold ore");
+		within(helper, breakTicks(helper, player, new ItemStack(Items.COPPER_PICKAXE), Blocks.GOLD_BLOCK.defaultBlockState()), 78, "copper on a gold block");
+		within(helper, breakTicks(helper, player, new ItemStack(Items.IRON_PICKAXE), Blocks.OBSIDIAN.defaultBlockState()), 1021, "iron on obsidian");
+		within(helper, breakTicks(helper, player, new ItemStack(Items.STONE_PICKAXE), Blocks.DEEPSLATE.defaultBlockState()), 72, "stone on deepslate");
 
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COPPER_PICKAXE));
 		helper.assertTrue(NoDropCue.shouldCue(player, goldOre, 4), "copper on gold ore: no cue at tick 4");

@@ -82,43 +82,40 @@ public final class MiningCurve {
 
 	/** The tool's speed on a block after the curve and Efficiency, given its vanilla speed (without Efficiency). */
 	public static float speed(ItemStack stack, BlockState state, float vanillaSpeed) {
-		if (isFist(stack)) {
-			return vanillaSpeed * fistFactor(state);
+		if (isFist(stack) || vanillaSpeed <= 1.0F) {
+			return vanillaSpeed / slowdown(MiningTuning.HAND_SHARE, state);
 		}
 		Tier tier = tier(stack);
-		if (vanillaSpeed <= 1.0F || tier == null) {
+		if (tier == null) {
 			return vanillaSpeed;
 		}
-		float speed = vanillaSpeed * MiningTuning.efficiency(efficiencyLevel(stack)) / slowdown(tier, state);
+		float speed = vanillaSpeed * MiningTuning.efficiency(efficiencyLevel(stack)) / slowdown(tier.share(), state);
+		if (tier == MiningTuning.NETHERITE) {
+			speed *= harsh(state) ? MiningTuning.NETHERITE_HARSH_BONUS : MiningTuning.NETHERITE_SOFT_BONUS;
+		}
 		if (tier == MiningTuning.QUARTZ && state.is(NETHER_BLOCKS)) {
 			speed *= MiningTuning.QUARTZ_NETHER_SPEED;
 		}
-		return Math.max(speed, fistFactor(state));
+		return speed;
 	}
 
-	/** How many times vanilla's time this tier takes on this block. */
-	public static float slowdown(Tier tier, BlockState state) {
-		return (float) Math.exp(ramp(state) * (MiningTuning.ANCHOR_RANK - tier.rank()));
+	/** How many times vanilla's time a tool with this share of the slowdown takes on this block. */
+	public static float slowdown(float share, BlockState state) {
+		return 1.0F + (plateau(state) - 1.0F) * share;
 	}
 
-	private static float ramp(BlockState state) {
+	private static float plateau(BlockState state) {
 		if (state.is(HARSH_DEEPSLATE)) {
-			return MiningTuning.DEEPSLATE_RAMP;
+			return MiningTuning.DEEPSLATE_PLATEAU;
 		}
 		if (state.is(HARSH_STONE)) {
-			return MiningTuning.STONE_RAMP;
+			return MiningTuning.STONE_PLATEAU;
 		}
-		return MiningTuning.SOFT_RAMP;
+		return MiningTuning.SOFT_PLATEAU;
 	}
 
-	private static float fistFactor(BlockState state) {
-		if (state.is(HARSH_DEEPSLATE)) {
-			return MiningTuning.FIST.deepslate();
-		}
-		if (state.is(HARSH_STONE)) {
-			return MiningTuning.FIST.stone();
-		}
-		return MiningTuning.FIST.other();
+	private static boolean harsh(BlockState state) {
+		return state.is(HARSH_DEEPSLATE) || state.is(HARSH_STONE);
 	}
 
 	/** Whether the block needs a better tool than this one to drop anything. */
