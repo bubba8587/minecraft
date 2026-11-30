@@ -35,11 +35,11 @@ The trade table and `specs/endermen.md` promise stacks (ender pearls 1-3, chorus
 
 - Fix idea: count the eligible chunk sections first, and when the total is over the cap, thin every section by the same share (or start at a random chunk each tick).
 
-### B3. A Totem of Gathering ring leaves items that never despawn (Totems & Artifacts) — low, sure
+### B3. A Totem of Gathering ring left items that never despawned (Totems & Artifacts) — mostly fixed
 
-Items pulled into a ring are given unlimited lifetime and no gravity. When the ring ends, gravity comes back but the lifetime doesn't, so those items lie there forever. If their chunk unloads while they hang in the ring and the beacon or statue is then removed, they also keep floating (no gravity is saved with them).
+Items pulled into a ring are given unlimited lifetime and no gravity. When the ring ended, gravity came back but the lifetime didn't, so those items lay there forever. Now an item released from a ring gets vanilla's extended lifetime (10 minutes) instead (`gathering/GatheringRing.release`). Compiled, not tested.
 
-- Where: `gathering/GatheringRing.collect` / `release`.
+Still open: if the items' chunk unloads while they hang in the ring and the beacon or statue is then removed, they keep floating and never despawn (no gravity and the unlimited lifetime are saved with them, and nothing owns them any more).
 
 ### B4. A Scuttler Golem could lose its barrel at the top of the world (World Tweaks) — fixed
 

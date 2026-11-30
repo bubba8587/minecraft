@@ -156,6 +156,9 @@ public final class GatheringRing {
 		for (Entity e : ring.members) {
 			if (e.isAlive()) {
 				e.setNoGravity(false);
+				if (e instanceof ItemEntity item) {
+					item.setExtendedLifetime();
+				}
 			}
 		}
 		ring.members.clear();
