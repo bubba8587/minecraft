@@ -69,6 +69,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: giant spiders ([§](spiders/giants.md))
 - built: spun webs ([§](spiders/webs.md))
 - built: cocoons ([§](spiders/cocoons.md))
+- built: spider minds with a way out: giants walk steadily (no more spinning on the spot), rest in their web by day, give up a walled-off perch instead of climbing through blocks; nest spiders hiss before they drop; creative players are let go ([§](spiders/giants.md))
 - built: giants prowl off the perch and haul to their own webs ([§](spiders/giants.md#prowling-and-own-webs-backlog-playtest-fixes-5-and-6-built-2026-11-24))
 - built: walls and ceilings (Stormie's Spiders, required) ([§](spiders/README.md#walls-and-ceilings-owner-2026-11-22))
 
