@@ -341,6 +341,11 @@ public class RelicVaultPiece extends StructurePiece {
 		return types.get(random.nextInt(types.size()));
 	}
 
+	/** The pedestal's weapon, when {@link #prime()} is a weapon (fixed by its seed, whichever chunk places it). */
+	public ItemStack primeWeapon(WorldGenLevel level) {
+		return RelicLoot.primeWeapon(level, kind, RandomSource.create(RandomSupport.mixStafford13(seed ^ 0x3A7F0E5L)), pedestal());
+	}
+
 	private RandomSource primeRandom() {
 		return RandomSource.create(RandomSupport.mixStafford13(seed ^ 0x9E3D5A1L));
 	}
@@ -351,13 +356,12 @@ public class RelicVaultPiece extends StructurePiece {
 		if (prime() == Prime.STATUE) {
 			b.put(top.getX(), top.getY(), top.getZ(), TotemStatueBlock.stateFor(primeStatue()).setValue(TotemStatueBlock.FACING, Direction.NORTH));
 		} else {
-			ItemStack weapon = RelicLoot.primeWeapon(b.level, kind, random, top);
 			BlockPos front = top.below().north();
 			boolean displayed = SleeperHook.get().hasDisplays()
-					&& (!b.inside(top.getX(), top.getY(), top.getZ()) || SleeperHook.get().placeStuckDisplay(b.level, top, Direction.NORTH, weapon));
+					&& (!b.inside(top.getX(), top.getY(), top.getZ()) || SleeperHook.get().placeStuckDisplay(b.level, top, Direction.NORTH, primeWeapon(b.level)));
 			if (!displayed && b.inside(front.getX(), front.getY(), front.getZ())) {
 				GlowItemFrame frame = new GlowItemFrame(b.level.getLevel(), front, Direction.NORTH);
-				frame.setItem(weapon, false);
+				frame.setItem(primeWeapon(b.level), false);
 				b.level.addFreshEntity(frame);
 			}
 		}

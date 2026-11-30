@@ -31,7 +31,7 @@ The trade table and `specs/endermen/README.md` promise stacks (ender pearls 1-3,
 - Where: `enderman/CairnTrades.answer`, `display/HandPlacing.lay`.
 - Owner's call between two easy fixes: make every table entry a single item (and fix the spec), or drop the extra items beside the pad as normal item entities.
 
-### B2. Totem of Growth in a big beacon only works on one side of its area (Totems & Artifacts) — medium, sure of the cause, size not measured
+### B2. Totem of Growth in a big beacon only works on one side of its area (Totems & Artifacts) — fixed 2026-11-30 (`TotemsGameTest.growthOverCapReachesFarCorner`: over the cap every section is thinned by the same share)
 
 `growth/Growth.boost` stops after 2,048 samples a tick (`GROWTH_MAX_SAMPLES_PER_TICK`) and walks chunks in a fixed order (west to east, north to south). A 4-layer sky beacon needs roughly 2,700 samples a tick and a paired beacon up to about 13,000, so the chunks at the end of the order (east and south) never get a boost.
 
@@ -69,12 +69,12 @@ The blink runs at the very start of `hurtServer`, before the game's own "can't b
 - **Cairn trades:** the staring enderman has no AI; if the cairn is warded mid-stare it stays frozen until the ward ends (`CairnTrades.step` returns early while warded).
 - **Scuttler Golem:** reloaded while sinking, the client shows it fully sunk (the phase start time isn't saved); cosmetic.
 - **Amethyst Golem:** jukeboxes placed before the mod was installed aren't known to it until re-placed (the jukebox point-of-interest is only recorded when a jukebox is placed).
-- **Relic vaults:** the pedestal weapon's loot is rolled once per chunk the vault touches (the chest part of this, which made cushions differ across a chunk border, is fixed above).
+- **Relic vaults:** the pedestal weapon's loot is rolled once per chunk the vault touches (the chest part of this, which made cushions differ across a chunk border, is fixed above). Fixed 2026-11-30: the weapon has its own random from the vault's seed and is rolled only by the chunk that places it (`RelicMapsGameTest.vaultWeaponSameAcrossChunkSplitsTest`).
 - **Boss Piglin:** when an outpost's roster resets, a living boss is only looked for within 32 blocks of the outpost and only in loaded chunks (`BossPiglin.of`). One that fled further (nothing keeps him near; he can waddle off cliffs) is not found, so a second boss is made on the throne: two bosses, two sets of loot.
 - **Pillar creepers:** the block a creeper carries is only set down when it is killed. If it explodes, despawns far away, or leaves by day while carrying, the block is gone (one natural block; its dent stays).
 - **Wither Captain:** a summoned Soulfire Blaze burns out when it can't find its captain, which also happens when only the captain's chunk has unloaded (the blaze is a few blocks over the border).
 - **Giant spider:** `leavePerch` asks for a block's shape at the wrong position (the column top, not the block being tested). Harmless for full blocks; only matters under odd shapes.
-- **Herding:** where two pastures overlap, whichever the game happens to list first decides, so the fence line can differ between restarts.
+- **Herding:** where two pastures overlap, whichever the game happens to list first decides, so the fence line can differ between restarts. Fixed 2026-11-30: the nearest pasture holding the animal decides, ties by box corners (`NewTotemsGameTest.herdingOverlapGoesToNearerPasture`).
 - **Fabricator Warden:** spawned once ever; a Fabricator first visited in Peaceful never gets one. And a woken Warden is only kept from digging away while a player stays within 64 blocks of the pad: step back for a minute and it leaves for good.
 - **Giant spiders:** a giant that chases prey out of its 2 x 2 chunk territory into unloaded land can lose its claim (the "owner missing" timer runs whenever the territory itself is loaded).
 - **Woken strays in powder snow (Reworked Mobs):** the woken stray is built on the skeleton class, and a skeleton standing in powder snow "freezes" into a vanilla stray after a few seconds. So a woken stray (40 health, slow, our combat rules) that walks into powder snow is swapped for a plain vanilla stray. Vanilla's own stray is immune to this (`immuneTo(BlockTags.STRAY_IMMUNE_TO)`); ours isn't. Snowy crypt yards are exactly where powder snow turns up. Sure of the cause from reading the entity type; not seen in play. Fix: give the woken stray type the same immunity, or stop the freeze conversion for it.

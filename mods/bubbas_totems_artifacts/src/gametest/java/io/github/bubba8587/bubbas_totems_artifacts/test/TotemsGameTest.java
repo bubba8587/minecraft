@@ -320,6 +320,30 @@ public class TotemsGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * Milestone. Over the sample cap, the whole area still grows: wheat in the far east/south corner grows as well as
+	 * wheat in the west/north corner (the first chunk alone wants several times the cap).
+	 */
+	@GameTest(structure = FIELD, maxTicks = 20)
+	public void growthOverCapReachesFarCorner(GameTestHelper helper) {
+		BlockPos near = new BlockPos(0, 1, 0);
+		BlockPos far = new BlockPos(23, 1, 15);
+		for (BlockPos p : List.of(near, far)) {
+			helper.setBlock(p.below(), Blocks.FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmlandBlock.MOISTURE, 7));
+			helper.setBlock(p, Blocks.WHEAT);
+		}
+		int speed = Math.max(1, helper.getLevel().getGameRules().get(GameRules.RANDOM_TICK_SPEED));
+		int extra = 512 * 4096 / speed;
+		var box = new net.minecraft.world.phys.AABB(helper.absolutePos(near)).minmax(new net.minecraft.world.phys.AABB(helper.absolutePos(far)));
+		for (int i = 0; i < 100; i++) {
+			Growth.boost(helper.getLevel(), box, extra);
+		}
+		int nearAge = helper.getBlockState(near).getValue(CropBlock.AGE);
+		int farAge = helper.getBlockState(far).getValue(CropBlock.AGE);
+		helper.assertTrue(nearAge > 0 && farAge > 0, "over the cap only part of the area grew: near corner age " + nearAge + ", far corner age " + farAge);
+		helper.succeed();
+	}
+
 	/** Milestone. A real held totem (armor stand) for 200 ticks against vanilla's own rate: the patch in range is ahead. */
 	@GameTest(structure = FIELD, maxTicks = 420)
 	public void heldGrowthOutpacesVanilla(GameTestHelper helper) {
