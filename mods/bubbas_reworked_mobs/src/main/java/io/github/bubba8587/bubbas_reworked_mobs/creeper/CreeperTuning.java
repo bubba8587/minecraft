@@ -30,16 +30,24 @@ public final class CreeperTuning {
 	// --- motion senses -------------------------------------------------------------------------
 	/** Fast movement this close startles (owner: "about 6 blocks"). Needs line of sight, not the field of view. */
 	public static final double FAST_RANGE = 6.0;
-	/** "Faster than a walk": between a player's walk (0.216) and sprint (0.28). Averaged over one scan. */
+	/** "Faster than a walk": horizontal speed between a player's walk (0.216) and sprint (0.28), averaged over one scan ... */
 	public static final double FAST_SPEED = 0.24;
-	/** Vertical movement counts this much toward the speed (so jumping on the spot isn't a sprint, but a falling or launched body is). */
+	/** ... raised by the mover's Speed effect as vanilla raises its walk (+20 % a level: Speed I walks 0.259, sprints 0.337) ... */
+	public static final double SPEED_EFFECT_PER_LEVEL = 0.2;
+	/** ... or vertical speed alone past this: falling or launched (a jump starts at 0.42 and averages under 0.3 over a scan). */
+	public static final double FAST_VERTICAL_SPEED = 0.5;
+	/** Noticing motion: vertical movement counts this much toward it (jumping on the spot catches its eye). */
 	public static final double VERTICAL_SPEED_WEIGHT = 0.5;
 	/** Anything moving at least this fast (and in its field of view, in sight) can catch its eye. */
 	public static final double NOTICE_SPEED = 0.03;
 	/** It notices motion and keeps watching a player this far (owner, 2026-11-16: they stay farther away; was vanilla's 16). */
 	public static final double WATCH_RANGE = 24.0;
-	/** Its navigation may plan paths this long (vanilla: its follow range, 16), so it can reach cover far off. Targeting range is unchanged. */
+	/** Vanilla's visibility test over this range keeps a sneaking player (seen at 80 %) watched to WATCH_RANGE; invisible or creeper-headed players drop sooner. */
+	public static final double WATCH_KEEP_RANGE = 30.0;
+	/** While it watches, its navigation may plan paths this long (vanilla: its follow range, 16), so it can reach cover far off. Targeting range is unchanged. */
 	public static final float WATCH_PATH_LENGTH = 32.0F;
+	/** Vanilla's required path length (PathNavigation's default), restored when it stops watching. */
+	public static final float VANILLA_PATH_LENGTH = 16.0F;
 	/** Half the field of view, degrees (120 degrees in all). */
 	public static final double FOV_HALF_ANGLE = 60.0;
 	/** Ticks between motion scans (one box query of WATCH_RANGE; speeds are measured across this gap). Creepers are spread over the phases. */
@@ -58,6 +66,32 @@ public final class CreeperTuning {
 	// --- the hiss (vanilla's swell, 30 ticks = 1.5 s) ------------------------------------------------
 	/** Defusing distance: vanilla's SwellGoal stops the swell past 7 blocks (its "trigger range"). */
 	public static final double DEFUSE_RANGE = 7.0;
+
+	// --- the mind's states (CreeperMind.State, specs/creepers/minds.md): time limits, then WATCH (OPEN for the open-ground steps) ---
+	public static final int SEEK_TICKS = 400;
+	public static final int APPROACH_TICKS = 300;
+	public static final int FLEE_TICKS = 300;
+	public static final int HIDE_TICKS = 600;
+	public static final int BACK_OFF_TICKS = 100;
+	public static final int CLOSE_IN_TICKS = 200;
+	public static final int BUILD_TICKS = 900;
+	public static final int LEAVE_TICKS = 1200;
+	/** Vanilla's swell explodes at 30 ticks; a hiss still going after this calms down. */
+	public static final int HISS_TICKS = 60;
+	/** Beats: a reactive change starts with it standing still, staring (seeking cover, running, hiding, a step in the open) ... */
+	public static final int NOTICE_BEAT = 5;
+	/** ... and deciding to leave by day. */
+	public static final int LEAVE_BEAT = 10;
+	/** Walking to a peek spot: failed tries before the spot is skipped (for FAILED_SPOT_TICKS), and the pause between tries. */
+	public static final int SPOT_TRIES = 2;
+	public static final int PATH_PAUSE_TICKS = 10;
+	/** A step away from (or toward) its target, picked once and kept: failed tries before it's dropped, and how long it's skipped. */
+	public static final int STEP_TRIES = 2;
+	public static final int STEP_FORGET_TICKS = 100;
+	/** Away spots (vanilla's DefaultRandomPos) compared per step: the most directly away wins. */
+	public static final int AWAY_CANDIDATES = 5;
+	/** A step counts as reached this close (horizontal). */
+	public static final double STEP_REACHED = 1.2;
 
 	// --- watching --------------------------------------------------------------------------------
 	/** Open ground, no cover: it holds this far off (owner, 2026-11-16: 6.5 was far too close; they keep their distance). */
@@ -103,23 +137,28 @@ public final class CreeperTuning {
 	/** ... score bonus for a lone block it can build on (one block to move), penalty for a site the target looks at. */
 	public static final double PILLAR_BUMP_BONUS = 3.0;
 	public static final double PILLAR_SEEN_PENALTY = 6.0;
-	/** Surface blocks are dug this far from the pillar, plus this many spare ones in case one goes. */
+	/** Surface blocks are dug up to this far from the pillar, on its far side from the target and at least PILLAR_DIG_MIN_DISTANCE out, plus this many spare ones in case one goes. */
 	public static final int PILLAR_DIG_RADIUS = 4;
+	public static final double PILLAR_DIG_MIN_DISTANCE = 2.0;
+	/** "Far side": the dig block's direction from the pillar is within about 72 degrees of straight away from the target (cosine). */
+	public static final double PILLAR_DIG_FAR_SIDE = 0.3;
 	public static final int PILLAR_SPARE_SOURCES = 2;
 	/** Reach to take or place a block (horizontal, from its middle). */
 	public static final double PILLAR_REACH = 1.6;
 	/** ... or this, once its walk there has ended. */
 	public static final double PILLAR_FAR_REACH = 2.6;
-	/** Walks it starts toward one block before giving that block up. */
-	public static final int PILLAR_MAX_WALKS = 4;
-	/** Pauses: taking a block, placing one. */
+	/** Walking to a block or to its stand cell: failed tries before that block (or the job) is given up, and the stage's time limit. */
+	public static final int PILLAR_WALK_TRIES = 2;
+	public static final int PILLAR_WALK_TICKS = 300;
+	/** Pauses (the stage's beat): taking a block, placing one. */
 	public static final int PILLAR_TAKE_TICKS = 12;
 	public static final int PILLAR_PLACE_TICKS = 8;
-	/** A job gives up after this many ticks (time frozen while looked at doesn't count). */
-	public static final int PILLAR_MAX_TICKS = 600;
-	/** After starting a pillar it waits this long before planning another (5 min); no site found: retries after this. */
+	/** Caught mid-build (looked at while seen): it freezes and stares this long at most, then sets its block down and backs off. */
+	public static final int PILLAR_CAUGHT_TICKS = 60;
+	/** After building a pillar it waits this long before planning another (5 min). */
 	public static final int PILLAR_COOLDOWN_TICKS = 6000;
-	public static final int PILLAR_RETRY_TICKS = 600;
+	/** A site whose job was given up is skipped this long; with no site found, the next search waits this long too. */
+	public static final int PILLAR_SITE_FORGET_TICKS = 600;
 
 	// --- creeping closer, cover to cover ----------------------------------------------------------
 	/** The closest peek spot it creeps to (e.g. outside your wall, peeking in at a window). */
@@ -155,8 +194,6 @@ public final class CreeperTuning {
 	public static final double FLEE_MIN_GAIN = 3.0;
 	/** With no farther cover found, a running creeper keeps backing away until at least this far from the player. */
 	public static final double FLEE_ESCAPE_DISTANCE = 16.0;
-	/** Tries of vanilla's random "away" spot before walking away gives up. */
-	public static final int WALK_AWAY_TRIES = 5;
 	public static final double FLEE_MAX_GAIN = 14.0;
 	public static final double FLEE_PREFERRED_GAIN = 7.0;
 
@@ -171,7 +208,7 @@ public final class CreeperTuning {
 	public static final double LEAVE_CHANCE_PER_UNSEEN_SECOND = 0.05;
 	/** Players farther than this don't count as seeing it (vanilla despawns anything past 128). */
 	public static final double LEAVE_SEEN_RANGE = 128.0;
-	/** A spot it couldn't walk to isn't picked again for this long. */
+	/** A spot it couldn't walk to (SPOT_TRIES failed tries, or its state's time limit) isn't picked again for this long. */
 	public static final int FAILED_SPOT_TICKS = 200;
 	/** Ticks between spot searches when it has none. */
 	public static final int SPOT_SEARCH_INTERVAL = 20;

@@ -47,7 +47,26 @@ public class CreeperPillarGameTest {
 		return dents;
 	}
 
-	/** Fresh field: a 2-high grass pillar, two 1-deep dents, then a peek spot behind it. */
+	/** Every dent is on the pillar's far side from the player and at least 2 blocks out from it. */
+	private static void farSideDents(GameTestHelper helper, BlockPos base, ServerPlayer player) {
+		double ax = base.getX() + 0.5 - player.getX();
+		double az = base.getZ() + 0.5 - player.getZ();
+		for (int x = 0; x < W; x++) {
+			for (int z = 0; z < D; z++) {
+				BlockPos dent = helper.absolutePos(new BlockPos(x, 0, z));
+				if (!helper.getLevel().getBlockState(dent).isAir()) {
+					continue;
+				}
+				double dx = dent.getX() - base.getX();
+				double dz = dent.getZ() - base.getZ();
+				helper.assertTrue(Math.sqrt(dx * dx + dz * dz) >= io.github.bubba8587.bubbas_reworked_mobs.creeper.CreeperTuning.PILLAR_DIG_MIN_DISTANCE,
+						"a dent " + Math.sqrt(dx * dx + dz * dz) + " from the pillar, under 2");
+				helper.assertTrue(dx * ax + dz * az > 0.0, "a dent on the player's side of the pillar at " + helper.relativePos(dent));
+			}
+		}
+	}
+
+	/** Fresh field: a 2-high grass pillar, two 1-deep dents on its far side 2+ blocks out, then a peek spot behind it. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_pillar", structure = CreeperGameTest.FIELD, maxTicks = 900)
 	public void buildsPillarOfGroundBlocksAndPeeks(GameTestHelper helper) {
 		grassField(helper);
@@ -64,6 +83,7 @@ public class CreeperPillarGameTest {
 			helper.assertTrue(helper.getLevel().getBlockState(base).equals(GRASS) && helper.getLevel().getBlockState(base.above()).equals(GRASS),
 					"the pillar should be two grass blocks as they were, got " + helper.getLevel().getBlockState(base) + " / " + helper.getLevel().getBlockState(base.above()));
 			helper.assertTrue(dents(helper) == 2, "two 1-deep dents, got " + dents(helper));
+			farSideDents(helper, base, player);
 			CoverFinder.PeekSpot spot = mind.spot();
 			helper.assertTrue(spot != null && spot.cell().distSqr(base) <= 2 * 2 + 1, "it should peek from beside its pillar, spot " + (spot == null ? null : spot.cell()) + " pillar " + base);
 			helper.assertTrue(!mind.openGround() && !creeper.hasAttached(CreeperPillar.CARRIED), "done building, not in the open");

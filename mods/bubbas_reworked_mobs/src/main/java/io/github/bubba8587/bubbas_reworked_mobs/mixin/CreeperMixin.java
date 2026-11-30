@@ -49,7 +49,7 @@ abstract class CreeperMixin extends Monster implements CreeperAccess {
 	public CreeperMind brm$mind() {
 		// Lazy: registerGoals runs inside Mob's constructor, before this class's fields are initialised.
 		if (brm$mind == null) {
-			brm$mind = new CreeperMind();
+			brm$mind = new CreeperMind((Creeper) (Object) this);
 		}
 		return brm$mind;
 	}
@@ -91,7 +91,7 @@ abstract class CreeperMixin extends Monster implements CreeperAccess {
 				}
 			}
 		}
-		getNavigation().setRequiredPathLength(16.0F); // vanilla's default, raised by the watch goal
+		getNavigation().setRequiredPathLength(io.github.bubba8587.bubbas_reworked_mobs.creeper.CreeperTuning.VANILLA_PATH_LENGTH);
 	}
 
 	@Override

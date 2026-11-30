@@ -35,6 +35,7 @@
 		"ProjectileUtilGripMixin",
 		"ProjectileUtilWebMixin",
 		"SpawnStateMixin",
+		"SpawnerLoadMixin",
 		"SpiderSettleMixin",
 		"StormieDeactivatedSpiderMixin",
 		"TridentRiptideMixin",

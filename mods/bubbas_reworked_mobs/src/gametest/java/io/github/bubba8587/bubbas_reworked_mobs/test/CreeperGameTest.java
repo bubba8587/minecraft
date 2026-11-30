@@ -78,7 +78,7 @@ public class CreeperGameTest {
 	// --- startle meter ------------------------------------------------------------------------------
 
 	/** One hit fills the meter partway and it calms down; three hits in a row light the hiss. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_meter", structure = FIELD, maxTicks = 230)
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_meter", structure = FIELD, maxTicks = 380)
 	public void hitsFillTheMeterAndItDrains(GameTestHelper helper) {
 		Creeper creeper = creeper(helper, 12.5, 8.5, false);
 		creeper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100.0);
@@ -89,16 +89,17 @@ public class CreeperGameTest {
 			float meter = mind(creeper).meter();
 			helper.assertTrue(meter > CreeperTuning.ATTACK_POINTS - 2 && meter <= CreeperTuning.ATTACK_POINTS, "one hit should add ~" + CreeperTuning.ATTACK_POINTS + ", got " + meter);
 		});
-		helper.runAtTickTime(2 + 100, () -> helper.assertTrue(mind(creeper).meter() > 0.0F,
-				"one hit should still linger after 5 s, meter " + mind(creeper).meter()));
-		helper.runAtTickTime(2 + 165, () -> helper.assertTrue(mind(creeper).meter() == 0.0F && !mind(creeper).isFusing(),
-				"one hit should calm down within ~8 s, meter " + mind(creeper).meter()));
-		helper.runAtTickTime(180, () -> hit(helper, creeper, player));
-		helper.runAtTickTime(192, () -> {
+		helper.runAtTickTime(14, () -> hit(helper, creeper, player));
+		helper.runAtTickTime(14 + 250, () -> helper.assertTrue(mind(creeper).meter() > 0.0F,
+				"two hits should still linger after 13 s, meter " + mind(creeper).meter()));
+		helper.runAtTickTime(14 + 320, () -> helper.assertTrue(mind(creeper).meter() == 0.0F && !mind(creeper).isFusing(),
+				"two hits should calm down within ~16 s, meter " + mind(creeper).meter()));
+		helper.runAtTickTime(340, () -> hit(helper, creeper, player));
+		helper.runAtTickTime(352, () -> {
 			hit(helper, creeper, player);
 			helper.assertTrue(!mind(creeper).isFusing(), "two hits shouldn't light it yet, meter " + mind(creeper).meter());
 		});
-		helper.runAtTickTime(204, () -> {
+		helper.runAtTickTime(364, () -> {
 			hit(helper, creeper, player);
 			helper.assertTrue(mind(creeper).isFusing(), "three hits in a row should fill it, meter " + mind(creeper).meter());
 			creeper.discard();
@@ -160,49 +161,330 @@ public class CreeperGameTest {
 		});
 	}
 
+	/**
+	 * Bug: vertical movement added into the speed and a cutoff just above a walk made a walking jump, and walking with
+	 * Speed I, count as fast. Neither startles it now; a sprint still does.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_jump", structure = FIELD, maxTicks = 200)
+	public void walkingJumpsAndSpeedIDontStartle(GameTestHelper helper) {
+		Creeper creeper = creeper(helper, 12.5, 8.5, false);
+		ServerPlayer jumper = TestPlayers.survivalAt(helper, 6.5, 10.5);
+		ServerPlayer quick = TestPlayers.survivalAt(helper, 6.5, 6.5);
+		quick.addEffect(new MobEffectInstance(MobEffects.SPEED, 20 * 30, 0, false, false));
+		double speedWalk = WALK * (1.0 + CreeperTuning.SPEED_EFFECT_PER_LEVEL);
+		float[] peak = {0.0F};
+		double[] vy = {0.0};
+		int[] tick = {0};
+		helper.onEachTick(() -> {
+			tick[0]++;
+			if (tick[0] <= 56) {
+				// A walking jump every 12 ticks: vanilla's jump (0.42 up, gravity 0.08, drag 0.98), walking speed throughout.
+				if (tick[0] % 12 == 1) {
+					vy[0] = 0.42;
+				}
+				jumper.move(MoverType.SELF, new Vec3(WALK * (tick[0] <= 28 ? 1 : -1), vy[0], 0.0));
+				vy[0] = (vy[0] - 0.08) * 0.98;
+				quick.setOnGround(true);
+				quick.move(MoverType.SELF, new Vec3(speedWalk * (tick[0] <= 28 ? 1 : -1), 0.0, 0.0));
+				peak[0] = Math.max(peak[0], mind(creeper).meter());
+			} else if (tick[0] <= 100) {
+				quick.setOnGround(true);
+				quick.setSprinting(true);
+				quick.move(MoverType.SELF, new Vec3(SPRINT * (1.0 + CreeperTuning.SPEED_EFFECT_PER_LEVEL) * (tick[0] <= 78 ? 1 : -1), 0.0, 0.0));
+			} else if (tick[0] == 101) {
+				helper.assertTrue(peak[0] == 0.0F, "a walking jump and a Speed I walk shouldn't startle it, peak " + peak[0]);
+				helper.assertTrue(mind(creeper).meter() >= 3 * CreeperTuning.FAST_MOVE_POINTS, "a Speed I sprint should, meter " + mind(creeper).meter());
+				creeper.discard();
+				TestPlayers.remove(helper, jumper);
+				TestPlayers.remove(helper, quick);
+				helper.succeed();
+			}
+		});
+	}
+
+	/** Bug: an arrow that struck it had already counted as a near-miss flying in (65 points). It counts once: the hit's 40. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_arrow", structure = FIELD, maxTicks = 60)
+	public void anArrowThatHitsCountsOnce(GameTestHelper helper) {
+		Creeper creeper = creeper(helper, 12.5, 8.5, false);
+		creeper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100.0);
+		creeper.setHealth(100.0F);
+		ServerPlayer player = TestPlayers.survivalAt(helper, 4.5, 8.5, -90.0F);
+		helper.runAtTickTime(3, () -> {
+			var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(helper.getLevel(), player, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
+			Vec3 middle = creeper.position().add(0.0, creeper.getBbHeight() / 2.0, 0.0);
+			arrow.setPos(middle.x - 6.0, middle.y, middle.z);
+			arrow.setDeltaMovement(1.5, 0.0, 0.0);
+			arrow.setNoGravity(true);
+			helper.getLevel().addFreshEntity(arrow);
+		});
+		helper.runAtTickTime(25, () -> {
+			helper.assertTrue(creeper.getHealth() < creeper.getMaxHealth(), "the arrow should have struck it");
+			float meter = mind(creeper).meter();
+			helper.assertTrue(meter > CreeperTuning.ATTACK_POINTS - 8 && meter <= CreeperTuning.ATTACK_POINTS,
+					"one arrow that strikes counts as one hit (~" + CreeperTuning.ATTACK_POINTS + "), meter " + meter);
+			creeper.discard();
+			TestPlayers.remove(helper, player);
+			helper.succeed();
+		});
+	}
+
+	/** Bug: a creeper's blast startled every creeper it hurt (+40, chain reactions). Creepers never startle each other. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_blast", structure = FIELD, maxTicks = 80)
+	public void aCreepersBlastDoesntStartleAnother(GameTestHelper helper) {
+		Creeper bomb = creeper(helper, 10.5, 8.5, false);
+		Creeper other = creeper(helper, 14.5, 8.5, false);
+		other.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100.0);
+		other.setHealth(100.0F);
+		helper.runAtTickTime(2, bomb::ignite);
+		helper.succeedWhen(() -> {
+			helper.assertTrue(bomb.isRemoved(), "the lit creeper should have gone off");
+			helper.assertTrue(other.getHealth() < other.getMaxHealth(), "the blast should have hurt the other one");
+			helper.assertTrue(mind(other).meter() == 0.0F && !mind(other).isFusing(), "another creeper's blast shouldn't startle it, meter " + mind(other).meter());
+			other.discard();
+		});
+	}
+
+	/**
+	 * Bug: spawn data with custom fields skips finalizeSpawn, so those spawner creepers came out reworked. Every spawner
+	 * mob loaded from spawn data stays vanilla (creeper, enderman, drowned); a command's stays reworked.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_spawner_data", structure = FIELD, maxTicks = 20)
+	public void spawnerMobsWithCustomDataStayVanilla(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Vec3 at = helper.absoluteVec(new Vec3(12.5, 1.0, 8.5));
+		for (String id : new String[] {"creeper", "enderman", "drowned"}) {
+			for (var reason : new net.minecraft.world.entity.EntitySpawnReason[] {net.minecraft.world.entity.EntitySpawnReason.SPAWNER,
+					net.minecraft.world.entity.EntitySpawnReason.TRIAL_SPAWNER, net.minecraft.world.entity.EntitySpawnReason.COMMAND}) {
+				net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+				tag.putString("id", "minecraft:" + id);
+				tag.putBoolean("PersistenceRequired", true);
+				var input = net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), tag);
+				var entity = net.minecraft.world.entity.EntityType.loadEntityRecursive(input, level, reason, e -> {
+					e.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+					return e;
+				});
+				helper.assertTrue(entity != null, "loaded a " + id);
+				boolean vanilla = switch (entity) {
+					case CreeperAccess c -> c.brm$isVanilla();
+					case io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanAccess e -> e.brm$enderMind() == null;
+					case io.github.bubba8587.bubbas_reworked_mobs.drowned.DrownedAccess d -> d.brm$isVanilla();
+					default -> false;
+				};
+				boolean spawner = reason != net.minecraft.world.entity.EntitySpawnReason.COMMAND;
+				helper.assertTrue(vanilla == spawner, "a " + id + " loaded for " + reason + " should be " + (spawner ? "vanilla" : "reworked"));
+			}
+		}
+		helper.succeed();
+	}
+
+	/** Bug: the watch goal raised every creeper's path length to 32 for life, charged ones too. Charged creepers path vanilla's 16; a watcher paths 32 only while it watches. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_charged_path", structure = FIELD, maxTicks = 60)
+	public void chargedCreepersPathLikeVanilla(GameTestHelper helper) {
+		Creeper charged = creeper(helper, 6.5, 4.5, true);
+		charged.getEntityData().set(CreeperAccessor.brmTest$powered(), true);
+		Creeper watcher = creeper(helper, 18.5, 12.5, true);
+		ServerPlayer player = TestPlayers.survivalAt(helper, 12.5, 8.5);
+		helper.runAtTickTime(2, () -> mind(watcher).watch(player, helper.getLevel().getGameTime()));
+		helper.runAtTickTime(20, () -> {
+			float chargedLength = ((io.github.bubba8587.bubbas_reworked_mobs.test.mixin.PathNavigationAccessor) charged.getNavigation()).brmTest$requiredPathLength();
+			float watcherLength = ((io.github.bubba8587.bubbas_reworked_mobs.test.mixin.PathNavigationAccessor) watcher.getNavigation()).brmTest$requiredPathLength();
+			helper.assertTrue(chargedLength == CreeperTuning.VANILLA_PATH_LENGTH, "a charged creeper paths vanilla's 16, got " + chargedLength);
+			helper.assertTrue(watcherLength == CreeperTuning.WATCH_PATH_LENGTH, "a watching creeper paths 32, got " + watcherLength);
+			charged.discard();
+			watcher.discard();
+			TestPlayers.remove(helper, player);
+			helper.succeed();
+		});
+	}
+
+	/** Bug: a Fabricator's switched-off creeper still sensed and filled its meter, then woke up hissing. Switched off, nothing startles it. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_fabricator", structure = FIELD, maxTicks = 60)
+	public void aSwitchedOffCreeperWakesCalm(GameTestHelper helper) {
+		Creeper creeper = creeper(helper, 12.5, 8.5, true);
+		creeper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100.0);
+		creeper.setHealth(100.0F);
+		io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorMobs.deactivate(creeper);
+		ServerPlayer player = TestPlayers.survivalAt(helper, 12.5, 11.0);
+		helper.startSequence()
+				.thenExecuteAfter(3, () -> hit(helper, creeper, player))
+				.thenExecuteAfter(11, () -> hit(helper, creeper, player))
+				.thenExecuteAfter(11, () -> {
+					hit(helper, creeper, player);
+					helper.assertTrue(mind(creeper).meter() == 0.0F && !mind(creeper).isFusing(), "switched off, hits don't startle it, meter " + mind(creeper).meter());
+					io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorMobs.wake(creeper);
+				})
+				.thenExecuteAfter(10, () -> {
+					helper.assertTrue(!mind(creeper).isFusing() && creeper.getSwellDir() <= 0, "it wakes calm: " + mind(creeper).phases());
+					creeper.discard();
+					TestPlayers.remove(helper, player);
+				})
+				.thenSucceed();
+	}
+
+	/** Vanilla's fear of cats stays (B17): watching a player, a creeper with a cat beside it moves away from the cat. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_cat", structure = FIELD, maxTicks = 200)
+	public void creepersStillFearCats(GameTestHelper helper) {
+		Creeper creeper = creeper(helper, 12.5, 8.5, true);
+		Mob cat = helper.spawn(EntityTypes.CAT, new Vec3(12.5, 1.0, 10.5));
+		cat.setNoAi(true);
+		ServerPlayer player = TestPlayers.survivalAt(helper, 2.5, 8.5, -90.0F);
+		helper.runAtTickTime(2, () -> mind(creeper).watch(player, helper.getLevel().getGameTime()));
+		helper.succeedWhen(() -> {
+			helper.assertTrue(creeper.distanceTo(cat) > 6.5, "it should move away from the cat, at " + creeper.distanceTo(cat));
+			creeper.discard();
+			cat.discard();
+			TestPlayers.remove(helper, player);
+		});
+	}
+
 	// --- the hiss -----------------------------------------------------------------------------------
 
-	/** A full meter hisses (vanilla swell); the target sneaking defuses it, and so does backing out of range. A hit during the hiss stops a sneak defusing it. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_fuse", structure = FIELD, maxTicks = 100)
+	/** Puts the player {@code d} blocks from the creeper (toward +z, the field's open side), facing it. */
+	static void besides(ServerPlayer player, Creeper creeper, double d) {
+		player.snapTo(creeper.getX(), creeper.getY(), creeper.getZ() + d, 180.0F, 0.0F);
+		player.setYHeadRot(180.0F);
+	}
+
+	/** Four of the player's snowballs flying past 1 block off the creeper's middle, all in one tick: a full meter, lit by near-misses. */
+	static void nearMisses(GameTestHelper helper, Creeper creeper, ServerPlayer player) {
+		Vec3 middle = creeper.position().add(0.0, creeper.getBbHeight() / 2.0, 0.0);
+		for (int i = 0; i < 4; i++) {
+			Snowball ball = new Snowball(helper.getLevel(), player, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SNOWBALL));
+			ball.setPos(middle.x - 3.0 + i * 0.1, middle.y, middle.z + 1.0);
+			ball.setDeltaMovement(1.5, 0.0, 0.0);
+			ball.setNoGravity(true);
+			helper.getLevel().addFreshEntity(ball);
+		}
+	}
+
+	/**
+	 * A full meter hisses (vanilla swell); lit by near-misses, the target sneaking defuses it, and so does backing out of
+	 * range. A hit during the hiss stops a sneak defusing it.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_fuse", structure = FIELD, maxTicks = 140)
 	public void fullMeterHissesAndDefuses(GameTestHelper helper) {
 		Creeper creeper = creeper(helper, 12.5, 8.5, true);
 		creeper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100.0);
 		creeper.setHealth(100.0F);
 		ServerPlayer player = TestPlayers.survivalAt(helper, 12.5, 13.0);
-		helper.runAtTickTime(5, () -> mind(creeper).startle(CreeperTuning.METER_FULL, player));
-		helper.runAtTickTime(8, () -> helper.assertTrue(creeper.getSwellDir() > 0, "a full meter should hiss"));
-		helper.runAtTickTime(10, () -> player.setShiftKeyDown(true));
-		helper.runAtTickTime(12, () -> {
-			helper.assertTrue(!mind(creeper).isFusing() && creeper.getSwellDir() < 0, "sneaking should defuse it");
-			helper.assertTrue(mind(creeper).meter() <= CreeperTuning.DEFUSED_METER, "defusing drops the meter");
-		});
-		helper.runAtTickTime(14, () -> {
-			player.setShiftKeyDown(false);
-			mind(creeper).startle(CreeperTuning.METER_FULL, player);
-		});
-		helper.runAtTickTime(17, () -> {
-			helper.assertTrue(creeper.getSwellDir() > 0, "it should hiss again");
-			Vec3 far = helper.absoluteVec(new Vec3(12.5, 1.0, 8.5 + CreeperTuning.DEFUSE_RANGE + 2.0));
-			player.snapTo(far.x, far.y, far.z, 180.0F, 0.0F);
-		});
-		helper.runAtTickTime(20, () -> helper.assertTrue(!mind(creeper).isFusing() && creeper.getSwellDir() < 0, "backing out of range should defuse it"));
-		helper.runAtTickTime(60, () -> {
-			helper.assertTrue(creeper.isAlive(), "a defused creeper doesn't explode");
-			// Hit during the hiss: sneaking no longer saves you.
-			Vec3 near = helper.absoluteVec(new Vec3(12.5, 1.0, 12.0));
-			player.snapTo(near.x, near.y, near.z, 180.0F, 0.0F);
-			mind(creeper).startle(CreeperTuning.METER_FULL, player);
-		});
-		helper.runAtTickTime(63, () -> {
-			hit(helper, creeper, player);
-			player.setShiftKeyDown(true);
-		});
-		helper.runAtTickTime(75, () -> {
-			helper.assertTrue(mind(creeper).isFusing() && creeper.getSwellDir() > 0, "a hit during the hiss means no defusing");
-			creeper.discard();
-			TestPlayers.remove(helper, player);
-			helper.succeed();
-		});
+		long[] at = {0};
+		helper.startSequence()
+				.thenExecuteAfter(5, () -> nearMisses(helper, creeper, player))
+				.thenWaitUntil(() -> helper.assertTrue(creeper.getSwellDir() > 0, "four near-misses should light the hiss, meter " + mind(creeper).meter()))
+				.thenExecute(() -> {
+					helper.assertTrue(mind(creeper).startler() == player, "the player's snowballs lit it");
+					player.setShiftKeyDown(true);
+				})
+				.thenExecuteAfter(2, () -> {
+					helper.assertTrue(!mind(creeper).isFusing() && creeper.getSwellDir() < 0, "sneaking should defuse it");
+					helper.assertTrue(mind(creeper).meter() <= CreeperTuning.DEFUSED_METER, "defusing drops the meter");
+					player.setShiftKeyDown(false);
+				})
+				.thenExecuteAfter(5, () -> {
+					besides(player, creeper, 4.0);
+					nearMisses(helper, creeper, player);
+				})
+				.thenWaitUntil(() -> helper.assertTrue(creeper.getSwellDir() > 0, "it should hiss again"))
+				.thenExecute(() -> besides(player, creeper, CreeperTuning.DEFUSE_RANGE + 2.0))
+				.thenExecuteAfter(3, () -> helper.assertTrue(!mind(creeper).isFusing() && creeper.getSwellDir() < 0, "backing out of range should defuse it"))
+				.thenExecuteAfter(30, () -> {
+					helper.assertTrue(creeper.isAlive(), "a defused creeper doesn't explode");
+					besides(player, creeper, 3.5);
+					nearMisses(helper, creeper, player);
+				})
+				.thenWaitUntil(() -> helper.assertTrue(creeper.getSwellDir() > 0, "it should hiss a third time"))
+				.thenExecute(() -> {
+					// Hit during the hiss: sneaking no longer saves you.
+					hit(helper, creeper, player);
+					player.setShiftKeyDown(true);
+					at[0] = helper.getTick();
+				})
+				.thenExecuteAfter(10, () -> {
+					helper.assertTrue(mind(creeper).isFusing() && creeper.getSwellDir() > 0, "a hit during the hiss means no defusing");
+					creeper.discard();
+					TestPlayers.remove(helper, player);
+				})
+				.thenSucceed();
+	}
+
+	/** Bug: the hit that lit the hiss didn't count as a hit during it, so hit-hit-hit then sneak killed every creeper safely. Lit by a hit from close by, sneaking doesn't save you. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_lit_by_hit", structure = FIELD, maxTicks = 80)
+	public void aHissLitByAHitIgnoresSneaking(GameTestHelper helper) {
+		Creeper creeper = creeper(helper, 12.5, 8.5, true);
+		creeper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100.0);
+		creeper.setHealth(100.0F);
+		ServerPlayer player = TestPlayers.survivalAt(helper, 12.5, 11.0);
+		helper.startSequence()
+				.thenExecuteAfter(3, () -> hit(helper, creeper, player))
+				.thenExecuteAfter(11, () -> hit(helper, creeper, player))
+				.thenExecuteAfter(11, () -> {
+					hit(helper, creeper, player);
+					helper.assertTrue(mind(creeper).isFusing(), "three hits light it, meter " + mind(creeper).meter());
+					player.setShiftKeyDown(true);
+				})
+				.thenExecuteAfter(12, () -> {
+					helper.assertTrue(mind(creeper).isFusing() && creeper.getSwellDir() > 0, "lit by a hit 2.5 blocks off, sneaking doesn't defuse it: " + mind(creeper).phases());
+					creeper.discard();
+					TestPlayers.remove(helper, player);
+				})
+				.thenSucceed();
+	}
+
+	/** Owner (archers, 2026-11-29): a hiss lit by an arrow from beyond 7 blocks still defuses, as in vanilla. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_archer", structure = FIELD, maxTicks = 80)
+	public void aHissLitFromBeyondItsRangeDefuses(GameTestHelper helper) {
+		Creeper creeper = creeper(helper, 18.5, 8.5, true);
+		creeper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100.0);
+		creeper.setHealth(100.0F);
+		ServerPlayer player = TestPlayers.survivalAt(helper, 6.5, 8.5, -90.0F);
+		ServerLevel level = helper.getLevel();
+		Runnable shoot = () -> {
+			var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(level, player, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
+			creeper.hurtServer(level, level.damageSources().arrow(arrow, player), 1.0F);
+		};
+		helper.startSequence()
+				.thenExecuteAfter(3, shoot)
+				.thenExecuteAfter(11, shoot)
+				.thenExecuteAfter(11, shoot)
+				.thenWaitUntil(() -> helper.assertTrue(!mind(creeper).isFusing() && mind(creeper).meter() <= CreeperTuning.DEFUSED_METER,
+						"an archer 12 blocks off is out of range: the hiss defuses: " + mind(creeper).phases()))
+				.thenExecute(() -> {
+					helper.assertTrue(creeper.isAlive(), "it didn't explode");
+					creeper.discard();
+					TestPlayers.remove(helper, player);
+				})
+				.thenSucceed();
+	}
+
+	/** Bug: the hiss target switched mid-hiss to whatever startled it next (a running animal). Whoever lit it stays the one whose sneak defuses it. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_hiss_target", structure = FIELD, maxTicks = 100)
+	public void theHissTargetStaysWhoeverLitIt(GameTestHelper helper) {
+		Creeper creeper = creeper(helper, 12.5, 8.5, true);
+		creeper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100.0);
+		creeper.setHealth(100.0F);
+		ServerPlayer player = TestPlayers.survivalAt(helper, 12.5, 13.0);
+		Mob cow = helper.spawn(EntityTypes.COW, new Vec3(8.5, 1.0, 6.5));
+		cow.setNoAi(true);
+		int[] runs = {0};
+		helper.startSequence()
+				.thenExecuteAfter(5, () -> nearMisses(helper, creeper, player))
+				.thenWaitUntil(() -> helper.assertTrue(mind(creeper).isFusing(), "the near-misses light it"))
+				.thenExecute(() -> helper.onEachTick(() -> {
+					if (runs[0]++ < 16) {
+						cow.move(MoverType.SELF, new Vec3(0.45, 0.0, 0.0));
+					}
+				}))
+				.thenExecuteAfter(12, () -> {
+					helper.assertTrue(mind(creeper).startler() == player, "a cow running past mid-hiss doesn't become the hiss target, got " + mind(creeper).startler());
+					player.setShiftKeyDown(true);
+				})
+				.thenExecuteAfter(3, () -> {
+					helper.assertTrue(!mind(creeper).isFusing(), "the player who lit it sneaks: it defuses");
+					creeper.discard();
+					cow.discard();
+					TestPlayers.remove(helper, player);
+				})
+				.thenSucceed();
 	}
 
 	// --- blindness and charged ------------------------------------------------------------------------
@@ -234,7 +516,7 @@ public class CreeperGameTest {
 		});
 	}
 
-	/** Charged creepers stay vanilla: they target a still player and swell when close; the meter stays empty. */
+	/** Charged creepers stay vanilla: they target a still player and swell when close; the meter stays empty; they path vanilla's 16 blocks. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_charged", structure = FIELD, maxTicks = 100)
 	public void chargedCreeperStaysVanilla(GameTestHelper helper) {
 		Creeper creeper = creeper(helper, 12.5, 8.5, true);
@@ -243,6 +525,8 @@ public class CreeperGameTest {
 		helper.succeedWhen(() -> {
 			helper.assertTrue(creeper.getSwellDir() > 0, "a charged creeper should swell at a player 2 blocks away");
 			helper.assertTrue(mind(creeper).meter() == 0.0F, "a charged creeper has no startle meter");
+			float length = ((io.github.bubba8587.bubbas_reworked_mobs.test.mixin.PathNavigationAccessor) creeper.getNavigation()).brmTest$requiredPathLength();
+			helper.assertTrue(length == CreeperTuning.VANILLA_PATH_LENGTH, "a charged creeper paths vanilla's 16 blocks, got " + length);
 			creeper.discard();
 			TestPlayers.remove(helper, player);
 		});
@@ -625,7 +909,7 @@ public class CreeperGameTest {
 		Creeper[] spawned = {null};
 		int[] since = {0};
 		helper.onEachTick(() -> {
-			if (helper.getTick() < 10) {
+			if (helper.getTick() < 10 || spawned[0] == null && !WatcherSpawning.inCave(level, player.blockPosition())) {
 				return;
 			}
 			if (spawned[0] == null) {
@@ -651,7 +935,7 @@ public class CreeperGameTest {
 	}
 
 	/** By day no watcher spawns on the open surface; vanilla's canSeeSky: the open field sees the sky, a leaf block above shades it (as a zombie hides under a tree) but it isn't a cave. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_surface_day", structure = FIELD, maxTicks = 100, skyAccess = true)
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_surface_day", structure = FIELD, maxTicks = 300, skyAccess = true)
 	public void noSurfaceWatcherByDay(GameTestHelper helper) {
 		forceDay(helper);
 		for (int x = 2; x <= 22; x += 3) {
@@ -681,10 +965,11 @@ public class CreeperGameTest {
 				helper.setBlock(new BlockPos(5, 3, 13), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
 				return;
 			}
-			if (tick < 80) {
+			// Waiting for the light engine.
+			if (level.canSeeSky(cell)) {
+				helper.assertTrue(tick < 290, "under leaves it can't see the sky (vanilla)");
 				return;
 			}
-			helper.assertTrue(!level.canSeeSky(cell), "under leaves it can't see the sky (vanilla)");
 			helper.assertTrue(!WatcherSpawning.inCave(level, cell), "under leaves it isn't a cave (sky light reaches it)");
 			TestPlayers.remove(helper, player);
 			helper.succeed();
@@ -692,7 +977,7 @@ public class CreeperGameTest {
 	}
 
 	/** In a cave (sky light 0): stone skin on stone, deepslate on deepslate, a cave biome's own skin; where daylight reaches, the biome's. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_skins", structure = FIELD, maxTicks = 40, skyAccess = true)
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_skins", structure = FIELD, maxTicks = 300, skyAccess = true)
 	public void undergroundCreepersWearStoneOrDeepslate(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		for (int x = 0; x <= 8; x++) {
@@ -705,7 +990,11 @@ public class CreeperGameTest {
 			}
 		}
 		helper.setBlock(new BlockPos(5, 0, 2), Blocks.DEEPSLATE);
-		helper.runAtTickTime(20, () -> skinsInAndOutOfTheCave(helper, level));
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(WatcherSpawning.inCave(level, helper.absolutePos(new BlockPos(2, 1, 2)))
+						&& WatcherSpawning.inCave(level, helper.absolutePos(new BlockPos(5, 1, 2))) && WatcherSpawning.inCave(level, helper.absolutePos(new BlockPos(3, 1, 13))),
+						"the roofed field goes dark (sky light 0)"))
+				.thenExecute(() -> skinsInAndOutOfTheCave(helper, level));
 	}
 
 	private static void skinsInAndOutOfTheCave(GameTestHelper helper, ServerLevel level) {

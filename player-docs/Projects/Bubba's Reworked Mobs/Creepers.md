@@ -21,7 +21,7 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
 - At night, watching creepers appear near players, spaced at least 48 blocks apart. A player who stays put has one nearby; one who travels keeps meeting new ones:
   - It appears 15 to 21 blocks away, behind cover and out of the player's view, and watches them.
   - A player who turns around quickly can catch it half behind a tree or a wall, looking at them.
-- Creepers from spawners and trial spawners are ordinary creepers: they hunt players and explode next to them.
+- Creepers from spawners and trial spawners are ordinary creepers: they hunt players and explode next to them. That includes spawners set up with custom creeper data (a name, gear and so on).
 
 ### Underground and by day
 
@@ -49,7 +49,9 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
 ### Watching
 
 - A creeper notices things that move where it can see them, players first.
+- Like other monsters, it notices a sneaking player only a bit closer than usual, an invisible one only right next to it, and a player wearing a creeper head only half as far off.
 - It never stops watching a player within 24 blocks.
+- Creepers still run from cats and ocelots, as normal.
 - **With cover:** it looks for a spot halfway behind a tree, wall or boulder up to 22 blocks from what it watches, walking a long way round to reach one, and peeks out from there. As long as there is any cover around, it always hides behind something.
 - **Peekaboo:** when the player looks its way, even out of the corner of the screen, it slides fully behind its cover. When they look away, it eases back out.
 - **Creeping closer:**
@@ -58,18 +60,20 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
   - A player who catches it walking up in the open sends it back to where it came from.
 - **Windows:** glass, glass panes and iron bars do not hide it, so it can watch through a window. Leaves block its view.
 - **Running off:**
-  - A player who walks or runs toward it, even from inside a house through a window, makes it run (faster than a sprint) to a hiding spot farther away, for example back to the tree it started from.
+  - A player who walks or runs toward it, even from inside a house through a window, makes it flinch for a moment, then run (faster than a sprint) to a hiding spot farther away, for example back to the tree it started from.
   - It has to see the player coming (glass doesn't stop it, walls and leaves do), so while it's tucked fully behind its cover it won't notice.
   - It waits about 10 seconds before creeping closer again.
 - **Sneaking up:** a player who sneaks toward a creeper makes it walk back behind cover farther away and stay hidden.
-- **On open ground** with nothing at all to hide behind: it stays about 12 blocks off and stares. It edges back while the player looks at it (then holds still, staring, about 16 blocks off), and backs away if the player comes closer than about 10 blocks.
+- **On open ground** with nothing at all to hide behind: it stays about 12 blocks off and stares. It edges back while the player looks at it (then holds still, staring, about 16 blocks off), and backs away if the player comes closer than about 10 blocks. It backs off in straight steps, pausing between them, rather than weaving from side to side.
 - **Building its own cover:** in open fields with no cover, and only with the `mobGriefing` game rule on, it makes some.
   - It digs up two surface blocks near it, one at a time, carries each on its head, and stacks them into a 2-high pillar to hide behind, then peeks from behind it like it does behind a tree.
+  - It digs on the far side of the pillar from the player, at least 2 blocks out, so the holes are hidden behind the pillar.
   - Blocks are moved exactly as they are, never dropped: a grass block stays a grass block.
   - It never digs a hole deeper than 1 block.
   - If a single block already sticks up out of the ground at a good spot, it only adds one block on top.
-  - If the player looks at it while it builds, it freezes and stares until they look away. Walking at it makes it run off, and it puts the block it was carrying back where it came from.
-  - Each creeper builds at most one pillar every 5 minutes; after that it simply uses the pillar it built. If it gives up partway (for example it runs off), it tries again after about 30 seconds.
+  - If the player looks at it while it builds, it freezes and stares. Look away within 3 seconds and it carries on; keep looking and it drops the block it was carrying beside itself and backs off. It doesn't start digging while you watch.
+  - Walking at it makes it run off, and hitting it makes it stop; either way it puts the block it was carrying back where it came from.
+  - Each creeper builds at most one pillar every 5 minutes; after that it simply uses the pillar it built. If it gives up partway, it won't try that spot again for about 30 seconds.
 
 ### Startling
 
@@ -78,8 +82,9 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
 - Things that startle it:
   - being attacked: one hit calms down in about 8 seconds; three hits set it off;
   - being chased: walking at it sends it running, and running from you makes it jumpy (never enough to set it off on its own, but chase it and land one hit, and it hisses);
-  - anything moving faster than a walk within about 6 blocks: sprinting, riding, gliding, running or panicking mobs and animals, being knocked back toward it;
-  - projectiles flying close past it, even when they miss.
+  - anything moving faster than a walk within about 6 blocks: sprinting, riding, gliding, running or panicking mobs and animals, being knocked back toward it. Jumping while you walk doesn't count, and neither does walking with a Speed effect (sprinting with it does);
+  - projectiles flying close past it, even when they miss. An arrow that hits counts as one hit, not as a near-miss as well.
+- Another creeper's explosion doesn't startle it.
 - Shooting a creeper sends it running for farther cover, like walking at it does, so it gets jumpy; a second hit soon after can set it off.
 - Falls, fire and cactus do not startle it.
 - Walking calmly near a creeper is safe, as long as you don't walk at it. Sneaking up on it keeps it calm.
@@ -87,14 +92,15 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
 ### Hissing
 
 - A full meter makes the creeper hiss and swell as normal.
-- During the hiss it defuses if the player who startled it crouches or backs away beyond 7 blocks.
-- This does not work if something hits it while it hisses.
+- During the hiss it defuses if the player who set it off crouches or backs away beyond 7 blocks. Something else startling it during the hiss doesn't change who that is.
+- This does not work if something hits it while it hisses, and a hit from close by that sets it off counts too: hit it three times and crouching won't save you. A creeper set off by an arrow from more than 7 blocks away still calms down.
 - A defused creeper stays jumpy for a while.
 - Flint and steel lights a creeper as normal.
 
 ### Blindness
 
 - A creeper with Blindness senses nothing: it is not startled by movement or hits, and a hiss in progress defuses.
+- A creeper switched off on an Ancient Fabricator's deck senses nothing either, so it wakes up calm.
 
 ### Charged creepers
 

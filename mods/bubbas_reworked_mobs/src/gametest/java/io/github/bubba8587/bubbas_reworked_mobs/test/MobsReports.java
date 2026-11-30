@@ -31,4 +31,18 @@ public class MobsReports {
 				.thenExecute(trace::write)
 				.thenSucceed();
 	}
+
+	/** A watcher in the open (no cover, mobGriefing off) with a player closing in slowly: steps back, holds, steps back; no zig-zag. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_open_trace", structure = CreeperMindsGameTest.WIDE, maxTicks = 400)
+	public void creeperInTheOpen(GameTestHelper helper) {
+		ServerPlayer[] player = new ServerPlayer[1];
+		net.minecraft.world.entity.monster.Creeper creeper = CreeperMindsGameTest.openGroundScene(helper, player, 250);
+		MobTrace trace = MobTrace.start(helper, "creeper-open-trace", "A watcher creeper on a 32 x 48 grass field with no cover (mobGriefing off, night). A player 8 blocks"
+				+ " off, facing away, walks backwards at it at 0.09 blocks a tick (1.8 a second: too slow to make it run) for 250 ticks. Every 10 ticks.", creeper, player[0], 10);
+		helper.startSequence()
+				.thenIdle(320)
+				.thenExecute(trace::write)
+				.thenExecute(creeper::discard)
+				.thenSucceed();
+	}
 }

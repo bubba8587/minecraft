@@ -7,7 +7,8 @@
 
 - [The owner's design](design.md).
 - [Senses, startle meter, fuse, cost](senses-and-fuse.md): how the mixin wraps vanilla's goals, the senses and the meter, the hiss and defusing, blindness, charged creepers, the visible meter.
-- [Watching](watching.md): plans, peek spots, the cover search, peekaboo, creeping closer, running off, sneaking up, open ground.
+- [Minds](minds.md): the watcher's and the pillar builder's states (`Phases`), the player-action tables, the action tests and the open-ground trace.
+- [Watching](watching.md): peek spots, the cover search, peekaboo, creeping closer, running off, sneaking up, open ground.
 - [Pillars](pillars.md): on open ground it builds its own 2-high cover.
 - [Watcher spawning and leaving by day](spawning-and-leaving.md).
 - [Numbers and builder's choices](numbers-and-choices.md).

@@ -1,7 +1,6 @@
 // dte:C1,D2
 package io.github.bubba8587.bubbas_reworked_mobs.mixin;
 
-import io.github.bubba8587.bubbas_reworked_mobs.creeper.CreeperAccess;
 import io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanAccess;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -15,26 +14,20 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Which reworked mobs stay vanilla (owner, 2026-11-16): endermen from vanilla's random natural spawning
- * (specs/endermen/README.md; cairn spawns are marked by EndermanSpawning), and creepers and endermen from spawners and trial
- * spawners ("spawners should spawn vanilla mobs, for now"). Spawn eggs and commands give reworked ones. Drowned do the
- * same in their own finalizeSpawn hook (DrownedMixin), which must run before vanilla picks their gear.
+ * Which reworked mobs stay vanilla: endermen from vanilla's random natural spawning (specs/endermen/README.md; cairn
+ * spawns are marked by EndermanSpawning), and mobs from spawners and trial spawners (world/SpawnerMobs; spawn data with
+ * custom fields skips finalizeSpawn and is caught by SpawnerLoadMixin). Spawn eggs and commands give reworked ones.
+ * Drowned also have their own finalizeSpawn hook (DrownedMixin), which must run before vanilla picks their gear.
  */
 @Mixin(Mob.class)
 abstract class MobFinalizeSpawnMixin {
 	@Inject(method = "finalizeSpawn", at = @At("HEAD"))
 	private void brm$naturalEndermenStayVanilla(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
 			@Nullable SpawnGroupData groupData, CallbackInfoReturnable<SpawnGroupData> cir) {
-		boolean spawner = EntitySpawnReason.isSpawner(reason);
-		// Bogged from spawners (trial chambers) stay vanilla, like drowned: no lurking (bogged/BoggedLurk).
-		if (spawner && (Object) this instanceof net.minecraft.world.entity.monster.skeleton.Bogged bogged) {
-			bogged.addTag(io.github.bubba8587.bubbas_reworked_mobs.bogged.BoggedTuning.VANILLA_TAG);
-		}
-		if (this instanceof EndermanAccess access && (spawner || reason == EntitySpawnReason.NATURAL && !access.brm$isCairnSpawn())) {
+		if (EntitySpawnReason.isSpawner(reason)) {
+			io.github.bubba8587.bubbas_reworked_mobs.world.SpawnerMobs.stayVanilla((Mob) (Object) this);
+		} else if (this instanceof EndermanAccess access && reason == EntitySpawnReason.NATURAL && !access.brm$isCairnSpawn()) {
 			access.brm$makeVanilla();
-		}
-		if (spawner && this instanceof CreeperAccess creeper) {
-			creeper.brm$makeVanilla();
 		}
 	}
 }

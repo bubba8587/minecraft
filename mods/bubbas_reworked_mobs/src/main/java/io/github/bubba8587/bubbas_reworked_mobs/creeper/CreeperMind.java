@@ -1,16 +1,23 @@
-// dte:C1,B18,B19
+// dte:C1,B17,B18,B19
 package io.github.bubba8587.bubbas_reworked_mobs.creeper;
 
 import java.util.List;
 
+import io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorMobs;
+import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Phases;
 import it.unimi.dsi.fastutil.ints.Int2LongMap;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -19,46 +26,155 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One creeper's senses and nerves (specs/creepers/README.md): the startle meter, what it watches, and the hiss state. Server
- * side only, not saved (the meter drains within seconds; a reloaded creeper starts calm and notices you again).
- * Ticked from {@code CreeperMixin}; its goals ({@link CreeperFuseGoal}, {@link CreeperWatchGoal}) read it.
- *
- * <p>Cost per creeper: one entity box query of WATCH_RANGE every MOTION_SCAN_INTERVAL ticks (phase spread by entity
- * id) and a small projectile query every PROJECTILE_SCAN_INTERVAL; line-of-sight raycasts only for things that are
- * moving and in range (vanilla's per-tick cached Sensing).
+ * One creeper's mind (specs/creepers/minds.md): what it is doing (a {@link Phases}), its senses and the startle meter.
+ * Server side only, not saved. Ticked from {@code CreeperMixin}; its goals ({@link CreeperFuseGoal},
+ * {@link CreeperWatchGoal}) act on its state.
  */
 public final class CreeperMind {
+	/** What the creeper is doing. */
+	public enum State {
+		/** Nothing to watch: vanilla's strolling and looking around. */
+		IDLE,
+		/** At its peek spot, or looking for one. */
+		WATCH,
+		/** Walking to a peek spot. */
+		SEEK,
+		/** Creeping to closer cover. */
+		APPROACH,
+		/** Running from a player. */
+		FLEE,
+		/** Backing behind cover from a sneaking player. */
+		HIDE,
+		/** No cover anywhere: holding its distance in the open. */
+		OPEN,
+		/** In the open: a step back from its target. */
+		BACK_OFF,
+		/** In the open: walking toward its target to see it again. */
+		CLOSE_IN,
+		/** Building its own cover (CreeperPillar). */
+		BUILD,
+		/** By day: heading out of sight to go. */
+		LEAVE,
+		/** The hiss: vanilla's swell. */
+		HISS
+	}
+
+	/** What catches a creeper's eye: vanilla's non-combat test (no spectators; sneaking, invisible or creeper-headed players closer), never another creeper. */
+	private static final TargetingConditions NOTICE = TargetingConditions.forNonCombat().range(CreeperTuning.WATCH_RANGE).ignoreLineOfSight()
+			.selector(CreeperMind::creeperCares);
+	/** What it keeps watching (and turns to when hit): the same test over WATCH_KEEP_RANGE, so a sneaking player stays watched to WATCH_RANGE. */
+	private static final TargetingConditions KEEP = TargetingConditions.forNonCombat().range(CreeperTuning.WATCH_KEEP_RANGE).ignoreLineOfSight()
+			.selector(CreeperMind::creeperCares);
+	/** Players who could see it vanish (no spectators). */
+	private static final TargetingConditions SEES_IT = TargetingConditions.forNonCombat().range(CreeperTuning.LEAVE_SEEN_RANGE)
+			.ignoreLineOfSight().ignoreInvisibilityTesting();
+
+	private final Creeper creeper;
+	private final Phases<State> phases;
+	private @Nullable Listener listener;
 	private float meter;
-	/** Who shot it last, until the watch goal sends it running. */
+	/** Who shot it last, until the watch goal sends it running; and whether it was hurt since the watch goal last looked. */
 	private @Nullable LivingEntity shotBy;
+	private boolean hit;
 	/** Game time it was last running from a player. */
 	private long chasedAt = Long.MIN_VALUE / 2;
-	private boolean fusing;
-	private boolean hitDuringFuse;
+	private boolean hitDuringHiss;
+	private @Nullable LivingEntity hissTarget;
 	private @Nullable LivingEntity watched;
 	private long watchedSince;
 	private @Nullable LivingEntity startler;
 	/** Positions at the last motion scan, by entity id (speeds are measured across one scan). */
 	private Int2ObjectMap<Vec3> lastPositions = new Int2ObjectOpenHashMap<>();
-	/** Projectiles already counted as near-misses, by id, with the game time they were counted. */
+	/** Projectiles already counted (a near-miss or a hit), by id, with the game time they were counted. */
 	private final Int2LongMap countedProjectiles = new Int2LongOpenHashMap();
 	/** The watch spot, kept here so a spawner can hand a fresh creeper its spot. */
 	CoverFinder.@Nullable PeekSpot spot;
 	boolean spotReached;
-	private boolean openGround;
 	/** Pillar creeper: game time it may plan its next pillar, and the base of the last one it built. */
 	long nextPillarTime = Long.MIN_VALUE;
-	net.minecraft.core.@Nullable BlockPos pillar;
+	@Nullable BlockPos pillar;
 	private long lastNoticedApproach = -1L;
 	/** Game time its watched player last looked toward it (never: Long.MIN_VALUE). */
 	private long lastLookedAt = Long.MIN_VALUE;
-	/** Leaving by day (watchers only): ticks until it starts leaving (-1: not counting), and whether it is leaving. */
+	/** Leaving by day (watchers only): ticks until it is due to leave (-1: not counting, 0: due). */
 	private int leaveCountdown = -1;
-	private boolean leaving;
 
-	/** Whether this creeper behaves as a watcher at all: charged creepers stay vanilla, blinded ones can't see motion. */
+	/** The watch goal's tidy-up when the mind leaves or enters a state, however it ends (timeouts included). */
+	interface Listener {
+		void left(State from, String why);
+
+		void entered(State to, String why);
+	}
+
+	public CreeperMind(Creeper creeper) {
+		this.creeper = creeper;
+		Phases.Builder<State> builder = Phases.of("creeper", State.class)
+				.openEnded(State.IDLE, "nothing to watch: vanilla's strolling and looking around run")
+				.openEnded(State.WATCH, "stands guard at its peek spot, or looks for one once a second; re-checks the spot every 10 ticks")
+				.limit(State.SEEK, CreeperTuning.SEEK_TICKS, State.WATCH)
+				.beat(State.SEEK, CreeperTuning.NOTICE_BEAT)
+				.limit(State.APPROACH, CreeperTuning.APPROACH_TICKS, State.WATCH)
+				.limit(State.FLEE, CreeperTuning.FLEE_TICKS, State.WATCH)
+				.beat(State.FLEE, CreeperTuning.NOTICE_BEAT)
+				.limit(State.HIDE, CreeperTuning.HIDE_TICKS, State.WATCH)
+				.beat(State.HIDE, CreeperTuning.NOTICE_BEAT)
+				.openEnded(State.OPEN, "stands guard in the open at its distance; looks for cover once a second")
+				.limit(State.BACK_OFF, CreeperTuning.BACK_OFF_TICKS, State.OPEN)
+				.beat(State.BACK_OFF, CreeperTuning.NOTICE_BEAT)
+				.limit(State.CLOSE_IN, CreeperTuning.CLOSE_IN_TICKS, State.OPEN)
+				.beat(State.CLOSE_IN, CreeperTuning.NOTICE_BEAT)
+				.limit(State.BUILD, CreeperTuning.BUILD_TICKS, State.WATCH)
+				.limit(State.LEAVE, CreeperTuning.LEAVE_TICKS, State.WATCH)
+				.beat(State.LEAVE, CreeperTuning.LEAVE_BEAT)
+				.limit(State.HISS, CreeperTuning.HISS_TICKS, State.WATCH)
+				.onExit(State.HISS, why -> calmDown());
+		for (State state : State.values()) {
+			builder.onExit(state, why -> {
+				if (listener != null) {
+					listener.left(state, why);
+				}
+			}).onEnter(state, why -> {
+				if (listener != null) {
+					listener.entered(state, why);
+				}
+			});
+		}
+		this.phases = builder.start(State.IDLE);
+		if (!creeper.level().isClientSide()) {
+			phases.track(creeper);
+		}
+	}
+
+	/** Whether this creeper behaves as a watcher at all: charged creepers stay vanilla, blinded ones can't see motion, a Fabricator's switched-off one has no mind running. */
 	public static boolean active(Creeper creeper) {
-		return !creeper.isPowered() && !creeper.hasEffect(MobEffects.BLINDNESS);
+		return !creeper.isPowered() && !creeper.hasEffect(MobEffects.BLINDNESS) && !FabricatorMobs.isDeactivated(creeper);
+	}
+
+	// --- state ---------------------------------------------------------------------------------
+
+	public State state() {
+		return phases.state();
+	}
+
+	public boolean is(State state) {
+		return phases.is(state);
+	}
+
+	/** In its entry beat: it stands still and stares, and doesn't act yet. */
+	public boolean settling() {
+		return phases.settling();
+	}
+
+	public Phases<State> phases() {
+		return phases;
+	}
+
+	void go(State next, String why) {
+		phases.go(next, why);
+	}
+
+	void listen(Listener listener) {
+		this.listener = listener;
 	}
 
 	public float meter() {
@@ -66,19 +182,23 @@ public final class CreeperMind {
 	}
 
 	public boolean isFusing() {
-		return fusing;
+		return phases.is(State.HISS);
 	}
 
+
 	public boolean wasHitDuringFuse() {
-		return hitDuringFuse;
+		return hitDuringHiss;
 	}
 
 	public @Nullable LivingEntity watched() {
 		return watched;
 	}
 
-	/** Who set it off (or startled it last): the one whose sneaking or leaving defuses the hiss. */
+	/** Who set the hiss off (fixed for the hiss), else who startled it last, else what it watches. */
 	public @Nullable LivingEntity startler() {
+		if (phases.is(State.HISS)) {
+			return hissTarget;
+		}
 		return startler != null ? startler : watched;
 	}
 
@@ -88,6 +208,9 @@ public final class CreeperMind {
 			watchedSince = gameTime;
 			spot = null;
 			spotReached = false;
+			if (!phases.is(State.HISS) && !phases.is(State.LEAVE)) {
+				phases.go(State.WATCH, "watches " + entity.getName().getString());
+			}
 		}
 	}
 
@@ -108,15 +231,11 @@ public final class CreeperMind {
 
 	/** Whether it found no cover at all and holds the open-ground stance (C5). */
 	public boolean openGround() {
-		return openGround;
-	}
-
-	void setOpenGround(boolean openGround) {
-		this.openGround = openGround;
+		return phases.is(State.OPEN) || phases.is(State.BACK_OFF) || phases.is(State.CLOSE_IN);
 	}
 
 	/** The bottom block of the last pillar it built (null: none). */
-	public net.minecraft.core.@Nullable BlockPos pillar() {
+	public @Nullable BlockPos pillar() {
 		return pillar;
 	}
 
@@ -136,35 +255,68 @@ public final class CreeperMind {
 
 	/** Whether it is leaving (a mod-spawned watcher by day): it heads out of sight and is gone once no one can see it. */
 	public boolean leaving() {
-		return leaving;
+		return phases.is(State.LEAVE);
 	}
 
-	/** Starts the leaving countdown now with {@code ticks} to go (by day it otherwise picks a random moment itself). */
+	/** Makes it due to leave in {@code ticks} (by day it otherwise picks a random moment itself). */
 	public void leaveIn(int ticks) {
 		leaveCountdown = Math.max(0, ticks);
 	}
 
+	// --- the startle meter -----------------------------------------------------------------------
+
 	/** Adds startle points from {@code source} (null for unknown); a full meter lights the hiss. */
 	public void startle(float points, @Nullable Entity source) {
+		if (phases.is(State.HISS)) {
+			return;
+		}
 		if (source instanceof LivingEntity living) {
 			startler = living;
 		}
-		meter = Math.min(CreeperTuning.METER_FULL, meter + points);
+		meter = Math.clamp(meter + points, 0.0F, CreeperTuning.METER_FULL);
 		if (meter >= CreeperTuning.METER_FULL) {
-			fusing = true;
+			hissTarget = startler != null ? startler : watched;
+			hitDuringHiss = false;
+			phases.go(State.HISS, "startled by " + (hissTarget == null ? "something" : hissTarget.getName().getString()));
 		}
 	}
 
-	/** Something with an attacker behind it hurt the creeper; {@code shot}: by a projectile, which sends it running. */
-	public void attacked(@Nullable Entity attacker, long gameTime, boolean shot) {
-		if (fusing) {
-			hitDuringFuse = true;
+	/**
+	 * Something hurt it, {@code attacker} behind it ({@code direct}: what struck it, a projectile when shot). A creeper's
+	 * blast never startles another creeper; a projectile counts once, whether it struck or flew past first.
+	 */
+	public void attacked(Entity attacker, @Nullable Entity direct, long gameTime) {
+		if (attacker instanceof Creeper) {
+			return;
 		}
-		startle(CreeperTuning.ATTACK_POINTS, attacker);
-		if (attacker instanceof LivingEntity living && watchable(living)) {
+		hit = true;
+		float points = CreeperTuning.ATTACK_POINTS;
+		boolean shot = direct instanceof Projectile;
+		if (shot) {
+			if (countedProjectiles.containsKey(direct.getId())) {
+				points -= CreeperTuning.NEAR_MISS_POINTS;
+			}
+			countedProjectiles.put(direct.getId(), gameTime);
+		}
+		boolean hissing = phases.is(State.HISS);
+		if (hissing) {
+			hitDuringHiss = true;
+		}
+		startle(points, attacker);
+		if (!hissing && phases.is(State.HISS) && attacker.distanceToSqr(creeper) <= CreeperTuning.DEFUSE_RANGE * CreeperTuning.DEFUSE_RANGE) {
+			hitDuringHiss = true;
+		}
+		if (attacker instanceof LivingEntity living && creeper.level() instanceof ServerLevel level && KEEP.test(level, creeper, living)) {
 			watch(living, gameTime);
-			shotBy = shot && !fusing ? living : null;
+			shotBy = shot && !phases.is(State.HISS) ? living : null;
 		}
+	}
+
+	/** Whether it was hurt by an attacker since the last call. */
+	boolean takeHit() {
+		boolean was = hit;
+		hit = false;
+		return was;
 	}
 
 	/** The shooter it should run from, once; null if it wasn't shot since the last call. */
@@ -177,26 +329,35 @@ public final class CreeperMind {
 	/** Running from {@code by} this tick: the meter climbs toward CHASE_CAP and doesn't drain. */
 	public void chased(LivingEntity by, long gameTime) {
 		chasedAt = gameTime;
-		if (!fusing && meter < CreeperTuning.CHASE_CAP) {
+		if (!phases.is(State.HISS) && meter < CreeperTuning.CHASE_CAP) {
 			startler = by;
 			meter = Math.min(CreeperTuning.CHASE_CAP, meter + CreeperTuning.CHASE_POINTS_PER_TICK);
 		}
 	}
 
-	/** The hiss is called off: the meter drops to DEFUSED_METER and vanilla's swell runs back down. */
-	public void defuse(Creeper creeper) {
-		fusing = false;
-		hitDuringFuse = false;
+	/** The hiss is called off (leaving HISS calms it down). */
+	public void defuse(String why) {
+		phases.go(watched != null ? State.WATCH : State.IDLE, why);
+	}
+
+	/** After the hiss, however it ends: the meter drops to DEFUSED_METER and vanilla's swell runs back down. */
+	private void calmDown() {
+		hitDuringHiss = false;
+		hissTarget = null;
 		meter = Math.min(meter, CreeperTuning.DEFUSED_METER);
 		creeper.setSwellDir(-1);
 	}
 
+	// --- ticking ---------------------------------------------------------------------------------
+
 	public void tick(Creeper creeper) {
-		long time = creeper.level().getGameTime();
+		if (!(creeper.level() instanceof ServerLevel level)) {
+			return;
+		}
+		long time = level.getGameTime();
+		phases.tick();
 		if (!active(creeper)) {
-			if (fusing) {
-				defuse(creeper);
-			}
+			phases.go(State.IDLE, creeper.isPowered() ? "charged" : creeper.hasEffect(MobEffects.BLINDNESS) ? "blinded" : "switched off");
 			meter = Math.max(0.0F, meter - CreeperTuning.METER_DECAY_PER_TICK);
 			watched = null;
 			startler = null;
@@ -204,50 +365,60 @@ public final class CreeperMind {
 			lastPositions.clear();
 			return;
 		}
-		if (!fusing && time - chasedAt > CreeperTuning.CHASE_GRACE_TICKS) {
+		if (!phases.is(State.HISS) && time - chasedAt > CreeperTuning.CHASE_GRACE_TICKS) {
 			meter = Math.max(0.0F, meter - CreeperTuning.METER_DECAY_PER_TICK);
 		}
 		if (startler != null && (!startler.isAlive() || startler.distanceToSqr(creeper) > CreeperTuning.WATCH_RANGE * CreeperTuning.WATCH_RANGE)) {
 			startler = null;
 		}
-		if (watched != null && !stillWatching(creeper, watched, time)) {
+		if (watched != null && !stillWatching(level, watched, time)) {
+			LivingEntity lost = watched;
 			watched = null;
 			spot = null;
+			if (!phases.is(State.HISS) && !phases.is(State.LEAVE)) {
+				phases.go(State.IDLE, "lost sight of " + lost.getName().getString());
+			}
+		} else if (watched == null && !phases.is(State.IDLE) && !phases.is(State.HISS) && !phases.is(State.LEAVE)) {
+			phases.go(State.IDLE, "nothing to watch");
 		}
 		int phase = creeper.getId() + (int) time;
 		if (Math.floorMod(phase, CreeperTuning.MOTION_SCAN_INTERVAL) == 0) {
-			scanMotion(creeper, time);
+			scanMotion(level, time);
 		}
 		if (Math.floorMod(phase, CreeperTuning.PROJECTILE_SCAN_INTERVAL) == 0) {
-			scanProjectiles(creeper, time);
+			scanProjectiles(time);
 		}
 		if (Math.floorMod(phase, 20) == 0) {
-			tickLeaving(creeper, time);
+			tickLeaving(level, time);
 		}
 	}
 
 	/** Leaving by day (mod-spawned watchers under the sky only), once a second: the countdown, then the despawn roll while unseen. */
-	private void tickLeaving(Creeper creeper, long time) {
+	private void tickLeaving(ServerLevel level, long time) {
 		if (!creeper.hasAttached(WatcherSpawning.WATCHER_FOR)) {
 			return;
 		}
-		if (!creeper.level().isBrightOutside() || !creeper.level().canSeeSky(creeper.blockPosition())) {
+		if (!level.isBrightOutside() || !level.canSeeSky(creeper.blockPosition())) {
 			leaveCountdown = -1;
-			leaving = false;
+			if (phases.is(State.LEAVE)) {
+				phases.go(watched != null ? State.WATCH : State.IDLE, level.isBrightOutside() ? "under cover" : "night");
+			}
 			return;
 		}
 		long unseen = lastLookedAt == Long.MIN_VALUE ? Long.MAX_VALUE / 2 : time - lastLookedAt;
-		if (!leaving) {
+		if (leaveCountdown != 0) {
 			if (leaveCountdown < 0) {
 				leaveCountdown = Mth.nextInt(creeper.getRandom(), CreeperTuning.LEAVE_DELAY_MIN, CreeperTuning.LEAVE_DELAY_MAX);
 			}
-			leaveCountdown -= unseen >= CreeperTuning.LEAVE_UNSEEN_TICKS ? 40 : 20;
+			leaveCountdown = Math.max(0, leaveCountdown - (unseen >= CreeperTuning.LEAVE_UNSEEN_TICKS ? 40 : 20));
 			if (leaveCountdown > 0) {
 				return;
 			}
-			leaving = true;
 		}
-		if (fusing || seenByAnyPlayer(creeper)) {
+		if (!phases.is(State.LEAVE) && !phases.is(State.HISS) && !phases.is(State.FLEE)) {
+			phases.go(State.LEAVE, "day: time to go");
+		}
+		if (!phases.is(State.LEAVE) || seenByAnyPlayer(creeper)) {
 			return;
 		}
 		double chance = CreeperTuning.LEAVE_CHANCE + CreeperTuning.LEAVE_CHANCE_PER_UNSEEN_SECOND * Math.min(unseen / 20.0, 1000.0);
@@ -258,16 +429,15 @@ public final class CreeperMind {
 
 	/** Whether any player (not spectators) within LEAVE_SEEN_RANGE has a clear view of its eyes, middle or top. */
 	public static boolean seenByAnyPlayer(Creeper creeper) {
-		double rangeSqr = CreeperTuning.LEAVE_SEEN_RANGE * CreeperTuning.LEAVE_SEEN_RANGE;
+		if (!(creeper.level() instanceof ServerLevel level)) {
+			return false;
+		}
 		Vec3 feet = creeper.position();
 		Vec3[] points = {feet.add(0.0, creeper.getEyeHeight(), 0.0), feet.add(0.0, creeper.getBbHeight() * 0.5, 0.0), feet.add(0.0, creeper.getBbHeight(), 0.0)};
-		for (Player player : creeper.level().players()) {
-			if (player.isSpectator() || player.distanceToSqr(creeper) > rangeSqr) {
-				continue;
-			}
+		for (Player player : level.getNearbyPlayers(SEES_IT, creeper, creeper.getBoundingBox().inflate(CreeperTuning.LEAVE_SEEN_RANGE))) {
 			Vec3 eye = player.getEyePosition();
 			for (Vec3 point : points) {
-				if (CoverFinder.clear(creeper.level(), eye, point)) {
+				if (CoverFinder.clear(level, eye, point)) {
 					return true;
 				}
 			}
@@ -275,8 +445,13 @@ public final class CreeperMind {
 		return false;
 	}
 
-	private boolean stillWatching(Creeper creeper, LivingEntity entity, long time) {
-		if (!entity.isAlive() || entity.isRemoved() || entity.level() != creeper.level() || !watchable(entity)
+	/** Never another creeper (no chain reactions); creative players count unless tuned otherwise (builder's choice). */
+	private static boolean creeperCares(LivingEntity entity, ServerLevel level) {
+		return !(entity instanceof Creeper) && (!CreeperTuning.IGNORE_CREATIVE_PLAYERS || EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity));
+	}
+
+	private boolean stillWatching(ServerLevel level, LivingEntity entity, long time) {
+		if (entity.isRemoved() || entity.level() != level || !KEEP.test(level, creeper, entity)
 				|| entity.distanceToSqr(creeper) > CreeperTuning.WATCH_RANGE * CreeperTuning.WATCH_RANGE) {
 			return false;
 		}
@@ -284,24 +459,20 @@ public final class CreeperMind {
 		return entity instanceof Player || time - watchedSince < CreeperTuning.NON_PLAYER_WATCH_TICKS;
 	}
 
-	/** What a creeper pays attention to: living things other than creepers; not spectators (nor creative players, if so tuned) or the invisible. */
-	public static boolean watchable(LivingEntity entity) {
-		if (entity instanceof Creeper || entity.isSpectator() || entity.isInvisible()) {
-			return false;
-		}
-		return !(CreeperTuning.IGNORE_CREATIVE_PLAYERS && entity instanceof Player player && player.isCreative());
+	/** "Faster than a walk" for this mover: its Speed effect raises the cutoff as it raises its walk. */
+	static double fastSpeed(LivingEntity entity) {
+		MobEffectInstance speed = entity.getEffect(MobEffects.SPEED);
+		return CreeperTuning.FAST_SPEED * (speed == null ? 1.0 : 1.0 + CreeperTuning.SPEED_EFFECT_PER_LEVEL * (speed.getAmplifier() + 1));
 	}
 
-	private void scanMotion(Creeper creeper, long time) {
+	private void scanMotion(ServerLevel level, long time) {
 		AABB box = creeper.getBoundingBox().inflate(CreeperTuning.WATCH_RANGE);
-		List<LivingEntity> nearby = creeper.level().getEntitiesOfClass(LivingEntity.class, box,
-				e -> e != creeper && e.isAlive() && watchable(e));
+		List<LivingEntity> nearby = level.getNearbyEntities(LivingEntity.class, NOTICE, creeper, box);
 		Int2ObjectMap<Vec3> positions = new Int2ObjectOpenHashMap<>(nearby.size());
 		Vec3 eye = creeper.getEyePosition();
 		Vec3 look = creeper.getViewVector(1.0F);
 		double cosFov = Math.cos(Math.toRadians(CreeperTuning.FOV_HALF_ANGLE));
 		double fastSqr = CreeperTuning.FAST_RANGE * CreeperTuning.FAST_RANGE;
-		double watchSqr = CreeperTuning.WATCH_RANGE * CreeperTuning.WATCH_RANGE;
 		LivingEntity bestPlayer = null;
 		LivingEntity bestOther = null;
 		double bestPlayerDistance = Double.MAX_VALUE;
@@ -318,16 +489,15 @@ public final class CreeperMind {
 				continue;
 			}
 			Vec3 moved = now.subtract(before);
-			double speed = Math.sqrt(moved.x * moved.x + moved.z * moved.z
-					+ Math.pow(moved.y * CreeperTuning.VERTICAL_SPEED_WEIGHT, 2)) / CreeperTuning.MOTION_SCAN_INTERVAL;
-			if (speed < CreeperTuning.NOTICE_SPEED) {
+			double horizontal = moved.horizontalDistance() / CreeperTuning.MOTION_SCAN_INTERVAL;
+			double vertical = Math.abs(moved.y) / CreeperTuning.MOTION_SCAN_INTERVAL;
+			double motion = Math.sqrt(horizontal * horizontal + Math.pow(vertical * CreeperTuning.VERTICAL_SPEED_WEIGHT, 2));
+			if (motion < CreeperTuning.NOTICE_SPEED) {
 				continue;
 			}
 			double distanceSqr = entity.distanceToSqr(creeper);
-			if (distanceSqr > watchSqr) {
-				continue;
-			}
-			if (speed > CreeperTuning.FAST_SPEED && distanceSqr <= fastSqr && creeper.getSensing().hasLineOfSight(entity)) {
+			boolean fast = horizontal > fastSpeed(entity) || vertical > CreeperTuning.FAST_VERTICAL_SPEED;
+			if (fast && distanceSqr <= fastSqr && creeper.getSensing().hasLineOfSight(entity)) {
 				startle(CreeperTuning.FAST_MOVE_POINTS, entity);
 			}
 			// Motion in its field of view catches its eye (players first).
@@ -358,7 +528,7 @@ public final class CreeperMind {
 		}
 	}
 
-	private void scanProjectiles(Creeper creeper, long time) {
+	private void scanProjectiles(long time) {
 		countedProjectiles.int2LongEntrySet().removeIf(e -> time - e.getLongValue() > 60);
 		AABB box = creeper.getBoundingBox().inflate(CreeperTuning.PROJECTILE_SCAN_RANGE);
 		List<Projectile> projectiles = creeper.level().getEntitiesOfClass(Projectile.class, box,
@@ -369,7 +539,7 @@ public final class CreeperMind {
 		Vec3 middle = creeper.position().add(0.0, creeper.getBbHeight() / 2.0, 0.0);
 		double radiusSqr = CreeperTuning.NEAR_MISS_RADIUS * CreeperTuning.NEAR_MISS_RADIUS;
 		for (Projectile projectile : projectiles) {
-			if (countedProjectiles.containsKey(projectile.getId())) {
+			if (countedProjectiles.containsKey(projectile.getId()) || projectile.getOwner() instanceof Creeper) {
 				continue;
 			}
 			// The stretch it flew since the last scan (straight-line estimate from its current velocity).

@@ -46,6 +46,13 @@ public final class Travel<K> {
 		nextTry = 0;
 	}
 
+	/** Starts toward a new place with tries of its own (a place picked afresh, not another try at the last one). */
+	public void startNew() {
+		attempts.succeed();
+		pathing = false;
+		nextTry = 0;
+	}
+
 	public boolean skipped(K place, long now) {
 		return attempts.skipped(place, now);
 	}
@@ -67,6 +74,20 @@ public final class Travel<K> {
 
 	/** One tick toward {@code place} at {@code target}; call it only while the mob hasn't arrived. */
 	public Step tick(Mob mob, K place, Vec3 target, double speed, long now) {
+		return tick(mob, place, target, speed, now, 1);
+	}
+
+	/** Starts a try along a path the caller already made (it compared several); later tries make their own. */
+	public void follow(Mob mob, Path path, double speed, long now) {
+		mob.getNavigation().moveTo(path, speed);
+		pathing = true;
+		fullPath = path.canReach();
+		lastNode = path.getNextNodeIndex();
+		nodeSince = now;
+	}
+
+	/** As above, with the path's accuracy: 0 ends in the target's own block, 1 next to it. */
+	public Step tick(Mob mob, K place, Vec3 target, double speed, long now, int accuracy) {
 		PathNavigation navigation = mob.getNavigation();
 		if (pathing) {
 			Path following = navigation.getPath();
@@ -89,7 +110,7 @@ public final class Travel<K> {
 		if (now < nextTry) {
 			return Step.WAITING;
 		}
-		Path path = navigation.createPath(target.x, target.y, target.z, 1);
+		Path path = navigation.createPath(target.x, target.y, target.z, accuracy);
 		BlockPos goal = BlockPos.containing(target);
 		if (path == null || !path.canReach() && path.getDistToTarget() > mob.blockPosition().distManhattan(goal) - MIN_PROGRESS) {
 			return fail(place, now);

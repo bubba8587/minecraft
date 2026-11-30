@@ -9,17 +9,18 @@ Part of the [Reworked Mobs: creepers spec](README.md).
 |---|---|
 | Meter full / decay | 100 / 0.25 a tick (5/s) |
 | Being chased | +1 a tick while running from a player, up to 60, no drain meanwhile |
-| One attack | +40 (three hits set it off; one calms in ~8 s; one hit after a chase sets it off) |
-| Fast movement | faster than 0.24 blocks/tick (walk 0.216, sprint 0.28) within 6 blocks, +8 per 4-tick scan per mover (sprinting circles set it off in ~3.3 s) |
+| One attack | +40 (three hits set it off; one calms in ~8 s; one hit after a chase sets it off); a projectile counts once (hit or near-miss) |
+| Fast movement | horizontally faster than 0.24 blocks/tick (walk 0.216, sprint 0.28), +20 % per level of the mover's Speed effect, or vertically faster than 0.5, within 6 blocks: +8 per 4-tick scan per mover (sprinting circles set it off in ~3.3 s) |
 | Near-miss | path within 2 blocks, +25 once per projectile (four snowballs) |
 | After defusing | meter 60 |
-| Defuse range | 7 blocks (vanilla) |
-| Field of view / notice speed / watch range | 120 degrees / 0.03 blocks/tick / 24 blocks (paths up to 32) |
+| Defuse range | 7 blocks (vanilla); a hit from within 7 that lights it counts as a hit during the hiss |
+| Time limits | SEEK 400, APPROACH 300, FLEE 300, HIDE 600, BACK_OFF 100, CLOSE_IN 200, BUILD 900, LEAVE 1200, HISS 60 ticks; beats 5 (SEEK, FLEE, HIDE, BACK_OFF, CLOSE_IN), 10 (LEAVE) |
+| Field of view / notice speed / watch range | 120 degrees / 0.03 blocks/tick / 24 blocks (vanilla's visibility: sneaking 80 %, invisible ~2, creeper head 50 %); paths up to 32 while watching, vanilla's 16 otherwise |
 | Non-player watched for | 15 s |
-| Open ground | only after 3 empty searches in a row; holds / backs off under / edges back to when looked at: 12 / 10 / 16 blocks |
+| Open ground | only after 3 empty searches in a row; holds / backs off under / edges back to when looked at: 12 / 10 / 16 blocks; a step back is 6 blocks (best of 5 away-spots), ends at 12 (16) |
 | Pillar site | 6-18 blocks from target, best near clamp(distance, 8, 12); every column within 6 of the creeper; lone-block bonus 3, looked-at penalty 6 |
-| Pillar dig blocks | within 4 of the pillar, 2 spares; reach 1.6 (2.6 once the walk ends); pauses: take 12 ticks, place 8 ticks |
-| Pillar job | gives up after 600 ticks unfrozen or 4 walks per block; next pillar 6000 ticks (5 min) after a pillar is built, 600 (30 s) after a job is started or no site found |
+| Pillar dig blocks | 2-4 from the pillar on its far side (within ~72 degrees of straight away from the target), 2 spares; reach 1.6 (2.6 once the walk ends); pauses: take 12 ticks, place 8 ticks |
+| Pillar job | walks 300 ticks and 2 failed tries per block or stand cell; caught: frozen up to 60 ticks (3 s); whole job 900 ticks; next pillar 6000 ticks (5 min) after one is built; a given-up site skipped 600 (30 s); no site found: next search after 600 |
 | First peek spot | 3-22 blocks from target (best near min(distance, 15)); dropped outside 2-24; every cell within 5 of the creeper plus 72 random ones up to 22 blocks' walk |
 | Cover sweep | 32 rays, ±75 degrees, 2 bisections; 24 edge + 16 other evaluations |
 | Half-hide inset | 0.12 blocks |
@@ -32,7 +33,7 @@ Part of the [Reworked Mobs: creepers spec](README.md).
 | Slide speed | 0.08 blocks a tick |
 | Sneak notice | 18 blocks; with no cover, backs off to 16 and holds |
 | Watcher spawning | every 10 s per player; at night anywhere vanilla allows, by day only out from under the sky (caves, cover); 15-21 blocks, outside 70 degrees of view, never within 48 blocks of another watcher |
-| Unreachable spot skipped | 200 ticks (10 s), `FAILED_SPOT_TICKS` |
+| Unreachable spot skipped | after 2 failed path tries (10-tick pause between) or its state's limit: 200 ticks (10 s), `FAILED_SPOT_TICKS` |
 
 ## Builder's choices (the owner may change these)
 
@@ -40,7 +41,7 @@ Part of the [Reworked Mobs: creepers spec](README.md).
 2. Fast movement needs line of sight but not the field of view (a sprint behind it still startles it); noticing something to watch needs both.
 3. Only damage with an attacker startles; environmental damage doesn't.
 4. A blinded creeper ignores hits too, and blinding it mid-hiss defuses it ("all of the above is disabled").
-5. Creepers never watch or startle each other (no chain reactions from a backing-up creeper).
+5. Creepers never watch or startle each other (no chain reactions from a backing-up creeper), and another creeper's blast doesn't startle them either.
 6. Defusing drops the meter to 60 rather than 0, so a defused creeper is still jumpy (no cooldown, B19: just a meter value).
 7. The meter isn't saved; a reloaded creeper starts calm.
 8. The fuse target is whoever startled it last (the last attacker, mover or shooter), else what it watches.
@@ -53,7 +54,7 @@ Part of the [Reworked Mobs: creepers spec](README.md).
 15. Leaving creepers that lose their player (beyond 24 blocks) still vanish once unseen.
 16. The half-hide inset is 0.12 so it is visible at a window.
 17. *Pillars:* the carried block sits on top of its head at 0.55 scale, turning and tilting with the head (in screenshots it can make the creeper look bent mid-carry).
-18. *Pillars:* looked at mid-build, it freezes and stares until looked away (only while the player can see it).
-19. *Pillars:* one finished pillar per creeper per 5 minutes; with no site, or a job given up, it tries again after 30 s.
+18. *(Decided by the owner, 2026-11-30: looked at mid-build it freezes for up to 3 s, then drops the block and backs off; see [pillars](pillars.md).)*
+19. *Pillars:* one finished pillar per creeper per 5 minutes (owner, 2026-11-30); a site whose job was given up is skipped 30 s, and with no site found it searches again after 30 s.
 20. *Pillars:* its own block tag `creeper_pillar` (natural terrain full cubes) instead of `caretaker_liftable`, which holds TNT, pumpkins and melons.
-21. *Pillars:* dig spots are the nearest suitable ones (often right beside the pillar, often on the player's side), each in its own column, never side by side.
+21. *(Decided by the owner, 2026-11-30: it digs on the far side of the pillar from the player, 2+ blocks out.)*
