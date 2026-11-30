@@ -59,6 +59,7 @@ public class BossPiglinModel extends AbstractPiglinModel<BossPiglinRenderState> 
 	private static final float URGE_ARM_X = -1.55F;
 	private static final float URGE_JAB = 0.3F;
 	private static final float URGE_JAB_SPEED = 0.9F;
+	private static final float URGE_ARM_YAW_MAX = 0.5F;
 	// cheering (seated): bouncing on the seat, both arms up and waving
 	private static final float CHEER_BOUNCE = 1.6F;
 	private static final float CHEER_SPEED = 0.8F;
@@ -236,7 +237,7 @@ public class BossPiglinModel extends AbstractPiglinModel<BossPiglinRenderState> 
 		if (urge > 0.0F) {
 			bodyX = Mth.lerp(urge, bodyX, URGE_LEAN);
 			this.rightArm.xRot = Mth.lerp(urge, this.rightArm.xRot, URGE_ARM_X + URGE_JAB * Mth.sin(t * URGE_JAB_SPEED));
-			this.rightArm.yRot = Mth.lerp(urge, this.rightArm.yRot, state.yRot * Mth.DEG_TO_RAD);
+			this.rightArm.yRot = Mth.lerp(urge, this.rightArm.yRot, Mth.clamp(state.yRot * Mth.DEG_TO_RAD, -URGE_ARM_YAW_MAX, URGE_ARM_YAW_MAX));
 			this.rightArm.zRot = Mth.lerp(urge, this.rightArm.zRot, ARM_OUT);
 		}
 		float cheer = Mth.clamp(state.cheering, 0.0F, 1.0F) * seat;
