@@ -124,6 +124,8 @@ public final class CampTuning {
 
 	/** Entity tag on every camp mob; a second tag {@code CAMP_TAG + ":" + id} says which camp. */
 	public static final String CAMP_TAG = "bubbas_reworked_mobs.camp";
+	/** Entity tag {@code SHELTER_TAG + ":" + i}: a surface member posted by day to the camp's i-th shelter (a tower or the skull rock). */
+	public static final String SHELTER_TAG = CAMP_TAG + ".shelter";
 	/** Entity tag {@code FLOOR_TAG + ":" + n}: the member's post, 0 the surface, n the dungeon floor. */
 	public static final String FLOOR_TAG = CAMP_TAG + ".floor";
 	/** Entity tag on a tower lookout (its home stays its platform). */

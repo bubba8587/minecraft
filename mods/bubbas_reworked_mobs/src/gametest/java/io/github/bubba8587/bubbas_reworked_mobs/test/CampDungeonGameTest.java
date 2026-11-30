@@ -600,6 +600,136 @@ public class CampDungeonGameTest {
 		return new BoundingBox(centre.getX() - r, centre.getY() - 6, centre.getZ() - r, centre.getX() + r, centre.getY() + 22, centre.getZ() + r);
 	}
 
+	/** A large zombie camp seed on deep ground with a three-floor dungeon and a skull rock (buried or not, as asked). */
+	private static long skullSeed(GameTestHelper helper, boolean buried) {
+		BlockPos at = helper.absolutePos(CENTRE).below();
+		for (long seed = 0; seed < 4000; seed++) {
+			CampPiece plan = new CampPiece(seed, at, CampKind.ZOMBIE, CampTuning.Size.LARGE);
+			if (plan.skullChest() != null && plan.skullBuried() == buried && plan.floors().size() == 3 && !plan.towerSpots().isEmpty()) {
+				return seed;
+			}
+		}
+		throw helper.assertionException("no large camp with a " + (buried ? "buried " : "") + "skull rock");
+	}
+
+	/**
+	 * The skull rock's shelf, full and half-buried: top slabs up the back wall, a log post with a ladder from the floor to them,
+	 * and the kind's banner and the skull chest standing on them.
+	 */
+	@GameTest(structure = DEEP, skyAccess = true, maxTicks = 40)
+	public void skullShelfHoldsTheChestAndBanner(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (boolean buried : new boolean[] { false, true }) {
+			resetDeep(helper);
+			CampPiece piece = build(helper, CampKind.ZOMBIE, CampTuning.Size.LARGE, skullSeed(helper, buried));
+			CampPiece.SkullShelf shelf = piece.skullShelf();
+			String which = buried ? "buried skull" : "skull";
+			helper.assertTrue(shelf != null, which + ": no room for the shelf");
+			helper.assertTrue(level.getBlockState(shelf.chest()).is(net.minecraft.world.level.block.Blocks.CHEST) && shelf.chest().equals(piece.skullChest()),
+					which + ": the chest isn't on the shelf");
+			helper.assertTrue(level.getBlockState(shelf.banner()).is(net.minecraft.tags.BlockTags.BANNERS), which + ": no banner on the shelf");
+			for (BlockPos board : shelf.boards()) {
+				helper.assertTrue(level.getBlockState(board).is(net.minecraft.tags.BlockTags.WOODEN_SLABS), which + ": a slab is missing at " + board.toShortString());
+			}
+			for (BlockPos rung : shelf.ladder()) {
+				helper.assertTrue(level.getBlockState(rung).is(net.minecraft.world.level.block.Blocks.LADDER), which + ": a rung is missing");
+			}
+			BlockPos top = shelf.boards().getFirst().above();
+			helper.assertTrue(level.getBlockState(top).isAir() && level.getBlockState(top.above()).isAir(), which + ": no headroom on the shelf");
+		}
+		resetDeep(helper);
+		helper.succeed();
+	}
+
+	/**
+	 * Walking back: from the fire, a zombie finds a path into every shelter's area (the ground under a ladder tower's
+	 * platform: vanilla's pathfinder never plans a ladder climb; the winding tower's top by its stair; the skull's floor),
+	 * so a member chased off its post can always get back to it. Two camps: one with ladder towers, one with the skull.
+	 */
+	@GameTest(structure = DEEP, skyAccess = true, maxTicks = 80)
+	public void sheltersCanBeWalkedBackInto(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos at = helper.absolutePos(CENTRE).below();
+		long ladders = -1;
+		for (long seed = 0; seed < 4000 && ladders < 0; seed++) {
+			CampPiece plan = new CampPiece(seed, at, CampKind.ZOMBIE, CampTuning.Size.LARGE);
+			if (plan.floors().size() == 3 && plan.shelters().stream().anyMatch(c -> c.stream().mapToInt(BlockPos::getY).distinct().count() > 1)) {
+				ladders = seed;
+			}
+		}
+		helper.assertTrue(ladders >= 0, "no large camp with a ladder tower");
+		List<String> faults = new ArrayList<>();
+		walkBack(helper, level, ladders, faults, () -> walkBack(helper, level, skullSeed(helper, false), faults, () -> {
+			resetDeep(helper);
+			helper.assertTrue(faults.isEmpty(), faults.size() + " shelters can't be walked back into: " + faults);
+			helper.succeed();
+		}));
+	}
+
+	private static void walkBack(GameTestHelper helper, ServerLevel level, long seed, List<String> faults, Runnable then) {
+		resetDeep(helper);
+		CampPiece piece = build(helper, CampKind.ZOMBIE, CampTuning.Size.LARGE, seed);
+		CampSite site = site(helper, piece);
+		List<net.minecraft.world.entity.monster.zombie.Zombie> zombies = new ArrayList<>();
+		for (int i = 0; i < site.shelters().size(); i++) {
+			net.minecraft.world.entity.monster.zombie.Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			BlockPos from = piece.fireSide();
+			zombie.snapTo(from.getX() + 0.5, from.getY(), from.getZ() + 0.5, 0.0F, 0.0F);
+			level.addFreshEntity(zombie);
+			zombies.add(zombie);
+		}
+		// paths are planned once they stand on the ground (vanilla won't plan for a mob in the air)
+		helper.runAfterDelay(10, () -> {
+			for (int i = 0; i < zombies.size(); i++) {
+				var zombie = zombies.get(i);
+				List<BlockPos> cells = site.shelters().get(i);
+				int low = cells.stream().mapToInt(BlockPos::getY).min().orElseThrow();
+				BlockPos to = cells.stream().filter(c -> c.getY() == low).findFirst().orElseThrow();
+				var path = zombie.getNavigation().createPath(to, 1);
+				CampPosts.Area area = CampPosts.shelter(site, i);
+				if (path == null || !area.walks(path.getTarget()) && !path.canReach()) {
+					faults.add("seed " + seed + ", shelter " + i + " at " + to.subtract(piece.centre()).toShortString()
+							+ (path == null ? ": no path" : ": ends at " + path.getTarget().subtract(piece.centre()).toShortString()));
+				}
+				zombie.discard();
+			}
+			then.run();
+		});
+	}
+
+	/**
+	 * At noon, surface members are posted to the towers and the skull rock first, each standing in its shelter with the
+	 * chase leash; at night none are.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep_noon", structure = DEEP, skyAccess = true, maxTicks = 60)
+	public void dayPostsFillTheTowersAndTheSkull(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		resetDeep(helper);
+		CampPiece piece = build(helper, CampKind.ZOMBIE, CampTuning.Size.LARGE, skullSeed(helper, false));
+		CampSite site = site(helper, piece);
+		helper.runAfterDelay(20, () -> {
+			List<Mob> roster = CampRoster.spawn(level, site);
+			java.util.Set<Integer> used = new java.util.HashSet<>();
+			for (Mob mob : roster) {
+				int shelter = CampPosts.shelterOf(mob);
+				if (shelter < 0) {
+					continue;
+				}
+				used.add(shelter);
+				CampPosts.Area area = ((CampPosts.Holder) mob).brm$area();
+				helper.assertTrue(area != null && area.leashed && area == CampPosts.shelter(site, shelter), "a shelter member carries its leashed area");
+				helper.assertTrue(area.walks(mob.blockPosition()), "a shelter member stands in its shelter: " + mob.blockPosition().toShortString());
+				helper.assertTrue(mob.isWithinHome(mob.blockPosition()), "its home is its shelter");
+			}
+			int skull = site.shelters().size() - 1;
+			helper.assertTrue(used.contains(skull), "nobody posted in the skull rock (shelters used: " + used + ")");
+			helper.assertTrue(used.size() >= Math.min(site.shelters().size(), 2), "the day posts aren't spread over the shelters: " + used);
+			roster.forEach(net.minecraft.world.entity.Entity::discard);
+			resetDeep(helper);
+			helper.succeed();
+		});
+	}
+
 	/**
 	 * The roster split (noon and midnight): members per post match the posts table for the floors built, the leader
 	 * waits in the hall, archers man the towers first; nobody posted below ground stands under open sky.

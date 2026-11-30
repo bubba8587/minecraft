@@ -121,13 +121,26 @@ public final class CampRoster {
 			}
 		}
 		List<BlockPos> shade = dayShade(level, site, rooms.isEmpty() ? List.of() : rooms.getFirst());
+		List<List<BlockPos>> shelters = shade == null ? List.of() : shelterSpots(level, site);
+		int[] taken = new int[shelters.size()];
 		int tower = 0;
 		int ground = 1;
+		int next = 0;
 		for (int i = 0; i < count[0]; i++) {
 			boolean lookout = kind.archers() && tower < site.towers.size();
 			BlockPos at;
+			int shelter = -1;
+			for (int k = 0; k < shelters.size() && !lookout && shelter < 0; k++) {
+				int s = (next + k) % shelters.size();
+				if (taken[s] < shelters.get(s).size()) {
+					shelter = s;
+					next = s + 1;
+				}
+			}
 			if (lookout) {
 				at = site.towers.get(tower++);
+			} else if (shelter >= 0) {
+				at = shelters.get(shelter).get(taken[shelter]++);
 			} else if (shade != null) {
 				at = shade.isEmpty() ? groundSpot(level, site, ground++) : shade.get(Math.min(ground++ - 1, shade.size() - 1));
 			} else {
@@ -138,6 +151,8 @@ public final class CampRoster {
 				if (lookout) {
 					mob.addTag(CampTuning.LOOKOUT_TAG);
 					mob.setHomeTo(at, 2); // the lookout stays up its tower
+				} else if (shelter >= 0) {
+					CampPosts.postShelter(mob, site, shelter);
 				} else {
 					CampPosts.post(mob, site, 0);
 				}
@@ -168,6 +183,22 @@ public final class CampRoster {
 		}
 		net.minecraft.util.Util.shuffle(spots, random);
 		return spots;
+	}
+
+	/** Each shelter's standable, covered cells (the ground under a tower's platform, its platform, the skull's inside); a lookout's cell left out. */
+	private static List<List<BlockPos>> shelterSpots(ServerLevel level, CampSite site) {
+		List<List<BlockPos>> out = new ArrayList<>();
+		for (List<BlockPos> cells : site.shelters) {
+			List<BlockPos> spots = new ArrayList<>();
+			for (BlockPos cell : cells) {
+				BlockPos at = CampShade.resolve(level, cell);
+				if (at != null && !spots.contains(at) && !site.towers.contains(at)) {
+					spots.add(at);
+				}
+			}
+			out.add(spots);
+		}
+		return out;
 	}
 
 	/** By day (burning kinds): the surface shade spots, then room 1's cells; null by night. */

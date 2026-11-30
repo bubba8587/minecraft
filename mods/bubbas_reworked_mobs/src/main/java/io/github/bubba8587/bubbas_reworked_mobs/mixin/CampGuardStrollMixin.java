@@ -17,7 +17,7 @@ abstract class CampGuardStrollMixin {
 	@Inject(method = "isRestricted(ZLnet/minecraft/world/entity/PathfinderMob;Lnet/minecraft/core/BlockPos;)Z", at = @At("HEAD"), cancellable = true)
 	private static void brm$guardStrollsOnItsFloor(boolean restrict, PathfinderMob mob, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
 		CampPosts.Area area = ((CampPosts.Holder) mob).brm$area();
-		if (restrict && area != null && area.floor >= 1) {
+		if (restrict && area != null && area.leashed) {
 			cir.setReturnValue(!area.walks(pos));
 		}
 	}
@@ -25,7 +25,7 @@ abstract class CampGuardStrollMixin {
 	@Inject(method = "isRestricted(ZLnet/minecraft/world/entity/PathfinderMob;Lnet/minecraft/world/phys/Vec3;)Z", at = @At("HEAD"), cancellable = true)
 	private static void brm$guardStrollsOnItsFloorVec(boolean restrict, PathfinderMob mob, Vec3 pos, CallbackInfoReturnable<Boolean> cir) {
 		CampPosts.Area area = ((CampPosts.Holder) mob).brm$area();
-		if (restrict && area != null && area.floor >= 1) {
+		if (restrict && area != null && area.leashed) {
 			cir.setReturnValue(!area.walks(BlockPos.containing(pos)));
 		}
 	}

@@ -257,7 +257,19 @@ public class CampsClientGameTest implements FabricClientGameTest {
 				double ey = f == 2 ? chest.getY() + 0.3 : eye.getY() - 0.2;
 				double ez = eye.getZ() + 0.5;
 				float yaw = (float) (Math.toDegrees(Math.atan2(chest.getZ() + 0.5 - ez, chest.getX() + 0.5 - ex)) - 90.0);
-				tp(context, server, ex, ey, ez, yaw, 30);
+				float pitch = 30;
+				if (f != 2) {
+					// the skull chest stands on its shelf: from 3.5 blocks in front of it, at its height, looking a little down
+					double dx = eye.getX() - chest.getX();
+					double dz = eye.getZ() - chest.getZ();
+					double len = Math.max(1.0, Math.hypot(dx, dz));
+					ex = chest.getX() + 0.5 + dx / len * 3.5;
+					ez = chest.getZ() + 0.5 + dz / len * 3.5;
+					ey = chest.getY() - 0.3;
+					yaw = (float) (Math.toDegrees(Math.atan2(chest.getZ() + 0.5 - ez, chest.getX() + 0.5 - ex)) - 90.0);
+					pitch = 20;
+				}
+				tp(context, server, ex, ey, ez, yaw, pitch);
 				context.takeScreenshot("camp-" + chests[i] + "-chest");
 			}
 			// the room stairs from the room's doorway, looking up and out

@@ -76,7 +76,7 @@ public final class CampMemberMind {
 
 	/** Once per mob tick; {@code area} is the member's post (null: an old single-room camp or an outpost). */
 	public void tick(ServerLevel level, CampPosts.@Nullable Area area) {
-		CampPosts.Area guard = area != null && area.floor >= 1 ? area : null;
+		CampPosts.Area guard = area != null && area.leashed ? area : null;
 		State before = this.phases.state();
 		this.phases.tick();
 		if (this.phases.state() != before) {
