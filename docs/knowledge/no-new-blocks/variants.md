@@ -1,0 +1,23 @@
+<!-- dte:A2,B15 -->
+
+# Variants of existing blocks
+
+Part of [Block-like features without new blocks](README.md): scope, sources and the other parts are there.
+
+## A vanilla item with components is already a variant (datapack-only, verified from source)
+
+- `minecraft:block_state` (`BlockItemStateProperties`) is applied to the placed state (`BlockItem#updateBlockStateFromTag`). `minecraft:block_entity_data` is loaded into the block entity, and only ops can set it for types where `onlyOpCanSetNbt()` is true (`BlockItem#updateCustomBlockEntityTag`).
+- **Any other components on the stack** (custom name, `custom_data`, your own data component types, `item_model`) are kept in the placed block entity's `components` map (saved as `"components"`; `BlockEntity#applyComponents` keeps everything the block entity didn't consume). The vanilla loot function `minecraft:copy_components` with `"source": "block_entity"` puts them back on the drop. Vanilla's barrel loot copies only `custom_name`, so a pack overriding `loot_table/blocks/barrel.json` with `include` set to your components (or no `include`) makes a "fancy barrel" survive breaking. Ctrl-pick also copies them (`ServerGamePacketListenerImpl.java:728`). (src: common `world/item/BlockItem.java:55-160`, `world/level/block/entity/BlockEntity.java:275-320`, `world/level/storage/loot/functions/CopyComponentsFunction.java`, vanilla `data/minecraft/loot_table/blocks/barrel.json`.) Verified in game for `custom_name` and `custom_data` on a barrel (packcheck `ItemKeyedDropsGameTest`). A loot table can also **branch** on these kept components with `match_block` + `components`/`predicates` (not `location_check`, which sees air on a player break): `../item-keyed-block-drops/approach-a-block-entity.md` (approach A).
+- A block **without** a block entity keeps nothing but its state, so a plain variant item of it (e.g. an ore with an `item_name`) places the ordinary block. Per-item drops for those need a mod-added state property: `../item-keyed-block-drops/approach-c-added-property.md#c-tiny-mod-add-a-property-to-the-vanilla-block-works` (approach C).
+- Its inventory look comes from `item_model` and name. The placed block looks vanilla unless you add a display entity or blockstate trick.
+
+## Your own item that places a vanilla block
+
+- **Don't register `new BlockItem(Blocks.X, ...)` as is.** Fabric's `BlockItemTracker` calls `registerBlocks(Item.BY_BLOCK, item)` for every registered `BlockItem`, so `Blocks.X.asItem()` becomes **your** item (pick-block, `asItem()` users). (src: fapi `fabric-registry-sync-v0` `impl/registry/sync/trackers/vanilla/BlockItemTracker.java`.) Either override `registerBlocks(Map<Block, Item>, Item)` to do nothing (it's public and not final in 26.3, `BlockItem.java:190`), or use a plain `Item` whose `useOn` delegates to `((BlockItem) Items.X).place(new BlockPlaceContext(ctx))` and then writes your attachment. The `BlockPlaceContext` and `UseOnContext` constructors are made accessible by `fabric-transitive-access-wideners-v1`.
+- After placing, write your data (block entity attachment or chunk attachment) and let the cleanup in `data-on-existing-blocks.md#cleaning-up-when-the-block-goes` take it away. Drops are vanilla's unless you change the loot table (`variants.md#a-vanilla-item-with-components-is-already-a-variant-datapack-only-verified-from-source`) or handle `PlayerBlockBreakEvents.AFTER`.
+
+## New interactions through data-driven systems
+
+- **Block tags** decide a lot of behaviour: add existing blocks to vanilla tags such as `climbable`, `mineable/*`, `dragon_immune`, `wither_immune`, `enderman_holdable`, `fall_damage_resetting`, `infiniburn_*`, `dampens_vibrations`, `enchantment_power_provider` (vanilla `data/minecraft/tags/block/`). That's a datapack change, no code.
+- **Block transformers** (`data/<ns>/block_transformer/*.json`, `DataComponents.BLOCK_TRANSFORMER` on the item): "use item X on block A to get block B or state B'" with sound, particles, loot, durability. It works with any item and turns existing blocks into existing blocks or other states, which suits chisels, brushes and wrench-style rotation. Details and `BlockTransformerHelper`/`BlockTransformerEvents.MODIFY`: `../content/block-content-registries.md#block-transformers-stripping-tilling-flattening-scraping-263`.
+- Other existing systems worth extending instead of adding blocks: loot tables (`loot_table/blocks/*`), enchantment effects, `FlammableBlockRegistry`/`OxidizableBlocksRegistry`/`LandPathTypeRegistry` for existing blocks (`../content/block-content-registries.md`), villager trades, `painting_variant`, `banner_pattern`, `decorated_pot_pattern`, `jukebox_song`, `instrument`.
