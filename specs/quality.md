@@ -19,6 +19,7 @@ Pick by the question, not by habit. Each step down the table costs more, and a c
 | What does it look like? | one client test part (`-PclientTests=<part>`), then read the PNG | 25-60 s |
 | Does the whole release work? | the release milestone below | minutes |
 
+- **Run only the tests a change touches** (owner, 2026-11-30): the test files for the changed code, by name with `-PgametestFilter`. A whole mod's suite (`build -PmilestoneTests`) is for release milestones and for merging work nobody has run yet (an audit's compiled-only fixes, say); a shared helper's change runs the tests of the things that use it, not every suite.
 - **A number never needs a client.** Densities, spawn rates, loot totals, eruption counts, break times, timings: a report or a unit test. Client parts that measure numbers are moved to reports when touched.
 - **Logic goes where a unit test can reach it.** A rule that is pure maths or a state machine lives in a plain class the mixin or goal calls, so JUnit tests it without a level (`docs/knowledge/testing-debugging/README.md`, unit tests).
 
