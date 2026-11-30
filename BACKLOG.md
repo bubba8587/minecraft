@@ -102,7 +102,7 @@ Left for next session:
 - Mob spawner tweaks.
 
 ## Repo
-- **Flaky tests, unfinished (2026-11-24):** camps "fence faults" (ClippedBuild.tidyFences at chunk edges), Totems `CryptWardsGameTest.cryptStatuesStandInEveryWing`, Reworked Mobs `outOfOrderBuildersFinishHalfBuiltCairn` (92/93 once). Also `CampsGameTest.zombieCanClimbOutOfTheRoom` (2026-11-29: 1 fault in 138 walks once in 15 runs, a leader-sized husk-camp path ending at the first step; fixed seeds, plain zombie, so likely other tests in the default batch). A builder ran out of time (1 h); its unverified half-finished diff is in `docs/patches/flaky-tests-wip-2026-11-24.patch`. Next try: one test at a time, short loops.
+- **Flaky tests, unfinished (2026-11-24):** camps "fence faults" (ClippedBuild.tidyFences at chunk edges), Totems `CryptWardsGameTest.cryptStatuesStandInEveryWing`, Reworked Mobs `outOfOrderBuildersFinishHalfBuiltCairn` (92/93 once). Also `CampPatrolsGameTest.membersStayNearTheLeader` (2026-11-29: worst 16.97 against a 16 limit, once in 4 runs) and `CampsGameTest.zombieCanClimbOutOfTheRoom` (2026-11-29: 1 fault in 138 walks once in 15 runs, a leader-sized husk-camp path ending at the first step; fixed seeds, plain zombie, so likely other tests in the default batch). A builder ran out of time (1 h); its unverified half-finished diff is in `docs/patches/flaky-tests-wip-2026-11-24.patch`. Next try: one test at a time, short loops.
 - **Multiplayer check (owner, 2026-11-22: "make sure these mods work in multiplayer"; light scan done, the rest is here).** Scan results:
   - No client classes are used in common code.
   - All the per-thing state is keyed by level or entity (WeakHashMaps), not by a single player. The Seeking cache clears on server stop.

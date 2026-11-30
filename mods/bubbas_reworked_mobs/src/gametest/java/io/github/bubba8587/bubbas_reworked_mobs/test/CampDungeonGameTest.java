@@ -857,7 +857,7 @@ public class CampDungeonGameTest {
 
 	/**
 	 * Every block of a mini dungeon (the ground and everything under it) survives a block update and no sand or gravel
-	 * hangs over air; nothing in the camp gives off light. A large camp of each kind.
+	 * hangs over air; nothing at or under the ground gives off light (surface weeds like brown mushrooms may). A large camp of each kind.
 	 */
 	@GameTest(structure = DEEP, skyAccess = true, maxTicks = 20)
 	public void everyDungeonBlockIsSupported(GameTestHelper helper) {
@@ -873,7 +873,7 @@ public class CampDungeonGameTest {
 			loose.addAll(CampsGameTest.unsupported(level, below));
 			for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 				BlockState state = level.getBlockState(pos);
-				if (state.getLightEmission() > 0) {
+				if (pos.getY() <= piece.centre().getY() && state.getLightEmission() > 0) {
 					lit.add(state.getBlock().getDescriptionId().replaceFirst("^.*[.]", "") + "@" + pos.toShortString());
 				}
 				if (pos.getY() <= piece.centre().getY() && state.getBlock() instanceof net.minecraft.world.level.block.FallingBlock

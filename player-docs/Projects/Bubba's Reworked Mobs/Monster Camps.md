@@ -7,7 +7,7 @@
 > |---|---|
 > | **Type** | Structure |
 > | **Location** | Most overworld land biomes; Nether outposts in crimson forests and the Nether wastes |
-> | **Contains** | A roster of monsters with a leader, banners, loot chests, a dark room underground; a stable in bigger camps |
+> | **Contains** | A roster of monsters with a leader, banners, loot chests, a small dungeon of two or three rooms underground; a stable in bigger camps |
 > | **Patrols** | Armed camps send patrols over the land within about 320 blocks |
 
 A **monster camp** is a dark, trodden clearing held by a band of monsters.
@@ -30,11 +30,11 @@ A **monster camp** is a dark, trodden clearing held by a band of monsters.
 
 ## Sizes
 
-| Size | Monsters | Banners | Towers | Stable |
-|---|---|---|---|---|
-| Small | 3 and a leader | 1 | up to 1 | none |
-| Medium | 5 and a leader | 2 | up to 2 | about half |
-| Large | 7 and a leader | 3 | up to 3 | always |
+| Size | Monsters | Banners | Towers | Stable | Underground floors |
+|---|---|---|---|---|---|
+| Small | 5 and a leader | 3 (1 above ground, 2 below) | up to 1 | none | 2 |
+| Medium | 7 and a leader | 4 or 5 | up to 2 | about half | 2 or 3 (half each) |
+| Large | 9 and a leader | 6 | up to 3 | always | 3 |
 
 ## Layout
 
@@ -73,32 +73,39 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
 - When the camp's monsters come back after a refill, an empty stable is restocked as long as its post still stands. Breaking the post leaves it empty for good.
 - Camps with a stable often send riders on their patrols (see [[Camp Patrols]]).
 
-### The underground room
+### Under the camp
 
-- A stair tunnel leads down to a dark room under the camp, with rock walls, a beamed ceiling, cobwebs, bones and a small chest.
-- Its size varies from camp to camp.
-- The tunnel has plenty of headroom and opens to the sky from its first step, and its top meets the ground flush, so the camp's monsters, leaders included, climb out of the room easily.
+- Under every camp lies a small dungeon: two or three rooms, each a floor below the last, joined by stair tunnels.
+- The top room is the camp's cellar, under the fire: timber ceiling, bedrolls, cobwebs and bones.
+- The rooms below are older and rougher: old stone masonry, hanging chains and roots, and a skull on the floor under the room's banner.
+- The bottom room is the **leader's hall**: taller, the oldest stonework with bone in its walls, bone pillars in the corners, and a stepped dais under the banner with the kind's skull on it. The stairs into it always turn on the way down, so you can't see into the hall until you're nearly there.
+- The rooms and stairs are sealed in rock, so caves, water and lava never break into them.
+- Where the ground is too shallow (or on a superflat world) a camp gets fewer floors, or none.
 
 ## Loot
 
-A camp has up to four chests. From least to most valuable:
+A camp has a chest by the fire, one in every underground room, and sometimes a tower or skull chest. From least to most valuable:
 
 | Chest | Where | Holds |
 |---|---|---|
 | Fire chest | By the campfire, in every camp | Bones, arrows, rotten flesh, string, leather, bread, a little iron and gold, an emerald, gunpowder; sometimes an enchanted iron sword, axe or bow, chain armor, a saddle, a name tag, an enchanted book or a golden apple |
-| Room chest | In the underground room, in every camp | Bones, arrows, coal, nuggets, string, candles; often an ingot, emeralds, golden carrots, and sometimes an enchanted book, an enchanted iron sword or bow, or a golden apple |
+| Top room chest | In the top underground room, in every camp | Bones, arrows, coal, nuggets, string, candles; often an ingot, emeralds, golden carrots, and sometimes an enchanted book, an enchanted iron sword or bow, or a golden apple |
+| Hall chest | In the second floor's room, in every camp | Bones, arrows, coal, nuggets, string, candles, some iron and gold; often an ingot, emeralds or golden carrots, and sometimes an enchanted book, sword or bow, a golden apple or a name tag |
 | Tower chest | On the sealed ground floor of a winding tower (some large camps) | Many arrows, tipped arrows (slowness, poison, weakness), string, feathers, flint, iron, gold, an emerald or two; usually a bow or crossbow (sometimes enchanted); sometimes a spyglass, golden carrots, an enchanted book or a name tag |
+| Hoard | In the leader's hall of three-floor camps (all large camps, half of medium ones) | Bones, gold, iron, emeralds, arrows, golden carrots; usually one enchanted iron weapon, armor piece or bow; sometimes an enchanted book, a golden apple, a name tag or (rarely) a diamond |
 | Skull chest | At the back inside a skull rock (some large camps) | Bones, arrows, gold, iron, emeralds, golden carrots; always one enchanted iron weapon, armor piece or bow; often an enchanted book or a golden apple, rarely one or two diamonds, and sometimes (about 1 in 12) a music disc: 13, cat, blocks, chirp, far, mall, mellohi, stal, strad, ward, 11, wait or Lava Chicken |
 
 ## The roster
 
-- The camp's monsters appear when a player comes within about 48 blocks, day or night. By day they appear in the shade.
-- Archers man the towers and the rest stand round the fire.
+- The camp's monsters appear when a player comes within about 48 blocks, day or night.
+- Some stand guard above ground: archers man the towers first, the rest stand round the fire (by day in the shade, or down in the top room when there isn't enough shade).
+- The others guard the floors below, at least two monsters on each floor, and the leader waits in its hall at the bottom, day and night.
+- **Guards defend their own floor.** They follow you down to the floors below theirs, but never up: run back up the stairs and they stop at the foot of them (archers keep shooting). So only the monsters above ground ever chase you out into the sun.
 - They stay at their camp and never despawn. Zombie camps have no babies.
 - They wear armor about as often as ordinary monsters do (rarely), and some zombies and husks carry stone swords or axes.
-- They guard their camp rather than hunt the player down: chased more than about 32 blocks from camp, one gives up and walks back.
+- Above ground they guard their camp rather than hunt the player down: chased more than about 32 blocks from camp, one gives up and walks back.
 - By day they keep to the shade: under the lean-to, under the tower roofs, or down in the underground room. Caught in the sun, they burn like any other undead (husks don't).
-- Once they've spotted you, though, they come after you, sun or no sun: chase a camp's monsters out of their room by day and they follow you up the stairs and burn for it. When they lose you, they head back for the shade.
+- Once they've spotted you, though, the ones above ground come after you, sun or no sun, and burn for it. When they lose you, they head back for the shade.
 
 **The leader:**
 
@@ -113,6 +120,7 @@ A camp has up to four chests. From least to most valuable:
 - The banners keep the camp alive:
   - **Break every banner** of the camp's kind and the camp is gone for good.
   - **Leave one standing** and a cleared camp comes back. About once a day there is a chance it refills, but only while nobody is within about 96 blocks.
+  - Every underground room has a banner too, hung on its wall, so to disarm a camp you have to fight your way down to the bottom.
   - **Put a banner back** anywhere in the camp and it is armed again. Camp banners drop with their pattern; a banner of another kind does not count.
 - A re-armed camp refills the next day the player is away, so a camp can be kept as a farm.
 
