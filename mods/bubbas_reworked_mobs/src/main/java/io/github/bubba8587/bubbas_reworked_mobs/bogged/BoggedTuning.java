@@ -15,8 +15,26 @@ public final class BoggedTuning {
 	public static final int SPOT_COLUMNS = 40;
 	/** Spots are searched this many blocks above and below the player's feet. */
 	public static final int SPOT_HEIGHT = 6;
-	/** It gives up getting to a spot after this long (ticks; 30 s). */
+	/** It gives up getting to a spot after this long (ticks; 30 s) ... */
 	public static final int TRAVEL_TIMEOUT = 600;
+	/** ... or after this many failed paths to it, with this pause between tries; a spot given up is skipped this long (1 min). */
+	public static final int PATH_TRIES = 3;
+	public static final int PATH_PAUSE_TICKS = 20;
+	public static final int SPOT_FORGET_TICKS = 1200;
+	/** Setting off for a spot: a pause first, looking at the player. */
+	public static final int TRAVEL_BEAT = 10;
+	/** Walking speed modifier to its spot (vanilla's walk). */
+	public static final double TRAVEL_SPEED = 1.0;
+	/** It takes its spot within this of the centre (the hiding spring pulls it the rest of the way). */
+	public static final double ARRIVE_DISTANCE = 1.0;
+	/** Hiding, pushed farther than this from its spot: it walks back. */
+	public static final double PUSHED_OFF_DISTANCE = 2.5;
+	/** Ticks between an idle bogged's searches for a spot, and a hiding one's checks that its spot is still there. */
+	public static final int SEARCH_INTERVAL = 20;
+	/** The ambush: it stands and turns on its target this long before vanilla's bow fight moves it. */
+	public static final int AMBUSH_BEAT = 10;
+	/** A fight lasts at most this long (1 min) before the mind rests; vanilla keeps fighting while it has a target. */
+	public static final int HUNT_LIMIT = 1200;
 	/** It ambushes a player within this range whose back is turned... */
 	public static final double AMBUSH_RANGE = 10.0;
 	/** ...or anyone this close. */

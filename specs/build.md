@@ -31,7 +31,7 @@ Every recipe-book recipe (crafting, cooking, smithing, stonecutting) in our mods
 
 Code every mod uses lives once, in `gradle/`, and the shared build script puts it into each mod:
 
-- `gradle/shared-main/java/io/github/bubba8587/shared/` is copied into every mod's main source as `io.github.bubba8587.<modid>.shared` (`@MOD_ID@` becomes the mod id), so two of our mods loaded together never carry the same class. Today: `ai/Phases`, `ai/Attempts` (`specs/mob-behavior.md`). Its unit tests (`gradle/shared-main/test/`) run in refmod's `test` task.
+- `gradle/shared-main/java/io/github/bubba8587/shared/` is copied into every mod's main source as `io.github.bubba8587.<modid>.shared` (`@MOD_ID@` becomes the mod id), so two of our mods loaded together never carry the same class. Today: `ai/Phases`, `ai/Attempts`, `ai/Travel` (`specs/mob-behavior.md`). Its unit tests (`gradle/shared-main/test/`) run in refmod's `test` task.
 - `gradle/shared-gametest/java/io/github/bubba8587/shared/test/` is compiled into every published mod's game test source set as is: `NamesGameTest`, `Report` and `MobTrace` (`specs/quality.md`, "Reports"), the 32x dev packs, and test isolation.
 - Unit tests: `mods/<mod>/src/test/java`, JUnit 5 through `fabric-loader-junit` (mixins applied, no server); they run in `build` and alone with `./gradlew :<mod>:test`.
 

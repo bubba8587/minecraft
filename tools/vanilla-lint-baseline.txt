@@ -1,7 +1,5 @@
 # tools/vanilla-lint.py --baseline: known hits per file and rule (count rule path). Lower it, never raise it.
-1 phases mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/bogged/BoggedLurk.java
 1 random-spot mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/bogged/BoggedLurk.java
-1 repath mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/bogged/BoggedLurk.java
 2 block-scan mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/camp/CampDungeon.java
 1 random-spot mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/camp/CampPatrolGoal.java
 1 player-filter mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/camp/CampPatrols.java
@@ -16,10 +14,6 @@
 1 phases mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/creeper/CreeperWatchGoal.java
 1 repath mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/creeper/CreeperWatchGoal.java
 1 player-filter mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/creeper/WatcherSpawning.java
-1 instant-turn mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/drowned/DrownedMind.java
-1 phases mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/drowned/DrownedMind.java
-1 repath mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/drowned/DrownedMind.java
-1 block-scan mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/drowned/LurkSpots.java
 1 random-spot mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/drowned/LurkSpots.java
 2 block-scan mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/enderman/CairnSite.java
 1 player-filter mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/enderman/CairnSites.java

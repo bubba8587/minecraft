@@ -59,7 +59,7 @@ abstract class DrownedMixin extends Zombie implements DrownedAccess {
 	public DrownedMind brm$mind() {
 		// Lazy: goals are registered inside Mob's constructor, before this class's fields are initialised.
 		if (brm$mind == null) {
-			brm$mind = new DrownedMind();
+			brm$mind = new DrownedMind((Drowned) (Object) this);
 		}
 		return brm$mind;
 	}
@@ -70,7 +70,7 @@ abstract class DrownedMixin extends Zombie implements DrownedAccess {
 			return;
 		}
 		brm$vanilla = true;
-		brm$mind().release((Drowned) (Object) this, false);
+		brm$mind().stop((Drowned) (Object) this);
 		// Vanilla's numbers (Zombie.createAttributes: health 20, armor 2, no knockback resistance, speed 0.23).
 		getAttribute(Attributes.MAX_HEALTH).setBaseValue(20.0);
 		getAttribute(Attributes.ARMOR).setBaseValue(2.0);

@@ -60,7 +60,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 |---|---|
 | any goal, mob mind or mob mixin, any mod | `../specs/mob-behavior.md`, `../specs/vanilla-subsystems.md`, the mob's spec below |
 | `gradle/`, `build.gradle`, `settings.gradle`, `mods/*/build.gradle` | `../specs/build.md`, `../specs/quality.md` |
-| `gradle/shared-main/` (Phases, Attempts) | `../specs/mob-behavior.md`, `../specs/build.md` "Shared code" |
+| `gradle/shared-main/` (Phases, Attempts, Travel) | `../specs/mob-behavior.md`, `../specs/build.md` "Shared code" |
 | `gradle/shared-gametest/` (Report, MobTrace, isolation, NamesGameTest) | `../specs/quality.md` "Reports", "Test isolation" |
 | `mods/*/src/gametest/`, `mods/*/src/test/` | `../specs/quality.md` |
 | `mods/bubbas_reworked_mobs/.../undead/`, `sense/`, `meter/`, `display/`, `loot/`, `grip/` | `../specs/undead/` |

@@ -45,7 +45,8 @@
 			"io.github.bubba8587.bubbas_reworked_mobs.test.PhasingGameTest"
 		],
 		"bubba-report-gametest": [
-			"io.github.bubba8587.bubbas_reworked_mobs.test.MobsReports"
+			"io.github.bubba8587.bubbas_reworked_mobs.test.MobsReports",
+			"io.github.bubba8587.bubbas_reworked_mobs.test.DrownedReports"
 		],
 		"fabric-client-gametest": [
 			"io.github.bubba8587.bubbas_reworked_mobs.test.BubbasReworkedMobsClientGameTest",

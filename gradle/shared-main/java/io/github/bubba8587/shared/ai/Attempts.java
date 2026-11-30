@@ -34,6 +34,14 @@ public final class Attempts<K> {
 		return true;
 	}
 
+	/** Gives up on target at once (a time limit ran out): skipped for forgetTicks, the failure count reset. */
+	public void giveUp(K target, long now) {
+		failures = 0;
+		if (target != null) {
+			givenUp.put(target, now + forgetTicks);
+		}
+	}
+
 	public void succeed() {
 		failures = 0;
 	}

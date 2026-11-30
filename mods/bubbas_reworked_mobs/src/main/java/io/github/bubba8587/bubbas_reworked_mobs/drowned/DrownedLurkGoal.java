@@ -21,7 +21,7 @@ public final class DrownedLurkGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		return DrownedAccess.mind(drowned).steering();
+		return !((DrownedAccess) drowned).brm$isVanilla() && DrownedAccess.mind(drowned).steering();
 	}
 
 	@Override

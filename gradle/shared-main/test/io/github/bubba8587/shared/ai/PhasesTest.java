@@ -83,4 +83,14 @@ class PhasesTest {
 		assertTrue(a.skipped("cover", 50));
 		assertFalse(a.skipped("cover", 102));
 	}
+
+	@Test
+	void giveUpSkipsAtOnce() {
+		Attempts<String> a = new Attempts<>(3, 100);
+		assertFalse(a.fail("spot", 0));
+		a.giveUp("spot", 10);
+		assertEquals(0, a.failures());
+		assertTrue(a.skipped("spot", 20));
+		assertFalse(a.skipped("spot", 111));
+	}
 }
