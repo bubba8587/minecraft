@@ -88,7 +88,12 @@ public final class GemValues {
 		return inst == null ? 0.0 : GemMobEffect.potency(inst.getAmplifier());
 	}
 
-	/** What the entity gets of this effect from gems. */
+	/** Gems' whole strength, armor or hit: for hooks that themselves keep the stronger of it and the vanilla effect's result. */
+	public static double whole(LivingEntity entity, String key) {
+		return Math.max(rawWorn(entity, key), hit(entity, key));
+	}
+
+	/** What the entity gets of this effect from gems, on top of the vanilla effect's share. */
 	public static double value(LivingEntity entity, String key) {
 		return Math.max(worn(entity, key), hit(entity, key));
 	}

@@ -45,15 +45,19 @@ Still open: if the items' chunk unloads while they hang in the ring and the beac
 
 `ScuttlerGolem.setDown` cleared the carried barrel even when the barrel block didn't appear (a drop-off at the build limit: the "air above" check passes but nothing can be placed there), so the barrel and everything in it were gone. It now keeps the barrel and waits, as it does when the spot is taken. Compiled, not tested.
 
-### B5. Best Slow Falling gem set falls faster with a Slow Falling potion (Infused Gems) — low, sure
+### B5. Best Slow Falling gem set falls faster with a Slow Falling potion (Infused Gems) — fixed and tested
+
+Fixed 2026-11-30 with its siblings (Dolphin's Grace swam at the potion's speed the same way; Hero of the Village, Night Vision and Conduit Power read the same reduced value): hooks where vanilla's effect sets the result outright compare the gems' whole strength (`GemValues.whole`). Test `GemVsPotionGameTest.aGemStrongerThanThePotionKeepsWinningWithItOn`. Original finding:
 
 Worn gems are reduced by the vanilla effect of the same kind ("the stronger applies"). A perfect Slow Falling set (strength 1.8) falls slower than the potion; drinking the potion on top makes the wearer fall at the potion's (faster) speed. `effect/WornEffects.gravity` uses `GemValues.value`, which subtracts the potion's share.
 
-### B6. Spectral arrows from a gem bow carry no gem hit (Infused Gems) — low, sure
+### B6. Spectral arrows from a gem bow carry no gem hit (Infused Gems) — fixed and tested
+
+Fixed 2026-11-30: the hit is attached where every arrow item meets its weapon (the `AbstractArrow` constructor with `firedFromWeapon`) and applied in `AbstractArrow.onHitEntity`. Test `GemEffectsGameTest.everyArrowFromAGemWeaponCarriesTheHit` (spectral from a bow, spectral and plain from a crossbow). Original finding:
 
 `mixin/ArrowItemMixin` hooks `ArrowItem.createArrow`; `SpectralArrowItem` overrides that method and makes its own arrow class, so nothing is attached. Tipped and plain arrows work.
 
-### B7. Ender gem armor teleported wearers who can't be hurt (Infused Gems) — fixed
+### B7. Ender gem armor teleported wearers who can't be hurt (Infused Gems) — fixed and tested (`TopEndGameTest.perfectEnderNeverBlinksTheUnhurtable`)
 
 The blink runs at the very start of `hurtServer`, before the game's own "can't be hurt" checks, so a creative player (or anything invulnerable) wearing Ender gems was still teleported by arrows. The blink now skips wearers the hit couldn't hurt (`mixin/LivingEntityMixin`). Compiled, not tested.
 
@@ -80,7 +84,9 @@ The player page says "about 1 apprentice cartographer in 5" sells a relic map sh
 
 If 1 in 5 is what the owner wants: give the shred trade its own chance (`merchant_predicate` random chance, as the master's map trade already has). If the real rate is fine: change the page and `specs/totems-artifacts/README.md`. The master's "1 in 8" figure is right.
 
-## Gem loss paths (answers an open question in `specs/effect-gems/README.md`)
+## Gem loss paths (answers an open question in `specs/effect-gems/README.md`) — fixed and tested
+
+Fixed 2026-11-30 on the owner's default (hand them back like the grindstone): anvil, crafting grid and crafter (`specs/effect-gems/stations.md`); test `SocketingGameTest.combiningGearNeverDestroysGems`. Original finding:
 
 The spec lists "how gems are lost, beyond popping out of broken gear" as open. From the code, gems are silently destroyed when:
 

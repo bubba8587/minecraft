@@ -10,6 +10,7 @@ import io.github.bubba8587.bubbas_infused_gems.effect.GemTotals;
 import io.github.bubba8587.bubbas_infused_gems.effect.WornEffects;
 import io.github.bubba8587.bubbas_infused_gems.gem.Gem;
 import io.github.bubba8587.bubbas_infused_gems.test.mixin.ArrowInvoker;
+import io.github.bubba8587.bubbas_infused_gems.test.mixin.LivingEntityInvoker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.ProblemReporter;
@@ -30,6 +31,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -98,6 +100,43 @@ public class GemVsPotionGameTest {
 			check(helper, !pig.hasEffect(MobEffects.HEALTH_BOOST), "potion still running");
 			close(boost(pig), 8 * S, 1e-6, helper, "the gem took over the tick the potion ended");
 		});
+	}
+
+	/** Gems past the potion (Slow Falling and Dolphin's Grace at 1.8) stay past it with the potion on. */
+	@GameTest
+	public void aGemStrongerThanThePotionKeepsWinningWithItOn(GameTestHelper helper) {
+		Mob pig = pig(helper);
+		LivingEntityInvoker moves = (LivingEntityInvoker) pig;
+		wear(pig, "slow_falling");
+		check(helper, WornEffects.of(pig).value("slow_falling") > 1.0, "not a set past the potion: " + WornEffects.of(pig).value("slow_falling"));
+		pig.setDeltaMovement(0.0, -0.1, 0.0);
+		double gems = moves.bubbas$effectiveGravity();
+		pig.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 600, 0));
+		pig.setDeltaMovement(0.0, -0.1, 0.0);
+		double both = moves.bubbas$effectiveGravity();
+		check(helper, gems < 0.01, "the best Slow Falling set falls no slower than the potion: gravity " + gems);
+		close(both, gems, 1e-9, helper, "Slow Falling potion on the best set: the set's slower fall");
+		pig.removeAllEffects();
+
+		wear(pig, "dolphins_grace");
+		double gemDrag = swimDrag(pig);
+		pig.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 600, 0));
+		double bothDrag = swimDrag(pig);
+		check(helper, gemDrag > 0.96, "the best Dolphin's Grace set keeps no more speed than the potion: drag " + gemDrag);
+		close(bothDrag, gemDrag, 1e-6, helper, "Dolphin's Grace potion on the best set: the set's drag");
+		strip(pig);
+		close(swimDrag(pig), 0.96, 1e-6, helper, "the potion alone: vanilla's drag");
+		pig.discard();
+		helper.succeed();
+	}
+
+	/** One step of vanilla's swimming from a known speed: the share of it kept. */
+	private static double swimDrag(Mob mob) {
+		mob.setDeltaMovement(0.5, 0.0, 0.0);
+		((LivingEntityInvoker) mob).bubbas$travelInWater(Vec3.ZERO, 0.0, false, mob.getY());
+		double kept = mob.getDeltaMovement().x / 0.5;
+		mob.setDeltaMovement(Vec3.ZERO);
+		return kept;
 	}
 
 	@GameTest

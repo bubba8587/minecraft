@@ -3,9 +3,11 @@
 	"package": "io.github.bubba8587.bubbas_infused_gems.test.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"AbstractArrowInvoker",
 		"ArrowInvoker",
 		"DispenserInvoker",
 		"FoodDataAccessor",
+		"LivingEntityInvoker",
 		"MobEquipmentInvoker",
 		"ProjectileAccessor",
 		"ProjectileProbe",
