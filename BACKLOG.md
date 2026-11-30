@@ -128,3 +128,25 @@ Left for next session:
   - Amethyst Golem: brighter front whites need an unshaded highlight layer (Java; textures alone top out at light grey on front faces); tuning wraps each note separately (owner may want the whole song shifted as one); it only sings standing on its jukebox; jukeboxes placed before the mod was installed aren't found until replaced (vanilla POI indexing).
   - Scuttler Golem: stations are a placeholder (barrel on sculk -> bare sculk; full or redstone triggers); owner is still designing "sculk-specific named setups". Hitbox kept under 1 block (legs overhang) so it passes 1-wide gaps; trip speed 5 ticks per block. Abdomen made bigger 2026-11-28; size could go 10-15 % up so the face reads from afar.
   - Stoker Golem: egg's eyes plus glowing window may read as a face with an open mouth; while carrying, the stack hides the door glow; chests only (not barrels).
+
+## Audit 2026-11-29 (reports: `docs/reports/audit-bugs-2026-11-29.md`, `audit-repo-hygiene-2026-11-29.md`, `audit-balance-and-performance-2026-11-29.md`)
+
+**First, before pushing:** 16 audit commits sit local on `develop`, compiled but never run. Run the Reworked Mobs, Totems & Artifacts, Infused Gems and World Tweaks suites (`-PmilestoneTests`; Totems with `-PwithMobs -PrerunGametests`) and the `webs`, `drowned` and `spiders` client parts, then push.
+
+Owner calls:
+- **Cartographer relic shreds:** really sold by 40-50 % of apprentice cartographers (about 30 % with Reworked Mobs), not 1 in 5. Keep and fix the page, or add a chance to the trade? (bugs report B9)
+- **Relic shreds in camp dungeon chests:** hall, hoard, tower and skull chests hold none; should they, and at what chance?
+- **Totem of the Beginning in a beacon** regrows ore by itself (balance report 1).
+- **Gems lost** in anvil combines and crafting-grid repairs; the Socketing Gems page says never. Hand them back, or change the page?
+- **"You" in player pages** (Totem of Seeking, Monster Camps, Creepers, Mining Curve) against the vault's "the player" rule: rewrite or leave?
+- **Store text:** World Tweaks' `MODRINTH.md` needs owner wording for Parasitic, deep-sea fortresses and golems; Extra Recipes' still says stone blasts to Quartz.
+
+Builder jobs:
+- Open bugs B1 (cairn trades hand back one item), B2 (Growth beacon covers one side), B5, B6 and the B8 list, including woken strays turning vanilla in powder snow.
+- Large Totem of the Beginning beacons mostly don't work (balance report 2).
+- Test fingerprint misses the other mod's code on `-Pwith*` runs (hygiene 6.1).
+- Trim the core suites (World Tweaks 18, Totems 19, Reworked Mobs 21) to one smoke test per mechanic.
+- Tests for the audit's fixes (objectives in hygiene 9.1).
+- Test world stations for the newer content (list in hygiene 9.2); `recipe-unlocks.py --check` in CI; `install-to-modrinth.ps1` items (hygiene 6.3).
+- `CHANGELOG.md` and `MODRINTH.md` for Infused Gems, Reworked Mobs and Totems & Artifacts before their release.
+- Comments that aren't labels (hygiene 1), mostly Reworked Mobs.
