@@ -263,6 +263,73 @@ public class GravesGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * A crypt yard cut by chunk borders builds block for block and chest for chest the same as the same yard built in one
+	 * go, whichever chunks hold its chests (each wealth, two seeds): every chunk makes the same random choices.
+	 */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 20)
+	public void cryptYardIsTheSameAcrossChunkBorders(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos gate = helper.absolutePos(new BlockPos(16, 7, 1));
+		int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, gate.getX(), gate.getZ()) - 1;
+		BlockPos origin = new BlockPos(gate.getX() - 15 / 2, ground, gate.getZ());
+		List<String> differences = new java.util.ArrayList<>();
+		for (YardKinds.Wealth wealth : YardKinds.Wealth.values()) {
+			for (long seed : new long[] {31L, 7177L}) {
+				CryptYardPiece piece = new CryptYardPiece(seed, origin, 15, 13, true, io.github.bubba8587.bubbas_reworked_mobs.grave.YardTrees.forBiome(level.getBiome(origin)),
+						YardKinds.State.OVERGROWN, wealth, YardKinds.Climate.of(level.getBiome(origin)));
+				BoundingBox box = piece.getBoundingBox();
+				BoundingBox chunks = new BoundingBox(box.minX() & ~15, Math.max(level.getMinY(), box.minY() - 4), box.minZ() & ~15, box.maxX() | 15,
+						Math.min(level.getMaxY(), box.maxY() + 48), box.maxZ() | 15);
+				java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> before = snapshot(level, chunks, false).states();
+				io.github.bubba8587.bubbas_reworked_mobs.worldgen.ClippedBuild.buildNow(level, piece, gate);
+				Snapshot split = snapshot(level, chunks, true);
+				restore(level, before);
+				piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), chunks,
+						new net.minecraft.world.level.ChunkPos(gate.getX() >> 4, gate.getZ() >> 4), gate);
+				Snapshot whole = snapshot(level, chunks, true);
+				restore(level, before);
+				helper.assertTrue(split.tags().size() > 0, "no block entities in the built yard");
+				for (BlockPos pos : before.keySet()) {
+					if (split.states().get(pos) != whole.states().get(pos) && differences.size() < 8) {
+						differences.add(wealth + "/" + seed + " " + pos.toShortString() + " " + split.states().get(pos) + " vs " + whole.states().get(pos));
+					}
+				}
+				for (var e : whole.tags().entrySet()) {
+					if (!e.getValue().equals(split.tags().get(e.getKey())) && differences.size() < 8) {
+						differences.add(wealth + "/" + seed + " " + e.getKey().toShortString() + " block entity " + split.tags().get(e.getKey()) + " vs " + e.getValue());
+					}
+				}
+			}
+		}
+		helper.assertTrue(differences.isEmpty(), "built across chunk borders vs in one go: " + differences);
+		helper.succeed();
+	}
+
+	private record Snapshot(java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> states, java.util.Map<BlockPos, CompoundTag> tags) {
+	}
+
+	private static Snapshot snapshot(ServerLevel level, BoundingBox box, boolean blockEntities) {
+		java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> states = new java.util.HashMap<>();
+		java.util.Map<BlockPos, CompoundTag> tags = new java.util.HashMap<>();
+		for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+			BlockPos at = pos.immutable();
+			states.put(at, level.getBlockState(at));
+			if (blockEntities && level.getBlockEntity(at) instanceof BlockEntity be) {
+				tags.put(at, be.saveWithoutMetadata(level.registryAccess()));
+			}
+		}
+		return new Snapshot(states, tags);
+	}
+
+	private static void restore(ServerLevel level, java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> states) {
+		for (var e : states.entrySet()) {
+			if (level.getBlockState(e.getKey()) != e.getValue()) {
+				level.setBlock(e.getKey(), e.getValue(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			}
+		}
+	}
+
 	private static CryptYardPiece piece(ServerLevel level, BlockPos gate, long seed, YardKinds.Wealth wealth) {
 		return new CryptYardPiece(seed, gate, 15, 13, true, io.github.bubba8587.bubbas_reworked_mobs.grave.YardTrees.forBiome(level.getBiome(gate)),
 				YardKinds.State.OVERGROWN, wealth, YardKinds.Climate.TEMPERATE);

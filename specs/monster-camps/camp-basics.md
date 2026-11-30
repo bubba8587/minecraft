@@ -22,7 +22,7 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 
 - **Roster:** appears when a player comes within **48 blocks**, day or night (owner, 2026-11-24); by day it appears in the shade. Trigger tests still run in the `camp_night` test environment.
   - Archers (skeleton, stray, bogged) man the towers first; the rest stand round the fire (by day, in the shade).
-  - Camp monsters stay at their camp (a home radius) and never despawn. Zombie camps have no babies.
+  - Camp monsters stay at their camp (a home radius) and never despawn. Zombie camps have no babies or chicken jockeys: members are set up with vanilla's zombie spawn data saying so (`CampRoster.finalizeGrownOnFoot`, shared with patrols), so no chicken is made or taken.
   - Armour is vanilla's own spawn roll only (owner: roughly vanilla frequency; `Mob.populateDefaultEquipmentSlots`, at most 15 % times the regional difficulty multiplier, helmet first). No extra helmet roll, so most members burn by day. Some zombies and husks (40 %) carry stone swords or axes.
   - **Leash (owner):** a camp mob more than `CampTuning.LEASH_RANGE` (32) blocks from its home spot drops its target and walks home, ignoring players until back inside its home radius. Hit on the way it turns and fights, then walks on; one that can't get home gives up for 30 s where it stands and tries again ([camp member minds](minds.md)). Not saved, so a reload lets it chase again.
 - **Leader (owner):** one per camp, the same mob type, **slightly larger, tougher, better gear**, and **no banner**.

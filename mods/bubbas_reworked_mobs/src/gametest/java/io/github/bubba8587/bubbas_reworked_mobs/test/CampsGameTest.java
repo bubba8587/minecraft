@@ -486,6 +486,34 @@ public class CampsGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * Camp and patrol members come grown and on foot: 1000 zombies set up as members beside a chicken are never babies or
+	 * chicken jockeys, and no chicken is added, ridden or taken.
+	 */
+	@GameTest(maxTicks = 5)
+	public void membersAreGrownAndOnFoot(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		TestFloors.stone(helper);
+		net.minecraft.world.entity.animal.chicken.Chicken chicken = helper.spawn(net.minecraft.world.entity.EntityTypes.CHICKEN, new BlockPos(4, 1, 3));
+		BlockPos at = helper.absolutePos(new BlockPos(3, 1, 3));
+		for (int i = 0; i < 1000; i++) {
+			net.minecraft.world.entity.monster.zombie.Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level,
+					net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+			zombie.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+			CampRoster.finalizeGrownOnFoot(level, zombie, at,
+					i % 2 == 0 ? net.minecraft.world.entity.EntitySpawnReason.STRUCTURE : net.minecraft.world.entity.EntitySpawnReason.PATROL);
+			helper.assertTrue(!zombie.isBaby(), "a camp member came as a baby");
+			helper.assertTrue(!zombie.isPassenger(), "a camp member came riding " + zombie.getVehicle());
+			zombie.discard();
+		}
+		List<net.minecraft.world.entity.animal.chicken.Chicken> chickens = level.getEntitiesOfClass(net.minecraft.world.entity.animal.chicken.Chicken.class,
+				new net.minecraft.world.phys.AABB(at).inflate(3.0));
+		helper.assertTrue(chickens.size() == 1 && chickens.getFirst() == chicken, "chickens about: " + chickens.size());
+		helper.assertTrue(!chicken.isVehicle() && !chicken.isChickenJockey(), "the chicken was taken as a mount");
+		chicken.discard();
+		helper.succeed();
+	}
+
 	/** Rare pathways in camp chests: skull chests hold a music disc about 8 %, Nether outpost rooms a netherite upgrade template about 15 %. */
 	@GameTest(maxTicks = 5)
 	public void campChestsHoldRareItemsAtStatedOdds(GameTestHelper helper) {

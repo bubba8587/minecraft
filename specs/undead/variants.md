@@ -96,7 +96,7 @@ Every state but IDLE also ends (to IDLE) when it is riding something, and when a
 ## Code
 
 - `UndeadVariant` has HUSK, STRAY and DROWNED (block, item, woken entity each). `isSkeleton()` = SKELETON or STRAY (bows, robbing weapon choice in crypt gear).
-- `WokenHusk extends WokenZombie` (no sun sensitivity, husk sounds, Hunger on bare-handed hit); `WokenStray extends WokenSkeleton` (stray sounds, Slowness arrows).
+- `WokenHusk extends WokenZombie` (no sun sensitivity, husk sounds, Hunger on bare-handed hit); `WokenStray extends WokenSkeleton` (stray sounds, Slowness arrows). Built on the skeleton class, they would freeze into vanilla strays in powder snow: `mixin/SkeletonFreezeMixin` turns vanilla's freeze off for the woken stray and points a woken skeleton's freeze at the woken stray type (specs/undead/tuning.md).
 - Client: `WokenZombieRenderer(context, texture)` and `WokenSkeletonRenderer.stray(context)` (stray body/armor layers + `SkeletonClothingLayer`); `SleeperRenderer` has HUSK/STRAY posed models.
 - Tags: woken husk/stray are in `#woken_undead`, `#grabs_loot`, `#zombies`/`#skeletons`. `#burn_in_daylight` lists skeleton, zombie, stray explicitly (not the whole woken tag), so husks don't burn.
 - Breakout: `undead/sleeper/SleeperBreakout`. `breakOut` runs in `SleeperWaking.wake` before the mob is added; `crack` runs in `SleeperBlockEntity.scheduleWake` for strays and raises the delay to at least `STRAY_CRACK_TICKS`.
@@ -109,7 +109,7 @@ Every state but IDLE also ends (to IDLE) when it is riding something, and when a
 
 ## Tests
 
-- `UndeadVariantsGameTest`: `huskBurstsOutOfSandAndBlinds` (core), `strayCracksItsIceBeforeBreakingFree` (still frozen 20 ticks in, free by 40), `boggedLurksWhileWatchedAndAmbushesAnAvertedBack` (milestone), `boggedGivesUpASpotItCantReach` (milestone: sent to a pool walled in by glass with a survival player standing by, it gives the spot up within its travel limit for can't-get-there and doesn't go back to it).
+- `UndeadVariantsGameTest`: `huskBurstsOutOfSandAndBlinds` (core), `strayCracksItsIceBeforeBreakingFree` (still frozen 20 ticks in, free by 40), `wokenStrayInPowderSnowStaysAWokenStray` (160 ticks in a powder snow shaft: still ours, not shaking, no vanilla stray), `wokenSkeletonFreezesIntoAWokenStray` (vanilla's conversion started early ends in a woken stray), `boggedLurksWhileWatchedAndAmbushesAnAvertedBack` (milestone), `boggedGivesUpASpotItCantReach` (milestone: sent to a pool walled in by glass with a survival player standing by, it gives the spot up within its travel limit for can't-get-there and doesn't go back to it).
 - Objectives without a test yet: hit on its way to a spot, it ambushes; pushed off its spot, it walks back; a spot filled in, it finds another.
 - The `GravesGameTest` yard core test expects the yard climate's resting kind.
 - Client part `variants` (`VariantsClientGameTest`), screenshots: `variants-sleepers` (husk and stray sleepers sitting and lying), `variants-buried` (sand over a husk, clear ice over a stray), `variants-husk-burst` (sand cloud, husk rising out of its trench), `variants-stray-crack` (ice shards, still frozen), `variants-stray-free` (ice shattered, stray standing), `variants-woken` (woken husk and stray, the stray's ragged clothes showing), `variants-bogged` (one bogged crouched under a reedy pool's surface, one standing on the bank).

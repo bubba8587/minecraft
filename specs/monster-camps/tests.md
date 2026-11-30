@@ -36,6 +36,7 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
   - `exposedCampMobsSeekShade`: at noon the roster appears in shade; a bare-headed camp zombie put in the sun walks into shade;
   - `campMobsChaseIntoTheSun` (`camp_noon`): in a shelter open on one side, a camp zombie and skeleton have the camp sun goals once and no vanilla ones; idle, their path to a sunlit spot 11 out has no sunlit nodes; targeting a player there, the skeleton's path reaches the sun and the zombie walks out; target gone, the skeleton's path stops at the shade again. Objective, no test yet: a burning camp skeleton running for shade stops and fights the moment it gets a target;
   - `outpostWithoutBannersSpawnsNoPillagers`: a registered outpost box; banner gone → disarmed and `getMobsAt` has no pillagers; banner back → armed;
+  - `membersAreGrownAndOnFoot`: 1000 zombies set up as camp and patrol members beside a chicken are never babies or jockeys; the chicken is not ridden, and no chicken is added;
   - `everyCampBlockIsSupported` (each kind): every built block passes `canSurvive` (nothing pops off on a block update), and no block in an overworld camp gives off light;
   - plus the objectives above (`campPiecesNeverOverlap`, `campKindFollowsTheBiome`, the big-piece walks, `campFencesEndCleanly`, the outpost tests).
   - Shared with crypt yards: `GravesGameTest.everyYardBlockIsSupported` (each wealth); the noble sarcophagus lid is an upper slab, so its candle stands.

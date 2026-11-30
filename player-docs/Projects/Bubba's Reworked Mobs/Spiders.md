@@ -33,7 +33,7 @@
 
 - Its grip works like a [[Drowned|drowned]]'s, but is much harder to break: it takes several solid hits with an axe, and more with a sword.
 - Killing the spider works too.
-- A player who breaks free on the way up falls, so the skill is in breaking loose and surviving the drop.
+- A player who breaks free on the way up is shoved off the thread and falls, so the skill is in breaking loose and surviving the drop.
 - Spiders can drop on animals and carry them up too.
 
 ## Cocoons

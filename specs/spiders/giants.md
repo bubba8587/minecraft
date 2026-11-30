@@ -63,7 +63,9 @@ Part of the [Reworked Mobs: spiders spec](README.md).
   - `livestockLuresItOffAPlayer`: hunting a player, it switches to a pig close by (or snatches it).
   - `hurtCallsLittleSpiders`: 2, then 0 during the cooldown; small and weak.
   - `websSlowAndCut`: touching a strand slows; 3 hits cut it; shears give 2 string at the player.
+  - `letGoShoveReachesTheHeldPlayer`: letting go with a recoil shoves a held player up 0.3 with `syncVelocity` set (the player's own game moves them).
 - **Client part `webs` (`-PclientTests=webs`):**
+  - Checked: a survival player walking 18 blocks through a web strung across a lane between two stone posts takes at least 20 ticks longer than in the open lane beside it (85 ticks open, 130 through the web on 2026-11-30; the web slows on the player's own game; prints `[web-walk]`).
   - Scenes: a five-trunk spruce clearing with three giant webs (close, far, under the canopy, at an angle, torn) and a dark cave nest (torchlight, night vision, close), at 16x and 32x.
   - All screenshots looked at. The owner saw trees close, trees far and the torch-lit cave.
 - **Milestone:** `giantsSpawnOnlyInTheirForests`, `spinningStopsAtTheAreaCap`, `fireBurnsAWeb`, `aBrokenGripDropsTheAnimal`, `websTearWithAge` (the objectives of this part, each a test now; [the giant's mind](#reports-and-tests) has the rest).
