@@ -69,14 +69,15 @@ abstract class CampMemberMixin implements CampPosts.Holder, CampMemberMind.Holde
 	@Inject(method = "isWithinHome(Lnet/minecraft/core/BlockPos;)Z", at = @At("HEAD"), cancellable = true)
 	private void brm$postAreaPos(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
 		if (brm$area != null && hasHome()) {
-			cir.setReturnValue(brm$area.sees(pos));
+			cir.setReturnValue(brm$mind != null && brm$mind.holding() ? brm$area.walks(pos) : brm$area.sees(pos));
 		}
 	}
 
 	@Inject(method = "isWithinHome(Lnet/minecraft/world/phys/Vec3;)Z", at = @At("HEAD"), cancellable = true)
 	private void brm$postAreaVec(Vec3 pos, CallbackInfoReturnable<Boolean> cir) {
 		if (brm$area != null && hasHome()) {
-			cir.setReturnValue(brm$area.sees(BlockPos.containing(pos)));
+			BlockPos at = BlockPos.containing(pos);
+			cir.setReturnValue(brm$mind != null && brm$mind.holding() ? brm$area.walks(at) : brm$area.sees(at));
 		}
 	}
 

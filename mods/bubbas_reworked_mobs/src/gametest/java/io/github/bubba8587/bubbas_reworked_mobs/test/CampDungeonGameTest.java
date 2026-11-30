@@ -658,11 +658,11 @@ public class CampDungeonGameTest {
 	}
 
 	/**
-	 * Guards: a floor-1 guard targets a player down on floor 3 and keeps them; a floor-2 guard drops a player up in
-	 * room 1 and its path toward them never climbs above its doorway; the leader keeps a player in its hall and drops
-	 * one in the room above. No floor guard's path toward the surface leaves its own floor.
+	 * Guards: a floor-1 guard targets a player down on floor 3 and keeps them; a floor-2 guard and the leader keep a
+	 * player up in room 1 only while room 1 is within the chase leash of their floor, and let go past it; a guard that
+	 * lets go walks back and won't take the chase up again during its hold.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep", structure = DEEP, skyAccess = true, maxTicks = 120)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep", structure = DEEP, skyAccess = true, maxTicks = 160)
 	public void guardsDefendTheirFloor(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		resetDeep(helper);
@@ -687,47 +687,55 @@ public class CampDungeonGameTest {
 		var player = TestPlayers.survival(helper);
 		BlockPos hall = site.floors().get(2).spot();
 		BlockPos room1 = site.floors().get(0).spot();
+		BlockPos fire = piece.fireSide();
 		CampPosts.Area a1 = ((CampPosts.Holder) guard1).brm$area();
 		CampPosts.Area a2 = ((CampPosts.Holder) guard2).brm$area();
 		CampPosts.Area al = ((CampPosts.Holder) leader).brm$area();
 		helper.assertTrue(a1 != null && a2 != null && al != null, "posted guards carry their areas");
-		helper.assertTrue(guard1.isWithinHome(hall) && !guard2.isWithinHome(room1) && leader.isWithinHome(hall) && !leader.isWithinHome(site.floors().get(1).spot()),
-				"homes: floor 1 reaches the hall, floor 2 not room 1, the leader its hall only");
-		// a floor-2 guard's path to room 1 stops at its own doorway
-		var path = guard2.getNavigation().createPath(room1, 0);
-		int doorY = site.floors().get(1).room().minY();
-		if (path != null) {
-			for (int i = 0; i < path.getNodeCount(); i++) {
-				helper.assertTrue(path.getNodePos(i).getY() <= doorY + 1, "a floor-2 guard never climbs past its doorway: node " + path.getNodePos(i).toShortString()
-						+ " floor " + doorY);
+		for (Mob mob : List.of(guard1, guard2, leader)) {
+			CampPosts.Area a = ((CampPosts.Holder) mob).brm$area();
+			for (BlockPos pos : List.of(hall, room1, fire)) {
+				helper.assertTrue(mob.isWithinHome(pos) == (a.pastWalk(pos) <= CampTuning.CHASE_LEASH),
+						"home is the chase leash: floor " + a.floor + " at " + pos.subtract(piece.centre()).toShortString() + " is " + a.pastWalk(pos) + " past");
 			}
 		}
+		helper.assertTrue(guard1.isWithinHome(hall) && !leader.isWithinHome(fire), "floor 1 reaches the hall; the leader never reaches the fire");
 		Mob g1 = guard1;
 		Mob g2 = guard2;
 		Mob l = leader;
+		boolean g2Reaches = a2.pastWalk(room1) <= CampTuning.CHASE_LEASH;
+		boolean lReaches = al.pastWalk(room1) <= CampTuning.CHASE_LEASH;
 		// the player down in the hall: floor 1 keeps them, the leader too
 		player.snapTo(hall.getX() + 0.5, hall.getY(), hall.getZ() + 0.5, 0.0F, 0.0F);
 		g1.setTarget(player);
-		g2.setTarget(player);
 		l.setTarget(player);
 		helper.runAfterDelay(25, () -> {
 			helper.assertTrue(g1.getTarget() == player && l.getTarget() == player, "a floor-1 guard and the leader keep a player in the hall");
-			// up in room 1: floor 2 and the leader drop them, floor 1 keeps them
+			// up in room 1: each keeps them only within its leash
 			player.snapTo(room1.getX() + 0.5, room1.getY(), room1.getZ() + 0.5, 0.0F, 0.0F);
+			g1.setTarget(player);
 			g2.setTarget(player);
 			l.setTarget(player);
-			g1.setTarget(player);
 			helper.runAfterDelay(25, () -> {
-				helper.assertTrue(g2.getTarget() == null, "a floor-2 guard drops a player up in room 1");
-				helper.assertTrue(l.getTarget() == null, "the leader drops a player out of its hall");
 				helper.assertTrue(g1.getTarget() == player, "a floor-1 guard keeps a player in its room");
-				helper.assertTrue(site.floors().get(1).room().inflatedBy(1).isInside(g2.blockPosition())
-						|| site.floors().get(2).room().inflatedBy(1).isInside(g2.blockPosition()) || inTunnel(site, 3, g2.blockPosition()),
-						"the floor-2 guard stays on its floor or below: " + g2.blockPosition().toShortString());
-				TestPlayers.remove(helper, player);
-				roster.forEach(Entity::discard);
-				resetDeep(helper);
-				helper.succeed();
+				helper.assertTrue((g2.getTarget() == player) == g2Reaches, "a floor-2 guard keeps a player in room 1 only within its leash (" + g2Reaches + ")");
+				helper.assertTrue((l.getTarget() == player) == lReaches, "the leader keeps a player in room 1 only within its leash (" + lReaches + ")");
+				// out by the fire, past every guard's leash below floor 1: they let go and walk back, and hold
+				player.snapTo(fire.getX() + 0.5, fire.getY(), fire.getZ() + 0.5, 0.0F, 0.0F);
+				helper.runAfterDelay(25, () -> {
+					for (Mob mob : List.of(g2, l)) {
+						CampPosts.Area a = ((CampPosts.Holder) mob).brm$area();
+						if (a.pastWalk(fire) > CampTuning.CHASE_LEASH) {
+							helper.assertTrue(mob.getTarget() == null, "floor " + a.floor + " lets go of a player past its leash");
+							helper.assertTrue(a.pastWalk(mob.blockPosition()) <= CampTuning.CHASE_LEASH + 2,
+									"floor " + a.floor + " stays within its leash: " + a.pastWalk(mob.blockPosition()));
+						}
+					}
+					TestPlayers.remove(helper, player);
+					roster.forEach(Entity::discard);
+					resetDeep(helper);
+					helper.succeed();
+				});
 			});
 		});
 	}
@@ -735,8 +743,8 @@ public class CampDungeonGameTest {
 	/**
 	 * Posts hold, at night and at noon, while a (damage-proof) player walks the camp: the hall, the hall's stairs above
 	 * its landing, room 2, room 1, the top of the surface tunnel and the fire's side, 60 ticks each. Sampled every 10
-	 * ticks: the leader never leaves its hall (its doorway allowed), no floor guard stands higher than a step above its
-	 * own floor, and none stands under open sky.
+	 * ticks: no floor guard or leader stands more than the chase leash past its floor's walk area, and some guard does
+	 * follow the player up past its floor (the chase).
 	 */
 	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep", structure = DEEP, skyAccess = true, maxTicks = 440)
 	public void postsHoldAtNight(GameTestHelper helper) {
@@ -762,9 +770,9 @@ public class CampDungeonGameTest {
 		List<BoundingBox> surfaceTunnel = floors.get(0).tunnel();
 		List<BlockPos> stops = List.of(floors.get(2).spot(), standOn(hallTunnel.get(3)), floors.get(1).spot(), floors.get(0).spot(),
 				standOn(surfaceTunnel.get(surfaceTunnel.size() - 2)), piece.fireSide());
-		BoundingBox hall = floors.get(2).room().inflatedBy(1);
 		List<String> faults = new ArrayList<>();
 		Set<Mob> faulted = new java.util.HashSet<>();
+		boolean[] chased = {false};
 		for (int t = 0; t < stops.size() * 60; t += 10) {
 			int tick = t;
 			helper.runAfterDelay(t + 1, () -> {
@@ -779,15 +787,13 @@ public class CampDungeonGameTest {
 					}
 					BlockPos at = mob.blockPosition();
 					String where = " at tick " + tick + ", " + at.subtract(piece.centre()).toShortString() + " from the fire (player at stop " + tick / 60 + ")";
-					if (CampRoster.isLeader(mob) && !hall.isInside(at)) {
-						faults.add("the leader left its hall" + where);
+					CampPosts.Area area = CampPosts.area(site, post);
+					double past = area.pastWalk(at);
+					if (past > CampTuning.CHASE_LEASH + 2) {
+						faults.add((CampRoster.isLeader(mob) ? "the leader" : "a floor-" + post + " guard") + " " + (int) past + " blocks past its floor" + where);
 						faulted.add(mob);
-					} else if (at.getY() > floors.get(post - 1).room().minY() + 1) {
-						faults.add("a floor-" + post + " guard climbed above its floor" + where);
-						faulted.add(mob);
-					} else if (at.getY() >= level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ())) {
-						faults.add("a floor-" + post + " guard under open sky" + where);
-						faulted.add(mob);
+					} else if (past >= 2) {
+						chased[0] = true;
 					}
 				}
 			});
@@ -797,6 +803,7 @@ public class CampDungeonGameTest {
 			roster.forEach(Entity::discard);
 			resetDeep(helper);
 			helper.assertTrue(faults.isEmpty(), faults.size() + " faults: " + faults.subList(0, Math.min(5, faults.size())));
+			helper.assertTrue(chased[0], "no guard followed the player up past its floor");
 			helper.succeed();
 		});
 	}

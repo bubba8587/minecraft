@@ -15,8 +15,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Camp members' posts (specs/monster-camps/dungeons.md "Camps become mini dungeons"): a member is posted to the surface or to
  * one floor. Its walk area is its room, everything below and the tunnels between (surface members: the clearing and
- * every floor); its sight area adds its own up tunnel. The mob's vanilla home answers with these areas
- * (mixin/CampMemberMixin), and a floor guard's path treats its own up tunnel as blocked.
+ * every floor). A floor guard's or leader's sight area is everything within the chase leash of its walk area. The mob's
+ * vanilla home answers with these areas (mixin/CampMemberMixin).
  */
 public final class CampPosts {
 	private CampPosts() {
@@ -34,7 +34,6 @@ public final class CampPosts {
 		public final int floor;
 		final List<BoundingBox> walk;
 		final List<BoundingBox> sight;
-		final List<BoundingBox> upTunnel;
 		final @Nullable BlockPos sphere;
 		final int sphereRadius;
 		public final BlockPos spot;
@@ -42,11 +41,10 @@ public final class CampPosts {
 		public final BlockPos home;
 		public final int homeRadius;
 
-		Area(int floor, List<BoundingBox> walk, List<BoundingBox> sight, List<BoundingBox> upTunnel, @Nullable BlockPos sphere, int sphereRadius, BlockPos spot) {
+		Area(int floor, List<BoundingBox> walk, List<BoundingBox> sight, @Nullable BlockPos sphere, int sphereRadius, BlockPos spot) {
 			this.floor = floor;
 			this.walk = List.copyOf(walk);
 			this.sight = List.copyOf(sight);
-			this.upTunnel = List.copyOf(upTunnel);
 			this.sphere = sphere;
 			this.sphereRadius = sphereRadius;
 			this.spot = spot;
@@ -75,26 +73,25 @@ public final class CampPosts {
 			return inSphere(pos) || in(walk, pos);
 		}
 
-		/** Inside the sight area. */
+		/** Inside the sight area: the surface members' sphere, or within the chase leash of a floor's walk area. */
 		public boolean sees(BlockPos pos) {
-			return inSphere(pos) || in(sight, pos);
+			if (inSphere(pos) || in(sight, pos)) {
+				return true;
+			}
+			return floor >= 1 && pastWalk(pos) <= CampTuning.CHASE_LEASH;
 		}
 
-		/** A cell of its own up tunnel its paths treat as blocked: any above its feet, and the doorway from outside the tunnel. */
-		public boolean blocksClimb(int x, int y, int z, BlockPos feet) {
-			if (y < feet.getY() || upTunnel.isEmpty() || !in(upTunnel, x, y, z)) {
-				return false;
+		/** Straight-line blocks from the walk area (0 inside it). */
+		public double pastWalk(BlockPos pos) {
+			double best = Double.MAX_VALUE;
+			for (int i = 0; i < walk.size(); i++) {
+				BoundingBox b = walk.get(i);
+				double dx = Math.max(0, Math.max(b.minX() - pos.getX(), pos.getX() - b.maxX()));
+				double dy = Math.max(0, Math.max(b.minY() - pos.getY(), pos.getY() - b.maxY()));
+				double dz = Math.max(0, Math.max(b.minZ() - pos.getZ(), pos.getZ() - b.maxZ()));
+				best = Math.min(best, Math.sqrt(dx * dx + dy * dy + dz * dz));
 			}
-			return y > feet.getY() || !in(upTunnel, feet.getX(), feet.getY(), feet.getZ());
-		}
-
-		private static boolean in(List<BoundingBox> boxes, int x, int y, int z) {
-			for (int i = 0; i < boxes.size(); i++) {
-				if (boxes.get(i).isInside(x, y, z)) {
-					return true;
-				}
-			}
-			return false;
+			return best;
 		}
 
 		private static boolean in(List<BoundingBox> boxes, BlockPos pos) {
@@ -131,13 +128,9 @@ public final class CampPosts {
 			}
 		}
 		List<BoundingBox> sight = new ArrayList<>(walk);
-		List<BoundingBox> up = floor >= 1 ? floors.get(floor - 1).tunnel() : List.of();
-		if (floor >= 1) {
-			sight.addAll(up);
-		}
 		BlockPos spot = floor >= 1 ? floors.get(floor - 1).spot() : site.centre.above();
 		int radius = site.size == null ? 8 : site.size.radius + 2;
-		return new Area(floor, walk, sight, up, floor == 0 ? site.centre : null, radius, spot);
+		return new Area(floor, walk, sight, floor == 0 ? site.centre : null, radius, spot);
 	}
 
 	/** A member's post from its tags: 0 the surface, n a floor; -1 when it has none (lookouts, older camps). */

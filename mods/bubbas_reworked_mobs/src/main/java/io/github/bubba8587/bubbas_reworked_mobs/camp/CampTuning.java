@@ -87,6 +87,10 @@ public final class CampTuning {
 	public static final int FIGHT_BACK_TICKS = 200;
 	/** An attacker out of sight this long is let go (vanilla TargetGoal 60). */
 	public static final int FIGHT_BACK_UNSEEN = 60;
+	/** Floor guards and the leader chase this far past their floor's walk area (blocks), then let go and walk back. */
+	public static final double CHASE_LEASH = 10.0;
+	/** After letting go at the leash, a guard won't take up the chase again for this long unless hit within it (ticks). */
+	public static final int LET_GO_HOLD_TICKS = 200;
 	/** A floor guard hit from beyond its floor looks at the attacker this long (ticks). */
 	public static final int GLARE_TICKS = 20;
 	/** Players are checked for nearby camps this often (ticks). */

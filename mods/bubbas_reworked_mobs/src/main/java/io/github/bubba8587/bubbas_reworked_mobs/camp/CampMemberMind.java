@@ -41,6 +41,7 @@ public final class CampMemberMind {
 	private int unseen;
 	private int repath;
 	private double best;
+	private int holdUntil;
 
 	public CampMemberMind(Mob mob) {
 		this.mob = mob;
@@ -68,6 +69,11 @@ public final class CampMemberMind {
 		return this.phases.settling();
 	}
 
+	/** Let go at the chase leash a moment ago: its home is just its walk area until the hold ends. */
+	public boolean holding() {
+		return this.mob.tickCount < this.holdUntil;
+	}
+
 	/** Once per mob tick; {@code area} is the member's post (null: an old single-room camp or an outpost). */
 	public void tick(ServerLevel level, CampPosts.@Nullable Area area) {
 		CampPosts.Area guard = area != null && area.floor >= 1 ? area : null;
@@ -78,8 +84,12 @@ public final class CampMemberMind {
 		}
 		if (guard != null && this.mob.tickCount % 10 == 0) {
 			LivingEntity target = this.mob.getTarget();
-			if (target != null && !guard.sees(target.blockPosition())) {
+			if (target != null && (!guard.sees(target.blockPosition()) || !guard.sees(this.mob.blockPosition()))) {
 				this.clearTarget();
+				if (!guard.walks(this.mob.blockPosition())) {
+					this.holdUntil = this.mob.tickCount + CampTuning.LET_GO_HOLD_TICKS;
+					this.go(State.WALKING_HOME, "let go past its leash");
+				}
 			}
 		}
 		if (io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.mover(this.mob, 0) != null) {
@@ -212,6 +222,11 @@ public final class CampMemberMind {
 			return false;
 		}
 		if (guard != null) {
+			if (this.holding() && guard.sees(hit.blockPosition()) && guard.sees(this.mob.blockPosition())) {
+				this.holdUntil = 0;
+				this.mob.setTarget(hit);
+				return false;
+			}
 			this.glare = hit;
 			this.glareTicks = CampTuning.GLARE_TICKS;
 			return false;

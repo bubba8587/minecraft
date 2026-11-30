@@ -6,7 +6,7 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 Owner playtest: camps were too easy to clear, especially by day: the whole roster was underground, the banners were up top, and a player could block the stairs and take the banners. Every overworld camp has two or three underground floors with a banner and a chest each, guards per floor and the leader in the bottom hall. Design (art direction, worked examples, loot expected values): `docs/research/camp-dungeon-design-2026-11-29.md`. Marked **(owner)**, **(designer)** or **(builder)**.
 
 - **Sun AI** ([shade](shade.md)): camp mobs avoid the sun only when they aren't fighting.
-- **Floor guards (owner, 2026-11-29):** guard their own floor and may always follow the player down to lower floors, never up past their own floor (they turn back at the tunnel going up). Only surface members chase out into the open, so the sun can't be used to burn the guards by day.
+- **Floor guards (owner, 2026-11-29):** guard their own floor and may always follow the player down to lower floors, and chase a player up or out to `CHASE_LEASH` (10) blocks past their floor's walk area, straight-line, then let go and walk back (owner, 2026-11-30: stopping dead at the foot of the stairs didn't feel good in play). No extra sun behaviour: a guard that chases into daylight burns like any zombie (owner: no smarter than vanilla). With the deep camp's spacing, a floor-2 guard reaches room 1 (9.8 blocks), a floor-1 guard reaches the fire (3.2), the leader stops short of room 2 (11.2).
 - **Patrols unchanged (owner, 2026-11-29). Roster counts: the designer fills them in (owner: "fill it however you need").**
 
 ## Owner decisions (2026-11-29)
@@ -65,8 +65,8 @@ Owner playtest: camps were too easy to clear, especially by day: the whole roste
   - walk: its room, the rooms below and the tunnels between (surface members: today's home sphere, fire + `r + 2`, plus every floor);
   - sight: the walk area plus its own up tunnel (floor 1: the surface tunnel; leader: the hall plus its up tunnel).
 - **How:** `CampMemberMixin` answers `Mob.isWithinHome(BlockPos)` and `(Vec3)` with the sight area for any member with a post and a home, so vanilla's `TargetGoal` and `MeleeAttackGoal` drop targets outside it and strolls stay in it. Floor guards and the leader get a vanilla home at the walk area's middle with a radius to its far corner. Every 10 ticks a floor guard or leader drops a target outside its sight area and, with no target outside its walk area, walks back to its room's spot (giving up for 30 s if it can't get there). Surface members keep today's leash (32 from the fire). Both are the [camp member mind](minds.md).
-- **Not walking up** (`mixin/CampGuardClimbMixin`, `WalkNodeEvaluator.getPathTypeOfMob`, like the ward mixins): a floor guard's or the leader's paths treat its own up tunnel as `BLOCKED`: every cell higher than its feet, and **(builder)** the doorway cell too unless it already stands in the tunnel. So melee guards wait inside the room by the foot of the stairs, and one knocked up the stairs can still walk down.
-  - Why the doorway: room 1's up doorway is open to the sky (the stairs fix). By day a floor-1 guard waiting in it for a player up the stairs stood in sunlight and burned, which is the cheese the owner ruled out.
+- **The chase leash** (`CampPosts.Area.sees`, `pastWalk`): a floor guard's or the leader's sight area is everything within `CHASE_LEASH` (10) blocks of its walk area. Every 10 ticks the mind drops a target outside it, or one it can only reach by standing outside it; if it is then outside its walk area it walks back (`WALKING_HOME`, with its beat) and holds for `LET_GO_HOLD_TICKS` (200, 10 s): its home answers with the walk area only, so it won't take the chase up again unless a player hits it from within its leash.
+- **Strolls stay on the floor** (`mixin/CampGuardStrollMixin`, vanilla's `GoalUtils.isRestricted`, which every random-spot search asks): a floor guard's or leader's random walk spots must be in its walk area, so the wider chase area never becomes wandering room.
 - Sun goals unchanged (`CampSunGoals`); floor guards never reach the sky, so they never matter for them.
 - Patrols unchanged.
 
@@ -81,7 +81,7 @@ Owner playtest: camps were too easy to clear, especially by day: the whole roste
 
 ## Code
 
-- `camp/CampDungeon` (plan, build, seal, furnish), `camp/CampPosts`, `mixin/CampGuardClimbMixin`; `loot_table/chests/camp_hall.json`, `camp_hoard.json`.
+- `camp/CampDungeon` (plan, build, seal, furnish), `camp/CampPosts`, `mixin/CampGuardStrollMixin`; `loot_table/chests/camp_hall.json`, `camp_hoard.json`.
 - Also in: `CampPiece` (layout tag, the plan's room 1 and dungeon, box, surface tunnel split out, `floors()`, `carvedCells()`, `stepBlocks()`), `CampStructure` (ground sampler for the cover check), `CampCommand` (`liveGround`), `CampKind` (`oldRock`, `ancientRock`, `hallBand`, `deepFloor`, `hallSlab`, `hallStairs`, `roots`, `floorLoot`), `CampTuning` (dungeon numbers, `posts`, `rosterTotal`, switches), `CampSite`, `CampSites` (`tidy`), `CampRoster` (`spawnPosted`), `CampMemberMixin` (areas as home, guard leash), `Camps` (loot keys).
 
 ## Numbers (CampTuning, for playtests)
