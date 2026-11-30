@@ -23,6 +23,11 @@ A hook checks every `dte.py new` against this section before the leaf is made (`
 - `C`: one leaf per project for its direction. Subagents work at C or deeper (`python3 tools/dte.py brief C` heads their instructions; `DTE_RING=C`).
 - Deeper rings only for a project-direction call the owner wants preserved.
 
+## Editing leaves
+
+- **Unratified leaves may be edited freely** (owner, 2026-11-30): a leaf with an empty `ratified_by` can be reworded, corrected or repointed by an agent at its ring without asking, even when a person made it. Record a wording-only sweep with `python3 tools/dte.py editorial --by <you> --note "<what>"` (add `--authorized-by bubba8587` when the tool asks, for a human-made leaf).
+- A **ratified** leaf (`ratified_by` names the owner) changes only with the owner's go-ahead for that change.
+
 ## Everyday use
 
 - **Session start:** `python3 tools/dte.py outbox` and `python3 tools/dte.py inbox`; act on every item.
