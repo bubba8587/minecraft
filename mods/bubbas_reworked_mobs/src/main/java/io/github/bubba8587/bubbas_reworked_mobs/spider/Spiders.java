@@ -58,6 +58,8 @@ public final class Spiders {
 			var reason = entity.getRemovalReason();
 			if (entity instanceof GiantSpider && reason != null && reason.shouldDestroy()) {
 				SpiderTerritories.release(level, entity.getUUID());
+			} else if (entity instanceof GiantSpider && reason != null && reason.shouldSave()) {
+				SpiderTerritories.unloaded(level, entity);
 			}
 		});
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, BubbasReworkedMobs.id("spider_nest"), SpiderNestFeature.CODEC);

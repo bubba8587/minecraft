@@ -186,8 +186,10 @@ public class SpiderTerritoryGameTest {
 		SpiderTerritories.Territory t = giant.territory();
 		helper.assertFalse(SpiderTerritories.ownerGone(level, t), "gone while standing there");
 		ChunkPos here = giant.chunkPosition();
+		SpiderTerritories.seenIn(t, new ChunkPos(here.x() + 3, here.z()));
 		giant.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
 		helper.assertTrue(SpiderTerritories.of(level, giant.getUUID()) == t, "unloading released the claim");
+		helper.assertTrue(SpiderTerritories.lastSeen(t).equals(java.util.Optional.of(here.pack())), "where it unloaded wasn't remembered: " + SpiderTerritories.lastSeen(t));
 		SpiderTerritories.seenIn(t, new ChunkPos(here.x() + 4000, here.z() + 4000));
 		helper.assertFalse(SpiderTerritories.ownerGone(level, t), "counted missing while it's out in unloaded land");
 		SpiderTerritories.seenIn(t, here);

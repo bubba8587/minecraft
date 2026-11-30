@@ -20,6 +20,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.world.Absence;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -243,6 +244,15 @@ public final class SpiderTerritories {
 		}
 	}
 
+	/** A giant unloaded with its chunk: where it went is remembered, so it isn't counted missing from where it was. */
+	public static void unloaded(ServerLevel level, Entity giant) {
+		Territory t = claims(level).byOwner.get(giant.getUUID());
+		if (t != null) {
+			seenIn(t, giant.chunkPosition());
+			save(level);
+		}
+	}
+
 	/** Releases territories whose giant has been known gone for {@link SpiderTuning#TERRITORY_STALE_TICKS}. */
 	public static void tick(ServerLevel level) {
 		if (level.getGameTime() % SpiderTuning.TERRITORY_CHECK_TICKS != 0) {
@@ -287,6 +297,11 @@ public final class SpiderTerritories {
 			}
 		}
 		return true;
+	}
+
+	/** Tests: the chunk its giant was last seen in. */
+	public static Optional<Long> lastSeen(Territory t) {
+		return t.lastSeen;
 	}
 
 	/** Tests: where its giant was last seen. */
