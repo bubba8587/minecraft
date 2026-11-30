@@ -129,6 +129,10 @@ public final class SpiderTuning {
 	public static final int GIANT_FIGHT_UNSEEN = 60;
 	/** Feeding at its cocoon ends after this long at most (the catch is long dead by then). */
 	public static final int GIANT_FEED_TICKS = 1200;
+	/** Warded off (an avoid target in its brain, or a ward's goal moving it): at most this long before it heads back to its cocoon or roams. */
+	public static final int GIANT_WARDED_TICKS = 200;
+	/** Warded off its perch, it drops toward the column beside it, away from the trunk, at most this fast sideways (blocks a tick). */
+	public static final double WARDED_DROP_SIDEWAYS = 0.15;
 	/** Walking to its perch: failed path tries before it gives up, the pause between tries, how long a perch is skipped after. */
 	public static final int PERCH_TRIES = 5;
 	public static final int PERCH_PAUSE_TICKS = 20;

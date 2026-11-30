@@ -209,7 +209,7 @@ public class WardingGameTest {
 		helper.startSequence()
 				.thenIdle(5)
 				.thenExecute(() -> {
-					helper.assertTrue(TestSupport.Mobs.bossSeated(boss), "not seated before the pulse: " + TestSupport.Mobs.bossMind(boss));
+					helper.assertTrue(TestSupport.Mobs.bossSeated(boss), "not seated before the pulse: " + TestSupport.Mobs.minds(boss));
 					start[0] = boss.distanceTo(player);
 					totem.inventoryTick(helper.getLevel(), player, EquipmentSlot.MAINHAND);
 				})
@@ -217,9 +217,181 @@ public class WardingGameTest {
 				.thenExecute(() -> {
 					helper.getLevel().getServer().getPlayerList().remove(player);
 					boss.discard();
-					helper.assertFalse(TestSupport.Mobs.bossSeated(boss), "still on his throne after a pulse: " + TestSupport.Mobs.bossMind(boss));
+					helper.assertFalse(TestSupport.Mobs.bossSeated(boss), "still on his throne after a pulse: " + TestSupport.Mobs.minds(boss));
 					helper.assertTrue(boss.distanceTo(player) > start[0] + 2.0, "the boss did not back off: " + start[0] + " -> " + boss.distanceTo(player)
-							+ " " + TestSupport.Mobs.bossMind(boss));
+							+ " " + TestSupport.Mobs.minds(boss));
+				})
+				.thenSucceed();
+	}
+
+	/**
+	 * Milestone (with Reworked Mobs; passes at once without it). A drowned dragging the holder lets go of them on a pulse
+	 * (WARDED) and backs off: its mind yields to the flee goal instead of holding the drowned's legs.
+	 */
+	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = FIELD, maxTicks = 100)
+	public void pulseMakesADraggingDrownedLetGo(GameTestHelper helper) {
+		if (!TestSupport.withMobs()) {
+			helper.succeed();
+			return;
+		}
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 200, 4, false, false));
+		Vec3 at = helper.absoluteVec(new Vec3(12.5, 1.0, 8.5));
+		player.snapTo(at.x, at.y, at.z, 90.0F, 0.0F);
+		ItemStack totem = new ItemStack(ModItems.TOTEM_OF_WARDING);
+		player.setItemInHand(InteractionHand.MAIN_HAND, totem);
+		var drowned = TestSupport.Mobs.drowned(helper, new Vec3(13.5, 1.0, 8.5));
+		double[] start = new double[1];
+		helper.startSequence()
+				.thenExecute(() -> TestSupport.Mobs.drownedGrabs(helper, drowned, player))
+				.thenIdle(5)
+				.thenExecute(() -> {
+					helper.assertTrue(player.getVehicle() == drowned, "not held before the pulse: " + TestSupport.Mobs.minds(drowned));
+					totem.inventoryTick(helper.getLevel(), player, EquipmentSlot.MAINHAND);
+				})
+				.thenIdle(3)
+				.thenExecute(() -> {
+					helper.assertTrue(player.getVehicle() == null, "still held after a pulse: " + TestSupport.Mobs.minds(drowned));
+					helper.assertTrue(TestSupport.Mobs.drownedState(drowned).equals("WARDED"), "not warded off: " + TestSupport.Mobs.minds(drowned));
+					start[0] = drowned.distanceTo(player);
+				})
+				.thenIdle(60)
+				.thenExecute(() -> {
+					helper.getLevel().getServer().getPlayerList().remove(player);
+					drowned.discard();
+					helper.assertTrue(drowned.distanceTo(player) > start[0] + 2.0, "the drowned did not back off: " + start[0] + " -> "
+							+ drowned.distanceTo(player) + " " + TestSupport.Mobs.minds(drowned));
+				})
+				.thenSucceed();
+	}
+
+	/**
+	 * Milestone (with Reworked Mobs; passes at once without it). A giant spider waiting on its perch by its cocoon, where no
+	 * flee goal can path from, is warded off by a pulse: it comes down, backs off on the ground, and once the scare wears
+	 * off heads back to its cocoon.
+	 */
+	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = TestSupport.TALL_FIELD, maxTicks = 600)
+	public void pulseBringsAPerchedGiantSpiderDown(GameTestHelper helper) {
+		if (!TestSupport.withMobs()) {
+			helper.succeed();
+			return;
+		}
+		for (int y = 1; y <= 6; y++) {
+			helper.setBlock(new BlockPos(16, y, 12), net.minecraft.world.level.block.Blocks.SPRUCE_LOG);
+		}
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 600, 4, false, false));
+		Vec3 at = helper.absoluteVec(new Vec3(19.5, 1.0, 11.5));
+		ItemStack totem = new ItemStack(ModItems.TOTEM_OF_WARDING);
+		player.setItemInHand(InteractionHand.MAIN_HAND, totem);
+		helper.onEachTick(() -> player.snapTo(at.x, at.y, at.z, 90.0F, 0.0F));
+		var giant = TestSupport.Mobs.giantSpider(helper, new Vec3(13.5, 1.0, 12.5));
+		var pig = helper.spawn(EntityTypes.PIG, new Vec3(13.5, 1.0, 13.5));
+		helper.assertTrue(TestSupport.Mobs.giantSnatches(helper, giant, pig), "no snatch");
+		double[] start = new double[2];
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(TestSupport.Mobs.giantTask(giant).equals("WAIT"), "cocoons the pig: " + TestSupport.Mobs.minds(giant)))
+				.thenExecute(() -> {
+					start[0] = Math.hypot(giant.getX() - at.x, giant.getZ() - at.z);
+					start[1] = giant.getY();
+					totem.inventoryTick(helper.getLevel(), player, EquipmentSlot.MAINHAND);
+				})
+				.thenIdle(3)
+				.thenExecute(() -> helper.assertTrue(TestSupport.Mobs.giantTask(giant).equals("WARDED"), "not warded off: " + TestSupport.Mobs.minds(giant)))
+				.thenIdle(WardingTuning.FLEE_TICKS - 3)
+				.thenExecute(() -> {
+					double away = Math.hypot(giant.getX() - at.x, giant.getZ() - at.z);
+					helper.assertTrue(giant.getY() < start[1] - 2.0, "still up its tree: " + helper.relativeVec(giant.position()) + " " + TestSupport.Mobs.minds(giant));
+					helper.assertTrue(away > start[0] + 2.0, "did not back off: " + start[0] + " -> " + away + " " + TestSupport.Mobs.minds(giant));
+				})
+				.thenIdle(io.github.bubba8587.bubbas_reworked_mobs.spider.SpiderTuning.GIANT_WARDED_TICKS - WardingTuning.FLEE_TICKS + 20)
+				.thenExecute(() -> {
+					String task = TestSupport.Mobs.giantTask(giant);
+					String minds = TestSupport.Mobs.minds(giant);
+					helper.getLevel().getServer().getPlayerList().remove(player);
+					giant.discard();
+					helper.assertTrue(!task.equals("WARDED") && minds.contains("WARDED->RETURN"), "not back to its cocoon after the scare: " + minds);
+				})
+				.thenSucceed();
+	}
+
+	/**
+	 * Milestone (with Reworked Mobs; passes at once without it). A ward goes up over a giant spider hauling its catch to its
+	 * tree: whether the ward's walk-out goal takes its legs on the ground or the ward finds it up its trunk, it drops the
+	 * catch (WARDED) and walks out.
+	 */
+	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = TestSupport.TALL_FIELD, maxTicks = 300)
+	public void wardOverAGiantSpiderWithACatchSendsItOut(GameTestHelper helper) {
+		if (!TestSupport.withMobs()) {
+			helper.succeed();
+			return;
+		}
+		for (int y = 1; y <= 6; y++) {
+			helper.setBlock(new BlockPos(8, y, 12), net.minecraft.world.level.block.Blocks.SPRUCE_LOG);
+		}
+		ServerLevel level = helper.getLevel();
+		var giant = TestSupport.Mobs.giantSpider(helper, new Vec3(12.5, 1.0, 12.5));
+		var pig = helper.spawn(EntityTypes.PIG, new Vec3(12.5, 1.0, 13.5));
+		helper.assertTrue(TestSupport.Mobs.giantSnatches(helper, giant, pig), "no snatch");
+		AABB area = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(4, 0, 4))), Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(16, 8, 20))));
+		Object key = new Object();
+		helper.startSequence()
+				.thenIdle(2)
+				.thenExecute(() -> {
+					helper.assertTrue(TestSupport.Mobs.giantTask(giant).equals("HAUL"), "not hauling: " + TestSupport.Mobs.minds(giant));
+					Wards.put(level, key, area, false, 400);
+				})
+				.thenWaitUntil(() -> {
+					helper.assertTrue(pig.getVehicle() == null, "still carries its catch: " + TestSupport.Mobs.minds(giant));
+					helper.assertFalse(area.contains(giant.position()), "still inside the ward at " + helper.relativeVec(giant.position()) + " " + TestSupport.Mobs.minds(giant));
+				})
+				.thenExecute(() -> {
+					Wards.remove(level, key);
+					giant.discard();
+				})
+				.thenSucceed();
+	}
+
+	/**
+	 * Milestone (with Reworked Mobs; passes at once without it). A Wither Captain summoning stands still holding its legs;
+	 * a pulse breaks its summoning off (WARDED) and it backs off.
+	 */
+	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = FIELD, maxTicks = 100)
+	public void pulseBreaksAWitherCaptainsSummoning(GameTestHelper helper) {
+		if (!TestSupport.withMobs()) {
+			helper.succeed();
+			return;
+		}
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 200, 4, false, false));
+		Vec3 at = helper.absoluteVec(new Vec3(12.5, 1.0, 8.5));
+		ItemStack totem = new ItemStack(ModItems.TOTEM_OF_WARDING);
+		player.setItemInHand(InteractionHand.MAIN_HAND, totem);
+		helper.onEachTick(() -> player.snapTo(at.x, at.y, at.z, -90.0F, 0.0F));
+		var captain = TestSupport.Mobs.captain(helper, new Vec3(15.5, 1.0, 8.5));
+		double[] start = new double[1];
+		helper.startSequence()
+				.thenExecute(() -> {
+					captain.setTarget(player);
+					TestSupport.Mobs.captainSummons(helper, captain);
+				})
+				.thenIdle(5)
+				.thenExecute(() -> {
+					helper.assertTrue(TestSupport.Mobs.captainSummoning(captain), "not summoning before the pulse: " + TestSupport.Mobs.minds(captain));
+					start[0] = captain.distanceTo(player);
+					totem.inventoryTick(helper.getLevel(), player, EquipmentSlot.MAINHAND);
+				})
+				.thenIdle(3)
+				.thenExecute(() -> {
+					helper.assertTrue(TestSupport.Mobs.captainState(captain).equals("WARDED"), "not warded off: " + TestSupport.Mobs.minds(captain));
+					helper.assertFalse(TestSupport.Mobs.captainSummoning(captain), "still summoning: " + TestSupport.Mobs.minds(captain));
+				})
+				.thenIdle(50)
+				.thenExecute(() -> {
+					helper.getLevel().getServer().getPlayerList().remove(player);
+					TestSupport.Mobs.discardCaptain(helper, captain);
+					helper.assertTrue(captain.distanceTo(player) > start[0] + 2.0, "the captain did not back off: " + start[0] + " -> "
+							+ captain.distanceTo(player) + " " + TestSupport.Mobs.minds(captain));
 				})
 				.thenSucceed();
 	}
@@ -356,7 +528,7 @@ public class WardingGameTest {
 		Wards.put(level, key, area, false, 400);
 		var boss = TestSupport.Mobs.seatedBossPiglin(helper, new Vec3(6.5, 1.0, 8.5), -90.0F);
 		helper.succeedWhen(() -> {
-			helper.assertFalse(area.contains(boss.position()), "the boss still inside the ward at " + boss.position() + " " + TestSupport.Mobs.bossMind(boss));
+			helper.assertFalse(area.contains(boss.position()), "the boss still inside the ward at " + boss.position() + " " + TestSupport.Mobs.minds(boss));
 			Wards.remove(level, key);
 			boss.discard();
 		});

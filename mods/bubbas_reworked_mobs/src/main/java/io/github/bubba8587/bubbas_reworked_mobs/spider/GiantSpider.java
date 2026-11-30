@@ -9,6 +9,7 @@ import java.util.function.ToDoubleFunction;
 import io.github.bubba8587.bubbas_reworked_mobs.drowned.DrownedMind;
 import io.github.bubba8587.bubbas_reworked_mobs.grip.Gripper;
 import io.github.bubba8587.bubbas_reworked_mobs.meter.Meters;
+import io.github.bubba8587.bubbas_reworked_mobs.sense.Warded;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Attempts;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Phases;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Travel;
@@ -78,7 +79,9 @@ public class GiantSpider extends Spider implements Gripper {
 		/** Climbing back up to its cocoon. */
 		REMOUNT,
 		/** Back at the cocoon, biting. */
-		FEED
+		FEED,
+		/** Warded off: it drops its catch, comes off its perch or web and leaves its legs to the ward's goal. */
+		WARDED
 	}
 
 	/** Marks the little spiders it calls, to count them. */
@@ -126,6 +129,8 @@ public class GiantSpider extends Spider implements Gripper {
 	private @Nullable Task exited;
 	/** Its cocoon hangs in the middle of one of its own webs. */
 	private boolean webLarder;
+	/** Warded off up its tree or in its web: it lets go of the bark and drops until it lands. */
+	private boolean droppingOff;
 	/** The webs it spun, newest last. */
 	private final List<EntityReference<SpunWeb>> ownWebs = new ArrayList<>();
 
@@ -252,6 +257,12 @@ public class GiantSpider extends Spider implements Gripper {
 				.add(Attributes.SCALE, SpiderTuning.GIANT_SCALE)
 				.add(Attributes.STEP_HEIGHT, 1.0)
 				.add(Attributes.FOLLOW_RANGE, SpiderTuning.GIANT_FOLLOW_RANGE);
+	}
+
+	/** Its brain: a memory store for the avoid target (sense/Warded). */
+	@Override
+	protected net.minecraft.world.entity.ai.Brain<GiantSpider> makeBrain(net.minecraft.world.entity.ai.Brain.Packed packedBrain) {
+		return Warded.<GiantSpider>memoryStore().makeBrain(this, packedBrain);
 	}
 
 	@Override
@@ -383,7 +394,7 @@ public class GiantSpider extends Spider implements Gripper {
 		return from.getY();
 	}
 
-	/** Holds the body (no stroll, no melee steering) while it hauls, climbs, waits, walks back or feeds. */
+	/** Holds the body (no stroll, no melee steering) while it hauls, climbs, waits, walks back, feeds or is warded off. */
 	private class BusyGoal extends Goal {
 		BusyGoal() {
 			setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
@@ -452,8 +463,18 @@ public class GiantSpider extends Spider implements Gripper {
 		if (spiderlingCooldown > 0) {
 			spiderlingCooldown--;
 		}
+		Warded.tickMemories(level, this);
 		phases.tick();
 		LivingEntity hit = newAttacker(level);
+		if (!phases.is(Task.WARDED)) {
+			String warded = Warded.why(this, 0);
+			if (warded == null && isNoGravity() && Warded.inWard(level, blockPosition())) {
+				warded = "a ward over its perch";
+			}
+			if (warded != null) {
+				go(Task.WARDED, warded);
+			}
+		}
 		switch (phases.state()) {
 			case ROAM -> tickRoam(level);
 			case HAUL -> tickHaul(level);
@@ -464,6 +485,7 @@ public class GiantSpider extends Spider implements Gripper {
 			case FIGHT -> tickFight(level);
 			case RETURN -> tickReturn(level, hit);
 			case REMOUNT -> tickRemount(level, hit);
+			case WARDED -> tickWarded();
 		}
 		sentGrip = Meters.sync(this, Meters.GRIP, catchHeld != null ? grip : 0.0F, sentGrip, SpiderTuning.GRIP_FULL);
 	}
@@ -851,6 +873,40 @@ public class GiantSpider extends Spider implements Gripper {
 		}
 	}
 
+	/** Warded off: no targets; its tell, then it waits for the ward to let it go, and goes back to its cocoon or roams. */
+	private void tickWarded() {
+		setTarget(null);
+		if (droppingOff) {
+			droppingOff = !onGround() && !isInWater();
+			if (droppingOff) {
+				setClimbing(false);
+				if (landing != null) {
+					Vec3 v = getDeltaMovement();
+					setDeltaMovement(Mth.clamp(landing.x - getX(), -SpiderTuning.WARDED_DROP_SIDEWAYS, SpiderTuning.WARDED_DROP_SIDEWAYS), v.y,
+							Mth.clamp(landing.z - getZ(), -SpiderTuning.WARDED_DROP_SIDEWAYS, SpiderTuning.WARDED_DROP_SIDEWAYS));
+				}
+			}
+		}
+		LivingEntity from = Warded.from(this);
+		if (phases.settling()) {
+			if (from != null) {
+				getLookControl().setLookAt(from, 30.0F, 30.0F);
+			}
+			return;
+		}
+		if (!droppingOff && from == null && Warded.mover(this, 0) == null) {
+			boolean lost = cocoonGone() || Warded.inWard(level(), larder);
+			go(lost ? Task.ROAM : Task.RETURN, "the ward let it go");
+		}
+	}
+
+	/** Stops its own walking, unless a ward's goal already has its legs. */
+	private void stopWalking() {
+		if (Warded.mover(this, 0) == null) {
+			getNavigation().stop();
+		}
+	}
+
 	/** A fair foe who hurt it since the last tick, or null. */
 	private @Nullable LivingEntity newAttacker(ServerLevel level) {
 		int stamp = getLastHurtByMobTimestamp();
@@ -888,11 +944,13 @@ public class GiantSpider extends Spider implements Gripper {
 				.beat(Task.RETURN, SpiderTuning.GIANT_BEAT)
 				.limit(Task.REMOUNT, SpiderTuning.CLIMB_TICKS, Task.PROWL)
 				.limit(Task.FEED, SpiderTuning.GIANT_FEED_TICKS, Task.ROAM)
+				.limit(Task.WARDED, SpiderTuning.GIANT_WARDED_TICKS, Task.RETURN)
+				.beat(Task.WARDED, SpiderTuning.GIANT_BEAT)
 				.onEnter(Task.ROAM, r -> endTask())
 				.onEnter(Task.HAUL, r -> perchTravel.startNew())
 				.onEnter(Task.RETURN, r -> perchTravel.startNew())
-				.onExit(Task.HAUL, r -> getNavigation().stop())
-				.onExit(Task.RETURN, r -> getNavigation().stop())
+				.onExit(Task.HAUL, r -> stopWalking())
+				.onExit(Task.RETURN, r -> stopWalking())
 				.onEnter(Task.CLIMB, r -> setNoGravity(true))
 				.onEnter(Task.REMOUNT, r -> setNoGravity(true))
 				.onEnter(Task.WAIT, r -> setNoGravity(true))
@@ -910,6 +968,21 @@ public class GiantSpider extends Spider implements Gripper {
 					} else {
 						wander.trigger();
 					}
+				})
+				.onEnter(Task.WARDED, r -> {
+					LivingEntity prey = catchHeld;
+					catchHeld = null;
+					grip = 0.0F;
+					if (prey != null && prey.getVehicle() == this) {
+						prey.stopRiding();
+					}
+					droppingOff = isNoGravity() || !onGround();
+					landing = droppingOff && larder != null ? landingSpot((ServerLevel) level()) : null;
+					setNoGravity(false);
+					resetFallDistance();
+					setTarget(null);
+					stopWalking();
+					playSound(SoundEvents.SPIDER_AMBIENT, 1.2F, 0.6F);
 				})
 				.onEnter(Task.FIGHT, r -> {
 					setNoGravity(false);

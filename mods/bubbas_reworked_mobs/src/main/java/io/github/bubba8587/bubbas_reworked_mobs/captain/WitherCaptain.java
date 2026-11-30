@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import io.github.bubba8587.bubbas_reworked_mobs.registry.ModItems;
+import io.github.bubba8587.bubbas_reworked_mobs.sense.Warded;
+import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Phases;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -40,6 +42,16 @@ import org.jspecify.annotations.Nullable;
 
 /** The Wither Captain (specs/wither-captain.md): a wither skeleton with a summoning phase and a boss bar. */
 public class WitherCaptain extends WitherSkeleton {
+	/** Its mind's states (specs/wither-captain.md "Player-action table"). */
+	public enum Mind {
+		/** Plain wither skeleton AI. */
+		NORMAL,
+		/** Standing still, summoning Soulfire Blazes. */
+		SUMMONING,
+		/** Warded off: no summoning; its legs are the ward's goal's. */
+		WARDED
+	}
+
 	private static final EntityDataAccessor<Boolean> DATA_SUMMONING = SynchedEntityData.defineId(WitherCaptain.class, EntityDataSerializers.BOOLEAN);
 	private static final String ENGAGED_KEY = "bubbas_reworked_mobs:engaged";
 	private static final String HITS_KEY = "bubbas_reworked_mobs:hits";
@@ -58,10 +70,36 @@ public class WitherCaptain extends WitherSkeleton {
 	private int lastSummonTick;
 	private float summonBlend;
 	private float summonBlendO;
+	private final Phases<Mind> mind;
 
 	public WitherCaptain(EntityType<? extends WitherCaptain> type, Level level) {
 		super(type, level);
 		this.xpReward = 50;
+		this.mind = Phases.of("wither captain", Mind.class).random(new java.util.SplittableRandom(this.random.nextLong()))
+				.openEnded(Mind.NORMAL, "plain wither skeleton AI")
+				.limit(Mind.SUMMONING, CaptainTuning.SUMMON_LIMIT, Mind.NORMAL)
+				.limit(Mind.WARDED, CaptainTuning.WARDED_TICKS, Mind.NORMAL)
+				.beat(Mind.WARDED, CaptainTuning.WARDED_BEAT)
+				.onExit(Mind.SUMMONING, r -> {
+					this.entityData.set(DATA_SUMMONING, false);
+					this.hitsSinceSummon = 0;
+				})
+				.onEnter(Mind.WARDED, r -> this.playSound(SoundEvents.WITHER_SKELETON_AMBIENT, 1.0F, 0.6F))
+				.start(Mind.NORMAL);
+		if (!level.isClientSide()) {
+			this.mind.track(this);
+		}
+	}
+
+	/** Its brain: a memory store for the avoid target (sense/Warded). */
+	@Override
+	protected net.minecraft.world.entity.ai.Brain<WitherCaptain> makeBrain(net.minecraft.world.entity.ai.Brain.Packed packedBrain) {
+		return Warded.<WitherCaptain>memoryStore().makeBrain(this, packedBrain);
+	}
+
+	/** Its mind, for tests and traces. */
+	public Phases<Mind> mind() {
+		return this.mind;
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -146,7 +184,7 @@ public class WitherCaptain extends WitherSkeleton {
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		boolean summoning = this.isSummoning();
 		boolean hurt = super.hurtServer(level, source, summoning ? damage * CaptainTuning.SUMMONING_DAMAGE_FACTOR : damage);
-		if (hurt && !summoning && this.isAlive() && source.getEntity() instanceof LivingEntity attacker && attacker != this) {
+		if (hurt && !summoning && !this.mind.is(Mind.WARDED) && this.isAlive() && source.getEntity() instanceof LivingEntity attacker && attacker != this) {
 			if (!this.engaged) {
 				this.engage();
 			} else if (++this.hitsSinceSummon >= CaptainTuning.HITS_TO_SUMMON) {
@@ -167,11 +205,21 @@ public class WitherCaptain extends WitherSkeleton {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
-		if (!this.engaged && this.getTarget() instanceof Player player && this.canAttack(player)
+		Warded.tickMemories(level, this);
+		this.mind.tick();
+		if (!this.mind.is(Mind.WARDED)) {
+			String warded = Warded.why(this, 0);
+			if (warded != null) {
+				this.mind.go(Mind.WARDED, warded);
+			}
+		}
+		if (this.mind.is(Mind.WARDED)) {
+			this.tickWarded();
+		} else if (!this.engaged && this.getTarget() instanceof Player player && this.canAttack(player)
 				&& this.distanceToSqr(player) < CaptainTuning.ENGAGE_RANGE * CaptainTuning.ENGAGE_RANGE) {
 			this.engage();
 		}
-		if (this.isSummoning()) {
+		if (this.mind.is(Mind.SUMMONING)) {
 			this.tickSummoning(level);
 		}
 		this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
@@ -180,9 +228,23 @@ public class WitherCaptain extends WitherSkeleton {
 		}
 	}
 
-	/** Starts the summoning phase (no-op while in it). */
+	/** Warded off: its tell, then it waits for the ward to let it go. */
+	private void tickWarded() {
+		LivingEntity from = Warded.from(this);
+		if (this.mind.settling()) {
+			if (from != null) {
+				this.getLookControl().setLookAt(from, 30.0F, 30.0F);
+			}
+			return;
+		}
+		if (from == null && Warded.mover(this, 0) == null) {
+			this.mind.go(Mind.NORMAL, "the ward let it go");
+		}
+	}
+
+	/** Starts the summoning phase (no-op while in it or warded off). */
 	public void startSummoning(ServerLevel level) {
-		if (this.isSummoning()) {
+		if (this.mind.is(Mind.WARDED) || !this.mind.go(Mind.SUMMONING, "summons")) {
 			return;
 		}
 		this.entityData.set(DATA_SUMMONING, true);
@@ -196,8 +258,7 @@ public class WitherCaptain extends WitherSkeleton {
 	}
 
 	private void endSummoning() {
-		this.entityData.set(DATA_SUMMONING, false);
-		this.hitsSinceSummon = 0;
+		this.mind.go(Mind.NORMAL, "its summoning is done");
 	}
 
 	private void tickSummoning(ServerLevel level) {

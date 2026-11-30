@@ -539,6 +539,76 @@ public class DrownedGameTest {
 		});
 	}
 
+	/**
+	 * Warded off (an avoid target in its brain, as a Totem of Warding's pulse leaves; Totems & Artifacts' WardingGameTest
+	 * checks the pulse itself): lurking, dragging, backing off or travelling, it leaves the state within a tick or two,
+	 * letting go of its victim, and rests (IDLE) once the scare wears off.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_warded", structure = FIELD, maxTicks = 500)
+	public void wardedOffItLeavesEveryState(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = playerOnLand(helper, 3.5, 8.5, -90.0F, 0.0F);
+		Drowned drowned = lurker(helper);
+		Villager[] villager = new Villager[1];
+		long[] at = new long[1];
+		Runnable ward = () -> {
+			drowned.getBrain().setMemoryWithExpiry(net.minecraft.world.entity.ai.memory.MemoryModuleType.AVOID_TARGET, player, 40L);
+			at[0] = helper.getTick();
+		};
+		Runnable leftAtOnce = () -> {
+			helper.assertTrue(mind(drowned).state() == DrownedMind.State.WARDED && mind(drowned).victim() == null && !drowned.isVehicle(),
+					"warded off, it leaves what it was doing: " + mind(drowned).phases());
+			helper.assertTrue(helper.getTick() - at[0] <= 2, "within a tick or two, took " + (helper.getTick() - at[0]));
+		};
+		int[] calmed = {0};
+		Runnable rests = () -> {
+			long rested = mind(drowned).phases().history().stream().filter(t -> t.from() == DrownedMind.State.WARDED && t.to() == DrownedMind.State.IDLE).count();
+			helper.assertTrue(mind(drowned).state() != DrownedMind.State.WARDED && rested > calmed[0], "the scare over, it rests: " + mind(drowned).phases());
+			calmed[0]++;
+		};
+		helper.startSequence()
+				.thenIdle(2)
+				.thenExecute(() -> {
+					helper.assertTrue(mind(drowned).state() == DrownedMind.State.LURK, "lurking to start: " + mind(drowned).phases());
+					ward.run();
+				})
+				.thenWaitUntil(leftAtOnce)
+				.thenWaitUntil(rests)
+				.thenExecute(() -> {
+					villager[0] = helper.spawn(EntityTypes.VILLAGER, new Vec3(9.5, 7.0, 9.5));
+					mind(drowned).grab(drowned, level, villager[0]);
+				})
+				.thenExecute(() -> {
+					helper.assertTrue(villager[0].getVehicle() == drowned, "dragging: " + mind(drowned).phases());
+					ward.run();
+				})
+				.thenWaitUntil(leftAtOnce)
+				.thenExecute(() -> helper.assertTrue(villager[0].getVehicle() == null, "it let go of the villager"))
+				.thenWaitUntil(rests)
+				.thenExecute(() -> mind(drowned).grab(drowned, level, villager[0]))
+				.thenExecute(() -> mind(drowned).release(drowned, false))
+				.thenExecute(() -> {
+					helper.assertTrue(mind(drowned).state() == DrownedMind.State.RETREAT, "backing off: " + mind(drowned).phases());
+					ward.run();
+				})
+				.thenWaitUntil(leftAtOnce)
+				.thenWaitUntil(rests)
+				.thenExecute(() -> mind(drowned).pinTo(drowned, spot(helper)))
+				.thenExecute(() -> {
+					helper.assertTrue(mind(drowned).state() == DrownedMind.State.TRAVEL, "travelling: " + mind(drowned).phases());
+					ward.run();
+				})
+				.thenWaitUntil(leftAtOnce)
+				.thenExecute(() -> {
+					drowned.discard();
+					if (villager[0] != null) {
+						villager[0].discard();
+					}
+					TestPlayers.remove(helper, player);
+				})
+				.thenSucceed();
+	}
+
 	/** Buried treasure can hold a trident (rare). */
 	@GameTest(maxTicks = 5)
 	public void buriedTreasureCanHoldATrident(GameTestHelper helper) {

@@ -38,7 +38,7 @@ A bogged lurks instead of sleeping:
 | LURK | crouched at its spot (a spring holds it), holding its fire | none (standing guard) | - | hit → ambush; not pushed more than 2.5 blocks off (then TRAVEL back); once a second, the spot is still a hiding place; every 4 ticks, who looks and whose back is turned |
 | HUNT | vanilla's bow fight | 60 s → IDLE (vanilla keeps fighting while it has a target) | 0.5 s: stands and turns on its target (vanilla's bow draw follows) | no target for 10 s → IDLE |
 
-Every state but IDLE also ends (to IDLE) when it is riding something.
+Every state but IDLE also ends (to IDLE) when it is riding something, and when a ward's goal has its legs (`specs/mob-behavior.md` rule 10: a Totem of Warding's flee or walk-out goal outranks everything; IDLE is vanilla, so the ward's goal runs it off, and it looks for no spot until that goal lets go).
 
 - **Can't get there:** the same `shared/ai/Travel` as the drowned (`specs/drowned.md` "The mind"): one path per try, partial paths only while they get 2 blocks closer, a try fails on no progress or 2 s without reaching the next path point; after 3 failed tries 1 s apart the spot is skipped for 1 min and it goes IDLE.
 - **Who counts:** survival and adventure players, by vanilla's `TargetingConditions.forCombat()` with vanilla's visibility: a sneaking player is noticed at 80 % of the range (25.6 of 32 blocks), an invisible one only within about 2 blocks.
@@ -52,12 +52,12 @@ Every state but IDLE also ends (to IDLE) when it is riding something.
 | LURK | follows: moves on every ~4 s unseen once they're 12 blocks from its spot | stays hidden while watched; moves on about every 30 s unseen; ambushes a turned back within 10 | sneaking up within 4 blocks still sets it off | no line of sight: no back-turned ambush; within 4 blocks still sets it off | ambush → HUNT | ambush → HUNT | stays hidden |
 | HUNT | vanilla loses them; 10 s → IDLE | vanilla bow fight | vanilla | vanilla loses sight; 10 s → IDLE | vanilla | vanilla | 10 s → IDLE |
 
-| State | Goes creative or spectator | Leashes, boats or pushes it | Walls off its target | A second player arrives | Day/night turns | Looks at it | Turns their back |
-|---|---|---|---|---|---|---|---|
-| IDLE | not noticed | can't be leashed (vanilla monster); a boat keeps it vanilla | - | hides from the nearest | lurks day and night (vanilla's sun rules) | - | - |
-| TRAVEL | not counted → IDLE if nobody else | boat → IDLE; pushed: the path tries again | path walled off → gives up the spot | hides from the nearest | no change | - | - |
-| LURK | ignored; stays hidden | boat → IDLE; pushed 2.5 blocks off → walks back | spot filled in → IDLE | any of them turning their back within 10 sets it off | no change | stays hidden; unseen it moves on | within 10 blocks, in sight → ambush |
-| HUNT | vanilla drops the target; 10 s → IDLE | boat → IDLE | vanilla | vanilla targeting | vanilla | vanilla | vanilla |
+| State | Goes creative or spectator | Leashes, boats or pushes it | Walls off its target | A second player arrives | Day/night turns | Looks at it | Turns their back | Wards it (a Totem of Warding's pulse within 8, or a ward over it) |
+|---|---|---|---|---|---|---|---|---|
+| IDLE | not noticed | can't be leashed (vanilla monster); a boat keeps it vanilla | - | hides from the nearest | lurks day and night (vanilla's sun rules) | - | - | vanilla: the ward's goal runs it off; no spot search while it does |
+| TRAVEL | not counted → IDLE if nobody else | boat → IDLE; pushed: the path tries again | path walled off → gives up the spot | hides from the nearest | no change | - | - | IDLE (the spot dropped), runs off |
+| LURK | ignored; stays hidden | boat → IDLE; pushed 2.5 blocks off → walks back | spot filled in → IDLE | any of them turning their back within 10 sets it off | no change | stays hidden; unseen it moves on | within 10 blocks, in sight → ambush | IDLE (the spot dropped), runs off |
+| HUNT | vanilla drops the target; 10 s → IDLE | boat → IDLE | vanilla | vanilla targeting | vanilla | vanilla | vanilla | IDLE, runs off |
 
 ### Bogged: not vanilla, and why
 

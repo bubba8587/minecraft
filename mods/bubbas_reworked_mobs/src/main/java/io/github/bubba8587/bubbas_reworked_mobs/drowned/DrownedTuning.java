@@ -118,6 +118,9 @@ public final class DrownedTuning {
 	/** It swims up to this far away (and this far up or down) when it backs off. */
 	public static final int RETREAT_RANGE = 8;
 	public static final int RETREAT_HEIGHT = 4;
+	/** Warded off (an avoid target in its brain, or a ward's goal moving it): its tell, then at most this long before it rests (IDLE). */
+	public static final int WARDED_BEAT = 10;
+	public static final int WARDED_TICKS = 200;
 	/** Turning: at most this many degrees a tick (half a turn in 9 ticks). */
 	public static final float TURN_SPEED = 20.0F;
 

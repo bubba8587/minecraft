@@ -6,6 +6,7 @@ import java.util.WeakHashMap;
 import java.util.function.Predicate;
 
 import io.github.bubba8587.bubbas_reworked_mobs.sense.Gaze;
+import io.github.bubba8587.bubbas_reworked_mobs.sense.Warded;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Phases;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Travel;
 import net.minecraft.core.BlockPos;
@@ -126,6 +127,11 @@ public final class BoggedLurk {
 			mind.travel.giveUp(mind.spot, now);
 			mind.spot = null;
 		}
+		if (!mind.phases.is(State.IDLE) && Warded.mover(bogged, 0) != null) {
+			posture(bogged, Pose.STANDING);
+			mind.spot = null;
+			mind.phases.go(State.IDLE, "warded off: the ward's goal has its legs");
+		}
 		switch (mind.phases.state()) {
 			case IDLE -> idle(level, bogged, mind, now);
 			case TRAVEL -> travel(level, bogged, mind, now);
@@ -143,7 +149,7 @@ public final class BoggedLurk {
 
 	private static void idle(ServerLevel level, Bogged bogged, Mind mind, long now) {
 		posture(bogged, Pose.STANDING);
-		if ((now + bogged.getId()) % BoggedTuning.SEARCH_INTERVAL != 0 || bogged.getTarget() != null) {
+		if ((now + bogged.getId()) % BoggedTuning.SEARCH_INTERVAL != 0 || bogged.getTarget() != null || Warded.mover(bogged, 0) != null) {
 			return;
 		}
 		Player player = nearestSurvival(level, bogged);

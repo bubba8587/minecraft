@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
@@ -21,6 +22,8 @@ import org.jspecify.annotations.Nullable;
 /** Vanilla's flee behavior. */
 public final class WardFleeGoal extends Goal {
 	private static final Map<PathfinderMob, WardFleeGoal> GOALS = new WeakHashMap<>();
+	/** Outranks every goal a mob registers, a mind's own priority-0 goals included. */
+	public static final int PRIORITY = -1;
 
 	private final PathfinderMob mob;
 	private @Nullable Entity scarer;
@@ -39,7 +42,7 @@ public final class WardFleeGoal extends Goal {
 	public static WardFleeGoal of(PathfinderMob mob) {
 		return GOALS.computeIfAbsent(mob, m -> {
 			WardFleeGoal goal = new WardFleeGoal(m);
-			((MobAccessor) m).bta$goalSelector().addGoal(0, goal);
+			((MobAccessor) m).bta$goalSelector().addGoal(PRIORITY, goal);
 			return goal;
 		});
 	}
@@ -100,7 +103,9 @@ public final class WardFleeGoal extends Goal {
 		if (pos == null && leaving()) {
 			Path out = wayOut();
 			if (out == null) {
-				trappedUntil = now() + WardingTuning.TRAPPED_RECHECK_TICKS;
+				if (canPlan()) {
+					trappedUntil = now() + WardingTuning.TRAPPED_RECHECK_TICKS;
+				}
 				return false;
 			}
 			path = out;
@@ -111,6 +116,12 @@ public final class WardFleeGoal extends Goal {
 		}
 		path = mob.getNavigation().createPath(pos.x, pos.y, pos.z, 0);
 		return path != null;
+	}
+
+	/** Whether a walk can start where it is: its body clear of blocks, and ground navigation only from the ground, a liquid or a ride. */
+	private boolean canPlan() {
+		boolean placed = !(mob.getNavigation() instanceof GroundPathNavigation) || mob.onGround() || mob.isInLiquid() || mob.isPassenger();
+		return placed && mob.level().noCollision(mob, mob.getBoundingBox().deflate(0.01));
 	}
 
 	/** A path that ends outside the ward, from a few vanilla positions toward the nearest side, or null. */

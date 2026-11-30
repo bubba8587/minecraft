@@ -82,6 +82,9 @@ public final class CampMemberMind {
 				this.clearTarget();
 			}
 		}
+		if (io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.mover(this.mob, 0) != null) {
+			return;
+		}
 		LivingEntity hit = this.newAttacker(level);
 		switch (this.phases.state()) {
 			case HOME -> this.atHome(guard, hit);

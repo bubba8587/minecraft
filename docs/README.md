@@ -63,7 +63,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `gradle/shared-main/` (Phases, Attempts, Travel) | `../specs/mob-behavior.md`, `../specs/build.md` "Shared code" |
 | `gradle/shared-gametest/` (Report, MobTrace, isolation, NamesGameTest) | `../specs/quality.md` "Reports", "Test isolation" |
 | `mods/*/src/gametest/`, `mods/*/src/test/` | `../specs/quality.md` |
-| `mods/bubbas_reworked_mobs/.../undead/`, `sense/`, `meter/`, `display/`, `loot/`, `grip/` | `../specs/undead/` |
+| `mods/bubbas_reworked_mobs/.../undead/`, `sense/`, `meter/`, `display/`, `loot/`, `grip/` | `../specs/undead/`; `sense/Warded`: `../specs/mob-behavior.md` rule 10 |
 | `.../grave/` | `../specs/graveyards.md` |
 | `.../camp/`, `.../traderpost/` | `../specs/monster-camps/` |
 | `.../creeper/` | `../specs/creepers/` |

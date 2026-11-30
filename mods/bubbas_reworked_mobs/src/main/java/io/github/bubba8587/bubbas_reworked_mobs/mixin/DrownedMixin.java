@@ -55,6 +55,12 @@ abstract class DrownedMixin extends Zombie implements DrownedAccess {
 		super(type, level);
 	}
 
+	/** Its brain: a memory store for the avoid target (sense/Warded). */
+	@Override
+	protected net.minecraft.world.entity.ai.Brain<Drowned> makeBrain(net.minecraft.world.entity.ai.Brain.Packed packedBrain) {
+		return io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.<Drowned>memoryStore().makeBrain((Drowned) (Object) this, packedBrain);
+	}
+
 	@Override
 	public DrownedMind brm$mind() {
 		// Lazy: goals are registered inside Mob's constructor, before this class's fields are initialised.

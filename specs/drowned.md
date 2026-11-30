@@ -73,8 +73,9 @@
 | JOIN | swims over to a victim another drowned drags | 10 s → RETREAT | 0.25 s: turns to the victim | the leader still drags that victim; within 24 blocks |
 | HELP | holds the victim's other leg | 60 s → RETREAT | - | as JOIN; pulled 3 blocks off its grip point, it swims back (JOIN) |
 | RETREAT | after letting go, a failed lunge or a hit: a pause, then away under the water (`DefaultRandomPos.getPosAway`, up to 8 blocks) | 3 s → IDLE | 0.5 s: stops, looks at what happened, gurgles (a hit or a recoil makes its own sound) | - |
+| WARDED | warded off: lets go of its victim (and its helpers of theirs), gurgles, and steers nothing; the ward's flee or walk-out goal moves it | 10 s → IDLE | 0.5 s: its head to the holder | an avoid target in its brain or a goal above its own holding its legs (`sense/Warded`); neither → IDLE, its spot skipped |
 
-Every state but IDLE also ends (to IDLE) when the drowned is riding something (a boat, a minecart).
+Every state but IDLE also ends (to IDLE) when the drowned is riding something (a boat, a minecart), and goes to WARDED when the drowned is warded off (`specs/mob-behavior.md` rule 10): a Totem of Warding's pulse leaves the holder in its brain (a memory store, `DrownedMixin.makeBrain`, which the mind ticks) for 5 s, and a ward's walk-out goal outranks `DrownedLurkGoal`. IDLE looks for no spot while it is warded off. Hits don't take it out of WARDED.
 
 - **Can't get there (`shared/ai/Travel`, shared with the bogged):**
   - One path per try. A partial path is followed only while it ends at least 2 blocks closer.
@@ -136,16 +137,18 @@ What each state does when the player does something (`specs/mob-behavior.md` "Be
 | DRAG | (held: can't) | the grip tightens to full in 10 s; drowns them (see "Death times"); lets go at the 60 s limit | sneaking can't get them off | - | every hit loosens the grip; at 0 lets go, recoils, backs off | arrows count too | lets go, backs off |
 | JOIN / HELP | (held: can't) | holds on beside the first; lets go when it does | - | - | counts toward the shared grip | as melee | lets go, backs off |
 | RETREAT | 3 s, then IDLE | 3 s, then IDLE and a new spot | - | - | carries on backing off | as melee | 3 s, then IDLE |
+| WARDED | backs off until the scare wears off, then IDLE (a new spot, not the one it left) | as walks away | as walks away | as walks away | keeps backing off: the scare wins, as for every warded monster | as melee | the holder's avoid target dropped: IDLE |
 
-| State | Goes creative or spectator | Leashes, boats or pushes it | Walls off its target | A second player arrives | Day/night turns | Looks at it | Turns their back at the edge |
-|---|---|---|---|---|---|---|---|
-| IDLE | creative still wakes it (never grabbed); spectator doesn't | can't be leashed (vanilla monster); in a boat it stays vanilla | - | lurks near the nearest one | lurks day and night | - | - |
-| TRAVEL | spectators don't count → IDLE if nobody else | boat → IDLE; pushed: the path tries again | spot filled in → IDLE; path walled off → gives up the spot | keeps its spot while its player is within 20 | no change | - | - |
-| LURK | creative stares still sink it; never lunges at them | boat → IDLE; pushed 2.5 blocks off → swims back | spot filled in → IDLE, avoids it | one watcher keeps everyone safe; lunges at the nearest back turned | no change | sinks under, crouched; rises when looked away from | → SURGE (within 4.5 blocks, in sight, nobody staring) |
-| SURGE | not grabbable → backs off at once | boat → IDLE | as "hides behind a wall" | someone staring during the wind-up sends it back under (LURK) | burns in daylight on land (vanilla) | during the wind-up: back under (LURK) | - |
-| DRAG | lets go at once, backs off | Riptide frees the victim outright | it backs over it (bumps up) | their hits count too (B18); other drowned join | no change | - | - |
-| JOIN / HELP | lets go, backs off | boat → IDLE | - | - | no change | - | - |
-| RETREAT | - | boat → IDLE | - | - | - | - | - |
+| State | Goes creative or spectator | Leashes, boats or pushes it | Walls off its target | A second player arrives | Day/night turns | Looks at it | Turns their back at the edge | Wards it (a Totem of Warding's pulse within 8, or a ward over it) |
+|---|---|---|---|---|---|---|---|---|
+| IDLE | creative still wakes it (never grabbed); spectator doesn't | can't be leashed (vanilla monster); in a boat it stays vanilla | - | lurks near the nearest one | lurks day and night | - | - | vanilla: the ward's goal runs it off like any zombie; it looks for no spot while warded |
+| TRAVEL | spectators don't count → IDLE if nobody else | boat → IDLE; pushed: the path tries again | spot filled in → IDLE; path walled off → gives up the spot | keeps its spot while its player is within 20 | no change | - | - | WARDED (gurgles, swims off from the holder); the spot skipped |
+| LURK | creative stares still sink it; never lunges at them | boat → IDLE; pushed 2.5 blocks off → swims back | spot filled in → IDLE, avoids it | one watcher keeps everyone safe; lunges at the nearest back turned | no change | sinks under, crouched; rises when looked away from | → SURGE (within 4.5 blocks, in sight, nobody staring) | WARDED; the spot skipped |
+| SURGE | not grabbable → backs off at once | boat → IDLE | as "hides behind a wall" | someone staring during the wind-up sends it back under (LURK) | burns in daylight on land (vanilla) | during the wind-up: back under (LURK) | - | WARDED: the lunge is called off |
+| DRAG | lets go at once, backs off | Riptide frees the victim outright | it backs over it (bumps up) | their hits count too (B18); other drowned join | no change | - | - | lets go at once (its helpers too), WARDED |
+| JOIN / HELP | lets go, backs off | boat → IDLE | - | - | no change | - | - | lets go, WARDED |
+| RETREAT | - | boat → IDLE | - | - | - | - | - | WARDED |
+| WARDED | - | boat → IDLE | - | - | no change | - | - | a new pulse renews the scare; the scare over (the ward's goal stopped, the avoid target expired): IDLE, at most 10 s |
 
 Trace of the "stands still by spots it can't reach" cell: `python3 tools/report.py mobs unreachableSpot` (a drowned in the walled-off pit; it gives its first spot up 7-8 s after setting off, mostly spent swimming to the wall, with "can't reach its spot", and picks another).
 
@@ -307,8 +310,8 @@ Owner: like the XP bar.
 | Extra holders | up to 2 more, joining from 16 blocks; drag 35 % faster per extra |
 | Recoil / victim lift | 0.5 / 0.3 a tick |
 | Buried treasure trident | 10 % per chest |
-| Limits: travel / lunge / drag and hold / join / back off | 30 s / 2 s / 60 s / 10 s / 3 s |
-| Beats: setting off / wind-up / joining / backing off | 0.5 s / 0.4 s / 0.25 s / 0.5 s |
+| Limits: travel / lunge / drag and hold / join / back off / warded off | 30 s / 2 s / 60 s / 10 s / 3 s / 10 s |
+| Beats: setting off / wind-up / joining / backing off / warded off | 0.5 s / 0.4 s / 0.25 s / 0.5 s / 0.5 s |
 | Can't get there | 3 failed paths 1 s apart (or 2 s without reaching the next path point); the spot skipped 1 min |
 | Lunges at one victim that time out before it leaves them be | 2, then 30 s |
 | Pushed off its spot (lurking) before it swims back | 2.5 blocks |
@@ -376,6 +379,7 @@ Time to drown with nobody fighting: see "Death times" (about 8.5 s unarmored wit
     - `givesUpAnUnreachableSpotAndPicksAnother`: the pool walled off from the pit, a player standing still on the bank; it gives the first spot up within the travel limit for can't-get-there (a few paths, not one a tick), picks another, never lurks.
     - `lungeAtAFencedPlayerEndsInTime`: a turned back at the edge starts a lunge; the player steps back behind a fence during the wind-up; the lunge ends within its limit, it backs off, the player is never grabbed.
     - `heldPlayerGoingCreativeIsLetGo`: a held survival player who switches to creative is let go within a second; it backs off.
+    - `wardedOffItLeavesEveryState`: an avoid target in its brain (what a Totem of Warding's pulse leaves) takes it out of LURK, DRAG (letting the villager go), RETREAT and TRAVEL within 2 ticks, and it rests (IDLE) once the avoid target expires. Totems & Artifacts' `WardingGameTest.pulseMakesADraggingDrownedLetGo` (`-PwithMobs`) checks a real pulse: the held holder is let go within 3 ticks and the drowned backs off.
   - Trace (`DrownedReports.unreachableSpot`, `python3 tools/report.py mobs unreachableSpot`): the walled-off scene as a timeline.
   - Tests use their own structure `drowned_pool` (land, 2-deep shallows, an 8-deep pit), not one dug under the shared field: digging below a shared structure leaves blocks the runner never clears and made `SleeperNoiseGameTest.strongLightCalmsSleepersInWorld` fail every run.
 - **Client** (`DrownedClientGameTest`, client part `drowned`). Screenshots (previews kept in `docs/previews/drowned/`):

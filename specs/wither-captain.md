@@ -25,6 +25,24 @@
 - **Wither skeleton skull: about 1 in 3** (owner, 2026-11-25: a better way to skulls than vanilla's 2.5 %). An extra skull roll like vanilla's (killed by a player, `random_chance_with_enchanted_bonus` on Looting): 32 % without Looting, 36 / 40 / 44 % with Looting I / II / III. With the included vanilla roll (2.5 %, Looting 3.5 / 4.5 / 5.5 %), a player kill gives at least one skull 33.7 % of the time (Looting III about 47 %); both rolls landing (two skulls) is under 1 %.
 - **Natural spawning:** a natural wither skeleton spawn standing in a fortress becomes a captain 1 in 50, if no captain is within 48 blocks (mixin on `NaturalSpawner.spawnCategoryForPosition`'s `getMobForSpawn`, using vanilla's `NaturalSpawner.isInNetherFortressBounds`). Spawners and commands as normal; no fixed spot, no respawn rules.
 
+## The captain's mind
+
+`WitherCaptain.Mind` on `Phases` (`wither captain`), ticked in `customServerAiStep`. The rules: [mob behaviour](mob-behavior.md). Numbers in `CaptainTuning`. Not saved: a captain loads NORMAL.
+
+### Player-action table
+
+| State | Walks away 40 blocks | Stands still 60 s nearby | Sneaks / stays out of sight | Hides behind a wall | Hits it (melee) | Shoots it | Dies or logs out | Goes creative or spectator | Leashes, boats or pushes it into water | Walls off its target | A second player arrives | Day/night turns | Wards it (a Totem of Warding's pulse within 8, or a ward over it) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **NORMAL** | Vanilla wither skeleton: chases within its follow range (24) | Fights (vanilla melee); its first fight starts SUMMONING | Vanilla targeting | Vanilla: paths round | The first hit starts SUMMONING; later, 4 hits start it again | As melee | Vanilla: its target is gone | Vanilla drops the target | Can't be leashed (a monster); vanilla | Vanilla pathing | Vanilla nearest target | No change (wither skeletons don't burn) | WARDED |
+| **SUMMONING** (at most 10.5 s) | Summons on, facing its target; ends 3 s after its last blaze | As walks away | Summons on | Summons on | Takes a quarter of the damage; hits don't count toward the next phase | As melee | Summons on | Summons on | Can't be leashed; pushed, it stands where it lands | Summons on | Its blazes target its target | No change | WARDED: the summoning is broken off (blazes already summoned stay) |
+| **WARDED** (at most 10 s) | Backs off until the scare wears off, then NORMAL | As walks away | As walks away | As walks away | Keeps backing off: the scare wins; hits don't start a summoning | As melee | The holder's avoid target dropped: NORMAL | Keeps backing off (warding scares from any holder) | Can't be leashed; pushed, the ward's goal still moves it | Backs off round it | Backs off from the holder only | No change | A new pulse renews the scare |
+
+### States (the `Phases` builder in words)
+
+- **NORMAL:** open-ended (plain wither skeleton AI). Its first fight (a targeted player within 16, or the first hit by any living thing) and every 4th hit after a phase → SUMMONING.
+- **SUMMONING:** limit `SUMMON_LIMIT` (210: the longest phase, three blazes and the linger, plus a second) → NORMAL; it normally ends itself 60 ticks after its last blaze. No beat: the prepare-summon sound is the tell, and the first blaze comes 30 ticks in. `SummonGoal` (priority 0: move, look, jump) holds it still facing its target. Leaving it, however it ends, clears the synced `summoning` flag and the hit count.
+- **WARDED:** limit `WARDED_TICKS` (200) → NORMAL. Beat `WARDED_BEAT` (10): a low rattle, its head to the holder. Entered from either state when it is warded off (`specs/mob-behavior.md` rule 10, `sense/Warded`): an avoid target in its brain (a memory store it ticks itself; a Totem of Warding's pulse leaves the holder there for 5 s) or a goal above its own holding its legs (the ward's flee or walk-out goal outranks `SummonGoal`). A summoning in progress is broken off. No summoning starts and hits don't count while warded. Neither held any more: NORMAL.
+
 ## Soulfire Blazes
 
 - **Entity:** `bubbas_reworked_mobs:soulfire_blaze`, a `Blaze` subclass with blaze attributes and vanilla blaze AI. Texture: the vanilla blaze recoloured to a soul ramp (owner, 2026-11-25: keep vanilla soul colours, match the vanilla blaze's contrast): each step keeps the vanilla blaze colour's OKLCh lightness, the hue sweeps from the soul lantern's deep blue-violet (h 267) in the shadows to soul fire cyan (h 198) from the mids up, and chroma runs near the vanilla blaze's (0.055-0.15); the brightest yellow step becomes vanilla soul fire's bright cyan (L 0.90, C 0.13), since cyan can't be both that light and saturated. Table `BLAZE_TO_SOUL` in `tools-local/make_captain_textures.py`. The renderer hides the orange burning overlay a charged blaze shows; soul fire flame particles drift off it instead, and vanilla's large blaze smoke becomes soul particles (owner, 2026-11-25), each of the two puffs a tick 1 in `CaptainTuning.SOUL_SMOKE_ONE_IN` (6) times (`mixin/BlazeSmokeMixin`); its burn-out puff is soul particles too.
@@ -57,6 +75,7 @@
 
 - **Core:** `captainSummonsWhenItFightsAPlayer` (body in `CaptainGameTest`).
 - **Milestone `CaptainGameTest`:** the phase cuts damage to a quarter, summons 1-3, ends, and comes back after 4 hits; melee within 1.5x a wither skeleton's; 400 loot rolls (1-2 shards each, helm 15-35 %, bones; 400 player kills: a skull 24-44 %; no skull without a player kill); four shards craft a star; a Soulfire Blaze shoots charges, never vanilla fireballs; a charge hits harder than a fireball; charges place soul fire on soul sand and fire on netherrack; a helm-wearing mob takes nothing in soul fire and is hurt in fire (with the Soulguard tests in `SoulfireGameTest`, which also checks the helm carries Soulguard I); summoned blazes burn out on the captain's death; no captain outside a fortress.
+- **Warded:** Totems & Artifacts' `WardingGameTest.pulseBreaksAWitherCaptainsSummoning` (`-PwithMobs`): a pulse takes a summoning captain to WARDED within 3 ticks, the summoning broken off, and it backs off.
 - **Client part `captain`** (`CaptainClientGameTest`): captain-summon-front/side, soulfire-blaze, helm-front/side/close (armour stand), captain-normal, helm-icon (hotbar).
 
 ## Milestone test objectives (no test yet)

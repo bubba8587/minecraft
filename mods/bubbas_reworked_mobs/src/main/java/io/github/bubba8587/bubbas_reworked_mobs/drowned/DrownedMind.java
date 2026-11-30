@@ -8,6 +8,7 @@ import java.util.UUID;
 import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
 import io.github.bubba8587.bubbas_reworked_mobs.meter.Meters;
 import io.github.bubba8587.bubbas_reworked_mobs.sense.Gaze;
+import io.github.bubba8587.bubbas_reworked_mobs.sense.Warded;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Attempts;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Phases;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Travel;
@@ -64,7 +65,9 @@ public final class DrownedMind {
 		/** Holding a victim's other leg beside the one that drags it (not ridden: it follows the victim). */
 		HELP,
 		/** Backing off after letting go, a failed lunge or a hit: a pause, then away under the water. */
-		RETREAT
+		RETREAT,
+		/** Warded off: it lets go and leaves its legs to the ward's goal until the scare wears off. */
+		WARDED
 	}
 
 	private static final Identifier CRAWL_MODIFIER = BubbasReworkedMobs.id("drowned_land_crawl");
@@ -122,6 +125,8 @@ public final class DrownedMind {
 				.limit(State.HELP, DrownedTuning.DRAG_LIMIT, State.RETREAT)
 				.limit(State.RETREAT, DrownedTuning.RETREAT_LIMIT, State.IDLE)
 				.beat(State.RETREAT, DrownedTuning.RETREAT_BEAT)
+				.limit(State.WARDED, DrownedTuning.WARDED_TICKS, State.IDLE)
+				.beat(State.WARDED, DrownedTuning.WARDED_BEAT)
 				.start(State.IDLE);
 		if (!drowned.level().isClientSide()) {
 			phases.track(drowned);
@@ -192,9 +197,9 @@ public final class DrownedMind {
 		return !phases.is(State.IDLE);
 	}
 
-	/** Vanilla's swim control should swim (not walk the floor): travelling, joining, backing off. */
+	/** Vanilla's swim control should swim (not walk the floor): travelling, joining, backing off, warded off. */
 	public boolean wantsToSwim() {
-		return phases.is(State.TRAVEL) || phases.is(State.JOIN) || phases.is(State.RETREAT);
+		return phases.is(State.TRAVEL) || phases.is(State.JOIN) || phases.is(State.RETREAT) || phases.is(State.WARDED);
 	}
 
 	/** Lying down (swimming, crawling on land) or upright (lurking, winding up a lunge, dragging in water). */
@@ -240,6 +245,7 @@ public final class DrownedMind {
 	public void tick(Drowned drowned) {
 		ServerLevel level = (ServerLevel) drowned.level();
 		long time = level.getGameTime();
+		Warded.tickMemories(level, drowned);
 		updateCrawlSpeed(drowned);
 		// Visible meter (game rule show_meters): its grip, blue above its head and on the held player's screen.
 		sentGrip = Meters.sync(drowned, Meters.GRIP, phases.is(State.DRAG) ? grip : 0.0F, sentGrip, DrownedTuning.GRIP_FULL);
@@ -261,6 +267,12 @@ public final class DrownedMind {
 			toIdle(drowned, "it's riding something");
 			return;
 		}
+		if (!phases.is(State.IDLE) && !phases.is(State.WARDED)) {
+			String warded = Warded.why(drowned, 0);
+			if (warded != null) {
+				toWarded(drowned, warded);
+			}
+		}
 		switch (phases.state()) {
 			case IDLE -> tickIdle(drowned, level, time);
 			case TRAVEL -> tickTravel(drowned, level, time);
@@ -269,6 +281,7 @@ public final class DrownedMind {
 			case DRAG -> tickDrag(drowned, level);
 			case JOIN, HELP -> tickHelper(drowned, level);
 			case RETREAT -> tickRetreat(drowned);
+			case WARDED -> tickWarded(drowned);
 		}
 	}
 
@@ -373,7 +386,7 @@ public final class DrownedMind {
 			toTravel(drowned, pinnedSpot, "back to its pinned spot");
 			return;
 		}
-		if ((time + drowned.getId()) % DrownedTuning.SPOT_SEARCH_INTERVAL != 0) {
+		if ((time + drowned.getId()) % DrownedTuning.SPOT_SEARCH_INTERVAL != 0 || Warded.why(drowned, 0) != null) {
 			return;
 		}
 		Player player = nearestPlayer(level, drowned);
@@ -934,7 +947,7 @@ public final class DrownedMind {
 			addGrip(drowned, gripPoints(level, weapon, damage));
 			return;
 		}
-		if (phases.is(State.RETREAT) || phases.is(State.SURGE) && !phases.settling()) {
+		if (phases.is(State.RETREAT) || phases.is(State.WARDED) || phases.is(State.SURGE) && !phases.settling()) {
 			return;
 		}
 		// Found out: backs off, then another spot.
@@ -1027,6 +1040,46 @@ public final class DrownedMind {
 			if (away != null) {
 				drowned.getNavigation().moveTo(away.x, away.y, away.z, DrownedTuning.TRAVEL_SPEED);
 			}
+		}
+	}
+
+	// --- warded off ---------------------------------------------------------------------------------
+
+	/** Warded off: lets go of whoever it holds or helps hold, gurgles, and leaves its legs to the ward's goal. */
+	private void toWarded(Drowned drowned, String why) {
+		LivingEntity held = victim;
+		if (phases.is(State.DRAG)) {
+			releaseHelpers(drowned, false);
+			if (held != null && held.getVehicle() == drowned) {
+				held.stopRiding();
+			}
+		}
+		if (spot != null) {
+			avoid = spot.floor();
+		}
+		victim = null;
+		leader = null;
+		spot = null;
+		grip = 0.0F;
+		deepTarget = null;
+		calm(drowned);
+		if (Warded.mover(drowned, 0) == null) {
+			drowned.getNavigation().stop();
+		}
+		drowned.playSound(SoundEvents.DROWNED_AMBIENT_WATER, 1.0F, 0.8F);
+		phases.go(State.WARDED, why);
+	}
+
+	private void tickWarded(Drowned drowned) {
+		LivingEntity from = Warded.from(drowned);
+		if (phases.settling()) {
+			if (from != null) {
+				drowned.getLookControl().setLookAt(from, 30.0F, 30.0F);
+			}
+			return;
+		}
+		if (from == null && Warded.mover(drowned, 0) == null) {
+			toIdle(drowned, "the ward let it go");
 		}
 	}
 

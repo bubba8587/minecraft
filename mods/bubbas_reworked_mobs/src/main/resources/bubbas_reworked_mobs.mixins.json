@@ -28,6 +28,7 @@
 		"EndermanMixin",
 		"MobAmbientSoundInvoker",
 		"MobDeactivatedMixin",
+		"MobGoalsAccessor",
 		"MobFinalizeSpawnMixin",
 		"MobPersistenceAccessor",
 		"NaturalSpawnerCaptainMixin",

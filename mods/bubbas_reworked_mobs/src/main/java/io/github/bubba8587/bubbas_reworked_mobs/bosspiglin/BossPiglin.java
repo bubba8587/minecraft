@@ -317,7 +317,7 @@ public class BossPiglin extends AbstractPiglin {
 
 	/** Something he should keep away from is in his brain (a Totem of Warding's pulse), and still about. */
 	private boolean warded() {
-		return this.getBrain().getMemory(MemoryModuleType.AVOID_TARGET).filter(e -> e.isAlive() && e.level() == this.level()).isPresent();
+		return io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.from(this) != null;
 	}
 
 	/** His target, in the brain memory a piglin's getTarget reads as well as the field. */
@@ -569,7 +569,7 @@ public class BossPiglin extends AbstractPiglin {
 		if (!this.mind.is(Mind.FLEEING) && !this.mind.is(Mind.WARDED)) {
 			Goal mover = this.outsideMover();
 			if (this.warded()) {
-				this.enter(Mind.WARDED, "warded off by " + this.getBrain().getMemory(MemoryModuleType.AVOID_TARGET).get().getName().getString());
+				this.enter(Mind.WARDED, "warded off by " + io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.from(this).getName().getString());
 			} else if (mover != null) {
 				this.enter(Mind.WARDED, "moved by " + mover.getClass().getSimpleName());
 			}

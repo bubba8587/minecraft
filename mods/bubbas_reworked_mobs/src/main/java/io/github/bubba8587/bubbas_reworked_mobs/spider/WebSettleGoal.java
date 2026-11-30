@@ -249,6 +249,8 @@ public class WebSettleGoal extends Goal {
 				spider.setPos(perch);
 				if (currentWeb(level) == null) {
 					phases.go(State.DOWN, "its web is gone");
+				} else if (io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.inWard(level, spider.blockPosition())) {
+					phases.go(State.DOWN, "a ward over its web");
 				} else if (giant != null && !level.isBrightOutside()) {
 					phases.go(State.DOWN, "dusk");
 				}
