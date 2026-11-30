@@ -102,7 +102,7 @@ public final class ScuttlerGolemGameTest {
 				.thenExecute(() -> ScuttlerTransit.get(level).arriveNow(level, golem.getUUID()))
 				.thenWaitUntil(() -> {
 					ScuttlerGolem home = helper.getLevel().getEntity(golem.getUUID()) instanceof ScuttlerGolem g ? g : null;
-					helper.assertTrue(home != null && !home.isCarrying() && home.phase() == ScuttlerGolem.IDLE, "not home and idle");
+					helper.assertTrue(home != null && !home.isCarrying() && home.phase() == ScuttlerGolem.State.IDLE, "not home and idle");
 					helper.assertTrue(home.distanceToSqr(helper.absoluteVec(Vec3.atCenterOf(PICKUP))) < 6.25, "surfaced away from the pickup");
 				})
 				.thenSucceed();
@@ -145,12 +145,12 @@ public final class ScuttlerGolemGameTest {
 				.thenExecute(() -> ScuttlerTransit.get(level).arriveNow(level, golem.getUUID()))
 				.thenWaitUntil(() -> {
 					ScuttlerGolem g = level.getEntity(golem.getUUID()) instanceof ScuttlerGolem s ? s : null;
-					helper.assertTrue(g != null && g.phase() == ScuttlerGolem.WAITING && g.isCarrying(), "not waiting with the barrel");
+					helper.assertTrue(g != null && g.phase() == ScuttlerGolem.State.WAITING && g.isCarrying(), "not waiting with the barrel");
 				})
 				.thenIdle(20)
 				.thenExecute(() -> {
 					ScuttlerGolem g = (ScuttlerGolem) level.getEntity(golem.getUUID());
-					helper.assertTrue(g != null && g.phase() == ScuttlerGolem.WAITING && g.isCarrying(), "stopped waiting while blocked");
+					helper.assertTrue(g != null && g.phase() == ScuttlerGolem.State.WAITING && g.isCarrying(), "stopped waiting while blocked");
 					helper.setBlock(DROPOFF.above(), Blocks.AIR);
 				})
 				.thenWaitUntil(() -> assertBarrelDelivered(helper))

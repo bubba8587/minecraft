@@ -258,7 +258,7 @@ public class GolemShowcaseClientGameTest implements FabricClientGameTest {
 		// Walking with a stack to a furnace
 		if (freezeWhen(context, server, s -> {
 			StokerGolem g = stokerGolem(s);
-			return g.task() != null && g.task().step() == StokerWork.Step.LOAD && !g.getMainHandItem().isEmpty()
+			return g.task() != null && g.task().transfer() == StokerWork.Transfer.LOAD && !g.getMainHandItem().isEmpty()
 					&& g.action() == StokerGolem.ACTION_NONE && g.position().distanceTo(Vec3.atCenterOf(g.task().pos())) > 2.0;
 		})) {
 			Vec3 at = server.computeOnServer(s -> stokerGolem(s).position());
@@ -343,7 +343,7 @@ public class GolemShowcaseClientGameTest implements FabricClientGameTest {
 		// Hauling the barrel to its patch
 		if (freezeWhen(context, server, s -> {
 			ScuttlerGolem g = scuttlerOrNull(s);
-			return g != null && g.isCarrying() && g.phase() == ScuttlerGolem.GOING && moving(g);
+			return g != null && g.isCarrying() && g.phase() == ScuttlerGolem.State.GOING && moving(g);
 		})) {
 			Vec3 at = server.computeOnServer(s -> scuttlerGolem(s).position());
 			shot(context, at.x, (int) Math.floor(at.y), at.z, -40.0F, 3.2, 0.7, 0.9, 0.0F, "scuttler-hauling-low");
@@ -356,7 +356,7 @@ public class GolemShowcaseClientGameTest implements FabricClientGameTest {
 		// Sinking into the patch
 		if (freezeWhen(context, server, s -> {
 			ScuttlerGolem g = scuttlerOrNull(s);
-			return g != null && g.phase() == ScuttlerGolem.SINKING;
+			return g != null && g.phase() == ScuttlerGolem.State.SINKING && g.sunk(0.0F) > 0.0F;
 		})) {
 			server.runOnServer(s -> s.tickRateManager().setFrozen(false));
 			context.waitTicks(MID_TICKS);
@@ -378,7 +378,7 @@ public class GolemShowcaseClientGameTest implements FabricClientGameTest {
 		});
 		if (freezeWhen(context, server, s -> {
 			ScuttlerGolem g = scuttlerOrNull(s);
-			return g != null && g.phase() == ScuttlerGolem.SURFACING;
+			return g != null && g.phase() == ScuttlerGolem.State.SURFACING;
 		})) {
 			server.runOnServer(s -> s.tickRateManager().setFrozen(false));
 			context.waitTicks(MID_TICKS + 4);

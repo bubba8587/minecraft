@@ -194,7 +194,7 @@ public class ScuttlerGolemClientGameTest implements FabricClientGameTest {
 			g.setRoute(pickup, dropoff);
 			g.setCarried(held);
 		});
-		waitFor(context, server, g -> g.phase() == ScuttlerGolem.SINKING, "never started sinking");
+		waitFor(context, server, g -> g.phase() == ScuttlerGolem.State.SINKING && g.sunk(0.0F) > 0.0F, "never started sinking");
 		context.waitTicks(MID_TICKS);
 		server.runOnServer(s -> s.tickRateManager().setFrozen(true));
 		context.waitTicks(3);
@@ -213,7 +213,7 @@ public class ScuttlerGolemClientGameTest implements FabricClientGameTest {
 			}
 			transit.arriveNow(s.overworld(), transit.travellers().getFirst().id);
 		});
-		waitFor(context, server, g -> g.phase() == ScuttlerGolem.SURFACING, "never surfaced");
+		waitFor(context, server, g -> g.phase() == ScuttlerGolem.State.SURFACING, "never surfaced");
 		context.waitTicks(MID_TICKS);
 		server.runOnServer(s -> s.tickRateManager().setFrozen(true));
 		context.waitTicks(3);

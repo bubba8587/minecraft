@@ -44,6 +44,8 @@ Each mob mind has milestone game tests that walk its table: for each acting stat
 
 | Mind | Mod | Phases | Table | Action tests |
 |---|---|---|---|---|
-| (none yet) | | | | |
+| Scuttler Golem (`ScuttlerGolem`) | World Tweaks | yes | [Scuttler Golem, Mind](world-tweaks/scuttler-golem.md#mind) | `GolemActionGameTest`, `ScuttlerRouteGameTest`; trace `scuttlerSculkBroken` |
+| Stoker Golem (`StokerGolem`) | World Tweaks | yes | [Stoker Golem, Mind](world-tweaks/stoker-golem.md#mind) | `GolemActionGameTest` |
+| Amethyst Golem (`AmethystGolem`) | World Tweaks | yes | [Amethyst Golem, Mind](world-tweaks/amethyst-golem.md#mind) | `GolemActionGameTest` |
 
-Minds still on their own state handling, worst first for players (audit 2026-11-30): camp members walking home (`CampMemberMixin`), drowned travel, lunge and drag (`DrownedMind`), camp patrol (`CampPatrolGoal`, its `done` flag), nest spider holds (`NestSpider`), the seated Boss Piglin (`BossPiglin`), giant spiders (`GiantSpider`, `WebSettleGoal`), creeper watch and pillar (`CreeperWatchGoal`, `CreeperPillar`), enderman jobs (`EndermanJobGoal`), bogged lurk (`BoggedLurk`), the Scuttler and Stoker (`ScuttlerGolem`, `StokerWork`). A change to one of these moves it onto `Phases` and into the table above.
+Minds still on their own state handling, worst first for players (audit 2026-11-30): camp members walking home (`CampMemberMixin`), drowned travel, lunge and drag (`DrownedMind`), camp patrol (`CampPatrolGoal`, its `done` flag), nest spider holds (`NestSpider`), the seated Boss Piglin (`BossPiglin`), giant spiders (`GiantSpider`, `WebSettleGoal`), creeper watch and pillar (`CreeperWatchGoal`, `CreeperPillar`), enderman jobs (`EndermanJobGoal`), bogged lurk (`BoggedLurk`). A change to one of these moves it onto `Phases` and into the table above.

@@ -25,12 +25,12 @@ import net.minecraft.world.phys.Vec3;
 /** Scuttler Golem routes with its AI on: walking to sculk patches and stations, and what it does when a patch or route is wrong. */
 public class ScuttlerRouteGameTest {
 	/** Pickup barrel on its sculk, the drop-off sculk, and their patches (north-west corners), test-relative; floor at y 0. */
-	private static final BlockPos PICKUP = new BlockPos(3, 1, 3);
-	private static final BlockPos DROPOFF = new BlockPos(15, 0, 15);
-	private static final BlockPos PICKUP_PATCH = new BlockPos(6, 0, 6);
-	private static final BlockPos DROPOFF_PATCH = new BlockPos(11, 0, 11);
+	static final BlockPos PICKUP = new BlockPos(3, 1, 3);
+	static final BlockPos DROPOFF = new BlockPos(15, 0, 15);
+	static final BlockPos PICKUP_PATCH = new BlockPos(6, 0, 6);
+	static final BlockPos DROPOFF_PATCH = new BlockPos(11, 0, 11);
 
-	private static void floor(GameTestHelper helper) {
+	static void floor(GameTestHelper helper) {
 		for (int x = 0; x < 20; x++) {
 			for (int z = 0; z < 20; z++) {
 				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
@@ -38,7 +38,7 @@ public class ScuttlerRouteGameTest {
 		}
 	}
 
-	private static void patch(GameTestHelper helper, BlockPos corner, Block block) {
+	static void patch(GameTestHelper helper, BlockPos corner, Block block) {
 		for (int dx = 0; dx <= 1; dx++) {
 			for (int dz = 0; dz <= 1; dz++) {
 				helper.setBlock(corner.offset(dx, 0, dz), block);
@@ -47,7 +47,7 @@ public class ScuttlerRouteGameTest {
 	}
 
 	/** Floor, a full pickup barrel on sculk, a bare sculk drop-off, the patches if asked, and a golem beside the pickup with the route. */
-	private static ScuttlerGolem route(GameTestHelper helper, boolean pickupPatch, boolean dropoffPatch) {
+	static ScuttlerGolem route(GameTestHelper helper, boolean pickupPatch, boolean dropoffPatch) {
 		floor(helper);
 		helper.setBlock(PICKUP.below(), Blocks.SCULK);
 		helper.setBlock(PICKUP, Blocks.BARREL);
@@ -67,11 +67,11 @@ public class ScuttlerRouteGameTest {
 		return golem;
 	}
 
-	private static boolean inTransit(GameTestHelper helper, ScuttlerGolem golem) {
+	static boolean inTransit(GameTestHelper helper, ScuttlerGolem golem) {
 		return ScuttlerTransit.get(helper.getLevel()).find(golem.getUUID()) != null;
 	}
 
-	private static ScuttlerGolem live(GameTestHelper helper, ScuttlerGolem golem) {
+	static ScuttlerGolem live(GameTestHelper helper, ScuttlerGolem golem) {
 		return helper.getLevel().getEntity(golem.getUUID()) instanceof ScuttlerGolem g ? g : null;
 	}
 
@@ -104,7 +104,7 @@ public class ScuttlerRouteGameTest {
 				.thenExecute(() -> ScuttlerTransit.get(level).arriveNow(level, golem.getUUID()))
 				.thenWaitUntil(() -> {
 					ScuttlerGolem g = live(helper, golem);
-					helper.assertTrue(g != null && g.phase() == ScuttlerGolem.IDLE && !g.isCarrying(), "not home and idle");
+					helper.assertTrue(g != null && g.phase() == ScuttlerGolem.State.IDLE && !g.isCarrying(), "not home and idle");
 					helper.assertTrue(g.distanceToSqr(helper.absoluteVec(Vec3.atCenterOf(PICKUP))) <= 6.25, "idle away from the pickup");
 				})
 				.thenSucceed();
@@ -168,7 +168,7 @@ public class ScuttlerRouteGameTest {
 				.thenExecute(() -> ScuttlerTransit.get(level).arriveNow(level, golem.getUUID()))
 				.thenWaitUntil(() -> {
 					ScuttlerGolem g = live(helper, golem);
-					helper.assertTrue(g != null && g.phase() == ScuttlerGolem.WAITING && g.isCarrying(), "not waiting at the blocked drop-off");
+					helper.assertTrue(g != null && g.phase() == ScuttlerGolem.State.WAITING && g.isCarrying(), "not waiting at the blocked drop-off");
 				})
 				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "never headed back with the barrel"))
 				.thenExecute(() -> ScuttlerTransit.get(level).arriveNow(level, golem.getUUID()))
@@ -188,15 +188,15 @@ public class ScuttlerRouteGameTest {
 				.thenSucceed();
 	}
 
-	/** No patch by the pickup: it lifts the barrel and waits there instead of digging in; a patch placed later sends it on its way. */
+	/** No patch by the pickup: it leaves the full barrel where it is; a patch placed later and it lifts it and digs in. */
 	@GameTest(structure = DeepseaTestPieces.YARD, maxTicks = 600)
 	public void waitsForAPatch(GameTestHelper helper) {
 		ScuttlerGolem golem = route(helper, false, true);
 		helper.startSequence()
-				.thenWaitUntil(() -> helper.assertTrue(golem.isCarrying() && golem.phase() == ScuttlerGolem.WAITING, "not waiting with the barrel"))
-				.thenIdle(60)
+				.thenIdle(80)
 				.thenExecute(() -> {
-					helper.assertFalse(inTransit(helper, golem), "dug in with no patch");
+					helper.assertFalse(golem.isCarrying(), "lifted a barrel it has no patch to take through");
+					helper.assertBlockPresent(Blocks.BARREL, PICKUP);
 					patch(helper, PICKUP_PATCH, Blocks.SCULK);
 				})
 				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "never dug in once the patch was there"))
