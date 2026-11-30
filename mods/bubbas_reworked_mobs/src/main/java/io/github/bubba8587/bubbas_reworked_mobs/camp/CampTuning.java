@@ -194,6 +194,8 @@ public final class CampTuning {
 	public static final double PATROL_ARRIVE = 10.0;
 	/** ...walked to in steps of this length (vanilla 10). */
 	public static final double PATROL_STEP = 10.0;
+	/** A follower within this of the leader's step waits there for the next one. */
+	public static final double PATROL_FOLLOWER_ARRIVE = 3.0;
 	/** A step whose surface is more than this above or below the mob stays at the mob's height (overhangs, roofs). */
 	public static final int PATROL_OVERHANG = 4;
 	/** Companions within this of a member keep the patrol going (vanilla 16). */

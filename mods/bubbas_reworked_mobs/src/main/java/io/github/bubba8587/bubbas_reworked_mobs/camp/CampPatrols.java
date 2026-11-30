@@ -2,7 +2,6 @@
 package io.github.bubba8587.bubbas_reworked_mobs.camp;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -66,12 +65,7 @@ public final class CampPatrols {
 	private CampPatrols() {
 	}
 
-	/** A camp's last patrol: its members and when it appeared. */
-	private record Patrol(List<UUID> members, long spawnedAt) {
-	}
-
 	private static final class State {
-		final Map<Long, Patrol> byCamp = new HashMap<>();
 		/** Spread-grid cells whose camp (if any) has been read and registered. */
 		final LongSet scanned = new LongOpenHashSet();
 	}
@@ -167,14 +161,14 @@ public final class CampPatrols {
 
 	/** Whether the camp's last patrol still lives or its cooldown runs. */
 	private static boolean busy(ServerLevel level, CampSite site) {
-		Patrol last = state(level).byCamp.get(site.id);
+		CampSite.Patrol last = site.patrol;
 		if (last == null) {
 			return false;
 		}
-		if (level.getGameTime() - last.spawnedAt < CampTuning.PATROL_COOLDOWN) {
+		if (level.getGameTime() - last.spawnedAt() < CampTuning.PATROL_COOLDOWN) {
 			return true;
 		}
-		for (UUID uuid : last.members) {
+		for (UUID uuid : last.members()) {
 			Entity entity = level.getEntity(uuid);
 			if (entity != null && entity.isAlive()) {
 				return true;
@@ -338,7 +332,8 @@ public final class CampPatrols {
 		if (!members.isEmpty()) {
 			CampPatrolGoal.setTarget(members.getFirst(), target); // followers get the leader's steps
 		}
-		state(level).byCamp.put(site.id, new Patrol(members.stream().map(Entity::getUUID).toList(), level.getGameTime()));
+		site.patrol = new CampSite.Patrol(members.stream().map(Entity::getUUID).toList(), level.getGameTime());
+		CampSites.save(level);
 		return members;
 	}
 

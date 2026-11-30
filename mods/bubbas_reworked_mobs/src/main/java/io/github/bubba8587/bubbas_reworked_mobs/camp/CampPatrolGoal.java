@@ -75,7 +75,8 @@ public final class CampPatrolGoal extends Goal {
 	@Override
 	public void tick() {
 		PathNavigation navigation = mob.getNavigation();
-		if (!navigation.isDone()) {
+		// Walking, or can't path yet (not on the ground, in water or riding).
+		if (!navigation.isDone() || !mob.onGround() && !mob.isInLiquid() && !mob.isPassenger()) {
 			return;
 		}
 		boolean leader = leader();
@@ -89,25 +90,39 @@ public final class CampPatrolGoal extends Goal {
 			newTarget();
 			return;
 		}
+		// A follower: to the leader's step itself, then waits for the next one.
+		if (!leader) {
+			if (target.closerToCenterThan(mob.position(), CampTuning.PATROL_FOLLOWER_ARRIVE)) {
+				TARGETS.remove(mob);
+			} else if (!navigation.moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, CampTuning.PATROL_SPEED)) {
+				moveRandomly();
+				cooldownUntil = mob.level().getGameTime() + CampTuning.PATROL_STUCK_COOLDOWN;
+			}
+			return;
+		}
 		// Vanilla's step: aim a little to the side of the target, a step at a time.
 		Vec3 longTarget = Vec3.atBottomCenterOf(target);
 		Vec3 self = mob.position();
 		longTarget = self.subtract(longTarget).yRot(90.0F).scale(0.4).add(longTarget);
-		Vec3 step = mob instanceof PathfinderMob walker
-				? LandRandomPos.getPosTowards(walker, (int) CampTuning.PATROL_STEP, CampTuning.PATROL_OVERHANG, longTarget)
-				: null;
+		Vec3 step = null;
+		if (mob instanceof PathfinderMob walker) {
+			step = LandRandomPos.getPosTowards(walker, (int) CampTuning.PATROL_STEP, CampTuning.PATROL_OVERHANG, longTarget);
+			if (step == null) {
+				step = LandRandomPos.getPosTowards(walker, (int) CampTuning.PATROL_STEP, CampTuning.PATROL_OVERHANG, Vec3.atBottomCenterOf(target));
+			}
+		}
 		if (step == null) {
 			moveRandomly();
 			cooldownUntil = mob.level().getGameTime() + CampTuning.PATROL_STUCK_COOLDOWN;
 			return;
 		}
 		BlockPos pathTarget = BlockPos.containing(step);
-		double speed = leader ? CampTuning.PATROL_LEADER_SPEED : CampTuning.PATROL_SPEED;
+		double speed = CampTuning.PATROL_LEADER_SPEED;
 		if (!navigation.moveTo(pathTarget.getX(), pathTarget.getY(), pathTarget.getZ(), speed)
 				&& !navigation.moveTo(target.getX(), mob.getBlockY(), target.getZ(), speed)) {
 			moveRandomly();
 			cooldownUntil = mob.level().getGameTime() + CampTuning.PATROL_STUCK_COOLDOWN;
-		} else if (leader) {
+		} else {
 			for (Mob companion : companions) {
 				setTarget(companion, pathTarget);
 			}

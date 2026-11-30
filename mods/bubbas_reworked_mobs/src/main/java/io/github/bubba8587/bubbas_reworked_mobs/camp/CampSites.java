@@ -89,6 +89,11 @@ public final class CampSites {
 		sites.disarmedOutposts = List.copyOf(boxes);
 	}
 
+	/** Drops the in-memory camps so the next lookup reads them back from the saved attachment (tests: a reload). */
+	public static void reloadFromSaved(ServerLevel level) {
+		LEVELS.remove(level);
+	}
+
 	/** Every registered camp and outpost of the level. */
 	public static List<CampSite> all(ServerLevel level) {
 		return List.copyOf(sites(level).byId.values());

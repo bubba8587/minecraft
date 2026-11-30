@@ -49,17 +49,25 @@ public final class CampSite {
 				BlockPos.CODEC.fieldOf("banner").forGetter(Floor::banner)).apply(i, Floor::new));
 	}
 
+	/** A camp's last patrol: its members and the game time it appeared. */
+	public record Patrol(List<UUID> members, long spawnedAt) {
+		public static final Codec<Patrol> CODEC = RecordCodecBuilder.create(i -> i.group(
+				UUIDUtil.CODEC.listOf().fieldOf("members").forGetter(Patrol::members),
+				Codec.LONG.fieldOf("spawned_at").forGetter(Patrol::spawnedAt)).apply(i, Patrol::new));
+	}
+
 	/** The fields past the first fifteen (a record codec holds sixteen), saved at the same level. */
-	private record Extras(Optional<Throne> throne, List<Floor> floors, int planned, Optional<BlockPos> leader, boolean tidied) {
+	private record Extras(Optional<Throne> throne, List<Floor> floors, int planned, Optional<BlockPos> leader, boolean tidied, Optional<Patrol> patrol) {
 		static final com.mojang.serialization.MapCodec<Extras> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 				Throne.CODEC.optionalFieldOf("throne").forGetter(Extras::throne),
 				Floor.CODEC.listOf().optionalFieldOf("floors", List.of()).forGetter(Extras::floors),
 				Codec.INT.optionalFieldOf("planned", 0).forGetter(Extras::planned),
 				BlockPos.CODEC.optionalFieldOf("leader").forGetter(Extras::leader),
-				Codec.BOOL.optionalFieldOf("tidied", false).forGetter(Extras::tidied)).apply(i, Extras::new));
+				Codec.BOOL.optionalFieldOf("tidied", false).forGetter(Extras::tidied),
+				Patrol.CODEC.optionalFieldOf("patrol").forGetter(Extras::patrol)).apply(i, Extras::new));
 
 		static Extras of(CampSite s) {
-			return new Extras(Optional.ofNullable(s.throne), s.floors, s.planned, Optional.ofNullable(s.leader), s.tidied);
+			return new Extras(Optional.ofNullable(s.throne), s.floors, s.planned, Optional.ofNullable(s.leader), s.tidied, Optional.ofNullable(s.patrol));
 		}
 	}
 
@@ -108,6 +116,8 @@ public final class CampSite {
 	final @Nullable BlockPos leader;
 	/** Its rooms and tunnels have had their first-visit tidy. */
 	boolean tidied;
+	/** Its last patrol, or null: none yet (old saves too). */
+	@Nullable Patrol patrol;
 
 	private CampSite(long id, Optional<String> kind, BoundingBox box, BlockPos centre, int size, List<BlockPos> towers, List<BlockPos> ground,
 			List<BlockPos> shade, List<BlockPos> pens, boolean stable, boolean spawned, boolean armed, boolean rearmed, boolean quiet, List<UUID> members,
@@ -132,6 +142,7 @@ public final class CampSite {
 		this.planned = extras.planned();
 		this.leader = extras.leader().orElse(null);
 		this.tidied = extras.tidied();
+		this.patrol = extras.patrol().orElse(null);
 	}
 
 	/** A camp, from its piece. */
@@ -139,7 +150,7 @@ public final class CampSite {
 		return new CampSite(id, Optional.of(piece.kind().id()), piece.getBoundingBox(), piece.centre(), piece.size().ordinal(), towers, ground,
 				piece.shadeSpots(), piece.tetherPosts(), piece.hasStable(), false, true,
 				false, false, List.of(), new Extras(Optional.ofNullable(piece.throne()), floorsOf(piece), piece.layout() >= 2 && !piece.kind().nether() ? piece.floorsPlanned() : 0,
-						piece.floors().isEmpty() ? Optional.empty() : Optional.of(piece.floors().getLast().leaderSpot()), false));
+						piece.floors().isEmpty() ? Optional.empty() : Optional.of(piece.floors().getLast().leaderSpot()), false, Optional.empty()));
 	}
 
 	private static List<Floor> floorsOf(CampPiece piece) {
@@ -153,7 +164,7 @@ public final class CampSite {
 	/** A pillager outpost. */
 	static CampSite outpost(long id, BoundingBox box) {
 		return new CampSite(id, Optional.empty(), box, box.getCenter(), 0, List.of(), List.of(), List.of(), List.of(), false, false, true, false, false, List.of(),
-				new Extras(Optional.empty(), List.of(), 0, Optional.empty(), true));
+				new Extras(Optional.empty(), List.of(), 0, Optional.empty(), true, Optional.empty()));
 	}
 
 	public long id() {
@@ -239,5 +250,10 @@ public final class CampSite {
 	/** Its roster still alive (UUIDs). */
 	public List<UUID> members() {
 		return List.copyOf(members);
+	}
+
+	/** Its last patrol, or null. */
+	public @Nullable Patrol patrol() {
+		return patrol;
 	}
 }

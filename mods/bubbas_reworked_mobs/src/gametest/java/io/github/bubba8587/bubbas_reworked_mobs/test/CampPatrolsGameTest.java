@@ -2,7 +2,9 @@
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import io.github.bubba8587.bubbas_reworked_mobs.api.Endermen;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampBanners;
@@ -13,17 +15,27 @@ import io.github.bubba8587.bubbas_reworked_mobs.camp.CampPiece;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSite;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampTuning;
+import io.github.bubba8587.bubbas_reworked_mobs.undead.FireWard;
+import io.github.bubba8587.bubbas_reworked_mobs.undead.UndeadTuning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -243,5 +255,216 @@ public class CampPatrolsGameTest {
 			x += 10;
 		}
 		helper.succeed();
+	}
+
+	/** A camp registered (not built) far off the field, its territory over it. */
+	private static CampSite farCamp(GameTestHelper helper, CampKind kind, int dz) {
+		return CampSites.register(helper.getLevel(), new CampPiece(1L, helper.absolutePos(CENTRE).offset(0, 0, dz), kind, CampTuning.Size.SMALL));
+	}
+
+	private static Mob leaderOf(List<Mob> patrol) {
+		return patrol.stream().filter(m -> m.entityTags().contains(CampTuning.PATROL_LEADER_TAG)).findFirst().orElseThrow();
+	}
+
+	/**
+	 * A camp's patrol is saved with it: after a reload its cooldown still runs, and with the cooldown over its live
+	 * patrol is still the camp's; once that patrol is gone it sends another. An old save (no patrol field) reads as no
+	 * patrol. Own environment: the reload swaps every camp of the level for its saved copy.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:patrol_save", structure = CampsGameTest.FIELD, maxTicks = 5)
+	public void patrolStateSurvivesAReload(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		CampSite site = camp(helper, CampKind.SKELETON, 35L);
+		ServerPlayer player = player(helper);
+		List<Mob> patrol = tryUntil(helper, player);
+		TestCleanup.whenDone(helper, () -> discard(helper, patrol));
+		helper.assertTrue(!patrol.isEmpty() && site.patrol() != null, "a first patrol");
+		Tag saved = CampSites.SAVED.persistenceCodec().encodeStart(NbtOps.INSTANCE, level.getAttached(CampSites.SAVED)).getOrThrow();
+
+		reload(level, saved);
+		CampSite back = CampSites.get(level, site.id());
+		helper.assertTrue(back != null && back != site, "the camp is read back from its save");
+		helper.assertTrue(back.patrol() != null && back.patrol().members().equals(patrol.stream().map(Entity::getUUID).toList())
+				&& back.patrol().spawnedAt() == site.patrol().spawnedAt(), "its patrol is saved: " + back.patrol() + " vs " + site.patrol());
+		helper.assertTrue(tryUntil(helper, player).isEmpty(), "no second patrol while the cooldown runs, after a reload");
+
+		reload(level, withPatrol(saved, site.id(), level.getGameTime() - CampTuning.PATROL_COOLDOWN - 1));
+		helper.assertTrue(tryUntil(helper, player).isEmpty(), "cooldown over: the live patrol, reloaded, still holds the camp's next one back");
+		discard(helper, patrol);
+		List<Mob> next = tryUntil(helper, player);
+		TestCleanup.whenDone(helper, () -> discard(helper, next));
+		helper.assertTrue(!next.isEmpty(), "cooldown over and the patrol gone: the camp sends another");
+
+		reload(level, withPatrol(saved, site.id(), null));
+		helper.assertTrue(CampSites.get(level, site.id()).patrol() == null, "an old save has no patrol");
+		List<Mob> old = tryUntil(helper, player);
+		TestCleanup.whenDone(helper, () -> discard(helper, old));
+		helper.assertTrue(!old.isEmpty(), "an old save reads as no patrol, cooldown over");
+		helper.succeed();
+	}
+
+	private static void reload(ServerLevel level, Tag saved) {
+		level.setAttached(CampSites.SAVED, CampSites.SAVED.persistenceCodec().parse(NbtOps.INSTANCE, saved).getOrThrow());
+		CampSites.reloadFromSaved(level);
+	}
+
+	/** The saved camps with one camp's patrol appearing at {@code spawnedAt}, or (null) its patrol field removed. */
+	private static Tag withPatrol(Tag saved, long id, Long spawnedAt) {
+		ListTag list = ((ListTag) saved).copy();
+		for (int i = 0; i < list.size(); i++) {
+			CompoundTag site = list.getCompound(i).orElseThrow();
+			if (site.getLong("id").orElse(0L) == id) {
+				if (spawnedAt == null) {
+					site.remove("patrol");
+				} else {
+					site.getCompound("patrol").orElseThrow().putLong("spawned_at", spawnedAt);
+				}
+			}
+		}
+		return list;
+	}
+
+	/**
+	 * No patrol member spawns inside a lit campfire's or soul campfire's fire ward. The fires are buried a block under
+	 * the ground, so no light reaches the spawn spots (patrols also need block light 8 or less): the ward alone keeps
+	 * them off. With two of the four spawn squares warded patrols still come, on the other side; with all four, none.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 5)
+	public void noPatrolSpawnsInAFireWard(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = player(helper);
+		CampPiece piece = new CampPiece(1L, helper.absolutePos(CENTRE), CampKind.ZOMBIE, CampTuning.Size.SMALL);
+		BlockPos at = player.blockPosition();
+		int[][] squares = { { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } };
+		List<BlockPos> fires = new ArrayList<>();
+		for (int i = 0; i < squares.length; i++) {
+			BlockPos fire = at.offset(squares[i][0] * 8, -2, squares[i][1] * 8);
+			level.setBlock(fire, (i % 2 == 0 ? Blocks.CAMPFIRE : Blocks.SOUL_CAMPFIRE).defaultBlockState().setValue(CampfireBlock.LIT, true), 3);
+			helper.assertTrue(FireWard.repels(level.getBlockState(fire)), "a lit fire at " + fire);
+			fires.add(fire);
+			if (i == 1) {
+				int spawned = 0;
+				for (int n = 0; n < 24; n++) {
+					CampSites.register(level, piece);
+					List<Mob> patrol = CampPatrols.trySpawn(level, player, RandomSource.create(n), NEAR, FAR);
+					TestCleanup.whenDone(helper, () -> discard(helper, patrol));
+					for (Mob mob : patrol) {
+						helper.assertTrue(warding(mob.blockPosition(), fires) == null, "a member spawned at " + mob.blockPosition() + " in the ward of "
+								+ warding(mob.blockPosition(), fires));
+					}
+					spawned += patrol.isEmpty() ? 0 : 1;
+					discard(helper, patrol);
+				}
+				helper.assertTrue(spawned >= 20, "patrols still come on the side with no fire: " + spawned + " of 24 (camp for the player at " + java.util.Optional.ofNullable(CampPatrols.campFor(level, at)).map(CampSite::centre).orElse(null) + ", ours at " + piece.centre() + ")");
+			}
+		}
+		for (int n = 0; n < 24; n++) {
+			CampSite site = CampSites.register(level, piece);
+			helper.assertTrue(CampPatrols.ownsTerritory(site), "the camp owns its territory");
+			List<Mob> patrol = CampPatrols.trySpawn(level, player, RandomSource.create(100 + n), NEAR, FAR);
+			TestCleanup.whenDone(helper, () -> discard(helper, patrol));
+			helper.assertTrue(patrol.isEmpty(), "every spawn spot warded, but a patrol came at " + (patrol.isEmpty() ? null : patrol.getFirst().blockPosition()));
+		}
+		helper.succeed();
+	}
+
+	/** The fire whose ward holds {@code pos}, or null. */
+	private static BlockPos warding(BlockPos pos, List<BlockPos> fires) {
+		for (BlockPos fire : fires) {
+			if (Math.abs(pos.getX() - fire.getX()) <= UndeadTuning.FIRE_WARD_RADIUS && Math.abs(pos.getZ() - fire.getZ()) <= UndeadTuning.FIRE_WARD_RADIUS
+					&& Math.abs(pos.getY() - fire.getY()) <= UndeadTuning.FIRE_WARD_VERTICAL) {
+				return fire;
+			}
+		}
+		return null;
+	}
+
+	/** Over 400 leader deaths, about 1 in 4 drops its camp map (PATROL_MAP_CHANCE): 100 expected, 70-130 allowed (3.5 sigma). */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 5)
+	public void aboutOneLeaderInFourDropsAMap(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		CampSite site = farCamp(helper, CampKind.ZOMBIE, -90);
+		Vec3 spot = helper.absoluteVec(new Vec3(16.5, 8.0, 24.5));
+		int deaths = 400;
+		for (int i = 0; i < deaths; i++) {
+			Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+			helper.assertTrue(zombie != null, "a zombie");
+			zombie.snapTo(spot.x, spot.y, spot.z, 0.0F, 0.0F);
+			zombie.addTag(CampTuning.PATROL_TAG);
+			zombie.addTag(tag(site));
+			zombie.addTag(CampTuning.PATROL_LEADER_TAG);
+			level.addFreshEntity(zombie);
+			zombie.kill(level);
+			zombie.discard();
+		}
+		List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(spot, spot).inflate(3.0));
+		drops.forEach(Entity::discard);
+		long maps = drops.stream().filter(d -> d.getItem().is(Items.FILLED_MAP)).count();
+		helper.assertTrue(maps >= 70 && maps <= 130, maps + " maps from " + deaths + " leader deaths (expected about " + (int) (deaths * CampTuning.PATROL_MAP_CHANCE) + ")");
+		helper.succeed();
+	}
+
+	/** A patrol walking a strip of land between two lakes for 300 ticks never steps into the water (its steps are vanilla land spots). */
+	@GameTest(environment = "bubbas_reworked_mobs-test:patrol_walk", structure = CampsGameTest.FIELD, maxTicks = 600)
+	public void patrolBesideALakeStaysDry(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (int x = 1; x <= 30; x++) {
+			for (int z = 9; z <= 39; z++) {
+				if (z >= 20 && z <= 28) {
+					continue;
+				}
+				for (int y = 5; y <= 7; y++) {
+					level.setBlock(helper.absolutePos(new BlockPos(x, y, z)), Blocks.WATER.defaultBlockState(), 2);
+				}
+			}
+		}
+		CampSite site = farCamp(helper, CampKind.ZOMBIE, 110);
+		List<Mob> patrol = CampPatrols.spawn(level, site, helper.absolutePos(new BlockPos(3, 8, 24)), helper.absolutePos(new BlockPos(29, 8, 24)), false,
+				RandomSource.create(11));
+		TestCleanup.whenDone(helper, () -> discard(helper, patrol));
+		helper.assertTrue(patrol.size() >= 2, "a patrol of " + patrol.size());
+		patrol.forEach(Mob::setPersistenceRequired);
+		Mob leader = leaderOf(patrol);
+		Vec3 start = leader.position();
+		List<String> wet = new ArrayList<>();
+		helper.onEachTick(() -> {
+			for (Mob mob : patrol) {
+				mob.setTarget(null);
+				if (wet.isEmpty() && (mob.isInWater() || level.getFluidState(mob.blockPosition()).is(FluidTags.WATER))) {
+					wet.add((mob == leader ? "the leader" : "a member") + " in the water at " + helper.relativeVec(mob.position()));
+				}
+			}
+		});
+		helper.succeedWhen(() -> {
+			helper.assertTrue(wet.isEmpty(), wet.isEmpty() ? "" : wet.getFirst());
+			helper.assertTrue(leader.isAlive(), "the leader is still there: " + leader.getRemovalReason());
+			helper.assertTrue(helper.getTick() >= 300, "still walking, tick " + helper.getTick());
+			helper.assertTrue(leader.position().distanceTo(start) > 5.0, "the leader walks the strip (a failed step waits 200 ticks): moved " + leader.position().distanceTo(start));
+		});
+	}
+
+	/** A skeleton patrol's leader burns in full daylight like its followers: its banner is in its off-hand, not on its head. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_noon", structure = CampsGameTest.FIELD, maxTicks = 300)
+	public void skeletonLeaderBurnsInDaylight(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		CampSite site = farCamp(helper, CampKind.SKELETON, -100);
+		List<Mob> patrol = CampPatrols.spawn(level, site, helper.absolutePos(new BlockPos(16, 8, 24)), helper.absolutePos(new BlockPos(16, 8, 40)), false,
+				RandomSource.create(13));
+		TestCleanup.whenDone(helper, () -> discard(helper, patrol));
+		helper.assertTrue(patrol.size() >= 2, "a patrol of " + patrol.size());
+		Mob leader = leaderOf(patrol);
+		helper.assertTrue(leader.getItemBySlot(EquipmentSlot.OFFHAND).getItem() instanceof BannerItem, "the leader holds its banner");
+		helper.assertTrue(!(leader.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof BannerItem), "no banner on the leader's head");
+		for (Mob mob : patrol) {
+			helper.assertTrue(mob.getType() == EntityTypes.SKELETON, "a skeleton: " + mob);
+			mob.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY); // vanilla's random helmets keep the sun off
+			mob.setPersistenceRequired();
+		}
+		Set<Mob> burned = new HashSet<>();
+		helper.onEachTick(() -> patrol.stream().filter(Entity::isOnFire).forEach(burned::add));
+		helper.succeedWhen(() -> {
+			helper.assertTrue(burned.contains(leader), "the leader burns in the sun");
+			helper.assertTrue(burned.size() == patrol.size(), "every follower burns too: " + burned.size() + " of " + patrol.size());
+		});
 	}
 }
