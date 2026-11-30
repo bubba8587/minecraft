@@ -69,8 +69,11 @@ public final class TraderPosts {
 	public static void initialize() {
 	}
 
-	/** The nearest post whose centre is within {@code range} blocks (across) of {@code at}; null when none. */
-	public static @Nullable TraderPostPiece nearest(ServerLevel level, BlockPos at, int range) {
+	/**
+	 * The nearest post whose centre is within {@code range} blocks (across) of {@code at}; null when none. With
+	 * {@code load} false, only posts whose start chunk is already loaded count (nothing is loaded or generated).
+	 */
+	public static @Nullable TraderPostPiece nearest(ServerLevel level, BlockPos at, int range, boolean load) {
 		var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(KEY);
 		var set = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).getValue(SET);
 		if (structure == null || set == null || !(set.placement() instanceof RandomSpreadStructurePlacement placement)) {
@@ -90,7 +93,7 @@ public final class TraderPosts {
 				if (cdx * cdx + cdz * cdz > bestD) {
 					continue;
 				}
-				ChunkAccess access = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS, true);
+				ChunkAccess access = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS, load);
 				StructureStart start = access == null ? null : access.getStartForStructure(structure);
 				if (start != null && start.isValid() && start.getPieces().getFirst() instanceof TraderPostPiece piece) {
 					double dx = piece.centre().getX() - at.getX();
@@ -115,7 +118,7 @@ public final class TraderPosts {
 		if (meetingNear(level, playerPos)) {
 			return null;
 		}
-		return inRange(level, playerPos, nearest(level, playerPos, DRAW_RANGE));
+		return inRange(level, playerPos, nearest(level, playerPos, DRAW_RANGE, false));
 	}
 
 	/** {@link #redirect} with the post already found (tests). */

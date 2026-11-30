@@ -437,12 +437,12 @@ public final class EndermanJobGoal extends Goal {
 		nextSearch = enderman.tickCount + EndermanTuning.JOB_BEAT;
 	}
 
-	/** After its beat it teleports away from its cairn with its block (its mind vanishes it later); a kept one holds on instead. */
+	/** After its beat it teleports away from its cairn with its block, retrying until a jump lands (its mind vanishes it later); a kept one holds on instead. */
 	private void leave(ServerLevel level) {
 		holdStill();
 		if (!leftCairn) {
-			leftCairn = true;
 			if (kept()) {
+				leftCairn = true;
 				mind.go(State.IDLE, null, "kept: holds its block");
 				return;
 			}
@@ -453,9 +453,7 @@ public final class EndermanJobGoal extends Goal {
 			Vec3 away = from == null ? enderman.position() : Vec3.atBottomCenterOf(from.origin());
 			Vec3 spot = LandRandomPos.getPosAway(enderman, EndermanTuning.LEAVE_DISTANCE_MIN / Mth.SQRT_OF_TWO, EndermanTuning.LEAVE_DISTANCE_MAX,
 					EndermanTuning.LEAVE_HEIGHT, away);
-			if (spot != null) {
-				enderman.teleport(spot.x, spot.y, spot.z);
-			}
+			leftCairn = spot != null && enderman.teleport(spot.x, spot.y, spot.z);
 		}
 	}
 

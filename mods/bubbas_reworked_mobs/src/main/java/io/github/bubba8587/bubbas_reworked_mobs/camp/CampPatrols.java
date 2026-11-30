@@ -231,7 +231,9 @@ public final class CampPatrols {
 					continue;
 				}
 				// not there yet: generated off the main thread, registered back on it
-				level.getChunkSource().getChunkFuture(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS, true)
+				java.util.concurrent.CompletableFuture.supplyAsync(() -> level.getChunkSource().getChunkFuture(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS, true),
+						net.minecraft.util.Util.backgroundExecutor())
+						.thenCompose(future -> future)
 						.thenAcceptAsync(result -> result.ifSuccess(access -> registerStart(level, structure, access, chunk)), level.getServer());
 			}
 		}

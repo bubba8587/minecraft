@@ -26,6 +26,7 @@ Part of the [Reworked Mobs: endermen spec](README.md).
 - `rippleRestoresGroundButNotBuilds`: checks its own ripple is done (`Ripples.running(level, centre)`); other tests' pulses share the level.
 - `offeringLaidOncePerCairn`.
 - `pulseOddsTerrainOverOre`: ten pulses at 0.12/0.012 over a dug-out field with ore two below the surface. The first pulse fills 5-22 % of 243 terrain cells; after ten, terrain > 50 %, ore < 30 % and under a third of terrain; ore spots only ever air or ore.
+- `bigPulseCoversItsAreaWithinBudget`: a radius-170 pulse at chance 0 (changes nothing) over ~396 force-loaded chunks, four times the terrain cache, with each chunk's terrain held to 50 ms (`TerrainOracle.MIN_BUILD_MILLIS`) and ticks held to 20 a second: every chunk and column worked, none skipped, and no tick looks at more than `RIPPLE_BLOCKS_PER_TICK` plus one column's worst case. Prints `[endermen] big pulse ...` (chunks, ticks, most blocks and ms in a tick). About 55 s, most of it the 20-a-second pace; it slows the rest of its batch to that pace while it runs.
 - `pulseRepeatsAndBuilds`: chance 1: re-dug blocks come back on the next pulse; stone in an ore spot stays stone; a plank keeps its columns untouched.
 
 **Milestone, `CairnTradeGameTest`:**

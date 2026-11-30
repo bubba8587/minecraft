@@ -197,8 +197,12 @@ public final class EndermanTuning {
 	public static final int OFFERING_GAP = 2;
 
 	// --- the ripple (a used Totem of the Beginning) -------------------------------------------------------
-	/** Columns whose generated terrain isn't worked out yet are retried for this long, then skipped. */
+	/** A chunk whose generated terrain isn't worked out yet when the ring reaches it is waited on for this long, then skipped. */
 	public static final int RIPPLE_PENDING_TICKS = 600;
+	/** A ripple asks for at most this many chunks' generated terrain at once (half the cache: the rest is the endermen's). */
+	public static final int RIPPLE_WAVE_CHUNKS = TERRAIN_CACHE_CHUNKS / 2;
+	/** All ripples in a level together look at most about this many blocks a tick (each column finishes once started). */
+	public static final int RIPPLE_BLOCKS_PER_TICK = 64_000;
 	/** A column is left alone when any column this close (horizontally) holds a built or placed-looking block. */
 	public static final int RIPPLE_PROTECT_RADIUS = 2;
 	/** At most this many particles a tick (one per changed block, at most). */

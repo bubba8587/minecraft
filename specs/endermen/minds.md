@@ -72,7 +72,7 @@ Every state but IDLE and GONE also ends (to IDLE, keeping the block) when the en
 - **Job searches keep a next-due tick** rather than `Every`: the goal's `canUse` runs every other tick, so an exact-tick test misses every due tick with an odd offset; and right after a job the next search comes when its beat ends.
 - **Trampling's last step** goes straight onto the farmland through the move control: vanilla's paths end beside their goal (within one block), and trampling needs standing on it.
 - **The hole sweep** reads every column of one chunk a second (it needs them all); chunks go nearest first by `withinBoxByManhattanDistance`.
-- **The ripple** sorts its disc's columns by true distance once per ripple (`betweenClosed`, then a sort), so it widens as a circle; vanilla's nearest-first orders are Manhattan (a diamond) or a square spiral.
+- **The ripple** sorts each chunk's columns, and the chunks by their nearest column, by true distance once per ripple (`betweenClosed`, then a sort), so it widens as a circle; vanilla's nearest-first orders are Manhattan (a diamond) or a square spiral. It works a bounded wave of chunks at a time (`ripple-and-pulse.md`, "Cost, any size"): vanilla has no budgeted area-edit system to use.
 
 ## Tests
 
