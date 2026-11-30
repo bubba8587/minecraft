@@ -136,7 +136,7 @@ Every published mod's test mod fixes that with shared code in `gradle/shared-gam
 Rules:
 - `maxAttempts` does nothing on the test server (only a test's first attempt counts). Don't use it to paper over a flake.
 - Chase one test with `-PgametestFilter=<selector>`.
-- Open flakes are listed in `BACKLOG.md`.
+- Open flakes are listed under "Flaky tests" below; a flake is a bug (`docs/process/fixing.md`).
 
 Still unexplained, and not seen since the fixes below: the light engine standing still (`strongLightCalmsSleepersInWorld`), and a drowned freezing mid-water at path node 2 (`swimsToALurkSpotNearThePlayer`).
 
@@ -161,6 +161,18 @@ Still unexplained, and not seen since the fixes below: the light engine standing
 | `wardStopsSpawnsAndSendsMonstersOut` (zombie "stuck" inside; about 2 in 10) | One null `getPosTowards` roll marked the zombie trapped for `TRAPPED_RECHECK_TICKS` (200), longer than the rest of the test. | Leaving a ward tries up to 6 positions and counts as trapped only if none gives a path out. |
 
 Both verified with `-PrerunGametests`: 10/10 each alone and 10/10 of the whole core suite.
+
+## Flaky tests
+
+Open, oldest first. Each was seen to fail and then pass on a rerun. Since 2026-11-30 the test isolation (frozen clock, area cleanup, failure context) is shared by every published mod, which may already cure some; a failure now logs each nearby mob's tracked minds. Investigate one at a time in short loops (`docs/process/fixing.md`); delete a line when its cause is fixed or it hasn't been seen in 50 runs. A builder's unverified half-finished diff from 2026-11-24 is in `docs/patches/flaky-tests-wip-2026-11-24.patch`.
+
+- Reworked Mobs, light engine standing still (`strongLightCalmsSleepersInWorld`; its failure message dumps the light engine and worker threads) and a drowned freezing mid-water at path node 2 (`swimsToALurkSpotNearThePlayer`, 2 in ~90 single runs): not seen since 2026-11-16.
+- Reworked Mobs camps, "fence faults" (`ClippedBuild.tidyFences` at chunk edges): `outpost_portal_room_can_be_reached`, `camp_fences_end_cleanly`, `outpost_ramp_can_be_climbed`; and `outpost_roster_and_penned_hoglins` (one leader found 1). 2026-11-23.
+- Reworked Mobs: `GiantSpiderGameTest.leavesItsPerchAndComesBackToFeed` ("only wandered 1.0"); `CampsGameTest.exposedCampMobsSeekShade` (once, with `-PwithGems`). 2026-11-24.
+- Reworked Mobs: `outOfOrderBuildersFinishHalfBuiltCairn` (92 of 93 standing). 2026-11-24.
+- Totems & Artifacts: `CryptWardsGameTest.cryptStatuesStandInEveryWing` ("PAUPER: the statues split the crypt floor into 2 walkable areas", with `-PwithMobs`, in builders' worktrees; passed 3 of 3 alone on 2026-11-30 with shared isolation).
+- Reworked Mobs: `EndermanTotemsGameTest.rippleRestoresGroundButNotBuilds` ("the ripple is still running on tick 30"). 2026-11-25.
+- Reworked Mobs: `CampsGameTest.stablesHoldTetheredMounts` (tether post check, 1 in 4) and `CampsGameTest.zombieCanClimbOutOfTheRoom` (1 fault in 138 walks, 1 in 15 runs: a leader-sized husk-camp path ending at the first step). 2026-11-29.
 
 ## Shared name check (B20)
 

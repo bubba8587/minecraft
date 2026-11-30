@@ -43,6 +43,8 @@ Owner: Organic Glowstone Dust, black dye, sand, gravel and iron nugget stay as o
 
 Recipes for blocks that are otherwise scarce or non-renewable (owner's additions in 1.1.0).
 
+- **What counts as renewable** (owner, 2026-11-24): trades and barters don't count. Quartz is not renewable without barters (owner, 2026-11-29): there is no stone-to-quartz loop, and the best cycle (2 quartz → 4 crafted andesite → 4 shards → 1 quartz) loses half, so any change to the shard recipe keeps 2 or more shards per quartz. Horse armor and sponge are skipped.
+
 - `mud2clay` is generous on purpose (4 balls, a full clay block's worth): clay is already renewable in vanilla (mud dries over pointed dripstone), and sand is renewable through `blast2sand`.
 - Its sand choice is an explicit list, not `#minecraft:sand`, because that tag includes suspicious sand.
 
