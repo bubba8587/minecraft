@@ -11,8 +11,8 @@ Part of the [Reworked Mobs: Ancient Fabricators spec](README.md).
   - `breakingTheHiddenSpawnerStopsItForGood`: once a mob has dropped, the spawner is broken; broken is saved, the deck mob wakes, no more drops;
   - `wardenWakesWhenItHearsAPlayerAtTheMachine`: one Warden, passive and persistent, wakes angry at a survival player at the floor beacon;
   - `debuffsWithoutReworkedBeacons`: Mining Fatigue III, Weakness, Slowness. Its Fabricator also carries the secrets checks: the tell is chiseled over a ladder; reject and buried chests carry their tables and the buried ones can open; the throat holds twisting vines; the intake is open; the spawner is where the design says and hidden on all six sides;
-  - `officeGemPoolRollsOneInThree`: the office gem pool rolls about 1 in 3 (900 rolls, 25-42 %; the real table with Infused Gems, else the pool's `condition` decoded from the file);
-  - `officeGemsCarryTheirEffect`: with Infused Gems, office-chest gems carry their effect component (they came out blank when the entries used the pre-26.x `functions` key);
+  - `officeTableHoldsAGemPool`: the office table's gem entries sit behind a random_chance (the loaded table with Infused Gems, else the pool's `condition` decoded from the file);
+  - `officeGemsCarryTheirEffect`: with Infused Gems, office-chest gems (seeded rolls until one turns up) carry their effect component (they came out blank when the entries used the pre-26.x `functions` key);
   - `lootFilesUseCurrentKeys`: no `bubbas_*` loot table or item modifier on the server uses an old-form key (`"function"`, `"functions"` outside a sequence, a `"conditions"` list);
   - `chestTablesRollTheirLoot` (no Fabricator built): reject and buried tables roll items, reject gear comes out damaged, every office chest holds valuables and a treasure.
 - **Client part `factories`** (`FactoriesClientGameTest`):

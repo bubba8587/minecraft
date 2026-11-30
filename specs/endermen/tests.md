@@ -14,7 +14,7 @@ Part of the [Reworked Mobs: endermen spec](README.md).
 - `busyEndermanIgnoresEyeContact`.
 - `trampleFarmlandBackToDirt`.
 - `breakingCairnAngersEndermen`: a floor block doesn't; a cairn block angers all around; hitting one near a site angers the others.
-- `siteSpawnsBuildersUpToItsCap`: random natural spawns and spawner endermen and creepers stay vanilla, cairn spawns are caretakers; an unfinished site spawns exactly up to its cap (or one past it for a bottleneck builder), close to the site; most newcomers carry a missing block destined for its spot.
+- `siteSpawnsBuildersUpToItsCap`: random natural spawns and spawner endermen and creepers stay vanilla, cairn spawns are caretakers; an unfinished site spawns exactly up to its cap (or one past it for a bottleneck builder), close to the site; newcomers include builders carrying a missing block destined for its spot.
 - `wardStopsSpawningAndWork`.
 - `carryingCaretakerStillDespawns`.
 - `outOfOrderBuildersFinishHalfBuiltCairn` (environment `enderman_relay`, night): builders arriving out of order at a half-built cairn set blocks down and others bring them in; the cairn finishes within a night with no builder idle, and no builder leaves with a block the cairn still needs. Setup: a 93-block cairn, seed 1234, radius 8, built to one above its origin, 49 builders every 2 s carrying the missing blocks top first, each homed on the cairn as `cairn builders` builders are. Finished tick 2300-2700 (once 4100), 32 to 48 set-downs, longest idle carry 14-15 ticks, farthest carrier 16-18 blocks out. It turns the cairn spawner rule off and force-loads the field's chunks while it runs, then restores both (pass or fail).
@@ -30,7 +30,7 @@ Part of the [Reworked Mobs: endermen spec](README.md).
 
 **Milestone, `CairnTradeGameTest`:**
 - `tradePadsSitInDifferentPlaces`: ten cairns, including the test world's seeds 11, 22, 33 and 44, all have pads at different offsets, and all seven cairn forms get a pad.
-- `tradeTableAlwaysAnswers`: 2000 rolls, never empty, more than 15 kinds; rare discs 40-140 (about 85) and sniffer eggs 8-60 (about 28).
+- `tradeTableAlwaysAnswers`: 2000 rolls, never empty, more than 15 kinds, rare discs and sniffer eggs among them.
 - `heldItemLaysOnTheGround`: one at a time, not on top of a display, not in mid-air.
 - `hittingTheStaringEndermanCallsTheTradeOff` (environment `enderman_trade_hit`): hit mid-stare, it leaves TRADE and turns on the player within a second; the trade goes nowhere, the item stays, and the enderman loses its taker tag.
 - `answerForATakenPadLiesBesideIt`: a second item laid while the answer is away stays on the pad, the answer lies beside it, and the next check treats the second item as a new offer.

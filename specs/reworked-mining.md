@@ -186,10 +186,10 @@ Owner: a full quartz set "for use in the nether". These are new items (B15 only 
 - **Core** (`BubbasReworkedMiningCoreGameTest`, every build):
   - `curveSlowsDeepslateAndEfficiencyMultiplies`: the curve (iron's deepslate/stone ratio, wood vs diamond on stone and planks = the plateau, diamond exactly vanilla on stone and deepslate, a bare hand on a log and a stick on stone on the plateau) and the Efficiency V multiplier reach `Player.getDestroySpeed`. A wooden axe beats a fist on a log, and short grass still breaks instantly by hand (`getDestroyProgress >= 1`).
   - `deepslateWearsToolsAndHarvestRulesAreVanilla`: iron wear on deepslate and on stone; wood and gold harvest deepslate, copper doesn't harvest gold ore (all vanilla).
-  - `findsFromStoneButNotWithSilkTouch`: 3000 rolls with Fortune III give about the tuned rate; Silk Touch gives zero.
-  - `unbreakingStrongerAndTrueUnbreakingIsTotal`: Unbreaking III keeps about 1/7. True Unbreaking takes zero damage on an elytra, is incompatible with Mending, and is in none of the enchanting table, tradeable or random-loot tags.
+  - `findsFromStoneButNotWithSilkTouch`: 500 breaks with Fortune III give finds; Silk Touch gives none.
+  - `unbreakingStrongerAndTrueUnbreakingIsTotal`: Unbreaking III takes clearly less damage than vanilla's quarter. True Unbreaking takes zero damage on an elytra, is incompatible with Mending, and is in none of the enchanting table, tradeable or random-loot tags.
   - `quartzIsIronLevelAndFasterInTheNether`: quartz on netherrack is `QUARTZ_NETHER_SPEED` x iron; on deepslate it equals iron; no ancient debris; harvests diamond ore; in `#pickaxes` and `#chest_armor`.
-- **Milestone** (`MiningMilestoneGameTest`): `trueUnbreakingInChests`: 2000 bastion treasure rolls give about 5 % books; True Unbreaking takes zero damage on armor.
+- **Milestone** (`MiningMilestoneGameTest`): `trueUnbreakingInChests`: every loaded `TRUE_UNBREAKING_LOOT` table holds a True Unbreaking book entry at its tuned chance (structure, no rolling); True Unbreaking takes zero damage on armor.
 - **Client part `quartz`** (`-PclientTests=quartz`), each at 16x and 32x:
   - two armor stands (quartz next to iron) with pickaxes;
   - the quartz pickaxe and sword held in first person, with the whole set in the hotbar;

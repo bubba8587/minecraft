@@ -119,7 +119,7 @@ All objectives have tests. Test-lite (`specs/quality.md`, "Test suites"): `Extra
   - `syntheticPropertyIsAddedAndNaturalIsTheDefault`
   - `naturalOreKeepsVanillaDropsAndXp`: drops, Fortune III 1..4, Silk Touch, XP.
   - `syntheticOreUsesItsOwnTableAndGivesNoXp`: a survival player places the recipe result and mines it six times with plain and Fortune III picks: at most one diamond, never XP. Silk Touch gives back an item identical to the recipe result, which places synthetic ore again.
-  - `syntheticOreDropsADiamondAboutOneTimeInFour`: 2000 rolls of the ore's loot table with a fixed seed, plain and Fortune III: 420..580 diamonds, the rest empty; natural ore always drops one.
+  - `syntheticOreDropsADiamondOrNothing`: 200 rolls of the ore's loot table with a fixed seed, plain and Fortune III: each one diamond or nothing, both turn up; natural ore always drops one.
   - `pickBlockOnSyntheticGivesPlainOre`
   - `savesWithAndWithoutThePropertyLoad`
 - **Client** (`BubbasExtraRecipesClientGameTest`, milestone, `runClientGameTest -PmilestoneTests`; screenshots in `build/run/clientGameTest/screenshots/`):

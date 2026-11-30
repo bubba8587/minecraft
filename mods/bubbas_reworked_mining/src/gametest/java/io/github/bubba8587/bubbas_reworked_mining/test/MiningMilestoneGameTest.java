@@ -8,6 +8,7 @@ import io.github.bubba8587.bubbas_reworked_mining.curve.MiningCurve;
 import io.github.bubba8587.bubbas_reworked_mining.curve.NoDropCue;
 import io.github.bubba8587.bubbas_reworked_mining.enchant.ModEnchantments;
 import io.github.bubba8587.bubbas_reworked_mining.registry.ModItems;
+import io.github.bubba8587.shared.test.LootLook;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -37,11 +38,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -213,25 +209,20 @@ public class MiningMilestoneGameTest {
 		helper.succeed();
 	}
 
-	/** True Unbreaking books turn up in the tuned chests at about the tuned rate. */
+	/** Every tuned chest holds a True Unbreaking book entry at its tuned chance; True Unbreaking armor takes no damage. */
 	@GameTest
 	public void trueUnbreakingInChests(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		Holder<Enchantment> trueUnbreaking = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(ModEnchantments.TRUE_UNBREAKING);
-		ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/bastion_treasure"));
-		LootTable table = level.getServer().reloadableRegistries().getLootTable(key);
-		int rolls = 2000;
-		int books = 0;
-		for (int i = 0; i < rolls; i++) {
-			LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO)).create(LootContextParamSets.CHEST);
-			for (ItemStack stack : table.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED01L * 100000L + i))) {
-				if (stack.is(Items.ENCHANTED_BOOK) && EnchantmentHelper.getEnchantmentsForCrafting(stack).getLevel(trueUnbreaking) > 0) {
-					books++;
-				}
+		String id = ModEnchantments.TRUE_UNBREAKING.identifier().toString();
+		for (var tuned : MiningTuning.TRUE_UNBREAKING_LOOT.entrySet()) {
+			if (LootLook.json(level, tuned.getKey()) == null) {
+				continue; // another mod's table that isn't installed in this run
 			}
+			var books = LootLook.of(level, tuned.getKey(), Items.BOOK).stream().filter(e -> LootLook.mentions(e, id)).toList();
+			helper.assertTrue(books.stream().anyMatch(e -> Math.abs(e.chance() - tuned.getValue()) < 1.0E-4F),
+					tuned.getKey().identifier() + ": True Unbreaking book entries " + books.stream().map(LootLook.Entry::chance).toList());
 		}
-		float expected = rolls * MiningTuning.TRUE_UNBREAKING_LOOT.get(key);
-		helper.assertTrue(books > expected * 0.5F && books < expected * 1.5F, "books " + books + " of " + rolls + ", expected about " + expected);
 
 		ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
 		chestplate.enchant(trueUnbreaking, 1);

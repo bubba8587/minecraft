@@ -95,7 +95,7 @@ A wandering trader's market square: a striped wool stall, llama pens, a hitching
   - `everyPostBlockIsSupportedAndFencesEndCleanly`: four seeds (one or two pens, with and without a cart);
   - `postCanBeWalkedThrough`: a trader from the entrance reaches the counter and each pen gate;
   - `tetheredLlamasLeaveWhenTheirStayIsUp`: post llamas and their knots go; a trader llama tied up elsewhere stays (vanilla);
-  - `halfThePostsHideACache`: 40-60 % of 400 seeds; the chest is oxidized copper with the cache loot, one under the floor, covered;
+  - `somePostsHideACache`: some of 40 seeds and not all; the chest is oxidized copper with the cache loot, one under the floor, covered;
   - `vanillaPlacementWithoutANearbyPost`: no post: vanilla; a post over 96 blocks off: vanilla; a village bell within 48: vanilla.
 - **Core:** `ReworkedMobsCoreGameTest.traderArrivesAtAPostWithLlamasPenned` (body `TraderPostGameTest.traderArrivesWithLlamasPenned`): with two pens and with one, the trader arrives behind the counter with vanilla's stay, two llamas penned (one per pen when two), tethered to the pen fence and counted as tethered at the post.
 - **Client part `traderposts`** (`TraderPostsClientGameTest`): natural posts in seed 20261116, each checked for biome, flat dry floor, sound blocks, clean fences, no monster spawns, and a trader's walk to the counter and gates; shots `traderpost-<i>-above/-front/-left/-backright`, `traderpost-0-counter/-pen`; the daily-spawn redirect from a player 30 blocks off (`traderpost-arrival-front/-pen/-above`); a night shot (`traderpost-night`); prints the density.

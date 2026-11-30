@@ -114,12 +114,12 @@ Owner playtest: camps were too easy to clear, especially by day: the whole roste
 
 All in `CampDungeonGameTest` (deep field `camp_deep_field`, 48 x 46 x 48, ground 22 above the bottom, refilled by `resetDeep`; environments `camp_deep` midnight and `camp_deep_noon`):
 
-- `dungeonFloorsBySize`: small 2, large 3, medium 2 or 3 (35-65 % three over 64 seeds), every kind; room sizes within range; shells a block apart except joined parts, inside the box and within reach; every planned floor built on deep flat ground; the deepest room is the hall and its tunnel turns.
+- `dungeonFloorsBySize`: small 2, large 3, medium 2 or 3 (both over 64 seeds), every kind; room sizes within range; shells a block apart except joined parts, inside the box and within reach; every planned floor built on deep flat ground; the deepest room is the hall and its tunnel turns.
 - `shallowWorldDropsFloors`: a world 12 deep under the camp gets only floor 1, which is the hall; superflat depth gets no rooms.
 - `everyFloorCanBeWalked`: every kind and size, 3 seeds plus once on rising land: a zombie and a leader-sized zombie path from each room up to the room above (room 1: to the fire's side) and back down; 4 air over every tunnel cell.
 - `everyBannerIsReachable`: one wall banner of the kind per room, at the top air row, facing in, walkable to from the up doorway; surface banners gone leaves it armed, all room banners but one too, the last disarms it, one put back re-arms it.
 - `roomChestsByFloor`: every room's chest with its tier's table, in the banner-wall row, can open, can be walked to.
-- `hoardOddsAsStated`: 1000 rolls: hoard diamonds 30-80, enchanted gear 820-900; hall never a diamond.
+- `onlyHoardsHoldDiamonds`: both hoard tables hold a diamond entry, hall and room tables none (read from the tables).
 - `dungeonSealsHazards`: a water pocket, a lava pocket, a cave and a spawner across room 2 and its tunnel: no fluid in or touching a carved cell, no lava within 2, no non-solid shell cell, no spawner.
 - `legacyPieceBuildsTheOldRoom`: a piece with no `Layout` builds the single room with the old box, nothing dug below, no room banner; a saved mini-dungeon piece reloads the same plan and box.
 - `rosterSplitByFloor` / `AtNoon`: members per post match `posts` for the floors built, the leader in the hall, archers on the towers first, floor guards in their rooms under rock.

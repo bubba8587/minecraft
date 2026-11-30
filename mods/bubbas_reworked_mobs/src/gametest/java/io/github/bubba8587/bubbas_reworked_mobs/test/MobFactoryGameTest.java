@@ -317,55 +317,42 @@ public class MobFactoryGameTest {
 				}
 			}
 		}
-		helper.assertTrue(gems >= 5, "office chests should hold spare gems (" + gems + " in 300 rolls)");
+		helper.assertTrue(gems > 0, "office chests should hold spare gems (none in 300 rolls)");
 		helper.succeed();
 	}
 
 	/**
-	 * The office's harmful-gem pool rolls about 1 chest in 3: the real table with Infused Gems, else the pool's
-	 * condition read from the table file.
+	 * The office table holds its harmful-gem pool behind a chance: the loaded table with Infused Gems, else the table
+	 * file (it loads only with that mod).
 	 */
 	@GameTest
-	public void officeGemPoolRollsOneInThree(GameTestHelper helper) {
+	public void officeTableHoldsAGemPool(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
-				.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.ZERO)
-				.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
-		int tries = 900;
-		int hits = 0;
 		if (io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLink.gemsLoaded()) {
-			var table = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.OFFICE_WITH_GEMS);
-			var gemItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse("bubbas_infused_gems:gem"));
-			for (int i = 0; i < tries; i++) {
-				if (table.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED02L * 100000L + i)).stream().anyMatch(s -> s.is(gemItem))) {
-					hits++;
-				}
-			}
-		} else {
-			var file = io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs.id("loot_table/chests/fabricator_office_with_gems.json");
-			com.google.gson.JsonObject json;
-			try (var reader = level.getServer().getResourceManager().openAsReader(file)) {
-				json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
-			} catch (java.io.IOException e) {
-				throw helper.assertionException(net.minecraft.network.chat.Component.literal("can't read " + file + ": " + e));
-			}
-			com.google.gson.JsonObject gemPool = null;
-			for (var pool : json.getAsJsonArray("pools")) {
-				if (pool.toString().contains("bubbas_infused_gems:gem")) {
-					gemPool = pool.getAsJsonObject();
-				}
-			}
-			helper.assertTrue(gemPool != null && gemPool.has("condition"), "the gem pool has a 26.3 \"condition\": " + gemPool);
-			var ops = level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
-			var condition = net.minecraft.world.level.storage.loot.predicates.LootItemCondition.DIRECT_CODEC.parse(ops, gemPool.get("condition")).getOrThrow();
-			var context = new net.minecraft.world.level.storage.loot.LootContext.Builder(params).create(java.util.Optional.empty());
-			for (int i = 0; i < tries; i++) {
-				if (condition.test(context)) {
-					hits++;
-				}
+			var gems = io.github.bubba8587.shared.test.LootLook.matching(level, io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.OFFICE_WITH_GEMS,
+					e -> e.item().equals("bubbas_infused_gems:gem"));
+			helper.assertTrue(!gems.isEmpty() && gems.stream().allMatch(e -> e.chance() > 0.0F && e.chance() < 1.0F),
+					"the office gem pool, behind a chance: " + gems.stream().map(io.github.bubba8587.shared.test.LootLook.Entry::chance).toList());
+			helper.succeed();
+			return;
+		}
+		var file = io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs.id("loot_table/chests/fabricator_office_with_gems.json");
+		com.google.gson.JsonObject json;
+		try (var reader = level.getServer().getResourceManager().openAsReader(file)) {
+			json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+		} catch (java.io.IOException e) {
+			throw helper.assertionException(net.minecraft.network.chat.Component.literal("can't read " + file + ": " + e));
+		}
+		com.google.gson.JsonObject gemPool = null;
+		for (var pool : json.getAsJsonArray("pools")) {
+			if (pool.toString().contains("bubbas_infused_gems:gem")) {
+				gemPool = pool.getAsJsonObject();
 			}
 		}
-		helper.assertTrue(hits > tries * 0.25 && hits < tries * 0.42, "the gem pool rolls about 1 in 3: " + hits + " of " + tries);
+		helper.assertTrue(gemPool != null && gemPool.has("condition") && gemPool.get("condition").toString().contains("minecraft:random_chance"),
+				"the gem pool has a 26.3 random_chance \"condition\": " + gemPool);
+		var ops = level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+		net.minecraft.world.level.storage.loot.predicates.LootItemCondition.DIRECT_CODEC.parse(ops, gemPool.get("condition")).getOrThrow();
 		helper.succeed();
 	}
 

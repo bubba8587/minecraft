@@ -23,10 +23,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -649,21 +645,12 @@ public class DrownedGameTest {
 				.thenSucceed();
 	}
 
-	/** Buried treasure can hold a trident (rare). */
+	/** Buried treasure holds a trident entry at TREASURE_TRIDENT_CHANCE. */
 	@GameTest(maxTicks = 5)
 	public void buriedTreasureCanHoldATrident(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
-		LootTable table = level.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.BURIED_TREASURE);
-		int found = 0;
-		for (int i = 0; i < 400; i++) {
-			LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO)).create(LootContextParamSets.CHEST);
-			for (ItemStack stack : table.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED01L * 100000L + i))) {
-				if (stack.is(Items.TRIDENT)) {
-					found++;
-				}
-			}
-		}
-		helper.assertTrue(found > 10 && found < 90, "about 10 % of buried treasure should hold a trident, found " + found + " in 400");
+		var found = io.github.bubba8587.shared.test.LootLook.of(helper.getLevel(), BuiltInLootTables.BURIED_TREASURE, Items.TRIDENT);
+		helper.assertTrue(found.stream().anyMatch(e -> Math.abs(e.chance() - DrownedTuning.TREASURE_TRIDENT_CHANCE) < 1.0E-4F),
+				"buried treasure's trident entries: " + found.stream().map(io.github.bubba8587.shared.test.LootLook.Entry::chance).toList());
 		helper.succeed();
 	}
 }

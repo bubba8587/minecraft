@@ -24,6 +24,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
+import io.github.bubba8587.shared.test.LootLook;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -497,59 +498,24 @@ public class TotemsGameTest {
 
 	// --- loot ------------------------------------------------------------------------------------------
 
-	/** Milestone. Every listed chest gives its totem at about its chance (300 rolls each, generous bounds). */
+	/** Milestone. Every listed table holds its totem at its tuned chance; evokers keep their Undying and never give Warding. */
 	@GameTest(maxTicks = 20)
 	public void totemsAreFoundInLoot(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		for (Map.Entry<Item, Map<ResourceKey<LootTable>, Float>> totem : TotemsLoot.all().entrySet()) {
 			for (Map.Entry<ResourceKey<LootTable>, Float> table : totem.getValue().entrySet()) {
-				LootTable loot = level.getServer().reloadableRegistries().getLootTable(table.getKey());
-				if (table.getKey().identifier().getPath().startsWith("entities/")) {
-					continue;
-				}
-				if (loot == LootTable.EMPTY) {
+				if (LootLook.json(level, table.getKey()) == null) {
 					continue; // another mod's table (Reworked Mobs' crypts) that isn't installed in this run
 				}
-				int found = 0;
-				int rolls = 300;
-				for (int i = 0; i < rolls; i++) {
-					LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
-					for (ItemStack stack : loot.getRandomItems(params)) {
-						if (stack.is(totem.getKey())) {
-							found++;
-						}
-					}
-				}
-				double expected = rolls * table.getValue();
-				helper.assertTrue(found > expected * 0.3 && found < expected * 2.0 + 5,
-						totem.getKey() + " in " + table.getKey().identifier() + ": " + found + " of " + rolls + " (expected about " + expected + ")");
+				List<LootLook.Entry> found = LootLook.of(level, table.getKey(), totem.getKey());
+				helper.assertTrue(found.stream().anyMatch(e -> Math.abs(e.chance() - Math.min(1.0F, table.getValue())) < 1.0E-4F),
+						totem.getKey() + " in " + table.getKey().identifier() + " at " + table.getValue() + ": found " + found.stream().map(LootLook.Entry::chance).toList());
 			}
 		}
-		// Evokers: Keeping at about EVOKER_KEEPING beside their Undying, never Warding; rolled as entity loot with the evoker as the victim.
-		var evoker = helper.spawnWithNoFreeWill(EntityTypes.EVOKER, new BlockPos(1, 1, 1));
-		LootTable evokerLoot = level.getServer().reloadableRegistries().getLootTable(EntityTypes.EVOKER.getDefaultLootTable().orElseThrow());
-		int fromEvokers = 0;
-		int wardingFromEvokers = 0;
-		int undying = 0;
-		for (int i = 0; i < 1000; i++) {
-			LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.THIS_ENTITY, evoker)
-					.withParameter(LootContextParams.ORIGIN, evoker.position())
-					.withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().generic()).create(LootContextParamSets.ENTITY);
-			for (ItemStack stack : evokerLoot.getRandomItems(params)) {
-				if (stack.is(ModItems.TOTEM_OF_KEEPING)) {
-					fromEvokers++;
-				} else if (stack.is(ModItems.TOTEM_OF_WARDING)) {
-					wardingFromEvokers++;
-				} else if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) {
-					undying++;
-				}
-			}
-		}
-		evoker.discard();
-		double keeping = 1000 * io.github.bubba8587.bubbas_totems_artifacts.totems.TotemsTuning.EVOKER_KEEPING;
-		helper.assertTrue(fromEvokers > keeping * 0.7 && fromEvokers < keeping * 1.3, "evokers dropping a Totem of Keeping: " + fromEvokers + " of 1000");
-		helper.assertTrue(wardingFromEvokers == 0, "evokers no longer drop Warding: " + wardingFromEvokers);
-		helper.assertTrue(undying == 1000, "evokers still drop their Totem of Undying every time: " + undying);
+		ResourceKey<LootTable> evoker = EntityTypes.EVOKER.getDefaultLootTable().orElseThrow();
+		helper.assertTrue(LootLook.of(level, evoker, ModItems.TOTEM_OF_WARDING).isEmpty(), "evokers no longer drop Warding");
+		helper.assertTrue(LootLook.of(level, evoker, net.minecraft.world.item.Items.TOTEM_OF_UNDYING).stream().anyMatch(e -> e.chance() == 1.0F),
+				"evokers still drop their Totem of Undying every time");
 		helper.succeed();
 	}
 

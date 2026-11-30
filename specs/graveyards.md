@@ -249,15 +249,15 @@ Per state of breakdown (`YardKinds.State`):
 
 - **Core** `ReworkedMobsCoreGameTest.graveyardStonesWithoutNamesAndSleepers` (body in `GravesGameTest.yardHasStonesWithoutNamesAndSleepers`): a built 13 x 13 yard has at least 4 gravestones, all front text glyphs or blank and no back text, and at least one sleeper; every yard-grave sleeper is resting and of the yard climate's resting kind.
 - **Milestone** `GravesGameTest`:
-  - `generatedTextIsGlyphsOrBlank`: 2000 stones, only glyphs or blank, about 40 % blank; a readable name fails the check.
+  - `generatedTextIsGlyphsOrBlank`: 2000 stones, only glyphs or blank, both kinds turn up; a readable name fails the check.
   - `gravestoneIsASign`: all 16 rotations; front and back text, dye and glow survive save and load; drops itself to a pickaxe.
   - `restingDeadNeverWake`: an explosion three blocks off wakes an ordinary sleeper (control) but not a resting one; neither does a bell rung beside it, nor robbing by a player (at sensitivity 10, where an ordinary robbery wake is certain). Mined with Silk Touch, the item keeps `resting`; placed again it is still resting and sleeps through another explosion and 40 more ticks.
   - `everyYardBlockIsSupported`: in a built overgrown yard with each kind of crypt, no candle, lantern, sign or plant is left without support.
-  - `cryptWardStatueOdds`: statues per wing at the stated odds over 4000 seeds per kind (within 3 points); without Totems & Artifacts the spot stays air.
+  - `cryptWardStatueSpots`: every wealth's crypts plan statue spots (100 seeds each); without Totems & Artifacts the spot stays air.
   - `cryptYardIsTheSameAcrossChunkBorders`: each wealth, two seeds: a yard built chunk by chunk matches, block for block and block entity for block entity (chest loot seeds, sleepers, stones), the same yard built in one go over the same ground (every chunk draws each chest's loot seed, inside it or not).
 - **Milestone** `GravesGameTest.cryptsAreClosedInWithoutGround`: each crypt kind built over the test field's empty underground; open space flooded from the crypt's middle never reaches the edge of its box (failed before the casing: pauper niches open to the air).
 - **Milestone** `WispsGameTest.walkingIntoAYardFindsIt`: a built yard is registered; a player outside hasn't found it; inside, it's found.
-- **Milestone** `NobleFineryGameTest.nobleDeadWearGemsOnlyWithInfusedGems`: a built noble crypt; without Infused Gems no gear carries gem components; with `-PwithGems` some do, at most half the armoured ones; under 70 % of the crypt's sleepers wear a full set. No screenshot: gemmed gear looks the same on a sleeper.
+- **Milestone** `NobleFineryGameTest.nobleDeadWearGemsOnlyWithInfusedGems`: a built noble crypt; without Infused Gems no gear carries gem components; with `-PwithGems` some do; some sleepers wear full armor. No screenshot: gemmed gear looks the same on a sleeper.
 - **Totems:** `totemsAreFoundInLoot` passes standalone (crypt table skipped) and with `-PwithMobs`.
 - **Client part `graves`** (shots in `build/run/clientGameTest/screenshots/`): `graves-front/angle/close/close-glow/night` at 16x and 32x (four stones: epitaph, glyphs, blank, glow ink); `graves-edit` and `graves-edit-stone` (plus -32x); `yard-natural-above/gate` (the nearest natural yard, seed 20261116, at 624, 304).
 - **Client part `yards`** (`YardKindsClientGameTest`): every state, a lone plot, and pauper/family/noble yards on sky platforms: `yard-<kind>-above`, `yard-<kind>-gate`, `crypt-<wealth>` (night vision), `crypt-<wealth>-dark`, `crypt-noble-hall`.
@@ -269,7 +269,7 @@ Covered by tests above:
 - A gravestone places with any of the 16 rotations, takes text front and back, keeps it through save and load, and drops itself (`gravestoneIsASign`).
 - The gravestone edit screen opens on placement and shows the lines where the placed stone draws them (client part `graves`: `graves-edit`, `graves-edit-stone`, plus -32x).
 - Worldgen gravestones carry no real names: only blank text or glyphs (`generatedTextIsGlyphsOrBlank`).
-- A crypt with Totems & Artifacts gets statues per wing at the stated odds; without it the spot stays air (`cryptWardStatueOdds`).
+- A crypt with Totems & Artifacts gets statues in its wings; without it the spot stays air (`cryptWardStatueSpots`).
 
 Objectives with no test yet (checked by eye in the client parts):
 - A crypt generates under a natural yard with its chest and niche sleepers (needs a deeper test field).

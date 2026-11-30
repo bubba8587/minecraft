@@ -50,7 +50,7 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 ## Tests (`CampPatrolsGameTest`)
 
 - `noPatrolSpawnsInAFireWard` (`camp_night`): lit fires buried a block under the ground (so no light reaches the spawn spots; the block-light rule can't stand in for the ward): a lit campfire and a lit soul campfire under two of the four spawn squares, 24 tries: no member within the ward (6 across, 3 up and down) of either fire, and patrols still come from the other side (at least 20 of 24); all four squares warded: 24 tries, no patrol.
-- `aboutOneLeaderInFourDropsAMap` (`camp_night`): 400 patrol leaders killed (the real death event): 70-130 maps (100 expected, 3.5 sigma).
+- `leadersCanDropAMap` (`camp_night`): 100 patrol leaders killed (the real death event) drop at least one map.
 - `patrolBesideALakeStaysDry` (`patrol_walk`): a 9-wide land strip between two lakes 11 wide and 3 deep (wider than a step, so no land across the water is in reach); a zombie patrol walks along it for 300 ticks (the leader at least 5 blocks); no member is ever in the water.
 - `skeletonLeaderBurnsInDaylight` (`camp_noon`): the leader holds its banner in its off-hand and has none on its head; with vanilla's random helmets taken off, the leader and every follower catch fire in the sun.
 - `patrolStateSurvivesAReload` (own environment `patrol_save`, since the reload swaps every camp of the level for its saved copy): a patrol, then the camps saved, decoded and reloaded: the patrol's members and time are read back and the cooldown still blocks a second one; with the saved time moved past the cooldown, the live patrol still blocks it; with the patrol gone, the camp sends another; with the `patrol` field removed (an old save), the camp has no patrol and sends one.

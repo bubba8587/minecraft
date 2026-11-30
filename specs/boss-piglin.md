@@ -97,7 +97,7 @@ Owner: brought into the Overworld he should become a zombified Boss Piglin (his 
 - A Boss Piglin that isn't immune, in the Overworld, converts into the zombified boss: a `ZombifiedPiglin` subclass of its own type at the boss's size, health ratio, name, persistence, nausea, gravity, fire immunity, the trimmed gear (drop chance 0) and empty hands, vanilla's zombified piglin goals (`BossPiglinGameTest.zombifiesIntoTheZombifiedBoss`).
 - Neutral until hit: leaves a survival player alone, then targets the attacker and a nearby vanilla zombified piglin joins in (`zombifiedBossIsNeutralUntilHit`).
 - The spawn egg spawns full-size, full-health zombified bosses in the trimmed gold (`zombifiedBossSpawnEgg`).
-- Drops: the boss's table every time (gold; each trimmed piece about 1 in 2; template about 1 in 3) plus rotten flesh (`zombifiedBossDropsTheBossLoot`).
+- Drops: the boss's table every time (gold; every trimmed piece and the template turn up in 100 kills) plus rotten flesh (`zombifiedBossDropsTheBossLoot`).
 - A fleeing boss wedged in a gap narrower than him gets out instead of re-planning the same route (covered by `seatedWhileTheRosterLivesThenFlees`, which wedged about 40% of runs before the fix; no dedicated test).
 - Client part `zombifiedboss` (`ZombifiedBossPiglinClientGameTest`): the zombified boss between a vanilla zombified piglin and the living Boss Piglin, front, face close-up, side, aggressive (arms raised), a bare one (no armour) front and back for the skin and ragged cape, each at 16x and 32x, and the spawn eggs in the hotbar.
 

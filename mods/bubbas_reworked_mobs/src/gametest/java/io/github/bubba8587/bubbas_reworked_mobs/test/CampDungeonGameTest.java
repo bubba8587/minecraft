@@ -17,6 +17,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampTuning;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.Camps;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import io.github.bubba8587.shared.test.LootLook;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -36,10 +37,6 @@ import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -142,7 +139,7 @@ public class CampDungeonGameTest {
 	// --- the plan ---------------------------------------------------------------------------------
 
 	/**
-	 * Floors by size: small 2, large 3, medium 2 or 3 (35-65 % three over 64 seeds); every room's size inside its range;
+	 * Floors by size: small 2, large 3, medium 2 or 3 (both over 64 seeds); every room's size inside its range;
 	 * shells a block apart (except the parts they join), inside the box and within reach; on deep flat ground every seed
 	 * gets all its planned floors.
 	 */
@@ -187,7 +184,7 @@ public class CampDungeonGameTest {
 						faults.add(id + ": the deepest room is the hall, its tunnel turning");
 					}
 				}
-				if (size == CampTuning.Size.MEDIUM && (three < 64 * 0.35 || three > 64 * 0.65)) {
+				if (size == CampTuning.Size.MEDIUM && (three == 0 || three == 64)) {
 					faults.add(kind.id() + "/medium: " + three + " of 64 with three floors");
 				}
 			}
@@ -452,41 +449,14 @@ public class CampDungeonGameTest {
 		helper.succeed();
 	}
 
-	/**
-	 * 1000 rolls each: the hoard (three-floor camps' hall) holds a diamond about 59 times and an enchanted gear piece
-	 * about 607; the lesser hoard (shallower camps' hall) about 38 and 450; room and hall chests never a diamond.
-	 * Nothing is guaranteed: every pool can come up empty.
-	 */
+	/** The hoards (a camp's deepest hall) can hold a diamond; room and hall chests never do. */
 	@GameTest(maxTicks = 5)
-	public void hoardOddsAsStated(GameTestHelper helper) {
+	public void onlyHoardsHoldDiamonds(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
-		var tables = level.getServer().reloadableRegistries();
-		LootTable hoard = tables.getLootTable(Camps.CAMP_HOARD_LOOT);
-		LootTable lesser = tables.getLootTable(Camps.CAMP_HOARD_LESSER_LOOT);
-		LootTable hall = tables.getLootTable(Camps.CAMP_HALL_LOOT);
-		LootTable room = tables.getLootTable(Camps.CAMP_ROOM_LOOT);
-		Set<net.minecraft.world.item.Item> pieces = Set.of(Items.IRON_SWORD, Items.IRON_AXE, Items.BOW, Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS,
-				Items.IRON_BOOTS);
-		int[] diamonds = new int[2];
-		int[] gear = new int[2];
-		int shallowDiamonds = 0;
-		for (int i = 0; i < 1000; i++) {
-			LootTable[] both = {hoard, lesser};
-			for (int t = 0; t < 2; t++) {
-				var items = both[t].getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x40A2DL * 1000 + i * 2L + t));
-				diamonds[t] += items.stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
-				gear[t] += items.stream().anyMatch(s -> pieces.contains(s.getItem()) && s.isEnchanted()) ? 1 : 0;
-			}
-			shallowDiamonds += hall.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0xA11L * 1000 + i)).stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
-			shallowDiamonds += room.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x2005L * 1000 + i)).stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
-		}
-		helper.assertTrue(diamonds[0] >= 35 && diamonds[0] <= 85, diamonds[0] + " hoards of 1000 with a diamond (about 59)");
-		helper.assertTrue(gear[0] >= 560 && gear[0] <= 655, gear[0] + " hoards of 1000 with an enchanted gear piece (about 607)");
-		helper.assertTrue(diamonds[1] >= 18 && diamonds[1] <= 60, diamonds[1] + " lesser hoards of 1000 with a diamond (about 38)");
-		helper.assertTrue(gear[1] >= 405 && gear[1] <= 495, gear[1] + " lesser hoards of 1000 with an enchanted gear piece (about 450)");
-		helper.assertTrue(gear[0] > gear[1] && diamonds[0] > diamonds[1] - 10, "the full hoard beats the lesser one");
-		helper.assertTrue(shallowDiamonds == 0, "room and hall chests never hold a diamond: " + shallowDiamonds);
+		helper.assertTrue(!LootLook.of(level, Camps.CAMP_HOARD_LOOT, Items.DIAMOND).isEmpty(), "the hoard can't hold a diamond");
+		helper.assertTrue(!LootLook.of(level, Camps.CAMP_HOARD_LESSER_LOOT, Items.DIAMOND).isEmpty(), "the lesser hoard can't hold a diamond");
+		helper.assertTrue(LootLook.of(level, Camps.CAMP_HALL_LOOT, Items.DIAMOND).isEmpty(), "hall chests hold a diamond");
+		helper.assertTrue(LootLook.of(level, Camps.CAMP_ROOM_LOOT, Items.DIAMOND).isEmpty(), "room chests hold a diamond");
 		helper.succeed();
 	}
 

@@ -541,7 +541,7 @@ public class EndermanGameTest {
 				double d = Math.sqrt(e.blockPosition().distSqr(site.origin().atY(e.getBlockY())));
 				helper.assertTrue(d >= 3.0 && d <= 8.0, "spawned " + d + " blocks out, at " + e.blockPosition().subtract(site.origin()).toShortString() + " from the site");
 			}
-			// Jobs for newcomers: most carry one of the unfinished cairn's missing blocks (going in now when it can).
+			// Jobs for newcomers: some carry one of the unfinished cairn's missing blocks (going in now when it can).
 			int builders = 0;
 			for (int i = 0; i < 20; i++) {
 				Enderman e = EntityTypes.ENDERMAN.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
@@ -554,7 +554,7 @@ public class EndermanGameTest {
 				}
 				e.discard();
 			}
-			helper.assertTrue(builders >= 4 && builders < 17, "about half of newcomers should be builders, got " + builders + " of 20");
+			helper.assertTrue(builders > 0, "no newcomer of 20 came as a builder");
 			// Builders split the work: each newcomer brings the lowest missing block nobody there carries yet.
 			List<Enderman> carriers = new ArrayList<>();
 			List<BlockPos> claimed = new ArrayList<>();

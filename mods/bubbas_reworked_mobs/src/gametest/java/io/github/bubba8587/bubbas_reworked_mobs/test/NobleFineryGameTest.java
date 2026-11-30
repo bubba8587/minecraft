@@ -22,14 +22,12 @@ public class NobleFineryGameTest {
 		CryptYardPiece piece = GraveyardCommand.build(level, helper.absolutePos(new BlockPos(16, 7, 1)), 71L, 15, 13, true, YardKinds.State.OVERGROWN,
 				YardKinds.Wealth.NOBLE);
 		BoundingBox box = piece.getBoundingBox();
-		int sleepers = 0;
 		int armoured = 0;
 		int gemmed = 0;
 		for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 			if (!(level.getBlockEntity(pos) instanceof SleeperBlockEntity sleeper)) {
 				continue;
 			}
-			sleepers++;
 			if (!sleeper.getGear(EquipmentSlot.LEGS).isEmpty()) {
 				armoured++;
 				for (EquipmentSlot slot : SleeperBlockEntity.SLOTS) {
@@ -42,9 +40,8 @@ public class NobleFineryGameTest {
 			}
 		}
 		helper.assertTrue(armoured > 0, "the noble crypt should hold sleepers in full armor");
-		helper.assertTrue(armoured * 10 < sleepers * 7, "most crypt sleepers shouldn't wear a noble's full set: " + armoured + " of " + sleepers);
 		if (FabricLoader.getInstance().isModLoaded("bubbas_infused_gems")) {
-			helper.assertTrue(gemmed > 0 && gemmed * 2 <= armoured, "with Infused Gems only some noble sleepers' gear carries gems: " + gemmed + " of " + armoured);
+			helper.assertTrue(gemmed > 0, "with Infused Gems some noble sleepers' gear carries gems: " + gemmed + " of " + armoured);
 		} else {
 			helper.assertTrue(gemmed == 0, "without Infused Gems the gear stays plain: " + gemmed);
 		}

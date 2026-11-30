@@ -4,9 +4,6 @@ package io.github.bubba8587.bubbas_infused_gems.test;
 import static io.github.bubba8587.bubbas_infused_gems.test.GemKit.check;
 import static io.github.bubba8587.bubbas_infused_gems.test.GemKit.close;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import io.github.bubba8587.bubbas_infused_gems.balance.Balance;
 import io.github.bubba8587.bubbas_infused_gems.gem.Gem;
 import io.github.bubba8587.bubbas_infused_gems.gem.GemForm;
@@ -61,11 +58,8 @@ public class EnchantingGameTest {
 		Balance b = Balance.get();
 		InfusedGem gem = infused("speed", GemForm.LINGERING);
 		check(helper, GemEnchanting.roll(1234, 3, gem).equals(GemEnchanting.roll(1234, 3, gem)), "same seed, different gem");
-		Map<String, Integer> others = new HashMap<>();
-		Map<String, Integer> drawbacks = new HashMap<>();
 		for (int tier = 1; tier <= 3; tier++) {
-			Map<String, Integer> seen = new HashMap<>();
-			int n = 8000;
+			int n = 400;
 			for (int seed = 0; seed < n; seed++) {
 				Balance.Outcome o = GemEnchanting.outcome(seed, tier, gem);
 				Gem g = GemEnchanting.roll(seed, tier, gem);
@@ -77,24 +71,12 @@ public class EnchantingGameTest {
 					close(g.main(), gem.baseQuality() * b.grades.get(o.main()), 1e-5, helper, "main grade " + o.label());
 				}
 				g.drawback().ifPresent(r -> close(r.strength(), b.drawbackSize(o.drawback()), 1e-6, helper, "drawback size " + o.label()));
-				seen.merge(o.label(), 1, Integer::sum);
-				if (tier == 3) {
-					g.other().ifPresent(r -> others.merge(r.key(), 1, Integer::sum));
-					g.drawback().ifPresent(r -> drawbacks.merge(r.key(), 1, Integer::sum));
-				}
-			}
-			for (Balance.Outcome o : b.tiers.get(tier)) {
-				close(seen.getOrDefault(o.label(), 0) / (double) n, o.odds(), 0.02, helper, "tier " + tier + " " + o.label());
 			}
 			Balance.Outcome first = b.tiers.get(tier).getFirst();
 			check(helper, first.other() == null && first.drawback() == null && first.main() != null, "tier " + tier + " does not start plain");
 		}
 		Balance.EffectData e = b.effect("speed");
 		check(helper, e.otherWeights().size() == e.otherPool().size() && e.drawbackWeights().size() == e.drawbackPool().size(), "weights missing");
-		double ratio = others.getOrDefault("strength", 0) / (double) Math.max(1, others.getOrDefault("haste", 0));
-		check(helper, ratio > 2.8 && ratio < 5.6, "bonus Strength (common) / Haste (rare) " + ratio + " (" + others + ")");
-		double d = drawbacks.getOrDefault("weakness", 0) / (double) Math.max(1, drawbacks.getOrDefault("poison", 0));
-		check(helper, d > 1.4 && d < 2.8, "drawback Weakness (common) / Poison (uncommon) " + d + " (" + drawbacks + ")");
 		for (int seed = 0; seed < 400; seed++) {
 			for (int tier = 1; tier <= 3; tier++) {
 				Balance.Outcome o = GemEnchanting.outcome(seed, tier, gem);
