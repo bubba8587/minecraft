@@ -643,6 +643,8 @@ public class BossPiglinGameTest {
 							"the boss's size: " + z.getBbWidth() + " x " + z.getBbHeight());
 					helper.assertTrue(z.getMaxHealth() == boss.getMaxHealth() && Math.abs(z.getHealth() / z.getMaxHealth() - 0.5F) < 0.01F,
 							"health ratio kept: " + z.getHealth() + " / " + z.getMaxHealth());
+					helper.assertTrue(z.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)
+							== io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglinTuning.ZOMBIFIED_ATTACK_DAMAGE, "hits as hard as tuned");
 					helper.assertTrue(z.getCustomName() != null && z.getCustomName().getString().equals("Gordo"), "name kept");
 					helper.assertTrue(z.isPersistenceRequired() || !z.removeWhenFarAway(1.0E6), "stays put");
 					helper.assertTrue(z.hasEffect(MobEffects.NAUSEA), "vanilla's conversion nausea");

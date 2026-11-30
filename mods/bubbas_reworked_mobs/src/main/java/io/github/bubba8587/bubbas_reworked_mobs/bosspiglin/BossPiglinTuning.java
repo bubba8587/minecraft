@@ -14,6 +14,8 @@ public final class BossPiglinTuning {
 	public static final double MOVEMENT_SPEED = 0.25;
 	/** A piglin's punch (piglin 5, brute 7); it holds nothing. */
 	public static final double ATTACK_DAMAGE = 5.0;
+	/** The zombified boss's fists (zombified piglin with its golden sword 8, brute with its golden axe 13). */
+	public static final double ZOMBIFIED_ATTACK_DAMAGE = 10.0;
 	/** The slap's knockback (vanilla attack knockback attribute; a piglin has none). */
 	public static final double ATTACK_KNOCKBACK = 1.2;
 	/** Piglin and brute: 0. */

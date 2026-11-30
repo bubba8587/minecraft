@@ -35,6 +35,8 @@ public class ZombifiedBossPiglin extends ZombifiedPiglin {
 	public static AttributeSupplier.Builder createAttributes() {
 		return ZombifiedPiglin.createAttributes()
 				.add(Attributes.MAX_HEALTH, BossPiglinTuning.HEALTH)
+				.add(Attributes.ATTACK_DAMAGE, BossPiglinTuning.ZOMBIFIED_ATTACK_DAMAGE)
+				.add(Attributes.ATTACK_KNOCKBACK, BossPiglinTuning.ATTACK_KNOCKBACK)
 				.add(Attributes.KNOCKBACK_RESISTANCE, BossPiglinTuning.KNOCKBACK_RESISTANCE);
 	}
 
