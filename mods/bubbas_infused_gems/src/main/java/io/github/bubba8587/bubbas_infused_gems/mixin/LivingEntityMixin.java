@@ -186,6 +186,8 @@ public abstract class LivingEntityMixin implements GemEntity {
 	@Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
 	private void bubbas$gemEnder(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
 		if (!this.bubbas$worn.isEmpty() && damage > 0.0F && source.getDirectEntity() != null && !source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)
+				&& !((LivingEntity) (Object) this).isInvulnerableTo(level, source)
+				&& !((Object) this instanceof net.minecraft.world.entity.player.Player player && player.getAbilities().invulnerable)
 				&& io.github.bubba8587.bubbas_infused_gems.effect.GemActions.blink(level, (LivingEntity) (Object) this, source.getDirectEntity())) {
 			cir.setReturnValue(false);
 		}

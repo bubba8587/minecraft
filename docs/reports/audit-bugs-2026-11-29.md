@@ -53,9 +53,9 @@ Worn gems are reduced by the vanilla effect of the same kind ("the stronger appl
 
 `mixin/ArrowItemMixin` hooks `ArrowItem.createArrow`; `SpectralArrowItem` overrides that method and makes its own arrow class, so nothing is attached. Tipped and plain arrows work.
 
-### B7. Ender gem armor teleports invulnerable wearers (Infused Gems) — low, sure
+### B7. Ender gem armor teleported wearers who can't be hurt (Infused Gems) — fixed
 
-The blink runs at the very start of `hurtServer`, before the game's own "can't be hurt" checks, so a creative player (or anything invulnerable) wearing Ender gems is still teleported by arrows.
+The blink runs at the very start of `hurtServer`, before the game's own "can't be hurt" checks, so a creative player (or anything invulnerable) wearing Ender gems was still teleported by arrows. The blink now skips wearers the hit couldn't hurt (`mixin/LivingEntityMixin`). Compiled, not tested.
 
 ### B8. Small ones
 
