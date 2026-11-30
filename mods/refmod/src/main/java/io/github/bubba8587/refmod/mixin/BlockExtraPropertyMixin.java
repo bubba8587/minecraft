@@ -14,12 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/**
- * Adds {@link SyntheticOre#SYNTHETIC} to chosen vanilla blocks (requirement 18). The {@code Block} constructor builds
- * the state definition by calling {@code createBlockStateDefinition}; wrapping that call (rather than injecting into
- * the method) also works for blocks whose override doesn't call super. The block is recognised by the id in its
- * {@code Properties}, which {@code Blocks.register} sets before construction.
- */
+/** Adds {@link SyntheticOre#SYNTHETIC} to chosen vanilla blocks' state definitions (specs/reference-projects.md 18). */
 @Mixin(Block.class)
 public abstract class BlockExtraPropertyMixin {
 	@WrapOperation(method = "<init>", at = @At(value = "INVOKE",

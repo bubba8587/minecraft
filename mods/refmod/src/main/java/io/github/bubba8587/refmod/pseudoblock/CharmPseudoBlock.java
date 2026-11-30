@@ -26,11 +26,8 @@ import org.jspecify.annotations.Nullable;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 
 /**
- * A block-like object made of two vanilla entities, no new block (spec requirement 17a, B15 fewNewBlocks):
- * a {@code minecraft:item_display} draws the look (a custom item model chosen with the {@code minecraft:item_model}
- * component) and a {@code minecraft:interaction} is its hitbox. Both are ordinary saved entities. Right-clicking the
- * hitbox removes both and drops the charm. Works for vanilla clients too: nothing here is a new synced registry entry
- * (the look needs the mod's resource pack, which a server can send).
+ * Lantern charm: an item display for the look and an interaction entity for the hitbox (specs/reference-projects.md
+ * 17a).
  */
 public final class CharmPseudoBlock {
 	/** Item model definition {@code assets/refmod/items/lantern_charm_placed.json}; there is no item with this id. */

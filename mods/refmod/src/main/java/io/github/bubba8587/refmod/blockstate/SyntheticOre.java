@@ -8,15 +8,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /**
- * Item-keyed drops on a block with no block entity, without a new block (spec reference-projects.md requirement 18,
- * docs/knowledge/item-keyed-block-drops/README.md approach C).
- *
- * <p>{@code BlockExtraPropertyMixin} adds the boolean {@link #SYNTHETIC} to the vanilla blocks in {@link #BLOCK_IDS}
- * while they are constructed, and keeps {@code synthetic=false} as their default state, so worldgen, commands and old
- * saves all give natural ore. Everything else is data: an item with {@code minecraft:block_state {synthetic:"true"}}
- * places the synthetic state, and the block's loot table branches on it with {@code match_block}.
- *
- * <p>This class is loaded while {@code Blocks} is being initialised, so it must not touch any registry.
+ * The {@code synthetic} property on chosen vanilla ores, for item-keyed drops (specs/reference-projects.md 18). Touches
+ * no registry.
  */
 public final class SyntheticOre {
 	public static final BooleanProperty SYNTHETIC = BooleanProperty.create("synthetic");
