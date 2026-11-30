@@ -40,6 +40,8 @@ def main():
                 if not n.endswith(".class"):
                     z.extract(n, out / "vanilla")
         print(f"vanilla: {out / 'vanilla'}")
+    else:
+        print(f"vanilla: skipped, no client jar at {client_jar}")
 
 
 if __name__ == "__main__":

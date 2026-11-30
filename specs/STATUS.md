@@ -155,8 +155,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - parked: compatibility tests against other beacon mods ([§](reworked-beacons.md#open))
 
 ## Bubba's Reworked Mining ([spec](reworked-mining.md))
-- built: steep curve for every tool tier on stone and deepslate ([§](reworked-mining.md#the-curve-owner-2026-11-29))
-- built: wood and gold can't mine deepslate; axes, shovels, hoes on a gentler curve ([§](reworked-mining.md#the-curve-owner-2026-11-29))
+- built: the curve from the owner's rules: everything below iron slowed by a plateau (soft 1.3x, stone 1.6x, deepslate 3.2x), iron between, diamond at vanilla speed, netherite faster; drops follow vanilla's harvest rules ([§](reworked-mining.md#the-curve-owner-2026-11-29))
 - built: stronger Efficiency and Unbreaking ([§](reworked-mining.md#the-curve-owner-2026-11-29))
 - built: rare finds from stone and deepslate ([§](reworked-mining.md#rare-finds-in-plain-stone-owner-2026-11-22))
 - built: True Unbreaking, a rare loot book ([§](reworked-mining.md#true-unbreaking-owner-2026-11-22))

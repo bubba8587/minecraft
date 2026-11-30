@@ -1049,8 +1049,8 @@ def verify_source(errors):
 	return f"{n} facts matched against build/mcsrc/26.3"
 
 # ---------------------------------------------------------------- the model
-W = sum(STACK_R ** j for j in range(SLOTS * len(PIECES)))
-WW = sum(STACK_R ** j for j in range(WEAPON_SLOTS))
+W = math.fsum(STACK_R ** j for j in range(SLOTS * len(PIECES)))
+WW = math.fsum(STACK_R ** j for j in range(WEAPON_SLOTS))
 
 def runs(layout):
 	"""Run length for each piece: the unbroken same-material stretch it sits in (None breaks it)."""

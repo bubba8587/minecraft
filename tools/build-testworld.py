@@ -2,7 +2,7 @@
 # dte:A3
 """Build the pristine test world, testworlds/bubba-test-world/ (specs/testworld.md).
 
-  python tools/build-testworld.py              build both mods, then build and verify the world
+  python tools/build-testworld.py              build the mods, then build and verify the world
   options: --no-build     use the mod jars already in mods/*/build/libs
            --verify-only  only re-check the pristine world that is already there
            --keep         keep the server folders in build/ for inspection (console.log has every reply)
