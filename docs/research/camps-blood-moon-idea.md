@@ -19,6 +19,6 @@ Earlier answers: Fabric (then "26.1"); structure generation undecided (hand-buil
 - It is the "monster camps" part the owner named for Bubba's Reworked Mobs (C1 reworkedMobs).
 - Graveyards and crypts can use the dormant undead (sleeper blocks) as their roster: zero cost until woken, noise is the trigger, and a blood moon respawn re-places sleeper blocks in uncleared structures. No proximity spawning needed for those.
 - Camps of awake mobs (pillager-style, minibosses) still need a roster spawned on approach and restored at blood moons.
-- Key block: likely no new block needed: a vanilla block with a block entity (skull, banner) or the loot display block can carry a marker the clear logic reads (docs/knowledge/item-keyed-block-drops.md, approach A).
+- Key block: likely no new block needed: a vanilla block with a block entity (skull, banner) or the loot display block can carry a marker the clear logic reads (docs/knowledge/item-keyed-block-drops/README.md, approach A).
 - Resolved: spawning keeps the current 15 % cut everywhere (owner). Still open: structure authoring (old: hand-built NBT; current spec: code-generated templates).
 - The old code plan (Yarn names, 1.21.x) is obsolete; 26.3 uses Mojang names (NaturalSpawner, SavedData, etc.).

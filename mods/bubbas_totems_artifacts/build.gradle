@@ -13,7 +13,7 @@ evaluationDependsOn(':bubbas_reworked_beacons')
 def mobsJar = files(rootProject.project(':bubbas_reworked_mobs').tasks.named('jar').flatMap { it.archiveFile })
 def beaconsJar = files(rootProject.project(':bubbas_reworked_beacons').tasks.named('jar').flatMap { it.archiveFile })
 dependencies {
-	// Extra mod dependencies go here; see docs/knowledge/libraries.md.
+	// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.
 	compileOnly project(':bubbas_reworked_mobs')
 	compileOnly project(':bubbas_reworked_beacons')
 	gametestCompileOnly project(':bubbas_reworked_mobs')

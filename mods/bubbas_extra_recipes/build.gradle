@@ -5,7 +5,7 @@ plugins {
 apply from: rootProject.file('gradle/fabric-mod.gradle')
 
 dependencies {
-	// Extra mod dependencies go here; see docs/knowledge/libraries.md.
+	// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.
 }
 
 // The repo's datapack and resource pack ship inside the jar as built-in packs (specs/extra-recipes-mod.md).

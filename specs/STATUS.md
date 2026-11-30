@@ -138,9 +138,9 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - parked: compatibility tests against other beacon mods ([§](reworked-beacons.md#open))
 
 ## Bubba's Reworked Mining ([spec](reworked-mining.md))
-- built: steep curve for every tool tier on stone and deepslate ([§](reworked-mining.md#the-curve-draft-numbers-owner-to-tune-by-playing))
-- built: wood and gold can't mine deepslate; axes, shovels, hoes on a gentler curve ([§](reworked-mining.md#the-curve-draft-numbers-owner-to-tune-by-playing))
-- built: stronger Efficiency and Unbreaking ([§](reworked-mining.md#numbers-miningtuning))
+- built: the plateau curve: diamond at vanilla speed, netherite faster, everything below iron on one slower plateau per block kind, deepslate hit hardest ([§](reworked-mining.md#the-curve-owner-2026-11-29))
+- built: drops follow vanilla's harvest rules; a "won't drop" tink and particle cue ([§](reworked-mining.md#wont-drop-reads-clearly-owner-2026-11-29-built-2026-11-29))
+- built: stronger Efficiency and Unbreaking ([§](reworked-mining.md#the-curve-owner-2026-11-29))
 - built: rare finds from stone and deepslate ([§](reworked-mining.md#rare-finds-in-plain-stone-owner-2026-11-22))
 - built: True Unbreaking, a rare loot book ([§](reworked-mining.md#true-unbreaking-owner-2026-11-22))
 - built: quartz tools and armor for the Nether ([§](reworked-mining.md#quartz-tools-and-armor-owner-2026-11-22))

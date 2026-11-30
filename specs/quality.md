@@ -20,7 +20,7 @@ Pick by the question, not by habit. Each step down the table costs more, and a c
 | Does the whole release work? | the release milestone below | minutes |
 
 - **A number never needs a client.** Densities, spawn rates, loot totals, eruption counts, break times, timings: a report or a unit test. Client parts that measure numbers are moved to reports when touched.
-- **Logic goes where a unit test can reach it.** A rule that is pure maths or a state machine lives in a plain class the mixin or goal calls, so JUnit tests it without a level (`docs/knowledge/testing-debugging.md`, unit tests).
+- **Logic goes where a unit test can reach it.** A rule that is pure maths or a state machine lives in a plain class the mixin or goal calls, so JUnit tests it without a level (`docs/knowledge/testing-debugging/README.md`, unit tests).
 
 - **Build and test only what you touched:** `./gradlew :<mod>:build`, not `./gradlew build`.
 

@@ -5,7 +5,7 @@
 
 - A release is published by pushing a git tag of the form `<project>/v<version>`. Nothing is uploaded by hand.
 - CI runs the full suite (core, milestone and client tests), then publishes (once the publish step is wired in; see Status):
-  - to **Modrinth**, if the project meets Modrinth's generative-AI rules in `docs/knowledge/publishing.md` (B14 modrinthAiCompliant): the "Contains AI-generated content" disclosure on, no AI-generated icon, gallery or page image, and a substantial human-made part;
+  - to **Modrinth**, if the project meets Modrinth's generative-AI rules in `docs/knowledge/publishing/README.md` (B14 modrinthAiCompliant): the "Contains AI-generated content" disclosure on, no AI-generated icon, gallery or page image, and a substantial human-made part;
   - otherwise to **GitHub Releases**, until it qualifies.
 - Before a project's first Modrinth release, the owner is told which human-made parts carry it over the bar.
 

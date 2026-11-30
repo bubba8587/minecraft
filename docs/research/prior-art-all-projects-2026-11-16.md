@@ -1,6 +1,6 @@
 # Prior art: every project (2026-11-16)
 
-Research only, no code changed. Searched with `tools/prior-art.py`, the Modrinth API (about 100 phrasings, mods and datapacks, with and without the Fabric filter), and GitHub repository search. Every "26.3" below is checked against Modrinth's real file list (a Fabric file tagged 26.3), not the project page. Download counts are Modrinth's on 2026-11-15. Earlier research is not repeated here: `docs/research/undead-prior-art.md` (sleepers in depth), the prior-art notes in `specs/effect-gems.md` and `specs/reworked-beacons.md`, and `docs/knowledge/libraries.md` (library versions).
+Research only, no code changed. Searched with `tools/prior-art.py`, the Modrinth API (about 100 phrasings, mods and datapacks, with and without the Fabric filter), and GitHub repository search. Every "26.3" below is checked against Modrinth's real file list (a Fabric file tagged 26.3), not the project page. Download counts are Modrinth's on 2026-11-15. Earlier research is not repeated here: `docs/research/undead-prior-art.md` (sleepers in depth), the prior-art notes in `specs/effect-gems.md` and `specs/reworked-beacons.md`, and `docs/knowledge/libraries/README.md` (library versions).
 
 Overlap words: **full** = does what ours does; **partial** = does some of it; **adjacent** = same theme, different mechanic. **Conflict** = likely to break or fight if both are installed.
 

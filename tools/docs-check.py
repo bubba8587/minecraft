@@ -21,7 +21,7 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP_DIRS = {".git", "build", ".gradle", "run", "node_modules", "vendor", "player-docs", "testworlds", "previews", "patches"}
+SKIP_DIRS = {".git", "build", ".gradle", "run", "node_modules", "vendor", "player-docs", "testworlds", "previews", "patches", "worktrees"}
 SCAN_EXT = (".md", ".java", ".py", ".gradle", ".json", ".yml", ".yaml", ".ps1", ".sh", ".mcfunction", ".properties")
 CLAUDE_MD_MAX_LINES = 120
 DOC_MAX_BYTES = 40_000
@@ -99,6 +99,9 @@ def main():
 			ref = m.group(1)
 			if "/" not in ref and not src.endswith(".md"):
 				continue
+			line = text[text.rfind("\n", 0, m.start()) + 1:text.find("\n", m.end())]
+			if "src:" in line or "://" in line or "github.com" in line:
+				continue
 			refs.add((ref, (m.group(2) or "")[1:]))
 		for ref, anchor in sorted(refs):
 			if "<" in ref or "*" in ref or ref.startswith(("http", "mods/<", "specs/<")):
@@ -106,7 +109,9 @@ def main():
 			target = resolve(src, ref)
 			if target is None:
 				# bare names like `README.md` in prose, or names inside other repos, only count when they look like ours
-				if "/" in ref and ref.split("/")[0] in ("specs", "docs", "tools", "decisions", ".claude", "mods", "datapacks", "resourcepacks", "..", "."):
+				parent = os.path.dirname(ref)
+				ours = any(os.path.isdir(os.path.normpath(os.path.join(b, parent))) for b in (os.path.dirname(src), ROOT))
+				if "/" in ref and ours and ref.split("/")[0] in ("specs", "docs", "tools", "decisions", ".claude", "mods", "datapacks", "resourcepacks", "..", "."):
 					errors.append(f"{rel_src}: dead link {ref}")
 				elif "/" not in ref and src.endswith(".md") and os.path.dirname(src) != ROOT and ref[0].islower():
 					sib = os.path.join(os.path.dirname(src), ref)
@@ -142,14 +147,17 @@ def main():
 	if n > CLAUDE_MD_MAX_LINES:
 		errors.append(f"CLAUDE.md: {n} lines, over its {CLAUDE_MD_MAX_LINES}-line budget: move detail to the doc it points at")
 
-	for e in errors:
-		print("ERROR", e)
-	if show_sizes:
-		for w in warnings:
-			print("warn ", w)
-	elif warnings:
-		print(f"({len(warnings)} size/staleness warnings; --sizes lists them)")
-	print("OK" if not errors else f"{len(errors)} error(s)")
+	try:
+		for e in errors:
+			print("ERROR", e)
+		if show_sizes:
+			for w in warnings:
+				print("warn ", w)
+		elif warnings:
+			print(f"({len(warnings)} size/staleness warnings; --sizes lists them)")
+		print("OK" if not errors else f"{len(errors)} error(s)")
+	except BrokenPipeError:
+		pass
 	return 1 if errors else 0
 
 

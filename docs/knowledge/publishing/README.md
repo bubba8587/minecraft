@@ -3,7 +3,7 @@
 
 Scope: getting a Fabric mod, datapack or resource pack from this repo onto Modrinth (and optionally CurseForge or GitHub Releases), with CI, versioning, licensing and moderation rules. Verified 2026-11-14 against Minecraft 26.3, Loom 1.19.4, Gradle 9.8.2, the live Modrinth API v2, Modrinth's moderation source (`modrinth/code` `packages/moderation`), Fabric API 26.3 build scripts, and the Gradle plugin portal.
 
-Repo context: `mods/<modid>/` subprojects share `gradle/fabric-mod.gradle`. Version is already `${mod_version}+${minecraft_version}`, so for example `0.1.0+26.3`. No publishing plugin is applied yet, and `fabric.mod.json` says `All-Rights-Reserved` until the owner answers `decisions/inbox/license.md`. **Do not publish anything until the license and author decisions are made.**
+Repo context: `mods/<modid>/` subprojects share `gradle/fabric-mod.gradle`. Version is already `${mod_version}+${minecraft_version}`, so for example `0.1.0+26.3`. Publishing runs through Minotaur (`specs/releasing.md`), and every mod is MIT (B12 mitLicense). **Do not publish anything until the license and author decisions are made.**
 
 ## Parts
 

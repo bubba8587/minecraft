@@ -42,7 +42,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Requirement 18 (docs/knowledge/item-keyed-block-drops.md approach C): vanilla deepslate diamond ore gets a
+ * Requirement 18 (docs/knowledge/item-keyed-block-drops/README.md approach C): vanilla deepslate diamond ore gets a
  * {@code synthetic} property, an item with {@code block_state {synthetic:"true"}} places it, and the block's loot table
  * sends synthetic ore to {@code refmod:blocks/synthetic_diamond_ore} (silk touch gives the synthetic item back,
  * anything else gives nothing, and no XP). Placing and mining go through {@code ServerPlayerGameMode}.

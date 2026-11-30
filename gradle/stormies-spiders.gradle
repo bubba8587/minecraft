@@ -10,7 +10,7 @@
 // owner's profile) none of this applies.
 //
 // Pinned by Modrinth version ID: the version number 3.3.1-fabric is shared with a 1.21.1 build, and the maven serves
-// that one for the number (docs/knowledge/libraries.md).
+// that one for the number (docs/knowledge/libraries/README.md).
 ext.stormiesSpidersCoords = 'maven.modrinth:stormies-spiders:jTOAPFV5'
 
 configurations {

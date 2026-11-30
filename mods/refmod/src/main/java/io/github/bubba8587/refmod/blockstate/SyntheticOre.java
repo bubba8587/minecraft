@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /**
  * Item-keyed drops on a block with no block entity, without a new block (spec reference-projects.md requirement 18,
- * docs/knowledge/item-keyed-block-drops.md approach C).
+ * docs/knowledge/item-keyed-block-drops/README.md approach C).
  *
  * <p>{@code BlockExtraPropertyMixin} adds the boolean {@link #SYNTHETIC} to the vanilla blocks in {@link #BLOCK_IDS}
  * while they are constructed, and keeps {@code synthetic=false} as their default state, so worldgen, commands and old

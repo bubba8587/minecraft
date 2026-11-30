@@ -16,7 +16,7 @@ def beaconsJar = files(rootProject.project(':bubbas_reworked_beacons').tasks.nam
 evaluationDependsOn(':bubbas_infused_gems')
 def gemsJar = files(rootProject.project(':bubbas_infused_gems').tasks.named('jar').flatMap { it.archiveFile })
 dependencies {
-	// Extra mod dependencies go here; see docs/knowledge/libraries.md.
+	// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.
 	// MixinSquared (jar-in-jar): compat mixins into other mods' handlers (mixin/compat, specs/compat.md).
 	implementation include(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.8"))
 	// Stormie's Spiders (required; gradle/stormies-spiders.gradle): compiled against here, loaded in dev runs by that

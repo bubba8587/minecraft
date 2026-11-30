@@ -176,7 +176,7 @@ static void wake(ServerLevel level, BlockPos pos, BlockState state, DormantUndea
 ### 2.6 Robbing a sleeper
 - Handle it in the block (`useWithoutItem`), or in `UseBlockCallback` if it must pre-empt other mods. **Empty hand required**: `ServerPlayerGameMode#useItemOn` skips block use only when sneaking **and** holding something (`suppressUsingBlock = isSecondaryUseActive() && haveSomethingInOurHands`, src: common `server/level/ServerPlayerGameMode.java:405`). So with empty hands, sneak-use reaches the block.
 - Suggested rule (D5): plain use takes the weapon (mainhand/offhand), wake chance p₁. Sneak-use takes one armor piece (top-down: head, chest, legs, feet), wake chance p₂ > p₁, scaled down by Swift Sneak/leggings or similar. Give the item with `player.getInventory().placeItemBackInInventory(stack)`, `be.setGear(slot, EMPTY)`, sync, sound `ARMOR_EQUIP_GENERIC`. A failed roll calls `level.scheduleTick(pos, block, 2)` (wakes angry at the thief).
-- Return `InteractionResult.SUCCESS` on the client only when it can predict (it knows the gear through the update tag), else PASS, and SUCCESS_SERVER on the server (pattern in `no-new-blocks.md` 4.2).
+- Return `InteractionResult.SUCCESS` on the client only when it can predict (it knows the gear through the update tag), else PASS, and SUCCESS_SERVER on the server (pattern in `docs/knowledge/no-new-blocks/README.md` 4.2).
 - Nearby chest: no code. Opening it emits `container_open` (2.4).
 
 ### 2.7 Cost summary per dormant sleeper

@@ -82,7 +82,7 @@ The datapack's blasting recipe (coal block → "Synthetic Diamond Ore") sets `mi
 
 ### How it's built
 
-Technique, tests and tradeoffs: `docs/knowledge/item-keyed-block-drops.md` (approach C), proven first in refmod (requirement 18). This is a port of refmod's approach C; refmod keeps its copy as the reference.
+Technique, tests and tradeoffs: `docs/knowledge/item-keyed-block-drops/README.md` (approach C), proven first in refmod (requirement 18). This is a port of refmod's approach C; refmod keeps its copy as the reference.
 
 - **Classes:**
   - `blockstate/SyntheticOre`;
@@ -99,7 +99,7 @@ Technique, tests and tradeoffs: `docs/knowledge/item-keyed-block-drops.md` (appr
   - `StateDefinition#any()` is the first state and `BooleanProperty` lists `true` first, so the mixin sets `synthetic=false` as the default explicitly. Otherwise worldgen, `/setblock` and old saves would give synthetic ore.
   - `SyntheticOre` is loaded while `Blocks` is initialising, so it must not touch any registry.
   - Why the handshake: an added property shifts every block state id after that block. Fabric's registry sync rebuilds state ids from each side's own blocks and sends nothing when no registry has modded entries, so a client without the property would join and decode chunks with shifted ids.
-- **Reopen if:** Minecraft adds more data-driven blocks, or lets blocks without a block entity carry item data. Then the added `synthetic` property moves to pure data and merges back toward vanilla (see `docs/knowledge/item-keyed-block-drops.md`, Reopen if).
+- **Reopen if:** Minecraft adds more data-driven blocks, or lets blocks without a block entity carry item data. Then the added `synthetic` property moves to pure data and merges back toward vanilla (see `docs/knowledge/item-keyed-block-drops/README.md`, Reopen if).
 
 ## Milestone test objectives
 
