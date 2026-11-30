@@ -211,6 +211,24 @@ public class GiantSpiderGameTest {
 		}
 	}
 
+	/**
+	 * Where it lands coming down off its perch (and the foot it climbs from) is the top of what's under the column, read at
+	 * that block: a bottom slab is half a block high, a fence one and a half, past leaves.
+	 */
+	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM)
+	public void groundUnderAPerchIsTheTopOfOddShapes(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos slab = new BlockPos(2, 1, 2);
+		BlockPos fence = new BlockPos(5, 1, 2);
+		helper.setBlock(slab, Blocks.STONE_SLAB);
+		helper.setBlock(fence, Blocks.OAK_FENCE);
+		helper.setBlock(fence.above(3), Blocks.OAK_LEAVES);
+		double base = helper.absolutePos(slab).getY();
+		helper.assertValueEqual(GiantSpider.groundTop(level, helper.absolutePos(slab.above(6))), base + 0.5, "ground over a bottom slab");
+		helper.assertValueEqual(GiantSpider.groundTop(level, helper.absolutePos(fence.above(6))), base + 1.5, "ground over a fence, past leaves");
+		helper.succeed();
+	}
+
 	/** A giant is vanilla-scaled larger, and spins a web of strands between two trunks. */
 	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM)
 	public void giantIsLargeAndSpinsBetweenTrees(GameTestHelper helper) {

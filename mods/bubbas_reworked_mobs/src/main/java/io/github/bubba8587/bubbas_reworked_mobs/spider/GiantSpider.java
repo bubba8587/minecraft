@@ -50,6 +50,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -380,15 +381,24 @@ public class GiantSpider extends Spider implements Gripper {
 		}
 	}
 
-	/** For finding trunk bases and the ground: the y of the first free block over the ground under {@code from} (past air, leaves and trunks). */
-	private int groundBelow(BlockPos from) {
+	/** For finding trunk bases and the ground: the top of the ground under {@code from} (past air, leaves and trunks). */
+	private double groundBelow(BlockPos from) {
+		return groundTop(level(), from);
+	}
+
+	/**
+	 * The top of the first solid block under {@code from} (past air, leaves and trunks): its collision shape's top, so a slab
+	 * reads half a block lower than a full block. {@code from}'s own y if there's none within {@link SpiderTuning#GROUND_SEARCH_DEPTH}.
+	 */
+	public static double groundTop(Level level, BlockPos from) {
 		BlockPos.MutableBlockPos pos = from.mutable();
-		int lowest = Math.max(level().getMinY(), from.getY() - SpiderTuning.GROUND_SEARCH_DEPTH);
+		int lowest = Math.max(level.getMinY(), from.getY() - SpiderTuning.GROUND_SEARCH_DEPTH);
 		while (pos.getY() > lowest) {
 			pos.move(Direction.DOWN);
-			BlockState state = level().getBlockState(pos);
-			if (!state.getCollisionShape(level(), pos).isEmpty() && !state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS)) {
-				return pos.getY() + 1;
+			BlockState state = level.getBlockState(pos);
+			VoxelShape shape = state.getCollisionShape(level, pos);
+			if (!shape.isEmpty() && !state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS)) {
+				return pos.getY() + shape.max(Direction.Axis.Y);
 			}
 		}
 		return from.getY();
@@ -568,7 +578,7 @@ public class GiantSpider extends Spider implements Gripper {
 
 	/** The ground straight under its perch, where it starts to climb (its own height if there's none near). */
 	private Vec3 footOf(BlockPos site) {
-		int y = groundBelow(site);
+		double y = groundBelow(site);
 		return new Vec3(site.getX() + 0.5, y == site.getY() ? getY() : y, site.getZ() + 0.5);
 	}
 
@@ -1193,7 +1203,7 @@ public class GiantSpider extends Spider implements Gripper {
 	private List<BlockPos> trunks(ServerLevel level) {
 		List<BlockPos> out = new ArrayList<>();
 		BlockPos here = blockPosition();
-		level.findBlocksInBoxByManhattanDistance(new BlockPos(here.getX(), groundBelow(here.above()), here.getZ()), SpiderTuning.SPIN_SEARCH, 3).filterState(state -> state.is(BlockTags.LOGS))
+		level.findBlocksInBoxByManhattanDistance(new BlockPos(here.getX(), Mth.ceil(groundBelow(here.above())), here.getZ()), SpiderTuning.SPIN_SEARCH, 3).filterState(state -> state.is(BlockTags.LOGS))
 				.forEach((pos, state) -> {
 					if (trunkBase(level, pos, SpiderTuning.LARDER_HEIGHT_MAX + 1)) {
 						out.add(pos.immutable());

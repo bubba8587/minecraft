@@ -43,6 +43,7 @@
 		"TridentRiptideMixin",
 		"TraderLlamaTetherMixin",
 		"WanderingTraderSpawnerMixin",
+		"WardenDigHomeMixin",
 		"WardenJukeboxMixin"
 	],
 	"injectors": {

@@ -48,13 +48,13 @@ The Warden and the debuffs carry on.
 
 ## The Warden (F8)
 
-- One per Fabricator, spawned the first time it runs, in its office window. Persistent, never respawned.
+- One per Fabricator, spawned the first time it runs on a difficulty above Peaceful, in its office window. Persistent; it carries its Fabricator's origin (`fabricator_warden_home`). On Peaceful none is spawned and none is marked spawned, so it comes once the difficulty allows; a Warden Peaceful takes away (vanilla despawns monsters there) is unmarked and comes back the same way. Killed, it's never respawned.
 - **Passive** means no AI at all: it can't move, dig or hear vibrations (vanilla Wardens with no AI hear nothing, so its own jukebox and the dropped mobs don't stir it). Every second it turns to watch the pad, or whatever stands on it.
 - It **wakes** when a survival or adventure player:
   - **goes for the machine or a beacon without sneaking:** within 6 of the hidden spawner, 5 of the ceiling beacon, 4 of the floor beacon, or up in the roof (9+ above the deck, within 16 of the pad sideways);
   - **breaks a block in that zone** (even sneaking);
   - **hits it**.
-- Awake, it has its AI back and anger 100 at that player (angry is 80): a vanilla Warden that **never digs away** (its dig cooldown is refreshed every second).
+- Awake, it has its AI back and anger 100 at that player (angry is 80): a vanilla Warden, except that it **never digs away**. Where vanilla's would (a minute, `DIG_COOLDOWN` 1200 ticks, with nothing heard or smelled, near players or not), it plays the dig, then stands passive again in its office window, facing out, with an emerge sound and a puff of sculk souls (`WardenDigHomeMixin` on `Digging.stop`, `Fabricators.digHome`). Its memories are cleared; it wakes again by the rules above.
 - Wardens don't hear a Fabricator office's jukebox (`WardenJukeboxMixin`), so a woken one isn't drawn back to the office by the music.
 
 ## Debuffs (F7) and the beacons

@@ -15,16 +15,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -257,6 +261,57 @@ public class MobFactoryGameTest {
 				helper.assertFalse(warden.isNoAi(), "it heard the player at the beacon and woke; " + state(level, site) + " player at " + player[0].blockPosition() + " in level " + level.players().contains(player[0]));
 				helper.assertTrue(warden.getAngerManagement().getActiveAnger(player[0]) >= 80, "angry at them");
 				helper.getLevel().getServer().getPlayerList().remove(player[0]);
+				done(helper, site);
+			}
+		});
+	}
+
+	/** First run on Peaceful: no Warden yet, and none marked spawned; once the difficulty allows monsters, it comes. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:fabricator_peaceful", maxTicks = SETTLE + 80)
+	public void wardenWaitsForADifficultyThatAllowsIt(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		run(helper, FactoryDesign.Mob.SPIDER, (site, t) -> {
+			if (t == 1) {
+				helper.assertTrue(Fabricators.wardens(level, site).isEmpty(), "a Warden spawned on Peaceful");
+				helper.assertFalse(FabricatorSites.has(level, site, FabricatorSites.WARDEN_SPAWNED), "marked spawned on Peaceful");
+				level.getServer().setDifficulty(Difficulty.NORMAL, true);
+			} else if (t == 45) {
+				helper.assertValueEqual(Fabricators.wardens(level, site).size(), 1, "Wardens once the difficulty allows them");
+				helper.assertTrue(FabricatorSites.has(level, site, FabricatorSites.WARDEN_SPAWNED), "marked spawned");
+				done(helper, site);
+			}
+		});
+	}
+
+	/**
+	 * A woken Warden with no one near that would dig away (its dig cooldown run out) digs, then stands passive under its
+	 * office window again instead of leaving.
+	 */
+	@GameTest(maxTicks = SETTLE + 400)
+	public void wokenWardenDigsHomeNotAway(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Warden[] warden = new Warden[1];
+		boolean[] dug = new boolean[1];
+		run(helper, FactoryDesign.Mob.SPIDER, (site, t) -> {
+			if (t == 1) {
+				Fabricators.force(level, site, false);
+				warden[0] = Fabricators.wardens(level, site).getFirst();
+				warden[0].setAttached(Fabricators.WARDEN, false);
+				warden[0].setNoAi(false);
+				BlockPos out = site.pad().above();
+				warden[0].teleportTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5);
+				warden[0].getBrain().eraseMemory(MemoryModuleType.DIG_COOLDOWN);
+				return;
+			}
+			if (warden[0] == null) {
+				return;
+			}
+			helper.assertFalse(warden[0].isRemoved(), "it dug away (removed: " + warden[0].getRemovalReason() + ")");
+			dug[0] |= warden[0].hasPose(Pose.DIGGING);
+			if (dug[0] && warden[0].isNoAi()) {
+				helper.assertTrue(Boolean.TRUE.equals(warden[0].getAttached(Fabricators.WARDEN)), "passive again");
+				BlockPos spot = site.wardenSpot();
+				helper.assertTrue(warden[0].position().closerThan(Vec3.atBottomCenterOf(spot), 1.0), "at its window " + spot + ", not " + warden[0].blockPosition());
 				done(helper, site);
 			}
 		});

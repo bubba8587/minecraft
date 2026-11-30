@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
@@ -41,7 +42,8 @@ public final class SpiderTerritories {
 				UUIDUtil.CODEC.fieldOf("owner").forGetter(t -> t.owner),
 				Codec.INT.fieldOf("min_x").forGetter(t -> t.minX),
 				Codec.INT.fieldOf("min_z").forGetter(t -> t.minZ),
-				WebSpot.CODEC.listOf().fieldOf("webs").forGetter(t -> List.copyOf(t.webs))).apply(i, Territory::new));
+				WebSpot.CODEC.listOf().fieldOf("webs").forGetter(t -> List.copyOf(t.webs)),
+				Codec.LONG.optionalFieldOf("last_seen").forGetter(t -> t.lastSeen)).apply(i, Territory::new));
 
 		public final UUID owner;
 		/** Chunk coordinates of the square's lowest corner chunk. */
@@ -49,12 +51,15 @@ public final class SpiderTerritories {
 		public final int minZ;
 		final List<WebSpot> webs;
 		int missingTicks;
+		/** The chunk its giant was last seen in (packed), if it has been seen. */
+		Optional<Long> lastSeen;
 
-		Territory(UUID owner, int minX, int minZ, List<WebSpot> webs) {
+		Territory(UUID owner, int minX, int minZ, List<WebSpot> webs, Optional<Long> lastSeen) {
 			this.owner = owner;
 			this.minX = minX;
 			this.minZ = minZ;
 			this.webs = new ArrayList<>(webs);
+			this.lastSeen = lastSeen;
 		}
 
 		public List<WebSpot> webs() {
@@ -112,7 +117,7 @@ public final class SpiderTerritories {
 			List<Territory> saved = l.getAttached(SAVED);
 			if (saved != null) {
 				for (Territory t : saved) {
-					claims.put(new Territory(t.owner, t.minX, t.minZ, t.webs));
+					claims.put(new Territory(t.owner, t.minX, t.minZ, t.webs, t.lastSeen));
 				}
 			}
 			return claims;
@@ -167,7 +172,7 @@ public final class SpiderTerritories {
 		int oz = pz == cz ? cz - 1 : cz;
 		int[][] squares = {{px, pz}, {ox, pz}, {px, oz}, {ox, oz}};
 		for (int[] sq : squares) {
-			Territory t = new Territory(owner, sq[0], sq[1], List.of(new WebSpot(home.getUUID(), hub)));
+			Territory t = new Territory(owner, sq[0], sq[1], List.of(new WebSpot(home.getUUID(), hub)), Optional.of(ChunkPos.pack(hub)));
 			boolean free = true;
 			for (long c : t.chunks()) {
 				Territory other = claims.byChunk.get(c);
@@ -237,7 +242,7 @@ public final class SpiderTerritories {
 		}
 	}
 
-	/** Releases territories whose giant has been missing while all four chunks' entities were loaded. */
+	/** Releases territories whose giant has been known gone for {@link SpiderTuning#TERRITORY_STALE_TICKS}. */
 	public static void tick(ServerLevel level) {
 		if (level.getGameTime() % SpiderTuning.TERRITORY_CHECK_TICKS != 0) {
 			return;
@@ -247,23 +252,44 @@ public final class SpiderTerritories {
 			return;
 		}
 		List<Territory> stale = new ArrayList<>();
+		boolean seen = false;
 		for (Territory t : claims.byOwner.values()) {
-			boolean loaded = true;
-			for (long c : t.chunks()) {
-				loaded &= level.areEntitiesLoaded(c);
-			}
-			if (!loaded) {
-				continue;
-			}
-			if (level.getEntity(t.owner) instanceof GiantSpider giant && giant.isAlive()) {
+			Optional<Long> was = t.lastSeen;
+			if (!ownerGone(level, t)) {
 				t.missingTicks = 0;
+				seen |= !t.lastSeen.equals(was);
 			} else if ((t.missingTicks += SpiderTuning.TERRITORY_CHECK_TICKS) >= SpiderTuning.TERRITORY_STALE_TICKS) {
 				stale.add(t);
 			}
 		}
-		if (!stale.isEmpty()) {
-			stale.forEach(claims::remove);
+		stale.forEach(claims::remove);
+		if (seen || !stale.isEmpty()) {
 			save(level);
 		}
+	}
+
+	/**
+	 * Whether its giant is known gone: not a loaded entity, and the chunk it was last seen in has its entities loaded
+	 * (so it would be there). Seen alive, the chunk it stands in is remembered. Never seen: its own four chunks stand in.
+	 */
+	public static boolean ownerGone(ServerLevel level, Territory t) {
+		if (level.getEntity(t.owner) instanceof GiantSpider giant && giant.isAlive()) {
+			t.lastSeen = Optional.of(giant.chunkPosition().pack());
+			return false;
+		}
+		if (t.lastSeen.isPresent()) {
+			return level.areEntitiesLoaded(t.lastSeen.get());
+		}
+		for (long c : t.chunks()) {
+			if (!level.areEntitiesLoaded(c)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Tests: where its giant was last seen. */
+	public static void seenIn(Territory t, ChunkPos chunk) {
+		t.lastSeen = Optional.of(chunk.pack());
 	}
 }
