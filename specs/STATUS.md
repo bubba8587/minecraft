@@ -81,6 +81,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: shore lurkers that sink when stared at ([§](drowned.md#the-lurker))
 - built: grab by the ankle, drag to deep water, grip meter, extra holders ([§](drowned.md#how-its-built))
 - built: no thrown tridents; tridents in buried treasure ([§](drowned.md#how-its-built))
+- built: drowned and bogged minds with a way out: give up unreachable spots, a lunge wind-up and time cap, a back-off after letting go or being hit, holds end when the player goes creative ([§](drowned.md#player-actions))
 - designed: a "drowned shore" test world station (idea) ([§](drowned.md#test-world-station-idea-designed-not-built))
 
 **Endermen** ([spec](endermen/README.md))
