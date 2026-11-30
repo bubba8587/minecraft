@@ -174,6 +174,7 @@ Open, oldest first. Each was seen to fail and then pass on a rerun. Since 2026-1
 - Totems & Artifacts: `CryptWardsGameTest.cryptStatuesStandInEveryWing` ("PAUPER: the statues split the crypt floor into 2 walkable areas", with `-PwithMobs`, in builders' worktrees; passed 3 of 3 alone on 2026-11-30 with shared isolation).
 - Reworked Mobs: `EndermanTotemsGameTest.rippleRestoresGroundButNotBuilds` ("the ripple is still running on tick 30"). 2026-11-25.
 - Reworked Mobs: `CampsGameTest.stablesHoldTetheredMounts` (tether post check, 1 in 4) and `CampsGameTest.zombieCanClimbOutOfTheRoom` (1 fault in 138 walks, 1 in 15 runs: a leader-sized husk-camp path ending at the first step). 2026-11-29.
+- Reworked Mobs: `CampMindsGameTest.aLonePatrolMemberPatrolsAgainLater` ("took 498", once, in the creeper builder's milestone run, 2026-11-30; 5/5 alone for the camps builder).
 
 ## Shared name check (B20)
 
