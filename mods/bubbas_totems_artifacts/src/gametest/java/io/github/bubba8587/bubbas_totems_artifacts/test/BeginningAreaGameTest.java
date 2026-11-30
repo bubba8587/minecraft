@@ -27,7 +27,7 @@ public class BeginningAreaGameTest {
 	private static final String FIELD = TestSupport.FIELD;
 
 	/** Beacon: the area pulses revert most of a dug hole; ore spots only ever get ore. */
-	@GameTest(structure = FIELD, maxTicks = 600)
+	@GameTest(structure = FIELD, maxTicks = TotemsTuning.BEGINNING_AREA_PULSE_TICKS + 200)
 	public void beginningBeaconRevertsAHole(GameTestHelper helper) {
 		if (!TestSupport.withMobs() || !FabricLoader.getInstance().isModLoaded("bubbas_reworked_beacons")) {
 			helper.succeed();
@@ -37,7 +37,7 @@ public class BeginningAreaGameTest {
 	}
 
 	/** Statue: the same within the statue's radius. */
-	@GameTest(structure = FIELD, maxTicks = 600)
+	@GameTest(structure = FIELD, maxTicks = TotemsTuning.BEGINNING_AREA_PULSE_TICKS + 200)
 	public void beginningStatueRevertsAHole(GameTestHelper helper) {
 		if (!TestSupport.withMobs()) {
 			helper.succeed();

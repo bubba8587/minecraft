@@ -77,7 +77,6 @@ Reports: `docs/research/audit-bugs-2026-11-29.md`, `docs/research/audit-repo-hyg
 Owner calls:
 - **Cartographer relic shreds:** really sold by 40-50 % of apprentice cartographers (about 30 % with Reworked Mobs), not 1 in 5. Keep and fix the page, or add a chance to the trade? (bugs report B9)
 - **Relic shreds in camp dungeon chests:** hall, hoard, tower and skull chests hold none; should they, and at what chance?
-- **Totem of the Beginning in a beacon** regrows ore by itself (balance report 1).
 - **Gems lost** in anvil combines and crafting-grid repairs; the Socketing Gems page says never. Hand them back, or change the page?
 - **"You" in player pages** (Totem of Seeking, Monster Camps, Creepers, Mining Curve) against the vault's "the player" rule: rewrite or leave?
 - **Store text:** World Tweaks' `MODRINTH.md` needs owner wording for Parasitic, deep-sea fortresses and golems; Extra Recipes' still says stone blasts to Quartz.

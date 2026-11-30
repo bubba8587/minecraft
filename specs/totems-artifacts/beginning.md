@@ -19,8 +19,8 @@ Owner's design (C6 detail, spec not leaf). Player page: `Totem of the Beginning.
 ## In a beacon or as a statue
 
 - Both revert blocks directly with the same area pulse as the hand version: same chances, same puff and throttled sound, builds untouched. There is no player, so there is no spawn-protection check.
-- **Rhythm** (`BeginningAreas`): once every 15 s on the world clock (`BEGINNING_AREA_PULSE_TICKS` 300; a source is due when `gameTime % 300` falls in its call interval, so each pulses exactly once per 15 s, all in step), spreading 2 ticks per block (`BEGINNING_AREA_TICKS_PER_BLOCK`).
-- **Beacon:** the pulse covers the beacon's whole area (radius half the area's larger horizontal size, a cylinder as far up and down), centred on the beacon. Beacon text: "Every 15 s the ground here slowly remembers how it began". Accepted only when Reworked Mobs is installed *(builder's choice: without it the totem would do nothing, so the beacon refuses it)*.
+- **Rhythm** (`BeginningAreas`): once every 60 s on the world clock, the held totem's own rhythm (`BEGINNING_AREA_PULSE_TICKS` 1200, owner 2026-11-30: so an unattended beacon or statue brings an ore spot back no faster than standing there with the totem, about every 80 minutes; a source is due when `gameTime % 1200` falls in its call interval, so each pulses exactly once per 60 s, all in step), spreading 2 ticks per block (`BEGINNING_AREA_TICKS_PER_BLOCK`).
+- **Beacon:** the pulse covers the beacon's whole area (radius half the area's larger horizontal size, a cylinder as far up and down), centred on the beacon. Beacon text: "Every 60 s the ground here slowly remembers how it began". Accepted only when Reworked Mobs is installed *(builder's choice: without it the totem would do nothing, so the beacon refuses it)*.
 - **Statue:** `StatueEffects.pulses` includes BEGINNING; radius `STATUE_RADIUS` (5).
 - Beginning beacons don't draw caretaker endermen; cairns keep their own nexus (Reworked Mobs' `Endermen.drawIn` stays in the API, unused by Totems).
 
@@ -47,7 +47,7 @@ Found only as a once-ever offering at some complete cairns (Reworked Mobs; `spec
 | Cooldown | 1200 ticks (60 s) | `BEGINNING_PULSE_COOLDOWN_TICKS` |
 | Chance per block | 0.12 | `BEGINNING_PULSE_CHANCE` |
 | Chance per ore spot | 0.012 | `BEGINNING_PULSE_ORE_CHANCE` |
-| Beacon/statue rhythm | every 300 ticks (15 s), 2 ticks per block | `BEGINNING_AREA_PULSE_TICKS`, `BEGINNING_AREA_TICKS_PER_BLOCK` |
+| Beacon/statue rhythm | every 1200 ticks (60 s), 2 ticks per block | `BEGINNING_AREA_PULSE_TICKS`, `BEGINNING_AREA_TICKS_PER_BLOCK` |
 | Build protection | a column is skipped if it or any column within 2 holds a built/placed block | `EndermanTuning.RIPPLE_PROTECT_RADIUS` |
 | Waiting for generated terrain | a column not worked out yet is retried for up to 30 s | `EndermanTuning.RIPPLE_PENDING_TICKS` |
 | Cairns that leave an offering | 0.30, picked from each site's seed (owner) | `EndermanTuning.OFFERING_SHARE` |

@@ -44,4 +44,4 @@ The Totem of the Beginning is a reusable area pulse (`specs/totems-artifacts/beg
   - Pile removal goes top down and stops at the first failed roll in a column, so piles shrink from the top; fills roll per block independently.
   - No memory of recent reverts (a hidden cooldown would break B19), so a block can revert again on the next pulse.
 - **Revert effect:** `REVERSE_PORTAL` x6 + `SCULK_SOUL` x1 per changed block; `SCULK_CATALYST_BLOOM` at volume 0.35, pitch 0.5-0.6, at most once per `EndermanTuning.REVERT_SOUND_GAP_TICKS` (7) per level.
-- **Beginning beacons and statues** don't work through endermen: Totems' `beginning/BeginningAreas` calls `pulseAround` directly every 15 s, with no player (no protection check).
+- **Beginning beacons and statues** don't work through endermen: Totems' `beginning/BeginningAreas` calls `pulseAround` directly every 60 s, with no player (no protection check).

@@ -134,7 +134,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: Totem of Herding ([§](totems-artifacts/herding.md))
 - built: Totem of Clear Skies ([§](totems-artifacts/clear-skies.md))
 - built: Totem of the North Wind: a rocket boost while gliding; in a beacon or as a statue, for gliders in the area ([§](totems-artifacts/north-wind.md))
-- built: Totem of the Beginning: a reusable pulse with a cooldown and per-block odds; beacons and statues pulse the ground directly every 15 s ([§](totems-artifacts/beginning.md))
+- built: Totem of the Beginning: a reusable pulse with a cooldown and per-block odds; beacons and statues pulse the ground directly every 60 s ([§](totems-artifacts/beginning.md))
 - built: Totem of the End ([§](totems-artifacts/end.md))
 - built: a statue for every totem, giving its totem's effect in a small radius ([§](totems-artifacts/statues.md))
 - built: relic map shreds, combined into relic maps that lead to seeded relic vaults; vaults behind some noble crypts ([§](totems-artifacts/relics.md))

@@ -48,7 +48,7 @@ A statue gives a weaker form of its totem's area effect in an **11x11x11 box** r
 | Herding | a small pasture |
 | Clear Skies | no rain, snow or lightning |
 | North Wind | gliders get a gust every 5 s (builder's choice, see [Totem of the North Wind](north-wind.md)) |
-| The Beginning | an area pulse every 15 s (see [Totem of the Beginning](beginning.md)) |
+| The Beginning | an area pulse every 60 s (see [Totem of the Beginning](beginning.md)) |
 | Seeking | fills a map put in it, then ejects it (see [Totem of Seeking](seeking.md#statue-fills-a-map-seekingseekingmap-owner-2026-11-26)) |
 | Keeping, the End | nothing (no area form) |
 

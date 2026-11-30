@@ -2,7 +2,7 @@
 
 Found by reading the code; nothing here was measured or playtested (the audit wasn't allowed to run the game). These are owner calls or builder jobs, not obvious fixes, so nothing was changed.
 
-## 1. A Totem of the Beginning in a beacon regrows ore by itself (owner call)
+## 1. A Totem of the Beginning in a beacon regrows ore by itself (resolved 2026-11-30: beacons and statues pulse every 60 s, the held totem's rhythm)
 
 `specs/totems-artifacts/README.md` says ore farming is prevented by "the low ore chance, ore only ever into air, and the visible 60 s cooldown", and works it out as "about 80 minutes of standing and clicking per ore spot".
 
