@@ -336,6 +336,56 @@ public final class CampSites {
 		return found;
 	}
 
+	// --- the outpost's boss -----------------------------------------------------------------------
+
+	/** An outpost's boss on a roster spawn: the living one, loaded; or none, and whether a new one may be made. */
+	public record BossLookup(io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.@Nullable BossPiglin alive, boolean free) {
+	}
+
+	/**
+	 * Its boss, by the UUID it remembers, loaded anywhere; a remembered boss not loaded is still out there (no new one)
+	 * unless {@link io.github.bubba8587.bubbas_reworked_mobs.world.Absence#surelyGone}. With none remembered (older saves), a boss
+	 * of this outpost near it.
+	 */
+	public static BossLookup boss(ServerLevel level, CampSite site) {
+		CampSite.Boss known = site.boss;
+		if (known != null) {
+			if (level.getEntity(known.id()) instanceof io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglin boss && boss.isAlive()) {
+				return new BossLookup(boss, false);
+			}
+			if (!io.github.bubba8587.bubbas_reworked_mobs.world.Absence.surelyGone(level, known.id(), known.at())) {
+				return new BossLookup(null, false);
+			}
+			site.boss = null;
+			save(level);
+		}
+		List<io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglin> near = io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglin.of(level, site);
+		if (!near.isEmpty()) {
+			seen(level, site, near.getFirst());
+			return new BossLookup(near.getFirst(), false);
+		}
+		return new BossLookup(null, true);
+	}
+
+	/** A boss of the outpost is loaded: remembered (adopted when none is), his last spot kept to the chunk. */
+	public static void seen(ServerLevel level, CampSite site, Entity boss) {
+		CampSite.Boss known = site.boss;
+		if (known == null || known.id().equals(boss.getUUID()) && ChunkPos.pack(known.at()) != ChunkPos.pack(boss.blockPosition())) {
+			site.boss = new CampSite.Boss(boss.getUUID(), boss.blockPosition());
+			save(level);
+		}
+	}
+
+	/** A boss of the outpost stopped being loaded: forgotten if destroyed (killed, escaped, converted), else his last spot kept. */
+	public static void bossLeft(ServerLevel level, CampSite site, Entity boss, boolean destroyed) {
+		CampSite.Boss known = site.boss;
+		if (known == null || !known.id().equals(boss.getUUID())) {
+			return;
+		}
+		site.boss = destroyed ? null : new CampSite.Boss(boss.getUUID(), boss.blockPosition());
+		save(level);
+	}
+
 	// --- the roster's deaths ----------------------------------------------------------------------
 
 	/** A camp mob left the world for good: off its camp's roster. */

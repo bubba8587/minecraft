@@ -484,6 +484,68 @@ public class BossPiglinGameTest {
 				.thenSucceed();
 	}
 
+	/**
+	 * The outpost remembers its boss: one that wandered 60 blocks past it is still the one sat back down on a reset (no
+	 * second boss); one gone with his chunk loaded is replaced; one off in unloaded chunks leaves the throne empty.
+	 */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 200)
+	public void oneBossWhenHeWanderedFar(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
+		CampSite site = site(helper, piece);
+		roster(helper, site);
+		BossPiglin first = boss(helper, site);
+		BossPiglin[] second = new BossPiglin[1];
+		BlockPos far = new BlockPos(site.box().maxX() + 60, (int) first.getY(), site.centre().getZ());
+		net.minecraft.world.level.ChunkPos farChunk = net.minecraft.world.level.ChunkPos.containing(far);
+		level.setChunkForced(farChunk.x(), farChunk.z(), true);
+		TestCleanup.whenDone(helper, () -> level.setChunkForced(farChunk.x(), farChunk.z(), false));
+		helper.runAfterDelay(2, () -> clear(helper, site));
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(first.isFleeing(), "stands once the roster is gone"))
+				.thenWaitUntil(() -> helper.assertTrue(level.areEntitiesLoaded(farChunk.pack()), "the far chunk isn't loaded yet"))
+				.thenExecute(() -> {
+					first.snapTo(far.getX() + 0.5, far.getY(), far.getZ() + 0.5, 0.0F, 0.0F);
+					helper.assertTrue(level.getEntity(first.getUUID()) == first, "the boss is loaded where he wandered");
+					TestCleanup.whenDone(helper, first::discard);
+					CampSites.resetCheck(level, site, true);
+					roster(helper, site);
+					helper.assertTrue(bossesOf(helper, site).size() == 1, "one boss for the outpost, found " + bossesOf(helper, site).size());
+					helper.assertTrue(boss(helper, site) == first && first.isSeated(), "the boss that wandered off sits back down");
+					clear(helper, site);
+				})
+				.thenWaitUntil(() -> helper.assertTrue(first.isFleeing(), "stands again"))
+				.thenExecute(() -> {
+					first.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+					CampSites.resetCheck(level, site, true);
+					roster(helper, site);
+					second[0] = boss(helper, site);
+					helper.assertTrue(second[0] != first && second[0].isSeated(), "gone with his chunk loaded: a new boss on the throne");
+					clear(helper, site);
+				})
+				.thenWaitUntil(() -> helper.assertTrue(second[0].isFleeing(), "the new boss stands"))
+				.thenExecute(() -> {
+					second[0].snapTo(second[0].getX() + 4000.0, second[0].getY(), second[0].getZ(), 0.0F, 0.0F);
+				})
+				.thenIdle(BossPiglinTuning.ROSTER_CHECK + 1)
+				.thenExecute(() -> {
+					second[0].remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+					CampSites.resetCheck(level, site, true);
+					roster(helper, site);
+					helper.assertTrue(BossPiglin.of(level, site).isEmpty(), "a boss made while the outpost's boss is off in unloaded chunks");
+				})
+				.thenSucceed();
+	}
+
+	/** Every loaded boss tied to the outpost, wherever he is. */
+	private static List<BossPiglin> bossesOf(GameTestHelper helper, CampSite site) {
+		List<BossPiglin> out = new ArrayList<>();
+		for (BossPiglin boss : helper.getLevel().getEntities(BossPiglins.BOSS_PIGLIN, b -> b.isAlive() && Long.valueOf(site.id()).equals(b.siteId()))) {
+			out.add(boss);
+		}
+		return out;
+	}
+
 	/** Gold every time; each armour piece it drops keeps its trim; every piece, a gold block and the snout template turn up. */
 	@GameTest(maxTicks = 5)
 	public void dropsRollAsSpecified(GameTestHelper helper) {

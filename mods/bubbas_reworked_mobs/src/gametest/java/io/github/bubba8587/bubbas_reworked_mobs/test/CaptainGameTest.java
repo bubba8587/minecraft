@@ -278,6 +278,46 @@ public class CaptainGameTest {
 				.thenSucceed();
 	}
 
+	/**
+	 * A summoned blaze outlives its captain's chunk unloading (he is only away), and burns out once its captain is removed
+	 * while his chunk is loaded.
+	 */
+	@GameTest(maxTicks = 200)
+	public void summonedBlazeKeepsBurningWhileItsCaptainIsUnloaded(GameTestHelper helper) {
+		TestFloors.stone(helper);
+		ServerLevel level = helper.getLevel();
+		WitherCaptain away = captain(helper, 2.5, 2.5);
+		WitherCaptain gone = captain(helper, 6.5, 6.5);
+		// last seen in land that isn't loaded, as when the captain walked off and his chunk was saved away
+		away.snapTo(away.getX() + 4000.0, away.getY(), away.getZ(), 0.0F, 0.0F);
+		SoulfireBlaze waiting = linkedBlaze(helper, away, 2.5, 6.5);
+		SoulfireBlaze orphan = linkedBlaze(helper, gone, 6.5, 2.5);
+		helper.startSequence()
+				.thenIdle(1)
+				.thenExecute(() -> {
+					away.remove(net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_TO_CHUNK);
+					gone.discard();
+				})
+				.thenIdle(3 * CaptainTuning.BLAZE_LINK_CHECK)
+				.thenExecute(() -> {
+					helper.assertTrue(!waiting.isRemoved(), "the blaze burned out while its captain was only unloaded");
+					helper.assertTrue(orphan.isRemoved(), "the blaze of a removed captain is still burning");
+				})
+				.thenSucceed();
+	}
+
+	private static SoulfireBlaze linkedBlaze(GameTestHelper helper, WitherCaptain captain, double x, double z) {
+		ServerLevel level = helper.getLevel();
+		SoulfireBlaze blaze = Captains.SOULFIRE_BLAZE.create(level, EntitySpawnReason.MOB_SUMMONED);
+		Vec3 at = helper.absoluteVec(new Vec3(x, 2.0, z));
+		blaze.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		blaze.setPersistenceRequired();
+		blaze.linkTo(captain);
+		level.addFreshEntity(blaze);
+		TestCleanup.whenDone(helper, blaze::discard);
+		return blaze;
+	}
+
 	/** Outside a fortress a wither skeleton spawn never becomes a captain. */
 	@GameTest(maxTicks = 5)
 	public void noCaptainOutsideAFortress(GameTestHelper helper) {

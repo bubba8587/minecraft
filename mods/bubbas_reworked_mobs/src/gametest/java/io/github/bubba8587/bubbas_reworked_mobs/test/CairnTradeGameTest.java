@@ -94,6 +94,37 @@ public class CairnTradeGameTest {
 		});
 	}
 
+	/** A ward over the cairn mid-stare ends the stare at once: the enderman is a caretaker again and the item stays. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:enderman_trade_hit", structure = EndermanGameTest.FIELD, maxTicks = 40)
+	public void aWardEndsTheStare(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		EndermanGameTest.keepLoaded(helper, 24);
+		CairnSite site = EndermanGameTest.site(helper, new BlockPos(16, 1, 8), 1234L);
+		site.buildAll(level);
+		BlockPos spot = site.tradeSpot();
+		LootDisplays.place(level, spot, DisplayPlacement.GROUND, Direction.NORTH, new ItemStack(Items.ROTTEN_FLESH));
+		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "no enderman came to stare");
+		Enderman taker = level.getEntitiesOfClass(Enderman.class, new AABB(spot).inflate(4.0), e -> e.entityTags().contains(CairnTrades.TAKER_TAG)).getFirst();
+		Object ward = new Object();
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> {
+			io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanWards.remove(level, ward);
+			level.getEntitiesOfClass(Enderman.class, new AABB(spot).inflate(40.0)).forEach(Enderman::discard);
+		});
+		helper.runAtTickTime(5, () -> io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanWards.put(level, ward, new AABB(site.origin()).inflate(20.0), 400));
+		helper.runAtTickTime(8, () -> {
+			io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind mind = io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind.of(taker);
+			helper.assertTrue(!mind.is(io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind.State.TRADE),
+					"still staring into a ward: " + io.github.bubba8587.shared.test.MobTrace.minds(taker));
+			helper.assertTrue(!taker.isNoAi() && taker.isAlive(), "the enderman should be free to walk");
+			helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.NONE, "a warded pad trades");
+			helper.assertFalse(taker.entityTags().contains(CairnTrades.TAKER_TAG), "the enderman should be an ordinary caretaker now");
+			helper.assertTrue(LootDisplays.hasItemAt(level, spot), "the offer should stay on the pad");
+			io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanWards.remove(level, ward);
+			helper.assertTrue(CairnTrades.step(level, site) != CairnTrades.Step.NONE, "once the ward is gone the offer should trade again");
+			helper.succeed();
+		});
+	}
+
 	/** An answer due while something lies on the pad is laid beside it; what lies on the pad is a new offer. */
 	@GameTest(structure = EndermanGameTest.FIELD, maxTicks = 20)
 	public void answerForATakenPadLiesBesideIt(GameTestHelper helper) {

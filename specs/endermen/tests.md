@@ -33,6 +33,7 @@ Part of the [Reworked Mobs: endermen spec](README.md).
 - `tradeTableAlwaysAnswers`: 2000 rolls, never empty, more than 15 kinds, rare discs and sniffer eggs among them.
 - `heldItemLaysOnTheGround`: one at a time, not on top of a display, not in mid-air.
 - `hittingTheStaringEndermanCallsTheTradeOff` (environment `enderman_trade_hit`): hit mid-stare, it leaves TRADE and turns on the player within a second; the trade goes nowhere, the item stays, and the enderman loses its taker tag.
+- `aWardEndsTheStare` (environment `enderman_trade_hit`): a ward put over the cairn mid-stare takes the enderman out of TRADE within 3 ticks; the check trades nothing, drops the stare and the taker tag, the item stays; once the ward is gone the offer trades again.
 - `answerForATakenPadLiesBesideIt`: a second item laid while the answer is away stays on the pad, the answer lies beside it, and the next check treats the second item as a new offer.
 
 **Client parts:**

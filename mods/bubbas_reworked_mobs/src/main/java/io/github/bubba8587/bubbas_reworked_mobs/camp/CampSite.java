@@ -58,7 +58,7 @@ public final class CampSite {
 
 	/** The fields past the first fifteen (a record codec holds sixteen), saved at the same level. */
 	private record Extras(Optional<Throne> throne, List<Floor> floors, int planned, Optional<BlockPos> leader, boolean tidied, Optional<Patrol> patrol,
-			List<List<BlockPos>> shelters) {
+			List<List<BlockPos>> shelters, Optional<Boss> boss) {
 		static final com.mojang.serialization.MapCodec<Extras> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 				Throne.CODEC.optionalFieldOf("throne").forGetter(Extras::throne),
 				Floor.CODEC.listOf().optionalFieldOf("floors", List.of()).forGetter(Extras::floors),
@@ -66,11 +66,20 @@ public final class CampSite {
 				BlockPos.CODEC.optionalFieldOf("leader").forGetter(Extras::leader),
 				Codec.BOOL.optionalFieldOf("tidied", false).forGetter(Extras::tidied),
 				Patrol.CODEC.optionalFieldOf("patrol").forGetter(Extras::patrol),
-				BlockPos.CODEC.listOf().listOf().optionalFieldOf("shelters", List.of()).forGetter(Extras::shelters)).apply(i, Extras::new));
+				BlockPos.CODEC.listOf().listOf().optionalFieldOf("shelters", List.of()).forGetter(Extras::shelters),
+				Boss.CODEC.optionalFieldOf("boss").forGetter(Extras::boss)).apply(i, Extras::new));
 
 		static Extras of(CampSite s) {
-			return new Extras(Optional.ofNullable(s.throne), s.floors, s.planned, Optional.ofNullable(s.leader), s.tidied, Optional.ofNullable(s.patrol), s.shelters);
+			return new Extras(Optional.ofNullable(s.throne), s.floors, s.planned, Optional.ofNullable(s.leader), s.tidied, Optional.ofNullable(s.patrol), s.shelters,
+					Optional.ofNullable(s.boss));
 		}
+	}
+
+	/** A Nether outpost's living boss: who he is and where he was last loaded. */
+	public record Boss(UUID id, BlockPos at) {
+		public static final Codec<Boss> CODEC = RecordCodecBuilder.create(i -> i.group(
+				UUIDUtil.CODEC.fieldOf("id").forGetter(Boss::id),
+				BlockPos.CODEC.fieldOf("at").forGetter(Boss::at)).apply(i, Boss::new));
 	}
 
 	/** A Nether outpost's throne: its front-left floor cell, which way it faces, and the portal cell its boss escapes by. */
@@ -122,6 +131,8 @@ public final class CampSite {
 	boolean tidied;
 	/** Its last patrol, or null: none yet (old saves too). */
 	@Nullable Patrol patrol;
+	/** Its boss while he lives, or null: none made yet, or dead (old saves too). */
+	@Nullable Boss boss;
 
 	private CampSite(long id, Optional<String> kind, BoundingBox box, BlockPos centre, int size, List<BlockPos> towers, List<BlockPos> ground,
 			List<BlockPos> shade, List<BlockPos> pens, boolean stable, boolean spawned, boolean armed, boolean rearmed, boolean quiet, List<UUID> members,
@@ -148,6 +159,7 @@ public final class CampSite {
 		this.shelters = extras.shelters().stream().map(List::copyOf).toList();
 		this.tidied = extras.tidied();
 		this.patrol = extras.patrol().orElse(null);
+		this.boss = extras.boss().orElse(null);
 	}
 
 	/** A camp, from its piece. */
@@ -156,7 +168,7 @@ public final class CampSite {
 				piece.shadeSpots(), piece.tetherPosts(), piece.hasStable(), false, true,
 				false, false, List.of(), new Extras(Optional.ofNullable(piece.throne()), floorsOf(piece), piece.layout() >= 2 && !piece.kind().nether() ? piece.floorsPlanned() : 0,
 						piece.floors().isEmpty() ? Optional.empty() : Optional.of(piece.floors().getLast().leaderSpot()), false, Optional.empty(),
-						piece.shelters()));
+						piece.shelters(), Optional.empty()));
 	}
 
 	private static List<Floor> floorsOf(CampPiece piece) {
@@ -170,7 +182,7 @@ public final class CampSite {
 	/** A pillager outpost. */
 	static CampSite outpost(long id, BoundingBox box) {
 		return new CampSite(id, Optional.empty(), box, box.getCenter(), 0, List.of(), List.of(), List.of(), List.of(), false, false, true, false, false, List.of(),
-				new Extras(Optional.empty(), List.of(), 0, Optional.empty(), true, Optional.empty(), List.of()));
+				new Extras(Optional.empty(), List.of(), 0, Optional.empty(), true, Optional.empty(), List.of(), Optional.empty()));
 	}
 
 	public long id() {
@@ -266,5 +278,10 @@ public final class CampSite {
 	/** Its last patrol, or null. */
 	public @Nullable Patrol patrol() {
 		return patrol;
+	}
+
+	/** Its living boss as last known, or null. */
+	public @Nullable Boss boss() {
+		return boss;
 	}
 }

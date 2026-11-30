@@ -47,6 +47,12 @@ public final class Camps {
 			if (reason != null && reason.shouldDestroy() && entity.entityTags().contains(CampTuning.CAMP_TAG)) {
 				CampSites.removed(level, entity);
 			}
+			if (entity instanceof io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglin boss && boss.siteId() != null) {
+				CampSite site = CampSites.get(level, boss.siteId());
+				if (site != null) {
+					CampSites.bossLeft(level, site, boss, reason != null && reason.shouldDestroy());
+				}
+			}
 		});
 		ServerLivingEntityEvents.MOB_CONVERSION.register((from, to, params) -> {
 			if (to.level() instanceof ServerLevel level && from.entityTags().contains(CampTuning.CAMP_TAG)) {
