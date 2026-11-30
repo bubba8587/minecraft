@@ -93,8 +93,12 @@ The owner never runs builds or tests; agents keep this loop fast unprompted (CLA
 | Client tests on the default loop (per mod) | 32 s (Extra Recipes), 40 s+ (Infused Gems), 59 s (Reworked Mobs), 72 s (tour) | 0 s (skipped); one part 25 s | client tests and the tour are milestone; agents run only the parts they changed (PC) |
 | Switching suites (`-PmilestoneTests` on or off) | - | +2-3 s once | one configuration cache entry per property set; gametest resources reprocessed |
 | `pack.py check` / `packload.py` / `packtest.py` | - | 0.4 s / 15 s / 14 s | fast enough to stay on every push (PC) |
+| A question that needs a number (mining break times for 9 tools on 17 blocks, vs vanilla) | client part or hand-typed table (25-60 s, or a recompute by hand) | 16 s | `tools/report.py mining curve`: a report game test, no client (cloud, 2026-11-30) |
+| A unit test (maths, a state machine) | a server game test (~20 s) | 4 s (no bootstrap), 9 s with `Bootstrap.bootStrap()` | JUnit through fabric-loader-junit (cloud, 2026-11-30); the shared `Phases` tests run in 0.1 s |
+| Full server suites with shared test isolation | - | Mining 13 in 26 s, Extra Recipes 16 in 19 s, Beacons 7 in 18 s, Gems 80 in 24 s, World Tweaks 38 in 24 s, Totems 70 in 27 s (40 s with Mobs and Beacons), Mobs 278 in 68 s | whole build, `-PmilestoneTests -PrerunGametests` (cloud, 2026-11-30) |
 
 **Next candidates:**
+- move number-measuring client parts (camp density, patrol coverage, trader posts, Fabricator light, cairn pace) to reports;
 - run the game tests of several mods in one server boot;
 - a smaller or void test world for packload;
 - reuse the packload world between runs;

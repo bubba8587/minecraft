@@ -11,6 +11,7 @@ Decide it yourself, build it, and move on when **any** of these holds:
 - The owner's goals, a leaf, a spec rule or vanilla's precedent **already points one way**. Vanilla's behaviour is the default answer to "what should this do?" (B17 vanillaFirst).
 - It's **technical**: how the code does it, which library, which vanilla system, how a test is built. Never the owner's call (CLAUDE.md, "Use the tree sparingly").
 - It's **a bug**, or a sibling of the bug you're fixing. Bugs get fixed, not reported (`fixing.md`).
+- An audit finds behaviour that is defensible but worse: fix it by default. A free speedup is taken without asking.
 - The obvious answer is obvious. If you'd be embarrassed to hear the owner's reply ("of course not", "obviously"), don't ask.
 
 Then say what you chose in one line of your end-of-task message to the owner ("pillar creepers dig 3+ blocks from the pillar, on the far side from the player"). That line is the review; the owner overrides by saying so, or by playing it. Don't also write it to `BACKLOG.md`, and don't add "owner to playtest" anywhere: everything is playtested, so the note adds nothing.
