@@ -290,6 +290,11 @@ public class BossPiglin extends AbstractPiglin {
 	}
 
 	@Override
+	protected void finishConversion(ServerLevel level) {
+		ZombifiedBossPiglin.convert(this, level);
+	}
+
+	@Override
 	public boolean canUsePortal(boolean ignorePassenger) {
 		return false;
 	}
@@ -634,6 +639,9 @@ public class BossPiglin extends AbstractPiglin {
 		private int linger;
 		private double planFrom;
 		private @Nullable Player from;
+		private @Nullable Vec3 plannedAt;
+		/** Steps it got wedged at (x, z packed with y 0), each until a tick. */
+		private final java.util.Map<Long, Integer> stuckAt = new java.util.HashMap<>();
 
 		FleeGoal() {
 			this.setFlags(EnumSet.of(Goal.Flag.MOVE));
@@ -663,6 +671,7 @@ public class BossPiglin extends AbstractPiglin {
 		public void start() {
 			BossPiglin boss = BossPiglin.this;
 			this.repath = 0;
+			this.plannedAt = null;
 			this.linger = BossPiglinTuning.FLEE_LINGER_TICKS;
 			for (int i = 0; i < PANIC_TYPES.length; i++) {
 				this.calmMalus[i] = boss.getPathfindingMalus(PANIC_TYPES[i]);
@@ -707,6 +716,14 @@ public class BossPiglin extends AbstractPiglin {
 			}
 			this.repath = BossPiglinTuning.FLEE_REPATH_TICKS;
 			this.planFrom = distance;
+			if (this.plannedAt != null && path != null && !path.isDone()
+					&& boss.position().distanceToSqr(this.plannedAt) < BossPiglinTuning.FLEE_STUCK_MOVE * BossPiglinTuning.FLEE_STUCK_MOVE) {
+				for (int i = path.getNextNodeIndex(); i < Math.min(path.getNodeCount(), path.getNextNodeIndex() + BossPiglinTuning.FLEE_STUCK_STEPS); i++) { // wedged
+					BlockPos step = path.getNodePos(i);
+					this.stuckAt.put(BlockPos.asLong(step.getX(), 0, step.getZ()), boss.tickCount + BossPiglinTuning.FLEE_STUCK_TICKS);
+				}
+			}
+			this.plannedAt = boss.position();
 			double speed = distance < BossPiglinTuning.FLEE_SPRINT_DISTANCE ? BossPiglinTuning.FLEE_SPRINT : BossPiglinTuning.FLEE_WALK;
 			this.plan(boss, this.from.position(), distance, speed);
 		}
@@ -718,26 +735,55 @@ public class BossPiglin extends AbstractPiglin {
 				double angle = Math.PI * 2.0 * i / BossPiglinTuning.FLEE_DIRECTIONS;
 				BlockPos ground = boss.groundBelow(BlockPos.containing(boss.getX() + Math.cos(angle) * BossPiglinTuning.FLEE_STEP, 0.0,
 						boss.getZ() + Math.sin(angle) * BossPiglinTuning.FLEE_STEP));
-				if (ground != null && horizontal(Vec3.atBottomCenterOf(ground), threat) > distance + BossPiglinTuning.FLEE_MIN_GAIN) {
+				if (ground != null) {
 					spots.add(ground);
 				}
 			}
 			spots.sort(java.util.Comparator.comparingDouble(p -> -horizontal(Vec3.atBottomCenterOf(p), threat)));
 			int tries = 0;
 			for (BlockPos spot : spots) {
-				if (tries++ >= BossPiglinTuning.FLEE_PATH_TRIES) {
+				if (horizontal(Vec3.atBottomCenterOf(spot), threat) <= distance + BossPiglinTuning.FLEE_MIN_GAIN || tries++ >= BossPiglinTuning.FLEE_PATH_TRIES) {
 					break;
 				}
-				var path = boss.getNavigation().createPath(spot, 0);
-				if (path != null && path.canReach()) {
-					boss.getNavigation().moveTo(path, speed);
+				if (this.tryPath(boss, boss.getNavigation().createPath(spot, 0), speed, true)) {
 					return;
 				}
 			}
 			Vec3 fallback = net.minecraft.world.entity.ai.util.LandRandomPos.getPosAway(boss, (int) BossPiglinTuning.FLEE_STEP, 7, threat);
-			if (fallback != null) {
-				boss.getNavigation().moveTo(fallback.x, fallback.y, fallback.z, speed);
+			if (fallback != null && this.tryPath(boss, boss.getNavigation().createPath(BlockPos.containing(fallback), 1), speed, false)) {
+				return;
 			}
+			// wedged: any reachable spot clear of the wedge
+			tries = 0;
+			for (BlockPos spot : spots) {
+				if (this.stuckAt.isEmpty() || tries++ >= BossPiglinTuning.FLEE_PATH_TRIES) {
+					break;
+				}
+				if (this.tryPath(boss, boss.getNavigation().createPath(spot, 0), speed, true)) {
+					return;
+				}
+			}
+		}
+
+		/** Follows a route (that reaches its end, if asked) unless it steps through a spot it got wedged at lately. */
+		private boolean tryPath(BossPiglin boss, net.minecraft.world.level.pathfinder.@Nullable Path path, double speed, boolean reach) {
+			if (path == null || reach && !path.canReach() || this.throughStuck(boss, path)) {
+				return false;
+			}
+			boss.getNavigation().moveTo(path, speed);
+			return true;
+		}
+
+		/** Whether a route steps through a spot it got wedged at lately. */
+		private boolean throughStuck(BossPiglin boss, net.minecraft.world.level.pathfinder.Path path) {
+			this.stuckAt.values().removeIf(until -> until < boss.tickCount);
+			for (int i = path.getNextNodeIndex(); i < path.getNodeCount(); i++) {
+				BlockPos node = path.getNodePos(i);
+				if (this.stuckAt.containsKey(BlockPos.asLong(node.getX(), 0, node.getZ()))) {
+					return true;
+				}
+			}
+			return false;
 		}
 
 		private static double horizontal(Vec3 a, Vec3 b) {

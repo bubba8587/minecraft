@@ -11,5 +11,6 @@ public final class BossPiglinClient {
 
 	public static void initialize() {
 		EntityRenderers.register(BossPiglins.BOSS_PIGLIN, BossPiglinRenderer::new);
+		EntityRenderers.register(BossPiglins.ZOMBIFIED_BOSS_PIGLIN, ZombifiedBossPiglinRenderer::new);
 	}
 }

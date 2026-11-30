@@ -7,6 +7,7 @@ import java.util.List;
 import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
 import io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglin;
 import io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins;
+import io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.ZombifiedBossPiglin;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampCommand;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampKind;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampPiece;
@@ -29,9 +30,13 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.ZombieAttackGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.entity.monster.piglin.Piglin;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -270,8 +275,7 @@ public class BossPiglinGameTest {
 				.thenExecute(() -> clear(helper, site))
 				.thenWaitUntil(() -> helper.assertTrue(boss.isFleeing(), "stands once the roster is gone (" + site.members().size() + " left)"))
 				.thenIdle(200)
-				// (fleeing, or sat back down if another test's global reset check brought its roster back)
-				.thenExecute(() -> helper.assertTrue(boss.isAlive() && !boss.isRemoved() && (boss.isFleeing() || boss.isSeated()) && !boss.gaveUpOnPortal(),
+				.thenExecute(() -> helper.assertTrue(boss.isAlive() && !boss.isRemoved() && boss.isFleeing() && !boss.gaveUpOnPortal(),
 						"still at the outpost: removed " + boss.getRemovalReason() + " fleeing " + boss.isFleeing()))
 				.thenSucceed();
 	}
@@ -324,7 +328,7 @@ public class BossPiglinGameTest {
 		helper.startSequence()
 				.thenWaitUntil(() -> helper.assertTrue(first.isFleeing(), "stands once the roster is gone"))
 				.thenExecute(() -> {
-					CampSites.resetCheck(level, true);
+					CampSites.resetCheck(level, site, true);
 					helper.assertTrue(!site.spawned(), "the cleared outpost resets");
 					List<Mob> again = roster(helper, site);
 					helper.assertTrue(!again.isEmpty(), "the roster is back");
@@ -335,7 +339,7 @@ public class BossPiglinGameTest {
 				.thenWaitUntil(() -> helper.assertTrue(first.isFleeing(), "stands again"))
 				.thenExecute(() -> {
 					first.discard();
-					CampSites.resetCheck(level, true);
+					CampSites.resetCheck(level, site, true);
 					roster(helper, site);
 					BossPiglin boss = boss(helper, site);
 					helper.assertTrue(boss != first && boss.isSeated(), "a new boss on the throne");
@@ -378,6 +382,162 @@ public class BossPiglinGameTest {
 		}
 		helper.assertTrue(blocks >= rolls * 0.1 && blocks <= rolls * 0.3, blocks + " gold blocks in " + rolls);
 		helper.assertTrue(templates >= rolls * 0.23 && templates <= rolls * 0.44, templates + " snout templates in " + rolls);
+		helper.succeed();
+	}
+
+	// --- zombified ---------------------------------------------------------------------------------------
+
+	/** A boss on a stone floor at (x, 1, z), finalised as an egg or command one is. */
+	private static BossPiglin standingBoss(GameTestHelper helper, double x, double z) {
+		ServerLevel level = helper.getLevel();
+		BossPiglin boss = BossPiglins.BOSS_PIGLIN.create(level, EntitySpawnReason.COMMAND);
+		Vec3 at = helper.absoluteVec(new Vec3(x, 1.0, z));
+		boss.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		boss.finalizeSpawn(level, level.getCurrentDifficultyAt(boss.blockPosition()), EntitySpawnReason.COMMAND, null);
+		level.addFreshEntity(boss);
+		return boss;
+	}
+
+	private static List<ZombifiedBossPiglin> zombifiedBosses(GameTestHelper helper) {
+		return helper.getLevel().getEntitiesOfClass(ZombifiedBossPiglin.class, helper.getBounds().inflate(4.0), Entity::isAlive);
+	}
+
+	/** Worn: the boss's trimmed gold, empty hands. */
+	private static void assertBossGear(GameTestHelper helper, Mob mob) {
+		for (BossPiglin.Gear gear : BossPiglin.Gear.values()) {
+			ItemStack worn = mob.getItemBySlot(gear.slot);
+			var trim = worn.get(DataComponents.TRIM);
+			helper.assertTrue(worn.is(gear.item) && trim != null && trim.pattern().is(gear.pattern) && trim.material().is(gear.material), gear + ": " + worn);
+			helper.assertTrue(mob.getDropChances().byEquipment(gear.slot) == 0.0F, gear + " never drops as equipment");
+		}
+		helper.assertTrue(mob.getMainHandItem().isEmpty(), "empty hands: " + mob.getMainHandItem());
+	}
+
+	/** Vanilla zombified piglin goals: its melee attack, hurt-by targeting and the anger-gated player target. */
+	private static void assertZombifiedPiglinGoals(GameTestHelper helper, Mob mob) {
+		helper.assertTrue(((io.github.bubba8587.bubbas_reworked_mobs.test.mixin.MobAccessor) mob).brmTest$goals().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof ZombieAttackGoal), "vanilla's zombie attack goal");
+		helper.assertTrue(((io.github.bubba8587.bubbas_reworked_mobs.test.mixin.MobAccessor) mob).brmTest$targets().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof HurtByTargetGoal), "a hurt-by target goal");
+		helper.assertTrue(((io.github.bubba8587.bubbas_reworked_mobs.test.mixin.MobAccessor) mob).brmTest$targets().getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof NearestAttackableTargetGoal<?>),
+				"vanilla's anger-gated player target goal");
+	}
+
+	/**
+	 * Outside the Nether a boss that isn't immune zombifies into the zombified Boss Piglin: a vanilla ZombifiedPiglin
+	 * subclass at the boss's size, with vanilla's goals, his gear, health ratio, name and persistence, and nausea.
+	 */
+	@GameTest(maxTicks = 60)
+	public void zombifiesIntoTheZombifiedBoss(GameTestHelper helper) {
+		TestFloors.stone(helper);
+		BossPiglin boss = standingBoss(helper, 3.5, 3.5);
+		TestCleanup.whenDone(helper, () -> zombifiedBosses(helper).forEach(Entity::discard));
+		TestCleanup.whenDone(helper, boss::discard);
+		helper.assertTrue(boss.isConverting(), "an egg or command boss in the Overworld zombifies");
+		boss.setHealth(boss.getMaxHealth() * 0.5F);
+		boss.setCustomName(net.minecraft.network.chat.Component.literal("Gordo"));
+		boss.setTimeInOverworld(net.minecraft.world.entity.monster.piglin.AbstractPiglin.CONVERSION_TIME);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(boss.isRemoved() && zombifiedBosses(helper).size() == 1, "converted"))
+				.thenExecute(() -> {
+					ZombifiedBossPiglin z = zombifiedBosses(helper).getFirst();
+					helper.assertTrue(z instanceof ZombifiedPiglin && z.getType() == BossPiglins.ZOMBIFIED_BOSS_PIGLIN, "a ZombifiedPiglin subclass of its own type");
+					helper.assertTrue(z.getBbWidth() == boss.getBbWidth() && z.getBbHeight() == boss.getBbHeight() && !z.isBaby(),
+							"the boss's size: " + z.getBbWidth() + " x " + z.getBbHeight());
+					helper.assertTrue(z.getMaxHealth() == boss.getMaxHealth() && Math.abs(z.getHealth() / z.getMaxHealth() - 0.5F) < 0.01F,
+							"health ratio kept: " + z.getHealth() + " / " + z.getMaxHealth());
+					helper.assertTrue(z.getCustomName() != null && z.getCustomName().getString().equals("Gordo"), "name kept");
+					helper.assertTrue(z.isPersistenceRequired() || !z.removeWhenFarAway(1.0E6), "stays put");
+					helper.assertTrue(z.hasEffect(MobEffects.NAUSEA), "vanilla's conversion nausea");
+					helper.assertTrue(!z.isNoGravity() && z.fireImmune(), "falls, and fire doesn't hurt it (as a zombified piglin)");
+					assertBossGear(helper, z);
+					assertZombifiedPiglinGoals(helper, z);
+				})
+				.thenSucceed();
+	}
+
+	/** Neutral like a vanilla zombified piglin: leaves a survival player alone until hit, then fights and rouses zombified piglins round it. */
+	@GameTest(maxTicks = 160)
+	public void zombifiedBossIsNeutralUntilHit(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		TestFloors.stone(helper);
+		ZombifiedBossPiglin boss = BossPiglins.ZOMBIFIED_BOSS_PIGLIN.spawn(level, helper.absolutePos(new BlockPos(2, 1, 2)), EntitySpawnReason.COMMAND);
+		ZombifiedPiglin other = EntityTypes.ZOMBIFIED_PIGLIN.spawn(level, helper.absolutePos(new BlockPos(6, 1, 2)), EntitySpawnReason.COMMAND);
+		TestCleanup.whenDone(helper, () -> {
+			boss.discard();
+			other.discard();
+		});
+		ServerPlayer player = TestPlayers.survivalAt(helper, 4.5, 5.5);
+		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 30, 4, false, false));
+		helper.startSequence()
+				.thenIdle(60)
+				.thenExecute(() -> {
+					helper.assertTrue(boss.getTarget() == null && other.getTarget() == null && player.getHealth() == player.getMaxHealth(),
+							"left alone while not hit: target " + boss.getTarget());
+					boss.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+				})
+				.thenWaitUntil(() -> helper.assertTrue(boss.getTarget() == player, "fights back: target " + boss.getTarget()))
+				.thenWaitUntil(() -> helper.assertTrue(other.getTarget() == player, "a nearby zombified piglin joins in: " + other.getTarget()))
+				.thenSucceed();
+	}
+
+	/** The spawn egg makes a full-size zombified boss in his trimmed gold with empty hands, never a baby or a vanilla zombified piglin. */
+	@GameTest(maxTicks = 5)
+	public void zombifiedBossSpawnEgg(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		TestFloors.stone(helper);
+		ItemStack egg = new ItemStack(io.github.bubba8587.bubbas_reworked_mobs.registry.ModItems.ZOMBIFIED_BOSS_PIGLIN_SPAWN_EGG);
+		helper.assertTrue(net.minecraft.world.item.SpawnEggItem.getType(egg) == BossPiglins.ZOMBIFIED_BOSS_PIGLIN, "the egg's type");
+		ServerPlayer player = TestPlayers.connected(helper, net.minecraft.world.level.GameType.CREATIVE);
+		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		TestCleanup.whenDone(helper, () -> zombifiedBosses(helper).forEach(Entity::discard));
+		int made = 0;
+		for (int i = 0; i < 4; i++) {
+			BlockPos floor = helper.absolutePos(new BlockPos(1 + 2 * i, 0, 3));
+			player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, egg.copy());
+			player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
+					new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(floor).add(0.0, 0.5, 0.0), net.minecraft.core.Direction.UP, floor, false)));
+			made++;
+		}
+		List<ZombifiedBossPiglin> spawned = zombifiedBosses(helper);
+		helper.assertTrue(spawned.size() == made, made + " eggs used, " + spawned.size() + " zombified bosses");
+		for (ZombifiedBossPiglin z : spawned) {
+			helper.assertTrue(!z.isBaby() && z.getBbWidth() == 1.8F && z.getMaxHealth() == io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglinTuning.HEALTH, "full size and health: baby " + z.isBaby()
+					+ " width " + z.getBbWidth() + " health " + z.getMaxHealth());
+			assertBossGear(helper, z);
+		}
+		helper.succeed();
+	}
+
+	/** Its drops: the Boss Piglin's own table (trimmed gold, gold, template), plus a zombified piglin's rotten flesh. */
+	@GameTest(maxTicks = 5)
+	public void zombifiedBossDropsTheBossLoot(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ZombifiedBossPiglin z = BossPiglins.ZOMBIFIED_BOSS_PIGLIN.create(level, EntitySpawnReason.COMMAND);
+		z.snapTo(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
+		ResourceKey<LootTable> table = ResourceKey.create(Registries.LOOT_TABLE, BubbasReworkedMobs.id("entities/zombified_boss_piglin"));
+		helper.assertTrue(z.getType().getDefaultLootTable().orElse(null) == table, "its loot table is entities/zombified_boss_piglin");
+		int rolls = 300;
+		int[] pieces = new int[BossPiglin.Gear.values().length];
+		int flesh = 0;
+		int templates = 0;
+		for (int i = 0; i < rolls; i++) {
+			List<ItemStack> drops = new ArrayList<>();
+			z.dropFromLootTable(level, level.damageSources().generic(), false, table, drops::add);
+			helper.assertTrue(drops.stream().anyMatch(s -> s.is(Items.GOLD_INGOT)) && drops.stream().anyMatch(s -> s.is(Items.GOLD_NUGGET)),
+					"the boss's gold every time: " + drops);
+			for (BossPiglin.Gear gear : BossPiglin.Gear.values()) {
+				pieces[gear.ordinal()] += (int) drops.stream().filter(s -> s.is(gear.item) && s.get(DataComponents.TRIM) != null).count();
+			}
+			flesh += drops.stream().filter(s -> s.is(Items.ROTTEN_FLESH)).mapToInt(ItemStack::getCount).sum();
+			templates += drops.stream().filter(s -> s.is(Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE)).count();
+		}
+		for (BossPiglin.Gear gear : BossPiglin.Gear.values()) {
+			int n = pieces[gear.ordinal()];
+			helper.assertTrue(n >= rolls * 0.36 && n <= rolls * 0.64, n + " trimmed " + gear + " in " + rolls);
+		}
+		helper.assertTrue(flesh >= rolls * 0.3 && flesh <= rolls * 0.7, flesh + " rotten flesh in " + rolls);
+		helper.assertTrue(templates >= rolls * 0.2 && templates <= rolls * 0.47, templates + " snout templates in " + rolls);
+		z.discard();
 		helper.succeed();
 	}
 

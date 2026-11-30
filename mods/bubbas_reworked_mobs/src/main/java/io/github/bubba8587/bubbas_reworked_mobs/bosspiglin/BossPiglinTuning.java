@@ -50,6 +50,10 @@ public final class BossPiglinTuning {
 	/** Re-planned this often (ticks) while running, and kept up this long after the last player drops out of range. */
 	public static final int FLEE_REPATH_TICKS = 10;
 	public static final int FLEE_LINGER_TICKS = 60;
+	/** Moved less than this (blocks) between two plans with a route still to go, he's wedged: routes through the next FLEE_STUCK_STEPS steps of that route are skipped for FLEE_STUCK_TICKS. */
+	public static final double FLEE_STUCK_MOVE = 0.5;
+	public static final int FLEE_STUCK_STEPS = 3;
+	public static final int FLEE_STUCK_TICKS = 100;
 	/** Closer than this he sprints (FLEE_SPRINT), else walks fast (FLEE_WALK). */
 	public static final double FLEE_SPRINT_DISTANCE = 8.0;
 	/** A run target's ground is looked for from this many blocks above him downward. */
@@ -92,4 +96,9 @@ public final class BossPiglinTuning {
 
 	/** Fleeing, the drop he'll plan a path over (vanilla mobs: about 3): high enough that cliffs don't stop him. */
 	public static final int FLEE_MAX_FALL = 64;
+
+	// --- zombified -----------------------------------------------------------------------------------
+
+	/** Nausea on the new zombified boss (vanilla's piglin conversion: 200). */
+	public static final int CONVERTED_NAUSEA_TICKS = 200;
 }

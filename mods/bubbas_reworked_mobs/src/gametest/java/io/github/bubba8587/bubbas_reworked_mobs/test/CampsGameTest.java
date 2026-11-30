@@ -146,7 +146,7 @@ public class CampsGameTest {
 		roster.forEach(Entity::discard);
 		helper.runAfterDelay(2, () -> {
 			helper.assertTrue(site.members().isEmpty(), "the roster's removal is counted: " + site.members().size());
-			CampSites.resetCheck(level, true);
+			CampSites.resetCheck(level, site, true);
 			helper.assertTrue(site.spawned(), "a camp with no banner never resets");
 			// A skeleton camp's banner at the edge of this zombie camp doesn't count.
 			BlockPos edge = piece.centre().offset(4, 1, 0);
@@ -157,7 +157,7 @@ public class CampsGameTest {
 			level.setBlock(edge, CampBanners.standing(CampKind.ZOMBIE).defaultBlockState().setValue(BannerBlock.ROTATION, 0), 3);
 			CampBanners.paint(level.getBlockEntity(edge), CampKind.ZOMBIE, level.registryAccess());
 			helper.assertTrue(Boolean.TRUE.equals(CampSites.recheck(level, site)) && site.armed(), "a banner put back re-arms it");
-			CampSites.resetCheck(level, false);
+			CampSites.resetCheck(level, site, false);
 			helper.assertTrue(!site.spawned(), "re-armed, it resets at the next check");
 			helper.succeed();
 		});
@@ -216,7 +216,7 @@ public class CampsGameTest {
 			helper.runAfterDelay(2, () -> {
 				level.setBlock(fire, Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, true), 3);
 				CampSites.recheck(level, site);
-				CampSites.resetCheck(level, true);
+				CampSites.resetCheck(level, site, true);
 				helper.assertTrue(site.spawned(), "a quiet camp doesn't reset");
 				helper.succeed();
 			});

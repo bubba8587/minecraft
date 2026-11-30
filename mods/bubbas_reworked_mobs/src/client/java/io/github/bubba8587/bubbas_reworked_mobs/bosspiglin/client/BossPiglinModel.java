@@ -58,7 +58,7 @@ public class BossPiglinModel extends AbstractPiglinModel<BossPiglinRenderState> 
 	private static final float STEP_SCALE = 0.5F;
 	private static final float STANCE_Z = 0.06F;
 	private static final float ARM_SWING_SCALE = 0.6F;
-	private static final float ARM_OUT = 0.14F;
+	static final float ARM_OUT = 0.14F;
 	private static final float ARM_OUT_WALK = 0.12F;
 	private static final float WADDLE_ROLL = 0.13F;
 	private static final float WADDLE_YAW = 0.08F;
@@ -143,7 +143,12 @@ public class BossPiglinModel extends AbstractPiglinModel<BossPiglinRenderState> 
 
 	/** The armour layers baked straight from their definitions (no model layer registration needed). */
 	public static ArmorModelSet<BossPiglinModel> bakeArmorModels() {
-		return createArmorLayers().map(layer -> new BossPiglinModel(layer.bakeRoot()));
+		return bakeArmorModels(BossPiglinModel::new);
+	}
+
+	/** The armour layers as models of the given kind (so they pose like the body they cover). */
+	public static <M extends BossPiglinModel> ArmorModelSet<M> bakeArmorModels(Function<ModelPart, M> factory) {
+		return createArmorLayers().map(layer -> factory.apply(layer.bakeRoot()));
 	}
 
 	private static CubeListBuilder leg(boolean mirror, float clearance) {
@@ -194,6 +199,7 @@ public class BossPiglinModel extends AbstractPiglinModel<BossPiglinRenderState> 
 		this.leftArm.xRot *= ARM_SWING_SCALE;
 		this.rightArm.zRot += ARM_OUT + ARM_OUT_WALK * walk;
 		this.leftArm.zRot -= ARM_OUT + ARM_OUT_WALK * walk;
+		this.poseArms(state);
 		float bodyX = FLEE_LEAN * flee;
 		float bodyY = Mth.cos(phase) * WADDLE_YAW * walk;
 		float bodyZ = Mth.sin(phase) * WADDLE_ROLL * walk;
@@ -243,6 +249,10 @@ public class BossPiglinModel extends AbstractPiglinModel<BossPiglinRenderState> 
 		part.xRot += bodyX;
 		part.yRot += bodyY;
 		part.zRot += bodyZ;
+	}
+
+	/** Arms after the waddle's swing, before the body's turn carries them: nothing more here (the zombified boss raises them). */
+	protected void poseArms(BossPiglinRenderState state) {
 	}
 
 	/** Arms flail in step with the legs (phase is the walk cycle, as vanilla swings limbs). */

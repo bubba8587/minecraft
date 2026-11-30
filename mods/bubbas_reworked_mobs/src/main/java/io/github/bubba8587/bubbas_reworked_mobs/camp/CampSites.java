@@ -187,6 +187,13 @@ public final class CampSites {
 		return reset;
 	}
 
+	/** The reset check for one camp now ({@code sure} skips the chance); true if it reset. */
+	public static boolean resetCheck(ServerLevel level, CampSite site, boolean sure) {
+		boolean reset = tryReset(level, site, sure);
+		save(level);
+		return reset;
+	}
+
 	/** A cleared, armed, unquiet camp resets (by chance unless {@code sure}, or always when re-armed); true if it did. */
 	private static boolean tryReset(ServerLevel level, CampSite site, boolean sure) {
 		if (site.isOutpost() || !site.spawned || !site.members.isEmpty() || !site.armed || site.quiet

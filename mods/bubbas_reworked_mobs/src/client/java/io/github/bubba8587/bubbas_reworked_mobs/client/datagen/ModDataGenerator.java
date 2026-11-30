@@ -133,7 +133,8 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			builder(ModTags.GRABS_LOOT).add(skeleton, zombie, husk, stray, drowned);
 			// #skeletons and #zombies feed #minecraft:undead (smite, potions, wither targeting).
 			builder(EntityTypeTags.SKELETONS).add(skeleton, stray);
-			builder(EntityTypeTags.ZOMBIES).add(zombie, husk, drowned);
+			builder(EntityTypeTags.ZOMBIES).add(zombie, husk, drowned)
+					.add(io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins.ZOMBIFIED_BOSS_PIGLIN.builtInRegistryHolder().key());
 			// Husks don't burn by day (vanilla), so the daylight tag lists the others, not the whole woken tag.
 			builder(EntityTypeTags.BURN_IN_DAYLIGHT).add(skeleton, zombie, stray, drowned);
 			builder(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE).addTag(ModTags.WOKEN_UNDEAD);
@@ -227,6 +228,8 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			// Boss Piglin (specs/boss-piglin.md)
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins.BOSS_PIGLIN, "Boss Piglin");
 			builder.add(ModItems.BOSS_PIGLIN_SPAWN_EGG, "Boss Piglin Spawn Egg");
+			builder.add(io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins.ZOMBIFIED_BOSS_PIGLIN, "Zombified Boss Piglin");
+			builder.add(ModItems.ZOMBIFIED_BOSS_PIGLIN_SPAWN_EGG, "Zombified Boss Piglin Spawn Egg");
 			// Soulfire and Soulguard (specs/soulfire.md)
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.soulfire.Soulfire.SOUL_BLAZE_ROD, "Soul Blaze Rod");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.soulfire.Soulfire.SOUL_BLAZE_POWDER, "Soul Blaze Powder");
@@ -326,6 +329,8 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			gen.generateFlatItem(ModItems.SOULFIRE_BLAZE_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
 			gen.itemModelOutput.accept(ModItems.BOSS_PIGLIN_SPAWN_EGG,
 					net.minecraft.client.data.models.model.ItemModelUtils.plainModel(net.minecraft.resources.Identifier.withDefaultNamespace("item/piglin_spawn_egg")));
+			gen.itemModelOutput.accept(ModItems.ZOMBIFIED_BOSS_PIGLIN_SPAWN_EGG,
+					net.minecraft.client.data.models.model.ItemModelUtils.plainModel(net.minecraft.resources.Identifier.withDefaultNamespace("item/zombified_piglin_spawn_egg")));
 		}
 	}
 }

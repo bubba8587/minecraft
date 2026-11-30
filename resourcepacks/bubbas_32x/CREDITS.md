@@ -52,6 +52,7 @@ What changed: each creeper pixel takes the closest colour (OKLch lightness match
 | Our texture (`assets/bubbas_reworked_mobs/textures/`) | Derived from (CF32J, `assets/minecraft/textures/`) |
 |---|---|
 | `entity/boss_piglin.png` (head, ears, snout, brow and tusk regions only) | `entity/piglin/piglin.png` (head and ears as they are; snout widened and deepened, tusks stretched, brow from its forehead; our palette, our gold tusk caps and earring) |
+| `entity/zombified_boss_piglin.png` (head box and ears only; snout, brow and tusks are the boss's 32x zombified by our script) | `entity/piglin/zombified_piglin.png` (head and ears as they are, with our gold earring) |
 
 ### Bubba's Reworked Mobs: Wither Captain spawn egg
 

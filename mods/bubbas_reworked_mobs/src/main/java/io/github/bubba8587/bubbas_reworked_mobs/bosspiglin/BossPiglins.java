@@ -25,6 +25,10 @@ public final class BossPiglins {
 	public static final EntityType<BossPiglin> BOSS_PIGLIN = register("boss_piglin",
 			EntityType.Builder.of(BossPiglin::new, MobCategory.MONSTER).sized(1.8F, 2.6F).eyeHeight(2.2F).passengerAttachments(2.65F)
 					.ridingOffset(-0.7F).clientTrackingRange(8));
+	/** What the boss becomes outside the Nether: vanilla's zombified piglin type settings at the boss's size. */
+	public static final EntityType<ZombifiedBossPiglin> ZOMBIFIED_BOSS_PIGLIN = register("zombified_boss_piglin",
+			EntityType.Builder.of(ZombifiedBossPiglin::new, MobCategory.MONSTER).fireImmune().sized(1.8F, 2.6F).eyeHeight(2.2F)
+					.passengerAttachments(2.65F).ridingOffset(-0.7F).clientTrackingRange(8).notInPeaceful());
 
 	private BossPiglins() {
 	}
@@ -36,6 +40,7 @@ public final class BossPiglins {
 
 	public static void initialize() {
 		FabricDefaultAttributeRegistry.register(BOSS_PIGLIN, BossPiglin.createAttributes());
+		FabricDefaultAttributeRegistry.register(ZOMBIFIED_BOSS_PIGLIN, ZombifiedBossPiglin.createAttributes());
 	}
 
 	/**

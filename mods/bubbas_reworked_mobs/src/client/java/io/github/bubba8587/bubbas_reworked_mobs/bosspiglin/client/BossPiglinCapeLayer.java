@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -21,10 +22,17 @@ public class BossPiglinCapeLayer<S extends BossPiglinRenderState, M extends Boss
 	public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "textures/entity/boss_piglin_cape.png");
 
 	private final CapeModel model;
+	private final RenderType renderType;
 
 	public BossPiglinCapeLayer(RenderLayerParent<S, M> parent, EntityModelSet models) {
+		this(parent, RenderTypes.entitySolid(TEXTURE));
+	}
+
+	/** A cape drawn with its own texture and render type (cutout for a ragged one). */
+	public BossPiglinCapeLayer(RenderLayerParent<S, M> parent, RenderType renderType) {
 		super(parent);
 		this.model = new CapeModel(CapeModel.createCapeLayer().bakeRoot());
+		this.renderType = renderType;
 	}
 
 	@Override
@@ -32,7 +40,7 @@ public class BossPiglinCapeLayer<S extends BossPiglinRenderState, M extends Boss
 		if (state.isInvisible) {
 			return;
 		}
-		submitNodeCollector.submitModel(this.model, state, poseStack, RenderTypes.entitySolid(TEXTURE), lightCoords,
+		submitNodeCollector.submitModel(this.model, state, poseStack, this.renderType, lightCoords,
 			LivingEntityRenderer.getOverlayCoords(state, 0.0F), state.outlineColor);
 	}
 

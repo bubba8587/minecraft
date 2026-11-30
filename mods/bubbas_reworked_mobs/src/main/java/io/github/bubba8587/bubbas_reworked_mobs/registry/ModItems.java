@@ -70,6 +70,8 @@ public final class ModItems {
 			new Item.Properties().spawnEgg(io.github.bubba8587.bubbas_reworked_mobs.captain.Captains.SOULFIRE_BLAZE));
 	public static final Item BOSS_PIGLIN_SPAWN_EGG = register("boss_piglin_spawn_egg", net.minecraft.world.item.SpawnEggItem::new,
 			new Item.Properties().spawnEgg(io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins.BOSS_PIGLIN));
+	public static final Item ZOMBIFIED_BOSS_PIGLIN_SPAWN_EGG = register("zombified_boss_piglin_spawn_egg", net.minecraft.world.item.SpawnEggItem::new,
+			new Item.Properties().spawnEgg(io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins.ZOMBIFIED_BOSS_PIGLIN));
 
 	private static Item register(String name, java.util.function.Function<Item.Properties, Item> factory, Item.Properties properties) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, BubbasReworkedMobs.id(name));
