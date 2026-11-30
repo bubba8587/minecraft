@@ -474,12 +474,12 @@ public class CampDungeonGameTest {
 		for (int i = 0; i < 1000; i++) {
 			LootTable[] both = {hoard, lesser};
 			for (int t = 0; t < 2; t++) {
-				var items = both[t].getRandomItems(params);
+				var items = both[t].getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x40A2DL * 1000 + i * 2L + t));
 				diamonds[t] += items.stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
 				gear[t] += items.stream().anyMatch(s -> pieces.contains(s.getItem()) && s.isEnchanted()) ? 1 : 0;
 			}
-			shallowDiamonds += hall.getRandomItems(params).stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
-			shallowDiamonds += room.getRandomItems(params).stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
+			shallowDiamonds += hall.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0xA11L * 1000 + i)).stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
+			shallowDiamonds += room.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x2005L * 1000 + i)).stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
 		}
 		helper.assertTrue(diamonds[0] >= 35 && diamonds[0] <= 85, diamonds[0] + " hoards of 1000 with a diamond (about 59)");
 		helper.assertTrue(gear[0] >= 560 && gear[0] <= 655, gear[0] + " hoards of 1000 with an enchanted gear piece (about 607)");
@@ -683,6 +683,7 @@ public class CampDungeonGameTest {
 		helper.runAfterDelay(10, () -> {
 			for (int i = 0; i < zombies.size(); i++) {
 				var zombie = zombies.get(i);
+				zombie.setOnGround(true); // vanilla plans no path for a mob in the air; under load it may not have landed yet
 				List<BlockPos> cells = site.shelters().get(i);
 				int low = cells.stream().mapToInt(BlockPos::getY).min().orElseThrow();
 				BlockPos to = cells.stream().filter(c -> c.getY() == low).findFirst().orElseThrow();

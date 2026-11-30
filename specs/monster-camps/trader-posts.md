@@ -27,7 +27,7 @@ A wandering trader's market square: a striped wool stall, llama pens, a hitching
   - colours: primary blue or red; stripes primary/white/secondary/white, primary/secondary, or light blue/white/red/white;
   - pens: one on the left, 60 % also one on the right;
   - a cart (60 %).
-- **Plaza** u -9..9, w -8..10, levelled to the post's floor height (rocky columns topped with coarse dirt); a 4-block skirt slopes a block per block back to the land; trees and plants cleared (14 up over the plaza). Soil plazas get coarse dirt patches (busier near the stall and fire), a dirt path out the front (w 4 to 14) and in front of the counter; sand plazas stay sand. Pen floors are coarse dirt and grass.
+- **Plaza** u -9..9, w -8..10, levelled to the post's floor height (rocky columns topped with coarse dirt); a 4-block skirt slopes a block per block back to the land; trees and plants cleared to the sky over the plaza and skirt (`ClippedBuild.clearCover`), anything solid 6 up over the plaza. Soil plazas get coarse dirt patches (busier near the stall and fire), a dirt path out the front (w 4 to 14) and in front of the counter; sand plazas stay sand. Pen floors are coarse dirt and grass.
 - **Footprints** (local, inclusive), all keeping a gap of at least 1 and inside the plaza:
   - stall u -3..3, w -7..-3;
   - fire u -2..2, w 1..3;

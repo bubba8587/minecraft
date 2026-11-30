@@ -75,6 +75,17 @@ public class TraderPostsClientGameTest implements FabricClientGameTest {
 				if (!checked.startsWith("ok")) {
 					failures.add("post at " + p.centre().toShortString() + ": " + checked);
 				}
+				// trees: nothing over the plaza, no stuck canopy round it (after the leaves' ticks have passed along)
+				context.waitTicks(40);
+				TreeChecks.Report trees = server.computeOnServer(s -> {
+					var plaza = p.plaza();
+					return TreeChecks.survey(s.overworld(), new net.minecraft.world.level.levelgen.structure.BoundingBox(plaza.minX(), p.centre().getY(),
+							plaza.minZ(), plaza.maxX(), p.centre().getY() + 20, plaza.maxZ()), p.centre().getY() + 1, q -> true);
+				});
+				System.out.println("[trees] post at " + p.centre().toShortString() + ": " + trees);
+				if (trees.leavesOver() > 0 || trees.stuckLeaves() > 0) {
+					failures.add("post at " + p.centre().toShortString() + " left trees: " + trees);
+				}
 				look(context, server, p.at(0, 16, 18), p.at(0, 0, -1));
 				context.takeScreenshot("traderpost-" + i + "-above");
 				look(context, server, p.at(0, 3, 15), p.at(0, 2, -5));

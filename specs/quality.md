@@ -26,7 +26,7 @@ Pick by the question, not by habit. Each step down the table costs more, and a c
 
 ## Client test parts
 
-Run only the parts a change touches: `-PclientTests=talisman,gait`. Each mod's `ClientTests` helper holds the names its tests answer to (`grep -rn "ClientTests.run(" mods/<mod>/src/gametest`). Today: Reworked Mobs: sleepers, displays, gait, creepers, endermen, drowned, factories, graves, camps, outposts, traderposts, prone, soulfire, phasing and more; Totems & Artifacts: talisman, warding, totems, statues, crypts; Reworked Beacons: beacons; World Tweaks: lava, deepsea, golem, golem-looks (only when named), scuttler, stoker; Reworked Mining: nodrop; Infused Gems: worn and more. The test world tour: `./gradlew :testworldshots:runClientGameTest -PclientTests=<stations>` (`specs/testworld/README.md`).
+Run only the parts a change touches: `-PclientTests=talisman,gait`. Each mod's `ClientTests` helper holds the names its tests answer to (`grep -rn "ClientTests.run(" mods/<mod>/src/gametest`). Today: Reworked Mobs: sleepers, displays, gait, creepers, endermen, drowned, factories, graves, camps (campnatural alone: the natural camps and their trees), outposts, traderposts, prone, soulfire, phasing and more; Totems & Artifacts: talisman, warding, totems, statues, crypts; Reworked Beacons: beacons; World Tweaks: lava, deepsea, golem, golem-looks (only when named), scuttler, stoker; Reworked Mining: nodrop; Infused Gems: worn and more. The test world tour: `./gradlew :testworldshots:runClientGameTest -PclientTests=<stations>` (`specs/testworld/README.md`).
 
 ## Reports
 
@@ -174,6 +174,7 @@ Open, oldest first. Each was seen to fail and then pass on a rerun. Since 2026-1
 - Reworked Mobs, light engine standing still (`strongLightCalmsSleepersInWorld`; its failure message dumps the light engine and worker threads; possibly the same class as the Seeking statue's fill, fixed 2026-11-30: a tick limit on work that runs on another thread, which the test server spins through ticks waiting for, so its limit is 6000 since then; but the old dumps showed the light executor stalled, not slow, `docs/process/fixing.md`) and a drowned freezing mid-water at path node 2 (`swimsToALurkSpotNearThePlayer`, 2 in ~90 single runs): not seen since 2026-11-16.
 - Reworked Mobs camps, "fence faults" (`ClippedBuild.tidyFences` at chunk edges): `outpost_portal_room_can_be_reached`, `camp_fences_end_cleanly`, `outpost_ramp_can_be_climbed`; and `outpost_roster_and_penned_hoglins` (one leader found 1). 2026-11-23.
 - Reworked Mobs: `CampsGameTest.exposedCampMobsSeekShade` (once, with `-PwithGems`). 2026-11-24.
+- Totems & Artifacts: `WardingGameTest.pulseSendsFightingPiglinsAndHoglinsAway` ("hoglin did not run", its activity idle; once in a full `-PmilestoneTests` build, passed 3 of 3 alone). 2026-11-30.
 - Totems & Artifacts: `CryptWardsGameTest.cryptStatuesStandInEveryWing` ("PAUPER: the statues split the crypt floor into 2 walkable areas", with `-PwithMobs`, in builders' worktrees; passed 3 of 3 alone on 2026-11-30 with shared isolation).
 - Reworked Mobs: `CampsGameTest.stablesHoldTetheredMounts` (tether post check, 1 in 4) and `CampsGameTest.zombieCanClimbOutOfTheRoom` (1 fault in 138 walks, 1 in 15 runs: a leader-sized husk-camp path ending at the first step). 2026-11-29.
 

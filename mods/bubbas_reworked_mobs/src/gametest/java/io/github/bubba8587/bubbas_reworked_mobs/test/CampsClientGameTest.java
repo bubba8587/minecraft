@@ -49,6 +49,9 @@ public class CampsClientGameTest implements FabricClientGameTest {
 		if (ClientTests.named("campsurvey")) {
 			surveyOnly(context);
 		}
+		if (ClientTests.named("campnatural")) {
+			natural(context);
+		}
 		boolean all = ClientTests.run("camps");
 		if (all || ClientTests.named("campdungeon")) {
 			dungeon(context);
@@ -436,6 +439,25 @@ public class CampsClientGameTest implements FabricClientGameTest {
 			TestServerContext server = sp.getServer();
 			setup(server);
 			List<CampPiece> found = server.computeOnServer(s -> survey(s.overworld()));
+			List<CampPiece> near = found.stream().filter(p -> !p.kind().nether())
+					.sorted(java.util.Comparator.comparingDouble(p -> p.centre().distSqr(BlockPos.ZERO))).limit(8).toList();
+			// visit each (its chunks tick only near a player), give the leaves' ticks time to pass along (vanilla's leaf distance)
+			for (CampPiece piece : near) {
+				BlockPos v = piece.centre();
+				tp(context, server, v.getX() + 0.5, v.getY() + 30, v.getZ() + 0.5, 0, 90);
+				context.waitTicks(60);
+				TreeChecks.Report trees = server.computeOnServer(s -> {
+					BlockPos c = piece.centre();
+					double r = piece.size().radius + 0.5;
+					var lvl = s.overworld();
+					return TreeChecks.survey(lvl, piece.getBoundingBox(), c.getY() + 1,
+							p -> (p.getX() - c.getX()) * (p.getX() - c.getX()) + (p.getZ() - c.getZ()) * (p.getZ() - c.getZ()) <= r * r);
+				});
+				System.out.println("[trees] camp " + piece.kind().id() + "/" + piece.size().id() + " at " + piece.centre().toShortString() + ": " + trees);
+				if (trees.leavesOver() > 0 || trees.stuckLeaves() > 0) {
+					throw new AssertionError("a natural camp left trees: " + piece.kind().id() + " at " + piece.centre().toShortString() + ", " + trees);
+				}
+			}
 			for (int i = 0; i < Math.min(1, found.size()); i++) {
 				CampPiece piece = found.get(i);
 				BlockPos c = piece.centre();

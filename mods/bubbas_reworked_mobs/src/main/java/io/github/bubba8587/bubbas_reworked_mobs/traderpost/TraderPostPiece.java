@@ -364,15 +364,16 @@ public class TraderPostPiece extends StructurePiece {
 		BlockState centreTop = null;
 		for (int x = centre.getX() - REACH; x <= centre.getX() + REACH; x++) {
 			for (int z = centre.getZ() - REACH; z <= centre.getZ() + REACH; z++) {
-				if (!b.inside(x, centre.getY(), z)) {
-					continue;
-				}
 				int u = lu(x, z);
 				int w = lw(x, z);
 				int du = Math.max(0, Math.abs(u) - HALF_U);
 				int dw = w < BACK_W ? BACK_W - w : Math.max(0, w - FRONT_W);
 				int d = Math.max(du, dw);
 				if (d > SKIRT) {
+					continue;
+				}
+				if (!b.inside(x, centre.getY(), z)) {
+					b.clearCover(x, z); // a neighbouring chunk's column: its canopy over the post goes (ClippedBuild)
 					continue;
 				}
 				int g = b.ground(x, z);
@@ -408,13 +409,13 @@ public class TraderPostPiece extends StructurePiece {
 				if (t != g || surface != top) {
 					b.put(x, t, z, surface);
 				}
-				for (int y = Math.max(t, g) + 1; y <= t + (d == 0 ? 14 : 8); y++) {
-					BlockPos pos = new BlockPos(x, y, z);
-					BlockState s = b.level().getBlockState(pos);
-					if (!s.isAir() && b.inside(x, y, z) && (ClippedBuild.cover(s) || d == 0 && y <= t + 6)) {
+				// the plaza's headroom: anything solid (a rock, a bank) cleared 6 up; then every tree and plant to the sky
+				for (int y = Math.max(t, g) + 1; d == 0 && y <= t + 6; y++) {
+					if (!b.level().getBlockState(new BlockPos(x, y, z)).isAir()) {
 						b.put(x, y, z, Blocks.AIR.defaultBlockState());
 					}
 				}
+				b.clearCover(x, z);
 			}
 		}
 		k.sandy = centreTop != null && centreTop.is(BlockTags.SAND);

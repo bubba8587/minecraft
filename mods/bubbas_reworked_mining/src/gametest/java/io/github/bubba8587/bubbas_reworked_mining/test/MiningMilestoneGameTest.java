@@ -224,7 +224,7 @@ public class MiningMilestoneGameTest {
 		int books = 0;
 		for (int i = 0; i < rolls; i++) {
 			LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO)).create(LootContextParamSets.CHEST);
-			for (ItemStack stack : table.getRandomItems(params)) {
+			for (ItemStack stack : table.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED01L * 100000L + i))) {
 				if (stack.is(Items.ENCHANTED_BOOK) && EnchantmentHelper.getEnchantmentsForCrafting(stack).getLevel(trueUnbreaking) > 0) {
 					books++;
 				}

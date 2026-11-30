@@ -310,7 +310,7 @@ public class MobFactoryGameTest {
 		var gemComponent = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(net.minecraft.resources.Identifier.parse("bubbas_infused_gems:gem"));
 		int gems = 0;
 		for (int i = 0; i < 300 && gems < 5; i++) {
-			for (var stack : table.getRandomItems(params)) {
+			for (var stack : table.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED01L * 100000L + i))) {
 				if (stack.is(gemItem)) {
 					gems++;
 					helper.assertTrue(gemComponent != null && stack.has(gemComponent), "an office gem without its effect: " + stack.getComponents());
@@ -337,7 +337,7 @@ public class MobFactoryGameTest {
 			var table = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.OFFICE_WITH_GEMS);
 			var gemItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse("bubbas_infused_gems:gem"));
 			for (int i = 0; i < tries; i++) {
-				if (table.getRandomItems(params).stream().anyMatch(s -> s.is(gemItem))) {
+				if (table.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED02L * 100000L + i)).stream().anyMatch(s -> s.is(gemItem))) {
 					hits++;
 				}
 			}
@@ -434,8 +434,8 @@ public class MobFactoryGameTest {
 				.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
 		boolean damaged = false;
 		for (int i = 0; i < 20; i++) {
-			var rejects = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.REJECTS).getRandomItems(params);
-			var buried = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.BURIED).getRandomItems(params);
+			var rejects = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.REJECTS).getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED03L * 100000L + i));
+			var buried = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.BURIED).getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED04L * 100000L + i));
 			helper.assertTrue(!rejects.isEmpty() && !buried.isEmpty(), "both tables roll items");
 			for (var stack : rejects) {
 				damaged |= stack.isDamageableItem() && stack.getDamageValue() > 0;
@@ -445,7 +445,7 @@ public class MobFactoryGameTest {
 		// Office chests are the Warden's hoard (owner, 2026-11-22: "it should be rewarding"): every one holds valuables
 		// and a treasure (an enchanted book or diamond gear, a template, a totem, a god apple, a compass or a disc).
 		for (int i = 0; i < 20; i++) {
-			var office = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.OFFICE).getRandomItems(params);
+			var office = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.OFFICE).getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED05L * 100000L + i));
 			helper.assertTrue(office.stream().anyMatch(s -> s.isEnchanted() || s.has(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS)
 					|| s.has(net.minecraft.core.component.DataComponents.JUKEBOX_PLAYABLE) || s.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)
 					|| s.is(net.minecraft.world.item.Items.ENCHANTED_GOLDEN_APPLE) || s.is(net.minecraft.world.item.Items.RECOVERY_COMPASS)

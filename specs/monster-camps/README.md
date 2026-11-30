@@ -33,7 +33,6 @@ The owner's design started from the idea in `docs/research/camps-blood-moon-idea
 ## Open
 
 - **Playtest numbers:** spacing (12 chunks), trigger range, roster sizes, the leader, camp loot: starting values in the parts. Spacing 12 was measured at 4.5/km² (with separation 3).
-- **Natural forest camps** sit among uncleared trees (leaves crowd the towers); worth a look.
 - **Towers** sometimes bunch on one side of the camp.
 - **Camera framing to fix:** the ribcage bogged front camera ends up inside that camp's skull; the ramp `-side` camera sits close among towers.
 - **Ideas:** bridges to outcrops or skull tops, ramps up rock outcrops; nether fossil templates (`nether_fossils/fossil_*` via StructureTemplate through the plan) as bone dressing near skulls or outcrops; levelling rough ground. Ramps and towers on rough ground are only checked on flat ground and the natural camp.

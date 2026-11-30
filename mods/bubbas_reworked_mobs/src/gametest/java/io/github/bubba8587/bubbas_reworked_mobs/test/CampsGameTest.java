@@ -405,6 +405,57 @@ public class CampsGameTest {
 		return level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(post).inflate(5.0, 3.0, 5.0), m -> m.entityTags().contains(CampRoster.LIVESTOCK_TAG));
 	}
 
+	/**
+	 * Trees and the clearing: a birch standing in it goes, trunk and canopy over the clearing; what's left of its canopy
+	 * outside is marked to decay (vanilla's leaf distance 7) within 2 s; an oak just outside keeps its trunk and the
+	 * canopy over its own ground, but nothing of it hangs over the clearing.
+	 */
+	@GameTest(structure = FIELD, maxTicks = 60)
+	public void campClearsTheTreesInItsClearing(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos at = helper.absolutePos(new BlockPos(16, 8, 24));
+		resetField(helper);
+		int r = CampTuning.Size.SMALL.radius;
+		BlockPos inside = at.offset(r - 2, 0, -2);
+		BlockPos outside = at.offset(-r - 3, 0, 1);
+		tree(level, inside, Blocks.BIRCH_LOG, Blocks.BIRCH_LEAVES);
+		tree(level, outside, Blocks.OAK_LOG, Blocks.OAK_LEAVES);
+		CampCommand.build(level, at, CampKind.ZOMBIE, CampTuning.Size.SMALL, 7L);
+		List<String> faults = new ArrayList<>();
+		for (BlockPos p : BlockPos.betweenClosed(at.offset(-r - 7, 0, -r - 7), at.offset(r + 7, 16, r + 7))) {
+			double d = Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ());
+			var st = level.getBlockState(p);
+			if (d <= r + 0.5 && (st.is(net.minecraft.tags.BlockTags.LEAVES) || st.is(Blocks.BIRCH_LOG) || st.is(Blocks.OAK_LOG))) {
+				faults.add("over the clearing: " + st.getBlock().getName().getString() + " at " + p.subtract(at).toShortString());
+			}
+		}
+		helper.assertTrue(level.getBlockState(outside.above(3)).is(Blocks.OAK_LOG), "the oak outside the clearing lost its trunk");
+		helper.runAfterDelay(40, () -> {
+			for (BlockPos p : BlockPos.betweenClosed(inside.offset(-4, 0, -4), inside.offset(4, 13, 4))) {
+				var st = level.getBlockState(p);
+				if (st.is(Blocks.BIRCH_LEAVES) && st.getValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE) < 7) {
+					faults.add("a birch leaf with no trunk isn't decaying at " + p.subtract(at).toShortString());
+				}
+			}
+			resetField(helper);
+			helper.assertTrue(faults.isEmpty(), faults.size() + " faults: " + faults.subList(0, Math.min(5, faults.size())));
+			helper.succeed();
+		});
+	}
+
+	/** A test tree: a 9-high trunk with a 7 x 7 x 7 canopy from 5 up (vanilla leaf distances, as worldgen places them). */
+	private static void tree(ServerLevel level, BlockPos base, net.minecraft.world.level.block.Block log, net.minecraft.world.level.block.Block leaves) {
+		for (int y = 0; y < 9; y++) {
+			level.setBlock(base.above(y), log.defaultBlockState(), 2);
+		}
+		for (BlockPos leaf : BlockPos.betweenClosed(base.offset(-3, 5, -3), base.offset(3, 11, 3))) {
+			if (level.getBlockState(leaf).isAir()) {
+				int dist = Math.max(1, Math.min(6, Math.abs(leaf.getX() - base.getX()) + Math.abs(leaf.getZ() - base.getZ()) + Math.max(0, leaf.getY() - base.getY() - 8)));
+				level.setBlock(leaf, leaves.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, dist), 2);
+			}
+		}
+	}
+
 	/** Chest tiers: the winding tower's chest in its core and the skull rock's (full and half-buried) at its back, each with its loot table. */
 	@GameTest(structure = FIELD, maxTicks = 20)
 	public void towerAndSkullChestsHoldTheirLoot(GameTestHelper helper) {
@@ -446,10 +497,10 @@ public class CampsGameTest {
 		int discs = 0;
 		int templates = 0;
 		for (int i = 0; i < rolls; i++) {
-			if (skull.getRandomItems(params).stream().anyMatch(s -> s.has(net.minecraft.core.component.DataComponents.JUKEBOX_PLAYABLE))) {
+			if (skull.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED01L * 100000L + i)).stream().anyMatch(s -> s.has(net.minecraft.core.component.DataComponents.JUKEBOX_PLAYABLE))) {
 				discs++;
 			}
-			if (room.getRandomItems(params).stream().anyMatch(s -> s.is(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE))) {
+			if (room.getRandomItems(params, net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(0x5EED02L * 100000L + i)).stream().anyMatch(s -> s.is(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE))) {
 				templates++;
 			}
 		}

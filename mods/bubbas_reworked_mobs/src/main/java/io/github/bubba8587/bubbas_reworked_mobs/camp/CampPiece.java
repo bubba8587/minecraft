@@ -727,7 +727,7 @@ public class CampPiece extends StructurePiece {
 				float tread = column.nextFloat();
 				float what = column.nextFloat();
 				float weed = column.nextFloat();
-				b.clearCover(x, z, 20);
+				b.clearCover(x, z);
 				if (b instanceof NetherBuild nether) {
 					nether.carve(x, z, centre.getY() + HEADROOM);
 					levelWalk(nether, x, z, what);
@@ -805,7 +805,7 @@ public class CampPiece extends StructurePiece {
 		Footprint area = throneFootprint(t.x, t.z, t.facing);
 		for (int x = area.minX(); x <= area.maxX(); x++) {
 			for (int z = area.minZ(); z <= area.maxZ(); z++) {
-				b.clearCover(x, z, 6);
+				b.clearCover(x, z);
 				if (b instanceof NetherBuild nether) {
 					nether.carve(x, z, y0 + 5);
 				}
@@ -1204,7 +1204,7 @@ public class CampPiece extends StructurePiece {
 				}
 				int x = s.x + across.getStepX() * u + f.getStepX() * w;
 				int z = s.z + across.getStepZ() * u + f.getStepZ() * w;
-				b.clearCover(x, z, 20);
+				b.clearCover(x, z);
 				int g = b.ground(x, z);
 				if (g == Integer.MIN_VALUE) {
 					continue;
@@ -1369,7 +1369,7 @@ public class CampPiece extends StructurePiece {
 			for (int u = -3; u <= 3; u++) {
 				int x = ribs.x + d.getStepX() * k + across.getStepX() * u;
 				int z = ribs.z + d.getStepZ() * k + across.getStepZ() * u;
-				b.clearCover(x, z, 12);
+				b.clearCover(x, z);
 				for (int dy = 1; dy <= 6; dy++) {
 					b.put(x, y0 + dy, z, Blocks.AIR.defaultBlockState());
 				}
@@ -1464,7 +1464,7 @@ public class CampPiece extends StructurePiece {
 			for (int dz = -2; dz <= 2; dz++) {
 				int x = wt.x + dx;
 				int z = wt.z + dz;
-				b.clearCover(x, z, 24);
+				b.clearCover(x, z);
 				int g = b.ground(x, z);
 				if (g == Integer.MIN_VALUE) {
 					continue;
@@ -1491,7 +1491,7 @@ public class CampPiece extends StructurePiece {
 			int x = wt.x + cells[i][0];
 			int z = wt.z + cells[i][1];
 			int y = cy + heights[i];
-			b.clearCover(x, z, 24);
+			b.clearCover(x, z);
 			int g = b.ground(x, z);
 			if (g == Integer.MIN_VALUE) {
 				continue;
@@ -1767,7 +1767,7 @@ public class CampPiece extends StructurePiece {
 			int x = gate.x + across.getStepX() * u;
 			int z = gate.z + across.getStepZ() * u;
 			int au = Math.abs(u);
-			b.clearCover(x, z, 12);
+			b.clearCover(x, z);
 			int g = b.ground(x, z);
 			if (g == Integer.MIN_VALUE) {
 				continue;
@@ -1826,7 +1826,7 @@ public class CampPiece extends StructurePiece {
 			for (int dz = -m; dz <= m; dz++) {
 				int x = pen.x + dx;
 				int z = pen.z + dz;
-				b.clearCover(x, z, 6);
+				b.clearCover(x, z);
 				if (b instanceof NetherBuild nether) {
 					nether.carve(x, z, y0 + 4);
 				}
@@ -1912,7 +1912,7 @@ public class CampPiece extends StructurePiece {
 				BlockPos cell = stableCell(u, row);
 				int x = cell.getX();
 				int z = cell.getZ();
-				b.clearCover(x, z, 20);
+				b.clearCover(x, z);
 				int g = b.ground(x, z);
 				if (g == Integer.MIN_VALUE) {
 					continue;
@@ -2332,13 +2332,13 @@ public class CampPiece extends StructurePiece {
 		// the tunnel's mouth: trees and plants cleared round it, back to the clearing
 		for (int i = 3; i <= roomDepth() + 4; i++) {
 			for (int w = -1; w <= 2; w++) {
-				b.clearCover(cx + out.getStepX() * (h + 1 + i) + side.getStepX() * w, cz + out.getStepZ() * (h + 1 + i) + side.getStepZ() * w, 20);
+				b.clearCover(cx + out.getStepX() * (h + 1 + i) + side.getStepX() * w, cz + out.getStepZ() * (h + 1 + i) + side.getStepZ() * w);
 			}
 		}
 		for (int i = 0; i <= h + 1; i++) {
 			for (int w = -1; w <= 2; w++) {
 				b.clearCover(centre.getX() + out.getStepX() * (size.radius + i) + side.getStepX() * w,
-						centre.getZ() + out.getStepZ() * (size.radius + i) + side.getStepZ() * w, 20);
+						centre.getZ() + out.getStepZ() * (size.radius + i) + side.getStepZ() * w);
 			}
 		}
 		if (!kind.nether()) {
@@ -2391,7 +2391,7 @@ public class CampPiece extends StructurePiece {
 					return;
 				}
 			}
-			b.clearCover(x, z, 20);
+			b.clearCover(x, z);
 			for (int y = cap + 1; y <= g + 1; y++) {
 				b.put(x, y, z, Blocks.AIR.defaultBlockState());
 			}
@@ -2423,7 +2423,7 @@ public class CampPiece extends StructurePiece {
 
 	/** Under a ceiling: one column of walkway at the outpost's own height, its growth and rock cleared over it and filled under it. */
 	private void levelWalk(NetherBuild b, int x, int z, float roll) {
-		b.clearCover(x, z, 16);
+		b.clearCover(x, z);
 		b.carve(x, z, centre.getY() + 4);
 		int g = b.ground(x, z);
 		if (g == Integer.MIN_VALUE || g < centre.getY() - NetherBuild.BELOW + 2) {
