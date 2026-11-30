@@ -128,9 +128,9 @@ Left for the owner or a docs pass:
 ### 9.4 Store pages and release notes
 
 - **Reworked Mining's `MODRINTH.md` (fixed):** it still described the old curve ("Wood can't mine deepslate at all; copper and iron are about normal on stone"). The two lines that were agent text now describe the current curve. The owner's own sentences were left alone.
-- **World Tweaks' `MODRINTH.md` is out of date:** it covers lava bubbles and geysers only and says "No new world generation". The mod now also has Parasitic, deep-sea fortresses (which are new world generation) and three golems. `specs/copy-strings.md` has no owner wording for those yet, so nothing was written.
-- **Extra Recipes' `MODRINTH.md`** says "Diorite & co. blast to Quartz"; in the mod they blast to a Quartz Shard, four to a quartz, and the datapack alone has no such recipe. It is the owner's sentence, so it was left.
-- **Infused Gems, Reworked Mobs and Totems & Artifacts have no `CHANGELOG.md` or `MODRINTH.md`.** The release job reads both; needed before their first release.
+- **World Tweaks' `MODRINTH.md` (partly fixed 2026-11-30):** its two false agent lines (the intro and "No new world generation") now say what's true. Lines for Parasitic, deep-sea fortresses, the golems and stone generators wait for the owner in `docs/research/store-text-drafts-2026-11-30.md`.
+- **Extra Recipes' `MODRINTH.md`** says "Diorite & co. blast to Quartz"; in the mod they blast to a Quartz Shard, four to a quartz, and the datapack alone has no such recipe. It is the owner's sentence, so it was left; a replacement waits for the owner in `docs/research/store-text-drafts-2026-11-30.md`.
+- **Infused Gems, Reworked Mobs and Totems & Artifacts (fixed 2026-11-30):** each now has a `CHANGELOG.md` and a draft `MODRINTH.md` led by the owner's strings; the agent-drafted lines wait for the owner in `docs/research/store-text-drafts-2026-11-30.md`. The first four mods' changelogs now list what 0.1.0 contains.
 
 ### 9.5 Specs
 

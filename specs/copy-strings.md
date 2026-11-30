@@ -2,7 +2,7 @@
 <!-- covers: tools/posters/make.py -->
 # Poster and marketing copy (spec)
 
-The strings agents may, must and may not use on posters and other marketing (social posts, promo images). Picked by the owner, one mod at a time. READMEs, player docs and Modrinth pages are out of scope: agents write those from the docs as usual.
+The strings agents may, must and may not use on posters and other marketing (social posts, promo images). Picked by the owner, one mod at a time. READMEs and player docs are out of scope: agents write those from the docs as usual. Modrinth pages (`mods/<mod>/MODRINTH.md`) lead with the Allowed strings here; agents fill in from the player docs, and every line an agent drafts is listed in the current store text drafts file in `docs/research/` until the owner says yes.
 
 How to use it:
 - **Allowed** strings are used as written. Agents may shorten or combine them for space, but don't add new claims or a new tone.
