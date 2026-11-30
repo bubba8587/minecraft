@@ -25,9 +25,9 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
 
 ### Underground and by day
 
-- Creepers now turn up by day too, but only where daylight doesn't reach: caves, under overhangs, under a roof. On the open surface (including under trees) they still only appear at night.
-- A creeper underground doesn't leave when the sun comes up; it stays like any cave monster. Surface watchers still slip away out of sight by day.
-- Creepers that first appear underground are camouflaged as rock: **stone** creepers, or **deepslate** creepers on deepslate or deep down (below y 0). Dripstone caves and sulfur caves keep their own dripstone and sulfur creepers. On the surface the biome skin is unchanged.
+- Creepers now turn up by day too, but only where they can't see the sky (the same places a zombie wouldn't burn): caves, under overhangs or roofs, under trees.
+- A creeper that can't see the sky doesn't leave when the sun comes up; it stays like any cave monster. Watchers out in the open still slip away out of sight by day.
+- Creepers that first appear in a cave (where no daylight reaches at all) are camouflaged as rock: **stone** creepers, or **deepslate** creepers on deepslate or deep down (below y 0). Dripstone caves and sulfur caves keep their own dripstone and sulfur creepers. On the surface the biome skin is unchanged.
 - New look: the deepslate creeper (16x and in the 32x pack).
 
 ### Small behaviours

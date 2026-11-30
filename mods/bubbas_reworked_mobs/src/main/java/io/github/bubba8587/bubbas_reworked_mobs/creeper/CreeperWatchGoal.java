@@ -250,8 +250,13 @@ public final class CreeperWatchGoal extends Goal {
 	}
 
 	private boolean walkAway(LivingEntity target, int range, double speed) {
-		Vec3 away = DefaultRandomPos.getPosAway(creeper, range, Math.max(2, range / 2), target.position());
-		return away != null && creeper.getNavigation().moveTo(away.x, away.y, away.z, speed);
+		for (int i = 0; i < CreeperTuning.WALK_AWAY_TRIES; i++) {
+			Vec3 away = DefaultRandomPos.getPosAway(creeper, range, Math.max(2, range / 2), target.position());
+			if (away != null && creeper.getNavigation().moveTo(away.x, away.y, away.z, speed)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private double speed() {

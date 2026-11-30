@@ -266,12 +266,20 @@ Closes the backlog entry "Creeper audit, open questions (2026-11-27)".
 3. **Rough edges: fix each simply, no new AI phase** (owner: "keep it simple, do not invent a new AI phase"): unreachable cover jitter, endless backing away from a sneaking player in the open, walking straight back after running off in the open.
 4. **Archers: no change, the current behaviour is the design.** A projectile hit sends the creeper running for farther cover (the flee, which fills its chase meter), and a hiss lit from beyond 7 blocks still defuses, as in vanilla.
 
+### Vanilla's definitions (owner, 2026-11-29: "vanilla will give you the definitions for underground")
+
+Vanilla 26.3 has no single "in a cave" check; it decides per purpose. Sunburn and surface-only spawns (husks, strays) use `canSeeSky` (full sky light, 15: under leaves is shaded, under glass isn't); bats use "below the `WORLD_SURFACE` heightmap" (leaves count as cover); glow squids "33+ below sea level, pitch dark, in water"; cave biomes are placed by depth. Built with (owner's OK):
+- **Daytime spawning and leaving:** `level.canSeeSky(pos)`, vanilla's sunburn rule. By day a watcher spawns only where it can't see the sky, and it leaves only while it can (`isBrightOutside()` and `canSeeSky`), so under a tree or underground it stays, as a zombie doesn't burn there.
+- **Stone and deepslate skins:** in a cave = sky light 0 at its block (`WatcherSpawning.inCave`: no daylight path reaches it; 13-14 under a tree, 0 in a cave except a few blocks near an opening, 0 inside a sealed building). Forest creepers under trees keep their tree skins.
+- These replace the first build's "below the `MOTION_BLOCKING_NO_LEAVES` heightmap" rule (`underSky`, removed), which counted leaves as sky and glass as cover.
+- Two open-ground tests run at night (`creeper_open_flee`, `creeper_sneak_open`), since a watcher in the open by day now starts leaving.
+
 ### How it works
 
 **Spawning** (replace "every 10 s at night (`isDarkOutside`)"):
 - Every 10 s, a try for each player, day or night. At night as before. By day a spot must also be out from under the sky (`WatcherSpawning.underSky` false: a block other than leaves, or a fluid, above it), so by day watchers only appear in caves and under cover. Everything else unchanged: 15-21 blocks out, outside 70 degrees of view, a peek spot whose hidden place is out of sight, no other watcher within 48 (`WATCHER_SPACING`), vanilla's monster rules at the spot (`NaturalSpawns.allowed`).
 - *Source check (26.3, `Monster.isDarkEnoughToSpawn`):* the rule rejects a spot when its raw sky light beats `random.nextInt(32)`, or its block light is over the dimension's limit (0 in the overworld), or its local brightness (sky light minus the time-of-day darkening, or block light) is over the dimension's `monster_spawn_light_test` sample (0-7 in the overworld). By day the open surface has brightness 15 and is always rejected; under an ordinary tree the ground sits at about 11-13 and is rejected too. But leaves dim sky light by 1 each and light falls 1 a block below them, so under a dense canopy (dark forest, big jungle trees) the ground can be 7 or less: vanilla does spawn monsters there by day (the known dark-forest daytime spawns). Our watchers would have appeared there and then left again at once, so the extra rule (by day: not under the sky, leaves aside) is the narrowest check that keeps daytime watchers to caves and cover, and it is the same test that decides leaving.
-- `underSky(level, pos)`: `pos.y >= heightmap MOTION_BLOCKING_NO_LEAVES` at that column. Leaves don't count as cover from the sky; any other motion-blocking block or a fluid does (a branch log, a roof, glass, an overhang, water).
+- (Superseded the same day by vanilla's definitions, above.)
 
 **Leaving by day** (replace "only while `Level.isBrightOutside()`"):
 - `CreeperMind.tickLeaving` runs once a second for `watcher_for` creepers only while `Level.isBrightOutside()` **and** `underSky` at its block position; otherwise the countdown resets and it isn't leaving (the same reset as nightfall). So underground (or under any roof) it stays like a cave monster. A leaving creeper that walks under cover stops leaving; it starts again once back under the sky.
@@ -284,6 +292,8 @@ Closes the backlog entry "Creeper audit, open questions (2026-11-27)".
 - Code: `CreeperSkins.pick`, `CreeperSkins.undergroundSkin`, `STONE`, `DEEPSLATE`, `DEEPSLATE_GROUND`, `KEPT_UNDERGROUND`.
 - Skins table: add `deepslate | deepslate | underground on deepslate-family ground or below y 0`, and note `stone` is also the underground skin. Everywhere-else line: lush caves and deep dark creepers now get stone/deepslate when underground (they were vanilla).
 - Art method: the script's `SKINS` has a `deepslate` entry (`block/deepslate.png`); the 32x uses CF32J's own `deepslate.png`. Credits updated in `mods/bubbas_reworked_mobs/CREDITS.md` and `resourcepacks/bubbas_32x/CREDITS.md`; `docs/art-todo.md` has a row.
+
+**Walking away** (owner's backlog, closed 2026-11-29): walking away tries vanilla's random away-spot up to `WALK_AWAY_TRIES` (5) times before giving up, so a flee in the open no longer stops short near a drop or a wall (it made `afterRunningOffInTheOpenItPauses` fail about 1 run in 2).
 
 **Open ground and pillars** (Watching, "Open ground" and "Pillars: Trigger"):
 - Both only when the watched target is a player: after 3 empty cover searches in WATCH, the pillar try and the open-ground stance need `target instanceof Player`. A creeper watching an animal with no cover just stands and watches it (vanilla's strolling resumes once it stops watching, after 15 s).
@@ -305,7 +315,7 @@ Closes the backlog entry "Creeper audit, open questions (2026-11-27)".
 
 ### Builder's choices (owner to review)
 
-1. (builder) "Under the sky" means no block other than leaves (and no fluid) above the creeper's block, from vanilla's `MOTION_BLOCKING_NO_LEAVES` heightmap. Under a tree is surface (biome skin, leaves by day, no daytime spawn); under a branch log, a roof, glass or water counts as underground. One test decides daytime spawning, leaving and the skin.
+1. Replaced by the owner's call (vanilla's definitions, above).
 2. (builder) Dripstone caves and sulfur caves keep their own skins underground (tag `creeper_skin_kept_underground`, data only); lush caves and deep dark creepers take stone/deepslate. Add a biome to the tag to keep its skin underground.
 3. (builder) The deepslate layer is "below y 0"; above it, deepslate-family ground still gives deepslate.
 4. (builder) The underground rule applies only in dimensions with sky light (overworld); Nether and End creepers keep their biome rule (vanilla look).

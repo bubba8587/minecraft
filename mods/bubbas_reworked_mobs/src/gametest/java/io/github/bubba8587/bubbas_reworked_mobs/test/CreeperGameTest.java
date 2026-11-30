@@ -633,7 +633,7 @@ public class CreeperGameTest {
 				spawned[0] = WatcherSpawning.trySpawnFor(level, player);
 				if (spawned[0] != null) {
 					Creeper creeper = spawned[0];
-					helper.assertTrue(!WatcherSpawning.underSky(level, creeper.blockPosition()), "it should spawn under the roof, at " + creeper.blockPosition());
+					helper.assertTrue(!level.canSeeSky(creeper.blockPosition()), "it should spawn where it can't see the sky, at " + creeper.blockPosition());
 					helper.assertTrue(CreeperSkins.skin(creeper).equals(CreeperSkins.STONE), "a cave creeper on stone wears stone, got " + CreeperSkins.skin(creeper));
 					mind(creeper).leaveIn(0);
 				}
@@ -650,7 +650,7 @@ public class CreeperGameTest {
 		});
 	}
 
-	/** By day no watcher spawns on the open surface; a leaf roof still counts as under the sky, a stone one doesn't. */
+	/** By day no watcher spawns on the open surface; vanilla's canSeeSky: the open field sees the sky, a leaf block above shades it (as a zombie hides under a tree) but it isn't a cave. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_surface_day", structure = FIELD, maxTicks = 100, skyAccess = true)
 	public void noSurfaceWatcherByDay(GameTestHelper helper) {
 		forceDay(helper);
@@ -676,26 +676,39 @@ public class CreeperGameTest {
 				return;
 			}
 			BlockPos cell = helper.absolutePos(new BlockPos(5, 1, 13));
-			helper.assertTrue(WatcherSpawning.underSky(level, cell), "open field should be under the sky");
-			helper.setBlock(new BlockPos(5, 3, 13), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
-			helper.assertTrue(WatcherSpawning.underSky(level, cell), "under leaves the day still reaches it");
-			helper.setBlock(new BlockPos(5, 3, 13), Blocks.STONE);
-			helper.assertTrue(!WatcherSpawning.underSky(level, cell), "under stone it is underground");
+			if (tick == 65) {
+				helper.assertTrue(level.canSeeSky(cell), "the open field should see the sky");
+				helper.setBlock(new BlockPos(5, 3, 13), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+				return;
+			}
+			if (tick < 80) {
+				return;
+			}
+			helper.assertTrue(!level.canSeeSky(cell), "under leaves it can't see the sky (vanilla)");
+			helper.assertTrue(!WatcherSpawning.inCave(level, cell), "under leaves it isn't a cave (sky light reaches it)");
 			TestPlayers.remove(helper, player);
 			helper.succeed();
 		});
 	}
 
-	/** Underground (no sky above): stone skin on stone, deepslate on deepslate, a cave biome's own skin; under the sky the biome's. */
+	/** In a cave (sky light 0): stone skin on stone, deepslate on deepslate, a cave biome's own skin; where daylight reaches, the biome's. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_skins", structure = FIELD, maxTicks = 40, skyAccess = true)
 	public void undergroundCreepersWearStoneOrDeepslate(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		for (int x = 1; x <= 7; x++) {
-			for (int z = 1; z <= 15; z++) {
+		for (int x = 0; x <= 8; x++) {
+			for (int z = 0; z <= 16; z++) {
 				helper.setBlock(new BlockPos(x, 3, z), Blocks.STONE);
+				if (x == 0 || x == 8 || z == 0 || z == 16) {
+					helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+					helper.setBlock(new BlockPos(x, 2, z), Blocks.STONE);
+				}
 			}
 		}
 		helper.setBlock(new BlockPos(5, 0, 2), Blocks.DEEPSLATE);
+		helper.runAtTickTime(20, () -> skinsInAndOutOfTheCave(helper, level));
+	}
+
+	private static void skinsInAndOutOfTheCave(GameTestHelper helper, ServerLevel level) {
 		BlockPos caveBiome = helper.absolutePos(new BlockPos(3, 1, 13));
 		BlockPos openBiome = helper.absolutePos(new BlockPos(18, 1, 13));
 		Holder<Biome> caveBefore = level.getBiome(caveBiome);

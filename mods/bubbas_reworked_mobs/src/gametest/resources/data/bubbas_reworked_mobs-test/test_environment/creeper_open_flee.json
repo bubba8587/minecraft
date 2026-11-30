@@ -1,1 +1,4 @@
-{ "type": "minecraft:game_rules", "rules": { "minecraft:mob_griefing": false, "minecraft:random_tick_speed": 0 } }
+{ "type": "minecraft:all_of", "definitions": [
+  { "type": "minecraft:game_rules", "rules": { "minecraft:mob_griefing": false, "minecraft:random_tick_speed": 0 } },
+  { "type": "minecraft:clock_time", "clock": "minecraft:overworld", "time": 18000 }
+] }

@@ -155,6 +155,8 @@ public final class CreeperTuning {
 	public static final double FLEE_MIN_GAIN = 3.0;
 	/** With no farther cover found, a running creeper keeps backing away until at least this far from the player. */
 	public static final double FLEE_ESCAPE_DISTANCE = 16.0;
+	/** Tries of vanilla's random "away" spot before walking away gives up. */
+	public static final int WALK_AWAY_TRIES = 5;
 	public static final double FLEE_MAX_GAIN = 14.0;
 	public static final double FLEE_PREFERRED_GAIN = 7.0;
 

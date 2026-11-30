@@ -231,7 +231,7 @@ public final class CreeperMind {
 		if (!creeper.hasAttached(WatcherSpawning.WATCHER_FOR)) {
 			return;
 		}
-		if (!creeper.level().isBrightOutside() || !WatcherSpawning.underSky(creeper.level(), creeper.blockPosition())) {
+		if (!creeper.level().isBrightOutside() || !creeper.level().canSeeSky(creeper.blockPosition())) {
 			leaveCountdown = -1;
 			leaving = false;
 			return;

@@ -21,7 +21,6 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -127,15 +126,15 @@ public final class WatcherSpawning {
 		return null;
 	}
 
-	/** The highest cell in this column, from 4 above to 6 below {@code y}, where vanilla's rules let a creeper spawn (by day: only out from under the sky). */
+	/** The highest cell in this column, from 4 above to 6 below {@code y}, where vanilla's rules let a creeper spawn (by day: only where it can't see the sky, vanilla's sunburn rule). */
 	private static @Nullable BlockPos spawnCell(ServerLevel level, int x, int y, int z, RandomSource random) {
 		boolean night = level.isDarkOutside();
 		return NaturalSpawns.highest(x, y, z, 4, 6,
-				pos -> CoverFinder.standable(level, pos) && (night || !underSky(level, pos)) && NaturalSpawns.allowed(level, EntityTypes.CREEPER, pos, random));
+				pos -> CoverFinder.standable(level, pos) && (night || !level.canSeeSky(pos)) && NaturalSpawns.allowed(level, EntityTypes.CREEPER, pos, random));
 	}
 
-	/** Open sky above this cell, leaves aside (nothing else that blocks motion, no fluid): where the day reaches it. */
-	public static boolean underSky(LevelReader level, BlockPos pos) {
-		return pos.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
+	/** In a cave: no sky light reaches the cell at all (vanilla's light engine). */
+	public static boolean inCave(LevelReader level, BlockPos pos) {
+		return level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos) == 0;
 	}
 }

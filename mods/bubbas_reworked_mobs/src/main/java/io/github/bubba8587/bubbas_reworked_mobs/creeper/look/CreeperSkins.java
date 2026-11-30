@@ -64,7 +64,7 @@ public final class CreeperSkins {
 		Level level = creeper.level();
 		BlockPos pos = creeper.blockPosition();
 		Holder<Biome> biome = level.getBiome(pos);
-		boolean underground = level.dimensionType().hasSkyLight() && !WatcherSpawning.underSky(level, pos) && !biome.is(KEPT_UNDERGROUND);
+		boolean underground = level.dimensionType().hasSkyLight() && WatcherSpawning.inCave(level, pos) && !biome.is(KEPT_UNDERGROUND);
 		creeper.setAttached(SKIN, underground ? undergroundSkin(level, BlockPos.containing(creeper.getX(), creeper.getY() - 0.2, creeper.getZ())) : skinFor(biome));
 	}
 
