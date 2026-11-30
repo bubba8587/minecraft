@@ -740,6 +740,37 @@ public class CampDungeonGameTest {
 		});
 	}
 
+	/** Every standing skull in a floor's room (the banner skull, the hall's dais skull) faces into that room. Every kind. */
+	@GameTest(maxTicks = 20, structure = DEEP, skyAccess = true)
+	public void skullsFaceIntoTheirRooms(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		List<String> faults = new ArrayList<>();
+		int seen = 0;
+		for (CampKind kind : KINDS) {
+			resetDeep(helper);
+			CampPiece piece = build(helper, kind, CampTuning.Size.LARGE, 13L + kind.ordinal());
+			for (CampSite.Floor floor : site(helper, piece).floors()) {
+				BoundingBox room = floor.room();
+				for (BlockPos pos : BlockPos.betweenClosed(room.minX(), room.minY(), room.minZ(), room.maxX(), room.maxY(), room.maxZ())) {
+					net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+					if (!state.hasProperty(net.minecraft.world.level.block.SkullBlock.ROTATION)) {
+						continue;
+					}
+					seen++;
+					net.minecraft.core.Direction face = io.github.bubba8587.bubbas_reworked_mobs.world.Skulls.faceOf(state.getValue(net.minecraft.world.level.block.SkullBlock.ROTATION));
+					net.minecraft.world.phys.Vec3 toMiddle = net.minecraft.world.phys.Vec3.atCenterOf(room.getCenter()).subtract(net.minecraft.world.phys.Vec3.atCenterOf(pos));
+					if (face.getStepX() * toMiddle.x + face.getStepZ() * toMiddle.z <= 0) {
+						faults.add(kind.id() + " " + pos.subtract(piece.centre()).toShortString() + " faces " + face + ", away from its room");
+					}
+				}
+			}
+		}
+		resetDeep(helper);
+		helper.assertTrue(seen > 0, "no skulls found in any room");
+		helper.assertTrue(faults.isEmpty(), faults.size() + " skulls face away: " + faults.subList(0, Math.min(5, faults.size())));
+		helper.succeed();
+	}
+
 	/**
 	 * Posts hold, at night and at noon, while a (damage-proof) player walks the camp: the hall, the hall's stairs above
 	 * its landing, room 2, room 1, the top of the surface tunnel and the fire's side, 60 ticks each. Sampled every 10

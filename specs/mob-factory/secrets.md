@@ -6,6 +6,7 @@ Part of the [Reworked Mobs: Ancient Fabricators spec](README.md).
 The owner asked for "additional secrets and complexity (not to main mechanic, but to the generated area)": a reject pit, an intake chamber, buried chests, real ancient-city detail below the deck (it had been "3 large square platforms and some stairs"), and "a more dynamic Office, more stairs". The machine is unchanged.
 
 - **Reject pit:** one chiseled deepslate tile off the deck's chiseled pattern (the tell) over a ladder into a sealed vault under the deck: bone blocks, soul soil, heads of the site's mob (zombie or creeper heads, else skeleton skulls; cobwebs at spider sites, obsidian at enderman sites) and a rejects chest.
+- **Heads face the open:** every standing head (the office loft, the buried chest's wool post, the rejects' chest, the pit's bone piles) has its face out of the wall: set by direction through `world/Skulls`, and a random one that would face a solid block turns (`FactoryDesign.headsFaceOut`). Test `MobFactoryGameTest.skullsFaceOpenAir`.
 - **Intake chamber:** over the dripper's root, inside the roof mass: a floor of soul soil, soul sand, sculk and bone; warped-stem roots running in to a teal hyphae knot right over the hidden spawner (still wrapped on all six sides); bone heaps, a sculk catalyst, one soul fire. Reached by twisting vines up a throat from the chain that runs closest under the roof near the dripper.
 - **Lower city:**
   - a 5-wide causeway on piers from the tunnel's mouth to the deck's front gap;

@@ -40,7 +40,7 @@ Owner playtest: camps were too easy to clear, especially by day: the whole roste
 ## Art (as the design's section 3)
 
 - Room 1: kind's rock walls, beamed plank ceiling, trodden floor (mud as packed mud), corner cobwebs, a few bone blocks (none by a doorway), 1-2 carpet bedrolls along a side wall.
-- Middle floor: `CampKind.oldRock` walls, `deepFloor` floor, rock ceiling with a log beam every 3rd row, cobwebs, bone blocks 8 %, 1-2 iron chains from the ceiling, the kind's skull under the banner, moss carpet in bogged camps.
+- Middle floor: `CampKind.oldRock` walls, `deepFloor` floor, rock ceiling with a log beam every 3rd row, cobwebs, bone blocks 8 %, 1-2 iron chains from the ceiling, the kind's skull under the banner (facing into the room, `world/Skulls`; test `skullsFaceIntoTheirRooms`), moss carpet in bogged camps.
 - Hall: `ancientRock` walls (10 % bone; husk: a chiseled sandstone band at floor + 2), rock ceiling, `deepFloor` hall mix, bone-block pillars in the corners the chest doesn't use, a dais of 3 slabs (`hallSlab`, the middle one double) under the banner with the kind's skull on it.
 - Hanging roots in zombie and bogged lower rooms. No light anywhere. No plain ice.
 

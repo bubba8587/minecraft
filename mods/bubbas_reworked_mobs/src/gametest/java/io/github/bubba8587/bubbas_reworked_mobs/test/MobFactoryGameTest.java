@@ -266,6 +266,35 @@ public class MobFactoryGameTest {
 	 * With Infused Gems, the office chests' spare gems carry their effect (bug 2026-11-16: the entries used the old
 	 * "functions" key, which 26.3 ignores, so they came out blank). Rolls the table until a few gems turn up.
 	 */
+	/** No standing skull or head in a Fabricator looks straight into a solid block. */
+	@GameTest(maxTicks = SETTLE + 40)
+	public void skullsFaceOpenAir(GameTestHelper helper) {
+		run(helper, FactoryDesign.Mob.SPIDER, (site, t) -> {
+			if (t != 0) {
+				return;
+			}
+			ServerLevel level = helper.getLevel();
+			net.minecraft.world.level.levelgen.structure.BoundingBox box = site.box();
+			java.util.List<String> faults = new java.util.ArrayList<>();
+			int seen = 0;
+			for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+				net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+				if (!state.hasProperty(net.minecraft.world.level.block.SkullBlock.ROTATION)) {
+					continue;
+				}
+				seen++;
+				net.minecraft.core.Direction face = io.github.bubba8587.bubbas_reworked_mobs.world.Skulls.faceOf(state.getValue(net.minecraft.world.level.block.SkullBlock.ROTATION));
+				BlockPos front = pos.relative(face);
+				if (level.getBlockState(front).isCollisionShapeFullBlock(level, front)) {
+					faults.add(pos.subtract(site.origin()).toShortString() + " faces " + face + " into " + level.getBlockState(front).getBlock().getName().getString());
+				}
+			}
+			helper.assertTrue(seen > 0, "no skulls found");
+			helper.assertTrue(faults.isEmpty(), faults.size() + " of " + seen + " skulls face a wall: " + faults);
+			done(helper, site);
+		});
+	}
+
 	@GameTest
 	public void officeGemsCarryTheirEffect(GameTestHelper helper) {
 		if (!io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLink.gemsLoaded()) {
