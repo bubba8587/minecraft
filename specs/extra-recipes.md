@@ -36,7 +36,7 @@ Block blasting recipes use 200 ticks and 0.1 XP unless the table says otherwise.
 | `orgglo` | smoking | glow berries, glow lichen or glow ink sac | glowstone dust named "Organic Glowstone Dust" | 200, 0.1 | |
 | `rotleather` | smoking | rotten flesh | leather, lore "Cured zombie flesh. Gross..." | 300, 0.1 | owner: 0.1 XP, lore kept |
 
-**Quartz from stone moved to the companion mod (owner, 2026-11-24):** the datapack's `blast_quartz` (andesite, diorite or granite → 1 nether quartz) is gone; there is so much of that stone that it made quartz nearly free. The mod blasts it into a Quartz Shard instead, 4 to a quartz (`specs/extra-recipes-mod.md`). Datapack-only players have no stone-to-quartz recipe.
+**Quartz from stone moved to the companion mod (owner, 2026-11-24):** the datapack's `blast_quartz` (andesite, diorite or granite → 1 nether quartz) is gone; there is so much of that stone that it made quartz nearly free. The mod blasts it into Quartz Shards instead, 4 to a quartz, as many as the stone cost in quartz (`specs/extra-recipes-mod.md`). Datapack-only players have no stone-to-quartz recipe.
 
 Owner: Organic Glowstone Dust, black dye, sand, gravel and iron nugget stay as originally written.
 
@@ -44,7 +44,7 @@ Owner: Organic Glowstone Dust, black dye, sand, gravel and iron nugget stay as o
 
 Recipes for blocks that are otherwise scarce or non-renewable (owner's additions in 1.1.0).
 
-- **What counts as renewable** (owner, 2026-11-24): trades and barters don't count. Quartz is not renewable without barters (owner, 2026-11-29): there is no stone-to-quartz loop, and the best cycle (2 quartz → 4 crafted andesite → 4 shards → 1 quartz) loses half, so any change to the shard recipe keeps 2 or more shards per quartz. Horse armor and sponge are skipped.
+- **What counts as renewable** (owner, 2026-11-24): trades and barters don't count. Quartz is not renewable without barters (owner, 2026-11-29): there is no stone-to-quartz loop that gains: every crafted stone blasts back into exactly the quartz it cost (owner, 2026-11-30), so any change to the shard recipes keeps each loop at break-even or a loss. Diorite, andesite and granite are only as renewable as quartz. Horse armor and sponge are skipped.
 
 - `mud2clay` is generous on purpose (4 balls, a full clay block's worth): clay is already renewable in vanilla (mud dries over pointed dripstone), and sand is renewable through `blast2sand`.
 - Its sand choice is an explicit list, not `#minecraft:sand`, because that tag includes suspicious sand.

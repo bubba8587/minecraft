@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:blasting",
+	"category": "misc",
+	"group": "quartz_shard",
+	"ingredient": "minecraft:andesite",
+	"result": {
+		"id": "bubbas_extra_recipes:quartz_shard",
+		"count": 2
+	},
+	"experience": 0.05,
+	"cookingtime": 200
+}

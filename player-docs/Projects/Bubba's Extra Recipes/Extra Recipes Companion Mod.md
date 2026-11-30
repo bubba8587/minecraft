@@ -25,5 +25,6 @@ The **Extra Recipes Companion Mod** is the Fabric mod version of [[Bubba's Extra
 ## Features
 
 - **[[The Glider]]**: a craftable glider that handles worse than an elytra and wears out a little sooner.
-- **Quartz Shards**: andesite, diorite and granite blast into a Quartz Shard in a blast furnace; four shards in a square craft one nether quartz.
+- **Quartz Shards**: in a blast furnace, andesite gives 2 Quartz Shards, diorite 4 and granite 8; four shards in a square craft one nether quartz.
+  - That's exactly the quartz each stone costs to craft, so you can turn quartz into stone and back without losing any, but never gain.
 - **[[Synthetic Diamond Ore]]**: placed ore from the blast-furnace recipe rarely drops a diamond when mined.

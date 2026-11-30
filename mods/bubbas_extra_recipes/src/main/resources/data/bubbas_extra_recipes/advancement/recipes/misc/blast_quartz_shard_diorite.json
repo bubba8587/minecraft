@@ -1,15 +1,11 @@
 {
 	"parent": "minecraft:recipes/root",
 	"criteria": {
-		"has_andesite": {
+		"has_diorite": {
 			"conditions": {
 				"items": [
 					{
-						"items": [
-							"minecraft:andesite",
-							"minecraft:diorite",
-							"minecraft:granite"
-						]
+						"items": "minecraft:diorite"
 					}
 				]
 			},
@@ -17,20 +13,20 @@
 		},
 		"has_the_recipe": {
 			"conditions": {
-				"recipes": "bubbas_extra_recipes:blast_quartz_shard"
+				"recipes": "bubbas_extra_recipes:blast_quartz_shard_diorite"
 			},
 			"trigger": "minecraft:recipe_unlocked"
 		}
 	},
 	"requirements": [
 		[
-			"has_andesite",
+			"has_diorite",
 			"has_the_recipe"
 		]
 	],
 	"rewards": {
 		"recipes": [
-			"bubbas_extra_recipes:blast_quartz_shard"
+			"bubbas_extra_recipes:blast_quartz_shard_diorite"
 		]
 	}
 }
