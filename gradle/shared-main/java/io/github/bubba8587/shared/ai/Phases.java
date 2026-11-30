@@ -7,12 +7,17 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.SplittableRandom;
 import java.util.WeakHashMap;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.random.RandomGenerator;
 
 /**
- * A mob mind's states: each has a time limit and a fallback, or is declared open-ended with a reason; entering one can
- * start with a settling beat. Keeps the last transitions for traces. specs/mob-behavior.md.
+ * A mob mind's states: each has a time limit (fixed or a random range) and a fallback, a planned next step, or is
+ * declared open-ended with a reason; entering one can start with a settling beat; a state can cool down before it is
+ * entered again; enter and exit hooks run however a state ends. Keeps the last transitions for traces.
+ * specs/mob-behavior.md; patterns from docs/knowledge/mob-ai/README.md.
  */
 public final class Phases<S extends Enum<S>> implements Supplier<String> {
 	public static final int HISTORY = 32;
@@ -24,24 +29,46 @@ public final class Phases<S extends Enum<S>> implements Supplier<String> {
 		}
 	}
 
-	private record Limit<S>(int maxTicks, S fallback) {
+	private record Limit<S>(int minTicks, int maxTicks, S fallback, boolean planned) {
+	}
+
+	private record Range(int min, int max) {
 	}
 
 	private final String name;
 	private final Map<S, Limit<S>> limits;
 	private final Map<S, Integer> beats;
+	private final Map<S, Range> cooldowns;
+	private final Map<S, Long> coolUntil;
+	private final Map<S, List<Consumer<String>>> onEnter;
+	private final Map<S, List<Consumer<String>>> onExit;
+	private final RandomGenerator random;
 	private final ArrayDeque<Transition<S>> history = new ArrayDeque<>();
 	private S state;
 	private int ticksIn;
 	private int settle;
+	private int limitNow;
 	private long clock;
 
-	private Phases(String name, Map<S, Limit<S>> limits, Map<S, Integer> beats, S start) {
-		this.name = name;
-		this.limits = limits;
-		this.beats = beats;
+	private Phases(Builder<S> b, S start) {
+		this.name = b.name;
+		this.limits = b.limits;
+		this.beats = b.beats;
+		this.cooldowns = b.cooldowns;
+		this.coolUntil = new EnumMap<>(b.type);
+		this.onEnter = b.onEnter;
+		this.onExit = b.onExit;
+		this.random = b.random;
 		this.state = start;
 		this.settle = beats.getOrDefault(start, 0);
+		this.limitNow = draw(limits.get(start));
+	}
+
+	private int draw(Limit<S> limit) {
+		if (limit.maxTicks() == Integer.MAX_VALUE || limit.minTicks() >= limit.maxTicks()) {
+			return limit.maxTicks();
+		}
+		return limit.minTicks() + random.nextInt(limit.maxTicks() - limit.minTicks() + 1);
 	}
 
 	public static <S extends Enum<S>> Builder<S> of(String name, Class<S> type) {
@@ -53,23 +80,74 @@ public final class Phases<S extends Enum<S>> implements Supplier<String> {
 		private final Class<S> type;
 		private final Map<S, Limit<S>> limits;
 		private final Map<S, Integer> beats;
+		private final Map<S, Range> cooldowns;
+		private final Map<S, List<Consumer<String>>> onEnter;
+		private final Map<S, List<Consumer<String>>> onExit;
+		private RandomGenerator random = new SplittableRandom();
 
 		private Builder(String name, Class<S> type) {
 			this.name = name;
 			this.type = type;
 			this.limits = new EnumMap<>(type);
 			this.beats = new EnumMap<>(type);
+			this.cooldowns = new EnumMap<>(type);
+			this.onEnter = new EnumMap<>(type);
+			this.onExit = new EnumMap<>(type);
 		}
 
-		/** The state lasts at most maxTicks, then the mind goes to fallback. */
+		/** The state lasts at most maxTicks, then the mind goes to fallback (a rescue: traced as "timed out"). */
 		public Builder<S> limit(S state, int maxTicks, S fallback) {
-			if (maxTicks <= 0) {
-				throw new IllegalArgumentException(name + "." + state + ": a limit must be at least one tick");
+			return limit(state, maxTicks, maxTicks, fallback);
+		}
+
+		/** A limit drawn between minTicks and maxTicks on each entry, so a group doesn't act in lockstep. */
+		public Builder<S> limit(S state, int minTicks, int maxTicks, S fallback) {
+			check(state, minTicks, maxTicks, fallback);
+			limits.put(state, new Limit<>(minTicks, maxTicks, fallback, false));
+			return this;
+		}
+
+		/** A planned step: after the ticks the mind moves on to next (traced as "finished", not "timed out"). */
+		public Builder<S> then(S state, int ticks, S next) {
+			return then(state, ticks, ticks, next);
+		}
+
+		public Builder<S> then(S state, int minTicks, int maxTicks, S next) {
+			check(state, minTicks, maxTicks, next);
+			limits.put(state, new Limit<>(minTicks, maxTicks, next, true));
+			return this;
+		}
+
+		private void check(S state, int minTicks, int maxTicks, S next) {
+			if (minTicks <= 0 || maxTicks < minTicks) {
+				throw new IllegalArgumentException(name + "." + state + ": a limit must be at least one tick, min <= max");
 			}
-			if (fallback == state) {
+			if (next == state) {
 				throw new IllegalArgumentException(name + "." + state + ": the fallback can't be the state itself");
 			}
-			limits.put(state, new Limit<>(maxTicks, fallback));
+		}
+
+		/** After the state ends, however it ends, it can't be entered again for this many ticks (min to max). */
+		public Builder<S> cooldown(S state, int minTicks, int maxTicks) {
+			cooldowns.put(state, new Range(Math.max(0, minTicks), Math.max(minTicks, maxTicks)));
+			return this;
+		}
+
+		/** Runs on entering the state, with the transition's reason. */
+		public Builder<S> onEnter(S state, Consumer<String> hook) {
+			onEnter.computeIfAbsent(state, k -> new ArrayList<>()).add(hook);
+			return this;
+		}
+
+		/** Runs on leaving the state, a timeout included, with the transition's reason. */
+		public Builder<S> onExit(S state, Consumer<String> hook) {
+			onExit.computeIfAbsent(state, k -> new ArrayList<>()).add(hook);
+			return this;
+		}
+
+		/** The random source for ranged limits and cooldowns (the mob's own random, for repeatable tests). */
+		public Builder<S> random(RandomGenerator random) {
+			this.random = random;
 			return this;
 		}
 
@@ -78,7 +156,7 @@ public final class Phases<S extends Enum<S>> implements Supplier<String> {
 			if (reason == null || reason.isBlank()) {
 				throw new IllegalArgumentException(name + "." + state + ": say why it has no limit");
 			}
-			limits.put(state, new Limit<>(Integer.MAX_VALUE, null));
+			limits.put(state, new Limit<>(Integer.MAX_VALUE, Integer.MAX_VALUE, null, false));
 			return this;
 		}
 
@@ -99,7 +177,7 @@ public final class Phases<S extends Enum<S>> implements Supplier<String> {
 			if (!missing.isEmpty()) {
 				throw new IllegalStateException(name + ": no limit or open-ended reason for " + String.join(", ", missing));
 			}
-			return new Phases<>(name, limits, beats, initial);
+			return new Phases<>(this, initial);
 		}
 	}
 
@@ -121,21 +199,45 @@ public final class Phases<S extends Enum<S>> implements Supplier<String> {
 		return settle > 0;
 	}
 
-	/** Moves to another state; staying in the same state does nothing. */
-	public void go(S next, String reason) {
-		if (next == state) {
-			return;
+	/** Whether the state is past its cooldown (always true for a state without one). */
+	public boolean ready(S s) {
+		Long until = coolUntil.get(s);
+		return until == null || clock >= until;
+	}
+
+	/** Moves to another state; false (and no move) when it is the current state or still cooling down. */
+	public boolean go(S next, String reason) {
+		if (next == state || !ready(next)) {
+			return false;
 		}
-		history.addLast(new Transition<>(clock, state, next, reason));
+		move(next, reason);
+		return true;
+	}
+
+	private void move(S next, String reason) {
+		S from = state;
+		Range cool = cooldowns.get(from);
+		if (cool != null) {
+			int ticks = cool.min() >= cool.max() ? cool.max() : cool.min() + random.nextInt(cool.max() - cool.min() + 1);
+			coolUntil.put(from, clock + ticks);
+		}
+		for (Consumer<String> hook : onExit.getOrDefault(from, List.of())) {
+			hook.accept(reason);
+		}
+		history.addLast(new Transition<>(clock, from, next, reason));
 		if (history.size() > HISTORY) {
 			history.removeFirst();
 		}
 		state = next;
 		ticksIn = 0;
 		settle = beats.getOrDefault(next, 0);
+		limitNow = draw(limits.get(next));
+		for (Consumer<String> hook : onEnter.getOrDefault(next, List.of())) {
+			hook.accept(reason);
+		}
 	}
 
-	/** Once per mob tick: counts time and enforces the current state's limit. */
+	/** Once per mob tick: counts time and enforces the current state's limit (a fallback ignores cooldowns). */
 	public void tick() {
 		clock++;
 		ticksIn++;
@@ -143,8 +245,8 @@ public final class Phases<S extends Enum<S>> implements Supplier<String> {
 			settle--;
 		}
 		Limit<S> limit = limits.get(state);
-		if (limit.fallback() != null && ticksIn >= limit.maxTicks()) {
-			go(limit.fallback(), "timed out after " + limit.maxTicks() + " ticks");
+		if (limit.fallback() != null && ticksIn >= limitNow) {
+			move(limit.fallback(), limit.planned() ? "finished" : "timed out after " + limitNow + " ticks");
 		}
 	}
 

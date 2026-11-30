@@ -17,6 +17,7 @@ Each topic is a folder: `<topic>/README.md` gives the scope, the sources, what c
 | Setting up a build, fabric.mod.json, class tweakers | `toolchain/README.md` |
 | Changing vanilla behavior | `mixins/README.md` |
 | Looking for prior art or a library | `reference-mods/README.md`, `libraries/README.md` (`specs/prior-art.md`, B9 libsOverHandroll) |
+| Writing or changing mob AI | `mob-ai/README.md` (how SmartBrainLib, vanilla's brain mobs and the big mob mods scaffold behaviour; why our goal-based minds use `Phases`) and `specs/mob-behavior.md` |
 | Wanting a block-like feature (B15 fewNewBlocks) | `no-new-blocks/README.md` (display entities, retextures, borrowed states, data on existing blocks, decision guide) |
 | Making a placed vanilla block drop something depending on the item it was placed from ("Synthetic Diamond Ore") | `item-keyed-block-drops/README.md` (block entity: datapack `match_block`; no block entity: a mod-added state property) |
 

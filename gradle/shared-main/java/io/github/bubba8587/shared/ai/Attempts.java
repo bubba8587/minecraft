@@ -10,6 +10,9 @@ import java.util.Map;
  * gives up and picks something else instead of retrying every tick. specs/mob-behavior.md "Can't get there".
  */
 public final class Attempts<K> {
+	/** At most this many given-up targets are remembered; the soonest to expire goes first. */
+	public static final int MAX_REMEMBERED = 32;
+
 	private final int tries;
 	private final int forgetTicks;
 	private final Map<K, Long> givenUp = new HashMap<>();
@@ -29,7 +32,7 @@ public final class Attempts<K> {
 		}
 		failures = 0;
 		if (target != null) {
-			givenUp.put(target, now + forgetTicks);
+			remember(target, now + forgetTicks);
 		}
 		return true;
 	}
@@ -38,7 +41,7 @@ public final class Attempts<K> {
 	public void giveUp(K target, long now) {
 		failures = 0;
 		if (target != null) {
-			givenUp.put(target, now + forgetTicks);
+			remember(target, now + forgetTicks);
 		}
 	}
 
@@ -59,5 +62,20 @@ public final class Attempts<K> {
 
 	public int failures() {
 		return failures;
+	}
+
+	private void remember(K target, long until) {
+		givenUp.put(target, until);
+		if (givenUp.size() > MAX_REMEMBERED) {
+			K soonest = null;
+			long min = Long.MAX_VALUE;
+			for (Map.Entry<K, Long> e : givenUp.entrySet()) {
+				if (e.getValue() < min && !e.getKey().equals(target)) {
+					min = e.getValue();
+					soonest = e.getKey();
+				}
+			}
+			givenUp.remove(soonest);
+		}
 	}
 }

@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 class PhasesTest {
@@ -92,5 +94,86 @@ class PhasesTest {
 		assertEquals(0, a.failures());
 		assertTrue(a.skipped("spot", 20));
 		assertFalse(a.skipped("spot", 111));
+	}
+
+	enum A { IDLE, TELL, STRIKE, RECOVER }
+
+	@Test
+	void rangedLimitsVaryButStayInRange() {
+		java.util.Set<Integer> seen = new java.util.HashSet<>();
+		for (long seed = 0; seed < 40; seed++) {
+			Phases<S> p = Phases.of("r", S.class).random(new java.util.SplittableRandom(seed))
+					.openEnded(S.IDLE, "waits").limit(S.CHASE, 50, 100, S.IDLE).limit(S.LUNGE, 5, S.IDLE).limit(S.REST, 5, S.IDLE).start(S.IDLE);
+			p.go(S.CHASE, "go");
+			int n = 0;
+			while (p.is(S.CHASE)) {
+				p.tick();
+				n++;
+			}
+			assertTrue(n >= 50 && n <= 100, "lasted " + n);
+			seen.add(n);
+		}
+		assertTrue(seen.size() > 5, "ranged limits should vary: " + seen);
+	}
+
+	@Test
+	void plannedStepsFinishAndHooksRunOnEveryExit() {
+		java.util.List<String> log = new java.util.ArrayList<>();
+		Phases<A> p = Phases.of("attack", A.class)
+				.openEnded(A.IDLE, "waits for a target")
+				.then(A.TELL, 10, A.STRIKE).then(A.STRIKE, 3, A.RECOVER).limit(A.RECOVER, 20, A.IDLE)
+				.cooldown(A.TELL, 100, 100)
+				.onExit(A.STRIKE, r -> log.add("strike over: " + r))
+				.onEnter(A.RECOVER, r -> log.add("recover: " + r))
+				.start(A.IDLE);
+		assertTrue(p.go(A.TELL, "target in reach"));
+		for (int i = 0; i < 13; i++) {
+			p.tick();
+		}
+		assertTrue(p.is(A.RECOVER), p.get());
+		assertEquals(List.of("strike over: finished", "recover: finished"), log);
+		assertTrue(p.history().get(1).to() == A.STRIKE && p.history().get(1).reason().equals("finished"));
+		for (int i = 0; i < 20; i++) {
+			p.tick();
+		}
+		assertTrue(p.is(A.IDLE));
+		assertTrue(p.history().getLast().reason().startsWith("timed out"));
+		assertFalse(p.ready(A.TELL));
+		assertFalse(p.go(A.TELL, "again too soon"));
+		for (int i = 0; i < 100; i++) {
+			p.tick();
+		}
+		assertTrue(p.go(A.TELL, "cooled down"));
+	}
+
+	@Test
+	void everySpreadsScansAcrossTicks() {
+		java.util.Set<Long> firsts = new java.util.HashSet<>();
+		for (long seed = 0; seed < 20; seed++) {
+			Every e = new Every(20, new java.util.SplittableRandom(seed));
+			int due = 0;
+			long first = -1;
+			for (long t = 0; t < 200; t++) {
+				if (e.due(t)) {
+					due++;
+					if (first < 0) {
+						first = t;
+					}
+				}
+			}
+			assertEquals(10, due);
+			firsts.add(first);
+		}
+		assertTrue(firsts.size() > 5, "offsets should differ: " + firsts);
+	}
+
+	@Test
+	void attemptsRememberABoundedNumberOfTargets() {
+		Attempts<Integer> a = new Attempts<>(1, 1000);
+		for (int i = 0; i < Attempts.MAX_REMEMBERED + 10; i++) {
+			a.fail(i, i);
+		}
+		assertTrue(a.skipped(Attempts.MAX_REMEMBERED + 9, 50));
+		assertFalse(a.skipped(0, 50));
 	}
 }
