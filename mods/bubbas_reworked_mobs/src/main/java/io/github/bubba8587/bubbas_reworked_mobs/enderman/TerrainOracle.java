@@ -118,7 +118,7 @@ public final class TerrainOracle {
 				l -> new LinkedHashMap<>(64, 0.75F, true) {
 					@Override
 					protected boolean removeEldestEntry(Map.Entry<Long, CompletableFuture<TerrainChunk>> eldest) {
-						return size() > EndermanTuning.TERRAIN_CACHE_CHUNKS && eldest.getValue().isDone(); // never one still being worked out
+						return size() > EndermanTuning.TERRAIN_CACHE_CHUNKS;
 					}
 				});
 		long key = ChunkPos.pack(chunkX, chunkZ);
