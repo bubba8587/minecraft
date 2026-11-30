@@ -15,7 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** Totem of the Beginning: right-click pulse through compat/SleeperHook (specs/totems-artifacts.md). */
+/** Totem of the Beginning: right-click pulse through compat/SleeperHook (specs/totems-artifacts/README.md). */
 public class TotemOfTheBeginningItem extends io.github.bubba8587.bubbas_totems_artifacts.statue.StatueTotemItem {
 	public TotemOfTheBeginningItem(Properties properties) {
 		super(properties);

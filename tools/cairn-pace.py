@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # dte:C1,D2
-"""How long cairns take to build (specs/endermen.md, Spawning): a quick model of the spawn rules, night by night.
+"""How long cairns take to build (specs/endermen/spawning.md, Spawning): a quick model of the spawn rules, night by night.
 
 The real game runs about one game day per 40 minutes in a client game test (the cairnsim part), so tune here first,
 then confirm in game. Mirrors EndermanTuning; change both together.

@@ -1,4 +1,4 @@
-# Infused Gems: x 30..46, z 2..14 (calcite floor), east of the glider tower. See specs/testworld.md.
+# Infused Gems: x 30..46, z 2..14 (calcite floor), east of the glider tower. See specs/testworld/README.md.
 fill 30 -61 2 46 -61 14 minecraft:calcite
 fill 29 -61 -1 38 -61 1 minecraft:dirt_path replace minecraft:grass_block
 setblock 31 -60 5 minecraft:oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:[{text:"1. Brew",bold:true,color:"dark_purple"},"potion in the","bottle slot,","base gem on top"]}}

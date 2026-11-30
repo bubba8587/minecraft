@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Mobs in {@code #bubbas_reworked_mobs:grabs_loot} taking whatever is lying around: items on loot displays (the
  * block goes) and loose item entities. Any item, so loot rooms can put specific things in their hands. Used by the
- * waking grab (sleepers) and by {@link GrabLootGoal}. Shared code, not undead-specific (specs/undead.md
+ * waking grab (sleepers) and by {@link GrabLootGoal}. Shared code, not undead-specific (specs/undead/README.md
  * "Grabbing what's lying around").
  */
 public final class LootGrabbing {

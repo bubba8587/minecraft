@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Spun webs in vanilla's entity picks: hit tests on the strands, not the web's box (specs/spiders.md). */
+/** Spun webs in vanilla's entity picks: hit tests on the strands, not the web's box (specs/spiders/README.md). */
 @Mixin(ProjectileUtil.class)
 abstract class ProjectileUtilWebMixin {
 	private static final String VIEW_PICK = "getEntityHitResult(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;D)Lnet/minecraft/world/phys/EntityHitResult;";

@@ -37,7 +37,7 @@ import net.minecraft.world.phys.AABB;
  * <p>It works on columns, nearest first, each in one go: blocks of a terrain family standing where the generated
  * ground had air (piles, pillars, a creeper's spoil) are taken away top down, then from the bottom up air where
  * generated ground was is filled with that ground (holes, craters, strip mines), and the top layer gets its own
- * material back (sand where grass was). The same rules as the endermen's (specs/endermen.md, E1), minus their small
+ * material back (sand where grass was). The same rules as the endermen's (specs/endermen/README.md, E1), minus their small
  * chance of taking unnatural blocks, plus the depth of a whole cylinder.
  *
  * <p>It never harms a build: it only ever changes air and terrain-family blocks (dirt, stone, sand...), never a block
@@ -49,7 +49,7 @@ import net.minecraft.world.phys.AABB;
  *
  * <p>A pulse ({@link #pulse}) is the same ripple with odds: each change happens only with a chance (ore far less),
  * never on a block that can't be broken or that the player may
- * not touch; ore only ever comes back into air. See specs/endermen.md and specs/totems-artifacts.md.
+ * not touch; ore only ever comes back into air. See specs/endermen/README.md and specs/totems-artifacts/README.md.
  *
  * <p>Cost: one pass over the cylinder (each block read once or twice), spread over the ripple's time; a column whose
  * generated terrain is still being worked out waits (up to {@link EndermanTuning#RIPPLE_PENDING_TICKS}).

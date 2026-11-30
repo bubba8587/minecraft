@@ -23,7 +23,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * The spun webs by eye (specs/spiders.md "Spun webs"; client part {@code webs}). Two spruce trunks in a grass clearing
+ * The spun webs by eye (specs/spiders/webs.md "Spun webs"; client part {@code webs}). Two spruce trunks in a grass clearing
  * with a giant spider that has spun an orb web between them (daylight: close, far, at an angle, and a torn one), and a
  * cave nest in a closed stone room (dark: by torchlight and with night vision). Each shot at 16x and 32x.
  */

@@ -52,7 +52,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 /**
- * One trader post, built in code (specs/monster-camps.md "Trader posts"). Laid out in a local frame round its centre:
+ * One trader post, built in code (specs/monster-camps/trader-posts.md "Trader posts"). Laid out in a local frame round its centre:
  * u across (right), w toward the front (the path out). Everything is decided from the seed before any block is read.
  */
 public class TraderPostPiece extends StructurePiece {

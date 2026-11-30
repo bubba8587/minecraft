@@ -3,7 +3,7 @@
 
 **Status: built** (owner idea, 2026-11-25; the orchestrator filled the open calls with defaults the owner may change: marked *(default)*). As built: "As built" below; numbers in `bosspiglin/BossPiglinTuning`.
 
-A fat piglin boss on a throne in Nether outposts (`specs/monster-camps.md`, "Nether outposts"). It watches while its piglins fight, then waddles off to escape when they're all dead. Comic, and the outpost's treasure carrier.
+A fat piglin boss on a throne in Nether outposts (`specs/monster-camps/nether-outposts.md`, "Nether outposts"). It watches while its piglins fight, then waddles off to escape when they're all dead. Comic, and the outpost's treasure carrier.
 
 ## Look (owner)
 

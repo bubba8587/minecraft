@@ -29,7 +29,7 @@ public final class ModItems {
 	public static final Item TOTEM_OF_WARDING = register("totem_of_warding",
 			TotemOfWardingItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 
-	// The five totems of 2026-11-16 (specs/totems-artifacts.md, "The five new totems"): artifacts, found only, uncommon,
+	// The five totems of 2026-11-16 (specs/totems-artifacts/README.md, "The five new totems"): artifacts, found only, uncommon,
 	// one per stack like the Totem of Undying. New ids, so no old-id alias.
 
 	/** Totem of Keeping (keeping/Keeping): carried, used up on death to keep everything. */
@@ -47,7 +47,7 @@ public final class ModItems {
 	/** Totem of Seeking (seeking/TotemOfSeekingItem): points to the nearest structure of a chosen type. */
 	public static final Item TOTEM_OF_SEEKING = registerNew("totem_of_seeking", TotemOfSeekingItem::new, totem());
 
-	// The Totems of the Beginning and the End (2026-11-22; specs/totems-artifacts.md).
+	// The Totems of the Beginning and the End (2026-11-22; specs/totems-artifacts/README.md).
 
 	/** Totem of the Beginning (beginning/TotemOfTheBeginningItem): reusable with a cooldown, the ground round you goes back to how it generated. */
 	public static final Item TOTEM_OF_THE_BEGINNING = registerNew("totem_of_the_beginning", TotemOfTheBeginningItem::new,
@@ -57,7 +57,7 @@ public final class ModItems {
 	public static final Item TOTEM_OF_THE_END = registerNew("totem_of_the_end", TotemOfTheEndItem::new,
 			new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
 
-	// Herding and Clear Skies (owner, 2026-11-22; specs/totems-artifacts.md).
+	// Herding and Clear Skies (owner, 2026-11-22; specs/totems-artifacts/README.md).
 
 	/** Totem of Herding (herding/Herding): held, livestock follow you; in a beacon or as a statue, a pasture. */
 	public static final Item TOTEM_OF_HERDING = registerNew("totem_of_herding", io.github.bubba8587.bubbas_totems_artifacts.herding.TotemOfHerdingItem::new, totem());

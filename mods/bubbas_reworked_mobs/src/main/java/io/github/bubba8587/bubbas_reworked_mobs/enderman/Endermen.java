@@ -23,7 +23,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 
 /**
- * Wiring for the caretaker endermen (specs/endermen.md): the cairn spawner ticks, the footing worldgen feature, and
+ * Wiring for the caretaker endermen (specs/endermen/README.md): the cairn spawner ticks, the footing worldgen feature, and
  * E4's hostility (breaking a cairn block, or hitting an enderman near a site, angers the endermen around).
  */
 public final class Endermen {

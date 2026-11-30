@@ -119,7 +119,7 @@ abstract class CampMemberMixin implements CampPosts.Holder {
 		}
 	}
 
-	/** Camp leash (specs/monster-camps.md). */
+	/** Camp leash (specs/monster-camps/README.md). */
 	private static void brm$leash(Mob mob) {
 		BlockPos home = mob.getHomePosition();
 		double away = mob.distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);

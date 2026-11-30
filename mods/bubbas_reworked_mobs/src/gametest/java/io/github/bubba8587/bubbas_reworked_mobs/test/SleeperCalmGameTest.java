@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * What calms or stirs sleepers here (specs/undead.md "Warding"): strong light, bells, and the api/Sleepers hook other
+ * What calms or stirs sleepers here (specs/totems-artifacts/warding.md "Warding"): strong light, bells, and the api/Sleepers hook other
  * mods use (Bubba's Totems & Artifacts' Totem of Warding and Grave Talisman). Milestone, but the api/Sleepers test is
  * core (through ReworkedMobsCoreGameTest), and the light test runs through SleeperNoiseGameTest.
  */

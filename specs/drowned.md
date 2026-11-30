@@ -17,7 +17,7 @@
 ## Owner answers
 
 - **D1 Spawning:**
-  - Natural spawns in water within range of a player, at the same low rate as other undead (the monster cap cut, `specs/undead.md`).
+  - Natural spawns in water within range of a player, at the same low rate as other undead (the monster cap cut, `specs/undead/README.md`).
   - Zombies that drown still turn into drowned (zombie numbers are already controlled).
   - A drowned doesn't have to spawn at its lurk spot: it can spawn deeper and **swim to a lurk spot**. A lurk spot is a shallow spot near the shore where **a standing drowned's head just breaks the surface** (water about 2 deep over a floor, by the shore). There it **floats with just its head a little above the water**.
 - **D2 Staring:** stared at, it **sinks right below the water** (the creeper peekaboo mechanic in reverse: it hides by sinking). It waits for you to come close to the water and turn your back.
@@ -29,7 +29,7 @@
 - **D4 Who:** they grab **players and passive mobs**.
 - **D6 Tridents:** no trident throwing; **tridents move into buried treasure loot** as a rare item.
 - **D7 Vanilla:** zombie-to-drowned conversion stays; a low rate of random natural spawns stays (like the other undead).
-- **D8 No drowned sleepers** in open water. The one exception is the shipwreck crew (owner), in `specs/undead.md` "Drowned sleepers in shipwrecks"; they wake as reworked drowned.
+- **D8 No drowned sleepers** in open water. The one exception is the shipwreck crew (owner), in `specs/undead/shipwrecks.md` "Drowned sleepers in shipwrecks"; they wake as reworked drowned.
 - **Drowned must be dangerous, and the grip meter visible** (owner): see "The grip" below.
 
 ## How it's built
@@ -326,7 +326,7 @@ Time to drown with nobody fighting: see "Death times" (about 8.5 s unarmored wit
 
 ## Bogged
 
-Bogged lurk and ambush like the drowned, in swamp water and mud by reeds, but never grab: `bogged/BoggedLurk`. Spec and numbers in `specs/undead.md` "Undead variants".
+Bogged lurk and ambush like the drowned, in swamp water and mud by reeds, but never grab: `bogged/BoggedLurk`. Spec and numbers in `specs/undead/variants.md` "Undead variants".
 
 ## Open
 

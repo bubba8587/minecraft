@@ -1,4 +1,4 @@
-# Builds every station of Bubba Test World (specs/testworld.md). tools/build-testworld.py sends these
+# Builds every station of Bubba Test World (specs/testworld/README.md). tools/build-testworld.py sends these
 # commands through the server console one by one (following function lines) and checks every reply.
 function bubba_testworld:setup
 function bubba_testworld:hub

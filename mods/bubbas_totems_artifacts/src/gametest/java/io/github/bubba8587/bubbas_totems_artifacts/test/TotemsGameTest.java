@@ -56,7 +56,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * The five totems of 2026-11-16 (specs/totems-artifacts.md): Keeping, Gathering, Fortification, Growth, Seeking. Core
+ * The five totems of 2026-11-16 (specs/totems-artifacts/README.md): Keeping, Gathering, Fortification, Growth, Seeking. Core
  * tests (one per totem) run through BubbasTotemsArtifactsCoreGameTest; the rest is milestone. The beacon side:
  * TotemsBeaconGameTest.
  */

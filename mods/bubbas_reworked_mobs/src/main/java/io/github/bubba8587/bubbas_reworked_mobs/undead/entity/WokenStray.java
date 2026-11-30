@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A stray that woke from a sleeper frozen in ice (specs/undead.md "Undead variants"). Our woken skeleton (loot grabbing,
+ * A stray that woke from a sleeper frozen in ice (specs/undead/variants.md "Undead variants"). Our woken skeleton (loot grabbing,
  * arrows passing between its bones) with the stray's own ways, copied from vanilla's Stray: its arrows slow what they
  * hit, and it sounds like a stray. Drawn with the stray's texture and tattered clothes.
  */

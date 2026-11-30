@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Pillager outposts become camps too (owner, specs/monster-camps.md): inside an outpost whose banners are all broken,
+ * Pillager outposts become camps too (owner, specs/monster-camps/README.md): inside an outpost whose banners are all broken,
  * the outpost's spawn override (pillagers) no longer applies; the biome's usual spawns do. Putting a banner back brings
  * the pillagers back (camp/CampSites keeps which outposts have no banner).
  */

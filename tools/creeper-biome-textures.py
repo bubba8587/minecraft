@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Biome creeper skins for Reworked Mobs (specs/creepers.md, biome creepers).
+"""Biome creeper skins for Reworked Mobs (specs/creepers/README.md, biome creepers).
 
 Recolours vanilla's creeper texture pixel by pixel once per skin, with the palette of the biome's tree trunk (log side) or, for
 treeless biomes, its natural ground block, by OKLch lightness matching:

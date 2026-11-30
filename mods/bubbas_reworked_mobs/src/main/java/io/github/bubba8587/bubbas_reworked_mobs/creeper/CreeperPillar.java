@@ -34,7 +34,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Pillar creeper (specs/creepers.md, "Making its own cover"): with no cover anywhere and mobGriefing on, a watcher
+ * Pillar creeper (specs/creepers/pillars.md, "Making its own cover"): with no cover anywhere and mobGriefing on, a watcher
  * stacks a 2-high pillar of surface blocks (moved as they are) and peeks from behind it. One job per creeper, run by
  * {@link CreeperWatchGoal}.
  */

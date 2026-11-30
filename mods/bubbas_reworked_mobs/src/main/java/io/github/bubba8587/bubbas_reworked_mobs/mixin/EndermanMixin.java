@@ -29,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Overworld endermen become caretakers (specs/endermen.md), no new entity type: vanilla's random take-block and
+ * Overworld endermen become caretakers (specs/endermen/README.md), no new entity type: vanilla's random take-block and
  * leave-block goals are swapped for {@link EndermanJobGoal}. Nether and End endermen (made in those levels) stay
  * vanilla, and so do vanilla's random natural spawns, saved as
  * {@code bubbas_reworked_mobs:vanilla}. E4: an enderman busy on a job ignores eye contact. A caretaker carrying a block still despawns (vanilla

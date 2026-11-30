@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Giant spider territories (specs/spiders.md "Territories"). The field is 20x16x20, open, stone floor; two rows of
+ * Giant spider territories (specs/spiders/territories.md "Territories"). The field is 20x16x20, open, stone floor; two rows of
  * spruce trunks 8 apart, so two webs fit 8 apart and no web spans the rows.
  */
 public class SpiderTerritoryGameTest {

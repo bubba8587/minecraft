@@ -35,7 +35,7 @@ import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A silk cocoon (specs/spiders.md "Cocoons", owner 2026-11-22): a spider's victim, wrapped and hanging from a thread
+ * A silk cocoon (specs/spiders/cocoons.md "Cocoons", owner 2026-11-22): a spider's victim, wrapped and hanging from a thread
  * under the nest or the giant's perch. The victim rides it, so it can't move (B18: players and livestock alike).
  * <ul>
  * <li>Wrapping poisons it; vanilla Poison never takes the last half heart, so the cocoon alone never kills. The spider

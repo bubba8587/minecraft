@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Giant spider territories (specs/spiders.md "Territories"): a 2x2 chunk square per giant, keyed by the giant's UUID,
+ * Giant spider territories (specs/spiders/territories.md "Territories"): a 2x2 chunk square per giant, keyed by the giant's UUID,
  * saved with the level (a Fabric data attachment). Lookups are by chunk.
  */
 public final class SpiderTerritories {

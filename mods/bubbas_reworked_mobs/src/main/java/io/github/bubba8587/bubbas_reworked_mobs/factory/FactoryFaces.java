@@ -4,7 +4,7 @@ package io.github.bubba8587.bubbas_reworked_mobs.factory;
 
 import java.util.Map;
 
-/** Each factory mob's face as an 8 x 8 grid of vanilla blocks, top row first (specs/mob-factory.md, F3). */
+/** Each factory mob's face as an 8 x 8 grid of vanilla blocks, top row first (specs/mob-factory/README.md, F3). */
 public final class FactoryFaces {
 	/** Letter to block id (with block state where needed). */
 	public static final Map<Character, String> BLOCKS = Map.ofEntries(

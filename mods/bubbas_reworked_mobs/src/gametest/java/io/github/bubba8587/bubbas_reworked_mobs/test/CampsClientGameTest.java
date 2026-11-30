@@ -31,7 +31,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Monster camps by eye (specs/monster-camps.md; client part {@code camps}).
+ * Monster camps by eye (specs/monster-camps/README.md; client part {@code camps}).
  * <ul>
  * <li>Built on a flat world, one of each kind and size: camp-&lt;kind&gt;-above and camp-&lt;kind&gt;-close, then a
  * skeleton camp with its roster out at noon, in the shade (camp-roster), inside its room (camp-room) and at night (camp-roster-night).</li>
@@ -537,7 +537,7 @@ public class CampsClientGameTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * Patrol territory coverage (specs/monster-camps.md "Camp patrols"): the share of land points (every 64 blocks within
+	 * Patrol territory coverage (specs/monster-camps/patrols.md "Camp patrols"): the share of land points (every 64 blocks within
 	 * 1536 of spawn, so camps lie round every point) within {@code radius} of a camp, for camp-biome land and
 	 * all dry land (not ocean, river or beach). Every camp counts as armed, as generated.
 	 */

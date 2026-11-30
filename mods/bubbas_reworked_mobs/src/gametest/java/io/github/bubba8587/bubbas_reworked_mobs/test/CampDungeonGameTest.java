@@ -44,7 +44,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Camp mini dungeons (specs/monster-camps.md "Camps become mini dungeons", milestone test objectives). Most build on
+ * Camp mini dungeons (specs/monster-camps/dungeons.md "Camps become mini dungeons", milestone test objectives). Most build on
  * their own deep field ({@link #DEEP}: 48 x 46 x 48, the ground 22 above its bottom), filled and put back by
  * {@link #resetDeep}, so a large camp's three floors fit inside it.
  */

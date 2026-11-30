@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Where each named relic vault is: one site per (name, size), worked out from the world seed and its overworld biomes,
- * the same every time (specs/totems-artifacts.md, "Relic maps").
+ * the same every time (specs/totems-artifacts/relics.md, "Relic maps").
  */
 public final class RelicSites {
 	/** One named vault's chunk. */

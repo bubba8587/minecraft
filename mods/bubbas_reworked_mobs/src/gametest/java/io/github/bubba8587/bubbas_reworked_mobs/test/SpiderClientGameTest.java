@@ -21,7 +21,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Looks at a cave nest (specs/spiders.md; client part {@code spiders}). A room in the sky: stone floor, a stone ceiling
+ * Looks at a cave nest (specs/spiders/README.md; client part {@code spiders}). A room in the sky: stone floor, a stone ceiling
  * 14 blocks up, open sides so the camera (a spectator) sees in. Shots: spider-nest (from the floor looking up at the
  * sleepers hanging upside down in the cobwebs), spider-nest-close, spider-drop (one falling head first on its thread), spider-dangle (a miss hanging on its thread before it snaps),
  * spider-latch (one reeling a pig up its thread), spider-held (the pig cocooned under the nest, its spider backed off above).

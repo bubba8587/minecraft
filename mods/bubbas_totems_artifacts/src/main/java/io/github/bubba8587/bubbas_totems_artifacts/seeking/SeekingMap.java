@@ -48,7 +48,7 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
-/** A map put in a Seeking statue is filled in whole, a patch at a time, then pops back out (specs/totems-artifacts.md). Main server thread only. */
+/** A map put in a Seeking statue is filled in whole, a patch at a time, then pops back out (specs/totems-artifacts/README.md). Main server thread only. */
 public final class SeekingMap {
 	/** Tag of the item display that holds a statue's map. */
 	public static final String TAG = "bubbas_totems_artifacts.seeking_map";

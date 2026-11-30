@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Adds the territory web settle goal to spiders and cave spiders (specs/spiders.md "Territories"). */
+/** Adds the territory web settle goal to spiders and cave spiders (specs/spiders/territories.md "Territories"). */
 @Mixin(Spider.class)
 abstract class SpiderSettleMixin extends Monster {
 	protected SpiderSettleMixin(EntityType<? extends Monster> type, Level level) {

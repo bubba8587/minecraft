@@ -5,7 +5,7 @@
 - Built: gravestones; crypt yards in four sizes and five states of breakdown; desert and snowy yards; the resting dead; pauper, family and noble crypts and their loot; will-o'-wisps; noble dead in gemmed armor (with Infused Gems); warding statues and relic vaults (with Totems & Artifacts).
 - Designed, not built: standalone crypts with a collapsed hillside entrance.
 
-Owner's design. Part 1's worldgen (`specs/undead.md` "Worldgen"): the places sleepers (dormant undead) are found, and where the Grave Talisman and Totem of Warding turn up as loot. Player-facing pages: `player-docs/Projects/Bubba's Reworked Mobs/Crypt Yards.md`, `Gravestone.md`, `Will-o'-Wisps.md`, `Noble Finery.md`.
+Owner's design. Part 1's worldgen (`specs/undead/loot-displays.md` "Worldgen"): the places sleepers (dormant undead) are found, and where the Grave Talisman and Totem of Warding turn up as loot. Player-facing pages: `player-docs/Projects/Bubba's Reworked Mobs/Crypt Yards.md`, `Gravestone.md`, `Will-o'-Wisps.md`, `Noble Finery.md`.
 
 ## Prior art
 
@@ -41,7 +41,7 @@ Design (owner):
 - Graveyards on the surface in a **variety of states of breakdown**: kept, overgrown (moss, vines, grass through the paths), sunken and tilted stones, collapsed (fallen stones, broken fences, open graves), and nearly gone (a few stones in the grass).
 - **Iron bar fences** around them, with gaps, bent runs and missing sections as they decay.
 - **One soul lantern per yard**, outside, on a gate post. Soul torches mark the crypt stairs (builder's choice). No soul lights inside crypts.
-- Rows of gravestones over shallow graves holding the resting dead (husks in deserts, strays in snow). Some graves have loot on display (`specs/undead.md` "Loot on display").
+- Rows of gravestones over shallow graves holding the resting dead (husks in deserts, strays in snow). Some graves have loot on display (`specs/undead/loot-displays.md` "Loot on display").
 - Sizes from a lone family plot to a large yard. Some yards sit over a crypt entrance; some don't.
 - **Trees and plants are placed on purpose:** wild trees are cleared out of a yard, and the yard plants its own (one or two, by biome) plus flowers on some graves.
 - **No yards in the sea:** biome rules, like vanilla's structures, rather than scanning for water.
@@ -91,7 +91,7 @@ Owner's design:
 How it's built:
 - `SleeperBlock.RESTING` (block state, default false). `SleeperBlockEntity.disturb` returns 0 and `scheduleWake` does nothing for a resting sleeper, and `SleeperWaking.wake` refuses one. That covers noise, bells, robbing, and anything that schedules a wake.
 - The Silk Touch loot copies `resting` with `pose` (datagen), so the item's `block_state` carries it.
-- Yard graves place them via `Build.resting(…, variant, …)` (variant = `YardKinds.Climate.resting()`): 75 % of graves have one (`GraveTuning.GRAVE_SLEEPER_CHANCE`); leather 70 % (`RESTING_LEATHER_CHANCE`: helmet and chest, legs 60 %, boots 40 %, one of eight colours); a bow 15 % (skeleton kinds); 15 % lie face down (`specs/undead.md` "Face-down sleepers").
+- Yard graves place them via `Build.resting(…, variant, …)` (variant = `YardKinds.Climate.resting()`): 75 % of graves have one (`GraveTuning.GRAVE_SLEEPER_CHANCE`); leather 70 % (`RESTING_LEATHER_CHANCE`: helmet and chest, legs 60 %, boots 40 %, one of eight colours); a bow 15 % (skeleton kinds); 15 % lie face down (`specs/undead/robbing-and-mining.md` "Face-down sleepers").
 - An unused roll stands where the old skeleton/zombie roll was, so later rolls don't shift.
 
 ## Crypts (underground)
@@ -99,13 +99,13 @@ How it's built:
 Design:
 - **Different crypts at different wealth levels** (owner). The layouts below are the builder's, for the owner to adjust.
 - Reached by stairs from a crypt yard (built), or standalone with a collapsed entrance in a hillside (designed, not built).
-- **Lit with candles only (owner)**, and dark enough that sleepers stay asleep until disturbed (light calms them: `specs/undead.md`). No soul lantern or soul torch inside a crypt.
-- A sleeper in a niche wakes standing in front of it (`specs/undead.md` "Waking in tight spots").
+- **Lit with candles only (owner)**, and dark enough that sleepers stay asleep until disturbed (light calms them: `specs/undead/README.md`). No soul lantern or soul torch inside a crypt.
+- A sleeper in a niche wakes standing in front of it (`specs/undead/hearing-and-waking.md` "Waking in tight spots").
 
 Common to all crypts:
 - Floor 5 below the yard's ground (`CRYPT_DEPTH` 6 to the floor block).
 - **Stairs:** stone brick stairs, one step per block, brick walls, a low parapet only round the top two steps, a brick roof once below ground, a soul torch on each side wall at the top (outside).
-- **Sleepers** (`Build.sleeper`): skeleton or zombie 60/40 (climate-swapped in desert and snowy yards: `specs/undead.md` "Undead variants"). Skeleton kinds get a bow half the time; zombies a stone sword or iron shovel a quarter of the time. 30 % of lying sleepers lie face down.
+- **Sleepers** (`Build.sleeper`): skeleton or zombie 60/40 (climate-swapped in desert and snowy yards: `specs/undead/variants.md` "Undead variants"). Skeleton kinds get a bow half the time; zombies a stone sword or iron shovel a quarter of the time. 30 % of lying sleepers lie face down.
 
 The three kinds:
 - **Pauper's ossuary** (small and medium yards): a cramped tunnel dug through the ground, 3 wide and 3 high, 11 long, walled in cobblestone, packed mud and coarse dirt with bone blocks and mossy cobblestone set in (`ossuaryWall`). Niches nearly every block on both sides, nearly all holding a sleeper with little or nothing on them; some niches stack a second sleeper two above the floor niche. A candle or two, most out; one chest of poor things at the end (`chests/crypt_pauper`, 2-5 rolls).
@@ -128,7 +128,7 @@ Crypt yards take a climate from the biome at their centre (`YardKinds.Climate`),
 - **SNOWY** (base temperature under 0.15): crypts of 70 % strays and 30 % zombies, the strays frozen in clear ice in the niches; resting strays in the graves.
 - **TEMPERATE:** everything else.
 - Plots stay coarse or rooted dirt in every climate.
-- Resting dead follow the climate (builder's call, see Open). Details in `specs/undead.md` "Undead variants".
+- Resting dead follow the climate (builder's call, see Open). Details in `specs/undead/variants.md` "Undead variants".
 
 ## Warding statues in crypts
 
@@ -145,7 +145,7 @@ With Totems & Artifacts loaded, a Totem of Warding statue stands among each wing
 
 ## Crypt vaults behind noble crypts
 
-With Totems & Artifacts loaded, 35 % of noble crypts (rolled from the crypt's seed) get a small relic vault whose stair starts just behind the crypt's far wall, between the two family chests. The vault itself: `specs/totems-artifacts.md`, "Relic maps and relic vaults".
+With Totems & Artifacts loaded, 35 % of noble crypts (rolled from the crypt's seed) get a small relic vault whose stair starts just behind the crypt's far wall, between the two family chests. The vault itself: `specs/totems-artifacts/relics.md`, "Relic maps and relic vaults".
 
 - Reworked Mobs only offers the hook: `api/Crypts` (`setNobleAttachment`, `attachments(piece)`, `placeDisplay`, `placeStuckDisplay`, `placeSittingSleeper`; stable, add-don't-change), which `CryptYardStructure` and `GraveyardCommand.build` call.
 - `CryptYardPiece` has `seed()` and `nobleFarWall()` for it.

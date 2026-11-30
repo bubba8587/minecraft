@@ -1,0 +1,115 @@
+<!-- dte:C6,B15,B17,B18,B19 -->
+# Totems & Artifacts: Relic maps and relic vaults
+
+Part of the [Bubba's Totems & Artifacts spec](README.md).
+
+Owner's design (C6 detail, spec not leaf): torn **relic map shreds** turn up in loot; shreds of one relic combine into a real filled map; each map leads to that relic's one **relic vault**, a sealed treasure room buried under the world. Player pages: `Relic Maps.md` and `Relic Vaults.md`.
+
+**Prior art (B9):** `tools/prior-art.py` found nothing for "map fragments", "treasure map pieces", "buried vault structure" (it may have been offline). Known: Quark's Pathfinder's Quills (maps to biomes), Explorer's Compass / Nature's Compass (locate structures), vanilla explorer and buried-treasure maps, YUNG's structure mods. None splits a map into named shreds that lead to one fixed seeded site per name; ours adds the collect-and-combine loop and the one-place-per-name rule.
+- Hand-rolled: no library places structures at seed-derived fixed sites, and vanilla's placements are a grid (random_spread) or rings, neither of which gives "exactly one site per name". Code-built pieces match the crypts.
+- Vanilla subsystems used: structure / structure set / `StructurePlacement` registry, `StructurePiece`, `CustomRecipe` + `RecipeSerializer`, `LootItemConditionalFunction`, `MapItem`/`MapItemSavedData` explorer-map decorations, Cushion and armour stand entities, chest loot tables.
+
+## The shred item
+
+- One item, `bubbas_totems_artifacts:relic_map_shred`, stacks to 16, uncommon. Data component `bubbas_totems_artifacts:relic_shred` = `{name, size, count}` (name like `wondrous_crab`, size 4 or 9, count 1..size).
+- Item name "<Name> Relic Map (<count>/<size>)", e.g. "Wondrous Crab Relic Map (1/9)". Tooltip: "2 of 4 pieces" only (owner: no lore or hint lines); a whole one says "Whole again. Carry it to read where it leads."
+- **Names:** 8 adjectives x 8 nouns = 64 names; with the two sizes, 128 maps per world.
+  - Adjectives: Wondrous, Egregious, Forgotten, Gilded, Sunken, Whispering, Crooked, Radiant.
+  - Nouns: Crab, Zealot, Lantern, Serpent, Crown, Owl, Anvil, Bell.
+- **Look:** the `custom_model_data` string picks the texture: `4` (a big torn corner), `9` (a small scrap, older paper), `whole`.
+- **Combining:** recipe type `bubbas_totems_artifacts:relic_shreds` (special recipe, `data/.../recipe/relic_shreds.json`), shapeless: 2+ shreds of the same name and size whose counts add up to at most the whole, in any grid (2x2, crafting table, crafter). The result is a combined shred.
+- **Becoming a map:** a whole shred becomes the filled map when it ticks in a player's inventory (recipes have no level to make a map in). A whole shred out of a crafter becomes a map once picked up.
+- **The finished map:** vanilla filled map, scale 2 (like explorer maps), biome preview (water outlines), red X decoration on the vault's door, item name "<Name> Relic Map". It keeps the `relic_shred` component.
+- **Creative tab (owner: generic):** one unnamed shred per size (`RelicShred` with an empty name, shown as "Relic Map Shred (1/4)"). In a player's inventory it picks a random relic name on its first tick (`RelicMapShredItem.inventoryTick`); an unnamed shred never combines. A stack of unnamed shreds splits: each item picks its own name (extras go into the inventory, or drop at the player's feet if it's full). Checked in `completeMapPointsAtVault` and `cartographerSellsRelicMaps`.
+- **Loot function** `bubbas_totems_artifacts:random_relic_shred`: a random name of the 64; /9 35 %, else /4; 1 piece 80 %, 2 pieces 15 %, 3 pieces 5 % (never a whole map). Optional `"unnamed": true` keeps the size and piece roll but leaves the name empty, for the carrier's inventory to pick.
+- **Loot function** `bubbas_totems_artifacts:random_relic_map` (optional `size`, 4 or 9, default 4): the finished map (`RelicMaps.map`) of a random one of the 64 names, made on the spot like a vanilla explorer map (needs the loot context's level; the Overworld is used whatever level runs it).
+
+Shred odds per chest (one roll each; Reworked Mobs tables keyed by id through `LootTableEvents.MODIFY`, so no dependency):
+
+| Table | Chance |
+|---|---|
+| simple_dungeon | 30 % |
+| abandoned_mineshaft | 20 % |
+| shipwreck_map / treasure / supply | 40 % / 30 % / 15 % |
+| buried_treasure | 40 % |
+| desert_pyramid, jungle_temple, igloo_chest | 30 % |
+| stronghold corridor / crossing / library | 25 % / 25 % / 40 % |
+| woodland_mansion | 30 % |
+| pillager_outpost, ancient_city | 25 % |
+| ruined_portal | 15 % |
+| underwater_ruin big / small | 30 % / 15 % |
+| village cartographer / temple / weaponsmith, toolsmith / houses | 30 % / 15 % / 10 % / 8 % |
+| trial_chambers/corridor, bastion_other | 10 % |
+| Reworked Mobs crypt noble / family / pauper | 50 % / 35 % / 15 % |
+| Reworked Mobs monster_camp, camp_room | 30 % |
+| Reworked Mobs fabricator_office (+ `_with_gems`) | 25 % |
+| Reworked Mobs gameplay/enderman_trade (cairn trades) | 10 % |
+
+## Cartographers sell relic maps (owner, 2026-11-25)
+
+Two villager trades (`data/bubbas_totems_artifacts/villager_trade/cartographer/`), added to vanilla's trade tags with `replace: false` like Reworked Mobs' map trades. Vanilla's `trade_set/cartographer/level_N` picks 2 different trades from the level's tag at equal odds; an offer that comes back empty (failed predicate, no map) is dropped and another picked.
+- **Apprentice (`#minecraft:cartographer/level_2`), `relic_map_shred`:** one relic map shred for 4-6 emeralds (uniform, rolled per offer), 8 uses, 5 xp, reputation discount 0.05. The item modifier is `random_relic_shred` with `unnamed: true`: the offer's shred has a size (/9 35 %) and piece count (1, sometimes 2-3) but no relic yet, and **every piece bought picks its own random relic** once in the buyer's inventory. Without that, an offer would sell the same relic every time and 4 purchases would finish a /4 map, undercutting the master trade and every other shred source. Level 2 has 11 trades with Reworked Mobs (8 vanilla, its graveyard and camp maps, this; 9 without it), so about 18 % of apprentice cartographers offer it (22 % without Reworked Mobs).
+- **Master (`#minecraft:cartographer/level_5`), `relic_map`:** a finished /4 relic map for 20-24 emeralds and a compass, 1 use, 30 xp, reputation discount 0.2. `merchant_predicate` random chance 0.2 makes it rarer: level 5 holds 3 trades (vanilla's globe banner pattern and woodland mansion map, this), so about 13 % of master cartographers offer it (1/3 x 0.2 + 2/3 x 1/2 x 0.2); a master who doesn't still gets vanilla's two. Item modifier `random_relic_map` (size 4) then vanilla's `filtered` map_id check (discard on failure, as the explorer maps do).
+- The map is made when the villager reaches master and stays that one relic's map: it leads to that /4 name's fixed vault like any combined map (one vault per name per world, so it may already be emptied). Restocks sell the same map again.
+- Milestone test `RelicMapsGameTest.cartographerSellsRelicMaps`: both tags hold their trade (and vanilla's apprentice trades are still there), the shred offer costs 4-6 emeralds and sells an unnamed shred that names each of 3 bought pieces separately, and the map offer sells a whole /4 map with its X on that relic's site for 20-24 emeralds and a compass.
+
+## Where the named vaults are (seeded at world start)
+
+- **Sites** (`RelicSites`): from the world seed alone (Xoroshiro random, seed xor a fixed salt), every (name, size) pair in a fixed order gets one chunk at a random angle and distance from the world's middle: /4 between 400 and 2400 blocks, /9 between 1600 and 4800. A candidate within 20 chunks of an earlier site is re-rolled (up to 48 tries). Same seed, same sites, always; nothing is generated or stored when a map is made.
+- **Never under an ocean (owner):** site picking skips a candidate chunk whose middle has an ocean biome (`#minecraft:is_ocean`) at sea level: one biome lookup, via `BiomeSource.createUncachedResolver(randomState)`. The rule is passed in as `RelicSites.Land` (`Land.of(level)` for maps; `notOcean(...)` from the generation context and, through `StructureStateAccessor`, the placement); tests use `Land.ANY`. If all 48 tries land in ocean, the last try is used.
+- **Real worldgen structures:** a custom structure placement `bubbas_totems_artifacts:relic_sites` (structure set `relic_vaults`) says "this chunk" for exactly those 128 chunks, so the vaults are built when their chunk generates. Structure `bubbas_totems_artifacts:relic_vault`, Overworld biomes, step `underground_structures`.
+- **Depth:** the vault's door is at the chunk's middle, floor 12 below the **lowest** ground over the vault's whole footprint (stair and room, sampled every 4 blocks; owner: 5 for a crypt floor plus the 7-step stair, so the stair's top sits where a crypt's floor would). Never lower than 12 above the world's bottom.
+- **One vault per name and size:** once emptied, other maps of that name and size lead to an empty room.
+- **Not findable with vanilla `/locate` (owner: skip; maps are the way).** Vanilla `/locate structure` and explorer-map searches only know random-spread and ring placements, so they don't find these. The maps and `/bubbas_totems_artifacts relic_map` do. No own locate command and no Totem of Seeking target.
+
+## Relic vaults: the room (`RelicVaultPiece`, code-built like crypts)
+
+| | /4 (small) | /9 (grand) | Crypt vault |
+|---|---|---|---|
+| Room inside (w x l x h) | 9 x 9 x 4 | 13 x 11 x 4 | 7 x 7 x 4 |
+| Floor depth | 12 under ground | 12 under ground | 12 under ground (7 under the crypt floor) |
+| Chests (stacked two high) | 3 | 6 | 2 |
+| Armour stands | 2 (iron or gold sets) | 4 (iron, diamond or gold) | 1 (chain) |
+| Tables with cushioned chairs | 1 | 2 | 1 |
+| Pedestal: statue | any totem except the Beginning and the End | any totem, the Beginning and the End included | as small |
+| Pedestal: weapon | diamond sword or axe, enchanted 20-30 | netherite sword or axe, enchanted 30-39 | diamond sword or axe, enchanted 15-25 |
+| Sitting guard (Reworked Mobs) | iron set | diamond set | none |
+| Loot table | chests/relic_vault_small | chests/relic_vault_grand | chests/relic_vault_crypt |
+
+- **Stair:** 3 wide, stone bricks (cracked and mossy), 7 steps from the door's landing; a soul lantern at its foot. Named vaults: a stone wall after the top landing (no way in from the surface). Crypt vaults: the top landing is just south of the noble crypt's far wall, at the crypt's floor height.
+- **Room:** deepslate tile walls with polished deepslate pillars, polished deepslate border and smooth quartz / polished diorite checker floor, sea lanterns set in the ceiling every 3 blocks, two pearlescent froglights in the floor beside the chiseled quartz pedestal, a red carpet runner, an iron door with a lever inside (nothing outside opens it).
+- **Pedestal prize** (owner: a totem item lying on the pedestal isn't cool): `RelicVaultPiece.prime()` (STATUE or WEAPON, `RelicTuning.PRIME_STATUE_CHANCE` 0.5) and `primeStatue()` come from the vault's seed alone (their own random), so tests and commands can tell what a vault holds before it's built.
+  - Statue: `TotemStatueBlock.stateFor(type)` facing north (toward the door), on the pedestal's top cell. Breaking it gives the totem; left standing it works as a statue.
+  - Weapon: loot tables `loot_table/relic_vault/prime_weapon_<small|grand|crypt>.json` (`enchant_with_levels`, options `#minecraft:on_random_loot`, levels as in the table above). With Infused Gems loaded, `RelicLoot.primeWeapon` picks the `_gems` twins instead (Infused Gems' `socket_random_gems`, gear weapon, `prefer_harmful` 0.75; two gems on a grand vault's weapon, one otherwise; these tables load only with Infused Gems).
+  - Weapon display with Reworked Mobs: planted point-down as a stuck loot display (`api/Crypts.placeStuckDisplay(level, pos, facing, stack)`, through `SleeperHook.placeStuckDisplay`), placed by the chunk holding the pedestal.
+  - Weapon display without Reworked Mobs: a glow item frame on the north face of the pedestal block, placed by the chunk holding the frame's block (`pedestal().below().north()`). `SleeperHook.hasDisplays()` decides which, so a chunk border between the two doesn't drop it.
+- **Guard:** a sitting skeleton sleeper (`api/Crypts.placeSittingSleeper`), only with Reworked Mobs; with Infused Gems its chestplate and sword are gemmed (`loot_table/relic_vault/guard_gear.json`, loads only with Gems).
+- **Cushions:** vanilla 26.3 Cushion entities on the stair chairs (one colour per table: red, cyan, purple or orange).
+
+Vault chest loot, per chest (tables written by `mods/bubbas_totems_artifacts/tools-local/make_relic_loot.py`, which also writes the six prime weapon tables):
+
+| | Treasure rolls | Shred rolls | Totem chance | Rare chance | Infused Gems rare rolls |
+|---|---|---|---|---|---|
+| Grand | 4-7 (diamonds 1-4, enchants 25-39) | 2-4 | 45 % | 40 % | 1-2 |
+| Small | 3-5 (diamonds 1-2, enchants 15-30) | 1-3 | 30 % | 15 % | 0-2 |
+| Crypt | 2-4 | 1-2 | 20 % | none | 0-1 |
+
+- **Totem weights** (the same in every vault kind): Keeping, Gathering, Fortification, Growth, Seeking, Herding, Clear Skies 3 each; North Wind, Warding and Grave Talisman 2; the Beginning and the End 1 (out of 29).
+- **Rare:** enchanted golden apple, netherite scrap, totem of undying, Pigstep, heart of the sea.
+- **Infused Gems:** its `gems/rare` table rolled into the drops at open time (`LootTableEvents.MODIFY_DROPS`), only with that mod loaded.
+
+## Noble crypt vaults (no hard dependency either way)
+
+- Reworked Mobs has `api/Crypts` (stable, add-don't-change): `setNobleAttachment(...)`, `attachments(piece)`, `placeDisplay`, `placeStuckDisplay`, `placeSittingSleeper`. `CryptYardStructure` and `GraveyardCommand.build` add whatever the attachment returns; nothing is registered unless Totems & Artifacts is loaded. `CryptYardPiece` has `seed()` and `nobleFarWall()`.
+- Totems & Artifacts registers the attachment through its `SleeperHook` (only when Reworked Mobs is loaded): 35 % of noble crypts (rolled from the crypt's seed) get a crypt vault, its stair starting just behind the crypt's far wall, between the two family chests.
+- Crypt vaults are **unnamed** (builder's choice; no map leads there), so each name keeps exactly one place (open question).
+
+## Commands (op)
+
+- `/bubbas_totems_artifacts relic_map <name> <4|9>`: the finished map for that relic.
+- `/bubbas_totems_artifacts relic_shred <name> <4|9> <count>`: a shred.
+- `/bubbas_totems_artifacts relic_vault <small|grand|crypt>`: builds a vault with its door at the player's feet (room to the south).
+
+## Code
+
+Package `relic/`: `RelicNames`, `RelicShred` (component), `RelicMapShredItem`, `RelicMaps`, `RelicShredRecipe`, `RelicShredFunction`, `RelicMapFunction`, `RelicSites`, `RelicVaultPlacement`, `RelicVaultStructure`, `RelicVaultPiece`, `RelicLoot`, `RelicTuning`, `RelicCommand`, `Relics` (wiring). All numbers in `RelicTuning` (and the loot script).

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Wardens don't hear a Fabricator office's own jukebox (specs/mob-factory.md: its Warden ignores its own music). A
+ * Wardens don't hear a Fabricator office's own jukebox (specs/mob-factory/README.md: its Warden ignores its own music). A
  * passive Fabricator Warden has no AI and hears nothing anyway (vanilla); this keeps a woken one from wandering back
  * to the office every time the record plays.
  */

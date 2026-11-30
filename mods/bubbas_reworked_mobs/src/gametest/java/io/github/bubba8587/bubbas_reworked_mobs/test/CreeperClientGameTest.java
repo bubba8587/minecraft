@@ -16,7 +16,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Looks at the watcher creeper behind a tree (specs/creepers.md): an armor stand (something watchable that never
+ * Looks at the watcher creeper behind a tree (specs/creepers/README.md): an armor stand (something watchable that never
  * looks back) stands 11 blocks from a one-log tree with the creeper behind it. Screenshots:
  * creeper-peek (from just behind the stand: half behind the trunk, eyes out), creeper-peek-side (from the side, its
  * place beside the trunk); then the player takes the stand's place: creeper-hidden (looked at: ~95 % behind the

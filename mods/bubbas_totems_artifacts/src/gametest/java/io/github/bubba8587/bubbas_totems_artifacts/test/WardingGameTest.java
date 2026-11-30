@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Warding (specs/undead.md "Warding", moved here: specs/totems-artifacts.md): the held Totem of Warding's pulse, ward
+ * Warding (specs/totems-artifacts/warding.md "Warding", moved here: specs/totems-artifacts/README.md): the held Totem of Warding's pulse, ward
  * areas, loot. Core tests run through BubbasTotemsArtifactsCoreGameTest; the rest is milestone. The sleeper parts need
  * Bubba's Reworked Mobs (-PwithMobs) and pass at once without it. (Light and bells at sleepers stayed in Reworked Mobs.)
  */

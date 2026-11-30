@@ -26,7 +26,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A camp's mini dungeon (specs/monster-camps.md "Camps become mini dungeons"): the rooms under the camp, each a floor
+ * A camp's mini dungeon (specs/monster-camps/dungeons.md "Camps become mini dungeons"): the rooms under the camp, each a floor
  * below the last, joined by stair tunnels. Planned from the camp's dungeon random stream (so the surface layout keeps
  * its own stream), checked against reach, clearance, the world's floor and the ground's cover, then built per chunk.
  */

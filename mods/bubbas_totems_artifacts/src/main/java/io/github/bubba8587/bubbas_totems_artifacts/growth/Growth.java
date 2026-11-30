@@ -23,7 +23,7 @@ import net.minecraft.world.phys.AABB;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 /**
- * The Totem of Growth (working name; specs/totems-artifacts.md): crops, saplings and other growing plants (block tag
+ * The Totem of Growth (working name; specs/totems-artifacts/README.md): crops, saplings and other growing plants (block tag
  * {@link #BOOSTED}, datapack-editable) get extra random ticks, vanilla's own growth step (B17), so everything about
  * growing (light, farmland, space for a tree) stays vanilla's.
  *

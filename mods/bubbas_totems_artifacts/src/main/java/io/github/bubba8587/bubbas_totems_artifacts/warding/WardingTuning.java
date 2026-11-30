@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
 
-/** Numbers for Warding (specs/undead.md "Warding"). Starting values, owner to tune. One place for all of them. */
+/** Numbers for Warding (specs/totems-artifacts/warding.md "Warding"). Starting values, owner to tune. One place for all of them. */
 public final class WardingTuning {
 	// --- the held Totem of Warding ---------------------------------------------------------------
 	/** Ticks between pulses while held (10 s). Shown as vanilla's item cooldown sweep on the slot. */

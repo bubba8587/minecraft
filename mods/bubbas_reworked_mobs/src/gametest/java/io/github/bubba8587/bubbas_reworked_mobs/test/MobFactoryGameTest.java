@@ -29,7 +29,7 @@ import net.minecraft.world.phys.AABB;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Ancient Fabricators at work (specs/mob-factory.md). Each test puts up a whole Fabricator far out from the test grid
+ * Ancient Fabricators at work (specs/mob-factory/README.md). Each test puts up a whole Fabricator far out from the test grid
  * (its own spot, chunks force-loaded), waits until its chunks tick entities, then runs it without a player
  * ({@code Fabricators.force}) and sends what the teleporter fires to a stone ledge 30 above the pad
  * ({@code Fabricators.destinationOverride}; the superflat test world has no surface above it). It stands in the open
@@ -393,7 +393,7 @@ public class MobFactoryGameTest {
 	}
 
 	/**
-	 * The Fabricator chest tables (specs/mob-factory.md): rejects and buried chests both roll items, reject armor and
+	 * The Fabricator chest tables (specs/mob-factory/README.md): rejects and buried chests both roll items, reject armor and
 	 * weapons come out damaged (the 26.3 "modifier" key works), and every office chest holds valuables and a treasure.
 	 * No Fabricator needed: the tables are rolled directly.
 	 */
@@ -430,7 +430,7 @@ public class MobFactoryGameTest {
 	}
 
 	/**
-	 * The generated area's secrets stand as built (specs/mob-factory.md): the reject vault's tell over a ladder, its
+	 * The generated area's secrets stand as built (specs/mob-factory/README.md): the reject vault's tell over a ladder, its
 	 * chest and the buried chests with their tables, the intake's throat of twisting vines from a chain, and the
 	 * spawner still hidden on all six sides. Checked on the debuffs test's Fabricator, as soon as it runs.
 	 */

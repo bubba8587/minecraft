@@ -18,7 +18,7 @@ import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The small public hook other mods use to keep Reworked Mobs' caretaker endermen out of an area (specs/endermen.md,
+ * The small public hook other mods use to keep Reworked Mobs' caretaker endermen out of an area (specs/endermen/README.md,
  * E2), like {@link Sleepers}. Bubba's Totems & Artifacts calls it for every Totem of Warding ward, only when this mod
  * is installed. Inside a kept-out area endermen repair and build nothing, and a cairn site whose centre is inside
  * spawns no endermen. Nothing here depends on that mod.

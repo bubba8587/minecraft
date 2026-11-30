@@ -12,7 +12,7 @@ import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 
 /**
- * Camp members' sun goals (specs/monster-camps.md "Sun AI"): vanilla's {@link RestrictSunGoal} and
+ * Camp members' sun goals (specs/monster-camps/shade.md "Sun AI"): vanilla's {@link RestrictSunGoal} and
  * {@link FleeSunGoal}, run only while the mob has no live target.
  */
 public final class CampSunGoals {

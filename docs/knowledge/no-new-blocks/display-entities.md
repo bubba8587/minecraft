@@ -4,7 +4,7 @@
 
 Part of [Block-like features without new blocks](README.md): scope, sources and the other parts are there.
 
-> **Not used for blocks in this repo.** The owner doesn't like display-entity "fake blocks" (B15 fewNewBlocks, corrected 2026-11-14). When something needs to behave like a placed block, use an existing block (`retextures.md`, `borrowed-states.md`, `data-on-existing-blocks.md`, `variants.md`) or, with the owner's stated reason, a real block (the undead mod's dormant-undead blocks are the first such case, `specs/undead.md`). This section stays as reference for display entities used as visual effects (floating labels, held-item displays, animations), which is still fine.
+> **Not used for blocks in this repo.** The owner doesn't like display-entity "fake blocks" (B15 fewNewBlocks, corrected 2026-11-14). When something needs to behave like a placed block, use an existing block (`retextures.md`, `borrowed-states.md`, `data-on-existing-blocks.md`, `variants.md`) or, with the owner's stated reason, a real block (the undead mod's dormant-undead blocks are the first such case, `specs/undead/README.md`). This section stays as reference for display entities used as visual effects (floating labels, held-item displays, animations), which is still fine.
 
 ## The entities
 

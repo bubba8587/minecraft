@@ -16,7 +16,7 @@ import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 
-/** Spiders (specs/spiders.md): entity types, attributes and worldgen. */
+/** Spiders (specs/spiders/README.md): entity types, attributes and worldgen. */
 public final class Spiders {
 	public static final EntityType<NestSpider> NEST_SPIDER = register("nest_spider",
 			EntityType.Builder.of(NestSpider::new, MobCategory.MONSTER).sized(1.4F, 0.9F).eyeHeight(0.65F).passengerAttachments(0.765F)

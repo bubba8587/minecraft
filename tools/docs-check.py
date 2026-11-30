@@ -142,7 +142,7 @@ def main():
 				if p != index_path and not in_index and not folder_listed:
 					errors.append(f"docs/README.md doesn't list {rel}")
 				size = os.path.getsize(p)
-				if size > DOC_MAX_BYTES and not name.startswith("README"):
+				if size > DOC_MAX_BYTES and not name.startswith("README") and name != "glossary.md":
 					warnings.append(f"{rel}: {size // 1000} KB, over the {DOC_MAX_BYTES // 1000} KB budget: split it into a folder")
 				if "/reports/" in p and time.time() - os.path.getmtime(p) > REPORT_MAX_DAYS * 86400:
 					warnings.append(f"{rel}: a docs report older than {REPORT_MAX_DAYS} days: merge it and delete it")
@@ -152,6 +152,9 @@ def main():
 	if n > CLAUDE_MD_MAX_LINES:
 		errors.append(f"CLAUDE.md: {n} lines, over its {CLAUDE_MD_MAX_LINES}-line budget: move detail to the doc it points at")
 
+	leaf_errors = [e for e in errors if e.startswith("decisions/")]
+	errors = [e for e in errors if not e.startswith("decisions/")]
+	warnings += [e + " (a leaf: a human-held one changes only with the owner's go-ahead, dte.py editorial --authorized-by)" for e in leaf_errors]
 	try:
 		for e in errors:
 			print("ERROR", e)

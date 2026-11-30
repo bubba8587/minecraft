@@ -21,7 +21,7 @@ import net.fabricmc.api.ModInitializer;
 
 /**
  * Bubba's Reworked Mobs. Shared infrastructure (registries, spawn-cap control, loot on display) lives at the top level;
- * each mob family has its own package ({@code undead} is part 1, specs/undead.md).
+ * each mob family has its own package ({@code undead} is part 1, specs/undead/README.md).
  */
 public class BubbasReworkedMobs implements ModInitializer {
 	/** The only place the mod id is written in Java. */

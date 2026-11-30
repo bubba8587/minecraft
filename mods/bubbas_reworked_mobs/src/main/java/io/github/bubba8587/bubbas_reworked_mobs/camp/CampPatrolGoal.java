@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A camp patrol on the move (specs/monster-camps.md "Camp patrols"): vanilla's
+ * A camp patrol on the move (specs/monster-camps/patrols.md "Camp patrols"): vanilla's
  * {@code PatrollingMonster.LongDistancePatrolGoal} for our mobs. The leader walks toward its patrol target in steps,
  * hands each step to the members round it, and picks a new target on arrival; a member with no companions left
  * stops patrolling.

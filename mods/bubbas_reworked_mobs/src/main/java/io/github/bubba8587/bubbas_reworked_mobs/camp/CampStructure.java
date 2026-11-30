@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
 /**
- * A monster camp (specs/monster-camps.md), placed by its structure set like any vanilla structure (so /locate finds
+ * A monster camp (specs/monster-camps/README.md), placed by its structure set like any vanilla structure (so /locate finds
  * it). Its kind comes from the biome at its centre; it needs dry, fairly flat ground (bogged camps tolerate a wet edge).
  * The piece ({@link CampPiece}) builds itself from its own seed.
  */

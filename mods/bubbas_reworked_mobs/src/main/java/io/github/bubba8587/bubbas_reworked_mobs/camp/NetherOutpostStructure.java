@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
 /**
- * A Nether outpost (specs/monster-camps.md "Nether outposts"): the piglin kind of monster camp, built by the same
+ * A Nether outpost (specs/monster-camps/nether-outposts.md "Nether outposts"): the piglin kind of monster camp, built by the same
  * {@link CampPiece}. Under the Nether's ceiling it finds its own floor: a shelf of solid ground well above the lava sea
  * with open air over it, level enough across the clearing, with no lava at or near the surface anywhere in it.
  */

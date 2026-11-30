@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # dte:A3
-"""Build the natural test world, testworlds/bubba-natural-world/ (specs/testworld.md "Natural world").
+"""Build the natural test world, testworlds/bubba-natural-world/ (specs/testworld/natural-world.md "Natural world").
 
   python tools/build-naturalworld.py            build the mods, then generate and save the world
   options: --no-build   use the mod jars already in mods/*/build/libs
@@ -330,7 +330,7 @@ def copy_world(mc, jars, seed, examples, camps):
     nbt.write_file(OUT / "level.dat", root_name, root)
     prune_regions(OUT)
     lines = [f"seed: {seed}", f"minecraft: {mc}", f"mods: {', '.join(j.name for j in jars)}",
-             "builder: python tools/build-naturalworld.py; spec: specs/testworld.md (Natural world)",
+             "builder: python tools/build-naturalworld.py; spec: specs/testworld/natural-world.md (Natural world)",
              "Pristine copy: never open this folder in the game. tools/install-to-modrinth.ps1 copies it into saves/.", "",
              "Examples (signs at spawn teleport to each):"]
     lines += [f"  {l1} {l2}: {x} {z}" + (f" (y {y})" if y is not None else "") for l1, l2, x, z, y in examples]

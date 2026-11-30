@@ -24,7 +24,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Camp patrols by eye (specs/monster-camps.md "Camp patrols"; client part {@code patrols}): at night, a foot patrol
+ * Camp patrols by eye (specs/monster-camps/patrols.md "Camp patrols"; client part {@code patrols}): at night, a foot patrol
  * (patrol-foot-&lt;kind&gt;) and mounted ones (patrol-mounted-&lt;kind&gt;), close enough to see the leader's banner and the
  * riders' spears. Also prints how far a mounted patrol's leader rides in 100 ticks (riders drive their mounts).
  */

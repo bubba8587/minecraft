@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Fabricator's mobs (specs/mob-factory.md). A dropped mob is <b>deactivated</b>: no AI at all (its whole server
+ * The Fabricator's mobs (specs/mob-factory/README.md). A dropped mob is <b>deactivated</b>: no AI at all (its whole server
  * AI step is skipped, {@code mixin/MobDeactivatedMixin}), silent, head hanging (looking down), never hurt by its
  * fall. Sent up, it lies limp on the surface in particles for {@link FabricatorTuning#WAKE_TICKS}, then <b>wakes</b>
  * as the world's reworked mob: it was made with the {@code TRIGGERED} spawn reason, which keeps it reworked

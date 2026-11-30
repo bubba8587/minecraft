@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Trader posts draw the wandering trader (specs/monster-camps.md "Trader posts"): its place, after vanilla's odds. */
+/** Trader posts draw the wandering trader (specs/monster-camps/trader-posts.md "Trader posts"): its place, after vanilla's odds. */
 @Mixin(WanderingTraderSpawner.class)
 abstract class WanderingTraderSpawnerMixin {
 	@Inject(method = "spawn", at = @At(value = "INVOKE",

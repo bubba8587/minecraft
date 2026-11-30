@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Pillar creepers (specs/creepers.md, "Making its own cover"): on a flat grass field with no cover a watcher stacks a
+ * Pillar creepers (specs/creepers/pillars.md, "Making its own cover"): on a flat grass field with no cover a watcher stacks a
  * 2-high pillar of the ground's own blocks and peeks from behind it; with mobGriefing off nothing changes.
  */
 public class CreeperPillarGameTest {

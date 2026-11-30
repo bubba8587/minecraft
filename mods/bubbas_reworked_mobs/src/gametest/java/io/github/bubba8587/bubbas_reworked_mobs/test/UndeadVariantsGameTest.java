@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Husk and stray sleepers and the lurking bogged (specs/undead.md "Undead variants"). Milestone; the husk test is core
+ * Husk and stray sleepers and the lurking bogged (specs/undead/variants.md "Undead variants"). Milestone; the husk test is core
  * (through ReworkedMobsCoreGameTest).
  */
 public class UndeadVariantsGameTest {

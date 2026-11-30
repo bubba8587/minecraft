@@ -28,7 +28,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Trader posts by eye and in real terrain (specs/monster-camps.md "Trader posts"; client part {@code traderposts}).
+ * Trader posts by eye and in real terrain (specs/monster-camps/trader-posts.md "Trader posts"; client part {@code traderposts}).
  * In a real world (seed 20261116), the natural posts nearest a few points: each is checked for its biome, a flat dry
  * floor, sound blocks and clean fences, no monster spawns, and a trader's walk from the entrance to the counter and
  * the pen gates; each is shot from above, the front, both sides and the pens (traderpost-&lt;i&gt;-*). Then a wandering

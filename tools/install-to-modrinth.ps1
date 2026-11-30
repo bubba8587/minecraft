@@ -102,7 +102,7 @@ if ($gameRunning) {
 	Write-Output "No options.txt in '$Profile' yet: start the game once, then run this again to switch the 32x pack on."
 }
 
-# The test world (specs/testworld.md): copy the pristine world into saves/ if the profile has none. -ResetWorld
+# The test world (specs/testworld/README.md): copy the pristine world into saves/ if the profile has none. -ResetWorld
 # writes over the owner's copy with a fresh one (owner: no old copies kept).
 $pristine = Join-Path $root "testworlds\bubba-test-world"
 $saves = Join-Path $modrinth "profiles\$Profile\saves"
@@ -130,7 +130,7 @@ if (Test-Path (Join-Path $pristine "level.dat")) {
 	Write-Output "No test world built yet (python tools/build-testworld.py); skipped."
 }
 
-# The natural test world (specs/testworld.md "Natural world"): the same, as its own save "Bubba Natural World".
+# The natural test world (specs/testworld/natural-world.md "Natural world"): the same, as its own save "Bubba Natural World".
 $naturalPristine = Join-Path $root "testworlds\bubba-natural-world"
 $naturalCopy = Join-Path $saves "Bubba Natural World"
 if (Test-Path (Join-Path $naturalPristine "level.dat")) {

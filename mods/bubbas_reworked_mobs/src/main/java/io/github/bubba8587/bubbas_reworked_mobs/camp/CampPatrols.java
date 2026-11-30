@@ -57,7 +57,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Camp patrols (specs/monster-camps.md "Camp patrols"): a spawner like vanilla's {@code PatrolSpawner}, for our camp
+ * Camp patrols (specs/monster-camps/patrols.md "Camp patrols"): a spawner like vanilla's {@code PatrolSpawner}, for our camp
  * mobs. Per player on a timer and a chance; the player's nearest armed, unquiet camp whose territory holds them sends
  * a patrol of its kind from out of sight, led by a banner carrier who drops a map of the camp.
  */

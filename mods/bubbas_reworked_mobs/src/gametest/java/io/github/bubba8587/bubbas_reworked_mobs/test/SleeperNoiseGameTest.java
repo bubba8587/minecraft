@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * The disturbance meter (specs/undead.md "Hearing and waking"), one test per owner target, all at default
+ * The disturbance meter (specs/undead/hearing-and-waking.md "Hearing and waking"), one test per owner target, all at default
  * sensitivity and fully deterministic (no dice). Players move through Entity#move once per tick at vanilla speeds
  * (walking 0.216 blocks a tick, sprinting 0.28), so footsteps come at the real rate and the meter decays between them.
  * The field is 24 x 16 blocks of stone floor; each test has its own environment so its batch is alone.

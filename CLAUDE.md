@@ -49,7 +49,7 @@ python3 tools/new-mod.py <modid> "<Display Name>"   # scaffold a mod (16x/32x fo
 pwsh tools/install-to-modrinth.ps1               # owner's PC: build + install into the "mod testing" profile
 ```
 
-More (test world, posters, mod installs on the owner's PC): `specs/testworld.md`, `specs/posters.md`, `specs/build.md`.
+More (test world, posters, mod installs on the owner's PC): `specs/testworld/README.md`, `specs/posters.md`, `specs/build.md`.
 
 ## Skills
 

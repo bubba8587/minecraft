@@ -43,7 +43,7 @@ import net.fabricmc.fabric.impl.client.gametest.world.TestWorldSaveImpl;
  * world from testworlds/ into this run's saves/ folder, opens the copy with every repo mod loaded, switches the
  * player to spectator (sleepers ignore spectators, and a spectator floats and can't bump anything), hides the HUD,
  * and for each shot teleports the camera to an eye position looking at a target, waits for the chunks to render,
- * and screenshots. Chest shots open the chest's menu on the server. Coordinates follow specs/testworld.md, Layout.
+ * and screenshots. Chest shots open the chest's menu on the server. Coordinates follow specs/testworld/layout.md, Layout.
  * Screenshots: build/run/clientGameTest/screenshots/NNNN_<name>.png.
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -217,7 +217,7 @@ public class TestWorldShots implements FabricClientGameTest {
 		}
 	}
 
-	/** Gem Testing Grounds, south of the hub (x -47..46, z 11..63; specs/testworld.md, Layout). */
+	/** Gem Testing Grounds, south of the hub (x -47..46, z 11..63; specs/testworld/layout.md, Layout). */
 	private void grounds() {
 		shot("grounds_hub_signs", 0, -58.4, 7.5, 0, -59.5, 11.5);
 		shot("grounds_hub_west_sign", -7, -58.6, 6.2, -7, -59.5, 3.5);
@@ -484,7 +484,7 @@ public class TestWorldShots implements FabricClientGameTest {
 		}
 	}
 
-	/** Copies the pristine world into the run's saves folder (never opened in place, specs/testworld.md). */
+	/** Copies the pristine world into the run's saves folder (never opened in place, specs/testworld/README.md). */
 	private static void copyWorld(Path from, Path to) {
 		if (!Files.isRegularFile(from.resolve("level.dat"))) {
 			throw new AssertionError("no test world at " + from.toAbsolutePath() + " (python tools/build-testworld.py)");

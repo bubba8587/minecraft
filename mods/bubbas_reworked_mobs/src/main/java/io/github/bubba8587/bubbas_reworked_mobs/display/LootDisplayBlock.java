@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Loot on display: one real item shown with its own item model (drawn by the client's block entity renderer; the
- * block model is invisible). Shared code, not undead-specific (specs/undead.md "Loot on display"). No ticker, no
+ * block model is invisible). Shared code, not undead-specific (specs/undead/loot-displays.md "Loot on display"). No ticker, no
  * collision: you walk over or through it, and it pops (dropping the item) when what holds it up goes.
  */
 public class LootDisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {

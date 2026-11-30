@@ -37,6 +37,8 @@ jobs:
         run: python3 tools/texcheck.py
       - name: No new hand-rolled vanilla systems or stuck-able minds (specs/mob-behavior.md)
         run: python3 tools/vanilla-lint.py --check
+      - name: Docs links, anchors and the docs index (docs/README.md)
+        run: python3 tools/docs-check.py
       - run: ./gradlew build $MILESTONE --stacktrace
       - name: Upload reports on failure
         if: failure()

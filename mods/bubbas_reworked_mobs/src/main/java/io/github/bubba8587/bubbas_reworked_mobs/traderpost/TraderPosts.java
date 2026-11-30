@@ -33,7 +33,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Trader posts (specs/monster-camps.md "Trader posts"): registration, finding the nearest post, and a wandering
+ * Trader posts (specs/monster-camps/trader-posts.md "Trader posts"): registration, finding the nearest post, and a wandering
  * trader's arrival there with its llamas tethered in the pens.
  */
 public final class TraderPosts {

@@ -46,7 +46,7 @@ public class SleeperBlockEntity extends BlockEntity implements GameEventListener
 
 	private final NonNullList<ItemStack> gear = NonNullList.withSize(SLOTS.size(), ItemStack.EMPTY);
 	private final SleeperListener listener;
-	/** The disturbance meter (specs/undead.md "Hearing and waking"), as of {@link #disturbanceTime}; it decays lazily, so no ticker. */
+	/** The disturbance meter (specs/undead/hearing-and-waking.md "Hearing and waking"), as of {@link #disturbanceTime}; it decays lazily, so no ticker. */
 	private float disturbance;
 	private long disturbanceTime;
 	private boolean wakePending;
@@ -178,7 +178,7 @@ public class SleeperBlockEntity extends BlockEntity implements GameEventListener
 
 	/**
 	 * What noise (and robbing) is multiplied by right now: the stored sensitivity, times the light calm when the block
-	 * light here is strong (specs/undead.md "Warding": like torches on a spawner), and 0 inside an area another mod keeps asleep (api/Sleepers: a Totem of Warding ward).
+	 * light here is strong (specs/totems-artifacts/warding.md "Warding": like torches on a spawner), and 0 inside an area another mod keeps asleep (api/Sleepers: a Totem of Warding ward).
 	 */
 	public float effectiveSensitivity(Level level) {
 		if (SleepAreas.isKeptAsleep(level, worldPosition)) {

@@ -21,7 +21,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Pillar creepers for real (client test part {@code pillar}; specs/creepers.md, "Making its own cover"): on open flat
+ * Pillar creepers for real (client test part {@code pillar}; specs/creepers/pillars.md, "Making its own cover"): on open flat
  * plains and desert a creeper watching an armor stand finds no cover, stacks a 2-high pillar of the ground and peeks
  * from behind it. Screenshots pillar-&lt;biome&gt;-carry (first block over its head), -second (one block down, carrying
  * the next), -peek (from the stand), -peek-near (halfway along the stand's view) and -side.

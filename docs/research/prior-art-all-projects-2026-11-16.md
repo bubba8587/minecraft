@@ -1,6 +1,6 @@
 # Prior art: every project (2026-11-16)
 
-Research only, no code changed. Searched with `tools/prior-art.py`, the Modrinth API (about 100 phrasings, mods and datapacks, with and without the Fabric filter), and GitHub repository search. Every "26.3" below is checked against Modrinth's real file list (a Fabric file tagged 26.3), not the project page. Download counts are Modrinth's on 2026-11-15. Earlier research is not repeated here: `docs/research/undead-prior-art.md` (sleepers in depth), the prior-art notes in `specs/effect-gems.md` and `specs/reworked-beacons.md`, and `docs/knowledge/libraries/README.md` (library versions).
+Research only, no code changed. Searched with `tools/prior-art.py`, the Modrinth API (about 100 phrasings, mods and datapacks, with and without the Fabric filter), and GitHub repository search. Every "26.3" below is checked against Modrinth's real file list (a Fabric file tagged 26.3), not the project page. Download counts are Modrinth's on 2026-11-15. Earlier research is not repeated here: `docs/research/undead-prior-art.md` (sleepers in depth), the prior-art notes in `specs/effect-gems/README.md` and `specs/reworked-beacons.md`, and `docs/knowledge/libraries/README.md` (library versions).
 
 Overlap words: **full** = does what ours does; **partial** = does some of it; **adjacent** = same theme, different mechanic. **Conflict** = likely to break or fight if both are installed.
 
@@ -103,7 +103,7 @@ Overlap words: **full** = does what ours does; **partial** = does some of it; **
 | Feature | Closest mods (26.3 unless noted) | Overlap | Conflict? |
 |---|---|---|---|
 | **Genre: found artifacts** | Artifacts (modrinth.com/mod/artifacts, MIT, 14.4M, **26.1.2**), Relics RPG Series (ARR, 481k, 26.3, uses Trinkets), Lost Relics (ARR, 1.6M, 26.3), Relics & Artifacts (Apache, 14k, 26.3), Charged Charms (LGPL, 36k, 26.3), Mythic Charms (GPL, 2.7M, 1.21.1), Ancient Artifacts 2 (CC-BY-NC-ND, 26.2) | adjacent (same genre, different items) | low: separate items. Loot table additions all add up, which can crowd chests |
-| Grave Talisman (glows near undead) | none (see `specs/undead.md`) | unique | no |
+| Grave Talisman (glows near undead) | none (see `specs/undead/README.md`) | unique | no |
 | Totem of Warding | see Warding above | partial | see above |
 | **Keeping** (keep inventory once) | Universal Graves (LGPL, 5.2M), Gravestones (MIT, 1.3M), Nice Keep Inventory (GPL), Keep Inventory Orbs (MIT), Soulbound Enchantment datapack (AGPL), Inventory Totem (ARR, 3.3M: Totem of Undying works from anywhere) | partial: same goal, done as graves or an enchantment | **yes, with grave mods**: both act on death drops. With a grave mod the Keeping totem must win (fire first and leave nothing for the grave), or the items get duplicated or lost. Test with Universal Graves |
 | **Gathering** (pull items/XP) | Sticky Fingers (MIT, 26.3), davdeo's Item Magnet (MIT, 26.1.2), EXP Vacuum (MIT, 26.2: a chest that sucks XP), IG Magnet (GPL, 26.3) | partial (held), adjacent (beacon into a container) | low: two magnets just both pull |

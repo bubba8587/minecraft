@@ -18,7 +18,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
-/** Parasitic (specs/world-tweaks.md "Parasitic"). */
+/** Parasitic (specs/world-tweaks/parasitic.md "Parasitic"). */
 public class ParasiticGameTest {
 	static Holder<Enchantment> parasitic(GameTestHelper helper) {
 		return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)

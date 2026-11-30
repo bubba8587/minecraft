@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 
-/** Parasitic (specs/world-tweaks.md "Parasitic"): an enchantment that now and then repairs its item with its wearer's health. */
+/** Parasitic (specs/world-tweaks/parasitic.md "Parasitic"): an enchantment that now and then repairs its item with its wearer's health. */
 public final class Parasitic {
 	/** The enchantment effect component: the most health a bite takes and the most durability it gives back, per level. */
 	public record Effect(LevelBasedValue maxHealth, LevelBasedValue maxRepair) {

@@ -6,7 +6,7 @@ import net.minecraft.world.entity.monster.Enderman;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A caretaker enderman's current job (specs/endermen.md, "Two jobs"). Not saved: after a reload it picks a job again
+ * A caretaker enderman's current job (specs/endermen/design.md, "Two jobs"). Not saved: after a reload it picks a job again
  * (what it carries is vanilla's saved carried block, and its destination is found again).
  */
 public final class EndermanMind {

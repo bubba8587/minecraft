@@ -1,7 +1,7 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.factory;
 
-/** Every number of the Ancient Fabricators' mechanics (specs/mob-factory.md; F5: starting values, owner playtests). */
+/** Every number of the Ancient Fabricators' mechanics (specs/mob-factory/README.md; F5: starting values, owner playtests). */
 public final class FabricatorTuning {
 	/** It runs while a player (not a spectator) is within this of the pad. */
 	public static final int ACTIVE_RANGE = 64;

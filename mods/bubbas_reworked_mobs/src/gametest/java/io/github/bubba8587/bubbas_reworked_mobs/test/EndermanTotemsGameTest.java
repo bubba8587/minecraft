@@ -25,7 +25,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
  * What Reworked Mobs does for Bubba's Totems & Artifacts' Totems of the Beginning and the End, through api/Endermen
- * (specs/endermen.md): the ripple back to generated ground and the once-ever offering (no reward for completing a cairn, owner 2026-11-22).
+ * (specs/endermen/README.md): the ripple back to generated ground and the once-ever offering (no reward for completing a cairn, owner 2026-11-22).
  * Gifts are stood in by vanilla items here, so this runs without that mod.
  */
 public class EndermanTotemsGameTest {

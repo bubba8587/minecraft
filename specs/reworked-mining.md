@@ -209,7 +209,7 @@ Owner: a full quartz set "for use in the nether". These are new items (B15 only 
 
 ## "Won't drop" reads clearly (owner, 2026-11-29; built 2026-11-29)
 
-Owner playtest: it wasn't clear which tool/block pairs just mine slowly and which never drop. A copper pickaxe on a gold block (vanilla: copper harvests like stone) took **3 s** and gave nothing (26.3 keeps a too-low tier's speed and only divides by 100 instead of 30), quicker than slow mining that does drop (stone pickaxe on deepslate, 9 s). **Copper is not buffed (owner).** The fix is **a mix of speed and a hit cue (owner)**. The design (`docs/reports/mining-nodrop-design-2026-11-29.md`) proposed a 30 s floor; the owner turned it down ("sometimes people need to get a block removed"), so the rule is **vanilla, tuned down**. Builder's choices are marked **(builder)**.
+Owner playtest: it wasn't clear which tool/block pairs just mine slowly and which never drop. A copper pickaxe on a gold block (vanilla: copper harvests like stone) took **3 s** and gave nothing (26.3 keeps a too-low tier's speed and only divides by 100 instead of 30), quicker than slow mining that does drop (stone pickaxe on deepslate, 9 s). **Copper is not buffed (owner).** The fix is **a mix of speed and a hit cue (owner)**. The design (`docs/research/mining-nodrop-design-2026-11-29.md`) proposed a 30 s floor; the owner turned it down ("sometimes people need to get a block removed"), so the rule is **vanilla, tuned down**. Builder's choices are marked **(builder)**.
 
 #### Speed (superseded the same day)
 
