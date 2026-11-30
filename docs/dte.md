@@ -23,16 +23,12 @@ A hook checks every `dte.py new` against this section before the leaf is made (`
 - `C`: one leaf per project for its direction. Subagents work at C or deeper (`python3 tools/dte.py brief C` heads their instructions; `DTE_RING=C`).
 - Deeper rings only for a project-direction call the owner wants preserved.
 
-## Editing leaves
-
-- **Unratified leaves may be edited freely** (owner, 2026-11-30): a leaf with an empty `ratified_by` can be reworded, corrected or repointed by an agent at its ring without asking, even when a person made it. Record a wording-only sweep with `python3 tools/dte.py editorial --by <you> --note "<what>"` (add `--authorized-by bubba8587` when the tool asks, for a human-made leaf).
-- A **ratified** leaf (`ratified_by` names the owner) changes only with the owner's go-ahead for that change.
-
 ## Everyday use
 
 - **Session start:** `python3 tools/dte.py outbox` and `python3 tools/dte.py inbox`; act on every item.
 - **Cite what you build:** the first line of a file is its `dte:` citation (`// dte:C7`, `<!-- dte:C1 -->`); `python3 tools/dte.py cite <file> <ID>`. A spec's `covers:` line cites every file it matches.
 - **Ask the tree:** `show <ID>`, `find <text>`, `trace <path>` (why does this file exist), `blast <ID>` (what does changing this touch).
+- **Fixing a leaf's wording or a stale path** needs no one's go-ahead: vendored `SPEC.md` R6 (a History line, or `dte editorial` for a sweep). Protection (R7) covers superseding, reverting, moving and re-parenting a human-held leaf.
 - **A leaf that turned out to be mechanics** becomes spec text: `python3 tools/dte.py to-spec <ID> specs/<file>.md --by <you>` (a human-held leaf also needs the owner's go-ahead).
 - **Finish:** `DTE_RING=B python3 tools/dte.py validate --as B` (subagents `--as C`) prints `OK`.
 

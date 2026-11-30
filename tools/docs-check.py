@@ -152,9 +152,7 @@ def main():
 	if n > CLAUDE_MD_MAX_LINES:
 		errors.append(f"CLAUDE.md: {n} lines, over its {CLAUDE_MD_MAX_LINES}-line budget: move detail to the doc it points at")
 
-	leaf_errors = [e for e in errors if e.startswith("decisions/")]
-	errors = [e for e in errors if not e.startswith("decisions/")]
-	warnings += [e + " (a leaf: a human-held one changes only with the owner's go-ahead, dte.py editorial --authorized-by)" for e in leaf_errors]
+	errors = [e + " (a leaf: fix the wording and log it, vendor/dte/SPEC.md R6)" if e.startswith("decisions/") else e for e in errors]
 	try:
 		for e in errors:
 			print("ERROR", e)
