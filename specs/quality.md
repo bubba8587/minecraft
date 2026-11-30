@@ -115,6 +115,7 @@ The owner never runs builds or tests; agents keep this loop fast unprompted (CLA
   - packs: `pack.py check`, `packload.py`, `packtest.py` (under a minute together).
 - **Release tags (`<project>/v*`) and manual runs (workflow_dispatch):** the mods job adds `-PmilestoneTests` (every server game test), and the client game test job runs every mod's client tests and the test world tour, on Xvfb with software Vulkan.
 - Client game tests run one game client at a time (`--no-parallel`): clients started together crashed the JVM on GitHub runners (SIGBUS while loading native libraries).
+- Gradle's settings plugins are resolved first by `tools/ci-gradle-resolve.sh`, retried up to 4 times: the plugin portal sometimes drops a request (4 red runs on 2026-11-30, all `foojay-resolver-convention ... not found`). The Gradle cache is written from `main` and `develop` (`cache-read-only` off there), so later runs don't download the wrapper and plugins again.
 - Pushes to a branch don't cancel each other's runs (only pull requests do), so every commit gets a real result.
 - Snapshot commits of unfinished agent work put the skip-CI marker in their message (CLAUDE.md, Style). Never put that marker text in any other commit message, even when describing it: GitHub skips CI for any commit whose message contains it.
 

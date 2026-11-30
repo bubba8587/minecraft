@@ -33,6 +33,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+      - name: Resolve Gradle plugins (retried)
+        run: bash tools/ci-gradle-resolve.sh
       - name: 16x/32x texture pairs (B16)
         run: python3 tools/texcheck.py
       - name: No new hand-rolled vanilla systems or stuck-able minds (specs/mob-behavior.md)
@@ -70,6 +73,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+      - name: Resolve Gradle plugins (retried)
+        run: bash tools/ci-gradle-resolve.sh
       # --no-parallel: one game client at a time. Clients started together crashed the JVM (SIGBUS while
       # loading native libraries) on GitHub runners.
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libvulkan1
@@ -148,6 +154,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+      - name: Resolve Gradle plugins (retried)
+        run: bash tools/ci-gradle-resolve.sh
       - name: Check the tag
         id: tag
         env:
