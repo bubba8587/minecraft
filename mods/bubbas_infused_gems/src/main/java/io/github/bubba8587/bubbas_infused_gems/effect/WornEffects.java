@@ -372,7 +372,7 @@ public final class WornEffects {
 		if (entity.getDeltaMovement().y > 0.0) {
 			return gravity;
 		}
-		double s = GemValues.value(entity, "slow_falling");
+		double s = GemValues.whole(entity, "slow_falling");
 		if (s <= 0.0) {
 			return gravity;
 		}
@@ -390,19 +390,20 @@ public final class WornEffects {
 		return s <= 0.0 ? 0.0 : min + (best - min) * Math.min(s / Balance.get().cap, 1.0);
 	}
 
-	/** Dolphin's Grace gem: the water slow-down s of the way to the effect's 0.96. */
+	/** Dolphin's Grace gem: the water slow-down s of the way to the effect's 0.96; the stronger of it and the potion. */
 	public static double waterDrag(LivingEntity entity, double slowDown) {
-		if (entity.hasEffect(MobEffects.DOLPHINS_GRACE)) {
+		double s = GemValues.whole(entity, "dolphins_grace");
+		if (s <= 0.0) {
 			return slowDown;
 		}
-		double s = GemValues.value(entity, "dolphins_grace");
 		double target = Balance.get().effect("dolphins_grace").wornNumber("drag_target", 0.96);
-		if (s <= 0.0 || slowDown >= target) {
-			return slowDown;
+		double gem = slowDown;
+		if (slowDown < target) {
+			double base = 1.0 / (1.0 - slowDown);
+			double gain = base + (1.0 / (1.0 - target) - base) * s;
+			gem = 1.0 - 1.0 / gain;
 		}
-		double base = 1.0 / (1.0 - slowDown);
-		double gain = base + (1.0 / (1.0 - target) - base) * s;
-		return 1.0 - 1.0 / gain;
+		return entity.hasEffect(MobEffects.DOLPHINS_GRACE) ? Math.max(gem, target) : gem;
 	}
 
 	/** Saturation gem's food points per second at strength s. */
@@ -451,7 +452,7 @@ public final class WornEffects {
 
 	/** Hero of the Village gem: the price cut beside vanilla's; the stronger applies. */
 	public static double heroModifier(Player player, double vanilla) {
-		double s = GemValues.value(player, "hero_of_the_village");
+		double s = GemValues.whole(player, "hero_of_the_village");
 		return s > 0.0 ? Math.max(vanilla, Balance.get().effect("hero_of_the_village").wornNumber("price_cut", 0.55) * s) : vanilla;
 	}
 }

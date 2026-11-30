@@ -77,12 +77,11 @@ Reports: `docs/research/audit-bugs-2026-11-29.md`, `docs/research/audit-repo-hyg
 Owner calls:
 - **Cartographer relic shreds:** really sold by 40-50 % of apprentice cartographers (about 30 % with Reworked Mobs), not 1 in 5. Keep and fix the page, or add a chance to the trade? (bugs report B9)
 - **Relic shreds in camp dungeon chests:** hall, hoard, tower and skull chests hold none; should they, and at what chance?
-- **Gems lost** in anvil combines and crafting-grid repairs; the Socketing Gems page says never. Hand them back, or change the page?
 - **"You" in player pages** (Totem of Seeking, Monster Camps, Creepers, Mining Curve) against the vault's "the player" rule: rewrite or leave?
 - **Store text:** World Tweaks' `MODRINTH.md` needs owner wording for Parasitic, deep-sea fortresses and golems; Extra Recipes' still says stone blasts to Quartz.
 
 Builder jobs:
-- Open bugs B2 (Growth beacon covers one side), B5, B6 and the B8 list, including woken strays turning vanilla in powder snow.
+- Open bugs B2 (Growth beacon covers one side) and the B8 list, including woken strays turning vanilla in powder snow.
 - Large Totem of the Beginning beacons mostly don't work (balance report 2).
 - Test fingerprint misses the other mod's code on `-Pwith*` runs (hygiene 6.1).
 - Trim the core suites (World Tweaks 18, Totems 19, Reworked Mobs 21) to one smoke test per mechanic.

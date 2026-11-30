@@ -77,6 +77,20 @@ public final class Sockets {
 		return out;
 	}
 
+	/** The gem items in the consumed items that the result doesn't carry on. */
+	public static List<ItemStack> leftOver(List<ItemStack> consumed, ItemStack result) {
+		List<Gem> carried = new java.util.ArrayList<>(list(result));
+		List<ItemStack> out = new java.util.ArrayList<>();
+		for (ItemStack stack : consumed) {
+			for (Gem gem : list(stack)) {
+				if (!carried.remove(gem)) {
+					out.add(GemEnchanting.finished(gem));
+				}
+			}
+		}
+		return out;
+	}
+
 	/** Gives the gems to the player. */
 	public static void give(Player player, List<ItemStack> gems) {
 		for (ItemStack gem : gems) {

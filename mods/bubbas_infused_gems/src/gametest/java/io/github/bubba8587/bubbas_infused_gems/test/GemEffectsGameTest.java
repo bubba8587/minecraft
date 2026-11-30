@@ -16,7 +16,7 @@ import io.github.bubba8587.bubbas_infused_gems.effect.GemTotals;
 import io.github.bubba8587.bubbas_infused_gems.effect.WornEffects;
 import io.github.bubba8587.bubbas_infused_gems.gem.Gem;
 import io.github.bubba8587.bubbas_infused_gems.registry.ModEffects;
-import io.github.bubba8587.bubbas_infused_gems.test.mixin.ArrowInvoker;
+import io.github.bubba8587.bubbas_infused_gems.test.mixin.AbstractArrowInvoker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -32,12 +32,20 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.arrow.SpectralArrow;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -125,14 +133,14 @@ public class GemEffectsGameTest {
 		check(helper, arrow.getColor() != -1, "gem arrow has no trail color");
 		ItemStack pickup = arrow.getPickupItemStackOrigin();
 		check(helper, pickup.is(Items.ARROW) && !pickup.has(DataComponents.POTION_CONTENTS), "pickup is not a plain arrow: " + pickup);
-		((ArrowInvoker) arrow).bubbas$hit(target);
+		((AbstractArrowInvoker) arrow).bubbas$land(new EntityHitResult(target));
 		check(helper, target.hasEffect(ModEffects.gem("poison")) && target.hasEffect(ModEffects.gem("slowness")), "arrow hit applied no gem effects");
 
 		// A real strong poison arrow beats the gem
 		Pig t2 = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 3));
 		Arrow strong = (Arrow) ((ArrowItem) Items.TIPPED_ARROW).createArrow(helper.getLevel(),
 				PotionContents.createItemStack(Items.TIPPED_ARROW, Potions.STRONG_POISON), shooter, bow);
-		((ArrowInvoker) strong).bubbas$hit(t2);
+		((AbstractArrowInvoker) strong).bubbas$land(new EntityHitResult(t2));
 		check(helper, t2.hasEffect(MobEffects.POISON) && !t2.hasEffect(ModEffects.gem("poison")), "strong tipped arrow vs gem: both or neither");
 		check(helper, t2.hasEffect(ModEffects.gem("slowness")), "the gem's other effect is lost");
 		check(helper, strong.getPickupItemStackOrigin().is(Items.TIPPED_ARROW), "tipped arrow came back plain");
@@ -140,11 +148,38 @@ public class GemEffectsGameTest {
 		Pig t3 = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 3));
 		Arrow weak = (Arrow) ((ArrowItem) Items.TIPPED_ARROW).createArrow(helper.getLevel(),
 				PotionContents.createItemStack(Items.TIPPED_ARROW, Potions.POISON), shooter, bow);
-		((ArrowInvoker) weak).bubbas$hit(t3);
+		((AbstractArrowInvoker) weak).bubbas$land(new EntityHitResult(t3));
 		check(helper, !t3.hasEffect(MobEffects.POISON) && t3.hasEffect(ModEffects.gem("poison")), "weak tipped arrow vs gem: both or neither");
 		for (LivingEntity e : List.of(shooter, target, t2, t3)) {
 			e.discard();
 		}
+		helper.succeed();
+	}
+
+	/** Every arrow item carries the gem hit: spectral arrows from a bow, and whatever a crossbow fires. */
+	@GameTest
+	public void everyArrowFromAGemWeaponCarriesTheHit(GameTestHelper helper) {
+		Zombie shooter = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
+		ItemStack bow = GemKit.socketed(Items.BOW, GemKit.gem("poison", 1.0));
+		AbstractArrow spectral = ((ArrowItem) Items.SPECTRAL_ARROW).createArrow(helper.getLevel(), new ItemStack(Items.SPECTRAL_ARROW), shooter, bow);
+		check(helper, spectral instanceof SpectralArrow && !((GemArrow) spectral).bubbas$gemHit().isEmpty(), "spectral arrow from a gem bow carries no gem hit");
+		Pig target = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 1));
+		((AbstractArrowInvoker) spectral).bubbas$land(new EntityHitResult(target));
+		check(helper, target.hasEffect(MobEffects.GLOWING) && target.hasEffect(ModEffects.gem("poison")), "spectral arrow hit: glowing and gem poison both, got "
+				+ target.getActiveEffects());
+		for (Item ammo : List.of(Items.SPECTRAL_ARROW, Items.ARROW)) {
+			ItemStack crossbow = GemKit.socketed(Items.CROSSBOW, GemKit.gem("poison", 1.0));
+			crossbow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(List.of(new ItemStack(ammo))));
+			shooter.setItemSlot(EquipmentSlot.MAINHAND, crossbow);
+			AABB around = new AABB(shooter.blockPosition()).inflate(4.0);
+			((CrossbowItem) Items.CROSSBOW).performShooting(helper.getLevel(), shooter, InteractionHand.MAIN_HAND, crossbow, 3.15F, 0.0F, null);
+			List<AbstractArrow> fired = helper.getLevel().getEntitiesOfClass(AbstractArrow.class, around, a -> a.getOwner() == shooter);
+			check(helper, fired.size() == 1, "crossbow fired " + fired.size() + " arrows of " + ammo);
+			check(helper, !((GemArrow) fired.getFirst()).bubbas$gemHit().isEmpty(), "crossbow-fired " + ammo + " carries no gem hit");
+			fired.getFirst().discard();
+		}
+		shooter.discard();
+		target.discard();
 		helper.succeed();
 	}
 

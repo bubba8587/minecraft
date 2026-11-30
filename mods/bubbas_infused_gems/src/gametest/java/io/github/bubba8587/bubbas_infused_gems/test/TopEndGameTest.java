@@ -77,6 +77,42 @@ public class TopEndGameTest {
 		helper.succeed();
 	}
 
+	/** A wearer the arrow couldn't hurt stays put: creative players and invulnerable mobs. */
+	@GameTest
+	public void perfectEnderNeverBlinksTheUnhurtable(GameTestHelper helper) {
+		ServerPlayer player = kit(helper, "ender");
+		check(helper, Math.abs(WornEffects.of(player).value("ender") - Balance.get().cap) < 1e-9, "not the perfect Ender set: " + WornEffects.of(player).value("ender"));
+		player.setGameMode(GameType.CREATIVE);
+		net.minecraft.world.entity.Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 3));
+		Gem perfect = GemKit.gem("ender", 1.0);
+		for (int i = 0; i < 4; i++) {
+			pig.setItemSlot(GemTotals.ARMOR[i], GemKit.socketed(BalanceGameTest.armor("netherite", PIECES[i]), perfect, perfect, perfect));
+		}
+		WornEffects.refresh(pig);
+		pig.setPermanentlyInvulnerable(true);
+		Zombie shooter = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 1, 1));
+		Arrow arrow = (Arrow) ((ArrowItem) Items.ARROW).createArrow(helper.getLevel(), new ItemStack(Items.ARROW), shooter, null);
+		for (net.minecraft.world.entity.LivingEntity wearer : java.util.List.<net.minecraft.world.entity.LivingEntity>of(player, pig)) {
+			Vec3 at = wearer.position();
+			for (int i = 0; i < 50; i++) {
+				wearer.hurtServer(helper.getLevel(), wearer.damageSources().arrow(arrow, shooter), 4.0F);
+				check(helper, wearer.position().equals(at), "a perfect Ender set blinked an unhurtable " + wearer.getType().getDescriptionId() + " away from an arrow");
+			}
+		}
+		pig.setPermanentlyInvulnerable(false);
+		player.setGameMode(GameType.SURVIVAL);
+		int blinked = 0;
+		for (net.minecraft.world.entity.LivingEntity wearer : java.util.List.<net.minecraft.world.entity.LivingEntity>of(player, pig)) {
+			Vec3 at = wearer.position();
+			wearer.hurtServer(helper.getLevel(), wearer.damageSources().arrow(arrow, shooter), 4.0F);
+			blinked += wearer.position().equals(at) ? 0 : 1;
+		}
+		check(helper, blinked >= 1, "the same wearers, hurtable again, never blinked: the check above proves nothing");
+		shooter.discard();
+		pig.discard();
+		helper.succeed();
+	}
+
 	private static boolean hidden(ItemStack stack) {
 		var eq = stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
 		return io.github.bubba8587.bubbas_infused_gems.effect.HiddenArmor.isHidden(stack) && eq != null

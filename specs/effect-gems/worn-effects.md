@@ -64,13 +64,13 @@ The model's early-game floors: weakest single gem 0.015, early kit band 0.08-0.3
 - **Harming (worn):** same hook, on attacks and falls.
 - **Healing and Infested:** after damage (`ServerLivingEntityEvents.AFTER_DAMAGE`). Infested calls vanilla's `onMobHurt` with chance s.
 - **Wind Charged, Weaving and Oozing at death:** `AFTER_DEATH`, vanilla's `onMobRemoved` with chance s, not on top of the real effect.
-- **Slow Falling and Levitation:** at `getEffectiveGravity`.
+- **Slow Falling and Levitation:** at `getEffectiveGravity`. Slow Falling keeps the lower of vanilla's gravity (0.01 with the potion) and the gems'.
 - **Levitation (owner, after playtest):** always rising, 0.16 blocks/s for any gem up to about 0.46 at the cap (`LEVITATION_MIN_RISE` 0.008, `LEVITATION_BEST_RISE` 0.0232 blocks/tick), about half of vanilla Levitation I's 0.9.
   - Below the rise speed the velocity goes straight to it: vanilla's 0.2-a-tick easing at these speeds stays under the 0.003 blocks/tick that `aiStep` rounds to 0, so it would barely move.
   - Above it (a jump) it eases down as vanilla does.
   - Worn Levitation doesn't negate falls: while falling, gravity is only x (1 - s/cap); the rise applies on the ground and once the fall has slowed.
   - Not in fluids or while gliding. Computed on the client for players, who move client-side. Tested on a server mob and a real client player in survival and creative.
-- **Dolphin's Grace:** at `travelInWater`'s drag.
+- **Dolphin's Grace:** at `travelInWater`'s drag. With gems worn, vanilla's own "potion: drag 0.96" line is skipped and the hook takes the stronger of the potion's 0.96 and the gems' drag.
 - **Saturation (owner):** restores food and saturation like the vanilla effect.
   - Food fills only up to round(6 + 14 r), with r = s / Saturation's cap (`SATURATION_FOOD_BASE`, `SATURATION_FOOD_SPAN`; `WornEffects.saturationFoodTarget`): a weak gem about 7, a mid build 13-14, only the perfect set 20. So only the perfect set feeds vanilla's fast regeneration and gives the vanilla effect's free food.
   - Saturation added scales by r too and stays at most the food level, as vanilla clamps it (`FoodData.eat(n, r)`, whole points as a per-player carry builds up).
@@ -107,7 +107,9 @@ Never added; the stronger applies, with no state of our own to go stale.
   - removed when vanilla is at least as strong.
   - f is the vanilla level as a fraction of the 1.0 level (the model's `level_one` and `worn_amplifier`). The vanilla effect keeps its own modifier, timer and icon. Modifiers are transient, so nothing survives a save or a respawn; the next refresh restores the right value.
   - They also top up above a gem effect from a hit, never adding to it.
-- **Worn hook gems** read the vanilla effect at call time (s - f, or for Resistance the combined reduction), so they need no updates.
+- **Worn hook gems** read the vanilla effect at call time, so they need no updates. Two kinds:
+  - where the hook adds the gem's part to what vanilla does (regeneration, hunger, the death procs), only the part above the vanilla level: s - f (`GemValues.worn`, `value`); Resistance uses the combined reduction;
+  - where vanilla's effect sets the result outright and the hook keeps the stronger of the two (Slow Falling's gravity, Dolphin's Grace's drag, Hero of the Village's price cut, Night Vision's and Conduit Power's brightness), the gems' whole strength against vanilla's result (`GemValues.whole`). Subtracting f there made a set past the potion (Slow Falling and Dolphin's Grace at 1.8) fall and swim at the potion's weaker speed once the potion was drunk. Test: `GemVsPotionGameTest.aGemStrongerThanThePotionKeepsWinningWithItOn`.
 - **Gem effects on a target (from hits) and vanilla effects:** `LivingEntity.addEffect` checks the other kind first. If the one already there is at least as strong, the new one is refused; otherwise the weaker one is removed.
 - A beneficial hit's potency never exceeds that effect's worn cap.
 - Tested (`GemVsPotionGameTest`): a stronger potion running out (the gem takes over the same tick), a weaker potion (its timer runs, the total is the gem's), clearing every effect as milk does, beacon and conduit ambient effects, golden and enchanted apple Absorption, totem Fire Resistance, a tipped arrow (splash potions and clouds end in the same `addEffect` call), save and reload, gear taken off mid-potion (death is simulated as gear off plus clearing effects), and no gem modifier left behind.

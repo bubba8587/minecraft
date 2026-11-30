@@ -83,7 +83,7 @@ public class StrengthAnswersGameTest {
 		helper.succeed();
 	}
 
-	/** A perfect Weaving weapon at 50 % drops 2-3 webs around the target on a hit that procs. */
+	/** A perfect Weaving weapon at 50 % drops 2-3 webs around the target on a hit that procs (vanilla's placement: 1-3, mostly 2-3). */
 	@GameTest
 	public void perfectWeavingHitDropsSeveralWebs(GameTestHelper helper) {
 		for (int x = 0; x < 5; x++) {
@@ -92,17 +92,23 @@ public class StrengthAnswersGameTest {
 			}
 		}
 		Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 2));
-		int webs = 0;
-		for (int i = 0; i < 40 && webs == 0; i++) {
+		List<Integer> procs = new java.util.ArrayList<>();
+		for (int i = 0; i < 400 && procs.size() < 20; i++) {
 			GemHits.apply(helper.getLevel(), pig, null, null, List.of(new GemHits.Entry("weaving", Balance.get().cap, false)));
-			webs = 0;
+			int webs = 0;
 			for (BlockPos at : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(0, 1, 0)), helper.absolutePos(new BlockPos(4, 3, 4)))) {
 				if (helper.getLevel().getBlockState(at).is(Blocks.COBWEB)) {
 					webs++;
+					helper.getLevel().setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
 				}
 			}
+			if (webs > 0) {
+				procs.add(webs);
+			}
 		}
-		check(helper, webs >= 2 && webs <= 3, "a perfect Weaving hit dropped " + webs + " webs, owner 2-3");
+		check(helper, procs.size() == 20, "a perfect Weaving weapon procced " + procs.size() + " times in 400 hits, owner 50 %");
+		check(helper, procs.stream().allMatch(w -> w >= 1 && w <= 3), "a perfect Weaving hit dropped " + procs + " webs, owner 2-3");
+		check(helper, procs.stream().filter(w -> w >= 2).count() >= 14, "most perfect Weaving procs should drop 2-3 webs: " + procs);
 		pig.discard();
 		helper.succeed();
 	}

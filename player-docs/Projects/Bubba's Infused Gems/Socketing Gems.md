@@ -36,6 +36,11 @@
 - Placing socketed gear in a grindstone gives the same item without its gems (and, as always with a grindstone, without its enchantments, if it had any).
 - Taking the result returns every gem to the player's inventory.
 
+### Anvil and crafting repairs
+
+- Combining two socketed items in an anvil keeps the first item's gems on the result; the gems of the item used up go back to the player's inventory.
+- Repairing two damaged socketed items in the crafting grid gives a new item without gems; both items' gems go back to the player's inventory. A crafter doing the same repair puts the gems out with the repaired item.
+
 ## Behavior
 
 *Main article: [[Gem Effects]]*

@@ -64,7 +64,12 @@ Both the bonus and the drawback pool are weighted by how hard the effect is to g
 - Base `#bubbas_infused_gems:socketable`: `socketable_armor` = the four vanilla armor tags; `socketable_weapons` = swords, axes, spears, mace, trident, bow, crossbow. Addition: the gem item.
 - Slot limits 3 / 2 come from the JSON. `#bubbas_infused_gems:not_socketable` (the turtle helmet, owner) has 0 slots, so the table gives no result.
 
-## Grindstone and breaking
+## Grindstone, combining and breaking
+
+No station destroys a gem: gear used up by a station hands its gems back.
 
 - `GrindstoneMenu.computeResult` strips `socketed_gems`; the result slot (`GrindstoneMenu$4`) gives back every gem from both inputs when taken.
+- **Anvil:** combining two items keeps the left item's gems on the result (vanilla copies it); taking the result gives the sacrificed right item's gems back to the player (`AnvilMenuMixin`, only when the right item is used up whole, not a repair material or a rename).
+- **Crafting grid** (`ResultSlotMixin`) **and crafter** (`CrafterBlockMixin`): the gems on consumed items that the crafted result doesn't carry (`Sockets.leftOver`, a gem-by-gem count; the recipe is re-assembled to see the result) go to the player, or come out of the crafter with its remaining items. Vanilla's repair recipe makes a fresh item, so both items' gems come back.
+- Shipped on the owner's default (2026-11-30: "hand them back like the grindstone does"), answering the open question of how gems are lost.
 - `LivingEntity.onEquippedItemBroken` drops the broken item's gems at its owner (players and mobs).

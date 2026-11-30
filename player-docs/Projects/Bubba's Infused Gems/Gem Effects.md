@@ -38,6 +38,7 @@ What else sets a gem's strength:
 
 - A gem and a potion (or beacon, or other source) of the same effect do not add up: the stronger one applies.
 - A Speed gem set worn while a Speed II potion is active does nothing extra; under a Speed I potion it only adds the part above Speed I.
+- A gem set stronger than the potion stays stronger with the potion on: the best Slow Falling set keeps falling slower than the potion, and the best Dolphin's Grace set keeps swimming faster.
 - The same goes for an effect a weapon gem puts on a target that already has the real effect.
 
 ### Undead
@@ -98,7 +99,7 @@ What else sets a gem's strength:
 | Weaving | Weaving potion | Walks through cobwebs faster; at the best build cobwebs don't hold the wearer at all: walking, sprinting, jumping and falling are as in open air | A chance to web the target in place with a real cobweb (only placed into empty space, never replacing a block) |
 | Oozing | Oozing potion | Bounces off landings like a slime block, and falls hurt less (not at all with the best build) | A kill splits off small slimes that belong to the wielder: they never attack anyone and drop nothing; at most 8 near the player at a time; they stay while the player is around, and slimes left behind dissolve when their area unloads |
 | Silence | Echo shard | The wearer's footsteps, swimming, landing and other movement make no vibrations (sculk sensors, wardens), some of the time with weak gems and always at the best build | Silences the target (pointless) |
-| Ender | Chorus fruit | A chance that a projectile about to hurt the wearer teleports them away instead (not harmless ones like snowballs, and never explosions), like chorus fruit; stronger gems teleport further, and the perfect set always tries, but a wearer boxed in with nowhere safe to go is hit. Other damage still hurts | Gives it to the target (pointless) |
+| Ender | Chorus fruit | A chance that a projectile about to hurt the wearer teleports them away instead (not harmless ones like snowballs, and never explosions), like chorus fruit; stronger gems teleport further, and the perfect set always tries, but a wearer boxed in with nowhere safe to go is hit. A wearer the projectile couldn't hurt anyway (in creative mode) stays put. Other damage still hurts | Gives it to the target (pointless) |
 | Breeze | Breeze rod | A chance to deflect incoming projectiles, like a breeze: the chance grows with strength (about half the time at half strength), and the perfect set deflects every time. Wind charges get through, as they do with a real breeze | Gives it to the target (pointless) |
 | Soulguard (needs [[Bubba's Reworked Mobs]]) | Potion of Soulguard | Full [[Soulguard]] from any Soulguard gem, however strong; the tooltip just says *+ Soulguard* | Gives the target Soulguard for a few seconds |
 
@@ -145,7 +146,7 @@ What else sets a gem's strength:
 
 ### Bows and crossbows
 
-- Bows and crossbows with gems turn every arrow they fire into a tipped arrow with the gems' effects.
+- Bows and crossbows with gems turn every arrow they fire into a tipped arrow with the gems' effects. Spectral arrows carry the gems too, on top of their glowing.
 - The arrow flies and trails like a tipped arrow, but picked up again it is a plain arrow.
 - An arrow in flight keeps its gems when the world is saved.
 - When a real tipped arrow of the same effect is fired, the stronger effect applies; they do not add up.

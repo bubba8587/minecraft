@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Night Vision gem: the lightmap's night-vision intensity is at least the gem's. */
+/** Night Vision gem: the lightmap's night-vision intensity is at least the whole gem's (the stronger applies). */
 @Mixin(LightmapRenderStateExtractor.class)
 public abstract class LightmapMixin {
 	@Inject(method = "extract", at = @At(value = "FIELD", opcode = org.objectweb.asm.Opcodes.PUTFIELD,
@@ -19,7 +19,7 @@ public abstract class LightmapMixin {
 	private void bubbas$gemNightVision(LightmapRenderState state, float partialTicks, CallbackInfo ci) {
 		var player = Minecraft.getInstance().player;
 		if (player != null) {
-			double s = GemValues.value(player, "night_vision");
+			double s = GemValues.whole(player, "night_vision");
 			if (s > 0.0) {
 				float intensity = (float) (s * Balance.get().effect("night_vision").wornNumber("intensity", 1.0));
 				state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, intensity);
@@ -29,7 +29,7 @@ public abstract class LightmapMixin {
 				float option = Minecraft.getInstance().options.darknessEffectScale().get().floatValue();
 				state.darknessEffectScale = (float) (0.45 * dark * option);
 			}
-			double conduit = GemValues.value(player, "conduit_power");
+			double conduit = GemValues.whole(player, "conduit_power");
 			float waterVision = player.getWaterVision();
 			if (conduit > 0.0 && waterVision > 0.0F) {
 				float sight = (float) (conduit * waterVision * Balance.get().effect("conduit_power").wornNumber("underwater_sight", 1.0));

@@ -96,6 +96,13 @@ public abstract class LivingEntityMixin implements GemEntity {
 		return WornEffects.gravity((LivingEntity) (Object) this, gravity);
 	}
 
+	/** Dolphin's Grace gems worn: the potion's drag is compared in waterDrag instead. */
+	@WrapOperation(method = "travelInWater", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/LivingEntity;hasEffect(Lnet/minecraft/core/Holder;)Z"))
+	private boolean bubbas$dolphinPotionCompared(LivingEntity self, Holder<MobEffect> effect, Operation<Boolean> original) {
+		return original.call(self, effect) && GemValues.whole(self, "dolphins_grace") <= 0.0;
+	}
+
 	@WrapOperation(method = "travelInWater", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;multiply(DDD)Lnet/minecraft/world/phys/Vec3;"))
 	private Vec3 bubbas$gemWaterDrag(Vec3 movement, double x, double y, double z, Operation<Vec3> original) {
 		LivingEntity self = (LivingEntity) (Object) this;

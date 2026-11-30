@@ -17,7 +17,7 @@ Builds the C4 effectGems direction: gems, each embodying a permanent effect, set
 
 ## Ruled out (owner)
 
-- **No gem combining or merging of any kind.** Gems are only made by brewing and enchanting, set by socketing, removed by the grindstone, and inverted at the brewing stand.
+- **No gem combining or merging of any kind.** Gems are only made by brewing and enchanting, set by socketing, removed by the grindstone (or handed back when an anvil or a repair uses up their gear), and inverted at the brewing stand.
 
 ## Prior art (checked with tools/prior-art.py)
 
@@ -43,7 +43,6 @@ Builds the C4 effectGems direction: gems, each embodying a permanent effect, set
 
 Owner decisions still pending (built as described in the parts until decided; parked items also in BACKLOG.md):
 
-- How gems are lost, beyond popping out of broken gear.
 - Healing gem's ceiling: 25 % of each survived hit at 0.90 (model question 6; the mod uses the model's value).
 - Per-weapon tuning for gems in bows, crossbows, tridents and maces (all count as diamond level now).
 - Drawback sizes (10 % each, under 20 % stacked): playtest.
