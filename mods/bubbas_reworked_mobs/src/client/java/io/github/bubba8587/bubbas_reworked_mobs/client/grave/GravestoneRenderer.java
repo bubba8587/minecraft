@@ -17,12 +17,8 @@ import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A gravestone's carved text: vanilla's sign text renderer ({@link AbstractSignRenderer}: colours, glow ink, the
- * outline, filtering) with the text placed on the stone's face instead of a sign's board. The stone itself is an
- * ordinary block model (models/block/gravestone_rot_*), as vanilla's signs are in 26.3.
- *
- * <p>Face geometry (block pixels, rotation 0): the stone's front is the south face at z = 10, its body from y 2 to 12
- * (a shoulder and crown step the top to 14), on a plinth. Text layout: {@link GraveTextLayout}.
+ * A gravestone's carved text: vanilla's sign text renderer, placed on the stone's face (specs/graveyards.md
+ * "Rendering").
  */
 public class GravestoneRenderer extends AbstractSignRenderer<StandingSignRenderState> {
 	/** Text offsets from the block's centre, just proud of the face. */

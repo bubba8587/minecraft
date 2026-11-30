@@ -39,8 +39,7 @@ public final class EndermanSpawning {
 	}
 
 	static boolean spawningAllowed(ServerLevel level) {
-		// Not spawn_mobs: its own rule stands in for it, so a world can keep vanilla's random spawns off and cairns on
-		// (the test world does; 2026-11-16). spawn_monsters and Peaceful still stop it.
+		// The cairn rule in place of spawn_mobs (specs/endermen/spawning.md "Rules").
 		return level.getGameRules().get(ModGameRules.CAIRN_ENDERMEN)
 				&& level.getGameRules().get(GameRules.SPAWN_MONSTERS) && level.getDifficulty() != Difficulty.PEACEFUL;
 	}
@@ -50,12 +49,7 @@ public final class EndermanSpawning {
 		return level.getEntitiesOfClass(Enderman.class, new AABB(site.origin()).inflate(EndermanTuning.SITE_RADIUS), Enderman::isAlive);
 	}
 
-	/**
-	 * A site's own endermen (its cap and snowball count these): the ones whose home it is (spawned there, or summoned as
-	 * its builders), plus homeless caretakers near it whose nearest site it is. Counting everything within SITE_RADIUS
-	 * made sites close together (the test world's row: 15 blocks apart) count each other's endermen, so all of them sat
-	 * at their cap and none spawned (2026-11-16 audit).
-	 */
+	/** A site's own endermen, for its cap and snowball (specs/endermen/spawning.md). */
 	public static List<Enderman> ownEndermen(ServerLevel level, CairnSite site) {
 		return endermenAt(level, site).stream().filter(e -> belongsTo(level, e, site)).toList();
 	}
@@ -114,10 +108,7 @@ public final class EndermanSpawning {
 			if (holes && present < cap(complete, growth) + EndermanTuning.HOLE_EXTRA) {
 				fillerOnly = true;
 			} else {
-				// At the cap, an unfinished cairn still calls one builder when all its endermen are builders whose blocks wait
-				// (the blocks under them are missing) and the block that could go in next is carried by nobody (its holder
-				// died or despawned): otherwise the build stalls for good. Once that builder is there it can work, so at
-				// most one extra.
+				// At the cap: one builder for a stalled cairn (specs/endermen/spawning.md "At the cap").
 				if (complete || own.stream().anyMatch(e -> e.getCarriedBlock() == null || site.spotFor(level, e.getCarriedBlock()) != null)) {
 					return null;
 				}
@@ -139,8 +130,7 @@ public final class EndermanSpawning {
 		for (int i = 0; i < EndermanTuning.SPAWN_TRIES; i++) {
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			double distance = Mth.lerp(random.nextDouble(), minDistance, maxDistance);
-			// From the centre of the origin block: from its corner the ring sat half a block off toward -x/-z and a
-			// spawn could land 8+ blocks out (bug found by the flaky spawn test, 2026-11-16).
+			// From the centre of the origin block.
 			int x = Mth.floor(site.origin().getX() + 0.5 + Math.cos(angle) * distance);
 			int z = Mth.floor(site.origin().getZ() + 0.5 + Math.sin(angle) * distance);
 			if (!level.hasChunk(x >> 4, z >> 4)) {

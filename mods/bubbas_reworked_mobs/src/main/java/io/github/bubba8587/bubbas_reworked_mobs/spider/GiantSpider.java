@@ -53,12 +53,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A giant spider of the old-growth taiga (specs/spiders/giants.md). Vanilla's spider model and texture at vanilla's
- * {@code scale} attribute ({@link SpiderTuning#GIANT_SCALE}). Its mind ({@link Task}, a {@link Phases}): roaming its
- * forest; snatching an animal, hauling it to a perch, climbing up and cocooning it; waiting, coming down, prowling and
- * fighting near the cocoon; walking back, climbing up again and feeding. The player-action table is in the spec.
- */
+/** A giant spider of the old-growth taiga and its mind (specs/spiders/giants.md). */
 public class GiantSpider extends Spider implements Gripper {
 	public enum Task {
 		/** Roaming its forest: vanilla targets, melee and stroll; spins webs; by day it rests in its web (WebSettleGoal). */
@@ -386,10 +381,7 @@ public class GiantSpider extends Spider implements Gripper {
 		return groundTop(level(), from);
 	}
 
-	/**
-	 * The top of the first solid block under {@code from} (past air, leaves and trunks): its collision shape's top, so a slab
-	 * reads half a block lower than a full block. {@code from}'s own y if there's none within {@link SpiderTuning#GROUND_SEARCH_DEPTH}.
-	 */
+	/** The collision top of the first solid block under {@code from}, or {@code from}'s own y if none within reach. */
 	public static double groundTop(Level level, BlockPos from) {
 		BlockPos.MutableBlockPos pos = from.mutable();
 		int lowest = Math.max(level.getMinY(), from.getY() - SpiderTuning.GROUND_SEARCH_DEPTH);
@@ -1046,8 +1038,8 @@ public class GiantSpider extends Spider implements Gripper {
 	// --- larders and spinning ------------------------------------------------------------------------------
 
 	/**
-	 * Where it takes a catch: the centre of its own nearest web, else a perch beside the nearest trunk, an underside
-	 * first, else a spot on the trunk 4-7 up; not one it couldn't reach lately. Sets {@link #perchUnder} and {@link #trunkSide}.
+	 * Where it takes a catch: its nearest web, else a perch by the nearest trunk. Sets {@link #perchUnder} and {@link
+	 * #trunkSide}.
 	 */
 	private @Nullable BlockPos findLarder(ServerLevel level) {
 		long now = level.getGameTime();
@@ -1126,11 +1118,7 @@ public class GiantSpider extends Spider implements Gripper {
 		return h >= minHeight;
 	}
 
-	/**
-	 * Spins a web between two nearby trunks at canopy height. With a territory, only inside it, up to TERRITORY_WEBS,
-	 * spaced apart; without one, only on unclaimed land (the area cap), and its first free web claims one. Returns its
-	 * strand count, 0 if none (tests).
-	 */
+	/** Spins a web between two nearby trunks (specs/spiders/territories.md); returns its strand count, 0 if none. */
 	public int spin(ServerLevel level) {
 		SpiderTerritories.Territory mine = SpiderTerritories.of(level, getUUID());
 		if (mine != null) {

@@ -34,19 +34,7 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A silk cocoon (specs/spiders/cocoons.md "Cocoons", owner 2026-11-22): a spider's victim, wrapped and hanging from a thread
- * under the nest or the giant's perch. The victim rides it, so it can't move (B18: players and livestock alike).
- * <ul>
- * <li>Wrapping poisons it; vanilla Poison never takes the last half heart, so the cocoon alone never kills. The spider
- * that wrapped it comes back later to feed (its bites can kill).</li>
- * <li>Breaking free: every hit on the cocoon weakens the silk, from inside (the victim's own swings) or from outside
- * (anyone's). Swords and shears cut far faster than a fist ({@link SpiderTuning#COCOON_CUT_HAND} and friends); using
- * shears on it from outside cuts a big strip at once. At 0 the victim drops out alive.</li>
- * <li>Cocooned livestock cry out loudly and often.</li>
- * </ul>
- * Drawn on the client as pixel-art silk wound round the victim (client/spider/SilkCocoonRenderer).
- */
+/** A silk cocoon holding a spider's victim (specs/spiders/cocoons.md). */
 public class SilkCocoon extends Entity implements Gripper {
 	/** Where its thread is tied (the nest ceiling, or the spider's perch). */
 	private static final EntityDataAccessor<Vector3fc> DATA_ANCHOR = SynchedEntityData.defineId(SilkCocoon.class, EntityDataSerializers.VECTOR3);
@@ -85,9 +73,8 @@ public class SilkCocoon extends Entity implements Gripper {
 	}
 
 	/**
-	 * The cocoon's shape for a victim (owner, 2026-11-22): animals (four-legged, and birds) are slung lengthwise in a
-	 * horizontal cocoon; upright bodies (players, villagers, zombies) hang head down in a vertical one. Anything wider
-	 * than it is tall counts as an animal too. Worked out from the victim alone, so both sides agree.
+	 * Whether the victim gets a horizontal cocoon, from the victim alone (specs/spiders/cocoons.md "Two cocoon
+	 * shapes").
 	 */
 	public static boolean horizontal(Entity victim) {
 		return victim instanceof Animal || victim.getBbWidth() > victim.getBbHeight();

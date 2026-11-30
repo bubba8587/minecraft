@@ -5,11 +5,7 @@ import java.util.function.BooleanSupplier;
 
 import net.minecraft.world.entity.ai.goal.Goal;
 
-/**
- * One of vanilla's drowned goals the lurker doesn't use (trident throwing, melee chasing, beach walks, targeting),
- * kept for drowned that stay vanilla (spawners and trial spawners, owner 2026-11-16): it runs only while
- * {@code vanilla} says so, and is then exactly the wrapped goal.
- */
+/** A vanilla drowned goal that runs only on a drowned that stays vanilla. */
 public final class VanillaOnlyGoal extends Goal {
 	private final Goal goal;
 	private final BooleanSupplier vanilla;

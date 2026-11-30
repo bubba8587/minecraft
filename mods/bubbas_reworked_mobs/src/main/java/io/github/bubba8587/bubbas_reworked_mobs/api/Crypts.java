@@ -23,11 +23,8 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The small public hook other mods use to add to Reworked Mobs' crypts, and to place this mod's sleepers and loot
- * displays in their own structures. Bubba's Totems & Artifacts uses it for its relic vaults, only when this mod is
- * installed. Nothing here depends on that mod.
- *
- * <p>Stable: keep these signatures; add, don't change.
+ * Public hook for other mods' crypt attachments, sleepers and loot displays (specs/graveyards.md). Stable: add, don't
+ * change.
  */
 public final class Crypts {
 	/** Something built beside a noble crypt, behind its far wall. */

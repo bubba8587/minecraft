@@ -40,20 +40,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
-/**
- * One crypt yard and the crypt under it, built in code (specs/graveyards.md). Everything is decided by the piece's
- * own seed, never by the chunk being generated, so every chunk the yard spans builds its own part of the same yard.
- * Each column follows the ground as generated there (the top solid block), so yards drape over gentle slopes.
- *
- * <p>Layout (x across, z from the gate at the south fence to the north): an iron bar fence with stone brick posts at
- * the corners and either side of a 3-wide gate, soul lanterns on the gate posts; a coarse-dirt path from the gate
- * north; rows of graves either side (a gravestone at the north end, a coarse dirt or podzol plot, a sleeper one block
- * under it, sometimes loot buried in the plot); stairs down at the north end into a family vault (stone brick, sleepers
- * in wall niches, candles, a soul lantern, a chest with its own loot table) under the ground north of the yard.
- *
- * <p>This first build has one state of breakdown, overgrown: some fence bars missing, some stones turned askew or
- * fallen, grass and moss through the path, weeds on the plots.
- */
+/** One crypt yard and its crypt, built in code from the piece's own seed (specs/graveyards.md). */
 public class CryptYardPiece extends StructurePiece {
 	private final long seed;
 	/** South-west corner of the yard, at ground height (the top solid block). */
@@ -61,7 +48,7 @@ public class CryptYardPiece extends StructurePiece {
 	private final int width;
 	private final int depth;
 	private final boolean crypt;
-	/** The yard's own trees, picked from its biome (owner, 2026-11-22: trees and plants in yards, placed on purpose). */
+	/** The yard's own trees, picked from its biome. */
 	private final YardTrees trees;
 	/** Its state of breakdown (owner: kept, overgrown, sunken, collapsed, nearly gone). */
 	private final YardKinds.State state;
@@ -387,8 +374,7 @@ public class CryptYardPiece extends StructurePiece {
 				continue; // broken off: one high, no lantern
 			}
 			b.put(x, g + 2, z, brick);
-			// One soul lantern in the whole yard (owner, 2026-11-22), on one gate post (which one is the seed's); none
-			// left in a yard that's nearly gone.
+			// The yard's one soul lantern, on a gate post.
 			if (z == minZ() && x == gate + lanternSide && state != YardKinds.State.NEARLY_GONE) {
 				b.put(x, g + 3, z, Blocks.SOUL_LANTERN.defaultBlockState());
 			}
@@ -477,11 +463,7 @@ public class CryptYardPiece extends StructurePiece {
 		}
 	}
 
-	/**
-	 * A yard tree at ({@code x}, {@code z}): an old tree of the yard's wood, built in code so every chunk builds the same
-	 * one (a vanilla tree feature can't be clipped to the chunk being generated). Its height is reckoned from the yard's
-	 * ground height; in the trunk's own chunk the trunk reaches down to the real ground.
-	 */
+	/** A yard tree at ({@code x}, {@code z}), code-built so every chunk builds the same one. */
 	private void tree(Build b, int x, int z, RandomSource random) {
 		BlockState log = trees.log();
 		BlockState leaves = trees.leaves();
@@ -513,11 +495,8 @@ public class CryptYardPiece extends StructurePiece {
 	}
 
 	/**
-	 * One grave, all on one level (owner, 2026-11-22: the sleeper lies under both plot blocks, so they share a y): the
-	 * stone at {@code head} facing north over its plot (the two blocks north of it), the sleeper one block under the
-	 * plot. The level is the ground of the plot's first block; soil is filled under all three and the space above
-	 * cleared. Plots are coarse or rooted dirt, which grass doesn't spread onto (owner). A grave that would cross a
-	 * chunk border is left out (its level must be read from one column, which only one chunk can see).
+	 * One grave: the stone at {@code head} over its plot, the sleeper under the plot, all on one level
+	 * (specs/graveyards.md).
 	 */
 	private void grave(Build b, RandomSource random, int x, int head) {
 		boolean straddles = (head - 2) >> 4 != head >> 4;
@@ -554,8 +533,7 @@ public class CryptYardPiece extends StructurePiece {
 			b.put(x, py + 1, head, ModBlocks.GRAVESTONE.defaultBlockState().setValue(StandingSignBlock.ROTATION, (8 + rotation) % 16));
 			b.text(x, py + 1, head, text);
 		}
-		// The plot: two blocks of coarse or rooted dirt, some with weeds or a flower left on them. A yard nearly gone has
-		// grassed its plots over; a sunken grave has settled a block (a hollow); a collapsed yard has open graves.
+		// The plot, by the yard's state.
 		boolean open = openRoll < state.openGraves;
 		int sleeperY = state == YardKinds.State.SUNKEN ? py - 2 : py - 1;
 		for (int z = head - 2; z <= head - 1; z++) {
@@ -583,7 +561,7 @@ public class CryptYardPiece extends StructurePiece {
 		}
 		// The sleeper, under the plot, lying with its head at the stone.
 		if (sleeper) {
-			// The resting dead (owner, 2026-11-22): a yard grave holds a skeleton that never wakes, often in dyed leather.
+			// The resting dead.
 			b.resting(x, sleeperY, head - 1, climate.resting(), plot);
 		}
 		// Something buried with them, showing in the plot's far end.
@@ -607,9 +585,7 @@ public class CryptYardPiece extends StructurePiece {
 		int g = origin.getY();
 		int floor = g - GraveTuning.CRYPT_DEPTH + 1;
 		BlockState brick = Blocks.STONE_BRICKS.defaultBlockState();
-		// Stairs going south, away from the gate, one block down per step: step i is a stair block at y = g - i (the first replaces the
-		// ground), with three blocks of headroom, a brick floor under it, brick side walls, and a brick roof once the
-		// headroom is below ground. The last step is at the vault's floor height; the landing after it is the doorway.
+		// Stairs going south down to the vault's floor; the landing after the last step is the doorway.
 		int steps = g - floor;
 		for (int i = 0; i <= steps; i++) {
 			int z = top + i;
@@ -719,8 +695,7 @@ public class CryptYardPiece extends StructurePiece {
 				}
 			}
 		}
-		// The far end: a low altar with candles and the family's chest. Candlelight only (owner, 2026-11-22: crypts
-		// shouldn't be well lit): the altar's candles are lit, a few more stand along the walls, most of them out.
+		// The far end: the altar, the family's chest, candles.
 		b.put(gate, floor, end, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
 		b.put(gate, floor + 1, end, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));
 		b.put(gate - 1, floor, end, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
@@ -742,11 +717,7 @@ public class CryptYardPiece extends StructurePiece {
 		}
 	}
 
-	/**
-	 * The pauper's ossuary: a cramped tunnel dug through the ground, three wide and three high, walled in cobblestone
-	 * and packed dirt with bone blocks set in, lined both sides with niches nearly every block, nearly all holding a
-	 * sleeper with little or nothing on them. A candle or two, most out; one chest of poor things at the end.
-	 */
+	/** The pauper's ossuary (specs/graveyards.md). */
 	private void pauper(Build b, RandomSource random, int gate, int floor, int start) {
 		int end = start + PAUPER_LENGTH - 1;
 		for (int z = start - 1; z <= end + 1; z++) {
@@ -803,11 +774,7 @@ public class CryptYardPiece extends StructurePiece {
 				: r < 0.85F ? Blocks.COARSE_DIRT.defaultBlockState() : r < 0.95F ? Blocks.BONE_BLOCK.defaultBlockState() : Blocks.MOSSY_COBBLESTONE.defaultBlockState();
 	}
 
-	/**
-	 * The noble crypt, in polished and chiseled stone: an entry hall, then a pillared chamber with a sarcophagus in the
-	 * middle (an armoured sleeper under a stone lid) and the family's two chests at the far wall, and from the chamber's
-	 * middle a side hall each way lined with niches of armoured sleepers. Candles only.
-	 */
+	/** The noble crypt (specs/graveyards.md). */
 	private void noble(Build b, RandomSource random, int gate, int floor, int start) {
 		int chamber = start + NOBLE_ENTRY;
 		int end = chamber + NOBLE_CHAMBER - 1;

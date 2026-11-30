@@ -18,12 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The comparisons behind the jobs (specs/endermen/how-its-built.md, E1): which real block doesn't belong, and where a
- * carried block should go. Each search visits every column within NEAR_RADIUS nearest first, then a few random columns
- * farther out; each column is a handful of block reads (about one for untouched ground). Spots an enderman gave up on
- * ({@code skip}) are passed over.
- */
+/** Which block doesn't belong and where a carried block goes (specs/endermen/how-its-built.md "Jobs"). */
 public final class EndermanWork {
 	/** What to do at a spot. */
 	public enum Kind {
@@ -105,9 +100,7 @@ public final class EndermanWork {
 		}
 		CairnSite site = CairnSites.covering(level, pos);
 		if (site != null && site.at(pos) != null) {
-			// Part of the cairn's design: leave it if it is the designed block (its offerings are natural blocks endermen
-			// can carry: they used to take a finished cairn's own offerings, so it never stayed complete and lost its
-			// vigil; audit 2026-11-16). Something else in the way (grass where its footing goes, a player's block): clear it.
+			// Inside a cairn's design: leave the designed block, clear anything else (specs/endermen/spawning.md).
 			if (TerrainKinds.matches(real, site.at(pos))) {
 				return null;
 			}

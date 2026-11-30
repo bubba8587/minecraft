@@ -13,10 +13,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Camp members' posts (specs/monster-camps/dungeons.md "Camps become mini dungeons"): a member is posted to the surface or to
- * one floor. Its walk area is its room, everything below and the tunnels between (surface members: the clearing and
- * every floor). A floor guard's or leader's sight area is everything within the chase leash of its walk area. The mob's
- * vanilla home answers with these areas (mixin/CampMemberMixin).
+ * Camp members' posts: walk and sight areas, answered through the mob's vanilla home (specs/monster-camps/dungeons.md).
  */
 public final class CampPosts {
 	private CampPosts() {

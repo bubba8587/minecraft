@@ -13,12 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
-/**
- * {@code /bubbas_reworked_mobs graveyard place [crypt|nocrypt] [seed]} (ops): builds a crypt yard with its gate at your
- * feet, the yard running south from it, straight into the world (for previews, the test world and tests). Built like worldgen builds
- * it, chunk by chunk, but not saved as a structure start: /locate doesn't find it, and caretaker endermen treat it as
- * ordinary blocks (worldgen's yards are structures they leave alone).
- */
+/** {@code /bubbas_reworked_mobs graveyard place} (ops; specs/graveyards.md "Commands"). */
 public final class GraveyardCommand {
 	private GraveyardCommand() {
 	}

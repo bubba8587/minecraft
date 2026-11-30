@@ -36,9 +36,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * v0 sleeper renderer: draws the whole sleeper with the vanilla mob model and texture (placeholder art), posed by
- * {@link SleeperPoses}, with armor and held items through vanilla's own layers. The planned hybrid moves the body
- * into a baked block model and keeps only gear here (specs/undead/sleeper-blocks.md "Rendering").
+ * Sleeper renderer: the vanilla mob model posed by {@link SleeperPoses}, with gear (specs/undead/sleeper-blocks.md
+ * "Rendering").
  */
 public class SleeperRenderer implements BlockEntityRenderer<SleeperBlockEntity, SleeperRenderState> {
 	private final Map<UndeadVariant, PosedHumanoid<?, ?>> variants = new EnumMap<>(UndeadVariant.class);

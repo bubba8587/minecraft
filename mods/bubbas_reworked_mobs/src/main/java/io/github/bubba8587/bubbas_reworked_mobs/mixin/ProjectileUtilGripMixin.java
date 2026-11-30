@@ -12,11 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.function.Predicate;
 
-/**
- * A grabbed victim rides the drowned, and vanilla's crosshair pick skips your own vehicle. Someone a drowned holds
- * must be able to hit it (the grip-break meter), so a drowned is never "the same vehicle" for the pick. Used by the
- * client's crosshair (LocalPlayer) and the debug renderer only.
- */
+/** A gripping mob is never "your own vehicle" to the crosshair pick (specs/drowned.md "Why the victim rides"). */
 @Mixin(net.minecraft.world.entity.projectile.ProjectileUtil.class)
 abstract class ProjectileUtilGripMixin {
 	@WrapOperation(method = "getEntityHitResult(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;D)Lnet/minecraft/world/phys/EntityHitResult;",

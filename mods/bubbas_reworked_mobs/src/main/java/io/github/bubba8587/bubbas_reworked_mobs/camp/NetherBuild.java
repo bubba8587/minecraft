@@ -9,9 +9,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
- * A clipped build under a ceiling (Nether outposts, specs/monster-camps/nether-outposts.md "Nether outposts"): the ground of a column is
- * the surface nearest the outpost's own height (at or below it first), not the top of the world, and a column whose
- * surface there is lava has none.
+ * A clipped build under a ceiling: each column's ground is the surface nearest the outpost's height
+ * (specs/monster-camps/nether-outposts.md).
  */
 public class NetherBuild extends ClippedBuild {
 	/** How far below and above the outpost's height a column's ground is looked for. */

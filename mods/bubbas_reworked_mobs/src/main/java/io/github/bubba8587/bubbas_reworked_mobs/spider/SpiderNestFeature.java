@@ -17,13 +17,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Cave spider nests (specs/spiders/nests.md "Cave nests"): cobwebs only, clinging to the ceiling at the top of a
- * tall cave room, with a few sleepers hanging in them and a {@link SpiderNest} brain at the centre. Placed once per
- * chunk (placement list empty, so the origin is the chunk's corner), rolling {@link SpiderTuning#NEST_CHUNK_CHANCE};
- * then a few random columns are searched top-down for a ceiling with a long open drop under it and open air around it.
- * B15: nothing new as blocks, only vanilla cobwebs.
- */
+/** Cave spider nests (specs/spiders/nests.md "How it's built"). */
 public record SpiderNestFeature() implements Feature {
 	public static final MapCodec<SpiderNestFeature> CODEC = MapCodec.unit(SpiderNestFeature::new);
 

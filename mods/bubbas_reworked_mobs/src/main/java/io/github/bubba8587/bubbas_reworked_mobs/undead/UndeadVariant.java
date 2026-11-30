@@ -19,11 +19,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
 
-/**
- * The undead variant table. Every variant gets a sleeper block + item ({@code <name>_sleeper}) and a woken
- * entity type ({@code woken_<name>}); adding stray, husk, drowned... is one entry here plus one in the client
- * table ({@code SleeperRenderer}) and the lang/texture lists in datagen.
- */
+/** The undead variant table (specs/undead/sleeper-blocks.md "Code layout"). */
 public enum UndeadVariant {
 	SKELETON("skeleton", List.of(SleeperPose.SITTING, SleeperPose.LYING, SleeperPose.PRONE), SoundType.BONE_BLOCK, MapColor.QUARTZ, Items.BONE,
 			() -> EntityType.Builder.of(WokenSkeleton::new, MobCategory.MONSTER).sized(0.6F, 1.99F).eyeHeight(1.74F).ridingOffset(-0.7F)

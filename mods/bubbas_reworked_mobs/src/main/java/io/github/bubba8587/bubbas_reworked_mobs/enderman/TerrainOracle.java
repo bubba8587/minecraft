@@ -43,14 +43,8 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Natural terrain as first generated, worked out again from the seed (specs/endermen/how-its-built.md, "The target world"). Never
- * stored in the world: a chunk's terrain is regenerated on demand off the main thread by running the world's own
- * noise generator (fill, surface rules, carvers: {@link NoiseBasedChunkGenerator#buildTerrain}) into a scratch chunk,
- * and kept in a small per-level cache. Features (trees, ores, flowers, lakes) and structures are not reproduced, which
- * is why the enderman rules only revert terrain materials and leave every structure's bounding box alone.
- *
- * <p>Superflat worlds use their layer column; other generators have no target (endermen leave terrain alone there).
- * Main thread only, except the work handed to {@link #WORKER}.
+ * Natural terrain as first generated, regenerated from the seed off the main thread (specs/endermen/how-its-built.md
+ * "The target world").
  */
 public final class TerrainOracle {
 	/** One regenerated chunk: what was there at generation, its top solid block per column, and structure boxes. */

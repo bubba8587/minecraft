@@ -19,10 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 
-/**
- * Creeper skins: picked once where a creeper first appears, saved and synced to clients. Underground in a dimension
- * with a sky (no open sky above it, leaves aside): stone or deepslate by the ground it stands on; elsewhere the biome's skin.
- */
+/** Creeper skins, picked where a creeper first appears, saved and synced (specs/creepers/biome-skins.md). */
 public final class CreeperSkins {
 	/** Biome tag folder: data/<ns>/tags/worldgen/biome/creeper_skin/<skin>.json. */
 	public static final String TAG_PREFIX = "creeper_skin/";

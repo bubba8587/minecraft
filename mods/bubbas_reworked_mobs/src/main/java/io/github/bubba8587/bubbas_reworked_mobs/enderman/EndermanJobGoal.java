@@ -508,9 +508,8 @@ public final class EndermanJobGoal extends Goal {
 	}
 
 	/**
-	 * Its place in the ring around a complete cairn: VIGIL_GAP outside the footprint, at an angle fixed by its id (so
-	 * the ring spreads out and each keeps its place), on the ground there. Also sets what it stares at (the cairn's
-	 * middle). Null when no standable spot is found near that angle.
+	 * Its place in the vigil ring round a complete cairn, or null; also sets what it stares at
+	 * (specs/endermen/vigil-and-hostility.md).
 	 */
 	private @Nullable BlockPos vigilPlace(ServerLevel level, CairnSite site) {
 		double radius = site.radius() + EndermanTuning.VIGIL_GAP + 0.5;

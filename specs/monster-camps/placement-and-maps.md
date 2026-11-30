@@ -5,7 +5,7 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 
 **Owner's aim:** not crazy frequent, but frequent enough to replace natural spawns for grinding mobs. Natural surface spawning is cut to 15 %, so re-armable camps are where players farm skeletons and zombies. A player should usually find a camp of each type within a reasonable walk.
 
-**Structure set `monster_camps`:** random spread, **spacing 12 chunks, separation 4** (owner, 2026-11-24: between the first 10/3 and the "two bumps down" 14/5; about 4.5 camps per km²), kept **4 chunks clear of villages** (vanilla outposts do the same). A camp needs fairly flat ground (a rise of at most 6 across it, `MAX_SLOPE`), a dry centre, and its biome at the centre and four corners, so only about 15 % of tries make a camp.
+**Structure set `monster_camps`:** random spread, **spacing 12 chunks, separation 4** (owner, 2026-11-24: between the first 10/3 and the "two bumps down" 14/5; about 4.5 camps per km²), kept **4 chunks clear of villages** (vanilla outposts do the same). A camp needs fairly flat ground (a rise of at most 6 across it, `MAX_SLOPE`), a dry centre (bogged camps may have up to 2 wet corners, the others none), and its biome at the centre and four corners, so only about 15 % of tries make a camp.
 
 **Biomes** (`has_structure/monster_camp`, 33 land biomes): plains, forests, taigas, snowy biomes, savannas, desert, badlands, swamp, mangrove, windswept hills and forest, sparse jungle, cherry grove, and highlands (windswept gravelly hills and savanna, snowy slopes, stony, jagged and frozen peaks, stony shore). No oceans, rivers, beaches, mushroom fields, deep dark or pale garden. Rough highland ground is still skipped by the slope rule; levelling it is open.
 

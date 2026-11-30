@@ -20,12 +20,7 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A camp patrol on the move (specs/monster-camps/patrols.md "Camp patrols"): vanilla's
- * {@code PatrollingMonster.LongDistancePatrolGoal} for our mobs. The leader walks toward its patrol target in steps,
- * hands each step to the members round it, and picks a new target on arrival. A member whose step fails waits
- * (STUCK); one with no companion near stops for a while (ALONE) and then looks for its patrol again.
- */
+/** A camp patrol on the move, vanilla's long-distance patrol logic for our mobs (specs/monster-camps/patrols.md). */
 public final class CampPatrolGoal extends Goal {
 	public enum State {
 		PATROLLING, STUCK, ALONE

@@ -10,11 +10,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A camp's shade (owner, 2026-11-22: guaranteed shade spots and an underground room its mobs can go in; they burn
- * otherwise). Taking cover is vanilla's own behaviour (skeletons' sun goals, given to camp zombies too:
- * mixin/CampMemberMixin); this only answers where the shade is, so a roster that appears by day appears in it.
- */
+/** Where a camp's shade is (specs/monster-camps/shade.md). */
 public final class CampShade {
 	private CampShade() {
 	}
@@ -24,10 +20,7 @@ public final class CampShade {
 		return level.isBrightOutside() && level.environmentAttributes().getValue(EnvironmentAttributes.MONSTERS_BURN, pos);
 	}
 
-	/**
-	 * Where a mob can stand at this shade spot: the nearest height (the given one first, then up and down to 4 away)
-	 * with something to stand on, three free blocks (a leader is taller) and a roof somewhere over it; null if none.
-	 */
+	/** The standable, roofed height at this shade spot with three blocks of headroom, or null. */
 	public static @Nullable BlockPos resolve(ServerLevel level, BlockPos spot) {
 		if (!level.isLoaded(spot)) {
 			return null;

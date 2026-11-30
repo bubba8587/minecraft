@@ -52,18 +52,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Ancient Fabricators at work (specs/mob-factory/README.md). A site runs while a player is within
- * {@link FabricatorTuning#ACTIVE_RANGE} of its pad. Each count: the dripper drops its mob onto the pad,
- * deactivated; the eight timer lamps light one by one ({@link FabricatorTuning#STEP_TICKS} each) while portal
- * particles over the pad thicken (they run with nothing on it too); with all eight lit, whatever stands on the pad
- * gets a little Levitation, then it fires: a deactivated mob goes to a dark surface spot above and around (and wakes
- * there), a player or any other living thing rides it up to the surface. Redstone into the pad's lodestone stops the
- * teleporter (powered = stopped, like a hopper): the lamps go dark and mobs pile up on the deck (up to
- * {@link FabricatorTuning#PILE_CAP}). Breaking the hidden spawner stops it all for good (mobs on the deck wake there).
- * The Warden stands passive (no AI) in its office window, turning to watch the pad, until it hears a player going for
- * the machine or a beacon; then it's a vanilla Warden, except that where it would dig away it goes back to its window. Debuffs (Mining Fatigue III, Weakness,
- * Slowness): the paired beacon's Fabricator Heart with Bubba's Reworked Beacons; without it, while the floor beacon
- * stands, this class gives them itself.
+ * Ancient Fabricators at work: counts, the teleporter, redstone, the Warden and the debuffs
+ * (specs/mob-factory/running.md).
  */
 public final class Fabricators {
 	public static final ResourceKey<PlacedFeature> FEATURE = ResourceKey.create(Registries.PLACED_FEATURE, BubbasReworkedMobs.id("ancient_fabricator"));

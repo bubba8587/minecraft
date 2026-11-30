@@ -155,9 +155,7 @@ public final class SpiderTerritories {
 	}
 
 	/**
-	 * Claims a 2x2 square holding {@code home} for {@code owner}: first the square that puts the web nearest its middle
-	 * (by which quarter of its chunk the hub is in), else any other free square holding the web's chunk. Null if all four
-	 * overlap someone's claim.
+	 * Claims a 2x2-chunk territory holding {@code home} for {@code owner}, or null if every choice overlaps a claim.
 	 */
 	public static @Nullable Territory claim(ServerLevel level, UUID owner, SpunWeb home) {
 		Claims claims = claims(level);
@@ -280,8 +278,7 @@ public final class SpiderTerritories {
 	}
 
 	/**
-	 * Whether its giant is known gone: not a loaded entity, and every chunk around where it was last seen has its entities loaded
-	 * (so it would be there). Seen alive, the chunk it stands in is remembered. Never seen: its own four chunks stand in.
+	 * Whether its giant is known gone: not loaded where every chunk round its last-seen spot has its entities loaded.
 	 */
 	public static boolean ownerGone(ServerLevel level, Territory t) {
 		if (level.getEntity(t.owner) instanceof GiantSpider giant && giant.isAlive()) {

@@ -11,11 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * Which trees and flowers a yard has, from its biome (owner, 2026-11-22: "trees and plants can be in the crypt yards ...
- * but do it intentionally"). Wild trees are cleared out of a yard; these are planted on purpose: one or two per yard in
- * place of a grave, and flowers left on some graves.
- */
+/** Which trees and flowers a yard plants, from its biome. */
 public enum YardTrees {
 	OAK(Blocks.OAK_LOG, Blocks.OAK_LEAVES, 4, 2, new Block[] { Blocks.POPPY, Blocks.DANDELION, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER }),
 	BIRCH(Blocks.BIRCH_LOG, Blocks.BIRCH_LEAVES, 5, 2, new Block[] { Blocks.LILY_OF_THE_VALLEY, Blocks.OXEYE_DAISY, Blocks.AZURE_BLUET }),

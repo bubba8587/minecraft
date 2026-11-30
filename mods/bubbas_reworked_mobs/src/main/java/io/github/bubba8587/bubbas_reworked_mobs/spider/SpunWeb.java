@@ -43,20 +43,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
-/**
- * A spun web: a
- * tangle of thick, heavy strands stretched diagonally between many random anchor points on the blocks round a site
- * (ceiling, walls, trunks, branches, ground), criss-crossing through the space at different angles. Drawn on the
- * client by {@code SpunWebRenderer} (thick white strands with a faint sheen and a slight sag; torn ones hang as loose
- * ends). Seeded from the site, so the same site gives the same tangle. No blocks (B15): a nest's or a larder's cobweb
- * blocks are the core, this is the span round it.
- * <ul>
- * <li>Moving through the strands sticks you like a cobweb block does; spiders aren't slowed.</li>
- * <li>Hits tear it ({@link SpiderTuning#WEB_HITS_TO_CUT} bring it down); shears cut it cleanly for string; fire burns it.</li>
- * <li>It tears a little more as it ages.</li>
- * </ul>
- * Cost: one entity box query a tick over its own box; nothing else server-side.
- */
+/** A spun web: strands between anchor points round a site, seeded from it (specs/spiders/webs.md). */
 public class SpunWeb extends Entity {
 	/** The strands, hub-relative, as "x1,y1,z1,x2,y2,z2;..." (sent once, small). */
 	private static final EntityDataAccessor<String> DATA_STRANDS = SynchedEntityData.defineId(SpunWeb.class, EntityDataSerializers.STRING);
@@ -173,11 +160,8 @@ public class SpunWeb extends Entity {
 	// --- building ----------------------------------------------------------------------------------------
 
 	/**
-	 * Strings a tangle round {@code centre}, seeded by {@code seed}: rays in {@code rays} random directions (weighted by
-	 * {@code upBias}: 0 any way, 1 mostly upward) find anchor points on blocks within {@code maxReach}; {@code extra}
-	 * points are anchors too. Then up to {@code strandCount} strands join pairs of anchors that are at least
-	 * {@link SpiderTuning#WEB_STRAND_MIN} apart, have a clear line between them, and pass through the space near the
-	 * centre (so they cross each other). Returns the web, added to the level, or null if fewer than 3 strands fit.
+	 * Strings a seeded tangle round {@code centre} (specs/spiders/webs.md "How strands are chosen"); null if fewer than
+	 * 3 strands fit.
 	 */
 	public static SpunWeb spin(ServerLevelAccessor level, Vec3 centre, long seed, int rays, double upBias, double maxReach,
 			List<Vec3> extra, int strandCount, float tear) {

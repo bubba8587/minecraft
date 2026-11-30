@@ -1,11 +1,7 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.creeper;
 
-/**
- * Numbers for the nervous-watcher creeper (specs/creepers/README.md). One place to tweak them. Every value here is a starting
- * value picked by the builder (2026-11-16), owner to playtest and tune, unless it says "vanilla".
- * Distances in blocks, speeds in blocks per tick (a player walks 0.216, sprints 0.28), times in ticks (20 a second).
- */
+/** Creeper numbers (specs/creepers/numbers-and-choices.md). Blocks, blocks per tick, ticks. */
 public final class CreeperTuning {
 	// --- the startle meter ---------------------------------------------------------------------
 	/** A full meter starts the hiss. */
@@ -40,7 +36,7 @@ public final class CreeperTuning {
 	public static final double VERTICAL_SPEED_WEIGHT = 0.5;
 	/** Anything moving at least this fast (and in its field of view, in sight) can catch its eye. */
 	public static final double NOTICE_SPEED = 0.03;
-	/** It notices motion and keeps watching a player this far (owner, 2026-11-16: they stay farther away; was vanilla's 16). */
+	/** Notices motion and keeps watching a player this far (vanilla follow range 16). */
 	public static final double WATCH_RANGE = 24.0;
 	/** Vanilla's visibility test over this range keeps a sneaking player (seen at 80 %) watched to WATCH_RANGE; invisible or creeper-headed players drop sooner. */
 	public static final double WATCH_KEEP_RANGE = 30.0;
@@ -94,7 +90,7 @@ public final class CreeperTuning {
 	public static final double STEP_REACHED = 1.2;
 
 	// --- watching --------------------------------------------------------------------------------
-	/** Open ground, no cover: it holds this far off (owner, 2026-11-16: 6.5 was far too close; they keep their distance). */
+	/** Open ground, no cover: it holds this far off. */
 	public static final double COMFORT_DISTANCE = 12.0;
 	/** Closer than COMFORT_DISTANCE minus this and it backs up. */
 	public static final double BACKOFF_MARGIN = 2.0;

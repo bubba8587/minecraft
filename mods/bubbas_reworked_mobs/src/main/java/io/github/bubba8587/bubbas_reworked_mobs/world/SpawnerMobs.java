@@ -9,9 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.skeleton.Bogged;
 
 /**
- * Mobs from spawners and trial spawners stay vanilla (owner: "spawners should spawn vanilla mobs, for now"): creepers,
- * endermen, drowned and bogged. Called from their finalizeSpawn, and from the spawner's entity load for spawn data with
- * custom fields, which vanilla spawns without a finalizeSpawn.
+ * Spawner and trial-spawner creepers, endermen, drowned and bogged stay vanilla (specs/creepers/senses-and-fuse.md).
  */
 public final class SpawnerMobs {
 	private SpawnerMobs() {

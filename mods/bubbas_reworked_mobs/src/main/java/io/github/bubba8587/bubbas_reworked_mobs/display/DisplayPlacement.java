@@ -3,11 +3,7 @@ package io.github.bubba8587.bubbas_reworked_mobs.display;
 
 import net.minecraft.util.StringRepresentable;
 
-/**
- * How a displayed item sits in the world (blockstate {@code placement}). The client pose table is
- * {@code LootDisplayRenderer}. {@code facing} is the side the item shows its front to (for {@link #WALL}: away
- * from the wall it hangs on; for the floor placements: toward whoever placed it).
- */
+/** How a displayed item sits (blockstate {@code placement}); {@code facing} is the side its front shows to. */
 public enum DisplayPlacement implements StringRepresentable {
 	/** Lying flat on the floor, grip toward {@code facing}. */
 	GROUND("ground"),

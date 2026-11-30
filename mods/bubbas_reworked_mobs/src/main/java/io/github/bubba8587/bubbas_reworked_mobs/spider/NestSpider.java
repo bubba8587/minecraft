@@ -34,14 +34,7 @@ import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 import win.demistorm.stormiespiders.common.entity.mob.Orientation;
 
-/**
- * A spider of a cave nest (specs/spiders/nests.md "Cave nests"). It sleeps hanging upside down in the cobwebs, like the
- * sleeping undead: no AI, no gravity, persistent. Its {@link SpiderNest} drops it on a player walking underneath: it
- * falls head first, straight down, on a thread. A miss hangs on the thread, then it snaps and it's a vanilla spider; a
- * hit latches on and reels the victim up into the nest to cocoon it (the drowned grab's riding hold and grip, B19, B18).
- * Its mind ({@link Phase}, a {@link Phases}) moves it itself: a spider on a thread has no vanilla movement. The
- * player-action table is in the spec.
- */
+/** A spider of a cave nest and its mind (specs/spiders/nests.md). */
 public class NestSpider extends Spider implements Gripper {
 	/** A new sleeper hung from {@code anchor} facing {@code yaw}, not yet added to the level. */
 	public static @Nullable NestSpider hanging(Level level, Vec3 anchor, float yaw) {
@@ -430,11 +423,7 @@ public class NestSpider extends Spider implements Gripper {
 		return passenger.position();
 	}
 
-	// --- Stormie's Spiders (required: spiders walk on walls and ceilings) ----------------------------------
-	// Its climbing is mixed into vanilla's Spider, so this class gets it too. While it's a nest spider (asleep, dropping,
-	// dangling, reeling, holding) it poses itself, so it reports upright with no attachment: Stormie's neither moves it
-	// onto a surface nor rotates its model. Once it misses or lets go it becomes a vanilla spider and climbs like any.
-	// These override methods Stormie's adds to Spider at runtime (same signatures), hence no @Override.
+	// --- Stormie's Spiders overrides (specs/spiders/stormies.md); added to Spider at runtime, hence no @Override ---
 
 	private static final Orientation UPRIGHT = Orientation.fromNormal(new Vec3(0.0, 1.0, 0.0));
 

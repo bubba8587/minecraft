@@ -14,11 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Riptide yanks you free (owner D3): a charged Riptide trident released by someone a drowned holds lets them go first,
- * so vanilla's own Riptide launch (which refuses passengers) then fires. Runs on both sides: the player's client moves
- * the player, so it must see them free too; the server releases the grip (the drowned recoils).
- */
+/** Riptide frees a held player, on both sides (specs/drowned.md "Breaking free"). */
 @Mixin(TridentItem.class)
 abstract class TridentRiptideMixin {
 	@Inject(method = "releaseUsing", at = @At("HEAD"))

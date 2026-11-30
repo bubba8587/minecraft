@@ -27,13 +27,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Every vanilla creeper becomes a nervous watcher (specs/creepers/README.md), no new entity type: vanilla's hunting goals
- * (both target goals, MeleeAttackGoal, SwellGoal) are wrapped so they run only while the creeper is charged, and the
- * watcher's fuse and watch goals take their priorities. Floating, cat avoidance, strolling and looking around stay.
- * Creepers from spawners and trial spawners stay vanilla, saved as
- * {@code bubbas_reworked_mobs:vanilla}.
- */
+/** Every vanilla creeper becomes a nervous watcher (specs/creepers/senses-and-fuse.md). */
 @Mixin(Creeper.class)
 abstract class CreeperMixin extends Monster implements CreeperAccess {
 	@Unique

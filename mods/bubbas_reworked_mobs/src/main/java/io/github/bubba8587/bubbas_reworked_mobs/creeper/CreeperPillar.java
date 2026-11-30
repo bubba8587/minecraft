@@ -37,11 +37,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Pillar creeper (specs/creepers/pillars.md): with no cover anywhere and mobGriefing on, a watcher stacks a 2-high pillar
- * of surface blocks (moved as they are) and peeks from behind it. One job per creeper, its stages a {@link Phases}, run
- * by {@link CreeperWatchGoal} while the mind is in BUILD.
- */
+/** Pillar creeper's job, its stages a {@link Phases} (specs/creepers/pillars.md). */
 public final class CreeperPillar {
 	/** Natural terrain a creeper may stack (data: tags/block/creeper_pillar). */
 	public static final TagKey<Block> PILLAR_BLOCKS = TagKey.create(Registries.BLOCK, BubbasReworkedMobs.id("creeper_pillar"));
@@ -357,9 +353,7 @@ public final class CreeperPillar {
 	}
 
 	/**
-	 * A pillar site for watching {@code target}: within PILLAR_SITE_RADIUS of the creeper, at a watching distance, with
-	 * room to stand behind it and enough surface blocks around to dig. A lone natural block sticking up is used as the
-	 * bottom block. Prefers sites the target isn't looking at. Block lookups only.
+	 * A pillar site for watching {@code target}, or null (specs/creepers/pillars.md "Site search"). Block lookups only.
 	 */
 	static @Nullable Plan planFor(Level level, Creeper creeper, LivingEntity target, double distance, Predicate<BlockPos> skip) {
 		Vec3 eye = target.getEyePosition();
@@ -463,9 +457,8 @@ public final class CreeperPillar {
 	}
 
 	/**
-	 * Surface blocks to dig, nearest first: on the pillar's far side from the viewer ({@code ax, az}: away from it),
-	 * PILLAR_DIG_MIN_DISTANCE to PILLAR_DIG_RADIUS out, each the top of its own column on level ground (no side higher
-	 * than it), never two side by side, so every dent is 1 deep and out of the viewer's sight behind the pillar.
+	 * Surface blocks to dig on the pillar's far side from the viewer, nearest first (specs/creepers/pillars.md "Dig
+	 * blocks").
 	 */
 	private static List<BlockPos> sources(Level level, BlockPos base, int floor, List<BlockPos> keep, double ax, double az, int limit) {
 		List<BlockPos> found = new ArrayList<>();

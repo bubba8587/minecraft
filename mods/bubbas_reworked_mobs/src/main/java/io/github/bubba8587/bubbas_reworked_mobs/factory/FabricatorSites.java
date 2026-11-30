@@ -32,15 +32,7 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Where Ancient Fabricators are. Worked out from the seed alone,
- * never stored: each ancient-city grid cell (vanilla's own placement, read from the {@code ancient_cities} structure
- * set, so datapacks that move cities move Fabricators too) has a candidate city chunk; where the city's biome test
- * passes there (the biome at the chunk's corner at y -27, the city's start height: the same test vanilla makes, give
- * or take the centre piece's offset), the Fabricator stands {@link #CITY_DISTANCE} blocks from it in a seeded
- * direction, deck at y {@link #DECK_Y}, turned so its tunnel faces the city. Hand-placed ones (the op command) are
- * saved with the level, and so is each site's state (prepared, Warden spawned, heart placed, broken for good).
- */
+/** Where Ancient Fabricators are, from the seed and the ancient-city placement (specs/mob-factory/worldgen.md). */
 public final class FabricatorSites {
 	/** Horizontal distance from the city's centre: clear of its pieces (they reach 116) with the cavern's radius. */
 	public static final int CITY_DISTANCE = 150;

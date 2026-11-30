@@ -11,21 +11,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 
-/**
- * The optional link to Bubba's Reworked Beacons (like Totems & Artifacts': no dependency, compiled against it only).
- * With it, a Fabricator's floor beacon holds a <b>Fabricator Heart</b> (an echo shard marked as one), and the
- * beacon's payload ({@code compat/FabricatorBeaconPayload}, loaded only through that mod's entrypoint) gives the
- * debuffs over the pair's area; take the heart out or break the beacon and they end. Only {@code compat/} classes
- * touch the beacons API, and only when the mod is loaded.
- */
+/** The optional link to Reworked Beacons and Infused Gems: the floor beacon's item (specs/mob-factory/running.md). */
 public final class FabricatorLink {
 	public static final String BEACONS = "bubbas_reworked_beacons";
 	public static final String GEMS = "bubbas_infused_gems";
-	/**
-	 * The beacon's gem with Bubba's Infused Gems installed (owner, 2026-11-16): a perfect harmful Mining Fatigue gem
-	 * with a Slowness bonus, built from its item id and component by name (no link to that mod). Infused Gems' own
-	 * beacon payload then gives it to everything in the area; take it out and that ends.
-	 */
+	/** The floor beacon's gem with Infused Gems installed, named by id and component (specs/mob-factory/running.md). */
 	public static final String BEACON_GEM = "bubbas_infused_gems:gem[bubbas_infused_gems:gem={effect:\"minecraft:mining_fatigue\",infusion:6,tier:3,main:1.0f,other:{effect:\"minecraft:slowness\",strength:0.6f}}]";
 	private static final String HEART_KEY = "bubbas_reworked_mobs:fabricator_heart";
 

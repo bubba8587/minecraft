@@ -24,13 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Finding a spot "halfway behind a wall" (specs/creepers/README.md). Works from the watched entity's eyes: a spot is a floor
- * cell where, sliding sideways across the line of sight, the view of the creeper's eyes goes from clear to blocked
- * (the edge of a tree trunk, a wall's end, a window frame, a boulder; leaves block the view, glass and panes don't).
- * The creeper stands with its middle just on the open side of that edge (half hidden, eyes peeking) or slides past it
- * (about 95 % hidden). Only raycasts and block lookups; searches are throttled.
- */
+/** Peek spots "halfway behind a wall" (specs/creepers/watching.md "Peek spots"). Raycasts and block lookups only. */
 public final class CoverFinder {
 	/** Sideways offsets sampled across the line of sight, either side of the cell centre. */
 	private static final double[] SAMPLES = {-0.9, -0.6, -0.3, 0.0, 0.3, 0.6, 0.9};
@@ -255,11 +249,7 @@ public final class CoverFinder {
 		return !clear(level, viewer, spot.hidden().add(0.0, body.eyeHeight(), 0.0));
 	}
 
-	/**
-	 * Cover edges seen from {@code viewer}: level rays fanned over the creeper's side ({@code bearing}); where two
-	 * neighbouring rays end more than a block apart there is an edge, pinned down with a few more rays. Returns points
-	 * just behind each edge (where a creeper could peek round it).
-	 */
+	/** Cover edges seen from {@code viewer} on the creeper's side; returns points just behind each edge. */
 	private static List<Vec3> sweep(Level level, Vec3 viewer, double bearing, double maxDistance) {
 		int n = CreeperTuning.SWEEP_RAYS;
 		double half = Math.toRadians(CreeperTuning.SWEEP_HALF_ANGLE);

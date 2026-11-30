@@ -7,12 +7,7 @@ import net.minecraft.client.model.monster.zombie.DrownedModel;
 import net.minecraft.client.renderer.entity.state.ZombieRenderState;
 import net.minecraft.util.Mth;
 
-/**
- * The drowned's two postures (specs/drowned.md, owner 2026-11-16): upright (lurking, dragging in water: vanilla's
- * standing model) or lying down. Lying is vanilla's synced swimming flag (its swim amount eases in and out); the
- * server sets it. In water it lies flat and swims (vanilla's swim strokes); on land it crawls: a sidewinding,
- * staggered drag, the body snaking side to side and rolling onto each shoulder as one arm pulls, then the other.
- */
+/** The drowned's two postures, upright and lying (swimming, or the sidewinding crawl on land) (specs/drowned.md). */
 public final class DrownedPoses {
 	/** The hint shown when a drowned grabs you (instead of vanilla's "Press Shift to dismount"). */
 	public static final String GRABBED_HINT = "bubbas_reworked_mobs.drowned.grabbed";

@@ -26,9 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Bogged are not sleepers: they lurk like the reworked drowned, crouched low in swamp water and mud among the reeds,
- * moving when nobody is looking, and ambush (specs/undead/variants.md "Bogged"). One mind per bogged, server only, not
- * saved. Camp bogged (camp/CampRoster) and spawner bogged (trial chambers) don't lurk.
+ * The bogged's lurking mind: hide in swamp water or mud near a player and ambush (specs/undead/variants.md "Bogged").
  */
 public final class BoggedLurk {
 	enum State {
@@ -296,10 +294,7 @@ public final class BoggedLurk {
 	}
 
 	/**
-	 * A hiding spot near {@code player}: random columns {@link BoggedTuning#SPOT_MIN}-{@link BoggedTuning#SPOT_MAX}
-	 * blocks from the player and within {@link BoggedTuning#SPOT_TRAVEL} of the bogged. Water 1-2 deep over a solid
-	 * floor (2 deep best), or mud with reeds beside it; never one {@code skipped} names (it couldn't get there). Returns
-	 * the block its feet go in, or null.
+	 * A hiding spot near {@code player} within reach of the bogged, skipping {@code skipped}; the feet block, or null.
 	 */
 	public static @Nullable BlockPos findSpot(Level level, Bogged bogged, Player player, @Nullable BlockPos avoid, Predicate<BlockPos> skipped,
 			RandomSource random) {
@@ -327,11 +322,7 @@ public final class BoggedLurk {
 		return best;
 	}
 
-	/**
-	 * The feet block of a hiding spot in this column near height {@code aroundY}, or null: 1-2 water over a floor, or mud
-	 * among reeds, open to the air above. Scans down from a few blocks over {@code aroundY} rather than trusting the
-	 * heightmap, which mangrove leaves and roots would stop at; anything solid over the spot (a canopy) is passed by.
-	 */
+	/** The feet block of a hiding spot in this column near {@code aroundY}, or null. */
 	public static @Nullable BlockPos hideAt(Level level, int x, int z, int aroundY) {
 		int top = Math.min(level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, aroundY + BoggedTuning.SPOT_HEIGHT);
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, top, z);

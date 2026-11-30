@@ -66,11 +66,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The Boss Piglin (specs/boss-piglin.md): sits on its outpost's throne while its roster lives, stands up to fight
- * whoever hits him there and goes back to sit, then flees for the portal room and escapes through a lit portal once
- * the roster is gone. Goal-driven on an AbstractPiglin; its brain is only a memory store.
- */
+/** The Boss Piglin (specs/boss-piglin.md): goal-driven; its brain is only a memory store. */
 public class BossPiglin extends AbstractPiglin {
 	/** His mind's states (specs/boss-piglin.md "Player-action table"). */
 	public enum Mind {
@@ -1238,13 +1234,7 @@ public class BossPiglin extends AbstractPiglin {
 		}
 	}
 
-	/**
-	 * Running from players (the nearest within FLEE_DISTANCE, seen or not, and for FLEE_LINGER_TICKS after one drops out).
-	 * Each plan scores FLEE_DIRECTIONS spots FLEE_STEP blocks round him, each dropped to what lies below (ground, the foot
-	 * of a cliff, a lava lake's surface), by how much farther from the player they are, and takes the best one vanilla's
-	 * pathfinder reaches. While running, lava and fire lose their path penalties (panic), so a route can lead over an edge
-	 * into lava; he re-plans before a route runs out or when the player closes in, so he doesn't stop between legs.
-	 */
+	/** Running from players (specs/boss-piglin.md "Flee plan"). */
 	private class FleeGoal extends Goal {
 		private static final net.minecraft.world.level.pathfinder.PathType[] PANIC_TYPES = {
 				net.minecraft.world.level.pathfinder.PathType.LAVA, net.minecraft.world.level.pathfinder.PathType.FIRE,

@@ -21,15 +21,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The Fabricator's mobs (specs/mob-factory/README.md). A dropped mob is <b>deactivated</b>: no AI at all (its whole server
- * AI step is skipped, {@code mixin/MobDeactivatedMixin}), silent, head hanging (looking down), never hurt by its
- * fall. Sent up, it lies limp on the surface in particles for {@link FabricatorTuning#WAKE_TICKS}, then <b>wakes</b>
- * as the world's reworked mob: it was made with the {@code TRIGGERED} spawn reason, which keeps it reworked
- * ({@code MobFinalizeSpawnMixin} only turns spawner and unmarked natural spawns vanilla). Persistent while
- * deactivated (a pile on a stopped teleporter stays when you step away), an ordinary despawning mob once awake. Saved
- * with the mob.
- */
+/** The Fabricator's mobs: deactivated on the pad, waking on the surface (specs/mob-factory/running.md). */
 public final class FabricatorMobs {
 	/** On the deck, deactivated. */
 	public static final int ON_DECK = 0;
@@ -131,7 +123,7 @@ public final class FabricatorMobs {
 		arriveParticles(level, Vec3.atBottomCenterOf(to));
 	}
 
-	/** Leaving the pad (owner, 2026-11-16: it was underwhelming): a burst over the body, a ring blown outward, streaks shot upward. */
+	/** Leaving the pad: a burst over the body, a ring blown outward, streaks shot upward. */
 	public static void departParticles(ServerLevel level, Vec3 at) {
 		burst(level, at);
 		// Streaks shooting straight up toward the dripper (count 0: the offsets are a velocity).
@@ -167,11 +159,7 @@ public final class FabricatorMobs {
 		}
 	}
 
-	/**
-	 * A surface spot for a mob (F9): within {@link FabricatorTuning#SURFACE_RANGE} sideways of the pad, well above
-	 * it, on the top block of a loaded, ticking column, where this mob could spawn naturally right now (vanilla's
-	 * placement and light rules: dark ground, so in practice at night) and no player is within 24. Null when none.
-	 */
+	/** A surface spot where this mob could spawn naturally now, or null (F9; specs/mob-factory/running.md). */
 	public static @Nullable BlockPos surfaceForMob(ServerLevel level, FabricatorSite site, EntityType<?> type) {
 		BlockPos pad = site.pad();
 		var random = level.getRandom();

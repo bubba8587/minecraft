@@ -108,12 +108,7 @@ public final class TraderPosts {
 		return best;
 	}
 
-	/**
-	 * WanderingTraderSpawner's choice of place, after its own odds have said "spawn now": when no village meeting
-	 * point is within vanilla's 48 blocks but a post is within {@link #DRAW_RANGE}, the trader arrives at the post.
-	 *
-	 * @return the trader, or null to let vanilla place it as usual
-	 */
+	/** Sends a due wandering trader to a post when no village meeting point is near; null lets vanilla place it. */
 	public static @Nullable WanderingTrader redirect(ServerLevel level, BlockPos playerPos) {
 		if (meetingNear(level, playerPos)) {
 			return null;

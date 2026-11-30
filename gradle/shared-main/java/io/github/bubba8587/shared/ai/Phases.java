@@ -13,12 +13,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 
-/**
- * A mob mind's states: each has a time limit (fixed or a random range) and a fallback, a planned next step, or is
- * declared open-ended with a reason; entering one can start with a settling beat; a state can cool down before it is
- * entered again; enter and exit hooks run however a state ends. Keeps the last transitions for traces.
- * specs/mob-behavior.md; patterns from docs/knowledge/mob-ai/README.md.
- */
+/** A mob mind's states, each with a time limit and a way out (specs/mob-behavior.md rule 1). */
 public final class Phases<S extends Enum<S>> implements Supplier<String> {
 	public static final int HISTORY = 32;
 

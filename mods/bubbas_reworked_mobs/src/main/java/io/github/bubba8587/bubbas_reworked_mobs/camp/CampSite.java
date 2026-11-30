@@ -17,9 +17,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One registered camp or pillager outpost (specs/monster-camps/README.md), saved with the level: where it is, its kind, and
- * its state (armed: a banner of its kind stands; spawned: its roster has appeared since the last reset; the roster
- * still alive). Fixed from the structure at worldgen; registered the first time a player comes near.
+ * One registered camp or pillager outpost and its state, saved with the level
+ * (specs/monster-camps/commands-and-code.md).
  */
 public final class CampSite {
 	public static final Codec<CampSite> CODEC = RecordCodecBuilder.create(i -> i.group(

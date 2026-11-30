@@ -22,14 +22,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The nervous watcher (specs/creepers/minds.md, watching.md): acts out the mind's watching states. Holds a spot half
- * behind cover and stares; peekaboo; creeps to closer cover while not looked at; runs to farther cover when the player
- * comes at it or shoots it; backs behind cover from a sneaking player; by day a watcher heads out of sight to leave;
- * watching a player with no cover at all it stacks its own pillar (mobGriefing on, {@link CreeperPillar}), else holds
- * open ground. Replaces vanilla's MeleeAttackGoal slot (priority 4) for uncharged creepers; vanilla's strolling, looking
- * around and fleeing cats run when it has nothing to watch (cats outrank it).
- */
+/** The nervous watcher: acts out the mind's watching states, in the melee slot (specs/creepers/watching.md). */
 public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener {
 	/** A step away from (or toward) the target. */
 	private enum StepResult {

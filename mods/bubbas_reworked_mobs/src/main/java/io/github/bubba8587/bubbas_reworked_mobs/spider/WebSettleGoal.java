@@ -18,11 +18,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A spider's rest up in a web (specs/spiders/territories.md "Territories", giants.md): a small spider in a giant's
- * territory settles at one of its subsidiary webs and now and then climbs up and rests in it; a giant rests in its own
- * home web by day. Its mind: idle, walking under the web, climbing up, resting, climbing down. Not for nest sleepers.
- */
+/** A spider's rest up in a web (specs/spiders/territories.md). */
 public class WebSettleGoal extends Goal {
 	/** A spider whose home is a territory web. */
 	public static final String SETTLER_TAG = "bubbas_reworked_mobs.web_settler";

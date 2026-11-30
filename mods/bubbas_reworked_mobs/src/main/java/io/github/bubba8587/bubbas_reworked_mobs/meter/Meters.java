@@ -16,12 +16,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
-/**
- * Visible meters (owner, 2026-11-16; game rule {@code bubbas_reworked_mobs:show_meters}, off by default): a mob's meter
- * value is sent to the players tracking it, only while the rule is on and only when its whole-number value changes
- * (a 0 is sent once when it empties, so the client drops it). The client draws a drowned's grip blue (above its head,
- * and on the held player's screen) and a creeper's startle meter red (above its head).
- */
+/** Visible meters behind the {@code show_meters} game rule (specs/drowned.md "Meter look"). */
 public final class Meters {
 	/** A drowned's grip on its victim (blue). */
 	public static final byte GRIP = 0;
@@ -51,9 +46,7 @@ public final class Meters {
 	}
 
 	/**
-	 * Sends {@code entity}'s meter if its shown value differs from {@code lastSent} (what the caller sent before; start
-	 * at 0) and returns the new last-sent value. With the rule off the shown value is 0, so a meter already showing is
-	 * cleared once and then nothing more is sent.
+	 * Sends {@code entity}'s meter if its shown value differs from {@code lastSent}; returns the new last-sent value.
 	 */
 	public static int sync(Entity entity, byte kind, float value, int lastSent, float full) {
 		if (!(entity.level() instanceof ServerLevel level)) {

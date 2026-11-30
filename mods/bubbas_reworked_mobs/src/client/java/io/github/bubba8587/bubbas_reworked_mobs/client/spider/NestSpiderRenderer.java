@@ -11,13 +11,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * A nest spider (specs/spiders/nests.md "Cave nests"): vanilla's spider model and texture (B17), posed by phase. Asleep it
- * hangs upside down from the ceiling (vanilla's upside-down flip); off the ceiling it points head down: it drops face
- * first, and climbs back up its thread rear first, facing the victim below it. The thread is a line from its back to where it's tied in the nest, drawn
- * in pixel art like the spun webs (crisp texels in the cobweb palette, lit by world light), while it drops, dangles,
- * reels and holds.
- */
+/** A nest spider, posed by phase, with its thread (specs/spiders/nests.md "How it's built"). */
 public class NestSpiderRenderer extends SpiderRenderer<NestSpider> {
 
 	public static class State extends LivingEntityRenderState {

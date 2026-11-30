@@ -3,17 +3,7 @@ package io.github.bubba8587.bubbas_reworked_mobs.undead;
 
 import net.minecraft.util.Mth;
 
-/**
- * The woken zombie's two-phase shamble (specs/undead/tuning.md "Tuning", walk animations), shared by the server (the real
- * movement pulses) and the client (the animation), which compute the same phase from the game time and the entity id
- * without any extra packets.
- * <ul>
- * <li>DRAG (the first {@link UndeadTuning#GAIT_DRAG_FRACTION} of the cycle): the body creeps on a little slower
- * than average ({@link UndeadTuning#GAIT_DRAG_SPEED}) while the bad leg is dragged up.</li>
- * <li>STEP, a fall onto the good leg (the rest, called the lurch in code): a short, modest burst, {@code DRAG_SPEED + k sin^2}, peaking in its middle, with {@code k}
- * chosen so the average over the whole cycle is exactly the normal speed (escape difficulty unchanged).</li>
- * </ul>
- */
+/** The woken zombie's two-phase shamble, computed the same on server and client (specs/undead/tuning.md). */
 public final class ZombieGait {
 	private static final float K = 2.0F * (1.0F - UndeadTuning.GAIT_DRAG_SPEED) / (1.0F - UndeadTuning.GAIT_DRAG_FRACTION);
 

@@ -176,10 +176,7 @@ public class SleeperBlockEntity extends BlockEntity implements GameEventListener
 		return waker;
 	}
 
-	/**
-	 * What noise (and robbing) is multiplied by right now: the stored sensitivity, times the light calm when the block
-	 * light here is strong (specs/totems-artifacts/warding.md "Warding": like torches on a spawner), and 0 inside an area another mod keeps asleep (api/Sleepers: a Totem of Warding ward).
-	 */
+	/** What noise and robbing are multiplied by now (specs/undead/calming-and-api.md). */
 	public float effectiveSensitivity(Level level) {
 		if (SleepAreas.isKeptAsleep(level, worldPosition)) {
 			return 0.0F;

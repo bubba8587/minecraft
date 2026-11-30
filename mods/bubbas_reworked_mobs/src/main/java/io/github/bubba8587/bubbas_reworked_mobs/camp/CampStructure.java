@@ -12,11 +12,7 @@ import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
-/**
- * A monster camp (specs/monster-camps/README.md), placed by its structure set like any vanilla structure (so /locate finds
- * it). Its kind comes from the biome at its centre; it needs dry, fairly flat ground (bogged camps tolerate a wet edge).
- * The piece ({@link CampPiece}) builds itself from its own seed.
- */
+/** A monster camp structure (specs/monster-camps/placement-and-maps.md). */
 public class CampStructure extends Structure {
 	public static final MapCodec<CampStructure> CODEC = simpleCodec(CampStructure::new);
 	/** Most a camp's ground may rise or fall across it. */

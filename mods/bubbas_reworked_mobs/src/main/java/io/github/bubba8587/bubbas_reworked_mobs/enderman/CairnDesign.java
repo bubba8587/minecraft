@@ -21,17 +21,8 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 
 /**
- * The design of one cairn (specs/endermen/design.md, "Cairn look"), fixed by its seed. Cairns come in several forms
- * ({@link Form}, owner 2026-11-22: "as much variety as you like"): twisting chorus-like spires, thickets, tall tiered
- * columns, arches, canopies, rings of standing posts and leaning stalks, each on an end stone footing of varying shape
- * and size, with end-rod 'flowers', end-city touches (purpur stairs and slabs, magenta, purple or pink glass) and
- * overworld offerings at its foot that depend on the biome, laid out in a ring, a cluster or a line. The tallest end
- * rod, at the top of the main trunk, lies on its side pointing toward the nearest stronghold. Structural blocks are
- * only ones that never generate in the overworld (no obsidian, E3); offerings are vanilla enderman-holdable blocks by
- * design. No banners (owner).
- *
- * <p>Pure function of its inputs; positions are relative to the cairn origin (the air block just above the ground at
- * its centre, y 0; the footing is sunk into the ground at y -1).
+ * One cairn's design, a pure function of its seed (specs/endermen/design.md, specs/endermen/cairns.md). Positions are
+ * relative to the origin, the air block above the ground at its centre.
  */
 public final class CairnDesign {
 	/** What grows around a cairn's foot, picked from the biome at its centre. */
@@ -91,13 +82,8 @@ public final class CairnDesign {
 	}
 
 	/**
-	 * Designs a cairn.
-	 *
-	 * @param seed the site's seed
-	 * @param offerings the offering palette (from the biome)
-	 * @param pointer the horizontal direction of the nearest stronghold
-	 * @param groundAt for a relative (x, z), the relative y of the top ground block there (-1 on the flat centre)
-	 * @return every block, relative to the origin, in build order (bottom up)
+	 * Every block of a cairn relative to its origin, bottom up; {@code groundAt} gives the relative top ground height
+	 * at (x, z).
 	 */
 	public static List<Map.Entry<BlockPos, BlockState>> design(long seed, Offerings offerings, Direction pointer, IntBinaryOperator groundAt) {
 		return designed(seed, offerings, pointer, groundAt).blocks();

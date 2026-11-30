@@ -16,13 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * An idle, empty-handed mob in {@code #grabs_loot} walks to the nearest loot display (else loose item) within
- * {@link LootGrabbing#NOTICE_RANGE} and takes it. Never while it has a target: the chase wins (and the goal stops
- * the moment one appears). Add it at a low priority (below attack goals); it only needs {@link Mob}, so a later
- * mixin or event can add it to vanilla mobs too, and the tag check inside keeps it opt-in.
- * <p>
- * Cost: one search a second per idle empty-handed mob (the block entities of the few chunks in range plus one
- * entity query), one path per chosen target; targets it can't reach or gave up on are skipped for a while.
+ * Idle grab of the nearest loot display or loose item (specs/undead/loot-displays.md "Grabbing what's lying around").
  */
 public class GrabLootGoal extends Goal {
 	private static final int SEARCH_INTERVAL = 20;

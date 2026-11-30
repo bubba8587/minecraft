@@ -1,12 +1,7 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.drowned;
 
-/**
- * Numbers for the lurking drowned (specs/drowned.md). One place to tweak them. Every value here is a starting value
- * picked by the builder (2026-11-16), owner to playtest and tune, unless it says "vanilla".
- * Distances in blocks, speeds in blocks per tick (a player walks 0.216, sprints 0.28, swims about 0.1), times in ticks
- * (20 a second). Air: a full breath is 300 (vanilla), shown as 10 bubbles of 30.
- */
+/** Drowned numbers (specs/drowned.md). Blocks, blocks per tick, ticks; air 300 a breath (vanilla). */
 public final class DrownedTuning {
 	// --- fewer, much stronger (attributes; vanilla drowned in brackets) ---------------------------------
 	/** Health (vanilla 20). A sword (6-7 damage) needs about 9 hits. */
@@ -169,12 +164,7 @@ public final class DrownedTuning {
 	public static final double DRAG_LAND_SPEED = 0.06;
 	/** Within this of its deep-water spot it looks for deeper water again (and stays if there is none). */
 	public static final double DRAG_ARRIVE = 0.8;
-	/*
-	 * The grip tightens the longer it drags you. The hit numbers below
-	 * follow the grip meter (GRIP_START or less: start values; GRIP_FULL: full values, in a straight line between), so
-	 * the danger is the meter's own visible state (B19). It also shows as more and harder hits, a louder, lower squeeze
-	 * sound with each, and more bubbles streaming off the victim. Death times: tools/drowned-danger.py.
-	 */
+	/* The grip's hits, scaled along the grip meter from start to full values (specs/drowned.md "The grip"). */
 	/** Its hits: a chance each tick (no fixed rhythm, B19), from 1/50 (about every 2.5 s) ... */
 	public static final float HIT_CHANCE_PER_TICK = 1.0F / 50.0F;
 	/** ... to 1/10 (about every half second). */
@@ -183,7 +173,7 @@ public final class DrownedTuning {
 	public static final float HIT_DAMAGE = 2.0F;
 	/** ... to 4. */
 	public static final float HIT_DAMAGE_FULL = 4.0F;
-	/** Air knocked out by a hit, from 45 (1.5 bubbles) ... Respiration (oxygen bonus) divides it by 1 + its value, as vanilla does for each tick's loss; Water Breathing and Conduit Power stop it (vanilla: no air is lost under them). */
+	/** Air knocked out by a hit, from 45 (1.5 bubbles) ... (specs/drowned.md "Air loss"). */
 	public static final int HIT_AIR_LOSS = 45;
 	/** ... to 90 (3 bubbles). */
 	public static final int HIT_AIR_LOSS_FULL = 90;

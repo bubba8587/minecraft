@@ -17,19 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Ground missing round cairns, compared against natural generation (the target world), so endermen can arrive already
- * carrying it (owner, 2026-11-16: "more endermen to spawn naturally already having missing-from-natural-generation
- * blocks, predetermined by what's missing ... not just for cairns but for more of the surrounding area"; and "is the
- * system not just comparing against natural generation?": it is).
- *
- * <p>Each active site (a player within SITE_ACTIVE_RANGE) sweeps the chunks round it, nearest first, one chunk a
- * second, every column checked against the target world: air where natural ground was, with its floor in place, is a
- * hole. So a hole is found however it was made (digging, explosions, anything), and the list rebuilds itself after a
- * reload. A block a player breaks is also noted at once, as a head start. Cost: per active site, one chunk's 256
- * columns a second (one cached target-world lookup and a few block reads each; the target chunk is built once and
- * kept in TerrainOracle's cache).
- */
+/** Ground missing round cairn sites, found against the target world (specs/endermen/spawning.md "Finding holes"). */
 public final class EndermanHoles {
 	private static final Map<ServerLevel, Set<BlockPos>> HOLES = new WeakHashMap<>();
 	/** Each site's sweep position (index into CHUNK_ORDER), by site origin. */

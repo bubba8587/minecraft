@@ -44,10 +44,7 @@ public final class BossPiglins {
 		FabricDefaultAttributeRegistry.register(ZOMBIFIED_BOSS_PIGLIN, ZombifiedBossPiglin.createAttributes());
 	}
 
-	/**
-	 * With an outpost's roster: its boss seated on the throne. Its living boss, loaded anywhere, is sat back down; one
-	 * off in unloaded chunks keeps the throne empty; else a new one is made while the throne still stands. Not on the roster.
-	 */
+	/** An outpost's boss seated on its throne, or null (specs/boss-piglin.md "With the roster"). */
 	public static @Nullable BossPiglin seat(ServerLevel level, CampSite site) {
 		CampSite.Throne throne = site.throne();
 		if (throne == null) {

@@ -14,11 +14,8 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 /**
- * What a cairn site looks like before endermen arrive (owner, 2026-11-16: nothing unnatural a player could already
- * notice): only its natural offerings, placed when the chunk generates: flowers on moss, mushrooms on podzol, sand and
- * clay piles, cactus, melons, plain pumpkins. Never TNT or carved pumpkins (they don't generate naturally) and no End
- * blocks: endermen bring every one of those, footing first. Runs once per overworld chunk (added to every overworld
- * biome), and costs one cheap seed hash unless the region's site is in this chunk.
+ * A cairn site's natural offerings before endermen arrive (specs/endermen/numbers-and-choices.md). Once per overworld
+ * chunk.
  */
 public record CairnFootingFeature() implements Feature {
 	public static final MapCodec<CairnFootingFeature> CODEC = MapCodec.unit(CairnFootingFeature::new);

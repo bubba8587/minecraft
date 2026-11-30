@@ -28,12 +28,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Overworld endermen become caretakers (specs/endermen/how-its-built.md): vanilla's random take-block and leave-block
- * goals swapped for {@link EndermanJobGoal}, the mind's clock, E4's busy enderman ignoring eye contact, leaving by day,
- * and despawning with a carried block. Vanilla endermen (other levels, random natural spawns) are saved as
- * {@code bubbas_reworked_mobs:vanilla}.
- */
+/** Overworld endermen become caretakers (specs/endermen/how-its-built.md). */
 @Mixin(Enderman.class)
 abstract class EndermanMixin extends Monster implements EndermanAccess {
 	@Unique

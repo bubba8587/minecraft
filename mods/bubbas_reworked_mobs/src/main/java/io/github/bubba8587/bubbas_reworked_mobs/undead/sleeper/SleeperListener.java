@@ -26,10 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Hears game events for one sleeper, with vanilla's vibration rules (copied from VibrationSystem: spectators,
- * sneaking on #ignore_vibrations_sneaking, #dampens_vibrations on the affected block, wool occlusion). Cheap checks
- * first, the raycasts last. Each heard noise fills the sleeper's disturbance meter; crossing the wake threshold
- * schedules the wake as a block tick (travel delay), crossing the stir threshold makes it groan.
+ * Hears game events for one sleeper with vanilla's vibration rules (specs/undead/hearing-and-waking.md "Listening").
  */
 public final class SleeperListener implements GameEventListener {
 	/**
@@ -108,12 +105,7 @@ public final class SleeperListener implements GameEventListener {
 		return hear(level, from, points * sleeper.effectiveSensitivity(level), entity, distance, awaken);
 	}
 
-	/**
-	 * A noise of {@code points} (after falloff and sensitivity, before walls) reaches this sleeper from {@code from}:
-	 * wool blocks it, walls muffle it, then it fills the meter and may stir or wake the sleeper.
-	 *
-	 * @return whether the sleeper heard it
-	 */
+	/** A noise of {@code points} reaching this sleeper from {@code from}; returns whether it heard it. */
 	boolean hear(ServerLevel level, Vec3 from, float points, @Nullable Entity entity, double distance, boolean awaken) {
 		BlockPos pos = sleeper.getBlockPos();
 		Vec3 here = Vec3.atCenterOf(pos);

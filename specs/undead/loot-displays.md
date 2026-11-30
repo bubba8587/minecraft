@@ -28,6 +28,7 @@ Weapons near sleepers, and other loot, are shown with a dedicated block rather t
   - `stuck`: upright, point 0.1 block into the ground;
   - `wall`: flat against the wall like a frameless item frame.
 - The block model is invisible (particle only: iron block).
+- Pose frame: after `UNDO_FIXED` the item is a sprite in the local XY plane, front toward +Z, centred on the origin, a 16x tool sprite's grip at -X-Y and point at +X+Y; each placement first turns local +Z to the block's `facing` (the side the item shows its front to: away from the wall for `wall`, toward the placer on the floor).
 - Cost: one item per block, no stack copies; the render state is created per frame as in vanilla's shelf and item frame.
 - Poses assume a corner-to-corner tool/weapon sprite (all vanilla swords, axes, tools, spears, bows, the trident's sprite); other items still render, posed the same way.
 
@@ -51,6 +52,7 @@ Owner: "all weapon-carrying mobs should grab whatever's lying around". Shared co
   - Displays come before loose items; any placement counts (undead don't need shovels); the display block goes.
   - Unreachable targets, and ones it gave up on after 15 s, are skipped for 10 s.
   - While the mob is in the air (just spawned, falling) it doesn't search, since ground navigation can't path then.
+- **Taking into the hand** (`LootGrabbing.hold`): main hand, always dropped on death. Skeletons rebuild their attack goals when their weapon changes (`Skeleton.reassessWeaponGoal`), and doing that inside a running goal's tick crashed the game (the goal selector's set modified while iterated), so mobs that can defer take the item at the start of their next tick.
 - **While chasing a player** it ignores displays and items entirely (the chase wins).
 - **Contact pickup stays vanilla's:** woken mobs come out of `create` without vanilla's natural-spawn roll, so their vanilla "can pick up loot" flag is off and they don't scoop items up by touch. With the flag on (vanilla's rule) they do, even mid-chase (tested).
 - **Cost:** a search walks the block entities of the loaded chunks in range (`LootDisplays.findNearest`, never loads chunks) plus one entity box query; one path per chosen target, a re-path at most once a second when navigation ends early. Nothing at all for mobs that hold something or have a target.

@@ -4,10 +4,7 @@ package io.github.bubba8587.bubbas_reworked_mobs.enderman;
 import net.minecraft.core.BlockPos;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Added to every enderman by mixin/EndermanMixin. The mind is null for endermen that stay vanilla: outside the
- * overworld, and vanilla's random natural spawns (owner, 2026-11-16: they keep vanilla behavior; saved with them).
- */
+/** Added to every enderman by mixin/EndermanMixin; the mind is null for endermen that stay vanilla. */
 public interface EndermanAccess {
 	@Nullable EndermanMind brm$enderMind();
 

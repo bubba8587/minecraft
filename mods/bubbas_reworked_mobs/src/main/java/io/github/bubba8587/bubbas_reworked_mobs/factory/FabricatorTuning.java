@@ -11,11 +11,7 @@ public final class FabricatorTuning {
 	public static final int TIMER_LAMPS = 8;
 	/** Levitation before it fires: whatever is on the pad rises a little. */
 	public static final int LIFT_TICKS = 20;
-	/**
-	 * Between counts it rests, dark, and wakes with a 1-in-this chance each second (about a minute on average, owner
-	 * 2026-11-16: a long gap, not a constant stream). Waking, the dripper drops one mob and the count starts. Stopped by
-	 * redstone, it drops at the same chance and they pile up. So about one mob per 77 s while a player is near.
-	 */
+	/** Rest between counts: wakes with a 1-in-this chance each second (specs/mob-factory/running.md "Rate"). */
 	public static final int REST_ONE_IN = 60;
 	/** One count, lamps and lift (17 s). */
 	public static final int COUNT_TICKS = STEP_TICKS * TIMER_LAMPS + LIFT_TICKS;
