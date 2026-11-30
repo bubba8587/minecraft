@@ -36,6 +36,7 @@ Two barrels hold a few supplies. Nothing in them undercuts trading.
 
 - The stall's barrel: wheat, dried kelp, bread, string, dyes, paper, and sometimes a lead or one emerald.
 - The cart's barrel: wheat, kelp, carrots, potatoes, and maybe a hay bale or a lead.
+- **The trader's cache:** about half of all posts hide an old copper chest buried somewhere under the stall, with nothing to show it's there. It holds the trader's savings (emeralds), a couple of better finds (sometimes a diamond, a potion, gold or a name tag) and an explorer's map.
 
 The post is safe ground:
 

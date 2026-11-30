@@ -43,6 +43,7 @@ A wandering trader's market square: a striped wool stall, llama pens, a hitching
   - back wall wool (y+2..3) over barrels (one with `chests/trader_post`) and a hay bale;
   - counter (w -4): barrel, three stripped spruce logs, barrel; on it a potted blue orchid, two carpets, three lit dyed candles, a lantern;
   - a rug of carpets (w -6), a hanging lantern under the ridge, wall banners on the front posts and back wall;
+  - **the trader's cache** (owner, 2026-11-30; like vanilla's abandoned camps): in half the posts (`TraderPosts.CACHE_CHANCE`, from the seed, `TraderPostPiece.cache()`), an oxidized copper chest one under the floor beneath the rug (u 0, w -6), with no tell;
   - no displayed goods on the counter (owner: players could just take them).
 - **Pens:** a spruce fence ring 5 x 7, a gate toward the plaza with lanterns on the fences either side, hay (a stack of two plus one) in a back corner, two water cauldrons in the other. A post with one pen has a cargo pile of hay and barrels on the other side.
 - **Rail:** two 2-high posts, a fence top bar, two water cauldrons and a hay bale in front.
@@ -53,7 +54,8 @@ A wandering trader's market square: a striped wool stall, llama pens, a hitching
 - Blocks with entities are only painted when the chunk being built holds them (worldgen block entities have no level, so sign text is loaded as NBT, not `setText`).
 - **Loot** (nothing that undercuts trading):
   - stall barrel: 3-5 stacks of wheat, dried kelp, bread, string, dyes, paper, now and then a lead; emeralds weight 4 of 93, one at most per pick;
-  - cart barrel: 2-4 stacks of food (wheat, kelp, carrots, potatoes), maybe a hay bale or a lead.
+  - cart barrel: 2-4 stacks of food (wheat, kelp, carrots, potatoes), maybe a hay bale or a lead;
+  - the cache (`chests/trader_post_cache`, after vanilla's `abandoned_camp_secret_chest`): 4-10 emeralds; two of a diamond, a potion (invisibility, night vision, healing, leaping), 1-3 gold, a lead or two, a name tag; and one of vanilla's buried exploration maps (ancient city, trial chambers, mineshaft, desert and jungle temples, warm ocean ruins, mansion).
 
 ## The trader's arrival (`TraderPosts`, `WanderingTraderSpawnerMixin`, `TraderLlamaTetherMixin`)
 
@@ -93,6 +95,7 @@ A wandering trader's market square: a striped wool stall, llama pens, a hitching
   - `everyPostBlockIsSupportedAndFencesEndCleanly`: four seeds (one or two pens, with and without a cart);
   - `postCanBeWalkedThrough`: a trader from the entrance reaches the counter and each pen gate;
   - `tetheredLlamasLeaveWhenTheirStayIsUp`: post llamas and their knots go; a trader llama tied up elsewhere stays (vanilla);
+  - `halfThePostsHideACache`: 40-60 % of 400 seeds; the chest is oxidized copper with the cache loot, one under the floor, covered;
   - `vanillaPlacementWithoutANearbyPost`: no post: vanilla; a post over 96 blocks off: vanilla; a village bell within 48: vanilla.
 - **Core:** `ReworkedMobsCoreGameTest.traderArrivesAtAPostWithLlamasPenned` (body `TraderPostGameTest.traderArrivesWithLlamasPenned`): with two pens and with one, the trader arrives behind the counter with vanilla's stay, two llamas penned (one per pen when two), tethered to the pen fence and counted as tethered at the post.
 - **Client part `traderposts`** (`TraderPostsClientGameTest`): natural posts in seed 20261116, each checked for biome, flat dry floor, sound blocks, clean fences, no monster spawns, and a trader's walk to the counter and gates; shots `traderpost-<i>-above/-front/-left/-backright`, `traderpost-0-counter/-pen`; the daily-spawn redirect from a player 30 blocks off (`traderpost-arrival-front/-pen/-above`); a night shot (`traderpost-night`); prints the density.

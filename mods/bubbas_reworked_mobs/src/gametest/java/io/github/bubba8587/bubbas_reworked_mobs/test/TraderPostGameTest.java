@@ -115,6 +115,32 @@ public class TraderPostGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * The trader's cache: half the posts (400 seeds, 40-60 %), an oxidized copper chest with its loot table, one under the
+	 * floor beneath the stall's rug, covered (no tell), its lid free to open.
+	 */
+	@GameTest(structure = FIELD, maxTicks = 5)
+	public void halfThePostsHideACache(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		int with = 0;
+		long seed = -1;
+		for (long s = 0; s < 400; s++) {
+			if (new TraderPostPiece(s, BlockPos.ZERO).cache() != null) {
+				with++;
+				seed = seed < 0 ? s : seed;
+			}
+		}
+		helper.assertTrue(with >= 160 && with <= 240, "posts with a cache: " + with + " of 400");
+		TraderPostPiece piece = post(helper, seed);
+		BlockPos cache = piece.cache();
+		helper.assertTrue(cache != null && cache.getY() == helper.absolutePos(CENTRE).getY() - 2, "the cache isn't one under the floor: " + cache);
+		helper.assertTrue(level.getBlockState(cache).is(Blocks.COPPER_CHEST.weathering().oxidized()), "no oxidized copper chest: " + level.getBlockState(cache));
+		helper.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity box
+				&& io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPosts.CACHE_LOOT.equals(box.getLootTable()), "the cache has no loot table");
+		helper.assertTrue(level.getBlockState(cache.above()).isSolidRender(), "the cache shows: " + level.getBlockState(cache.above()));
+		helper.succeed();
+	}
+
 	@GameTest(structure = FIELD, maxTicks = 20)
 	public void postCanBeWalkedThrough(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();

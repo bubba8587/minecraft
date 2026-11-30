@@ -45,6 +45,10 @@ public final class TraderPosts {
 	public static final ResourceKey<StructureSet> SET = ResourceKey.create(Registries.STRUCTURE_SET, BubbasReworkedMobs.id("trader_posts"));
 	public static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, BubbasReworkedMobs.id("chests/trader_post"));
 	public static final ResourceKey<LootTable> CART_LOOT = ResourceKey.create(Registries.LOOT_TABLE, BubbasReworkedMobs.id("chests/trader_post_cart"));
+	/** The trader's buried cache (an oxidized copper chest under the stall, like vanilla's abandoned camps). */
+	public static final ResourceKey<LootTable> CACHE_LOOT = ResourceKey.create(Registries.LOOT_TABLE, BubbasReworkedMobs.id("chests/trader_post_cache"));
+	/** Share of posts with the buried cache (vanilla's abandoned camps: half). */
+	public static final float CACHE_CHANCE = 0.5F;
 	public static final String SIGN_LINE_1 = "sign." + BubbasReworkedMobs.MOD_ID + ".trader_post.line1";
 	public static final String SIGN_LINE_2 = "sign." + BubbasReworkedMobs.MOD_ID + ".trader_post.line2";
 	/** Blocks from the player within which a post draws the trader. */

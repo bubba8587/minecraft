@@ -503,6 +503,14 @@ public class TraderPostPiece extends StructurePiece {
 			RandomizableContainer.setBlockEntityLootTable(k.b.level(), RandomSource.create(seed ^ 0xBA22E1L), at(-1, 1, -7), TraderPosts.LOOT);
 		}
 		k.put(0, 1, -7, hay(side(1).getAxis()));
+		// the trader's cache: an oxidized copper chest under the floor beneath the rug, no tell (as vanilla's abandoned camps)
+		BlockPos cache = cache();
+		if (cache != null) {
+			k.put(0, -1, -6, Blocks.COPPER_CHEST.weathering().oxidized().defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, front()));
+			if (k.inside(0, -1, -6)) {
+				RandomizableContainer.setBlockEntityLootTable(k.b.level(), RandomSource.create(seed ^ 0xCAC4EL), cache, TraderPosts.CACHE_LOOT);
+			}
+		}
 		k.put(1, 1, -7, barrel(Direction.UP));
 		k.put(2, 1, -7, barrel(front()));
 		// counter
@@ -681,5 +689,11 @@ public class TraderPostPiece extends StructurePiece {
 	private static void add(BannerPatternLayers.Builder builder, HolderLookup.RegistryLookup<BannerPattern> patterns, ResourceKey<BannerPattern> key,
 			DyeColor color) {
 		builder.add(patterns.getOrThrow(key), color);
+	}
+
+	/** The trader's buried cache under the stall's rug (half of all posts, from the seed), or null. */
+	public @org.jspecify.annotations.Nullable BlockPos cache() {
+		return RandomSource.create(net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(seed ^ 0xCAC4E5L)).nextFloat() < TraderPosts.CACHE_CHANCE
+				? at(0, -1, -6) : null;
 	}
 }
