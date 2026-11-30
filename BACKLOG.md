@@ -83,5 +83,4 @@ Builder jobs:
 - Trim the core suites (World Tweaks 18, Totems 19, Reworked Mobs 21) to one smoke test per mechanic.
 - Tests for the audit's fixes (objectives in hygiene 9.1).
 - Test world stations for the newer content (list in hygiene 9.2); `install-to-modrinth.ps1` items (hygiene 6.3).
-- `CHANGELOG.md` and `MODRINTH.md` for Infused Gems, Reworked Mobs and Totems & Artifacts before their release.
 - Comments that aren't labels (hygiene 1), mostly Reworked Mobs.
