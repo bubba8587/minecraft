@@ -1,0 +1,76 @@
+# Audit: bugs found by reading the code (2026-11-29)
+
+From a read-through of the mods' source (no tests or game runs were allowed in this audit; fixes were compiled only). Each item says what happens for a player, where it is, and how sure the finding is. "Fixed" items are already committed on `develop` (commit `ba915dbf` and the one after it); everything else is open.
+
+## Fixed in this audit (compiled, not tested)
+
+1. **Totems & Artifacts: every monster a ward ever scared stayed in memory for good.** `warding/WardFleeGoal` kept a map from mob to its flee goal, and the goal pointed back at the mob, so the "weak" map could never let go. In single player the old world also stayed in memory after leaving it. The flee goal is now looked up in the mob's own goal list; no map.
+2. **Totems & Artifacts: gathering rings kept a closed world in memory** (the ring's item list points at the world). Rings are now cleared when the server stops. Also: a full ring no longer searches for more items.
+3. **Reworked Mobs: the endermen's "how the land generated" cache kept a closed world in memory.** `enderman/TerrainOracle` chunks point at the world they were made for, and nothing ever cleared the cache (`TerrainOracle.clear` existed but was never called; the mod had no server-stop hook at all). It and running ripples are now cleared when the server stops.
+4. **Infused Gems: the enchanting tooltip for an Infused Gem said "1/2/3 Enchantment Levels"** while the game takes the full cost shown on the button (the spec says the full cost is paid). The tooltip now shows the cost actually paid (`client/mixin/EnchantmentScreenMixin`).
+5. **Reworked Mobs: the ward/sleep-area lookup** (`world/LapsingAreas.contains`) built a new list on every call; it is called for every block the endermen and ripples look at while any ward exists. Now it loops in place.
+
+A milestone test objective for 1-3 worth adding to the specs: "after the server stops, none of the mods' static caches hold a level or an entity".
+
+## Open: real bugs
+
+### B1. Cairn trades always hand back one item (Reworked Mobs) — medium, sure
+
+The trade table and `specs/endermen.md` promise stacks (ender pearls 1-3, chorus fruit 2-6, emeralds 1-3, bottles o' enchanting 1-4, end rods 1-2, dirt 1-4, string 1-3...). The answer is laid on the pad with `HandPlacing.lay`, which takes exactly one item (`stack.split(1)`), and a loot display holds one item anyway (`LootDisplayBlockEntity.setItem`). The rest stays in the courier enderman's hand and is lost with it.
+
+- Where: `enderman/CairnTrades.answer`, `display/HandPlacing.lay`.
+- Owner's call between two easy fixes: make every table entry a single item (and fix the spec), or drop the extra items beside the pad as normal item entities.
+
+### B2. Totem of Growth in a big beacon only works on one side of its area (Totems & Artifacts) — medium, sure of the cause, size not measured
+
+`growth/Growth.boost` stops after 2,048 samples a tick (`GROWTH_MAX_SAMPLES_PER_TICK`) and walks chunks in a fixed order (west to east, north to south). A 4-layer sky beacon needs roughly 2,700 samples a tick and a paired beacon up to about 13,000, so the chunks at the end of the order (east and south) never get a boost.
+
+- Fix idea: count the eligible chunk sections first, and when the total is over the cap, thin every section by the same share (or start at a random chunk each tick).
+
+### B3. A Totem of Gathering ring leaves items that never despawn (Totems & Artifacts) — low, sure
+
+Items pulled into a ring are given unlimited lifetime and no gravity. When the ring ends, gravity comes back but the lifetime doesn't, so those items lie there forever. If their chunk unloads while they hang in the ring and the beacon or statue is then removed, they also keep floating (no gravity is saved with them).
+
+- Where: `gathering/GatheringRing.collect` / `release`.
+
+### B4. A Scuttler Golem can lose its barrel at the top of the world (World Tweaks) — low, sure, very rare
+
+`ScuttlerGolem.setDown` clears the carried barrel even when the barrel block didn't appear. A drop-off sculk block at the build limit passes the "air above" check (void air) but the block can't be placed there, so the barrel and everything in it are gone. Fix: only clear the carried barrel once the barrel's block entity exists.
+
+### B5. Best Slow Falling gem set falls faster with a Slow Falling potion (Infused Gems) — low, sure
+
+Worn gems are reduced by the vanilla effect of the same kind ("the stronger applies"). A perfect Slow Falling set (strength 1.8) falls slower than the potion; drinking the potion on top makes the wearer fall at the potion's (faster) speed. `effect/WornEffects.gravity` uses `GemValues.value`, which subtracts the potion's share.
+
+### B6. Spectral arrows from a gem bow carry no gem hit (Infused Gems) — low, sure
+
+`mixin/ArrowItemMixin` hooks `ArrowItem.createArrow`; `SpectralArrowItem` overrides that method and makes its own arrow class, so nothing is attached. Tipped and plain arrows work.
+
+### B7. Ender gem armor teleports invulnerable wearers (Infused Gems) — low, sure
+
+The blink runs at the very start of `hurtServer`, before the game's own "can't be hurt" checks, so a creative player (or anything invulnerable) wearing Ender gems is still teleported by arrows.
+
+### B8. Small ones
+
+- **Camps:** `CampRoster.one` takes a jockey zombie off its chicken but leaves the chicken behind (patrols remove it).
+- **Cairn trades:** the staring enderman has no AI; if the cairn is warded mid-stare it stays frozen until the ward ends (`CairnTrades.step` returns early while warded).
+- **Scuttler Golem:** reloaded while sinking, the client shows it fully sunk (the phase start time isn't saved); cosmetic.
+- **Amethyst Golem:** jukeboxes placed before the mod was installed aren't known to it until re-placed (the jukebox point-of-interest is only recorded when a jukebox is placed).
+- **Relic vaults:** when a crypt vault straddles a chunk border the two cushions of one table can get different colours (the piece's random numbers are used differently in the chunk that holds the chests); the pedestal weapon's loot is also rolled once per chunk the vault touches.
+- **Herding:** where two pastures overlap, whichever the game happens to list first decides, so the fence line can differ between restarts.
+- **Fabricator Warden:** spawned once ever; a Fabricator first visited in Peaceful never gets one. And a woken Warden is only kept from digging away while a player stays within 64 blocks of the pad: step back for a minute and it leaves for good.
+- **Giant spiders:** a giant that chases prey out of its 2 x 2 chunk territory into unloaded land can lose its claim (the "owner missing" timer runs whenever the territory itself is loaded).
+
+## Gem loss paths (answers an open question in `specs/effect-gems.md`)
+
+The spec lists "how gems are lost, beyond popping out of broken gear" as open. From the code, gems are silently destroyed when:
+
+- two socketed items are combined in an **anvil** (the sacrificed item's gems), and
+- two damaged socketed items are repaired in the **crafting grid** (both items' gems).
+
+The grindstone returns them, and breaking gear pops them out, as designed.
+
+## What was and wasn't read
+
+Read line by line: Extra Recipes, Reworked Mining, Reworked Beacons, Infused Gems, Totems & Artifacts, World Tweaks (server side), and in Reworked Mobs: every mixin except the creeper one, camps (patrols, posts, roster, sites, shade, structures), endermen (all runtime classes), the Ancient Fabricator (all but the design builder), spiders (cocoon, territories, settling, first half of the giant), plus the shared `world`, `spawn`, `sense`, `meter` packages.
+
+Only skimmed by search so far (no line-by-line read): the big world builders (`CampPiece`, `CampDungeon`, `CairnDesign`, `FactoryDesign`), the rest of the spider entities, World Tweaks' client models and animations, and the Reworked Mobs packages `grave`, `undead`, `drowned`, `bosspiglin`, `traderpost`, `captain`, `soulfire`, `bogged`, `display`, `creeper`. Findings from those will be added to this file if the audit continues.

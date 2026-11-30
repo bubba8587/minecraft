@@ -20,7 +20,10 @@ public final class LapsingAreas {
 	private final Map<ServerLevel, Map<Object, Area>> areas = new WeakHashMap<>();
 
 	public void put(ServerLevel level, Object source, AABB box, int lifetimeTicks) {
-		this.areas.computeIfAbsent(level, l -> new HashMap<>()).put(source, new Area(box, level.getGameTime() + Math.max(1, lifetimeTicks)));
+		Map<Object, Area> byLevel = this.areas.computeIfAbsent(level, l -> new HashMap<>());
+		long now = level.getGameTime();
+		byLevel.values().removeIf(area -> area.expiresAt <= now);
+		byLevel.put(source, new Area(box, now + Math.max(1, lifetimeTicks)));
 	}
 
 	public void remove(ServerLevel level, Object source) {
@@ -35,8 +38,16 @@ public final class LapsingAreas {
 		if (this.areas.isEmpty() || !(level instanceof ServerLevel server)) {
 			return false;
 		}
-		for (AABB box : live(server)) {
-			if (box.contains(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)) {
+		Map<Object, Area> byLevel = this.areas.get(server);
+		if (byLevel == null || byLevel.isEmpty()) {
+			return false;
+		}
+		long now = server.getGameTime();
+		double x = pos.getX() + 0.5;
+		double y = pos.getY() + 0.5;
+		double z = pos.getZ() + 0.5;
+		for (Area area : byLevel.values()) {
+			if (area.expiresAt > now && area.box.contains(x, y, z)) {
 				return true;
 			}
 		}
