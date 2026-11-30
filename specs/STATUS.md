@@ -55,6 +55,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 
 **Monster camps** ([spec](monster-camps/README.md))
 - built: camps with rosters, leaders, banner keys, daily reset ([§](monster-camps/camp-basics.md))
+- built: camp minds with a way out: a mob walking home fights back when hit, gives up on a walled-off home and retries; lone patrol members patrol again later; the seated Boss Piglin stands and fights when hit ([§](monster-camps/minds.md))
 - built: camp shade and underground room ([§](monster-camps/shade.md))
 - built: a lit fire quiets a camp ([§](monster-camps/banners-and-resets.md#lighting-a-fire-quiets-a-camp-owner))
 - built: pillager outposts as camps ([§](monster-camps/banners-and-resets.md#pillager-outposts-become-camps-too-owner))
