@@ -23,6 +23,19 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
   - A player who turns around quickly can catch it half behind a tree or a wall, looking at them.
 - Creepers from spawners and trial spawners are ordinary creepers: they hunt players and explode next to them.
 
+### Underground and by day
+
+- Creepers now turn up by day too, but only where daylight doesn't reach: caves, under overhangs, under a roof. On the open surface (including under trees) they still only appear at night.
+- A creeper underground doesn't leave when the sun comes up; it stays like any cave monster. Surface watchers still slip away out of sight by day.
+- Creepers that first appear underground are camouflaged as rock: **stone** creepers, or **deepslate** creepers on deepslate or deep down (below y 0). Dripstone caves and sulfur caves keep their own dripstone and sulfur creepers. On the surface the biome skin is unchanged.
+- New look: the deepslate creeper (16x and in the 32x pack).
+
+### Small behaviours
+
+- A creeper watching an animal no longer builds pillars or edges around it in the open; only players get that treatment.
+- Sneaking up on a creeper in the open: it backs off to about 16 blocks and then holds there, watching you (it used to back away until it lost you).
+- Chase a creeper off in the open and it stays off for about 10 seconds before creeping back.
+
 ### Leaving in the morning
 
 - Night watchers leave when day comes, some time between 10 seconds and about 2.5 minutes after daybreak.
