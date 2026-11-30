@@ -56,6 +56,8 @@ public class MobFactoryGameTest {
 	private static final int SPACING = 256;
 	/** Running sites per forced chunk. */
 	private static final java.util.Map<Long, Integer> FORCED = new java.util.HashMap<>();
+	/** The chunks this class forced itself (not ones the test runner had forced already). */
+	private static final java.util.Set<Long> OURS = new java.util.HashSet<>();
 	/** A full count: 8 lamps x 40 ticks, then the 20-tick lift. */
 	static final int COUNT = 8 * 40 + 20;
 	/** Ticks allowed for the forced chunks to start ticking entities. */
@@ -126,10 +128,14 @@ public class MobFactoryGameTest {
 					long key = net.minecraft.world.level.ChunkPos.pack(x, z);
 					int users = FORCED.merge(key, on ? 1 : -1, Integer::sum);
 					if (on && users == 1) {
-						level.setChunkForced(x, z, true);
+						if (level.setChunkForced(x, z, true)) {
+							OURS.add(key);
+						}
 					} else if (!on && users <= 0) {
 						FORCED.remove(key);
-						level.setChunkForced(x, z, false);
+						if (OURS.remove(key)) { // never unforce a chunk the test runner forced for another test's area
+							level.setChunkForced(x, z, false);
+						}
 					}
 				}
 			}

@@ -46,6 +46,8 @@ public class BossPiglinRenderer extends HumanoidMobRenderer<BossPiglin, BossPigl
 		state.armPose = entity.getArmPose();
 		state.isConverting = entity.isConverting();
 		state.seated = entity.seatedBlend(partialTicks);
+		state.urging = entity.urgeBlend(partialTicks);
+		state.cheering = entity.cheerBlend(partialTicks);
 		// the fleeing look only while it moves (vanilla's smoothed walk speed), so a fleeing boss standing still stands still
 		state.fleeing = entity.fleeingBlend(partialTicks) * Math.min(1.0F, state.walkAnimationSpeed * FLEE_LOOK_PER_WALK);
 	}

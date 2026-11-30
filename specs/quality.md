@@ -138,6 +138,7 @@ Every published mod's test mod fixes that with shared code in `gradle/shared-gam
 Rules:
 - `maxAttempts` does nothing on the test server (only a test's first attempt counts). Don't use it to paper over a flake.
 - Chase one test with `-PgametestFilter=<selector>`.
+- Unforce only a chunk your test forced: `setChunkForced(x, z, true)` returns false when it was forced already, which for a neighbouring test's area means the test runner forced it, and unforcing that stops every entity in that test from ticking (seen 2026-11-30: `BossPiglinGameTest.oneBossWhenHeWanderedFar` unforced a chunk 60 blocks off, and the bosses and rosters of the next test froze at age 41). `MobFactoryGameTest` and the boss test now keep only their own.
 - Open flakes are listed under "Flaky tests" below; a flake is a bug (`docs/process/fixing.md`).
 
 Still unexplained, and not seen since the fixes below: the light engine standing still (`strongLightCalmsSleepersInWorld`), and a drowned freezing mid-water at path node 2 (`swimsToALurkSpotNearThePlayer`).

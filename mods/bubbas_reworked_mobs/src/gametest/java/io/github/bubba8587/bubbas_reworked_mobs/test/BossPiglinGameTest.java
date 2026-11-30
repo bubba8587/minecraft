@@ -181,7 +181,7 @@ public class BossPiglinGameTest {
 		List<Mob> roster = roster(helper, site);
 		BossPiglin boss = boss(helper, site);
 		Vec3 seat = site.throne().seat();
-		Vec3 front = seat.add(site.throne().facing().getStepX() * 3.2, 0.0, site.throne().facing().getStepZ() * 3.2);
+		Vec3 front = seat.add(site.throne().facing().getStepX() * 4.2, 0.0, site.throne().facing().getStepZ() * 4.2);
 		ServerPlayer player = TestPlayers.survival(helper);
 		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
 		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
@@ -198,8 +198,21 @@ public class BossPiglinGameTest {
 				.thenWaitUntil(() -> helper.assertTrue(!boss.isSeated() && boss.isFleeing(), "stands once the roster is gone"))
 				.thenExecute(() -> start[0] = boss.distanceTo(player))
 				.thenWaitUntil(() -> helper.assertTrue(boss.distanceTo(player) > start[0] + 3.0,
-						"moves away from the player: " + boss.distanceTo(player) + " from " + start[0]))
+						"moves away from the player: " + boss.distanceTo(player) + " from " + start[0] + " boss " + helper.relativeVec(boss.position()) + " player " + helper.relativeVec(player.position()) + " path " + pathOf(helper, boss)))
 				.thenSucceed();
+	}
+
+	/** His current route as test-relative cells from the next node on, for failure messages. */
+	private static String pathOf(GameTestHelper helper, Mob mob) {
+		var path = mob.getNavigation().getPath();
+		if (path == null) {
+			return "none";
+		}
+		StringBuilder out = new StringBuilder();
+		for (int i = path.getNextNodeIndex(); i < path.getNodeCount(); i++) {
+			out.append(helper.relativePos(path.getNodePos(i)).toShortString()).append(' ');
+		}
+		return out.toString();
 	}
 
 	/** One roster member kept, standing still (no AI), so the roster lives and nobody else joins the fight. */
@@ -417,9 +430,12 @@ public class BossPiglinGameTest {
 				.thenSucceed();
 	}
 
-	/** Cornered (a player within 2 blocks for a moment) it slaps about as hard as a piglin's punch, with knockback. */
-	@GameTest(maxTicks = 120)
-	public void corneredItSlapsLikeAPiglin(GameTestHelper helper) {
+	/**
+	 * Cornered (a player within 2 blocks for a moment): the first time he throws a piglin barter at the player and
+	 * does no damage; the next time he slaps about as hard as a piglin's punch, with knockback.
+	 */
+	@GameTest(maxTicks = 200)
+	public void corneredHeBribesThenSlaps(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		TestFloors.stone(helper);
 		for (int dx = -1; dx <= 1; dx++) {
@@ -438,6 +454,8 @@ public class BossPiglinGameTest {
 		boss.setImmuneToZombification(true);
 		level.addFreshEntity(boss);
 		TestCleanup.whenDone(helper, boss::discard);
+		AABB area = helper.getBounds().inflate(2.0);
+		TestCleanup.whenDone(helper, () -> level.getEntitiesOfClass(ItemEntity.class, area).forEach(Entity::discard));
 		ServerPlayer player = TestPlayers.survivalAt(helper, 3.5, 5.1);
 		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
 		Piglin piglin = EntityTypes.PIGLIN.create(level, EntitySpawnReason.COMMAND);
@@ -446,11 +464,19 @@ public class BossPiglinGameTest {
 		helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == punch, "a piglin's punch: " + boss.getAttributeValue(Attributes.ATTACK_DAMAGE)
 				+ " vs " + punch);
 		helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_KNOCKBACK) > 0.0, "the slap knocks back");
-		helper.succeedWhen(() -> {
-			float lost = player.getMaxHealth() - player.getHealth();
-			helper.assertTrue(lost > 0.0F, "not slapped yet");
-			helper.assertTrue(lost >= punch * 0.5 && lost <= punch * 1.5 + 1.0, "slapped for " + lost + " (a piglin's punch " + punch + ")");
-		});
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(boss.bribed(), "cornered: no bribe yet"))
+				.thenExecute(() -> {
+					List<ItemEntity> thrown = level.getEntitiesOfClass(ItemEntity.class, area);
+					helper.assertTrue(!thrown.isEmpty(), "a barter thrown at the player");
+					helper.assertTrue(player.getHealth() == player.getMaxHealth(), "the bribe does no damage: " + player.getHealth());
+				})
+				.thenWaitUntil(() -> {
+					float lost = player.getMaxHealth() - player.getHealth();
+					helper.assertTrue(lost > 0.0F, "not slapped yet");
+					helper.assertTrue(lost >= punch * 0.5 && lost <= punch * 1.5 + 1.0, "slapped for " + lost + " (a piglin's punch " + punch + ")");
+				})
+				.thenSucceed();
 	}
 
 	/** Its outpost's reset brings it back seated: a new one when it's gone, the same one sat back down while it lives. */
@@ -498,8 +524,9 @@ public class BossPiglinGameTest {
 		BossPiglin[] second = new BossPiglin[1];
 		BlockPos far = new BlockPos(site.box().maxX() + 60, (int) first.getY(), site.centre().getZ());
 		net.minecraft.world.level.ChunkPos farChunk = net.minecraft.world.level.ChunkPos.containing(far);
-		level.setChunkForced(farChunk.x(), farChunk.z(), true);
-		TestCleanup.whenDone(helper, () -> level.setChunkForced(farChunk.x(), farChunk.z(), false));
+		if (level.setChunkForced(farChunk.x(), farChunk.z(), true)) { // only ours to unforce: it may be another test's area, which the runner forces
+			TestCleanup.whenDone(helper, () -> level.setChunkForced(farChunk.x(), farChunk.z(), false));
+		}
 		helper.runAfterDelay(2, () -> clear(helper, site));
 		helper.startSequence()
 				.thenWaitUntil(() -> helper.assertTrue(first.isFleeing(), "stands once the roster is gone"))
@@ -511,7 +538,9 @@ public class BossPiglinGameTest {
 					CampSites.resetCheck(level, site, true);
 					roster(helper, site);
 					helper.assertTrue(bossesOf(helper, site).size() == 1, "one boss for the outpost, found " + bossesOf(helper, site).size());
-					helper.assertTrue(boss(helper, site) == first && first.isSeated(), "the boss that wandered off sits back down");
+					helper.assertTrue(bossesOf(helper, site).getFirst() == first && (first.isSeated() || first.mind() == BossPiglin.Mind.RETURNING),
+							"the boss that wandered off sits back down, or walks back with a player near: " + io.github.bubba8587.shared.test.MobTrace.minds(first));
+					first.seatAt(site.throne().seat(), site.throne().facing().toYRot());
 					clear(helper, site);
 				})
 				.thenWaitUntil(() -> helper.assertTrue(first.isFleeing(), "stands again"))
@@ -534,6 +563,317 @@ public class BossPiglinGameTest {
 					roster(helper, site);
 					helper.assertTrue(BossPiglin.of(level, site).isEmpty(), "a boss made while the outpost's boss is off in unloaded chunks");
 				})
+				.thenSucceed();
+	}
+
+	// --- going home, claiming thrones, seated reactions, cushion thrones, the boss bar (owner, 2026-11-30) ------
+
+	/** His roster dead and nobody near for the quiet minute, he walks home and sits alone; a player within 16 gets him up again. */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 500)
+	public void goesHomeAfterTheQuietMinuteAndGetsUpForAPlayer(GameTestHelper helper) {
+		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
+		CampSite site = site(helper, piece);
+		roster(helper, site);
+		BossPiglin boss = boss(helper, site);
+		Vec3 seat = site.throne().seat();
+		Vec3 away = seat.add(site.throne().facing().getStepX() * 6.0, 0.0, site.throne().facing().getStepZ() * 6.0);
+		ServerPlayer[] player = new ServerPlayer[1];
+		TestCleanup.whenDone(helper, () -> {
+			if (player[0] != null) {
+				TestPlayers.remove(helper, player[0]);
+			}
+		});
+		long[] at = new long[1];
+		helper.runAfterDelay(2, () -> clear(helper, site));
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(boss.isFleeing() && !boss.settling(), "stands once the roster is gone"))
+				.thenExecute(() -> {
+					boss.snapTo(away.x, Math.floor(seat.y), away.z, 0.0F, 0.0F);
+					boss.quietFor(BossPiglinTuning.HOME_QUIET_TICKS - 2 * BossPiglinTuning.ROSTER_CHECK);
+				})
+				.thenWaitUntil(() -> helper.assertTrue(boss.mind() == BossPiglin.Mind.HOMING, "the quiet minute over, he heads home: "
+						+ io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenWaitUntil(() -> helper.assertTrue(boss.mind() == BossPiglin.Mind.ALONE && boss.isSeated() && boss.position().distanceTo(seat) < 0.1,
+						"home, he sits alone on his throne: at " + boss.position() + " seat " + seat + " " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenExecute(() -> {
+					player[0] = TestPlayers.survival(helper);
+					player[0].addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 30, 4, false, false));
+					player[0].snapTo(away.x, Math.floor(seat.y), away.z, 0.0F, 0.0F);
+					at[0] = helper.getTick();
+				})
+				.thenWaitUntil(() -> helper.assertTrue(boss.isFleeing() && !boss.isSeated(), "a player within 16 gets him up: " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenExecute(() -> helper.assertTrue(helper.getTick() - at[0] <= 2, "at once, took " + (helper.getTick() - at[0]) + " ticks"))
+				.thenSucceed();
+	}
+
+	/** On a roster reset with a survival player within 32 he walks back to the throne instead of being snapped onto it. */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 500)
+	public void walksBackOnAResetWithAPlayerNear(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
+		CampSite site = site(helper, piece);
+		roster(helper, site);
+		BossPiglin boss = boss(helper, site);
+		Vec3 seat = site.throne().seat();
+		Vec3 away = seat.add(site.throne().facing().getStepX() * 6.0, 0.0, site.throne().facing().getStepZ() * 6.0);
+		ServerPlayer player = TestPlayers.connected(helper, GameType.SURVIVAL);
+		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 30, 4, false, false));
+		Vec3 p = seat.add(site.throne().facing().getStepX() * 24.0, 0.0, site.throne().facing().getStepZ() * 24.0);
+		player.snapTo(p.x, Math.floor(seat.y) + 6.0, p.z, 0.0F, 0.0F);
+		player.setNoGravity(true);
+		helper.runAfterDelay(2, () -> clear(helper, site));
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(boss.isFleeing() && !boss.settling(), "stands once the roster is gone"))
+				.thenExecute(() -> {
+					boss.snapTo(away.x, Math.floor(seat.y), away.z, 0.0F, 0.0F);
+					helper.assertTrue(boss.distanceTo(player) > BossPiglinTuning.FLEE_DISTANCE && boss.distanceTo(player) < BossPiglinTuning.RESET_WALK_RANGE,
+							"the player is within 32 but not 16: " + boss.distanceTo(player));
+					CampSites.resetCheck(level, site, true);
+					roster(helper, site);
+					helper.assertTrue(boss(helper, site) == boss, "the same boss");
+					helper.assertTrue(boss.mind() == BossPiglin.Mind.RETURNING && !boss.isSeated(), "with a player near he walks back, not snapped: "
+							+ io.github.bubba8587.shared.test.MobTrace.minds(boss));
+				})
+				.thenWaitUntil(() -> helper.assertTrue(boss.isSeated() && boss.mind() == BossPiglin.Mind.SEATED && boss.position().distanceTo(seat) < 0.1,
+						"walks back and sits: at " + boss.position() + " " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenSucceed();
+	}
+
+	/**
+	 * An egg or command boss with no outpost, put near a free outpost throne (its roster spawned and its own boss gone for good,
+	 * so the camp tick can't bring a boss of its own), adopts the outpost and sits on it; the roster's seating finds him.
+	 */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 400)
+	public void eggBossClaimsAFreeThrone(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
+		CampSite site = site(helper, piece);
+		roster(helper, site);
+		boss(helper, site).discard();
+		Vec3 seat = site.throne().seat();
+		Vec3 near = seat.add(site.throne().facing().getStepX() * 7.0, 0.0, site.throne().facing().getStepZ() * 7.0);
+		BossPiglin egg = eggBoss(helper, near.x, Math.floor(seat.y), near.z);
+		helper.assertTrue(egg.siteId() == null && CampSites.boss(level, site).free(), "an egg boss and a free throne");
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(Long.valueOf(site.id()).equals(egg.siteId()) && site.boss() != null && site.boss().id().equals(egg.getUUID()),
+						"claims the outpost: " + io.github.bubba8587.shared.test.MobTrace.minds(egg)))
+				.thenWaitUntil(() -> helper.assertTrue(egg.isSeated() && egg.position().distanceTo(seat) < 0.1,
+						"walks over and sits: at " + egg.position() + " seat " + seat + " " + io.github.bubba8587.shared.test.MobTrace.minds(egg)))
+				.thenExecute(() -> {
+					helper.assertTrue(BossPiglins.seat(level, site) == egg, "the roster's seating finds him");
+					helper.assertTrue(bossesOf(helper, site).size() == 1 && boss(helper, site) == egg, "the roster brings no second boss");
+				})
+				.thenSucceed();
+	}
+
+	/** An egg boss doesn't claim a throne whose outpost has a living boss. */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 200)
+	public void eggBossLeavesAThroneWithALivingBoss(GameTestHelper helper) {
+		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
+		CampSite site = site(helper, piece);
+		roster(helper, site);
+		BossPiglin owner = boss(helper, site);
+		Vec3 seat = site.throne().seat();
+		Vec3 near = seat.add(site.throne().facing().getStepX() * 7.0, 0.0, site.throne().facing().getStepZ() * 7.0);
+		BossPiglin egg = eggBoss(helper, near.x, Math.floor(seat.y), near.z);
+		helper.startSequence()
+				.thenIdle(4 * BossPiglinTuning.CLAIM_CHECK)
+				.thenExecute(() -> {
+					helper.assertTrue(egg.siteId() == null && egg.seat() == null, "the egg boss claims nothing: " + io.github.bubba8587.shared.test.MobTrace.minds(egg));
+					helper.assertTrue(owner.isAlive() && site.boss().id().equals(owner.getUUID()), "the outpost keeps its boss");
+				})
+				.thenSucceed();
+	}
+
+	/** An egg-spawned boss standing at {@code (x, y, z)} (absolute), immune to zombifying, cleared when the test is done. */
+	private static BossPiglin eggBoss(GameTestHelper helper, double x, double y, double z) {
+		ServerLevel level = helper.getLevel();
+		BossPiglin boss = BossPiglins.BOSS_PIGLIN.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+		boss.snapTo(x, y, z, 0.0F, 0.0F);
+		boss.finalizeSpawn(level, level.getCurrentDifficultyAt(boss.blockPosition()), EntitySpawnReason.SPAWN_ITEM_USE, null);
+		boss.setImmuneToZombification(true);
+		level.addFreshEntity(boss);
+		TestCleanup.whenDone(helper, boss::discard);
+		return boss;
+	}
+
+	/** One roster member left with no AI, the rest gone, so the roster lives and nobody fights. */
+	private static Mob stillGuard(List<Mob> roster) {
+		keepOneStill(roster);
+		return roster.getFirst();
+	}
+
+	/** While a guard has a player as its target he urges it on (the urging pose); when none does, he stops. */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 200)
+	public void urgesHisGuardsOnWhileOneTargetsAPlayer(GameTestHelper helper) {
+		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
+		CampSite site = site(helper, piece);
+		Mob guard = stillGuard(roster(helper, site));
+		BossPiglin boss = boss(helper, site);
+		ServerPlayer player = TestPlayers.connected(helper, GameType.SURVIVAL);
+		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 30, 4, false, false));
+		Vec3 p = site.throne().seat().add(site.throne().facing().getStepX() * 8.0, 0.0, site.throne().facing().getStepZ() * 8.0);
+		player.snapTo(p.x, Math.floor(p.y), p.z, 0.0F, 0.0F);
+		long[] at = new long[1];
+		helper.startSequence()
+				.thenIdle(5)
+				.thenExecute(() -> {
+					helper.assertTrue(boss.isSeated() && boss.seatPose() == BossPiglin.POSE_NONE, "seated, no pose");
+					aimGuard(guard, player);
+					at[0] = helper.getTick();
+				})
+				.thenWaitUntil(() -> helper.assertTrue(boss.seatPose() == BossPiglin.POSE_URGING, "a guard targets the player: he urges it on"))
+				.thenExecute(() -> {
+					helper.assertTrue(helper.getTick() - at[0] <= BossPiglinTuning.ROSTER_CHECK + 1, "on the roster check, took " + (helper.getTick() - at[0]));
+					helper.assertTrue(boss.isSeated(), "still seated");
+					aimGuard(guard, null);
+				})
+				.thenWaitUntil(() -> helper.assertTrue(boss.seatPose() == BossPiglin.POSE_NONE, "no guard targets a player: he stops"))
+				.thenSucceed();
+	}
+
+	private static void aimGuard(Mob guard, @org.jspecify.annotations.Nullable ServerPlayer player) {
+		guard.setTarget(player);
+		if (guard instanceof net.minecraft.world.entity.monster.piglin.AbstractPiglin piglin) {
+			if (player == null) {
+				piglin.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET);
+			} else {
+				piglin.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET, player);
+			}
+		}
+	}
+
+	/** A guard hitting a player sets him cheering in his seat for CHEER_TICKS, then he stops. */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 200)
+	public void cheersWhenAGuardHitsAPlayer(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
+		CampSite site = site(helper, piece);
+		Mob guard = stillGuard(roster(helper, site));
+		BossPiglin boss = boss(helper, site);
+		ServerPlayer player = TestPlayers.connected(helper, GameType.SURVIVAL);
+		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 30, 1, false, false));
+		player.snapTo(guard.getX() + 1.0, guard.getY(), guard.getZ(), 0.0F, 0.0F);
+		long[] at = new long[1];
+		helper.startSequence()
+				.thenIdle(65) // a newly joined player's spawn protection (vanilla 60 ticks)
+				.thenExecute(() -> {
+					helper.assertTrue(boss.isSeated() && boss.seatPose() == BossPiglin.POSE_NONE, "seated, no pose");
+					helper.assertTrue(guard.doHurtTarget(level, player), "the guard's hit lands");
+					at[0] = helper.getTick();
+				})
+				.thenWaitUntil(() -> helper.assertTrue(boss.seatPose() == BossPiglin.POSE_CHEERING, "a guard hit the player: he cheers"))
+				.thenExecute(() -> helper.assertTrue(helper.getTick() - at[0] <= BossPiglinTuning.ROSTER_CHECK + 1, "on the roster check, took " + (helper.getTick() - at[0])))
+				.thenWaitUntil(() -> helper.assertTrue(boss.seatPose() == BossPiglin.POSE_NONE && helper.getTick() - at[0] >= BossPiglinTuning.CHEER_TICKS,
+						"the cheer ends after " + BossPiglinTuning.CHEER_TICKS + " ticks"))
+				.thenSucceed();
+	}
+
+	/** A 2 x 2 square of cushions on the field's grass at (x, z)..(x+1, z+1); cleared when the test is done. */
+	private static List<net.minecraft.world.entity.decoration.Cushion> cushions(GameTestHelper helper, int x, int z) {
+		ServerLevel level = helper.getLevel();
+		List<net.minecraft.world.entity.decoration.Cushion> out = new ArrayList<>();
+		for (int dx = 0; dx < 2; dx++) {
+			for (int dz = 0; dz < 2; dz++) {
+				var cushion = EntityTypes.CUSHION.create(level, EntitySpawnReason.COMMAND);
+				Vec3 at = helper.absoluteVec(new Vec3(x + dx + 0.5, 8.0, z + dz + 0.5));
+				cushion.setPos(at.x, at.y, at.z);
+				level.addFreshEntity(cushion);
+				out.add(cushion);
+			}
+		}
+		TestCleanup.whenDone(helper, () -> out.forEach(Entity::discard));
+		return out;
+	}
+
+	/**
+	 * An egg boss claims a 2 x 2 cushion square and sits on it facing away from the blocks behind it; a player right
+	 * next to him doesn't get him up; one cushion broken, he stands.
+	 */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 400)
+	public void claimsACushionThroneFacingAwayFromItsBackrest(GameTestHelper helper) {
+		List<net.minecraft.world.entity.decoration.Cushion> square = cushions(helper, 10, 20);
+		for (int x = 10; x <= 11; x++) {
+			for (int y = 8; y <= 9; y++) {
+				helper.setBlock(new BlockPos(x, y, 22), Blocks.POLISHED_BLACKSTONE_BRICKS);
+			}
+		}
+		TestCleanup.whenDone(helper, () -> CampsGameTest.resetField(helper));
+		Vec3 from = helper.absoluteVec(new Vec3(15.5, 8.0, 12.5));
+		BossPiglin egg = eggBoss(helper, from.x, from.y, from.z);
+		Vec3 seat = helper.absoluteVec(new Vec3(11.0, 8.25, 21.0 - (1.0 - io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.ThroneDesign.SEAT_DEPTH)));
+		ServerPlayer[] player = new ServerPlayer[1];
+		TestCleanup.whenDone(helper, () -> {
+			if (player[0] != null) {
+				TestPlayers.remove(helper, player[0]);
+			}
+		});
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(egg.cushions() != null, "claims the cushion square: " + io.github.bubba8587.shared.test.MobTrace.minds(egg)))
+				.thenWaitUntil(() -> helper.assertTrue(egg.isSeated() && egg.mind() == BossPiglin.Mind.SEATED && egg.position().distanceTo(seat) < 0.1,
+						"sits on it: at " + helper.relativeVec(egg.position()) + " seat " + helper.relativeVec(seat) + " " + io.github.bubba8587.shared.test.MobTrace.minds(egg)))
+				.thenExecute(() -> {
+					float facing = net.minecraft.core.Direction.NORTH.toYRot();
+					helper.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(egg.getYRot() - facing)) < 1.0F, "faces away from the backrest (north): yaw " + egg.getYRot());
+					player[0] = TestPlayers.survival(helper);
+					player[0].addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 30, 4, false, false));
+					Vec3 p = helper.absoluteVec(new Vec3(11.0, 8.0, 18.0));
+					player[0].snapTo(p.x, p.y, p.z, 0.0F, 0.0F);
+				})
+				.thenIdle(60)
+				.thenExecute(() -> {
+					helper.assertTrue(egg.isSeated() && egg.mind() == BossPiglin.Mind.SEATED, "a player next to him on his cushions doesn't get him up: "
+							+ io.github.bubba8587.shared.test.MobTrace.minds(egg));
+					square.getFirst().discard();
+				})
+				.thenWaitUntil(() -> helper.assertTrue(!egg.isSeated() && egg.isFleeing() && egg.cushions() == null, "a cushion gone, he stands: "
+						+ io.github.bubba8587.shared.test.MobTrace.minds(egg)))
+				.thenSucceed();
+	}
+
+	/** A boss whose outpost owns him (his throne standing) never takes a cushion throne. */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 300)
+	public void outpostBossIgnoresACushionThrone(GameTestHelper helper) {
+		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
+		CampSite site = site(helper, piece);
+		roster(helper, site);
+		BossPiglin boss = boss(helper, site);
+		BlockPos front = BlockPos.containing(helper.relativeVec(site.throne().seat().add(site.throne().facing().getStepX() * 5.0, 0.0,
+				site.throne().facing().getStepZ() * 5.0)));
+		helper.runAfterDelay(2, () -> clear(helper, site));
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(boss.isFleeing() && !boss.settling(), "stands once the roster is gone"))
+				.thenExecute(() -> cushions(helper, front.getX(), front.getZ()))
+				.thenIdle(4 * BossPiglinTuning.CLAIM_CHECK)
+				.thenExecute(() -> helper.assertTrue(boss.cushions() == null && boss.seat().distanceTo(site.throne().seat()) < 0.1,
+						"keeps his outpost throne: " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenSucceed();
+	}
+
+	/** A player who comes into view of a boss (vanilla's entity tracker calls startSeenByPlayer) is in his boss bar (yellow, progress), and its progress follows his health after a hit. */
+	@GameTest(maxTicks = 100)
+	public void bossBarFollowsHisHealth(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		TestFloors.stone(helper);
+		BossPiglin boss = standingBoss(helper, 3.5, 3.5);
+		boss.setImmuneToZombification(true);
+		TestCleanup.whenDone(helper, boss::discard);
+		ServerPlayer player = TestPlayers.survivalAt(helper, 3.5, 7.5);
+		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		helper.assertTrue(boss.bossEvent().getColor() == net.minecraft.world.BossEvent.BossBarColor.YELLOW
+				&& boss.bossEvent().getOverlay() == net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS, "a yellow progress bar");
+		helper.startSequence()
+				.thenExecute(() -> {
+					boss.startSeenByPlayer(player);
+					helper.assertTrue(boss.bossEvent().getPlayers().contains(player), "the player who sees him sees his bar");
+				})
+				.thenExecute(() -> boss.hurtServer(level, level.damageSources().playerAttack(player), 10.0F))
+				.thenWaitUntil(() -> helper.assertTrue(boss.getHealth() < boss.getMaxHealth()
+						&& Math.abs(boss.bossEvent().getProgress() - boss.getHealth() / boss.getMaxHealth()) < 0.001F,
+						"the bar follows his health: " + boss.bossEvent().getProgress() + " for " + boss.getHealth() + " / " + boss.getMaxHealth()))
 				.thenSucceed();
 	}
 
@@ -624,7 +964,7 @@ public class BossPiglinGameTest {
 	 * Outside the Nether a boss that isn't immune zombifies into the zombified Boss Piglin: a vanilla ZombifiedPiglin
 	 * subclass at the boss's size, with vanilla's goals, his gear, health ratio, name and persistence, and nausea.
 	 */
-	@GameTest(maxTicks = 60)
+	@GameTest(maxTicks = 100)
 	public void zombifiesIntoTheZombifiedBoss(GameTestHelper helper) {
 		TestFloors.stone(helper);
 		BossPiglin boss = standingBoss(helper, 3.5, 3.5);
@@ -634,10 +974,15 @@ public class BossPiglinGameTest {
 		boss.setHealth(boss.getMaxHealth() * 0.5F);
 		boss.setCustomName(net.minecraft.network.chat.Component.literal("Gordo"));
 		boss.setTimeInOverworld(net.minecraft.world.entity.monster.piglin.AbstractPiglin.CONVERSION_TIME);
+		ServerPlayer player = TestPlayers.survivalAt(helper, 3.5, 7.5);
+		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 30, 4, false, false));
+		ZombifiedBossPiglin[] made = new ZombifiedBossPiglin[1];
 		helper.startSequence()
 				.thenWaitUntil(() -> helper.assertTrue(boss.isRemoved() && zombifiedBosses(helper).size() == 1, "converted"))
 				.thenExecute(() -> {
 					ZombifiedBossPiglin z = zombifiedBosses(helper).getFirst();
+					made[0] = z;
 					helper.assertTrue(z instanceof ZombifiedPiglin && z.getType() == BossPiglins.ZOMBIFIED_BOSS_PIGLIN, "a ZombifiedPiglin subclass of its own type");
 					helper.assertTrue(z.getBbWidth() == boss.getBbWidth() && z.getBbHeight() == boss.getBbHeight() && !z.isBaby(),
 							"the boss's size: " + z.getBbWidth() + " x " + z.getBbHeight());
@@ -651,6 +996,14 @@ public class BossPiglinGameTest {
 					helper.assertTrue(!z.isNoGravity() && z.fireImmune(), "falls, and fire doesn't hurt it (as a zombified piglin)");
 					assertBossGear(helper, z);
 					assertZombifiedPiglinGoals(helper, z);
+					helper.assertTrue(z.bossEvent().getColor() == net.minecraft.world.BossEvent.BossBarColor.GREEN, "a green boss bar");
+					z.startSeenByPlayer(player);
+				})
+				.thenWaitUntil(() -> {
+					ZombifiedBossPiglin z = made[0];
+					helper.assertTrue(z.bossEvent().getPlayers().contains(player) && Math.abs(z.bossEvent().getProgress() - 0.5F) < 0.01F
+							&& z.bossEvent().getName().getString().equals("Gordo"), "the zombified boss's bar works: progress " + z.bossEvent().getProgress()
+							+ " name " + z.bossEvent().getName().getString() + " seen " + z.bossEvent().getPlayers().contains(player));
 				})
 				.thenSucceed();
 	}

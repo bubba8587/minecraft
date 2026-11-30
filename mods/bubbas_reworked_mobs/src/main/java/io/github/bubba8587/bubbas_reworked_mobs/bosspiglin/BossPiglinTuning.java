@@ -56,7 +56,33 @@ public final class BossPiglinTuning {
 	public static final double RETURN_PROGRESS = 0.5;
 	public static final int RETURN_TRIES = 5;
 	/** He sits back down within this of the spot in front of the seat (blocks). */
-	public static final double SIT_REACH = 1.5;
+	public static final double SIT_REACH = 2.0;
+
+	// --- going home, claiming a throne ----------------------------------------------------------------
+
+	/** Fleeing with a throne to go to, he heads home once no survival player has been this near (blocks)... */
+	public static final double HOME_QUIET_RANGE = 32.0;
+	/** ...for this long (ticks; counted on the roster check). */
+	public static final int HOME_QUIET_TICKS = 1200;
+	/** On a roster reset a survival player this near (blocks) sees him walk back instead of being sat down at once. */
+	public static final double RESET_WALK_RANGE = 32.0;
+	/** With no throne he looks for one this often (ticks)... */
+	public static final int CLAIM_CHECK = 40;
+	/** ...this near (blocks): a free outpost throne's seat, or a cushion square's centre. */
+	public static final double CLAIM_RANGE = 16.0;
+	/** A cushion this far (blocks) from where it was when he claimed it has been moved: the throne is gone. */
+	public static final double CUSHION_MOVED = 0.1;
+	/** Of the 4 cells (2 across, 2 high) behind a side of a cushion square, at least this many solid make a backrest. */
+	public static final int BACKREST_CELLS = 2;
+
+	// --- seated reactions ----------------------------------------------------------------------------
+
+	/** Urging his guards on: average ticks between angry grunts (his idle shouts: SHOUT_INTERVAL). */
+	public static final int URGE_SHOUT_INTERVAL = 40;
+	/** Cheering a guard's hit: this long (ticks)... */
+	public static final int CHEER_TICKS = 40;
+	/** ...and not again for this long after it starts (ticks). */
+	public static final int CHEER_COOLDOWN = 100;
 
 	// --- warded --------------------------------------------------------------------------------------
 
@@ -82,6 +108,8 @@ public final class BossPiglinTuning {
 	public static final double FLEE_STUCK_MOVE = 0.5;
 	public static final int FLEE_STUCK_STEPS = 3;
 	public static final int FLEE_STUCK_TICKS = 100;
+	/** Fleeing, routes through cells within this (blocks, each way) of his seat are skipped: his throne is a dead end. */
+	public static final double FLEE_AVOID_SEAT = 1.6;
 	/** Closer than this he sprints (FLEE_SPRINT), else walks fast (FLEE_WALK). */
 	public static final double FLEE_SPRINT_DISTANCE = 8.0;
 	/** A run target's ground is looked for from this many blocks above him downward. */
@@ -114,8 +142,10 @@ public final class BossPiglinTuning {
 	public static final double CORNER_RANGE = 2.0;
 	/** ...for this many ticks in a row gets slapped... */
 	public static final int CORNER_TICKS = 20;
-	/** ...and not again for this many ticks. */
+	/** ...and not again for this many ticks. The first cornering is a bribe instead (one barter roll), once per boss. */
 	public static final int SLAP_COOLDOWN = 40;
+	/** The bribe's nervous squeal, pitch against his voice. */
+	public static final float BRIBE_SQUEAL_PITCH = 1.3F;
 
 	// --- client --------------------------------------------------------------------------------------
 

@@ -77,6 +77,48 @@ public class BossPiglinClientGameTest implements FabricClientGameTest {
 			tp(context, server, seat.x - 0.2, y + 1.6, z - 2.6, 0.0F, 18.0F);
 			context.takeScreenshot("bosspiglin-armour-close");
 
+			// --- seated reactions (urging, cheering) on thrones east, and a player-made cushion throne north ---
+			BlockPos urgeAnchor = new BlockPos(x + 14, y, z);
+			BlockPos cheerAnchor = new BlockPos(x + 20, y, z);
+			Vec3 urgeSeat = Vec3.atLowerCornerOf(urgeAnchor).add(ThroneDesign.seat(Direction.NORTH));
+			Vec3 cheerSeat = Vec3.atLowerCornerOf(cheerAnchor).add(ThroneDesign.seat(Direction.NORTH));
+			Vec3 cushionSeat = new Vec3(x + 13.0, y + 0.25, z - 8.0 - (1.0 - ThroneDesign.SEAT_DEPTH));
+			onServer(server, level -> {
+				throne(level, urgeAnchor);
+				throne(level, cheerAnchor);
+				for (byte pose : new byte[] { BossPiglin.POSE_URGING, BossPiglin.POSE_CHEERING }) {
+					Vec3 at = pose == BossPiglin.POSE_URGING ? urgeSeat : cheerSeat;
+					BossPiglin seated = boss(level, at, 180.0F);
+					seated.seatAt(at, 180.0F);
+					seated.setNoAi(true);
+					level.addFreshEntity(seated);
+					seated.holdSeatPose(pose);
+				}
+				for (int dx = 0; dx < 2; dx++) {
+					for (int dz = 0; dz < 2; dz++) {
+						net.minecraft.world.entity.decoration.Cushion cushion = net.minecraft.world.entity.EntityTypes.CUSHION.create(level, EntitySpawnReason.COMMAND);
+						cushion.setColor(net.minecraft.world.item.DyeColor.RED);
+						cushion.setPos(x + 12.5 + dx, y, z - 8.5 + dz);
+						level.addFreshEntity(cushion);
+					}
+					for (int up = 0; up < 2; up++) {
+						level.setBlock(new BlockPos(x + 12 + dx, y + up, z - 7), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(), 2);
+					}
+				}
+				BossPiglin onCushions = boss(level, cushionSeat, 180.0F);
+				onCushions.seatAt(cushionSeat, 180.0F);
+				onCushions.setNoAi(true);
+				level.addFreshEntity(onCushions);
+				return null;
+			});
+			context.waitTicks(30);
+			tp(context, server, urgeSeat.x - 2.5, y + 1.6, z - 5.0, -25.0F, 8.0F);
+			context.takeScreenshot("bosspiglin-urging");
+			tp(context, server, cheerSeat.x, y + 1.2, z - 5.5, 0.0F, 5.0F);
+			context.takeScreenshot("bosspiglin-cheering");
+			tp(context, server, cushionSeat.x - 2.0, y + 1.8, z - 13.5, -15.0F, 10.0F);
+			context.takeScreenshot("bosspiglin-cushion-throne");
+
 			// --- a standing boss seen from behind (the cape), and one waddling off to the east ---------------
 			onServer(server, level -> {
 				BossPiglin back = boss(level, new Vec3(x - 8.5, y, z + 0.5), 0.0F);

@@ -54,6 +54,17 @@ public class BossPiglinModel extends AbstractPiglinModel<BossPiglinRenderState> 
 	private static final float SEAT_ARM_X = -0.45F;
 	private static final float SEAT_ARM_Z = 0.15F;
 	private static final float SEAT_HEAD_X = -0.08F;
+	// urging (seated): lean forward, the right arm jabbing out along his gaze
+	private static final float URGE_LEAN = 0.18F;
+	private static final float URGE_ARM_X = -1.55F;
+	private static final float URGE_JAB = 0.3F;
+	private static final float URGE_JAB_SPEED = 0.9F;
+	// cheering (seated): bouncing on the seat, both arms up and waving
+	private static final float CHEER_BOUNCE = 1.6F;
+	private static final float CHEER_SPEED = 0.8F;
+	private static final float CHEER_ARM_X = -2.7F;
+	private static final float CHEER_ARM_WAVE = 0.25F;
+	private static final float CHEER_ARM_Z = 0.45F;
 	// waddle: short steps, splayed stance, body roll and yaw, a bob
 	private static final float STEP_SCALE = 0.5F;
 	private static final float STANCE_Z = 0.06F;
@@ -220,6 +231,20 @@ public class BossPiglinModel extends AbstractPiglinModel<BossPiglinRenderState> 
 			sit(this.rightArm, SEAT_ARM_X + 0.03F * Mth.sin(t * 0.05F), 0.0F, SEAT_ARM_Z, seat);
 			sit(this.leftArm, SEAT_ARM_X + 0.03F * Mth.sin(t * 0.05F), 0.0F, -SEAT_ARM_Z, seat);
 			this.head.xRot += SEAT_HEAD_X * seat;
+		}
+		float urge = Mth.clamp(state.urging, 0.0F, 1.0F) * seat;
+		if (urge > 0.0F) {
+			bodyX = Mth.lerp(urge, bodyX, URGE_LEAN);
+			this.rightArm.xRot = Mth.lerp(urge, this.rightArm.xRot, URGE_ARM_X + URGE_JAB * Mth.sin(t * URGE_JAB_SPEED));
+			this.rightArm.yRot = Mth.lerp(urge, this.rightArm.yRot, state.yRot * Mth.DEG_TO_RAD);
+			this.rightArm.zRot = Mth.lerp(urge, this.rightArm.zRot, ARM_OUT);
+		}
+		float cheer = Mth.clamp(state.cheering, 0.0F, 1.0F) * seat;
+		if (cheer > 0.0F) {
+			lift -= Mth.abs(Mth.sin(t * CHEER_SPEED)) * CHEER_BOUNCE * cheer;
+			float wave = Mth.sin(t * CHEER_SPEED * 2.0F) * CHEER_ARM_WAVE;
+			sit(this.rightArm, CHEER_ARM_X + wave, 0.0F, CHEER_ARM_Z, cheer);
+			sit(this.leftArm, CHEER_ARM_X - wave, 0.0F, -CHEER_ARM_Z, cheer);
 		}
 
 		// the body turns about the hips; head and arms ride on it

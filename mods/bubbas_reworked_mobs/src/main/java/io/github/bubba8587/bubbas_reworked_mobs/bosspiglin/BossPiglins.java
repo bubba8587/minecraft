@@ -57,7 +57,7 @@ public final class BossPiglins {
 		float yaw = throne.facing().toYRot();
 		CampSites.BossLookup known = CampSites.boss(level, site);
 		if (known.alive() != null) {
-			known.alive().seatAt(seat, yaw);
+			known.alive().backToThrone(seat, yaw);
 			return known.alive();
 		}
 		if (!known.free() || !stands(level, throne)) {
@@ -74,13 +74,18 @@ public final class BossPiglins {
 			boss.setImmuneToZombification(true); // an outpost built outside the Nether (the command, tests)
 		}
 		boss.link(site.id(), throne.portal().orElse(null));
-		boss.setHomeTo(site.centre(), site.size() == null ? 12 : site.size().radius + BossPiglinTuning.HOME_MARGIN);
+		boss.setHomeTo(site.centre(), homeRadius(site));
 		boss.seatAt(seat, yaw);
 		if (!level.addFreshEntity(boss)) {
 			return null;
 		}
 		CampSites.seen(level, site, boss);
 		return boss;
+	}
+
+	/** How far round the outpost's centre its boss keeps to (blocks). */
+	public static int homeRadius(CampSite site) {
+		return site.size() == null ? 12 : site.size().radius + BossPiglinTuning.HOME_MARGIN;
 	}
 
 	/** Whether at least half the throne's blocks are still there as built. */

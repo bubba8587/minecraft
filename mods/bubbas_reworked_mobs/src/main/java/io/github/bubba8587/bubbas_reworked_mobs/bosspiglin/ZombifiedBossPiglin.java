@@ -118,6 +118,39 @@ public class ZombifiedBossPiglin extends ZombifiedPiglin {
 		return super.getVoicePitch() * BossPiglinTuning.VOICE_PITCH;
 	}
 
+	// --- boss bar ------------------------------------------------------------------------------------
+
+	private final net.minecraft.server.level.ServerBossEvent bossEvent = BossBars.make(this, net.minecraft.world.BossEvent.BossBarColor.GREEN);
+
+	/** His boss bar (vanilla's boss event, as the Wither's), green. */
+	public net.minecraft.server.level.ServerBossEvent bossEvent() {
+		return this.bossEvent;
+	}
+
+	@Override
+	protected void customServerAiStep(net.minecraft.server.level.ServerLevel level) {
+		super.customServerAiStep(level);
+		this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
+	}
+
+	@Override
+	public void startSeenByPlayer(net.minecraft.server.level.ServerPlayer player) {
+		super.startSeenByPlayer(player);
+		this.bossEvent.addPlayer(player);
+	}
+
+	@Override
+	public void stopSeenByPlayer(net.minecraft.server.level.ServerPlayer player) {
+		super.stopSeenByPlayer(player);
+		this.bossEvent.removePlayer(player);
+	}
+
+	@Override
+	public void setCustomName(net.minecraft.network.chat.@Nullable Component name) {
+		super.setCustomName(name);
+		this.bossEvent.setName(this.getDisplayName());
+	}
+
 	// --- conversion from the Boss Piglin ----------------------------------------------------------------
 
 	/** Becomes this on zombifying: vanilla's conversion (gear, name, persistence, nausea) plus the boss's health ratio. */

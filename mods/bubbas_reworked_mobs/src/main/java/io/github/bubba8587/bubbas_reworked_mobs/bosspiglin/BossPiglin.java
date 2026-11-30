@@ -74,24 +74,34 @@ import org.jspecify.annotations.Nullable;
 public class BossPiglin extends AbstractPiglin {
 	/** His mind's states (specs/boss-piglin.md "Player-action table"). */
 	public enum Mind {
-		SEATED, FIGHTING, RETURNING, FLEEING, WARDED
+		SEATED, FIGHTING, RETURNING, FLEEING, WARDED, HOMING, ALONE
 	}
 
 	/** Vanilla's hurt-by test (HurtByTargetGoal): no creative or spectator players, no allies, not in peaceful. */
 	private static final TargetingConditions FOE = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
 	private static final TargetingConditions CORNERED_BY = TargetingConditions.forCombat().range(BossPiglinTuning.CORNER_RANGE).ignoreLineOfSight();
 	private static final TargetingConditions FLEES_FROM = TargetingConditions.forCombat().range(BossPiglinTuning.FLEE_DISTANCE).ignoreLineOfSight();
+	private static final TargetingConditions DISTURBS_HOME = TargetingConditions.forCombat().range(BossPiglinTuning.HOME_QUIET_RANGE).ignoreLineOfSight();
+	private static final TargetingConditions SEES_RESET = TargetingConditions.forCombat().range(BossPiglinTuning.RESET_WALK_RANGE).ignoreLineOfSight();
+	/** Seated poses over the seat: none, urging his guards on, cheering a guard's hit. */
+	public static final byte POSE_NONE = 0;
+	public static final byte POSE_URGING = 1;
+	public static final byte POSE_CHEERING = 2;
 
 	private static final EntityDataAccessor<Boolean> DATA_SEATED = SynchedEntityData.defineId(BossPiglin.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_FLEEING = SynchedEntityData.defineId(BossPiglin.class, EntityDataSerializers.BOOLEAN);
 	/** Running away right now (from a player, for the portal, or warded off), as opposed to just being in fleeing mode. */
 	private static final EntityDataAccessor<Boolean> DATA_RUNNING = SynchedEntityData.defineId(BossPiglin.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Byte> DATA_SEAT_POSE = SynchedEntityData.defineId(BossPiglin.class, EntityDataSerializers.BYTE);
 	private static final String SITE_KEY = "bubbas_reworked_mobs:outpost";
 	private static final String SEAT_KEY = "bubbas_reworked_mobs:seat";
 	private static final String SEAT_YAW_KEY = "bubbas_reworked_mobs:seat_yaw";
 	private static final String PORTAL_KEY = "bubbas_reworked_mobs:portal";
 	private static final String SEATED_KEY = "bubbas_reworked_mobs:seated";
 	private static final String FLEEING_KEY = "bubbas_reworked_mobs:fleeing";
+	private static final String MIND_KEY = "bubbas_reworked_mobs:mind";
+	private static final String BRIBED_KEY = "bubbas_reworked_mobs:bribed";
+	private static final String CUSHIONS_KEY = "bubbas_reworked_mobs:cushions";
 
 	/** Memories vanilla piglin code and warding read or write on him (anger broadcasts, hunting checks, the avoid target). */
 	private static final Brain.Provider<BossPiglin> BRAIN = brainProvider();
@@ -115,6 +125,7 @@ public class BossPiglin extends AbstractPiglin {
 	private @Nullable Goal escapeGoal;
 	private java.util.@Nullable Set<Goal> ownGoals;
 	private final Phases<Mind> mind;
+	private final net.minecraft.server.level.ServerBossEvent bossEvent = BossBars.make(this, net.minecraft.world.BossEvent.BossBarColor.YELLOW);
 	private final Attempts<BlockPos> returnTries = new Attempts<>(BossPiglinTuning.RETURN_TRIES, BossPiglinTuning.RETURN_TICKS);
 	private @Nullable LivingEntity foe;
 	private int hurtSeen;
@@ -126,6 +137,16 @@ public class BossPiglin extends AbstractPiglin {
 	private float seatedBlendO;
 	private float fleeingBlend;
 	private float fleeingBlendO;
+	private float urgeBlend;
+	private float urgeBlendO;
+	private float cheerBlend;
+	private float cheerBlendO;
+	private java.util.@Nullable List<CushionThrone.Spot> cushions;
+	private boolean bribed;
+	private int quietTicks;
+	private @Nullable Player urging;
+	private int cheerUntil;
+	private int cheerReadyAt;
 
 	public BossPiglin(EntityType<? extends BossPiglin> type, Level level) {
 		super(type, level);
@@ -139,6 +160,8 @@ public class BossPiglin extends AbstractPiglin {
 				.openEnded(Mind.FLEEING, "no throne to keep: he wanders; running is the flee goal's, which stops 3 s after the last player leaves")
 				.beat(Mind.FLEEING, BossPiglinTuning.STAND_BEAT)
 				.limit(Mind.WARDED, BossPiglinTuning.WARDED_TICKS, Mind.RETURNING)
+				.limit(Mind.HOMING, BossPiglinTuning.RETURN_TICKS, Mind.FLEEING)
+				.openEnded(Mind.ALONE, "a lone boss resting on his outpost throne: a player within 16 or a hit gets him up")
 				.start(Mind.FLEEING);
 		if (!level.isClientSide()) {
 			this.mind.track(this);
@@ -184,6 +207,7 @@ public class BossPiglin extends AbstractPiglin {
 		entityData.define(DATA_SEATED, false);
 		entityData.define(DATA_FLEEING, false);
 		entityData.define(DATA_RUNNING, false);
+		entityData.define(DATA_SEAT_POSE, POSE_NONE);
 	}
 
 	public boolean isSeated() {
@@ -204,6 +228,31 @@ public class BossPiglin extends AbstractPiglin {
 
 	public boolean isFleeing() {
 		return this.entityData.get(DATA_FLEEING);
+	}
+
+	/** Seated, his pose over the seat: POSE_NONE, POSE_URGING or POSE_CHEERING. */
+	public byte seatPose() {
+		return this.entityData.get(DATA_SEAT_POSE);
+	}
+
+	/** Whether he has thrown his one bribe. */
+	public boolean bribed() {
+		return this.bribed;
+	}
+
+	/** Client tests: holds a seated pose (his mind sets it otherwise; a boss with no AI keeps it). */
+	public void holdSeatPose(byte pose) {
+		this.entityData.set(DATA_SEAT_POSE, pose);
+	}
+
+	/** Tests: as if no survival player had been within HOME_QUIET_RANGE for {@code ticks}. */
+	public void quietFor(int ticks) {
+		this.quietTicks = ticks;
+	}
+
+	/** His player-made cushion throne's cushions, or null. */
+	public java.util.@Nullable List<CushionThrone.Spot> cushions() {
+		return this.cushions;
 	}
 
 	/** The outpost it belongs to (its camp site id), or null for one made by egg or command. */
@@ -230,15 +279,46 @@ public class BossPiglin extends AbstractPiglin {
 
 	/** Sits it down at {@code seat} facing {@code yaw}. */
 	public void seatAt(Vec3 seat, float yaw) {
+		this.seatAs(Mind.SEATED, seat, yaw, "sat on his throne");
+	}
+
+	private void seatAs(Mind state, Vec3 seat, float yaw, String reason) {
 		this.seat = seat;
 		this.seatYaw = yaw;
 		this.cornerTicks = 0;
 		this.foe = null;
 		this.aim(null);
 		this.getNavigation().stop();
-		this.mind.go(Mind.SEATED, "sat on his throne");
+		this.mind.go(state, reason);
 		this.syncMind();
 		this.holdSeat();
+	}
+
+	/** At his seat after walking back: SEATED with a living roster or on cushions, else ALONE. */
+	private void sitDown(ServerLevel level) {
+		boolean alone = this.onRoster() && !this.rosterLivesNow(level);
+		this.seatAs(alone ? Mind.ALONE : Mind.SEATED, this.seat, this.seatYaw, alone ? "home alone on his throne" : "sat on his throne");
+	}
+
+	/**
+	 * His outpost's roster is back: sat down at {@code seat}, or, with a survival player within RESET_WALK_RANGE to
+	 * see it and him not already on it, he walks back (RETURNING).
+	 */
+	public void backToThrone(Vec3 seat, float yaw) {
+		this.cushions = null;
+		if (this.isSeated() || !(this.level() instanceof ServerLevel level) || level.getNearestPlayer(SEES_RESET, this) == null) {
+			this.seatAt(seat, yaw);
+			return;
+		}
+		this.seat = seat;
+		this.seatYaw = yaw;
+		this.foe = null;
+		this.enter(Mind.RETURNING, "his roster is back and a player is near: he walks back");
+	}
+
+	/** Tied to an outpost's roster (not sat on a cushion throne instead). */
+	private boolean onRoster() {
+		return this.siteId != null && this.cushions == null;
 	}
 
 	/** Gets up off the throne (a step forward when there's room) and starts to flee. */
@@ -277,41 +357,45 @@ public class BossPiglin extends AbstractPiglin {
 	}
 
 	private void entered(Mind from, Mind next) {
+		boolean wasSeated = from == Mind.SEATED || from == Mind.ALONE;
 		switch (next) {
 			case FIGHTING -> {
-				if (from == Mind.SEATED) {
+				if (wasSeated) {
 					this.rise();
 				}
 				this.unseen = 0;
 				this.getNavigation().stop();
 				this.makeSound(SoundEvents.PIGLIN_ANGRY);
 			}
-			case RETURNING -> {
+			case RETURNING, HOMING -> {
 				this.aim(null);
 				this.returnBest = Double.MAX_VALUE;
 				this.returnRepath = 0;
 				this.returnTries.succeed();
 			}
 			case FLEEING -> {
-				if (from == Mind.SEATED) {
+				if (wasSeated) {
 					this.rise();
 				}
+				this.quietTicks = 0;
 				this.foe = null;
 				this.aim(null);
 				this.getNavigation().stop();
 				this.makeSound(SoundEvents.PIGLIN_RETREAT);
 			}
 			case WARDED -> {
-				if (from == Mind.SEATED) {
+				if (wasSeated) {
 					this.rise();
 				}
 				this.foe = null;
 				this.aim(null);
 				this.makeSound(SoundEvents.PIGLIN_RETREAT);
 			}
-			case SEATED -> {
+			case SEATED, ALONE -> {
 			}
 		}
+		this.urging = null;
+		this.cheerUntil = 0;
 		this.syncMind();
 	}
 
@@ -332,8 +416,10 @@ public class BossPiglin extends AbstractPiglin {
 
 	/** The synced flags the renderer and the goals read follow his mind. */
 	private void syncMind() {
-		this.entityData.set(DATA_SEATED, this.mind.is(Mind.SEATED));
+		this.entityData.set(DATA_SEATED, this.mind.is(Mind.SEATED) || this.mind.is(Mind.ALONE));
 		this.entityData.set(DATA_FLEEING, this.mind.is(Mind.FLEEING));
+		byte pose = !this.mind.is(Mind.SEATED) ? POSE_NONE : this.cheerUntil > this.tickCount ? POSE_CHEERING : this.urging != null ? POSE_URGING : POSE_NONE;
+		this.entityData.set(DATA_SEAT_POSE, pose);
 	}
 
 	private void holdSeat() {
@@ -358,6 +444,9 @@ public class BossPiglin extends AbstractPiglin {
 		output.storeNullable(PORTAL_KEY, BlockPos.CODEC, this.portal);
 		output.putBoolean(SEATED_KEY, this.isSeated());
 		output.putBoolean(FLEEING_KEY, this.isFleeing());
+		output.putString(MIND_KEY, this.mind.state().name());
+		output.putBoolean(BRIBED_KEY, this.bribed);
+		output.storeNullable(CUSHIONS_KEY, CushionThrone.Spot.CODEC.listOf(), this.cushions);
 	}
 
 	@Override
@@ -367,10 +456,30 @@ public class BossPiglin extends AbstractPiglin {
 		this.seat = input.read(SEAT_KEY, Vec3.CODEC).orElse(null);
 		this.seatYaw = input.getFloatOr(SEAT_YAW_KEY, 0.0F);
 		this.portal = input.read(PORTAL_KEY, BlockPos.CODEC).orElse(null);
-		boolean seated = input.getBooleanOr(SEATED_KEY, false) && this.seat != null;
-		boolean fleeing = input.getBooleanOr(FLEEING_KEY, false);
-		this.mind.go(seated ? Mind.SEATED : fleeing || this.seat == null ? Mind.FLEEING : Mind.RETURNING, "loaded");
+		this.bribed = input.getBooleanOr(BRIBED_KEY, false);
+		this.bossEvent.setName(this.getDisplayName());
+		this.cushions = input.read(CUSHIONS_KEY, CushionThrone.Spot.CODEC.listOf()).orElse(null);
+		Mind saved = input.getString(MIND_KEY).map(BossPiglin::mindNamed).orElse(null);
+		if (saved == null) {
+			boolean seated = input.getBooleanOr(SEATED_KEY, false);
+			boolean fleeing = input.getBooleanOr(FLEEING_KEY, false);
+			saved = seated ? Mind.SEATED : fleeing ? Mind.FLEEING : Mind.RETURNING;
+		}
+		Mind next = switch (saved) {
+			case SEATED, ALONE, HOMING, FLEEING -> saved;
+			case FIGHTING, WARDED, RETURNING -> Mind.RETURNING;
+		};
+		this.mind.go(this.seat == null ? Mind.FLEEING : next, "loaded");
 		this.syncMind();
+	}
+
+	private static @Nullable Mind mindNamed(String name) {
+		for (Mind m : Mind.values()) {
+			if (m.name().equals(name)) {
+				return m;
+			}
+		}
+		return null;
 	}
 
 	// --- gear --------------------------------------------------------------------------------------------
@@ -412,6 +521,31 @@ public class BossPiglin extends AbstractPiglin {
 		}
 	}
 
+	// --- boss bar ------------------------------------------------------------------------------------
+
+	/** His boss bar (vanilla's boss event, as the Wither's). */
+	public net.minecraft.server.level.ServerBossEvent bossEvent() {
+		return this.bossEvent;
+	}
+
+	@Override
+	public void startSeenByPlayer(net.minecraft.server.level.ServerPlayer player) {
+		super.startSeenByPlayer(player);
+		this.bossEvent.addPlayer(player);
+	}
+
+	@Override
+	public void stopSeenByPlayer(net.minecraft.server.level.ServerPlayer player) {
+		super.stopSeenByPlayer(player);
+		this.bossEvent.removePlayer(player);
+	}
+
+	@Override
+	public void setCustomName(net.minecraft.network.chat.@Nullable Component name) {
+		super.setCustomName(name);
+		this.bossEvent.setName(this.getDisplayName());
+	}
+
 	// --- piglin --------------------------------------------------------------------------------------
 
 	@Override
@@ -448,6 +582,9 @@ public class BossPiglin extends AbstractPiglin {
 
 	@Override
 	protected @Nullable SoundEvent getAmbientSound() {
+		if (this.seatPose() == POSE_URGING) {
+			return SoundEvents.PIGLIN_ANGRY;
+		}
 		if (this.isSeated()) {
 			return this.random.nextBoolean() ? SoundEvents.PIGLIN_ANGRY : SoundEvents.PIGLIN_CELEBRATE;
 		}
@@ -461,7 +598,7 @@ public class BossPiglin extends AbstractPiglin {
 
 	@Override
 	public int getAmbientSoundInterval() {
-		return BossPiglinTuning.SHOUT_INTERVAL;
+		return this.seatPose() == POSE_URGING ? BossPiglinTuning.URGE_SHOUT_INTERVAL : BossPiglinTuning.SHOUT_INTERVAL;
 	}
 
 	@Override
@@ -561,24 +698,22 @@ public class BossPiglin extends AbstractPiglin {
 		if (this.mind.state() != before) {
 			this.entered(before, this.mind.state());
 		}
-		this.syncMind();
-		if (this.siteId != null && this.tickCount % BossPiglinTuning.ROSTER_CHECK == 0) {
-			CampSite site = CampSites.get(level, this.siteId);
-			if (site != null) {
-				CampSites.seen(level, site, this);
-			}
-			if (!this.mind.is(Mind.FLEEING) && this.rosterGone(level)) {
-				this.enter(Mind.FLEEING, "his roster is gone");
-			}
+		if (this.tickCount % BossPiglinTuning.ROSTER_CHECK == 0) {
+			this.check(level);
+		}
+		if (this.mind.is(Mind.FLEEING) && !this.mind.settling() && this.tickCount % BossPiglinTuning.CLAIM_CHECK == 0) {
+			this.lookForThrone(level);
 		}
 		LivingEntity hit = this.newAttacker(level);
-		if (!this.mind.is(Mind.FLEEING) && !this.mind.is(Mind.WARDED)) {
+		if (this.mind.is(Mind.SEATED) || this.mind.is(Mind.FIGHTING) || this.mind.is(Mind.RETURNING)) {
 			Goal mover = this.outsideMover();
 			if (this.warded()) {
 				this.enter(Mind.WARDED, "warded off by " + io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.from(this).getName().getString());
 			} else if (mover != null) {
 				this.enter(Mind.WARDED, "moved by " + mover.getClass().getSimpleName());
 			}
+		} else if ((this.mind.is(Mind.HOMING) || this.mind.is(Mind.ALONE)) && (this.warded() || this.outsideMover() != null)) {
+			this.enter(Mind.FLEEING, "warded off");
 		}
 		switch (this.mind.state()) {
 			case SEATED -> {
@@ -588,13 +723,22 @@ public class BossPiglin extends AbstractPiglin {
 					this.enter(Mind.FIGHTING, "hit on his throne by " + hit.getName().getString());
 				}
 			}
+			case ALONE -> {
+				this.holdSeat();
+				this.disturbed(level, hit, "on his throne");
+			}
+			case HOMING -> {
+				if (!this.disturbed(level, hit, "on his way home")) {
+					this.walkBack(level);
+				}
+			}
 			case FIGHTING -> this.fight(level, hit);
 			case RETURNING -> {
 				if (hit != null) {
 					this.foe = hit;
 					this.enter(Mind.FIGHTING, "hit by " + hit.getName().getString() + " on his way back");
 				} else {
-					this.walkBack();
+					this.walkBack(level);
 				}
 			}
 			case FLEEING -> {
@@ -608,6 +752,8 @@ public class BossPiglin extends AbstractPiglin {
 				}
 			}
 		}
+		this.syncMind();
+		this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
 		this.entityData.set(DATA_RUNNING, this.mind.is(Mind.WARDED) || this.mind.is(Mind.FLEEING) && (this.outsideMover() != null || this.goalSelector.getAvailableGoals().stream()
 				.anyMatch(g -> g.isRunning() && (g.getGoal() == this.avoidGoal || g.getGoal() == this.escapeGoal))));
 		if (!this.mind.is(Mind.FLEEING)) {
@@ -621,6 +767,135 @@ public class BossPiglin extends AbstractPiglin {
 		if (this.inPortal()) {
 			this.escape(level);
 		}
+	}
+
+	/** Alone (on his throne or walking home): a hit or a survival player within FLEE_DISTANCE gets him running; true if so. */
+	private boolean disturbed(ServerLevel level, @Nullable LivingEntity hit, String where) {
+		Player near = hit != null ? null : level.getNearestPlayer(FLEES_FROM, this);
+		if (hit == null && near == null) {
+			return false;
+		}
+		this.enter(Mind.FLEEING, hit != null ? "hit " + where + " by " + hit.getName().getString() : near.getName().getString() + " came near " + where);
+		return true;
+	}
+
+	/** The roster check's cadence: his outpost's roster, his cushions, his guards' fight, and the quiet minute before he goes home. */
+	private void check(ServerLevel level) {
+		if (this.siteId != null) {
+			CampSite site = CampSites.get(level, this.siteId);
+			if (site != null) {
+				CampSites.seen(level, site, this);
+			}
+		}
+		if (this.cushions != null && !CushionThrone.stands(level, this.cushions)) {
+			if (this.mind.is(Mind.SEATED) || this.mind.is(Mind.HOMING) || this.mind.is(Mind.RETURNING)) {
+				this.enter(Mind.FLEEING, "his cushion throne is gone");
+			}
+			this.seat = null;
+			this.cushions = null;
+		}
+		if (this.onRoster() && (this.mind.is(Mind.SEATED) || this.mind.is(Mind.FIGHTING) || this.mind.is(Mind.RETURNING) || this.mind.is(Mind.WARDED))
+				&& this.rosterGone(level)) {
+			this.enter(Mind.FLEEING, "his roster is gone");
+		}
+		if (this.mind.is(Mind.SEATED) && this.onRoster()) {
+			this.watchRoster(level);
+		} else {
+			this.urging = null;
+		}
+		if (this.mind.is(Mind.FLEEING) && this.seat != null) {
+			this.quietTicks = level.getNearestPlayer(DISTURBS_HOME, this) != null ? 0 : this.quietTicks + BossPiglinTuning.ROSTER_CHECK;
+			if (this.quietTicks >= BossPiglinTuning.HOME_QUIET_TICKS && this.hasThrone(level)) {
+				this.enter(Mind.HOMING, "nobody near for " + this.quietTicks / 20 + " s: he goes home");
+			}
+		}
+	}
+
+	/** Whether his seat is a throne that stands: his cushion square, or his outpost's throne. */
+	private boolean hasThrone(ServerLevel level) {
+		if (this.seat == null) {
+			return false;
+		}
+		if (this.cushions != null) {
+			return true;
+		}
+		CampSite site = this.siteId == null ? null : CampSites.get(level, this.siteId);
+		return site != null && site.throne() != null && BossPiglins.stands(level, site.throne());
+	}
+
+	/** With no throne of his own and nobody near: a free outpost throne (an egg or command boss), else a cushion square, within CLAIM_RANGE. */
+	private void lookForThrone(ServerLevel level) {
+		if (this.hasThrone(level) || level.getNearestPlayer(FLEES_FROM, this) != null) {
+			return;
+		}
+		if (this.siteId == null) {
+			for (CampSite site : CampSites.all(level)) {
+				CampSite.Throne throne = site.throne();
+				if (throne == null || throne.seat().distanceTo(this.position()) > BossPiglinTuning.CLAIM_RANGE || !BossPiglins.stands(level, throne)
+						|| !CampSites.boss(level, site).free()) {
+					continue;
+				}
+				this.link(site.id(), throne.portal().orElse(null));
+				this.setHomeTo(site.centre(), BossPiglins.homeRadius(site));
+				CampSites.seen(level, site, this);
+				this.seat = throne.seat();
+				this.seatYaw = throne.facing().toYRot();
+				this.cushions = null;
+				this.enter(Mind.HOMING, "claims the empty throne of outpost " + site.id());
+				return;
+			}
+		}
+		CushionThrone.Found found = CushionThrone.find(level, this, BossPiglinTuning.CLAIM_RANGE);
+		if (found != null) {
+			this.seat = found.seat();
+			this.seatYaw = found.facing().toYRot();
+			this.cushions = found.cushions();
+			this.enter(Mind.HOMING, "claims a cushion throne");
+		}
+	}
+
+	/** Seated with his roster: urging on a guard that targets a player, cheering a guard's hit on one. */
+	private void watchRoster(ServerLevel level) {
+		CampSite site = CampSites.get(level, this.siteId);
+		if (site == null) {
+			return;
+		}
+		Player urge = null;
+		boolean hit = false;
+		for (UUID id : site.members()) {
+			if (level.getEntity(id) instanceof net.minecraft.world.entity.Mob member && member.isAlive()) {
+				if (urge == null && member.getTarget() instanceof Player target && target.isAlive() && !target.isSpectator()) {
+					urge = target;
+				}
+				if (member.getLastHurtMob() instanceof Player && member.tickCount - member.getLastHurtMobTimestamp() < BossPiglinTuning.ROSTER_CHECK) {
+					hit = true;
+				}
+			}
+		}
+		if (urge != null && this.urging == null) {
+			this.makeSound(SoundEvents.PIGLIN_ANGRY);
+		}
+		this.urging = urge;
+		if (hit && this.tickCount >= this.cheerReadyAt) {
+			this.cheerUntil = this.tickCount + BossPiglinTuning.CHEER_TICKS;
+			this.cheerReadyAt = this.tickCount + BossPiglinTuning.CHEER_COOLDOWN;
+			this.makeSound(SoundEvents.PIGLIN_CELEBRATE);
+		}
+	}
+
+	/** Whether any member of his outpost's roster is loaded and alive now. */
+	private boolean rosterLivesNow(ServerLevel level) {
+		CampSite site = this.siteId == null ? null : CampSites.get(level, this.siteId);
+		if (site == null) {
+			return false;
+		}
+		for (UUID id : site.members()) {
+			Entity member = level.getEntity(id);
+			if (member != null && member.isAlive()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Fighting whoever hit him: he lets go when they're gone, no foe now, out of the outpost or out of sight a while. */
@@ -664,7 +939,7 @@ public class BossPiglin extends AbstractPiglin {
 	}
 
 	/** Back to the spot in front of his throne, then onto it; he gives the throne up when he stops getting closer. */
-	private void walkBack() {
+	private void walkBack(ServerLevel level) {
 		if (this.seat == null) {
 			this.enter(Mind.FLEEING, "no throne to go back to");
 			return;
@@ -672,7 +947,7 @@ public class BossPiglin extends AbstractPiglin {
 		Vec3 front = this.inFront(BossPiglinTuning.STAND_STEPS[0]);
 		double distance = Math.sqrt(Mth.square(this.getX() - front.x) + Mth.square(this.getZ() - front.z));
 		if (distance <= BossPiglinTuning.SIT_REACH && Math.abs(this.getY() - front.y) < 1.5) {
-			this.seatAt(this.seat, this.seatYaw);
+			this.sitDown(level);
 			return;
 		}
 		if (--this.returnRepath > 0) {
@@ -758,7 +1033,21 @@ public class BossPiglin extends AbstractPiglin {
 			this.fleeingBlendO = this.fleeingBlend;
 			this.seatedBlend = Mth.approach(this.seatedBlend, this.isSeated() ? 1.0F : 0.0F, BossPiglinTuning.BLEND_STEP);
 			this.fleeingBlend = Mth.approach(this.fleeingBlend, this.entityData.get(DATA_RUNNING) ? 1.0F : 0.0F, BossPiglinTuning.BLEND_STEP);
+			this.urgeBlendO = this.urgeBlend;
+			this.cheerBlendO = this.cheerBlend;
+			this.urgeBlend = Mth.approach(this.urgeBlend, this.seatPose() == POSE_URGING ? 1.0F : 0.0F, BossPiglinTuning.BLEND_STEP);
+			this.cheerBlend = Mth.approach(this.cheerBlend, this.seatPose() == POSE_CHEERING ? 1.0F : 0.0F, BossPiglinTuning.BLEND_STEP);
 		}
+	}
+
+	/** Client: how much he urges his guards on, 0 to 1. */
+	public float urgeBlend(float partialTicks) {
+		return Mth.lerp(partialTicks, this.urgeBlendO, this.urgeBlend);
+	}
+
+	/** Client: how much he cheers in his seat, 0 to 1. */
+	public float cheerBlend(float partialTicks) {
+		return Mth.lerp(partialTicks, this.cheerBlendO, this.cheerBlend);
 	}
 
 	/** Client: how seated it looks, 0 to 1. */
@@ -798,7 +1087,8 @@ public class BossPiglin extends AbstractPiglin {
 		public void tick() {
 			BossPiglin boss = BossPiglin.this;
 			boss.getNavigation().stop();
-			Player player = boss.level().getNearestPlayer(boss.getX(), boss.getY(), boss.getZ(), BossPiglinTuning.LOOK_RANGE, EntitySelector.NO_SPECTATORS);
+			Player player = boss.urging != null ? boss.urging
+					: boss.level().getNearestPlayer(boss.getX(), boss.getY(), boss.getZ(), BossPiglinTuning.LOOK_RANGE, EntitySelector.NO_SPECTATORS);
 			if (player != null) {
 				boss.getLookControl().setLookAt(player, 30.0F, 30.0F);
 			}
@@ -831,13 +1121,32 @@ public class BossPiglin extends AbstractPiglin {
 			Player player = boss.cornering(level);
 			boss.cornerTicks = 0;
 			boss.slapCooldown = BossPiglinTuning.SLAP_COOLDOWN;
-			if (player != null) {
-				boss.getLookControl().setLookAt(player, 30.0F, 30.0F);
-				boss.lookAt(player, 90.0F, 90.0F);
+			if (player == null) {
+				return;
+			}
+			boss.getLookControl().setLookAt(player, 30.0F, 30.0F);
+			boss.lookAt(player, 90.0F, 90.0F);
+			if (!boss.bribed) {
+				boss.bribe(level, player);
+			} else {
 				boss.swingForAttack(InteractionHand.MAIN_HAND);
 				boss.doHurtTarget(level, player);
 			}
 		}
+	}
+
+	/** Cornered the first time: one roll of vanilla's piglin barter table, thrown at the player as a bartering piglin throws, and a nervous squeal. */
+	private void bribe(ServerLevel level, Player player) {
+		this.bribed = true;
+		var table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.PIGLIN_BARTERING);
+		List<ItemStack> items = table.getRandomItems(new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+				.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, this)
+				.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.PIGLIN_BARTER));
+		this.swing(InteractionHand.OFF_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
+		for (ItemStack stack : items) {
+			net.minecraft.world.entity.ai.behavior.BehaviorUtils.throwItem(this, stack, player.position().add(0.0, 1.0, 0.0));
+		}
+		this.playSound(SoundEvents.PIGLIN_RETREAT, this.getSoundVolume(), this.getVoicePitch() * BossPiglinTuning.BRIBE_SQUEAL_PITCH);
 	}
 
 	/** Hit on his throne: vanilla's melee attack on whoever hit him, after the beat (a piglin's punch). */
@@ -1088,6 +1397,10 @@ public class BossPiglin extends AbstractPiglin {
 				BlockPos node = path.getNodePos(i);
 				boolean underHim = Math.abs(node.getX() - feet.getX()) <= 1 && Math.abs(node.getZ() - feet.getZ()) <= 1;
 				if (!underHim && this.stuckAt.containsKey(BlockPos.asLong(node.getX(), 0, node.getZ()))) {
+					return true;
+				}
+				if (!underHim && boss.seat != null && Math.abs(node.getX() + 0.5 - boss.seat.x) < BossPiglinTuning.FLEE_AVOID_SEAT
+						&& Math.abs(node.getZ() + 0.5 - boss.seat.z) < BossPiglinTuning.FLEE_AVOID_SEAT) { // his own throne: a dead end between backrest and armrests
 					return true;
 				}
 			}
