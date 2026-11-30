@@ -9,9 +9,9 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 /** Numbers for part 1 (specs/undead.md "Tuning" and "Hearing and waking"). One place to tweak them. */
 public final class UndeadTuning {
 	// Woken mobs: much slower, much tougher, weak fists (vanilla: 20 health, zombie speed 0.23 / attack 3, skeleton speed 0.25 / attack 2).
-	public static final double SKELETON_HEALTH = 60.0;
+	public static final double SKELETON_HEALTH = 40.0;
 	public static final double SKELETON_SPEED = 0.15;
-	public static final double ZOMBIE_HEALTH = 80.0;
+	public static final double ZOMBIE_HEALTH = 40.0;
 	public static final double ZOMBIE_SPEED = 0.13;
 	public static final double FIST_DAMAGE = 1.0;
 

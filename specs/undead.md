@@ -442,8 +442,8 @@ Our entity types' default attributes (`FabricDefaultAttributeRegistry.register`)
 
 | | Health | Speed | Fist damage |
 |---|---|---|---|
-| Woken skeleton (and stray) | 60 | 0.15 | 1 |
-| Woken zombie (and husk) | 80 | 0.13 | 1 |
+| Woken skeleton (and stray) | 40 (owner, 2026-11-29; was 60) | 0.15 | 1 |
+| Woken zombie (and husk) | 40 (owner, 2026-11-29: "too much health relative to normal spawns"; was 80) | 0.13 | 1 |
 | Vanilla, for comparison | 20 | 0.25 skeleton / 0.23 zombie | 2-3 |
 
 Zombies get no reinforcements and don't turn into vanilla drowned.

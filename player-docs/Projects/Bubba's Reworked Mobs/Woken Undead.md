@@ -6,7 +6,7 @@
 > | | |
 > |---|---|
 > | **Variants** | Skeleton, zombie, husk, stray |
-> | **Health** | Skeleton and stray 60 (30 hearts); zombie and husk 80 (40 hearts) |
+> | **Health** | 40 (20 hearts), twice a vanilla skeleton or zombie |
 > | **Attack** | Weak fists; repeated hits shred armor |
 > | **Speed** | Slower than vanilla |
 > | **Despawns** | No |
@@ -23,7 +23,7 @@ A **woken undead** is a skeleton, zombie, husk or stray that has woken from slee
 
 ## Behavior
 
-- **Tough and slow:** far more health than vanilla skeletons and zombies (vanilla: 20), weak fists and slow movement.
+- **Tough and slow:** twice the health of vanilla skeletons and zombies (40; vanilla 20), weak fists and slow movement.
 - **Persistent:** never despawns, and always drops its gear when it dies.
 - **Movement:**
   - Woken zombies shamble with their arms hanging: they drag one leg up, then fall forward onto the other.
