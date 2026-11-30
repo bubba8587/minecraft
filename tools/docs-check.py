@@ -132,9 +132,14 @@ def main():
 				p = os.path.join(dirpath, name)
 				rel = os.path.relpath(p, ROOT)
 				in_index = rel in index or os.path.relpath(p, os.path.join(ROOT, "docs")) in index
+				folder_listed = False
 				folder = os.path.relpath(dirpath, ROOT)
-				folder_listed = (folder + "/") in index and name != "README.md"
-				if p != index_path and not in_index and not folder_listed and "/reports/" not in p:
+				while folder not in (".", "docs", "specs", ""):
+					if folder + "/" in index or os.path.relpath(os.path.join(ROOT, folder), os.path.join(ROOT, "docs")) + "/" in index:
+						folder_listed = True
+						break
+					folder = os.path.dirname(folder)
+				if p != index_path and not in_index and not folder_listed:
 					errors.append(f"docs/README.md doesn't list {rel}")
 				size = os.path.getsize(p)
 				if size > DOC_MAX_BYTES and not name.startswith("README"):
