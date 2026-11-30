@@ -88,6 +88,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 
 **Endermen** ([spec](endermen/README.md))
 - built: caretaker endermen repair terrain and fill holes ([§](endermen/design.md#two-jobs))
+- built: enderman minds with a way out: a block with nowhere to go ends with a teleport away, walled-off spots are given up and skipped, never a block inside a player; trades called off when the enderman is hit ([§](endermen/minds.md))
 - built: cairns: sites, spawning, builders, vigil, glow ([§](endermen/how-its-built.md))
 - built: seven cairn forms ([§](endermen/cairns.md#cairn-forms-built-2026-11-22-agent-2-owner-sure-add-as-much-variety-as-you-like))
 - built: cairn offering and the ripple (for Totems) ([§](endermen/ripple-and-pulse.md))

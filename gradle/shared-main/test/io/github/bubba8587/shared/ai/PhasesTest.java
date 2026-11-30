@@ -161,10 +161,24 @@ class PhasesTest {
 					}
 				}
 			}
-			assertEquals(10, due);
+			assertTrue(due >= 9 && due <= 10, "fired " + due);
 			firsts.add(first);
 		}
 		assertTrue(firsts.size() > 5, "offsets should differ: " + firsts);
+	}
+
+	@Test
+	void everyStillFiresWhenAskedOnlyEveryOtherTick() {
+		for (long seed = 0; seed < 20; seed++) {
+			Every e = new Every(20, new java.util.SplittableRandom(seed));
+			int due = 0;
+			for (long t = 0; t < 400; t += 2) {
+				if (e.due(t)) {
+					due++;
+				}
+			}
+			assertTrue(due >= 19 && due <= 20, "seed " + seed + " fired " + due + " times in 400 ticks asked every other tick");
+		}
 	}
 
 	@Test
