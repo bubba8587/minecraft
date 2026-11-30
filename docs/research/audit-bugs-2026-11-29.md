@@ -2,7 +2,9 @@
 
 From a read-through of the mods' source (no tests or game runs were allowed in this audit; fixes were compiled only). Each item says what happens for a player, where it is, and how sure the finding is. "Fixed" items are already committed on `develop` (commits `ba915dbf`, `07590722` and the audit commits after them); everything else is open.
 
-**Before anyone pushes:** none of the fixes has been run. Someone who may test should run the Reworked Mobs, Totems & Artifacts, Infused Gems and World Tweaks suites (`./gradlew :<mod>:build -PmilestoneTests`, and Totems with `-PwithMobs -PrerunGametests`), plus the `webs`, `drowned` and `spiders` client parts, since items 7 and 9 change what a player feels.
+**Verified 2026-11-30:** the fixes below pass the Reworked Mobs (328), Infused Gems (80), World Tweaks (59) and Totems & Artifacts with Reworked Mobs (79) milestone suites; the only failures were known side-by-side flakes and the Boss Piglin ward test (flaky alone too, `specs/quality.md`).
+
+**Before anyone pushes (as written at the time):** none of the fixes has been run. Someone who may test should run the Reworked Mobs, Totems & Artifacts, Infused Gems and World Tweaks suites (`./gradlew :<mod>:build -PmilestoneTests`, and Totems with `-PwithMobs -PrerunGametests`), plus the `webs`, `drowned` and `spiders` client parts, since items 7 and 9 change what a player feels.
 
 ## Fixed in this audit (compiled, not tested)
 
