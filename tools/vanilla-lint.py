@@ -50,7 +50,7 @@ def java_files():
 
 
 def scan(path):
-	rel = os.path.relpath(path, ROOT)
+	rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
 	if SKIP_PATH.search(rel):
 		return []
 	lines = open(path, encoding="utf-8").read().split("\n")
