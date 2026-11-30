@@ -88,8 +88,8 @@ The **Boss Piglin** is a huge, fat piglin that sits on a throne in medium and la
 
 ## Zombified Boss Piglin
 
-- **The Boss Piglin zombifies into his own mob.** Brought out of the Nether (unless he is one of an outpost's bosses, which are immune as before), he shakes for 15 seconds like any piglin and turns into a **Zombified Boss Piglin**: just as big, still in his trimmed gold armour and his cape (now faded and ragged), with half his face rotted to the skull and green rot over his skin.
-- **He acts like a vanilla zombified piglin:** he ignores you until you hit him (or a zombified piglin near him), then fights back with his fists, and every zombified piglin nearby joins in. He no longer flees, waddles to a throne or heads for a portal.
+- **The Boss Piglin zombifies into his own mob.** Brought out of the Nether (unless he is one of an outpost's bosses, which are immune), he shakes for 15 seconds like any piglin and turns into a **Zombified Boss Piglin**: just as big, still in his trimmed gold armour and his cape (now faded and ragged), with half his face rotted to the skull and green rot over his skin.
+- **He acts like a vanilla zombified piglin:** he ignores the player until hit (or until a zombified piglin near him is hit), then fights back with his fists, and every zombified piglin nearby joins in. He never flees, sits on a throne or heads for a portal.
 - **Drops:** everything the Boss Piglin drops (his trimmed gold armour pieces, gold ingots and nuggets, sometimes a gold block, sometimes the snout armour trim template) plus a zombified piglin's rotten flesh.
 - **Spawn egg:** "Zombified Boss Piglin Spawn Egg" in the mod's creative tab, next to the Boss Piglin's; it uses the vanilla zombified piglin egg icon, as the Boss Piglin's egg uses the piglin's.
 

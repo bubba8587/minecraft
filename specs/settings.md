@@ -53,8 +53,7 @@
 
 **Bubba's Reworked Mining:**
 - `mining_curve`;
-- `rare_finds`;
-- `deepslate_needs_iron`.
+- `rare_finds`.
 
 **Bubba's Extra Recipes:** nothing new. Its recipes are a datapack already, and the Glider is an item.
 
@@ -71,6 +70,8 @@ Each project's player docs get a **Settings** page listing its rules and packs w
 
 - The totem list above predates the Totem of the North Wind; it needs a rule too (`north_wind`?) when this is built.
 - `cairns` (new switch) and the existing `cairn_endermen` overlap; decide whether one rule covers both when this is built.
+- The lists above also predate Reworked Mobs' camp patrols, trader posts, Wither Captain, Boss Piglin, Soulfire and Eye of the Soul, Totems & Artifacts' relic maps and vaults, and World Tweaks' Parasitic enchantment, deep-sea fortresses and three golems; each needs a switch or a structure pack when this is built.
+- Reworked Mining's `deepslate_needs_iron` was dropped from the list: which tools get drops follows vanilla, so there is nothing to switch.
 
 ## Milestone test objectives
 

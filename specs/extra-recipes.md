@@ -2,7 +2,7 @@
 <!-- covers: datapacks/bubbas_extra_recipes/*, resourcepacks/bubbas_extra_recipes/* -->
 # Bubba's Extra Recipes (spec)
 
-**Status: built** (datapack 1.1.0, 16 recipes). The core recipe datapack: the owner's own recipe set, on 26.3. Player pages: `player-docs/Projects/Bubba's Extra Recipes/` (overview, Recipe List, The Glider, Synthetic Diamond Ore, Extra Recipes Companion Mod), updated whenever a recipe changes.
+**Status: built** (datapack 1.1.0, 15 recipes). The core recipe datapack: the owner's own recipe set, on 26.3. Player pages: `player-docs/Projects/Bubba's Extra Recipes/` (overview, Recipe List, The Glider, Synthetic Diamond Ore, Extra Recipes Companion Mod), updated whenever a recipe changes.
 
 ## Rules
 
