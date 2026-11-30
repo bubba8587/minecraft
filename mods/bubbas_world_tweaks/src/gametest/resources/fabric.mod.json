@@ -13,7 +13,8 @@
 			"io.github.bubba8587.bubbas_world_tweaks.test.ParasiticGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.DeepseaFortressGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.ScuttlerRouteGameTest",
-			"io.github.bubba8587.bubbas_world_tweaks.test.GolemActionGameTest"
+			"io.github.bubba8587.bubbas_world_tweaks.test.GolemActionGameTest",
+			"io.github.bubba8587.bubbas_world_tweaks.test.StoneGeneratorGameTest"
 		],
 		"bubba-report-gametest": [
 			"io.github.bubba8587.bubbas_world_tweaks.test.WorldTweaksReports"

@@ -189,4 +189,11 @@ public class BubbasWorldTweaksCoreGameTest {
 	public void stokerFoodGoesToSmoker(GameTestHelper helper) {
 		StokerGolemGameTest.foodGoesToSmoker(helper);
 	}
+
+	/** Lava meeting water over bedrock makes cobbled deepslate. */
+	@GameTest
+	public void bedrockGeneratorMakesCobbledDeepslate(GameTestHelper helper) {
+		helper.assertBlockPresent(Blocks.COBBLED_DEEPSLATE, StoneGeneratorGameTest.meet(helper, Blocks.BEDROCK, Blocks.WATER, false));
+		helper.succeed();
+	}
 }

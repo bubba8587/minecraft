@@ -162,6 +162,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: lava bubbles over magma ([§](world-tweaks/lava.md#lava-bubbles))
 - built: lava geysers with black smoke ([§](world-tweaks/lava.md#lava-geysers))
 - built: lift and speed from lava and sulfur geysers ([§](world-tweaks/lava.md#lift-and-boost))
+- built: stone generators: deepslate on bedrock, end stone in the End, crying obsidian on soul sand, blackstone and netherrack from blue ice ([§](world-tweaks/generators.md))
 - built: bubble art redrawn from vanilla lava, soot plume, slow and sparse bubbles ([§](world-tweaks/lava.md#art))
 - built: Amethyst Golem: records note blocks, sings them back in amethyst on its jukebox, dances to discs, wind chime when empty; four looks, picked by name tag ([§](world-tweaks/amethyst-golem.md))
 - built: Scuttler Golem (sculk ant): carries a whole barrel underground from a pickup to a drop-off; stations are a placeholder ([§](world-tweaks/scuttler-golem.md))

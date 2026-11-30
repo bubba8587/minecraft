@@ -14,6 +14,7 @@ Other golem ideas pitched to the owner and not picked (2026-11-27/28): magma gol
 ## Parts
 
 - [Lava bubbles and lava geysers](lava.md): magma under lava bubbles; vents erupt black smoke and lift and boost players (and sulfur geysers boost).
+- [Stone generators](generators.md): the floor under a lava generator picks the stone: deepslate, end stone, crying obsidian, blackstone, netherrack.
 - [Parasitic](parasitic.md): an enchantment like Mending that feeds on its wearer's health.
 - [Deep-sea fortresses](deepsea-fortresses.md): a Nether fortress layout flooded on the deep ocean floor, with the conduit shrine and bubble lifts.
 - [Amethyst Golem](amethyst-golem.md): records note block tunes and sings them back in amethyst.
@@ -31,4 +32,4 @@ Other golem ideas pitched to the owner and not picked (2026-11-27/28): magma gol
 
 ## Milestone test objectives
 
-In [tests.md](tests.md) (lava, Parasitic, the three golems); the deep-sea fortresses and the lava part also list their own tests.
+In [tests.md](tests.md) (lava, Parasitic, the three golems); the deep-sea fortresses, the lava part and the stone generators also list their own tests.

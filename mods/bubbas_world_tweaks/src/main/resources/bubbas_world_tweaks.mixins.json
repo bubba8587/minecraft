@@ -12,7 +12,9 @@
 		"MonsterThroneDeepseaMixin",
 		"PlayerGeyserMixin",
 		"StructurePieceDeepseaMixin",
-		"StructureStartDeepseaMixin"
+		"StructureStartDeepseaMixin",
+		"LavaFluidGeneratorMixin",
+		"LiquidBlockGeneratorMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -77,7 +77,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `mods/bubbas_infused_gems/`, `tools/gem-balance.py`, `tools/gem-textures.py` | `../specs/effect-gems/` |
 | `mods/bubbas_reworked_beacons/` | `../specs/reworked-beacons.md` |
 | `mods/bubbas_reworked_mining/` | `../specs/reworked-mining.md` (the curve's numbers: `python3 tools/report.py mining curve`) |
-| `mods/bubbas_world_tweaks/` | `../specs/world-tweaks/` (golems, lava, fortress, parasitic) |
+| `mods/bubbas_world_tweaks/` | `../specs/world-tweaks/` (golems, lava, generators, fortress, parasitic) |
 | `mods/bubbas_extra_recipes/`, `datapacks/` | `../specs/extra-recipes-mod.md`, `../specs/extra-recipes.md`, `../specs/pack-testing.md` |
 | `mods/testworldshots/`, `testworlds/`, `tools/build-testworld.py` | `../specs/testworld/` |
 | `mods/postershots/`, `tools/posters/` | `../specs/posters.md`, `../specs/copy-strings.md` |

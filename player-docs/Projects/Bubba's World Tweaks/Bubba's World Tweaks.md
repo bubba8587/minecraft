@@ -21,6 +21,7 @@ side: client and server
 **Bubba's World Tweaks** is a Fabric mod that adds small touches to the world itself.
 
 - The Nether's lava seas bubble and erupt, and their geysers are updrafts.
+- The floor under a lava generator picks its stone: deepslate, end stone, crying obsidian, blackstone or netherrack.
 - Adds the Parasitic enchantment.
 - Flooded fortresses sit on the floor of the deep oceans.
 - Adds three golems the player can build: one that sings, one that carries barrels and one that tends furnaces.
@@ -32,6 +33,14 @@ side: client and server
 - Lava bubbles and plops wherever magma lies beneath it.
 - From time to time a bubbling spot erupts as a lava geyser, throwing up black smoke.
 - Lava geysers and sulfur geysers lift players and speed them up, so circling one climbs.
+
+## Stone generators
+
+*Main article: [[Stone Generators]]*
+
+- A cobblestone generator over bedrock makes cobbled deepslate, and one built in the End makes end stone.
+- Water meeting a lava source over soul sand makes crying obsidian.
+- Lava touching blue ice makes blackstone over a magma block and netherrack over anything but soul soil, which still makes basalt.
 
 ## Parasitic
 

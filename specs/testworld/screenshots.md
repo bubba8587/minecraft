@@ -24,6 +24,7 @@ Part of the [test world spec](README.md).
   - flips the gallery lever and checks that arrows fly;
   - clicks Reset dummies and checks there are five again;
   - summons the Juggernaut for a picture;
+  - mines each stone generator's slot, pours lava in the crying obsidian one, and checks what forms (`showcase_generators`, `showcase_generators_after`);
   - waits up to 300 ticks for the trap beacon to hurt the pig (Poison gems hurt steadily rather than giving the Poison effect).
 - **Shot names worth knowing:**
   - creepers: `creepers_signs_north`, `creepers_signs_south`, `creepers_grove`, `creepers_open`;

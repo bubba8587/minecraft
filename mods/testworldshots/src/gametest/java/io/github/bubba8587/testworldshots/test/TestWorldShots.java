@@ -205,6 +205,7 @@ public class TestWorldShots implements FabricClientGameTest {
 			shot("showcase_strip", -16, -55, 95, -36, -60.5, 101);
 			shot("showcase_lava", 18, -56, 92, 18, -61.5, 100.5);
 			shot("showcase_geyser", 34, -56, 93, 34, -61.5, 100);
+			generators();
 			shot("showcase_crypt_row", 0.5, -28, 98, 0.5, -52, 128);
 			shot("showcase_noble_yard", 30, -42, 104, 30, -52, 132);
 			shot("showcase_pauper_yard", -32, -46, 106, -32, -52, 122);
@@ -215,6 +216,28 @@ public class TestWorldShots implements FabricClientGameTest {
 			shot("showcase_nest_cave", 27, -49.4, 241, 27, -41, 247);
 			shot("showcase_giant_grove", -33, -47, 233, -33, -46, 246);
 		}
+	}
+
+	/** Stone generators (x 40..45, z 96..106): mines each slot, pours lava in the crying obsidian one, checks what forms. */
+	private void generators() {
+		shot("showcase_generators", 35, -54, 101, 43, -60.5, 101);
+		shot("showcase_generator_signs", 37.2, -58.4, 99, 39, -59.5, 99);
+		for (int z : new int[] {97, 101, 103, 105}) {
+			world.getServer().runCommand("setblock 42 -60 " + z + " minecraft:air");
+		}
+		world.getServer().runCommand("setblock 42 -60 99 minecraft:lava");
+		context.waitTicks(60);
+		world.getServer().runOnServer(server -> {
+			Object[][] expected = {{97, Blocks.COBBLED_DEEPSLATE}, {99, Blocks.CRYING_OBSIDIAN}, {101, Blocks.BASALT},
+					{103, Blocks.BLACKSTONE}, {105, Blocks.NETHERRACK}};
+			for (Object[] row : expected) {
+				BlockState got = server.overworld().getBlockState(new BlockPos(42, -60, (int) row[0]));
+				if (!got.is((net.minecraft.world.level.block.Block) row[1])) {
+					throw new AssertionError("stone generator z " + row[0] + ": expected " + row[1] + ", got " + got);
+				}
+			}
+		});
+		shot("showcase_generators_after", 35, -54, 101, 43, -60.5, 101);
 	}
 
 	/** Gem Testing Grounds, south of the hub (x -47..46, z 11..63; specs/testworld/layout.md, Layout). */
