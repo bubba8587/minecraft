@@ -1,35 +1,50 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.client.golem;
 
-import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
+import java.util.EnumMap;
+import java.util.Map;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+
 import io.github.bubba8587.bubbas_world_tweaks.golem.AmethystGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.AmethystGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.GolemSong;
-import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 
-/** Amethyst Golem renderer. */
+/** Amethyst Golem renderer: one baked model per look, swapped per golem like vanilla's salmon sizes. */
 public class AmethystGolemRenderer extends MobRenderer<AmethystGolem, AmethystGolemRenderState, AmethystGolemModel> {
-	public static final ModelLayerLocation LAYER = new ModelLayerLocation(BubbasWorldTweaks.id("amethyst_golem"), "main");
-	public static final Identifier TEXTURE = BubbasWorldTweaks.id("textures/entity/amethyst_golem/amethyst_golem.png");
+	private final Map<AmethystGolemLook, AmethystGolemModel> models = new EnumMap<>(AmethystGolemLook.class);
 
 	public AmethystGolemRenderer(EntityRendererProvider.Context context) {
-		super(context, new AmethystGolemModel(context.bakeLayer(LAYER)), 0.4F);
+		super(context, new AmethystGolemModel(context.bakeLayer(AmethystGolemLook.CROWNED.layer)), 0.4F);
+		for (AmethystGolemLook look : AmethystGolemLook.values()) {
+			this.models.put(look, look == AmethystGolemLook.CROWNED ? this.model : new AmethystGolemModel(context.bakeLayer(look.layer)));
+		}
 	}
 
 	public static void initialize() {
-		ModelLayerRegistry.registerModelLayer(LAYER, AmethystGolemModel::createBodyLayer);
+		for (AmethystGolemLook look : AmethystGolemLook.values()) {
+			ModelLayerRegistry.registerModelLayer(look.layer, look.geometry);
+		}
 		EntityRenderers.register(AmethystGolems.AMETHYST_GOLEM, AmethystGolemRenderer::new);
 	}
 
 	@Override
+	public void submit(AmethystGolemRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+		this.model = this.models.get(state.look);
+		super.submit(state, poseStack, collector, camera);
+	}
+
+	@Override
 	public Identifier getTextureLocation(AmethystGolemRenderState state) {
-		return TEXTURE;
+		return state.look.texture;
 	}
 
 	@Override
@@ -40,6 +55,7 @@ public class AmethystGolemRenderer extends MobRenderer<AmethystGolem, AmethystGo
 	@Override
 	public void extractRenderState(AmethystGolem entity, AmethystGolemRenderState state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
+		state.look = AmethystGolemLook.of(entity.getCustomName());
 		state.dancing = entity.isDancing();
 		state.recording = entity.isRecording();
 		state.perform = entity.perform(partialTicks);

@@ -67,7 +67,7 @@ More (test world, posters, mod installs on the owner's PC): `specs/testworld/REA
 
 ## Session start and end
 
-- Start: `git checkout develop && git fetch origin develop && git status -sb` (a cloud checkout can start far behind); `python3 tools/dte.py outbox` and `inbox`, acting on every item.
+- Start: `git checkout develop && git fetch origin develop && git status -sb` (a cloud checkout can start far behind, and is shallow: run `git fetch --unshallow origin develop` first there, or status reads "ahead and behind" when it's only behind); `python3 tools/dte.py outbox` and `inbox`, acting on every item.
 - End: the `wrap-up` skill. Reconcile, don't append: specs say what stands now, history goes to git; merge and delete `docs/reports/`; delete landed backlog lines; `DTE_RING=B python3 tools/dte.py validate --as B`.
 
 ## Branch model (owner, 2026-11-16; overrides per-session directives)

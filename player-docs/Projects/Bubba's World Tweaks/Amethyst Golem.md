@@ -77,6 +77,7 @@ An **Amethyst Golem** is a small lilac golem that records tunes played on note b
 
 ## Notes
 
+- A name tag changes how it looks: name it **Fork** (a big round head with a crystal tuning fork on top), **Shardback** (broad and hunched, crystals growing out of its back), **Choir** (a little robed singer with a crystal tiara) or **Crowned** (the usual look). Upper or lower case both work.
 - Its singing is ordinary sound. It isn't a vibration, so other golems and sculk don't hear it.
 - A jukebox that was already in the world before the mod was installed is only found after it is broken and placed again.
 
