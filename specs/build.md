@@ -26,3 +26,18 @@ The author name is "bubba8587" on Modrinth and in every mod, and Java packages l
 ## Recipe book unlocks are generated
 
 Every recipe-book recipe (crafting, cooking, smithing, stonecutting) in our mods and datapacks gets a vanilla-style unlock advancement, `data/<ns>/advancement/recipes/<category>/<recipe>.json`: the recipe shows in the book once the player holds any of its ingredients (sticks ignored). `python3 tools/recipe-unlocks.py` writes them; rerun after adding or changing a recipe, `--check` lists missing or stale ones. Don't hand-edit the generated files.
+
+## Shared code
+
+Code every mod uses lives once, in `gradle/`, and the shared build script puts it into each mod:
+
+- `gradle/shared-main/java/io/github/bubba8587/shared/` is copied into every mod's main source as `io.github.bubba8587.<modid>.shared` (`@MOD_ID@` becomes the mod id), so two of our mods loaded together never carry the same class. Today: `ai/Phases`, `ai/Attempts` (`specs/mob-behavior.md`). Its unit tests (`gradle/shared-main/test/`) run in refmod's `test` task.
+- `gradle/shared-gametest/java/io/github/bubba8587/shared/test/` is compiled into every published mod's game test source set as is: `NamesGameTest`, `Report` and `MobTrace` (`specs/quality.md`, "Reports"), the 32x dev packs, and test isolation.
+- Unit tests: `mods/<mod>/src/test/java`, JUnit 5 through `fabric-loader-junit` (mixins applied, no server); they run in `build` and alone with `./gradlew :<mod>:test`.
+
+
+## Scripts for the owner's PC
+
+- `pwsh tools/install-to-modrinth.ps1`: build every mod and install it into the Modrinth App profile "mod testing".
+- `pwsh tools/add-modrinth-mod.ps1 <slug>`: add an outside Modrinth mod (plus its required dependencies) to "mod testing" only.
+- `pwsh tools/sync-minecraft-settings.ps1`: copy the owner's own Minecraft settings (keybinds, video, sound) into the "mod testing" profile.

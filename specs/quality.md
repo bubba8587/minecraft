@@ -22,6 +22,12 @@ Pick by the question, not by habit. Each step down the table costs more, and a c
 - **A number never needs a client.** Densities, spawn rates, loot totals, eruption counts, break times, timings: a report or a unit test. Client parts that measure numbers are moved to reports when touched.
 - **Logic goes where a unit test can reach it.** A rule that is pure maths or a state machine lives in a plain class the mixin or goal calls, so JUnit tests it without a level (`docs/knowledge/testing-debugging.md`, unit tests).
 
+- **Build and test only what you touched:** `./gradlew :<mod>:build`, not `./gradlew build`.
+
+## Client test parts
+
+Run only the parts a change touches: `-PclientTests=talisman,gait`. Each mod's `ClientTests` helper holds the names its tests answer to (`grep -rn "ClientTests.run(" mods/<mod>/src/gametest`). Today: Reworked Mobs: sleepers, displays, gait, creepers, endermen, drowned, factories, graves, camps, outposts, traderposts, prone, soulfire, phasing and more; Totems & Artifacts: talisman, warding, totems, statues, crypts; Reworked Beacons: beacons; World Tweaks: lava, deepsea, golem, scuttler, stoker; Reworked Mining: nodrop; Infused Gems: worn and more. The test world tour: `./gradlew :testworldshots:runClientGameTest -PclientTests=<stations>` (`specs/testworld.md`).
+
 ## Reports
 
 A report is a game test that writes text instead of asserting: a table of numbers next to vanilla's, a mob's state timeline, a density count. Agents read it in seconds; the owner reads it instead of playing to find a number.
@@ -61,6 +67,7 @@ The owner, for speed: "For things that you are confident in, write down the test
   - A filtered run (`-PgametestFilter`) never records a pass.
 - `-PgametestFilter=<selector>` runs only the matching tests (vanilla's selector, wildcards allowed).
 - `runClientGameTest` is skipped unless `-PclientTests=<names>` or `-PmilestoneTests` is given.
+- The configuration cache and the skip-unchanged fingerprint are measured speedups: don't undo either without measuring.
 
 ## Speed
 
