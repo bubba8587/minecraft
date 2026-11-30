@@ -13,11 +13,7 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A camp member's mind (specs/monster-camps/minds.md, specs/mob-behavior.md): at its post, walking back to it, fighting back
- * when hit away from home, or stranded where it can't get home for a while. Surface members are leashed to the camp;
- * floor guards and the leader keep to their floor.
- */
+/** A camp member's mind (specs/monster-camps/minds.md). */
 public final class CampMemberMind {
 	public enum State {
 		HOME, WALKING_HOME, FIGHTING_BACK, STRANDED
@@ -214,8 +210,8 @@ public final class CampMemberMind {
 	}
 
 	/**
-	 * A hit vanilla's own hurt-by won't answer (the attacker is outside the mob's home, and it has no target): a surface
-	 * member fights back; a floor guard looks at the attacker and holds its post. True when it went to fight.
+	 * A hit vanilla's hurt-by won't answer: a surface member fights back, a floor guard holds its post. True when it
+	 * went to fight.
 	 */
 	private boolean answer(CampPosts.@Nullable Area guard, @Nullable LivingEntity hit) {
 		if (hit == null || this.mob.getTarget() != null || this.mob.isWithinHome(hit.blockPosition())) {

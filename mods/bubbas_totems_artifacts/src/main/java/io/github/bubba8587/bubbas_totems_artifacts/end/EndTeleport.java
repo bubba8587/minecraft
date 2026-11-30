@@ -26,19 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The Totem of the End's teleport (owner's landing rules, 2026-11-22). Aim at a block within
- * {@link TotemsTuning#END_RANGE}; nothing hit, nothing happens.
- * <ul>
- * <li>Top face: you stand on that block (if you fit there and it's safe; otherwise nothing happens).</li>
- * <li>Side face: on top of that block when you fit above it; otherwise downward, from the space in front of the face,
- * to the nearest safe footing below.</li>
- * <li>Bottom face: downward from the space under the block, the same way.</li>
- * </ul>
- * "Fit" is vanilla's own collision test for the entity's box (as {@code randomTeleport} uses), so slabs, stairs and
- * paths are footing and a low ceiling is not room. "Safe": the box and the block under it touch no lava, fire,
- * campfire, powder snow, magma, cactus, berry bush or water; the void is never footing (scanning stops at the world's floor).
- */
+/** The Totem of the End's teleport and landing rules (specs/totems-artifacts/end.md). */
 public final class EndTeleport {
 	private EndTeleport() {
 	}

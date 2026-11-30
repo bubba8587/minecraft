@@ -21,14 +21,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A gravestone (specs/graveyards.md; B15 reason, owner-approved 2026-11-22: no vanilla block has a headstone shape that
- * carries carved text). "Keep it simple, it should lift Signs" (owner): it is vanilla's standing sign in all but looks.
- * Text front and back, editing on placement, dyes, glow ink, honeycomb wax and the 16-way rotation all come from
- * {@link StandingSignBlock} and {@link SignBlockEntity} unchanged. What differs: its own stone {@link WoodType} (stone
- * sounds), its own edit screen (GravestoneEditScreen, client), its own block
- * entity type (narrower lines to fit the stone's face), a headstone model, and a solid shape you can't walk through.
- */
+/** A gravestone: vanilla's standing sign in all but looks (specs/graveyards.md "Gravestones"). */
 public class GravestoneBlock extends StandingSignBlock {
 	/**
 	 * The stone "wood type". Deliberately not registered with {@code WoodType.register}: registering would make vanilla

@@ -11,13 +11,7 @@ import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * The Boss Piglin's throne, vanilla blocks: a 2 x 2 seat of polished blackstone brick slabs with purple cushions on them with a backrest row behind
- * it, and crimson shelf armrests either side of the seat (4 wide x 3 deep in all). Offsets are from the front seat cell
- * on the seated boss's left; the other cell of a row is {@code facing.getClockWise()} of it and the rows go back along
- * {@code facing.getOpposite()}; the left armrest is at across -1. Backrest, bottom to top: stripped crimson hyphae,
- * gilded blackstone, chiseled polished blackstone, gold blocks, framed by stripped crimson stem posts with crimson fence tops.
- */
+/** The Boss Piglin's throne blocks and seat (specs/boss-piglin.md "Throne blocks"). */
 public final class ThroneDesign {
 	public static final int WIDTH = 2;
 	public static final int DEPTH = 3;

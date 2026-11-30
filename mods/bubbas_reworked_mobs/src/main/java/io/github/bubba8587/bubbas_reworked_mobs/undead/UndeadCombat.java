@@ -41,11 +41,7 @@ import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFlo
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
 
-/**
- * Combat rules for our woken undead (specs/undead/tuning.md "Tuning"): armor-shredding fist streaks, Smite's chance to kill
- * outright, and arrow damage (skeletons shrug arrows off, zombies take headshots). Vanilla mobs are untouched: every
- * rule checks {@link ModTags#WOKEN_UNDEAD} or runs in our own entity classes.
- */
+/** Combat rules for our woken undead only (specs/undead/tuning.md). */
 public final class UndeadCombat {
 	/** Smite's outright kill. Bypasses armor, the hit cooldown (the sword hit just set it), enchantments and resistance. */
 	public static final ResourceKey<DamageType> PURGED = ResourceKey.create(Registries.DAMAGE_TYPE, BubbasReworkedMobs.id("purged"));

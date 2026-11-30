@@ -9,11 +9,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.Creeper;
 
-/**
- * The hiss (owner C1, specs/creepers/senses-and-fuse.md): the mind's HISS state runs vanilla's own swell, the creeper
- * standing still and staring at whoever set it off. Replaces vanilla's SwellGoal at the same priority for uncharged
- * creepers. Flint and steel still lights any creeper the vanilla way (not through here).
- */
+/** The hiss: vanilla's swell for the mind's HISS state, in SwellGoal's slot (specs/creepers/senses-and-fuse.md). */
 public final class CreeperFuseGoal extends Goal {
 	/** Whoever lit it is still there to defuse it: alive, in the level, not a spectator. */
 	private static final TargetingConditions STILL_THERE = TargetingConditions.forNonCombat().ignoreLineOfSight().ignoreInvisibilityTesting();

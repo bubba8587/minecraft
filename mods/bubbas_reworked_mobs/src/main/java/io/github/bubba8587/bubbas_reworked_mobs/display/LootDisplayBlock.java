@@ -42,11 +42,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Loot on display: one real item shown with its own item model (drawn by the client's block entity renderer; the
- * block model is invisible). Shared code, not undead-specific (specs/undead/loot-displays.md "Loot on display"). No ticker, no
- * collision: you walk over or through it, and it pops (dropping the item) when what holds it up goes.
- */
+/** Loot on display: one real item drawn by the block entity renderer (specs/undead/loot-displays.md "Block"). */
 public class LootDisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
 	public static final EnumProperty<DisplayPlacement> PLACEMENT = EnumProperty.create("placement", DisplayPlacement.class);
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;

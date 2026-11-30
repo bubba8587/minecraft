@@ -19,11 +19,7 @@ import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The kinds of monster camp (specs/monster-camps/README.md): skeletons and zombies, and the biome versions with the
- * same rules: husks in deserts, strays in snow, bogged in swamps; and the Nether outpost's piglins (camp/NetherOutpostStructure). Each has its own mob, its own banner (readable from a
- * distance) and its own materials.
- */
+/** The kinds of monster camp, each with its mob, banner and materials (specs/monster-camps/camp-basics.md). */
 public enum CampKind {
 	SKELETON(EntityTypes.SKELETON, DyeColor.BLACK, List.of(new Layer(BannerPatterns.SKULL, DyeColor.WHITE), new Layer(BannerPatterns.STRIPE_BOTTOM,
 			DyeColor.WHITE))),

@@ -17,10 +17,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
- * Extra data on an existing vanilla block without a new block or block entity (spec requirement 17b, B15 fewNewBlocks):
- * the tally counters of every vanilla barrel in one chunk, keyed by absolute position, stored as a chunk attachment
- * ({@link ModAttachments#BARREL_TALLIES}). Immutable: every change replaces the whole value, which marks the chunk
- * unsaved and resyncs it (attachment values must never be mutated in place).
+ * Every barrel's tally in one chunk, keyed by position: an immutable chunk attachment (specs/reference-projects.md
+ * 17b).
  */
 public record BarrelTallies(Map<BlockPos, Integer> counts) {
 	public static final BarrelTallies EMPTY = new BarrelTallies(Map.of());

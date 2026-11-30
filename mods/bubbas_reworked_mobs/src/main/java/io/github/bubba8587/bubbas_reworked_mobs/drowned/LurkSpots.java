@@ -48,10 +48,7 @@ public final class LurkSpots {
 	}
 
 	/**
-	 * Up to {@link DrownedTuning#SPOT_SEARCH_COLUMNS} random columns around {@code around} (a player), between the
-	 * min and max player distance and within travel range of the drowned; the best is the one nearest to 6 blocks from
-	 * the player, then nearest the drowned. {@code avoid} (a spot it just left) and anything within 3 blocks of it is
-	 * skipped, and so is a spot whose floor {@code skipped} names (one it couldn't get to).
+	 * The best lurk spot round {@code around}, skipping {@code avoid} and {@code skipped}, or null (specs/drowned.md).
 	 */
 	public static @Nullable Spot find(Level level, Entity drowned, Entity around, @Nullable BlockPos avoid, Predicate<BlockPos> skipped,
 			RandomSource random) {
@@ -169,9 +166,8 @@ public final class LurkSpots {
 	}
 
 	/**
-	 * The deepest water near {@code from} (columns every DEEP_SEARCH_STEP in a DEEP_SEARCH_RADIUS square whose top
-	 * water block is at {@code surfaceBlockY}): the bottom-centre of the deepest, nearest first on ties. Null when
-	 * nothing is deeper than {@code currentFloorY} (the lowest water block of the column it is in).
+	 * The bottom-centre of the deepest water near {@code from}, or null when nothing is deeper than {@code
+	 * currentFloorY}.
 	 */
 	public static @Nullable Vec3 deepest(Level level, BlockPos from, int surfaceBlockY, int currentFloorY) {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

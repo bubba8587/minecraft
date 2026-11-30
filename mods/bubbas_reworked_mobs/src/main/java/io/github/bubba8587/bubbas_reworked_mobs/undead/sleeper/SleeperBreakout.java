@@ -18,15 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
-/**
- * How buried and frozen sleepers break out.
- * <ul>
- * <li><b>Husks</b> lie buried in sand: waking, the sand over and beside them bursts in a cloud that briefly blinds
- * anyone close.</li>
- * <li><b>Strays</b> lie frozen in ice or packed snow: when something wakes one, the ice first cracks (a sound and
- * shards: the warning), and it breaks free {@link UndeadTuning#STRAY_CRACK_TICKS} later, shattering the ice round it.</li>
- * </ul>
- */
+/** How buried husks and frozen strays break out (specs/undead/variants.md). */
 public final class SleeperBreakout {
 	private SleeperBreakout() {
 	}

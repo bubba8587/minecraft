@@ -17,9 +17,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A Soulfire Blaze's charge, also a thrown or dispensed Soul Fire Charge: a blaze small fireball that hits harder and
- * sets Soulfire burning. Where it lands it places fire as a blaze's does (vanilla {@code BaseFireBlock.getState}: soul
- * fire on soul sand and soul soil, fire elsewhere).
+ * A Soulfire Blaze's charge, also a thrown or dispensed Soul Fire Charge (specs/wither-captain.md "Soulfire charges").
  */
 public class SoulfireCharge extends SmallFireball {
 	public SoulfireCharge(EntityType<? extends SoulfireCharge> type, Level level) {

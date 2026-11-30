@@ -11,11 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Wardens don't hear a Fabricator office's own jukebox (specs/mob-factory/README.md: its Warden ignores its own music). A
- * passive Fabricator Warden has no AI and hears nothing anyway (vanilla); this keeps a woken one from wandering back
- * to the office every time the record plays.
- */
+/** Wardens don't hear a Fabricator office's jukebox (specs/mob-factory/running.md). */
 @Mixin(targets = "net.minecraft.world.entity.monster.warden.Warden$VibrationUser")
 abstract class WardenJukeboxMixin {
 	@Inject(method = "canReceiveVibration", at = @At("HEAD"), cancellable = true)

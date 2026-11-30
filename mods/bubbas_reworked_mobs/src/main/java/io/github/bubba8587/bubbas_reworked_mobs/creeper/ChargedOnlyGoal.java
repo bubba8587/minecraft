@@ -4,11 +4,7 @@ package io.github.bubba8587.bubbas_reworked_mobs.creeper;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Creeper;
 
-/**
- * Wraps one of vanilla's hunting goals (target selection, melee approach, the swell-when-close) so it only runs for
- * charged creepers, which keep vanilla's suicide-bomber behavior (specs/creepers/README.md). Same flags and priority as the
- * goal it wraps, so a charged creeper's goal list is exactly vanilla's.
- */
+/** A vanilla hunting goal that runs only for charged creepers, with the wrapped goal's flags and priority. */
 public final class ChargedOnlyGoal extends Goal {
 	private final Creeper creeper;
 	private final Goal vanilla;

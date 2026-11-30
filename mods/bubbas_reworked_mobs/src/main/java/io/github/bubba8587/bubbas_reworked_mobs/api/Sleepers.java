@@ -11,11 +11,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The small public hook other mods use to reach Reworked Mobs' sleepers (dormant undead blocks), the same way Reworked
- * Beacons offers its payload API. Bubba's Totems & Artifacts uses it, only when this mod is installed: the Totem of
- * Warding calms and keeps sleepers asleep, the Grave Talisman senses them. Nothing here depends on that mod.
- *
- * <p>Stable: keep these signatures; add, don't change. Server-side calls are server thread only.
+ * Public hook for other mods to reach sleepers (specs/undead/calming-and-api.md). Stable: add, don't change. Server
+ * thread only.
  */
 public final class Sleepers {
 	private Sleepers() {
@@ -38,9 +35,8 @@ public final class Sleepers {
 	}
 
 	/**
-	 * Keeps every sleeper inside {@code area} asleep (noise counts for nothing) for {@code lifetimeTicks}. {@code source}
-	 * is any key of the caller's (a beacon's position); calling again replaces and refreshes that source's area, so a
-	 * caller that stops refreshing needs no cleanup.
+	 * Keeps every sleeper in {@code area} asleep for {@code lifetimeTicks}; calling again with the same {@code source}
+	 * replaces and refreshes it.
 	 */
 	public static void keepAsleep(ServerLevel level, Object source, AABB area, int lifetimeTicks) {
 		SleepAreas.put(level, source, area, lifetimeTicks);

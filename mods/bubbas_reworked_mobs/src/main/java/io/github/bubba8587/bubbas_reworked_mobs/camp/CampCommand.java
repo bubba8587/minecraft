@@ -21,11 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-/**
- * {@code /bubbas_reworked_mobs camp build <kind> <size> [seed]} builds a camp centred where you stand and registers it
- * (its roster appears when you're in range, as for a natural camp). {@code camp reset} runs the daily reset check now (whoever is near),
- * sure to reset every cleared, armed camp nobody is near; {@code camp locate <kind>} finds the nearest natural camp of a kind; {@code camp list} lists the registered camps.
- */
+/** {@code /bubbas_reworked_mobs camp build|reset|locate|list} (specs/monster-camps/commands-and-code.md). */
 public final class CampCommand {
 	private CampCommand() {
 	}

@@ -24,10 +24,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Putting items on display and taking them off: by players (empty hand; a shovel for buried loot) and by mobs
- * (any mob in {@code #grabs_loot} grabbing what is lying around, see {@code loot/LootGrabbing}). Taking always removes the block. Noise: an ordinary take is the quiet
- * {@code item_interact_finish} game event (vanilla: ignored while sneaking); digging is {@code block_destroy}, which
- * sleepers hear about three times as well (specs/undead/hearing-and-waking.md "Hearing and waking").
+ * Putting items on display and taking them off, by players and mobs (specs/undead/loot-displays.md "Taking and
+ * breaking").
  */
 public final class LootDisplays {
 	public static final String BURIED_HINT = "block." + BubbasReworkedMobs.MOD_ID + ".loot_display.buried_hint";

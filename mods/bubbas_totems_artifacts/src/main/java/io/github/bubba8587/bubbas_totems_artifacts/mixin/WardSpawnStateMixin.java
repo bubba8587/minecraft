@@ -12,11 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * No natural monster spawns inside a ward (warding/Wards). {@code canSpawn} is the per-mob test natural spawning runs
- * after a position and mob were picked (and only there). Injecting at HEAD and only ever returning false composes with
- * other spawn mods (Bubba's Reworked Mobs cuts the monster cap at the same spot).
- */
+/** No natural monster spawns inside a ward (specs/totems-artifacts/warding.md). */
 @Mixin(targets = "net.minecraft.world.level.NaturalSpawner$SpawnState")
 abstract class WardSpawnStateMixin {
 	@Inject(method = "canSpawn", at = @At("HEAD"), cancellable = true)

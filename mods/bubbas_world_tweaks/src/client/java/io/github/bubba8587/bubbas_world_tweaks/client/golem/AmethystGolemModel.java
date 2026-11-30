@@ -9,11 +9,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
-/**
- * Amethyst Golem model: root > body > (head > (jaw, crystals > (crystal_center, crystal_left, crystal_right, crystal_back)),
- * left_arm, right_arm), root > left_leg, right_leg. Every look ({@link AmethystGolemLook}) keeps these parts; "crystals" sits
- * on the head or, for crystals on the back, on the body.
- */
+/** Amethyst Golem model; every look keeps these parts (specs/world-tweaks/amethyst-golem.md "Model and art"). */
 public class AmethystGolemModel extends EntityModel<AmethystGolemRenderState> {
 	public final ModelPart body;
 	public final ModelPart head;

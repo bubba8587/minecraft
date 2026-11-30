@@ -12,9 +12,7 @@ import win.demistorm.stormiespiders.client.ClientEventHandlers;
 import win.demistorm.stormiespiders.common.entity.mob.IClimberEntity;
 
 /**
- * Stormie's Spiders (a required dependency) poses every spider it lets climb. A giant spider hauling a catch up a
- * trunk, and waiting or feeding by its cocoon up there, is posed by us instead (rear first, facing down at the catch;
- * upside down under an overhang, sideways on the trunk: owner), so Stormie's render transform is skipped for it then. Everything else, the giant's ordinary climbing included, is left to Stormie's.
+ * Skips Stormie's climb transform while we pose a giant spider hauling or by its cocoon (specs/spiders/stormies.md).
  */
 @Mixin(value = ClientEventHandlers.class, remap = false)
 abstract class StormieClimberRenderMixin {

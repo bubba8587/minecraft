@@ -273,7 +273,7 @@ Owner's call.
 Owner: like the XP bar.
 
 - Vanilla's boss-bar sprites, blue for the drowned grip and red for the creeper startle, with the 20-notch overlay: the XP bar's notched shape in vanilla colours, no new textures.
-- Shown only with the game rule `bubbas_reworked_mobs:show_meters` on (default off).
+- Shown only with the game rule `bubbas_reworked_mobs:show_meters` on (default off). `meter/Meters.sync` sends a mob's value to the players tracking it only while the rule is on and only when its whole-number value changes; a 0 is sent once when it empties (or the rule goes off), so the client drops it.
 - HUD bar under the crosshair (drawn like the boss bar).
 - Above-head bars: small camera-facing quads (1 x 0.1 block, full-bright, within 32 blocks). A holding drowned's bar sits over its victim's head.
 
@@ -348,6 +348,7 @@ Time to drown with nobody fighting: see "Death times" (about 8.5 s unarmored wit
 ## Not vanilla, and why
 
 - **Lurk spots (`LurkSpots.find`) are random columns round the player, not `DefaultRandomPos`/`LandRandomPos`:** vanilla's helpers sample around the mob, try 10 times and keep the best pathfinding value; a lurk spot is around the player, needs an exact water shape few columns have (40 tries) and is scored by distance to the player. Vanilla drowned's own water finder (`DrownedGoToWaterGoal.getWaterPos`) is the same kind of hand-rolled random offsets. None of them checks reachability; `Travel` (with `Attempts`) does.
+- **Rising over a ledge** (`DrownedMixin`, `travelInWater` TAIL): the move control steers to the next path node's height, which at a pit's lip is exactly the ledge's top, so a drowned swimming into it eased up from below and hovered for good with its feet a hair under the lip. Vanilla's fix (`LivingEntity#jumpOutOfFluid`) fires only with open air above, and vanilla drowned skip it while swimming. So: blocked sideways, heading level or up, room above: it drifts up a little.
 - **The deepest-water search** is a fixed grid of columns (`BlockPos.betweenClosed`) measuring depth: vanilla has no "deepest water nearby" search.
 - **Steering by velocity** while lurking, lunging, dragging and holding on (a spring at the spot, the lunge, backing away while facing the victim): vanilla's move control can't hold a float height or move backwards. Travelling and backing off use vanilla's path navigation; turning still goes through `Mth.approachDegrees` and the look control.
 

@@ -17,21 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Draws a spun web (specs/spiders/webs.md "Spun webs"): a tangle of strands criss-crossing between anchor points (owner,
- * 2026-11-22), in pixels, so it sits next to vanilla's cobweb block.
- * <ul>
- * <li>Each strand is a stepped line of crisp square pixels snapped to the world grid at the cobweb texture's own texel
- * size (1/16 with vanilla, 1/32 with a 32x pack), one texel wide (two for the heavy guy-lines), sagging a little.</li>
- * <li>Pixels take the cobweb texture's three colours (white, pale and cool grey), chosen per texel cell, so a strand
- * reads like a line drawn in the cobweb's own pixel art.</li>
- * <li>Lit like the world around each pixel (sky and block light where it hangs, no floor), so strands in shade go grey
- * like cobwebs do, not warm.</li>
- * <li>Torn strands (by the web's tear, seeded) snap: each half drapes down from its anchor.</li>
- * </ul>
- * The pixels are worked out once per web (and their light refreshed every 2 seconds), not every frame. Bounded: a web
- * has at most a few dozen strands, about a couple of thousand pixel quads; frustum-culled over its span.
- */
+/** Draws a spun web's strands in pixels (specs/spiders/webs.md "Builder's choices"). */
 public class SpunWebRenderer extends EntityRenderer<SpunWeb, SpunWebRenderer.State> {
 	/** Sag at the middle, as a fraction of the strand's length (less for steep strands). */
 	private static final double SAG = 0.06;

@@ -18,10 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Soul Fire Charge: used on a block it lights fire as a fire charge does (vanilla {@link FireChargeItem}: soul fire on
- * soul sand and soul soil); used in the air, or fired from a dispenser, it flies as a Soulfire Charge.
- */
+/** Soul Fire Charge: lights fire on a block like a fire charge, else flies as a Soulfire Charge. */
 public class SoulFireChargeItem extends FireChargeItem {
 	public SoulFireChargeItem(Properties properties) {
 		super(properties);

@@ -165,9 +165,8 @@ public final class CairnSite {
 	}
 
 	/**
-	 * The lowest missing block that none of {@code nearby} is already carrying, or null. Stateless: carried blocks are
-	 * matched to missing spots of the same block, bottom up, so each newcomer brings the next block nobody has yet
-	 * (builders split the work instead of all bringing the same one). It may not be placeable yet.
+	 * The lowest missing block none of {@code nearby} carries, or null; it may not be placeable yet
+	 * (specs/endermen/spawning.md "Builders").
 	 */
 	public @Nullable BlockPos nextUnclaimed(ServerLevel level, List<? extends net.minecraft.world.entity.monster.Enderman> nearby) {
 		java.util.Map<net.minecraft.world.level.block.Block, Integer> carried = new java.util.HashMap<>();

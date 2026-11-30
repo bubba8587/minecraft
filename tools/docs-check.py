@@ -10,7 +10,10 @@ Errors (exit 1):
     file, tool or build script;
   - a `#anchor` on such a path that matches no heading in the target;
   - a live doc under docs/ or specs/ that docs/README.md doesn't name (the index lists every doc);
-  - CLAUDE.md over its line budget (it is a pointer map, not a manual).
+  - CLAUDE.md over its line budget (it is a pointer map, not a manual);
+  - a code comment in main or client sources (mods/*/src/main, mods/*/src/client, gradle/shared-main) that
+    isn't a label (DTE B38): a date in it (history belongs to git), or a comment block over
+    COMMENT_MAX_WORDS words (WHY goes in a leaf, HOW in the spec). License headers are skipped.
 Warnings: docs over the size budget (split them into a folder: specs/<topic>/README.md plus one file
 per part), and stale docs/reports/ files (a report is merged, then deleted).
 Rules: docs/README.md, "Keeping docs healthy".
@@ -26,6 +29,9 @@ SCAN_EXT = (".md", ".java", ".py", ".gradle", ".json", ".yml", ".yaml", ".ps1", 
 CLAUDE_MD_MAX_LINES = 120
 DOC_MAX_BYTES = 40_000
 REPORT_MAX_DAYS = 3
+COMMENT_MAX_WORDS = 40
+COMMENT_DATE_RE = re.compile(r"\b20\d\d-\d\d(-\d\d)?\b")
+COMMENT_MARK_RE = re.compile(r"^\s*(/\*\*?|\*/|\*|//)")
 
 PATH_RE = re.compile(r"(?<![\w/.-])((?:\.\./|\./)?(?:[\w.-]+/)*[\w.-]+\.md)(#[\w-]+)?")
 LINK_RE = re.compile(r"\]\(([^)\s]+?\.md)(#[^)\s]*)?\)")
@@ -79,6 +85,55 @@ def resolve(src, ref):
 		if os.path.isfile(p):
 			return p
 	return None
+
+
+def label_sources():
+	roots = [os.path.join(ROOT, "gradle", "shared-main", "java")]
+	mods = os.path.join(ROOT, "mods")
+	for mod in sorted(os.listdir(mods)) if os.path.isdir(mods) else []:
+		roots += [os.path.join(mods, mod, "src", "main"), os.path.join(mods, mod, "src", "client")]
+	for root in roots:
+		for dirpath, _, files in os.walk(root):
+			for f in sorted(files):
+				if f.endswith(".java"):
+					yield os.path.join(dirpath, f)
+
+
+def comment_blocks(lines):
+	"""(first line index, lines) of every comment block: a /* */ block, or a run of whole-line // comments."""
+	i = 0
+	while i < len(lines):
+		s = lines[i].strip()
+		j = i
+		if s.startswith("/*"):
+			while "*/" not in lines[j] and j + 1 < len(lines):
+				j += 1
+		elif s.startswith("//"):
+			while j + 1 < len(lines) and lines[j + 1].strip().startswith("//"):
+				j += 1
+		else:
+			i += 1
+			continue
+		yield i, lines[i:j + 1]
+		i = j + 1
+
+
+def comment_errors():
+	"""Comments are labels (DTE B38): no dates, no essays."""
+	errors = []
+	for path in label_sources():
+		rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+		lines = open(path, encoding="utf-8").read().split("\n")
+		for i, block in comment_blocks(lines):
+			text = " ".join(COMMENT_MARK_RE.sub("", l).replace("*/", "").strip() for l in block)
+			if "Copyright" in text or "SPDX" in text:
+				continue
+			words = len(text.split())
+			if COMMENT_DATE_RE.search(text):
+				errors.append(f"{rel}:{i + 1}: a dated comment: comments are labels, history goes to git (DTE B38)")
+			elif words > COMMENT_MAX_WORDS:
+				errors.append(f"{rel}:{i + 1}: a {words}-word comment, over {COMMENT_MAX_WORDS}: say WHAT in a few words, move WHY and HOW to the spec (DTE B38)")
+	return errors
 
 
 def main():
@@ -151,6 +206,8 @@ def main():
 	n = sum(1 for _ in open(claude, encoding="utf-8"))
 	if n > CLAUDE_MD_MAX_LINES:
 		errors.append(f"CLAUDE.md: {n} lines, over its {CLAUDE_MD_MAX_LINES}-line budget: move detail to the doc it points at")
+
+	errors += comment_errors()
 
 	errors = [e + " (a leaf: fix the wording and log it, vendor/dte/SPEC.md R6)" if e.startswith("decisions/") else e for e in errors]
 	try:

@@ -10,11 +10,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * How loud a noise is to a sleeper (specs/undead/hearing-and-waking.md "Hearing and waking"): points by event, built on vanilla's
- * vibration frequency table (the one sculk sensors and the warden use), times a steep distance falloff and a
- * penalty per solid block in between. Pure functions; the meter itself lives on the block entity.
- */
+/** How loud a noise is to a sleeper; pure functions (specs/undead/hearing-and-waking.md). */
 public final class SleeperHearing {
 	private SleeperHearing() {
 	}
@@ -51,11 +47,7 @@ public final class SleeperHearing {
 		return points(event, sprinting) * falloff(distance);
 	}
 
-	/**
-	 * {@link UndeadTuning#SOLID_BLOCK_FACTOR} per opaque full block the straight line passes through, not counting
-	 * the blocks at either end (a placed block, the sleeper itself). Vanilla vibrations ignore walls except wool;
-	 * this keeps noise in the next hallway from carrying. At most 3 are counted (the noise is gone by then).
-	 */
+	/** The wall penalty between {@code from} and {@code to}, ends excluded, at most 3 blocks counted. */
 	public static float wallFactor(BlockGetter level, Vec3 from, Vec3 to) {
 		// Block centre to block centre, like vanilla's occlusion rays: a footstep's position is the top face of the
 		// floor, and a line from there would run through the floor itself.

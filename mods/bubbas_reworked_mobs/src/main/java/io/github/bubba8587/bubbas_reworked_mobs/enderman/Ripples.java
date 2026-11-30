@@ -30,31 +30,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /**
- * The ripple of a used Totem of the Beginning (Bubba's Totems & Artifacts, through api/Endermen): the ground round a
- * point goes back, ring by ring outward, to how it generated (the endermen's target world, {@link TargetWorld}).
- *
- * <p>It works on columns, each in one go: blocks of a terrain family standing where the generated
- * ground had air (piles, pillars, a creeper's spoil) are taken away top down, then from the bottom up air where
- * generated ground was is filled with that ground (holes, craters, strip mines), and the top layer gets its own
- * material back (sand where grass was). The same rules as the endermen's (specs/endermen/README.md, E1), minus their small
- * chance of taking unnatural blocks, plus the depth of a whole cylinder.
- *
- * <p>It never harms a build: it only ever changes air and terrain-family blocks (dirt, stone, sand...), never a block
- * entity, an unnatural block (planks, glass, torches...) or anything else natural (logs, ores, flowers...); a whole
- * column is skipped when it, or any column within {@link EndermanTuning#RIPPLE_PROTECT_RADIUS}, holds a
- * {@link #protective protective} block anywhere in the cylinder's height, so a house in a dug-out pit (its roof,
- * floor, door) keeps the air in and round it; no block is put where an entity stands; water and lava are never put
- * back or filled over. Structures and wards are skipped (the target world has no opinion there).
- *
- * <p>A pulse ({@link #pulse}) is the same ripple with odds: each change happens only with a chance (ore far less),
- * never on a block that can't be broken or that the player may
- * not touch; ore only ever comes back into air. See specs/endermen/README.md and specs/totems-artifacts/README.md.
- *
- * <p>Cost: one pass over the cylinder (each block read once or twice). It works chunk by chunk, nearest first, asking
- * for at most {@link EndermanTuning#RIPPLE_WAVE_CHUNKS} chunks' generated terrain at a time, and all ripples in a level
- * together look at about {@link EndermanTuning#RIPPLE_BLOCKS_PER_TICK} blocks a tick; a big ripple's ring falls
- * behind its pace rather than skipping ground. A chunk whose generated terrain is still being worked out when the
- * ring reaches it waits (up to {@link EndermanTuning#RIPPLE_PENDING_TICKS}). One ripple per centre at a time.
+ * The ripple and pulse of a used Totem of the Beginning: ground going back to how it generated
+ * (specs/endermen/ripple-and-pulse.md).
  */
 public final class Ripples {
 	/** Family blocks that terrain generation never makes on its own: built with, or trodden into paths. */
@@ -99,10 +76,7 @@ public final class Ripples {
 		ACTIVE.computeIfAbsent(level, l -> new ArrayList<>()).add(new Ripple(level, centre.immutable(), radius, Math.max(1, ticksPerBlock), null, odds));
 	}
 
-	/**
-	 * How far a ripple got: chunks in reach, chunks finished (worked, or not loaded), chunks skipped because their
-	 * generated terrain never came, columns worked, the most blocks it looked at and time it took in one tick, its time in all, and ticks so far.
-	 */
+	/** How far a ripple got, and what it cost. */
 	public record Progress(int chunks, int chunksDone, int chunksSkipped, int columnsDone, int maxBlocksInATick, long maxNanosInATick, long nanos, long ticks) {
 	}
 

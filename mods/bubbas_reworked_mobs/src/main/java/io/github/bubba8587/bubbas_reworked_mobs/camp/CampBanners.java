@@ -21,9 +21,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Camp banners (specs/monster-camps/README.md): vanilla banners (B15), one pattern per camp kind. They are the camp's key:
- * while one of its kind's banners stands in the camp's box, the camp is armed. Checked from the block entities of the
- * chunks the box touches (a few map lookups), never by scanning blocks.
+ * Camp banners, the camp's key (specs/monster-camps/banners-and-resets.md). Read from block entities, never by scanning
+ * blocks.
  */
 public final class CampBanners {
 	private CampBanners() {

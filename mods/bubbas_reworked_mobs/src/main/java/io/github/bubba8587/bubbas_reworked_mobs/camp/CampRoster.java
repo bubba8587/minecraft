@@ -27,16 +27,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A camp's roster (specs/monster-camps/README.md): its kind's mobs, {@link CampTuning.Size#roster} of them plus a leader.
- * Archers take the tower platforms first (roofed); the rest stand round the fire, or by day in the camp's shade (the
- * room, the lean-to, under the towers) since they burn in the sun like any other (camp/CampShade). They stay at the
- * camp (a home radius), never despawn, and are tagged with their camp so their deaths are counted.
- *
- * <p>The leader (owner: slightly larger, tougher, better gear, no banner): scale {@link CampTuning#LEADER_SCALE},
- * {@link CampTuning#LEADER_HEALTH} times the health, more damage, knockback resistance, iron armour, an iron axe or a
- * Power II bow; drops its weapon half the time.
- */
+/** A camp's roster and leader (specs/monster-camps/camp-basics.md). */
 public final class CampRoster {
 	/** Entity tag on a camp's leader. */
 	public static final String LEADER_TAG = CampTuning.CAMP_TAG + ".leader";
@@ -85,12 +76,7 @@ public final class CampRoster {
 		return mobs;
 	}
 
-	/**
-	 * A mini dungeon's roster (specs/monster-camps/dungeons.md "Roster and AI"): the leader in the hall, guards posted per floor
-	 * ({@link CampTuning#posts}; a floor that wasn't built sends its guards to the deepest one that was, or to the
-	 * surface), and the surface members: archers on the towers first, the rest round the fire (by day in the surface
-	 * shade, then room 1).
-	 */
+	/** A mini dungeon's roster (specs/monster-camps/dungeons.md "Roster and AI"). */
 	private static List<Mob> spawnPosted(ServerLevel level, CampSite site, CampKind kind, RandomSource random) {
 		List<Mob> mobs = new ArrayList<>();
 		int built = site.floors.size();
@@ -227,11 +213,7 @@ public final class CampRoster {
 	/** Entity tag on an outpost's hoglins (not on its roster: they are livestock, not counted). */
 	public static final String LIVESTOCK_TAG = CampTuning.CAMP_TAG + ".livestock";
 
-	/**
-	 * Tethered livestock, in each pen or stable that has none left and whose tether post stands: a Nether outpost's
-	 * hoglins, {@link CampTuning#OUTPOST_HOGLINS} of them, the first leashed to the pen's post, never hunted by the
-	 * piglins (as in a bastion's stable); a camp stable's mounts ({@link #mounts}).
-	 */
+	/** Tethered livestock for each empty pen or stable whose post stands (specs/monster-camps/stables.md). */
 	private static void livestock(ServerLevel level, CampSite site, RandomSource random) {
 		for (BlockPos post : site.pens) {
 			if (!(level.getBlockState(post).getBlock() instanceof net.minecraft.world.level.block.FenceBlock)) {

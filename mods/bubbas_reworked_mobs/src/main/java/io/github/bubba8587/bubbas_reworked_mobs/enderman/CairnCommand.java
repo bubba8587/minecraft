@@ -14,12 +14,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * {@code /bubbas_reworked_mobs cairn locate|build|builders|here [seed]} (ops only), for finding and previewing cairns:
- * {@code locate} names the nearest site within 1024 blocks and its progress; {@code build} puts up the nearest site's
- * whole design (within 128 blocks); {@code builders} summons, where the command runs, one persistent
- * enderman per missing block of the nearest site within 64 (at most 12), each carrying its block, so they build it; {@code here} adds a site at your feet (on flat ground), saved with the world, and builds it.
- */
+/** {@code /bubbas_reworked_mobs cairn locate|build|builders|here} (ops; specs/endermen/how-its-built.md "Commands"). */
 public final class CairnCommand {
 	private CairnCommand() {
 	}

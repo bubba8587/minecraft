@@ -468,11 +468,7 @@ public class TraderPostPiece extends StructurePiece {
 		return Blocks.HAY_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
 	}
 
-	/**
-	 * The stall: four fence posts under a gabled roof of striped wool (stairs at the eaves, an overhang over the
-	 * counter), a striped back wall over barrels and hay, a log-and-barrel counter dressed with a flower pot, cloth,
-	 * candles and a lantern, a rug, a lantern under the ridge, and banners on the front posts and back wall.
-	 */
+	/** The stall (specs/monster-camps/trader-posts.md). */
 	private void stall(Build k) {
 		for (int u : new int[] { -3, 3 }) {
 			for (int w : new int[] { -7, -4 }) {
@@ -543,10 +539,7 @@ public class TraderPostPiece extends StructurePiece {
 		k.put(2, 1, 2, log(front().getAxis()));
 	}
 
-	/**
-	 * A llama pen on side {@code s}: a ring of spruce fence 5 x 7 with a gate toward the plaza and lanterns either side
-	 * of it, hay bales in one back corner and a water trough of two cauldrons in the other.
-	 */
+	/** A llama pen on side {@code s}. */
 	private void pen(Build k, int s) {
 		for (int a = 5; a <= 9; a++) {
 			for (int w = -3; w <= 3; w++) {

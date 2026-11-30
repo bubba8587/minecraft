@@ -10,13 +10,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
-/**
- * Builds Ancient Fabricators as their chunks generate (specs/mob-factory/README.md): every overworld chunk asks the
- * ancient-city cells round it for their Fabricator (a cheap seed hash and one biome lookup per cell, cached), and
- * when a site's rough reach (the cavern, and the tunnel to its city) touches the chunk, places the part of the build
- * inside the chunk. Last decoration step, so the city (an underground-decoration structure) and the deep dark's own
- * sculk stand already: the tunnel cuts its way into the city.
- */
+/** Builds Ancient Fabricators chunk by chunk as they generate (specs/mob-factory/worldgen.md "Placement"). */
 public record FabricatorFeature() implements Feature {
 	public static final MapCodec<FabricatorFeature> CODEC = MapCodec.unit(FabricatorFeature::new);
 	/** The cavern's reach round its origin, horizontally (the build is about 70 x 90). */

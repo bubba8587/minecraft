@@ -12,9 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The Totem of the Beginning in a Bubba's Reworked Beacons beacon: the hand pulse over the beacon's whole area, on the
- * Beginning area rhythm (beginning/BeginningAreas). Without Reworked Mobs there is no pulse, so the beacon doesn't take
- * the totem at all. Loaded only through that mod's entrypoint.
+ * Totem of the Beginning in a Reworked Beacons beacon (specs/totems-artifacts/shared-mechanics.md "Beacon payloads").
  */
 public final class BeginningBeaconPayload implements BeaconPayload {
 	/** Corner particle colour. */

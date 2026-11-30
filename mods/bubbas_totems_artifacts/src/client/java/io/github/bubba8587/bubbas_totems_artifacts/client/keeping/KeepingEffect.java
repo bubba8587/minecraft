@@ -7,9 +7,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 /**
- * After a death a Totem of Keeping held off (keeping/Keeping): the Totem of Undying's moment on respawn, with the Totem
- * of Keeping in the middle of the screen and its particles around the player (vanilla's entity event 35, minus the
- * sound, which the server plays for everyone nearby).
+ * Respawn after a kept death: the totem moment with the Totem of Keeping (specs/totems-artifacts/keeping.md "Effect").
  */
 public final class KeepingEffect {
 	private KeepingEffect() {

@@ -31,12 +31,7 @@ public final class SleeperWaking {
 	private SleeperWaking() {
 	}
 
-	/**
-	 * Replaces the sleeper with its woken mob wearing the same gear, facing what woke it, then lets neighbours hear
-	 * the awaken event. If the spawn is refused (another mod cancelling it), the block and its gear stay.
-	 *
-	 * @return the mob, or null if nothing spawned
-	 */
+	/** Replaces the sleeper with its woken mob; null and the block kept if the spawn is refused. */
 	public static @Nullable Monster wake(ServerLevel level, BlockPos pos, BlockState state, SleeperBlockEntity sleeper) {
 		if (SleeperBlock.isResting(state)) {
 			return null; // the resting dead never wake, however they're asked
@@ -76,9 +71,8 @@ public final class SleeperWaking {
 		level.setBlock(pos, state.getValue(SleeperBlock.WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(),
 				Block.UPDATE_ALL);
 		stepOutIfStuck(level, mob, pos);
-		// Only a survival or adventure player who woke it becomes its target. A sleeper woken by another mob (the
-		// awaken chain, a villager's or creeper's footsteps) wakes without a target: before this, chain-woken undead
-		// went for the undead that woke them and the horde fought itself.
+		// Only a survival or adventure player waker becomes its target (specs/undead/hearing-and-waking.md "No wake-up
+		// violence").
 		if (sleeper.getWaker() != null && level.getEntity(sleeper.getWaker()) instanceof Player player
 				&& !player.isCreative() && !player.isSpectator() && mob.canAttack(player)) {
 			mob.setTarget(player);
@@ -88,12 +82,7 @@ public final class SleeperWaking {
 		return mob;
 	}
 
-	/**
-	 * A sleeper lying somewhere lower than its mob is tall (a crypt wall niche under a slab, a shallow grave under a
-	 * stone) wakes into a box that overlaps blocks: it wouldn't suffocate (its eyes clear a half slab) but it would be
-	 * stuck. It steps out to the nearest free spot instead: beside it on the same level first (the open side of a
-	 * niche), then one up, then diagonals. If there is none it stays where it woke.
-	 */
+	/** Steps a woken mob out of a too-low spot to the nearest free one (specs/undead/hearing-and-waking.md). */
 	static void stepOutIfStuck(ServerLevel level, Monster mob, BlockPos pos) {
 		if (level.noBlockCollision(mob, mob.getBoundingBox())) {
 			return;

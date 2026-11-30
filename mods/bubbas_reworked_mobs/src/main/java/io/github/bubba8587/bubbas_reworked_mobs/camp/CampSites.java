@@ -28,19 +28,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The camps and pillager outposts of a level (specs/monster-camps/README.md), saved with the level (a Fabric data attachment).
- * Camps are found from the structure references of the chunks round each player, registered the first time, then:
- * <ul>
- * <li><b>armed</b> while a banner of the camp's kind stands in its box (read from the box's block entities while a
- * player is near, never by scanning blocks);</li>
- * <li>an armed camp's <b>roster appears</b> when a player comes within {@link CampTuning#TRIGGER_RANGE}
- * ({@link CampRoster});</li>
- * <li>once a day, a camp whose roster is dead and whose banner stands <b>resets</b> with chance
- * {@link CampTuning#RESET_CHANCE}, only while nobody is within {@link CampTuning#AWAY_RANGE}; a camp re-armed by
- * putting a banner back resets at the next check for sure;</li>
- * <li>a lit campfire anywhere in a camp's box <b>quiets</b> it while it burns: no roster, no reset;</li>
- * <li>a pillager outpost with no banner standing spawns no pillagers ({@link #disarmedOutpostAt}).</li>
- * </ul>
+ * A level's camps and pillager outposts: arming, rosters, resets, quieting (specs/monster-camps/banners-and-resets.md).
  */
 public final class CampSites {
 	public static final AttachmentType<List<CampSite>> SAVED = AttachmentRegistry.createPersistent(BubbasReworkedMobs.id("camp_sites"),

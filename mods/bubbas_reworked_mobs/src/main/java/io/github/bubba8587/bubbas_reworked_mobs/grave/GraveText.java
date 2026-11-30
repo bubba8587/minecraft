@@ -11,11 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.SignText;
 
-/**
- * What worldgen carves on a gravestone (owner, 2026-11-22: never real names). Either nothing, or a few short words in
- * the enchanting table's alphabet (the {@code minecraft:alt} font: ordinary letters drawn as glyphs), centred on the
- * middle lines like an epitaph.
- */
+/** What worldgen carves on a gravestone: nothing, or a few glyphs (specs/graveyards.md "No real names"). */
 public final class GraveText {
 	public static final FontDescription.Resource ALT = new FontDescription.Resource(Identifier.withDefaultNamespace("alt"));
 	private static final String LETTERS = "abcdefghijklmnopqrstuvwxyz";

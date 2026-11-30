@@ -1,11 +1,7 @@
 // dte:C1,D2
 package io.github.bubba8587.bubbas_reworked_mobs.enderman;
 
-/**
- * Numbers for the caretaker endermen (specs/endermen/README.md). One place to tweak them. Every value here is a starting value
- * picked by the builder (2026-11-16), owner to playtest and tune, unless it says "vanilla" or "owner".
- * Distances in blocks, times in ticks (20 a second), chances per check.
- */
+/** Caretaker enderman numbers (specs/endermen/numbers-and-choices.md). Blocks, ticks, chances per check. */
 public final class EndermanTuning {
 	// --- the target world ----------------------------------------------------------------------
 	/** Regenerated chunks kept per level (about 50-100 KB each). Endermen work near where they stand, so few are needed. */
@@ -83,9 +79,8 @@ public final class EndermanTuning {
 	/** By day a caretaker under open sky leaves with a 1-in-this chance each tick. */
 	public static final int DAY_LEAVE_ONE_IN = 400;
 	/**
-	 * Leaving with a block: after its beat it teleports to a random land spot (LandRandomPos.getPosAway) between MIN and MAX
-	 * out, away from its cairn and at most MAX along each axis (vanilla's own random teleport reach), within HEIGHT up or
-	 * down; then vanishes after MIN + up to SPREAD ticks.
+	 * Leaving with a block: teleport distance from its cairn, height range and vanish delay (specs/endermen/spawning.md
+	 * "Leaving with a block").
 	 */
 	public static final int LEAVE_DISTANCE_MIN = 16;
 	public static final int LEAVE_DISTANCE_MAX = 32;
@@ -97,10 +92,8 @@ public final class EndermanTuning {
 	public static final int SET_DOWN_GAP_MIN = 2;
 	public static final int SET_DOWN_GAP_MAX = 4;
 	/**
-	 * New tasks: an empty-handed enderman with nothing to do near it (and one whose vigil just ended) has this chance per
-	 * look round to go on an errand: it looks for something to take or trample round a random land spot
-	 * (LandRandomPos) at least ERRAND_MIN away and at most ERRAND_MAX along each axis, within ERRAND_HEIGHT up or down,
-	 * and goes there.
+	 * Errands: chance per look round, and the random spot's distance and height range (specs/endermen/how-its-built.md
+	 * "Errands").
 	 */
 	public static final float ERRAND_CHANCE = 0.25F;
 	public static final int ERRAND_MIN = 12;
@@ -129,12 +122,8 @@ public final class EndermanTuning {
 	/** Spawn spots are within this many blocks up or down of the site's ground (not on a mountain above it or in a cave below). */
 	public static final int SPAWN_HEIGHT = 6;
 	/**
-	 * Chance per spawn check that a site spawns one enderman (owner, 2026-11-16: about 1-2 spire blocks a night for a
-	 * while, so players wonder; once it's obvious the endermen are building something, it speeds up). It follows the
-	 * spire's growth g (CairnSite.growth, 0 for a fresh stub): SPAWN_CHANCE_EMPTY + (SPAWN_CHANCE_ALMOST -
-	 * SPAWN_CHANCE_EMPTY) * g^SPAWN_CURVE, and SPAWN_CHANCE_COMPLETE once the whole design stands (E2). Tuned on a model
-	 * of nights (110 checks each): a 30-block spire takes about 13 nights with a player nearby (1-2 blocks a night for
-	 * the first week, 4-5 at the end); 20 blocks about 8, 45 about 20.
+	 * A site's spawn chance per check, rising with the spire's growth (specs/endermen/spawning.md; pace:
+	 * tools/cairn-pace.py).
 	 */
 	public static final float SPAWN_CHANCE_EMPTY = 0.04F;
 	public static final float SPAWN_CHANCE_ALMOST = 0.35F;
@@ -142,19 +131,12 @@ public final class EndermanTuning {
 	public static final float SPAWN_CHANCE_COMPLETE = 0.35F;
 	/** Snowball: each enderman already at the site raises the chance by this fraction of itself (left alone, more come). */
 	public static final float SNOWBALL_PER_ENDERMAN = 0.3F;
-	/**
-	 * A site stops spawning at this many of its own endermen: CAP_EMPTY + (CAP_ALMOST - CAP_EMPTY) * g^2 while building
-	 * (2 until the spire is about a third up: endermen linger, so this is what keeps early nights to a block or two),
-	 * CAP_COMPLETE once done (the vigil ring).
-	 */
+	/** A site's cap on its own endermen, rising with growth (specs/endermen/spawning.md). */
 	public static final int CAP_EMPTY = 2;
 	public static final int CAP_ALMOST = 8;
 	public static final int CAP_COMPLETE = 8;
 	/**
-	 * Fillers (owner, 2026-11-16: endermen should arrive already carrying what's missing round about, not only for
-	 * cairns): natural ground broken within HOLE_RANGE of a site is remembered (at most HOLE_LIST_CAP per level). While a
-	 * hole waits near a site, a newcomer there arrives carrying its block (at a finished cairn too), the site's spawn
-	 * chance is at least HOLE_SPAWN_CHANCE, and it may spawn up to HOLE_EXTRA past its cap for them.
+	 * Fillers: how far holes are remembered and how they lift a site's spawning (specs/endermen/spawning.md "Fillers").
 	 */
 	public static final int HOLE_RANGE = 48;
 	public static final int HOLE_LIST_CAP = 512;

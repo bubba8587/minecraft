@@ -14,11 +14,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A giant spider (specs/spiders/giants.md "Giant spiders"): vanilla's spider model and texture at its scale (B17). Normally
- * posed by Stormie's Spiders like any spider. While it hauls a catch up a trunk it's posed here instead (owner,
- * 2026-11-22, the same as the nest spiders): vertical and head down, belly to the trunk, facing the catch hanging below
- * it, climbing rear first, with a pixel-art thread from its abdomen up to where it's heading. Up there by the cocoon it
- * keeps to its surface: upside down under an overhang, or head down on the trunk.
+ * A giant spider: vanilla's model at its scale, posed here while hauling or by its cocoon (specs/spiders/cocoons.md
+ * "Giant pose").
  */
 public class GiantSpiderRenderer extends SpiderRenderer<GiantSpider> {
 	/** The abdomen's end above the body's middle when it hangs head down, per unit of scale (a vanilla spider's). */

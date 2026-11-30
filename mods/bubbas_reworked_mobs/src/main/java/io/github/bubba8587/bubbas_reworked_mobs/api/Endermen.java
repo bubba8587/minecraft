@@ -18,12 +18,9 @@ import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The small public hook other mods use to keep Reworked Mobs' caretaker endermen out of an area (specs/endermen/README.md,
- * E2), like {@link Sleepers}. Bubba's Totems & Artifacts calls it for every Totem of Warding ward, only when this mod
- * is installed. Inside a kept-out area endermen repair and build nothing, and a cairn site whose centre is inside
- * spawns no endermen. Nothing here depends on that mod.
- *
- * <p>Stable: keep these signatures; add, don't change. Server thread only.
+ * Public hook for keeping caretaker endermen out of an area, ripples and cairn gifts
+ * (specs/endermen/vigil-and-hostility.md, specs/endermen/ripple-and-pulse.md). Stable: add, don't change. Server thread
+ * only.
  */
 public final class Endermen {
 	private Endermen() {
@@ -53,22 +50,19 @@ public final class Endermen {
 		return site != null && site.at(pos) != null;
 	}
 
-	// --- added 2026-11-22 for the Totems of the Beginning and the End ------------------------------------
+	// --- ripples and pulses (Totems of the Beginning and the End) -------------------------------------------
 
 	/**
-	 * Starts a ripple at {@code centre}: the ground within {@code radius} (a cylinder, as far up and down) goes back,
-	 * ring by ring outward ({@code ticksPerBlock} ticks a block), to how it generated, as endermen see it. Only terrain
-	 * blocks and air change; built things and the columns round them are left alone. False when this level has no
-	 * generated terrain to go back to (not the overworld, or a generator that can't be reproduced): nothing happens.
+	 * Starts a ripple restoring generated terrain within {@code radius} of {@code centre}. False when this level has no
+	 * generated terrain to go back to.
 	 */
 	public static boolean restoreAround(ServerLevel level, BlockPos centre, int radius, int ticksPerBlock) {
 		return Ripples.start(level, centre, radius, ticksPerBlock);
 	}
 
 	/**
-	 * Starts a pulse at {@code centre}: like {@link #restoreAround}, but each block only goes back with {@code chance}
-	 * ({@code oreChance} where the generated block is an ore, and ore only into air), never an unbreakable block or one {@code player} may not touch (null: no player check). Each
-	 * reverted block puffs and sounds ({@link #revertEffect}). False when this level has no generated terrain.
+	 * Starts a pulse: a ripple where each block goes back only with {@code chance} ({@code oreChance} for ore); {@code
+	 * player} may be null. False with no generated terrain.
 	 */
 	public static boolean pulseAround(ServerLevel level, BlockPos centre, int radius, int ticksPerBlock, float chance, float oreChance,
 			@Nullable Player player) {
@@ -98,11 +92,7 @@ public final class Endermen {
 		io.github.bubba8587.bubbas_reworked_mobs.enderman.Endermen.setKin(kin);
 	}
 
-	/**
-	 * What cairns give, once ever per site and saved with the world: {@code offering} is laid at the foot of some
-	 * complete cairns (picked from each site's seed) by their endermen. May be null (none); nothing is marked while it
-	 * is. No reward for completing a cairn (owner, 2026-11-22).
-	 */
+	/** The once-ever offering laid at some complete cairns; null for none. */
 	public static void setCairnGifts(@Nullable Supplier<ItemStack> offering) {
 		CairnGifts.set(offering);
 	}

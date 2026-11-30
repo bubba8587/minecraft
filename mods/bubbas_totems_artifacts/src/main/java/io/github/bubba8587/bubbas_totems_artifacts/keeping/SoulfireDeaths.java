@@ -14,9 +14,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Reworked Mobs' Soulfire deaths (specs/soulfire.md), by id with no compile dependency: damage in
- * {@code #bubbas_reworked_mobs:bypasses_totems} is not kept by a Totem of Keeping unless the victim has Soulguard (the
- * effect or the enchantment). Without Reworked Mobs the tag is empty and nothing changes.
+ * Soulfire deaths a Totem of Keeping doesn't keep, named by id (specs/totems-artifacts/keeping.md "Soulfire deaths").
  */
 public final class SoulfireDeaths {
 	private static final String MOBS = "bubbas_reworked_mobs";

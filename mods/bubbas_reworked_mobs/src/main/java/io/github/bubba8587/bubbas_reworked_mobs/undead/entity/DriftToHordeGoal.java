@@ -9,12 +9,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Idle woken zombies drift into groups (specs/undead/tuning.md "Tuning"): every {@link UndeadTuning#DRIFT_INTERVAL_TICKS}
- * (each zombie on its own random offset) a zombie with no target looks for other woken zombies nearby (one entity
- * query), picks the nearest one's group and walks to the group's centre, stopping a few blocks short. Lower priority
- * than attacking and grabbing loot, above strolling, so a target always wins.
- */
+/** Idle woken zombies drift into groups (specs/undead/tuning.md "Zombies drift into groups"). */
 public class DriftToHordeGoal extends Goal {
 	private final WokenZombie zombie;
 	private final double speed;

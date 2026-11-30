@@ -29,15 +29,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 
 /**
- * Where creepers come from: vanilla's random natural creeper spawns are off, and instead "natural" watchers spawn
- * near players, spaced apart (at night; by day only where the sky doesn't reach), behind cover just outside their view at a watching distance,
- * so that turning round quickly you might catch one half behind a tree, looking at you. Spawners, structures,
- * commands and eggs are untouched. Both halves follow the game rule {@code bubbas_reworked_mobs:watcher_creepers}
- * (off: vanilla spawns come back, ours stop). Vanilla's spawn rules still apply to our spot: the biome must list
- * creepers among its natural monsters, the spot must pass the creeper's own spawn placement and darkness rules, and
- * vanilla's spawn_mobs / spawn_monsters rules and peaceful turn it off.
- *
- * <p>Cost: every SPAWN_INTERVAL ticks, per player without a watcher, up to SPAWN_TRIES column probes and a few raycasts.
+ * Watcher spawning near players in place of vanilla's natural creeper spawns (specs/creepers/spawning-and-leaving.md).
  */
 public final class WatcherSpawning {
 	/** On a mod-natural creeper: the player it was spawned to watch (saved, so a reload keeps the one-per-player count). */

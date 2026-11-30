@@ -15,11 +15,7 @@ import net.minecraft.world.item.ItemStack;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 
-/**
- * Owner and test commands: {@code /bubbas_totems_artifacts relic_map <name> <4|9>} gives that relic's finished map;
- * {@code /bubbas_totems_artifacts relic_shred <name> <4|9> <count>} gives a shred; {@code /bubbas_totems_artifacts
- * relic_vault <small|grand|crypt>} builds a vault with its door at your feet, the room to the south.
- */
+/** {@code relic_map}, {@code relic_shred} and {@code relic_vault} commands (specs/totems-artifacts/relics.md). */
 public final class RelicCommand {
 	private RelicCommand() {
 	}

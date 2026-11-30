@@ -1,7 +1,7 @@
 <!-- dte:A2 -->
 # Docs index
 
-Every live doc in the repo, and where to look before touching a piece of code. `CLAUDE.md` holds the standing orders; this maps everything else. `python3 tools/docs-check.py` fails on a dead link or anchor, a doc under `docs/` or `specs/` missing from this index, or CLAUDE.md over budget, and warns about docs over 40 KB (split them into a folder) and stale reports.
+Every live doc in the repo, and where to look before touching a piece of code. `CLAUDE.md` holds the standing orders; this maps everything else. `python3 tools/docs-check.py` fails on a dead link or anchor, a doc under `docs/` or `specs/` missing from this index, CLAUDE.md over budget, or a code comment in main or client sources that isn't a label (a date in it, or a block over 40 words: DTE B38, CLAUDE.md "Style"), and warns about docs over 40 KB (split them into a folder) and stale reports.
 
 ## Start here (a new agent, in this order)
 

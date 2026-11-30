@@ -8,11 +8,7 @@ import net.minecraft.world.level.block.Blocks;
 
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 
-/**
- * Behaviour on an existing vanilla block through an event, not a new block (spec requirement 17b, B15 fewNewBlocks):
- * right-clicking a vanilla {@code minecraft:barrel} with the tally stick counts up a per-barrel tally stored in
- * {@link BarrelTallies}, instead of opening the barrel. Cleanup when the barrel is removed: {@code BarrelBlockMixin}.
- */
+/** Tally stick on a vanilla barrel counts up its tally instead of opening it (specs/reference-projects.md 17b). */
 public final class BarrelTallyEvents {
 	private BarrelTallyEvents() {
 	}

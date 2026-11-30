@@ -11,10 +11,7 @@ import org.joml.Quaternionfc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/**
- * Lying down (specs/drowned.md, owner 2026-11-16): vanilla tilts a swimming drowned 10 degrees; ours lies flat like a
- * swimming player, and on land it crawls with a sidewinding sway ({@link DrownedPoses}).
- */
+/** Lying flat in place of vanilla's swim tilt, posed by {@link DrownedPoses} (specs/drowned.md "Postures"). */
 @Mixin(DrownedRenderer.class)
 abstract class DrownedRendererMixin {
 	@WrapOperation(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/ZombieRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",

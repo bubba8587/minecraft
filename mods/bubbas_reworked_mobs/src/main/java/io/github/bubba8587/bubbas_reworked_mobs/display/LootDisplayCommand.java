@@ -23,11 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
-/**
- * {@code /bubbas_reworked_mobs display <placement> <item> [<pos> [north|south|east|west]]}: for creative building and
- * tests (ops only). Without a position it goes where you are looking: on the wall you look at for {@code wall}, on
- * the floor you look at otherwise, turned toward you. How survival players place displays is not decided yet.
- */
+/** {@code /bubbas_reworked_mobs display} (ops; specs/undead/loot-displays.md "Placing displays"). */
 public final class LootDisplayCommand {
 	private static final String KEY = "commands." + BubbasReworkedMobs.MOD_ID + ".display.";
 	private static final double REACH = 20.0;

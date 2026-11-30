@@ -12,11 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-/**
- * {@code /bubbas_reworked_mobs trader_post build [seed]} builds a post centred where you stand; {@code trader_post
- * locate} finds the nearest natural one; {@code trader_post arrive} brings a wandering trader and its llamas to the
- * nearest post within 96 blocks now, as the daily spawn would.
- */
+/** {@code /bubbas_reworked_mobs trader_post build|locate|arrive} (specs/monster-camps/trader-posts.md). */
 public final class TraderPostCommand {
 	static final int LOCATE_RADIUS = 3000;
 

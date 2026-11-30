@@ -11,13 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Cleanup for data kept outside the block (spec requirement 17b): when a barrel turns into another block, drop its tally.
- * {@code LevelChunk#setBlockState} calls {@code affectNeighborsAfterRemoval} only when the block changes (not on a
- * facing/open state change) and the update flags include UPDATE_NEIGHBORS or a piston move. That covers players,
- * explosions, {@code /setblock} and {@code Level#destroyBlock}, unlike {@code PlayerBlockBreakEvents} (players only).
- * Removals without that flag are caught by {@link BarrelTallies#get} reading a non-barrel position as 0.
- */
+/** Drops a barrel's tally when it becomes another block (specs/reference-projects.md "refmod: how"). */
 @Mixin(BarrelBlock.class)
 public abstract class BarrelBlockMixin {
 	@Inject(method = "affectNeighborsAfterRemoval", at = @At("HEAD"))

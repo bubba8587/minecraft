@@ -16,9 +16,8 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * The Boss Piglin: a huge piglin (round deep body, gut, rear, humped back, head sunk into the shoulders, short thick
- * legs, heavy arms) with vanilla humanoid part names, so
- * vanilla armour and held-item layers attach. Seated, waddle and flee poses blended by the render state.
+ * The Boss Piglin model, with vanilla humanoid part names so armour and held-item layers attach (specs/boss-piglin.md
+ * "Look").
  */
 public class BossPiglinModel extends AbstractPiglinModel<BossPiglinRenderState> {
 	/** Render scale the renderer applies (the throne's seat position assumes it). */
@@ -117,10 +116,7 @@ public class BossPiglinModel extends AbstractPiglinModel<BossPiglinRenderState> 
 		}), TEXTURE_WIDTH, TEXTURE_HEIGHT);
 	}
 
-	/**
-	 * Gold (vanilla humanoid) armour fitted to the big body: helmet; chest as a plate round the chest (its top under the
-	 * chin, so snout and tusks show) plus a belly plate, and the arms; leggings as a hip band plus the legs; boots. 64x32 armour textures.
-	 */
+	/** Gold armour layers fitted to the big body (64x32 armour textures). */
 	public static ArmorModelSet<LayerDefinition> createArmorLayers() {
 		return new ArmorModelSet<>(
 			armour(part -> switch (part) {

@@ -10,9 +10,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
- * Places a code-built structure piece's blocks only inside the chunk being generated, and reads the ground the same way
- * in every chunk (crypt yards, monster camps). A piece decides everything from its own seed; each chunk it spans builds
- * its own part.
+ * A code-built piece's blocks placed only inside the chunk being generated (specs/monster-camps/commands-and-code.md).
  */
 public class ClippedBuild {
 	protected final WorldGenLevel level;
@@ -31,11 +29,7 @@ public class ClippedBuild {
 		return chunk.isInside(x, y, z);
 	}
 
-	/**
-	 * The ground of this column: the top block that isn't a tree, a plant or air, or MIN_VALUE when the column isn't
-	 * in this chunk or the ground is under water. Read the same way in every chunk (the yard is built after trees,
-	 * which it clears).
-	 */
+	/** The ground of this column, or MIN_VALUE outside this chunk or under water. */
 	public int ground(int x, int z) {
 		if (x < chunk.minX() || x > chunk.maxX() || z < chunk.minZ() || z > chunk.maxZ()) {
 			return Integer.MIN_VALUE;
@@ -59,12 +53,7 @@ public class ClippedBuild {
 				|| state.is(net.minecraft.tags.BlockTags.FLOWERS) || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.PUMPKIN);
 	}
 
-	/**
-	 * Clears trees and plants from the ground to the top of this column (a tree is never cut off at a height). A column in
-	 * a neighbouring chunk (one this chunk's features may still grow into) loses its leaves and vines only: a chunk
-	 * decorated after its neighbour was built grows canopy over it, and the last of them to be built takes it off again.
-	 * Logs there are left alone (they may be the piece's own posts).
-	 */
+	/** Clears trees and plants from this column (specs/monster-camps/commands-and-code.md "Clearing trees"). */
 	public void clearCover(int x, int z) {
 		if (!chunk.isInside(x, chunk.minY(), z)) {
 			clearCanopy(x, z);
@@ -116,11 +105,7 @@ public class ClippedBuild {
 		}
 	}
 
-	/**
-	 * A tree block was replaced: the leaves beside it re-check how far they are from a log (vanilla's leaf tick, which
-	 * then passes the change on), so a canopy whose trunk went decays as vanilla's do. Worldgen block changes send no
-	 * neighbour updates, so without this those leaves would float for ever.
-	 */
+	/** Wakes the leaves beside a replaced tree block so they decay as vanilla's do. */
 	private void wakeLeaves(BlockPos pos) {
 		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
 			BlockPos n = pos.relative(d);
@@ -148,11 +133,6 @@ public class ClippedBuild {
 		}
 	}
 
-	/**
-	 * Fence pass after a piece is built: orphans (no side joined and no block touching them at all) are taken out, then every
-	 * fence's sides are set from its neighbours, and fences just over the chunk edge (built by an earlier chunk) get their
-	 * side toward this chunk set too.
-	 */
 	/** No block on any of its six sides. */
 	public boolean touchesNothing(BlockPos pos) {
 		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
@@ -163,6 +143,7 @@ public class ClippedBuild {
 		return true;
 	}
 
+	/** Fence pass after a piece is built (specs/monster-camps/layout.md "Fence tidy"). */
 	public void tidyFences(BoundingBox piece) {
 		boolean removed = true;
 		while (removed) {

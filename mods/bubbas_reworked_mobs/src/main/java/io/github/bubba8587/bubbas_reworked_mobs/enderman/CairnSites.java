@@ -39,13 +39,7 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Where cairns are (specs/endermen/README.md, E2): fixed from the seed like structure placement. The overworld is cut into
- * square regions of {@link EndermanTuning#SITE_REGION_CHUNKS} chunks; each region has one candidate spot (kept
- * {@link EndermanTuning#SITE_SEPARATION_CHUNKS} chunks from its edges, so sites are never closer than twice that), and
- * the candidate is a site when the ground there is dry and fairly flat. Never stored: worked out on demand, off the
- * main thread, and cached per region. Works for any generator that answers base heights (noise and superflat).
- */
+/** Where cairns are, from the seed, cached per region (specs/endermen/cairns.md). */
 public final class CairnSites {
 	private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
 		Thread thread = new Thread(r, "brm-cairn-sites");

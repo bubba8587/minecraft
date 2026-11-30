@@ -19,9 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Internal test harness. The build copies each datapack in the repo's datapacks/ folder to
- * {@code datapacks/<name>/} in this mod's resources; here each one becomes an always-enabled built-in
- * data pack (id {@code packcheck:<name>}), so dev worlds and game tests load it. specs/pack-testing.md.
+ * Registers each bundled datapack as an always-enabled built-in pack {@code packcheck:<name>} (specs/pack-testing.md).
  */
 public class Packcheck implements ModInitializer {
 	public static final String MOD_ID = "packcheck";

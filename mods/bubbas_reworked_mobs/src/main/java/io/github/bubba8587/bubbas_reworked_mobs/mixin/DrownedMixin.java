@@ -38,12 +38,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Every vanilla drowned becomes a lurker (specs/drowned.md), no new entity type. Stronger attributes; no trident
- * throwing, melee chasing, beach walks or targeting (the mind grabs instead); our goal holds movement while the mind
- * steers; a grabbed victim rides it, held in front of it (computed the same on client and server, so the victim's own
- * client places them exactly); upright or lying is vanilla's synced swimming flag.
- */
+/** Every vanilla drowned becomes a lurker (specs/drowned.md "Setup"). */
 @Mixin(Drowned.class)
 abstract class DrownedMixin extends Zombie implements DrownedAccess {
 	@Unique
@@ -163,13 +158,7 @@ abstract class DrownedMixin extends Zombie implements DrownedAccess {
 		}
 	}
 
-	/**
-	 * Swimming to its spot, a drowned rises over a ledge it swims into. The move control steers it to the next path
-	 * node's height, which at a pit's lip is exactly the ledge's top, so it eased toward that height from below and
-	 * hovered for good with its feet a hair under the lip, pressed against it (seen as a flaky test, 2026-11-16).
-	 * Vanilla's own fix (LivingEntity#jumpOutOfFluid) only fires with open air above, and vanilla drowned skip it while
-	 * swimming anyway. So: blocked sideways, heading level or up, room above: drift up a little.
-	 */
+	/** Rising over a ledge while swimming (specs/drowned.md "Not vanilla, and why"). */
 	@Inject(method = "travelInWater", at = @At("TAIL"))
 	private void brm$climbLedges(Vec3 input, double baseGravity, boolean isFalling, double oldY, CallbackInfo ci) {
 		if (level().isClientSide() || brm$vanilla || !brm$mind().wantsToSwim() || !horizontalCollision || !isUnderWater()
@@ -205,11 +194,7 @@ abstract class DrownedMixin extends Zombie implements DrownedAccess {
 		return null;
 	}
 
-	/**
-	 * The victim is held by the ankles: upright, their soles at its outstretched hands, floating
-	 * above and in front of it; lying (crawling), their feet at its hands on the ground ahead of its head. Follows the
-	 * swim amount, which both sides tick, so client and server agree with no syncing.
-	 */
+	/** The victim held by the ankles, from the swim amount both sides tick (specs/drowned.md "Held by the ankles"). */
 	@Override
 	protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
 		float lying = getSwimAmount(1.0F);

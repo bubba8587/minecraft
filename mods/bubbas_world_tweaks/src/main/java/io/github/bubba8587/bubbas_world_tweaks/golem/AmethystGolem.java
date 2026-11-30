@@ -346,10 +346,7 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 		return on ? Math.min(1.0F, value + BLEND_STEP) : Math.max(0.0F, value - BLEND_STEP);
 	}
 
-	/**
-	 * One tick of singing at game time {@code now}; a song may start only when {@code anchor} (the day clock, or game time
-	 * while the day clock stands still) is a multiple of the song's period. Returns the tuned notes sung this tick.
-	 */
+	/** One tick of singing; returns the tuned notes sung this tick. A song starts on the beat of {@code anchor}. */
 	public IntList tickSong(ServerLevel level, long now, long anchor) {
 		if (!this.canSing()) {
 			this.songStart = -1;

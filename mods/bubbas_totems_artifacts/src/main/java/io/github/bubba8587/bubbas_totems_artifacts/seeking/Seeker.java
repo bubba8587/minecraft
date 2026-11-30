@@ -253,12 +253,7 @@ public final class Seeker {
 		}
 	}
 
-	/**
-	 * Vanilla's /locate biome order (a square spiral of columns, heights outward from the origin's), resumable, sampling
-	 * the biome noise; a hit counts only at or below the ground (the generator's height estimate), never in the air. In
-	 * land already generated the saved biomes win: the hit's column must hold the biome in the loaded chunk, or in the
-	 * saved chunk read off-thread (the search waits for it).
-	 */
+	/** Resumable biome search in vanilla's /locate order (specs/totems-artifacts/seeking.md "Biomes"). */
 	private static final class BiomeSearch implements Search {
 		private final ServerLevel level;
 		private final BlockPos origin;

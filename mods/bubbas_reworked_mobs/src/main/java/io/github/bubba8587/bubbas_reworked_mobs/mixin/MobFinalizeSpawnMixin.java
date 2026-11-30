@@ -14,10 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Which reworked mobs stay vanilla: endermen from vanilla's random natural spawning (specs/endermen/README.md; cairn
- * spawns are marked by EndermanSpawning), and mobs from spawners and trial spawners (world/SpawnerMobs; spawn data with
- * custom fields skips finalizeSpawn and is caught by SpawnerLoadMixin). Spawn eggs and commands give reworked ones.
- * Drowned also have their own finalizeSpawn hook (DrownedMixin), which must run before vanilla picks their gear.
+ * Which reworked mobs stay vanilla at spawn (specs/creepers/senses-and-fuse.md "Except spawner creepers",
+ * specs/endermen/).
  */
 @Mixin(Mob.class)
 abstract class MobFinalizeSpawnMixin {

@@ -12,13 +12,7 @@ import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
-/**
- * A crypt yard (specs/graveyards.md): a fenced graveyard on the surface, often with stairs down to a crypt. Placed by
- * its structure set like any vanilla structure (so /locate and the Totem of Seeking's search see it), on fairly flat,
- * dry ground; the piece ({@link CryptYardPiece}) builds itself in code from its own seed. Code-built rather than
- * jigsaw templates: the states of breakdown, sizes and contents are parameters of one builder, with no template files
- * to keep in step.
- */
+/** A crypt yard structure (specs/graveyards.md "Crypt yards"). */
 public class CryptYardStructure extends Structure {
 	public static final MapCodec<CryptYardStructure> CODEC = simpleCodec(CryptYardStructure::new);
 

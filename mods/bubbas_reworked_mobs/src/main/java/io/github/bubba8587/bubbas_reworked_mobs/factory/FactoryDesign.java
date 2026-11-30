@@ -487,14 +487,7 @@ public final class FactoryDesign {
 		this.spawner = new BlockPos(sx, sy, sz);
 	}
 
-	/**
-	 * The dripper (owner, 2026-11-16: the roof is the Fabricator, a living warped growth that makes the mobs; the
-	 * ancient teleporter below harvests its drip). One dominant stalk hangs precisely over the teleporter pad: a
-	 * collar of warped wart where it leaves the mass, then a stalk of stripped warped hyphae (the teal flesh inside a
-	 * warped stem) tapering down, shroomlight glands set in it, ending in a single crying obsidian tip 8 above the
-	 * deck. Crying obsidian drips purple tears from its underside on its own, so the drip is real and lands on the
-	 * pad. Strands of wart hang round the tip like a membrane.
-	 */
+	/** The dripper over the teleporter pad (specs/mob-factory/look.md "The dripper"). */
 	private void centralDripper() {
 		int c = ceil(0, DROP_Z);
 		int tip = 8;
@@ -577,13 +570,7 @@ public final class FactoryDesign {
 
 	// ---- The chains: alien chains climbing the walls and curling in to the dripper ----
 
-	/**
-	 * Owner (2026-11-16): the warped growth forms alien "chains" that curve up around the cavern's walls, then curl in
-	 * and bend toward the central dripper. Each is a thin strand (about one block thick) of warped wart along a cubic
-	 * curve, threaded with knots of stripped warped hyphae every ~3 blocks so it reads as links: from low on the wall,
-	 * up it, then sagging free under the roof, twisting as it goes (so they spiral in), to the dripper's stalk. Every
-	 * few knots is crimson. None start on the face wall, the tower or the tunnel mouth.
-	 */
+	/** The chains curling up the walls toward the dripper (specs/mob-factory/look.md "Chains"). */
 	private void tendrils() {
 		int count = 11 + this.random.nextInt(3);
 		double start = this.random.nextDouble() * Math.PI * 2.0;
@@ -656,10 +643,7 @@ public final class FactoryDesign {
 		}
 	}
 
-	/**
-	 * The owner's crimson streaks (2026-11-16): thin wandering sheets through the warped growth (where two seeded
-	 * waves cross zero together), about one block in twenty, so crimson shows as veins and streaks, never patches.
-	 */
+	/** Crimson streaks through the warped growth (specs/mob-factory/look.md). */
 	private boolean crimsonStreak(int x, int y, int z) {
 		// Two wavy sheets; where both are near zero they cross in a line, so crimson runs as streaks.
 		double v = Math.sin(x * 0.21 + y * 0.55 + 0.6 * Math.sin(z * 0.19 + this.phase[10]) + this.phase[8]);
@@ -778,9 +762,7 @@ public final class FactoryDesign {
 				solid(x, -1, z, Blocks.REDSTONE_LAMP.defaultBlockState());
 			}
 		}
-		// The teleporter pad: a lodestone ringed by crying obsidian, then the timer ring (owner, 2026-11-16: a
-		// redstone-visible activation timer: lamps that light up, not a redstone clock). Eight lamps go round clockwise from the back; mechanics will light one
-		// per step toward the moment it fires. The look shows it mid-count: the first five lit (on redstone blocks).
+		// The teleporter pad and its timer ring of lamps, shown mid-count (specs/mob-factory/look.md "Teleporter pad").
 		int pz = DROP_Z;
 		int[][] timer = { { 0, -2 }, { 2, -2 }, { 2, 0 }, { 2, 2 }, { 0, 2 }, { -2, 2 }, { -2, 0 }, { -2, -2 } };
 		for (int dx = -2; dx <= 2; dx++) {
@@ -956,13 +938,7 @@ public final class FactoryDesign {
 				}
 			}
 		}
-		// Inside: the Warden's office (owner, 2026-11-16; made roomier and split-level, owner: "a more dynamic Office,
-		// more stairs"). The main floor by the window is double height; behind it, a step down to a sunken
-		// archive with the filing chests set in nooks in the back wall; over the archive a loft (a mezzanine) reached
-		// by a stair along the north wall, its tile-wall rail looking over the office and out of the window. Gray wool
-		// under carpet (so the jukebox's music doesn't reach the sculk), a desk (lectern, slab desktop, stair chair),
-		// the jukebox playing an eerie disc (music disc 13, loaded when the factory is placed), a sculk catalyst grown
-		// in at one corner, one soul lantern on a chain, candles.
+		// Inside: the Warden's split-level office (specs/mob-factory/look.md "The Warden's tower").
 		for (int x = 15; x <= 19; x++) {
 			for (int z = -3; z <= 3; z++) {
 				solid(x, 5, z, Blocks.WOOL.gray().defaultBlockState());
@@ -1097,14 +1073,7 @@ public final class FactoryDesign {
 
 	// ---- Sculk, grown the way ancient cities get theirs ----
 
-	/**
-	 * Owner (2026-11-16): sculk should look like it grew there, as in ancient cities. Vanilla's city pieces hold no
-	 * sculk at all: it comes from the {@code sculk_patch_ancient_city} feature run over the city afterwards (the real
-	 * sculk spreader: 10 charges of 32 creeping over surfaces and leaving veins at the edges, a catalyst at half of
-	 * them, 1-3 shriekers), on pieces already degraded (30 % cracked bricks and tiles). So the build is placed clean
-	 * and then that same feature is grown from these spots: on the deck, by the face wall, at the tower foot and
-	 * stairs, on the window ledge, in the tunnel and over the cavern floor.
-	 */
+	/** Seeds for vanilla's ancient-city sculk patches (specs/mob-factory/look.md). */
 	private void sculkSeeds() {
 		int[][] deck = { { -6, -8 }, { 6, 6 } };
 		for (int[] p : deck) {
@@ -1142,14 +1111,7 @@ public final class FactoryDesign {
 	/** Where the doorway stands, measured from the city's centre. */
 	static final int CITY_DOOR = 96;
 
-	/**
-	 * Owner (2026-11-16): one Fabricator beside every ancient city, reached from it. The tunnel leaves the cavern's
-	 * front and runs straight (with a slight wander) toward the city's centre at the deck's level, easing to the city's
-	 * floor, until it is {@link #CITY_TUNNEL_END} from it: it cuts its own gap through whatever of the city's outer
-	 * ring is in the way (it is placed after the city). A doorway of polished and chiseled deepslate frames the
-	 * passage {@link #CITY_DOOR} from the city's centre. Its floor is cracked deepslate tiles; the rock round it is only
-	 * touched where it is liquid (sealed with deepslate), so lava and water don't pour in.
-	 */
+	/** The tunnel to the ancient city (specs/mob-factory/worldgen.md). */
 	private void cityTunnel() {
 		if (this.city == null) {
 			return;
@@ -1286,13 +1248,7 @@ public final class FactoryDesign {
 		return this.hut;
 	}
 
-	/**
-	 * The lower city: ancient-city work round the
-	 * deck at broken, varied levels: a causeway on piers from the tunnel mouth to the deck's front, a lower terrace on
-	 * the west reached by stairs from the deck (a ruined arch, a back wall, a wool corner, a buried chest) with stairs
-	 * on down to the cavern floor, a ruined hut on the floor (wool, a buried chest), a broken arch and a buried chest
-	 * behind the face wall, ruined pillars, rubble, and sculk veins over the new stone.
-	 */
+	/** The lower city round the deck (specs/mob-factory/secrets.md). */
 	private void lowerCity() {
 		causeway();
 		terrace();
@@ -1312,12 +1268,7 @@ public final class FactoryDesign {
 		veins();
 	}
 
-	/**
-	 * More ways down, each its own width: from the deck's east back gap a 2-wide flight to a
-	 * landing north of the tower, then a broken flight on down; from the west back gap a narrow 1-wide broken flight
-	 * behind the terrace to the floor; and from the causeway's side a 2-wide flight down into the pit (on the side
-	 * away from the hut).
-	 */
+	/** More ways down from the deck, each its own width. */
 	private void flights(int side) {
 		int end = flight(PX + 1, -1, -9, Direction.EAST, 2, 4, false, Blocks.DEEPSLATE_BRICK_STAIRS, 93);
 		int lx = PX + 1 + end;
@@ -1352,9 +1303,8 @@ public final class FactoryDesign {
 	}
 
 	/**
-	 * A flight of stairs going down toward {@code down} from its top step at (x, y, z), {@code width} wide (to the
-	 * right of {@code down}), until it reaches the ground or {@code max} steps, on brick foundations. A broken flight
-	 * misses some steps past the first two (nothing under them). Returns how many steps it ran.
+	 * A flight of stairs down toward {@code down}, {@code width} wide, to the ground or {@code max} steps; returns the
+	 * steps it ran.
 	 */
 	private int flight(int x, int y, int z, Direction down, int width, int max, boolean broken, Block stair, int salt) {
 		Direction right = down.getClockWise();
@@ -1413,11 +1363,7 @@ public final class FactoryDesign {
 		return this.hut == null || Math.abs(x - this.hut.getX()) > 5 || Math.abs(z - this.hut.getZ()) > 5;
 	}
 
-	/**
-	 * A causeway from the deck's front gap to where the tunnel leaves the cavern (it used to be a 7-block drop into
-	 * the pit): 5 wide at deck level, tiles with a polished edge on a slab underside, carried on piers every 6, a
-	 * broken tile-wall parapet.
-	 */
+	/** The causeway from the deck's front gap to the tunnel mouth. */
 	private void causeway() {
 		double[] u = frontDir();
 		double end = 0.5;
@@ -1455,11 +1401,7 @@ public final class FactoryDesign {
 		}
 	}
 
-	/**
-	 * The lower terrace, west of the deck at 4 below it: brick foundations, a tile floor with a broken outer edge,
-	 * stairs up to the deck's west gap and down to the cavern floor, a ruined back wall with candles, a ruined arch
-	 * with a soul lantern under its lintel, a gray and light blue wool corner, and a chest sunk in the floor.
-	 */
+	/** The lower terrace west of the deck. */
 	private void terrace() {
 		int x0 = -19;
 		int x1 = -14;
@@ -1539,11 +1481,7 @@ public final class FactoryDesign {
 		this.sculkSeeds.add(new BlockPos(-16, TERRACE_Y + 1, 5));
 	}
 
-	/**
-	 * A small ruined hut on the cavern floor (front corner away from the causeway): brick walls with a tile band,
-	 * polished corners, a door toward the deck, a window, a slab roof fallen in at the far corner (rubble inside),
-	 * a wool corner with carpet and a skull, unlit candles, and a chest sunk in its floor.
-	 */
+	/** A small ruined hut on the cavern floor. */
 	private void hut(int x0, int z0, int side) {
 		int top = Integer.MIN_VALUE;
 		for (int x = x0 + 1; x <= x0 + 3; x++) {
@@ -1651,9 +1589,8 @@ public final class FactoryDesign {
 	}
 
 	/**
-	 * A ruined ancient-city arch between posts at a and b (same x or same z): its lintel {@code height} over the higher
-	 * foot, on an upside-down stair corbel by the whole post; the other post broken short and the lintel reaching only
-	 * part way, rubble at its foot. With {@code lantern}, a soul lantern hangs under the lintel.
+	 * A ruined arch between posts at a and b, {@code height} over the higher foot; {@code lantern} hangs one under the
+	 * lintel.
 	 */
 	private void arch(int ax, int az, int bx, int bz, int height, int salt, boolean lantern) {
 		int ga = groundAt(ax, 2, az);
@@ -1758,13 +1695,7 @@ public final class FactoryDesign {
 		}
 	}
 
-	/**
-	 * The reject pit: a sealed vault under the deck, its way in one odd tile: a chiseled deepslate in the
-	 * deck off the chiseled grid (the deck's chiseled tiles sit every 4th block). Under it a ladder drops into a
-	 * brick room heaped with failed products: bone blocks, the site's mob's heads (skeleton skulls for mobs without
-	 * one; cobwebs for spiders, obsidian for endermen), soul soil, and a chest of rejects. From the pit below, its
-	 * west face shows a bricked-up doorway.
-	 */
+	/** The reject pit under the deck (specs/mob-factory/secrets.md). */
 	private void rejectPit() {
 		int fy = VAULT_FLOOR;
 		for (int x = VAULT_X0; x <= VAULT_X1; x++) {
@@ -1848,13 +1779,7 @@ public final class FactoryDesign {
 		attach(chest.getX() - 1, chest.getY(), chest.getZ(), head.setValue(SkullBlock.ROTATION, io.github.bubba8587.bubbas_reworked_mobs.world.Skulls.facing(Direction.WEST)));
 	}
 
-	/**
-	 * The intake: over the dripper's root, a low sculk-choked chamber that feeds the machine: floors of soul
-	 * soil, soul sand, sculk and bone, walls and roof of sculk and wart, warped stems running in like roots toward the
-	 * knot of hyphae in its floor (the hidden spawner is right under that knot), bone heaps, a sculk catalyst, one soul
-	 * fire. Reached by climbing the chains: twisting vines grow up a throat from the chain that runs closest under the
-	 * roof near the dripper, into the chamber.
-	 */
+	/** The intake chamber over the dripper's root (specs/mob-factory/secrets.md "Intake chamber"). */
 	private void intake() {
 		int fy = this.spawner.getY() + 1;
 		int cz = DROP_Z;
@@ -2086,11 +2011,7 @@ public final class FactoryDesign {
 		prepare(level, origin, rotation);
 	}
 
-	/**
-	 * Places the part of the build inside {@code box} (a chunk during worldgen; null for all of it). Works on a
-	 * worldgen region: block states, the upside-down beacon, chest loot tables, wall connections, and vanilla's
-	 * ancient-city sculk patches grown from seeds inside the box.
-	 */
+	/** Places the part of the build inside {@code box} (null for all of it) on a worldgen region. */
 	public void placeIn(net.minecraft.world.level.WorldGenLevel level, net.minecraft.world.level.chunk.ChunkGenerator generator, BlockPos origin,
 			Rotation rotation, net.minecraft.world.level.levelgen.structure.@Nullable BoundingBox box, RandomSource random) {
 		int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -2187,11 +2108,7 @@ public final class FactoryDesign {
 		return index.byChunk.getOrDefault(net.minecraft.world.level.ChunkPos.pack(box.minX() >> 4, box.minZ() >> 4), List.of());
 	}
 
-	/**
-	 * What waits for the first time a player comes near (worldgen can't do it): the sculk patches' shriekers made
-	 * unable to summon (one Warden per Fabricator), the pad and its lamps cleared of sculk, the office jukebox loaded
-	 * with music disc 13 and playing.
-	 */
+	/** The first-visit setup worldgen can't do (specs/mob-factory/worldgen.md "First run"). */
 	public void prepare(ServerLevel level, BlockPos origin, Rotation rotation) {
 		int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 		for (Map.Entry<BlockPos, BlockState> e : this.blocks.entrySet()) {

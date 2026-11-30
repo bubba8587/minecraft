@@ -91,10 +91,7 @@ public final class YardKinds {
 		}
 	}
 
-	/**
-	 * The yard's climate, from its biome (owner, 2026-11-22: graveyards and crypts in deserts and snow use husks and
-	 * strays): which undead lie in it and what they are buried or frozen in.
-	 */
+	/** The yard's climate, from its biome: which undead lie in it and what they lie in. */
 	public enum Climate {
 		TEMPERATE, DESERT, SNOWY;
 

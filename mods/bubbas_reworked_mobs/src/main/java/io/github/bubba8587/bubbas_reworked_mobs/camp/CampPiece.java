@@ -36,15 +36,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import org.jspecify.annotations.Nullable;
 
-/**
- * One monster camp, built in code (specs/monster-camps/README.md). Its layout is planned from its own seed before any block
- * is read (so every chunk it spans builds its part of the same camp); each column then follows the ground there.
- *
- * <p>A round clearing of trodden ground (coarse dirt and gravel; sand, snow or mud by kind) with weeds at its edge; a
- * cold (unlit) soul campfire in the middle ringed by log seats, a chest of camp loot beside it; scrappy lookout towers (log posts,
- * a patchy plank platform with fence railing, a ladder, a banner on a corner post); standing banners about the camp;
- * bone-and-skull rock outcrops and skulls on pikes at the edge; in medium and large camps a lean-to over bedrolls.
- */
+/** One monster camp, built in code from its own seed (specs/monster-camps/layout.md). */
 public class CampPiece extends StructurePiece {
 	private final long seed;
 	private final BlockPos centre;
@@ -925,11 +917,7 @@ public class CampPiece extends StructurePiece {
 		}
 	}
 
-	/**
-	 * A scrappy lookout tower on stilts: four thin log posts at the corners of a 4x4, a fence brace part way up, a plank
-	 * platform with a few planks sagging to slabs, connected fence railing with gaps, a ladder up the outside of one
-	 * post, sometimes a slab roof on fence posts, and the camp's banner flying from another post.
-	 */
+	/** A stilt lookout tower (specs/monster-camps/layout.md). */
 	private void tower(ClippedBuild b, Tower t) {
 		RandomSource random = RandomSource.create(net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(seed) ^ (t.x * 31L + t.z) ^ 0x70E7L);
 		int top = centre.getY() + t.height;
@@ -1027,8 +1015,7 @@ public class CampPiece extends StructurePiece {
 		int lz = z0 + lc[1] + out.getStepZ();
 		int gl = b.ground(lx, lz);
 		if (gl != Integer.MIN_VALUE) {
-			// Up to the post's top, never past it (a rung with no post behind it would pop off); you step from the
-			// top rung onto the open post top. Below the post's foot the ground in its column backs the ladder.
+			// Ladder up to the post's top, never past it.
 			for (int y = gl + 1; y <= top; y++) {
 				b.put(lx, y, lz, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, out));
 			}
@@ -1184,10 +1171,7 @@ public class CampPiece extends StructurePiece {
 		return v * v;
 	}
 
-	/**
-	 * A big skull rock facing the fire: a round bone cranium over a narrower jaw, a brow over two big hollow eye
-	 * sockets, a nose hole, the mouth a doorway into the hollow. Half-buried, only the cranium shows and an eye is the way in.
-	 */
+	/** The skull rock facing the fire (specs/monster-camps/layout.md). */
 	private void skull(ClippedBuild b, Skull s) {
 		Direction f = s.facing;
 		Direction across = f.getClockWise();
@@ -1270,12 +1254,7 @@ public class CampPiece extends StructurePiece {
 	public record SkullShelf(List<BlockPos> boards, List<BlockPos> post, List<BlockPos> ladder, BlockPos banner, BlockPos chest) {
 	}
 
-	/**
-	 * The shelf high on the skull's back wall: as high as it fits, flush against the wall, one block deep. Two top slabs,
-	 * the skull's barrel on the one by the ladder, the kind's banner hanging off the other's front; at its end a log post
-	 * against the wall (where the wall doesn't hold it already) with the ladder on its face, reachable from the floor
-	 * (its lowest rung at most two up). Null without a skull or where the hollow has no such place.
-	 */
+	/** The shelf on the skull's back wall, or null (specs/monster-camps/layout.md "the shelf"). */
 	public @Nullable SkullShelf skullShelf() {
 		Skull s = plan.skull;
 		if (s == null) {
@@ -1754,11 +1733,7 @@ public class CampPiece extends StructurePiece {
 		return (soul ? Blocks.SOUL_LANTERN : Blocks.LANTERN).defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, hanging);
 	}
 
-	/**
-	 * The Nether outpost's gate in a stretch of rampart (bastion-style): two thick polished blackstone brick pillars capped
-	 * with gilded blackstone and gold, an arched lintel over a 3-wide opening, wall either side with blackstone wall on top
-	 * and soul lanterns hung under the arch.
-	 */
+	/** The Nether outpost's gilded gate (specs/monster-camps/nether-outposts.md). */
 	private void gate(ClippedBuild b, Spot gate) {
 		Direction out = Direction.from2DDataValue(gate.size);
 		Direction across = out.getClockWise();
@@ -1815,10 +1790,7 @@ public class CampPiece extends StructurePiece {
 		}
 	}
 
-	/**
-	 * A hoglin pen: a closed ring of crimson fence 5 across round trodden nylium and soul soil, a tether post (fence with a
-	 * lantern on top) in the middle for a leashed hoglin, and a crimson fungus or two as fodder.
-	 */
+	/** A hoglin pen (specs/monster-camps/nether-outposts.md). */
 	private void pen(ClippedBuild b, Spot pen) {
 		int m = pen.size;
 		int y0 = centre.getY();
@@ -1895,11 +1867,7 @@ public class CampPiece extends StructurePiece {
 		return plan.stable == null ? null : leanToFacing(plan.stable);
 	}
 
-	/**
-	 * A stable: a roofed pen of the kind's wood, opening toward the fire. Log corner posts, a plank back wall, a fence
-	 * rail round the sides and front with a gate in the middle, a slab roof four up, a levelled trodden floor with hay at
-	 * the back and a tether post between the bales.
-	 */
+	/** A stable (specs/monster-camps/stables.md). */
 	private void stable(ClippedBuild b, Spot spot) {
 		RandomSource random = RandomSource.create(spot.seed);
 		boolean secondBale = random.nextBoolean();
@@ -1994,10 +1962,7 @@ public class CampPiece extends StructurePiece {
 		return leanToFacing(spot, centre);
 	}
 
-	/**
-	 * A lean-to, the camp's guaranteed shade above ground: open toward the fire, 3 wide and 2 deep under a slab roof
-	 * four up (three blocks of headroom), fence posts at the front corners, a plank back wall, bedrolls (carpet) on the floor.
-	 */
+	/** A lean-to, the camp's guaranteed shade above ground (specs/monster-camps/shade.md). */
 	private void leanTo(ClippedBuild b, Spot spot) {
 		RandomSource random = RandomSource.create(spot.seed);
 		boolean grey = random.nextBoolean();
@@ -2100,11 +2065,6 @@ public class CampPiece extends StructurePiece {
 		return plan.stairsClockwise ? plan.stairs.getClockWise() : plan.stairs.getCounterClockWise();
 	}
 
-	/**
-	 * A Nether portal at the back of the room, facing the stairs (ruined-portal style): an obsidian frame 4 wide and 5
-	 * tall, lit, whole and unlit, or broken with a block or two gone; crying obsidian in some of it, and magma and
-	 * netherrack scattered at its foot.
-	 */
 	/** Sets a portal or frame block without shape updates (a portal half-built across a chunk edge would otherwise go out). */
 	private static void quiet(ClippedBuild b, BlockPos at, BlockState state) {
 		if (b.inside(at.getX(), at.getY(), at.getZ())) {
@@ -2112,6 +2072,7 @@ public class CampPiece extends StructurePiece {
 		}
 	}
 
+	/** The room's ruined Nether portal (specs/monster-camps/nether-outposts.md). */
 	private void portalFrame(ClippedBuild b) {
 		Portal state = portal();
 		RandomSource random = RandomSource.create(net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(seed ^ 0x9047A2L));
@@ -2162,11 +2123,7 @@ public class CampPiece extends StructurePiece {
 		}
 	}
 
-	/**
-	 * One small-to-medium room under the camp: dark, rock walls,
-	 * a beamed plank ceiling under the fire, trodden floor, cobwebs in the corners and a few bones, and a 2-wide stair
-	 * tunnel up to the surface on the side away from the first tower. Carved last, so nothing built above blocks it.
-	 */
+	/** One room under the camp (specs/monster-camps/shade.md). Carved last. */
 	private void room(ClippedBuild b) {
 		int h = roomHalf();
 		int hx = plan.roomHalfX;
@@ -2441,11 +2398,6 @@ public class CampPiece extends StructurePiece {
 		}
 	}
 
-	/**
-	 * Shade spots: cells a mob can stand in out of the sun. The room's floor cells (exact
-	 * height), under the lean-to and under each tower's platform (height near the camp's ground), and on each roofed
-	 * platform. Heights are resolved against the world when used (camp/CampShade).
-	 */
 	/** The skull rock's inside standing cells (not the chest, the shelf's post or its ladder); empty without a skull. */
 	private List<BlockPos> skullFloorSpots() {
 		List<BlockPos> spots = new ArrayList<>();
@@ -2507,6 +2459,7 @@ public class CampPiece extends StructurePiece {
 		return out;
 	}
 
+	/** Shade spots, heights resolved when used (specs/monster-camps/shade.md). */
 	public List<BlockPos> shadeSpots() {
 		List<BlockPos> spots = new ArrayList<>();
 		BlockPos room = roomCentre();

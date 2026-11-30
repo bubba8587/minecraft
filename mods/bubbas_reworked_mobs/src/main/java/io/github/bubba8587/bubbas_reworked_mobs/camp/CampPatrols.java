@@ -56,11 +56,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Camp patrols (specs/monster-camps/patrols.md "Camp patrols"): a spawner like vanilla's {@code PatrolSpawner}, for our camp
- * mobs. Per player on a timer and a chance; the player's nearest armed, unquiet camp whose territory holds them sends
- * a patrol of its kind from out of sight, led by a banner carrier who drops a map of the camp.
- */
+/** Camp patrols, a spawner like vanilla's {@code PatrolSpawner} (specs/monster-camps/patrols.md). */
 public final class CampPatrols {
 	private CampPatrols() {
 	}
@@ -101,11 +97,7 @@ public final class CampPatrols {
 				&& level.getGameRules().get(GameRules.SPAWN_MONSTERS) && level.getGameRules().get(GameRules.SPAWN_PATROLS);
 	}
 
-	/**
-	 * A patrol for {@code player} if every rule allows it (not a spectator, not warded, in an armed camp's territory,
-	 * that camp's patrol gone and its cooldown over, dark enough for its kind, a spawn spot {@code min} to {@code max}
-	 * blocks off); returns the members, or an empty list.
-	 */
+	/** A patrol for {@code player} if every rule allows it; the members, or an empty list. */
 	public static List<Mob> trySpawn(ServerLevel level, ServerPlayer player, RandomSource random, int min, int max) {
 		if (player.isSpectator() || EndermanWards.isWarded(level, player.blockPosition())) {
 			return List.of();
@@ -307,9 +299,8 @@ public final class CampPatrols {
 	// --- spawning ---------------------------------------------------------------------------------
 
 	/**
-	 * Spawns a patrol of {@code site}'s kind at {@code at}, headed for {@code target}: size-scaled, the first member
-	 * the banner-carrying leader, members spread round it like vanilla's; {@code mounted}: the leader and some
-	 * followers ride. Returns the members (riders and passengers, not the mounts).
+	 * Spawns a patrol of {@code site}'s kind at {@code at} headed for {@code target}; returns the riders, not the
+	 * mounts.
 	 */
 	public static List<Mob> spawn(ServerLevel level, CampSite site, BlockPos at, BlockPos target, boolean mounted, RandomSource random) {
 		List<Mob> members = new ArrayList<>();

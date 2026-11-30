@@ -16,9 +16,7 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 
 /**
- * Natural monster cap cut (specs/undead/natural-spawning.md "Natural spawning"). The game rules scale vanilla's global monster cap;
- * spawns picked from a structure's own spawn list (witch huts, monuments, outposts, fortresses) keep the full cap.
- * Spawners, trial spawners and raids never go through here. Called from {@code SpawnStateMixin}.
+ * Natural monster cap cut (specs/undead/natural-spawning.md "Natural spawning"), called from {@code SpawnStateMixin}.
  */
 public final class MonsterCap {
 	/** Vanilla NaturalSpawner.MAGIC_NUMBER (17 x 17 chunks per player). */
@@ -42,8 +40,7 @@ public final class MonsterCap {
 			return true;
 		}
 		if (type == EntityTypes.DROWNED) {
-			// Drowned have their own allowance past the cut (owner, 2026-11-16: "a handful if you're travelling near the
-			// ocean"; land monsters otherwise fill the cut cap at night): fewer than NATURAL_NEAR_CAP within range.
+			// Drowned's own allowance past the cut (specs/drowned.md).
 			AABB box = new AABB(pos).inflate(DrownedTuning.NATURAL_NEAR_RANGE);
 			return level.getEntitiesOfClass(Drowned.class, box, EntitySelector.ENTITY_STILL_ALIVE).size() < DrownedTuning.NATURAL_NEAR_CAP;
 		}

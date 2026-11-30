@@ -3,11 +3,7 @@ package io.github.bubba8587.shared.ai;
 
 import java.util.random.RandomGenerator;
 
-/**
- * A scan on an interval with a per-mob random start, so searches spread over ticks (specs/mob-behavior.md rule 2).
- * Fires once a full period has passed since it last fired, so it works however often it is asked (a goal's canUse
- * runs only every other tick).
- */
+/** A scan on an interval with a per-mob random start (specs/mob-behavior.md rule 2). */
 public final class Every {
 	private final int period;
 	private final int offset;

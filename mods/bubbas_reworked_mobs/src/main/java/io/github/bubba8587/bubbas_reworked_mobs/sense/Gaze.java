@@ -7,13 +7,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * "Is it looking at me?" for the reworked mobs (owner, 2026-11-16: look-at detection is a cone, not a direct line).
- * A watcher looks at a target when its view direction is within a cone of any of several points on the target (so the
- * edge of a body counts, not just its middle), and, if sight is required, one of those points inside the cone has a
- * clear collision line from the watcher's eyes (fluids don't block it: you can see a head at the waterline).
- * Cost: one dot product per point; a raycast only for points inside the cone, stopping at the first clear one.
- */
+/** "Is it looking at me?": a cone round several points on the target (specs/mob-behavior.md "Shared sense"). */
 public final class Gaze {
 	private Gaze() {
 	}

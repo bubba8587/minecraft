@@ -43,11 +43,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/**
- * One per vanilla drowned (server only, not saved): the lurker's states and senses (specs/drowned.md). Ticked from
- * {@code Drowned#tick}; it steers the drowned (velocity, path and turning) while {@link DrownedLurkGoal} keeps vanilla's
- * movement and look goals out. IDLE leaves the drowned to vanilla's wandering.
- */
+/** The lurker's states and senses, one per drowned, server only (specs/drowned.md). */
 public final class DrownedMind {
 	public enum State {
 		/** Vanilla: wandering (and vanilla's daytime "go back to water"). */
@@ -500,11 +496,7 @@ public final class DrownedMind {
 		drowned.setDeltaMovement(vx, vy, vz);
 	}
 
-	/**
-	 * Restless: unseen, it now and then moves to another lurk spot, much more often once its player
-	 * has walked off along the shore, so it keeps up with them. It goes under, swims there lying down and comes up again,
-	 * so you only notice it has moved when you look back. Returns true when it set off.
-	 */
+	/** Restless lurking: moves to another spot unseen (specs/drowned.md "Restless lurking"). True when it set off. */
 	private boolean shift(Drowned drowned, ServerLevel level, LurkSpots.Spot s) {
 		if (seen || stared) {
 			return false;
@@ -933,9 +925,8 @@ public final class DrownedMind {
 	// --- being hit ------------------------------------------------------------------------------
 
 	/**
-	 * A hit on the drowned. Holding someone, it feeds the grip meter: anyone's hit counts (the victim's, a friend's, an
-	 * arrow: B18); fast hits beat the tightening, and axes, Impaling and Knockback count extra. At 0 it lets go.
-	 * Otherwise it is found out and backs off (mid-lunge it carries on).
+	 * A hit on the drowned: feeds the grip meter while holding someone, else it is found out (specs/drowned.md
+	 * "Breaking free").
 	 */
 	public void hurt(Drowned drowned, ServerLevel level, Entity attacker, @Nullable Entity direct, @Nullable ItemStack weapon, float damage) {
 		if ((phases.is(State.HELP) || phases.is(State.JOIN)) && leader != null && leader.isAlive()) {

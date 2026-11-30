@@ -32,6 +32,7 @@ Part of the [Reworked Mobs: spiders spec](README.md).
   - Snapped to the world grid at the loaded cobweb texture's texel size: 1/16 with vanilla, 1/32 with a 32x pack such as Faithful, so they always match the cobweb blocks beside them.
   - Coloured with the three colours of vanilla's cobweb texture.
   - Lit per pixel (sky and block light), refreshed every 2 s, with no glow floor, so they don't turn yellow in shadow.
+  - Cost: pixels worked out once per web; a web has at most a few dozen strands (about two thousand pixel quads), frustum-culled over its span. Server side, one entity box query a tick over the web's own box.
 - **The drop thread** (orchestrator, passing on the owner's rule): drawn the same way as the webs, as a crisp one-texel pixel line in the cobweb palette, lit by world light, taut from the spider's back to where it's tied in the nest. Shared code: `client/spider/PixelStrands`.
 - **(builder) How strands are chosen:**
   - Random rays from the site's centre find anchors on blocks.

@@ -12,14 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 
-/**
- * Particles on complete cairns: a slow purple portal shimmer around its
- * blocks, and a thin stream of end rod sparkles rising from its highest block, sent long-distance so a finished cairn
- * can be spotted from afar at night. Server side, vanilla particles, no new assets.
- *
- * <p>Cost: every GLOW_CHECK_TICKS, one completeness check (one pass over the design, ~50 reads) per site within
- * GLOW_RANGE of a player; every GLOW_TICKS, a few particle packets per complete one.
- */
+/** Particles on complete cairns (specs/endermen/vigil-and-hostility.md). */
 public final class CairnGlow {
 	private static final Map<ServerLevel, Map<CairnSite, Boolean>> COMPLETE = new WeakHashMap<>();
 

@@ -16,16 +16,7 @@ import org.jspecify.annotations.Nullable;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 
 /**
- * How endermen sort blocks (specs/endermen/README.md, E1). No record of placed blocks: each spot is bucketed by what kind of
- * block it is.
- * <ul>
- * <li>{@link Family terrain families}: the blocks natural terrain is made of (dirt, sand, stone...). Freely reverted
- * toward the target, and any member fills a hole whose target is in the same family (an enderman with cobblestone
- * fills a stone hole with stone).</li>
- * <li>{@link #isNatural natural}: blocks that generate in the overworld (families plus trees, ores, plants, ice...).
- * Never touched unless a cairn's offering needs exactly that block.</li>
- * <li>everything else is unnatural (planks, glass, bricks, End blocks...): touched only with a small chance.</li>
- * </ul>
+ * How endermen sort blocks: terrain families, natural, unnatural (specs/endermen/how-its-built.md "Kinds of block").
  */
 public final class TerrainKinds {
 	/** A terrain material. The order is only for display. */

@@ -16,10 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Mobs in {@code #bubbas_reworked_mobs:grabs_loot} taking whatever is lying around: items on loot displays (the
- * block goes) and loose item entities. Any item, so loot rooms can put specific things in their hands. Used by the
- * waking grab (sleepers) and by {@link GrabLootGoal}. Shared code, not undead-specific (specs/undead/README.md
- * "Grabbing what's lying around").
+ * Mobs in {@code #grabs_loot} taking what's lying around (specs/undead/loot-displays.md "Grabbing what's lying
+ * around").
  */
 public final class LootGrabbing {
 	/** A mob that wakes empty-handed grabs something this close at once. */
@@ -94,10 +92,8 @@ public final class LootGrabbing {
 	}
 
 	/**
-	 * Into the main hand, always dropped on death. Skeletons rebuild their attack goals when their weapon changes
-	 * (Skeleton.reassessWeaponGoal), which edits the goal list; doing that from inside a running goal's tick crashed
-	 * the game (GoalSelector iterating a set being modified). Mobs that can defer take the item at the start of their
-	 * next tick instead, outside goal ticking.
+	 * Into the main hand, deferred to the next tick where the mob allows (specs/undead/loot-displays.md "Taking into
+	 * the hand").
 	 */
 	private static void hold(Mob mob, ItemStack stack) {
 		if (mob instanceof DeferredHold deferred) {

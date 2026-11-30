@@ -27,6 +27,7 @@ Part of the [Reworked Mobs: spiders spec](README.md).
   - A nest spider whose victim gets away turns vanilla if a player is near, else goes back to sleep. A giant whose victim gets away goes back to roaming. Hitting a waiting or feeding nest spider makes it drop and fight.
 - **Two cocoon shapes (owner).** Animals, and anything wider than it is tall, are slung lengthwise in a horizontal cocoon from two threads. Upright victims (players, villagers, zombies) hang head down in a vertical cocoon tied at the feet.
   - Both are drawn in the same pixel silk as the webs, and the silk thins as it's cut.
+  - `SilkCocoonRenderer`: a spindle (vertical, tied at the feet; horizontal, tied at both ends) with two spirals wound opposite ways criss-crossing over it, narrower at the ends, and a few strands lengthwise. As the silk is cut, strands go (seeded, so the same ones each frame) until it gives. Worked out once per cocoon and refreshed each second, not every frame.
 - **Giant pose (owner).**
   - The perch prefers an underside: the highest spot beside the trunk with leaves or wood above and room below for the cocoon. There the giant hangs upside down with the cocoon below. Without one, it clings head down on the trunk, belly to the bark.
   - It never flips upright while climbing, waiting or feeding. We pose it ourselves then, with Stormie's render pose skipped.

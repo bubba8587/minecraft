@@ -49,8 +49,8 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
 ### How it's built
 
 - `spider/NestSpider` (extends vanilla `Spider`, implements `grip/Gripper`): its mind ([below](#the-nest-spiders-mind)) is synced to the client with the thread's anchor. It moves itself during the drop and reel (no AI means no physics of its own).
-- `spider/SpiderNest`: the brain entity.
-- `spider/SpiderNestFeature`: worldgen; it searches columns top-down for a ceiling with a long drop under it.
+- `spider/SpiderNest`: the brain entity, invisible and untouchable at the nest's centre just under the ceiling. Every `NEST_SCAN_TICKS` (4) one box query for players below; with one there it drops the sleeper hanging closest above them. Now and then, with nobody near, it hangs a new sleeper up to the cap. It goes when its cobwebs are mined out. Not a mob: no AI, no mob cap, nothing rendered.
+- `spider/SpiderNestFeature`: worldgen, once per chunk (empty placement list, so the origin is the chunk's corner) rolling `NEST_CHUNK_CHANCE`; a few random columns are searched top-down for a ceiling with a long open drop under it and open air around it.
 - `grip/Gripper`: a marker interface, so the shared grip mixins apply to spiders as well as drowned: `PlayerGripMixin`, `ProjectileUtilGripMixin`, `HeldVictimPoseMixin` and `GrabbedHintMixin`. These four drowned-era mixins check `Drowned || Gripper`.
 - Client: `client/spider/NestSpiderRenderer` (vanilla spider model; upside down asleep; head down dropping and dangling; head up reeling; the thread line). The brain uses `NoopRenderer`.
 - Entity types `bubbas_reworked_mobs:nest_spider` (name "Spider") and `bubbas_reworked_mobs:spider_nest`. Loot table `entities/nest_spider` is a copy of vanilla's spider table.

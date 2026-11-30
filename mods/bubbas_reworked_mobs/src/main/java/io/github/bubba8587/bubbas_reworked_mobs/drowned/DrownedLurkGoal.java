@@ -6,11 +6,7 @@ import java.util.EnumSet;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.zombie.Drowned;
 
-/**
- * Holds the drowned's movement, look and jump while its {@link DrownedMind} steers (travelling to a lurk spot,
- * lurking, surging, dragging), so vanilla's strolling and looking around stay out. The mind does the work, from
- * {@code Drowned#tick}; with the mind IDLE this goal stops and vanilla's goals run.
- */
+/** Holds movement, look and jump while the {@link DrownedMind} steers; stops when the mind is IDLE. */
 public final class DrownedLurkGoal extends Goal {
 	private final Drowned drowned;
 

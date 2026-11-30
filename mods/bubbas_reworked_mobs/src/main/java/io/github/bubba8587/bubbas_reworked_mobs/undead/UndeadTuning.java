@@ -49,9 +49,7 @@ public final class UndeadTuning {
 	public static final float ROB_WEAPON_WAKE_CHANCE = 0.1F;
 	public static final float ROB_ARMOR_WAKE_CHANCE = 0.3F;
 
-	// Hearing: a disturbance meter per sleeper, on the warden's anger model (specs/undead/hearing-and-waking.md "Hearing and waking").
-	// Starting values, owner to tune. Every heard noise adds points x distance falloff x sensitivity; the meter
-	// decays steadily; crossing WAKE wakes the sleeper, crossing STIR makes it groan.
+	// Hearing: the disturbance meter (specs/undead/hearing-and-waking.md).
 	public static final int LISTENER_RADIUS = 16;
 	/** The meter value that wakes a sleeper. */
 	public static final float WAKE_THRESHOLD = 100.0F;
@@ -91,7 +89,7 @@ public final class UndeadTuning {
 	/** Sleepers hear a bell this far, as far as players hear it (its sound plays at volume 2: 32 blocks). */
 	public static final double BELL_RANGE = 32.0;
 
-	// --- husks and strays (owner, 2026-11-22) ------------------------------------------------------------
+	// --- husks and strays -----------------------------------------------------------------------------------
 	/** A husk bursting out of the sand blinds anyone within this many blocks... */
 	public static final double HUSK_BLIND_RADIUS = 4.0;
 	/** ...for this long (ticks; 2 s). */

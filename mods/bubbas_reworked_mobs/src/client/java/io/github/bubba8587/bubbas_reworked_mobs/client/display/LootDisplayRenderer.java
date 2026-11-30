@@ -20,13 +20,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Draws the one displayed item with its own item model, posed per {@link DisplayPlacement}. The item is resolved in
- * the FIXED context (what item frames use), so any vanilla or modded item and any resource pack looks right.
- *
- * <p>Pose frame: after {@link #UNDO_FIXED} the item is a sprite in the local XY plane, front toward +Z, centred on the
- * origin; a 16x tool or weapon sprite runs corner to corner, grip at -X-Y, point at +X+Y. Each placement first turns
- * local +Z to the block's {@code facing}. Cost: one item per block, no stack copies, nothing allocated beyond the
- * render state itself (as vanilla's shelf and item frame).
+ * Draws the displayed item with its own item model, posed per {@link DisplayPlacement} (specs/undead/loot-displays.md
+ * "Rendering").
  */
 public class LootDisplayRenderer implements BlockEntityRenderer<LootDisplayBlockEntity, LootDisplayRenderState> {
 	/** Item size: a sword's diagonal comes to about 0.93 blocks. */

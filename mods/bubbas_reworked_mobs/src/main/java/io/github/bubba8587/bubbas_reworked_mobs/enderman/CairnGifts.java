@@ -120,10 +120,7 @@ public final class CairnGifts {
 		return spot;
 	}
 
-	/**
-	 * Where a site's offering goes: on the ground a little outside the cairn's footprint, on the side picked by its
-	 * seed (then round the cairn until a spot is free), on a floor that holds a display up and not on any design block.
-	 */
+	/** Where a site's offering goes, or null (specs/endermen/ripple-and-pulse.md). */
 	public static @Nullable BlockPos offeringSpot(ServerLevel level, CairnSite site) {
 		SplittableRandom random = new SplittableRandom(site.seed() ^ OFFERING_SALT ^ 0x51DEL);
 		double start = random.nextDouble() * Math.PI * 2.0;
