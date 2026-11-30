@@ -17,6 +17,8 @@ Decide it yourself, build it, and move on when **any** of these holds:
 
 Then say what you chose in one line of your end-of-task message to the owner ("pillar creepers dig 3+ blocks from the pillar, on the far side from the player"). That line is the review; the owner overrides by saying so, or by playing it. Don't also write it to `BACKLOG.md`, and don't add "owner to playtest" anywhere: everything is playtested, so the note adds nothing.
 
+**First, check the owner hasn't already ruled.** Before deciding anything, or turning an idea from an audit or a report into work, grep the project's spec for the topic and look for an owner ruling ("owner, <date>"). A ruling stands: changing it is the owner's call, even when the new idea looks better (a creeper warning below full was built on 2026-11-30 against the owner's "no" of 2026-11-29, and taken back out).
+
 ## When to ask, and how
 
 Ask only when the answer changes **what the project is for players**, and none of the above settles it:
