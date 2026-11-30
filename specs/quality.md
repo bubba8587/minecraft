@@ -12,7 +12,7 @@
 The owner, for speed: "For things that you are confident in, write down the test objectives and what they SHOULD achieve, but separate out those tests and do not run them except upon major release milestones. This should be an ongoing policy as part of speedy development." Every commit stays in history, so a test that isn't run every day is still there to run (or write) later.
 
 - **Core suite (every build, every push).** A small smoke set per mod: the mod loads, and each main mechanic works at least once.
-  - Current sizes: Extra Recipes 3, World Tweaks 3, Reworked Beacons 4, Reworked Mining 5, Infused Gems 8, Reworked Mobs 14, Totems & Artifacts 17 (refmod 3). Totems & Artifacts has grown past "small" and is worth trimming when its build feels slow.
+  - Current sizes (counted 2026-11-29, the shared name check not included): Extra Recipes 3, Reworked Beacons 4, Reworked Mining 6, Infused Gems 8, World Tweaks 18, Totems & Artifacts 19, Reworked Mobs 21 (refmod 4). World Tweaks, Totems & Artifacts and Reworked Mobs have grown past "small"; World Tweaks' core also holds the long golem tests (up to 2000 ticks). Worth trimming to one smoke test per mechanic.
   - One class per mod, `<Mod>CoreGameTest`, listed under `"fabric-gametest"` in `src/gametest/resources/fabric.mod.json`.
   - A core test usually just calls a test method that lives in a milestone class next to its helpers. That method has no `@GameTest` of its own (the core class carries the annotation: environment, structure, ticks), so the full suite runs each test once.
 - **Milestone suite (release milestones only).** Every other server game test class, plus every client game test and the test world screenshot tour.

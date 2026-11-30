@@ -3,8 +3,8 @@ A rework of mining and tool progression, plus rare finds in plain stone, a new e
 ## Tool progression
 
 - Overhauled tool progression: Fists, Wood and Stone Pickaxes are slower and weaker. Deepslate is significantly slower to mine and does higher durability damage to everything weaker than a diamond pickaxe. However, the Efficiency enchantment is stronger and much more valuable.
-- Wood can't mine deepslate at all; copper and iron are about normal on stone but wear down fast on deepslate; diamond mines deepslate as in vanilla, and netherite is faster than vanilla.
-- Axes, shovels and hoes follow a gentler version of the same curve.
+- Every tool below iron is slowed by the same amount (iron a little less): a little on stone, a lot on deepslate, where they also wear down twice as fast. Diamond mines at vanilla speed and netherite a little faster. Which tools get drops from which blocks is the same as in vanilla.
+- Other blocks (dirt, wood, crafted stone) are slowed only a little below iron, for axes, shovels, hoes and bare hands alike.
 - Efficiency multiplies a tool's own speed, so an Efficiency V iron pickaxe out-mines a bare diamond one on deepslate. Unbreaking is stronger too.
 
 ## Rare finds

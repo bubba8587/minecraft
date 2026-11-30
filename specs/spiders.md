@@ -242,7 +242,7 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
 - **Stormie's Spiders and the Fabricator.**
   - With Stormie's loaded, a Fabricator's deactivated spider stuck to the walls instead of dropping onto its pad.
   - New mixin `StormieDeactivatedSpiderMixin` (Spider, priority 1500) makes Stormie's merged `onTravel` step aside for deactivated mobs.
-  - Checked by `fabricatorDropsDeactivatedMob`.
+  - Checked by `ReworkedMobsCoreGameTest.fabricatorSendsItUpAndItWakesReworked` (body `MobFactoryGameTest.teleporterSendsItUpAndItWakesReworked`).
 - **Shear string** falls where the web was cut, not at the player.
 - **Tests.**
   - New milestone class `CocoonGameTest`:
