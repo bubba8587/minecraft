@@ -87,11 +87,7 @@ public final class ScuttlerGolemAnimations {
 		}
 	}
 
-	/**
-	 * Quick shuffling scuttle: alternating tripods (left front, right middle, left back, then the other three) take short fast
-	 * steps, each stepping leg swinging forward with its foot lifted out; the body wobbles side to side and
-	 * the gaster sways a beat behind it, bobbing twice per step cycle.
-	 */
+	/** Tripod scuttle with the body wobble and the gaster a beat behind. */
 	private static void gait(ScuttlerGolemModel model, float pos, float speed) {
 		legs(model.leftLegs, pos, speed, 1.0F, 0.0F);
 		legs(model.rightLegs, pos, speed, -1.0F, Mth.PI);

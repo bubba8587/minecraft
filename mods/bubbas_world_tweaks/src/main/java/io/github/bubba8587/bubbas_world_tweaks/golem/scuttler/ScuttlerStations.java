@@ -162,10 +162,7 @@ public final class ScuttlerStations {
 		tell(level, player, "pick_pickup", false, SoundEvents.SCULK_CLICKING, 1.0F);
 	}
 
-	/**
-	 * Block clicks while a route is being set. Only empty-handed, non-sneaking clicks on a barrel or sculk count; the first click that
-	 * is anything else, or isn't a valid next station, ends the setup (with a hint), so the player's clicks are never held up.
-	 */
+	/** Block clicks during route setup (specs/world-tweaks/scuttler-golem.md "Route clicks"). */
 	public static InteractionResult onUseBlock(Player player, Level world, InteractionHand hand, BlockHitResult hit) {
 		if (!(world instanceof ServerLevel level) || hand != InteractionHand.MAIN_HAND) {
 			return InteractionResult.PASS;
