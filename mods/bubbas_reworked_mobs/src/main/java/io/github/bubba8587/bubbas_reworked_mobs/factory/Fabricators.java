@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
@@ -30,11 +31,13 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
@@ -58,7 +61,7 @@ import org.jspecify.annotations.Nullable;
  * teleporter (powered = stopped, like a hopper): the lamps go dark and mobs pile up on the deck (up to
  * {@link FabricatorTuning#PILE_CAP}). Breaking the hidden spawner stops it all for good (mobs on the deck wake there).
  * The Warden stands passive (no AI) in its office window, turning to watch the pad, until it hears a player going for
- * the machine or a beacon; then it's a vanilla Warden that never digs away. Debuffs (Mining Fatigue III, Weakness,
+ * the machine or a beacon; then it's a vanilla Warden, except that where it would dig away it goes back to its window. Debuffs (Mining Fatigue III, Weakness,
  * Slowness): the paired beacon's Fabricator Heart with Bubba's Reworked Beacons; without it, while the floor beacon
  * stands, this class gives them itself.
  */
@@ -67,6 +70,8 @@ public final class Fabricators {
 
 	/** A Fabricator's Warden: true while passive. */
 	public static final AttachmentType<Boolean> WARDEN = AttachmentRegistry.createPersistent(BubbasReworkedMobs.id("fabricator_warden"), Codec.BOOL);
+	/** A Fabricator's Warden: its site's origin. */
+	public static final AttachmentType<BlockPos> WARDEN_HOME = AttachmentRegistry.createPersistent(BubbasReworkedMobs.id("fabricator_warden_home"), BlockPos.CODEC);
 
 	/** Tests: where riders and mobs go instead of a surface spot (null: the real rules). */
 	public static @Nullable BiFunction<ServerLevel, FabricatorSite, BlockPos> destinationOverride;
@@ -90,6 +95,15 @@ public final class Fabricators {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			if (entity instanceof Warden warden && Boolean.TRUE.equals(warden.getAttached(WARDEN)) && source.getEntity() instanceof Player player) {
 				wakeWarden(warden, player);
+			}
+		});
+		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			if (entity instanceof Warden warden && warden.getRemovalReason() == Entity.RemovalReason.DISCARDED
+					&& level.getDifficulty() == Difficulty.PEACEFUL) {
+				BlockPos home = warden.getAttached(WARDEN_HOME);
+				if (home != null) {
+					FabricatorSites.clear(level, home, FabricatorSites.WARDEN_SPAWNED);
+				}
 			}
 		});
 	}
@@ -191,6 +205,7 @@ public final class Fabricators {
 				prepare(level, this.site);
 			}
 			if (time % 20 == 0) {
+				spawnWardenOnce(level, this.site);
 				watchWarden(level, this.site);
 			}
 			if (time % FabricatorTuning.DEBUFF_EVERY_TICKS == 0) {
@@ -351,10 +366,7 @@ public final class Fabricators {
 	/** The first time it runs: what worldgen couldn't do, the Warden, and the heart into the floor beacon. */
 	public static void prepare(ServerLevel level, FabricatorSite site) {
 		site.design().prepare(level, site.origin(), site.rotation());
-		if (!FabricatorSites.has(level, site, FabricatorSites.WARDEN_SPAWNED)) {
-			spawnWarden(level, site);
-			FabricatorSites.set(level, site, FabricatorSites.WARDEN_SPAWNED);
-		}
+		spawnWardenOnce(level, site);
 		if (FabricatorLink.beaconsLoaded() && !FabricatorSites.has(level, site, FabricatorSites.HEART_PLACED)) {
 			FabricatorLink.placeHeart(level, site.floorBeacon());
 			FabricatorSites.set(level, site, FabricatorSites.HEART_PLACED);
@@ -375,7 +387,15 @@ public final class Fabricators {
 
 	// ---- The Warden ----
 
-	/** One Warden per Fabricator, in its office window, passive (no AI) and persistent. Never respawned. */
+	/** Its Warden, once the difficulty allows monsters; again only after Peaceful took it away. */
+	static void spawnWardenOnce(ServerLevel level, FabricatorSite site) {
+		if (level.getDifficulty() != Difficulty.PEACEFUL && !FabricatorSites.has(level, site, FabricatorSites.WARDEN_SPAWNED)
+				&& spawnWarden(level, site) != null) {
+			FabricatorSites.set(level, site, FabricatorSites.WARDEN_SPAWNED);
+		}
+	}
+
+	/** One Warden per Fabricator, in its office window, passive (no AI) and persistent. */
 	public static @Nullable Warden spawnWarden(ServerLevel level, FabricatorSite site) {
 		Warden warden = EntityTypes.WARDEN.create(level, EntitySpawnReason.STRUCTURE);
 		if (warden == null) {
@@ -389,6 +409,7 @@ public final class Fabricators {
 		warden.setNoAi(true);
 		warden.setPersistenceRequired();
 		warden.setAttached(WARDEN, true);
+		warden.setAttached(WARDEN_HOME, site.origin());
 		level.addFreshEntity(warden);
 		return warden;
 	}
@@ -419,11 +440,51 @@ public final class Fabricators {
 						break;
 					}
 				}
-			} else {
-				// Woken: a vanilla Warden that never digs away.
-				warden.getBrain().setMemoryWithExpiry(MemoryModuleType.DIG_COOLDOWN, Unit.INSTANCE, 1200L);
 			}
 		}
+	}
+
+	/**
+	 * A woken Warden that would dig away (vanilla: a minute with nothing heard or smelled) instead goes back under its
+	 * office window and stands passive there again. False when its Fabricator can't be found (vanilla digging goes on).
+	 */
+	public static boolean digHome(ServerLevel level, Warden warden) {
+		if (!warden.hasAttached(WARDEN)) {
+			return false;
+		}
+		FabricatorSite site = siteOf(level, warden);
+		if (site == null) {
+			return false;
+		}
+		BlockPos at = site.wardenSpot();
+		float yaw = site.wardenYaw();
+		warden.setPose(Pose.STANDING);
+		warden.getBrain().clearMemories();
+		warden.getNavigation().stop();
+		warden.setDeltaMovement(Vec3.ZERO);
+		warden.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 20.0F);
+		warden.setYHeadRot(yaw);
+		warden.setYBodyRot(yaw);
+		warden.setNoAi(true);
+		warden.setAttached(WARDEN, true);
+		warden.setAttached(WARDEN_HOME, site.origin());
+		warden.playSound(SoundEvents.WARDEN_EMERGE, 1.0F, 1.0F);
+		level.sendParticles(ParticleTypes.SCULK_SOUL, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 12, 0.6, 0.4, 0.6, 0.02);
+		return true;
+	}
+
+	/** Its Fabricator: by the origin it carries, else the nearest one (a Warden from before homes were saved). */
+	private static @Nullable FabricatorSite siteOf(ServerLevel level, Warden warden) {
+		BlockPos home = warden.getAttached(WARDEN_HOME);
+		if (home != null) {
+			for (FabricatorSite site : FabricatorSites.near(level, home, 16)) {
+				if (site.origin().equals(home)) {
+					return site;
+				}
+			}
+			return null;
+		}
+		return FabricatorSites.nearest(level, warden.blockPosition(), FabricatorTuning.ACTIVE_RANGE + 64);
 	}
 
 	private static boolean canAnger(Player player) {

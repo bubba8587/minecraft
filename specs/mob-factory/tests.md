@@ -10,6 +10,8 @@ Part of the [Reworked Mobs: Ancient Fabricators spec](README.md).
   - `redstoneStopsTheTeleporter`: the count never starts, lamps dark, the mob stays, nothing sent;
   - `breakingTheHiddenSpawnerStopsItForGood`: once a mob has dropped, the spawner is broken; broken is saved, the deck mob wakes, no more drops;
   - `wardenWakesWhenItHearsAPlayerAtTheMachine`: one Warden, passive and persistent, wakes angry at a survival player at the floor beacon;
+  - `wardenWaitsForADifficultyThatAllowsIt` (environment `fabricator_peaceful`): first run on Peaceful spawns no Warden and doesn't mark it spawned; on Normal it comes;
+  - `wokenWardenDigsHomeNotAway`: a woken Warden left on the pad with its dig cooldown run out digs, isn't removed, and stands passive at its window;
   - `debuffsWithoutReworkedBeacons`: Mining Fatigue III, Weakness, Slowness. Its Fabricator also carries the secrets checks: the tell is chiseled over a ladder; reject and buried chests carry their tables and the buried ones can open; the throat holds twisting vines; the intake is open; the spawner is where the design says and hidden on all six sides;
   - `officeTableHoldsAGemPool`: the office table's gem entries sit behind a random_chance (the loaded table with Infused Gems, else the pool's `condition` decoded from the file);
   - `officeGemsCarryTheirEffect`: with Infused Gems, office-chest gems (seeded rolls until one turns up) carry their effect component (they came out blank when the entries used the pre-26.x `functions` key);
@@ -29,7 +31,6 @@ Part of the [Reworked Mobs: Ancient Fabricators spec](README.md).
   - a ward over the drop point stops drops while a deactivated mob already on the pad is still lifted and sent (needs Totems & Artifacts + Reworked Beacons in the test run, or a stand-in ward through `api/Endermen.keepOut`);
   - a player riding the pad lands on the surface;
   - the Warden ignores its jukebox after waking;
-  - a woken Warden never digs;
   - the heart / Infused Gems gem in the beacon (with `-PwithBeacons`, and with Infused Gems), and taking it out ends the debuffs;
   - office loot with and without Infused Gems;
   - a pile caps at 12;

@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.spider.Spider;
@@ -170,6 +171,29 @@ public class SpiderTerritoryGameTest {
 			next.discard();
 			helper.assertTrue(claimed, "the next giant couldn't claim there");
 		});
+	}
+
+	/**
+	 * The "giant missing" timer counts only when it's known gone: not while it's out in unloaded land (its last-seen chunk
+	 * unloaded), only once the chunk it was last seen in is loaded without it. Seen alive, it remembers where.
+	 */
+	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM)
+	public void aGiantInUnloadedLandKeepsItsClaim(GameTestHelper helper) {
+		roomTrunks(helper);
+		ServerLevel level = helper.getLevel();
+		GiantSpider giant = giant(helper, 4.5, 2.5);
+		helper.assertTrue(giant.spin(level) >= 3, "no home web");
+		SpiderTerritories.Territory t = giant.territory();
+		helper.assertFalse(SpiderTerritories.ownerGone(level, t), "gone while standing there");
+		ChunkPos here = giant.chunkPosition();
+		giant.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+		helper.assertTrue(SpiderTerritories.of(level, giant.getUUID()) == t, "unloading released the claim");
+		SpiderTerritories.seenIn(t, new ChunkPos(here.x() + 4000, here.z() + 4000));
+		helper.assertFalse(SpiderTerritories.ownerGone(level, t), "counted missing while it's out in unloaded land");
+		SpiderTerritories.seenIn(t, here);
+		helper.assertTrue(SpiderTerritories.ownerGone(level, t), "not counted missing with the chunk it was last seen in loaded without it");
+		SpiderTerritories.release(level, giant.getUUID());
+		helper.succeed();
 	}
 
 	/** A territory, its webs and its owner are saved in the level's attachment and read back after a reload. */

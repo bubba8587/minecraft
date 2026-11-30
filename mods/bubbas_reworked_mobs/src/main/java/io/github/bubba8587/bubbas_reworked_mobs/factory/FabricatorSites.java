@@ -73,7 +73,7 @@ public final class FabricatorSites {
 
 	/** The first time a player came near: shriekers fixed, pad cleared, jukebox loaded. */
 	public static final int PREPARED = 1;
-	/** Its Warden has been spawned (never again). */
+	/** Its Warden has been spawned (again only if Peaceful took it away). */
 	public static final int WARDEN_SPAWNED = 2;
 	/** The Fabricator Heart went into its floor beacon (Reworked Beacons). */
 	public static final int HEART_PLACED = 4;
@@ -257,6 +257,18 @@ public final class FabricatorSites {
 		}
 		states.add(new State(site.origin(), flags));
 		level.setAttached(STATES, List.copyOf(states));
+	}
+
+	public static void clear(ServerLevel level, BlockPos origin, int flag) {
+		List<State> states = new ArrayList<>(level.getAttachedOrElse(STATES, List.of()));
+		for (int i = 0; i < states.size(); i++) {
+			State s = states.get(i);
+			if (s.origin().equals(origin) && (s.flags() & flag) != 0) {
+				states.set(i, new State(origin, s.flags() & ~flag));
+				level.setAttached(STATES, List.copyOf(states));
+				return;
+			}
+		}
 	}
 
 	private static double horizontalDistSqr(BlockPos a, BlockPos b) {
