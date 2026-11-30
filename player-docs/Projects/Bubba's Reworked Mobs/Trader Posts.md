@@ -19,7 +19,7 @@ A **trader post** is a small market square where the wandering trader sets up wh
 
 - Trader posts appear now and then on open plains, sunflower plains, meadows and savannas, and on the edges of deserts (never deep inside one).
 - They stand on level, dry ground, away from villages, monster camps and crypt yards.
-- They are rare: in a typical world they are a kilometre or two apart, closer together where open grassland is wide.
+- They are rare, rarer than villages: in a typical world they are a few kilometres apart, closer together where open grassland is wide.
 
 ## Structure
 
