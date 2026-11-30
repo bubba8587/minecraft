@@ -6,11 +6,6 @@
 		"CreeperAccessor",
 		"EndermanAccessor",
 		"RefuseSpawnMixin",
-		"FailureContextMixin",
-		"TestAreaCleanupMixin",
-		"MobAccessor",
-		"FrozenClockMixin",
-		"GameTestHelperAccessor",
 		"MoveCheckInvoker"
 	],
 	"injectors": {

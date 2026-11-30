@@ -1,5 +1,5 @@
-// dte:C1
-package io.github.bubba8587.bubbas_reworked_mobs.test.mixin;
+// dte:A2
+package io.github.bubba8587.shared.test.mixin;
 
 import java.util.stream.Collectors;
 
@@ -10,31 +10,28 @@ import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import net.minecraft.world.phys.AABB;
 
 /**
- * When a test fails, logs what was around it (specs/quality.md "Test isolation"): every entity within 40 blocks
- * (inside or outside the test area, position relative to the area's corner, and for mobs their target, running goals,
- * hand and path state), every block entity within 10 blocks, whether it is night and how many players are logged in.
- * One line per failure, "FAILURE CONTEXT" in the game test log. That is how the flaky tests of 2026-11-16 were run
- * down (a skeleton fleeing a sunrise, a drowned stuck under a ledge).
+ * A failed test's surroundings, one "FAILURE CONTEXT" log line (specs/quality.md "Test isolation"): entities within
+ * 40 blocks, block entities within 10, night, player count.
  */
 @Mixin(GameTestInfo.class)
 abstract class FailureContextMixin {
 	@Unique
-	private boolean brmTest$logged;
+	private boolean sharedTest$logged;
 
 	@Inject(method = "fail(Lnet/minecraft/gametest/framework/GameTestException;)V", at = @At("HEAD"))
-	private void brmTest$logContext(GameTestException error, CallbackInfo ci) {
-		if (this.brmTest$logged) {
+	private void sharedTest$logContext(GameTestException error, CallbackInfo ci) {
+		if (this.sharedTest$logged) {
 			return;
 		}
-		this.brmTest$logged = true;
+		this.sharedTest$logged = true;
 		GameTestInfo self = (GameTestInfo) (Object) this;
 		try {
 			AABB box = self.getStructureBounds();
@@ -56,6 +53,7 @@ abstract class FailureContextMixin {
 		}
 	}
 
+	/** One entity: type, position from the area's corner; for a mob its target, running goals, hand and path state. */
 	@Unique
 	private static String describe(Entity e, AABB box) {
 		String where = (box.inflate(1.0).contains(e.position()) ? "in" : "OUTSIDE")
@@ -64,7 +62,7 @@ abstract class FailureContextMixin {
 			return e.getType().toShortString() + "@" + where;
 		}
 		return e.getType().toShortString() + "@" + where + (m.getTarget() != null ? " target=" + m.getTarget().getType().toShortString() : "")
-				+ " goals=" + ((MobAccessor) m).brmTest$goals().getAvailableGoals().stream().filter(g -> g.isRunning())
+				+ " goals=" + ((MobAccessor) m).sharedTest$goals().getAvailableGoals().stream().filter(g -> g.isRunning())
 						.map(g -> g.getGoal().getClass().getSimpleName()).toList()
 				+ " hand=" + BuiltInRegistries.ITEM.getKey(m.getMainHandItem().getItem()).getPath() + " navDone=" + m.getNavigation().isDone()
 				+ " ground=" + m.onGround() + " age=" + m.tickCount;

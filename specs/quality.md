@@ -123,7 +123,7 @@ The vanilla game test server does not isolate tests:
 - nothing is cleared after a test (on a pass it only removes entities inside the area, not players or blocks; on a fail nothing);
 - the clock keeps running while a test waits for its chunks.
 
-Reworked Mobs' test mod fixes that for every test that loads it:
+Every published mod's test mod fixes that with shared code in `gradle/shared-gametest/` (classes in `shared/test/` and `shared/test/mixin/`, config `bubbas_shared_test.mixins.json`), which `gradle/fabric-mod.gradle` adds to its gametest source set and `"mixins"` list. A test that needs a time of day or weather sets it (a `clock_time` environment, `clockManager().setTotalTicks`); the clock never moves on its own:
 - `TestAreaCleanupMixin`: when a test finishes (pass or fail), its area is wiped (blocks, scheduled ticks, entities) and the mock players in it are logged out.
 - `FrozenClockMixin`: clock and weather stand still (`advance_time` and `advance_weather` off). The time is the test environment's, else the world start (morning); the weather is always clear.
 - `FailureContextMixin`: a failure logs its surroundings ("FAILURE CONTEXT").
