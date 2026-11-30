@@ -62,7 +62,7 @@ Every other test class in every mod is registered (checked mechanically: about 5
 
 - **`specs/STATUS.md` (fixed):** it was last checked on 2026-11-24 and was missing the Boss Piglin and its zombified form, Soulfire, Soulguard, Eye of the Soul, pillar, biome and cave creepers, camp patrols, stables, chest tiers, camp dungeons, Parasitic, deep-sea fortresses, the "won't drop" cue and the 26.4 port branch. Four of its links pointed at headings that had been renamed. All added or repaired; every link now resolves.
 - **`BACKLOG.md` (fixed):** one line was stale (golem reports "still to merge" that are merged, part names already in `CLAUDE.md`). The multiplayer "Threads" to-do is answered there now: every static map was checked and is only touched from server-side code.
-- **Player docs:** 82 pages, every wiki link resolves, no code detail in them. Six pages were compared with the code number by number (Trading at Cairns, Totem of the Beginning, Wither Captain, Drowned, Spiders, Boss Piglin) and matched, apart from the web slowing that is now fixed. One page is wrong: **Socketing Gems says "Gems are never lost"**, but combining in an anvil and repairing in the crafting grid destroy them (see the bugs report).
+- **Player docs:** 82 pages, every wiki link resolves, no code detail in them. (All pages were compared with the code in the third pass: section 9.3.) Six pages were compared with the code number by number (Trading at Cairns, Totem of the Beginning, Wither Captain, Drowned, Spiders, Boss Piglin) and matched, apart from the web slowing that is now fixed. One page is wrong: **Socketing Gems says "Gems are never lost"**, but combining in an anvil and repairing in the crafting grid destroy them (see the bugs report).
 - **Two design reports left in `docs/reports/`** for features that are built: `camp-dungeon-design-2026-11-29.md` and `mining-nodrop-design-2026-11-29.md`. Delete them once whoever owns those docs confirms the spec has everything.
 
 ## 8. Checked and clean
@@ -76,6 +76,79 @@ Every other test class in every mod is registered (checked mechanically: about 5
 - Dependencies: each mod's `fabric.mod.json` `depends` matches what it needs (only Reworked Mobs has a hard outside dependency, Stormie's Spiders, and its Modrinth list names it).
 - World generation code does not touch shared state or the server's random number source from worker threads.
 
+## 9. Third pass: game tests, tools, player pages and specs
+
+### 9.1 Game tests (all 511 read through a digest of every test's checks; Extra Recipes, Reworked Beacons and the shared tests read in full)
+
+The tests are in good shape. Checked by script: no test without a check (103 hand off to a helper that has them), no swallowed errors, no unseeded randomness, no real-time sleeps. Every test body is reached from a registered class.
+
+- **Core suites have grown well past "small"** (`specs/quality.md` said World Tweaks 3, Reworked Mobs 14, Totems 17; the real counts are World Tweaks 18, Totems & Artifacts 19, Reworked Mobs 21; the spec line is corrected). World Tweaks' core also holds every golem test, some up to 2000 ticks long. These run on every build. Trimming each to one smoke test per mechanic and moving the rest to the milestone list is a small edit in each `fabric.mod.json` and core class; not done here because it can't be checked without running.
+- **Tests check what the server knows, not what the player feels.** The web bug found earlier (webs didn't slow players) slipped through because `websSlowAndCut` only checks that a pig is "touching" a strand. The same shape of gap exists wherever an effect is applied to a player's movement.
+- **No test yet for the bugs fixed in this audit.** Objectives, one line each, for whoever may write tests:
+  - a player walking through a spun web moves slower than on open ground (client test, like the gem `weaving` part);
+  - a held victim released by a drowned or spider has gravity again after a save and reload;
+  - a relic vault or crypt cut by a chunk border has the same chest contents whichever chunk builds first;
+  - items released from a Gathering ring despawn (their age counts again);
+  - a Scuttler whose barrel can't be placed keeps it and waits;
+  - Ender gems don't blink a creative or invulnerable wearer;
+  - a woken stray standing in powder snow stays a woken stray.
+
+### 9.2 Tools (every script read except the texture drawing scripts, the poster scripts and `tools/dte.py`; `testworld-grounds.py` read to about half)
+
+- **`tools/gem-balance.py` gave different numbers on the owner's PC (fixed).** It added up a list of fractions with Python's plain `sum`, which changed its rounding in Python 3.12. On this PC (Python 3.10) the last digit of one number in `balance.json` came out different, so its own `--check` ("is the mod's copy stale?") failed and a regenerate would have flipped the file back and forth between machines. It now uses exact summing (`math.fsum`), which gives the committed value on every version. After the fix `--check` passes and a full regenerate changes nothing.
+- **The models match the game:** `camp-loot.py`'s seven tables are identical to the committed loot files; `cairn-pace.py` and `drowned-danger.py` use the same numbers as `EndermanTuning` and `DrownedTuning`; the generated test world functions match `testworld-grounds.py` (19 of 19 files); recipe unlock files are current and none is orphaned.
+- **`tools/recipe-unlocks.py --check` is not run in CI,** so a recipe added without rerunning it would ship without its recipe book unlock. It also never deletes the unlock file of a removed recipe. One line in the workflow's datapacks job would cover the first.
+- **`tools/packtest.py`** downloads the Fabric server launcher without a checksum (Fabric API and PackTest are checked against Modrinth's). `packload.py`, `packtest.py` and `build-naturalworld.py` all use port 25599, so two of them can't run at once.
+- **`tools/new-mod.py`** writes resource pack format 97 as a fixed number. The "New Minecraft release" steps in `CLAUDE.md` bump each `pack.mcmeta` but don't mention this script.
+- **`tools/prior-art.py`:** the `--all-versions` flag does nothing (the branch is empty).
+- **`tools/camp-loot.py`** leaves a temp folder behind on every run.
+- **Small fixes made:** `tools/mcsrc.py` now says so when it skips the vanilla data (no client jar found) instead of silently leaving it out; `build-testworld.py`'s help text said "both mods".
+- **The test world has no station for much of the newer content** (the owner steers by play, A3): Totem of the North Wind, totem statues, relic maps and vaults, the three golems, deep-sea fortresses, Parasitic, the Wither Captain, the Boss Piglin, Soulfire, Soulguard and the Eye of the Soul, quartz gear and True Unbreaking. The Gem Testing Grounds have no Soulguard gem sign. The natural world's signs cover Reworked Mobs' structures only (no relic vault, no deep-sea fortress). `specs/testworld.md` lists some of this under "Not in this world".
+
+### 9.3 Player pages (all 82 compared with the code, apart from the long Bubba Test World page)
+
+Nearly everything matched, number for number. Fixed in the pages:
+
+- **Eye of the Soul:** the Reworked Mobs overview said 5 seconds of Phasing; it is 10.
+- **Camp patrol maps:** Monster Camps said the patrol leader "always" drops a map; it is 1 in 4.
+- **Explorer maps:** the graveyard and camp maps are sold by apprentice cartographers (level 2), not journeymen (the spec had the same slip).
+- **Boss Piglin:** he keeps about 16 blocks from players, not 10.
+- **Stoker Golem:** it works furnaces within 32 blocks of it, not "32 blocks across".
+- **Totems & Artifacts overview:** ten more totems, not nine.
+- **Giant spiders** also live in jungles (the overview only said old-growth taiga).
+- **Home** now lists World Tweaks' golems and Reworked Mobs' Nether content, and no longer calls the mining curve "steep".
+- **Creepers and Boss Piglin** had change-log wording ("no longer", "it used to", "New look", "now"), which `specs/player-docs.md` rules out; rewritten as plain current behaviour.
+
+Left for the owner or a docs pass:
+
+- **"You" instead of "the player":** the vault's style rule says third person. Totem of Seeking uses "you" 16 times, Monster Camps 4, Creepers 3, Mining Curve 2. Not changed here: it is a rewrite of whole pages, and the owner may prefer how they read.
+- **Socketing Gems** says "Gems are never lost" (see the bugs report: two ways they are).
+- **Relic Maps** says about 1 apprentice cartographer in 5 sells a shred (see B9 in the bugs report).
+
+### 9.4 Store pages and release notes
+
+- **Reworked Mining's `MODRINTH.md` (fixed):** it still described the old curve ("Wood can't mine deepslate at all; copper and iron are about normal on stone"). The two lines that were agent text now describe the current curve. The owner's own sentences were left alone.
+- **World Tweaks' `MODRINTH.md` is out of date:** it covers lava bubbles and geysers only and says "No new world generation". The mod now also has Parasitic, deep-sea fortresses (which are new world generation) and three golems. `specs/copy-strings.md` has no owner wording for those yet, so nothing was written.
+- **Extra Recipes' `MODRINTH.md`** says "Diorite & co. blast to Quartz"; in the mod they blast to a Quartz Shard, four to a quartz, and the datapack alone has no such recipe. It is the owner's sentence, so it was left.
+- **Infused Gems, Reworked Mobs and Totems & Artifacts have no `CHANGELOG.md` or `MODRINTH.md`.** The release job reads both; needed before their first release.
+
+### 9.5 Specs
+
+Checked by script across every spec: each class, method, constant, test name and file path written in a spec exists in the code or in vanilla (about 1,000 names), and each constant quoted with a number has that number. Read in full: prior-art, knowledge-base, build, extra-recipes, settings, player-docs, vanilla-subsystems, reference-projects, pack-testing, releasing, compat, quality, and every spec's "Open" list. Fixed:
+
+- `specs/creepers.md` named a sky check (`WatcherSpawning.underSky`) that no longer exists; the code uses vanilla's `canSeeSky`.
+- `specs/totems-artifacts.md` listed a `WardingLoot` class that is gone, and called the ripple test a core test (it is a milestone test with a different name).
+- `specs/spiders.md` named a test that was renamed.
+- `specs/monster-camps.md` still listed "patrol state isn't saved" as open; it is saved, and tested.
+- `specs/extra-recipes.md` said 16 recipes; there are 15.
+- `specs/settings.md` listed a mining rule for a feature that no longer exists, and its lists now note everything added since it was written.
+- `specs/quality.md` core suite sizes (above).
+
+Not fixed: `specs/quality.md`'s table of old flaky tests names two tests that no longer exist; it is history, so it was left.
+
 ## Not audited
 
-The game tests themselves (about 30,000 lines) were not read; only their registration was checked. The texture and world-builder Python tools (`gem-balance.py`, `build-testworld.py`, the texture scripts) and `tools/dte.py` were not read. Specs were not compared with code line by line; the places where they disagree that turned up while reading code are in the other two reports.
+- Nothing was run: no game, no game tests. The only Gradle use was compiling, and the only scripts run were static checkers and generators (`texcheck.py`, `pack.py check`, `recipe-unlocks.py --check`, `gem-balance.py`, `testworld-grounds.py` into a scratch folder).
+- The long specs (totems-artifacts, monster-camps, effect-gems, world-tweaks, undead, endermen, creepers, spiders, mob-factory, graveyards, drowned, soulfire, boss-piglin, advancements, testworld, textures, posters, copy-strings) were checked by script and through the player pages that carry their numbers, and their "Open" lists were read, but their prose was not read line by line against the code in this pass.
+- The texture drawing scripts, the poster scripts and `tools/dte.py` (vendored tool) were not read. The Bubba Test World player page was not compared with the builder station by station.
+- Client model shapes and animation maths were skimmed only.

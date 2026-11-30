@@ -55,8 +55,17 @@ Each of these runs for every mob or every block lookup, so a careless edit there
 - World Tweaks' `StructurePieceDeepseaMixin` adds a thread-local read to every block any structure places during world generation.
 - World Tweaks' lava geyser check scans every chunk section with magma within 24 blocks of each player every 2 seconds; players standing together scan the same chunks once each.
 
+Drawing (client side, found in the third pass; costs frames, not server time):
+
+- **Sleeping undead** (`client/SleeperRenderer`): for every sleeper on screen, every frame, it builds a fresh mob render state and copies six item stacks into it. Fine for a crypt's dozen; a player-built hall of hundreds of sleepers or statues would feel it. The state could be kept per block entity and rebuilt only when the sleeper's gear changes.
+- **Spun webs** (`client/SpunWebRenderer`): for every web on screen, every frame, it builds a text key and hashes all of the web's strands to look up its cached mesh. A giant's five webs are nothing; it only matters if many webs are in view. The key could be computed once when the web's strands sync.
+
 ## 5. Things that grow without limit (slowly)
 
 - `camp/CampSites`: every camp and outpost ever seen is kept in one saved list and looped over once a second. Fine into the thousands.
 - `enderman/CairnSites` and `factory/FabricatorSites`: one cached entry per explored region, never dropped while the server runs.
 - Infused Gems: one small entry per player who ever owned Oozing slimes (`GemActions.SLIMES`), kept until the game closes.
+
+## 6. Small world generation note
+
+- The Nether outposts and the trader posts use the same placement salt (20261124) in their structure sets. Harmless today (different dimensions and spacings), but two structure sets in one dimension with the same salt and spacing would line up on the same chunks; give new sets their own number.

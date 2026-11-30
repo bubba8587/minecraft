@@ -71,6 +71,14 @@ The blink runs at the very start of `hurtServer`, before the game's own "can't b
 - **Herding:** where two pastures overlap, whichever the game happens to list first decides, so the fence line can differ between restarts.
 - **Fabricator Warden:** spawned once ever; a Fabricator first visited in Peaceful never gets one. And a woken Warden is only kept from digging away while a player stays within 64 blocks of the pad: step back for a minute and it leaves for good.
 - **Giant spiders:** a giant that chases prey out of its 2 x 2 chunk territory into unloaded land can lose its claim (the "owner missing" timer runs whenever the territory itself is loaded).
+- **Woken strays in powder snow (Reworked Mobs):** the woken stray is built on the skeleton class, and a skeleton standing in powder snow "freezes" into a vanilla stray after a few seconds. So a woken stray (40 health, slow, our combat rules) that walks into powder snow is swapped for a plain vanilla stray. Vanilla's own stray is immune to this (`immuneTo(BlockTags.STRAY_IMMUNE_TO)`); ours isn't. Snowy crypt yards are exactly where powder snow turns up. Sure of the cause from reading the entity type; not seen in play. Fix: give the woken stray type the same immunity, or stop the freeze conversion for it.
+- **Relic shreds and the new camp dungeon chests (Totems & Artifacts):** relic map shreds are added to the camp's fire chest and top room chest (`RelicTuning.SHRED_LOOT`: `monster_camp`, `camp_room`) but not to the chests added with the camp dungeons on 2026-11-29: `camp_hall`, `camp_hoard`, `camp_hoard_lesser`, `camp_tower`, `camp_skull`. So the deeper and better defended a camp chest is, the less likely it holds a shred. The player page says "monster camp chests 30 %". Looks like a list that wasn't updated; owner call on the chances.
+
+### B9. Cartographers sell relic shreds about twice as often as written (Totems & Artifacts) — low, sure of the mechanism
+
+The player page says "about 1 apprentice cartographer in 5" sells a relic map shred, and the spec works that out as 2 trades picked from 11 (18 %, or 22 % without Reworked Mobs). But seven of vanilla's eight apprentice trades are maps that only certain villager types sell (a plains villager can't sell the plains village map, and so on), and the game skips a trade the villager can't offer and draws again. A given villager really has only 3 or 4 vanilla trades to choose from, so the real odds are 2 in 4 or 5 (40 to 50 %) without Reworked Mobs and about 2 in 6 or 7 (around 30 %) with it. Read from `AbstractVillager.addOffersFromItemListingsWithoutDuplicates` and the trade files; not measured in game.
+
+If 1 in 5 is what the owner wants: give the shred trade its own chance (`merchant_predicate` random chance, as the master's map trade already has). If the real rate is fine: change the page and `specs/totems-artifacts.md`. The master's "1 in 8" figure is right.
 
 ## Gem loss paths (answers an open question in `specs/effect-gems.md`)
 
@@ -89,4 +97,6 @@ Read line by line: Extra Recipes, Reworked Mining, Reworked Beacons, Infused Gem
 
 Checked for specific hazards only (entities spawned once per chunk, random numbers that depend on which chunk is being built, blocks written outside the chunk), not read shape by shape: the big world builders `CampPiece`, `CampDungeon`, `CairnDesign`, `FactoryDesign` and `TraderPostPiece`. None of those hazards were found in them. Also not read line by line: World Tweaks' client models and animations.
 
-Not looked at in this report: the game tests, the Python tools, CI and the Gradle build logic, the player docs, and whether each spec still matches its code (see the hygiene report for what was done there).
+**Third pass (same day), read in full:** the world builders listed above (`CampPiece`, `CampDungeon`, `CairnDesign`, `CairnSite`, `TraderPostPiece`, the throne, the graveyard pieces, `FactoryDesign` and its faces, the Fabricator feature, the deep-sea fortress classes, the Nether outpost build, `RelicVaultPiece`): no new bugs. All client code (renderers, client mixins, screens); model shapes and animation maths were skimmed, not checked number by number. The leftover main packages (entry points, the API, registries, commands). All data files were checked by script (1159 loot tables, recipes and tags: every item, block, tag and nested table they name exists).
+
+Still not done: nothing was run. Every finding here comes from reading. The game tests, tools, player docs and specs are covered in the hygiene report.
