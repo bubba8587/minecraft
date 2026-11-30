@@ -22,7 +22,6 @@ Each with the default that stands until the owner says otherwise.
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Warded spiders that hang where no walk starts** (`specs/mob-behavior.md` rule 10): a vanilla spider resting in its web (`WebSettleGoal` REST) ignores a Totem of Warding's pulse until its rest ends (no memory store, and the flee goal can't plan off the ground; a ward over its web already sends it down), and a nest spider's mind runs with no AI, so a pulse neither scares it nor makes a reeling one drop its victim. Give both a warded cell: a memory store on spiders (a `Spider` mixin, ticked every tick) read by REST; for the nest spider, letting go and climbing back to its nest rather than DANGLING (its thread snaps into a new vanilla spider that targets the player it held, the holder).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
-- **Camp pieces** (owner, `specs/monster-camps/README.md` "Big pieces"): two-chamber rooms, loot themed per camp kind, bridges to outcrops or skull tops, ramps up rock outcrops, nether fossil templates near skulls; level rough high ground (cut and fill or `terrain_adaptation`) instead of skipping slopes over 6 blocks; towers bunching on one side; check ramps and towers on rough ground; screenshots of 6+ seeds per kind; the `camps` client part's `camp-room` and ribcage cameras point at old spots.
 - **Ancient Fabricators:** a test world station; check whether the ~45 "DUMMY block entity" warnings after `/ancient_fabricator place` also happen for a naturally generated one (load one in a fresh world and grep the log).
 - **Small fixes:** the gravestone edit screen's title still reads "Edit Sign Message"; F3+B shows a web's whole span box instead of its strands.
 
@@ -62,6 +61,7 @@ Each with the default that stands until the owner says otherwise.
 - **Totem of Seeking in a beacon:** a new, unique beacon mechanic is welcome when one comes up.
 - **More golems:** `docs/research/golem-ideas.md` ("not bad but I'm not convinced on any"; the Drainer "a possibility").
 - **Mob Factories as farms:** crypts, war camps, bigger dungeons with spawners (2026-11-16).
+- **Camp pieces** ("camps are fine as they are", 2026-11-30): two-chamber rooms, loot themed per camp kind, bridges to outcrops or skull tops, ramps up outcrops, nether fossil bones near skulls, levelling rough high ground (`specs/monster-camps/README.md`, "Big pieces").
 
 ## When we move to 26.4
 
