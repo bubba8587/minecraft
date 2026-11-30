@@ -562,14 +562,14 @@ A wandering trader's market square: a striped wool stall, llama pens, a hitching
 
 ### Placement
 
-- Structure `bubbas_reworked_mobs:trader_post` (step `top_layer_modification`, like camps); set `trader_posts` (random spread, spacing 18, separation 6, salt 20261124; exclusion zone 3 chunks from villages).
+- Structure `bubbas_reworked_mobs:trader_post` (step `top_layer_modification`, like camps); set `trader_posts` (random spread, spacing 30, separation 10 (owner, 2026-11-29: "nerf trading post spawn frequency, i see a lot of them"; was 18 / 6, about 2.8x as many), salt 20261124; exclusion zone 3 chunks from villages).
 - Biomes `#bubbas_reworked_mobs:has_structure/trader_post`: plains, sunflower plains, meadow, savanna, savanna plateau, desert. A desert post needs a non-desert biome 48 blocks out in one of the four directions (desert edges only).
 - `TraderPostStructure`:
   - nine samples (centre, corners and edge middles 10 out) must be dry and in the tag;
   - the ground may rise or fall at most 4 (`MAX_SLOPE`; at 6, posts cut deep into hillsides);
   - the floor is the mean of the nine sample heights, at or above sea level;
   - kept 2 chunks clear of camp and crypt-yard placement-grid candidates (checked from their sets' `getPotentialStructureChunk`, before their own terrain checks, so conservative): a camp's skeletons next to the trader would spoil it.
-- **Density** in seed 20261116: about 0.08 posts per km² near spawn (a forest-heavy area), typically 1.5-2.5 km between posts; open plains and savanna get more. Rejections are mostly biome (13 of ~100 grid candidates near spawn were in post biomes); of those in biome, about a third pass the terrain checks.
+- **Density** in seed 20261116 at the old 18-chunk spacing: about 0.08 posts per km² near spawn (a forest-heavy area), typically 1.5-2.5 km between posts; open plains and savanna get more. At 30 chunks (2026-11-29, client part `traderposts`): 1 post in 3.8 x 3.8 km round spawn from 6 in-biome candidates (a small sample; the grid has about a third as many candidates as before). Rejections are mostly biome (13 of ~100 grid candidates near spawn were in post biomes); of those in biome, about a third pass the terrain checks.
 
 ### Layout (`TraderPostPiece`)
 
@@ -632,7 +632,7 @@ A wandering trader's market square: a striped wool stall, llama pens, a hitching
 
 ### Numbers for the owner to playtest
 
-- Spacing 18 chunks, separation 6 (a candidate every 288 blocks). To make them commoner, lower the spacing or allow a slope of 5.
+- Spacing 30 chunks, separation 10 (a candidate every 480 blocks; vanilla villages are 34 / 8). Was 18 / 6 until the owner found them too common (2026-11-29). To change it, edit `worldgen/structure_set/trader_posts.json`.
 - Draw range 96 blocks from the player; village bells within 48 still win; the trader stays within 12 of the post.
 - Loot as above.
 
