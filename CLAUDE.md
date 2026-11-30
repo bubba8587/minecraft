@@ -45,7 +45,7 @@ export JAVA_HOME=/opt/jdk25                      # Java 25; a fresh container: b
 ./gradlew :<mod>:runClientGameTest -PclientTests=<parts>   # client parts (names: specs/quality.md "Client test parts")
 python3 tools/report.py <mod> [name]             # numbers and traces as text, pasted into the spec's report block
 python3 tools/vanilla-lint.py --check            # no new hand-rolled vanilla systems or stuck-able minds
-python3 tools/docs-check.py                      # dead links and anchors, the docs index, this file's budget
+python3 tools/docs-check.py                      # dead links and anchors, the docs index, this file's budget, comments are labels
 python3 tools/pack.py check|build [name]; python3 tools/packload.py [name]; python3 tools/packtest.py [name]   # packs
 python3 tools/new-mod.py <modid> "<Display Name>"   # scaffold a mod (16x/32x folders, tests, spec)
 pwsh tools/install-to-modrinth.ps1               # owner's PC: build + install into the "mod testing" profile

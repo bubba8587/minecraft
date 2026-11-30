@@ -2,15 +2,11 @@
 
 Where the code and the repo drift from `CLAUDE.md`'s own rules. None of this changes what players see; nothing here was changed in the audit (each is a sweep with judgement calls, better done by whoever owns that mod's docs).
 
-## 1. Comments are meant to be labels; many aren't (DTE B38)
+## 1. Comments are meant to be labels; fixed (DTE B38)
 
 The rule: a comment says WHAT a block is in a few words; WHY goes in a leaf or the spec, HOW in the spec; no dated owner notes.
 
-- **Reworked Mobs** has 43 dated "(owner, 2026-...)" notes in its main code and many multi-paragraph class comments that explain design and history (examples: `mixin/EndermanMixin` "leaveByDay", `mixin/DrownedMixin` "climbLedges", `enderman/Ripples`, `enderman/EndermanHoles`, `spawn/MonsterCap`, `mixin/MobFinalizeSpawnMixin`).
-- **Totems & Artifacts** has 3 dated notes and long explanatory class comments in `keeping/Keeping`, `growth/Growth`, `end/EndTeleport`, `compat/*BeaconPayload`, `registry/ModItems`.
-- Infused Gems, World Tweaks, Reworked Beacons, Reworked Mining and Extra Recipes follow the rule.
-
-Doing it properly means checking that each comment's content is in the spec before trimming it, mod by mod. Find them with: `grep -rn "(owner, 20" --include=*.java mods/*/src/main mods/*/src/client`.
+**Fixed (2026-11-30).** Every comment block over 40 words and every dated comment in main and client sources (all mods and `gradle/shared-main`) was cut to a label pointing at its spec, about 270 blocks, nearly all in Reworked Mobs and Totems & Artifacts. Each one's substance was checked against the spec first; where the spec didn't have it, it moved there (refmod's no-new-blocks patterns, the boss piglin's flee plan and throne blocks, loot display poses and the deferred hand-grab, the meter sync rule, the drowned's ledge rise, the shared gaze cone and `Every`, spider nest brain, cocoon and web drawing, keeping's respawn effect, statue checklist, bogged camps' wet corners). `tools/docs-check.py` now fails on a dated comment or a comment block over 40 words in those sources (CI runs it), so the class can't come back.
 
 ## 2. Game code that asks "am I on the test server?"
 
