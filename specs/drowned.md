@@ -147,7 +147,7 @@ What each state does when the player does something (`specs/mob-behavior.md` "Be
 | JOIN / HELP | lets go, backs off | boat → IDLE | - | - | no change | - | - |
 | RETREAT | - | boat → IDLE | - | - | - | - | - |
 
-Trace of the "stands still by spots it can't reach" cell: `python3 tools/report.py mobs unreachableSpot` (a drowned in the walled-off pit; it gives its first spot up 7 s after setting off, with "can't reach its spot", and picks another).
+Trace of the "stands still by spots it can't reach" cell: `python3 tools/report.py mobs unreachableSpot` (a drowned in the walled-off pit; it gives its first spot up 7-8 s after setting off, mostly spent swimming to the wall, with "can't reach its spot", and picks another).
 
 ### Restless lurking
 
