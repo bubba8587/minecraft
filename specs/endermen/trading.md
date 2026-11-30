@@ -22,15 +22,15 @@ Part of the [Reworked Mobs: endermen spec](README.md).
   - The direction and the distance (3-5 blocks past the cairn's reach) come from the cairn's seed.
 - **Trading:**
   - The player lays any item on the plinth (sneak + middle click). Once no player is within 16 blocks, an enderman teleports in beside the pad and **stands staring at the item for 2-4 s**, then takes it: it vanishes with portal particles and the teleport sound.
-  - **4-10 s later** an enderman teleports in beside the pad, holding its answer, and lays it on the plinth; the rest of a stack (more than one pearl, say) drops beside it.
+  - **4-10 s later** an enderman teleports in beside the pad, holding its answer, and lays it on the plinth. An answer is always one item (owner, 2026-11-30).
   - The answer stays until picked up; it is never taken back as a new trade.
   - Something laid on the pad while the answer is on its way: the answer is laid beside the pad, and the new item is the next offer.
   - Hitting the staring enderman (or shooting it away) calls the trade off: it turns on the player, the item stays, and the endermen come again once nobody is near.
   - No trading while the cairn is warded.
 - **The answer table (builder)**, `data/bubbas_reworked_mobs/loot_table/gameplay/enderman_trade.json` (a vanilla barter table, datapack-editable), weights out of 141:
-  - **Good (about 43 %):** ender pearls 1-3 (10), chorus fruit 2-6 (8), emeralds 1-3 (6), bottles o' enchanting 1-4 (6), end rods 1-2 (4), popped chorus fruit 1-4 (4), an enchanted book (3), a diamond (2), a golden apple (2), a name tag (2), a disc fragment (2), a nautilus shell (2), a shulker shell (1), an echo shard (1).
+  - **Good (about 43 %):** an ender pearl (10), a chorus fruit (8), an emerald (6), a bottle o' enchanting (6), an end rod (4), a popped chorus fruit (4), an enchanted book (3), a diamond (2), a golden apple (2), a name tag (2), a disc fragment (2), a nautilus shell (2), a shulker shell (1), an echo shard (1).
   - **Rare (owner, 2026-11-25: other ways to rare items):** a sniffer egg (2), and the rare music discs at 1 each: Pigstep, Otherside, Relic, Creator, Creator (Music Box) and Precipice (each about 0.7 %, any rare disc about 4 %).
-  - **Weird:** a poppy (8), dirt 1-4 (6), end stone 1-4 (5), a poisonous potato (5), a carved pumpkin (4), a dead bush (4), a bone (4), string 1-3 (4), and 3 each of a fermented spider eye, ink sacs, a glass bottle, a sea pickle, snowballs, a lily pad, a cactus, a brown mushroom, clay balls, feathers, rotten flesh and flint. Also a pufferfish (2), TNT (1) and a cake (1).
+  - **Weird:** a poppy (8), a dirt block (6), an end stone (5), a poisonous potato (5), a carved pumpkin (4), a dead bush (4), a bone (4), a string (4), and 3 each of a fermented spider eye, an ink sac, a glass bottle, a sea pickle, a snowball, a lily pad, a cactus, a brown mushroom, a clay ball, a feather, a rotten flesh and a flint. Also a pufferfish (2), TNT (1) and a cake (1).
 - **Sneak + middle click** with an item in hand, aiming at a block, lays one of it on the ground as a display, anywhere: on top of the block aimed at, or in front of a side face, wherever there's a floor.
   - Plain middle click is still vanilla's pick block.
   - Works in survival and adventure where the player may use items there (spawn protection and adventure rules respected), within block reach.

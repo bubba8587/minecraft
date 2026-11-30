@@ -83,7 +83,7 @@ Owner calls:
 - **Store text:** World Tweaks' `MODRINTH.md` needs owner wording for Parasitic, deep-sea fortresses and golems; Extra Recipes' still says stone blasts to Quartz.
 
 Builder jobs:
-- Open bugs B1 (cairn trades hand back one item), B2 (Growth beacon covers one side), B5, B6 and the B8 list, including woken strays turning vanilla in powder snow.
+- Open bugs B2 (Growth beacon covers one side), B5, B6 and the B8 list, including woken strays turning vanilla in powder snow.
 - Large Totem of the Beginning beacons mostly don't work (balance report 2).
 - Test fingerprint misses the other mod's code on `-Pwith*` runs (hygiene 6.1).
 - Trim the core suites (World Tweaks 18, Totems 19, Reworked Mobs 21) to one smoke test per mechanic.

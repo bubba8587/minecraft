@@ -24,7 +24,7 @@ A milestone test objective for 1-3 worth adding to the specs: "after the server 
 
 ## Bugs B1 to B8 (open unless marked fixed)
 
-### B1. Cairn trades always hand back one item (Reworked Mobs) — medium, sure
+### B1. Cairn trades always hand back one item (Reworked Mobs) — resolved 2026-11-30: one item is right (owner); the table and spec now say so
 
 The trade table and `specs/endermen/README.md` promise stacks (ender pearls 1-3, chorus fruit 2-6, emeralds 1-3, bottles o' enchanting 1-4, end rods 1-2, dirt 1-4, string 1-3...). The answer is laid on the pad with `HandPlacing.lay`, which takes exactly one item (`stack.split(1)`), and a loot display holds one item anyway (`LootDisplayBlockEntity.setItem`). The rest stays in the courier enderman's hand and is lost with it.
 

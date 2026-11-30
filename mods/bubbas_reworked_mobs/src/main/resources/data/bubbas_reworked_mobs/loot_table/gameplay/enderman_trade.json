@@ -12,54 +12,22 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:emerald",
-          "weight": 6,
-          "modifier": {
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 3
-            },
-            "type": "minecraft:set_count"
-          }
+          "weight": 6
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:ender_pearl",
-          "weight": 10,
-          "modifier": {
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 3
-            },
-            "type": "minecraft:set_count"
-          }
+          "weight": 10
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:chorus_fruit",
-          "weight": 8,
-          "modifier": {
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 2,
-              "max": 6
-            },
-            "type": "minecraft:set_count"
-          }
+          "weight": 8
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:experience_bottle",
-          "weight": 6,
-          "modifier": {
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 4
-            },
-            "type": "minecraft:set_count"
-          }
+          "weight": 6
         },
         {
           "type": "minecraft:item",
@@ -102,28 +70,12 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:end_rod",
-          "weight": 4,
-          "modifier": {
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 2
-            },
-            "type": "minecraft:set_count"
-          }
+          "weight": 4
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:popped_chorus_fruit",
-          "weight": 4,
-          "modifier": {
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 4
-            },
-            "type": "minecraft:set_count"
-          }
+          "weight": 4
         },
         {
           "type": "minecraft:item",
@@ -133,15 +85,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:dirt",
-          "weight": 6,
-          "modifier": {
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 4
-            },
-            "type": "minecraft:set_count"
-          }
+          "weight": 6
         },
         {
           "type": "minecraft:item",
@@ -166,15 +110,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:ink_sac",
-          "weight": 3,
-          "modifier": {
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 3
-            },
-            "type": "minecraft:set_count"
-          }
+          "weight": 3
         },
         {
           "type": "minecraft:item",
@@ -184,15 +120,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:string",
-          "weight": 4,
-          "modifier": {
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 3
-            },
-            "type": "minecraft:set_count"
-          }
+          "weight": 4
         },
         {
           "type": "minecraft:item",
@@ -202,15 +130,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:end_stone",
-          "weight": 5,
-          "modifier": {
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 4
-            },
-            "type": "minecraft:set_count"
-          }
+          "weight": 5
         },
         {
           "type": "minecraft:item",
@@ -220,15 +140,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:snowball",
-          "weight": 3,
-          "modifier": {
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 4
-            },
-            "type": "minecraft:set_count"
-          }
+          "weight": 3
         },
         {
           "type": "minecraft:item",
@@ -263,41 +175,17 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:clay_ball",
-          "weight": 3,
-          "modifier": {
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 4
-            },
-            "type": "minecraft:set_count"
-          }
+          "weight": 3
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:feather",
-          "weight": 3,
-          "modifier": {
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 3
-            },
-            "type": "minecraft:set_count"
-          }
+          "weight": 3
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:rotten_flesh",
-          "weight": 3,
-          "modifier": {
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 3
-            },
-            "type": "minecraft:set_count"
-          }
+          "weight": 3
         },
         {
           "type": "minecraft:item",
