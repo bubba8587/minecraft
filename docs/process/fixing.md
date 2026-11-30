@@ -29,6 +29,6 @@ The backlog line is closed when the cause is fixed, even if the fix looks nothin
 A flaky test is a real bug until proven otherwise: in the mod, in the test, or in test isolation. When one flakes:
 
 1. Run it alone, 20 times (`-PgametestFilter=<id> -PrerunGametests` in a loop), and with its batch.
-2. Find the cause. The usual ones here: a test asserting one random outcome instead of the rule (the enderman spawn ring: check every roll lands in the rule's range); shared clock or weather between tests; another test's entities or players nearby; chunk loading order.
+2. Find the cause. The usual ones here: a tick limit on work that waits for other threads (world generation, chunk loading, lighting: the test server spins through ticks as fast as it can meanwhile, so ticks there measure nothing; keep such waits out of core tests and give them generous limits); a test asserting one random outcome instead of the rule (the enderman spawn ring: check every roll lands in the rule's range); shared clock or weather between tests; another test's entities or players nearby; chunk loading order.
 3. Fix the cause in the shared place (test isolation lives in `gradle/shared-gametest/`, so every mod gets it).
 4. If you can't find it within the task, record what you tried in `specs/quality.md`, "Flaky tests". Never `maxAttempts`, never loosen the check, never skip it.

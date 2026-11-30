@@ -55,9 +55,9 @@ public class BubbasTotemsArtifactsCoreGameTest {
 		new TotemsGameTest().growthSpeedsUpCrops(helper);
 	}
 
-	@GameTest(structure = TestSupport.FIELD, maxTicks = 1200)
-	public void seekingStatueFillsAMap(GameTestHelper helper) {
-		new TotemsGameTest().seekingStatueFillsAMap(helper);
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void seekingStatueTakesAMap(GameTestHelper helper) {
+		new TotemsGameTest().seekingStatueTakesAMap(helper);
 	}
 
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)

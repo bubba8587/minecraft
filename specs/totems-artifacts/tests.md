@@ -20,7 +20,7 @@ Most bodies live in the milestone classes below and are called from the core cla
 - `gatheringPullsNearbyItems`: an armor stand holding it pulls a dirt item from 6 blocks; an item 12 blocks away stays.
 - `fortificationStopsBlockDamage`: a TNT-type blast inside a 5x3x5 dirt cube next to a holder breaks nothing.
 - `growthSpeedsUpCrops`: 40 boosted ticks in the held box grow a 3x3 wheat patch; one outside the box doesn't grow.
-- `seekingStatueFillsAMap`: an empty map goes into a Seeking statue, a second is refused, and the map pops out with over 90 % of its pixels drawn.
+- `seekingStatueTakesAMap`: an empty map goes into a Seeking statue and the statue holds it; a second is refused while it works. (The fill itself is milestone: `TotemsGameTest.seekingStatueFillsAMap`, the map pops out with over 90 % of its pixels drawn; its 24000-tick limit is generous because the fill waits on world generation of the map's area while the test server spins through ticks as fast as it can: about 5600 ticks in 17 s locally, about 340 ticks of real play.)
 - `seekingFindsAndRemembers`: a biome search finds the test world's biome at least 128 blocks away, not above the ground, and, skipping that spot, at least 384 from it; arriving records the find and the next target is never the biome underfoot; after the saved biomes of the found spot's chunk are repainted with /fillbiome, the search passes that chunk over; the memory keeps only the newest 32.
 - `endLandingRules` (body in `BeginningEndGameTest`): top face, side with room, side without room → floor in front, slab top, fire on top → nowhere, bottom face → floor under it, miss → nowhere.
 - `gatheringRingFeedsASideHopper`: an item 6 blocks out ends up in a chest through a side hopper.
