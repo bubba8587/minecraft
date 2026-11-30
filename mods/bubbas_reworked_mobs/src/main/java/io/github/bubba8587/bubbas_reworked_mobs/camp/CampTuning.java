@@ -225,6 +225,12 @@ public final class CampTuning {
 	public static final int PATROL_STUCK_COOLDOWN = 200;
 	/** Ticks a member with no companion near waits before it looks for its patrol again. */
 	public static final int PATROL_ALONE_TICKS = 400;
+	/** A follower with no step walks back to its leader when farther than this... */
+	public static final double PATROL_REGROUP_DISTANCE = 6.0;
+	/** ...looking for it this far away... */
+	public static final double PATROL_REGROUP_RANGE = 48.0;
+	/** ...once every this many ticks. */
+	public static final int PATROL_REGROUP_SCAN = 20;
 
 	/** Entity tag on every patrol member; a second tag {@code PATROL_TAG + ":" + id} says which camp. */
 	public static final String PATROL_TAG = "bubbas_reworked_mobs.patrol";

@@ -37,8 +37,9 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 - **PATROLLING:** open-ended (on patrol: each step ends when vanilla's navigation arrives or gives up). A failed step → STUCK; no companion within `PATROL_COMPANION_RANGE` (16) when it checks between steps → ALONE.
 - **STUCK:** limit `PATROL_STUCK_COOLDOWN` (200) → PATROLLING (vanilla's wait after a failed path). Entered with vanilla's random step.
 - **ALONE:** limit `PATROL_ALONE_TICKS` (400, 20 s) → PATROLLING, which looks for a companion again (replaces a flag that stopped the member for life).
+- **Keeping together while the leader waits:** a follower with no step that is more than `PATROL_REGROUP_DISTANCE` (6) from its leader walks back to it (leader looked for within `PATROL_REGROUP_RANGE`, 48, once a second, `Every`), so followers don't stroll off while the leader is ALONE or between steps and the patrol regroups when it ends.
 - No beat: both waits start with the goal stopping, so vanilla's idle goals (look around) play.
-- Test: `CampMindsGameTest.aLonePatrolMemberPatrolsAgainLater` (`patrol_walk`): a lone leader goes ALONE, is still ALONE halfway through its time, then patrols again within its time plus 3 s and hands its step to a companion put beside it.
+- Test: `CampMindsGameTest.aLonePatrolMemberPatrolsAgainLater` (`patrol_walk`): a lone leader goes ALONE, is still ALONE halfway through its time, leaves ALONE within its limit (deterministic: the rule, not the random step search), and hands its step to a companion put beside it.
 
 ## Saved with the camp
 

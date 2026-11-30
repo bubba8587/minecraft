@@ -5,8 +5,10 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.SplittableRandom;
 import java.util.WeakHashMap;
 
+import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Every;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Phases;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -35,6 +37,7 @@ public final class CampPatrolGoal extends Goal {
 	private final Mob mob;
 	private final String patrol;
 	private final Phases<State> phases;
+	private final Every regroupScan;
 
 	public CampPatrolGoal(Mob mob, String patrol) {
 		this.mob = mob;
@@ -45,6 +48,7 @@ public final class CampPatrolGoal extends Goal {
 				.limit(State.ALONE, CampTuning.PATROL_ALONE_TICKS, State.PATROLLING)
 				.start(State.PATROLLING)
 				.track(mob);
+		this.regroupScan = new Every(CampTuning.PATROL_REGROUP_SCAN, new SplittableRandom(mob.getRandom().nextLong()));
 		setFlags(EnumSet.of(Goal.Flag.MOVE));
 	}
 
@@ -87,6 +91,8 @@ public final class CampPatrolGoal extends Goal {
 		}
 		if (leader() && target(mob) == null) {
 			newTarget();
+		} else if (!leader() && target(mob) == null && regroupScan.due(mob.level().getGameTime())) {
+			regroup();
 		}
 		return target(mob) != null;
 	}
@@ -170,6 +176,23 @@ public final class CampPatrolGoal extends Goal {
 	private List<Mob> companions() {
 		return mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(CampTuning.PATROL_COMPANION_RANGE),
 				other -> other != mob && other.isAlive() && other.entityTags().contains(patrol));
+	}
+
+	/** Regroup: a follower with no step that has drifted from its leader walks back to it. */
+	private void regroup() {
+		Mob nearest = null;
+		double best = Double.MAX_VALUE;
+		for (Mob other : mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(CampTuning.PATROL_REGROUP_RANGE),
+				o -> o != mob && o.isAlive() && o.entityTags().contains(patrol) && o.entityTags().contains(CampTuning.PATROL_LEADER_TAG))) {
+			double d = other.distanceToSqr(mob);
+			if (d < best) {
+				best = d;
+				nearest = other;
+			}
+		}
+		if (nearest != null && best > CampTuning.PATROL_REGROUP_DISTANCE * CampTuning.PATROL_REGROUP_DISTANCE) {
+			setTarget(mob, nearest.blockPosition());
+		}
 	}
 
 	/** Vanilla's stuck branch: a random step, then a wait. */

@@ -172,12 +172,12 @@ public class CampMindsGameTest {
 				})
 				.thenIdle(CampTuning.PATROL_ALONE_TICKS / 2)
 				.thenExecute(() -> helper.assertTrue(patrolState(leader) == CampPatrolGoal.State.ALONE, "alone is timed: it waits out its time"))
-				.thenWaitUntil(() -> helper.assertTrue(patrolState(leader) == CampPatrolGoal.State.PATROLLING && CampPatrolGoal.target(follower[0]) != null,
-						"patrols again and hands its step on: " + MobTrace.minds(leader)))
+				.thenWaitUntil(() -> helper.assertTrue(patrolState(leader) != CampPatrolGoal.State.ALONE, "leaves alone: " + MobTrace.minds(leader)))
 				.thenExecute(() -> {
 					long took = helper.getTick() - at[0];
-					helper.assertTrue(took <= CampTuning.PATROL_ALONE_TICKS + 60, "patrols again within its alone time and a few seconds, took " + took);
+					helper.assertTrue(took <= CampTuning.PATROL_ALONE_TICKS + 2, "leaves alone within its limit, took " + took);
 				})
+				.thenWaitUntil(() -> helper.assertTrue(CampPatrolGoal.target(follower[0]) != null, "patrols again and hands its step on: " + MobTrace.minds(leader)))
 				.thenSucceed();
 	}
 }
