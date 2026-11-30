@@ -62,7 +62,7 @@ public class SleeperCalmGameTest {
 				Math.abs(sleeper.effectiveSensitivity(helper.getLevel()) - UndeadTuning.LIGHT_CALM_FACTOR) < 1.0E-4F,
 				"lit sleeper sensitivity: " + sleeper.effectiveSensitivity(helper.getLevel()) + ", block light "
 						+ helper.getLevel().getBrightness(LightLayer.BLOCK, helper.absolutePos(pos)) + ", at the lamp "
-						+ helper.getLevel().getBrightness(LightLayer.BLOCK, lamp) + (helper.getTick() >= 598 ? lightEngineState(helper) : "")));
+						+ helper.getLevel().getBrightness(LightLayer.BLOCK, lamp) + (helper.getTick() >= 5998 ? lightEngineState(helper) : "")));
 	}
 
 	/**

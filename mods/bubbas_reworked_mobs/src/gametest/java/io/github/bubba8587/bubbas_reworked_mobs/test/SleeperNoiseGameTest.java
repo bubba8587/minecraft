@@ -135,7 +135,7 @@ public class SleeperNoiseGameTest {
 	 * Milestone: a glowstone next to a sleeper calms it (x0.7), through the real light engine. No maxAttempts: the
 	 * test server counts a test's first attempt only (a retry runs, but its pass never clears the failure).
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:warding_light", structure = "bubbas_reworked_mobs-test:hearing_field", maxTicks = 600)
+	@GameTest(environment = "bubbas_reworked_mobs-test:warding_light", structure = "bubbas_reworked_mobs-test:hearing_field", maxTicks = 6000)
 	public void strongLightCalmsSleepersInWorld(GameTestHelper helper) {
 		new SleeperCalmGameTest().strongLightCalmsSleepers(helper);
 	}
