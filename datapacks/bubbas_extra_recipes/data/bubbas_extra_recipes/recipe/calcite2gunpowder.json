@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:calcite",
+    [
+      "minecraft:charcoal",
+      "minecraft:coal"
+    ],
+    [
+      "minecraft:charcoal",
+      "minecraft:coal"
+    ],
+    "minecraft:sulfur_spike",
+    "minecraft:sulfur_spike"
+  ],
+  "result": {
+    "id": "minecraft:gunpowder",
+    "count": 6
+  }
+}

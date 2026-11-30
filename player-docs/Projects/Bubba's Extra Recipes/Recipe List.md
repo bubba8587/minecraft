@@ -15,6 +15,7 @@ The **recipe list** covers every crafting, blasting and smoking recipe added by 
 | Black Dye | 1 coal or charcoal (shapeless) | 1 black dye |
 | Charcoal Block | 9 charcoal (shapeless) | 1 block of coal, named "Charcoal Block" |
 | Clay | 1 mud and 1 sand or red sand (shapeless; suspicious sand doesn't work) | 4 clay balls |
+| Gunpowder | 1 calcite, 2 coal or charcoal and 2 sulfur spikes (shapeless) | 6 gunpowder |
 | Red Sand | 8 sand around 1 iron nugget (pattern below) | 8 red sand |
 | Trident | 3 prismarine shards, 4 prismarine crystals, 2 sticks (pattern below) | 1 trident |
 
@@ -33,6 +34,13 @@ The **recipe list** covers every crafting, blasting and smoking recipe added by 
 | Sand | Sand | Sand |
 | Sand | Iron Nugget | Sand |
 | Sand | Sand | Sand |
+
+### Gunpowder
+
+- Gunpowder without creepers: saltpeter, charcoal and sulfur, with calcite standing in for the saltpeter.
+- Calcite comes from blasting bone blocks (see Blasting below), so one bone block's worth of bones makes 6 gunpowder.
+- Sulfur spikes come from the Sulfur Caves. A spike hanging under a sulfur block slowly regrows, so you can farm them.
+- Coal and charcoal both work, mixed or not.
 
 ### Bamboo Paper
 

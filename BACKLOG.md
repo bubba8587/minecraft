@@ -11,7 +11,6 @@ Each with the default that stands until the owner says otherwise.
 - **Ratify or rewrite the goal drafts A1-A4** (`python3 tools/dte.py unratified`). Default: they stand as drafted.
 - **Bury-break system:** how buried loot comes out. Default: a shovel digs it out loudly; by hand it's slow, like packed dirt (`specs/undead/README.md`, Loot on display).
 - **Reworked Mining, how mining progress shows the player.** Default: vanilla's crack overlay only (`specs/reworked-mining.md`).
-- **Gunpowder now that random creeper spawns are off** (creeper audit idea). Default: watcher and pillar creepers drop it as vanilla creepers do, and that's the only source (`specs/creepers/README.md`).
 - **Extra Recipes: a deepslate recipe.** Default: none (deepslate is plentiful below y 0). Candidates noted: lapis, crying obsidian, gilded blackstone, end stone/netherrack. Quartz stays non-renewable without barters (any shard recipe change keeps 2+ shards per quartz).
 - **Scuttler Golem stations:** waiting on the owner's "sculk-specific named setups"; today's placeholder is a barrel on sculk (`specs/world-tweaks/README.md`, Scuttler Golem).
 - **A creeper warning before it's fully startled** (creeper audit idea): smoke at the head and a fizz at 75 % of its meter. Built and taken back out on 2026-11-30, because you ruled "no visible tell below full" on 2026-11-29. Default: your ruling stands.

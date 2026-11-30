@@ -152,6 +152,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 
 ## Bubba's Extra Recipes ([datapack spec](extra-recipes.md), [mod spec](extra-recipes-mod.md))
 - built: datapack 1.1.0 with 16 recipes ([§](extra-recipes.md))
+- built: renewable gunpowder from calcite, charcoal and sulfur spikes ([§](extra-recipes.md#gunpowder))
 - built: companion mod bundling the datapack and 16x/32x packs ([§](extra-recipes-mod.md#bundled-packs))
 - built: the Glider ([§](extra-recipes-mod.md#glider))
 - built: Synthetic Diamond Ore ([§](extra-recipes-mod.md#synthetic-diamond-ore))
