@@ -4,12 +4,15 @@ package io.github.bubba8587.bubbas_reworked_mobs.spider;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 
 import io.github.bubba8587.bubbas_reworked_mobs.drowned.DrownedMind;
 import io.github.bubba8587.bubbas_reworked_mobs.grip.Gripper;
 import io.github.bubba8587.bubbas_reworked_mobs.meter.Meters;
+import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Attempts;
+import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Phases;
+import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Travel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -34,11 +37,14 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -46,30 +52,33 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A giant spider of the old-growth taiga (specs/spiders/giants.md "Giant spiders"). Vanilla's spider model and texture at
- * vanilla's {@code scale} attribute ({@link SpiderTuning#GIANT_SCALE}), so size and hitbox follow vanilla rules (B17).
- * <ul>
- * <li><b>Roams</b> the forest (vanilla stroll) and <b>spins</b> cobweb spans between nearby trunks as it goes, capped
- * by how many cobwebs are already around (so a forest fills in but isn't buried).</li>
- * <li><b>Snatches livestock</b>: a passive animal it reaches is grabbed (it rides the spider, the drowned's riding
- * hold) and hauled up into a web (one of its own spans, or a fresh one by a tree trunk), where it's stuck and the spider
- * feeds. Hits on it while it hauls loosen its grip like the drowned's (B18, B19); at 0 it drops the catch.</li>
- * <li><b>Livestock first</b>: it goes for an animal before a player, and a hunting giant turns from a player to an
- * animal nearby, so it can be baited or lured (unless that player just hurt it).</li>
- * <li><b>Little spiders</b>: hurt in a fight, it calls small, weak vanilla spiders, a few at a time, capped.</li>
- * </ul>
+ * A giant spider of the old-growth taiga (specs/spiders/giants.md). Vanilla's spider model and texture at vanilla's
+ * {@code scale} attribute ({@link SpiderTuning#GIANT_SCALE}). Its mind ({@link Task}, a {@link Phases}): roaming its
+ * forest; snatching an animal, hauling it to a perch, climbing up and cocooning it; waiting, coming down, prowling and
+ * fighting near the cocoon; walking back, climbing up again and feeding. The player-action table is in the spec.
  */
 public class GiantSpider extends Spider implements Gripper {
 	public enum Task {
-		ROAM, HAUL, CLIMB, FEED,
+		/** Roaming its forest: vanilla targets, melee and stroll; spins webs; by day it rests in its web (WebSettleGoal). */
+		ROAM,
+		/** Walking its catch to the foot of its perch. */
+		HAUL,
+		/** Climbing to its perch with the catch. */
+		CLIMB,
 		/** Its catch is cocooned; it has backed off on its perch and waits. */
 		WAIT,
 		/** Coming down off its perch on silk to the ground beside it. */
 		DESCEND,
 		/** Down off its perch, strolling near its cocoon until it's hungry. */
 		PROWL,
+		/** Fighting near its cocoon. */
+		FIGHT,
 		/** Walking back to the foot of its perch to climb up and feed. */
-		RETURN
+		RETURN,
+		/** Climbing back up to its cocoon. */
+		REMOUNT,
+		/** Back at the cocoon, biting. */
+		FEED
 	}
 
 	/** Marks the little spiders it calls, to count them. */
@@ -80,13 +89,23 @@ public class GiantSpider extends Spider implements Gripper {
 			net.minecraft.network.syncher.SynchedEntityData.defineId(GiantSpider.class, net.minecraft.network.syncher.EntityDataSerializers.BYTE);
 	private static final net.minecraft.network.syncher.EntityDataAccessor<java.util.Optional<BlockPos>> DATA_LARDER =
 			net.minecraft.network.syncher.SynchedEntityData.defineId(GiantSpider.class, net.minecraft.network.syncher.EntityDataSerializers.OPTIONAL_BLOCK_POS);
+	private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> DATA_UNDER =
+			net.minecraft.network.syncher.SynchedEntityData.defineId(GiantSpider.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
 
 	private static final com.mojang.serialization.Codec<List<EntityReference<SpunWeb>>> OWN_WEBS_CODEC =
 			EntityReference.<SpunWeb>codec().listOf();
 
-	private Task task = Task.ROAM;
+	/** Vanilla's hurt-by test: no creative or spectator players, no allies, not in peaceful. */
+	private static final TargetingConditions FOE = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
+
+	private final Phases<Task> phases;
+	/** Walking to its perch's foot, hauling or coming back: can't-get-there memory per perch. */
+	private final Travel<BlockPos> perchTravel = new Travel<>(SpiderTuning.PERCH_TRIES, SpiderTuning.PERCH_SKIP_TICKS, SpiderTuning.PERCH_PAUSE_TICKS);
+	/** Times in a row it couldn't get back up to its cocoon; out of tries, it gives the cocoon up. */
+	private final Attempts<BlockPos> perchGiveUps = new Attempts<>(SpiderTuning.RETURN_GIVE_UPS, SpiderTuning.PERCH_SKIP_TICKS);
 	private @Nullable LivingEntity catchHeld;
 	private @Nullable BlockPos larder;
+	private @Nullable Vec3 perchFoot;
 	/** The perch is under something (a branch, the canopy): it hangs upside down there. Else sideways on the trunk. */
 	private boolean perchUnder;
 	/** From the perch toward the trunk it clings to. */
@@ -97,22 +116,27 @@ public class GiantSpider extends Spider implements Gripper {
 	private @Nullable Vec3 landing;
 	/** Made in registerGoals (the Mob constructor runs that before field initialisers). */
 	private WanderGoal wander;
-	private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> DATA_UNDER =
-			net.minecraft.network.syncher.SynchedEntityData.defineId(GiantSpider.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
 	private float grip;
 	private int sentGrip = -1;
-	private int taskTicks;
 	private int spinCooldown;
 	private int spiderlingCooldown;
+	private int hurtSeen;
+	private int unseen;
+	/** The state it last left (the hooks run between leaving one state and entering the next). */
+	private @Nullable Task exited;
 	/** Its cocoon hangs in the middle of one of its own webs. */
 	private boolean webLarder;
 	/** The webs it spun, newest last. */
 	private final List<EntityReference<SpunWeb>> ownWebs = new ArrayList<>();
-	private int returnTicks;
 
 	public GiantSpider(EntityType<? extends GiantSpider> type, Level level) {
 		super(type, level);
 		spinCooldown = SpiderTuning.SPIN_INTERVAL_MIN;
+		hurtSeen = getLastHurtByMobTimestamp();
+		phases = buildMind();
+		if (!level.isClientSide()) {
+			phases.track(this);
+		}
 	}
 
 	@Override
@@ -154,6 +178,19 @@ public class GiantSpider extends Spider implements Gripper {
 		}
 	}
 
+	/** The web it rests in by day: its territory's home web, else its newest own web; null if none stands. */
+	public @Nullable SpunWeb restWeb() {
+		if (level() instanceof ServerLevel level) {
+			SpiderTerritories.Territory t = SpiderTerritories.of(level, getUUID());
+			SpunWeb home = t == null ? null : SpiderTerritories.home(level, t);
+			if (home != null) {
+				return home;
+			}
+		}
+		List<SpunWeb> webs = ownWebs();
+		return webs.isEmpty() ? null : webs.getLast();
+	}
+
 	/** Its territory (a 2x2 chunk square), or null if it has none. */
 	public SpiderTerritories.@Nullable Territory territory() {
 		return level() instanceof ServerLevel level ? SpiderTerritories.of(level, getUUID()) : null;
@@ -173,15 +210,16 @@ public class GiantSpider extends Spider implements Gripper {
 		return Task.values()[entityData.get(DATA_TASK)];
 	}
 
-	/** Climbing a trunk with a catch: posed rear first, facing down at it, thread from its abdomen to the web. */
+	/** Climbing to its perch: posed rear first, facing down, thread from its abdomen to the web. */
 	public boolean haulingUp() {
-		return syncedTask() == Task.CLIMB;
+		Task t = syncedTask();
+		return t == Task.CLIMB || t == Task.REMOUNT;
 	}
 
 	/** Up its tree with a catch (climbing, waiting by the cocoon, feeding): posed by us, not by Stormie's Spiders. */
 	public boolean onPerch() {
 		Task t = syncedTask();
-		return t == Task.CLIMB || t == Task.WAIT || t == Task.FEED;
+		return t == Task.CLIMB || t == Task.REMOUNT || t == Task.WAIT || t == Task.FEED;
 	}
 
 	/** Its perch is an underside (it hangs upside down there), as both sides see it. */
@@ -195,22 +233,15 @@ public class GiantSpider extends Spider implements Gripper {
 
 	/** For tests: skip the rest of the wait (on the perch, then off it). */
 	public void endWait() {
-		if (task == Task.WAIT) {
-			taskTicks = Math.max(taskTicks, SpiderTuning.WAIT_PERCH_TICKS);
-		} else if (task == Task.PROWL) {
-			taskTicks = SpiderTuning.COCOON_WAIT_TICKS;
+		if (phases.is(Task.WAIT)) {
+			go(Task.DESCEND, "test: wait over");
+		} else if (phases.is(Task.PROWL)) {
+			go(Task.RETURN, "test: hungry");
 		}
 	}
 
 	public java.util.Optional<BlockPos> syncedLarder() {
 		return entityData.get(DATA_LARDER);
-	}
-
-	private void setTask(Task t) {
-		task = t;
-		entityData.set(DATA_TASK, (byte) t.ordinal());
-		entityData.set(DATA_LARDER, t == Task.ROAM ? java.util.Optional.empty() : java.util.Optional.ofNullable(larder));
-		entityData.set(DATA_UNDER, (t == Task.CLIMB || t == Task.WAIT || t == Task.FEED) && perchUnder);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -227,100 +258,118 @@ public class GiantSpider extends Spider implements Gripper {
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new BusyGoal());
 		goalSelector.addGoal(1, new FloatGoal(this));
+		goalSelector.addGoal(2, new WebSettleGoal(this));
 		goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0, true));
 		wander = new WanderGoal();
 		goalSelector.addGoal(4, wander);
 		goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
 		goalSelector.addGoal(6, new RandomLookAroundGoal(this));
 		targetSelector.addGoal(1, new HurtByTargetGoal(this));
-		// Livestock first, then players in the dark like a vanilla spider.
-		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Animal.class, true, (t, l) -> task == Task.ROAM && snatchable(t)));
+		// livestock first, then players in the dark like a vanilla spider
+		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Animal.class, true, (t, l) -> phases.is(Task.ROAM) && snatchable(t)));
 		targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true,
 				(t, l) -> getLightLevelDependentMagicValue() < 0.5F));
 	}
 
-	/**
-	 * Its wandering, to spots it can stand on in a box round its home. Roaming with a territory: anywhere in it while it
-	 * still has webs to spin there, else under and round its home web. Without a territory: round itself. Prowling:
-	 * round its cocoon.
-	 */
-	private class WanderGoal extends RandomStrollGoal {
+	// --- wandering -------------------------------------------------------------------------------------
+
+	/** Where it wanders: round its cocoon, its home web, or the whole of its territory; null round itself. */
+	private record WanderArea(Vec3 centre, double radius, SpiderTerritories.@Nullable Territory territory) {
+		boolean contains(BlockPos pos) {
+			return territory != null ? territory.contains(pos) : Mth.square(pos.getX() + 0.5 - centre.x) + Mth.square(pos.getZ() + 0.5 - centre.z) <= radius * radius;
+		}
+	}
+
+	private @Nullable WanderArea wanderArea() {
+		if (phases.is(Task.PROWL) && larder != null) {
+			return new WanderArea(Vec3.atBottomCenterOf(larder), SpiderTuning.PROWL_RADIUS, null);
+		}
+		ServerLevel level = (ServerLevel) level();
+		SpiderTerritories.Territory t = SpiderTerritories.of(level, getUUID());
+		if (t == null) {
+			return null;
+		}
+		SpunWeb home = SpiderTerritories.home(level, t);
+		if (home == null || t.webs().size() < SpiderTuning.TERRITORY_WEBS) {
+			return new WanderArea(t.box(getY(), getY()).getCenter(), 0.0, t);
+		}
+		AABB span = home.span();
+		return new WanderArea(home.position(), Math.max(span.getXsize(), span.getZsize()) * 0.5 + SpiderTuning.WEB_HOME_MARGIN, null);
+	}
+
+	/** Up a tree or on the canopy: the ground is more than a few blocks below. */
+	private boolean upInATree() {
+		return getY() - groundBelow(blockPosition().above()) > SpiderTuning.WANDER_RISE;
+	}
+
+	/** Its stroll to vanilla land spots ({@link LandRandomPos}) in its wander area, each walked to with {@link Travel}. */
+	private final class WanderGoal extends RandomStrollGoal {
+		private final Travel<BlockPos> travel = new Travel<>(1, SpiderTuning.WANDER_SKIP_TICKS, 0);
+		private @Nullable BlockPos spot;
+
 		WanderGoal() {
 			super(GiantSpider.this, 0.8, SpiderTuning.STROLL_INTERVAL, false);
 		}
 
 		@Override
 		public boolean canUse() {
-			return (task == Task.ROAM || task == Task.PROWL) && super.canUse();
+			return (phases.is(Task.ROAM) || phases.is(Task.PROWL)) && super.canUse();
 		}
 
 		@Override
 		public boolean canContinueToUse() {
-			return (task == Task.ROAM || task == Task.PROWL) && super.canContinueToUse();
+			return (phases.is(Task.ROAM) || phases.is(Task.PROWL)) && spot != null && !isVehicle();
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
 		}
 
 		@Override
 		protected @Nullable Vec3 getPosition() {
-			if (task == Task.PROWL && larder != null) {
-				return standingSpotIn(around(Vec3.atBottomCenterOf(larder), SpiderTuning.PROWL_RADIUS, SpiderTuning.WANDER_RISE), false);
+			long now = level().getGameTime();
+			WanderArea area = wanderArea();
+			int vertical = upInATree() ? SpiderTuning.WANDER_DEPTH : SpiderTuning.WANDER_VERTICAL;
+			Vec3 pos;
+			if (area != null && !area.contains(blockPosition())) {
+				pos = LandRandomPos.getPosTowards(GiantSpider.this, SpiderTuning.ROAM_RANGE, vertical, area.centre());
+			} else {
+				ToDoubleFunction<BlockPos> weight = p -> travel.skipped(p, now) || area != null && !area.contains(p) ? Double.NEGATIVE_INFINITY
+						: p.getY() > getY() + SpiderTuning.WANDER_RISE ? -1.0 : 0.0;
+				pos = LandRandomPos.getPos(GiantSpider.this, SpiderTuning.ROAM_RANGE, vertical, weight);
 			}
-			ServerLevel level = (ServerLevel) level();
-			SpiderTerritories.Territory t = SpiderTerritories.of(level, getUUID());
-			if (t == null) {
-				return standingSpotIn(around(position(), SpiderTuning.ROAM_RANGE, 0), true);
+			return pos == null || travel.skipped(BlockPos.containing(pos), now) ? null : pos;
+		}
+
+		@Override
+		public void start() {
+			spot = BlockPos.containing(wantedX, wantedY, wantedZ);
+			travel.startNew();
+		}
+
+		@Override
+		public void tick() {
+			if (spot == null) {
+				return;
 			}
-			SpunWeb home = SpiderTerritories.home(level, t);
-			if (home == null || t.webs().size() < SpiderTuning.TERRITORY_WEBS) {
-				double y = home != null ? home.getY() : getY();
-				return standingSpotIn(t.box(y - SpiderTuning.WANDER_DEPTH, y + SpiderTuning.WANDER_RISE), false);
+			Vec3 to = new Vec3(wantedX, wantedY, wantedZ);
+			if (Mth.square(to.x - getX()) + Mth.square(to.z - getZ()) <= Mth.square(SpiderTuning.WANDER_ARRIVE) && Math.abs(to.y - getY()) <= 2.0) {
+				travel.arrived();
+				spot = null;
+			} else if (travel.tick(GiantSpider.this, spot, to, speedModifier, level().getGameTime()) == Travel.Step.GAVE_UP) {
+				spot = null;
 			}
-			return standingSpotIn(home.span().inflate(SpiderTuning.WEB_HOME_MARGIN, 0.0, SpiderTuning.WEB_HOME_MARGIN)
-					.expandTowards(0.0, -SpiderTuning.WANDER_DEPTH, 0.0), false);
+		}
+
+		@Override
+		public void stop() {
+			super.stop();
+			spot = null;
 		}
 	}
 
-	/**
-	 * A box {@code range} out sideways round {@code centre}, from WANDER_DEPTH below it to {@code rise} above. Round
-	 * itself (no home yet) it doesn't rise, or the box would ratchet it up walls as it moves.
-	 */
-	private static AABB around(Vec3 centre, int range, int rise) {
-		return new AABB(centre.x - range, centre.y - SpiderTuning.WANDER_DEPTH, centre.z - range, centre.x + range, centre.y + rise, centre.z + range);
-	}
-
-	/**
-	 * A random spot it can stand on in {@code box}: a random point, dropped straight down to the first open block on
-	 * a sturdy top face (ground, roof, branch or canopy alike). Stormie's Spiders paths to these; it can't path to a
-	 * point on a wall. {@code fromTop}: drop from the box's top instead of a random height (the first surface under a
-	 * random column).
-	 */
-	private @Nullable Vec3 standingSpotIn(AABB box, boolean fromTop) {
-		return standingSpotIn(level(), random, box, fromTop);
-	}
-
-	static @Nullable Vec3 standingSpotIn(Level level, net.minecraft.util.RandomSource random, AABB box, boolean fromTop) {
-		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		BlockPos.MutableBlockPos below = new BlockPos.MutableBlockPos();
-		for (int i = 0; i < 10; i++) {
-			pos.set(Mth.lerp(random.nextDouble(), box.minX, box.maxX), fromTop ? box.maxY : Mth.lerp(random.nextDouble(), box.minY, box.maxY),
-					Mth.lerp(random.nextDouble(), box.minZ, box.maxZ));
-			if (!level.hasChunkAt(pos)) {
-				continue;
-			}
-			for (int y = pos.getY(); y > box.minY; y--) {
-				pos.setY(y);
-				below.setWithOffset(pos, Direction.DOWN);
-				if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
-					break;
-				}
-				if (level.getFluidState(pos).isEmpty() && level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) {
-					return Vec3.atBottomCenterOf(pos);
-				}
-			}
-		}
-		return null;
-	}
-
-	/** For finding trunk bases to spin between: the y of the first free block over the ground under {@code from} (past air, leaves and trunks). */
+	/** For finding trunk bases and the ground: the y of the first free block over the ground under {@code from} (past air, leaves and trunks). */
 	private int groundBelow(BlockPos from) {
 		BlockPos.MutableBlockPos pos = from.mutable();
 		int lowest = Math.max(level().getMinY(), from.getY() - SpiderTuning.GROUND_SEARCH_DEPTH);
@@ -334,15 +383,15 @@ public class GiantSpider extends Spider implements Gripper {
 		return from.getY();
 	}
 
-	/** Holds the body still (no stroll, no melee steering) while it hauls, climbs or feeds. */
+	/** Holds the body (no stroll, no melee steering) while it hauls, climbs, waits, walks back or feeds. */
 	private class BusyGoal extends Goal {
 		BusyGoal() {
-			setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+			setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
 		}
 
 		@Override
 		public boolean canUse() {
-			return task != Task.ROAM && task != Task.PROWL;
+			return !phases.is(Task.ROAM) && !phases.is(Task.PROWL) && !phases.is(Task.FIGHT);
 		}
 	}
 
@@ -351,8 +400,14 @@ public class GiantSpider extends Spider implements Gripper {
 		return "bubbas_reworked_mobs.spider.grabbed";
 	}
 
+	/** Its mind's state (server). */
 	public Task task() {
-		return task;
+		return phases.state();
+	}
+
+	/** Its mind, for tests and traces. */
+	public Phases<Task> mind() {
+		return phases;
 	}
 
 	/** What it snatches: passive animals on the ground, not tamed, not riding or ridden. */
@@ -361,6 +416,29 @@ public class GiantSpider extends Spider implements Gripper {
 			return false;
 		}
 		return !(animal instanceof net.minecraft.world.entity.TamableAnimal tame && tame.isTame());
+	}
+
+	// --- turning: vanilla's move control, capped ---------------------------------------------------------
+
+	/** Its heading when vanilla's move control starts this tick; NaN outside the AI step. */
+	private float turnFrom = Float.NaN;
+
+	@Override
+	protected void customServerAiStep(ServerLevel level) {
+		super.customServerAiStep(level);
+		turnFrom = getYRot();
+	}
+
+	@Override
+	public void aiStep() {
+		super.aiStep();
+		turnFrom = Float.NaN;
+	}
+
+	/** In the AI step its move control turns it at most GIANT_TURN_SPEED a tick (vanilla's: 90). */
+	@Override
+	public void setYRot(float yRot) {
+		super.setYRot(Float.isNaN(turnFrom) ? yRot : Mth.approachDegrees(turnFrom, yRot, SpiderTuning.GIANT_TURN_SPEED));
 	}
 
 	// --- tick -------------------------------------------------------------------------------------------
@@ -374,14 +452,18 @@ public class GiantSpider extends Spider implements Gripper {
 		if (spiderlingCooldown > 0) {
 			spiderlingCooldown--;
 		}
-		switch (task) {
+		phases.tick();
+		LivingEntity hit = newAttacker(level);
+		switch (phases.state()) {
 			case ROAM -> tickRoam(level);
 			case HAUL -> tickHaul(level);
 			case CLIMB -> tickClimb(level);
-			case FEED, WAIT -> tickPerch(level);
-			case DESCEND -> tickDescend(level);
+			case WAIT, FEED -> tickPerch(level, hit);
+			case DESCEND -> tickDescend();
 			case PROWL -> tickProwl(level);
-			case RETURN -> tickReturn(level);
+			case FIGHT -> tickFight(level);
+			case RETURN -> tickReturn(level, hit);
+			case REMOUNT -> tickRemount(level, hit);
 		}
 		sentGrip = Meters.sync(this, Meters.GRIP, catchHeld != null ? grip : 0.0F, sentGrip, SpiderTuning.GRIP_FULL);
 	}
@@ -438,7 +520,7 @@ public class GiantSpider extends Spider implements Gripper {
 	/** Reaching an animal it's after, it grabs instead of biting. */
 	@Override
 	public boolean doHurtTarget(ServerLevel level, Entity target) {
-		if (task == Task.ROAM && target instanceof LivingEntity living && snatchable(living)) {
+		if (phases.is(Task.ROAM) && target instanceof LivingEntity living && snatchable(living)) {
 			snatch(level, living);
 			return true;
 		}
@@ -453,43 +535,64 @@ public class GiantSpider extends Spider implements Gripper {
 		}
 		catchHeld = prey;
 		larder = site;
+		perchFoot = footOf(site);
 		grip = SpiderTuning.GRIP_START;
-		setTask(Task.HAUL);
-		taskTicks = 0;
 		setTarget(null);
 		swingForAttack(InteractionHand.MAIN_HAND);
 		playSound(SoundEvents.SPIDER_AMBIENT, 1.2F, 0.6F);
+		go(Task.HAUL, "snatched " + prey.getName().getString());
 		return true;
 	}
 
+	/** The ground straight under its perch, where it starts to climb (its own height if there's none near). */
+	private Vec3 footOf(BlockPos site) {
+		int y = groundBelow(site);
+		return new Vec3(site.getX() + 0.5, y == site.getY() ? getY() : y, site.getZ() + 0.5);
+	}
+
 	private void tickHaul(ServerLevel level) {
-		if (!holding()) {
+		String lost = lostCatch();
+		if (lost != null) {
+			go(Task.ROAM, lost);
 			return;
 		}
-		taskTicks++;
-		if (walkToPerch(taskTicks)) {
-			setTask(Task.CLIMB);
-			setNoGravity(true);
+		walkToPerch(level, Task.CLIMB, Task.ROAM);
+	}
+
+	/** Walks to the foot of its perch, then {@code arrived}; out of tries, {@code gaveUp}. */
+	private void walkToPerch(ServerLevel level, Task arrived, Task gaveUp) {
+		if (isPassenger()) {
+			perchTravel.giveUp(larder, level.getGameTime());
+			go(gaveUp, "riding");
 			return;
 		}
-		if (taskTicks > SpiderTuning.HAUL_GIVE_UP_TICKS) {
-			letGo(false);
+		if (phases.settling()) {
+			getNavigation().stop();
+			getMoveControl().setWait();
+			turnToward(yawTo(perchFoot));
+			return;
+		}
+		if (Mth.square(perchFoot.x - getX()) + Mth.square(perchFoot.z - getZ()) < Mth.square(getBbWidth() * 0.5 + 1.2)) {
+			getNavigation().stop();
+			perchTravel.arrived();
+			go(arrived, "at the foot of its perch");
+			return;
+		}
+		if (perchTravel.tick(this, larder, perchFoot, 1.0, level.getGameTime()) == Travel.Step.GAVE_UP) {
+			go(gaveUp, "can't reach its perch");
 		}
 	}
 
-	/** Paths to the foot of its perch; true once it's there. */
-	private boolean walkToPerch(int ticks) {
-		Vec3 below = Vec3.atBottomCenterOf(larder);
-		double dx = below.x - getX();
-		double dz = below.z - getZ();
-		if (dx * dx + dz * dz < Mth.square(getBbWidth() * 0.5 + 1.2)) {
-			getNavigation().stop();
-			return true;
+	/** Why its catch is lost (gone, dead, off its back), or null while it still holds it. */
+	private @Nullable String lostCatch() {
+		LivingEntity prey = catchHeld;
+		if (prey == null || !prey.isAlive()) {
+			return "its catch is gone";
 		}
-		if (ticks % 20 == 1) {
-			getNavigation().moveTo(larder.getX() + 0.5, getY(), larder.getZ() + 0.5, 1.0);
+		if (prey.getVehicle() != this) {
+			return "its catch got off";
 		}
-		return false;
+		return larder == null ? "no perch" : null;
 	}
 
 	/** Where its body ends up on the perch: under the overhang, top against it; on the trunk, a little below the spot. */
@@ -499,68 +602,85 @@ public class GiantSpider extends Spider implements Gripper {
 			return new Vec3(site.x, site.y + 0.5 - getBbHeight() * 0.5, site.z);
 		}
 		Vec3 toTrunk = new Vec3(trunkSide.getStepX(), 0.0, trunkSide.getStepZ());
-		// Hug the trunk: its middle a little off the bark.
 		Vec3 hug = site.add(toTrunk.scale(Math.max(0.0, 0.5 - getBbWidth() * 0.5 + 0.05)));
 		return perchUnder ? new Vec3(hug.x, site.y + 1.0 - getBbHeight(), hug.z) : new Vec3(hug.x, site.y - 0.4, hug.z);
 	}
 
-	/** Faces the trunk (its belly to the bark when posed head down on the trunk). */
+	/** Turns toward the trunk it clings to (its belly to the bark), a little each tick; on a web it keeps its heading. */
 	private void faceTrunk() {
-		if (webLarder) {
-			setYBodyRot(getYRot());
-			setYHeadRot(getYRot());
-			return;
+		if (!webLarder) {
+			turnToward(trunkSide.toYRot());
 		}
-		float yaw = trunkSide.toYRot();
-		setYRot(yaw);
-		setYBodyRot(yaw);
-		setYHeadRot(yaw);
+	}
+
+	/** Turns its body toward {@code yaw} at most PERCH_TURN_SPEED a tick (its head follows through the look control). */
+	private void turnToward(float yaw) {
+		float next = Mth.approachDegrees(getYRot(), yaw, SpiderTuning.PERCH_TURN_SPEED);
+		setYRot(next);
+		setYBodyRot(next);
+	}
+
+	private float yawTo(@Nullable Vec3 at) {
+		if (at == null) {
+			return getYRot();
+		}
+		return (float) (Mth.atan2(at.z - getZ(), at.x - getX()) * Mth.RAD_TO_DEG) - 90.0F;
+	}
+
+	/** One step up or down its trunk or thread toward {@code to} (sideways at most 0.08, up or down at most {@code speed}); true once there. */
+	private boolean climbToward(Vec3 to, double speed) {
+		setDeltaMovement(Vec3.ZERO);
+		resetFallDistance();
+		Vec3 d = to.subtract(position());
+		if (d.lengthSqr() < 1.0E-4) {
+			setPos(to);
+			return true;
+		}
+		setPos(getX() + Mth.clamp(d.x, -0.08, 0.08), getY() + Mth.clamp(d.y, -speed, speed), getZ() + Mth.clamp(d.z, -0.08, 0.08));
+		return false;
+	}
+
+	/** Why its perch is no use now (filled in, its web gone), or null while it is. */
+	private @Nullable String perchBlocked(ServerLevel level) {
+		if (larder == null) {
+			return "no perch";
+		}
+		if (!level.getBlockState(larder).getCollisionShape(level, larder).isEmpty()) {
+			return "its perch is blocked";
+		}
+		return null;
 	}
 
 	private void tickClimb(ServerLevel level) {
-		boolean back = catchHeld == null && cocoon != null;
-		if (back && cocoonGone()) {
-			endTask();
+		String lost = lostCatch();
+		if (lost == null) {
+			lost = perchBlocked(level);
+		}
+		if (lost != null) {
+			go(Task.ROAM, lost);
 			return;
 		}
-		if (!back && !holding()) {
-			setNoGravity(false);
-			return;
-		}
-		Vec3 target = perchPos();
-		double nx = getX() + Mth.clamp(target.x - getX(), -0.08, 0.08);
-		double nz = getZ() + Mth.clamp(target.z - getZ(), -0.08, 0.08);
-		setDeltaMovement(Vec3.ZERO);
 		faceTrunk();
-		resetFallDistance();
-		if (getY() < target.y) {
-			setPos(nx, Math.min(target.y, getY() + SpiderTuning.CLIMB_SPEED), nz);
-			setClimbing(true);
+		setClimbing(true);
+		Vec3 target = perchPos();
+		if (!climbToward(target, SpiderTuning.CLIMB_SPEED)) {
 			return;
 		}
-		setPos(target.x, target.y, target.z);
-		if (back) {
-			setTask(Task.FEED);
-			taskTicks = 0;
-			playSound(SoundEvents.SPIDER_AMBIENT, 1.2F, 0.7F);
-			return;
-		}
-		// Up: it wraps its catch in silk where it hangs below it, then backs off.
+		// up: it wraps its catch in silk where it hangs below it, then backs off
 		LivingEntity prey = catchHeld;
 		catchHeld = null;
 		prey.stopRiding();
 		double below = prey.getBbHeight() + SpiderTuning.COCOON_DROP_BELOW;
 		prey.teleportTo(target.x, target.y - below, target.z);
-		cocoon = SilkCocoon.wrap(level, prey, new Vec3(target.x, target.y, target.z));
+		cocoon = SilkCocoon.wrap(level, prey, target);
 		if (cocoon == null) {
-			endTask();
+			go(Task.ROAM, "couldn't wrap its catch");
 			return;
 		}
 		backOff = backOffSpot(level, target);
 		waitAnchor = backOff;
-		setTask(Task.WAIT);
-		taskTicks = 0;
 		playSound(SoundEvents.SPIDER_AMBIENT, 1.2F, 0.5F);
+		go(Task.WAIT, "cocooned its catch");
 	}
 
 	/** Where it waits: along the overhang away from the trunk, or up the trunk; where it is if there's no room. */
@@ -596,78 +716,54 @@ public class GiantSpider extends Spider implements Gripper {
 		}
 	}
 
-	/** On its perch by the cocoon: backed off while it waits, back at the cocoon to feed. */
-	private void tickPerch(ServerLevel level) {
-		taskTicks++;
-		setDeltaMovement(Vec3.ZERO);
+	/** On its perch by the cocoon: backed off while it waits, back at the cocoon to feed. A hit brings it down. */
+	private void tickPerch(ServerLevel level, @Nullable LivingEntity hit) {
 		setClimbing(true);
-		resetFallDistance();
 		faceTrunk();
-		SilkCocoon c = cocoon;
-		LivingEntity wrapped = c == null || c.isRemoved() ? null : c.victim();
-		if (wrapped == null || larder == null) {
-			// Cut free, or eaten: it comes down and roams again.
-			endTask();
+		if (cocoonGone()) {
+			go(Task.ROAM, "its cocoon is gone");
 			return;
 		}
-		Vec3 home = perchPos();
-		Vec3 goal = task == Task.WAIT ? backOff : home;
-		Vec3 step = goal.subtract(position());
-		double len = step.length();
-		if (len > 1.0E-3) {
-			Vec3 move = len > 0.08 ? step.scale(0.08 / len) : step;
-			setPos(getX() + move.x, getY() + move.y, getZ() + move.z);
+		if (hit != null) {
+			go(Task.DESCEND, "hit by " + hit.getName().getString() + " on its perch");
+			return;
 		}
-		if (task == Task.WAIT) {
-			if (taskTicks % SpiderTuning.WAIT_PACE_TICKS == 0) {
+		Vec3 goal = phases.is(Task.WAIT) ? backOff : perchPos();
+		boolean there = climbToward(goal, 0.08);
+		if (phases.is(Task.WAIT)) {
+			if (phases.ticksIn() % SpiderTuning.WAIT_PACE_TICKS == 0) {
 				pace(level);
 			}
-			if (taskTicks >= SpiderTuning.WAIT_PERCH_TICKS) {
-				leavePerch();
-			}
 			return;
 		}
-		if (len < 0.2 && taskTicks % SpiderTuning.COCOON_FEED_BITE_TICKS == 0
+		LivingEntity wrapped = cocoon.victim();
+		if (there && phases.ticksIn() % SpiderTuning.COCOON_FEED_BITE_TICKS == 0
 				&& wrapped.hurtServer(level, damageSources().mobAttack(this), SpiderTuning.COCOON_FEED_BITE_DAMAGE)) {
 			swingForAttack(InteractionHand.MAIN_HAND);
 			playSound(SoundEvents.SPIDER_HURT, 0.8F, 0.5F);
 		}
 	}
 
-	/** Lets itself down on silk beside its perch (away from the trunk, clear of the cocoon). */
-	private void leavePerch() {
-		ServerLevel level = (ServerLevel) level();
+	/** Where it lands coming down off its perch: beside it, away from the trunk, clear of the cocoon. */
+	private Vec3 landingSpot(ServerLevel level) {
 		Direction away = webLarder ? Direction.Plane.HORIZONTAL.stream().filter(d -> level.getBlockState(larder.relative(d)).isAir())
 				.findFirst().orElse(Direction.NORTH) : trunkSide.getOpposite();
 		BlockPos col = larder.relative(away);
-		int y = col.getY();
-		while (y > level.getMinY() && level.getBlockState(new BlockPos(col.getX(), y - 1, col.getZ())).getCollisionShape(level, col).isEmpty()) {
-			y--;
-		}
-		landing = new Vec3(col.getX() + 0.5, y, col.getZ() + 0.5);
-		setTask(Task.DESCEND);
+		return new Vec3(col.getX() + 0.5, groundBelow(col), col.getZ() + 0.5);
 	}
 
-	private void tickDescend(ServerLevel level) {
-		taskTicks++;
-		if (cocoonGone() || landing == null) {
-			endTask();
+	private void tickDescend() {
+		if (cocoonGone()) {
+			go(Task.ROAM, "its cocoon is gone");
 			return;
 		}
-		setDeltaMovement(Vec3.ZERO);
-		resetFallDistance();
-		Vec3 step = landing.subtract(position());
-		double len = step.length();
-		if (len > SpiderTuning.CLIMB_SPEED) {
-			Vec3 move = step.scale(SpiderTuning.CLIMB_SPEED / len);
-			setPos(getX() + move.x, getY() + move.y, getZ() + move.z);
+		if (phases.settling() || landing == null) {
+			setDeltaMovement(Vec3.ZERO);
 			return;
 		}
-		setPos(landing.x, landing.y, landing.z);
-		setNoGravity(false);
-		setClimbing(false);
-		setHomeTo(larder, SpiderTuning.PROWL_RADIUS);
-		setTask(Task.PROWL);
+		if (climbToward(landing, SpiderTuning.CLIMB_SPEED)) {
+			go(Task.PROWL, "down by its perch");
+		}
 	}
 
 	private boolean cocoonGone() {
@@ -676,41 +772,163 @@ public class GiantSpider extends Spider implements Gripper {
 	}
 
 	private void tickProwl(ServerLevel level) {
-		taskTicks++;
 		if (cocoonGone()) {
-			endTask();
+			go(Task.ROAM, "its cocoon is gone");
 			return;
 		}
-		if (taskTicks >= SpiderTuning.COCOON_WAIT_TICKS && getTarget() == null) {
-			clearHome();
-			returnTicks = 0;
-			setTask(Task.RETURN);
+		LivingEntity target = getTarget();
+		if (target != null && FOE.test(level, this, target)) {
+			go(Task.FIGHT, "a foe: " + target.getName().getString());
 		}
 	}
 
-	private void tickReturn(ServerLevel level) {
-		if (cocoonGone()) {
-			endTask();
+	private void tickFight(ServerLevel level) {
+		LivingEntity foe = getTarget() != null ? getTarget() : getLastHurtByMob();
+		String lost = lostFoe(level, foe);
+		if (lost != null) {
+			go(cocoonGone() ? Task.ROAM : Task.RETURN, lost);
 			return;
 		}
-		returnTicks++;
-		if (walkToPerch(returnTicks) || returnTicks > SpiderTuning.HAUL_GIVE_UP_TICKS) {
+		if (phases.settling()) {
 			getNavigation().stop();
-			setNoGravity(true);
-			setTask(Task.CLIMB);
+			getMoveControl().setWait();
+			getLookControl().setLookAt(foe, 30.0F, 30.0F);
+			turnToward(yawTo(foe.position()));
+		} else if (getTarget() == null) {
+			setTarget(foe);
 		}
 	}
 
-	private boolean holding() {
-		LivingEntity prey = catchHeld;
-		if (prey == null || !prey.isAlive() || prey.getVehicle() != this || larder == null) {
-			letGo(false);
-			return false;
+	/** Why a fight near its cocoon is over, or null while the foe is still one to fight. */
+	private @Nullable String lostFoe(ServerLevel level, @Nullable LivingEntity foe) {
+		if (foe == null || !foe.isAlive() || foe.level() != level) {
+			return "its foe is gone";
 		}
-		return true;
+		if (!FOE.test(level, this, foe)) {
+			return "its foe is no foe now";
+		}
+		double range = getAttributeValue(Attributes.FOLLOW_RANGE);
+		if (distanceToSqr(foe) > range * range) {
+			return "its foe got away";
+		}
+		unseen = getSensing().hasLineOfSight(foe) ? 0 : unseen + 1;
+		return unseen >= SpiderTuning.GIANT_FIGHT_UNSEEN ? "lost sight of its foe" : null;
 	}
 
-	/** Drops whatever it carries; with {@code recoil}, the catch is pushed off. */
+	private void tickReturn(ServerLevel level, @Nullable LivingEntity hit) {
+		if (cocoonGone()) {
+			go(Task.ROAM, "its cocoon is gone");
+			return;
+		}
+		if (hit != null) {
+			go(Task.FIGHT, "hit by " + hit.getName().getString() + " on its way back");
+			return;
+		}
+		setTarget(null);
+		walkToPerch(level, Task.REMOUNT, Task.PROWL);
+	}
+
+	private void tickRemount(ServerLevel level, @Nullable LivingEntity hit) {
+		if (cocoonGone()) {
+			go(Task.ROAM, "its cocoon is gone");
+			return;
+		}
+		String blocked = perchBlocked(level);
+		if (blocked != null) {
+			go(Task.PROWL, blocked);
+			return;
+		}
+		if (hit != null) {
+			go(Task.FIGHT, "hit by " + hit.getName().getString() + " climbing back");
+			return;
+		}
+		faceTrunk();
+		setClimbing(true);
+		if (climbToward(perchPos(), SpiderTuning.CLIMB_SPEED)) {
+			playSound(SoundEvents.SPIDER_AMBIENT, 1.2F, 0.7F);
+			perchGiveUps.succeed();
+			go(Task.FEED, "back at its cocoon");
+		}
+	}
+
+	/** A fair foe who hurt it since the last tick, or null. */
+	private @Nullable LivingEntity newAttacker(ServerLevel level) {
+		int stamp = getLastHurtByMobTimestamp();
+		if (stamp == hurtSeen) {
+			return null;
+		}
+		hurtSeen = stamp;
+		LivingEntity by = getLastHurtByMob();
+		return by != null && FOE.test(level, this, by) ? by : null;
+	}
+
+	// --- transitions ------------------------------------------------------------------------------------------
+
+	private void go(Task next, String reason) {
+		phases.go(next, reason);
+	}
+
+	/** Its mind: every state, its limit and fallback, its beat, and what entering and leaving it does. */
+	private Phases<Task> buildMind() {
+		Phases.Builder<Task> b = Phases.of("giant spider", Task.class).random(new java.util.SplittableRandom(random.nextLong()));
+		for (Task t : Task.values()) {
+			b.onExit(t, r -> exited = t).onEnter(t, r -> syncTask(t));
+		}
+		return b.openEnded(Task.ROAM, "roaming its forest: vanilla targets, melee and stroll; by day it rests in its web")
+				.limit(Task.HAUL, SpiderTuning.HAUL_GIVE_UP_TICKS, Task.ROAM)
+				.beat(Task.HAUL, SpiderTuning.GIANT_BEAT)
+				.limit(Task.CLIMB, SpiderTuning.CLIMB_TICKS, Task.ROAM)
+				.then(Task.WAIT, SpiderTuning.WAIT_PERCH_TICKS, Task.DESCEND)
+				.limit(Task.DESCEND, SpiderTuning.CLIMB_TICKS, Task.PROWL)
+				.beat(Task.DESCEND, SpiderTuning.GIANT_BEAT)
+				.then(Task.PROWL, SpiderTuning.COCOON_WAIT_TICKS - SpiderTuning.WAIT_PERCH_TICKS, Task.RETURN)
+				.limit(Task.FIGHT, SpiderTuning.GIANT_FIGHT_TICKS, Task.RETURN)
+				.beat(Task.FIGHT, SpiderTuning.GIANT_BEAT)
+				.limit(Task.RETURN, SpiderTuning.HAUL_GIVE_UP_TICKS, Task.PROWL)
+				.beat(Task.RETURN, SpiderTuning.GIANT_BEAT)
+				.limit(Task.REMOUNT, SpiderTuning.CLIMB_TICKS, Task.PROWL)
+				.limit(Task.FEED, SpiderTuning.GIANT_FEED_TICKS, Task.ROAM)
+				.onEnter(Task.ROAM, r -> endTask())
+				.onEnter(Task.HAUL, r -> perchTravel.startNew())
+				.onEnter(Task.RETURN, r -> perchTravel.startNew())
+				.onExit(Task.HAUL, r -> getNavigation().stop())
+				.onExit(Task.RETURN, r -> getNavigation().stop())
+				.onEnter(Task.CLIMB, r -> setNoGravity(true))
+				.onEnter(Task.REMOUNT, r -> setNoGravity(true))
+				.onEnter(Task.WAIT, r -> setNoGravity(true))
+				.onEnter(Task.FEED, r -> setNoGravity(true))
+				.onEnter(Task.DESCEND, r -> {
+					landing = landingSpot((ServerLevel) level());
+					setNoGravity(true);
+					playSound(SoundEvents.SPIDER_AMBIENT, 1.0F, 0.6F);
+				})
+				.onEnter(Task.PROWL, r -> {
+					setNoGravity(false);
+					setClimbing(false);
+					if ((exited == Task.RETURN || exited == Task.REMOUNT) && larder != null && perchGiveUps.fail(larder, level().getGameTime())) {
+						go(Task.ROAM, "gave its cocoon up: it can't get back to it");
+					} else {
+						wander.trigger();
+					}
+				})
+				.onEnter(Task.FIGHT, r -> {
+					setNoGravity(false);
+					setClimbing(false);
+					unseen = 0;
+					getNavigation().stop();
+					playSound(SoundEvents.SPIDER_AMBIENT, 1.4F, 0.6F);
+				})
+				.start(Task.ROAM);
+	}
+
+	/** The task, larder and perch pose the client draws. */
+	private void syncTask(Task to) {
+		entityData.set(DATA_TASK, (byte) to.ordinal());
+		entityData.set(DATA_LARDER, to == Task.ROAM ? java.util.Optional.empty() : java.util.Optional.ofNullable(larder));
+		entityData.set(DATA_UNDER, (to == Task.CLIMB || to == Task.REMOUNT || to == Task.WAIT || to == Task.FEED) && perchUnder);
+	}
+
+	/** Drops whatever it carries; with {@code recoil}, the catch is pushed off. Back to roaming. */
 	public void letGo(boolean recoil) {
 		LivingEntity prey = catchHeld;
 		catchHeld = null;
@@ -720,31 +938,35 @@ public class GiantSpider extends Spider implements Gripper {
 				prey.setDeltaMovement(prey.getDeltaMovement().add(0.0, 0.3, 0.0));
 			}
 		}
-		endTask();
+		go(Task.ROAM, "let go of its catch");
 	}
 
 	private void endTask() {
+		LivingEntity prey = catchHeld;
+		catchHeld = null;
+		if (prey != null && prey.getVehicle() == this) {
+			prey.stopRiding();
+		}
 		cocoon = null;
 		perchUnder = false;
 		webLarder = false;
-		clearHome();
 		larder = null;
-		setTask(Task.ROAM);
-		catchHeld = null;
-		larder = null;
-		taskTicks = 0;
+		perchFoot = null;
+		landing = null;
 		grip = 0.0F;
 		setNoGravity(false);
+		setClimbing(false);
+		getNavigation().stop();
 	}
 
 	// --- larders and spinning ------------------------------------------------------------------------------
 
 	/**
-	 * Where it takes a catch: a perch beside the nearest trunk. It prefers an underside: the highest spot by
-	 * the trunk with leaves or wood right above, where it hangs upside down with the cocoon below. Without one, a spot on
-	 * the trunk 4-7 up, where it clings sideways. Sets {@link #perchUnder} and {@link #trunkSide}.
+	 * Where it takes a catch: the centre of its own nearest web, else a perch beside the nearest trunk, an underside
+	 * first, else a spot on the trunk 4-7 up; not one it couldn't reach lately. Sets {@link #perchUnder} and {@link #trunkSide}.
 	 */
 	private @Nullable BlockPos findLarder(ServerLevel level) {
+		long now = level.getGameTime();
 		BlockPos hub = ownWebHub(level);
 		if (hub != null) {
 			webLarder = true;
@@ -760,12 +982,12 @@ public class GiantSpider extends Spider implements Gripper {
 		while (height < 40 && level.getBlockState(trunk.above(height)).is(BlockTags.LOGS)) {
 			height++;
 		}
-		// Undersides, highest first, with room below for the cocoon.
+		// undersides, highest first, with room below for the cocoon
 		for (int h = height - 1; h >= SpiderTuning.LARDER_HEIGHT_MIN; h--) {
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				BlockPos spot = trunk.above(h).relative(d);
 				if (level.getBlockState(spot).isAir() && !level.getBlockState(spot.above()).isAir()
-						&& level.getBlockState(spot.below()).isAir() && level.getBlockState(spot.below(2)).isAir()) {
+						&& level.getBlockState(spot.below()).isAir() && level.getBlockState(spot.below(2)).isAir() && !perchTravel.skipped(spot, now)) {
 					perchUnder = true;
 					trunkSide = d.getOpposite();
 					return spot;
@@ -776,7 +998,7 @@ public class GiantSpider extends Spider implements Gripper {
 		for (int h = Math.min(pick, height - 1); h >= SpiderTuning.LARDER_HEIGHT_MIN - 1; h--) {
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				BlockPos spot = trunk.above(h).relative(d);
-				if (level.getBlockState(spot).isAir()) {
+				if (level.getBlockState(spot).isAir() && !perchTravel.skipped(spot, now)) {
 					perchUnder = false;
 					trunkSide = d.getOpposite();
 					return spot;
@@ -788,12 +1010,13 @@ public class GiantSpider extends Spider implements Gripper {
 
 	/** The centre of its nearest own web in reach with room below for the cocoon, or null. */
 	private @Nullable BlockPos ownWebHub(ServerLevel level) {
+		long now = level.getGameTime();
 		BlockPos best = null;
 		double bestDist = SpiderTuning.OWN_WEB_SEARCH * SpiderTuning.OWN_WEB_SEARCH;
 		for (SpunWeb web : ownWebs()) {
 			BlockPos hub = BlockPos.containing(web.position());
 			double d = distanceToSqr(web.position());
-			if (d < bestDist && level.getBlockState(hub.below()).isAir() && level.getBlockState(hub.below(2)).isAir()) {
+			if (d < bestDist && level.getBlockState(hub.below()).isAir() && level.getBlockState(hub.below(2)).isAir() && !perchTravel.skipped(hub, now)) {
 				bestDist = d;
 				best = hub;
 			}
@@ -849,16 +1072,15 @@ public class GiantSpider extends Spider implements Gripper {
 						|| !level.getBlockState(new BlockPos(b.getX(), y, b.getZ())).is(BlockTags.LOGS)) {
 					continue;
 				}
-				// A tangle between the two trunks: thick strands from points on both trunks, the canopy and the ground
-				// criss-crossing through the gap, seeded from the site.
+				// a tangle between the two trunks, seeded from the site
 				Vec3 ca = new Vec3(a.getX() + 0.5, y + 0.5, a.getZ() + 0.5);
 				Vec3 cb = new Vec3(b.getX() + 0.5, y + 0.5, b.getZ() + 0.5);
 				Vec3 along = cb.subtract(ca).normalize();
 				Vec3 hub = ca.lerp(cb, 0.5);
 				if (!SpiderTerritories.mayWeb(level, getUUID(), hub) || mine != null && crowded(mine, hub)) {
-						continue;
-					}
-					List<Vec3> extra = new ArrayList<>();
+					continue;
+				}
+				List<Vec3> extra = new ArrayList<>();
 				for (int k = -2; k <= 3; k++) {
 					extra.add(ca.add(along.scale(0.5)).add(0, k * 1.1 + random.nextDouble() * 0.4, 0));
 					extra.add(cb.subtract(along.scale(0.5)).add(0, k * 1.1 + random.nextDouble() * 0.4, 0));
@@ -867,12 +1089,12 @@ public class GiantSpider extends Spider implements Gripper {
 						SpiderTuning.TREE_WEB_REACH, extra, SpiderTuning.TREE_WEB_STRANDS, 0.0F, SpiderTuning.TREE_WEB_TIE_OFFS);
 				if (web != null) {
 					if (mine != null) {
-							SpiderTerritories.addWeb(level, mine, web);
-						}
-						rememberWeb(web);
-						if (mine == null) {
-							SpiderTerritories.claim(level, getUUID(), web);
-						}
+						SpiderTerritories.addWeb(level, mine, web);
+					}
+					rememberWeb(web);
+					if (mine == null) {
+						SpiderTerritories.claim(level, getUUID(), web);
+					}
 					playSound(SoundEvents.SPIDER_STEP, 0.6F, 0.5F);
 					return web.strands().size();
 				}
@@ -920,7 +1142,7 @@ public class GiantSpider extends Spider implements Gripper {
 		if (!hurt || !isAlive()) {
 			return hurt;
 		}
-		if ((task == Task.HAUL || task == Task.CLIMB) && catchHeld != null && source.getEntity() != null) {
+		if ((phases.is(Task.HAUL) || phases.is(Task.CLIMB)) && catchHeld != null && source.getEntity() != null) {
 			grip -= DrownedMind.gripPoints(level, source.getWeaponItem(), damage) * SpiderTuning.GRIP_HIT_FACTOR;
 			if (grip <= 0.0F) {
 				letGo(true);
@@ -950,8 +1172,8 @@ public class GiantSpider extends Spider implements Gripper {
 			small.setHealth((float) SpiderTuning.SPIDERLING_HEALTH);
 			small.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(SpiderTuning.SPIDERLING_ATTACK);
 			small.addTag(SPIDERLING_TAG);
-			double a = random.nextDouble() * Math.PI * 2.0;
-			small.snapTo(getX() + Math.cos(a) * 1.5, getY(), getZ() + Math.sin(a) * 1.5, random.nextFloat() * 360.0F, 0.0F);
+			Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+			small.snapTo(getX() + side.getStepX() * 1.5, getY(), getZ() + side.getStepZ() * 1.5, side.toYRot(), 0.0F);
 			small.setTarget(attacker);
 			level.addFreshEntity(small);
 			made++;
@@ -966,12 +1188,12 @@ public class GiantSpider extends Spider implements Gripper {
 	/** Never despawns while it has a catch, a climb, or a cocoon to feed on (it would leave a cocoon behind). */
 	@Override
 	public boolean requiresCustomPersistence() {
-		return super.requiresCustomPersistence() || task != Task.ROAM;
+		return super.requiresCustomPersistence() || !phases.is(Task.ROAM);
 	}
 
 	@Override
 	public void die(DamageSource source) {
-		letGo(false);
+		endTask();
 		super.die(source);
 	}
 

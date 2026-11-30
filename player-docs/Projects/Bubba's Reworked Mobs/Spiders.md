@@ -21,12 +21,13 @@
 
 ## The drop
 
-- When a player walks under a nest, the sleeper hanging closest above them lets go.
+- When a player walks under a nest, the sleeper hanging closest above them hisses and, a moment later, lets go.
 - It falls fast, head first, straight down on a white thread.
 - It doesn't steer, so a player who keeps moving will probably be missed.
 - Shooting a sleeper wakes it, and it drops on whoever shot it.
 - **A miss:** it stops just above the floor and hangs on its thread for about a second, then the thread snaps and it is an ordinary spider.
 - **A hit:** it latches on and climbs its thread back up into the nest backwards, with the victim hanging below it.
+- Hitting a spider waiting by its cocoon makes it hang on its thread a moment, then drop and fight.
 
 ## Getting free
 
@@ -42,6 +43,7 @@
 - The spider backs off and waits about 30 seconds, then comes back to feed, and those bites can kill.
 - **From inside,** the victim attacks to cut their way out. It takes many hits; a sword or shears cut faster than a fist.
 - **From outside,** anyone can cut a friend or an animal free.
+- A player in creative or spectator mode is never held or wrapped: one who switches is let go at once.
 - Fire and explosions burst a cocoon open.
 - Cocooned animals cry out loudly, so a player can hear where one was taken.
 - Upright victims hang head down in a tall cocoon. Animals are slung lengthwise.
@@ -54,6 +56,9 @@ Giant spiders roam **old-growth taiga** and **jungles**. They are nearly twice t
 - snatch livestock and carry it up to the centre of the nearest web they spun themselves, where it hangs cocooned below them (with none of their own webs nearby, they haul it up a trunk instead);
 - remember up to six webs of their own, and ignore webs other spiders spun;
 - leave a fresh catch for about 30 seconds, letting themselves down on silk and prowling the ground within about 10 blocks of the cocoon, then walk back, climb up and feed;
+- come down to fight when hit on their perch, and fight near the cocoon for up to about 10 seconds before heading back to it; one that can't get back to its cocoon (walled off, say) gives up after a few tries, and after the third time leaves it, the animal still wrapped;
+- **rest in their web by day:** with nothing to do, a giant climbs up to the middle of its home web and waits there until dusk. Anything it wants (an animal below, a player who hits it) brings it straight down;
+- walk steadily round their webs, without spinning on the spot at trunks and ledges;
 - go after a nearby animal before a player, so livestock makes good bait (a prowling giant still fights players in the dark or when hurt, but takes no more animals);
 - call little spiders, small and weak, when hurt;
 - drop extra string and spider eyes.

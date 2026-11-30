@@ -52,6 +52,10 @@ public class SilkCocoon extends Entity implements Gripper {
 	private static final EntityDataAccessor<Vector3fc> DATA_ANCHOR = SynchedEntityData.defineId(SilkCocoon.class, EntityDataSerializers.VECTOR3);
 	private static final EntityDataAccessor<Float> DATA_SILK = SynchedEntityData.defineId(SilkCocoon.class, EntityDataSerializers.FLOAT);
 
+	/** Who stays wrapped: vanilla's combat rules (no creative or spectator players). */
+	private static final net.minecraft.world.entity.ai.targeting.TargetingConditions HOLD =
+			net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
+
 	private int cryCooldown;
 
 	public SilkCocoon(EntityType<? extends SilkCocoon> type, Level level) {
@@ -137,6 +141,10 @@ public class SilkCocoon extends Entity implements Gripper {
 		LivingEntity victim = victim();
 		if (victim == null || !victim.isAlive()) {
 			discard();
+			return;
+		}
+		if (victim instanceof Player && !HOLD.test(level, null, victim)) {
+			release(level); // a player gone creative or spectator
 			return;
 		}
 		if (tickCount % 20 == 0) {

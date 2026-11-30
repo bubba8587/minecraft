@@ -57,6 +57,20 @@ public final class SpiderTuning {
 	/** Reel speed up the thread, blocks a tick. */
 	public static final double REEL_SPEED = 0.12;
 
+	// --- the nest spider's mind (Phases) ---------------------------------------------------------------
+
+	/** It hangs still this long, hissing, before it lets go of the ceiling (its tell). */
+	public static final int DROP_BEAT = 5;
+	/** Longest drop (a 100-block fall at DROP_SPEED) and longest reel (a 60-block room at REEL_SPEED). */
+	public static final int DROP_TICKS = 120;
+	public static final int REEL_TICKS = 600;
+	/** If the thread can't snap (the vanilla spider can't be made), it goes back to sleep this long after. */
+	public static final int DANGLE_GRACE_TICKS = 40;
+	/** Feeding at its cocoon ends after this long at most, and it goes back to sleep. */
+	public static final int NEST_FEED_TICKS = 1200;
+	/** When its meal gets away, a player this near makes it drop and fight; else it goes back to sleep. */
+	public static final double NEST_FIGHT_RANGE = 8.0;
+
 	// --- the grip (adapted from the drowned grab, specs/drowned.md "Danger rework") --------------------
 
 	/** Grip starts here, rises each tick while it holds, and lets go at 0. Hits loosen it (DrownedMind.gripPoints). */
@@ -100,6 +114,28 @@ public final class SpiderTuning {
 	public static final double CLIMB_SPEED = 0.15;
 	public static final int HAUL_GIVE_UP_TICKS = 300;
 
+	// --- the giant's mind (Phases) ------------------------------------------------------------------------
+
+	/** The pause a giant takes when it grabs a catch, comes down, turns to fight or heads back: it stops, turns, hisses. */
+	public static final int GIANT_BEAT = 10;
+	/** Longest climb up to its perch or down off it (a 30-block tree at CLIMB_SPEED, with room to spare). */
+	public static final int CLIMB_TICKS = 240;
+	/** Its body turns at most this many degrees a tick on its perch and in its pauses (vanilla's head turn is 10). */
+	public static final float PERCH_TURN_SPEED = 15.0F;
+	/** Walking, its body turns at most this many degrees a tick (vanilla's move control: 90); a big spider doesn't spin on the spot. */
+	public static final float GIANT_TURN_SPEED = 30.0F;
+	/** A fight near its cocoon lasts at most this long, and ends once its foe has been out of sight this long. */
+	public static final int GIANT_FIGHT_TICKS = 200;
+	public static final int GIANT_FIGHT_UNSEEN = 60;
+	/** Feeding at its cocoon ends after this long at most (the catch is long dead by then). */
+	public static final int GIANT_FEED_TICKS = 1200;
+	/** Walking to its perch: failed path tries before it gives up, the pause between tries, how long a perch is skipped after. */
+	public static final int PERCH_TRIES = 5;
+	public static final int PERCH_PAUSE_TICKS = 20;
+	public static final int PERCH_SKIP_TICKS = 1200;
+	/** Times in a row it may fail to get back up to its cocoon before it gives the cocoon up. */
+	public static final int RETURN_GIVE_UPS = 3;
+
 	/** Spinning: every 400-800 ticks while roaming, an orb web between two trunks 3-7 apart. */
 	public static final int SPIN_INTERVAL_MIN = 400;
 	public static final int SPIN_INTERVAL_MAX = 800;
@@ -136,6 +172,16 @@ public final class SpiderTuning {
 	public static final int REST_TICKS_MIN = 300;
 	public static final int REST_TICKS_MAX = 700;
 	public static final double REST_CLIMB_SPEED = 0.1;
+	/** Longest climb up to a web or down from it (a hub 16 up at REST_CLIMB_SPEED, with room to spare). */
+	public static final int REST_CLIMB_TICKS = 240;
+	/** How far under a web's hub it looks for the ground to stand on. */
+	public static final int SETTLE_GROUND_DEPTH = 16;
+	/** Walking to its web: failed path tries before it gives up, the pause between tries, how long the web is skipped after. */
+	public static final int SETTLE_PATH_TRIES = 3;
+	public static final int SETTLE_PATH_PAUSE_TICKS = 20;
+	public static final int SETTLE_SKIP_TICKS = 1200;
+	/** A giant rests in its web by day: at most this long (a whole day), else until dusk. */
+	public static final int GIANT_REST_TICKS = 12000;
 
 	/** Little spiders: summoned when it's hurt, this many, at most this many alive near it, then a cooldown. */
 	public static final int SPIDERLINGS_PER_CALL = 2;
@@ -200,15 +246,20 @@ public final class SpiderTuning {
 	public static final int PROWL_RADIUS = 10;
 	/** Vanilla stroll interval (mean ticks between strolls). */
 	public static final int STROLL_INTERVAL = 60;
-	/** Roaming, it strolls to a spot on the ground up to this far off (sideways). */
+	/** Roaming, it strolls to a spot up to this far off (sideways; vanilla LandRandomPos). */
 	public static final int ROAM_RANGE = 10;
-	/** Its home is the ground under its newest web, out to this far past the web's span. */
+	/** Up or down for a stroll spot on the ground (vanilla's stroll: 7), and from up a tree or the canopy (so it comes down). */
+	public static final int WANDER_VERTICAL = 7;
+	public static final int WANDER_DEPTH = 16;
+	/** Spots more than this far above it come last (it doesn't ratchet up walls); further above the ground than this, it's up a tree. */
+	public static final int WANDER_RISE = 3;
+	/** Within this far (sideways) of a stroll spot it has arrived; a spot it can't reach is skipped this long. */
+	public static final double WANDER_ARRIVE = 1.5;
+	public static final int WANDER_SKIP_TICKS = 600;
+	/** With a full territory it wanders round its home web: the web's span, out to this far past it. */
 	public static final double WEB_HOME_MARGIN = 3.0;
 	/** How far down it looks for the ground under it (past trunks and canopy). */
 	public static final int GROUND_SEARCH_DEPTH = 48;
-	/** Its wander box reaches this far below its home (its web, its cocoon or itself), so the ground is in it, and this far above. */
-	public static final int WANDER_DEPTH = 16;
-	public static final int WANDER_RISE = 3;
 	/** How far a giant notices players and livestock (a vanilla spider: 16). */
 	public static final double GIANT_FOLLOW_RANGE = 32.0;
 	/** How many of its own webs it remembers, and how far it looks for one to take a catch to. */

@@ -74,7 +74,9 @@ public class SpunWeb extends Entity {
 	private String strandCacheKey = "";
 	private AABB span = null;
 	private int hits;
-	private long born = -1;
+	/** Not ticked yet: its birth is set on its first tick. */
+	private static final long UNBORN = Long.MIN_VALUE;
+	private long born = UNBORN;
 
 	public SpunWeb(EntityType<? extends SpunWeb> type, Level level) {
 		super(type, level);
@@ -336,7 +338,7 @@ public class SpunWeb extends Entity {
 		if (!(level() instanceof ServerLevel level)) {
 			return;
 		}
-		if (born < 0) {
+		if (born == UNBORN) {
 			born = level.getGameTime();
 		}
 		List<Strand> strands = strands();
@@ -481,7 +483,7 @@ public class SpunWeb extends Entity {
 		entityData.set(DATA_STRANDS, input.getStringOr("Strands", ""));
 		setTear(input.getFloatOr("Tear", 0.0F));
 		hits = input.getIntOr("Hits", 0);
-		born = input.getLongOr("Born", -1L);
+		born = input.getLongOr("Born", UNBORN);
 		strands();
 	}
 }

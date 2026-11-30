@@ -12,10 +12,10 @@ Owner's design. Ordinary spiders stay **mostly vanilla**. What's new is a ceilin
 
 ## Parts
 
-- [Cave nests](nests.md): the owner's design and step 1 as built: sleeper spiders that drop on a thread, latch and reel the victim up.
+- [Cave nests](nests.md): the owner's design and step 1 as built: sleeper spiders that drop on a thread, latch and reel the victim up; the nest spider's mind and player-action table.
 - [Spun webs](webs.md): pixel-art strand tangles as an entity, and their strand-only hitboxes.
 - [Cocoons](cocoons.md): victims are wrapped and poisoned, cut free from inside or out; the giant's perch pose; harder to escape.
-- [Giant spiders](giants.md): the owner's design and step 2 as built: roaming, spinning, snatching livestock, little spiders, waiting and prowling, own webs.
+- [Giant spiders](giants.md): the owner's design and step 2 as built: roaming, spinning, snatching livestock, little spiders, waiting and prowling, own webs, resting in its web by day; its mind and player-action table.
 - [Stormie's Spiders, rear-first reel, fall fix](stormies.md).
 - [Territories](territories.md): a giant claims 2x2 chunks of forest with a home web and four subsidiary webs where small spiders settle.
 - [Milestone test objectives](tests.md); each part also lists its own tests and objectives without a test.
@@ -23,12 +23,10 @@ Owner's design. Ordinary spiders stay **mostly vanilla**. What's new is a ceilin
 ## Open
 
 - **Giant spider drop:** vanilla drops, more of them (default); a unique drop later? (owner: "idk").
-- **Giants by day:** builder made them attack players only in the dark (like vanilla) but take livestock any time; owner to confirm.
 - **Block vs entity sleepers:** nest sleepers are entities (builder's call, avoids a new block under B15); fine?
 - **Playtest numbers:** nest frequency, trigger area, drop speed, reel speed, refill rate, grip and cocoon toughness (tables in the parts).
 - **Still to do:** a screenshot of Stormie's wall and ceiling climbing (its navigator refuses scripted paths; bait it with prey at night).
 - **Milestone objectives without tests:** listed under each part's Tests.
-- **Giants away from the cocoon (owner to decide):** a prowling giant walks 1 block off the perch and the cocoon hangs low, so a player can reach under it and cut the catch free while the spider is away (intended?). Owner may want it to stay closer or guard. Tasks aren't saved: a giant reloaded mid-prowl roams again (its cocoon stays). In `BACKLOG.md`.
 - Territories: [their open questions](territories.md#open).
 
 ## Milestone test objectives

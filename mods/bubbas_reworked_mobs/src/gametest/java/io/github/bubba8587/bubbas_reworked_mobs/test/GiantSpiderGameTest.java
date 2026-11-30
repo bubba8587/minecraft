@@ -7,6 +7,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.spider.GiantSpider;
 import io.github.bubba8587.bubbas_reworked_mobs.spider.SpiderTuning;
 import io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders;
 import io.github.bubba8587.bubbas_reworked_mobs.spider.SpunWeb;
+import io.github.bubba8587.shared.test.Report;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -60,6 +61,156 @@ public class GiantSpiderGameTest {
 		return new AABB(helper.absolutePos(BlockPos.ZERO)).expandTowards(9, 16, 9);
 	}
 
+	/**
+	 * A test structure's floor floats over the test world's ground with a 2-block gap under it: stroll spots under the floor
+	 * look like ground to vanilla's spot pickers and can't be reached. Fills the gap under {@code sizeX} by {@code sizeZ} for
+	 * the test, then puts it back, so the floor is solid ground as in a real world.
+	 */
+	static void fillGapUnder(GameTestHelper helper, int sizeX, int sizeZ) {
+		ServerLevel level = helper.getLevel();
+		java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> before = new java.util.HashMap<>();
+		for (BlockPos rel : BlockPos.betweenClosed(new BlockPos(0, -2, 0), new BlockPos(sizeX - 1, -1, sizeZ - 1))) {
+			BlockPos abs = helper.absolutePos(rel);
+			before.put(abs.immutable(), level.getBlockState(abs));
+			level.setBlock(abs, Blocks.STONE.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+		}
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> before.forEach((pos, state) -> level.setBlock(pos, state, net.minecraft.world.level.block.Block.UPDATE_CLIENTS)));
+	}
+
+	/** The owner's playtest spot: a short spruce (8 logs) and a tall one (14) 7 apart, with leafy crowns, in the territory field. */
+	static void shortAndTallTree(GameTestHelper helper) {
+		tree(helper, 6, 10, 8);
+		tree(helper, 13, 10, 14);
+		fillGapUnder(helper, 20, 20);
+	}
+
+	private static void tree(GameTestHelper helper, int x, int z, int logs) {
+		var leaves = Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+		for (int y = 1; y <= logs; y++) {
+			helper.setBlock(new BlockPos(x, y, z), Blocks.SPRUCE_LOG);
+		}
+		for (int y = logs - 1; y <= logs + 1; y++) {
+			int r = y > logs ? 1 : 2;
+			for (int dx = -r; dx <= r; dx++) {
+				for (int dz = -r; dz <= r; dz++) {
+					boolean corner = Math.abs(dx) == r && Math.abs(dz) == r;
+					boolean trunk = dx == 0 && dz == 0 && y <= logs;
+					if (!corner && !trunk) {
+						helper.setBlock(new BlockPos(x + dx, y, z + dz), leaves);
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * Fills a giant's territory up to its web cap with small placeholder webs high over the field (in its loaded chunks),
+	 * so it wanders round its home web as a settled giant does; they and the claim are cleaned up when the test ends.
+	 */
+	static void fillTerritory(GameTestHelper helper, GiantSpider giant) {
+		ServerLevel level = helper.getLevel();
+		var t = io.github.bubba8587.bubbas_reworked_mobs.spider.SpiderTerritories.of(level, giant.getUUID());
+		helper.assertTrue(t != null, "the giant claimed no territory");
+		List<SpunWeb> placed = new java.util.ArrayList<>();
+		int need = SpiderTuning.TERRITORY_WEBS - t.webs().size();
+		for (int x = 1; x < 20 && placed.size() < need; x += 6) {
+			for (int z = 1; z < 20 && placed.size() < need; z += 6) {
+				Vec3 at = helper.absoluteVec(new Vec3(x + 0.5, 30.0, z + 0.5));
+				if (!t.contains(BlockPos.containing(at))) {
+					continue;
+				}
+				SpunWeb web = Spiders.SPUN_WEB.create(level, EntitySpawnReason.COMMAND);
+				web.setPos(at.x, at.y, at.z);
+				web.setStrands(List.of(new SpunWeb.Strand(new Vec3(-1.5, 0, 0), new Vec3(1.5, 0, 0)), new SpunWeb.Strand(new Vec3(0, 0, -1.5), new Vec3(0, 0, 1.5))));
+				level.addFreshEntity(web);
+				io.github.bubba8587.bubbas_reworked_mobs.spider.SpiderTerritories.addWeb(level, t, web);
+				placed.add(web);
+			}
+		}
+		helper.assertTrue(t.webs().size() == SpiderTuning.TERRITORY_WEBS, "territory webs " + t.webs().size());
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> {
+			placed.forEach(SpunWeb::discard);
+			io.github.bubba8587.bubbas_reworked_mobs.spider.SpiderTerritories.release(level, giant.getUUID());
+		});
+	}
+
+	/** A creative player 24 blocks over the field's middle: in range to keep vanilla's idle timer at 0, never a target. */
+	static void onlooker(GameTestHelper helper) {
+		ServerPlayer player = TestPlayers.connected(helper, net.minecraft.world.level.GameType.CREATIVE);
+		Vec3 at = helper.absoluteVec(new Vec3(10.0, 25.0, 10.0));
+		player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		player.getAbilities().flying = true;
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+	}
+
+	/** A giant at {@code start} with a web it spun between the two trees and a full territory, so it wanders round that web. */
+	static GiantSpider giantAtItsWeb(GameTestHelper helper, Vec3 start) {
+		ServerLevel level = helper.getLevel();
+		GiantSpider giant = Spiders.GIANT_SPIDER.create(level, EntitySpawnReason.COMMAND);
+		giant.snapTo(start.x, start.y, start.z, 0.0F, 0.0F);
+		giant.setPersistenceRequired();
+		level.addFreshEntity(giant);
+		helper.assertTrue(giant.spin(level) > 0, "no web between the trees");
+		fillTerritory(helper, giant);
+		return giant;
+	}
+
+	/** Body turning per block moved, sampled once a tick; a flip is a turn of over 45 degrees in one tick. */
+	static final class TurnMeter {
+		private final net.minecraft.world.entity.Mob mob;
+		private float lastYaw;
+		private Vec3 last;
+		double moved;
+		double turned;
+		double turnedStill;
+		int flips;
+		int ticks;
+		private final java.util.Map<BlockPos, Integer> flipsAt = new java.util.HashMap<>();
+		private final Vec3 origin;
+
+		/** Meters {@code mob}; flip spots are kept in the test's coordinates. */
+		TurnMeter(GameTestHelper helper, net.minecraft.world.entity.Mob mob) {
+			this.mob = mob;
+			this.origin = helper.absoluteVec(Vec3.ZERO);
+			this.lastYaw = mob.yBodyRot;
+			this.last = mob.position();
+		}
+
+		void tick() {
+			float yaw = mob.yBodyRot;
+			double turn = Math.abs(net.minecraft.util.Mth.wrapDegrees(yaw - lastYaw));
+			Vec3 at = mob.position();
+			double step = Math.hypot(at.x - last.x, at.z - last.z);
+			moved += step;
+			turned += turn;
+			if (step < 0.03) {
+				turnedStill += turn;
+			}
+			if (turn > 45.0) {
+				flips++;
+				flipsAt.merge(BlockPos.containing(at.subtract(origin)), 1, Integer::sum);
+			}
+			ticks++;
+			lastYaw = yaw;
+			last = at;
+		}
+
+		double perBlock() {
+			return turned / Math.max(1.0, moved);
+		}
+
+		/** Turning while it walks, per block: turns standing still (vanilla's idle look-around) left out. */
+		double walkingPerBlock() {
+			return (turned - turnedStill) / Math.max(1.0, moved);
+		}
+
+		/** The blocks where it flipped most, with counts. */
+		String flipSpots(int n) {
+			return String.join(", ", flipsAt.entrySet().stream().sorted(java.util.Map.Entry.<BlockPos, Integer>comparingByValue().reversed()).limit(n)
+					.map(e -> e.getKey().toShortString() + " x" + e.getValue()).toList());
+		}
+	}
+
 	/** A giant is vanilla-scaled larger, and spins a web of strands between two trunks. */
 	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM)
 	public void giantIsLargeAndSpinsBetweenTrees(GameTestHelper helper) {
@@ -79,6 +230,7 @@ public class GiantSpiderGameTest {
 	/** Stranded on a canopy (leaves 10 up on a lone trunk, no web to be had), it heads down off it (Stormie's may stop it partway down the trunk; that's fine). */
 	@GameTest(environment = SpiderGameTest.ENV, structure = "bubbas_reworked_mobs-test:hearing_field", maxTicks = 600)
 	public void strandedInTheCanopyComesDown(GameTestHelper helper) {
+		fillGapUnder(helper, 24, 16);
 		for (int y = 1; y < 10; y++) {
 			helper.setBlock(new BlockPos(12, y, 8), Blocks.SPRUCE_LOG);
 		}
@@ -263,6 +415,7 @@ public class GiantSpiderGameTest {
 	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM, maxTicks = 1200)
 	public void leavesItsPerchAndComesBackToFeed(GameTestHelper helper) {
 		trunks(helper);
+		fillGapUnder(helper, 9, 9);
 		ServerLevel level = helper.getLevel();
 		GiantSpider giant = giant(helper, 4.5, 2.5);
 		Pig pig = pig(helper, 4.5, 3.5);
@@ -285,5 +438,211 @@ public class GiantSpiderGameTest {
 			helper.assertTrue(giant.task() == GiantSpider.Task.FEED, "task " + giant.task());
 			helper.assertTrue(pig.getLastHurtByMob() == giant, "not bitten yet");
 		});
+	}
+
+	/**
+	 * Walled off from its perch while it prowls (a glass cell across the room, roofed: spiders climb walls), it tries the
+	 * walk back a few times and gives up within its tries, staying in the cell (it never climbs through blocks); after its
+	 * last try in a row it gives the cocoon up and roams.
+	 */
+	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM, maxTicks = 1400)
+	public void walledOffFromItsPerchGivesUp(GameTestHelper helper) {
+		trunks(helper);
+		fillGapUnder(helper, 9, 9);
+		ServerLevel level = helper.getLevel();
+		GiantSpider giant = giant(helper, 4.5, 2.5);
+		Pig pig = pig(helper, 4.5, 3.5);
+		helper.assertTrue(giant.snatch(level, pig), "no snatch");
+		long[] at = new long[1];
+		Vec3[] cell = new Vec3[1];
+		int giveUp = SpiderTuning.GIANT_BEAT + SpiderTuning.PERCH_TRIES * (SpiderTuning.PERCH_PAUSE_TICKS + 40) + 40;
+		helper.onEachTick(() -> {
+			if (cell[0] != null && giant.task() == GiantSpider.Task.PROWL && helper.getTick() > at[0] + 1) {
+				helper.assertTrue(Math.hypot(giant.getX() - cell[0].x, giant.getZ() - cell[0].z) < 0.6 && Math.abs(giant.getY() - cell[0].y) < 1.5,
+						"left its cell: " + helper.relativeVec(giant.position()));
+			}
+		});
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(giant.task() == GiantSpider.Task.WAIT, "cocoons the pig: " + giant.mind()))
+				.thenExecute(giant::endWait)
+				.thenWaitUntil(() -> helper.assertTrue(giant.task() == GiantSpider.Task.PROWL && giant.onGround(), "comes down to prowl: " + giant.mind()))
+				.thenExecute(() -> {
+					BlockPos c = new BlockPos(3, 1, 7);
+					for (int dx = -1; dx <= 1; dx++) {
+						for (int dz = -1; dz <= 1; dz++) {
+							for (int dy = 0; dy <= 2; dy++) {
+								if (dx != 0 || dz != 0 || dy == 2) {
+									helper.setBlock(c.offset(dx, dy, dz), Blocks.GLASS);
+								}
+							}
+						}
+					}
+					BlockPos abs = helper.absolutePos(c);
+					giant.snapTo(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5, giant.getYRot(), 0.0F);
+					cell[0] = Vec3.atBottomCenterOf(abs);
+					giant.endWait();
+					at[0] = helper.getTick();
+				})
+				.thenWaitUntil(() -> helper.assertTrue(giant.task() == GiantSpider.Task.PROWL, "gives up walking back: " + giant.mind()))
+				.thenExecute(() -> {
+					long took = helper.getTick() - at[0];
+					helper.assertTrue(took <= giveUp, "gives up within " + giveUp + " ticks, took " + took + ": " + giant.mind());
+					helper.assertTrue(giant.mind().history().getLast().reason().contains("reach"), "gave up for the wrong reason: " + giant.mind());
+				})
+				.thenExecute(giant::endWait)
+				.thenWaitUntil(() -> helper.assertTrue(giant.task() == GiantSpider.Task.PROWL && helper.getTick() > at[0] + giveUp, "gives up again: " + giant.mind()))
+				.thenExecute(giant::endWait)
+				.thenWaitUntil(() -> helper.assertTrue(giant.task() == GiantSpider.Task.ROAM, "after its last try it gives the cocoon up: " + giant.mind()))
+				.thenExecute(() -> helper.assertTrue(pig.getVehicle() instanceof io.github.bubba8587.bubbas_reworked_mobs.spider.SilkCocoon, "the cocoon stays"))
+				.thenSucceed();
+	}
+
+	/**
+	 * At the owner's playtest spot (a low web between a short and a tall tree), a giant wanders round its web for a minute
+	 * turning about as much per block walking as a vanilla spider (MobsReports.giantTurning prints the numbers) and never
+	 * spins on the spot.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:spiders_night", structure = "bubbas_reworked_mobs-test:territory_field", maxTicks = 1300)
+	public void wandersAtItsWebWithoutSpinning(GameTestHelper helper) {
+		shortAndTallTree(helper);
+		onlooker(helper);
+		GiantSpider giant = giantAtItsWeb(helper, helper.absoluteVec(new Vec3(9.5, 1.0, 7.5)));
+		TurnMeter meter = new TurnMeter(helper, giant);
+		helper.onEachTick(meter::tick);
+		helper.runAtTickTime(1200, () -> {
+			helper.assertTrue(meter.moved > 20.0, "it barely wandered: " + Report.num(meter.moved) + " blocks");
+			helper.assertTrue(meter.walkingPerBlock() < WANDER_TURN_LIMIT, "turned " + Report.num(meter.walkingPerBlock()) + " degrees a block walking (vanilla spider about 40)");
+			helper.assertTrue(meter.flips <= WANDER_FLIP_LIMIT, meter.flips + " flips, at " + meter.flipSpots(3));
+			helper.succeed();
+		});
+	}
+
+	/** Turning per block walking, and flips a minute, allowed. */
+	private static final double WANDER_TURN_LIMIT = 150.0;
+	private static final int WANDER_FLIP_LIMIT = 10;
+
+	/** By day a giant climbs up to its home web and rests at the hub; at nightfall it comes down. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:spiders_noon", structure = "bubbas_reworked_mobs-test:territory_field", maxTicks = 1200)
+	public void restsInItsWebByDay(GameTestHelper helper) {
+		shortAndTallTree(helper);
+		GiantSpider giant = giantAtItsWeb(helper, helper.absoluteVec(new Vec3(9.5, 1.0, 7.5)));
+		SpunWeb home = giant.restWeb();
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(io.github.bubba8587.bubbas_reworked_mobs.spider.WebSettleGoal.resting(giant)
+						&& Math.hypot(giant.getX() - home.getX(), giant.getZ() - home.getZ()) < 2.0 && Math.abs(giant.getY() + giant.getBbHeight() * 0.5 - home.getY()) < 1.0,
+						"by day it rests at its web's hub: " + io.github.bubba8587.shared.test.MobTrace.minds(giant)))
+				.thenIdle(100)
+				.thenExecute(() -> {
+					helper.assertTrue(io.github.bubba8587.bubbas_reworked_mobs.spider.WebSettleGoal.resting(giant), "it stays up by day");
+					CreeperGameTest.forceNight(helper);
+				})
+				.thenWaitUntil(() -> helper.assertTrue(!io.github.bubba8587.bubbas_reworked_mobs.spider.WebSettleGoal.resting(giant)
+						&& giant.getY() < helper.absoluteVec(Vec3.ZERO).y + 2.5, "at nightfall it comes down: " + io.github.bubba8587.shared.test.MobTrace.minds(giant)))
+				.thenSucceed();
+	}
+
+	/** Hits while it hauls loosen its grip; at 0 it drops the animal and roams again. */
+	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM, maxTicks = 300)
+	public void aBrokenGripDropsTheAnimal(GameTestHelper helper) {
+		trunks(helper);
+		ServerLevel level = helper.getLevel();
+		GiantSpider giant = giant(helper, 4.5, 2.5);
+		giant.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500.0);
+		giant.setHealth(500.0F);
+		Pig pig = pig(helper, 4.5, 3.5);
+		helper.assertTrue(giant.snatch(level, pig), "no snatch");
+		ServerPlayer player = TestPlayers.survivalAt(helper, 4.5, 6.5);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+		int[] hits = {0};
+		helper.onEachTick(() -> {
+			if (helper.getTick() % 22 == 0 && pig.getVehicle() == giant) {
+				giant.hurtServer(level, level.damageSources().playerAttack(player), 9.0F);
+				hits[0]++;
+			}
+		});
+		helper.succeedWhen(() -> {
+			helper.assertTrue(pig.getVehicle() == null && pig.isAlive(), "the pig is still held after " + hits[0] + " hits");
+			helper.assertTrue(giant.task() == GiantSpider.Task.ROAM, "it should roam again: " + giant.mind());
+			helper.assertTrue(hits[0] >= 3, "let go too easily: " + hits[0] + " hits");
+		});
+	}
+
+	/** Without a territory a giant spins no web where AREA_WEB_CAP webs already stand within AREA_RADIUS; with one fewer it does. */
+	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM)
+	public void spinningStopsAtTheAreaCap(GameTestHelper helper) {
+		trunks(helper);
+		ServerLevel level = helper.getLevel();
+		GiantSpider giant = giant(helper, 4.5, 2.5);
+		List<SpunWeb> webs = new java.util.ArrayList<>();
+		for (int i = 0; i < SpiderTuning.AREA_WEB_CAP; i++) {
+			SpunWeb web = Spiders.SPUN_WEB.create(level, EntitySpawnReason.COMMAND);
+			Vec3 at = helper.absoluteVec(new Vec3(1.5 + i * 1.5, 14.0, 7.5));
+			web.setPos(at.x, at.y, at.z);
+			web.setStrands(List.of(new SpunWeb.Strand(new Vec3(-1.5, 0, 0), new Vec3(1.5, 0, 0))));
+			level.addFreshEntity(web);
+			webs.add(web);
+		}
+		helper.assertValueEqual(spinFree(giant, level), 0, "strands spun at the cap");
+		webs.getFirst().discard();
+		helper.assertTrue(spinFree(giant, level) > 0, "one under the cap, it should spin");
+		helper.succeed();
+	}
+
+	/** A fire under a web burns it away. */
+	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM, maxTicks = 100)
+	public void fireBurnsAWeb(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		SpunWeb web = Spiders.SPUN_WEB.create(level, EntitySpawnReason.COMMAND);
+		Vec3 hub = helper.absoluteVec(new Vec3(4.5, 3.5, 4.5));
+		web.setPos(hub.x, hub.y, hub.z);
+		web.setStrands(List.of(new SpunWeb.Strand(new Vec3(-3, 0, 0), new Vec3(3, 0, 0)), new SpunWeb.Strand(new Vec3(0, 0, -3), new Vec3(0, 0, 3))));
+		level.addFreshEntity(web);
+		helper.setBlock(new BlockPos(4, 1, 4), Blocks.NETHERRACK);
+		helper.setBlock(new BlockPos(4, 2, 4), Blocks.FIRE);
+		helper.succeedWhen(() -> helper.assertTrue(web.isRemoved(), "the web didn't burn"));
+	}
+
+	/** A web spun five in-game days ago is ragged (torn to WEB_AGE_TEAR_MAX); a fresh one isn't. */
+	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM, maxTicks = 80)
+	public void websTearWithAge(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		SpunWeb fresh = Spiders.SPUN_WEB.create(level, EntitySpawnReason.COMMAND);
+		Vec3 hub = helper.absoluteVec(new Vec3(4.5, 8.0, 4.5));
+		fresh.setPos(hub.x, hub.y, hub.z);
+		fresh.setStrands(List.of(new SpunWeb.Strand(new Vec3(-3, 0, 0), new Vec3(3, 0, 0)), new SpunWeb.Strand(new Vec3(0, 0, -3), new Vec3(0, 0, 3))));
+		var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(net.minecraft.util.ProblemReporter.DISCARDING);
+		fresh.saveWithoutId(output);
+		net.minecraft.nbt.CompoundTag tag = output.buildResult();
+		tag.putLong("Born", level.getGameTime() - SpiderTuning.WEB_AGE_TICKS_TO_TATTERS);
+		SpunWeb old = Spiders.SPUN_WEB.create(level, EntitySpawnReason.LOAD);
+		old.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), tag));
+		old.setUUID(java.util.UUID.randomUUID());
+		level.addFreshEntity(old);
+		level.addFreshEntity(fresh);
+		helper.runAtTickTime(60, () -> {
+			helper.assertTrue(old.tear() >= SpiderTuning.WEB_AGE_TEAR_MAX - 0.02F, "a five-day-old web is only torn " + old.tear());
+			helper.assertTrue(fresh.tear() < 0.05F, "a fresh web is torn " + fresh.tear());
+			helper.succeed();
+		});
+	}
+
+	/** Giant spiders are in the monster spawns of old-growth pine and spruce taiga and jungle, and of no other biome tried. */
+	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM, maxTicks = 5)
+	public void giantsSpawnOnlyInTheirForests(GameTestHelper helper) {
+		var biomes = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
+		java.util.function.Predicate<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>> spawns = key -> biomes.getValueOrThrow(key)
+				.getAttributes().applyModifier(net.minecraft.world.attribute.EnvironmentAttributes.NATURAL_MOB_SPAWNS, net.minecraft.world.level.biome.MobSpawnSettings.EMPTY)
+				.getMobsInCategory(net.minecraft.world.entity.MobCategory.MONSTER).unwrap().stream()
+				.anyMatch(w -> w.value().type() == Spiders.GIANT_SPIDER);
+		for (var key : List.of(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_PINE_TAIGA, net.minecraft.world.level.biome.Biomes.OLD_GROWTH_SPRUCE_TAIGA,
+				net.minecraft.world.level.biome.Biomes.JUNGLE)) {
+			helper.assertTrue(spawns.test(key), "no giants in " + key.identifier());
+		}
+		for (var key : List.of(net.minecraft.world.level.biome.Biomes.PLAINS, net.minecraft.world.level.biome.Biomes.FOREST, net.minecraft.world.level.biome.Biomes.TAIGA,
+				net.minecraft.world.level.biome.Biomes.DARK_FOREST, net.minecraft.world.level.biome.Biomes.BIRCH_FOREST, net.minecraft.world.level.biome.Biomes.DESERT,
+				net.minecraft.world.level.biome.Biomes.SWAMP, net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA)) {
+			helper.assertTrue(!spawns.test(key), "giants in " + key.identifier());
+		}
+		helper.succeed();
 	}
 }

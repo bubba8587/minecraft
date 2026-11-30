@@ -14,7 +14,7 @@ Part of the [Reworked Mobs: spiders spec](README.md).
 ## Cocoons, giant perch pose, two cocoon shapes (spiders branch)
 
 - **Cocoons (owner).** New entity `silk_cocoon`. A nest spider that reels its victim up, and a giant that hauls a catch to its perch, wraps it instead of biting it to death.
-  - The victim rides the cocoon and can't move or sneak off. It shows the hint "Cocooned!".
+  - The victim rides the cocoon and can't move or sneak off. It shows the hint "Cocooned!". A player who goes creative or spectator drops out at once (vanilla's combat rules, `TargetingConditions.forCombat()`).
   - Wrapping poisons the victim. Vanilla Poison never takes the last half heart.
   - The spider backs off and waits 600 ticks, then comes back and bites: 3 damage every 40 ticks. Those bites can kill.
     - The nest spider waits upside down on the ceiling, then hangs head down to feed.

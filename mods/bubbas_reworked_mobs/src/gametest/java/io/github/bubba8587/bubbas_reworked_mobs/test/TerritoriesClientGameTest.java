@@ -26,7 +26,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 /**
  * A giant's territory by eye (specs/spiders/territories.md "Territories"; client part {@code territories}): a spruce grove where a
  * giant has spun its home web and subsidiary webs, and a vanilla spider that settled at a subsidiary web resting up in
- * it. Shots: territory-overview, territory-home-web, territory-spider-resting (close, from below, 32x).
+ * it; then the giant resting in its home web by day. Shots: territory-overview, territory-home-web, territory-spider-resting (close, from below,
+ * 32x), territory-giant-resting (close, from below).
  */
 @SuppressWarnings("UnstableApiUsage")
 public class TerritoriesClientGameTest implements FabricClientGameTest {
@@ -134,6 +135,27 @@ public class TerritoriesClientGameTest implements FabricClientGameTest {
 			view(context, server, sub, 5.0, -0.5, true);
 			context.takeScreenshot("territory-spider-resting-32x");
 			setPack(context, false);
+			// --- by day the giant climbs up to its home web and rests at the hub -------------------------------
+			onServer(server, level -> {
+				level.getEntitiesOfClass(GiantSpider.class, new net.minecraft.world.phys.AABB(home, home).inflate(20.0)).forEach(g -> g.setNoAi(false));
+				return null;
+			});
+			boolean giantResting = false;
+			for (int i = 0; i < 2400 && !giantResting; i++) {
+				context.waitTick();
+				if (i % 10 == 0) {
+					giantResting = onServer(server, level -> !level.getEntitiesOfClass(GiantSpider.class, new net.minecraft.world.phys.AABB(home, home).inflate(20.0),
+							g -> WebSettleGoal.resting(g) && g.position().y > y + 2.0).isEmpty());
+				}
+			}
+			if (!giantResting) {
+				throw new AssertionError("the giant never rested in its web by day");
+			}
+			context.waitTicks(40);
+			view(context, server, home, 7.0, -1.0, true);
+			context.takeScreenshot("territory-giant-resting");
+			tp(context, server, home.x + 2.0, y + 1.0, home.z - 2.0, 45.0F, -55.0F);
+			context.takeScreenshot("territory-giant-resting-from-below");
 			hud(context, true);
 		}
 	}

@@ -38,7 +38,8 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
 - **(builder) A nest has an invisible "brain" entity** (`spider_nest`) at its middle. It watches the floor under it (one entity box query every 4 ticks), picks which sleeper drops, and refills. Nothing is drawn for it, and it can't be hit.
 - **(builder) Trigger area and which sleeper drops:** the closest one above the player, horizontally.
 - **(builder) Grip and escape rules** are copied from the drowned (start 50, rises, hits loosen it), with spider numbers: slower rise, bites instead of air loss, hits count for less (x0.45). Riptide isn't a way out (no water).
-- **(builder) After any let-go, a miss or a lost victim** the spider turns into a vanilla spider, persistent (it doesn't despawn), and targets the player it held.
+- **(builder) After any let-go, a miss or a lost victim** the spider hangs on its thread a second, then turns into a vanilla spider, persistent (it doesn't despawn), and targets the player it held.
+- **(builder) A short hiss before the drop:** a sleeper set off by its nest hangs still for a quarter second (5 ticks), hissing, before it lets go.
 - **(builder) Nest spiders drop vanilla spider loot.**
 - **(builder) The victim hangs below the spider,** head just under it.
 - **(builder) A sleeper saved mid-drop or mid-hold** goes back to sleep where its thread is tied, and the victim is not kept.
@@ -47,7 +48,7 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
 
 ### How it's built
 
-- `spider/NestSpider` (extends vanilla `Spider`, implements `grip/Gripper`): phases SLEEPING, DROPPING, DANGLING, REELING and HOLDING, synced to the client with the thread's anchor. It moves itself during the drop and reel (no AI means no physics of its own).
+- `spider/NestSpider` (extends vanilla `Spider`, implements `grip/Gripper`): its mind ([below](#the-nest-spiders-mind)) is synced to the client with the thread's anchor. It moves itself during the drop and reel (no AI means no physics of its own).
 - `spider/SpiderNest`: the brain entity.
 - `spider/SpiderNestFeature`: worldgen; it searches columns top-down for a ceiling with a long drop under it.
 - `grip/Gripper`: a marker interface, so the shared grip mixins apply to spiders as well as drowned: `PlayerGripMixin`, `ProjectileUtilGripMixin`, `HeldVictimPoseMixin` and `GrabbedHintMixin`. These four drowned-era mixins check `Drowned || Gripper`.
@@ -60,6 +61,8 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
 - Milestone (`SpiderGameTest`):
   - `aMissTurnsItIntoAVanillaSpider` (hangs on its thread first, then becomes a vanilla spider with AI).
   - `hitsBreakTheGrip` (four iron axe hits free you; it turns vanilla).
+  - `heldPlayerGoingCreativeIsLetGo` (held on the thread, a player who goes creative is let go within a second; the spider dangles).
+  - `cocoonedPlayerGoingCreativeIsLetOut` (a cocooned player who goes creative drops out within a second).
   - `nestsGenerateAtTheTopOfTallRooms` (cobwebs, one brain and at least 2 sleepers in a 14-high room; none under a 5-high ceiling).
 - Client part `spiders`: spider-nest, spider-nest-close, spider-drop, spider-dangle, spider-latch, spider-held, spider-held-below. Checked by eye:
   - Sleepers hang upside down in the cobwebs.
@@ -70,3 +73,34 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
   - Refill adds a sleeper only with no player near, up to the cap.
   - A mined-out nest's brain goes away.
   - A shot sleeper drops on its shooter.
+
+## The nest spider's mind
+
+`NestSpider.Phase` on `Phases` (`nest spider`), ticked in `NestSpider.tick`. The rules: [mob behaviour](../mob-behavior.md). Numbers in `SpiderTuning`.
+
+### Player-action table
+
+| State | Walks away 40 blocks | Stands still 60 s nearby | Sneaks / stays out of sight | Hides behind a wall | Hits it (melee) | Shoots it | Dies or logs out | Goes creative or spectator | Leashes, boats or pushes it into water | Walls off its target | A second player arrives | Day/night turns | Walks under the nest |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **SLEEPING** (in the nest) | Sleeps | Sleeps (unless right under it) | Sleeps (the nest feels feet, not sight) | Sleeps | Drops on the attacker (DROPPING) | Drops on the shooter | Sleeps | Sleeps; creative and spectator players don't set it off | - (asleep in the ceiling) | - | Sleeps | Underground: no change | The closest sleeper above them drops (DROPPING) |
+| **DROPPING** (a 5-tick hiss, then the fall, at most 6 s) | It falls straight down: a miss (DANGLING) | Lands on them: a bite, and it latches on (REELING) | As walks away | As walks away | Falls on | Falls on | A miss (DANGLING) | Can't latch on: DANGLING | - | Lands on the wall's top or misses (DANGLING) | Latches onto whoever it lands on | No change | - |
+| **REELING** (up the thread with a victim, at most 30 s) | - (held) | - (held) | - | - | Grip loosens (anyone's hit, x0.45 a drowned's); at 0 it lets go with a push (DANGLING) | As melee | Victim gone: DANGLING | Let go at once (DANGLING) | - | - | Their hits loosen the grip too | No change | - |
+| **DANGLING** (on its thread, 1 s) | Hangs, then the thread snaps: a vanilla spider | As walks away | As walks away | As walks away | As walks away | As walks away | As walks away | As walks away | - | - | As walks away | No change | - |
+| **WAITING** (by its cocoon, 30 s) and **FEEDING** (biting it, at most 60 s) | Waits or feeds | Waits or feeds | Waits or feeds | Waits or feeds | Drops (DANGLING) and fights: a vanilla spider on the attacker | As melee | The cocoon's victim gone: with a player within 8, DANGLING; else back to sleep | The cocoon lets a creative player out; then as cut free | - | - | Waits or feeds | No change | Waits or feeds |
+
+When the thread snaps the spider turns into a vanilla spider (persistent, no fall damage from the thread), which targets the player it held or the one who disturbed it, if that player is still a fair target.
+
+### States (the `Phases` builder in words)
+
+- **SLEEPING:** open-ended (asleep: no AI, no gravity, held at its anchor). Its `SpiderNest` drops it on a survival player under the nest (`EntitySelector.NO_CREATIVE_OR_SPECTATOR`); a hit drops it on the attacker. Entering it lets go of anything held and hangs it back at its anchor.
+- **DROPPING:** limit `DROP_TICKS` (120) → DANGLING. Beat `DROP_BEAT` (5): it hangs still, hissing, then lets go. Falls `DROP_SPEED` (0.9) a tick with collision; latches onto a player or animal it lands on if they're grabbable (`TargetingConditions.forCombat()` without sight, visible, not riding or ridden); just above the floor or level with its target: DANGLING.
+- **REELING:** limit `REEL_TICKS` (600) → DANGLING. Each tick: the victim still rides it and is still holdable by the same combat test (a player who goes creative or spectator is let go); the grip tightens and it bites; at its anchor it cocoons the victim: WAITING.
+- **DANGLING:** limit `MISS_DANGLE_TICKS + DANGLE_GRACE_TICKS` (60) → SLEEPING. Entering it lets go of a victim (pushed off after a broken grip). After `MISS_DANGLE_TICKS` (20) the thread snaps and it is a vanilla spider; the limit only catches a spider that can't be converted.
+- **WAITING:** planned `COCOON_WAIT_TICKS` (600) → FEEDING.
+- **FEEDING:** limit `NEST_FEED_TICKS` (1200) → SLEEPING. A 3-damage bite every 40 ticks. Hit while waiting or feeding → DANGLING.
+- Saved mid-drop or mid-hold, it loads asleep at its anchor; the victim isn't kept.
+
+### Not vanilla, and why
+
+- **Moved by hand:** a spider on a thread has no vanilla movement (no AI while it's ours), so its drop, reel, dangle and hang are position writes; its facing is set once when it's hung and never turns.
+- **Who it can hold:** players and animals by vanilla's combat rules (`TargetingConditions.forCombat()`), not a hand-rolled creative check.
