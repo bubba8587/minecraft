@@ -139,7 +139,7 @@ side: client and server
 
 - Spiders climb walls and ceilings.
 - Cobweb nests cling to the ceilings of tall cave rooms. When a player walks underneath, a spider drops on a thread; if it lands on the player, it reels them up and cocoons them.
-- Giant spiders roam old-growth taiga, webbing the trees and snatching livestock into their own webs.
+- Giant spiders roam old-growth taiga and jungles, webbing the trees and snatching livestock into their own webs.
 
 ## Monster camps
 
@@ -197,7 +197,7 @@ side: client and server
 - Soulfire hurts the living more than ordinary fire (undead take the normal amount), gets partly through Fire Resistance, and can't be stopped by a Totem of Undying.
 - Soulguard (a potion, a treasure enchantment found in Nether chests, and a gem with Bubba's Infused Gems) protects fully.
 - Soulfire Blazes drop Soul Blaze Rods, which make Soul Blaze Powder, Soul Fire Charges and the Potion of Soulguard.
-- An Eye of the Soul, crafted from Soul Blaze Powder and an ender pearl, lets the player pass through blocks for 5 seconds, blinded and soul-burning unless they have Soulguard.
+- An Eye of the Soul, crafted from Soul Blaze Powder and an ender pearl, lets the player pass through blocks for 10 seconds, blinded and soul-burning unless they have Soulguard.
 
 ## Monster spawning
 

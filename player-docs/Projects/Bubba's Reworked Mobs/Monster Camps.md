@@ -165,7 +165,7 @@ A camp has a chest by the fire and one in every underground room, and sometimes 
 - There are roughly three camps in every 1000 by 1000 blocks. A skeleton or zombie camp is usually a few hundred blocks away.
 - Husk, stray and bogged camps are only found in their own biomes, and piglin outposts only in the Nether.
 - Cartographers sell a Monster Camp Explorer Map (see [[Explorer Maps]]).
-- The leader of a camp's patrol always drops a map to its camp (see [[Camp Patrols]]).
+- The leader of a camp's patrol sometimes (1 in 4) drops a map to its camp (see [[Camp Patrols]]).
 - Operators can find and build camps with `/bubbas_reworked_mobs camp` (see [[Reworked Mobs Commands]]).
 
 ## See also

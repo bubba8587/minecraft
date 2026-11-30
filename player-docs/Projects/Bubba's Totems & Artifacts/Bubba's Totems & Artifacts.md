@@ -21,7 +21,7 @@ side: client and server
 
 **Bubba's Totems & Artifacts** is a Fabric mod that adds **artifacts**: found items that do things potions and enchantments do not.
 
-- Includes the Grave Talisman, the Totem of Warding and nine more totems.
+- Includes the Grave Talisman, the Totem of Warding and ten more totems.
 - Found totems can be set down as statues that give a small version of their effect.
 - Item icons and statues use placeholder art in this early test version. The statues are small, chunky figures, each in its own totem's look.
 

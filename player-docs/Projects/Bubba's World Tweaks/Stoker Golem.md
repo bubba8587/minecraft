@@ -31,7 +31,7 @@ A **Stoker Golem** is a walking blackstone furnace that keeps the furnaces, smok
 
 ## Behavior
 
-- It works every furnace, smoker and blast furnace within about 32 blocks across (8 up and down), using the chests near it: chests, trapped chests and copper chests (not barrels).
+- It works every furnace, smoker and blast furnace within 32 blocks of it (8 up and down), using the chests near it: chests, trapped chests and copper chests (not barrels).
 - **Cooking:** everything cookable in those chests gets cooked.
   - Food goes to a smoker and ores and armour to a blast furnace when one is free, otherwise to a plain furnace.
   - Cooked items that can be cooked again are cooked again (cobblestone, then stone, then smooth stone). An item whose cooking leads back to itself is left alone.

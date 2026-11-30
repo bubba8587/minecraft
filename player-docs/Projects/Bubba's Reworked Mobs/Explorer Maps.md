@@ -8,8 +8,8 @@
 
 | Map | Villager level | Cost | Marks |
 |---|---|---|---|
-| Graveyard Explorer Map | Journeyman | 8 emeralds | the nearest [[Crypt Yards|crypt yard]] (red X) |
-| Monster Camp Explorer Map | Journeyman | 8 emeralds | the nearest [[Monster Camps|monster camp]] (white X) |
+| Graveyard Explorer Map | Apprentice | 8 emeralds | the nearest [[Crypt Yards|crypt yard]] (red X) |
+| Monster Camp Explorer Map | Apprentice | 8 emeralds | the nearest [[Monster Camps|monster camp]] (white X) |
 | Fabricator Explorer Map | Expert | 20 emeralds | the nearest [[Ancient Fabricators|Ancient Fabricator]] within 3000 blocks, marked on its teleporter |
 
 - Fabricator Explorer Maps are only sold by cartographers; they are not found in chests.

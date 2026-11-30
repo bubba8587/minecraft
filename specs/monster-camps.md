@@ -408,8 +408,8 @@ All in `CampDungeonGameTest` (deep field `camp_deep_field`, 48 x 46 x 48, ground
 
 | Map | Level | Emeralds | Marks |
 |---|---|---|---|
-| Graveyard Explorer Map | journeyman (2) | 8 | the nearest crypt yard, red X |
-| Monster Camp Explorer Map | journeyman (2) | 8 | the nearest camp, white X |
+| Graveyard Explorer Map | apprentice (2) | 8 | the nearest crypt yard, red X |
+| Monster Camp Explorer Map | apprentice (2) | 8 | the nearest camp, white X |
 | Fabricator Explorer Map | expert (4) | 20 | the nearest **Ancient Fabricator** itself (its teleporter pad), within 3000 blocks |
 
 - They join vanilla's trade pools for those levels, so a cartographer offers them now and then among its usual trades.

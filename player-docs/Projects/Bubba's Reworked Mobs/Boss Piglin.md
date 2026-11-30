@@ -39,7 +39,7 @@ The **Boss Piglin** is a huge, fat piglin that sits on a throne in medium and la
 
 ### Running away
 
-- When the last of his piglins dies, he gets up, steps off the throne and runs, keeping about 10 blocks from players.
+- When the last of his piglins dies, he gets up, steps off the throne and runs, keeping about 16 blocks from players.
 - He heads for the outpost's portal room. If the portal there is lit and he reaches it, he steps through and is gone, with his loot. He doesn't come out anywhere else.
 - He is **too fat for the stair tunnel** down to the portal room. Mostly he gets stuck, gives up with an angry grunt and keeps running and hiding round the outpost, trying the portal again a while later.
 - If the portal is unlit or broken, he just runs round the outpost.

@@ -15,8 +15,8 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 | [[Bubba's Infused Gems]] | Fabric mod | Potions brewed into gems, enchanted and socketed into armor and weapons for permanent effects. |
 | [[Bubba's Reworked Beacons]] | Fabric mod | Beacons with one item slot instead of fixed powers, and paired beacons that work underground. |
 | [[Bubba's Totems & Artifacts]] | Fabric mod | Found artifacts: the Grave Talisman and eleven totems, many of which also work in a beacon or as a statue, and relic maps that lead to buried vaults. |
-| [[Bubba's Reworked Mining]] | Fabric mod | A steep tool curve from slow bare tools to an enchanted machine, rare finds in stone, True Unbreaking, and quartz gear for the Nether. |
-| [[Bubba's World Tweaks]] | Fabric mod | Small touches to the world: bubbling lava, lava geysers, geyser updrafts to ride, the Parasitic enchantment and deep-sea fortresses. |
+| [[Bubba's Reworked Mining]] | Fabric mod | A tool curve from slow bare tools to an enchanted machine, rare finds in stone, True Unbreaking, and quartz gear for the Nether. |
+| [[Bubba's World Tweaks]] | Fabric mod | Small touches to the world: bubbling lava, lava geysers, geyser updrafts to ride, the Parasitic enchantment, deep-sea fortresses and three golems to build. |
 
 - Each project has a folder in `Projects/`: an overview page named after the project, plus a page per topic.
 
@@ -28,7 +28,9 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 - Reworked [[Creepers]] that watch and startle, shore-lurking [[Drowned]] that drag players under, and lurking [[Bogged]].
 - Cave-nesting [[Spiders]] with giants, webs and cocoons; caretaker [[Endermen]] that build cairns and [[Trading at Cairns|trade]] at them; [[Placing Items Anywhere|lay any item on the ground]] with sneak + middle click.
 - A drowned [[Shipwreck Crew]], [[Will-o'-Wisps]] that lead to unfound graveyards, [[Explorer Maps]] from cartographers, and [[Noble Finery]] with Infused Gems.
-- [[Ancient Fabricators]], mob machines beside every ancient city. Commands: [[Reworked Mobs Commands]].
+- [[Ancient Fabricators]], mob machines beside every ancient city, and [[Camp Patrols]] sent out by armed camps.
+- In the Nether: the [[Wither Captain]] and its [[Soulfire Blaze|Soulfire Blazes]], the [[Boss Piglin]] in piglin outposts, [[Soulfire]] and [[Soulguard]], [[Soul Blaze Items]] and the [[Eye of the Soul]].
+- Commands: [[Reworked Mobs Commands]].
 
 **[[Bubba's Totems & Artifacts]]**
 - The [[Grave Talisman]] glows near undead; the [[Totem of Warding]] keeps monsters away.
@@ -45,12 +47,13 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 - A [[Beacon]] holds one item that decides its effect; upside-down beacons pair up to work underground.
 
 **[[Bubba's Reworked Mining]]**
-- A steep [[Mining Curve]] from slow bare tools to an enchanted machine, [[Rare Finds]] in plain stone, the [[True Unbreaking]] book, and [[Quartz Tools and Armor]] for the Nether.
+- A [[Mining Curve]] from slow bare tools to an enchanted machine, [[Rare Finds]] in plain stone, the [[True Unbreaking]] book, and [[Quartz Tools and Armor]] for the Nether.
 
 **[[Bubba's World Tweaks]]**
 - [[Lava Bubbles and Geysers]]: lava bubbles over magma and erupts in geysers of black smoke; lava and sulfur geysers lift and speed up players above them, so circling one climbs.
 - [[Parasitic]], an enchantment that mends its item with the player's health.
 - Flooded [[Deep-Sea Fortresses]] on deep-ocean floors.
+- Three golems to build: the singing [[Amethyst Golem]], the barrel-carrying [[Scuttler Golem]] and the furnace-tending [[Stoker Golem]].
 
 **[[Bubba's Extra Recipes]]**
 - A [[Recipe List]] for awkward or grindy items, as a datapack.
