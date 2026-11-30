@@ -46,7 +46,7 @@ Recipes for blocks that are otherwise scarce or non-renewable (owner's additions
 
 - **What counts as renewable** (owner, 2026-11-24): trades and barters don't count.
 - **Renewable is welcome when it takes sensible effort and inputs** (owner, 2026-11-30): a lava generator that has to be mined is fine; a loop that runs by itself on a handful of blocks (autocrafters and blast furnaces) and makes something from nothing is not. So no crafting loop may gain: every crafted stone blasts back into exactly the quartz it cost, and any change to the shard recipes keeps each loop at break-even or a loss. Quartz (and with it diorite, andesite and granite) is renewable through netherrack, which comes from World Tweaks' generator.
-- Horse armor and sponge are skipped.
+- **Left non-renewable on purpose** (owner, 2026-11-30, "closes renewability for now"): lapis, gilded blackstone, sponge, horse armor, bells, and structure loot (elytra, heart of the sea, heavy core, echo shards, loot-only discs, patterns and sherds).
 
 - `mud2clay` is generous on purpose (4 balls, a full clay block's worth): clay is already renewable in vanilla (mud dries over pointed dripstone), and sand is renewable through `blast2sand`.
 - Its sand choice is an explicit list, not `#minecraft:sand`, because that tag includes suspicious sand.
