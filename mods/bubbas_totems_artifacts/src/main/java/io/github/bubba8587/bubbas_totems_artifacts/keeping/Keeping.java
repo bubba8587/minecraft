@@ -21,18 +21,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
-/**
- * The Totem of Keeping (specs/totems-artifacts/README.md): a Totem of Undying for your things. Carried anywhere in a player's
- * inventory, it is used up when the player dies and that death goes exactly as with vanilla's keep_inventory rule
- * (B17): the whole inventory, XP and score come back on respawn, nothing drops, curse-of-vanishing items stay.
- *
- * <p>How: at the start of the player's death drops ({@code PlayerKeepingMixin}) one totem is taken out and the dead
- * player is tagged {@link #TAG} (an entity tag, so it survives logging out on the death screen); the tag stops the
- * inventory drop and the XP orbs; on respawn the inventory, XP and score are copied over as vanilla's rule does
- * ({@link ServerPlayerEvents#COPY_FROM}), then the tag is cleared and the player sees the totem animation with the
- * Totem of Keeping in it ({@link KeptPayload}). With keep_inventory on, the totem isn't used; nor after a Soulfire
- * death ({@link SoulfireDeaths}).
- */
+/** The Totem of Keeping: a death kept as under keep_inventory (specs/totems-artifacts/keeping.md). */
 public final class Keeping {
 	/** Entity tag on a dead player whose things a Totem of Keeping is holding. */
 	public static final String TAG = BubbasTotemsArtifacts.MOD_ID + ".kept";

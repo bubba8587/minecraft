@@ -13,13 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Totem of the End (specs/totems-artifacts/README.md). Held in either hand ({@link #held}), endermen treat you as one of
- * their own: eye contact doesn't anger them (mixin/EndermanKinMixin, vanilla endermen too), and with Reworked Mobs
- * breaking or fighting near a cairn doesn't turn them on you (through compat/SleeperHook). Used, it teleports you to
- * the block you aim at ({@link EndTeleport}); reusable, with the item cooldown sweep after each teleport (B19). Aiming
- * at nothing, or at a spot with nowhere safe to land, does nothing and starts no cooldown. Held in water: {@link EndWater}.
- */
+/** Totem of the End: endermen's kin while held, teleports when used (specs/totems-artifacts/end.md). */
 public class TotemOfTheEndItem extends io.github.bubba8587.bubbas_totems_artifacts.statue.StatueTotemItem {
 	public TotemOfTheEndItem(Properties properties) {
 		super(properties);

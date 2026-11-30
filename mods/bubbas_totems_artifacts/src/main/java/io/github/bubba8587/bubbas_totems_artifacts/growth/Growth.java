@@ -26,21 +26,8 @@ import net.minecraft.world.phys.AABB;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 /**
- * The Totem of Growth (working name; specs/totems-artifacts/README.md): crops, saplings and other growing plants (block tag
- * {@link #BOOSTED}, datapack-editable) get extra random ticks, vanilla's own growth step (B17), so everything about
- * growing (light, farmland, space for a tree) stays vanilla's.
- *
- * <p>Extra ticks are a multiple of vanilla's rate, which follows the random_tick_speed rule: with extra 2 every block in
- * range gets two more random ticks for each one vanilla gives it, so it grows about three times as fast. The sampling
- * is vanilla's: random positions per chunk section, skipping sections with nothing that ticks
- * ({@code LevelChunkSection.isRandomlyTicking}) and chunks vanilla isn't ticking, so the work is a few hundred block
- * lookups a tick for a held totem and bounded by {@link TotemsTuning#GROWTH_MAX_SAMPLES_PER_TICK} per area; over that, every
- * section of the area is thinned by the same fraction, so all of it grows at the same reduced rate.
- *
- * <p>Held (either hand, players and mobs alike, B18): a box {@link TotemsTuning#GROWTH_RADIUS} blocks each way, extra
- * {@link TotemsTuning#GROWTH_HELD_EXTRA}. In a beacon: the beacon's area ({@link TotemAreas.Kind#GROWTH}), extra
- * {@link TotemsTuning#GROWTH_BEACON_EXTRA_PER_LAYER} per pyramid layer, every tick while the beacon keeps it alive.
- * A plant that grows from an extra tick puffs a couple of bone-meal sparkles.
+ * The Totem of Growth: extra random ticks for growing plants, and planting dropped seeds
+ * (specs/totems-artifacts/growth.md).
  */
 public final class Growth {
 	/** What the Totem of Growth speeds up. */

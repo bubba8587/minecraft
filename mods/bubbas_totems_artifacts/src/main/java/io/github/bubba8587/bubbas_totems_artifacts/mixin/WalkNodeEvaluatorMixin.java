@@ -11,10 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Wards and pastures (Herding): monsters treat blocks inside a ward as blocked, the way every mob treats a wall, so they never path in
- * (walking, climbing, amphibious and flying evaluators all extend this one). One map check when no ward exists.
- */
+/** Monsters path round wards and pastures as round a wall (specs/totems-artifacts/warding.md). */
 @Mixin(WalkNodeEvaluator.class)
 abstract class WalkNodeEvaluatorMixin {
 	@Inject(method = "getPathTypeOfMob", at = @At("HEAD"), cancellable = true)

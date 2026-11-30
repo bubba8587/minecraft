@@ -9,11 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * A player holding a Totem of the End is one of the endermen's own: looking one in the eye doesn't count as staring
- * (vanilla's carved-pumpkin disguise check, for the hand instead of the head). Every enderman, vanilla or Reworked
- * Mobs' caretakers.
- */
+/** Holding a Totem of the End doesn't count as staring at an enderman (specs/totems-artifacts/end.md). */
 @Mixin(Enderman.class)
 public abstract class EndermanKinMixin {
 	@Inject(method = "isBeingStaredBy", at = @At("HEAD"), cancellable = true)

@@ -8,11 +8,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
-/**
- * Which totem a {@link TotemStatueBlock} shows (its {@code totem} block state property). Add a constant for each new
- * totem, plus its statue model (models/block/totem_statue_<name>.json), blockstate variants and loot entry; the
- * Grave Talisman is not a totem and has no statue (owner).
- */
+/** Which totem a {@link TotemStatueBlock} shows (specs/totems-artifacts/statues.md). */
 public enum TotemType implements StringRepresentable {
 	// Warding first: it is the default, so statues saved before the property existed load as warding statues.
 	WARDING("warding", () -> ModItems.TOTEM_OF_WARDING),

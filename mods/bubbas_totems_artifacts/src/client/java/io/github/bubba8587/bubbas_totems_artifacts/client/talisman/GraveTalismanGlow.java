@@ -16,12 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
-/**
- * The Grave Talisman's glow, worked out on the client for its own player (no packets): every few ticks, while the
- * player carries a talisman anywhere in the inventory, search for the nearest undead and keep the glow level. The item
- * model reads it through the {@code bubbas_totems_artifacts:grave_talisman_glow} numeric property (a range_dispatch in
- * assets/.../items/grave_talisman.json). Talismans held by other players, dropped or in frames stay dark.
- */
+/** The Grave Talisman's glow level for the client's own player (specs/totems-artifacts/grave-talisman.md). */
 public final class GraveTalismanGlow {
 	private static int level = GraveTalisman.OFF;
 	private static int countdown;

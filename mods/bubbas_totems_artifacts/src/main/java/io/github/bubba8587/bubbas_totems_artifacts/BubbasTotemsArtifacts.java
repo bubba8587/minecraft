@@ -39,7 +39,7 @@ public class BubbasTotemsArtifacts implements ModInitializer {
 		ModItems.initialize();
 		ModCreativeTabs.initialize();
 		Wards.initialize();
-		// The five totems of 2026-11-16 (Gathering and Fortification need no setup of their own).
+		// Totem setup (Gathering and Fortification need none).
 		Keeping.initialize();
 		Growth.initialize();
 		io.github.bubba8587.bubbas_totems_artifacts.end.EndWater.initialize();
@@ -51,8 +51,7 @@ public class BubbasTotemsArtifacts implements ModInitializer {
 		io.github.bubba8587.bubbas_totems_artifacts.statue.UndyingStatue.initialize();
 		TotemsLoot.initialize();
 		io.github.bubba8587.bubbas_totems_artifacts.relic.Relics.initialize();
-		// Reworked Mobs' cairns offer the Totem of the Beginning, and its endermen know the End's holder as kin. The Totem
-		// of the End is found only in the End (owner, 2026-11-22: no reward for completing a cairn).
+		// Cairn offering and enderman kinship, through Reworked Mobs.
 		SleeperHook.get().setUpEndermen(() -> new ItemStack(ModItems.TOTEM_OF_THE_BEGINNING), TotemOfTheEndItem::held);
 	}
 }

@@ -16,10 +16,8 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * Sleepers (dormant undead) and caretaker endermen belong to Bubba's Reworked Mobs, an optional mod (specs/totems-artifacts/README.md,
- * "Independence"). Everything here that touches them goes through this hook: with Reworked Mobs installed it calls that
- * mod's api/Sleepers ({@link ReworkedMobsSleepers}, the only class that names it, loaded only then); without it there
- * are no sleepers and every call does nothing.
+ * Everything that touches Reworked Mobs' sleepers and endermen; does nothing without it
+ * (specs/totems-artifacts/independence.md).
  */
 public interface SleeperHook {
 	/** No sleepers: Reworked Mobs isn't installed. */

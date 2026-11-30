@@ -14,9 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The Totem of Fortification in a Bubba's Reworked Beacons beacon: no explosion breaks blocks in the area
- * (fortification/Fortification). Each pulse refreshes the area a little longer than one pulse, so it lapses about 5 s
- * after the beacon stops. Any pyramid. Loaded only through that mod's entrypoint.
+ * Totem of Fortification in a Reworked Beacons beacon (specs/totems-artifacts/shared-mechanics.md "Beacon payloads").
  */
 public final class FortificationBeaconPayload implements BeaconPayload {
 	/** Corner particle colour. */
