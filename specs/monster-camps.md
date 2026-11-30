@@ -34,7 +34,7 @@ The owner's design started from the idea in `docs/research/camps-blood-moon-idea
   - **1.25x size** (vanilla `scale` attribute), **2.5x health**, +3 attack damage (melee kinds), half knockback resistance.
   - Iron helmet and chestplate; an **iron axe** (zombie, husk) or a **Power II bow** (archer kinds).
   - Drops its weapon half the time and each armour piece 1 time in 5.
-- **Loot chest** (`chests/monster_camp`, by the fire): the lowest of four chest tiers (Chest tiers, below).
+- **Loot chest** (`chests/monster_camp`, by the fire): the lowest chest tier (Chest tiers, below).
 - **Alarms: none (owner).** Camp alarm bells, and a raid horn for outposts, were designed and dropped ("i dont think we should do camp alarm bells").
 
 ## Look and layout
@@ -101,7 +101,7 @@ Prior art taken: Breath of the Wild bokoblin camps (skull rocks entered by the m
 The owner asked for guaranteed shade spots and one small-to-medium underground room the mobs can go in; otherwise they burn. Camp mobs burn in daylight like any others. Every camp has:
 - a **lean-to:** open toward the fire, 3 wide and 2 deep, the roof four blocks up (three blocks of headroom; the owner asked for it taller after mobs got stuck), fence posts, a plank back wall, bedrolls;
 - **roofed towers:** lookouts on the platform and mobs under it are shaded;
-- **one underground room** under the fire: 3 high, dark, rock walls, a beamed plank ceiling, cobwebs in the corners, a few bones, and a small chest (`chests/camp_room`: bones, arrows, rotten flesh, coal, iron and gold nuggets, string, candles; usually also an iron or gold ingot, emeralds, golden carrots, an enchanted book, sword or bow, or a golden apple; Chest tiers, below). Its size varies (Variety, above). It is reached by a 2-wide stair tunnel, and skipped where the world isn't deep enough (superflat).
+- **one underground room** under the fire: 3 high, dark, rock walls, a beamed plank ceiling, cobwebs in the corners, a few bones, and a small chest (`chests/camp_room`; Chest tiers, below). Its size varies (Variety, above). It is reached by a 2-wide stair tunnel, and skipped where the world isn't deep enough (superflat).
 
 **Taking cover is vanilla's own behaviour, only when not fighting** (owner: don't reinvent it; owner 2026-11-29: sun avoidance is a when-not-fighting behaviour; built 2026-11-29):
 - camp members (`CAMP_TAG`; zombies and the skeleton family that burn in daylight, `CampSunGoals.applies`) get `camp/CampSunGoals`: `Shelter` (vanilla's `RestrictSunGoal`, priority 2) and `Flee` (vanilla's `FleeSunGoal`, priority 3, speed 1.0), both only while the mob has no live target (`CampSunGoals.fighting`). So they shelter while idle, and once they have a target they chase it into the sun and burn;
@@ -181,25 +181,26 @@ The owner asked for guaranteed shade spots and one small-to-medium underground r
 ## Chest tiers (owner, 2026-11-25; reworked 2026-11-29)
 
 **Owner's rules (2026-11-29; playtest: "i didn't really feel like i saw a proper progression in the chests"):**
-1. Every chest going down beats the one above it, starting from the fire chest (free, no fight). Built as roughly doubling per step.
+1. **A chest's value follows how well defended it is** (owner: "the point of fire > skull > room was based on the defensive strength of each"): fire chest (in the open) < tower and skull rock chests (on the surface behind walls, the surface crowd only) < top room < middle room < the leader's hoard. Every chest going down beats the one above; built as roughly doubling per step underground.
+   - **The bottom hoard is better than the skull chest, for sure** (owner, 2026-11-29); the skull chest sits below the top room (owner's pick), keeping its music disc roll as its own special.
 2. The bottom room, the leader's hall, always holds a leader's hoard.
 3. Two-room camps have a worse overall curve than three-room ones: their hall holds the lesser hoard; the full hoard is only three floors down.
 4. Nothing guaranteed: vanilla-like weighted rolls with empty entries in every pool ("doesn't 'always' have x piece").
-5. Don't overdo the top end (2026-11-25); the skull chest stays the rare top.
+5. Don't overdo the top end (2026-11-25).
 
-All camp chest tables but the tower and skull come from `tools/camp-loot.py` (one description: a filler pool plus a treasure pool whose rolls rise and whose empties fall with depth; `--write` writes them, plain runs score them). Scores: rough value in emerald-equivalents (iron ingot 0.5, gold 0.6, enchanted gear 2-3, book 3, golden apple 3, diamond 4) and special items (enchanted gear, books, saddles, name tags, chainmail, golden apples, diamonds, discs) per chest:
+All camp chest tables come from `tools/camp-loot.py` (one description: a filler pool plus a treasure pool whose rolls rise and whose empties fall with depth; `--write` writes them, plain runs score them). Scores: rough value in emerald-equivalents (iron ingot 0.5, gold 0.6, enchanted gear 2-3, book 3, golden apple 3, diamond 4) and special items (enchanted gear, books, saddles, name tags, chainmail, golden apples, diamonds, discs) per chest:
 
 | Chest (table) | Where | Value | Special items | Diamonds | Golden apples |
 |---|---|---|---|---|---|
 | Fire (`monster_camp`) | by the fire, every camp | 0.6 | 0 (supplies only: arrows, bread, leather, string, gunpowder, a 2-in-3 metal roll) | 0 | 0 |
+| Tower (`camp_tower`) | winding tower's sealed ground floor, about 5 % of camps | 1.1 | 0.11 (archer kit: arrows, tipped arrows, bows and crossbows, now and then enchanted; a spyglass) | 0 | 0 |
+| Skull (`camp_skull`) | inside a skull rock, about 7 % of camps | 1.3 | 0.24, plus an 8 % music disc roll (13 discs at equal odds) | 0 | 0 |
 | Room (`camp_room`) | floor 1 when it isn't the hall | 1.7 | 0.40 (first enchanted book or gear, saddle, name tag, chainmail) | 0 | 0 |
 | Hall tier (`camp_hall`) | floor 2 of a three-floor camp | 3.4 | 0.81 (enchanted iron armor and axe join) | 0 | 0.035 |
 | Lesser hoard (`camp_hoard_lesser`) | the leader's hall of a one- or two-floor camp | 3.8 | 0.91 (gear enchanted at levels 5-10) | 0.036 | 0.072 |
 | Hoard (`camp_hoard`) | the leader's hall of a three-floor camp | 6.3 | 1.58 (levels 5-12) | 0.061 | 0.18 |
-| Tower (`camp_tower`) | winding tower, about 5 % of camps | (archer gear) | | 0 | 0 |
-| Skull (`camp_skull`) | skull rock, about 7 % of camps | 8.0 | 1.70 (its gear roll now comes up empty 5 times in about 32) | 0.10 | 0.27 |
 
-- So a three-floor camp's chests add up to about 12 and a two-floor camp's to about 6. Diamonds per average camp about 0.045 (three-floor camps about 37 % of camps).
+- So a three-floor camp's chests add up to about 12 and a two-floor camp's to about 6. Diamonds only in hoards: about 0.045 per average camp (three-floor camps about 37 % of camps).
 - `CampKind.floorLoot(floor, hall)`: the hall gets `camp_hoard` three floors down, else `camp_hoard_lesser`; other floors: 1 `camp_room`, 2 `camp_hall`. (`CampTuning.HOARD_IN_EVERY_HALL` is gone.)
 - Relic map shreds (Totems & Artifacts `RelicTuning`) go in the fire and room chests only, not tower or skull (owner: either is fine, left as is).
 - Single-room camps saved before the mini dungeons still use the fire and room tables.

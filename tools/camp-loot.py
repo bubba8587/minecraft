@@ -2,7 +2,8 @@
 entries), nothing guaranteed. Deeper chests get more treasure rolls, fewer empties, less filler, rarer items.
 
 Rules (owner, 2026-11-29; specs/monster-camps.md "Chest tiers"): every chest going down beats the one above,
-roughly doubling; the leader's hall always holds a hoard, the full one only three floors down, so two-floor camps
+roughly doubling, value following how well defended each chest is (fire < tower and skull rock on the surface <
+top room < middle room < hoard); the leader's hall always holds a hoard, the full one only three floors down, so two-floor camps
 have a lower curve; nothing guaranteed, vanilla-style weighted rolls with empty entries.
 
 Usage: python tools/camp-loot.py            score the tables as written in this file (and the skull chest)
@@ -172,13 +173,39 @@ HOARD = {"pools": [
     {"rolls": rolls(3, 5), "entries": treasure(8, lvl_ench(5, 12), ARMOR(lvl_ench(5, 12)) + [item("golden_apple", 3), item("diamond", 1)])},
 ]}
 
-TABLES = {"monster_camp": FIRE, "camp_room": ROOM, "camp_hall": HALL, "camp_hoard_lesser": HOARD_LESSER, "camp_hoard": HOARD}
+def tipped(potion, weight):
+    return {"type": "minecraft:item", "name": "minecraft:tipped_arrow", "weight": weight,
+            "modifier": [count(2, 6), {"type": "minecraft:set_potion", "id": "minecraft:" + potion}]}
+
+
+DISCS = ["13", "cat", "blocks", "chirp", "far", "mall", "mellohi", "stal", "strad", "ward", "11", "wait", "lava_chicken"]
+
+# surface chests behind walls (tower, skull rock): between the fire chest and the top room
+TOWER = {"pools": [
+    {"rolls": rolls(3, 5), "entries": [item("arrow", 20, 8, 16), tipped("slowness", 4), tipped("poison", 3), tipped("weakness", 3),
+                                       item("string", 10, 2, 5), item("feather", 8, 2, 6), item("flint", 6, 1, 4), item("bread", 6, 1, 3),
+                                       item("iron_ingot", 3, 1, 2), item("gold_nugget", 4, 2, 6)]},
+    {"rolls": 1, "entries": [empty(14), item("bow", 6), item("bow", 2, modifier=rand_ench()), item("crossbow", 4),
+                             item("crossbow", 1, modifier=rand_ench())]},
+    {"rolls": 1, "entries": [empty(18), item("spyglass", 4), item("golden_carrot", 3, 1, 2), item("emerald", 2)]},
+]}
+
+SKULL = {"pools": [
+    {"rolls": rolls(3, 5), "entries": FILLER + [item("gold_nugget", 12, 2, 6), item("iron_nugget", 8, 2, 6), item("golden_carrot", 3, 1, 2)]},
+    {"rolls": 1, "entries": treasure(42, rand_ench(), [])},
+    {"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": 0.08},
+     "entries": [{"type": "minecraft:item", "name": "minecraft:music_disc_" + d} for d in DISCS]},
+]}
+
+TABLES = {"monster_camp": FIRE, "camp_tower": TOWER, "camp_skull": SKULL, "camp_room": ROOM, "camp_hall": HALL,
+          "camp_hoard_lesser": HOARD_LESSER, "camp_hoard": HOARD}
 
 VALUE = {'emerald': 1, 'iron_ingot': 0.5, 'gold_ingot': 0.6, 'iron_nugget': 0.055, 'gold_nugget': 0.067, 'diamond': 4,
          'golden_apple': 3, 'book [enchanted]': 3, 'iron_sword [enchanted]': 2.5, 'iron_axe [enchanted]': 2.5,
          'iron_boots [enchanted]': 2.5, 'iron_chestplate [enchanted]': 3, 'iron_helmet [enchanted]': 2.5,
          'iron_leggings [enchanted]': 2.5, 'bow [enchanted]': 2, 'golden_carrot': 0.4, 'name_tag': 2, 'saddle': 2,
-         'chainmail_chestplate': 1.5, 'chainmail_helmet': 1}
+         'chainmail_chestplate': 1.5, 'chainmail_helmet': 1, 'bow': 0.5, 'crossbow': 0.6, 'crossbow [enchanted]': 2,
+         'spyglass': 1, 'tipped_arrow [slowness]': 0.1, 'tipped_arrow [poison]': 0.1, 'tipped_arrow [weakness]': 0.1}
 
 
 def score(path):
@@ -198,7 +225,7 @@ if __name__ == '__main__':
         (tmp / (name + '.json')).write_text(json.dumps(body, indent=2) + '\n', encoding='utf-8')
         if '--write' in sys.argv:
             (out / (name + '.json')).write_text(json.dumps(body, indent=2) + '\n', encoding='utf-8')
-    for name in list(TABLES) + ['camp_skull']:
-        src = (tmp if name in TABLES else out) / (name + '.json')
+    for name in TABLES:
+        src = tmp / (name + '.json')
         v, sp, t = score(src)
         print(f"{name:18} value {v:4.1f}  special items {sp:4.2f}  diamonds {t.get('diamond', 0):.3f}  golden apples {t.get('golden_apple', 0):.3f}")
