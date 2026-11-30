@@ -50,7 +50,7 @@ A **monster camp** is a dark, trodden clearing held by a band of monsters.
 
 Large camps can have bigger landmarks, so a camp often reads as a plan from a distance:
 
-- **Skull rocks:** a huge hollow skull of bone, calcite and quartz, with a heavy brow over dark eye sockets. Inside, a ladder climbs to a high shelf with the camp's banner and the skull chest.
+- **Skull rocks:** a huge hollow skull of bone, calcite and quartz, with a heavy brow over dark eye sockets. Inside, a ladder climbs to a high shelf against the back wall, with a barrel of loot on it and the camp's banner hanging below.
   - The way in is through the mouth.
   - Half of them are **half-buried**, with only the top of the skull and the eyes showing; the way in is through one eye.
   - A chest stands at the back inside the skull.
@@ -93,7 +93,7 @@ A camp has a chest by the fire and one in every underground room, and sometimes 
 | Middle room chest | On the middle floor of three-floor camps | Fewer bones and more ingots, emeralds and golden carrots; enchanted gear and books more often, including iron armor; rarely a golden apple |
 | Leader's hoard | In the leader's hall at the bottom of every camp | Gold, iron, emeralds, golden carrots; good odds of enchanted iron gear or a book; sometimes a golden apple or (rarely) a diamond. A three-floor camp's hoard is bigger and better. |
 | Tower chest | On the sealed ground floor of a winding tower (some large camps) | An archer's stock: many arrows, tipped arrows (slowness, poison, weakness), string, feathers, flint, bread, a little iron; often a bow or crossbow (now and then enchanted); sometimes a spyglass, golden carrots or an emerald |
-| Skull chest | On a shelf high inside a skull rock, up a ladder (some large camps) | Bones, arrows, rotten flesh, string, nuggets, golden carrots; sometimes an ingot, an emerald or an enchanted book or weapon; and sometimes (about 1 in 12) a music disc: 13, cat, blocks, chirp, far, mall, mellohi, stal, strad, ward, 11, wait or Lava Chicken |
+| Skull chest | A barrel on a shelf high inside a skull rock, up a ladder (some large camps) | Bones, arrows, rotten flesh, string, nuggets, golden carrots; sometimes an ingot, an emerald or an enchanted book or weapon; and sometimes (about 1 in 12) a music disc: 13, cat, blocks, chirp, far, mall, mellohi, stal, strad, ward, 11, wait or Lava Chicken |
 
 ## The roster
 

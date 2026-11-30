@@ -614,7 +614,7 @@ public class CampDungeonGameTest {
 
 	/**
 	 * The skull rock's shelf, full and half-buried: top slabs up the back wall, a log post with a ladder from the floor to them,
-	 * and the kind's banner and the skull chest standing on them.
+	 * flush against the wall and at least 4 up, the skull's barrel on it and the kind's banner hanging off it.
 	 */
 	@GameTest(structure = DEEP, skyAccess = true, maxTicks = 40)
 	public void skullShelfHoldsTheChestAndBanner(GameTestHelper helper) {
@@ -625,17 +625,18 @@ public class CampDungeonGameTest {
 			CampPiece.SkullShelf shelf = piece.skullShelf();
 			String which = buried ? "buried skull" : "skull";
 			helper.assertTrue(shelf != null, which + ": no room for the shelf");
-			helper.assertTrue(level.getBlockState(shelf.chest()).is(net.minecraft.world.level.block.Blocks.CHEST) && shelf.chest().equals(piece.skullChest()),
-					which + ": the chest isn't on the shelf");
-			helper.assertTrue(level.getBlockState(shelf.banner()).is(net.minecraft.tags.BlockTags.BANNERS), which + ": no banner on the shelf");
+			helper.assertTrue(level.getBlockState(shelf.chest()).is(net.minecraft.world.level.block.Blocks.BARREL) && shelf.chest().equals(piece.skullChest()),
+					which + ": the barrel isn't on the shelf");
+			helper.assertTrue(level.getBlockState(shelf.banner()).is(net.minecraft.tags.BlockTags.BANNERS), which + ": no banner hanging off the shelf");
 			for (BlockPos board : shelf.boards()) {
 				helper.assertTrue(level.getBlockState(board).is(net.minecraft.tags.BlockTags.WOODEN_SLABS), which + ": a slab is missing at " + board.toShortString());
+				helper.assertTrue(level.getBlockState(board.relative(piece.skullFacing().getOpposite())).isSolidRender(), which + ": the shelf isn't against the wall at " + board.toShortString());
 			}
 			for (BlockPos rung : shelf.ladder()) {
 				helper.assertTrue(level.getBlockState(rung).is(net.minecraft.world.level.block.Blocks.LADDER), which + ": a rung is missing");
 			}
-			BlockPos top = shelf.boards().getFirst().above();
-			helper.assertTrue(level.getBlockState(top).isAir() && level.getBlockState(top.above()).isAir(), which + ": no headroom on the shelf");
+			helper.assertTrue(shelf.ladder().getLast().getY() == shelf.boards().getFirst().getY(), which + ": the ladder doesn't reach the shelf");
+			helper.assertTrue(shelf.boards().getFirst().getY() - piece.centre().getY() >= 4, which + ": the shelf is low: " + (shelf.boards().getFirst().getY() - piece.centre().getY()));
 		}
 		resetDeep(helper);
 		helper.succeed();

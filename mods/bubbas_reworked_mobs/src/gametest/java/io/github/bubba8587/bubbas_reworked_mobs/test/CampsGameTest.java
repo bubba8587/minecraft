@@ -424,10 +424,11 @@ public class CampsGameTest {
 				resetField(helper);
 				CampPiece piece = CampCommand.build(level, at, kind, CampTuning.Size.LARGE, seed);
 				BlockPos chest = c.chest().apply(piece);
-				helper.assertTrue(level.getBlockEntity(chest) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box && c.loot().equals(box.getLootTable()),
+				helper.assertTrue(level.getBlockEntity(chest) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity box && c.loot().equals(box.getLootTable()),
 						c.what() + " (" + kind.id() + " seed " + seed + "): a chest with " + c.loot().identifier() + " at " + chest.toShortString() + ", found "
 								+ level.getBlockState(chest).getBlock().getDescriptionId());
-				helper.assertTrue(level.getBlockState(chest.above()).getCollisionShape(level, chest.above()).isEmpty(), c.what() + ": the chest can open");
+				helper.assertTrue(!level.getBlockState(chest).is(Blocks.CHEST) || level.getBlockState(chest.above()).getCollisionShape(level, chest.above()).isEmpty(),
+						c.what() + ": the chest can open"); // a barrel opens under anything
 			}
 		}
 		resetField(helper);

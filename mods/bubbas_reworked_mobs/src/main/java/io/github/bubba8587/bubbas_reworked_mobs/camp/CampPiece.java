@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
@@ -1107,8 +1108,8 @@ public class CampPiece extends StructurePiece {
 			"...#######...", };
 	/** How deep a half-buried skull sits: its eye sockets just off the ground, a step up into one. */
 	static final int SKULL_BURIED_SINK = 4;
-	/** The skull shelf's top: this many blocks over the inside floor (the boards one lower). */
-	static final int SKULL_SHELF_RISE = 4;
+	/** The skull shelf's slabs at most this many blocks over the inside floor (it goes as high as the hollow allows). */
+	static final int SKULL_SHELF_MAX_RISE = 8;
 	/** How high a Nether outpost clears its clearing above its ground. */
 	static final int HEADROOM = 12;
 
@@ -1239,7 +1240,7 @@ public class CampPiece extends StructurePiece {
 		int x = s.x - f.getStepX() * 2;
 		int z = s.z - f.getStepZ() * 2;
 		b.put(x, y0 + 1, z, kind.skull().setValue(SkullBlock.ROTATION, random.nextInt(16)));
-		// the shelf up the back wall: top slabs, a log post with a ladder, the banner and the chest on them
+		// the shelf up the back wall: top slabs, a log post with a ladder, the banner hanging off it, the barrel on it
 		SkullShelf shelf = skullShelf();
 		if (shelf != null) {
 			for (BlockPos board : shelf.boards()) {
@@ -1252,27 +1253,28 @@ public class CampPiece extends StructurePiece {
 				b.put(rung.getX(), rung.getY(), rung.getZ(), Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, f));
 			}
 			BlockPos banner = shelf.banner();
-			b.put(banner.getX(), banner.getY(), banner.getZ(), CampBanners.standing(kind).defaultBlockState()
-					.setValue(BannerBlock.ROTATION, net.minecraft.world.level.block.state.properties.RotationSegment.convertToSegment(f)));
+			b.put(banner.getX(), banner.getY(), banner.getZ(), CampBanners.wall(kind).defaultBlockState().setValue(WallBannerBlock.FACING, f));
 			if (b.inside(banner.getX(), banner.getY(), banner.getZ())) {
 				CampBanners.paint(b.level().getBlockEntity(banner), kind, b.level().registryAccess());
 			}
 		}
 		BlockPos chest = skullChest();
 		if (chest != null && b.inside(chest.getX(), chest.getY(), chest.getZ())) {
-			b.put(chest.getX(), chest.getY(), chest.getZ(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, f));
+			b.put(chest.getX(), chest.getY(), chest.getZ(), shelf != null ? Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, f)
+					: Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, f));
 			RandomizableContainer.setBlockEntityLootTable(b.level(), RandomSource.create(s.seed ^ 0x5C011L), chest, Camps.CAMP_SKULL_LOOT);
 		}
 	}
 
-	/** The skull rock's shelf: its boards, the log post and ladder up to it, and the banner and chest standing on it. */
+	/** The skull rock's shelf: its slabs, the log post and the ladder on it, the banner hanging off it and the barrel on it. */
 	public record SkullShelf(List<BlockPos> boards, List<BlockPos> post, List<BlockPos> ladder, BlockPos banner, BlockPos chest) {
 	}
 
 	/**
-	 * The shelf high on the skull's back wall ({@code SKULL_SHELF_RISE} over the floor, 3 wide and 2 deep, two blocks of
-	 * headroom), reached by a ladder on a log post at its front corner; null without a skull or where the hollow is too
-	 * small for it.
+	 * The shelf high on the skull's back wall: as high as it fits, flush against the wall, one block deep. Two top slabs,
+	 * the skull's barrel on the one by the ladder, the kind's banner hanging off the other's front; at its end a log post
+	 * against the wall (where the wall doesn't hold it already) with the ladder on its face, reachable from the floor
+	 * (its lowest rung at most two up). Null without a skull or where the hollow has no such place.
 	 */
 	public @Nullable SkullShelf skullShelf() {
 		Skull s = plan.skull;
@@ -1281,52 +1283,49 @@ public class CampPiece extends StructurePiece {
 		}
 		int sink = s.buried ? SKULL_BURIED_SINK : 0;
 		int floor = sink + 1;
-		int board = floor + SKULL_SHELF_RISE - 1;
-		int back = Integer.MIN_VALUE;
-		for (int u = -1; u <= 1; u++) {
-			int first = Integer.MAX_VALUE;
-			for (int w = -6; w <= 5 && first == Integer.MAX_VALUE; w++) {
-				if (skullHollow(u, w, board) && skullHollow(u, w, board + 1) && skullHollow(u, w, board + 2)) {
-					first = w;
-				}
-			}
-			if (first == Integer.MAX_VALUE) {
-				return null;
-			}
-			back = Math.max(back, first);
-		}
-		List<BlockPos> boards = new ArrayList<>();
-		for (int u = -1; u <= 1; u++) {
-			for (int w = back; w <= back + 1; w++) {
-				for (int dy = board; dy <= board + 2; dy++) {
-					if (!skullHollow(u, w, dy)) {
-						return null;
+		for (int board = Math.min(11, floor + SKULL_SHELF_MAX_RISE - 1); board >= floor + 2; board--) {
+			int back = Integer.MIN_VALUE;
+			boolean flush = true;
+			for (int u = -1; u <= 1 && flush; u++) {
+				int first = Integer.MAX_VALUE;
+				for (int w = -6; w <= 5 && first == Integer.MAX_VALUE; w++) {
+					if (skullHollow(u, w, board)) {
+						first = w;
 					}
 				}
-				boards.add(skullCellPos(s, u, w, board));
+				flush = first != Integer.MAX_VALUE && (back == Integer.MIN_VALUE || back == first);
+				back = first;
 			}
-		}
-		// the post and ladder rise from where the bowl's floor is under them: at most a block up from the inside floor
-		List<BlockPos> post = new ArrayList<>();
-		List<BlockPos> ladder = new ArrayList<>();
-		int start = floor;
-		while (start <= floor + 1 && !(skullHollow(-1, back + 2, start) && skullHollow(-1, back + 3, start))) {
-			start++;
-		}
-		if (start > floor + 1) {
-			return null;
-		}
-		for (int dy = start; dy <= board; dy++) {
-			if (!skullHollow(-1, back + 2, dy) || !skullHollow(-1, back + 3, dy)) {
-				return null;
+			if (!flush || !skullHollow(0, back, board + 1) || !skullHollow(1, back + 1, board) || !skullHollow(1, back + 1, board - 1)) {
+				continue;
 			}
-			post.add(skullCellPos(s, -1, back + 2, dy));
-			ladder.add(skullCellPos(s, -1, back + 3, dy));
+			int start = -1;
+			for (int d = floor; d <= floor + 2 && start < 0; d++) {
+				boolean clear = true;
+				for (int x = d; x <= board + 1; x++) {
+					clear &= skullHollow(-1, back + 1, x);
+				}
+				if (clear) {
+					start = d;
+				}
+			}
+			if (start < 0) {
+				continue;
+			}
+			List<BlockPos> post = new ArrayList<>();
+			for (int dy = start; dy <= board; dy++) {
+				if (skullHollow(-1, back, dy)) {
+					post.add(skullCellPos(s, -1, back, dy)); // elsewhere the skull's own wall holds the ladder
+				}
+			}
+			List<BlockPos> ladder = new ArrayList<>();
+			for (int dy = start; dy <= board; dy++) {
+				ladder.add(skullCellPos(s, -1, back + 1, dy));
+			}
+			return new SkullShelf(List.of(skullCellPos(s, 0, back, board), skullCellPos(s, 1, back, board)), post, ladder,
+					skullCellPos(s, 1, back + 1, board), skullCellPos(s, 0, back, board + 1));
 		}
-		if (!skullHollow(-1, back + 3, board + 1) || !skullHollow(-1, back + 3, board + 2)) {
-			return null;
-		}
-		return new SkullShelf(boards, post, ladder, skullCellPos(s, 0, back, board + 1), skullCellPos(s, 1, back, board + 1));
+		return null;
 	}
 
 	/** A skull-local cell (u across, w toward the fire, dy up from the skull's base) in the world. */
@@ -1586,6 +1585,11 @@ public class CampPiece extends StructurePiece {
 	}
 
 	/** Whether the camp's skull rock is the half-buried one (tests); false without one. */
+	/** Which way the skull rock faces (toward the fire); null without one. */
+	public @Nullable Direction skullFacing() {
+		return plan.skull == null ? null : plan.skull.facing;
+	}
+
 	public boolean skullBuried() {
 		return plan.skull != null && plan.skull.buried;
 	}
