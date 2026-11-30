@@ -16,8 +16,13 @@
 | Nearest player for **non-hostile** checks (is anyone near, did someone see it) | `TargetingConditions.forNonCombat()`, `hasNearbyAlivePlayer(x, y, z, r)` | `for (ServerPlayer p : level.players())` plus a distance check |
 | Players in a box | `ServerLevel.getNearbyPlayers(conditions, source, box)` or `getEntitiesOfClass(ServerPlayer.class, box, EntitySelector.NO_SPECTATORS)` | a `level.players()` loop |
 | What a mob notices over time | brain sensors and memories (`NearestLivingEntitySensor`, `PlayerSensor`, `NearestItemSensor`), or goal-based `TargetGoal`s | per-tick scans in a mixin |
+| A tied entity (a boss, a summoner) that may be anywhere | its UUID, saved: `level.getEntity(uuid)` finds it loaded anywhere | an area search, which misses one that wandered off |
 
 **Creative and spectator:** monsters ignore creative and spectator players, as vanilla mobs do. Anything that ambushes, wakes, startles or targets uses the combat conditions above.
+
+### Remembered entities
+
+A UUID that `getEntity` can't find is either gone for good or only unloaded with its chunk; never treat "not found" as "dead". Gone for good is known two ways: its removal reason (`ServerEntityEvents.ENTITY_UNLOAD` with `getRemovalReason().shouldDestroy()`: killed, discarded, despawned, exploded, converted; a null reason means it only stopped being tracked), or Reworked Mobs' `world/Absence.surelyGone`: not loaded while every chunk within one of its last known spot has its entities loaded (`ServerLevel.areEntitiesLoaded`). Users: the Boss Piglin's outpost (`CampSite.Boss`), Soulfire Blazes' captain. Likewise anything an entity carries is handed back on every destroying removal, not only on death (pillar creepers).
 
 ## Finding blocks and places
 

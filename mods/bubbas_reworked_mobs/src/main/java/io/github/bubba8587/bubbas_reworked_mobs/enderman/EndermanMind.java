@@ -184,6 +184,9 @@ public final class EndermanMind {
 		if (!phases.is(State.TRADE) && !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
 			return "mob griefing is off";
 		}
+		if (phases.is(State.TRADE) && target != null && EndermanWards.isWarded(level, target)) {
+			return "its trade pad is warded";
+		}
 		return null;
 	}
 

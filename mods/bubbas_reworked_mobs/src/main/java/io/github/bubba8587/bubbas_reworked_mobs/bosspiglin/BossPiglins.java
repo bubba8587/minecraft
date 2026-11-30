@@ -5,6 +5,7 @@ import java.util.List;
 
 import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSite;
+import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -44,8 +45,8 @@ public final class BossPiglins {
 	}
 
 	/**
-	 * With an outpost's roster: its boss seated on the throne. A boss of this outpost still alive is sat back down; else
-	 * a new one is made while the throne still stands. Not on the roster.
+	 * With an outpost's roster: its boss seated on the throne. Its living boss, loaded anywhere, is sat back down; one
+	 * off in unloaded chunks keeps the throne empty; else a new one is made while the throne still stands. Not on the roster.
 	 */
 	public static @Nullable BossPiglin seat(ServerLevel level, CampSite site) {
 		CampSite.Throne throne = site.throne();
@@ -54,13 +55,12 @@ public final class BossPiglins {
 		}
 		Vec3 seat = throne.seat();
 		float yaw = throne.facing().toYRot();
-		List<BossPiglin> alive = BossPiglin.of(level, site);
-		if (!alive.isEmpty()) {
-			BossPiglin boss = alive.getFirst();
-			boss.seatAt(seat, yaw);
-			return boss;
+		CampSites.BossLookup known = CampSites.boss(level, site);
+		if (known.alive() != null) {
+			known.alive().seatAt(seat, yaw);
+			return known.alive();
 		}
-		if (!stands(level, throne)) {
+		if (!known.free() || !stands(level, throne)) {
 			return null;
 		}
 		BossPiglin boss = BOSS_PIGLIN.create(level, EntitySpawnReason.STRUCTURE);
@@ -76,7 +76,11 @@ public final class BossPiglins {
 		boss.link(site.id(), throne.portal().orElse(null));
 		boss.setHomeTo(site.centre(), site.size() == null ? 12 : site.size().radius + BossPiglinTuning.HOME_MARGIN);
 		boss.seatAt(seat, yaw);
-		return level.addFreshEntity(boss) ? boss : null;
+		if (!level.addFreshEntity(boss)) {
+			return null;
+		}
+		CampSites.seen(level, site, boss);
+		return boss;
 	}
 
 	/** Whether at least half the throne's blocks are still there as built. */

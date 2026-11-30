@@ -66,10 +66,20 @@ public final class CairnTrades {
 	/** One check of a site's trade pad; returns what happened (tests). */
 	public static Step step(ServerLevel level, CairnSite site) {
 		BlockPos spot = site.tradeSpot();
-		if (spot == null || !level.isLoaded(spot) || EndermanWards.isWarded(level, site.origin())) {
+		if (spot == null || !level.isLoaded(spot)) {
 			return Step.NONE;
 		}
 		long key = site.origin().asLong();
+		if (EndermanWards.isWarded(level, site.origin()) || EndermanWards.isWarded(level, spot)) {
+			Map<Long, Long> stares = level.getAttachedOrElse(STARES, Map.of());
+			if (stares.containsKey(key)) {
+				Map<Long, Long> left = new HashMap<>(stares);
+				left.remove(key);
+				level.setAttached(STARES, Map.copyOf(left));
+				release(level, spot);
+			}
+			return Step.NONE;
+		}
 		Map<Long, Long> trades = new HashMap<>(level.getAttachedOrElse(TRADES, Map.of()));
 		Map<Long, Long> stares = new HashMap<>(level.getAttachedOrElse(STARES, Map.of()));
 		Long state = trades.get(key);
@@ -198,6 +208,10 @@ public final class CairnTrades {
 		for (Enderman taker : level.getEntitiesOfClass(Enderman.class, new net.minecraft.world.phys.AABB(spot).inflate(32.0),
 				e -> e.entityTags().contains(TAKER_TAG))) {
 			taker.removeTag(TAKER_TAG);
+			EndermanMind mind = EndermanMind.of(taker);
+			if (mind != null && mind.is(EndermanMind.State.TRADE)) {
+				mind.done("the trade is off");
+			}
 		}
 	}
 

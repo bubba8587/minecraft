@@ -25,7 +25,7 @@ What each state does when the player does something (`specs/mob-behavior.md` "Be
 | HOLD | no change | riding: IDLE (kept: holds its block) | - | no change | by day it may leave early | angry (not work) | - | breaking: angry; a ward is often why it holds: it leaves after 10 s |
 | VIGIL | no change | riding: IDLE; pushed off its place: walks back | its place walled off: teleports near it; none: gives that place up for 60 s | no change | by day under open sky it leaves | angry (a vigil isn't work) | it stands as near its place as it gets | breaking: angry, and the vigil breaks within a second (the cairn isn't whole) |
 | LEAVE | no change | riding: IDLE, holding its block | - | no change | - | ignores it (busy) | - | breaking: angry, stays holding its block |
-| TRADE | no change (a creative hit only knocks it back; knocked 4 blocks off, the stare breaks) | riding: IDLE; pushed 4 blocks off: the stare breaks off | - | no change | by day under open sky it may leave mid-stare (the trade waits for quiet again) | ignores it (busy, E4) | - | breaking: angry, the stare breaks off; a ward: no trading, its stare runs out |
+| TRADE | no change (a creative hit only knocks it back; knocked 4 blocks off, the stare breaks) | riding: IDLE; pushed 4 blocks off: the stare breaks off | - | no change | by day under open sky it may leave mid-stare (the trade waits for quiet again) | ignores it (busy, E4) | - | breaking: angry, the stare breaks off; a ward over its pad: the stare breaks off at once (IDLE, it walks off), the item stays |
 
 A name tag keeps an enderman (as do a lead and riding): it never holds-then-leaves; it keeps its block in IDLE until a spot turns up.
 
@@ -44,7 +44,7 @@ Numbers in `EndermanTuning`; limits drawn from the enderman's own random.
 | VIGIL | walks to its place in the ring round a complete cairn and stares at it | then after 60 s → IDLE | 0.5 s | its cairn still whole (every second); its place (the path) |
 | LEAVE | teleports away from its cairn with its block, then waits | then after 3.5-8.5 s → GONE | 0.5 s: stands with its block | kept (named, leashed, riding): IDLE instead |
 | GONE | vanishes in portal particles, its block with it | none (removed on entering) | - | - |
-| TRADE | stands by a trade pad staring at the offered item; the trade takes the item when the stare is over ([trading](trading.md#how-its-built)) | 6 s → IDLE (the stare is off) | - | within 4 of the pad |
+| TRADE | stands by a trade pad staring at the offered item; the trade takes the item when the stare is over ([trading](trading.md#how-its-built)) | 6 s → IDLE (the stare is off) | - | within 4 of the pad; its pad not warded |
 
 Every state but IDLE and GONE also ends (to IDLE, keeping the block) when the enderman has a target (angry), rides something, or mob griefing is off (TRADE excepted); and a job the goal is pulled from (vanilla's float goal in water, an attack) ends in IDLE.
 

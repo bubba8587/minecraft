@@ -119,6 +119,37 @@ public class CreeperPillarGameTest {
 		});
 	}
 
+	/** A creeper that explodes or is removed (despawning, leaving) while carrying sets its block down or drops it. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_pillar", structure = CreeperGameTest.FIELD, maxTicks = 100)
+	public void carriedBlockOutlivesTheCreeper(GameTestHelper helper) {
+		grassField(helper);
+		Creeper exploding = CreeperGameTest.creeper(helper, 5.5, 8.5, false);
+		exploding.setAttached(CreeperPillar.CARRIED, Blocks.MOSS_BLOCK.defaultBlockState());
+		Creeper leaving = CreeperGameTest.creeper(helper, 18.5, 8.5, false);
+		leaving.setAttached(CreeperPillar.CARRIED, Blocks.SPONGE.defaultBlockState());
+		exploding.ignite();
+		helper.runAtTickTime(2, leaving::discard);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(exploding.isRemoved(), "not exploded yet"))
+				.thenExecute(() -> {
+					helper.assertTrue(left(helper, 5, Blocks.MOSS_BLOCK), "the exploded creeper's moss block is gone");
+					helper.assertTrue(left(helper, 18, Blocks.SPONGE), "the removed creeper's sponge is gone");
+				})
+				.thenSucceed();
+	}
+
+	/** Whether {@code block} stands within 3 of column x (z 8), or lies there as an item. */
+	private static boolean left(GameTestHelper helper, int x, net.minecraft.world.level.block.Block block) {
+		BlockPos centre = new BlockPos(x, 1, 8);
+		for (BlockPos at : BlockPos.betweenClosed(centre.offset(-3, -3, -3), centre.offset(3, 3, 3))) {
+			if (helper.getBlockState(at).is(block)) {
+				return true;
+			}
+		}
+		return !helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+				new net.minecraft.world.phys.AABB(helper.absolutePos(centre)).inflate(4.0), e -> e.getItem().is(block.asItem())).isEmpty();
+	}
+
 	/** A lone grass block sticking up at a good spot: it adds only one block on top. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_pillar_bump", structure = CreeperGameTest.FIELD, maxTicks = 900)
 	public void addsOneBlockOnALoneBlock(GameTestHelper helper) {

@@ -562,8 +562,14 @@ public class BossPiglin extends AbstractPiglin {
 			this.entered(before, this.mind.state());
 		}
 		this.syncMind();
-		if (!this.mind.is(Mind.FLEEING) && this.siteId != null && this.tickCount % BossPiglinTuning.ROSTER_CHECK == 0 && this.rosterGone(level)) {
-			this.enter(Mind.FLEEING, "his roster is gone");
+		if (this.siteId != null && this.tickCount % BossPiglinTuning.ROSTER_CHECK == 0) {
+			CampSite site = CampSites.get(level, this.siteId);
+			if (site != null) {
+				CampSites.seen(level, site, this);
+			}
+			if (!this.mind.is(Mind.FLEEING) && this.rosterGone(level)) {
+				this.enter(Mind.FLEEING, "his roster is gone");
+			}
 		}
 		LivingEntity hit = this.newAttacker(level);
 		if (!this.mind.is(Mind.FLEEING) && !this.mind.is(Mind.WARDED)) {
