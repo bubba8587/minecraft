@@ -76,8 +76,18 @@ fabricApi {
 	}
 }
 
+// Unit tests (src/test/java, plain JUnit 5 through fabric-loader-junit: mixins applied, no server, a second or two).
+// For logic that needs no level: tuning maths, state machines, codecs. specs/quality.md "Which test".
+dependencies {
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+}
+def junitDir = layout.buildDirectory.dir('junit').get().asFile
 test {
 	useJUnitPlatform()
+	// Disk: the game writes logs/ into the working folder; keep it under build/.
+	workingDir = junitDir
+	doFirst { junitDir.mkdirs() }
+	testLogging { events 'failed'; exceptionFormat 'full'; showStandardStreams = true }
 }
 
 // Test-lite (specs/quality.md, "Test suites"): two server game test suites. Core (the classes under "fabric-gametest" in
@@ -86,6 +96,10 @@ test {
 // manual CI dispatch, or an agent asking for it. Client game tests are milestone too (see runClientGameTest below).
 def milestoneTests = providers.gradleProperty('milestoneTests').isPresent()
 def suite = milestoneTests ? 'full' : 'core'
+// Reports (specs/quality.md "Reports"): game tests under "bubba-report-gametest" that write text (a table, a timeline) to
+// build/reports/bubba/ instead of asserting. -Preport=<name> (or -Preport=all) runs only those; tools/report.py wraps it.
+def reportName = providers.gradleProperty('report')
+def reportRun = reportName.isPresent()
 // Shared core tests for published mods (gradle/shared-gametest/): added to every published mod's gametest source set and
 // core entrypoints. NamesGameTest: every id other mods display has an en_us name (specs/compat.md).
 def publishedMod = !(project.findProperty('internal') == 'true')
@@ -99,13 +113,15 @@ if (publishedMod) {
 tasks.matching { it.name == 'processGametestResources' }.configureEach { t ->
 	t.inputs.property('milestoneTests', milestoneTests)
 	t.inputs.property('sharedCoreTests', sharedCoreTests)
+	t.inputs.property('reportRun', reportRun)
 	def outDir = t.destinationDir
 	t.doLast {
 		def f = new File(outDir, 'fabric.mod.json')
-		if (!f.exists() || (!milestoneTests && sharedCoreTests.isEmpty())) return
+		if (!f.exists() || (!milestoneTests && !reportRun && sharedCoreTests.isEmpty())) return
 		def json = new groovy.json.JsonSlurper().parse(f)
 		def milestone = milestoneTests ? (json.entrypoints?.get('bubba-milestone-gametest') ?: []) : []
-		json.entrypoints['fabric-gametest'] = (json.entrypoints['fabric-gametest'] ?: []) + sharedCoreTests + milestone
+		def reports = reportRun ? (json.entrypoints?.get('bubba-report-gametest') ?: []) : []
+		json.entrypoints['fabric-gametest'] = (json.entrypoints['fabric-gametest'] ?: []) + sharedCoreTests + milestone + reports
 		if (publishedMod) json.entrypoints['client'] = (json.entrypoints['client'] ?: []) + [sharedDev32xPacks]
 		f.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)) + '\n'
 	}
@@ -138,7 +154,7 @@ tasks.matching { it.name == 'runGameTest' }.configureEach { t ->
 	t.inputs.property('gametestWithFlags', withFlags)
 	t.onlyIf("code or resources changed since the last passing ${suite} game test run") {
 		def m = gametestMarker.get().asFile
-		if (forceGametests || !m.exists()) return true
+		if (forceGametests || reportRun || !m.exists()) return true
 		def parts = m.text.trim().tokenize(' ')
 		if (parts[0] != fingerprintOf(gametestFingerprintFiles)) return true
 		return suite == 'full' && (parts.size() < 2 || parts[1] != 'full')
@@ -152,8 +168,15 @@ tasks.matching { it.name == 'runGameTest' }.configureEach { t ->
 	// records no marker.
 	def gametestFilter = providers.gradleProperty('gametestFilter')
 	if (gametestFilter.isPresent()) t.systemProperty('fabric-api.gametest.filter', gametestFilter.get())
+	def reportDir = layout.buildDirectory.dir('reports/bubba').get().asFile
+	if (reportRun) {
+		def which = reportName.get()
+		t.systemProperty('fabric-api.gametest.filter', "${project.mod_id}-test:*reports_" + (which == 'all' ? '' : which) + '*')
+		t.systemProperty('bubba.reportDir', reportDir.absolutePath)
+		t.doFirst { reportDir.deleteDir(); reportDir.mkdirs() }
+	}
 	t.doLast {
-		if (gametestFilter.isPresent()) return
+		if (gametestFilter.isPresent() || reportRun) return
 		def m = gametestMarker.get().asFile
 		m.parentFile.mkdirs()
 		m.text = fingerprintOf(gametestFingerprintFiles) + ' ' + suite + '\n'

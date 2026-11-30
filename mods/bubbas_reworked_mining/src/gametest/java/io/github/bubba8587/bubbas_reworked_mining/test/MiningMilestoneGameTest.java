@@ -52,24 +52,6 @@ public class MiningMilestoneGameTest {
 	private static final Block[] TABLE_BLOCKS = {Blocks.STONE, Blocks.DEEPSLATE, Blocks.COBBLED_DEEPSLATE, Blocks.IRON_ORE, Blocks.GOLD_ORE,
 			Blocks.DEEPSLATE_GOLD_ORE, Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.REDSTONE_ORE, Blocks.OBSIDIAN, Blocks.GOLD_BLOCK,
 			Blocks.IRON_BLOCK, Blocks.DIAMOND_BLOCK, Blocks.RAW_GOLD_BLOCK, Blocks.ANCIENT_DEBRIS};
-	/** Break seconds, x = no drop: fist, wood, gold, stone, copper, quartz, iron, diamond, netherite. */
-	private static final String[] TABLE = {
-			"12x 1.8 0.3 0.9 0.75 0.55 0.55 0.3 0.25",
-			"48x 7.2 1.2 3.6 2.9 2 2 0.6 0.45",
-			"56x 8.4 1.4 4.2 3.4 2.35 2.35 0.7 0.5",
-			"24x 12x 2x 1.8 1.45 1.1 1.1 0.6 0.45",
-			"24x 12x 2x 6x 4.8x 1.1 1.1 0.6 0.45",
-			"72x 36x 6x 18x 14.4x 3 3 0.85 0.65",
-			"24x 12x 2x 6x 4.8x 1.1 1.1 0.6 0.45",
-			"72x 36x 6x 18x 14.4x 3 3 0.85 0.65",
-			"24x 12x 2x 6x 4.8x 1.1 1.1 0.6 0.45",
-			"325x 162.5x 27.1x 81.25x 65x 51.05x 51.05x 9.4 7.6",
-			"19.5x 9.75x 1.65x 4.9x 3.9x 0.95 0.95 0.6 0.5",
-			"32.5x 16.25x 2.75x 2.45 1.95 1.55 1.55 0.95 0.8",
-			"32.5x 16.25x 2.75x 8.15x 6.5x 1.55 1.55 0.95 0.8",
-			"32.5x 16.25x 2.75x 8.15x 6.5x 1.55 1.55 0.95 0.8",
-			"195x 97.5x 16.25x 48.75x 39x 30.65x 30.65x 5.65 4.55"};
-
 	private static ServerPlayer survivor(GameTestHelper helper) {
 		ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
 		player.setOnGround(true);
@@ -88,30 +70,6 @@ public class MiningMilestoneGameTest {
 
 	private static void within(GameTestHelper helper, int actual, int expected, String what) {
 		BubbasReworkedMiningCoreGameTest.within(helper, actual, expected, what);
-	}
-
-	/** Every cell of the break-time table, drop and no-drop alike. */
-	@GameTest
-	public void noDropTable(GameTestHelper helper) {
-		ServerPlayer player = survivor(helper);
-		StringBuilder wrong = new StringBuilder();
-		for (int b = 0; b < TABLE_BLOCKS.length; b++) {
-			String[] row = TABLE[b].split(" ");
-			BlockState state = TABLE_BLOCKS[b].defaultBlockState();
-			for (int t = 0; t < TABLE_TOOLS.length; t++) {
-				boolean noDrop = row[t].endsWith("x");
-				float expected = Float.parseFloat(noDrop ? row[t].substring(0, row[t].length() - 1) : row[t]);
-				ItemStack tool = TABLE_TOOLS[t] == Items.AIR ? ItemStack.EMPTY : new ItemStack(TABLE_TOOLS[t]);
-				float seconds = BubbasReworkedMiningCoreGameTest.breakTicks(helper, player, tool, state) / 20.0F;
-				boolean drops = player.hasCorrectToolForDrops(state);
-				if (Math.abs(seconds - expected) > Math.max(0.06F, expected * 0.006F) || drops == noDrop) {
-					wrong.append("\n  ").append(TABLE_BLOCKS[b]).append(" / ").append(TABLE_TOOLS[t]).append(": expected ").append(row[t])
-							.append(", got ").append(seconds).append(drops ? "" : "x");
-				}
-			}
-		}
-		helper.assertTrue(wrong.isEmpty(), "break table:" + wrong);
-		helper.succeed();
 	}
 
 	/**

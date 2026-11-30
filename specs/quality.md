@@ -7,6 +7,31 @@
 - The build that publishes a release runs all of them first (core and milestone, below).
 - Packs get the equivalent: they are loaded on a headless server and must load clean.
 
+## Which test: the fastest one that answers the question
+
+Pick by the question, not by habit. Each step down the table costs more, and a client boot is the last resort, not the default.
+
+| Question | Use | Time (cloud) |
+|---|---|---|
+| Is this maths right? Does this state machine end up where it should? | a JUnit unit test, `mods/<mod>/src/test/java` (`./gradlew :<mod>:test`). No server; mixins applied; call `Bootstrap.bootStrap()` only if it touches items or blocks | 4 s, 9 s with the bootstrap |
+| What numbers does it come to, next to vanilla's? What did this mob do, tick by tick? | a report (below): `python3 tools/report.py <mod> [name]` | ~16 s |
+| Does it work in a real world? | a server game test, alone: `./gradlew :<mod>:runGameTest -PgametestFilter=<selector>` | ~20 s |
+| What does it look like? | one client test part (`-PclientTests=<part>`), then read the PNG | 25-60 s |
+| Does the whole release work? | the release milestone below | minutes |
+
+- **A number never needs a client.** Densities, spawn rates, loot totals, eruption counts, break times, timings: a report or a unit test. Client parts that measure numbers are moved to reports when touched.
+- **Logic goes where a unit test can reach it.** A rule that is pure maths or a state machine lives in a plain class the mixin or goal calls, so JUnit tests it without a level (`docs/knowledge/testing-debugging.md`, unit tests).
+
+## Reports
+
+A report is a game test that writes text instead of asserting: a table of numbers next to vanilla's, a mob's state timeline, a density count. Agents read it in seconds; the owner reads it instead of playing to find a number.
+
+- **Write:** a class `<Mod>Reports` in the mod's gametest source set, listed under `"bubba-report-gametest"` in `src/gametest/resources/fabric.mod.json`. Each `@GameTest` method builds a `Report` (`gradle/shared-gametest/.../Report.java`: `line`, `table`, `vs(ours, vanilla)`, `flag`) and calls `write()`. Model: `MiningReports.curve`.
+- **Run:** `python3 tools/report.py <mod> [method]` (`--list` shows every report). It runs only the report tests (`-Preport=<name>`), prints what they wrote (`mods/<mod>/build/reports/bubba/`), and never counts as a passing test run.
+- **One source for numbers in specs:** a spec shows a report by holding `<!-- report:<file> -->` and `<!-- /report:<file> -->`; `report.py` rewrites what's between them. Never type out a table the code can print.
+- **Flags:** `report.flag(...)` lists numbers that look wrong under "Check these" (far from vanilla, outside their range). Read the flags and the "vs vanilla" column before showing the owner anything (`docs/process/tuning.md`).
+- Every tuning class (`*Tuning`) gets a report the first time its numbers change.
+
 ## Test suites: core and milestone (test-lite, owner's standing instruction)
 
 The owner, for speed: "For things that you are confident in, write down the test objectives and what they SHOULD achieve, but separate out those tests and do not run them except upon major release milestones. This should be an ongoing policy as part of speedy development." Every commit stays in history, so a test that isn't run every day is still there to run (or write) later.

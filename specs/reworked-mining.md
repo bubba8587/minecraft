@@ -32,16 +32,65 @@ The curve is **derived from the owner's rules below**, not tuned cell by cell. E
 
 Iron's share `IRON.share` 0.75 (quartz the same). Formula: time = vanilla time x (1 + (plateau - 1) x share); share 1 below iron, 0.75 iron, 0 diamond; netherite 0 then its bonus.
 
-- **What it comes to** (seconds per block on the ground, no Haste or Efficiency; vanilla in brackets; x = drops nothing as in vanilla):
+- **What it comes to:** generated from the code by `python3 tools/report.py mining curve` (about 20 s), which rewrites the block below. Run it after any change to `MiningTuning` or the tags, and read the "times vanilla's time" table before showing the owner anything.
 
-| | Hand / wrong tool | Wood | Gold | Stone | Copper | Iron | Diamond | Netherite |
-|---|---|---|---|---|---|---|---|---|
-| Stone | 12x (7.5) | 1.8 (1.15) | 0.3 (0.2) | 0.9 (0.6) | 0.75 (0.45) | 0.55 (0.4) | 0.3 | 0.25 |
-| Deepslate | 48x (15) | 7.2 (2.25) | 1.2 (0.4) | 3.6 (1.15) | 2.9 (0.9) | 2.0 (0.75) | 0.6 | 0.45 (0.5) |
-| Deepslate iron ore | 72x | 36x | 6x | 5.4 (1.7) | 4.3 (1.35) | 3.0 (1.15) | 0.85 | 0.65 (0.75) |
-| Gold or diamond ore | 24x | 12x | 2x | 6x (3.75) | 4.8x (3.0) | 1.1 (0.75) | 0.6 | 0.45 |
+<!-- report:mining-curve -->
+Seconds per block on the ground, no Efficiency or Haste; vanilla's in brackets. "no drop": the block drops nothing, as in vanilla.
 
-  (Full table: `MiningMilestoneGameTest.TABLE` and the Mining Speed Curves page.)
+| Block | Hand | Wood | Gold | Stone | Copper | Quartz | Iron | Diamond | Netherite |
+|---|---|---|---|---|---|---|---|---|---|
+| Dirt | 1 (0.75) | 1 (0.75) | 1 (0.75) | 1 (0.75) | 1 (0.75) | 1 (0.75) | 1 (0.75) | 1 (0.75) | 1 (0.75) |
+| Oak Log | 3.9 (3) | 3.9 (3) | 3.9 (3) | 3.9 (3) | 3.9 (3) | 3.9 (3) | 3.9 (3) | 3.9 (3) | 3.9 (3) |
+| Stone | 12.05 (7.5) no drop | 1.8 (1.15) | 0.3 (0.2) | 0.9 (0.6) | 0.75 (0.45) | 0.55 (0.4) | 0.55 (0.4) | 0.3 (0.3) | 0.25 (0.25) |
+| Cobblestone | 16 (10) no drop | 2.4 (1.5) | 0.4 (0.25) | 1.2 (0.75) | 1 (0.6) | 0.75 (0.5) | 0.75 (0.5) | 0.4 (0.4) | 0.3 (0.35) |
+| Deepslate | 48.05 (15) no drop | 7.2 (2.25) | 1.2 (0.4) | 3.6 (1.15) | 2.9 (0.9) | 2 (0.75) | 2 (0.75) | 0.6 (0.6) | 0.45 (0.5) |
+| Cobbled Deepslate | 56 (17.5) no drop | 8.4 (2.65) | 1.45 (0.45) | 4.2 (1.35) | 3.4 (1.05) | 2.35 (0.9) | 2.35 (0.9) | 0.7 (0.7) | 0.5 (0.6) |
+| Iron Ore | 24.05 (15) no drop | 12.05 (7.5) no drop | 2 (1.25) no drop | 1.8 (1.15) | 1.45 (0.9) | 1.1 (0.75) | 1.1 (0.75) | 0.6 (0.6) | 0.45 (0.5) |
+| Deepslate Iron Ore | 72 (22.5) no drop | 36 (11.25) no drop | 6.05 (1.9) no drop | 5.4 (1.7) | 4.35 (1.35) | 3 (1.15) | 3 (1.15) | 0.85 (0.85) | 0.65 (0.75) |
+| Gold Ore | 24.05 (15) no drop | 12.05 (7.5) no drop | 2 (1.25) no drop | 6.05 (3.75) no drop | 4.85 (3.05) no drop | 1.1 (0.75) | 1.1 (0.75) | 0.6 (0.6) | 0.45 (0.5) |
+| Deepslate Gold Ore | 72 (22.5) no drop | 36 (11.25) no drop | 6.05 (1.9) no drop | 18 (5.65) no drop | 14.45 (4.5) no drop | 3 (1.15) | 3 (1.15) | 0.85 (0.85) | 0.65 (0.75) |
+| Diamond Ore | 24.05 (15) no drop | 12.05 (7.5) no drop | 2 (1.25) no drop | 6.05 (3.75) no drop | 4.85 (3.05) no drop | 1.1 (0.75) | 1.1 (0.75) | 0.6 (0.6) | 0.45 (0.5) |
+| Deepslate Diamond Ore | 72 (22.5) no drop | 36 (11.25) no drop | 6.05 (1.9) no drop | 18 (5.65) no drop | 14.45 (4.5) no drop | 3 (1.15) | 3 (1.15) | 0.85 (0.85) | 0.65 (0.75) |
+| Redstone Ore | 24.05 (15) no drop | 12.05 (7.5) no drop | 2 (1.25) no drop | 6.05 (3.75) no drop | 4.85 (3.05) no drop | 1.1 (0.75) | 1.1 (0.75) | 0.6 (0.6) | 0.45 (0.5) |
+| Netherrack | 2.6 (2) no drop | 0.4 (0.3) | 0.1 (0.05) | 0.2 (0.15) | 0.2 (0.15) | 0.1 (0.1) | 0.15 (0.1) | 0.1 (0.1) | 0.1 (0.1) |
+| Obsidian | 325 (250) no drop | 162.5 (125) no drop | 27.1 (20.85) no drop | 81.25 (62.5) no drop | 65 (50) no drop | 51.05 (41.7) no drop | 51.05 (41.7) no drop | 9.4 (9.4) | 7.6 (8.35) |
+| Block of Iron | 32.5 (25) no drop | 16.25 (12.5) no drop | 2.75 (2.1) no drop | 2.45 (1.9) | 1.95 (1.5) | 1.55 (1.25) | 1.55 (1.25) | 0.95 (0.95) | 0.8 (0.85) |
+| Ancient Debris | 195.05 (150) no drop | 97.55 (75) no drop | 16.25 (12.5) no drop | 48.8 (37.5) no drop | 39 (30) no drop | 30.65 (25) no drop | 30.65 (25) no drop | 5.65 (5.65) | 4.55 (5) |
+
+Times vanilla's time (x1 = vanilla, above 1 = slower).
+
+| Block | Hand | Wood | Gold | Stone | Copper | Quartz | Iron | Diamond | Netherite |
+|---|---|---|---|---|---|---|---|---|---|
+| Dirt | x1.33 | x1.33 | x1.33 | x1.33 | x1.33 | x1.33 | x1.33 | x1.33 | x1.33 |
+| Oak Log | x1.3 | x1.3 | x1.3 | x1.3 | x1.3 | x1.3 | x1.3 | x1.3 | x1.3 |
+| Stone | x1.61 | x1.57 | x1.5 | x1.5 | x1.67 | x1.38 | x1.38 | x1 | x1 |
+| Cobblestone | x1.6 | x1.6 | x1.6 | x1.6 | x1.67 | x1.5 | x1.5 | x1 | x0.86 |
+| Deepslate | x3.2 | x3.2 | x3 | x3.13 | x3.22 | x2.67 | x2.67 | x1 | x0.9 |
+| Cobbled Deepslate | x3.2 | x3.17 | x3.22 | x3.11 | x3.24 | x2.61 | x2.61 | x1 | x0.83 |
+| Iron Ore | x1.6 | x1.61 | x1.6 | x1.57 | x1.61 | x1.47 | x1.47 | x1 | x0.9 |
+| Deepslate Iron Ore | x3.2 | x3.2 | x3.18 | x3.18 | x3.22 | x2.61 | x2.61 | x1 | x0.87 |
+| Gold Ore | x1.6 | x1.61 | x1.6 | x1.61 | x1.59 | x1.47 | x1.47 | x1 | x0.9 |
+| Deepslate Gold Ore | x3.2 | x3.2 | x3.18 | x3.19 | x3.21 | x2.61 | x2.61 | x1 | x0.87 |
+| Diamond Ore | x1.6 | x1.61 | x1.6 | x1.61 | x1.59 | x1.47 | x1.47 | x1 | x0.9 |
+| Deepslate Diamond Ore | x3.2 | x3.2 | x3.18 | x3.19 | x3.21 | x2.61 | x2.61 | x1 | x0.87 |
+| Redstone Ore | x1.6 | x1.61 | x1.6 | x1.61 | x1.59 | x1.47 | x1.47 | x1 | x0.9 |
+| Netherrack | x1.3 | x1.33 | x2 | x1.33 | x1.33 | x1 | x1.5 | x1 | x1 |
+| Obsidian | x1.3 | x1.3 | x1.3 | x1.3 | x1.3 | x1.22 | x1.22 | x1 | x0.91 |
+| Block of Iron | x1.3 | x1.3 | x1.31 | x1.29 | x1.3 | x1.24 | x1.24 | x1 | x0.94 |
+| Ancient Debris | x1.3 | x1.3 | x1.3 | x1.3 | x1.3 | x1.23 | x1.23 | x1 | x0.91 |
+
+Efficiency: seconds per block, vanilla's in brackets.
+
+| Tool on block | None | Eff 1 | Eff 2 | Eff 3 | Eff 4 | Eff 5 |
+|---|---|---|---|---|---|---|
+| Iron Pickaxe on Stone | 0.55 (0.4) | 0.4 (0.3) | 0.3 (0.25) | 0.2 (0.15) | 0.2 (0.1) | 0.15 (0.1) |
+| Iron Pickaxe on Deepslate | 2 (0.75) | 1.35 (0.6) | 0.95 (0.45) | 0.75 (0.3) | 0.6 (0.2) | 0.5 (0.15) |
+| Diamond Pickaxe on Stone | 0.3 (0.3) | 0.2 (0.25) | 0.15 (0.2) | 0.15 (0.15) | 0.1 (0.1) | 0.1 (0.1) |
+| Diamond Pickaxe on Deepslate | 0.6 (0.6) | 0.4 (0.45) | 0.3 (0.35) | 0.25 (0.25) | 0.2 (0.2) | 0.15 (0.15) |
+| Netherite Pickaxe on Stone | 0.25 (0.25) | 0.15 (0.25) | 0.1 (0.2) | 0.1 (0.15) | 0.1 (0.1) | 0.05 (0.1) |
+| Netherite Pickaxe on Deepslate | 0.45 (0.5) | 0.3 (0.45) | 0.2 (0.35) | 0.15 (0.25) | 0.15 (0.2) | 0.1 (0.15) |
+<!-- /report:mining-curve -->
+
 - **Wear:** 1 per stone block (vanilla); per deepslate block 2 for every tier below diamond, 1 for diamond and netherite.
 - **Efficiency** multiplies a tiered tool's speed (x1.5, 2.1, 2.8, 3.5, 4.25 at I-V) instead of vanilla's flat bonus. **Quartz** is iron on the curve, plus 1.6x on Nether blocks.
 - **Bare hands** are on the plateau (rule 3): logs and dirt 1.3x vanilla's time, stone 1.6x, deepslate 3.2x (all no-drop where vanilla is).
@@ -164,7 +213,7 @@ Owner playtest: it wasn't clear which tool/block pairs just mine slowly and whic
 
 #### Speed (superseded the same day)
 
-The first build gave a too-weak pickaxe vanilla's speed x0.5; that made some no-drop cells quicker than drops in deepslate. Now a too-weak pickaxe just gets its rung's slowdown on top of vanilla's /100 (The curve, rule 5). Tests: core `wrongTierTakesVanillaTimesItsSlowdown` (copper on gold ore 96 ticks, on a gold block 78, iron on obsidian 1021, stone pickaxe on deepslate 72); milestone `curveFollowsTheOwnersRules`, `noDropTable` (every cell), `noDropWithEfficiencyHasteAndGems` (Efficiency V copper on gold ore 23 ticks, Efficiency V iron on obsidian 241, Haste II copper on gold ore 69, +50% gem 64), `noDropOnlyForTheRightToolType` (iron axe on stone 240 and iron pickaxe on a log 78, both on the plateau like a hand; another mod's pickaxe stays vanilla: Efficiency V speed-6 on gold ore 10, iron ore 3, speed-1.2 on a gold block 250).
+The first build gave a too-weak pickaxe vanilla's speed x0.5; that made some no-drop cells quicker than drops in deepslate. Now a too-weak pickaxe just gets its rung's slowdown on top of vanilla's /100 (The curve, rule 5). Tests: core `wrongTierTakesVanillaTimesItsSlowdown` (copper on gold ore 96 ticks, on a gold block 78, iron on obsidian 1021, stone pickaxe on deepslate 72); milestone `curveFollowsTheOwnersRules` (every rule on every table block; the numbers themselves are the `mining-curve` report), `noDropWithEfficiencyHasteAndGems` (Efficiency V copper on gold ore 23 ticks, Efficiency V iron on obsidian 241, Haste II copper on gold ore 69, +50% gem 64), `noDropOnlyForTheRightToolType` (iron axe on stone 240 and iron pickaxe on a log 78, both on the plateau like a hand; another mod's pickaxe stays vanilla: Efficiency V speed-6 on gold ore 10, iron ore 3, speed-1.2 on a gold block 250).
 
 #### The cue (tink and a particle)
 
