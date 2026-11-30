@@ -16,6 +16,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import io.github.bubba8587.bubbas_reworked_mobs.world.Absence;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
@@ -269,7 +270,7 @@ public final class SpiderTerritories {
 	}
 
 	/**
-	 * Whether its giant is known gone: not a loaded entity, and the chunk it was last seen in has its entities loaded
+	 * Whether its giant is known gone: not a loaded entity, and every chunk around where it was last seen has its entities loaded
 	 * (so it would be there). Seen alive, the chunk it stands in is remembered. Never seen: its own four chunks stand in.
 	 */
 	public static boolean ownerGone(ServerLevel level, Territory t) {
@@ -278,7 +279,7 @@ public final class SpiderTerritories {
 			return false;
 		}
 		if (t.lastSeen.isPresent()) {
-			return level.areEntitiesLoaded(t.lastSeen.get());
+			return Absence.aroundLoaded(level, ChunkPos.unpack(t.lastSeen.get()));
 		}
 		for (long c : t.chunks()) {
 			if (!level.areEntitiesLoaded(c)) {

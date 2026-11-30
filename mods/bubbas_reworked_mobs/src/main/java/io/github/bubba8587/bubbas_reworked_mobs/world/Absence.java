@@ -20,6 +20,11 @@ public final class Absence {
 		if (level.getEntity(id) != null) {
 			return false;
 		}
-		return ChunkPos.rangeClosed(ChunkPos.containing(lastAt), 1).allMatch(c -> level.areEntitiesLoaded(c.pack()));
+		return aroundLoaded(level, ChunkPos.containing(lastAt));
+	}
+
+	/** Whether every chunk within one of {@code lastIn} has its entities loaded. */
+	public static boolean aroundLoaded(ServerLevel level, ChunkPos lastIn) {
+		return ChunkPos.rangeClosed(lastIn, 1).allMatch(c -> level.areEntitiesLoaded(c.pack()));
 	}
 }
