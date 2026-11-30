@@ -19,6 +19,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.monster.Enemy;
@@ -61,12 +62,11 @@ public class TotemOfWardingItem extends io.github.bubba8587.bubbas_totems_artifa
 
 	/** One pulse around holder. */
 	public static void pulse(ServerLevel level, LivingEntity holder) {
-		long now = level.getGameTime();
 		Vec3 centre = holder.position();
 		double r = WardingTuning.PULSE_RADIUS;
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, holder.getBoundingBox().inflate(r),
 				EntitySelector.withinDistance(holder.getX(), holder.getY(), holder.getZ(), r).and(EntitySelector.ENTITY_STILL_ALIVE).and(m -> m != holder && m instanceof Enemy))) {
-			scare(mob, holder, now);
+			scare(mob, holder);
 		}
 		SleeperHook.get().calm(level, centre, r, WardingTuning.PULSE_CALM_POINTS);
 		// A ring of soul fire flying outward low around the holder
@@ -82,12 +82,20 @@ public class TotemOfWardingItem extends io.github.bubba8587.bubbas_totems_artifa
 		level.playSound(null, centre.x, centre.y, centre.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, 0.6F);
 	}
 
-	private static void scare(Mob mob, LivingEntity holder, long now) {
-		// (zombies, skeletons, creepers, spiders...) get the flee goal
-		if (mob.getBrain().checkMemory(MemoryModuleType.AVOID_TARGET, MemoryStatus.REGISTERED)) {
-			mob.getBrain().setMemoryWithExpiry(MemoryModuleType.AVOID_TARGET, holder, WardingTuning.FLEE_TICKS);
+	/** Sends mob away from holder through what moves it: vanilla's retreat for a brain, the flee goal for goals. */
+	public static void scare(Mob mob, LivingEntity holder) {
+		Brain<?> brain = mob.getBrain();
+		if (WardFleeGoal.isBrainDriven(mob)) {
+			if (!brain.checkMemory(MemoryModuleType.AVOID_TARGET, MemoryStatus.REGISTERED) && !brain.checkMemory(MemoryModuleType.PACIFIED, MemoryStatus.REGISTERED)) {
+				return;
+			}
+			// vanilla's retreat (PiglinAi, HoglinAi setAvoidTarget; BecomePassiveIfMemoryPresent)
+			brain.eraseMemory(MemoryModuleType.ATTACK_TARGET);
+			brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+			brain.setMemoryWithExpiry(MemoryModuleType.PACIFIED, Boolean.TRUE, WardingTuning.FLEE_TICKS);
 		} else if (mob instanceof PathfinderMob pathfinder && WardFleeGoal.isGoalDriven(pathfinder)) {
-			WardFleeGoal.of(pathfinder).scare(holder, now + WardingTuning.FLEE_TICKS);
+			WardFleeGoal.of(pathfinder).scare(holder, mob.level().getGameTime() + WardingTuning.FLEE_TICKS);
 		}
+		brain.setMemoryWithExpiry(MemoryModuleType.AVOID_TARGET, holder, WardingTuning.FLEE_TICKS);
 	}
 }

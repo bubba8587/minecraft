@@ -4,6 +4,7 @@
     "minecraft:piglin_brute",
     "minecraft:hoglin",
     "minecraft:zoglin",
-    "minecraft:warden"
+    "minecraft:warden",
+    "bubbas_reworked_mobs:boss_piglin"
   ]
 }

@@ -74,7 +74,7 @@ import org.jspecify.annotations.Nullable;
 public class BossPiglin extends AbstractPiglin {
 	/** His mind's states (specs/boss-piglin.md "Player-action table"). */
 	public enum Mind {
-		SEATED, FIGHTING, RETURNING, FLEEING
+		SEATED, FIGHTING, RETURNING, FLEEING, WARDED
 	}
 
 	/** Vanilla's hurt-by test (HurtByTargetGoal): no creative or spectator players, no allies, not in peaceful. */
@@ -84,7 +84,7 @@ public class BossPiglin extends AbstractPiglin {
 
 	private static final EntityDataAccessor<Boolean> DATA_SEATED = SynchedEntityData.defineId(BossPiglin.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_FLEEING = SynchedEntityData.defineId(BossPiglin.class, EntityDataSerializers.BOOLEAN);
-	/** Running away right now (from a player, or for the portal), as opposed to just being in fleeing mode. */
+	/** Running away right now (from a player, for the portal, or warded off), as opposed to just being in fleeing mode. */
 	private static final EntityDataAccessor<Boolean> DATA_RUNNING = SynchedEntityData.defineId(BossPiglin.class, EntityDataSerializers.BOOLEAN);
 	private static final String SITE_KEY = "bubbas_reworked_mobs:outpost";
 	private static final String SEAT_KEY = "bubbas_reworked_mobs:seat";
@@ -93,7 +93,7 @@ public class BossPiglin extends AbstractPiglin {
 	private static final String SEATED_KEY = "bubbas_reworked_mobs:seated";
 	private static final String FLEEING_KEY = "bubbas_reworked_mobs:fleeing";
 
-	/** Memories vanilla piglin code reads or writes on any piglin near it (anger broadcasts, hunting checks). */
+	/** Memories vanilla piglin code and warding read or write on him (anger broadcasts, hunting checks, the avoid target). */
 	private static final Brain.Provider<BossPiglin> BRAIN = brainProvider();
 
 	@SuppressWarnings("deprecation")
@@ -113,6 +113,7 @@ public class BossPiglin extends AbstractPiglin {
 	private int slapCooldown;
 	private @Nullable Goal avoidGoal;
 	private @Nullable Goal escapeGoal;
+	private java.util.@Nullable Set<Goal> ownGoals;
 	private final Phases<Mind> mind;
 	private final Attempts<BlockPos> returnTries = new Attempts<>(BossPiglinTuning.RETURN_TRIES, BossPiglinTuning.RETURN_TICKS);
 	private @Nullable LivingEntity foe;
@@ -137,6 +138,7 @@ public class BossPiglin extends AbstractPiglin {
 				.limit(Mind.RETURNING, BossPiglinTuning.RETURN_TICKS, Mind.FLEEING)
 				.openEnded(Mind.FLEEING, "no throne to keep: he wanders; running is the flee goal's, which stops 3 s after the last player leaves")
 				.beat(Mind.FLEEING, BossPiglinTuning.STAND_BEAT)
+				.limit(Mind.WARDED, BossPiglinTuning.WARDED_TICKS, Mind.RETURNING)
 				.start(Mind.FLEEING);
 		if (!level.isClientSide()) {
 			this.mind.track(this);
@@ -168,6 +170,12 @@ public class BossPiglin extends AbstractPiglin {
 		return BRAIN.makeBrain(this, packedBrain);
 	}
 
+	@SuppressWarnings("unchecked")
+	@Override
+	public Brain<BossPiglin> getBrain() {
+		return (Brain<BossPiglin>) super.getBrain();
+	}
+
 	// --- state -------------------------------------------------------------------------------------------
 
 	@Override
@@ -186,6 +194,12 @@ public class BossPiglin extends AbstractPiglin {
 	@Override
 	public int getMaxFallDistance() {
 		return this.isFleeing() ? BossPiglinTuning.FLEE_MAX_FALL : super.getMaxFallDistance();
+	}
+
+	/** Seated, he rests on his throne: paths can start from it. */
+	@Override
+	public boolean onGround() {
+		return this.isSeated() || super.onGround();
 	}
 
 	public boolean isFleeing() {
@@ -287,10 +301,23 @@ public class BossPiglin extends AbstractPiglin {
 				this.getNavigation().stop();
 				this.makeSound(SoundEvents.PIGLIN_RETREAT);
 			}
+			case WARDED -> {
+				if (from == Mind.SEATED) {
+					this.rise();
+				}
+				this.foe = null;
+				this.aim(null);
+				this.makeSound(SoundEvents.PIGLIN_RETREAT);
+			}
 			case SEATED -> {
 			}
 		}
 		this.syncMind();
+	}
+
+	/** Something he should keep away from is in his brain (a Totem of Warding's pulse), and still about. */
+	private boolean warded() {
+		return this.getBrain().getMemory(MemoryModuleType.AVOID_TARGET).filter(e -> e.isAlive() && e.level() == this.level()).isPresent();
 	}
 
 	/** His target, in the brain memory a piglin's getTarget reads as well as the field. */
@@ -496,6 +523,7 @@ public class BossPiglin extends AbstractPiglin {
 
 	@Override
 	protected void registerGoals() {
+		this.ownGoals = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new SitGoal());
 		this.goalSelector.addGoal(2, new SlapGoal());
@@ -511,11 +539,23 @@ public class BossPiglin extends AbstractPiglin {
 			}
 		});
 		this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+		this.goalSelector.getAvailableGoals().forEach(g -> this.ownGoals.add(g.getGoal()));
+	}
+
+	/** A goal that isn't his (a ward's walk-out or flee goal) has taken his legs; null if none. */
+	private @Nullable Goal outsideMover() {
+		for (var wrapped : this.goalSelector.getAvailableGoals()) {
+			if (wrapped.isRunning() && wrapped.getFlags().contains(Goal.Flag.MOVE) && this.ownGoals != null && !this.ownGoals.contains(wrapped.getGoal())) {
+				return wrapped.getGoal();
+			}
+		}
+		return null;
 	}
 
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		this.getBrain().tick(level, this);
 		Mind before = this.mind.state();
 		this.mind.tick();
 		if (this.mind.state() != before) {
@@ -526,6 +566,14 @@ public class BossPiglin extends AbstractPiglin {
 			this.enter(Mind.FLEEING, "his roster is gone");
 		}
 		LivingEntity hit = this.newAttacker(level);
+		if (!this.mind.is(Mind.FLEEING) && !this.mind.is(Mind.WARDED)) {
+			Goal mover = this.outsideMover();
+			if (this.warded()) {
+				this.enter(Mind.WARDED, "warded off by " + this.getBrain().getMemory(MemoryModuleType.AVOID_TARGET).get().getName().getString());
+			} else if (mover != null) {
+				this.enter(Mind.WARDED, "moved by " + mover.getClass().getSimpleName());
+			}
+		}
 		switch (this.mind.state()) {
 			case SEATED -> {
 				this.holdSeat();
@@ -548,9 +596,14 @@ public class BossPiglin extends AbstractPiglin {
 					this.holdStill();
 				}
 			}
+			case WARDED -> {
+				if (!this.warded() && this.outsideMover() == null) {
+					this.enter(Mind.RETURNING, "the ward let him go");
+				}
+			}
 		}
-		this.entityData.set(DATA_RUNNING, this.mind.is(Mind.FLEEING) && this.goalSelector.getAvailableGoals().stream()
-				.anyMatch(g -> g.isRunning() && (g.getGoal() == this.avoidGoal || g.getGoal() == this.escapeGoal)));
+		this.entityData.set(DATA_RUNNING, this.mind.is(Mind.WARDED) || this.mind.is(Mind.FLEEING) && (this.outsideMover() != null || this.goalSelector.getAvailableGoals().stream()
+				.anyMatch(g -> g.isRunning() && (g.getGoal() == this.avoidGoal || g.getGoal() == this.escapeGoal))));
 		if (!this.mind.is(Mind.FLEEING)) {
 			return;
 		}
@@ -698,7 +751,7 @@ public class BossPiglin extends AbstractPiglin {
 			this.seatedBlendO = this.seatedBlend;
 			this.fleeingBlendO = this.fleeingBlend;
 			this.seatedBlend = Mth.approach(this.seatedBlend, this.isSeated() ? 1.0F : 0.0F, BossPiglinTuning.BLEND_STEP);
-			this.fleeingBlend = Mth.approach(this.fleeingBlend, this.isFleeing() && this.entityData.get(DATA_RUNNING) ? 1.0F : 0.0F, BossPiglinTuning.BLEND_STEP);
+			this.fleeingBlend = Mth.approach(this.fleeingBlend, this.entityData.get(DATA_RUNNING) ? 1.0F : 0.0F, BossPiglinTuning.BLEND_STEP);
 		}
 	}
 

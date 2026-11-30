@@ -258,6 +258,57 @@ public class BossPiglinGameTest {
 	}
 
 	/**
+	 * Warded off (an avoid target in his brain, as a Totem of Warding's pulse leaves; Totems & Artifacts' warding tests
+	 * check the pulse itself): seated, fighting or walking back, he leaves the state within a tick or two, and when the
+	 * scare wears off he heads back and sits down again.
+	 */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 600)
+	public void wardedOffHeLeavesEveryStateThenSitsAgain(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BossPiglin boss = BossPiglins.BOSS_PIGLIN.create(level, EntitySpawnReason.COMMAND);
+		Vec3 seat = helper.absoluteVec(new Vec3(11.5, 8.0, 16.5));
+		boss.snapTo(seat.x, seat.y, seat.z, 90.0F, 0.0F);
+		level.addFreshEntity(boss);
+		boss.seatAt(seat, 90.0F);
+		TestCleanup.whenDone(helper, boss::discard);
+		ServerPlayer player = TestPlayers.connected(helper, GameType.SURVIVAL);
+		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 4, false, false));
+		Vec3 p = helper.absoluteVec(new Vec3(6.5, 8.0, 16.5));
+		player.snapTo(p.x, p.y, p.z, -90.0F, 0.0F);
+		long[] at = new long[1];
+		Runnable ward = () -> {
+			boss.getBrain().setMemoryWithExpiry(net.minecraft.world.entity.ai.memory.MemoryModuleType.AVOID_TARGET, player, 40L);
+			at[0] = helper.getTick();
+		};
+		Runnable leftAtOnce = () -> {
+			helper.assertTrue(boss.mind() == BossPiglin.Mind.WARDED && !boss.isSeated() && boss.getTarget() == null,
+					"warded off, he leaves what he was doing: " + io.github.bubba8587.shared.test.MobTrace.minds(boss));
+			helper.assertTrue(helper.getTick() - at[0] <= 2, "within a tick or two, took " + (helper.getTick() - at[0]));
+		};
+		Runnable seatedAgain = () -> helper.assertTrue(boss.isSeated() && boss.position().distanceTo(seat) < 0.1,
+				"the scare over, he sits on his throne again: at " + boss.position() + " " + io.github.bubba8587.shared.test.MobTrace.minds(boss));
+		helper.startSequence()
+				.thenIdle(5)
+				.thenExecute(() -> {
+					helper.assertTrue(boss.mind() == BossPiglin.Mind.SEATED, "seated to start");
+					ward.run();
+				})
+				.thenWaitUntil(leftAtOnce)
+				.thenWaitUntil(() -> helper.assertTrue(boss.mind() == BossPiglin.Mind.RETURNING, "the scare wears off: " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenWaitUntil(seatedAgain)
+				.thenExecute(() -> boss.hurtServer(level, level.damageSources().playerAttack(player), 1.0F))
+				.thenWaitUntil(() -> helper.assertTrue(boss.mind() == BossPiglin.Mind.FIGHTING && !boss.settling(), "hit, he fights: " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenExecute(ward)
+				.thenWaitUntil(leftAtOnce)
+				.thenWaitUntil(() -> helper.assertTrue(boss.mind() == BossPiglin.Mind.RETURNING, "the scare wears off: " + io.github.bubba8587.shared.test.MobTrace.minds(boss)))
+				.thenExecute(ward)
+				.thenWaitUntil(leftAtOnce)
+				.thenWaitUntil(seatedAgain)
+				.thenSucceed();
+	}
+
+	/**
 	 * A roster that is only in unloaded chunks (removed the way a chunk unload removes them, so still on the outpost's
 	 * list) doesn't keep him seated: he waits out the chunk-loading grace, then stands and flees.
 	 */

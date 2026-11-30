@@ -91,5 +91,27 @@ final class TestSupport {
 		static boolean keptAsleep(Level level, BlockPos absolute) {
 			return io.github.bubba8587.bubbas_reworked_mobs.api.Sleepers.isKeptAsleep(level, absolute);
 		}
+
+		/** A Boss Piglin seated at {@code at} (relative feet) facing {@code yaw}, with no outpost (no roster to lose). */
+		static net.minecraft.world.entity.Mob seatedBossPiglin(GameTestHelper helper, net.minecraft.world.phys.Vec3 at, float yaw) {
+			ServerLevel level = helper.getLevel();
+			var boss = io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins.BOSS_PIGLIN.create(level,
+					net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			net.minecraft.world.phys.Vec3 seat = helper.absoluteVec(at);
+			boss.snapTo(seat.x, seat.y, seat.z, yaw, 0.0F);
+			boss.setImmuneToZombification(true);
+			level.addFreshEntity(boss);
+			boss.seatAt(seat, yaw);
+			return boss;
+		}
+
+		/** A Boss Piglin's mind state and its last transitions, for failure messages. */
+		static String bossMind(net.minecraft.world.entity.Mob boss) {
+			return io.github.bubba8587.shared.test.MobTrace.minds(boss);
+		}
+
+		static boolean bossSeated(net.minecraft.world.entity.Mob boss) {
+			return ((io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglin) boss).isSeated();
+		}
 	}
 }

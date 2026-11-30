@@ -5,8 +5,10 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import io.github.bubba8587.bubbas_totems_artifacts.mixin.BrainAccessor;
 import io.github.bubba8587.bubbas_totems_artifacts.mixin.MobAccessor;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
@@ -42,9 +44,14 @@ public final class WardFleeGoal extends Goal {
 		});
 	}
 
-	/** Whether the mob runs on goals (zombies, skeletons, creepers, spiders, endermen...). */
+	/** Whether goals move the mob (zombies, skeletons, creepers, spiders, endermen, the Boss Piglin...): it has goals and no brain behaviours. */
 	public static boolean isGoalDriven(PathfinderMob mob) {
-		return GOALS.containsKey(mob) || !((MobAccessor) mob).bta$goalSelector().getAvailableGoals().isEmpty();
+		return GOALS.containsKey(mob) || !isBrainDriven(mob) && !((MobAccessor) mob).bta$goalSelector().getAvailableGoals().isEmpty();
+	}
+
+	/** Whether vanilla's Brain moves the mob (piglins, hoglins, wardens, breezes...): its brain has behaviours. */
+	public static boolean isBrainDriven(Mob mob) {
+		return !((BrainAccessor) mob.getBrain()).bta$behaviorsByPriority().isEmpty();
 	}
 
 	/** Whether this mob is fleeing a totem holder right now (for tests). */

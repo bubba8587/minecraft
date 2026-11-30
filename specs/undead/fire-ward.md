@@ -23,7 +23,7 @@ Code:
   - a campfire counts only while lit (`CampfireBlock.isLitCampfire`, as `PiglinSpecificSensor.isValidRepellent`);
   - the nearest is found with `findBlocksInBoxByManhattanDistance(pos, 6, 3).filterState(FireWard::repels).findFirst()` (as `HoglinSpecificSensor`);
   - the mob walks to `DefaultRandomPos.getPosAway` from it.
-- `undead/FireWard` is a goal (priority 1, MOVE flag), added in `Mob`'s constructor by `mixin/FireWardMixin` to every server-side mob for which `FireWard.fearsFire` holds: `Enemy`, `PathfinderMob`, not `fireImmune()`, not in entity tag `#bubbas_reworked_mobs:unafraid_of_fire` (piglin, piglin brute, hoglin, zoglin, warden). Runs only with no target.
+- `undead/FireWard` is a goal (priority 1, MOVE flag), added in `Mob`'s constructor by `mixin/FireWardMixin` to every server-side mob for which `FireWard.fearsFire` holds: `Enemy`, `PathfinderMob`, not `fireImmune()`, not in entity tag `#bubbas_reworked_mobs:unafraid_of_fire` (piglin, piglin brute, hoglin, zoglin, warden, and the Boss Piglin: a piglin, whose outpost has its fire). Runs only with no target.
 - A goal and not a brain sensor because the mobs it covers (zombies, skeletons, creepers, spiders...) are goal-driven. Brain-driven hostile mobs (breeze, creaking and the like) don't get it; worth an owner call if any of those should.
 - The tag is named `undead_repellents` although it repels every fire-fearing hostile mob, not only undead.
 

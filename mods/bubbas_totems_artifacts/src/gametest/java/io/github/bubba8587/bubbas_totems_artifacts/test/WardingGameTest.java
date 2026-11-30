@@ -91,6 +91,139 @@ public class WardingGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * Milestone. Piglins and hoglins run on vanilla brains: a pulse sends them off like any monster, even mid-fight with the
+	 * holder (their fight outranks their flight, so the pulse does what vanilla's own retreat does).
+	 */
+	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = FIELD, maxTicks = 100)
+	public void pulseSendsFightingPiglinsAndHoglinsAway(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 200, 4, false, false));
+		Vec3 at = helper.absoluteVec(new Vec3(12.5, 1.0, 8.5));
+		player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		ItemStack totem = new ItemStack(ModItems.TOTEM_OF_WARDING);
+		player.setItemInHand(InteractionHand.MAIN_HAND, totem);
+		var piglin = helper.spawn(EntityTypes.PIGLIN, new BlockPos(16, 1, 8));
+		piglin.setBaby(false);
+		piglin.setImmuneToZombification(true);
+		piglin.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(net.minecraft.world.item.Items.GOLDEN_SWORD));
+		var hoglin = helper.spawn(EntityTypes.HOGLIN, new BlockPos(8, 1, 8));
+		hoglin.setBaby(false);
+		hoglin.setImmuneToZombification(true);
+		java.util.List<net.minecraft.world.entity.Mob> mobs = java.util.List.of(piglin, hoglin);
+		double[] start = new double[2];
+		helper.onEachTick(() -> player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F));
+		helper.startSequence()
+				.thenExecute(() -> mobs.forEach(m -> m.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET, player)))
+				.thenIdle(5)
+				.thenExecute(() -> {
+					for (int i = 0; i < mobs.size(); i++) {
+						start[i] = mobs.get(i).distanceTo(player);
+					}
+					totem.inventoryTick(helper.getLevel(), player, EquipmentSlot.MAINHAND);
+				})
+				.thenIdle(40)
+				.thenExecute(() -> {
+					helper.getLevel().getServer().getPlayerList().remove(player);
+					for (int i = 0; i < mobs.size(); i++) {
+						var mob = mobs.get(i);
+						helper.assertTrue(mob.distanceTo(player) > start[i] + 2.0, mob.getType().toShortString() + " did not run: " + start[i] + " -> "
+								+ mob.distanceTo(player) + ", activity " + mob.getBrain().getActiveNonCoreActivity() + ", target " + mob.getTarget());
+					}
+				})
+				.thenSucceed();
+	}
+
+	/** Monster types a pulse can't move (specs/totems-artifacts/warding.md, "Not affected"): no goals, or a brain with no way to flee. */
+	private static final java.util.Set<String> UNMOVED = java.util.Set.of("minecraft:breeze", "minecraft:creaking", "minecraft:ender_dragon",
+			"minecraft:ghast", "minecraft:phantom", "minecraft:piglin_brute", "minecraft:warden", "minecraft:zoglin");
+
+	/**
+	 * Milestone. The rule over every monster type (with -PwithMobs, Reworked Mobs' too): a pulse reaches each one through
+	 * what moves it and never both ways. A brain with behaviours gets vanilla's retreat (its fight and walk target dropped,
+	 * the holder its avoid target), a mob moved by goals gets the flee goal (and the avoid target, where its brain keeps
+	 * one); only the listed types get neither.
+	 */
+	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = FIELD, maxTicks = 20)
+	public void everyMonsterHearsThePulseThroughWhatMovesIt(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer holder = TestSupport.survivalPlayer(helper);
+		Vec3 at = helper.absoluteVec(new Vec3(12.5, 1.0, 8.5));
+		holder.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		java.util.Set<String> unmoved = new java.util.TreeSet<>();
+		java.util.List<String> wrong = new java.util.ArrayList<>();
+		for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+			if (!type.isEnabled(level.enabledFeatures()) || !(type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND) instanceof net.minecraft.world.entity.Mob mob)) {
+				continue;
+			}
+			String id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+			if (mob instanceof net.minecraft.world.entity.monster.Enemy) {
+				mob.snapTo(at.x + 3.0, at.y, at.z, 0.0F, 0.0F);
+				var brain = mob.getBrain();
+				brain.setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET, holder);
+				io.github.bubba8587.bubbas_totems_artifacts.warding.TotemOfWardingItem.scare(mob, holder);
+				boolean byBrain = WardFleeGoal.isBrainDriven(mob);
+				boolean byGoal = mob instanceof net.minecraft.world.entity.PathfinderMob p && WardFleeGoal.isScared(p);
+				boolean avoids = brain.checkMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.AVOID_TARGET, net.minecraft.world.entity.ai.memory.MemoryStatus.VALUE_PRESENT)
+						&& brain.getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.AVOID_TARGET).get() == holder;
+				boolean pacified = brain.checkMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.PACIFIED, net.minecraft.world.entity.ai.memory.MemoryStatus.VALUE_PRESENT);
+				if (byBrain && byGoal) {
+					wrong.add(id + ": a brain mob given the flee goal too");
+				} else if (byBrain && (avoids || pacified) && brain.checkMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET, net.minecraft.world.entity.ai.memory.MemoryStatus.VALUE_PRESENT)) {
+					wrong.add(id + ": told to retreat but still has its attack target");
+				} else if (!byBrain && !byGoal && (avoids || pacified)) {
+					wrong.add(id + ": an avoid target nothing moves it by");
+				} else if (!byGoal && !avoids && !pacified) {
+					unmoved.add(id);
+				}
+			}
+			mob.discard();
+		}
+		level.getServer().getPlayerList().remove(holder);
+		helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+		java.util.Set<String> expected = new java.util.TreeSet<>(UNMOVED);
+		if (!TestSupport.withMobs()) {
+			expected.add("minecraft:giant"); // vanilla's giant has no goals; Reworked Mobs gives it some
+		}
+		helper.assertTrue(unmoved.equals(expected), "monsters a pulse can't move: " + unmoved + ", expected " + expected);
+		helper.succeed();
+	}
+
+	/**
+	 * Milestone (with Reworked Mobs; passes at once without it). The Boss Piglin is a monster like any other (B18): a pulse
+	 * stands him up off his throne and he backs off from the holder.
+	 */
+	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = FIELD, maxTicks = 100)
+	public void pulseSendsTheBossPiglinOffHisThrone(GameTestHelper helper) {
+		if (!TestSupport.withMobs()) {
+			helper.succeed();
+			return;
+		}
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		Vec3 at = helper.absoluteVec(new Vec3(4.5, 1.0, 8.5));
+		player.snapTo(at.x, at.y, at.z, -90.0F, 0.0F);
+		ItemStack totem = new ItemStack(ModItems.TOTEM_OF_WARDING);
+		player.setItemInHand(InteractionHand.MAIN_HAND, totem);
+		var boss = TestSupport.Mobs.seatedBossPiglin(helper, new Vec3(9.5, 1.0, 8.5), 90.0F);
+		double[] start = new double[1];
+		helper.startSequence()
+				.thenIdle(5)
+				.thenExecute(() -> {
+					helper.assertTrue(TestSupport.Mobs.bossSeated(boss), "not seated before the pulse: " + TestSupport.Mobs.bossMind(boss));
+					start[0] = boss.distanceTo(player);
+					totem.inventoryTick(helper.getLevel(), player, EquipmentSlot.MAINHAND);
+				})
+				.thenIdle(60)
+				.thenExecute(() -> {
+					helper.getLevel().getServer().getPlayerList().remove(player);
+					boss.discard();
+					helper.assertFalse(TestSupport.Mobs.bossSeated(boss), "still on his throne after a pulse: " + TestSupport.Mobs.bossMind(boss));
+					helper.assertTrue(boss.distanceTo(player) > start[0] + 2.0, "the boss did not back off: " + start[0] + " -> " + boss.distanceTo(player)
+							+ " " + TestSupport.Mobs.bossMind(boss));
+				})
+				.thenSucceed();
+	}
+
 	/** Milestone. The totem in the off hand pulses too; in the backpack it does nothing. */
 	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = FIELD, maxTicks = 20)
 	public void offHandPulsesBackpackDoesNot(GameTestHelper helper) {
@@ -207,6 +340,25 @@ public class WardingGameTest {
 			level.getServer().getPlayerList().remove(rider);
 			Wards.remove(level, key);
 			helper.succeed();
+		});
+	}
+
+	/** Milestone (with Reworked Mobs; passes at once without it). A ward over a seated Boss Piglin's throne sends him out like any monster. */
+	@GameTest(environment = "bubbas_totems_artifacts-test:warding_ward", structure = FIELD, maxTicks = 300)
+	public void wardOverTheBossPiglinsThroneSendsHimOut(GameTestHelper helper) {
+		if (!TestSupport.withMobs()) {
+			helper.succeed();
+			return;
+		}
+		ServerLevel level = helper.getLevel();
+		AABB area = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(0, 0, 0))), Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(10, 4, 16))));
+		Object key = new Object();
+		Wards.put(level, key, area, false, 400);
+		var boss = TestSupport.Mobs.seatedBossPiglin(helper, new Vec3(6.5, 1.0, 8.5), -90.0F);
+		helper.succeedWhen(() -> {
+			helper.assertFalse(area.contains(boss.position()), "the boss still inside the ward at " + boss.position() + " " + TestSupport.Mobs.bossMind(boss));
+			Wards.remove(level, key);
+			boss.discard();
 		});
 	}
 

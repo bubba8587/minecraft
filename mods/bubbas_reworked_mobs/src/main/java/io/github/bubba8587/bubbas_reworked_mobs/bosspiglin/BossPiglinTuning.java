@@ -56,6 +56,11 @@ public final class BossPiglinTuning {
 	/** He sits back down within this of the spot in front of the seat (blocks). */
 	public static final double SIT_REACH = 1.5;
 
+	// --- warded --------------------------------------------------------------------------------------
+
+	/** Warded (an avoid target in his brain, or a goal that isn't his moving him): at most this long (ticks) before he heads back. */
+	public static final int WARDED_TICKS = 200;
+
 	// --- fleeing -------------------------------------------------------------------------------------
 
 	/** While fleeing, a player (not creative or spectator) this near, seen or not, sets it running. */

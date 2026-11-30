@@ -50,7 +50,7 @@ Each mob mind has milestone game tests that walk its table: for each acting stat
 |---|---|---|---|---|
 | Camp member: at home, walking home, fighting back, stranded (`CampMemberMind`) | Reworked Mobs | `camp member` | [camp member minds](monster-camps/minds.md) | `CampMindsGameTest.hitWhileWalkingHomeFightsBack`, `walledOffFromHomeGivesUp`; trace `MobsReports.walkingHome` |
 | Camp patrol member: patrolling, stuck, alone (`CampPatrolGoal`) | Reworked Mobs | `camp patrol` | [patrols](monster-camps/patrols.md#the-patrol-mind) | `CampMindsGameTest.aLonePatrolMemberPatrolsAgainLater` |
-| Boss Piglin: seated, fighting, returning, fleeing (`BossPiglin`) | Reworked Mobs | `boss piglin` | [boss piglin](boss-piglin.md#player-action-table) | `BossPiglinGameTest.hitOnHisThroneHeStandsAndFights`, `standsWhenHisRosterIsOnlyInUnloadedChunks` |
+| Boss Piglin: seated, fighting, returning, fleeing, warded (`BossPiglin`) | Reworked Mobs | `boss piglin` | [boss piglin](boss-piglin.md#player-action-table) | `BossPiglinGameTest.hitOnHisThroneHeStandsAndFights`, `standsWhenHisRosterIsOnlyInUnloadedChunks`, `wardedOffHeLeavesEveryStateThenSitsAgain` |
 | Scuttler Golem (`ScuttlerGolem`) | World Tweaks | yes | [Scuttler Golem, Mind](world-tweaks/scuttler-golem.md#mind) | `GolemActionGameTest`, `ScuttlerRouteGameTest`; trace `scuttlerSculkBroken` |
 | Stoker Golem (`StokerGolem`) | World Tweaks | yes | [Stoker Golem, Mind](world-tweaks/stoker-golem.md#mind) | `GolemActionGameTest` |
 | Amethyst Golem (`AmethystGolem`) | World Tweaks | yes | [Amethyst Golem, Mind](world-tweaks/amethyst-golem.md#mind) | `GolemActionGameTest` |
