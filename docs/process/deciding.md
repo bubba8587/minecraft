@@ -17,6 +17,8 @@ Decide it yourself, build it, and move on when **any** of these holds:
 
 Then say what you chose in one line of your end-of-task message to the owner ("pillar creepers dig 3+ blocks from the pillar, on the far side from the player"). That line is the review; the owner overrides by saying so, or by playing it. Don't also write it to `BACKLOG.md`, and don't add "owner to playtest" anywhere: everything is playtested, so the note adds nothing.
 
+**Leave the long view to play.** Some questions only a longer stretch of real play answers: how a mechanic feels, how often a structure or a drop turns up across a world, whether a balance holds over hours. Don't stand a test in for those (no rolling a table a thousand times, no hour-long simulated worlds): the numbers go next to vanilla's (`tuning.md`), the build ships, and the owner judges it as they play. Tests are for our own logic doing what it says.
+
 **First, check the owner hasn't already ruled.** Before deciding anything, or turning an idea from an audit or a report into work, grep the project's spec for the topic and look for an owner ruling ("owner, <date>"). A ruling stands: changing it is the owner's call, even when the new idea looks better (a creeper warning below full was built on 2026-11-30 against the owner's "no" of 2026-11-29, and taken back out).
 
 ## When to ask, and how

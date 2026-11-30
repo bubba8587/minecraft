@@ -32,6 +32,7 @@ A home for a series of Minecraft mods, datapacks and resource packs, made with F
 | What does it look like? | one client part (the `look` skill), then read the PNG; textures alone: `tools/art-sheet.py` | 25-60 s |
 
 - **Test-lite** (owner): each mod's core suite (`<Mod>CoreGameTest`, one smoke test per main mechanic) runs on every build; everything else is milestone (`-PmilestoneTests`), run at release milestones and on tags. Confident work may write the objective in the spec instead of a test until release.
+- **Some things are the owner's to play** (owner, 2026-11-30): feel, pacing, how often things turn up across a world, and loot or spawn odds (vanilla's dice) aren't tested. Show the numbers next to vanilla's, ship, and let the owner judge them over a longer stretch of play. Don't build slow or statistical tests to stand in for that.
 - **Check yourself visually as you go** (owner): every visible change gets a client test screenshot you look at (more than one angle when it matters), fixed before moving on; subagents list their screenshots for the orchestrator.
 - A bug fix ships with a milestone test that would have caught it, or a written objective. A flaky test is a bug: `docs/process/fixing.md`.
 
