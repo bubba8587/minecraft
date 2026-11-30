@@ -1,6 +1,9 @@
 // dte:C6,B17,B18
 package io.github.bubba8587.bubbas_totems_artifacts.growth;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts;
 import io.github.bubba8587.bubbas_totems_artifacts.totems.TotemAreas;
 import io.github.bubba8587.bubbas_totems_artifacts.totems.TotemsTuning;
@@ -31,7 +34,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
  * range gets two more random ticks for each one vanilla gives it, so it grows about three times as fast. The sampling
  * is vanilla's: random positions per chunk section, skipping sections with nothing that ticks
  * ({@code LevelChunkSection.isRandomlyTicking}) and chunks vanilla isn't ticking, so the work is a few hundred block
- * lookups a tick for a held totem and bounded by {@link TotemsTuning#GROWTH_MAX_SAMPLES_PER_TICK} per area.
+ * lookups a tick for a held totem and bounded by {@link TotemsTuning#GROWTH_MAX_SAMPLES_PER_TICK} per area; over that, every
+ * section of the area is thinned by the same fraction, so all of it grows at the same reduced rate.
  *
  * <p>Held (either hand, players and mobs alike, B18): a box {@link TotemsTuning#GROWTH_RADIUS} blocks each way, extra
  * {@link TotemsTuning#GROWTH_HELD_EXTRA}. In a beacon: the beacon's area ({@link TotemAreas.Kind#GROWTH}), extra
@@ -149,10 +153,8 @@ public final class Growth {
 		if (maxY < minY) {
 			return 0;
 		}
-		RandomSource random = level.getRandom();
-		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		int samples = 0;
-		int grown = 0;
+		List<Slice> slices = new ArrayList<>();
+		double total = 0.0;
 		for (int cx = SectionPos.blockToSectionCoord(minX); cx <= SectionPos.blockToSectionCoord(maxX); cx++) {
 			for (int cz = SectionPos.blockToSectionCoord(minZ); cz <= SectionPos.blockToSectionCoord(maxZ); cz++) {
 				if (!level.shouldTickBlocksAt(ChunkPos.pack(cx, cz))) {
@@ -174,30 +176,45 @@ public final class Growth {
 					int y0 = Math.max(minY, SectionPos.sectionToBlockCoord(sy));
 					int y1 = Math.min(maxY, SectionPos.sectionToBlockCoord(sy) + 15);
 					double want = (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) * perBlock;
-					int n = (int) want;
-					if (random.nextDouble() < want - n) {
-						n++;
-					}
-					for (int i = 0; i < n; i++) {
-						if (samples++ >= TotemsTuning.GROWTH_MAX_SAMPLES_PER_TICK) {
-							return grown;
-						}
-						int x = x0 + random.nextInt(x1 - x0 + 1);
-						int y = y0 + random.nextInt(y1 - y0 + 1);
-						int z = z0 + random.nextInt(z1 - z0 + 1);
-						BlockState state = section.getBlockState(x & 15, y & 15, z & 15);
-						if (state.isRandomlyTicking() && state.is(BOOSTED)) {
-							pos.set(x, y, z);
-							state.randomTick(level, pos, random);
-							if (level.getBlockState(pos) != state) {
-								grown++;
-								level.sendParticles(ParticleTypes.HAPPY_VILLAGER, x + 0.5, y + 0.6, z + 0.5, 2, 0.25, 0.25, 0.25, 0.0);
-							}
-						}
+					slices.add(new Slice(section, x0, x1, y0, y1, z0, z1, want));
+					total += want;
+				}
+			}
+		}
+		// Over the cap: every section thinned by the same fraction.
+		double share = Math.min(1.0, TotemsTuning.GROWTH_MAX_SAMPLES_PER_TICK / Math.max(total, 1.0e-9));
+		RandomSource random = level.getRandom();
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		int samples = 0;
+		int grown = 0;
+		for (Slice slice : slices) {
+			double want = slice.want() * share;
+			int n = (int) want;
+			if (random.nextDouble() < want - n) {
+				n++;
+			}
+			for (int i = 0; i < n; i++) {
+				if (samples++ >= TotemsTuning.GROWTH_MAX_SAMPLES_PER_TICK) {
+					return grown;
+				}
+				int x = slice.x0() + random.nextInt(slice.x1() - slice.x0() + 1);
+				int y = slice.y0() + random.nextInt(slice.y1() - slice.y0() + 1);
+				int z = slice.z0() + random.nextInt(slice.z1() - slice.z0() + 1);
+				BlockState state = slice.section().getBlockState(x & 15, y & 15, z & 15);
+				if (state.isRandomlyTicking() && state.is(BOOSTED)) {
+					pos.set(x, y, z);
+					state.randomTick(level, pos, random);
+					if (level.getBlockState(pos) != state) {
+						grown++;
+						level.sendParticles(ParticleTypes.HAPPY_VILLAGER, x + 0.5, y + 0.6, z + 0.5, 2, 0.25, 0.25, 0.25, 0.0);
 					}
 				}
 			}
 		}
 		return grown;
+	}
+
+	/** One ticking chunk section's part of the area, and its share of samples before the cap. */
+	private record Slice(LevelChunkSection section, int x0, int x1, int y0, int y1, int z0, int z1, double want) {
 	}
 }

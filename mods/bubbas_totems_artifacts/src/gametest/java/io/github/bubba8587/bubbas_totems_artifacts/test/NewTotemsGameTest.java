@@ -209,6 +209,31 @@ public class NewTotemsGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * Milestone. Two overlapping pastures: a cow in the overlap belongs to the one whose centre is nearer, whichever the
+	 * game lists first (both key orders tried).
+	 */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void herdingOverlapGoesToNearerPasture(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		var cow = helper.spawn(EntityTypes.COW, new BlockPos(7, 1, 8));
+		AABB west = new AABB(helper.absolutePos(new BlockPos(4, 1, 8))).inflate(3.0);
+		AABB east = new AABB(helper.absolutePos(new BlockPos(9, 1, 8))).inflate(3.0);
+		BlockPos intoEast = helper.absolutePos(new BlockPos(11, 1, 8));
+		BlockPos intoWest = helper.absolutePos(new BlockPos(3, 1, 8));
+		for (String[] keys : new String[][] { { "a", "b" }, { "b", "a" } }) {
+			TotemAreas.put(level, TotemAreas.Kind.HERDING, keys[0], west, 1, 100);
+			TotemAreas.put(level, TotemAreas.Kind.HERDING, keys[1], east, 1, 100);
+			helper.assertTrue(Herding.pastureOf(level, cow.position()).box().equals(east), "the cow in the overlap isn't in the nearer (east) pasture");
+			helper.assertFalse(Herding.keepsIn(cow, intoEast.getX(), intoEast.getY(), intoEast.getZ()), "the cow can't walk on into its own pasture");
+			helper.assertTrue(Herding.keepsIn(cow, intoWest.getX(), intoWest.getY(), intoWest.getZ()), "the cow may walk out into the farther pasture");
+			TotemAreas.remove(level, TotemAreas.Kind.HERDING, keys[0]);
+			TotemAreas.remove(level, TotemAreas.Kind.HERDING, keys[1]);
+		}
+		cow.discard();
+		helper.succeed();
+	}
+
 	/** Core. */
 	public void clearSkiesKeepsRainOff(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();

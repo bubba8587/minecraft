@@ -361,6 +361,43 @@ public class RelicMapsGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * The pedestal weapon is the vault's own, the same however the vault falls across chunks: built whole, split
+	 * between the pedestal and the block in front of it, and split just behind it.
+	 */
+	public void vaultWeaponSameAcrossChunkSplits(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos door = helper.absolutePos(new BlockPos(16, 1, 14));
+		for (RelicVaultPiece.Kind kind : RelicVaultPiece.Kind.values()) {
+			long seed = 0;
+			while (new RelicVaultPiece(kind, A, door, seed).prime() != RelicVaultPiece.Prime.WEAPON) {
+				seed++;
+			}
+			RelicVaultPiece piece = new RelicVaultPiece(kind, A, door, seed);
+			ItemStack own = piece.primeWeapon(level);
+			int pedZ = piece.pedestal().getZ();
+			for (int split : new int[] { Integer.MIN_VALUE, pedZ, pedZ + 1 }) {
+				if (split == Integer.MIN_VALUE) {
+					piece.buildNow(level);
+				} else {
+					buildSplitAt(level, piece, split);
+				}
+				ItemStack shown = primeWeapon(level, piece);
+				helper.assertTrue(!own.isEmpty() && ItemStack.matches(shown, own),
+						kind + " split at " + (split == Integer.MIN_VALUE ? "none" : split - pedZ) + ": shows " + shown + ", the vault's weapon is " + own);
+				level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, AABB.of(piece.getBoundingBox()).inflate(1),
+						e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
+				level.setBlock(piece.pedestal(), Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+			}
+		}
+		helper.succeed();
+	}
+
+	@GameTest(structure = CRYPT_FIELD, maxTicks = 20)
+	public void vaultWeaponSameAcrossChunkSplitsTest(GameTestHelper helper) {
+		vaultWeaponSameAcrossChunkSplits(helper);
+	}
+
 	/** Builds {@code piece} as two chunks meeting at {@code z} (the pedestal in one, the block in front of it in the other). */
 	static void buildSplitAt(ServerLevel level, RelicVaultPiece piece, int z) {
 		BoundingBox all = piece.getBoundingBox();
