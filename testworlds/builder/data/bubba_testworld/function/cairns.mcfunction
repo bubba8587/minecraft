@@ -47,6 +47,8 @@ setblock -202 -60 22 minecraft:oak_sign[rotation=0]{allow_op_features:1b,front_t
 setblock -201 -60 22 minecraft:oak_sign[rotation=0]{allow_op_features:1b,front_text:{messages:[{text:"Back to hub",bold:true,color:"dark_blue",click_event:{action:"run_command",command:"tp @s 0.5 -60 7.5 180 0"}},{text:"click to go"},{text:""},{text:""}]}}
 # Backup of the yard ground for Reset, then the endermen.
 clone -232 -63 -10 -182 -56 22 -232 198 -10
+# Game ticks frozen from here to the save (not saved with the world), so the yard's endermen are saved as placed.
+tick freeze
 execute positioned -215.5 -60 16.5 run bubbas_reworked_mobs cairn builders
 # Vigil (owner): endermen with nothing to do at a complete cairn stand in a ring around it, staring at it.
 summon minecraft:enderman -207.5 -60 52.5 {Tags:["tw_vigil"]}

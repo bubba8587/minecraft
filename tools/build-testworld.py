@@ -145,7 +145,8 @@ def prepare_server(srv, jars, with_builder):
         "level-name=world\nlevel-type=minecraft\\:flat\n"
         f"generator-settings={FLAT.replace(':', chr(92) + ':')}\n"
         "generate-structures=false\ngamemode=creative\ndifficulty=normal\n"
-        "view-distance=3\nsimulation-distance=3\nsync-chunk-writes=false\n")
+        "view-distance=3\nsimulation-distance=3\nsync-chunk-writes=false\n"
+        "function-permission-level=3\n")  # 3: the builder's `tick freeze` lines parse at load
     return mc, launcher, fapi
 
 

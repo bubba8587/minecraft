@@ -41,7 +41,7 @@ A superflat world with a station for every playable feature, so the owner can tr
 - `server.properties`: `level-type=minecraft:flat`, `generator-settings={"layers":[bedrock 1, dirt 2, grass_block 1],"biome":"minecraft:plains","lakes":false,"features":false}` (the 26.3 `FlatLevelGeneratorSettings` JSON; the ground's top is y=-61, so stations stand on y=-60), `generate-structures=false`, `gamemode=creative`, `difficulty=normal` (peaceful would delete woken undead).
 
 **Builder datapack:** `testworlds/builder/` (namespace `bubba_testworld`, format 121; `tools/pack.py check` covers `testworlds/` packs).
-- `build.mcfunction` calls one function per station: `setup`, `hub`, `crafting`, `tower`, `arena`, `loot`, `graveyard`, `gems`, `grounds`, `cairn` (the preview), `creepers`, `cairns`, `showcase`.
+- `build.mcfunction` calls one function per station: `setup`, `hub`, `crafting`, `tower`, `arena`, `loot`, `graveyard`, `gems`, `grounds`, `cairn` (the preview), `creepers`, `showcase`, `cairns`. `cairns` is last: it runs `tick freeze` before summoning the yard's endermen, so they are saved where they were placed (the frozen state isn't saved with the world). Unattended, with no player near for the hole sweep, a caretaker picks up a repair-corner block within seconds, finds nowhere for it and leaves ("Leaving with a block", `specs/endermen.md`).
 - `grounds` calls one `grounds_*` function per testing-grounds area, including `grounds_beacons` (beacon yard, poison trap, bell lane, light rings) and `grounds_paired` (paired beacons room and spawn test boxes).
 - **The `grounds*.mcfunction` files are generated** by `tools/testworld-grounds.py` (owner: a regenerate from an old scratch copy once undid a rename). Edit the script, not the generated files, then run `python tools/testworld-grounds.py` and `python tools/build-testworld.py`.
   - Effect names on signs come from Infused Gems' `en_us.json` (falling back to vanilla's lang in `build/mcsrc/`), and the level label ("Base Power") from the gem tooltip's `tooltip.base_power` row, so a rename in a mod reaches the signs on the next generate.
@@ -66,6 +66,7 @@ A superflat world with a station for every playable feature, so the owner can tr
 - the beacon yard pyramids and gem chest; the trap beacon's Poison gem and pig; both paired beacons (upright and `upside_down=true`) and the clear line between them; the totem chest; the spawn boxes; the wardrobe totem sign and the Spawns on sign;
 - that placing the lit ring's torches woke nobody;
 - that a `cairn here` site is still known after a reload;
+- the cairns yard's endermen (caretakers and builders) where the world saved them: verify runs `tick freeze` before it loads the yard, for the same reason as the build;
 - every boss's summon command (health and held weapon).
 
 **World rules (26.3 names):**

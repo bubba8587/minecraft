@@ -11,5 +11,6 @@ function bubba_testworld:gems
 function bubba_testworld:grounds
 function bubba_testworld:cairn
 function bubba_testworld:creepers
-function bubba_testworld:cairns
 function bubba_testworld:showcase
+# last: it freezes game ticks for the save
+function bubba_testworld:cairns

@@ -3,7 +3,6 @@
 forceload add -48 -48 47 95
 forceload add -48 96 47 259
 forceload add 48 -16 82 16
-forceload add -236 -12 -80 56
 scoreboard objectives add tw dummy
 # world rules
 execute store result score #r tw run gamerule advance_time
@@ -194,7 +193,10 @@ execute unless entity @e[type=bubbas_reworked_mobs:woken_skeleton,x=43,y=-60,z=8
 execute if entity @e[type=minecraft:creeper,tag=tw_creeper,x=56,y=-62,z=-14,dx=26,dy=10,dz=30]
 execute if block 63 201 -6 minecraft:oak_log
 execute if block 66 201 -11 minecraft:cobblestone
-# cairns: four endermen in the yard, the backup copy, and the hand-placed sites saved with the world (locate from the
+# Game ticks frozen before the cairns yard loads, so its endermen are checked as saved.
+tick freeze
+forceload add -236 -12 -80 56
+# cairns: caretakers and builders in the yard, the backup copy, and the hand-placed sites saved with the world (locate from the
 # unfinished cairn must name it, not a natural superflat site)
 execute if entity @e[type=minecraft:enderman,tag=tw_enderman,x=-207,y=-60,z=6,distance=..30]
 execute if entity @e[type=minecraft:enderman,tag=!tw_enderman,x=-217,y=-60,z=8,distance=..30]
