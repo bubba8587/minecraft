@@ -8,6 +8,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.enderman.CairnSite;
 import io.github.bubba8587.bubbas_reworked_mobs.enderman.CairnSites;
 import io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanAccess;
 import io.github.bubba8587.bubbas_reworked_mobs.enderman.Ripples;
+import io.github.bubba8587.bubbas_reworked_mobs.enderman.TerrainOracle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -132,6 +133,78 @@ public class EndermanTotemsGameTest {
 			EndermanGameTest.removeBuilt(level, site);
 		}
 		helper.succeed();
+	}
+
+	/** A pulse as wide as a paired beacon's area: more chunks than the terrain cache holds. */
+	private static final int BIG_PULSE_RADIUS = 170;
+
+	/**
+	 * A pulse over more chunks than the terrain cache holds, with each chunk's generated terrain taking a real world's
+	 * ~50 ms: every chunk in reach is worked (none skipped for terrain that never came, far edge included), and no tick
+	 * looks at more than the per-tick budget plus one column's worth (a column finishes once started).
+	 */
+	@GameTest(structure = FIELD, maxTicks = 3000)
+	public void bigPulseCoversItsAreaWithinBudget(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos centre = helper.absolutePos(new BlockPos(12, 130, 8));
+		int r = BIG_PULSE_RADIUS;
+		java.util.List<long[]> forced = new java.util.ArrayList<>();
+		for (int cx = (centre.getX() - r) >> 4; cx <= (centre.getX() + r) >> 4; cx++) {
+			for (int cz = (centre.getZ() - r) >> 4; cz <= (centre.getZ() + r) >> 4; cz++) {
+				if (level.setChunkForced(cx, cz, true)) {
+					forced.add(new long[] { cx, cz });
+				}
+				level.getChunk(cx, cz);
+			}
+		}
+		int columns = 0;
+		for (int dx = -r; dx <= r; dx++) {
+			for (int dz = -r; dz <= r; dz++) {
+				columns += dx * dx + dz * dz <= r * r ? 1 : 0;
+			}
+		}
+		int expectedColumns = columns;
+		int columnHeight = Math.min(level.getMaxY(), centre.getY() + r) - Math.max(level.getMinY(), centre.getY() - r) + 1;
+		int perColumnMost = (2 + (2 * io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanTuning.RIPPLE_PROTECT_RADIUS + 1)
+				* (2 * io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanTuning.RIPPLE_PROTECT_RADIUS + 1)) * columnHeight;
+		TerrainOracle.MIN_BUILD_MILLIS = 50;
+		TerrainOracle.clear(level);
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> {
+			TerrainOracle.MIN_BUILD_MILLIS = 0;
+			for (long[] chunk : forced) {
+				level.setChunkForced((int) chunk[0], (int) chunk[1], false);
+			}
+		});
+		// a real server's 20 ticks a second (the test server runs ticks back to back)
+		long[] lastTick = { System.nanoTime() };
+		helper.onEachTick(() -> {
+			long wait = 50_000_000L - (System.nanoTime() - lastTick[0]);
+			if (wait > 0) {
+				java.util.concurrent.locks.LockSupport.parkNanos(wait);
+			}
+			lastTick[0] = System.nanoTime();
+		});
+		long builtBefore = TerrainOracle.CHUNKS_BUILT.get();
+		long startedNanos = System.nanoTime();
+		boolean[] printed = { false };
+		helper.assertTrue(Endermen.pulseAround(level, centre, r, 2, 0.0F, 0.0F, null), "the pulse didn't start");
+		helper.succeedWhen(() -> {
+			helper.assertFalse(Ripples.running(level, centre), "the pulse is still running");
+			Ripples.Progress p = Ripples.progress(level, centre);
+			if (!printed[0]) {
+				printed[0] = true;
+				System.out.printf("[endermen] big pulse r=%d: %d chunks, %d worked, %d skipped, %d/%d columns, %d ticks (%.1f s), most blocks in a tick %d (budget %d) taking %.1f ms (%.2f ms a tick on average), %d chunks built%n",
+						r, p.chunks(), p.chunksDone(), p.chunksSkipped(), p.columnsDone(), expectedColumns, p.ticks(), (System.nanoTime() - startedNanos) / 1e9, p.maxBlocksInATick(),
+						io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanTuning.RIPPLE_BLOCKS_PER_TICK, p.maxNanosInATick() / 1e6, p.nanos() / 1e6 / Math.max(1, p.ticks()), TerrainOracle.CHUNKS_BUILT.get() - builtBefore);
+			}
+			helper.assertTrue(p.chunks() > io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanTuning.TERRAIN_CACHE_CHUNKS,
+					"the pulse covers only " + p.chunks() + " chunks, no more than the cache");
+			helper.assertTrue(p.chunksSkipped() == 0, p.chunksSkipped() + " chunks were skipped waiting for their terrain");
+			helper.assertTrue(p.chunksDone() == p.chunks() && p.columnsDone() == expectedColumns,
+					"worked " + p.chunksDone() + "/" + p.chunks() + " chunks, " + p.columnsDone() + "/" + expectedColumns + " columns");
+			helper.assertTrue(p.maxBlocksInATick() <= io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanTuning.RIPPLE_BLOCKS_PER_TICK + perColumnMost,
+					"a tick looked at " + p.maxBlocksInATick() + " blocks");
+		});
 	}
 
 	/** Pulse field: generated grass at the floor, iron ore two under it, stone elsewhere; real ground dug out 4 deep. */

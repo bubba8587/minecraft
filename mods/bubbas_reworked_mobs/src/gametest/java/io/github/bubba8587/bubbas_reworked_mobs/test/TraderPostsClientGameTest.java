@@ -151,7 +151,7 @@ public class TraderPostsClientGameTest implements FabricClientGameTest {
 	private static List<TraderPostPiece> survey(ServerLevel level) {
 		List<TraderPostPiece> found = new ArrayList<>();
 		for (int[] o : new int[][] { { 0, 0 }, { 1500, 0 }, { 0, 1500 }, { -1500, -1500 }, { 1500, -1500 } }) {
-			TraderPostPiece piece = TraderPosts.nearest(level, new BlockPos(o[0], 64, o[1]), 2000);
+			TraderPostPiece piece = TraderPosts.nearest(level, new BlockPos(o[0], 64, o[1]), 2000, true);
 			if (piece != null && found.stream().noneMatch(p -> p.centre().equals(piece.centre()))) {
 				found.add(piece);
 			}

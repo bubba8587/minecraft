@@ -12,9 +12,12 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 
+import it.unimi.dsi.fastutil.longs.LongSet;
+
 import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.util.Util;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.NoiseColumn;
@@ -28,6 +31,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -99,6 +103,8 @@ public final class TerrainOracle {
 	public static final AtomicLong NANOS_BUILDING = new AtomicLong();
 	/** Logs each chunk's phase times (set by tests). */
 	public static volatile boolean PROFILE = false;
+	/** Each chunk takes at least this long on the worker (set by tests to stand in for a real world's generator). */
+	public static volatile int MIN_BUILD_MILLIS = 0;
 
 	private TerrainOracle() {
 	}
@@ -147,6 +153,11 @@ public final class TerrainOracle {
 		if (future == null) {
 			future = request(level, chunkX, chunkZ);
 		}
+		// a start chunk loading in the background completes on the main thread: keep running its tasks while waiting
+		CompletableFuture<TerrainChunk> waiting = future;
+		if (level.getServer().isSameThread()) {
+			level.getServer().managedBlock(waiting::isDone);
+		}
 		return future.join();
 	}
 
@@ -171,27 +182,29 @@ public final class TerrainOracle {
 	}
 
 	private static CompletableFuture<TerrainChunk> request(ServerLevel level, int chunkX, int chunkZ) {
-		// Structure pieces are read here, on the main thread, from the loaded chunk's references.
-		List<StructureStart> starts = level.hasChunk(chunkX, chunkZ)
-				? level.structureManager().startsForStructure(chunkX, chunkZ, s -> true) : List.of();
 		ChunkPos pos = new ChunkPos(chunkX, chunkZ);
-		List<BoundingBox> boxes = new ArrayList<>();
 		BoundingBox chunkBox = new BoundingBox(pos.getMinBlockX(), level.getMinY(), pos.getMinBlockZ(), pos.getMaxBlockX(), level.getMaxY(), pos.getMaxBlockZ());
-		for (StructureStart start : starts) {
-			for (StructurePiece piece : start.getPieces()) {
-				BoundingBox box = piece.getBoundingBox().inflatedBy(EndermanTuning.STRUCTURE_MARGIN);
-				if (box.intersects(chunkBox)) {
-					boxes.add(box);
-				}
-			}
-		}
+		CompletableFuture<List<StructureStart>> found = level.hasChunk(chunkX, chunkZ) ? structureStarts(level, chunkX, chunkZ)
+				: CompletableFuture.completedFuture(List.of());
 		registries = level.registryAccess();
 		ChunkGenerator generator = level.getChunkSource().getGenerator();
 		RandomState randomState = level.getChunkSource().randomState();
 		long seed = level.getSeed();
-		return CompletableFuture.supplyAsync(() -> {
+		return found.thenApplyAsync(starts -> {
+			List<BoundingBox> boxes = new ArrayList<>();
+			for (StructureStart start : starts) {
+				for (StructurePiece piece : start.getPieces()) {
+					BoundingBox box = piece.getBoundingBox().inflatedBy(EndermanTuning.STRUCTURE_MARGIN);
+					if (box.intersects(chunkBox)) {
+						boxes.add(box);
+					}
+				}
+			}
 			long started = System.nanoTime();
 			try {
+				if (MIN_BUILD_MILLIS > 0) {
+					java.util.concurrent.locks.LockSupport.parkNanos(MIN_BUILD_MILLIS * 1_000_000L);
+				}
 				TerrainChunk result;
 				if (generator instanceof FlatLevelSource) {
 					NoiseColumn column = generator.getBaseColumn(pos.getMinBlockX(), pos.getMinBlockZ(), level, randomState);
@@ -220,6 +233,44 @@ public final class TerrainOracle {
 				NANOS_BUILDING.addAndGet(System.nanoTime() - started);
 			}
 		}, WORKER);
+	}
+
+	/**
+	 * The structure starts referenced by a loaded chunk, never loading on the main thread: a start chunk that isn't
+	 * loaded is fetched in the background and read when it arrives.
+	 */
+	private static CompletableFuture<List<StructureStart>> structureStarts(ServerLevel level, int chunkX, int chunkZ) {
+		List<StructureStart> found = java.util.Collections.synchronizedList(new ArrayList<>());
+		List<CompletableFuture<?>> waits = new ArrayList<>();
+		for (Map.Entry<Structure, LongSet> entry : level.getChunk(chunkX, chunkZ).getAllReferences().entrySet()) {
+			Structure structure = entry.getKey();
+			for (long ref : entry.getValue()) {
+				int x = ChunkPos.getX(ref);
+				int z = ChunkPos.getZ(ref);
+				ChunkAccess loaded = level.getChunk(x, z, ChunkStatus.STRUCTURE_STARTS, false);
+				if (loaded != null) {
+					addValid(found, loaded.getStartForStructure(structure));
+					continue;
+				}
+				waits.add(CompletableFuture.supplyAsync(() -> level.getChunkSource().getChunkFuture(x, z, ChunkStatus.STRUCTURE_STARTS, true), Util.backgroundExecutor())
+						.thenCompose(future -> future)
+						.thenAccept(result -> result.ifSuccess(access -> addValid(found, access.getStartForStructure(structure)))));
+			}
+		}
+		if (waits.isEmpty()) {
+			return CompletableFuture.completedFuture(List.copyOf(found));
+		}
+		return CompletableFuture.allOf(waits.toArray(CompletableFuture[]::new)).thenApply(done -> {
+			synchronized (found) {
+				return List.copyOf(found);
+			}
+		});
+	}
+
+	private static void addValid(List<StructureStart> found, @Nullable StructureStart start) {
+		if (start != null && start.isValid()) {
+			found.add(start);
+		}
 	}
 
 	private static TerrainChunk regenerate(ServerLevel level, ChunkGenerator generator, RandomState randomState, long seed, ChunkPos pos,

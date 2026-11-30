@@ -62,7 +62,7 @@ A wandering trader's market square: a striped wool stall, llama pens, a hitching
 - **One injection** in `WanderingTraderSpawner.spawn`, at its meeting-point lookup: after vanilla has picked a player and passed its 1-in-10 roll. Vanilla's check every 20 minutes and its 25-75 % chance are unchanged.
 - `TraderPosts.redirect`:
   - a village meeting point (bell) within 48 of the player wins (vanilla);
-  - else the nearest post whose centre is within 96 (found from the set's placement grid and structure starts: a handful of chunk lookups, only on a successful roll);
+  - else the nearest post whose centre is within 96 (found from the set's placement grid and structure starts: a handful of chunk lookups, only on a successful roll). Only posts whose start chunk is already loaded count (`nearest(..., load = false)`): the spawner never loads or generates a chunk on the server thread. The `traderpost locate`/`arrive` commands do load (`load = true`), as vanilla's locate does;
   - `arrive` needs the post's trader spot and llama spots loaded and clear, and the biome not in `#without_wandering_trader_spawns`; otherwise vanilla places the trader as usual.
 - **The trader** appears at the spot behind the counter (u 0, w -5): despawn delay 48000 (vanilla); wander target and home the post centre, home radius 12 (builder: it wanders round the post like vanilla traders round a bell, not tied to the counter).
 - **Llamas:** two, `TRADER_LLAMA.spawn(EVENT)`, one per pen (or both in the one pen), leashed to a lead knot on the pen's back fence; tagged `bubbas_reworked_mobs.trader_post` and `bubbas_reworked_mobs.tether:<fence pos>`; despawn delay 47999.

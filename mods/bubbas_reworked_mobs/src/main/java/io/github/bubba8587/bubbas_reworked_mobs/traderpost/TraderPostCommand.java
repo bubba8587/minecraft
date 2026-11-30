@@ -47,7 +47,7 @@ public final class TraderPostCommand {
 
 	private static int locate(CommandContext<CommandSourceStack> c) {
 		BlockPos at = BlockPos.containing(c.getSource().getPosition());
-		TraderPostPiece piece = TraderPosts.nearest(c.getSource().getLevel(), at, LOCATE_RADIUS);
+		TraderPostPiece piece = TraderPosts.nearest(c.getSource().getLevel(), at, LOCATE_RADIUS, true);
 		if (piece == null) {
 			c.getSource().sendFailure(Component.literal("No trader post within %d blocks.".formatted(LOCATE_RADIUS)));
 			return 0;
@@ -60,7 +60,7 @@ public final class TraderPostCommand {
 
 	private static int arrive(CommandContext<CommandSourceStack> c) {
 		ServerLevel level = c.getSource().getLevel();
-		TraderPostPiece piece = TraderPosts.nearest(level, BlockPos.containing(c.getSource().getPosition()), TraderPosts.DRAW_RANGE);
+		TraderPostPiece piece = TraderPosts.nearest(level, BlockPos.containing(c.getSource().getPosition()), TraderPosts.DRAW_RANGE, true);
 		if (piece == null) {
 			c.getSource().sendFailure(Component.literal("No trader post within %d blocks.".formatted(TraderPosts.DRAW_RANGE)));
 			return 0;

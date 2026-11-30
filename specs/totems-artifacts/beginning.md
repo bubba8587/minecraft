@@ -49,7 +49,8 @@ Found only as a once-ever offering at some complete cairns (Reworked Mobs; `spec
 | Chance per ore spot | 0.012 | `BEGINNING_PULSE_ORE_CHANCE` |
 | Beacon/statue rhythm | every 1200 ticks (60 s), 2 ticks per block | `BEGINNING_AREA_PULSE_TICKS`, `BEGINNING_AREA_TICKS_PER_BLOCK` |
 | Build protection | a column is skipped if it or any column within 2 holds a built/placed block | `EndermanTuning.RIPPLE_PROTECT_RADIUS` |
-| Waiting for generated terrain | a column not worked out yet is retried for up to 30 s | `EndermanTuning.RIPPLE_PENDING_TICKS` |
+| Waiting for generated terrain | a chunk not worked out yet when the ring reaches it waits up to 30 s | `EndermanTuning.RIPPLE_PENDING_TICKS` |
+| Big areas | the pulse works 48 chunks at a time and about 64,000 blocks a tick; a paired beacon's biggest area (radius 170) takes about 50 s, inside the 60 s rhythm, covering all of it; a pulse isn't restarted at a beacon while its last one runs | `EndermanTuning.RIPPLE_WAVE_CHUNKS`, `RIPPLE_BLOCKS_PER_TICK` |
 | Cairns that leave an offering | 0.30, picked from each site's seed (owner) | `EndermanTuning.OFFERING_SHARE` |
 | Offering timing | checked every 5 s while a player is within 96; 1 in 12 per check (about a minute) once complete with one of its endermen within 16 of the centre | `OFFERING_CHECK_TICKS`, `OFFERING_ONE_IN`, `OFFERING_WITNESS_RANGE` |
 | Offering spot | 2 blocks outside the cairn's footprint, side picked by the seed; appears with an enderman's teleport sound and portal particles (no enderman walks over to set it down) | `OFFERING_GAP` |

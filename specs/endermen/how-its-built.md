@@ -14,7 +14,7 @@ Part of the [Reworked Mobs: endermen spec](README.md).
 What endermen think belongs at a block: a cairn's design where a cairn site covers it, else natural terrain as first generated. Never stored.
 - **Natural terrain** is regenerated per chunk from the seed by running the world's own generator into a scratch `ProtoChunk`:
   - biomes (`fillBiomesFromNoise` with a caching resolver), then `NoiseBasedChunkGenerator.buildTerrain` (noise fill with aquifers, surface rules, carvers);
-  - structures' terrain adaptation (the "beard" around villages and the like) is reproduced: the structure starts referenced by the real chunk are read on the main thread and handed to the generator;
+  - structures' terrain adaptation (the "beard" around villages and the like) is reproduced: the structure starts referenced by the real chunk are handed to the generator. They're read on the main thread only from start chunks already loaded (`getChunk(..., STRUCTURE_STARTS, false)`, as `CampSites.register` does); a start chunk that isn't loaded is fetched with `getChunkFuture`, called from a background thread so the main thread never waits, and the chunk is regenerated once it arrives;
   - superflat worlds use their layer column; other generators have no target (endermen leave terrain alone).
 - Runs on one low-priority worker thread (`brm-target-world`) and never blocks the server: a lookup in a chunk that isn't ready yet answers "no opinion" and queues it. Per-level LRU cache of 96 chunks (~50-100 KB each).
 - **Not reproducible:** features (trees, ores, flowers, lakes, geodes...) and structures. So the rules (E1) only revert terrain materials, and every structure piece's box (+2 blocks) is left alone.
@@ -60,7 +60,7 @@ What a caretaker does; its states, limits, player-action table and can't-get-the
 
 ## Cost (measured in the cloud container; the owner's PC is faster)
 
-- **Target world:** one regenerated chunk takes ~50 ms on the worker thread (biomes ~5, terrain ~45), once per chunk while it stays in the 96-chunk cache. Nothing on the main thread except gathering the chunk's structure starts. An enderman working one area keeps hitting the same few chunks.
+- **Target world:** one regenerated chunk takes ~50 ms on the worker thread (biomes ~5, terrain ~45), once per chunk while it stays in the 96-chunk cache. Nothing on the main thread except reading the chunk's loaded structure starts (never loading one). An enderman working one area keeps hitting the same few chunks.
 - **Accuracy** against a real world (seed 20261116, 25 chunks around spawn, 24 blocks below to 2 above the surface): solid/air agree 94 % (the rest: trees and plants), same block 82 % (ores, granite/diorite blobs, grass plants, snow layers). **An untouched world gave endermen 0 blocks to take, 0 farmland and 0 holes in 6400 columns** (no false repairs).
 - **Per enderman:** a job search every 20-30 ticks while idle: ~137 columns (all 121 within 5, 16 random), about 2 block reads each for untouched ground, plus a pass over nearby sites' designs (~40-110 reads each). Walking is vanilla pathfinding.
 - **Per site:** every 5 s while a player is within 96: one entity box query (64 blocks), one pass over its design (~40-110 reads), and when it spawns up to 8 column probes of up to 13 reads.

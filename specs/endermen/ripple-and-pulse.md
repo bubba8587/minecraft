@@ -12,12 +12,15 @@ Reworked Mobs' half of the Totems of the Beginning and the End (`specs/totems-ar
 - `void setCairnGifts(Supplier<ItemStack> offering)` → `enderman/CairnGifts`.
 - `pulseAround(...)` and `revertEffect(...)`: see [the pulse](#the-pulse-totem-of-the-beginning) below.
 
-**The ripple (`enderman/Ripples`).** Per column, nearest first as the ring passes:
+**The ripple (`enderman/Ripples`).** Per column, as the ring passes (each column in one go):
 1. top down, terrain-family blocks above the generated surface where the target is air are removed;
 2. bottom up, air where the target is a family block is filled with the target (falling blocks only on a solid floor; never into a cell an entity's box touches, items and XP orbs excepted);
 3. a family block of the wrong family at or one below the generated surface, not touching a fluid, becomes the target.
 - **Protective blocks:** any of these anywhere in the column's height protects that column and every column within 2: anything not `TerrainKinds.isNatural`, any block entity, lava, cobblestone, mossy cobblestone, cobbled deepslate, smooth stone, dirt path, and geode blocks (amethyst block, budding amethyst, amethyst buds and clusters, smooth basalt).
-- Structures and wards: the target world has no opinion there, so they're skipped. Columns not worked out yet wait (up to 600 ticks).
+- Structures and wards: the target world has no opinion there, so they're skipped.
+- **Cost, any size:** the ripple works chunk by chunk (chunks ordered by their nearest column, columns inside a chunk nearest first), and asks for at most 48 chunks' generated terrain at once (`RIPPLE_WAVE_CHUNKS`, half the 96-chunk cache, so the worker finishes a wave before the cache could drop it and the endermen keep the other half); the next chunk is asked for as one finishes. All ripples in a level share a budget of about 64,000 blocks looked at a tick (`RIPPLE_BLOCKS_PER_TICK`, taken in turn; a started column always finishes). A big ripple's ring falls behind its pace rather than skip ground. A chunk whose terrain still isn't there when the ring reaches it waits up to 600 ticks, then is skipped. One ripple or pulse per centre at a time: a new one at a centre whose last one is still running isn't started.
+- **Measured** (`EndermanTotemsGameTest.bigPulseCoversItsAreaWithinBudget`, radius 170, a paired beacon's biggest area, 396 chunks, centre at y 70 so nearly the whole height; the worker held to 50 ms a chunk as in a real world, ticks held to 20 a second): every chunk and all 90,785 columns worked, none skipped; done in about 1,000 ticks (50 s, inside the 60 s beacon rhythm); at most ~65,500 blocks in one tick, 1.2 ms a tick on average. Asking for every chunk at once (as before 2026-11-30) worked **none** of the 396: the cache dropped chunks while they were still being made, each was made 2-3 times, and every chunk timed out; at radius 96 (138 chunks) it finished but read up to 187,000 blocks in one tick.
+- `Ripples.progress(level, centre)` reports a running or recently finished ripple's chunks, columns, skips, most blocks and time in a tick.
 - Effects: reverse-portal particles on changed blocks (at most 48 a tick) and the block's place sound now and then. Updates with `Block.UPDATE_ALL`.
 - `Ripples.dryRun` counts what a ripple would change without changing it (for a debug run).
 
@@ -30,7 +33,7 @@ Reworked Mobs' half of the Totems of the Beginning and the End (`specs/totems-ar
 
 **Numbers (in `EndermanTuning`):**
 - offering share 0.30 of sites (`OFFERING_SHARE`, owner), checked every 100 ticks (`OFFERING_CHECK_TICKS`), 1 in 12 per check (`OFFERING_ONE_IN`), witness within 16 (`OFFERING_WITNESS_RANGE`), spot 2 outside the footprint (`OFFERING_GAP`);
-- ripple columns wait up to 600 ticks for their terrain (`RIPPLE_PENDING_TICKS`), protection radius 2 (`RIPPLE_PROTECT_RADIUS`), at most 48 particles a tick (`RIPPLE_PARTICLES_PER_TICK`).
+- a ripple asks for at most 48 chunks' terrain at once (`RIPPLE_WAVE_CHUNKS`), looks at about 64,000 blocks a tick per level (`RIPPLE_BLOCKS_PER_TICK`), and a chunk waits up to 600 ticks for its terrain (`RIPPLE_PENDING_TICKS`), protection radius 2 (`RIPPLE_PROTECT_RADIUS`), at most 48 particles a tick (`RIPPLE_PARTICLES_PER_TICK`).
 
 ## The pulse (Totem of the Beginning)
 

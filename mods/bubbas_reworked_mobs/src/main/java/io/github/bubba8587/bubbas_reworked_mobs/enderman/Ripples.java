@@ -1,7 +1,6 @@
 // dte:C1,C6
 package io.github.bubba8587.bubbas_reworked_mobs.enderman;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -34,7 +33,7 @@ import net.minecraft.world.phys.AABB;
  * The ripple of a used Totem of the Beginning (Bubba's Totems & Artifacts, through api/Endermen): the ground round a
  * point goes back, ring by ring outward, to how it generated (the endermen's target world, {@link TargetWorld}).
  *
- * <p>It works on columns, nearest first, each in one go: blocks of a terrain family standing where the generated
+ * <p>It works on columns, each in one go: blocks of a terrain family standing where the generated
  * ground had air (piles, pillars, a creeper's spoil) are taken away top down, then from the bottom up air where
  * generated ground was is filled with that ground (holes, craters, strip mines), and the top layer gets its own
  * material back (sand where grass was). The same rules as the endermen's (specs/endermen/README.md, E1), minus their small
@@ -51,8 +50,11 @@ import net.minecraft.world.phys.AABB;
  * never on a block that can't be broken or that the player may
  * not touch; ore only ever comes back into air. See specs/endermen/README.md and specs/totems-artifacts/README.md.
  *
- * <p>Cost: one pass over the cylinder (each block read once or twice), spread over the ripple's time; a column whose
- * generated terrain is still being worked out waits (up to {@link EndermanTuning#RIPPLE_PENDING_TICKS}).
+ * <p>Cost: one pass over the cylinder (each block read once or twice). It works chunk by chunk, nearest first, asking
+ * for at most {@link EndermanTuning#RIPPLE_WAVE_CHUNKS} chunks' generated terrain at a time, and all ripples in a level
+ * together look at about {@link EndermanTuning#RIPPLE_BLOCKS_PER_TICK} blocks a tick; a big ripple's ring falls
+ * behind its pace rather than skipping ground. A chunk whose generated terrain is still being worked out when the
+ * ring reaches it waits (up to {@link EndermanTuning#RIPPLE_PENDING_TICKS}). One ripple per centre at a time.
  */
 public final class Ripples {
 	/** Family blocks that terrain generation never makes on its own: built with, or trodden into paths. */
@@ -63,6 +65,10 @@ public final class Ripples {
 			Blocks.AMETHYST_CLUSTER, Blocks.LARGE_AMETHYST_BUD, Blocks.MEDIUM_AMETHYST_BUD, Blocks.SMALL_AMETHYST_BUD);
 
 	private static final Map<ServerLevel, List<Ripple>> ACTIVE = new WeakHashMap<>();
+	/** Per level: the last few finished ripples' progress, by centre (tests and the report). */
+	private static final Map<ServerLevel, Map<BlockPos, Progress>> FINISHED = new WeakHashMap<>();
+	/** Per level: where the next tick's budget starts in the ripple list, so none starves. */
+	private static final Map<ServerLevel, int[]> TURN = new WeakHashMap<>();
 	/** Per level: game time of the last revert sound. */
 	private static final Map<ServerLevel, long[]> LAST_SOUND = new WeakHashMap<>();
 
@@ -82,9 +88,36 @@ public final class Ripples {
 		if (!supported(level)) {
 			return false;
 		}
-		Ripple ripple = new Ripple(level, centre.immutable(), radius, Math.max(1, ticksPerBlock), null, null);
-		ACTIVE.computeIfAbsent(level, l -> new ArrayList<>()).add(ripple);
+		add(level, centre, radius, ticksPerBlock, null);
 		return true;
+	}
+
+	private static void add(ServerLevel level, BlockPos centre, int radius, int ticksPerBlock, @org.jspecify.annotations.Nullable Odds odds) {
+		if (running(level, centre)) {
+			return;
+		}
+		ACTIVE.computeIfAbsent(level, l -> new ArrayList<>()).add(new Ripple(level, centre.immutable(), radius, Math.max(1, ticksPerBlock), null, odds));
+	}
+
+	/**
+	 * How far a ripple got: chunks in reach, chunks finished (worked, or not loaded), chunks skipped because their
+	 * generated terrain never came, columns worked, the most blocks it looked at and time it took in one tick, its time in all, and ticks so far.
+	 */
+	public record Progress(int chunks, int chunksDone, int chunksSkipped, int columnsDone, int maxBlocksInATick, long maxNanosInATick, long nanos, long ticks) {
+	}
+
+	/** The running ripple at {@code centre}'s progress, else the last finished one's there; null when neither. */
+	public static @org.jspecify.annotations.Nullable Progress progress(ServerLevel level, BlockPos centre) {
+		List<Ripple> list = ACTIVE.get(level);
+		if (list != null) {
+			for (Ripple ripple : list) {
+				if (ripple.centre.equals(centre)) {
+					return ripple.progress(level);
+				}
+			}
+		}
+		Map<BlockPos, Progress> finished = FINISHED.get(level);
+		return finished == null ? null : finished.get(centre);
 	}
 
 	/** A pulse's odds: per-block chance, ore chance, and the player (null: no protection check). */
@@ -96,7 +129,7 @@ public final class Ripples {
 		if (!supported(level)) {
 			return false;
 		}
-		ACTIVE.computeIfAbsent(level, l -> new ArrayList<>()).add(new Ripple(level, centre.immutable(), radius, Math.max(1, ticksPerBlock), null, odds));
+		add(level, centre, radius, ticksPerBlock, odds);
 		return true;
 	}
 
@@ -127,8 +160,10 @@ public final class Ripples {
 		}
 		Map<BlockPos, BlockState> changes = new java.util.LinkedHashMap<>();
 		Ripple ripple = new Ripple(level, centre.immutable(), radius, 1, changes, null);
-		for (int[] o : ripple.columns) {
-			ripple.column(level, o[0], o[1]);
+		for (ChunkWork work : ripple.chunks) {
+			for (int i = 0; i < work.columns.length; i += 2) {
+				ripple.column(level, work.columns[i], work.columns[i + 1]);
+			}
 		}
 		return changes;
 	}
@@ -143,6 +178,8 @@ public final class Ripples {
 	static void clearAll() {
 		ACTIVE.clear();
 		LAST_SOUND.clear();
+		FINISHED.clear();
+		TURN.clear();
 	}
 
 	static void tick(ServerLevel level) {
@@ -150,7 +187,45 @@ public final class Ripples {
 		if (list == null || list.isEmpty()) {
 			return;
 		}
-		list.removeIf(ripple -> ripple.tick(level));
+		int[] turn = TURN.computeIfAbsent(level, l -> new int[1]);
+		int size = list.size();
+		int first = Math.floorMod(turn[0]++, size);
+		int budget = EndermanTuning.RIPPLE_BLOCKS_PER_TICK;
+		boolean[] done = new boolean[size];
+		for (int i = 0; i < size; i++) {
+			Ripple ripple = list.get((first + i) % size);
+			budget = Math.max(0, ripple.tick(level, budget));
+			done[(first + i) % size] = ripple.finished();
+		}
+		for (int i = size - 1; i >= 0; i--) {
+			if (done[i]) {
+				Ripple ripple = list.remove(i);
+				Map<BlockPos, Progress> finished = FINISHED.computeIfAbsent(level, l -> new java.util.LinkedHashMap<>() {
+					@Override
+					protected boolean removeEldestEntry(Map.Entry<BlockPos, Progress> eldest) {
+						return size() > 16;
+					}
+				});
+				finished.put(ripple.centre, ripple.progress(level));
+			}
+		}
+	}
+
+	/** One chunk of a ripple: its columns inside the radius (dx, dz pairs, nearest first) and how far it has got. */
+	private static final class ChunkWork {
+		final int chunkX;
+		final int chunkZ;
+		final int[] columns;
+		final int nearestSqr;
+		int next;
+		long waitingSince = -1;
+
+		ChunkWork(int chunkX, int chunkZ, int[] columns) {
+			this.chunkX = chunkX;
+			this.chunkZ = chunkZ;
+			this.columns = columns;
+			this.nearestSqr = columns[0] * columns[0] + columns[1] * columns[1];
+		}
 	}
 
 	/** Blocks that keep a ripple off their column and the columns round it: anything built, placed or hollowing. */
@@ -171,11 +246,19 @@ public final class Ripples {
 		private final int lo;
 		private final int hi;
 		private final long started;
-		/** Column offsets inside the radius, nearest first. */
-		private final List<int[]> columns = new ArrayList<>();
-		private int next;
-		/** Columns whose generated terrain wasn't ready: (dx, dz, first try). */
-		private final ArrayDeque<long[]> pending = new ArrayDeque<>();
+		/** Chunks with columns inside the radius, nearest first. */
+		private final List<ChunkWork> chunks = new ArrayList<>();
+		/** Chunks asked for and not finished (at most a wave). */
+		private final List<ChunkWork> open = new ArrayList<>();
+		private int nextChunk;
+		private int chunksDone;
+		private int chunksSkipped;
+		private int columnsDone;
+		private int blocksThisTick;
+		private int maxBlocksInATick;
+		private long maxNanosInATick;
+		private long nanos;
+		private long lastTick;
 		/** Per column (packed x/z): holds a protective block somewhere between lo and hi. */
 		private final Long2BooleanOpenHashMap protectiveColumn = new Long2BooleanOpenHashMap();
 		private int particlesThisTick;
@@ -193,43 +276,90 @@ public final class Ripples {
 			this.lo = Math.max(level.getMinY(), centre.getY() - radius);
 			this.hi = Math.min(level.getMaxY(), centre.getY() + radius);
 			this.started = level.getGameTime();
+			this.lastTick = started;
+			Map<Long, List<int[]>> byChunk = new java.util.HashMap<>();
 			for (BlockPos o : BlockPos.betweenClosed(-radius, 0, -radius, radius, 0, radius)) {
 				if (o.getX() * o.getX() + o.getZ() * o.getZ() <= radius * radius) {
-					columns.add(new int[] { o.getX(), o.getZ() });
+					long key = net.minecraft.world.level.ChunkPos.pack((centre.getX() + o.getX()) >> 4, (centre.getZ() + o.getZ()) >> 4);
+					byChunk.computeIfAbsent(key, k -> new ArrayList<>()).add(new int[] { o.getX(), o.getZ() });
 				}
 			}
-			columns.sort(Comparator.comparingInt(o -> o[0] * o[0] + o[1] * o[1]));
-			// Ask for the generated terrain of every chunk in reach now, so it's being worked out before the ring gets there.
-			for (int cx = (centre.getX() - radius) >> 4; cx <= (centre.getX() + radius) >> 4; cx++) {
-				for (int cz = (centre.getZ() - radius) >> 4; cz <= (centre.getZ() + radius) >> 4; cz++) {
-					TargetWorld.surface(level, cx << 4, cz << 4);
+			for (Map.Entry<Long, List<int[]>> entry : byChunk.entrySet()) {
+				List<int[]> offsets = entry.getValue();
+				offsets.sort(Comparator.comparingInt(o -> o[0] * o[0] + o[1] * o[1]));
+				int[] packed = new int[offsets.size() * 2];
+				for (int i = 0; i < offsets.size(); i++) {
+					packed[i * 2] = offsets.get(i)[0];
+					packed[i * 2 + 1] = offsets.get(i)[1];
 				}
+				long key = entry.getKey();
+				chunks.add(new ChunkWork(net.minecraft.world.level.ChunkPos.getX(key), net.minecraft.world.level.ChunkPos.getZ(key), packed));
 			}
+			chunks.sort(Comparator.comparingInt((ChunkWork w) -> w.nearestSqr).thenComparingInt(w -> w.chunkX).thenComparingInt(w -> w.chunkZ));
 		}
 
-		/** One tick; true when done. */
-		boolean tick(ServerLevel level) {
+		boolean finished() {
+			return nextChunk >= chunks.size() && open.isEmpty();
+		}
+
+		Progress progress(ServerLevel level) {
+			return new Progress(chunks.size(), chunksDone, chunksSkipped, columnsDone, maxBlocksInATick, maxNanosInATick, nanos, lastTick - started);
+		}
+
+		/** One tick with {@code budget} blocks to look at; returns what's left of it. */
+		int tick(ServerLevel level, int budget) {
 			long now = level.getGameTime();
+			long tickStarted = System.nanoTime();
+			lastTick = now;
 			particlesThisTick = 0;
+			blocksThisTick = 0;
 			double reach = (now - started + 1) / (double) ticksPerBlock;
 			double reachSqr = reach * reach;
-			while (next < columns.size()) {
-				int[] o = columns.get(next);
-				if (o[0] * o[0] + o[1] * o[1] > reachSqr) {
+			// the next wave: ask for generated terrain ahead of the ring, never more chunks than the wave
+			while (open.size() < EndermanTuning.RIPPLE_WAVE_CHUNKS && nextChunk < chunks.size()) {
+				ChunkWork work = chunks.get(nextChunk++);
+				if (level.hasChunk(work.chunkX, work.chunkZ)) {
+					TargetWorld.surface(level, (work.chunkX << 4) | 8, (work.chunkZ << 4) | 8);
+				}
+				open.add(work);
+			}
+			for (java.util.Iterator<ChunkWork> it = open.iterator(); it.hasNext() && blocksThisTick < budget;) {
+				ChunkWork work = it.next();
+				if (work.nearestSqr > reachSqr) {
 					break;
 				}
-				next++;
-				if (!column(level, o[0], o[1])) {
-					pending.add(new long[] { o[0], o[1], now });
+				while (work.next < work.columns.length && blocksThisTick < budget) {
+					int dx = work.columns[work.next];
+					int dz = work.columns[work.next + 1];
+					if (dx * dx + dz * dz > reachSqr) {
+						break;
+					}
+					if (!column(level, dx, dz)) {
+						if (work.waitingSince < 0) {
+							work.waitingSince = now;
+						} else if (now - work.waitingSince >= EndermanTuning.RIPPLE_PENDING_TICKS) {
+							chunksSkipped++;
+							work.next = work.columns.length;
+							work.waitingSince = Long.MIN_VALUE;
+						}
+						break;
+					}
+					work.next += 2;
+					work.waitingSince = -1;
+					columnsDone++;
+				}
+				if (work.next >= work.columns.length) {
+					if (work.waitingSince != Long.MIN_VALUE) {
+						chunksDone++;
+					}
+					it.remove();
 				}
 			}
-			for (int i = pending.size(); i > 0; i--) {
-				long[] p = pending.poll();
-				if (!column(level, (int) p[0], (int) p[1]) && now - p[2] < EndermanTuning.RIPPLE_PENDING_TICKS) {
-					pending.add(p);
-				}
-			}
-			return next >= columns.size() && pending.isEmpty();
+			maxBlocksInATick = Math.max(maxBlocksInATick, blocksThisTick);
+			long took = System.nanoTime() - tickStarted;
+			maxNanosInATick = Math.max(maxNanosInATick, took);
+			nanos += took;
+			return budget - blocksThisTick;
 		}
 
 		/** Restores one column; false when its generated terrain isn't worked out yet (try again later). */
@@ -254,6 +384,7 @@ public final class Ripples {
 			BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 			// Ground where there was none, top down (so nothing above falls into the gap first).
 			for (int y = hi; y > Math.max(lo - 1, surface); y--) {
+				blocksThisTick++;
 				pos.set(x, y, z);
 				BlockState real = level.getBlockState(pos);
 				if (real.isAir() || TerrainKinds.family(real) == null) {
@@ -269,6 +400,7 @@ public final class Ripples {
 			}
 			// Missing ground and wrong top layers, bottom up (each filled block is the floor of the next).
 			for (int y = lo; y <= Math.min(hi, surface); y++) {
+				blocksThisTick++;
 				pos.set(x, y, z);
 				BlockState target = TargetWorld.target(level, pos);
 				if (target == null || target.isAir() || !target.getFluidState().isEmpty()) {
@@ -321,6 +453,7 @@ public final class Ripples {
 			if (level.hasChunk(x >> 4, z >> 4)) {
 				BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 				for (int y = lo; y <= hi && !found; y++) {
+					blocksThisTick++;
 					found = protective(level.getBlockState(pos.set(x, y, z)));
 				}
 			}

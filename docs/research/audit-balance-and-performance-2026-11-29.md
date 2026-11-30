@@ -16,6 +16,8 @@ So one beacon over a mined area is an automatic diamond (and every other ore) fa
 
 ## 2. Large Totem of the Beginning beacons look expensive and mostly don't work (builder job)
 
+**Fixed 2026-11-30** (`EndermanTotemsGameTest.bigPulseCoversItsAreaWithinBudget`): the ripple asks for 48 chunks at a time and reads about 64,000 blocks a tick per level, the radius unchanged; a radius-170 pulse now covers all 396 chunks in ~50 s (before: 0 of 396, every chunk timed out). Both loading calls now use the non-loading form (`TerrainOracle` structure starts, `TraderPosts.nearest` from the spawner). Numbers: `specs/endermen/ripple-and-pulse.md`.
+
 How it runs: each pulse is a "ripple" over a cylinder as wide as the beacon's area (`enderman/Ripples`), and for every column it needs the endermen's regenerated terrain for that chunk (`enderman/TerrainOracle`).
 
 - The terrain cache holds **96 chunks** (`TERRAIN_CACHE_CHUNKS`) and is filled by **one background thread**. A paired beacon's area is 64 to about 360 chunks. The ripple asks for all of them at the start; the cache throws out chunks that are still being worked on and they get asked for again, so the worker thread never rests and most columns wait until they time out (30 s) and are skipped.
@@ -24,9 +26,9 @@ How it runs: each pulse is a "ripple" over a cylinder as wide as the beacon's ar
 
 Sky beacons (at most 49 chunks) fit in the cache and should be fine. Suggested: cap the Beginning's beacon radius (say 48), or size the cache from the request and never evict chunks a running ripple still needs.
 
-A related smaller thing: asking for a chunk's regenerated terrain reads the chunk's structure starts on the server thread with vanilla's loading call (`TerrainOracle.request` -> `StructureManager.startsForStructure`), which can load start chunks from disk synchronously. `CampSites.register` already uses the non-loading form.
+A related smaller thing (fixed 2026-11-30, reads loaded start chunks only and fetches others in the background; covered by the enderman suite): asking for a chunk's regenerated terrain reads the chunk's structure starts on the server thread with vanilla's loading call (`TerrainOracle.request` -> `StructureManager.startsForStructure`), which can load start chunks from disk synchronously. `CampSites.register` already uses the non-loading form.
 
-Another one of the same kind: every time the game tries to spawn a wandering trader and the player isn't near a village meeting point, `traderpost/TraderPosts.nearest` asks for the structure-start data of every grid cell within 96 blocks with the loading form of the call (`level.getChunk(..., STRUCTURE_STARTS, true)`), on the server thread. For a chunk that was never generated that means generating it up to that stage right there. It is rare (vanilla tries about once every 20 minutes per world) and one-off per chunk, so it is a short hitch at worst; the non-loading form would simply skip posts that aren't generated yet.
+Another one of the same kind (fixed 2026-11-30, `nearest(..., load = false)` from the spawner; `trader*` tests): every time the game tries to spawn a wandering trader and the player isn't near a village meeting point, `traderpost/TraderPosts.nearest` asks for the structure-start data of every grid cell within 96 blocks with the loading form of the call (`level.getChunk(..., STRUCTURE_STARTS, true)`), on the server thread. For a chunk that was never generated that means generating it up to that stage right there. It is rare (vanilla tries about once every 20 minutes per world) and one-off per chunk, so it is a short hitch at worst; the non-loading form would simply skip posts that aren't generated yet.
 
 ## 3. Things the owner already decided, with consequences worth knowing
 
