@@ -35,6 +35,8 @@ jobs:
           cache-provider: basic
       - name: 16x/32x texture pairs (B16)
         run: python3 tools/texcheck.py
+      - name: No new hand-rolled vanilla systems or stuck-able minds (specs/mob-behavior.md)
+        run: python3 tools/vanilla-lint.py --check
       - run: ./gradlew build $MILESTONE --stacktrace
       - name: Upload reports on failure
         if: failure()

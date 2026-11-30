@@ -56,6 +56,33 @@ jar {
 	from(rootProject.file('LICENSE')) { rename { "${it}_${name}" } }
 }
 
+// Shared main code (specs/build.md "Shared code"): gradle/shared-main/java is copied into every mod under the mod's own
+// package (io.github.bubba8587.shared -> io.github.bubba8587.<modid>.shared, @MOD_ID@ -> the mod id), so two of our mods
+// loaded together never carry the same class. Its unit tests (gradle/shared-main/test) run in refmod.
+def modIdForShared = project.mod_id.toString()
+def sharedPkg = "io.github.bubba8587.${modIdForShared}.shared"
+def rewriteShared = { String line -> line.replace('io.github.bubba8587.shared', sharedPkg).replace('@MOD_ID@', modIdForShared) }
+def sharedMainSources = tasks.register('sharedMainSources', Sync) {
+	from(rootProject.file('gradle/shared-main/java'))
+	into(layout.buildDirectory.dir('generated/shared-main/java'))
+	inputs.property('sharedPkg', sharedPkg)
+	eachFile { it.path = it.path.replace('io/github/bubba8587/shared/', "io/github/bubba8587/${modIdForShared}/shared/") }
+	includeEmptyDirs = false
+	filter(rewriteShared)
+}
+sourceSets.main.java.srcDir(sharedMainSources)
+if (project.name == 'refmod') {
+	def sharedTestSources = tasks.register('sharedTestSources', Sync) {
+		from(rootProject.file('gradle/shared-main/test'))
+		into(layout.buildDirectory.dir('generated/shared-test/java'))
+		inputs.property('sharedPkg', sharedPkg)
+		eachFile { it.path = it.path.replace('io/github/bubba8587/shared/', "io/github/bubba8587/${modIdForShared}/shared/") }
+		includeEmptyDirs = false
+		filter(rewriteShared)
+	}
+	sourceSets.test.java.srcDir(sharedTestSources)
+}
+
 // 32x sets (src/main/resources/resourcepacks/<modid>_32x/) ship in the combined resource pack resourcepacks/bubbas_32x
 // (B16, specs/textures.md), not in the mod jars. Dev and test runs still read them from build/resources/main.
 if (project.findProperty('internal') != 'true') {

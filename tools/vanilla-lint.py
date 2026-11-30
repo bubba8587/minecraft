@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+# dte:B17,A4
+"""Flags mob AI and world code shaped like a known mistake: hand-rolled versions of vanilla systems and mob minds
+without a way out (specs/mob-behavior.md, specs/vanilla-subsystems.md).
+
+    python3 tools/vanilla-lint.py               every hit, then a count per rule
+    python3 tools/vanilla-lint.py --check       exit 1 if any file has more hits of a rule than the baseline (CI)
+    python3 tools/vanilla-lint.py --baseline    rewrite tools/vanilla-lint-baseline.txt from today's hits
+
+The baseline is a ratchet: old hits are listed for fixing, new code can't add any. A hit that is right on purpose
+(a mob hanging on a thread turns instantly) is explained in the mob's spec under "Not vanilla, and why" and stays in
+the baseline; fixing one lowers the baseline (run --baseline and commit it).
+"""
+import os
+import re
+import sys
+from collections import Counter
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASELINE = os.path.join(ROOT, "tools", "vanilla-lint-baseline.txt")
+SKIP_PATH = re.compile(r"/(client|worldgen|structure|datagen|mixin/client)/|Design|Piece|Builder\.java|Feature|Template")
+SPAWN_PATH = re.compile(r"Spawning|Spawner|Gifts|Sites?\.java|Placement")
+
+RULES = {
+	"phases": "a state enum in a mind that doesn't use Phases (every state needs a limit and a fallback)",
+	"life-flag": "a boolean that switches a behaviour off for the mob's life (use a timed state)",
+	"instant-turn": "setYRot and setYHeadRot written together: turn through the look/move controls",
+	"player-loop": "a loop over level.players() with a distance check: use getNearbyPlayers / getNearestPlayer with TargetingConditions",
+	"player-filter": "creative/spectator checked by hand: use TargetingConditions or EntitySelector",
+	"block-scan": "nested x/y/z loops: use BlockPos.withinManhattan/spiralAround or findBlocksInBoxByManhattanDistance",
+	"random-spot": "a random angle or offset for a place to go: use LandRandomPos / DefaultRandomPos",
+	"repath": "re-pathing whenever the path is done, with no give-up: use Attempts",
+}
+
+STATE_ENUM = re.compile(r"\benum \w*(State|Phase|Task|Job|Stage|Plan|Step)\b")
+LIFE_FLAG = re.compile(r"\bprivate (static )?(final )?(boolean|Set<\w+>) (done|finished|gaveUp|givenUp|retired|exhausted)\b")
+PLAYER_LOOP = re.compile(r"for \((final )?(Server)?Player \w+ : [^)]*players\(\)\)")
+FOR_XYZ = re.compile(r"for \(int (d|o)?[xyz]\w* = -")
+RANDOM_SPOT = re.compile(r"nextDouble\(\) \* (Math\.PI \* 2|Mth\.TWO_PI|2(\.0)? \* Math\.PI)|nextFloat\(\) \* (Math\.PI \* 2|Mth\.TWO_PI|2(\.0)?F? \* (float\) )?Math\.PI)")
+REPATH = re.compile(r"getNavigation\(\)\.isDone\(\) \|\|")
+
+
+def java_files():
+	for mod in sorted(os.listdir(os.path.join(ROOT, "mods"))):
+		src = os.path.join(ROOT, "mods", mod, "src", "main", "java")
+		for dirpath, _, files in os.walk(src):
+			for f in files:
+				if f.endswith(".java"):
+					yield os.path.join(dirpath, f)
+
+
+def scan(path):
+	rel = os.path.relpath(path, ROOT)
+	if SKIP_PATH.search(rel):
+		return []
+	lines = open(path, encoding="utf-8").read().split("\n")
+	text = "\n".join(lines)
+	hits = []
+	ai_file = re.search(r"extends \w*Goal\b|Mind\b|class \w*(Goal|Mind|Lurk|Ai)\b", text) is not None
+
+	def hit(i, rule):
+		hits.append((rel, i + 1, rule))
+
+	uses_phases = "Phases" in text
+	for i, line in enumerate(lines):
+		s = line.strip()
+		if s.startswith("//") or s.startswith("*"):
+			continue
+		if STATE_ENUM.search(line) and not uses_phases and (ai_file or re.search(r"/(creeper|drowned|spider|enderman|bogged|camp|captain|bosspiglin|golem|undead)/", rel)):
+			hit(i, "phases")
+		if ai_file and LIFE_FLAG.search(line):
+			hit(i, "life-flag")
+		if "setYRot(" in line and any("setYHeadRot(" in l for l in lines[max(0, i - 4):i + 5]):
+			hit(i, "instant-turn")
+		if PLAYER_LOOP.search(line) and any("distanceTo" in l for l in lines[i:i + 5]):
+			hit(i, "player-loop")
+		if FOR_XYZ.search(line) and any(FOR_XYZ.search(l) for l in lines[i + 1:i + 3]):
+			hit(i, "block-scan")
+		if RANDOM_SPOT.search(line) and not SPAWN_PATH.search(rel):
+			hit(i, "random-spot")
+		if REPATH.search(line) and any("moveTo" in l for l in lines[i:i + 3]):
+			hit(i, "repath")
+	if ("isSpectator()" in text or "isCreative()" in text) and re.search(r"getNearestPlayer|getEntitiesOfClass\([^,]*Player|players\(\)", text) \
+			and "TargetingConditions" not in text and "EntitySelector" not in text:
+		for i, line in enumerate(lines):
+			if "isSpectator()" in line or "isCreative()" in line:
+				hit(i, "player-filter")
+				break
+	return hits
+
+
+def counts(hits):
+	return Counter((rel, rule) for rel, _, rule in hits)
+
+
+def read_baseline():
+	base = Counter()
+	if os.path.exists(BASELINE):
+		for line in open(BASELINE, encoding="utf-8"):
+			line = line.strip()
+			if line and not line.startswith("#"):
+				n, rule, rel = line.split(" ", 2)
+				base[(rel, rule)] = int(n)
+	return base
+
+
+def main():
+	hits = [h for p in java_files() for h in scan(p)]
+	now = counts(hits)
+	if "--baseline" in sys.argv:
+		with open(BASELINE, "w", encoding="utf-8") as f:
+			f.write("# tools/vanilla-lint.py --baseline: known hits per file and rule (count rule path). Lower it, never raise it.\n")
+			for (rel, rule), n in sorted(now.items()):
+				f.write(f"{n} {rule} {rel}\n")
+		print(f"baseline: {sum(now.values())} hits in {len({r for r, _ in now})} files")
+		return 0
+	if "--check" in sys.argv:
+		base = read_baseline()
+		worse = [(k, n, base.get(k, 0)) for k, n in now.items() if n > base.get(k, 0)]
+		for (rel, rule), n, b in sorted(worse):
+			print(f"{rel}: {rule} {b} -> {n}: {RULES[rule]}")
+			for h in hits:
+				if h[0] == rel and h[2] == rule:
+					print(f"  {h[0]}:{h[1]}")
+		better = sum(1 for k, n in base.items() if now.get(k, 0) < n)
+		if better:
+			print(f"({better} baseline entries are now lower: run --baseline and commit it)")
+		print("OK" if not worse else f"{len(worse)} new hit group(s): fix them (specs/mob-behavior.md, specs/vanilla-subsystems.md)")
+		return 1 if worse else 0
+	for rel, line, rule in hits:
+		print(f"{rel}:{line}: {rule}: {RULES[rule]}")
+	print()
+	for rule, n in Counter(r for _, _, r in hits).most_common():
+		print(f"{n:4d} {rule}")
+	return 0
+
+
+if __name__ == "__main__":
+	sys.exit(main())

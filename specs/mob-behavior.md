@@ -1,0 +1,49 @@
+<!-- dte:B17,A4 -->
+# Mob behaviour (spec: every mob mind, every mod)
+
+How every mob AI in our mods is designed, built and checked: Reworked Mobs' creepers, endermen, drowned, spiders, undead, camps and bosses, World Tweaks' golems, Totems & Artifacts' warded mobs. Read it before writing or changing any goal, mind or mob mixin. The mob's own spec says what it does; this spec says what every mob mind must get right.
+
+A mob is only as good as its worst moment with a player. The audit of 2026-11-30 found twelve hand-rolled state machines built five different ways, and the same three faults in most of them: a state with no way out (a camp mob walking home that ignores being hit, a drowned swimming forever to a spot it can't reach, a patrol member that stops patrolling for life after one bad check), reactive changes with no pause (a drowned turning 180° in one tick, a creeper zig-zagging between fresh flee spots), and vanilla systems rebuilt by hand. Each was found by a flaky test or an owner playtest and patched one mob at a time. These rules make the faults hard to write.
+
+## The rules
+
+1. **Every state has a way out.** A mind's states live in a `Phases` (`gradle/shared-main/.../shared/ai/Phases.java`, in each mod as `io.github.bubba8587.<modid>.shared.ai.Phases`). Every state has a time limit and a fallback state, or is declared open-ended with a reason (resting states only: idle, asleep, standing guard). `Phases.start` refuses to build otherwise. Fallbacks lead to a resting state.
+2. **Check what can change every tick, before acting.** Each acting state re-checks, in this order: the target is still valid (alive, same level, in range, and for hostile acts `TargetingConditions.forCombat()`, which drops creative and spectator players); a held or grabbed player is still grabbable by the same test; the mob itself can still do it (hurt, leashed, riding, in water or lava, on fire, in a boat); the path still works (`Attempts`, rule 4). A failed check leaves the state with a reason.
+3. **Being hit gets a response.** A mob a player attacks reacts within a second: fights back, flees, or plays a visible reaction its spec names. No state ignores damage; a state that must finish first (a creeper mid-pillar, a boss on his throne) says in its player-action table what being hit does.
+4. **Can't get there: one mechanism.** A target the mob can't path to is tried a few times and then skipped for a while with `Attempts` (`shared/ai/Attempts.java`), and the mind falls back. No per-mob skip maps, no re-pathing every tick to the same unreachable spot, no magic retry counts.
+5. **Nothing is decided for a mob's whole life.** No `done` flag, set, or map that switches a behaviour off until the world reloads; use a timed state.
+6. **Reactive changes have a beat.** Noticing, starting an attack, letting go, giving up, being startled: entering the new state starts with a pause (`Phases.Builder.beat`, 5-20 ticks) in which the mob stops, turns toward what changed and plays its tell (a sound, a look, an animation). Scripted sequences pause between steps the same way. A mob never acts on the tick it decides.
+7. **Turning is gradual.** Bodies and heads turn through vanilla's controls (`getLookControl().setLookAt`, `getMoveControl`, `Mth.rotateTowards` with a per-tick cap), never by writing `setYRot`/`setYHeadRot` to the final angle, except for a mob hanging on a thread or held by physics, and then the spec says so.
+8. **Vanilla first.** Movement, searches, targets and random spots come from vanilla (`vanilla-subsystems.md`): goals and `PathNavigation`, `LandRandomPos`/`DefaultRandomPos`, `TargetingConditions`, `EntitySelector`, POI and block searches. Vanilla's Brain `Behavior` already has min and max durations; our mobs run on vanilla's goals (zombies, creepers, drowned and spiders do), which have none, so `Phases` gives goal-based minds the same guarantee. Direct velocity or position writes are for physics vanilla has no system for (threads, grabs, climbing a web), named in the mob's spec.
+9. **Minds are tracked.** Every `Phases` calls `track(mob)` when it's made, so failure logs and traces show the mind's state and its last transitions.
+
+`python3 tools/vanilla-lint.py` flags code that breaks rules 1, 5, 7 and 8 by shape; rules 2, 3, 4 and 6 are missing code no regex can see, which is what the player-action table and the trace are for.
+
+## Before building: the player-action table
+
+Every mob spec has a table, written before the code and kept up to date: one row per state, one column per player action, each cell what the mob does and which state it goes to. A blank cell is a bug. The columns, at least:
+
+| | Walks away 40 blocks | Stands still 60 s nearby | Sneaks / stays out of sight | Hides behind a wall | Hits it (melee) | Shoots it | Dies or logs out | Goes creative or spectator | Leashes, boats or pushes it into water | Walls off its target | A second player arrives | Day/night turns |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+
+Add the mob's own columns (a creeper: "looks at it"; a sleeper: "makes noise"). Under the table, per state: its time limit and fallback, its beat, and what it re-checks each tick. That list is the `Phases` builder, written in words.
+
+Walk the table as the player would: start where a player first meets the mob, and for each cell ask what the player sees next. Most stuck states show up as a cell whose answer is "keeps doing what it was doing".
+
+## Tracing: what a mob did, as text
+
+A trace is a report (`specs/quality.md`, "Reports") that plays a scene and prints the mob's timeline instead of screenshots: every N ticks the tick, its minds' states (from `Phases.track`), position, target, distance to the player and whether its path is done, plus a line for every scripted player action. `MobTrace` (`gradle/shared-gametest/.../shared/test/MobTrace.java`) does the bookkeeping; a trace test in `<Mod>Reports` sets up the mob and a mock player, scripts the actions with `helper.runAtTickTime`, and writes the timeline. Run it with `python3 tools/report.py mobs <trace>`, about 20 s.
+
+Use a trace to see a behaviour before and after a change, and to reproduce a playtest report ("it froze when I hid behind a tree"). A failing game test also prints every tracked mind of the mobs near it in its failure context.
+
+## Checking: the action tests
+
+Each mob mind has milestone game tests that walk its table: for each acting state, put the mob in it, apply each player action, and assert it leaves the state within its limit plus a second. One test method per action, looping over the states, keeps it short. These are milestone tests (`specs/quality.md`, test-lite); the core suite keeps one smoke test per mechanic.
+
+## Minds that follow these rules
+
+| Mind | Mod | Phases | Table | Action tests |
+|---|---|---|---|---|
+| (none yet) | | | | |
+
+Minds still on their own state handling, worst first for players (audit 2026-11-30): camp members walking home (`CampMemberMixin`), drowned travel, lunge and drag (`DrownedMind`), camp patrol (`CampPatrolGoal`, its `done` flag), nest spider holds (`NestSpider`), the seated Boss Piglin (`BossPiglin`), giant spiders (`GiantSpider`, `WebSettleGoal`), creeper watch and pillar (`CreeperWatchGoal`, `CreeperPillar`), enderman jobs (`EndermanJobGoal`), bogged lurk (`BoggedLurk`), the Scuttler and Stoker (`ScuttlerGolem`, `StokerWork`). A change to one of these moves it onto `Phases` and into the table above.
