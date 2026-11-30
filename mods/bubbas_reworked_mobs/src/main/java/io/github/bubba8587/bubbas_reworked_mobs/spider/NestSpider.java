@@ -364,6 +364,7 @@ public class NestSpider extends Spider implements Gripper {
 				if (held != null) {
 					Vec3 away = position().subtract(held.position()).multiply(1.0, 0.0, 1.0);
 					held.setDeltaMovement(away.lengthSqr() < 1.0E-6 ? Vec3.ZERO : away.normalize().scale(-SpiderTuning.RECOIL_SPEED));
+					held.syncVelocity = true;
 				}
 			}
 		}

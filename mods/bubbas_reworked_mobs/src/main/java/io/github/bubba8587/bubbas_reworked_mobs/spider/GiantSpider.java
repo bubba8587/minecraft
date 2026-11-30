@@ -718,6 +718,7 @@ public class GiantSpider extends Spider implements Gripper {
 			prey.stopRiding();
 			if (recoil) {
 				prey.setDeltaMovement(prey.getDeltaMovement().add(0.0, 0.3, 0.0));
+				prey.syncVelocity = true;
 			}
 		}
 		endTask();

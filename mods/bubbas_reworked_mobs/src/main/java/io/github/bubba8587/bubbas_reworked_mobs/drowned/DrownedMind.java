@@ -818,7 +818,7 @@ public final class DrownedMind {
 			drowned.setDeltaMovement(away.x, 0.1, away.z);
 			drowned.needsSync = true;
 			held.setDeltaMovement(held.getDeltaMovement().add(0.0, DrownedTuning.RELEASE_LIFT, 0.0));
-			held.needsSync = true;
+			held.syncVelocity = true;
 			drowned.playSound(SoundEvents.DROWNED_HURT_WATER, 1.0F, 0.7F);
 		}
 	}

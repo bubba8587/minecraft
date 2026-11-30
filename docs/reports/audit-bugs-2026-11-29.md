@@ -1,6 +1,6 @@
 # Audit: bugs found by reading the code (2026-11-29)
 
-From a read-through of the mods' source (no tests or game runs were allowed in this audit; fixes were compiled only). Each item says what happens for a player, where it is, and how sure the finding is. "Fixed" items are already committed on `develop` (commits `ba915dbf`, `07590722` and the second-pass commit after them); everything else is open.
+From a read-through of the mods' source (no tests or game runs were allowed in this audit; fixes were compiled only). Each item says what happens for a player, where it is, and how sure the finding is. "Fixed" items are already committed on `develop` (commits `ba915dbf`, `07590722` and the audit commits after them); everything else is open.
 
 ## Fixed in this audit (compiled, not tested)
 
@@ -13,6 +13,10 @@ From a read-through of the mods' source (no tests or game runs were allowed in t
 6. **Reworked Mobs: a drowned saved while lurking came back floating.** Lurking switches its gravity off, and the game saves that, but its "I'm lurking" state isn't saved, so after a reload it hung in the water (or walked on air to its next spot) until it happened to lurk and leave again. Gravity is now switched back on when a non-vanilla drowned loads (`mixin/DrownedMixin`).
 7. **Reworked Mobs: spun spider webs (the strand webs between trees and in cave nests) never slowed players, only mobs.** The slowing ran on the server only, and a player's movement is worked out on the player's own game. It now runs on both sides, the way a cobweb block does (`spider/SpunWeb.tick`). The existing test `websSlowAndCut` only checks "touching", so it could not have caught this; a client test that walks a player through a strand would.
 8. **Reworked Mobs crypts and Totems relic vaults: decorations could differ either side of a chunk border.** A chest's loot seed was only drawn in the chunk that holds the chest, so every random choice after it (candles, cobwebs, hall sleepers, the vault's cushions and stands) went a different way in the other chunks of the same room. The seed is now drawn in every chunk (`grave/CryptYardPiece`, `relic/RelicVaultPiece`). New chunks only; existing worlds don't change.
+
+9. **Reworked Mobs: the push a player gets when a grip breaks never reached the player.** A drowned letting go lifts its victim a little, a nest spider and a giant spider shove theirs off, and a cut cocoon sets its victim down gently. The server set that movement but used the flag that tells only the *other* players about it (`needsSync`), or no flag, and a player's movement runs on their own game. Mobs got the push; players didn't. All four now use the flag vanilla uses for knockback (`syncVelocity`): `drowned/DrownedMind.release`, `spider/NestSpider`, `spider/GiantSpider.letGo`, `spider/SilkCocoon`.
+
+Items 7 and 9 are the same family: something the server does to a player's movement that only works for mobs. The other places that move players from the server were checked and are right (gem Wind Burst and Oozing bounces, the ward barrier on ridden mobs, End teleports, geyser lift, which runs on the player's own game).
 
 A milestone test objective for 1-3 worth adding to the specs: "after the server stops, none of the mods' static caches hold a level or an entity".
 

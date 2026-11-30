@@ -205,6 +205,7 @@ public class SilkCocoon extends Entity implements Gripper {
 		if (victim != null) {
 			victim.removeEffect(MobEffects.POISON);
 			victim.setDeltaMovement(0.0, 0.1, 0.0);
+			victim.syncVelocity = true;
 			victim.resetFallDistance();
 		}
 		level.playSound(null, getX(), getY() + 0.5, getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 1.0F, 0.8F);
