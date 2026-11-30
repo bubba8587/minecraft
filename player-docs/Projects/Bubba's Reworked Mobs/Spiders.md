@@ -61,7 +61,8 @@ Giant spiders roam **old-growth taiga** and **jungles**. They are nearly twice t
 - walk steadily round their webs, without spinning on the spot at trunks and ledges;
 - go after a nearby animal before a player, so livestock makes good bait (a prowling giant still fights players in the dark or when hurt, but takes no more animals);
 - call little spiders, small and weak, when hurt;
-- drop extra string and spider eyes.
+- drop extra string and spider eyes;
+- get knocked off a perch or out of a web by a [[Totem of Warding]]'s pulse or ward (no fall damage): a giant drops what it carries and keeps away until the scare is over (a cocoon inside a ward it gives up).
 
 ## Webs
 

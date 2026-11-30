@@ -54,9 +54,10 @@ The **Totem of Warding** is a found item that keeps monsters away.
 - The first pulse comes as soon as the totem is held, unless it is still on cooldown.
 - At each pulse:
   - Every monster within 8 blocks runs straight away from the holder for about 5 seconds, the way creepers run from cats, then goes back to what it was doing.
-  - Running monsters do not attack. Piglins and hoglins flee in their own way.
+  - Running monsters do not attack. Piglins and hoglins run too, even in the middle of attacking you (hoglins calm down and wander off for the 5 seconds rather than run straight away).
+  - With [[Bubba's Reworked Mobs]] installed, every one of its monsters runs off like a zombie, even in the middle of what it was doing: a [[Drowned|drowned]] dragging someone lets go and swims off; a [[Spiders#Giant spiders|giant spider]] drops the animal it carries, lets go of its tree or web and runs off on the ground, then goes back to its cocoon afterwards; a [[Wither Captain]] breaks off its summoning (blazes already called stay) and backs away; the [[Boss Piglin]] stands up off his throne; lurking bogged and camp mobs run off instead of heading back to their spot or camp until the scare is over.
   - With [[Bubba's Reworked Mobs]] installed, [[Sleeping Undead|sleeping undead]] within 8 blocks settle a little. *See also: [[Noise and Waking]]*
-- Slimes, ghasts, phantoms, vexes, breezes and the warden are not scared off.
+- Slimes, ghasts, phantoms, vexes, breezes, the warden, creakings, piglin brutes, zoglins and the ender dragon are not scared off.
 - A held totem does not stop monsters spawning.
 - Mobs that pick up a Totem of Warding and hold it pulse in the same way.
 

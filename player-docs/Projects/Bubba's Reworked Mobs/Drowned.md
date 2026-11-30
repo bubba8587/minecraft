@@ -54,6 +54,8 @@ A **drowned** in [[Bubba's Reworked Mobs]] is a tough lurker that waits in shall
 - An unarmored player who doesn't fight back drowns in under ten seconds.
 - The game rule `bubbas_reworked_mobs:show_meters` shows the grip as a blue bar.
 
+- A [[Totem of Warding]] frees you too: one pulse and the drowned lets go, gurgles and swims away for about 5 seconds, then looks for a new spot (not the one it left).
+
 ### Others join in
 
 - Other drowned nearby swim over and grab the victim's other leg, up to three drowned at once.

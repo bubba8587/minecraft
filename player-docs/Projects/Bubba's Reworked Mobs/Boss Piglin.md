@@ -51,6 +51,11 @@ The **Boss Piglin** is a huge, fat piglin that sits on a throne in medium and la
 - A player who stays right next to him (within about 2 blocks) for a second gets slapped: about as hard as a piglin's punch (5 damage), with strong knockback.
 - He slaps at most every 2 seconds, then keeps running.
 
+### Totem of Warding
+
+- The [[Totem of Warding]] moves him like any monster: a pulse within 8 blocks stands him up off his throne (or makes him drop a fight), and he backs away from the holder for about 5 seconds, then waddles back and sits down again.
+- A warding beacon over his throne sends him out of the warded area, and while it lasts he can't get back to his throne.
+
 ### Gold
 
 - Hitting the Boss Piglin makes the outpost's piglins angry at the player, even one wearing gold.
