@@ -458,7 +458,10 @@ public class ScuttlerGolem extends AbstractGolem {
 			this.act(level, NEXT_GO_STATION);
 			return;
 		}
-		this.setDown(level, ScuttlerStations.barrelSpot(this.dropoff));
+		if (!this.setDown(level, ScuttlerStations.barrelSpot(this.dropoff))) {
+			this.waitFor(NEXT_DELIVER);
+			return;
+		}
 		this.pause(NEXT_GO_SINK);
 	}
 
@@ -472,20 +475,25 @@ public class ScuttlerGolem extends AbstractGolem {
 			this.act(level, NEXT_GO_STATION);
 			return;
 		}
-		this.setDown(level, this.pickup);
+		if (!this.setDown(level, this.pickup)) {
+			this.waitFor(NEXT_PUT_BACK);
+			return;
+		}
 		this.returning = false;
 		this.pause(NEXT_IDLE);
 	}
 
-	private void setDown(ServerLevel level, BlockPos spot) {
+	private boolean setDown(ServerLevel level, BlockPos spot) {
 		level.setBlock(spot, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), Block.UPDATE_ALL);
-		if (level.getBlockEntity(spot) instanceof BarrelBlockEntity barrel) {
-			barrel.applyComponentsFromItemStack(this.carried);
-			barrel.setChanged();
+		if (!(level.getBlockEntity(spot) instanceof BarrelBlockEntity barrel)) {
+			return false;
 		}
+		barrel.applyComponentsFromItemStack(this.carried);
+		barrel.setChanged();
 		level.gameEvent(this, GameEvent.BLOCK_PLACE, spot);
 		this.playSound(SoundEvents.BARREL_OPEN, 1.0F, 0.8F);
 		this.setCarried(ItemStack.EMPTY);
+		return true;
 	}
 
 	/** Stands still a beat, then does {@code then}. */

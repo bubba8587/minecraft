@@ -41,9 +41,9 @@ Items pulled into a ring are given unlimited lifetime and no gravity. When the r
 
 - Where: `gathering/GatheringRing.collect` / `release`.
 
-### B4. A Scuttler Golem can lose its barrel at the top of the world (World Tweaks) — low, sure, very rare
+### B4. A Scuttler Golem could lose its barrel at the top of the world (World Tweaks) — fixed
 
-`ScuttlerGolem.setDown` clears the carried barrel even when the barrel block didn't appear. A drop-off sculk block at the build limit passes the "air above" check (void air) but the block can't be placed there, so the barrel and everything in it are gone. Fix: only clear the carried barrel once the barrel's block entity exists.
+`ScuttlerGolem.setDown` cleared the carried barrel even when the barrel block didn't appear (a drop-off at the build limit: the "air above" check passes but nothing can be placed there), so the barrel and everything in it were gone. It now keeps the barrel and waits, as it does when the spot is taken. Compiled, not tested.
 
 ### B5. Best Slow Falling gem set falls faster with a Slow Falling potion (Infused Gems) — low, sure
 
