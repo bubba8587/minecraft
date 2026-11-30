@@ -10,6 +10,7 @@ Decide it yourself, build it, and move on when **any** of these holds:
 - It's **reversible**: a number, a rarity, a texture, a timing, a sound, a message, a test setup, a code structure. Everything in a `*Tuning` class is reversible.
 - The owner's goals, a leaf, a spec rule or vanilla's precedent **already points one way**. Vanilla's behaviour is the default answer to "what should this do?" (B17 vanillaFirst).
 - It's **technical**: how the code does it, which library, which vanilla system, how a test is built. Never the owner's call (CLAUDE.md, "Use the tree sparingly").
+- It's about **the tree** (a leaf, the inbox, what a leaf allows): `vendor/dte/PROTOCOL.md` and `SPEC.md` already answer it. Read them; don't ask.
 - It's **a bug**, or a sibling of the bug you're fixing. Bugs get fixed, not reported (`fixing.md`).
 - An audit finds behaviour that is defensible but worse: fix it by default. A free speedup is taken without asking.
 - The obvious answer is obvious. If you'd be embarrassed to hear the owner's reply ("of course not", "obviously"), don't ask.
@@ -27,7 +28,7 @@ Ask only when the answer changes **what the project is for players**, and none o
 
 How to ask:
 
-1. **In the moment, in chat**, batched: all open questions of a task in one message (`AskUserQuestion` when the session has it), not one per turn and never "later".
+1. **In the moment, in plain chat**, batched: all open questions of a task in one message, never a question dialog (DTE B20 askInChat), not one per turn and never "later".
 2. **Each question carries a recommendation and the default you'll ship if there's no answer.** Phrase it as the player would notice it, with the numbers: "Giants guard their cocoon (stay within 8 blocks) or prowl (wander up to 40)? I'd go with prowl: it's the scarier spider, and the cocoon can be cut free while it's away."
 3. **Keep building with the default** where the work can go on. Waiting is the last resort.
 4. **Never ask whether an extreme result is too extreme.** If a number comes out 300x vanilla, that is a bug in your reading of the owner; fix it first (`tuning.md`).

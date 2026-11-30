@@ -20,6 +20,7 @@ A home for a series of Minecraft mods, datapacks and resource packs, made with F
 - **The loop runs at the speed of the owner's thought** (owner). Agents do all building and testing; keeping it fast is the agent's job without being asked: measure, fix, record in `specs/quality.md` "Speed", mention speedups and slowdowns in a line. Fix friction you notice even when nobody asked.
 - **Don't fill the owner's disk** (owner): every run starts clean; delete your copies of screenshots once you've looked; never leave per-run output accumulating.
 - **The tree is used sparingly** (owner, very important to them; `docs/dte.md`): leaves only for decisions with stakes that change what a project is or is for. Everything about how something works or is built is a spec. Most work creates no leaf; a new feature never does. Your ring is B until the owner says otherwise; subagents C or deeper.
+- **Read the DTE instructions before any work with the tree** (owner, 2026-11-30): `vendor/dte/PROTOCOL.md` in full, and the part of `vendor/dte/SPEC.md` that covers what you're doing (editing, ratifying, retiring, the inbox, a question about what a leaf allows). They already answer it; ask the owner only what they say to ask, in plain chat (DTE B20 askInChat). When you report work, name the governing leaf as ID plus name (DTE B17 reportNamesDecision).
 
 ## Verify with the fastest tool that answers (`specs/quality.md`, "Which test")
 
