@@ -8,15 +8,8 @@
 1 player-loop mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/captain/WitherCaptain.java
 1 random-spot mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/captain/WitherCaptain.java
 1 random-spot mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/drowned/LurkSpots.java
-2 block-scan mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/enderman/CairnSite.java
-1 player-filter mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/enderman/CairnSites.java
 1 phases mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/enderman/CairnTrades.java
-1 block-scan mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/enderman/EndermanHoles.java
-1 block-scan mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/enderman/EndermanJobGoal.java
-3 random-spot mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/enderman/EndermanJobGoal.java
-1 phases mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/enderman/EndermanMind.java
-1 block-scan mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/enderman/EndermanWork.java
-2 block-scan mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/enderman/Ripples.java
+1 random-spot mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/enderman/EndermanJobGoal.java
 1 random-spot mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/factory/FabricatorMobs.java
 1 instant-turn mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/factory/Fabricators.java
 1 random-spot mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/spider/SpunWeb.java

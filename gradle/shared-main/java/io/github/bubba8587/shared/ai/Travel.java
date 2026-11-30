@@ -72,6 +72,17 @@ public final class Travel<K> {
 		return attempts.failures();
 	}
 
+	/** A try at the place failed for a reason of its own (someone standing in it); counts like a failed path. */
+	public Step fail(K place, long now) {
+		pathing = false;
+		return failTry(place, now);
+	}
+
+	/** Whether the pause after a failed try is still running. */
+	public boolean pausing(long now) {
+		return now < nextTry;
+	}
+
 	/** One tick toward {@code place} at {@code target}; call it only while the mob hasn't arrived. */
 	public Step tick(Mob mob, K place, Vec3 target, double speed, long now) {
 		return tick(mob, place, target, speed, now, 1);
@@ -98,13 +109,13 @@ public final class Travel<K> {
 				} else if (now - nodeSince > STALL_TICKS) {
 					navigation.stop();
 					pathing = false;
-					return fail(place, now);
+					return failTry(place, now);
 				}
 				return Step.MOVING;
 			}
 			pathing = false;
 			if (fullPath) {
-				return fail(place, now);
+				return failTry(place, now);
 			}
 		}
 		if (now < nextTry) {
@@ -113,7 +124,7 @@ public final class Travel<K> {
 		Path path = navigation.createPath(target.x, target.y, target.z, accuracy);
 		BlockPos goal = BlockPos.containing(target);
 		if (path == null || !path.canReach() && path.getDistToTarget() > mob.blockPosition().distManhattan(goal) - MIN_PROGRESS) {
-			return fail(place, now);
+			return failTry(place, now);
 		}
 		navigation.moveTo(path, speed);
 		pathing = true;
@@ -123,7 +134,7 @@ public final class Travel<K> {
 		return Step.MOVING;
 	}
 
-	private Step fail(K place, long now) {
+	private Step failTry(K place, long now) {
 		nextTry = now + pauseTicks;
 		if (attempts.fail(place, now)) {
 			pathing = false;

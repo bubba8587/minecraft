@@ -1,9 +1,12 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.enderman;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,10 +19,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The comparisons behind the jobs (specs/endermen/README.md, E1): which real block doesn't belong, and where a carried block
- * should go. Each search samples a few random columns and compares one real block with one target block per step,
- * so its cost is bounded: every column within NEAR_RADIUS, nearest first, then a few random columns farther out;
- * each column is a handful of block reads (about one for untouched ground).
+ * The comparisons behind the jobs (specs/endermen/how-its-built.md, E1): which real block doesn't belong, and where a
+ * carried block should go. Each search visits every column within NEAR_RADIUS nearest first, then a few random columns
+ * farther out; each column is a handful of block reads (about one for untouched ground). Spots an enderman gave up on
+ * ({@code skip}) are passed over.
  */
 public final class EndermanWork {
 	/** What to do at a spot. */
@@ -33,20 +36,20 @@ public final class EndermanWork {
 	public record Found(BlockPos pos, Kind kind) {
 	}
 
-	/** Column offsets checked first, nearest first (all of them, so nearby work is always found). */
-	private static final List<int[]> NEAR = new java.util.ArrayList<>();
-
-	static {
-		int r = EndermanTuning.NEAR_RADIUS;
-		for (int dx = -r; dx <= r; dx++) {
-			for (int dz = -r; dz <= r; dz++) {
-				NEAR.add(new int[] { dx, dz });
-			}
-		}
-		NEAR.sort(java.util.Comparator.comparingInt(o -> o[0] * o[0] + o[1] * o[1]));
+	private EndermanWork() {
 	}
 
-	private EndermanWork() {
+	/** Every column within NEAR_RADIUS of {@code around}, nearest first, then {@code random} more within {@code radius}. */
+	private static Iterable<BlockPos> columns(BlockPos around, RandomSource random, int extra, int radius) {
+		List<BlockPos> columns = new ArrayList<>();
+		for (BlockPos column : BlockPos.withinBoxByManhattanDistance(around.atY(0), EndermanTuning.NEAR_RADIUS, 0, EndermanTuning.NEAR_RADIUS)) {
+			columns.add(column.immutable());
+		}
+		for (BlockPos column : BlockPos.randomBetweenClosed(random, extra, around.getX() - radius, 0, around.getZ() - radius,
+				around.getX() + radius, 0, around.getZ() + radius)) {
+			columns.add(column.immutable());
+		}
+		return columns;
 	}
 
 	/** Missing blocks of the unfinished cairns within reach: worth fetching from anywhere (offerings, End blocks). */
@@ -64,12 +67,11 @@ public final class EndermanWork {
 	}
 
 	/** A block near {@code around} that doesn't belong (to take) or farmland that should be dirt, or null. */
-	public static @Nullable Found findWork(ServerLevel level, BlockPos around, RandomSource random, Set<Block> wanted) {
+	public static @Nullable Found findWork(ServerLevel level, BlockPos around, RandomSource random, Set<Block> wanted, Predicate<BlockPos> skip) {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		int near = NEAR.size();
-		for (int i = 0; i < near + EndermanTuning.SCAN_COLUMNS; i++) {
-			int x = around.getX() + (i < near ? NEAR.get(i)[0] : random.nextInt(2 * EndermanTuning.SCAN_RADIUS + 1) - EndermanTuning.SCAN_RADIUS);
-			int z = around.getZ() + (i < near ? NEAR.get(i)[1] : random.nextInt(2 * EndermanTuning.SCAN_RADIUS + 1) - EndermanTuning.SCAN_RADIUS);
+		for (BlockPos column : columns(around, random, EndermanTuning.SCAN_COLUMNS, EndermanTuning.SCAN_RADIUS)) {
+			int x = column.getX();
+			int z = column.getZ();
 			if (!level.hasChunk(x >> 4, z >> 4)) {
 				continue;
 			}
@@ -82,7 +84,7 @@ public final class EndermanWork {
 			int top = Math.min(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), surface + EndermanTuning.SCAN_HEIGHT);
 			for (int y = top; y >= surface - 1; y--) {
 				pos.set(x, y, z);
-				Kind kind = judge(level, pos, random, wanted);
+				Kind kind = skip.test(pos) ? null : judge(level, pos, random, wanted, skip);
 				if (kind != null) {
 					return new Found(pos.immutable(), kind);
 				}
@@ -92,7 +94,7 @@ public final class EndermanWork {
 	}
 
 	/** What an enderman would do about the block at {@code pos}, or null to leave it. */
-	public static @Nullable Kind judge(ServerLevel level, BlockPos pos, RandomSource random, Set<Block> wanted) {
+	public static @Nullable Kind judge(ServerLevel level, BlockPos pos, RandomSource random, Set<Block> wanted, Predicate<BlockPos> skip) {
 		BlockState real = level.getBlockState(pos);
 		if (real.isAir()) {
 			return null;
@@ -116,7 +118,7 @@ public final class EndermanWork {
 		}
 		if (wanted.contains(real.getBlock()) && target.isAir()) {
 			// a cairn block lying near its cairn: fetched once it fits
-			return readyCairnBlock(level, pos, real) ? Kind.TAKE : null;
+			return readyCairnBlock(level, pos, real, skip) ? Kind.TAKE : null;
 		}
 		if (!TerrainKinds.liftable(level, pos, real)) {
 			return null;
@@ -152,9 +154,9 @@ public final class EndermanWork {
 
 	/**
 	 * A block lying where the ground was open that a nearby unwarded cairn can take in now (a builder set it down
-	 * when it didn't fit yet).
+	 * when it didn't fit yet), at a spot the enderman hasn't given up on.
 	 */
-	public static boolean readyCairnBlock(ServerLevel level, BlockPos pos, BlockState real) {
+	public static boolean readyCairnBlock(ServerLevel level, BlockPos pos, BlockState real, Predicate<BlockPos> skip) {
 		if (real.isAir() || real.hasBlockEntity() || !real.getFluidState().isEmpty() || real.getDestroySpeed(level, pos) < 0.0F
 				|| !offCairn(level, pos)) {
 			return false;
@@ -164,7 +166,7 @@ public final class EndermanWork {
 			return false;
 		}
 		for (CairnSite site : CairnSites.near(level, pos, EndermanTuning.SITE_WORK_RADIUS)) {
-			if (!EndermanWards.isWarded(level, site.origin()) && site.spotFor(level, real) != null) {
+			if (!EndermanWards.isWarded(level, site.origin()) && site.spotFor(level, real, skip) != null) {
 				return true;
 			}
 		}
@@ -179,41 +181,42 @@ public final class EndermanWork {
 	}
 
 	/**
-	 * A spot near {@code around} that needs {@code carried}: a missing block of a nearby cairn first, else a hole in
-	 * the terrain whose original block is in the same family. Null when there's none.
+	 * A spot that needs {@code carried}: a missing block of its home cairn or a cairn near {@code around}, nearest first,
+	 * else a hole in the terrain whose original block is in the same family. Null when there's none.
 	 */
-	public static @Nullable BlockPos destination(ServerLevel level, BlockPos around, BlockState carried, RandomSource random) {
+	public static @Nullable BlockPos destination(ServerLevel level, BlockPos around, @Nullable CairnSite home, BlockState carried, RandomSource random,
+			Predicate<BlockPos> skip) {
 		List<CairnSite> sites = CairnSites.near(level, around, EndermanTuning.SITE_WORK_RADIUS);
-		sites.sort(java.util.Comparator.comparingDouble(s -> s.origin().distSqr(around)));
+		if (home != null && !sites.contains(home)) {
+			sites.add(home);
+		}
+		sites.sort(Comparator.comparingDouble(s -> s.origin().distSqr(around)));
 		for (CairnSite site : sites) {
 			if (EndermanWards.isWarded(level, site.origin())) {
 				continue;
 			}
-			BlockPos spot = site.spotFor(level, carried);
+			BlockPos spot = site.spotFor(level, carried, skip);
 			if (spot != null) {
 				return spot;
 			}
 		}
-		return hole(level, around, carried, random);
+		return hole(level, around, carried, random, skip);
 	}
 
 	/** A hole near {@code around} (air where the original terrain was solid, with a floor) that {@code carried} fills. */
-	public static @Nullable BlockPos hole(ServerLevel level, BlockPos around, BlockState carried, RandomSource random) {
+	public static @Nullable BlockPos hole(ServerLevel level, BlockPos around, BlockState carried, RandomSource random, Predicate<BlockPos> skip) {
 		if (TerrainKinds.family(carried) == null) {
 			return null;
 		}
 		// Ground a player broke nearby that this block fills (EndermanHoles), before a random look round.
-		BlockPos known = EndermanHoles.claimFor(level, around, EndermanTuning.FILL_RADIUS * 2, carried);
+		BlockPos known = EndermanHoles.claimFor(level, around, EndermanTuning.FILL_RADIUS * 2, carried, skip);
 		if (known != null) {
 			return known;
 		}
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		int near = NEAR.size();
-		for (int i = 0; i < near + EndermanTuning.FILL_COLUMNS; i++) {
-			int x = around.getX() + (i < near ? NEAR.get(i)[0] : random.nextInt(2 * EndermanTuning.FILL_RADIUS + 1) - EndermanTuning.FILL_RADIUS);
-			int z = around.getZ() + (i < near ? NEAR.get(i)[1] : random.nextInt(2 * EndermanTuning.FILL_RADIUS + 1) - EndermanTuning.FILL_RADIUS);
-			BlockPos hole = holeInColumn(level, x, z, carried, pos);
-			if (hole != null) {
+		for (BlockPos column : columns(around, random, EndermanTuning.FILL_COLUMNS, EndermanTuning.FILL_RADIUS)) {
+			BlockPos hole = holeInColumn(level, column.getX(), column.getZ(), carried, pos);
+			if (hole != null && !skip.test(hole)) {
 				return hole;
 			}
 		}
@@ -306,7 +309,7 @@ public final class EndermanWork {
 			BlockState target = TargetWorld.target(level, at);
 			if (target != null && TerrainKinds.family(target) != null && needsFill(level, at, target)) {
 				enderman.setCarriedBlock(target);
-				mind.set(EndermanMind.Job.DELIVER, at.immutable(), level.getGameTime());
+				mind.go(EndermanMind.State.DELIVER, at, "arrives with a hole's block");
 				return true;
 			}
 		}

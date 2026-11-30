@@ -84,7 +84,7 @@ public final class Endermen {
 
 	/** Every caretaker enderman within ANGER_RADIUS of {@code pos} turns on {@code player} (vanilla's anger timer). */
 	public static int anger(ServerLevel level, BlockPos pos, Player player) {
-		if (player.isCreative() || player.isSpectator() || isKin(player)) {
+		if (!net.minecraft.world.entity.EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player) || isKin(player)) {
 			return 0;
 		}
 		int count = 0;

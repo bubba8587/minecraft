@@ -90,6 +90,7 @@ public class BeginningAreaGameTest {
 					pos -> pos.getY() > floor ? Blocks.AIR.defaultBlockState() : pos.getY() == floor ? Blocks.GRASS_BLOCK.defaultBlockState()
 							: pos.getY() == floor - 2 ? Blocks.IRON_ORE.defaultBlockState() : Blocks.STONE.defaultBlockState(),
 					(x, z) -> floor);
+			io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, undo);
 			for (int x = 5; x <= 19; x++) {
 				for (int z = 1; z <= 15; z++) {
 					for (int y = -7; y <= 8; y++) {

@@ -26,6 +26,12 @@ abstract class TestAreaCleanupMixin {
 	@Unique
 	private boolean sharedTest$cleaned;
 
+	/** Registered cleanup, as the test is decided: before its listeners, which may start the next batch. */
+	@Inject(method = "finish", at = @At("HEAD"))
+	private void sharedTest$cleanUpOnFinish(CallbackInfo ci) {
+		TestCleanup.run((GameTestInfo) (Object) this);
+	}
+
 	@Inject(method = "tick", at = @At("RETURN"))
 	private void sharedTest$cleanWhenDone(GameTestRunner runner, CallbackInfo ci) {
 		GameTestInfo self = (GameTestInfo) (Object) this;

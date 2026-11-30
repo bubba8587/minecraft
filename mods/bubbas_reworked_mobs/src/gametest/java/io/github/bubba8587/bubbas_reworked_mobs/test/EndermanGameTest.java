@@ -18,6 +18,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.enderman.TargetWorld;
 import io.github.bubba8587.bubbas_reworked_mobs.enderman.TerrainKinds;
 import io.github.bubba8587.bubbas_reworked_mobs.enderman.TerrainOracle;
 import io.github.bubba8587.bubbas_reworked_mobs.test.mixin.EndermanAccessor;
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,7 +61,7 @@ public class EndermanGameTest {
 		Map<BlockPos, BlockState> absolute = new java.util.HashMap<>();
 		exceptions.forEach((pos, state) -> absolute.put(helper.absolutePos(pos), state));
 		BoundingBox box = new BoundingBox(minX - 32, level.getMinY(), minZ - 32, maxX + 32, level.getMaxY(), maxZ + 32);
-		return TargetWorld.overrideTerrain(level, box, pos -> {
+		return overrideTerrain(helper, box, pos -> {
 			BlockState exception = absolute.get(pos);
 			if (exception != null) {
 				return exception;
@@ -71,6 +72,43 @@ public class EndermanGameTest {
 			}
 			return pos.getY() <= floor ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState();
 		}, (x, z) -> x >= minX && x <= maxX && z >= minZ && z <= maxZ ? floor : level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1);
+	}
+
+	/** {@link TargetWorld#overrideTerrain} for this test, undone when the test is done, pass or fail. */
+	static Runnable overrideTerrain(GameTestHelper helper, BoundingBox box, java.util.function.Function<BlockPos, BlockState> terrain,
+			java.util.function.IntBinaryOperator surface) {
+		Runnable undo = TargetWorld.overrideTerrain(helper.getLevel(), box, terrain, surface);
+		TestCleanup.whenDone(helper, undo);
+		return undo;
+	}
+
+	/** A cairn site placed by hand for this test, taken down and forgotten when the test is done, pass or fail. */
+	static CairnSite site(GameTestHelper helper, BlockPos relative, long seed) {
+		ServerLevel level = helper.getLevel();
+		CairnSite site = CairnSites.addSite(level, helper.absolutePos(relative), seed);
+		TestCleanup.whenDone(helper, () -> removeBuilt(level, site));
+		return site;
+	}
+
+	/** Keeps the chunks within {@code margin} blocks of the test area loaded and ticking until the test is done. */
+	static void keepLoaded(GameTestHelper helper, int margin) {
+		ServerLevel level = helper.getLevel();
+		AABB area = helper.getBounds().inflate(margin);
+		List<net.minecraft.world.level.ChunkPos> forced = new ArrayList<>();
+		for (int cx = ((int) Math.floor(area.minX)) >> 4; cx <= ((int) Math.floor(area.maxX)) >> 4; cx++) {
+			for (int cz = ((int) Math.floor(area.minZ)) >> 4; cz <= ((int) Math.floor(area.maxZ)) >> 4; cz++) {
+				if (level.setChunkForced(cx, cz, true)) {
+					forced.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+				}
+			}
+		}
+		TestCleanup.whenDone(helper, () -> forced.forEach(c -> level.setChunkForced(c.x(), c.z(), false)));
+	}
+
+	/** Whether {@code pos} is a block of some cairn's design. */
+	static boolean isDesignBlock(ServerLevel level, BlockPos pos) {
+		CairnSite site = CairnSites.covering(level, pos);
+		return site != null && site.at(pos) != null;
 	}
 
 	/** Takes a built cairn down again (its end rods would light up neighbouring tests) and forgets the site. */
@@ -229,26 +267,28 @@ public class EndermanGameTest {
 	 * A picked-up block nothing needs (dirt, no cairn wants it, no hole for it): never set down; it teleports well away
 	 * with it and vanishes. Brought back into the test area once it has left, since the spot it jumps to doesn't tick here.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:enderman_leftover", structure = FIELD, maxTicks = 300)
+	@GameTest(environment = "bubbas_reworked_mobs-test:enderman_leftover", structure = FIELD, maxTicks = 600)
 	public void leftoverBlockLeavesWithIt(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		Runnable restore = stoneField(helper, Map.of());
-		CairnSite site = CairnSites.addSite(level, helper.absolutePos(new BlockPos(16, 1, 8)), 1234L);
+		CairnSite site = site(helper, new BlockPos(16, 1, 8), 1234L);
 		site.buildAll(level);
 		Enderman enderman = enderman(helper, 6.5, 6.5, true);
 		enderman.setCarriedBlock(Blocks.DIRT.defaultBlockState());
 		Vec3 start = enderman.position();
+		Vec3[] last = { start };
 		int[] setDowns = { 0 };
 		double[] jumped = { -1 };
 		helper.onEachTick(() -> {
 			EndermanMind mind = EndermanMind.of(enderman);
-			if (mind != null && mind.job() == EndermanMind.Job.SET_DOWN) {
+			if (mind != null && mind.is(EndermanMind.State.SET_DOWN)) {
 				setDowns[0]++;
 			}
-			if (mind != null && mind.job() == EndermanMind.Job.LEAVE && jumped[0] < 0) {
+			if (mind != null && mind.is(EndermanMind.State.LEAVE) && jumped[0] < 0 && enderman.position().distanceTo(last[0]) > 4.0) {
 				jumped[0] = enderman.position().distanceTo(start);
 				enderman.teleportTo(start.x, start.y, start.z);
 			}
+			last[0] = enderman.position();
 		});
 		helper.succeedWhen(() -> {
 			helper.assertTrue(setDowns[0] == 0, "it set the dirt down " + setDowns[0] + " ticks (it would only pick it back up)");
@@ -262,7 +302,7 @@ public class EndermanGameTest {
 	/** A builder carrying a missing cairn block walks over and puts it in place; the cairn is complete again. */
 	public void builderEndermanDeliversCairnBlock(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		CairnSite site = CairnSites.addSite(level, helper.absolutePos(new BlockPos(16, 1, 8)), 1234L);
+		CairnSite site = site(helper, new BlockPos(16, 1, 8), 1234L);
 		site.buildAll(level);
 		BlockPos spot = site.order().stream().filter(p -> p.getY() == site.origin().getY() + 1 && site.at(p).is(Blocks.PURPUR_PILLAR)).findFirst()
 				.orElseThrow();
@@ -270,7 +310,7 @@ public class EndermanGameTest {
 		helper.assertFalse(site.complete(level), "the cairn should be missing a block");
 		Enderman enderman = enderman(helper, 4.5, 4.5, true);
 		enderman.setCarriedBlock(site.at(spot));
-		mind(helper, enderman).set(EndermanMind.Job.DELIVER, spot, level.getGameTime());
+		mind(helper, enderman).go(EndermanMind.State.DELIVER, spot, "test: deliver this block");
 		helper.succeedWhen(() -> {
 			helper.assertTrue(site.complete(level), "the builder should have finished the cairn");
 			helper.assertTrue(enderman.getCarriedBlock() == null, "it should have put its block in");
@@ -293,7 +333,7 @@ public class EndermanGameTest {
 		java.util.function.IntBinaryOperator ground = (x, z) -> x >= bounds.minX && x < bounds.maxX && z >= bounds.minZ && z < bounds.maxZ ? floor
 				: level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
 		Map<Long, Integer> surfaces = new java.util.HashMap<>();
-		Runnable unTerrain = TargetWorld.overrideTerrain(level, box, pos -> {
+		Runnable unTerrain = overrideTerrain(helper, box, pos -> {
 			int top = surfaces.computeIfAbsent(BlockPos.asLong(pos.getX(), 0, pos.getZ()), k -> ground.applyAsInt(pos.getX(), pos.getZ()));
 			return pos.getY() > top ? Blocks.AIR.defaultBlockState() : level.getBlockState(pos);
 		}, (x, z) -> surfaces.computeIfAbsent(BlockPos.asLong(x, 0, z), k -> ground.applyAsInt(x, z)));
@@ -313,7 +353,8 @@ public class EndermanGameTest {
 			unTerrain.run();
 			level.getGameRules().set(io.github.bubba8587.bubbas_reworked_mobs.registry.ModGameRules.CAIRN_ENDERMEN, spawning, level.getServer());
 		};
-		CairnSite site = CairnSites.addSite(level, helper.absolutePos(new BlockPos(12, 1, 8)), 1234L);
+		TestCleanup.whenDone(helper, restore);
+		CairnSite site = site(helper, new BlockPos(12, 1, 8), 1234L);
 		site.buildAll(level);
 		int keepUpTo = site.origin().getY() + 1;
 		List<BlockPos> missing = new ArrayList<>(site.order().stream().filter(p -> p.getY() > keepUpTo).toList());
@@ -322,8 +363,10 @@ public class EndermanGameTest {
 		java.util.Collections.reverse(missing);
 		List<Enderman> builders = new ArrayList<>();
 		Map<java.util.UUID, Integer> idle = new java.util.HashMap<>();
-		Map<java.util.UUID, EndermanMind.Job> lastJob = new java.util.HashMap<>();
+		Map<java.util.UUID, EndermanMind.State> lastJob = new java.util.HashMap<>();
+		List<String> leftWithWanted = new ArrayList<>();
 		int[] worstIdle = { 0 };
+		double[] farthestCarrier = { 0 };
 		int[] setDowns = { 0 };
 		List<BlockPos> arrivals = new ArrayList<>();
 		for (int dx = 1; dx < 23; dx++) {
@@ -335,7 +378,7 @@ public class EndermanGameTest {
 			}
 		}
 		helper.assertTrue(!arrivals.isEmpty(), "no room in the field round a cairn of radius " + site.radius());
-		AABB area = new AABB(site.origin()).inflate(48.0);
+		AABB area = new AABB(site.origin()).inflate(80.0);
 		for (int i = 0; i < missing.size(); i++) {
 			BlockPos spot = missing.get(i);
 			BlockPos at = arrivals.get((i * 37) % arrivals.size());
@@ -343,29 +386,38 @@ public class EndermanGameTest {
 				Enderman builder = helper.spawn(EntityTypes.ENDERMAN, Vec3.atBottomCenterOf(at));
 				builder.setPersistenceRequired();
 				builder.setCarriedBlock(site.at(spot));
+				((io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanAccess) builder).brm$setHome(site.origin());
 				builders.add(builder);
 			});
 		}
 		helper.onEachTick(() -> {
 			for (Enderman e : level.getEntitiesOfClass(Enderman.class, area, Enderman::isAlive)) {
 				EndermanMind mind = EndermanMind.of(e);
-				EndermanMind.Job job = mind == null ? null : mind.job();
-				if (job == EndermanMind.Job.SET_DOWN && lastJob.get(e.getUUID()) != EndermanMind.Job.SET_DOWN) {
+				EndermanMind.State job = mind == null ? null : mind.state();
+				if (job == EndermanMind.State.SET_DOWN && lastJob.get(e.getUUID()) != EndermanMind.State.SET_DOWN) {
 					setDowns[0]++;
 				}
+				if (job == EndermanMind.State.LEAVE && lastJob.get(e.getUUID()) != EndermanMind.State.LEAVE && e.getCarriedBlock() != null
+						&& site.wants(level, e.getCarriedBlock().getBlock())) {
+					leftWithWanted.add(e.getCarriedBlock() + " at " + helper.relativePos(e.blockPosition()).toShortString() + ": " + io.github.bubba8587.shared.test.MobTrace.minds(e));
+				}
 				lastJob.put(e.getUUID(), job);
-				int ticks = e.getCarriedBlock() != null && job == null ? idle.getOrDefault(e.getUUID(), 0) + 1 : 0;
+				int ticks = e.getCarriedBlock() != null && (job == EndermanMind.State.IDLE || job == EndermanMind.State.HOLD) ? idle.getOrDefault(e.getUUID(), 0) + 1 : 0;
 				idle.put(e.getUUID(), ticks);
 				worstIdle[0] = Math.max(worstIdle[0], ticks);
+				if (e.getCarriedBlock() != null) {
+					farthestCarrier[0] = Math.max(farthestCarrier[0], Math.hypot(e.getX() - site.origin().getX() - 0.5, e.getZ() - site.origin().getZ() - 0.5));
+				}
 			}
 		});
 		helper.succeedWhen(() -> {
+			helper.assertTrue(leftWithWanted.isEmpty(), "a builder left with a block its cairn still needs: " + leftWithWanted);
 			helper.assertTrue(worstIdle[0] <= 100, "a builder stood idle holding its block for " + worstIdle[0] + " ticks");
 			helper.assertTrue(builders.size() == missing.size() && site.complete(level),
 					"the cairn (radius " + site.radius() + ") should be finished: " + site.standing(level) + " of " + site.size() + " standing, " + setDowns[0] + " set down");
 			helper.assertTrue(setDowns[0] > 0, "out of order, some builders should have set their block down");
 			System.out.println("[relay] cairn of " + site.size() + " blocks, " + missing.size() + " brought, finished at tick " + helper.getTick()
-					+ ", " + setDowns[0] + " set down, longest idle carry " + worstIdle[0] + " ticks");
+					+ ", " + setDowns[0] + " set down, longest idle carry " + worstIdle[0] + " ticks, farthest carrier " + Math.round(farthestCarrier[0]) + " blocks out");
 			restore.run();
 			removeBuilt(level, site);
 			level.getEntitiesOfClass(Enderman.class, area).forEach(Enderman::discard);
@@ -381,10 +433,9 @@ public class EndermanGameTest {
 		EndermanAccessor stare = (EndermanAccessor) enderman;
 		helper.assertTrue(stare.brmTest$isBeingStaredBy(player), "an idle enderman should notice the stare");
 		EndermanMind mind = mind(helper, enderman);
-		mind.set(EndermanMind.Job.TAKE, enderman.blockPosition(), helper.getLevel().getGameTime());
-		mind.setBusy(true);
+		mind.go(EndermanMind.State.TAKE, enderman.blockPosition(), "test: busy");
 		helper.assertFalse(stare.brmTest$isBeingStaredBy(player), "a busy enderman should ignore the stare");
-		mind.set(EndermanMind.Job.VIGIL, enderman.blockPosition(), helper.getLevel().getGameTime());
+		mind.go(EndermanMind.State.VIGIL, enderman.blockPosition(), "test: on vigil");
 		helper.assertTrue(stare.brmTest$isBeingStaredBy(player), "standing on a cairn is not a job");
 		TestPlayers.remove(helper, player);
 		enderman.discard();
@@ -498,7 +549,7 @@ public class EndermanGameTest {
 				EndermanSpawning.giveJob(level, e, site, false, level.getRandom());
 				EndermanMind mind = EndermanMind.of(e);
 				if (e.getCarriedBlock() != null && site.wants(level, e.getCarriedBlock().getBlock())
-						&& (mind.job() == null || mind.job() == EndermanMind.Job.DELIVER && site.at(mind.target()) == e.getCarriedBlock())) {
+						&& (mind.is(EndermanMind.State.IDLE) || mind.is(EndermanMind.State.DELIVER) && site.at(mind.target()) == e.getCarriedBlock())) {
 					builders++;
 				}
 				e.discard();

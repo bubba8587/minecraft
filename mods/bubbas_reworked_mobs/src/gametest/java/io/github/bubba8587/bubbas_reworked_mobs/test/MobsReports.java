@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
@@ -158,5 +159,17 @@ public class MobsReports {
 				.thenExecute(trace::write)
 				.thenExecute(creeper::discard)
 				.thenSucceed();
+	}
+
+	/** A builder carrying the block for a spot walled off in glass: it gives the spot up, sets its block down and moves on. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:enderman_walled_trace", structure = EndermanGameTest.FIELD, maxTicks = 300)
+	public void endermanWalledOff(GameTestHelper helper) {
+		Enderman enderman = EndermanMindsGameTest.walledOff(helper);
+		MobTrace trace = MobTrace.start(helper, "enderman-walled-off", "A caretaker carrying the purpur pillar for a cairn spot two above its base, with"
+				+ " glass filling every open cell within 6 of the spot; it starts about 10 blocks off (test x 3.5, z 3.5). Night; every 20 ticks.", enderman, null, 20);
+		helper.runAtTickTime(240, () -> {
+			trace.write();
+			helper.succeed();
+		});
 	}
 }

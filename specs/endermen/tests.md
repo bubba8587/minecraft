@@ -17,11 +17,13 @@ Part of the [Reworked Mobs: endermen spec](README.md).
 - `siteSpawnsBuildersUpToItsCap`: random natural spawns and spawner endermen and creepers stay vanilla, cairn spawns are caretakers; an unfinished site spawns exactly up to its cap (or one past it for a bottleneck builder), close to the site; most newcomers carry a missing block destined for its spot.
 - `wardStopsSpawningAndWork`.
 - `carryingCaretakerStillDespawns`.
-- `outOfOrderBuildersFinishHalfBuiltCairn` (environment `enderman_relay`, night): builders arriving out of order at a half-built cairn set blocks down and others bring them in; the cairn finishes within a night with no builder idle. Setup: a 93-block cairn, seed 1234, radius 8, built to one above its origin, 49 builders every 2 s carrying the missing blocks top first. Finished about tick 2200, 30 to 36 set-downs, longest idle carry 15 ticks. It turns the cairn spawner rule off and force-loads the field's chunks while it runs, then restores both.
-- The game test world is superflat, so live tests stand in a target for their field (`TargetWorld.overrideTerrain`), and endermen judge nothing elsewhere on the test server.
+- `outOfOrderBuildersFinishHalfBuiltCairn` (environment `enderman_relay`, night): builders arriving out of order at a half-built cairn set blocks down and others bring them in; the cairn finishes within a night with no builder idle, and no builder leaves with a block the cairn still needs. Setup: a 93-block cairn, seed 1234, radius 8, built to one above its origin, 49 builders every 2 s carrying the missing blocks top first, each homed on the cairn as `cairn builders` builders are. Finished tick 2300-2700 (once 4100), 32 to 48 set-downs, longest idle carry 14-15 ticks, farthest carrier 16-18 blocks out. It turns the cairn spawner rule off and force-loads the field's chunks while it runs, then restores both (pass or fail).
+- The game test world is superflat, so live tests stand in a target for their field (`TargetWorld.overrideTerrain`, through `EndermanGameTest.overrideTerrain`), and endermen judge nothing elsewhere on the test server. Every test's terrain stand-in and hand-placed cairn (`EndermanGameTest.site`) is undone when the test is done, pass or fail (`TestCleanup`): a failed test once left its stand-in over a neighbour's field and failed it too.
+
+**Milestone, `EndermanMindsGameTest`** (the mind's ways out, [the caretaker's mind](minds.md#tests)): `builderWithNowhereToPutItsBlockLeaves`, `builderWalledOffFromItsSpotGivesUp`, `playerStandingWhereTheBlockGoesIsSkipped`. Trace `MobsReports.endermanWalledOff`.
 
 **Milestone, `EndermanTotemsGameTest`:**
-- `rippleRestoresGroundButNotBuilds`.
+- `rippleRestoresGroundButNotBuilds`: checks its own ripple is done (`Ripples.running(level, centre)`); other tests' pulses share the level.
 - `offeringLaidOncePerCairn`.
 - `pulseOddsTerrainOverOre`: ten pulses at 0.12/0.012 over a dug-out field with ore two below the surface. The first pulse fills 5-22 % of 243 terrain cells; after ten, terrain > 50 %, ore < 30 % and under a third of terrain; ore spots only ever air or ore.
 - `pulseRepeatsAndBuilds`: chance 1: re-dug blocks come back on the next pulse; stone in an ore spot stays stone; a plank keeps its columns untouched.
@@ -30,6 +32,8 @@ Part of the [Reworked Mobs: endermen spec](README.md).
 - `tradePadsSitInDifferentPlaces`: ten cairns, including the test world's seeds 11, 22, 33 and 44, all have pads at different offsets, and all seven cairn forms get a pad.
 - `tradeTableAlwaysAnswers`: 2000 rolls, never empty, more than 15 kinds; rare discs 40-140 (about 85) and sniffer eggs 8-60 (about 28).
 - `heldItemLaysOnTheGround`: one at a time, not on top of a display, not in mid-air.
+- `hittingTheStaringEndermanCallsTheTradeOff` (environment `enderman_trade_hit`): hit mid-stare, it leaves TRADE and turns on the player within a second; the trade goes nowhere, the item stays, and the enderman loses its taker tag.
+- `answerForATakenPadLiesBesideIt`: a second item laid while the answer is away stays on the pad, the answer lies beside it, and the next check treats the second item as a new offer.
 
 **Client parts:**
 - `endermen` (`EndermenClientGameTest`, a default-preset world, seed 20261116): `cairn-1-stub` to `cairn-3-stub` (the three sites nearest spawn as generated) and `enderman-carrying` (an enderman carrying a purpur pillar).

@@ -20,6 +20,7 @@
 			"io.github.bubba8587.bubbas_reworked_mobs.test.CreeperMindsGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.EndermanGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.EndermanTotemsGameTest",
+			"io.github.bubba8587.bubbas_reworked_mobs.test.EndermanMindsGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.CairnTradeGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.GravesGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.MobFactoryGameTest",

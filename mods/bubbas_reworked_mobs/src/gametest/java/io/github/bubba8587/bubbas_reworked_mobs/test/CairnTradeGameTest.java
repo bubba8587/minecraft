@@ -27,7 +27,7 @@ public class CairnTradeGameTest {
 	/** Core. An item on a cairn's trade pad is taken, and an answer is laid there; the answer isn't taken again. */
 	public void tradePadTakesAndAnswers(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		CairnSite site = CairnSites.addSite(level, helper.absolutePos(new BlockPos(16, 1, 8)), 1234L);
+		CairnSite site = EndermanGameTest.site(helper, new BlockPos(16, 1, 8), 1234L);
 		site.buildAll(level);
 		BlockPos spot = site.tradeSpot();
 		helper.assertTrue(spot != null, "the cairn has no trade pad");
@@ -60,6 +60,65 @@ public class CairnTradeGameTest {
 			e.discard();
 		}
 		EndermanGameTest.removeBuilt(level, site);
+		helper.succeed();
+	}
+
+	/**
+	 * Hitting the enderman staring at an offer breaks the trade off: it turns on the player (E4), the item stays on the
+	 * pad, and a later check takes nothing.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:enderman_trade_hit", structure = EndermanGameTest.FIELD, maxTicks = 100)
+	public void hittingTheStaringEndermanCallsTheTradeOff(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		EndermanGameTest.keepLoaded(helper, 24);
+		CairnSite site = EndermanGameTest.site(helper, new BlockPos(16, 1, 8), 1234L);
+		site.buildAll(level);
+		BlockPos spot = site.tradeSpot();
+		LootDisplays.place(level, spot, DisplayPlacement.GROUND, Direction.NORTH, new ItemStack(Items.ROTTEN_FLESH));
+		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "no enderman came to stare");
+		Enderman taker = level.getEntitiesOfClass(Enderman.class, new AABB(spot).inflate(4.0), e -> e.entityTags().contains(CairnTrades.TAKER_TAG)).getFirst();
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> level.getEntitiesOfClass(Enderman.class, new AABB(spot).inflate(40.0)).forEach(Enderman::discard));
+		net.minecraft.server.level.ServerPlayer player = TestPlayers.survivalAt(helper, 4.5, 4.5);
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		taker.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+		helper.runAtTickTime(20, () -> {
+			io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind mind = io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind.of(taker);
+			helper.assertTrue(!mind.is(io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind.State.TRADE),
+					"still staring after a hit: " + io.github.bubba8587.shared.test.MobTrace.minds(taker));
+			helper.assertTrue(taker.getTarget() == player, "a hit enderman should turn on its attacker, target " + taker.getTarget());
+			CairnTrades.hurryStare(level, site);
+			helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.NONE, "the trade went ahead");
+			helper.assertTrue(LootDisplays.hasItemAt(level, spot), "the offer should stay on the pad");
+			helper.assertFalse(taker.entityTags().contains(CairnTrades.TAKER_TAG), "the hit enderman should be an ordinary caretaker now");
+			helper.succeed();
+		});
+	}
+
+	/** An answer due while something lies on the pad is laid beside it; what lies on the pad is a new offer. */
+	@GameTest(structure = EndermanGameTest.FIELD, maxTicks = 20)
+	public void answerForATakenPadLiesBesideIt(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		CairnSite site = EndermanGameTest.site(helper, new BlockPos(16, 1, 8), 1234L);
+		site.buildAll(level);
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> level.getEntitiesOfClass(Enderman.class, new AABB(site.origin()).inflate(40.0)).forEach(Enderman::discard));
+		BlockPos spot = site.tradeSpot();
+		LootDisplays.place(level, spot, DisplayPlacement.GROUND, Direction.NORTH, new ItemStack(Items.ROTTEN_FLESH));
+		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "no enderman came to stare");
+		CairnTrades.hurryStare(level, site);
+		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.TAKEN, "the item wasn't taken");
+		LootDisplays.place(level, spot, DisplayPlacement.GROUND, Direction.NORTH, new ItemStack(Items.BONE));
+		CairnTrades.hurry(level, site);
+		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.ANSWERED, "no answer");
+		helper.assertTrue(LootDisplays.hasItemAt(level, spot), "the second offer should still lie on the pad");
+		int beside = 0;
+		for (BlockPos at : BlockPos.betweenClosed(spot.offset(-2, -1, -2), spot.offset(2, 1, 2))) {
+			if (!at.equals(spot) && LootDisplays.hasItemAt(level, at)) {
+				beside++;
+			}
+		}
+		int dropped = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(spot).inflate(2.0)).size();
+		helper.assertTrue(beside == 1 || dropped > 0, "the answer should lie beside the pad: " + beside + " beside, " + dropped + " dropped");
+		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "the second offer should be a new trade");
 		helper.succeed();
 	}
 

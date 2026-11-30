@@ -116,18 +116,16 @@ public final class CairnSites {
 		return boxOnly;
 	}
 
-	/** Sites (worked out already) whose origin is within {@code radius} blocks (horizontally) of {@code pos}. */
 	/** Sites within {@code radius} of any player (spectators only when {@code spectators}). */
 	public static java.util.Set<CairnSite> nearPlayers(ServerLevel level, int radius, boolean spectators) {
 		java.util.Set<CairnSite> out = new java.util.LinkedHashSet<>();
-		for (net.minecraft.server.level.ServerPlayer player : level.players()) {
-			if (spectators || !player.isSpectator()) {
-				out.addAll(near(level, player.blockPosition(), radius));
-			}
+		for (net.minecraft.server.level.ServerPlayer player : level.getPlayers(spectators ? p -> true : net.minecraft.world.entity.EntitySelector.NO_SPECTATORS)) {
+			out.addAll(near(level, player.blockPosition(), radius));
 		}
 		return out;
 	}
 
+	/** Sites (worked out already) whose origin is within {@code radius} blocks (horizontally) of {@code pos}. */
 	public static List<CairnSite> near(ServerLevel level, BlockPos pos, int radius) {
 		List<CairnSite> found = new ArrayList<>();
 		List<CairnSite> extra = extra(level);

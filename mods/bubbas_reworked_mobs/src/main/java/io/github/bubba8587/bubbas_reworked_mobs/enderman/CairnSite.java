@@ -139,29 +139,26 @@ public final class CairnSite {
 		return standing(level) == order.size();
 	}
 
-	/** Whether the designed block could go into {@code pos} now: the spot is free and something holds it up. */
+	/**
+	 * Whether the designed block could go into {@code pos} now: the spot is free and something holds it up, at a face or
+	 * an edge (edge neighbours let diagonal arms of a design go in).
+	 */
 	public static boolean canPlace(Level level, BlockPos pos, BlockState state) {
 		BlockState here = level.getBlockState(pos);
 		if (!(here.isAir() || here.canBeReplaced()) || !here.getFluidState().isEmpty() || !state.canSurvive(level, pos)) {
 			return false;
 		}
-		for (Direction d : Direction.values()) {
-			BlockState next = level.getBlockState(pos.relative(d));
-			if (!next.isAir() && next.getFluidState().isEmpty()) {
-				return true;
+		for (BlockPos next : BlockPos.withinBoxByManhattanDistance(pos, 1, 1, 1)) {
+			int distance = next.distManhattan(pos);
+			if (distance == 3) {
+				break;
 			}
-		}
-		// edge neighbours: diagonal arms of a design
-		for (int dx = -1; dx <= 1; dx++) {
-			for (int dy = -1; dy <= 1; dy++) {
-				for (int dz = -1; dz <= 1; dz++) {
-					if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) == 2) {
-						BlockState next = level.getBlockState(pos.offset(dx, dy, dz));
-						if (!next.isAir() && next.getFluidState().isEmpty()) {
-							return true;
-						}
-					}
-				}
+			if (distance == 0) {
+				continue;
+			}
+			BlockState there = level.getBlockState(next);
+			if (!there.isAir() && there.getFluidState().isEmpty()) {
+				return true;
 			}
 		}
 		return false;
@@ -214,10 +211,15 @@ public final class CairnSite {
 
 	/** The lowest missing, placeable spot that wants {@code carried}'s block, or null. */
 	public @Nullable BlockPos spotFor(ServerLevel level, BlockState carried) {
+		return spotFor(level, carried, pos -> false);
+	}
+
+	/** As above, passing over spots {@code skip} names (ones an enderman gave up on). */
+	public @Nullable BlockPos spotFor(ServerLevel level, BlockState carried, java.util.function.Predicate<BlockPos> skip) {
 		for (BlockPos pos : order) {
 			BlockState want = blocks.get(pos.asLong());
 			if (want.getBlock() == carried.getBlock() && level.isLoaded(pos) && !TerrainKinds.matches(level.getBlockState(pos), want)
-					&& canPlace(level, pos, want)) {
+					&& canPlace(level, pos, want) && !skip.test(pos)) {
 				return pos;
 			}
 		}

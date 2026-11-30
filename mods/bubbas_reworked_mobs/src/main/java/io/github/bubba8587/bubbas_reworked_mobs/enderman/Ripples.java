@@ -133,10 +133,10 @@ public final class Ripples {
 		return changes;
 	}
 
-	/** Whether any ripple is still running in this level (tests). */
-	public static boolean running(ServerLevel level) {
+	/** Whether a ripple or pulse centred on {@code centre} is still running (tests: other tests' ripples share the level). */
+	public static boolean running(ServerLevel level, BlockPos centre) {
 		List<Ripple> list = ACTIVE.get(level);
-		return list != null && !list.isEmpty();
+		return list != null && list.stream().anyMatch(ripple -> ripple.centre.equals(centre));
 	}
 
 	static void tick(ServerLevel level) {
@@ -187,11 +187,9 @@ public final class Ripples {
 			this.lo = Math.max(level.getMinY(), centre.getY() - radius);
 			this.hi = Math.min(level.getMaxY(), centre.getY() + radius);
 			this.started = level.getGameTime();
-			for (int dx = -radius; dx <= radius; dx++) {
-				for (int dz = -radius; dz <= radius; dz++) {
-					if (dx * dx + dz * dz <= radius * radius) {
-						columns.add(new int[] { dx, dz });
-					}
+			for (BlockPos o : BlockPos.betweenClosed(-radius, 0, -radius, radius, 0, radius)) {
+				if (o.getX() * o.getX() + o.getZ() * o.getZ() <= radius * radius) {
+					columns.add(new int[] { o.getX(), o.getZ() });
 				}
 			}
 			columns.sort(Comparator.comparingInt(o -> o[0] * o[0] + o[1] * o[1]));
@@ -240,11 +238,9 @@ public final class Ripples {
 				return false;
 			}
 			int r = EndermanTuning.RIPPLE_PROTECT_RADIUS;
-			for (int ox = -r; ox <= r; ox++) {
-				for (int oz = -r; oz <= r; oz++) {
-					if (protectiveColumn(level, x + ox, z + oz)) {
-						return true;
-					}
+			for (BlockPos near : BlockPos.betweenClosed(x - r, 0, z - r, x + r, 0, z + r)) {
+				if (protectiveColumn(level, near.getX(), near.getZ())) {
+					return true;
 				}
 			}
 			List<Entity> standing = level.getEntities((Entity) null, new AABB(x, lo, z, x + 1, hi + 1, z + 1),

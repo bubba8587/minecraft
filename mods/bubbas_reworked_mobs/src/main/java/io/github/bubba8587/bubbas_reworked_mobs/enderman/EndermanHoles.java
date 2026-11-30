@@ -2,7 +2,6 @@
 package io.github.bubba8587.bubbas_reworked_mobs.enderman;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
@@ -48,14 +47,11 @@ public final class EndermanHoles {
 		int r = Math.floorDiv(EndermanTuning.HOLE_RANGE, 16) + 1;
 		List<int[]> order = new ArrayList<>();
 		int reach = EndermanTuning.HOLE_RANGE + 16;
-		for (int dx = -r; dx <= r; dx++) {
-			for (int dz = -r; dz <= r; dz++) {
-				if (dx * dx * 256 + dz * dz * 256 <= reach * reach) {
-					order.add(new int[] {dx, dz}); // only chunks that reach into the circle (keeps within the target-world cache)
-				}
+		for (BlockPos o : BlockPos.withinBoxByManhattanDistance(BlockPos.ZERO, r, 0, r)) {
+			if (o.getX() * o.getX() * 256 + o.getZ() * o.getZ() * 256 <= reach * reach) {
+				order.add(new int[] {o.getX(), o.getZ()}); // only chunks that reach into the circle (keeps within the target-world cache)
 			}
 		}
-		order.sort(Comparator.comparingInt(o -> o[0] * o[0] + o[1] * o[1]));
 		return List.copyOf(order);
 	}
 
@@ -173,8 +169,8 @@ public final class EndermanHoles {
 		return nearest(level, site, true);
 	}
 
-	/** Takes the nearest known hole within {@code radius} of {@code around} that {@code carried} fills now, or null. */
-	public static @Nullable BlockPos claimFor(ServerLevel level, BlockPos around, int radius, BlockState carried) {
+	/** Takes the nearest known hole within {@code radius} of {@code around} that {@code carried} fills now and {@code skip} allows, or null. */
+	public static @Nullable BlockPos claimFor(ServerLevel level, BlockPos around, int radius, BlockState carried, java.util.function.Predicate<BlockPos> skip) {
 		Set<BlockPos> holes = HOLES.get(level);
 		if (holes == null || holes.isEmpty()) {
 			return null;
@@ -183,7 +179,7 @@ public final class EndermanHoles {
 		double bestDistance = (double) radius * radius;
 		for (BlockPos pos : holes) {
 			double distance = pos.distSqr(around);
-			if (distance <= bestDistance && level.isLoaded(pos) && EndermanWork.needsFill(level, pos, carried)) {
+			if (distance <= bestDistance && !skip.test(pos) && level.isLoaded(pos) && EndermanWork.needsFill(level, pos, carried)) {
 				best = pos;
 				bestDistance = distance;
 			}

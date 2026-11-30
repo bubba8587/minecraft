@@ -22,8 +22,10 @@ Part of the [Reworked Mobs: endermen spec](README.md).
   - The direction and the distance (3-5 blocks past the cairn's reach) come from the cairn's seed.
 - **Trading:**
   - The player lays any item on the plinth (sneak + middle click). Once no player is within 16 blocks, an enderman teleports in beside the pad and **stands staring at the item for 2-4 s**, then takes it: it vanishes with portal particles and the teleport sound.
-  - **4-10 s later** an enderman teleports in beside the pad, holding its answer, and lays it on the plinth.
+  - **4-10 s later** an enderman teleports in beside the pad, holding its answer, and lays it on the plinth; the rest of a stack (more than one pearl, say) drops beside it.
   - The answer stays until picked up; it is never taken back as a new trade.
+  - Something laid on the pad while the answer is on its way: the answer is laid beside the pad, and the new item is the next offer.
+  - Hitting the staring enderman (or shooting it away) calls the trade off: it turns on the player, the item stays, and the endermen come again once nobody is near.
   - No trading while the cairn is warded.
 - **The answer table (builder)**, `data/bubbas_reworked_mobs/loot_table/gameplay/enderman_trade.json` (a vanilla barter table, datapack-editable), weights out of 141:
   - **Good (about 43 %):** ender pearls 1-3 (10), chorus fruit 2-6 (8), emeralds 1-3 (6), bottles o' enchanting 1-4 (6), end rods 1-2 (4), popped chorus fruit 1-4 (4), an enchanted book (3), a diamond (2), a golden apple (2), a name tag (2), a disc fragment (2), a nautilus shell (2), a shulker shell (1), an echo shard (1).
@@ -33,6 +35,17 @@ Part of the [Reworked Mobs: endermen spec](README.md).
   - Plain middle click is still vanilla's pick block.
   - Works in survival and adventure where the player may use items there (spawn protection and adventure rules respected), within block reach.
   - In creative it lays a copy and keeps the stack.
+
+## Player actions
+
+The trade at a cairn (`CairnTrades`, checked every second for sites near players); the staring enderman's own row is in [the caretaker's mind](minds.md#player-actions).
+
+| State | Lays an item on the pad | Stays within 16 blocks | Walks away past 16 | Takes the item back | Lays a second item while it's away | Hits or shoots the staring enderman | Wards the cairn | Dies, logs out, goes spectator | Goes creative |
+|---|---|---|---|---|---|---|---|---|---|
+| QUIET (no offer) | an offer: waits for quiet | waits | at the next check an enderman comes to stare: STARE | - | - | - | no trading | no one near counts as quiet | still counts as near (only spectators don't) |
+| STARE (2-4 s) | (the pad holds one item) | no change: it keeps staring and takes the item on time | no change | the stare ends at the next check, nothing traded: QUIET | - | the stare breaks off: angry (E4), the item stays: QUIET | no checks; the stare runs out (QUIET once the ward goes, the item still there) | no change | no change |
+| AWAY (answer due in 4-10 s) | (the item was taken) | no change: the answer comes anyway | no change | - | the answer is laid beside the pad; the second item is a new offer: QUIET | - | no checks; the answer comes once the ward goes | no change | no change |
+| ANSWERED (answer on the pad) | can't: the pad holds the answer | it waits until picked up | same | picking the answer up: QUIET | - | - | no checks | no change | no change |
 
 ## How it's built
 
@@ -44,8 +57,9 @@ Part of the [Reworked Mobs: endermen spec](README.md).
   - Saved level attachment `bubbas_reworked_mobs:cairn_trades`: a map from site origin to the answer's due time, or "answered".
   - Ticked every 20 ticks for sites near players (`CairnSites.nearPlayers`), not on the game test server.
   - "No player near" is `getNearestPlayer(..., EntitySelector.NO_SPECTATORS)` within 16.
-  - **The stare:** the first check that finds an item with nobody near spawns a "taker" enderman (`NaturalSpawns.create`, a cairn spawn homed on the site) on a spawn cell 2 out from the pad. It has no AI, carries the entity tag `bubbas_reworked_mobs.trade_taker`, and is turned with vanilla's `Entity.lookAt` to look at the item. The take time is saved in the level attachment `bubbas_reworked_mobs:cairn_trade_stares`. When the time comes, the taker is discarded with portal particles and the item is taken (`LootDisplays.takeForMob`). If the item is gone before then (a player took it back), the taker leaves and nothing is traded. With no spawn cell free, the item is taken at once.
-  - **The answer:** a courier enderman (`NaturalSpawns.create`) on a spawn cell 2 out from the pad, marked as a cairn spawn with the site as home, holds the rolled item in its main hand and lays it with `HandPlacing.lay`, the same path players use (owner: "the enderman should place it using our place-item mod mechanism"). With no spawn cell free, the item is laid without a courier.
+  - **The stare:** the first check that finds an item with nobody near spawns a "taker" enderman (`NaturalSpawns.create`, a cairn spawn homed on the site) on a spawn cell 2 out from the pad, arriving turned to the item (vanilla's `Entity.lookAt`). It carries the entity tag `bubbas_reworked_mobs.trade_taker` and its mind is in state TRADE ([the caretaker's mind](minds.md)): its job goal holds it still and keeps its gaze on the item through the look control; it is busy, so eye contact doesn't anger it (E4); it breaks off when it is angry (hit), rides something, or ends up more than 4 blocks from the pad (shot and teleported, pushed), and its own limit is 6 s. The take time is saved in the level attachment `bubbas_reworked_mobs:cairn_trade_stares`. When the time comes and a taker still stares, it is discarded with portal particles and the item is taken (`LootDisplays.takeForMob`). If none still stares, or the item is gone (a player took it back), nothing is traded, the stare is cleared (a broken-off taker loses its tag and is an ordinary caretaker), and the item waits for the next quiet check. With no spawn cell free, the item is taken at once.
+  - **The answer:** a courier enderman (`NaturalSpawns.create`) on a spawn cell 2 out from the pad, marked as a cairn spawn with the site as home, holds the rolled item in its main hand and lays one of it with `HandPlacing.lay`, the same path players use (owner: "the enderman should place it using our place-item mod mechanism"); the rest of a stack (two of three pearls) drops beside it as an item. With no spawn cell free, the item is laid without a courier. When the answer is due and something lies on the pad (a player laid a second item while waiting), it is laid on the nearest free floor round the pad instead (`BlockPos.withinBoxByManhattanDistance`, 2 out, 1 up or down), or dropped as an item with nowhere to lay it, and what lies on the pad is a new offer.
+  - **States:** the trade is a site's saved timeline rather than a mob's mind, so it has no `Phases`: QUIET (no offer, or a player within 16: open-ended), STARE (until the saved take time), AWAY (until the saved answer time), ANSWERED (open-ended: the answer lies until picked up). `CairnTrades.Step` is what one check did, not a state.
   - The roll is `LootContextParamSets.PIGLIN_BARTER` with the enderman as `THIS_ENTITY`; an empty roll gives a poppy.
 - **Laying:** `display/HandPlacing`, shared by players and mobs.
   - `lay(level, placer, target, stack)` splits one item off, places a `GROUND` display facing the placer, plays the item-frame add sound and emits a `BLOCK_PLACE` game event.

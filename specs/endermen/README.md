@@ -13,6 +13,7 @@ The owner's design applies to every part and lives in [design.md](design.md): th
 
 - [The owner's design](design.md).
 - [How it's built](how-its-built.md): caretaker endermen, the target world (`TargetWorld`, `TerrainOracle`, `TerrainKinds`), leaving builds alone, jobs, commands, cost.
+- [The caretaker's mind](minds.md): its states on `Phases`, the player-action table, can't-get-there, not vanilla and why.
 - [Cairn sites, designs and forms](cairns.md): where sites are, what a design holds, the worldgen stub, the seven forms.
 - [Spawning, builders and fillers](spawning.md): the growth-paced spawn rule, home cairns, setting blocks down, fillers for holes.
 - [Vigil, pearls, particles, hostility, wards](vigil-and-hostility.md).
@@ -34,4 +35,4 @@ The owner's design applies to every part and lives in [design.md](design.md): th
 
 ## Milestone test objectives
 
-In [tests.md](tests.md): core, `EndermanGameTest`, `EndermanTotemsGameTest`, `CairnTradeGameTest`, client parts, and objectives not yet tested.
+In [tests.md](tests.md): core, `EndermanGameTest`, `EndermanMindsGameTest`, `EndermanTotemsGameTest`, `CairnTradeGameTest`, client parts, and objectives not yet tested.

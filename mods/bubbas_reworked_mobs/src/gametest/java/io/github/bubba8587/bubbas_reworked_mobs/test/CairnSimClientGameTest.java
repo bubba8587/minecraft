@@ -98,7 +98,7 @@ public class CairnSimClientGameTest implements FabricClientGameTest {
 			long carrying = own.stream().filter(e -> e.getCarriedBlock() != null).count();
 			long vigil = own.stream().filter(e -> {
 				EndermanMind mind = EndermanMind.of(e);
-				return mind != null && mind.job() == EndermanMind.Job.VIGIL;
+				return mind != null && mind.is(EndermanMind.State.VIGIL);
 			}).count();
 			return "%d of %d standing, spire %.0f %% grown, %d endermen about (%d carrying, %d on vigil)".formatted(site.standing(level), site.size(),
 					site.growth(level) * 100.0F, own.size(), carrying, vigil);
