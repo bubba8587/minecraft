@@ -14,7 +14,8 @@
 		"StructurePieceDeepseaMixin",
 		"StructureStartDeepseaMixin",
 		"LavaFluidGeneratorMixin",
-		"LiquidBlockGeneratorMixin"
+		"LiquidBlockGeneratorMixin",
+		"PoiManagerJukeboxMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

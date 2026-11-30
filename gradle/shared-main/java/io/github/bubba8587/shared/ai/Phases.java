@@ -214,6 +214,13 @@ public final class Phases<S extends Enum<S>> implements Supplier<String> {
 		return true;
 	}
 
+	/** Loading a save: enters the state as if it had been in it this many ticks (its beat and limit counted from then). */
+	public void resume(S next, int ticks, String reason) {
+		move(next, reason);
+		ticksIn = Math.max(0, ticks);
+		settle = Math.max(0, settle - ticksIn);
+	}
+
 	private void move(S next, String reason) {
 		S from = state;
 		Range cool = cooldowns.get(from);

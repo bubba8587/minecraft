@@ -33,6 +33,25 @@ class PhasesTest {
 	}
 
 	@Test
+	void aResumedStateKeepsItsTimeBeatAndLimit() {
+		Phases<S> p = mind();
+		p.resume(S.LUNGE, 5, "loaded");
+		assertEquals(S.LUNGE, p.state());
+		assertEquals(5, p.ticksIn());
+		assertTrue(p.settling());
+		for (int i = 0; i < 3; i++) {
+			p.tick();
+		}
+		assertFalse(p.settling());
+		for (int i = 0; i < 11; i++) {
+			p.tick();
+		}
+		assertEquals(S.LUNGE, p.state());
+		p.tick();
+		assertEquals(S.REST, p.state());
+	}
+
+	@Test
 	void aStateEndsAtItsLimitAndFallsBack() {
 		Phases<S> p = mind();
 		p.go(S.CHASE, "saw a player");

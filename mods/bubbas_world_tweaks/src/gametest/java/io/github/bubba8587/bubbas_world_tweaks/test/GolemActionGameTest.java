@@ -11,6 +11,15 @@ import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerWork;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnRequest;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityProcessor;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.core.SectionPos;
+import com.mojang.logging.LogUtils;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -153,6 +162,39 @@ public class GolemActionGameTest {
 				.thenSucceed();
 	}
 
+	/** Saved and loaded mid-dig: it comes back as far under as it was, and finishes the dig in the time it had left. */
+	@GameTest(structure = DeepseaTestPieces.YARD, maxTicks = 900)
+	public void scuttlerResumesItsDigAfterAReload(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ScuttlerGolem golem = ScuttlerRouteGameTest.route(helper, true, true);
+		ScuttlerGolem[] copy = {null};
+		long[] dueBy = {0};
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(golem.phase() == ScuttlerGolem.State.SINKING && golem.sunk(0.0F) >= 0.4F, "never half sunk"))
+				.thenExecute(() -> {
+					float sunk = golem.sunk(0.0F);
+					ScuttlerGolem loaded;
+					try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(golem.problemPath(), LogUtils.getLogger())) {
+						TagValueOutput output = TagValueOutput.createWithContext(reporter, level.registryAccess());
+						helper.assertTrue(golem.save(output), "golem not saved");
+						golem.discard();
+						loaded = (ScuttlerGolem) EntityType.loadEntityRecursive(output.buildResult(), level,
+								new EntitySpawnRequest(EntitySpawnReason.LOAD, true), EntityProcessor.NOP);
+					}
+					helper.assertTrue(loaded != null && loaded.phase() == ScuttlerGolem.State.SINKING, "not sinking after the reload");
+					helper.assertTrue(Math.abs(loaded.sunk(0.0F) - sunk) < 0.01F, "reloaded " + loaded.sunk(0.0F) + " sunk, was " + sunk);
+					level.addFreshEntity(loaded);
+					copy[0] = loaded;
+					dueBy[0] = helper.getTick() + Math.round((1.0F - sunk) * WorldTweaksTuning.SCUTTLER_SINK_TICKS) + SECOND;
+				})
+				.thenWaitUntil(() -> helper.assertTrue(ScuttlerRouteGameTest.inTransit(helper, copy[0]), "never finished the dig"))
+				.thenExecute(() -> {
+					helper.assertTrue(helper.getTick() <= dueBy[0], "dug in again from the start (" + helper.getTick() + " > " + dueBy[0] + ")");
+					ScuttlerTransit.get(level).forget(copy[0].getUUID());
+				})
+				.thenSucceed();
+	}
+
 	// --- Stoker Golem ---
 
 	private static final BlockPos STOKER_CHEST = new BlockPos(2, 1, 2);
@@ -256,6 +298,24 @@ public class GolemActionGameTest {
 					helper.assertTrue(golem.jukebox() == null, "took the walled-in jukebox straight back");
 				})
 				.thenSucceed();
+	}
+
+	/** A jukebox the POI data doesn't list (as one placed before the mod was installed) is found once its chunk loads. */
+	@GameTest(structure = DeepseaTestPieces.YARD, maxTicks = 100)
+	public void amethystFindsAJukeboxFromBeforeTheMod(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ScuttlerRouteGameTest.floor(helper);
+		BlockPos jukebox = helper.absolutePos(new BlockPos(8, 1, 8));
+		helper.setBlock(new BlockPos(8, 1, 8), Blocks.JUKEBOX);
+		PoiManager poi = level.getPoiManager();
+		poi.remove(jukebox);
+		AmethystGolem golem = helper.spawn(AmethystGolems.AMETHYST_GOLEM, new BlockPos(4, 1, 4));
+		golem.checkJukebox(level);
+		helper.assertTrue(golem.jukebox() == null, "claimed a jukebox the POI data doesn't list");
+		poi.checkConsistencyWithBlocks(SectionPos.of(jukebox), level.getChunkAt(jukebox).getSection(level.getSectionIndex(jukebox.getY())));
+		golem.checkJukebox(level);
+		helper.assertTrue(jukebox.equals(golem.jukebox()), "chunk load didn't index the jukebox: claimed " + golem.jukebox());
+		helper.succeed();
 	}
 
 	// --- Every golem ---

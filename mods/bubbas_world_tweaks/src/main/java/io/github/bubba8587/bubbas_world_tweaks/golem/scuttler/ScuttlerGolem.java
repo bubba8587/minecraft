@@ -930,6 +930,8 @@ public class ScuttlerGolem extends AbstractGolem {
 			output.store("carried", ItemStack.CODEC, this.carried);
 		}
 		output.putInt("phase", this.mind.state().ordinal());
+		output.putInt("phase_ticks", this.mind.ticksIn());
+		output.putLong("phase_age", this.level().getGameTime() - this.entityData.get(DATA_PHASE_START));
 		output.putInt("next", this.next.ordinal());
 		output.putBoolean("returning", this.returning);
 		output.storeNullable("patch", BlockPos.CODEC, this.patch);
@@ -946,6 +948,18 @@ public class ScuttlerGolem extends AbstractGolem {
 		this.next = then >= 0 && then < THENS.length ? THENS[then] : Then.GO_SINK;
 		this.returning = input.getBooleanOr("returning", false);
 		this.patch = input.read("patch", BlockPos.CODEC).orElse(null);
-		this.go(phase >= 0 && phase < STATES.length ? STATES[phase] : State.IDLE, "loaded");
+		State state = phase >= 0 && phase < STATES.length ? STATES[phase] : State.IDLE;
+		if (state == State.SINKING || state == State.SURFACING) {
+			this.resume(state, input.getIntOr("phase_ticks", 0), input.getLongOr("phase_age", 0L));
+		} else {
+			this.go(state, "loaded");
+		}
+	}
+
+	/** Loaded mid-dig: carries on from as far as it had got, on the server and in the synced animation. */
+	private void resume(State state, int ticks, long age) {
+		this.mind.resume(state, ticks, "loaded");
+		this.entityData.set(DATA_PHASE, state.ordinal());
+		this.entityData.set(DATA_PHASE_START, this.level().getGameTime() - age);
 	}
 }

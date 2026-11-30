@@ -67,8 +67,8 @@ The blink runs at the very start of `hurtServer`, before the game's own "can't b
 
 - **Camps:** `CampRoster.one` takes a jockey zombie off its chicken but leaves the chicken behind (patrols remove it).
 - **Cairn trades:** the staring enderman has no AI; if the cairn is warded mid-stare it stays frozen until the ward ends (`CairnTrades.step` returns early while warded).
-- **Scuttler Golem:** reloaded while sinking, the client shows it fully sunk (the phase start time isn't saved); cosmetic.
-- **Amethyst Golem:** jukeboxes placed before the mod was installed aren't known to it until re-placed (the jukebox point-of-interest is only recorded when a jukebox is placed).
+- **Scuttler Golem:** reloaded while sinking, the client shows it fully sunk (the phase start time isn't saved); cosmetic. Fixed 2026-11-30: time in the phase and the animation start are saved and resumed (`GolemActionGameTest.scuttlerResumesItsDigAfterAReload`).
+- **Amethyst Golem:** jukeboxes placed before the mod was installed aren't known to it until re-placed (the jukebox point-of-interest is only recorded when a jukebox is placed). Fixed 2026-11-30: vanilla never rescans a valid POI section for a new type, so jukeboxes it doesn't list are added on chunk load (`GolemActionGameTest.amethystFindsAJukeboxFromBeforeTheMod`).
 - **Relic vaults:** the pedestal weapon's loot is rolled once per chunk the vault touches (the chest part of this, which made cushions differ across a chunk border, is fixed above).
 - **Boss Piglin:** when an outpost's roster resets, a living boss is only looked for within 32 blocks of the outpost and only in loaded chunks (`BossPiglin.of`). One that fled further (nothing keeps him near; he can waddle off cliffs) is not found, so a second boss is made on the throne: two bosses, two sets of loot.
 - **Pillar creepers:** the block a creeper carries is only set down when it is killed. If it explodes, despawns far away, or leaves by day while carrying, the block is gone (one natural block; its dent stays).

@@ -6,12 +6,14 @@ import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -20,6 +22,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.block.state.pattern.BlockPattern;
 import net.minecraft.world.level.block.state.pattern.BlockPatternBuilder;
@@ -54,6 +58,21 @@ public final class AmethystGolems {
 
 	public static boolean isJukeboxPoi(Holder<PoiType> type) {
 		return type.is(JUKEBOX_POI);
+	}
+
+	/** Jukeboxes in a loaded section that its saved POI data doesn't list yet (placed before the mod was installed). */
+	public static void indexJukeboxes(PoiManager poi, SectionPos section, LevelChunkSection blocks) {
+		if (!blocks.maybeHas(state -> state.is(Blocks.JUKEBOX))) {
+			return;
+		}
+		Holder<PoiType> type = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(JUKEBOX_POI);
+		section.blocksInside().forEach(pos -> {
+			BlockState state = blocks.getBlockState(SectionPos.sectionRelative(pos.getX()), SectionPos.sectionRelative(pos.getY()),
+					SectionPos.sectionRelative(pos.getZ()));
+			if (state.is(Blocks.JUKEBOX) && poi.getType(pos).isEmpty()) {
+				poi.add(pos.immutable(), type);
+			}
+		});
 	}
 
 	/** Pumpkin spot over one amethyst block, and the full build with a carved pumpkin or jack o'lantern. */
