@@ -14,7 +14,7 @@ That holds for the hand-held totem. In a **beacon or as a statue** the same puls
 
 So one beacon over a mined area is an automatic diamond (and every other ore) farm. Options: no ore in area pulses (ore chance 0 for beacons and statues), a much lower area ore chance, or accept it as the beacon's reward.
 
-## 2. Large Totem of the Beginning beacons look expensive and mostly don't work (builder job)
+## 2. Large Totem of the Beginning beacons look expensive and mostly don't work (fixed 2026-11-30: the ripple asks in waves of 48 chunks nearest first under a per-tick block budget; a radius-170 pulse covers all 396 chunks in about 50 s, `EndermanTotemsGameTest.bigPulseCoversItsAreaWithinBudget`)
 
 **Fixed 2026-11-30** (`EndermanTotemsGameTest.bigPulseCoversItsAreaWithinBudget`): the ripple asks for 48 chunks at a time and reads about 64,000 blocks a tick per level, the radius unchanged; a radius-170 pulse now covers all 396 chunks in ~50 s (before: 0 of 396, every chunk timed out). Both loading calls now use the non-loading form (`TerrainOracle` structure starts, `TraderPosts.nearest` from the spawner). Numbers: `specs/endermen/ripple-and-pulse.md`.
 

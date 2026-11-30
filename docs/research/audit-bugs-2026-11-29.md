@@ -22,7 +22,7 @@ Items 7 and 9 are the same family: something the server does to a player's movem
 
 A milestone test objective for 1-3 worth adding to the specs: "after the server stops, none of the mods' static caches hold a level or an entity".
 
-## Bugs B1 to B8 (open unless marked fixed)
+## Bugs B1 to B9 (all fixed or resolved by 2026-11-30; B3 mostly)
 
 ### B1. Cairn trades always hand back one item (Reworked Mobs) — resolved 2026-11-30: one item is right (owner); the table and spec now say so
 
@@ -65,7 +65,7 @@ The blink runs at the very start of `hurtServer`, before the game's own "can't b
 
 ### B8. Small ones
 
-- **Camps:** `CampRoster.one` takes a jockey zombie off its chicken but leaves the chicken behind (patrols remove it).
+- **Camps:** `CampRoster.one` takes a jockey zombie off its chicken but leaves the chicken behind (patrols remove it). Fixed 2026-11-30: `CampRoster.finalizeGrownOnFoot`.
 - **Cairn trades:** the staring enderman has no AI; if the cairn is warded mid-stare it stays frozen until the ward ends (`CairnTrades.step` returns early while warded). Fixed 2026-11-30: it stood still for its 8 s TRADE limit, not the whole ward; now the mind drops TRADE the tick its pad is warded and the check ends the stare (`CairnTradeGameTest.aWardEndsTheStare`).
 - **Scuttler Golem:** reloaded while sinking, the client shows it fully sunk (the phase start time isn't saved); cosmetic. Fixed 2026-11-30: time in the phase and the animation start are saved and resumed (`GolemActionGameTest.scuttlerResumesItsDigAfterAReload`).
 - **Amethyst Golem:** jukeboxes placed before the mod was installed aren't known to it until re-placed (the jukebox point-of-interest is only recorded when a jukebox is placed). Fixed 2026-11-30: vanilla never rescans a valid POI section for a new type, so jukeboxes it doesn't list are added on chunk load (`GolemActionGameTest.amethystFindsAJukeboxFromBeforeTheMod`).
@@ -77,7 +77,7 @@ The blink runs at the very start of `hurtServer`, before the game's own "can't b
 - **Herding:** where two pastures overlap, whichever the game happens to list first decides, so the fence line can differ between restarts. Fixed 2026-11-30: the nearest pasture holding the animal decides, ties by box corners (`NewTotemsGameTest.herdingOverlapGoesToNearerPasture`).
 - **Fabricator Warden:** spawned once ever; a Fabricator first visited in Peaceful never gets one. And a woken Warden is only kept from digging away while a player stays within 64 blocks of the pad: step back for a minute and it leaves for good. (Fixed 2026-11-30: no Warden and no mark on Peaceful, and one Peaceful removes is unmarked; where it would dig away it goes back to its window passive. `MobFactoryGameTest.wardenWaitsForADifficultyThatAllowsIt`, `wokenWardenDigsHomeNotAway`.)
 - **Giant spiders:** a giant that chases prey out of its 2 x 2 chunk territory into unloaded land can lose its claim (the "owner missing" timer runs whenever the territory itself is loaded). (Fixed 2026-11-30: the timer counts only while the chunk it was last seen in is loaded without it. `SpiderTerritoryGameTest.aGiantInUnloadedLandKeepsItsClaim`.)
-- **Woken strays in powder snow (Reworked Mobs):** the woken stray is built on the skeleton class, and a skeleton standing in powder snow "freezes" into a vanilla stray after a few seconds. So a woken stray (40 health, slow, our combat rules) that walks into powder snow is swapped for a plain vanilla stray. Vanilla's own stray is immune to this (`immuneTo(BlockTags.STRAY_IMMUNE_TO)`); ours isn't. Snowy crypt yards are exactly where powder snow turns up. Sure of the cause from reading the entity type; not seen in play. Fix: give the woken stray type the same immunity, or stop the freeze conversion for it.
+- **Woken strays in powder snow (Reworked Mobs):** the woken stray is built on the skeleton class, and a skeleton standing in powder snow "freezes" into a vanilla stray after a few seconds. So a woken stray (40 health, slow, our combat rules) that walks into powder snow is swapped for a plain vanilla stray. Vanilla's own stray is immune to this (`immuneTo(BlockTags.STRAY_IMMUNE_TO)`); ours isn't. Snowy crypt yards are exactly where powder snow turns up. Sure of the cause from reading the entity type; not seen in play. Fixed 2026-11-30: `SkeletonFreezeMixin` stops the freeze conversion for woken strays.
 - **Relic shreds and the new camp dungeon chests (Totems & Artifacts)** (resolved 2026-11-30: hall, tower and skull chests 30 %, the hoards 40 %): relic map shreds are added to the camp's fire chest and top room chest (`RelicTuning.SHRED_LOOT`: `monster_camp`, `camp_room`) but not to the chests added with the camp dungeons on 2026-11-29: `camp_hall`, `camp_hoard`, `camp_hoard_lesser`, `camp_tower`, `camp_skull`. So the deeper and better defended a camp chest is, the less likely it holds a shred. The player page says "monster camp chests 30 %". Looks like a list that wasn't updated; owner call on the chances.
 
 ### B9. Cartographers sell relic shreds about twice as often as written (Totems & Artifacts) — resolved 2026-11-30: the owner keeps the real rate; page and spec now say it
