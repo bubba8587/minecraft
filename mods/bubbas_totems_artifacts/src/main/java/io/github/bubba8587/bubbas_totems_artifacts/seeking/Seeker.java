@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
-/** Stepped searches for the nearest structure or biome of a kind, skipping spots already found (Totem of Seeking; specs/totems-artifacts.md). Main server thread only. */
+/** Stepped searches for the nearest structure or biome of a kind, skipping spots already found (Totem of Seeking; specs/totems-artifacts/README.md). Main server thread only. */
 public final class Seeker {
 	private record Key(ResourceKey<Level> dimension, SeekKinds.Kind kind, BlockPos origin, List<BlockPos> skip) {
 	}

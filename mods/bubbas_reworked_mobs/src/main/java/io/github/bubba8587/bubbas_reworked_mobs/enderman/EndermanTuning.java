@@ -2,7 +2,7 @@
 package io.github.bubba8587.bubbas_reworked_mobs.enderman;
 
 /**
- * Numbers for the caretaker endermen (specs/endermen.md). One place to tweak them. Every value here is a starting value
+ * Numbers for the caretaker endermen (specs/endermen/README.md). One place to tweak them. Every value here is a starting value
  * picked by the builder (2026-11-16), owner to playtest and tune, unless it says "vanilla" or "owner".
  * Distances in blocks, times in ticks (20 a second), chances per check.
  */

@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * The nervous-watcher creeper (specs/creepers.md). Each test has its own environment so its batch is alone (a
+ * The nervous-watcher creeper (specs/creepers/README.md). Each test has its own environment so its batch is alone (a
  * creeper notices anything moving within 16 blocks). Meter tests use a no-AI creeper: its senses and meter tick
  * in Creeper#tick regardless, so the numbers are exact; hiss and watching tests need its goals.
  * Players move with Entity#move once a tick at vanilla speeds (walk 0.216, sprint 0.28).

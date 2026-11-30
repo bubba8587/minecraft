@@ -1,4 +1,4 @@
-# Enderman cairn preview (specs/endermen.md): design only, inert. A chorus-like spire grown out of a small natural
+# Enderman cairn preview (specs/endermen/README.md): design only, inert. A chorus-like spire grown out of a small natural
 # hill, with end-city touches and overworld offerings. Never obsidian. Stronghold pointer for this preview: east
 # (+x): the tallest end rod at the very top points east.
 # The landscape: a low grassy mound with a stone outcrop and a small oak tree.

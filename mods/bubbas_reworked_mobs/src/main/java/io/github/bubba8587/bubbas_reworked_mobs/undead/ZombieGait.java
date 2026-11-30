@@ -4,7 +4,7 @@ package io.github.bubba8587.bubbas_reworked_mobs.undead;
 import net.minecraft.util.Mth;
 
 /**
- * The woken zombie's two-phase shamble (specs/undead.md "Tuning", walk animations), shared by the server (the real
+ * The woken zombie's two-phase shamble (specs/undead/tuning.md "Tuning", walk animations), shared by the server (the real
  * movement pulses) and the client (the animation), which compute the same phase from the game time and the entity id
  * without any extra packets.
  * <ul>

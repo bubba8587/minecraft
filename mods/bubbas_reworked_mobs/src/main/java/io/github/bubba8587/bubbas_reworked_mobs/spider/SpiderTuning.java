@@ -2,7 +2,7 @@
 package io.github.bubba8587.bubbas_reworked_mobs.spider;
 
 /**
- * Every spider number the owner tunes by playing (specs/spiders.md). Starting values are the builder's; the spec's
+ * Every spider number the owner tunes by playing (specs/spiders/README.md). Starting values are the builder's; the spec's
  * "Open" list names them.
  */
 public final class SpiderTuning {

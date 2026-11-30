@@ -1,7 +1,7 @@
 <!-- dte:C1,B15 -->
 # Camps become mini dungeons: design (2026-11-29)
 
-Design and art direction for the owner's "Planned: camps become mini dungeons" (`specs/monster-camps.md`), written so builder agents can build it without guessing. Not built yet. Governing leaf: C1 (Reworked Mobs' direction); no new leaf. All blocks are vanilla (B15).
+Design and art direction for the owner's "Planned: camps become mini dungeons" (`specs/monster-camps/README.md`), written so builder agents can build it without guessing. Not built yet. Governing leaf: C1 (Reworked Mobs' direction); no new leaf. All blocks are vanilla (B15).
 
 **Owner's calls** (2026-11-29, from the spec plus the coordinator's follow-up):
 - Rooms by size: small 2, medium 2-3, large 3, each a floor below the last, joined by stair tunnels.

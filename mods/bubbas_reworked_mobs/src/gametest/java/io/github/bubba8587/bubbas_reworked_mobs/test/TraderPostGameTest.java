@@ -28,7 +28,7 @@ import net.minecraft.world.phys.AABB;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Trader posts (specs/monster-camps.md "Trader posts"): biomes, footprint plan, sound blocks and clean fences,
+ * Trader posts (specs/monster-camps/trader-posts.md "Trader posts"): biomes, footprint plan, sound blocks and clean fences,
  * walkability, the trader's arrival with its llamas tethered in the pens, and vanilla placement left alone otherwise.
  * {@link #traderArrivesWithLlamasPenned} is also in the core suite (ReworkedMobsCoreGameTest).
  */

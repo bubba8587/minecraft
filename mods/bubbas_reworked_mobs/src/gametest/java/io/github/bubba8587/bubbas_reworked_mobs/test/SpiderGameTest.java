@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Cave nests (specs/spiders.md). The room: 9x16x9, stone floor (y 0) and ceiling (y 15), 14 blocks of air between.
+ * Cave nests (specs/spiders/README.md). The room: 9x16x9, stone floor (y 0) and ceiling (y 15), 14 blocks of air between.
  */
 public class SpiderGameTest {
 	public static final String ROOM = "bubbas_reworked_mobs-test:nest_room";

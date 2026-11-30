@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One cairn site: where it is and its full design (specs/endermen.md). Computed from the seed, never stored; how much of
+ * One cairn site: where it is and its full design (specs/endermen/README.md). Computed from the seed, never stored; how much of
  * it stands is read from the world each time.
  */
 public final class CairnSite {

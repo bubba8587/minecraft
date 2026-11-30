@@ -6,7 +6,7 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
-/** Wiring for the watcher creeper (specs/creepers.md): attacks startle it; the per-player watcher spawner ticks. */
+/** Wiring for the watcher creeper (specs/creepers/README.md): attacks startle it; the per-player watcher spawner ticks. */
 public final class Creepers {
 	private Creepers() {
 	}

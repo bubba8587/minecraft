@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Totem of the End held in water: enderman-style damage and escape teleport (specs/totems-artifacts.md). */
+/** Totem of the End held in water: enderman-style damage and escape teleport (specs/totems-artifacts/README.md). */
 public final class EndWater {
 	private EndWater() {
 	}

@@ -28,7 +28,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Combat tuning for our woken undead (specs/undead.md "Tuning"), through the real paths: Mob#doHurtTarget for fists,
+ * Combat tuning for our woken undead (specs/undead/tuning.md "Tuning"), through the real paths: Mob#doHurtTarget for fists,
  * Player#attack with a Smite sword, real arrows flying into hitboxes, and the zombies' own AI for drifting.
  */
 public class UndeadCombatGameTest {

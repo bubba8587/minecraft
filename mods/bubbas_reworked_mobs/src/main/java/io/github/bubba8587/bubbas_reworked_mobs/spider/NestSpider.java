@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
 import win.demistorm.stormiespiders.common.entity.mob.Orientation;
 
 /**
- * A spider of a cave nest (specs/spiders.md "Cave nests"). It sleeps hanging upside down in the cobwebs, like the
+ * A spider of a cave nest (specs/spiders/nests.md "Cave nests"). It sleeps hanging upside down in the cobwebs, like the
  * sleeping undead: no AI, no gravity, persistent, so it costs next to nothing and never counts against the mob cap.
  * Its {@link SpiderNest} drops it on a player walking underneath: it falls head first, straight down, on a thread.
  * <ul>

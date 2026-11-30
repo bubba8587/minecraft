@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The caretaker's work loop (specs/endermen.md, "Two jobs"), replacing vanilla's random take-block and leave-block
+ * The caretaker's work loop (specs/endermen/design.md, "Two jobs"), replacing vanilla's random take-block and leave-block
  * goals: carrying a block, it takes it to a spot that needs it (a cairn's missing block, or a hole whose original
  * terrain is its family); empty-handed, it takes a block that doesn't belong, or jumps on farmland that should be dirt.
  * It walks, and teleports when far or stuck. A cairn block that can't go in yet is set down near its cairn; any other

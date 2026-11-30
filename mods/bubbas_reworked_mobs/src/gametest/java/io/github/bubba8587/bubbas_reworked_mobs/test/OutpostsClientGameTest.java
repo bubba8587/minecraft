@@ -22,7 +22,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Nether outposts by eye and in real terrain (specs/monster-camps.md "Nether outposts"; client part {@code outposts}).
+ * Nether outposts by eye and in real terrain (specs/monster-camps/nether-outposts.md "Nether outposts"; client part {@code outposts}).
  * In a real world (seed 20261116), the natural outposts nearest a few points of the Nether: each is checked for its
  * biome and for lava under its clearing, a piglin can path from its fire to a tower platform, and each is shot from
  * above, close, the gate and inside the portal room (outpost-&lt;i&gt;-*); then one's roster and penned hoglins

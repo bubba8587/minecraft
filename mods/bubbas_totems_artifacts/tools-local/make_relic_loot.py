@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # dte:C6
-"""Writes the relic vault chest loot tables (specs/totems-artifacts.md, "Relic vaults"): one per vault kind, from the
+"""Writes the relic vault chest loot tables (specs/totems-artifacts/relics.md, "Relic vaults"): one per vault kind, from the
 numbers below, so the three stay in step. Infused Gems loot is added in code (relic/RelicLoot) only with that mod.
 
   python3 mods/bubbas_totems_artifacts/tools-local/make_relic_loot.py

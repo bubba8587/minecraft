@@ -2,7 +2,7 @@
 package io.github.bubba8587.bubbas_reworked_mobs.creeper;
 
 /**
- * Numbers for the nervous-watcher creeper (specs/creepers.md). One place to tweak them. Every value here is a starting
+ * Numbers for the nervous-watcher creeper (specs/creepers/README.md). One place to tweak them. Every value here is a starting
  * value picked by the builder (2026-11-16), owner to playtest and tune, unless it says "vanilla".
  * Distances in blocks, speeds in blocks per tick (a player walks 0.216, sprints 0.28), times in ticks (20 a second).
  */

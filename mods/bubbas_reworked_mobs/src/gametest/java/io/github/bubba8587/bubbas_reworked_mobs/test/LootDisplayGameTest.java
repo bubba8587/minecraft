@@ -44,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Loot on display (specs/undead.md "Loot on display"): storing, taking per placement, the shovel and its noise,
+ * Loot on display (specs/undead/loot-displays.md "Loot on display"): storing, taking per placement, the shovel and its noise,
  * breaking, the command, and woken undead arming themselves from displays. Real paths: ServerPlayerGameMode for
  * using and mining, the command dispatcher, scheduled ticks for waking.
  */

@@ -36,7 +36,7 @@ import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One monster camp, built in code (specs/monster-camps.md). Its layout is planned from its own seed before any block
+ * One monster camp, built in code (specs/monster-camps/README.md). Its layout is planned from its own seed before any block
  * is read (so every chunk it spans builds its part of the same camp); each column then follows the ground there.
  *
  * <p>A round clearing of trodden ground (coarse dirt and gravel; sand, snow or mud by kind) with weeds at its edge; a

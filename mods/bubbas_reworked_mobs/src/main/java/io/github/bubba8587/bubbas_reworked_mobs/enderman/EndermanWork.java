@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The comparisons behind the jobs (specs/endermen.md, E1): which real block doesn't belong, and where a carried block
+ * The comparisons behind the jobs (specs/endermen/README.md, E1): which real block doesn't belong, and where a carried block
  * should go. Each search samples a few random columns and compares one real block with one target block per step,
  * so its cost is bounded: every column within NEAR_RADIUS, nearest first, then a few random columns farther out;
  * each column is a handful of block reads (about one for untouched ground).

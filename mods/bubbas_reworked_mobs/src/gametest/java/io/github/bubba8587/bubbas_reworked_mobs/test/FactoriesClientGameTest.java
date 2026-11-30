@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * The look of an Ancient Fabricator (mob factory) (specs/mob-factory.md; client part {@code factories}): builds factories with the op
+ * The look of an Ancient Fabricator (mob factory) (specs/mob-factory/README.md; client part {@code factories}): builds factories with the op
  * command deep under a real (default-preset) world and photographs them. A zombie factory from many angles
  * (factory-overview, -side, the dripper from below, the side and the pad, -platform, sculk close-ups, -pad, -face,
  * -warden, -office, -beam, -tower, -chains; all without night vision, as in play, except one labelled

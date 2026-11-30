@@ -18,7 +18,7 @@ public final class ModItems {
 	/** Sleeper items, one per kind: the form is minecraft:block_state (pose, resting), gear is minecraft:container. */
 	public static final Map<UndeadVariant, SleeperItem> SLEEPERS = new EnumMap<>(UndeadVariant.class);
 
-	// The Grave Talisman and the Totem of Warding moved to Bubba's Totems & Artifacts (specs/totems-artifacts.md, C6),
+	// The Grave Talisman and the Totem of Warding moved to Bubba's Totems & Artifacts (specs/totems-artifacts/README.md, C6),
 	// which maps their old bubbas_reworked_mobs ids to its own.
 
 	static {

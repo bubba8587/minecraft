@@ -21,7 +21,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * How long does a cairn take to build in real play? (owner, 2026-11-16; specs/endermen.md). Opt-in only, never part of a
+ * How long does a cairn take to build in real play? (owner, 2026-11-16; specs/endermen/README.md). Opt-in only, never part of a
  * suite: `-PclientTests=cairnsim` (`-Dbubba.cairnSimDays=N` caps the days, default 40; `-Dbubba.cairnSimDistance=D`
  * where the player stands, default 40 blocks from the cairn). A default world (seed 20261116) with normal spawning,
  * day and night and weather; a creative player stands still at that distance from the nearest natural site (its

@@ -21,7 +21,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
-/** Cairn-site enderman spawning (specs/endermen.md "Spawning"). */
+/** Cairn-site enderman spawning (specs/endermen/spawning.md "Spawning"). */
 public final class EndermanSpawning {
 	private EndermanSpawning() {
 	}

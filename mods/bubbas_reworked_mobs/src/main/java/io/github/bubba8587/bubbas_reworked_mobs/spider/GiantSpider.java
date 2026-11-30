@@ -46,7 +46,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A giant spider of the old-growth taiga (specs/spiders.md "Giant spiders"). Vanilla's spider model and texture at
+ * A giant spider of the old-growth taiga (specs/spiders/giants.md "Giant spiders"). Vanilla's spider model and texture at
  * vanilla's {@code scale} attribute ({@link SpiderTuning#GIANT_SCALE}), so size and hitbox follow vanilla rules (B17).
  * <ul>
  * <li><b>Roams</b> the forest (vanilla stroll) and <b>spins</b> cobweb spans between nearby trunks as it goes, capped

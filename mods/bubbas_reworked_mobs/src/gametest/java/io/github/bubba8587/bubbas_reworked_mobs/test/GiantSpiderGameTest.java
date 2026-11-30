@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
-/** Giant spiders and spun webs (specs/spiders.md). In the 9x16x9 nest room, with two spruce trunks 6 apart. */
+/** Giant spiders and spun webs (specs/spiders/README.md). In the 9x16x9 nest room, with two spruce trunks 6 apart. */
 public class GiantSpiderGameTest {
 	private static void trunks(GameTestHelper helper) {
 		for (int y = 1; y <= 12; y++) {

@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What endermen think belongs at a block (specs/endermen.md, "The target world"): the cairn's design where a cairn site
+ * What endermen think belongs at a block (specs/endermen/how-its-built.md, "The target world"): the cairn's design where a cairn site
  * covers it, natural terrain as first generated everywhere else. Computed, never stored. Answers null where endermen
  * have no opinion: the terrain isn't worked out yet (asked for, ready in a moment), a structure covers the spot, a ward
  * covers it, or the level can't be reproduced.

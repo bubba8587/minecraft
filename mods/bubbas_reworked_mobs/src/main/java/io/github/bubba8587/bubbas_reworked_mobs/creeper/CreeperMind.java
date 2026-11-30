@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One creeper's senses and nerves (specs/creepers.md): the startle meter, what it watches, and the hiss state. Server
+ * One creeper's senses and nerves (specs/creepers/README.md): the startle meter, what it watches, and the hiss state. Server
  * side only, not saved (the meter drains within seconds; a reloaded creeper starts calm and notices you again).
  * Ticked from {@code CreeperMixin}; its goals ({@link CreeperFuseGoal}, {@link CreeperWatchGoal}) read it.
  *

@@ -15,7 +15,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Husk and stray sleepers and the lurking bogged by eye (specs/undead.md "Undead variants"; client part
+ * Husk and stray sleepers and the lurking bogged by eye (specs/undead/variants.md "Undead variants"; client part
  * {@code variants}). On a sand and snow strip: a husk and a stray sleeper in the open (variants-sleepers), the stray
  * frozen in clear ice and a husk under sand (variants-buried), the husk bursting out (variants-husk-burst) and the
  * stray's ice cracking then breaking (variants-stray-crack, variants-stray-free), the woken pair (variants-woken), and

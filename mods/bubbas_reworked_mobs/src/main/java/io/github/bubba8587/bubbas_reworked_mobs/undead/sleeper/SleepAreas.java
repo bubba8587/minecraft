@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
-/** Areas where sleepers never wake from noise, set through api/Sleepers (specs/undead.md "Warding"). */
+/** Areas where sleepers never wake from noise, set through api/Sleepers (specs/totems-artifacts/warding.md "Warding"). */
 public final class SleepAreas {
 	private static final LapsingAreas AREAS = new LapsingAreas();
 

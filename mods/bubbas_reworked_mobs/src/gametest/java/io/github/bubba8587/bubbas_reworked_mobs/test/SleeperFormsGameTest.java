@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
-/** Sleeper item forms (specs/undead.md "Sleeper items"): pick-block and Silk Touch keep pose and statue; placing restores them. Milestone. */
+/** Sleeper item forms (specs/undead/robbing-and-mining.md "Sleeper items"): pick-block and Silk Touch keep pose and statue; placing restores them. Milestone. */
 public class SleeperFormsGameTest {
 	private static final BlockPos POS = new BlockPos(2, 1, 2);
 

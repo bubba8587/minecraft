@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Monster camps (specs/monster-camps.md "Milestone test objectives"). Milestone; the roster test is core (through
+ * Monster camps (specs/monster-camps/tests.md "Milestone test objectives"). Milestone; the roster test is core (through
  * ReworkedMobsCoreGameTest).
  */
 public class CampsGameTest {

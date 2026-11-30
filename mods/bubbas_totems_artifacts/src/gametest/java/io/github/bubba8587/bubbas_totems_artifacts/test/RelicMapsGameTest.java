@@ -58,7 +58,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
-/** Relic maps and vaults (specs/totems-artifacts.md, "Relic maps"). Milestone; the core suite runs two. */
+/** Relic maps and vaults (specs/totems-artifacts/relics.md, "Relic maps"). Milestone; the core suite runs two. */
 public class RelicMapsGameTest {
 	private static final String CRYPT_FIELD = TestSupport.NS + ":crypt_field";
 	private static final String A = "wondrous_crab";

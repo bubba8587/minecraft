@@ -6,7 +6,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 
-/** Numbers for part 1 (specs/undead.md "Tuning" and "Hearing and waking"). One place to tweak them. */
+/** Numbers for part 1 (specs/undead/tuning.md "Tuning" and "Hearing and waking"). One place to tweak them. */
 public final class UndeadTuning {
 	// Woken mobs: much slower, much tougher, weak fists (vanilla: 20 health, zombie speed 0.23 / attack 3, skeleton speed 0.25 / attack 2).
 	public static final double SKELETON_HEALTH = 40.0;
@@ -15,7 +15,7 @@ public final class UndeadTuning {
 	public static final double ZOMBIE_SPEED = 0.13;
 	public static final double FIST_DAMAGE = 1.0;
 
-	// Combat (specs/undead.md "Tuning"). Starting values, owner to tune.
+	// Combat (specs/undead/tuning.md "Tuning"). Starting values, owner to tune.
 	/** Fist hits from the same undead on the same target keep a streak going while each comes within this many ticks of the last. */
 	public static final int FIST_STREAK_WINDOW_TICKS = 60;
 	/** Extra armor durability per fist hit by streak length (1st hit, 2nd, 3rd, 4th and later), spread over the worn pieces. */
@@ -49,7 +49,7 @@ public final class UndeadTuning {
 	public static final float ROB_WEAPON_WAKE_CHANCE = 0.1F;
 	public static final float ROB_ARMOR_WAKE_CHANCE = 0.3F;
 
-	// Hearing: a disturbance meter per sleeper, on the warden's anger model (specs/undead.md "Hearing and waking").
+	// Hearing: a disturbance meter per sleeper, on the warden's anger model (specs/undead/hearing-and-waking.md "Hearing and waking").
 	// Starting values, owner to tune. Every heard noise adds points x distance falloff x sensitivity; the meter
 	// decays steadily; crossing WAKE wakes the sleeper, crossing STIR makes it groan.
 	public static final int LISTENER_RADIUS = 16;
@@ -79,7 +79,7 @@ public final class UndeadTuning {
 	/** One awaken game event wakes at most this many sleepers (Lorespawn capped cascades at 4). */
 	public static final int AWAKEN_CAP = 4;
 
-	// --- light at a sleeper (specs/undead.md "Warding"; was WardingTuning before the Totem of Warding moved out) ---
+	// --- light at a sleeper (specs/totems-artifacts/warding.md "Warding"; was WardingTuning before the Totem of Warding moved out) ---
 	/** Block light at the sleeper at or above this makes noise count less (monster spawners stop above 11). */
 	public static final int LIGHT_CALM_LEVEL = 12;
 	/** ... by this factor. */

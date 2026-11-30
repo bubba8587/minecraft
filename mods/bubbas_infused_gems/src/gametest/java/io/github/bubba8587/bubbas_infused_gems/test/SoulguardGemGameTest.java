@@ -30,7 +30,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * The Soulguard gem (specs/soulfire.md, specs/effect-gems.md). Without Bubba's Reworked Mobs (these game tests' usual
+ * The Soulguard gem (specs/soulfire.md, specs/effect-gems/README.md). Without Bubba's Reworked Mobs (these game tests' usual
  * run) the gem is absent; with it the gem brews and protects (also checked from Reworked Mobs' side: its
  * SoulfireGameTest with -PwithGems). Milestone.
  */

@@ -28,7 +28,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A camp's roster (specs/monster-camps.md): its kind's mobs, {@link CampTuning.Size#roster} of them plus a leader.
+ * A camp's roster (specs/monster-camps/README.md): its kind's mobs, {@link CampTuning.Size#roster} of them plus a leader.
  * Archers take the tower platforms first (roofed); the rest stand round the fire, or by day in the camp's shade (the
  * room, the lean-to, under the towers) since they burn in the sun like any other (camp/CampShade). They stay at the
  * camp (a home radius), never despawn, and are tagged with their camp so their deaths are counted.
@@ -86,7 +86,7 @@ public final class CampRoster {
 	}
 
 	/**
-	 * A mini dungeon's roster (specs/monster-camps.md "Roster and AI"): the leader in the hall, guards posted per floor
+	 * A mini dungeon's roster (specs/monster-camps/dungeons.md "Roster and AI"): the leader in the hall, guards posted per floor
 	 * ({@link CampTuning#posts}; a floor that wasn't built sends its guards to the deepest one that was, or to the
 	 * surface), and the surface members: archers on the towers first, the rest round the fire (by day in the surface
 	 * shade, then room 1).

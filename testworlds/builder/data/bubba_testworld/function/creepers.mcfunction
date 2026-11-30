@@ -1,4 +1,4 @@
-# Creeper grove (specs/creepers.md, Reworked Mobs): a lit clearing far east of the gems station with one-log trees,
+# Creeper grove (specs/creepers/README.md, Reworked Mobs): a lit clearing far east of the gems station with one-log trees,
 # a stone wall and boulders to peek around, one creeper among the trees and one on open ground to the east.
 # Creepers are persistent and tagged tw_creeper. A backup copy of the grove sits at y 198..206 so the Reset sign can
 # clone it back after an explosion (the builder pack is disabled in the finished world, so signs can't call functions).

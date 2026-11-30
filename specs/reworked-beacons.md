@@ -17,8 +17,8 @@ Area effects were first needed by two projects: Bubba's Infused Gems (gems broad
 |---|---|
 | Reworked Beacons alone | the reworked beacon; gem-base payments buy vanilla's six powers (Standalone, below) |
 | + Infused Gems | gems go in the slot and broadcast their effect; the standalone payments are off (owner) |
-| + Totems & Artifacts | totems go in the slot: Warding wards the area; Gathering, Fortification, Growth, Herding, Clear Skies, the North Wind and the Beginning have area forms too (`specs/totems-artifacts.md`) |
-| + Reworked Mobs | the Ancient Fabricator's Fabricator Heart works in its beacons (Mining Fatigue III, Weakness and Slowness on players in the area; `specs/mob-factory.md`) |
+| + Totems & Artifacts | totems go in the slot: Warding wards the area; Gathering, Fortification, Growth, Herding, Clear Skies, the North Wind and the Beginning have area forms too (`specs/totems-artifacts/README.md`) |
+| + Reworked Mobs | the Ancient Fabricator's Fabricator Heart works in its beacons (Mining Fatigue III, Weakness and Slowness on players in the area; `specs/mob-factory/README.md`) |
 | Gems, Totems or Mobs without Beacons | beacons stay vanilla; those mods work exactly as they do now |
 
 Reworked Beacons offers one hook: "this item in a beacon does X at power Y" (Payload API, below). The other mods answer it only when Reworked Beacons is present (optional dependency), so none of them depends on another.
@@ -116,7 +116,7 @@ Other mods (Infused Gems, Totems & Artifacts, Reworked Mobs) supply beacon items
 - Found in a mix of places, more common than the Totem of Undying (owner).
 - In a reworked beacon it wards the beacon's area, at the normal range: any pyramid (1-3 layers) stops natural monster spawns and keeps monsters out; 4 layers also keep sleepers asleep (owner).
 - The sleepers line on the screen shows only when Reworked Mobs is installed.
-- Details: `specs/totems-artifacts.md`, Totem of Warding.
+- Details: `specs/totems-artifacts/warding.md`, Totem of Warding.
 
 ## As built
 
@@ -167,7 +167,7 @@ Technical choices, not leaves: change them when a better way turns up.
 ## Open
 
 - **Builder's choices to review** (marked *(agent's choice)* above): screen wording and the item-name line; standalone effects ambient with particles, spectators unaffected; no maximum gap between paired beacons; a pair beats a sky beam on the same floor beacon; a pair's beam shows even with no item; the colour of standalone power lines.
-- **Gem strength in a beacon:** half a full netherite set (`BEACON_SHARE` 0.5, `specs/effect-gems.md`), approved for now (owner); revisit after playtesting.
+- **Gem strength in a beacon:** half a full netherite set (`BEACON_SHARE` 0.5, `specs/effect-gems/README.md`), approved for now (owner); revisit after playtesting.
 - **Compatibility before release:** test against Beyond Basic Beacons / Potion Beacons (likely mark incompatible) and Underground Beacons / Extended Beacon Range (BACKLOG).
 - Not done: a client screenshot of the beacon screen holding a gem (for the player docs).
 
@@ -184,4 +184,4 @@ Technical choices, not leaves: change them when a better way turns up.
 
 **Client test part `beacons`** (`BubbasReworkedBeaconsClientGameTest`, milestone): sky beam, sky screen with an amethyst shard, paired beam in a closed room, paired screen with a capped payload.
 
-The payload users' own objectives: `GemBeaconGameTest` (`specs/effect-gems.md`) and `WardingBeaconGameTest` (`specs/totems-artifacts.md`).
+The payload users' own objectives: `GemBeaconGameTest` (`specs/effect-gems/README.md`) and `WardingBeaconGameTest` (`specs/totems-artifacts/README.md`).

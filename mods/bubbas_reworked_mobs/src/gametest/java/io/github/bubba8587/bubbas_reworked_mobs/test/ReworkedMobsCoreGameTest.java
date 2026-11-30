@@ -11,11 +11,11 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
  * lives with its siblings in a milestone class (the method there has no {@code @GameTest} of its own, so the full
  * suite runs it once); the annotation (environment, structure, ticks) is the one it had there. Everything else in this
  * source set is the milestone suite, registered only with -PmilestoneTests. Objectives: the "Milestone test objectives"
- * of specs/undead.md, creepers.md, endermen.md, drowned.md, mob-factory.md, graveyards.md, spiders.md and
- * monster-camps.md, wither-captain.md, soulfire.md.
+ * of specs/undead/README.md, creepers/README.md, endermen/README.md, drowned.md, mob-factory/README.md, graveyards.md, spiders/README.md and
+ * monster-camps/README.md, wither-captain.md, soulfire.md.
  */
 public class ReworkedMobsCoreGameTest {
-	// --- sleepers and waking (specs/undead.md) ---
+	// --- sleepers and waking (specs/undead/README.md) ---
 
 	@GameTest(environment = "bubbas_reworked_mobs-test:hearing_walk", maxTicks = 100)
 	public void walkingNearbyWakesSleeper(GameTestHelper helper) {
@@ -28,21 +28,21 @@ public class ReworkedMobsCoreGameTest {
 		new SleeperCalmGameTest().apiCalmsSensesAndKeepsSleepersAsleep(helper);
 	}
 
-	// --- loot on display (specs/undead.md) ---
+	// --- loot on display (specs/undead/README.md) ---
 
 	@GameTest(environment = "bubbas_reworked_mobs-test:grab_loot", maxTicks = 40)
 	public void wakePrefersAWeaponOverACloserOtherItem(GameTestHelper helper) {
 		new GrabLootGameTest().wakePrefersAWeaponOverACloserOtherItem(helper);
 	}
 
-	// --- undead variants (specs/undead.md) ---
+	// --- undead variants (specs/undead/README.md) ---
 
 	@GameTest(maxTicks = 40)
 	public void huskBurstsOutOfSandAndBlinds(GameTestHelper helper) {
 		new UndeadVariantsGameTest().huskBurstsOutOfSandAndBlinds(helper);
 	}
 
-	// --- creepers (specs/creepers.md) ---
+	// --- creepers (specs/creepers/README.md) ---
 
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_speed", structure = CreeperGameTest.FIELD, maxTicks = 140)
 	public void creeperSprintingNearbyStartlesWalkingDoesNot(GameTestHelper helper) {
@@ -54,7 +54,7 @@ public class ReworkedMobsCoreGameTest {
 		new BiomeCreeperGameTest().birchAndDesertCreepersKeepTheirSkins(helper);
 	}
 
-	// --- endermen and cairns (specs/endermen.md) ---
+	// --- endermen and cairns (specs/endermen/README.md) ---
 
 	@GameTest(environment = "bubbas_reworked_mobs-test:enderman_build", structure = EndermanGameTest.FIELD, maxTicks = 400)
 	public void endermanBuilderDeliversCairnBlock(GameTestHelper helper) {
@@ -80,14 +80,14 @@ public class ReworkedMobsCoreGameTest {
 		new DrownedGameTest().grabsAndDragsToDeepWater(helper);
 	}
 
-	// --- Ancient Fabricators (specs/mob-factory.md); body in MobFactoryGameTest ---
+	// --- Ancient Fabricators (specs/mob-factory/README.md); body in MobFactoryGameTest ---
 
 	@GameTest(maxTicks = MobFactoryGameTest.SETTLE + MobFactoryGameTest.COUNT + 150)
 	public void fabricatorSendsItUpAndItWakesReworked(GameTestHelper helper) {
 		new MobFactoryGameTest().teleporterSendsItUpAndItWakesReworked(helper);
 	}
 
-	// --- spiders (specs/spiders.md) ---
+	// --- spiders (specs/spiders/README.md) ---
 
 	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM, maxTicks = 300)
 	public void spiderSleeperDropsLatchesAndReelsUp(GameTestHelper helper) {
@@ -105,7 +105,7 @@ public class ReworkedMobsCoreGameTest {
 		new SpiderTerritoryGameTest().claimsATerritoryOthersCantWebIn(helper);
 	}
 
-	// --- monster camps (specs/monster-camps.md) ---
+	// --- monster camps (specs/monster-camps/README.md) ---
 
 	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 80)
 	public void campRosterAppearsWithALeader(GameTestHelper helper) {

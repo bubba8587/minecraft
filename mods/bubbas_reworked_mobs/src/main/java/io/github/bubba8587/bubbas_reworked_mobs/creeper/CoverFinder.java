@@ -24,7 +24,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Finding a spot "halfway behind a wall" (specs/creepers.md). Works from the watched entity's eyes: a spot is a floor
+ * Finding a spot "halfway behind a wall" (specs/creepers/README.md). Works from the watched entity's eyes: a spot is a floor
  * cell where, sliding sideways across the line of sight, the view of the creeper's eyes goes from clear to blocked
  * (the edge of a tree trunk, a wall's end, a window frame, a boulder; leaves block the view, glass and panes don't).
  * The creeper stands with its middle just on the open side of that edge (half hidden, eyes peeking) or slides past it

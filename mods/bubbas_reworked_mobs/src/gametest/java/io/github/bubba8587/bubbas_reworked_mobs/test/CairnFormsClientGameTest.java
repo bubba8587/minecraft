@@ -17,7 +17,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Cairn variety by eye (specs/endermen.md, "Cairn designs"; client part {@code cairnforms}): one finished cairn of every
+ * Cairn variety by eye (specs/endermen/cairns.md, "Cairn designs"; client part {@code cairnforms}): one finished cairn of every
  * form and a few more seeds, built side by side on a flat world, each photographed from the same angle
  * (cairn-form-<form>-<seed>), plus an overview of the row (cairn-forms-row). Prints each one's form, block count and
  * End-block count.

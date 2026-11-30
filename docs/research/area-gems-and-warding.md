@@ -3,7 +3,7 @@
 > **Owner's goal for Warding (2026-11-15):** let players build mob-free zones without spamming torches. Every option below is judged against that.
 # Area gems and Warding (design exploration)
 
-**Status:** exploration for the owner, 2026-11-15; owner decisions at the end (2026-11-16). Built in Bubba's Reworked Mobs (`specs/undead.md`, Warding) and Bubba's Reworked Beacons (`specs/reworked-beacons.md`). It covers two of the owner's ideas from that day:
+**Status:** exploration for the owner, 2026-11-15; owner decisions at the end (2026-11-16). Built in Bubba's Reworked Mobs (`specs/totems-artifacts/warding.md`, Warding) and Bubba's Reworked Beacons (`specs/reworked-beacons.md`). It covers two of the owner's ideas from that day:
 
 1. **Warding** for Bubba's Reworked Mobs: one thing that does all three of *keep sleepers asleep*, *stop monsters spawning nearby* and *make mobs avoid the area*. Gems could carry it, but vanilla has no Warding effect. Light is the natural vanilla hook (light means no spawns).
 2. **Area-of-effect gems:** instead of light that follows the player (the owner isn't sure that's good), a gem is **mounted** somewhere and makes an area. Maybe there is one single way of mounting gems, maybe it ties in with beacons. Reuse vanilla mechanics where possible, and look at mounts other than the beacon. **Owner addition: bells** (ringing a bell already "wards" in vanilla).
@@ -119,7 +119,7 @@ Verdict: the bell is the better *Warding* mount and the better single, general m
 
 ### Spawner
 
-- Use a gem on a spawner the way vanilla uses a spawn egg on it. A **Warding gem shuts that spawner down** (a local, close-range, dangerous-to-reach ward: you have to stand at the spawner to do it). Any **other gem** makes the mobs it spawns wear that gem's effect, a ready difficulty tool for dungeons and the "gems as difficulty" plan in `specs/effect-gems.md`. (Vanilla note: lighting the area already stops ordinary spawners; trial spawners ignore light and should stay untouched, Q8.)
+- Use a gem on a spawner the way vanilla uses a spawn egg on it. A **Warding gem shuts that spawner down** (a local, close-range, dangerous-to-reach ward: you have to stand at the spawner to do it). Any **other gem** makes the mobs it spawns wear that gem's effect, a ready difficulty tool for dungeons and the "gems as difficulty" plan in `specs/effect-gems/README.md`. (Vanilla note: lighting the area already stops ordinary spawners; trial spawners ignore light and should stay untouched, Q8.)
 
 ### Vault, enchanting table
 
@@ -239,7 +239,7 @@ Nothing found calms or re-sleeps dormant mobs, uses a bell as a ward, or mounts 
 5. Small extras worth having because they're cheap: **glow item frame** (an early, real-light ward) and **spawner** (a Warding gem shuts one spawner; other gems buff its mobs).
 6. Park: conduit offensive wards, armor stand auras, respawn anchor fuel, campfire, lodestone carry.
 
-If yes, the details go into `specs/effect-gems.md` and `specs/undead.md`. The owner could also make "mounted gems live in bells" a direction leaf if it should be preserved.
+If yes, the details go into `specs/effect-gems/README.md` and `specs/undead/README.md`. The owner could also make "mounted gems live in bells" a direction leaf if it should be preserved.
 
 ## 6. Questions for the owner
 

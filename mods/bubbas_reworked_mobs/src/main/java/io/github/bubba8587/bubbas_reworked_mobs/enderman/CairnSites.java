@@ -40,7 +40,7 @@ import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStr
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where cairns are (specs/endermen.md, E2): fixed from the seed like structure placement. The overworld is cut into
+ * Where cairns are (specs/endermen/README.md, E2): fixed from the seed like structure placement. The overworld is cut into
  * square regions of {@link EndermanTuning#SITE_REGION_CHUNKS} chunks; each region has one candidate spot (kept
  * {@link EndermanTuning#SITE_SEPARATION_CHUNKS} chunks from its edges, so sites are never closer than twice that), and
  * the candidate is a site when the ground there is dry and fairly flat. Never stored: worked out on demand, off the

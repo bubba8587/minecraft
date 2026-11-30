@@ -53,5 +53,5 @@
 
 A code audit adds them here, or fixes the code.
 
-- **Stoker Golem** ([world-tweaks.md](world-tweaks.md#stoker-golem-built)): doesn't reuse `TransportItemsBetweenContainers` as a behavior (its target scan only takes chests and its pickup and drop rules are private, so it can't fill furnace slots); reuses its pieces instead. Goals rather than a Brain. Reads chest and furnace contents from where it stands rather than visiting chests blind.
-- **Amethyst Golem jukebox POI** ([world-tweaks.md](world-tweaks.md#amethyst-golem-built)): vanilla has no jukebox POI, so the mod registers one; jukeboxes placed before the mod was installed count only once replaced.
+- **Stoker Golem** ([world-tweaks/README.md](world-tweaks/stoker-golem.md)): doesn't reuse `TransportItemsBetweenContainers` as a behavior (its target scan only takes chests and its pickup and drop rules are private, so it can't fill furnace slots); reuses its pieces instead. Goals rather than a Brain. Reads chest and furnace contents from where it stands rather than visiting chests blind.
+- **Amethyst Golem jukebox POI** ([world-tweaks/README.md](world-tweaks/amethyst-golem.md)): vanilla has no jukebox POI, so the mod registers one; jukeboxes placed before the mod was installed count only once replaced.

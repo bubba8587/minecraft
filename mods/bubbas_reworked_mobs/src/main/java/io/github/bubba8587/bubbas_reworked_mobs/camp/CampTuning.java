@@ -3,7 +3,7 @@ package io.github.bubba8587.bubbas_reworked_mobs.camp;
 
 import net.minecraft.util.RandomSource;
 
-/** Numbers for monster camps (specs/monster-camps.md). Builder's starting values, for the owner to playtest. */
+/** Numbers for monster camps (specs/monster-camps/README.md). Builder's starting values, for the owner to playtest. */
 public final class CampTuning {
 	/**
 	 * Camp sizes: clearing radius, single-room roster (Nether outposts and camps saved before the mini dungeons; not
@@ -107,7 +107,7 @@ public final class CampTuning {
 	/** Entity tag on a tower lookout (its home stays its platform). */
 	public static final String LOOKOUT_TAG = CAMP_TAG + ".lookout";
 
-	// --- mini dungeons (specs/monster-camps.md "Camps become mini dungeons") ---
+	// --- mini dungeons (specs/monster-camps/dungeons.md "Camps become mini dungeons") ---
 
 	/** Saved camp layout: 1 the single room (camps generated before the mini dungeons), 2 the mini dungeon. */
 	public static final int LAYOUT = 2;
@@ -157,7 +157,7 @@ public final class CampTuning {
 		return total;
 	}
 
-	// --- patrols (specs/monster-camps.md "Camp patrols") ---
+	// --- patrols (specs/monster-camps/patrols.md "Camp patrols") ---
 
 	/** An armed camp's territory: the land within this many blocks of its centre. */
 	public static final int PATROL_TERRITORY = 320;

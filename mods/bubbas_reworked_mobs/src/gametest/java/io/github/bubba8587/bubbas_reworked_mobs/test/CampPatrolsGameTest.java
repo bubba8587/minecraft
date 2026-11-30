@@ -49,7 +49,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Camp patrols (specs/monster-camps.md "Camp patrols", milestone test objectives). Milestone; the spawn test is core
+ * Camp patrols (specs/monster-camps/patrols.md "Camp patrols", milestone test objectives). Milestone; the spawn test is core
  * (through ReworkedMobsCoreGameTest). Patrols here spawn 6-10 blocks from the player so they stay on the test's field.
  */
 public class CampPatrolsGameTest {

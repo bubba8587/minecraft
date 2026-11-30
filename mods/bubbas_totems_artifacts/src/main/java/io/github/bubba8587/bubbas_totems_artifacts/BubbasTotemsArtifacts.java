@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
 import net.fabricmc.api.ModInitializer;
 
 /**
- * Bubba's Totems & Artifacts (specs/totems-artifacts.md): found items that do what potions and enchantments don't.
+ * Bubba's Totems & Artifacts (specs/totems-artifacts/README.md): found items that do what potions and enchantments don't.
  * Each artifact has its own package. Optional links: Bubba's Reworked Mobs' sleepers (compat/SleeperHook) and Bubba's
  * Reworked Beacons' payload API (compat/WardingBeaconPayload); neither is required.
  */

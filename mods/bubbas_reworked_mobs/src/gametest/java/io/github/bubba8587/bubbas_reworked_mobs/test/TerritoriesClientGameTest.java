@@ -24,7 +24,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * A giant's territory by eye (specs/spiders.md "Territories"; client part {@code territories}): a spruce grove where a
+ * A giant's territory by eye (specs/spiders/territories.md "Territories"; client part {@code territories}): a spruce grove where a
  * giant has spun its home web and subsidiary webs, and a vanilla spider that settled at a subsidiary web resting up in
  * it. Shots: territory-overview, territory-home-web, territory-spider-resting (close, from below, 32x).
  */

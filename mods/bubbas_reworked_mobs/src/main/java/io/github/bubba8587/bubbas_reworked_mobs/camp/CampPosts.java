@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Camp members' posts (specs/monster-camps.md "Camps become mini dungeons"): a member is posted to the surface or to
+ * Camp members' posts (specs/monster-camps/dungeons.md "Camps become mini dungeons"): a member is posted to the surface or to
  * one floor. Its walk area is its room, everything below and the tunnels between (surface members: the clearing and
  * every floor); its sight area adds its own up tunnel. The mob's vanilla home answers with these areas
  * (mixin/CampMemberMixin), and a floor guard's path treats its own up tunnel as blocked.

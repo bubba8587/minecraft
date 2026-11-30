@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * The caretaker endermen (specs/endermen.md). The game test world is superflat, so live tests stand in a known target
+ * The caretaker endermen (specs/endermen/README.md). The game test world is superflat, so live tests stand in a known target
  * for the test field ({@link #stoneField}: stone up to the floor, air above; everything outside the field counts as
  * already right). Each live test has its own night environment, so its batch is alone and no sun makes endermen
  * teleport.

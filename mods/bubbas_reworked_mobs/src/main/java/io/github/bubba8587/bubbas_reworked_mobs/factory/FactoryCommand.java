@@ -19,7 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Rotation;
 
 /**
- * {@code /bubbas_reworked_mobs ancient_fabricator ...} (ops only), specs/mob-factory.md:
+ * {@code /bubbas_reworked_mobs ancient_fabricator ...} (ops only), specs/mob-factory/README.md:
  * {@code locate} names the nearest Ancient Fabricator within 3000 blocks (natural ones beside ancient cities, and
  * hand-placed ones) and whether it still runs; {@code here <mob> [seed]} and {@code build <pos> <mob> <seed> <turns>}
  * put a whole one up (platform's middle at the position), saved with the world so it runs like a natural one.

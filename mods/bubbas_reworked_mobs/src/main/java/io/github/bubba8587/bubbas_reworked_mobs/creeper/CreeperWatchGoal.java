@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The nervous watcher (specs/creepers.md): holds a spot half behind cover where it can see what it watches and
+ * The nervous watcher (specs/creepers/README.md): holds a spot half behind cover where it can see what it watches and
  * stares; peekaboo; creeps to closer cover while not looked at; runs to farther cover when the player comes at it;
  * backs behind cover from a sneaking player; by day a watcher heads out of sight to leave; watching a player with no cover at all it
  * stacks its own pillar (mobGriefing on, {@link CreeperPillar}), else holds open ground. Replaces vanilla's MeleeAttackGoal slot (priority 4) for uncharged creepers; vanilla's strolling and

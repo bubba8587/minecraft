@@ -42,7 +42,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import org.jspecify.annotations.Nullable;
 
-/** An Ancient Fabricator's whole build from a seed and mob, in local coordinates (specs/mob-factory.md). */
+/** An Ancient Fabricator's whole build from a seed and mob, in local coordinates (specs/mob-factory/README.md). */
 public final class FactoryDesign {
 	// Bounds of the local grid.
 	private static final int MIN_X = -34;

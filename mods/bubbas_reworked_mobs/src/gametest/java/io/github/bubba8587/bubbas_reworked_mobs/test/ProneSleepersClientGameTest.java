@@ -19,7 +19,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Face-down sleepers by eye (specs/undead.md "Sleeper poses"; client part {@code prone}): every kind face down in a
+ * Face-down sleepers by eye (specs/undead/robbing-and-mining.md "Sleeper poses"; client part {@code prone}): every kind face down in a
  * row beside a lying and a sitting one (prone-row, prone-low for floor clipping, prone-close), and the item tooltip
  * of a face-down statue with no raw block-state lines (prone-tooltip).
  */

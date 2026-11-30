@@ -17,11 +17,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
-/** Registered blocks. Sleepers are the owner-approved B15 exception (specs/undead.md). */
+/** Registered blocks. Sleepers are the owner-approved B15 exception (specs/undead/README.md). */
 public final class ModBlocks {
 	public static final Map<UndeadVariant, SleeperBlock> SLEEPERS = new EnumMap<>(UndeadVariant.class);
 
-	/** Loot on display: one item shown with its own model (owner-approved B15 exception, specs/undead.md "Loot on display"). */
+	/** Loot on display: one item shown with its own model (owner-approved B15 exception, specs/undead/loot-displays.md "Loot on display"). */
 	public static final LootDisplayBlock LOOT_DISPLAY;
 	/** Gravestone (grave/GravestoneBlock): a standing sign in stone (specs/graveyards.md; B15, owner-approved). */
 	public static final io.github.bubba8587.bubbas_reworked_mobs.grave.GravestoneBlock GRAVESTONE;

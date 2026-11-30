@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * Stormie's Spiders (a required dependency) replaces spider movement (wall and ceiling walking) through an
  * {@code onTravel} hook it merges into vanilla's Spider. An Ancient Fabricator's deactivated spider is limp and must fall
- * onto the pad like any deactivated mob (specs/mob-factory.md), so for it the hook steps aside and vanilla movement
- * runs. The same for a spider resting up in a territory web (held still in the air, specs/spiders.md "Territories").
+ * onto the pad like any deactivated mob (specs/mob-factory/README.md), so for it the hook steps aside and vanilla movement
+ * runs. The same for a spider resting up in a territory web (held still in the air, specs/spiders/territories.md "Territories").
  * Applied after Stormie's (higher priority number), which merged the method.
  */
 @Mixin(value = Spider.class, priority = 1500)

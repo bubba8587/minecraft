@@ -18,7 +18,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 
-/** Wiring for relic maps and vaults (specs/totems-artifacts.md, "Relic maps"). */
+/** Wiring for relic maps and vaults (specs/totems-artifacts/relics.md, "Relic maps"). */
 public final class Relics {
 	public static final DataComponentType<RelicShred> SHRED = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
 			BubbasTotemsArtifacts.id("relic_shred"),

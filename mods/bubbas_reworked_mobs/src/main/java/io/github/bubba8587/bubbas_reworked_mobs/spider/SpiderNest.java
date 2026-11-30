@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The brain of one cave nest (specs/spiders.md "Cave nests"): an invisible, untouchable entity at the nest's centre,
+ * The brain of one cave nest (specs/spiders/nests.md "Cave nests"): an invisible, untouchable entity at the nest's centre,
  * just under the ceiling. It does what a sleeping block can't: every {@link SpiderTuning#NEST_SCAN_TICKS} ticks one
  * box query for players below it, and when one is there it drops the sleeper hanging closest above them. Now and then
  * (only with nobody near) it hangs a new sleeper, up to the cap. It goes away when its cobwebs are mined out.

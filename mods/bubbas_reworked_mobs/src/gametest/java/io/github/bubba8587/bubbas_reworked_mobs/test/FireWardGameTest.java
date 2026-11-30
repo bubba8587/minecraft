@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
-/** Fire as a weak ward (specs/undead.md). Milestone. */
+/** Fire as a weak ward (specs/undead/README.md). Milestone. */
 public class FireWardGameTest {
 	private static final String FIELD = CreeperGameTest.FIELD;
 

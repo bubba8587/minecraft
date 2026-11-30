@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A small spider in a giant's territory settles at one of its subsidiary webs (specs/spiders.md "Territories"):
+ * A small spider in a giant's territory settles at one of its subsidiary webs (specs/spiders/territories.md "Territories"):
  * checked every SETTLE_CHECK_TICKS; it walks under the web, takes the web's hub as its home (vanilla home
  * restriction), and now and then climbs up and rests in the web. Not for giants or nest sleepers.
  */

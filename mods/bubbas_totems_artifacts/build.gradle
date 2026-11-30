@@ -3,7 +3,7 @@ plugins {
 }
 apply from: rootProject.file('gradle/fabric-mod.gradle')
 
-// Optional, both (specs/totems-artifacts.md, "Independence"): Bubba's Reworked Mobs (its api/Sleepers; only
+// Optional, both (specs/totems-artifacts/independence.md, "Independence"): Bubba's Reworked Mobs (its api/Sleepers; only
 // compat/ReworkedMobsSleepers touches it, created only when the mod is loaded) and Bubba's Reworked Beacons (its payload
 // API; only compat/WardingBeaconPayload touches it, loaded through that mod's entrypoint). Compiled against them only.
 // Game tests run without either by default (proving this mod works alone); -PwithMobs and -PwithBeacons put their
