@@ -72,7 +72,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: walls and ceilings (Stormie's Spiders, required) ([§](spiders/README.md#walls-and-ceilings-owner-2026-11-22))
 
 **Creepers** ([spec](creepers/README.md))
-- built: watcher creepers, startle meter, peekaboo, one per player at night ([§](creepers/senses-and-fuse.md))
+- built: watcher creepers at night (a new one wherever no other watcher is within 48 blocks), startle meter, peekaboo ([§](creepers/senses-and-fuse.md))
 - built: charged and spawner creepers stay vanilla ([§](creepers/design.md#charged-creepers))
 - built: `show_meters` game rule for the creeper and drowned meters (off by default) ([§](creepers/senses-and-fuse.md))
 
@@ -86,7 +86,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: caretaker endermen repair terrain and fill holes ([§](endermen/design.md#two-jobs))
 - built: cairns: sites, spawning, builders, vigil, glow ([§](endermen/how-its-built.md))
 - built: seven cairn forms ([§](endermen/cairns.md#cairn-forms-built-2026-11-22-agent-2-owner-sure-add-as-much-variety-as-you-like))
-- built: cairn offering, the ripple, the nexus (for Totems) ([§](endermen/ripple-and-pulse.md))
+- built: cairn offering and the ripple (for Totems) ([§](endermen/ripple-and-pulse.md))
 - built: endermen trading at cairns (trade pad, random answers) ([§](endermen/trading.md))
 
 **Ancient Fabricators** ([spec](mob-factory/README.md))
