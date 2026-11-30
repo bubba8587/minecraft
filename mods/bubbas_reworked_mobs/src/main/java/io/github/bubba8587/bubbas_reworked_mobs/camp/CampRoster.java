@@ -334,6 +334,11 @@ public final class CampRoster {
 		return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getFluidState(pos).isEmpty();
 	}
 
+	/** Vanilla's spawn setup for a camp or patrol member, as a grown mob on foot: no baby, no chicken jockey. */
+	public static void finalizeGrownOnFoot(ServerLevel level, Mob mob, BlockPos at, EntitySpawnReason reason) {
+		mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), reason, mob instanceof Zombie ? new Zombie.ZombieGroupData(false, false) : null);
+	}
+
 	private static @Nullable Mob one(ServerLevel level, CampSite site, CampKind kind, EntityType<? extends Mob> type, BlockPos at, RandomSource random,
 			boolean leader, boolean lookout) {
 		Mob mob = type.create(level, EntitySpawnReason.STRUCTURE);
@@ -341,13 +346,7 @@ public final class CampRoster {
 			return null;
 		}
 		mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
-		mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.STRUCTURE, null);
-		if (mob instanceof Zombie zombie && zombie.isBaby()) {
-			zombie.setBaby(false); // no babies in a camp
-		}
-		if (mob.isPassenger()) {
-			mob.stopRiding(); // no chicken jockeys either
-		}
+		finalizeGrownOnFoot(level, mob, at, EntitySpawnReason.STRUCTURE);
 		mob.setPersistenceRequired();
 		mob.addTag(CampTuning.CAMP_TAG);
 		mob.addTag(CampTuning.CAMP_TAG + ":" + site.id);

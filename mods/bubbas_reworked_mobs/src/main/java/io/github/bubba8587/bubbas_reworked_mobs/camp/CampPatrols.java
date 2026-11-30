@@ -399,17 +399,7 @@ public final class CampPatrols {
 			return null;
 		}
 		mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
-		mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.PATROL, null);
-		if (mob instanceof Zombie zombie && zombie.isBaby()) {
-			zombie.setBaby(false);
-		}
-		if (mob.isPassenger()) {
-			Entity vehicle = mob.getVehicle();
-			mob.stopRiding();
-			if (vehicle != null) {
-				vehicle.discard();
-			}
-		}
+		CampRoster.finalizeGrownOnFoot(level, mob, at, EntitySpawnReason.PATROL);
 		mob.addTag(CampTuning.PATROL_TAG);
 		mob.addTag(CampTuning.PATROL_TAG + ":" + site.id);
 		return mob;
