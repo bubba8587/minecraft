@@ -33,13 +33,49 @@ These show English whatever the player's language, and can't be changed by a res
 - every leaf is still "ai, unratified": none has been ratified by the owner;
 - B1 (Fabric loader) is cited by 27 % of all files, and C5 to C8 (Beacons, Totems, Mining, World Tweaks) hang straight off an A leaf with no B leaf between.
 
-## 6. Checked and clean
+## 6. Build and test tooling
+
+### 6.1 Cross-mod test runs can be skipped as "already passed" when only the other mod changed (worth fixing)
+
+`gradle/fabric-mod.gradle` skips a mod's server game tests when its own compiled code and resources match the last passing run. For runs with a `-Pwith*` flag (`:bubbas_totems_artifacts:build -PwithMobs`, `-PwithBeacons`, `-PwithGems`), the fingerprint includes the flag's name but not the other mod's jar. So after a change to Reworked Mobs alone, the Totems tests that exist to prove the two work together are skipped and reported as up to date. `-PrerunGametests` forces them, but nobody is told to use it.
+
+- Fix idea: add the other mods' jars that are on the test runtime (`mobsJar`, `beaconsJar`, `gemsJar`) to the fingerprinted files. Not done in the audit: it changes the build loop every session depends on, and the audit could not run a build to prove it.
+- Until then: use `-PrerunGametests` with any `-Pwith*` run. This audit changed Reworked Mobs (`api/Sleepers` users, crypt yards), so the next `-PwithMobs` Totems run should be forced.
+
+### 6.2 A game test that had stopped running (fixed)
+
+`SleeperCalmGameTest` was not in the test list in Reworked Mobs' `src/gametest/resources/fabric.mod.json`, so its `bellsAreLoudToSleepers` test ran in neither suite (it seems to have fallen out when the core suite was trimmed on 2026-11-22; `specs/undead.md` still lists it). It is back in the milestone list. Not run by the audit, so it may fail on its first milestone run.
+
+Every other test class in every mod is registered (checked mechanically: about 540 test methods across the mods).
+
+### 6.3 Smaller things
+
+- **Mod icons:** Reworked Mining, Reworked Mobs, Totems & Artifacts and World Tweaks name `assets/<mod>/icon.png` in `fabric.mod.json`, but only Infused Gems has the file (a scripted placeholder). The game shows a default icon and logs a warning. They are on `docs/art-todo.md` as "none yet", which is right (B14: a person makes them).
+- **`tools/install-to-modrinth.ps1`:**
+  - It checks whether the game is running only before editing `options.txt`, not before swapping the jars. With the game open the jar delete fails partway. A check at the top would make it safe to run blind.
+  - It downloads Fabric API only when the profile has none, so a profile keeps an older Fabric API after `fabric_api_version` is bumped.
+  - It does not add Stormie's Spiders, which Reworked Mobs requires (a fresh profile won't start until `add-modrinth-mod.ps1 stormies-spiders` is run).
+- **`tools/pack.py build`** puts a datapack's PackTest test functions (`data/<ns>/test/*.mcfunction`) and `packtest.commands` into the release zip. `bubbas_extra_recipes-1.1.0.zip` carries seven test functions. Vanilla ignores them; they are just not meant to ship.
+- **CI:** read through; nothing wrong found. Tag and version checks, the milestone switch and the release jobs do what `specs/releasing.md` says.
+
+## 7. Docs
+
+- **`specs/STATUS.md` (fixed):** it was last checked on 2026-11-24 and was missing the Boss Piglin and its zombified form, Soulfire, Soulguard, Eye of the Soul, pillar, biome and cave creepers, camp patrols, stables, chest tiers, camp dungeons, Parasitic, deep-sea fortresses, the "won't drop" cue and the 26.4 port branch. Four of its links pointed at headings that had been renamed. All added or repaired; every link now resolves.
+- **`BACKLOG.md` (fixed):** one line was stale (golem reports "still to merge" that are merged, part names already in `CLAUDE.md`). The multiplayer "Threads" to-do is answered there now: every static map was checked and is only touched from server-side code.
+- **Player docs:** 82 pages, every wiki link resolves, no code detail in them. Six pages were compared with the code number by number (Trading at Cairns, Totem of the Beginning, Wither Captain, Drowned, Spiders, Boss Piglin) and matched, apart from the web slowing that is now fixed. One page is wrong: **Socketing Gems says "Gems are never lost"**, but combining in an anvil and repairing in the crafting grid destroy them (see the bugs report).
+- **Two design reports left in `docs/reports/`** for features that are built: `camp-dungeon-design-2026-11-29.md` and `mining-nodrop-design-2026-11-29.md`. Delete them once whoever owns those docs confirms the spec has everything.
+
+## 8. Checked and clean
 
 - Textures: every 16x texture has its 32x twin (`tools/texcheck.py`: OK for all seven mods).
 - Packs: `tools/pack.py check` passes for both datapacks and both resource packs.
 - Worktrees: only the main checkout and `deep_freeze`; no stale agent worktrees or unmerged agent branches.
 - Mixin lists: every mixin class read is in its mod's mixin json.
+- Names: every translation key written in code has an English name; every sound has its subtitle.
+- Data: every tag, loot table, damage type and structure named in code has its data file; all JSON parses.
+- Dependencies: each mod's `fabric.mod.json` `depends` matches what it needs (only Reworked Mobs has a hard outside dependency, Stormie's Spiders, and its Modrinth list names it).
+- World generation code does not touch shared state or the server's random number source from worker threads.
 
-## Not audited yet
+## Not audited
 
-CI (`.github/workflows/build.yml`), the Gradle build logic, the Python tools, the game tests themselves, the player docs vault, and whether each spec still matches its code were not gone through in this pass.
+The game tests themselves (about 30,000 lines) were not read; only their registration was checked. The texture and world-builder Python tools (`gem-balance.py`, `build-testworld.py`, the texture scripts) and `tools/dte.py` were not read. Specs were not compared with code line by line; the places where they disagree that turned up while reading code are in the other two reports.

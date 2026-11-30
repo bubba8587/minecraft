@@ -77,6 +77,8 @@ The spec lists "how gems are lost, beyond popping out of broken gear" as open. F
 
 The grindstone returns them, and breaking gear pops them out, as designed.
 
+The player page `Socketing Gems` says "Gems are never lost", which these two paths contradict. Either the page changes or the two paths get the grindstone treatment (hand the gems back).
+
 ## What was and wasn't read
 
 Read line by line: Extra Recipes, Reworked Mining, Reworked Beacons, Infused Gems, Totems & Artifacts, World Tweaks (server side), and all of Reworked Mobs' runtime code: every mixin; camps; endermen; the Ancient Fabricator; spiders (giant, nest, webs, cocoon, territories); loot displays and hand-placing; sleepers and the woken undead; loot grabbing; Soulfire and Phasing; bogged; drowned; creepers; the Boss Piglin and its zombified form; the Wither Captain and Soulfire Blazes; graveyards, wisps and the whole crypt yard builder; trader posts' runtime and placement; and the shared `world`, `spawn`, `sense`, `meter` packages. The item-holding parts (displays, sleepers, golems, beacons, gem stations) were checked specifically for ways to duplicate or lose items; apart from B1, B3, B4 and the gem loss paths above, none were found.

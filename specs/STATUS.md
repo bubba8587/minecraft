@@ -1,7 +1,7 @@
 <!-- dte:A3 -->
 # Status board
 
-Every feature of every project, and where it stands. Last checked against the code on `develop`: 2026-11-24.
+Every feature of every project, and where it stands. Last checked against the code on `develop`: 2026-11-29.
 
 | Mark | Means |
 |---|---|
@@ -57,6 +57,10 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: camps with rosters, leaders, banner keys, daily reset ([§](monster-camps.md#what-a-camp-is))
 - built: camp shade and underground room ([§](monster-camps.md#shade-and-the-underground-room-owner))
 - built: a lit fire quiets a camp ([§](monster-camps.md#lighting-a-fire-quiets-a-camp-owner))
+- built: camp patrols ([§](monster-camps.md#camp-patrols-owner-2026-11-25-b21-earnedsafety-built-2026-11-25))
+- built: stables ([§](monster-camps.md#stables-owner-2026-11-25-built-2026-11-25))
+- built: chest tiers ([§](monster-camps.md#chest-tiers-owner-2026-11-25-reworked-2026-11-29))
+- built: camps as mini dungeons: floors under the camp, guards posted per floor ([§](monster-camps.md#camps-are-mini-dungeons-owner-2026-11-29-built-2026-11-29))
 - built: pillager outposts as camps ([§](monster-camps.md#pillager-outposts-become-camps-too-owner))
 - built: explorer maps from cartographers to graveyards, camps and Fabricators (the Fabricator map marks the Fabricator itself) ([§](monster-camps.md#maps-owner))
 - built: Nether outposts, the piglin kind: crimson forest and Nether wastes, gilded gate, hoglin pen, portal room ([§](monster-camps.md#nether-outposts))
@@ -73,6 +77,9 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 
 **Creepers** ([spec](creepers.md))
 - built: watcher creepers, startle meter, peekaboo, one per player at night ([§](creepers.md#how-its-built))
+- built: pillar creepers stack their own cover on open ground ([§](creepers.md#how-its-built))
+- built: biome skins ([§](creepers.md#biome-skins))
+- built: cave creepers ([§](creepers.md#cave-creepers-and-rough-edges-owner-2026-11-29-built-2026-11-29))
 - built: charged and spawner creepers stay vanilla ([§](creepers.md#charged-creepers))
 - built: `show_meters` game rule for the creeper and drowned meters (off by default) ([§](creepers.md#how-its-built))
 
@@ -86,7 +93,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: caretaker endermen repair terrain and fill holes ([§](endermen.md#two-jobs))
 - built: cairns: sites, spawning, builders, vigil, glow ([§](endermen.md#how-its-built))
 - built: seven cairn forms ([§](endermen.md#cairn-forms-built-2026-11-22-agent-2-owner-sure-add-as-much-variety-as-you-like))
-- built: cairn offering, the ripple, the nexus (for Totems) ([§](endermen.md#cairn-gifts-the-ripple-and-the-nexus-built-2026-11-22-for-totems--artifacts))
+- built: cairn offering, the ripple, the nexus (for Totems) ([§](endermen.md#cairn-gifts-and-the-ripple-built-2026-11-22-for-totems--artifacts))
 - built: endermen trading at cairns (trade pad, random answers) ([§](endermen.md#trading-at-cairns-owner-2026-11-22-built))
 
 **Ancient Fabricators** ([spec](mob-factory.md))
@@ -100,6 +107,16 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: Soulfire Blazes and charges, summoned and rare in soul sand valleys ([§](wither-captain.md#soulfire-blazes))
 - built: Captain's Helm with worn horns and soul fire immunity ([§](wither-captain.md#captains-helm))
 - built: Nether Star Shards, four craft a nether star ([§](wither-captain.md#nether-star-shard))
+
+**Boss Piglin** ([spec](boss-piglin.md))
+- built: the Boss Piglin on a Nether outpost's throne: sits, flees, slaps when cornered, escapes through the portal ([§](boss-piglin.md#behaviour))
+- built: the zombified Boss Piglin, what he becomes outside the Nether ([§](boss-piglin.md#zombified-boss-piglin-owner-2026-11-25--2026-11-29-built-2026-11-29))
+
+**Soulfire** ([spec](soulfire.md))
+- built: soul blaze materials ([§](soulfire.md#soul-blaze-materials-owner))
+- built: Soulfire burning ([§](soulfire.md#soulfire-burning-owner))
+- built: Soulguard ([§](soulfire.md#soulguard-owner))
+- built: Eye of the Soul and Phasing ([§](soulfire.md#eye-of-the-soul-phasing-owner-2026-11-25))
 
 ## Bubba's Totems & Artifacts ([spec](totems-artifacts.md))
 - built: Grave Talisman, glows near undead, in crypt chests ([§](totems-artifacts.md#grave-talisman))
@@ -138,12 +155,13 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - parked: compatibility tests against other beacon mods ([§](reworked-beacons.md#open))
 
 ## Bubba's Reworked Mining ([spec](reworked-mining.md))
-- built: steep curve for every tool tier on stone and deepslate ([§](reworked-mining.md#the-curve-draft-numbers-owner-to-tune-by-playing))
-- built: wood and gold can't mine deepslate; axes, shovels, hoes on a gentler curve ([§](reworked-mining.md#the-curve-draft-numbers-owner-to-tune-by-playing))
-- built: stronger Efficiency and Unbreaking ([§](reworked-mining.md#numbers-miningtuning))
+- built: steep curve for every tool tier on stone and deepslate ([§](reworked-mining.md#the-curve-owner-2026-11-29))
+- built: wood and gold can't mine deepslate; axes, shovels, hoes on a gentler curve ([§](reworked-mining.md#the-curve-owner-2026-11-29))
+- built: stronger Efficiency and Unbreaking ([§](reworked-mining.md#the-curve-owner-2026-11-29))
 - built: rare finds from stone and deepslate ([§](reworked-mining.md#rare-finds-in-plain-stone-owner-2026-11-22))
 - built: True Unbreaking, a rare loot book ([§](reworked-mining.md#true-unbreaking-owner-2026-11-22))
 - built: quartz tools and armor for the Nether ([§](reworked-mining.md#quartz-tools-and-armor-owner-2026-11-22))
+- built: a tool that won't get a drop says so: a tink and a particle ([§](reworked-mining.md#wont-drop-reads-clearly-owner-2026-11-29-built-2026-11-29))
 
 ## Bubba's Extra Recipes ([datapack spec](extra-recipes.md), [mod spec](extra-recipes-mod.md))
 - built: datapack 1.1.0 with 16 recipes ([§](extra-recipes.md))
@@ -157,11 +175,14 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: lava geysers with black smoke ([§](world-tweaks.md#as-built-2026-11-22-agent-3))
 - built: lift and speed from lava and sulfur geysers ([§](world-tweaks.md#as-built-2026-11-22-agent-3))
 - built: bubble art redrawn from vanilla lava, soot plume, slow and sparse bubbles ([§](world-tweaks.md#art-redo-and-slower-bubbles-2026-11-22-agent-3-owner-feedback))
+- built: Parasitic ([§](world-tweaks.md#parasitic-owners-design-2026-11-25-built-2026-11-25))
+- built: deep-sea fortresses ([§](world-tweaks.md#deep-sea-fortresses-owners-idea-2026-11-25-built-2026-11-26))
 - built: Amethyst Golem: records note blocks, sings them back in amethyst on its jukebox, dances to discs, wind chime when empty ([§](world-tweaks.md#amethyst-golem-built))
 - built: Scuttler Golem (sculk ant): carries a whole barrel underground from a pickup to a drop-off; stations are a placeholder ([§](world-tweaks.md#scuttler-golem-built-stations-are-a-placeholder))
 - built: Stoker Golem (chiseled polished blackstone): works furnaces, smokers and blast furnaces from nearby chests ([§](world-tweaks.md#stoker-golem-built))
 
 ## Repo
+- in progress: the Minecraft 26.4 port, branch `deep_freeze` (worktree `../minecraft-deep_freeze`)
 - designed (low priority, owner): settings for every mod: game rules in a per-mod category, structure datapacks at world creation, optional Mod Menu button ([§](settings.md))
 - built: test world with stations for most features, and a natural world with examples of the rest; gaps listed in [testworld.md](testworld.md#stations)
 - parked: compatibility tests before releases (`BACKLOG.md`, Repo)
