@@ -62,9 +62,16 @@ A **Scuttler Golem** is a small sculk ant that carries a whole barrel, with ever
 - It climbs out, walks to the drop-off and sets the barrel on the sculk with its lid up, then digs back in at the same patch and returns empty through the patch by its pickup.
 - It pauses for a moment between each step.
 - If a patch it needs is missing or it can't reach it, it tries another patch nearby, or waits until one is there.
+- It doesn't pick up a barrel while its drop-off is blocked or either station has no sculk patch, so it never sets off with a barrel it can't deliver.
+- If it has lifted the barrel and a patch goes missing before it digs in, it waits about 20 seconds, then puts the barrel back on the pickup.
 - If the patch by the drop-off is covered when it is due, it stays underground until the patch is clear.
 - If the drop-off is still occupied by the last barrel, or its sculk is gone, it waits beside it tapping a leg and sets the barrel down as soon as the spot is clear.
-- If the drop-off is still blocked after about 20 seconds, it brings the barrel back and sets it on the pickup again. It doesn't pick up a barrel while its drop-off is blocked.
+- If the drop-off is still blocked after about 20 seconds, it brings the barrel back and sets it on the pickup again.
+- If it can't set the barrel back on the pickup either (the spot is taken or the pickup's sculk is gone), it waits about 20 seconds more, then sets the barrel down on a free spot beside itself, with everything still inside. It never holds on to a barrel for good.
+- If it can't walk to a station it needs, it treats it as blocked: it brings the barrel back, or sets it down beside itself.
+- **Hit:** it stops, looks at whoever hit it, and runs off for about 3 seconds, then carries on with its trip. Halfway into the ground or climbing out, it finishes first.
+- **On a lead or in a boat:** it stops and holds on to its barrel; let go, it carries on. Pulled on a lead while digging in, it climbs back out.
+- If it is away from its pickup with nothing to carry and can't walk back, it goes home underground through the patch by its drop-off.
 - Its steps, digging and block changes are ordinary vibrations: sculk sensors and wardens hear them.
 
 ## Drops

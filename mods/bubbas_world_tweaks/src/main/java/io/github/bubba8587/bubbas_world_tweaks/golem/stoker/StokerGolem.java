@@ -2,12 +2,12 @@
 package io.github.bubba8587.bubbas_world_tweaks.golem.stoker;
 
 import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.Map;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
-import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerWork.Step;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerWork.Task;
+import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerWork.Transfer;
+import io.github.bubba8587.bubbas_world_tweaks.shared.ai.Attempts;
+import io.github.bubba8587.bubbas_world_tweaks.shared.ai.Phases;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ContainerUser;
@@ -31,6 +32,7 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
@@ -40,6 +42,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
@@ -52,6 +57,9 @@ import org.jspecify.annotations.Nullable;
 
 /** The Stoker Golem: cooks everything cookable from the chests near it in the furnaces, smokers and blast furnaces near it. */
 public class StokerGolem extends AbstractGolem implements ContainerUser {
+	/** The mind's states (specs/world-tweaks/stoker-golem.md "Mind"). */
+	public enum State { IDLE, GOING, WORKING, GIVING_UP, STARTLED, HELD }
+
 	private static final EntityDataAccessor<Boolean> DATA_LIT = SynchedEntityData.defineId(StokerGolem.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Byte> DATA_ACTION = SynchedEntityData.defineId(StokerGolem.class, EntityDataSerializers.BYTE);
 	/** {@link #action()} values. */
@@ -64,14 +72,24 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 	/** Per-tick step of the client's pose and glow blends. */
 	private static final float BLEND_STEP = 0.15F;
 
+	private final Phases<State> mind = Phases.of("stoker", State.class)
+			.openEnded(State.IDLE, "no trip: strolls by its home until it looks for work again")
+			.limit(State.GOING, WorldTweaksTuning.STOKER_TRIP_TICKS, State.IDLE)
+			.limit(State.WORKING, 2 * WorldTweaksTuning.STOKER_WORK_TICKS, State.IDLE)
+			.limit(State.GIVING_UP, WorldTweaksTuning.STOKER_GIVE_UP_TICKS, State.IDLE)
+			.limit(State.STARTLED, WorldTweaksTuning.GOLEM_STARTLED_TICKS, State.IDLE)
+			.openEnded(State.HELD, "on a lead or riding: a player is moving it")
+			.beat(State.GIVING_UP, WorldTweaksTuning.STOKER_GIVE_UP_TICKS)
+			.beat(State.STARTLED, WorldTweaksTuning.GOLEM_STARTLE_BEAT_TICKS)
+			.start(State.IDLE);
 	private @Nullable Task task;
-	private int tripTicks;
-	private int workTicks;
 	private int repath;
 	private long nextLook;
 	private @Nullable Item lastInput;
 	private long litUntil;
-	private final Map<BlockPos, Long> unreachable = new HashMap<>();
+	private final Attempts<BlockPos> unreachable = new Attempts<>(WorldTweaksTuning.STOKER_PATH_TRIES, WorldTweaksTuning.STOKER_UNREACHABLE_TICKS);
+	private @Nullable BlockPos lookAt;
+	private @Nullable Entity startledBy;
 	private @Nullable BlockPos openedPos;
 	private @Nullable Container opened;
 	private int loads;
@@ -90,6 +108,9 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 		this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, 0.0F);
 		this.setPathfindingMalus(PathType.DAMAGING_IN_NEIGHBOR, 8.0F);
 		this.setPathfindingMalus(PathType.FIRE, 0.0F);
+		if (!level.isClientSide()) {
+			this.mind.track(this);
+		}
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -107,7 +128,8 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
-		this.goalSelector.addGoal(1, new StokeGoal());
+		this.goalSelector.addGoal(1, new StartledGoal());
+		this.goalSelector.addGoal(2, new StokeGoal());
 		this.goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 0.8));
 		this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6));
 		this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -128,6 +150,10 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 
 	public @Nullable Task task() {
 		return this.task;
+	}
+
+	public State state() {
+		return this.mind.state();
 	}
 
 	/** The cooking input it loaded last; the next load prefers a different one. */
@@ -202,6 +228,7 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 			if (lit != this.isLit()) {
 				this.entityData.set(DATA_LIT, lit);
 			}
+			this.tickMind(level);
 		}
 	}
 
@@ -209,33 +236,94 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 		return on ? Math.min(1.0F, value + BLEND_STEP) : Math.max(0.0F, value - BLEND_STEP);
 	}
 
-	// --- Work ---
+	// --- Mind ---
 
-	private boolean unreachable(ServerLevel level, BlockPos pos) {
-		Long until = this.unreachable.get(pos);
-		return until != null && until > level.getGameTime();
+	private boolean held() {
+		return this.isLeashed() || this.isPassenger();
 	}
 
-	private void markUnreachable(ServerLevel level, BlockPos pos) {
-		this.unreachable.values().removeIf(until -> until <= level.getGameTime());
-		this.unreachable.put(pos.immutable(), level.getGameTime() + WorldTweaksTuning.STOKER_UNREACHABLE_TICKS);
+	private void tickMind(ServerLevel level) {
+		State before = this.mind.state();
+		this.mind.tick();
+		if (!this.mind.is(before)) {
+			this.timedOut(level, before);
+		}
+		State state = this.mind.state();
+		if (this.held() && state != State.HELD && state != State.STARTLED) {
+			this.dropTrip();
+			this.mind.go(State.HELD, this.isLeashed() ? "leashed" : "riding");
+			return;
+		}
+		switch (state) {
+			case IDLE -> {
+				if (!this.mind.settling() && level.getGameTime() >= this.nextLook && this.planWork(level)) {
+					this.mind.go(State.GOING, "trip: " + this.task.transfer());
+				}
+			}
+			case GOING, WORKING -> this.tickTrip(level);
+			case GIVING_UP -> {
+				this.getNavigation().stop();
+				if (this.lookAt != null) {
+					this.getLookControl().setLookAt(Vec3.atCenterOf(this.lookAt));
+				}
+			}
+			case STARTLED -> {
+				if (this.mind.settling()) {
+					this.getNavigation().stop();
+					if (this.startledBy != null && this.startledBy.isAlive()) {
+						this.getLookControl().setLookAt(this.startledBy, 30.0F, 30.0F);
+					}
+				}
+			}
+			case HELD -> {
+				if (!this.held()) {
+					this.nextLook = level.getGameTime();
+					this.mind.go(State.IDLE, "let go");
+				}
+			}
+		}
+	}
+
+	/** A state ran out of time (the mind is already in IDLE): a trip that took too long skips its target; then it looks again at once. */
+	private void timedOut(ServerLevel level, State from) {
+		if (from == State.GOING && this.task != null) {
+			this.unreachable.fail(this.task.pos(), level.getGameTime());
+			this.giveUp(level, this.task.pos(), "trip took too long");
+			return;
+		}
+		this.dropTrip();
+		this.nextLook = level.getGameTime();
+	}
+
+	/** Stops the trip where it is: lids shut, path dropped; what it holds it keeps, and the next plan routes it. */
+	private void dropTrip() {
+		this.endWork();
+		this.getNavigation().stop();
+		this.task = null;
+	}
+
+	/** It can't do this trip: it stops, looks at the spot a moment with a shrug, then plans again. */
+	private void giveUp(ServerLevel level, BlockPos at, String reason) {
+		this.dropTrip();
+		this.lookAt = at;
+		this.nextLook = level.getGameTime();
+		this.playSound(SoundEvents.COPPER_GOLEM_ITEM_NO_GET);
+		this.mind.go(State.GIVING_UP, reason);
 	}
 
 	/** Looks for its next trip (after a finished one, or once the cooldown is up). */
 	public boolean planWork(ServerLevel level) {
-		StokerWork.Site site = StokerWork.scan(level, this, pos -> this.unreachable(level, pos));
+		long now = level.getGameTime();
+		StokerWork.Site site = StokerWork.scan(level, this, pos -> this.unreachable.skipped(pos, now));
 		this.setTask(StokerWork.plan(level, this, site));
 		if (this.task == null) {
-			this.nextLook = level.getGameTime()
-					+ (site.anyBurning() ? WorldTweaksTuning.STOKER_BUSY_COOLDOWN : WorldTweaksTuning.STOKER_IDLE_COOLDOWN);
+			this.nextLook = now + (site.anyBurning() ? WorldTweaksTuning.STOKER_BUSY_COOLDOWN : WorldTweaksTuning.STOKER_IDLE_COOLDOWN);
 		}
 		return this.task != null;
 	}
 
 	private void setTask(@Nullable Task task) {
 		this.task = task;
-		this.tripTicks = 0;
-		this.workTicks = 0;
 		this.repath = 0;
 	}
 
@@ -244,22 +332,37 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 		return new AABB(pos).inflate(REACH, 0.5, REACH).intersects(box);
 	}
 
-	/** One tick of the current trip: walk there, work a moment, move the items. */
-	private void tickTask(ServerLevel level) {
+	/** The chest or furnace the trip is for is still there, loaded and unlocked (and a chest not blocked, checked every half second). */
+	private boolean targetThere(ServerLevel level, Task task) {
+		BlockPos pos = task.pos();
+		if (!level.isLoaded(pos)) {
+			return false;
+		}
+		BlockEntity entity = level.getBlockEntity(pos);
+		if (entity instanceof BaseContainerBlockEntity base && base.isLocked()) {
+			return false;
+		}
+		if (task.transfer().atFurnace) {
+			return entity instanceof AbstractFurnaceBlockEntity;
+		}
+		return entity instanceof ChestBlockEntity && (this.mind.ticksIn() % 10 != 0 || !ChestBlock.isChestBlockedAt(level, pos));
+	}
+
+	/** One tick of the current trip: check its target, walk there, work a moment, move the items. */
+	private void tickTrip(ServerLevel level) {
 		Task task = this.task;
 		if (task == null) {
+			this.mind.go(State.IDLE, "no trip");
 			return;
 		}
-		if (++this.tripTicks > WorldTweaksTuning.STOKER_TRIP_TICKS) {
-			this.markUnreachable(level, task.pos());
-			this.endWork();
-			this.setTask(null);
+		if (!this.targetThere(level, task)) {
+			this.giveUp(level, task.pos(), (task.transfer().atFurnace ? "furnace" : "chest") + " gone");
 			return;
 		}
 		if (!this.inReach(task.pos(), this.position())) {
-			if (this.workTicks > 0) {
+			if (this.mind.is(State.WORKING)) {
 				this.endWork();
-				this.workTicks = 0;
+				this.mind.go(State.GOING, "out of reach");
 			}
 			if (!this.onGround() && !this.isInLiquid()) {
 				return;
@@ -269,8 +372,9 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 				Path path = this.getNavigation().createPath(task.pos(), 1);
 				Node end = path == null ? null : path.getEndNode();
 				if (end == null || !path.canReach() && !this.inReach(task.pos(), Vec3.atBottomCenterOf(end.asBlockPos()))) {
-					this.markUnreachable(level, task.pos());
-					this.setTask(null);
+					if (this.unreachable.fail(task.pos(), level.getGameTime())) {
+						this.giveUp(level, task.pos(), "can't reach it");
+					}
 					return;
 				}
 				this.getNavigation().moveTo(path, 1.0);
@@ -279,18 +383,21 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 		}
 		this.getNavigation().stop();
 		this.getLookControl().setLookAt(Vec3.atCenterOf(task.pos()));
-		if (this.workTicks++ == 0) {
+		if (this.mind.is(State.GOING)) {
+			this.unreachable.succeed();
+			this.mind.go(State.WORKING, "at the " + (task.transfer().atFurnace ? "furnace" : "chest"));
 			this.startWork(level, task);
+			return;
 		}
-		if (this.workTicks >= WorldTweaksTuning.STOKER_WORK_TICKS) {
+		if (this.mind.ticksIn() >= WorldTweaksTuning.STOKER_WORK_TICKS) {
 			this.endWork();
 			this.finish(level, task);
 		}
 	}
 
 	private void startWork(ServerLevel level, Task task) {
-		this.entityData.set(DATA_ACTION, task.step().atFurnace ? ACTION_STOKING : ACTION_RUMMAGING);
-		if (!task.step().atFurnace) {
+		this.entityData.set(DATA_ACTION, task.transfer().atFurnace ? ACTION_STOKING : ACTION_RUMMAGING);
+		if (!task.transfer().atFurnace) {
 			StokerWork.Chest chest = this.chestAt(level, task.pos());
 			if (chest != null) {
 				chest.container().startOpen(this);
@@ -324,7 +431,7 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 		ItemStack held = this.getMainHandItem();
 		Task next = null;
 		boolean replan = true;
-		switch (task.step()) {
+		switch (task.transfer()) {
 			case TAKE_INPUT, TAKE_FUEL -> {
 				StokerWork.Chest chest = this.chestAt(level, task.pos());
 				ItemStack taken = chest == null || !held.isEmpty() ? ItemStack.EMPTY
@@ -333,8 +440,8 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 					this.hold(taken);
 					this.playSound(SoundEvents.COPPER_GOLEM_ITEM_GET);
 					if (task.then() != null) {
-						next = new Task(task.step() == Step.TAKE_INPUT ? Step.LOAD : Step.FUEL, task.then(),
-								task.step() == Step.TAKE_INPUT ? StokerWork.SLOT_INPUT : StokerWork.SLOT_FUEL, taken.getItem(), taken.getCount(), null);
+						next = new Task(task.transfer() == Transfer.TAKE_INPUT ? Transfer.LOAD : Transfer.FUEL, task.then(),
+								task.transfer() == Transfer.TAKE_INPUT ? StokerWork.SLOT_INPUT : StokerWork.SLOT_FUEL, taken.getItem(), taken.getCount(), null);
 						replan = false;
 					}
 				}
@@ -348,7 +455,8 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 						this.kindle(level);
 						this.settleAt(task.pos());
 						this.playSound(SoundEvents.COPPER_GOLEM_ITEM_GET);
-						next = StokerWork.store(StokerWork.scan(level, this, pos -> this.unreachable(level, pos)), taken);
+						long now = level.getGameTime();
+						next = StokerWork.store(StokerWork.scan(level, this, pos -> this.unreachable.skipped(pos, now)), taken);
 						replan = next == null;
 					}
 				}
@@ -357,10 +465,10 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 				StokerWork.Furnace furnace = this.furnaceAt(level, task.pos());
 				if (furnace != null && !held.isEmpty()) {
 					int before = held.getCount();
-					boolean fits = task.step() == Step.LOAD ? StokerCooking.cooksIn(level, furnace.type(), held) : StokerCooking.fuel(level, held);
+					boolean fits = task.transfer() == Transfer.LOAD ? StokerCooking.cooksIn(level, furnace.type(), held) : StokerCooking.fuel(level, held);
 					ItemStack left = fits ? StokerWork.putInto(furnace.entity(), task.slot(), held) : held;
 					if (left.getCount() < before) {
-						if (task.step() == Step.LOAD) {
+						if (task.transfer() == Transfer.LOAD) {
 							this.lastInput = held.getItem();
 						}
 						this.loads++;
@@ -389,6 +497,11 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 		if (replan) {
 			this.planWork(level);
 		}
+		if (this.task != null) {
+			this.mind.go(State.GOING, "trip: " + this.task.transfer());
+		} else {
+			this.mind.go(State.IDLE, "done");
+		}
 	}
 
 	/** Its home moves to the furnace it just worked, unless leashed. */
@@ -403,6 +516,19 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 		if (!stack.isEmpty()) {
 			this.setGuaranteedDrop(EquipmentSlot.MAINHAND);
 		}
+	}
+
+	// --- Being hit ---
+
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		boolean hurt = super.hurtServer(level, source, amount);
+		if (hurt && this.isAlive() && source.is(DamageTypeTags.PANIC_CAUSES)) {
+			this.dropTrip();
+			this.startledBy = source.getEntity();
+			this.mind.go(State.STARTLED, "hit");
+		}
+		return hurt;
 	}
 
 	// --- Containers ---
@@ -447,7 +573,24 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 
 	// --- Goals ---
 
-	/** Trips between its chests and furnaces, planned when it's free and its look cooldown is up. */
+	/** Startled, after its beat: vanilla's panic run. */
+	private class StartledGoal extends PanicGoal {
+		StartledGoal() {
+			super(StokerGolem.this, WorldTweaksTuning.GOLEM_PANIC_SPEED);
+		}
+
+		@Override
+		public boolean canUse() {
+			return StokerGolem.this.mind.is(State.STARTLED) && !StokerGolem.this.mind.settling() && super.canUse();
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return StokerGolem.this.mind.is(State.STARTLED) && super.canContinueToUse();
+		}
+	}
+
+	/** Holds the body for the mind during a trip (walking, working, giving up), so strolling doesn't pull it away. */
 	private class StokeGoal extends Goal {
 		StokeGoal() {
 			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
@@ -455,37 +598,8 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 
 		@Override
 		public boolean canUse() {
-			StokerGolem golem = StokerGolem.this;
-			if (!(golem.level() instanceof ServerLevel level) || golem.isLeashed() || golem.isPassenger()) {
-				return false;
-			}
-			if (golem.task != null) {
-				return true;
-			}
-			return level.getGameTime() >= golem.nextLook && golem.planWork(level);
-		}
-
-		@Override
-		public boolean canContinueToUse() {
-			return StokerGolem.this.task != null && !StokerGolem.this.isLeashed();
-		}
-
-		@Override
-		public void tick() {
-			if (StokerGolem.this.level() instanceof ServerLevel level) {
-				StokerGolem.this.tickTask(level);
-			}
-		}
-
-		@Override
-		public void stop() {
-			StokerGolem.this.endWork();
-			StokerGolem.this.getNavigation().stop();
-		}
-
-		@Override
-		public boolean requiresUpdateEveryTick() {
-			return true;
+			State state = StokerGolem.this.mind.state();
+			return state == State.GOING || state == State.WORKING || state == State.GIVING_UP;
 		}
 	}
 }

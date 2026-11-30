@@ -12,7 +12,11 @@
 			"io.github.bubba8587.bubbas_world_tweaks.test.VentRhythmGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.ParasiticGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.DeepseaFortressGameTest",
-			"io.github.bubba8587.bubbas_world_tweaks.test.ScuttlerRouteGameTest"
+			"io.github.bubba8587.bubbas_world_tweaks.test.ScuttlerRouteGameTest",
+			"io.github.bubba8587.bubbas_world_tweaks.test.GolemActionGameTest"
+		],
+		"bubba-report-gametest": [
+			"io.github.bubba8587.bubbas_world_tweaks.test.WorldTweaksReports"
 		],
 		"fabric-client-gametest": [
 			"io.github.bubba8587.bubbas_world_tweaks.test.BubbasWorldTweaksClientGameTest",

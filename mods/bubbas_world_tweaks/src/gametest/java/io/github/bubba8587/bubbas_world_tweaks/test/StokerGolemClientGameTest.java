@@ -164,7 +164,7 @@ public class StokerGolemClientGameTest implements FabricClientGameTest {
 			golem.setWorkRange(8);
 			golem.setNoAi(false);
 		});
-		freezeWhen(context, server, g -> g.task() != null && g.task().step() == StokerWork.Step.LOAD && !g.getMainHandItem().isEmpty()
+		freezeWhen(context, server, g -> g.task() != null && g.task().transfer() == StokerWork.Transfer.LOAD && !g.getMainHandItem().isEmpty()
 				&& g.getX() > x + 0.5);
 		shotAt(context, x + 0.5, y, z - 2.0, 0.0F, 1.6, 15.0F, "stoker-walking-carrying");
 		server.runOnServer(s -> s.tickRateManager().setFrozen(false));

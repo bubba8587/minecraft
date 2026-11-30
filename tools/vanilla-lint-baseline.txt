@@ -45,7 +45,6 @@
 2 block-scan mods/bubbas_world_tweaks/src/main/java/io/github/bubba8587/bubbas_world_tweaks/fortress/ConduitShrine.java
 1 random-spot mods/bubbas_world_tweaks/src/main/java/io/github/bubba8587/bubbas_world_tweaks/fortress/DeepseaFortressStructure.java
 1 block-scan mods/bubbas_world_tweaks/src/main/java/io/github/bubba8587/bubbas_world_tweaks/fortress/SandPiles.java
-1 phases mods/bubbas_world_tweaks/src/main/java/io/github/bubba8587/bubbas_world_tweaks/golem/stoker/StokerWork.java
 1 player-filter mods/bubbas_world_tweaks/src/main/java/io/github/bubba8587/bubbas_world_tweaks/lava/LavaGeysers.java
 1 instant-turn mods/bubbas_world_tweaks/src/main/java/io/github/bubba8587/bubbas_world_tweaks/mixin/CarvedPumpkinScuttlerGolemMixin.java
 1 player-filter mods/bubbas_world_tweaks/src/main/java/io/github/bubba8587/bubbas_world_tweaks/parasitic/Parasitic.java

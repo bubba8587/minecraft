@@ -37,19 +37,19 @@ public final class StokerWork {
 	private StokerWork() {
 	}
 
-	/** What it does at the end of a trip. */
-	public enum Step {
+	/** The item move at the end of a trip. */
+	public enum Transfer {
 		TAKE_INPUT(false), TAKE_FUEL(false), TAKE_OUTPUT(true), LOAD(true), FUEL(true), STORE(false);
 
 		public final boolean atFurnace;
 
-		Step(boolean atFurnace) {
+		Transfer(boolean atFurnace) {
 			this.atFurnace = atFurnace;
 		}
 	}
 
-	/** One trip: go to {@code pos}, do {@code step} with {@code item} (up to {@code count}, from {@code slot}), then go on to {@code then}. */
-	public record Task(Step step, BlockPos pos, int slot, Item item, int count, @Nullable BlockPos then) {
+	/** One trip: go to {@code pos}, do {@code transfer} with {@code item} (up to {@code count}, from {@code slot}), then go on to {@code then}. */
+	public record Task(Transfer transfer, BlockPos pos, int slot, Item item, int count, @Nullable BlockPos then) {
 	}
 
 	public record Chest(BlockPos pos, Container container) {
@@ -148,12 +148,12 @@ public final class StokerWork {
 		if (StokerCooking.input(level, held)) {
 			Furnace furnace = furnaceFor(level, site, held);
 			if (furnace != null) {
-				return new Task(Step.LOAD, furnace.pos, SLOT_INPUT, held.getItem(), held.getCount(), null);
+				return new Task(Transfer.LOAD, furnace.pos, SLOT_INPUT, held.getItem(), held.getCount(), null);
 			}
 		} else if (StokerCooking.fuel(level, held)) {
 			for (Furnace furnace : site.furnaces) {
 				if (fuelDeficit(level, furnace) > 0 && fuelFits(furnace, held)) {
-					return new Task(Step.FUEL, furnace.pos, SLOT_FUEL, held.getItem(), held.getCount(), null);
+					return new Task(Transfer.FUEL, furnace.pos, SLOT_FUEL, held.getItem(), held.getCount(), null);
 				}
 			}
 		}
@@ -163,7 +163,7 @@ public final class StokerWork {
 	/** Output into a chest: one already holding that item with room, else one with an empty slot. */
 	public static @Nullable Task store(Site site, ItemStack held) {
 		Chest chest = chestFor(site, held);
-		return chest == null ? null : new Task(Step.STORE, chest.pos, -1, held.getItem(), held.getCount(), null);
+		return chest == null ? null : new Task(Transfer.STORE, chest.pos, -1, held.getItem(), held.getCount(), null);
 	}
 
 	private static @Nullable Task emptyFurnace(Site site) {
@@ -173,11 +173,11 @@ public final class StokerWork {
 			boolean done = f.getItem(SLOT_INPUT).isEmpty() || out.getCount() >= WorldTweaksTuning.STOKER_OUTPUT_BATCH
 					|| out.getCount() >= f.getMaxStackSize(out);
 			if (!out.isEmpty() && done && chestFor(site, out) != null) {
-				return new Task(Step.TAKE_OUTPUT, furnace.pos, SLOT_RESULT, out.getItem(), out.getCount(), null);
+				return new Task(Transfer.TAKE_OUTPUT, furnace.pos, SLOT_RESULT, out.getItem(), out.getCount(), null);
 			}
 			ItemStack left = f.getItem(SLOT_FUEL);
 			if (!left.isEmpty() && !left.has(DataComponents.COOKING_FUEL) && chestFor(site, left) != null) {
-				return new Task(Step.TAKE_OUTPUT, furnace.pos, SLOT_FUEL, left.getItem(), left.getCount(), null);
+				return new Task(Transfer.TAKE_OUTPUT, furnace.pos, SLOT_FUEL, left.getItem(), left.getCount(), null);
 			}
 		}
 		return null;
@@ -188,7 +188,7 @@ public final class StokerWork {
 		for (Furnace furnace : site.furnaces) {
 			ItemStack out = furnace.entity.getItem(SLOT_RESULT);
 			if (!out.isEmpty() && chestFor(site, out) != null) {
-				return new Task(Step.TAKE_OUTPUT, furnace.pos, SLOT_RESULT, out.getItem(), out.getCount(), null);
+				return new Task(Transfer.TAKE_OUTPUT, furnace.pos, SLOT_RESULT, out.getItem(), out.getCount(), null);
 			}
 		}
 		return null;
@@ -214,7 +214,7 @@ public final class StokerWork {
 					int count = Math.min(Math.min((deficit + burn - 1) / burn, stack.getCount()),
 							Math.min(WorldTweaksTuning.STOKER_CARRY, room(furnace.entity, SLOT_FUEL, stack)));
 					if (count > 0) {
-						return new Task(Step.TAKE_FUEL, chest.pos, slot, stack.getItem(), count, furnace.pos);
+						return new Task(Transfer.TAKE_FUEL, chest.pos, slot, stack.getItem(), count, furnace.pos);
 					}
 				}
 			}
@@ -236,7 +236,7 @@ public final class StokerWork {
 					continue;
 				}
 				int count = Math.min(Math.min(stack.getCount(), WorldTweaksTuning.STOKER_CARRY), room(furnace.entity, SLOT_INPUT, stack));
-				Task task = new Task(Step.TAKE_INPUT, chest.pos, slot, stack.getItem(), count, furnace.pos);
+				Task task = new Task(Transfer.TAKE_INPUT, chest.pos, slot, stack.getItem(), count, furnace.pos);
 				if (last == null || !stack.is(last)) {
 					return task;
 				}

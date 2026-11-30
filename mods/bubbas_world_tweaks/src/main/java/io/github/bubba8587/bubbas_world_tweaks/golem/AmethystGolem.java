@@ -5,6 +5,8 @@ import java.util.EnumSet;
 import java.util.function.BiConsumer;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import io.github.bubba8587.bubbas_world_tweaks.shared.ai.Attempts;
+import io.github.bubba8587.bubbas_world_tweaks.shared.ai.Phases;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.core.BlockPos;
@@ -17,8 +19,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -27,6 +31,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
@@ -45,6 +50,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -52,6 +58,9 @@ import org.jspecify.annotations.Nullable;
 
 /** The Amethyst Golem: records note blocks, sings them in amethyst on its jukebox, dances to discs, chimes to vibrations. */
 public class AmethystGolem extends AbstractGolem implements VibrationSystem {
+	/** Where it is and what holds it (specs/world-tweaks/amethyst-golem.md "Mind"); recording and dancing are its LISTENING. */
+	public enum State { IDLE, GOING, ON_JUKEBOX, LISTENING, STARTLED, HELD }
+
 	private static final EntityDataAccessor<Boolean> DATA_DANCING = SynchedEntityData.defineId(AmethystGolem.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_SINGING = SynchedEntityData.defineId(AmethystGolem.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_RECORDING = SynchedEntityData.defineId(AmethystGolem.class, EntityDataSerializers.BOOLEAN);
@@ -83,6 +92,18 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 	private int chimeTicks;
 	private int chimes;
 
+	private final Phases<State> mind = Phases.of("amethyst_golem", State.class)
+			.openEnded(State.IDLE, "no jukebox to stand on: strolls")
+			.limit(State.GOING, WorldTweaksTuning.GOLEM_WALK_TICKS, State.IDLE)
+			.openEnded(State.ON_JUKEBOX, "stands on its jukebox and sings, or waits for the beat")
+			.openEnded(State.LISTENING, "records until clicked again (stops itself at the cap), or dances while a disc nearby plays (checked every second)")
+			.limit(State.STARTLED, WorldTweaksTuning.GOLEM_STARTLED_TICKS, State.IDLE)
+			.openEnded(State.HELD, "on a lead or riding: a player is moving it")
+			.beat(State.STARTLED, WorldTweaksTuning.GOLEM_STARTLE_BEAT_TICKS)
+			.start(State.IDLE);
+	private final Attempts<BlockPos> jukeboxWalks = new Attempts<>(WorldTweaksTuning.GOLEM_PATH_TRIES, WorldTweaksTuning.GOLEM_UNREACHABLE_TICKS);
+	private @Nullable Entity startledBy;
+
 	private int notesSung;
 	private int note = 12;
 	private int prevNote = 12;
@@ -99,6 +120,9 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 
 	public AmethystGolem(EntityType<? extends AmethystGolem> type, Level level) {
 		super(type, level);
+		if (!level.isClientSide()) {
+			this.mind.track(this);
+		}
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -117,8 +141,9 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
-		this.goalSelector.addGoal(1, new HoldStillGoal());
-		this.goalSelector.addGoal(2, new StandOnJukeboxGoal());
+		this.goalSelector.addGoal(1, new StartledGoal());
+		this.goalSelector.addGoal(2, new HoldStillGoal());
+		this.goalSelector.addGoal(3, new StandOnJukeboxGoal());
 		this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0));
 		this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
 		this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -141,6 +166,10 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 	/** Has a song and stands on its jukebox, but is between songs, waiting for the next beat. */
 	public boolean isWaiting() {
 		return this.entityData.get(DATA_WAITING);
+	}
+
+	public State state() {
+		return this.mind.state();
 	}
 
 	public GolemSong song() {
@@ -210,7 +239,107 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 			}
 			this.entityData.set(DATA_SINGING, this.songStart >= 0 || this.chimeTicks > 0);
 			this.entityData.set(DATA_WAITING, this.songStart < 0 && this.canSing());
+			this.tickMind(level);
 		}
+	}
+
+	// --- Mind ---
+
+	private boolean held() {
+		return this.isLeashed() || this.isPassenger();
+	}
+
+	private void tickMind(ServerLevel level) {
+		State before = this.mind.state();
+		this.mind.tick();
+		if (before == State.GOING && !this.mind.is(before) && this.jukebox != null && this.jukeboxWalks.fail(this.jukebox, level.getGameTime())) {
+			this.letGoOfJukebox(level);
+		}
+		State state = this.mind.state();
+		if (this.held() && state != State.HELD && state != State.STARTLED) {
+			this.getNavigation().stop();
+			this.mind.go(State.HELD, this.isLeashed() ? "leashed" : "riding");
+			return;
+		}
+		switch (state) {
+			case HELD -> {
+				if (!this.held()) {
+					this.mind.go(State.IDLE, "let go");
+				}
+			}
+			case STARTLED -> {
+				if (this.mind.settling()) {
+					this.getNavigation().stop();
+					if (this.startledBy != null && this.startledBy.isAlive()) {
+						this.getLookControl().setLookAt(this.startledBy, 30.0F, 30.0F);
+					}
+				}
+			}
+			default -> this.tickPlace(level, state);
+		}
+	}
+
+	/** Listening holds it still; otherwise it walks to its jukebox and stays on top, letting go of one it can't reach. */
+	private void tickPlace(ServerLevel level, State state) {
+		if (this.isRecording() || this.isDancing()) {
+			if (state != State.LISTENING) {
+				this.getNavigation().stop();
+				this.mind.go(State.LISTENING, this.isRecording() ? "recording" : "dancing");
+			}
+			return;
+		}
+		if (this.jukebox == null) {
+			this.mind.go(State.IDLE, state == State.LISTENING ? "done listening" : "no jukebox");
+			return;
+		}
+		if (level.isLoaded(this.jukebox) && !level.getBlockState(this.jukebox).is(Blocks.JUKEBOX)) {
+			this.letGoOfJukebox(level);
+			this.mind.go(State.IDLE, "jukebox gone");
+			return;
+		}
+		if (this.onJukebox()) {
+			if (state != State.ON_JUKEBOX) {
+				this.getNavigation().stop();
+				this.jukeboxWalks.succeed();
+				this.mind.go(State.ON_JUKEBOX, "on its jukebox");
+			}
+			return;
+		}
+		if (state != State.GOING) {
+			this.mind.go(State.GOING, state == State.ON_JUKEBOX ? "pushed off its jukebox" : "to its jukebox");
+		}
+		if (this.mind.ticksIn() % 20 != 0) {
+			return;
+		}
+		BlockPos top = this.jukebox.above();
+		Path path = this.getNavigation().createPath(top, 0);
+		if ((path == null || !path.canReach()) && this.jukeboxWalks.fail(this.jukebox, level.getGameTime())) {
+			this.letGoOfJukebox(level);
+			this.mind.go(State.IDLE, "can't reach its jukebox");
+			return;
+		}
+		if (path != null) {
+			this.getNavigation().moveTo(path, 1.0);
+		}
+	}
+
+	private void letGoOfJukebox(ServerLevel level) {
+		this.getNavigation().stop();
+		if (this.jukebox != null && level.getPoiManager().exists(this.jukebox, AmethystGolems::isJukeboxPoi)) {
+			level.getPoiManager().release(this.jukebox);
+		}
+		this.jukebox = null;
+	}
+
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		boolean hurt = super.hurtServer(level, source, amount);
+		if (hurt && this.isAlive() && source.is(DamageTypeTags.PANIC_CAUSES)) {
+			this.startledBy = source.getEntity();
+			this.getNavigation().stop();
+			this.mind.go(State.STARTLED, "hit");
+		}
+		return hurt;
 	}
 
 	private static float approach(float value, boolean on) {
@@ -448,7 +577,9 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 		PoiManager poi = level.getPoiManager();
 		BlockPos here = this.blockPosition();
 		int r = WorldTweaksTuning.GOLEM_JUKEBOX_RADIUS;
-		BlockPos nearest = poi.findClosest(AmethystGolems::isJukeboxPoi, here, r, PoiManager.Occupancy.HAS_SPACE).orElse(null);
+		long now = level.getGameTime();
+		BlockPos nearest = poi.findClosest(AmethystGolems::isJukeboxPoi, pos -> !this.jukeboxWalks.skipped(pos, now), here, r,
+				PoiManager.Occupancy.HAS_SPACE).orElse(null);
 		if (nearest == null) {
 			return false;
 		}
@@ -581,6 +712,23 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 
 	// --- Goals ---
 
+	/** Startled, after its beat: vanilla's panic run. */
+	private class StartledGoal extends PanicGoal {
+		StartledGoal() {
+			super(AmethystGolem.this, WorldTweaksTuning.GOLEM_PANIC_SPEED);
+		}
+
+		@Override
+		public boolean canUse() {
+			return AmethystGolem.this.mind.is(State.STARTLED) && !AmethystGolem.this.mind.settling() && super.canUse();
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return AmethystGolem.this.mind.is(State.STARTLED) && super.canContinueToUse();
+		}
+	}
+
 	/** Stands still while listening or dancing. */
 	private class HoldStillGoal extends Goal {
 		HoldStillGoal() {
@@ -589,7 +737,7 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 
 		@Override
 		public boolean canUse() {
-			return AmethystGolem.this.isRecording() || AmethystGolem.this.isDancing();
+			return AmethystGolem.this.mind.is(State.LISTENING);
 		}
 
 		@Override
@@ -598,40 +746,16 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 		}
 	}
 
-	/** Goes to its jukebox and stays on top. */
+	/** Holds the body for the mind while it walks to its jukebox or stands on it, so strolling doesn't pull it off. */
 	private class StandOnJukeboxGoal extends Goal {
-		private int repath;
-
 		StandOnJukeboxGoal() {
 			this.setFlags(EnumSet.of(Goal.Flag.MOVE));
 		}
 
 		@Override
 		public boolean canUse() {
-			return AmethystGolem.this.jukebox != null;
-		}
-
-		@Override
-		public void start() {
-			this.repath = 0;
-		}
-
-		@Override
-		public void tick() {
-			AmethystGolem golem = AmethystGolem.this;
-			if (golem.jukebox == null || golem.onJukebox()) {
-				return;
-			}
-			if (--this.repath <= 0) {
-				this.repath = 20;
-				BlockPos top = golem.jukebox.above();
-				golem.getNavigation().moveTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, 1.0);
-			}
-		}
-
-		@Override
-		public boolean requiresUpdateEveryTick() {
-			return false;
+			State state = AmethystGolem.this.mind.state();
+			return state == State.GOING || state == State.ON_JUKEBOX;
 		}
 	}
 
