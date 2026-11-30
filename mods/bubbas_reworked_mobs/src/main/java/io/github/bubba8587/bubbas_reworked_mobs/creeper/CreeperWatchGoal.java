@@ -126,7 +126,9 @@ public final class CreeperWatchGoal extends Goal {
 		if (plan == Plan.FLEE && (mind.spot == null || !mind.spotReached)) {
 			mind.chased(target, creeper.level().getGameTime());
 		}
-		if (ticks % (CreeperTuning.APPROACH_WINDOW / 2) == 0) {
+		if (mind.takeShot() == target && plan != Plan.LEAVE) {
+			flee(mind, distance);
+		} else if (ticks % (CreeperTuning.APPROACH_WINDOW / 2) == 0) {
 			noticeApproach(mind, target, distance);
 		}
 
@@ -256,14 +258,19 @@ public final class CreeperWatchGoal extends Goal {
 		}
 		boolean running = plan == Plan.FLEE && (mind.spot == null || !mind.spotReached);
 		if (seen && closing >= CreeperTuning.FLEE_CLOSING && distance < CreeperTuning.FLEE_NOTICE_RANGE && !running) {
-			plan = Plan.FLEE;
-			mind.noticedApproach(creeper.level().getGameTime());
-			fleeFrom = distance;
-			previous = null;
-			mind.spot = null;
-			nextSearch = ticks;
-			failedSearches = 0;
+			flee(mind, distance);
 		}
+	}
+
+	/** Runs to farther cover (walked at, or shot). */
+	private void flee(CreeperMind mind, double distance) {
+		plan = Plan.FLEE;
+		mind.noticedApproach(creeper.level().getGameTime());
+		fleeFrom = distance;
+		previous = null;
+		mind.spot = null;
+		nextSearch = ticks;
+		failedSearches = 0;
 	}
 
 	/** Line of sight from its eyes to the target's eyes or middle; glass, panes and bars don't block it. */

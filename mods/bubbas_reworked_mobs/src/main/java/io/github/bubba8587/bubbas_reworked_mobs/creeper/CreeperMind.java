@@ -29,6 +29,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class CreeperMind {
 	private float meter;
+	/** Who shot it last, until the watch goal sends it running. */
+	private @Nullable LivingEntity shotBy;
 	/** Game time it was last running from a player. */
 	private long chasedAt = Long.MIN_VALUE / 2;
 	private boolean fusing;
@@ -153,15 +155,23 @@ public final class CreeperMind {
 		}
 	}
 
-	/** Something with an attacker behind it hurt the creeper. */
-	public void attacked(@Nullable Entity attacker, long gameTime) {
+	/** Something with an attacker behind it hurt the creeper; {@code shot}: by a projectile, which sends it running. */
+	public void attacked(@Nullable Entity attacker, long gameTime, boolean shot) {
 		if (fusing) {
 			hitDuringFuse = true;
 		}
 		startle(CreeperTuning.ATTACK_POINTS, attacker);
 		if (attacker instanceof LivingEntity living && watchable(living)) {
 			watch(living, gameTime);
+			shotBy = shot && !fusing ? living : null;
 		}
+	}
+
+	/** The shooter it should run from, once; null if it wasn't shot since the last call. */
+	@Nullable LivingEntity takeShot() {
+		LivingEntity by = shotBy;
+		shotBy = null;
+		return by;
 	}
 
 	/** Running from {@code by} this tick: the meter climbs toward CHASE_CAP and doesn't drain. */

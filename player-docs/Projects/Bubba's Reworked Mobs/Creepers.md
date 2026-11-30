@@ -67,6 +67,7 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
   - being chased: walking at it sends it running, and running from you makes it jumpy (never enough to set it off on its own, but chase it and land one hit, and it hisses);
   - anything moving faster than a walk within about 6 blocks: sprinting, riding, gliding, running or panicking mobs and animals, being knocked back toward it;
   - projectiles flying close past it, even when they miss.
+- Shooting a creeper sends it running for farther cover, like walking at it does, so it gets jumpy; a second hit soon after can set it off.
 - Falls, fire and cactus do not startle it.
 - Walking calmly near a creeper is safe, as long as you don't walk at it. Sneaking up on it keeps it calm.
 

@@ -405,6 +405,38 @@ public class CreeperGameTest {
 		});
 	}
 
+	/** Shot by a player standing still, it runs to a peek spot farther away, the same flee as being walked at, and doesn't hiss. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_shot", structure = FIELD, maxTicks = 400)
+	public void runsToFartherCoverWhenShot(GameTestHelper helper) {
+		nearAndFarCover(helper);
+		Creeper creeper = creeper(helper, 10.5, 8.0, true);
+		creeper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100.0);
+		creeper.setHealth(100.0F);
+		ServerPlayer player = TestPlayers.survivalAt(helper, 1.5, 8.5, -90.0F);
+		CreeperMind mind = mind(creeper);
+		helper.runAtTickTime(2, () -> mind.watch(player, helper.getLevel().getGameTime()));
+		boolean[] shot = {false};
+		double[] shotFrom = {0.0};
+		helper.onEachTick(() -> {
+			CoverFinder.PeekSpot spot = mind.spot();
+			if (!shot[0]) {
+				if (spot != null && mind.spotReached() && spotDistance(spot, player) < 11.0) {
+					shot[0] = true;
+					shotFrom[0] = Math.sqrt(creeper.distanceToSqr(player));
+					var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(helper.getLevel(), player, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
+					creeper.hurtServer(helper.getLevel(), helper.getLevel().damageSources().arrow(arrow, player), 1.0F);
+				}
+				return;
+			}
+			helper.assertTrue(!mind.isFusing(), "one arrow shouldn't set it off, meter " + mind.meter());
+			if (mind.lastNoticedApproach() >= 0 && spot != null && mind.spotReached() && spotDistance(spot, player) > shotFrom[0] + CreeperTuning.FLEE_MIN_GAIN - 0.5) {
+				creeper.discard();
+				TestPlayers.remove(helper, player);
+				helper.succeed();
+			}
+		});
+	}
+
 	/** A player walking toward it (not sneaking) sends it running to a peek spot farther away. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_flee", structure = FIELD, maxTicks = 400)
 	public void runsToFartherCoverWhenApproached(GameTestHelper helper) {

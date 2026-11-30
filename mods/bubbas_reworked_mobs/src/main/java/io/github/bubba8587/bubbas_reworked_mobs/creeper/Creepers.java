@@ -25,7 +25,8 @@ public final class Creepers {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseTaken, taken, blocked) -> {
 			if (entity instanceof Creeper creeper && source.getEntity() != null && CreeperMind.active(creeper)) {
 				if (!((CreeperAccess) creeper).brm$isVanilla()) {
-					CreeperAccess.mind(creeper).attacked(source.getEntity(), creeper.level().getGameTime());
+					CreeperAccess.mind(creeper).attacked(source.getEntity(), creeper.level().getGameTime(),
+							source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile);
 				}
 			}
 		});
