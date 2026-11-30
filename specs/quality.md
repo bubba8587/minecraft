@@ -178,6 +178,8 @@ Open, oldest first. Each was seen to fail and then pass on a rerun. Since 2026-1
 - Totems & Artifacts: `CryptWardsGameTest.cryptStatuesStandInEveryWing` ("PAUPER: the statues split the crypt floor into 2 walkable areas", with `-PwithMobs`, in builders' worktrees; passed 3 of 3 alone on 2026-11-30 with shared isolation).
 - Reworked Mobs: `CampsGameTest.stablesHoldTetheredMounts` (tether post check, 1 in 4) and `CampsGameTest.zombieCanClimbOutOfTheRoom` (1 fault in 138 walks, 1 in 15 runs: a leader-sized husk-camp path ending at the first step). 2026-11-29.
 
+- Reworked Mobs, full `-PmilestoneTests` suite: one to three different tests fail in most runs and pass alone (3 of 3 each tried). Seen on `origin/develop` at 254b2084 (2 of 3 runs) and after merging the audit commits (4 of 4 runs): `GiantSpiderGameTest.spinningStopsAtTheAreaCap` ("one under the cap, it should spin"), `CairnTradeGameTest.hittingTheStaringEndermanCallsTheTradeOff` ("still staring after a hit", TRADE for 0 ticks), `CampsGameTest.campMobsChaseIntoTheSun` ("the shelter's light should settle"), `CreeperGameTest.afterRunningOffInTheOpenItPauses` (11.4 blocks). Only seen after the merge, not ruled out as caused by it: `NobleFineryGameTest.nobleDeadWearGemsOnlyWithInfusedGems` (9 of 12 in full armor, twice; the audit's crypt loot seed change draws from the same random) and `EndermanGameTest.siteSpawnsBuildersUpToItsCap` (3 of 20 builders, once). Looks like tests sharing state when run side by side. 2026-11-30.
+
 ## Shared name check (B20)
 
 - **Shared core test `NamesGameTest`** (`gradle/shared-gametest/java/io/github/bubba8587/shared/test/NamesGameTest.java`).
