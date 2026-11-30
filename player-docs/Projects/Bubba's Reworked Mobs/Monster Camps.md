@@ -84,16 +84,16 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
 
 ## Loot
 
-A camp has a chest by the fire, one in every underground room, and sometimes a tower or skull chest. From least to most valuable:
+A camp has a chest by the fire and one in every underground room, and sometimes a tower or skull chest. Each room down holds better loot than the one above, and the leader's hall at the bottom always holds a hoard. Camps with three floors have the best hoards. Nothing is certain: any chest can come up short.
 
 | Chest | Where | Holds |
 |---|---|---|
-| Fire chest | By the campfire, in every camp | Bones, arrows, rotten flesh, string, leather, bread, a little iron and gold, an emerald, gunpowder; sometimes an enchanted iron sword, axe or bow, chain armor, a saddle, a name tag, an enchanted book or a golden apple |
-| Top room chest | In the top underground room, in every camp | Bones, arrows, coal, nuggets, string, candles; often an ingot, emeralds, golden carrots, and sometimes an enchanted book, an enchanted iron sword or bow, or a golden apple |
-| Hall chest | In the second floor's room, in every camp | Bones, arrows, coal, nuggets, string, candles, some iron and gold; often an ingot, emeralds or golden carrots, and sometimes an enchanted book, sword or bow, a golden apple or a name tag |
+| Fire chest | By the campfire, in every camp | Supplies: bones, arrows, rotten flesh, string, leather, bread, gunpowder, coal, nuggets, and often an iron or gold ingot or an emerald |
+| Top room chest | In the top underground room | Bones, arrows, nuggets, coal, candles; often iron or gold ingots, emeralds or golden carrots; sometimes an enchanted book, sword or bow, a saddle, a name tag or chainmail |
+| Middle room chest | On the middle floor of three-floor camps | Fewer bones and more ingots, emeralds and golden carrots; enchanted gear and books more often, including iron armor; rarely a golden apple |
+| Leader's hoard | In the leader's hall at the bottom of every camp | Gold, iron, emeralds, golden carrots; good odds of enchanted iron gear or a book; sometimes a golden apple or (rarely) a diamond. A three-floor camp's hoard is bigger and better. |
 | Tower chest | On the sealed ground floor of a winding tower (some large camps) | Many arrows, tipped arrows (slowness, poison, weakness), string, feathers, flint, iron, gold, an emerald or two; usually a bow or crossbow (sometimes enchanted); sometimes a spyglass, golden carrots, an enchanted book or a name tag |
-| Hoard | In the leader's hall of three-floor camps (all large camps, half of medium ones) | Bones, gold, iron, emeralds, arrows, golden carrots; usually one enchanted iron weapon, armor piece or bow; sometimes an enchanted book, a golden apple, a name tag or (rarely) a diamond |
-| Skull chest | At the back inside a skull rock (some large camps) | Bones, arrows, gold, iron, emeralds, golden carrots; always one enchanted iron weapon, armor piece or bow; often an enchanted book or a golden apple, rarely one or two diamonds, and sometimes (about 1 in 12) a music disc: 13, cat, blocks, chirp, far, mall, mellohi, stal, strad, ward, 11, wait or Lava Chicken |
+| Skull chest | At the back inside a skull rock (some large camps) | Bones, arrows, gold, iron, emeralds, golden carrots; usually an enchanted iron weapon, armor piece or bow; often an enchanted book or a golden apple, rarely one or two diamonds, and sometimes (about 1 in 12) a music disc: 13, cat, blocks, chirp, far, mall, mellohi, stal, strad, ward, 11, wait or Lava Chicken |
 
 ## The roster
 

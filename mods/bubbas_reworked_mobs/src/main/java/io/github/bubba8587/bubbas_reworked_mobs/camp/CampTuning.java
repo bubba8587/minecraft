@@ -135,8 +135,6 @@ public final class CampTuning {
 	public static final int LAVA_SEAL = 2;
 	/** Caves, ravines and holes round the rooms and tunnels are sealed with a rock shell (false: only fluids, falling ground and spawners). */
 	public static final boolean SEAL_CAVES = true;
-	/** Every leader's hall holds the hoard chest (false: only a third floor does; two-floor camps' halls hold the hall tier). */
-	public static final boolean HOARD_IN_EVERY_HALL = false;
 
 	/**
 	 * Roster posts, leader not counted (it waits in the hall): surface, floor 1, floor 2, floor 3, by size and floors

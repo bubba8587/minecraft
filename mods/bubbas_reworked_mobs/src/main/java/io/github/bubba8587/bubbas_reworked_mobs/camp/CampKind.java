@@ -353,10 +353,10 @@ public enum CampKind {
 		return this == ZOMBIE || this == BOGGED;
 	}
 
-	/** A dungeon room's chest loot by its floor: 1 the room tier, 2 the hall tier, 3 the hoard ({@link CampTuning#HOARD_IN_EVERY_HALL}). */
+	/** A dungeon room's chest loot: the leader's hall a hoard (the full one three floors down, else the lesser), floor 1 the room tier, floor 2 the hall tier. */
 	public net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> floorLoot(int floor, boolean hall) {
-		if (floor >= 3 || floor >= 2 && hall && CampTuning.HOARD_IN_EVERY_HALL) {
-			return Camps.CAMP_HOARD_LOOT;
+		if (hall) {
+			return floor >= 3 ? Camps.CAMP_HOARD_LOOT : Camps.CAMP_HOARD_LESSER_LOOT;
 		}
 		return floor == 2 ? Camps.CAMP_HALL_LOOT : Camps.CAMP_ROOM_LOOT;
 	}

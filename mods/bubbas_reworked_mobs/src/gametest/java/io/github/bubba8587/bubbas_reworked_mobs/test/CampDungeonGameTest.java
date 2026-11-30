@@ -452,27 +452,41 @@ public class CampDungeonGameTest {
 		helper.succeed();
 	}
 
-	/** 1000 rolls each: the hoard gives a diamond 30-80 times (about 53) and a gear piece 820-900 (about 862); the hall never a diamond. */
+	/**
+	 * 1000 rolls each: the hoard (three-floor camps' hall) holds a diamond about 59 times and an enchanted gear piece
+	 * about 607; the lesser hoard (shallower camps' hall) about 38 and 450; room and hall chests never a diamond.
+	 * Nothing is guaranteed: every pool can come up empty.
+	 */
 	@GameTest(maxTicks = 5)
 	public void hoardOddsAsStated(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
-		LootTable hoard = level.getServer().reloadableRegistries().getLootTable(Camps.CAMP_HOARD_LOOT);
-		LootTable hall = level.getServer().reloadableRegistries().getLootTable(Camps.CAMP_HALL_LOOT);
-		int diamonds = 0;
-		int gear = 0;
-		int hallDiamonds = 0;
+		var tables = level.getServer().reloadableRegistries();
+		LootTable hoard = tables.getLootTable(Camps.CAMP_HOARD_LOOT);
+		LootTable lesser = tables.getLootTable(Camps.CAMP_HOARD_LESSER_LOOT);
+		LootTable hall = tables.getLootTable(Camps.CAMP_HALL_LOOT);
+		LootTable room = tables.getLootTable(Camps.CAMP_ROOM_LOOT);
 		Set<net.minecraft.world.item.Item> pieces = Set.of(Items.IRON_SWORD, Items.IRON_AXE, Items.BOW, Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS,
 				Items.IRON_BOOTS);
+		int[] diamonds = new int[2];
+		int[] gear = new int[2];
+		int shallowDiamonds = 0;
 		for (int i = 0; i < 1000; i++) {
-			var items = hoard.getRandomItems(params);
-			diamonds += items.stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
-			gear += items.stream().anyMatch(s -> pieces.contains(s.getItem()) && s.isEnchanted()) ? 1 : 0;
-			hallDiamonds += hall.getRandomItems(params).stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
+			LootTable[] both = {hoard, lesser};
+			for (int t = 0; t < 2; t++) {
+				var items = both[t].getRandomItems(params);
+				diamonds[t] += items.stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
+				gear[t] += items.stream().anyMatch(s -> pieces.contains(s.getItem()) && s.isEnchanted()) ? 1 : 0;
+			}
+			shallowDiamonds += hall.getRandomItems(params).stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
+			shallowDiamonds += room.getRandomItems(params).stream().anyMatch(s -> s.is(Items.DIAMOND)) ? 1 : 0;
 		}
-		helper.assertTrue(diamonds >= 30 && diamonds <= 80, diamonds + " hoards of 1000 with a diamond (about 53)");
-		helper.assertTrue(gear >= 820 && gear <= 900, gear + " hoards of 1000 with an enchanted gear piece (about 862)");
-		helper.assertTrue(hallDiamonds == 0, "a hall chest never holds a diamond: " + hallDiamonds);
+		helper.assertTrue(diamonds[0] >= 35 && diamonds[0] <= 85, diamonds[0] + " hoards of 1000 with a diamond (about 59)");
+		helper.assertTrue(gear[0] >= 560 && gear[0] <= 655, gear[0] + " hoards of 1000 with an enchanted gear piece (about 607)");
+		helper.assertTrue(diamonds[1] >= 18 && diamonds[1] <= 60, diamonds[1] + " lesser hoards of 1000 with a diamond (about 38)");
+		helper.assertTrue(gear[1] >= 405 && gear[1] <= 495, gear[1] + " lesser hoards of 1000 with an enchanted gear piece (about 450)");
+		helper.assertTrue(gear[0] > gear[1] && diamonds[0] > diamonds[1] - 10, "the full hoard beats the lesser one");
+		helper.assertTrue(shallowDiamonds == 0, "room and hall chests never hold a diamond: " + shallowDiamonds);
 		helper.succeed();
 	}
 

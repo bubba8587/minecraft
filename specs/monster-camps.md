@@ -178,13 +178,31 @@ The owner asked for guaranteed shade spots and one small-to-medium underground r
   - Undead mounts don't burn: the roof keeps the sky light under it below 15 (vanilla's burn rule). Led out into the sun, a zombie horse burns as vanilla's.
 - `CampSite.hasStable()` (saved as `stable`) tells patrols the camp can send riders; the stable's post is the last of `CampPiece.tetherPosts()` (saved as `pens`).
 
-## Chest tiers (owner, 2026-11-25; built 2026-11-25)
+## Chest tiers (owner, 2026-11-25; reworked 2026-11-29)
 
-Four chests, rising: **fire < lower room < tower < skull**. Don't overdo the top end (owner).
-- **Expected values per chest** (rolls x weight share x mean count): fire: arrows 3.75, bones 2.5, iron ingot 0.38, gold ingot 0.19, emerald 0.09, enchanted bow 0.09, enchanted iron sword 0.075, golden apple 0.009, no diamonds (was 0.05). Room: iron nuggets 1.6, gold nuggets 1.3, iron ingot 0.31, emerald 0.15, enchanted book 0.077, enchanted sword or bow 0.051 each, golden apple 0.013. Tower: arrows 12, tipped arrows 2.0, iron ingot 0.8, gold ingot 0.6, emerald 0.45, bow 0.3, enchanted bow 0.2, crossbow 0.2, enchanted crossbow 0.15, spyglass 0.25. Skull: gold nuggets 3.8, gold ingot 1.6, iron ingot 1.3, emerald 1.1, one enchanted piece (sure), enchanted book 0.40, golden apple 0.27, diamond 0.10, music disc 0.08. Winding towers are in 1 large camp in 4 (about 5 % of camps), skull rocks in 1 in 3 (about 7 %), so diamonds per average camp drop from about 0.05 to about 0.007.
+**Owner's rules (2026-11-29; playtest: "i didn't really feel like i saw a proper progression in the chests"):**
+1. Every chest going down beats the one above it, starting from the fire chest (free, no fight). Built as roughly doubling per step.
+2. The bottom room, the leader's hall, always holds a leader's hoard.
+3. Two-room camps have a worse overall curve than three-room ones: their hall holds the lesser hoard; the full hoard is only three floors down.
+4. Nothing guaranteed: vanilla-like weighted rolls with empty entries in every pool ("doesn't 'always' have x piece").
+5. Don't overdo the top end (2026-11-25); the skull chest stays the rare top.
+
+All camp chest tables but the tower and skull come from `tools/camp-loot.py` (one description: a filler pool plus a treasure pool whose rolls rise and whose empties fall with depth; `--write` writes them, plain runs score them). Scores: rough value in emerald-equivalents (iron ingot 0.5, gold 0.6, enchanted gear 2-3, book 3, golden apple 3, diamond 4) and special items (enchanted gear, books, saddles, name tags, chainmail, golden apples, diamonds, discs) per chest:
+
+| Chest (table) | Where | Value | Special items | Diamonds | Golden apples |
+|---|---|---|---|---|---|
+| Fire (`monster_camp`) | by the fire, every camp | 0.6 | 0 (supplies only: arrows, bread, leather, string, gunpowder, a 2-in-3 metal roll) | 0 | 0 |
+| Room (`camp_room`) | floor 1 when it isn't the hall | 1.7 | 0.40 (first enchanted book or gear, saddle, name tag, chainmail) | 0 | 0 |
+| Hall tier (`camp_hall`) | floor 2 of a three-floor camp | 3.4 | 0.81 (enchanted iron armor and axe join) | 0 | 0.035 |
+| Lesser hoard (`camp_hoard_lesser`) | the leader's hall of a one- or two-floor camp | 3.8 | 0.91 (gear enchanted at levels 5-10) | 0.036 | 0.072 |
+| Hoard (`camp_hoard`) | the leader's hall of a three-floor camp | 6.3 | 1.58 (levels 5-12) | 0.061 | 0.18 |
+| Tower (`camp_tower`) | winding tower, about 5 % of camps | (archer gear) | | 0 | 0 |
+| Skull (`camp_skull`) | skull rock, about 7 % of camps | 8.0 | 1.70 (its gear roll now comes up empty 5 times in about 32) | 0.10 | 0.27 |
+
+- So a three-floor camp's chests add up to about 12 and a two-floor camp's to about 6. Diamonds per average camp about 0.045 (three-floor camps about 37 % of camps).
+- `CampKind.floorLoot(floor, hall)`: the hall gets `camp_hoard` three floors down, else `camp_hoard_lesser`; other floors: 1 `camp_room`, 2 `camp_hall`. (`CampTuning.HOARD_IN_EVERY_HALL` is gone.)
 - Relic map shreds (Totems & Artifacts `RelicTuning`) go in the fire and room chests only, not tower or skull (owner: either is fine, left as is).
-- **Fire chest** (`chests/monster_camp`): 2-4 stacks (was 3-6) of bones, arrows, rotten flesh, string, leather, bread, iron and gold ingots, an emerald, gunpowder; plus one roll (nothing 60 of 107, about 56 %) of an enchanted iron sword, axe or bow, a chain helmet or chestplate, a saddle, a name tag, an enchanted book or a golden apple. No diamonds now.
-- **Lower room** (`chests/camp_room`): moved up a little to sit above the fire: its bonus roll is nothing 30 of 78 (was 50 of 86), emeralds 1-2, plus an enchanted iron sword or bow and a rare golden apple.
+- Single-room camps saved before the mini dungeons still use the fire and room tables.
 - **Tower chest** (`chests/camp_tower`, `CampPiece.windingChest()`): on the **winding tower's** sealed ground floor (a corner by the tower's seed, facing in), seen through the window slits; break in. Arrows, tipped arrows (slowness, poison, weakness), string, feathers, flint, iron, gold, emeralds, bread; a bow or crossbow 85 % (sometimes enchanted); a spyglass, golden carrots, an enchanted book or a name tag 58 %.
 - **Skull chest** (`chests/camp_skull`, `CampPiece.skullChest()`): at the back inside the skull rock (full and half-buried), on the furthest-back hollow floor cell beside the middle path, facing the mouth; not a shade spot. Bones, arrows, gold, iron, emeralds, golden carrots; always one iron weapon, armour piece or bow enchanted at levels 5-15; and 73 % an enchanted book (levels 5-15), a golden apple, or (1 in 15) one or two diamonds. No gems. Plus, in its own roll, **8 % a music disc** (owner, 2026-11-25), one of 13 at equal odds: 13, cat, blocks, chirp, far, mall, mellohi, stal, strad, ward, 11, wait and Lava Chicken (the creeper discs plus Lava Chicken). Pigstep, Otherside, Relic, Creator and Precipice stay rarer (cairn trades, vanilla's own places).
 
@@ -213,7 +231,7 @@ Owner playtest: camps were too easy to clear, especially by day: the whole roste
 - Roster totals are the designer's: 6 / 8 / 10.
 - The design's four open questions take the designer's defaults, each a single switch or constant in `CampTuning`:
   - caves are sealed (`SEAL_CAVES = true`);
-  - the hoard only in three-floor camps (`HOARD_IN_EVERY_HALL = false`);
+  - the hoard only in three-floor camps (superseded 2026-11-29: every leader's hall holds a hoard, the lesser one in shallower camps; Chest tiers);
   - totals 6 / 8 / 10 (`CampTuning.posts`);
   - medium camps 50/50 two or three floors (`MEDIUM_THIRD_FLOOR_CHANCE = 0.5`).
 
@@ -297,7 +315,7 @@ Owner playtest: camps were too easy to clear, especially by day: the whole roste
 | `Size.dungeonReach` | small 16, medium 19, large 21 |
 | `MEDIUM_THIRD_FLOOR_CHANCE` | 0.5 |
 | `DUNGEON_COVER`, `MIN_FLOOR_ABOVE_BOTTOM`, `LAVA_SEAL` | 3, 4, 2 |
-| `SEAL_CAVES`, `HOARD_IN_EVERY_HALL` | true, false |
+| `SEAL_CAVES` | true |
 | `posts` | as above |
 
 ### Builder's choices to review
