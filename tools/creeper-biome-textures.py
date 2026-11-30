@@ -55,6 +55,7 @@ SKINS = {
 	"red_sand": ("block/red_sand.png", None),
 	"snow": ("block/snow.png", None),
 	"stone": ("block/stone.png", None),
+	"deepslate": ("block/deepslate.png", None),
 	"mushroom_stem": ("block/mushroom_stem.png", None),
 	"dripstone": ("block/dripstone_block.png", None),
 	"sulfur": ("block/sulfur.png", None),

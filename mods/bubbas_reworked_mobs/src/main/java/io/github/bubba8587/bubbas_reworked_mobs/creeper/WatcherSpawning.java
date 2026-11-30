@@ -19,7 +19,9 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -27,8 +29,8 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 
 /**
- * Where creepers come from: vanilla's random natural creeper spawns are off, and each player
- * instead gets one "natural" watcher at night, spawned behind cover just outside their view at a watching distance,
+ * Where creepers come from: vanilla's random natural creeper spawns are off, and instead "natural" watchers spawn
+ * near players, spaced apart (at night; by day only where the sky doesn't reach), behind cover just outside their view at a watching distance,
  * so that turning round quickly you might catch one half behind a tree, looking at you. Spawners, structures,
  * commands and eggs are untouched. Both halves follow the game rule {@code bubbas_reworked_mobs:watcher_creepers}
  * (off: vanilla spawns come back, ours stop). Vanilla's spawn rules still apply to our spot: the biome must list
@@ -55,8 +57,7 @@ public final class WatcherSpawning {
 			return;
 		}
 		if (!level.getGameRules().get(ModGameRules.WATCHER_CREEPERS) || !level.getGameRules().get(GameRules.SPAWN_MOBS)
-				|| !level.getGameRules().get(GameRules.SPAWN_MONSTERS) || level.getDifficulty() == Difficulty.PEACEFUL
-				|| !level.isDarkOutside()) {
+				|| !level.getGameRules().get(GameRules.SPAWN_MONSTERS) || level.getDifficulty() == Difficulty.PEACEFUL) {
 			return;
 		}
 		for (ServerPlayer player : level.players()) {
@@ -126,9 +127,15 @@ public final class WatcherSpawning {
 		return null;
 	}
 
-	/** The highest cell in this column, from 4 above to 6 below {@code y}, where vanilla's rules let a creeper spawn. */
+	/** The highest cell in this column, from 4 above to 6 below {@code y}, where vanilla's rules let a creeper spawn (by day: only out from under the sky). */
 	private static @Nullable BlockPos spawnCell(ServerLevel level, int x, int y, int z, RandomSource random) {
+		boolean night = level.isDarkOutside();
 		return NaturalSpawns.highest(x, y, z, 4, 6,
-				pos -> CoverFinder.standable(level, pos) && NaturalSpawns.allowed(level, EntityTypes.CREEPER, pos, random));
+				pos -> CoverFinder.standable(level, pos) && (night || !underSky(level, pos)) && NaturalSpawns.allowed(level, EntityTypes.CREEPER, pos, random));
+	}
+
+	/** Open sky above this cell, leaves aside (nothing else that blocks motion, no fluid): where the day reaches it. */
+	public static boolean underSky(LevelReader level, BlockPos pos) {
+		return pos.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
 	}
 }

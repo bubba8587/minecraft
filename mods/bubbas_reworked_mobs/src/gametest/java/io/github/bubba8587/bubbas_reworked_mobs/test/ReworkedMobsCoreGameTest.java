@@ -49,7 +49,7 @@ public class ReworkedMobsCoreGameTest {
 		new CreeperGameTest().sprintingNearbyStartlesWalkingDoesNot(helper);
 	}
 
-	@GameTest(maxTicks = 20)
+	@GameTest(maxTicks = 20, skyAccess = true)
 	public void biomeCreepersKeepTheirSkins(GameTestHelper helper) {
 		new BiomeCreeperGameTest().birchAndDesertCreepersKeepTheirSkins(helper);
 	}

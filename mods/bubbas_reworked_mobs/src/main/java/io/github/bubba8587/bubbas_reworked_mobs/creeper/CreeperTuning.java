@@ -169,6 +169,8 @@ public final class CreeperTuning {
 	public static final double LEAVE_CHANCE_PER_UNSEEN_SECOND = 0.05;
 	/** Players farther than this don't count as seeing it (vanilla despawns anything past 128). */
 	public static final double LEAVE_SEEN_RANGE = 128.0;
+	/** A spot it couldn't walk to isn't picked again for this long. */
+	public static final int FAILED_SPOT_TICKS = 200;
 	/** Ticks between spot searches when it has none. */
 	public static final int SPOT_SEARCH_INTERVAL = 20;
 	/** Ticks between re-checks that its spot still half-hides it from the target (the target moves). */

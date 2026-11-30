@@ -5,6 +5,8 @@ import java.util.EnumSet;
 import java.util.List;
 
 import io.github.bubba8587.bubbas_reworked_mobs.sense.Gaze;
+import it.unimi.dsi.fastutil.longs.Long2LongMap;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -21,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The nervous watcher (specs/creepers.md): holds a spot half behind cover where it can see what it watches and
  * stares; peekaboo; creeps to closer cover while not looked at; runs to farther cover when the player comes at it;
- * backs behind cover from a sneaking player; by day a watcher heads out of sight to leave; with no cover at all it
+ * backs behind cover from a sneaking player; by day a watcher heads out of sight to leave; watching a player with no cover at all it
  * stacks its own pillar (mobGriefing on, {@link CreeperPillar}), else holds open ground. Replaces vanilla's MeleeAttackGoal slot (priority 4) for uncharged creepers; vanilla's strolling and
  * looking around run when it has nothing to watch.
  */
@@ -37,6 +39,8 @@ public final class CreeperWatchGoal extends Goal {
 	private int lastSeen;
 	private int lastLooked;
 	private int nextApproach;
+	/** Open ground: no walking back toward the target before this (the pause after a flee). */
+	private int returnAfter;
 	private int failedSearches;
 	private double fleeFrom;
 	private Plan plan = Plan.WATCH;
@@ -45,6 +49,8 @@ public final class CreeperWatchGoal extends Goal {
 	private @Nullable Vec3 targetNow;
 	private @Nullable LivingEntity spotFor;
 	private final CreeperPillar pillar;
+	/** Spots it couldn't walk to, by cell, with the game time they may be picked again. */
+	private final Long2LongMap failedSpots = new Long2LongOpenHashMap();
 
 	public CreeperWatchGoal(Creeper creeper) {
 		this.creeper = creeper;
@@ -73,6 +79,7 @@ public final class CreeperWatchGoal extends Goal {
 		lastSeen = 0;
 		lastLooked = 0;
 		nextApproach = CreeperTuning.APPROACH_INTERVAL;
+		returnAfter = 0;
 		failedSearches = 0;
 		plan = Plan.WATCH;
 		previous = null;
@@ -122,6 +129,8 @@ public final class CreeperWatchGoal extends Goal {
 		}
 		if (mind.leaving() && plan != Plan.LEAVE && plan != Plan.FLEE) {
 			startLeaving(mind, target);
+		} else if (!mind.leaving() && plan == Plan.LEAVE) {
+			plan = Plan.WATCH;
 		}
 		if (plan == Plan.FLEE && (mind.spot == null || !mind.spotReached)) {
 			mind.chased(target, creeper.level().getGameTime());
@@ -160,11 +169,14 @@ public final class CreeperWatchGoal extends Goal {
 				mind.setOpenGround(false);
 				return;
 			}
+			if (found != null) {
+				spotFailed(found);
+			}
 			failedSearches++;
 			if (plan == Plan.APPROACH) {
 				plan = Plan.WATCH;
 			}
-			if (plan == Plan.WATCH && failedSearches >= CreeperTuning.OPEN_GROUND_AFTER_FAILED_SEARCHES) {
+			if (plan == Plan.WATCH && failedSearches >= CreeperTuning.OPEN_GROUND_AFTER_FAILED_SEARCHES && target instanceof Player) {
 				if (pillar.tryStart(mind, target, distance)) {
 					mind.setOpenGround(false);
 					return;
@@ -178,11 +190,14 @@ public final class CreeperWatchGoal extends Goal {
 				if (distance >= Math.max(fleeFrom + CreeperTuning.FLEE_MIN_GAIN, CreeperTuning.FLEE_ESCAPE_DISTANCE)
 						|| creeper.getNavigation().isDone() && !walkAway(target, 10, CreeperTuning.FLEE_SPEED)) {
 					plan = Plan.WATCH;
-					nextApproach = ticks + CreeperTuning.APPROACH_AFTER_FLEE;
+					fled();
 				}
 			}
 			case HIDE -> {
-				if (creeper.getNavigation().isDone()) {
+				// No cover: back off to the escape distance, then hold and watch.
+				if (distance >= CreeperTuning.FLEE_ESCAPE_DISTANCE) {
+					creeper.getNavigation().stop();
+				} else if (creeper.getNavigation().isDone()) {
 					walkAway(target, 8, CreeperTuning.WATCH_SPEED);
 				}
 			}
@@ -214,13 +229,24 @@ public final class CreeperWatchGoal extends Goal {
 			} else {
 				creeper.getNavigation().stop();
 			}
-		} else if (ticks - lastSeen > CreeperTuning.LOST_VIEW_TICKS || distance > CreeperTuning.COMFORT_DISTANCE + 1.5) {
+		} else if (ticks >= returnAfter && (ticks - lastSeen > CreeperTuning.LOST_VIEW_TICKS || distance > CreeperTuning.COMFORT_DISTANCE + 1.5)) {
 			if (creeper.getNavigation().isDone() || ticks % 20 == 0) {
 				creeper.getNavigation().moveTo(target, CreeperTuning.WATCH_SPEED);
 			}
 		} else if (distance <= CreeperTuning.COMFORT_DISTANCE + 0.5) {
 			creeper.getNavigation().stop();
 		}
+	}
+
+	/** A flee is over: the pause before creeping closer or walking back. */
+	private void fled() {
+		nextApproach = ticks + CreeperTuning.APPROACH_AFTER_FLEE;
+		returnAfter = nextApproach;
+	}
+
+	/** A spot it couldn't walk to: skipped by searches for a while. */
+	private void spotFailed(CoverFinder.PeekSpot spot) {
+		failedSpots.put(spot.cell().asLong(), creeper.level().getGameTime() + CreeperTuning.FAILED_SPOT_TICKS);
 	}
 
 	private boolean walkAway(LivingEntity target, int range, double speed) {
@@ -291,6 +317,8 @@ public final class CreeperWatchGoal extends Goal {
 
 	private CoverFinder.@Nullable PeekSpot search(LivingEntity target, double distance) {
 		Vec3 eye = target.getEyePosition();
+		long now = creeper.level().getGameTime();
+		failedSpots.long2LongEntrySet().removeIf(e -> e.getLongValue() <= now);
 		double far = CreeperTuning.WATCH_RANGE - 1.0;
 		return switch (plan) {
 			case HIDE -> find(eye, distance + 1.5, distance + 8.0, distance + 4.0);
@@ -300,7 +328,7 @@ public final class CreeperWatchGoal extends Goal {
 			}
 			case LEAVE -> {
 				for (CoverFinder.PeekSpot spot : CoverFinder.findAll(creeper.level(), body(), creeper.blockPosition(), eye,
-						CreeperTuning.APPROACH_MIN_DISTANCE, far, Math.min(far, distance + CreeperTuning.FLEE_PREFERRED_GAIN), CreeperTuning.APPROACH_CANDIDATES)) {
+						CreeperTuning.APPROACH_MIN_DISTANCE, far, Math.min(far, distance + CreeperTuning.FLEE_PREFERRED_GAIN), CreeperTuning.APPROACH_CANDIDATES, failedSpots.keySet())) {
 					if (CoverFinder.hiddenOutOfSight(creeper.level(), body(), spot, eye)) {
 						yield spot;
 					}
@@ -314,7 +342,8 @@ public final class CreeperWatchGoal extends Goal {
 	}
 
 	private CoverFinder.@Nullable PeekSpot find(Vec3 eye, double min, double max, double preferred) {
-		return CoverFinder.find(creeper.level(), body(), creeper.blockPosition(), eye, min, max, preferred);
+		List<CoverFinder.PeekSpot> spots = CoverFinder.findAll(creeper.level(), body(), creeper.blockPosition(), eye, min, max, preferred, 1, failedSpots.keySet());
+		return spots.isEmpty() ? null : spots.getFirst();
 	}
 
 	private void tickSpot(CreeperMind mind, CoverFinder.PeekSpot spot, LivingEntity target, double distance, boolean looked) {
@@ -327,6 +356,7 @@ public final class CreeperWatchGoal extends Goal {
 				creeper.getNavigation().stop();
 				arrived(mind);
 			} else if (creeper.getNavigation().isDone()) {
+				spotFailed(spot);
 				mind.spot = null;
 				if (plan == Plan.APPROACH) {
 					plan = Plan.WATCH;
@@ -372,7 +402,7 @@ public final class CreeperWatchGoal extends Goal {
 	private void arrived(CreeperMind mind) {
 		if (plan == Plan.FLEE) {
 			plan = mind.leaving() ? Plan.LEAVE : Plan.WATCH;
-			nextApproach = ticks + CreeperTuning.APPROACH_AFTER_FLEE;
+			fled();
 		} else if (plan == Plan.APPROACH) {
 			plan = Plan.WATCH;
 			previous = null;

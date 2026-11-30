@@ -21,14 +21,15 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
  * Biome creeper skins by eye (client test part {@code biomecreepers}): every skin in a row with a vanilla creeper
  * first, four at a time close up, left to right (biome-creepers-0..4), and a charged birch creeper beside a charged vanilla one
  * (biome-creepers-charged), a birch creeper half behind a birch trunk and a sand creeper against sand
- * (biome-creepers-camo-birch, -camo-sand); all again with the 32x pack (-32x).
+ * (biome-creepers-camo-birch, -camo-sand), a stone and a deepslate creeper in a dim cave (biome-creepers-cave); all
+ * again with the 32x pack (-32x).
  */
 @SuppressWarnings("UnstableApiUsage")
 public class BiomeCreepersClientGameTest implements FabricClientGameTest {
 	private static final String TAG = "biome_creeper_shot";
 	private static final String PACK_32X = "bubbas_reworked_mobs:bubbas_reworked_mobs_32x";
 	static final List<String> SKINS = List.of("vanilla", "oak", "birch", "spruce", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak",
-			"poplar", "plains", "meadow", "sand", "red_sand", "snow", "stone", "mushroom_stem", "dripstone", "sulfur");
+			"poplar", "plains", "meadow", "sand", "red_sand", "snow", "stone", "deepslate", "mushroom_stem", "dripstone", "sulfur");
 	private static final double STEP = 1.25;
 
 	@Override
@@ -64,6 +65,13 @@ public class BiomeCreepersClientGameTest implements FabricClientGameTest {
 			server.runCommand("fill %d %d %d %d %d %d minecraft:sand".formatted(x + 14, y - 1, z + 4, x + 18, y - 1, z + 8));
 			server.runCommand("fill %d %d %d %d %d %d minecraft:sand".formatted(x + 14, y, z + 8, x + 18, y + 2, z + 8));
 			summon(server, x + 16.5, y, z + 7.2, TAG + "_camo_sand", "");
+			// A dim cave: stone on the left, deepslate on the right, a creeper of each.
+			int cz = z - 14;
+			server.runCommand("fill %d %d %d %d %d %d minecraft:stone hollow".formatted(x, y - 1, cz, x + 8, y + 4, cz + 6));
+			server.runCommand("fill %d %d %d %d %d %d minecraft:deepslate replace minecraft:stone".formatted(x + 5, y - 1, cz, x + 8, y + 4, cz + 6));
+			server.runCommand("setblock %d %d %d minecraft:light[level=9]".formatted(x + 4, y + 3, cz + 2));
+			summon(server, x + 2.5, y, cz + 4.5, TAG + "_cave_stone", "");
+			summon(server, x + 6.5, y, cz + 4.5, TAG + "_cave_deepslate", "");
 			context.waitTicks(3);
 			server.runOnServer(s -> {
 				for (Entity e : s.overworld().getAllEntities()) {
@@ -81,6 +89,10 @@ public class BiomeCreepersClientGameTest implements FabricClientGameTest {
 						c.setAttached(CreeperSkins.SKIN, BubbasReworkedMobs.id("birch"));
 					} else if (e.entityTags().contains(TAG + "_camo_sand")) {
 						c.setAttached(CreeperSkins.SKIN, BubbasReworkedMobs.id("sand"));
+					} else if (e.entityTags().contains(TAG + "_cave_stone")) {
+						c.setAttached(CreeperSkins.SKIN, CreeperSkins.STONE);
+					} else if (e.entityTags().contains(TAG + "_cave_deepslate")) {
+						c.setAttached(CreeperSkins.SKIN, CreeperSkins.DEEPSLATE);
 					}
 				}
 			});
@@ -98,7 +110,7 @@ public class BiomeCreepersClientGameTest implements FabricClientGameTest {
 	}
 
 	private static void shots(ClientGameTestContext context, TestServerContext server, int x, int y, int z, String suffix) {
-		for (int group = 0; group < 5; group++) {
+		for (int group = 0; group < (SKINS.size() + 3) / 4; group++) {
 			double cx = x + 24.5 - (group * 4 + 1.5) * STEP;
 			tp(context, server, cx, y + 0.5, z - 2.4, 0, 12);
 			context.takeScreenshot("biome-creepers-" + group + suffix);
@@ -109,6 +121,8 @@ public class BiomeCreepersClientGameTest implements FabricClientGameTest {
 		context.takeScreenshot("biome-creepers-camo-birch" + suffix);
 		tp(context, server, x + 16.5, y + 0.6, z + 4.4, 0, 10);
 		context.takeScreenshot("biome-creepers-camo-sand" + suffix);
+		tp(context, server, x + 4.5, y + 0.6, z - 14 + 1.3, 0, 10);
+		context.takeScreenshot("biome-creepers-cave" + suffix);
 	}
 
 	private static void tp(ClientGameTestContext context, TestServerContext server, double x, double y, double z, float yaw, float pitch) {

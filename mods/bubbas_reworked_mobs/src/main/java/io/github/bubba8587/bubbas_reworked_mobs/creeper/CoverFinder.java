@@ -173,6 +173,12 @@ public final class CoverFinder {
 	/** Up to {@code limit} peek spots as {@link #find} picks them, best first. */
 	public static List<PeekSpot> findAll(Level level, EntityDimensions body, BlockPos around, Vec3 viewer,
 			double minDistance, double maxDistance, double preferred, int limit) {
+		return findAll(level, body, around, viewer, minDistance, maxDistance, preferred, limit, LongSet.of());
+	}
+
+	/** As above, skipping the floor cells in {@code skip} (packed BlockPos longs). */
+	public static List<PeekSpot> findAll(Level level, EntityDimensions body, BlockPos around, Vec3 viewer,
+			double minDistance, double maxDistance, double preferred, int limit, LongSet skip) {
 		record Candidate(BlockPos cell, double score, boolean edge) {
 		}
 		List<PeekSpot> found = new ArrayList<>();
@@ -223,7 +229,7 @@ public final class CoverFinder {
 				continue;
 			}
 			BlockPos cell = standableIn(level, x, around.getY(), z, 3, 3);
-			if (cell == null || !coverNextTo(level, cell, viewer)) {
+			if (cell == null || skip.contains(cell.asLong()) || !coverNextTo(level, cell, viewer)) {
 				continue;
 			}
 			candidates.add(new Candidate(cell, Math.abs(toViewer - preferred) + 0.3 * Math.sqrt(walkSqr), i < edgeCells));

@@ -226,12 +226,12 @@ public final class CreeperMind {
 		}
 	}
 
-	/** Leaving by day (mod-spawned watchers only), once a second: the countdown, then the despawn roll while unseen. */
+	/** Leaving by day (mod-spawned watchers under the sky only), once a second: the countdown, then the despawn roll while unseen. */
 	private void tickLeaving(Creeper creeper, long time) {
 		if (!creeper.hasAttached(WatcherSpawning.WATCHER_FOR)) {
 			return;
 		}
-		if (!creeper.level().isBrightOutside()) {
+		if (!creeper.level().isBrightOutside() || !WatcherSpawning.underSky(creeper.level(), creeper.blockPosition())) {
 			leaveCountdown = -1;
 			leaving = false;
 			return;

@@ -1,22 +1,37 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
+import java.util.HashMap;
+import java.util.Map;
+
+import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
 import io.github.bubba8587.bubbas_reworked_mobs.creeper.CoverFinder;
 import io.github.bubba8587.bubbas_reworked_mobs.creeper.CreeperAccess;
 import io.github.bubba8587.bubbas_reworked_mobs.creeper.CreeperMind;
+import io.github.bubba8587.bubbas_reworked_mobs.creeper.CreeperPillar;
 import io.github.bubba8587.bubbas_reworked_mobs.creeper.CreeperTuning;
+import io.github.bubba8587.bubbas_reworked_mobs.creeper.WatcherSpawning;
+import io.github.bubba8587.bubbas_reworked_mobs.creeper.look.CreeperSkins;
 import io.github.bubba8587.bubbas_reworked_mobs.test.mixin.CreeperAccessor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -552,7 +567,7 @@ public class CreeperGameTest {
 	}
 
 	/** By day a watcher walks out of sight and is gone; it never vanishes while the player can see it. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_leave", structure = FIELD, maxTicks = 900)
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_leave", structure = FIELD, maxTicks = 900, skyAccess = true)
 	public void watcherLeavesOutOfSightByDay(GameTestHelper helper) {
 		forceDay(helper);
 		wall(helper, 14, 10, 12);
@@ -576,6 +591,302 @@ public class CreeperGameTest {
 			}
 			if (mind.leaving() && CreeperMind.seenByAnyPlayer(creeper)) {
 				seenWhileLeaving[0]++;
+			}
+		});
+	}
+
+	// --- cave creepers by day, skins underground ---------------------------------------------------------
+
+	/** A stone roof over the whole field at y 3 and walls round its edge (y 1-2): a dark cave. */
+	private static void cave(GameTestHelper helper) {
+		for (int x = 0; x < 24; x++) {
+			for (int z = 0; z < 16; z++) {
+				helper.setBlock(new BlockPos(x, 3, z), Blocks.STONE);
+				if (x == 0 || x == 23 || z == 0 || z == 15) {
+					helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+					helper.setBlock(new BlockPos(x, 2, z), Blocks.STONE);
+				}
+			}
+		}
+	}
+
+	/** By day a watcher spawns in a dark cave, wears the stone skin, and doesn't leave there. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_cave_day", structure = FIELD, maxTicks = 300, skyAccess = true)
+	public void watcherSpawnsInCaveByDayAndStays(GameTestHelper helper) {
+		forceDay(helper);
+		cave(helper);
+		for (int x = 2; x <= 22; x += 3) {
+			for (int y = 1; y <= 2; y++) {
+				helper.setBlock(new BlockPos(x, y, 10), Blocks.STONE);
+			}
+		}
+		ServerPlayer player = TestPlayers.survivalAt(helper, 12.5, 1.5, 180.0F);
+		ServerLevel level = helper.getLevel();
+		Creeper[] spawned = {null};
+		int[] since = {0};
+		helper.onEachTick(() -> {
+			if (helper.getTick() < 10) {
+				return;
+			}
+			if (spawned[0] == null) {
+				helper.assertTrue(level.isBrightOutside(), "it should be day");
+				spawned[0] = WatcherSpawning.trySpawnFor(level, player);
+				if (spawned[0] != null) {
+					Creeper creeper = spawned[0];
+					helper.assertTrue(!WatcherSpawning.underSky(level, creeper.blockPosition()), "it should spawn under the roof, at " + creeper.blockPosition());
+					helper.assertTrue(CreeperSkins.skin(creeper).equals(CreeperSkins.STONE), "a cave creeper on stone wears stone, got " + CreeperSkins.skin(creeper));
+					mind(creeper).leaveIn(0);
+				}
+				return;
+			}
+			Creeper creeper = spawned[0];
+			helper.assertTrue(!creeper.isRemoved(), "a cave watcher shouldn't leave by day");
+			helper.assertTrue(!mind(creeper).leaving(), "a cave watcher shouldn't start leaving by day");
+			if (++since[0] == 80) {
+				creeper.discard();
+				TestPlayers.remove(helper, player);
+				helper.succeed();
+			}
+		});
+	}
+
+	/** By day no watcher spawns on the open surface; a leaf roof still counts as under the sky, a stone one doesn't. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_surface_day", structure = FIELD, maxTicks = 100, skyAccess = true)
+	public void noSurfaceWatcherByDay(GameTestHelper helper) {
+		forceDay(helper);
+		for (int x = 2; x <= 22; x += 3) {
+			for (int y = 1; y <= 3; y++) {
+				helper.setBlock(new BlockPos(x, y, 10), Blocks.STONE);
+			}
+		}
+		ServerPlayer player = TestPlayers.survivalAt(helper, 12.5, 1.5, 180.0F);
+		ServerLevel level = helper.getLevel();
+		helper.onEachTick(() -> {
+			long tick = helper.getTick();
+			if (tick < 5) {
+				return;
+			}
+			if (tick < 65) {
+				Creeper creeper = WatcherSpawning.trySpawnFor(level, player);
+				if (creeper != null) {
+					BlockPos at = creeper.blockPosition();
+					creeper.discard();
+					helper.fail("a watcher spawned on the surface by day at " + at);
+				}
+				return;
+			}
+			BlockPos cell = helper.absolutePos(new BlockPos(5, 1, 13));
+			helper.assertTrue(WatcherSpawning.underSky(level, cell), "open field should be under the sky");
+			helper.setBlock(new BlockPos(5, 3, 13), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+			helper.assertTrue(WatcherSpawning.underSky(level, cell), "under leaves the day still reaches it");
+			helper.setBlock(new BlockPos(5, 3, 13), Blocks.STONE);
+			helper.assertTrue(!WatcherSpawning.underSky(level, cell), "under stone it is underground");
+			TestPlayers.remove(helper, player);
+			helper.succeed();
+		});
+	}
+
+	/** Underground (no sky above): stone skin on stone, deepslate on deepslate, a cave biome's own skin; under the sky the biome's. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_skins", structure = FIELD, maxTicks = 40, skyAccess = true)
+	public void undergroundCreepersWearStoneOrDeepslate(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (int x = 1; x <= 7; x++) {
+			for (int z = 1; z <= 15; z++) {
+				helper.setBlock(new BlockPos(x, 3, z), Blocks.STONE);
+			}
+		}
+		helper.setBlock(new BlockPos(5, 0, 2), Blocks.DEEPSLATE);
+		BlockPos caveBiome = helper.absolutePos(new BlockPos(3, 1, 13));
+		BlockPos openBiome = helper.absolutePos(new BlockPos(18, 1, 13));
+		Holder<Biome> caveBefore = level.getBiome(caveBiome);
+		Holder<Biome> openBefore = level.getBiome(openBiome);
+		var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
+		try {
+			FillBiomeCommand.fill(level, caveBiome.offset(-2, -2, -2), caveBiome.offset(2, 2, 2), biomes.getOrThrow(Biomes.DRIPSTONE_CAVES));
+			FillBiomeCommand.fill(level, openBiome.offset(-2, -2, -2), openBiome.offset(2, 2, 2), biomes.getOrThrow(Biomes.BIRCH_FOREST));
+			skinAt(helper, 2.5, 2.5, CreeperSkins.STONE, "underground on stone");
+			skinAt(helper, 5.5, 2.5, CreeperSkins.DEEPSLATE, "underground on deepslate");
+			skinAt(helper, 3.5, 13.5, BubbasReworkedMobs.id("dripstone"), "underground in dripstone caves");
+			skinAt(helper, 18.5, 13.5, BubbasReworkedMobs.id("birch"), "under the sky in a birch forest");
+		} finally {
+			FillBiomeCommand.fill(level, caveBiome.offset(-2, -2, -2), caveBiome.offset(2, 2, 2), caveBefore);
+			FillBiomeCommand.fill(level, openBiome.offset(-2, -2, -2), openBiome.offset(2, 2, 2), openBefore);
+		}
+		helper.succeed();
+	}
+
+	private static void skinAt(GameTestHelper helper, double x, double z, Identifier want, String where) {
+		Creeper creeper = creeper(helper, x, z, false);
+		Identifier got = CreeperSkins.skin(creeper);
+		creeper.discard();
+		helper.assertTrue(got.equals(want), where + ": want " + want + ", got " + got);
+	}
+
+	// --- players only, rough edges -------------------------------------------------------------------------
+
+	/** Watching an animal in the open (mobGriefing on) it neither takes the open-ground stance nor builds a pillar. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_animal", structure = FIELD, maxTicks = 260)
+	public void noOpenGroundOrPillarForAnimals(GameTestHelper helper) {
+		Creeper creeper = creeper(helper, 14.5, 8.5, true);
+		Mob cow = helper.spawn(EntityTypes.COW, new Vec3(1.5, 1.0, 8.5));
+		cow.setNoAi(true);
+		CreeperMind mind = mind(creeper);
+		helper.onEachTick(() -> {
+			mind.watch(cow, helper.getLevel().getGameTime());
+			helper.assertTrue(mind.watched() == cow, "it should be watching the cow");
+			helper.assertTrue(!mind.openGround(), "open-ground stance for a cow (tick " + helper.getTick() + ")");
+			helper.assertTrue(!creeper.hasAttached(CreeperPillar.CARRIED) && mind.pillar() == null, "pillar building for a cow (tick " + helper.getTick() + ")");
+			if (helper.getTick() == 200) {
+				creeper.discard();
+				cow.discard();
+				helper.succeed();
+			}
+		});
+	}
+
+	/** A cover spot it can't walk to (fenced off with glass) is not picked again within FAILED_SPOT_TICKS; it settles behind cover it can reach. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_unreachable", structure = FIELD, maxTicks = 900, skyAccess = true)
+	public void unreachableCoverIsNotRetried(GameTestHelper helper) {
+		// The wall's whole shadow (x 16-23, z 5-11) fenced off with 2-high glass; reachable cover: a wall at x 8, z 13-15.
+		wall(helper, 15, 7, 9);
+		for (int y = 1; y <= 2; y++) {
+			for (int x = 15; x <= 23; x++) {
+				helper.setBlock(new BlockPos(x, y, 4), Blocks.GLASS);
+				helper.setBlock(new BlockPos(x, y, 12), Blocks.GLASS);
+			}
+			for (int z : new int[] {5, 6, 10, 11}) {
+				helper.setBlock(new BlockPos(15, y, z), Blocks.GLASS);
+			}
+		}
+		wall(helper, 8, 13, 15);
+		Creeper creeper = creeper(helper, 20.5, 14.5, true);
+		ServerPlayer player = TestPlayers.survivalAt(helper, 1.5, 8.5, 90.0F);
+		CreeperMind mind = mind(creeper);
+		BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+		Map<BlockPos, Long> failed = new HashMap<>();
+		CoverFinder.PeekSpot[] last = {null};
+		helper.onEachTick(() -> {
+			long time = helper.getLevel().getGameTime();
+			mind.watch(player, time);
+			CoverFinder.PeekSpot spot = mind.spot();
+			if (last[0] != null && spot != last[0]) {
+				failed.put(last[0].cell(), time);
+			}
+			last[0] = spot != null && !mind.spotReached() ? spot : null;
+			if (spot == null) {
+				return;
+			}
+			Long failedAt = failed.get(spot.cell());
+			if (failedAt != null && time - failedAt < CreeperTuning.FAILED_SPOT_TICKS - 5 && !mind.spotReached()) {
+				helper.fail("it picked " + spot.cell() + " again " + (time - failedAt) + " ticks after failing to reach it");
+			}
+			if (mind.spotReached()) {
+				BlockPos rel = spot.cell().subtract(origin);
+				helper.assertTrue(rel.getX() < 15 || rel.getZ() < 4 || rel.getZ() > 12, "it reached a fenced-off spot " + rel);
+				helper.assertTrue(!failed.isEmpty(), "it should have tried a fenced-off spot first, reached " + rel);
+				creeper.discard();
+				TestPlayers.remove(helper, player);
+				helper.succeed();
+			}
+		});
+	}
+
+	/** A 32 x 48 grass field, ground at y 8: room to back off along z. */
+	private static final String WIDE = "bubbas_reworked_mobs-test:camp_field";
+
+	private static Creeper wideCreeper(GameTestHelper helper, double x, double z) {
+		Creeper creeper = helper.spawn(EntityTypes.CREEPER, new Vec3(x, 8.0, z));
+		creeper.setPersistenceRequired();
+		return creeper;
+	}
+
+	/** A survival player on the wide field facing north (away from +z). */
+	private static ServerPlayer widePlayer(GameTestHelper helper, double x, double z) {
+		ServerPlayer player = TestPlayers.survival(helper);
+		Vec3 abs = helper.absoluteVec(new Vec3(x, 8.0, z));
+		player.snapTo(abs.x, abs.y, abs.z, 180.0F, 0.0F);
+		player.setYHeadRot(180.0F);
+		player.setOnGround(true);
+		return player;
+	}
+
+	/** A sneaking player closing in with no cover around: it backs off to the escape distance, then holds there and keeps watching. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_sneak_open", structure = WIDE, maxTicks = 500)
+	public void sneakedUpOnInTheOpenItHoldsAtADistance(GameTestHelper helper) {
+		Creeper creeper = wideCreeper(helper, 16.5, 15.5);
+		ServerPlayer player = widePlayer(helper, 16.5, 3.5);
+		CreeperMind mind = mind(creeper);
+		helper.runAtTickTime(2, () -> mind.watch(player, helper.getLevel().getGameTime()));
+		int[] sneak = {-1};
+		Vec3[] held = {null};
+		helper.onEachTick(() -> {
+			if (sneak[0] < 0) {
+				if (mind.openGround()) {
+					sneak[0] = 0;
+					player.setShiftKeyDown(true);
+				}
+				return;
+			}
+			sneak[0]++;
+			if (sneak[0] <= 40) {
+				player.setOnGround(true);
+				player.move(MoverType.SELF, new Vec3(0.0, 0.0, 0.065));
+				return;
+			}
+			helper.assertTrue(mind.watched() == player, "it should keep watching the sneaking player");
+			double distance = Math.sqrt(creeper.distanceToSqr(player));
+			if (sneak[0] == 240) {
+				helper.assertTrue(mind.lastNoticedApproach() >= 0, "it should have noticed the sneak");
+				helper.assertTrue(distance >= CreeperTuning.FLEE_ESCAPE_DISTANCE - 1.0 && distance <= CreeperTuning.FLEE_ESCAPE_DISTANCE + 2.5,
+						"it should hold about " + CreeperTuning.FLEE_ESCAPE_DISTANCE + " off, at " + distance);
+				held[0] = creeper.position();
+			} else if (sneak[0] == 300) {
+				helper.assertTrue(creeper.position().distanceTo(held[0]) < 0.5, "it should hold still, moved " + creeper.position().distanceTo(held[0]));
+				creeper.discard();
+				TestPlayers.remove(helper, player);
+				helper.succeed();
+			}
+		});
+	}
+
+	/** Run off in the open, it stays off for the pause after a flee instead of walking straight back. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_open_flee", structure = WIDE, maxTicks = 500)
+	public void afterRunningOffInTheOpenItPauses(GameTestHelper helper) {
+		Creeper creeper = wideCreeper(helper, 16.5, 14.5);
+		ServerPlayer player = widePlayer(helper, 16.5, 2.5);
+		CreeperMind mind = mind(creeper);
+		helper.runAtTickTime(2, () -> mind.watch(player, helper.getLevel().getGameTime()));
+		int[] walked = {-1};
+		int[] off = {-1};
+		double[] farthest = {0.0};
+		helper.onEachTick(() -> {
+			if (walked[0] < 0) {
+				if (mind.openGround()) {
+					walked[0] = 0;
+				}
+				return;
+			}
+			if (walked[0] < 16) {
+				walked[0]++;
+				player.setOnGround(true);
+				player.move(MoverType.SELF, new Vec3(0.0, 0.0, WALK));
+				return;
+			}
+			double distance = Math.sqrt(creeper.distanceToSqr(player));
+			if (off[0] < 0) {
+				if (++walked[0] == 16 + 60) {
+					helper.assertTrue(mind.lastNoticedApproach() >= 0, "it should have run from the player");
+					helper.assertTrue(distance > CreeperTuning.COMFORT_DISTANCE + 2.0, "it should have run past the open-ground distance, at " + distance);
+					off[0] = 0;
+				}
+				return;
+			}
+			farthest[0] = Math.max(farthest[0], distance);
+			helper.assertTrue(distance >= farthest[0] - 1.5, "it walked back during the pause: " + distance + " after " + farthest[0] + " (tick " + off[0] + ")");
+			if (++off[0] == 100) {
+				creeper.discard();
+				TestPlayers.remove(helper, player);
+				helper.succeed();
 			}
 		});
 	}
