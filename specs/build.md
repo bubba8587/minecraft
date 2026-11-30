@@ -25,7 +25,7 @@ The author name is "bubba8587" on Modrinth and in every mod, and Java packages l
 
 ## Recipe book unlocks are generated
 
-Every recipe-book recipe (crafting, cooking, smithing, stonecutting) in our mods and datapacks gets a vanilla-style unlock advancement, `data/<ns>/advancement/recipes/<category>/<recipe>.json`: the recipe shows in the book once the player holds any of its ingredients (sticks ignored). `python3 tools/recipe-unlocks.py` writes them; rerun after adding or changing a recipe, `--check` lists missing or stale ones. Don't hand-edit the generated files.
+Every recipe-book recipe (crafting, cooking, smithing, stonecutting) in our mods and datapacks gets a vanilla-style unlock advancement, `data/<ns>/advancement/recipes/<category>/<recipe>.json`: the recipe shows in the book once the player holds any of its ingredients (sticks ignored). `python3 tools/recipe-unlocks.py` writes them; rerun after adding or changing a recipe, `--check` lists missing or stale ones and fails CI. Don't hand-edit the generated files.
 
 ## Shared code
 
