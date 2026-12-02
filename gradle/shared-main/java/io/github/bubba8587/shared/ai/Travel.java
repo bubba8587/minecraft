@@ -126,7 +126,9 @@ public final class Travel<K> {
 		if (path == null || !path.canReach() && path.getDistToTarget() > mob.blockPosition().distManhattan(goal) - MIN_PROGRESS) {
 			return failTry(place, now);
 		}
-		navigation.moveTo(path, speed);
+		if (!navigation.moveTo(path, speed)) {
+			return failTry(place, now);
+		}
 		pathing = true;
 		fullPath = path.canReach();
 		lastNode = path.getNextNodeIndex();

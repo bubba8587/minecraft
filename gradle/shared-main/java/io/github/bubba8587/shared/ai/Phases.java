@@ -1,10 +1,12 @@
 // dte:A4
 package io.github.bubba8587.shared.ai;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
@@ -211,9 +213,21 @@ public final class Phases<S extends Enum<S>> implements Supplier<String> {
 
 	/** Loading a save: enters the state as if it had been in it this many ticks (its beat and limit counted from then). */
 	public void resume(S next, int ticks, String reason) {
-		move(next, reason);
-		ticksIn = Math.max(0, ticks);
-		settle = Math.max(0, settle - ticksIn);
+		S from = state;
+		int elapsed = Math.max(0, ticks);
+		if (next != from) {
+			history.addLast(new Transition<>(clock, from, next, reason));
+			if (history.size() > HISTORY) {
+				history.removeFirst();
+			}
+		}
+		state = next;
+		ticksIn = elapsed;
+		settle = Math.max(0, beats.getOrDefault(next, 0) - elapsed);
+		limitNow = draw(limits.get(next));
+		for (Consumer<String> hook : onEnter.getOrDefault(next, List.of())) {
+			hook.accept(reason);
+		}
 	}
 
 	private void move(S next, String reason) {
@@ -274,9 +288,9 @@ public final class Phases<S extends Enum<S>> implements Supplier<String> {
 		return get();
 	}
 
-	// Tracking: which minds belong to which mob, for traces and failure logs (server thread only)
+	// Tracking: weak refs so capturing hooks never pin mobs in WeakHashMap
 
-	private static final Map<Object, List<Phases<?>>> TRACKED = new WeakHashMap<>();
+	private static final Map<Object, List<WeakReference<Phases<?>>>> TRACKED = new WeakHashMap<>();
 	private static boolean published;
 
 	/** Registers this mind under its mob, so traces and failure logs can show it. */
@@ -285,19 +299,31 @@ public final class Phases<S extends Enum<S>> implements Supplier<String> {
 			published = true;
 			MindShare.publish();
 		}
-		TRACKED.computeIfAbsent(mob, k -> new ArrayList<>()).add(this);
+		List<WeakReference<Phases<?>>> list = TRACKED.computeIfAbsent(mob, k -> new ArrayList<>());
+		list.removeIf(r -> r.get() == null);
+		list.add(new WeakReference<>(this));
 		return this;
+	}
+
+	/** Drops every tracked reference (server stop cleanup). */
+	public static void clearAll() {
+		TRACKED.clear();
 	}
 
 	/** Every tracked mind of a mob, one per line, or "" for none. */
 	public static String describe(Object mob) {
-		List<Phases<?>> minds = TRACKED.get(mob);
+		List<WeakReference<Phases<?>>> minds = TRACKED.get(mob);
 		if (minds == null) {
 			return "";
 		}
 		StringBuilder out = new StringBuilder();
-		for (Phases<?> p : minds) {
-			out.append(out.isEmpty() ? "" : "\n").append(p.get());
+		for (Iterator<WeakReference<Phases<?>>> it = minds.iterator(); it.hasNext(); ) {
+			Phases<?> p = it.next().get();
+			if (p == null) {
+				it.remove();
+			} else {
+				out.append(out.isEmpty() ? "" : "\n").append(p.get());
+			}
 		}
 		return out.toString();
 	}

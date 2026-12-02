@@ -18,8 +18,15 @@ param(
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $modrinth = Join-Path $env:APPDATA "ModrinthApp"
-$target = Join-Path $modrinth "profiles\$Profile\mods"
-if (-not (Test-Path (Join-Path $modrinth "profiles\$Profile"))) { throw "No Modrinth profile named '$Profile'." }
+$profileDir = Join-Path $modrinth "profiles\$Profile"
+$target = Join-Path $profileDir "mods"
+if (-not (Test-Path $profileDir)) { throw "No Modrinth profile named '$Profile'." }
+
+$gameRunning = Get-CimInstance Win32_Process -Filter "Name='javaw.exe' OR Name='java.exe'" -ErrorAction SilentlyContinue |
+	Where-Object { $_.CommandLine -and $_.CommandLine.Contains($profileDir) }
+if ($gameRunning) {
+	throw "Minecraft is running on '$Profile'. Close the game first so jars, resource packs and worlds can be updated cleanly."
+}
 
 if (-not $env:JAVA_HOME) {
 	$jre = Get-ChildItem (Join-Path $modrinth "meta\java_versions") -Directory -ErrorAction SilentlyContinue |
@@ -37,7 +44,9 @@ try {
 
 New-Item -ItemType Directory -Force $target | Out-Null
 # Only jars for the checkout's Minecraft version: build/libs keeps jars from other versions' builds.
-$mcVersion = ((Get-Content (Join-Path $root "gradle.properties") | Where-Object { $_ -match '^minecraft_version\s*=' }) -split '=', 2)[1].Trim()
+$gradleProps = Get-Content (Join-Path $root "gradle.properties")
+$mcVersion = (($gradleProps | Where-Object { $_ -match '^minecraft_version\s*=' }) -split '=', 2)[1].Trim()
+$fapi = (($gradleProps | Where-Object { $_ -match '^fabric_api_version\s*=' }) -split '=', 2)[1].Trim()
 foreach ($m in $Mods) {
 	Get-ChildItem $target -Filter "$m-*.jar" | Remove-Item -Confirm:$false
 	Get-ChildItem (Join-Path $root "mods\$m\build\libs") -Filter "$m-*.jar" |
@@ -45,18 +54,38 @@ foreach ($m in $Mods) {
 		Copy-Item -Destination $target
 }
 
-# Fabric API matching gradle.properties, from Modrinth (SHA-512 checked), if the profile doesn't have one.
-if (-not (Get-ChildItem $target -Filter "fabric-api-*.jar")) {
-	$fapi = ((Get-Content (Join-Path $root "gradle.properties")) -match '^fabric_api_version=')[0].Split('=')[1].Trim()
-	$mc = ((Get-Content (Join-Path $root "gradle.properties")) -match '^minecraft_version=')[0].Split('=')[1].Trim()
-	$ua = @{ 'User-Agent' = 'minecraft-repo-local-setup' }
-	$q = [uri]::EscapeDataString("[`"$mc`"]"); $l = [uri]::EscapeDataString('["fabric"]')
+$ua = @{ 'User-Agent' = 'minecraft-repo-local-setup' }
+# Fabric API matching gradle.properties, from Modrinth (SHA-512 checked), replacing outdated copies.
+$existingFapi = @(Get-ChildItem $target -Filter "fabric-api-*.jar")
+$hasMatchingFapi = $existingFapi | Where-Object { $_.Name -like "*$fapi*" }
+if (-not $hasMatchingFapi) {
+	$q = [uri]::EscapeDataString("[`"$mcVersion`"]"); $l = [uri]::EscapeDataString('["fabric"]')
 	$v = (Invoke-RestMethod "https://api.modrinth.com/v2/project/P7dR8mSH/version?game_versions=$q&loaders=$l" -Headers $ua) |
 		Where-Object version_number -eq $fapi | Select-Object -First 1
+	if (-not $v) { throw "Fabric API $fapi for Minecraft $mcVersion not found on Modrinth." }
 	$f = $v.files | Where-Object primary | Select-Object -First 1
+	if (-not $f) { $f = $v.files | Select-Object -First 1 }
+	$existingFapi | Remove-Item -Confirm:$false
 	$dest = Join-Path $target $f.filename
 	Invoke-WebRequest $f.url -OutFile $dest -Headers $ua
 	if ((Get-FileHash $dest -Algorithm SHA512).Hash.ToLower() -ne $f.hashes.sha512) { Remove-Item $dest; throw "Fabric API checksum mismatch." }
+}
+
+# Stormie's Spiders (required by Reworked Mobs), pinned by version ID in gradle/stormies-spiders.gradle.
+if ($Mods -contains "bubbas_reworked_mobs") {
+	$stormiesLine = (Get-Content (Join-Path $root "gradle\stormies-spiders.gradle") | Select-String 'stormies-spiders:(\w+)').Matches[0]
+	if ($stormiesLine) {
+		$vid = $stormiesLine.Groups[1].Value
+		$sv = Invoke-RestMethod "https://api.modrinth.com/v2/version/$vid" -Headers $ua
+		$sf = $sv.files | Where-Object primary | Select-Object -First 1
+		if (-not $sf) { $sf = $sv.files | Select-Object -First 1 }
+		$sdest = Join-Path $target $sf.filename
+		if (-not (Test-Path $sdest)) {
+			Get-ChildItem $target -Filter "*stormies*spiders*.jar" | Remove-Item -Confirm:$false
+			Invoke-WebRequest $sf.url -OutFile $sdest -Headers $ua
+			if ((Get-FileHash $sdest -Algorithm SHA512).Hash.ToLower() -ne $sf.hashes.sha512) { Remove-Item $sdest; throw "Stormie's Spiders checksum mismatch." }
+		}
+	}
 }
 
 Write-Output "Installed into '$Profile':"
@@ -71,7 +100,7 @@ if (Get-Command python -ErrorAction SilentlyContinue) { & python $packScript bui
 if ($LASTEXITCODE -ne 0) { throw "Building the 32x resource pack failed." }
 $packVersion = (Get-Content (Join-Path $root "resourcepacks\bubbas_32x\VERSION") -TotalCount 1).Trim()
 $packZip = Join-Path $root "build\packs\resourcepacks\bubbas_32x-$packVersion.zip"
-$packDir = Join-Path $modrinth "profiles\$Profile\resourcepacks"
+$packDir = Join-Path $profileDir "resourcepacks"
 New-Item -ItemType Directory -Force $packDir | Out-Null
 $packNames = @(Get-ChildItem $packDir -Filter "bubbas_32x-*" | ForEach-Object Name)
 $packOff = [bool]($packNames -like "*.zip.disabled") -and -not ($packNames -like "*.zip")
@@ -80,12 +109,8 @@ $packName = if ($packOff) { "bubbas_32x-$packVersion.zip.disabled" } else { "bub
 Copy-Item $packZip -Destination (Join-Path $packDir $packName)
 Write-Output "  resourcepacks\$packName"
 
-$options = Join-Path $modrinth "profiles\$Profile\options.txt"
-$gameRunning = Get-CimInstance Win32_Process -Filter "Name='javaw.exe' OR Name='java.exe'" -ErrorAction SilentlyContinue |
-	Where-Object { $_.CommandLine -and $_.CommandLine.Contains((Join-Path $modrinth "profiles\$Profile")) }
-if ($gameRunning) {
-	Write-Output "Minecraft is running on '$Profile': the 32x pack was copied but not switched on (the game would undo it on exit)."
-} elseif (Test-Path $options) {
+$options = Join-Path $profileDir "options.txt"
+if (Test-Path $options) {
 	$lines = @(Get-Content $options)
 	$i = [array]::FindIndex($lines, [Predicate[string]] { param($l) $l.StartsWith("resourcePacks:") })
 	$packs = if ($i -ge 0) { @(ConvertFrom-Json $lines[$i].Substring("resourcePacks:".Length)) } else { @("vanilla", "fabric") }

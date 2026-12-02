@@ -127,6 +127,9 @@ public final class LootLook {
 		}
 		if (type.equals("minecraft:random_chance")) {
 			JsonElement chance = o.get("chance");
+			if (chance == null) {
+				return 1.0F;
+			}
 			if (chance.isJsonPrimitive()) {
 				return chance.getAsFloat();
 			}

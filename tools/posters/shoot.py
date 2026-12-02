@@ -20,7 +20,7 @@ Q = DIR / "queue"
 def wait_ready(limit=900):
     t = time.time()
     while time.time() - t < limit:
-        s = (DIR / "STATUS").read_text().strip() if (DIR / "STATUS").exists() else "starting"
+        s = (DIR / "STATUS").read_text(encoding="utf-8").strip() if (DIR / "STATUS").exists() else "starting"
         if s == "ready" or s.startswith("running"):
             return
         if s == "stopped":
@@ -35,16 +35,18 @@ def run(script: Path, limit=1800):
     for ext in (".done", ".log"):
         (Q / (script.stem + ext)).unlink(missing_ok=True)
     shutil.copy(script, Q / (script.stem + ".tmp"))
-    (Q / (script.stem + ".tmp")).rename(target)
+    (Q / (script.stem + ".tmp")).replace(target)
     t = time.time()
     while not (Q / (script.stem + ".done")).exists():
+        if (DIR / "STATUS").exists() and (DIR / "STATUS").read_text(encoding="utf-8").strip() == "stopped":
+            sys.exit(f"{script.name}: camera stopped")
         if time.time() - t > limit:
             sys.exit(f"{script.name}: timed out")
         time.sleep(1)
     log = Q / (script.stem + ".log")
     print(f"== {script.name} ({time.time() - t:.0f}s)")
     if log.exists():
-        print(log.read_text())
+        print(log.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

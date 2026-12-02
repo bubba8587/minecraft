@@ -219,13 +219,14 @@ def score(path):
 if __name__ == '__main__':
     out = pathlib.Path(__file__).resolve().parent.parent / 'mods/bubbas_reworked_mobs/src/main/resources/data/bubbas_reworked_mobs/loot_table/chests'
     import tempfile
-    tmp = pathlib.Path(tempfile.mkdtemp())
-    for name, table in TABLES.items():
-        body = {"type": "minecraft:chest", "pools": table["pools"]}
-        (tmp / (name + '.json')).write_text(json.dumps(body, indent=2) + '\n', encoding='utf-8')
-        if '--write' in sys.argv:
-            (out / (name + '.json')).write_text(json.dumps(body, indent=2) + '\n', encoding='utf-8')
-    for name in TABLES:
-        src = tmp / (name + '.json')
-        v, sp, t = score(src)
-        print(f"{name:18} value {v:4.1f}  special items {sp:4.2f}  diamonds {t.get('diamond', 0):.3f}  golden apples {t.get('golden_apple', 0):.3f}")
+    with tempfile.TemporaryDirectory() as td:
+        tmp = pathlib.Path(td)
+        for name, table in TABLES.items():
+            body = {"type": "minecraft:chest", "pools": table["pools"]}
+            (tmp / (name + '.json')).write_text(json.dumps(body, indent=2) + '\n', encoding='utf-8')
+            if '--write' in sys.argv:
+                (out / (name + '.json')).write_text(json.dumps(body, indent=2) + '\n', encoding='utf-8')
+        for name in TABLES:
+            src = tmp / (name + '.json')
+            v, sp, t = score(src)
+            print(f"{name:18} value {v:4.1f}  special items {sp:4.2f}  diamonds {t.get('diamond', 0):.3f}  golden apples {t.get('golden_apple', 0):.3f}")

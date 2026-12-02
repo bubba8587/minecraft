@@ -46,7 +46,11 @@ abstract class TestAreaCleanupMixin {
 		}
 		// Mock players, then the area
 		ServerLevel level = self.getLevel();
-		BoundingBox box = self.getTestInstanceBlockEntity().getTestBoundingBox();
+		var be = self.getTestInstanceBlockEntity();
+		if (be == null) {
+			return;
+		}
+		BoundingBox box = be.getTestBoundingBox();
 		AABB area = AABB.of(box).inflate(2.0);
 		List<ServerPlayer> players = level.getServer().getPlayerList().getPlayers().stream()
 				.filter(p -> p.getGameProfile().name().startsWith("test-") && area.contains(p.position())).toList();

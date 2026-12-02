@@ -12,7 +12,7 @@ It locates a natural example of each of our things with /locate and the mods' ow
 chunks around each, lays a stone platform at spawn with a click sign per example that teleports there, then saves
 and copies only the files a singleplayer world needs. The spots it found are written to SPOTS.txt in the world.
 """
-import importlib.util, re, shutil, struct, sys, time, zlib
+import gzip, importlib.util, re, shutil, struct, sys, time, zlib
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
@@ -41,8 +41,9 @@ def prepare(seed, jars):
     for j in [fapi, *jars]:
         shutil.copy(j, WORK / "mods" / j.name)
     (WORK / "eula.txt").write_text("eula=true\n")
+    port = packtest.free_port()
     (WORK / "server.properties").write_text(
-        "online-mode=false\nwhite-list=false\nserver-port=25599\nspawn-protection=0\n"
+        f"online-mode=false\nwhite-list=false\nserver-port={port}\nspawn-protection=0\n"
         f"level-name=world\nlevel-seed={seed}\nlevel-type=minecraft\\:normal\n"
         "generate-structures=true\ngamemode=creative\ndifficulty=normal\n"
         "view-distance=3\nsimulation-distance=3\nsync-chunk-writes=false\npause-when-empty-seconds=-1\n")
@@ -256,59 +257,60 @@ def prune_regions(world):
     """Keeps only fully generated chunks: /locate leaves part-generated chunks (structure starts) all over the map,
     and they are most of the size. They'd finish generating if a player went there, so dropping them loses nothing."""
     kept = dropped = 0
-    for dim, folder in [(d, f) for d in ("overworld", "the_nether") for f in ("region", "entities", "poi")]:
-        d = world / "dimensions" / "minecraft" / dim / folder
-        full_region = {}
-        for mca in sorted(d.glob("*.mca")) if d.is_dir() else []:
-            raw = mca.read_bytes()
-            if len(raw) < 8192:
-                mca.unlink()
-                continue
-            chunks = []
-            for i in range(1024):
-                off = int.from_bytes(raw[i * 4:i * 4 + 3], "big")
-                if not off:
+    for dim in ("overworld", "the_nether"):
+        dim_full = {}
+        for folder in ("region", "entities", "poi"):
+            d = world / "dimensions" / "minecraft" / dim / folder
+            for mca in sorted(d.glob("*.mca")) if d.is_dir() else []:
+                raw = mca.read_bytes()
+                if len(raw) < 8192:
+                    mca.unlink()
                     continue
-                at = off * 4096
-                length = struct.unpack(">i", raw[at:at + 4])[0]
-                body = raw[at + 4:at + 4 + length]
-                ts = raw[4096 + i * 4:4096 + i * 4 + 4]
-                if folder == "region":
-                    try:
-                        _, root = nbt.loads(zlib.decompress(body[1:]) if body[0] == 2 else body[1:])
-                        st = root.value.get("Status")
-                        full = st is not None and st.value == "minecraft:full"
-                    except Exception:
-                        full = False
-                    full_region.setdefault(mca.name, set())
-                    if full:
-                        full_region[mca.name].add(i)
-                    keep = full
-                else:  # entities and POIs only for chunks kept in region/
-                    keep = i in prune_regions.full.get(mca.name, set())
-                if keep:
-                    chunks.append((i, ts, body))
-                    kept += folder == "region"
-                else:
-                    dropped += folder == "region"
-            if folder == "region":
-                prune_regions.full = full_region
-            if not chunks:
-                mca.unlink()
-                continue
-            header, ts_table, data = bytearray(4096), bytearray(4096), bytearray()
-            for i, ts, body in chunks:
-                sector = 2 + len(data) // 4096
-                blob = struct.pack(">i", len(body)) + body
-                blob += b"\0" * (-len(blob) % 4096)
-                header[i * 4:i * 4 + 4] = sector.to_bytes(3, "big") + bytes([len(blob) // 4096])
-                ts_table[i * 4:i * 4 + 4] = ts
-                data += blob
-            mca.write_bytes(bytes(header) + bytes(ts_table) + bytes(data))
+                chunks = []
+                for i in range(1024):
+                    off = int.from_bytes(raw[i * 4:i * 4 + 3], "big")
+                    if not off:
+                        continue
+                    at = off * 4096
+                    length = struct.unpack(">i", raw[at:at + 4])[0]
+                    body = raw[at + 4:at + 4 + length]
+                    ts = raw[4096 + i * 4:4096 + i * 4 + 4]
+                    if folder == "region":
+                        try:
+                            scheme = body[0]
+                            payload = gzip.decompress(body[1:]) if scheme == 1 else zlib.decompress(body[1:]) if scheme == 2 else body[1:]
+                            _, root = nbt.loads(payload)
+                            st = root.value.get("Status")
+                            full = st is not None and st.value == "minecraft:full"
+                        except Exception:
+                            full = False
+                        dim_full.setdefault(mca.name, set())
+                        if full:
+                            dim_full[mca.name].add(i)
+                        keep = full
+                    else:  # entities and POIs only for chunks kept in region/
+                        keep = i in dim_full.get(mca.name, set())
+                    if keep:
+                        chunks.append((i, ts, body))
+                        kept += folder == "region"
+                    else:
+                        dropped += folder == "region"
+                if not chunks:
+                    mca.unlink()
+                    continue
+                header, ts_table, data = bytearray(4096), bytearray(4096), bytearray()
+                for i, ts, body in chunks:
+                    sector = 2 + len(data) // 4096
+                    blob = struct.pack(">i", len(body)) + body
+                    blob += b"\0" * (-len(blob) % 4096)
+                    sectors = len(blob) // 4096
+                    if sectors > 255:
+                        raise ValueError(f"{mca.name} chunk {i} needs {sectors} sectors (>255)")
+                    header[i * 4:i * 4 + 4] = sector.to_bytes(3, "big") + bytes([sectors])
+                    ts_table[i * 4:i * 4 + 4] = ts
+                    data += blob
+                mca.write_bytes(bytes(header) + bytes(ts_table) + bytes(data))
     print(f"kept {kept} full chunks, dropped {dropped} part-generated ones")
-
-
-prune_regions.full = {}
 
 
 def copy_world(mc, jars, seed, examples, camps):
@@ -347,6 +349,7 @@ def main(argv):
         if a == "--no-build": do_build = False
         elif a == "--keep": keep = True
         elif a == "--seed": seed = int(next(it))
+        elif a == "--timeout": timeout = int(next(it))
         else: sys.exit(__doc__)
     t0 = time.time()
     tw.java()

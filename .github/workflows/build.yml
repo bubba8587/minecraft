@@ -42,9 +42,17 @@ jobs:
         run: python3 tools/vanilla-lint.py --check
       - name: Every recipe-book recipe has its unlock advancement (specs/build.md)
         run: python3 tools/recipe-unlocks.py --check
+      - name: Infused Gems balance model matches committed data (specs/effect-gems/README.md)
+        run: python3 tools/gem-balance.py --check
       - name: Docs links, anchors, the docs index and comments are labels (docs/README.md)
         run: python3 tools/docs-check.py
       - run: ./gradlew build $MILESTONE --stacktrace
+      - name: Cross-mod integration game tests (milestone)
+        if: env.MILESTONE != ''
+        run: |
+          ./gradlew :bubbas_totems_artifacts:runGameTest -PwithMobs -PwithBeacons -PmilestoneTests -PrerunGametests --stacktrace
+          ./gradlew :bubbas_infused_gems:runGameTest -PwithBeacons -PmilestoneTests -PrerunGametests --stacktrace
+          ./gradlew :bubbas_reworked_mobs:runGameTest -PwithBeacons -PwithGems -PmilestoneTests -PrerunGametests --stacktrace
       - name: Upload reports on failure
         if: failure()
         uses: actions/upload-artifact@v7
@@ -85,6 +93,14 @@ jobs:
         with:
           name: client-gametest-screenshots
           path: mods/*/build/run/clientGameTest/screenshots/
+      - name: Upload client logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: client-gametest-logs
+          path: |
+            mods/*/build/run/clientGameTest/logs/
+            mods/*/build/run/clientGameTest/crash-reports/
 
   datapacks:
     runs-on: ubuntu-24.04
@@ -127,10 +143,12 @@ jobs:
           zips=()
           for kind in datapacks resourcepacks; do
             [ -f "$kind/$name/pack.mcmeta" ] || continue
-            have="$(cat "$kind/$name/VERSION" 2>/dev/null || echo 0.1.0)"
+            [ ! -f "$kind/$name/DISABLED" ] || { echo "$kind/$name is DISABLED; refusing release."; exit 1; }
+            have="$(tr -d '\r\n ' < "$kind/$name/VERSION" 2>/dev/null || echo 0.1.0)"
             [ "$have" = "$ver" ] || { echo "$kind/$name/VERSION is $have, tag says $ver"; exit 1; }
             zips+=("build/packs/$kind/$name-$ver.zip")
           done
+          [ "${#zips[@]}" -gt 0 ] || { echo "No buildable packs found for $TAG"; exit 1; }
           python3 tools/pack.py build "$name"
           gh release create "$TAG" "${zips[@]}" --title "$name $ver" --notes "See the project's README and CREDITS.md."
 
@@ -164,10 +182,17 @@ jobs:
         run: |
           name="${TAG%%/v*}"; ver="${TAG#*/v}"
           if [ ! -f "mods/$name/build.gradle" ]; then echo "$TAG is not a mod; nothing to publish here."; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
-          have="$(sed -n 's/^mod_version=//p' "mods/$name/gradle.properties")"
+          props="mods/$name/gradle.properties"
+          if grep -Eq '^[[:space:]]*internal[[:space:]]*=[[:space:]]*true[[:space:]]*$' "$props"; then
+            echo "mods/$name is internal; refusing release."; exit 1
+          fi
+          if grep -Eq '^[[:space:]]*disabled[[:space:]]*=[[:space:]]*[^[:space:]]' "$props"; then
+            echo "mods/$name is disabled; refusing release."; exit 1
+          fi
+          have="$(sed -n 's/^mod_version=//p' "$props" | tr -d '\r ')"
           [ "$have" = "$ver" ] || { echo "mods/$name mod_version is $have, tag says $ver"; exit 1; }
           echo "name=$name" >> "$GITHUB_OUTPUT"
-          echo "modrinth=$(sed -n 's/^modrinth_project=//p' "mods/$name/gradle.properties")" >> "$GITHUB_OUTPUT"
+          echo "modrinth=$(sed -n 's/^modrinth_project=//p' "$props" | tr -d '\r ')" >> "$GITHUB_OUTPUT"
       - name: Build the jar
         if: ${{ !steps.tag.outputs.skip }}
         run: ./gradlew :${{ steps.tag.outputs.name }}:jar --stacktrace
@@ -178,8 +203,25 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           name="${{ steps.tag.outputs.name }}"
-          notes="mods/$name/CHANGELOG.md"; [ -f "$notes" ] || notes=/dev/null
-          gh release create "$TAG" $(ls mods/$name/build/libs/$name-*.jar | grep -v -- -sources) --title "$name ${TAG#*/v}" --notes-file "$notes"
+          ver="${TAG#*/v}"
+          notes_file="$(mktemp)"
+          if [ -f "mods/$name/CHANGELOG.md" ]; then
+            python3 -c '
+import re, sys
+text = open(sys.argv[1], encoding="utf-8").read()
+ver = re.escape(sys.argv[2])
+m = re.search(rf"(?ms)^## {ver}[^\n]*\n(.*?)(?=^## |\Z)", text)
+print((m.group(1) if m else text).strip())
+' "mods/$name/CHANGELOG.md" "$ver" > "$notes_file"
+          fi
+          jars=()
+          for f in "mods/$name/build/libs/$name"-*.jar; do
+            [[ "$f" == *-sources.jar ]] && continue
+            [ -f "$f" ] && jars+=("$f")
+          done
+          [ "${#jars[@]}" -gt 0 ] || { echo "No built jar found for $name"; exit 1; }
+          gh release create "$TAG" "${jars[@]}" --title "$name $ver" --notes-file "$notes_file"
+          rm -f "$notes_file"
       - name: Modrinth
         if: ${{ !steps.tag.outputs.skip && steps.tag.outputs.modrinth != '' && env.MODRINTH_TOKEN != '' }}
         run: ./gradlew :${{ steps.tag.outputs.name }}:modrinth --no-configuration-cache --stacktrace

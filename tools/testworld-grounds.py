@@ -18,7 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "testworlds" / "builder" / "data" / "bubba_testworld" / "function"
 GEMS_LANG = ROOT / "mods" / "bubbas_infused_gems" / "src" / "main" / "resources" / "assets" / "bubbas_infused_gems" / "lang" / "en_us.json"
-VANILLA_LANG = ROOT / "build" / "mcsrc" / "26.3" / "vanilla" / "assets" / "minecraft" / "lang" / "en_us.json"
+MC_VER = next((l.split("=", 1)[1].strip() for l in (ROOT / "gradle.properties").read_text(encoding="utf-8").splitlines() if l.startswith("minecraft_version=")), "26.3")
+VANILLA_LANG = ROOT / "build" / "mcsrc" / MC_VER / "vanilla" / "assets" / "minecraft" / "lang" / "en_us.json"
 
 
 def _lang(path):

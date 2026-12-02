@@ -41,7 +41,20 @@ function Add-Mod([string]$idOrSlug, [int]$depth) {
 		$dest = Join-Path $mods $file.filename
 		Invoke-WebRequest $file.url -OutFile $dest -Headers $ua
 		if ((Get-FileHash $dest -Algorithm SHA512).Hash.ToLower() -ne $file.hashes.sha512) { Remove-Item $dest; throw "Checksum mismatch for $($file.filename)." }
-		Add-Content -Path $listFile -Value "$($project.slug)`t$($file.filename)" -Encoding utf8NoBOM
+		$kept = @()
+		if (Test-Path $listFile) {
+			foreach ($line in @(Get-Content $listFile)) {
+				$parts = $line -split "`t", 2
+				if ($parts.Count -eq 2 -and $parts[0] -eq $project.slug -and $parts[1] -ne $file.filename) {
+					$old = Join-Path $mods $parts[1]
+					if (Test-Path $old) { Remove-Item $old -Confirm:$false }
+				} elseif ($line) {
+					$kept += $line
+				}
+			}
+		}
+		$kept += "$($project.slug)`t$($file.filename)"
+		Set-Content -Path $listFile -Value $kept -Encoding utf8NoBOM
 		Write-Output "$indent$($project.title) $($version.version_number): installed ($($file.filename))"
 	}
 	foreach ($dep in $version.dependencies | Where-Object { $_.dependency_type -eq 'required' -and $_.project_id }) {

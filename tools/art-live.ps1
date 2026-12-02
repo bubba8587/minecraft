@@ -91,7 +91,7 @@ if ($Remove) {
 $set16 = @{}; $set32 = @{}
 foreach ($mod in Get-ChildItem (Join-Path $root "mods") -Directory) {
 	$props = Join-Path $mod.FullName "gradle.properties"
-	if ((Test-Path $props) -and ((Get-Content $props) -match '^\s*(internal|disabled)\s*=\s*true')) { continue }
+	if ((Test-Path $props) -and ((Get-Content $props) -match '^\s*internal\s*=\s*true\s*$|^\s*disabled\s*=\s*\S')) { continue }
 	foreach ($pair in @(
 		@{ set = $set16; assets = Join-Path $mod.FullName "src\main\resources\assets" },
 		@{ set = $set32; assets = Join-Path $mod.FullName "src\main\resources\resourcepacks\$($mod.Name)_32x\assets" })) {

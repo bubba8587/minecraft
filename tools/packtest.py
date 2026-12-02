@@ -17,7 +17,7 @@ A pack with no tests still has to load: any ERROR in the log fails the run.
 Versions come from gradle.properties (minecraft_version, loader_version, fabric_api_version).
 Needs Java matching the Minecraft version (JAVA_HOME or PATH). Standard library only.
 """
-import hashlib, json, os, shutil, subprocess, sys, urllib.parse, urllib.request
+import hashlib, json, os, shutil, socket, subprocess, sys, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,14 +28,27 @@ FABRIC_API = "P7dR8mSH"  # Modrinth project id of Fabric API
 PACKTEST = "XsKUhp45"    # Modrinth project id of PackTest
 
 
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
 def fetch(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300) as r:
         return r.read()
 
 
+def write_atomic(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_bytes(data)
+    tmp.replace(path)
+
+
 def props():
     out = {}
-    for line in (ROOT / "gradle.properties").read_text().splitlines():
+    for line in (ROOT / "gradle.properties").read_text(encoding="utf-8").splitlines():
         if "=" in line and not line.lstrip().startswith("#"):
             k, v = line.split("=", 1)
             out[k.strip()] = v.strip()
@@ -57,8 +70,7 @@ def modrinth_file(project, mc, version_number=None):
         data = fetch(f["url"])
         if hashlib.sha512(data).hexdigest() != f["hashes"]["sha512"]:
             sys.exit(f"SHA-512 mismatch for {f['filename']}; refusing to use it")
-        CACHE.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
+        write_atomic(path, data)
     return path
 
 
@@ -66,8 +78,7 @@ def fabric_server(mc, loader):
     installer = next(v["version"] for v in json.loads(fetch("https://meta.fabricmc.net/v2/versions/installer")) if v["stable"])
     path = CACHE / f"fabric-server-{mc}-{loader}-{installer}.jar"
     if not path.is_file():
-        CACHE.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(fetch(f"https://meta.fabricmc.net/v2/versions/loader/{mc}/{loader}/{installer}/server/jar"))
+        write_atomic(path, fetch(f"https://meta.fabricmc.net/v2/versions/loader/{mc}/{loader}/{installer}/server/jar"))
     return path
 
 
@@ -84,7 +95,7 @@ def main(argv):
         elif a == "--timeout": timeout = int(next(it))
         else: names.append(a)
 
-    if subprocess.run([sys.executable, str(ROOT / "tools" / "pack.py"), "build", *names]).returncode:
+    if subprocess.run([sys.executable, str(ROOT / "tools" / "pack.py"), "build", "--include-tests", *names]).returncode:
         sys.exit("static checks failed; fix those first")
     dps = sorted(p for p in (ROOT / "datapacks").iterdir()
                  if (p / "pack.mcmeta").is_file() and not (p / "DISABLED").is_file()
@@ -111,7 +122,8 @@ def main(argv):
     for z in zips:
         shutil.copy(z, srv / "world" / "datapacks" / z.name)
     (srv / "eula.txt").write_text("eula=true\n")
-    (srv / "server.properties").write_text("online-mode=false\nwhite-list=false\nserver-port=25599\n"
+    port = free_port()
+    (srv / "server.properties").write_text(f"online-mode=false\nwhite-list=false\nserver-port={port}\n"
                                            "view-distance=4\nsimulation-distance=4\n")
 
     print(f"Minecraft {mc}, Fabric {loader}, {', '.join(m.name for m in mods)}")
@@ -126,7 +138,7 @@ def main(argv):
         log, code = run.stdout, run.returncode
     except subprocess.TimeoutExpired as e:
         log, code = (e.stdout or b"").decode() if isinstance(e.stdout, bytes) else (e.stdout or ""), "timeout"
-    (WORK / "latest.log").write_text(log)
+    (WORK / "latest.log").write_text(log, encoding="utf-8")
 
     lines = log.splitlines()
     errors = [l for l in lines if "/ERROR]" in l]
@@ -140,6 +152,8 @@ def main(argv):
         for child in srv.iterdir():
             if child.name not in ("libraries", "versions", ".fabric"):
                 shutil.rmtree(child) if child.is_dir() else child.unlink()
+    if tests > 0 and not results:
+        errors.append(f"PackTest reported no test results despite {tests} test function(s)")
     if code != 0 or errors:
         print(f"\nFAILED (exit {code})")
         for e in errors[:20]:

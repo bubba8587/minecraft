@@ -6,8 +6,14 @@
 set -euo pipefail
 
 if [ ! -x /opt/jdk25/bin/java ]; then
+	arch="$(uname -m)"
+	case "$arch" in
+		x86_64) ad_arch=x64 ;;
+		aarch64|arm64) ad_arch=aarch64 ;;
+		*) echo "unsupported arch: $arch" >&2; exit 1 ;;
+	esac
 	mkdir -p /opt/jdk25
-	curl -sL "https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hotspot/normal/eclipse" \
+	curl -fsSL --max-time 120 "https://api.adoptium.net/v3/binary/latest/25/ga/linux/${ad_arch}/jdk/hotspot/normal/eclipse" \
 		| tar xz --strip-components=1 -C /opt/jdk25
 fi
 
@@ -18,7 +24,7 @@ if command -v apt-get >/dev/null && [ "$(id -u)" = 0 ]; then
 fi
 
 if [ "${CENTRAL_MIRROR:-auto}" != off ]; then
-	code=$(curl -s -o /dev/null -w '%{http_code}' https://repo.maven.apache.org/maven2/com/google/guava/guava/33.0.0-jre/guava-33.0.0-jre.pom || true)
+	code=$(curl -s --max-time 15 -o /dev/null -w '%{http_code}' https://repo.maven.apache.org/maven2/com/google/guava/guava/33.0.0-jre/guava-33.0.0-jre.pom || true)
 	if [ "$code" != 200 ] || [ "${CENTRAL_MIRROR:-auto}" = on ]; then
 		mkdir -p ~/.gradle/init.d
 		cat > ~/.gradle/init.d/central-mirror.gradle <<'GRADLE'

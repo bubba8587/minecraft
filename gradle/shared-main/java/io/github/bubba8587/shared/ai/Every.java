@@ -22,7 +22,7 @@ public final class Every {
 		if (tick < next) {
 			return false;
 		}
-		next = Math.max(next + period, tick + 1);
+		next = tick + period;
 		return true;
 	}
 }

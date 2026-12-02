@@ -141,7 +141,7 @@ def main():
 	errors, warnings = [], []
 
 	for src in walk():
-		rel_src = os.path.relpath(src, ROOT)
+		rel_src = os.path.relpath(src, ROOT).replace(os.sep, "/")
 		try:
 			text = open(src, encoding="utf-8").read()
 		except UnicodeDecodeError:
@@ -154,7 +154,8 @@ def main():
 			ref = m.group(1)
 			if "/" not in ref and not src.endswith(".md"):
 				continue
-			line = text[text.rfind("\n", 0, m.start()) + 1:text.find("\n", m.end())]
+			nl = text.find("\n", m.end())
+			line = text[text.rfind("\n", 0, m.start()) + 1:(len(text) if nl == -1 else nl)]
 			if "src:" in line or "://" in line or "github.com" in line:
 				continue
 			refs.add((ref, (m.group(2) or "")[1:]))
@@ -174,7 +175,7 @@ def main():
 						errors.append(f"{rel_src}: dead link {ref}")
 				continue
 			if anchor and anchor not in anchors(target):
-				errors.append(f"{rel_src}: no heading #{anchor} in {os.path.relpath(target, ROOT)}")
+				errors.append(f"{rel_src}: no heading #{anchor} in {os.path.relpath(target, ROOT).replace(os.sep, '/')}")
 
 	index_path = os.path.join(ROOT, "docs", "README.md")
 	index = open(index_path, encoding="utf-8").read() if os.path.exists(index_path) else ""
@@ -199,7 +200,7 @@ def main():
 				size = os.path.getsize(p)
 				if size > DOC_MAX_BYTES and not name.startswith("README") and name != "glossary.md":
 					warnings.append(f"{rel}: {size // 1000} KB, over the {DOC_MAX_BYTES // 1000} KB budget: split it into a folder")
-				if "/reports/" in p and time.time() - os.path.getmtime(p) > REPORT_MAX_DAYS * 86400:
+				if "/reports/" in rel and time.time() - os.path.getmtime(p) > REPORT_MAX_DAYS * 86400:
 					warnings.append(f"{rel}: a docs report older than {REPORT_MAX_DAYS} days: merge it and delete it")
 
 	claude = os.path.join(ROOT, "CLAUDE.md")

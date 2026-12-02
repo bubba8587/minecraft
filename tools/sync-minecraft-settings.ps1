@@ -57,7 +57,7 @@ foreach ($key in $overrides.Keys) {
 	$merged = @($merged | Where-Object { $_ -notmatch "^${key}:" }) + $line
 }
 
-if (-not $Force -and (Test-Path $target) -and ((Compare-Object (Get-Content $target) $merged -SyncWindow 0) -eq $null)) {
+if (-not $Force -and (Test-Path $target) -and ((Compare-Object @(Get-Content $target) $merged -SyncWindow 0) -eq $null)) {
 	Write-Output "Settings already match $($source.FullName)."
 	return
 }

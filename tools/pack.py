@@ -26,6 +26,11 @@ PATH_PART = re.compile(r"^[a-z0-9_./-]+$")
 SKIP = {"VERSION", "README.md", "COMBINE", ".DS_Store", "Thumbs.db"}
 
 
+def is_test_file(rel_posix):
+    parts = rel_posix.split("/")
+    return rel_posix == "packtest.commands" or (len(parts) >= 3 and parts[0] == "data" and parts[2] == "test")
+
+
 def packs(names):
     found = []
     for kind in KINDS:
@@ -50,7 +55,7 @@ def mod_props(mod_dir):
     if not f.is_file():
         return {}
     lines = f.read_text(encoding="utf-8").splitlines()
-    return dict(l.split("=", 1) for l in lines if "=" in l and not l.lstrip().startswith("#"))
+    return {k.strip(): v.strip() for l in lines if "=" in l and not l.lstrip().startswith("#") for k, v in [l.split("=", 1)]}
 
 
 def sources(kind, d):
@@ -61,7 +66,7 @@ def sources(kind, d):
     combine = d / "COMBINE"
     if not combine.is_file():
         base = d / top
-        return {f.relative_to(base).as_posix(): f for f in sorted(base.rglob("*")) if f.is_file()}, []
+        return {f.relative_to(base).as_posix(): f for f in sorted(base.rglob("*")) if f.is_file() and f.name not in SKIP}, []
     files, owners, problems = {}, {}, []
     if (d / top).exists():
         problems.append(f"{top}/ must not exist in a combined pack (it is collected from the COMBINE sources)")
@@ -141,25 +146,39 @@ def version(d):
     return v.read_text().strip() if v.is_file() else "0.1.0"
 
 
-def build(kind, d):
+def build(kind, d, include_tests=False):
     out = ROOT / "build" / "packs" / kind  # datapacks/ and resourcepacks/ apart: a pack may have the same name in both
     out.mkdir(parents=True, exist_ok=True)
     z = out / f"{d.name}-{version(d)}.zip"
     combined = (d / "COMBINE").is_file()
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in sorted(d.rglob("*")):
-            if f.is_file() and f.name not in SKIP:
-                zf.write(f, f.relative_to(d).as_posix())
+            if not f.is_file() or f.name in SKIP:
+                continue
+            rel = f.relative_to(d).as_posix()
+            if not include_tests and is_test_file(rel):
+                continue
+            zf.write(f, rel)
         if combined:
             for rel, f in sources(kind, d)[0].items():
-                zf.write(f, f"{KINDS[kind]}/{rel}")
+                arc = f"{KINDS[kind]}/{rel}"
+                if not include_tests and is_test_file(arc):
+                    continue
+                zf.write(f, arc)
     return z
 
 
 def main(argv):
     if not argv or argv[0] not in ("check", "build"):
         sys.exit(__doc__)
-    cmd, names = argv[0], argv[1:]
+    cmd = argv[0]
+    include_tests = False
+    names = []
+    for a in argv[1:]:
+        if a == "--include-tests":
+            include_tests = True
+        else:
+            names.append(a)
     failed = False
     for kind, d in packs(names):
         problems = check(kind, d)
@@ -171,7 +190,7 @@ def main(argv):
                 print(f"  {p}")
             continue
         if cmd == "build":
-            print(f"ok   {label} -> {build(kind, d).relative_to(ROOT)}")
+            print(f"ok   {label} -> {build(kind, d, include_tests=include_tests).relative_to(ROOT)}")
         else:
             print(f"ok   {label}")
         if (d / "COMBINE").is_file():

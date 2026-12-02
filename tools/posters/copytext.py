@@ -12,7 +12,7 @@ NOTE = re.compile(r"\s*\[(Requires [^\]]+)\]\s*")
 def _allowed():
 	"""{mod section: [string, ...]} from each section's "Allowed" bullets."""
 	out, mod, sub = {}, None, None
-	for line in SPEC.read_text().splitlines():
+	for line in SPEC.read_text(encoding="utf-8").splitlines():
 		if line.startswith("## "):
 			mod, sub = line[3:].strip(), None
 		elif line.startswith("### "):

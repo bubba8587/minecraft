@@ -1,12 +1,14 @@
 // dte:A2
 package io.github.bubba8587.shared.test.mixin;
 
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestException;
 import net.minecraft.gametest.framework.GameTestInfo;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -38,12 +40,13 @@ abstract class FailureContextMixin {
 			String entities = self.getLevel().getEntitiesOfClass(Entity.class, box.inflate(40.0, 10.0, 40.0), e -> true).stream()
 					.map(e -> describe(e, box)).collect(Collectors.joining(", "));
 			StringBuilder blockEntities = new StringBuilder();
-			BlockPos.betweenClosed((int) box.minX - 10, (int) box.minY - 1, (int) box.minZ - 10, (int) box.maxX + 10, (int) box.maxY + 1, (int) box.maxZ + 10)
+			BlockPos.betweenClosed(Mth.floor(box.minX) - 10, Mth.floor(box.minY) - 1, Mth.floor(box.minZ) - 10,
+					Mth.floor(box.maxX) + 10, Mth.floor(box.maxY) + 1, Mth.floor(box.maxZ) + 10)
 					.forEach(p -> {
 						BlockEntity be = self.getLevel().getBlockEntity(p);
 						if (be != null) {
 							blockEntities.append(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType()).getPath())
-									.append(String.format("(%d,%d,%d) ", (int) (p.getX() - box.minX), (int) (p.getY() - box.minY), (int) (p.getZ() - box.minZ)));
+									.append(String.format(Locale.ROOT, "(%d,%d,%d) ", Mth.floor(p.getX() - box.minX), Mth.floor(p.getY() - box.minY), Mth.floor(p.getZ() - box.minZ)));
 						}
 					});
 			System.out.println("FAILURE CONTEXT " + self.id() + " tick " + self.getTick() + " night " + self.getLevel().isDarkOutside() + " players "
@@ -57,7 +60,7 @@ abstract class FailureContextMixin {
 	@Unique
 	private static String describe(Entity e, AABB box) {
 		String where = (box.inflate(1.0).contains(e.position()) ? "in" : "OUTSIDE")
-				+ String.format("(%.1f,%.1f,%.1f)", e.getX() - box.minX, e.getY() - box.minY, e.getZ() - box.minZ);
+				+ String.format(Locale.ROOT, "(%.1f,%.1f,%.1f)", e.getX() - box.minX, e.getY() - box.minY, e.getZ() - box.minZ);
 		if (!(e instanceof Mob m)) {
 			return e.getType().toShortString() + "@" + where;
 		}

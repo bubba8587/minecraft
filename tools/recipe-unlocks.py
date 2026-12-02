@@ -19,15 +19,29 @@ BOOK_TYPES = {
 	"minecraft:smithing_transform", "minecraft:stonecutting",
 }
 FILLER = {"minecraft:stick"}
-INTERNAL = {"refmod", "refpack"}
+
+
+def mod_props(mod_dir):
+	f = mod_dir / "gradle.properties"
+	if not f.is_file():
+		return {}
+	return {k.strip(): v.strip() for l in f.read_text(encoding="utf-8").splitlines()
+			if "=" in l and not l.lstrip().startswith("#") for k, v in [l.split("=", 1)]}
 
 
 def data_roots():
 	for mod in sorted((ROOT / "mods").iterdir()):
-		if mod.name not in INTERNAL and (mod / "src/main/resources/data").is_dir():
+		if not mod.is_dir():
+			continue
+		props = mod_props(mod)
+		if props.get("internal") == "true" or props.get("disabled"):
+			continue
+		if (mod / "src/main/resources/data").is_dir():
 			yield mod / "src/main/resources/data"
 	for pack in sorted((ROOT / "datapacks").iterdir()):
-		if pack.name not in INTERNAL and (pack / "data").is_dir():
+		if not pack.is_dir() or pack.name == "refpack" or (pack / "DISABLED").is_file():
+			continue
+		if (pack / "data").is_dir():
 			yield pack / "data"
 
 
@@ -72,9 +86,13 @@ def advancement(recipe_id, recipe):
 	for ing in kept:
 		for pred in criterion_items(ing):
 			first = pred if isinstance(pred, str) else pred[0]
-			name = "has_" + first.lstrip("#").split(":", 1)[1].replace("/", "_")
+			ns, path = first.lstrip("#").split(":", 1)
+			name = "has_" + path.replace("/", "_")
+			entry = {"conditions": {"items": [{"items": pred}]}, "trigger": "minecraft:inventory_changed"}
+			if name in criteria and criteria[name] != entry:
+				name = f"has_{ns}_{path.replace('/', '_')}"
 			if name not in criteria:
-				criteria[name] = {"conditions": {"items": [{"items": pred}]}, "trigger": "minecraft:inventory_changed"}
+				criteria[name] = entry
 	criteria["has_the_recipe"] = {"conditions": {"recipes": recipe_id}, "trigger": "minecraft:recipe_unlocked"}
 	return {
 		"parent": "minecraft:recipes/root",
@@ -87,9 +105,12 @@ def advancement(recipe_id, recipe):
 def main():
 	check = "--check" in sys.argv
 	stale = []
+	orphans = []
 	written = 0
+	removed = 0
 	for data in data_roots():
 		for ns_dir in sorted(p for p in data.iterdir() if p.is_dir()):
+			expected = set()
 			for f in sorted((ns_dir / "recipe").rglob("*.json")) if (ns_dir / "recipe").is_dir() else []:
 				recipe = json.loads(f.read_text(encoding="utf-8"))
 				if recipe.get("type") not in BOOK_TYPES:
@@ -98,6 +119,7 @@ def main():
 				recipe_id = f"{ns_dir.name}:{path}"
 				category = recipe.get("category", "misc")
 				out = ns_dir / "advancement/recipes" / category / (path + ".json")
+				expected.add(out)
 				text = json.dumps(advancement(recipe_id, recipe), indent="\t") + "\n"
 				if out.exists() and out.read_text(encoding="utf-8") == text:
 					continue
@@ -107,11 +129,22 @@ def main():
 				out.parent.mkdir(parents=True, exist_ok=True)
 				out.write_text(text, encoding="utf-8", newline="\n")
 				written += 1
+			adv_root = ns_dir / "advancement/recipes"
+			if adv_root.is_dir():
+				for existing in sorted(adv_root.rglob("*.json")):
+					if existing not in expected:
+						if check:
+							orphans.append(existing.relative_to(ROOT).as_posix())
+						else:
+							existing.unlink()
+							removed += 1
 	if check:
 		for s in stale:
 			print("stale or missing:", s)
-		sys.exit(1 if stale else 0)
-	print(f"wrote {written} recipe unlock advancement(s)")
+		for o in orphans:
+			print("orphaned unlock:", o)
+		sys.exit(1 if (stale or orphans) else 0)
+	print(f"wrote {written} recipe unlock advancement(s)" + (f", removed {removed} orphan(s)" if removed else ""))
 
 
 if __name__ == "__main__":

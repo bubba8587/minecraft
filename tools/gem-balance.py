@@ -19,7 +19,8 @@ import html, itertools, json, math, random, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "build" / "mcsrc" / "26.3" / "common" / "net" / "minecraft"
+MC_VER = next((l.split("=", 1)[1].strip() for l in (ROOT / "gradle.properties").read_text(encoding="utf-8").splitlines() if l.startswith("minecraft_version=")), "26.3")
+SRC = ROOT / "build" / "mcsrc" / MC_VER / "common" / "net" / "minecraft"
 OUT_MD = ROOT / "docs" / "research" / "effect-gems-balance.md"
 OUT_HTML = ROOT / "build" / "gem-balance.html"
 
@@ -2027,7 +2028,7 @@ LOOT_GEMS_DIR = DATA / "loot_table" / "gems"
 LOOT_INJECT_DIR = DATA / "loot_table" / "inject"
 MODIFIER_DIR = DATA / "item_modifier"
 GENERATED_DIRS = [RECIPE_DIR, LOOT_GEMS_DIR, LOOT_INJECT_DIR, MODIFIER_DIR]
-VANILLA_DATA = ROOT / "build" / "mcsrc" / "26.3" / "vanilla" / "data" / "minecraft"
+VANILLA_DATA = ROOT / "build" / "mcsrc" / MC_VER / "vanilla" / "data" / "minecraft"
 ARMOR_PIECES = ["helmet", "chestplate", "leggings", "boots"]
 INFUSION_LEVEL = {b: i + 1 for i, (b, _, _, _) in enumerate(BASE_GEMS)}
 
@@ -2158,10 +2159,12 @@ def check_loot(errors, notes):
 	for t in TRIAL_EQUIPMENT[0]:
 		if VANILLA_DATA.exists() and not (VANILLA_DATA / "loot_table" / f"{t}.json").exists():
 			errors.append(f"loot: vanilla 26.3 has no loot table {t}")
-	for level in LOOT:
-		for item in level_pieces(level) + level_weapons(level):
-			if not re.search(rf"Item {item.split(':')[1].upper()} = ", (SRC / "world/item/Items.java").read_text(encoding="utf-8")) and SRC.exists():
-				errors.append(f"loot: no item {item}")
+	if SRC.exists():
+		items_java = (SRC / "world/item/Items.java").read_text(encoding="utf-8")
+		for level in LOOT:
+			for item in level_pieces(level) + level_weapons(level):
+				if not re.search(rf"Item {item.split(':')[1].upper()} = ", items_java):
+					errors.append(f"loot: no item {item}")
 	order = list(LOOT)
 	for a, b in zip(order, order[1:]):
 		if not loot_quality(b, True)[1] > loot_quality(a, True)[1]:

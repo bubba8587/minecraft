@@ -7,7 +7,7 @@
 modid: lowercase letters, digits and underscores, 2-64 chars, starting with a letter.
 Then: ./gradlew :<modid>:build
 """
-import json, re, sys
+import argparse, json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,11 +25,28 @@ def write(path, text):
     path.write_text(text, encoding="utf-8")
 
 
+def default_java_version():
+    for line in (ROOT / "gradle.properties").read_text(encoding="utf-8").splitlines():
+        if line.startswith("java_version="):
+            return line.split("=", 1)[1].strip()
+    return "25"
+
+
+def default_resource_pack_format():
+    meta = ROOT / "resourcepacks" / "bubbas_32x" / "pack.mcmeta"
+    if meta.is_file():
+        p = json.loads(meta.read_text(encoding="utf-8")).get("pack", {})
+        return p.get("min_format", 97), p.get("max_format", 97)
+    return 97, 97
+
+
 def main(argv):
-    if len(argv) < 2:
-        sys.exit(__doc__)
-    modid, name = argv[0], argv[1]
-    desc = argv[argv.index("--description") + 1] if "--description" in argv else ""
+    parser = argparse.ArgumentParser(description="Create a new Fabric mod under mods/<modid>/.")
+    parser.add_argument("modid")
+    parser.add_argument("name")
+    parser.add_argument("--description", default="")
+    args = parser.parse_args(argv)
+    modid, name, desc = args.modid, args.name, args.description
     if not re.fullmatch(r"[a-z][a-z0-9_]{1,63}", modid):
         sys.exit("modid must be lowercase letters, digits, underscores; start with a letter; 2-64 chars")
     d = ROOT / "mods" / modid
@@ -38,6 +55,8 @@ def main(argv):
     pkg = f"{GROUP}.{modid}"
     pdir = pkg.replace(".", "/")
     cls = camel(modid)
+    java_ver = default_java_version()
+    min_fmt, max_fmt = default_resource_pack_format()
 
     write(d / "build.gradle", "plugins {\n\tid 'net.fabricmc.fabric-loom'\n}\napply from: rootProject.file('gradle/fabric-mod.gradle')\n\ndependencies {\n\t// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.\n}\n")
     write(d / "gradle.properties", f"mod_id={modid}\nmod_version=0.1.0\nmaven_group={GROUP}\n")
@@ -53,13 +72,13 @@ def main(argv):
     }
     write(d / "src/main/resources/fabric.mod.json", json.dumps(fmj, indent="\t") + "\n")
     for env, src in (("", "main"), (".client", "client")):
-        mixin = {"required": True, "package": f"{pkg}{env}.mixin", "compatibilityLevel": "JAVA_25",
+        mixin = {"required": True, "package": f"{pkg}{env}.mixin", "compatibilityLevel": f"JAVA_{java_ver}",
                  "mixins" if not env else "client": [], "injectors": {"defaultRequire": 1}}
         write(d / f"src/{src}/resources/{modid}{env}.mixins.json", json.dumps(mixin, indent="\t") + "\n")
     write(d / f"src/main/resources/assets/{modid}/lang/en_us.json", "{\n}\n")
     # B16 textures16and32: the 32x set's source folder; it ships in the combined pack resourcepacks/bubbas_32x, not
     # the jar, and test runs register it as a built-in pack (specs/textures.md).
-    rp = {"pack": {"description": f"{name} 32x textures (Classic Faithful style)", "min_format": 97, "max_format": 97}}
+    rp = {"pack": {"description": f"{name} 32x textures (Classic Faithful style)", "min_format": min_fmt, "max_format": max_fmt}}
     write(d / f"src/main/resources/resourcepacks/{modid}_32x/pack.mcmeta", json.dumps(rp, indent=2) + "\n")
     (d / f"src/main/resources/resourcepacks/{modid}_32x/assets/{modid}/textures").mkdir(parents=True, exist_ok=True)
     (d / f"src/main/resources/assets/{modid}/textures").mkdir(parents=True, exist_ok=True)

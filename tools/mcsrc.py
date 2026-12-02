@@ -29,11 +29,14 @@ def main():
         jars = list(CACHE.glob(f"{glob}/{mc}/*-{mc}-sources.jar"))
         if jars:
             found = True
-            zipfile.ZipFile(jars[0]).extractall(out / part)
+            with zipfile.ZipFile(jars[0]) as zf:
+                zf.extractall(out / part)
             print(f"{part}: {out / part}")
     if not found:
         sys.exit(f"no decompiled sources for {mc}; run ./gradlew :refmod:genSources first")
-    client_jar = Path.home() / ".gradle" / "caches" / "fabric-loom" / mc / "minecraft-client.jar"
+    import os
+    gradle_home = Path(os.environ.get("GRADLE_USER_HOME", str(Path.home() / ".gradle")))
+    client_jar = gradle_home / "caches" / "fabric-loom" / mc / "minecraft-client.jar"
     if client_jar.is_file():
         with zipfile.ZipFile(client_jar) as z:
             for n in z.namelist():

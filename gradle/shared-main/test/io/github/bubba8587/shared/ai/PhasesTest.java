@@ -201,6 +201,46 @@ class PhasesTest {
 	}
 
 	@Test
+	void everyDoesNotDoubleFireAfterAPause() {
+		Every e = new Every(20, new java.util.SplittableRandom(7));
+		assertTrue(e.due(0) || e.due(20));
+		assertTrue(e.due(200));
+		assertFalse(e.due(201), "should wait a full period after a pause");
+		assertFalse(e.due(219));
+		assertTrue(e.due(220));
+	}
+
+	@Test
+	void resumeSetsElapsedTicksBeforeRunningOnEnter() {
+		int[] seenTicks = { -1 };
+		boolean[] seenSettling = { true };
+		Phases<S>[] box = new Phases[1];
+		box[0] = Phases.of("r", S.class)
+				.openEnded(S.IDLE, "waits")
+				.limit(S.CHASE, 100, S.IDLE)
+				.limit(S.LUNGE, 20, S.REST)
+				.limit(S.REST, 30, S.IDLE)
+				.beat(S.LUNGE, 8)
+				.onEnter(S.LUNGE, r -> {
+					seenTicks[0] = box[0].ticksIn();
+					seenSettling[0] = box[0].settling();
+				})
+				.start(S.IDLE);
+		box[0].resume(S.LUNGE, 10, "loaded");
+		assertEquals(10, seenTicks[0]);
+		assertFalse(seenSettling[0]);
+	}
+
+	@Test
+	void trackedMindDescribesLiveMindAndClearAllEmpties() {
+		Object mob = new Object();
+		Phases<S> p = mind().track(mob);
+		assertTrue(Phases.describe(mob).contains("test IDLE"));
+		Phases.clearAll();
+		assertEquals("", Phases.describe(mob));
+	}
+
+	@Test
 	void attemptsRememberABoundedNumberOfTargets() {
 		Attempts<Integer> a = new Attempts<>(1, 1000);
 		for (int i = 0; i < Attempts.MAX_REMEMBERED + 10; i++) {

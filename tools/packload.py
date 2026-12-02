@@ -18,7 +18,7 @@ and fails if the log shows an error or a warning that mentions a tested pack's n
 or if a command answers with an error. Needs Java matching the Minecraft version on PATH
 or in JAVA_HOME. Standard library only.
 """
-import hashlib, json, os, queue, re, shutil, subprocess, sys, threading, time, urllib.request
+import hashlib, json, os, queue, re, shutil, socket, subprocess, sys, threading, time, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,13 +33,19 @@ CMD_ERRORS = re.compile(r"Unknown or incomplete command|Incorrect argument|Unkno
                         r"Unknown (?:item|block|entity|dimension|predicate|loot table)")
 
 
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
 def fetch(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
         return r.read()
 
 
 def default_mc():
-    for line in (ROOT / "gradle.properties").read_text().splitlines():
+    for line in (ROOT / "gradle.properties").read_text(encoding="utf-8").splitlines():
         if line.startswith("minecraft_version="):
             return line.split("=", 1)[1].strip()
     sys.exit("minecraft_version not found in gradle.properties")
@@ -58,7 +64,9 @@ def server_jar(mc):
     if hashlib.sha1(data).hexdigest() != info["sha1"]:
         sys.exit("server jar SHA-1 mismatch; refusing to run it")
     WORK.mkdir(parents=True, exist_ok=True)
-    jar.write_bytes(data)
+    tmp = jar.with_suffix(".jar.tmp")
+    tmp.write_bytes(data)
+    tmp.replace(jar)
     return jar
 
 
@@ -96,23 +104,32 @@ def main(argv):
     for z in zips:
         shutil.copy(z, srv / "world" / "datapacks" / z.name)
     (srv / "eula.txt").write_text("eula=true\n")
+    port = free_port()
     (srv / "server.properties").write_text(
         "online-mode=false\nspawn-protection=0\n"
-        "view-distance=4\nsimulation-distance=4\nsync-chunk-writes=false\nserver-port=25599\n"
+        f"view-distance=4\nsimulation-distance=4\nsync-chunk-writes=false\nserver-port={port}\n"
         "initial-enabled-packs=vanilla\n")
 
     commands = ["datapack list"]
     for p in dps:
         f = p / "packtest.commands"
         if f.is_file():
-            commands += [l.strip() for l in f.read_text().splitlines() if l.strip() and not l.strip().startswith("#")]
+            commands += [l.strip() for l in f.read_text(encoding="utf-8").splitlines() if l.strip() and not l.strip().startswith("#")]
 
     print(f"starting Minecraft {mc} server with {', '.join(z.name for z in zips)}")
     proc = subprocess.Popen([java(), "-Xmx2G", "-jar", str(jar), "--nogui"], cwd=srv,
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, bufsize=1)
     lines = queue.Queue()
-    threading.Thread(target=lambda: [lines.put(l) for l in proc.stdout] and lines.put(None), daemon=True).start()
+
+    def pump():
+        try:
+            for l in proc.stdout:
+                lines.put(l)
+        finally:
+            lines.put(None)
+
+    threading.Thread(target=pump, daemon=True).start()
     log, problems = [], []
 
     def read_until(pred, secs):
@@ -164,6 +181,7 @@ def main(argv):
     finally:
         if proc.poll() is None:
             proc.kill()
+            proc.wait()
 
     ns_re = re.compile("|".join(re.escape(n) + ":" for n in namespaces)) if namespaces else None
     for l in log:

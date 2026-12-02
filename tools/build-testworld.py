@@ -68,11 +68,12 @@ def gradle_build():
 
 
 def mod_jars():
+    mc = packtest.props()["minecraft_version"]
     jars = []
     for m in MODS:
-        found = [j for j in (ROOT / "mods" / m / "build" / "libs").glob(f"{m}-*.jar") if "sources" not in j.name]
+        found = [j for j in (ROOT / "mods" / m / "build" / "libs").glob(f"{m}-*+{mc}.jar") if "sources" not in j.name]
         if not found:
-            sys.exit(f"no jar for {m}; run without --no-build")
+            sys.exit(f"no jar for {m} (+{mc}); run without --no-build")
         jars.append(max(found, key=os.path.getmtime))
     return jars + library_jars()
 
@@ -80,8 +81,9 @@ def mod_jars():
 def library_jars():
     """Required outside mods (B9), taken from the Gradle cache the mod builds fill. Stormie's Spiders is pinned by
     Modrinth version id in gradle/stormies-spiders.gradle (Reworked Mobs depends on it)."""
-    vid = re.search(r"stormies-spiders:(\w+)", (ROOT / "gradle" / "stormies-spiders.gradle").read_text()).group(1)
-    cache = Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "maven.modrinth" / "stormies-spiders" / vid
+    vid = re.search(r"stormies-spiders:(\w+)", (ROOT / "gradle" / "stormies-spiders.gradle").read_text(encoding="utf-8")).group(1)
+    gradle_home = Path(os.environ.get("GRADLE_USER_HOME", str(Path.home() / ".gradle")))
+    cache = gradle_home / "caches" / "modules-2" / "files-2.1" / "maven.modrinth" / "stormies-spiders" / vid
     found = sorted(cache.glob("*/*.jar"))
     if not found:
         sys.exit(f"Stormie's Spiders {vid} not in the Gradle cache; run ./gradlew :bubbas_reworked_mobs:build once")
@@ -140,8 +142,9 @@ def prepare_server(srv, jars, with_builder):
     if with_builder:
         shutil.copytree(BUILDER, srv / "world" / "datapacks" / "builder")
     (srv / "eula.txt").write_text("eula=true\n")
+    port = packtest.free_port()
     (srv / "server.properties").write_text(
-        "online-mode=false\nwhite-list=false\nserver-port=25598\nspawn-protection=0\n"
+        f"online-mode=false\nwhite-list=false\nserver-port={port}\nspawn-protection=0\n"
         "level-name=world\nlevel-type=minecraft\\:flat\n"
         f"generator-settings={FLAT.replace(':', chr(92) + ':')}\n"
         "generate-structures=false\ngamemode=creative\ndifficulty=normal\n"
@@ -154,7 +157,7 @@ class Server:
     """A server process driven through its console; send() checks each command's reply."""
 
     def __init__(self, srv, launcher, timeout):
-        self.srv, self.log, self.problems = srv, [], []
+        self.srv, self.log, self.problems, self._stopping = srv, [], [], False
         self.proc = subprocess.Popen([java(), "-Xmx2G", "-jar", str(launcher), "nogui"], cwd=srv,
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                      text=True, encoding="utf-8", errors="replace", bufsize=1)
@@ -164,9 +167,11 @@ class Server:
             self.fail(f"server did not finish starting (exit code {self.proc.poll()})")
 
     def _pump(self):
-        for l in self.proc.stdout:
-            self.lines.put(l)
-        self.lines.put(None)
+        try:
+            for l in self.proc.stdout:
+                self.lines.put(l)
+        finally:
+            self.lines.put(None)
 
     def read_until(self, pred, secs):
         end = time.time() + secs
@@ -251,13 +256,21 @@ class Server:
         self.fail("forceloaded chunks never finished loading")
 
     def stop(self):
+        if self._stopping:
+            return
+        self._stopping = True
         if self.proc.poll() is None:
-            self.raw("stop")
+            try:
+                self.proc.stdin.write("stop\n")
+                self.proc.stdin.flush()
+            except (BrokenPipeError, OSError):
+                pass
             self.read_until(lambda l: False, 1)
             try:
                 self.proc.wait(90)
             except subprocess.TimeoutExpired:
                 self.proc.kill()
+                self.proc.wait()
             time.sleep(0.5)
             while True:
                 try:

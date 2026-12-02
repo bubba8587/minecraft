@@ -82,8 +82,15 @@ def average(path):
 
 
 def main():
+	repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+	mc_ver = '26.3'
+	with open(os.path.join(repo, 'gradle.properties'), encoding='utf-8') as f:
+		for line in f:
+			if line.startswith('minecraft_version='):
+				mc_ver = line.split('=', 1)[1].strip()
+				break
 	ap = argparse.ArgumentParser()
-	ap.add_argument('--mcsrc', default='/home/user/minecraft/build/mcsrc/26.3/vanilla')
+	ap.add_argument('--mcsrc', default=os.path.join(repo, 'build', 'mcsrc', mc_ver, 'vanilla'))
 	ap.add_argument('--preview')
 	args = ap.parse_args()
 	tex = os.path.join(args.mcsrc, 'assets/minecraft/textures')

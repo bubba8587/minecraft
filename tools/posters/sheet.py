@@ -9,6 +9,8 @@ SHOTS = Path(__file__).resolve().parents[2] / "mods/postershots/build/run/poster
 
 def sheet(out, pattern, cols=4, w=480):
 	fs = [f for p in pattern.split(",") for f in sorted(glob.glob(str(SHOTS / p)))]
+	if not fs:
+		sys.exit(f"no shots matching {pattern} in {SHOTS}")
 	h = w * 9 // 16
 	rows = (len(fs) + cols - 1) // cols
 	s = Image.new("RGB", (cols * w, rows * (h + 16)), "black")
@@ -23,4 +25,6 @@ def sheet(out, pattern, cols=4, w=480):
 
 
 if __name__ == "__main__":
+	if len(sys.argv) < 3:
+		sys.exit(__doc__)
 	sheet(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 4)
