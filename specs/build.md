@@ -40,4 +40,4 @@ Code every mod uses lives once, in `gradle/`, and the shared build script puts i
 
 - `pwsh tools/install-to-modrinth.ps1`: build every mod and install it into the Modrinth App profile "mod testing".
 - `pwsh tools/add-modrinth-mod.ps1 <slug>`: add an outside Modrinth mod (plus its required dependencies) to "mod testing" only.
-- `pwsh tools/sync-minecraft-settings.ps1`: copy the owner's own Minecraft settings (keybinds, video, sound) into the "mod testing" profile.
+- `pwsh tools/sync-minecraft-settings.ps1`: copy the owner's own Minecraft settings (keybinds, video, sound) into the "mod testing" profile. Run only when the owner asks for it: the install never runs it, and nothing an agent does may change the profile's game settings (owner).

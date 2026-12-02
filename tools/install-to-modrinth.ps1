@@ -5,8 +5,8 @@
 #   pwsh tools/install-to-modrinth.ps1 -Profile "other"     # another profile (must be Fabric on the repo's Minecraft version)
 #   pwsh tools/install-to-modrinth.ps1 -ResetWorld          # also write over the test worlds (flat and natural) with fresh copies (no old copy kept)
 #
-# Also copies the test world (testworlds/bubba-test-world) into the profile's saves as "Bubba Test World" when missing,
-# and the owner's own game settings (tools/sync-minecraft-settings.ps1).
+# Also copies the test world (testworlds/bubba-test-world) into the profile's saves as "Bubba Test World" when missing.
+# Game settings (video, keybinds, sound) are never touched; the only options.txt line it edits is the resource pack list.
 #
 # Uses a JDK from JAVA_HOME if set, otherwise the Java 25 runtime the Modrinth App downloaded (Gradle fetches a full
 # JDK 25 for compiling by itself). Replaces older copies of our jars in the profile; leaves every other mod alone.
@@ -149,6 +149,3 @@ if (Test-Path (Join-Path $naturalPristine "level.dat")) {
 		}
 	}
 }
-
-# The owner's own game settings (keybinds, video, sound) into the profile.
-& (Join-Path $PSScriptRoot "sync-minecraft-settings.ps1") -Profile $Profile

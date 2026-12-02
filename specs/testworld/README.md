@@ -11,7 +11,7 @@ A superflat world with a station for every playable feature, so the owner can tr
   - The copy is made when it's missing.
   - If the pristine world is newer than the copy, the script says so and leaves the copy alone.
   - `-ResetWorld` writes over the copy with a fresh one. No old copies are kept (owner); a reset also deletes any "Bubba Test World (old ...)" backups left by earlier versions of the script.
-  - The install also copies the owner's own game settings (`tools/sync-minecraft-settings.ps1`).
+  - The install leaves the profile's game settings alone (owner); the only `options.txt` line it edits is the resource pack list.
 - Rebuild the world whenever a feature changes what should be tested, and update the [station list](stations.md) and [layout](layout.md) in the same change.
 
 ## World settings
