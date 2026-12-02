@@ -3,7 +3,7 @@
 	"id": "${mod_id}",
 	"version": "${version}",
 	"name": "Bubba's Extra Recipes",
-	"description": "Companion mod for the Bubba's Extra Recipes datapack: the Glider and Synthetic Diamond Ore.",
+	"description": "Companion mod for the Bubba's Extra Recipes datapack: adds the Glider, Quartz Shards, and Synthetic Diamond Ore.",
 	"authors": [
 		"bubba8587"
 	],

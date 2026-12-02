@@ -42,7 +42,7 @@ public final class ClearSkies {
 	private static final Map<ServerLevel, int[]> SERVER = new WeakHashMap<>();
 	private static volatile String clientDimension = "";
 	private static volatile int[] client = NONE;
-	private static volatile long clientReceived;
+	private static volatile long clientReceivedTick = Long.MIN_VALUE;
 
 	private ClearSkies() {
 	}
@@ -81,20 +81,21 @@ public final class ClearSkies {
 	}
 
 	/** Client: store received areas. */
-	public static void received(AreasPayload payload) {
+	public static void received(AreasPayload payload, long gameTime) {
 		int[] columns = new int[payload.columns().size()];
 		for (int i = 0; i < columns.length; i++) {
 			columns[i] = payload.columns().get(i);
 		}
 		client = columns;
 		clientDimension = payload.dimension();
-		clientReceived = System.currentTimeMillis();
+		clientReceivedTick = gameTime;
 	}
 
 	/** Client: forget areas. */
 	public static void clearClient() {
 		client = NONE;
 		clientDimension = "";
+		clientReceivedTick = Long.MIN_VALUE;
 	}
 
 	/** Whether column (x, z) is kept clear of weather. */
@@ -104,7 +105,8 @@ public final class ClearSkies {
 			columns = SERVER.getOrDefault(server, NONE);
 		} else {
 			columns = client;
-			if (columns.length == 0 || System.currentTimeMillis() - clientReceived > 3000L
+			long elapsed = level.getGameTime() - clientReceivedTick;
+			if (columns.length == 0 || clientReceivedTick == Long.MIN_VALUE || elapsed < 0L || elapsed > 60L
 					|| !clientDimension.equals(level.dimension().identifier().toString())) {
 				return false;
 			}

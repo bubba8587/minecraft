@@ -131,9 +131,9 @@ public class MiningMilestoneGameTest {
 		ServerPlayer efficient = survivor(helper);
 		flatEfficiency(efficient, 5);
 		within(helper, ticks(helper, efficient, enchanted(helper, Items.COPPER_PICKAXE, Enchantments.EFFICIENCY, 5), Blocks.GOLD_ORE),
-				23, "Efficiency V copper on gold ore");
+				17, "Efficiency V copper on gold ore");
 		within(helper, ticks(helper, efficient, enchanted(helper, Items.IRON_PICKAXE, Enchantments.EFFICIENCY, 5), Blocks.OBSIDIAN),
-				241, "Efficiency V iron on obsidian");
+				178, "Efficiency V iron on obsidian");
 
 		@SuppressWarnings("removal")
 		ServerPlayer hasted = helper.makeMockServerPlayerInLevel();

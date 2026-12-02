@@ -3,7 +3,7 @@
 	"id": "${mod_id}",
 	"version": "${version}",
 	"name": "Bubba's World Tweaks",
-	"description": "Small world touches: magma under lava makes bubbling lava and smoking lava geysers, and geysers lift you into the air.",
+	"description": "Lava geysers, new stone generators, the Parasitic enchantment, deep-sea fortresses, and three new golems (Amethyst, Scuttler, and Stoker).",
 	"authors": [
 		"bubba8587"
 	],

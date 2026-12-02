@@ -67,7 +67,12 @@ public final class BeaconAreas {
 	/** Every active beacon in the level. */
 	public static List<ActiveBeacon> all(Level level) {
 		Map<BlockPos, ActiveBeacon> map = ACTIVE.get(level);
-		return map == null ? List.of() : List.copyOf(map.values());
+		if (map == null || map.isEmpty()) {
+			return List.of();
+		}
+		long now = level.getGameTime();
+		map.values().removeIf(b -> now - b.lastPulse() > STALE_AFTER);
+		return List.copyOf(map.values());
 	}
 
 	/** Internal: record a beacon's pulse. */

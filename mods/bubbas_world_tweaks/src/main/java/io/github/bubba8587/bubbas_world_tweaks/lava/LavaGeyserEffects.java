@@ -19,11 +19,11 @@ public final class LavaGeyserEffects {
 		int age = geyser.tickCount;
 		if (age % 2 == 0) {
 			for (int i = 0; i < 3; i++) {
-				level.addParticle(ModParticles.LAVA_GEYSER_PLUME, x, y, z, 0.0, 0.0, 0.0);
+				level.addAlwaysVisibleParticle(ModParticles.LAVA_GEYSER_PLUME, x, y, z, 0.0, 0.0, 0.0);
 			}
 		}
 		if (age % 3 == 0) {
-			level.addParticle(ParticleTypes.LARGE_SMOKE, x + (level.getRandom().nextDouble() - 0.5) * 0.6, y + 0.3,
+			level.addAlwaysVisibleParticle(ParticleTypes.LARGE_SMOKE, x + (level.getRandom().nextDouble() - 0.5) * 0.6, y + 0.3,
 					z + (level.getRandom().nextDouble() - 0.5) * 0.6, 0.0, 0.25, 0.0);
 		}
 		if (age % 7 == 0) {

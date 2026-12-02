@@ -60,4 +60,21 @@ public final class StatueEffects {
 			}
 		}
 	}
+
+	/** Statue broken: drop its active area or ring right away. */
+	public static void removed(ServerLevel level, BlockPos pos, TotemType type) {
+		Source source = new Source(pos.immutable());
+		switch (type) {
+			case WARDING -> Wards.remove(level, source);
+			case GATHERING -> GatheringRing.remove(level, pos);
+			case FORTIFICATION -> TotemAreas.remove(level, TotemAreas.Kind.FORTIFICATION, source);
+			case GROWTH -> TotemAreas.remove(level, TotemAreas.Kind.GROWTH, source);
+			case HERDING -> TotemAreas.remove(level, TotemAreas.Kind.HERDING, source);
+			case CLEAR_SKIES -> TotemAreas.remove(level, TotemAreas.Kind.CLEAR_SKIES, source);
+			case NORTH_WIND -> TotemAreas.remove(level, TotemAreas.Kind.NORTH_WIND, source);
+			case SEEKING -> io.github.bubba8587.bubbas_totems_artifacts.seeking.SeekingMap.removed(level, pos);
+			default -> {
+			}
+		}
+	}
 }

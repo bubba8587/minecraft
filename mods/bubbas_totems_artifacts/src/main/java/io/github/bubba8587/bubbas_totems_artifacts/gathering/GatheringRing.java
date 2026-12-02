@@ -22,11 +22,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 /** The Totem of Gathering in a beacon or as a statue: the ring. */
 public final class GatheringRing {
+	private static final String RING_MEMBER_TAG = "bta.ring_member";
+
 	private static final class Ring {
 		final BlockPos beacon;
 		AABB area;
@@ -51,7 +54,20 @@ public final class GatheringRing {
 
 	public static void initialize() {
 		ServerTickEvents.END_LEVEL_TICK.register(GatheringRing::tick);
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			for (Map<BlockPos, Ring> map : RINGS.values()) {
+				for (Ring ring : map.values()) {
+					release(ring);
+				}
+			}
+			RINGS.clear();
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> RINGS.clear());
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity.removeTag(RING_MEMBER_TAG)) {
+				restore(entity);
+			}
+		});
 	}
 
 	/** Start or refresh the ring round a beacon. */
@@ -66,6 +82,17 @@ public final class GatheringRing {
 		ring.radius = radius;
 		ring.height = height;
 		ring.expiresAt = level.getGameTime() + lifetimeTicks;
+	}
+
+	/** Beacon or statue removed: release its ring immediately. */
+	public static void remove(ServerLevel level, BlockPos beacon) {
+		Map<BlockPos, Ring> rings = RINGS.get(level);
+		if (rings != null) {
+			Ring ring = rings.remove(beacon);
+			if (ring != null) {
+				release(ring);
+			}
+		}
 	}
 
 	/** Entities in a beacon's ring. */
@@ -88,10 +115,7 @@ public final class GatheringRing {
 			return;
 		}
 		long now = level.getGameTime();
-		Set<Entity> taken = new HashSet<>();
-		for (Ring ring : rings.values()) {
-			taken.addAll(ring.members);
-		}
+		Set<Entity> taken = null;
 		for (Iterator<Ring> it = rings.values().iterator(); it.hasNext(); ) {
 			Ring ring = it.next();
 			if (ring.expiresAt < now) {
@@ -100,7 +124,13 @@ public final class GatheringRing {
 				continue;
 			}
 			ring.members.removeIf(e -> !e.isAlive());
-			if ((now + ring.beacon.hashCode()) % TotemsTuning.RING_COLLECT_TICKS == 0) {
+			if ((now + ring.beacon.hashCode()) % TotemsTuning.RING_COLLECT_TICKS == 0 && ring.members.size() < TotemsTuning.RING_MAX_MEMBERS) {
+				if (taken == null) {
+					taken = new HashSet<>();
+					for (Ring r : rings.values()) {
+						taken.addAll(r.members);
+					}
+				}
 				collect(level, ring, taken);
 			}
 			steer(level, ring, now);
@@ -118,6 +148,7 @@ public final class GatheringRing {
 			}
 			ring.members.add(e);
 			taken.add(e);
+			e.addTag(RING_MEMBER_TAG);
 			e.setNoGravity(true);
 			if (e instanceof ItemEntity item) {
 				item.setUnlimitedLifetime();
@@ -131,6 +162,7 @@ public final class GatheringRing {
 		for (int i = 0; i < count; i++) {
 			Entity e = ring.members.get(i);
 			if (e instanceof ExperienceOrb && level.getNearestPlayer(e.getX(), e.getY(), e.getZ(), TotemsTuning.RING_XP_RELEASE_DISTANCE, EntitySelector.NO_SPECTATORS) instanceof Player) {
+				e.removeTag(RING_MEMBER_TAG);
 				e.setNoGravity(false);
 				ring.members.remove(i);
 				i--;
@@ -152,13 +184,18 @@ public final class GatheringRing {
 		}
 	}
 
+	private static void restore(Entity e) {
+		e.setNoGravity(false);
+		if (e instanceof ItemEntity item) {
+			item.setExtendedLifetime();
+		}
+	}
+
 	private static void release(Ring ring) {
 		for (Entity e : ring.members) {
+			e.removeTag(RING_MEMBER_TAG);
 			if (e.isAlive()) {
-				e.setNoGravity(false);
-				if (e instanceof ItemEntity item) {
-					item.setExtendedLifetime();
-				}
+				restore(e);
 			}
 		}
 		ring.members.clear();

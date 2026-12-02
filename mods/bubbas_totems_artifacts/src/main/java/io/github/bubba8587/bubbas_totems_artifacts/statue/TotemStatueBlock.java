@@ -96,9 +96,7 @@ public class TotemStatueBlock extends HorizontalDirectionalBlock {
 
 	@Override
 	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-		if (type(state) == TotemType.SEEKING) {
-			SeekingMap.removed(level, pos);
-		}
+		StatueEffects.removed(level, pos, type(state));
 	}
 
 	@Override
@@ -118,6 +116,9 @@ public class TotemStatueBlock extends HorizontalDirectionalBlock {
 		}
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
+		if (!player.getAbilities().mayBuild || !player.mayUseItemAt(pos, use.getClickedFace(), use.getItemInHand())) {
+			return InteractionResult.FAIL;
+		}
 		BlockState state = stateFor(type).setValue(FACING, context.getHorizontalDirection().getOpposite());
 		if (!state.canSurvive(level, pos) || !level.isUnobstructed(state, pos, CollisionContext.placementContext(player))
 				|| !level.setBlock(pos, state, Block.UPDATE_ALL_IMMEDIATE)) {

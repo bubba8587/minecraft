@@ -37,7 +37,7 @@ public abstract class PlayerMixin {
 		if (!MiningCurve.replacesEfficiency(stack, state)) {
 			return value;
 		}
-		return value - this.bubbas_reworked_mining$flatEfficiency();
+		return Math.max(0.0, value - this.bubbas_reworked_mining$flatEfficiency());
 	}
 
 	@Unique

@@ -366,7 +366,7 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 		IntArrayList sung = null;
 		while (this.songIndex < this.song.size() && this.song.tick(this.songIndex) <= elapsed) {
 			if (this.song.tick(this.songIndex) == elapsed) {
-				int note = GolemSong.tuned(this.song.note(this.songIndex), this.tuning);
+				int note = this.song.tunedNote(this.songIndex, this.tuning);
 				this.chime(level, note);
 				if (sung == null) {
 					sung = new IntArrayList();
@@ -541,8 +541,9 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 
 	/** Steps the song (and its wind chime) up a semitone. */
 	public void tuneUp(ServerLevel level) {
-		this.tuning = (this.tuning + 1) % GolemSong.NOTES;
-		int note = GolemSong.tuned(this.song.isEmpty() ? 12 : this.song.note(0), this.tuning);
+		int steps = this.song.isEmpty() ? GolemSong.NOTES : this.song.shiftSteps();
+		this.tuning = (this.tuning + 1) % steps;
+		int note = this.song.isEmpty() ? GolemSong.tuned(12, this.tuning) : this.song.tunedNote(0, this.tuning);
 		this.chime(level, note);
 	}
 
@@ -665,8 +666,11 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 					return true;
 				}
 			} else if (event.is(GameEvent.JUKEBOX_PLAY)) {
-				AmethystGolem.this.setJukeboxPlaying(BlockPos.containing(source), true);
-				return true;
+				BlockPos pos = BlockPos.containing(source);
+				if (pos.closerToCenterThan(AmethystGolem.this.position(), GameEvent.JUKEBOX_PLAY.value().notificationRadius())) {
+					AmethystGolem.this.setJukeboxPlaying(pos, true);
+					return true;
+				}
 			} else if (event.is(GameEvent.JUKEBOX_STOP_PLAY)) {
 				AmethystGolem.this.setJukeboxPlaying(BlockPos.containing(source), false);
 				return true;

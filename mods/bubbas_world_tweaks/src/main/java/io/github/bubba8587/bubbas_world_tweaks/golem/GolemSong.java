@@ -14,11 +14,26 @@ public final class GolemSong {
 	public static final int NOTES = 25;
 
 	private final int[] packed;
+	private final int minNote;
+	private final int maxNote;
 
 	/** From packed (tick, note) values, sorted by tick. */
 	public GolemSong(int[] packed) {
 		this.packed = packed.clone();
 		Arrays.sort(this.packed);
+		int lo = NOTES - 1;
+		int hi = 0;
+		for (int p : this.packed) {
+			int n = p & NOTE_MASK;
+			if (n < lo) {
+				lo = n;
+			}
+			if (n > hi) {
+				hi = n;
+			}
+		}
+		this.minNote = this.packed.length == 0 ? 0 : lo;
+		this.maxNote = this.packed.length == 0 ? NOTES - 1 : hi;
 	}
 
 	public static int pack(int tick, int note) {
@@ -61,6 +76,22 @@ public final class GolemSong {
 	/** Whole beats the song takes: it may start only when the beat clock is a multiple of this. */
 	public int period(int beat) {
 		return Math.max(1, (length() + beat - 1) / beat) * beat;
+	}
+
+	/** Distinct transpositions that keep every note of this song within 0..24. */
+	public int shiftSteps() {
+		return Math.max(1, NOTES - (this.maxNote - this.minNote));
+	}
+
+	/** Whole-song semitone shift for a tuning step, wrapping back to the lowest fit once the top note reaches 24. */
+	public int shiftOffset(int tuning) {
+		int lo = -this.minNote;
+		return lo + Math.floorMod(tuning - lo, this.shiftSteps());
+	}
+
+	/** Note i shifted with the whole song. */
+	public int tunedNote(int i, int tuning) {
+		return Math.clamp(note(i) + shiftOffset(tuning), 0, NOTES - 1);
 	}
 
 	/** A note stepped up by the tuning, wrapping like a note block. */

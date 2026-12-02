@@ -226,6 +226,16 @@ public final class ScuttlerStations {
 		return LINKS.containsKey(player.getUUID());
 	}
 
+	/** Drops one player's pending route setup (disconnect). */
+	public static void clearPlayer(UUID player) {
+		LINKS.remove(player);
+	}
+
+	/** Drops all pending route setups (server stop). */
+	public static void clearAll() {
+		LINKS.clear();
+	}
+
 	private static void tell(ServerLevel level, Player player, String key, boolean warn, SoundEvent sound, float pitch) {
 		Component text = Component.translatable("message.bubbas_world_tweaks.scuttler." + key);
 		player.sendOverlayMessage(warn ? text.copy().withStyle(ChatFormatting.RED) : text);

@@ -44,9 +44,34 @@ public final class Herding {
 
 	/** The pasture an animal at pos belongs to: of those holding it, the one whose centre is nearest, ties by box corners. */
 	public static TotemAreas.Area pastureOf(ServerLevel level, Vec3 pos) {
-		Comparator<TotemAreas.Area> order = Comparator.<TotemAreas.Area>comparingDouble(a -> a.box().getCenter().distanceToSqr(pos))
-				.thenComparingDouble(a -> a.box().minX).thenComparingDouble(a -> a.box().minY).thenComparingDouble(a -> a.box().minZ)
-				.thenComparingDouble(a -> a.box().maxX).thenComparingDouble(a -> a.box().maxY).thenComparingDouble(a -> a.box().maxZ);
-		return TotemAreas.all(level, TotemAreas.Kind.HERDING).stream().filter(a -> a.box().contains(pos)).min(order).orElse(null);
+		java.util.List<TotemAreas.Area> areas = TotemAreas.all(level, TotemAreas.Kind.HERDING);
+		if (areas.isEmpty()) {
+			return null;
+		}
+		TotemAreas.Area best = null;
+		double bestDist = Double.POSITIVE_INFINITY;
+		for (int i = 0; i < areas.size(); i++) {
+			TotemAreas.Area a = areas.get(i);
+			net.minecraft.world.phys.AABB b = a.box();
+			if (!b.contains(pos)) {
+				continue;
+			}
+			double d = b.getCenter().distanceToSqr(pos);
+			if (best == null || d < bestDist || (d == bestDist && compareBoxes(b, best.box()) < 0)) {
+				best = a;
+				bestDist = d;
+			}
+		}
+		return best;
+	}
+
+	private static int compareBoxes(net.minecraft.world.phys.AABB a, net.minecraft.world.phys.AABB b) {
+		int c;
+		if ((c = Double.compare(a.minX, b.minX)) != 0) return c;
+		if ((c = Double.compare(a.minY, b.minY)) != 0) return c;
+		if ((c = Double.compare(a.minZ, b.minZ)) != 0) return c;
+		if ((c = Double.compare(a.maxX, b.maxX)) != 0) return c;
+		if ((c = Double.compare(a.maxY, b.maxY)) != 0) return c;
+		return Double.compare(a.maxZ, b.maxZ);
 	}
 }

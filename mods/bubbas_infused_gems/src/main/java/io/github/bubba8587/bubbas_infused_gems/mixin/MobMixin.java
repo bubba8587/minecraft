@@ -1,10 +1,9 @@
 // dte:C4
 package io.github.bubba8587.bubbas_infused_gems.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import io.github.bubba8587.bubbas_infused_gems.loot.GemLoot;
 import net.minecraft.util.RandomSource;
@@ -25,13 +24,13 @@ import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 @Mixin({Mob.class, Zombie.class, Drowned.class, ZombifiedPiglin.class, AbstractSkeleton.class, WitherSkeleton.class,
 		Piglin.class, PiglinBrute.class, Pillager.class, Vindicator.class, Vex.class})
 abstract class MobMixin {
-	@Inject(method = "populateDefaultEquipmentSlots", at = @At("HEAD"))
-	private void bubbas_infused_gems$enterSpawnGear(RandomSource random, DifficultyInstance difficulty, CallbackInfo ci) {
+	@WrapMethod(method = "populateDefaultEquipmentSlots")
+	private void bubbas_infused_gems$gemSpawnGear(RandomSource random, DifficultyInstance difficulty, Operation<Void> original) {
 		GemLoot.enterSpawnGear();
-	}
-
-	@Inject(method = "populateDefaultEquipmentSlots", at = @At("RETURN"))
-	private void bubbas_infused_gems$gemSpawnGear(RandomSource random, DifficultyInstance difficulty, CallbackInfo ci) {
-		GemLoot.leaveSpawnGear((Mob) (Object) this);
+		try {
+			original.call(random, difficulty);
+		} finally {
+			GemLoot.leaveSpawnGear((Mob) (Object) this);
+		}
 	}
 }

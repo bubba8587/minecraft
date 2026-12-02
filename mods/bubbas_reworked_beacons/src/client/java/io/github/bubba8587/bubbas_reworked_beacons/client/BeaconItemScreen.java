@@ -86,7 +86,7 @@ public class BeaconItemScreen extends AbstractContainerScreen<BeaconItemMenu> {
 			lines.add(Component.translatable("screen.bubbas_reworked_beacons.empty").withStyle(ChatFormatting.GRAY));
 			return lines;
 		}
-		int levels = Math.max(1, this.menu.levels());
+		int levels = Math.max(1, this.menu.mode() == BeaconMode.IDLE ? this.menu.floorLevels() : this.menu.levels());
 		int power = payload.power(item);
 		BeaconContext ctx = new BeaconContext(this.minecraft.level, BlockPos.ZERO,
 				this.menu.mode() == BeaconMode.PAIRED ? BeaconMode.PAIRED : BeaconMode.SKY, levels, power, new AABB(BlockPos.ZERO));
@@ -95,7 +95,7 @@ public class BeaconItemScreen extends AbstractContainerScreen<BeaconItemMenu> {
 		int required = payload.requiredLevels(item);
 		if (this.menu.mode() != BeaconMode.IDLE && this.menu.levels() < required) {
 			lines.add(Component.translatable("screen.bubbas_reworked_beacons.needs_levels", required).withStyle(ChatFormatting.RED));
-		} else if (power > ctx.powerCap()) {
+		} else if (this.menu.mode() != BeaconMode.IDLE && power > ctx.powerCap()) {
 			lines.add(Component.translatable("screen.bubbas_reworked_beacons.capped", Component.translatable("enchantment.level." + ctx.effectivePower()))
 					.withStyle(ChatFormatting.YELLOW));
 		}

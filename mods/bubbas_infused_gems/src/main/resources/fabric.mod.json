@@ -3,7 +3,7 @@
 	"id": "${mod_id}",
 	"version": "${version}",
 	"name": "Bubba's Infused Gems",
-	"description": "Brew potions into gems, enchant them, and socket them into armor and weapons for permanent, partial potion effects.",
+	"description": "Instill potion effects into gems at a Brewing Stand and Enchanting Table, then install them in armor and weapons for permanent effects.",
 	"authors": [
 		"bubba8587"
 	],

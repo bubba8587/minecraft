@@ -59,7 +59,7 @@ public final class MiningTuning {
 	public static final int QUARTZ_ARMOR_ENCHANTABILITY = 9;
 
 	/** Efficiency multiplies the tool's speed instead of vanilla's flat bonus. */
-	public static final float[] EFFICIENCY_MULTIPLIER = {1.0F, 1.5F, 2.1F, 2.8F, 3.5F, 4.25F};
+	public static final float[] EFFICIENCY_MULTIPLIER = {1.0F, 1.6F, 2.3F, 3.2F, 4.3F, 5.75F};
 
 	// Won't drop
 

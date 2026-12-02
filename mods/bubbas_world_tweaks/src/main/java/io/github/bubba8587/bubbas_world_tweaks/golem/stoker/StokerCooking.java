@@ -80,6 +80,12 @@ public final class StokerCooking {
 		return type == RecipeType.SMOKING ? SMOKES : type == RecipeType.BLASTING ? BLASTS : SMELTS;
 	}
 
+	/** Drops the cached flags (on server stop or datapack reload). */
+	public static synchronized void clearCache() {
+		CACHE.clear();
+		cachedFor = null;
+	}
+
 	private static synchronized int flags(ServerLevel level, ItemStack stack) {
 		RecipeManager recipes = level.recipeAccess();
 		if (recipes != cachedFor) {
@@ -103,24 +109,28 @@ public final class StokerCooking {
 		return flags;
 	}
 
-	/** Follows the first cooking result of each step and says whether it reaches the start item again. */
+	/** Checks whether any chain of cooking results across furnace types leads back to the start item. */
 	private static boolean loops(ServerLevel level, ItemStack start) {
-		ItemStack step = start;
-		for (int i = 0; i < WorldTweaksTuning.STOKER_CHAIN_DEPTH; i++) {
-			ItemStack next = ItemStack.EMPTY;
-			for (RecipeType<? extends AbstractCookingRecipe> type : TYPES) {
-				next = result(level, type, step);
-				if (!next.isEmpty()) {
-					break;
+		Item target = start.getItem();
+		java.util.Set<Item> seen = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+		java.util.List<ItemStack> frontier = List.of(start);
+		for (int depth = 0; depth < WorldTweaksTuning.STOKER_CHAIN_DEPTH && !frontier.isEmpty(); depth++) {
+			java.util.List<ItemStack> nextFrontier = new java.util.ArrayList<>();
+			for (ItemStack step : frontier) {
+				for (RecipeType<? extends AbstractCookingRecipe> type : TYPES) {
+					ItemStack next = result(level, type, step);
+					if (next.isEmpty()) {
+						continue;
+					}
+					if (next.is(target)) {
+						return true;
+					}
+					if (seen.add(next.getItem())) {
+						nextFrontier.add(next);
+					}
 				}
 			}
-			if (next.isEmpty()) {
-				return false;
-			}
-			if (next.is(start.getItem())) {
-				return true;
-			}
-			step = next;
+			frontier = nextFrontier;
 		}
 		return false;
 	}

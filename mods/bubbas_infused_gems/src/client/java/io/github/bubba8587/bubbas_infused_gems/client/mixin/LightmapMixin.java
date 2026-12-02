@@ -24,7 +24,7 @@ public abstract class LightmapMixin {
 				float intensity = (float) (s * Balance.get().effect("night_vision").wornNumber("intensity", 1.0));
 				state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, intensity);
 			}
-			double dark = GemValues.rawWorn(player, "darkness");
+			double dark = Math.min(1.0, GemValues.whole(player, "darkness"));
 			if (dark > 0.0 && !player.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS)) {
 				float option = Minecraft.getInstance().options.darknessEffectScale().get().floatValue();
 				state.darknessEffectScale = (float) (0.45 * dark * option);

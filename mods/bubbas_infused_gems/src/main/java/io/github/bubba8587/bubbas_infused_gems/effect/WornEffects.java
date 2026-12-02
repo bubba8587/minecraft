@@ -134,6 +134,9 @@ public final class WornEffects {
 			if (e.wornAttributes().isEmpty()) {
 				continue;
 			}
+			if (e.key().equals("slowness") || e.key().equals("turtle_master")) {
+				continue;
+			}
 			boolean wet = e.wornFlag("wet_only") || e.wornFlag("sneak_only");
 			double s = GemValues.rawWorn(entity, e.key());
 			double f = Math.max(GemValues.vanillaFraction(entity, e.key()), GemValues.hit(entity, e.key()));
@@ -152,11 +155,53 @@ public final class WornEffects {
 				}
 			}
 		}
+		updateSlowness(entity);
 		if (entity.getAbsorptionAmount() > entity.getMaxAbsorption()) {
 			entity.setAbsorptionAmount(entity.getMaxAbsorption());
 		}
 		if (entity.getHealth() > entity.getMaxHealth()) {
 			entity.setHealth(entity.getMaxHealth());
+		}
+	}
+
+	private static void updateSlowness(LivingEntity entity) {
+		AttributeInstance inst = attribute(entity, "minecraft:movement_speed");
+		if (inst == null) {
+			return;
+		}
+		Balance b = Balance.get();
+		Balance.Attr slowAttr = b.effect("slowness").wornAttributes().getFirst();
+		Balance.Attr tmAttr = b.effect("turtle_master").wornAttributes().getFirst();
+		Identifier slowId = id("slowness", 0);
+		Identifier tmId = wetId("turtle_master", 0);
+
+		MobEffectInstance vSlow = entity.getEffect(MobEffects.SLOWNESS);
+		double vFactor = vSlow == null ? 1.0 : Math.max(0.0, 1.0 - 0.15 * (vSlow.getAmplifier() + 1));
+		double hitSlow = GemValues.hit(entity, "slowness");
+		double hitSlowFactor = hitSlow > 0.0 ? Math.max(0.0, 1.0 + slowAttr.at(hitSlow)) : 1.0;
+		double hitTm = GemValues.hit(entity, "turtle_master");
+		double hitTmFactor = hitTm > 0.0 ? Math.max(0.0, 1.0 + tmAttr.at(hitTm)) : 1.0;
+		double already = vFactor * hitSlowFactor * hitTmFactor;
+
+		double wornSlow = GemValues.rawWorn(entity, "slowness");
+		double wornSlowFactor = wornSlow > 0.0 ? Math.max(0.0, 1.0 + slowAttr.at(wornSlow)) : 1.0;
+		double wornTm = GemValues.rawWorn(entity, "turtle_master");
+		boolean tmOn = wornTm > 0.0 && shelled(entity);
+		double wornTmFactor = tmOn ? Math.max(0.0, 1.0 + tmAttr.at(wornTm)) : 1.0;
+
+		boolean useTm = tmOn && wornTmFactor <= wornSlowFactor;
+		double desired = Math.min(Math.min(Math.min(vFactor, hitSlowFactor), hitTmFactor), Math.min(wornSlowFactor, wornTmFactor));
+		double extra = already <= 1e-6 || desired >= already - 1e-9 ? 0.0 : desired / already - 1.0;
+
+		if (useTm && extra != 0.0) {
+			inst.removeModifier(slowId);
+			inst.addOrUpdateTransientModifier(new AttributeModifier(tmId, extra, operation(tmAttr.operation())));
+		} else if (!useTm && wornSlow > 0.0 && extra != 0.0) {
+			inst.removeModifier(tmId);
+			inst.addOrUpdateTransientModifier(new AttributeModifier(slowId, extra, operation(slowAttr.operation())));
+		} else {
+			inst.removeModifier(slowId);
+			inst.removeModifier(tmId);
 		}
 	}
 
@@ -167,7 +212,8 @@ public final class WornEffects {
 	/** Conduit Power: its attributes only while in water or rain. */
 	public static void wetTick(LivingEntity entity) {
 		Balance.EffectData e = Balance.get().effect("conduit_power");
-		double s = GemValues.value(entity, "conduit_power");
+		double s = GemValues.rawWorn(entity, "conduit_power");
+		double f = Math.max(GemValues.vanillaFraction(entity, "conduit_power"), GemValues.hit(entity, "conduit_power"));
 		boolean on = s > 0.0 && entity.isInWaterOrRain();
 		for (int i = 0; i < e.wornAttributes().size(); i++) {
 			Balance.Attr a = e.wornAttributes().get(i);
@@ -175,8 +221,9 @@ public final class WornEffects {
 			if (inst == null) {
 				continue;
 			}
-			if (on) {
-				inst.addOrUpdateTransientModifier(new AttributeModifier(wetId("conduit_power", i), a.at(s), operation(a.operation())));
+			double amount = combinedAmount(a, s, f);
+			if (on && amount != 0.0) {
+				inst.addOrUpdateTransientModifier(new AttributeModifier(wetId("conduit_power", i), amount, operation(a.operation())));
 			} else {
 				inst.removeModifier(wetId("conduit_power", i));
 			}
@@ -185,6 +232,10 @@ public final class WornEffects {
 
 	/** Last tick each wearer was sneaking. */
 	private static final java.util.Map<LivingEntity, Integer> LAST_SNEAK = new java.util.WeakHashMap<>();
+
+	public static void clearStatic() {
+		LAST_SNEAK.clear();
+	}
 
 	/** Turtle Master worn: its Resistance and Slowness apply only while the wearer sneaks. */
 	public static boolean shelled(LivingEntity entity) {
@@ -201,23 +252,7 @@ public final class WornEffects {
 		if (entity.isShiftKeyDown()) {
 			LAST_SNEAK.put(entity, entity.tickCount);
 		}
-		Balance.EffectData e = Balance.get().effect("turtle_master");
-		double s = GemValues.rawWorn(entity, "turtle_master");
-		double f = Math.max(GemValues.vanillaFraction(entity, "turtle_master"), GemValues.hit(entity, "turtle_master"));
-		boolean on = s > 0.0 && shelled(entity);
-		for (int i = 0; i < e.wornAttributes().size(); i++) {
-			Balance.Attr a = e.wornAttributes().get(i);
-			AttributeInstance inst = attribute(entity, a.attribute());
-			if (inst == null) {
-				continue;
-			}
-			double amount = combinedAmount(a, s, f);
-			if (on && amount != 0.0) {
-				inst.addOrUpdateTransientModifier(new AttributeModifier(wetId("turtle_master", i), amount, operation(a.operation())));
-			} else {
-				inst.removeModifier(wetId("turtle_master", i));
-			}
-		}
+		updateSlowness(entity);
 	}
 
 	/** Server tick of a wearer with gems. */

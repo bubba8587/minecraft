@@ -51,19 +51,33 @@ public final class GemBeacons {
 	/** Drops receipts that ran out; recomputes the totals when one did. */
 	public static void expire(LivingEntity entity) {
 		List<Received> now = entity.getAttached(ModAttachments.BEACON_GEMS);
-		if (now == null) {
+		if (now == null || now.isEmpty()) {
 			return;
 		}
 		long time = entity.level().getGameTime();
-		List<Received> live = now.stream().filter(r -> r.until() > time).toList();
-		if (live.size() != now.size()) {
-			if (live.isEmpty()) {
-				entity.removeAttached(ModAttachments.BEACON_GEMS);
-			} else {
-				entity.setAttached(ModAttachments.BEACON_GEMS, live);
+		boolean expired = false;
+		for (int i = 0; i < now.size(); i++) {
+			if (now.get(i).until() <= time) {
+				expired = true;
+				break;
 			}
-			WornEffects.refresh(entity);
 		}
+		if (!expired) {
+			return;
+		}
+		List<Received> live = new ArrayList<>(now.size());
+		for (int i = 0; i < now.size(); i++) {
+			Received r = now.get(i);
+			if (r.until() > time) {
+				live.add(r);
+			}
+		}
+		if (live.isEmpty()) {
+			entity.removeAttached(ModAttachments.BEACON_GEMS);
+		} else {
+			entity.setAttached(ModAttachments.BEACON_GEMS, List.copyOf(live));
+		}
+		WornEffects.refresh(entity);
 	}
 
 	/** The live beacon gems on this entity as totals, or NONE. */

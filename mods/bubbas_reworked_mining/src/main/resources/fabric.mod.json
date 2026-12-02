@@ -3,7 +3,7 @@
 	"id": "${mod_id}",
 	"version": "${version}",
 	"name": "Bubba's Reworked Mining",
-	"description": "Mining gets a real progression curve: early tools are slow, deepslate is tough, and Efficiency and Unbreaking matter much more.",
+	"description": "Overhauls mining and tool progression, adds rare finds in stone and deepslate, True Unbreaking, and quartz tools and armor.",
 	"authors": [
 		"bubba8587"
 	],

@@ -208,6 +208,10 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Rewo
 
 	@Inject(method = "createMenu", at = @At("HEAD"), cancellable = true)
 	private void bubbas_reworked_beacons$menu(int containerId, Inventory inventory, Player player, CallbackInfoReturnable<AbstractContainerMenu> cir) {
+		if (HangingBeacon.isUpsideDown(this.getBlockState())) {
+			cir.setReturnValue(null);
+			return;
+		}
 		if (this.lockKey.canUnlock(player)) {
 			cir.setReturnValue(new BeaconItemMenu(containerId, inventory, new BeaconSlotContainer((BeaconBlockEntity) (Object) this), this.bubba$data,
 					ContainerLevelAccess.create(this.level, this.getBlockPos())));

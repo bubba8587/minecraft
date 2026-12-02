@@ -21,6 +21,9 @@ public final class BeaconSlots {
 		if (level.getBlockEntity(pos) instanceof ReworkedBeacon beacon) {
 			beacon.bubba$setItem(stack.copy());
 			((net.minecraft.world.level.block.entity.BlockEntity) beacon).setChanged();
+			if (!level.isClientSide()) {
+				BeaconAreas.remove(level, pos);
+			}
 			return true;
 		}
 		return false;

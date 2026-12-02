@@ -20,7 +20,7 @@ public final class WorldTweaksTuning {
 
 	/** Eruption checks: how often, and how far around each player. */
 	public static final int GEYSER_CHECK_TICKS = 40;
-	public static final int GEYSER_SEARCH_RADIUS = 24;
+	public static final int GEYSER_SEARCH_RADIUS = 64;
 	/** Every magma block under lava is a vent. Rhythm, in seconds: quiet for QUIET_BASE + up to QUIET_SPREAD (fixed per vent) + QUIET_PER_DEPTH per extra lava block. */
 	public static final int VENT_QUIET_BASE = 80;
 	public static final int VENT_QUIET_SPREAD = 100;

@@ -24,6 +24,7 @@ public final class ScuttlerGolemAnimations {
 		float t = state.ageInTicks;
 		model.head.yRot = Mth.clamp(state.yRot, -40.0F, 40.0F) * DEG * 0.5F;
 		model.head.xRot = Mth.clamp(state.xRot, -30.0F, 30.0F) * DEG * 0.3F;
+		ribPose(model, state.carrying);
 		idle(model, t);
 		float speed = Math.min(state.walkAnimationSpeed * 1.5F, 1.0F);
 		if (speed > 0.01F) {
@@ -34,7 +35,6 @@ public final class ScuttlerGolemAnimations {
 		} else if (state.waiting) {
 			tap(model, t);
 		}
-		ribPose(model, state.carrying);
 	}
 
 	/** Holding a barrel the ribs stand straight up against it; empty they splay outward. */
@@ -54,7 +54,7 @@ public final class ScuttlerGolemAnimations {
 		}
 	}
 
-	/** Feelers sway, fangs click now and then, the gaster breathes, the ribs flex in round the barrel now and then. */
+	/** Feelers sway, fangs click periodically, the gaster breathes, and the ribs flex in around the barrel. */
 	private static void idle(ScuttlerGolemModel model, float t) {
 		model.leftAntenna.zRot += Mth.sin(t * 0.11F) * 0.09F;
 		model.rightAntenna.zRot -= Mth.sin(t * 0.11F + 1.3F) * 0.09F;

@@ -24,17 +24,17 @@ public final class GeyserLift {
 		boolean lava = !level.getEntitiesOfClass(LavaGeyser.class, player.getBoundingBox().inflate(WorldTweaksTuning.GEYSER_RADIUS, 0.0,
 				WorldTweaksTuning.GEYSER_RADIUS).expandTowards(0.0, -WorldTweaksTuning.GEYSER_HEIGHT, 0.0),
 				g -> g.column().intersects(player.getBoundingBox())).isEmpty();
-		boolean sulfur = !lava && overEruptingSulfur(level, player);
+		Vec3 v = player.getDeltaMovement();
+		double h = Math.sqrt(v.x * v.x + v.z * v.z);
+		boolean sulfur = !lava && h > 1.0E-3 && h < WorldTweaksTuning.BOOST_MAX && overEruptingSulfur(level, player);
 		if (!lava && !sulfur) {
 			return;
 		}
-		Vec3 v = player.getDeltaMovement();
 		double vy = v.y;
 		if (lava && vy < WorldTweaksTuning.LIFT_MAX_RISE) {
 			vy += WorldTweaksTuning.LIFT_PUSH;
 			player.resetFallDistance();
 		}
-		double h = Math.sqrt(v.x * v.x + v.z * v.z);
 		double vx = v.x;
 		double vz = v.z;
 		if (h > 1.0E-3 && h < WorldTweaksTuning.BOOST_MAX) {
@@ -45,13 +45,16 @@ public final class GeyserLift {
 		player.setDeltaMovement(vx, vy, vz);
 	}
 
-	/** An erupting potent sulfur block somewhere below the player's feet, within SULFUR_SEARCH_DEPTH. */
+	/** An erupting potent sulfur block with a clear path below the player's feet, within SULFUR_SEARCH_DEPTH. */
 	private static boolean overEruptingSulfur(Level level, Player player) {
 		BlockPos.MutableBlockPos p = player.blockPosition().mutable();
 		for (int i = 0; i < WorldTweaksTuning.SULFUR_SEARCH_DEPTH; i++) {
 			BlockState state = level.getBlockState(p);
 			if (state.is(Blocks.POTENT_SULFUR)) {
 				return state.getValue(PotentSulfurBlock.STATE) == PotentSulfurState.ERUPTING;
+			}
+			if (!state.getCollisionShape(level, p).isEmpty()) {
+				return false;
 			}
 			p.move(0, -1, 0);
 		}

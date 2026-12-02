@@ -108,8 +108,11 @@ public final class Wards {
 		}
 		Vec3 pos = mob.position();
 		for (Ward ward : wards.values()) {
-			if (ward.area.inflate(3.0).contains(pos)) {
-				WardBarrier.afterMove(mob, ward.area, mob.level().getGameTime());
+			AABB a = ward.area;
+			if (pos.x >= a.minX - 3.0 && pos.x < a.maxX + 3.0
+					&& pos.y >= a.minY - 3.0 && pos.y < a.maxY + 3.0
+					&& pos.z >= a.minZ - 3.0 && pos.z < a.maxZ + 3.0) {
+				WardBarrier.afterMove(mob, a, mob.level().getGameTime());
 			}
 		}
 	}
@@ -121,10 +124,10 @@ public final class Wards {
 		}
 		long now = level.getGameTime();
 		wards.values().removeIf(ward -> ward.expiresAt <= now);
-		List<Ward> active = List.copyOf(wards.values());
-		if (now % WardingTuning.WARD_SWEEP_TICKS != 0) {
+		if (now % WardingTuning.WARD_SWEEP_TICKS != 0 || wards.isEmpty()) {
 			return;
 		}
+		List<Ward> active = List.copyOf(wards.values());
 		for (Ward ward : active) {
 			for (PathfinderMob mob : level.getEntitiesOfClass(PathfinderMob.class, ward.area, m -> EntitySelector.ENTITY_STILL_ALIVE.test(m) && m instanceof Enemy && WardBarrier.keptOut(m) && WardFleeGoal.isGoalDriven(m))) {
 				WardFleeGoal.of(mob).leave(ward.area, now + WardingTuning.WARD_SWEEP_TICKS * 2L);

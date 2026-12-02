@@ -119,12 +119,16 @@ public class ScuttlerTransit extends SavedData {
 		return true;
 	}
 
-	private void add(Traveller t) {
+	private void insert(Traveller t) {
 		int i = 0;
 		while (i < this.travellers.size() && this.travellers.get(i).nextCheck <= t.nextCheck) {
 			i++;
 		}
 		this.travellers.add(i, t);
+	}
+
+	private void add(Traveller t) {
+		this.insert(t);
 		this.setDirty();
 	}
 
@@ -134,7 +138,7 @@ public class ScuttlerTransit extends SavedData {
 		if (t != null) {
 			this.travellers.remove(t);
 			t.nextCheck = level.getGameTime();
-			this.add(t);
+			this.insert(t);
 		}
 	}
 
@@ -167,7 +171,7 @@ public class ScuttlerTransit extends SavedData {
 			t.nextCheck = now + WorldTweaksTuning.SCUTTLER_UNLOADED_RECHECK_TICKS;
 			t.parked = true;
 			data.waitingChunks.addTo(chunk, 1);
-			data.add(t);
+			data.insert(t);
 		}
 	}
 
@@ -197,7 +201,7 @@ public class ScuttlerTransit extends SavedData {
 			data.unpark(t, chunk);
 			data.travellers.remove(t);
 			t.nextCheck = Math.max(t.arrival, now);
-			data.add(t);
+			data.insert(t);
 		}
 	}
 

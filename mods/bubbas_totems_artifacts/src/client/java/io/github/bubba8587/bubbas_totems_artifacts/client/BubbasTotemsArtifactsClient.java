@@ -18,7 +18,12 @@ public class BubbasTotemsArtifactsClient implements ClientModInitializer {
 		// Totem of Clear Skies: the server's dry areas, so rain and snow aren't drawn there.
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(
 				io.github.bubba8587.bubbas_totems_artifacts.skies.ClearSkies.AreasPayload.TYPE,
-				(payload, context) -> io.github.bubba8587.bubbas_totems_artifacts.skies.ClearSkies.received(payload));
+				(payload, context) -> {
+					var lvl = context.client().level;
+					if (lvl != null) {
+						io.github.bubba8587.bubbas_totems_artifacts.skies.ClearSkies.received(payload, lvl.getGameTime());
+					}
+				});
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
 				(handler, client) -> io.github.bubba8587.bubbas_totems_artifacts.skies.ClearSkies.clearClient());
 	}

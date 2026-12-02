@@ -4,6 +4,10 @@ package io.github.bubba8587.bubbas_extra_recipes.blockstate;
 import java.util.Set;
 
 import io.github.bubba8587.bubbas_extra_recipes.network.ExtraStatesHandshake;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
@@ -19,6 +23,14 @@ public final class SyntheticOre {
 
 	public static boolean isSynthetic(BlockState state) {
 		return state.getValueOrElse(SYNTHETIC, false);
+	}
+
+	public static boolean isSyntheticItem(ItemStack stack) {
+		if (!stack.is(Items.DEEPSLATE_DIAMOND_ORE)) {
+			return false;
+		}
+		BlockItemStateProperties props = stack.get(DataComponents.BLOCK_STATE);
+		return props != null && "true".equals(props.properties().get("synthetic"));
 	}
 
 	public static void initialize() {

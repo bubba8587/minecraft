@@ -158,6 +158,10 @@ public final class GemActions {
 	/** Live Oozing slimes by owner. */
 	private static final java.util.Map<UUID, java.util.Set<UUID>> SLIMES = new java.util.concurrent.ConcurrentHashMap<>();
 
+	public static void clearAll() {
+		SLIMES.clear();
+	}
+
 	/** The owner's Oozing slimes alive near them. */
 	public static int ownedSlimes(ServerLevel level, LivingEntity owner) {
 		java.util.Set<UUID> set = SLIMES.get(owner.getUUID());

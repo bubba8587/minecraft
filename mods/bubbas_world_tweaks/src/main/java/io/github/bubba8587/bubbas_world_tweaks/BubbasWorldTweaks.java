@@ -4,11 +4,15 @@ package io.github.bubba8587.bubbas_world_tweaks;
 import io.github.bubba8587.bubbas_world_tweaks.fortress.DeepseaFortresses;
 import io.github.bubba8587.bubbas_world_tweaks.golem.AmethystGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolems;
+import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations;
+import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerCooking;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolems;
 import io.github.bubba8587.bubbas_world_tweaks.lava.LavaGeysers;
 import io.github.bubba8587.bubbas_world_tweaks.lava.ModParticles;
 import io.github.bubba8587.bubbas_world_tweaks.parasitic.Parasitic;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,5 +35,11 @@ public class BubbasWorldTweaks implements ModInitializer {
 		AmethystGolems.initialize();
 		ScuttlerGolems.initialize();
 		StokerGolems.initialize();
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			StokerCooking.clearCache();
+			ScuttlerStations.clearAll();
+		});
+		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> StokerCooking.clearCache());
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ScuttlerStations.clearPlayer(handler.player.getUUID()));
 	}
 }

@@ -78,6 +78,7 @@ public class RelicMapShredItem extends Item {
 		if (map.isEmpty()) {
 			return;
 		}
+		map.setCount(stack.getCount());
 		var inventory = player.getInventory();
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			if (inventory.getItem(i) == stack) {

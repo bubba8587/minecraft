@@ -3,8 +3,10 @@ package io.github.bubba8587.bubbas_world_tweaks.lava;
 
 import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -35,43 +37,52 @@ public final class LavaGeysers {
 			if (level.getGameTime() % WorldTweaksTuning.GEYSER_CHECK_TICKS != 0) {
 				return;
 			}
+			long step = level.getGameTime() / WorldTweaksTuning.GEYSER_CHECK_TICKS;
+			LongOpenHashSet visited = new LongOpenHashSet();
 			for (ServerPlayer player : level.players()) {
 				if (!player.isSpectator()) {
-					sample(level, player);
+					checkAround(level, player, step, visited);
 				}
 			}
 		});
 	}
 
-	private static void sample(ServerLevel level, ServerPlayer player) {
-		checkAround(level, player, level.getGameTime() / WorldTweaksTuning.GEYSER_CHECK_TICKS);
-	}
-
 	/** One eruption check around a player, as of this check step. */
 	public static void checkAround(ServerLevel level, ServerPlayer player, long step) {
+		checkAround(level, player, step, null);
+	}
+
+	private static void checkAround(ServerLevel level, ServerPlayer player, long step, @Nullable LongOpenHashSet visited) {
 		int r = WorldTweaksTuning.GEYSER_SEARCH_RADIUS;
-		int minY = Math.max(level.getMinY(), player.getBlockY() - 16 - WorldTweaksTuning.MAGMA_DEPTH - 1);
+		int minY = level.getMinY();
 		int maxY = Math.min(level.getMaxY(), player.getBlockY() + 8);
 		for (int cx = (player.getBlockX() - r) >> 4; cx <= (player.getBlockX() + r) >> 4; cx++) {
 			for (int cz = (player.getBlockZ() - r) >> 4; cz <= (player.getBlockZ() + r) >> 4; cz++) {
 				net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
 				if (chunk != null) {
-					ventsIn(level, chunk, minY, maxY, step);
+					ventsIn(level, chunk, minY, maxY, step, visited);
 				}
 			}
 		}
 	}
 
 	/** Magma blocks in this chunk's sections between minY and maxY: each erupts on its own rhythm. */
-	private static void ventsIn(ServerLevel level, net.minecraft.world.level.chunk.LevelChunk chunk, int minY, int maxY, long step) {
+	private static void ventsIn(ServerLevel level, net.minecraft.world.level.chunk.LevelChunk chunk, int minY, int maxY, long step,
+			@Nullable LongOpenHashSet visited) {
 		net.minecraft.world.level.chunk.LevelChunkSection[] sections = chunk.getSections();
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+		int cx = chunk.getPos().x();
+		int cz = chunk.getPos().z();
 		for (int i = level.getSectionIndex(minY); i <= level.getSectionIndex(maxY) && i < sections.length; i++) {
+			int sectionY = level.getSectionYFromSectionIndex(i);
+			if (visited != null && !visited.add(SectionPos.asLong(cx, sectionY, cz))) {
+				continue;
+			}
 			net.minecraft.world.level.chunk.LevelChunkSection section = sections[i];
 			if (section.hasOnlyAir() || !section.maybeHas(st -> st.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK))) {
 				continue;
 			}
-			int baseY = level.getSectionYFromSectionIndex(i) << 4;
+			int baseY = sectionY << 4;
 			for (int y = 0; y < 16; y++) {
 				for (int x = 0; x < 16; x++) {
 					for (int z = 0; z < 16; z++) {

@@ -49,6 +49,8 @@ public final class MiningCurve {
 		}
 	}
 
+	private static final TierTag[] TIER_TAGS = TierTag.values();
+
 	private MiningCurve() {
 	}
 
@@ -57,7 +59,7 @@ public final class MiningCurve {
 		if (stack.isEmpty()) {
 			return null;
 		}
-		for (TierTag t : TierTag.values()) {
+		for (TierTag t : TIER_TAGS) {
 			if (stack.is(t.tag)) {
 				return t.tier;
 			}

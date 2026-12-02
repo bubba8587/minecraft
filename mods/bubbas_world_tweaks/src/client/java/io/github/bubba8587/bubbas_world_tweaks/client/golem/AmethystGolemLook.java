@@ -29,11 +29,13 @@ public enum AmethystGolemLook {
 		this.geometry = geometry;
 	}
 
+	private static final AmethystGolemLook[] VALUES = values();
+
 	/** The look a golem with this custom name wears (any letter case); Crowned without a matching name. */
 	public static AmethystGolemLook of(@Nullable Component name) {
 		if (name != null) {
 			String s = name.getString();
-			for (AmethystGolemLook look : values()) {
+			for (AmethystGolemLook look : VALUES) {
 				if (look.magicName.equalsIgnoreCase(s)) {
 					return look;
 				}

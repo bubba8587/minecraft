@@ -109,12 +109,13 @@ public abstract class LivingEntityMixin implements GemEntity {
 		return original.call(movement, WornEffects.waterDrag(self, x), y, WornEffects.waterDrag(self, z));
 	}
 
-	/** Darkness and Nausea gems worn. */
+	/** Darkness and Nausea gems (worn or hit). */
 	@ModifyReturnValue(method = "getEffectBlendFactor", at = @At("RETURN"))
 	private float bubbas$gemScreenEffect(float blend, Holder<MobEffect> effect, float partialTicks) {
-		if (!this.bubbas$worn.isEmpty() && ((LivingEntity) (Object) this).level().isClientSide()
+		LivingEntity self = (LivingEntity) (Object) this;
+		if (self.level().isClientSide()
 				&& (effect == net.minecraft.world.effect.MobEffects.DARKNESS || effect == net.minecraft.world.effect.MobEffects.NAUSEA)) {
-			return Math.max(blend, (float) GemValues.rawWorn((LivingEntity) (Object) this, io.github.bubba8587.bubbas_infused_gems.gem.GemText.key(effect)));
+			return Math.max(blend, (float) Math.min(1.0, GemValues.whole(self, io.github.bubba8587.bubbas_infused_gems.gem.GemText.key(effect))));
 		}
 		return blend;
 	}

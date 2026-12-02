@@ -39,10 +39,10 @@ public class BubbasExtraRecipes implements ModInitializer {
 		ModContainer mod = FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow();
 		// The recipes: always on, so mod users install one file
 		if (!ResourceLoader.registerBuiltinPack(DATAPACK_ID, "bundled/datapack", mod,
-				Component.literal("Bubba's Extra Recipes recipes"), PackActivationType.ALWAYS_ENABLED)) {
+				Component.literal("Bubba's Extra Recipes (Datapack)"), PackActivationType.ALWAYS_ENABLED)) {
 			throw new IllegalStateException("bundled Extra Recipes datapack is missing from the jar");
 		}
 		ResourceLoader.registerBuiltinPack(RESOURCEPACK_ID, "bundled/resourcepack", mod,
-				Component.literal("Bubba's Extra Recipes looks"), PackActivationType.DEFAULT_ENABLED);
+				Component.literal("Bubba's Extra Recipes (Textures)"), PackActivationType.DEFAULT_ENABLED);
 	}
 }

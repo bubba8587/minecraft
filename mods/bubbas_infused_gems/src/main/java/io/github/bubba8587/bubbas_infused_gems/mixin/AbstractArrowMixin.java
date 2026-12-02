@@ -78,6 +78,11 @@ public abstract class AbstractArrowMixin extends Projectile implements GemArrow 
 
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
 	private void bubbas$loadGemHit(ValueInput input, CallbackInfo ci) {
-		this.bubbas$gemHit = input.read("bubbas_infused_gems:gem_hit", BUBBAS$HIT_CODEC).map(List::copyOf).orElse(List.of());
+		List<GemHits.Entry> loaded = input.read("bubbas_infused_gems:gem_hit", BUBBAS$HIT_CODEC).orElse(List.of());
+		if (!loaded.isEmpty()) {
+			this.bubbas$setGemHit(loaded);
+		} else {
+			this.bubbas$gemHit = List.of();
+		}
 	}
 }

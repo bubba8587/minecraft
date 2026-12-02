@@ -24,8 +24,8 @@ public abstract class FogRendererMixin {
 			return fog;
 		}
 		float render = renderDistanceInChunks * 16;
-		double blind = entity.hasEffect(MobEffects.BLINDNESS) ? 0.0 : GemValues.rawWorn(entity, "blindness");
-		double dark = entity.hasEffect(MobEffects.DARKNESS) ? 0.0 : GemValues.rawWorn(entity, "darkness");
+		double blind = entity.hasEffect(MobEffects.BLINDNESS) ? 0.0 : Mth.clamp(GemValues.whole(entity, "blindness"), 0.0, 1.0);
+		double dark = entity.hasEffect(MobEffects.DARKNESS) ? 0.0 : Mth.clamp(GemValues.whole(entity, "darkness"), 0.0, 1.0);
 		if (blind > 0.0) {
 			float d = Mth.lerp((float) blind, render, 5.0F);
 			apply(fog, d, 0.25F, 0.8F);

@@ -18,15 +18,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class VillagerMixin {
 	@ModifyVariable(method = "updateSpecialPrices", at = @At(value = "STORE", ordinal = 0), ordinal = 0)
 	private double bubbas$gemHero(double heroModifier, Player player) {
-		return WornEffects.heroModifier(player, heroModifier) > heroModifier ? 0.0 : heroModifier;
+		return Math.max(heroModifier, WornEffects.heroModifier(player, 0.0));
 	}
 
 	@Inject(method = "updateSpecialPrices", at = @At("TAIL"))
 	private void bubbas$gemHeroCut(Player player, CallbackInfo ci) {
-		MobEffectInstance hero = player.getEffect(MobEffects.HERO_OF_THE_VILLAGE);
-		double vanilla = hero == null ? 0.0 : 0.3F + 0.0625F * hero.getAmplifier();
+		if (player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE)) {
+			return;
+		}
 		double gem = WornEffects.heroModifier(player, 0.0);
-		if (gem > vanilla) {
+		if (gem > 0.0) {
 			for (MerchantOffer offer : ((Villager) (Object) this).getOffers()) {
 				int cut = (int) Math.floor(gem * offer.getBaseCostA().getCount());
 				if (cut > 0) {
