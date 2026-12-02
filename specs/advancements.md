@@ -1,340 +1,364 @@
-# Advancements (draft spec)
+<!-- dte:A3,B17 -->
+# Advancements (spec proposal)
 
-**Status: draft for the owner to review. Nothing here is built yet.** Every advancement uses a feature that is already built in `develop` (checked against `STATUS.md`, the specs and the player docs on 2026-11-24). No new mechanics.
+**Status: draft for owner review. Nothing here is built yet.** Every advancement uses a feature already built in `develop` as of `2026-12-02`. No new mechanics.
 
-## How to read this
+## Design principles
 
-- **Mostly progression:** each mod gets one or more chains that go *find it, then go deeper, then a challenge at the end*, plus a few encounters and a couple of hidden jokes.
-- **Frame:** *task* is the plain square icon, *goal* the rounded one, *challenge* the spiky purple one with the fanfare (as in vanilla).
-- **Hidden:** a hidden advancement doesn't show in the tab until it's earned (like vanilla's "The End?").
-- **Trigger:** how the game notices it.
-  - **V** = a vanilla trigger does the job, so it's only a data file. Names are checked against the 26.3 source (`CriteriaTriggers`). "(check)" means it works as long as our code still goes through vanilla's path at that point; whoever builds it confirms it in a test.
-  - **C** = needs a small custom trigger in the mod's code. The plan is one trigger per mod, `<modid>:event`, carrying an event name such as `rob_sleeper`. The code calls it at the moment named in the table. No new mechanics, only a call at a place that already exists.
-- **Mods work alone.** Each mod's advancements live in that mod. An advancement that needs two mods is marked **Needs: (the other mod)**. It is loaded only when both mods are installed (Fabric's resource load condition `fabric:all_mods_loaded`), so nobody sees one they can't earn.
-- **IDs** are written without their namespace. The namespace is the mod's id (shown in each section heading). Parents written `minecraft:...` are vanilla advancements.
+- **Silent tutorial first, trophy second.** Because these mods stay vanilla-first with minimal HUD clutter, advancements do the job of hinting at hidden systems—robbing sleepers, crouching to defuse creepers, whole-song tuning on Amethyst Golems, inverted gems, floor-chosen stone generators, upside-down beacons, and Soulguard.
+- **Vanilla tone.** Short, dry, concrete descriptions (no hype copy, no exclamation-mark spam). Titles mix straightforward milestones with dry Minecraft-style wordplay.
+- **Real progression, no checklist bloat.** Every advancement marks a distinct moment or mechanic rather than grinding minor variations.
+- **Frames & XP (vanilla convention):**
+  - **Task** (square): discovery or first use, 0 XP.
+  - **Goal** (rounded): mastery of a subsystem, 0 XP.
+  - **Challenge** (spiky purple + fanfare): genuine late-game feat, 50–100 XP (matching vanilla's *"Monsters Hunted"* / *"How Did We Get Here?"*).
+  - **Hidden**: stays out of the tree until earned, reserved for surprises, dark humor, and secret mechanics.
+- **Triggers:**
+  - **V** = vanilla `CriteriaTriggers` (data-only JSON, zero Java code).
+  - **C** = one shared custom trigger per mod (`<modid>:event` with a string event key, e.g. `rob_sleeper`), fired at an existing hook.
+- **Standalone safe.** Each mod ships only its own advancements. Cross-mod advancements live in the dependent mod behind Fabric's `fabric:all_mods_loaded` resource condition so players never see unearnable entries.
+- **Icons:** Every advancement reuses an existing item or block icon (no new textures needed).
 
-## Tab layout (proposal)
+## Tab layout
 
-| Mod | Tab | Why |
+| Mod | Tab | Rationale |
 |---|---|---|
-| Reworked Mobs | **Two tabs of its own**: "Restless Dead" (undead, crypts, camps, Fabricators) and "Wild Things" (creepers, drowned, spiders, endermen, trader posts) | It reworks seven mob families. That's about 30 advancements, too many for one readable tab and too many to wedge into Adventure. |
-| Totems & Artifacts | **Own tab** | One self-contained hunt (shreds, map, vault) and a collection (every totem). |
-| Infused Gems | **Own tab** | A full brew, enchant, socket ladder up to a perfect gem. It would crowd the Nether tab's brewing branch. |
-| Reworked Beacons | **Nether tab**, under "Bring Home the Beacon" | Vanilla's beacon advancements already live there; ours carry on from them. |
-| Reworked Mining | **Story tab** (tools and stone), with the quartz set in the **Nether tab** | Story is vanilla's mining ladder (Stone Age, Isn't It Iron Pick, Diamonds!), and quartz gear is for the Nether. |
-| Extra Recipes | Slots into **Story, Adventure and Husbandry** | Only a handful, each next to the vanilla advancement it relates to. |
-| World Tweaks | **Nether tab** | The lava geysers are on the Nether's lava seas. |
-
-Totals: **87 advancements** (80 for single mods and 7 that need two mods). **46 need a custom trigger** and 41 use vanilla triggers.
+| **Reworked Mobs** | Two own tabs: **Restless Dead** (undead, crypts, camps, Fabricators, Nether bosses & Soulfire) and **Wild Things** (creepers, drowned, bogged, spiders, endermen, trader posts) | Covers 10+ mob families and structures; splitting into dungeon/combat vs. overworld ecology keeps both trees clean and readable. |
+| **Totems & Artifacts** | Own tab (**Totems & Artifacts**) | Self-contained relic hunt, statues, and totem collection. |
+| **Infused Gems** | Own tab (**Infused Gems**) | Multi-station crafting ladder (brew → enchant → socket → invert → Nether Star) would crowd vanilla's Nether tab. |
+| **World Tweaks** | Own tab (**World Tweaks**) | Covers lava geysers, stone generators, Deep-Sea Fortresses, Parasitic, and three buildable golems—too broad for any single vanilla tab. |
+| **Reworked Beacons** | Vanilla **Nether** tab (under *Bring Home the Beacon*) | Natural extension of vanilla's beacon branch. |
+| **Reworked Mining** | Vanilla **Story** tab (curve, rare finds, True Unbreaking) + **Nether** tab (quartz gear) | Slots directly onto *Stone Age*, *Isn't It Iron Pick*, *Diamonds!*, and *We Need to Go Deeper*. |
+| **Extra Recipes** | Vanilla **Story**, **Adventure**, and **Husbandry** tabs | Small set of recipes; each sits beside the vanilla advancement it complements. |
 
 ---
 
-## Bubba's Totems & Artifacts (`bubbas_totems_artifacts`), own tab
+## Reworked Mobs (`bubbas_reworked_mobs`)
 
-| Title | Description | Type | Comes after |
-|---|---|---|---|
-| **Totems & Artifacts** | Find an artifact that does what potions can't | task | (tab root) |
-| **Dead Reckoning** | Get a Grave Talisman, the gem that lights up when the dead are near | task | Totems & Artifacts |
-| **Strike a Pose** | Sneak and use a totem on a block to set it down as a statue | task | Totems & Artifacts |
-| **Idol Hands** | Set a Totem of Undying down as a statue. It does nothing. Nothing at all. | task, hidden | Strike a Pose |
-| **Scrap Paper** | Find a relic map shred | task | Totems & Artifacts |
-| **X Marks the Spot** | Piece together a whole relic map | goal | Scrap Paper |
-| **Dig Here** | Find the vault your relic map leads to | goal | X Marks the Spot |
-| **Fortune and Glory** | Open a chest in a grand relic vault, the nine-piece kind | challenge | Dig Here |
-| **Totem Pole** | Hold every kind of totem, all eleven of them | challenge | Dig Here |
-| **Can't Take It With You** | Die with a Totem of Keeping and keep everything anyway | goal | Totems & Artifacts |
-| **Seek and Ye Shall Find** | Find what a Totem of Seeking led you to | task | Totems & Artifacts |
-| **Blink and You'll Miss It** | Teleport with a Totem of the End | task | Totems & Artifacts |
-| **Should Have Read the Tooltip** | Go for a swim holding a Totem of the End | task, hidden | Blink and You'll Miss It |
-| **Second Wind** | Catch a gust from a Totem of the North Wind while gliding | task | Totems & Artifacts |
-| **Rain, Rain, Go Away** | End a storm with a Totem of Clear Skies | task | Totems & Artifacts |
-| **Back to Square One** | Use a Totem of the Beginning and watch the ground remember | goal, needs Reworked Mobs | Totems & Artifacts |
-| **Skeletons in the Closet** | Break through the back wall of a noble crypt and find what's behind it | goal, hidden, needs Reworked Mobs | Dig Here |
-| **Gated Community** | Put a Totem of Warding in a beacon. No monsters allowed. | goal, needs Reworked Beacons | Totems & Artifacts |
+### Tab 1: Restless Dead
 
-<details><summary>Triggers (for whoever builds them)</summary>
+| Title | Description | Frame | XP | Icon | Parent |
+|---|---|---|---|---|---|
+| **Restless Dead** | The dead sleep across the overworld—walk softly | task | — | `sleeping_skeleton` | *(root)* |
+| **Here Lies Nobody** | Enter a crypt yard | task | — | `gravestone` | Restless Dead |
+| **Pickpocket** | Take gear from a sleeping undead without waking it | task | — | `iron_sword` | Here Lies Nobody |
+| **Clean Sweep** | Strip a sleeper's weapon and all four armor pieces without waking it | challenge | 50 | `golden_helmet` | Pickpocket |
+| **Bodysnatcher** | Pick up a sleeping undead with Silk Touch | task | — | `diamond_pickaxe` | Pickpocket |
+| **Rude Awakening** | Defeat a woken undead | task | — | `bone` | Here Lies Nobody |
+| **Purged** | Destroy a woken undead in one hit with Smite | goal | — | `soul_torch` | Rude Awakening |
+| **Old Money** | Open a chest inside a noble crypt | goal | — | `gold_ingot` | Here Lies Nobody |
+| **Unhappy Campers** | Discover a monster camp | task | — | `skeleton_skull` | Restless Dead |
+| **Cut Off the Head** | Defeat a camp's leader | task | — | `iron_axe` | Unhappy Campers |
+| **Strike the Colors** | Break a camp's last banner to clear it permanently | goal | — | `black_banner` | Cut Off the Head |
+| **Peacekeeping** | Quiet an armed camp by lighting a fire inside it | task | — | `campfire` | Unhappy Campers |
+| **Hogwash** | Defeat a Boss Piglin on its Nether outpost | challenge | 100 | `gilded_blackstone` | Cut Off the Head |
+| **Out of His Element** | Witness a Boss Piglin zombify outside the Nether | task, hidden | — | `rotten_flesh` | Hogwash |
+| **Some Assembly Required** | Find an Ancient Fabricator beside an ancient city | task | — | `sculk_catalyst` | Restless Dead |
+| **Express Elevator** | Ride a Fabricator's teleporter to the surface | task | — | `end_rod` | Some Assembly Required |
+| **Factory Reset** | Break the hidden spawner to shut down a Fabricator | goal | — | `spawner` | Some Assembly Required |
+| **Hostile Takeover** | Loot the Warden's office | challenge | 100 | `echo_shard` | Factory Reset |
+| **Quality Control** | Find where the Fabricator's rejects end up | task, hidden | — | `cobweb` | Some Assembly Required |
+| **Change of Heart** | Claim a Fabricator Heart *(Needs Reworked Beacons)* | goal | — | `echo_shard` | Some Assembly Required |
+| **Under New Management** | Power your own beacon with a Fabricator Heart *(Needs Reworked Beacons)* | task, hidden | — | `beacon` | Change of Heart |
+| **Chain of Command** | Defeat a Wither Captain in a Nether fortress | challenge | 100 | `captains_helm` | Restless Dead |
+| **Piece by Piece** | Craft a Nether Star from four Nether Star Shards | goal | — | `nether_star_shard` | Chain of Command |
+| **Blue Flame** | Survive Soulfire burning with Soulguard | goal | — | `soul_blaze_rod` | Chain of Command |
+| **Walk Through Walls** | Phase through solid blocks using an Eye of the Soul | goal | — | `eye_of_the_soul` | Blue Flame |
 
-- **Totems & Artifacts** (`root`): V `inventory_changed`: any item in a new tag `#bubbas_totems_artifacts:artifacts` (the 11 totems and the Grave Talisman)
-- **Dead Reckoning** (`grave_talisman`): V `inventory_changed`: `grave_talisman`
-- **Strike a Pose** (`statue`): C `statue_placed`: in the statue placing code, when a statue goes down
-- **Idol Hands** (`undying_idol`): C `statue_placed` with the Totem of Undying idol
-- **Scrap Paper** (`relic_shred`): V `inventory_changed`: `relic_map_shred`
-- **X Marks the Spot** (`relic_map`): V `inventory_changed`: `filled_map` carrying the mod's relic shred component (only finished relic maps have it on a filled map)
-- **Dig Here** (`relic_vault`): V `location`: inside structure `bubbas_totems_artifacts:relic_vault`
-- **Fortune and Glory** (`grand_vault`): V `player_generates_container_loot`: loot table `bubbas_totems_artifacts:chests/relic_vault_grand`
-- **Totem Pole** (`all_totems`): V `inventory_changed`: one criterion per totem, all required (like vanilla's "Monsters Hunted")
-- **Can't Take It With You** (`keeping`): C `keeping_saved`: in the Totem of Keeping death mixin, when a totem is used up
-- **Seek and Ye Shall Find** (`seeking`): C `seeking_found`: in the Totem of Seeking, on a find
-- **Blink and You'll Miss It** (`end_teleport`): C `end_teleport`: in the Totem of the End teleport, after a landing
-- **Should Have Read the Tooltip** (`end_water`): C `end_water`: where water hurts a holder of the totem
-- **Second Wind** (`north_wind`): C `north_wind_gust`: in the North Wind boost, held or from a statue
-- **Rain, Rain, Go Away** (`clear_skies`): C `clear_skies_used`: when the totem actually ends the weather
-- **Back to Square One** (`beginning`): **Needs: Reworked Mobs** (the totem only works with it). C `beginning_ripple`: when a held totem sends a ripple
-- **Skeletons in the Closet** (`crypt_vault`): **Needs: Reworked Mobs** (crypt vaults only exist with it). V `player_generates_container_loot`: `bubbas_totems_artifacts:chests/relic_vault_crypt`
-- **Gated Community** (`warding_beacon`): **Needs: Reworked Beacons**. C `beacon_payload`: Reworked Beacons' payload API, when a Totem of Warding takes effect in a beacon (award players in range)
+<details><summary>Triggers (Restless Dead — 25 total: 14 V, 11 C; 2 cross-mod)</summary>
+
+- `dead/root`: **V** `tick` (on join)
+- `dead/crypt_yard`: **V** `location` in structure `bubbas_reworked_mobs:crypt_yard`
+- `dead/pickpocket`: **C** `rob_sleeper`
+- `dead/clean_sweep`: **C** `rob_sleeper_all` (last of weapon + 4 armor pieces removed while asleep)
+- `dead/bodysnatcher`: **V** `inventory_changed` item tag `#bubbas_reworked_mobs:sleepers`
+- `dead/rude_awakening`: **V** `player_killed_entity` `#bubbas_reworked_mobs:woken_undead`
+- `dead/purged`: **C** `smite_purge`
+- `dead/old_money`: **V** `player_generates_container_loot` `bubbas_reworked_mobs:chests/crypt_noble`
+- `dead/camp`: **V** `location` in structure `bubbas_reworked_mobs:monster_camp`
+- `dead/camp_leader`: **V** `player_killed_entity` with tag `bubbas_reworked_mobs.camp.leader`
+- `dead/clear_camp`: **C** `camp_cleared` (last banner broken; award players in camp)
+- `dead/quiet_camp`: **C** `camp_quieted` (campfire lit in armed camp)
+- `dead/boss_piglin`: **V** `player_killed_entity` `bubbas_reworked_mobs:boss_piglin`
+- `dead/zombified_boss`: **C** `boss_piglin_zombified` (player within 32 blocks when conversion fires)
+- `dead/fabricator`: **C** `fabricator_found` (switches to **V** `location` once Fabricators become real structures)
+- `dead/teleporter`: **C** `fabricator_teleport`
+- `dead/factory_reset`: **C** `fabricator_stopped`
+- `dead/hostile_takeover`: **V** `player_generates_container_loot` `chests/fabricator_office` or `chests/fabricator_office_with_gems`
+- `dead/quality_control`: **V** `player_generates_container_loot` `bubbas_reworked_mobs:chests/fabricator_rejects`
+- `dead/change_of_heart` *(Needs Reworked Beacons)*: **V** `inventory_changed` `echo_shard` carrying the Fabricator Heart custom data
+- `dead/new_management` *(Needs Reworked Beacons)*: **C** `beacon_payload_heart`
+- `dead/wither_captain`: **V** `player_killed_entity` `bubbas_reworked_mobs:wither_captain`
+- `dead/nether_star_shards`: **V** `recipe_crafted` `bubbas_reworked_mobs:nether_star_from_shards`
+- `dead/blue_flame`: **C** `soulguard_blocked` (player hit by Soulfire while Soulguard is active)
+- `dead/phase`: **C** `phasing_passed_block` (player passes through a solid block with Phasing active)
 
 </details>
 
-15 for the mod alone, 3 cross-mod.
+### Tab 2: Wild Things
+
+| Title | Description | Frame | XP | Icon | Parent |
+|---|---|---|---|---|---|
+| **Wild Things** | Something is watching from the treeline | task | — | `creeper_head` | *(root)* |
+| **Peekaboo** | Catch a creeper ducking behind cover when you look at it | task | — | `moss_block` | Wild Things |
+| **Deep Breaths** | Defuse a hissing creeper by crouching | goal | — | `leather_boots` | Peekaboo |
+| **Red Light, Green Light** | Catch a creeper building its own cover pillar | task, hidden | — | `dirt` | Peekaboo |
+| **Ankle Biter** | Get dragged toward deep water by a drowned | task | — | `seagrass` | Wild Things |
+| **Not Today, Davy Jones** | Break free from a drowned's grip | task | — | `iron_axe` | Ankle Biter |
+| **Undertow** | Break free while three drowned are holding on | challenge | 100 | `trident` | Not Today, Davy Jones |
+| **Reeds Have Eyes** | Survive an ambush from a lurking bogged | task | — | `sugar_cane` | Wild Things |
+| **Drop In Anytime** | Get snatched by a spider dropping from a cave nest | task | — | `string` | Wild Things |
+| **That's a Wrap** | Cut yourself—or someone else—out of a silk cocoon | task | — | `shears` | Drop In Anytime |
+| **Itsy Bitsy** | Defeat a giant spider | goal | — | `spider_eye` | Wild Things |
+| **Purple Patch** | Find a finished enderman cairn | task | — | `purpur_pillar` | Wild Things |
+| **No Refunds** | Trade an item at a cairn's trade pad | task | — | `ender_pearl` | Purple Patch |
+| **Dirt Cheap** | Receive dirt back from a cairn trade | task, hidden | — | `dirt` | No Refunds |
+| **Open for Business** | Trade with a wandering trader at a trader post | task | — | `emerald` | Wild Things |
+
+<details><summary>Triggers (Wild Things — 15 total: 6 V, 9 C)</summary>
+
+- `wild/root`: **V** `tick`
+- `wild/peekaboo`: **C** `creeper_hid`
+- `wild/deep_breaths`: **C** `creeper_defused`
+- `wild/red_light`: **C** `creeper_froze`
+- `wild/ankle_biter`: **V** `started_riding` vehicle `minecraft:drowned`
+- `wild/break_grip`: **C** `grip_broken`
+- `wild/undertow`: **C** `grip_broken_three` (3 holders when grip breaks)
+- `wild/bogged_ambush`: **C** `bogged_ambush` (lurking bogged transitions to HUNT on this player)
+- `wild/drop_in`: **V** `started_riding` vehicle `bubbas_reworked_mobs:nest_spider`
+- `wild/cocoon`: **C** `cocoon_cut` (player cuts a `silk_cocoon` free)
+- `wild/giant_spider`: **V** `player_killed_entity` `bubbas_reworked_mobs:giant_spider`
+- `wild/cairn`: **C** `cairn_found`
+- `wild/cairn_trade`: **C** `cairn_trade`
+- `wild/dirt_cheap`: **C** `cairn_trade_dirt`
+- `wild/trader_post`: **V** `villager_trade` with player `location` inside `bubbas_reworked_mobs:trader_post`
+
+</details>
 
 ---
 
-## Bubba's Reworked Mobs (`bubbas_reworked_mobs`), tab 1: Restless Dead
+## Totems & Artifacts (`bubbas_totems_artifacts`), own tab
 
-| Title | Description | Type | Comes after |
-|---|---|---|---|
-| **Restless Dead** | The dead are sleeping. Keep it down. | task | (tab root) |
-| **Here Lies Nobody** | Walk into a crypt yard | task | Restless Dead |
-| **Grave Robber** | Take something from a sleeping undead without asking | task | Here Lies Nobody |
-| **Light Fingers** | Take a sleeper's weapon and all four pieces of its armor without waking it | challenge | Grave Robber |
-| **Bodysnatcher** | Dig up a sleeping undead with Silk Touch | task | Grave Robber |
-| **Rude Awakening** | Kill an undead you woke up | task | Here Lies Nobody |
-| **Smite Makes Right** | Destroy a woken undead in one hit with Smite | goal | Rude Awakening |
-| **Old Money** | Open a chest in a noble crypt | goal | Here Lies Nobody |
-| **Unhappy Campers** | Find a monster camp | task | Restless Dead |
-| **Take Me to Your Leader** | Defeat a camp's leader | task | Unhappy Campers |
-| **Strike the Colors** | Break a camp's last banner to clear it permanently | goal | Take Me to Your Leader |
-| **Brute Force** | Defeat the leader of a piglin outpost in the Nether | goal | Take Me to Your Leader |
-| **Some Assembly Required** | Find an Ancient Fabricator beside an ancient city | task | Restless Dead |
-| **Express Elevator** | Ride a Fabricator's teleporter up to the surface | task | Some Assembly Required |
-| **Factory Reset** | Break the hidden spawner to shut down a Fabricator | goal | Some Assembly Required |
-| **Hostile Takeover** | Loot the Warden's office | challenge | Factory Reset |
-| **Quality Control** | Find where the failed products go | task, hidden | Some Assembly Required |
-| **Change of Heart** | Take the Fabricator Heart out of its beacon | goal, needs Reworked Beacons | Some Assembly Required |
-| **Under New Management** | Put a Fabricator Heart in a beacon of your own | task, hidden, needs Reworked Beacons | Change of Heart |
+| Title | Description | Frame | XP | Icon | Parent |
+|---|---|---|---|---|---|
+| **Totems & Artifacts** | Obtain any totem or artifact | task | — | `totem_of_warding` | *(root)* |
+| **Dead Reckoning** | Carry a Grave Talisman that glows near undead | task | — | `grave_talisman` | Totems & Artifacts |
+| **Strike a Pose** | Sneak-use a totem on a block to set it down as a statue | task | — | `polished_deepslate` | Totems & Artifacts |
+| **Idol Hands** | Place a Totem of Undying as a statue—it does nothing at all | task, hidden | — | `totem_of_undying` | Strike a Pose |
+| **Scrap Paper** | Find a relic map shred | task | — | `relic_map_shred` | Totems & Artifacts |
+| **X Marks the Spot** | Assemble a complete relic map | goal | — | `filled_map` | Scrap Paper |
+| **Dig Here** | Enter a relic vault | goal | — | `deepslate_tiles` | X Marks the Spot |
+| **Fortune and Glory** | Loot a grand relic vault (9-shred map) | challenge | 100 | `diamond_block` | Dig Here |
+| **Skeletons in the Closet** | Break into a hidden vault behind a noble crypt *(Needs Reworked Mobs)* | goal, hidden | — | `chiseled_stone_bricks` | Dig Here |
+| **Totem Pole** | Collect all eleven totems | challenge | 100 | `totem_of_the_end` | Dig Here |
+| **Can't Take It With You** | Die holding a Totem of Keeping and keep your inventory | goal | — | `totem_of_keeping` | Totems & Artifacts |
+| **Seek and Ye Shall Find** | Arrive at a destination guided by a Totem of Seeking | task | — | `totem_of_seeking` | Totems & Artifacts |
+| **Blink and You'll Miss It** | Teleport with a Totem of the End | task | — | `totem_of_the_end` | Totems & Artifacts |
+| **Should Have Read the Tooltip** | Take water damage while holding a Totem of the End | task, hidden | — | `water_bucket` | Blink and You'll Miss It |
+| **Second Wind** | Catch a boost from a Totem of the North Wind while gliding | task | — | `totem_of_north_wind` | Totems & Artifacts |
+| **Rain, Rain, Go Away** | Clear a storm with a Totem of Clear Skies | task | — | `totem_of_clear_skies` | Totems & Artifacts |
+| **Back to Square One** | Pulse a Totem of the Beginning to restore altered terrain *(Needs Reworked Mobs)* | goal | — | `totem_of_the_beginning` | Totems & Artifacts |
+| **Gated Community** | Place a Totem of Warding inside a beacon *(Needs Reworked Beacons)* | goal | — | `beacon` | Totems & Artifacts |
+| **Orbit** | Collect items from a Totem of Gathering's beacon ring *(Needs Reworked Beacons)* | goal | — | `totem_of_gathering` | Gated Community |
 
-<details><summary>Triggers (for whoever builds them)</summary>
+<details><summary>Triggers (Totems & Artifacts — 19 total: 8 V, 11 C; 4 cross-mod)</summary>
 
-- **Restless Dead** (`dead/root`): V `tick` (given on joining)
-- **Here Lies Nobody** (`dead/crypt_yard`): V `location`: inside structure `bubbas_reworked_mobs:crypt_yard`
-- **Grave Robber** (`dead/rob_sleeper`): C `rob_sleeper`: in the sleeper's empty-hand use, when an item is taken
-- **Light Fingers** (`dead/light_fingers`): C `rob_sleeper` with a running count per sleeper; fires when the last armor piece comes off and it's still asleep
-- **Bodysnatcher** (`dead/bodysnatcher`): V `inventory_changed`: any of the five sleeper items (a new item tag `#bubbas_reworked_mobs:sleepers`)
-- **Rude Awakening** (`dead/rude_awakening`): V `player_killed_entity`: type `#bubbas_reworked_mobs:woken_undead` (tag exists)
-- **Smite Makes Right** (`dead/smite`): C `smite_proc`: in the undead combat code, at the soul-fire one-hit kill
-- **Old Money** (`dead/noble_crypt`): V `player_generates_container_loot`: `bubbas_reworked_mobs:chests/crypt_noble`
-- **Unhappy Campers** (`dead/camp`): V `location`: inside structure `bubbas_reworked_mobs:monster_camp`
-- **Take Me to Your Leader** (`dead/camp_leader`): V `player_killed_entity`: entity `nbt` with the tag `bubbas_reworked_mobs.camp.leader` (the leader already carries it)
-- **Strike the Colors** (`dead/clear_camp`): C `camp_cleared`: in the camp banner code, when a camp loses its last banner (award players in the camp)
-- **Brute Force** (`dead/nether_outpost`): V `player_killed_entity`: `piglin_brute` with the leader tag (check the outpost leader uses the same tag)
-- **Some Assembly Required** (`dead/fabricator`): C `fabricator_found`: Fabricators are a feature, not a structure, so a nearness check on the known Fabricator sites (could become V `location` once Fabricators are real structures, which is designed)
-- **Express Elevator** (`dead/teleporter`): C `fabricator_teleport`: in the teleporter send, for players
-- **Factory Reset** (`dead/factory_reset`): C `fabricator_stopped`: when the hidden spawner is broken
-- **Hostile Takeover** (`dead/hostile_takeover`): V `player_generates_container_loot`: `chests/fabricator_office` or `chests/fabricator_office_with_gems`
-- **Quality Control** (`dead/quality_control`): V `player_generates_container_loot`: `bubbas_reworked_mobs:chests/fabricator_rejects`
-- **Change of Heart** (`dead/change_of_heart`): **Needs: Reworked Beacons** (the heart only exists with it). V `inventory_changed`: `echo_shard` with the heart's custom data marker
-- **Under New Management** (`dead/new_management`): **Needs: Reworked Beacons**. C `beacon_payload` with the heart (Reworked Beacons' payload API)
-
-</details>
-
-17 for the mod alone, 2 cross-mod.
-
-## Bubba's Reworked Mobs (`bubbas_reworked_mobs`), tab 2: Wild Things
-
-| Title | Description | Type | Comes after |
-|---|---|---|---|
-| **Wild Things** | Something is watching you. Several somethings. | task | (tab root) |
-| **Peekaboo** | Catch a creeper peeking at you from behind cover | task | Wild Things |
-| **Deep Breaths** | Calm a hissing creeper by crouching | goal | Peekaboo |
-| **Red Light, Green Light** | Stare down a creeper while it builds its own cover | task, hidden | Peekaboo |
-| **Ankle Biter** | Get grabbed by a drowned | task | Wild Things |
-| **Not Today, Davy Jones** | Break a drowned's grip | task | Ankle Biter |
-| **Three's a Crowd** | Break free while three drowned are holding on | challenge | Not Today, Davy Jones |
-| **Drop In Anytime** | Get snatched by a spider dropping from its nest | task | Wild Things |
-| **That's a Wrap** | Get wrapped in a spider's cocoon | task | Drop In Anytime |
-| **Itsy Bitsy** | Kill a giant spider | goal | Wild Things |
-| **Purple Patch** | Find a finished enderman cairn | task | Wild Things |
-| **No Refunds** | Trade with the endermen at a cairn's trade pad | task | Purple Patch |
-| **Dirt Cheap** | Get dirt back from a cairn trade | task, hidden | No Refunds |
-| **Open for Business** | Trade with the wandering trader at a trader post | task | Wild Things |
-
-<details><summary>Triggers (for whoever builds them)</summary>
-
-- **Wild Things** (`wild/root`): V `tick` (given on joining)
-- **Peekaboo** (`wild/peekaboo`): C `creeper_hid`: in the watch goal, when a watcher slides behind cover because this player looked its way
-- **Deep Breaths** (`wild/deep_breaths`): C `creeper_defused`: in the fuse goal, when a hiss stops because its player crouched
-- **Red Light, Green Light** (`wild/red_light`): C `creeper_froze`: in the pillar building, when it freezes because it's being watched
-- **Ankle Biter** (`wild/ankle_biter`): V `started_riding`: player whose vehicle is `minecraft:drowned` (the grab mounts the player on the drowned)
-- **Not Today, Davy Jones** (`wild/kick_and_scream`): C `grip_broken`: in the drowned grip, when it reaches zero and lets go of a player
-- **Three's a Crowd** (`wild/three_crowd`): C `grip_broken` with three holders at the time
-- **Drop In Anytime** (`wild/drop_in`): V `started_riding`: vehicle `bubbas_reworked_mobs:nest_spider`
-- **That's a Wrap** (`wild/wrapped_up`): V `started_riding`: vehicle `bubbas_reworked_mobs:silk_cocoon`
-- **Itsy Bitsy** (`wild/giant_spider`): V `player_killed_entity`: `bubbas_reworked_mobs:giant_spider`
-- **Purple Patch** (`wild/cairn`): C `cairn_found`: cairns are a feature, so a nearness check on finished cairn sites
-- **No Refunds** (`wild/cairn_trade`): C `cairn_trade`: in the cairn trades, when the answer is laid (award the player who laid the offering)
-- **Dirt Cheap** (`wild/dirt_cheap`): C `cairn_trade` with dirt as the answer
-- **Open for Business** (`wild/trader_post`): V `villager_trade`: player `location` inside structure `bubbas_reworked_mobs:trader_post`
+- `root`: **V** `inventory_changed` item tag `#bubbas_totems_artifacts:artifacts`
+- `grave_talisman`: **C** `talisman_lit` (Grave Talisman reaches glow level >= 1 in inventory)
+- `statue`: **C** `statue_placed`
+- `undying_idol`: **C** `statue_placed_undying`
+- `relic_shred`: **V** `inventory_changed` `relic_map_shred`
+- `relic_map`: **V** `inventory_changed` `filled_map` with relic map data component
+- `relic_vault`: **V** `location` in structure `bubbas_totems_artifacts:relic_vault`
+- `grand_vault`: **V** `player_generates_container_loot` `bubbas_totems_artifacts:chests/relic_vault_grand`
+- `crypt_vault` *(Needs Reworked Mobs)*: **V** `player_generates_container_loot` `bubbas_totems_artifacts:chests/relic_vault_crypt`
+- `all_totems`: **V** `inventory_changed` (one criterion per totem, all 11 required)
+- `keeping`: **C** `keeping_saved`
+- `seeking`: **C** `seeking_found`
+- `end_teleport`: **C** `end_teleport`
+- `end_water`: **C** `end_water`
+- `north_wind`: **C** `north_wind_gust`
+- `clear_skies`: **C** `clear_skies_used`
+- `beginning` *(Needs Reworked Mobs)*: **C** `beginning_ripple`
+- `warding_beacon` *(Needs Reworked Beacons)*: **C** `beacon_warding`
+- `gathering_ring` *(Needs Reworked Beacons)*: **C** `gathering_ring_active`
 
 </details>
-
-14 for the mod alone. Reworked Mobs in all: 31 alone, 2 cross-mod.
 
 ---
 
-## Bubba's Infused Gems (`bubbas_infused_gems`), own tab
+## Infused Gems (`bubbas_infused_gems`), own tab
 
-| Title | Description | Type | Comes after |
-|---|---|---|---|
-| **Infused Gems** | Brew a potion into a gem | task | (tab root) |
-| **Cut Above the Rest** | Enchant an Infused Gem into a Gem | task | Infused Gems |
-| **Set in Stone** | Set a Gem into armor or a weapon | task | Cut Above the Rest |
-| **Bedazzled** | Fill every gem slot on one piece of armor | goal | Set in Stone |
-| **Crown Jewels** | Wear twelve gems at once | challenge | Bedazzled |
-| **Second Thoughts** | Get your gems back out of your gear at a grindstone | task | Set in Stone |
-| **Silver Lining** | Turn a gem's drawback into its main effect at a brewing stand | task | Cut Above the Rest |
-| **All Downside** | Enchant a gem that comes out with only a drawback | task, hidden | Cut Above the Rest |
-| **Star Power** | Brew a gem with a nether star | goal | Infused Gems |
-| **Flawless** | Make a perfect gem: no drawback, nothing held back | challenge | Star Power |
-| **You Can't Brew That** | Find a gem nobody can brew: Haste, Luck, Health Boost, Hero of the Village, Mining Fatigue or Resistance | goal | Infused Gems |
-| **Share the Wealth** | Put a Gem in a beacon so everything nearby gets it. Everything. | goal, needs Reworked Beacons | Set in Stone |
+| Title | Description | Frame | XP | Icon | Parent |
+|---|---|---|---|---|---|
+| **Infused Gems** | Brew a potion or catalyst into an Infused Gem | task | — | `infused_gem` | *(root)* |
+| **Cut Above the Rest** | Enchant an Infused Gem into a finished Gem | task | — | `gem` | Infused Gems |
+| **Set in Stone** | Socket a Gem into armor or a weapon at a smithing table | task | — | `smithing_table` | Cut Above the Rest |
+| **Bedazzled** | Fill all three sockets on one piece of armor | goal | — | `diamond_chestplate` | Set in Stone |
+| **Crown Jewels** | Wear twelve socketed gems at once | challenge | 100 | `netherite_chestplate` | Bedazzled |
+| **Second Thoughts** | Recover socketed gems at a grindstone | task | — | `grindstone` | Set in Stone |
+| **Silver Lining** | Invert a gem's drawback into its main effect at a brewing stand | task | — | `fermented_spider_eye` | Cut Above the Rest |
+| **All Downside** | Enchant a gem that rolls only a drawback | task, hidden | — | `poisonous_potato` | Cut Above the Rest |
+| **Star Power** | Brew an Infused Gem with a Nether Star | goal | — | `nether_star` | Infused Gems |
+| **Flawless** | Enchant a perfect 100% gem with no drawback | challenge | 100 | `gem` | Star Power |
+| **Off the Menu** | Obtain a found-only gem (Haste, Luck, Health Boost, Hero of the Village, Mining Fatigue, or Resistance) | goal | — | `emerald` | Infused Gems |
+| **Now You See Me** | Wear a complete perfect Invisibility set so even your armor disappears | challenge, hidden | 100 | `glass_bottle` | Crown Jewels |
+| **Share the Wealth** | Put a Gem in a beacon so everything nearby gets its effect *(Needs Reworked Beacons)* | goal | — | `beacon` | Set in Stone |
 
-<details><summary>Triggers (for whoever builds them)</summary>
+<details><summary>Triggers (Infused Gems — 13 total: 3 V, 10 C; 1 cross-mod)</summary>
 
-- **Infused Gems** (`root`): V `inventory_changed`: `infused_gem`
-- **Cut Above the Rest** (`enchant`): V `enchanted_item`: item `gem` (the gem enchanting screen already calls this trigger)
-- **Set in Stone** (`socket`): V `recipe_crafted`: recipe `bubbas_infused_gems:socket` (the smithing table awards it on taking the result)
-- **Bedazzled** (`full_piece`): C: `inventory_changed` with a small custom item test (armor with 3 socketed gems)
-- **Crown Jewels** (`crown_jewels`): C `gems_worn`: when worn gear changes, count socketed gems in the armor slots
-- **Second Thoughts** (`grind`): C `gems_ground`: in the grindstone take hook that returns gems
-- **Silver Lining** (`invert`): C `gem_inverted`: in the inversion brew
-- **All Downside** (`all_downside`): C `gem_enchanted` with a drawback-only result
-- **Star Power** (`star_power`): C `gem_brewed` with Base Power VI (or a custom item test on the infused gem)
-- **Flawless** (`flawless`): C `gem_enchanted` with a 100 % result and no drawback
-- **You Can't Brew That** (`found_only`): C: `inventory_changed` with a custom item test on the gem's main effect
-- **Share the Wealth** (`beacon_gem`): **Needs: Reworked Beacons**. C `beacon_payload` with a Gem
-
-</details>
-
-11 for the mod alone, 1 cross-mod.
-
----
-
-## Bubba's Reworked Beacons (`bubbas_reworked_beacons`), Nether tab
-
-| Title | Description | Type | Comes after |
-|---|---|---|---|
-| **Slot Machine** | Put an item in a beacon's one slot and turn it on | task | `minecraft:nether/create_beacon` |
-| **Hang in There** | Hang a beacon upside down | task | Slot Machine |
-| **Beam Me Down** | Join a beacon and an upside-down beacon into a working pair | goal | Hang in There |
-| **Underground Empire** | Power a pair of beacons with two full pyramids | challenge | Beam Me Down |
-| **Everyone's Invited** | Get hit by a monster your beacon made stronger | task, hidden | Slot Machine |
-
-<details><summary>Triggers (for whoever builds them)</summary>
-
-- **Slot Machine** (`nether/one_slot`): C `beacon_payload`: when the slot item takes effect (award players in range, as vanilla's beacon trigger does)
-- **Hang in There** (`nether/hang_in_there`): V `placed_block`: `beacon` with state `upside_down=true`
-- **Beam Me Down** (`nether/beam_me_down`): C `beacon_paired`: in the beacon tick, when a pair starts working (award players in range)
-- **Underground Empire** (`nether/underground_empire`): C `beacon_paired` with both pyramids at 4 layers
-- **Everyone's Invited** (`nether/everyones_invited`): V `entity_hurt_player`: attacker has Strength marked as a beacon effect (`ambient`) (check our beacon keeps that flag)
+- `root`: **V** `inventory_changed` `infused_gem`
+- `enchant`: **V** `enchanted_item` `gem`
+- `socket`: **V** `recipe_crafted` `bubbas_infused_gems:socket`
+- `full_piece`: **C** `armor_full_sockets` (piece with 3 gems equipped or crafted)
+- `crown_jewels`: **C** `gems_worn_12`
+- `grind`: **C** `gems_ground`
+- `invert`: **C** `gem_inverted`
+- `all_downside`: **C** `gem_drawback_only`
+- `star_power`: **C** `gem_brewed_nether_star`
+- `flawless`: **C** `gem_enchanted_perfect`
+- `found_only`: **C** `gem_found_only`
+- `hidden_armor`: **C** `hidden_armor_active` (in `HiddenArmor` when perfect Invisibility hides all 4 pieces)
+- `beacon_gem` *(Needs Reworked Beacons)*: **C** `beacon_gem`
 
 </details>
 
-5 for the mod alone. Its cross-mod ones sit with the other mods: Gated Community (Totems), Change of Heart and Under New Management (Mobs), Share the Wealth (Gems).
-
 ---
 
-## Bubba's Reworked Mining (`bubbas_reworked_mining`), Story and Nether tabs
+## World Tweaks (`bubbas_world_tweaks`), own tab
 
-| Title | Description | Type | Comes after |
-|---|---|---|---|
-| **Wrong Tool for the Job** | Try mining deepslate with a wooden or golden pickaxe | task | `minecraft:story/mine_stone` |
-| **Bare Knuckle** | Break stone with your bare hands. It only takes 47 seconds. | task, hidden | `minecraft:story/mine_stone` |
-| **Lucky Strike** | Find something extra in plain stone | task | `minecraft:story/mine_stone` |
-| **Diamond in the Rough** | Find a diamond in plain deepslate. No ore required. | challenge | Lucky Strike |
-| **Efficiency Expert** | Get an iron pickaxe with Efficiency V | goal | `minecraft:story/iron_tools` |
-| **Built to Last** | Find a book of True Unbreaking | goal | `minecraft:story/enchant_item` |
-| **Forever Tool** | Put True Unbreaking on a netherite pickaxe | challenge | Built to Last |
-| **Quartz Is the New Iron** | Craft a quartz pickaxe | task | `minecraft:nether/root` |
-| **Cover Me in Quartz** | Get a full set of quartz armor | goal | Quartz Is the New Iron |
+| Title | Description | Frame | XP | Icon | Parent |
+|---|---|---|---|---|---|
+| **World Tweaks** | Experience a world tweak—ride a geyser, build a golem, or find a flooded fortress | task | — | `magma_block` | *(root)* |
+| **Hot Air** | Get lifted by an erupting lava geyser | task | — | `lava_bucket` | World Tweaks |
+| **Riding the Thermals** | Climb 30 blocks in one continuous updraft ride | challenge | 50 | `feather` | Hot Air |
+| **Bamboo Balloon** | Ride a lava or sulfur geyser while wearing a Glider *(Needs Extra Recipes)* | task | — | `bubbas_extra_recipes:glider` | Hot Air |
+| **Floor Plan** | Generate deepslate, end stone, crying obsidian, netherrack, or blackstone from a custom lava generator | task | — | `cobbled_deepslate` | World Tweaks |
+| **Sunken Stronghold** | Enter a Deep-Sea Fortress | goal | — | `prismarine_bricks` | World Tweaks |
+| **Heart of the Courtyard** | Activate a conduit inside a Deep-Sea Fortress shrine | goal | — | `conduit` | Sunken Stronghold |
+| **Blood Price** | Let a Parasitic item mend itself from your health | task | — | `enchanted_book` | World Tweaks |
+| **Bled Dry** | Die to your own Parasitic gear | task, hidden | — | `skeleton_skull` | Blood Price |
+| **Play It Again** | Record a note block tune onto an Amethyst Golem | task | — | `amethyst_shard` | World Tweaks |
+| **In Harmony** | Tune an Amethyst Golem's song with an amethyst shard | task | — | `note_block` | Play It Again |
+| **Keep the Home Fires Burning** | Build a Stoker Golem and let it load a furnace | task | — | `chiseled_polished_blackstone` | World Tweaks |
+| **Underground Railroad** | Have a Scuttler Golem deliver a barrel between two sculk pads | goal | — | `barrel` | World Tweaks |
 
-<details><summary>Triggers (for whoever builds them)</summary>
+<details><summary>Triggers (World Tweaks — 13 total: 2 V, 11 C; 1 cross-mod)</summary>
 
-- **Wrong Tool for the Job** (`story/wrong_tool`): C `block_broken`: Fabric's after-break event, deepslate with a wood or gold pickaxe
-- **Bare Knuckle** (`story/bare_knuckle`): C `block_broken`: stone with an empty hand
-- **Lucky Strike** (`story/lucky_strike`): C `rare_find`: in the rare finds drop
-- **Diamond in the Rough** (`story/diamond_rough`): C `rare_find` with a diamond
-- **Efficiency Expert** (`story/efficiency_expert`): V `inventory_changed`: `iron_pickaxe` with enchantment Efficiency level 5
-- **Built to Last** (`story/built_to_last`): V `inventory_changed`: `enchanted_book` with stored enchantment `bubbas_reworked_mining:true_unbreaking`
-- **Forever Tool** (`story/forever_tool`): V `inventory_changed`: `netherite_pickaxe` with enchantment `true_unbreaking`
-- **Quartz Is the New Iron** (`nether/quartz_pickaxe`): V `inventory_changed`: `quartz_pickaxe`
-- **Cover Me in Quartz** (`nether/quartz_armor`): V `inventory_changed`: all four quartz armor pieces
+- `root`: **V** `tick` (or any first child trigger; `tick` keeps the tab visible like vanilla's *Adventure*)
+- `hot_air`: **C** `geyser_lift`
+- `thermals`: **C** `geyser_climb_30` (tracked per uninterrupted aerial lift in `GeyserLift`)
+- `bamboo_balloon` *(Needs Extra Recipes)*: **C** `geyser_glider_lift`
+- `floor_plan`: **C** `custom_stone_generated` (award nearest player within 16 blocks when a custom generator fires)
+- `deepsea_fortress`: **V** `location` in structure `bubbas_world_tweaks:deepsea_fortress`
+- `courtyard_conduit`: **C** `fortress_conduit_active` (conduit active inside a Deep-Sea Fortress)
+- `blood_price`: **C** `parasitic_mend`
+- `bled_dry`: **C** `parasitic_death`
+- `amethyst_record`: **C** `amethyst_recorded`
+- `amethyst_tune`: **C** `amethyst_tuned`
+- `stoker_load`: **C** `stoker_loaded` (award nearest player within 16 blocks when a Stoker Golem inserts fuel or input)
+- `scuttler_deliver`: **C** `scuttler_delivered` (award route owner / nearest player when a Scuttler finishes a barrel delivery)
 
 </details>
 
-9.
-
 ---
 
-## Bubba's Extra Recipes (`bubbas_extra_recipes`), Story, Adventure and Husbandry tabs
+## Reworked Beacons (`bubbas_reworked_beacons`), Nether tab
 
-| Title | Description | Type | Comes after |
-|---|---|---|---|
-| **Gross...** | Cure rotten flesh into leather | task | `minecraft:husbandry/root` |
-| **Pitch Fork** | Craft a trident from prismarine | task | `minecraft:adventure/root` |
-| **Lab-Grown** | Bake a block of coal into Synthetic Diamond Ore | task | `minecraft:story/mine_diamond` |
-| **Lab-Grown Disappointment** | Mine Synthetic Diamond Ore and get nothing | task, hidden | Lab-Grown |
-| **Homemade Wings** | Craft a Glider | task | `minecraft:adventure/root` |
-| **Don't Look Down** | Glide on a Glider | task | Homemade Wings |
+| Title | Description | Frame | XP | Icon | Parent |
+|---|---|---|---|---|---|
+| **Slot Machine** | Power a beacon by placing an item in its slot | task | — | `amethyst_shard` | `minecraft:nether/create_beacon` |
+| **Hang in There** | Hang a beacon upside down | task | — | `beacon` | Slot Machine |
+| **Beam Me Down** | Pair an upright beacon with an upside-down beacon underground | goal | — | `ender_pearl` | Hang in There |
+| **Underground Empire** | Power a paired beacon setup with two full 4-layer pyramids | challenge | 100 | `nether_star` | Beam Me Down |
+| **Everyone's Invited** | Take damage from a monster buffed by your own beacon | task, hidden | — | `iron_sword` | Slot Machine |
 
-<details><summary>Triggers (for whoever builds them)</summary>
+<details><summary>Triggers (Reworked Beacons — 5 total: 2 V, 3 C)</summary>
 
-- **Gross...** (`husbandry/gross`): V `inventory_changed`: `leather` with the "Cured zombie flesh. Gross..." lore
-- **Pitch Fork** (`adventure/pitch_fork`): V `recipe_crafted`: `bubbas_extra_recipes:trident`
-- **Lab-Grown** (`story/lab_grown`): V `inventory_changed`: `deepslate_diamond_ore` with custom data `synthetic: "true"`
-- **Lab-Grown Disappointment** (`story/lab_dud`): C `synthetic_dud`: in the companion mod's synthetic ore drop, when it drops nothing (mod only)
-- **Homemade Wings** (`adventure/homemade_wings`): V `inventory_changed`: `bubbas_extra_recipes:glider` (mod only)
-- **Don't Look Down** (`adventure/dont_look_down`): V `tick`: player flag `is_fall_flying` with a Glider in the chest slot (mod only)
+- `nether/one_slot`: **C** `beacon_payload` (award players in range when slot item activates)
+- `nether/hang_in_there`: **V** `placed_block` `beacon[upside_down=true]`
+- `nether/beam_me_down`: **C** `beacon_paired`
+- `nether/underground_empire`: **C** `beacon_paired_full` (both pyramids level 4)
+- `nether/everyones_invited`: **V** `entity_hurt_player` where attacker has ambient Strength from a beacon
 
 </details>
 
-6. The first three only use vanilla triggers, so they could also ship in the plain datapack (see questions).
-
 ---
 
-## Bubba's World Tweaks (`bubbas_world_tweaks`), Nether tab
+## Reworked Mining (`bubbas_reworked_mining`), Story & Nether tabs
 
-| Title | Description | Type | Comes after |
-|---|---|---|---|
-| **Old Faithful** | Watch a lava geyser erupt | task | `minecraft:nether/root` |
-| **Hot Air** | Get lifted by a geyser | task | Old Faithful |
-| **Riding the Thermals** | Climb 50 blocks circling one geyser | challenge | Hot Air |
-| **Bamboo Balloon** | Ride a geyser's updraft on a Glider | task, needs Extra Recipes mod | Hot Air |
+| Title | Description | Frame | XP | Icon | Parent |
+|---|---|---|---|---|---|
+| **Wrong Tool for the Job** | Break deepslate with a pickaxe weaker than diamond | task | — | `stone_pickaxe` | `minecraft:story/mine_stone` |
+| **Bare Knuckle** | Break stone with your bare hands | task, hidden | — | `cobblestone` | `minecraft:story/mine_stone` |
+| **Lucky Strike** | Uncover a rare drop from plain stone or deepslate | task | — | `iron_nugget` | `minecraft:story/mine_stone` |
+| **Diamond in the Rough** | Find a diamond directly inside plain deepslate | challenge | 50 | `diamond` | Lucky Strike |
+| **Efficiency Expert** | Enchant an iron pickaxe with Efficiency V | goal | — | `iron_pickaxe` | `minecraft:story/iron_tools` |
+| **Built to Last** | Find an enchanted book of True Unbreaking | goal | — | `enchanted_book` | `minecraft:story/enchant_item` |
+| **Forever Tool** | Apply True Unbreaking to a netherite tool or weapon | challenge | 100 | `netherite_pickaxe` | Built to Last |
+| **Quartz Is the New Iron** | Craft a quartz pickaxe | task | — | `quartz_pickaxe` | `minecraft:nether/root` |
+| **Cover Me in Quartz** | Obtain a full set of quartz armor | goal | — | `quartz_chestplate` | Quartz Is the New Iron |
 
-<details><summary>Triggers (for whoever builds them)</summary>
+<details><summary>Triggers (Reworked Mining — 9 total: 5 V, 4 C)</summary>
 
-- **Old Faithful** (`nether/old_faithful`): C `geyser_erupted`: when a vent erupts, award players close by
-- **Hot Air** (`nether/hot_air`): C `geyser_lift`: in the updraft code, the first lift
-- **Riding the Thermals** (`nether/thermals`): C `geyser_lift` with height gained over one ride
-- **Bamboo Balloon** (`nether/bamboo_balloon`): **Needs: Extra Recipes mod**. C `geyser_lift` while wearing a Glider
+- `story/wrong_tool`: **C** `deepslate_weak_pick` (after-break: deepslate broken with wood/gold/stone/copper/iron/quartz pickaxe)
+- `story/bare_knuckle`: **C** `stone_bare_hand`
+- `story/lucky_strike`: **C** `rare_find`
+- `story/diamond_rough`: **C** `rare_find_diamond`
+- `story/efficiency_expert`: **V** `inventory_changed` `iron_pickaxe` with Efficiency 5
+- `story/built_to_last`: **V** `inventory_changed` `enchanted_book` storing `bubbas_reworked_mining:true_unbreaking`
+- `story/forever_tool`: **V** `inventory_changed` any netherite tool/weapon with `bubbas_reworked_mining:true_unbreaking`
+- `nether/quartz_pickaxe`: **V** `inventory_changed` `quartz_pickaxe`
+- `nether/quartz_armor`: **V** `inventory_changed` all four quartz armor items
 
 </details>
 
-3 for the mod alone, 1 cross-mod.
+---
+
+## Extra Recipes (`bubbas_extra_recipes`), Story, Adventure & Husbandry tabs
+
+| Title | Description | Frame | XP | Icon | Parent |
+|---|---|---|---|---|---|
+| **Gross...** | Smoke rotten flesh into leather | task | — | `leather` | `minecraft:husbandry/root` |
+| **No Creepers Harmed** | Craft gunpowder from calcite, coal, and sulfur spikes | task | — | `gunpowder` | `minecraft:adventure/root` |
+| **Pitch Fork** | Craft a trident from prismarine | task | — | `trident` | `minecraft:adventure/root` |
+| **Shard Work** | Craft a Nether Quartz from four Quartz Shards *(mod only)* | task | — | `quartz_shard` | `minecraft:story/mine_stone` |
+| **Lab-Grown** | Blast a coal or charcoal block into Synthetic Diamond Ore | task | — | `deepslate_diamond_ore` | `minecraft:story/mine_diamond` |
+| **Lab-Grown Disappointment** | Mine Synthetic Diamond Ore and get nothing *(mod only)* | task, hidden | — | `coal_block` | Lab-Grown |
+| **Homemade Wings** | Craft a Glider *(mod only)* | task | — | `glider` | `minecraft:adventure/root` |
+| **Don't Look Down** | Glide using a Glider *(mod only)* | task | — | `phantom_membrane` | Homemade Wings |
+
+<details><summary>Triggers (Extra Recipes — 8 total: 7 V, 1 C)</summary>
+
+- `husbandry/gross`: **V** `inventory_changed` `leather` with Cured Leather custom name/lore (works in datapack + mod)
+- `adventure/gunpowder`: **V** `recipe_crafted` `bubbas_extra_recipes:calcite2gunpowder` (works in datapack + mod)
+- `adventure/pitch_fork`: **V** `recipe_crafted` `bubbas_extra_recipes:trident` (works in datapack + mod)
+- `story/quartz_shards`: **V** `recipe_crafted` `bubbas_extra_recipes:quartz_from_shards` (mod only)
+- `story/lab_grown`: **V** `inventory_changed` `deepslate_diamond_ore` with custom data `synthetic: "true"` (works in datapack + mod)
+- `story/lab_dud`: **C** `synthetic_dud` (mod only)
+- `adventure/homemade_wings`: **V** `inventory_changed` `bubbas_extra_recipes:glider` (mod only)
+- `adventure/dont_look_down`: **V** `tick` player `is_fall_flying` wearing `bubbas_extra_recipes:glider` (mod only)
+
+</details>
 
 ---
 
-## Counts
+## Summary counts
 
-| Mod | Alone | Cross-mod | Custom triggers |
-|---|---|---|---|
-| Totems & Artifacts | 15 | 3 | 9 |
-| Reworked Mobs (two tabs) | 31 | 2 | 16 |
-| Infused Gems | 11 | 1 | 9 |
-| Reworked Beacons | 5 | 0 | 3 |
-| Reworked Mining | 9 | 0 | 4 |
-| Extra Recipes | 6 | 0 | 1 |
-| World Tweaks | 3 | 1 | 4 |
-| **All** | **80** | **7** | **46** |
+| Mod | Standalone | Cross-mod | Vanilla triggers | Custom triggers |
+|---|---:|---:|---:|---:|
+| Reworked Mobs (2 tabs) | 38 | 2 | 20 | 20 |
+| Totems & Artifacts | 15 | 4 | 8 | 11 |
+| Infused Gems | 12 | 1 | 3 | 10 |
+| World Tweaks | 12 | 1 | 2 | 11 |
+| Reworked Beacons | 5 | 0 | 2 | 3 |
+| Reworked Mining | 9 | 0 | 5 | 4 |
+| Extra Recipes | 8 | 0 | 7 | 1 |
+| **Total** | **99** | **8** | **47** | **60** |
 
-## Open questions for the owner
+## Open calls for the owner
 
-1. **Reworked Mobs: two tabs or one?** It has 31, well over the 8 to 15 per mod in the brief, because it's really seven mob families. Options: two tabs (as drafted), one big tab, or trim to about 15 (say which families matter most).
-2. **Small mods: their own tab or vanilla tabs?** Beacons, Mining, Extra Recipes and World Tweaks slot into vanilla tabs as drafted. The other way is one shared **"Bubba's Mods"** tab that holds every small mod's advancements together.
-3. **Infused Gems: own tab or the Nether tab** (after "A Local Brewery")? An own tab is drafted, because 12 more in the Nether tab would crowd it.
-4. **Hidden jokes:** 10 are drafted (Idol Hands, Should Have Read the Tooltip, Quality Control, Under New Management, Red Light Green Light, Dirt Cheap, All Downside, Everyone's Invited, Bare Knuckle, Lab-Grown Disappointment). Keep all, or only the best couple?
-5. **Should challenges give XP?** Vanilla challenges usually give experience (e.g. 100 for "Monsters Hunted"). The draft gives nothing; suggest 50 to 100 XP on challenges only.
-6. **Extra Recipes datapack:** should the three vanilla-trigger advancements (Gross..., Pitch Fork, Lab-Grown) also ship in the plain datapack, or only in the companion mod?
-7. **Totem Pole asks for all eleven totems.** Two (Beginning and End) are rare. Fine as an end-game challenge, or lower it to, say, any eight?
-8. **Missing ideas you'd want?** Some built features have no advancement yet: will-o'-wisps, explorer maps, gravestones, bells waking crypts, creeper biome skins, bogged, totem statues for each effect, the Totem of Gathering ring. Say if any should have one.
-9. **Icons:** each advancement needs an icon item. The plan is to use the obvious item (the totem, the gem, a sleeper head and so on), with no new art. Any you want different?
-10. **Once Fabricators become real structures** (designed, not built), "Some Assembly Required" can switch to a vanilla location trigger. No action needed, just noting it.
+1. **Tab count:** Reworked Mobs has 2 tabs, Totems/Gems/World Tweaks each get 1 own tab, and Beacons/Mining/Extra Recipes slot into vanilla tabs. Good as drafted, or prefer one shared **"Bubba's Mods"** tab for the smaller mods?
+2. **Challenge XP:** Draft gives 50–100 XP on purple challenges (matching vanilla) and 0 XP on tasks/goals. Keep?
+3. **Extra Recipes datapack:** Keep the 4 vanilla-trigger advancements (*Gross...*, *No Creepers Harmed*, *Pitch Fork*, *Lab-Grown*) in the standalone datapack too, or ship advancements only in the companion mod?
+4. **Totem Pole:** Requires all 11 totems (including the rare Beginning and End totems). Keep as a true late-game challenge, or lower to any 8?
