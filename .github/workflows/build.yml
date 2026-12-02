@@ -206,13 +206,7 @@ jobs:
           ver="${TAG#*/v}"
           notes_file="$(mktemp)"
           if [ -f "mods/$name/CHANGELOG.md" ]; then
-            python3 -c '
-import re, sys
-text = open(sys.argv[1], encoding="utf-8").read()
-ver = re.escape(sys.argv[2])
-m = re.search(rf"(?ms)^## {ver}[^\n]*\n(.*?)(?=^## |\Z)", text)
-print((m.group(1) if m else text).strip())
-' "mods/$name/CHANGELOG.md" "$ver" > "$notes_file"
+            python3 -c 'import re, sys; t = open(sys.argv[1], encoding="utf-8").read(); m = re.search(rf"(?ms)^## {re.escape(sys.argv[2])}[^\n]*\n(.*?)(?=^## |\Z)", t); print((m.group(1) if m else t).strip())' "mods/$name/CHANGELOG.md" "$ver" > "$notes_file"
           fi
           jars=()
           for f in "mods/$name/build/libs/$name"-*.jar; do
