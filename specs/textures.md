@@ -36,6 +36,21 @@ A project with Classic Faithful- or Faithful-derived textures has a `CREDITS.md`
 - **During development** agents may make the art they need (scripted or AI-made), and give every texture their best shot: vanilla-fitting, shaded, checked in screenshots at 16x and 32x (owner, CLAUDE.md). Every agent-made asset gets a row in `docs/art-todo.md`, so the owner can redo or tweak it.
 - **For a Modrinth release** (B14, B16): no texture may be AI-generated where Modrinth's rules forbid it. Person-made textures are the most natural part to carry a project over Modrinth's human-made bar.
 
+## Editing by hand (the owner's tools)
+
+- **Tools on the owner's PC:** Blockbench (block, item and entity models, and painting straight onto a model) and Pixelorama (pixel art, palettes, animation frames), both installed with winget.
+- **Live loop:** `pwsh tools/art-live.ps1` puts two folder resource packs in the "mod testing" profile whose `assets/<namespace>` folders are links to the repo's own folders. Edit a file in the repo, press **F3+T** in game, and it shows. Nothing is copied, so the edit is already in the repo.
+  - `bubbas_art_live`: the 16x set (every published mod's `src/main/resources/assets/<namespace>`), switched on above every other pack.
+  - `bubbas_art_live_32x`: the 32x set (`resourcepacks/<modid>_32x/assets/<modid>`), left off; switch it on in the Resource Packs screen when working on 32x.
+  - `-Remove` takes both out again. Rerun the script after a new mod or namespace appears.
+- **A hand-edited file belongs to the owner.** Its `docs/art-todo.md` row changes "Made by" to the owner, and its generator script must stop writing that file (rerunning the script would paint over the edit). Agents check `git log` on a texture before regenerating it.
+- **What a resource pack can change:** textures, block and item model JSON, blockstates, item definitions, particles, sounds, lang. Entity shapes (golems, the helm's horns) are Java code in each mod's `client` source, so a new shape drawn in Blockbench's "Modded Entity" format is handed to an agent to put in; the entity's texture PNG still edits live.
+- The 16x and 32x twins still have to match (`python3 tools/texcheck.py`): an agent can draw the 32x twin of a hand-made 16x texture, or the other way round.
+
+### Not vanilla, and why
+
+The links are real symbolic links, allowed by a `[prefix]` line for the repo's `mods\` folder in the profile's `allowed_symlinks.txt` (vanilla's own allow list; without it the pack is refused). Windows junctions need no allow list on 26.3 but are refused outright from 26.4, so the script only falls back to them when Windows won't make a symlink.
+
 ## Classic Faithful 32x Jappa restyle (2026-11-23)
 
 - New: `tools/pixelart.py` `render32(..., cf=True)` is the Classic Faithful 32x Jappa mode. Every pixel stays a palette colour. Bevels step one shade up (top/left edges) or down (bottom/right edges) along the material's own ramp (palette chars of that material sorted by luminance). Grain is two-pixel clumps stepped one shade (`grain_p` share each way). `thin={char: char}` keeps a dark inner-edge band one 32x pixel wide. Use `cf=True` for every new 32x twin. `snap=True` (the totem items) still exists.

@@ -6,7 +6,7 @@ Part of [Resource packs](README.md): scope, sources and the other parts are ther
 
 ## Blockbench
 
-Version 5.2.2 is current (git tags; source updated 2026-10).
+Version 5.2.4 is current (winget `JannisX11.Blockbench`, 2026-12-01; the notes below were read from the 5.2.2 source).
 - Format "Java Block/Item" (`js/formats/java/java_block.ts`) has a per-project `java_block_version` up to `'26.3'`.
 - It exports:
   - `light_emission`;
@@ -27,6 +27,7 @@ Version 5.2.2 is current (git tags; source updated 2026-10).
 ## Quick test loop
 
 - Put an **unzipped folder** in `.minecraft/resourcepacks/` and enable it. Edit files in place, then press **F3+T** to reload resources (debug keys are now rebindable options in 26.x; `KeyboardHandler` -> `reloadResourcePacks()`).
+- **Linked folders inside a pack** (`DirectoryValidator`, `PathAllowList`): a pack containing a symbolic link is refused unless the link's target matches a line in the game folder's `allowed_symlinks.txt` (`[prefix]C:\path\`, `[glob]...` or `[regex]...`; a bare line is a prefix). On 26.3 a Windows junction is not seen as a link and passes; 26.4-pre-1 refuses junctions outright, allow list or not. `tools/art-live.ps1` uses this for live art editing from the repo (`specs/textures.md` "Editing by hand").
 - `/reload` reloads data packs only.
 - Watch `latest.log` for:
   - `Unable to parse ...` and `Exception loading blockstate definition` (blockstates);
