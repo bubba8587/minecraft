@@ -38,8 +38,8 @@
 
 - **No new entity type.** Every vanilla `Drowned` gets the behavior through `mixin/DrownedMixin` (natural spawns, zombies that drowned, eggs, commands). Code: `drowned/` package; all numbers in `DrownedTuning`.
 - **Goals:**
-  - Vanilla's trident goal, melee chase (`DrownedAttackGoal`), night beach walk (`DrownedGoToBeachGoal`) and every target goal are wrapped in `VanillaOnlyGoal`: they run only on a drowned that stays vanilla (below).
-  - `DrownedLurkGoal` (priority 0, MOVE/LOOK/JUMP) holds movement while the mind steers.
+  - Vanilla's trident goal, melee chase (`DrownedAttackGoal`), night beach walk (`DrownedGoToBeachGoal`) and every target goal are wrapped in `VanillaOnlyGoal`: they run only on a drowned that stays vanilla (below). The melee chase also runs while the mind hunts a swimmer ("Hunting swimmers").
+  - `DrownedLurkGoal` (priority 0, MOVE/LOOK/JUMP) holds movement while the mind steers (every state but IDLE and the hunt's chase).
   - When the mind is idle, vanilla's daytime "go to water", swim-up, stroll and look-around goals run.
 - **Spawner drowned stay vanilla** (owner, "for now"):
   - `DrownedAccess.brm$makeVanilla()` turns the rework off for good: vanilla goals and targeting, vanilla attributes (20 health, 2 armor, speed 0.23), vanilla gear (tridents included).
@@ -69,6 +69,7 @@
 | TRAVEL | swims to its spot lying down, on vanilla's path navigation | 30 s → IDLE, the spot skipped 1 min | 0.5 s: stops, looks at the player | a player still near; the spot within 20 blocks of them and still water; the path (`Travel`, below) |
 | LURK | upright at its spot; sinks while stared at; moves on unseen | none (standing guard) | - | its spot still water; not pushed more than 2.5 blocks off it (then TRAVEL back); a player near; every 4 ticks, who stares and whose back is turned |
 | SURGE | the wind-up, then the lunge | 2 s → RETREAT | 0.4 s wind-up: comes up at its spot and turns to the victim; a stare sends it back under (LURK) | the victim still grabbable and within 7 blocks; itself within 4.5 of its spot |
+| HUNT | swims after a victim that is in the water with it and grabs them | 30 s → IDLE; no new hunt for 3-5 s | 0.5 s: rears upright, turns to the victim, gurgles | the victim alive, grabbable, within 40 blocks, and not out of the water for more than 2 s |
 | DRAG | holds the victim, backs toward the deepest water | 60 s → RETREAT (lets go) | - | the victim alive, riding it and still holdable (a player who goes creative or spectator is let go) |
 | JOIN | swims over to a victim another drowned drags | 10 s → RETREAT | 0.25 s: turns to the victim | the leader still drags that victim; within 24 blocks |
 | HELP | holds the victim's other leg | 60 s → RETREAT | - | as JOIN; pulled 3 blocks off its grip point, it swims back (JOIN) |
@@ -82,7 +83,7 @@ Every state but IDLE also ends (to IDLE) when the drowned is riding something (a
   - A try fails when no path gets closer, when a full path ends short of the spot, or when it hasn't reached its next path point for 2 s (pressed against a wall).
   - After a failed try it waits 1 s; after 3 in a row it gives the spot up, skips it for 1 min (`Attempts`) and goes IDLE to pick another.
   - So a player standing still by a spot it can't reach doesn't keep it trying: it gives up within seconds (trace below), never later than the 30 s limit.
-- **Victims it can't reach:** a lunge that runs out of time counts against that victim; after 2 it leaves them be for 30 s (it still lurks near them and still sinks when they stare).
+- **Victims it can't reach:** a lunge or a hunt that runs out of time counts against that victim; after 2 it leaves them be for 30 s (it still lurks near them and still sinks when they stare).
 - **Turning:** its body turns at most 20 degrees a tick (`Mth.approachDegrees`), its head through vanilla's look control: toward the nearest player while it lurks, toward the victim while it lunges or holds.
 - **Who counts** (vanilla's `TargetingConditions`):
   - Noticing (waking, keeping a spot near someone): `forNonCombat()` with vanilla's visibility, so a sneaking player is noticed at 80 % of the range (25.6 of 32 blocks), an invisible one only within about 2 blocks, a spectator never. Creative players count, so their stares can sink it.
@@ -109,6 +110,14 @@ Every state but IDLE also ends (to IDLE) when the drowned is riding something (a
   - the drowned is more than 100 degrees from where the victim faces (its back is turned).
 
   First the wind-up (0.4 s, upright, a swim splash). Then the lunge: 0.3 blocks a tick, lying, rising out of the water and climbing the bank. It grabs when within 0.8 blocks (box to box). It gives up if the victim gets 7 blocks away or it is 4.5 blocks from its spot (so it leaves the water at most about 3.5 blocks), and at the 2 s limit (a fence, a bank too high).
+- **Hunting swimmers (HUNT)** (owner, 2026-12-01: free-swimming drowned "don't feel like their vanilla equivalent"; they did nothing to a swimmer and swam off when hit):
+  - **Who:** anything grabbable that is in the water with it: afloat or under water (`DrownedMind.afloat`: in water and not standing on the floor with its head out, so wading at the edge is still the lurker's game). Players from 32 blocks (vanilla drowned: 35, any player in water, day or night), passive mobs from 16, in its line of sight, by vanilla's combat rules (sneaking and invisibility shorten the range as for any monster).
+  - **When:** once a second (per-drowned offset) while it is idle, travelling or lurking, with a player within 32 blocks and not warded off. Day and night. A stare doesn't stop it.
+  - **The tell:** 0.5 s upright, turning to the victim, a gurgle (the drowned's water ambient, pitched up).
+  - **The chase:** the victim becomes its vanilla target, so vanilla's own melee chase goal paths to them and raises its arms. In water the mind sets its speed: 0.16 blocks a tick, reached over a second, straight at a victim it can see and along vanilla's path otherwise. On land vanilla walks it (at the crawl's -40 %).
+  - **The grab:** within 1.0 block (box to box; vanilla's melee reach is 0.83, so it grabs before the chase goal can hit), then DRAG as from a lunge: the deepest water nearby, the grip, others joining. Drowned hunting the same victim take the other legs.
+  - **Giving up:** the victim out of the water for 2 s (then it rests and looks for a lurk spot near them, the usual way), 40 blocks away, no longer grabbable (creative, in a boat, held by another), or the 30 s limit (that counts against the victim, as a timed-out lunge does). No new hunt for 3-5 s after one ends.
+  - **Hit by someone in the water with it** (idle, travelling, lurking or winding up): it hunts them instead of backing off. Hit from dry land it still backs off.
 - **Grabbable (D4, B18):** players and passive mobs (animals, villagers) that can drown, by vanilla's combat rules (above). Nothing invisible, riding or ridden.
 - **DRAG:**
   - The victim rides the drowned (see "Why the victim rides"), held by the ankles in front of it (see "Held by the ankles").
@@ -121,7 +130,7 @@ Every state but IDLE also ends (to IDLE) when the drowned is riding something (a
   - At 0 it lets go and recoils (pushed 0.5 a tick away from the victim; the victim nudged up 0.3), backs off (RETREAT), then looks for a new spot (not the one it just used).
   - A Riptide trident released by its victim (charged, in water or rain) frees them outright and launches them the vanilla way (`TridentRiptideMixin`, both sides).
   - Respiration, Water Breathing and Conduit Power only buy time (vanilla).
-- **Hit with no victim** (idle, travelling, lurking, winding up): found out, it backs off (RETREAT) and then finds another spot, not this one. Mid-lunge it carries on.
+- **Hit with no victim** (idle, travelling, lurking, winding up): by someone in the water with it, it hunts them (above); otherwise, found out, it backs off (RETREAT) and then finds another spot, not this one. Mid-lunge or mid-hunt it carries on.
 - **Ending a drag otherwise:** a drowned that dies lets go. A victim that leaves another way (ender pearl, commands, death, logging out) or goes creative or spectator ends the drag; the drowned backs off.
 
 ### Player actions
@@ -134,6 +143,7 @@ What each state does when the player does something (`specs/mob-behavior.md` "Be
 | TRAVEL | spot over 20 blocks from them → IDLE, searches round them | arrives → LURK; can't reach → gives the spot up within seconds (30 s at most) → another | out of noticing range → IDLE | keeps swimming | backs off, avoids that spot | backs off | nobody near → IDLE |
 | LURK | follows along the shore (moves on every ~4 s unseen once they're 10 blocks off); past 32 → IDLE | keeps lurking, drifts, dips; moves on about every 40 s while unseen; lunges if they turn their back at the edge | sneaking doesn't hide a turned back | no line of sight: no lunge; unseen, it moves on now and then | backs off, avoids that spot | backs off | nobody near → IDLE |
 | SURGE | 7 blocks off → backs off | grabbed (DRAG), or the 2 s limit → backs off | no effect | can't get over a fence or a 2-high bank: 2 s → backs off; 2 timed-out lunges at one player → leaves them be 30 s | winding up: backs off; lunging: carries on | as melee | victim gone → backs off |
+| HUNT | (not in the water any more: gives up after 2 s) | on land: gives up after 2 s → IDLE, then a lurk spot near them | sneaking shortens the range it notices from; once hunting it keeps on | out of sight it follows vanilla's path; walled off: the 30 s limit, twice → leaves them be 30 s | carries on | carries on | victim gone → IDLE |
 | DRAG | (held: can't) | the grip tightens to full in 10 s; drowns them (see "Death times"); lets go at the 60 s limit | sneaking can't get them off | - | every hit loosens the grip; at 0 lets go, recoils, backs off | arrows count too | lets go, backs off |
 | JOIN / HELP | (held: can't) | holds on beside the first; lets go when it does | - | - | counts toward the shared grip | as melee | lets go, backs off |
 | RETREAT | 3 s, then IDLE | 3 s, then IDLE and a new spot | - | - | carries on backing off | as melee | 3 s, then IDLE |
@@ -145,10 +155,24 @@ What each state does when the player does something (`specs/mob-behavior.md` "Be
 | TRAVEL | spectators don't count → IDLE if nobody else | boat → IDLE; pushed: the path tries again | spot filled in → IDLE; path walled off → gives up the spot | keeps its spot while its player is within 20 | no change | - | - | WARDED (gurgles, swims off from the holder); the spot skipped |
 | LURK | creative stares still sink it; never lunges at them | boat → IDLE; pushed 2.5 blocks off → swims back | spot filled in → IDLE, avoids it | one watcher keeps everyone safe; lunges at the nearest back turned | no change | sinks under, crouched; rises when looked away from | → SURGE (within 4.5 blocks, in sight, nobody staring) | WARDED; the spot skipped |
 | SURGE | not grabbable → backs off at once | boat → IDLE | as "hides behind a wall" | someone staring during the wind-up sends it back under (LURK) | burns in daylight on land (vanilla) | during the wind-up: back under (LURK) | - | WARDED: the lunge is called off |
+| HUNT | not grabbable → IDLE at once | victim in a boat: not grabbable → IDLE; itself in a boat → IDLE | as "hides behind a wall" | keeps its victim; another swimmer is hunted after | no change: hunts day and night | no effect | no effect | WARDED: the hunt is called off |
 | DRAG | lets go at once, backs off | Riptide frees the victim outright | it backs over it (bumps up) | their hits count too (B18); other drowned join | no change | - | - | lets go at once (its helpers too), WARDED |
 | JOIN / HELP | lets go, backs off | boat → IDLE | - | - | no change | - | - | lets go, WARDED |
 | RETREAT | - | boat → IDLE | - | - | - | - | - | WARDED |
 | WARDED | - | boat → IDLE | - | - | no change | - | - | a new pulse renews the scare; the scare over (the ward's goal stopped, the avoid target expired): IDLE, at most 10 s |
+
+One more column, the player's own:
+
+| State | Swims or dives within 32 blocks, in its sight |
+|---|---|
+| IDLE, TRAVEL, LURK | within a second: the tell, then HUNT |
+| SURGE | winding up or lunging: carries on with its victim at the edge |
+| HUNT | closes at 0.16 blocks a tick (a player swims 0.11, sprint-swims 0.28) and grabs within a block → DRAG |
+| DRAG, JOIN, HELP | busy with its victim; drowned hunting the held one join in |
+| RETREAT | 3 s, then IDLE, then hunts again |
+| WARDED | no hunt while the scare lasts |
+
+Trace of the swimmer column: `python3 tools/report.py mobs swimmerHunt` (a player under water in the pit: the tell within a second, the chase, "its victim left the water" 2 s after they climb out and a lurk spot instead, the hunt again when they jump back in, grabbed and dragged to the floor).
 
 Trace of the "stands still by spots it can't reach" cell: `python3 tools/report.py mobs unreachableSpot` (a drowned in the walled-off pit; it gives its first spot up 7-8 s after setting off, mostly spent swimming to the wall, with "can't reach its spot", and picks another).
 
@@ -283,6 +307,7 @@ Owner: like the XP bar.
 - Seeking: one spot search a second at most (40 columns x up to 10 block reads; shore check only on qualifying columns).
 - Travelling: one path per try, at most one a second after a failed try (a players-list lookup per tick).
 - Lurking: one 16-block entity box query every 4 ticks. Per thing found: a dot product, a block raycast only for those looking its way, and a line-of-sight check only for grabbable things within 4.5 blocks.
+- Hunting: looking for a swimmer, once a second while idle, travelling or lurking with a player near: vanilla's nearby-players lookup (a sight line per player in range), and one 16-block entity query for passive mobs when no player is in the water. Chasing: one sight line a tick, vanilla's path every few ticks.
 - Dragging: the deep-water search (121 columns x up to 24 block reads) once per grab and per arrival; no entity queries.
 
 ## Numbers (all in `DrownedTuning`; builder's starting values, owner to playtest)
@@ -299,6 +324,9 @@ Owner: like the XP bar.
 | Stare cone / sense range | 25 degrees round 6 points / 16 blocks, every 4 ticks |
 | Restless: moves when unseen (70 degrees) / following | 1 in 800 a tick (~40 s) / 1 in 80 (~4 s) past 10 blocks; new spot within 16 |
 | Sway / dip | 0.15 blocks / 1 in 600 a tick for 1-3 s |
+| Hunts swimmers from (vanilla 35) | players 32 blocks, passive mobs 16, in sight, afloat or under water |
+| Hunt speed in water (vanilla drowned about 0.05 sideways; a player swims 0.11, sprint-swims 0.28) | 0.16 a tick, reached over 1 s |
+| Hunt grab reach / gives up | 1.0 / 40 blocks away, or the victim 2 s out of the water |
 | Surge reach | 4.5 blocks; victim between 1 below and 2.5 above the surface |
 | Back turned | drowned more than 100 degrees from the victim's facing |
 | Lunge speed / grab reach / leaves the water up to | 0.3 a tick / 0.8 / ~3.5 blocks |
@@ -310,10 +338,10 @@ Owner: like the XP bar.
 | Extra holders | up to 2 more, joining from 16 blocks; drag 35 % faster per extra |
 | Recoil / victim lift | 0.5 / 0.3 a tick |
 | Buried treasure trident | 10 % per chest |
-| Limits: travel / lunge / drag and hold / join / back off / warded off | 30 s / 2 s / 60 s / 10 s / 3 s / 10 s |
-| Beats: setting off / wind-up / joining / backing off / warded off | 0.5 s / 0.4 s / 0.25 s / 0.5 s / 0.5 s |
+| Limits: travel / lunge / hunt / drag and hold / join / back off / warded off | 30 s / 2 s / 30 s (then none for 3-5 s) / 60 s / 10 s / 3 s / 10 s |
+| Beats: setting off / wind-up / hunt / joining / backing off / warded off | 0.5 s / 0.4 s / 0.5 s / 0.25 s / 0.5 s / 0.5 s |
 | Can't get there | 3 failed paths 1 s apart (or 2 s without reaching the next path point); the spot skipped 1 min |
-| Lunges at one victim that time out before it leaves them be | 2, then 30 s |
+| Lunges or hunts at one victim that time out before it leaves them be | 2, then 30 s |
 | Pushed off its spot (lurking) before it swims back | 2.5 blocks |
 | Turning | 20 degrees a tick |
 | Backing off | up to 8 blocks away |
@@ -323,13 +351,13 @@ Time to drown with nobody fighting: see "Death times" (about 8.5 s unarmored wit
 ## Builder's choices (the owner may want to change these)
 
 1. **The victim rides the drowned** (see "Why the victim rides the drowned"), and sneaking can't get you off. The only ways out are the grip meter, Riptide, its death, or ender pearls/commands.
-2. **When it leaves the water:** only to reach a victim at the edge (about 3.5 blocks from its spot at most), then it crawls back dragging them. Otherwise it stays in the water while a player is near; vanilla's own behavior (daytime "back to water", swimming up) runs when nobody is.
+2. **When it leaves the water:** only to reach a victim at the edge (about 3.5 blocks from its spot at most), then it crawls back dragging them; a hunt follows a swimmer who climbs out for at most 2 s. Otherwise it stays in the water while a player is near; vanilla's own behavior (daytime "back to water", swimming up) runs when nobody is.
 3. **Someone staring keeps everyone safe:** while anything is staring at it, it won't surge at anyone (`WATCHED_BLOCKS_SURGE`). "Watch the water for your friend."
 4. **Passive mobs count as watchers too** (B18): a cow looking at it makes it sink, a cow with its back turned gets grabbed. Creative players' stares count (so the owner can try the sinking); creative players are never grabbed (they can't drown).
 5. **Sunk = on the floor and crouched** in 2-deep water: a standing drowned is 1.95 tall and 2-deep water's surface is 1.89 above the floor, so standing alone leaves its scalp at the surface. The crouch is the vanilla pose (its hitbox doesn't change).
 6. **It lurks day and night** (vanilla drowned are only aggressive at night or when you're in water). In daylight a drowned that comes up the bank burns (vanilla).
 7. **Tridents:** none at spawn; one it picks up is held, never thrown. Spawner drowned keep vanilla tridents.
-8. **Hit with no victim, it backs off and moves to another spot** (no free hits on a sitting target), rather than charging; mid-lunge it carries on.
+8. **Hit with no victim from dry land, it backs off and moves to another spot** (no free hits on a sitting target), rather than charging; mid-lunge it carries on. Hit by someone in the water with it, it hunts them.
 9. **Hits are a chance per tick, not a timer** (B19).
 10. Spectators don't wake drowned, stare, or get grabbed.
 11. The mind (spot, grip) isn't saved; a reloaded drowned looks for a spot again and lets go of anything riding it.
@@ -347,6 +375,7 @@ Time to drown with nobody fighting: see "Death times" (about 8.5 s unarmored wit
 
 ## Not vanilla, and why
 
+- **The hunt's speed in water** is set by the mind (velocity toward the victim, or toward the next node of vanilla's path when it can't see them): vanilla's drowned swim control pushes sideways by the distance to the next path node times 0.005, about 0.05 blocks a tick, which never catches a swimmer (vanilla drowned are a threat through tridents, which ours don't throw). Targeting, pathing and the walk on land are vanilla's (`setTarget` and its melee chase goal).
 - **Lurk spots (`LurkSpots.find`) are random columns round the player, not `DefaultRandomPos`/`LandRandomPos`:** vanilla's helpers sample around the mob, try 10 times and keep the best pathfinding value; a lurk spot is around the player, needs an exact water shape few columns have (40 tries) and is scored by distance to the player. Vanilla drowned's own water finder (`DrownedGoToWaterGoal.getWaterPos`) is the same kind of hand-rolled random offsets. None of them checks reachability; `Travel` (with `Attempts`) does.
 - **Rising over a ledge** (`DrownedMixin`, `travelInWater` TAIL): the move control steers to the next path node's height, which at a pit's lip is exactly the ledge's top, so a drowned swimming into it eased up from below and hovered for good with its feet a hair under the lip. Vanilla's fix (`LivingEntity#jumpOutOfFluid`) fires only with open air above, and vanilla drowned skip it while swimming. So: blocked sideways, heading level or up, room above: it drifts up a little.
 - **The deepest-water search** is a fixed grid of columns (`BlockPos.betweenClosed`) measuring depth: vanilla has no "deepest water nearby" search.
@@ -378,12 +407,13 @@ Time to drown with nobody fighting: see "Death times" (about 8.5 s unarmored wit
   - `savedWhileLurkingHasGravityAfterReload` (own environment `drowned_reload`): lurking switches gravity off; saved and loaded, it has gravity again (`DrownedMixin.readAdditionalSaveData`).
   - `releaseLiftReachesTheHeldPlayer` (`drowned_release`): a recoil release lifts a held survival player by 0.3 and sets vanilla's knockback flag (`syncVelocity`), so the player's own game gets it.
   - `buriedTreasureCanHoldATrident`: buried treasure holds a trident entry at `TREASURE_TRIDENT_CHANCE` (structure, no rolling).
+  - `huntsASwimmerAndGrabsThem` (`drowned_hunt`): a player under water in the pit is hunted from the pit floor and grabbed within 15 s, never hit, and the chase target is dropped once it holds them.
   - Player-action cells (ways out):
     - `givesUpAnUnreachableSpotAndPicksAnother`: the pool walled off from the pit, a player standing still on the bank; it gives the first spot up within the travel limit for can't-get-there (a few paths, not one a tick), picks another, never lurks.
     - `lungeAtAFencedPlayerEndsInTime`: a turned back at the edge starts a lunge; the player steps back behind a fence during the wind-up; the lunge ends within its limit, it backs off, the player is never grabbed.
     - `heldPlayerGoingCreativeIsLetGo`: a held survival player who switches to creative is let go within a second; it backs off.
     - `wardedOffItLeavesEveryState`: an avoid target in its brain (what a Totem of Warding's pulse leaves) takes it out of LURK, DRAG (letting the villager go), RETREAT and TRAVEL within 2 ticks, and it rests (IDLE) once the avoid target expires. Totems & Artifacts' `WardingGameTest.pulseMakesADraggingDrownedLetGo` (`-PwithMobs`) checks a real pulse: the held holder is let go within 3 ticks and the drowned backs off.
-  - Trace (`DrownedReports.unreachableSpot`, `python3 tools/report.py mobs unreachableSpot`): the walled-off scene as a timeline.
+  - Trace (`DrownedReports.unreachableSpot`, `python3 tools/report.py mobs unreachableSpot`): the walled-off scene as a timeline. Trace `DrownedReports.swimmerHunt`: the swimmer column.
   - Tests use their own structure `drowned_pool` (land, 2-deep shallows, an 8-deep pit), not one dug under the shared field: digging below a shared structure leaves blocks the runner never clears and made `SleeperNoiseGameTest.strongLightCalmsSleepersInWorld` fail every run.
 - **Client** (`DrownedClientGameTest`, client part `drowned`). Screenshots (previews kept in `docs/previews/drowned/`):
   - `drowned-lurk`, `drowned-lurk-low`: upright, head above water;
@@ -394,6 +424,10 @@ Time to drown with nobody fighting: see "Death times" (about 8.5 s unarmored wit
   - `drowned-crawl-side`, `drowned-crawl-front`: lying, crawling on land, at night;
   - `drowned-held-player`: the camera player held, third person, with the grabbed hint.
 - **Not yet tested (objectives):**
+  - A hunt ends within a second of its limit, of the victim going creative, and 2 s after they leave the water; two timed-out hunts and it leaves them be.
+  - Hit by a swimmer while idle or lurking, it hunts them; hit from land, it backs off.
+  - A passive mob afloat within 16 blocks is hunted with a player near, and not without one.
+  - Two drowned hunting one swimmer: the second takes the other leg.
   - Riptide frees a held player and launches them.
   - Knockback and Impaling hits in a live grab.
   - A held player can target the drowned with the crosshair (client).

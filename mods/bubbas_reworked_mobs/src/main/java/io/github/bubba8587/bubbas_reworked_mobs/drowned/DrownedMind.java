@@ -3,6 +3,7 @@ package io.github.bubba8587.bubbas_reworked_mobs.drowned;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.SplittableRandom;
 import java.util.UUID;
 
 import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
@@ -10,6 +11,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.meter.Meters;
 import io.github.bubba8587.bubbas_reworked_mobs.sense.Gaze;
 import io.github.bubba8587.bubbas_reworked_mobs.sense.Warded;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Attempts;
+import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Every;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Phases;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Travel;
 import net.minecraft.core.BlockPos;
@@ -39,6 +41,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -54,6 +57,8 @@ public final class DrownedMind {
 		LURK,
 		/** Winding up, then lunging at a victim at the edge. */
 		SURGE,
+		/** Swimming after a victim that is in the water with it, to grab them. */
+		HUNT,
 		/** Holding a victim, moving backwards toward the deepest water. */
 		DRAG,
 		/** Swimming over to grab the other leg of a victim another drowned drags. */
@@ -75,8 +80,14 @@ public final class DrownedMind {
 	private static final TargetingConditions GRAB = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
 	/** Whose stare counts. */
 	private static final TargetingConditions WATCH = TargetingConditions.forNonCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
+	/** Whom it hunts in the water: vanilla's combat rules, in its line of sight. */
+	private static final TargetingConditions HUNT = TargetingConditions.forCombat().range(DrownedTuning.HUNT_RANGE);
+	private static final TargetingConditions HUNT_MOB = TargetingConditions.forCombat().range(DrownedTuning.HUNT_MOB_RANGE);
 
 	private final Phases<State> phases;
+	private final Every huntScan;
+	/** Hunting: ticks its victim has been out of the water. */
+	private int dryTicks;
 	private final Travel<BlockPos> travel = new Travel<>(DrownedTuning.PATH_TRIES, DrownedTuning.SPOT_FORGET_TICKS, DrownedTuning.PATH_PAUSE_TICKS);
 	private final Attempts<UUID> victims = new Attempts<>(DrownedTuning.LUNGE_TRIES, DrownedTuning.VICTIM_FORGET_TICKS);
 	private LurkSpots.@Nullable Spot spot;
@@ -108,7 +119,14 @@ public final class DrownedMind {
 	private int sentGrip;
 
 	public DrownedMind(Drowned drowned) {
+		SplittableRandom random = new SplittableRandom(drowned.getRandom().nextLong());
+		huntScan = new Every(DrownedTuning.HUNT_SCAN_INTERVAL, random);
 		phases = Phases.of("drowned", State.class)
+				.random(random)
+				.limit(State.HUNT, DrownedTuning.HUNT_LIMIT, State.IDLE)
+				.beat(State.HUNT, DrownedTuning.HUNT_BEAT)
+				.cooldown(State.HUNT, DrownedTuning.HUNT_COOLDOWN_MIN, DrownedTuning.HUNT_COOLDOWN_MAX)
+				.onExit(State.HUNT, reason -> drowned.setTarget(null))
 				.openEnded(State.IDLE, "vanilla wanders until a player comes within 32 blocks")
 				.limit(State.TRAVEL, DrownedTuning.TRAVEL_LIMIT, State.IDLE)
 				.beat(State.TRAVEL, DrownedTuning.TRAVEL_BEAT)
@@ -188,9 +206,14 @@ public final class DrownedMind {
 		return phases.is(State.JOIN) || phases.is(State.HELP) ? leader : null;
 	}
 
-	/** Whether our goal holds the drowned's movement (anything but IDLE). */
+	/** Whether our goal holds the drowned's movement (anything but IDLE and the hunt's chase, which is vanilla's). */
 	public boolean steering() {
-		return !phases.is(State.IDLE);
+		return !phases.is(State.IDLE) && !hunting();
+	}
+
+	/** Chasing a swimmer: vanilla's melee chase goal runs (its beat is over). */
+	public boolean hunting() {
+		return phases.is(State.HUNT) && !phases.settling();
 	}
 
 	/** Vanilla's swim control should swim (not walk the floor): travelling, joining, backing off, warded off. */
@@ -200,7 +223,7 @@ public final class DrownedMind {
 
 	/** Lying down (swimming, crawling on land) or upright (lurking, winding up a lunge, dragging in water). */
 	public boolean lying(Drowned drowned) {
-		if (phases.is(State.LURK) || phases.is(State.SURGE) && phases.settling()) {
+		if (phases.is(State.LURK) || (phases.is(State.SURGE) || phases.is(State.HUNT)) && phases.settling()) {
 			return false;
 		}
 		return !((phases.is(State.DRAG) || phases.is(State.HELP)) && drowned.isInWater());
@@ -269,11 +292,19 @@ public final class DrownedMind {
 				toWarded(drowned, warded);
 			}
 		}
+		if (available(phases.state()) && !phases.is(State.HUNT) && !pinned && !still && phases.ready(State.HUNT) && huntScan.due(time)
+				&& Warded.why(drowned, 0) == null) {
+			LivingEntity swimmer = swimmer(drowned, level, time);
+			if (swimmer != null) {
+				startHunt(drowned, swimmer, "someone is in the water");
+			}
+		}
 		switch (phases.state()) {
 			case IDLE -> tickIdle(drowned, level, time);
 			case TRAVEL -> tickTravel(drowned, level, time);
 			case LURK -> tickLurk(drowned, level, time);
 			case SURGE -> tickSurge(drowned, level, time);
+			case HUNT -> tickHunt(drowned, level);
 			case DRAG -> tickDrag(drowned, level);
 			case JOIN, HELP -> tickHelper(drowned, level);
 			case RETREAT -> tickRetreat(drowned);
@@ -297,6 +328,12 @@ public final class DrownedMind {
 				}
 				toRetreat(drowned, victim != null ? victim.position() : null, true, "lunge timed out");
 				victim = null;
+			}
+			case HUNT -> {
+				if (victim != null) {
+					victims.fail(victim.getUUID(), time);
+				}
+				toIdle(drowned, "hunt timed out");
 			}
 			case DRAG -> release(drowned, false, "held on too long");
 			case JOIN, HELP -> letGo(drowned, false, left == State.JOIN ? "gave up joining" : "held on too long");
@@ -661,6 +698,111 @@ public final class DrownedMind {
 		turn(drowned, toward);
 	}
 
+	// --- hunting swimmers ------------------------------------------------------------------------------
+
+	/** In the water with it: afloat or under water, not wading on the floor with its head out. */
+	public static boolean afloat(LivingEntity entity) {
+		return entity.isInWater() && (!entity.onGround() || entity.isUnderWater());
+	}
+
+	/** The nearest swimmer it may hunt: players first, then passive mobs close by. */
+	private @Nullable LivingEntity swimmer(Drowned drowned, ServerLevel level, long time) {
+		if (nearestPlayer(level, drowned) == null) {
+			return null;
+		}
+		List<Player> players = new ArrayList<>(level.getNearbyPlayers(HUNT, drowned, drowned.getBoundingBox().inflate(DrownedTuning.HUNT_RANGE)));
+		players.removeIf(player -> !huntable(drowned, level, player, time));
+		LivingEntity best = level.getNearestEntity(players, drowned.getX(), drowned.getY(), drowned.getZ());
+		if (best != null) {
+			return best;
+		}
+		List<LivingEntity> mobs = new ArrayList<>(level.getNearbyEntities(LivingEntity.class, HUNT_MOB, drowned,
+				drowned.getBoundingBox().inflate(DrownedTuning.HUNT_MOB_RANGE)));
+		mobs.removeIf(mob -> mob instanceof Player || !huntable(drowned, level, mob, time));
+		return level.getNearestEntity(mobs, drowned.getX(), drowned.getY(), drowned.getZ());
+	}
+
+	private boolean huntable(Drowned drowned, ServerLevel level, LivingEntity entity, long time) {
+		return afloat(entity) && grabbable(level, drowned, entity) && !victims.skipped(entity.getUUID(), time);
+	}
+
+	private boolean startHunt(Drowned drowned, LivingEntity target, String why) {
+		if (!phases.ready(State.HUNT)) {
+			return false;
+		}
+		if (spot != null) {
+			avoid = spot.floor();
+		}
+		leader = null;
+		spot = null;
+		calm(drowned);
+		drowned.getNavigation().stop();
+		victim = target;
+		dryTicks = 0;
+		phases.go(State.HUNT, why);
+		drowned.playSound(SoundEvents.DROWNED_AMBIENT_WATER, 1.0F, 1.2F);
+		return true;
+	}
+
+	private void tickHunt(Drowned drowned, ServerLevel level) {
+		LivingEntity target = victim;
+		if (target == null || !target.isAlive() || target.level() != level || !grabbable(level, drowned, target)) {
+			toIdle(drowned, "lost its victim");
+			return;
+		}
+		if (drowned.distanceToSqr(target) > DrownedTuning.HUNT_GIVE_UP * DrownedTuning.HUNT_GIVE_UP) {
+			toIdle(drowned, "its victim got away");
+			return;
+		}
+		dryTicks = afloat(target) ? 0 : dryTicks + 1;
+		if (dryTicks > DrownedTuning.HUNT_DRY_TICKS) {
+			toIdle(drowned, "its victim left the water");
+			return;
+		}
+		if (phases.settling()) {
+			drowned.getNavigation().stop();
+			drowned.getLookControl().setLookAt(target, 30.0F, 30.0F);
+			double dx = target.getX() - drowned.getX();
+			double dz = target.getZ() - drowned.getZ();
+			turn(drowned, (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F);
+			return;
+		}
+		if (drowned.getBoundingBox().inflate(DrownedTuning.HUNT_GRAB_REACH).intersects(target.getBoundingBox())) {
+			grab(drowned, level, target);
+			return;
+		}
+		if (drowned.getTarget() != target) {
+			drowned.setTarget(target);
+		}
+		if (drowned.isInWater()) {
+			swimAfter(drowned, target);
+		}
+	}
+
+	/** In water: straight at a victim it can see, else along vanilla's path, at the hunt's speed. */
+	private void swimAfter(Drowned drowned, LivingEntity target) {
+		Vec3 aim = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
+		if (!drowned.getSensing().hasLineOfSight(target)) {
+			Path path = drowned.getNavigation().getPath();
+			if (path == null || path.isDone()) {
+				return;
+			}
+			aim = path.getNextEntityPos(drowned).add(0.0, drowned.getBbHeight() * 0.5, 0.0);
+		}
+		Vec3 to = aim.subtract(drowned.position().add(0.0, drowned.getBbHeight() * 0.5, 0.0));
+		double distance = to.length();
+		if (distance < 1.0E-3) {
+			return;
+		}
+		int ramp = phases.ticksIn() - DrownedTuning.HUNT_BEAT;
+		double speed = DrownedTuning.HUNT_SPEED * Mth.clamp(ramp / (double) DrownedTuning.HUNT_RAMP_TICKS, 0.0, 1.0);
+		Vec3 v = to.scale(speed / distance);
+		if (drowned.horizontalCollision && v.y > -0.02) {
+			v = new Vec3(v.x, Math.max(v.y, 0.2), v.z);
+		}
+		drowned.setDeltaMovement(v);
+	}
+
 	// --- the grab --------------------------------------------------------------------------------
 
 	/** Grabs {@code target}: it rides the drowned (held in front, can't swim or sneak off) until the grip breaks. */
@@ -775,7 +917,7 @@ public final class DrownedMind {
 	}
 
 	private static boolean available(State state) {
-		return state == State.IDLE || state == State.TRAVEL || state == State.LURK;
+		return state == State.IDLE || state == State.TRAVEL || state == State.LURK || state == State.HUNT;
 	}
 
 	/** Called on a drowned that will swim over and grab the other leg of {@code held}, which {@code lead} drags. */
@@ -938,7 +1080,12 @@ public final class DrownedMind {
 			addGrip(drowned, gripPoints(level, weapon, damage));
 			return;
 		}
-		if (phases.is(State.RETREAT) || phases.is(State.WARDED) || phases.is(State.SURGE) && !phases.settling()) {
+		if (phases.is(State.RETREAT) || phases.is(State.WARDED) || phases.is(State.HUNT) || phases.is(State.SURGE) && !phases.settling()) {
+			return;
+		}
+		// Hit by someone in the water with it: it goes for them.
+		if (attacker instanceof LivingEntity living && !pinned && !still && huntable(drowned, level, living, level.getGameTime())
+				&& drowned.distanceToSqr(living) <= DrownedTuning.HUNT_RANGE * DrownedTuning.HUNT_RANGE && startHunt(drowned, living, "hit by a swimmer")) {
 			return;
 		}
 		// Found out: backs off, then another spot.

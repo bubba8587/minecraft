@@ -5,11 +5,11 @@
 > [!infobox] Drowned (reworked)
 > | | |
 > |---|---|
-> | **Behavior** | Lurks by the shore, grabs and drowns |
+> | **Behavior** | Lurks by the shore, hunts swimmers, grabs and drowns |
 > | **Health** | Three times normal, heavy armor |
 > | **Tridents** | Not thrown; found in buried treasure |
 
-A **drowned** in [[Bubba's Reworked Mobs]] is a tough lurker that waits in shallow water by the shore, grabs anyone who turns their back to the water and drags them into deep water to drown.
+A **drowned** in [[Bubba's Reworked Mobs]] is a tough lurker that waits in shallow water by the shore, grabs anyone who turns their back to the water and drags them into deep water to drown. Anyone who gets into the water with it is hunted.
 
 ## Spawning
 
@@ -30,7 +30,19 @@ A **drowned** in [[Bubba's Reworked Mobs]] is a tough lurker that waits in shall
 - Follows a player who walks along the shore, so a drowned seen a moment ago may be somewhere else when the player looks back.
 - Notices players within about 32 blocks; a sneaking player only from closer, and an invisible one only from right next to it.
 - If it cannot get to a shallow spot, it gives up on that spot after a few seconds and picks another.
-- Hit while it lurks or swims, it ducks under and swims off, then lurks somewhere else.
+- Hit from dry land while it lurks or swims, it ducks under and swims off, then lurks somewhere else.
+
+### Hunting swimmers
+
+- A player swimming or diving within about 32 blocks of a drowned that can see them is hunted, day or night. Wading at the edge with the head above water doesn't count.
+- It first rears upright, turns to the swimmer and gurgles, then swims at them.
+- It swims faster than a player's ordinary swimming and slower than sprint-swimming.
+- When it reaches the swimmer it grabs them and drags them down, as below. It doesn't hit them first.
+- Looking at it doesn't stop a hunt.
+- It gives up about two seconds after the swimmer leaves the water, and then looks for a spot to lurk nearby. It also gives up on a swimmer more than 40 blocks away, and after half a minute.
+- Animals and villagers swimming within about 16 blocks are hunted the same way.
+- Hit by someone who is in the water with it, it goes for them.
+- Several drowned hunting the same swimmer each take a leg.
 
 ### The grab
 

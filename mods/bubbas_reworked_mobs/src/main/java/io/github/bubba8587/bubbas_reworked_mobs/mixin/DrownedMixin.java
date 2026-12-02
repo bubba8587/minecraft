@@ -133,7 +133,9 @@ abstract class DrownedMixin extends Zombie implements DrownedAccess {
 			if (goal instanceof RangedAttackGoal || goal instanceof ZombieAttackGoal
 					|| goal instanceof MoveToBlockGoal && !(goal instanceof RemoveBlockGoal)) {
 				goalSelector.removeGoal(goal);
-				goalSelector.addGoal(wrapped.getPriority(), new VanillaOnlyGoal(goal, this::brm$isVanilla));
+				// The melee chase also runs while the mind hunts a swimmer (it grabs before the chase can hit).
+				boolean chase = goal instanceof ZombieAttackGoal;
+				goalSelector.addGoal(wrapped.getPriority(), new VanillaOnlyGoal(goal, chase ? () -> brm$isVanilla() || brm$mind().hunting() : this::brm$isVanilla));
 			}
 		}
 		// It doesn't hunt by target: it lurks and grabs (a vanilla drowned keeps vanilla's targeting).

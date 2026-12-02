@@ -10,6 +10,43 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /** Reports: drowned traces as text (`python3 tools/report.py mobs <method>`; specs/drowned.md). */
 public class DrownedReports {
+	/** A player under water in the pit, then out on the bank: the hunt, and what the drowned does when they climb out. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_hunt_trace", structure = DrownedGameTest.FIELD, maxTicks = 320)
+	public void swimmerHunt(GameTestHelper helper) {
+		Drowned drowned = DrownedGameTest.drowned(helper, 16.5, 1.0, 5.5);
+		ServerPlayer player = DrownedGameTest.swimmer(helper, 13.5, 6.0, 10.5);
+		boolean[] done = {false};
+		helper.onEachTick(() -> {
+			if (!done[0]) {
+				player.doTick();
+			}
+		});
+		MobTrace trace = MobTrace.start(helper, "drowned-swimmer-hunt",
+				"Drowned on the pit floor (16.5 1 5.5); a survival player floats under water in the pit (13.5 6 10.5), then is put on the bank at tick 40, back in the water at tick 160.",
+				drowned, player, 10);
+		trace.at(1, "player floats under water in the pit", () -> {
+		});
+		trace.at(40, "player climbs out onto the bank", () -> {
+			net.minecraft.world.phys.Vec3 land = helper.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 9.0, 8.5));
+			player.stopRiding();
+			player.snapTo(land.x, land.y, land.z, 90.0F, 0.0F);
+			player.setOnGround(true);
+		});
+		trace.at(160, "player jumps back into the pit", () -> {
+			net.minecraft.world.phys.Vec3 water = helper.absoluteVec(new net.minecraft.world.phys.Vec3(13.5, 6.0, 10.5));
+			player.snapTo(water.x, water.y, water.z, 90.0F, 0.0F);
+			player.setOnGround(false);
+		});
+		helper.runAtTickTime(300, () -> {
+			trace.write();
+			done[0] = true;
+			DrownedGameTest.mind(drowned).release(drowned, false);
+			drowned.discard();
+			TestPlayers.remove(helper, player);
+			helper.succeed();
+		});
+	}
+
 	/** A player stands still on the bank while every lurk spot is behind a wall: what the drowned in the pit does. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_unreach_trace", structure = DrownedGameTest.FIELD, maxTicks = 420)
 	public void unreachableSpot(GameTestHelper helper) {

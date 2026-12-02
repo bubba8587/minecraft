@@ -119,6 +119,31 @@ public final class DrownedTuning {
 	/** Turning: at most this many degrees a tick (half a turn in 9 ticks). */
 	public static final float TURN_SPEED = 20.0F;
 
+	// --- hunting swimmers ---------------------------------------------------------------------------
+	/** A player afloat or under water this close, in its line of sight, is hunted (vanilla: 35, any player in water, day or night). */
+	public static final double HUNT_RANGE = 32.0;
+	/** Passive mobs afloat are hunted from this close (one box query, only with a player near). */
+	public static final double HUNT_MOB_RANGE = 16.0;
+	/** Ticks between looks for a swimmer (a scan rate with a per-drowned offset). */
+	public static final int HUNT_SCAN_INTERVAL = 20;
+	/** Noticing a swimmer: it rears upright, turns to them and gurgles this long before it sets off. */
+	public static final int HUNT_BEAT = 10;
+	/** Swimming after its victim (blocks a tick; vanilla's drowned swim control manages about 0.05 sideways, a player swims 0.11 and sprint-swims 0.28). */
+	public static final double HUNT_SPEED = 0.16;
+	/** It reaches that speed over this many ticks after the beat. */
+	public static final int HUNT_RAMP_TICKS = 20;
+	/** A hunt lasts at most this long (30 s); then it rests. */
+	public static final int HUNT_LIMIT = 600;
+	/** After a hunt ends it starts no new one for this long (3 to 5 s). */
+	public static final int HUNT_COOLDOWN_MIN = 60;
+	public static final int HUNT_COOLDOWN_MAX = 100;
+	/** The victim this far away: it gives up. */
+	public static final double HUNT_GIVE_UP = 40.0;
+	/** The victim out of the water this long (2 s): it gives up and goes back to lurking. */
+	public static final int HUNT_DRY_TICKS = 40;
+	/** It grabs when the victim's box is within this of its own (vanilla's melee reach is 0.83, so the grab comes first). */
+	public static final double HUNT_GRAB_REACH = 1.0;
+
 	// --- the surge --------------------------------------------------------------------------------
 	/** A victim this close (horizontally) ... */
 	public static final double SURGE_RANGE = 4.5;

@@ -79,6 +79,44 @@ public class DrownedGameTest {
 		player.setXRot(pitch);
 	}
 
+	/** A survival player afloat at (x, y, z); the test calls {@code doTick} on it each tick (no client ticks it). */
+	static ServerPlayer swimmer(GameTestHelper helper, double x, double y, double z) {
+		ServerPlayer player = TestPlayers.survival(helper);
+		Vec3 abs = helper.absoluteVec(new Vec3(x, y, z));
+		player.snapTo(abs.x, abs.y, abs.z, 0.0F, 0.0F);
+		player.setOnGround(false);
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 1200, 4));
+		return player;
+	}
+
+	// --- hunting swimmers ------------------------------------------------------------------------------
+
+	/** A player under water in the pit is hunted from the pit floor and grabbed, never hit. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_hunt", structure = FIELD, maxTicks = 320)
+	public void huntsASwimmerAndGrabsThem(GameTestHelper helper) {
+		Drowned drowned = drowned(helper, 16.5, 1.0, 5.5);
+		ServerPlayer player = swimmer(helper, 13.5, 5.0, 10.5);
+		boolean[] hunted = {false};
+		helper.onEachTick(() -> {
+			player.doTick();
+			if (mind(drowned).state() == DrownedMind.State.HUNT) {
+				hunted[0] = true;
+			}
+			if (player.getVehicle() == drowned) {
+				helper.assertTrue(hunted[0], "it should have hunted the swimmer first, " + mind(drowned).phases());
+				helper.assertTrue(mind(drowned).state() == DrownedMind.State.DRAG, "it should drag the swimmer, " + mind(drowned).phases());
+				helper.assertTrue(player.getLastHurtByMob() != drowned, "it should grab, not hit");
+				helper.assertTrue(drowned.getTarget() == null, "the chase target should be dropped once it holds them");
+				mind(drowned).release(drowned, false);
+				drowned.discard();
+				TestPlayers.remove(helper, player);
+				helper.succeed();
+			} else if (helper.getTick() == 300) {
+				helper.fail("the drowned should have grabbed the swimmer within 15 s, " + mind(drowned).phases());
+			}
+		});
+	}
+
 	// --- grabbing and the grip (the grab is a core smoke test, run from ReworkedMobsCoreGameTest) ---------
 
 	/** A player at the edge with their back to the water is grabbed, held (can't sneak off) and dragged backwards to deep water. */

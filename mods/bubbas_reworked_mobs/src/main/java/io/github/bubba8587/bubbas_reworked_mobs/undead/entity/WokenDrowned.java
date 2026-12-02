@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.level.Level;
 
@@ -18,7 +19,11 @@ public class WokenDrowned extends Drowned {
 	@Override
 	public void tick() {
 		if (this.level() instanceof ServerLevel && this.isAlive()) {
-			this.convertTo(EntityTypes.DROWNED, ConversionParams.single(this, true, true), drowned -> ((DrownedAccess) drowned).brm$makeVanilla());
+			LivingEntity waker = this.getTarget();
+			this.convertTo(EntityTypes.DROWNED, ConversionParams.single(this, true, true), drowned -> {
+				((DrownedAccess) drowned).brm$makeVanilla();
+				drowned.setTarget(waker);
+			});
 			return;
 		}
 		super.tick();

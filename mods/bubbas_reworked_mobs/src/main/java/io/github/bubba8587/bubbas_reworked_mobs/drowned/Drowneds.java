@@ -25,7 +25,8 @@ public final class Drowneds {
 
 	public static void initialize() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseTaken, taken, blocked) -> {
-			if (entity instanceof Drowned drowned && source.getEntity() != null && entity.level() instanceof ServerLevel level) {
+			if (entity instanceof Drowned drowned && !((DrownedAccess) drowned).brm$isVanilla() && source.getEntity() != null
+					&& entity.level() instanceof ServerLevel level) {
 				ItemStack weapon = source.getWeaponItem();
 				if (weapon == null && source.getEntity() == source.getDirectEntity() && source.getEntity() instanceof LivingEntity living) {
 					weapon = living.getMainHandItem();
