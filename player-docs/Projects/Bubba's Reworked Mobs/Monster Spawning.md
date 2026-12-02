@@ -2,16 +2,15 @@
 
 *Part of [[Bubba's Reworked Mobs]].*
 
-**Monster spawning** is cut by [[Bubba's Reworked Mobs]] to 15 % of normal for natural spawns, everywhere: on the surface, in caves, in the Nether and in the End.
+**Monster spawning** is cut by [[Bubba's Reworked Mobs]] to 15% of normal for natural spawns, everywhere: on the surface, in caves, in the Nether and in the End.
 
 ## Where monsters come from
 
-Most monsters a player meets come from places instead:
-
-- [[Sleeping Undead]] in [[Crypt Yards]] and shipwrecks, which wake from noise;
-- [[Monster Camps]], which hold skeletons, zombies and their biome kinds (and piglins in the Nether), and send [[Camp Patrols|patrols]] over the land around them at night;
-- [[Ancient Fabricators]], which send monsters up to the surface above them;
-- spider nests in caves (see [[Spiders]]).
+- Most threats live in world structures instead of spawning randomly in the dark:
+  - [[Sleeping Undead]] in [[Crypt Yards]] and shipwrecks, which wake from noise;
+  - [[Monster Camps]], which hold skeletons, zombies, and their biome variants (plus piglins in the Nether) and send [[Camp Patrols|patrols]] out at night;
+  - [[Ancient Fabricators]], which dispatch monsters up to the surface above them;
+  - spider nests in caves (see [[Spiders]]).
 
 ## Exceptions
 

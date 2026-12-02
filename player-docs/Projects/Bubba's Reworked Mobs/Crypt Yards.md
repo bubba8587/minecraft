@@ -44,9 +44,9 @@ Each yard is in one state:
 ## The resting dead
 
 - Every grave in a yard holds a skeleton (a husk or stray in deserts and snowy places) that **never wakes**, whatever the noise, a bell, or robbing it.
-- Most are dressed in leather dyed in muted burial colours.
+- Most are dressed in leather dyed in muted burial colors.
 - Their gear can be taken and their bodies dug up freely. Mined with a Silk Touch pickaxe, one stays asleep wherever it is placed, so it works as decoration.
-- Now and then a weapon or tool is half-buried in a plot; it has to be dug out with a shovel (see [[Loot on Display]]).
+- Occasionally a weapon or tool is half-buried in a plot; it has to be dug out with a shovel (see [[Loot on Display]]).
 - The stones never carry names, only a few enchanting-table letters or nothing.
 
 ## Crypts
@@ -63,14 +63,14 @@ Each yard is in one state:
   - a small altar with a chest of the family's things: gold nuggets, some iron, sometimes an emerald, a name tag or an enchanted book;
   - with [[Bubba's Totems & Artifacts]], sometimes a [[Grave Talisman]].
 - **Noble crypt** (medium and large yards):
-  - polished andesite and chiseled stone, an entry hall, and a pillared chamber with a sarcophagus holding an armoured sleeper under a stone lid;
-  - two side halls lined with niches of sleepers, a little under half of them in full iron, chainmail or gold armour, some armed;
+  - polished andesite and chiseled stone, an entry hall, and a pillared chamber with a sarcophagus holding an armored sleeper under a stone lid;
+  - two side halls lined with niches of sleepers, a little under half of them in full iron, chainmail or gold armor, some armed;
   - with [[Bubba's Infused Gems]], some of them wear gemmed gear ([[Noble Finery]]).
 
 ### Noble crypt loot
 
 - **Chests:** gold, emeralds, iron, sometimes a golden apple or diamonds, enchanted books and enchanted gear.
-- **Burial goods** (one per chest): a high-level enchanted book, a worn but strongly enchanted diamond sword or chestplate, or enchanted gold armour; rarely an enchanted golden apple, a Totem of Undying or music disc 13.
+- **Burial goods** (one per chest): a high-level enchanted book, a worn but strongly enchanted diamond sword or chestplate, or enchanted gold armor; rarely an enchanted golden apple, a Totem of Undying or music disc 13.
 - **With [[Bubba's Totems & Artifacts]]:** a [[Grave Talisman]] (one chest in four) and a [[Totem of Warding]] (about one in eight).
 - **With [[Bubba's Reworked Mining]]:** a True Unbreaking book (one chest in five).
 
@@ -83,9 +83,9 @@ Each yard is in one state:
 
   | Crypt | Statue chance |
   |---|---|
-  | Noble crypt | 85 % in the chamber, and 85 % in each side hall |
-  | Family vault | 65 % |
-  | Pauper's ossuary | 35 % |
+  | Noble crypt | 85% in the chamber, and 85% in each side hall |
+  | Family vault | 65% |
+  | Pauper's ossuary | 35% |
 
 - **Relic vaults:**
   - About a third of noble crypts hide a small [[Relic Vaults|relic vault]] behind the far wall, between the two family chests: an old stair leads down from there to a sealed treasure room.

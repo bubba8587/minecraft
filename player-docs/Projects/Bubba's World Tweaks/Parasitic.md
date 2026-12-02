@@ -1,7 +1,3 @@
----
-type: enchantment
-mod: "Bubba's World Tweaks"
----
 # Parasitic
 
 *Part of [[Bubba's World Tweaks]].*
@@ -23,9 +19,9 @@ mod: "Bubba's World Tweaks"
 
 ## Obtaining
 
-- Parasitic is an ordinary enchantment, not a treasure one, so it turns up wherever ordinary enchantments do:
+- Parasitic is an ordinary enchantment, not a treasure one, so it appears wherever ordinary enchantments do:
   - the enchanting table, as rarely as Fortune or Looting;
-  - villager trades: librarians' enchanted books and the enchanted tools, weapons and armour villagers sell;
+  - villager trades: librarians' enchanted books and the enchanted tools, weapons and armor villagers sell;
   - enchanted items in chest loot and fishing;
   - enchanted gear that mobs spawn with.
 
@@ -41,6 +37,6 @@ mod: "Bubba's World Tweaks"
 | II | Three quarters of a heart | 35 |
 | III | One heart | 55 |
 
-- Armour doesn't soften the bite, and **it can kill the player**.
+- Armor doesn't soften the bite, and **it can kill the player**.
 - It never bites players in Creative mode.
 - It can't be combined with Mending.

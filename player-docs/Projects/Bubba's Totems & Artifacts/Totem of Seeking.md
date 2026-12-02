@@ -11,13 +11,13 @@
 > | **Works from** | Anywhere in the inventory |
 > | **Works in a beacon** | No |
 
-The **Totem of Seeking** is an artifact that points toward a random structure or biome, like a compass. When the player reaches it, it picks somewhere new.
+The **Totem of Seeking** is a compass-like artifact that points toward a random unvisited structure or biome and picks a new destination once reached.
 
 ## Obtaining
 
 - Cannot be crafted.
 - Found in shipwreck map chests, buried treasure, big ocean ruins, village cartographers' houses and [[Relic Vaults|relic vault]] chests.
-- Trial chamber vaults: 0.7 % chance each time a player opens a normal vault, 1.4 % for an ominous vault.
+- Trial chamber vaults: 0.7% chance each time a player opens a normal vault, 1.4% for an ominous vault.
 - A [[Relic Vaults|relic vault's]] pedestal may hold a Totem of Seeking [[Totem Statue|statue]]; breaking the statue gives the totem.
 
 ## Usage

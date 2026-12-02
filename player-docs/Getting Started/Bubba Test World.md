@@ -7,9 +7,8 @@ This tutorial describes the **Bubba Test World**, a ready-made creative world wi
 
 ## Getting the world
 
-- The world appears in the world list of the "mod testing" profile after an install.
-- The installed copy belongs to the player: installing again never overwrites it.
-- To get a fresh copy, install with the reset option, which writes over the existing copy; nothing from the existing copy is kept.
+- The test world is a standalone save included with the project repository for trying features without building a world from scratch.
+- Treat any installed copy as your own sandbox; copy in a fresh version whenever you want to reset all stations.
 
 ## World settings
 

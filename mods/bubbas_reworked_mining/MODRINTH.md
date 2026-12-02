@@ -1,36 +1,36 @@
-A rework of mining and tool progression, plus rare finds in plain stone, a new enchantment and a quartz tool and armor set.
+Overhauls mining speed and tool progression, adds rare stone drops, the True Unbreaking enchantment, and a quartz tool and armor set.
 
 ## Tool progression
 
-- Overhauled tool progression: Fists, Wood and Stone Pickaxes are slower and weaker. Deepslate is significantly slower to mine and does higher durability damage to everything weaker than a diamond pickaxe. However, the Efficiency enchantment is stronger and much more valuable.
-- Every tool below iron is slowed by the same amount (iron a little less): a little on stone, a lot on deepslate, where they also wear down twice as fast. Diamond mines at vanilla speed and netherite a little faster. Which tools get drops from which blocks is the same as in vanilla.
-- Other blocks (dirt, wood, crafted stone) are slowed only a little below iron, for axes, shovels, hoes and bare hands alike.
-- Efficiency multiplies a tool's own speed, so an Efficiency V iron pickaxe out-mines a bare diamond one on deepslate. Unbreaking is stronger too.
+- Fists, wooden, and stone pickaxes are slower and weaker. Deepslate mines significantly slower and deals double durability damage to any tool weaker than diamond, while Efficiency is stronger and much more valuable.
+- Pre-iron tools are slowed across the board (iron slightly less): moderately on stone and heavily on deepslate. Diamond mines at vanilla speed, and netherite mines slightly faster. Harvest tiers and drops match vanilla.
+- Soft blocks (dirt, wood, crafted stone) are slowed slightly below iron across axes, shovels, hoes, and bare hands.
+- Efficiency multiplies tool speed instead of adding a flat bonus, so an Efficiency V iron pickaxe outmines an unenchanted diamond pickaxe on deepslate. Unbreaking is also stronger.
 
 ## Rare finds
 
-- Mining stone and deepslate has a small chance of dropping iron & gold nuggets, and a tiny chance of dropping more valuable gems.
-- This covers stone, granite, diorite, andesite, tuff and deepslate. Deepslate can very rarely drop a diamond.
+- Mining stone and deepslate has a small chance to drop iron and gold nuggets, and a tiny chance to drop more valuable gems.
+- Applies to stone, granite, diorite, andesite, tuff, and deepslate. Deepslate can very rarely drop a diamond.
 
 ## True Unbreaking
 
-- The rare True Unbreaking enchanted book can completely prevent your item from ever taking durability damage again.
-- It's only found in rare chests.
+- The rare True Unbreaking enchanted book prevents an item from ever taking durability damage again.
+- Found only in rare treasure chests.
 
 ## Quartz gear
 
-- Quartz tools and armor are similar to copper and iron, with extra efficiency in the Nether.
+- Quartz tools and armor sit near copper and iron, with extra efficiency in the Nether.
 
 ## Installing
 
 - Needs [Fabric API](https://modrinth.com/mod/fabric-api).
-- Install it on the server and on every player's game.
-- 32x textures (Classic Faithful 32x Jappa style) come in the separate **Bubba's Mods 32x** resource pack. Credits are in the mod's CREDITS.md.
+- Install on both the client and server.
+- 32x textures (Classic Faithful 32x Jappa style) are available in the separate **Bubba's Mods 32x** resource pack. Credits are in `CREDITS.md`.
 
 ## Works well with
 
-- **Infused Gems**: Haste gems speed mining up on top of everything here.
-- **Reworked Mobs**: noble crypts are the best place to find True Unbreaking.
+- **Infused Gems**: Haste gems stack on top of this mod's mining curve.
+- **Reworked Mobs**: noble crypts have the highest chance of holding True Unbreaking.
 
 Tools from other mods keep their vanilla behavior.
 

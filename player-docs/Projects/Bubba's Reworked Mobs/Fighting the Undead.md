@@ -17,11 +17,11 @@
 
 | Smite level | Chance per hit |
 |---|---|
-| I | 4 % |
-| II | 8 % |
-| III | 12 % |
-| IV | 16 % |
-| V | 20 % |
+| I | 4% |
+| II | 8% |
+| III | 12% |
+| IV | 16% |
+| V | 20% |
 
 ## Arrows
 

@@ -36,8 +36,8 @@ The vent model, after vanilla's sulfur geysers (owner):
   - No spacing between vents (owner): neighbouring vents can erupt together; only one eruption per spot at a time.
 - **Rhythm:** quiet for 80 s + 0-100 s (fixed per vent from the world seed and its position) + 5 s per extra lava block above it, then erupts for 3 s (`VENT_QUIET_BASE`, `VENT_QUIET_SPREAD`, `VENT_QUIET_PER_DEPTH`, `GEYSER_DURATION_TICKS` 60). Owner asked for these slower, shorter eruptions ("two bumps down").
 - **Nothing is stored:** the phase comes from the seed, the position and the game time.
-- **Checks:** every 40 ticks, each player's loaded chunks within 24 blocks, from 21 blocks below the player to 8 above (16 + `MAGMA_DEPTH` + 1 down), skipping chunk sections that hold no magma (vanilla `LevelChunkSection.maybeHas`). So vents only erupt near players.
-- **Effects:** a column of black smoke (`lava_geyser_plume`, `client/LavaGeyserPlumeParticle`: vanilla's sulfur geyser plume motion, our soot sprites, plus large smoke), lava sparks and a low rumble.
+- **Checks:** every 40 ticks, each player's loaded chunks within 64 blocks (`GEYSER_SEARCH_RADIUS`), from the dimension's bottom up to 8 blocks above the player (so gliders high over a lava sea can see and dive toward eruptions), deduplicating chunk sections across nearby players and skipping sections that hold no magma (vanilla `LevelChunkSection.maybeHas`).
+- **Effects:** a column of black smoke (`lava_geyser_plume`, `client/LavaGeyserPlumeParticle`: vanilla's sulfur geyser plume motion, our soot sprites, plus large smoke, spawned with `addAlwaysVisibleParticle` so plumes stay visible past 32 blocks from the air), lava sparks, and a low rumble.
 - **Code:**
   - `lava/LavaGeyser`: an invisible, never-saved marker entity at the surface; the client draws its effects (`LavaGeyserEffects`).
   - `lava/LavaGeysers`: the entity type and the per-player check on `ServerTickEvents.END_LEVEL_TICK`.

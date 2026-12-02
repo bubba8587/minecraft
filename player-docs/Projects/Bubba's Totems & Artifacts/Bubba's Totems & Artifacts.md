@@ -63,7 +63,7 @@ side: client and server
 
 *Main articles: [[Relic Maps]], [[Relic Vaults]]*
 
-- Torn relic map shreds turn up in chests across the world.
+- Torn relic map shreds appear in chests across the world.
 - Cartographers sell shreds and, at master level, whole maps.
 - Shreds of the same relic combine into a real map that leads to that relic's buried vault.
 - A vault is a sealed room with a totem statue or a fine weapon on its pedestal and chests of treasure.

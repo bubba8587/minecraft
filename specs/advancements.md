@@ -93,11 +93,11 @@ Totals: **87 advancements** (80 for single mods and 7 that need two mods). **46 
 | **Old Money** | Open a chest in a noble crypt | goal | Here Lies Nobody |
 | **Unhappy Campers** | Find a monster camp | task | Restless Dead |
 | **Take Me to Your Leader** | Defeat a camp's leader | task | Unhappy Campers |
-| **Strike the Colours** | Break a camp's last banner and clear it for good | goal | Take Me to Your Leader |
+| **Strike the Colors** | Break a camp's last banner to clear it permanently | goal | Take Me to Your Leader |
 | **Brute Force** | Defeat the leader of a piglin outpost in the Nether | goal | Take Me to Your Leader |
 | **Some Assembly Required** | Find an Ancient Fabricator beside an ancient city | task | Restless Dead |
 | **Express Elevator** | Ride a Fabricator's teleporter up to the surface | task | Some Assembly Required |
-| **Factory Reset** | Break the hidden spawner and shut a Fabricator down for good | goal | Some Assembly Required |
+| **Factory Reset** | Break the hidden spawner to shut down a Fabricator | goal | Some Assembly Required |
 | **Hostile Takeover** | Loot the Warden's office | challenge | Factory Reset |
 | **Quality Control** | Find where the failed products go | task, hidden | Some Assembly Required |
 | **Change of Heart** | Take the Fabricator Heart out of its beacon | goal, needs Reworked Beacons | Some Assembly Required |
@@ -115,7 +115,7 @@ Totals: **87 advancements** (80 for single mods and 7 that need two mods). **46 
 - **Old Money** (`dead/noble_crypt`): V `player_generates_container_loot`: `bubbas_reworked_mobs:chests/crypt_noble`
 - **Unhappy Campers** (`dead/camp`): V `location`: inside structure `bubbas_reworked_mobs:monster_camp`
 - **Take Me to Your Leader** (`dead/camp_leader`): V `player_killed_entity`: entity `nbt` with the tag `bubbas_reworked_mobs.camp.leader` (the leader already carries it)
-- **Strike the Colours** (`dead/clear_camp`): C `camp_cleared`: in the camp banner code, when a camp loses its last banner (award players in the camp)
+- **Strike the Colors** (`dead/clear_camp`): C `camp_cleared`: in the camp banner code, when a camp loses its last banner (award players in the camp)
 - **Brute Force** (`dead/nether_outpost`): V `player_killed_entity`: `piglin_brute` with the leader tag (check the outpost leader uses the same tag)
 - **Some Assembly Required** (`dead/fabricator`): C `fabricator_found`: Fabricators are a feature, not a structure, so a nearness check on the known Fabricator sites (could become V `location` once Fabricators are real structures, which is designed)
 - **Express Elevator** (`dead/teleporter`): C `fabricator_teleport`: in the teleporter send, for players

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Death-time model for a player held by drowned (specs/drowned.md, "danger"). Monte Carlo over vanilla's rules:
+"""Death-time model for a player held by drowned (specs/drowned/grip-and-poses.md, "Death times"). Monte Carlo over vanilla's rules:
 air 300, -1 a tick under water (Respiration: skipped with chance bonus/(bonus+1)), at -20 two drowning damage (bypasses
 armor) and air back to 0; damage within the 10-tick hurt window only counts above the last hit. The drowned's hits
 escalate with the grip: it starts at GRIP_START and rises every tick (faster with extra holders); its value

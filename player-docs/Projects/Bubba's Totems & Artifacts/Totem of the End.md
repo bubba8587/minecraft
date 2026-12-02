@@ -17,7 +17,7 @@ The **Totem of the End** is a reusable artifact that makes endermen treat its ho
 ## Obtaining
 
 - Cannot be crafted.
-- In End city treasure chests (5 % per chest).
+- In End city treasure chests (5% per chest).
 - Rarely, in the chests of any [[Relic Vaults|relic vault]].
 - As a statue on the pedestal of some grand relic vaults; breaking the statue gives the totem.
 
@@ -63,7 +63,7 @@ The **Totem of the End** is a reusable artifact that makes endermen treat its ho
 
 ## Textures
 
-- An end stone figure with a purpur crown, an enderman's dark face and magenta eyes, and an ender pearl on its chest.
+- An amethyst figure with a pale end-stone crown, an enderman's dark face and magenta eyes, and an ender pearl on its chest.
 - Placeholder art in this early version.
 
 ## See also

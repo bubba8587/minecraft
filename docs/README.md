@@ -33,7 +33,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 
 ## Project specs
 
-- Reworked Mobs (C1): `../specs/undead/` (sleepers, waking, variants, loot), `../specs/graveyards.md`, `../specs/monster-camps/`, `../specs/creepers/`, `../specs/endermen/`, `../specs/drowned.md`, `../specs/spiders/`, `../specs/mob-factory/`, `../specs/soulfire.md`, `../specs/wither-captain.md`, `../specs/boss-piglin.md`.
+- Reworked Mobs (C1): `../specs/undead/` (sleepers, waking, variants, loot), `../specs/graveyards.md`, `../specs/monster-camps/`, `../specs/creepers/`, `../specs/endermen/`, `../specs/drowned/`, `../specs/spiders/`, `../specs/mob-factory/`, `../specs/soulfire.md`, `../specs/wither-captain.md`, `../specs/boss-piglin.md`.
 - Totems & Artifacts (C6): `../specs/totems-artifacts/`.
 - Infused Gems (C4): `../specs/effect-gems/`.
 - Reworked Beacons (C5): `../specs/reworked-beacons.md`.
@@ -68,7 +68,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `.../camp/`, `.../traderpost/` | `../specs/monster-camps/` |
 | `.../creeper/` | `../specs/creepers/` |
 | `.../enderman/` | `../specs/endermen/` |
-| `.../drowned/`, `.../bogged/` | `../specs/drowned.md`, `../specs/undead/` (bogged) |
+| `.../drowned/`, `.../bogged/` | `../specs/drowned/`, `../specs/undead/` (bogged) |
 | `.../spider/` | `../specs/spiders/` |
 | `.../factory/` | `../specs/mob-factory/` |
 | `.../soulfire/`, `.../captain/`, `.../bosspiglin/` | `../specs/soulfire.md`, `../specs/wither-captain.md`, `../specs/boss-piglin.md` |

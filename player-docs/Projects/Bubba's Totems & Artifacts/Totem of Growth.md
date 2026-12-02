@@ -19,7 +19,7 @@ The **Totem of Growth** is an artifact that makes plants grow faster and plants 
 
 - Cannot be crafted.
 - Found in jungle temple, igloo, shipwreck supply and [[Relic Vaults|relic vault]] chests.
-- Trial chamber vaults: 0.7 % chance each time a player opens a normal vault, 1.4 % for an ominous vault.
+- Trial chamber vaults: 0.7% chance each time a player opens a normal vault, 1.4% for an ominous vault.
 - A [[Relic Vaults|relic vault's]] pedestal may hold a Totem of Growth [[Totem Statue|statue]]; breaking the statue gives the totem.
 
 ## Usage

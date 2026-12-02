@@ -29,7 +29,7 @@ Part of the [Reworked Mobs: creepers spec](README.md). The mind's states: [minds
 
 **Charged:** vanilla in every way (vanilla's goals run; our meter stays empty).
 
-**Visible meter (owner):** with the game rule `bubbas_reworked_mobs:show_meters` on (default off), the startle meter shows as a red 20-mark bar above the creeper (`meter/Meters`, shared with the drowned's grip bars; synced only while the rule is on and the value changes). See `specs/drowned.md`.
+**Visible meter (owner):** with the game rule `bubbas_reworked_mobs:show_meters` on (default off), the startle meter shows as a red 20-mark bar above the creeper (`meter/Meters`, shared with the drowned's grip bars; synced only while the rule is on and the value changes). See `specs/drowned/grip-and-poses.md`.
 
 **Cost.**
 - Per creeper: one 24-block entity query every 4 ticks, one 8-block projectile query every 2 ticks (class-filtered), line-of-sight checks only for things that move.

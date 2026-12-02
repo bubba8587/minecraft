@@ -18,7 +18,7 @@ The **Totem of Keeping** is an artifact that saves its holder's belongings once,
 
 - Cannot be crafted.
 - Found in ancient city, end city, stronghold library, woodland mansion and [[Relic Vaults|relic vault]] chests.
-- Trial chamber vaults: 0.7 % chance each time a player opens a normal vault, 1.4 % for an ominous vault.
+- Trial chamber vaults: 0.7% chance each time a player opens a normal vault, 1.4% for an ominous vault.
 - Evokers drop one about a quarter of the time, as well as their usual Totem of Undying, so it is renewable through raids.
 - A [[Relic Vaults|relic vault's]] pedestal may hold a Totem of Keeping [[Totem Statue|statue]]; breaking the statue gives the totem.
 

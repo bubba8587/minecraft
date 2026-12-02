@@ -43,7 +43,7 @@
 
 ## Light
 
-- A sleeping undead whose block is brightly lit, at a block light level of 12 or more (a torch right next to it, a lantern, glowstone), hears every noise at 70 % and is that much less likely to wake when robbed.
+- A sleeping undead whose block is brightly lit, at a block light level of 12 or more (a torch right next to it, a lantern, glowstone), hears every noise at 70% and is that much less likely to wake when robbed.
 - Daylight does not count.
 - Placing the light is itself a noise, like placing any block.
 

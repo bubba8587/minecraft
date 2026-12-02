@@ -31,7 +31,7 @@ side: client and server
 
 - **Diamond mines at vanilla speed and netherite a little faster.**
 - Every tool below iron, and bare hands, are slowed by the same amount, so they compare just as in vanilla; iron is slowed a little less.
-- Stone is a little slower (about 1.6x below iron); deepslate is much slower below diamond (about 3.2x; an iron pickaxe takes about 2 s a block, vanilla 0.75 s) and wears tools twice as fast.
+- Stone is a little slower (about 1.6x below iron); deepslate is much slower below diamond (about 3.2x; an iron pickaxe takes about 2s a block, vanilla 0.75s) and wears tools twice as fast.
 - Which tools get drops from which blocks is the same as in vanilla; only the speed changes.
 
 ## Enchantments

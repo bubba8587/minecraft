@@ -138,9 +138,9 @@ What else sets a gem's strength:
 
 | Weapon | Poison | Slowness |
 |---|---|---|
-| Iron sword, one weak gem | 0.51 health per second for 4 s | 18% slower for 4 s |
-| Diamond sword, two good splash gems | 1.10 health per second for 5.3 s | 40% slower for 5.3 s |
-| Netherite sword, two perfect gems (the best) | 1.67 health per second for 8 s | 60% slower for 8 s |
+| Iron sword, one weak gem | 0.51 health per second for 4s | 18% slower for 4s |
+| Diamond sword, two good splash gems | 1.10 health per second for 5.3s | 40% slower for 5.3s |
+| Netherite sword, two perfect gems (the best) | 1.67 health per second for 8s | 60% slower for 8s |
 
 - Swords, axes, spears, maces and tridents apply their gems on every hit, including sweeps and thrown tridents.
 

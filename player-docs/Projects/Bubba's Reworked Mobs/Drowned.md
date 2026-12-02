@@ -9,12 +9,12 @@
 > | **Health** | Three times normal, heavy armor |
 > | **Tridents** | Not thrown; found in buried treasure |
 
-A **drowned** in [[Bubba's Reworked Mobs]] is a tough lurker that waits in shallow water by the shore, grabs anyone who turns their back to the water and drags them into deep water to drown. Anyone who gets into the water with it is hunted.
+A **drowned** in [[Bubba's Reworked Mobs]] lurks in shallow water along shores, hunts swimmers, and drags unguarded targets down to drown.
 
 ## Spawning
 
 - Drowned spawn in water as in vanilla.
-- The reduced monster rate (see [[Monster Spawning]]) holds them back less than other monsters: once the reduced limit is full, a drowned can still spawn naturally as long as fewer than five drowned are within about 48 blocks of the spot, so a player travelling along a coast or river can expect up to five nearby.
+- The reduced monster rate (see [[Monster Spawning]]) holds them back less than other monsters: once the reduced limit is full, a drowned can still spawn naturally as long as fewer than five drowned are within about 48 blocks of the spot, so a player traveling along a coast or river can expect up to five nearby.
 - Zombies that drown turn into drowned.
 - Drowned from spawners and trial spawners behave as normal vanilla drowned.
 - The crew sleeping inside shipwrecks wake up as ordinary vanilla drowned (see [[Shipwreck Crew]]).
@@ -24,13 +24,13 @@ A **drowned** in [[Bubba's Reworked Mobs]] is a tough lurker that waits in shall
 ### Lurking
 
 - Swims to a shallow spot by the shore, about two blocks deep, and waits facing the land with only its eyes and the top of its head above the water.
-- Sinks out of sight when someone looks toward it and rises again when they look away. While anyone watches it, it grabs no one.
-- Is never quite still: drifts a little and now and then dips under for a moment.
+- Sinks out of sight when someone looks toward it and rises again when they look away; it will not grab anyone who is watching it.
+- Gently drifts in place and occasionally dips under for a moment.
 - When nobody is looking its way, it may move to another shallow spot.
-- Follows a player who walks along the shore, so a drowned seen a moment ago may be somewhere else when the player looks back.
+- Follows a player who walks along the shore, so a drowned seen a moment ago may have relocated when the player looks back.
 - Notices players within about 32 blocks; a sneaking player only from closer, and an invisible one only from right next to it.
-- If it cannot get to a shallow spot, it gives up on that spot after a few seconds and picks another.
-- Hit from dry land while it lurks or swims, it ducks under and swims off, then lurks somewhere else.
+- If it cannot reach a shallow spot, it gives up after a few seconds and picks another.
+- If hit from dry land while lurking or swimming, it ducks under and relocates.
 
 ### Hunting swimmers
 
@@ -53,7 +53,7 @@ A **drowned** in [[Bubba's Reworked Mobs]] is a tough lurker that waits in shall
 - Grabs its victim by the ankles and drags it backwards, feet first, into the deepest water nearby. On land it crawls, low and sideways.
 - A held player cannot swim up, and sneaking does not get them free. A player who switches to Creative or Spectator mode is let go at once.
 - It lets go of anything it has not drowned within a minute.
-- Now and then hits its victim; each hit knocks out some of the victim's breath.
+- Occasionally hits its victim; each hit knocks out some of the victim's breath.
 
 ### Grip
 

@@ -11,7 +11,7 @@ Background research:
 ## Scope and variants
 
 - **Only this mod's undead change:** our own entity types (woken sleepers and the rare natural spawns), tagged as undead. Vanilla zombies and skeletons elsewhere (other mods' spawners and structures) stay vanilla, and AI or animation mods that target vanilla classes don't override ours.
-- **Built:** skeleton, zombie, husk, stray and drowned sleepers, each sitting, lying and face down (`UndeadVariant`). Drowned sleepers only in shipwrecks; elsewhere drowned are their own segment (`specs/drowned.md`). Bogged are not sleepers: they lurk ([variants](variants.md)).
+- **Built:** skeleton, zombie, husk, stray and drowned sleepers, each sitting, lying and face down (`UndeadVariant`). Drowned sleepers only in shipwrecks; elsewhere drowned are their own segment (`specs/drowned/README.md`). Bogged are not sleepers: they lurk ([variants](variants.md)).
 - **Ideas, not designed:** parched, wither skeleton, zombie villager.
 - **Not yet:** zombified piglin, skeleton/zombie horses, camel husk, zombie nautilus.
 - One sleeper block per variant (or a variant property), each with its own 16x and 32x textures.

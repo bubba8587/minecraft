@@ -10,7 +10,7 @@
 > | **Strength** | Mostly weak; better in harder places |
 > | **Found-only gems** | Haste, Luck, Health Boost, Hero of the Village, Mining Fatigue, Resistance |
 
-**Found gems** are finished Gems, and armor and weapons with Gems already set in them, that turn up as loot in structures and on mobs.
+**Found gems** are finished Gems, and armor and weapons with Gems already set in them, that appear as loot in structures and on mobs.
 
 - Found loot is rare and mostly weak; harder places give better gems.
 - Gemmed mobs make harder places more dangerous.

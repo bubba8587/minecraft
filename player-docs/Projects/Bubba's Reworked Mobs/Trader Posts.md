@@ -17,32 +17,24 @@ A **trader post** is a small market square where the wandering trader sets up wh
 
 ## Generation
 
-- Trader posts appear now and then on open plains, sunflower plains, meadows and savannas, and on the edges of deserts (never deep inside one).
+- Trader posts appear occasionally on open plains, sunflower plains, meadows and savannas, and on the edges of deserts (never deep inside one).
 - They stand on level, dry ground, away from villages, monster camps and crypt yards.
-- They are rare, rarer than villages: in a typical world they are a few kilometres apart, closer together where open grassland is wide.
+- They are rarer than villages, spaced several thousand blocks apart in a typical world (closer together across wide open grasslands).
 
 ## Structure
 
-The post is a levelled square of coarse dirt (sand in a desert) with a dirt path out the front.
-
-- **Stall:** a striped wool stall in blue, red and white (one of three colour schemes) with a gabled roof and an overhang over a counter of logs and barrels.
-  - The counter is dressed with a flower pot, cloth, candles and a lantern; inside are a rug and a hanging lantern.
-  - The trader's blue-and-red banners, with a gold diamond and a zigzag hem, hang on the stall's posts, its back wall and either side of the entrance.
-- **Llama pens:** one or two pens of spruce fence with a gate and lanterns, hay bales and a water trough. A post with one pen has a pile of hay and barrels on the other side.
+- Built on a leveled square of coarse dirt (sand in deserts) with a dirt path leading out the front.
+- **Stall:** a striped wool stall in blue, red, and white (one of three color schemes) with a gabled roof and an overhang over a counter of logs and barrels.
+  - The counter holds a flower pot, cloth, candles, and a lantern; inside are a rug and a hanging lantern.
+  - The trader's blue-and-red banners, with a gold diamond and a zigzag hem, hang on the stall's posts, its back wall, and either side of the entrance.
+- **Llama pens:** one or two pens of spruce fence with a gate and lanterns, hay bales, and a water trough. A post with one pen has a pile of hay and barrels on the other side.
 - **Hitching rail** with a water trough and hay, and a **signpost** reading "Trader Post / All welcome" with a lantern.
 - A lit **campfire** with two log benches, and often an **open cart** on dark wheels loaded with cargo.
-
-Two barrels hold a few supplies. Nothing in them undercuts trading.
-
-- The stall's barrel: wheat, dried kelp, bread, string, dyes, paper, and sometimes a lead or one emerald.
-- The cart's barrel: wheat, kelp, carrots, potatoes, and maybe a hay bale or a lead.
-- **The trader's cache:** about half of all posts hide an old copper chest buried somewhere under the stall, with nothing to show it's there. It holds the trader's savings (emeralds), a couple of better finds (sometimes a diamond, a potion, gold or a name tag) and an explorer's map.
-
-The post is safe ground:
-
-- No monsters spawn naturally inside it.
-- It is lit by its lanterns, candles and fire.
-- [[Endermen]] leave it alone.
+- **Supply barrels:** two barrels hold basic travel supplies:
+  - The stall's barrel: wheat, dried kelp, bread, string, dyes, paper, and sometimes a lead or one emerald.
+  - The cart's barrel: wheat, kelp, carrots, potatoes, and occasionally a hay bale or a lead.
+- **The trader's cache:** about half of all posts hide an old copper chest buried under the stall with no surface marker. It holds emeralds, a couple of rarer finds (sometimes a diamond, a potion, gold, or a name tag), and an explorer map.
+- **Safe ground:** no monsters spawn naturally inside the post, it is lit by lanterns, candles, and fire, and [[Endermen]] leave it alone.
 
 ## The wandering trader
 

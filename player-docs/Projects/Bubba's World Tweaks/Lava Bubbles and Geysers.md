@@ -14,16 +14,15 @@
 
 - Wherever a magma block lies under lava (up to four blocks down), the surface above it bubbles.
 - Bubbles are slow and sparse.
-- Each one is a swelling of the lava itself, in lava's own colours, that rises for a few seconds and then bursts with a goopy plop.
+- Each one is a swelling of the lava itself, in lava's own colors, that rises for a few seconds and then bursts with a goopy plop.
 - The Nether has magma all along its lava seas, so their shores and shallows bubble on their own.
 
 ## Lava geysers
 
-- Every magma block under lava is a vent with its own steady rhythm.
-- A vent stays quiet for between about 80 seconds and three minutes, always the same for that vent, and a little longer under deeper lava.
-- Then it erupts for about three seconds, throwing a tall column of black smoke and sparks with a low rumble.
-- A player who watches a vent once can time the next eruption.
-- Vents only erupt near players.
+- Every magma block under lava acts as a vent on its own fixed cycle.
+- Each vent stays quiet for roughly 80 seconds to 3 minutes (slightly longer under deeper lava), then erupts for about 3 seconds with a tall plume of black smoke, sparks, and a low rumble.
+- Watching a vent once lets the player time the next eruption.
+- Vents erupt within 64 blocks horizontally of a player (all the way down to the lava sea) and render their smoke plumes from the air.
 
 ## Riding the updraft
 

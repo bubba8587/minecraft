@@ -18,16 +18,16 @@ side: client and server
 > | **Side** | Client and server |
 > | **Status** | Active |
 
-**Bubba's Reworked Mobs** is a Fabric mod that reworks Minecraft's mobs one family at a time.
+**Bubba's Reworked Mobs** is a Fabric mod that overhauls hostile mobs and shifts most threats from random night spawns into world structures.
 
-- Far fewer monsters spawn on their own; instead they come from places:
+- Random natural monster spawning is heavily reduced; instead, threats inhabit structures across the world:
   - undead lie dormant in graveyards and crypts until noise wakes them;
   - spiders nest in caves;
   - monster camps hold skeletons and zombies (and piglins in the Nether);
-  - Ancient Fabricators beside ancient cities send monsters to the surface.
-- In the Nether, rare Wither Captains lead fortress garrisons and summon Soulfire Blazes, soul fire burns harder as Soulfire, and a fat Boss Piglin sits enthroned in piglin outposts.
-- Creepers are nervous watchers that explode only when startled, endermen mend the land and build cairns, and drowned and bogged lurk at the water's edge.
-- In this early test version, sleeping bodies use the normal mob look, and sleeper item icons are the matching mob heads.
+  - Ancient Fabricators beside Ancient Cities dispatch monsters to the surface.
+- In the Nether, rare Wither Captains lead fortress garrisons and summon Soulfire Blazes, soul fire burns harder as Soulfire, and a Boss Piglin sits enthroned in piglin outposts.
+- Creepers watch from cover and explode only after repeated startles, endermen restore terrain and build cairns, and drowned and bogged lurk along shorelines and swamps.
+- In this early test version, sleeping bodies use the standard mob models and sleeper item icons use the matching mob heads.
 
 ## Sleeping undead
 
@@ -146,7 +146,7 @@ side: client and server
 *Main articles: [[Monster Camps]], [[Camp Patrols]]*
 
 - Dark camps of skeletons, zombies, husks, strays or bogged, each with a leader.
-- Breaking every banner clears a camp for good; leaving one lets it refill; a lit fire quiets it.
+- Breaking every banner clears a camp permanently; leaving one lets it refill; a lit fire quiets it.
 - Armed camps send patrols over the land around them at night (see [[Camp Patrols]]).
 - Bigger camps keep a stable of mounts.
 - Chests by the fire, in the underground room, in winding towers and in skull rocks hold better loot, in that order.
@@ -180,7 +180,7 @@ side: client and server
 - Rarely, a wither skeleton in a Nether fortress is a Wither Captain: a tougher mini-boss with a boss bar.
 - It stops to summon blue Soulfire Blazes, taking little damage while it does.
 - It drops Nether Star Shards (four craft a nether star), a wither skeleton skull about one time in three, and sometimes its horned Captain's Helm, enchanted with Soulguard.
-- Soulfire Blazes also turn up rarely in soul sand valleys, and drop Soul Blaze Rods.
+- Soulfire Blazes also appear rarely in soul sand valleys, and drop Soul Blaze Rods.
 
 ## Boss Piglin
 
@@ -203,7 +203,7 @@ side: client and server
 
 *Main article: [[Monster Spawning]]*
 
-- Natural monster spawning is cut to 15 % of normal everywhere.
+- Natural monster spawning is cut to 15% of normal everywhere.
 - Spawners and most structures are unchanged.
 
 ## Commands

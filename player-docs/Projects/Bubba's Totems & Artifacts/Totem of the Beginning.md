@@ -53,18 +53,18 @@ The **Totem of the Beginning** is a reusable artifact that slowly returns the gr
 - In a [[Bubba's Reworked Beacons]] beacon (any pyramid), the beacon sends the same ripple across its whole area once a minute.
 - Each time, some of the dug-out ground there quietly comes back, with the same puffs of particles.
 - Ore comes back rarely and only into open air; builds are never touched.
-- The beacon screen reads "Every 60 s the ground here slowly remembers how it began".
+- The beacon screen reads "Every 60s the ground slowly returns to how it began".
 - Without [[Bubba's Reworked Mobs]] the beacon does not accept the totem.
 
 ## Statue
 
 - Sneaking and using the totem on a block sets it down as a [[Totem Statue]] instead of sending a ripple.
 - With [[Bubba's Reworked Mobs]] installed, the statue sends a ripple through the ground within 5 blocks of it once a minute, like a beacon's.
-- Mining the statue gives the totem back.
+- Mining the statue returns the totem.
 
 ## Textures
 
-- A stone figure wearing a cap of grass, with purple eyes and a small grass block on its chest.
+- An emerald figure wearing a cap of grass, with purple eyes and a small grass block on its chest.
 - Placeholder art in this early version.
 
 ## See also

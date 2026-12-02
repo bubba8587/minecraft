@@ -70,7 +70,7 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
 - Clicking the lead knot on the post takes all the leads at once, so the player can lead the animals home, as with any leashed animal.
 - The undead mounts stay in the shade of the roof; a zombie horse led out into the sun burns like any other zombie horse.
 - Stable animals are not part of the camp's monsters: killing or taking them does not count toward clearing the camp.
-- When the camp's monsters come back after a refill, an empty stable is restocked as long as its post still stands. Breaking the post leaves it empty for good.
+- When the camp's monsters come back after a refill, an empty stable is restocked as long as its post still stands. Breaking the post leaves it empty permanently.
 - Camps with a stable often send riders on their patrols (see [[Camp Patrols]]).
 
 ### Under the camp
@@ -84,7 +84,9 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
 
 ## Loot
 
-A camp has a chest by the fire and one in every underground room, and sometimes a tower or skull chest. The better defended a chest is, the better its loot: the fire chest least, then the tower and skull rock chests, then each room going down, and the leader's hall at the bottom always holds a hoard. Camps with three floors have the best hoards. Nothing is certain: any chest can come up short.
+- Each camp has a chest by the fire and one in every underground room, plus an optional tower chest or skull barrel in large camps.
+- Deeper, better-defended chests hold better loot—from the fire chest up through tower/skull chests and underground rooms to the leader's hoard at the bottom (best in three-floor camps).
+- Rolls are randomized, so any single chest can still roll light.
 
 | Chest | Where | Holds |
 |---|---|---|
@@ -92,7 +94,7 @@ A camp has a chest by the fire and one in every underground room, and sometimes 
 | Top room chest | In the top underground room | Bones, arrows, nuggets, coal, candles; often iron or gold ingots, emeralds or golden carrots; sometimes an enchanted book, sword or bow, a saddle, a name tag or chainmail |
 | Middle room chest | On the middle floor of three-floor camps | Fewer bones and more ingots, emeralds and golden carrots; enchanted gear and books more often, including iron armor; rarely a golden apple |
 | Leader's hoard | In the leader's hall at the bottom of every camp | Gold, iron, emeralds, golden carrots; good odds of enchanted iron gear or a book; sometimes a golden apple or (rarely) a diamond. A three-floor camp's hoard is bigger and better. |
-| Tower chest | On the sealed ground floor of a winding tower (some large camps) | An archer's stock: many arrows, tipped arrows (slowness, poison, weakness), string, feathers, flint, bread, a little iron; often a bow or crossbow (now and then enchanted); sometimes a spyglass, golden carrots or an emerald |
+| Tower chest | On the sealed ground floor of a winding tower (some large camps) | An archer's stock: many arrows, tipped arrows (slowness, poison, weakness), string, feathers, flint, bread, a little iron; often a bow or crossbow (occasionally enchanted); sometimes a spyglass, golden carrots or an emerald |
 | Skull chest | A barrel on a shelf high inside a skull rock, up a ladder (some large camps) | Bones, arrows, rotten flesh, string, nuggets, golden carrots; sometimes an ingot, an emerald or an enchanted book or weapon; and sometimes (about 1 in 12) a music disc: 13, cat, blocks, chirp, far, mall, mellohi, stal, strad, ward, 11, wait or Lava Chicken |
 
 ## The roster
@@ -121,7 +123,7 @@ A camp has a chest by the fire and one in every underground room, and sometimes 
 
 - Every camp flies banners in its kind's own pattern (for example, a white skull on black for skeletons and a black skull on green for zombies).
 - The banners keep the camp alive:
-  - **Break every banner** of the camp's kind and the camp is gone for good.
+  - **Break every banner** of the camp's kind and the camp is gone permanently.
   - **Leave one standing** and a cleared camp comes back. About once a day there is a chance it refills, but only while nobody is within about 96 blocks.
   - Every underground room has a banner too, hung on its wall, so disarming a camp means fighting all the way down to the bottom.
   - **Put a banner back** anywhere in the camp and it is armed again. Camp banners drop with their pattern; a banner of another kind does not count.
@@ -143,7 +145,7 @@ A camp has a chest by the fire and one in every underground room, and sometimes 
 
 - A **Nether outpost** is the piglin kind of monster camp, found only in crimson forests and the Nether wastes.
 - Outposts are much rarer than overworld camps and never stand near a bastion or fortress.
-- Each sits on a levelled shelf of ground under the Nether's ceiling, with any lava close by sealed over with blackstone.
+- Each sits on a leveled shelf of ground under the Nether's ceiling, with any lava close by sealed over with blackstone.
 - **Look:** crimson-wood watchtowers with nether brick railings and polished blackstone roofs, a gilded blackstone gate in a stretch of rampart hung with soul lanterns, rock piles studded with gilded blackstone and gold, piglin heads and lanterns on pikes, and nether brick bridges between towers. Unlike overworld camps, outposts are lit.
 - **Hoglin pen:** a fenced pen of crimson nylium with one to three hoglins kept as livestock, the first tied to a post in the middle.
   - Piglins don't hunt them.

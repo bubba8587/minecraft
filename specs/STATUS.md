@@ -1,7 +1,7 @@
 <!-- dte:A3 -->
 # Status board
 
-Every feature of every project, and where it stands. Last checked against the code on `develop`: 2026-11-29.
+Every feature of every project, and where it stands. Last checked against the code on `develop`: 2026-12-02.
 
 | Mark | Means |
 |---|---|
@@ -86,12 +86,12 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: charged and spawner creepers stay vanilla ([§](creepers/design.md#charged-creepers))
 - built: `show_meters` game rule for the creeper and drowned meters (off by default) ([§](creepers/senses-and-fuse.md))
 
-**Drowned** ([spec](drowned.md))
-- built: shore lurkers that sink when stared at ([§](drowned.md#the-lurker))
-- built: grab by the ankle, drag to deep water, grip meter, extra holders ([§](drowned.md#how-its-built))
-- built: no thrown tridents; tridents in buried treasure ([§](drowned.md#how-its-built))
-- built: drowned and bogged minds with a way out: give up unreachable spots, a lunge wind-up and time cap, a back-off after letting go or being hit, holds end when the player goes creative ([§](drowned.md#player-actions))
-- designed: a "drowned shore" test world station (idea) ([§](drowned.md#test-world-station-idea-designed-not-built))
+**Drowned** ([spec](drowned/README.md))
+- built: shore lurkers that sink when stared at ([§](drowned/README.md#the-lurker))
+- built: grab by the ankle, drag to deep water, grip meter, extra holders ([§](drowned/grip-and-poses.md#the-grip))
+- built: no thrown tridents; tridents in buried treasure ([§](drowned/README.md#setup))
+- built: drowned and bogged minds with a way out: give up unreachable spots, a lunge wind-up and time cap, a back-off after letting go or being hit, holds end when the player goes creative ([§](drowned/mind.md#player-actions))
+- designed: a "drowned shore" test world station (idea) ([§](drowned/tests.md#test-world-station-idea-designed-not-built))
 
 **Endermen** ([spec](endermen/README.md))
 - built: caretaker endermen repair terrain and fill holes ([§](endermen/design.md#two-jobs))
@@ -155,41 +155,41 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 ## Bubba's Reworked Beacons ([spec](reworked-beacons.md))
 - built: one item slot; payload API for other mods ([§](reworked-beacons.md#payload-api-the-hook-other-mods-use))
 - built: pyramid caps Base Power; every living thing in range ([§](reworked-beacons.md#the-beacon-owner-decisions))
-- built: standalone payments for the six vanilla powers ([§](reworked-beacons.md#standalone-reworked-beacons-without-infused-gems-owner-2026-11-16))
+- built: standalone unconsumed items for the six vanilla powers ([§](reworked-beacons.md#standalone-reworked-beacons-without-infused-gems-owner-2026-11-16))
 - built: upside-down beacons and underground pairs ([§](reworked-beacons.md#range))
 - parked: compatibility tests against other beacon mods ([§](reworked-beacons.md#open))
 
 ## Bubba's Reworked Mining ([spec](reworked-mining.md))
 - built: the plateau curve: diamond at vanilla speed, netherite faster, everything below iron on one slower plateau per block kind, deepslate hit hardest ([§](reworked-mining.md#the-curve-owner-2026-11-29))
 - built: drops follow vanilla's harvest rules; a "won't drop" tink and particle cue ([§](reworked-mining.md#wont-drop-reads-clearly-owner-2026-11-29-built-2026-11-29))
-- built: stronger Efficiency and Unbreaking ([§](reworked-mining.md#the-curve-owner-2026-11-29))
+- built: stronger Efficiency (every level beats vanilla) and Unbreaking ([§](reworked-mining.md#the-curve-owner-2026-11-29))
 - built: rare finds from stone and deepslate ([§](reworked-mining.md#rare-finds-in-plain-stone-owner-2026-11-22))
 - built: True Unbreaking, a rare loot book ([§](reworked-mining.md#true-unbreaking-owner-2026-11-22))
 - built: quartz tools and armor for the Nether ([§](reworked-mining.md#quartz-tools-and-armor-owner-2026-11-22))
-- built: a tool that won't get a drop says so: a tink and a particle ([§](reworked-mining.md#wont-drop-reads-clearly-owner-2026-11-29-built-2026-11-29))
 
 ## Bubba's Extra Recipes ([datapack spec](extra-recipes.md), [mod spec](extra-recipes-mod.md))
 - built: datapack 1.1.0 with 16 recipes ([§](extra-recipes.md))
-- built: renewable gunpowder from calcite, charcoal and sulfur spikes ([§](extra-recipes.md#gunpowder))
+- built: renewable gunpowder from calcite, coal or charcoal, and sulfur spikes ([§](extra-recipes.md#gunpowder))
 - built: companion mod bundling the datapack and 16x/32x packs ([§](extra-recipes-mod.md#bundled-packs))
 - built: the Glider ([§](extra-recipes-mod.md#glider))
+- built: Quartz Shards from blasting andesite, diorite, granite, and netherrack ([§](extra-recipes-mod.md#quartz-shard))
 - built: Synthetic Diamond Ore ([§](extra-recipes-mod.md#synthetic-diamond-ore))
 - parked: person-made Glider art and mod icon ([§](extra-recipes-mod.md#open))
 
 ## Bubba's World Tweaks ([spec](world-tweaks/README.md))
 - built: lava bubbles over magma ([§](world-tweaks/lava.md#lava-bubbles))
-- built: lava geysers with black smoke ([§](world-tweaks/lava.md#lava-geysers))
+- built: lava geysers with black smoke, erupting and visible from the air ([§](world-tweaks/lava.md#lava-geysers))
 - built: lift and speed from lava and sulfur geysers ([§](world-tweaks/lava.md#lift-and-boost))
 - built: stone generators: deepslate on bedrock, end stone in the End, crying obsidian on soul sand, blackstone and netherrack from blue ice ([§](world-tweaks/generators.md))
 - built: bubble art redrawn from vanilla lava, soot plume, slow and sparse bubbles ([§](world-tweaks/lava.md#art))
 - built: Parasitic ([§](world-tweaks/parasitic.md))
 - built: deep-sea fortresses ([§](world-tweaks/deepsea-fortresses.md))
-- built: Amethyst Golem: records note blocks, sings them back in amethyst on its jukebox, dances to discs, wind chime when empty; four looks, picked by name tag ([§](world-tweaks/amethyst-golem.md))
+- built: Amethyst Golem: records note blocks, sings them back on its jukebox, whole-song tuning, dances to discs, wind chime when empty, four name-tag variants ([§](world-tweaks/amethyst-golem.md))
 - built: Scuttler Golem (sculk ant): carries a whole barrel underground from a pickup to a drop-off; stations are a placeholder ([§](world-tweaks/scuttler-golem.md))
-- built: Stoker Golem (chiseled polished blackstone): works furnaces, smokers and blast furnaces from nearby chests ([§](world-tweaks/stoker-golem.md))
+- built: Stoker Golem (chiseled polished blackstone): works furnaces, smokers, and blast furnaces from nearby chests ([§](world-tweaks/stoker-golem.md))
 
 ## Repo
 - in progress: the Minecraft 26.4 port, branch `deep_freeze` (worktree `../minecraft-deep_freeze`)
 - designed (low priority, owner): settings for every mod: game rules in a per-mod category, structure datapacks at world creation, optional Mod Menu button ([§](settings.md))
-- built: test world with stations for most features, and a natural world with examples of the rest; gaps listed in [testworld/README.md](testworld/stations.md)
+- built: test world with stations for most features, and a natural world with examples of the rest; gaps listed in [testworld/stations.md](testworld/stations.md)
 - parked: compatibility tests before releases (`BACKLOG.md`, Repo)

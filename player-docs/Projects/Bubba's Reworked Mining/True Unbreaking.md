@@ -21,11 +21,11 @@
 
 | Chest | Chance of a book |
 |---|---|
-| Ancient city | 4 % |
-| End city treasure | 3 % |
-| Bastion treasure | 5 % |
-| Ominous trial vault (rare reward) | 5 % |
-| Noble crypt (with [[Bubba's Reworked Mobs]]) | 20 % |
+| Ancient city | 4% |
+| End city treasure | 3% |
+| Bastion treasure | 5% |
+| Ominous trial vault (rare reward) | 5% |
+| Noble crypt (with [[Bubba's Reworked Mobs]]) | 20% |
 
 ## Usage
 

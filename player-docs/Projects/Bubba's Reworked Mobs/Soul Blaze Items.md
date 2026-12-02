@@ -53,8 +53,7 @@
 > | **Effect** | 5 seconds of [[Soulfire]] |
 > | **Stackable** | Yes (64) |
 
-The **Soul Fire Charge** is a fire charge that throws Soulfire.
-
+- A **Soul Fire Charge** is a soul-fire variant of the fire charge:
 - **Used on a block**, it lights a fire there (or lights a campfire or candle), like a fire charge.
 - **Used in the air**, it is thrown where the player looks, with half a second between throws.
 - **In a dispenser**, it is fired out like a blaze's fireball.
@@ -68,7 +67,7 @@ The **Soul Fire Charge** is a fire charge that throws Soulfire.
 
 ## Textures
 
-- All three have vanilla-style 16x textures, recoloured from the vanilla items to soul-fire blue.
+- All three have vanilla-style 16x textures, recolored from the vanilla items to soul-fire blue.
 - 32x versions are in **Bubba's Mods 32x**.
 
 ## See also

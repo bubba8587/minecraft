@@ -18,7 +18,7 @@ An **enderman** in [[Bubba's Reworked Mobs]] is a caretaker of the overworld.
 
 - Most overworld endermen come from cairn sites, at night.
 - **Ordinary endermen:** a few appear anywhere, as rarely as other monsters. They only pick up and drop blocks at random, like normal endermen. Endermen from spawners are ordinary too.
-- **Growing cairns:** a fresh cairn draws an enderman only now and then and grows by a block or two a night. Once it is clearly rising, more and more come, and the last part goes up quickly.
+- **Growing cairns:** a fresh cairn draws an enderman only occasionally and grows by a block or two a night. Once it is clearly rising, more and more come, and the last part goes up quickly.
 - **Finished cairns** draw the most.
 - **The more endermen are already around a site, the faster more arrive.** Killing them slows this down but never stops it. Tearing a cairn down drops it back to the lower rate until it is rebuilt.
 - Each cairn draws its own endermen, so cairns close together don't hold each other back.
@@ -39,7 +39,7 @@ An **enderman** in [[Bubba's Reworked Mobs]] is a caretaker of the overworld.
 - Trees, flowers and other natural features stay where they are, unless a nearby cairn needs that exact block as an offering.
 - An enderman tends the land around wherever it happens to be: one that ends up on a farm or a path starts putting it back.
 - It only notices what is close by, and not always.
-- Now and then an idle enderman goes off on an errand to fix something farther away, then comes back to its cairn.
+- Occasionally an idle enderman goes off on an errand to fix something farther away, then comes back to its cairn.
 
 ### Building cairns
 

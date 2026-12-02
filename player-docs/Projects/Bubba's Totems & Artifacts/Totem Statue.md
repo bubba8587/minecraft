@@ -11,7 +11,7 @@
 > | **Tool** | Any (pickaxe fastest) |
 > | **Size** | Smaller than a full block |
 
-A **totem statue** is a totem set down in the world: a small, chunky figure of the totem on a dark stone plinth, in the totem's own colours and look.
+A **totem statue** is a totem set down in the world: a small, chunky figure of the totem on a dark stone plinth, in the totem's own colors and look.
 
 - Every totem has one, and each gives a small version of its totem's effect within 5 blocks of it (see below).
 - Some statues glow faintly at night: the Totem of the Beginning's and the Totem of the End's eyes, and the Totem of Fortification's visor.

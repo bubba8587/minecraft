@@ -1,18 +1,19 @@
 # The Glider
 
-*Part of [[Bubba's Extra Recipes]] (in the [[Extra Recipes Companion Mod]] only).*
+*Part of [[Bubba's Extra Recipes]].*
 
 > [!infobox] Glider
 > | | |
 > |---|---|
 > | **Type** | Wearable item (chest slot) |
+> | **Requires** | [[Extra Recipes Companion Mod]] |
 > | **Rarity** | Uncommon |
 > | **Stackable** | No |
 > | **Durability** | 324 |
 > | **Creative tab** | Tools & Utilities, after the elytra |
 > | **Obtained** | Crafting |
 
-The **Glider** is a craftable, weaker relative of the elytra.
+The **Glider** is a craftable, lower-tier alternative to the elytra added by the [[Extra Recipes Companion Mod]].
 
 - Worn in the chest slot, it lets the player glide like an elytra.
 - It turns more slowly and gets less speed from firework rockets.

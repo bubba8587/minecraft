@@ -209,7 +209,7 @@ M = "Reworked Mobs"
 @poster
 def p01_mobs_graveyards(out):
 	cards(out, "REWORKED MOBS", "mossy_stone_bricks", "deepslate_bricks", M, [
-		("New Graveyard structures", dict(photo=S("gyL3"), photo_kw={"crop": (100, 120, 1800, 1076)})),
+		("Graveyard structures", dict(photo=S("gyL3"), photo_kw={"crop": (100, 120, 1800, 1076)})),
 		("woken by sound", dict(photo=S("wake1"), photo_kw={"crop": (380, 250, 1460, 858)})),
 		("You can loot the sleeping undead", dict(photo=S("row5"), photo_kw={"crop": (300, 250, 1400, 869)})),
 		("pick up nearby weapons", dict(photo=S("woke4"), photo_kw={"crop": (500, 200, 1500, 763)})),
@@ -221,7 +221,7 @@ def p02_mobs_world(out):
 	cards(out, "REWORKED MOBS", "mossy_stone_bricks", "deepslate_bricks", M, [
 		("random natural mob spawning", dict(photo=S("skG_195"), photo_kw={"crop": (300, 150, 1700, 937)})),
 		("Ancient Fabricators", dict(photo=S("fbV3"), photo_kw={"crop": (300, 150, 1600, 881), "bright": 1.25})),
-		("Will-o-wisps", dict(photo=S("wispD_0"), photo_kw={"crop": (300, 100, 1400, 719)})),
+		("Will-o'-wisps", dict(photo=S("wispD_0"), photo_kw={"crop": (300, 100, 1400, 719)})),
 		("Frostbites", dict(icons=[block_icon("packed_ice"), block_icon("blue_ice"), block_icon("snow")])),
 	], hero_photo=S("skG_185"), hero_kw={"focus": (0.5, 0.45)})
 
@@ -247,7 +247,7 @@ def totem_icons(*names):
 @poster
 def p04_totems(out):
 	cards(out, "TOTEMS & ARTIFACTS", "gold_block", "polished_blackstone_bricks", T, [
-		("New Totems", dict(photo=S("totT3"))),
+		("Find new Totems", dict(photo=S("totT3"))),
 		("Grave Talisman", totem_icons("grave_talisman")),
 		("Totem of Warding", totem_icons("totem_of_warding")),
 		("Totem of Keeping", totem_icons("totem_of_keeping")),
@@ -303,9 +303,9 @@ def p06_gems(out):
 def p07_gems_more(out):
 	cards(out, "INFUSED GEMS", "amethyst_block", "deepslate_tiles", G, [
 		("secondary or tertiary", dict(image=tooltip_crop(SHOTS / "gear_slot0.png", 2))),
-		("rare items, not potions", dict(icons=[I("golden_apple"), I("gem_absorption")])),
+		("rare items instead of potions", dict(icons=[I("golden_apple"), I("gem_absorption")])),
 		("can only be found", dict(icons=[I("gem_haste"), I("gem_luck"), I("gem_resistance")])),
-		("Place a Gem in a Beacon", dict(image=Image.open(S("bgui3")).convert("RGBA").crop((520, 104, 1400, 500)))),
+		("Place a gem in a Beacon", dict(image=Image.open(S("bgui3")).convert("RGBA").crop((520, 104, 1400, 500)))),
 		("Freezing", dict(icons=[I("infused_gem")])),
 	], hero_photo=S("gbA"), hero_h=300, scale=8, tint=(70, 30, 110), hero_kw={"focus": (0.5, 0.75)})
 
@@ -313,7 +313,7 @@ def p07_gems_more(out):
 @poster
 def p08_beacons(out):
 	cards(out, "REWORKED BEACONS", "diamond_block", "deepslate_tiles", "Reworked Beacons", [
-		("un-consumed set of gems", dict(icons=[I("amethyst_shard"), I("quartz"), I("ender_pearl"), I("diamond"),
+		("reusable items", dict(icons=[I("amethyst_shard"), I("quartz"), I("ender_pearl"), I("diamond"),
 			I("prismarine_shard"), I("nether_star")])),
 		("apply equally", dict(photo=S("bcE"))),
 		("Paired Beacons", dict(photo=S("pcF"))),
@@ -324,7 +324,7 @@ def p08_beacons(out):
 @poster
 def p09_mining(out):
 	cards(out, "REWORKED MINING", "deepslate", "deepslate_tiles", "Reworked Mining", [
-		("Overhauled tool progression", dict(icons=[I("wooden_pickaxe"), I("stone_pickaxe"), I("diamond_pickaxe")])),
+		("Fists, wooden, and stone pickaxes", dict(icons=[I("wooden_pickaxe"), I("stone_pickaxe"), I("diamond_pickaxe")])),
 		("nuggets", dict(icons=[I("iron_nugget"), I("gold_nugget"), I("emerald"), I("diamond")])),
 		("True Unbreaking", dict(icons=[I("true_unbreaking_book")])),
 		("Quartz tools", dict(photo=S("qtzC0"), photo_kw={"focus": (0.5, 0.6)})),
@@ -352,7 +352,7 @@ def p10_world_tweaks(out):
 @poster
 def p11_extra_recipes(out):
 	cards(out, "EXTRA RECIPES", "oak_planks", "spruce_planks", "Extra Recipes", [
-		("vanilla-esque", dict(icons=[block_icon("crafting_table_front"), block_icon("blast_furnace_front"), block_icon("smoker_front")])),
+		("vanilla-style", dict(icons=[block_icon("crafting_table_front"), block_icon("blast_furnace_front"), block_icon("smoker_front")])),
 		("Renewable blocks", dict(icons=[block_icon("sand"), block_icon("red_sand"), block_icon("clay")])),
 		("Tools, equipment", dict(icons=[I("trident"), I("leather"), I("glider")])),
 		("Materials", dict(icons=[I("quartz"), I("iron_nugget"), I("glowstone_dust"), I("synthetic_diamond_ore")])),

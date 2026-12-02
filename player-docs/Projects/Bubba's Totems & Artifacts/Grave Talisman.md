@@ -19,7 +19,7 @@ The **Grave Talisman** is a small stone talisman whose gem glows when undead are
 ## Obtaining
 
 - Found, not crafted.
-- With [[Bubba's Reworked Mobs]] installed: in the chest of a [[Crypt Yards|crypt yard's]] family vault about 15 % of the time, and in a noble crypt's chest about 25 % of the time.
+- With [[Bubba's Reworked Mobs]] installed: in the chest of a [[Crypt Yards|crypt yard's]] family vault about 15% of the time, and in a noble crypt's chest about 25% of the time.
 - Sometimes in [[Relic Vaults|relic vault]] chests.
 - In the creative inventory, under the **Bubba's Totems & Artifacts** tab.
 

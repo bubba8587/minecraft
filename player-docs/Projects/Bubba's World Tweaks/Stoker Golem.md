@@ -1,7 +1,3 @@
----
-type: mob
-mod: "Bubba's World Tweaks"
----
 # Stoker Golem
 
 *Part of [[Bubba's World Tweaks]].*
@@ -33,7 +29,7 @@ A **Stoker Golem** is a walking blackstone furnace that keeps the furnaces, smok
 
 - It works every furnace, smoker and blast furnace within 32 blocks of it (8 up and down), using the chests near it: chests, trapped chests and copper chests (not barrels).
 - **Cooking:** everything cookable in those chests gets cooked.
-  - Food goes to a smoker and ores and armour to a blast furnace when one is free, otherwise to a plain furnace.
+  - Food goes to a smoker and ores and armor to a blast furnace when one is free, otherwise to a plain furnace.
   - Cooked items that can be cooked again are cooked again (cobblestone, then stone, then smooth stone). An item whose cooking leads back to itself is left alone.
   - Different items take turns, so a big stack of one thing doesn't hold up the rest.
 - **Fuel:** anything in the chests that can't be cooked but burns (coal, charcoal, blaze rods, lava buckets, planks, sticks...).

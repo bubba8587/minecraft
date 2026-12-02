@@ -1,7 +1,3 @@
----
-type: mob
-mod: "Bubba's World Tweaks"
----
 # Scuttler Golem
 
 *Part of [[Bubba's World Tweaks]].*
@@ -17,7 +13,7 @@ mod: "Bubba's World Tweaks"
 > | **Spawn egg** | Yes |
 > | **Drops** | The barrel it carries, with its contents |
 
-A **Scuttler Golem** is a small sculk ant that carries a whole barrel, with everything in it, from a pickup to a drop-off, travelling underground however far apart they are.
+A **Scuttler Golem** is a small sculk ant that carries a whole barrel, with everything in it, from a pickup to a drop-off, traveling underground however far apart they are.
 
 - It holds the barrel on its back with bone ribs that stand straight up against it (and splay outward when it has no barrel), scuttles on six stubby legs and has a big ant abdomen.
 - Its eyes, feeler tips and pores glow in the dark.
@@ -67,7 +63,7 @@ A **Scuttler Golem** is a small sculk ant that carries a whole barrel, with ever
 - If the patch by the drop-off is covered when it is due, it stays underground until the patch is clear.
 - If the drop-off is still occupied by the last barrel, or its sculk is gone, it waits beside it tapping a leg and sets the barrel down as soon as the spot is clear.
 - If the drop-off is still blocked after about 20 seconds, it brings the barrel back and sets it on the pickup again.
-- If it can't set the barrel back on the pickup either (the spot is taken or the pickup's sculk is gone), it waits about 20 seconds more, then sets the barrel down on a free spot beside itself, with everything still inside. It never holds on to a barrel for good.
+- If it can't set the barrel back on the pickup either (the spot is taken or the pickup's sculk is gone), it waits about 20 seconds more, then sets the barrel down on a free spot beside itself, with everything still inside. It never holds on to a barrel permanently.
 - If it can't walk to a station it needs, it treats it as blocked: it brings the barrel back, or sets it down beside itself.
 - **Hit:** it stops, looks at whoever hit it, and runs off for about 3 seconds, then carries on with its trip. Halfway into the ground or climbing out, it finishes first.
 - **On a lead or in a boat:** it stops and holds on to its barrel; let go, it carries on. Pulled on a lead while digging in, it climbs back out.

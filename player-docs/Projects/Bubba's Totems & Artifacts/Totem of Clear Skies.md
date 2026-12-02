@@ -16,7 +16,7 @@ The **Totem of Clear Skies** is an artifact that keeps the weather off.
 
 - Cannot be crafted.
 - Found in igloo chests, desert village houses, shipwreck supply chests and [[Relic Vaults|relic vault]] chests.
-- Trial chamber vaults: 0.7 % chance each time a player opens a normal vault, 1.4 % for an ominous vault.
+- Trial chamber vaults: 0.7% chance each time a player opens a normal vault, 1.4% for an ominous vault.
 - A [[Relic Vaults|relic vault's]] pedestal may hold a Totem of Clear Skies [[Totem Statue|statue]]; breaking the statue gives the totem.
 
 ## Usage

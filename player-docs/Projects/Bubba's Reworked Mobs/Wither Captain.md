@@ -70,8 +70,7 @@ Limits:
 > | **Enchantment** | [[Soulguard]] (always) |
 > | **Obtained** | Wither Captain drop (1 in 4) |
 
-The **Captain's Helm** is a polished blackstone helmet with two curved horns.
-
+- The **Captain's Helm** is a polished blackstone helmet with two curved horns.
 - It protects like a netherite helmet, including its knockback resistance.
 - It survives lava as an item and is repaired with netherite ingots.
 - Every Captain's Helm comes enchanted with **[[Soulguard]]**, shown in its tooltip, so it has the enchanted shimmer.
@@ -80,14 +79,12 @@ The **Captain's Helm** is a polished blackstone helmet with two curved horns.
   - Soulfire charges do not set them alight (the hit still hurts);
   - totems work against Soulfire deaths.
 - Ordinary fire and lava still burn.
-- The horns show whenever it is worn, by players, armor stands and mobs.
+- The horns show whenever it is worn, by players, armor stands, and mobs.
 
 ## Nether Star Shard
 
-The **Nether Star Shard** is a broken-off arm of a nether star, dropped by Wither Captains.
-
-- Four shards craft one nether star, a second, slower source of stars besides the Wither.
-- It survives fire and lava as an item.
+- Dropped by Wither Captains; four shards craft one nether star as an alternative, slower source of stars besides the Wither.
+- Survives fire and lava as an item.
 
 ### Crafting
 

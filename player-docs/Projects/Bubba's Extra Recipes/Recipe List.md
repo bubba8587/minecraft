@@ -53,13 +53,13 @@ The **recipe list** covers every crafting, blasting and smoking recipe added by 
 
 | Name | Ingredient | Result | Time | Experience |
 |---|---|---|---|---|
-| Sand | Gravel or glass | Sand | 10 s | 0 |
-| Gravel | Cobblestone | Gravel | 10 s | 0 |
-| Iron Nugget | Stone | Iron nugget | 25 s | 0.1 |
-| Calcite | Bone block | Calcite | 10 s | 0.1 |
-| Tuff | Cobbled deepslate | Tuff | 10 s | 0.1 |
-| Smooth Basalt | Basalt | Smooth basalt | 10 s | 0.1 |
-| [[Synthetic Diamond Ore]] | Block of coal | Deepslate diamond ore, named "Synthetic Diamond Ore" | 200 s | 5 |
+| Sand | Gravel or glass | Sand | 10s | 0 |
+| Gravel | Cobblestone | Gravel | 10s | 0 |
+| Iron Nugget | Stone | Iron nugget | 25s | 0.1 |
+| Calcite | Bone block | Calcite | 10s | 0.1 |
+| Tuff | Cobbled deepslate | Tuff | 10s | 0.1 |
+| Smooth Basalt | Basalt | Smooth basalt | 10s | 0.1 |
+| [[Synthetic Diamond Ore]] | Block of coal | Deepslate diamond ore, named "Synthetic Diamond Ore" | 200s | 5 |
 
 - Quartz from andesite, diorite, granite or netherrack is only in the [[Extra Recipes Companion Mod]], as Quartz Shards: andesite gives 2, diorite 4, granite 8, netherrack 1, and four make one nether quartz.
 - Cobbled deepslate smelts into deepslate in a normal furnace; only the blast furnace makes tuff.
@@ -72,8 +72,8 @@ The **recipe list** covers every crafting, blasting and smoking recipe added by 
 
 | Name | Ingredient | Result | Time | Experience |
 |---|---|---|---|---|
-| Organic Glowstone Dust | Glow berries, glow lichen or a glow ink sac | Glowstone dust, named "Organic Glowstone Dust" | 10 s | 0.1 |
-| Cured leather | Rotten flesh | Leather, with the lore "Cured zombie flesh. Gross..." | 15 s | 0.1 |
+| Organic Glowstone Dust | Glow berries, glow lichen or a glow ink sac | Glowstone dust, named "Organic Glowstone Dust" | 10s | 0.1 |
+| Cured Leather | Rotten flesh | Leather, with the lore "Cured zombie flesh. Gross..." | 15s | 0.1 |
 
 ## See also
 

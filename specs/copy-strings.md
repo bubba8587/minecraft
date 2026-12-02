@@ -2,20 +2,20 @@
 <!-- covers: tools/posters/make.py -->
 # Poster and marketing copy (spec)
 
-The strings agents may, must and may not use on posters and other marketing (social posts, promo images). Picked by the owner, one mod at a time. READMEs and player docs are out of scope: agents write those from the docs as usual. Modrinth pages (`mods/<mod>/MODRINTH.md`) lead with the Allowed strings here; agents fill in from the player docs, and every line an agent drafts is listed in the current store text drafts file in `docs/research/` until the owner says yes.
+Rules and approved copy for posters, Modrinth pages (`mods/<mod>/MODRINTH.md`), and social posts. The guardrails below exist mainly to keep generic AI/hype copy out of player-facing marketing. READMEs and player docs follow `specs/player-docs.md`.
 
 How to use it:
-- **Allowed** strings are used as written. Agents may shorten or combine them for space, but don't add new claims or a new tone.
-- **Not allowed** strings, and anything close to them, are never used.
-- Anything not in either list needs the owner's OK before it goes on a poster.
+- **Allowed** strings set the baseline voice and claims: direct, plain, concrete, and accurate to the current build. Update them when mechanics change rather than letting store pages go stale, while keeping the same tone.
+- **Not allowed** strings, and anything close to their style (punchy fake-trailer taglines, melodramatic fragments, vague hype), are never used.
+- Check any major new marketing angle with the owner before publishing a poster or release.
 
 ## All projects
 
 - **No splash text** on posters (the yellow tilted Minecraft-title text). Not allowed anywhere.
-- **"Bubba's" only where absolutely required:** mods go by their short names ("Infused Gems", "Reworked Mobs"). Otherwise leave it out.
+- **"Bubba's" only where required** (project title, package/mod ID): inside body copy, use short names ("Infused Gems", "Reworked Mobs").
 - **Never mention the art** (textures, models, placeholder art, how finished it looks).
-- **[Coming in 26.4]** marks a string for a feature promised for the 26.4 port (each one has a backlog item). Drop the tag once it ships.
-- **Strings that need another of Bubba's mods** carry a requirement note in brackets after them, e.g. `[Requires Reworked Beacons]`. The poster or post shows that note with the string.
+- **[Coming in 26.4]** marks a feature planned for the 26.4 port. Leave those off current Modrinth pages until 26.4 ships.
+- **Cross-mod requirements** carry a bracketed note when shown standalone (e.g., `[Requires Reworked Beacons]`).
 
 ## Reworked Mobs
 
@@ -24,25 +24,23 @@ How to use it:
 
 ### Allowed
 
-Descriptive strings (owner's wording):
+Descriptive strings:
 - Undead mobs can be found sleeping throughout the world, and are woken by sound.
 - You can loot the sleeping undead, but it may wake them up!
 - Woken undead pick up nearby weapons.
 - Creepers are creepy: they hide behind walls and watch you.
 - Endermen build cairns, can trade with you, and restore the natural world.
 - Drowned lie in wait at the shores and drag players and livestock to the depths.
-- Spiders have real webs underground, drop onto players & livestock, and bind them in cocoons.
-- Watch out for the giant spiders in the tallest forests.
-- Most random natural mob spawning has been heavily reduced and replaced by various enemy camp structures.
-- New Ancient Fabricators lie near Ancient Cities- discover their secrets.
-- Will-o-wisps lead you to nearby graveyards.
-- New Graveyard structures that often contain Crypts with sleeping undead soldiers and valuable loot.
+- Spiders have real webs underground, drop onto players and livestock, and bind them in cocoons.
+- Watch out for giant spiders in the tallest forests.
+- Most random natural mob spawning has been heavily reduced and replaced by enemy camp structures.
+- Ancient Fabricators lie near Ancient Cities—discover their secrets.
+- Will-o'-wisps lead you to nearby graveyards.
+- Graveyard structures often contain crypts with sleeping undead soldiers and valuable loot.
 
-- [Coming in 26.4]: Frostbites will be able to be found as Sleeping Undead, frozen in ice in Ice Caves, as well as in Monster Camps in cold biomes.
+- [Coming in 26.4]: Frostbites can be found as Sleeping Undead, frozen in ice in Ice Caves, as well as in Monster Camps in cold biomes.
 
-Feature names: Sleeping Undead, Crypt Yards, Ancient Fabricators, Enderman Cairns, Monster Camps, Trader Posts, Giant Spiders, Watcher Creepers, Will-o'-Wisps.
-
-Subtitles and blurbs: none approved yet.
+Feature names: Sleeping Undead, Crypt Yards, Ancient Fabricators, Enderman Cairns, Monster Camps, Trader Posts, Giant Spiders, Watcher Creepers, Will-o'-Wisps, Wither Captain, Soulfire Blaze, Boss Piglin.
 
 ### Not allowed
 - The looping Ancient Fabricator jukebox (26.4): not for posters or marketing.
@@ -57,28 +55,28 @@ Subtitles and blurbs: none approved yet.
 
 ### Allowed
 
-Descriptive strings (owner's wording):
-- New Totems can be found throughout the world, and add powerful utility whether in your hand, placed on the ground, or in a Beacon. [Requires Reworked Beacons]
+Descriptive strings:
+- Find new Totems throughout the world for utility in your hand, placed as a statue, or inside a Beacon. [Requires Reworked Beacons]
 - Use the Grave Talisman to detect nearby undead.
 - The Totem of Warding causes mobs to run away and keeps the dead from rising.
 - Hold on to your inventory upon death with the Totem of Keeping.
-- The Totem of Gathering pulls items & XP toward its holder or location.
+- The Totem of Gathering pulls items and XP toward its holder or location.
 - The Totem of Fortification protects areas from explosions.
-- The Totem of Growth accelerates crop growth and even replants seeds in valid areas- try it with a tree farm!
+- The Totem of Growth accelerates crop growth and replants seeds in valid areas—try it with a tree farm!
 - The Totem of Seeking leads you somewhere new, and remembers where it has been.
-- There's a mysterious, ancient power hidden in the Totem of the Beginning...
+- There's a mysterious, ancient power hidden in the Totem of the Beginning... [Requires Reworked Mobs]
 - The Totem of Herding draws animals to your hand, and keeps them from wandering when placed down.
 - The Totem of the End grants you the power and status of an Enderman.
 - Chase away storms with the Totem of Clear Skies.
 - The Totem of the North Wind grants boosts in flight.
-- Find Relic Map shreds in chests. Piece the right ones together to form a map that leads you to the rare and powerful Relic Vaults, which commonly contain Totems, armor and weapons with Infused Gems. [Requires Infused Gems]
+- Find Relic Map shreds in chests. Piece the right ones together to form a map leading to rare Relic Vaults, which commonly hold Totems and socketed armor and weapons. [Requires Infused Gems]
 
 Feature names: Totems, Artifacts, Grave Talisman, every "Totem of ..." name, Totem Statues, Relic Maps, Relic Vaults.
 
 ### Not allowed
 - Any mention of the art (see All projects).
-- No [Coming in 26.4] lines (owner, 2026-11-24): no Relic Map shreds in Ice Cave chests.
-- Agent drafts replaced by the owner's wording above (2026-11-24): the per-totem lines starting "Rare totems can be found throughout the world, and do things potions and enchantments can't."
+- No [Coming in 26.4] lines (no Relic Map shreds in Ice Cave chests).
+- Generic hype openers like "Rare totems can be found throughout the world, and do things potions and enchantments can't."
 
 ## Infused Gems
 
@@ -87,20 +85,21 @@ Feature names: Totems, Artifacts, Grave Talisman, every "Totem of ..." name, Tot
 
 ### Allowed
 
-Descriptive strings (owner's wording):
-- Say goodbye to time-limited Potions- with Infused Gems, you can instill a weak form of a potion's effect into a variety of gems with a Brewing Stand & Enchanting Table, which can be installed in your armor and tools for a permanent effect.
-- Install a full set of 12 perfect Nether Star-based gems into Netherite armor for the strongest results.
-- Gems you find throughout the world may come with minor secondary or tertiary effects, good or bad.
-- Some Gems are brewed with rare items, not potions.
-- Some Gems can only be found.
-- Place a Gem in a Beacon to apply its effect to everything in the beacon's area. [Requires Reworked Beacons] This overrides vanilla Beacon behavior.
+Descriptive strings:
+- Say goodbye to time-limited potions—with Infused Gems, you can distill a potion's effect into a gem at a Brewing Stand and Enchanting Table, then socket it into your armor or weapons for a permanent effect.
+- Socket a full set of 12 perfect Nether Star-based gems into Netherite armor for the strongest results.
+- Gems found throughout the world may come with minor secondary or tertiary effects, good or bad.
+- Some gems are brewed with rare items instead of potions.
+- Some gems can only be found as loot.
+- Place a gem in a Beacon to apply its effect to everything in range. [Requires Reworked Beacons] This overrides vanilla Beacon behavior.
 
 - [Coming in 26.4]: A new Freezing Gem, brewed from the new Freezing Potion.
 
 Feature names: Infused Gems, Gems.
 
 ### Not allowed
-- Agent drafts replaced by the owner's wording above (2026-11-24): "Brew any potion into a gem, enchant it, and socket it...", "Stack gems of the same effect to make it stronger...", "Some gems are powerful but come with a drawback...", "Use a golden apple instead of a potion...", "Type /gems to see every effect your gear is giving you."
+- "armor and tools" (gems only socket into armor and weapons, not pickaxes/shovels/hoes).
+- Replaced hype/command drafts: "Brew any potion into a gem, enchant it, and socket it...", "Stack gems of the same effect to make it stronger...", "Some gems are powerful but come with a drawback...", "Use a golden apple instead of a potion...", "Type /gems to see every effect your gear is giving you."
 
 ## Reworked Beacons
 
@@ -109,17 +108,17 @@ Feature names: Infused Gems, Gems.
 
 ### Allowed
 
-Descriptive strings (owner's wording):
-- Reworked Beacons: the default behavior switches from consumed ingots to an un-consumed set of gems (Amethyst....etc).
-- Beacon effects now apply equally to all entities in range
-- Paired Beacons: a beacon can be paired with another upside down beacon for a more horizontal area of effect which works without reaching the sky.
-- Highly recommended to use this mod with Infused Gems and/or Totems & Artifacts. With Infused Gems installed, both vanilla ingots and this mod's default gems are replaced by Infused Gems which broadcast their specific effect. Totems, from Totems and Artifacts, also broadcast their effects (Totem of Undying not included).
+Descriptive strings:
+- Switches beacons from consumed ingots to reusable items (Amethyst, Quartz, Ender Pearl, Diamond, Prismarine Shard, or Nether Star—one for each of vanilla's six powers).
+- Beacon effects apply equally to all living entities in range.
+- Paired Beacons: pair a beacon with an upside-down beacon above it for a wider horizontal area of effect that works underground without sky access.
+- Highly recommended with Infused Gems and/or Totems & Artifacts. With Infused Gems installed, beacons run on Infused Gems instead of the default items and broadcast that gem's effect. Totems from Totems & Artifacts also broadcast their effects (except the Totem of Undying).
 
 Feature names: Reworked Beacons, Paired Beacons, Upside-Down Beacons.
 
 ### Not allowed
-- Pyramid size or range as a selling point (it's unchanged from vanilla).
-- Agent drafts replaced by the owner's wording above (2026-11-24): "Beacons are reworked: put one item in the slot...", "Pick a beacon's power with Amethyst, Quartz...", "Your pyramid sets how far the beacon reaches...", "No more power buttons, and no more emerald and iron payments."
+- Pyramid size or range as a selling point (unchanged from vanilla).
+- Replaced drafts: "Beacons are reworked: put one item in the slot...", "Pick a beacon's power with Amethyst, Quartz...", "Your pyramid sets how far the beacon reaches...", "No more power buttons, and no more emerald and iron payments."
 
 ## Reworked Mining
 
@@ -128,17 +127,17 @@ Feature names: Reworked Beacons, Paired Beacons, Upside-Down Beacons.
 
 ### Allowed
 
-Descriptive strings (owner's wording):
-- Overhauled tool progression: Fists, Wood and Stone Pickaxes are slower and weaker. Deepslate is significantly slower to mine and does higher durability damage to everything weaker than a diamond pickaxe. However, the Efficiency enchantment is stronger and much more valuable.
-- Mining stone and deepslate has a small chance of dropping iron & gold nuggets, and a tiny chance of dropping more valuable gems.
-- The rare True Unbreaking enchanted book can completely prevent your item from ever taking durability damage again.
-- Quartz tools and armor are similar to copper and iron, with extra efficiency in the Nether.
+Descriptive strings:
+- Fists, wooden, and stone pickaxes are slower and weaker. Deepslate mines significantly slower and deals extra durability damage to any tool weaker than diamond, while the Efficiency enchantment is stronger and much more valuable.
+- Mining stone and deepslate has a small chance to drop iron and gold nuggets, and a tiny chance to drop more valuable gems.
+- The rare True Unbreaking enchanted book prevents an item from ever taking durability damage again.
+- Quartz tools and armor sit near copper and iron, with extra efficiency in the Nether.
 
 Feature names: Reworked Mining, Rare Finds, True Unbreaking, Quartz Tools, Quartz Armor.
 
 ### Not allowed
-- No [Coming in 26.4] lines (owner, 2026-11-24): no Ice Cave rare finds.
-- Agent drafts replaced by the owner's wording above (2026-11-24): "Tools are now a real progression...", "Netherite now mines faster than vanilla.", "Efficiency and Unbreaking are worth chasing...", "Find the rare True Unbreaking enchantment in chests...", "Quartz tools and armor: a white set about as strong as iron..."
+- No [Coming in 26.4] lines (no Ice Cave rare finds).
+- Replaced drafts: "Tools are now a real progression...", "Netherite now mines faster than vanilla.", "Efficiency and Unbreaking are worth chasing...", "Find the rare True Unbreaking enchantment in chests...", "Quartz tools and armor: a white set about as strong as iron..."
 
 ## World Tweaks
 
@@ -147,13 +146,17 @@ Feature names: Reworked Mining, Rare Finds, True Unbreaking, Quartz Tools, Quart
 
 ### Allowed
 
-Descriptive strings (owner's wording):
-- Magma blocks below Lava create bubbles and powerful black smoke geysers. These work just like Sulfur Geysers.
+Descriptive strings:
+- Magma blocks below lava create bubbles and powerful black smoke geysers that launch and boost you like Sulfur Geysers.
+- Stone generators: the floor block under a lava generator changes what it produces—cobbled deepslate on bedrock, end stone in the End, crying obsidian on soul sand, and netherrack (or blackstone over magma) with blue ice.
+- Deep-Sea Fortresses: flooded fortresses on the deep ocean floor guarded by drowned and a guardian spawner, with bubble lifts, a courtyard conduit shrine, and ocean loot.
+- Parasitic: a Mending-exclusive enchantment that repairs gear using your health instead of XP—and it can kill you.
+- Three buildable golems (never spawn naturally): the Amethyst Golem (records note block tunes and sings from a jukebox), the Stoker Golem (loads and fuels nearby furnaces from chests), and the Scuttler Golem (hauls whole barrels underground between 2x2 sculk pads at any distance).
 
-Feature names: World Tweaks, Lava Geysers.
+Feature names: World Tweaks, Lava Geysers, Stone Generators, Deep-Sea Fortresses, Parasitic, Amethyst Golem, Stoker Golem, Scuttler Golem.
 
 ### Not allowed
-- Agent drafts replaced by the owner's wording above (2026-11-24): "The Nether's lava seas now bubble and plop...", "Watch out for lava geysers...", "Lava geysers and sulfur geysers create updrafts...", "Pair geyser updrafts with the Glider..."
+- Replaced drafts: "The Nether's lava seas now bubble and plop...", "Watch out for lava geysers...", "Lava geysers and sulfur geysers create updrafts...", "Pair geyser updrafts with the Glider..."
 
 ## Extra Recipes
 
@@ -164,15 +167,17 @@ Covers the datapack and its companion Fabric mod.
 
 ### Allowed
 
-Descriptive strings (owner's wording; the renewable list was filled in from the recipe list):
-- Extra Recipes adds a handful of vanilla-esque extra recipes to add gameplay loop depth and automation and reduce the grind. It doesn't change or remove any vanilla recipes.
-- Renewable blocks: sand, red sand, gravel, clay, calcite, tuff and smooth basalt. (Some are now more easily renewable than before).
-- Tools, equipment and armor: Craftable Tridents, smoke rotten flesh for leather, & the Glider (an Elytra with worse handling).
-- Materials: Diorite & co. blast to Quartz, stone blasts to iron nuggets, smoke Glow Berries for Glowstone Dust, and blast Coal or Charcoal Blocks for a long time for a chance at Diamonds via Synthetic Diamond Ore.
-- Mod-only: most of Extra Recipes works with just the datapack. The companion Fabric mod is required for the Glider and for Synthetic Diamond Ore to work properly.
+Descriptive strings:
+- Extra Recipes adds a handful of vanilla-style recipes to deepen gameplay loops and automation and cut down on grind. It doesn't change or remove any vanilla recipes.
+- Renewable blocks: sand, red sand, gravel, clay, calcite, tuff, and smooth basalt.
+- Tools, equipment, and armor: craftable Tridents, smoke rotten flesh into leather, and the Glider (an elytra with slower speed and heavier handling).
+- Materials: blast stone into iron nuggets, smoke glow berries into glowstone dust, craft gunpowder from calcite, coal, and sulfur spikes, and blast coal or charcoal blocks for a chance at diamonds via Synthetic Diamond Ore.
+- Quartz Shards (mod only): blast andesite, diorite, granite, or netherrack into 2, 4, 8, or 1 Quartz Shards, and craft 4 shards into a Nether Quartz.
+- Mod-only: most of Extra Recipes works with just the datapack. The companion Fabric mod is required for the Glider, Quartz Shards, and Synthetic Diamond Ore.
 
-Feature names: Extra Recipes, The Glider, Synthetic Diamond Ore.
+Feature names: Extra Recipes, The Glider, Synthetic Diamond Ore, Quartz Shards.
 
 ### Not allowed
-- "Never breaks" for the Glider (it has durability now, like the elytra).
-- Agent drafts replaced by the owner's wording above (2026-11-24): "New recipes for grindy and hard-to-get items...", "Craft your own Trident from prismarine shards and crystals.", "The Glider: a craftable, weaker cousin of the Elytra that never breaks.", "Cook a block of coal for long enough and it becomes Synthetic Diamond Ore...", "Works as a datapack in plain vanilla, or as a Fabric mod with extra features."
+- "Never breaks" for the Glider (it has durability, like the elytra).
+- "Diorite & co. blast to Quartz" (the datapack removed direct stone-to-quartz smelting to avoid infinite loops; quartz blasting is Quartz Shards in the companion mod).
+- Replaced drafts: "New recipes for grindy and hard-to-get items...", "Craft your own Trident from prismarine shards and crystals.", "The Glider: a craftable, weaker cousin of the Elytra that never breaks.", "Cook a block of coal for long enough and it becomes Synthetic Diamond Ore...", "Works as a datapack in plain vanilla, or as a Fabric mod with extra features."

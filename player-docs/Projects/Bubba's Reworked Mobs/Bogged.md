@@ -18,7 +18,7 @@ The **bogged** in [[Bubba's Reworked Mobs]] is a swamp lurker, like the [[Drowne
 - When it notices a player within about 32 blocks, it slips into a hiding spot nearby: shallow water, or mud beside reeds and tall grass.
 - In water two blocks deep it is fully under.
 - In its spot it crouches still and does not shoot.
-- While nobody is looking at it, it moves to a new spot now and then, and it follows a player who walks off.
+- While nobody is looking at it, it moves to a new spot occasionally, and it follows a player who walks off.
 - A sneaking player is noticed only from closer, and an invisible one only from right next to it. Players in Creative or Spectator mode are ignored.
 - If it cannot get to a hiding spot, it gives up on that spot after a few seconds and looks for another.
 

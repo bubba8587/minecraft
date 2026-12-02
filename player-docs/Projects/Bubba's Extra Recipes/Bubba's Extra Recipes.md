@@ -18,28 +18,28 @@ modrinth:
 
 **Bubba's Extra Recipes** is a datapack that adds a handful of recipes for awkward or grindy items, with an optional Fabric mod that adds features of its own.
 
-- Renewable sand, red sand, clay, calcite, tuff, smooth basalt and glowstone dust.
-- Gunpowder from calcite, charcoal and sulfur spikes, no creepers needed.
-- A way to make tridents.
-- Uses for rotten flesh and spare charcoal.
-- The optional mod adds the Glider, Quartz Shards (quartz from stone) and Synthetic Diamond Ore.
+- Renewable sand, red sand, gravel, clay, calcite, tuff, smooth basalt, and glowstone dust.
+- Gunpowder from calcite, coal or charcoal, and sulfur spikes, no creepers needed.
+- Craftable tridents.
+- Uses for rotten flesh and spare coal or charcoal.
+- The optional mod adds the Glider, Quartz Shards (quartz from stone and netherrack), and Synthetic Diamond Ore.
 
 ## Recipes
 
 *Main article: [[Recipe List]]*
 
-- Recipes for the crafting table, blast furnace and smoker.
-- No vanilla recipe is replaced; the saddle uses vanilla's recipe.
-- Recipes appear in the recipe book once the player has picked up one of their ingredients.
+- Recipes for the crafting table, blast furnace, and smoker.
+- No vanilla recipes are changed or removed.
+- Recipes unlock in the recipe book once the player picks up one of their ingredients.
 
 ## Companion mod
 
 *Main article: [[Extra Recipes Companion Mod]]*
 
-- Contains the datapack and its resource pack in a single file.
-- **[[The Glider]]**: a craftable, weaker relative of the elytra.
-- **Quartz Shards**: quartz from andesite, diorite and granite, via a blast furnace.
-- **[[Synthetic Diamond Ore]]**: diamond ore made in a blast furnace, which rarely drops a diamond when mined.
+- Bundles the datapack and its resource pack into a single file.
+- **[[The Glider]]**: craftable, slower, and harder to steer than an elytra.
+- **Quartz Shards**: nether quartz from blasting andesite, diorite, granite, or netherrack.
+- **[[Synthetic Diamond Ore]]**: diamond ore made in a blast furnace that has a small chance to drop a diamond when mined.
 
 ## Installation
 

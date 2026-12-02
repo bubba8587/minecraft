@@ -2,7 +2,7 @@
 
 *Part of [[Bubba's Reworked Mobs]].*
 
-**Noble finery** is the gemmed burial gear worn by some of the armoured dead in **noble crypts** ([[Crypt Yards]]) when [[Bubba's Infused Gems]] is installed.
+**Noble finery** is the gemmed burial gear worn by some of the armored dead in **noble crypts** ([[Crypt Yards]]) when [[Bubba's Infused Gems]] is installed.
 
 ## Behavior
 

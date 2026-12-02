@@ -60,7 +60,7 @@
 ### Tooltip
 
 - A finished Gem is named just *Gem*.
-- Its tooltip lists three levels in grey, then its effects:
+- Its tooltip lists three levels in gray, then its effects:
 
 | Line | Meaning |
 |---|---|

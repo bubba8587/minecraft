@@ -30,9 +30,9 @@
 ## Answers
 
 - What the player gives doesn't matter: the answer is random.
-- **Good (about 4 in 10):** ender pearls, chorus fruit, emeralds, bottles o' enchanting, end rods, popped chorus fruit, and now and then an enchanted book, a diamond, a golden apple, a name tag, a disc fragment, a nautilus shell, a shulker shell or an echo shard.
+- **Good (about 4 in 10):** ender pearls, chorus fruit, emeralds, bottles o' enchanting, end rods, popped chorus fruit, and occasionally an enchanted book, a diamond, a golden apple, a name tag, a disc fragment, a nautilus shell, a shulker shell or an echo shard.
 - **Rare (about 1 trade in 18):** a sniffer egg, or one of the rarest music discs: Pigstep, Otherside, Relic, Creator, Creator (Music Box) or Precipice.
-- **Weird (the rest):** a poppy, dirt, end stone, a poisonous potato, a carved pumpkin, string, rotten flesh and other oddments, now and then TNT or a cake.
+- **Weird (the rest):** a poppy, dirt, end stone, a poisonous potato, a carved pumpkin, string, rotten flesh and other oddments, occasionally TNT or a cake.
 - It is a way to get rid of junk, and maybe get something better back.
 
 ## See also

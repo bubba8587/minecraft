@@ -39,10 +39,10 @@ Where monsters arrive:
 Stopping and using it:
 
 - Monsters can be killed on the teleporter before they are sent.
-- Powering the lodestone at the centre of the teleporter with redstone stops it. Monsters then pile up limp on the deck, up to twelve.
+- Powering the lodestone at the center of the teleporter with redstone stops it. Monsters then pile up limp on the deck, up to twelve.
 - A player who steps on the teleporter is sent up to the surface too, at any time of day.
 - A [[Totem of Warding]] warding the Fabricator (for example in its own beacon) stops the roof dropping monsters. The teleporter keeps working, and limp monsters already on the deck are left where they are.
-- A spawner hidden in the roof keeps the Fabricator running. Breaking it stops the Fabricator for good, and every limp monster on the deck wakes up.
+- A spawner hidden in the roof keeps the Fabricator running. Breaking it stops the Fabricator permanently, and every limp monster on the deck wakes up.
 - Fabricators do not run on Peaceful, or when the game rule that lets spawners work is off.
 
 ## Secrets

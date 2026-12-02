@@ -66,7 +66,7 @@ Limits:
 
 ## Textures
 
-- The Eye of the Soul has a vanilla-style 16x texture: the Eye of Ender recoloured to soul teal with a white soul flame in the middle.
+- The Eye of the Soul has a vanilla-style 16x texture: the Eye of Ender recolored to soul teal with a white soul flame in the middle.
 - The Phasing effect icon is a dashed player-shaped outline.
 - Both have 32x versions in **Bubba's Mods 32x**.
 

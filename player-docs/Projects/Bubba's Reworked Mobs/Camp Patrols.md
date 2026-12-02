@@ -40,7 +40,7 @@ A **camp patrol** is a small band of a monster camp's monsters that leaves the c
 ### The leader
 
 - The **leader** carries the camp's banner on its head. It is otherwise an ordinary member of the patrol.
-- When killed, it drops a **Monster Camp Explorer Map** 1 time in 4, centred on its camp, with the camp marked by a white X.
+- When killed, it drops a **Monster Camp Explorer Map** 1 time in 4, centered on its camp, with the camp marked by a white X.
 - The banner itself does not drop.
 
 ### Riders

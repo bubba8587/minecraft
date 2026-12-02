@@ -19,9 +19,9 @@ The **Totem of the North Wind** is an artifact that gives a gliding player a gus
 
 - Cannot be crafted.
 - Trial chamber vaults:
-  - 12 % chance each time a player opens a normal vault.
-  - 24 % chance each time a player opens an ominous vault.
-- Each player can open each vault once, so a whole trial chamber gives about a 45 to 70 % chance of at least one; it is by far the most common totem there.
+  - 12% chance each time a player opens a normal vault.
+  - 24% chance each time a player opens an ominous vault.
+- Each player can open each vault once, so a whole trial chamber gives about a 45 to 70% chance of at least one; it is by far the most common totem there.
 - Not found in the chambers' ordinary chests.
 - Found in [[Relic Vaults|relic vault]] chests.
 - A relic vault's pedestal may hold a Totem of the North Wind [[Totem Statue|statue]]; breaking the statue gives the totem.

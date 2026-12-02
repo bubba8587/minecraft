@@ -43,7 +43,7 @@
 
 ## Textures
 
-- Bright quartz white with faint rose-grey veins.
+- Bright quartz white with faint rose-gray veins.
 - A 32x version comes in the **Bubba's Mods 32x** resource pack.
 
 ## See also

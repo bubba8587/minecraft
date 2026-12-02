@@ -20,7 +20,7 @@
 
 | Ingredient | Result | Time | Experience |
 |---|---|---|---|
-| Block of coal | Synthetic Diamond Ore | 200 s | 5 |
+| Block of coal | Synthetic Diamond Ore | 200s | 5 |
 
 ## Usage
 

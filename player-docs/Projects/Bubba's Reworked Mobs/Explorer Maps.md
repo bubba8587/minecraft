@@ -4,7 +4,7 @@
 
 **Explorer maps** from [[Bubba's Reworked Mobs]] are three maps that cartographer villagers sell for a compass and emeralds.
 
-- They turn up now and then among the cartographer's usual trades at the levels below.
+- They appear occasionally among the cartographer's usual trades at the levels below.
 
 | Map | Villager level | Cost | Marks |
 |---|---|---|---|
@@ -13,7 +13,7 @@
 | Fabricator Explorer Map | Expert | 20 emeralds | the nearest [[Ancient Fabricators|Ancient Fabricator]] within 3000 blocks, marked on its teleporter |
 
 - Fabricator Explorer Maps are only sold by cartographers; they are not found in chests.
-- The leader of a [[Camp Patrols|camp patrol]] sometimes (1 in 4) drops a Monster Camp Explorer Map centred on its own camp, marked with the same white X.
+- The leader of a [[Camp Patrols|camp patrol]] sometimes (1 in 4) drops a Monster Camp Explorer Map centered on its own camp, marked with the same white X.
 
 ## See also
 

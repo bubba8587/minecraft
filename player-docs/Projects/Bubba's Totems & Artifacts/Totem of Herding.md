@@ -16,14 +16,14 @@ The **Totem of Herding** is an artifact for moving and keeping animals.
 
 - Cannot be crafted.
 - Found in village chests (shepherds' houses, butchers' shops and tanneries) and in [[Relic Vaults|relic vault]] chests.
-- Trial chamber vaults: 0.7 % chance each time a player opens a normal vault, 1.4 % for an ominous vault.
+- Trial chamber vaults: 0.7% chance each time a player opens a normal vault, 1.4% for an ominous vault.
 - A [[Relic Vaults|relic vault's]] pedestal may hold a Totem of Herding [[Totem Statue|statue]]; breaking the statue gives the totem.
 
 ## Usage
 
 ### Held
 
-- Animals nearby follow the holder as if the player held their favourite food.
+- Animals nearby follow the holder as if the player held their favorite food.
 - Every animal follows except tamed pets.
 
 ### In a beacon

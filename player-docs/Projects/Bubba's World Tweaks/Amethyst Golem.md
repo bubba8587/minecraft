@@ -1,7 +1,3 @@
----
-type: mob
-mod: "Bubba's World Tweaks"
----
 # Amethyst Golem
 
 *Part of [[Bubba's World Tweaks]].*
@@ -43,7 +39,7 @@ An **Amethyst Golem** is a small lilac golem that records tunes played on note b
 ### Singing
 
 - A golem claims the nearest free jukebox within 16 blocks as its spot, walks to it and stands on top. One golem per jukebox; for a choir, place jukeboxes side by side and teach each golem the same tune.
-- On its jukebox it sings its song over and over, in amethyst at the recorded pitches, with coloured note particles.
+- On its jukebox it sings its song over and over, in amethyst at the recorded pitches, with colored note particles.
 - With each note its mouth pops open and its crystals flick; higher notes tip its head further back, and it sways in time with the tune.
 - A golem without a jukebox doesn't sing.
 - If its jukebox is broken, it lets it go at once and later claims another free one nearby.
@@ -57,8 +53,8 @@ An **Amethyst Golem** is a small lilac golem that records tunes played on note b
 
 ### Tuning
 
-- Right-click it with an amethyst shard to raise the whole song by a semitone. The shard isn't used up.
-- Each note wraps from the top of the note block range back to the bottom, like a note block.
+- Right-click the golem with an amethyst shard to shift the entire song up by a semitone without consuming the shard.
+- The whole melody transposes together to preserve its intervals; once the highest note reaches the top of the note-block range, the next click shifts the whole song back to its lowest fitting pitch.
 
 ### Dancing
 

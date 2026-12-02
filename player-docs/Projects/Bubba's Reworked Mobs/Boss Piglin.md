@@ -6,59 +6,67 @@
 > | | |
 > |---|---|
 > | **Type** | Mob, outpost boss |
-> | **Health** | 70 (a piglin brute: 50) |
-> | **Attack** | A punch when hit on his throne, a slap when cornered: 5 damage, strong knockback |
-> | **Speed** | Slow (a waddle) |
-> | **Size** | About 2.5 blocks tall and nearly 2 wide |
+> | **Health** | 70 (piglin brute: 50) |
+> | **Attack** | Punch when hit on his throne; bribe then slap when cornered (5 damage, strong knockback) |
+> | **Speed** | Slow waddle |
+> | **Size** | About 2.5 blocks tall, nearly 2 wide |
+> | **Boss bar** | Yellow (green when zombified) |
 > | **Spawns** | On the throne of medium and large [[Monster Camps#Nether outposts\|Nether outposts]] |
 > | **Drops** | Trimmed gold armor, gold, sometimes a snout armor trim template |
 > | **Experience** | 20 |
 
-The **Boss Piglin** is a huge, fat piglin that sits on a throne in medium and large Nether outposts.
+The **Boss Piglin** is an oversized, armor-plated piglin that sits on a throne in medium and large Nether outposts.
 
-- He wears trimmed gold armor and a crimson cape.
-- He watches while his piglins fight, and waddles off to escape once they are all dead.
+- He wears trimmed gold armor and a crimson cape, and displays a yellow boss bar to nearby players.
+- He watches while his piglins fight, then waddles off to escape once they are all dead.
 
 ## Spawning
 
-- Medium and large [[Monster Camps#Nether outposts|Nether outposts]] have a throne near the fire, facing it, and the Boss Piglin sits on it. Small outposts have none.
-- When the outpost refills (its banner still standing, after a day with no player nearby), he is back on his throne with the new piglins.
-  - If he is still alive somewhere, he goes back and sits down.
-  - A new one only appears if at least half of the throne still stands.
-- The **Boss Piglin Spawn Egg** (with the vanilla piglin egg icon) is in the creative inventory under the Bubba's Reworked Mobs tab.
-  - A Boss Piglin from an egg has no throne and just runs away.
-  - Like any piglin, one from an egg turns into a zombified piglin outside the Nether; an outpost's boss does not.
+- Medium and large [[Monster Camps#Nether outposts|Nether outposts]] generate with a throne facing the fire, with the Boss Piglin seated on it. Small outposts do not have one.
+- When an outpost refills (banner intact, after an in-game day with no player nearby), he returns to his throne with the new piglins.
+  - If he is still alive nearby, he walks back (or resets onto the throne when unobserved).
+  - A replacement spawns only if at least half of the throne blocks still stand.
+- The **Boss Piglin Spawn Egg** (using the vanilla piglin egg icon) is in the Creative inventory under the Bubba's Reworked Mobs tab.
+  - A Boss Piglin spawned from an egg starts without a throne and flees from nearby players, though he can claim an empty outpost throne or a player-made cushion throne.
+  - Outside the Nether, a Boss Piglin from an egg zombifies into a **Zombified Boss Piglin** after 15 seconds; outpost bosses built outside the Nether are immune.
 
 ## Behavior
 
 ### On the throne
 
-- While any of the outpost's piglins are alive, the Boss Piglin stays seated.
-- He doesn't move or fight while left alone.
-- **Hit him, though,** and he gets up with an angry grunt, turns on the player and fights (about a piglin's punch, 5 damage) for up to 10 seconds. Then, or once the player gets away, he waddles back to his throne and sits down again. A player in creative mode can hit him without a reaction.
-- He turns his head to watch the nearest player and shouts now and then in a deep piglin voice.
+- While any of the outpost's piglins are alive, the Boss Piglin stays seated and does not attack on his own.
+- He tracks the nearest player with his gaze and periodically shouts in a deep piglin voice.
+- **Urging and cheering:** while any guard targets a player, he leans forward and jabs his right arm toward that player with angry grunts. Whenever a guard lands a hit, he bounces in his seat and cheers with both arms raised.
+- **Provoked:** hitting him while seated causes him to stand up with an angry grunt and melee-attack the player (5 damage) for up to 10 seconds before returning to his throne. Creative hits do not provoke him.
 
-### Running away
+### Running away and returning home
 
-- When the last of his piglins dies, he gets up, steps off the throne and runs, keeping about 16 blocks from players. Piglins that wandered off far away (into land nobody is near) don't keep him on his throne.
-- He heads for the outpost's portal room. If the portal there is lit and he reaches it, he steps through and is gone, with his loot. He doesn't come out anywhere else.
-- He is **too fat for the stair tunnel** down to the portal room. Mostly he gets stuck, gives up with an angry grunt and keeps running and hiding round the outpost, trying the portal again a while later.
-- If the portal is unlit or broken, he just runs round the outpost.
-- While running he doesn't watch his step and can waddle off a cliff.
+- Once the last outpost piglin dies (ignoring guards in unloaded chunks), he stands up and flees, keeping roughly 16 blocks from survival players.
+- He heads toward the outpost's portal room. If the portal is lit and he reaches it, he steps through and vanishes with his loot (dropping nothing).
+- His 1.8-block hitbox is wider than the outpost's 2-wide stair tunnel, so he usually wedges, gives up with an angry grunt, and flees around the outpost before retrying later.
+- If the portal is unlit or broken, he flees around the outpost and does not avoid cliffs or lava while panicking.
+- **Going home alone:** if no survival player comes within 32 blocks for 60 seconds, he waddles back to his throne and sits alone. Coming within 16 blocks or hitting him sends him running again.
 
 ### Cornered
 
-- A player who stays right next to him (within about 2 blocks) for a second gets slapped: about as hard as a piglin's punch (5 damage), with strong knockback.
-- He slaps at most every 2 seconds, then keeps running.
+- Staying within 2 blocks of a fleeing Boss Piglin for 1 second triggers a cornered reaction:
+  - **First time (once per boss):** he squeals nervously and tosses one vanilla piglin barter roll at the player's feet before running on.
+  - **Subsequent times:** he delivers a slap (5 damage, strong knockback) on a 2-second cooldown before continuing to flee.
+
+### Claiming thrones and cushion thrones
+
+- A Boss Piglin without a throne (such as one from a spawn egg, or an outpost boss whose throne was destroyed) checks within 16 blocks every 2 seconds while unbothered:
+  - He can adopt an empty standing outpost throne (becoming that outpost's boss).
+  - He can claim any **2x2 square of cushions** at the same height, sitting on top and facing away from any backrest blocks behind it. On a player-made cushion throne he stays seated even when players approach, getting up only if hit, warded, or if a cushion is broken or moved.
 
 ### Totem of Warding
 
-- The [[Totem of Warding]] moves him like any monster: a pulse within 8 blocks stands him up off his throne (or makes him drop a fight), and he backs away from the holder for about 5 seconds, then waddles back and sits down again.
-- A warding beacon over his throne sends him out of the warded area, and while it lasts he can't get back to his throne.
+- A [[Totem of Warding]] pulse within 8 blocks drives him off his throne or breaks off a fight; he backs away for about 5 seconds before returning to his seat.
+- A warding beacon covering his throne forces him out of the warded area until the ward ends.
 
 ### Gold
 
-- Hitting the Boss Piglin makes the outpost's piglins angry at the player, even one wearing gold.
+- Hitting the Boss Piglin angers nearby piglins even if the player wears gold armor.
 
 ## Drops
 
@@ -68,25 +76,25 @@ The **Boss Piglin** is a huge, fat piglin that sits on a throne in medium and la
 | Gold chestplate (rib trim, redstone) | 1 | 1 in 2 |
 | Gold leggings (eye trim, netherite) | 1 | 1 in 2 |
 | Gold boots (rib trim, gold) | 1 | 1 in 2 |
-| Gold ingot | 2-5 | Always |
-| Gold nugget | 6-15 | Always |
+| Gold ingot | 2–5 | Always |
+| Gold nugget | 6–15 | Always |
 | Block of gold | 1 | 1 in 5 |
 | Snout armor trim smithing template | 1 | 1 in 3 |
 
-- He drops 20 experience.
-- A Boss Piglin that escapes through the portal drops nothing.
+- Drops 20 experience.
+- A Boss Piglin that escapes through a lit portal drops nothing.
 
 ## The throne
 
-- Built from vanilla blocks: a seat of polished blackstone brick slabs with four purple cushions, a tall backrest of polished blackstone bricks, gilded blackstone, chiseled polished blackstone and gold blocks, framed by crimson posts, with crimson shelf armrests.
-- A gold snack (a gold ingot, golden carrot, gold nugget or cooked porkchop) sits on each armrest.
+- Built from vanilla blocks: a 2x2 seat of polished blackstone brick slabs topped with four purple cushions, a tall backrest of polished blackstone bricks, gilded blackstone, chiseled polished blackstone, and gold blocks framed by crimson posts, and crimson shelf armrests.
+- Each armrest shelf holds a gold snack (a gold ingot, golden carrot, gold nugget, or cooked porkchop).
 
 ## Appearance
 
-- A piglin's head sunk into a huge round body, a big bare gut and a humped back, about half again as big as a piglin all round.
-- His gold armor sits on him as plates over the chest, belly, hips, arms and legs.
-- His crimson cape has a gold edge, a fringed hem and a gold crown over a piglin snout.
-- He waddles with short, side-to-side steps, and flails his arms when he runs.
+- A piglin's head set into a wide, round body with a bare belly and humped back, roughly 1.5x larger than a standard piglin.
+- Trimmed gold armor plates sit over the chest, belly, hips, arms, and legs.
+- His crimson cape has gold edging, a fringed hem, and a gold crown-over-snout emblem.
+- He walks with a side-to-side waddle and flails his arms while fleeing.
 
 ## Textures
 
@@ -94,10 +102,11 @@ The **Boss Piglin** is a huge, fat piglin that sits on a throne in medium and la
 
 ## Zombified Boss Piglin
 
-- **The Boss Piglin zombifies into his own mob.** Brought out of the Nether (unless he is one of an outpost's bosses, which are immune), he shakes for 15 seconds like any piglin and turns into a **Zombified Boss Piglin**: just as big, still in his trimmed gold armour and his cape (now faded and ragged), with half his face rotted to the skull and green rot over his skin.
-- **He acts like a vanilla zombified piglin:** he ignores the player until hit (or until a zombified piglin near him is hit), then fights back with his fists, and every zombified piglin nearby joins in. He never flees, sits on a throne or heads for a portal.
-- **Drops:** everything the Boss Piglin drops (his trimmed gold armour pieces, gold ingots and nuggets, sometimes a gold block, sometimes the snout armour trim template) plus a zombified piglin's rotten flesh.
-- **Spawn egg:** "Zombified Boss Piglin Spawn Egg" in the mod's creative tab, next to the Boss Piglin's; it uses the vanilla zombified piglin egg icon, as the Boss Piglin's egg uses the piglin's.
+- Outside the Nether, a non-immune Boss Piglin shakes for 15 seconds and converts into a **Zombified Boss Piglin**—keeping his size, health ratio, custom name, trimmed gold armor, and a faded, ragged cape, with half his face rotted to bone and green rot across his skin.
+- Displays a **green** boss bar.
+- Uses vanilla zombified piglin AI: neutral until attacked (or until a nearby zombified piglin is attacked), then fights with heavy fists (10 damage, strong knockback) and alerts every zombified piglin within follow range. Never flees, sits on a throne, or uses portals.
+- **Drops:** the full Boss Piglin loot table plus rotten flesh.
+- **Spawn egg:** **Zombified Boss Piglin Spawn Egg** in the mod's Creative tab (using the vanilla zombified piglin egg icon).
 
 ## See also
 

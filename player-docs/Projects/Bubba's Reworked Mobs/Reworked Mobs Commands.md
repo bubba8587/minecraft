@@ -71,8 +71,8 @@
 - `camp build <kind> <size> [<seed>]` builds a camp at the player's position. `camp build piglin` builds a Nether outpost; built outside the Nether, its piglins and hoglins don't turn into zombies.
 - `camp locate <kind>` names the nearest camp of that kind within 6144 blocks and how far away it is. Run `camp locate piglin` in the Nether.
 - `camp list` lists the camps and outposts the game knows about, whether each still has a banner, and how many of its monsters are alive.
-- `camp reset` runs the daily refill check now, even with players near.
-- `camp patrol [<kind>] [mounted|foot]` sends a patrol at the player now, 12-20 blocks away, from the nearest camp of that kind (or the camp whose land the player is in), whatever the time of day. `mounted` or `foot` picks riders or walkers (see [[Camp Patrols]]).
+- `camp reset` runs the daily refill check immediately, even with players nearby.
+- `camp patrol [<kind>] [mounted|foot]` spawns a patrol 12–20 blocks from the player immediately, from the nearest camp of that kind (or the camp whose territory the player is in), regardless of time of day. `mounted` or `foot` chooses riders or walkers (see [[Camp Patrols]]).
 
 ### trader_post
 
@@ -83,7 +83,7 @@
 
 - `trader_post build [<seed>]` builds a trader post at the player's position.
 - `trader_post locate` names the nearest trader post within 3000 blocks and how far away it is. Vanilla's `/locate structure bubbas_reworked_mobs:trader_post` also finds them.
-- `trader_post arrive` brings a wandering trader and its llamas to the nearest post within 96 blocks now.
+- `trader_post arrive` brings a wandering trader and its llamas to the nearest post within 96 blocks immediately.
 
 ### ancient_fabricator
 

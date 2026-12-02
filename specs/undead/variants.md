@@ -5,7 +5,7 @@ Part of the [Reworked Mobs: undead spec](README.md).
 
 Owner's design:
 - **Husks** (deserts) and **strays** (snow) are sleepers too, for crypts and camps. Husks lie buried in sand and burst out in a puff of sand that briefly blinds (particles plus a short effect). Strays lie frozen in ice or packed snow that cracks as a warning before they break free.
-- **Bogged are not sleepers** (owner): they act like the reworked drowned (`specs/drowned.md`): lurking in swamp water and mud, moving unseen, ambushing from the reeds.
+- **Bogged are not sleepers** (owner): they act like the reworked drowned (`specs/drowned/README.md`): lurking in swamp water and mud, moving unseen, ambushing from the reeds.
 - **Drowned sleepers** only in shipwrecks (see [shipwrecks](shipwrecks.md)). Sunken graveyards: no (owner).
 - Resting dead in yard graves never wake (`specs/graveyards.md`).
 
@@ -40,7 +40,7 @@ A bogged lurks instead of sleeping:
 
 Every state but IDLE also ends (to IDLE) when it is riding something, and when a ward's goal has its legs (`specs/mob-behavior.md` rule 10: a Totem of Warding's flee or walk-out goal outranks everything; IDLE is vanilla, so the ward's goal runs it off, and it looks for no spot until that goal lets go).
 
-- **Can't get there:** the same `shared/ai/Travel` as the drowned (`specs/drowned.md` "The mind"): one path per try, partial paths only while they get 2 blocks closer, a try fails on no progress or 2 s without reaching the next path point; after 3 failed tries 1 s apart the spot is skipped for 1 min and it goes IDLE.
+- **Can't get there:** the same `shared/ai/Travel` as the drowned (`specs/drowned/mind.md` "The mind"): one path per try, partial paths only while they get 2 blocks closer, a try fails on no progress or 2 s without reaching the next path point; after 3 failed tries 1 s apart the spot is skipped for 1 min and it goes IDLE.
 - **Who counts:** survival and adventure players, by vanilla's `TargetingConditions.forCombat()` with vanilla's visibility: a sneaking player is noticed at 80 % of the range (25.6 of 32 blocks), an invisible one only within about 2 blocks.
 
 ### Bogged: player actions

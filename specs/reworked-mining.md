@@ -83,16 +83,16 @@ Efficiency: seconds per block, vanilla's in brackets.
 
 | Tool on block | None | Eff 1 | Eff 2 | Eff 3 | Eff 4 | Eff 5 |
 |---|---|---|---|---|---|---|
-| Iron Pickaxe on Stone | 0.55 (0.4) | 0.4 (0.3) | 0.3 (0.25) | 0.2 (0.15) | 0.2 (0.1) | 0.15 (0.1) |
-| Iron Pickaxe on Deepslate | 2 (0.75) | 1.35 (0.6) | 0.95 (0.45) | 0.75 (0.3) | 0.6 (0.2) | 0.5 (0.15) |
-| Diamond Pickaxe on Stone | 0.3 (0.3) | 0.2 (0.25) | 0.15 (0.2) | 0.15 (0.15) | 0.1 (0.1) | 0.1 (0.1) |
-| Diamond Pickaxe on Deepslate | 0.6 (0.6) | 0.4 (0.45) | 0.3 (0.35) | 0.25 (0.25) | 0.2 (0.2) | 0.15 (0.15) |
-| Netherite Pickaxe on Stone | 0.25 (0.25) | 0.15 (0.25) | 0.1 (0.2) | 0.1 (0.15) | 0.1 (0.1) | 0.05 (0.1) |
-| Netherite Pickaxe on Deepslate | 0.45 (0.5) | 0.3 (0.45) | 0.2 (0.35) | 0.15 (0.25) | 0.15 (0.2) | 0.1 (0.15) |
+| Iron Pickaxe on Stone | 0.55 (0.4) | 0.35 (0.3) | 0.25 (0.25) | 0.2 (0.15) | 0.15 (0.1) | 0.1 (0.1) |
+| Iron Pickaxe on Deepslate | 2 (0.75) | 1.25 (0.6) | 0.9 (0.45) | 0.65 (0.3) | 0.5 (0.2) | 0.35 (0.15) |
+| Diamond Pickaxe on Stone | 0.3 (0.3) | 0.2 (0.25) | 0.15 (0.2) | 0.1 (0.15) | 0.1 (0.1) | 0.05 (0.1) |
+| Diamond Pickaxe on Deepslate | 0.6 (0.6) | 0.4 (0.45) | 0.25 (0.35) | 0.2 (0.25) | 0.15 (0.2) | 0.1 (0.15) |
+| Netherite Pickaxe on Stone | 0.25 (0.25) | 0.15 (0.25) | 0.1 (0.2) | 0.1 (0.15) | 0.05 (0.1) | 0.05 (0.1) |
+| Netherite Pickaxe on Deepslate | 0.45 (0.5) | 0.3 (0.45) | 0.2 (0.35) | 0.15 (0.25) | 0.1 (0.2) | 0.1 (0.15) |
 <!-- /report:mining-curve -->
 
 - **Wear:** 1 per stone block (vanilla); per deepslate block 2 for every tier below diamond, 1 for diamond and netherite.
-- **Efficiency** multiplies a tiered tool's speed (x1.5, 2.1, 2.8, 3.5, 4.25 at I-V) instead of vanilla's flat bonus. **Quartz** is iron on the curve, plus 1.6x on Nether blocks.
+- **Efficiency** multiplies a tiered tool's speed (x1.6, 2.3, 3.2, 4.3, 5.75 at I-V) instead of vanilla's flat bonus. **Quartz** is iron on the curve, plus 1.6x on Nether blocks.
 - **Bare hands** are on the plateau (rule 3): logs and dirt 1.3x vanilla's time, stone 1.6x, deepslate 3.2x (all no-drop where vanilla is).
 - Tools in no tier tag (other mods') stay exactly vanilla.
 - **History:** 2026-11-22 hand-tuned per-material factors (wood 0.33/0.10, stone 0.67/0.125, iron 1/0.40, netherite 1.2) and per-material wear; 2026-11-29: a "vanilla x0.5" no-drop rule (dropped: no-drop came out quicker than drops in deepslate), a same-for-every-material slowdown (reverted: slowed diamond and netherite), an exponential rank ramp (too extreme at the bottom), an additive ramp (still too extreme for hand and wood), then this plateau curve.

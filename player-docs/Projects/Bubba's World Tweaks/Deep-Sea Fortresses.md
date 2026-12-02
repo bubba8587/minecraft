@@ -1,7 +1,3 @@
----
-type: structure
-mod: "Bubba's World Tweaks"
----
 # Deep-Sea Fortresses
 
 *Part of [[Bubba's World Tweaks]].*

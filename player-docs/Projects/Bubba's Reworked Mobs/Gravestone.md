@@ -26,7 +26,7 @@ A **gravestone** is a stone headstone on a small plinth that works like a standi
 ## Usage
 
 - **Writing:** the edit screen opens right after the gravestone is placed. It shows the gravestone's own face, with the text in the same place and size as it will appear on the stone.
-- **Dyes** colour the text, **glow ink** makes it glow, and **honeycomb** waxes it so it can't be edited.
+- **Dyes** color the text, **glow ink** makes it glow, and **honeycomb** waxes it so it can't be edited.
 
 ## Breaking
 

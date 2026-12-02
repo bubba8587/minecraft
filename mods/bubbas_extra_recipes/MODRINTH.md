@@ -1,27 +1,31 @@
-Extra Recipes adds a handful of vanilla-esque extra recipes to add gameplay loop depth and automation and reduce the grind. It doesn't change or remove any vanilla recipes.
+Extra Recipes adds a handful of vanilla-style recipes to deepen gameplay loops and automation and cut down on grind. It doesn't change or remove any vanilla recipes.
 
 ## Recipes
 
-- Renewable blocks: sand, red sand, gravel, clay, calcite, tuff and smooth basalt. (Some are now more easily renewable than before).
-- Tools, equipment and armor: Craftable Tridents, smoke rotten flesh for leather, & the Glider (an Elytra with worse handling).
-- Materials: Diorite & co. blast to Quartz, stone blasts to iron nuggets, smoke Glow Berries for Glowstone Dust, and blast Coal or Charcoal Blocks for a long time for a chance at Diamonds via Synthetic Diamond Ore.
-- New recipes show up in the recipe book once you've picked up one of their ingredients.
+- **Renewable blocks:** sand, red sand, gravel, clay, calcite, tuff, and smooth basalt.
+- **Tools, equipment, and armor:** craftable Tridents, smoke rotten flesh into leather, and the Glider (an elytra with slower speed and heavier handling).
+- **Materials:** blast stone into iron nuggets, smoke glow berries into glowstone dust, craft gunpowder from calcite, coal, and sulfur spikes, and blast coal or charcoal blocks for a chance at diamonds via Synthetic Diamond Ore.
+- **Quartz Shards (mod only):** blast andesite, diorite, granite, or netherrack into 2, 4, 8, or 1 Quartz Shards, and craft 4 shards into a Nether Quartz.
+- New recipes appear in the recipe book once you pick up one of their ingredients.
 
 ## Datapack or mod
 
-- Mod-only: most of Extra Recipes works with just the datapack. The companion Fabric mod is required for the Glider and for Synthetic Diamond Ore to work properly.
+- Most of Extra Recipes works with just the datapack. The companion Fabric mod is required for the Glider, Quartz Shards, and Synthetic Diamond Ore.
 - The mod includes the whole datapack and its resource pack, so install one or the other, not both.
 - The datapack works in plain vanilla, and on a server only the server needs it.
 
 ## The Glider
 
-- A craftable, weaker relative of the elytra, with worse handling. It has durability like the elytra.
-- Pairs well with the lava geyser updrafts from **Bubba's World Tweaks** for Nether travel.
+- Craftable, slower, and harder to steer than an elytra, with normal durability.
+
+## Works well with
+
+- **World Tweaks**: ride lava geysers across the Nether on a Glider, and pair the blue-ice netherrack generator with Quartz Shards for renewable quartz. Optional.
 
 ## Installing the mod
 
 - Needs [Fabric API](https://modrinth.com/mod/fabric-api).
-- Install it on the server and on every player's game.
-- 32x textures (Classic Faithful 32x Jappa style) come in the separate **Bubba's Mods 32x** resource pack.
+- Install on both the client and server.
+- 32x textures (Classic Faithful 32x Jappa style) are available in the separate **Bubba's Mods 32x** resource pack.
 
 Source and issues: [GitHub](https://github.com/bubba8587/minecraft). License: MIT.

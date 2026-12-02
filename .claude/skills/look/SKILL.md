@@ -13,7 +13,7 @@ A client boot costs 25-60 s, so look only at what changed, and never boot a clie
 
 ## In the game: one client part
 
-1. Find the part: each mod's `ClientTests` helper lists the names its client tests answer to (`grep -rn "ClientTests.wants\|clientTests" mods/<mod>/src/gametest`); CLAUDE.md lists them too.
+1. Find the part: each mod's `ClientTests` helper lists the names its client tests answer to (`grep -rn "ClientTests.wants\|clientTests" mods/<mod>/src/gametest`); `specs/quality.md` ("Client test parts") lists them too.
 2. Run only that part. In the cloud:
    `xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" ./gradlew :<mod>:runClientGameTest -PclientTests=<part>`
    (needs `tools/container-setup.sh` once: Xvfb and software Vulkan). On the owner's PC, the same without `xvfb-run`.

@@ -59,7 +59,7 @@ The model's early-game floors: weakest single gem 0.015, early kit band 0.08-0.3
 
 **Hooks, by effect:**
 
-- **Resistance and Turtle Master:** at `getDamageAfterMagicAbsorb`, the strongest reduction of the two and a vanilla Resistance.
+- **Resistance and Turtle Master:** at `getDamageAfterMagicAbsorb`, the strongest reduction of the two and a vanilla Resistance. Turtle Master's movement slowness shares the `worn/slowness` attribute path (`WornEffects.updateSlowness`), taking the stronger of Slowness gems, Turtle Master gems, and vanilla Slowness.
 - **Fire Resistance:** same hook, on damage tagged `is_fire`.
 - **Harming (worn):** same hook, on attacks and falls.
 - **Healing and Infested:** after damage (`ServerLivingEntityEvents.AFTER_DAMAGE`). Infested calls vanilla's `onMobHurt` with chance s.

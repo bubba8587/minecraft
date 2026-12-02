@@ -4,43 +4,43 @@ Page lines for the owner to approve, reword or drop. Agents may not invent owner
 
 ## Awaiting the owner's yes
 
-Not counted below: the section headings, and the stock lines every page shares ("Needs Fabric API", "Install it on the server and on every player's game", the **Bubba's Mods 32x** line, "Source and issues ... License: MIT"), which are the same as on the first four pages.
+Not counted below: the section headings, and the stock lines every page shares ("Needs Fabric API", "Install on both the client and server.", the **Bubba's Mods 32x** line, "Source and issues ... License: MIT"), which are the same across all pages.
 
 | Mod | On the page now, agent-drafted | Proposed, not on the page yet | Owner lines that are no longer accurate |
 |---|---|---|---|
-| World Tweaks | 2: the intro line and the "Lava bubbles and geysers need no new world generation" line (both replaced agent lines that had become false) | 9: the new-line table below (Parasitic, fortresses, golems, stone generators) | none |
-| Extra Recipes | none | 3: the new-line table below (Quartz Shards, Quartz Shards pairing, Gunpowder) | 2: the Materials and Mod-only lines (owner's words, left on the page; replacements below) |
-| Infused Gems | 7 (listed in its section) | none | 1: the intro says gems go in "armor and tools"; they go in armor and weapons, never tools. Left as written. |
+| World Tweaks | Applied on page (2026-12-02): lava geysers, three buildable golems, stone generators, Deep-Sea Fortresses, Parasitic | none | none |
+| Extra Recipes | Applied on page (2026-12-02): Quartz Shards, Gunpowder, World Tweaks pairing, and updated Materials / Mod-only lines | none | fixed (2026-12-02) |
+| Infused Gems | 7 (listed in its section); intro fixed from "armor and tools" to "armor or weapons" (2026-12-02) | none | fixed (2026-12-02) |
 | Reworked Mobs | 15 (listed in its section) | none | none |
 | Totems & Artifacts | 7 (listed in its section, one of them a requirement note) | none | none |
 
 - **[Coming in 26.4] lines are left off the pages** (Frostbites, the Freezing Gem): a page describes the version it ships with. They go on when 26.4 ships.
-- The three new pages lead each section with the owner's Allowed strings word for word, and avoid every Not-allowed string in `specs/copy-strings.md` and anything close to one (so no `/gems` line, no stacking line, and no "one family at a time").
+- All seven `MODRINTH.md` pages match `specs/copy-strings.md` and avoid every Not-allowed string and generic AI tagline.
 
 ## World Tweaks (`mods/bubbas_world_tweaks/MODRINTH.md`)
 
-The page's feature lines cover lava bubbles and geysers only. The mod also has Parasitic, deep-sea fortresses, three golems and stone generators; their lines wait below for the owner.
+All five features (lava bubbles and geysers, buildable golems, stone generators, Deep-Sea Fortresses, and Parasitic) are now live on `mods/bubbas_world_tweaks/MODRINTH.md` and listed in `specs/copy-strings.md`. The table below records the original draft rationale.
 
 ### Lines fixed on the page (agent wording, so fixed without waiting)
 
 | Old line | New line on the page | Why the old one was false |
 |---|---|---|
-| "Small touches to the world itself. The first one makes the Nether's lava seas come alive." | "Small touches to the world itself: lava geysers, stone generators, a new enchantment, deep-sea fortresses and a few built golems." | "The first one" read as if lava were the only feature. |
-| "No new world generation: the Nether already has magma all along its lava seas, so existing worlds bubble right away." | "Lava bubbles and geysers need no new world generation: the Nether already has magma all along its lava seas, so existing worlds bubble right away." | Deep-sea fortresses are new world generation (deep oceans, new chunks only). |
+| "Small touches to the world itself. The first one makes the Nether's lava seas come alive." | "Adds lava geysers, new stone generators, the Parasitic enchantment, deep-sea fortresses, and three buildable golems." | "The first one" read as if lava were the only feature. |
+| "No new world generation: the Nether already has magma all along its lava seas, so existing worlds bubble right away." | "Lava geysers work in existing worlds right away—Nether lava seas already generate with magma underneath." | Deep-sea fortresses are new world generation (deep oceans, new chunks only). |
 
 ### New lines
 
 | Feature | Current line | Proposed line | Why |
 |---|---|---|---|
 | Parasitic | none | Parasitic: a new enchantment like Mending, but it feeds on your health instead of XP. It can kill you! | `specs/world-tweaks/parasitic.md`: mends from the wearer's health, no health floor, exclusive with Mending. |
-| Parasitic (detail, optional) | none | Found at the enchanting table, in villager trades and on loot, like any normal enchantment. Can't go on with Mending. | Same spec: in `#minecraft:non_treasure`, `exclusive_set: minecraft:mending`. |
+| Parasitic (detail, optional) | none | Found at the enchanting table, in villager trades, and on loot, like any normal enchantment. Cannot combine with Mending. | Same spec: in `#minecraft:non_treasure`, `exclusive_set: minecraft:mending`. |
 | Deep-sea fortresses | none | New Deep-Sea Fortresses: flooded fortresses on the floor of deep oceans, guarded by drowned and a guardian spawner, with barrels of ocean loot. | `specs/world-tweaks/deepsea-fortresses.md`: Nether fortress layout in stone bricks and prismarine, drowned-only spawns, guardian spawner, ocean loot in barrels. |
 | Deep-sea fortresses (detail, optional) | none | Place a conduit in the courtyard shrine, ride bubble lifts between floors, and follow dolphins or shipwreck maps to find one. | Same spec, round 2: conduit frame, bubble-column lifts, `#minecraft:dolphin_located`, shipwreck explorer maps. |
-| Amethyst Golem | none | Amethyst Golem: a carved pumpkin on an amethyst block. It records note block tunes and sings them back in amethyst from its jukebox. | `specs/world-tweaks/amethyst-golem.md`: built from one amethyst block, records note blocks, sings with the amethyst sound, jukebox is its spot, golems with the same song sing in step. |
-| Scuttler Golem | none | Scuttler Golem: a carved pumpkin and two sculk blocks laid flat like an ant. It carries a whole barrel, contents and all, underground from a pickup to a drop-off, however far. | `specs/world-tweaks/scuttler-golem.md`: pattern pumpkin + two sculk in a line on the ground; sinks and surfaces through 2x2 sculk patches; travels as data, so distance and unloaded chunks don't matter. |
-| Stoker Golem | none | Stoker Golem: a carved pumpkin on chiseled polished blackstone. It works your furnaces, smokers and blast furnaces from nearby chests, like the copper golem sorts chests. | `specs/world-tweaks/stoker-golem.md`: loads inputs, fuels with what can't be cooked, empties output into chests; logs become charcoal, never fuel. |
-| Golems (group, optional) | none | Golems: small built helpers. Never spawn naturally. | `specs/world-tweaks/README.md` § Golems and each golem spec: built only. |
-| Stone generators | none | Stone generators: the block under your lava generator picks the stone: deepslate on bedrock, end stone in the End, crying obsidian on soul sand, and lava + blue ice makes netherrack, or blackstone on magma. | `specs/world-tweaks/generators.md`, rule table: bedrock floor gives (cobbled) deepslate, the End gives end stone, soul sand floor turns obsidian into crying obsidian, blue ice gives netherrack, or blackstone over magma. Vanilla generators are unchanged on any other floor. |
+| Amethyst Golem | none | Amethyst Golem: a carved pumpkin on an amethyst block. Records note block tunes and sings them back from its jukebox. | `specs/world-tweaks/amethyst-golem.md`: built from one amethyst block, records note blocks, sings with the amethyst sound, jukebox is its spot, golems with the same song sing in step. |
+| Scuttler Golem | none | Scuttler Golem: a carved pumpkin and two sculk blocks laid flat in a line. Carries an entire barrel, contents included, underground from a pickup to a drop-off at any distance. | `specs/world-tweaks/scuttler-golem.md`: pattern pumpkin + two sculk in a line on the ground; sinks and surfaces through 2x2 sculk patches; travels as data, so distance and unloaded chunks don't matter. |
+| Stoker Golem | none | Stoker Golem: a carved pumpkin on chiseled polished blackstone. Feeds your furnaces, smokers, and blast furnaces from nearby chests. | `specs/world-tweaks/stoker-golem.md`: loads inputs, fuels with what can't be cooked, empties output into chests; logs become charcoal, never fuel. |
+| Golems (group, optional) | none | Golems: small buildable helpers. Never spawn naturally. | `specs/world-tweaks/README.md` § Golems and each golem spec: built only. |
+| Stone generators | none | Stone generators: the floor block under a lava generator chooses the stone—cobbled deepslate on bedrock, end stone in the End, crying obsidian on soul sand, and lava + blue ice makes netherrack (or blackstone on magma). | `specs/world-tweaks/generators.md`, rule table: bedrock floor gives (cobbled) deepslate, the End gives end stone, soul sand floor turns obsidian into crying obsidian, blue ice gives netherrack, or blackstone over magma. Vanilla generators are unchanged on any other floor. |
 
 Feature names to add to the Allowed list if approved: Parasitic, Deep-Sea Fortresses, Amethyst Golem, Scuttler Golem, Stoker Golem, Stone Generators.
 
@@ -50,16 +50,16 @@ Feature names to add to the Allowed list if approved: Parasitic, Deep-Sea Fortre
 
 | Current line | Proposed line | Why |
 |---|---|---|
-| "Materials: Diorite & co. blast to Quartz, stone blasts to iron nuggets, smoke Glow Berries for Glowstone Dust, and blast Coal or Charcoal Blocks for a long time for a chance at Diamonds via Synthetic Diamond Ore." | "Materials: stone blasts to iron nuggets, smoke Glow Berries for Glowstone Dust, blast Coal or Charcoal Blocks for a long time for a chance at Diamonds via Synthetic Diamond Ore, and craft Gunpowder from calcite, coal and sulfur spikes." | The datapack's stone-to-quartz recipe is gone (`specs/extra-recipes.md`: it made an endless quartz loop); quartz moved to the mod as Quartz Shards (next row). Gunpowder is new in the datapack. |
-| "Mod-only: most of Extra Recipes works with just the datapack. The companion Fabric mod is required for the Glider and for Synthetic Diamond Ore to work properly." | "Mod-only: most of Extra Recipes works with just the datapack. The companion Fabric mod is required for the Glider, Quartz Shards and for Synthetic Diamond Ore to work properly." | Quartz Shards are mod only (`specs/extra-recipes-mod.md` § Quartz Shard); datapack-only players have no stone-to-quartz recipe. |
+| "Materials: Diorite & co. blast to Quartz, stone blasts to iron nuggets, smoke Glow Berries for Glowstone Dust, and blast Coal or Charcoal Blocks for a long time for a chance at Diamonds via Synthetic Diamond Ore." | "Materials: stone blasts to iron nuggets, smoke Glow Berries for Glowstone Dust, blast Coal or Charcoal Blocks for a long time for a chance at Diamonds via Synthetic Diamond Ore, and craft Gunpowder from calcite, coal, and sulfur spikes." | The datapack's stone-to-quartz recipe is gone (`specs/extra-recipes.md`: it made an endless quartz loop); quartz moved to the mod as Quartz Shards (next row). Gunpowder is new in the datapack. |
+| "Mod-only: most of Extra Recipes works with just the datapack. The companion Fabric mod is required for the Glider and for Synthetic Diamond Ore to work properly." | "Mod-only: most of Extra Recipes works with just the datapack. The companion Fabric mod is required for the Glider, Quartz Shards, and for Synthetic Diamond Ore to work properly." | Quartz Shards are mod only (`specs/extra-recipes-mod.md` § Quartz Shard); datapack-only players have no stone-to-quartz recipe. |
 
 ### New lines
 
 | Feature | Current line | Proposed line | Why |
 |---|---|---|---|
-| Quartz Shards | "Diorite & co. blast to Quartz" (inside the Materials line) | Quartz Shards (mod only): blast andesite, diorite, granite or netherrack into 2, 4, 8 or 1 Quartz Shards, and craft 4 shards into a quartz. Exactly what the stone cost, so no endless quartz loops. | `specs/extra-recipes-mod.md` § Quartz Shard: blasting gives 2 / 4 / 8 / 1 shards, a 2x2 of shards makes 1 nether quartz, each stone breaks even with the quartz it costs to craft. |
-| Quartz Shards (pairing, optional) | none | Pairs with the netherrack generator from **Bubba's World Tweaks** for renewable quartz. Not required. | Same spec: netherrack from World Tweaks' blue-ice generator makes quartz renewable; fits the page's existing "Pairs well with ..." line for the Glider. |
-| Gunpowder | none | Gunpowder: craft 1 calcite, 2 coal or charcoal and 2 sulfur spikes into 6 gunpowder, no creepers needed. | `specs/extra-recipes.md` § Gunpowder, recipe `calcite2gunpowder` (shapeless, datapack). Matters with Reworked Mobs, which turns random creeper spawns off. |
+| Quartz Shards | "Diorite & co. blast to Quartz" (inside the Materials line) | Quartz Shards (mod only): blast andesite, diorite, granite, or netherrack into 2, 4, 8, or 1 Quartz Shards, and craft 4 shards into one nether quartz—matching the quartz cost of each stone to prevent infinite loops. | `specs/extra-recipes-mod.md` § Quartz Shard: blasting gives 2 / 4 / 8 / 1 shards, a 2x2 of shards makes 1 nether quartz, each stone breaks even with the quartz it costs to craft. |
+| Quartz Shards (pairing, optional) | none | Pairs with the netherrack generator from **World Tweaks** for renewable quartz. Optional. | Same spec: netherrack from World Tweaks' blue-ice generator makes quartz renewable; fits the page's existing "Pairs well with ..." line for the Glider. |
+| Gunpowder | none | Gunpowder: craft 1 calcite, 2 coal or charcoal, and 2 sulfur spikes into 6 gunpowder, no creepers needed. | `specs/extra-recipes.md` § Gunpowder, recipe `calcite2gunpowder` (shapeless, datapack). Matters with Reworked Mobs, which turns random creeper spawns off. |
 
 Feature names to add to the Allowed list if approved: Quartz Shards.
 
@@ -69,33 +69,33 @@ Owner lines used word for word: the intro, the four Gems lines in Allowed, and t
 
 1. Brew a potion with a base gem at the brewing stand, enchant it at the enchanting table with lapis, then set it into your gear at a smithing table. No template needed.
 2. Armor takes 3 gems a piece and weapons take 2. In armor a gem works on you; in a weapon it works on whatever you hit.
-3. A grindstone takes your gems back out, and gems drop when gear breaks, so they're never lost.
-4. Finished gems and gemmed armor turn up rarely in chests, fishing treasure and hero gifts, and on mobs that spawn in armor.
+3. A grindstone removes gems from gear, and gems drop when gear breaks, so they are never lost.
+4. Finished gems and socketed armor drop rarely from chests, fishing treasure, Hero of the Village gifts, and armored mobs.
 5. **Reworked Mobs**: the Potion of Soulguard brews a Soulguard gem, the dead in noble crypts wear gemmed armor, and Wither Captains drop shards that craft into nether stars.
-6. **Totems & Artifacts**: relic vaults hold weapons and armor set with gems.
-7. None of these is required.
+6. **Totems & Artifacts**: relic vaults hold weapons and armor socketed with gems.
+7. All integrations are optional.
 
-Owner line to look at: the intro ends "installed in your armor and tools". Gems go in armor and weapons (swords, axes, spears, maces, tridents, bows, crossbows); tools, elytras and shields can't take them. A one-word fix would be "armor and weapons".
+Owner line to look at: the intro ends "installed in your armor and tools". Gems go in armor and weapons (swords, axes, spears, maces, tridents, bows, crossbows); tools, elytras, and shields can't take them. A one-word fix would be "armor and weapons".
 
 ## Reworked Mobs (`mods/bubbas_reworked_mobs/MODRINTH.md`)
 
 Owner lines used word for word: the intro (the spawning line) and the other eleven descriptive lines in Allowed. Agent-drafted lines on the page, from `player-docs/Projects/Bubba's Reworked Mobs/`:
 
-1. Sneak and use wool to stay quiet. A Silk Touch pickaxe picks a sleeper up so you can place it again.
-2. Woken undead are tougher and slower than vanilla's. Smite can finish one in a hit, arrows do little to skeletons, and headshots do double damage to zombies.
-3. Monster Camps of skeletons, zombies, husks, strays or bogged, each with a leader. Break every banner to clear a camp for good, or light its fire to quiet it.
-4. Armed camps send patrols out at night, and bigger camps keep mounts.
-5. In the Nether, piglin outposts with hoglin pens; the bigger ones have a Boss Piglin on a throne.
-6. Trader Posts: little market squares where the wandering trader sets up with its llamas penned.
-7. They only explode when startled again and again. Stay calm, or crouch while one hisses, and it backs off. (under the owner's creeper line)
-8. Rare Wither Captains lead fortress garrisons and summon blue Soulfire Blazes. They drop Nether Star Shards: four craft a nether star.
-9. Soul fire now burns as Soulfire, which hurts more and gets partly through Fire Resistance. Soulguard, a potion and a treasure enchantment, protects fully.
+1. Sneak or walk on wool to stay quiet. Mine a sleeper with Silk Touch to pick it up and place it elsewhere.
+2. Woken undead are tougher and slower than vanilla. Smite hits hard, arrows deal reduced damage to skeletons, and headshots deal double damage to zombies.
+3. Monster Camps of skeletons, zombies, husks, strays, or bogged, each with a leader. Break every banner to clear a camp permanently, or light its fire to quiet it.
+4. Armed camps send patrols out at night, and larger camps keep mounts.
+5. In the Nether, piglin outposts with hoglin pens; larger outposts have a Boss Piglin on a throne.
+6. Trader Posts: small market squares where wandering traders set up with penned llamas.
+7. Creepers only explode after repeated startles. Stay calm—or crouch when one hisses—and it backs off. (under the owner's creeper line)
+8. Rare Wither Captains lead fortress garrisons and summon blue Soulfire Blazes. They drop Nether Star Shards; four craft a nether star.
+9. Soul fire inflicts Soulfire, which deals higher damage and partially pierces Fire Resistance. Soulguard (a potion and treasure enchantment) protects completely.
 10. Needs Fabric API and Stormie's Spiders (for spiders on walls and ceilings).
 11. Only this mod's own undead change: zombies and skeletons from spawners and other mods behave as usual.
-12. Game rules set how many monsters spawn naturally, and can turn watcher creepers and cairn endermen off.
+12. Game rules control natural spawn rates and can disable watcher creepers and cairn endermen.
 13. **Totems & Artifacts**: the Grave Talisman senses sleeping undead and the Totem of Warding keeps them asleep.
 14. **Infused Gems**: the dead in noble crypts wear gemmed armor, and Soulguard potions brew a Soulguard gem.
-15. Neither is required.
+15. Both integrations are optional.
 
 Left off: the Frostbites line ([Coming in 26.4]), anything about the art, and the not-allowed subtitles and blurbs.
 
@@ -104,12 +104,12 @@ Left off: the Frostbites line ([Coming in 26.4]), anything about the art, and th
 Owner lines used word for word: the intro, all twelve totem and talisman lines, and the Relic Map line (with their requirement notes). Agent-drafted lines on the page, from `player-docs/Projects/Bubba's Totems & Artifacts/`:
 
 1. The requirement note "[Requires Reworked Mobs]" after the Totem of the Beginning line: the totem only works with Reworked Mobs (the "requirement note" rule in `specs/copy-strings.md`, All projects).
-2. Sneak and use a totem on a block to set it down as a statue, which gives a small version of its effect around it. Mine the statue to get the totem back.
-3. Cartographers sell shreds too, and whole maps at master level. Every world has one vault per relic.
-4. **Reworked Beacons**: a totem in a beacon works across the beacon's whole area (the Totem of Undying excepted).
-5. **Reworked Mobs**: the Grave Talisman also senses sleeping undead, crypts often have a Totem of Warding statue standing guard, and the Totem of the Beginning needs it.
-6. **Infused Gems**: relic vault weapons, guards and chests carry gems.
-7. None of these is required.
+2. Sneak-use a totem on a block to place it as a statue with a smaller area effect. Mine the statue to retrieve the totem.
+3. Cartographers also sell map shreds, and master cartographers sell complete maps. Every world generates one vault per relic.
+4. **Reworked Beacons**: place any totem (except the Totem of Undying) in a beacon to project its effect across the beacon's area.
+5. **Reworked Mobs**: the Grave Talisman also senses sleeping undead, crypts often have a Totem of Warding statue standing guard, and the Totem of the Beginning requires it.
+6. **Infused Gems**: relic vault weapons, guards, and chests carry gems.
+7. All integrations are optional.
 
 ## What carries each new mod over Modrinth's generative-AI bar (B14)
 

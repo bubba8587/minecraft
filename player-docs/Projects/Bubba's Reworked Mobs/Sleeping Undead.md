@@ -40,8 +40,7 @@ A **sleeping undead** is a dormant skeleton, zombie, husk, stray or drowned that
 
 ### Husks and strays
 
-In deserts and snowy places the sleepers are husks and strays.
-
+- In deserts and snowy biomes, sleepers generate as husks and strays instead of zombies and skeletons.
 - A **sleeping husk** lies buried in sand.
   - When it wakes, the sand bursts in a cloud that **blinds** any player within 4 blocks for 2 seconds.
   - Woken husks don't burn by day, and their bare-handed hits cause Hunger.
@@ -56,8 +55,8 @@ In deserts and snowy places the sleepers are husks and strays.
 
 | Item taken | Chance of waking it |
 |---|---|
-| Weapon | 10 % |
-| Armor piece | 30 % |
+| Weapon | 10% |
+| Armor piece | 30% |
 
 ## Mining
 

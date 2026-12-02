@@ -16,7 +16,7 @@
 ## Nests
 
 - A **spider nest** is a cluster of cobwebs clinging to the ceiling at the top of a tall cave room, with two or three spiders sleeping upside down in it.
-- Now and then, while nobody is near, a nest gains another sleeper, up to four.
+- Occasionally, while nobody is near, a nest gains another sleeper, up to four.
 - If its cobwebs are mined out, the nest dies, though its sleepers stay until they drop.
 
 ## The drop
@@ -50,10 +50,9 @@
 
 ## Giant spiders
 
-Giant spiders roam **old-growth taiga** and **jungles**. They are nearly twice the size of a normal spider. They:
-
-- spin big tangled webs between the tree trunks as they go, tied off with cobwebs;
-- snatch livestock and carry it up to the centre of the nearest web they spun themselves, where it hangs cocooned below them (with none of their own webs nearby, they haul it up a trunk instead);
+- Roam **old-growth taigas** and **jungles**, at nearly twice the size of a standard spider.
+- Spin large tangled webs between tree trunks as they patrol, anchored with cobwebs.
+- snatch livestock and carry it up to the center of the nearest web they spun themselves, where it hangs cocooned below them (with none of their own webs nearby, they haul it up a trunk instead);
 - remember up to six webs of their own, and ignore webs other spiders spun;
 - leave a fresh catch for about 30 seconds, letting themselves down on silk and prowling the ground within about 10 blocks of the cocoon, then walk back, climb up and feed;
 - come down to fight when hit on their perch, and fight near the cocoon for up to about 10 seconds before heading back to it; one that can't get back to its cocoon (walled off, say) gives up after a few tries, and after the third time leaves it, the animal still wrapped;

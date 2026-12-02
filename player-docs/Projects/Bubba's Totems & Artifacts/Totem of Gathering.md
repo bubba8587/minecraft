@@ -17,7 +17,7 @@ The **Totem of Gathering** is an artifact that pulls in dropped items.
 
 - Cannot be crafted.
 - Found in mineshaft, dungeon, pillager outpost and [[Relic Vaults|relic vault]] chests.
-- Trial chamber vaults: 0.7 % chance each time a player opens a normal vault, 1.4 % for an ominous vault.
+- Trial chamber vaults: 0.7% chance each time a player opens a normal vault, 1.4% for an ominous vault.
 - A [[Relic Vaults|relic vault's]] pedestal may hold a Totem of Gathering [[Totem Statue|statue]]; breaking the statue gives the totem.
 
 ## Usage

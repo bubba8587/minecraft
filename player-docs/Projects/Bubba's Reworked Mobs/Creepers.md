@@ -30,7 +30,7 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
 - Creepers that first appear in a cave (where no daylight reaches at all) are camouflaged as rock: **stone** creepers, or **deepslate** creepers on deepslate or deep down (below y 0). Dripstone caves and sulfur caves keep their own dripstone and sulfur creepers. On the surface the biome skin is unchanged.
 - The deepslate creeper has its own skin, at 16x and in the 32x pack.
 
-### Small behaviours
+### Small behaviors
 
 - A creeper watching an animal never builds pillars or edges around it in the open; it does that only for players.
 - Sneaking up on a creeper in the open: it backs off to about 16 blocks and then holds there, watching the player.
@@ -109,7 +109,7 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
 ## Biome skins
 
 - Every creeper wears a skin from the biome it first appeared in.
-- In biomes with trees it takes the colours of that tree's bark; in biomes without trees, the colours of the ground.
+- In biomes with trees it takes the colors of that tree's bark; in biomes without trees, the colors of the ground.
 - The skin changes only the creeper's look, not its behavior.
 
 | Skin | Biomes |
