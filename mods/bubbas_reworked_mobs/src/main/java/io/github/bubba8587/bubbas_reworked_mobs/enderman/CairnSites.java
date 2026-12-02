@@ -70,6 +70,12 @@ public final class CairnSites {
 		return level.dimension() == Level.OVERWORLD && !(level.getServer() instanceof GameTestServer);
 	}
 
+	/** Drops cached region lookups and hand-placed site caches (server stop). */
+	public static void clearAll() {
+		REGIONS.clear();
+		EXTRA.clear();
+	}
+
 	/** The site in the region holding this block column, if worked out already; null while pending or when none. */
 	public static @Nullable CairnSite regionSite(ServerLevel level, int blockX, int blockZ) {
 		if (!naturalSites(level)) {

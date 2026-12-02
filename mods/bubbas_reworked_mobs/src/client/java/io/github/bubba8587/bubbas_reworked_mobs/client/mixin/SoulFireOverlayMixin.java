@@ -5,6 +5,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.soulfire.SoulBurning;
 import io.github.bubba8587.bubbas_reworked_mobs.soulfire.client.SoulFlames;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
+import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,6 +18,6 @@ abstract class SoulFireOverlayMixin {
 			target = "Lnet/minecraft/client/resources/model/sprite/SpriteGetter;get(Lnet/minecraft/client/resources/model/sprite/SpriteId;)Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;"))
 	private SpriteId brm$soulOverlay(SpriteId sprite) {
 		var player = Minecraft.getInstance().player;
-		return player != null && SoulBurning.isSoulBurning(player) ? SoulFlames.FIRE_1 : sprite;
+		return ModelBakery.FIRE_1.equals(sprite) && player != null && SoulBurning.isSoulBurning(player) ? SoulFlames.FIRE_1 : sprite;
 	}
 }

@@ -16,7 +16,7 @@ import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableSource;
 
 /**
- * Wiring for the lurking drowned (specs/drowned.md): hits on a drowned feed its grip-break meter, a dying drowned lets
+ * Wiring for the lurking drowned (specs/drowned/README.md): hits on a drowned feed its grip-break meter, a dying drowned lets
  * go, and tridents move into buried treasure (D6).
  */
 public final class Drowneds {

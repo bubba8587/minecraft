@@ -262,6 +262,22 @@ public class GiantSpider extends Spider implements Gripper {
 	}
 
 	@Override
+	public boolean canAttack(LivingEntity target) {
+		return super.canAttack(target) && (judging || phases.is(Task.ROAM) || phases.is(Task.PROWL) || phases.is(Task.FIGHT));
+	}
+
+	private boolean judging;
+
+	private boolean fairFoe(ServerLevel level, LivingEntity foe) {
+		judging = true;
+		try {
+			return FOE.test(level, this, foe);
+		} finally {
+			judging = false;
+		}
+	}
+
+	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new BusyGoal());
 		goalSelector.addGoal(1, new FloatGoal(this));
@@ -801,7 +817,7 @@ public class GiantSpider extends Spider implements Gripper {
 			return;
 		}
 		LivingEntity target = getTarget();
-		if (target != null && FOE.test(level, this, target)) {
+		if (target != null && fairFoe(level, target)) {
 			go(Task.FIGHT, "a foe: " + target.getName().getString());
 		}
 	}
@@ -828,7 +844,7 @@ public class GiantSpider extends Spider implements Gripper {
 		if (foe == null || !foe.isAlive() || foe.level() != level) {
 			return "its foe is gone";
 		}
-		if (!FOE.test(level, this, foe)) {
+		if (!fairFoe(level, foe)) {
 			return "its foe is no foe now";
 		}
 		double range = getAttributeValue(Attributes.FOLLOW_RANGE);
@@ -917,7 +933,7 @@ public class GiantSpider extends Spider implements Gripper {
 		}
 		hurtSeen = stamp;
 		LivingEntity by = getLastHurtByMob();
-		return by != null && FOE.test(level, this, by) ? by : null;
+		return by != null && fairFoe(level, by) ? by : null;
 	}
 
 	// --- transitions ------------------------------------------------------------------------------------------

@@ -16,7 +16,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
-/** Visible meters behind the {@code show_meters} game rule (specs/drowned.md "Meter look"). */
+/** Visible meters behind the {@code show_meters} game rule (specs/drowned/README.md "Meter look"). */
 public final class Meters {
 	/** A drowned's grip on its victim (blue). */
 	public static final byte GRIP = 0;

@@ -42,14 +42,18 @@ public final class BoggedLurk {
 
 	/** Whom it hides from and ambushes: vanilla's combat rules (no creative or spectator players), at vanilla's sneaking and invisibility ranges. */
 	private static final TargetingConditions NOTICE = TargetingConditions.forCombat().range(BoggedTuning.NOTICE_RANGE).ignoreLineOfSight();
+	private static final TargetingConditions FOE = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
 
 	private static final class Mind {
 		final Phases<State> phases;
 		final Travel<BlockPos> travel = new Travel<>(BoggedTuning.PATH_TRIES, BoggedTuning.SPOT_FORGET_TICKS, BoggedTuning.PATH_PAUSE_TICKS);
 		@Nullable BlockPos spot;
 		long lastTarget;
+		int hurtSeen;
+		boolean judging;
 
 		Mind(Bogged bogged) {
+			hurtSeen = bogged.getLastHurtByMobTimestamp();
 			phases = Phases.of("bogged", State.class)
 					.openEnded(State.IDLE, "vanilla AI; looks for a hiding spot once a second near a survival player")
 					.limit(State.TRAVEL, BoggedTuning.TRAVEL_TIMEOUT, State.IDLE)
@@ -69,6 +73,15 @@ public final class BoggedLurk {
 
 	private static Mind mind(Bogged bogged) {
 		return MINDS.computeIfAbsent(bogged, Mind::new);
+	}
+
+	/** Refuses vanilla targeting while walking to or crouched in a hiding spot. */
+	public static boolean mayTarget(Bogged bogged) {
+		Mind mind = MINDS.get(bogged);
+		if (mind == null || mind.judging) {
+			return true;
+		}
+		return !mind.phases.is(State.TRAVEL) && !mind.phases.is(State.LURK);
 	}
 
 	/** Whether this bogged is lurking right now (tests). */
@@ -93,6 +106,7 @@ public final class BoggedLurk {
 	public static void lurkAt(Bogged bogged, BlockPos spot) {
 		Mind mind = mind(bogged);
 		mind.spot = spot.immutable();
+		mind.hurtSeen = bogged.getLastHurtByMobTimestamp();
 		mind.phases.go(State.LURK, "set lurking (test)");
 		bogged.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, bogged.getYRot(), 0.0F);
 	}
@@ -101,6 +115,7 @@ public final class BoggedLurk {
 	public static void travelTo(Bogged bogged, BlockPos spot) {
 		Mind mind = mind(bogged);
 		mind.spot = spot.immutable();
+		mind.hurtSeen = bogged.getLastHurtByMobTimestamp();
 		mind.travel.restart();
 		mind.phases.go(State.TRAVEL, "sent to a spot (test)");
 	}
@@ -147,6 +162,7 @@ public final class BoggedLurk {
 
 	private static void idle(ServerLevel level, Bogged bogged, Mind mind, long now) {
 		posture(bogged, Pose.STANDING);
+		mind.hurtSeen = bogged.getLastHurtByMobTimestamp();
 		if ((now + bogged.getId()) % BoggedTuning.SEARCH_INTERVAL != 0 || bogged.getTarget() != null || Warded.mover(bogged, 0) != null) {
 			return;
 		}
@@ -164,7 +180,7 @@ public final class BoggedLurk {
 
 	private static void travel(ServerLevel level, Bogged bogged, Mind mind, long now) {
 		posture(bogged, Pose.STANDING);
-		LivingEntity attacker = hitBy(bogged);
+		LivingEntity attacker = hitBy(level, bogged, mind);
 		if (attacker != null) {
 			ambush(bogged, mind, attacker, now, "hit on its way");
 			return;
@@ -201,7 +217,7 @@ public final class BoggedLurk {
 			toIdle(bogged, mind, "no spot");
 			return;
 		}
-		LivingEntity attacker = hitBy(bogged);
+		LivingEntity attacker = hitBy(level, bogged, mind);
 		if (attacker != null) {
 			ambush(bogged, mind, attacker, now, "hit in hiding");
 			return;
@@ -231,7 +247,7 @@ public final class BoggedLurk {
 		}
 		Vec3[] points = Gaze.bodyPoints(bogged.position(), bogged.getBbWidth(), bogged.getBbHeight(), bogged.getEyeHeight(), nearest.getEyePosition());
 		boolean seen = false;
-		for (Player player : level.getNearbyPlayers(NOTICE, bogged, bogged.getBoundingBox().inflate(BoggedTuning.NOTICE_RANGE))) {
+		for (Player player : nearbySurvival(level, bogged, mind)) {
 			double d = Math.sqrt(player.distanceToSqr(bogged));
 			boolean faces = Gaze.looksAt(level, player, BoggedTuning.BACK_TURNED_HALF_ANGLE, false, points);
 			if (d < BoggedTuning.TOO_CLOSE || (d < BoggedTuning.AMBUSH_RANGE && !faces && bogged.hasLineOfSight(player))) {
@@ -240,7 +256,7 @@ public final class BoggedLurk {
 			}
 			seen |= Gaze.looksAt(level, player, BoggedTuning.UNSEEN_HALF_ANGLE, true, points);
 		}
-		// Unseen, it slips away to another spot now and then (often once its player has moved off).
+		// Unseen, it slips away to another spot periodically (often once its player has moved off).
 		double fromSpot = Math.sqrt(nearest.distanceToSqr(centre));
 		int oneIn = fromSpot > BoggedTuning.FOLLOW_DISTANCE ? BoggedTuning.MOVE_ONE_IN_FOLLOWING : BoggedTuning.MOVE_ONE_IN;
 		if (!seen && bogged.getRandom().nextInt(oneIn) == 0) {
@@ -255,6 +271,7 @@ public final class BoggedLurk {
 
 	private static void hunt(Bogged bogged, Mind mind, long now) {
 		posture(bogged, Pose.STANDING);
+		mind.hurtSeen = bogged.getLastHurtByMobTimestamp();
 		LivingEntity target = bogged.getTarget();
 		if (mind.phases.settling()) {
 			// The ambush: it stands and turns on its target before vanilla's bow fight moves it.
@@ -271,12 +288,45 @@ public final class BoggedLurk {
 		}
 	}
 
-	private static @Nullable LivingEntity hitBy(Bogged bogged) {
-		return bogged.hurtTime > 0 ? bogged.getLastHurtByMob() : null;
+	private static @Nullable LivingEntity hitBy(ServerLevel level, Bogged bogged, Mind mind) {
+		int stamp = bogged.getLastHurtByMobTimestamp();
+		if (stamp == mind.hurtSeen) {
+			return null;
+		}
+		mind.hurtSeen = stamp;
+		LivingEntity attacker = bogged.getLastHurtByMob();
+		if (attacker == null || !attacker.isAlive()) {
+			return null;
+		}
+		mind.judging = true;
+		try {
+			return FOE.test(level, bogged, attacker) ? attacker : null;
+		} finally {
+			mind.judging = false;
+		}
 	}
 
 	private static @Nullable Player nearestSurvival(ServerLevel level, Bogged bogged) {
-		return level.getNearestPlayer(NOTICE, bogged);
+		Mind mind = MINDS.get(bogged);
+		if (mind != null) {
+			mind.judging = true;
+		}
+		try {
+			return level.getNearestPlayer(NOTICE, bogged);
+		} finally {
+			if (mind != null) {
+				mind.judging = false;
+			}
+		}
+	}
+
+	private static java.util.List<Player> nearbySurvival(ServerLevel level, Bogged bogged, Mind mind) {
+		mind.judging = true;
+		try {
+			return level.getNearbyPlayers(NOTICE, bogged, bogged.getBoundingBox().inflate(BoggedTuning.NOTICE_RANGE));
+		} finally {
+			mind.judging = false;
+		}
 	}
 
 	private static void ambush(Bogged bogged, Mind mind, LivingEntity target, long now, String why) {

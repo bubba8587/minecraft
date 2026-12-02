@@ -46,7 +46,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** The lurker's states and senses, one per drowned, server only (specs/drowned.md). */
+/** The lurker's states and senses, one per drowned, server only (specs/drowned/README.md). */
 public final class DrownedMind {
 	public enum State {
 		/** Vanilla: wandering (and vanilla's daytime "go back to water"). */
@@ -533,7 +533,7 @@ public final class DrownedMind {
 		drowned.setDeltaMovement(vx, vy, vz);
 	}
 
-	/** Restless lurking: moves to another spot unseen (specs/drowned.md "Restless lurking"). True when it set off. */
+	/** Restless lurking: moves to another spot unseen (specs/drowned/README.md "Restless lurking"). True when it set off. */
 	private boolean shift(Drowned drowned, ServerLevel level, LurkSpots.Spot s) {
 		if (seen || stared) {
 			return false;
@@ -1067,7 +1067,7 @@ public final class DrownedMind {
 	// --- being hit ------------------------------------------------------------------------------
 
 	/**
-	 * A hit on the drowned: feeds the grip meter while holding someone, else it is found out (specs/drowned.md
+	 * A hit on the drowned: feeds the grip meter while holding someone, else it is found out (specs/drowned/README.md
 	 * "Breaking free").
 	 */
 	public void hurt(Drowned drowned, ServerLevel level, Entity attacker, @Nullable Entity direct, @Nullable ItemStack weapon, float damage) {

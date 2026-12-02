@@ -7,7 +7,7 @@ import net.minecraft.client.model.monster.zombie.DrownedModel;
 import net.minecraft.client.renderer.entity.state.ZombieRenderState;
 import net.minecraft.util.Mth;
 
-/** The drowned's two postures, upright and lying (swimming, or the sidewinding crawl on land) (specs/drowned.md). */
+/** The drowned's two postures, upright and lying (swimming, or the sidewinding crawl on land) (specs/drowned/README.md). */
 public final class DrownedPoses {
 	/** The hint shown when a drowned grabs you (instead of vanilla's "Press Shift to dismount"). */
 	public static final String GRABBED_HINT = "bubbas_reworked_mobs.drowned.grabbed";

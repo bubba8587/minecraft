@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * The lurking drowned (specs/drowned.md). Structure drowned_pool: land at x 0-6 (top at y 9), 2-deep shallows at
+ * The lurking drowned (specs/drowned/README.md). Structure drowned_pool: land at x 0-6 (top at y 9), 2-deep shallows at
  * x 7-11 (floor top y 7, surface ~8.89), an 8-deep pit at x 12-18 (floor top y 1), all between z 4 and 12. Each test
  * has its own environment so its batch is alone (a drowned senses 16 blocks).
  */
@@ -456,7 +456,7 @@ public class DrownedGameTest {
 		helper.succeed();
 	}
 
-	// --- ways out: the player-action table's cells (specs/drowned.md "Player actions") -------------------
+	// --- ways out: the player-action table's cells (specs/drowned/README.md "Player actions") -------------------
 
 	/**
 	 * The pool split by a wall (x 12, three blocks over the surface, across the whole structure): the pit's drowned

@@ -71,7 +71,7 @@ public final class SpiderTuning {
 	/** When its meal gets away, a player this near makes it drop and fight; else it goes back to sleep. */
 	public static final double NEST_FIGHT_RANGE = 8.0;
 
-	// --- the grip (adapted from the drowned grab, specs/drowned.md "Danger rework") --------------------
+	// --- the grip (adapted from the drowned grab, specs/drowned/README.md "Danger rework") --------------------
 
 	/** Grip starts here, rises each tick while it holds, and lets go at 0. Hits loosen it (DrownedMind.gripPoints). */
 	public static final float GRIP_START = 50.0F;

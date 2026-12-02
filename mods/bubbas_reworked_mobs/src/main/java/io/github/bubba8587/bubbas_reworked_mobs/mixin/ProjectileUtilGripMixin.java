@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.function.Predicate;
 
-/** A gripping mob is never "your own vehicle" to the crosshair pick (specs/drowned.md "Why the victim rides"). */
+/** A gripping mob is never "your own vehicle" to the crosshair pick (specs/drowned/README.md "Why the victim rides"). */
 @Mixin(net.minecraft.world.entity.projectile.ProjectileUtil.class)
 abstract class ProjectileUtilGripMixin {
 	@WrapOperation(method = "getEntityHitResult(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;D)Lnet/minecraft/world/phys/EntityHitResult;",

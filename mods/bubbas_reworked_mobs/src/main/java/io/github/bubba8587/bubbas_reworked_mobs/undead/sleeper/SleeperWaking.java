@@ -41,6 +41,7 @@ public final class SleeperWaking {
 		}
 		Monster mob = ModEntities.woken(block.variant()).create(level, EntitySpawnReason.TRIGGERED);
 		if (mob == null) {
+			sleeper.cancelWake();
 			return null;
 		}
 		float yRot = state.getValue(SleeperBlock.FACING).toYRot();

@@ -11,7 +11,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
  * lives with its siblings in a milestone class (the method there has no {@code @GameTest} of its own, so the full
  * suite runs it once); the annotation (environment, structure, ticks) is the one it had there. Everything else in this
  * source set is the milestone suite, registered only with -PmilestoneTests. Objectives: the "Milestone test objectives"
- * of specs/undead/README.md, creepers/README.md, endermen/README.md, drowned.md, mob-factory/README.md, graveyards.md, spiders/README.md and
+ * of specs/undead/README.md, creepers/README.md, endermen/README.md, drowned/README.md, mob-factory/README.md, graveyards.md, spiders/README.md and
  * monster-camps/README.md, wither-captain.md, soulfire.md.
  */
 public class ReworkedMobsCoreGameTest {
@@ -43,7 +43,7 @@ public class ReworkedMobsCoreGameTest {
 		new GravesGameTest().yardHasStonesWithoutNamesAndSleepers(helper);
 	}
 
-	// --- drowned (specs/drowned.md) ---
+	// --- drowned (specs/drowned/README.md) ---
 
 	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_grab", structure = DrownedGameTest.FIELD, maxTicks = 300)
 	public void drownedGrabsAndDragsToDeepWater(GameTestHelper helper) {

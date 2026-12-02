@@ -26,7 +26,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
-/** Meter bars: on the held player's HUD and over mobs in the world (specs/drowned.md, specs/creepers/README.md). */
+/** Meter bars: on the held player's HUD and over mobs in the world (specs/drowned/README.md, specs/creepers/README.md). */
 public final class MeterBars {
 	/** Entity id to (kind << 8 | value). */
 	private static final Int2IntOpenHashMap METERS = new Int2IntOpenHashMap();

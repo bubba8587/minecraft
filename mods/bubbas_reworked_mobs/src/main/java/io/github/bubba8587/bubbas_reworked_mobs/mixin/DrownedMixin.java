@@ -38,7 +38,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Every vanilla drowned becomes a lurker (specs/drowned.md "Setup"). */
+/** Every vanilla drowned becomes a lurker (specs/drowned/README.md "Setup"). */
 @Mixin(Drowned.class)
 abstract class DrownedMixin extends Zombie implements DrownedAccess {
 	@Unique
@@ -160,7 +160,7 @@ abstract class DrownedMixin extends Zombie implements DrownedAccess {
 		}
 	}
 
-	/** Rising over a ledge while swimming (specs/drowned.md "Not vanilla, and why"). */
+	/** Rising over a ledge while swimming (specs/drowned/README.md "Not vanilla, and why"). */
 	@Inject(method = "travelInWater", at = @At("TAIL"))
 	private void brm$climbLedges(Vec3 input, double baseGravity, boolean isFalling, double oldY, CallbackInfo ci) {
 		if (level().isClientSide() || brm$vanilla || !brm$mind().wantsToSwim() || !horizontalCollision || !isUnderWater()
@@ -196,7 +196,7 @@ abstract class DrownedMixin extends Zombie implements DrownedAccess {
 		return null;
 	}
 
-	/** The victim held by the ankles, from the swim amount both sides tick (specs/drowned.md "Held by the ankles"). */
+	/** The victim held by the ankles, from the swim amount both sides tick (specs/drowned/README.md "Held by the ankles"). */
 	@Override
 	protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
 		float lying = getSwimAmount(1.0F);

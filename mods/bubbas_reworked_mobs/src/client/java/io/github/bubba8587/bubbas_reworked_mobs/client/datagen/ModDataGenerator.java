@@ -188,6 +188,8 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			builder.add(ModCreativeTabs.MAIN_KEY, "Bubba's Reworked Mobs");
 			builder.add(ModBlocks.LOOT_DISPLAY, "Loot on Display");
 			builder.add(ModBlocks.GRAVESTONE, "Gravestone");
+			builder.add("gravestone.edit", "Edit Gravestone");
+			builder.add("item.bubbas_reworked_mobs.fabricator_heart", "Fabricator Heart");
 			builder.add(LootDisplays.BURIED_HINT, "It's buried. Dig it up with a shovel.");
 			String display = "commands." + BubbasReworkedMobs.MOD_ID + ".display.";
 			builder.add(display + "success", "Put %s on display (%s) at %s, %s, %s");
@@ -199,15 +201,15 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			builder.add(ModGameRules.MONSTER_CAP_PERCENT.getDescriptionId(), "Natural monster cap (% of vanilla)");
 			builder.add(ModGameRules.WATCHER_CREEPERS.getDescriptionId(), "Creepers spawn as watchers");
 			builder.add(ModGameRules.CAIRN_ENDERMEN.getDescriptionId(), "Overworld endermen spawn at cairns");
-			builder.add(ModGameRules.SHOW_METERS.getDescriptionId(), "Show mob meters (drowned grip, creeper startle)");
-			builder.add(io.github.bubba8587.bubbas_reworked_mobs.client.drowned.DrownedPoses.GRABBED_HINT, "A drowned has you! Hit it hard and fast to break free");
+			builder.add(ModGameRules.SHOW_METERS.getDescriptionId(), "Show mob meters (drowned/spider grip, creeper startle)");
+			builder.add(io.github.bubba8587.bubbas_reworked_mobs.client.drowned.DrownedPoses.GRABBED_HINT, "A drowned has you! Hit it hard and fast to break free.");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders.NEST_SPIDER, "Spider");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders.SPIDER_NEST, "Spider Nest");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders.GIANT_SPIDER, "Giant Spider");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders.SPUN_WEB, "Spider Web");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders.SILK_COCOON, "Silk Cocoon");
 			builder.add("bubbas_reworked_mobs.spider.cocooned", "Cocooned!");
-			builder.add("bubbas_reworked_mobs.spider.grabbed", "A spider has you! Hit it hard and fast to break free");
+			builder.add("bubbas_reworked_mobs.spider.grabbed", "A spider has you! Hit it hard and fast to break free.");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPosts.SIGN_LINE_1, "Trader Post");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPosts.SIGN_LINE_2, "All welcome");
 			// Structure and item tag names (Explorer's Compass, recipe viewers; specs/compat.md)
@@ -244,8 +246,8 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			builder.add("death.attack.bubbas_reworked_mobs.soul_fire.player", "%1$s walked into soul fire while fighting %2$s");
 			builder.add("death.attack.bubbas_reworked_mobs.soul_campfire", "%1$s was consumed by a soul campfire");
 			builder.add("death.attack.bubbas_reworked_mobs.soul_campfire.player", "%1$s stepped onto a soul campfire while fighting %2$s");
-			builder.add("death.attack.bubbas_reworked_mobs.soul_burn", "%1$s burned away with Soulfire");
-			builder.add("death.attack.bubbas_reworked_mobs.soul_burn.player", "%1$s burned away with Soulfire while fighting %2$s");
+			builder.add("death.attack.bubbas_reworked_mobs.soul_burn", "%1$s burned away in soul fire");
+			builder.add("death.attack.bubbas_reworked_mobs.soul_burn.player", "%1$s burned away in soul fire while fighting %2$s");
 			builder.add("tag.damage_type.bubbas_reworked_mobs.bypasses_totems", "Bypasses Totems");
 			// Eye of the Soul (specs/soulfire.md)
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.soulfire.phasing.Phasing.EYE_OF_THE_SOUL, "Eye of the Soul");

@@ -82,7 +82,7 @@ public final class CampMemberMind {
 			return true;
 		}
 		if (this.guard != null) {
-			return this.mob.isWithinHome(target.blockPosition());
+			return this.guard.sees(this.mob.blockPosition()) && this.mob.isWithinHome(target.blockPosition());
 		}
 		return !this.phases.is(State.WALKING_HOME);
 	}

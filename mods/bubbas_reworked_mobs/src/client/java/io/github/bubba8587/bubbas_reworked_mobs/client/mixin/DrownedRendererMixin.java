@@ -11,7 +11,7 @@ import org.joml.Quaternionfc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Lying flat in place of vanilla's swim tilt, posed by {@link DrownedPoses} (specs/drowned.md "Postures"). */
+/** Lying flat in place of vanilla's swim tilt, posed by {@link DrownedPoses} (specs/drowned/README.md "Postures"). */
 @Mixin(DrownedRenderer.class)
 abstract class DrownedRendererMixin {
 	@WrapOperation(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/ZombieRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",

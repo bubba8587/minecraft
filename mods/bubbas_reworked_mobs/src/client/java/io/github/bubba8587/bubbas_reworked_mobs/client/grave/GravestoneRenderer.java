@@ -25,6 +25,7 @@ public class GravestoneRenderer extends AbstractSignRenderer<StandingSignRenderS
 	private static final float FACE_OFFSET = (GraveTextLayout.FACE_Z - 8.0F) / 16.0F + 0.003F;
 	private static final float TEXT_HEIGHT = (GraveTextLayout.TEXT_CENTRE_Y - 8.0F) / 16.0F;
 	private static final float SCALE = 1.0F / (16.0F * GraveTextLayout.FONT_PX_PER_BLOCK_PX);
+	private static final SignRenderState.SignTransformations[] TRANSFORMATIONS = buildTransformations();
 
 	public GravestoneRenderer(BlockEntityRendererProvider.Context context) {
 		super(context);
@@ -39,8 +40,17 @@ public class GravestoneRenderer extends AbstractSignRenderer<StandingSignRenderS
 	public void extractRenderState(SignBlockEntity blockEntity, StandingSignRenderState state, float partialTicks, Vec3 cameraPosition,
 			ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
 		super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
-		float angle = RotationSegment.convertToDegrees(blockEntity.getBlockState().getValue(StandingSignBlock.ROTATION));
-		state.transformations = new SignRenderState.SignTransformations(text(angle, true), text(angle, false));
+		int rotation = blockEntity.getBlockState().getValue(StandingSignBlock.ROTATION) & 15;
+		state.transformations = TRANSFORMATIONS[rotation];
+	}
+
+	private static SignRenderState.SignTransformations[] buildTransformations() {
+		SignRenderState.SignTransformations[] out = new SignRenderState.SignTransformations[16];
+		for (int i = 0; i < 16; i++) {
+			float angle = RotationSegment.convertToDegrees(i);
+			out[i] = new SignRenderState.SignTransformations(text(angle, true), text(angle, false));
+		}
+		return out;
 	}
 
 	private static Transformation text(float angle, boolean front) {

@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Sneaking doesn't get a held player off their {@link io.github.bubba8587.bubbas_reworked_mobs.grip.Gripper}
- * (specs/drowned.md "Why the victim rides").
+ * (specs/drowned/README.md "Why the victim rides").
  */
 @Mixin(Player.class)
 abstract class PlayerGripMixin {

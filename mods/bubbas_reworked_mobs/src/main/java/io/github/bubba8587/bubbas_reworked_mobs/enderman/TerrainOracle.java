@@ -155,11 +155,11 @@ public final class TerrainOracle {
 		return future.join();
 	}
 
-	/** The server's registries, for worldgen mods whose terrain hooks expect a region (mixin/compat). */
-	private static volatile @Nullable RegistryAccess registries;
+	/** The server's registries on the worker thread, for worldgen mods whose terrain hooks expect a region (mixin/compat). */
+	private static final ThreadLocal<@Nullable RegistryAccess> REGISTRIES = new ThreadLocal<>();
 
 	public static @Nullable RegistryAccess registries() {
-		return registries;
+		return REGISTRIES.get();
 	}
 
 	/** Whether a regeneration failure was logged already (one warning per run, not one per chunk). */
@@ -172,7 +172,6 @@ public final class TerrainOracle {
 	/** Forgets every level's regenerated chunks (the server stopped). */
 	public static void clearAll() {
 		CACHE.clear();
-		registries = null;
 	}
 
 	private static CompletableFuture<TerrainChunk> request(ServerLevel level, int chunkX, int chunkZ) {
@@ -180,7 +179,6 @@ public final class TerrainOracle {
 		BoundingBox chunkBox = new BoundingBox(pos.getMinBlockX(), level.getMinY(), pos.getMinBlockZ(), pos.getMaxBlockX(), level.getMaxY(), pos.getMaxBlockZ());
 		CompletableFuture<List<StructureStart>> found = level.hasChunk(chunkX, chunkZ) ? structureStarts(level, chunkX, chunkZ)
 				: CompletableFuture.completedFuture(List.of());
-		registries = level.registryAccess();
 		ChunkGenerator generator = level.getChunkSource().getGenerator();
 		RandomState randomState = level.getChunkSource().randomState();
 		long seed = level.getSeed();
@@ -285,7 +283,12 @@ public final class TerrainOracle {
 		BiomeResolver local = (qx, qy, qz) -> qx >= minQx && qx < minQx + 4 && qz >= minQz && qz < minQz + 4
 				? chunk.getNoiseBiome(qx, qy, qz) : resolver.getNoiseBiome(qx, qy, qz);
 		BiomeManager biomes = new BiomeManager(local, BiomeManager.obfuscateSeed(seed));
-		generator.buildTerrain(chunk, Blender.empty(), randomState, structures, biomes, null, null).join();
+		REGISTRIES.set(level.registryAccess());
+		try {
+			generator.buildTerrain(chunk, Blender.empty(), randomState, structures, biomes, null, null).join();
+		} finally {
+			REGISTRIES.remove();
+		}
 		long t2 = System.nanoTime();
 		if (PROFILE) {
 			BubbasReworkedMobs.LOGGER.info("[target-world] chunk {}: biomes {} ms, terrain {} ms", pos, (t1 - t0) / 1000000, (t2 - t1) / 1000000);

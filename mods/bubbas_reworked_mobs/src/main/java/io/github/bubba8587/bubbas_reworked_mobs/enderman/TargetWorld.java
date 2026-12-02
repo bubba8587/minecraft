@@ -58,6 +58,9 @@ public final class TargetWorld {
 		if (override != null) {
 			return override.surface.applyAsInt(x, z);
 		}
+		if (level.getServer() instanceof GameTestServer) {
+			return Integer.MIN_VALUE;
+		}
 		TerrainOracle.TerrainChunk chunk = TerrainOracle.get(level, x >> 4, z >> 4);
 		return chunk == null ? Integer.MIN_VALUE : chunk.surface(x, z);
 	}
@@ -67,6 +70,11 @@ public final class TargetWorld {
 		Override override = new Override(level, box, terrain, surface);
 		OVERRIDES.add(override);
 		return () -> OVERRIDES.remove(override);
+	}
+
+	/** Drops any leftover test overrides (server stop). */
+	public static void clearOverrides() {
+		OVERRIDES.clear();
 	}
 
 	private static @Nullable Override override(ServerLevel level, int x, int y, int z) {

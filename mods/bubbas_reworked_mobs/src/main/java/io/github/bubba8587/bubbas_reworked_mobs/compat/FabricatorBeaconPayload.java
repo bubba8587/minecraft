@@ -35,9 +35,11 @@ public final class FabricatorBeaconPayload implements BeaconPayload {
 
 	@Override
 	public List<Component> describe(ItemStack stack, BeaconContext context) {
-		return List.of(Component.literal("Mining Fatigue III").withStyle(ChatFormatting.RED),
-				Component.literal("Weakness").withStyle(ChatFormatting.RED),
-				Component.literal("Slowness").withStyle(ChatFormatting.RED));
+		return List.of(
+				Component.translatable("potion.withAmplifier", net.minecraft.world.effect.MobEffects.MINING_FATIGUE.value().getDisplayName(),
+						Component.translatable("potion.potency.2")).withStyle(ChatFormatting.RED),
+				net.minecraft.world.effect.MobEffects.WEAKNESS.value().getDisplayName().copy().withStyle(ChatFormatting.RED),
+				net.minecraft.world.effect.MobEffects.SLOWNESS.value().getDisplayName().copy().withStyle(ChatFormatting.RED));
 	}
 
 	@Override

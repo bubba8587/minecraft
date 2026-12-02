@@ -424,7 +424,7 @@ public final class Fabricators {
 				warden.setYHeadRot(yaw);
 				warden.setYBodyRot(yaw);
 				for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, AABB.of(site.box()).inflate(FabricatorTuning.HEAR_SPAWNER),
-						EntitySelector.NO_CREATIVE_OR_SPECTATOR)) {
+						EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(EntitySelector.ENTITY_STILL_ALIVE))) {
 					if (!player.isShiftKeyDown() && inMachineZone(site, player.blockPosition())) {
 						wakeWarden(warden, player);
 						break;

@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Block-level searches for the drowned (specs/drowned.md): lurk spots (2-deep water by a shore) and the deepest water
+ * Block-level searches for the drowned (specs/drowned/README.md): lurk spots (2-deep water by a shore) and the deepest water
  * nearby (where it drags a victim). Bounded: a fixed number of columns, a fixed scan height each.
  */
 public final class LurkSpots {
@@ -48,7 +48,7 @@ public final class LurkSpots {
 	}
 
 	/**
-	 * The best lurk spot round {@code around}, skipping {@code avoid} and {@code skipped}, or null (specs/drowned.md).
+	 * The best lurk spot round {@code around}, skipping {@code avoid} and {@code skipped}, or null (specs/drowned/README.md).
 	 */
 	public static @Nullable Spot find(Level level, Entity drowned, Entity around, @Nullable BlockPos avoid, Predicate<BlockPos> skipped,
 			RandomSource random) {

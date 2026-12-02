@@ -8,7 +8,7 @@ import net.minecraft.world.entity.monster.zombie.Drowned;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
-/** Reports: drowned traces as text (`python3 tools/report.py mobs <method>`; specs/drowned.md). */
+/** Reports: drowned traces as text (`python3 tools/report.py mobs <method>`; specs/drowned/README.md). */
 public class DrownedReports {
 	/** A player under water in the pit, then out on the bank: the hunt, and what the drowned does when they climb out. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_hunt_trace", structure = DrownedGameTest.FIELD, maxTicks = 320)

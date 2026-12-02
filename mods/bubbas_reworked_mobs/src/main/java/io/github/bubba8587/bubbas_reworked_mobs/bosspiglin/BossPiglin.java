@@ -465,6 +465,9 @@ public class BossPiglin extends AbstractPiglin {
 			case SEATED, ALONE, HOMING, FLEEING -> saved;
 			case FIGHTING, WARDED, RETURNING -> Mind.RETURNING;
 		};
+		if (this.seat == null) {
+			this.setNoGravity(false);
+		}
 		this.mind.go(this.seat == null ? Mind.FLEEING : next, "loaded");
 		this.syncMind();
 	}

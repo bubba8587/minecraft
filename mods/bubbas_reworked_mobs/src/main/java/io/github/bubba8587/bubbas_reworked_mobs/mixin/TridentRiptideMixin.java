@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Riptide frees a held player, on both sides (specs/drowned.md "Breaking free"). */
+/** Riptide frees a held player, on both sides (specs/drowned/README.md "Breaking free"). */
 @Mixin(TridentItem.class)
 abstract class TridentRiptideMixin {
 	@Inject(method = "releaseUsing", at = @At("HEAD"))
@@ -23,7 +23,8 @@ abstract class TridentRiptideMixin {
 			return;
 		}
 		int timeHeld = ((TridentItem) (Object) this).getUseDuration(itemStack, entity) - remainingTime;
-		if (timeHeld < 10 || !(EnchantmentHelper.getTridentSpinAttackStrength(itemStack, player) > 0.0F) || !player.isInWaterOrRain()) {
+		if (timeHeld < 10 || itemStack.nextDamageWillBreak()
+				|| !(EnchantmentHelper.getTridentSpinAttackStrength(itemStack, player) > 0.0F) || !player.isInWaterOrRain()) {
 			return;
 		}
 		if (level.isClientSide()) {

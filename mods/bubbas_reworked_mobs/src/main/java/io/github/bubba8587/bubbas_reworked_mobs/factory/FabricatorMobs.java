@@ -106,7 +106,9 @@ public final class FabricatorMobs {
 	/** Wakes it: the AI comes back, a reworked mob of the world. */
 	public static void wake(Mob mob) {
 		mob.removeAttached(DEACTIVATED);
-		((io.github.bubba8587.bubbas_reworked_mobs.mixin.MobPersistenceAccessor) mob).brm$setPersistenceRequired(false);
+		if (!mob.hasCustomName()) {
+			((io.github.bubba8587.bubbas_reworked_mobs.mixin.MobPersistenceAccessor) mob).brm$setPersistenceRequired(false);
+		}
 		mob.setSilent(false);
 		mob.setXRot(0.0F);
 		if (mob.level() instanceof ServerLevel level) {

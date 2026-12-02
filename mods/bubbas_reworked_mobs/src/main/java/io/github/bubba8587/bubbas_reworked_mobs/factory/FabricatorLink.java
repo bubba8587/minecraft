@@ -32,7 +32,7 @@ public final class FabricatorLink {
 		CompoundTag tag = new CompoundTag();
 		tag.putBoolean(HEART_KEY, true);
 		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-		stack.set(DataComponents.ITEM_NAME, Component.literal("Fabricator Heart"));
+		stack.set(DataComponents.ITEM_NAME, Component.translatable("item.bubbas_reworked_mobs.fabricator_heart"));
 		return stack;
 	}
 

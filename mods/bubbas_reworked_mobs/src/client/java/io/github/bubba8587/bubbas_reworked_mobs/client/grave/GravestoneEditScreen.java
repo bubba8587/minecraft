@@ -6,6 +6,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.grave.GraveTextLayout;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
@@ -22,7 +23,7 @@ public class GravestoneEditScreen extends AbstractSignEditScreen {
 	private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(BubbasReworkedMobs.MOD_ID, "textures/block/gravestone.png");
 
 	public GravestoneEditScreen(SignBlockEntity sign, SignTextSlot slot, boolean shouldFilter) {
-		super(sign, slot, shouldFilter);
+		super(sign, slot, shouldFilter, Component.translatable("gravestone.edit"));
 	}
 
 	@Override

@@ -151,6 +151,12 @@ public class ZombifiedBossPiglin extends ZombifiedPiglin {
 		this.bossEvent.setName(this.getDisplayName());
 	}
 
+	@Override
+	protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+		super.readAdditionalSaveData(input);
+		this.bossEvent.setName(this.getDisplayName());
+	}
+
 	// --- conversion from the Boss Piglin ----------------------------------------------------------------
 
 	/** Becomes this on zombifying: vanilla's conversion (gear, name, persistence, nausea) plus the boss's health ratio. */

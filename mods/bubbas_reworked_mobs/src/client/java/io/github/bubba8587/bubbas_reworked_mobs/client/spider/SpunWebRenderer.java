@@ -38,11 +38,14 @@ public class SpunWebRenderer extends EntityRenderer<SpunWeb, SpunWebRenderer.Sta
 		return new State();
 	}
 
+	private record WebKey(java.util.UUID id, List<SpunWeb.Strand> strands, int tearBits, Vec3 pos, double texel) {
+	}
+
 	@Override
 	public void extractRenderState(SpunWeb entity, State state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
 		double texel = PixelStrands.texel();
-		String key = entity.getUUID() + "|" + entity.strands().hashCode() + "|" + entity.tear() + "|" + entity.position() + "|" + texel;
+		WebKey key = new WebKey(entity.getUUID(), entity.strands(), Float.floatToIntBits(entity.tear()), entity.position(), texel);
 		state.pixels = cache.get(entity, key, () -> build(entity, entity.level(), texel));
 	}
 

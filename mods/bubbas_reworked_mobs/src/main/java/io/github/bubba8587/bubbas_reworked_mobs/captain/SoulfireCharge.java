@@ -42,10 +42,14 @@ public class SoulfireCharge extends SmallFireball {
 		if (this.level() instanceof ServerLevel level) {
 			Entity target = hitResult.getEntity();
 			int fireBefore = target.getRemainingFireTicks();
+			boolean soulBefore = SoulBurning.isSoulBurning(target);
 			SoulBurning.igniteForSeconds(target, CaptainTuning.CHARGE_BURN_SECONDS);
 			DamageSource source = this.damageSources().fireball(this, this.getOwner());
 			if (!target.hurtServer(level, source, CaptainTuning.CHARGE_DAMAGE)) {
 				target.setRemainingFireTicks(fireBefore);
+				if (!soulBefore) {
+					SoulBurning.clear(target);
+				}
 			} else {
 				EnchantmentHelper.doPostAttackEffects(level, target, source);
 			}

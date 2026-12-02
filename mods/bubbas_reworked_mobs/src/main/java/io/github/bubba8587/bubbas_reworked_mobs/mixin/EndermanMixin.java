@@ -149,7 +149,8 @@ abstract class EndermanMixin extends Monster implements EndermanAccess {
 	/** Leaving by day under open sky, carried block and all (specs/endermen/minds.md); off on the game test server. */
 	@Inject(method = "customServerAiStep", at = @At("HEAD"), cancellable = true)
 	private void brm$leaveByDay(ServerLevel level, CallbackInfo ci) {
-		if (brm$mind == null || this.hasCustomName() || this.isPassenger() || this.isLeashed() || this.getTarget() != null
+		if (brm$mind == null || this.hasCustomName() || this.isPersistenceRequired() || this.isPassenger() || this.isLeashed()
+				|| this.getTarget() != null || brm$mind.is(EndermanMind.State.TRADE)
 				|| level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer
 				|| !level.isBrightOutside() || !level.canSeeSky(this.blockPosition())
 				|| this.random.nextInt(EndermanTuning.DAY_LEAVE_ONE_IN) != 0) {

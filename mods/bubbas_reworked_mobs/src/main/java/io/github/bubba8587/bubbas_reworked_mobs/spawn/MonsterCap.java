@@ -40,7 +40,7 @@ public final class MonsterCap {
 			return true;
 		}
 		if (type == EntityTypes.DROWNED) {
-			// Drowned's own allowance past the cut (specs/drowned.md).
+			// Drowned's own allowance past the cut (specs/drowned/README.md).
 			AABB box = new AABB(pos).inflate(DrownedTuning.NATURAL_NEAR_RANGE);
 			return level.getEntitiesOfClass(Drowned.class, box, EntitySelector.ENTITY_STILL_ALIVE).size() < DrownedTuning.NATURAL_NEAR_CAP;
 		}

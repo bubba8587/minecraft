@@ -36,6 +36,9 @@ public class SilkCocoonRenderer extends EntityRenderer<SilkCocoon, SilkCocoonRen
 		return new State();
 	}
 
+	private record CocoonKey(java.util.UUID id, Vec3 pos, Vec3 anchor, int yaw, float width, float height, int silk, double texel) {
+	}
+
 	@Override
 	public void extractRenderState(SilkCocoon entity, State state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
@@ -45,7 +48,8 @@ public class SilkCocoonRenderer extends EntityRenderer<SilkCocoon, SilkCocoonRen
 			return;
 		}
 		double texel = PixelStrands.texel();
-		String key = entity.position() + "|" + (int) victim.getYRot() + "|" + victim.getBbWidth() + "|" + victim.getBbHeight() + "|" + (int) entity.silk() + "|" + texel;
+		CocoonKey key = new CocoonKey(entity.getUUID(), entity.position(), entity.anchor(), (int) victim.getYRot(),
+				victim.getBbWidth(), victim.getBbHeight(), (int) entity.silk(), texel);
 		state.pixels = cache.get(entity, key, () -> build(entity, victim, texel));
 	}
 

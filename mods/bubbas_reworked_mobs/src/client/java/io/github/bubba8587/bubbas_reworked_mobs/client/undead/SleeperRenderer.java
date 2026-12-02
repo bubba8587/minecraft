@@ -103,7 +103,8 @@ public class SleeperRenderer implements BlockEntityRenderer<SleeperBlockEntity, 
 		state.variant = block.variant();
 		state.pose = sleeper.getBlockState().getValue(SleeperBlock.POSE);
 		state.facing = sleeper.getBlockState().getValue(SleeperBlock.FACING);
-		HumanoidRenderState humanoid = variants.get(state.variant).createState();
+		HumanoidRenderState humanoid = (state.variant == UndeadVariant.SKELETON || state.variant == UndeadVariant.STRAY)
+				? state.skeletonState : state.zombieState;
 		humanoid.entityType = ModEntities.woken(state.variant);
 		humanoid.lightCoords = state.lightCoords;
 		humanoid.headEquipment = renderable(sleeper, EquipmentSlot.HEAD);
@@ -111,8 +112,8 @@ public class SleeperRenderer implements BlockEntityRenderer<SleeperBlockEntity, 
 		humanoid.legsEquipment = renderable(sleeper, EquipmentSlot.LEGS);
 		humanoid.feetEquipment = renderable(sleeper, EquipmentSlot.FEET);
 		int seed = (int) sleeper.getBlockPos().asLong();
-		humanoid.rightHandItemStack = sleeper.getGear(EquipmentSlot.MAINHAND).copy();
-		humanoid.leftHandItemStack = sleeper.getGear(EquipmentSlot.OFFHAND).copy();
+		humanoid.rightHandItemStack = sleeper.getGear(EquipmentSlot.MAINHAND);
+		humanoid.leftHandItemStack = sleeper.getGear(EquipmentSlot.OFFHAND);
 		itemModels.updateForTopItem(humanoid.rightHandItemState, humanoid.rightHandItemStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, sleeper.getLevel(), null, seed);
 		itemModels.updateForTopItem(humanoid.leftHandItemState, humanoid.leftHandItemStack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, sleeper.getLevel(), null, seed + 1);
 		state.humanoid = humanoid;
@@ -120,7 +121,7 @@ public class SleeperRenderer implements BlockEntityRenderer<SleeperBlockEntity, 
 
 	private static ItemStack renderable(SleeperBlockEntity sleeper, EquipmentSlot slot) {
 		ItemStack stack = sleeper.getGear(slot);
-		return HumanoidArmorLayer.shouldRender(stack, slot) ? stack.copy() : ItemStack.EMPTY;
+		return HumanoidArmorLayer.shouldRender(stack, slot) ? stack : ItemStack.EMPTY;
 	}
 
 	@Override

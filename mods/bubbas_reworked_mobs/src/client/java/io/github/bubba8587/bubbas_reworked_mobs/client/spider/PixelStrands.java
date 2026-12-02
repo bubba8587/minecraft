@@ -61,9 +61,18 @@ public final class PixelStrands {
 		poseStack.translate(0.0F, -half, 0.0F);
 	}
 
+	private static final List<Cache> CACHES = new ArrayList<>();
+
+	/** Drops cached pixel geometry across all renderers (client disconnect). */
+	public static void clearCaches() {
+		for (Cache cache : CACHES) {
+			cache.entries.clear();
+		}
+	}
+
 	/** Pixels per entity, rebuilt when their key changes or after {@code refreshTicks} (light changes). */
 	public static final class Cache {
-		private record Entry(String key, long tick, List<Pixel> pixels) {
+		private record Entry(Object key, long tick, List<Pixel> pixels) {
 		}
 
 		private final Map<Integer, Entry> entries = new HashMap<>();
@@ -73,12 +82,13 @@ public final class PixelStrands {
 		public Cache(int refreshTicks, int pruneAbove) {
 			this.refreshTicks = refreshTicks;
 			this.pruneAbove = pruneAbove;
+			CACHES.add(this);
 		}
 
-		public List<Pixel> get(Entity entity, String key, Supplier<List<Pixel>> build) {
+		public List<Pixel> get(Entity entity, Object key, Supplier<List<Pixel>> build) {
 			long now = entity.level().getGameTime();
 			Entry e = this.entries.get(entity.getId());
-			if (e == null || !key.equals(e.key) || now - e.tick >= this.refreshTicks) {
+			if (e == null || !key.equals(e.key) || now < e.tick || now - e.tick >= this.refreshTicks) {
 				e = new Entry(key, now, build.get());
 				this.entries.put(entity.getId(), e);
 			}

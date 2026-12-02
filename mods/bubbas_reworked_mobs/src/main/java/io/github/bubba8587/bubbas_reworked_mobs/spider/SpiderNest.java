@@ -74,11 +74,21 @@ public class SpiderNest extends Entity {
 	}
 
 	private void scan(ServerLevel level) {
-		List<ServerPlayer> players = level.getEntitiesOfClass(ServerPlayer.class, triggerBox(), EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(EntitySelector.ENTITY_STILL_ALIVE));
+		List<ServerPlayer> players = level.getEntitiesOfClass(ServerPlayer.class, triggerBox(),
+				p -> EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p) && p.isAlive() && NestSpider.grabbable(level, null, p));
 		if (players.isEmpty()) {
 			return;
 		}
 		ServerPlayer player = players.getFirst();
+		double bestPlayerDist = player.distanceToSqr(this);
+		for (int i = 1; i < players.size(); i++) {
+			ServerPlayer candidate = players.get(i);
+			double d = candidate.distanceToSqr(this);
+			if (d < bestPlayerDist) {
+				bestPlayerDist = d;
+				player = candidate;
+			}
+		}
 		NestSpider best = null;
 		double bestDist = Double.MAX_VALUE;
 		for (NestSpider spider : sleepers(level)) {

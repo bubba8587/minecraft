@@ -1,6 +1,8 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.mixin;
 
+import io.github.bubba8587.bubbas_reworked_mobs.spider.GiantSpider;
+import io.github.bubba8587.bubbas_reworked_mobs.spider.NestSpider;
 import io.github.bubba8587.bubbas_reworked_mobs.spider.WebSettleGoal;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Monster;
@@ -20,6 +22,8 @@ abstract class SpiderSettleMixin extends Monster {
 
 	@Inject(method = "registerGoals", at = @At("TAIL"))
 	private void brm$settleGoal(CallbackInfo ci) {
-		goalSelector.addGoal(5, new WebSettleGoal((Spider) (Object) this));
+		if (!((Object) this instanceof NestSpider) && !((Object) this instanceof GiantSpider)) {
+			goalSelector.addGoal(5, new WebSettleGoal((Spider) (Object) this));
+		}
 	}
 }

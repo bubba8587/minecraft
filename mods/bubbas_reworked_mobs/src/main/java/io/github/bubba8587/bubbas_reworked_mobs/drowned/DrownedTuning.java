@@ -1,7 +1,7 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.drowned;
 
-/** Drowned numbers (specs/drowned.md). Blocks, blocks per tick, ticks; air 300 a breath (vanilla). */
+/** Drowned numbers (specs/drowned/README.md). Blocks, blocks per tick, ticks; air 300 a breath (vanilla). */
 public final class DrownedTuning {
 	// --- fewer, much stronger (attributes; vanilla drowned in brackets) ---------------------------------
 	/** Health (vanilla 20). A sword (6-7 damage) needs about 9 hits. */
@@ -81,7 +81,7 @@ public final class DrownedTuning {
 	public static final int DIP_TICKS = 20;
 	public static final int DIP_TICKS_EXTRA = 40;
 
-	// --- ways out: each state's time limit and entry beat (specs/drowned.md "The mind") ---------------
+	// --- ways out: each state's time limit and entry beat (specs/drowned/README.md "The mind") ---------------
 	/** Travelling to its spot: at most this long (30 s), then it gives the spot up and looks for another. */
 	public static final int TRAVEL_LIMIT = 600;
 	/** Setting off (it noticed a player, or moves on unseen): a pause first, looking at the player. */
@@ -189,7 +189,7 @@ public final class DrownedTuning {
 	public static final double DRAG_LAND_SPEED = 0.06;
 	/** Within this of its deep-water spot it looks for deeper water again (and stays if there is none). */
 	public static final double DRAG_ARRIVE = 0.8;
-	/* The grip's hits, scaled along the grip meter from start to full values (specs/drowned.md "The grip"). */
+	/* The grip's hits, scaled along the grip meter from start to full values (specs/drowned/README.md "The grip"). */
 	/** Its hits: a chance each tick (no fixed rhythm, B19), from 1/50 (about every 2.5 s) ... */
 	public static final float HIT_CHANCE_PER_TICK = 1.0F / 50.0F;
 	/** ... to 1/10 (about every half second). */
@@ -198,7 +198,7 @@ public final class DrownedTuning {
 	public static final float HIT_DAMAGE = 2.0F;
 	/** ... to 4. */
 	public static final float HIT_DAMAGE_FULL = 4.0F;
-	/** Air knocked out by a hit, from 45 (1.5 bubbles) ... (specs/drowned.md "Air loss"). */
+	/** Air knocked out by a hit, from 45 (1.5 bubbles) ... (specs/drowned/README.md "Air loss"). */
 	public static final int HIT_AIR_LOSS = 45;
 	/** ... to 90 (3 bubbles). */
 	public static final int HIT_AIR_LOSS_FULL = 90;

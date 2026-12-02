@@ -20,7 +20,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Looks at the lurking drowned (specs/drowned.md; client part {@code drowned}). A stone block in the sky with a grass
+ * Looks at the lurking drowned (specs/drowned/README.md; client part {@code drowned}). A stone block in the sky with a grass
  * shore, 2-deep shallows and a deep pit. Upright: drowned-lurk and drowned-lurk-low (head above the water),
  * drowned-sunk (a villager on the shore stares at it), drowned-grab (it has surged and grabbed a villager with its
  * back turned), drowned-drag-deep (upright, under water, holding it), drowned-held-player (the camera player held

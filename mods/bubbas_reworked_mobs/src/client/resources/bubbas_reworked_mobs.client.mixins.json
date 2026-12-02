@@ -3,6 +3,7 @@
 	"package": "io.github.bubba8587.bubbas_reworked_mobs.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"CocoonVictimPoseMixin",
 		"CreeperRendererSkinMixin",
 		"CreeperRenderStateSkinMixin",
 		"DrownedModelMixin",
@@ -19,6 +20,7 @@
 		"SoulFireOverlayMixin",
 		"SoulFlamesMixin",
 		"SoulFlameStateMixin",
+		"SpunWebHitboxMixin",
 		"StormieClimberRenderMixin"
 	],
 	"injectors": {
