@@ -199,4 +199,25 @@ public class AmethystGolemGameTest {
 	public void amethystGolemWindChimeFloor(GameTestHelper helper) {
 		windChimeFloor(helper);
 	}
+
+	/** Tuning steps transpose the whole song together within 0-24 without breaking melody intervals. */
+	@GameTest
+	public void tuningTransposesWholeSongPreservingIntervals(GameTestHelper helper) {
+		io.github.bubba8587.bubbas_world_tweaks.golem.GolemSong song = new io.github.bubba8587.bubbas_world_tweaks.golem.GolemSong(
+				new int[] { (0 << 5) | 10, (10 << 5) | 22 });
+		int steps = song.shiftSteps();
+		helper.assertValueEqual(steps, 13, "12-semitone span fits 13 transpositions in 0..24");
+		for (int t = 0; t < steps; t++) {
+			int lo = song.tunedNote(0, t);
+			int hi = song.tunedNote(1, t);
+			helper.assertTrue(lo >= 0 && hi <= 24, "transposed note out of 0..24 at step " + t + ": " + lo + ", " + hi);
+			helper.assertValueEqual(hi - lo, 12, "interval broke at tuning step " + t + ": " + lo + " -> " + hi);
+		}
+		// Step 0 keeps original pitches; stepping past the top wraps to place the lowest note at 0.
+		helper.assertValueEqual(song.tunedNote(0, 0), 10, "step 0 lo");
+		helper.assertValueEqual(song.tunedNote(1, 2), 24, "step 2 reaches top");
+		helper.assertValueEqual(song.tunedNote(0, 3), 0, "step 3 wraps to bottom");
+		helper.assertValueEqual(song.tunedNote(1, 3), 12, "step 3 keeps interval");
+		helper.succeed();
+	}
 }

@@ -85,4 +85,15 @@ public class LavaGameTest {
 		helper.assertTrue(v.y == 0.0, "lifted by us over sulfur (vanilla does that): vy " + v.y);
 		helper.succeed();
 	}
+
+	/** A solid floor between an erupting sulfur block and a player blocks the horizontal boost. */
+	@GameTest
+	public void solidBlockStopsSulfurBoost(GameTestHelper helper) {
+		helper.setBlock(new BlockPos(2, 0, 2), Blocks.POTENT_SULFUR.defaultBlockState().setValue(PotentSulfurBlock.STATE, PotentSulfurState.ERUPTING));
+		helper.setBlock(new BlockPos(2, 2, 2), Blocks.STONE);
+		ServerPlayer player = player(helper, helper.absoluteVec(new Vec3(2.5, 4.0, 2.5)), new Vec3(0.0, 0.0, 0.4));
+		GeyserLift.apply(player);
+		helper.assertTrue(Math.abs(player.getDeltaMovement().z - 0.4) < 1.0E-6, "boost passed through solid stone: vz " + player.getDeltaMovement().z);
+		helper.succeed();
+	}
 }

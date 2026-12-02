@@ -228,4 +228,31 @@ public class GemVsPotionGameTest {
 		close(Balance.get().effect("health_boost").wornCap(), S, 1e-9, helper, "Health Boost worn cap");
 		helper.succeed();
 	}
+
+	/** Sneaking with Turtle Master gems and a Slowness potion takes the stronger slowness rather than stacking both. */
+	@GameTest
+	public void turtleMasterSlownessFollowsStrongerApplies(GameTestHelper helper) {
+		Mob mob = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 1));
+		double base = mob.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue();
+		wear(mob, "turtle_master");
+		mob.setShiftKeyDown(true);
+		WornEffects.refresh(mob);
+		double gemOnly = mob.getAttribute(Attributes.MOVEMENT_SPEED).getValue();
+		helper.assertTrue(gemOnly < base * 0.2, "perfect Turtle Master while sneaking should strongly slow: " + gemOnly + " vs " + base);
+
+		// Slowness I (-15%) is weaker than perfect Turtle Master (-90%): total speed must not drop further.
+		mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 0));
+		double withWeakerPotion = mob.getAttribute(Attributes.MOVEMENT_SPEED).getValue();
+		close(withWeakerPotion, gemOnly, 1e-6, helper, "weaker Slowness I stacked on top of Turtle Master");
+
+		// Stand up: Turtle Master shell turns off, leaving only Slowness I (-15%).
+		mob.setShiftKeyDown(false);
+		WornEffects.refresh(mob);
+		close(mob.getAttribute(Attributes.MOVEMENT_SPEED).getValue(), base * 0.85, 1e-6, helper, "standing up should leave only Slowness I");
+
+		strip(mob);
+		mob.removeAllEffects();
+		noGemModifiersLeft(helper, mob, "after strip");
+		helper.succeed();
+	}
 }

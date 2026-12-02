@@ -260,6 +260,21 @@ public class SyntheticOreGameTest {
 		helper.succeed();
 	}
 
+	/** Synthetic Diamond Ore must never smelt or blast into a guaranteed diamond (only natural ore may). */
+	@GameTest
+	public void syntheticOreCannotBeSmeltedOrBlasted(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ItemStack synthetic = syntheticFromRecipe(helper);
+		ItemStack natural = new ItemStack(Items.DEEPSLATE_DIAMOND_ORE);
+		var smelt = net.minecraft.world.item.crafting.RecipeType.SMELTING;
+		var blast = net.minecraft.world.item.crafting.RecipeType.BLASTING;
+		helper.assertTrue(level.recipeAccess().getRecipeFor(smelt, new SingleRecipeInput(natural), level).isPresent(), "natural ore lost smelting recipe");
+		helper.assertTrue(level.recipeAccess().getRecipeFor(blast, new SingleRecipeInput(natural), level).isPresent(), "natural ore lost blasting recipe");
+		helper.assertTrue(level.recipeAccess().getRecipeFor(smelt, new SingleRecipeInput(synthetic), level).isEmpty(), "synthetic ore matched smelting recipe");
+		helper.assertTrue(level.recipeAccess().getRecipeFor(blast, new SingleRecipeInput(synthetic), level).isEmpty(), "synthetic ore matched blasting recipe");
+		helper.succeed();
+	}
+
 	private static ChunkAccess read(ServerLevel level, LevelChunk chunk, CompoundTag tag) {
 		tag.getListOrEmpty("sections").forEach(section -> {
 			if (section instanceof CompoundTag sectionTag) {
