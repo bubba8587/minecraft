@@ -75,7 +75,8 @@ public class SpiderNest extends Entity {
 
 	private void scan(ServerLevel level) {
 		List<ServerPlayer> players = level.getEntitiesOfClass(ServerPlayer.class, triggerBox(),
-				p -> EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p) && p.isAlive() && NestSpider.grabbable(level, null, p));
+				p -> EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p) && p.isAlive() && NestSpider.grabbable(level, null, p)
+						&& !io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.inWard(level, p.blockPosition()));
 		if (players.isEmpty()) {
 			return;
 		}
@@ -92,6 +93,10 @@ public class SpiderNest extends Entity {
 		NestSpider best = null;
 		double bestDist = Double.MAX_VALUE;
 		for (NestSpider spider : sleepers(level)) {
+			if (io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.from(spider) != null
+					|| io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.inWard(level, spider.blockPosition())) {
+				continue;
+			}
 			double dx = spider.getX() - player.getX();
 			double dz = spider.getZ() - player.getZ();
 			double d = dx * dx + dz * dz;

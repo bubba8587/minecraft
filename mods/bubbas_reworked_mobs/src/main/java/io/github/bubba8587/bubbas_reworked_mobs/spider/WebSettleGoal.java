@@ -78,22 +78,48 @@ public class WebSettleGoal extends Goal {
 		return phases.state();
 	}
 
+	/** Test helper: places {@code spider} directly into REST in {@code web} above {@code ground}. */
+	public static boolean restInWeb(Spider spider, SpunWeb web, Vec3 ground) {
+		for (var wrapped : ((io.github.bubba8587.bubbas_reworked_mobs.mixin.MobGoalsAccessor) spider).brm$goalSelector().getAvailableGoals()) {
+			if (wrapped.getGoal() instanceof WebSettleGoal goal) {
+				goal.web = web.getUUID();
+				goal.ground = ground;
+				goal.perch = new Vec3(ground.x, web.getY() - spider.getBbHeight() * 0.5, ground.z);
+				goal.wantRest = true;
+				spider.addTag(RESTING_TAG);
+				spider.setNoGravity(true);
+				spider.snapTo(goal.perch.x, goal.perch.y, goal.perch.z, spider.getYRot(), spider.getXRot());
+				goal.phases.go(State.REST, "resting (test)");
+				return true;
+			}
+		}
+		return false;
+	}
+
 	@Override
 	public boolean canUse() {
 		if (spider instanceof NestSpider || !(spider.level() instanceof ServerLevel level)) {
 			return false;
 		}
-		if (phases.is(State.IDLE) && resting(spider)) {
+		if (!phases.is(State.IDLE)) {
+			return true;
+		}
+		if (resting(spider)) {
 			unrest(); // saved while resting
 		}
 		if (spider.tickCount < nextCheck) {
 			return false;
 		}
 		nextCheck = spider.tickCount + SpiderTuning.SETTLE_CHECK_TICKS;
-		if (spider.getTarget() != null || spider.isPassenger() || spider.isVehicle()) {
+		if (spider.getTarget() != null || spider.isPassenger() || spider.isVehicle() || warded(level)) {
 			return false;
 		}
 		return giant != null ? planGiantRest(level) : planSettle(level);
+	}
+
+	private boolean warded(ServerLevel level) {
+		return io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.from(spider) != null
+				|| io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.inWard(level, spider.blockPosition());
 	}
 
 	/** A small spider: settles at a subsidiary web of the territory it's in, and walks under it, maybe to climb up. */
@@ -231,12 +257,21 @@ public class WebSettleGoal extends Goal {
 	public void tick() {
 		phases.tick();
 		ServerLevel level = (ServerLevel) spider.level();
+		boolean scared = warded(level);
 		switch (phases.state()) {
 			case IDLE -> {
 			}
-			case WALK -> walk(level);
+			case WALK -> {
+				if (scared) {
+					phases.go(State.IDLE, "warded off");
+				} else {
+					walk(level);
+				}
+			}
 			case CLIMB -> {
-				if (step(perch)) {
+				if (scared) {
+					phases.go(State.DOWN, "warded off");
+				} else if (step(perch, SpiderTuning.REST_CLIMB_SPEED)) {
 					phases.go(State.REST, "up in its web");
 				}
 			}
@@ -245,14 +280,15 @@ public class WebSettleGoal extends Goal {
 				spider.setPos(perch);
 				if (currentWeb(level) == null) {
 					phases.go(State.DOWN, "its web is gone");
-				} else if (io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.inWard(level, spider.blockPosition())) {
-					phases.go(State.DOWN, "a ward over its web");
+				} else if (scared) {
+					phases.go(State.DOWN, "warded off");
 				} else if (giant != null && !level.isBrightOutside()) {
 					phases.go(State.DOWN, "dusk");
 				}
 			}
 			case DOWN -> {
-				if (step(ground)) {
+				double speed = scared ? SpiderTuning.REST_CLIMB_SPEED * 2.0 : SpiderTuning.REST_CLIMB_SPEED;
+				if (step(ground, speed)) {
 					phases.go(State.IDLE, "down from its web");
 				}
 			}
@@ -273,17 +309,17 @@ public class WebSettleGoal extends Goal {
 		}
 	}
 
-	/** A straight move toward {@code to} at REST_CLIMB_SPEED, up or down its thread; true once there. */
-	private boolean step(Vec3 to) {
+	/** A straight move toward {@code to}, up or down its thread; true once there. */
+	private boolean step(Vec3 to, double speed) {
 		spider.setDeltaMovement(Vec3.ZERO);
 		spider.resetFallDistance();
 		Vec3 d = to.subtract(spider.position());
 		double len = d.length();
-		if (len <= SpiderTuning.REST_CLIMB_SPEED) {
+		if (len <= speed) {
 			spider.setPos(to);
 			return true;
 		}
-		spider.setPos(spider.position().add(d.scale(SpiderTuning.REST_CLIMB_SPEED / len)));
+		spider.setPos(spider.position().add(d.scale(speed / len)));
 		return false;
 	}
 

@@ -396,6 +396,91 @@ public class WardingGameTest {
 				.thenSucceed();
 	}
 
+	/**
+	 * Milestone (with Reworked Mobs; passes at once without it). A vanilla spider resting up in a spun web drops down and
+	 * scuttles away from the holder on a Totem of Warding pulse.
+	 */
+	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = TestSupport.TALL_FIELD, maxTicks = 120)
+	public void pulseSendsARestingWebSpiderDownAndAway(GameTestHelper helper) {
+		if (!TestSupport.withMobs()) {
+			helper.succeed();
+			return;
+		}
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 200, 4, false, false));
+		Vec3 at = helper.absoluteVec(new Vec3(10.5, 1.0, 12.5));
+		ItemStack totem = new ItemStack(ModItems.TOTEM_OF_WARDING);
+		player.setItemInHand(InteractionHand.MAIN_HAND, totem);
+		helper.onEachTick(() -> player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F));
+		var spider = TestSupport.Mobs.restingWebSpider(helper, new Vec3(13.5, 1.0, 12.5), 4.5);
+		double[] start = new double[2];
+		helper.startSequence()
+				.thenIdle(3)
+				.thenExecute(() -> {
+					helper.assertTrue(TestSupport.Mobs.webSpiderResting(spider), "spider should be resting in its web before pulse");
+					start[0] = Math.hypot(spider.getX() - at.x, spider.getZ() - at.z);
+					start[1] = spider.getY();
+					totem.inventoryTick(helper.getLevel(), player, EquipmentSlot.MAINHAND);
+				})
+				.thenIdle(60)
+				.thenExecute(() -> {
+					double away = Math.hypot(spider.getX() - at.x, spider.getZ() - at.z);
+					boolean resting = TestSupport.Mobs.webSpiderResting(spider);
+					double y = spider.getY();
+					String minds = TestSupport.Mobs.minds(spider);
+					helper.getLevel().getServer().getPlayerList().remove(player);
+					spider.discard();
+					helper.assertFalse(resting, "spider still resting in its web after pulse: " + minds);
+					helper.assertTrue(y < start[1] - 1.5, "spider did not climb down from its web: " + start[1] + " -> " + y + " " + minds);
+					helper.assertTrue(away > start[0] + 2.0, "spider did not scuttle away: " + start[0] + " -> " + away + " " + minds);
+				})
+				.thenSucceed();
+	}
+
+	/**
+	 * Milestone (with Reworked Mobs; passes at once without it). A cave nest spider reeling a player up lets go on a Totem
+	 * of Warding pulse and retreats back up into its nest instead of turning into a hostile ground spider.
+	 */
+	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = TestSupport.TALL_FIELD, maxTicks = 140)
+	public void pulseMakesAReelingNestSpiderDropItsVictimAndRetreat(GameTestHelper helper) {
+		if (!TestSupport.withMobs()) {
+			helper.succeed();
+			return;
+		}
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 200, 4, false, false));
+		Vec3 at = helper.absoluteVec(new Vec3(12.5, 1.0, 12.5));
+		player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		ItemStack totem = new ItemStack(ModItems.TOTEM_OF_WARDING);
+		player.setItemInHand(InteractionHand.MAIN_HAND, totem);
+		var spider = TestSupport.Mobs.droppingNestSpider(helper, new Vec3(12.5, 9.0, 12.5), player);
+		double[] yAtPulse = new double[1];
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(player.getVehicle() == spider && TestSupport.Mobs.nestSpiderPhase(spider).equals("REELING"),
+						"nest spider should latch and reel: " + TestSupport.Mobs.minds(spider)))
+				.thenIdle(5)
+				.thenExecute(() -> {
+					yAtPulse[0] = spider.getY();
+					totem.inventoryTick(helper.getLevel(), player, EquipmentSlot.MAINHAND);
+				})
+				.thenIdle(3)
+				.thenExecute(() -> {
+					helper.assertTrue(player.getVehicle() == null, "still held after pulse: " + TestSupport.Mobs.minds(spider));
+					helper.assertTrue(TestSupport.Mobs.nestSpiderPhase(spider).equals("WARDED"), "not warded: " + TestSupport.Mobs.minds(spider));
+				})
+				.thenIdle(35)
+				.thenExecute(() -> {
+					double yNow = spider.getY();
+					boolean alive = spider.isAlive() && !spider.isRemoved();
+					String minds = TestSupport.Mobs.minds(spider);
+					helper.getLevel().getServer().getPlayerList().remove(player);
+					spider.discard();
+					helper.assertTrue(alive, "nest spider converted/removed instead of retreating up its thread: " + minds);
+					helper.assertTrue(yNow > yAtPulse[0] + 2.0, "nest spider did not climb back up: " + yAtPulse[0] + " -> " + yNow + " " + minds);
+				})
+				.thenSucceed();
+	}
+
 	/** Milestone. The totem in the off hand pulses too; in the backpack it does nothing. */
 	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = FIELD, maxTicks = 20)
 	public void offHandPulsesBackpackDoesNot(GameTestHelper helper) {

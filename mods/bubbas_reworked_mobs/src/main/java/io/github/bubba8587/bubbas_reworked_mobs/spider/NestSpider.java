@@ -53,7 +53,9 @@ public class NestSpider extends Spider implements Gripper {
 		/** Its victim is cocooned below; it has backed off into the nest and waits. */
 		WAITING,
 		/** Back down at the cocoon, feeding. */
-		FEEDING
+		FEEDING,
+		/** Warded off: lets go and climbs straight back up into its nest. */
+		WARDED
 	}
 
 	private static final EntityDataAccessor<Byte> DATA_PHASE = SynchedEntityData.defineId(NestSpider.class, EntityDataSerializers.BYTE);
@@ -88,6 +90,7 @@ public class NestSpider extends Spider implements Gripper {
 				.limit(Phase.DANGLING, SpiderTuning.MISS_DANGLE_TICKS + SpiderTuning.DANGLE_GRACE_TICKS, Phase.SLEEPING)
 				.then(Phase.WAITING, SpiderTuning.COCOON_WAIT_TICKS, Phase.FEEDING)
 				.limit(Phase.FEEDING, SpiderTuning.NEST_FEED_TICKS, Phase.SLEEPING)
+				.limit(Phase.WARDED, SpiderTuning.REEL_TICKS, Phase.SLEEPING)
 				.onEnter(Phase.SLEEPING, r -> {
 					release(false);
 					cocoon = null;
@@ -96,6 +99,13 @@ public class NestSpider extends Spider implements Gripper {
 				.onEnter(Phase.DANGLING, r -> {
 					release(victim != null);
 					setDeltaMovement(Vec3.ZERO);
+				})
+				.onEnter(Phase.WARDED, r -> {
+					release(victim != null);
+					cocoon = null;
+					lastHeld = null;
+					setDeltaMovement(Vec3.ZERO);
+					playSound(SoundEvents.SPIDER_AMBIENT, 1.0F, 1.5F);
 				})
 				.onEnter(Phase.FEEDING, r -> playSound(SoundEvents.SPIDER_AMBIENT, 1.0F, 0.7F))
 				.start(Phase.SLEEPING);
@@ -181,6 +191,10 @@ public class NestSpider extends Spider implements Gripper {
 		if (!phases.is(Phase.SLEEPING)) {
 			return;
 		}
+		if (io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.from(this) != null
+				|| (level() instanceof ServerLevel sl && io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.inWard(sl, blockPosition()))) {
+			return;
+		}
 		target = who;
 		setNoAi(true);
 		setNoGravity(true);
@@ -202,6 +216,12 @@ public class NestSpider extends Spider implements Gripper {
 			// on its thread it isn't falling: nothing may carry over as fall damage when the thread snaps
 			resetFallDistance();
 		}
+		if (!phases.is(Phase.SLEEPING) && !phases.is(Phase.WARDED)) {
+			LivingEntity avoid = io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.from(this);
+			if (avoid != null || io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.inWard(level, blockPosition())) {
+				go(Phase.WARDED, avoid != null ? "warded off by " + avoid.getName().getString() : "warded off");
+			}
+		}
 		switch (phases.state()) {
 			case SLEEPING -> {
 				setDeltaMovement(Vec3.ZERO);
@@ -212,6 +232,7 @@ public class NestSpider extends Spider implements Gripper {
 			case DROPPING -> tickDrop(level);
 			case REELING -> tickHold(level);
 			case WAITING, FEEDING -> tickCocoon(level);
+			case WARDED -> tickWarded(level);
 			case DANGLING -> {
 				setDeltaMovement(Vec3.ZERO);
 				if (phases.ticksIn() >= SpiderTuning.MISS_DANGLE_TICKS) {
@@ -220,6 +241,21 @@ public class NestSpider extends Spider implements Gripper {
 			}
 		}
 		sentGrip = Meters.sync(this, Meters.GRIP, victim != null ? grip : 0.0F, sentGrip, SpiderTuning.GRIP_FULL);
+	}
+
+	private void tickWarded(ServerLevel level) {
+		setDeltaMovement(Vec3.ZERO);
+		Vec3 anchor = anchor();
+		double top = anchor.y - getBbHeight();
+		if (getY() < top) {
+			setPos(anchor.x, Math.min(top, getY() + SpiderTuning.REEL_SPEED * 2.0), anchor.z);
+		} else {
+			setPos(anchor.x, top, anchor.z);
+			if (io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.from(this) == null
+					&& !io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.inWard(level, blockPosition())) {
+				go(Phase.SLEEPING, "back in its nest after scare");
+			}
+		}
 	}
 
 	private void tickDrop(ServerLevel level) {

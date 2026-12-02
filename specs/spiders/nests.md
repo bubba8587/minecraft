@@ -93,10 +93,11 @@ When the thread snaps the spider turns into a vanilla spider (persistent, no fal
 
 ### States (the `Phases` builder in words)
 
-- **SLEEPING:** open-ended (asleep: no AI, no gravity, held at its anchor). Its `SpiderNest` drops it on a survival player under the nest (`EntitySelector.NO_CREATIVE_OR_SPECTATOR`); a hit drops it on the attacker. Entering it lets go of anything held and hangs it back at its anchor.
+- **SLEEPING:** open-ended (asleep: no AI, no gravity, held at its anchor). Its `SpiderNest` drops it on a survival player under the nest (`EntitySelector.NO_CREATIVE_OR_SPECTATOR`, skipping warded players and warded sleepers); a hit drops it on the attacker unless warded. Entering it lets go of anything held and hangs it back at its anchor.
 - **DROPPING:** limit `DROP_TICKS` (120) → DANGLING. Beat `DROP_BEAT` (5): it hangs still, hissing, then lets go. Falls `DROP_SPEED` (0.9) a tick with collision; latches onto a player or animal it lands on if they're grabbable (`TargetingConditions.forCombat()` without sight, visible, not riding or ridden); just above the floor or level with its target: DANGLING.
 - **REELING:** limit `REEL_TICKS` (600) → DANGLING. Each tick: the victim still rides it and is still holdable by the same combat test (a player who goes creative or spectator is let go); the grip tightens and it bites; at its anchor it cocoons the victim: WAITING.
 - **DANGLING:** limit `MISS_DANGLE_TICKS + DANGLE_GRACE_TICKS` (60) → SLEEPING. Entering it lets go of a victim (pushed off after a broken grip). After `MISS_DANGLE_TICKS` (20) the thread snaps and it is a vanilla spider; the limit only catches a spider that can't be converted.
+- **WARDED:** entered from any state when `Warded.isWarded` fires (a Totem of Warding pulse or ward area). Entering it releases any held victim, clears `cocoon`/`lastHeld`, and retreats up its thread toward its ceiling `anchor` at 2× `REEL_SPEED` rather than snapping into a hostile vanilla spider; returns to SLEEPING once the scare ends.
 - **WAITING:** planned `COCOON_WAIT_TICKS` (600) → FEEDING.
 - **FEEDING:** limit `NEST_FEED_TICKS` (1200) → SLEEPING. A 3-damage bite every 40 ticks. Hit while waiting or feeding → DANGLING.
 - Saved mid-drop or mid-hold, it loads asleep at its anchor; the victim isn't kept.

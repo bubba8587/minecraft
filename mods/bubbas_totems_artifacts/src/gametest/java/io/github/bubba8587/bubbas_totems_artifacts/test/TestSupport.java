@@ -188,5 +188,43 @@ final class TestSupport {
 			c.liveBlazes(helper.getLevel()).forEach(net.minecraft.world.entity.Entity::discard);
 			c.discard();
 		}
+
+		/** Spawns a vanilla spider resting in a spun web above {@code ground} (relative). */
+		static net.minecraft.world.entity.monster.spider.Spider restingWebSpider(GameTestHelper helper, net.minecraft.world.phys.Vec3 ground, double webY) {
+			ServerLevel level = helper.getLevel();
+			net.minecraft.world.phys.Vec3 g = helper.absoluteVec(ground);
+			net.minecraft.world.phys.Vec3 hub = new net.minecraft.world.phys.Vec3(g.x, helper.absoluteVec(new net.minecraft.world.phys.Vec3(0, webY, 0)).y, g.z);
+			var web = io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders.SPUN_WEB.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			web.setPos(hub);
+			web.setStrands(java.util.List.of(
+					new io.github.bubba8587.bubbas_reworked_mobs.spider.SpunWeb.Strand(new net.minecraft.world.phys.Vec3(-1.5, 0, 0), new net.minecraft.world.phys.Vec3(1.5, 0, 0)),
+					new io.github.bubba8587.bubbas_reworked_mobs.spider.SpunWeb.Strand(new net.minecraft.world.phys.Vec3(0, -1.5, 0), new net.minecraft.world.phys.Vec3(0, 1.5, 0))));
+			level.addFreshEntity(web);
+			var spider = net.minecraft.world.entity.EntityTypes.SPIDER.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			spider.snapTo(g.x, g.y, g.z, 0.0F, 0.0F);
+			spider.setPersistenceRequired();
+			level.addFreshEntity(spider);
+			boolean ok = io.github.bubba8587.bubbas_reworked_mobs.spider.WebSettleGoal.restInWeb(spider, web, g);
+			helper.assertTrue(ok, "spider had no WebSettleGoal");
+			return spider;
+		}
+
+		static boolean webSpiderResting(net.minecraft.world.entity.monster.spider.Spider spider) {
+			return io.github.bubba8587.bubbas_reworked_mobs.spider.WebSettleGoal.resting(spider);
+		}
+
+		/** Spawns a NestSpider hung from {@code anchor} (relative) and immediately drops it onto {@code target}. */
+		static net.minecraft.world.entity.Mob droppingNestSpider(GameTestHelper helper, net.minecraft.world.phys.Vec3 anchor, net.minecraft.world.entity.LivingEntity target) {
+			ServerLevel level = helper.getLevel();
+			var spider = io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders.NEST_SPIDER.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+			spider.hangFrom(helper.absoluteVec(anchor));
+			level.addFreshEntity(spider);
+			spider.drop(target);
+			return spider;
+		}
+
+		static String nestSpiderPhase(net.minecraft.world.entity.Mob spider) {
+			return ((io.github.bubba8587.bubbas_reworked_mobs.spider.NestSpider) spider).phase().name();
+		}
 	}
 }
