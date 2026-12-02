@@ -38,6 +38,9 @@ public final class CampMemberMind {
 	private int repath;
 	private double best;
 	private int holdUntil;
+	private CampPosts.@Nullable Area guard;
+	private @Nullable LivingEntity lastTarget;
+	private boolean judging;
 
 	public CampMemberMind(Mob mob) {
 		this.mob = mob;
@@ -70,23 +73,51 @@ public final class CampMemberMind {
 		return this.mob.tickCount < this.holdUntil;
 	}
 
+	/**
+	 * Vanilla's own target test (Mob.canAttack, asked by every target goal and sensor): a guard only takes targets in
+	 * its sight area (its walk area during the hold), and a surface member walking home takes none.
+	 */
+	public boolean mayTarget(LivingEntity target) {
+		if (this.judging) {
+			return true;
+		}
+		if (this.guard != null) {
+			return this.mob.isWithinHome(target.blockPosition());
+		}
+		return !this.phases.is(State.WALKING_HOME);
+	}
+
+	/** A fair foe by vanilla's hurt-by test, wherever it stands. */
+	private boolean fair(ServerLevel level, LivingEntity foe) {
+		this.judging = true;
+		try {
+			return FOE.test(level, this.mob, foe);
+		} finally {
+			this.judging = false;
+		}
+	}
+
 	/** Once per mob tick; {@code area} is the member's post (null: an old single-room camp or an outpost). */
 	public void tick(ServerLevel level, CampPosts.@Nullable Area area) {
 		CampPosts.Area guard = area != null && area.leashed ? area : null;
+		this.guard = guard;
 		State before = this.phases.state();
 		this.phases.tick();
 		if (this.phases.state() != before) {
 			this.entered(this.phases.state());
 		}
-		if (guard != null && this.mob.tickCount % 10 == 0) {
+		if (guard != null) {
 			LivingEntity target = this.mob.getTarget();
-			if (target != null && (!guard.sees(target.blockPosition()) || !guard.sees(this.mob.blockPosition()))) {
+			LivingEntity lost = target == null ? this.lastTarget : null;
+			boolean past = target != null && (!guard.sees(target.blockPosition()) || !guard.sees(this.mob.blockPosition()));
+			if (past) {
 				this.clearTarget();
-				if (!guard.walks(this.mob.blockPosition())) {
-					this.holdUntil = this.mob.tickCount + CampTuning.LET_GO_HOLD_TICKS;
-					this.go(State.WALKING_HOME, "let go past its leash");
-				}
 			}
+			if ((past || lost != null && lost.isAlive() && !guard.sees(lost.blockPosition())) && !guard.walks(this.mob.blockPosition())) {
+				this.holdUntil = this.mob.tickCount + CampTuning.LET_GO_HOLD_TICKS;
+				this.go(State.WALKING_HOME, "let go past its leash");
+			}
+			this.lastTarget = this.mob.getTarget();
 		}
 		if (io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.mover(this.mob, 0) != null) {
 			return;
@@ -150,7 +181,7 @@ public final class CampMemberMind {
 		}
 		if (this.phases.settling()) {
 			this.holdStill();
-			this.mob.getLookControl().setLookAt(goal.getX() + 0.5, goal.getY() + this.mob.getEyeHeight(), goal.getZ() + 0.5);
+			this.mob.getLookControl().setLookAt(goal.getX() + 0.5, this.mob.getEyeY(), goal.getZ() + 0.5);
 			return;
 		}
 		if (--this.repath > 0) {
@@ -198,7 +229,7 @@ public final class CampMemberMind {
 		if (foe == null || !foe.isAlive() || foe.level() != level) {
 			return "its attacker is gone";
 		}
-		if (!FOE.test(level, this.mob, foe)) {
+		if (!this.fair(level, foe)) {
 			return "its attacker is no foe now";
 		}
 		double range = this.mob.getAttributeValue(Attributes.FOLLOW_RANGE);
@@ -270,7 +301,7 @@ public final class CampMemberMind {
 		}
 		this.hurtSeen = stamp;
 		LivingEntity by = this.mob.getLastHurtByMob();
-		return by instanceof Player && FOE.test(level, this.mob, by) ? by : null;
+		return by instanceof Player && this.fair(level, by) ? by : null;
 	}
 
 	/** The beat: no path and no step toward the last one. */

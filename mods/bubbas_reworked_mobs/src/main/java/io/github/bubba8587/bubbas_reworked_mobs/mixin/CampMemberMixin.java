@@ -81,6 +81,13 @@ abstract class CampMemberMixin implements CampPosts.Holder, CampMemberMind.Holde
 		}
 	}
 
+	@Inject(method = "canAttack", at = @At("HEAD"), cancellable = true)
+	private void brm$campTargets(net.minecraft.world.entity.LivingEntity target, CallbackInfoReturnable<Boolean> cir) {
+		if (brm$mind != null && !brm$mind.mayTarget(target)) {
+			cir.setReturnValue(false);
+		}
+	}
+
 	@Inject(method = "customServerAiStep", at = @At("HEAD"))
 	private void brm$campMemberAi(ServerLevel level, CallbackInfo ci) {
 		Mob mob = (Mob) (Object) this;

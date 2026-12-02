@@ -147,6 +147,23 @@ public class MobsReports {
 				.thenSucceed();
 	}
 
+	/** A dungeon leader and a player it can see down a corridor: past its leash, within it, then past it again. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep", structure = CampDungeonGameTest.DEEP, skyAccess = true, maxTicks = 480)
+	public void leaderLeash(GameTestHelper helper) {
+		CampDungeonGameTest.LeashScene scene = CampDungeonGameTest.leashScene(helper);
+		scene.playerAt(14);
+		MobTrace trace = MobTrace.start(helper, "leader-leash-trace", "A large zombie camp's leader at the mouth of a straight corridor out of its hall"
+				+ " (chase leash 10 blocks past the hall); a survival player in the corridor, in its sight. Every 10 ticks.", scene.leader(), scene.player(), 10);
+		trace.at(1, "player stands 14 blocks past the hall", () -> {
+		}).at(150, "player steps to 4 blocks past the hall", () -> scene.playerAt(4))
+				.at(250, "player steps back to 14 blocks past the hall", () -> scene.playerAt(14));
+		helper.runAtTickTime(460, () -> {
+			trace.write();
+			scene.end(helper);
+			helper.succeed();
+		});
+	}
+
 	/** A watcher in the open (no cover, mobGriefing off) with a player closing in slowly: steps back, holds, steps back; no zig-zag. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_open_trace", structure = CreeperMindsGameTest.WIDE, maxTicks = 400)
 	public void creeperInTheOpen(GameTestHelper helper) {

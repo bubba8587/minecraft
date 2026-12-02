@@ -842,6 +842,108 @@ public class CampDungeonGameTest {
 		});
 	}
 
+	/** The leader alone at the mouth of a straight corridor dug out of its hall, and a survival player to stand in it. */
+	record LeashScene(Mob leader, CampPosts.Area area, net.minecraft.server.level.ServerPlayer player, int mouthX, int dir, int y, int z) {
+		/** Puts the player in the corridor {@code past} blocks beyond the hall, facing it. */
+		void playerAt(int past) {
+			player.snapTo(mouthX + dir * past + 0.5, y, z + 0.5, dir > 0 ? 90.0F : -90.0F, 0.0F);
+			player.setOnGround(true);
+		}
+
+		void end(GameTestHelper helper) {
+			TestPlayers.remove(helper, player);
+			leader.discard();
+			resetDeep(helper);
+		}
+	}
+
+	/** A large zombie camp's leader in sight of a corridor 16 long, 3 wide and 4 high out of the hall's side with the most room. */
+	static LeashScene leashScene(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		resetDeep(helper);
+		CampPiece piece = build(helper, CampKind.ZOMBIE, CampTuning.Size.LARGE, 13L);
+		CampSite site = site(helper, piece);
+		Mob leader = null;
+		for (Mob mob : CampRoster.spawn(level, site)) {
+			if (CampRoster.isLeader(mob) && leader == null) {
+				leader = mob;
+			} else {
+				mob.discard();
+			}
+		}
+		helper.assertTrue(leader != null, "the camp has a leader");
+		BoundingBox hall = site.floors().getLast().room();
+		BlockPos spot = site.floors().getLast().spot();
+		int dir = helper.relativePos(new BlockPos(hall.maxX(), spot.getY(), spot.getZ())).getX() + 18 < SPAN ? 1 : -1;
+		int mouthX = dir > 0 ? hall.maxX() : hall.minX();
+		for (int i = -3; i <= 16; i++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				BlockPos floor = new BlockPos(mouthX + dir * i, spot.getY() - 1, spot.getZ() + dz);
+				level.setBlock(floor, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+				for (int dy = 1; dy <= 4; dy++) {
+					level.setBlock(floor.above(dy), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
+			}
+		}
+		leader.snapTo(mouthX - dir * 2 + 0.5, spot.getY(), spot.getZ() + 0.5, dir > 0 ? -90.0F : 90.0F, 0.0F);
+		CampPosts.Area area = ((CampPosts.Holder) leader).brm$area();
+		helper.assertTrue(area != null && area.walks(leader.blockPosition()), "the leader stands in its hall");
+		var player = TestPlayers.survival(helper);
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 2400, 4));
+		return new LeashScene(leader, area, player, mouthX, dir, spot.getY(), spot.getZ());
+	}
+
+	/**
+	 * A player the leader can see but who stands past its chase leash is never its target, however long they stand
+	 * there; within the leash it chases; when they step back out it lets go once, walks back and stays let go.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep", structure = DEEP, skyAccess = true, maxTicks = 460)
+	public void leaderLeavesAPlayerPastItsLeashAlone(GameTestHelper helper) {
+		LeashScene scene = leashScene(helper);
+		Mob leader = scene.leader();
+		int past = (int) CampTuning.CHASE_LEASH + 2;
+		scene.playerAt(past);
+		helper.assertTrue(!scene.area().sees(scene.player().blockPosition()), "the player starts past the leash");
+		int[] count = new int[4];
+		Object[] last = {io.github.bubba8587.bubbas_reworked_mobs.camp.CampMemberMind.State.HOME};
+		helper.onEachTick(() -> {
+			int tick = (int) helper.getTick();
+			var mind = io.github.bubba8587.bubbas_reworked_mobs.camp.CampMemberMind.of(leader);
+			boolean targeting = leader.getTarget() != null;
+			if (tick > 5 && tick <= 120 && (targeting || !scene.area().walks(leader.blockPosition()))) {
+				count[0]++;
+			}
+			if (tick == 120) {
+				helper.assertTrue(count[0] == 0, "it should leave a player past its leash alone: " + count[0] + " ticks targeting or out of its hall, "
+						+ io.github.bubba8587.shared.test.MobTrace.minds(leader));
+				scene.playerAt(4);
+			}
+			if (tick > 120 && tick <= 220 && leader.getTarget() == scene.player()) {
+				count[1]++;
+			}
+			if (tick == 220) {
+				helper.assertTrue(count[1] > 20, "it should chase a player within its leash: " + count[1] + " ticks, " + io.github.bubba8587.shared.test.MobTrace.minds(leader));
+				scene.playerAt(past);
+			}
+			if (tick > 240 && targeting) {
+				count[2]++;
+			}
+			if (tick > 220 && mind != null && mind.state() != last[0]) {
+				count[3]++;
+			}
+			if (mind != null) {
+				last[0] = mind.state();
+			}
+			if (tick == 440) {
+				helper.assertTrue(count[2] == 0, "once let go it should stay let go: " + count[2] + " ticks targeting, " + io.github.bubba8587.shared.test.MobTrace.minds(leader));
+				helper.assertTrue(count[3] <= 2, "it should let go and walk back once, not over and over: " + count[3] + " state changes");
+				helper.assertTrue(scene.area().walks(leader.blockPosition()), "it should be back in its hall, " + scene.area().pastWalk(leader.blockPosition()) + " past");
+				scene.end(helper);
+				helper.succeed();
+			}
+		});
+	}
+
 	/** Every standing skull in a floor's room (the banner skull, the hall's dais skull) faces into that room. Every kind. */
 	@GameTest(maxTicks = 20, structure = DEEP, skyAccess = true)
 	public void skullsFaceIntoTheirRooms(GameTestHelper helper) {
