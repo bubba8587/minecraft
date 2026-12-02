@@ -11,31 +11,22 @@ Each with the default that stands until the owner says otherwise.
 - **Ratify or rewrite the goal drafts A1-A4** (`python3 tools/dte.py unratified`). Default: they stand as drafted.
 - **Bury-break system:** how buried loot comes out. Default: a shovel digs it out loudly; by hand it's slow, like packed dirt (`specs/undead/README.md`, Loot on display).
 - **Reworked Mining, how mining progress shows the player.** Default: vanilla's crack overlay only (`specs/reworked-mining.md`).
-- **Scuttler Golem stations:** waiting on the owner's "sculk-specific named setups"; today's placeholder is a barrel on sculk (`specs/world-tweaks/README.md`, Scuttler Golem).
 - **A creeper warning before it's fully startled** (creeper audit idea): smoke at the head and a fizz at 75% of its meter. Built and taken back out on 2026-11-30 because the owner ruled "no visible tell below full" on 2026-11-29. Default: the owner's ruling stands.
 - **Tipped arrow vs gem arrow of the same effect** (owner: come back to it). Default: the higher level wins, as now.
 
 ## Agent work
 
 ### Bubba's Reworked Mobs
-- **SmartBrainLib pilot on the nest and giant spiders** (`docs/knowledge/mob-ai/README.md`, recommendation b): our own `Spider` subclasses can be `SmartBrainOwner`s without touching vanilla spiders; build it beside their `Phases` mind and keep whichever reads better in traces and action tests (Jar-in-Jar, 518 KB, MPL-2.0; `depends` and the Modrinth list if kept). Boss Piglin and Wither Captain follow only if the pilot wins.
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
-- **Warded spiders that hang where no walk starts** (`specs/mob-behavior.md` rule 10): a vanilla spider resting in its web (`WebSettleGoal` REST) ignores a Totem of Warding's pulse until its rest ends (no memory store, and the flee goal can't plan off the ground; a ward over its web already sends it down), and a nest spider's mind runs with no AI, so a pulse neither scares it nor makes a reeling one drop its victim. Give both a warded cell: a memory store on spiders (a `Spider` mixin, ticked every tick) read by REST; for the nest spider, letting go and climbing back to its nest rather than DANGLING (its thread snaps into a new vanilla spider that targets the player it held, the holder).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
 - **Ancient Fabricators:** a test world station; check whether the ~45 "DUMMY block entity" warnings after `/ancient_fabricator place` also happen for a naturally generated one (load one in a fresh world and grep the log).
-
-### Bubba's Totems & Artifacts
-- **Totem icon borders** (owner, 2026-11-24: "some of the borders are still borked"): uneven outlines on the precious-material icons at 16x and 32x; compare each with vanilla's and Classic Faithful's Totem of Undying on one sheet (`tools/art-sheet.py`), fix in `tools/totems-textures.py`, `tools/warding-textures.py`, `tools/pixelart.py`. Evolve, don't redesign.
-
-### Bubba's World Tweaks
-- **Amethyst Golem:** brighter front whites need an unshaded highlight layer (Java).
 
 ### Bubba's Reworked Beacons
 - Player docs: a gem-in-beacon screen screenshot (client test) once the beacon screen is final.
 
 ### Test world
 - **Backup copies float at y 198** (playtest item 11): the cairn yard and creeper grove copies. Use a small reset datapack left enabled (structure templates would need two 51-wide templates plus the world's `generated/` folder).
-- Stations for features that have none (`specs/testworld/README.md`, "No station yet"); a client check that clicks every natural-world sign; a screenshot of a crypt niche with its sleeper.
+- Stations for features that have none (`specs/testworld/README.md`, "No station yet", and newer content in `docs/research/audit-repo-hygiene-2026-11-29.md` 9.2); a client check that clicks every natural-world sign; a screenshot of a crypt niche with its sleeper.
 
 ### Repo
 - **Multiplayer:** a client game test that starts a dedicated server with all our mods and joins it; check per-player features with two players (watcher creepers, Fabricator debuffs and the Warden, Keeping and Seeking totems, camp and nest triggers, a drowned or spider holding one player while another hits it, enderman trades); player docs say every mod is needed on client and server. Already checked: no client classes in common code, every static per-mob map only touched from server-side code (read through, 2026-11-29), per-level or per-entity state, server-side loading.
@@ -61,14 +52,3 @@ Each with the default that stands until the owner says otherwise.
 - **Freezing gem** from 26.4's Freezing potion, brewed; worn, it lets the wearer walk on powder snow without freezing; on a weapon, hits slowly freeze the target (promised on posters).
 - **Infinite jukebox:** the Ancient Fabricator office jukebox loops with it.
 - **Bogged camp weeds:** 26.4 stops light from breaking mushrooms, so the brown mushroom weeds that can die in daylight on 26.3 stop doing so; nothing to change.
-
-## Audit 2026-11-29
-
-Reports: `docs/research/audit-bugs-2026-11-29.md`, `docs/research/audit-repo-hygiene-2026-11-29.md`, `docs/research/audit-balance-and-performance-2026-11-29.md`.
-
-Owner calls:
-- **Store text:** approve or reword the proposed lines in `docs/research/store-text-drafts-2026-11-30.md` (World Tweaks Parasitic/fortresses/golems/stone generators, Extra Recipes Quartz Shards & Gunpowder, and Infused Gems "armor and tools" → "armor and weapons").
-
-Builder jobs:
-- Tests for the audit's fixes (objectives in hygiene 9.1).
-- Test world stations for the newer content (list in hygiene 9.2).

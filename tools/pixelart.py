@@ -183,7 +183,7 @@ def render32(grid, pal, material=None, outline="o", inner=None, bevel=0.12, grai
 
 
 def _render32_cf(grid, pal, material, outline, inner, bevel, grain, seed, smooth, grain_p, thin):
-	g = scale2x(grid, lambda ch: "." if ch == "." else ("o" if ch in outline else "x")) if smooth else upscale_grid(grid)
+	g = scale2x(grid, lambda ch: "." if ch == "." else "x") if smooth else upscale_grid(grid)
 	h, w = len(g), len(g[0])
 
 	def at(x, y):
@@ -198,7 +198,7 @@ def _render32_cf(grid, pal, material, outline, inner, bevel, grain, seed, smooth
 		for x in range(w):
 			ch = g[y][x]
 			if ch in outline and ch in inner:
-				if not any(at(x + dx, y + dy) == "." for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy):
+				if not any(at(x + dx, y + dy) == "." for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1))):
 					g2[y][x] = inner[ch]
 	g = ["".join(r) for r in g2]
 	if thin:

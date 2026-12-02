@@ -506,19 +506,22 @@ def glow_layer(s, glow):
 	return img
 
 
-# Spawn egg (26.x style, specs/textures.md): a sculk egg lit from the top left with glowing sensor spots, a bone rib curling
-# up each side and crab-leg claw tips poking out at the bottom
+# Spawn egg (26.x style, specs/textures.md): a sculk egg lit from the top left with glowing sensor spots, outlined
+# bone ribs curling up each side and crab-leg claw tips poking out at the bottom
 EGG_WIDTHS = {1: 4, 2: 6, 3: 8, 4: 8, 5: 10, 6: 10, 7: 10, 8: 12, 9: 12, 10: 12, 11: 12, 12: 10, 13: 8, 14: 6}
-EGG_SPOTS = [(6, 4), (10, 7), (5, 10), (9, 11)]
+EGG_SPOTS = [(6, 4), (10, 7), (5, 9), (9, 11)]
 EGG_BONE = {
-	# left rib (lit side) and right rib (shade side), two pixels wide at the root, curling up and in
-	(1, 6): "B", (1, 7): "B", (1, 8): "b", (1, 9): "s", (2, 6): "b", (2, 7): "b", (2, 8): "b", (2, 9): "s",
-	(2, 5): "B", (2, 4): "W", (3, 4): "B", (3, 3): "W",
-	(14, 6): "b", (14, 7): "b", (14, 8): "s", (14, 9): "s", (13, 6): "b", (13, 7): "s", (13, 8): "s", (13, 9): "s",
-	(13, 5): "b", (13, 4): "B", (12, 4): "b", (12, 3): "B",
-	# crab legs: sculk roots, bone claw tips
-	(2, 12): "D", (1, 13): "b", (1, 14): "B", (3, 13): "D", (3, 14): "b", (2, 15): "B",
-	(13, 12): "D", (14, 13): "s", (14, 14): "b", (12, 13): "D", (12, 14): "s", (13, 15): "b",
+	# left rib (lit side): dark outer edge + pale bone curve so ribs read cleanly on light and dark slots
+	(0, 6): "K", (0, 7): "K", (0, 8): "K", (1, 5): "K", (1, 9): "K", (2, 3): "K",
+	(1, 6): "B", (1, 7): "W", (1, 8): "b", (2, 6): "b", (2, 7): "B", (2, 8): "s", (2, 9): "s",
+	(2, 5): "W", (2, 4): "W", (3, 4): "B", (3, 3): "W",
+	# right rib (shade side)
+	(15, 6): "K", (15, 7): "K", (15, 8): "K", (14, 5): "K", (14, 9): "K", (13, 3): "K",
+	(14, 6): "b", (14, 7): "B", (14, 8): "s", (13, 6): "s", (13, 7): "b", (13, 8): "s", (13, 9): "s",
+	(13, 5): "B", (13, 4): "B", (12, 4): "b", (12, 3): "B",
+	# crab legs: dark sculk roots, crisp bone claw tips
+	(2, 12): "K", (1, 13): "K", (2, 13): "b", (3, 13): "K", (2, 14): "B", (3, 14): "b",
+	(13, 12): "K", (14, 13): "K", (13, 13): "s", (12, 13): "K", (13, 14): "b", (12, 14): "s",
 }
 
 
@@ -553,9 +556,10 @@ def egg_grid():
 		rows.append(row)
 	for x, y in EGG_SPOTS:
 		rows[y][x] = "E"
-		for dx, dy in ((1, 0), (0, 1)):
-			if rows[y + dy][x + dx] in "dDt":
-				rows[y + dy][x + dx] = "g"
+		for dx, dy, c in ((1, 0, "g"), (0, 1, "g")):
+			nx, ny = x + dx, y + dy
+			if 0 <= nx < 16 and 0 <= ny < 16 and rows[ny][nx] in "dDtT":
+				rows[ny][nx] = c
 	for (x, y), ch in EGG_BONE.items():
 		rows[y][x] = ch
 	return ["".join(r) for r in rows]
@@ -563,16 +567,16 @@ def egg_grid():
 
 EGG_GRID = egg_grid()
 EGG_PAL = {
-	"K": (4, 14, 18), "D": SK[1], "d": SK[2], "t": SK[4], "T": SK[6], "E": CYAN, "g": GL[3],
+	"K": (4, 14, 18), "D": SK[1], "d": SK[2], "t": SK[4], "T": SK[6], "E": CYAN, "G": GL[5], "g": GL[3],
 	"s": BN[0], "b": BN[2], "B": BN[4], "W": BN[5],
 }
-EGG_MAT = {"D": "sk", "d": "sk", "t": "sk", "T": "sk", "s": "bn", "b": "bn", "B": "bn", "W": "bn", "E": "gl", "g": "gl"}
+EGG_MAT = {"D": "sk", "d": "sk", "t": "sk", "T": "sk", "s": "bn", "b": "bn", "B": "bn", "W": "bn", "E": "gl", "G": "gl", "g": "gl"}
 
 
 def egg(s):
 	if s == 1:
 		return pixelart.render(EGG_GRID, EGG_PAL)
-	return pixelart.render32(EGG_GRID, EGG_PAL, material=EGG_MAT, outline="K", cf=True, grain=("sk",), seed=4)
+	return pixelart.render32(EGG_GRID, EGG_PAL, material=EGG_MAT, outline="K", cf=True, grain=("sk",), seed=4, bevel=0)
 
 
 def save(img, root, rel):

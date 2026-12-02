@@ -20,12 +20,14 @@ public enum AmethystGolemLook {
 	public final String magicName;
 	public final ModelLayerLocation layer;
 	public final Identifier texture;
+	public final Identifier highlight;
 	final ModelLayerRegistry.TexturedLayerDefinitionProvider geometry;
 
 	AmethystGolemLook(String magicName, String layer, String texture, ModelLayerRegistry.TexturedLayerDefinitionProvider geometry) {
 		this.magicName = magicName;
 		this.layer = new ModelLayerLocation(BubbasWorldTweaks.id("amethyst_golem"), layer);
 		this.texture = BubbasWorldTweaks.id("textures/entity/amethyst_golem/" + texture + ".png");
+		this.highlight = BubbasWorldTweaks.id("textures/entity/amethyst_golem/" + texture + "_highlight.png");
 		this.geometry = geometry;
 	}
 

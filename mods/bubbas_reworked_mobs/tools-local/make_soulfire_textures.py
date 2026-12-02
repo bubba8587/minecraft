@@ -256,11 +256,11 @@ def soulguard_icon_cf(cf):
 
 
 def charge_colour(c):
-	"""Fire charge: orange cracks (and the warm glow around them) to soul, the rock body to dark blackstone."""
+	"""Fire charge: orange cracks (and the warm glow around them) to bright soul fire, the rock body to dark blackstone."""
 	L, C, h = lch(c)
-	if C > 0.07 and 30 < h < 110:  # orange / amber cracks and glow
-		return soul(c, lift=0.08)
-	return cool(c, dark=0.74)
+	if C > 0.06 and 25 < h < 115:  # orange / amber cracks and glow
+		return soul(c, chroma=1.14, lift=0.14)
+	return cool(c, dark=0.72)
 
 
 # --- Soulguard effect icon (18x18 and 36x36, drawn from shapes) ----------------------------------------------------

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # dte:B16
-"""Quartz Shard icon, 16x and 32x (agent-made, docs/art-todo.md): one broken-off crystal in vanilla quartz's palette."""
+"""Quartz Shard icon, 16x and 32x (agent-made, docs/art-todo.md): sharp diagonal faceted crystal in vanilla quartz's palette."""
 import sys
 from pathlib import Path
 
@@ -10,28 +10,35 @@ from pixelart import check, render, render32  # noqa: E402
 
 MOD = Path(__file__).resolve().parents[1] / "src/main/resources"
 
+# Vanilla quartz palette: crisp stone-taupe outline, warm shaded lower facet, radiant pure-white sunlit upper facet.
 PALETTE = {
-	"o": (111, 93, 90), "m": (137, 123, 115), "b": (179, 160, 145), "c": (182, 164, 142), "d": (212, 202, 186),
-	"e": (221, 212, 198), "f": (229, 223, 214), "g": (234, 229, 222), "w": (247, 245, 242),
+	"o": (96, 80, 76),
+	"m": (138, 122, 112),
+	"c": (172, 156, 142),
+	"d": (200, 188, 174),
+	"e": (222, 214, 202),
+	"f": (240, 236, 228),
+	"w": (254, 253, 250),
 }
-MATERIAL = {ch: "quartz" for ch in "cdefgw"}
+MATERIAL = {ch: "quartz" for ch in "cdefw"}
 
+# Sharp tapered crystal shard (amethyst_shard silhouette in quartz): 1px point top-right, crisp sunlit vs shaded facet.
 ICON = [
 	"................",
-	"................",
-	"................",
-	"..........b.....",
-	".........bwm....",
-	"........bgwm....",
-	"........bgfdm...",
-	".......bgwfdm...",
-	".......bwfedm...",
-	"......bgfedcm...",
-	"......bwfedco...",
-	"......mfedcco...",
-	".......mddcoo...",
-	"........mcoo....",
-	".........oo.....",
+	".............m..",
+	"...........mmwm.",
+	"..........mffwm.",
+	".........mfwfwm.",
+	"........mfwfedo.",
+	".......mfwfedco.",
+	"......mfwfeedco.",
+	".....mfwfeedco..",
+	"....mfwfeedco...",
+	"...mfffeedco....",
+	"..mefeeddco.....",
+	"..medddcco......",
+	"...mddcoo.......",
+	"....oooo........",
 	"................",
 ]
 
@@ -41,7 +48,7 @@ def main():
 	out16 = MOD / "assets/bubbas_extra_recipes/textures/item/quartz_shard.png"
 	out32 = MOD / "resourcepacks/bubbas_extra_recipes_32x/assets/bubbas_extra_recipes/textures/item/quartz_shard.png"
 	render(ICON, PALETTE).save(out16)
-	render32(ICON, PALETTE, MATERIAL, outline="obm", inner={"b": "d", "m": "c", "o": "c"}, bevel=1, cf=True).save(out32)
+	render32(ICON, PALETTE, MATERIAL, outline="om", inner={"o": "c", "m": "d"}, bevel=1, cf=True).save(out32)
 	print("wrote", out16.name, "at 16x and 32x")
 
 

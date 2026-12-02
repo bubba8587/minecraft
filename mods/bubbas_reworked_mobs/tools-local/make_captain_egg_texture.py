@@ -29,10 +29,10 @@ def hx(s):
 	return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 
 
-# Captain's Helm horn palette (dark to light), with in-between shades for 32x
+# Captain's Helm horn palette (dark to light), with ash-pale tips so horns read on dark slots
 HORN = {
-	"D": "141017", "H": "26212a", "h": "322c38", "M": "3e3b48", "m": "4c4957", "L": "5b5866", "l": "6d6a78",
-	"T": "807d8a",
+	"D": "141017", "H": "28232d", "h": "383240", "M": "4a4656", "m": "5c586a", "L": "767286", "l": "928ea2",
+	"T": "bab6c8",
 }
 
 # --- 16x: left horn; the right horn is its mirror. Egg moved down 1 row. ---------------------------------------

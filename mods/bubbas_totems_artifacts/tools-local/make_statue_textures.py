@@ -165,7 +165,7 @@ def main():
 			render(PLINTH, PALETTE).save(out / "totem_statue_plinth.png")
 			render(fig, PALETTE).save(out / "totem_statue_warding.png")
 		else:
-			render32(PLINTH, PALETTE, MATERIAL, smooth=False, bevel=0, grain=("deep",), seed=3, cf=True).save(out / "totem_statue_plinth.png")
+			render32(PLINTH, PALETTE, MATERIAL, smooth=False, bevel=0, grain=("deep",), seed=3, cf=True, grain_p=0.06).save(out / "totem_statue_plinth.png")
 			render32(fig, PALETTE, MATERIAL, smooth=False, bevel=0, grain=("soul",), seed=5, cf=True, grain_p=0.05).save(out / "totem_statue_warding.png")
 		print("wrote", out)
 	write_model(RES / f"assets/{MOD}/models/block/totem_statue_warding.json")
@@ -192,7 +192,7 @@ EYE_ROW = 6  # v of the eyes, in the head front
 
 
 def _shade_grid(seed, speckle=True):
-	"""A 16x16 grid of the material's shades '2'..'6', lit from the top left, with a little grain."""
+	"""A 16x16 grid of the material's shades '2'..'6', lit from the top left, with restrained stone/metal grain."""
 	rnd = random.Random(seed)
 	grid = [["4"] * 16 for _ in range(16)]
 	for region in (R_BODY_FRONT, R_BODY_SIDE, R_BODY_BACK, R_HEAD_FRONT, R_HEAD_SIDE, R_ARM_END, R_ARM_SIDE, R_HEAD_BACK, R_HEAD_TOP,
@@ -200,6 +200,7 @@ def _shade_grid(seed, speckle=True):
 		u0, v0, u1, v1 = region
 		for v in range(v0, v1):
 			for u in range(u0, u1):
+				on_edge = u == u0 or v == v0 or u == u1 - 1 or v == v1 - 1
 				level = 4
 				if v == v0:
 					level += 1
@@ -207,8 +208,8 @@ def _shade_grid(seed, speckle=True):
 					level += 1
 				if u == u1 - 1 or v == v1 - 1:
 					level -= 1
-				grain = rnd.choice((0, 0, 0, 1, -1))
-				if speckle and region != R_HEAD_FRONT:  # the face stays clean so its features read
+				grain = rnd.choice((0, 0, 0, 0, 0, 0, 0, 0, 1, -1))
+				if speckle and not on_edge and region != R_HEAD_FRONT:  # clean bevels and face so features read
 					level += grain
 				grid[v][u] = str(max(2, min(6, level)))
 	return grid
@@ -395,7 +396,7 @@ def write_others():
 			out = base / "textures/block"
 			out.mkdir(parents=True, exist_ok=True)
 			img = render(rows, pal) if s == 1 else render32(rows32, pal, mat, smooth=False, bevel=0, grain=grain, seed=31 + len(name), cf=True,
-				grain_p=0.1)
+				grain_p=0.06)
 			img.save(out / f"totem_statue_{name}.png")
 		text = json.dumps(statue_model(name, glow), indent="\t")
 		(RES / f"assets/{MOD}/models/block/totem_statue_{name}.json").write_text(text + "\n", encoding="utf-8")

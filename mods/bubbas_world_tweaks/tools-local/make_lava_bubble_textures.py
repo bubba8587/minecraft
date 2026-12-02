@@ -90,22 +90,32 @@ def dome(size, ramp, noise, r, grain_amount=GRAIN, top=TOP_Q, levels=None):
 
 
 def burst(size, ramp, i):
-	"""The bubble bursts: lava droplets flung out in a broken ring, then falling."""
+	"""The bubble bursts: asymmetric splash of bright hot droplets flung out, then falling and cooling."""
 	s = size / 16.0
 	img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
 	px = img.load()
 	c = size / 2.0
-	spread = (5.0 if i == 5 else 6.5) * s
-	drop = max(1, int(round(s)))
-	for k in range(10):
-		a = 2 * math.pi * k / 10.0 + (0.31 if i == 6 else 0.0)
-		x = int(c + math.cos(a) * spread)
-		y = int(c + math.sin(a) * spread * 0.7 + (s if i == 6 else 0.0) - 1.5 * s * max(0.0, -math.sin(a)))
-		col = ramp.at([1.0, 0.985, 0.95][k % 3] - (0.04 if i == 6 else 0.0))
-		for oy in range(drop):
-			for ox in range(drop):
-				if 0 <= x + ox < size and 0 <= y + oy < size:
-					px[x + ox, y + oy] = col + (255,)
+	# Hand-tuned organic droplet positions (dx, dy, radius_px, heat_q) in 16x coordinates
+	drops = (
+		[(-4.2, -3.4, 1.3, 1.0), (-1.2, -4.8, 1.1, 0.99), (2.4, -4.1, 1.4, 1.0), (4.6, -1.6, 1.1, 0.97),
+		 (-5.0, 0.4, 1.0, 0.95), (3.8, 2.2, 1.2, 0.96), (-2.6, 3.2, 1.1, 0.94), (0.6, 3.6, 1.0, 0.95),
+		 (-0.4, -1.8, 0.9, 1.0), (1.8, 0.4, 0.8, 0.98)]
+		if i == 5 else
+		[(-5.6, -2.4, 1.1, 0.94), (-2.2, -4.2, 0.9, 0.92), (3.4, -3.2, 1.1, 0.95), (5.8, -0.2, 0.9, 0.88),
+		 (-6.0, 2.0, 0.9, 0.85), (4.8, 3.8, 1.0, 0.88), (-3.4, 4.6, 0.9, 0.84), (1.2, 5.0, 0.9, 0.86)]
+	)
+	for dx, dy, rad, q in drops:
+		cx = c + dx * s
+		cy = c + dy * s
+		r = max(0.6, rad * s * 0.72)
+		x0, x1 = max(0, int(math.floor(cx - r))), min(size - 1, int(math.ceil(cx + r)))
+		y0, y1 = max(0, int(math.floor(cy - r))), min(size - 1, int(math.ceil(cy + r)))
+		for y in range(y0, y1 + 1):
+			for x in range(x0, x1 + 1):
+				d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+				if d <= r:
+					col = ramp.at(q if d < r * 0.55 else q - 0.14)
+					px[x, y] = col + (255,)
 	return img
 
 
@@ -156,12 +166,17 @@ def main():
 				dome(size, ramp, noise, r * s, grain_amount=0.0, levels=LEVELS32).save(out / f"lava_bubble_{i}.png")
 		for i in (5, 6):
 			burst(size, ramp, i).save(out / f"lava_bubble_{i}.png")
-	zf = zipfile.ZipFile(sys.argv[2] if len(sys.argv) > 2 else CF32J_ZIP)
+	cf_path = Path(sys.argv[2]) if len(sys.argv) > 2 else CF32J_ZIP
 	for i in range(1, 9):
 		plume = soot16(Image.open(vanilla / f"assets/minecraft/textures/particle/geyser_plume_0{i}.png"))
 		plume.save(OUT16 / f"lava_geyser_plume_0{i}.png")
-		cf = Image.open(io.BytesIO(zf.read(f"assets/minecraft/textures/particle/geyser_plume_0{i}.png")))
-		soot32(cf).save(OUT32 / f"lava_geyser_plume_0{i}.png")
+	if cf_path.is_file():
+		with zipfile.ZipFile(cf_path) as zf:
+			for i in range(1, 9):
+				cf = Image.open(io.BytesIO(zf.read(f"assets/minecraft/textures/particle/geyser_plume_0{i}.png")))
+				soot32(cf).save(OUT32 / f"lava_geyser_plume_0{i}.png")
+	else:
+		print("CF32J not found; kept committed 32x lava geyser plumes")
 	print("wrote", OUT16, OUT32)
 
 

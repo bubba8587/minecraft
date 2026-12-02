@@ -1005,13 +1005,13 @@ def paint_choir(s):
 	return cv.img
 
 
-# Spawn egg: 26.x-style amethyst egg, the golem's crystal crown breaking the top, a hint of its eyes
+# Spawn egg: 26.x-style faceted amethyst egg with sharp outlined crystal spikes and golem eyes
 EGG_GRID = [
-	"........c.......",
-	"...c...hp...c...",
-	"...hK..hKS.KSk..",
-	"....hKkhKSKSk...",
-	".....oKhKSSo....",
+	".......oO.......",
+	"..oO..ochO..oO..",
+	"..och.ohKO.oKO..",
+	"..ohKooKSOoKSO..",
+	"...oKKoKSOoSO...",
 	"....o3H5443O....",
 	"...o3H544332O...",
 	"...o34H43432O...",
@@ -1025,22 +1025,26 @@ EGG_GRID = [
 	"................",
 ]
 EGG_PAL = {
-	"o": CRY[0], "O": (70, 43, 125), "d": CRY[0],
+	"o": CRY[0], "O": (58, 32, 110), "d": CRY[0],
 	"1": CRY[1], "2": CRY[2], "3": CRY[3], "4": CRY[4], "5": CRY[5], "H": ICE,
 	"c": CREAM, "h": ICE, "p": CRY[5], "K": CRY[4], "S": CRY[2], "k": CRY[0],
 	"E": EYE_WHITE, "P": PUPIL, "w": GLINT, "e": EYE,
 }
 EGG_MAT = {ch: "ame" for ch in "d12345H"} | {ch: "cry" for ch in "chpKSk"}
-# 32x crown drawn at 32x (the 16x crown's diagonals don't scale): (row, first x, pixels)
+# 32x crystal crown drawn at 32x with crisp dark outlines and sharp angled facets
 EGG_CROWN32 = [
-	(0, 16, "cc"),
-	(1, 15, "hcpS"),
-	(2, 14, "hpKKSk"), (3, 14, "hpKKSk"), (4, 14, "hKKKSk"), (5, 14, "hKKLSk"), (6, 14, "hKKLSk"),
-	(7, 14, "hKLLSk"), (8, 14, "KKLLSk"), (9, 14, "KLLSSk"),
-	(2, 6, "cc"), (3, 6, "hcp"), (4, 7, "hhKk"), (5, 7, "hpKk"), (6, 8, "hKKk"), (7, 8, "hKLk"),
-	(8, 9, "KKLk"), (9, 10, "KLSk"),
-	(2, 24, "cp"), (3, 23, "pKS"), (4, 22, "hKSk"), (5, 22, "KKSk"), (6, 21, "hKSk"), (7, 21, "KLSk"),
-	(8, 20, "KLSk"), (9, 20, "LSSk"),
+	(0, 15, "oo"),
+	(1, 14, "ochO"),
+	(2, 13, "ochKSO"),
+	(3, 13, "ohpKSO"),
+	(4, 13, "ohKKSO"),
+	(5, 13, "ohKLSO"),
+	(6, 13, "oKKLSO"),
+	(7, 13, "oKLLSO"),
+	(8, 13, "oKLLSO"),
+	(9, 13, "oKLSSO"),
+	(2, 5, "oo"), (3, 4, "ochO"), (4, 4, "ohKSO"), (5, 5, "ohKSO"), (6, 6, "oKKSO"), (7, 7, "oKLSO"), (8, 8, "oKLSO"), (9, 9, "oKSSO"),
+	(2, 25, "oo"), (3, 24, "ochO"), (4, 23, "ohKSO"), (5, 22, "ohKSO"), (6, 21, "oKKSO"), (7, 20, "oKLSO"), (8, 19, "oKLSO"), (9, 19, "oKSSO"),
 ]
 
 
@@ -1050,8 +1054,8 @@ def egg(s):
 		grid = [r.replace("EP", "we").replace("PE", "ew") for r in EGG_GRID]
 	if s == 1:
 		return pixelart.render(grid, EGG_PAL)
-	img = pixelart.render32(grid, EGG_PAL, material=EGG_MAT, outline="oO", cf=True, grain=("ame",), seed=4, bevel=0)
-	for y in range(8):
+	img = pixelart.render32(grid, EGG_PAL, material=EGG_MAT, outline="oO", inner={"o": "1", "O": "1"}, cf=True, grain=("ame",), seed=4, bevel=0)
+	for y in range(10):
 		for x in range(32):
 			img.putpixel((x, y), (0, 0, 0, 0))
 	pal = dict(EGG_PAL, L=CRY[3])
@@ -1059,6 +1063,26 @@ def egg(s):
 		for i, ch in enumerate(row):
 			img.putpixel((x0 + i, y), pixelart.rgba(pal[ch]))
 	return img
+
+
+# Bright crystal facet whites rendered unshaded so front/side facets stay crisp white in entity lighting.
+HIGHLIGHT_COLORS = {
+	CREAM, ICE, (255, 255, 250), (255, 255, 255), SIDE_WHITE[0],
+}
+HIGHLIGHT_ALPHA = 215
+
+
+def highlight_layer(img):
+	"""Unshaded highlight overlay: keeps only bright crystal/facet whites, transparent elsewhere."""
+	out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+	src = img.load()
+	dst = out.load()
+	for y in range(img.height):
+		for x in range(img.width):
+			r, g, b, a = src[x, y]
+			if a and (r, g, b) in HIGHLIGHT_COLORS:
+				dst[x, y] = (r, g, b, HIGHLIGHT_ALPHA)
+	return out
 
 
 def save(img, root, rel):
@@ -1091,7 +1115,10 @@ if __name__ == "__main__":
 		preview(args[1])
 	else:
 		for painter, file in LOOKS.values():
-			save(painter(1), RES, ENTITY_DIR / file)
-			save(painter(2), PACK32, ENTITY_DIR / file)
+			stem = file.removesuffix(".png")
+			for s, root in ((1, RES), (2, PACK32)):
+				img = painter(s)
+				save(img, root, ENTITY_DIR / file)
+				save(highlight_layer(img), root, ENTITY_DIR / f"{stem}_highlight.png")
 		save(egg(1), RES, EGG)
 		save(egg(2), PACK32, EGG)

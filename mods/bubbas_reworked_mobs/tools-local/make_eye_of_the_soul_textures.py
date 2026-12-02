@@ -53,20 +53,20 @@ FLAME = {  # centre overlay: soul fire ramp, white-hot core
 	"X": "ffffff",  # white core
 }
 
-FLAME_16 = [  # over the iris; "." keeps the recoloured eye
+FLAME_16 = [  # sleek curled soul flame over the iris, matching FLAME_32
 	"................",
 	"................",
 	"................",
 	"................",
-	"................",
-	"........K.......",
-	".......TKT.T....",
-	"......TCWKTK....",
-	".....TCWXWCT....",
-	"....TCKXXXKT....",
-	".....TKXXXKT....",
-	"......TCWCT.....",
-	".......TTT......",
+	"........T.......",
+	".......TKT......",
+	".....T.TWKT.....",
+	"....TKTCWXKT....",
+	".....TKWXXWKT...",
+	".....TCXXXXKT...",
+	".....TCWXXWCT...",
+	"......TCWWCT....",
+	".......TTTT.....",
 	"................",
 	"................",
 	"................",
@@ -129,27 +129,27 @@ def soul_eye(src, flame):
 
 
 # --- mob effect: Phasing (a dashed, ghostly player outline) -----------------------------------------------------
-# K dash, T dark backing outside each dash, f faint translucent inside. The 32x has its own dash rhythm.
+# K dash, T dark backing outside each dash, f faint translucent inside.
 
 PHASING_16 = [
-	"......TT..TT......",
-	".....TKKffKKT.....",
-	".....TKffffKT.....",
+	"......KK..KK......",
+	".....KffffffK.....",
 	"......ffffff......",
-	".....TKffffKT.....",
-	"...TTTKffffKTTT...",
-	"..TKKfKffffKfKKT..",
-	"..TKffffffffffKT..",
+	".....KffffffK.....",
+	"......ffffff......",
+	"...KK.ffffff.KK...",
+	"..KffffffffffffK..",
 	"...ffffffffffff...",
-	"..TKffffffffffKT..",
-	"..TKfKffffffKfKT..",
-	"...TTKffffffKTT...",
+	"..KffffffffffffK..",
+	"...ffffffffffff...",
+	"..KffffffffffffK..",
+	"...KK.ffffff.KK...",
 	".....ffKKKKff.....",
-	"....TKff..ffKT....",
-	"....TKfK..KfKT....",
-	".....ffK..Kff.....",
-	"....TKKK..KKKT....",
-	".....TTT..TTT.....",
+	".....Kff..ffK.....",
+	".....fff..fff.....",
+	".....Kff..ffK.....",
+	".....KKf..fKK.....",
+	"..................",
 ]
 
 PHASING_32 = [

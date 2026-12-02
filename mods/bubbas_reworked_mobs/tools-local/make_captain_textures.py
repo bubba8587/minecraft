@@ -140,18 +140,16 @@ def save32(img, rel):
 	img.save(p)
 
 
-# --- Nether Star Shard (hand-placed; vanilla nether star palette) ------------------------------------------------
+# --- Nether Star Shard (luminous crystal arm snapped from vanilla's Nether Star) ----------------------------------
 
 STAR = {
-	"c": "556b6b", "a": "649090", "b": "88a4a4", "e": "b9c9c9", "g": "cbd6d6", "d": "dae2e2",
-	"f": "fdffa8", "i": "e0e277", "h": "d2d200",
+	"c": "648e90", "a": "88b2b4", "b": "b6d4d6", "e": "d8ebeb", "g": "edf7f7", "d": "fcffff",
+	"f": "feffbe", "i": "f8f478", "h": "e8d41c",
 }
-# One arm of the star snapped off: a faceted point (top right), lit facet left of the ridge, shaded facet right of it,
-# a jagged broken base (bottom left) with a sliver of the yellow core still in it. Drawn as a polygon so the edges
-# stay straight.
-SHARD_POLY = [(13.4, 0.8), (14.6, 4.0), (10.6, 13.0), (9.2, 13.9), (8.0, 12.6), (6.6, 14.4), (4.4, 12.8), (2.0, 11.6), (6.2, 5.4)]
-SHARD_RIDGE = ((13.6, 1.4), (6.6, 12.8))
-SHARD_CORE = (6.2, 11.8)
+# Sleek, tapered star arm pointing top-right with bright crystal ridge and glowing golden core fracture.
+SHARD_POLY = [(14.0, 1.4), (14.4, 3.4), (10.2, 11.4), (8.4, 13.6), (6.6, 12.6), (5.0, 13.8), (3.0, 12.2), (2.4, 10.6), (7.6, 5.2)]
+SHARD_RIDGE = ((13.8, 2.0), (5.8, 12.0))
+SHARD_CORE = (5.6, 11.4)
 
 
 def _inside(px_, py_, poly):
@@ -177,23 +175,23 @@ def shard_grid():
 				continue
 			cx, cy = x + 0.5, y + 0.5
 			out = lambda ox, oy: not (0 <= x + ox < 16 and 0 <= y + oy < 16 and inside[y + oy][x + ox])
-			side = ((cx - rx1) * dy - (cy - ry1) * dx) / ln  # > 0: right of the ridge (shaded facet)
+			side = ((cx - rx1) * dy - (cy - ry1) * dx) / ln
 			core = ((cx - SHARD_CORE[0]) ** 2 + (cy - SHARD_CORE[1]) ** 2) ** 0.5
 			if out(0, -1) or out(-1, 0):
 				ch = "a" if not (out(0, 1) or out(1, 0)) or side < 0 else "c"
 			elif out(0, 1) or out(1, 0):
 				ch = "c"
-			elif core < 0.7:
+			elif core < 0.85:
 				ch = "h"
-			elif core < 1.3:
+			elif core < 1.55:
 				ch = "i"
-			elif core < 1.9:
+			elif core < 2.3:
 				ch = "f"
-			elif abs(side) < 0.55:
+			elif abs(side) < 0.65:
 				ch = "d"
 			elif side < 0:
 				ch = "g"
-			elif side < 1.0:
+			elif side < 1.1:
 				ch = "e"
 			else:
 				ch = "b"
@@ -205,26 +203,27 @@ def shard_grid():
 SHARD = shard_grid()
 
 
-# --- Captain's Helm icon (netherite helmet swapped, with horns) --------------------------------------------------
+# --- Captain's Helm icon (polished blackstone netherite helmet with readable curved ash-tipped horns) ------------
 
 def helm_icon(v):
-	base = swap(Image.open(v / "item/netherite_helmet.png"), NETHERITE_TO_BLACKSTONE)
+	base = swap(Image.open(v / "item/netherite_helmet.png"), {
+		**NETHERITE_TO_BLACKSTONE,
+		"4d494d": "494555", "51444e": "555162", "5d565d": "686478", "766a76": "878398",
+	})
 	g, pal = grid_of(base)
-	# Helmet moved down two rows to make room for the horns.
 	g = ["." * 16] * 2 + g[:14]
-	hp = {"H": "26212a", "M": "3e3b48", "L": "5b5866", "T": "807d8a", "D": "141017"}
+	hp = {"H": "2a2530", "M": "4d495a", "L": "767285", "T": "aba7b8", "D": "17131c"}
 	pal.update({k: hx(v) for k, v in hp.items()})
-	# Left horn (the right horn is its mirror): out from the helmet, bent up, bent up again.
 	horn = [
 		"................",
-		"T...............",
-		"LM..............",
-		"LMD.............",
-		"LMD.............",
-		"LMD.............",
-		"LMMD............",
-		".DMMD...........",
-		"..DDD...........",
+		".DT.............",
+		"DTL.............",
+		"DLMD............",
+		"DLMD............",
+		"DLMMD...........",
+		".DLMHD..........",
+		"..DMHHD.........",
+		"...DDD..........",
 	]
 	rows = [list(r) for r in g]
 	for y, r in enumerate(horn):

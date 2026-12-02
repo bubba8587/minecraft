@@ -49,74 +49,39 @@ def shade(c, f):
 
 
 def stone_texture(scale, seed):
-	"""The front view at 16 * scale pixels."""
-	n = 16 * scale
+	"""The front view at 16x: weathered stone blotches, beveled carved panel, and moss along the plinth."""
+	n = 16
 	rnd = random.Random(seed)
 	img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
 	px = img.load()
-
-	def cell(u, v):
-		"""Which part a pixel (in 16x units) belongs to, seen from the front."""
-		y = 16 - v
-		if y < 2:
-			return "plinth"
-		if 2 <= u < 14 and y < 12:
-			return "body"
-		if 3 <= u < 13 and y < 13:
-			return "body"
-		if 5 <= u < 11 and y < 14:
-			return "body"
-		return "plain"  # outside the front silhouette: sampled only by sides and tops
-
-	for py in range(n):
-		for pxx in range(n):
-			u = pxx / scale
-			v = py / scale
-			part = cell(u, v)
-			base = PLINTH if part == "plinth" else STONE
-			# Grain: soft per-pixel wobble, a little blotchy at 32x.
-			f = 1.0 + rnd.uniform(-0.06, 0.06) + (rnd.uniform(-0.03, 0.03) if scale > 1 else 0)
-			col = shade(base, f)
-			if part == "plinth" and rnd.random() < 0.12:
-				col = shade(MOSS, rnd.uniform(0.85, 1.1))
-			px[pxx, py] = col + (255,)
-
-	def put(u, v, colour):
-		"""Paint one 16x pixel (a 2x2 block at 32x... unless thin)."""
-		for dy in range(scale):
-			for dx in range(scale):
-				px[u * scale + dx, v * scale + dy] = colour + (255,)
-
-	def line(u0, v0, u1, v1, colour, thin=True):
-		"""A 1-pixel line at this resolution between 16x pixel corners (inclusive)."""
-		if scale == 1 or not thin:
-			for v in range(v0, v1 + 1):
-				for u in range(u0, u1 + 1):
-					put(u, v, colour)
-			return
-		for y in range(v0 * scale, (v1 + 1) * scale):
-			for x in range(u0 * scale, (u1 + 1) * scale):
-				px[x, y] = colour + (255,)
-
-	# Carved inset panel round the text area (16x: x 3..12, rows 5..13): dark on the top and left edges (the cut's
-	# shadow), light on the bottom and right (the lit lip).
-	if scale == 1:
-		line(3, 5, 12, 5, GROOVE)
-		line(3, 5, 3, 13, GROOVE)
-		line(4, 13, 12, 13, LIGHT)
-		line(12, 6, 12, 13, LIGHT)
-	else:
-		for x in range(6, 26):
-			px[x, 10] = GROOVE + (255,)
-			px[x, 27] = LIGHT + (255,)
-		for y in range(10, 28):
-			px[6, y] = GROOVE + (255,)
-			px[25, y] = LIGHT + (255,)
-	# Weathering: a few chips and a crack.
-	for _ in range(3 * scale):
-		u = rnd.randrange(2 * scale, 14 * scale)
-		v = rnd.randrange(3 * scale, 14 * scale)
-		px[u, v] = shade(STONE, 0.78) + (255,)
+	plinth = lambda y: y >= 14
+	for y in range(n):
+		for x in range(n):
+			px[x, y] = (PLINTH_RAMP if plinth(y) else STONE_RAMP)[2] + (255,)
+	# Horizontal stone blotches (vanilla smooth-stone / stone-brick rhythm)
+	for _ in range(30):
+		x0, y0 = rnd.randrange(0, n), rnd.randrange(0, n)
+		w = rnd.randint(2, 4)
+		k = rnd.choice((1, 1, 3, 3))
+		ramp = PLINTH_RAMP if plinth(y0) else STONE_RAMP
+		for x in range(x0, min(n, x0 + w)):
+			px[x, y0] = ramp[k] + (255,)
+	# Subtle top-left crown highlight and plinth moss tufts
+	for x in range(5, 11):
+		px[x, 2] = STONE_RAMP[3] + (255,)
+	for x0 in (2, 11):
+		px[x0, 15] = MOSS_RAMP[0] + (255,)
+		px[x0 + 1, 15] = MOSS_RAMP[1] + (255,)
+		px[x0 + 1, 14] = MOSS_RAMP[2] + (255,)
+	# Carved inset panel (16x: x 3..12, y 5..13)
+	for x in range(3, 13):
+		px[x, 5] = GROOVE + (255,)
+		px[x, 13] = LIGHT + (255,)
+	for y in range(5, 14):
+		px[3, y] = GROOVE + (255,)
+		px[12, y] = LIGHT + (255,)
+	px[9, 7] = STONE_RAMP[0] + (255,)
+	px[9, 8] = STONE_RAMP[0] + (255,)
 	return img
 
 

@@ -506,9 +506,9 @@ def glow(s):
 
 
 # Spawn egg (26.x style, specs/textures.md): a polished blackstone egg lit from the top left, the chimney with its
-# crown cap sticking out on top, the stack's slit ember eyes in a dark vent, a hint of the barred door glowing below
+# crown cap and ember flue on top, slit ember eyes in a dark vent, gilded rivets, and a barred glowing firebox below
 EGG_GRID = [
-	"...oooooooooo...",
+	"...ooooEEoooo...",
 	"...ohHHhhhaso...",
 	"...ooohaasooo...",
 	".....ohaaso.....",
@@ -516,9 +516,9 @@ EGG_GRID = [
 	"...ohhaaaaaso...",
 	"...ohkYkkYkso...",
 	"..ohakEkkEkaso..",
-	"..ohaaaaaaaaso..",
-	"..ohaaaaaaasso..",
-	"..ohaddddddsso..",
+	"..ohGaaaaaaGso..",
+	"..ohaaassaaaso..",
+	"..ohadGGGGdsso..",
 	"..ohadEYYEdsso..",
 	"..ohadYWWYdsso..",
 	"...oaddddddso...",
@@ -530,13 +530,13 @@ EGG_PAL = {
 	"Y": FIRE[3], "E": FIRE[2], "W": FIRE[4], "G": GOLD[2],
 }
 EGG_MAT = {"S": "stone", "s": "stone", "a": "stone", "h": "stone", "H": "stone",
-	"Y": "fire", "E": "fire", "W": "fire"}
+	"Y": "fire", "E": "fire", "W": "fire", "G": "gold"}
 
 
 def egg(s):
 	if s == 1:
 		return pixelart.render(EGG_GRID, EGG_PAL)
-	return pixelart.render32(EGG_GRID, EGG_PAL, material=EGG_MAT, outline="o", cf=True, grain=("stone",), seed=6)
+	return pixelart.render32(EGG_GRID, EGG_PAL, material=EGG_MAT, outline="o", cf=True, grain=("stone",), seed=6, bevel=0)
 
 
 def save(img, root, rel):
