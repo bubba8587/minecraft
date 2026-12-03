@@ -1,77 +1,78 @@
 #!/usr/bin/env python3
 # dte:B16
-"""Quartz Shard icon, 16x and 32x (agent-made, docs/art-todo.md): sharp diagonal faceted crystal in vanilla quartz's palette."""
+"""Quartz Shard icon, 16x and 32x (agent-made, docs/art-todo.md): nugget-sized angular crystal chip matching vanilla quartz."""
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
-from pixelart import check, render, render32  # noqa: E402
+from pixelart import check, render  # noqa: E402
 
 MOD = Path(__file__).resolve().parents[1] / "src/main/resources"
 
-# Vanilla quartz palette with crisp cool-slate shadow facet vs warm ivory mid-plane vs radiant pure-white ridge.
+# Exact warm taupe-brown / cream-ivory mineral palette from vanilla item/quartz.png,
+# with crisp 3-plane crystalline contrast between sunlit left face and warm-tan shadow facet.
 PALETTE = {
-	"o": (76, 64, 64),     # deep quartz fracture outline
-	"m": (122, 108, 106),  # cool slate upper outline
-	"s": (146, 134, 132),  # deep shaded side facet
-	"c": (176, 166, 162),  # cool silver-quartz refraction facet
-	"d": (204, 194, 184),  # warm shaded quartz body
-	"e": (228, 220, 210),  # warm pearlescent cream facet
-	"f": (244, 240, 234),  # bright sunlit plane
-	"w": (255, 255, 253),  # specular white prism ridge & tip glint
+	"o": (104, 86, 82),    # deep warm taupe fracture outline (shadow side & snapped base)
+	"m": (137, 123, 115),  # vanilla quartz mid-taupe outline (lit upper-left edges)
+	"k": (156, 138, 124),  # deep warm-tan crystal shadow facet
+	"s": (182, 164, 145),  # vanilla quartz shaded tan right facet
+	"d": (210, 198, 182),  # warm parchment mid-plane
+	"e": (229, 223, 214),  # vanilla quartz warm ivory body
+	"f": (240, 236, 230),  # bright sunlit crystal face
+	"w": (253, 251, 248),  # crisp specular crystal ridge & apex
 }
 
-# Chiseled broken quartz crystal shard (16x): sleek diagonal prism + smaller secondary crystal tooth matching 32x.
+# Nugget-sized angular quartz crystal chip (7x10 px centered in 16x16, matching vanilla quartz facets & gold_nugget scale).
 ICON16 = [
 	"................",
-	"...........mm...",
-	"..........mwwm..",
-	".........mwffwm.",
-	"........mwffedm.",
-	".......mwffedco.",
-	"......mwfeedco..",
-	".....mwfeedco.m.",
-	"....mwfeedco.mwo",
-	"...mwfeedcomwfeo",
-	"..mffeedcomfedco",
-	"..mefedcsfeedco.",
-	"...medcsddccso..",
-	"....moossssoo...",
-	"......oooooo....",
+	"................",
+	"................",
+	".........m......",
+	"........mwm.....",
+	".......mwfso....",
+	"......mwfdso....",
+	".....mwfedso....",
+	".....mffedko....",
+	".....mefddko....",
+	".....medsko.....",
+	"......msko......",
+	".......oo.......",
+	"................",
+	"................",
 	"................",
 ]
 
-# Native 32x crystal shard: razor-sharp 1px prism ridge, crisp internal cleavage planes, fractured base + secondary crystal tooth.
+# Native 32x nugget-sized quartz crystal chip (13x20 px): sharp geometric prism apex, crisp 3-plane cleavage ridge, fractured base.
 ICON32 = [
 	"................................",
 	"................................",
-	".......................mmm......",
-	"......................mwwwm.....",
-	".....................mwwffwm....",
-	"....................mwwffwfwm...",
-	"...................mwwffffefwm..",
-	"..................mwwffffeefdm..",
-	".................mwwffffeedcdm..",
-	"................mwwffffeedccdo..",
-	"...............mwwffffeedccsco..",
-	"..............mwwffffeeedccsco..",
-	".............mwwffffeeedccssco..",
-	"............mwwffffeeedccssco...",
-	"...........mwwffffeeeddcssco.mm.",
-	"..........mwwffffeeeddcssco.mwwm",
-	".........mwwffffeeeddcsscomwwffo",
-	"........mwwffffeeeddcsscmoffeedo",
-	".......mwwffffeeedccsscmffeedcco",
-	"......mwwffffeeedccsssmffeedcsco",
-	".....mwwffffeeedccsssmffeedcsso.",
-	".....mwffffeeedccsssmffeedcsso..",
-	"....mefeeeeeddccsssmffeedcsso...",
-	"....meeeedddccssssmeeeddcsso....",
-	"....medddccsssssomddcccssso.....",
-	".....mddccsssooomddccsssoo......",
-	"......mcsssooo..moossssoo.......",
-	".......moooo......oooooo........",
+	"................................",
+	"................................",
+	"................................",
+	"................................",
+	"..................mm............",
+	".................mwwm...........",
+	"................mwwfwm..........",
+	"...............mwwffeso.........",
+	"..............mwwffedso.........",
+	".............mwwffeedso.........",
+	"............mwwffeedsko.........",
+	"...........mwwffeeedsko.........",
+	"..........mwwffeeeddsko.........",
+	"..........mwffffeeedsko.........",
+	"..........mwfffeeeddsko.........",
+	"..........mffffeedddkko.........",
+	"..........mefffeedddkko.........",
+	"..........meefeedddskko.........",
+	"..........meeeedddsskko.........",
+	"...........meddddsskoo..........",
+	"............mdddsskoo...........",
+	".............moskkoo............",
+	"..............moooo.............",
+	"...............ooo..............",
+	"................................",
+	"................................",
 	"................................",
 	"................................",
 	"................................",
