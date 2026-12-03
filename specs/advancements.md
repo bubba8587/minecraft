@@ -62,7 +62,7 @@
 | **Under New Management** | Power your own beacon with a Fabricator Heart *(Needs Reworked Beacons)* | task, hidden | — | `beacon` | Change of Heart |
 | **Chain of Command** | Defeat a Wither Captain in a Nether fortress | challenge | 100 | `captains_helm` | Restless Dead |
 | **Piece by Piece** | Craft a Nether Star from four Nether Star Shards | goal | — | `nether_star_shard` | Chain of Command |
-| **Blue Flame** | Survive Soulfire burning with Soulguard | goal | — | `soul_blaze_rod` | Chain of Command |
+| **Blue Flame** | Swim in Soulfire Lava wearing Soulguard | goal | — | `soul_blaze_rod` | Chain of Command |
 | **Walk Through Walls** | Phase through solid blocks using an Eye of the Soul | goal | — | `eye_of_the_soul` | Blue Flame |
 
 <details><summary>Triggers (Restless Dead — 25 total: 14 V, 11 C; 2 cross-mod)</summary>
