@@ -75,9 +75,6 @@ UPSCALE_GRANDFATHERED = {
     "mods/bubbas_totems_artifacts/tools-local/make_relic_textures.py",
     "mods/bubbas_totems_artifacts/tools-local/make_statue_textures.py",
     "mods/bubbas_totems_artifacts/tools-local/make_talisman_textures.py",
-    "mods/bubbas_world_tweaks/tools-local/make_amethyst_golem_textures.py",
-    "mods/bubbas_world_tweaks/tools-local/make_scuttler_golem_textures.py",
-    "mods/bubbas_world_tweaks/tools-local/make_stoker_golem_textures.py",
     "tools/totems-textures.py",
 }
 

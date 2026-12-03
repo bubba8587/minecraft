@@ -6,5 +6,7 @@ The 32x lava geyser soot plumes in the built-in 32x resource pack (`src/main/res
 
 The 32x Soulfire Lava textures (`.../textures/block/soulfire_lava_still.png`, `soulfire_lava_flow.png` with their `.mcmeta`, and `item/soulfire_lava_bucket.png`) are Faithful 32x's `block/lava_still.png`, `block/lava_flow.png` and `item/lava_bucket.png` (`java-latest` branch, December 2026), with each lava pixel mapped by brightness onto vanilla soul fire's cyan colours. The pixels, animation and shading are Faithful 32x's.
 
+The 32x golem textures are drawn at 32x by our scripts, with surface grain and colours taken from **Faithful 32x** (`java-latest` branch, December 2026): the Stoker Golem (`textures/entity/stoker_golem/*.png`, `item/stoker_golem_spawn_egg.png`) from `block/polished_blackstone.png`, its glow fire from `block/furnace_front_on.png`; the Scuttler Golem (`textures/entity/scuttler_golem/*.png`, `item/scuttler_golem_spawn_egg.png`) from `block/sculk.png` and the bone band of `block/sculk_catalyst_side.png`; the Amethyst Golem spawn egg's crystals (`item/amethyst_golem_spawn_egg.png`) from the colours of `block/medium_amethyst_bud.png`. Made by `tools-local/make_{stoker,scuttler,amethyst}_golem_textures.py`.
+
 Website: https://faithfulpack.net
 Used under the Faithful License: https://faithfulpack.net/license

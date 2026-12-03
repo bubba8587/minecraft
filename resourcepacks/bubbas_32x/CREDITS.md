@@ -32,6 +32,16 @@ What changed: each grey shade is mapped to a soot shade. The pixels and shapes a
 
 What changed: each lava pixel is mapped by brightness onto vanilla soul fire's cyan colours; the bucket's iron is untouched. The pixels, animation and shading are Faithful 32x's.
 
+### Bubba's World Tweaks: golems
+
+| Our texture (`assets/bubbas_world_tweaks/textures/`) | Derived from (Faithful 32x, `assets/minecraft/textures/`) |
+|---|---|
+| `entity/stoker_golem/*.png`, `item/stoker_golem_spawn_egg.png` | grain of `block/polished_blackstone.png`; glow fire from `block/furnace_front_on.png` |
+| `entity/scuttler_golem/*.png`, `item/scuttler_golem_spawn_egg.png` | grain of `block/sculk.png`; bone from `block/sculk_catalyst_side.png` |
+| `item/amethyst_golem_spawn_egg.png` | crystal colours of `block/medium_amethyst_bud.png` |
+
+What changed: the golems are drawn at 32x by our scripts; only surface grain and colours come from these textures.
+
 ### Bubba's Reworked Mobs: biome creeper skins
 
 | Our texture (`assets/bubbas_reworked_mobs/textures/`) | Derived from (Faithful 32x, `assets/minecraft/textures/`) |

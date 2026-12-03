@@ -277,7 +277,7 @@ BACK16 = [
 
 
 def pits32(rows16):
-	"""Budding pits at 32x for a 16x pit plan: each K/x pair a lit rim round a dark socket, drawn at 32x."""
+	"""Budding pits at 32x for a 16x pit plan: each K over x pair a light bud over its pit, with one shade pixel."""
 	h, w = len(rows16) * 2, len(rows16[0]) * 2
 	g = [["a"] * w for _ in range(h)]
 	for y, row in enumerate(rows16):
@@ -289,8 +289,8 @@ def pits32(rows16):
 	for y, row in enumerate(rows16):
 		for x, ch in enumerate(row):
 			if ch == "K":
-				for dx, dy, c in ((1, 0, "K"), (2, 0, "K"), (0, 1, "K"), (1, 1, "B"), (2, 1, "x"), (3, 1, "s"),
-						(0, 2, "K"), (1, 2, "x"), (2, 2, "D"), (3, 2, "s"), (1, 3, "s"), (2, 3, "s")):
+				for dx, dy, c in ((0, 0, "K"), (1, 0, "K"), (0, 1, "K"), (1, 1, "x"), (0, 2, "x"), (1, 2, "x"),
+						(0, 3, "x"), (1, 3, "s")):
 					if 0 <= 2 * x + dx < w and 0 <= 2 * y + dy < h:
 						g[2 * y + dy][2 * x + dx] = c
 	return ["".join(r) for r in g]
@@ -417,37 +417,38 @@ def prism(rot, face, tip=False, mid=False):
 
 
 # Facet stamps: chunky white facets, a light lilac rim and a dark facet edge below. C brightest, W white,
-# l light lilac, s shadow facet, . untouched. The 32x versions are drawn at 32x with one-pixel facet edges.
+# l light lilac, s shadow facet, . untouched. The 32x versions are the same facets drawn at 32x, a lilac rim on the
+# diagonal edge in place of the 16x's shadow cells.
 STAMPS = {
 	"big": (["CWl", "Wls", "ls."], [
+		"CCWWll",
 		"CWWWl.",
-		"WCWls.",
-		"WWlls.",
-		"Wlls..",
-		"lss...",
-		"s.....",
+		"WWWll.",
+		"WWll..",
+		"lll...",
+		"l.....",
 	]),
 	"small": (["WW", "ls"], [
-		"CWWl",
-		"WCls",
-		"lls.",
-		"s...",
+		"CWWW",
+		"WWWl",
+		"lll.",
+		"ll..",
 	]),
 	"tall": (["Wl", "Ws", "s."], [
-		"CWl.",
-		"WCls",
-		"WWs.",
-		"Wls.",
-		"ls..",
-		"s...",
+		"CWWl",
+		"WWll",
+		"WWl.",
+		"Wll.",
+		"Wl..",
+		"l...",
 	]),
 	"cap": (["CWW", "WWl", "Wls"], [
-		"CCWWWl",
-		"CWCWls",
-		"WWWls.",
-		"WWls..",
-		"Wls...",
-		"ls....",
+		"CCWWWW",
+		"CWWWWl",
+		"WWWWll",
+		"WWWll.",
+		"WWll..",
+		"Wll...",
 	]),
 }
 

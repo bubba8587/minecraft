@@ -10,18 +10,19 @@ meshed into disjoint axis-aligned voxel boxes with zero z-fighting by constructi
 
 Outputs per statue:
   - 16x: 32x32 texture atlas (exact 16 px/block) + 16x compiled block model JSON
-  - 32x: 64x64 texture atlas (exact 32 px/block) + 32x compiled 0.5-unit sculpted block model JSON
+  - 32x: 64x64 texture atlas (exact 32 px/block) + 32x compiled 0.5-unit sculpted block model JSON, both from the
+    32x icons (drawn at 32x, specs/textures.md "No scripted upscales"); the plinth's 32x is drawn at 32x too
 
   python3 mods/bubbas_totems_artifacts/tools-local/make_statue_textures.py [--vanilla <jar-dir-or-png>] [--faithful32 <zip-dir-or-png>]
 """
 import argparse
 import importlib.util
 import json
-import math
 import os
 import random
 import sys
 import zipfile
+import zlib
 from pathlib import Path
 from PIL import Image
 
@@ -29,7 +30,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import faithful32  # noqa: E402
-from pixelart import check, render, render32, rgba  # noqa: E402
+from pixelart import check, render, rgba  # noqa: E402
 
 RES = HERE.parent / "src/main/resources"
 MOD = "bubbas_totems_artifacts"
@@ -48,7 +49,6 @@ WT = _load_tool("warding_textures", ROOT / "tools" / "warding-textures.py")
 # Polished deepslate baseplate ramp (vanilla block/polished_deepslate.png).
 DEEP = {"0": (36, 36, 36), "1": (45, 45, 45), "2": (56, 55, 55), "3": (65, 65, 65), "4": (75, 76, 79),
 	"5": (88, 88, 88), "6": (110, 110, 110)}
-DEEP_MAT = {k: "deep" for k in DEEP}
 
 PLINTH = check([
 	"6655555554" + "455554",
@@ -68,6 +68,53 @@ PLINTH = check([
 	"5455454545455455",
 	"4545545454545545",
 ])
+
+
+def plinth32():
+	"""The plinth layout drawn at 32x: slab side bands, and the top's bevelled inset squares with 1px rims and grain."""
+	img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+	px = img.load()
+	rnd = random.Random(3)
+	for y in range(32):
+		for x in range(32):
+			if y <= 1:
+				ch = "5" if y == 0 else ("2" if x % 4 == 1 else "3")
+			elif y <= 3:
+				ch = "4"
+			elif y <= 5:
+				ch = "5" if y == 4 else "2"
+			elif x < 20 and y < 26:
+				ch = _plinth_top(x, y)
+			else:
+				ch = "4"
+			if y >= 6 and ch in "345" and rnd.random() < 0.12:
+				ch = "345"[max(0, min(2, "345".index(ch) + rnd.choice((-1, 1))))]
+			px[x, y] = rgba(DEEP[ch])
+	return img
+
+
+def _plinth_top(x, y):
+	"""One pixel of the plinth's top (32x px 0..19 x 6..25): outer rim, panel, groove, raised centre."""
+	if x == 0 or y == 6:
+		return "6"
+	if x == 19 or y == 25:
+		return "2"
+	x0, y0, x1, y1 = 2, 8, 17, 23
+	if not (x0 <= x <= x1 and y0 <= y <= y1):
+		return "4"
+	d = min(x - x0, y - y0, x1 - x, y1 - y)
+	tl = (x - x0) <= (x1 - x) and (y - y0) <= (y1 - y) or min(x - x0, y - y0) < min(x1 - x, y1 - y)
+	if d == 0:
+		return "6" if tl else "2"
+	if d <= 2:
+		return "5"
+	if d == 3:
+		return "3" if tl else "5"
+	if d <= 5:
+		return "4"
+	if d == 6:
+		return "5" if tl else "3"
+	return "5" if d == 7 else "4"
 
 
 def face(uv, tex, **extra):
@@ -186,15 +233,15 @@ def _render_swatch(w, h, ramp, pal, scale, seed, grain=True):
 	n = len(ramp)
 	for y in range(H):
 		for x in range(W):
-			edge_tl = (x < scale or y < scale)
-			edge_br = (x >= W - scale or y >= H - scale)
+			edge_tl = (x < 1 or y < 1)
+			edge_br = (x >= W - 1 or y >= H - 1)
 			idx = n // 2
 			if edge_tl and not edge_br:
 				idx = min(n - 1, idx + 1)
 			elif edge_br and not edge_tl:
 				idx = max(0, idx - 1)
 			elif grain and not edge_tl and not edge_br:
-				idx = max(0, min(n - 1, idx + rnd.choice((0, 0, 0, 0, 0, 1, -1))))
+				idx = max(0, min(n - 1, idx + rnd.choice((0, 0, 0, 0, 0, 1, -1) if scale == 1 else (0,) * 12 + (1, -1))))
 			px[x, y] = rgba(pal[ramp[idx]])
 	return img
 
@@ -213,7 +260,8 @@ def _make_back_quad(grid, mask, pal, back_cfg, scale, seed):
 	belt_y0, belt_y1 = back_cfg.get("belt_rows", (99, 99))
 	belt_ch = back_cfg.get("belt_ch", "1")
 	n = len(body_ramp)
-	clump = [[rnd.choice((0, 0, 0, 0, 0, 0, 0, 1, -1)) for _ in range(16)] for _ in range(16)]
+	odds = (0, 0, 0, 0, 0, 0, 0, 1, -1) if scale == 1 else (0,) * 16 + (1, -1)
+	clump = [[rnd.choice(odds) for _ in range(W)] for _ in range(H)]
 	for y in range(H):
 		gy = y // scale
 		for x in range(W):
@@ -227,10 +275,10 @@ def _make_back_quad(grid, mask, pal, back_cfg, scale, seed):
 			elif belt_y0 * scale <= y < belt_y1 * scale:
 				col = pal[belt_ch]
 			else:
-				edge_l = (x < scale or not mask[y][x - scale])
-				edge_r = (x >= W - scale or not mask[y][x + scale])
-				edge_t = (y < scale or not mask[y - scale][x])
-				edge_b = (y >= H - scale or not mask[y + scale][x])
+				edge_l = (x < 1 or not mask[y][x - 1])
+				edge_r = (x >= W - 1 or not mask[y][x + 1])
+				edge_t = (y < 1 or not mask[y - 1][x])
+				edge_b = (y >= H - 1 or not mask[y + 1][x])
 				idx = n // 2
 				if edge_t or edge_l:
 					idx = min(n - 1, idx + 1)
@@ -239,7 +287,7 @@ def _make_back_quad(grid, mask, pal, back_cfg, scale, seed):
 				if not (edge_l or edge_r or edge_t or edge_b):
 					if gx in (7, 8) and gy >= 8:
 						idx = max(0, idx - 1)
-					idx = max(0, min(n - 1, idx + clump[gy][gx]))
+					idx = max(0, min(n - 1, idx + clump[y][x]))
 				col = pal[body_ramp[idx]]
 			px[W - 1 - x, y] = rgba(col)
 	mirrored_mask = [[mask[y][W - 1 - x] for x in range(W)] for y in range(H)]
@@ -247,26 +295,8 @@ def _make_back_quad(grid, mask, pal, back_cfg, scale, seed):
 
 
 def _seeking_needle_draw(img, scale, dy):
-	"""Paint Seeking's crisp compass needle (frame 04) onto Quadrant TL."""
-	centre = TT.dial_centre(TT.SEEKING)
-	cx, cy = centre[0] * scale, centre[1] * scale + dy
-	px = img.load()
-	H, W = img.size[1], img.size[0]
-	angle = 2 * math.pi * 4 / 16
-	dx_v, dy_v = math.sin(angle), -math.cos(angle)
-	reach = 2.0 * scale
-
-	def put(t, colour):
-		x = int(math.floor(cx + dx_v * t))
-		y = int(math.floor(cy + dy_v * t))
-		sy = y - dy
-		if 0 <= x < W and 0 <= y < H and 0 <= sy // scale < 16 and TT.SEEKING[sy // scale][x // scale] == "y":
-			px[x, y] = rgba(colour)
-
-	for i in range(1, 40):
-		put(-reach * 0.5 * i / 40, TT.NEEDLE_DARK)
-	for i in range(0, 60):
-		put(reach * i / 60, TT.NEEDLE_RED)
+	"""Paint Seeking's compass needle (frame 04) onto Quadrant TL."""
+	TT.draw_needle(img, TT.SEEKING if scale == 1 else TT.SEEKING_32, 4, dy)
 
 
 # --- External Vanilla 16x & Faithful 32x Loader for Totem of Undying ----------------------------------
@@ -702,6 +732,10 @@ def _undying_mask(shifted, outline_chars, scale):
 	return mask
 
 
+# 32x-only highlight chars sculpt like the shade they light.
+CLASSIFY_AS = {"*": "X"}
+
+
 def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 	"""Compile an exact icon-matched multi-depth 3D Minecraft block model (guaranteed 0 z-fighting)."""
 	scale = 2 if hi else 1
@@ -721,7 +755,7 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 			if not mask[r][c]:
 				continue
 			c_center = (c + 0.5) * step
-			info = _classify_cell(name, c_center, y_center, shifted[r][c])
+			info = _classify_cell(name, c_center, y_center, CLASSIFY_AS.get(shifted[r][c], shifted[r][c]))
 			if info is None:
 				continue
 			z0, z1, side_mat, top_mat, light, relief = info
@@ -829,7 +863,7 @@ def build_atlas(name, grid16, grid32, pal, outline_chars, tiles_cfg, back_cfg, s
 
 	for tname, ramp in tiles_cfg.items():
 		u0, v0, u1, v1 = TILE_RECTS[tname]
-		tile = _render_swatch(u1 - u0, v1 - v0, ramp, pal, scale, seed=211 + hash((name, tname)) % 997, grain=(scale == 1))
+		tile = _render_swatch(u1 - u0, v1 - v0, ramp, pal, scale, seed=211 + zlib.crc32(f"{name}/{tname}".encode()) % 997)
 		atlas.paste(tile, (u0 * scale, v0 * scale))
 
 	if name == "warding":
@@ -967,7 +1001,7 @@ def main():
 	for s, base in ((1, RES / f"assets/{MOD}"), (2, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")):
 		out = base / "textures/block"
 		out.mkdir(parents=True, exist_ok=True)
-		img = render(PLINTH, DEEP) if s == 1 else render32(PLINTH, DEEP, DEEP_MAT, smooth=False, bevel=1, grain=("deep",), seed=3, cf=True, grain_p=0.05)
+		img = render(PLINTH, DEEP) if s == 1 else plinth32()
 		img.save(out / "totem_statue_plinth.png")
 	print("wrote plinth (16x & 32x)")
 
@@ -995,7 +1029,7 @@ def main():
 						exact32 = im.crop((0, 0, 32, 32))
 						g32 = _rgba_to_undying_grid(exact32)
 				if g32 is None:
-					g32 = ["".join(ch * 2 for ch in r) for r in g16 for _ in range(2)]
+					sys.exit("Faithful 32x totem_of_undying.png is not available and no 32x Undying atlas is committed")
 
 		for s, exact, base in ((1, exact16, RES / f"assets/{MOD}"), (2, exact32, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")):
 			out = base / "textures/block"

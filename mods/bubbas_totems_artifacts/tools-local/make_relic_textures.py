@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
 # dte:B16,C6
-"""The Relic Map Shred's item textures, 16x and Classic Faithful 32x Jappa twins (agent-made, docs/art-todo.md).
+"""The Relic Map Shred's item textures, 16x and 32x (agent-made, docs/art-todo.md).
+
+The 32x twins are torn pieces of a vanilla map, so their paper is Faithful 32x's item/map.png (tools/faithful32.py),
+tinted to our parchment with its shading kept (specs/textures.md, "Faithful 32x sources"). Outline, ink trail, water,
+land, fold lines and the red X are drawn on 32x grids ('P' = Faithful's paper at that pixel).
 
   python3 mods/bubbas_totems_artifacts/tools-local/make_relic_textures.py
 """
 import sys
 from pathlib import Path
 
+from PIL import Image
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent.parent / "tools"))
-from pixelart import check, render, render32, rgba  # noqa: E402
+import faithful32  # noqa: E402
+from pixelart import check, render, rgba  # noqa: E402
 
 RES = HERE.parent / "src/main/resources"
 MOD = "bubbas_totems_artifacts"
@@ -28,7 +35,13 @@ PAPER = {
 	"s": (146, 118, 78),
 }
 OLD = {**PAPER, "1": (140, 108, 62), "2": (190, 158, 98), "3": (222, 198, 142)}
-MATERIAL = {**{k: "paper" for k in "123s"}, "b": "water", "B": "water", "g": "land", "i": "ink", "r": "mark", "R": "mark"}
+# 32x-only shades: deep water, light and dark land, the fold's crease and its lit side.
+PAL32 = {**PAPER, "w": (66, 98, 136), "h": (138, 170, 92), "d": (78, 106, 52), "s": (164, 136, 92), "S": (244, 232, 196)}
+
+# Faithful 32x map.png shades: paper shades are tinted, edge shades become plain paper (our outline is drawn).
+F_BASE = (255, 240, 209)
+F_PAPER = {(255, 240, 209), (242, 226, 194), (235, 215, 178), (212, 192, 157)}
+F_EDGE = {(115, 96, 65), (135, 114, 81), (148, 127, 93), (186, 165, 127)}
 
 SHRED_4 = check([
 	"................",
@@ -49,6 +62,41 @@ SHRED_4 = check([
 	"..o....ooo......",
 ])
 
+SHRED_4_32 = check([
+	"................................",
+	"................................",
+	"..oooooooooooooooooooooo........",
+	"..oPPPPPPPPPPPPPPPPPPPPPoo......",
+	"..oPPPPPPPPPPPPPPPPPPPPPPPo.....",
+	"..oPPPPPPPPPPPPPPiPPPPPPPPPoo...",
+	"..oPPPPBBBbPPPPPPiPPPPPPPPPPPoo.",
+	"..oPPPBBbbbbPPPPPPiPPPPPPPPPPPPo",
+	"..oPPBBbbbbbwPPPPPiPPPPPPPPPPPo.",
+	"..oPPBbbbbbwwgPPPPPPPPPPPPPPPPPo",
+	"..oPPbbbbbwwhggdPPPiPPPPPPPPPPPo",
+	"..oPPPbbbwwhggggPPPPiPPPPPPPPPo.",
+	"..oPPPPbwhhggggddPPPPiPPPPPPPPo.",
+	"..oPPPPPPhgggggdPPPPPiPPPPPPPo..",
+	"..oPPPPPPPggggdPPPPPPPPPPPPPPPo.",
+	"..oPPPPPPPPggddPPPPPPPiPPPPPPPo.",
+	"..oPPPiPPPPPgdPPPPPPPPPiPPPPPo..",
+	"..oPPPPiPPPPPPPPPPPPPPPiPPPPo...",
+	"..oPPPPPiPPPPPPPPPPPPPiPPPPPPo..",
+	"..oPPPPPPiPPPPPPPPPPPPPPPPPPPPo.",
+	"..oPPPPPPPPiPPPPPPPPPiPPPPPPPPPo",
+	"..oPPPPPPPPPiiiPPPPiiPPPPPPPPPPo",
+	"..oPPPPPPPPPPPPPPPiPPPPPPPPPPPo.",
+	"..oPPPPPPPPPPPPPiPPPPPPPPPPPoo..",
+	"..oPPPPPPPPPPPPPPPPPPPPPPoo.....",
+	"..oPPPPPPPPPPPPPPPPPPPPPo.......",
+	"..oPPPPPPPoPPPPPPPPPPPo.........",
+	"..oPPPPPPo..oPPPPPPPPo..........",
+	"..ooPPPPo....oPPPPPPo...........",
+	"...oPPo.......oPPPPo............",
+	"....oo.........oooo.............",
+	"................................",
+], 32)
+
 SHRED_9 = check([
 	"................",
 	"................",
@@ -67,6 +115,41 @@ SHRED_9 = check([
 	"....oo22oo......",
 	"......oo........",
 ])
+
+SHRED_9_32 = check([
+	"................................",
+	"................................",
+	"................................",
+	"................................",
+	"........oooo......oooo..........",
+	".......oPPPPo....oPPPPoo........",
+	"......oPPPPPPo..oPPPPPPPoo......",
+	".....oPPPPPPPPo.oPPPPPPPPPo.....",
+	"....oPPPPPPPPPPooPPPPPPPPPPo....",
+	"....oPPPPPiPPPPPoPPPPhgPPPPo....",
+	"....oPPPPPiPPPPPPPPPhggPPPPo....",
+	"....oPPPPPPiPPPPPPPhhggdPPPo....",
+	"...oPPPPPPPiPPPPPPhhgggdPPPo....",
+	"..oPPPPPPPPPPPPPPhhgggddPPPo....",
+	"..oPPPPPPPPPiPPPPPhggddPPPPPo...",
+	"..oPPPPPPPPPiPPPPPPggdPPPPPPPo..",
+	"...oPPPPPPPPPiPPPPPPgdPPPPPPPo..",
+	"....oPPPPPPPPiPPPPPPPPPPPPPPPo..",
+	"....oPPPPPPPPPPPPPPPPPPPPPPPPo..",
+	"....oPPPPPPPPPiPPPPrrPPPrrPPPo..",
+	"....oPPPPPPPPPPiPPPPrrPrrPPPPo..",
+	"....oPPPPPPPPPPPiPPPPrRrPPPPPo..",
+	"...oPPPPPPPPPPPPPPPPPPRPPPPPPo..",
+	"..oPPPPPPPPPPPPPPPPPPrRrPPPPPo..",
+	"..oPPPPPPPPPPPPPPPPPrrPrrPPPPo..",
+	"..oPPPPPPPPPPPPPPPPrrPPPrrPPo...",
+	"...ooPPPPPPPPPPPPPPPPPPPPPoo....",
+	".....oooPPPPPPPPPPPPPPPoo.......",
+	"........ooPPPPPPPPPPoo..........",
+	"..........ooPPPPoo..............",
+	"............oooo................",
+	"................................",
+], 32)
 
 WHOLE = check([
 	"................",
@@ -87,23 +170,64 @@ WHOLE = check([
 	"................",
 ])
 
+WHOLE_32 = check([
+	"................................",
+	"................................",
+	"..oooooooooooooooooooooooooooo..",
+	"..oPPPPPPPPPPPPPPPsSPPPPPPPPPo..",
+	"..oPPPPBBbPPPPPPPPsSPPPPPPPPPo..",
+	"..oPPPBBbbbwPPPPPPsSPPPiPPPPPo..",
+	"..oPPBBbbbbwPPPPPPsSPPPPiPPPPo..",
+	"..oPPBbbbbwhgPPPPPsSPPPPiPPPPo..",
+	"..oPPPbbwPhggdPPPPsSPPPPPiPPPo..",
+	"..oPPPPPPhgggdPPPPsSPPPPPPPPPo..",
+	"..oPPPPPhggdddPPPPsSPPPPPPiPPo..",
+	"..oPPPPPPgddPPPPPPsSPPPPPPPiPo..",
+	"..ossssssssssssssssSssssssssso..",
+	"..oSSSSSSSSSSSSSSSsSSSSSSSSSSo..",
+	"..oPPPPPPPPPPPPPPPsSPPPhhgPPPo..",
+	"..oPPPiPPPPPPPPPPPsSPPhhggdPPo..",
+	"..oPPPPiPPPPPPPPPPsSPhhgggddPo..",
+	"..oPPPPPiPPPPPPPPPsSPhgggggdPo..",
+	"..oPPPPPPiPPPPPPPPsSPPhggddPPo..",
+	"..oPPPPPPPPPPPPPPPsSPPPgdPPPPo..",
+	"..oPPPPPPPPiPPPPPPsSrrPPPrrPPo..",
+	"..oPPPPPPPPPiiiPiisSPrrPrrPPPo..",
+	"..oPPPPPPPPPPPPPPPsSPPrRrPPPPo..",
+	"..oPPPPPPPPPPPPPPPsSPPPRPPPPPo..",
+	"..oPPPPPPPPPPPPPPPsSPPrRrPPPPo..",
+	"..oPPPPPPPPPPPPPPPsSPrrPrrPPPo..",
+	"..oPPPPPPPPPPPPPPPsSrrPPPrrPPo..",
+	"..oPPPPPPPPPPPPPPPsSPPPPPPPPPo..",
+	"..oPPPPPPPPPPPPPPPsSPPPPPPPPPo..",
+	"..oooooooooooooooooooooooooooo..",
+	"................................",
+	"................................",
+], 32)
 
-def draw_crisp_x32(img, cx, cy, pal):
-	"""Draws a crisp 6x6 red X at 32x centered at (cx, cy) over the rough scaled mark."""
+
+def render_faithful_paper(grid, pal, paper):
+	"""A 32x grid with 'P' as Faithful 32x's map paper, tinted so its base shade becomes paper."""
+	fmap = faithful32.require_image("item/map.png")
+	fp = fmap.load()
+	k = [paper[i] / F_BASE[i] for i in range(3)]
+	img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
 	px = img.load()
-	# Clear the blocky 6x6 area back to parchment first, then paint crisp diagonal strokes.
-	bg = rgba(pal["3"])
-	red = rgba(pal["r"])
-	dark = rgba(pal["R"])
-	for y in range(cy - 3, cy + 4):
-		for x in range(cx - 3, cx + 4):
-			if 0 <= x < img.width and 0 <= y < img.height and px[x, y] in (red, dark):
-				px[x, y] = bg
-	for d in range(-2, 3):
-		for ox, oy in ((d, d), (d, -d)):
-			px[cx + ox, cy + oy] = dark if (ox == 0 and oy == 0) else red
-			if cx + ox + 1 < cx + 3 and oy != -ox:
-				px[cx + ox + 1, cy + oy] = red
+	for y, row in enumerate(grid):
+		for x, ch in enumerate(row):
+			if ch == ".":
+				continue
+			if ch != "P":
+				px[x, y] = rgba(pal[ch])
+				continue
+			c = fp[x, y]
+			src = c[:3] if c[3] else F_BASE
+			if src in F_EDGE:
+				src = F_BASE
+			elif src not in F_PAPER:
+				sys.exit(f"Faithful 32x map.png has a shade with no mapping: {src}")
+			px[x, y] = tuple(min(255, round(src[i] * k[i])) for i in range(3)) + (255,)
+	return img
 
 
 def main():
@@ -111,16 +235,13 @@ def main():
 	out32 = RES / f"resourcepacks/{MOD}_32x/assets/{MOD}/textures/item"
 	out16.mkdir(parents=True, exist_ok=True)
 	out32.mkdir(parents=True, exist_ok=True)
-	for name, grid, pal, x_at in (
-		("relic_map_shred_4", SHRED_4, PAPER, None),
-		("relic_map_shred_9", SHRED_9, OLD, (23, 23)),
-		("relic_map_shred_whole", WHOLE, PAPER, (23, 23)),
+	for name, grid, grid32, pal in (
+		("relic_map_shred_4", SHRED_4, SHRED_4_32, PAPER),
+		("relic_map_shred_9", SHRED_9, SHRED_9_32, OLD),
+		("relic_map_shred_whole", WHOLE, WHOLE_32, PAPER),
 	):
 		render(grid, pal).save(out16 / f"{name}.png")
-		im32 = render32(grid, pal, material=MATERIAL, outline="o", inner={"o": "1"}, bevel=1, grain=("paper",), cf=True, grain_p=0.07)
-		if x_at:
-			draw_crisp_x32(im32, x_at[0], x_at[1], pal)
-		im32.save(out32 / f"{name}.png")
+		render_faithful_paper(grid32, PAL32, pal["3"]).save(out32 / f"{name}.png")
 	print("wrote relic map shred textures")
 
 

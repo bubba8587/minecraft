@@ -486,62 +486,59 @@ def glow_layer(s, glow):
 	return img
 
 
-# Spawn egg (26.x style, specs/textures.md): a sculk egg lit from the top left with glowing sensor spots, outlined
-# bone ribs curling up each side and crab-leg claw tips poking out at the bottom
-EGG_WIDTHS = {1: 4, 2: 6, 3: 8, 4: 8, 5: 10, 6: 10, 7: 10, 8: 12, 9: 12, 10: 12, 11: 12, 12: 10, 13: 8, 14: 6}
-EGG_SPOTS = [(6, 4), (10, 7), (5, 9), (9, 11)]
-EGG_BONE = {
-	# left rib (lit side): dark outer edge + pale bone curve so ribs read cleanly on light and dark slots
-	(0, 6): "K", (0, 7): "K", (0, 8): "K", (1, 5): "K", (1, 9): "K", (2, 3): "K",
-	(1, 6): "B", (1, 7): "W", (1, 8): "b", (2, 6): "b", (2, 7): "B", (2, 8): "s", (2, 9): "s",
-	(2, 5): "W", (2, 4): "W", (3, 4): "B", (3, 3): "W",
-	# right rib (shade side)
-	(15, 6): "K", (15, 7): "K", (15, 8): "K", (14, 5): "K", (14, 9): "K", (13, 3): "K",
-	(14, 6): "b", (14, 7): "B", (14, 8): "s", (13, 6): "s", (13, 7): "b", (13, 8): "s", (13, 9): "s",
-	(13, 5): "B", (13, 4): "B", (12, 4): "b", (12, 3): "B",
-	# crab legs: dark sculk roots, crisp bone claw tips
-	(2, 12): "K", (1, 13): "K", (2, 13): "b", (3, 13): "K", (2, 14): "B", (3, 14): "b",
-	(13, 12): "K", (14, 13): "K", (13, 13): "s", (12, 13): "K", (13, 14): "b", (12, 14): "s",
-}
+# Spawn egg (26.x style, specs/textures.md): a dark sculk egg lit from the top left, four pale bone ribs rising from its
+# upper half and splaying up past the outline (the rib cage on its back), the curling sensor feeler rising from the top
+# with a cyan tip, and its two cyan eyes low on the front
+EGG_WIDTHS = {3: 6, 4: 8, 5: 10, 6: 10, 7: 12, 8: 12, 9: 12, 10: 12, 11: 12, 12: 12, 13: 10, 14: 8, 15: 6}
+# Ribs: 16x cells from base to tip; the 32x draws a smooth curve through the same cells
+EGG_RIBS = [
+	[(4, 7), (3, 6), (2, 5), (2, 4), (1, 3)],
+	[(5, 5), (4, 4), (4, 3), (3, 2), (3, 1)],
+	[(10, 5), (11, 4), (11, 3), (12, 2), (12, 1)],
+	[(11, 7), (12, 6), (13, 5), (13, 4), (14, 3)],
+]
+# Feeler: stalk up from the top, curling right to a glowing tip (cell, shade)
+EGG_TENDRIL = [((8, 3), "t"), ((8, 2), "g"), ((7, 1), "g"), ((7, 0), "G"), ((8, 0), "E"), ((9, 1), "E")]
+EGG_EYES = [((5, 11), (6, 11)), ((10, 11), (9, 11))]
+
+
+def egg_body_cells():
+	return {(x, y) for y, w in EGG_WIDTHS.items() for x in range(8 - w // 2, 8 - w // 2 + w)}
+
+
+def rib_shade(k, n):
+	"""Bone from base (k = 0) to tip: shaded root, pale tip."""
+	f = k / max(1, n - 1)
+	return "b" if f < 0.3 else ("B" if f < 0.7 else "W")
 
 
 def egg_grid():
-	rows = []
-	for y in range(16):
-		row = []
-		w = EGG_WIDTHS.get(y, 0)
-		x0 = 8 - w // 2
-		x1 = x0 + w - 1
-		for x in range(16):
-			ch = "."
-			if w and x0 <= x <= x1:
-				wn = EGG_WIDTHS.get(y + 1, 0)
-				below_out = not (wn and 8 - wn // 2 <= x <= 8 - wn // 2 + wn - 1)
-				wp = EGG_WIDTHS.get(y - 1, 0)
-				above_out = not (wp and 8 - wp // 2 <= x <= 8 - wp // 2 + wp - 1)
-				if x == x1 or below_out:
-					ch = "K"
-				elif x == x0 or above_out:
-					ch = "T" if (x - x0) + y < 9 else "D"
-				else:
-					light = (x - 7.5) / 6 + (y - 7.5) / 7
-					n = blob(x + 0.5, y + 0.5, 77, 2.2)
-					if n > 0.6:
-						ch = "T" if light < 0.0 else "t"
-					elif n > 0.42:
-						ch = "t" if light < 0.3 else "d"
-					else:
-						ch = "d" if light < 0.45 else "D"
-			row.append(ch)
-		rows.append(row)
-	for x, y in EGG_SPOTS:
-		rows[y][x] = "E"
-		for dx, dy, c in ((1, 0, "g"), (0, 1, "g")):
-			nx, ny = x + dx, y + dy
-			if 0 <= nx < 16 and 0 <= ny < 16 and rows[ny][nx] in "dDtT":
-				rows[ny][nx] = c
-	for (x, y), ch in EGG_BONE.items():
+	body = egg_body_cells()
+	rows = [["."] * 16 for _ in range(16)]
+	for x, y in body:
+		out = lambda dx, dy: (x + dx, y + dy) not in body
+		if out(1, 0) or out(0, 1):
+			ch = "K"
+		elif out(-1, 0) or out(0, -1):
+			ch = "D" if x + y > 14 else "t"
+		else:
+			light = (x - 7.5) / 6 + (y - 9) / 7
+			n = blob(x + 0.5, y + 0.5, 77, 2.2)
+			if n > 0.52 and light < 0.45:
+				ch = "T" if light < -0.3 and n > 0.62 else "t"
+			else:
+				ch = "d" if light < 0.35 else "D"
 		rows[y][x] = ch
+	for rib in EGG_RIBS:
+		for k, (x, y) in enumerate(rib):
+			rows[y][x] = rib_shade(k, len(rib))
+	for (x, y), ch in EGG_TENDRIL:
+		rows[y][x] = ch
+	for eye, side in EGG_EYES:
+		rows[eye[1]][eye[0]] = "E"
+		rows[side[1]][side[0]] = "G"
+		rows[eye[1] + 1][eye[0]] = "g"
+		rows[side[1] + 1][side[0]] = "g"
 	return ["".join(r) for r in rows]
 
 
@@ -551,73 +548,65 @@ EGG_PAL = {
 	"s": BN[0], "b": BN[2], "B": BN[4], "W": BN[5],
 }
 
-# 32x egg, drawn at 32x: the sculk egg shaded like Faithful 32x's eggs, sensor spots, bone ribs and claws
-EGG_RIB32 = [
-	"....KKK.",
-	"...KWBK.",
-	"..KWBbK.",
-	"..KWBK..",
-	".KWBK...",
-	".KWBK...",
-	"KWBbK...",
-	"KWBbK...",
-	"KWBbK...",
-	"KBbsK...",
-	"KBbsK...",
-	".KbsK...",
-	".KbsK...",
-	"..KssK..",
-	"...KK...",
-]
-EGG_CLAW32 = [
-	"....KK",
-	"...KbK",
-	"..KBbK",
-	".KBbK.",
-	".KWbK.",
-	"KWBK..",
-	"KBK...",
-	".K....",
-]
-EGG_SPOT32 = [
-	".gg.",
-	"gEEg",
-	"gEGg",
-	".gg.",
-]
-EGG_SHADE_SIDE = {"W": "B", "B": "b", "b": "s", "s": "s"}
+
+def arc32(cells):
+	"""32x pixels along a smooth curve through 16x cell centres (Catmull-Rom), in order."""
+	pts = [(2 * x + 1.0, 2 * y + 1.0) for x, y in cells]
+	pts = [pts[0]] + pts + [pts[-1]]
+	out = []
+	for k in range(1, len(pts) - 2):
+		p0, p1, p2, p3 = pts[k - 1], pts[k], pts[k + 1], pts[k + 2]
+		for step in range(12):
+			t = step / 12
+			pt = [0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t ** 3)
+				for a, b, c, d in zip(p0, p1, p2, p3)]
+			q = (int(pt[0]), int(pt[1]))
+			if not out or out[-1] != q:
+				out.append(q)
+	return out
+
+
+# 32x egg: the 16x egg's outline traced at 32x, the sculk shaded at 32x on Faithful's sculk, ribs and tendril drawn as
+# smooth 32x curves through the 16x cells, eyes at twice their 16x places
+EGG_EYE32 = ["EEG", "EGg", "gg."]
 
 
 def egg32():
 	img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
 	px = img.load()
-	body = fm.egg_mask(16, 2, 30, 12)
-	for (x, y), i in fm.egg_shade(body, SK, lo=1.2, hi=5.4).items():
+	body = fm.trace_mask(egg_body_cells())
+	for (x, y), i in fm.egg_shade(body, SK, lo=1.2, hi=5.0).items():
 		if i > 0.5 and blob(x / 2 + 0.5, y / 2 + 0.5, 77, 2.2) > 0.62:
-			i += 1.6
-		c = SK[max(0, min(len(SK) - 1, int(round(i))))]
-		px[x, y] = SCULK32.at(x, y, c) + (255,)
+			i += 1.4
+		c = (4, 14, 18) if i == 0 else SK[max(0, min(len(SK) - 1, int(round(i))))]
+		px[x, y] = (SCULK32.at(x, y, c) if i else c) + (255,)
 
-	def grid(rows, ox, oy, mirror=False, shade=False):
-		for y, row in enumerate(rows):
-			if mirror:
-				row = row[::-1]
-			for x, ch in enumerate(row):
-				if ch == ".":
-					continue
-				if shade:
-					ch = EGG_SHADE_SIDE.get(ch, ch)
-				c = EGG_PAL[ch]
-				if ch in "WBbs":
-					c = BONE32.at(ox + x, oy + y, c)
-				px[ox + x, oy + y] = tuple(c[:3]) + (255,)
+	def bone(x, y, ch):
+		px[x, y] = BONE32.at(x, y, EGG_PAL[ch]) + (255,)
 
-	for x, y in EGG_SPOTS:
-		grid(EGG_SPOT32, 2 * x - 1, 2 * y - 1)
-	grid(EGG_RIB32, 0, 5)
-	grid(EGG_RIB32, 24, 5, mirror=True, shade=True)
-	grid(EGG_CLAW32, 1, 23)
-	grid(EGG_CLAW32, 25, 23, mirror=True, shade=True)
+	darker = {"W": "B", "B": "b", "b": "s", "s": "s"}
+	for rib in EGG_RIBS:
+		line = arc32(rib)
+		for k, (x, y) in enumerate(line):
+			ch = rib_shade(k, len(line))
+			bone(x, y, ch)
+			if k < len(line) - 2:
+				bone(x + 1, y, darker[ch])
+	stalk = arc32([c for c, _ in EGG_TENDRIL])
+	for k, (x, y) in enumerate(stalk):
+		f = k / max(1, len(stalk) - 1)
+		ch = "t" if f < 0.15 else ("g" if f < 0.45 else ("G" if f < 0.65 else "E"))
+		c = SK[4] if ch == "t" else EGG_PAL[ch]
+		px[x, y] = c + (255,)
+		if f < 0.45:
+			px[x + 1, y] = GL[1] + (255,)
+	for eye, _ in EGG_EYES:
+		rows = EGG_EYE32 if eye[0] < 8 else [r[::-1] for r in EGG_EYE32]
+		ox = 2 * eye[0] if eye[0] < 8 else 2 * eye[0] - 1
+		for dy, row in enumerate(rows):
+			for dx, ch in enumerate(row):
+				if ch != ".":
+					px[ox + dx, 2 * eye[1] + dy] = EGG_PAL[ch] + (255,)
 	return img
 
 
