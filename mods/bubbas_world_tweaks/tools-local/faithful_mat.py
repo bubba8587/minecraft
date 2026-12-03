@@ -101,8 +101,11 @@ def edge(mask, x, y):
 	return any((x + dx, y + dy) not in mask for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
 
 
-def egg_shade(mask, ramp, lo=0.6, hi=None, light=(-0.5, -0.65, 0.6)):
-	"""{(x, y): fractional ramp index}: lit from the top left, a dark rim (darkest along the bottom right)."""
+def egg_shade(mask, ramp, lo=0.6, hi=None, light=(-0.5, -0.65, 0.6), outline=None):
+	"""{(x, y): fractional ramp index}: lit from the top left, a dark rim (darkest along the bottom right) on the
+	edge of outline (default: the mask itself)."""
+	if outline is None:
+		outline = mask
 	if hi is None:
 		hi = len(ramp) - 1.0
 	xs = [x for x, _ in mask]
@@ -117,7 +120,7 @@ def egg_shade(mask, ramp, lo=0.6, hi=None, light=(-0.5, -0.65, 0.6)):
 		nz = math.sqrt(max(0.0, 1 - u * u - v * v))
 		lam = max(0.0, u * L[0] + v * L[1] + nz * L[2])
 		i = lo + (hi - lo) * lam ** 1.3
-		if edge(mask, x, y):
+		if edge(outline, x, y):
 			i = 0.0 if u + v > -0.2 else min(i, 1.0)
 		out[(x, y)] = i
 	return out
