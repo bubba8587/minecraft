@@ -22,6 +22,18 @@ What changed: each grey shade is mapped to a quartz shade, and thin veins are dr
 
 What changed: each grey shade is mapped to a soot shade. The pixels and shapes are CF32J's.
 
+### Bubba's World Tweaks: Soulfire Lava
+
+From the `java-latest` branch (December 2026).
+
+| Our texture (`assets/bubbas_world_tweaks/textures/`) | Derived from (CF32J, `assets/minecraft/textures/`) |
+|---|---|
+| `block/soulfire_lava_still.png` (+ `.mcmeta`) | `block/lava_still.png` (+ `.mcmeta`) |
+| `block/soulfire_lava_flow.png` (+ `.mcmeta`) | `block/lava_flow.png` (+ `.mcmeta`) |
+| `item/soulfire_lava_bucket.png` | `item/lava_bucket.png` |
+
+What changed: each lava pixel is mapped by brightness onto vanilla soul fire's cyan colours; the bucket's iron is untouched. The pixels, animation and shading are CF32J's.
+
 ### Bubba's Reworked Mobs: biome creeper skins
 
 From the `java-latest` branch (commit 00321eab, November 2026).

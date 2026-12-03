@@ -12,7 +12,7 @@ A Nether-only glowing cyan lava found in Soul Sand Valleys, built around the rep
 
 ## Fire + Soulfire element (owner)
 
-- **Light:** level **10** (same as vanilla soul fire, dimmer and moodier than orange lava's 15).
+- **Light:** level **10** (same as vanilla soul fire, dimmer and moodier than orange lava's 15). The fluid's own surface renders full-bright (vanilla's `emissiveRendering`, as magma blocks use), so the pool glows while lighting its surroundings at 10.
 - **Items:** burns dropped items just like vanilla lava (fireproof / Netherite items survive).
 - **Fire spread:** spreads fire to nearby air/flammable blocks like vanilla lava using `BaseFireBlock.getState` (blue **soul fire** on soul sand/soil, normal fire on flammables).
 - **Entities:**
@@ -34,6 +34,7 @@ A Nether-only glowing cyan lava found in Soul Sand Valleys, built around the rep
 
 - **Trigger:** **Soul Sand** under Soulfire Lava (up to `SOUL_SAND_DEPTH` = 4 blocks deep, air above) emits a steady stream of large, solid-top blobby cyan bubbles (`bubbas_world_tweaks:soul_bubble` entity).
   - Natural Soul Sand Valley pools sit on soul sand, so they naturally emit rising bubble streams.
+- **Look:** a self-lit stepped octagonal dome, 22 px wide and 16 tall (`SoulBubbleModel`, `entityTranslucentEmissive` with an opaque texture, shading baked in).
 - **Motion & life:** bubbles (~1.4 wide × 1.0 tall, solid top collision box) rise slowly upward (`~0.09` blocks/tick ≈ 1.8 blocks/s, with a gentle organic wobble), climb up to `SOUL_BUBBLE_MAX_RISE` (24 blocks) or until hitting a solid ceiling, then pop in a burst of cyan soul droplets and a low blobby plop.
 - **Column lighting (efficient, no dynamic-light shaders):** while rising, each bubble keeps a single invisible `minecraft:light[level=10]` block at its current air cell, moving/removing it only when crossing block boundaries and always clearing it on pop/discard.
 - **Riding:** players and mobs can stand on top of a bubble and ride upward like a Nether elevator (no glider boost). Standing on a bubble deals **soul-only contact heat** — **Soulguard alone** lets you ride safely without taking damage (unlike swimming in the pool itself, which needs Soulguard + Fire Resistance).

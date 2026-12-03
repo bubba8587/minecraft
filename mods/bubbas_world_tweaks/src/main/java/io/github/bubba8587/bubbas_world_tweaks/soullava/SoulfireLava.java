@@ -51,6 +51,7 @@ public final class SoulfireLava {
 			new SoulfireLavaBlock(STILL, BlockBehaviour.Properties.ofFullCopy(Blocks.LAVA)
 					.mapColor(MapColor.COLOR_CYAN)
 					.lightLevel(state -> 10)
+					.emissiveRendering(state -> true)
 					.setId(BLOCK_KEY)));
 
 	private static final ResourceKey<Block> CAULDRON_KEY = ResourceKey.create(Registries.BLOCK, BubbasWorldTweaks.id("soulfire_lava_cauldron"));
