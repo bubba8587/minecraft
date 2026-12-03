@@ -536,7 +536,7 @@ EGG_PAL = {
 
 
 # 32x egg: the 16x egg's outline traced at 32x, shaded at 32x on Faithful's polished blackstone, features at twice
-# their 16x places: ember flue, slit eyes in the vent, gilded rivets, the barred firebox
+# their 16x places: ember flue, slit eyes in the vent, gilded rivets, the glowing firebox
 EGG_FLUE32 = ["EYYE", "eEEe"]
 EGG_EYE32 = ["WY", "YY", "YE", "Ee"]
 EGG_RIVET32 = ["Gy", "gG"]
@@ -544,10 +544,10 @@ EGG_FIREBOX32 = [
 	"dDDDDDDDDDDd",
 	"dDGGGGyGGGDd",
 	"dDgGGGGGGgDd",
-	"dD--------Dd",
-	"dD--------Dd",
-	"dD--------Dd",
-	"dD--------Dd",
+	"dDeEEYYEEeDd",
+	"dDEYYYYYYEDd",
+	"dDYYYWWYYYDd",
+	"dDYWWWWWWYDd",
 	"dddddddddddd",
 ]
 EGG_PAL32 = dict(EGG_PAL, D=PB[1], e=FIRE[1], g=GOLD[1], y=GOLD[3], j=PB[4])
@@ -564,27 +564,23 @@ def egg32():
 		px[x, y] = c + (255,)
 
 	full = fm.trace_mask(fm.cells_of(EGG_GRID))
-	body = {(x, y) for x, y in full if y >= 8}
-	for (x, y), i in fm.egg_shade(body, PB[:8], lo=3.0, hi=7.2, outline=full).items():
-		put(x, y, PB[0] if i == 0 else fm.ramp_at(PB, i))
-	# cap and neck: lit from the left, the cap's underside an outline round the neck
+	# lit from the left like the 16x (lit column, flat middle, shaded right), darker toward the foot; outline all round
 	for x, y in full:
-		if y >= 8:
-			continue
 		row = [xx for xx, yy in full if yy == y]
 		x0, x1 = min(row), max(row)
 		t = (x - x0) / max(1, x1 - x0)
-		i = 7.4 - 5.0 * t + (0.6 if y == 1 else 0)
+		if y < 8:
+			i = 7.4 - 5.0 * t + (0.6 if y == 1 else 0)
+		else:
+			i = 6.8 - 1.8 * min(1.0, t / 0.35) if t < 0.35 else (5.0 - 2.4 * ((t - 0.65) / 0.35) if t > 0.65 else 5.0)
+			i -= max(0.0, (y - 24) / 7) * 1.5
 		under = y == 5 and not 12 <= x <= 19
 		put(x, y, PB[0] if fm.edge(full, x, y) or under else fm.ramp_at(PB, i))
 
 	def grid(rows, ox, oy):
 		for y, row in enumerate(rows):
 			for x, ch in enumerate(row):
-				if ch == "-":
-					p = FIRE32.texel(x + 1, y + 2)
-					put(ox + x, oy + y, p if fm.luma(p) >= 60 else FIRE[0])
-				elif ch == "k":
+				if ch == "k":
 					put(ox + x, oy + y, PB[0])
 				elif ch != ".":
 					put(ox + x, oy + y, EGG_PAL32[ch])
@@ -593,7 +589,6 @@ def egg32():
 	grid(["k" * 12] * 4, 10, 12)
 	grid(EGG_EYE32, 12, 12)
 	grid(EGG_EYE32, 18, 12)
-	grid(["jjjjjjjjjjjj"], 10, 16)
 	grid(EGG_RIVET32, 8, 16)
 	grid(EGG_RIVET32, 22, 16)
 	grid(EGG_FIREBOX32, 10, 20)
