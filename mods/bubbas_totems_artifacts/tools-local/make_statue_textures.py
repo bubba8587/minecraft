@@ -120,19 +120,23 @@ def _tile_uv(tile_name):
 UV_SHRINK = 0.1  # vanilla ItemModelGenerator's inset for one-texel extruded edges
 
 
-def _tile_crop(tile_name, w, h):
-	"""A w x h model-pixel piece of a swatch tile at 1:1 texel density (w, h at most the tile's size)."""
+def _tile_crop(tile_name, u, w, v, h):
+	"""The w x h piece of a swatch tile at model position (u, v), 1:1 texel density, anchored to the model so
+	neighbouring faces continue the same pattern (a piece that would cross the tile's edge is pulled inside)."""
 	u0, v0, u1, v1 = TILE_RECTS[tile_name]
-	if w > u1 - u0 + 1e-6 or h > v1 - v0 + 1e-6:
+	tw, th = u1 - u0, v1 - v0
+	if w > tw + 1e-6 or h > th + 1e-6:
 		raise SystemExit(f"{w}x{h} face is bigger than the {tile_name} tile: split it")
-	return [u0 * 0.5, v0 * 0.5, (u0 + w) * 0.5, (v0 + h) * 0.5]
+	ou = min(u % tw, tw - w)
+	ov = min(v % th, th - h)
+	return [(u0 + ou) * 0.5, (v0 + ov) * 0.5, (u0 + ou + w) * 0.5, (v0 + ov + h) * 0.5]
 
 
 def _chunks(a0, a1, size):
-	"""[a0, a1) cut into pieces no longer than size."""
+	"""[a0, a1) cut at every multiple of size."""
 	out, a = [], a0
 	while a < a1 - 1e-6:
-		b = min(a + size, a1)
+		b = min((a // size + 1) * size, a1)
 		out.append((a, b))
 		a = b
 	return out
@@ -696,11 +700,11 @@ def _add_wraparound_crown(el, name, hi):
 	F = "#figure"
 
 	def spire(x0, x1, y0, y1, z0, z1):
-		w, h, dz = x1 - x0, y1 - y0, z1 - z0
+		w, h, dz, v = x1 - x0, y1 - y0, z1 - z0, 16.0 - y1
 		el.append(box([x0, y0, z0], [x1, y1, z1], {
-			"north": face(_tile_crop("trim", w, h), F), "south": face(_tile_crop("trim", w, h), F),
-			"east": face(_tile_crop("trim", dz, h), F), "west": face(_tile_crop("trim", dz, h), F),
-			"up": face(_tile_crop("crown_top", w, dz), F)}))
+			"north": face(_tile_crop("trim", x0, w, v, h), F), "south": face(_tile_crop("trim", x0, w, v, h), F),
+			"east": face(_tile_crop("trim", z0, dz, v, h), F), "west": face(_tile_crop("trim", z0, dz, v, h), F),
+			"up": face(_tile_crop("crown_top", x0, w, z0, dz), F)}))
 
 	# Back centre spire: the front centre spire's shape, on the band's back edge (z 11..12).
 	if hi:
@@ -793,8 +797,8 @@ def _wall(d, line, a0, a1, za, zb, kind, light, step, F):
 			uv = _texel_uv(c, c + 1, r0, r1, step) if kind[0] == "front" else _back_texel_uv(c, r0, r1, step)
 			return [box([x, y0, za], [x, y1, zb], {d: face(_shrink(uv, 0), F)}, **extra)]
 		tu0, tv0, tu1, tv1 = TILE_RECTS[kind[1]]
-		return [box([x, ya, zc], [x, yb, zd], {d: face(_tile_crop(kind[1], zd - zc, yb - ya), F)}, **extra)
-			for zc, zd in _chunks(za, zb, tu1 - tu0) for ya, yb in _chunks(y0, y1, tv1 - tv0)]
+		return [box([x, 16.0 - vb, zc], [x, 16.0 - va, zd], {d: face(_tile_crop(kind[1], zc, zd - zc, va, vb - va), F)}, **extra)
+			for zc, zd in _chunks(za, zb, tu1 - tu0) for va, vb in _chunks(16.0 - y1, 16.0 - y0, tv1 - tv0)]
 	r, c0, c1 = line, a0, a1
 	y = 16.0 - r * step if d == "up" else 16.0 - (r + 1) * step
 	x0, x1 = 16.0 - c1 * step, 16.0 - c0 * step
@@ -805,7 +809,7 @@ def _wall(d, line, a0, a1, za, zb, kind, light, step, F):
 			uv = [8.0 + x0 * 0.5, r * step * 0.5, 8.0 + x1 * 0.5, (r + 1) * step * 0.5]
 		return [box([x0, y, za], [x1, y, zb], {d: face(_shrink(uv, 1), F)}, **extra)]
 	tu0, tv0, tu1, tv1 = TILE_RECTS[kind[1]]
-	return [box([xa, y, zc], [xb, y, zd], {d: face(_tile_crop(kind[1], xb - xa, zd - zc), F)}, **extra)
+	return [box([xa, y, zc], [xb, y, zd], {d: face(_tile_crop(kind[1], xa, xb - xa, zc, zd - zc), F)}, **extra)
 		for xa, xb in _chunks(x0, x1, tu1 - tu0) for zc, zd in _chunks(za, zb, tv1 - tv0)]
 
 
