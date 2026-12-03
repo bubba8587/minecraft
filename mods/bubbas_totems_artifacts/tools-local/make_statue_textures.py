@@ -669,6 +669,11 @@ def _classify_cell(name, c, y, ch):
 	return (z0, z1, "body", "body", 0, None)
 
 
+def _cell_rects(key_grid):
+	"""One rectangle per cell (r, r+1, c, c+1, key)."""
+	return [(r, c, r + 1, c + 1, k) for r, row in enumerate(key_grid) for c, k in enumerate(row) if k is not None]
+
+
 def _greedy_rects(key_grid):
 	"""Merge an HxW grid of hashable keys (or None) into disjoint maximal (r0, c0, r1, c1, key) rectangles."""
 	H, W = len(key_grid), len(key_grid[0])
@@ -778,7 +783,7 @@ def _body_walls(keys, step, eps=1e-4):
 		alongs.sort()
 		start = prev = alongs[0]
 		for a in alongs[1:] + [None]:
-			if a is not None and a == prev + 1:
+			if a is not None and a == prev + 1 and False:
 				prev = a
 				continue
 			out.extend(_wall(d, line, start, prev + 1, za, zb, kind, light, step, F))
@@ -1170,7 +1175,7 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 	F = "#figure"
 
 	# Layer A: main sculpted body, front and back faces only
-	for r0, c0, r1, c1, (z0, z1, side_mat, top_mat, light) in _greedy_rects(main_keys):
+	for r0, c0, r1, c1, (z0, z1, side_mat, top_mat, light) in _cell_rects(main_keys):
 		x0 = 16.0 - c1 * step
 		x1 = 16.0 - c0 * step
 		y0 = 16.0 - r1 * step
