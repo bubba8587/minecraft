@@ -779,7 +779,7 @@ def _back_texel_uv(c, r0, r1, step):
 	return [BACK_U + x0 * UVPX, r0 * step * UVPX, BACK_U + (x0 + step) * UVPX, r1 * step * UVPX]
 
 
-def _body_walls(keys, step, eps=1e-4):
+def _body_walls(keys, step, eps=1e-4, relief=False):
 	"""The body's side, top and bottom walls, only where they show: a full wall in the side or top swatch where
 	the neighbour cell is empty; where the neighbour is shallower or deeper, just the step, coloured by the edge pixel
 	it extrudes from (front or back). Neighbouring walls with the same depth and colouring merge into one quad."""
@@ -796,7 +796,9 @@ def _body_walls(keys, step, eps=1e-4):
 			for d, (dr, dc) in dirs.items():
 				nr, nc = r + dr, c + dc
 				n = keys[nr][nc] if 0 <= nr < H and 0 <= nc < W else None
-				if n is None:
+				if relief:
+					segs = [(z0, n[0] if n and n[0] < z1 else z1, ("front",))] if n is None or z0 < n[0] - eps else []
+				elif n is None:
 					segs = [(z0, z1, ("mat", top_mat if d == "up" else side_mat))]
 				else:
 					segs = []
@@ -807,7 +809,7 @@ def _body_walls(keys, step, eps=1e-4):
 				for za, zb, kind in segs:
 					line = c if d in ("east", "west") else r
 					along = r if d in ("east", "west") else c
-					runs.setdefault((d, line, za, zb, kind, light), []).append(along)
+					runs.setdefault((d, line, za, zb, kind, light if kind[0] == "front" else 0), []).append(along)
 	out = []
 	for (d, line, za, zb, kind, light), alongs in sorted(runs.items(), key=lambda kv: repr(kv[0])):
 		alongs.sort()
@@ -851,7 +853,8 @@ def _wall(d, line, a0, a1, za, zb, kind, light, step, F):
 
 
 # --- Depth plans: each statue's parts, designed by hand ------------------------------------------------
-# parts: name -> (front z, back z, side swatch, top swatch, light); whole pixels, front is low z.
+# parts: name -> (front z, back z, side swatch, top swatch, light[, host]); whole pixels, front is low z. A hosted
+# part is a surface detail: its cells take the host's depth and walls, and only stand proud of it by the difference.
 # regions: (part, (row0, row1), (col0, col1), chars or None) in 16x icon pixels (rows from the top after the
 # ground shift, cols from the left); a cell takes the last region its centre falls in whose chars (if given)
 # include its own; anything unmatched is "body". The same plan drives the 16x and 32x models.
@@ -860,7 +863,7 @@ DEPTH_PLANS = {
 		"parts": {
 			"body":  (5, 11, "body", "body", 0),
 			"head":  (5, 11, "body", "head_top", 0),
-			"brow":  (4, 11, "trim", "trim", 0),
+			"brow":  (4, 11, "trim", "trim", 0, "head"),
 			"neck":  (6, 10, "dark", "dark", 0),
 			"arm":   (4, 10, "body", "body", 0),
 			"chest": (3, 9, "trim", "trim", 0),
@@ -883,11 +886,11 @@ DEPTH_PLANS = {
 			"body":   (5, 11, "body", "body", 0),
 			"hood":   (5, 11, "body", "head_top", 0),
 			"face":   (6, 11, "dark", "dark", 0),
-			"eyes":   (6, 11, "bright", "bright", 15),
+			"eyes":   (6, 11, "bright", "bright", 15, "face"),
 			"neck":   (6, 10, "dark", "dark", 0),
 			"sleeve": (6, 10, "body", "body", 0),
 			"hem":    (6, 10, "body", "body", 0),
-			"rune":   (4, 11, "bright", "bright", 12),
+			"rune":   (4, 11, "bright", "bright", 12, "body"),
 			"flame":  None,
 		},
 		"regions": [
@@ -906,11 +909,11 @@ DEPTH_PLANS = {
 		"parts": {
 			"body": (5, 11, "body", "body", 0),
 			"head": (5, 11, "body", "head_top", 0),
-			"brow": (4, 11, "trim", "trim", 0),
+			"brow": (4, 11, "trim", "trim", 0, "head"),
 			"neck": (6, 10, "dark", "dark", 0),
 			"arm":  (6, 10, "body", "body", 0),
 			"hem":  (6, 10, "body", "body", 0),
-			"ring": (4, 11, "trim", "trim", 0),
+			"ring": (4, 11, "trim", "trim", 0, "body"),
 		},
 		"regions": [
 			("head", (0, 7), (0, 16), None),
@@ -926,14 +929,14 @@ DEPTH_PLANS = {
 		"parts": {
 			"body":   (5, 11, "body", "body", 0),
 			"helm":   (5, 11, "body", "crown_top", 0),
-			"brim":   (4, 11, "trim", "trim", 0),
+			"brim":   (4, 11, "trim", "trim", 0, "helm"),
 			"slot":   (6, 11, "dark", "dark", 0),
-			"visor":  (6, 11, "bright", "bright", 12),
+			"visor":  (6, 11, "bright", "bright", 12, "slot"),
 			"neck":   (6, 10, "dark", "dark", 0),
 			"arm":    (5, 10, "body", "body", 0),
 			"hem":    (6, 10, "body", "body", 0),
-			"rim":    (4, 11, "trim", "trim", 0),
-			"shield": (4, 11, "accent", "accent", 0),
+			"rim":    (4, 11, "trim", "trim", 0, "body"),
+			"shield": (4, 11, "accent", "accent", 0, "body"),
 		},
 		"regions": [
 			("helm", (0, 7), (0, 16), None),
@@ -952,12 +955,12 @@ DEPTH_PLANS = {
 		"parts": {
 			"body":    (5, 11, "body", "body", 0),
 			"wreath":  (4, 12, "trim", "crown_top", 0),
-			"blossom": (4, 12, "accent", "accent", 0),
+			"blossom": (4, 12, "accent", "accent", 0, "wreath"),
 			"head":    (5, 11, "body", "head_top", 0),
 			"neck":    (6, 10, "dark", "dark", 0),
 			"branch":  (7, 9, "body", "body", 0),
 			"roots":   (6, 10, "body", "body", 0),
-			"leaf":    (4, 11, "trim", "trim", 0),
+			"leaf":    (4, 11, "trim", "trim", 0, "body"),
 		},
 		"regions": [
 			("wreath", (0, 4), (0, 16), None),
@@ -974,9 +977,9 @@ DEPTH_PLANS = {
 		"parts": {
 			"body":  (5, 11, "body", "body", 0),
 			"hood":  (5, 11, "body", "head_top", 0),
-			"band":  (4, 11, "trim", "trim", 0),
+			"band":  (4, 11, "trim", "trim", 0, "hood"),
 			"face":  (6, 11, "dark", "dark", 0),
-			"eyes":  (6, 11, "trim", "trim", 12),
+			"eyes":  (6, 11, "trim", "trim", 12, "face"),
 			"neck":  (6, 10, "dark", "dark", 0),
 			"arm":   (6, 10, "body", "body", 0),
 			"hem":   (6, 10, "body", "body", 0),
@@ -1001,12 +1004,12 @@ DEPTH_PLANS = {
 			"body":  (5, 11, "body", "body", 0),
 			"cap":   (4, 12, "trim", "crown_top", 0),
 			"head":  (5, 11, "body", "head_top", 0),
-			"eyes":  (5, 11, "bright", "bright", 12),
+			"eyes":  (5, 11, "bright", "bright", 12, "head"),
 			"neck":  (6, 10, "dark", "dark", 0),
 			"arm":   (6, 10, "body", "body", 0),
 			"hem":   (6, 10, "body", "body", 0),
-			"grass": (4, 11, "trim", "trim", 0),
-			"dirt":  (4, 11, "accent", "accent", 0),
+			"grass": (4, 11, "trim", "trim", 0, "body"),
+			"dirt":  (4, 11, "accent", "accent", 0, "body"),
 		},
 		"regions": [
 			("cap", (0, 4), (0, 16), None),
@@ -1026,11 +1029,11 @@ DEPTH_PLANS = {
 			"spire": (4, 5, "trim", "crown_top", 0),
 			"band":  (4, 12, "trim", "crown_top", 0),
 			"head":  (5, 11, "accent", "head_top", 0),
-			"eyes":  (5, 11, "extra", "extra", 12),
+			"eyes":  (5, 11, "extra", "extra", 12, "head"),
 			"neck":  (6, 10, "dark", "dark", 0),
 			"arm":   (7, 9, "body", "body", 0),
 			"hem":   (6, 10, "body", "body", 0),
-			"pearl": (4, 11, "bright", "bright", 0),
+			"pearl": (4, 11, "bright", "bright", 0, "body"),
 		},
 		"regions": [
 			("spire", (0, 3), (0, 16), None),
@@ -1055,7 +1058,7 @@ DEPTH_PLANS = {
 			"neck":      (6, 10, "dark", "dark", 0),
 			"arm":       (6, 10, "body", "body", 0),
 			"hem":       (6, 10, "body", "body", 0),
-			"fleece":    (4, 11, "bright", "bright", 0),
+			"fleece":    (4, 11, "bright", "bright", 0, "body"),
 		},
 		"regions": [
 			("head", (0, 7), (0, 16), None),
@@ -1078,10 +1081,10 @@ DEPTH_PLANS = {
 			"head":     (5, 11, "body", "head_top", 0),
 			"neck":     (6, 10, "dark", "dark", 0),
 			"wing":     (7, 9, "body", "body", 0),
-			"wing_ray": (7, 9, "trim", "trim", 0),
+			"wing_ray": (7, 9, "trim", "trim", 0, "wing"),
 			"hem":      (6, 10, "body", "body", 0),
-			"sun_rim":  (4, 11, "trim", "trim", 0),
-			"sun":      (4, 11, "accent", "accent", 0),
+			"sun_rim":  (4, 11, "trim", "trim", 0, "body"),
+			"sun":      (4, 11, "accent", "accent", 0, "body"),
 		},
 		"regions": [
 			("ray", (0, 3), (0, 16), None),
@@ -1106,9 +1109,9 @@ DEPTH_PLANS = {
 			"neck":       (6, 10, "dark", "dark", 0),
 			"hem":        (6, 10, "body", "body", 0),
 			"pinion":     (8, 10, "body", "body", 0),
-			"pinion_ice": (8, 10, "trim", "trim", 0),
-			"gust":       (4, 11, "bright", "bright", 0),
-			"gust_rim":   (4, 11, "accent", "accent", 0),
+			"pinion_ice": (8, 10, "trim", "trim", 0, "pinion"),
+			"gust":       (4, 11, "bright", "bright", 0, "body"),
+			"gust_rim":   (4, 11, "accent", "accent", 0, "body"),
 		},
 		"regions": [
 			("icicle", (0, 3), (0, 16), None),
@@ -1128,8 +1131,8 @@ DEPTH_PLANS = {
 		"parts": {
 			"body":  (5, 11, "trim", "trim", 0),
 			"head":  (5, 11, "body", "head_top", 0),
-			"eyes":  (5, 11, "accent", "accent", 0),
-			"nose":  (4, 11, "body", "body", 0),
+			"eyes":  (5, 11, "accent", "accent", 0, "head"),
+			"nose":  (4, 11, "body", "body", 0, "head"),
 			"robe":  (6, 10, "body", "body", 0),
 			"wing":  (7, 9, "trim", "trim", 0),
 			"wing2": (8, 10, "trim", "trim", 0),
@@ -1159,14 +1162,23 @@ def _check_voxel_grid(name, model, grid):
 
 
 def _plan_key(name, r, c, ch, step):
-	"""The (z0, z1, side, top, light) of a cell from the statue's depth plan; None leaves the cell out."""
+	"""A cell's main key (z0, z1, side, top, front light) and its relief (z0, z1, light) or None, from the depth plan.
+	A hosted part takes its host's depth and walls; if it stands proud of the host, the difference is relief."""
 	plan = DEPTH_PLANS[name]
 	y, x = (r + 0.5) * step, (c + 0.5) * step
 	part = "body"
 	for p, (r0, r1), (c0, c1), chars in plan["regions"]:
 		if r0 <= y < r1 and c0 <= x < c1 and (chars is None or ch in chars):
 			part = p
-	return plan["parts"][part]
+	spec = plan["parts"][part]
+	if spec is None:
+		return None, None
+	if len(spec) == 5:
+		return spec, None
+	z0, _z1, _side, _top, light, host = spec
+	h0, h1, h_side, h_top, _h_light = plan["parts"][host][:5]
+	relief = (z0, h0, light) if z0 < h0 else None
+	return (h0, h1, h_side, h_top, light), relief
 
 
 def compile_statue_model(name, raw_grid, outline_chars, hi=False):
@@ -1188,7 +1200,7 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 			if not mask[r][c]:
 				continue
 			if name in DEPTH_PLANS:
-				main_keys[r][c] = _plan_key(name, r, c, shifted[r][c], step)
+				main_keys[r][c], relief_keys[r][c] = _plan_key(name, r, c, shifted[r][c], step)
 				continue
 			c_center = (c + 0.5) * step
 			info = _classify_cell(name, c_center, y_center, shifted[r][c])
@@ -1204,36 +1216,31 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 	el = _baseplate("#plinth", hi=hi)
 	F = "#figure"
 
-	# Layer A: main sculpted body, front and back faces only
+	# Layer A: main sculpted body; front faces carry the glow, back faces merge by depth alone
 	for r0, c0, r1, c1, (z0, z1, side_mat, top_mat, light) in _greedy_rects(main_keys):
-		x0 = 16.0 - c1 * step
-		x1 = 16.0 - c0 * step
-		y0 = 16.0 - r1 * step
-		y1 = 16.0 - r0 * step
+		x0, x1 = 16.0 - c1 * step, 16.0 - c0 * step
+		y0, y1 = 16.0 - r1 * step, 16.0 - r0 * step
 		f_uv = [c0 * step * UVPX, r0 * step * UVPX, c1 * step * UVPX, r1 * step * UVPX]
-		b_uv = [BACK_U + x0 * UVPX, r0 * step * UVPX, BACK_U + x1 * UVPX, r1 * step * UVPX]
 		extra = {"light_emission": light} if light else {}
-		el.append(box([x0, y0, z0], [x1, y1, z1], {"north": face(f_uv, F), "south": face(b_uv, F)}, **extra))
+		el.append(box([x0, y0, z0], [x1, y1, z0], {"north": face(f_uv, F)}, **extra))
+	back_keys = [[k[1] if k else None for k in row] for row in main_keys]
+	for r0, c0, r1, c1, z1 in _greedy_rects(back_keys):
+		x0, x1 = 16.0 - c1 * step, 16.0 - c0 * step
+		y0, y1 = 16.0 - r1 * step, 16.0 - r0 * step
+		b_uv = [BACK_U + x0 * UVPX, r0 * step * UVPX, BACK_U + x1 * UVPX, r1 * step * UVPX]
+		el.append(box([x0, y0, z1], [x1, y1, z1], {"south": face(b_uv, F)}))
 
 	# Layer A walls: only the exposed parts, as flat quads
 	el.extend(_body_walls(main_keys, step))
 
-	# Layer B: proud front relief layer (in front of Layer A, south face omitted); walls extrude the edge pixel
-	for r0, c0, r1, c1, (rz0, rz1, r_mat, r_light) in _greedy_rects(relief_keys):
-		x0 = 16.0 - c1 * step
-		x1 = 16.0 - c0 * step
-		y0 = 16.0 - r1 * step
-		y1 = 16.0 - r0 * step
+	# Layer B: relief standing proud of its host; walls extrude the edge pixel
+	for r0, c0, r1, c1, (rz0, rz1, r_light) in _greedy_rects(relief_keys):
+		x0, x1 = 16.0 - c1 * step, 16.0 - c0 * step
+		y0, y1 = 16.0 - r1 * step, 16.0 - r0 * step
 		f_uv = [c0 * step * UVPX, r0 * step * UVPX, c1 * step * UVPX, r1 * step * UVPX]
-		fmap = {
-			"north": face(f_uv, F),
-			"east":  face(_texel_uv(c0, c0 + 1, r0, r1, step), F),
-			"west":  face(_texel_uv(c1 - 1, c1, r0, r1, step), F),
-			"up":    face(_texel_uv(c1, c0, r0, r0 + 1, step), F),
-			"down":  face(_texel_uv(c1, c0, r1 - 1, r1, step), F),
-		}
 		extra = {"light_emission": r_light} if r_light else {}
-		el.append(box([x0, y0, rz0], [x1, y1, rz1], fmap, **extra))
+		el.append(box([x0, y0, rz0], [x1, y1, rz0], {"north": face(f_uv, F)}, **extra))
+	el.extend(_body_walls([[(k[0], k[1], None, None, k[2]) if k else None for k in row] for row in relief_keys], step, relief=True))
 
 	# Layer C: Warding crossed soul flame & 360-degree wraparound royal crowns.
 	if name == "warding":
