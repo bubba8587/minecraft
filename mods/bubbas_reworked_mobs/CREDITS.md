@@ -15,10 +15,6 @@ The 32x biome creeper skins in the 32x resource pack (`src/main/resources/resour
 
 Made by `tools/creeper-biome-textures.py`.
 
-### Soulguard effect icon (16x and 32x)
-
-`resourcepacks/bubbas_reworked_mobs_32x/assets/bubbas_reworked_mobs/textures/mob_effect/soulguard.png` is derived from **Faithful 32x**'s `assets/minecraft/textures/mob_effect/fire_resistance.png` (`java-latest` branch, December 2026): the flame alone (the shield removed) at its own pixel size, recoloured to soul fire colours, with our own padlock drawn at 32x. (The 16x is vanilla's Fire Resistance treated the same way, with a padlock drawn at 16x.) Made by `tools-local/make_soulfire_textures.py`.
-
 ### Eye of the Soul item (32x)
 
 `resourcepacks/bubbas_reworked_mobs_32x/assets/bubbas_reworked_mobs/textures/item/eye_of_the_soul.png` is derived from **Faithful 32x**'s `assets/minecraft/textures/item/ender_eye.png` (`java-latest` branch, December 2026): each colour mapped to a soul colour, and the dark slit pupil turned pale soul white with its dithering kept. (The 16x is vanilla's Eye of Ender treated the same way.) Made by `tools-local/make_eye_of_the_soul_textures.py`.

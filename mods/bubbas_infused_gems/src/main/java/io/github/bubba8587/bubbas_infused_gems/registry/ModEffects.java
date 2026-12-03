@@ -48,12 +48,12 @@ public final class ModEffects {
 		}
 	}
 
-	/** Registered here: the mod's own status effects (Turtle Master, Silence...), not vanilla's or another mod's. */
+	/** Registered here: the mod's own status effects (Turtle Master, Silence...), not vanilla's. */
 	private static boolean own(Balance.EffectData e) {
 		return e.id().startsWith(BubbasInfusedGems.MOD_ID + ":");
 	}
 
-	/** The real status effect of this key (vanilla's, or another mod's such as Soulguard), or null. */
+	/** The real status effect of this key (vanilla's), or null. */
 	public static Holder<MobEffect> vanilla(String key) {
 		Balance.EffectData e = Balance.get().effect(key);
 		if (e == null || own(e)) {

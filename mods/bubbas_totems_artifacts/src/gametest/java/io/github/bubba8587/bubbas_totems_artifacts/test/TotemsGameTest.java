@@ -146,8 +146,10 @@ public class TotemsGameTest {
 			player.getInventory().setItem(20, new ItemStack(ModItems.TOTEM_OF_KEEPING));
 			player.getInventory().setItem(3, new ItemStack(Items.DIRT, 10));
 			if (guarded) {
-				player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-						BuiltInRegistries.MOB_EFFECT.get(Identifier.parse("bubbas_reworked_mobs:soulguard")).orElseThrow(), 600));
+				ItemStack boots = new ItemStack(Items.LEATHER_BOOTS);
+				boots.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+						.getOrThrow(ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, Identifier.parse("bubbas_reworked_mobs:soulguard"))), 1);
+				player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, boots);
 			}
 			player.setHealth(0.0F);
 			player.die(level.damageSources().source(soulBurn));

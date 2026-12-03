@@ -84,6 +84,13 @@ public class SoulfireGameTest {
 		return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Soulfire.SOULGUARD_ENCHANTMENT);
 	}
 
+	/** Gives an entity Soulguard the only way there is: Soulguard boots. */
+	static void wearSoulguard(LivingEntity entity) {
+		ItemStack boots = new ItemStack(Items.LEATHER_BOOTS);
+		boots.enchant(entity.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Soulfire.SOULGUARD_ENCHANTMENT), 1);
+		entity.setItemSlot(EquipmentSlot.FEET, boots);
+	}
+
 	// --- Soulfire burning ------------------------------------------------------------------------------
 
 	/** Core: a mob on a lit soul campfire becomes Soulfire-burning (registered by ReworkedMobsCoreGameTest). */
@@ -195,7 +202,7 @@ public class SoulfireGameTest {
 			z.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
 			z.setHealth(2.0F);
 		}
-		guarded.addEffect(new MobEffectInstance(Soulfire.SOULGUARD, 600));
+		wearSoulguard(guarded);
 		burned.hurtServer(level, level.damageSources().source(Soulfire.SOUL_BURN), 50.0F);
 		plain.hurtServer(level, level.damageSources().onFire(), 50.0F);
 		guarded.hurtServer(level, level.damageSources().source(Soulfire.SOUL_FIRE), 50.0F);
@@ -207,7 +214,7 @@ public class SoulfireGameTest {
 
 	// --- Soulguard ----------------------------------------------------------------------------------
 
-	/** The enchantment (on any armour piece), the potion effect and the Captain's Helm each make a mob immune to soul fire. */
+	/** The enchantment (on any armour piece) and the Captain's Helm each make a mob immune to soul fire and soul campfires. */
 	@GameTest(maxTicks = 100)
 	public void soulguardMakesImmuneToSoulFire(GameTestHelper helper) {
 		TestFloors.stone(helper);
@@ -215,52 +222,19 @@ public class SoulfireGameTest {
 		boots.enchant(soulguard(helper), 1);
 		Pig enchanted = penned(helper, 2, 2, Blocks.SOUL_SAND, Blocks.SOUL_FIRE.defaultBlockState());
 		enchanted.setItemSlot(EquipmentSlot.FEET, boots);
-		Pig potion = penned(helper, 6, 2, Blocks.SOUL_SAND, litSoulCampfire());
-		potion.addEffect(new MobEffectInstance(Soulfire.SOULGUARD, 600));
+		Pig campfire = penned(helper, 6, 2, Blocks.SOUL_SAND, litSoulCampfire());
+		wearSoulguard(campfire);
 		Pig helm = penned(helper, 2, 6, Blocks.SOUL_SAND, Blocks.SOUL_FIRE.defaultBlockState());
 		helm.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.CAPTAINS_HELM));
 		Pig fire = penned(helper, 6, 6, Blocks.NETHERRACK, Blocks.FIRE.defaultBlockState());
-		fire.addEffect(new MobEffectInstance(Soulfire.SOULGUARD, 600));
+		wearSoulguard(fire);
 		helper.runAfterDelay(80, () -> {
-			for (Pig pig : List.of(enchanted, potion, helm)) {
+			for (Pig pig : List.of(enchanted, campfire, helm)) {
 				helper.assertTrue(pig.getHealth() == pig.getMaxHealth() && !SoulBurning.isSoulBurning(pig), "hurt or soul-burning with Soulguard: " + pig);
 			}
 			helper.assertTrue(fire.getHealth() < fire.getMaxHealth(), "Soulguard stopped ordinary fire");
 			helper.succeed();
 		});
-	}
-
-	/**
-	 * With Bubba's Infused Gems (-PwithGems): the Soulguard potion brews a Soulguard Infused Gem, and a Soulguard gem worn,
-	 * even at Base Power I, makes a mob immune to soul fire.
-	 * The gems come from its /gems kit, by command, so this mod needs no compile dependency. Passes without the mod.
-	 */
-	@GameTest(maxTicks = 120)
-	public void soulguardGemMakesImmuneToSoulFire(GameTestHelper helper) {
-		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("bubbas_infused_gems")) {
-			helper.succeed();
-			return;
-		}
-		ItemStack infused = brew(helper, potion(Items.LINGERING_POTION, Soulfire.LONG_SOULGUARD_POTION), new ItemStack(Items.DIAMOND));
-		helper.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(infused.getItem()).toString().equals("bubbas_infused_gems:infused_gem")
-				&& infused.getComponents().toString().contains("bubbas_reworked_mobs:soulguard"), "the Soulguard potion brewed " + infused);
-		TestFloors.stone(helper);
-		ServerLevel level = helper.getLevel();
-		ServerPlayer player = TestPlayers.survivalAt(helper, 6.5, 6.5);
-		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
-		level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withEntity(player).withSuppressedOutput(),
-				"gems kit soulguard leather 1");
-		ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET).copy();
-		helper.assertTrue(boots.is(Items.LEATHER_BOOTS), "no gem kit: " + boots);
-		Pig pig = penned(helper, 2, 2, Blocks.SOUL_SAND, Blocks.GLASS.defaultBlockState());
-		pig.setItemSlot(EquipmentSlot.FEET, boots);
-		helper.startSequence()
-				.thenWaitUntil(() -> helper.assertTrue(pig.hasEffect(Soulfire.SOULGUARD), "no Soulguard from the gem yet"))
-				.thenExecute(() -> helper.setBlock(2, 1, 2, Blocks.SOUL_FIRE))
-				.thenIdle(60)
-				.thenExecute(() -> helper.assertTrue(pig.getHealth() == pig.getMaxHealth() && !SoulBurning.isSoulBurning(pig),
-						"a Soulguard gem wearer was hurt in soul fire: " + pig.getHealth()))
-				.thenSucceed();
 	}
 
 	/** The Captain's Helm carries the Soulguard enchantment; the enchantment is a treasure: never at the table or from villagers. */
@@ -325,37 +299,6 @@ public class SoulfireGameTest {
 		arrow.discard();
 		helper.succeed();
 	}
-
-	/** Awkward + soul blaze rod: Soulguard 3:00; redstone: 8:00; gunpowder and dragon's breath: splash and lingering. */
-	@GameTest(maxTicks = 5)
-	public void soulguardPotionsBrew(GameTestHelper helper) {
-		ItemStack rod = new ItemStack(Soulfire.SOUL_BLAZE_ROD);
-		check(helper, brew(helper, potion(Items.POTION, Potions.AWKWARD), rod), Items.POTION, Soulfire.SOULGUARD_POTION);
-		check(helper, brew(helper, potion(Items.SPLASH_POTION, Potions.AWKWARD), rod), Items.SPLASH_POTION, Soulfire.SOULGUARD_POTION);
-		check(helper, brew(helper, potion(Items.POTION, Soulfire.SOULGUARD_POTION), new ItemStack(Items.REDSTONE)), Items.POTION, Soulfire.LONG_SOULGUARD_POTION);
-		check(helper, brew(helper, potion(Items.POTION, Soulfire.LONG_SOULGUARD_POTION), new ItemStack(Items.GUNPOWDER)), Items.SPLASH_POTION, Soulfire.LONG_SOULGUARD_POTION);
-		check(helper, brew(helper, potion(Items.SPLASH_POTION, Soulfire.SOULGUARD_POTION), new ItemStack(Items.DRAGON_BREATH)), Items.LINGERING_POTION, Soulfire.SOULGUARD_POTION);
-		helper.assertTrue(Soulfire.SOULGUARD_POTION.value().getEffects().getFirst().getDuration() == 3600
-				&& Soulfire.LONG_SOULGUARD_POTION.value().getEffects().getFirst().getDuration() == 9600, "durations");
-		helper.succeed();
-	}
-
-	private static ItemStack potion(net.minecraft.world.item.Item container, Holder<Potion> potion) {
-		return PotionContents.createItemStack(container, potion);
-	}
-
-	private static ItemStack brew(GameTestHelper helper, ItemStack input, ItemStack reagent) {
-		Optional<RecipeHolder<BrewingRecipe>> recipe = helper.getLevel().recipeAccess()
-				.getRecipeFor(RecipeType.BREWING, new BrewingInput(input, reagent), helper.getLevel());
-		return recipe.map(r -> r.value().assemble(new BrewingInput(input, reagent))).orElse(ItemStack.EMPTY);
-	}
-
-	private static void check(GameTestHelper helper, ItemStack out, net.minecraft.world.item.Item container, Holder<Potion> potion) {
-		PotionContents contents = out.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
-		helper.assertTrue(out.is(container) && contents != null && contents.is(potion), "brewed " + out + " " + contents + ", expected " + potion);
-	}
-
-	// --- soul blaze materials ------------------------------------------------------------------------
 
 	/** Soulfire Blazes (natural and summoned) drop soul blaze rods, never blaze rods. */
 	@GameTest(maxTicks = 5)
@@ -461,7 +404,7 @@ public class SoulfireGameTest {
 		ServerLevel level = helper.getLevel();
 		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(1.5, 1.0, 1.5));
 		Pig guarded = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(5.5, 1.0, 1.5));
-		guarded.addEffect(new MobEffectInstance(Soulfire.SOULGUARD, 600));
+		wearSoulguard(guarded);
 		for (LivingEntity target : List.of(pig, guarded)) {
 			var charge = Captains.SOULFIRE_CHARGE.create(level, EntitySpawnReason.TRIGGERED);
 			Vec3 at = target.position().add(0.0, 3.0, 0.0);

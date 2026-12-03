@@ -36,7 +36,7 @@ Most random natural mob spawning has been heavily reduced and replaced by enemy 
 ## The Nether
 
 - Rare Wither Captains lead fortress garrisons and summon blue Soulfire Blazes. They drop Nether Star Shards; four craft a nether star.
-- Soul fire inflicts Soulfire, which deals higher damage and partially pierces Fire Resistance. Soulguard (a potion and treasure enchantment) protects completely.
+- Soul fire inflicts Soulfire, which deals higher damage and partially pierces Fire Resistance. Soulguard, a treasure enchantment, protects completely; Soulflame and Soulfire Aspect set Soulfire instead of fire.
 
 ## Installing
 
@@ -49,7 +49,7 @@ Most random natural mob spawning has been heavily reduced and replaced by enemy 
 ## Works well with
 
 - **Totems & Artifacts**: the Grave Talisman senses sleeping undead and the Totem of Warding keeps them asleep.
-- **Infused Gems**: the dead in noble crypts wear gemmed armor, and Soulguard potions brew a Soulguard gem.
+- **Infused Gems**: the dead in noble crypts wear gemmed armor.
 - Both integrations are optional.
 
 Source and issues: [GitHub](https://github.com/bubba8587/minecraft). License: MIT.

@@ -128,7 +128,7 @@ public class PhasingGameTest {
 		fill(helper, Blocks.BARRIER, 6, 1, 0, 6, 2, 7);
 		ServerPlayer phasing = player(helper, 1.5, 1.0, 1.5);
 		Phasing.start(phasing);
-		phasing.addEffect(new MobEffectInstance(Soulfire.SOULGUARD, 200));
+		SoulfireGameTest.wearSoulguard(phasing);
 		ServerPlayer plain = player(helper, 1.5, 1.0, 5.5);
 		move(phasing, 80, 1.0F, false, false);
 		move(plain, 80, 1.0F, false, false);
@@ -148,7 +148,7 @@ public class PhasingGameTest {
 		fill(helper, Blocks.STONE, 1, 2, 1, 3, 2, 3);
 		ServerPlayer player = player(helper, 2.5, 3.0, 2.5);
 		Phasing.start(player);
-		player.addEffect(new MobEffectInstance(Soulfire.SOULGUARD, 200));
+		SoulfireGameTest.wearSoulguard(player);
 		move(player, 30, 0.0F, false, false);
 		helper.assertTrue(Math.abs(rel(helper, player).y - 3.0) < 0.01, "didn't stand on the stone: y " + rel(helper, player).y);
 		move(player, 60, 0.0F, false, true);
@@ -166,7 +166,7 @@ public class PhasingGameTest {
 		ServerPlayer barred = player(helper, 1.5, 1.0, 5.5);
 		for (ServerPlayer p : List.of(climber, barred)) {
 			Phasing.start(p);
-			p.addEffect(new MobEffectInstance(Soulfire.SOULGUARD, 200));
+			SoulfireGameTest.wearSoulguard(p);
 		}
 		move(climber, 60, 0.0F, true, false);
 		move(barred, 60, 0.0F, true, false);
@@ -207,7 +207,7 @@ public class PhasingGameTest {
 		TestFloors.stone(helper);
 		ServerPlayer burning = player(helper, 1.5, 1.0, 1.5);
 		ServerPlayer guarded = player(helper, 5.5, 1.0, 5.5);
-		guarded.addEffect(new MobEffectInstance(Soulfire.SOULGUARD, 200));
+		SoulfireGameTest.wearSoulguard(guarded);
 		Phasing.start(burning);
 		Phasing.start(guarded);
 		ticked(helper, burning, guarded);
@@ -242,7 +242,7 @@ public class PhasingGameTest {
 		TestFloors.stone(helper);
 		fill(helper, Blocks.STONE, 1, 1, 1, 3, 3, 3);
 		ServerPlayer player = player(helper, 2.5, 1.0, 2.5);
-		player.addEffect(new MobEffectInstance(Soulfire.SOULGUARD, 400));
+		SoulfireGameTest.wearSoulguard(player);
 		player.addEffect(new MobEffectInstance(Phasing.PHASING, 30, 0, false, false, true));
 		Vec3 start = player.position();
 		ticked(helper, player);

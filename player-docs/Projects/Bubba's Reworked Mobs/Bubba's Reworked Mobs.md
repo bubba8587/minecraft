@@ -195,8 +195,8 @@ side: client and server
 
 - Soul fire, lit soul campfires and Soulfire charges set mobs and players burning with blue Soulfire.
 - Soulfire hurts the living more than ordinary fire (undead take the normal amount), gets partly through Fire Resistance, and can't be stopped by a Totem of Undying.
-- Soulguard (a potion, a treasure enchantment found in Nether chests, and a gem with Bubba's Infused Gems) protects fully.
-- Soulfire Blazes drop Soul Blaze Rods, which make Soul Blaze Powder, Soul Fire Charges and the Potion of Soulguard.
+- Soulguard, a treasure enchantment found in Nether chests, protects fully. Soulflame and Soulfire Aspect set Soulfire instead of fire.
+- Soulfire Blazes drop Soul Blaze Rods, which make Soul Blaze Powder, Soul Fire Charges and the Eye of the Soul.
 - An Eye of the Soul, crafted from Soul Blaze Powder and an ender pearl, lets the player pass through blocks for 10 seconds, blinded and soul-burning unless they have Soulguard.
 
 ## Monster spawning
@@ -231,7 +231,6 @@ side: client and server
 - Requires Fabric API and [Stormie's Spiders](https://modrinth.com/mod/stormies-spiders), which makes spiders climb walls.
 - Only this mod's own undead are changed: normal zombies and skeletons from spawners and other mods behave as usual.
 - Optional: [[Bubba's Totems & Artifacts]], whose [[Grave Talisman]] and [[Totem of Warding]] sense and calm this mod's sleeping undead, and whose [[Totem of Keeping]] does not work against Soulfire deaths without Soulguard.
-- Optional: with [[Bubba's Infused Gems]], Soulguard potions brew a Soulguard gem.
 - Everything here works the same without them.
 
 ## See also

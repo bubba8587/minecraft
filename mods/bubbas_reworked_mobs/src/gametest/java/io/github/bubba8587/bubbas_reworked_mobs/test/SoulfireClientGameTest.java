@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.packs.repository.PackRepository;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -24,9 +23,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 /**
  * Soulfire by eye (specs/soulfire.md; client part {@code soulfire}). On a blackstone platform in the sky. Shots:
  * soulfire-zombie (a soul-burning zombie beside a normally burning one), soulfire-player (the player soul-burning, third
- * person), soulfire-player-first-person (the soul burning overlay), soulfire-icons (hotbar: rod, powder, charge, the three Soulguard potions, a tipped arrow, the Captain's
- * Helm), soulfire-effect (the survival inventory's effect list with Soulguard); the icons and effect shots again with the 32x
- * pack (-32x).
+ * person), soulfire-player-first-person (the soul burning overlay), soulflame-skeleton (a Soulflame bow, a soul-burning arrow beside a flaming
+ * one), soulfire-icons (hotbar: rod, powder, charge, a Soulflame bow, a Soulfire Aspect sword, their books, the Captain's Helm,
+ * a Soulguard book), soulfire-inventory (the same in the survival inventory, for tooltips by hovering later); both again with
+ * the 32x pack (-32x).
  */
 @SuppressWarnings("UnstableApiUsage")
 public class SoulfireClientGameTest implements FabricClientGameTest {
@@ -133,17 +133,16 @@ public class SoulfireClientGameTest implements FabricClientGameTest {
 			server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().clearFire());
 			server.runCommand("gamemode creative @p");
 
-			// --- icons and the Soulguard effect ---------------------------------------------------------------
+			// --- icons and the soul enchantments -----------------------------------------------------------------
 			server.runCommand("item replace entity @p hotbar.0 with bubbas_reworked_mobs:soul_blaze_rod");
 			server.runCommand("item replace entity @p hotbar.1 with bubbas_reworked_mobs:soul_blaze_powder");
 			server.runCommand("item replace entity @p hotbar.2 with bubbas_reworked_mobs:soul_fire_charge");
-			server.runCommand("item replace entity @p hotbar.3 with minecraft:potion[potion_contents={potion:\"bubbas_reworked_mobs:soulguard\"}]");
-			server.runCommand("item replace entity @p hotbar.4 with minecraft:splash_potion[potion_contents={potion:\"bubbas_reworked_mobs:soulguard\"}]");
-			server.runCommand("item replace entity @p hotbar.5 with minecraft:lingering_potion[potion_contents={potion:\"bubbas_reworked_mobs:long_soulguard\"}]");
-			server.runCommand("item replace entity @p hotbar.6 with minecraft:tipped_arrow[potion_contents={potion:\"bubbas_reworked_mobs:soulguard\"}]");
+			server.runCommand("item replace entity @p hotbar.3 with minecraft:bow[enchantments={\"bubbas_reworked_mobs:soulflame\":1}]");
+			server.runCommand("item replace entity @p hotbar.4 with minecraft:iron_sword[enchantments={\"bubbas_reworked_mobs:soulfire_aspect\":2}]");
+			server.runCommand("item replace entity @p hotbar.5 with minecraft:enchanted_book[stored_enchantments={\"bubbas_reworked_mobs:soulflame\":1}]");
+			server.runCommand("item replace entity @p hotbar.6 with minecraft:enchanted_book[stored_enchantments={\"bubbas_reworked_mobs:soulfire_aspect\":2}]");
 			server.runCommand("item replace entity @p hotbar.7 with bubbas_reworked_mobs:captains_helm");
 			server.runCommand("item replace entity @p hotbar.8 with minecraft:enchanted_book[stored_enchantments={\"bubbas_reworked_mobs:soulguard\":1}]");
-			server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().addEffect(new MobEffectInstance(Soulfire.SOULGUARD, 20 * 180)));
 			context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(3));
 			server.runCommand("gamemode survival @p");
 			tp(context, server, x + 0.5, y, z - 6.5, 180.0F, 0.0F);
@@ -158,7 +157,7 @@ public class SoulfireClientGameTest implements FabricClientGameTest {
 		context.takeScreenshot("soulfire-icons" + suffix);
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		context.waitTicks(5);
-		context.takeScreenshot("soulfire-effect" + suffix);
+		context.takeScreenshot("soulfire-inventory" + suffix);
 		context.setScreen(() -> null);
 		context.waitTicks(2);
 	}

@@ -43,13 +43,10 @@ public final class SoulBurning {
 
 	// --- Soulguard ---
 
-	/** The Soulguard effect, or the Soulguard enchantment on something worn. */
+	/** The Soulguard enchantment on something worn. */
 	public static boolean hasSoulguard(Entity entity) {
 		if (!(entity instanceof LivingEntity living)) {
 			return false;
-		}
-		if (living.hasEffect(Soulfire.SOULGUARD)) {
-			return true;
 		}
 		return living.registryAccess().lookup(net.minecraft.core.registries.Registries.ENCHANTMENT)
 				.flatMap(r -> r.get(Soulfire.SOULGUARD_ENCHANTMENT))

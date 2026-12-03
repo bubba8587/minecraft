@@ -48,11 +48,6 @@ public final class SoulfireTuning {
 
 	// --- Soulguard ------------------------------------------------------------------------------------
 
-	/** Potion of Soulguard (ticks): 3:00, and 8:00 with redstone. */
-	public static final int POTION_TICKS = 3600;
-	public static final int LONG_POTION_TICKS = 9600;
-	/** Potion and effect colour: vanilla soul fire mid-cyan. */
-	public static final int COLOR = 0x01A7AC;
 	/** Chance a book of each of Soulguard, Soulflame and Soulfire Aspect is added to each of these chests. */
 	public static final float BOOK_CHANCE = 0.04F;
 	/** Chance a skeleton spawning in a soul sand valley carries a Soulflame bow. */

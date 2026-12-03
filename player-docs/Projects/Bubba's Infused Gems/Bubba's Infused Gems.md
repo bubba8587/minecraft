@@ -73,8 +73,7 @@ side: client and server
 - Requires Fabric API.
 - Mods that also give armor effects (such as trim-effect mods) can be installed alongside it; how their effects combine with gem effects has not been checked.
 - [[Bubba's Reworked Beacons]]: a Gem can be placed in a beacon, which gives the gem's effects to every living thing in its area; the beacon then does not take the plain base-gem payments. *Main article: [[Gem Effects#In beacons]]*
-- [[Bubba's Reworked Mobs]]: its Potion of [[Soulguard]] brews a Soulguard gem, which protects its wearer fully from [[Soulfire]]. *Main article: [[Gem Effects#Gems beyond potions]]*
-- Without either mod, Infused Gems works the same.
+- Without it, Infused Gems works the same.
 
 ## See also
 

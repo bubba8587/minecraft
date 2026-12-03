@@ -23,7 +23,7 @@ Say goodbye to time-limited potions—with Infused Gems, you can distill a potio
 ## Works well with
 
 - **Reworked Beacons**: place a gem in a beacon to apply its effect to everything in range, overriding vanilla beacon behavior.
-- **Reworked Mobs**: the Potion of Soulguard brews a Soulguard gem, the dead in noble crypts wear gemmed armor, and Wither Captains drop shards that craft into nether stars.
+- **Reworked Mobs**: the dead in noble crypts wear gemmed armor, and Wither Captains drop shards that craft into nether stars.
 - **Totems & Artifacts**: relic vaults hold weapons and armor socketed with gems.
 - All integrations are optional.
 

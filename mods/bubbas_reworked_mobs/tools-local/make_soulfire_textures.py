@@ -1,8 +1,7 @@
 # dte:C1,B16
-"""Soulfire art (specs/soulfire.md): Soul Blaze Rod, Soul Blaze Powder, Soul Fire Charge, the Soulguard effect icon.
+"""Soulfire art (specs/soulfire.md): Soul Blaze Rod, Soul Blaze Powder, Soul Fire Charge.
 16x: vanilla's blaze rod, blaze powder and fire charge recoloured to the soul ramp; 32x: Faithful 32x's own
-sprites recoloured the same way (credited). Soulguard: Fire Resistance's flame (vanilla's at 16x, Faithful 32x's at 32x)
-at its own pixel size with a padlock hand-placed at each size. No 32x is ever made by scaling a 16x.
+sprites recoloured the same way (credited). No 32x is ever made by scaling a 16x.
 
 Usage: python3 make_soulfire_textures.py [vanilla_textures_dir]
 (default: build/mcsrc/<version>/vanilla/assets/minecraft/textures of the main checkout). Faithful 32x comes from
@@ -90,70 +89,9 @@ def recolour(img, fn):
 	return out
 
 
-LOCK = [  # the padlock: s shackle, o outline, b body, h highlight, k keyhole
-	"..ooo..",
-	".os.so.",
-	".o...o.",
-	"ooooooo",
-	"ohhhhho",
-	"obbkbbo",
-	"obbkbbo",
-	"ooooooo",
-]
-LOCK_COLOURS = {"s": (150, 150, 158), "o": (52, 52, 60), "b": (128, 128, 136), "h": (196, 196, 204), "k": (1, 167, 172)}
-
-
 def faithful32_open(member):
 	"""A Faithful 32x texture as an image; None when it can't be found."""
 	return faithful32.open_image(member)
-
-
-LOCK_32 = [  # the padlock at 32x detail: s shackle, o outline, h highlight, b body, d shade, k keyhole
-	"....oooooo....",
-	"...osssssso...",
-	"..oss....sso..",
-	"..os......so..",
-	"..os......so..",
-	"..os......so..",
-	"oooooooooooooo",
-	"ohhhhhhhhhhhho",
-	"ohbbbbbbbbbbdo",
-	"obbbbkkkkbbbdo",
-	"obbbbkkkkbbbdo",
-	"obbbbbkkbbbbdo",
-	"obbbbbkkbbbbdo",
-	"obbbbbbbbbbbdo",
-	"oddddddddddddo",
-	"oooooooooooooo",
-]
-LOCK_32_COLOURS = dict(LOCK_COLOURS, d=(100, 100, 108))
-
-
-def fire_resistance_flame(icon):
-	"""Just the flame of a Fire Resistance effect icon (18x18 vanilla, 36x36 Faithful 32x), on the soul ramp, cropped."""
-	icon = icon.convert("RGBA")
-	flame = Image.new("RGBA", icon.size, (0, 0, 0, 0))
-	for y in range(icon.height):
-		for x in range(icon.width):
-			p = icon.getpixel((x, y))
-			if p[3]:
-				L, C, h = lch(p[:3])
-				if C > 0.03 and 15 < h < 120:
-					flame.putpixel((x, y), soul(p[:3]) + (p[3],))
-	return flame.crop(flame.getbbox())
-
-
-def soulguard_icon(fire_resistance, size, lock, lock_at):
-	"""Soulguard icon: Fire Resistance's flame at its own pixel size, with the padlock in front of its base."""
-	flame = fire_resistance_flame(fire_resistance)
-	icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-	icon.alpha_composite(flame, (lock_at[0] - flame.width + size // 6, lock_at[1] - flame.height + size * 5 // 18))
-	colours = LOCK_32_COLOURS if lock is LOCK_32 else LOCK_COLOURS
-	for y, row in enumerate(lock):
-		for x, ch in enumerate(row):
-			if ch != ".":
-				icon.putpixel((lock_at[0] + x, lock_at[1] + y), colours[ch] + (255,))
-	return icon
 
 
 def charge_colour(c):
@@ -179,8 +117,6 @@ def main():
 	for item, ours, fn in (("blaze_rod", "soul_blaze_rod", soul), ("blaze_powder", "soul_blaze_powder", soul),
 			("fire_charge", "soul_fire_charge", charge_colour)):
 		save_pair(recolour(Image.open(v / f"item/{item}.png"), fn), recolour(cf(f"item/{item}.png"), fn), f"item/{ours}.png")
-	save_pair(soulguard_icon(Image.open(v / "mob_effect/fire_resistance.png"), 18, LOCK, (9, 9)),
-			soulguard_icon(cf("mob_effect/fire_resistance.png"), 36, LOCK_32, (18, 18)), "mob_effect/soulguard.png")
 
 
 if __name__ == "__main__":

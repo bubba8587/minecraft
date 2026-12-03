@@ -54,11 +54,6 @@ public final class Soulfire {
 	public static final ResourceKey<Enchantment> SOULFIRE_ASPECT = ResourceKey.create(Registries.ENCHANTMENT, BubbasReworkedMobs.id("soulfire_aspect"));
 	/** The treasure enchantments found as books in BOOK_CHESTS. */
 	public static final List<ResourceKey<Enchantment>> BOOK_ENCHANTMENTS = List.of(SOULGUARD_ENCHANTMENT, SOULFLAME, SOULFIRE_ASPECT);
-	public static final Holder<MobEffect> SOULGUARD = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, BubbasReworkedMobs.id("soulguard"),
-			new MobEffect(MobEffectCategory.BENEFICIAL, SoulfireTuning.COLOR) {
-			});
-	public static final Holder<Potion> SOULGUARD_POTION = potion("soulguard", SoulfireTuning.POTION_TICKS);
-	public static final Holder<Potion> LONG_SOULGUARD_POTION = potion("long_soulguard", SoulfireTuning.LONG_POTION_TICKS);
 
 	// --- soul blaze items ---
 	public static final Item SOUL_BLAZE_ROD = item("soul_blaze_rod", Item::new,
@@ -81,11 +76,6 @@ public final class Soulfire {
 
 	private static ResourceKey<ContextIntProvider> provider(String path) {
 		return ResourceKey.create(Registries.CONTEXT_INT_PROVIDER, BubbasReworkedMobs.id(path));
-	}
-
-	private static Holder<Potion> potion(String name, int ticks) {
-		return Registry.registerForHolder(BuiltInRegistries.POTION, BubbasReworkedMobs.id(name),
-				new Potion(BubbasReworkedMobs.MOD_ID + ".soulguard", new MobEffectInstance(SOULGUARD, ticks)));
 	}
 
 	private static Item item(String name, java.util.function.Function<Item.Properties, Item> factory, Item.Properties properties) {

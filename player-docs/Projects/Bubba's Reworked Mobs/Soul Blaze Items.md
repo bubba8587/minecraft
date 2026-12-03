@@ -22,8 +22,7 @@
 - Blazes summoned by a [[Wither Captain]] that burn out when their captain dies drop nothing.
 - Uses:
   - furnace fuel, smelting 24 items;
-  - crafts 2 Soul Blaze Powder;
-  - brews the [[Soulguard|Potion of Soulguard]] from an Awkward Potion.
+  - crafts 2 Soul Blaze Powder.
 
 ## Soul Blaze Powder
 

@@ -24,7 +24,6 @@ public final class SoulfireHook {
 	private static final Identifier SOULFIRE_BLAZE_ID = Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "soulfire_blaze");
 	private static @Nullable Method igniteForTicks;
 	private static @Nullable Method hasSoulguard;
-	private static @Nullable Method hurtByContact;
 	private static boolean resolved;
 
 	private SoulfireHook() {
@@ -40,7 +39,6 @@ public final class SoulfireHook {
 			Class<?> sb = Class.forName("io.github.bubba8587.bubbas_reworked_mobs.soulfire.SoulBurning");
 			igniteForTicks = sb.getMethod("igniteForTicks", Entity.class, int.class);
 			hasSoulguard = sb.getMethod("hasSoulguard", Entity.class);
-			hurtByContact = sb.getMethod("hurtByContact", Entity.class, boolean.class, float.class);
 		} catch (ReflectiveOperationException e) {
 			BubbasWorldTweaks.LOGGER.warn("Could not bind Reworked Mobs SoulBurning hooks", e);
 		}
@@ -61,7 +59,7 @@ public final class SoulfireHook {
 		}
 	}
 
-	/** Whether this entity has Soulguard (effect or enchantment from Reworked Mobs). */
+	/** Whether this entity has Soulguard (the enchantment, from Reworked Mobs). */
 	public static boolean hasSoulguard(LivingEntity entity) {
 		resolve();
 		if (hasSoulguard != null) {
@@ -71,24 +69,6 @@ public final class SoulfireHook {
 			}
 		}
 		return false;
-	}
-
-	/** Soul-only contact heat for riding a Soulfire Bubble without Soulguard. */
-	public static void hurtByBubble(ServerLevel level, LivingEntity entity) {
-		if (hasSoulguard(entity)) {
-			return;
-		}
-		resolve();
-		if (hurtByContact != null) {
-			try {
-				hurtByContact.invoke(null, entity, false, 2.0F);
-				return;
-			} catch (ReflectiveOperationException ignored) {
-			}
-		}
-		if (!entity.fireImmune()) {
-			entity.hurtServer(level, level.damageSources().inFire(), 1.0F);
-		}
 	}
 
 	/** Converts a regular Blaze touching Soulfire Lava into a Soulfire Blaze when Reworked Mobs is loaded. */

@@ -185,6 +185,7 @@ Open, oldest first. Each was seen to fail and then pass on a rerun. Since 2026-1
 - Totems & Artifacts: `WardingGameTest.pulseSendsFightingPiglinsAndHoglinsAway` ("hoglin did not run", its activity idle; once in a full `-PmilestoneTests` build, passed 3 of 3 alone). 2026-11-30.
 - Totems & Artifacts: `CryptWardsGameTest.cryptStatuesStandInEveryWing` ("PAUPER: the statues split the crypt floor into 2 walkable areas", with `-PwithMobs`, in builders' worktrees; passed 3 of 3 alone on 2026-11-30 with shared isolation).
 - Reworked Mobs, each once in eight `*camp*` milestone batches on 2026-12-01 (passed alone 3 of 3): `CampPatrolsGameTest.patrolBesideALakeStaysDry` ("the leader is still there: DISCARDED"), core `soulCampfireSetsSoulBurning` ("not soul-burning yet" at its 60-tick limit, twice), `CampsGameTest.everyCampBlockIsSupported` ("camps are dark, but these give off light: brown_mushroom").
+- Reworked Mobs: `CairnTradeGameTest.aWardEndsTheStare` (once in a full milestone run, passed alone). 2026-12-03.
 - Reworked Mobs: `CampsGameTest.stablesHoldTetheredMounts` (tether post check, 1 in 4) and `CampsGameTest.zombieCanClimbOutOfTheRoom` (1 fault in 138 walks, 1 in 15 runs: a leader-sized husk-camp path ending at the first step). 2026-11-29.
 
 - **What the 2026-11-30 investigation ruled out and found** (full Reworked Mobs milestone suite, 6 runs per setup):

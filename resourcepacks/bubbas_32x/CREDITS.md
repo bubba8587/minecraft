@@ -53,12 +53,6 @@ What changed: the golems are drawn at 32x by our scripts; only surface grain and
 
 What changed: each creeper pixel takes the closest colour (OKLch lightness match) from the block texture; the pixels and shading are Faithful 32x's creeper's.
 
-### Bubba's Reworked Mobs: Soulguard effect icon
-
-| Our texture (`assets/bubbas_reworked_mobs/textures/`) | Derived from (Faithful 32x, `assets/minecraft/textures/`) |
-|---|---|
-| `mob_effect/soulguard.png` | `mob_effect/fire_resistance.png` (flame only at its own pixel size, soul colours; our padlock) |
-
 ### Bubba's Reworked Mobs: soul blaze items and the Soulfire Blaze
 
 | Our texture (`assets/bubbas_reworked_mobs/textures/`) | Derived from (Faithful 32x, `assets/minecraft/textures/`) |

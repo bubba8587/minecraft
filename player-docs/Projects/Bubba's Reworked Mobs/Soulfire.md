@@ -56,7 +56,7 @@
 
 *Main article: [[Soulguard]]*
 
-- [[Soulguard]] (a potion effect, a treasure enchantment or, with [[Bubba's Infused Gems]], a gem) gives full protection from Soulfire.
+- [[Soulguard]], a treasure armor enchantment, gives full protection from Soulfire.
 - The [[Wither Captain#Captain's Helm|Captain's Helm]] carries it.
 
 ## See also

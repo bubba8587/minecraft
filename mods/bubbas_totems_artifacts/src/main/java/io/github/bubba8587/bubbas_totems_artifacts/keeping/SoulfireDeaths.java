@@ -1,7 +1,6 @@
 // dte:C6,C1,B17
 package io.github.bubba8587.bubbas_totems_artifacts.keeping;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -19,8 +18,8 @@ import org.jspecify.annotations.Nullable;
 public final class SoulfireDeaths {
 	private static final String MOBS = "bubbas_reworked_mobs";
 	public static final TagKey<DamageType> BYPASSES_TOTEMS = TagKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(MOBS, "bypasses_totems"));
-	private static final Identifier SOULGUARD = Identifier.fromNamespaceAndPath(MOBS, "soulguard");
-	private static final ResourceKey<Enchantment> SOULGUARD_ENCHANTMENT = ResourceKey.create(Registries.ENCHANTMENT, SOULGUARD);
+	private static final ResourceKey<Enchantment> SOULGUARD_ENCHANTMENT = ResourceKey.create(Registries.ENCHANTMENT,
+			Identifier.fromNamespaceAndPath(MOBS, "soulguard"));
 
 	private SoulfireDeaths() {
 	}
@@ -31,8 +30,7 @@ public final class SoulfireDeaths {
 	}
 
 	static boolean hasSoulguard(LivingEntity entity) {
-		boolean effect = BuiltInRegistries.MOB_EFFECT.get(SOULGUARD).map(entity::hasEffect).orElse(false);
-		return effect || entity.registryAccess().lookup(Registries.ENCHANTMENT).flatMap(r -> r.get(SOULGUARD_ENCHANTMENT))
+		return entity.registryAccess().lookup(Registries.ENCHANTMENT).flatMap(r -> r.get(SOULGUARD_ENCHANTMENT))
 				.map(h -> EnchantmentHelper.getEnchantmentLevel(h, entity) > 0).orElse(false);
 	}
 }

@@ -19,7 +19,11 @@ Each with the default that stands until the owner says otherwise.
 ### Bubba's Reworked Mobs
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
+- **Failing milestone test:** `EndermanTotemsGameTest.bigPulseCoversItsAreaWithinBudget` ("pulse still running on tick 3002"); fails on f801a268 too, so it predates the soulfire work.
 - **Ancient Fabricators:** a test world station; check whether the ~45 "DUMMY block entity" warnings after `/ancient_fabricator place` also happen for a naturally generated one (load one in a fresh world and grep the log).
+
+### Bubba's Infused Gems
+- **Failing milestone test:** `BalanceReviewGameTest.weakHeroGemHasNoEmeraldFloor` ("price cut -1 on 3 emerald, expected 0"); fails on HEAD before the Soulguard gem removal.
 
 ### Bubba's Reworked Beacons
 - Player docs: a gem-in-beacon screen screenshot (client test) once the beacon screen is final.
@@ -38,7 +42,6 @@ Each with the default that stands until the owner says otherwise.
 
 - **Slime merging** (decent idea, not now): slimes that bump into each other merge.
 - **Not now (2026-11-24):** World Tweaks environment ideas (rain puddles, mudslides, sandstorms, mountain wind, avalanches); calming sleepers with a "lull" game event tag; the Grave Talisman as a rare find on sleepers; mob spawner tweaks.
-- **Soulguard gem: keep or drop** ("leave it for now", 2026-11-25): no levels, so a perfect set adds nothing over one Soulguard enchantment. Options talked through: drop it, or scale it like Fire Resistance. Healing in Soulfire ruled out (`specs/effect-gems/README.md`).
 - **An inventory screen for gems** (2026-11-25; `/gems` covers it for now): beside the 4 armor slots, 12 rows (3 per piece, one per socket) with blank outlines for empty sockets, plus a recessed summary panel of the combined effects.
 - **Silence on a weapon** ("quiet kills", deafening players) and **Breeze on a weapon** (revisit after playtesting): `docs/research/effect-gems-strength-proposal.md` Q20/Q21.
 - **Totem of Seeking in a beacon:** a new, unique beacon mechanic is welcome when one comes up.

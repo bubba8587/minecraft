@@ -32,7 +32,7 @@ Builds the C4 effectGems direction: gems, each embodying a permanent effect, set
 - [Items, data, tooltips, color, textures](items-and-data.md): numbers from one place, the two items and their components, how they look.
 - [Stations](stations.md): brewing, enchanting (costs, gates, odds, preview), rarity-weighted rolls, inversion, smithing, grindstone and breaking.
 - [Worn effects and caps](worn-effects.md): per-effect worn caps, totals and hooks per effect, Absorption, screen effects, gem vs vanilla effect, vanilla looks, perfect Invisibility hiding armor.
-- [Gems beyond potions](beyond-potions.md): Wind Burst, Weaving, Oozing, Silence, Ender, Breeze; the Soulguard gem.
+- [Gems beyond potions](beyond-potions.md): Wind Burst, Weaving, Oozing, Silence, Ender, Breeze.
 - [Weapons and hits](weapons.md): the hit hook, arrows, and one dial per effect for what strength does on a hit.
 - [Loot](loot.md): the one loot table, mob gear, perfect loot, data files and code.
 - [The /gems command](command.md): `/gems` and `/gems kit`.
