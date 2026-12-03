@@ -803,13 +803,17 @@ def undying_model(hi=False):
 	P, F = "#plinth", "#figure"
 	head_side = face([8, 0, 16, 6], F)
 	band = face([0, 14, 8, 16], F)
+	wing_face = face([0, 14, 5, 16], F)
+	wing_edge = face([14, 9, 16, 11], F)
+	wing_box = {"north": wing_face, "south": wing_face, "up": wing_face, "down": wing_face,
+		"east": wing_edge, "west": wing_edge}
 	el = _plinth_elements(P, hi=hi) + [
 		# Robe.
 		box([5, 4, 6], [11, 9, 10], {"north": face([8, 6, 14, 11], F), "south": face([8, 11, 14, 16], F),
 			"east": face([8, 11, 12, 16], F), "west": face([8, 11, 12, 16], F)}),
-		# Crossed arms, a band across the chest standing out at the sides.
-		box([4, 6, 5], [12, 8, 7], {"north": band, "south": band, "up": band, "down": band,
-			"east": face([14, 9, 16, 11], F), "west": face([14, 9, 16, 11], F)}),
+		# Crossed Villager/Illager arms folded across the front of the chest.
+		box([4.5, 6, 4.9], [11.5, 8, 6.8], {"north": band, "south": band, "up": band, "down": band,
+			"east": wing_edge, "west": wing_edge}),
 		# Head.
 		box([4, 9, 4], [12, 15, 12], {"north": face([0, 0, 8, 6], F), "south": head_side, "east": head_side, "west": head_side,
 			"up": face([0, 6, 8, 14], F), "down": face([0, 6, 8, 14], F)}),
@@ -817,14 +821,29 @@ def undying_model(hi=False):
 		box([7, 9, 3], [9, 12, 4], {"north": face([14, 6, 16, 9], F), "east": face([14, 6, 15, 9], F), "west": face([14, 6, 15, 9], F),
 			"up": face([14, 6, 16, 7], F), "down": face([14, 8, 16, 9], F)}),
 	]
+	# Outstretched golden Vex-style wings sweeping back from the upper shoulder blades.
+	for wx0, wx1, lx0, lx1, piv, ang in (
+		(1.4, 6.2, 2.6, 6.2, [6.2, 8.2, 10.0], 22.5),
+		(9.8, 14.6, 9.8, 13.4, [9.8, 8.2, 10.0], -22.5),
+	):
+		rot = {"origin": piv, "axis": "y", "angle": ang}
+		el.append(box([wx0, 7.6, 9.6], [wx1, 9.6, 10.5], wing_box, rotation=rot))
+		el.append(box([lx0, 6.1, 9.7], [lx1, 7.7, 10.4], wing_box, rotation=rot))
+		if hi:
+			# Sculpted 32x golden wing details: raised leading pinion ridge, extended outer wingtip, and lower feather tier.
+			tx0, tx1 = (0.7, 1.6) if ang > 0 else (14.4, 15.3)
+			bx0, bx1 = (3.8, 6.2) if ang > 0 else (9.8, 12.2)
+			el.append(box([wx0 + 0.2, 9.5, 9.5], [wx1, 10.15, 10.6], wing_box, rotation=rot))
+			el.append(box([tx0, 8.2, 9.65], [tx1, 9.9, 10.45], wing_box, rotation=rot))
+			el.append(box([bx0, 5.1, 9.75], [bx1, 6.2, 10.35], wing_box, rotation=rot))
 	if hi:
 		# Sculpted 32x relief: projecting golden unibrow ridge, 3D emerald eyes, sleeve cuffs & waist emerald clasp.
 		brow = {d: face([0, 1, 8, 2], F) for d in ("north", "east", "west", "up", "down")}
 		el.append(box([4.4, 13.0, 3.6], [11.6, 14.0, 4.15], brow))
 		for ex0, ex1, u0 in ((5.0, 6.8, 1), (9.2, 11.0, 5)):
 			el.append(box([ex0, 11.1, 3.75], [ex1, 12.9, 4.05], {d: face([u0, 2, u0 + 2, 4], F) for d in ("north", "east", "west", "up", "down")}))
-		for cx0, cx1 in ((3.75, 4.35), (11.65, 12.25)):
-			el.append(box([cx0, 5.85, 4.85], [cx1, 8.15, 7.15], {d: face([14, 9, 16, 11], F) for d in ("north", "south", "east", "west", "up", "down")}))
+		for cx0, cx1 in ((4.25, 4.85), (11.15, 11.75)):
+			el.append(box([cx0, 5.85, 4.8], [cx1, 8.15, 6.95], {d: wing_edge for d in ("north", "south", "east", "west", "up", "down")}))
 		el.append(box([4.8, 4.0, 5.8], [11.2, 4.9, 10.2], {d: face([8, 10, 14, 11], F) for d in ("north", "south", "east", "west", "up", "down")}))
 		el.append(box([7.0, 4.1, 5.5], [9.0, 4.9, 5.85], {d: face([10, 10, 12, 11], F) for d in ("north", "east", "west", "up", "down")}))
 	return {
