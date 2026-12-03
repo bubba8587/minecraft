@@ -21,5 +21,9 @@
 	"message.bubbas_world_tweaks.scuttler.golem_gone": "That Scuttler is gone. Route setup canceled",
 	"entity.bubbas_world_tweaks.stoker_golem": "Stoker Golem",
 	"item.bubbas_world_tweaks.stoker_golem_spawn_egg": "Stoker Golem Spawn Egg",
-	"structure.bubbas_world_tweaks.deepsea_fortress": "Deep-Sea Fortress"
+	"structure.bubbas_world_tweaks.deepsea_fortress": "Deep-Sea Fortress",
+	"block.bubbas_world_tweaks.soulfire_lava": "Soulfire Lava",
+	"block.bubbas_world_tweaks.soulfire_lava_cauldron": "Soulfire Lava Cauldron",
+	"item.bubbas_world_tweaks.soulfire_lava_bucket": "Soulfire Lava Bucket",
+	"entity.bubbas_world_tweaks.soul_bubble": "Soulfire Bubble"
 }

@@ -34,12 +34,18 @@ side: client and server
 - From time to time a bubbling spot erupts as a lava geyser, throwing up black smoke.
 - Lava geysers and sulfur geysers lift players and speed them up, so circling one climbs.
 
+## Soulfire Lava
+
+*Main article: [[Soulfire Lava]]*
+
+- Small glowing cyan pools in Soul Sand Valleys; evaporates outside the Nether except inside cauldrons.
+- Smelts 200 items per bucket, renews by dripping into already-full lava cauldrons, emits rideable glowing bubbles over soul sand, and mixes with regular lava into Crying Obsidian, Obsidian, or Magma Blocks.
+
 ## Stone generators
 
 *Main article: [[Stone Generators]]*
 
 - A cobblestone generator over bedrock makes cobbled deepslate, and one built in the End makes end stone.
-- Water meeting a lava source over soul sand makes crying obsidian.
 - Lava touching blue ice makes blackstone over a magma block and netherrack over anything but soul soil, which still makes basalt.
 
 ## Parasitic

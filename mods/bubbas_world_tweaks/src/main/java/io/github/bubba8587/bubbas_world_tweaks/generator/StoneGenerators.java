@@ -30,9 +30,6 @@ public final class StoneGenerators {
 			return floor.is(Blocks.BEDROCK) ? Blocks.DEEPSLATE.defaultBlockState()
 					: inEnd ? Blocks.END_STONE.defaultBlockState() : vanilla;
 		}
-		if (made == Blocks.OBSIDIAN) {
-			return floor.is(Blocks.SOUL_SAND) ? Blocks.CRYING_OBSIDIAN.defaultBlockState() : vanilla;
-		}
 		if (made == Blocks.BASALT) {
 			return floor.is(Blocks.SOUL_SOIL) ? vanilla
 					: floor.is(Blocks.MAGMA_BLOCK) ? Blocks.BLACKSTONE.defaultBlockState()

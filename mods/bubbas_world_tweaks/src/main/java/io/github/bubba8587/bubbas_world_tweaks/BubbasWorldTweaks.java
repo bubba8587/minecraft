@@ -10,6 +10,7 @@ import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolems;
 import io.github.bubba8587.bubbas_world_tweaks.lava.LavaGeysers;
 import io.github.bubba8587.bubbas_world_tweaks.lava.ModParticles;
 import io.github.bubba8587.bubbas_world_tweaks.parasitic.Parasitic;
+import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -30,6 +31,7 @@ public class BubbasWorldTweaks implements ModInitializer {
 	public void onInitialize() {
 		ModParticles.initialize();
 		LavaGeysers.initialize();
+		SoulfireLava.initialize();
 		Parasitic.initialize();
 		DeepseaFortresses.initialize();
 		AmethystGolems.initialize();

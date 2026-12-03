@@ -33,7 +33,7 @@ public class StoneGeneratorGameTest {
 	@GameTest public void stoneFloorStillMakesCobblestone(GameTestHelper helper) { makes(helper, Blocks.STONE, Blocks.WATER, false, Blocks.COBBLESTONE); }
 	@GameTest public void stoneFloorStillMakesObsidian(GameTestHelper helper) { makes(helper, Blocks.STONE, Blocks.WATER, true, Blocks.OBSIDIAN); }
 	@GameTest public void bedrockSourceStillMakesObsidian(GameTestHelper helper) { makes(helper, Blocks.BEDROCK, Blocks.WATER, true, Blocks.OBSIDIAN); }
-	@GameTest public void soulSandMakesCryingObsidian(GameTestHelper helper) { makes(helper, Blocks.SOUL_SAND, Blocks.WATER, true, Blocks.CRYING_OBSIDIAN); }
+	@GameTest public void soulSandSourceMakesObsidian(GameTestHelper helper) { makes(helper, Blocks.SOUL_SAND, Blocks.WATER, true, Blocks.OBSIDIAN); }
 	@GameTest public void soulSandFlowingStillMakesCobblestone(GameTestHelper helper) { makes(helper, Blocks.SOUL_SAND, Blocks.WATER, false, Blocks.COBBLESTONE); }
 
 	/** Lava flowing down into water over bedrock makes deepslate. */

@@ -1,0 +1,50 @@
+# Soulfire Lava
+
+*Part of [[Bubba's World Tweaks]].*
+
+> [!infobox] Soulfire Lava
+> | | |
+> |---|---|
+> | **Type** | Fluid & world feature |
+> | **Where** | Soul Sand Valleys (Nether) |
+> | **Light level** | 10 |
+> | **Fuel** | 40,000 ticks (200 items) |
+
+**Soulfire Lava** is a cyan-glowing Nether lava found in small pools across **Soul Sand Valleys**.
+
+## Dimension rule and cauldrons
+
+- **Nether-only:** pouring a **Soulfire Lava Bucket** in the Overworld or the End evaporates it into cyan soul wisps and leaves an empty bucket (the mirror image of water in the Nether).
+- **Cauldrons anywhere:** you can pour a Soulfire Lava Bucket into a cauldron in any dimension to create a **Soulfire Lava Cauldron** (light level 10, comparator signal 3) and scoop it back out with an empty bucket.
+
+## Burning, arrows, and mobs
+
+- Burns dropped items (except fireproof / Netherite items) and spreads fire around it like lava (blue soul fire on soul sand or soul soil).
+- Repels **Piglins** and **Hoglins**.
+- With [[Bubba's Reworked Mobs]] installed:
+  - Burns entities with **Soulfire** (extra damage against the living; Fire Resistance blocks the fire half, **Soulguard** blocks the soul half, both make it safe to swim in).
+  - **Arrows** flying through Soulfire Lava or Soul Fire catch blue Soulfire and inflict Soulfire burning on hit.
+  - **Blazes** touching Soulfire Lava transform into **Soulfire Blazes**.
+
+## Furnace fuel
+
+- A **Soulfire Lava Bucket** smelts **200 items** (`40,000` ticks — twice a regular Lava Bucket) and leaves an empty bucket behind. Works in furnaces, smokers, blast furnaces, and with [[Stoker Golem]]s.
+
+## Renewal with Pointed Dripstone
+
+- Hang **Pointed Dripstone** under a Soulfire Lava source and place an **already-full Lava Cauldron** underneath it.
+- Over time (about twice as fast as vanilla lava dripstone), drips convert the full Lava Cauldron into a **Soulfire Lava Cauldron**. Empty cauldrons are never filled by it.
+
+## Rising Soul Bubbles
+
+- Whenever **Soul Sand** sits under Soulfire Lava (up to 4 blocks deep, with open air above), the surface emits a steady stream of large, glowing cyan bubbles.
+- Bubbles slowly float upward (up to 24 blocks or until they hit a ceiling), lighting the shaft as they rise before popping.
+- You can stand on a rising bubble to ride it upward like a Nether elevator. Standing on one deals soul contact heat, so **Soulguard** lets you ride safely.
+
+## Mixing with regular lava
+
+| Mix | Result |
+|---|---|
+| Regular lava meets a **Soulfire Lava source** | **Crying Obsidian** (consumes the Soulfire Lava source) |
+| Soulfire Lava meets a **regular Lava source** | **Obsidian** (consumes the regular Lava source) |
+| **Flowing** Soulfire Lava + **flowing** regular lava | **Magma Block** |

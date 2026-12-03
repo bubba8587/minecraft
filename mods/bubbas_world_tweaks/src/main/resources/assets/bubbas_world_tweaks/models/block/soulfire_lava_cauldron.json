@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_cauldron_full",
+  "textures": {
+    "content": "bubbas_world_tweaks:block/soulfire_lava_still"
+  }
+}

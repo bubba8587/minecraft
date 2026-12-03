@@ -15,7 +15,10 @@
 		"StructureStartDeepseaMixin",
 		"LavaFluidGeneratorMixin",
 		"LiquidBlockGeneratorMixin",
-		"PoiManagerJukeboxMixin"
+		"PoiManagerJukeboxMixin",
+		"CauldronDispatcherAccessor",
+		"PointedDripstoneSoulLavaMixin",
+		"LavaCauldronSoulDripMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

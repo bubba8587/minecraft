@@ -15,13 +15,12 @@ The floor is the block under the spot where the new block forms.
 | flowing lava + water | cobblestone | in the End | end stone |
 | lava flowing down into water | stone | bedrock floor | deepslate |
 | lava flowing down into water | stone | in the End | end stone |
-| water + a lava source | obsidian | soul sand floor | crying obsidian |
 | lava + blue ice | basalt (soul soil floor only) | soul soil floor | basalt (vanilla) |
 | lava + blue ice | nothing | magma block floor | blackstone |
 | lava + blue ice | nothing | any other floor | netherrack |
 
 - Bedrock wins over the End (bedrock in the End is only in the exit portal and gateways).
-- Each floor block keeps one job: soul soil is basalt, soul sand crying obsidian, magma blackstone (owner picked soul sand for crying obsidian, 2026-11-30).
+- Crying Obsidian generation moved to [Soulfire Lava](soulfire-lava.md): regular lava meeting a Soulfire Lava source forms Crying Obsidian, Soulfire Lava meeting a regular lava source forms Obsidian, and flowing + flowing forms Magma Block.
 - Blue ice reacts like vanilla's basalt rule, with a lava source or flowing lava. A build where lava touches blue ice now makes netherrack.
 - Lava + water never works in the Nether (water evaporates); the blue-ice generators work in every dimension.
 

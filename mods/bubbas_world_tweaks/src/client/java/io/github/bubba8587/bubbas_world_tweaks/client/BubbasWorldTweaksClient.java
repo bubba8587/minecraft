@@ -1,15 +1,21 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.client;
 
+import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import io.github.bubba8587.bubbas_world_tweaks.client.golem.AmethystGolemRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.client.golem.scuttler.ScuttlerGolemRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.client.golem.stoker.StokerGolemRenderer;
+import io.github.bubba8587.bubbas_world_tweaks.client.soullava.SoulBubbleRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.lava.LavaGeysers;
 import io.github.bubba8587.bubbas_world_tweaks.lava.ModParticles;
+import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.resources.model.sprite.Material;
 
 public class BubbasWorldTweaksClient implements ClientModInitializer {
 	@Override
@@ -17,6 +23,11 @@ public class BubbasWorldTweaksClient implements ClientModInitializer {
 		ParticleProviderRegistry.getInstance().register(ModParticles.LAVA_BUBBLE, LavaBubbleParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.LAVA_GEYSER_PLUME, LavaGeyserPlumeParticle.Provider::new);
 		EntityRenderers.register(LavaGeysers.LAVA_GEYSER, NoopRenderer::new);
+		FluidRenderingRegistry.register(SoulfireLava.STILL, SoulfireLava.FLOWING, new FluidModel.Unbaked(
+				new Material(BubbasWorldTweaks.id("block/soulfire_lava_still")),
+				new Material(BubbasWorldTweaks.id("block/soulfire_lava_flow")),
+				null, null));
+		SoulBubbleRenderer.initialize();
 		AmethystGolemRenderer.initialize();
 		ScuttlerGolemRenderer.initialize();
 		StokerGolemRenderer.initialize();

@@ -53,4 +53,10 @@ public class BubbasWorldTweaksCoreGameTest {
 	public void stokerSmeltsIronChestToChest(GameTestHelper helper) {
 		StokerGolemGameTest.smeltsIronChestToChest(helper);
 	}
+
+	/** Soulfire Lava: regular lava meeting a Soulfire Lava source forms Crying Obsidian. */
+	@GameTest
+	public void soulfireLavaMakesCryingObsidian(GameTestHelper helper) {
+		new SoulfireLavaGameTest().regularLavaMeetsSoulfireSourceMakesCryingObsidian(helper);
+	}
 }
