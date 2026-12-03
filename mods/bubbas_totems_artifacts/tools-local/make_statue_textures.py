@@ -264,50 +264,58 @@ def _eyes(grid, ch):
 	grid[EYE_ROW][4] = ch
 
 
+def _darken(grid):
+	"""Shift material shades '2'..'6' down one step (for deep dark netherite armor)."""
+	mp = {"6": "5", "5": "4", "4": "3", "3": "2", "2": "1"}
+	for v in range(16):
+		for u in range(16):
+			grid[v][u] = mp.get(grid[v][u], grid[v][u])
+
+
 def _statues(speckle=True):
 	"""name -> (palette, materials, grain, grid, topper rows (4 x 6) or None, glowing parts)."""
 	defs = {}
-	# Keeping: crying obsidian vault keeper, gold brow arch, magenta eyes, gold-bound chest with dark lock.
+	# Keeping: crying obsidian vault keeper, front-only gold brow arch, magenta eyes, gold-bound chest with dark lock.
 	g = _shade_grid(21, speckle); _eyes(g, "X")
-	_put(g, R_HEAD_FRONT, ["abccba"]); _put(g, R_HEAD_SIDE, ["abbbba"]); _put(g, R_HEAD_BACK, ["abbbba"])
-	_put(g, R_EMBLEM, ["cbc", "bab", "aaa"])
+	_put(g, R_HEAD_FRONT, ["5bccb4"])
+	_put(g, R_EMBLEM, ["ccc", "b1b", "aaa"])
 	defs["keeping"] = (TT.KEEPING_PAL, TT.KEEPING_MAT, ("stone",), g, None, [])
-	# Gathering: polished copper idol, oxidized patina brow band, raised cupped welcoming arms, hollow patina ring.
+	# Gathering: polished copper idol, front-only patina forehead mark, pure copper raised cupped arms, hollow patina ring.
 	g = _shade_grid(22, speckle); _eyes(g, "X")
-	_put(g, R_HEAD_FRONT, ["pqqeep"]); _put(g, R_HEAD_SIDE, ["pqqqqp"]); _put(g, R_HEAD_BACK, ["pqqqqp"])
+	_put(g, R_HEAD_FRONT, ["6qeeq4"])
 	_put(g, R_EMBLEM, ["qeq", "p1p", "qpq"])
 	defs["gathering"] = (TT.GATHERING_PAL, TT.GATHERING_MAT, ("metal",), g, None, [])
-	# Fortification: netherite bastion sentinel, flat-topped great-helm with gold brow band & glowing ember visor,
-	# broad armored pauldrons, 3D layered gold-rimmed lapis heater shield.
-	g = _shade_grid(23, speckle)
-	_put(g, R_HEAD_FRONT, ["tuuuut", "1fggf1"])
+	# Fortification: dark netherite bastion sentinel, sleek flush great-helm with gold brow & 2 glowing ember eyes in dark visor,
+	# broad armored pauldrons, wide gold-rimmed lapis heater shield.
+	g = _shade_grid(23, speckle); _darken(g)
+	_put(g, R_HEAD_FRONT, ["tuuuut", "1f11f1"])
 	_put(g, R_HEAD_SIDE, ["ttuuut"]); _put(g, R_HEAD_BACK, ["ttuuut"])
 	_put(g, R_EMBLEM, ["sSs", "SSs", "rsr"])
-	defs["fortification"] = (TT.FORT_PAL, TT.FORT_MAT, ("metal",), g, ["5544", "tuut", "4433", "5554", "5444", "4433"], ["visor"])
-	# Growth: warm amber dryad, leafy crown with asymmetric pink/gold blossom, branch arms, crisp green sprout.
-	g = _shade_grid(24, speckle); _eyes(g, "X"); _put(g, R_EMBLEM, ["4n4", "nmn", "4l4"])
+	defs["fortification"] = (TT.FORT_PAL, TT.FORT_MAT, ("metal",), g, ["3322", "tuut", "2211", "3332", "3222", "2211"], ["eyes"])
+	# Growth: warm amber dryad, domed leafy canopy with nestled pink/gold blossom, horizontal branch arms, Y-shaped 2-leaf sprout.
+	g = _shade_grid(24, speckle); _eyes(g, "X"); _put(g, R_EMBLEM, ["n4n", "mLm", "4l4"])
 	defs["growth"] = (TT.GROWTH_PAL, TT.GROWTH_MAT, ("resin", "leaf"), g, ["mnmn", "lmml", "kkyl", "mnmm", "nmnm", "mmnm"], [])
-	# Seeking: hooded lapis navigator, gold brow arch, recessed dark face with glowing gold eyes, 3D gold-bezeled compass dial.
+	# Seeking: hooded lapis navigator, flush gold brow arch, recessed dark face with glowing gold eyes, wide gold-bezeled compass.
 	g = _shade_grid(25, speckle)
 	_put(g, R_HEAD_FRONT, ["abccba", "0c00c0", "000000", "000000"])
-	_put(g, R_EMBLEM, ["yRy", "yRy", "yyy"])
+	_put(g, R_EMBLEM, ["yyR", "yRy", "wyy"])
 	defs["seeking"] = (dict(TT.SEEK_PAL, R=TT.NEEDLE_RED), dict(TT.SEEK_MAT, R="dial"), ("stone",), g,
 		["cbba", "bbaa", "cbba", "5544", "4433", "3322"], ["hood_eyes"])
 	# The Beginning: emerald monolith idol, domed mossy grass-turf crown, amethyst eyes, monolith pillar arms, grass-block emblem.
 	g = _shade_grid(26, speckle); _eyes(g, "X"); _put(g, R_EMBLEM, ["HhH", "hgh", "dDd"])
 	defs["beginning"] = (TT.BEGIN_PAL, TT.BEGIN_MAT, ("stone", "grass"), g, ["HHhH", "hghh", "hhhh", "HHHH", "HhhH", "hhgh"], ["eyes"])
-	# The End: regal amethyst End-idol, sharp 3-spire end-stone crown, obsidian Enderman face with magenta eyes, Ender Pearl.
+	# The End: regal amethyst End-idol, sharp 3-spire front end-stone tiara, obsidian Enderman face with magenta eyes, Ender Pearl.
 	g = _shade_grid(27, speckle)
 	_put(g, R_HEAD_FRONT, ["kkkkkk", "kMkkMk", "kkkkkk", "kkkkkk"])
 	_put(g, R_EMBLEM, ["tTt", "TwT", "tTt"])
 	defs["end"] = (TT.END_PAL, TT.END_MAT, ("stone",), g, ["qqqq", "pppp", "pppp", "pppp", "pqqp", "pppp"], ["eyes"])
-	# Herding: ruby shepherd ram, domed white wool fleece cap, tapered curled ram horns, cozy tucked arms, flared gold bell.
+	# Herding: ruby shepherd ram, domed white wool fleece cap, arched C-curled ram horns, cozy tucked arms, flared gold bell.
 	g = _shade_grid(28, speckle); _eyes(g, "X"); _put(g, R_EMBLEM, ["bBb", "BcB", "aba"])
 	defs["herding"] = (TT.HERD_PAL, TT.HERD_MAT, ("ruby", "wool"), g, ["WWWW", "WwWW", "WWwW", "HHHH", "hhhh", "HHHH"], [])
-	# Clear Skies: pearlescent sun-idol, golden sunburst crown, gold-crested feathered sun-wings, sun-in-sky medallion.
+	# Clear Skies: pearlescent sun-idol, radiant 3-ray golden sunburst tiara, gold-crested sun-wings, sun-in-sky medallion.
 	g = _shade_grid(29, speckle); _eyes(g, "X"); _put(g, R_EMBLEM, ["sSs", "SYS", "ksk"])
 	defs["clear_skies"] = (TT.SKY_PAL, TT.SKY_MAT, ("quartz",), g, ["YYYY", "YYYY", "yyyy", "yyyy", "yYYy", "yyyy"], [])
-	# North Wind: diamond glacial glider-idol, continuous 3-peak icicle tiara, swept-up frost-crystal glider pinions, 8-pt snowflake.
+	# North Wind: diamond glacial glider-idol, crisp 3-peak front icicle tiara, frost-crystal glider pinions, 8-pt snowflake.
 	g = _shade_grid(30, speckle); _eyes(g, "X"); _put(g, R_EMBLEM, ["bFb", "FfF", "bFb"])
 	defs["north_wind"] = (TT.NORTH_PAL, TT.NORTH_MAT, ("ice",), g, ["IIII", "IIII", "iiii", "iiii", "iIIi", "iiii"], [])
 	belts = {"keeping": "XZ", "gathering": "XZ", "fortification": "ut", "growth": "XZ", "seeking": "cb", "beginning": "XZ",
@@ -360,19 +368,19 @@ EMBLEM_32 = {
 		"rrrrrr",
 	],
 	"growth": [
-		"n4444n",
 		"nn44nn",
-		"4nmmn4",
-		"44mm44",
+		"nmLLmn",
+		"LmmmmL",
+		"4LllL4",
 		"44ll44",
-		"44ll44",
+		"44LL44",
 	],
 	"seeking": [
-		"yyRRyy",
-		"yyRRyy",
+		"yyyyRR",
+		"yyyRRy",
 		"yyRRyy",
 		"yywwyy",
-		"yyyyyy",
+		"ywwyyy",
 		"yyyyyy",
 	],
 	"beginning": [
@@ -452,22 +460,19 @@ def statue_model(name, glow, hi=False):
 			"up": tf(w, d)}, **extra)
 
 	# Per-totem arms/wings matching each held totem's silhouette and pose.
-	if name == "keeping":  # folded obsidian arms hugging the gold-bound vault chest
-		for x0, x1 in ((4, 6.5), (9.5, 12)):
-			el.append(box([x0, 5.5, 4.3], [x1, 7.5, 8.2], arm_faces("north")))
+	if name == "keeping":  # compact folded obsidian arms neatly hugging the wide gold-bound vault chest
+		for x0, x1 in ((4.2, 6.0), (10.0, 11.8)):
+			el.append(box([x0, 5.5, 4.8], [x1, 7.6, 8.5], arm_faces("north")))
 			if hi:
-				# Subtle obsidian wrist cuffs (matches dark folded arms of held icon without turning hands gold).
-				el.append(box([x0 + 0.1, 5.35, 4.05], [x1 - 0.1, 7.65, 4.3], arm_faces("north")))
-	elif name == "gathering":  # raised cupped welcoming arms
+				el.append(box([x0 + 0.1, 5.4, 4.55], [x1 - 0.1, 7.7, 4.8], arm_faces("north")))
+	elif name == "gathering":  # pure copper raised cupped welcoming arms
 		for sx0, sx1, hx0, hx1, outer in ((3.5, 5, 2.5, 4.3, "west"), (11, 12.5, 11.7, 13.5, "east")):
 			el.append(box([sx0, 6, 7], [sx1, 8, 9], arm_faces(outer)))
 			el.append(box([hx0, 7.5, 6.95], [hx1, 10.5, 9.05], arm_faces("up")))
 			if hi:
-				# Cupped palm lip + patina wrist cuff on raised hands.
-				cuff = {d: face([0, 5, 2, 6], F) for d in ("north", "south", "east", "west", "up", "down")}
-				el.append(box([hx0 - 0.15, 7.6, 6.8], [hx1 + 0.15, 8.35, 9.2], cuff))
-				el.append(box([hx0 - 0.25 if outer == "west" else hx0 + 0.1, 10.5, 6.9],
-					[hx1 - 0.1 if outer == "west" else hx1 + 0.25, 11.1, 9.1], arm_faces("up")))
+				# Sculpted pure-copper cupped palm lip (matches held icon; no patina cuffs on arms).
+				el.append(box([hx0 - 0.2 if outer == "west" else hx0 + 0.05, 10.5, 6.9],
+					[hx1 - 0.05 if outer == "west" else hx1 + 0.2, 11.1, 9.1], arm_faces("up")))
 	elif name == "fortification":  # heavy armored shoulder pauldrons & braced vertical arms
 		for px0, px1, ax0, ax1, outer in ((3.3, 5, 4, 5, "west"), (11, 12.7, 11, 12, "east")):
 			el.append(box([px0, 7.2, 6], [px1, 9.2, 10], arm_faces("up")))
@@ -477,17 +482,17 @@ def statue_model(name, glow, hi=False):
 				ox0, ox1 = (2.85, 3.3) if outer == "west" else (12.7, 13.15)
 				el.append(box([ox0, 7.5, 6.4], [ox1, 9.0, 9.6], arm_faces(outer)))
 				el.append(box([ax0 - 0.15, 4.7, 6.35], [ax1 + 0.15, 5.5, 9.65], arm_faces(outer)))
-	elif name == "growth":  # outstretched branch arms with upturned twig tips
-		for bx0, bx1, tx0, tx1, outer in ((3, 5, 2.2, 3.4, "west"), (11, 13, 12.6, 13.8, "east")):
-			el.append(box([bx0, 6.3, 7], [bx1, 7.9, 8.8], arm_faces(outer)))
-			el.append(box([tx0, 7.3, 7.15], [tx1, 8.8, 8.65], arm_faces("up")))
+	elif name == "growth":  # horizontal outstretched tapered wooden branch arms (matches held icon)
+		for bx0, bx1, tx0, tx1, outer in ((3.2, 5.0, 2.2, 3.2, "west"), (11.0, 12.8, 12.8, 13.8, "east")):
+			el.append(box([bx0, 6.2, 7.0], [bx1, 7.7, 8.8], arm_faces(outer)))
+			el.append(box([tx0, 6.45, 7.2], [tx1, 7.45, 8.6], arm_faces(outer)))
 			if hi:
-				# Small green leaf buds sprouting from the branch tips + rooted toes on plinth step.
-				leaf_b = {d: tf(2, 2) for d in ("north", "south", "east", "west", "up", "down")}
-				el.append(box([tx0 - 0.15, 8.8, 7.3], [tx1 + 0.15, 9.5, 8.5], leaf_b))
+				kx0, kx1 = (4.75, 5.0) if outer == "west" else (11.0, 11.25)
+				kf = {k: v for k, v in arm_faces(outer).items() if k != ("east" if outer == "west" else "west")}
+				el.append(box([kx0, 6.05, 6.85], [kx1, 7.85, 8.95], kf))
 		if hi:
-			for rx0, rx1 in ((4.5, 6.2), (9.8, 11.5)):
-				el.append(box([rx0, 4.05, 5.15], [rx1, 4.65, 5.8], arm_faces("north")))
+			for rx0, rx1 in ((4.6, 6.2), (9.8, 11.4)):
+				el.append(box([rx0, 4.05, 5.2], [rx1, 4.65, 5.8], arm_faces("north")))
 	elif name in ("seeking", "herding"):  # compact cloaked / cozy tucked arms at sides
 		for x0, x1, outer in ((4, 5, "west"), (11, 12, "east")):
 			el.append(box([x0, 5, 6.4], [x1, 8.2, 9.4], arm_faces(outer)))
@@ -540,47 +545,57 @@ def statue_model(name, glow, hi=False):
 		el.append(box([5, 12, 5], [11, 13.4, 11], {"north": face([0, 5, 6, 6], F), "south": face(_uv(R_HEAD_BACK), F),
 			"east": face(_uv(R_HEAD_SIDE), F), "west": face(_uv(R_HEAD_SIDE), F), "up": face(_uv(R_HEAD_TOP), F),
 			"down": face([0, 7, 6, 8], F)}))
-		el.append(box([4.7, 11.95, 4.6], [11.3, 13.05, 5.3], {**ring(1), "up": tf(4, 1), "down": tf(4, 1)}))
+		# Compact rounded lapis hood crown + sleek flush gold brow arch inside the front rim (no cap bill overhang).
+		el.append(box([5.6, 13.4, 5.6], [10.4, 14.1, 10.4], {"north": face(_uv(R_HEAD_SIDE), F), "south": face(_uv(R_HEAD_BACK), F),
+			"east": face(_uv(R_HEAD_SIDE), F), "west": face(_uv(R_HEAD_SIDE), F), "up": face(_uv(R_HEAD_TOP), F)}))
+		el.append(box([5.25, 12.0, 4.78], [10.75, 12.75, 5.0], {"north": tf(4, 1), "east": tf(1, 1), "west": tf(1, 1),
+			"up": tf(4, 1), "down": tf(4, 1)}))
 		for x0, x1, outer, inner in ((5, 6, "west", "east"), (10, 11, "east", "west")):
 			el.append(box([x0, 9, 5], [x1, 12, 11], {"north": face([0, 6, 1, 9], F), "south": face([0, 9, 1, 12], F),
 				outer: face(_uv(R_HEAD_SIDE), F), inner: face([0, 7, 4, 9], F)}))
 		el.append(box([6, 9, 6.2], [10, 12, 11], {"north": face([1, 7, 5, 9], F), "south": face([1, 9, 5, 12], F)}))
 		if hi:
-			# Sculpted lapis cowl rim flanking the dark face recess (matches held Seeking hood).
+			# Sculpted lapis cowl side strips flanking the dark face recess.
 			cowl_s = {d: face([0, 6, 1, 9], F) for d in ("north", "south", "east", "west", "up", "down")}
-			for x0, x1 in ((4.75, 5.0), (11.0, 11.25)):
-				el.append(box([x0, 9.1, 4.7], [x1, 11.95, 5.3], cowl_s))
+			for x0, x1 in ((4.8, 5.0), (11.0, 11.2)):
+				el.append(box([x0, 9.1, 4.82], [x1, 12.6, 5.4], cowl_s))
 	else:
 		el.append(box([5, 9, 5], [11, 13, 11], {"north": face(_uv(R_HEAD_FRONT), F), "south": face(_uv(R_HEAD_BACK), F),
 			"east": face(_uv(R_HEAD_SIDE), F), "west": face(_uv(R_HEAD_SIDE), F), "up": face(_uv(R_HEAD_TOP), F),
 			"down": face(_uv(R_HEAD_TOP), F)}))
 		if hi and name in ("keeping", "gathering"):
-			# Proud 3D brow molding band on the 4 sides only, leaving the carved head top clean at y=13.
-			brow_side = face([0, 5, 6, 6], F)
-			el.append(box([4.75, 12.0, 4.7], [11.25, 12.85, 11.25], {"north": brow_side, "south": brow_side,
-				"east": brow_side, "west": brow_side, "up": face(_uv(R_HEAD_TOP), F), "down": brow_side}))
+			# Front-only proud centered forehead mark/arch (obsidian/copper sides & back remain clean like held icons).
+			brow = {d: face([1, 5, 5, 6], F) for d in ("north", "east", "west", "up", "down")}
+			el.append(box([5.8, 12.0, 4.72], [10.2, 12.88, 5.0], brow))
 
 	# Chest emblem, proud of the torso.
-	depth = 4.0 if name == "keeping" else 5.0
-	edge = face([12, 7, 12 + (6 - depth), 10], F)
-	if name == "fortification":
+	edge = face([12, 7, 13, 10], F)
+	if name == "keeping":
+		# Wide gold-bound vault chest smoothly hugged by the folded obsidian arms.
+		chest_side = face([12, 7, 13.5, 10], F)
+		el.append(box([6.0, 5.4, 4.5], [10.0, 8.3, 6.0], {"north": face(_uv(R_EMBLEM), F), "east": chest_side, "west": chest_side,
+			"up": face([12, 7, 15, 8], F), "down": face([12, 9, 15, 10], F)}))
+		if hi:
+			el.append(box([7.45, 6.25, 4.2], [8.55, 7.25, 4.5], {d: face([13, 8, 14, 9], F) for d in ("north", "east", "west", "up", "down")}))
+	elif name == "fortification":
+		# Broad bold gold-rimmed lapis heater shield dominating the chest.
 		gold_trim = {d: face([12, 11, 16, 12], F) for d in ("north", "east", "west", "up", "down")}
-		el.append(box([6.2, 5.4, 5.1], [9.8, 8.6, 6.0], gold_trim))
-		el.append(box([7.2, 4.7, 5.1], [8.8, 5.4, 6.0], gold_trim))
-		el.append(box([6.8, 5.9, 4.8], [9.2, 8.1, 5.1], {"north": face(_uv(R_EMBLEM), F), "east": face([12, 7, 13, 10], F),
+		el.append(box([5.8, 5.3, 5.1], [10.2, 8.6, 6.0], gold_trim))
+		el.append(box([6.9, 4.6, 5.1], [9.1, 5.3, 6.0], gold_trim))
+		el.append(box([6.4, 5.8, 4.8], [9.6, 8.1, 5.1], {"north": face(_uv(R_EMBLEM), F), "east": face([12, 7, 13, 10], F),
 			"west": face([14, 7, 15, 10], F), "up": face([12, 7, 15, 8], F), "down": face([12, 9, 15, 10], F)}))
 		if hi:
-			# Central raised lapis shield boss.
-			el.append(box([7.55, 6.35, 4.55], [8.45, 7.65, 4.8], {d: face([13, 8, 14, 9], F) for d in ("north", "east", "west", "up", "down")}))
+			el.append(box([7.55, 6.25, 4.58], [8.45, 7.65, 4.8], {d: face([13, 8, 14, 9], F) for d in ("north", "east", "west", "up", "down")}))
 	elif name == "seeking":
+		# Prominent wide gold-bezeled white compass dial with diagonal red/grey needle.
 		gold_bezel = {d: tf(4, 1) for d in ("north", "east", "west", "up", "down")}
-		el.append(box([6.2, 5.3, 5.0], [9.8, 8.7, 6.0], gold_bezel))
-		el.append(box([6.8, 5.9, 4.75], [9.2, 8.1, 5.0], {"north": face(_uv(R_EMBLEM), F), "east": face([12, 7, 13, 10], F),
+		el.append(box([5.85, 5.2, 5.0], [10.15, 8.75, 6.0], gold_bezel))
+		el.append(box([6.45, 5.8, 4.75], [9.55, 8.15, 5.0], {"north": face(_uv(R_EMBLEM), F), "east": face([12, 7, 13, 10], F),
 			"west": face([14, 7, 15, 10], F), "up": face([12, 7, 15, 8], F), "down": face([12, 9, 15, 10], F)}))
 		if hi:
-			# Pocket compass top suspension loop + proud 3D red needle bar.
-			el.append(box([7.45, 8.7, 5.15], [8.55, 9.25, 5.85], gold_bezel))
-			el.append(box([7.75, 6.95, 4.55], [8.25, 8.0, 4.75], {d: face([13, 7, 14, 8], F) for d in ("north", "east", "west", "up", "down")}))
+			# Pocket compass top suspension loop + proud 3D central needle pivot boss.
+			el.append(box([7.4, 8.75, 5.15], [8.6, 9.25, 5.85], gold_bezel))
+			el.append(box([7.65, 6.65, 4.58], [8.35, 7.35, 4.75], {d: face([14, 7, 15, 8], F) for d in ("north", "east", "west", "up", "down")}))
 	elif name == "herding":
 		el.append(box([6.6, 6.2, 4.9], [9.4, 8.6, 6], {"north": face(_uv(R_EMBLEM), F), "east": edge, "west": edge,
 			"up": face([12, 7, 15, 8], F), "down": face([12, 9, 15, 10], F)}))
@@ -613,40 +628,38 @@ def statue_model(name, glow, hi=False):
 		el.append(box([6.35, 7.55, 4.7], [9.65, 8.55, 6.0], {"north": face([12, 7, 15, 8], F), "east": face([12, 7, 13, 8], F),
 			"west": face([14, 7, 15, 8], F), "up": face([12, 7, 15, 8], F), "down": face([12, 7, 15, 8], F)}))
 	elif hi and name == "north_wind":
-		# 3D cobalt emblem plate + proud white crystalline snowflake cross.
+		# 3D cobalt emblem plate + slim proud white crystalline snowflake cross so rich cobalt backing shines around it.
 		el.append(box([6.4, 5.4, 5.0], [9.6, 8.6, 6.0], {"north": face(_uv(R_EMBLEM), F), "east": edge, "west": edge,
 			"up": face([12, 7, 15, 8], F), "down": face([12, 9, 15, 10], F)}))
 		snow = {d: face([13, 8, 14, 9], F) for d in ("north", "east", "west", "up", "down")}
-		el.append(box([7.65, 5.65, 4.7], [8.35, 8.35, 5.0], snow))
-		el.append(box([6.65, 6.65, 4.72], [7.65, 7.35, 5.0], snow))
-		el.append(box([8.35, 6.65, 4.72], [9.35, 7.35, 5.0], snow))
+		el.append(box([7.79, 5.75, 4.72], [8.21, 8.25, 5.0], snow))
+		el.append(box([6.75, 6.79, 4.74], [7.79, 7.21, 5.0], snow))
+		el.append(box([8.21, 6.79, 4.74], [9.25, 7.21, 5.0], snow))
 	else:
-		el.append(box([6.5, 5.5, depth], [9.5, 8.5, 6], {"north": face(_uv(R_EMBLEM), F), "east": edge, "west": edge,
+		el.append(box([6.5, 5.5, 5.0], [9.5, 8.5, 6], {"north": face(_uv(R_EMBLEM), F), "east": edge, "west": edge,
 			"up": face([12, 7, 15, 8], F), "down": face([12, 9, 15, 10], F)}))
-		if hi and name == "keeping":
-			# 3D chest lock-plate clasp on front of the hugged vault box.
-			el.append(box([7.5, 6.45, 3.65], [8.5, 7.45, 4.0], {d: face([13, 8, 14, 9], F) for d in ("north", "east", "west", "up", "down")}))
-		elif hi and name == "end":
+		if hi and name == "end":
 			# Proud faceted inner Ender Pearl sphere.
 			el.append(box([7.1, 6.1, 4.65], [8.9, 7.9, 5.0], {d: face([13, 8, 14, 9], F) for d in ("north", "east", "west", "up", "down")}))
 
 	# Toppers matching each held totem's headwear.
-	if name == "fortification":  # flat-topped netherite great-helm crest
-		el.append(box([4.5, 12.2, 4.5], [11.5, 13.6, 11.5], {**ring(2), "up": ts, "down": ts}))
+	if name == "fortification":  # sleek flush dark netherite great-helm crown (no mushroom overhang)
+		el.append(box([4.85, 12.3, 4.85], [11.15, 13.35, 11.15], {**ring(2), "up": ts, "down": ts}))
 		if hi:
-			# Stepped central great-helm crest ridge + proud gold visor brow guard.
-			el.append(box([6.6, 13.6, 4.9], [9.4, 14.3, 11.1], {d: ts for d in (*sides, "up")}))
-			gold_b = {d: face([12, 11, 16, 12], F) for d in (*sides, "up", "down")}
-			el.append(box([4.35, 12.0, 4.3], [11.65, 12.65, 4.5], gold_b))
-	elif name == "growth":  # leafy crown + asymmetric pink & gold blossom bud on top
-		el.append(box([4.5, 13, 4.5], [11.5, 14.8, 11.5], {**ring(2), "up": ts}))
-		el.append(box([7.6, 14.8, 6.2], [10.2, 15.8, 8.8], {d: face([12, 12, 14, 13], F) for d in (*sides, "up")}))
-		el.append(box([8.4, 15.8, 7.0], [9.4, 16.3, 8.0], {d: face([14, 12, 15, 13], F) for d in (*sides, "up")}))
+			# Low central helm crest ridge + crisp flush front gold brow bar.
+			el.append(box([6.9, 13.35, 5.2], [9.1, 13.85, 10.8], {d: ts for d in (*sides, "up")}))
+			gold_b = {d: face([12, 11, 16, 12], F) for d in ("north", "east", "west", "up", "down")}
+			el.append(box([4.85, 12.05, 4.6], [11.15, 12.6, 4.85], gold_b))
+	elif name == "growth":  # domed rounded leafy canopy + nestled off-center pink & gold blossom
+		el.append(box([4.6, 12.85, 4.6], [11.4, 14.1, 11.4], {**ring(2), "up": ts}))
+		el.append(box([5.5, 14.1, 5.5], [10.5, 15.0, 10.5], {**ring(1), "up": ts}))
+		el.append(box([7.8, 15.0, 6.0], [10.2, 15.85, 8.4], {d: face([12, 12, 14, 13], F) for d in (*sides, "up")}))
+		el.append(box([8.5, 15.85, 6.7], [9.5, 16.25, 7.7], {d: face([14, 12, 15, 13], F) for d in (*sides, "up")}))
 		if hi:
-			# Overhanging leafy brow tufts flush beneath crown corners.
+			# Overhanging leafy brow fringe tufts along front & back corners.
 			tuft = {d: tf(2, 1) for d in (*sides, "down")}
-			for tx, tz in ((4.3, 4.3), (10.3, 4.3), (4.3, 10.3), (10.3, 10.3)):
-				el.append(box([tx, 12.35, tz], [tx + 1.4, 13.0, tz + 1.4], tuft))
+			for tx, tz in ((4.5, 4.5), (9.9, 4.5), (4.5, 11.0), (9.9, 11.0)):
+				el.append(box([tx, 12.35, tz], [tx + 1.6, 12.85, tz + 0.5], tuft))
 	elif name == "beginning":  # domed lush mossy grass-turf crown
 		el.append(box([4.4, 12.8, 4.4], [11.6, 14.3, 11.6], {**ring(2), "up": ts}))
 		el.append(box([5.6, 14.3, 5.6], [10.4, 15.2, 10.4], {**ring(1), "up": ts}))
@@ -655,50 +668,54 @@ def statue_model(name, glow, hi=False):
 			tuft = {d: tf(2, 1) for d in (*sides, "up", "down")}
 			for tx, tw, ty in ((4.4, 1.5, 12.25), (7.2, 1.6, 12.35), (10.1, 1.5, 12.25)):
 				el.append(box([tx, ty, 4.25], [tx + tw, 12.8, 5.0], tuft))
-	elif name == "end":  # sharp regal 3-spire end-stone crown (tall center + crisp corner spires)
-		el.append(box([5, 13, 5], [11, 14, 11], {**ring(1), "up": ts}))
-		el.append(post(7.2, 5, 1.6, 1, 14, 2.8))
-		el.append(post(7.2, 10, 1.6, 1, 14, 2.4))
-		for x, z in ((5, 5), (10, 5), (5, 10), (10, 10)):
-			el.append(post(x, z, 1, 1, 14, 1.8))
+	elif name == "end":  # sleek regal 3-spire front end-stone tiara (matches held icon; no back castle posts)
+		el.append(box([5, 13, 5], [11, 13.8, 11], {**ring(1), "up": ts}))
+		el.append(post(7.1, 5, 1.8, 1, 13.8, 2.7))
+		el.append(post(5.0, 5, 1.1, 1, 13.8, 1.8))
+		el.append(post(9.9, 5, 1.1, 1, 13.8, 1.8))
 		if hi:
-			# Tapered royal finial tips on center & front corner spires.
-			el.append(post(7.6, 5.15, 0.8, 0.7, 16.8, 0.7))
-			el.append(post(5.2, 5.15, 0.6, 0.7, 15.8, 0.6))
-			el.append(post(10.2, 5.15, 0.6, 0.7, 15.8, 0.6))
-	elif name == "herding":  # domed white wool fleece cap + tapered downward-curling ram horns
+			# Tapered royal finial tips on the 3 front spires.
+			el.append(post(7.55, 5.15, 0.9, 0.7, 16.5, 0.7))
+			el.append(post(5.2, 5.15, 0.7, 0.7, 15.6, 0.55))
+			el.append(post(10.1, 5.15, 0.7, 0.7, 15.6, 0.55))
+	elif name == "herding":  # domed white wool fleece cap + arched C-curled ivory ram horns
 		el.append(box([5, 13, 5], [11, 14, 11], {**ring(1), "up": face([12, 10, 16, 13], F)}))
 		el.append(box([5.8, 14, 5.8], [10.2, 14.8, 10.2], {**ring(1), "up": face([12, 10, 16, 13], F)}))
 		if hi:
 			el.append(box([6.6, 14.8, 6.6], [9.4, 15.35, 9.4], {**ring(1), "up": face([12, 10, 16, 13], F)}))
-		for x0, cx0, tipx in ((3.2, 2.8, 3.15), (11, 11.7, 11.85)):
-			el.append(box([x0, 10.5, 6], [x0 + 1.8, 13, 8.8], {"north": face([12, 13, 14, 16], F), "south": face([12, 13, 14, 16], F),
-				"east": face([12, 13, 15, 16], F), "west": face([12, 13, 15, 16], F), "up": face([12, 13, 14, 16], F),
-				"down": face([12, 13, 14, 16], F)}))
-			curl = {d: face([12, 13, 14, 14], F) for d in sides}
-			el.append(box([cx0, 9.2, 5.5], [cx0 + 1.5, 10.5, 7.2], {**curl, "up": face([12, 13, 14, 15], F), "down": face([12, 13, 14, 15], F)}))
+		horn_f = {"north": face([12, 13, 14, 16], F), "south": face([12, 13, 14, 16], F),
+			"east": face([12, 13, 15, 16], F), "west": face([12, 13, 15, 16], F),
+			"up": face([12, 13, 14, 16], F), "down": face([12, 13, 14, 16], F)}
+		curl_f = {**{d: face([12, 13, 14, 14], F) for d in sides}, "up": face([12, 13, 14, 15], F),
+			"down": face([12, 13, 14, 15], F)}
+		for r0, r1, a0, a1, l0, l1, t0, t1 in (
+			(3.5, 5.0, 2.4, 3.7, 2.7, 3.9, 3.3, 4.2),
+			(11.0, 12.5, 12.3, 13.6, 12.1, 13.3, 11.8, 12.7),
+		):
+			el.append(box([r0, 12.2, 6.2], [r1, 13.7, 8.2], horn_f))
+			el.append(box([a0, 10.7, 6.0], [a1, 12.7, 7.8], horn_f))
+			el.append(box([l0, 9.5, 5.5], [l1, 10.7, 7.0], curl_f))
 			if hi:
-				# 3rd forward-curling tapered horn tip.
-				el.append(box([tipx, 9.0, 4.65], [tipx + 1.0, 9.85, 5.65], {**curl, "up": face([12, 13, 14, 14], F), "down": face([12, 13, 14, 14], F)}))
-	elif name == "clear_skies":  # continuous golden sunburst crown
-		el.append(box([5, 13, 5], [11, 14, 11], {**ring(1), "up": ts}))
-		for x, z, w, d, h in ((7, 5, 2, 1, 3), (7, 10, 2, 1, 2), (5, 7, 1, 2, 2), (10, 7, 1, 2, 2),
-				(5, 5, 1, 1, 2), (10, 5, 1, 1, 2), (5, 10, 1, 1, 2), (10, 10, 1, 1, 2)):
-			el.append(post(x, z, w, d, 14, h))
+				el.append(box([t0, 9.3, 4.8], [t1, 10.1, 5.5], curl_f))
+	elif name == "clear_skies":  # radiant 3-ray golden sunburst tiara (matches held icon; no 8-tower castle crown)
+		el.append(box([5, 13, 5], [11, 13.8, 11], {**ring(1), "up": ts}))
+		el.append(post(7.0, 5, 2.0, 1, 13.8, 2.8))
+		el.append(post(4.7, 5, 1.3, 1, 13.8, 1.9))
+		el.append(post(10.0, 5, 1.3, 1, 13.8, 1.9))
 		if hi:
-			# Tapered sharp sun-ray tips on front rays.
-			el.append(post(7.5, 5.15, 1.0, 0.7, 17.0, 0.7))
-			el.append(post(5.2, 5.15, 0.6, 0.7, 16.0, 0.55))
-			el.append(post(10.2, 5.15, 0.6, 0.7, 16.0, 0.55))
-	elif name == "north_wind":  # continuous 3-peak glacial icicle tiara
-		el.append(box([5, 13, 5], [11, 14, 11], {**ring(1), "up": ts}))
-		for x, z, w, h in ((5, 5, 1.2, 2.4), (7.3, 5, 1.4, 3.0), (9.8, 5, 1.2, 2.4), (7.4, 9.8, 1.2, 2.2)):
-			el.append(post(x, z, w, 1, 14, h))
+			# Tapered sharp sun-ray tips on the 3 front rays.
+			el.append(post(7.5, 5.15, 1.0, 0.7, 16.6, 0.7))
+			el.append(post(4.95, 5.15, 0.75, 0.7, 15.7, 0.55))
+			el.append(post(10.3, 5.15, 0.75, 0.7, 15.7, 0.55))
+	elif name == "north_wind":  # crisp 3-peak front icicle tiara (matches held icon; no back post)
+		el.append(box([5, 13, 5], [11, 13.8, 11], {**ring(1), "up": ts}))
+		for x, w, h in ((4.9, 1.2, 2.2), (7.3, 1.4, 2.9), (9.9, 1.2, 2.2)):
+			el.append(post(x, 5, w, 1, 13.8, h))
 		if hi:
 			# Razor-sharp tapered crystalline icicle finials.
-			el.append(post(7.65, 5.2, 0.7, 0.6, 17.0, 0.7))
-			el.append(post(5.25, 5.2, 0.65, 0.6, 16.4, 0.6))
-			el.append(post(10.1, 5.2, 0.65, 0.6, 16.4, 0.6))
+			el.append(post(7.65, 5.2, 0.7, 0.6, 16.7, 0.7))
+			el.append(post(5.15, 5.2, 0.65, 0.6, 16.0, 0.6))
+			el.append(post(10.2, 5.2, 0.65, 0.6, 16.0, 0.6))
 
 	# Glowing parts.
 	if "eyes" in glow:
