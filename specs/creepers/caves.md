@@ -32,7 +32,7 @@ Vanilla 26.3 has no single "in a cave" check; it decides per purpose. Sunburn an
 - Underground skin: `deepslate` when the ground block (0.2 below its feet) is in block tag `bubbas_reworked_mobs:creeper_deepslate_ground` (deepslate, cobbled/polished deepslate and their stairs, slabs and walls, deepslate bricks and tiles (plain, cracked, stairs, slabs, walls), chiseled, infested and reinforced deepslate, the 8 deepslate ores) or below y 0; else `stone`.
 - Elsewhere the biome rule ([biome skins](biome-skins.md)) applies.
 - Code: `CreeperSkins.pick`, `CreeperSkins.undergroundSkin`, `STONE`, `DEEPSLATE`, `DEEPSLATE_GROUND`, `KEPT_UNDERGROUND`.
-- Art method: the script's `SKINS` has a `deepslate` entry (`block/deepslate.png`); the 32x uses CF32J's own `deepslate.png`. Credits in `mods/bubbas_reworked_mobs/CREDITS.md` and `resourcepacks/bubbas_32x/CREDITS.md`; `docs/art-todo.md` has a row.
+- Art method: the script's `SKINS` has a `deepslate` entry (`block/deepslate.png`); the 32x uses Faithful 32x's own `deepslate.png`. Credits in `mods/bubbas_reworked_mobs/CREDITS.md` and `resourcepacks/bubbas_32x/CREDITS.md`; `docs/art-todo.md` has a row.
 
 **Walking away:** a step away compares 5 of vanilla's random away-spots and walks to the most directly away one, kept until reached (`Travel`, 2 tries), so a flee in the open doesn't stop short near a drop or a wall and doesn't zig-zag.
 

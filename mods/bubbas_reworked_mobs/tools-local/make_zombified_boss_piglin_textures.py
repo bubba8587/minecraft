@@ -5,12 +5,12 @@ Made the way vanilla turns piglin.png into zombified_piglin.png: the skin recolo
 ramp, green rot veins over the flesh, half the face rotted down to the skull (the mob's right, as vanilla), exposed
 ribs on the chest, the tusks bone-grey, the leather faded. Input is the boss's committed skin at each size
 (make_boss_piglin_textures.py), mapped texel by texel through the same 3D box layout, so veins run across faces.
-The 32x head box and ears are Classic Faithful 32x Jappa's zombified piglin head (CREDITS.md), as the boss's 32x
-head is CF32J's piglin head; the rest of the 32x is the boss's 32x run through the same steps.
+The 32x head box and ears are Faithful 32x's zombified piglin head (CREDITS.md), as the boss's 32x head is
+Faithful 32x's piglin head; the rest of the 32x is the boss's 32x run through the same steps.
 The cape: faded crimson, tarnished gold, a ragged hem and a few moth holes (transparent; the renderer draws it cutout).
 
 Usage: python3 make_zombified_boss_piglin_textures.py
-CF32J is read from its zip (default: the owner's Modrinth profile) or CF32J=<zip or unpacked folder>; without it the
+Faithful 32x comes from tools/faithful32.py (FAITHFUL32=<zip or folder>, else fetched and cached); without it the
 committed 32x skin is kept. Needs Pillow.
 """
 import math
@@ -22,7 +22,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_boss_piglin_textures as B  # noqa: E402
 
-CF_ZOMBIFIED = "assets/minecraft/textures/entity/piglin/zombified_piglin.png"
+F32_ZOMBIFIED = "entity/piglin/zombified_piglin.png"
 
 # --- palette (vanilla zombified piglin's colours) ---------------------------------------------------------------------
 
@@ -219,13 +219,13 @@ def zombify_skin(src, r):
 	return out
 
 
-def cf_zombified_head(cf, skin):
-	"""The 32x head box and ears from CF32J's zombified piglin (same boxes as vanilla's), over our zombified 32x."""
+def f32_zombified_head(cf, skin):
+	"""The 32x head box and ears from Faithful's zombified piglin (same boxes as vanilla's), over our zombified 32x."""
 	out = skin.copy()
 	out.paste(cf.crop((0, 0, 72, 32)), (0, 0))
 	for (eu, ev) in ((39, 6), (51, 6)):
 		out.paste(cf.crop((eu * 2, ev * 2, eu * 2 + 20, ev * 2 + 18)), (eu * 2, ev * 2))
-	# our gold (the earring) over CF's ear
+	# our gold (the earring) over Faithful's ear
 	po, sp = out.load(), skin.load()
 	golds = set(B.GOLD) | set(B.fine(B.GOLD))
 	for (eu, ev) in ((39, 6), (51, 6)):
@@ -272,14 +272,14 @@ def zombify_cape(src, r):
 
 
 def main():
-	cf = B.cf32j_open(CF_ZOMBIFIED)
+	cf = B.faithful32.open_image(F32_ZOMBIFIED)
 	for r, base in ((1, B.OUT16), (2, B.OUT32)):
 		ent = base / "entity"
 		skin = zombify_skin(Image.open(ent / "boss_piglin.png").convert("RGBA"), r)
 		if r == 2:
-			skin = cf_zombified_head(cf, skin) if cf is not None else None
+			skin = f32_zombified_head(cf, skin) if cf is not None else None
 			if skin is None:
-				print("CF32J not found (set CF32J=<zip or folder>): kept the committed 32x zombified_boss_piglin.png")
+				print("Faithful 32x not found (set FAITHFUL32=<zip or folder>): kept the committed 32x zombified_boss_piglin.png")
 		if skin is not None:
 			skin.save(ent / "zombified_boss_piglin.png")
 		zombify_cape(Image.open(ent / "boss_piglin_cape.png").convert("RGBA"), r).save(ent / "zombified_boss_piglin_cape.png")

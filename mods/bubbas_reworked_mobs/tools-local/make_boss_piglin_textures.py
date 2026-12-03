@@ -4,23 +4,23 @@
 The box layout here mirrors BossPiglinModel / BossPiglinCapeLayer (src/client); `--java` prints the cube code
 for BossPiglinModel.createBodyLayer so the two stay in step. UVs are packed here, deterministically.
 The skin is painted in 3D: every texel is mapped back to its point on the model, so vest, belt, belly and
-shading line up across faces. The 16x head is painted the same way (piglin palette). The 32x head is Classic
-Faithful 32x Jappa's piglin head (CREDITS.md) fitted to our head boxes, with our gold tusk caps and earring.
+shading line up across faces. The 16x head is painted the same way (piglin palette). The 32x head is Faithful 32x's
+piglin head (CREDITS.md) fitted to our head boxes, with our gold tusk caps and earring.
 
 Usage: python3 make_boss_piglin_textures.py [--java]
-CF32J is read from its zip (default: the owner's Modrinth profile) or CF32J=<zip or unpacked folder>; without it
+Faithful 32x comes from tools/faithful32.py (FAITHFUL32=<zip or folder>, else fetched and cached); without it
 the committed 32x skin is kept. Needs Pillow.
 """
-import io
 import math
-import os
 import sys
-import zipfile
 from pathlib import Path
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "tools"))
+import faithful32  # noqa: E402
+
 MOD = "bubbas_reworked_mobs"
 RES = Path(__file__).resolve().parent.parent / "src/main/resources"
 OUT16 = RES / f"assets/{MOD}/textures"
@@ -568,22 +568,9 @@ def paint_cape(r):
 	return img
 
 
-# --- the 32x head from Classic Faithful 32x Jappa -----------------------------------------------------------------------
+# --- the 32x head from Faithful 32x ------------------------------------------------------------------------------------
 
-CF32J_ZIP = Path(os.environ.get("APPDATA", "")) / "ModrinthApp/profiles/porp/resourcepacks/CF32J-2026r21.zip"
-CF_PIGLIN = "assets/minecraft/textures/entity/piglin/piglin.png"
-
-
-def cf32j_open(member):
-	"""A CF32J texture as an image, from the zip or an unpacked folder; None when the pack isn't here."""
-	src = Path(os.environ.get("CF32J", CF32J_ZIP))
-	if src.is_dir() and (src / member).exists():
-		return Image.open(src / member).convert("RGBA")
-	if src.is_file():
-		with zipfile.ZipFile(src) as zf:
-			if member in zf.namelist():
-				return Image.open(io.BytesIO(zf.read(member))).convert("RGBA")
-	return None
+F32_PIGLIN = "entity/piglin/piglin.png"
 
 
 def recolour(img):
@@ -601,7 +588,7 @@ def recolour(img):
 
 
 def widen(img, w):
-	"""Widen a CF32J snout face (8 px: nostril, cheek, middle, cheek, nostril) to w px: a cheek column outside
+	"""Widen a Faithful snout face (8 px: nostril, cheek, middle, cheek, nostril) to w px: a cheek column outside
 	each nostril and the middle stretched."""
 	cols = [img.crop((x, 0, x + 1, img.height)) for x in range(img.width)]
 	mid = w - 8
@@ -638,8 +625,8 @@ def head_texel(x, y):
 	return False
 
 
-def cf_head(cf, painted):
-	"""Our 32x head regions from CF32J's piglin head (recoloured to our palette); our gold tusk caps and earring kept."""
+def f32_head(cf, painted):
+	"""Our 32x head regions from Faithful's piglin head (recoloured to our palette); our gold tusk caps and earring kept."""
 	cf = recolour(cf)
 	out = painted.copy()
 
@@ -650,7 +637,7 @@ def cf_head(cf, painted):
 	out.paste(crop(0, 0, 72, 32), (0, 0))
 	for (eu, ev) in ((39, 6), (51, 6)):
 		out.paste(crop(eu * 2, ev * 2, 20, 18), (eu * 2, ev * 2))
-	# snout 7x4x2 from CF's 4x4x1 snout (at 62,2): faces widened, depth doubled; the tusk tips on its front become skin
+	# snout 7x4x2 from Faithful's 4x4x1 snout (at 62,2): faces widened, depth doubled; the tusk tips on its front become skin
 	front = crop(64, 4, 8, 8)
 	fp = front.load()
 	for y in (6, 7):
@@ -662,7 +649,7 @@ def cf_head(cf, painted):
 	u, v = UV[("head", "snout")]
 	for img, at in net(u * 2, v * 2, 14, 8, 4, sn):
 		out.paste(img, at)
-	# brow 8x1x1: CF's forehead just above the eyes (hidden behind the brow), a darker underside
+	# brow 8x1x1: Faithful's forehead just above the eyes (hidden behind the brow), a darker underside
 	hf = crop(16, 16, 20, 16)
 	brow = hf.crop((2, 4, 18, 6))
 	br = {"top": hf.crop((2, 2, 18, 4)), "bottom": Image.new("RGBA", (16, 2), SKIN[3] + (255,)), "west": hf.crop((0, 4, 2, 6)),
@@ -670,7 +657,7 @@ def cf_head(cf, painted):
 	u, v = UV[("head", "brow")]
 	for img, at in net(u * 2, v * 2, 16, 2, 2, br):
 		out.paste(img, at)
-	# tusks 1x3x1 from CF's 1x2x1 tusks (at 4,0), ivory stretched to 3 tall
+	# tusks 1x3x1 from Faithful's 1x2x1 tusks (at 4,0), ivory stretched to 3 tall
 	tall = [0, 0, 1, 1, 2, 3]
 	tk = {"top": crop(6, 0, 2, 2), "bottom": crop(8, 0, 2, 2), "west": stretch_rows(crop(4, 2, 2, 4), tall),
 		"front": stretch_rows(crop(6, 2, 2, 4), tall), "east": stretch_rows(crop(8, 2, 2, 4), tall),
@@ -693,14 +680,14 @@ def main():
 	if "--java" in sys.argv:
 		print(java())
 		return
-	cf = cf32j_open(CF_PIGLIN)
+	cf = faithful32.open_image(F32_PIGLIN)
 	for r, out in ((1, OUT16), (2, OUT32)):
 		(out / "entity").mkdir(parents=True, exist_ok=True)
 		skin = paint_skin(r)
 		if r == 2:
-			skin = cf_head(cf, skin) if cf is not None else None
+			skin = f32_head(cf, skin) if cf is not None else None
 			if skin is None:
-				print("CF32J not found (set CF32J=<zip or folder>): kept the committed 32x boss_piglin.png")
+				print("Faithful 32x not found (set FAITHFUL32=<zip or folder>): kept the committed 32x boss_piglin.png")
 		if skin is not None:
 			skin.save(out / "entity/boss_piglin.png")
 		paint_cape(r).save(out / "entity/boss_piglin_cape.png")

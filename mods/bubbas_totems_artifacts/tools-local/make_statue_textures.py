@@ -3,7 +3,7 @@
 """Totem statues — icon-compiled multi-depth 3D voxel idols on a sleek 1px polished deepslate baseplate.
 
 Every solid pixel of each totem's held icon (tools/warding-textures.py, tools/totems-textures.py,
-and vanilla 16x / Classic Faithful 32x Jappa totem_of_undying.png for Undying) is assigned a sculpted
+and vanilla 16x / Faithful 32x totem_of_undying.png for Undying) is assigned a sculpted
 3D depth profile (rounded head/torso, recessed dark hoods/visors, proud multi-layer chest emblems,
 swept wings, arched curling horns, 360-degree royal crowns on End/Clear Skies/North Wind) and greedily
 meshed into disjoint axis-aligned voxel boxes with zero z-fighting by construction.
@@ -12,7 +12,7 @@ Outputs per statue:
   - 16x: 32x32 texture atlas (exact 16 px/block) + 16x compiled block model JSON
   - 32x: 64x64 texture atlas (exact 32 px/block) + 32x compiled 0.5-unit sculpted block model JSON
 
-  python3 mods/bubbas_totems_artifacts/tools-local/make_statue_textures.py [--cf32j <zip-or-png>]
+  python3 mods/bubbas_totems_artifacts/tools-local/make_statue_textures.py [--vanilla <jar-dir-or-png>] [--faithful32 <zip-dir-or-png>]
 """
 import argparse
 import importlib.util
@@ -28,11 +28,11 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import faithful32  # noqa: E402
 from pixelart import check, render, render32, rgba  # noqa: E402
 
 RES = HERE.parent / "src/main/resources"
 MOD = "bubbas_totems_artifacts"
-CF32J_ZIP = Path(os.environ.get("APPDATA", "")) / "ModrinthApp/profiles/porp/resourcepacks/CF32J-2026r21.zip"
 
 
 def _load_tool(name, path):
@@ -269,7 +269,7 @@ def _seeking_needle_draw(img, scale, dy):
 		put(reach * i / 60, TT.NEEDLE_RED)
 
 
-# --- External Vanilla 16x & Classic Faithful 32x Jappa Loader for Totem of Undying -------------------
+# --- External Vanilla 16x & Faithful 32x Loader for Totem of Undying ----------------------------------
 
 def _load_vanilla_undying(vanilla_path=None):
 	"""Load vanilla 16x assets/minecraft/textures/item/totem_of_undying.png from path or Gradle Loom cache."""
@@ -296,30 +296,18 @@ def _load_vanilla_undying(vanilla_path=None):
 	return None
 
 
-def _load_cf32j_undying(cf_path=None):
-	"""Load Classic Faithful 32x Jappa 32x assets/minecraft/textures/item/totem_of_undying.png."""
-	for cand in (cf_path, CF32J_ZIP):
-		if not cand:
-			continue
-		p = Path(cand)
-		if not p.exists():
-			continue
+def _load_faithful32_undying(f32_path=None):
+	"""Load Faithful 32x item/totem_of_undying.png: a 32x PNG, or a zip/folder of the pack, else tools/faithful32.py."""
+	if f32_path:
+		p = Path(f32_path)
 		if p.is_file() and p.suffix == ".png":
 			return Image.open(p).convert("RGBA")
-		if p.is_file() and p.suffix == ".zip":
-			with zipfile.ZipFile(p) as zf:
-				if "assets/minecraft/textures/item/totem_of_undying.png" in zf.namelist():
-					with zf.open("assets/minecraft/textures/item/totem_of_undying.png") as f:
-						return Image.open(f).convert("RGBA")
-		if p.is_dir():
-			c = p / "assets/minecraft/textures/item/totem_of_undying.png"
-			if c.is_file():
-				return Image.open(c).convert("RGBA")
-	return None
+		os.environ["FAITHFUL32"] = str(p)
+	return faithful32.open_image("item/totem_of_undying.png")
 
 
 def _rgba_to_undying_grid(img):
-	"""Classify a vanilla/CF32J totem_of_undying RGBA sprite into semantic chars + exact RGBA lookup."""
+	"""Classify a vanilla/Faithful 32x totem_of_undying RGBA sprite into semantic chars + exact RGBA lookup."""
 	W, H = img.size
 	px = img.load()
 	grid = []
@@ -613,7 +601,7 @@ def _classify_cell(name, c, y, ch):
 		return (z0, z1, "body", "body", 0, None)
 
 	if name == "undying":
-		# Compiled directly from vanilla 16x / Classic Faithful 32x Jappa totem_of_undying.png!
+		# Compiled directly from vanilla 16x / Faithful 32x totem_of_undying.png!
 		# Swept-back golden Vex-style wings (dx > 3.0) step smoothly backward in Z as dx increases.
 		if dx > 3.0:
 			if dx < 4.2:
@@ -861,7 +849,7 @@ def build_atlas(name, grid16, grid32, pal, outline_chars, tiles_cfg, back_cfg, s
 	return atlas
 
 
-# --- Fallback Undying Grids (used only when neither vanilla jar nor CF32J zip/PNG is supplied) --------
+# --- Fallback Undying Grids (used only when neither vanilla jar nor Faithful 32x is available) --------
 
 UNDYING_PAL = {"o": (133, 64, 15), "1": (160, 91, 35), "2": (197, 135, 66), "3": (209, 167, 93), "4": (234, 219, 132),
 	"5": (248, 238, 165), "6": (253, 251, 238), "g": (65, 230, 127), "h": (0, 187, 70)}
@@ -972,7 +960,7 @@ ITEMS = {"warding": "totem_of_warding", "keeping": "totem_of_keeping", "gatherin
 def main():
 	ap = argparse.ArgumentParser(description="Generate all 12 totem statues (16x & 32x).")
 	ap.add_argument("--vanilla", help="Path to vanilla Minecraft jar, extracted vanilla dir, or 16x totem_of_undying.png")
-	ap.add_argument("--cf32j", help="Path to Classic Faithful 32x Jappa zip, dir, or 32x totem_of_undying.png")
+	ap.add_argument("--faithful32", help="Faithful 32x zip, dir, or 32x totem_of_undying.png (default: tools/faithful32.py)")
 	args = ap.parse_args()
 
 	# 1. Plinth texture (16x & 32x).
@@ -983,9 +971,9 @@ def main():
 		img.save(out / "totem_statue_plinth.png")
 	print("wrote plinth (16x & 32x)")
 
-	# 2. Load vanilla 16x & Classic Faithful 32x Jappa 32x Undying sprites when available.
+	# 2. Load vanilla 16x & Faithful 32x Undying sprites when available.
 	v16_undying = _load_vanilla_undying(args.vanilla)
-	cf32_undying = _load_cf32j_undying(args.cf32j)
+	f32_undying = _load_faithful32_undying(args.faithful32)
 
 	# 3. Compile all 12 totem statues.
 	for name in ORDER:
@@ -995,11 +983,11 @@ def main():
 			if v16_undying is not None:
 				g16 = _rgba_to_undying_grid(v16_undying)
 				exact16 = v16_undying
-			if cf32_undying is not None:
-				g32 = _rgba_to_undying_grid(cf32_undying)
-				exact32 = cf32_undying
+			if f32_undying is not None:
+				g32 = _rgba_to_undying_grid(f32_undying)
+				exact32 = f32_undying
 			else:
-				# Keep committed CF32J 32x atlas if CF32J isn't present on disk.
+				# Keep the committed 32x atlas when Faithful 32x isn't available.
 				committed = RES / f"resourcepacks/{MOD}_32x/assets/{MOD}/textures/block/totem_statue_undying.png"
 				if committed.is_file():
 					im = Image.open(committed).convert("RGBA")
@@ -1012,8 +1000,8 @@ def main():
 		for s, exact, base in ((1, exact16, RES / f"assets/{MOD}"), (2, exact32, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")):
 			out = base / "textures/block"
 			out.mkdir(parents=True, exist_ok=True)
-			if name == "undying" and s == 2 and cf32_undying is None and (out / "totem_statue_undying.png").is_file():
-				print("CF32J not supplied; kept committed 32x totem_statue_undying.png")
+			if name == "undying" and s == 2 and f32_undying is None and (out / "totem_statue_undying.png").is_file():
+				print("Faithful 32x not available; kept committed 32x totem_statue_undying.png")
 			else:
 				atlas = build_atlas(name, g16, g32, pal, oc, tiles_cfg, back_cfg, s, extra_draw=extra_draw, exact_front_img=exact)
 				atlas.save(out / f"totem_statue_{name}.png")
