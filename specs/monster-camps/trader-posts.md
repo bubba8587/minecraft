@@ -86,6 +86,19 @@ A wandering trader's market square: a striped wool stall, llama pens, a hitching
 - Spacing 30 chunks, separation 10 (a candidate every 480 blocks; vanilla villages are 34 / 8). To change it, edit `worldgen/structure_set/trader_posts.json`.
 - Draw range 96 blocks from the player; village bells within 48 still win; the trader stays within 12 of the post.
 - Loot as above.
+- **Measured** (`python3 tools/report.py mobs traderPosts`):
+
+<!-- report:trader-posts -->
+Trader post density on a normal overworld (seed 20261116, 3.84 x 3.84 km round origin).
+
+| Metric | Value |
+|---|---|
+| Cells checked | 64 |
+| Candidates in post biomes | 6 |
+| Posts generated | 1 |
+| Posts per km^2 | 0.07 |
+| Acceptance in post biomes | 16.67 % |
+<!-- /report:trader-posts -->
 
 ## Milestone test objectives
 

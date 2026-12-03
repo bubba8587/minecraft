@@ -12,7 +12,29 @@ Part of the [Reworked Mobs: endermen spec](README.md).
   - chance 4 % + 31 % x growth³ (4 % at a stub, ~8 % half up, ~27 % at 90 %); 35 % once the whole design stands (E2);
   - times (1 + 0.3 per enderman of its own already there): the snowball;
   - cap 2 + 6 x growth² (2 until about a third up: endermen linger all night, so the cap is what keeps early nights to a block or two); 8 when complete.
-  - Modelled pace (`tools/cairn-pace.py`, a model of the rules): 30 End blocks take about 14 nights with a player nearby (1-2 blocks a night for the first week or so, 5-6 at the end), 45 about 22, 60 about 30. Clearing grass for the footing isn't in the model and slows the start a little more.
+  - Modelled pace (`python3 tools/report.py mobs cairnPace`, live from `EndermanTuning`; clearing grass for the footing slows the start a little more):
+
+<!-- report:cairn-pace -->
+Cairn build pace from live EndermanTuning (110 spawn checks/night, 400 Monte Carlo runs per spire size).
+
+| Spire grown | Chance / check | Cap | Builder share |
+|---|---|---|---|
+| 0 % | 4 % | 2 | 50 % |
+| 20 % | 4.25 % | 2 | 58 % |
+| 40 % | 5.98 % | 3 | 66 % |
+| 50 % | 7.87 % | 4 | 70 % |
+| 60 % | 10.7 % | 4 | 74 % |
+| 70 % | 14.63 % | 5 | 78 % |
+| 80 % | 19.87 % | 6 | 82 % |
+| 90 % | 26.6 % | 7 | 86 % |
+| 97 % | 32.29 % | 8 | 88.8 % |
+
+| Spire size | Median nights | 10-90 % nights |
+|---|---|---|
+| 30 blocks | 15 | 12-18 |
+| 45 blocks | 22 | 20-27 |
+| 60 blocks | 30 | 26-34 |
+<!-- /report:cairn-pace -->
 - **Spots:** 12-28 blocks from the centre (out of the end rods' light), within 6 blocks up or down of the site's ground, passing vanilla's rules (the biome lists endermen, spawn placement, darkness), never within 24 blocks of a player. So in practice at night.
 - **Newcomers at an unfinished site**, in order:
   1. **Builders** (50 % rising to 90 % with growth): it arrives carrying the lowest missing block that no enderman in the territory already carries (`CairnSite.nextUnclaimed`: carried blocks are matched to missing spots of the same block, bottom up, so builders split the work instead of all bringing the same block). If the block can go in now it heads for it; if not, it sets it down near the cairn ("Builders set blocks down").

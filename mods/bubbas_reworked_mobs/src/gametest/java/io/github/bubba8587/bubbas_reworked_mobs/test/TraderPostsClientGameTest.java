@@ -157,30 +157,7 @@ public class TraderPostsClientGameTest implements FabricClientGameTest {
 			}
 		}
 		System.out.println("[traderposts] natural posts: " + found.stream().map(p -> p.centre().toShortString() + " seed " + p.seed()).toList());
-		// density: every post start within 1500 of the origin
-		var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(TraderPosts.KEY);
-		var set = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).getValue(TraderPosts.SET);
-		if (set != null && set.placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement placement) {
-			int n = 0;
-			int inBiome = 0;
-			TagKey<Biome> tag = TagKey.create(Registries.BIOME, BubbasReworkedMobs.id("has_structure/trader_post"));
-			int cells = 1500 / (placement.spacing() * 16) + 1;
-			for (int gx = -cells; gx < cells; gx++) {
-				for (int gz = -cells; gz < cells; gz++) {
-					var chunk = placement.getPotentialStructureChunk(level.getSeed(), gx * placement.spacing(), gz * placement.spacing());
-					var start = level.getChunk(chunk.x(), chunk.z(), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS, true)
-							.getStartForStructure(structure);
-					if (start != null && start.isValid()) {
-						n++;
-					}
-					if (level.getUncachedNoiseBiome(chunk.getMiddleBlockX() >> 2, 72 >> 2, chunk.getMiddleBlockZ() >> 2).is(tag)) {
-						inBiome++;
-					}
-				}
-			}
-			double side = cells * 2.0 * placement.spacing() * 16 / 1000.0;
-			System.out.printf(java.util.Locale.ROOT, "[traderposts] density: %d posts (%d candidates in post biomes) in %.1f x %.1f km (%.2f per km2)%n", n, inBiome, side, side, n / (side * side));
-		}
+		// Density numbers live in MobsReports.traderPosts (python3 tools/report.py mobs traderPosts).
 		return found;
 	}
 

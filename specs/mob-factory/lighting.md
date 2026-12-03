@@ -16,24 +16,30 @@ Part of the [Reworked Mobs: Ancient Fabricators spec](README.md).
   - sculk's own faint glow.
 - **Unlit:** the deck's 6 redstone lamps, the face frame's 10 lamps, and the lamp under the Warden. No lanterns hang by the face wall.
 
-**Block light measured** (client test prints `[fabricator-light]` and `[fabricator] design blocks ...`; zombie Fabricator, seed 1000):
+**Block light measured** (`python3 tools/report.py mobs fabricatorLight`):
+
+<!-- report:fabricator-light -->
+Block light in a freshly built zombie Ancient Fabricator (40 ticks after prepare; ancient city deck target: dark, <= 7 in the outer cavern, face wall, office and tunnel).
 
 | Spot | Block light |
 |---|---|
-| pad middle | 12 |
-| deck centre | 13 |
-| beside the floor beacon | 14 |
-| deck front edge (by the entrance candles and lanterns) | 11 |
-| deck back-left / front-right | 7 / 7 |
-| under the dripper tip | 11 |
-| window ledge | 7 |
-| office | 6 |
+| pad middle | 8 |
+| deck centre | 8 |
+| deck back-left | 7 |
+| deck front-right | 6 |
+| deck front edge | 8 |
 | face wall middle | 2 |
-| cavern floor west (soul fire nearby) / east | 5 / 0 |
-| tunnel | 1 |
-| intake chamber (soul fire, catalyst) | 6 |
-| lower-city terrace (one soul lantern, one lit candle group) | 4 |
+| beside the floor beacon | 14 |
+| office | 6 |
+| window ledge | 7 |
+| under the dripper tip | 11 |
+| cavern floor west | 5 |
+| cavern floor east | 0 |
+| tunnel | 0 |
+| west terrace | 4 |
 | causeway | 2 |
+| intake chamber | 7 |
+<!-- /report:fabricator-light -->
 
 - The deck's middle and the pad are bright.
 - The face wall, the cavern floor, the tunnel and most of the roof are 0-5, so hostile mobs could spawn in the darkest spots (vanilla needs block light 0).

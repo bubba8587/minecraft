@@ -6,7 +6,18 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 **Why they exist (B21):** the map stays about as dangerous as vanilla, and clearing camps or warding is how a player makes an area safer. Patrols carry a camp's danger out across the land around it, so clearing a camp quiets its whole territory. **Rate target:** a player out at night in an unsafe area (inside an armed camp's territory, not warded) should usually meet about one patrol a night.
 
 - **Territory:** each armed camp (a banner of its kind standing, no lit fire quieting it) owns the land within `CampTuning.PATROL_TERRITORY` (**320**) blocks of its centre. Disarmed and quieted camps own none. Nether outposts and pillager outposts send no patrols (vanilla pillager patrols are unchanged).
-  - **Measured** (client part `campsurvey`, or `camps`; seed 20261116, land points every 64 blocks within 1536 of spawn, every camp armed as generated): 320 covers **96.8 %** of camp-biome land and 88.8 % of all dry land (not ocean, river or beach). 256: 89.2 / 81.7 %; 384: 99.4 / 91.8 %; 448: 99.7 / 92.4 %.
+  - **Measured** (`python3 tools/report.py mobs patrolCoverage`):
+
+<!-- report:patrol-coverage -->
+Patrol territory coverage on a normal overworld (seed 20261116, 64-block grid within 1536 of origin; 85 camps within 2048 blocks, 772 camp-biome points, 894 dry-land points).
+
+| Radius (blocks) | Camp-biome land covered | All dry land covered |
+|---|---|---|
+| 320 (current) | 97.54 % | 89.49 % |
+| 256 | 92.23 % | 84.34 % |
+| 384 | 99.35 % | 91.83 % |
+| 448 | 99.74 % | 92.39 % |
+<!-- /report:patrol-coverage -->
   - Camps a player has never been near aren't registered yet, so the spawner reads the camp structure starts of the spread-grid cells within the territory radius of the player (once per cell per session, `CampPatrols.registerAround`) and registers them, as `camp locate` reads them. A cell whose chunk already has its structure starts is read at once; otherwise the chunk is requested with `getChunkFuture`, called from a background thread (called on the main thread it waits for the chunk, `ServerChunkCache.getChunkFuture`), so it's generated on the worldgen threads and the camp registers when it arrives, so flying into new land causes no main-thread hitch; such a camp counts from the next patrol check.
 - **Spawning** (our own `camp/CampPatrols`, modelled on vanilla's `PatrolSpawner`; vanilla's only drives `PatrollingMonster`s, which our mobs aren't):
   - every `PATROL_CHECK_TICKS` (600, 30 s) each non-spectator player has a `PATROL_CHANCE` (10 %) roll;
