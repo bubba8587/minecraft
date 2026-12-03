@@ -118,6 +118,7 @@ def _tile_uv(tile_name):
 
 
 UV_SHRINK = 0.1  # vanilla ItemModelGenerator's inset for one-texel extruded edges
+TILE_INSET = 0.02  # UV inset of swatch crops, so their edges never sample the next swatch in the atlas
 
 
 def _tile_crop(tile_name, u, w, v, h):
@@ -129,7 +130,8 @@ def _tile_crop(tile_name, u, w, v, h):
 		raise SystemExit(f"{w}x{h} face is bigger than the {tile_name} tile: split it")
 	ou = min(u % tw, tw - w)
 	ov = min(v % th, th - h)
-	return [(u0 + ou) * 0.5, (v0 + ov) * 0.5, (u0 + ou + w) * 0.5, (v0 + ov + h) * 0.5]
+	e = TILE_INSET
+	return [(u0 + ou) * 0.5 + e, (v0 + ov) * 0.5 + e, (u0 + ou + w) * 0.5 - e, (v0 + ov + h) * 0.5 - e]
 
 
 def _chunks(a0, a1, size):
