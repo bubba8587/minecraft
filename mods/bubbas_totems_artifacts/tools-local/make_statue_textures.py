@@ -80,16 +80,16 @@ def box(frm, to, faces, **extra):
 
 def _baseplate(P, hi=False):
 	"""Sleek 1px polished deepslate baseplate (y=0..1) freeing 15 full vertical units for the idol."""
-	side4 = lambda uv: {d: face(uv, P) for d in ("north", "east", "south", "west")}
+	side4 = lambda uv, ew: {**{d: face(uv, P) for d in ("north", "south")}, **{d: face(ew, P) for d in ("east", "west")}}
 	if hi:
 		return [
-			box([3.25, 0.0, 4.25], [12.75, 0.5, 11.75], {**side4([0, 2, 10, 3]), "up": face([0, 3, 10, 13], P),
-				"down": face([0, 3, 10, 13], P, cullface="down")}),
-			box([3.75, 0.5, 4.75], [12.25, 1.0, 11.25], {**side4([0, 0, 10, 1]), "up": face([1, 4, 9, 12], P)}),
+			box([3.0, 0.0, 4.0], [13.0, 0.5, 12.0], {**side4([0, 2, 10, 3], [1, 2, 9, 3]), "up": face([0, 4, 10, 12], P),
+				"down": face([0, 4, 10, 12], P, cullface="down")}),
+			box([3.5, 0.5, 4.5], [12.5, 1.0, 11.5], {**side4([0.5, 0, 9.5, 1], [1.5, 0, 8.5, 1]), "up": face([0.5, 4.5, 9.5, 11.5], P)}),
 		]
 	return [
-		box([3.5, 0.0, 4.5], [12.5, 1.0, 11.5], {**side4([0, 0, 10, 2]), "up": face([1, 4, 9, 12], P),
-			"down": face([0, 3, 10, 13], P, cullface="down")}),
+		box([3.0, 0.0, 4.0], [13.0, 1.0, 12.0], {**side4([0, 0, 10, 2], [1, 0, 9, 2]), "up": face([0, 4, 10, 12], P),
+			"down": face([0, 4, 10, 12], P, cullface="down")}),
 	]
 
 
@@ -672,24 +672,19 @@ def _add_wraparound_crown(el, name, hi):
 	def spire(x0, x1, y0, y1, z0, z1):
 		el.append(box([x0, y0, z0], [x1, y1, z1], dict(cf)))
 
-	if name == "end":
-		ox0, ox1 = (4.1, 5.0) if hi else (4.0, 5.0)
-	else:
-		ox0, ox1 = (4.5, 5.3) if hi else (4.0, 5.0)
-
-	# Back center spire/ray/icicle (stepped taper matches front spire tip so 0 pixels peek into front notches!).
-	spire(7.0, 9.0, 13.0, 14.0, 9.5, 11.1)
-	spire(7.4, 8.6, 14.0, 14.8, 9.7, 10.9)
+	# Back centre spire: the front centre spire's shape, on the band's back edge (z 11..12).
 	if hi:
-		spire(7.6, 8.4, 14.8, 15.35, 9.9, 10.7)
+		spire(7.0, 9.0, 13.0, 14.5, 11.0, 12.0)
+		spire(7.5, 8.5, 14.5, 15.5, 11.0, 12.0)
+	else:
+		spire(7.0, 9.0, 13.0, 15.0, 11.0, 12.0)
 
-	# Back outer corner spires + Left & Right side mid-spires (continuous 360-degree royal crown!).
-	for lx0, lx1 in ((ox0, ox1), (16.0 - ox1, 16.0 - ox0)):
-		spire(lx0, lx1, 13.0, 14.0, 9.5, 10.6)
-		spire(lx0, lx1, 13.0, 14.0, 7.3, 8.7)
-		if hi:
-			spire(lx0 + 0.15, lx1 - 0.15, 14.0, 14.5, 9.7, 10.4)
-			spire(lx0 + 0.15, lx1 - 0.15, 14.0, 14.5, 7.6, 8.4)
+	# Back corner spires (z 11..12) and side spires (z 7..9) on the band's outer columns.
+	for lx0, lx1, tx0, tx1 in ((4.0, 5.0, 4.0, 4.5), (11.0, 12.0, 11.5, 12.0)):
+		for z0, z1 in ((11.0, 12.0), (7.0, 9.0)):
+			spire(lx0, lx1, 13.0, 14.0, z0, z1)
+			if hi:
+				spire(tx0, tx1, 14.0, 14.5, z0, z1)
 
 
 def _undying_mask(shifted, outline_chars, scale):
@@ -811,6 +806,276 @@ DEPTH_PLANS = {
 			("skirt", (14, 16), (0, 16), None),
 		],
 	},
+	"warding": {
+		"parts": {
+			"body":   (5, 11, "body", "body", 0),
+			"hood":   (5, 11, "body", "head_top", 0),
+			"face":   (6, 11, "dark", "dark", 0),
+			"eyes":   (6, 11, "bright", "bright", 15),
+			"neck":   (6, 10, "dark", "dark", 0),
+			"sleeve": (6, 10, "body", "body", 0),
+			"hem":    (6, 10, "body", "body", 0),
+			"rune":   (4, 11, "bright", "bright", 12),
+			"flame":  None,
+		},
+		"regions": [
+			("hood", (0, 7), (0, 16), None),
+			("face", (0, 7), (0, 16), "0"),
+			("eyes", (3.8, 7), (5.51, 10.5), "abcd"),
+			("neck", (7, 8), (0, 16), None),
+			("hem", (13, 16), (5, 11), None),
+			("sleeve", (8, 16), (0, 5), None),
+			("sleeve", (8, 16), (11, 16), None),
+			("rune", (8.2, 12.51), (5.51, 10.5), "abcd"),
+			("flame", (0, 3), (0, 16), "abcd"),
+		],
+	},
+	"gathering": {
+		"parts": {
+			"body": (5, 11, "body", "body", 0),
+			"head": (5, 11, "body", "head_top", 0),
+			"brow": (4, 11, "trim", "trim", 0),
+			"neck": (6, 10, "dark", "dark", 0),
+			"arm":  (6, 10, "body", "body", 0),
+			"hem":  (6, 10, "body", "body", 0),
+			"ring": (4, 11, "trim", "trim", 0),
+		},
+		"regions": [
+			("head", (0, 7), (0, 16), None),
+			("neck", (7, 8), (0, 16), None),
+			("hem", (13, 16), (0, 16), None),
+			("arm", (0, 16), (0, 5), None),
+			("arm", (0, 16), (11, 16), None),
+			("brow", (0, 3.2), (5, 11), "pqe"),
+			("ring", (8.4, 12.2), (5.51, 10.5), "pqe"),
+		],
+	},
+	"fortification": {
+		"parts": {
+			"body":   (5, 11, "body", "body", 0),
+			"helm":   (5, 11, "body", "crown_top", 0),
+			"brim":   (4, 11, "trim", "trim", 0),
+			"slot":   (6, 11, "dark", "dark", 0),
+			"visor":  (6, 11, "bright", "bright", 12),
+			"neck":   (6, 10, "dark", "dark", 0),
+			"arm":    (5, 10, "body", "body", 0),
+			"hem":    (6, 10, "body", "body", 0),
+			"rim":    (4, 11, "trim", "trim", 0),
+			"shield": (4, 11, "accent", "accent", 0),
+		},
+		"regions": [
+			("helm", (0, 7), (0, 16), None),
+			("brim", (0, 4), (0, 16), "atuv"),
+			("slot", (3.1, 5.51), (5.51, 10.5), "1"),
+			("visor", (3.1, 5.51), (0, 16), "efg"),
+			("neck", (7, 8), (0, 16), None),
+			("hem", (13, 16), (5, 11), None),
+			("arm", (8, 16), (0, 5), None),
+			("arm", (8, 16), (11, 16), None),
+			("rim", (8.2, 13.21), (5.21, 10.79), "atuv"),
+			("shield", (8.2, 13.21), (5.21, 10.79), "rsS"),
+		],
+	},
+	"growth": {
+		"parts": {
+			"body":    (5, 11, "body", "body", 0),
+			"wreath":  (4, 12, "trim", "crown_top", 0),
+			"blossom": (4, 12, "accent", "accent", 0),
+			"head":    (5, 11, "body", "head_top", 0),
+			"neck":    (6, 10, "dark", "dark", 0),
+			"branch":  (7, 9, "body", "body", 0),
+			"roots":   (6, 10, "body", "body", 0),
+			"leaf":    (4, 11, "trim", "trim", 0),
+		},
+		"regions": [
+			("wreath", (0, 4), (0, 16), None),
+			("blossom", (0, 4), (0, 16), "Kky"),
+			("head", (4, 7), (0, 16), None),
+			("neck", (7, 8), (0, 16), None),
+			("branch", (8, 11), (0, 5), None),
+			("branch", (8, 11), (11, 16), None),
+			("roots", (13, 16), (0, 16), None),
+			("leaf", (8, 12.2), (5.51, 10.5), "Llmn"),
+		],
+	},
+	"seeking": {
+		"parts": {
+			"body":  (5, 11, "body", "body", 0),
+			"hood":  (5, 11, "body", "head_top", 0),
+			"band":  (4, 11, "trim", "trim", 0),
+			"face":  (6, 11, "dark", "dark", 0),
+			"eyes":  (6, 11, "trim", "trim", 12),
+			"neck":  (6, 10, "dark", "dark", 0),
+			"arm":   (6, 10, "body", "body", 0),
+			"hem":   (6, 10, "body", "body", 0),
+			"frame": (3, 9, "trim", "trim", 0),
+			"map":   (3, 9, "accent", "accent", 0),
+		},
+		"regions": [
+			("hood", (0, 7), (0, 16), None),
+			("band", (0, 3.4), (0, 16), "abcd"),
+			("face", (0, 7), (0, 16), "0"),
+			("eyes", (3.5, 6.01), (5.51, 10.5), "bcd"),
+			("neck", (7, 8), (0, 16), None),
+			("hem", (13, 16), (4.8, 11.2), None),
+			("arm", (8, 16), (0, 4.8), None),
+			("arm", (8, 16), (11.2, 16), None),
+			("frame", (7.8, 13.81), (4.81, 11.19), "abcd"),
+			("map", (7.8, 13.81), (4.81, 11.19), "yw"),
+		],
+	},
+	"beginning": {
+		"parts": {
+			"body":  (5, 11, "body", "body", 0),
+			"cap":   (4, 12, "trim", "crown_top", 0),
+			"head":  (5, 11, "body", "head_top", 0),
+			"eyes":  (5, 11, "bright", "bright", 12),
+			"neck":  (6, 10, "dark", "dark", 0),
+			"arm":   (6, 10, "body", "body", 0),
+			"hem":   (6, 10, "body", "body", 0),
+			"grass": (4, 11, "trim", "trim", 0),
+			"dirt":  (4, 11, "accent", "accent", 0),
+		},
+		"regions": [
+			("cap", (0, 4), (0, 16), None),
+			("head", (4, 7), (0, 16), None),
+			("eyes", (4, 7), (0, 16), "XZ"),
+			("neck", (7, 8), (0, 16), None),
+			("hem", (13, 16), (5, 11), None),
+			("arm", (8, 16), (0, 5), None),
+			("arm", (8, 16), (11, 16), None),
+			("grass", (8.4, 13), (5.41, 10.59), "ghHG"),
+			("dirt", (8.4, 13), (5.41, 10.59), "dD"),
+		],
+	},
+	"end": {
+		"parts": {
+			"body":  (5, 11, "body", "body", 0),
+			"spire": (4, 5, "trim", "crown_top", 0),
+			"band":  (4, 12, "trim", "crown_top", 0),
+			"head":  (5, 11, "accent", "head_top", 0),
+			"eyes":  (5, 11, "extra", "extra", 12),
+			"neck":  (6, 10, "dark", "dark", 0),
+			"arm":   (7, 9, "body", "body", 0),
+			"hem":   (6, 10, "body", "body", 0),
+			"pearl": (4, 11, "bright", "bright", 0),
+		},
+		"regions": [
+			("spire", (0, 3), (0, 16), None),
+			("band", (3, 4), (0, 16), None),
+			("head", (4, 7), (0, 16), None),
+			("eyes", (4, 7), (0, 16), "mM"),
+			("neck", (7, 8), (0, 16), None),
+			("hem", (13, 16), (5, 11), None),
+			("arm", (8, 16), (0, 5), None),
+			("arm", (8, 16), (11, 16), None),
+			("pearl", (8.2, 12), (5.51, 10.5), "tTw"),
+		],
+	},
+	"herding": {
+		"parts": {
+			"body":      (5, 11, "body", "body", 0),
+			"wool":      (4, 12, "trim", "crown_top", 0),
+			"head":      (5, 11, "body", "body", 0),
+			"horn_root": (6, 9, "accent", "accent", 0),
+			"horn":      (5, 8, "accent", "accent", 0),
+			"horn_tip":  (4, 7, "accent", "accent", 0),
+			"neck":      (6, 10, "dark", "dark", 0),
+			"arm":       (6, 10, "body", "body", 0),
+			"hem":       (6, 10, "body", "body", 0),
+			"fleece":    (4, 11, "bright", "bright", 0),
+		},
+		"regions": [
+			("head", (0, 7), (0, 16), None),
+			("wool", (0, 3), (0, 16), None),
+			("horn_root", (0, 3.2), (0, 16), "hHK"),
+			("horn", (3.2, 5.2), (0, 16), "hHK"),
+			("horn_tip", (5.2, 7), (0, 16), "hHK"),
+			("neck", (7, 8), (0, 16), None),
+			("hem", (13, 16), (5, 11), None),
+			("arm", (8, 16), (0, 5), None),
+			("arm", (8, 16), (11, 16), None),
+			("fleece", (8, 12.2), (5.41, 10.59), "abBc"),
+		],
+	},
+	"clear_skies": {
+		"parts": {
+			"body":     (5, 11, "body", "body", 0),
+			"ray":      (4, 5, "trim", "crown_top", 0),
+			"band":     (4, 12, "trim", "crown_top", 0),
+			"head":     (5, 11, "body", "head_top", 0),
+			"neck":     (6, 10, "dark", "dark", 0),
+			"wing":     (7, 9, "body", "body", 0),
+			"wing_ray": (7, 9, "trim", "trim", 0),
+			"hem":      (6, 10, "body", "body", 0),
+			"sun_rim":  (4, 11, "trim", "trim", 0),
+			"sun":      (4, 11, "accent", "accent", 0),
+		},
+		"regions": [
+			("ray", (0, 3), (0, 16), None),
+			("band", (3, 4), (0, 16), None),
+			("head", (4, 7), (0, 16), None),
+			("neck", (7, 8), (0, 16), None),
+			("hem", (13, 16), (5, 11), None),
+			("wing", (8, 16), (0, 5), None),
+			("wing", (8, 16), (11, 16), None),
+			("wing_ray", (8, 16), (0, 5), "AyY"),
+			("wing_ray", (8, 16), (11, 16), "AyY"),
+			("sun_rim", (7.8, 12.2), (5.21, 10.79), "AyY"),
+			("sun", (7.8, 12.2), (5.21, 10.79), "ksS"),
+		],
+	},
+	"north_wind": {
+		"parts": {
+			"body":       (5, 11, "body", "body", 0),
+			"icicle":     (4, 5, "trim", "crown_top", 0),
+			"band":       (4, 12, "trim", "crown_top", 0),
+			"head":       (5, 11, "body", "head_top", 0),
+			"neck":       (6, 10, "dark", "dark", 0),
+			"hem":        (6, 10, "body", "body", 0),
+			"pinion":     (8, 10, "body", "body", 0),
+			"pinion_ice": (8, 10, "trim", "trim", 0),
+			"gust":       (4, 11, "bright", "bright", 0),
+			"gust_rim":   (4, 11, "accent", "accent", 0),
+		},
+		"regions": [
+			("icicle", (0, 3), (0, 16), None),
+			("band", (3, 4), (0, 16), None),
+			("head", (4, 7), (0, 16), None),
+			("neck", (7, 8), (0, 16), None),
+			("hem", (13, 16), (4.7, 11.3), None),
+			("pinion", (3.8, 16), (0, 4.5), None),
+			("pinion", (3.8, 16), (11.6, 16), None),
+			("pinion_ice", (3.8, 16), (0, 4.5), "iI"),
+			("pinion_ice", (3.8, 16), (11.6, 16), "iI"),
+			("gust", (7.8, 12.51), (5.21, 10.79), "fF"),
+			("gust_rim", (7.8, 12.51), (5.21, 10.79), "bm"),
+		],
+	},
+	"undying": {
+		"parts": {
+			"body":  (5, 11, "trim", "trim", 0),
+			"head":  (5, 11, "body", "head_top", 0),
+			"eyes":  (5, 11, "accent", "accent", 0),
+			"nose":  (4, 11, "body", "body", 0),
+			"robe":  (6, 10, "body", "body", 0),
+			"wing":  (7, 9, "trim", "trim", 0),
+			"wing2": (8, 10, "trim", "trim", 0),
+			"wing3": (9, 11, "trim", "trim", 0),
+		},
+		"regions": [
+			("head", (0, 8), (0, 16), None),
+			("eyes", (0, 8), (0, 16), "g"),
+			("robe", (12, 16), (0, 16), None),
+			("nose", (5, 9), (7, 9), None),
+			("wing", (0, 16), (0, 5), None),
+			("wing", (0, 16), (11, 16), None),
+			("wing2", (0, 16), (0, 3.8), None),
+			("wing2", (0, 16), (12.2, 16), None),
+			("wing3", (0, 16), (0, 2.7), None),
+			("wing3", (0, 16), (13.3, 16), None),
+		],
+	},
 }
 
 
@@ -822,10 +1087,8 @@ def _check_voxel_grid(name, model, grid):
 
 
 def _plan_key(name, r, c, ch, step):
-	"""The (z0, z1, side, top, light) of a cell from the statue's depth plan, or None without a plan."""
-	plan = DEPTH_PLANS.get(name)
-	if plan is None:
-		return None
+	"""The (z0, z1, side, top, light) of a cell from the statue's depth plan; None leaves the cell out."""
+	plan = DEPTH_PLANS[name]
 	y, x = (r + 0.5) * step, (c + 0.5) * step
 	part = "body"
 	for p, (r0, r1), (c0, c1), chars in plan["regions"]:
@@ -852,9 +1115,8 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 		for c in range(W):
 			if not mask[r][c]:
 				continue
-			planned = _plan_key(name, r, c, shifted[r][c], step)
-			if planned is not None:
-				main_keys[r][c] = planned
+			if name in DEPTH_PLANS:
+				main_keys[r][c] = _plan_key(name, r, c, shifted[r][c], step)
 				continue
 			c_center = (c + 0.5) * step
 			info = _classify_cell(name, c_center, y_center, shifted[r][c])
@@ -906,10 +1168,10 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 		fl_uv = _tile_uv("flame")
 		fl_ns = {"north": face(fl_uv, F), "south": face(fl_uv, F)}
 		fl_ew = {"east": face(fl_uv, F), "west": face(fl_uv, F)}
-		el.append(box([3.0, 12.6, 8.0], [13.0, 16.6, 8.0], fl_ns,
-			rotation={"origin": [8.0, 12.6, 8.0], "axis": "y", "angle": 45}, light_emission=15))
-		el.append(box([8.0, 12.6, 3.0], [8.0, 16.6, 13.0], fl_ew,
-			rotation={"origin": [8.0, 12.6, 8.0], "axis": "y", "angle": 45}, light_emission=15))
+		el.append(box([3.0, 13.0, 8.0], [13.0, 17.0, 8.0], fl_ns,
+			rotation={"origin": [8.0, 13.0, 8.0], "axis": "y", "angle": 45}, light_emission=15))
+		el.append(box([8.0, 13.0, 3.0], [8.0, 17.0, 13.0], fl_ew,
+			rotation={"origin": [8.0, 13.0, 8.0], "axis": "y", "angle": 45}, light_emission=15))
 	elif name in ("end", "clear_skies", "north_wind"):
 		_add_wraparound_crown(el, name, hi=hi)
 
