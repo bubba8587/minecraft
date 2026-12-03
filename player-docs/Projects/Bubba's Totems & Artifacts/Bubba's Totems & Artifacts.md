@@ -78,8 +78,8 @@ side: client and server
 ## Textures
 
 - The mod comes with vanilla-style 16x textures.
-- 32x textures, in the style of Classic Faithful 32x Jappa, come in a separate resource pack, **Bubba's Mods 32x**, which covers all of Bubba's mods (see [[Installing Resource Packs]]).
-- Put it above Classic Faithful 32x Jappa if that pack is in use.
+- 32x textures, in the style of Faithful 32x, come in a separate resource pack, **Bubba's Mods 32x**, which covers all of Bubba's mods (see [[Installing Resource Packs]]).
+- Put it above Faithful 32x if that pack is in use.
 
 ## Compatibility
 

@@ -20,7 +20,7 @@ public class Dev32xPacks implements ClientModInitializer {
 				continue;
 			}
 			ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath(id, id + "_32x"), mod,
-				Component.literal(mod.getMetadata().getName() + " 32x (Classic Faithful style)"), PackActivationType.NORMAL);
+				Component.literal(mod.getMetadata().getName() + " 32x (Faithful style)"), PackActivationType.NORMAL);
 		}
 	}
 }

@@ -25,7 +25,7 @@ Overhauls mining speed and tool progression, adds rare stone drops, the True Unb
 
 - Needs [Fabric API](https://modrinth.com/mod/fabric-api).
 - Install on both the client and server.
-- 32x textures (Classic Faithful 32x Jappa style) are available in the separate **Bubba's Mods 32x** resource pack. Credits are in `CREDITS.md`.
+- 32x textures (Faithful 32x style) are available in the separate **Bubba's Mods 32x** resource pack. Credits are in `CREDITS.md`.
 
 ## Works well with
 

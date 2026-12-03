@@ -2,22 +2,23 @@
 # dte:C8,B16
 """Lava bubble particle frames and the lava geyser's soot plume sprites, 16x and 32x.
 
-32x (Classic Faithful 32x Jappa style): the bubbles use a few flat lava shades (the shade is snapped to LEVELS32, no
-per-pixel grain), and the soot plumes are CF32J's own geyser plume sprites recoloured to soot (credited in the mod's
+32x (Faithful 32x style): the bubbles use a few flat lava shades (the shade is snapped to LEVELS32, no per-pixel
+grain), and the soot plumes are Faithful 32x's own geyser plume sprites recoloured to soot (credited in the mod's
 CREDITS.md, Faithful License, https://faithfulpack.net/license).
 
-Usage: python3 make_lava_bubble_textures.py <path to build/mcsrc/26.3/vanilla> [<path to the CF32J zip>]
+Usage: python3 make_lava_bubble_textures.py <path to build/mcsrc/26.3/vanilla>
+(Faithful 32x comes from tools/faithful32.py)
 """
-import io
 import math
-import os
 import sys
-import zipfile
 from collections import Counter
 from pathlib import Path
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[2] / "tools"))
+import faithful32  # noqa: E402
+
 MOD = HERE.parent / "src" / "main" / "resources"
 OUT16 = MOD / "assets" / "bubbas_world_tweaks" / "textures" / "particle"
 OUT32 = MOD / "resourcepacks" / "bubbas_world_tweaks_32x" / "assets" / "bubbas_world_tweaks" / "textures" / "particle"
@@ -30,7 +31,6 @@ GRAIN = 0.10
 RADII = [2.5, 3.5, 4.5, 5.5, 6.5]
 # The 32x bubbles' shade levels (ramp quantiles).
 LEVELS32 = [0.10, 0.35, 0.6, 0.8, 0.92, 0.985, 1.0]
-CF32J_ZIP = Path(os.environ.get("APPDATA", "")) / "ModrinthApp/profiles/porp/resourcepacks/CF32J-2026r21.zip"
 
 
 class Ramp:
@@ -119,7 +119,7 @@ def burst(size, ramp, i):
 	return img
 
 
-# Vanilla geyser plume shades to soot shades, darkest to lightest.
+# Vanilla and Faithful 32x geyser plume shades to soot shades, darkest to lightest.
 SOOT = {(193, 193, 193): (36, 33, 32), (195, 195, 195): (36, 33, 32), (198, 198, 198): (36, 33, 32), (210, 210, 210): (52, 48, 46),
 	(224, 224, 224): (70, 65, 62)}
 
@@ -137,7 +137,7 @@ def soot16(src):
 
 
 def soot32(src):
-	"""CF32J's geyser plume sprite with its shades recoloured to soot."""
+	"""Faithful 32x's geyser plume sprite with its shades recoloured to soot."""
 	img = src.convert("RGBA")
 	px = img.load()
 	for y in range(img.height):
@@ -145,7 +145,7 @@ def soot32(src):
 			r, g, b, a = px[x, y]
 			if a:
 				if (r, g, b) not in SOOT:
-					raise ValueError(f"unmapped CF32J plume shade {(r, g, b)}")
+					raise ValueError(f"unmapped Faithful 32x plume shade {(r, g, b)}")
 				px[x, y] = SOOT[(r, g, b)] + (a,)
 	return img
 
@@ -166,17 +166,11 @@ def main():
 				dome(size, ramp, noise, r * s, grain_amount=0.0, levels=LEVELS32).save(out / f"lava_bubble_{i}.png")
 		for i in (5, 6):
 			burst(size, ramp, i).save(out / f"lava_bubble_{i}.png")
-	cf_path = Path(sys.argv[2]) if len(sys.argv) > 2 else CF32J_ZIP
 	for i in range(1, 9):
 		plume = soot16(Image.open(vanilla / f"assets/minecraft/textures/particle/geyser_plume_0{i}.png"))
 		plume.save(OUT16 / f"lava_geyser_plume_0{i}.png")
-	if cf_path.is_file():
-		with zipfile.ZipFile(cf_path) as zf:
-			for i in range(1, 9):
-				cf = Image.open(io.BytesIO(zf.read(f"assets/minecraft/textures/particle/geyser_plume_0{i}.png")))
-				soot32(cf).save(OUT32 / f"lava_geyser_plume_0{i}.png")
-	else:
-		print("CF32J not found; kept committed 32x lava geyser plumes")
+	for i in range(1, 9):
+		soot32(faithful32.require_image(f"particle/geyser_plume_0{i}.png")).save(OUT32 / f"lava_geyser_plume_0{i}.png")
 	print("wrote", OUT16, OUT32)
 
 

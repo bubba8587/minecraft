@@ -68,7 +68,7 @@ The **Glider** is a craftable, lower-tier alternative to the elytra added by the
 
 - Looks like an elytra made from its recipe: phantom membrane wings on a bamboo frame, with diamond tips and feathered ends.
 - The textures are temporary placeholder art.
-- A 32x version, based on Classic Faithful 32x Jappa's elytra, comes in the **Bubba's Mods 32x** resource pack.
+- A 32x version, based on Faithful 32x's elytra, comes in the **Bubba's Mods 32x** resource pack.
 
 ## See also
 

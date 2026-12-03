@@ -32,7 +32,7 @@ None of these spawn naturally; build them like iron or copper golems.
 
 - Needs [Fabric API](https://modrinth.com/mod/fabric-api).
 - Install on both the client and server.
-- 32x textures (Classic Faithful 32x Jappa style) are available in the separate **Bubba's Mods 32x** resource pack.
+- 32x textures (Faithful 32x style) are available in the separate **Bubba's Mods 32x** resource pack.
 
 ## Works well with
 

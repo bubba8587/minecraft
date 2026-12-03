@@ -1,30 +1,29 @@
 #!/usr/bin/env python3
 # dte:B16
 """The Glider's textures: the item icon and the worn wings (agent-made, listed in docs/art-todo.md; derived from
-vanilla's and Classic Faithful 32x Jappa's elytra, credited in CREDITS.md). Needs Pillow.
+vanilla's and Faithful 32x's elytra, credited in CREDITS.md). Needs Pillow.
 
-  python mods/bubbas_extra_recipes/tools-local/make_glider_textures.py [vanilla_textures_dir] [cf32j_zip]
+  python mods/bubbas_extra_recipes/tools-local/make_glider_textures.py [vanilla_textures_dir]
 
-Vanilla's elytra (16x) and CF32J's elytra (32x) recoloured onto the recipe's materials: every pixel keeps its place
-and its shade, and each region of the elytra takes one material, the shade placed on that material's vanilla ramp by
-OKLab lightness.
+Vanilla's elytra (16x) and Faithful 32x's elytra (32x, from tools/faithful32.py) recoloured onto the recipe's
+materials: every pixel keeps its place and its shade, and each region of the elytra takes one material, the shade
+placed on that material's vanilla ramp by OKLab lightness.
 - Wings (64x32 sheet, ElytraModel's 10x20x2 box at 22,0): the leading side and the leading-edge column of the outer
   face are a bamboo spar ending in a diamond cap (the tip-end face too), the shoulder-end face is bamboo, the wingtip
   rows are feathers, the rest is phantom membrane.
 - Icon: the dark outline and yoke are bamboo, the dark clasp between the wings is a diamond, the bottom tips are
   feathers, the inside is phantom membrane.
-Without the CF32J zip the committed 32x textures are kept.
 """
-import io
-import os
 import sys
-import zipfile
 from pathlib import Path
 
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import faithful32  # noqa: E402
+
 RES = HERE.parent / "src/main/resources"
 TEX16 = RES / "assets/bubbas_extra_recipes/textures"
 TEX32 = RES / "resourcepacks/bubbas_extra_recipes_32x/assets/bubbas_extra_recipes/textures"
@@ -173,24 +172,10 @@ def vanilla_dir(arg):
 	sys.exit("vanilla textures not found; pass the path")
 
 
-def cf32j_zip(arg):
-	cands = [Path(arg)] if arg else []
-	if os.environ.get("APPDATA"):
-		cands.append(Path(os.environ["APPDATA"]) / "ModrinthApp/profiles/porp/resourcepacks/CF32J-2026r21.zip")
-	return next((c for c in cands if c.is_file()), None)
-
-
 def main():
-	args = sys.argv[1:] + [None, None]
-	v = vanilla_dir(args[0])
-	sets = [(TEX16, Image.open(v / "item/elytra.png"), Image.open(v / WINGS / "elytra.png"))]
-	z = cf32j_zip(args[1])
-	if z:
-		with zipfile.ZipFile(z) as zf:
-			read = lambda e: Image.open(io.BytesIO(zf.read("assets/minecraft/textures/" + e)))
-			sets.append((TEX32, read("item/elytra.png"), read(WINGS + "/elytra.png")))
-	else:
-		print("CF32J not found: kept the committed 32x textures")
+	v = vanilla_dir(sys.argv[1] if len(sys.argv) > 1 else None)
+	sets = [(TEX16, Image.open(v / "item/elytra.png"), Image.open(v / WINGS / "elytra.png")),
+		(TEX32, faithful32.require_image("item/elytra.png"), faithful32.require_image(WINGS + "/elytra.png"))]
 	for base, item, wings in sets:
 		icon, sheet = make(item, wings)
 		(base / "item").mkdir(parents=True, exist_ok=True)

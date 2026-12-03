@@ -13,14 +13,14 @@ treeless biomes, its natural ground block, by OKLch lightness matching:
   toward black; the face is left out of the range statistics;
 
 The 16x set recolours vanilla's creeper with vanilla's log/ground textures. The 32x set runs the same recolour on
-Classic Faithful 32x Jappa's own creeper with CF32J's own log/ground textures (credited in the mod's CREDITS.md and
-resourcepacks/bubbas_32x/CREDITS.md); a texture CF32J doesn't have (sulfur) falls back to vanilla's palette. Grass
-Grass (plains, meadow) is the grass block top times the biome's grass colour from vanilla's colormap, at both sizes.
+Faithful 32x's own creeper with Faithful 32x's own log/ground textures (tools/faithful32.py; credited in the mod's
+CREDITS.md and resourcepacks/bubbas_32x/CREDITS.md); a texture Faithful 32x doesn't have falls back to vanilla's
+palette. Grass (plains, meadow) is the grass block top times the biome's grass colour from vanilla's colormap, at both sizes.
 
 A new base creeper regenerates every skin: --base16 (64x32) and --base32 (128x64). The face is only left out of the
 range statistics; it is found in the head-front square (UV 8..16, 8..16) as its pixels darker than OKLab L 0.5.
 
-Usage: python3 tools/creeper-biome-textures.py [--mcsrc DIR] [--cf32j ZIP_OR_DIR] [--base16 PNG] [--base32 PNG] [--sheet OUT.png]
+Usage: python3 tools/creeper-biome-textures.py [--mcsrc DIR] [--faithful32 ZIP_OR_DIR] [--base16 PNG] [--base32 PNG] [--sheet OUT.png]
 """
 import argparse
 import math
@@ -32,9 +32,11 @@ from collections import Counter
 
 from PIL import Image, ImageDraw
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import faithful32  # noqa: E402
+
 MOD = "bubbas_reworked_mobs"
 OUT16 = f"mods/{MOD}/src/main/resources/assets/{MOD}/textures/entity/creeper/biome"
-CF32J_ZIP = os.path.join(os.environ.get("APPDATA", ""), "ModrinthApp/profiles/porp/resourcepacks/CF32J-2026r21.zip")
 OUT32 = f"mods/{MOD}/src/main/resources/resourcepacks/{MOD}_32x/assets/{MOD}/textures/entity/creeper/biome"
 
 # skin -> (source block texture, tint (temperature, downfall) for grass-coloured blocks or None)
@@ -63,7 +65,7 @@ SKINS = {
 
 FACE = (8, 8, 16, 16)  # head front in the 64x32 UV layout
 DARK16 = 0.5  # vanilla face: black 0.00, darker 0.31-0.42 (eye top corners and mouth top-left 0.42); the rest 0.58 and up
-DARK32 = 0.5  # CF32J face: black 0.00, darker 0.32-0.45 (eye and mouth rims); the rest 0.58 and up
+DARK32 = 0.5  # Faithful 32x face: black 0.00, darker 0.31-0.42 (eye and mouth rims); the rest 0.57 and up
 FACE_BLEND = 0.5  # those pixels: their matched colour, this far toward black
 BLACK = 0.05  # face pixels darker than this are black and stay black
 
@@ -118,6 +120,16 @@ def percentile(weighted, p):
 
 
 # Sources
+
+class Faithful32:
+	"""Faithful 32x through tools/faithful32.py: reads <rel> under assets/minecraft/textures/."""
+
+	def has(self, rel):
+		return faithful32.read_bytes(rel) is not None
+
+	def open(self, rel):
+		return faithful32.require_image(rel)
+
 
 class Source:
 	"""A resource pack (folder or zip) or vanilla's assets folder: reads assets/minecraft/textures/<rel>."""
@@ -287,9 +299,9 @@ def main():
 	ap = argparse.ArgumentParser()
 	ap.add_argument("--mcsrc", default=None, help="vanilla assets folder (build/mcsrc/<ver>/vanilla/assets/minecraft)")
 	ap.add_argument("--sheet", default=None, help="write a contact sheet PNG here")
-	ap.add_argument("--cf32j", default=CF32J_ZIP, help="Classic Faithful 32x Jappa zip or folder (default: the owner's Modrinth copy)")
+	ap.add_argument("--faithful32", default=None, help="Faithful 32x zip or folder (default: FAITHFUL32, the cache, or GitHub)")
 	ap.add_argument("--base16", default=None, help="base creeper, 64x32 (default: vanilla's creeper.png)")
-	ap.add_argument("--base32", default=None, help="base creeper, 128x64 (default: CF32J's creeper.png)")
+	ap.add_argument("--base32", default=None, help="base creeper, 128x64 (default: Faithful 32x's creeper.png)")
 	args = ap.parse_args()
 	mcsrc = args.mcsrc
 	if not mcsrc:
@@ -302,10 +314,12 @@ def main():
 				break
 	if not mcsrc:
 		sys.exit("no decompiled vanilla assets: run ./gradlew :refmod:genSources && python3 tools/mcsrc.py")
-	if not os.path.exists(args.cf32j):
-		sys.exit(f"no Classic Faithful 32x Jappa at {args.cf32j}: pass --cf32j <zip or folder>")
+	if args.faithful32:
+		if not os.path.exists(args.faithful32):
+			sys.exit(f"no Faithful 32x at {args.faithful32}")
+		os.environ["FAITHFUL32"] = args.faithful32
 	van = Source(mcsrc, vanilla_assets=True)
-	cf = Source(args.cf32j)
+	cf = Faithful32()
 	colormap = van.open("colormap/grass.png")
 	creeper = "entity/creeper/creeper.png"
 	v16 = Image.open(args.base16).convert("RGBA") if args.base16 else van.open(creeper)
@@ -331,7 +345,7 @@ def main():
 		a.save(os.path.join(root, OUT16, name + ".png"))
 		b.save(os.path.join(root, OUT32, name + ".png"))
 		rows.append((name, a, b))
-		print(f"{name:10s} {rel:24s} 32x from {'CF32J' if src32 is cf else 'vanilla'}; creeper L {info[0]:.2f}-{info[1]:.2f} -> "
+		print(f"{name:10s} {rel:24s} 32x from {'Faithful 32x' if src32 is cf else 'vanilla'}; creeper L {info[0]:.2f}-{info[1]:.2f} -> "
 				f"palette L {info[2]:.2f}-{info[3]:.2f}")
 	if args.sheet:
 		contact_sheet(rows, args.sheet)

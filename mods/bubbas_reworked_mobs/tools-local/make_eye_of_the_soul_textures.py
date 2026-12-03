@@ -1,9 +1,9 @@
 # dte:C1,B16
 """Eye of the Soul art (specs/soulfire.md "Eye of the Soul: phasing"): the item icon and the Phasing effect icon.
-Eye: vanilla's (16x) and Classic Faithful 32x Jappa's (32x) Eye of Ender recoloured to the soul ramp, its dark slit
+Eye: vanilla's (16x) and Faithful 32x's (32x) Eye of Ender recoloured to the soul ramp, its dark slit
 pupil turned pale soul white with its dithering kept (credited). Phasing: hand-placed grids at 18x18 and 36x36.
 
-Usage: CF32J=<zip or unpacked folder> python3 make_eye_of_the_soul_textures.py [vanilla_textures_dir]
+Usage: python3 make_eye_of_the_soul_textures.py [vanilla_textures_dir]
 Needs Pillow.
 """
 import sys
@@ -24,7 +24,7 @@ PALETTE = {
 }
 ALPHA = {"f": 48}
 
-# --- item: Eye of the Soul: vanilla's (16x) and CF32J's (32x) Eye of Ender on the soul ramp, pupil turned pale ---
+# --- item: Eye of the Soul: vanilla's (16x) and Faithful 32x's (32x) Eye of Ender on the soul ramp, pupil turned pale ---
 
 PUPIL_BOX = (0.16, 0.26)  # the slit pupil: dark pixels within this share of the width / height of the centre
 
@@ -121,9 +121,9 @@ def draw(grid, size, pal=PALETTE, alpha=ALPHA):
 
 
 def main():
-	cf = sf.cf32j_open("assets/minecraft/textures/item/ender_eye.png")
+	cf = sf.faithful32_open("item/ender_eye.png")
 	if cf is None:
-		sys.exit("Classic Faithful 32x Jappa not found: set CF32J=<zip or unpacked folder>")
+		sys.exit("Faithful 32x not found: set FAITHFUL32=<zip or folder>, or check the network")
 	eye16 = eye_of_the_soul(Image.open(mc.vanilla_dir() / "item/ender_eye.png"))
 	eye32 = eye_of_the_soul(cf)
 	mc.save(eye16, "item/eye_of_the_soul.png")

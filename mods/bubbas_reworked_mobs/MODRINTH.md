@@ -42,7 +42,7 @@ Most random natural mob spawning has been heavily reduced and replaced by enemy 
 
 - Needs [Fabric API](https://modrinth.com/mod/fabric-api) and [Stormie's Spiders](https://modrinth.com/mod/stormies-spiders) (for spiders on walls and ceilings).
 - Install on both the client and server.
-- 32x textures (Classic Faithful 32x Jappa style) are available in the separate **Bubba's Mods 32x** resource pack.
+- 32x textures (Faithful 32x style) are available in the separate **Bubba's Mods 32x** resource pack.
 - Only this mod's own undead change: zombies and skeletons from spawners and other mods behave as usual.
 - Game rules control natural spawn rates and can disable watcher creepers and cairn endermen.
 

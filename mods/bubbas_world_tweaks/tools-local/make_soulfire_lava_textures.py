@@ -3,14 +3,13 @@
 """Soulfire Lava art, 16x + 32x: still, flow, bucket, and the soul lava bubble particle frames.
 
 16x: vanilla lava_still / lava_flow / lava_bucket from the cached 26.3 client jar.
-32x: Classic Faithful 32x Jappa's own lava_still / lava_flow / lava_bucket (credited in CREDITS.md).
+32x: Faithful 32x's own lava_still / lava_flow / lava_bucket (credited in CREDITS.md).
 Both recoloured by brightness onto vanilla soul fire's own cyan ramp, keeping the source's pixels and animation.
 
 Soul lava bubbles: our own lava_bubble particle frames (make_lava_bubble_textures.py) recoloured the same way.
 
-Usage: python3 make_soulfire_lava_textures.py <CF32J zip or folder>
-CF32J folder: anything holding assets/minecraft/textures/{block/lava_still.png(.mcmeta),block/lava_flow.png(.mcmeta),item/lava_bucket.png}
-(the owner's copy, or raw files from github.com/ClassicFaithful/32x-Jappa branch java-latest).
+Usage: python3 make_soulfire_lava_textures.py
+Faithful 32x comes from tools/faithful32.py (FAITHFUL32=<zip or folder>, else fetched).
 """
 import glob
 import io
@@ -19,6 +18,9 @@ import sys
 import zipfile
 from pathlib import Path
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
+import faithful32  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 MOD = HERE.parent / "src" / "main" / "resources"
@@ -53,18 +55,6 @@ def ramp(f):
 	i = min(int(f), len(SOUL) - 2)
 	t = f - i
 	return tuple(round(SOUL[i][k] + (SOUL[i + 1][k] - SOUL[i][k]) * t) for k in range(3))
-
-
-class Source:
-	def __init__(self, path):
-		self.zip = zipfile.ZipFile(path) if zipfile.is_zipfile(path) else None
-		self.dir = None if self.zip else Path(path)
-
-	def read(self, rel):
-		rel = "assets/minecraft/textures/" + rel
-		if self.zip:
-			return self.zip.read(rel)
-		return (self.dir / rel).read_bytes()
 
 
 def client_jar():
@@ -120,14 +110,13 @@ def save(img, path):
 
 
 def main():
-	if len(sys.argv) < 2:
-		sys.exit(__doc__)
-	cf = Source(sys.argv[1])
+	if faithful32.read_bytes("block/lava_still.png") is None:
+		sys.exit("Faithful 32x not found: set FAITHFUL32=<zip or folder>, or check the network")
 	with zipfile.ZipFile(client_jar()) as z:
 		van = lambda rel: Image.open(io.BytesIO(z.read("assets/minecraft/textures/" + rel)))
 		vmeta = lambda rel: z.read("assets/minecraft/textures/" + rel).decode()
-		for dest, src in ((A16, lambda r: van(r)), (A32, lambda r: Image.open(io.BytesIO(cf.read(r))))):
-			meta = vmeta if dest is A16 else (lambda r: cf.read(r).decode())
+		for dest, src in ((A16, lambda r: van(r)), (A32, faithful32.require_image)):
+			meta = vmeta if dest is A16 else faithful32.read_text
 			for kind in ("still", "flow"):
 				save(recolour(src(f"block/lava_{kind}.png")), dest / "block" / f"soulfire_lava_{kind}.png")
 				(dest / "block" / f"soulfire_lava_{kind}.png.mcmeta").write_text(meta(f"block/lava_{kind}.png.mcmeta"))

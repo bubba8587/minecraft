@@ -1,23 +1,23 @@
 # dte:C1,B16
 """Soulfire art (specs/soulfire.md): Soul Blaze Rod, Soul Blaze Powder, Soul Fire Charge, the Soulguard effect icon.
-16x: vanilla's blaze rod, blaze powder and fire charge recoloured to the soul ramp; 32x: Classic Faithful 32x Jappa's
-own sprites recoloured the same way (credited). Soulguard: Fire Resistance's flame (vanilla's at 16x, CF32J's at 32x)
+16x: vanilla's blaze rod, blaze powder and fire charge recoloured to the soul ramp; 32x: Faithful 32x's own
+sprites recoloured the same way (credited). Soulguard: Fire Resistance's flame (vanilla's at 16x, Faithful 32x's at 32x)
 at its own pixel size with a padlock hand-placed at each size. No 32x is ever made by scaling a 16x.
 
-Usage: CF32J=<zip or unpacked folder> python3 make_soulfire_textures.py [vanilla_textures_dir]
-(default: build/mcsrc/<version>/vanilla/assets/minecraft/textures of the main checkout). Needs Pillow.
+Usage: python3 make_soulfire_textures.py [vanilla_textures_dir]
+(default: build/mcsrc/<version>/vanilla/assets/minecraft/textures of the main checkout). Faithful 32x comes from
+tools/faithful32.py (FAITHFUL32=<zip or folder>, else fetched). Needs Pillow.
 """
 import math
 import sys
 from pathlib import Path
 
-import os
-import io
-import zipfile
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_captain_textures as mc  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
+import faithful32  # noqa: E402
 
 
 # --- OKLab / OKLCh ------------------------------------------------------------------------------------------------
@@ -103,20 +103,9 @@ LOCK = [  # the padlock: s shackle, o outline, b body, h highlight, k keyhole
 LOCK_COLOURS = {"s": (150, 150, 158), "o": (52, 52, 60), "b": (128, 128, 136), "h": (196, 196, 204), "k": (1, 167, 172)}
 
 
-# Classic Faithful 32x Jappa: the zip (default the owner's Modrinth profile, or CF32J=<zip or unpacked folder>)
-CF32J_ZIP = Path(os.environ.get("APPDATA", "")) / "ModrinthApp/profiles/porp/resourcepacks/CF32J-2026r21.zip"
-
-
-def cf32j_open(member):
-	"""A CF32J texture as an image, from the zip or an unpacked folder; None when the pack isn't here."""
-	src = Path(os.environ.get("CF32J", CF32J_ZIP))
-	if src.is_dir() and (src / member).exists():
-		return Image.open(src / member).convert("RGBA")
-	if src.is_file():
-		with zipfile.ZipFile(src) as zf:
-			if member in zf.namelist():
-				return Image.open(io.BytesIO(zf.read(member))).convert("RGBA")
-	return None
+def faithful32_open(member):
+	"""A Faithful 32x texture as an image; None when it can't be found."""
+	return faithful32.open_image(member)
 
 
 LOCK_32 = [  # the padlock at 32x detail: s shackle, o outline, h highlight, b body, d shade, k keyhole
@@ -141,7 +130,7 @@ LOCK_32_COLOURS = dict(LOCK_COLOURS, d=(100, 100, 108))
 
 
 def fire_resistance_flame(icon):
-	"""Just the flame of a Fire Resistance effect icon (18x18 vanilla, 36x36 CF32J), on the soul ramp, cropped."""
+	"""Just the flame of a Fire Resistance effect icon (18x18 vanilla, 36x36 Faithful 32x), on the soul ramp, cropped."""
 	icon = icon.convert("RGBA")
 	flame = Image.new("RGBA", icon.size, (0, 0, 0, 0))
 	for y in range(icon.height):
@@ -184,9 +173,9 @@ def save_pair(img16, img32, rel):
 
 def main():
 	v = mc.vanilla_dir()
-	cf = lambda rel: cf32j_open("assets/minecraft/textures/" + rel)
+	cf = faithful32_open
 	if cf("item/blaze_rod.png") is None:
-		sys.exit("Classic Faithful 32x Jappa not found: set CF32J=<zip or unpacked folder>")
+		sys.exit("Faithful 32x not found: set FAITHFUL32=<zip or folder>, or check the network")
 	for item, ours, fn in (("blaze_rod", "soul_blaze_rod", soul), ("blaze_powder", "soul_blaze_powder", soul),
 			("fire_charge", "soul_fire_charge", charge_colour)):
 		save_pair(recolour(Image.open(v / f"item/{item}.png"), fn), recolour(cf(f"item/{item}.png"), fn), f"item/{ours}.png")

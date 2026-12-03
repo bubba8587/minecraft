@@ -1,18 +1,15 @@
 # dte:C1,B16
 """Wither Captain and Soulfire Blaze spawn eggs (specs/wither-captain.md). Captain: vanilla's wither skeleton spawn egg with the Captain's Helm horns
-on top. 16x = vanilla's egg + hand-placed horns; 32x = Classic Faithful 32x Jappa's egg + hand-placed horns. The egg
+on top. 16x = vanilla's egg + hand-placed horns; 32x = Faithful 32x's egg + hand-placed horns. The egg
 moves down to make room; the horns use the Captain's Helm horn palette (make_captain_textures.py). Soulfire Blaze:
-vanilla's (16x) and CF32J's (32x) blaze egg, each pixel placed on the Soulfire Blaze's soul ramp by OKLab lightness
+vanilla's (16x) and Faithful 32x's (32x) blaze egg, each pixel placed on the Soulfire Blaze's soul ramp by OKLab lightness
 between the two vanilla blaze colours around it (BLAZE_TO_SOUL in make_captain_textures.py).
 
-Usage: python3 make_captain_egg_texture.py [vanilla_textures_dir] [cf32j]
-cf32j: the CF32J zip or its item/wither_skeleton_spawn_egg.png (default: the Modrinth profile zip, then the scratch
-copy). Without it the committed 32x PNG is kept. Needs Pillow.
+Usage: python3 make_captain_egg_texture.py [vanilla_textures_dir]
+Faithful 32x comes from tools/faithful32.py (FAITHFUL32=<zip or folder>, else fetched); without it the committed 32x
+PNGs are kept. Needs Pillow.
 """
-import io
-import os
 import sys
-import zipfile
 from pathlib import Path
 
 from PIL import Image
@@ -80,19 +77,10 @@ def stamp(egg, horn, shift, darken_right=True):
 	return out
 
 
-def load_cf32j(arg, entry=CF_ENTRY):
-	cands = [Path(arg)] if arg else []
-	appdata = os.environ.get("APPDATA")
-	if appdata:
-		cands.append(Path(appdata) / "ModrinthApp/profiles/porp/resourcepacks/CF32J-2026r21.zip")
-	cands.append(Path("/tmp/claude-0/-home-user-minecraft/5a3074f0-4b40-5f16-9911-ec930d6c875b/scratchpad/cf32j") / entry)
-	for c in cands:
-		if c.is_file() and c.suffix == ".zip":
-			with zipfile.ZipFile(c) as z:
-				return Image.open(io.BytesIO(z.read(entry))).convert("RGBA")
-		if c.is_file():
-			return Image.open(c).convert("RGBA")
-	return None
+def load_faithful32(entry=CF_ENTRY):
+	sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
+	import faithful32
+	return faithful32.open_image(entry)
 
 
 def vanilla_dir(arg):
@@ -172,13 +160,13 @@ def main():
 	stamp(egg16, HORN16, 1).save(OUT16)
 	pairs = soul_ramp()
 	to_soul(Image.open(v / "item/blaze_spawn_egg.png"), pairs).save(SOUL16)
-	egg32 = load_cf32j(args[1])
+	egg32 = load_faithful32()
 	if egg32 is None:
-		print("CF32J not found: kept the committed 32x eggs")
+		print("Faithful 32x not found: kept the committed 32x eggs")
 		return
 	OUT32.parent.mkdir(parents=True, exist_ok=True)
 	stamp(egg32, HORN32, 2).save(OUT32)
-	blaze32 = load_cf32j(args[1], CF_BLAZE_ENTRY)
+	blaze32 = load_faithful32(CF_BLAZE_ENTRY)
 	to_soul(blaze32, pairs).save(SOUL32)
 
 

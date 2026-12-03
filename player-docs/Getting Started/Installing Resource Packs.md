@@ -12,9 +12,9 @@ This tutorial explains how to turn on a resource pack.
 
 ## Bubba's Mods 32x
 
-- One resource pack with the 32x textures of all of Bubba's mods, in the style of Classic Faithful 32x Jappa.
+- One resource pack with the 32x textures of all of Bubba's mods, in the style of Faithful 32x.
 - Its zip is downloaded from the project's GitHub Releases and installed like any resource pack.
-- It goes above Classic Faithful 32x Jappa when both are used.
+- It goes above Faithful 32x when both are used.
 - Textures for mods that aren't installed are simply unused.
 
 ## See also

@@ -1,6 +1,6 @@
 # dte:C1,B16
 """Wither Captain art (specs/wither-captain.md): Soulfire Blaze, Nether Star Shard, Captain's Helm (icon, worn layer,
-horns). 16x textures are palette swaps of vanilla art or hand-placed grids; 32x twins in Classic Faithful 32x style.
+horns). 16x textures are palette swaps of vanilla art or hand-placed grids; 32x twins in Faithful 32x style.
 
 Usage: python3 make_captain_textures.py [vanilla_textures_dir]
 (default: build/mcsrc/<version>/vanilla/assets/minecraft/textures of the main checkout). Needs Pillow.
@@ -285,9 +285,9 @@ def main():
 	save(blaze, "entity/soulfire_blaze.png")
 	import make_captain_egg_texture as egg
 	import make_soulfire_textures as sf
-	cf_blaze = sf.cf32j_open("assets/minecraft/textures/entity/blaze/blaze.png")
+	cf_blaze = sf.faithful32_open("entity/blaze/blaze.png")
 	if cf_blaze is None:
-		print("Classic Faithful 32x Jappa not found: kept the committed 32x Soulfire Blaze")
+		print("Faithful 32x not found: kept the committed 32x Soulfire Blaze")
 	else:
 		save32(egg.to_soul(cf_blaze, egg.soul_ramp()), "entity/soulfire_blaze.png")
 
