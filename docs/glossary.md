@@ -52,7 +52,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Skills**: the repo's agent playbooks: `look` (screenshots, contact sheets), `tune-numbers`, `mob-behavior`, `fix-bug`, `build-feature`, `wrap-up` (end of every task). (`.claude/skills/`, `CLAUDE.md`)
 - **develop / main**: `develop` is the one working branch; `main` moves only on a release, by merging `develop`, and carries the `<project>/v<version>` tags CI publishes from. (`CLAUDE.md`, `specs/releasing.md`)
 - **16x / 32x**: the two resolutions every custom texture ships in: 16x in vanilla style, 32x (exactly double size) in Faithful 32x style (B16 textures16and32); `python3 tools/texcheck.py` checks every 16x has its twin. (`specs/textures.md`)
-- **CF32J**: Classic Faithful 32x Jappa, our 32x style reference from 2026-11-23 to 2026-12-03, replaced by Faithful 32x (B16 textures16and32); all its art has since been rebuilt. (`specs/textures.md`)
+- **CF32J**: Classic Faithful 32x Jappa, our 32x style reference from 2026-11-23 to 2026-12-03, replaced by Faithful 32x (B16 textures16and32); its leftovers are restyled over time. (`specs/textures.md`)
 - **Bubba's Mods 32x**: the one combined resource pack shipping every mod's 32x textures; each mod keeps its set in `src/main/resources/resourcepacks/<modid>_32x/`. (`specs/textures.md`)
 - **art-todo**: `docs/art-todo.md`, one row per agent-made texture or model so the owner can redo it; art picks go to the owner as one contact sheet (`tools/art-sheet.py`); mod icons and page images must be person-made (B14 modrinthAiCompliant). (`docs/art-todo.md`)
 

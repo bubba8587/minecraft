@@ -111,13 +111,5 @@ What changed: each region recoloured by lightness onto one of the recipe's mater
 
 What changed: the outer silhouette outline is stripped onto the 3D statue's front elevation; the sculpted back and side tiles are our own.
 
-### Bubba's Totems & Artifacts: Relic Map Shreds
-
-| Our texture (`assets/bubbas_totems_artifacts/textures/`) | Derived from (Faithful 32x, `assets/minecraft/textures/`) |
-|---|---|
-| `item/relic_map_shred_4.png`, `item/relic_map_shred_9.png`, `item/relic_map_shred_whole.png` | `item/map.png` (the paper) |
-
-What changed: each paper shade tinted to our parchment with its shading kept; the torn outline, ink trail, land, water, folds and red X are our own, drawn at 32x.
-
 Website: https://faithfulpack.net
 Used under the Faithful License: https://faithfulpack.net/license
