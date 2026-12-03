@@ -117,6 +117,36 @@ def _tile_uv(tile_name):
 	return [u0 * 0.5, v0 * 0.5, u1 * 0.5, v1 * 0.5]
 
 
+UV_SHRINK = 0.1  # vanilla ItemModelGenerator's inset for one-texel extruded edges
+
+
+def _tile_crop(tile_name, w, h):
+	"""A w x h model-pixel piece of a swatch tile at 1:1 texel density (w, h at most the tile's size)."""
+	u0, v0, u1, v1 = TILE_RECTS[tile_name]
+	if w > u1 - u0 + 1e-6 or h > v1 - v0 + 1e-6:
+		raise SystemExit(f"{w}x{h} face is bigger than the {tile_name} tile: split it")
+	return [u0 * 0.5, v0 * 0.5, (u0 + w) * 0.5, (v0 + h) * 0.5]
+
+
+def _chunks(a0, a1, size):
+	"""[a0, a1) cut into pieces no longer than size."""
+	out, a = [], a0
+	while a < a1 - 1e-6:
+		b = min(a + size, a1)
+		out.append((a, b))
+		a = b
+	return out
+
+
+def _shrink(uv, axis):
+	"""Inset a one-texel UV strip on its narrow axis (0 = u, 1 = v), so it never samples the next texel."""
+	uv = list(uv)
+	i, j = (0, 2) if axis == 0 else (1, 3)
+	d = (uv[j] - uv[i]) * UV_SHRINK
+	uv[i], uv[j] = uv[i] + d, uv[j] - d
+	return uv
+
+
 def _solid_mask(grid, outline_chars):
 	"""Return HxW bool grid of solid idol pixels (excludes '.' and outer background-touching silhouette outline)."""
 	H, W = len(grid), len(grid[0])
@@ -664,13 +694,13 @@ def _add_wraparound_crown(el, name, hi):
 	Every back/side point sits strictly behind the front icon silhouette (preserving 100.0% front IoU and 0 z-fighting).
 	"""
 	F = "#figure"
-	s_uv = _tile_uv("trim")
-	t_uv = _tile_uv("crown_top")
-	cf = {d: face(s_uv, F) for d in ("north", "south", "east", "west")}
-	cf["up"] = face(t_uv, F)
 
 	def spire(x0, x1, y0, y1, z0, z1):
-		el.append(box([x0, y0, z0], [x1, y1, z1], dict(cf)))
+		w, h, dz = x1 - x0, y1 - y0, z1 - z0
+		el.append(box([x0, y0, z0], [x1, y1, z1], {
+			"north": face(_tile_crop("trim", w, h), F), "south": face(_tile_crop("trim", w, h), F),
+			"east": face(_tile_crop("trim", dz, h), F), "west": face(_tile_crop("trim", dz, h), F),
+			"up": face(_tile_crop("crown_top", w, dz), F)}))
 
 	# Back centre spire: the front centre spire's shape, on the band's back edge (z 11..12).
 	if hi:
@@ -745,37 +775,38 @@ def _body_walls(keys, step, eps=1e-4):
 			if a is not None and a == prev + 1:
 				prev = a
 				continue
-			out.append(_wall(d, line, start, prev + 1, za, zb, kind, light, step, F))
+			out.extend(_wall(d, line, start, prev + 1, za, zb, kind, light, step, F))
 			if a is not None:
 				start = prev = a
 	return out
 
 
 def _wall(d, line, a0, a1, za, zb, kind, light, step, F):
-	"""One flat wall quad facing d: on column line (east/west, rows a0..a1) or row line (up/down, columns a0..a1)."""
+	"""A flat wall facing d, on column line (east/west, rows a0..a1) or row line (up/down, columns a0..a1): a step
+	extrudes its edge texel (inset like vanilla's item edges); a full wall tiles its swatch at 1:1 texel density."""
+	extra = {"light_emission": light} if light else {}
 	if d in ("east", "west"):
 		c, r0, r1 = line, a0, a1
 		x = 16.0 - c * step if d == "east" else 16.0 - (c + 1) * step
-		frm, to = [x, 16.0 - r1 * step, za], [x, 16.0 - r0 * step, zb]
-		if kind[0] == "front":
-			uv = _texel_uv(c, c + 1, r0, r1, step)
-		elif kind[0] == "back":
-			uv = _back_texel_uv(c, r0, r1, step)
-		else:
-			uv = _tile_uv(kind[1])
-	else:
-		r, c0, c1 = line, a0, a1
-		y = 16.0 - r * step if d == "up" else 16.0 - (r + 1) * step
-		frm, to = [16.0 - c1 * step, y, za], [16.0 - c0 * step, y, zb]
+		y0, y1 = 16.0 - r1 * step, 16.0 - r0 * step
+		if kind[0] != "mat":
+			uv = _texel_uv(c, c + 1, r0, r1, step) if kind[0] == "front" else _back_texel_uv(c, r0, r1, step)
+			return [box([x, y0, za], [x, y1, zb], {d: face(_shrink(uv, 0), F)}, **extra)]
+		tu0, tv0, tu1, tv1 = TILE_RECTS[kind[1]]
+		return [box([x, ya, zc], [x, yb, zd], {d: face(_tile_crop(kind[1], zd - zc, yb - ya), F)}, **extra)
+			for zc, zd in _chunks(za, zb, tu1 - tu0) for ya, yb in _chunks(y0, y1, tv1 - tv0)]
+	r, c0, c1 = line, a0, a1
+	y = 16.0 - r * step if d == "up" else 16.0 - (r + 1) * step
+	x0, x1 = 16.0 - c1 * step, 16.0 - c0 * step
+	if kind[0] != "mat":
 		if kind[0] == "front":
 			uv = _texel_uv(c1, c0, r, r + 1, step)
-		elif kind[0] == "back":
-			x0, x1 = 16.0 - c1 * step, 16.0 - c0 * step
-			uv = [8.0 + x0 * 0.5, r * step * 0.5, 8.0 + x1 * 0.5, (r + 1) * step * 0.5]
 		else:
-			uv = _tile_uv(kind[1])
-	extra = {"light_emission": light} if light else {}
-	return box(frm, to, {d: face(uv, F)}, **extra)
+			uv = [8.0 + x0 * 0.5, r * step * 0.5, 8.0 + x1 * 0.5, (r + 1) * step * 0.5]
+		return [box([x0, y, za], [x1, y, zb], {d: face(_shrink(uv, 1), F)}, **extra)]
+	tu0, tv0, tu1, tv1 = TILE_RECTS[kind[1]]
+	return [box([xa, y, zc], [xb, y, zd], {d: face(_tile_crop(kind[1], xb - xa, zd - zc), F)}, **extra)
+		for xa, xb in _chunks(x0, x1, tu1 - tu0) for zc, zd in _chunks(za, zb, tv1 - tv0)]
 
 
 # --- Depth plans: each statue's parts, designed by hand ------------------------------------------------
@@ -1168,9 +1199,9 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 		fl_uv = _tile_uv("flame")
 		fl_ns = {"north": face(fl_uv, F), "south": face(fl_uv, F)}
 		fl_ew = {"east": face(fl_uv, F), "west": face(fl_uv, F)}
-		el.append(box([3.0, 13.0, 8.0], [13.0, 17.0, 8.0], fl_ns,
+		el.append(box([4.0, 13.0, 8.0], [12.0, 17.0, 8.0], fl_ns,
 			rotation={"origin": [8.0, 13.0, 8.0], "axis": "y", "angle": 45}, light_emission=15))
-		el.append(box([8.0, 13.0, 3.0], [8.0, 17.0, 13.0], fl_ew,
+		el.append(box([8.0, 13.0, 4.0], [8.0, 17.0, 12.0], fl_ew,
 			rotation={"origin": [8.0, 13.0, 8.0], "axis": "y", "angle": 45}, light_emission=15))
 	elif name in ("end", "clear_skies", "north_wind"):
 		_add_wraparound_crown(el, name, hi=hi)
