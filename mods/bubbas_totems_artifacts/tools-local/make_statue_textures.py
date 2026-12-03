@@ -79,14 +79,8 @@ def box(frm, to, faces, **extra):
 
 
 def _baseplate(P, hi=False):
-	"""Sleek 1px polished deepslate baseplate (y=0..1) freeing 15 full vertical units for the idol."""
+	"""Sleek 1px polished deepslate baseplate (y=0..1); the same geometry at 16x and 32x (only the texture differs)."""
 	side4 = lambda uv: {d: face(uv, P) for d in ("north", "east", "south", "west")}
-	if hi:
-		return [
-			box([3.25, 0.0, 4.25], [12.75, 0.5, 11.75], {**side4([0, 2, 10, 3]), "up": face([0, 3, 10, 13], P),
-				"down": face([0, 3, 10, 13], P, cullface="down")}),
-			box([3.75, 0.5, 4.75], [12.25, 1.0, 11.25], {**side4([0, 0, 10, 1]), "up": face([1, 4, 9, 12], P)}),
-		]
 	return [
 		box([3.5, 0.0, 4.5], [12.5, 1.0, 11.5], {**side4([0, 0, 10, 2]), "up": face([1, 4, 9, 12], P),
 			"down": face([0, 3, 10, 13], P, cullface="down")}),
@@ -783,6 +777,48 @@ def _wall(d, line, a0, a1, za, zb, kind, light, step, F):
 	return box(frm, to, {d: face(uv, F)}, **extra)
 
 
+# --- Depth plans: each statue's parts, designed by hand ------------------------------------------------
+# parts: name -> (front z, back z, side swatch, top swatch, light); whole pixels, front is low z.
+# regions: (part, (row0, row1), (col0, col1), chars or None) in 16x icon pixels (rows from the top after the
+# ground shift, cols from the left); a cell takes the last region its centre falls in whose chars (if given)
+# include its own; anything unmatched is "body". The same plan drives the 16x and 32x models.
+DEPTH_PLANS = {
+	"keeping": {
+		"parts": {
+			"body":  (5, 11, "body", "body", 0),
+			"head":  (5, 11, "body", "head_top", 0),
+			"brow":  (4, 11, "trim", "trim", 0),
+			"neck":  (6, 10, "dark", "dark", 0),
+			"arm":   (4, 10, "body", "body", 0),
+			"chest": (3, 9, "trim", "trim", 0),
+			"skirt": (6, 10, "body", "body", 0),
+		},
+		"regions": [
+			("head", (1, 7), (0, 16), None),
+			("brow", (2, 3), (0, 16), "abcd"),
+			("neck", (7, 8), (0, 16), None),
+			("arm", (8, 12), (0, 5.5), None),
+			("arm", (8, 12), (10.6, 16), None),
+			("chest", (8.5, 12), (5.5, 10.6), "abcd"),
+			("skirt", (14, 16), (0, 16), None),
+		],
+	},
+}
+
+
+def _plan_key(name, r, c, ch, step):
+	"""The (z0, z1, side, top, light) of a cell from the statue's depth plan, or None without a plan."""
+	plan = DEPTH_PLANS.get(name)
+	if plan is None:
+		return None
+	y, x = (r + 0.5) * step, (c + 0.5) * step
+	part = "body"
+	for p, (r0, r1), (c0, c1), chars in plan["regions"]:
+		if r0 <= y < r1 and c0 <= x < c1 and (chars is None or ch in chars):
+			part = p
+	return plan["parts"][part]
+
+
 def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 	"""Compile an exact icon-matched multi-depth 3D Minecraft block model (guaranteed 0 z-fighting)."""
 	scale = 2 if hi else 1
@@ -800,6 +836,10 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 		y_center = 16.0 - (r + 0.5) * step
 		for c in range(W):
 			if not mask[r][c]:
+				continue
+			planned = _plan_key(name, r, c, shifted[r][c], step)
+			if planned is not None:
+				main_keys[r][c] = planned
 				continue
 			c_center = (c + 0.5) * step
 			info = _classify_cell(name, c_center, y_center, shifted[r][c])
