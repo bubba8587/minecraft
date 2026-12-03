@@ -41,10 +41,11 @@ public class SoulfireLavaClientGameTest implements FabricClientGameTest {
 			server.runCommand("fill %d %d %d %d %d %d bubbas_world_tweaks:soulfire_lava".formatted(x - 3, y - 1, z - 3, x + 3, y, z + 3));
 			server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(x - 5, y + 1, z - 5, x + 7, y + 18, z + 5));
 			server.runCommand("setblock %d %d %d bubbas_world_tweaks:soulfire_lava_cauldron".formatted(x + 5, y + 1, z));
-			server.runCommand("setblock %d %d %d minecraft:lava_cauldron".formatted(x + 5, y + 1, z + 2));
-			server.runCommand("setblock %d %d %d minecraft:pointed_dripstone[vertical_direction=down,thickness=tip]".formatted(x + 5, y + 4, z));
-			server.runCommand("setblock %d %d %d minecraft:blackstone".formatted(x + 5, y + 5, z));
-			server.runCommand("setblock %d %d %d bubbas_world_tweaks:soulfire_lava".formatted(x + 5, y + 6, z));
+			server.runCommand("setblock %d %d %d minecraft:lava_cauldron".formatted(x + 6, y + 1, z));
+			// Dripstone rig over the Lava Cauldron: walled Soulfire Lava source on blackstone
+			server.runCommand("fill %d %d %d %d %d %d minecraft:blackstone".formatted(x + 5, y + 5, z - 1, x + 7, y + 6, z + 1));
+			server.runCommand("setblock %d %d %d bubbas_world_tweaks:soulfire_lava".formatted(x + 6, y + 6, z));
+			server.runCommand("setblock %d %d %d minecraft:pointed_dripstone[vertical_direction=down,thickness=tip]".formatted(x + 6, y + 4, z));
 			context.waitTicks(20);
 
 			for (boolean x32 : new boolean[] {false, true}) {
@@ -64,11 +65,22 @@ public class SoulfireLavaClientGameTest implements FabricClientGameTest {
 				context.waitTicks(4);
 				context.takeScreenshot("soulfire-lava-pool" + sfx);
 
-				context.runOnClient(mc -> mc.player.snapTo(x + 5.5, y + 2.8, z - 3.2, 0.0F, 22.0F));
+				context.runOnClient(mc -> mc.player.snapTo(x + 1.5, y + 0.5, z - 4.5, 0.0F, 0.0F));
+				context.waitTicks(4);
+				context.takeScreenshot("soulfire-lava-bubbles-close" + sfx);
+
+				context.runOnClient(mc -> mc.player.snapTo(x + 6.0, y + 1.5, z - 4.0, 0.0F, 0.0F));
 				context.waitTicks(4);
 				context.takeScreenshot("soulfire-lava-cauldron" + sfx);
 
+				// Bucket in hand, standing at the pool edge
+				server.runCommand("gamemode creative @p");
+				server.runCommand("item replace entity @p weapon.mainhand with bubbas_world_tweaks:soulfire_lava_bucket");
+				context.runOnClient(mc -> mc.player.snapTo(x + 0.5, y + 1.0, z - 4.5, 0.0F, 25.0F));
 				BubbasWorldTweaksClientGameTest.hud(context, true);
+				context.waitTicks(10);
+				context.takeScreenshot("soulfire-lava-bucket" + sfx);
+				server.runCommand("gamemode spectator @p");
 			}
 			BubbasWorldTweaksClientGameTest.setPack(context, false);
 		}
