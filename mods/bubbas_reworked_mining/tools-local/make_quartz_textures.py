@@ -127,7 +127,8 @@ CF_QUARTZ = {
 	229: (248, 245, 241), 255: (255, 255, 255),
 }
 CF_VEIN = {(236, 231, 226): PAL["v"], (242, 238, 233): PAL["v"], (248, 245, 241): PAL["v"], (228, 221, 215): PAL["u"],
-	(224, 217, 211): PAL["u"]}
+	(224, 217, 211): PAL["u"], (214, 206, 201): PAL["u"]}
+ICON_VEIN = {**CF_VEIN, (198, 188, 183): (174, 153, 153), (164, 152, 149): (140, 117, 119)}  # shaded quartz, icons only
 
 
 def cf_recolour(img):
@@ -157,18 +158,99 @@ def cf_veins(img, count, seed):
 	return img
 
 
+def body_veins(inside, count, seed, min_len):
+	"""Marbling for an item icon: veins that start on the piece's light surface and run across it (down one diagonal,
+	wandering) until they leave it, both ways from the start; a vein shorter than min_len is redrawn."""
+	rnd = random.Random(seed)
+	cells = sorted(inside)
+	paths = []
+	for _ in range(count):
+		for _ in range(60):
+			x, y = rnd.choice(cells)
+			dx = rnd.choice((-1, 1))
+			pts = {(x, y)}
+			for sign in (1, -1):
+				cx, cy, d = x, y, dx
+				while True:
+					cx += sign * d * rnd.choice((0, 1, 1))
+					cy += sign
+					if (cx, cy) not in inside:
+						break
+					pts.add((cx, cy))
+					if rnd.random() < 0.15:
+						d = -d
+			if len(pts) >= min_len and not any(len(pts & q) for q in paths):
+				paths.append(pts)
+				break
+	return paths
+
+
+def pieces(inside):
+	"""The separate parts of an icon (each boot), as sets of cells, biggest first."""
+	left, out = set(inside), []
+	while left:
+		stack, part = [left.pop()], set()
+		while stack:
+			x, y = stack.pop()
+			part.add((x, y))
+			for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+				if n in left:
+					left.remove(n)
+					stack.append(n)
+		out.append(part)
+	return sorted(out, key=len, reverse=True)
+
+
+def marble(inside, count, seed, min_len):
+	"""Veins for every part of the icon: at least one each (parts of 12+ cells), the rest on the biggest."""
+	parts = [q for q in pieces(inside) if len(q) >= 12]
+	paths = []
+	for i, part in enumerate(parts):
+		n = max(1, count // len(parts) + (1 if i < count % len(parts) else 0))
+		ys = [y for _, y in part]
+		paths += body_veins(part, n, seed + i, max(min_len, (max(ys) - min(ys) + 1) // 3))
+	return paths
+
+
+def marble_grid(grid, count, seed):
+	"""The 16x icon's marbling: veins across light (l, h) and mid (m) quartz."""
+	rows = [list(r) for r in grid]
+	inside = {(x, y) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch in "lhm"}
+	for pts in marble(inside, count, seed, 4):
+		for x, y in pts:
+			rows[y][x] = "u" if rows[y][x] == "m" else "v"
+	return ["".join(r) for r in rows]
+
+
+def marble_image(img, count, seed):
+	"""The 32x icon's marbling: veins across the shades ICON_VEIN maps (light and shaded quartz, never the outline)."""
+	px = img.load()
+	inside = {(x, y) for y in range(img.height) for x in range(img.width) if px[x, y][3] and px[x, y][:3] in ICON_VEIN}
+	for pts in marble(inside, count, seed, 8):
+		for x, y in pts:
+			px[x, y] = ICON_VEIN[px[x, y][:3]] + (px[x, y][3],)
+	return img
+
+
 def brighten_tool(grid):
 	"""Tool heads are thin: vanilla's near-black outline and dark inner edge made them read mid-grey. Soften the
 	outline and lift the inner edge to the quartz shadow tone (tools only; the armor reads white as it is)."""
 	return ["".join({"o": "q", "p": "d"}.get(ch, ch) for ch in row) for row in grid]
 
 
-def make(src, cf, rel, veins16, veins32, seed, tool=False):
+def make(src, cf, rel, veins16, veins32, seed, tool=False, icon=False):
 	base = to_grid(Image.open(src))
-	grid = vein_grid(brighten_tool(base) if tool else base, veins16, seed)
+	if tool:
+		grid = vein_grid(brighten_tool(base), veins16, seed)
+	elif icon:
+		grid = marble_grid(base, veins16, seed)
+	else:
+		grid = vein_grid(base, veins16, seed)
 	img16 = render(grid, PAL)
 	img32 = cf_recolour(cf)
-	if veins32:
+	if icon:
+		img32 = marble_image(img32, veins32, seed + 100)
+	elif veins32:
 		img32 = cf_veins(img32, veins32, seed + 100)
 	for out, img in ((OUT16, img16), (OUT32, img32)):
 		path = out / rel
@@ -184,8 +266,12 @@ def main():
 	for part in ("sword", "shovel", "pickaxe", "axe", "hoe", "helmet", "chestplate", "leggings", "boots"):
 		seed += 1
 		tool = part in ("sword", "shovel", "pickaxe", "axe", "hoe")
-		make(van / "item" / f"iron_{part}.png", cf(f"item/iron_{part}.png"), f"item/quartz_{part}.png", 1, 0 if tool else 2, seed,
-				tool=tool)
+		big = part in ("chestplate", "leggings")
+		if tool:
+			make(van / "item" / f"iron_{part}.png", cf(f"item/iron_{part}.png"), f"item/quartz_{part}.png", 1, 0, seed, tool=True)
+		else:
+			make(van / "item" / f"iron_{part}.png", cf(f"item/iron_{part}.png"), f"item/quartz_{part}.png", 2 if big else 1,
+					3 if big else 2, seed, icon=True)
 	for layer in ("humanoid", "humanoid_leggings"):
 		seed += 1
 		make(van / "entity" / "equipment" / layer / "iron.png", cf(f"entity/equipment/{layer}/iron.png"),

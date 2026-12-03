@@ -166,7 +166,7 @@ Owner: a full quartz set "for use in the nether". These are new items (B15 only 
 - **Explosions give finds** at no-Fortune odds.
 - **Quartz:** the recipe, Nether speed 1.6x and block list, durability between copper and iron.
 - **No armor trims on quartz armor:** none on the item icons (vanilla needs a per-item trim model) and none when worn (the armor isn't in `#minecraft:trimmable_armor`). Easy to add if the owner wants it.
-- **Quartz art:** vanilla iron's silhouettes and shading bands, recoloured to quartz white with veins (script `mods/bubbas_reworked_mining/tools-local/make_quartz_textures.py`, listed in `docs/art-todo.md`). For the tools, the script maps iron's near-black outline and dark inner edge to a soft warm grey outline (132,122,121) and the quartz shadow tone (190,179,174) at 16x and 32x, so the heads read white beside iron's.
+- **Quartz art:** vanilla iron's silhouettes and shading bands, recoloured to quartz white with veins; the armor icons get a second marbling step after the recolour so they show the same veins as the worn layers (script `mods/bubbas_reworked_mining/tools-local/make_quartz_textures.py`, listed in `docs/art-todo.md`). For the tools, the script maps iron's near-black outline and dark inner edge to a soft warm grey outline (132,122,121) and the quartz shadow tone (190,179,174) at 16x and 32x, so the heads read white beside iron's.
 
 ## How it's built
 
