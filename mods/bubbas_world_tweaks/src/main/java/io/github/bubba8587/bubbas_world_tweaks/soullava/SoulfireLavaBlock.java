@@ -13,7 +13,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.redstone.Orientation;
 import org.jspecify.annotations.Nullable;
 
-/** Soulfire Lava block: reacts with adjacent regular lava to form Crying Obsidian (source) or Magma Block (flowing). */
+/** Soulfire Lava block: regular lava beside it forms Crying Obsidian (source) or Magma Block (flowing); blue ice, Soul Sand (soul sand floor) or Soul Soil. */
 public class SoulfireLavaBlock extends LiquidBlock {
 	public SoulfireLavaBlock(FlowingFluid fluid, Properties properties) {
 		super(fluid, properties);
@@ -33,13 +33,19 @@ public class SoulfireLavaBlock extends LiquidBlock {
 		}
 	}
 
-	/** Returns true if the fluid stays liquid, false if it solidified on contact with regular lava. */
+	/** Returns true if the fluid stays liquid, false if it solidified. */
 	private static boolean reactWithNeighbors(Level level, BlockPos pos, BlockState state) {
 		FluidState self = level.getFluidState(pos);
 		for (Direction dir : POSSIBLE_FLOW_DIRECTIONS) {
 			BlockPos beside = pos.relative(dir.getOpposite());
 			if (SoulfireLava.isRegularLava(level.getFluidState(beside))) {
 				Block made = self.isSource() ? Blocks.CRYING_OBSIDIAN : Blocks.MAGMA_BLOCK;
+				level.setBlockAndUpdate(pos, made.defaultBlockState());
+				SoulfireLavaFluid.fizz(level, pos);
+				return false;
+			}
+			if (level.getBlockState(beside).is(Blocks.BLUE_ICE)) {
+				Block made = level.getBlockState(pos.below()).is(Blocks.SOUL_SAND) ? Blocks.SOUL_SAND : Blocks.SOUL_SOIL;
 				level.setBlockAndUpdate(pos, made.defaultBlockState());
 				SoulfireLavaFluid.fizz(level, pos);
 				return false;

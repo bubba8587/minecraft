@@ -3,7 +3,7 @@
 
 Part of the [Bubba's World Tweaks spec](README.md).
 
-Vanilla's basalt generator, extended: the block lava forms when it meets water or blue ice depends on the block under it (the floor) or the dimension, so stone that is otherwise non-renewable comes from a generator (owner, 2026-11-30). Vanilla's generators are unchanged on any floor not listed. No new blocks (B15).
+Vanilla's basalt generator, extended: the block lava forms when it meets water or blue ice depends on the block under it (the floor) or the dimension, so stone that is otherwise non-renewable comes from a generator (owner, 2026-11-30). Trades and barters don't count as renewable (owner, 2026-11-24; `specs/extra-recipes.md`), so soul sand gets a generator although piglins barter it. Vanilla's generators are unchanged on any floor not listed. No new blocks (B15).
 
 ## Rules
 
@@ -18,8 +18,11 @@ The floor is the block under the spot where the new block forms.
 | lava + blue ice | basalt (soul soil floor only) | soul soil floor | basalt (vanilla) |
 | lava + blue ice | nothing | magma block floor | blackstone |
 | lava + blue ice | nothing | any other floor | netherrack |
+| Soulfire Lava + blue ice | nothing | soul sand floor | soul sand |
+| Soulfire Lava + blue ice | nothing | any other floor | soul soil |
 
 - Bedrock wins over the End (bedrock in the End is only in the exit portal and gateways).
+- Soulfire Lava's rules live in [Soulfire Lava](soulfire-lava.md) (`SoulfireLavaBlock`): blue ice turns the Soulfire Lava itself (source or flowing) into soul sand or soul soil.
 - Crying Obsidian generation moved to [Soulfire Lava](soulfire-lava.md): regular lava meeting a Soulfire Lava source forms Crying Obsidian, Soulfire Lava meeting a regular lava source forms Obsidian, and flowing + flowing forms Magma Block.
 - Blue ice reacts like vanilla's basalt rule, with a lava source or flowing lava. A build where lava touches blue ice now makes netherrack.
 - Lava + water never works in the Nether (water evaporates); the blue-ice generators work in every dimension.

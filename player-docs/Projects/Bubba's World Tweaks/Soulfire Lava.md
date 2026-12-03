@@ -48,3 +48,7 @@
 | Regular lava meets a **Soulfire Lava source** | **Crying Obsidian** (consumes the Soulfire Lava source) |
 | Soulfire Lava meets a **regular Lava source** | **Obsidian** (consumes the regular Lava source) |
 | **Flowing** Soulfire Lava + **flowing** regular lava | **Magma Block** |
+
+## Mixing with blue ice
+
+Soulfire Lava touching blue ice turns into **Soul Sand** if the block under it is soul sand, and **Soul Soil** over anything else. It is the only way to make more of either.

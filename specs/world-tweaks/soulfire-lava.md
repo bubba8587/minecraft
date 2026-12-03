@@ -13,7 +13,7 @@ A Nether-only glowing cyan lava found in Soul Sand Valleys, built around the rep
 ## Lava to vanilla
 
 - **Soulfire Lava is in `#minecraft:lava`**, so every vanilla lava check sees it: entities are in lava (swim and move slowly as in lava, lava current, fire-immune mobs float), mobs won't path into it (`LiquidBlock.isPathfindable`), striders walk and warm up on it, items float on it, magma cubes and ghasts treat it as lava, and the camera under it gets lava's thick fog, coloured **0x006167** instead of lava's 0x991900 (same OKLab lightness ratio to the pool's mean colour, `SOUL_LAVA_FOG_RGB`; client `SoulfireLavaFogMixin`). Before, none of this applied: players fell through it like air and mobs walked in.
-- Our rules that mean ordinary lava ask for it explicitly (`SoulfireLava.isRegularLava`): the three generators below, lava geysers (only in ordinary lava), and Soulfire Lava's own spread. Vanilla lava's own reactions (water to obsidian or cobble, blue ice to basalt) are skipped for Soulfire Lava, which keeps the Blue Ice generator undecided as before.
+- Our rules that mean ordinary lava ask for it explicitly (`SoulfireLava.isRegularLava`): the three generators below, lava geysers (only in ordinary lava), and Soulfire Lava's own spread. Vanilla lava's own reactions (water to obsidian or cobble, blue ice to basalt) are skipped for Soulfire Lava; its own blue ice rule is below.
 
 ## Fire + Soulfire element (owner)
 
@@ -52,16 +52,18 @@ Replaces World Tweaks' Overworld `water + lava source on soul sand → crying ob
 | Soulfire Lava meeting a **regular Lava source** | **Obsidian** (consumes the regular Lava source) |
 | **Flowing Soulfire Lava + flowing regular Lava** | **Magma Block** |
 
-*(Soulfire Lava + Blue Ice is left undecided for later; vanilla water+lava and World Tweaks' bedrock/deepslate, End stone, and regular lava + blue ice rules are unchanged.)*
+| Soulfire Lava meeting **Blue Ice** (owner, 2026-12-03) | **Soul Sand** over a soul sand floor, **Soul Soil** over any other (the Soulfire Lava becomes it) |
+
+*(Vanilla water+lava and World Tweaks' bedrock/deepslate, End stone, and regular lava + blue ice rules are unchanged. Vanilla lava's own reactions are skipped for Soulfire Lava; water and Soulfire Lava can't meet.)*
 
 ## Open / deferred
 
-- **Soulfire Lava + Blue Ice** generator (revisit later).
 - **Lava fishing** (including Soulfire Lava pools; revisit after Soulfire Lava lands).
 
 ## Milestone test objectives
 
-- `soulfireLavaIsLavaToVanilla`: in `#minecraft:lava`, not pathfindable, a strider in it is in lava, blue ice beside it does nothing.
+- `soulfireLavaIsLavaToVanilla`: in `#minecraft:lava`, not pathfindable, a strider in it is in lava.
+- `soulfireLavaMeetsBlueIce`: soul sand over soul sand, soul soil over stone, source and flowing.
 - **Core:** `soulfireLavaNetherOnlyAndCauldron` (bucket evaporates in Overworld, places in Nether, pours into Overworld cauldron, fuels 40,000 ticks).
 - **Milestone (`SoulfireLavaGameTest`):**
   - `soulfireLavaGenerators`: regular lava → Soulfire Lava source makes Crying Obsidian; Soulfire Lava → regular Lava source makes Obsidian; flowing + flowing makes Magma Block;

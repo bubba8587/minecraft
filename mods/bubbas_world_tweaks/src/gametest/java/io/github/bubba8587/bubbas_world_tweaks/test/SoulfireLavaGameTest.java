@@ -21,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
@@ -78,12 +79,11 @@ public class SoulfireLavaGameTest {
 		helper.succeed();
 	}
 
-	/** Vanilla treats Soulfire Lava as lava: entities are in lava, mobs don't path into it, and it skips lava's own blue-ice reaction. */
+	/** Vanilla treats Soulfire Lava as lava: entities are in lava and mobs don't path into it. */
 	@GameTest(maxTicks = 40)
 	public void soulfireLavaIsLavaToVanilla(GameTestHelper helper) {
 		helper.setBlock(SLOT.below(), Blocks.STONE);
 		helper.setBlock(SLOT, SoulfireLava.BLOCK);
-		helper.setBlock(SLOT.east(), Blocks.BLUE_ICE);
 		helper.assertTrue(helper.getLevel().getFluidState(helper.absolutePos(SLOT)).is(FluidTags.LAVA), "Soulfire Lava should be in #minecraft:lava");
 		helper.assertFalse(helper.getBlockState(SLOT).isPathfindable(PathComputationType.LAND), "mobs should not path into Soulfire Lava");
 		Strider strider = helper.spawn(EntityTypes.STRIDER, SLOT);
@@ -92,6 +92,23 @@ public class SoulfireLavaGameTest {
 			helper.assertBlockPresent(SoulfireLava.BLOCK, SLOT);
 			helper.succeed();
 		});
+	}
+
+	/** Soulfire Lava meeting blue ice forms Soul Sand over a soul sand floor and Soul Soil over any other, source or flowing. */
+	@GameTest
+	public void soulfireLavaMeetsBlueIce(GameTestHelper helper) {
+		int x = 0;
+		for (Block floor : new Block[] { Blocks.SOUL_SAND, Blocks.STONE }) {
+			for (int level : new int[] { 0, 1 }) {
+				BlockPos at = new BlockPos(x, 1, 2);
+				x += 2;
+				helper.setBlock(at.below(), floor);
+				helper.setBlock(at.north(), Blocks.BLUE_ICE);
+				helper.setBlock(at, SoulfireLava.BLOCK.defaultBlockState().setValue(LiquidBlock.LEVEL, level));
+				helper.assertBlockPresent(floor == Blocks.SOUL_SAND ? Blocks.SOUL_SAND : Blocks.SOUL_SOIL, at);
+			}
+		}
+		helper.succeed();
 	}
 
 	/** Regular lava meeting a Soulfire Lava source converts the Soulfire Lava source to Crying Obsidian. */
