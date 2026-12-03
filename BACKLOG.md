@@ -30,9 +30,8 @@ Each with the default that stands until the owner says otherwise.
 
 ### Repo
 - **Multiplayer:** a client game test that starts a dedicated server with all our mods and joins it; check per-player features with two players (watcher creepers, Fabricator debuffs and the Warden, Keeping and Seeking totems, camp and nest triggers, a drowned or spider holding one player while another hits it, enderman trades); player docs say every mod is needed on client and server. Already checked: no client classes in common code, every static per-mob map only touched from server-side code (read through, 2026-11-29), per-level or per-entity state, server-side loading.
-- **Compatibility tests before releases** (`docs/research/prior-art-all-projects-2026-11-16.md`): Reworked Beacons vs Beyond Basic Beacons / Potion Beacons (likely incompatible) and Underground Beacons / Extended Beacon Range; Warding pathing vs Lithium; Infused Gems' enchanting hooks vs Easy Magic; Glider turning vs Do a Barrel Roll; Totem of Keeping vs grave mods.
+- **Visual/client compatibility tests before releases** (`specs/compat.md`): server-side matrix checked (2026-12-03: Lithium, FerriteCore, Terralith, Tectonic, Towns & Towers, Explorify, Easy Magic, Do a Barrel Roll, Universal Graves, Underground Beacons, Extended Beacon Range, Beyond Basic Beacons); client rendering mods (Sodium, Iris, ImmediatelyFast, Entity Culling, Distant Horizons) and recipe viewers (JEI/REI) still to check in a client run.
 - **Before the Reworked Mobs release:** the Classic Faithful 32x Jappa credit and links on its Modrinth listing and player docs page (biome creeper skins use its colors).
-- **Number-measuring client parts become reports** (camp density, patrol coverage, trader posts, Fabricator light, cairn pace): `specs/quality.md`, Speed.
 
 ## Parked by the owner
 

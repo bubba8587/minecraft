@@ -38,6 +38,9 @@
 		"java": ">=${java_version}",
 		"fabric-api": "*"
 	},
+	"breaks": {
+		"beyondbasicbeacons": "*"
+	},
 	"custom": {
 		"modmenu": {
 			"parent": {

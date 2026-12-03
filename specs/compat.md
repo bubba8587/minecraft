@@ -13,13 +13,13 @@ Status words: **ok** (checked), **easy win** (small change, queued or done), **t
 | Mod Menu | Every mod has a name, player description, author, MIT licence and GitHub links, grouped under one "Bubba's Mods" parent; no icons yet (B14); config screens later. | ok (not yet seen in game) |
 | Explorer's Compass | Dropped from the owner's setup (2026-11-23: the Totem of Seeking does its job). Our structures keep their names (`structure.<ns>.<path>`), which other locator mods read too. | n/a |
 | Cristel Lib | Structure-spacing config library (used by Towns & Towers): could let players tune how often our camps, crypt yards, trader posts and relic vaults appear. | later |
-| Lithium | Rewrites vanilla code some of our mixins hook (spawning, pathfinding, entity lookups): the most likely real break. | test |
+| Lithium | Rewrites vanilla code some of our mixins hook (spawning, pathfinding, entity lookups): the most likely real break. Checked (2026-12-03, `0.26.4+mc26.3`): Warding milestone suite (`totems`) and Reworked Mobs core suite (`mobs`) both pass. | ok |
 | Sodium | Rendering: our custom renderers (spun webs, cocoons, gravestone text, statues, meters, beacon beams) must draw correctly. | test |
 | Iris (shaders) | Custom rendering often breaks under shaders. | test |
 | Voxy | Far-distance view: our code-built structures should appear in it. Voxy 0.2.20-beta crashed on world join in "mod testing" (2026-11-23): its `sodium.MixinDefaultChunkRenderer` found no target in Sodium 0.9.3 (a Voxy/Sodium version mismatch, none of our mods in the trace). Owner playtests without it for now. | blocked (Voxy vs Sodium) |
-| Tectonic, Lithostitched | Taller, steeper terrain: our structures read ground height and skip steep ground, so they may be rarer or misplaced. Deep-sea fortresses (World Tweaks) are made for Tectonic's deeper seas (owner) and checked on a Tectonic server. | test |
+| Tectonic, Lithostitched | Taller, steeper terrain: our structures read ground height and skip steep ground, so they may be rarer or misplaced. Deep-sea fortresses (World Tweaks) are made for Tectonic's deeper seas (owner) and checked on a Tectonic server. Server load and camp tests checked (2026-12-03, Tectonic `3.1.0+beta2` + Lithostitched `2.0.6`): pass. | ok (server) |
 | Lithostitched (terrain oracle) | Its clay-band hook on `NoiseBasedChunkGenerator.buildTerrain` reads `carverBiomeRegion.registryAccess()` without a null check; our terrain oracle builds terrain with no region, so it crashed the server (2026-11-23). Fixed: `mixin/compat/LithostitchedBandsMixin` (MixinSquared `@TargetHandler`, applied only when Lithostitched is loaded) hands its handler the server's registries; and a failed regeneration now counts as unknown terrain instead of crashing. Checked by client part `oracle` with `-PextraMods=<lithostitched jar>`: 144 of 144 columns match. | ok |
-| Towns & Towers, Explorify | More structures: ours could land on theirs. | test |
+| Towns & Towers, Explorify | More structures: ours could land on theirs. Server load and camp tests checked (2026-12-03, Towns & Towers `1.13.13` + Cristel Lib `3.1.13` and Explorify `v1.6.6`): pass. | ok (server) |
 | Xaero's Minimap and World Map | Our helper entities (webs, cocoons, displays) may show as radar dots. | later |
 | Continuity, Visuality, AmbientSounds | Visual or sound only. | n/a |
 | Collective, CreativeCore, Cloth Config, Placeholder API, Silk, Fabric Language Kotlin, Villager Names, Status Effect Bars | Libraries or unrelated. | n/a |
@@ -32,8 +32,12 @@ Status words: **ok** (checked), **easy win** (small change, queued or done), **t
 | EMI / JEI / REI | Vanilla-type recipes show on their own; our three special recipes (relic shreds, gem socketing, gem inversion) probably don't (see below). | test |
 | Fabric convention tags (`c:`) | Tagged where a real tag fits (below). Infused Gems' gems are deliberately not `c:gems` (that would let other mods' recipes take them as diamonds). | ok |
 | Distant Horizons | Like Voxy: structures in the far view. | test |
-| FerriteCore, ModernFix, ImmediatelyFast, Entity Culling | Performance mods; Entity Culling can hide our block-entity renderers wrongly. | test |
-| Terralith, YUNG's structures | Biome and structure mods: our biome tags and structure placement must cope with modded biomes. | test |
+| FerriteCore, ModernFix, ImmediatelyFast, Entity Culling | Performance mods; Entity Culling can hide our block-entity renderers wrongly. FerriteCore `9.0.0` checked (2026-12-03) on Reworked Mobs core suite: pass. | ok (FerriteCore); test (client) |
+| Terralith, YUNG's structures | Biome and structure mods: our biome tags and structure placement must cope with modded biomes. Terralith `2.6.5+26.3` checked (2026-12-03) on Reworked Mobs: pass. | ok (Terralith) |
+| Easy Magic | Enchanting table menu hooks vs Infused Gems. Checked (2026-12-03, `26.3.1`): Infused Gems suite passes. | ok |
+| Do a Barrel Roll | Elytra roll controls vs Extra Recipes Glider. Checked (2026-12-03, `3.8.5+26.3`): Extra Recipes milestone suite passes. | ok |
+| Universal Graves | Death-drop grave creation vs Totem of Keeping. Caught bug (2026-12-03, `3.13.0+26.3`): Universal Graves injected before `Player.dropEquipment` and stripped inventory before Keeping ran. Fixed in `KeepingDeathSourceMixin` (`priority = 500` on `dropAllDeathLoot` short-circuits kept deaths); all 3 Keeping tests pass. | ok |
+| Beyond Basic Beacons, Potion Beacons, Underground Beacons, Extended Beacon Range | Beacon mods vs Reworked Beacons (2026-12-03): `beyondbasicbeacons` replaces the vanilla beacon menu/screen and is declared in `breaks`; Underground Beacons (`1.3`) and Extended Beacon Range (`2.1.0`) pass Reworked Beacons' milestone suite; Potion Beacons (`26.3-1.0`) adds a separate block with no vanilla beacon mixins (its 26.3-1.0 build fails registry loading on its own). | ok |
 | JourneyMap | Like Xaero's. | later |
 | AppleSkin | Food HUD; nothing of ours changes food. | n/a |
 
@@ -51,7 +55,7 @@ All seven published mods (`bubbas_extra_recipes`, `bubbas_infused_gems`, `bubbas
 
 Names added:
 
-- **Reworked Mobs** (through the datagen lang provider, `ModDataGenerator.EnglishLang`): structures Monster Camp, Crypt Yard, Nether Outpost, Trader Post; item tags `preferred_on_wake` "Weapons Woken Undead Prefer", `sleeper_harvest_tools` "Sleeper Harvest Tools". The Ancient Fabricator is a feature, not a structure, so Explorer's Compass can't list it.
+- **Reworked Mobs** (through the datagen lang provider, `ModDataGenerator.EnglishLang`): structures Monster Camp, Crypt Yard, Nether Outpost, Trader Post, Ancient Fabricator; item tags `preferred_on_wake` "Weapons Woken Undead Prefer", `sleeper_harvest_tools` "Sleeper Harvest Tools".
 - **Totems & Artifacts**: structure Relic Vault (one line at the top of `lang/en_us.json`).
 - **Infused Gems**: item tags `socketable` "Socketable Gear", `socketable_armor` "Socketable Armor", `socketable_weapons` "Socketable Weapons", `not_socketable` "Not Socketable".
 - Every entity and block already had a name (giant spider, nest spider, spider nest, spun web, silk cocoon, woken undead, sleepers, loot display, gravestone, totem statue, lava geyser).
@@ -78,10 +82,8 @@ None is in the owner's profile, so nothing could be run. From reading our recipe
 
 ## Testing with other mods loaded
 
-`-PextraMods=<jar>[;<jar>...]` loads other mods' jars into a mod's dev runs (game tests and client tests) through `fabric.addMods`, next to Stormie's Spiders (`gradle/stormies-spiders.gradle`; Reworked Mobs and runs that load it). Client part `oracle` (Reworked Mobs) checks the terrain oracle on a normal world.
+`-PextraMods=<jar>[;<jar>...]` loads other mods' jars into a mod's dev runs (game tests and client tests) through `fabric.addMods`, next to Stormie's Spiders (`gradle/stormies-spiders.gradle`; Reworked Mobs and runs that load it). `python3 tools/compat-test.py <mod> <slug> [slug...] [--milestone] [--filter=<sel>] [--client=<parts>]` fetches 26.3 Fabric builds and their required Modrinth dependencies into `build/compat-mods/` and runs the target mod's tests against them. Client part `oracle` (Reworked Mobs) checks the terrain oracle on a normal world.
 
 ## Open
 
 - **Locator mods and our structures:** any locator mod could point straight at a Relic Vault (skipping the relic map hunt) or at crypt yards, camps and trader posts. Tagging a structure `c:hidden_from_locator_selection` hides it. Not urgent now that the owner doesn't use Explorer's Compass; decide before a release.
-
-- A compatibility test setup: an option that loads chosen Modrinth mods into our game test runs (as Stormie's Spiders is loaded today), so the "test" rows above get real runs and screenshots.

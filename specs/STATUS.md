@@ -104,7 +104,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 **Ancient Fabricators** ([spec](mob-factory/README.md))
 - built: a Fabricator beside every ancient city: look, teleporter, hidden spawner, Warden, debuffs, loot ([§](mob-factory/running.md))
 - built: secrets and the lower city ([§](mob-factory/secrets.md))
-- designed (ready to assign): Fabricators as real structures with their own placement grid, near ancient cities when possible; then `/locate` and Seeking point straight at them ([§](mob-factory/real-structures.md))
+- built: Fabricators as real structures with their own placement grid in deep dark biomes, linking to nearby ancient cities when within reach; `/locate`, explorer maps and Seeking point straight at them ([§](mob-factory/real-structures.md))
 - parked: why challenge a Fabricator, office jukebox loop, totem of spawning ([§](mob-factory/README.md#parked))
 
 **Wither Captain** ([spec](wither-captain.md))
@@ -157,7 +157,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: pyramid caps Base Power; every living thing in range ([§](reworked-beacons.md#the-beacon-owner-decisions))
 - built: standalone unconsumed items for the six vanilla powers ([§](reworked-beacons.md#standalone-reworked-beacons-without-infused-gems-owner-2026-11-16))
 - built: upside-down beacons and underground pairs ([§](reworked-beacons.md#range))
-- parked: compatibility tests against other beacon mods ([§](reworked-beacons.md#open))
+- built: compatibility checked against beacon mods (`beyondbasicbeacons` in `breaks`; Underground Beacons and Extended Beacon Range pass milestone tests) ([§](compat.md))
 
 ## Bubba's Reworked Mining ([spec](reworked-mining.md))
 - built: the plateau curve: diamond at vanilla speed, netherite faster, everything below iron on one slower plateau per block kind, deepslate hit hardest ([§](reworked-mining.md#the-curve-owner-2026-11-29))

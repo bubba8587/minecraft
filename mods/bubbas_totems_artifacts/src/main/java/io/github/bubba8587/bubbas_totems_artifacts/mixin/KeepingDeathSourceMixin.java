@@ -10,17 +10,20 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 
-/** Totem of Keeping (keeping/Keeping): the killing damage, for the drops it decides on. */
-@Mixin(LivingEntity.class)
+/** Totem of Keeping (keeping/Keeping): claims a kept death before dropAllDeathLoot so grave mods leave it alone. */
+@Mixin(value = LivingEntity.class, priority = 500)
 abstract class KeepingDeathSourceMixin {
 	@WrapMethod(method = "dropAllDeathLoot")
 	private void bta$dyingFrom(ServerLevel level, DamageSource source, Operation<Void> original) {
-		if (!((Object) this instanceof ServerPlayer)) {
+		if (!((Object) this instanceof ServerPlayer player)) {
 			original.call(level, source);
 			return;
 		}
 		Keeping.DYING_FROM.set(source);
 		try {
+			if (Keeping.tryKeep(level, player)) {
+				return;
+			}
 			original.call(level, source);
 		} finally {
 			Keeping.DYING_FROM.remove();

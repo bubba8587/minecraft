@@ -168,7 +168,7 @@ Technical choices, not leaves: change them when a better way turns up.
 
 - **Builder's choices to review** (marked *(agent's choice)* above): screen wording and the item-name line; standalone effects ambient with particles, spectators unaffected; no maximum gap between paired beacons; a pair beats a sky beam on the same floor beacon; a pair's beam shows even with no item; the colour of standalone power lines.
 - **Gem strength in a beacon:** half a full netherite set (`BEACON_SHARE` 0.5, `specs/effect-gems/README.md`), approved for now (owner); revisit after playtesting.
-- **Compatibility before release:** test against Beyond Basic Beacons / Potion Beacons (likely mark incompatible) and Underground Beacons / Extended Beacon Range (BACKLOG).
+- **Compatibility checked (2026-12-03):** `beyondbasicbeacons` marked in `breaks` (both replace the vanilla beacon menu/screen); Underground Beacons and Extended Beacon Range pass the full milestone suite; Potion Beacons adds its own separate block with no vanilla beacon mixins (its 26.3-1.0 build fails registry loading on its own).
 - Not done: a client screenshot of the beacon screen holding a gem (for the player docs).
 
 ## Milestone test objectives
