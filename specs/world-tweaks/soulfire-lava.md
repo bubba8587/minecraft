@@ -13,7 +13,6 @@ A Nether-only glowing cyan lava found in Soul Sand Valleys, built around the rep
 ## Fire + Soulfire element (owner)
 
 - **Light:** level **10** (same as vanilla soul fire, dimmer and moodier than orange lava's 15). The fluid's own surface renders full-bright (vanilla's `emissiveRendering`, as magma blocks use), so the pool glows while lighting its surroundings at 10.
-- **Look:** vanilla's lava (CF32J's at 32x) in soul fire's cyan, with two pale soul faces per tile (the soul particle's front and turned poses) that surface and fade at different points in the lava's animation.
 - **Items:** burns dropped items just like vanilla lava (fireproof / Netherite items survive).
 - **Fire spread:** spreads fire to nearby air/flammable blocks like vanilla lava using `BaseFireBlock.getState` (blue **soul fire** on soul sand/soil, normal fire on flammables).
 - **Entities:**
