@@ -22,6 +22,7 @@ import os
 import random
 import sys
 import zipfile
+import zlib
 from pathlib import Path
 from PIL import Image
 
@@ -93,28 +94,62 @@ def _baseplate(P, hi=False):
 	]
 
 
-# --- 32x32 (16x) / 64x64 (32x) Atlas Layout ----------------------------------------------------------
-#   TL (0,0)-(16,16)   [UV 0..8, 0..8]   : Exact 1:1 front elevation from held icon (outer outline stripped & edge-dilated)
-#   TR (16,0)-(32,16)  [UV 8..16, 0..8]  : Horizontally mirrored sculpted back elevation (clean back, no front eyes/emblem)
-#   BL (0,16)-(16,32)  [UV 0..8, 8..16]  : 4x4 shaded material swatch tiles for side/extrusion faces
-#   BR (16,16)-(32,32) [UV 8..16, 8..16] : 6x6 top tiles + Warding transparent crossed-flame tile
-
-TILE_RECTS = {
-	"body":      (0, 16, 4, 20),
-	"dark":      (4, 16, 8, 20),
-	"trim":      (8, 16, 12, 20),
-	"accent":    (12, 16, 16, 20),
-	"bright":    (0, 20, 4, 24),
-	"extra":     (4, 20, 8, 24),
-	"head_top":  (16, 16, 22, 22),
-	"crown_top": (22, 16, 28, 22),
-	"flame":     (16, 24, 24, 28),
+# --- Atlas layout: 64x64 (16x) / 128x128 (32x), in 16x pixels --------------------------------------
+#   (0,0)-(16,16)   front elevation from the held icon (outline stripped, edges dilated)
+#   (16,0)-(32,16)  back elevation, mirrored so south-face UVs run u0 < u1
+#   16x16 slots     one per swatch, tiled full with its own pattern, so every mip level of a slot
+#                   averages only its own colours (no neighbouring swatch bleeding into faces seen edge-on)
+ATLAS = 64
+UVPX = 16 / ATLAS  # UV units per 16x pixel
+BACK_U = 16 * UVPX
+SLOT = 16
+SLOTS = {"body": (32, 0), "dark": (48, 0), "trim": (0, 16), "accent": (16, 16), "bright": (32, 16), "extra": (48, 16),
+	"head_top": (0, 32), "crown_top": (16, 32), "flame": (32, 32)}
+TILE_SIZE = {"body": (4, 4), "dark": (4, 4), "trim": (4, 4), "accent": (4, 4), "bright": (4, 4), "extra": (4, 4),
+	"head_top": (6, 6), "crown_top": (6, 6), "flame": (8, 4)}
+TILE_RECTS = {k: (x, y, x + TILE_SIZE[k][0], y + TILE_SIZE[k][1]) for k, (x, y) in SLOTS.items()}
+OLD_TILE_RECTS = {  # the 32x32 layout before slots, for converting committed atlases
+	"body": (0, 16, 4, 20), "dark": (4, 16, 8, 20), "trim": (8, 16, 12, 20), "accent": (12, 16, 16, 20),
+	"bright": (0, 20, 4, 24), "extra": (4, 20, 8, 24), "head_top": (16, 16, 22, 22), "crown_top": (22, 16, 28, 22),
+	"flame": (16, 24, 24, 28),
 }
+
+
+def compose_atlas(front, back, tiles, scale, bg):
+	"""The slotted atlas from its pieces on a bg-coloured sheet: front and back elevations, and each swatch tile
+	repeated over its slot (the flame tile once, on transparency)."""
+	atlas = Image.new("RGBA", (ATLAS * scale, ATLAS * scale), bg)
+	atlas.paste(front, (0, 0))
+	atlas.paste(back, (16 * scale, 0))
+	for name, tile in tiles.items():
+		sx, sy = SLOTS[name]
+		if name == "flame":
+			atlas.paste(Image.new("RGBA", (SLOT * scale, SLOT * scale), (0, 0, 0, 0)), (sx * scale, sy * scale))
+			atlas.paste(tile, (sx * scale, sy * scale))
+			continue
+		for oy in range(0, SLOT * scale, tile.height):
+			for ox in range(0, SLOT * scale, tile.width):
+				atlas.paste(tile.crop((0, 0, min(tile.width, SLOT * scale - ox), min(tile.height, SLOT * scale - oy))),
+					((sx * scale) + ox, (sy * scale) + oy))
+	return atlas
+
+
+def relayout(old, scale):
+	"""A committed 32x32 / 64x64 atlas moved into the slotted layout, pixel for pixel."""
+	s = scale
+	front = old.crop((0, 0, 16 * s, 16 * s))
+	back = old.crop((16 * s, 0, 32 * s, 16 * s))
+	tiles = {}
+	for name, (u0, v0, u1, v1) in OLD_TILE_RECTS.items():
+		tile = old.crop((u0 * s, v0 * s, u1 * s, v1 * s))
+		if name == "flame" or tile.getextrema()[3][1] > 0:
+			tiles[name] = tile
+	return compose_atlas(front, back, tiles, scale, old.getpixel((1 * s, 17 * s)))
 
 
 def _tile_uv(tile_name):
 	u0, v0, u1, v1 = TILE_RECTS[tile_name]
-	return [u0 * 0.5, v0 * 0.5, u1 * 0.5, v1 * 0.5]
+	return [u0 * UVPX, v0 * UVPX, u1 * UVPX, v1 * UVPX]
 
 
 UV_SHRINK = 0.1  # vanilla ItemModelGenerator's inset for one-texel extruded edges
@@ -131,7 +166,7 @@ def _tile_crop(tile_name, u, w, v, h):
 	ou = min(u % tw, tw - w)
 	ov = min(v % th, th - h)
 	e = TILE_INSET
-	return [(u0 + ou) * 0.5 + e, (v0 + ov) * 0.5 + e, (u0 + ou + w) * 0.5 - e, (v0 + ov + h) * 0.5 - e]
+	return [(u0 + ou) * UVPX + e, (v0 + ov) * UVPX + e, (u0 + ou + w) * UVPX - e, (v0 + ov + h) * UVPX - e]
 
 
 def _chunks(a0, a1, size):
@@ -735,13 +770,13 @@ def _undying_mask(shifted, outline_chars, scale):
 
 def _texel_uv(c0, c1, r0, r1, step):
 	"""Front-elevation UV of cells c0..c1 x r0..r1 (c1 < c0 mirrors it)."""
-	return [c0 * step * 0.5, r0 * step * 0.5, c1 * step * 0.5, r1 * step * 0.5]
+	return [c0 * step * UVPX, r0 * step * UVPX, c1 * step * UVPX, r1 * step * UVPX]
 
 
 def _back_texel_uv(c, r0, r1, step):
 	"""Back-elevation UV of column c, rows r0..r1."""
 	x0 = 16.0 - (c + 1) * step
-	return [8.0 + x0 * 0.5, r0 * step * 0.5, 8.0 + (x0 + step) * 0.5, r1 * step * 0.5]
+	return [BACK_U + x0 * UVPX, r0 * step * UVPX, BACK_U + (x0 + step) * UVPX, r1 * step * UVPX]
 
 
 def _body_walls(keys, step, eps=1e-4):
@@ -808,7 +843,7 @@ def _wall(d, line, a0, a1, za, zb, kind, light, step, F):
 		if kind[0] == "front":
 			uv = _texel_uv(c1, c0, r, r + 1, step)
 		else:
-			uv = [8.0 + x0 * 0.5, r * step * 0.5, 8.0 + x1 * 0.5, (r + 1) * step * 0.5]
+			uv = [BACK_U + x0 * UVPX, r * step * UVPX, BACK_U + x1 * UVPX, (r + 1) * step * UVPX]
 		return [box([x0, y, za], [x1, y, zb], {d: face(_shrink(uv, 1), F)}, **extra)]
 	tu0, tv0, tu1, tv1 = TILE_RECTS[kind[1]]
 	return [box([xa, y, zc], [xb, y, zd], {d: face(_tile_crop(kind[1], xa, xb - xa, zc, zd - zc), F)}, **extra)
@@ -1175,8 +1210,8 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 		x1 = 16.0 - c0 * step
 		y0 = 16.0 - r1 * step
 		y1 = 16.0 - r0 * step
-		f_uv = [c0 * step * 0.5, r0 * step * 0.5, c1 * step * 0.5, r1 * step * 0.5]
-		b_uv = [8.0 + x0 * 0.5, r0 * step * 0.5, 8.0 + x1 * 0.5, r1 * step * 0.5]
+		f_uv = [c0 * step * UVPX, r0 * step * UVPX, c1 * step * UVPX, r1 * step * UVPX]
+		b_uv = [BACK_U + x0 * UVPX, r0 * step * UVPX, BACK_U + x1 * UVPX, r1 * step * UVPX]
 		extra = {"light_emission": light} if light else {}
 		el.append(box([x0, y0, z0], [x1, y1, z1], {"north": face(f_uv, F), "south": face(b_uv, F)}, **extra))
 
@@ -1189,7 +1224,7 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 		x1 = 16.0 - c0 * step
 		y0 = 16.0 - r1 * step
 		y1 = 16.0 - r0 * step
-		f_uv = [c0 * step * 0.5, r0 * step * 0.5, c1 * step * 0.5, r1 * step * 0.5]
+		f_uv = [c0 * step * UVPX, r0 * step * UVPX, c1 * step * UVPX, r1 * step * UVPX]
 		fmap = {
 			"north": face(f_uv, F),
 			"east":  face(_texel_uv(c0, c0 + 1, r0, r1, step), F),
@@ -1250,18 +1285,14 @@ def build_atlas(name, grid16, grid32, pal, outline_chars, tiles_cfg, back_cfg, s
 
 	back = _make_back_quad(shifted, mask, pal, back_cfg, scale, seed=101 + len(name) * 7 + scale)
 
-	atlas = Image.new("RGBA", (32 * scale, 32 * scale), rgba(pal[tiles_cfg["body"][len(tiles_cfg["body"]) // 2]]))
-	atlas.paste(front, (0, 0))
-	atlas.paste(back, (16 * scale, 0))
-
+	tiles = {}
 	for tname, ramp in tiles_cfg.items():
-		u0, v0, u1, v1 = TILE_RECTS[tname]
-		tile = _render_swatch(u1 - u0, v1 - v0, ramp, pal, scale, seed=211 + hash((name, tname)) % 997, grain=(scale == 1))
-		atlas.paste(tile, (u0 * scale, v0 * scale))
+		w, h = TILE_SIZE[tname]
+		tiles[tname] = _render_swatch(w, h, ramp, pal, scale, seed=211 + zlib.crc32(f"{name}/{tname}".encode()) % 997,
+			grain=(scale == 1))
 
 	if name == "warding":
-		fu0, fv0, fu1, fv1 = TILE_RECTS["flame"]
-		fw, fh = (fu1 - fu0) * scale, (fv1 - fv0) * scale
+		fw, fh = TILE_SIZE["flame"][0] * scale, TILE_SIZE["flame"][1] * scale
 		fl = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
 		flpx = fl.load()
 		src = WT.ICON16 if scale == 1 else WT.ICON32
@@ -1271,8 +1302,9 @@ def build_atlas(name, grid16, grid32, pal, outline_chars, tiles_cfg, back_cfg, s
 				ch = src[ry][c_off + rx]
 				if ch in ("a", "b", "c", "d"):
 					flpx[rx, ry] = rgba(WT.PALETTE[ch])
-		atlas.paste(fl, (fu0 * scale, fv0 * scale))
+		tiles["flame"] = fl
 
+	atlas = compose_atlas(front, back, tiles, scale, rgba(pal[tiles_cfg["body"][len(tiles_cfg["body"]) // 2]]))
 	return atlas
 
 
@@ -1388,10 +1420,22 @@ def main():
 	ap = argparse.ArgumentParser(description="Generate all 12 totem statues (16x & 32x).")
 	ap.add_argument("--vanilla", help="Path to vanilla Minecraft jar, extracted vanilla dir, or 16x totem_of_undying.png")
 	ap.add_argument("--faithful32", help="Faithful 32x zip, dir, or 32x totem_of_undying.png (default: tools/faithful32.py)")
+	ap.add_argument("--textures", action="store_true", help="also redraw the textures (their swatch grain changes); default: models only")
+	ap.add_argument("--relayout", action="store_true", help="move committed 32x32 / 64x64 statue atlases into the slotted layout, then stop")
 	args = ap.parse_args()
 
+	if args.relayout:
+		for name in ORDER:
+			for s, base in ((1, RES / f"assets/{MOD}"), (2, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")):
+				p = base / f"textures/block/totem_statue_{name}.png"
+				old = Image.open(p).convert("RGBA")
+				if old.size == (32 * s, 32 * s):
+					relayout(old, s).save(p)
+					print("relaid out", p.relative_to(RES))
+		return
+
 	# 1. Plinth texture (16x & 32x).
-	for s, base in ((1, RES / f"assets/{MOD}"), (2, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")):
+	for s, base in ((1, RES / f"assets/{MOD}"), (2, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")) if args.textures else ():
 		out = base / "textures/block"
 		out.mkdir(parents=True, exist_ok=True)
 		img = render(PLINTH, DEEP) if s == 1 else render32(PLINTH, DEEP, DEEP_MAT, smooth=False, bevel=1, grain=("deep",), seed=3, cf=True, grain_p=0.05)
@@ -1418,13 +1462,13 @@ def main():
 				committed = RES / f"resourcepacks/{MOD}_32x/assets/{MOD}/textures/block/totem_statue_undying.png"
 				if committed.is_file():
 					im = Image.open(committed).convert("RGBA")
-					if im.size == (64, 64):
+					if im.size in ((64, 64), (ATLAS * 2, ATLAS * 2)):
 						exact32 = im.crop((0, 0, 32, 32))
 						g32 = _rgba_to_undying_grid(exact32)
 				if g32 is None:
 					g32 = ["".join(ch * 2 for ch in r) for r in g16 for _ in range(2)]
 
-		for s, exact, base in ((1, exact16, RES / f"assets/{MOD}"), (2, exact32, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")):
+		for s, exact, base in ((1, exact16, RES / f"assets/{MOD}"), (2, exact32, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")) if args.textures else ():
 			out = base / "textures/block"
 			out.mkdir(parents=True, exist_ok=True)
 			if name == "undying" and s == 2 and f32_undying is None and (out / "totem_statue_undying.png").is_file():
