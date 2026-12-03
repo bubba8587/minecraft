@@ -814,6 +814,13 @@ DEPTH_PLANS = {
 }
 
 
+def _check_voxel_grid(name, model, grid):
+	"""Every coordinate on the model's own pixel grid: whole pixels at 16x, half pixels at 32x."""
+	bad = [e for e in model["elements"] for v in e["from"] + e["to"] if (v / grid) != int(v / grid)]
+	if bad:
+		raise SystemExit(f"{name}: {len(bad)} element(s) off the voxel grid, e.g. {bad[0]['from']} -> {bad[0]['to']}")
+
+
 def _plan_key(name, r, c, ch, step):
 	"""The (z0, z1, side, top, light) of a cell from the statue's depth plan, or None without a plan."""
 	plan = DEPTH_PLANS.get(name)
@@ -1132,6 +1139,7 @@ def main():
 			mdir = base / "models/block"
 			mdir.mkdir(parents=True, exist_ok=True)
 			m = compile_statue_model(name, raw, oc, hi=hi)
+			_check_voxel_grid(name, m, 0.5 if hi else 1.0)
 			counts.append(len(m["elements"]))
 			(mdir / f"totem_statue_{name}.json").write_text(json.dumps(m, indent="\t") + "\n", encoding="utf-8")
 		print(f"compiled statue {name:14s} (16x: {counts[0]:3d} boxes, 32x: {counts[1]:3d} boxes)")
