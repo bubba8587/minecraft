@@ -31,8 +31,9 @@ From the `java-latest` branch (December 2026).
 | `block/soulfire_lava_still.png` (+ `.mcmeta`) | `block/lava_still.png` (+ `.mcmeta`) |
 | `block/soulfire_lava_flow.png` (+ `.mcmeta`) | `block/lava_flow.png` (+ `.mcmeta`) |
 | `item/soulfire_lava_bucket.png` | `item/lava_bucket.png` |
+| souls in `block/soulfire_lava_still.png`, `block/soulfire_lava_flow.png` | `particle/soul_0.png`, `particle/soul_1.png` |
 
-What changed: each lava pixel is mapped by brightness onto vanilla soul fire's cyan colours; the bucket's iron is untouched. The pixels, animation and shading are CF32J's.
+What changed: each lava pixel is mapped by brightness onto vanilla soul fire's cyan colours; the bucket's iron is untouched; CF32J's soul particle faces are blended into the lava animation in soul colours. The pixels, animation and shading are CF32J's.
 
 ### Bubba's Reworked Mobs: biome creeper skins
 
