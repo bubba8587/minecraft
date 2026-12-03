@@ -121,3 +121,30 @@ def egg_shade(mask, ramp, lo=0.6, hi=None, light=(-0.5, -0.65, 0.6)):
 			i = 0.0 if u + v > -0.2 else min(i, 1.0)
 		out[(x, y)] = i
 	return out
+
+
+def trace_mask(cells, size=16, centre=4.0):
+	"""A 16x shape {(x, y)} traced at 32x: the outline's stair-steps become smooth curves (the 16x occupancy is
+	softened with a [1, centre, 1] kernel, read at each 32x pixel centre and cut at one half), thin parts kept."""
+	k = (1.0, centre, 1.0)
+	n = sum(k)
+	occ = [[1.0 if (x, y) in cells else 0.0 for x in range(size)] for y in range(size)]
+	at = lambda g, x, y: g[y][x] if 0 <= x < size and 0 <= y < size else 0.0
+	row = [[sum(k[i + 1] * at(occ, x + i, y) for i in (-1, 0, 1)) / n for x in range(size)] for y in range(size)]
+	soft = [[sum(k[i + 1] * at(row, x, y + i) for i in (-1, 0, 1)) / n for x in range(size)] for y in range(size)]
+	out = set()
+	for y in range(size * 2):
+		for x in range(size * 2):
+			fx, fy = (x + 0.5) / 2 - 0.5, (y + 0.5) / 2 - 0.5
+			x0, y0 = math.floor(fx), math.floor(fy)
+			tx, ty = fx - x0, fy - y0
+			v = (at(soft, x0, y0) * (1 - tx) * (1 - ty) + at(soft, x0 + 1, y0) * tx * (1 - ty)
+				+ at(soft, x0, y0 + 1) * (1 - tx) * ty + at(soft, x0 + 1, y0 + 1) * tx * ty)
+			if v >= 0.5 - 1e-9:
+				out.add((x, y))
+	return out
+
+
+def cells_of(rows, chars=None):
+	"""{(x, y)} of a 16x grid's cells that are not "." (or are in chars)."""
+	return {(x, y) for y, r in enumerate(rows) for x, ch in enumerate(r) if (ch in chars if chars else ch != ".")}
