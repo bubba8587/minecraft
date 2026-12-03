@@ -121,6 +121,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: soul blaze materials ([§](soulfire.md#soul-blaze-materials-owner))
 - built: Soulfire burning ([§](soulfire.md#soulfire-burning-owner))
 - built: Soulguard ([§](soulfire.md#soulguard-owner))
+- built: Soulflame and Soulfire Aspect, soul sand valley skeletons with Soulflame bows ([§](soulfire.md#soulflame-and-soulfire-aspect-owner-2026-12-03))
 - built: Eye of the Soul and Phasing ([§](soulfire.md#eye-of-the-soul-phasing-owner-2026-11-25))
 
 ## Bubba's Totems & Artifacts ([spec](totems-artifacts/README.md))

@@ -1,5 +1,7 @@
 {
   "values": [
-    "bubbas_reworked_mobs:soulguard"
+    "bubbas_reworked_mobs:soulguard",
+    "bubbas_reworked_mobs:soulflame",
+    "bubbas_reworked_mobs:soulfire_aspect"
   ]
 }

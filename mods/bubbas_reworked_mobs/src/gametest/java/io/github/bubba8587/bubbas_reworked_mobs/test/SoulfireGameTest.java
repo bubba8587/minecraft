@@ -276,17 +276,53 @@ public class SoulfireGameTest {
 		helper.succeed();
 	}
 
-	/** Every listed Nether chest holds a Soulguard book entry at BOOK_CHANCE. */
+	/** Every listed Nether chest holds a Soulguard, a Soulflame and a Soulfire Aspect book entry, each at BOOK_CHANCE. */
 	@GameTest(maxTicks = 5)
 	public void soulguardBooksInNetherChests(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		String soulguard = Soulfire.SOULGUARD_ENCHANTMENT.identifier().toString();
-		for (Identifier id : SoulfireTuning.BOOK_CHESTS) {
-			var books = LootLook.of(level, ResourceKey.create(Registries.LOOT_TABLE, id), Items.BOOK).stream()
-					.filter(e -> LootLook.mentions(e, soulguard)).toList();
-			helper.assertTrue(books.stream().anyMatch(e -> Math.abs(e.chance() - SoulfireTuning.BOOK_CHANCE) < 1.0E-4F),
-					id + ": Soulguard book entries " + books.stream().map(LootLook.Entry::chance).toList());
+		for (ResourceKey<Enchantment> book : Soulfire.BOOK_ENCHANTMENTS) {
+			String name = book.identifier().toString();
+			for (Identifier id : SoulfireTuning.BOOK_CHESTS) {
+				var books = LootLook.of(level, ResourceKey.create(Registries.LOOT_TABLE, id), Items.BOOK).stream()
+						.filter(e -> LootLook.mentions(e, name)).toList();
+				helper.assertTrue(books.stream().anyMatch(e -> Math.abs(e.chance() - SoulfireTuning.BOOK_CHANCE) < 1.0E-4F),
+						id + ": " + name + " book entries " + books.stream().map(LootLook.Entry::chance).toList());
+			}
 		}
+		helper.succeed();
+	}
+
+	/** Soulflame and Soulfire Aspect: treasure, incompatible with Flame and Fire Aspect, and they set Soulfire where those set fire. */
+	@GameTest(maxTicks = 5)
+	public void soulflameAndSoulfireAspect(GameTestHelper helper) {
+		TestFloors.stone(helper);
+		ServerLevel level = helper.getLevel();
+		var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+		Holder<Enchantment> soulflame = enchantments.getOrThrow(Soulfire.SOULFLAME);
+		Holder<Enchantment> aspect = enchantments.getOrThrow(Soulfire.SOULFIRE_ASPECT);
+		helper.assertFalse(Enchantment.areCompatible(soulflame, enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FLAME)), "Soulflame goes with Flame");
+		helper.assertFalse(Enchantment.areCompatible(aspect, enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FIRE_ASPECT)), "Soulfire Aspect goes with Fire Aspect");
+		for (Holder<Enchantment> e : List.of(soulflame, aspect)) {
+			helper.assertTrue(e.is(EnchantmentTags.TREASURE) && !e.is(EnchantmentTags.IN_ENCHANTING_TABLE) && !e.is(EnchantmentTags.TRADEABLE)
+					&& !e.is(EnchantmentTags.ON_RANDOM_LOOT), e.getRegisteredName() + " is in a vanilla random pool");
+		}
+		helper.assertTrue(soulflame.value().canEnchant(new ItemStack(Items.BOW)) && aspect.value().canEnchant(new ItemStack(Items.IRON_SWORD)), "wrong items");
+
+		Zombie zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new Vec3(1.5, 1.0, 1.5));
+		ItemStack sword = new ItemStack(Items.IRON_SWORD);
+		sword.enchant(aspect, 2);
+		zombie.setItemSlot(EquipmentSlot.MAINHAND, sword);
+		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(1.5, 1.0, 2.5));
+		zombie.doHurtTarget(level, pig);
+		helper.assertTrue(pig.isOnFire() && SoulBurning.isSoulBurning(pig), "a Soulfire Aspect hit didn't set Soulfire");
+		helper.assertTrue(pig.getRemainingFireTicks() >= 150, "Soulfire Aspect II should burn about 8 s, got " + pig.getRemainingFireTicks() + " ticks");
+
+		ItemStack bow = new ItemStack(Items.BOW);
+		bow.enchant(soulflame, 1);
+		var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(level, zombie, new ItemStack(Items.ARROW), bow);
+		EnchantmentHelper.onProjectileSpawned(level, bow, arrow, item -> {});
+		helper.assertTrue(arrow.isOnFire() && SoulBurning.isSoulBurning(arrow), "a Soulflame arrow isn't soul-burning");
+		arrow.discard();
 		helper.succeed();
 	}
 

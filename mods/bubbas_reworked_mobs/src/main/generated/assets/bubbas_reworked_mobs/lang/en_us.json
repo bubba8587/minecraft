@@ -28,6 +28,8 @@
   "death.attack.bubbas_reworked_mobs.soul_fire.player": "%1$s walked into soul fire while fighting %2$s",
   "effect.bubbas_reworked_mobs.phasing": "Phasing",
   "effect.bubbas_reworked_mobs.soulguard": "Soulguard",
+  "enchantment.bubbas_reworked_mobs.soulfire_aspect": "Soulfire Aspect",
+  "enchantment.bubbas_reworked_mobs.soulflame": "Soulflame",
   "enchantment.bubbas_reworked_mobs.soulguard": "Soulguard",
   "entity.bubbas_reworked_mobs.boss_piglin": "Boss Piglin",
   "entity.bubbas_reworked_mobs.giant_spider": "Giant Spider",

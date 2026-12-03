@@ -15,6 +15,7 @@
 		"SoulFireBlockMixin",
 		"AbstractArrowSoulfireMixin",
 		"ZombieSoulfireMixin",
+		"SoulflameSkeletonMixin",
 		"TotemBypassMixin",
 		"BoggedLurkMixin",
 		"CampGuardStrollMixin",

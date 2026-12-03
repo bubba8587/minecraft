@@ -239,6 +239,8 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.soulfire.Soulfire.SOUL_FIRE_CHARGE, "Soul Fire Charge");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.soulfire.Soulfire.SOULGUARD.value().getDescriptionId(), "Soulguard");
 			builder.add("enchantment.bubbas_reworked_mobs.soulguard", "Soulguard");
+			builder.add("enchantment.bubbas_reworked_mobs.soulflame", "Soulflame");
+			builder.add("enchantment.bubbas_reworked_mobs.soulfire_aspect", "Soulfire Aspect");
 			builder.add("item.minecraft.potion.effect.bubbas_reworked_mobs.soulguard", "Potion of Soulguard");
 			builder.add("item.minecraft.splash_potion.effect.bubbas_reworked_mobs.soulguard", "Splash Potion of Soulguard");
 			builder.add("item.minecraft.lingering_potion.effect.bubbas_reworked_mobs.soulguard", "Lingering Potion of Soulguard");

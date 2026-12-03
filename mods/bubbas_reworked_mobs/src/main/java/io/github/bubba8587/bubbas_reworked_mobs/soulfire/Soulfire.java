@@ -1,6 +1,8 @@
 // dte:C1,B15,B17
 package io.github.bubba8587.bubbas_reworked_mobs.soulfire;
 
+import java.util.List;
+
 import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -46,6 +48,12 @@ public final class Soulfire {
 
 	// --- Soulguard ---
 	public static final ResourceKey<Enchantment> SOULGUARD_ENCHANTMENT = ResourceKey.create(Registries.ENCHANTMENT, BubbasReworkedMobs.id("soulguard"));
+
+	// --- Soulflame and Soulfire Aspect ---
+	public static final ResourceKey<Enchantment> SOULFLAME = ResourceKey.create(Registries.ENCHANTMENT, BubbasReworkedMobs.id("soulflame"));
+	public static final ResourceKey<Enchantment> SOULFIRE_ASPECT = ResourceKey.create(Registries.ENCHANTMENT, BubbasReworkedMobs.id("soulfire_aspect"));
+	/** The treasure enchantments found as books in BOOK_CHESTS. */
+	public static final List<ResourceKey<Enchantment>> BOOK_ENCHANTMENTS = List.of(SOULGUARD_ENCHANTMENT, SOULFLAME, SOULFIRE_ASPECT);
 	public static final Holder<MobEffect> SOULGUARD = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, BubbasReworkedMobs.id("soulguard"),
 			new MobEffect(MobEffectCategory.BENEFICIAL, SoulfireTuning.COLOR) {
 			});
@@ -86,14 +94,17 @@ public final class Soulfire {
 	}
 
 	public static void initialize() {
+		Registry.register(BuiltInRegistries.ENCHANTMENT_ENTITY_EFFECT_TYPE, BubbasReworkedMobs.id("soul_ignite"), SoulIgnite.CODEC);
 		DispenserBlock.registerProjectileBehavior(SOUL_FIRE_CHARGE);
 		LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
 			if (source == LootTableSource.REPLACED || !SoulfireTuning.BOOK_CHESTS.contains(key.identifier())) {
 				return;
 			}
-			registries.lookupOrThrow(Registries.ENCHANTMENT).get(SOULGUARD_ENCHANTMENT).ifPresent(soulguard -> builder.withPool(LootPool.lootPool()
-					.add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomEnchantment().withEnchantment(soulguard)))
-					.when(LootItemRandomChanceCondition.randomChance(SoulfireTuning.BOOK_CHANCE))));
+			for (ResourceKey<Enchantment> book : BOOK_ENCHANTMENTS) {
+				registries.lookupOrThrow(Registries.ENCHANTMENT).get(book).ifPresent(e -> builder.withPool(LootPool.lootPool()
+						.add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomEnchantment().withEnchantment(e)))
+						.when(LootItemRandomChanceCondition.randomChance(SoulfireTuning.BOOK_CHANCE))));
+			}
 		});
 		SoulBurning.initialize();
 		io.github.bubba8587.bubbas_reworked_mobs.soulfire.phasing.Phasing.initialize();

@@ -79,6 +79,41 @@ public class SoulfireClientGameTest implements FabricClientGameTest {
 			tp(context, server, x + 1.0, y + 0.3, z - 3.5, 0.0F, 5.0F);
 			context.takeScreenshot("soulfire-zombie");
 
+			// --- a soul sand valley skeleton's Soulflame bow and a soul-burning arrow ----------------------------
+			server.runCommand("kill @e[type=minecraft:zombie]");
+			server.runOnServer(s -> {
+				var level = s.overworld();
+				var enchantments = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+				var skeleton = EntityTypes.SKELETON.create(level, EntitySpawnReason.COMMAND);
+				skeleton.snapTo(x - 0.5, y, z + 0.5, 200.0F, 0.0F);
+				skeleton.setYHeadRot(200.0F);
+				skeleton.setYBodyRot(200.0F);
+				skeleton.setNoAi(true);
+				skeleton.setSilent(true);
+				ItemStack bow = new ItemStack(Items.BOW);
+				bow.enchant(enchantments.getOrThrow(Soulfire.SOULFLAME), 1);
+				skeleton.setItemSlot(EquipmentSlot.MAINHAND, bow);
+				skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+				level.addFreshEntity(skeleton);
+				for (boolean soul : new boolean[] {true, false}) {
+					var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(level, x + (soul ? 1.5 : 3.0), y + 1.2, z + 0.5,
+							new ItemStack(Items.ARROW), null);
+					arrow.setNoGravity(true);
+					arrow.setDeltaMovement(0.0, 0.0, 0.0);
+					arrow.setYRot(90.0F);
+					level.addFreshEntity(arrow);
+					if (soul) {
+						SoulBurning.igniteForSeconds(arrow, 600.0F);
+					} else {
+						arrow.igniteForSeconds(600.0F);
+					}
+				}
+			});
+			context.waitTicks(20);
+			tp(context, server, x + 1.0, y + 0.6, z - 3.0, 0.0F, 5.0F);
+			context.takeScreenshot("soulflame-skeleton");
+			server.runCommand("kill @e[type=!minecraft:player]");
+
 			// --- the player soul-burning, third person ------------------------------------------------------
 			server.runCommand("gamemode survival @p");
 			server.runCommand("effect give @p minecraft:resistance infinite 4 true");

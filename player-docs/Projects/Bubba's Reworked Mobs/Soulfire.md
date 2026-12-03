@@ -24,6 +24,7 @@
 - **Phasing** from an [[Eye of the Soul]]: the player soul-burns for as long as it lasts.
 - Being hit by a **Soulfire charge**: shot by a [[Soulfire Blaze]], or thrown or fired from a dispenser as a [[Soul Blaze Items#Soul Fire Charge|Soul Fire Charge]]. A hit sets the target soul-burning for 5 seconds.
 - Being hit by an **arrow** that flew through soul fire (or Soulfire Lava from [[Bubba's World Tweaks]]).
+- Being hit with a **Soulfire Aspect** weapon or a **Soulflame** arrow (see below).
 - Being punched by a soul-burning **zombie** or **husk** (the same chance a burning zombie has to set you alight).
 - Ordinary fire doesn't put Soulfire out or turn it into normal burning: touching ordinary fire, lava or a lit ordinary campfire while soul-burning only keeps the player burning longer, still with Soulfire.
 - Soulfire ends when the fire goes out, as normal burning does.
@@ -65,3 +66,12 @@
 - [[Soulfire Blaze]]
 - [[Eye of the Soul]]
 - [[Wither Captain]]
+
+## Soulflame and Soulfire Aspect
+
+Enchantments that set Soulfire instead of ordinary fire.
+
+- **Soulflame** (bows): arrows burn with blue Soulfire and set targets soul-burning. Can't go on a bow with Flame.
+- **Soulfire Aspect** I-II (swords and other weapons that take Fire Aspect): a hit sets the target soul-burning for 4 or 8 seconds. Can't go on a weapon with Fire Aspect.
+- Both are treasure: never from the enchanting table or villagers. Found as books in bastion and Nether fortress chests and Nether outpost room chests.
+- About 1 in 4 skeletons in **Soul Sand Valleys** carry a Soulflame bow and shoot soul-burning arrows. The bow can drop, like any skeleton's.

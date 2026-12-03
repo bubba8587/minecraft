@@ -53,8 +53,10 @@ public final class SoulfireTuning {
 	public static final int LONG_POTION_TICKS = 9600;
 	/** Potion and effect colour: vanilla soul fire mid-cyan. */
 	public static final int COLOR = 0x01A7AC;
-	/** Chance a Soulguard book is added to each of these chests. */
+	/** Chance a book of each of Soulguard, Soulflame and Soulfire Aspect is added to each of these chests. */
 	public static final float BOOK_CHANCE = 0.04F;
+	/** Chance a skeleton spawning in a soul sand valley carries a Soulflame bow. */
+	public static final float SOULFLAME_SKELETON_CHANCE = 0.25F;
 	public static final List<Identifier> BOOK_CHESTS = List.of(
 			Identifier.withDefaultNamespace("chests/bastion_treasure"),
 			Identifier.withDefaultNamespace("chests/bastion_other"),
