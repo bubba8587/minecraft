@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # dte:C8,B16
-"""Scuttler Golem entity texture, its glow overlay and the spawn egg, 16x (vanilla style) and 32x (Classic Faithful
-32x Jappa style).
+"""Scuttler Golem entity texture, its glow overlay and the spawn egg, 16x (vanilla style) and 32x (Faithful 32x style).
 
 Palette: vanilla's sculk, sculk sensor, sculk catalyst and shrieker colours only (dark sculk, teal, cyan glow, catalyst
-bone). The 32x is drawn at 32x from the same face plan, palette shades only, grain as two-pixel clumps
-(specs/textures.md), not upscaled. The box list matches ScuttlerGolemModel.createBodyLayer().
+bone). The 32x is drawn at 32x from the same face plan (specs/textures.md, "No scripted upscales"): sculk surfaces
+carry Faithful 32x's sculk grain, bone carries the bone of Faithful 32x's sculk catalyst, the face and the egg have
+their own 32x drawings. The box list matches ScuttlerGolemModel.createBodyLayer().
 
 Usage: python3 make_scuttler_golem_textures.py [--preview DIR]
 """
@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "tools"))
 import pixelart  # noqa: E402
+import faithful_mat as fm  # noqa: E402
 
 RES = HERE.parent / "src" / "main" / "resources"
 PACK32 = RES / "resourcepacks" / "bubbas_world_tweaks_32x"
@@ -36,6 +37,9 @@ RAMPS = {
 }
 SK, GL, BN = RAMPS["sk"], RAMPS["gl"], RAMPS["bn"]
 CYAN = GL[6]
+# 32x surfaces: Faithful 32x's sculk and the bone of its sculk catalyst
+SCULK32 = fm.Material("block/sculk.png", contrast=0.8, mix=0.35, lo=0.6, hi=1.6)
+BONE32 = fm.Material("block/sculk_catalyst_side.png", crop=(0, 17, 32, 27), contrast=1.0, mix=0.4, lo=0.7, hi=1.25)
 def faces(u, v, w, h, d):
 	"""Face rects (x, y, w, h) in 16x texels. right = -x side, left = +x side, front = -z."""
 	return {
@@ -85,10 +89,7 @@ def sculk(s, lift=0, pores=0.05, seed=0, glow=None):
 	def fn(x, y, Wd, Ht, X, Y):
 		tx, ty = X // s, Y // s  # 16x texel (absolute, so faces of one box flow together)
 		n = blob(tx + 0.5, ty + 0.5, seed + 7, 2.6)
-		if s == 1:
-			g = h01(tx, ty, seed + 11)
-		else:
-			g = h01(X // 2 + (Y % 2), Y, seed + 3)
+		g = h01(tx, ty, seed + 11) if s == 1 else 0.5
 		p = h01(tx, ty, seed + 23)
 		if p < pores:
 			# pore: teal ring, cyan core
@@ -120,7 +121,8 @@ def sculk(s, lift=0, pores=0.05, seed=0, glow=None):
 		i += lift
 		if g > 0.88:
 			i += 1
-		return SK[max(0, min(len(SK) - 1, i))]
+		c = SK[max(0, min(len(SK) - 1, i))]
+		return c if s == 1 else SCULK32.at(X, Y, c)
 	return fn
 
 
@@ -134,14 +136,16 @@ def bone(s, light=4, dark_bottom=1, dark_top=0, seed=0, grooves=False):
 			i -= 1
 		if y < dark_top * s:
 			i += 1
-		g = h01(X // 2 + (Y % 2), Y, seed) if s == 2 else h01(X, Y, seed + 5)
-		if g > 0.85:
-			i += 1
-		elif g < 0.15:
-			i -= 1
+		if s == 1:
+			g = h01(X, Y, seed + 5)
+			if g > 0.85:
+				i += 1
+			elif g < 0.15:
+				i -= 1
 		if grooves and s == 2 and x == Wd - 1:
 			i -= 1
-		return BN[max(0, min(len(BN) - 1, i))]
+		c = BN[max(0, min(len(BN) - 1, i))]
+		return c if s == 1 else BONE32.at(X, Y, c)
 	return fn
 
 
@@ -175,10 +179,6 @@ BOXES = [
 ]
 
 
-def up(rows):
-	return pixelart.upscale_grid(rows)
-
-
 def grid_face(g16, g32, pal, s, glow=None, glowchars="E", mirror=False):
 	"""A hand-drawn grid on a face; mirror for the far side of a flat plane, so both sides line up pixel for pixel."""
 	rows = g16 if s == 1 else g32
@@ -202,40 +202,18 @@ FACE16 = [
 	"ddDbmmbDdd",
 	"dDdbmmbdDd",
 ]
-EYE32 = [
-	".gggg.",
-	"gEEEGg",
-	"gEEGGg",
-	"gEGGGg",
-	"gGGGgg",
-	".gggg.",
+FACE32 = [
+	"tTTttTTTtttTTTttTTTt",
+	"ttttdttttddttttdtttt",
+	"dDggggddddddddggggDd",
+	"dgEEEGgddddddgGEEEgd",
+	"dgEEGGgddttddgGGEEgd",
+	"dgEGGGgdtddtdgGGGEgd",
+	"dgGGGggbbmmbbggGGGgd",
+	"dDggggbmmmmmmbggggDd",
+	"ddDdddbmmmmmmbdddDdd",
+	"dDddDddBbmmbBddDddDd",
 ]
-MOUTH32 = [
-	".bbmmbb.",
-	"bmmmmmmb",
-	"bmmmmmmb",
-	".BbmmbB.",
-]
-
-
-def face32():
-	"""The 16x face doubled, then the eyes and mouth redrawn round at 32x."""
-	g = [list(row) for row in up(FACE16)]
-	for x0 in (1, 13):
-		for y, row in enumerate(EYE32):
-			for x, ch in enumerate(row):
-				if ch != ".":
-					g[2 + y][x0 + x] = ch
-	for y, row in enumerate(MOUTH32):
-		for x, ch in enumerate(row):
-			if ch != ".":
-				g[6 + y][6 + x] = ch
-			elif g[6 + y][6 + x] in "bm":
-				g[6 + y][6 + x] = "d"
-	return ["".join(r) for r in g]
-
-
-FACE32 = face32()
 FACE_PAL = {
 	"d": SK[2], "D": SK[1], "t": SK[4], "T": SK[6], "E": CYAN, "G": GL[5], "g": GL[3],
 	"b": BN[3], "B": BN[4], "m": SK[0],
@@ -486,15 +464,17 @@ def gaster(cv, s, glow):
 					i += 0.6
 				elif n_ < 0.2:
 					i -= 0.5
-				g = h01(X // 2 + (Y % 2), Y, 58) if s == 2 else h01(X, Y, 59)
-				if g > 0.93:
-					i += 1
-				elif g < 0.05:
-					i -= 1
+				if s == 1:
+					g = h01(X, Y, 59)
+					if g > 0.93:
+						i += 1
+					elif g < 0.05:
+						i -= 1
 				rim = abs(sum(a * b for a, b in zip(n, fn_)))
 				if rim < 0.5:
 					i -= 0.6
-				return SK[max(0, min(len(SK) - 1, int(round(i))))]
+				c = SK[max(0, min(len(SK) - 1, int(round(i))))]
+				return c if s == 1 else SCULK32.at(X, Y, c)
 			cv.face(rect, fn)
 
 

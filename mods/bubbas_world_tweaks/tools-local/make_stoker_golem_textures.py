@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # dte:C8,B16
-"""Stoker Golem entity texture, its glow overlay and spawn egg, 16x (vanilla style) and 32x (Classic Faithful 32x Jappa
-style).
+"""Stoker Golem entity texture, its glow overlay and spawn egg, 16x (vanilla style) and 32x (Faithful 32x style).
 
 Palette: vanilla's polished blackstone ramp, stretched two shades lighter for edge highlights (a black mob needs lit
 edges to read), gilded blackstone's golds, and the furnace / campfire fire colours for the firebox, eyes and embers.
-The 32x is drawn at 32x from the same plan, palette shades only: bevels and seams one 32x pixel wide, grain in
-two-pixel clumps (specs/textures.md), not upscaled; the face grids (door, stack face, hands) have their own 32x
-drawings. The design is the walking furnace (the owner's pick of three): a furnace-block body with a barred door, a
+The 32x is drawn at 32x from the same plan (specs/textures.md, "No scripted upscales"): bevels and seams one 32x pixel
+wide, every blackstone surface carrying Faithful 32x's polished blackstone grain, the fire behind the door Faithful
+32x's lit furnace fire; the face grids (door, stack face, hands) and the egg have their own 32x drawings. The design
+is the walking furnace (the owner's pick of three): a furnace-block body with a barred door, a
 chimney-stack head with slit eyes and a crown cap. BOXES matches StokerGolemModel.createBodyLayer().
 
 The glow texture is transparent except the firebox, the hot edges of the door bars, the eyes and the crown's flue;
@@ -23,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "tools"))
 import pixelart  # noqa: E402
+import faithful_mat as fm  # noqa: E402
 
 RES = HERE.parent / "src" / "main" / "resources"
 PACK32 = RES / "resourcepacks" / "bubbas_world_tweaks_32x"
@@ -41,6 +42,11 @@ GOLD = [(69, 27, 3), (126, 69, 14), (218, 145, 15), (252, 238, 75)]
 # Furnace / campfire fire
 FIRE = [(126, 40, 10), (195, 93, 27), (255, 143, 0), (255, 216, 0), (255, 255, 151)]
 ASH = (60, 57, 59)
+
+# 32x surfaces: Faithful 32x's polished blackstone grain on the blackstone fill, its lit furnace fire behind the door
+STONE32 = fm.Material("block/polished_blackstone.png", contrast=0.85, mix=0.75, lo=0.6, hi=1.3)
+STONE_SET = set(PB) | {WARM, ASH}
+FIRE32 = fm.Material("block/furnace_front_on.png", crop=(10, 22, 22, 32))
 
 def faces(u, v, w, h, d):
 	"""Face rects (x, y, w, h) in 16x texels. right = -x side, left = +x side, front = -z."""
@@ -76,12 +82,11 @@ class Face:
 		return self.px[self.x0 + x, self.y0 + y]
 
 	def grain(self, x, y, bias=0, warm=True):
-		"""Polished blackstone grain: 16x per-pixel mottling, 32x two-pixel clumps, one shade either way."""
+		"""Polished blackstone grain: 16x per-pixel mottling one shade either way; 32x Faithful's polished blackstone."""
 		X, Y = self.x0 + x, self.y0 + y
-		if self.s == 1:
-			n = pixelart.hash01(X, Y, self.seed + 11)
-		else:
-			n = pixelart.hash01(X // 2 + (Y % 2), Y, self.seed + 3)
+		if self.s == 2:
+			return STONE32.at(X, Y, pb(BASE + bias))
+		n = pixelart.hash01(X, Y, self.seed + 11)
 		off = -1 if n < 0.16 else (1 if n > 0.82 else 0)
 		if warm and off == -1 and pixelart.hash01(X, Y, self.seed + 29) < 0.3:
 			return WARM
@@ -143,11 +148,6 @@ class Face:
 				if callable(c):
 					c = c(self, ox + x, oy + y)
 				self.put(ox + x, oy + y, c)
-
-
-def dbl(rows):
-	"""A 16x grid doubled for 32x (quick variant faces)."""
-	return ["".join(ch * 2 for ch in row) for row in rows for _ in (0, 1)]
 
 
 def gi(i):
@@ -237,7 +237,7 @@ def firebox(f, fx, fy, fw, fh):
 		for x in range(W):
 			t = 1.0 - (y + 0.5) / H
 			X, Y = f.x0 + x0 + x, f.y0 + y0 + y
-			n = pixelart.hash01(X, Y, 17) if s == 1 else pixelart.hash01(X // 2 + (Y % 2), Y, 17)
+			n = pixelart.hash01(X, Y, 17)
 			if x == 0:
 				c = pb(BASE - 3)
 			elif x == W - 1:
@@ -249,8 +249,8 @@ def firebox(f, fx, fy, fw, fh):
 			f.put(x0 + x, y0 + y, c)
 
 
-def stamp(f, rows16, rows32=None, ox=0, oy=0):
-	f.grid(rows16, rows32 or dbl(rows16), PAL, ox * f.s, oy * f.s)
+def stamp(f, rows16, rows32, ox=0, oy=0):
+	f.grid(rows16, rows32, PAL, ox * f.s, oy * f.s)
 
 
 def plain(f, bias=0, top=False):
@@ -446,12 +446,16 @@ def paint(s):
 
 # Glow overlay: fire in the firebox, the door's hot bars, the eyes, the crown's flue
 def fire_pixel(x, y, W, H, s):
-	"""Firebox fire at output pixel (x, y) of a W x H region: bright coal bed, flames licking up."""
+	"""Firebox fire at output pixel (x, y) of a W x H region: bright coal bed, flames licking up; 32x Faithful's furnace fire."""
+	if s == 2:
+		p = FIRE32.texel(x, y)
+		if fm.luma(p) < 60:
+			return FIRE[0] + ((150,) if y >= 2 else (70,))
+		return tuple(p[:3]) + (255,)
 	t = 1.0 - (y + 0.5) / H  # 0 at the bottom, 1 at the top
-	col = x // s if s == 1 else x // 2
-	h = 0.35 + 0.55 * pixelart.hash01(col, 7, 41 + s)
+	h = 0.35 + 0.55 * pixelart.hash01(x, 7, 41 + s)
 	if t < 0.3:
-		n = pixelart.hash01(x, y, 5 + s) if s == 1 else pixelart.hash01(x // 2 + (y % 2), y, 5 + s)
+		n = pixelart.hash01(x, y, 5 + s)
 		return FIRE[4] if n > 0.75 else (FIRE[3] if n > 0.25 else FIRE[2])
 	if t < h:
 		k = (t - 0.3) / max(0.01, h - 0.3)
@@ -529,14 +533,79 @@ EGG_PAL = {
 	"o": PB[0], "k": PB[0], "d": PB[1], "S": PB[2], "s": PB[3], "a": PB[5], "h": PB[6], "H": PB[7],
 	"Y": FIRE[3], "E": FIRE[2], "W": FIRE[4], "G": GOLD[2],
 }
-EGG_MAT = {"S": "stone", "s": "stone", "a": "stone", "h": "stone", "H": "stone",
-	"Y": "fire", "E": "fire", "W": "fire", "G": "gold"}
+
+
+# 32x egg, drawn at 32x: crown cap with its ember flue, chimney neck, the egg body shaded like Faithful 32x's eggs
+EGG_CAP32 = [
+	"oooooooooEEEEooooooo",
+	"ohHHHhhhhhhaaaaassSo",
+	"ohhhhhhaaaaaaasssSSo",
+	"oaaaaaaaaasssssSSSSo",
+	"oooooooooooooooooooo",
+]
+EGG_NECK32 = [
+	"ohHhhaaasssSo",
+	"ohhhaaaasssSo",
+	"ohhhaaaassSSo",
+	"ohhaaaasssSSo",
+]
+EGG_VENT32 = [
+	"dddddddddddddd",
+	"kkWYkkkkkkWYkk",
+	"kkYYkkkkkkYYkk",
+	"kkYEkkkkkkYEkk",
+	"kkEekkkkkkEekk",
+	"hhhhhhhhhhhhhj",
+]
+EGG_RIVET32 = ["Gy", "gG"]
+EGG_FIREBOX32 = [
+	"dDDDDDDDDDDd",
+	"dGGGGyGGGGGd",
+	"dg--------gd",
+	"d----------d",
+	"d----------d",
+	"d----------d",
+	"d----------d",
+	"dddddddddddd",
+]
+EGG_PAL32 = dict(EGG_PAL, D=PB[1], e=FIRE[1], g=GOLD[1], y=GOLD[3], j=PB[5])
+
+
+def egg32():
+	img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+	px = img.load()
+
+	def put(x, y, c):
+		c = tuple(c[:3])
+		if c in STONE_SET:
+			c = STONE32.at(x, y, c)
+		px[x, y] = c + (255,)
+
+	def grid(rows, ox, oy):
+		for y, row in enumerate(rows):
+			for x, ch in enumerate(row):
+				if ch == "-":
+					p = FIRE32.texel(x + 1, y + 3)
+					put(ox + x, oy + y, p if fm.luma(p) >= 60 else FIRE[0])
+				elif ch != ".":
+					put(ox + x, oy + y, EGG_PAL32[ch])
+
+	grid(EGG_NECK32 + EGG_NECK32[-2:], 10, 4)
+	body = fm.egg_mask(16, 9, 32, 12)
+	for (x, y), i in fm.egg_shade(body, PB[:8], lo=3.0, hi=7.2).items():
+		put(x, y, fm.ramp_at(PB, i))
+	grid(EGG_CAP32, 6, 0)
+	grid(EGG_VENT32, 9, 12)
+	grid(EGG_RIVET32, 8, 19)
+	grid(EGG_RIVET32, 22, 19)
+	grid(EGG_FIREBOX32, 10, 22)
+	return img
 
 
 def egg(s):
 	if s == 1:
 		return pixelart.render(EGG_GRID, EGG_PAL)
-	return pixelart.render32(EGG_GRID, EGG_PAL, material=EGG_MAT, outline="o", cf=True, grain=("stone",), seed=6, bevel=0)
+	return egg32()
 
 
 def save(img, root, rel):
