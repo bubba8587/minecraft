@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # dte:B16,C6
-"""The Totem of Warding's item texture (Bubba's Totems & Artifacts), 16x and its Classic Faithful 32x Jappa twin
-(specs/textures.md). Agent-made, listed in docs/art-todo.md for the owner to redo or tweak; never AI-generated.
+"""The Totem of Warding's item texture (Bubba's Totems & Artifacts), 16x and its 32x twin, drawn as its own
+32x grid in Faithful 32x's style (specs/textures.md, "No scripted upscales"). Agent-made, listed in docs/art-todo.md
+for the owner to redo or tweak; never AI-generated.
 
   python3 tools/warding-textures.py
 """
@@ -9,7 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pixelart import check, render, render32  # noqa: E402
+from pixelart import check, render  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "mods" / "bubbas_totems_artifacts" / "src" / "main" / "resources"
@@ -60,34 +61,34 @@ ICON32 = check([
 	"..............abba..............",
 	".............abccba.............",
 	"............abcddcba............",
+	"...........abcdddccba...........",
 	"...........abcddddcba...........",
-	"...........abccddccba...........",
-	".........oo1abccccba1oo.........",
-	"........o6654abbbba3322o........",
-	"........o65420000002321o........",
-	"........o54200000000221o........",
-	"........o540cd0000dc021o........",
-	"........o430cd0000dc011o........",
-	"........o430bc0000cb011o........",
-	".........oo3000000001oo.........",
-	"..........o2110000111o..........",
-	"..........o1110000111o..........",
-	".......ooo554433222111ooo.......",
-	".....oo66544111aa11123322oo.....",
-	"....o665544311acca112222211o....",
-	"....o55444321acddca12222111o....",
-	"....o4443322acddddca2211111o....",
-	".....o433321bcddddcb121111o.....",
-	".....o3322211bcddcb1111111o.....",
-	"......o3222111bccb1111111o......",
-	".......o3222111bb1111111o.......",
-	"........o32222211111111o........",
-	"........oo322221111111oo........",
-	".........o544332221111o.........",
-	".........o443322211111o.........",
-	"..........oo32221111oo..........",
+	".........ooabcddddcbaoo.........",
+	"........o665aabccbaa442o........",
+	"........o65564000034321o........",
+	"........o55530000002221o........",
+	"........o554dd0000dd321o........",
+	"........o553dc0000cd221o........",
+	"........o443cb0000bc221o........",
+	"........oo33b000000b21oo........",
+	"..........o4430000331o..........",
+	"..........o2333004221o..........",
+	".......ooooo33344221ooooo.......",
+	".....oo655443332222232222oo.....",
+	"....o6654433221aa1222222232o....",
+	"....o555443221abca122222221o....",
+	"....o55443321abddba12222211o....",
+	"....o4444321abcddcba2222111o....",
+	".....oo443322bcddcb321111oo.....",
+	"......o3333222bccb3221111o......",
+	"........o33333433321111o........",
+	"........o23333332221111o........",
+	"........oo233333222111oo........",
+	"..........o3333322111o..........",
+	"..........o3333322111o..........",
+	"..........o3333322111o..........",
+	"...........o32221111o...........",
 	"............oooooooo............",
-	"................................",
 ], 32)
 
 

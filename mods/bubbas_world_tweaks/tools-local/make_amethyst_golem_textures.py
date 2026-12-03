@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # dte:C8,B16
-"""Amethyst Golem entity textures (one per look) and spawn egg, 16x (vanilla style) and 32x (Faithful 32x style).
+"""Amethyst Golem entity texture, its highlight layer and spawn egg, 16x (vanilla style) and 32x (Faithful 32x style).
 
 Palette: vanilla's amethyst cluster and bud crystal ramp (lilac to pink), all amethyst, plus deep geode purples for
-the mouth and belly hole. The 32x is drawn at 32x from the same face plan (specs/textures.md, "No scripted
-upscales"): amethyst surfaces carry Faithful 32x's amethyst block grain, the egg wears Faithful 32x's medium amethyst
-bud as its crown, and facets, pits, robes and the egg are drawn at 32x. Box sizes, UV offsets and part rotations are read from AmethystGolemModel.java
-(one method per look), so the texture can't drift from the model; overlapping UVs fail the run.
+the mouth and belly hole. The 32x is the 16x drawn finer from the same plan (specs/textures.md, "No scripted
+upscales"): every fleck, facet, pit, eye and the smile in its 16x place and shape, drawn as a 32x shape with a lit or
+shade pixel; the egg is the 16x egg's outline traced at 32x with three slim crystals in the 16x's places, shaded with
+Faithful 32x's amethyst colours. Box sizes, UV offsets and part rotations are read from AmethystGolemModel.java
+(createBodyLayer), so the texture can't drift from the model; overlapping UVs fail the run.
 
 Usage: python3 make_amethyst_golem_textures.py [--dark-eyes] [--preview DIR]
 """
@@ -45,10 +46,8 @@ EYE_WHITE = (240, 245, 244)
 PUPIL = (46, 26, 82)
 EYE_RIM = (100, 71, 158)
 DARK_EYES = False
-# 32x surfaces: Faithful 32x's amethyst block grain on amethyst, its medium bud on the egg
-AME32 = fm.Material("block/amethyst_block.png", contrast=0.9, mix=0.3, lo=0.75, hi=1.3)
+# 32x egg crystals take Faithful 32x's medium amethyst bud colours
 BUD32 = "block/medium_amethyst_bud.png"
-EGG_AME32 = fm.Material("block/amethyst_block.png", contrast=0.5, mix=0.2, lo=0.85, hi=1.2)
 
 
 
@@ -152,22 +151,30 @@ def shade(mat, level):
 	return r[max(0, min(len(r) - 1, level))]
 
 
+# 32x fleck shapes, one per 16x fleck (TL, TR, BL, BR offsets): a lit fleck with a shade pixel, a dark fleck
+# shaded toward the bottom right, a light patch, a lit fleck in a light patch with a one-pixel glint
+FLECK32 = {-1: (0, -1, -1, -1), 0: (0, 0, 0, 0), 1: (1, 1, 1, 0), 2: (2, 1, 1, 1), 3: (1, 1, 1, 1)}
+
+
 def fill(mat, X, Y, s, bias=0, seed=0):
-	"""Material grain: 16x per-pixel mottling one shade either way, no pink glints (they go beige in shade); 32x Faithful's amethyst block."""
+	"""Material grain from the 16x plan: flecks one shade either way and light patches, no pink glints (they go beige in
+	shade). At 32x each fleck is drawn as a small shape at its 16x place (FLECK32)."""
 	base = BASE[mat] + bias
+	tx, ty = X // s, Y // s
+	n = pixelart.hash01(tx, ty, seed + 11)
+	m = pixelart.hash01(tx // 2, ty // 2, seed + 5)
+	off = 0
+	if n < 0.14:
+		off = -1
+	elif n > 0.84:
+		off = 1
+	if m > 0.9 and mat == "ame" and off < 1:
+		off += 1
 	if s == 1:
-		n = pixelart.hash01(X, Y, seed + 11)
-		m = pixelart.hash01(X // 2, Y // 2, seed + 5)
-		off = 0
-		if n < 0.14:
-			off = -1
-		elif n > 0.84:
-			off = 1
-		if m > 0.9 and mat == "ame" and off < 1:
-			off += 1
 		return shade(mat, base + off)
-	c = shade(mat, base)
-	return AME32.at(X, Y, c) if mat == "ame" else c
+	if m > 0.9 and mat == "ame" and off == 1:
+		off = 2 if n > 0.84 else 3
+	return shade(mat, base + FLECK32[off][(Y % 2) * 2 + X % 2])
 
 
 def grid_at(rows16, rows32, s, x, y):
@@ -187,13 +194,13 @@ FACE16 = [
 ]
 FACE32 = [
 	"llllllllllllllll",
-	"aaaaaaaaaaaaaaaa",
-	"aarWWraaaarWWraa",
-	"arWWWWraarWWWWra",
-	"arWWPPraarPPWWra",
-	"arWWPPraarPPWWra",
-	"aarWWraaaarWWraa",
-	"aassssaaaassssaa",
+	"llllllllllllllll",
+	"AAWWPPAAAAPPWWAA",
+	"AAWWPPAAAAPPWWAA",
+	"AAWWPPAAAAPPWWAA",
+	"AAWWPeAAAAePWWAA",
+	"AAAAAAAAAAAAAAAA",
+	"AAAAAAAAAAAAAAAA",
 ]
 FACE16_DARK = [
 	"llllllll",
@@ -204,24 +211,24 @@ FACE16_DARK = [
 FACE32_DARK = [
 	"llllllllllllllll",
 	"llllllllllllllll",
-	"aakeekaaaakeekaa",
+	"aawweeaaaawweeaa",
 	"aaeweeaaaaeweeaa",
 	"aaeeeeaaaaeeeeaa",
 	"aaeeeeaaaaeeeeaa",
-	"aakeekaaaakeekaa",
+	"aaaaaaaaaaaaaaaa",
 	"aaaaaaaaaaaaaaaa",
 ]
 
-# Smile on the jaw (drops open when singing); soft corners
+# Smile on the jaw (drops open when singing); corners raised
 JAW16 = [
 	"cuuc",
 	"AAAA",
 ]
 JAW32 = [
-	"naaaaaan",
-	"anmmmmna",
-	"aaaaaaaa",
-	"aaaaaaaa",
+	"ccAAAAcc",
+	"cuuuuuuc",
+	"AAAAAAAA",
+	"AAAAAAAA",
 ]
 CHEEK_R16 = ["AA", "AA"]
 CHEEK_L16 = ["AA", "AA"]
@@ -286,11 +293,6 @@ def pits32(rows16):
 						(0, 2, "K"), (1, 2, "x"), (2, 2, "D"), (3, 2, "s"), (1, 3, "s"), (2, 3, "s")):
 					if 0 <= 2 * x + dx < w and 0 <= 2 * y + dy < h:
 						g[2 * y + dy][2 * x + dx] = c
-			elif ch in "bB":
-				g[2 * y][2 * x] = "b"
-				g[2 * y][2 * x + 1] = "B"
-				g[2 * y + 1][2 * x] = "B" if ch == "B" else "b"
-				g[2 * y + 1][2 * x + 1] = "b"
 	return ["".join(r) for r in g]
 
 
@@ -581,473 +583,6 @@ def paint(s):
 
 
 
-# ---- Alternative looks (AmethystGolemLook): same palette, whites and crystal rules, their own shapes ----
-
-def budded(spots, bias=1, seed=2):
-	"""Top face with a budding-dark bed where each crystal grows out ((cx, cy, rx, ry) in 16x face texels) and a shaded ring round it."""
-	def fn(x, y, W, H, X, Y):
-		fx, fy = (x + 0.5) / S, (y + 0.5) / S
-		r = min((((fx - cx) / rx) ** 2 + ((fy - cy) / ry) ** 2) ** 0.5 for cx, cy, rx, ry in spots)
-		wob = (pixelart.hash01(int(fx * 2), int(fy * 2), 31) - 0.5) * 0.25
-		if r < 0.45:
-			return RAMPS["dark"][2] if pixelart.hash01(X // S, Y // S, 8) > 0.4 else RAMPS["ame"][1]
-		if r < 0.8 + wob:
-			return fill("ame", X, Y, S, bias - 3, seed)
-		return fill("ame", X, Y, S, bias, seed)
-	return fn
-
-
-def white_for(side):
-	"""The white that stays white on a face: cream on top, cool white front and back, lilac-white on the sides."""
-	return CREAM if side == "top" else (SIDE_WHITE[1] if side in ("left", "right") else ICE)
-
-
-def crystal(cv, F, rot, name, **kw):
-	for side, rect in F[name].items():
-		cv.face(rect, prism(rot[name], side, **kw))
-
-
-def head_mouth(cv, F, cheeks=("cheek_r", "cheek_l"), throat="throat", jaw16=None, jaw32=None, cheek=("AA", "aaaa"), bias=0):
-	"""Cheeks, the back of the mouth and the jaw, dark inside, as the Crowned look paints them."""
-	for name, inner in ((cheeks[0], "left"), (cheeks[1], "right")):
-		for side, rect in F[name].items():
-			if side == inner or side == "top":
-				cv.face(rect, dark_inside())
-			elif side == "front":
-				r16 = [cheek[0][:rect[2]]] * rect[3]
-				cv.face(rect, featured(r16, [cheek[1][:rect[2] * 2]] * (rect[3] * 2), S, 1, bias))
-			else:
-				cv.face(rect, mat_face("ame", (-1 if side == "bottom" else 0) + bias, side != "bottom", 1))
-	if throat:
-		for side, rect in F[throat].items():
-			if side in ("front", "top"):
-				cv.face(rect, dark_inside())
-			else:
-				cv.face(rect, mat_face("ame", (-1 if side == "bottom" else 0) + bias, side != "bottom", 1))
-	for side, rect in F["jaw"].items():
-		if side == "front":
-			cv.face(rect, featured(jaw16, jaw32, S, 1, bias))
-		elif side in ("top", "back"):
-			cv.face(rect, dark_inside() if side == "back" else jaw_top())
-		else:
-			cv.face(rect, mat_face("ame", -1 + bias, True, 1))
-
-
-def limb(cv, F, name, rows, top=1, bottom=-2, seed=5):
-	"""Arm, leg or fist: banded sides (rows of (material, bias) top to bottom), a lit top and a dark sole."""
-	for side, rect in F[name].items():
-		if side == "top":
-			cv.face(rect, mat_face("ame", top, False, seed))
-		elif side == "bottom":
-			cv.face(rect, mat_face("ame", bottom, False, seed))
-		else:
-			cv.face(rect, banded(rows, seed))
-
-
-def stamp_all(cv, F, table):
-	for (name, side), stamps in table.items():
-		facets(cv, F[name][side], stamps, side == "top", side in ("left", "right"))
-
-
-def face_map(bx):
-	return {name: faces(u, v, w, h, d) for name, u, v, w, h, d in bx}
-
-
-# Fork: a big domed head with big eyes, a small body with a crystal gem set in it, a two-pronged crystal fork on the dome
-FORK_PARTS = {
-	"body": ["body"], "head": ["skull", "dome", "cheek_r", "cheek_l", "throat"], "jaw": ["jaw"], "crystals": [],
-	"crystal_center": ["stem", "bar"], "crystal_left": ["tine_l", "tip_l"], "crystal_right": ["tine_r", "tip_r"],
-	"crystal_back": ["bud", "tip_back"], "right_arm": ["arm_r"], "left_arm": ["arm_l"], "right_leg": ["leg_r"], "left_leg": ["leg_l"],
-}
-FORK_FACE16 = [
-	"llllllll",
-	"AWWAAWWA",
-	"AWPAAPWA",
-	"AWPAAPWA",
-	"AAAAAAAA",
-]
-FORK_FACE32 = [
-	"llllllllllllllll",
-	"aaaaaaaaaaaaaaaa",
-	"aarWWraaaarWWraa",
-	"arWWWWraarWWWWra",
-	"arWWPPraarPPWWra",
-	"arWWPPraarPPWWra",
-	"arWWPPraarPPWWra",
-	"aarWWraaaarWWraa",
-	"aAAAAAAAAAAAAAAa",
-	"AAAAAAAAAAAAAAAA",
-]
-# A crystal gem set in the belly: white top facet, lilac below, a deep rim
-FORK_GEM16 = [
-	"aaaaaa",
-	"aakkaa",
-	"akHKka",
-	"akKqka",
-	"aakkaa",
-]
-FORK_GEM32 = [
-	"aaaaaaaaaaaa",
-	"aaaaaaaaaaaa",
-	"aaaaakkaaaaa",
-	"aaaakHHkaaaa",
-	"aaakHHHKkaaa",
-	"aakHHHKKqkaa",
-	"aakKKKqqqkaa",
-	"aaakKqqqkaaa",
-	"aaaakqqkaaaa",
-	"aaaaakkaaaaa",
-]
-FORK_BACK16 = [
-	"aaaaaa",
-	"aKaaaa",
-	"axaaKa",
-	"aaaaxa",
-	"aaaaaa",
-]
-FORK_FACETS = {
-	("dome", "top"): [("small", 0, 0, False), ("small", 4, 0, True)],
-	("skull", "back"): [("big", 0, 0, False), ("small", 6, 0, True)],
-	("skull", "right"): [("small", 1, 0, False), ("small", 4, 2, False)],
-	("skull", "left"): [("small", 4, 0, True), ("small", 1, 2, True)],
-	("body", "front"): [("small", 0, 0, False), ("small", 4, 0, True)],
-	("body", "back"): [("big", 3, 0, True), ("small", 0, 3, False)],
-	("body", "right"): [("small", 1, 0, False)],
-	("body", "left"): [("small", 1, 0, True)],
-	("arm_r", "top"): [("small", 0, 0, False)],
-	("arm_l", "top"): [("small", 0, 0, True)],
-	("arm_r", "right"): [("tall", 0, 0, False)],
-	("arm_l", "left"): [("tall", 1, 0, True)],
-	("arm_r", "front"): [("small", 0, 0, False)],
-	("arm_l", "front"): [("small", 0, 0, True)],
-	("leg_r", "front"): [("small", 0, 0, False)],
-	("leg_l", "front"): [("small", 1, 0, True)],
-	("cheek_r", "right"): [("small", 1, 0, False)],
-	("cheek_l", "left"): [("small", 1, 0, True)],
-}
-
-
-def bar_face(side):
-	"""The fork's bar and stem: crystal lilac, a white top, white to lilac along the lit faces."""
-	def fn(x, y, W, H, X, Y):
-		if side == "top":
-			return CREAM
-		if side == "bottom":
-			return shade("cry", 2)
-		if side in ("left", "right"):
-			return shade("cry", 3)
-		t = x / max(1, W - 1)
-		return ICE if t < 0.2 else (PINKW if t < 0.5 else shade("cry", 4 if t < 0.85 else 3))
-	return fn
-
-
-def paint_fork(s):
-	global S
-	S = s
-	cv = Canvas(s)
-	bx, rot = boxes("createForkLayer", FORK_PARTS)
-	F = face_map(bx)
-	sk = F["skull"]
-	cv.face(sk["top"], mat_face("ame", 1, False, 1))
-	cv.face(sk["bottom"], dark_inside())
-	cv.face(sk["front"], featured(FORK_FACE16, FORK_FACE32, s, 1))
-	for side in ("right", "left", "back"):
-		cv.face(sk[side], mat_face("ame", 0, False, 1))
-	dm = F["dome"]
-	cv.face(dm["top"], budded([(3.0, 2.5, 1.9, 1.7)]))
-	for side in ("front", "back", "left", "right", "bottom"):
-		cv.face(dm[side], mat_face("ame", 1, False, 1))
-	head_mouth(cv, F, jaw16=JAW16, jaw32=JAW32)
-
-	bd = F["body"]
-	cv.face(bd["front"], featured(FORK_GEM16, FORK_GEM32, s, 3, 0, ICE))
-	cv.face(bd["back"], featured(FORK_BACK16, pits32(FORK_BACK16), s, 3))
-	for side in ("right", "left"):
-		cv.face(bd[side], banded([("ame", 0)] * 5, 3))
-	cv.face(bd["top"], mat_face("ame", -1, False, 3))
-	cv.face(bd["bottom"], mat_face("ame", -2, False, 3))
-	for name in ("arm_r", "arm_l"):
-		limb(cv, F, name, [("ame", 1)] + [("ame", 0)] * 2 + [("ame", -1)] * 2)
-	for name in ("leg_r", "leg_l"):
-		limb(cv, F, name, [("ame", 0), ("ame", -1), ("ame", -1)], top=-1, bottom=-3, seed=7)
-
-	for name in ("stem", "bar"):
-		for side, rect in F[name].items():
-			cv.face(rect, bar_face(side))
-	for name in ("tine_l", "tine_r", "bud"):
-		crystal(cv, F, rot, name)
-	for name in ("tip_l", "tip_r", "tip_back"):
-		crystal(cv, F, rot, name, tip=True)
-	stamp_all(cv, F, FORK_FACETS)
-	return cv.img
-
-
-# Shardback: a broad hunched body one shade deeper, a small low head with beady eyes, long arms with fists,
-# crystals out of its hump, shoulders and lower back, a white crystal vein down its chest
-SHARDBACK_PARTS = {
-	"body": ["body", "hump"], "head": ["skull", "cheek_r", "cheek_l"], "jaw": ["jaw"], "crystals": [],
-	"crystal_center": ["crystal_center", "mid_center", "tip_center"], "crystal_left": ["crystal_left", "tip_left"],
-	"crystal_right": ["crystal_right", "tip_right"], "crystal_back": ["crystal_back", "tip_back"],
-	"right_arm": ["arm_r", "fist_r"], "left_arm": ["arm_l", "fist_l"], "right_leg": ["leg_r"], "left_leg": ["leg_l"],
-}
-SB_FACE16 = [
-	"lllllll",
-	"AWPAPWA",
-	"AAAAAAA",
-]
-SB_FACE32 = [
-	"llllllllllllll",
-	"aaaaaaaaaaaaaa",
-	"arWWPPaaPPWWra",
-	"arWWPPaaPPWWra",
-	"aaaaaaaaaaaaaa",
-	"AAAAAAAAAAAAAA",
-]
-SB_JAW16 = ["cuuuc", "AAAAA"]
-SB_JAW32 = ["naaaaaaaan", "anmmmmmmna", "aaaaaaaaaa", "aaaaaaaaaa"]
-# Chest: dark behind the mouth (seen when the jaw drops), a crystal vein below
-SB_CHEST16 = [
-	"aDDDDDDa",
-	"aDDDDDDa",
-	"aaaaaaaa",
-	"aaakHkaa",
-	"aakHqkaa",
-	"aaakHkaa",
-	"aaaakaaa",
-]
-SB_CHEST32 = [
-	"aaDDDDDDDDDDDDaa",
-	"aaDDDDDDDDDDDDaa",
-	"aaDDDDDDDDDDDDaa",
-	"aaDDDDDDDDDDDDaa",
-	"aaaaaaaaaaaaaaaa",
-	"aaaaaaaaaaaaaaaa",
-	"aaaaaaakkaaaaaaa",
-	"aaaaaakHHkaaaaaa",
-	"aaaaakHHKqkaaaaa",
-	"aaaakHHKqqkaaaaa",
-	"aaaakHKqqkaaaaaa",
-	"aaaaakHKqkaaaaaa",
-	"aaaaaakHqkaaaaaa",
-	"aaaaaaakkaaaaaaa",
-]
-SB_BACK16 = [
-	"aaaaaaaa",
-	"aKaaaaaa",
-	"axabBbaa",
-	"aabBBbaa",
-	"aaabbaKa",
-	"aKaaaaxa",
-	"axaaaaaa",
-]
-SB_FACETS = {
-	("body", "front"): [("small", 0, 2, False), ("small", 6, 2, True)],
-	("body", "back"): [("big", 5, 0, True)],
-	("body", "right"): [("small", 1, 0, False), ("tall", 3, 3, False)],
-	("body", "left"): [("small", 3, 0, True), ("tall", 1, 3, True)],
-	("body", "top"): [("small", 0, 4, False), ("small", 6, 4, True)],
-	("skull", "top"): [("small", 0, 1, False), ("small", 5, 1, True)],
-	("skull", "right"): [("small", 1, 0, False)],
-	("skull", "left"): [("small", 2, 0, True)],
-	("arm_r", "top"): [("cap", 0, 0, False)],
-	("arm_l", "top"): [("cap", 0, 0, True)],
-	("arm_r", "right"): [("tall", 0, 0, False)],
-	("arm_l", "left"): [("tall", 1, 0, True)],
-	("arm_r", "front"): [("small", 0, 0, False)],
-	("arm_l", "front"): [("small", 1, 0, True)],
-	("fist_r", "front"): [("small", 0, 0, False)],
-	("fist_l", "front"): [("small", 2, 0, True)],
-	("fist_r", "right"): [("small", 1, 0, False)],
-	("fist_l", "left"): [("small", 1, 0, True)],
-	("leg_r", "front"): [("small", 0, 0, False)],
-	("leg_l", "front"): [("small", 1, 0, True)],
-}
-
-
-def paint_shardback(s):
-	global S
-	S = s
-	cv = Canvas(s)
-	bx, rot = boxes("createShardbackLayer", SHARDBACK_PARTS)
-	F = face_map(bx)
-	sk = F["skull"]
-	cv.face(sk["top"], mat_face("ame", 1, False, 1))
-	cv.face(sk["bottom"], dark_inside())
-	cv.face(sk["front"], featured(SB_FACE16, SB_FACE32, s, 1))
-	for side in ("right", "left", "back"):
-		cv.face(sk[side], mat_face("ame", 0, False, 1))
-	head_mouth(cv, F, throat=None, jaw16=SB_JAW16, jaw32=SB_JAW32, cheek=("A", "aa"))
-
-	bd = F["body"]
-	cv.face(bd["front"], featured(SB_CHEST16, SB_CHEST32, s, 3, -1, ICE))
-	cv.face(bd["back"], featured(SB_BACK16, pits32(SB_BACK16), s, 3, -1))
-	for side in ("right", "left"):
-		cv.face(bd[side], banded([("ame", 0)] + [("ame", -1)] * 6, 3))
-	cv.face(bd["top"], budded([(1.0, 2.5, 1.3, 1.2), (7.0, 2.5, 1.3, 1.2)], 0, 3))
-	cv.face(bd["bottom"], mat_face("ame", -3, False, 3))
-	hp = F["hump"]
-	cv.face(hp["top"], budded([(3.0, 1.5, 2.0, 1.4)], 0, 3))
-	for side in ("front", "back", "left", "right", "bottom"):
-		cv.face(hp[side], mat_face("ame", 0 if side != "bottom" else -2, False, 3))
-	for name in ("arm_r", "arm_l"):
-		limb(cv, F, name, [("ame", 0)] + [("ame", -1)] * 5, top=0, bottom=-2)
-	for name in ("fist_r", "fist_l"):
-		limb(cv, F, name, [("ame", -1), ("ame", -2), ("ame", -2)], top=-1, bottom=-3, seed=6)
-	for name in ("leg_r", "leg_l"):
-		limb(cv, F, name, [("ame", -1), ("ame", -2), ("ame", -2)], top=-2, bottom=-3, seed=7)
-
-	for name in ("crystal_center", "mid_center", "crystal_left", "crystal_right", "crystal_back"):
-		crystal(cv, F, rot, name, mid=name == "mid_center")
-	for name in ("tip_center", "tip_left", "tip_right", "tip_back"):
-		crystal(cv, F, rot, name, tip=True)
-	stamp_all(cv, F, SB_FACETS)
-	return cv.img
-
-
-# Choir: a robe one shade deeper with a lilac stole down the front, a white crystal collar, cuffs and hem,
-# lilac feet peeping out, eyes raised and an "o" mouth, a crystal tiara along the front of its head
-CHOIR_PARTS = {
-	"body": ["chest", "skirt", "collar"], "head": ["skull", "cheek_r", "cheek_l", "throat"], "jaw": ["jaw"], "crystals": [],
-	"crystal_center": ["band", "point_c", "tip_c"], "crystal_left": ["point_l", "tip_l"], "crystal_right": ["point_r", "tip_r"],
-	"crystal_back": ["point_back", "tip_back"], "right_arm": ["sleeve_r", "cuff_r"], "left_arm": ["sleeve_l", "cuff_l"],
-	"right_leg": ["foot_r"], "left_leg": ["foot_l"],
-}
-CHOIR_FACE16 = [
-	"llllllll",
-	"AWPAAPWA",
-	"AWWAAWWA",
-	"AAAAAAAA",
-]
-CHOIR_FACE32 = [
-	"llllllllllllllll",
-	"aaaaaaaaaaaaaaaa",
-	"aarWWraaaarWWraa",
-	"arWWPPraarPPWWra",
-	"arWWPPraarPPWWra",
-	"arWWWWraarWWWWra",
-	"aarWWraaaarWWraa",
-	"aAAAAAAAAAAAAAAa",
-]
-CHOIR_JAW16 = ["cDDc", "AccA"]
-CHOIR_JAW32 = ["aanDDnaa", "anDDDDna", "aanDDnaa", "aaaaaaaa"]
-CHOIR_CHEST16 = [
-	"aaaaaa",
-	"aaaaaa",
-	"aaLLaa",
-	"aaLLaa",
-	"aaLLaa",
-]
-CHOIR_SKIRT16 = [
-	"aaaLLaaa",
-	"aaaLLaaa",
-	"HHHHHHHH",
-]
-CHOIR_FACETS = {
-	("skull", "top"): [("small", 1, 3, False), ("small", 5, 3, True)],
-	("skull", "back"): [("big", 0, 0, False), ("small", 6, 0, True)],
-	("skull", "right"): [("small", 1, 0, False), ("small", 4, 2, False)],
-	("skull", "left"): [("small", 4, 0, True), ("small", 1, 2, True)],
-	("cheek_r", "right"): [("small", 1, 0, False)],
-	("cheek_l", "left"): [("small", 1, 0, True)],
-	("foot_r", "top"): [("small", 0, 0, False)],
-	("foot_l", "top"): [("small", 0, 0, True)],
-}
-
-
-def robe32(rows16):
-	"""The robe plan drawn at 32x: the stole with a soft left edge and a shaded right edge, the hem with a scalloped
-	lilac lower edge and a shadow line above it."""
-	h, w = len(rows16) * 2, len(rows16[0]) * 2
-	g = []
-	for y in range(h):
-		row = []
-		for x in range(w):
-			ch = rows16[y // 2][x // 2]
-			left = x == 0 or rows16[y // 2][(x - 1) // 2] != ch
-			right = x == w - 1 or rows16[y // 2][(x + 1) // 2] != ch
-			below = y < h - 1 and rows16[(y + 1) // 2][x // 2] != ch
-			if ch == "L":
-				ch = "a" if right else ("l" if left else "L")
-			elif ch == "H":
-				ch = "c" if y == h - 1 and x % 3 == 1 else "H"
-			elif ch == "a" and below and rows16[(y + 1) // 2][x // 2] == "H":
-				ch = "s"
-			row.append(ch)
-		g.append("".join(row))
-	return g
-
-
-def robe(rows16, side, seed=3):
-	"""Robe face: amethyst one shade deeper, "L" the light lilac stole, "H" the white hem in the face's white."""
-	return featured(rows16, robe32(rows16), S, seed, -1, white_for(side))
-
-
-def frill(side, scallop=True):
-	"""White crystal collar and cuffs: the face's white, a light lilac scallop along the bottom edge."""
-	def fn(x, y, W, H, X, Y):
-		if side == "bottom":
-			return shade("cry", 2)
-		w = white_for(side)
-		if scallop and side != "top" and y >= H - S and (x // S) % 2 == 1:
-			return CRY[4]
-		if side == "top" and (x // S + y // S) % 3 == 0:
-			return ICE
-		return w
-	return fn
-
-
-def cuff_bottom():
-	"""Inside the cuff: a dark sleeve opening round a lilac hand."""
-	def fn(x, y, W, H, X, Y):
-		edge = x < S or x >= W - S or y < S or y >= H - S
-		return RAMPS["dark"][1] if edge else shade("ame", 3)
-	return fn
-
-
-def paint_choir(s):
-	global S
-	S = s
-	cv = Canvas(s)
-	bx, rot = boxes("createChoirLayer", CHOIR_PARTS)
-	F = face_map(bx)
-	sk = F["skull"]
-	cv.face(sk["top"], budded([(4.0, 1.0, 1.4, 1.3)]))
-	cv.face(sk["bottom"], dark_inside())
-	cv.face(sk["front"], featured(CHOIR_FACE16, CHOIR_FACE32, s, 1))
-	for side in ("right", "left", "back"):
-		cv.face(sk[side], mat_face("ame", 0, False, 1))
-	head_mouth(cv, F, jaw16=CHOIR_JAW16, jaw32=CHOIR_JAW32)
-
-	for side, rect in F["chest"].items():
-		rows = CHOIR_CHEST16 if side == "front" else ["aaaaaa"] * 5
-		cv.face(rect, robe([r[:rect[2]] for r in rows][:rect[3]], side))
-	for side, rect in F["skirt"].items():
-		if side in ("top", "bottom"):
-			cv.face(rect, mat_face("ame", 0 if side == "top" else -3, False, 3))
-			continue
-		rows = CHOIR_SKIRT16 if side == "front" else ["aaaaaaaa", "aaaaaaaa", "HHHHHHHH"]
-		cv.face(rect, robe([r[:rect[2]] for r in rows], side))
-	for side, rect in F["collar"].items():
-		cv.face(rect, frill(side))
-	for name in ("sleeve_r", "sleeve_l"):
-		for side, rect in F[name].items():
-			cv.face(rect, robe(["aaa"[:rect[2]]] * rect[3], side, 5))
-	for name in ("cuff_r", "cuff_l"):
-		for side, rect in F[name].items():
-			cv.face(rect, cuff_bottom() if side == "bottom" else frill(side))
-	for name in ("foot_r", "foot_l"):
-		limb(cv, F, name, [("ame", 0), ("ame", -1)], top=1, bottom=-3, seed=7)
-
-	for side, rect in F["band"].items():
-		cv.face(rect, bar_face(side))
-	for name in ("point_c", "point_l", "point_r", "point_back"):
-		crystal(cv, F, rot, name)
-	for name in ("tip_c", "tip_l", "tip_r", "tip_back"):
-		crystal(cv, F, rot, name, tip=True)
-	stamp_all(cv, F, CHOIR_FACETS)
-	return cv.img
-
-
 # Spawn egg: 26.x-style faceted amethyst egg with sharp outlined crystal spikes and golem eyes (16x)
 EGG_GRID = [
 	".......oO.......",
@@ -1073,33 +608,61 @@ EGG_PAL = {
 	"c": CREAM, "h": ICE, "p": CRY[5], "K": CRY[4], "S": CRY[2], "k": CRY[0],
 	"E": EYE_WHITE, "P": PUPIL, "w": GLINT, "e": EYE,
 }
-# 32x egg: the amethyst egg shaded like Faithful 32x's eggs, Faithful 32x's medium amethyst bud as its crown, golem eyes
+# 32x egg: the 16x egg's outline traced at 32x (body and each crystal on its own), the body lit from the top left,
+# the three slim crystals in the 16x's places shaded with Faithful 32x's amethyst bud colours, the eyes at twice their
+# 16x places
 EGG_RAMP32 = [(58, 32, 110), CRY[0], CRY[1], CRY[2], CRY[3], CRY[4]]
-EGG_EYE32 = ["WWP", "WPP", "rrr"]
-EGG_EYE32_DARK = ["wee", "eee", "kkk"]
+EGG_SPIKES = ((0, 5), (6, 9), (10, 15))
+EGG_EYES32 = ((10, "WWPP"), (18, "PPWW"))
+
+
+def bud_colours():
+	"""Faithful 32x's medium amethyst bud colours, darkest first."""
+	img = faithful32.require_image(BUD32)
+	px = img.load()
+	return sorted({px[x, y][:3] for y in range(img.height) for x in range(img.width) if px[x, y][3]}, key=fm.luma)
 
 
 def egg32():
 	img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
 	px = img.load()
-	body = fm.egg_mask(16, 9, 30, 12, waist=0.2)
+	cells = fm.cells_of(EGG_GRID)
+	body = fm.trace_mask({(x, y) for x, y in cells if y >= 5})
 	for (x, y), i in fm.egg_shade(body, EGG_RAMP32, lo=1.6, hi=5.0).items():
-		c = fm.ramp_at(EGG_RAMP32, i)
-		px[x, y] = (EGG_AME32.at(x, y, c) if i >= 1 else c) + (255,)
-	bud = faithful32.require_image(BUD32)
-	bp = bud.load()
-	for y in range(bud.height):
-		for x in range(bud.width):
-			X, Y = x, y - 17
-			p = bp[x, y]
-			if p[3] and 0 <= Y < 32 and ((X, Y) not in body or Y < 12):
-				px[X, Y] = p
-	eye = EGG_EYE32_DARK if DARK_EYES else EGG_EYE32
-	pal = {"W": EYE_WHITE, "P": PUPIL, "r": EYE_RIM, "w": GLINT, "e": EYE, "k": EYE_RIM}
-	for ox, rows in ((9, eye), (20, [r[::-1] for r in eye])):
-		for y, row in enumerate(rows):
-			for x, ch in enumerate(row):
-				px[ox + x, 18 + y] = pal[ch] + (255,)
+		px[x, y] = fm.ramp_at(EGG_RAMP32, i) + (255,)
+	# the 16x's facet glint: white and pink diagonal strokes at its cells
+	for x, y in cells:
+		ch = EGG_GRID[y][x]
+		if ch == "H":
+			px[2 * x + 1, 2 * y] = ICE + (255,)
+			px[2 * x, 2 * y + 1] = ICE + (255,)
+			px[2 * x + 1, 2 * y + 1] = CRY[5] + (255,)
+		elif ch == "5":
+			px[2 * x + 1, 2 * y] = CRY[5] + (255,)
+			px[2 * x, 2 * y + 1] = CRY[5] + (255,)
+	bud = bud_colours()
+	q = lambda f: bud[max(0, min(len(bud) - 1, int(f * (len(bud) - 1))))]
+	for x0, x1 in EGG_SPIKES:
+		spike = fm.trace_mask({(x, y) for x, y in cells if y < 5 and x0 <= x <= x1})
+		top, bottom = min(y for _, y in spike), max(y for _, y in spike)
+		for x, y in spike:
+			if fm.edge(spike, x, y):
+				lit = (x - 1, y) not in spike or (x, y - 1) not in spike
+				px[x, y] = (CRY[0] if lit else EGG_RAMP32[0]) + (255,)
+				continue
+			row = [xx for xx, yy in spike if yy == y and not fm.edge(spike, xx, yy)]
+			mid = (min(row) + max(row)) / 2
+			t = (y - top) / max(1, bottom - top)
+			if x <= mid:
+				c = ICE if t < 0.3 else (q(1.0) if t < 0.6 else q(0.8))
+			else:
+				c = q(0.75 - 0.25 * t)
+			px[x, y] = c + (255,)
+	for ox, row in EGG_EYES32:
+		for dy in (0, 1):
+			for dx, ch in enumerate(row):
+				c = {"W": EYE_WHITE, "P": PUPIL}[ch] if not DARK_EYES else {"W": GLINT, "P": EYE}[ch]
+				px[ox + dx, 18 + dy] = c + (255,)
 	return img
 
 
@@ -1149,8 +712,7 @@ def preview(dirpath):
 
 
 # Look -> (painter, texture file); the file names match AmethystGolemLook
-LOOKS = {"crowned": (paint, "amethyst_golem.png"), "fork": (paint_fork, "fork.png"), "shardback": (paint_shardback, "shardback.png"),
-	"choir": (paint_choir, "choir.png")}
+LOOKS = {"crowned": (paint, "amethyst_golem.png")}
 
 
 if __name__ == "__main__":
