@@ -39,7 +39,7 @@ SK, GL, BN = RAMPS["sk"], RAMPS["gl"], RAMPS["bn"]
 CYAN = GL[6]
 # 32x surfaces: Faithful 32x's sculk and the bone of its sculk catalyst
 SCULK32 = fm.Material("block/sculk.png", contrast=0.8, mix=0.35, lo=0.6, hi=1.6)
-BONE32 = fm.Material("block/sculk_catalyst_side.png", crop=(0, 17, 32, 27), contrast=1.0, mix=0.4, lo=0.7, hi=1.25)
+BONE32 = fm.Material("block/sculk_catalyst_side.png", crop=(0, 21, 32, 27), contrast=1.0, mix=0.25, lo=0.75, hi=1.2)
 def faces(u, v, w, h, d):
 	"""Face rects (x, y, w, h) in 16x texels. right = -x side, left = +x side, front = -z."""
 	return {
@@ -88,7 +88,7 @@ def sculk(s, lift=0, pores=0.05, seed=0, glow=None):
 	lift raises the base for shaded faces. glow: a set that collects (X, Y) of cyan pixels for the glow layer."""
 	def fn(x, y, Wd, Ht, X, Y):
 		tx, ty = X // s, Y // s  # 16x texel (absolute, so faces of one box flow together)
-		n = blob(tx + 0.5, ty + 0.5, seed + 7, 2.6)
+		n = blob((X + 0.5) / s, (Y + 0.5) / s, seed + 7, 2.6)
 		g = h01(tx, ty, seed + 11) if s == 1 else 0.5
 		p = h01(tx, ty, seed + 23)
 		if p < pores:
@@ -114,8 +114,8 @@ def sculk(s, lift=0, pores=0.05, seed=0, glow=None):
 		else:
 			i = 1 if g < 0.5 else 2
 		if s == 2 and n > 0.55:
-			# cell rims: light top-left, dark bottom-right (CF32J bevel)
-			up = blob(tx + 0.5, (Y - 1) / 2 + 0.25, seed + 7, 2.6)
+			# cell rims: lit along the top
+			up = blob((X + 0.5) / 2, (Y - 0.5) / 2, seed + 7, 2.6)
 			if up <= 0.55:
 				i = min(i + 1, 7)
 		i += lift
@@ -550,13 +550,81 @@ EGG_PAL = {
 	"K": (4, 14, 18), "D": SK[1], "d": SK[2], "t": SK[4], "T": SK[6], "E": CYAN, "G": GL[5], "g": GL[3],
 	"s": BN[0], "b": BN[2], "B": BN[4], "W": BN[5],
 }
-EGG_MAT = {"D": "sk", "d": "sk", "t": "sk", "T": "sk", "s": "bn", "b": "bn", "B": "bn", "W": "bn", "E": "gl", "G": "gl", "g": "gl"}
+
+# 32x egg, drawn at 32x: the sculk egg shaded like Faithful 32x's eggs, sensor spots, bone ribs and claws
+EGG_RIB32 = [
+	"....KKK.",
+	"...KWBK.",
+	"..KWBbK.",
+	"..KWBK..",
+	".KWBK...",
+	".KWBK...",
+	"KWBbK...",
+	"KWBbK...",
+	"KWBbK...",
+	"KBbsK...",
+	"KBbsK...",
+	".KbsK...",
+	".KbsK...",
+	"..KssK..",
+	"...KK...",
+]
+EGG_CLAW32 = [
+	"....KK",
+	"...KbK",
+	"..KBbK",
+	".KBbK.",
+	".KWbK.",
+	"KWBK..",
+	"KBK...",
+	".K....",
+]
+EGG_SPOT32 = [
+	".gg.",
+	"gEEg",
+	"gEGg",
+	".gg.",
+]
+EGG_SHADE_SIDE = {"W": "B", "B": "b", "b": "s", "s": "s"}
+
+
+def egg32():
+	img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+	px = img.load()
+	body = fm.egg_mask(16, 2, 30, 12)
+	for (x, y), i in fm.egg_shade(body, SK, lo=1.2, hi=5.4).items():
+		if i > 0.5 and blob(x / 2 + 0.5, y / 2 + 0.5, 77, 2.2) > 0.62:
+			i += 1.6
+		c = SK[max(0, min(len(SK) - 1, int(round(i))))]
+		px[x, y] = SCULK32.at(x, y, c) + (255,)
+
+	def grid(rows, ox, oy, mirror=False, shade=False):
+		for y, row in enumerate(rows):
+			if mirror:
+				row = row[::-1]
+			for x, ch in enumerate(row):
+				if ch == ".":
+					continue
+				if shade:
+					ch = EGG_SHADE_SIDE.get(ch, ch)
+				c = EGG_PAL[ch]
+				if ch in "WBbs":
+					c = BONE32.at(ox + x, oy + y, c)
+				px[ox + x, oy + y] = tuple(c[:3]) + (255,)
+
+	for x, y in EGG_SPOTS:
+		grid(EGG_SPOT32, 2 * x - 1, 2 * y - 1)
+	grid(EGG_RIB32, 0, 5)
+	grid(EGG_RIB32, 24, 5, mirror=True, shade=True)
+	grid(EGG_CLAW32, 1, 23)
+	grid(EGG_CLAW32, 25, 23, mirror=True, shade=True)
+	return img
 
 
 def egg(s):
 	if s == 1:
 		return pixelart.render(EGG_GRID, EGG_PAL)
-	return pixelart.render32(EGG_GRID, EGG_PAL, material=EGG_MAT, outline="K", cf=True, grain=("sk",), seed=4, bevel=0)
+	return egg32()
 
 
 def save(img, root, rel):

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # dte:C8,B16
-"""Amethyst Golem entity textures (one per look) and spawn egg, 16x (vanilla style) and 32x (Classic Faithful 32x Jappa style).
+"""Amethyst Golem entity textures (one per look) and spawn egg, 16x (vanilla style) and 32x (Faithful 32x style).
 
 Palette: vanilla's amethyst cluster and bud crystal ramp (lilac to pink), all amethyst, plus deep geode purples for
-the mouth and belly hole. The 32x is drawn at 32x from the same face plan, palette shades only, grain as two-pixel
-clumps (specs/textures.md), not upscaled. Box sizes, UV offsets and part rotations are read from AmethystGolemModel.java
+the mouth and belly hole. The 32x is drawn at 32x from the same face plan (specs/textures.md, "No scripted
+upscales"): amethyst surfaces carry Faithful 32x's amethyst block grain, the egg wears Faithful 32x's medium amethyst
+bud as its crown, and facets, pits, robes and the egg are drawn at 32x. Box sizes, UV offsets and part rotations are read from AmethystGolemModel.java
 (one method per look), so the texture can't drift from the model; overlapping UVs fail the run.
 
 Usage: python3 make_amethyst_golem_textures.py [--dark-eyes] [--preview DIR]
@@ -19,6 +20,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "tools"))
 import pixelart  # noqa: E402
+import faithful_mat as fm  # noqa: E402
+import faithful32  # noqa: E402
 
 RES = HERE.parent / "src" / "main" / "resources"
 JAVA = HERE.parent / "src/client/java/io/github/bubba8587/bubbas_world_tweaks/client/golem/AmethystGolemModel.java"
@@ -42,6 +45,10 @@ EYE_WHITE = (240, 245, 244)
 PUPIL = (46, 26, 82)
 EYE_RIM = (100, 71, 158)
 DARK_EYES = False
+# 32x surfaces: Faithful 32x's amethyst block grain on amethyst, its medium bud on the egg
+AME32 = fm.Material("block/amethyst_block.png", contrast=0.9, mix=0.3, lo=0.75, hi=1.3)
+BUD32 = "block/medium_amethyst_bud.png"
+EGG_AME32 = fm.Material("block/amethyst_block.png", contrast=0.5, mix=0.2, lo=0.85, hi=1.2)
 
 
 
@@ -146,7 +153,7 @@ def shade(mat, level):
 
 
 def fill(mat, X, Y, s, bias=0, seed=0):
-	"""Material grain: 16x per-pixel mottling, 32x two-pixel clumps one shade either way; no pink glints (they go beige in shade)."""
+	"""Material grain: 16x per-pixel mottling one shade either way, no pink glints (they go beige in shade); 32x Faithful's amethyst block."""
 	base = BASE[mat] + bias
 	if s == 1:
 		n = pixelart.hash01(X, Y, seed + 11)
@@ -159,16 +166,8 @@ def fill(mat, X, Y, s, bias=0, seed=0):
 		if m > 0.9 and mat == "ame" and off < 1:
 			off += 1
 		return shade(mat, base + off)
-	n = pixelart.hash01(X // 2 + (Y % 2), Y, seed + 3)
-	m = pixelart.hash01(X // 4, Y // 4, seed + 9)
-	off = 0
-	if n > 0.84:
-		off = 1
-	elif n < 0.15:
-		off = -1
-	if m > 0.85 and mat == "ame":
-		off += 1
-	return shade(mat, base + off)
+	c = shade(mat, base)
+	return AME32.at(X, Y, c) if mat == "ame" else c
 
 
 def grid_at(rows16, rows32, s, x, y):
@@ -268,7 +267,34 @@ BACK16 = [
 	"aaaaaaxa",
 	"aaaKaaaa",
 ]
-BACK32 = ["".join(ch * 2 for ch in row) for row in BACK16 for _ in (0, 1)]
+
+
+def pits32(rows16):
+	"""Budding pits at 32x for a 16x pit plan: each K/x pair a lit rim round a dark socket, drawn at 32x."""
+	h, w = len(rows16) * 2, len(rows16[0]) * 2
+	g = [["a"] * w for _ in range(h)]
+	for y, row in enumerate(rows16):
+		for x, ch in enumerate(row):
+			if ch in "sl":
+				for yy in (2 * y, 2 * y + 1):
+					for xx in (2 * x, 2 * x + 1):
+						g[yy][xx] = ch
+	for y, row in enumerate(rows16):
+		for x, ch in enumerate(row):
+			if ch == "K":
+				for dx, dy, c in ((1, 0, "K"), (2, 0, "K"), (0, 1, "K"), (1, 1, "B"), (2, 1, "x"), (3, 1, "s"),
+						(0, 2, "K"), (1, 2, "x"), (2, 2, "D"), (3, 2, "s"), (1, 3, "s"), (2, 3, "s")):
+					if 0 <= 2 * x + dx < w and 0 <= 2 * y + dy < h:
+						g[2 * y + dy][2 * x + dx] = c
+			elif ch in "bB":
+				g[2 * y][2 * x] = "b"
+				g[2 * y][2 * x + 1] = "B"
+				g[2 * y + 1][2 * x] = "B" if ch == "B" else "b"
+				g[2 * y + 1][2 * x + 1] = "b"
+	return ["".join(r) for r in g]
+
+
+BACK32 = pits32(BACK16)
 
 
 def feature(ch):
@@ -389,37 +415,37 @@ def prism(rot, face, tip=False, mid=False):
 
 
 # Facet stamps: chunky white facets, a light lilac rim and a dark facet edge below. C brightest, W white,
-# l light lilac, s shadow facet, . untouched. The 32x versions are drawn in two-pixel clumps (CF32J style).
+# l light lilac, s shadow facet, . untouched. The 32x versions are drawn at 32x with one-pixel facet edges.
 STAMPS = {
 	"big": (["CWl", "Wls", "ls."], [
-		"CCWWll",
-		"CCWWll",
-		"WWWlss",
+		"CWWWl.",
+		"WCWls.",
 		"WWlls.",
-		"llss..",
+		"Wlls..",
 		"lss...",
+		"s.....",
 	]),
 	"small": (["WW", "ls"], [
 		"CWWl",
-		"WWWl",
-		"llss",
-		"lss.",
+		"WCls",
+		"lls.",
+		"s...",
 	]),
 	"tall": (["Wl", "Ws", "s."], [
 		"CWl.",
-		"WWll",
-		"WWls",
-		"Wlss",
-		"lss.",
-		"ss..",
+		"WCls",
+		"WWs.",
+		"Wls.",
+		"ls..",
+		"s...",
 	]),
 	"cap": (["CWW", "WWl", "Wls"], [
-		"CCWWWW",
-		"CCCWWW",
-		"WWWWll",
-		"WWWlll",
-		"WWllss",
-		"Wllss.",
+		"CCWWWl",
+		"CWCWls",
+		"WWWls.",
+		"WWls..",
+		"Wls...",
+		"ls....",
 	]),
 }
 
@@ -556,11 +582,6 @@ def paint(s):
 
 
 # ---- Alternative looks (AmethystGolemLook): same palette, whites and crystal rules, their own shapes ----
-
-def dbl(rows):
-	"""A 16x feature grid at 32x, two by two (for small features; faces are drawn at 32x)."""
-	return ["".join(ch * 2 for ch in row) for row in rows for _ in (0, 1)]
-
 
 def budded(spots, bias=1, seed=2):
 	"""Top face with a budding-dark bed where each crystal grows out ((cx, cy, rx, ry) in 16x face texels) and a shaded ring round it."""
@@ -740,7 +761,7 @@ def paint_fork(s):
 
 	bd = F["body"]
 	cv.face(bd["front"], featured(FORK_GEM16, FORK_GEM32, s, 3, 0, ICE))
-	cv.face(bd["back"], featured(FORK_BACK16, dbl(FORK_BACK16), s, 3))
+	cv.face(bd["back"], featured(FORK_BACK16, pits32(FORK_BACK16), s, 3))
 	for side in ("right", "left"):
 		cv.face(bd[side], banded([("ame", 0)] * 5, 3))
 	cv.face(bd["top"], mat_face("ame", -1, False, 3))
@@ -859,7 +880,7 @@ def paint_shardback(s):
 
 	bd = F["body"]
 	cv.face(bd["front"], featured(SB_CHEST16, SB_CHEST32, s, 3, -1, ICE))
-	cv.face(bd["back"], featured(SB_BACK16, dbl(SB_BACK16), s, 3, -1))
+	cv.face(bd["back"], featured(SB_BACK16, pits32(SB_BACK16), s, 3, -1))
 	for side in ("right", "left"):
 		cv.face(bd[side], banded([("ame", 0)] + [("ame", -1)] * 6, 3))
 	cv.face(bd["top"], budded([(1.0, 2.5, 1.3, 1.2), (7.0, 2.5, 1.3, 1.2)], 0, 3))
@@ -933,10 +954,32 @@ CHOIR_FACETS = {
 }
 
 
+def robe32(rows16):
+	"""The robe plan drawn at 32x: the stole with a soft left edge and a shaded right edge, the hem with a scalloped
+	lilac lower edge and a shadow line above it."""
+	h, w = len(rows16) * 2, len(rows16[0]) * 2
+	g = []
+	for y in range(h):
+		row = []
+		for x in range(w):
+			ch = rows16[y // 2][x // 2]
+			left = x == 0 or rows16[y // 2][(x - 1) // 2] != ch
+			right = x == w - 1 or rows16[y // 2][(x + 1) // 2] != ch
+			below = y < h - 1 and rows16[(y + 1) // 2][x // 2] != ch
+			if ch == "L":
+				ch = "a" if right else ("l" if left else "L")
+			elif ch == "H":
+				ch = "c" if y == h - 1 and x % 3 == 1 else "H"
+			elif ch == "a" and below and rows16[(y + 1) // 2][x // 2] == "H":
+				ch = "s"
+			row.append(ch)
+		g.append("".join(row))
+	return g
+
+
 def robe(rows16, side, seed=3):
 	"""Robe face: amethyst one shade deeper, "L" the light lilac stole, "H" the white hem in the face's white."""
-	rows32 = dbl(rows16)
-	return featured(rows16, rows32, S, seed, -1, white_for(side))
+	return featured(rows16, robe32(rows16), S, seed, -1, white_for(side))
 
 
 def frill(side, scallop=True):
@@ -1005,7 +1048,7 @@ def paint_choir(s):
 	return cv.img
 
 
-# Spawn egg: 26.x-style faceted amethyst egg with sharp outlined crystal spikes and golem eyes
+# Spawn egg: 26.x-style faceted amethyst egg with sharp outlined crystal spikes and golem eyes (16x)
 EGG_GRID = [
 	".......oO.......",
 	"..oO..ochO..oO..",
@@ -1030,22 +1073,34 @@ EGG_PAL = {
 	"c": CREAM, "h": ICE, "p": CRY[5], "K": CRY[4], "S": CRY[2], "k": CRY[0],
 	"E": EYE_WHITE, "P": PUPIL, "w": GLINT, "e": EYE,
 }
-EGG_MAT = {ch: "ame" for ch in "d12345H"} | {ch: "cry" for ch in "chpKSk"}
-# 32x crystal crown drawn at 32x with crisp dark outlines and sharp angled facets
-EGG_CROWN32 = [
-	(0, 15, "oo"),
-	(1, 14, "ochO"),
-	(2, 13, "ochKSO"),
-	(3, 13, "ohpKSO"),
-	(4, 13, "ohKKSO"),
-	(5, 13, "ohKLSO"),
-	(6, 13, "oKKLSO"),
-	(7, 13, "oKLLSO"),
-	(8, 13, "oKLLSO"),
-	(9, 13, "oKLSSO"),
-	(2, 5, "oo"), (3, 4, "ochO"), (4, 4, "ohKSO"), (5, 5, "ohKSO"), (6, 6, "oKKSO"), (7, 7, "oKLSO"), (8, 8, "oKLSO"), (9, 9, "oKSSO"),
-	(2, 25, "oo"), (3, 24, "ochO"), (4, 23, "ohKSO"), (5, 22, "ohKSO"), (6, 21, "oKKSO"), (7, 20, "oKLSO"), (8, 19, "oKLSO"), (9, 19, "oKSSO"),
-]
+# 32x egg: the amethyst egg shaded like Faithful 32x's eggs, Faithful 32x's medium amethyst bud as its crown, golem eyes
+EGG_RAMP32 = [(58, 32, 110), CRY[0], CRY[1], CRY[2], CRY[3], CRY[4]]
+EGG_EYE32 = ["WWP", "WPP", "rrr"]
+EGG_EYE32_DARK = ["wee", "eee", "kkk"]
+
+
+def egg32():
+	img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+	px = img.load()
+	body = fm.egg_mask(16, 9, 30, 12, waist=0.2)
+	for (x, y), i in fm.egg_shade(body, EGG_RAMP32, lo=1.6, hi=5.0).items():
+		c = fm.ramp_at(EGG_RAMP32, i)
+		px[x, y] = (EGG_AME32.at(x, y, c) if i >= 1 else c) + (255,)
+	bud = faithful32.require_image(BUD32)
+	bp = bud.load()
+	for y in range(bud.height):
+		for x in range(bud.width):
+			X, Y = x, y - 17
+			p = bp[x, y]
+			if p[3] and 0 <= Y < 32 and ((X, Y) not in body or Y < 12):
+				px[X, Y] = p
+	eye = EGG_EYE32_DARK if DARK_EYES else EGG_EYE32
+	pal = {"W": EYE_WHITE, "P": PUPIL, "r": EYE_RIM, "w": GLINT, "e": EYE, "k": EYE_RIM}
+	for ox, rows in ((9, eye), (20, [r[::-1] for r in eye])):
+		for y, row in enumerate(rows):
+			for x, ch in enumerate(row):
+				px[ox + x, 18 + y] = pal[ch] + (255,)
+	return img
 
 
 def egg(s):
@@ -1054,15 +1109,7 @@ def egg(s):
 		grid = [r.replace("EP", "we").replace("PE", "ew") for r in EGG_GRID]
 	if s == 1:
 		return pixelart.render(grid, EGG_PAL)
-	img = pixelart.render32(grid, EGG_PAL, material=EGG_MAT, outline="oO", inner={"o": "1", "O": "1"}, cf=True, grain=("ame",), seed=4, bevel=0)
-	for y in range(10):
-		for x in range(32):
-			img.putpixel((x, y), (0, 0, 0, 0))
-	pal = dict(EGG_PAL, L=CRY[3])
-	for y, x0, row in EGG_CROWN32:
-		for i, ch in enumerate(row):
-			img.putpixel((x0 + i, y), pixelart.rgba(pal[ch]))
-	return img
+	return egg32()
 
 
 # Bright crystal facet whites rendered unshaded so front/side facets stay crisp white in entity lighting.
