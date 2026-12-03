@@ -15,7 +15,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 /**
  * Every totem's statue by eye (client part {@code statues}): all of them in a row on a stone floor, facing the camera
- * (statues-row), two at a time close up (statues-close-0..5), at night to show the glowing
+ * (statues-row), two at a time close up (statues-close-0..5) and from three-quarter angles on both
+ * sides (statues-angle-<n>a/b), at night to show the glowing
  * eyes and flames (statues-night), and the same with the 32x pack (-32x).
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -64,6 +65,15 @@ public class StatuesClientGameTest implements FabricClientGameTest {
 		for (int pair = 0; pair < 6; pair++) {
 			tp(context, server, x - 7.5 + 4 * pair, y - 0.75, z - 0.6, 180, 12);
 			context.takeScreenshot("statues-close-" + pair + suffix);
+		}
+		// Three-quarter views from both front corners, one statue each
+		for (int i = 0; i < TotemType.values().length; i++) {
+			double sx = x - 8.5 + 2 * i;
+			double sz = z - 2.5;
+			tp(context, server, sx + 1.0, y - 1.05, sz + 1.0, 135, 18);
+			context.takeScreenshot("statues-angle-" + i + "a" + suffix);
+			tp(context, server, sx - 1.0, y - 1.05, sz + 1.0, 225, 18);
+			context.takeScreenshot("statues-angle-" + i + "b" + suffix);
 		}
 		server.runCommand("time set 18000");
 		tp(context, server, x + 0.5, y + 1.0, z + 6.5, 180, 15);

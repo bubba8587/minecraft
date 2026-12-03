@@ -702,6 +702,87 @@ def _undying_mask(shifted, outline_chars, scale):
 	return mask
 
 
+def _texel_uv(c0, c1, r0, r1, step):
+	"""Front-elevation UV of cells c0..c1 x r0..r1 (c1 < c0 mirrors it)."""
+	return [c0 * step * 0.5, r0 * step * 0.5, c1 * step * 0.5, r1 * step * 0.5]
+
+
+def _back_texel_uv(c, r0, r1, step):
+	"""Back-elevation UV of column c, rows r0..r1."""
+	x0 = 16.0 - (c + 1) * step
+	return [8.0 + x0 * 0.5, r0 * step * 0.5, 8.0 + (x0 + step) * 0.5, r1 * step * 0.5]
+
+
+def _body_walls(keys, step, eps=1e-4):
+	"""The body's side, top and bottom walls, only where they show: a full wall in the side or top swatch where
+	the neighbour cell is empty; where the neighbour is shallower or deeper, just the step, coloured by the edge pixel
+	it extrudes from (front or back). Neighbouring walls with the same depth and colouring merge into one quad."""
+	H, W = len(keys), len(keys[0])
+	F = "#figure"
+	runs = {}
+	dirs = {"east": (0, -1), "west": (0, 1), "up": (-1, 0), "down": (1, 0)}
+	for r in range(H):
+		for c in range(W):
+			k = keys[r][c]
+			if k is None:
+				continue
+			z0, z1, side_mat, top_mat, light = k
+			for d, (dr, dc) in dirs.items():
+				nr, nc = r + dr, c + dc
+				n = keys[nr][nc] if 0 <= nr < H and 0 <= nc < W else None
+				if n is None:
+					segs = [(z0, z1, ("mat", top_mat if d == "up" else side_mat))]
+				else:
+					segs = []
+					if z0 < n[0] - eps:
+						segs.append((z0, n[0], ("front",)))
+					if n[1] < z1 - eps:
+						segs.append((n[1], z1, ("back",)))
+				for za, zb, kind in segs:
+					line = c if d in ("east", "west") else r
+					along = r if d in ("east", "west") else c
+					runs.setdefault((d, line, za, zb, kind, light), []).append(along)
+	out = []
+	for (d, line, za, zb, kind, light), alongs in sorted(runs.items(), key=lambda kv: repr(kv[0])):
+		alongs.sort()
+		start = prev = alongs[0]
+		for a in alongs[1:] + [None]:
+			if a is not None and a == prev + 1:
+				prev = a
+				continue
+			out.append(_wall(d, line, start, prev + 1, za, zb, kind, light, step, F))
+			if a is not None:
+				start = prev = a
+	return out
+
+
+def _wall(d, line, a0, a1, za, zb, kind, light, step, F):
+	"""One flat wall quad facing d: on column line (east/west, rows a0..a1) or row line (up/down, columns a0..a1)."""
+	if d in ("east", "west"):
+		c, r0, r1 = line, a0, a1
+		x = 16.0 - c * step if d == "east" else 16.0 - (c + 1) * step
+		frm, to = [x, 16.0 - r1 * step, za], [x, 16.0 - r0 * step, zb]
+		if kind[0] == "front":
+			uv = _texel_uv(c, c + 1, r0, r1, step)
+		elif kind[0] == "back":
+			uv = _back_texel_uv(c, r0, r1, step)
+		else:
+			uv = _tile_uv(kind[1])
+	else:
+		r, c0, c1 = line, a0, a1
+		y = 16.0 - r * step if d == "up" else 16.0 - (r + 1) * step
+		frm, to = [16.0 - c1 * step, y, za], [16.0 - c0 * step, y, zb]
+		if kind[0] == "front":
+			uv = _texel_uv(c1, c0, r, r + 1, step)
+		elif kind[0] == "back":
+			x0, x1 = 16.0 - c1 * step, 16.0 - c0 * step
+			uv = [8.0 + x0 * 0.5, r * step * 0.5, 8.0 + x1 * 0.5, (r + 1) * step * 0.5]
+		else:
+			uv = _tile_uv(kind[1])
+	extra = {"light_emission": light} if light else {}
+	return box(frm, to, {d: face(uv, F)}, **extra)
+
+
 def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 	"""Compile an exact icon-matched multi-depth 3D Minecraft block model (guaranteed 0 z-fighting)."""
 	scale = 2 if hi else 1
@@ -734,7 +815,7 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 	el = _baseplate("#plinth", hi=hi)
 	F = "#figure"
 
-	# Layer A: main sculpted body (all rectangles disjoint in (c, r) -> 0 front/back z-fighting).
+	# Layer A: main sculpted body, front and back faces only
 	for r0, c0, r1, c1, (z0, z1, side_mat, top_mat, light) in _greedy_rects(main_keys):
 		x0 = 16.0 - c1 * step
 		x1 = 16.0 - c0 * step
@@ -742,33 +823,25 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 		y1 = 16.0 - r0 * step
 		f_uv = [c0 * step * 0.5, r0 * step * 0.5, c1 * step * 0.5, r1 * step * 0.5]
 		b_uv = [8.0 + x0 * 0.5, r0 * step * 0.5, 8.0 + x1 * 0.5, r1 * step * 0.5]
-		s_uv = _tile_uv(side_mat)
-		t_uv = _tile_uv(top_mat)
-		fmap = {
-			"north": face(f_uv, F),
-			"south": face(b_uv, F),
-			"east":  face(s_uv, F),
-			"west":  face(s_uv, F),
-			"up":    face(t_uv, F),
-			"down":  face(s_uv, F),
-		}
 		extra = {"light_emission": light} if light else {}
-		el.append(box([x0, y0, z0], [x1, y1, z1], fmap, **extra))
+		el.append(box([x0, y0, z0], [x1, y1, z1], {"north": face(f_uv, F), "south": face(b_uv, F)}, **extra))
 
-	# Layer B: proud front relief layer (strictly in front of Layer A, south face omitted -> 0 z-fighting).
+	# Layer A walls: only the exposed parts, as flat quads
+	el.extend(_body_walls(main_keys, step))
+
+	# Layer B: proud front relief layer (in front of Layer A, south face omitted); walls extrude the edge pixel
 	for r0, c0, r1, c1, (rz0, rz1, r_mat, r_light) in _greedy_rects(relief_keys):
 		x0 = 16.0 - c1 * step
 		x1 = 16.0 - c0 * step
 		y0 = 16.0 - r1 * step
 		y1 = 16.0 - r0 * step
 		f_uv = [c0 * step * 0.5, r0 * step * 0.5, c1 * step * 0.5, r1 * step * 0.5]
-		s_uv = _tile_uv(r_mat)
 		fmap = {
 			"north": face(f_uv, F),
-			"east":  face(s_uv, F),
-			"west":  face(s_uv, F),
-			"up":    face(s_uv, F),
-			"down":  face(s_uv, F),
+			"east":  face(_texel_uv(c0, c0 + 1, r0, r1, step), F),
+			"west":  face(_texel_uv(c1 - 1, c1, r0, r1, step), F),
+			"up":    face(_texel_uv(c1, c0, r0, r0 + 1, step), F),
+			"down":  face(_texel_uv(c1, c0, r1 - 1, r1, step), F),
 		}
 		extra = {"light_emission": r_light} if r_light else {}
 		el.append(box([x0, y0, rz0], [x1, y1, rz1], fmap, **extra))

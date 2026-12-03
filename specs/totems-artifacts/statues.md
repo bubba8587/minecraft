@@ -17,6 +17,7 @@ Part of the [Bubba's Totems & Artifacts spec](README.md).
 - **Modelling rule** (owner asked for no overly small details):
   - No model element under 1 px thick or wide.
   - Glow overlays (eyes, visor) sit 0.25 px in front of the face; closer ones z-fight at range.
+  - Body walls are built only where they show (`_body_walls`): a side or top with nothing next to it gets the material swatch; where a column steps in front of or behind its neighbour, the step wall extrudes the edge pixel of the front (or back) it belongs to, like vanilla's 3D item models. A squeezed swatch on a thin step reads as a stray vertical line at three-quarter angles. Client part `statues` shoots every statue from both front corners (`statues-angle-<n>a/b`).
   - Emblems stand 1 px proud of the chest; Keeping's chest box is 2 px deep so it still stands out.
   - Topper faces sample a UV the same size as the face (1 texel = 1 px), not one patch squeezed onto every face.
   - Head fronts carry no random grain, so eyes, cheeks and mouths read.
