@@ -44,5 +44,9 @@ The head box and ears of `resourcepacks/bubbas_reworked_mobs_32x/assets/bubbas_r
 ### Soulfire Blaze spawn egg (32x)
 `resourcepacks/bubbas_reworked_mobs_32x/assets/bubbas_reworked_mobs/textures/item/soulfire_blaze_spawn_egg.png` is derived from **Faithful 32x**'s `assets/minecraft/textures/item/blaze_spawn_egg.png` (`java-latest` branch, December 2026): Faithful 32x's egg recoloured pixel for pixel onto the Soulfire Blaze's soul ramp. (The 16x is vanilla's blaze spawn egg treated the same way.) Made by `tools-local/make_captain_egg_texture.py`.
 
+### Captain's Helm and gravestone (32x)
+
+`resourcepacks/bubbas_reworked_mobs_32x/assets/bubbas_reworked_mobs/textures/item/captains_helm.png` and `.../entity/equipment/humanoid/captains_helm.png` are derived from **Faithful 32x**'s `assets/minecraft/textures/item/netherite_helmet.png` and `entity/equipment/humanoid/netherite.png` (`java-latest` branch, December 2026): each netherite shade swapped to a polished blackstone shade, with our own horns drawn at 32x on the icon. `.../textures/block/gravestone.png` uses **Faithful 32x**'s `block/stone.png` with each shade mapped to our gravestone stone ramp; the carved panel, crack and plinth are drawn at 32x and the moss takes its colours from `block/mossy_stone_bricks.png`. Made by `tools-local/make_captain_textures.py` and `tools/gravestone-textures.py`.
+
 Website: https://faithfulpack.net
 Used under the Faithful License: https://faithfulpack.net/license

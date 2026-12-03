@@ -72,7 +72,6 @@ UPSCALE = re.compile(r"\b(render32|scale2x|upscale_grid|smooth32|upscale_cf32|up
 UPSCALE_SKIP = {"tools/art-sheet.py", "tools/pixelart.py", "tools/texcheck.py"}
 # Scripts whose 32x still come from upscales, until each is rebuilt from CF32J or drawn at 32x (BACKLOG.md).
 UPSCALE_GRANDFATHERED = {
-    "mods/bubbas_reworked_mobs/tools-local/make_captain_textures.py",
     "mods/bubbas_totems_artifacts/tools-local/make_relic_textures.py",
     "mods/bubbas_totems_artifacts/tools-local/make_statue_textures.py",
     "mods/bubbas_totems_artifacts/tools-local/make_talisman_textures.py",

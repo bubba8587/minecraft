@@ -76,6 +76,14 @@ What changed: each creeper pixel takes the closest colour (OKLch lightness match
 | `item/wither_captain_spawn_egg.png` | `item/wither_skeleton_spawn_egg.png` (egg unchanged, moved down 2 px; our horns on top) |
 | `item/soulfire_blaze_spawn_egg.png` | `item/blaze_spawn_egg.png` (recoloured onto the Soulfire Blaze's soul ramp) |
 
+### Bubba's Reworked Mobs: Captain's Helm and gravestone
+
+| Our texture (`assets/bubbas_reworked_mobs/textures/`) | Derived from (Faithful 32x, `assets/minecraft/textures/`) |
+|---|---|
+| `item/captains_helm.png` | `item/netherite_helmet.png` (netherite shades to polished blackstone; our horns drawn on top) |
+| `entity/equipment/humanoid/captains_helm.png` | `entity/equipment/humanoid/netherite.png` (netherite shades to polished blackstone) |
+| `block/gravestone.png` | `block/stone.png` (shades mapped to our stone ramp; panel, crack and plinth drawn by us; moss colours from `block/mossy_stone_bricks.png`) |
+
 ### Bubba's Extra Recipes: Glider
 
 | Our texture (`assets/bubbas_extra_recipes/textures/`) | Derived from (Faithful 32x, `assets/minecraft/textures/`) |
