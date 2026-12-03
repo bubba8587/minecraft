@@ -5,7 +5,6 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 
 /** What the Amethyst Golem model needs to pose itself. */
 public class AmethystGolemRenderState extends LivingEntityRenderState {
-	public AmethystGolemLook look = AmethystGolemLook.CROWNED;
 	public boolean dancing;
 	public boolean recording;
 	/** Singing pose blend (0-1): performing a song or a wind chime. */

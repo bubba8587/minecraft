@@ -4,14 +4,12 @@ package io.github.bubba8587.bubbas_world_tweaks.test;
 import java.util.stream.Stream;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
-import io.github.bubba8587.bubbas_world_tweaks.client.golem.AmethystGolemLook;
 import io.github.bubba8587.bubbas_world_tweaks.golem.AmethystGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.AmethystGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.GolemSong;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -25,7 +23,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 
 /**
- * Amethyst Golem and its spawn egg by eye, at 16x and 32x (client test part "golem"); every look one at a time and side by side
+ * Amethyst Golem and its spawn egg by eye, at 16x and 32x (client test part "golem"); from every side, singing and dancing
  * (part "golem-looks", only when named).
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -34,7 +32,6 @@ public class AmethystGolemClientGameTest implements FabricClientGameTest {
 	private static final int NOTE_SPACING = 16;
 	/** Screenshot sizes of the looks part: one golem (square), the row of them. */
 	private static final int[] LOOK_SIZE = {720, 720};
-	private static final int[] LINEUP_SIZE = {1600, 900};
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -225,20 +222,16 @@ public class AmethystGolemClientGameTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			double gx = x + 0.5;
 			double gz = z + 0.5;
-			AmethystGolemLook[] all = AmethystGolemLook.values();
 
 			BubbasWorldTweaksClientGameTest.hud(context, false);
 			for (boolean x32 : new boolean[] {false, true}) {
 				BubbasWorldTweaksClientGameTest.setPack(context, x32);
-				for (AmethystGolemLook look : all) {
-					String n = "look-" + look.name().toLowerCase() + (x32 ? "-32x" : "");
-					rename(context, server, look);
-					shot(context, LOOK_SIZE, gx, y, gz, 0.0F, 2.1, 0.8, 4.0F, n + "-front");
-					shot(context, LOOK_SIZE, gx, y, gz, -40.0F, 2.1, 1.0, 10.0F, n + "-quarter");
-					shot(context, LOOK_SIZE, gx, y, gz, -90.0F, 2.1, 0.8, 4.0F, n + "-side");
-					shot(context, LOOK_SIZE, gx, y, gz, 150.0F, 2.1, 1.1, 12.0F, n + "-back");
-					shot(context, LOOK_SIZE, gx, y, gz, 20.0F, 1.4, 1.6, 35.0F, n + "-top");
-				}
+				String n = "look" + (x32 ? "-32x" : "");
+				shot(context, LOOK_SIZE, gx, y, gz, 0.0F, 2.1, 0.8, 4.0F, n + "-front");
+				shot(context, LOOK_SIZE, gx, y, gz, -40.0F, 2.1, 1.0, 10.0F, n + "-quarter");
+				shot(context, LOOK_SIZE, gx, y, gz, -90.0F, 2.1, 0.8, 4.0F, n + "-side");
+				shot(context, LOOK_SIZE, gx, y, gz, 150.0F, 2.1, 1.1, 12.0F, n + "-back");
+				shot(context, LOOK_SIZE, gx, y, gz, 20.0F, 1.4, 1.6, 35.0F, n + "-top");
 			}
 			BubbasWorldTweaksClientGameTest.setPack(context, false);
 
@@ -258,14 +251,10 @@ public class AmethystGolemClientGameTest implements FabricClientGameTest {
 			server.runCommand("time set " + ((6000L / period + 1) * period - 10));
 			server.runCommand("gamerule advance_time true");
 			context.waitTicks(30);
-			for (AmethystGolemLook look : all) {
-				rename(context, server, look);
-				freezeAfterNote(context, server, 1);
-				String n = "look-" + look.name().toLowerCase();
-				shot(context, LOOK_SIZE, gx, y, gz, 0.0F, 2.1, 0.8, 4.0F, n + "-singing");
-				shot(context, LOOK_SIZE, gx, y, gz, -40.0F, 2.1, 1.0, 10.0F, n + "-singing-quarter");
-				server.runOnServer(s -> s.tickRateManager().setFrozen(false));
-			}
+			freezeAfterNote(context, server, 1);
+			shot(context, LOOK_SIZE, gx, y, gz, 0.0F, 2.1, 0.8, 4.0F, "look-singing");
+			shot(context, LOOK_SIZE, gx, y, gz, -40.0F, 2.1, 1.0, 10.0F, "look-singing-quarter");
+			server.runOnServer(s -> s.tickRateManager().setFrozen(false));
 			server.runCommand("gamerule advance_time false");
 
 			// Dancing to a disc
@@ -275,38 +264,10 @@ public class AmethystGolemClientGameTest implements FabricClientGameTest {
 				}
 			});
 			context.waitTicks(10);
-			for (AmethystGolemLook look : all) {
-				rename(context, server, look);
-				context.waitTicks(3);
-				shot(context, LOOK_SIZE, gx, y, gz, -30.0F, 2.1, 0.9, 6.0F, "look-" + look.name().toLowerCase() + "-dancing");
-			}
+			context.waitTicks(3);
+			shot(context, LOOK_SIZE, gx, y, gz, -30.0F, 2.1, 0.9, 6.0F, "look-dancing");
 
-			// All of them in a row (Crowned on the left), a copper golem and an amethyst cluster at the ends
-			server.runOnServer(s -> golem(s).discard());
-			server.runCommand("setblock %d %d %d minecraft:polished_andesite".formatted(x, y - 1, z));
-			for (int i = 0; i < all.length; i++) {
-				server.runCommand("summon bubbas_world_tweaks:amethyst_golem %.1f %d %.1f {NoAI:1b,Rotation:[180f,0f],CustomName:\"%s\"}"
-						.formatted(gx + 2.25 - 1.5 * i, y, gz, all[i].magicName));
-			}
-			server.runCommand("summon minecraft:copper_golem %.1f %d %.1f {NoAI:1b,Rotation:[180f,0f]}".formatted(gx - 3.75, y, gz));
-			server.runCommand("setblock %d %d %d minecraft:amethyst_cluster".formatted(x + 4, y, z));
-			context.waitTicks(20);
-			for (boolean x32 : new boolean[] {false, true}) {
-				BubbasWorldTweaksClientGameTest.setPack(context, x32);
-				String sfx = x32 ? "-32x" : "";
-				shot(context, LINEUP_SIZE, gx, y, gz, 0.0F, 3.6, 0.8, 3.0F, "look-lineup" + sfx);
-				shot(context, LINEUP_SIZE, gx, y, gz, -30.0F, 3.8, 1.3, 12.0F, "look-lineup-quarter" + sfx);
-			}
-			BubbasWorldTweaksClientGameTest.setPack(context, false);
 			BubbasWorldTweaksClientGameTest.hud(context, true);
-		}
-	}
-
-	private static void rename(ClientGameTestContext context, TestServerContext server, AmethystGolemLook look) {
-		server.runOnServer(s -> golem(s).setCustomName(Component.literal(look.magicName)));
-		context.waitTicks(3);
-		if (context.computeOnClient(mc -> clientGolems(mc).noneMatch(g -> AmethystGolemLook.of(g.getCustomName()) == look))) {
-			throw new AssertionError("golem on the client does not wear the " + look + " look");
 		}
 	}
 
