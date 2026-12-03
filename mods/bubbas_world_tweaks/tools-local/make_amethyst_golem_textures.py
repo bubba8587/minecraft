@@ -629,6 +629,8 @@ def egg32():
 	cells = fm.cells_of(EGG_GRID)
 	body = fm.trace_mask({(x, y) for x, y in cells if y >= 5})
 	for (x, y), i in fm.egg_shade(body, EGG_RAMP32, lo=1.6, hi=5.0).items():
+		if i > 1:
+			i += (pixelart.hash01(x, y, 21) - 0.5) * 0.9
 		px[x, y] = fm.ramp_at(EGG_RAMP32, i) + (255,)
 	# the 16x's facet glint: white and pink diagonal strokes at its cells
 	for x, y in cells:
