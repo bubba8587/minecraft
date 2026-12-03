@@ -79,8 +79,14 @@ def box(frm, to, faces, **extra):
 
 
 def _baseplate(P, hi=False):
-	"""Sleek 1px polished deepslate baseplate (y=0..1); the same geometry at 16x and 32x (only the texture differs)."""
+	"""Sleek 1px polished deepslate baseplate (y=0..1) freeing 15 full vertical units for the idol."""
 	side4 = lambda uv: {d: face(uv, P) for d in ("north", "east", "south", "west")}
+	if hi:
+		return [
+			box([3.25, 0.0, 4.25], [12.75, 0.5, 11.75], {**side4([0, 2, 10, 3]), "up": face([0, 3, 10, 13], P),
+				"down": face([0, 3, 10, 13], P, cullface="down")}),
+			box([3.75, 0.5, 4.75], [12.25, 1.0, 11.25], {**side4([0, 0, 10, 1]), "up": face([1, 4, 9, 12], P)}),
+		]
 	return [
 		box([3.5, 0.0, 4.5], [12.5, 1.0, 11.5], {**side4([0, 0, 10, 2]), "up": face([1, 4, 9, 12], P),
 			"down": face([0, 3, 10, 13], P, cullface="down")}),
@@ -791,6 +797,7 @@ DEPTH_PLANS = {
 			"neck":  (6, 10, "dark", "dark", 0),
 			"arm":   (4, 10, "body", "body", 0),
 			"chest": (3, 9, "trim", "trim", 0),
+			"lock":  (4, 9, "dark", "dark", 0),
 			"skirt": (6, 10, "body", "body", 0),
 		},
 		"regions": [
@@ -800,6 +807,7 @@ DEPTH_PLANS = {
 			("arm", (8, 12), (0, 5.5), None),
 			("arm", (8, 12), (10.6, 16), None),
 			("chest", (8.5, 12), (5.5, 10.6), "abcd"),
+			("lock", (8.5, 12), (7, 9), "1"),
 			("skirt", (14, 16), (0, 16), None),
 		],
 	},
