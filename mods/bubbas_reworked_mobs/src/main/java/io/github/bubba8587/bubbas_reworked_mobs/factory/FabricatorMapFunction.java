@@ -41,7 +41,7 @@ public class FabricatorMapFunction extends LootItemConditionalFunction {
 			return stack;
 		}
 		ServerLevel level = context.getLevel();
-		FabricatorSite site = FabricatorSites.nearest(level, BlockPos.containing(origin), FabricatorTuning.MAP_SEARCH_RADIUS);
+		FabricatorSite site = FabricatorSites.nearest(level, BlockPos.containing(origin), FabricatorTuning.MAP_SEARCH_RADIUS, true);
 		if (site == null) {
 			return stack;
 		}

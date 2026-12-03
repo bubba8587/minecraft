@@ -75,9 +75,9 @@ public class MapsClientGameTest implements FabricClientGameTest {
 					if (trade.equals("fabricator_map") && decorations != null && !decorations.decorations().isEmpty()) {
 						var d = decorations.decorations().values().iterator().next();
 						var site = io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorSites.nearest(level,
-								net.minecraft.core.BlockPos.containing(d.x(), 0, d.z()), 400);
-						fabricator = site == null || Math.hypot(site.pad().getX() - d.x(), site.pad().getZ() - d.z()) > 1.5 ? " (no Fabricator at the X)"
-								: " (Fabricator " + Math.round(Math.hypot(site.pad().getX() - d.x(), site.pad().getZ() - d.z())) + " blocks from the X)";
+								net.minecraft.core.BlockPos.containing(d.x(), 0, d.z()), 400, true);
+						fabricator = site == null || Math.hypot(site.origin().getX() - d.x(), site.origin().getZ() - d.z()) > 1.5 ? " (no Fabricator at the X)"
+								: " (Fabricator " + Math.round(Math.hypot(site.origin().getX() - d.x(), site.origin().getZ() - d.z())) + " blocks from the X)";
 					}
 					return map.getHoverName().getString() + " -> " + target + " for " + offer.getCostA().getCount() + " emeralds" + fabricator;
 				});

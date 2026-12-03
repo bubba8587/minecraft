@@ -186,30 +186,28 @@ public class FactoriesClientGameTest implements FabricClientGameTest {
 		System.out.println("[fabricator] " + server.computeOnServer(s -> {
 			var level = s.overworld();
 			var holder = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
-					.getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructures.ANCIENT_CITY);
+					.getOrThrow(io.github.bubba8587.bubbas_reworked_mobs.factory.Fabricators.STRUCTURE_KEY);
 			var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(holder), spawn, 100, false);
 			if (found == null) {
-				return "vanilla locate: no ancient city";
+				return "vanilla locate: no ancient fabricator";
 			}
-			BlockPos c = found.getFirst();
-			int[] cell = io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorSites.cellOf(level, c.getX(), c.getZ());
-			var site = io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorSites.cellSite(level, cell[0], cell[1]);
-			return "natural " + io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorSites.naturalSites(level) + " structures " + level.getServer().getWorldGenSettings().options().generateStructures() + "; vanilla locate: ancient city at " + c.toShortString() + ", cell " + cell[0] + "," + cell[1] + ", our site " + site
-					+ (site == null ? "" : " city " + site.world(site.cityLocal()).toShortString());
+			BlockPos f = found.getFirst();
+			var site = io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorSites.nearest(level, f, 64, true);
+			return "vanilla locate: ancient fabricator at " + f.toShortString() + ", site " + site
+					+ (site == null || site.cityLocal() == null ? " (standalone)" : " city " + site.world(site.cityLocal()).toShortString());
 		}));
 		double[] view = server.computeOnServer(s -> {
 			var level = s.overworld();
-			io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorSite site = null;
-			for (var s2 : io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorSites.near(level, spawn.atY(0), 4000)) {
-				if (s2.cityLocal() != null && (site == null || s2.origin().distSqr(spawn) < site.origin().distSqr(spawn))) {
-					site = s2;
-				}
-			}
+			var site = io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorSites.nearest(level, spawn.atY(0), 4000, true);
 			if (site == null) {
 				return null;
 			}
 			BlockPos over = site.world(new BlockPos(0, 9, 18));
 			float yaw = 180.0F + 90.0F * site.rotation().ordinal();
+			if (site.cityLocal() == null) {
+				System.out.println("[fabricator] nearest natural " + site + " (standalone) pad " + site.pad().toShortString());
+				return new double[] { over.getX() + 0.5, over.getY(), over.getZ() + 0.5, yaw, 0, 0, 0, 0, 0 };
+			}
 			BlockPos city = site.world(site.cityLocal());
 			double sx = site.world(new BlockPos(0, 1, 12)).getX();
 			double sz = site.world(new BlockPos(0, 1, 12)).getZ();
@@ -227,7 +225,7 @@ public class FactoriesClientGameTest implements FabricClientGameTest {
 					|| level.structureManager().getStructureAt(city.atY(-45), cityStructure).isValid();
 			System.out.println("[fabricator] nearest natural " + site + " city " + city.toShortString() + " pad " + site.pad().toShortString()
 					+ "; a real ancient city there: " + real);
-			return new double[] { over.getX() + 0.5, over.getY(), over.getZ() + 0.5, yaw, cx, site.origin().getY() + 1.5, cz, doorYaw };
+			return new double[] { over.getX() + 0.5, over.getY(), over.getZ() + 0.5, yaw, cx, site.origin().getY() + 1.5, cz, doorYaw, 1 };
 		});
 		if (view == null) {
 			System.out.println("[fabricator] no natural Fabricator within 4000 blocks");
@@ -239,14 +237,16 @@ public class FactoriesClientGameTest implements FabricClientGameTest {
 			context.waitTicks(40);
 		}
 		context.takeScreenshot("factory-worldgen");
-		tp(context, server, view[4], view[5], view[6], (float) view[7], 5.0F);
-		sp.getConnection().waitForChunksRender();
-		context.waitTicks(40);
-		// Night vision: the doorway is deep in the city's dark, and this shot is for checking the join.
-		server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
-		context.waitTicks(4);
-		context.takeScreenshot("factory-city-door-nightvision");
-		server.runCommand("effect clear @p");
+		if (view[8] > 0.5) {
+			tp(context, server, view[4], view[5], view[6], (float) view[7], 5.0F);
+			sp.getConnection().waitForChunksRender();
+			context.waitTicks(40);
+			// Night vision: the doorway is deep in the city's dark, and this shot is for checking the join.
+			server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
+			context.waitTicks(4);
+			context.takeScreenshot("factory-city-door-nightvision");
+			server.runCommand("effect clear @p");
+		}
 	}
 
 	private static void fullTour(ClientGameTestContext context, TestSingleplayerContext sp, TestServerContext server, BlockPos o) {
@@ -274,20 +274,7 @@ public class FactoriesClientGameTest implements FabricClientGameTest {
 		shot(context, server, o, 2.5, 3.0, 4.5, 122.0F, -35.0F, "factory-beam");
 		shot(context, server, o, -6.5, 8.0, 10.5, 240.0F, 10.0F, "factory-tower");
 		shot(context, server, o, 3.5, 3.0, 9.5, 130.0F, -28.0F, "factory-chains");
-		// Block light at a few spots (owner: dark like an ancient city), printed for the report.
-		System.out.println("[fabricator-light] " + server.computeOnServer(srv -> {
-			net.minecraft.server.level.ServerLevel level = srv.overworld();
-			StringBuilder out = new StringBuilder();
-			int[][] spots = { { 0, 0, 3 }, { 0, 0, 0 }, { -7, 0, -8 }, { 7, 0, 7 }, { 0, 0, 8 }, { 0, 8, -9 }, { -6, 1, -1 },
-					{ 16, 6, -1 }, { 12, 6, 0 }, { 0, 7, 3 }, { -15, -4, 6 }, { 15, -4, 12 }, { 0, 2, 20 } };
-			String[] names = { "pad middle", "deck centre", "deck back-left", "deck front-right", "deck front edge", "face wall middle",
-					"beside the floor beacon", "office", "window ledge", "under the dripper tip", "cavern floor west", "cavern floor east", "tunnel" };
-			for (int k = 0; k < spots.length; k++) {
-				BlockPos p = o.offset(spots[k][0], spots[k][1], spots[k][2]);
-				out.append(names[k]).append(' ').append(level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p)).append("; ");
-			}
-			return out.toString();
-		}));
+		// Block light numbers live in MobsReports.fabricatorLight (python3 tools/report.py mobs fabricatorLight).
 		secrets(context, server, o);
 	}
 

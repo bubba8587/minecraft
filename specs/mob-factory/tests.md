@@ -16,7 +16,8 @@ Part of the [Reworked Mobs: Ancient Fabricators spec](README.md).
   - `officeTableHoldsAGemPool`: the office table's gem entries sit behind a random_chance (the loaded table with Infused Gems, else the pool's `condition` decoded from the file);
   - `officeGemsCarryTheirEffect`: with Infused Gems, office-chest gems (seeded rolls until one turns up) carry their effect component (they came out blank when the entries used the pre-26.x `functions` key);
   - `lootFilesUseCurrentKeys`: no `bubbas_*` loot table or item modifier on the server uses an old-form key (`"function"`, `"functions"` outside a sequence, a `"conditions"` list);
-  - `chestTablesRollTheirLoot` (no Fabricator built): reject and buried tables roll items, reject gear comes out damaged, every office chest holds valuables and a treasure.
+  - `chestTablesRollTheirLoot` (no Fabricator built): reject and buried tables roll items, reject gear comes out damaged, every office chest holds valuables and a treasure;
+  - `realStructureGeneratesOnNormalOverworldAndRoundTrips`: `ancient_fabricator` generates valid `FabricatorPiece` starts on a normal overworld, `locate_offset` matches piece origin X/Z, and both standalone and city-linked pieces round-trip through NBT.
 - **Client part `factories`** (`FactoriesClientGameTest`):
   - the look shots, one per camera: the overview, intake and lower-front shots as in play only; the city door with night vision only;
   - the secrets shots (`secrets(...)`), printing `[fabricator] design blocks ...` with the intake, terrace and causeway light;

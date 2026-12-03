@@ -1,12 +1,11 @@
 <!-- dte:C1,B15,B17,B19 -->
 # Reworked Mobs: Ancient Fabricators (spec)
 
-**Status: built** (look, mechanics, worldgen, secrets and lower city, office loot). Not built:
+**Status: built** (look, mechanics, real-structure worldgen, secrets and lower city, office loot). Not built:
 - a test world station;
-- the looping office jukebox (waits for vanilla's infinite jukebox);
-- Fabricators as real structures ([designed](real-structures.md)).
+- the looping office jukebox (waits for vanilla's infinite jukebox).
 
-An underground factory beside every ancient city: a living warped growth on the ceiling drips deactivated mobs onto a teleporter pad, which sends them up to the surface, where they wake as reworked mobs. It makes mob farming possible again after the spawn cut. The owner's idea and design calls apply to every part: [design.md](design.md).
+An underground factory in the deep dark (linked by a tunnel when an ancient city happens to sit nearby): a living warped growth on the ceiling drips deactivated mobs onto a teleporter pad, which sends them up to the surface, where they wake as reworked mobs. It makes mob farming possible again after the spawn cut. The owner's idea and design calls apply to every part: [design.md](design.md).
 
 ## Independence
 
@@ -17,10 +16,10 @@ Lives in Reworked Mobs, built from vanilla blocks (B15). With Bubba's Reworked B
 - [The idea and the owner's design calls](design.md) (F1-F10, the look, the office, loot).
 - [The look](look.md): `FactoryDesign`, the cavern, the roof growth and dripper, chains, the hidden spawner, sculk grown the ancient-city way, the platform, the pad, the paired beacon halves, the face wall, the Warden's tower.
 - [Lighting and the look's builder's choices](lighting.md): light sources, block light measured, screenshots.
-- [Worldgen and commands](worldgen.md): one beside every ancient city, the tunnel, placement, first run, saved data.
+- [Worldgen and commands](worldgen.md): placement, the tunnel, first run, saved data, commands.
 - [Running](running.md): one cycle, redstone stops it, the hidden spawner, the passive Warden, debuffs, office loot, the mechanics' builder's choices.
 - [Secrets and the lower city](secrets.md): the reject pit, the intake chamber, the causeway and terrace, buried chests.
-- [Fabricators as real structures](real-structures.md) (designed, not built).
+- [Fabricators as real structures](real-structures.md) (built).
 - [Milestone test objectives](tests.md).
 
 ## Parked

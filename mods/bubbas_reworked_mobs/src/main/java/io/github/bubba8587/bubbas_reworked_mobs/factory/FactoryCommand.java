@@ -48,7 +48,7 @@ public final class FactoryCommand {
 	private static int locate(CommandContext<CommandSourceStack> c) {
 		ServerLevel level = c.getSource().getLevel();
 		BlockPos at = BlockPos.containing(c.getSource().getPosition());
-		FabricatorSite site = FabricatorSites.nearest(level, at, 3000);
+		FabricatorSite site = FabricatorSites.nearest(level, at, 3000, true);
 		if (site == null) {
 			c.getSource().sendFailure(Component.literal("No Ancient Fabricator within 3000 blocks."));
 			return 0;

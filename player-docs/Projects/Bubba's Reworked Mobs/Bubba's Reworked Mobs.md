@@ -170,7 +170,7 @@ side: client and server
 
 *Main article: [[Ancient Fabricators]]*
 
-- Beside every ancient city, an Ancient Fabricator drips monsters onto a teleporter that sends them to the surface.
+- Deep in the deep dark (linked by a tunnel when near an ancient city), an Ancient Fabricator drips monsters onto a teleporter that sends them to the surface.
 - Players can farm the monsters on the teleporter, stop it with redstone, or get past its Warden and break its hidden spawner.
 
 ## Wither Captain and Soulfire Blazes

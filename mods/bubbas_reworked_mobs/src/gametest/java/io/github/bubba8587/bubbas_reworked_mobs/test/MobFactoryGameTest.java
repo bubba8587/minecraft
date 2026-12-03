@@ -560,4 +560,59 @@ public class MobFactoryGameTest {
 			}
 		});
 	}
+
+	/** Ancient Fabricators generate as real structures on a normal overworld, match locate_offset, and round-trip through NBT. */
+	@GameTest(maxTicks = 40)
+	public void realStructureGeneratesOnNormalOverworldAndRoundTrips(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		var registries = level.registryAccess();
+		var structure = registries.lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getOrThrow(Fabricators.STRUCTURE_KEY);
+		var set = registries.lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET).getValueOrThrow(Fabricators.STRUCTURE_SET);
+		helper.assertTrue(set.placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement,
+				"ancient_fabricators uses random_spread");
+		var placement = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) set.placement();
+		long seed = 20261116L;
+		var preset = registries.lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)
+				.getOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.NORMAL);
+		var gen = (net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator) preset.value().overworld().orElseThrow().generator();
+		var randomState = net.minecraft.world.level.levelgen.RandomState.create(
+				registries.lookupOrThrow(net.minecraft.core.registries.Registries.NOISE), seed, gen.generatorSettings().value());
+		var climate = randomState.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED);
+		int found = 0;
+		io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorPiece sample = null;
+		for (int gx = -12; gx <= 12; gx++) {
+			for (int gz = -12; gz <= 12; gz++) {
+				var chunk = placement.getPotentialStructureChunk(seed, gx * placement.spacing(), gz * placement.spacing());
+				var start = structure.value().generate(structure, net.minecraft.world.level.Level.OVERWORLD, registries, gen,
+						gen.getBiomeSource(), climate, randomState, level.getServer().getStructureTemplateManager(),
+						seed, chunk, 0, level, structure.value().biomes()::contains);
+				if (start.isValid() && !start.getPieces().isEmpty()
+						&& start.getPieces().getFirst() instanceof io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorPiece piece) {
+					found++;
+					if (sample == null) {
+						sample = piece;
+						BlockPos locatePos = placement.getLocatePos(chunk);
+						helper.assertTrue(locatePos.getX() == piece.site().origin().getX() && locatePos.getZ() == piece.site().origin().getZ(),
+								"locate_offset matches piece origin X/Z: " + locatePos + " vs " + piece.site().origin());
+					}
+				}
+			}
+		}
+		helper.assertTrue(found > 0, "at least one Ancient Fabricator structure generated in 25x25 cells");
+		// Round-trip both standalone and city-linked pieces through NBT.
+		var ctx = new net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext(
+				level.getServer().getResourceManager(), registries, level.getServer().getStructureTemplateManager());
+		for (FabricatorSite s : List.of(sample.site(),
+				FabricatorSites.forCity(new BlockPos(100, FabricatorSites.DECK_Y, 200), 999L, FactoryDesign.Mob.CREEPER, new BlockPos(250, -51, 200)))) {
+			var p = new io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorPiece(s);
+			var tag = p.createTag(ctx);
+			var copy = new io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorPiece(tag);
+			helper.assertTrue(copy.site().origin().equals(s.origin()), "origin round-trips");
+			helper.assertTrue(copy.site().rotation() == s.rotation(), "rotation round-trips");
+			helper.assertTrue(copy.site().seed() == s.seed(), "seed round-trips");
+			helper.assertTrue(copy.site().mob() == s.mob(), "mob round-trips");
+			helper.assertTrue(java.util.Objects.equals(copy.site().cityLocal(), s.cityLocal()), "cityLocal round-trips");
+		}
+		helper.succeed();
+	}
 }

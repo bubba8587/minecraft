@@ -56,6 +56,15 @@ import org.jspecify.annotations.Nullable;
  * (specs/mob-factory/running.md).
  */
 public final class Fabricators {
+	public static final net.minecraft.world.level.levelgen.structure.StructureType<FabricatorStructure> STRUCTURE_TYPE = Registry.register(
+			BuiltInRegistries.STRUCTURE_TYPE, BubbasReworkedMobs.id("ancient_fabricator"), () -> FabricatorStructure.CODEC);
+	public static final net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType PIECE_TYPE = Registry.register(
+			BuiltInRegistries.STRUCTURE_PIECE, BubbasReworkedMobs.id("ancient_fabricator"),
+			(net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.ContextlessType) FabricatorPiece::new);
+	public static final ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> STRUCTURE_KEY = ResourceKey.create(
+			Registries.STRUCTURE, BubbasReworkedMobs.id("ancient_fabricator"));
+	public static final ResourceKey<net.minecraft.world.level.levelgen.structure.StructureSet> STRUCTURE_SET = ResourceKey.create(
+			Registries.STRUCTURE_SET, BubbasReworkedMobs.id("ancient_fabricators"));
 	public static final ResourceKey<PlacedFeature> FEATURE = ResourceKey.create(Registries.PLACED_FEATURE, BubbasReworkedMobs.id("ancient_fabricator"));
 
 	/** A Fabricator's Warden: true while passive. */
@@ -75,7 +84,6 @@ public final class Fabricators {
 	public static void initialize() {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, BubbasReworkedMobs.id("ancient_fabricator"), FabricatorFeature.CODEC);
 		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, BubbasReworkedMobs.id("fabricator_map"), FabricatorMapFunction.MAP_CODEC);
-		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.TOP_LAYER_MODIFICATION, FEATURE);
 		ServerTickEvents.END_LEVEL_TICK.register(Fabricators::tick);
 		PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
 			if (world instanceof ServerLevel level) {

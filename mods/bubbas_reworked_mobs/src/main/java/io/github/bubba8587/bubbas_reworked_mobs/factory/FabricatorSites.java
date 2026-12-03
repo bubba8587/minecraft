@@ -72,7 +72,6 @@ public final class FabricatorSites {
 	/** Its hidden spawner was broken: stopped for good. */
 	public static final int BROKEN = 8;
 
-	private static final Map<ServerLevel, Map<Long, Optional<FabricatorSite>>> REGIONS = new WeakHashMap<>();
 	private static final Map<ServerLevel, List<FabricatorSite>> EXTRA = new WeakHashMap<>();
 
 	private FabricatorSites() {
@@ -82,50 +81,6 @@ public final class FabricatorSites {
 	public static boolean naturalSites(ServerLevel level) {
 		return level.dimension() == Level.OVERWORLD && !(level.getServer() instanceof GameTestServer)
 				&& level.getServer().getWorldGenSettings().options().generateStructures();
-	}
-
-	private static @Nullable RandomSpreadStructurePlacement cityPlacement(ServerLevel level) {
-		Optional<Holder.Reference<StructureSet>> set = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).get(BuiltinStructureSets.ANCIENT_CITIES);
-		return set.isPresent() && set.get().value().placement() instanceof RandomSpreadStructurePlacement p ? p : null;
-	}
-
-	/** The natural site of ancient-city grid cell (gx, gz), or null. Cheap (one biome lookup); cached. */
-	public static @Nullable FabricatorSite cellSite(ServerLevel level, int gx, int gz) {
-		Map<Long, Optional<FabricatorSite>> map;
-		synchronized (REGIONS) {
-			map = REGIONS.computeIfAbsent(level, l -> new ConcurrentHashMap<>());
-		}
-		return map.computeIfAbsent(ChunkPos.pack(gx, gz), k -> Optional.ofNullable(compute(level, gx, gz))).orElse(null);
-	}
-
-	private static @Nullable FabricatorSite compute(ServerLevel level, int gx, int gz) {
-		RandomSpreadStructurePlacement placement = cityPlacement(level);
-		if (placement == null) {
-			return null;
-		}
-		try {
-			ChunkPos city = placement.getPotentialStructureChunk(level.getSeed(), gx * placement.spacing(), gz * placement.spacing());
-			int cx = city.getMinBlockX();
-			int cz = city.getMinBlockZ();
-			Optional<Holder.Reference<Structure>> structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(BuiltinStructures.ANCIENT_CITY);
-			if (structure.isEmpty()) {
-				return null;
-			}
-			Holder<Biome> biome = level.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(level.getChunkSource().randomState())
-					.getNoiseBiome(QuartPos.fromBlock(cx), QuartPos.fromBlock(-27), QuartPos.fromBlock(cz));
-			if (!structure.get().value().biomes().contains(biome)) {
-				return null;
-			}
-			RandomSource random = RandomSource.create(level.getSeed() ^ SALT ^ city.pack() * 0x9E3779B97F4A7C15L);
-			long seed = random.nextLong();
-			double angle = random.nextDouble() * Math.PI * 2.0;
-			BlockPos origin = new BlockPos(cx + (int) Math.round(Math.cos(angle) * CITY_DISTANCE), DECK_Y, cz + (int) Math.round(Math.sin(angle) * CITY_DISTANCE));
-			FactoryDesign.Mob mob = FactoryDesign.Mob.values()[random.nextInt(FactoryDesign.Mob.values().length)];
-			return forCity(origin, seed, mob, new BlockPos(cx, CITY_FLOOR_Y, cz));
-		} catch (RuntimeException e) {
-			BubbasReworkedMobs.LOGGER.warn("Could not work out the Ancient Fabricator of cell {}, {}", gx, gz, e);
-			return null;
-		}
 	}
 
 	/** A site at {@code origin} facing a city centred at {@code city} (world): turned so its tunnel heads there. */
@@ -151,33 +106,46 @@ public final class FabricatorSites {
 		return new FabricatorSite(origin, best, seed, mob, local);
 	}
 
-	/** The ancient-city grid cell holding this block column. */
-	public static int[] cellOf(ServerLevel level, int blockX, int blockZ) {
-		RandomSpreadStructurePlacement placement = cityPlacement(level);
-		int spacing = placement == null ? 24 : placement.spacing();
-		return new int[] { Math.floorDiv(blockX >> 4, spacing), Math.floorDiv(blockZ >> 4, spacing) };
+	/** Every known site (loaded natural structure starts and hand-placed) whose origin is within {@code radius}. */
+	public static List<FabricatorSite> near(ServerLevel level, BlockPos pos, int radius) {
+		return near(level, pos, radius, false);
 	}
 
-	/** Every known site (natural ones in the cells round it, and hand-placed) whose pad is within {@code radius}. */
-	public static List<FabricatorSite> near(ServerLevel level, BlockPos pos, int radius) {
+	/** Every known site within {@code radius}; with {@code load} true, generates STRUCTURE_STARTS on placement cells. */
+	public static List<FabricatorSite> near(ServerLevel level, BlockPos pos, int radius, boolean load) {
 		List<FabricatorSite> found = new ArrayList<>();
+		double r2 = (double) radius * radius;
 		for (FabricatorSite site : extra(level)) {
-			if (horizontalDistSqr(site.origin(), pos) <= (double) radius * radius) {
+			if (horizontalDistSqr(site.origin(), pos) <= r2) {
 				found.add(site);
 			}
 		}
 		if (naturalSites(level)) {
-			int spacing = 24 * 16;
-			RandomSpreadStructurePlacement placement = cityPlacement(level);
-			if (placement != null) {
-				spacing = placement.spacing() * 16;
-			}
-			int reach = radius + CITY_DISTANCE + 16;
-			for (int gx = Math.floorDiv(pos.getX() - reach, spacing); gx <= Math.floorDiv(pos.getX() + reach, spacing); gx++) {
-				for (int gz = Math.floorDiv(pos.getZ() - reach, spacing); gz <= Math.floorDiv(pos.getZ() + reach, spacing); gz++) {
-					FabricatorSite site = cellSite(level, gx, gz);
-					if (site != null && horizontalDistSqr(site.origin(), pos) <= (double) radius * radius) {
-						found.add(site);
+			var registries = level.registryAccess();
+			var structure = registries.lookupOrThrow(Registries.STRUCTURE).getValue(Fabricators.STRUCTURE_KEY);
+			var set = registries.lookupOrThrow(Registries.STRUCTURE_SET).getValue(Fabricators.STRUCTURE_SET);
+			if (structure != null && set != null && set.placement() instanceof RandomSpreadStructurePlacement placement) {
+				int cell = placement.spacing() * 16;
+				int rings = radius / cell + 1;
+				int gx0 = Math.floorDiv(pos.getX() >> 4, placement.spacing());
+				int gz0 = Math.floorDiv(pos.getZ() >> 4, placement.spacing());
+				for (int gx = gx0 - rings; gx <= gx0 + rings; gx++) {
+					for (int gz = gz0 - rings; gz <= gz0 + rings; gz++) {
+						ChunkPos chunk = placement.getPotentialStructureChunk(level.getSeed(), gx * placement.spacing(), gz * placement.spacing());
+						double cdx = chunk.getMiddleBlockX() - pos.getX();
+						double cdz = chunk.getMiddleBlockZ() - pos.getZ();
+						if (cdx * cdx + cdz * cdz > r2) {
+							continue;
+						}
+						var access = level.getChunk(chunk.x(), chunk.z(), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS, load);
+						var start = access == null ? null : access.getStartForStructure(structure);
+						if (start != null && start.isValid() && !start.getPieces().isEmpty()
+								&& start.getPieces().getFirst() instanceof FabricatorPiece piece) {
+							FabricatorSite site = piece.site();
+							if (horizontalDistSqr(site.origin(), pos) <= r2) {
+								found.add(site);
+							}
+						}
 					}
 				}
 			}
@@ -186,8 +154,12 @@ public final class FabricatorSites {
 	}
 
 	public static @Nullable FabricatorSite nearest(ServerLevel level, BlockPos pos, int radius) {
+		return nearest(level, pos, radius, false);
+	}
+
+	public static @Nullable FabricatorSite nearest(ServerLevel level, BlockPos pos, int radius, boolean load) {
 		FabricatorSite best = null;
-		for (FabricatorSite site : near(level, pos, radius)) {
+		for (FabricatorSite site : near(level, pos, radius, load)) {
 			if (best == null || horizontalDistSqr(site.origin(), pos) < horizontalDistSqr(best.origin(), pos)) {
 				best = site;
 			}

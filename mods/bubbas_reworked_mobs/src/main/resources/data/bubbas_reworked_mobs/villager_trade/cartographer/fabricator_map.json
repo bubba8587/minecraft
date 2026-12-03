@@ -4,7 +4,11 @@
   },
   "given_item_modifier": [
     {
-      "type": "bubbas_reworked_mobs:fabricator_map"
+      "type": "minecraft:exploration_map",
+      "decoration": "minecraft:trial_chambers",
+      "destination": "#bubbas_reworked_mobs:on_fabricator_maps",
+      "search_radius": 100,
+      "zoom": 2
     },
     {
       "type": "minecraft:filtered",

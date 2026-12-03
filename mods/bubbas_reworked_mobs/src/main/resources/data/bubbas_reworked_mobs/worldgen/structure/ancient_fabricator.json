@@ -1,0 +1,7 @@
+{
+  "type": "bubbas_reworked_mobs:ancient_fabricator",
+  "biomes": "#minecraft:has_structure/ancient_city",
+  "spawn_overrides": {},
+  "step": "underground_decoration",
+  "terrain_adaptation": "none"
+}

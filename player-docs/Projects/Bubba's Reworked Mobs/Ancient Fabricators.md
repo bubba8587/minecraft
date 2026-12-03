@@ -6,17 +6,18 @@
 > | | |
 > |---|---|
 > | **Type** | Structure |
-> | **Location** | Beside every ancient city, deep underground |
+> | **Location** | Deep dark, underground (linked by a tunnel when near an ancient city) |
 > | **Guardian** | A Warden in its office |
 > | **Makes** | One kind of monster: zombie, skeleton, creeper, spider or enderman |
 
-An **Ancient Fabricator** is a structure beside every ancient city whose living warped roof drips monsters onto an ancient teleporter that sends them up to the surface.
+An **Ancient Fabricator** is a deep-dark structure whose living warped roof drips monsters onto an ancient teleporter that sends them up to the surface.
 
 - Each Fabricator makes one kind of monster, shown as a great block-art face on its back wall.
 
 ## Generation
 
-- Every ancient city has a Fabricator next to it, in a dark cavern reached through a tunnel cut through the city's outer wall.
+- Fabricators generate as their own structure in deep dark biomes. When one lands near an ancient city, a tunnel cuts straight into the city's outer ring; otherwise it stands alone with a winding entrance tunnel.
+- Fabricators can be found with a Fabricator Explorer Map from a cartographer, `/locate`, or a [[Totem of Seeking]] (with [[Bubba's Totems & Artifacts]]).
 - Fabricators only appear in newly generated parts of a world.
 - Like an ancient city, a Fabricator is dark. The teleporter and the great dripper above it glow; most of the rest needs a torch.
 

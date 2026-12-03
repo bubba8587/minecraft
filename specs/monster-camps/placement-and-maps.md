@@ -9,10 +9,22 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 
 **Biomes** (`has_structure/monster_camp`, 33 land biomes): plains, forests, taigas, snowy biomes, savannas, desert, badlands, swamp, mangrove, windswept hills and forest, sparse jungle, cherry grove, and highlands (windswept gravelly hills and savanna, snowy slopes, stony, jagged and frozen peaks, stony shore). No oceans, rivers, beaches, mushroom fields, deep dark or pale garden. Rough highland ground is still skipped by the slope rule; levelling it is open.
 
-**Measured** by the client part `camps` (seed 20261116, every placement cell within 2048 blocks of spawn, 16.8 km²) **at the earlier spacing of 10**:
-- 5.9 camps per km²: skeleton 2.6, zombie 2.7; husk, stray and bogged 0.2 each (they depend on how much desert, snow and swamp there is; this seed has little near spawn).
-- Typical distance to the nearest camp of a kind (median over a grid of points): skeleton ~360 blocks, zombie ~340. Husk, stray and bogged ~1700-2200 ("find a desert, snowfield or swamp, then there are a few").
-- Other spacings tried: 12 gave 4.5/km² (nearest ~350-400), 16 gave 2.3/km² (nearest ~500-580). Spacing is one number in the data file to tune after playtests.
+**Measured** (`python3 tools/report.py mobs campDensity`):
+
+<!-- report:camp-density -->
+Monster camp density on a normal overworld (seed 20261116, 484 placement cells over 16.78 km^2 round origin; vanilla villages ~1-2/km^2, pillager outposts ~0.3-0.6/km^2).
+
+| Kind | Count | Per km^2 | Median nearest (blocks) |
+|---|---|---|---|
+| All camps | 85 | 5.07 | 251 |
+| skeleton | 36 | 2.15 | 406 |
+| zombie | 39 | 2.32 | 319 |
+| husk | 2 | 0.12 | 1916 |
+| stray | 2 | 0.12 | 2504 |
+| bogged | 6 | 0.36 | 1848 |
+<!-- /report:camp-density -->
+
+Earlier spacings tried: 10 gave 5.9/km², 16 gave 2.3/km². Spacing is one number in the data file to tune after playtests.
 
 ## Maps (owner)
 
@@ -22,9 +34,8 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 |---|---|---|---|
 | Graveyard Explorer Map | apprentice (2) | 8 | the nearest crypt yard, red X |
 | Monster Camp Explorer Map | apprentice (2) | 8 | the nearest camp, white X |
-| Fabricator Explorer Map | expert (4) | 20 | the nearest **Ancient Fabricator** itself (its teleporter pad), within 3000 blocks |
+| Fabricator Explorer Map | expert (4) | 20 | the nearest **Ancient Fabricator** structure (`locate_offset [8, 0, 8]` marks its origin) |
 
 - They join vanilla's trade pools for those levels, so a cartographer offers them now and then among its usual trades.
 - Fabricator office chests hold **no** Fabricator Explorer Map (owner); it is only sold by cartographers.
-- **Data, vanilla systems:** structure tags `bubbas_reworked_mobs:on_graveyard_maps` (crypt_yard) and `on_camp_maps` (monster_camp); villager trades `data/bubbas_reworked_mobs/villager_trade/cartographer/{graveyard,camp,fabricator}_map.json` (vanilla `exploration_map` + `filtered` on map id; `filled_map` with an `item_name`); added to `#minecraft:cartographer/level_2` and `level_4` (`replace: false`). Map names are in the lang file. 26.3 has no map colour component, so the maps keep the default look.
-- **The Fabricator map's X** (owner: a city X was wrong): our own item modifier `bubbas_reworked_mobs:fabricator_map` (`factory/FabricatorMapFunction`) finds the site with `FabricatorSites.nearest`, as `ancient_fabricator locate` does (`FabricatorTuning.MAP_SEARCH_RADIUS` 3000), then does what vanilla's `exploration_map` does (`MapItem.applyNewSavedData`, zoom 2, `renderBiomePreviewMap`, a trial-chambers X on the pad).
+- **Data, vanilla systems:** structure tags `bubbas_reworked_mobs:on_graveyard_maps` (crypt_yard), `on_camp_maps` (monster_camp) and `on_fabricator_maps` (ancient_fabricator); villager trades `data/bubbas_reworked_mobs/villager_trade/cartographer/{graveyard,camp,fabricator}_map.json` (vanilla `exploration_map` + `filtered` on map id; `filled_map` with an `item_name`); added to `#minecraft:cartographer/level_2` and `level_4` (`replace: false`). Map names are in the lang file. 26.3 has no map colour component, so the maps keep the default look.
