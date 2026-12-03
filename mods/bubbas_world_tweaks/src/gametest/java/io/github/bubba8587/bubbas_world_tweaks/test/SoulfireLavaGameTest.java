@@ -11,10 +11,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.Blaze;
+import net.minecraft.world.entity.monster.Strider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -25,6 +27,7 @@ import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SpeleothemThickness;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -73,6 +76,22 @@ public class SoulfireLavaGameTest {
 				helper.getLevel(), new ItemStack(SoulfireLava.BUCKET));
 		helper.assertTrue(burn == 40000, "expected 40000 burn ticks, got " + burn);
 		helper.succeed();
+	}
+
+	/** Vanilla treats Soulfire Lava as lava: entities are in lava, mobs don't path into it, and it skips lava's own blue-ice reaction. */
+	@GameTest(maxTicks = 40)
+	public void soulfireLavaIsLavaToVanilla(GameTestHelper helper) {
+		helper.setBlock(SLOT.below(), Blocks.STONE);
+		helper.setBlock(SLOT, SoulfireLava.BLOCK);
+		helper.setBlock(SLOT.east(), Blocks.BLUE_ICE);
+		helper.assertTrue(helper.getLevel().getFluidState(helper.absolutePos(SLOT)).is(FluidTags.LAVA), "Soulfire Lava should be in #minecraft:lava");
+		helper.assertFalse(helper.getBlockState(SLOT).isPathfindable(PathComputationType.LAND), "mobs should not path into Soulfire Lava");
+		Strider strider = helper.spawn(EntityTypes.STRIDER, SLOT);
+		helper.runAfterDelay(10, () -> {
+			helper.assertTrue(strider.isInLava(), "a strider in Soulfire Lava should be in lava");
+			helper.assertBlockPresent(SoulfireLava.BLOCK, SLOT);
+			helper.succeed();
+		});
 	}
 
 	/** Regular lava meeting a Soulfire Lava source converts the Soulfire Lava source to Crying Obsidian. */

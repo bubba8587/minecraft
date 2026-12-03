@@ -111,6 +111,32 @@ public class SoulfireGameTest {
 	}
 
 	/** Soulfire burning against the living: normal burn damage plus the soul bonus; undead take normal burn damage. */
+	/** A Soulfire-burning zombie's punch passes on Soulfire; a plainly burning one's passes on ordinary fire. */
+	@GameTest(maxTicks = 5)
+	public void burningZombiePunchPassesItsFireOn(GameTestHelper helper) {
+		TestFloors.stone(helper);
+		ServerLevel level = helper.getLevel();
+		for (boolean soul : new boolean[] { true, false }) {
+			Zombie zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new Vec3(soul ? 1.5 : 5.5, 1.0, 1.5));
+			if (soul) {
+				SoulBurning.igniteForSeconds(zombie, 10.0F);
+			} else {
+				zombie.igniteForSeconds(10.0F);
+			}
+			Pig pig = null;
+			for (int i = 0; i < 60 && (pig == null || !pig.isOnFire()); i++) {
+				if (pig != null) {
+					pig.discard();
+				}
+				pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(soul ? 1.5 : 5.5, 1.0, 2.5));
+				zombie.doHurtTarget(level, pig);
+			}
+			helper.assertTrue(pig.isOnFire(), "the burning zombie's punches never set the pig alight");
+			helper.assertTrue(SoulBurning.isSoulBurning(pig) == soul, soul ? "a Soulfire zombie's punch gave ordinary fire" : "an ordinary burning zombie's punch gave Soulfire");
+		}
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 80)
 	public void undeadTakeNormalBurnDamageTheLivingMore(GameTestHelper helper) {
 		TestFloors.stone(helper);

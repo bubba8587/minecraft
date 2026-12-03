@@ -129,4 +129,7 @@ public final class WorldTweaksTuning {
 	public static final float SOUL_LAVA_DRIP_CHANCE = 0.1171875F;
 	/** How deep under a Soulfire Lava surface Soul Sand still makes it bubble (same chance and timing as lava over magma). */
 	public static final int SOUL_BUBBLE_DEPTH = 4;
+
+	/** Fog colour with the camera in Soulfire Lava (vanilla lava fog 0x991900). */
+	public static final int SOUL_LAVA_FOG_RGB = 0x006167;
 }

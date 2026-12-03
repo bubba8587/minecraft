@@ -17,6 +17,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.DispensibleContainerItem;
 import net.minecraft.world.item.Item;
@@ -81,6 +82,15 @@ public final class SoulfireLava {
 
 	public static boolean isSoulfireLava(Fluid fluid) {
 		return fluid == STILL || fluid == FLOWING;
+	}
+
+	/** Lava that isn't Soulfire Lava (Soulfire Lava is in #minecraft:lava, so vanilla treats it as lava). */
+	public static boolean isRegularLava(FluidState state) {
+		return state.is(FluidTags.LAVA) && !isSoulfireLava(state);
+	}
+
+	public static boolean isRegularLava(Fluid fluid) {
+		return fluid.is(FluidTags.LAVA) && !isSoulfireLava(fluid);
 	}
 
 	/** True when Soul Sand sits under this Soulfire Lava surface, at most SOUL_BUBBLE_DEPTH blocks down through Soulfire Lava. */

@@ -29,9 +29,13 @@ abstract class LiquidBlockGeneratorMixin {
 	@Final
 	protected FlowingFluid fluid;
 
-	/** Regular lava meeting Soulfire Lava forms Obsidian (source) or Magma Block (flowing). */
+	/** Regular lava meeting Soulfire Lava forms Obsidian (source) or Magma Block (flowing); Soulfire Lava itself skips vanilla lava's reactions. */
 	@Inject(method = "shouldSpreadLiquid", at = @At("HEAD"), cancellable = true)
 	private void bubbas_world_tweaks$meetSoulfireLava(Level level, BlockPos pos, BlockState state, CallbackInfoReturnable<Boolean> cir) {
+		if (SoulfireLava.isSoulfireLava(this.fluid)) {
+			cir.setReturnValue(true);
+			return;
+		}
 		if (!this.fluid.is(FluidTags.LAVA)) {
 			return;
 		}

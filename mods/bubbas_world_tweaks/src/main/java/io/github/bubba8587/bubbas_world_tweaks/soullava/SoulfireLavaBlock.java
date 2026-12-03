@@ -3,7 +3,6 @@ package io.github.bubba8587.bubbas_world_tweaks.soullava;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -39,7 +38,7 @@ public class SoulfireLavaBlock extends LiquidBlock {
 		FluidState self = level.getFluidState(pos);
 		for (Direction dir : POSSIBLE_FLOW_DIRECTIONS) {
 			BlockPos beside = pos.relative(dir.getOpposite());
-			if (level.getFluidState(beside).is(FluidTags.LAVA)) {
+			if (SoulfireLava.isRegularLava(level.getFluidState(beside))) {
 				Block made = self.isSource() ? Blocks.CRYING_OBSIDIAN : Blocks.MAGMA_BLOCK;
 				level.setBlockAndUpdate(pos, made.defaultBlockState());
 				SoulfireLavaFluid.fizz(level, pos);

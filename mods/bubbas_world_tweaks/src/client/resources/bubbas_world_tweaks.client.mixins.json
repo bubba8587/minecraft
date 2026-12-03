@@ -2,7 +2,9 @@
 	"required": true,
 	"package": "io.github.bubba8587.bubbas_world_tweaks.client.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": [],
+	"client": [
+		"SoulfireLavaFogMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	}

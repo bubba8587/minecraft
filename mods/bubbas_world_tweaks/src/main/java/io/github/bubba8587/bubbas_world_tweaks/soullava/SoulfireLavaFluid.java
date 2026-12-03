@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
@@ -171,7 +170,7 @@ public abstract class SoulfireLavaFluid extends FlowingFluid {
 
 	@Override
 	public boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction dir) {
-		return state.getHeight(level, pos) >= 0.44444445F && fluid.is(FluidTags.LAVA);
+		return state.getHeight(level, pos) >= 0.44444445F && SoulfireLava.isRegularLava(fluid);
 	}
 
 	@Override
@@ -187,7 +186,7 @@ public abstract class SoulfireLavaFluid extends FlowingFluid {
 	@Override
 	protected void spreadTo(LevelAccessor level, BlockPos pos, BlockState state, Direction dir, FluidState fluidState) {
 		FluidState target = level.getFluidState(pos);
-		if (target.is(FluidTags.LAVA)) {
+		if (SoulfireLava.isRegularLava(target)) {
 			BlockState made = target.isSource() ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.MAGMA_BLOCK.defaultBlockState();
 			level.setBlock(pos, made, 3);
 			fizz(level, pos);

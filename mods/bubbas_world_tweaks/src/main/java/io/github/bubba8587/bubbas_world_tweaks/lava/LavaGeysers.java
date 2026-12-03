@@ -4,6 +4,7 @@ package io.github.bubba8587.bubbas_world_tweaks.lava;
 import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
@@ -12,7 +13,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -100,7 +100,7 @@ public final class LavaGeysers {
 		BlockPos.MutableBlockPos q = magma.mutable();
 		for (int depth = 1; depth <= WorldTweaksTuning.MAGMA_DEPTH + 1; depth++) {
 			q.move(0, 1, 0);
-			if (!level.getFluidState(q).is(FluidTags.LAVA)) {
+			if (!SoulfireLava.isRegularLava(level.getFluidState(q))) {
 				return;
 			}
 			if (level.getBlockState(q.above()).isAir()) {
@@ -128,7 +128,7 @@ public final class LavaGeysers {
 		boolean airAbove = level.getBlockState(p).isAir();
 		for (int y = top - 1; y >= bottom; y--) {
 			p.setY(y);
-			if (level.getFluidState(p).is(FluidTags.LAVA) && airAbove) {
+			if (SoulfireLava.isRegularLava(level.getFluidState(p)) && airAbove) {
 				return p.immutable();
 			}
 			airAbove = level.getBlockState(p).isAir();

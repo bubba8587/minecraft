@@ -73,6 +73,18 @@ public class SoulfireLavaClientGameTest implements FabricClientGameTest {
 				BubbasWorldTweaksClientGameTest.hud(context, true);
 				context.waitTicks(10);
 				context.takeScreenshot("soulfire-lava-bucket" + sfx);
+				// Under the surface: soul-coloured lava fog, spectator (long) and creative (thick)
+				if (!x32) {
+					server.runCommand("item replace entity @p weapon.mainhand with minecraft:air");
+					BubbasWorldTweaksClientGameTest.hud(context, false);
+					context.runOnClient(mc -> mc.player.snapTo(x + 0.5, y - 1.0, z + 0.5, 0.0F, 10.0F));
+					context.waitTicks(10);
+					context.takeScreenshot("soulfire-lava-under");
+					server.runCommand("gamemode spectator @p");
+					context.runOnClient(mc -> mc.player.snapTo(x + 0.5, y - 1.0, z + 0.5, 0.0F, 10.0F));
+					context.waitTicks(10);
+					context.takeScreenshot("soulfire-lava-under-spectator");
+				}
 				server.runCommand("gamemode spectator @p");
 			}
 			BubbasWorldTweaksClientGameTest.setPack(context, false);

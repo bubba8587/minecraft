@@ -23,6 +23,8 @@
 - Touching a **lit soul campfire**. With this mod, soul campfires set mobs and players on fire, as fire does.
 - **Phasing** from an [[Eye of the Soul]]: the player soul-burns for as long as it lasts.
 - Being hit by a **Soulfire charge**: shot by a [[Soulfire Blaze]], or thrown or fired from a dispenser as a [[Soul Blaze Items#Soul Fire Charge|Soul Fire Charge]]. A hit sets the target soul-burning for 5 seconds.
+- Being hit by an **arrow** that flew through soul fire (or Soulfire Lava from [[Bubba's World Tweaks]]).
+- Being punched by a soul-burning **zombie** or **husk** (the same chance a burning zombie has to set you alight).
 - Ordinary fire doesn't put Soulfire out or turn it into normal burning: touching ordinary fire, lava or a lit ordinary campfire while soul-burning only keeps the player burning longer, still with Soulfire.
 - Soulfire ends when the fire goes out, as normal burning does.
 

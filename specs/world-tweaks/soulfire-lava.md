@@ -10,6 +10,11 @@ A Nether-only glowing cyan lava found in Soul Sand Valleys, built around the rep
 - **Nether-only:** placing a **Soulfire Lava Bucket** outside the Nether (Overworld or End) evaporates it into cyan soul wisps (`soul` + `soul_fire_flame` particles + soul escape/extinguish sound) and empties the bucket, mirroring water in the Nether.
 - **Cauldron exception:** just like water in a Nether cauldron, a Soulfire Lava Bucket **can** be poured into an empty cauldron in any dimension to make a **Soulfire Lava Cauldron** (and scooped back out with an empty bucket).
 
+## Lava to vanilla
+
+- **Soulfire Lava is in `#minecraft:lava`**, so every vanilla lava check sees it: entities are in lava (swim and move slowly as in lava, lava current, fire-immune mobs float), mobs won't path into it (`LiquidBlock.isPathfindable`), striders walk and warm up on it, items float on it, magma cubes and ghasts treat it as lava, and the camera under it gets lava's thick fog, coloured **0x006167** instead of lava's 0x991900 (same OKLab lightness ratio to the pool's mean colour, `SOUL_LAVA_FOG_RGB`; client `SoulfireLavaFogMixin`). Before, none of this applied: players fell through it like air and mobs walked in.
+- Our rules that mean ordinary lava ask for it explicitly (`SoulfireLava.isRegularLava`): the three generators below, lava geysers (only in ordinary lava), and Soulfire Lava's own spread. Vanilla lava's own reactions (water to obsidian or cobble, blue ice to basalt) are skipped for Soulfire Lava, which keeps the Blue Ice generator undecided as before.
+
 ## Fire + Soulfire element (owner)
 
 - **Light:** level **10** (same as vanilla soul fire, dimmer and moodier than orange lava's 15). The fluid's own surface renders full-bright (vanilla's `emissiveRendering`, as magma blocks use), so the pool glows while lighting its surroundings at 10.
@@ -56,9 +61,10 @@ Replaces World Tweaks' Overworld `water + lava source on soul sand → crying ob
 
 ## Milestone test objectives
 
+- `soulfireLavaIsLavaToVanilla`: in `#minecraft:lava`, not pathfindable, a strider in it is in lava, blue ice beside it does nothing.
 - **Core:** `soulfireLavaNetherOnlyAndCauldron` (bucket evaporates in Overworld, places in Nether, pours into Overworld cauldron, fuels 40,000 ticks).
 - **Milestone (`SoulfireLavaGameTest`):**
   - `soulfireLavaGenerators`: regular lava → Soulfire Lava source makes Crying Obsidian; Soulfire Lava → regular Lava source makes Obsidian; flowing + flowing makes Magma Block;
   - `dripstoneConvertsFullLavaCauldron`: dripstone under Soulfire Lava converts a full Lava Cauldron to a Soulfire Lava Cauldron and leaves an empty cauldron alone;
   - `blazeTransformsAndSoulfireBurns` (with `-PwithMobs`): regular Blaze in Soulfire Lava becomes a Soulfire Blaze; living entity takes Soulfire burning; arrow through Soulfire Lava catches Soulfire.
-- **Client part `soullava`:** 16x and 32x screenshots of a pool bubbling over soul sand, a Soulfire Lava Cauldron, and the bucket in hand.
+- **Client part `soullava`:** 16x and 32x screenshots of a pool bubbling over soul sand, a Soulfire Lava Cauldron, and the bucket in hand; soulfire-lava-under and -under-spectator show the soul fog from inside a pool.

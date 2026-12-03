@@ -19,6 +19,7 @@
 
 ## Burning, arrows, and mobs
 
+- It is real lava to everything in the game: you swim through it slowly like lava, mobs steer around it, Striders walk on it, items float on it, and underneath the surface you see a thick soul-cyan fog.
 - Burns dropped items (except fireproof / Netherite items) and spreads fire around it like lava (blue soul fire on soul sand or soul soil).
 - Repels **Piglins** and **Hoglins**.
 - With [[Bubba's Reworked Mobs]] installed:
