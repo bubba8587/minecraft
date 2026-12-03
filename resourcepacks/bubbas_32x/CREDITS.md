@@ -70,5 +70,13 @@ What changed: each creeper pixel takes the closest colour (OKLch lightness match
 
 What changed: each region recoloured by lightness onto one of the recipe's materials (bamboo frame, phantom membrane, diamond accents, feather tips); the pixels and shading are CF32J's elytra's.
 
+### Bubba's Totems & Artifacts: Totem of Undying statue
+
+| Our texture (`assets/bubbas_totems_artifacts/textures/`) | Derived from (CF32J, `assets/minecraft/textures/`) |
+|---|---|
+| `block/totem_statue_undying.png` (front elevation quadrant) | `item/totem_of_undying.png` (from `java-latest`) |
+
+What changed: the outer silhouette outline is stripped onto the 3D statue's front elevation; the sculpted back and side tiles are our own.
+
 Website: https://faithfulpack.net
 Used under the Faithful License: https://faithfulpack.net/license

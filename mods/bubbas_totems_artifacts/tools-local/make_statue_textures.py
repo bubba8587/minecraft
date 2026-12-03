@@ -2,23 +2,26 @@
 # dte:C6,B16
 """Totem statues — icon-compiled multi-depth 3D voxel idols on a sleek 1px polished deepslate baseplate.
 
-Instead of approximating statues with a few crude hand-placed rectangles, every solid pixel of each
-totem's held icon (tools/warding-textures.py, tools/totems-textures.py) is assigned a sculpted 3D
-depth profile (rounded cylindrical head/torso, recessed dark hoods/visors, proud multi-layer chest
-emblems, swept wings, arched curling horns, 3-spire front tiaras) and greedily meshed into disjoint
-axis-aligned voxel boxes with zero z-fighting by construction.
+Every solid pixel of each totem's held icon (tools/warding-textures.py, tools/totems-textures.py,
+and vanilla 16x / Classic Faithful 32x Jappa totem_of_undying.png for Undying) is assigned a sculpted
+3D depth profile (rounded head/torso, recessed dark hoods/visors, proud multi-layer chest emblems,
+swept wings, arched curling horns, 360-degree royal crowns on End/Clear Skies/North Wind) and greedily
+meshed into disjoint axis-aligned voxel boxes with zero z-fighting by construction.
 
 Outputs per statue:
   - 16x: 32x32 texture atlas (exact 16 px/block) + 16x compiled block model JSON
   - 32x: 64x64 texture atlas (exact 32 px/block) + 32x compiled 0.5-unit sculpted block model JSON
 
-  python3 mods/bubbas_totems_artifacts/tools-local/make_statue_textures.py
+  python3 mods/bubbas_totems_artifacts/tools-local/make_statue_textures.py [--cf32j <zip-or-png>]
 """
+import argparse
 import importlib.util
 import json
 import math
+import os
 import random
 import sys
+import zipfile
 from pathlib import Path
 from PIL import Image
 
@@ -29,6 +32,7 @@ from pixelart import check, render, render32, rgba  # noqa: E402
 
 RES = HERE.parent / "src/main/resources"
 MOD = "bubbas_totems_artifacts"
+CF32J_ZIP = Path(os.environ.get("APPDATA", "")) / "ModrinthApp/profiles/porp/resourcepacks/CF32J-2026r21.zip"
 
 
 def _load_tool(name, path):
@@ -265,6 +269,84 @@ def _seeking_needle_draw(img, scale, dy):
 		put(reach * i / 60, TT.NEEDLE_RED)
 
 
+# --- External Vanilla 16x & Classic Faithful 32x Jappa Loader for Totem of Undying -------------------
+
+def _load_vanilla_undying(vanilla_path=None):
+	"""Load vanilla 16x assets/minecraft/textures/item/totem_of_undying.png from path or Gradle Loom cache."""
+	candidates = []
+	if vanilla_path:
+		p = Path(vanilla_path)
+		if p.is_file() and p.suffix == ".png":
+			return Image.open(p).convert("RGBA")
+		if p.is_dir():
+			c = p / "assets/minecraft/textures/item/totem_of_undying.png"
+			if c.is_file():
+				return Image.open(c).convert("RGBA")
+		candidates.append(p)
+	candidates.extend(sorted(Path.home().glob(".gradle/caches/fabric-loom/**/minecraft-*.jar"), reverse=True))
+	for jar in candidates:
+		if jar.is_file() and jar.suffix in (".jar", ".zip"):
+			try:
+				with zipfile.ZipFile(jar) as zf:
+					if "assets/minecraft/textures/item/totem_of_undying.png" in zf.namelist():
+						with zf.open("assets/minecraft/textures/item/totem_of_undying.png") as f:
+							return Image.open(f).convert("RGBA")
+			except Exception:
+				pass
+	return None
+
+
+def _load_cf32j_undying(cf_path=None):
+	"""Load Classic Faithful 32x Jappa 32x assets/minecraft/textures/item/totem_of_undying.png."""
+	for cand in (cf_path, CF32J_ZIP):
+		if not cand:
+			continue
+		p = Path(cand)
+		if not p.exists():
+			continue
+		if p.is_file() and p.suffix == ".png":
+			return Image.open(p).convert("RGBA")
+		if p.is_file() and p.suffix == ".zip":
+			with zipfile.ZipFile(p) as zf:
+				if "assets/minecraft/textures/item/totem_of_undying.png" in zf.namelist():
+					with zf.open("assets/minecraft/textures/item/totem_of_undying.png") as f:
+						return Image.open(f).convert("RGBA")
+		if p.is_dir():
+			c = p / "assets/minecraft/textures/item/totem_of_undying.png"
+			if c.is_file():
+				return Image.open(c).convert("RGBA")
+	return None
+
+
+def _rgba_to_undying_grid(img):
+	"""Classify a vanilla/CF32J totem_of_undying RGBA sprite into semantic chars + exact RGBA lookup."""
+	W, H = img.size
+	px = img.load()
+	grid = []
+	for y in range(H):
+		row = []
+		for x in range(W):
+			r, g, b, a = px[x, y]
+			if a < 128:
+				row.append(".")
+			elif g > r + 15 and g > b + 15:
+				row.append("g")  # emerald eye
+			elif r < 175 and g < 115:
+				row.append("o")  # dark bronze outline
+			elif r > 245 and g > 240:
+				row.append("6")
+			elif r > 228 and g > 205:
+				row.append("5")
+			elif r > 200 and g > 158:
+				row.append("4")
+			elif r > 175:
+				row.append("3")
+			else:
+				row.append("2")
+		grid.append("".join(row))
+	return grid
+
+
 # --- Icon-Driven Multi-Depth 3D Voxel Compiler -------------------------------------------------------
 
 def _round_depth(dx, center_half, edge_half, outer_thresh=2.6):
@@ -277,13 +359,9 @@ def _round_depth(dx, center_half, edge_half, outer_thresh=2.6):
 
 
 def _classify_cell(name, c, y, ch):
-	"""Assign (z0, z1, side_mat, top_mat, light, relief) for a solid pixel at icon center (c, y).
-	- (z0, z1): main body depth interval [z0, z1] centered around z=8.0.
-	- relief: None or (rz0, r_mat, r_light) for a proud front relief layer spanning [rz0, z0].
-	"""
+	"""Assign (z0, z1, side_mat, top_mat, light, relief) for a solid pixel at icon center (c, y)."""
 	dx = abs(c - 8.0)
 
-	# Helper for standard rounded torso + tapered lower base + indented neck.
 	def std_body_depth():
 		if y < 3.0:
 			hd = _round_depth(dx, 2.0, 1.5, 2.0)
@@ -297,11 +375,9 @@ def _classify_cell(name, c, y, ch):
 		return (8.0 - hd, 8.0 + hd)
 
 	if name == "warding":
-		# Flame pixels above hood crown (y >= 13.0) are rendered as 3D crossed planes, not flat blocks!
 		if y >= 13.0 and ch in "abcd":
 			return None
 		if y >= 9.0:
-			# Recessed silver hood: hood walls forward at z=4.8..11.2, dark shadow recessed at z=6.2, glowing eyes inside!
 			if ch == "0":
 				return (6.2, 11.0, "dark", "dark", 0, None)
 			if ch in "abcd" and dx < 2.5 and y < 12.2:
@@ -310,7 +386,6 @@ def _classify_cell(name, c, y, ch):
 			return (8.0 - hd, 8.0 + hd, "body", "head_top", 0, None)
 		if y >= 8.0:
 			return (6.3, 9.7, "dark", "dark", 0, None)
-		# Draped cloak sleeves vs torso + glowing cyan diamond ward rune.
 		if dx > 3.0:
 			hd = 1.6 if dx < 4.5 else 1.2
 			return (8.0 - hd, 8.0 + hd, "body", "body", 0, None)
@@ -329,7 +404,6 @@ def _classify_cell(name, c, y, ch):
 			return (z0, z1, "body", "head_top", 0, None)
 		if y >= 8.0:
 			return (6.3, 9.7, "dark", "dark", 0, None)
-		# Folded obsidian arms curving FORWARD to hug the proud gold vault chest!
 		if 3.5 <= y <= 7.8 and dx >= 2.8:
 			return (4.9, 9.4, "body", "body", 0, None)
 		z0, z1 = std_body_depth()
@@ -340,7 +414,6 @@ def _classify_cell(name, c, y, ch):
 		return (z0, z1, "body", "body", 0, None)
 
 	if name == "gathering":
-		# Raised cupped pure-copper welcoming arms sweep up beside the head (dx > 3.0, y in 5..11.5)!
 		if dx > 3.0:
 			hd = 1.4 if dx < 5.0 else 1.1
 			return (8.0 - hd, 8.0 + hd, "body", "body", 0, None)
@@ -353,7 +426,6 @@ def _classify_cell(name, c, y, ch):
 		if y >= 8.0:
 			return (6.4, 9.6, "dark", "dark", 0, None)
 		z0, z1 = std_body_depth()
-		# True 3D hollow oxidized-copper pull-ring (patina ring proud at z=4.6; open dark center recessed at z=5.7!).
 		if 3.8 <= y <= 7.6 and dx < 2.5 and ch in "pqe":
 			return (z0, z1, "body", "body", 0, (4.65, "trim", 0))
 		return (z0, z1, "body", "body", 0, None)
@@ -362,23 +434,19 @@ def _classify_cell(name, c, y, ch):
 		if y >= 9.0:
 			hd = _round_depth(dx, 3.1, 2.5, 2.6)
 			z0, z1 = 8.0 - hd, 8.0 + hd
-			# Recessed dark visor slit with two glowing ember eyes!
 			if 10.5 <= y <= 12.9 and ch in "efg":
 				return (5.8, z1, "dark", "dark", 0, (5.5, "bright", 12))
 			if 10.5 <= y <= 12.9 and ch == "1" and dx < 2.5:
 				return (5.8, z1, "dark", "dark", 0, None)
-			# Gold brow band slightly proud on the great-helm!
 			if y >= 12.0 and ch in "atuv":
 				return (z0, z1, "trim", "crown_top", 0, (z0 - 0.2, "trim", 0))
 			return (z0, z1, "body", "crown_top", 0, None)
 		if y >= 8.0:
 			return (6.3, 9.7, "dark", "dark", 0, None)
-		# Heavy armored shoulder pauldrons & braced forearms.
 		if dx > 3.0:
 			hd = 2.3 if y >= 5.5 else 1.8
 			return (8.0 - hd, 8.0 + hd, "body", "body", 0, None)
 		z0, z1 = std_body_depth()
-		# REAL POINTED 3D GOLD-RIMMED LAPIS HEATER SHIELD: gold rim proud at z=4.45, lapis interior recessed slightly at z=4.7!
 		if 2.8 <= y <= 7.8 and dx < 2.8:
 			if ch in "atuv":
 				return (z0, z1, "body", "body", 0, (4.45, "trim", 0))
@@ -387,7 +455,6 @@ def _classify_cell(name, c, y, ch):
 		return (z0, z1, "body", "body", 0, None)
 
 	if name == "growth":
-		# Lush rounded 3D leafy canopy + nestled proud pink/gold blossom perched on the front slope (green behind!).
 		if y >= 12.0:
 			hd = _round_depth(dx, 3.5, 2.6, 3.6)
 			z0, z1 = 8.0 - hd, 8.0 + hd
@@ -399,12 +466,10 @@ def _classify_cell(name, c, y, ch):
 			return (8.0 - hd, 8.0 + hd, "body", "head_top", 0, None)
 		if y >= 8.0:
 			return (6.3, 9.7, "dark", "dark", 0, None)
-		# Horizontal outstretched tapered wooden branch arms!
 		if y >= 5.0 and dx > 3.0:
 			hd = 1.2 if dx < 4.8 else 0.9
 			return (8.0 - hd, 8.0 + hd, "body", "body", 0, None)
 		z0, z1 = std_body_depth()
-		# Proud dark-outlined Y-shaped 2-leaf green sprout on chest!
 		if 3.8 <= y <= 8.0 and dx < 2.5 and ch in "Llmn":
 			return (z0, z1, "body", "body", 0, (4.8, "trim", 0))
 		return (z0, z1, "body", "body", 0, None)
@@ -413,7 +478,6 @@ def _classify_cell(name, c, y, ch):
 		if y >= 9.0:
 			hd = _round_depth(dx, 3.0, 2.4, 2.6)
 			z0, z1 = 8.0 - hd, 8.0 + hd
-			# Recessed dark lapis hood cavity + glowing gold eyes inside shadow!
 			if ch == "0":
 				return (6.2, z1, "dark", "dark", 0, None)
 			if 10.0 <= y <= 12.5 and dx < 2.5 and ch in "bcd":
@@ -427,7 +491,6 @@ def _classify_cell(name, c, y, ch):
 			hd = 2.0
 			return (8.0 - hd, 8.0 + hd, "body", "body", 0, None)
 		z0, z1 = std_body_depth()
-		# Big proud 3D pocket compass: gold bezel at z=4.5, recessed white dial + needle at z=4.8!
 		if 2.2 <= y <= 8.2 and dx < 3.2:
 			if ch in "abcd":
 				return (z0, z1, "body", "body", 0, (4.5, "trim", 0))
@@ -436,7 +499,6 @@ def _classify_cell(name, c, y, ch):
 		return (z0, z1, "body", "body", 0, None)
 
 	if name == "beginning":
-		# Overhanging lush mossy grass-turf crown!
 		if y >= 12.0:
 			hd = _round_depth(dx, 3.5, 2.7, 3.6)
 			return (8.0 - hd, 8.0 + hd, "trim", "crown_top", 0, None)
@@ -448,11 +510,9 @@ def _classify_cell(name, c, y, ch):
 			return (z0, z1, "body", "head_top", 0, None)
 		if y >= 8.0:
 			return (6.3, 9.7, "dark", "dark", 0, None)
-		# Blocky architectural emerald monolith pillar arms.
 		if dx > 3.0:
 			return (5.8, 10.2, "body", "body", 0, None)
 		z0, z1 = std_body_depth()
-		# Proud 3D Overworld grass block on chest (grass top overhangs dirt core!).
 		if 3.0 <= y <= 7.6 and dx < 2.6:
 			if ch in "ghHG":
 				return (z0, z1, "body", "body", 0, (4.55, "trim", 0))
@@ -461,7 +521,6 @@ def _classify_cell(name, c, y, ch):
 		return (z0, z1, "body", "body", 0, None)
 
 	if name == "end":
-		# Sleek regal 3-spire front end-stone tiara: headband wraps full head (y=12..13), 3 spires stand crisp at front!
 		if y >= 13.0:
 			return (4.9, 6.5, "trim", "crown_top", 0, None)
 		if y >= 12.0:
@@ -475,18 +534,15 @@ def _classify_cell(name, c, y, ch):
 			return (z0, z1, "accent", "head_top", 0, None)
 		if y >= 8.0:
 			return (6.4, 9.6, "dark", "dark", 0, None)
-		# Sleek hanging Enderman arms.
 		if dx > 3.0:
 			return (6.7, 9.3, "body", "body", 0, None)
 		z0, z1 = std_body_depth()
-		# Convex gleaming Ender Pearl on chest!
 		if 4.0 <= y <= 7.8 and dx < 2.5 and ch in "tTw":
 			rz = 4.5 if ch in "Tw" else 4.8
 			return (z0, z1, "body", "body", 0, (rz, "bright", 0))
 		return (z0, z1, "body", "body", 0, None)
 
 	if name == "herding":
-		# Arched C-curled ivory ram horns (curving forward around cheeks!) + domed white wool fleece cap!
 		if y >= 9.0 and ch in "hHK":
 			if y >= 12.8:
 				return (6.0, 8.8, "accent", "accent", 0, None)
@@ -505,14 +561,12 @@ def _classify_cell(name, c, y, ch):
 			hd = 1.9 if dx < 4.5 else 1.5
 			return (8.0 - hd, 8.0 + hd, "body", "body", 0, None)
 		z0, z1 = std_body_depth()
-		# Flared golden pasture bell + hanging clapper!
 		if 3.8 <= y <= 8.6 and dx < 2.6 and ch in "abBc":
 			rz = 4.5 if y < 6.0 else 4.75
 			return (z0, z1, "body", "body", 0, (rz, "bright", 0))
 		return (z0, z1, "body", "body", 0, None)
 
 	if name == "clear_skies":
-		# Radiant 3-ray golden sunburst tiara: headband wraps full head, 3 rays stand crisp at front!
 		if y >= 13.0:
 			return (4.9, 6.5, "trim", "crown_top", 0, None)
 		if y >= 12.0:
@@ -523,13 +577,11 @@ def _classify_cell(name, c, y, ch):
 			return (8.0 - hd, 8.0 + hd, "body", "head_top", 0, None)
 		if y >= 8.0:
 			return (6.4, 9.6, "dark", "dark", 0, None)
-		# Outstretched golden-crested feathered sun-wings!
 		if dx > 3.0:
 			hd = 1.1 if dx < 5.0 else 0.75
 			mat = "trim" if ch in "AyY" else "body"
 			return (8.0 - hd, 8.0 + hd, mat, mat, 0, None)
 		z0, z1 = std_body_depth()
-		# Gold-bezeled sky-and-sun medallion!
 		if 3.8 <= y <= 8.2 and dx < 2.8:
 			if ch in "AyY":
 				return (z0, z1, "body", "body", 0, (4.55, "trim", 0))
@@ -538,12 +590,10 @@ def _classify_cell(name, c, y, ch):
 		return (z0, z1, "body", "body", 0, None)
 
 	if name == "north_wind":
-		# Swept-up frost-crystal glider pinions rising beside the head (dx > 3.3, y in 5.5..12.2)!
 		if dx > 3.3 and y < 12.2:
 			hd = 1.0 if dx < 5.2 else 0.7
 			mat = "trim" if ch in "iI" else "body"
 			return (8.0 - hd, 8.0 + hd, mat, mat, 0, None)
-		# Crisp 3-peak front icicle tiara!
 		if y >= 13.0:
 			return (4.9, 6.5, "trim", "crown_top", 0, None)
 		if y >= 12.0:
@@ -555,7 +605,6 @@ def _classify_cell(name, c, y, ch):
 		if y >= 8.0:
 			return (6.4, 9.6, "dark", "dark", 0, None)
 		z0, z1 = std_body_depth()
-		# Cobalt-backed 8-point snowflake: cobalt base at z=4.85, raised crystalline white snowflake at z=4.55!
 		if 3.5 <= y <= 8.2 and dx < 2.8:
 			if ch in "fF":
 				return (z0, z1, "body", "body", 0, (4.55, "bright", 0))
@@ -564,24 +613,33 @@ def _classify_cell(name, c, y, ch):
 		return (z0, z1, "body", "body", 0, None)
 
 	if name == "undying":
-		# Golden illager idol: deep 3D head (y>=9.5) with protruding 3D nose (center y=9.5..12.5),
-		# folded golden arms across chest (y=5.5..8.5), tapered golden robe down to 1px baseplate.
-		if y >= 9.5:
-			hd = _round_depth(dx, 3.3, 2.7, 3.0)
+		# Compiled directly from vanilla 16x / Classic Faithful 32x Jappa totem_of_undying.png!
+		# Swept-back golden Vex-style wings (dx > 3.0) step smoothly backward in Z as dx increases.
+		if dx > 3.0:
+			if dx < 4.2:
+				return (7.1, 8.9, "trim", "trim", 0, None)
+			if dx < 5.3:
+				return (7.7, 9.5, "trim", "trim", 0, None)
+			return (8.3, 10.0, "trim", "trim", 0, None)
+		# Chunky golden illager head (y >= 8.0) with protruding 3D illager nose & 3D emerald eyes!
+		if y >= 8.0:
+			hd = _round_depth(dx, 3.2, 2.7, 2.6)
 			z0, z1 = 8.0 - hd, 8.0 + hd
-			# Protruding 3D illager nose!
-			if dx < 1.0 and 9.5 <= y <= 12.5:
+			if dx < 1.0 and 8.0 <= y <= 11.0:
 				return (z0, z1, "body", "head_top", 0, (z0 - 1.0, "body", 0))
-			# Subtle 3D emerald eyes.
-			if ch in "gh":
+			if ch == "g":
 				return (z0, z1, "body", "head_top", 0, (z0 - 0.2, "accent", 0))
 			return (z0, z1, "body", "head_top", 0, None)
-		if y >= 5.5 and dx >= 2.5:
-			return (5.0, 9.5, "body", "body", 0, None)
-		z0, z1 = std_body_depth()
-		if 5.5 <= y <= 8.5 and dx < 3.0:
-			return (z0, z1, "body", "body", 0, (4.7, "body", 0))
-		return (z0, z1, "body", "body", 0, None)
+		# Folded golden chest/arms (y = 4.0..8.0) with lower tip of illager nose at y=7.0..8.0!
+		if y >= 4.0:
+			hd = _round_depth(dx, 2.5, 2.0, 2.5)
+			z0, z1 = 8.0 - hd, 8.0 + hd
+			if dx < 1.0 and y >= 7.0:
+				return (z0, z1, "body", "body", 0, (3.8, "body", 0))
+			return (z0, z1, "body", "body", 0, (z0 - 0.5, "trim", 0))
+		# Tapered lower golden robe foot (y = 1.0..4.0).
+		hd = _round_depth(dx, 2.1, 1.7, 2.0)
+		return (8.0 - hd, 8.0 + hd, "body", "body", 0, None)
 
 	z0, z1 = std_body_depth()
 	return (z0, z1, "body", "body", 0, None)
@@ -597,11 +655,9 @@ def _greedy_rects(key_grid):
 			key = key_grid[r][c]
 			if key is None or used[r][c]:
 				continue
-			# Expand width maximally on row r.
 			c1 = c + 1
 			while c1 < W and not used[r][c1] and key_grid[r][c1] == key:
 				c1 += 1
-			# Expand height maximally while full span [c..c1) matches key.
 			r1 = r + 1
 			while r1 < H:
 				if all(not used[r1][cc] and key_grid[r1][cc] == key for cc in range(c, c1)):
@@ -615,13 +671,56 @@ def _greedy_rects(key_grid):
 	return rects
 
 
+def _add_wraparound_crown(el, name, hi):
+	"""Complete 360-degree wraparound crowns (back + side spires/rays/icicles) on End, Clear Skies, North Wind.
+	Every back/side point sits strictly behind the front icon silhouette (preserving 100.0% front IoU and 0 z-fighting).
+	"""
+	F = "#figure"
+	s_uv = _tile_uv("trim")
+	t_uv = _tile_uv("crown_top")
+	cf = {d: face(s_uv, F) for d in ("north", "south", "east", "west")}
+	cf["up"] = face(t_uv, F)
+
+	def spire(x0, x1, y0, y1, z0, z1):
+		el.append(box([x0, y0, z0], [x1, y1, z1], dict(cf)))
+
+	if name == "end":
+		ox0, ox1 = (4.1, 5.0) if hi else (4.0, 5.0)
+	else:
+		ox0, ox1 = (4.5, 5.3) if hi else (4.0, 5.0)
+
+	# Back center spire/ray/icicle (stepped taper matches front spire tip so 0 pixels peek into front notches!).
+	spire(7.0, 9.0, 13.0, 14.0, 9.5, 11.1)
+	spire(7.4, 8.6, 14.0, 14.8, 9.7, 10.9)
+	if hi:
+		spire(7.6, 8.4, 14.8, 15.35, 9.9, 10.7)
+
+	# Back outer corner spires + Left & Right side mid-spires (continuous 360-degree royal crown!).
+	for lx0, lx1 in ((ox0, ox1), (16.0 - ox1, 16.0 - ox0)):
+		spire(lx0, lx1, 13.0, 14.0, 9.5, 10.6)
+		spire(lx0, lx1, 13.0, 14.0, 7.3, 8.7)
+		if hi:
+			spire(lx0 + 0.15, lx1 - 0.15, 14.0, 14.5, 9.7, 10.4)
+			spire(lx0 + 0.15, lx1 - 0.15, 14.0, 14.5, 7.6, 8.4)
+
+
+def _undying_mask(shifted, outline_chars, scale):
+	"""Solid mask for Undying; at 16x keeps the upper wing ridge (row 8) so wings aren't 1px thin."""
+	mask = _solid_mask(shifted, outline_chars)
+	if scale == 1:
+		for c in (2, 3, 4, 11, 12, 13):
+			if shifted[8][c] != ".":
+				mask[8][c] = True
+	return mask
+
+
 def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 	"""Compile an exact icon-matched multi-depth 3D Minecraft block model (guaranteed 0 z-fighting)."""
 	scale = 2 if hi else 1
 	target_bot = 15 * scale
 	dy = _ground_shift(raw_grid, outline_chars, target_bot)
 	shifted = _shift_grid(raw_grid, dy)
-	mask = _solid_mask(shifted, outline_chars)
+	mask = _undying_mask(shifted, outline_chars, scale) if name == "undying" else _solid_mask(shifted, outline_chars)
 	H, W = len(shifted), len(shifted[0])
 	step = 1.0 / scale
 
@@ -647,7 +746,7 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 	el = _baseplate("#plinth", hi=hi)
 	F = "#figure"
 
-	# Emit Layer A: main sculpted body (all rectangles disjoint in (c, r) -> 0 front/back z-fighting!).
+	# Layer A: main sculpted body (all rectangles disjoint in (c, r) -> 0 front/back z-fighting).
 	for r0, c0, r1, c1, (z0, z1, side_mat, top_mat, light) in _greedy_rects(main_keys):
 		x0 = 16.0 - c1 * step
 		x1 = 16.0 - c0 * step
@@ -668,7 +767,7 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 		extra = {"light_emission": light} if light else {}
 		el.append(box([x0, y0, z0], [x1, y1, z1], fmap, **extra))
 
-	# Emit Layer B: proud front relief layer (strictly in front of Layer A, back face omitted -> 0 z-fighting!).
+	# Layer B: proud front relief layer (strictly in front of Layer A, south face omitted -> 0 z-fighting).
 	for r0, c0, r1, c1, (rz0, rz1, r_mat, r_light) in _greedy_rects(relief_keys):
 		x0 = 16.0 - c1 * step
 		x1 = 16.0 - c0 * step
@@ -686,9 +785,8 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 		extra = {"light_emission": r_light} if r_light else {}
 		el.append(box([x0, y0, rz0], [x1, y1, rz1], fmap, **extra))
 
-	# Layer C: Special 3D rotated elements (Warding's crossed soul flame, Undying's Vex-style golden back wings).
+	# Layer C: Warding crossed soul flame & 360-degree wraparound royal crowns.
 	if name == "warding":
-		# Crossed-plane glowing soul flame sized so its cos(45 deg) front projection matches the icon flame 1:1!
 		fl_uv = _tile_uv("flame")
 		fl_ns = {"north": face(fl_uv, F), "south": face(fl_uv, F)}
 		fl_ew = {"east": face(fl_uv, F), "west": face(fl_uv, F)}
@@ -696,25 +794,8 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 			rotation={"origin": [8.0, 12.6, 8.0], "axis": "y", "angle": 45}, light_emission=15))
 		el.append(box([8.0, 12.6, 3.0], [8.0, 16.6, 13.0], fl_ew,
 			rotation={"origin": [8.0, 12.6, 8.0], "axis": "y", "angle": 45}, light_emission=15))
-
-	elif name == "undying":
-		# Vex-style outstretched golden wings sweeping back from the upper shoulder blades.
-		wf = face(_tile_uv("trim"), F)
-		we = face(_tile_uv("body"), F)
-		wbox = {"north": wf, "south": wf, "up": wf, "down": wf, "east": we, "west": we}
-		for wx0, wx1, lx0, lx1, piv, ang in (
-			(1.0, 6.2, 2.2, 6.2, [6.2, 8.2, 10.2], 22.5),
-			(9.8, 15.0, 9.8, 13.8, [9.8, 8.2, 10.2], -22.5),
-		):
-			rot = {"origin": piv, "axis": "y", "angle": ang}
-			el.append(box([wx0, 7.2, 9.8], [wx1, 9.4, 10.7], wbox, rotation=rot))
-			el.append(box([lx0, 5.6, 9.9], [lx1, 7.3, 10.6], wbox, rotation=rot))
-			if hi:
-				tx0, tx1 = (0.3, 1.2) if ang > 0 else (14.8, 15.7)
-				bx0, bx1 = (3.5, 6.2) if ang > 0 else (9.8, 12.5)
-				el.append(box([wx0 + 0.2, 9.3, 9.7], [wx1, 10.0, 10.8], wbox, rotation=rot))
-				el.append(box([tx0, 7.8, 9.85], [tx1, 9.7, 10.65], wbox, rotation=rot))
-				el.append(box([bx0, 4.5, 9.95], [bx1, 5.7, 10.55], wbox, rotation=rot))
+	elif name in ("end", "clear_skies", "north_wind"):
+		_add_wraparound_crown(el, name, hi=hi)
 
 	return {
 		"parent": "minecraft:block/block",
@@ -724,21 +805,30 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 	}
 
 
-def build_atlas(name, grid16, grid32, pal, outline_chars, tiles_cfg, back_cfg, scale, extra_draw=None):
+def build_atlas(name, grid16, grid32, pal, outline_chars, tiles_cfg, back_cfg, scale, extra_draw=None, exact_front_img=None):
 	"""Build a 32x32 (scale=1) or 64x64 (scale=2) block texture atlas from the held icon."""
 	raw = grid16 if scale == 1 else grid32
 	target_bot = 15 * scale
 	dy = _ground_shift(raw, outline_chars, target_bot)
 	shifted = _shift_grid(raw, dy)
-	mask = _solid_mask(shifted, outline_chars)
+	mask = _undying_mask(shifted, outline_chars, scale) if name == "undying" else _solid_mask(shifted, outline_chars)
 	H, W = len(shifted), len(shifted[0])
 
 	front = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 	fpx = front.load()
-	for y in range(H):
-		for x in range(W):
-			if mask[y][x]:
-				fpx[x, y] = rgba(pal[shifted[y][x]])
+	if exact_front_img is not None:
+		spx = exact_front_img.load()
+		for y in range(H):
+			sy = y - dy
+			if 0 <= sy < H:
+				for x in range(W):
+					if mask[y][x]:
+						fpx[x, y] = spx[x, sy]
+	else:
+		for y in range(H):
+			for x in range(W):
+				if mask[y][x]:
+					fpx[x, y] = rgba(pal[shifted[y][x]])
 	if extra_draw:
 		extra_draw(front, scale, dy)
 	front = _dilate_rgba(front, mask, passes=4)
@@ -771,64 +861,29 @@ def build_atlas(name, grid16, grid32, pal, outline_chars, tiles_cfg, back_cfg, s
 	return atlas
 
 
-# --- Original Undying Idol Front Grids (16x & 32x, in vanilla gold/emerald palette) ------------------
+# --- Fallback Undying Grids (used only when neither vanilla jar nor CF32J zip/PNG is supplied) --------
 
 UNDYING_PAL = {"o": (133, 64, 15), "1": (160, 91, 35), "2": (197, 135, 66), "3": (209, 167, 93), "4": (234, 219, 132),
 	"5": (248, 238, 165), "6": (253, 251, 238), "g": (65, 230, 127), "h": (0, 187, 70)}
 
-UNDYING_16 = check([
+UNDYING_FALLBACK_16 = check([
+	"................",
+	".....oooooo.....",
+	"....o555555o....",
+	"....o566555o....",
+	"....o445544o....",
+	"....o6g446go....",
+	"....ogg65ggo....",
+	"....o345543o....",
+	".ooooo3553ooooo.",
+	".o54o543343o34o.",
+	"..ooo565554ooo..",
+	"....o544443o....",
 	"....oooooooo....",
-	"...o56666554o...",
-	"...o43333332o...",
-	"...o46g456g3o...",
-	"...o3gh45gh2o...",
-	"...o33454332o...",
-	"..oo22343221oo..",
-	".o654565554321o.",
-	".o543444333221o.",
-	"..oo33322221oo..",
-	"....o433321o....",
-	"....o332221o....",
-	"....o21gh11o....",
-	".....o4321o.....",
-	".....o3221o.....",
+	".....o4333o.....",
+	".....o4334o.....",
 	"......oooo......",
 ])
-
-UNDYING_32 = check([
-	"........oooooooooooooooo........",
-	".......o5666666666655544o.......",
-	"......o666665555555544432o......",
-	"......o544333333333333222o......",
-	"......o433333333333332221o......",
-	"......o4466gg3345566gg321o......",
-	"......o446ggh334556ggh321o......",
-	"......o33gghh44455gghh221o......",
-	"......o333444445544433221o......",
-	"......o333344455544333211o......",
-	"......o223334455543332211o......",
-	".......oo22333444332211oo.......",
-	"....ooooo2223344432211ooooo.....",
-	"...o66554556666555544332211o....",
-	"..o6655445566555544433322111o...",
-	"..o5544434455444433332221111o...",
-	"..o5443333344433332222211111o...",
-	"...oo433322333322222111111oo....",
-	".....ooo222222222211111ooo......",
-	"........o4433333222211o.........",
-	"........o4333322222111o.........",
-	"........o3332222211111o.........",
-	"........o3322221111111o.........",
-	"........o2211gghh11111o.........",
-	"........o2111ghhh11111o.........",
-	".........o44333222111o..........",
-	".........o43332221111o..........",
-	"..........o332221111o...........",
-	"..........o322211111o...........",
-	"...........oo22111oo............",
-	".............ooooo..............",
-	"................................",
-], 32)
 
 
 STATUE_SPECS = {
@@ -899,7 +954,7 @@ STATUE_SPECS = {
 		None,
 	),
 	"undying": (
-		UNDYING_16, UNDYING_32, UNDYING_PAL, "o",
+		UNDYING_FALLBACK_16, None, UNDYING_PAL, "o",
 		{"body": "12345", "dark": "o12", "trim": "23456", "accent": "hg", "bright": "456", "head_top": "23456"},
 		{"body_ramp": "12345", "keep_chars": "", "belt_rows": (12, 13), "belt_ch": "1"},
 		None,
@@ -915,6 +970,11 @@ ITEMS = {"warding": "totem_of_warding", "keeping": "totem_of_keeping", "gatherin
 
 
 def main():
+	ap = argparse.ArgumentParser(description="Generate all 12 totem statues (16x & 32x).")
+	ap.add_argument("--vanilla", help="Path to vanilla Minecraft jar, extracted vanilla dir, or 16x totem_of_undying.png")
+	ap.add_argument("--cf32j", help="Path to Classic Faithful 32x Jappa zip, dir, or 32x totem_of_undying.png")
+	args = ap.parse_args()
+
 	# 1. Plinth texture (16x & 32x).
 	for s, base in ((1, RES / f"assets/{MOD}"), (2, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")):
 		out = base / "textures/block"
@@ -923,14 +983,41 @@ def main():
 		img.save(out / "totem_statue_plinth.png")
 	print("wrote plinth (16x & 32x)")
 
-	# 2. Compile all 12 totem statues (32x32 at 16x, 64x64 at 32x, plus greedy-meshed 16x & 32x models).
+	# 2. Load vanilla 16x & Classic Faithful 32x Jappa 32x Undying sprites when available.
+	v16_undying = _load_vanilla_undying(args.vanilla)
+	cf32_undying = _load_cf32j_undying(args.cf32j)
+
+	# 3. Compile all 12 totem statues.
 	for name in ORDER:
 		g16, g32, pal, oc, tiles_cfg, back_cfg, extra_draw = STATUE_SPECS[name]
-		for s, base in ((1, RES / f"assets/{MOD}"), (2, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")):
+		exact16 = exact32 = None
+		if name == "undying":
+			if v16_undying is not None:
+				g16 = _rgba_to_undying_grid(v16_undying)
+				exact16 = v16_undying
+			if cf32_undying is not None:
+				g32 = _rgba_to_undying_grid(cf32_undying)
+				exact32 = cf32_undying
+			else:
+				# Keep committed CF32J 32x atlas if CF32J isn't present on disk.
+				committed = RES / f"resourcepacks/{MOD}_32x/assets/{MOD}/textures/block/totem_statue_undying.png"
+				if committed.is_file():
+					im = Image.open(committed).convert("RGBA")
+					if im.size == (64, 64):
+						exact32 = im.crop((0, 0, 32, 32))
+						g32 = _rgba_to_undying_grid(exact32)
+				if g32 is None:
+					g32 = ["".join(ch * 2 for ch in r) for r in g16 for _ in range(2)]
+
+		for s, exact, base in ((1, exact16, RES / f"assets/{MOD}"), (2, exact32, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")):
 			out = base / "textures/block"
 			out.mkdir(parents=True, exist_ok=True)
-			atlas = build_atlas(name, g16, g32, pal, oc, tiles_cfg, back_cfg, s, extra_draw=extra_draw)
-			atlas.save(out / f"totem_statue_{name}.png")
+			if name == "undying" and s == 2 and cf32_undying is None and (out / "totem_statue_undying.png").is_file():
+				print("CF32J not supplied; kept committed 32x totem_statue_undying.png")
+			else:
+				atlas = build_atlas(name, g16, g32, pal, oc, tiles_cfg, back_cfg, s, extra_draw=extra_draw, exact_front_img=exact)
+				atlas.save(out / f"totem_statue_{name}.png")
+
 		counts = []
 		for hi, raw, base in ((False, g16, RES / f"assets/{MOD}"), (True, g32, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")):
 			mdir = base / "models/block"
@@ -940,7 +1027,7 @@ def main():
 			(mdir / f"totem_statue_{name}.json").write_text(json.dumps(m, indent="\t") + "\n", encoding="utf-8")
 		print(f"compiled statue {name:14s} (16x: {counts[0]:3d} boxes, 32x: {counts[1]:3d} boxes)")
 
-	# 3. Blockstate & loot table.
+	# 4. Blockstate & loot table.
 	variants = {}
 	for name in ORDER:
 		for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
