@@ -12,6 +12,8 @@ import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 public final class ModParticles {
 	/** A lava bubble swelling on the surface over magma, then popping. */
 	public static final SimpleParticleType LAVA_BUBBLE = register("lava_bubble");
+	/** A Soulfire Lava bubble swelling on the surface over soul sand, then popping into a soul. */
+	public static final SimpleParticleType SOUL_LAVA_BUBBLE = register("soul_lava_bubble");
 	/** A lava geyser's black smoke plume. */
 	public static final SimpleParticleType LAVA_GEYSER_PLUME = register("lava_geyser_plume");
 

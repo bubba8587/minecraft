@@ -35,11 +35,10 @@
 - Hang **Pointed Dripstone** under a Soulfire Lava source and place an **already-full Lava Cauldron** underneath it.
 - Over time (about twice as fast as vanilla lava dripstone), drips convert the full Lava Cauldron into a **Soulfire Lava Cauldron**. Empty cauldrons are never filled by it.
 
-## Rising Soul Bubbles
+## Soul Bubbles
 
-- Whenever **Soul Sand** sits under Soulfire Lava (up to 4 blocks deep, with open air above), the surface emits a steady stream of large, glowing cyan bubbles.
-- Bubbles slowly float upward (up to 24 blocks or until they hit a ceiling), lighting the shaft as they rise before popping.
-- You can stand on a rising bubble to ride it upward like a Nether elevator. Standing on one deals soul contact heat, so **Soulguard** lets you ride safely.
+- Whenever **Soul Sand** sits under Soulfire Lava (up to 4 blocks deep, with open air above), the surface bubbles like regular lava over magma.
+- Each bubble swells, pops with a plop, and lets a soul drift up out of it.
 
 ## Mixing with regular lava
 

@@ -1,7 +1,6 @@
 // dte:C8,B17
 package io.github.bubba8587.bubbas_world_tweaks.test;
 
-import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulBubbleGeysers;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -10,7 +9,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 
-/** Soulfire Lava pool, cauldron, dripstone, and rising Soul Bubbles by eye, at 16x and 32x. */
+/** Soulfire Lava pool, cauldron, dripstone, and soul lava bubbles by eye, at 16x and 32x. */
 @SuppressWarnings("UnstableApiUsage")
 public class SoulfireLavaClientGameTest implements FabricClientGameTest {
 	@Override
@@ -53,19 +52,13 @@ public class SoulfireLavaClientGameTest implements FabricClientGameTest {
 				String sfx = x32 ? "-32x" : "";
 				BubbasWorldTweaksClientGameTest.hud(context, false);
 
-				// Spawn a staggered column of rising Soul Bubbles
-				server.runOnServer(s -> SoulBubbleGeysers.spawnBubble(s.overworld(), new BlockPos(x, y, z)));
-				context.waitTicks(25);
-				server.runOnServer(s -> SoulBubbleGeysers.spawnBubble(s.overworld(), new BlockPos(x - 2, y, z + 1)));
-				context.waitTicks(20);
-				server.runOnServer(s -> SoulBubbleGeysers.spawnBubble(s.overworld(), new BlockPos(x + 1, y, z - 1)));
-				context.waitTicks(12);
+				context.waitTicks(40);
 
 				context.runOnClient(mc -> mc.player.snapTo(x + 1.5, y + 5.0, z - 8.5, 0.0F, 22.0F));
 				context.waitTicks(4);
 				context.takeScreenshot("soulfire-lava-pool" + sfx);
 
-				context.runOnClient(mc -> mc.player.snapTo(x + 1.5, y + 0.5, z - 4.5, 0.0F, 0.0F));
+				context.runOnClient(mc -> mc.player.snapTo(x + 0.5, y + 0.4, z - 4.2, 0.0F, 22.0F));
 				context.waitTicks(4);
 				context.takeScreenshot("soulfire-lava-bubbles-close" + sfx);
 

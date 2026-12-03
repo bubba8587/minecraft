@@ -124,18 +124,9 @@ public final class WorldTweaksTuning {
 	/** How far it strays from the furnace it last worked (or where it was built). */
 	public static final int STOKER_HOME_RADIUS = 6;
 
-	// --- Soulfire Lava & Soul Bubbles ---
+	// --- Soulfire Lava ---
 	/** Pointed dripstone conversion chance per random tick (~2x vanilla lava dripstone rate). */
 	public static final float SOUL_LAVA_DRIP_CHANCE = 0.1171875F;
-	/** How deep under a Soulfire Lava surface Soul Sand still emits rising bubbles. */
+	/** How deep under a Soulfire Lava surface Soul Sand still makes it bubble (same chance and timing as lava over magma). */
 	public static final int SOUL_BUBBLE_DEPTH = 4;
-	/** Bubble vent scan cadence and search radius around players. */
-	public static final int SOUL_BUBBLE_CHECK_TICKS = 20;
-	public static final int SOUL_BUBBLE_SEARCH_RADIUS = 48;
-	/** Ticks between bubbles from a single Soul Sand vent. */
-	public static final int SOUL_BUBBLE_PERIOD_TICKS = 60;
-	/** Rising speed (blocks/tick), peak rise height (blocks), and soul-heat cadence (ticks). */
-	public static final double SOUL_BUBBLE_RISE_SPEED = 0.09;
-	public static final double SOUL_BUBBLE_MAX_RISE = 24.0;
-	public static final int SOUL_BUBBLE_BURN_TICKS = 20;
 }

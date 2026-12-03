@@ -5,7 +5,6 @@ import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import io.github.bubba8587.bubbas_world_tweaks.client.golem.AmethystGolemRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.client.golem.scuttler.ScuttlerGolemRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.client.golem.stoker.StokerGolemRenderer;
-import io.github.bubba8587.bubbas_world_tweaks.client.soullava.SoulBubbleRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.lava.LavaGeysers;
 import io.github.bubba8587.bubbas_world_tweaks.lava.ModParticles;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
@@ -21,13 +20,13 @@ public class BubbasWorldTweaksClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ParticleProviderRegistry.getInstance().register(ModParticles.LAVA_BUBBLE, LavaBubbleParticle.Provider::new);
+		ParticleProviderRegistry.getInstance().register(ModParticles.SOUL_LAVA_BUBBLE, LavaBubbleParticle.Provider::soul);
 		ParticleProviderRegistry.getInstance().register(ModParticles.LAVA_GEYSER_PLUME, LavaGeyserPlumeParticle.Provider::new);
 		EntityRenderers.register(LavaGeysers.LAVA_GEYSER, NoopRenderer::new);
 		FluidRenderingRegistry.register(SoulfireLava.STILL, SoulfireLava.FLOWING, new FluidModel.Unbaked(
 				new Material(BubbasWorldTweaks.id("block/soulfire_lava_still")),
 				new Material(BubbasWorldTweaks.id("block/soulfire_lava_flow")),
 				null, null));
-		SoulBubbleRenderer.initialize();
 		AmethystGolemRenderer.initialize();
 		ScuttlerGolemRenderer.initialize();
 		StokerGolemRenderer.initialize();

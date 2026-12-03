@@ -39,7 +39,7 @@ side: client and server
 *Main article: [[Soulfire Lava]]*
 
 - Small glowing cyan pools in Soul Sand Valleys; evaporates outside the Nether except inside cauldrons.
-- Smelts 200 items per bucket, renews by dripping into already-full lava cauldrons, emits rideable glowing bubbles over soul sand, and mixes with regular lava into Crying Obsidian, Obsidian, or Magma Blocks.
+- Smelts 200 items per bucket, renews by dripping into already-full lava cauldrons, bubbles over soul sand, and mixes with regular lava into Crying Obsidian, Obsidian, or Magma Blocks.
 
 ## Stone generators
 

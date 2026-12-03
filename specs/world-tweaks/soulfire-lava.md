@@ -30,14 +30,12 @@ A Nether-only glowing cyan lava found in Soul Sand Valleys, built around the rep
 - **Natural pools:** small glowing cyan pools generating in **Soul Sand Valleys** (placed feature in `minecraft:soul_sand_valley`, nestled into soul sand/soul soil hollows).
 - **Dripstone conversion:** Pointed Dripstone under a Soulfire Lava source drips cyan droplets; when it drips into an **already-full vanilla Lava Cauldron**, each drip has a chance (~2× vanilla lava dripstone's per-random-tick fill rate, ~9–10 min average) to convert the whole cauldron into a **Soulfire Lava Cauldron**. Dripping into an empty cauldron does nothing.
 
-## Rising solid blobby bubble geysers (owner)
+## Soul lava bubbles (owner)
 
-- **Trigger:** **Soul Sand** under Soulfire Lava (up to `SOUL_SAND_DEPTH` = 4 blocks deep, air above) emits a steady stream of large, solid-top blobby cyan bubbles (`bubbas_world_tweaks:soul_bubble` entity).
-  - Natural Soul Sand Valley pools sit on soul sand, so they naturally emit rising bubble streams.
-- **Look:** a self-lit stepped octagonal dome, 22 px wide and 16 tall (`SoulBubbleModel`, `entityTranslucentEmissive` with an opaque texture, shading baked in).
-- **Motion & life:** bubbles (~1.4 wide × 1.0 tall, solid top collision box) rise slowly upward (`~0.09` blocks/tick ≈ 1.8 blocks/s, with a gentle organic wobble), climb up to `SOUL_BUBBLE_MAX_RISE` (24 blocks) or until hitting a solid ceiling, then pop in a burst of cyan soul droplets and a low blobby plop.
-- **Column lighting (efficient, no dynamic-light shaders):** while rising, each bubble keeps a single invisible `minecraft:light[level=10]` block at its current air cell, moving/removing it only when crossing block boundaries and always clearing it on pop/discard.
-- **Riding:** players and mobs can stand on top of a bubble and ride upward like a Nether elevator (no glider boost). Standing on a bubble deals **soul-only contact heat** — **Soulguard alone** lets you ride safely without taking damage (unlike swimming in the pool itself, which needs Soulguard + Fire Resistance).
+- **Trigger:** Soul Sand under Soulfire Lava (up to `SOUL_BUBBLE_DEPTH` = 4 blocks down through Soulfire Lava, air above) makes the surface bubble, the soul sibling of lava bubbling over magma: same chance per display tick (`BUBBLE_CHANCE`), swell and pop timing, and plop. Natural Soul Sand Valley pools sit on soul sand, so they bubble.
+- **Pop:** each bubble pops into one vanilla `soul` particle, the rising face that dissolves into cyan, as Soul Sand Valleys already show.
+- **Particles only, client-side** (`soul_lava_bubble`, drawn by `LavaBubbleParticle` with `Provider::soul`, spawned from `SoulfireLavaFluid.animateTick`). No entity, no riding: the owner dropped the rideable bubble elevator on 2026-12-03 because a 3D bubble didn't look good.
+- **Look:** our lava bubble frames recoloured onto the soul ramp, a little brighter than the pool (OKLab mean L 0.626 vs the pool's 0.610, as orange bubbles 0.616 sit on vanilla lava 0.617).
 
 ## Block generators (owner)
 
@@ -62,6 +60,5 @@ Replaces World Tweaks' Overworld `water + lava source on soul sand → crying ob
 - **Milestone (`SoulfireLavaGameTest`):**
   - `soulfireLavaGenerators`: regular lava → Soulfire Lava source makes Crying Obsidian; Soulfire Lava → regular Lava source makes Obsidian; flowing + flowing makes Magma Block;
   - `dripstoneConvertsFullLavaCauldron`: dripstone under Soulfire Lava converts a full Lava Cauldron to a Soulfire Lava Cauldron and leaves an empty cauldron alone;
-  - `soulSandSpawnsRideableRisingBubble`: Soul Sand under Soulfire Lava spawns a rising `SoulBubble` that lifts a rider, places/cleans up its `minecraft:light` block, and pops cleanly;
   - `blazeTransformsAndSoulfireBurns` (with `-PwithMobs`): regular Blaze in Soulfire Lava becomes a Soulfire Blaze; living entity takes Soulfire burning; arrow through Soulfire Lava catches Soulfire.
-- **Client part `soullava`:** 16x and 32x screenshots of a Soul Sand Valley pool with rising glowing blobby bubbles, a Soulfire Lava Cauldron, and the bucket in hand.
+- **Client part `soullava`:** 16x and 32x screenshots of a pool bubbling over soul sand, a Soulfire Lava Cauldron, and the bucket in hand.

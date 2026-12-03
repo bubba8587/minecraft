@@ -2,8 +2,6 @@
 package io.github.bubba8587.bubbas_world_tweaks.test;
 
 import io.github.bubba8587.bubbas_world_tweaks.mixin.AbstractFurnaceStokerAccessor;
-import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulBubble;
-import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulBubbleGeysers;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLavaBucketItem;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -16,7 +14,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -141,43 +138,6 @@ public class SoulfireLavaGameTest {
 		helper.runAfterDelay(65, () -> {
 			helper.assertBlockPresent(SoulfireLava.CAULDRON, fullCauldron);
 			helper.assertBlockPresent(Blocks.CAULDRON, emptyCauldron);
-			helper.succeed();
-		});
-	}
-
-	/** A rising SoulBubble lifts a rider, lights its column, and cleans up its light block when it pops. */
-	@GameTest(maxTicks = 120)
-	public void soulBubbleRisesCarriesRiderAndCleansLight(GameTestHelper helper) {
-		BlockPos surface = new BlockPos(2, 1, 2);
-		helper.setBlock(surface.below(), Blocks.SOUL_SAND);
-		helper.setBlock(surface, SoulfireLava.BLOCK);
-		// Ceiling 4 blocks above surface so the bubble pops cleanly within the test
-		BlockPos ceiling = surface.above(4);
-		helper.setBlock(ceiling, Blocks.STONE);
-
-		SoulBubble bubble = SoulBubbleGeysers.spawnBubble(helper.getLevel(), helper.absolutePos(surface));
-		helper.assertTrue(bubble != null, "bubble should spawn");
-		Pig rider = helper.spawn(EntityTypes.PIG, surface.above(2));
-		double startY = rider.getY();
-		rider.snapTo(bubble.getX(), bubble.getBoundingBox().maxY + 0.05, bubble.getZ(), 0.0F, 0.0F);
-
-		helper.runAfterDelay(15, () -> {
-			helper.assertTrue(rider.getY() > startY + 0.3 || rider.getY() > bubble.getY(), "rider should be lifted by bubble");
-			boolean hasLight = false;
-			for (int dy = 1; dy <= 3; dy++) {
-				if (helper.getBlockState(surface.above(dy)).is(Blocks.LIGHT)) {
-					hasLight = true;
-				}
-			}
-			helper.assertTrue(hasLight, "rising bubble should place a light block in its column");
-		});
-
-		helper.runAfterDelay(70, () -> {
-			helper.assertTrue(!bubble.isAlive(), "bubble should pop at ceiling");
-			for (int dy = 1; dy <= 3; dy++) {
-				helper.assertTrue(!helper.getBlockState(surface.above(dy)).is(Blocks.LIGHT),
-						"light block must be cleaned up after bubble pops");
-			}
 			helper.succeed();
 		});
 	}

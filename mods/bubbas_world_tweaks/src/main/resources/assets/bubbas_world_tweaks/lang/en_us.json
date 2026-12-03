@@ -24,6 +24,5 @@
 	"structure.bubbas_world_tweaks.deepsea_fortress": "Deep-Sea Fortress",
 	"block.bubbas_world_tweaks.soulfire_lava": "Soulfire Lava",
 	"block.bubbas_world_tweaks.soulfire_lava_cauldron": "Soulfire Lava Cauldron",
-	"item.bubbas_world_tweaks.soulfire_lava_bucket": "Soulfire Lava Bucket",
-	"entity.bubbas_world_tweaks.soul_bubble": "Soulfire Bubble"
+	"item.bubbas_world_tweaks.soulfire_lava_bucket": "Soulfire Lava Bucket"
 }

@@ -2,6 +2,7 @@
 package io.github.bubba8587.bubbas_world_tweaks.soullava;
 
 import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
+import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import io.github.bubba8587.bubbas_world_tweaks.mixin.CauldronDispatcherAccessor;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -16,8 +17,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.DispensibleContainerItem;
 import net.minecraft.world.item.Item;
@@ -37,7 +36,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 
-/** Soulfire Lava registrations: fluid, block, cauldron, bucket, rising bubble entity, and Soul Sand Valley pools. */
+/** Soulfire Lava registrations: fluid, block, cauldron, bucket, and Soul Sand Valley pools. */
 public final class SoulfireLava {
 	public static final FlowingFluid STILL = Registry.register(BuiltInRegistries.FLUID,
 			BubbasWorldTweaks.id("soulfire_lava"), new SoulfireLavaFluid.Source());
@@ -70,15 +69,6 @@ public final class SoulfireLava {
 					.cookingFuel(FUEL_PROVIDER)
 					.setId(BUCKET_KEY)));
 
-	private static final ResourceKey<EntityType<?>> BUBBLE_KEY = ResourceKey.create(Registries.ENTITY_TYPE, BubbasWorldTweaks.id("soul_bubble"));
-	public static final EntityType<SoulBubble> BUBBLE_ENTITY = Registry.register(BuiltInRegistries.ENTITY_TYPE, BUBBLE_KEY,
-			EntityType.Builder.<SoulBubble>of(SoulBubble::new, MobCategory.MISC)
-					.sized(1.4F, 1.0F)
-					.fireImmune()
-					.clientTrackingRange(10)
-					.updateInterval(2)
-					.build(BUBBLE_KEY));
-
 	public static final ResourceKey<PlacedFeature> POOL_PLACED = ResourceKey.create(Registries.PLACED_FEATURE,
 			BubbasWorldTweaks.id("soulfire_lava_pool"));
 
@@ -93,11 +83,25 @@ public final class SoulfireLava {
 		return fluid == STILL || fluid == FLOWING;
 	}
 
+	/** True when Soul Sand sits under this Soulfire Lava surface, at most SOUL_BUBBLE_DEPTH blocks down through Soulfire Lava. */
+	public static boolean soulSandUnder(Level level, BlockPos surface) {
+		BlockPos.MutableBlockPos p = surface.mutable();
+		for (int i = 0; i <= WorldTweaksTuning.SOUL_BUBBLE_DEPTH; i++) {
+			p.move(0, -1, 0);
+			if (level.getBlockState(p).is(Blocks.SOUL_SAND)) {
+				return true;
+			}
+			if (!isSoulfireLava(level.getFluidState(p))) {
+				return false;
+			}
+		}
+		return false;
+	}
+
 	public static void initialize() {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, BubbasWorldTweaks.id("soulfire_lava_pool"), SoulfireLavaPoolFeature.CODEC);
 		registerCauldronInteractions();
 		registerDispenserBehavior();
-		SoulBubbleGeysers.initialize();
 		BiomeModifications.addFeature(BiomeSelectors.includeByKey(Biomes.SOUL_SAND_VALLEY),
 				GenerationStep.Decoration.LAKES, POOL_PLACED);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)

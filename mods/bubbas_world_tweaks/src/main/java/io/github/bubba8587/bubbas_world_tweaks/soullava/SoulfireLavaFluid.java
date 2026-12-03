@@ -1,6 +1,8 @@
 // dte:C8,B15,B17
 package io.github.bubba8587.bubbas_world_tweaks.soullava;
 
+import io.github.bubba8587.bubbas_world_tweaks.lava.ModParticles;
+import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import java.util.Optional;
 
 import net.minecraft.core.BlockPos;
@@ -53,6 +55,11 @@ public abstract class SoulfireLavaFluid extends FlowingFluid {
 	@Override
 	public void animateTick(Level level, BlockPos pos, FluidState state, RandomSource random) {
 		BlockPos above = pos.above();
+		if (level.getBlockState(above).isAir() && random.nextFloat() < WorldTweaksTuning.BUBBLE_CHANCE && SoulfireLava.soulSandUnder(level, pos)) {
+			double surface = pos.getY() + state.getHeight(level, pos);
+			level.addParticle(ModParticles.SOUL_LAVA_BUBBLE, pos.getX() + 0.15 + random.nextDouble() * 0.7, surface,
+					pos.getZ() + 0.15 + random.nextDouble() * 0.7, 0.0, 0.0, 0.0);
+		}
 		if (level.getBlockState(above).isAir() && !level.getBlockState(above).isSolidRender()) {
 			if (random.nextInt(40) == 0) {
 				double x = pos.getX() + random.nextDouble();
