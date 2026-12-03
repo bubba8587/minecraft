@@ -3,6 +3,9 @@
 """Small helpers shared by the texture scripts (specs/textures.md): hand-placed pixel grids drawn at 16x, and a
 Faithful-style 32x twin made from the same grid.
 
+`render32` and `upscale_grid` are banned for new work (specs/textures.md, "No scripted upscales"): they stay only for
+the grandfathered scripts listed in tools/texcheck.py until those are rebuilt.
+
 A grid is a list of equal-length strings, one character per pixel; '.' is transparent and every other character is a
 key into a palette {char: (r, g, b[, a])}. The 16x texture is the grid as drawn.
 

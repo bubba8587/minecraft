@@ -1,9 +1,10 @@
 # dte:C1,B16
 """Soulfire art (specs/soulfire.md): Soul Blaze Rod, Soul Blaze Powder, Soul Fire Charge, the Soulguard effect icon.
-16x textures are vanilla's blaze rod, blaze powder and fire charge recoloured to the soul ramp, and a hand-placed
-effect icon; 32x twins in Classic Faithful 32x Jappa style (tools/pixelart.py, cf mode).
+16x: vanilla's blaze rod, blaze powder and fire charge recoloured to the soul ramp; 32x: Classic Faithful 32x Jappa's
+own sprites recoloured the same way (credited). Soulguard: Fire Resistance's flame (vanilla's at 16x, CF32J's at 32x)
+at its own pixel size with a padlock hand-placed at each size. No 32x is ever made by scaling a 16x.
 
-Usage: python3 make_soulfire_textures.py [vanilla_textures_dir]
+Usage: CF32J=<zip or unpacked folder> python3 make_soulfire_textures.py [vanilla_textures_dir]
 (default: build/mcsrc/<version>/vanilla/assets/minecraft/textures of the main checkout). Needs Pillow.
 """
 import math
@@ -17,7 +18,6 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_captain_textures as mc  # noqa: E402
-import pixelart as pa  # noqa: E402  (tools/, on the path via make_captain_textures)
 
 
 # --- OKLab / OKLCh ------------------------------------------------------------------------------------------------
@@ -90,12 +90,6 @@ def recolour(img, fn):
 	return out
 
 
-def soul_flame(c):
-	"""Soulguard icon: vanilla Fire Resistance with its flame on the soul ramp; the shield kept."""
-	L, C, h = lch(c)
-	return soul(c) if C > 0.03 and 15 < h < 120 else c
-
-
 LOCK = [  # the padlock: s shackle, o outline, b body, h highlight, k keyhole
 	"..ooo..",
 	".os.so.",
@@ -107,29 +101,6 @@ LOCK = [  # the padlock: s shackle, o outline, b body, h highlight, k keyhole
 	"ooooooo",
 ]
 LOCK_COLOURS = {"s": (150, 150, 158), "o": (52, 52, 60), "b": (128, 128, 136), "h": (196, 196, 204), "k": (1, 167, 172)}
-
-
-def soulguard_flame_lock(v):
-	"""Soulguard icon: vanilla Fire Resistance's flame alone (no shield) on the soul ramp, doubled to fill the icon, with
-	a small padlock in front of its base."""
-	src = Image.open(v / "mob_effect/fire_resistance.png").convert("RGBA")
-	flame = Image.new("RGBA", src.size, (0, 0, 0, 0))
-	for y in range(src.height):
-		for x in range(src.width):
-			p = src.getpixel((x, y))
-			if p[3]:
-				L, C, h = lch(p[:3])
-				if C > 0.03 and 15 < h < 120:
-					flame.putpixel((x, y), soul(p[:3]) + (255,))
-	flame = flame.crop(flame.getbbox())
-	flame = flame.resize((flame.width * 2, flame.height * 2), Image.NEAREST)
-	icon = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
-	icon.alpha_composite(flame, ((18 - flame.width) // 2, (18 - flame.height) // 2))
-	for y, row in enumerate(LOCK):
-		for x, ch in enumerate(row):
-			if ch != ".":
-				icon.putpixel((11 + x, 10 + y), LOCK_COLOURS[ch] + (255,))
-	return icon
 
 
 # Classic Faithful 32x Jappa: the zip (default the owner's Modrinth profile, or CF32J=<zip or unpacked folder>)
@@ -146,59 +117,6 @@ def cf32j_open(member):
 			if member in zf.namelist():
 				return Image.open(io.BytesIO(zf.read(member))).convert("RGBA")
 	return None
-
-
-def flame_only(src):
-	"""Just the flame of a Fire Resistance icon, on the soul ramp, cropped."""
-	flame = Image.new("RGBA", src.size, (0, 0, 0, 0))
-	for y in range(src.height):
-		for x in range(src.width):
-			p = src.getpixel((x, y))
-			if p[3]:
-				L, C, h = lch(p[:3])
-				if C > 0.03 and 15 < h < 120:
-					flame.putpixel((x, y), soul(p[:3]) + (p[3],))
-	return flame.crop(flame.getbbox())
-
-
-def soulguard_flame_lock_32(cf):
-	"""32x Soulguard: CF32J's Fire Resistance flame alone on the soul ramp, doubled like the 16x, with the padlock doubled."""
-	flame = flame_only(cf)
-	flame = flame.resize((flame.width * 2, flame.height * 2), Image.NEAREST)
-	icon = Image.new("RGBA", (36, 36), (0, 0, 0, 0))
-	icon.alpha_composite(flame, ((36 - flame.width) // 2, (36 - flame.height) // 2))
-	for y, row in enumerate(LOCK):
-		for x, ch in enumerate(row):
-			if ch != ".":
-				for dy in range(2):
-					for dx in range(2):
-						icon.putpixel((22 + 2 * x + dx, 20 + 2 * y + dy), LOCK_COLOURS[ch] + (255,))
-	return icon
-
-
-def scale2x(img):
-	"""Scale2x (EPX): double the size, rounding diagonal edges with the image's own colours (no blur, no new colours),
-	so the 32x has half-size pixels along every edge instead of a plain doubled copy."""
-	w, h = img.size
-	src = img.load()
-	out = Image.new("RGBA", (w * 2, h * 2))
-	dst = out.load()
-
-	def px(x, y):
-		return src[min(max(x, 0), w - 1), min(max(y, 0), h - 1)]
-
-	for y in range(h):
-		for x in range(w):
-			p = src[x, y]
-			a, b, c, d = px(x, y - 1), px(x + 1, y), px(x - 1, y), px(x, y + 1)
-			e0 = e1 = e2 = e3 = p
-			if a != d and c != b:
-				e0 = a if c == a else p
-				e1 = b if a == b else p
-				e2 = c if d == c else p
-				e3 = b if b == d else p
-			dst[2 * x, 2 * y], dst[2 * x + 1, 2 * y], dst[2 * x, 2 * y + 1], dst[2 * x + 1, 2 * y + 1] = e0, e1, e2, e3
-	return out
 
 
 LOCK_32 = [  # the padlock at 32x detail: s shackle, o outline, h highlight, b body, d shade, k keyhole
@@ -222,36 +140,30 @@ LOCK_32 = [  # the padlock at 32x detail: s shackle, o outline, h highlight, b b
 LOCK_32_COLOURS = dict(LOCK_COLOURS, d=(100, 100, 108))
 
 
-def soulguard_icon_cf_32(cf):
-	"""32x Soulguard: the 16x flame through Scale2x (half-size pixels along its edges), and the padlock drawn at 32x."""
-	flame = scale2x(flame_only_icon(cf))
-	icon = Image.new("RGBA", (36, 36), (0, 0, 0, 0))
-	icon.alpha_composite(flame)
-	for y, row in enumerate(LOCK_32):
+def fire_resistance_flame(icon):
+	"""Just the flame of a Fire Resistance effect icon (18x18 vanilla, 36x36 CF32J), on the soul ramp, cropped."""
+	icon = icon.convert("RGBA")
+	flame = Image.new("RGBA", icon.size, (0, 0, 0, 0))
+	for y in range(icon.height):
+		for x in range(icon.width):
+			p = icon.getpixel((x, y))
+			if p[3]:
+				L, C, h = lch(p[:3])
+				if C > 0.03 and 15 < h < 120:
+					flame.putpixel((x, y), soul(p[:3]) + (p[3],))
+	return flame.crop(flame.getbbox())
+
+
+def soulguard_icon(fire_resistance, size, lock, lock_at):
+	"""Soulguard icon: Fire Resistance's flame at its own pixel size, with the padlock in front of its base."""
+	flame = fire_resistance_flame(fire_resistance)
+	icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+	icon.alpha_composite(flame, (lock_at[0] - flame.width + size // 6, lock_at[1] - flame.height + size * 5 // 18))
+	colours = LOCK_32_COLOURS if lock is LOCK_32 else LOCK_COLOURS
+	for y, row in enumerate(lock):
 		for x, ch in enumerate(row):
 			if ch != ".":
-				icon.putpixel((22 + x, 20 + y), LOCK_32_COLOURS[ch] + (255,))
-	return icon
-
-
-def flame_only_icon(cf):
-	"""The 16x icon's flame alone, placed as in the icon."""
-	flame = flame_only(cf)
-	icon = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
-	icon.alpha_composite(flame, ((18 - flame.width) // 2, (18 - flame.height) // 2))
-	return icon
-
-
-def soulguard_icon_cf(cf):
-	"""Soulguard icon (16x; the 32x is it doubled): CF32J's Fire Resistance flame alone, at its own pixel size so the
-	flame fills the icon with pixels the size of the padlock's, on the soul ramp, with the padlock in front."""
-	flame = flame_only(cf)
-	icon = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
-	icon.alpha_composite(flame, ((18 - flame.width) // 2, (18 - flame.height) // 2))
-	for y, row in enumerate(LOCK):
-		for x, ch in enumerate(row):
-			if ch != ".":
-				icon.putpixel((11 + x, 10 + y), LOCK_COLOURS[ch] + (255,))
+				icon.putpixel((lock_at[0] + x, lock_at[1] + y), colours[ch] + (255,))
 	return icon
 
 
@@ -263,137 +175,23 @@ def charge_colour(c):
 	return cool(c, dark=0.72)
 
 
-# --- Soulguard effect icon (18x18 and 36x36, drawn from shapes) ----------------------------------------------------
-
-# A three-tongued soul flame behind a small iron shield with a soul-blue ward line. Shapes are in 18-unit icon
-# coordinates and drawn at either size, so the 32x twin keeps one-pixel outlines (Jappa style) instead of doubled ones.
-FLAME_RAMP = ["0f1934", "00305b", "015b7f", "06a3b9", "11cad4", "5dfaff", "c8feff"]  # outline .. white-hot
-SHIELD_RAMP = {"a": "17161d", "b": "4a4954", "c": "6c6b77", "d": "93929d", "e": "bdbcc5"}
-WARD = ["11cad4", "5dfaff", "c8feff"]
-
-# (tip x, tip y, base x, base y, half width at base)
-TONGUES = [(9.8, 0.4, 8.5, 11.0, 4.4), (1.8, 5.0, 5.0, 12.0, 3.0), (15.6, 3.6, 12.2, 12.0, 3.0)]
-BODY = (8.5, 11.6, 7.6, 4.5)  # flame foot ellipse: centre x, y, radius x, y
-CORE = (8.5, 12.6)
-SHIELD_TOP, SHIELD_SIDE, SHIELD_TIP = 8.0, 12.0, 16.4
-SHIELD_X0, SHIELD_X1 = 4.0, 13.0
-
-
-def _in_tongue(x, y, tx, ty, bx, by, hw):
-	if y < ty or y > by + hw:
-		return False
-	if y > by:
-		return (x - bx) ** 2 + (y - by) ** 2 <= hw * hw
-	t = (y - ty) / (by - ty)
-	cx = tx + (bx - tx) * t ** 0.6
-	return abs(x - cx) <= hw * math.sin(t * math.pi / 2) ** 0.9
-
-
-def _in_flame(x, y):
-	cx, cy, rx, ry = BODY
-	if y <= cy + ry and ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1:
-		return True
-	return any(_in_tongue(x, y, *t) for t in TONGUES)
-
-
-def _shield_half(y):
-	"""Half width of the shield at y (None above or below it)."""
-	if y < SHIELD_TOP or y > SHIELD_TIP:
-		return None
-	half = (SHIELD_X1 - SHIELD_X0) / 2
-	if y <= SHIELD_SIDE:
-		return half
-	t = (y - SHIELD_SIDE) / (SHIELD_TIP - SHIELD_SIDE)
-	return half * (1 - t ** 1.6)
-
-
-def soulguard_icon(k):
-	"""The icon at k pixels per icon unit (1: 18x18, 2: 36x36)."""
-	n = 18 * k
-	sx = (SHIELD_X0 + SHIELD_X1) / 2
-	shield = [[False] * n for _ in range(n)]
-	flame = [[False] * n for _ in range(n)]
-	for py in range(n):
-		for px in range(n):
-			x, y = (px + 0.5) / k, (py + 0.5) / k
-			h = _shield_half(y)
-			shield[py][px] = h is not None and abs(x - sx) <= h
-			flame[py][px] = _in_flame(x, y)
-
-	def get(g, px, py):
-		return 0 <= px < n and 0 <= py < n and g[py][px]
-
-	img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-	out = img.load()
-	fr = [mc.hx(c) for c in FLAME_RAMP]
-	for py in range(n):
-		for px in range(n):
-			x, y = (px + 0.5) / k, (py + 0.5) / k
-			if shield[py][px]:
-				edge = any(not get(shield, px + dx, py + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
-				if edge:
-					ch = "a"
-				elif not get(shield, px, py - 1 - k) or y < SHIELD_TOP + 1.6:
-					ch = "e"
-				elif x < sx - (_shield_half(y) or 0) + 1.6:
-					ch = "d"
-				elif x > sx + (_shield_half(y) or 0) - 1.6 or y > SHIELD_SIDE + 2.2:
-					ch = "b"
-				else:
-					ch = "c"
-				col = mc.hx(SHIELD_RAMP[ch])
-				# ward line down the middle of the face
-				if ch == "c" and abs(x - sx) < 0.5 + 0.25 * (k - 1) and SHIELD_TOP + 2.0 < y < SHIELD_SIDE + 1.6:
-					t = (y - SHIELD_TOP - 2.0) / (SHIELD_SIDE - SHIELD_TOP - 0.4)
-					col = mc.hx(WARD[2 if t < 0.3 else 1 if t < 0.65 else 0])
-				out[px, py] = col + (255,)
-				continue
-			if not flame[py][px]:
-				continue
-			edge = any(not get(flame, px + dx, py + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-			if edge:
-				out[px, py] = fr[0] + (255,)
-				continue
-			# heat: close to the core and deep inside the flame
-			depth = next((r for r in range(1, n) if not all(get(flame, px + dx * r, py + dy * r)
-				for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))), n)
-			dc = math.hypot((x - CORE[0]) / 6.0, (y - CORE[1]) / 12.0)
-			heat = 0.65 * min(1.0, (depth - 1) / (3.0 * k)) + 0.35 * (1 - min(1.0, dc))
-			lvl = 2 + min(4, int(heat * 5.0))
-			out[px, py] = fr[lvl] + (255,)
-	return img
-
-
 # --- main ------------------------------------------------------------------------------------------------------------
 
-def save_pair(img16, rel, outline_lum=48, material=None):
+def save_pair(img16, img32, rel):
 	mc.save(img16, rel)
-	grid, pal = mc.grid_of(img16)
-	dark = "".join(k for k, c in pal.items() if mc.lum(c) < outline_lum)
-	mat = material(pal) if material else None
-	mc.save32(pa.render32(grid, pal, mat, outline=dark, bevel=1, cf=True), rel)
+	mc.save32(img32, rel)
 
 
 def main():
 	v = mc.vanilla_dir()
-
-	rod = recolour(Image.open(v / "item/blaze_rod.png"), soul)
-	save_pair(rod, "item/soul_blaze_rod.png", outline_lum=0, material=lambda pal: {k: "rod" for k in pal})
-
-	powder = recolour(Image.open(v / "item/blaze_powder.png"), soul)
-	save_pair(powder, "item/soul_blaze_powder.png", outline_lum=0, material=lambda pal: {k: "dust" for k in pal})
-
-	charge = recolour(Image.open(v / "item/fire_charge.png"), charge_colour)
-	save_pair(charge, "item/soul_fire_charge.png", outline_lum=0,
-		material=lambda pal: {k: ("crack" if lch(c)[1] > 0.05 else "rock") for k, c in pal.items()})
-
-	cf = cf32j_open("assets/minecraft/textures/mob_effect/fire_resistance.png")
-	if cf is None:
-		print("Classic Faithful 32x Jappa not found: kept the committed Soulguard icons")
-	else:
-		icon = soulguard_icon_cf(cf)
-		mc.save(icon, "mob_effect/soulguard.png")
-		mc.save32(soulguard_icon_cf_32(cf), "mob_effect/soulguard.png")
+	cf = lambda rel: cf32j_open("assets/minecraft/textures/" + rel)
+	if cf("item/blaze_rod.png") is None:
+		sys.exit("Classic Faithful 32x Jappa not found: set CF32J=<zip or unpacked folder>")
+	for item, ours, fn in (("blaze_rod", "soul_blaze_rod", soul), ("blaze_powder", "soul_blaze_powder", soul),
+			("fire_charge", "soul_fire_charge", charge_colour)):
+		save_pair(recolour(Image.open(v / f"item/{item}.png"), fn), recolour(cf(f"item/{item}.png"), fn), f"item/{ours}.png")
+	save_pair(soulguard_icon(Image.open(v / "mob_effect/fire_resistance.png"), 18, LOCK, (9, 9)),
+			soulguard_icon(cf("mob_effect/fire_resistance.png"), 36, LOCK_32, (18, 18)), "mob_effect/soulguard.png")
 
 
 if __name__ == "__main__":

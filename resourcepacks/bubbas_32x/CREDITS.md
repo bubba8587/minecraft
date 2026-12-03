@@ -51,13 +51,20 @@ What changed: each creeper pixel takes the closest colour (OKLch lightness match
 
 | Our texture (`assets/bubbas_reworked_mobs/textures/`) | Derived from (CF32J, `assets/minecraft/textures/`) |
 |---|---|
-| `mob_effect/soulguard.png` (also the mod's 16x) | `mob_effect/fire_resistance.png` (flame only at its own pixel size, soul colours; Scale2x for the 32x; our padlock) |
+| `mob_effect/soulguard.png` | `mob_effect/fire_resistance.png` (flame only at its own pixel size, soul colours; our padlock) |
+
+### Bubba's Reworked Mobs: soul blaze items and the Soulfire Blaze
+
+| Our texture (`assets/bubbas_reworked_mobs/textures/`) | Derived from (CF32J, `assets/minecraft/textures/`) |
+|---|---|
+| `item/soul_blaze_rod.png`, `item/soul_blaze_powder.png`, `item/soul_fire_charge.png` | `item/blaze_rod.png`, `item/blaze_powder.png`, `item/fire_charge.png` (each colour mapped to a soul colour) |
+| `entity/soulfire_blaze.png` | `entity/blaze/blaze.png` (recoloured onto the Soulfire Blaze's soul ramp) |
 
 ### Bubba's Reworked Mobs: Eye of the Soul
 
 | Our texture (`assets/bubbas_reworked_mobs/textures/`) | Derived from (CF32J, `assets/minecraft/textures/`) |
 |---|---|
-| `item/eye_of_the_soul.png` | `item/ender_eye.png` (each colour mapped to a soul colour; our white soulfire flame over the pupil) |
+| `item/eye_of_the_soul.png` | `item/ender_eye.png` (each colour mapped to a soul colour; the slit pupil turned pale soul white) |
 
 ### Bubba's Reworked Mobs: Boss Piglin head
 

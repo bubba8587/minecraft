@@ -18,11 +18,20 @@ We make our own textures for everything we add, in both resolutions. Classic Fai
   - Test runs register each as built-in pack `<modid>:<modid>_32x` (shared `Dev32xPacks`), so `-32x` screenshots work; mods themselves register nothing.
 - **Resource pack projects:** `resourcepacks/<name>/` is the 16x pack and `resourcepacks/<name>-32x/` the 32x pack, released together.
 
+## No scripted upscales (owner, 2026-12-03)
+
+Every 32x texture is either Classic Faithful 32x Jappa's own sprite for the matching vanilla piece, recoloured or edited, or drawn at 32x. A 32x is never a 16x scaled up by a script: no Scale2x, no `render32`, no `.resize(... * 2)`, no "double then bevel". They read as blurry or lumpy next to CF32J and the owner has banned them.
+
+- **Variant of a vanilla thing** (an item, block, particle or mob recoloured or tweaked): 32x = the CF32J sprite, recoloured to our palette (outline and shading kept). Soul items, Soulfire Lava, the Soulfire Blaze and the Eye of the Soul work this way.
+- **Something new:** drawn at 32x as its own grid, in CF32J's style (palette-limited, two-pixel grain, one-pixel outlines).
+- `python3 tools/texcheck.py` (CI) fails on any upscale helper or resize-by-2 in a texture script. Scripts written before the ban sit on its `UPSCALE_GRANDFATHERED` list until each is rebuilt (`BACKLOG.md`); the list only shrinks. A resize used only for a preview sheet ends its line with `# preview`.
+
 ## Checking
 
 `python3 tools/texcheck.py` fails when:
 - a 16x texture has no 32x twin;
 - a twin is not exactly double size;
+- a texture script scales a 16x up into a 32x ("No scripted upscales");
 - the animation metadata doesn't match.
 
 Projects with `internal=true` in `gradle.properties` (refmod) are skipped; their textures are placeholders.
@@ -53,7 +62,7 @@ The links are real symbolic links, allowed by a `[prefix]` line for the repo's `
 
 ## Classic Faithful 32x Jappa restyle (2026-11-23)
 
-- New: `tools/pixelart.py` `render32(..., cf=True)` is the Classic Faithful 32x Jappa mode. Every pixel stays a palette colour. Bevels step one shade up (top/left edges) or down (bottom/right edges) along the material's own ramp (palette chars of that material sorted by luminance). Grain is two-pixel clumps stepped one shade (`grain_p` share each way). `thin={char: char}` keeps a dark inner-edge band one 32x pixel wide. Use `cf=True` for every new 32x twin. `snap=True` (the totem items) still exists.
+- New: `tools/pixelart.py` `render32(..., cf=True)` is the Classic Faithful 32x Jappa mode. Every pixel stays a palette colour. Bevels step one shade up (top/left edges) or down (bottom/right edges) along the material's own ramp (palette chars of that material sorted by luminance). Grain is two-pixel clumps stepped one shade (`grain_p` share each way). `thin={char: char}` keeps a dark inner-edge band one 32x pixel wide. Banned since 2026-12-03 ("No scripted upscales"): no new script may call `render32`. `snap=True` (the totem items) still exists.
 - New rule (owner, 2026-11-23): **a texture that is a variant or recolour of a vanilla item, block or particle takes its 32x from CF32J's texture for the matching vanilla piece, recoloured to our palette** (CF32J's pixels, outline and shading kept). The generator reads the CF32J zip directly (default `%APPDATA%\ModrinthApp\profiles\porp\resourcepacks\CF32J-2026r21.zip`, or a path as the last argument) and fails on any CF32J shade it has no mapping for. Uses so far: quartz gear (iron), soot plumes (geyser_plume).
 - **Credit:** a mod with CF32J-derived art has a `CREDITS.md` (now `mods/bubbas_reworked_mining/CREDITS.md`, `mods/bubbas_world_tweaks/CREDITS.md`) naming the pack, the release, each derived file and its source, with links to https://faithfulpack.net and https://faithfulpack.net/license.
 - **Faithful License v4 (Jul 31, 2026), in the zip as `license.txt`:** allows use and modification in mods. Requires (1) clear credit in an obvious place (README/credits file/listing), (2) a visible link to https://faithfulpack.net, (3) naming the specific pack and content used, (4) using only what's needed, (5) shipping a copy of the license or a link to it with every distribution. Forbids paywalls, monetized download links, and taking donations for content mostly based on their work. **Before release:** the Modrinth listing and the player docs page of Reworked Mining and World Tweaks need the same credit and links. Derived textures are not human-made by us, so they don't count toward B14's human-made bar.

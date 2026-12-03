@@ -17,11 +17,11 @@ Made by `tools/creeper-biome-textures.py`.
 
 ### Soulguard effect icon (16x and 32x)
 
-`assets/bubbas_reworked_mobs/textures/mob_effect/soulguard.png` and its 32x twin are derived from **Classic Faithful 32x Jappa**'s `assets/minecraft/textures/mob_effect/fire_resistance.png` (`java-latest` branch, November 2026): the flame alone (the shield removed) at its own pixel size, recoloured to soul fire colours, with our own padlock; the 32x is that flame through Scale2x (half-size pixels along its edges) with a padlock drawn at 32x. Made by `tools-local/make_soulfire_textures.py`.
+`resourcepacks/bubbas_reworked_mobs_32x/assets/bubbas_reworked_mobs/textures/mob_effect/soulguard.png` is derived from **Classic Faithful 32x Jappa**'s `assets/minecraft/textures/mob_effect/fire_resistance.png` (`java-latest` branch, December 2026): the flame alone (the shield removed) at its own pixel size, recoloured to soul fire colours, with our own padlock drawn at 32x. (The 16x is vanilla's Fire Resistance treated the same way, with a padlock drawn at 16x.) Made by `tools-local/make_soulfire_textures.py`.
 
 ### Eye of the Soul item (32x)
 
-`resourcepacks/bubbas_reworked_mobs_32x/assets/bubbas_reworked_mobs/textures/item/eye_of_the_soul.png` is derived from **Classic Faithful 32x Jappa**'s `assets/minecraft/textures/item/ender_eye.png` (`java-latest` branch, November 2026): each colour mapped to a soul colour, with our own white soulfire flame drawn over the slit pupil. (The 16x is vanilla's Eye of Ender treated the same way.) Made by `tools-local/make_eye_of_the_soul_textures.py`.
+`resourcepacks/bubbas_reworked_mobs_32x/assets/bubbas_reworked_mobs/textures/item/eye_of_the_soul.png` is derived from **Classic Faithful 32x Jappa**'s `assets/minecraft/textures/item/ender_eye.png` (`java-latest` branch, December 2026): each colour mapped to a soul colour, and the dark slit pupil turned pale soul white with its dithering kept. (The 16x is vanilla's Eye of Ender treated the same way.) Made by `tools-local/make_eye_of_the_soul_textures.py`.
 
 ### Boss Piglin head (32x)
 
@@ -34,6 +34,12 @@ The head box and ears of `resourcepacks/bubbas_reworked_mobs_32x/assets/bubbas_r
 ### Wither Captain spawn egg (32x)
 
 `resourcepacks/bubbas_reworked_mobs_32x/assets/bubbas_reworked_mobs/textures/item/wither_captain_spawn_egg.png` is derived from **Classic Faithful 32x Jappa**'s `assets/minecraft/textures/item/wither_skeleton_spawn_egg.png` (`java-latest` branch, November 2026): CF32J's egg unchanged, moved down 2 pixels, with our own horns drawn on top. (The 16x is vanilla's wither skeleton spawn egg treated the same way.) Made by `tools-local/make_captain_egg_texture.py`.
+
+### Soul Blaze Rod, Soul Blaze Powder, Soul Fire Charge (32x)
+`resourcepacks/bubbas_reworked_mobs_32x/assets/bubbas_reworked_mobs/textures/item/soul_blaze_rod.png`, `soul_blaze_powder.png` and `soul_fire_charge.png` are derived from **Classic Faithful 32x Jappa**'s `assets/minecraft/textures/item/blaze_rod.png`, `blaze_powder.png` and `fire_charge.png` (`java-latest` branch, December 2026): each colour mapped to a soul colour (the fire charge's rock to dark blackstone). (The 16x are vanilla's treated the same way.) Made by `tools-local/make_soulfire_textures.py`.
+
+### Soulfire Blaze (32x)
+`resourcepacks/bubbas_reworked_mobs_32x/assets/bubbas_reworked_mobs/textures/entity/soulfire_blaze.png` is derived from **Classic Faithful 32x Jappa**'s `assets/minecraft/textures/entity/blaze/blaze.png` (`java-latest` branch, December 2026): recoloured pixel for pixel onto the Soulfire Blaze's soul ramp. (The 16x is vanilla's blaze treated the same way.) Made by `tools-local/make_captain_textures.py`.
 
 ### Soulfire Blaze spawn egg (32x)
 `resourcepacks/bubbas_reworked_mobs_32x/assets/bubbas_reworked_mobs/textures/item/soulfire_blaze_spawn_egg.png` is derived from **Classic Faithful 32x Jappa**'s `assets/minecraft/textures/item/blaze_spawn_egg.png` (`java-latest` branch, November 2026): CF32J's egg recoloured pixel for pixel onto the Soulfire Blaze's soul ramp. (The 16x is vanilla's blaze spawn egg treated the same way.) Made by `tools-local/make_captain_egg_texture.py`.

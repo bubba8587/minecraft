@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # dte:B16
-"""Check that every 16x texture has a 32x twin at exactly double size (specs/textures.md).
+"""Check that every 16x texture has a 32x twin at exactly double size, and that no texture script makes a 32x by
+scaling up a 16x (specs/textures.md, "No scripted upscales").
 
   python3 tools/texcheck.py [project ...]
 
@@ -8,7 +9,7 @@ Mods: assets/<ns>/textures/** vs resourcepacks/<modid>_32x/assets/<ns>/textures/
 src/main/resources. Resource pack projects: resourcepacks/<name>/ vs resourcepacks/<name>-32x/.
 Mods with internal=true in gradle.properties are skipped. Standard library only.
 """
-import json, struct, sys
+import json, re, struct, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,8 +67,47 @@ def compare(base16, base32, label):
     return problems, count
 
 
+# No scripted upscales: Scale2x / doubling helpers, or a resize by 2, in any texture script.
+UPSCALE = re.compile(r"\b(render32|scale2x|upscale_grid|smooth32|upscale_cf32|upscale)\s*\(|\.resize\([^)]*(\*\s*2\b|\b2\s*\*)")
+UPSCALE_SKIP = {"tools/art-sheet.py", "tools/pixelart.py", "tools/texcheck.py"}
+# Scripts whose 32x still come from upscales, until each is rebuilt from CF32J or drawn at 32x (BACKLOG.md).
+UPSCALE_GRANDFATHERED = {
+    "mods/bubbas_reworked_mobs/tools-local/make_captain_textures.py",
+    "mods/bubbas_totems_artifacts/tools-local/make_relic_textures.py",
+    "mods/bubbas_totems_artifacts/tools-local/make_statue_textures.py",
+    "mods/bubbas_totems_artifacts/tools-local/make_talisman_textures.py",
+    "mods/bubbas_world_tweaks/tools-local/make_amethyst_golem_textures.py",
+    "mods/bubbas_world_tweaks/tools-local/make_scuttler_golem_textures.py",
+    "mods/bubbas_world_tweaks/tools-local/make_stoker_golem_textures.py",
+    "tools/totems-textures.py",
+}
+
+
+def upscale_scripts():
+    """Texture scripts that scale a 16x up into a 32x, as 'path:line: code'."""
+    out = []
+    scripts = [*ROOT.glob("tools/**/*.py"), *ROOT.glob("mods/*/tools-local/*.py"), *ROOT.glob("resourcepacks/*/tools-local/*.py"),
+            *ROOT.glob("datapacks/*/tools-local/*.py")]
+    for f in sorted(scripts):
+        rel = f.relative_to(ROOT).as_posix()
+        if rel in UPSCALE_SKIP or rel in UPSCALE_GRANDFATHERED or rel.startswith("tools/posters/"):
+            continue
+        for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            code = line.strip()
+            if code.startswith(("#", "def ")) or code.endswith("# preview"):
+                continue
+            if UPSCALE.search(code):
+                out.append(f"{rel}:{i}: {code[:100]}")
+    for rel in sorted(UPSCALE_GRANDFATHERED):
+        if not (ROOT / rel).is_file() or not UPSCALE.search((ROOT / rel).read_text(encoding="utf-8")):
+            out.append(f"{rel}: no longer upscales: take it off UPSCALE_GRANDFATHERED in tools/texcheck.py")
+    return out
+
+
 def main(names):
     problems, checked = [], []
+    for hit in upscale_scripts():
+        problems.append(f"scripted upscale (banned, specs/textures.md): {hit}")
     mods = ROOT / "mods"
     for d in sorted(mods.iterdir()) if mods.is_dir() else []:
         if names and d.name not in names:

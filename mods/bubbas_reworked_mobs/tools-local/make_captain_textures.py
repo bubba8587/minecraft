@@ -283,7 +283,13 @@ def main():
 
 	blaze = swap(Image.open(v / "entity/blaze/blaze.png"), BLAZE_TO_SOUL)
 	save(blaze, "entity/soulfire_blaze.png")
-	save32(smooth32(blaze, BLAZE_TO_SOUL.values()), "entity/soulfire_blaze.png")
+	import make_captain_egg_texture as egg
+	import make_soulfire_textures as sf
+	cf_blaze = sf.cf32j_open("assets/minecraft/textures/entity/blaze/blaze.png")
+	if cf_blaze is None:
+		print("Classic Faithful 32x Jappa not found: kept the committed 32x Soulfire Blaze")
+	else:
+		save32(egg.to_soul(cf_blaze, egg.soul_ramp()), "entity/soulfire_blaze.png")
 
 	worn = swap(Image.open(v / "entity/equipment/humanoid/netherite.png"), NETHERITE_TO_BLACKSTONE)
 	save(worn, "entity/equipment/humanoid/captains_helm.png")
