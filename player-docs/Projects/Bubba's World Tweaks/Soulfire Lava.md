@@ -23,7 +23,7 @@
 - Burns dropped items (except fireproof / Netherite items) and spreads fire around it like lava (blue soul fire on soul sand or soul soil).
 - Repels **Piglins** and **Hoglins**.
 - With [[Bubba's Reworked Mobs]] installed:
-  - Burns entities with **Soulfire** (extra damage against the living; Fire Resistance blocks the fire half, **Soulguard** blocks the soul half, both make it safe to swim in).
+  - Burns entities with **Soulfire** (extra damage against the living; Fire Resistance blocks the fire half; **Soulguard** makes it completely harmless, so you can swim in it).
   - **Arrows** flying through Soulfire Lava or Soul Fire catch blue Soulfire and inflict Soulfire burning on hit.
   - **Blazes** touching Soulfire Lava transform into **Soulfire Blazes**.
 

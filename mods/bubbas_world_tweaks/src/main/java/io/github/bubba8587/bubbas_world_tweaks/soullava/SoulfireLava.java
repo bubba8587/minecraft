@@ -16,8 +16,13 @@ import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.InsideBlockEffectType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.DispensibleContainerItem;
 import net.minecraft.world.item.Item;
@@ -85,6 +90,21 @@ public final class SoulfireLava {
 	}
 
 	/** Lava that isn't Soulfire Lava (Soulfire Lava is in #minecraft:lava, so vanilla treats it as lava). */
+	/** Inside Soulfire Lava (fluid or cauldron): Soulfire plus lava, nothing with Soulguard; blazes convert. */
+	public static void entityInside(Level level, Entity entity, InsideBlockEffectApplier applier) {
+		if (level instanceof ServerLevel server) {
+			SoulfireHook.tryTransformBlaze(server, entity);
+		}
+		if (entity instanceof LivingEntity living && SoulfireHook.hasSoulguard(living)) {
+			return;
+		}
+		applier.apply(InsideBlockEffectType.LAVA_IGNITE);
+		applier.runAfter(InsideBlockEffectType.LAVA_IGNITE, Entity::lavaHurt);
+		if (level instanceof ServerLevel server) {
+			SoulfireHook.igniteSoulfire(server, entity, 300);
+		}
+	}
+
 	public static boolean isRegularLava(FluidState state) {
 		return state.is(FluidTags.LAVA) && !isSoulfireLava(state);
 	}

@@ -21,7 +21,7 @@ A Nether-only glowing cyan lava found in Soul Sand Valleys, built around the rep
 - **Items:** burns dropped items just like vanilla lava (fireproof / Netherite items survive).
 - **Fire spread:** spreads fire to nearby air/flammable blocks like vanilla lava using `BaseFireBlock.getState` (blue **soul fire** on soul sand/soil, normal fire on flammables).
 - **Entities:**
-  - Applies vanilla lava contact + fire damage **and** Soulfire burning (when Reworked Mobs is loaded: living take the soul bonus, undead ignore the soul part, Fire Resistance blocks the fire/lava half, Soulguard blocks the soul half, **both** = safe swim; Soulfire death bypasses totems without Soulguard). Without Reworked Mobs, burns like lava.
+  - Applies vanilla lava contact + fire damage **and** Soulfire burning (when Reworked Mobs is loaded: living take the soul bonus, undead ignore the soul part, Fire Resistance blocks the fire/lava half; **Soulguard makes it harmless** (owner, 2026-12-03): no lava ignite, lava damage or Soulfire, from the fluid or its cauldron (`SoulfireLava.entityInside`); Soulfire death bypasses totems without Soulguard). Without Reworked Mobs, burns like lava.
   - **Repels Piglins & Hoglins:** in `#minecraft:piglin_repellents` and `#minecraft:hoglin_repellents` (both fluid block and cauldron).
   - **Arrows:** arrows passing through Soulfire Lava (and vanilla Soul Fire in Reworked Mobs) catch blue Soulfire and inflict Soulfire burning on hit.
   - **Blaze transformation:** a regular **Blaze** touching Soulfire Lava transforms into a **Soulfire Blaze** (when Reworked Mobs is loaded) with a cyan soul burst.
@@ -68,5 +68,6 @@ Replaces World Tweaks' Overworld `water + lava source on soul sand → crying ob
 - **Milestone (`SoulfireLavaGameTest`):**
   - `soulfireLavaGenerators`: regular lava → Soulfire Lava source makes Crying Obsidian; Soulfire Lava → regular Lava source makes Obsidian; flowing + flowing makes Magma Block;
   - `dripstoneConvertsFullLavaCauldron`: dripstone under Soulfire Lava converts a full Lava Cauldron to a Soulfire Lava Cauldron and leaves an empty cauldron alone;
-  - `blazeTransformsAndSoulfireBurns` (with `-PwithMobs`): regular Blaze in Soulfire Lava becomes a Soulfire Blaze; living entity takes Soulfire burning; arrow through Soulfire Lava catches Soulfire.
+  - `blazeTransformsIntoSoulfireBlaze` (with `-PwithMobs`, which puts Reworked Mobs on the test runtime): regular Blaze in Soulfire Lava becomes a Soulfire Blaze;
+  - `soulguardSwimsInSoulfireLava` (with `-PwithMobs`): a pig with Soulguard boots sits 60 ticks in Soulfire Lava at full health and not burning; a bare pig beside it is hurt.
 - **Client part `soullava`:** 16x and 32x screenshots of a pool bubbling over soul sand, a Soulfire Lava Cauldron, and the bucket in hand; soulfire-lava-under and -under-spectator show the soul fog from inside a pool.

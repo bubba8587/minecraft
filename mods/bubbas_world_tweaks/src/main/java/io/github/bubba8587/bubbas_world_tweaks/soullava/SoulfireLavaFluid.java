@@ -127,15 +127,7 @@ public abstract class SoulfireLavaFluid extends FlowingFluid {
 
 	@Override
 	protected void entityInside(Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier applier) {
-		applier.apply(InsideBlockEffectType.LAVA_IGNITE);
-		applier.runAfter(InsideBlockEffectType.LAVA_IGNITE, Entity::lavaHurt);
-		if (level instanceof ServerLevel server) {
-			SoulfireHook.tryTransformBlaze(server, entity);
-			if (entity instanceof LivingEntity living && SoulfireHook.hasSoulguard(living)) {
-				return;
-			}
-			SoulfireHook.igniteSoulfire(server, entity, 300);
-		}
+		SoulfireLava.entityInside(level, entity, applier);
 	}
 
 	@Override

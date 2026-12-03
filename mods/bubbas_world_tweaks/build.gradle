@@ -3,6 +3,19 @@ plugins {
 }
 apply from: rootProject.file('gradle/fabric-mod.gradle')
 
+// Optional: Bubba's Reworked Mobs (Soulfire, Soulguard, Soulfire Blazes), reached by reflection (soullava/SoulfireHook), so
+// no compile dependency. Game tests run without it by default; -PwithMobs puts its jar on the game's classpath and the
+// tests that need it run for real.
+evaluationDependsOn(':bubbas_reworked_mobs')
+def mobsJar = files(rootProject.project(':bubbas_reworked_mobs').tasks.named('jar').flatMap { it.archiveFile })
 dependencies {
 	// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.
+	if (providers.gradleProperty('withMobs').isPresent()) {
+		runtimeOnly mobsJar
+	}
+}
+
+// Reworked Mobs requires Stormie's Spiders: with -PwithMobs it's loaded too (gradle/stormies-spiders.gradle).
+if (providers.gradleProperty('withMobs').isPresent()) {
+	apply from: rootProject.file('gradle/stormies-spiders.gradle')
 }

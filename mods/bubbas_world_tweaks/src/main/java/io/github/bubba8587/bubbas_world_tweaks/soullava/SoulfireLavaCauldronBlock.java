@@ -44,15 +44,7 @@ public class SoulfireLavaCauldronBlock extends AbstractCauldronBlock {
 
 	@Override
 	protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier applier, boolean intersects) {
-		applier.apply(InsideBlockEffectType.LAVA_IGNITE);
-		applier.runAfter(InsideBlockEffectType.LAVA_IGNITE, Entity::lavaHurt);
-		if (level instanceof ServerLevel server) {
-			SoulfireHook.tryTransformBlaze(server, entity);
-			if (entity instanceof LivingEntity living && SoulfireHook.hasSoulguard(living)) {
-				return;
-			}
-			SoulfireHook.igniteSoulfire(server, entity, 300);
-		}
+		SoulfireLava.entityInside(level, entity, applier);
 	}
 
 	@Override

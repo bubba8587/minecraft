@@ -15,6 +15,8 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Strider;
 import net.minecraft.world.entity.player.Player;
@@ -193,6 +195,34 @@ public class SoulfireLavaGameTest {
 			AABB area = AABB.ofSize(Vec3.atCenterOf(helper.absolutePos(SLOT)), 6, 6, 6);
 			boolean found = !helper.getLevel().getEntities(soulBlazeType, area, e -> e.isAlive()).isEmpty();
 			helper.assertTrue(found, "a Soulfire Blaze should spawn in its place");
+		});
+	}
+
+	/** With Reworked Mobs (-PwithMobs): Soulguard makes Soulfire Lava harmless (no fire, no damage); without it a pig burns. */
+	@GameTest(maxTicks = 80)
+	public void soulguardSwimsInSoulfireLava(GameTestHelper helper) {
+		if (!FabricLoader.getInstance().isModLoaded("bubbas_reworked_mobs")) {
+			helper.succeed();
+			return;
+		}
+		BlockPos guardedAt = SLOT;
+		BlockPos bareAt = SLOT.east(2);
+		helper.setBlock(guardedAt, SoulfireLava.BLOCK);
+		helper.setBlock(bareAt, SoulfireLava.BLOCK);
+		var enchantments = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+		var soulguard = enchantments.getOrThrow(net.minecraft.resources.ResourceKey.create(
+				net.minecraft.core.registries.Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "soulguard")));
+		Pig guarded = helper.spawn(EntityTypes.PIG, guardedAt);
+		ItemStack boots = new ItemStack(Items.LEATHER_BOOTS);
+		boots.enchant(soulguard, 1);
+		guarded.setItemSlot(EquipmentSlot.FEET, boots);
+		Pig bare = helper.spawn(EntityTypes.PIG, bareAt);
+		helper.runAfterDelay(60, () -> {
+			helper.assertTrue(bare.getHealth() < bare.getMaxHealth() || !bare.isAlive(), "the bare pig should be hurt by Soulfire Lava");
+			helper.assertTrue(guarded.isAlive() && guarded.getHealth() == guarded.getMaxHealth(),
+					"the Soulguard pig took damage: " + guarded.getHealth() + "/" + guarded.getMaxHealth());
+			helper.assertTrue(guarded.getRemainingFireTicks() <= 0, "the Soulguard pig is on fire: " + guarded.getRemainingFireTicks());
+			helper.succeed();
 		});
 	}
 }

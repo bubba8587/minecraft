@@ -17,10 +17,11 @@
 A player or mob wearing Soulguard:
 
 - is not set alight by soul fire or lit soul campfires, and takes no damage from them; stepping into soul fire puts out their flames;
+- can swim in [[Soulfire Lava]] unharmed: no burning and no lava damage;
 - is still hit by Soulfire charges, but not set burning by them;
 - stops soul-burning at once when they put Soulguard on;
 - is saved by a Totem of Undying, and kept by a [[Totem of Keeping]], from a Soulfire death as from any other;
-- still takes normal damage from ordinary fire and lava;
+- still takes normal damage from ordinary fire and ordinary lava;
 - does not burn while Phasing from an [[Eye of the Soul]] (players).
 
 ## Enchantment

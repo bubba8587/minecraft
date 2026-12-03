@@ -31,7 +31,7 @@ An armour enchantment, one level, and nothing else: **enchant-only (owner, 2026-
 - "Has Soulguard" = the enchantment on any equipped piece in its slots (`SoulBurning.hasSoulguard`). With it: a soul source doesn't set you alight (soul fire and soul campfires put your flames out, as the Captain's Helm did), all three Soulfire damage types are cancelled, and soul-burning stops at once if you put it on while burning.
 - **Enchantment** `bubbas_reworked_mobs:soulguard` (`data/.../enchantment/soulguard.json`): any armour piece (`#minecraft:enchantable/armor`, slots armor), one level, weight 1, anvil cost 4, enchanting cost 15 to 50 (unused, since it is treasure) *(builder)*. A **treasure enchantment**: in `#minecraft:treasure` only, so not in `#in_enchanting_table`, `#tradeable` or `#on_random_loot` (no table, villager or random-loot rolls). Found as books: a pool with **4 %** *(builder)* chance of one Soulguard book added to bastion treasure, other, bridge and hoglin stable chests, nether fortress chests, and the Nether outpost room chest (`SoulfireTuning.BOOK_CHANCE`, `BOOK_CHESTS`; Fabric loot table modify).
   - The **Captain's Helm** carries Soulguard I as its default enchantments component (an item default, so every helm has it and its tooltip shows it; it glints like any enchanted item). Its old hard-coded soul fire perk (`captain/CaptainsHelm`) is gone.
-- Swimming in Soulfire Lava unharmed takes Fire Resistance (the lava half) and Soulguard (the soul half).
+- **Soulfire Lava (owner, 2026-12-03):** Soulguard alone makes it harmless, lava damage included (World Tweaks `specs/world-tweaks/soulfire-lava.md`). Fire Resistance alone still takes the soul part.
 
 ## Soulflame and Soulfire Aspect (owner, 2026-12-03)
 
