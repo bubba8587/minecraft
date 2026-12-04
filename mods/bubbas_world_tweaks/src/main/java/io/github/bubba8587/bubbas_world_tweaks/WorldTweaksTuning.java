@@ -198,4 +198,17 @@ public final class WorldTweaksTuning {
 	public static final double TETHER_REEL_SPEED = 0.22;
 	/** Maximum Lodestone stations a single Tether Golem remembers in its cycle. */
 	public static final int TETHER_MAX_STATIONS = 4;
+
+	// --- Rope & Swinging Vines ---
+	/** Hanging blocks per Rope or Swinging Vine item, and max total length on one anchor. */
+	public static final int ROPE_SEGMENT_LENGTH = 8;
+	public static final int ROPE_MAX_LENGTH = 64;
+	/** Loom conversion outputs: 1 Wool -> 2 Rope, 1 Vine -> 1 Swinging Vine. */
+	public static final int ROPE_LOOM_OUTPUT = 2;
+	public static final int SWINGING_VINE_LOOM_OUTPUT = 1;
+	/** Ticks spent airborne swinging before a break-tagged natural Swinging Vine rolls to snap. */
+	public static final int VINE_BREAK_DELAY_TICKS = 18;
+	/** Tangential WASD pump acceleration while swinging, and upward release lift on jump. */
+	public static final double ROPE_SWING_PUMP = 0.032;
+	public static final double ROPE_RELEASE_LIFT = 0.14;
 }

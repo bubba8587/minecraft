@@ -20,7 +20,10 @@
 		"CauldronDispatcherAccessor",
 		"PointedDripstoneSoulLavaMixin",
 		"LavaCauldronSoulDripMixin",
-		"FishingHookLavaMixin"
+		"FishingHookLavaMixin",
+		"LoomMenuBannerSlotMixin",
+		"LoomMenuRopeMixin",
+		"PlayerRopeMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

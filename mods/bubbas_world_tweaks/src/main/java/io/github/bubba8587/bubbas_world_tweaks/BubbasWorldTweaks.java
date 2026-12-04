@@ -11,6 +11,8 @@ import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolems;
 import io.github.bubba8587.bubbas_world_tweaks.lava.LavaGeysers;
 import io.github.bubba8587.bubbas_world_tweaks.lava.ModParticles;
 import io.github.bubba8587.bubbas_world_tweaks.parasitic.Parasitic;
+import io.github.bubba8587.bubbas_world_tweaks.rope.RopeSwingPhysics;
+import io.github.bubba8587.bubbas_world_tweaks.rope.Ropes;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -42,14 +44,17 @@ public class BubbasWorldTweaks implements ModInitializer {
 		ScuttlerGolems.initialize();
 		StokerGolems.initialize();
 		TetherGolems.initialize();
+		Ropes.initialize();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			StokerCooking.clearCache();
 			ScuttlerStations.clearAll();
+			RopeSwingPhysics.clearAll();
 			io.github.bubba8587.bubbas_world_tweaks.lava.GeyserRides.clearAll();
 		});
 		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> StokerCooking.clearCache());
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			ScuttlerStations.clearPlayer(handler.player.getUUID());
+			RopeSwingPhysics.unregisterSwing(handler.player);
 			io.github.bubba8587.bubbas_world_tweaks.lava.GeyserRides.clearPlayer(handler.player.getUUID());
 		});
 	}

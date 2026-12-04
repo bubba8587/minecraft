@@ -1,0 +1,173 @@
+// dte:C8
+package io.github.bubba8587.bubbas_world_tweaks.test;
+
+import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import io.github.bubba8587.bubbas_world_tweaks.rope.HangingRopeBlock;
+import io.github.bubba8587.bubbas_world_tweaks.rope.RopeAnchorEntity;
+import io.github.bubba8587.bubbas_world_tweaks.rope.RopeSwingPhysics;
+import io.github.bubba8587.bubbas_world_tweaks.rope.Ropes;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.LoomMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.TripWireHookBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** Server GameTests for Loom weaving, Tripwire Hook & Leaf anchoring, inelastic swing, and vine snapping. */
+public class RopeGameTest {
+
+	@GameTest(maxTicks = 40)
+	public void loomTurnsWoolIntoTwoRopeAndVineIntoSwingingVine(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		BlockPos loomPos = helper.absolutePos(new BlockPos(2, 1, 2));
+		helper.setBlock(new BlockPos(2, 1, 2), Blocks.LOOM);
+
+		LoomMenu menu = new LoomMenu(1, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), loomPos));
+		helper.assertTrue(menu.getBannerSlot().mayPlace(new ItemStack(Items.WOOL.white())), "Loom should accept Wool");
+		helper.assertTrue(menu.getBannerSlot().mayPlace(new ItemStack(Items.VINE)), "Loom should accept Vine");
+
+		menu.getBannerSlot().set(new ItemStack(Items.WOOL.white(), 1));
+		menu.slotsChanged(menu.getBannerSlot().container);
+		ItemStack ropeOut = menu.getResultSlot().getItem();
+		helper.assertTrue(ropeOut.is(Ropes.ROPE) && ropeOut.getCount() == WorldTweaksTuning.ROPE_LOOM_OUTPUT,
+				"1 Wool should yield 2 Rope, got " + ropeOut);
+
+		menu.getBannerSlot().set(new ItemStack(Items.VINE, 1));
+		menu.slotsChanged(menu.getBannerSlot().container);
+		ItemStack vineOut = menu.getResultSlot().getItem();
+		helper.assertTrue(vineOut.is(Ropes.SWINGING_VINE) && vineOut.getCount() == WorldTweaksTuning.SWINGING_VINE_LOOM_OUTPUT,
+				"1 Vine should yield 1 Swinging Vine, got " + vineOut);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void ropeAttachesExtendsGathersAndSignalsHook(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos wallRel = new BlockPos(2, 4, 1);
+		BlockPos hookRel = new BlockPos(2, 4, 2);
+		BlockPos leafRel = new BlockPos(0, 4, 2);
+		helper.setBlock(wallRel, Blocks.STONE);
+		helper.setBlock(hookRel, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING, Direction.SOUTH));
+		helper.setBlock(leafRel, Blocks.OAK_LEAVES);
+
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Ropes.ROPE, 3));
+
+		// Rope cannot attach to leaves
+		InteractionResult leafRes = Ropes.onUseAnchor(player, level, helper.absolutePos(leafRel));
+		helper.assertTrue(leafRes == InteractionResult.PASS, "Rope should not attach to leaves");
+
+		// Attach Rope to Tripwire Hook -> hangs climbable blocks down and sets hook ATTACHED
+		BlockPos hookAbs = helper.absolutePos(hookRel);
+		InteractionResult hookRes = Ropes.onUseAnchor(player, level, hookAbs);
+		helper.assertTrue(hookRes == InteractionResult.SUCCESS, "Rope should attach to Tripwire Hook");
+		RopeAnchorEntity anchor = Ropes.findAnchorAt(level, hookAbs);
+		helper.assertTrue(anchor != null && anchor.ropeLength() == WorldTweaksTuning.ROPE_SEGMENT_LENGTH, "expected 8-block rope");
+		helper.assertTrue(level.getBlockState(hookAbs).getValue(TripWireHookBlock.ATTACHED), "Tripwire Hook should be ATTACHED");
+		helper.assertTrue(level.getBlockState(hookAbs.below()).is(Ropes.HANGING_ROPE), "hanging rope block should appear below hook");
+		helper.assertTrue(level.getBlockState(hookAbs.below()).is(BlockTags.CLIMBABLE), "hanging rope must be climbable");
+
+		// Right-click hook again with Rope -> extends +8 blocks
+		InteractionResult extRes = Ropes.onUseAnchor(player, level, hookAbs);
+		helper.assertTrue(extRes == InteractionResult.SUCCESS, "second Rope should extend length");
+		helper.assertTrue(anchor.ropeLength() == WorldTweaksTuning.ROPE_SEGMENT_LENGTH * 2, "expected 16-block rope");
+
+		// Right-click hook with empty hand -> gathers 2 Rope back and clears hook
+		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		InteractionResult gatherRes = Ropes.onUseAnchor(player, level, hookAbs);
+		helper.assertTrue(gatherRes == InteractionResult.SUCCESS, "empty hand on hook should gather rope");
+		helper.assertTrue(!anchor.isAlive(), "anchor entity should be removed after gather");
+		helper.assertTrue(!level.getBlockState(hookAbs).getValue(TripWireHookBlock.ATTACHED), "Tripwire Hook should detach after gather");
+		helper.assertTrue(level.getBlockState(hookAbs.below()).isAir(), "hanging rope blocks should clear after gather");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void inelasticSwingClampsWithoutBounceAndSpansHooks(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos hookARel = new BlockPos(1, 4, 2);
+		BlockPos hookBRel = new BlockPos(4, 4, 2);
+		helper.setBlock(new BlockPos(1, 4, 1), Blocks.STONE);
+		helper.setBlock(new BlockPos(4, 4, 1), Blocks.STONE);
+		helper.setBlock(hookARel, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING, Direction.SOUTH));
+		helper.setBlock(hookBRel, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING, Direction.SOUTH));
+		BlockPos hookAAbs = helper.absolutePos(hookARel);
+		BlockPos hookBAbs = helper.absolutePos(hookBRel);
+
+		RopeAnchorEntity anchor = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		helper.assertTrue(anchor != null, "failed to create RopeAnchorEntity");
+		anchor.configure(hookAAbs, false, 3, 0, false);
+		level.addFreshEntity(anchor);
+		anchor.deployHanging();
+
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		Vec3 aPt = anchor.anchorPoint();
+		// Position player beyond the 3-block rope length with outward downward velocity
+		player.setPos(aPt.x, aPt.y - 5.0, aPt.z);
+		player.setDeltaMovement(0.3, -0.6, 0.0);
+		helper.assertTrue(anchor.startSwing(player), "player should start swinging");
+
+		RopeSwingPhysics.tick(player);
+		double dist = player.position().add(0.0, player.getBbHeight() * 0.75, 0.0).distanceTo(aPt);
+		helper.assertTrue(dist <= 3.05, "inelastic pendulum should clamp to rope length 3.0, got " + dist);
+		helper.assertTrue(Math.abs(player.getDeltaMovement().y) < 0.05,
+				"inelastic constraint should remove outward radial velocity without bouncing back, vy=" + player.getDeltaMovement().y);
+		helper.assertTrue(player.getDeltaMovement().x > 0.2, "tangential swing velocity should be preserved");
+
+		// Attach held end to second Tripwire Hook -> SPANNED
+		InteractionResult spanRes = Ropes.onUseAnchor(player, level, hookBAbs);
+		helper.assertTrue(spanRes == InteractionResult.SUCCESS, "clicking second hook while swinging should span");
+		helper.assertTrue(anchor.mode() == RopeAnchorEntity.MODE_SPANNED, "expected SPANNED mode");
+		helper.assertTrue(hookBAbs.equals(anchor.farAnchorPos()), "expected farAnchorPos to be hook B");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void fragileNaturalSwingingVineSnapsMidSwingDroppingNothing(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos leafRel = new BlockPos(2, 4, 2);
+		helper.setBlock(leafRel, Blocks.JUNGLE_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+		BlockPos leafAbs = helper.absolutePos(leafRel);
+
+		RopeAnchorEntity vine = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.CHUNK_GENERATION);
+		helper.assertTrue(vine != null, "failed to create Swinging Vine");
+		vine.configure(leafAbs, true, 4, 100, true);
+		level.addFreshEntity(vine);
+		vine.deployHanging();
+		helper.assertTrue(level.getBlockState(leafAbs.below()).is(Ropes.HANGING_VINE), "Swinging Vine should attach to leaves");
+
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		Vec3 pt = vine.anchorPoint();
+		player.setPos(pt.x, pt.y - 2.0, pt.z);
+		player.setOnGround(false);
+		helper.assertTrue(vine.startSwing(player), "player should start swinging on fragile vine");
+
+		// Should stay intact initially, then snap after VINE_BREAK_DELAY_TICKS (~1 s) dropping nothing
+		helper.runAfterDelay(5, () -> helper.assertTrue(vine.isAlive(), "fragile vine should not snap instantaneously"));
+		helper.succeedWhen(() -> {
+			helper.assertTrue(level.getBlockState(leafAbs).is(Blocks.JUNGLE_LEAVES), "leaf anchor should still be intact");
+			helper.assertTrue(!vine.isAlive(), "100%-break vine should snap after ~1 second of swinging");
+			helper.assertTrue(RopeSwingPhysics.activeSwing(player) == null, "player should be released when vine snaps");
+			int dropped = level.getEntitiesOfClass(ItemEntity.class, new AABB(leafAbs).inflate(6.0),
+					e -> e.getItem().is(Ropes.SWINGING_VINE)).size();
+			helper.assertTrue(dropped == 0, "snapped natural vine should drop nothing, found " + dropped);
+		});
+	}
+}

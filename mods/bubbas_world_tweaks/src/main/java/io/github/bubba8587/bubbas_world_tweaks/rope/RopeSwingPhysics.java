@@ -1,0 +1,115 @@
+// dte:C8
+package io.github.bubba8587.bubbas_world_tweaks.rope;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/** Inelastic pendulum constraint for players swinging on a Rope or Swinging Vine (zero bounce/spring). */
+public final class RopeSwingPhysics {
+	private static final Map<Integer, Integer> ACTIVE_BY_PLAYER = new ConcurrentHashMap<>();
+
+	private RopeSwingPhysics() {
+	}
+
+	public static void registerSwing(Player player, RopeAnchorEntity rope) {
+		ACTIVE_BY_PLAYER.put(player.getId(), rope.getId());
+	}
+
+	public static void unregisterSwing(Player player) {
+		ACTIVE_BY_PLAYER.remove(player.getId());
+	}
+
+	public static void clearAll() {
+		ACTIVE_BY_PLAYER.clear();
+	}
+
+	public static @Nullable RopeAnchorEntity activeSwing(Player player) {
+		Integer ropeId = ACTIVE_BY_PLAYER.get(player.getId());
+		if (ropeId == null) {
+			return null;
+		}
+		Entity entity = player.level().getEntity(ropeId);
+		if (entity instanceof RopeAnchorEntity rope && rope.isAlive()
+				&& rope.mode() == RopeAnchorEntity.MODE_SWINGING && rope.holderId() == player.getId()) {
+			return rope;
+		}
+		ACTIVE_BY_PLAYER.remove(player.getId());
+		return null;
+	}
+
+	/** Called at the end of Player.tick on both client and server. */
+	public static void tick(Player player) {
+		RopeAnchorEntity rope = activeSwing(player);
+		if (rope == null) {
+			return;
+		}
+		boolean wantJump = false;
+		boolean wantShift = player.isShiftKeyDown();
+		float forward = 0.0F;
+		float strafe = 0.0F;
+		if (player instanceof ServerPlayer sp) {
+			Input in = sp.getLastClientInput();
+			wantJump = in.jump();
+			wantShift = in.shift();
+			forward = (in.forward() ? 1.0F : 0.0F) - (in.backward() ? 1.0F : 0.0F);
+			strafe = (in.left() ? 1.0F : 0.0F) - (in.right() ? 1.0F : 0.0F);
+		} else {
+			forward = player.zza;
+			strafe = player.xxa;
+			wantJump = player.getDeltaMovement().y > 0.35 && player.onGround();
+		}
+
+		if (!player.level().isClientSide() && (wantJump || wantShift)) {
+			rope.stopSwing(wantJump && !wantShift);
+			return;
+		}
+
+		Vec3 anchor = rope.anchorPoint();
+		double handOffset = player.getBbHeight() * 0.75;
+		Vec3 handPos = player.position().add(0.0, handOffset, 0.0);
+		Vec3 toPlayer = handPos.subtract(anchor);
+		double dist = toPlayer.length();
+		double maxLen = Math.max(2.0, rope.ropeLength());
+
+		if (dist > maxLen && dist > 1e-4) {
+			Vec3 rHat = toPlayer.scale(1.0 / dist);
+			// Clamp cleanly onto the rope radius without elastic overshoot
+			Vec3 clampedHand = anchor.add(rHat.scale(maxLen));
+			player.setPos(clampedHand.x, clampedHand.y - handOffset, clampedHand.z);
+
+			// Project out ONLY the outward radial velocity component -> smooth inelastic pendulum arc
+			Vec3 vel = player.getDeltaMovement();
+			double outward = vel.dot(rHat);
+			if (outward > 0.0) {
+				vel = vel.subtract(rHat.scale(outward));
+			}
+
+			// Gentle WASD tangential pump while airborne
+			if (!player.onGround() && (forward != 0.0F || strafe != 0.0F)) {
+				float yawRad = player.getYRot() * Mth.DEG_TO_RAD;
+				double sin = Math.sin(yawRad);
+				double cos = Math.cos(yawRad);
+				Vec3 wish = new Vec3(strafe * cos - forward * sin, 0.0, forward * cos + strafe * sin);
+				if (wish.lengthSqr() > 1e-4) {
+					wish = wish.normalize();
+					Vec3 tangent = wish.subtract(rHat.scale(wish.dot(rHat)));
+					if (tangent.lengthSqr() > 1e-4) {
+						vel = vel.add(tangent.normalize().scale(WorldTweaksTuning.ROPE_SWING_PUMP));
+					}
+				}
+			}
+
+			player.setDeltaMovement(vel);
+			player.resetFallDistance();
+		}
+	}
+}

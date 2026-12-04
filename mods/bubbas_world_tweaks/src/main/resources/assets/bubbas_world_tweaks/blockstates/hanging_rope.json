@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "end=false": { "model": "bubbas_world_tweaks:block/hanging_rope" },
+    "end=true": { "model": "bubbas_world_tweaks:block/hanging_rope_end" }
+  }
+}
