@@ -6,11 +6,15 @@ Every mod is built to feel like a deeper version of vanilla rather than a bolted
 
 <table>
   <tr>
-    <td><img src="docs/showcase/nether-outpost.png" alt="Nether Outpost gate in Crimson Forest" /><br><sub><b>Reworked Mobs:</b> Nether Outpost & piglin banners</sub></td>
-    <td><img src="docs/showcase/boss-piglin.png" alt="Boss Piglin and piglin brutes" /><br><sub><b>Reworked Mobs:</b> Boss Piglin defending an outpost</sub></td>
+    <td><img src="docs/showcase/golems.png" alt="Stoker, Amethyst, and Scuttler Golems" /><br><sub><b>World Tweaks (32x):</b> Stoker, Amethyst & Scuttler Golems</sub></td>
+    <td><img src="docs/showcase/relic-vault.png" alt="Relic Vault with Totem of Seeking statue" /><br><sub><b>Totems & Artifacts:</b> Relic Vault & Totem of Seeking statue</sub></td>
   </tr>
   <tr>
     <td><img src="docs/showcase/deepsea-fortress.png" alt="Deep-Sea Fortress on the ocean floor" /><br><sub><b>World Tweaks:</b> Deep-Sea Fortress in a lukewarm ocean</sub></td>
+    <td><img src="docs/showcase/noble-crypt.png" alt="Candlelit Noble Crypt with sleeping undead" /><br><sub><b>Reworked Mobs:</b> Candlelit Noble Crypt & sleeping undead</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/showcase/boss-piglin.png" alt="Boss Piglin and piglin brutes" /><br><sub><b>Reworked Mobs:</b> Boss Piglin defending a Nether Outpost</sub></td>
     <td><img src="docs/showcase/ancient-fabricator.png" alt="Ancient Fabricator teleporter burst" /><br><sub><b>Reworked Mobs:</b> Ancient Fabricator teleporter & Warden's hall</sub></td>
   </tr>
 </table>
