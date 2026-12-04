@@ -1,0 +1,31 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/pickpocket",
+  "criteria": {
+    "rob_sleeper_all": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "rob_sleeper_all"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_helmet"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.clean_sweep.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.clean_sweep.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "rob_sleeper_all"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

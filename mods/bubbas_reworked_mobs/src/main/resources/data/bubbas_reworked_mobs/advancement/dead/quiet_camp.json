@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/camp",
+  "criteria": {
+    "camp_quieted": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "camp_quieted"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:campfire"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.quiet_camp.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.quiet_camp.description"
+    }
+  },
+  "requirements": [
+    [
+      "camp_quieted"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "bubbas_reworked_beacons"
+      ]
+    }
+  ],
+  "parent": "bubbas_reworked_mobs:dead/change_of_heart",
+  "criteria": {
+    "beacon_payload_heart": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "beacon_payload_heart"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:beacon"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.new_management.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.new_management.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "beacon_payload_heart"
+    ]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/crypt_yard",
+  "criteria": {
+    "crypt_noble": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "bubbas_reworked_mobs:chests/crypt_noble"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.old_money.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.old_money.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "crypt_noble"
+    ]
+  ]
+}

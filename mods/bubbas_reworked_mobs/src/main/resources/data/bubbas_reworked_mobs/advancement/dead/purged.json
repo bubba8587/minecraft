@@ -1,0 +1,42 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/rude_awakening",
+  "criteria": {
+    "purged": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "#bubbas_reworked_mobs:woken_undead"
+          }
+        },
+        "killing_blow": {
+          "tags": [
+            {
+              "id": "bubbas_reworked_mobs:purged",
+              "expected": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:soul_torch"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.purged.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.purged.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "purged"
+    ]
+  ]
+}

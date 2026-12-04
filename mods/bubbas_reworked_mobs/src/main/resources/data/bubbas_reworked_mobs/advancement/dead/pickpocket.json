@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/crypt_yard",
+  "criteria": {
+    "rob_sleeper": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "rob_sleeper"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.pickpocket.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.pickpocket.description"
+    }
+  },
+  "requirements": [
+    [
+      "rob_sleeper"
+    ]
+  ]
+}

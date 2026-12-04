@@ -1,0 +1,42 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/root",
+  "criteria": {
+    "traded": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "bubbas_reworked_mobs:trader_post"
+            }
+          }
+        },
+        "villager": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:wandering_trader"
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.trader_post.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.trader_post.description"
+    }
+  },
+  "requirements": [
+    [
+      "traded"
+    ]
+  ]
+}

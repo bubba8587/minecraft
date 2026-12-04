@@ -44,11 +44,22 @@ public final class FabricatorBeaconPayload implements BeaconPayload {
 
 	@Override
 	public void apply(ServerLevel level, ItemStack stack, BeaconContext context) {
+		boolean own = !fabricatorBeacon(level, context.pos());
 		for (LivingEntity e : context.livingEntities()) {
+			if (own && e instanceof net.minecraft.server.level.ServerPlayer player) {
+				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "beacon_payload_heart");
+			}
 			if (e instanceof Player player && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player)) {
 				Fabricators.applyDebuffs(player, context.effectDurationTicks());
 			}
 		}
+	}
+
+	/** One of a Fabricator's own two beacons. */
+	private static boolean fabricatorBeacon(ServerLevel level, BlockPos pos) {
+		return io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorSites.near(level, pos,
+				io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorTuning.OWN_BEACON_SEARCH, false).stream()
+				.anyMatch(site -> site.floorBeacon().equals(pos) || site.ceilingBeacon().equals(pos));
 	}
 
 	/** Loads the floor beacon (first time a Fabricator runs): the Infused Gems gem or a Fabricator Heart. */

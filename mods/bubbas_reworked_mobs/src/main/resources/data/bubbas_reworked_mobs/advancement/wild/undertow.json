@@ -1,0 +1,31 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/break_grip",
+  "criteria": {
+    "grip_broken_three": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "grip_broken_three"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:trident"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.undertow.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.undertow.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "grip_broken_three"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

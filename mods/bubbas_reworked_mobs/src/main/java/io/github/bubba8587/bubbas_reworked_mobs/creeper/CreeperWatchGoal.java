@@ -139,6 +139,10 @@ public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener
 			lastSeen = ticks;
 		}
 		boolean looked = lookedAtBy(target);
+		if (looked && ticks - lastLooked > 1 && mind.is(State.WATCH) && mind.spot != null && !mind.settling()
+				&& target instanceof net.minecraft.server.level.ServerPlayer player) {
+			io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "creeper_hid");
+		}
 		if (looked) {
 			lastLooked = ticks;
 			mind.lookedAt(now);

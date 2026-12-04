@@ -210,6 +210,8 @@ public final class DrownedTuning {
 	public static final double JOIN_RANGE = 16.0;
 	/** At most this many join (2: three holding in all). */
 	public static final int MAX_EXTRA_HOLDERS = 2;
+	/** Undertow: break a grip with this many drowned holding on (the dragger and every helper it can have). */
+	public static final int UNDERTOW_HOLDERS = 1 + MAX_EXTRA_HOLDERS;
 	/** Ticks between the dragging drowned's looks for helpers (one box query of JOIN_RANGE; a scan rate, not a gameplay cooldown). */
 	public static final int JOIN_SCAN_INTERVAL = 20;
 	/** Swimming over to the victim (blocks a tick). */

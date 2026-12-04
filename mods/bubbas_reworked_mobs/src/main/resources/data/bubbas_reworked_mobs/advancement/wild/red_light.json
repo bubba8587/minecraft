@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/peekaboo",
+  "criteria": {
+    "creeper_froze": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "creeper_froze"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:dirt"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.red_light.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.red_light.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "creeper_froze"
+    ]
+  ]
+}

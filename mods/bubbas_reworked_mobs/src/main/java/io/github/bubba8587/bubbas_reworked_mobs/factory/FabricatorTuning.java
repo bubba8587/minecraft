@@ -36,6 +36,10 @@ public final class FabricatorTuning {
 	public static final int FATIGUE_AMPLIFIER = 2;
 	/** The Warden hears a player this close to the hidden spawner, the ceiling beacon or the floor beacon. */
 	public static final double HEAR_SPAWNER = 6.0;
+	/** Factory Reset goes to players this close to the hidden spawner when it's found broken. */
+	public static final double STOPPED_WITNESS_RADIUS = 16.0;
+	/** A heart beacon is a Fabricator's own when a site's origin is within this many blocks and the beacon is one of its two. */
+	public static final int OWN_BEACON_SEARCH = 64;
 	public static final double HEAR_CEILING_BEACON = 5.0;
 	public static final double HEAR_FLOOR_BEACON = 4.0;
 	/** ... or up in the roof: this high over the deck, within this of the pad sideways. */

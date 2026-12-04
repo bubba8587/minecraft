@@ -36,6 +36,7 @@ public class BubbasReworkedMobs implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.register();
 		// Order: game events and entities before the blocks that use them, blocks before items and block entities.
 		ModGameEvents.initialize();
 		ModGameRules.initialize();

@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/cairn_trade",
+  "criteria": {
+    "cairn_trade_dirt": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "cairn_trade_dirt"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:dirt"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.dirt_cheap.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.dirt_cheap.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "cairn_trade_dirt"
+    ]
+  ]
+}

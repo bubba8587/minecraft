@@ -129,6 +129,13 @@ public final class SleeperWaking {
 			if (!sleeper.isWakePending() && level.getRandom().nextFloat() < chance) {
 				sleeper.scheduleWake(level, player.position(), player.getUUID(), 2);
 			}
+			if (!sleeper.isWakePending() && !SleeperBlock.isResting(sleeper.getBlockState())
+					&& player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(serverPlayer, "rob_sleeper");
+				if (sleeper.robbedQuietly(slot)) {
+					io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(serverPlayer, "rob_sleeper_all");
+				}
+			}
 			return;
 		}
 	}

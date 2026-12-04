@@ -175,6 +175,9 @@ public final class CreeperPillar {
 			resume = phases.state();
 			creeper.getNavigation().stop();
 			phases.go(Stage.CAUGHT, "looked at mid-build");
+			if (target instanceof net.minecraft.server.level.ServerPlayer player) {
+				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "creeper_froze");
+			}
 			return Outcome.RUNNING;
 		}
 		switch (phases.state()) {

@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/fabricator",
+  "criteria": {
+    "fabricator_teleport": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "fabricator_teleport"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:end_rod"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.teleporter.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.teleporter.description"
+    }
+  },
+  "requirements": [
+    [
+      "fabricator_teleport"
+    ]
+  ]
+}

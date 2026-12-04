@@ -1,0 +1,34 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/root",
+  "criteria": {
+    "giant_spider": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "bubbas_reworked_mobs:giant_spider"
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:spider_eye"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.giant_spider.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.giant_spider.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "giant_spider"
+    ]
+  ]
+}

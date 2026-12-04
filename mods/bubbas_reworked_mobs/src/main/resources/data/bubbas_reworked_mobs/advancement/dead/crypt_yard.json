@@ -1,0 +1,35 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/root",
+  "criteria": {
+    "crypt_yard": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "bubbas_reworked_mobs:crypt_yard"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_reworked_mobs:gravestone"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.crypt_yard.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.crypt_yard.description"
+    }
+  },
+  "requirements": [
+    [
+      "crypt_yard"
+    ]
+  ]
+}

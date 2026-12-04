@@ -1,0 +1,43 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "bubbas_reworked_beacons"
+      ]
+    }
+  ],
+  "parent": "bubbas_reworked_mobs:dead/fabricator",
+  "criteria": {
+    "heart": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:echo_shard",
+            "predicates": {
+              "minecraft:custom_data": "{\"bubbas_reworked_mobs:fabricator_heart\":1b}"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:echo_shard"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.change_of_heart.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.change_of_heart.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "heart"
+    ]
+  ]
+}

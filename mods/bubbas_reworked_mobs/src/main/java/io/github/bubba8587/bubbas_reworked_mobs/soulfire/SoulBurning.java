@@ -64,6 +64,9 @@ public final class SoulBurning {
 		if (hasSoulguard(entity)) {
 			entity.clearFire();
 			clear(entity);
+			if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
+				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "soulguard_blocked");
+			}
 			return;
 		}
 		soulIgnite(entity, () -> BaseFireBlock.fireIgnite(entity));

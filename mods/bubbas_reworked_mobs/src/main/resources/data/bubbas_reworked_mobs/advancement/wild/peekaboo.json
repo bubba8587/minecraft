@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/root",
+  "criteria": {
+    "creeper_hid": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "creeper_hid"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:moss_block"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.peekaboo.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.peekaboo.description"
+    }
+  },
+  "requirements": [
+    [
+      "creeper_hid"
+    ]
+  ]
+}

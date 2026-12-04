@@ -158,8 +158,28 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 	}
 
 	static class EnglishLang extends FabricLanguageProvider {
+		private final FabricPackOutput output;
+
 		EnglishLang(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
 			super(output, registries);
+			this.output = output;
+		}
+
+		/** Advancement titles and descriptions from the mod's advancements.json (tools/advancements.py writes the same lines). */
+		private void advancements(TranslationBuilder builder) {
+			java.nio.file.Path source = output.getOutputFolder().resolve("../../../advancements.json").normalize();
+			try (java.io.Reader reader = java.nio.file.Files.newBufferedReader(source)) {
+				com.google.gson.JsonObject root = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+				String prefix = "advancements." + root.get("namespace").getAsString() + ".";
+				for (com.google.gson.JsonElement e : root.getAsJsonArray("advancements")) {
+					com.google.gson.JsonObject a = e.getAsJsonObject();
+					String key = prefix + a.get("id").getAsString().replace('/', '.');
+					builder.add(key + ".title", a.get("title").getAsString());
+					builder.add(key + ".description", a.get("description").getAsString());
+				}
+			} catch (java.io.IOException ex) {
+				throw new java.io.UncheckedIOException(ex);
+			}
 		}
 
 		@Override
@@ -251,6 +271,7 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			// Eye of the Soul (specs/soulfire.md)
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.soulfire.phasing.Phasing.EYE_OF_THE_SOUL, "Eye of the Soul");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.soulfire.phasing.Phasing.PHASING.value().getDescriptionId(), "Phasing");
+			advancements(builder);
 		}
 	}
 

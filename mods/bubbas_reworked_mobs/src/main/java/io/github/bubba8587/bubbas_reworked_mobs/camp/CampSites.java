@@ -208,12 +208,20 @@ public final class CampSites {
 			if (stands && site.spawned && site.members.isEmpty()) {
 				site.rearmed = true; // a banner put back in a cleared camp
 			}
+			if (!stands && !site.isOutpost()) {
+				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardIn(level,
+						net.minecraft.world.phys.AABB.of(site.box).inflate(CampTuning.ADVANCEMENT_MARGIN), "camp_cleared");
+			}
 			site.armed = stands;
 			changed = true;
 		}
 		if (!site.isOutpost()) {
 			Boolean fire = CampBanners.litFireIn(level, site.box);
 			if (fire != null && fire != site.quiet) {
+				if (fire && site.armed) {
+					io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardIn(level,
+							net.minecraft.world.phys.AABB.of(site.box).inflate(CampTuning.ADVANCEMENT_MARGIN), "camp_quieted");
+				}
 				site.quiet = fire;
 				changed = true;
 			}

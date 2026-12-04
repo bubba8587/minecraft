@@ -159,4 +159,6 @@ public final class BossPiglinTuning {
 
 	/** Nausea on the new zombified boss (vanilla's piglin conversion: 200). */
 	public static final int CONVERTED_NAUSEA_TICKS = 200;
+	/** Out of His Element goes to players this close when a boss zombifies. */
+	public static final double ZOMBIFY_WITNESS_RADIUS = 32.0;
 }

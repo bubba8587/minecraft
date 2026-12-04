@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/boss_piglin",
+  "criteria": {
+    "boss_piglin_zombified": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "boss_piglin_zombified"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:rotten_flesh"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.zombified_boss.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.zombified_boss.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "boss_piglin_zombified"
+    ]
+  ]
+}

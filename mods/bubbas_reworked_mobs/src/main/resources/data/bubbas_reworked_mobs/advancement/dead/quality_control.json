@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/fabricator",
+  "criteria": {
+    "rejects": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "bubbas_reworked_mobs:chests/fabricator_rejects"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:cobweb"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.quality_control.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.quality_control.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "rejects"
+    ]
+  ]
+}

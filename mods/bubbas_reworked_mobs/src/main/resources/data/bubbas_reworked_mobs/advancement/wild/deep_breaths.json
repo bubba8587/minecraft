@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/peekaboo",
+  "criteria": {
+    "creeper_defused": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "creeper_defused"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:leather_boots"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.deep_breaths.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.deep_breaths.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "creeper_defused"
+    ]
+  ]
+}

@@ -91,4 +91,11 @@ public class ReworkedMobsCoreGameTest {
 	public void outpostThroneHasASeatedBoss(GameTestHelper helper) {
 		new BossPiglinGameTest().mediumOutpostHasASeatedBoss(helper);
 	}
+
+	// --- advancements (specs/advancements.md) ---
+
+	@GameTest
+	public void everyAdvancementLoads(GameTestHelper helper) {
+		new AdvancementGameTest().everyAdvancementLoads(helper);
+	}
 }

@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/camp_leader",
+  "criteria": {
+    "camp_cleared": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "camp_cleared"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:black_banner"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.clear_camp.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.clear_camp.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "camp_cleared"
+    ]
+  ]
+}

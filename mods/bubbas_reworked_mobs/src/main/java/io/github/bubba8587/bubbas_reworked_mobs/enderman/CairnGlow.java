@@ -40,6 +40,10 @@ public final class CairnGlow {
 			if (complete == null || recheck) {
 				complete = site.complete(level);
 				known.put(site, complete);
+				if (complete) {
+					io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardNear(level,
+							net.minecraft.world.phys.Vec3.atCenterOf(site.origin()), EndermanTuning.CAIRN_FOUND_RADIUS, "cairn_found");
+				}
 			}
 			if (complete) {
 				glow(level, site, random);

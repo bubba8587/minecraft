@@ -162,6 +162,8 @@ public class ZombifiedBossPiglin extends ZombifiedPiglin {
 	/** Becomes this on zombifying: vanilla's conversion (gear, name, persistence, nausea) plus the boss's health ratio. */
 	static void convert(BossPiglin boss, net.minecraft.server.level.ServerLevel level) {
 		float ratio = boss.getHealth() / boss.getMaxHealth();
+		io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardNear(level, boss.position(),
+				BossPiglinTuning.ZOMBIFY_WITNESS_RADIUS, "boss_piglin_zombified");
 		boss.convertTo(BossPiglins.ZOMBIFIED_BOSS_PIGLIN, net.minecraft.world.entity.ConversionParams.single(boss, true, true), zombified -> {
 			zombified.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NAUSEA,
 					BossPiglinTuning.CONVERTED_NAUSEA_TICKS, 0));

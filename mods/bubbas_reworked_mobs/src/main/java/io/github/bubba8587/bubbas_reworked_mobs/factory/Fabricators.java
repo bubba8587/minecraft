@@ -85,6 +85,12 @@ public final class Fabricators {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, BubbasReworkedMobs.id("ancient_fabricator"), FabricatorFeature.CODEC);
 		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, BubbasReworkedMobs.id("fabricator_map"), FabricatorMapFunction.MAP_CODEC);
 		ServerTickEvents.END_LEVEL_TICK.register(Fabricators::tick);
+		net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
+			if ((table.is(FabricatorLoot.OFFICE) || table.is(FabricatorLoot.OFFICE_WITH_GEMS))
+					&& context.getOptional(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY) instanceof ServerPlayer player) {
+				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "fabricator_office_looted");
+			}
+		});
 		PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
 			if (world instanceof ServerLevel level) {
 				heard(level, player, pos);
@@ -357,6 +363,9 @@ public final class Fabricators {
 				e.teleportTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
 				e.resetFallDistance();
 				FabricatorMobs.arriveParticles(level, Vec3.atBottomCenterOf(to));
+				if (e instanceof ServerPlayer player) {
+					io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "fabricator_teleport");
+				}
 			}
 		}
 	}
@@ -375,6 +384,8 @@ public final class Fabricators {
 	/** The hidden spawner is gone: stopped for good, and whatever lay deactivated on the deck wakes up there. */
 	static void breakFabricator(ServerLevel level, FabricatorSite site) {
 		FabricatorSites.set(level, site, FabricatorSites.BROKEN);
+		io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardNear(level, Vec3.atCenterOf(site.spawner()),
+				FabricatorTuning.STOPPED_WITNESS_RADIUS, "fabricator_stopped");
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, site.deckArea(), FabricatorMobs::isDeactivated)) {
 			FabricatorMobs.wake(mob);
 		}

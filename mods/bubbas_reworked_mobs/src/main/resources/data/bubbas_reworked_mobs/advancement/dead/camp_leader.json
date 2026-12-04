@@ -1,0 +1,37 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/camp",
+  "criteria": {
+    "leader": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_tags": {
+              "any_of": [
+                "bubbas_reworked_mobs.camp.leader"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_axe"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.camp_leader.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.camp_leader.description"
+    }
+  },
+  "requirements": [
+    [
+      "leader"
+    ]
+  ]
+}

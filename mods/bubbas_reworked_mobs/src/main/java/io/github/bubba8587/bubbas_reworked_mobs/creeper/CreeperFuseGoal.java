@@ -61,6 +61,9 @@ public final class CreeperFuseGoal extends Goal {
 			return "whoever lit it is gone";
 		}
 		if (target.isShiftKeyDown()) {
+			if (target instanceof net.minecraft.server.level.ServerPlayer player) {
+				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "creeper_defused");
+			}
 			return target.getName().getString() + " sneaks";
 		}
 		if (creeper.distanceToSqr(target) > CreeperTuning.DEFUSE_RANGE * CreeperTuning.DEFUSE_RANGE) {
