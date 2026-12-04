@@ -21,7 +21,7 @@
 			"io.github.bubba8587.bubbas_world_tweaks.test.AmethystGolemGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.ScuttlerGolemGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.StokerGolemGameTest",
-			"io.github.bubba8587.bubbas_world_tweaks.test.SpoolGolemGameTest",
+			"io.github.bubba8587.bubbas_world_tweaks.test.TetherGolemGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.AdvancementGameTest"
 		],
 		"bubba-report-gametest": [
@@ -35,7 +35,7 @@
 			"io.github.bubba8587.bubbas_world_tweaks.test.AmethystGolemClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.ScuttlerGolemClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.StokerGolemClientGameTest",
-			"io.github.bubba8587.bubbas_world_tweaks.test.SpoolGolemClientGameTest",
+			"io.github.bubba8587.bubbas_world_tweaks.test.TetherGolemClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.GolemShowcaseClientGameTest"
 		]
 	}

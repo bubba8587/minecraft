@@ -1,5 +1,5 @@
 // dte:C8,B15
-package io.github.bubba8587.bubbas_world_tweaks.golem.spool;
+package io.github.bubba8587.bubbas_world_tweaks.golem.tether;
 
 import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolems;
@@ -24,27 +24,27 @@ import org.jspecify.annotations.Nullable;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 
-/** Spool Golem registration and Lodestone build pattern. */
-public final class SpoolGolems {
-	private static final ResourceKey<EntityType<?>> KEY = ResourceKey.create(Registries.ENTITY_TYPE, BubbasWorldTweaks.id("spool_golem"));
-	public static final EntityType<SpoolGolem> SPOOL_GOLEM = Registry.register(BuiltInRegistries.ENTITY_TYPE, KEY,
-			EntityType.Builder.<SpoolGolem>of(SpoolGolem::new, MobCategory.MISC).sized(0.55F, 0.55F).eyeHeight(0.28F)
+/** Tether Golem registration and Lodestone build pattern. */
+public final class TetherGolems {
+	private static final ResourceKey<EntityType<?>> KEY = ResourceKey.create(Registries.ENTITY_TYPE, BubbasWorldTweaks.id("tether_golem"));
+	public static final EntityType<TetherGolem> TETHER_GOLEM = Registry.register(BuiltInRegistries.ENTITY_TYPE, KEY,
+			EntityType.Builder.<TetherGolem>of(TetherGolem::new, MobCategory.MISC).sized(0.55F, 0.55F).eyeHeight(0.28F)
 					.clientTrackingRange(10).build(KEY));
 
-	private static final ResourceKey<Item> EGG_KEY = ResourceKey.create(Registries.ITEM, BubbasWorldTweaks.id("spool_golem_spawn_egg"));
-	public static final Item SPOOL_GOLEM_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, EGG_KEY,
-			new SpawnEggItem(new Item.Properties().spawnEgg(SPOOL_GOLEM).setId(EGG_KEY)));
+	private static final ResourceKey<Item> EGG_KEY = ResourceKey.create(Registries.ITEM, BubbasWorldTweaks.id("tether_golem_spawn_egg"));
+	public static final Item TETHER_GOLEM_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, EGG_KEY,
+			new SpawnEggItem(new Item.Properties().spawnEgg(TETHER_GOLEM).setId(EGG_KEY)));
 
 	private static @Nullable BlockPattern base;
 	private static @Nullable BlockPattern full;
 
-	private SpoolGolems() {
+	private TetherGolems() {
 	}
 
 	public static void initialize() {
-		FabricDefaultAttributeRegistry.register(SPOOL_GOLEM, SpoolGolem.createAttributes());
+		FabricDefaultAttributeRegistry.register(TETHER_GOLEM, TetherGolem.createAttributes());
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS)
-				.register(output -> output.insertAfter(StokerGolems.STOKER_GOLEM_SPAWN_EGG, SPOOL_GOLEM_SPAWN_EGG));
+				.register(output -> output.insertAfter(StokerGolems.STOKER_GOLEM_SPAWN_EGG, TETHER_GOLEM_SPAWN_EGG));
 	}
 
 	public static BlockPattern basePattern() {
@@ -64,7 +64,7 @@ public final class SpoolGolems {
 		return full;
 	}
 
-	/** Whether a pumpkin placed at this spot would summon a Spool Golem. */
+	/** Whether a pumpkin placed at this spot would summon a Tether Golem. */
 	public static boolean canBuild(LevelReader level, BlockPos topPos) {
 		return basePattern().find(level, topPos) != null;
 	}

@@ -5,7 +5,7 @@ import io.github.bubba8587.bubbas_world_tweaks.fortress.DeepseaFortresses;
 import io.github.bubba8587.bubbas_world_tweaks.golem.AmethystGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations;
-import io.github.bubba8587.bubbas_world_tweaks.golem.spool.SpoolGolems;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerCooking;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolems;
 import io.github.bubba8587.bubbas_world_tweaks.lava.LavaGeysers;
@@ -41,7 +41,7 @@ public class BubbasWorldTweaks implements ModInitializer {
 		AmethystGolems.initialize();
 		ScuttlerGolems.initialize();
 		StokerGolems.initialize();
-		SpoolGolems.initialize();
+		TetherGolems.initialize();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			StokerCooking.clearCache();
 			ScuttlerStations.clearAll();

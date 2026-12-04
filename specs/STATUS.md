@@ -190,7 +190,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: Amethyst Golem: records note blocks, sings them back on its jukebox, whole-song tuning, dances to discs, wind chime when empty, four name-tag variants ([§](world-tweaks/amethyst-golem.md))
 - built: Scuttler Golem (sculk ant): carries a whole barrel underground from a pickup to a drop-off; stations are a placeholder ([§](world-tweaks/scuttler-golem.md))
 - built: Stoker Golem (chiseled polished blackstone): works furnaces, smokers, and blast furnaces from nearby chests ([§](world-tweaks/stoker-golem.md))
-- built: Spool Golem (Lodestone cave-diver): hovers in Shulker-bullet cardinal steps and trails a tidy End Rod return line back to its Lodestone base station ([§](world-tweaks/spool-golem.md))
+- built: Tether Golem (Lodestone cave-diver): hovers in Shulker-bullet cardinal steps, trails a tidy End Rod return line, and shuttles leashed cargo between up to 4 remembered Lodestones ([§](world-tweaks/tether-golem.md))
 
 ## Repo
 - in progress: the Minecraft 26.4 port, branch `deep_freeze` (worktree `../minecraft-deep_freeze`)

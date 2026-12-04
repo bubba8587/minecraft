@@ -3,9 +3,9 @@ package io.github.bubba8587.bubbas_world_tweaks.test;
 
 import java.util.List;
 
-import io.github.bubba8587.bubbas_world_tweaks.golem.spool.SpoolGolem;
-import io.github.bubba8587.bubbas_world_tweaks.golem.spool.SpoolGolems;
-import io.github.bubba8587.bubbas_world_tweaks.golem.spool.SpoolPath;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolem;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolems;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherPath;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -19,8 +19,8 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Spool Golem (cave diver): Lodestone build, follow/stay toggle, tidy pathing & loop pruning, and persistence. */
-public class SpoolGolemGameTest {
+/** Tether Golem (cave diver): Lodestone build, follow/stay toggle, tidy pathing & loop pruning, lead reel-in, and multi-station cycling. */
+public class TetherGolemGameTest {
 	@GameTest(maxTicks = 40)
 	public void builtOnLodestoneKeepsBaseIntact(GameTestHelper helper) {
 		BlockPos baseRel = new BlockPos(3, 1, 3);
@@ -30,9 +30,9 @@ public class SpoolGolemGameTest {
 			helper.assertBlockPresent(Blocks.LODESTONE, baseRel);
 			helper.assertBlockPresent(Blocks.AIR, baseRel.above());
 			BlockPos baseAbs = helper.absolutePos(baseRel);
-			List<SpoolGolem> found = helper.getLevel().getEntitiesOfClass(SpoolGolem.class, new AABB(baseAbs.above()).inflate(1.5));
-			helper.assertTrue(found.size() == 1, "expected 1 Spool Golem above the Lodestone, found " + found.size());
-			SpoolGolem golem = found.getFirst();
+			List<TetherGolem> found = helper.getLevel().getEntitiesOfClass(TetherGolem.class, new AABB(baseAbs.above()).inflate(1.5));
+			helper.assertTrue(found.size() == 1, "expected 1 Tether Golem above the Lodestone, found " + found.size());
+			TetherGolem golem = found.getFirst();
 			helper.assertTrue(baseAbs.equals(golem.basePos()), "basePos should be the Lodestone: " + golem.basePos());
 			helper.assertFalse(golem.isFollowing(), "freshly built golem should wait at its base");
 		});
@@ -40,11 +40,10 @@ public class SpoolGolemGameTest {
 
 	@GameTest(maxTicks = 40)
 	public void rightClickTogglesFollowAndStay(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
 		BlockPos baseRel = new BlockPos(3, 1, 3);
 		helper.setBlock(baseRel, Blocks.LODESTONE);
 		BlockPos baseAbs = helper.absolutePos(baseRel);
-		SpoolGolem golem = helper.spawn(SpoolGolems.SPOOL_GOLEM, baseRel.above());
+		TetherGolem golem = helper.spawn(TetherGolems.TETHER_GOLEM, baseRel.above());
 		golem.setBasePos(baseAbs);
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setPos(baseAbs.getX() + 2.5, baseAbs.getY() + 1.0, baseAbs.getZ() + 0.5);
@@ -61,17 +60,15 @@ public class SpoolGolemGameTest {
 	public void pathTidiesCornersAndPrunesBacktracking(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos baseAbs = helper.absolutePos(new BlockPos(2, 2, 2));
-		SpoolPath path = new SpoolPath();
+		TetherPath path = new TetherPath();
 		path.anchor(baseAbs);
-		Vec3 p0 = SpoolPath.anchorPoint(baseAbs);
+		Vec3 p0 = TetherPath.anchorPoint(baseAbs);
 
-		// Move out in a zig-zag across open air: corner straightening should pull it taut.
 		path.record(level, p0.add(2.0, 0.0, 1.8));
 		path.record(level, p0.add(4.0, 0.0, 0.2));
 		path.record(level, p0.add(6.0, 0.0, 1.5));
 		helper.assertTrue(path.size() <= 3, "open zig-zag should pull taut, got " + path.size() + " nodes");
 
-		// Walk around a solid pillar so there is no line-of-sight shortcut back to base, then backtrack.
 		for (int y = 1; y <= 4; y++) {
 			helper.setBlock(new BlockPos(5, y, 3), Blocks.STONE);
 			helper.setBlock(new BlockPos(5, y, 4), Blocks.STONE);
@@ -86,7 +83,6 @@ public class SpoolGolemGameTest {
 		int beforeBacktrack = path.size();
 		helper.assertTrue(beforeBacktrack >= 3, "expected a multi-node path around the wall, got " + beforeBacktrack);
 
-		// Backtrack near the corner: the dead-end loop should be pruned cleanly.
 		path.record(level, corner.add(0.5, 0.0, 0.5));
 		helper.assertTrue(path.size() < beforeBacktrack, "backtracking should prune the dead-end loop: " + path.size() + " vs " + beforeBacktrack);
 		helper.succeed();
@@ -96,23 +92,23 @@ public class SpoolGolemGameTest {
 	public void savesAndRestoresBaseModeAndPath(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos baseAbs = helper.absolutePos(new BlockPos(2, 1, 2));
-		SpoolGolem original = helper.spawn(SpoolGolems.SPOOL_GOLEM, new BlockPos(2, 2, 2));
+		TetherGolem original = helper.spawn(TetherGolems.TETHER_GOLEM, new BlockPos(2, 2, 2));
 		original.setBasePos(baseAbs);
 		original.setFollowing(true);
-		Vec3 p0 = SpoolPath.anchorPoint(baseAbs);
-		original.spoolPath().record(level, p0.add(0.0, 0.0, 4.0));
-		original.spoolPath().record(level, p0.add(0.0, 0.0, 8.0));
-		int savedNodes = original.spoolPath().size();
+		Vec3 p0 = TetherPath.anchorPoint(baseAbs);
+		original.tetherPath().record(level, p0.add(0.0, 0.0, 4.0));
+		original.tetherPath().record(level, p0.add(0.0, 0.0, 8.0));
+		int savedNodes = original.tetherPath().size();
 
 		TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
 		original.saveWithoutId(out);
-		SpoolGolem restored = helper.spawn(SpoolGolems.SPOOL_GOLEM, new BlockPos(4, 2, 4));
+		TetherGolem restored = helper.spawn(TetherGolems.TETHER_GOLEM, new BlockPos(4, 2, 4));
 		restored.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
 
 		helper.assertTrue(baseAbs.equals(restored.basePos()), "restored basePos mismatch");
 		helper.assertTrue(restored.isFollowing(), "restored following flag mismatch");
-		helper.assertTrue(restored.spoolPath().size() == savedNodes,
-				"restored path size " + restored.spoolPath().size() + " != " + savedNodes);
+		helper.assertTrue(restored.tetherPath().size() == savedNodes,
+				"restored path size " + restored.tetherPath().size() + " != " + savedNodes);
 		helper.succeed();
 	}
 
@@ -123,13 +119,12 @@ public class SpoolGolemGameTest {
 		helper.setBlock(baseRel, Blocks.LODESTONE);
 		BlockPos baseAbs = helper.absolutePos(baseRel);
 
-		SpoolGolem golem = helper.spawn(SpoolGolems.SPOOL_GOLEM, new BlockPos(4, 2, 4));
+		TetherGolem golem = helper.spawn(TetherGolems.TETHER_GOLEM, new BlockPos(4, 2, 4));
 		golem.setBasePos(baseAbs);
-		Vec3 p0 = SpoolPath.anchorPoint(baseAbs);
-		golem.spoolPath().record(level, p0.add(2.0, 0.0, 2.0));
-		golem.spoolPath().record(level, p0.add(4.0, 0.0, 4.0));
+		Vec3 p0 = TetherPath.anchorPoint(baseAbs);
+		golem.tetherPath().record(level, p0.add(2.0, 0.0, 2.0));
+		golem.tetherPath().record(level, p0.add(4.0, 0.0, 4.0));
 
-		// Attach a live pig to the Spool Golem with a lead: after the pause, the golem reels back to base towing it.
 		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(4, 1, 4));
 		pig.setLeashedTo(golem, true);
 
@@ -152,18 +147,17 @@ public class SpoolGolemGameTest {
 		helper.setBlock(bRel, Blocks.LODESTONE);
 		BlockPos aAbs = helper.absolutePos(aRel);
 		BlockPos bAbs = helper.absolutePos(bRel);
-		Vec3 aPt = SpoolPath.anchorPoint(aAbs);
-		Vec3 bPt = SpoolPath.anchorPoint(bAbs);
+		Vec3 aPt = TetherPath.anchorPoint(aAbs);
+		Vec3 bPt = TetherPath.anchorPoint(bAbs);
 
-		SpoolGolem golem = helper.spawn(SpoolGolems.SPOOL_GOLEM, new BlockPos(4, 2, 4));
+		TetherGolem golem = helper.spawn(TetherGolems.TETHER_GOLEM, new BlockPos(4, 2, 4));
 		golem.setBasePos(aAbs);
-		golem.spoolPath().record(level, aPt.add(2.0, 0.0, 2.0));
-		golem.spoolPath().record(level, aPt.add(4.0, 0.0, 4.0));
+		golem.tetherPath().record(level, aPt.add(2.0, 0.0, 2.0));
+		golem.tetherPath().record(level, aPt.add(4.0, 0.0, 4.0));
 		helper.assertTrue(golem.addStation(bAbs), "should add second Lodestone station");
 		helper.assertTrue(golem.stations().size() == 2, "expected 2 stations");
 		helper.assertTrue(golem.stationIndex() == 1, "should be anchored at station B (index 1)");
 
-		// Leash a pig while parked at B: after the pause, golem should cycle to station A (index 0).
 		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(4, 1, 4));
 		pig.setLeashedTo(golem, true);
 

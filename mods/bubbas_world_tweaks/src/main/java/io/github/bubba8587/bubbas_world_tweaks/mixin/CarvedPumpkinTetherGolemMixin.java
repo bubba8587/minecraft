@@ -1,8 +1,8 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.mixin;
 
-import io.github.bubba8587.bubbas_world_tweaks.golem.spool.SpoolGolem;
-import io.github.bubba8587.bubbas_world_tweaks.golem.spool.SpoolGolems;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolem;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolems;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,23 +23,23 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Spool Golem pattern: consumes the pumpkin and leaves the Lodestone intact as its base station. */
+/** Tether Golem pattern: consumes the pumpkin and leaves the Lodestone intact as its base station. */
 @Mixin(CarvedPumpkinBlock.class)
-abstract class CarvedPumpkinSpoolGolemMixin {
+abstract class CarvedPumpkinTetherGolemMixin {
 	@Inject(method = "canSpawnGolem", at = @At("RETURN"), cancellable = true)
-	private void bubbas_world_tweaks$canSpawnSpoolGolem(LevelReader level, BlockPos topPos, CallbackInfoReturnable<Boolean> cir) {
-		if (!cir.getReturnValueZ() && SpoolGolems.canBuild(level, topPos)) {
+	private void bubbas_world_tweaks$canSpawnTetherGolem(LevelReader level, BlockPos topPos, CallbackInfoReturnable<Boolean> cir) {
+		if (!cir.getReturnValueZ() && TetherGolems.canBuild(level, topPos)) {
 			cir.setReturnValue(true);
 		}
 	}
 
 	@Inject(method = "trySpawnGolem", at = @At("HEAD"), cancellable = true)
-	private void bubbas_world_tweaks$trySpawnSpoolGolem(Level level, BlockPos topPos, CallbackInfo ci) {
-		BlockPattern.BlockPatternMatch match = SpoolGolems.fullPattern().find(level, topPos);
+	private void bubbas_world_tweaks$trySpawnTetherGolem(Level level, BlockPos topPos, CallbackInfo ci) {
+		BlockPattern.BlockPatternMatch match = TetherGolems.fullPattern().find(level, topPos);
 		if (match == null) {
 			return;
 		}
-		SpoolGolem golem = SpoolGolems.SPOOL_GOLEM.create(level, EntitySpawnReason.TRIGGERED);
+		TetherGolem golem = TetherGolems.TETHER_GOLEM.create(level, EntitySpawnReason.TRIGGERED);
 		if (golem != null) {
 			BlockPos pumpkinPos = match.getBlock(0, 0, 0).getPos();
 			BlockPos lodestonePos = match.getBlock(0, 1, 0).getPos();

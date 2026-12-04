@@ -1,5 +1,5 @@
 // dte:C8
-package io.github.bubba8587.bubbas_world_tweaks.golem.spool;
+package io.github.bubba8587.bubbas_world_tweaks.golem.tether;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,8 +16,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
-/** Tidy breadcrumb path from a Spool Golem's Lodestone base station to its current spot. */
-public final class SpoolPath {
+/** Tidy breadcrumb path from a Tether Golem's Lodestone station to its current spot. */
+public final class TetherPath {
 	private static final int FIXED_SCALE = 16;
 	private static final int STRAIGHTEN_WINDOW = 6;
 	private final List<Vec3> nodes = new ArrayList<>();
@@ -38,12 +38,12 @@ public final class SpoolPath {
 		this.nodes.clear();
 	}
 
-	/** Current farthest node on the line (used when reeling back to the Lodestone). */
+	/** Current farthest node on the line (used when reeling/shuttling). */
 	public Vec3 lastNode() {
 		return this.nodes.getLast();
 	}
 
-	/** Pops the farthest node once the reeling golem passes it, keeping the Lodestone anchor at index 0. */
+	/** Pops the farthest node once the golem passes it, keeping the Lodestone anchor at index 0. */
 	public void popLast() {
 		if (this.nodes.size() > 1) {
 			this.nodes.removeLast();
@@ -58,15 +58,15 @@ public final class SpoolPath {
 	}
 
 	/** Returns an independent copy of this path. */
-	public SpoolPath copy() {
-		SpoolPath copy = new SpoolPath();
+	public TetherPath copy() {
+		TetherPath copy = new TetherPath();
 		copy.nodes.addAll(this.nodes);
 		return copy;
 	}
 
 	/** Returns a copy with nodes in reverse order. */
-	public SpoolPath reversed() {
-		SpoolPath rev = new SpoolPath();
+	public TetherPath reversed() {
+		TetherPath rev = new TetherPath();
 		for (int i = this.nodes.size() - 1; i >= 0; i--) {
 			rev.nodes.add(this.nodes.get(i));
 		}
@@ -74,7 +74,7 @@ public final class SpoolPath {
 	}
 
 	/** Appends all nodes of {@code other}, skipping a duplicate join point. */
-	public void append(SpoolPath other) {
+	public void append(TetherPath other) {
 		for (Vec3 node : other.nodes) {
 			this.addNode(node);
 		}
@@ -96,7 +96,7 @@ public final class SpoolPath {
 			this.nodes.add(pos);
 			return;
 		}
-		double pruneSqr = WorldTweaksTuning.SPOOL_PRUNE_RADIUS * WorldTweaksTuning.SPOOL_PRUNE_RADIUS;
+		double pruneSqr = WorldTweaksTuning.TETHER_PRUNE_RADIUS * WorldTweaksTuning.TETHER_PRUNE_RADIUS;
 		for (int i = 0; i < this.nodes.size() - 1; i++) {
 			Vec3 earlier = this.nodes.get(i);
 			if (pos.distanceToSqr(earlier) <= pruneSqr && hasLineOfSight(level, pos, earlier)) {
@@ -104,9 +104,9 @@ public final class SpoolPath {
 				return;
 			}
 		}
-		double spacingSqr = WorldTweaksTuning.SPOOL_NODE_SPACING * WorldTweaksTuning.SPOOL_NODE_SPACING;
+		double spacingSqr = WorldTweaksTuning.TETHER_NODE_SPACING * WorldTweaksTuning.TETHER_NODE_SPACING;
 		if (pos.distanceToSqr(this.nodes.getLast()) >= spacingSqr) {
-			if (this.nodes.size() >= WorldTweaksTuning.SPOOL_MAX_NODES) {
+			if (this.nodes.size() >= WorldTweaksTuning.TETHER_MAX_NODES) {
 				return;
 			}
 			this.nodes.add(pos);
@@ -116,7 +116,7 @@ public final class SpoolPath {
 
 	/** Pulls the recent tail of the line taut across open rooms. */
 	private void straightenTail(Level level) {
-		double maxSegSqr = WorldTweaksTuning.SPOOL_MAX_SEGMENT * WorldTweaksTuning.SPOOL_MAX_SEGMENT;
+		double maxSegSqr = WorldTweaksTuning.TETHER_MAX_SEGMENT * WorldTweaksTuning.TETHER_MAX_SEGMENT;
 		boolean changed = true;
 		while (changed && this.nodes.size() >= 3) {
 			changed = false;
@@ -161,7 +161,7 @@ public final class SpoolPath {
 		if (chain.size() < 2) {
 			return;
 		}
-		double rangeSqr = WorldTweaksTuning.SPOOL_PARTICLE_RANGE * WorldTweaksTuning.SPOOL_PARTICLE_RANGE;
+		double rangeSqr = WorldTweaksTuning.TETHER_PARTICLE_RANGE * WorldTweaksTuning.TETHER_PARTICLE_RANGE;
 		List<ServerPlayer> players = level.players();
 		double totalLen = 0.0;
 		double[] segLengths = new double[chain.size() - 1];
@@ -172,9 +172,8 @@ public final class SpoolPath {
 		if (totalLen < 0.25) {
 			return;
 		}
-		int phase = (int) ((gameTime / WorldTweaksTuning.SPOOL_PARTICLE_INTERVAL) % 3);
-		double spacing = sonarPulse ? WorldTweaksTuning.SPOOL_PARTICLE_SPACING * 0.6 : WorldTweaksTuning.SPOOL_PARTICLE_SPACING;
-		// Travelling pulse moving from the golem back toward the Lodestone (node 0).
+		int phase = (int) ((gameTime / WorldTweaksTuning.TETHER_PARTICLE_INTERVAL) % 3);
+		double spacing = sonarPulse ? WorldTweaksTuning.TETHER_PARTICLE_SPACING * 0.6 : WorldTweaksTuning.TETHER_PARTICLE_SPACING;
 		double pulsePeriod = Math.max(12.0, Math.min(totalLen, 36.0));
 		double pulseFromGolem = ((gameTime * 0.45) % pulsePeriod);
 		double distFromGolem = 0.0;
@@ -196,7 +195,6 @@ public final class SpoolPath {
 					Vec3 pt = end.lerp(start, t);
 					level.sendParticles(ParticleTypes.END_ROD, pt.x, pt.y, pt.z, 1, 0.02, 0.02, 0.02, 0.0);
 				}
-				// Emit homeward pulse beads every pulsePeriod blocks along the line.
 				double firstBead = pulseFromGolem - (distFromGolem % pulsePeriod);
 				if (firstBead < 0.0) {
 					firstBead += pulsePeriod;
@@ -239,7 +237,7 @@ public final class SpoolPath {
 
 	public void decode(int[] data) {
 		this.nodes.clear();
-		int count = Math.min(data.length / 3, WorldTweaksTuning.SPOOL_MAX_NODES);
+		int count = Math.min(data.length / 3, WorldTweaksTuning.TETHER_MAX_NODES);
 		for (int i = 0; i < count; i++) {
 			this.nodes.add(new Vec3(data[i * 3] / (double) FIXED_SCALE, data[i * 3 + 1] / (double) FIXED_SCALE, data[i * 3 + 2] / (double) FIXED_SCALE));
 		}

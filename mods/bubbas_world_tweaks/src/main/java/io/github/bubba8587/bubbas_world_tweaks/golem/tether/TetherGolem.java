@@ -1,5 +1,5 @@
 // dte:C8
-package io.github.bubba8587.bubbas_world_tweaks.golem.spool;
+package io.github.bubba8587.bubbas_world_tweaks.golem.tether;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -39,20 +39,20 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Spool Golem (cave diver): trails a tidy return line and cycles between remembered Lodestone stations when leashed. */
-public class SpoolGolem extends AbstractGolem {
-	private static final EntityDataAccessor<Boolean> DATA_FOLLOWING = SynchedEntityData.defineId(SpoolGolem.class, EntityDataSerializers.BOOLEAN);
-	private static final EntityDataAccessor<Boolean> DATA_REELING = SynchedEntityData.defineId(SpoolGolem.class, EntityDataSerializers.BOOLEAN);
+/** Tether Golem (cave diver): trails a tidy return line and cycles between remembered Lodestone stations when leashed. */
+public class TetherGolem extends AbstractGolem {
+	private static final EntityDataAccessor<Boolean> DATA_FOLLOWING = SynchedEntityData.defineId(TetherGolem.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Boolean> DATA_REELING = SynchedEntityData.defineId(TetherGolem.class, EntityDataSerializers.BOOLEAN);
 	private static final float GLOW_STEP = 0.12F;
 
 	/** Remembered Lodestone stations in order of addition; legs[i] connects stations[i] -> stations[i+1]. */
 	private final List<BlockPos> stations = new ArrayList<>();
-	private final List<SpoolPath> legs = new ArrayList<>();
-	private @Nullable SpoolPath closingLeg;
+	private final List<TetherPath> legs = new ArrayList<>();
+	private @Nullable TetherPath closingLeg;
 	private int stationIndex;
 
 	/** Live breadcrumb path from stations[stationIndex] while following, or active transit path while reeling. */
-	private final SpoolPath path = new SpoolPath();
+	private final TetherPath path = new TetherPath();
 	private int transitTargetIndex = -1;
 
 	private @Nullable UUID ownerUuid;
@@ -67,7 +67,7 @@ public class SpoolGolem extends AbstractGolem {
 	private float glow;
 	private float glowO;
 
-	public SpoolGolem(EntityType<? extends SpoolGolem> type, Level level) {
+	public TetherGolem(EntityType<? extends TetherGolem> type, Level level) {
 		super(type, level);
 		this.setNoGravity(true);
 		this.noPhysics = false;
@@ -153,26 +153,22 @@ public class SpoolGolem extends AbstractGolem {
 		}
 		int existing = this.stations.indexOf(imm);
 		if (existing == 0 && this.stations.size() >= 3 && this.stationIndex == this.stations.size() - 1) {
-			SpoolPath leg = this.path.copy();
-			leg.addNode(SpoolPath.anchorPoint(imm));
+			TetherPath leg = this.path.copy();
+			leg.addNode(TetherPath.anchorPoint(imm));
 			this.closingLeg = leg;
 			this.stationIndex = 0;
 			this.path.anchor(imm);
 			this.cancelReel();
 			return true;
 		}
-		if (existing >= 0) {
+		if (existing >= 0 || this.stations.size() >= WorldTweaksTuning.TETHER_MAX_STATIONS) {
 			return false;
 		}
-		if (this.stations.size() >= WorldTweaksTuning.SPOOL_MAX_STATIONS) {
-			return false;
-		}
-		// Record the leg from the current last station to the newly added one.
-		SpoolPath leg = this.path.copy();
+		TetherPath leg = this.path.copy();
 		if (leg.isEmpty()) {
 			leg.anchor(this.stations.getLast());
 		}
-		leg.addNode(SpoolPath.anchorPoint(imm));
+		leg.addNode(TetherPath.anchorPoint(imm));
 		this.legs.add(leg);
 		this.closingLeg = null;
 		this.stations.add(imm);
@@ -182,8 +178,12 @@ public class SpoolGolem extends AbstractGolem {
 		return true;
 	}
 
-	public SpoolPath spoolPath() {
+	public TetherPath tetherPath() {
 		return this.path;
+	}
+
+	public List<TetherPath> legs() {
+		return Collections.unmodifiableList(this.legs);
 	}
 
 	public float glow(float partialTicks) {
@@ -242,9 +242,9 @@ public class SpoolGolem extends AbstractGolem {
 		}
 		ServerLevel server = (ServerLevel) this.level();
 		if (player.isShiftKeyDown()) {
-			BlockPos nearby = findNearestLodestone(server, this.blockPosition(), WorldTweaksTuning.SPOOL_REBIND_RADIUS);
+			BlockPos nearby = findNearestLodestone(server, this.blockPosition(), WorldTweaksTuning.TETHER_REBIND_RADIUS);
 			if (nearby != null && this.addStation(nearby)) {
-				float pitch = 1.0F + Math.min(0.5F, (this.stations.size() - 1) * 0.12F);
+				float pitch = 1.0F + Math.min(0.5F, (this.stations.size() - 1) * 0.15F);
 				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, pitch);
 				server.sendParticles(ParticleTypes.END_ROD, nearby.getX() + 0.5, nearby.getY() + 1.2, nearby.getZ() + 0.5, 12, 0.25, 0.25, 0.25, 0.03);
 			} else if (!this.path.isEmpty()) {
@@ -263,7 +263,7 @@ public class SpoolGolem extends AbstractGolem {
 		this.setFollowing(next);
 		this.ownerUuid = next ? player.getUUID() : this.ownerUuid;
 		if (next && this.stations.isEmpty()) {
-			BlockPos nearby = findNearestLodestone(server, this.blockPosition(), WorldTweaksTuning.SPOOL_REBIND_RADIUS);
+			BlockPos nearby = findNearestLodestone(server, this.blockPosition(), WorldTweaksTuning.TETHER_REBIND_RADIUS);
 			if (nearby != null) {
 				this.setBasePos(nearby);
 			}
@@ -304,18 +304,16 @@ public class SpoolGolem extends AbstractGolem {
 			}
 		} else if (!this.reelSuppressed && !this.stations.isEmpty() && !this.isReeling() && this.reelPauseTicks <= 0) {
 			if (!atCurrentStation()) {
-				// Away from our current Lodestone: reel back to it.
 				this.setFollowing(false);
 				this.transitTargetIndex = this.stationIndex;
-				this.reelPauseTicks = WorldTweaksTuning.SPOOL_REEL_PAUSE_TICKS;
+				this.reelPauseTicks = WorldTweaksTuning.TETHER_REEL_PAUSE_TICKS;
 				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 1.35F);
 			} else if (this.stations.size() >= 2) {
-				// Parked at a station in a multi-station cycle: advance to the next Lodestone in memory!
 				int nextIndex = (this.stationIndex + 1) % this.stations.size();
 				this.setFollowing(false);
 				loadTransitPath(this.stationIndex, nextIndex);
 				this.transitTargetIndex = nextIndex;
-				this.reelPauseTicks = WorldTweaksTuning.SPOOL_REEL_PAUSE_TICKS;
+				this.reelPauseTicks = WorldTweaksTuning.TETHER_REEL_PAUSE_TICKS;
 				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 1.35F);
 			}
 		}
@@ -358,7 +356,7 @@ public class SpoolGolem extends AbstractGolem {
 			if (this.isFollowing() && !this.isReeling()) {
 				this.path.record(server, this.centerPos());
 			}
-			if (server.getGameTime() % WorldTweaksTuning.SPOOL_PARTICLE_INTERVAL == 0) {
+			if (server.getGameTime() % WorldTweaksTuning.TETHER_PARTICLE_INTERVAL == 0) {
 				this.path.emitParticles(server, this.centerPos(), server.getGameTime(), false);
 				if (!this.isReeling() && !this.isFollowing() && !this.legs.isEmpty()) {
 					int legIdx = Math.min(this.stationIndex, this.legs.size() - 1);
@@ -390,24 +388,22 @@ public class SpoolGolem extends AbstractGolem {
 
 	/** Builds {@link #path} with destination {@code to} at index 0 and {@code from} at the end for {@link #tickReel}. */
 	private void loadTransitPath(int from, int to) {
-		SpoolPath route = new SpoolPath();
+		TetherPath route = new TetherPath();
 		int n = this.stations.size();
 		if (to == from + 1 && from < this.legs.size()) {
-			// legs[from] goes from -> to; reverse so index 0 is destination (to).
 			route = this.legs.get(from).reversed();
 		} else if (from == n - 1 && to == 0) {
 			if (this.closingLeg != null) {
 				route = this.closingLeg.reversed();
 			} else if (!this.legs.isEmpty()) {
-				// Follow legs[0]..legs[n-2] forward (A -> ... -> last), so index 0 is A and end is last!
-				for (SpoolPath leg : this.legs) {
+				for (TetherPath leg : this.legs) {
 					route.append(leg);
 				}
 			}
 		}
 		if (route.isEmpty()) {
 			route.anchor(this.stations.get(to));
-			route.addNode(SpoolPath.anchorPoint(this.stations.get(from)));
+			route.addNode(TetherPath.anchorPoint(this.stations.get(from)));
 		}
 		this.path.clear();
 		this.path.append(route);
@@ -417,7 +413,7 @@ public class SpoolGolem extends AbstractGolem {
 		if (this.stations.isEmpty()) {
 			return false;
 		}
-		return this.path.size() <= 1 && this.centerPos().distanceToSqr(SpoolPath.anchorPoint(this.stations.get(this.stationIndex))) <= 2.25;
+		return this.path.size() <= 1 && this.centerPos().distanceToSqr(TetherPath.anchorPoint(this.stations.get(this.stationIndex))) <= 2.25;
 	}
 
 	/** Collects the golem's own leash holder (unless a fence knot) and any entities leashed to the golem. */
@@ -484,7 +480,7 @@ public class SpoolGolem extends AbstractGolem {
 					e.resetFallDistance();
 				}
 			}
-			if (dist > 7.0) {
+			if (dist > 8.5) {
 				waitingForCargo = true;
 			}
 		}
@@ -496,7 +492,7 @@ public class SpoolGolem extends AbstractGolem {
 		Vec3 step = target.subtract(here);
 		double dist = step.length();
 		if (dist > 1e-3) {
-			Vec3 desired = step.scale(Math.min(WorldTweaksTuning.SPOOL_REEL_SPEED, dist) / dist);
+			Vec3 desired = step.scale(Math.min(WorldTweaksTuning.TETHER_REEL_SPEED, dist) / dist);
 			Vec3 cur = this.getDeltaMovement();
 			this.setDeltaMovement(cur.add(desired.subtract(cur).scale(0.35)));
 		}
@@ -512,7 +508,7 @@ public class SpoolGolem extends AbstractGolem {
 			this.setDeltaMovement(this.getDeltaMovement().scale(0.8));
 			return;
 		}
-		double maxRangeSqr = WorldTweaksTuning.SPOOL_MAX_FOLLOW_RANGE * WorldTweaksTuning.SPOOL_MAX_FOLLOW_RANGE;
+		double maxRangeSqr = WorldTweaksTuning.TETHER_MAX_FOLLOW_RANGE * WorldTweaksTuning.TETHER_MAX_FOLLOW_RANGE;
 		if (this.distanceToSqr(owner) > maxRangeSqr) {
 			this.setDeltaMovement(this.getDeltaMovement().scale(0.8));
 			return;
@@ -529,7 +525,7 @@ public class SpoolGolem extends AbstractGolem {
 		} else {
 			this.flightSteps--;
 		}
-		double speed = dist > WorldTweaksTuning.SPOOL_CATCHUP_DISTANCE ? WorldTweaksTuning.SPOOL_CATCHUP_SPEED : WorldTweaksTuning.SPOOL_GLIDE_SPEED;
+		double speed = dist > WorldTweaksTuning.TETHER_CATCHUP_DISTANCE ? WorldTweaksTuning.TETHER_CATCHUP_SPEED : WorldTweaksTuning.TETHER_GLIDE_SPEED;
 		Vec3 cur = this.getDeltaMovement();
 		Vec3 desired = new Vec3(this.targetDeltaX, this.targetDeltaY, this.targetDeltaZ).scale(speed);
 		this.setDeltaMovement(cur.add(desired.subtract(cur).scale(0.25)));
@@ -542,7 +538,7 @@ public class SpoolGolem extends AbstractGolem {
 	private Vec3 followGoal(Player owner) {
 		Vec3 look = owner.getLookAngle();
 		Vec3 flat = new Vec3(look.x, 0.0, look.z);
-		Vec3 behind = flat.lengthSqr() > 1e-4 ? flat.normalize().scale(-WorldTweaksTuning.SPOOL_FOLLOW_DISTANCE) : Vec3.ZERO;
+		Vec3 behind = flat.lengthSqr() > 1e-4 ? flat.normalize().scale(-WorldTweaksTuning.TETHER_FOLLOW_DISTANCE) : Vec3.ZERO;
 		return new Vec3(owner.getX() + behind.x, owner.getEyeY() + 0.45, owner.getZ() + behind.z);
 	}
 
@@ -631,13 +627,13 @@ public class SpoolGolem extends AbstractGolem {
 
 	private int[] encodeLegs() {
 		int total = 1;
-		for (SpoolPath leg : this.legs) {
+		for (TetherPath leg : this.legs) {
 			total += 1 + leg.size() * 3;
 		}
 		int[] out = new int[total];
 		out[0] = this.legs.size();
 		int idx = 1;
-		for (SpoolPath leg : this.legs) {
+		for (TetherPath leg : this.legs) {
 			int[] enc = leg.encode();
 			out[idx++] = enc.length;
 			System.arraycopy(enc, 0, out, idx, enc.length);
@@ -651,7 +647,7 @@ public class SpoolGolem extends AbstractGolem {
 		if (data.length < 1) {
 			return;
 		}
-		int count = Math.min(data[0], WorldTweaksTuning.SPOOL_MAX_STATIONS);
+		int count = Math.min(data[0], WorldTweaksTuning.TETHER_MAX_STATIONS);
 		int idx = 1;
 		for (int i = 0; i < count && idx < data.length; i++) {
 			int len = data[idx++];
@@ -661,7 +657,7 @@ public class SpoolGolem extends AbstractGolem {
 			int[] slice = new int[len];
 			System.arraycopy(data, idx, slice, 0, len);
 			idx += len;
-			SpoolPath leg = new SpoolPath();
+			TetherPath leg = new TetherPath();
 			leg.decode(slice);
 			this.legs.add(leg);
 		}
@@ -696,7 +692,7 @@ public class SpoolGolem extends AbstractGolem {
 		this.stations.clear();
 		input.read("stations", BlockPos.CODEC.listOf()).ifPresent(list -> {
 			for (BlockPos p : list) {
-				if (this.stations.size() < WorldTweaksTuning.SPOOL_MAX_STATIONS) {
+				if (this.stations.size() < WorldTweaksTuning.TETHER_MAX_STATIONS) {
 					this.stations.add(p.immutable());
 				}
 			}
@@ -709,7 +705,7 @@ public class SpoolGolem extends AbstractGolem {
 		input.getIntArray("legs").ifPresent(this::decodeLegs);
 		this.closingLeg = null;
 		input.getIntArray("closing_leg").ifPresent(arr -> {
-			SpoolPath c = new SpoolPath();
+			TetherPath c = new TetherPath();
 			c.decode(arr);
 			if (!c.isEmpty()) {
 				this.closingLeg = c;
