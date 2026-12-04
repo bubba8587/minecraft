@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_world_tweaks:amethyst_record",
+  "criteria": {
+    "amethyst_tuned": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "amethyst_tuned"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:note_block"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.amethyst_tune.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.amethyst_tune.description"
+    }
+  },
+  "requirements": [
+    [
+      "amethyst_tuned"
+    ]
+  ]
+}

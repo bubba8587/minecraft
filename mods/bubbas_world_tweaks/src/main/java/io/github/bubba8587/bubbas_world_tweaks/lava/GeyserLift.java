@@ -3,6 +3,7 @@ package io.github.bubba8587.bubbas_world_tweaks.lava;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -17,6 +18,9 @@ public final class GeyserLift {
 	}
 
 	public static void apply(Player player) {
+		if (player instanceof ServerPlayer sp && (player.onGround() || player.isInLiquid())) {
+			GeyserRides.land(sp);
+		}
 		if (player.isSpectator() || player.getAbilities().flying || player.isPassenger()) {
 			return;
 		}
@@ -43,6 +47,9 @@ public final class GeyserLift {
 			vz *= scale;
 		}
 		player.setDeltaMovement(vx, vy, vz);
+		if (player instanceof ServerPlayer sp) {
+			GeyserRides.lifted(sp);
+		}
 	}
 
 	/** An erupting potent sulfur block with a clear path below the player's feet, within SULFUR_SEARCH_DEPTH. */

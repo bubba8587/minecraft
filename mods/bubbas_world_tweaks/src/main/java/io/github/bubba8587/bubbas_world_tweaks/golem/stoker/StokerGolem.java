@@ -472,6 +472,8 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 							this.lastInput = held.getItem();
 						}
 						this.loads++;
+						io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.awardNear(level, this.position(),
+								io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning.ADVANCEMENT_WITNESS_RADIUS, "stoker_loaded");
 						this.kindle(level);
 						this.settleAt(task.pos());
 						level.playSound(null, task.pos(), SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 1.0F);

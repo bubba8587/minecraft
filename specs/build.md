@@ -27,6 +27,8 @@ The author name is "bubba8587" on Modrinth and in every mod, and Java packages l
 
 Every recipe-book recipe (crafting, cooking, smithing, stonecutting) in our mods and datapacks gets a vanilla-style unlock advancement, `data/<ns>/advancement/recipes/<category>/<recipe>.json`: the recipe shows in the book once the player holds any of its ingredients (sticks ignored). `python3 tools/recipe-unlocks.py` writes them; rerun after adding or changing a recipe, `--check` lists missing or stale ones and fails CI. Don't hand-edit the generated files.
 
+Every mod's advancements (`specs/advancements.md`) come from one source file, `mods/<mod>/advancements.json` (id, title, description, icon, parent, frame, XP, hidden, criteria or a custom `event`, `requires_mods`; format in the tool's docstring). `python3 tools/advancements.py [mod]` writes `data/<ns>/advancement/<id>.json` and the lang lines; `--check` fails CI on stale ones. Custom moments use one trigger per mod, `<modid>:event` with a string `event` key (`advancement/EventTrigger.java`: `award(player, event)`, `awardNear(level, pos, radius, event)` for world events players watch). Each mod's `AdvancementGameTest` checks every file loads (skipping ones whose `requires_mods` aren't loaded) and that an event awards.
+
 ## Shared code
 
 Code every mod uses lives once, in `gradle/`, and the shared build script puts it into each mod:

@@ -106,6 +106,7 @@ public final class Parasitic {
 			return false; // no health taken (just hit, invulnerable): no repair, try again next second
 		}
 		host.stack().setDamageValue(Math.max(0, damaged - Math.round(repair)));
+		io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(player, player.isDeadOrDying() ? "parasitic_death" : "parasitic_mend");
 		return true;
 	}
 }

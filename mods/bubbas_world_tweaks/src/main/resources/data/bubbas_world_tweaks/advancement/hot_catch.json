@@ -1,0 +1,29 @@
+{
+  "parent": "bubbas_world_tweaks:root",
+  "criteria": {
+    "lava_fish": {
+      "trigger": "minecraft:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "items": "#bubbas_world_tweaks:lava_fishes"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_world_tweaks:magma_cod"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.hot_catch.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.hot_catch.description"
+    }
+  },
+  "requirements": [
+    [
+      "lava_fish"
+    ]
+  ]
+}

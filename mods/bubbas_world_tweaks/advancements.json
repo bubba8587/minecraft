@@ -1,0 +1,264 @@
+{
+	"namespace": "bubbas_world_tweaks",
+	"advancements": [
+		{
+			"id": "root",
+			"title": "World Tweaks",
+			"description": "Lava that erupts, golems that work, fortresses under the sea",
+			"icon": "magma_block",
+			"background": "minecraft:block/basalt_side",
+			"criteria": {
+				"tick": {
+					"trigger": "minecraft:tick"
+				}
+			}
+		},
+		{
+			"id": "hot_air",
+			"title": "Hot Air",
+			"description": "Get lifted by an erupting lava geyser",
+			"icon": "lava_bucket",
+			"parent": "root",
+			"event": "geyser_lift"
+		},
+		{
+			"id": "thermals",
+			"title": "Riding the Thermals",
+			"description": "Ride a geyser's updraft from the lava past the top of its column",
+			"icon": "feather",
+			"parent": "hot_air",
+			"frame": "goal",
+			"event": "geyser_climb"
+		},
+		{
+			"id": "bamboo_balloon",
+			"title": "Bamboo Balloon",
+			"description": "Ride a geyser while wearing a Glider",
+			"icon": "bubbas_extra_recipes:glider",
+			"parent": "hot_air",
+			"event": "geyser_glider_lift",
+			"requires_mods": [
+				"bubbas_extra_recipes"
+			]
+		},
+		{
+			"id": "floor_plan",
+			"title": "Floor Plan",
+			"description": "Make deepslate, end stone, netherrack, blackstone or crying obsidian with a lava generator",
+			"icon": "cobbled_deepslate",
+			"parent": "root",
+			"event": "custom_stone_generated"
+		},
+		{
+			"id": "deepsea_fortress",
+			"title": "Sunken Stronghold",
+			"description": "Enter a Deep-Sea Fortress",
+			"icon": "prismarine_bricks",
+			"parent": "root",
+			"frame": "goal",
+			"criteria": {
+				"fortress": {
+					"trigger": "minecraft:location",
+					"conditions": {
+						"player": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:location": {
+									"structures": "bubbas_world_tweaks:deepsea_fortress"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "courtyard_conduit",
+			"title": "Heart of the Courtyard",
+			"description": "Feel a conduit's power inside a Deep-Sea Fortress",
+			"icon": "conduit",
+			"parent": "deepsea_fortress",
+			"frame": "goal",
+			"criteria": {
+				"conduit": {
+					"trigger": "minecraft:effects_changed",
+					"conditions": {
+						"effects": {
+							"minecraft:conduit_power": {}
+						},
+						"player": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:location": {
+									"structures": "bubbas_world_tweaks:deepsea_fortress"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "blood_price",
+			"title": "Blood Price",
+			"description": "Let a Parasitic item mend itself from your health",
+			"icon": "enchanted_book",
+			"parent": "root",
+			"event": "parasitic_mend"
+		},
+		{
+			"id": "bled_dry",
+			"title": "Bled Dry",
+			"description": "Die to your own Parasitic gear",
+			"icon": "skeleton_skull",
+			"parent": "blood_price",
+			"hidden": true,
+			"event": "parasitic_death"
+		},
+		{
+			"id": "amethyst_record",
+			"title": "Play It Again",
+			"description": "Record a note block tune onto an Amethyst Golem",
+			"icon": "amethyst_shard",
+			"parent": "root",
+			"event": "amethyst_recorded"
+		},
+		{
+			"id": "amethyst_tune",
+			"title": "In Harmony",
+			"description": "Tune an Amethyst Golem's song with an amethyst shard",
+			"icon": "note_block",
+			"parent": "amethyst_record",
+			"event": "amethyst_tuned"
+		},
+		{
+			"id": "stoker_load",
+			"title": "Keep the Home Fires Burning",
+			"description": "Watch a Stoker Golem load a furnace",
+			"icon": "chiseled_polished_blackstone",
+			"parent": "root",
+			"event": "stoker_loaded"
+		},
+		{
+			"id": "scuttler_deliver",
+			"title": "Underground Railroad",
+			"description": "Watch a Scuttler Golem deliver a barrel between two sculk pads",
+			"icon": "barrel",
+			"parent": "root",
+			"frame": "goal",
+			"event": "scuttler_delivered"
+		},
+		{
+			"id": "hot_catch",
+			"title": "Hot Catch",
+			"description": "Catch a lava fish",
+			"icon": "bubbas_world_tweaks:magma_cod",
+			"parent": "root",
+			"criteria": {
+				"lava_fish": {
+					"trigger": "minecraft:fishing_rod_hooked",
+					"conditions": {
+						"item": {
+							"items": "#bubbas_world_tweaks:lava_fishes"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "bonefish",
+			"title": "Bad to the Bone",
+			"description": "Catch a Bonefish from Soulfire Lava",
+			"icon": "bubbas_world_tweaks:bonefish",
+			"parent": "hot_catch",
+			"criteria": {
+				"bonefish": {
+					"trigger": "minecraft:fishing_rod_hooked",
+					"conditions": {
+						"item": {
+							"items": "bubbas_world_tweaks:bonefish"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "fish_fry",
+			"title": "Fish Fry",
+			"description": "Catch every kind of lava fish",
+			"icon": "bubbas_world_tweaks:ember_salmon",
+			"parent": "bonefish",
+			"frame": "goal",
+			"criteria": {
+				"magma_cod": {
+					"trigger": "minecraft:fishing_rod_hooked",
+					"conditions": {
+						"item": {
+							"items": "bubbas_world_tweaks:magma_cod"
+						}
+					}
+				},
+				"ember_salmon": {
+					"trigger": "minecraft:fishing_rod_hooked",
+					"conditions": {
+						"item": {
+							"items": "bubbas_world_tweaks:ember_salmon"
+						}
+					}
+				},
+				"blaze_puffer": {
+					"trigger": "minecraft:fishing_rod_hooked",
+					"conditions": {
+						"item": {
+							"items": "bubbas_world_tweaks:blaze_puffer"
+						}
+					}
+				},
+				"bonefish": {
+					"trigger": "minecraft:fishing_rod_hooked",
+					"conditions": {
+						"item": {
+							"items": "bubbas_world_tweaks:bonefish"
+						}
+					}
+				},
+				"soul_salmon": {
+					"trigger": "minecraft:fishing_rod_hooked",
+					"conditions": {
+						"item": {
+							"items": "bubbas_world_tweaks:soul_salmon"
+						}
+					}
+				},
+				"ghost_puffer": {
+					"trigger": "minecraft:fishing_rod_hooked",
+					"conditions": {
+						"item": {
+							"items": "bubbas_world_tweaks:ghost_puffer"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "ghosted",
+			"title": "Ghosted",
+			"description": "Eat a Ghost Puffer",
+			"icon": "bubbas_world_tweaks:ghost_puffer",
+			"parent": "hot_catch",
+			"hidden": true,
+			"criteria": {
+				"ghost_puffer": {
+					"trigger": "minecraft:consume_item",
+					"conditions": {
+						"item": {
+							"items": "bubbas_world_tweaks:ghost_puffer"
+						}
+					}
+				}
+			}
+		}
+	]
+}

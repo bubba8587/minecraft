@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_world_tweaks:root",
+  "criteria": {
+    "amethyst_recorded": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "amethyst_recorded"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:amethyst_shard"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.amethyst_record.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.amethyst_record.description"
+    }
+  },
+  "requirements": [
+    [
+      "amethyst_recorded"
+    ]
+  ]
+}

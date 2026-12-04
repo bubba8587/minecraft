@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_world_tweaks:root",
+  "criteria": {
+    "stoker_loaded": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "stoker_loaded"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:chiseled_polished_blackstone"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.stoker_load.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.stoker_load.description"
+    }
+  },
+  "requirements": [
+    [
+      "stoker_loaded"
+    ]
+  ]
+}

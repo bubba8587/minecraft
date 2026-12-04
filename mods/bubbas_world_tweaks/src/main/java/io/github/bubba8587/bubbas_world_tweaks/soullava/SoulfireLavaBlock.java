@@ -42,6 +42,9 @@ public class SoulfireLavaBlock extends LiquidBlock {
 				Block made = self.isSource() ? Blocks.CRYING_OBSIDIAN : Blocks.MAGMA_BLOCK;
 				level.setBlockAndUpdate(pos, made.defaultBlockState());
 				SoulfireLavaFluid.fizz(level, pos);
+				if (made == Blocks.CRYING_OBSIDIAN) {
+					io.github.bubba8587.bubbas_world_tweaks.generator.StoneGenerators.generated(level, pos);
+				}
 				return false;
 			}
 			if (level.getBlockState(beside).is(Blocks.BLUE_ICE)) {

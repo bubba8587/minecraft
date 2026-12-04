@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_world_tweaks:root",
+  "criteria": {
+    "scuttler_delivered": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "scuttler_delivered"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:barrel"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.scuttler_deliver.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.scuttler_deliver.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "scuttler_delivered"
+    ]
+  ]
+}

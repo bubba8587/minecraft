@@ -22,6 +22,12 @@ public class BubbasWorldTweaksCoreGameTest {
 		new LavaGameTest().lavaGeyserLiftsAndBoosts(helper);
 	}
 
+	/** Advancements: every one loads. */
+	@GameTest
+	public void everyAdvancementLoads(GameTestHelper helper) {
+		new AdvancementGameTest().everyAdvancementLoads(helper);
+	}
+
 	/** Stone generators: lava meeting water over bedrock makes cobbled deepslate. */
 	@GameTest
 	public void bedrockGeneratorMakesCobbledDeepslate(GameTestHelper helper) {

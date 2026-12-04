@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_world_tweaks:hot_air",
+  "criteria": {
+    "geyser_climb": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "geyser_climb"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.thermals.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.thermals.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "geyser_climb"
+    ]
+  ]
+}

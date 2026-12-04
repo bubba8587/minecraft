@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_world_tweaks:root",
+  "criteria": {
+    "parasitic_mend": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "parasitic_mend"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.blood_price.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.blood_price.description"
+    }
+  },
+  "requirements": [
+    [
+      "parasitic_mend"
+    ]
+  ]
+}

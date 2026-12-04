@@ -1,0 +1,35 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "bubbas_extra_recipes"
+      ]
+    }
+  ],
+  "parent": "bubbas_world_tweaks:hot_air",
+  "criteria": {
+    "geyser_glider_lift": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "geyser_glider_lift"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_extra_recipes:glider"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.bamboo_balloon.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.bamboo_balloon.description"
+    }
+  },
+  "requirements": [
+    [
+      "geyser_glider_lift"
+    ]
+  ]
+}

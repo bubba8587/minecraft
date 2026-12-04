@@ -1,0 +1,30 @@
+{
+  "parent": "bubbas_world_tweaks:hot_catch",
+  "criteria": {
+    "ghost_puffer": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "bubbas_world_tweaks:ghost_puffer"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_world_tweaks:ghost_puffer"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.ghosted.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.ghosted.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "ghost_puffer"
+    ]
+  ]
+}

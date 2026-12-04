@@ -68,6 +68,10 @@ public final class WorldTweaksTuning {
 	/** The column that lifts. */
 	public static final double GEYSER_HEIGHT = 14.0;
 	public static final double GEYSER_RADIUS = 0.8;
+	/** Riding the Thermals: climb this far in one ride, off the ground or out of liquid (past the column's top). */
+	public static final double GEYSER_CLIMB_ADVANCEMENT = 15.0;
+	/** Advancements for a world event (a generator, a golem's work) go to players this close. */
+	public static final double ADVANCEMENT_WITNESS_RADIUS = 16.0;
 
 	/** Lava geysers push up like vanilla's sulfur geysers. */
 	public static final double LIFT_PUSH = 0.2;

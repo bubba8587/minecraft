@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_world_tweaks:blood_price",
+  "criteria": {
+    "parasitic_death": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "parasitic_death"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:skeleton_skull"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.bled_dry.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.bled_dry.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "parasitic_death"
+    ]
+  ]
+}

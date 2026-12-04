@@ -113,7 +113,7 @@ The owner never runs builds or tests; agents keep this loop fast unprompted (CLA
 `.github/workflows/build.yml`, test-lite:
 
 - **Every push and pull request:**
-  - mods: `texcheck.py`, `vanilla-lint.py --check`, `recipe-unlocks.py --check`, `docs-check.py` (links, the docs index, comments are labels), then `./gradlew build` (core server game tests);
+  - mods: `texcheck.py`, `vanilla-lint.py --check`, `recipe-unlocks.py --check`, `advancements.py --check`, `docs-check.py` (links, the docs index, comments are labels), then `./gradlew build` (core server game tests);
   - packs: `pack.py check`, `packload.py`, `packtest.py` (under a minute together).
 - **Release tags (`<project>/v*`) and manual runs (workflow_dispatch):** the mods job adds `-PmilestoneTests` (every server game test), and the client game test job runs every mod's client tests and the test world tour, on Xvfb with software Vulkan.
 - Client game tests run one game client at a time (`--no-parallel`): clients started together crashed the JVM on GitHub runners (SIGBUS while loading native libraries).

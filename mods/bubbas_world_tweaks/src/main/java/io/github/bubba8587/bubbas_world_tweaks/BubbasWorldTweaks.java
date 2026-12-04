@@ -29,6 +29,7 @@ public class BubbasWorldTweaks implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.register();
 		ModParticles.initialize();
 		LavaGeysers.initialize();
 		SoulfireLava.initialize();
@@ -42,8 +43,12 @@ public class BubbasWorldTweaks implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			StokerCooking.clearCache();
 			ScuttlerStations.clearAll();
+			io.github.bubba8587.bubbas_world_tweaks.lava.GeyserRides.clearAll();
 		});
 		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> StokerCooking.clearCache());
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ScuttlerStations.clearPlayer(handler.player.getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			ScuttlerStations.clearPlayer(handler.player.getUUID());
+			io.github.bubba8587.bubbas_world_tweaks.lava.GeyserRides.clearPlayer(handler.player.getUUID());
+		});
 	}
 }

@@ -28,6 +28,9 @@ abstract class LavaFluidGeneratorMixin {
 			BlockState made = target.isSource() ? Blocks.CRYING_OBSIDIAN.defaultBlockState() : Blocks.MAGMA_BLOCK.defaultBlockState();
 			level.setBlock(pos, made, 3);
 			level.levelEvent(1501, pos, 0);
+			if (target.isSource()) {
+				io.github.bubba8587.bubbas_world_tweaks.generator.StoneGenerators.generated(level, pos);
+			}
 			ci.cancel();
 		}
 	}

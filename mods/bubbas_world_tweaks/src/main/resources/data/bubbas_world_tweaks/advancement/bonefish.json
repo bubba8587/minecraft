@@ -1,0 +1,29 @@
+{
+  "parent": "bubbas_world_tweaks:hot_catch",
+  "criteria": {
+    "bonefish": {
+      "trigger": "minecraft:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "items": "bubbas_world_tweaks:bonefish"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_world_tweaks:bonefish"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.bonefish.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.bonefish.description"
+    }
+  },
+  "requirements": [
+    [
+      "bonefish"
+    ]
+  ]
+}

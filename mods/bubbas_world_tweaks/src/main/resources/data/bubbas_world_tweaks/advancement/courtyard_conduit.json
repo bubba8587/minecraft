@@ -1,0 +1,39 @@
+{
+  "parent": "bubbas_world_tweaks:deepsea_fortress",
+  "criteria": {
+    "conduit": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "minecraft:conduit_power": {}
+        },
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "bubbas_world_tweaks:deepsea_fortress"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:conduit"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.courtyard_conduit.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.courtyard_conduit.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "conduit"
+    ]
+  ]
+}

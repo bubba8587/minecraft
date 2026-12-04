@@ -1,0 +1,85 @@
+{
+  "parent": "bubbas_world_tweaks:bonefish",
+  "criteria": {
+    "magma_cod": {
+      "trigger": "minecraft:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "items": "bubbas_world_tweaks:magma_cod"
+        }
+      }
+    },
+    "ember_salmon": {
+      "trigger": "minecraft:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "items": "bubbas_world_tweaks:ember_salmon"
+        }
+      }
+    },
+    "blaze_puffer": {
+      "trigger": "minecraft:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "items": "bubbas_world_tweaks:blaze_puffer"
+        }
+      }
+    },
+    "bonefish": {
+      "trigger": "minecraft:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "items": "bubbas_world_tweaks:bonefish"
+        }
+      }
+    },
+    "soul_salmon": {
+      "trigger": "minecraft:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "items": "bubbas_world_tweaks:soul_salmon"
+        }
+      }
+    },
+    "ghost_puffer": {
+      "trigger": "minecraft:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "items": "bubbas_world_tweaks:ghost_puffer"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_world_tweaks:ember_salmon"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.fish_fry.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.fish_fry.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "blaze_puffer"
+    ],
+    [
+      "bonefish"
+    ],
+    [
+      "ember_salmon"
+    ],
+    [
+      "ghost_puffer"
+    ],
+    [
+      "magma_cod"
+    ],
+    [
+      "soul_salmon"
+    ]
+  ]
+}

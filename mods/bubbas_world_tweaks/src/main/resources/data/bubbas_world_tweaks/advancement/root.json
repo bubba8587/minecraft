@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:magma_block"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.root.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.root.description"
+    },
+    "background": "minecraft:block/basalt_side",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ]
+}

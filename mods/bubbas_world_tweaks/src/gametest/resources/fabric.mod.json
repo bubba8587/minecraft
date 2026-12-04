@@ -20,7 +20,8 @@
 			"io.github.bubba8587.bubbas_world_tweaks.test.LavaFishingGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.AmethystGolemGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.ScuttlerGolemGameTest",
-			"io.github.bubba8587.bubbas_world_tweaks.test.StokerGolemGameTest"
+			"io.github.bubba8587.bubbas_world_tweaks.test.StokerGolemGameTest",
+			"io.github.bubba8587.bubbas_world_tweaks.test.AdvancementGameTest"
 		],
 		"bubba-report-gametest": [
 			"io.github.bubba8587.bubbas_world_tweaks.test.WorldTweaksReports"

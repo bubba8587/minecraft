@@ -37,6 +37,8 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
+import io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -482,6 +484,9 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 		if (held.is(Items.AMETHYST_SHARD)) {
 			if (this.level() instanceof ServerLevel level) {
 				this.tuneUp(level);
+				if (!this.song.isEmpty() && player instanceof ServerPlayer sp) {
+					EventTrigger.award(sp, "amethyst_tuned");
+				}
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -523,6 +528,7 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 			this.song = new GolemSong(packed);
 			this.tuning = 0;
 			this.cue(level, AmethystGolems.SING, 1.6F, ParticleTypes.HAPPY_VILLAGER, 6);
+			EventTrigger.awardNear(level, this.position(), WorldTweaksTuning.ADVANCEMENT_WITNESS_RADIUS, "amethyst_recorded");
 		}
 		this.take.clear();
 		this.songStart = -1;

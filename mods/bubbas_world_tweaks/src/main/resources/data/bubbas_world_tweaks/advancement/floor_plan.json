@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_world_tweaks:root",
+  "criteria": {
+    "custom_stone_generated": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "custom_stone_generated"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:cobbled_deepslate"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.floor_plan.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.floor_plan.description"
+    }
+  },
+  "requirements": [
+    [
+      "custom_stone_generated"
+    ]
+  ]
+}

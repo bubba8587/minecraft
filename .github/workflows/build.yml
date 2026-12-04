@@ -42,6 +42,8 @@ jobs:
         run: python3 tools/vanilla-lint.py --check
       - name: Every recipe-book recipe has its unlock advancement (specs/build.md)
         run: python3 tools/recipe-unlocks.py --check
+      - name: Advancements are generated
+        run: python3 tools/advancements.py --check
       - name: Infused Gems balance model matches committed data (specs/effect-gems/README.md)
         run: python3 tools/gem-balance.py --check
       - name: Docs links, anchors, the docs index and comments are labels (docs/README.md)

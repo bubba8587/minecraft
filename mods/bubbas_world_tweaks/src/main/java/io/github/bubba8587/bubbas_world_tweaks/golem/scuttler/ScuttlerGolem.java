@@ -669,6 +669,8 @@ public class ScuttlerGolem extends AbstractGolem {
 			this.waitFor(Then.DELIVER, "the barrel can't be placed");
 			return;
 		}
+		io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.awardNear(level, this.position(),
+				WorldTweaksTuning.ADVANCEMENT_WITNESS_RADIUS, "scuttler_delivered");
 		this.act(level, Then.GO_SINK);
 	}
 
