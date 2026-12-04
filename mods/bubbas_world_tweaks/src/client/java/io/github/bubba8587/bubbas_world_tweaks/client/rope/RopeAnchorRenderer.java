@@ -120,6 +120,30 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 			for (int i = STEPS; i >= 0; i--) {
 				emitPair(consumer, mat, dx, dy, dz, sag, 0.0F, width, 0.0F, i, state);
 			}
+			// Organic leafy fronds along Swinging Vine cords so they read as vines, not green rope
+			if (state.vine) {
+				for (int i = 2; i <= STEPS - 2; i += 2) {
+					float t = i / (float) STEPS;
+					float x = dx * t;
+					float y = dy * t - 4.0F * t * (1.0F - t) * sag;
+					float z = dz * t;
+					float side = (i % 4 == 0) ? 1.0F : -1.0F;
+					float fx = perpX * 2.4F * side;
+					float fz = perpZ * 2.4F * side;
+					float fy = -0.18F - (i % 3) * 0.05F;
+					int light = i < STEPS / 2 ? state.startLight : state.endLight;
+					float r = (i % 4 == 0) ? 0.22F : 0.16F;
+					float g = (i % 4 == 0) ? 0.56F : 0.46F;
+					float b = 0.14F;
+					// Degenerate bridge into a small hanging leaf diamond
+					consumer.addVertex(mat, x, y, z).setColor(r, g, b, 1.0F).setLight(light);
+					consumer.addVertex(mat, x, y, z).setColor(r, g, b, 1.0F).setLight(light);
+					consumer.addVertex(mat, x + fx * 0.55F, y + fy * 0.45F, z + fz * 0.55F).setColor(r, g, b, 1.0F).setLight(light);
+					consumer.addVertex(mat, x - fx * 0.25F, y + fy * 0.65F, z - fz * 0.25F).setColor(r * 0.85F, g * 0.85F, b * 0.85F, 1.0F).setLight(light);
+					consumer.addVertex(mat, x + fx * 0.2F, y + fy * 1.15F, z + fz * 0.2F).setColor(r * 0.75F, g * 0.75F, b * 0.75F, 1.0F).setLight(light);
+					consumer.addVertex(mat, x + fx * 0.2F, y + fy * 1.15F, z + fz * 0.2F).setColor(r * 0.75F, g * 0.75F, b * 0.75F, 1.0F).setLight(light);
+				}
+			}
 		});
 		poseStack.popPose();
 	}
