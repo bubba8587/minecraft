@@ -9,6 +9,7 @@ public class RopeAnchorRenderState extends EntityRenderState {
 	public boolean visible;
 	public boolean vine;
 	public boolean spanned;
+	public boolean hookDrop;
 	public Vec3 startOffset = Vec3.ZERO;
 	public Vec3 endOffset = Vec3.ZERO;
 	public int startLight = 0xF000F0;

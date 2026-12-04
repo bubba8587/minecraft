@@ -20,6 +20,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -47,9 +48,14 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		return new RopeAnchorRenderState();
 	}
 
+	private static boolean isHookDrop(RopeAnchorEntity entity) {
+		return entity.mode() == RopeAnchorEntity.MODE_HANGING
+				&& entity.level().getBlockState(entity.anchorPos()).is(Blocks.TRIPWIRE_HOOK);
+	}
+
 	@Override
 	public boolean shouldRender(RopeAnchorEntity entity, Frustum frustum, double x, double y, double z, float partialTicks) {
-		if (entity.mode() == RopeAnchorEntity.MODE_HANGING) {
+		if (entity.mode() == RopeAnchorEntity.MODE_HANGING && !isHookDrop(entity)) {
 			return false;
 		}
 		Vec3 a = entity.anchorPoint();
@@ -67,7 +73,8 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		byte mode = entity.mode();
 		state.vine = entity.isVine();
 		state.spanned = mode == RopeAnchorEntity.MODE_SPANNED;
-		if (mode == RopeAnchorEntity.MODE_HANGING) {
+		state.hookDrop = isHookDrop(entity);
+		if (mode == RopeAnchorEntity.MODE_HANGING && !state.hookDrop) {
 			state.visible = false;
 			return;
 		}
@@ -92,6 +99,10 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 	}
 
 	private static Vec3 resolveEndPoint(RopeAnchorEntity entity, float partialTicks) {
+		if (isHookDrop(entity)) {
+			BlockPos anchor = entity.anchorPos();
+			return new Vec3(anchor.getX() + 0.5, anchor.getY() - 0.02, anchor.getZ() + 0.5);
+		}
 		if (entity.mode() == RopeAnchorEntity.MODE_SPANNED) {
 			return entity.farAnchorPoint();
 		}
@@ -111,18 +122,19 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		float dy = (float) (state.endOffset.y - state.startOffset.y);
 		float dz = (float) (state.endOffset.z - state.startOffset.z);
 		float horiz = Mth.sqrt(dx * dx + dz * dz);
-		float sag = state.spanned ? Math.min(2.6F, 0.40F + horiz * 0.15F) : 0.12F;
+		float sag = state.hookDrop ? 0.0F : (state.spanned ? Math.min(2.6F, 0.40F + horiz * 0.15F) : 0.12F);
+		int steps = state.hookDrop ? 4 : STEPS;
 
 		// Precompute catenary centerline points (with subtle organic meander for vines)
-		Vec3[] pts = new Vec3[STEPS + 1];
-		float[] arcLen = new float[STEPS + 1];
+		Vec3[] pts = new Vec3[steps + 1];
+		float[] arcLen = new float[steps + 1];
 		Vec3 sideAxis = horiz > 1e-4F ? new Vec3(-dz / horiz, 0.0, dx / horiz) : new Vec3(1.0, 0.0, 0.0);
-		for (int i = 0; i <= STEPS; i++) {
-			float t = i / (float) STEPS;
+		for (int i = 0; i <= steps; i++) {
+			float t = i / (float) steps;
 			float x = dx * t;
 			float y = dy * t - 4.0F * t * (1.0F - t) * sag;
 			float z = dz * t;
-			if (state.vine) {
+			if (state.vine && !state.hookDrop) {
 				float wobble = Mth.sin(t * Mth.PI * 5.0F) * 0.06F * (4.0F * t * (1.0F - t));
 				x += (float) sideAxis.x * wobble;
 				z += (float) sideAxis.z * wobble;
@@ -139,7 +151,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		float radius = state.vine ? 0.052F : 0.064F;
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(tubeTex), (pose, vc) -> {
 			Matrix4f mat = pose.pose();
-			for (int i = 0; i < STEPS; i++) {
+			for (int i = 0; i < steps; i++) {
 				Vec3 p0 = pts[i];
 				Vec3 p1 = pts[i + 1];
 				Vec3 tang = p1.subtract(p0);
@@ -153,7 +165,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 
 				float v0 = arcLen[i] * 1.4F;
 				float v1 = arcLen[i + 1] * 1.4F;
-				int light = i < STEPS / 2 ? state.startLight : state.endLight;
+				int light = i < steps / 2 ? state.startLight : state.endLight;
 
 				Vec3[] r0 = ring(p0, right, normalUp, radius);
 				Vec3[] r1 = ring(p1, right, normalUp, radius);
@@ -170,25 +182,25 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 			if (!state.vine) {
 				emitKnotCollar(vc, mat, pose, pts[0], pts[1], 0.105F, 0.16F, state.startLight);
 				if (state.spanned) {
-					emitKnotCollar(vc, mat, pose, pts[STEPS], pts[STEPS - 1], 0.105F, 0.16F, state.endLight);
+					emitKnotCollar(vc, mat, pose, pts[steps], pts[steps - 1], 0.105F, 0.16F, state.endLight);
 				}
 			}
 		});
 
 		// 2. For Swinging Vines, drape real alpha-cutout vanilla-vine leaf curtains underneath & along the curve
-		if (state.vine) {
+		if (state.vine && !state.hookDrop) {
 			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(VINE_DRAPE_TEX), (pose, vc) -> {
 				Matrix4f mat = pose.pose();
-				for (int i = 1; i < STEPS - 1; i++) {
+				for (int i = 1; i < steps - 1; i++) {
 					Vec3 p0 = pts[i];
 					Vec3 p1 = pts[i + 1];
-					float tMid = (i + 0.5F) / STEPS;
+					float tMid = (i + 0.5F) / steps;
 					float envelope = Mth.sin(tMid * Mth.PI);
 					float drop0 = (0.38F + 0.55F * envelope) * (0.85F + 0.25F * Mth.sin(i * 1.7F));
 					float drop1 = (0.38F + 0.55F * envelope) * (0.85F + 0.25F * Mth.sin((i + 1) * 1.7F));
 					float u0 = arcLen[i] * 0.85F;
 					float u1 = arcLen[i + 1] * 0.85F;
-					int light = i < STEPS / 2 ? state.startLight : state.endLight;
+					int light = i < steps / 2 ? state.startLight : state.endLight;
 
 					// Main hanging leaf curtain straight beneath the vine curve
 					Vec3 b0 = p0.add(0.0, -drop0, 0.0);

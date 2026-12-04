@@ -68,22 +68,34 @@ def make_vine_stem(size: int) -> Image.Image:
     return img
 
 
-def make_hanging_vine_end(vanilla_tinted: Image.Image) -> Image.Image:
-    """Tapers the lower portion of vanilla vine.png into organic dangling leaf tendrils."""
-    img = vanilla_tinted.copy()
+def extract_single_vine_strand(vanilla_tinted: Image.Image) -> Image.Image:
+    """Extracts ONE single vine strand (one half of vanilla vine.png) centered on a transparent 16x16 canvas."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    src = vanilla_tinted.load()
+    dst = img.load()
+    # Left half of vanilla vine.png (columns 1..8) holds one clean organic vine strand; center it at 4..11
+    for y in range(16):
+        for sx in range(1, 9):
+            r, g, b, a = src[sx, y]
+            if a > 0:
+                dst[sx + 3, y] = (r, g, b, a)
+    return img
+
+
+def make_hanging_vine_end(single_strand: Image.Image) -> Image.Image:
+    """Tapers the lower portion of the single vine strand into a delicate dangling tendril tip."""
+    img = single_strand.copy()
     px = img.load()
-    for y in range(9, 16):
+    for y in range(10, 16):
         for x in range(16):
             dist = abs(x - 7.5)
-            max_w = max(0.8, 6.2 - (y - 8) * 0.85)
+            max_w = max(0.7, 3.6 - (y - 9) * 0.55)
             if dist > max_w:
                 px[x, y] = (0, 0, 0, 0)
-    # Add two delicate hanging tendril tips at bottom
     for (tx, ty, c) in [
         (7, 13, (64, 142, 42, 255)),
         (8, 14, (50, 118, 34, 255)),
         (8, 15, (78, 162, 50, 255)),
-        (6, 12, (42, 102, 28, 255)),
     ]:
         px[tx, ty] = c
     return img
@@ -168,7 +180,8 @@ def save(path: Path, img: Image.Image) -> None:
 
 def main() -> None:
     vanilla_vine = tint_vanilla_vine(load_vanilla_vine())
-    vine_end16 = make_hanging_vine_end(vanilla_vine)
+    single_vine = extract_single_vine_strand(vanilla_vine)
+    vine_end16 = make_hanging_vine_end(single_vine)
     vine_drape16 = make_vine_drape(vanilla_vine)
     vine_item16 = make_vine_item(vanilla_vine)
 
@@ -179,8 +192,8 @@ def main() -> None:
 
     save(RES16 / "block/hanging_vine_stem.png", make_vine_stem(16))
     save(RES32 / "block/hanging_vine_stem.png", make_vine_stem(32))
-    save(RES16 / "block/hanging_vine.png", vanilla_vine)
-    save(RES32 / "block/hanging_vine.png", vanilla_vine.resize((32, 32), Image.Resampling.NEAREST))
+    save(RES16 / "block/hanging_vine.png", single_vine)
+    save(RES32 / "block/hanging_vine.png", single_vine.resize((32, 32), Image.Resampling.NEAREST))
     save(RES16 / "block/hanging_vine_end.png", vine_end16)
     save(RES32 / "block/hanging_vine_end.png", vine_end16.resize((32, 32), Image.Resampling.NEAREST))
     save(RES16 / "block/hanging_vine_drape.png", vine_drape16)
