@@ -67,6 +67,7 @@ public final class CampRoster {
 			if (mob != null) {
 				mobs.add(mob);
 				if (lookout) {
+					mob.addTag(CampTuning.LOOKOUT_TAG);
 					mob.setHomeTo(at, 2); // the lookout stays up its tower
 				}
 			}

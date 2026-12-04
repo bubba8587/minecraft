@@ -260,4 +260,93 @@ public class CampMindsGameTest {
 				.thenWaitUntil(() -> helper.assertTrue(CampPatrolGoal.target(follower[0]) != null, "patrols again and hands its step on: " + MobTrace.minds(leader)))
 				.thenSucceed();
 	}
+
+	/** A camp skeleton armed with a bow, at its spot with a home. */
+	static Mob campSkeleton(GameTestHelper helper, BlockPos at, BlockPos home, int radius) {
+		Mob skeleton = helper.spawn(EntityTypes.SKELETON, at);
+		skeleton.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW));
+		skeleton.addTag(CampTuning.CAMP_TAG);
+		skeleton.setHomeTo(helper.absolutePos(home), radius);
+		skeleton.setPersistenceRequired();
+		return skeleton;
+	}
+
+	/**
+	 * A ranged camp member at its 32-block leash keeps its target and shoots while staring without stepping further,
+	 * then drops its target and walks home.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 400)
+	public void rangedMemberShootsWhileStaringWithoutAdvancing(GameTestHelper helper) {
+		Mob skeleton = campSkeleton(helper, LURED, HOME, 4);
+		ServerPlayer player = player(helper, new Vec3(16.5, 8.0, 44.5));
+		skeleton.setTarget(player);
+		Vec3[] from = new Vec3[1];
+		boolean[] drew = new boolean[1];
+		String[] fault = new String[1];
+		helper.onEachTick(() -> {
+			if (state(skeleton) != CampMemberMind.State.STARING || fault[0] != null) {
+				return;
+			}
+			if (from[0] == null) {
+				from[0] = skeleton.position();
+			}
+			if (skeleton.getTarget() != player) {
+				fault[0] = "dropped target while staring: " + skeleton.getTarget();
+			} else if (skeleton.position().distanceTo(from[0]) > 0.5) {
+				fault[0] = "stepped past its leash while staring: " + skeleton.position().distanceTo(from[0]);
+			}
+			if (skeleton.isUsingItem() || player.getHealth() < player.getMaxHealth()) {
+				drew[0] = true;
+			}
+		});
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(state(skeleton) == CampMemberMind.State.STARING,
+						"past its leash, the skeleton stares: " + MobTrace.minds(skeleton)))
+				.thenWaitUntil(() -> helper.assertTrue(state(skeleton) == CampMemberMind.State.WALKING_HOME,
+						"after staring, it walks home: " + MobTrace.minds(skeleton)))
+				.thenExecute(() -> {
+					helper.assertTrue(fault[0] == null, "while staring: " + fault[0]);
+					helper.assertTrue(drew[0], "ranged member should draw or fire while staring");
+					helper.assertTrue(skeleton.getTarget() == null, "walking home, it drops its target");
+				})
+				.thenSucceed();
+	}
+
+	/**
+	 * A watchtower lookout hit from outside its 2-block home stays in HOME on its post, targets the shooter and fires
+	 * back without walking off its tower.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 200)
+	public void watchtowerLookoutHoldsItsPostWhenShot(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Mob lookout = campSkeleton(helper, HOME, HOME, 2);
+		lookout.addTag(CampTuning.LOOKOUT_TAG);
+		ServerPlayer player = player(helper, new Vec3(16.5, 8.0, 13.5));
+		Vec3 start = lookout.position();
+		boolean[] drew = new boolean[1];
+		String[] fault = new String[1];
+		helper.onEachTick(() -> {
+			if (fault[0] != null) {
+				return;
+			}
+			if (state(lookout) != null && state(lookout) != CampMemberMind.State.HOME) {
+				fault[0] = "left HOME when shot: " + state(lookout);
+			} else if (lookout.position().distanceTo(start) > 0.5) {
+				fault[0] = "walked off its post: " + lookout.position().distanceTo(start);
+			}
+			if (lookout.isUsingItem() || player.getHealth() < player.getMaxHealth()) {
+				drew[0] = true;
+			}
+		});
+		helper.startSequence()
+				.thenIdle(5)
+				.thenExecute(() -> lookout.hurtServer(level, level.damageSources().playerAttack(player), 1.0F))
+				.thenIdle(40)
+				.thenExecute(() -> {
+					helper.assertTrue(fault[0] == null, "holding its post: " + fault[0]);
+					helper.assertTrue(lookout.getTarget() == player, "lookout targets its shooter: " + MobTrace.minds(lookout));
+					helper.assertTrue(drew[0], "lookout draws or fires back from its post");
+				})
+				.thenSucceed();
+	}
 }

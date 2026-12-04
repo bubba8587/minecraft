@@ -115,4 +115,11 @@ abstract class CampMemberMixin implements CampPosts.Holder, CampMemberMind.Holde
 			brm$patrol.tickMind();
 		}
 	}
+
+	@Inject(method = "customServerAiStep", at = @At("TAIL"))
+	private void brm$campMemberAfterGoals(ServerLevel level, CallbackInfo ci) {
+		if (brm$mind != null) {
+			brm$mind.afterGoals();
+		}
+	}
 }

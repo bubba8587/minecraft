@@ -263,7 +263,7 @@
 		{
 			"id": "burned_line",
 			"title": "Wrong Bait",
-			"description": "Burn a fishing line in lava — Fire Fishing from Nether chests or piglins holds up",
+			"description": "Burn a fishing line in lava without Fire Fishing",
 			"icon": "fishing_rod",
 			"parent": "root",
 			"hidden": true,
@@ -272,7 +272,7 @@
 		{
 			"id": "soul_burned_line",
 			"title": "Wrong Flame",
-			"description": "Burn a fishing line in Soulfire Lava — Soulfire Lava calls for Soulguard",
+			"description": "Burn a fishing line in Soulfire Lava without Soulguard",
 			"icon": "soul_lantern",
 			"parent": "hot_catch",
 			"hidden": true,

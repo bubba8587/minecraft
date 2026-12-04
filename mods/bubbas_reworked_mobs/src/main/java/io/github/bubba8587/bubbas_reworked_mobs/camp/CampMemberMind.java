@@ -13,6 +13,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -36,6 +37,7 @@ public final class CampMemberMind {
 	private static final TargetingConditions FOE = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
 
 	private final Mob mob;
+	private final boolean ranged;
 	private final Phases<State> phases;
 	private final Attempts<BlockPos> homeTries = new Attempts<>(CampTuning.WALK_HOME_TRIES, CampTuning.STRANDED_TICKS);
 	private int hurtSeen;
@@ -49,11 +51,13 @@ public final class CampMemberMind {
 	private CampPosts.@Nullable Area guard;
 	private @Nullable LivingEntity lastTarget;
 	private boolean judging;
+	private boolean warded;
 	private @Nullable LivingEntity watched;
 	private int watchedUnseen;
 
 	public CampMemberMind(Mob mob) {
 		this.mob = mob;
+		this.ranged = mob instanceof RangedAttackMob;
 		this.hurtSeen = mob.getLastHurtByMobTimestamp();
 		this.phases = phases(new SplittableRandom(mob.getRandom().nextLong())).track(mob);
 	}
@@ -110,16 +114,39 @@ public final class CampMemberMind {
 		return this.mob.tickCount < this.holdUntil;
 	}
 
-	/**
-	 * Vanilla's own target test (Mob.canAttack, asked by every target goal and sensor): a guard only takes targets in
-	 * its sight area (its walk area during the hold), and a surface member walking home takes none.
-	 */
+	/** Tower lookout: holds its post on top of the tower rather than chasing off it. */
+	private boolean lookout() {
+		return this.mob.entityTags().contains(CampTuning.LOOKOUT_TAG);
+	}
+
+	/** Holding its legs still this tick: staring at the leash, settling, or a lookout firing from its tower. */
+	public boolean holdingGround() {
+		if (this.warded) {
+			return false;
+		}
+		if (this.phases.is(State.STARING)) {
+			return true;
+		}
+		if (this.phases.settling() && (this.phases.is(State.WALKING_HOME) || this.phases.is(State.FIGHTING_BACK))) {
+			return true;
+		}
+		return this.lookout() && this.phases.is(State.HOME) && this.mob.isWithinHome() && this.mob.getTarget() != null;
+	}
+
+	/** Runs after vanilla's goal selector so ranged attack goals can fire without stepping past the leash or off a tower. */
+	public void afterGoals() {
+		if (this.holdingGround()) {
+			this.holdStill();
+		}
+	}
+
+	/** Vanilla's target test (Mob.canAttack): guards stay in sight area, walkers take none, ranged starers keep watched. */
 	public boolean mayTarget(LivingEntity target) {
 		if (this.judging) {
 			return true;
 		}
 		if (this.phases.is(State.STARING)) {
-			return false;
+			return this.ranged && target == this.watched;
 		}
 		if (this.guard != null) {
 			return this.guard.sees(this.mob.blockPosition()) && this.mob.isWithinHome(target.blockPosition());
@@ -158,7 +185,8 @@ public final class CampMemberMind {
 			}
 			this.lastTarget = this.mob.getTarget();
 		}
-		if (io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.mover(this.mob, 0) != null) {
+		this.warded = io.github.bubba8587.bubbas_reworked_mobs.sense.Warded.mover(this.mob, 0) != null;
+		if (this.warded) {
 			return;
 		}
 		LivingEntity hit = this.newAttacker(level);
@@ -189,6 +217,12 @@ public final class CampMemberMind {
 			}
 			return;
 		}
+		if (this.lookout()) {
+			if (!this.mob.isWithinHome() && !this.homeTries.skipped(this.mob.getHomePosition(), this.mob.level().getGameTime())) {
+				this.go(State.WALKING_HOME, "off its lookout post");
+			}
+			return;
+		}
 		BlockPos home = this.mob.getHomePosition();
 		double away = Math.sqrt(this.mob.distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5));
 		if (away > CampTuning.LEASH_RANGE && !this.homeTries.skipped(home, this.mob.level().getGameTime())) {
@@ -196,7 +230,6 @@ public final class CampMemberMind {
 			if (target != null && target.isAlive() && this.cameBack(null, target)) {
 				return;
 			}
-			this.clearTarget();
 			this.letGo(target, "lured " + (int) away + " blocks from home");
 		}
 	}
@@ -237,6 +270,10 @@ public final class CampMemberMind {
 			case WATCH_HITTER -> {
 				this.watched = hit;
 				this.watchedUnseen = 0;
+				if (this.ranged) {
+					this.mob.setTarget(hit);
+					this.mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, hit);
+				}
 				this.mob.getLookControl().setLookAt(hit, 30.0F, 30.0F);
 			}
 			case CHASE -> this.chase(who, who.getName().getString() + " came back");
@@ -352,8 +389,8 @@ public final class CampMemberMind {
 	}
 
 	/**
-	 * A hit vanilla's hurt-by won't answer: a surface member fights back, a floor guard holds its post. True when it
-	 * went to fight.
+	 * A hit vanilla's hurt-by won't answer: a surface member fights back, a watchtower lookout returns fire from its
+	 * post, and a floor guard holds its post. True when it went to fight back.
 	 */
 	private boolean answer(CampPosts.@Nullable Area guard, @Nullable LivingEntity hit) {
 		if (hit == null || this.mob.getTarget() != null || this.mob.isWithinHome(hit.blockPosition())) {
@@ -367,6 +404,17 @@ public final class CampMemberMind {
 			}
 			this.glare = hit;
 			this.glareTicks = CampTuning.GLARE_TICKS;
+			return false;
+		}
+		if (this.lookout() && this.mob.isWithinHome()) {
+			double range = this.mob.getAttributeValue(Attributes.FOLLOW_RANGE);
+			if (this.mob.distanceToSqr(hit) <= range * range) {
+				this.mob.setTarget(hit);
+				this.mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, hit);
+			} else {
+				this.glare = hit;
+				this.glareTicks = CampTuning.GLARE_TICKS;
+			}
 			return false;
 		}
 		this.attacker = hit;
@@ -392,7 +440,12 @@ public final class CampMemberMind {
 			case STARING -> {
 				this.watchedUnseen = 0;
 				this.glareTicks = 0;
-				this.clearTarget();
+				if (this.ranged && this.watched != null) {
+					this.mob.setTarget(this.watched);
+					this.mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, this.watched);
+				} else {
+					this.clearTarget();
+				}
 				this.mob.getNavigation().stop();
 			}
 			case WALKING_HOME -> {
@@ -403,6 +456,7 @@ public final class CampMemberMind {
 				this.best = Double.MAX_VALUE;
 				this.repath = 0;
 				this.homeTries.succeed();
+				this.clearTarget();
 				this.mob.getNavigation().stop();
 			}
 			case FIGHTING_BACK -> {

@@ -256,8 +256,8 @@ Built: source `mods/bubbas_infused_gems/advancements.json` (`python3 tools/advan
 | **Bad to the Bone** | Catch a Bonefish from Soulfire Lava | task | — | `bubbas_world_tweaks:bonefish` | Hot Catch |
 | **Fish Fry** | Catch every kind of lava fish | goal | — | `bubbas_world_tweaks:ember_salmon` | Bad to the Bone |
 | **Ghosted** | Eat a Ghost Puffer | task, hidden | — | `bubbas_world_tweaks:ghost_puffer` | Hot Catch |
-| **Wrong Bait** | Burn a fishing line in lava — Fire Fishing from Nether chests or piglins holds up | task, hidden | — | `fishing_rod` | World Tweaks |
-| **Wrong Flame** | Burn a fishing line in Soulfire Lava — Soulfire Lava calls for Soulguard *(Needs Reworked Mobs)* | task, hidden | — | `soul_lantern` | Hot Catch |
+| **Wrong Bait** | Burn a fishing line in lava without Fire Fishing | task, hidden | — | `fishing_rod` | World Tweaks |
+| **Wrong Flame** | Burn a fishing line in Soulfire Lava without Soulguard *(Needs Reworked Mobs)* | task, hidden | — | `soul_lantern` | Hot Catch |
 
 <details><summary>Triggers (World Tweaks — 19 total: 7 V, 12 C; 2 cross-mod)</summary>
 
