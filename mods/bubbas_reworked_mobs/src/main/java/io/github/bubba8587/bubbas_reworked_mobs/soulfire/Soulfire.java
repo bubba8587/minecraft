@@ -24,6 +24,8 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction;
+import net.minecraft.world.level.storage.loot.functions.SetEnchantmentsFunction;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 
@@ -90,7 +92,8 @@ public final class Soulfire {
 			if (source != LootTableSource.REPLACED && key.identifier().equals(SoulfireTuning.SOUL_LAVA_TREASURE)) {
 				for (ResourceKey<Enchantment> book : BOOK_ENCHANTMENTS) {
 					registries.lookupOrThrow(Registries.ENCHANTMENT).get(book).ifPresent(e -> builder.modifyPools(pool -> pool.add(
-							LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomEnchantment().withEnchantment(e)))));
+							LootItem.lootTableItem(Items.BOOK).apply(new SetEnchantmentsFunction.Builder()
+									.withEnchantment(e, Holder.direct(new ConstantValue(e.value().getMaxLevel())))))));
 				}
 				return;
 			}

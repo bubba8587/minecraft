@@ -8,6 +8,8 @@ public final class WorldTweaksTuning {
 
 	/** Seconds a Blaze Puffer (fire) or Ghost Puffer (Soulfire) sets its eater burning: a vanilla fire block's. */
 	public static final float PUFFER_BURN_SECONDS = 8.0F;
+	/** Fire Resistance from eating a Soul Salmon. */
+	public static final int SOUL_SALMON_FIRE_RESISTANCE_TICKS = 1200;
 	/** The in-fire hit on eating a Blaze Puffer: a vanilla fire block's. */
 	public static final float PUFFER_FIRE_HIT = 1.0F;
 	/** The in-fire hit on eating a Ghost Puffer: a vanilla soul fire block's. */

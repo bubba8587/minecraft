@@ -33,8 +33,8 @@ Each lava has its own fish. They come out already cooked by the lava, so they ca
 
 | | Lava | Soulfire Lava | Eating it |
 |---|---|---|---|
-| Most common | Magma Cod | Bonefish | Magma Cod is as filling as cooked cod. Bonefish is all bones: craft it into 3 Bone Meal |
-| Common | Ember Salmon | Soul Salmon | As filling as cooked salmon |
+| Most common | Magma Cod | Bonefish | Magma Cod is as filling as cooked cod. Bonefish is all bones: craft it into a Bone Block |
+| Common | Ember Salmon | Soul Salmon | As filling as cooked salmon. Soul Salmon also gives you 1 minute of Fire Resistance |
 | Uncommon | Blaze Puffer | Ghost Puffer | Eating one is like stepping into fire (the Ghost Puffer: soul fire) instead of being poisoned, plus a pufferfish's hunger and nausea. Jump in water to put it out |
 
 Lava fish count toward your Fish Caught statistic. Dolphins aren't interested in them.
@@ -45,7 +45,7 @@ Lava fish count toward your Fish Caught statistic. Dolphins aren't interested in
 |---|---|---|
 | **Fish** (most of the time) | Magma Cod, Ember Salmon, Blaze Puffer | Bonefish, Soul Salmon, Ghost Puffer |
 | **Junk** (about 1 in 10) | Charcoal, Bone, Coal, Netherrack, Basalt, Iron and Gold Nuggets, Magma Cream, Nether Quartz, Blaze Powder | Bone, Bone Meal, Charcoal, Basalt, Nether Quartz, Magma Cream, Blaze Powder |
-| **Treasure** (about 1 in 20, open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect) | Ghast Tear (twice as often), Blaze Rod, Gold Ingot, a fire book; with [[Bubba's Reworked Mobs]], also [[Soulguard]], Soulflame and Soulfire Aspect books |
+| **Treasure** (about 1 in 20, open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect) | Ghast Tear (twice as often), Blaze Rod, Gold Ingot, a max-level fire book; with [[Bubba's Reworked Mobs]], also [[Soulguard]], Soulflame and Soulfire Aspect II books. Every book here is max level |
 
 - With Reworked Mobs, about 1 catch in 50 from open Soulfire Lava is one of its soul books (about 1 in 24 with Luck of the Sea III).
 

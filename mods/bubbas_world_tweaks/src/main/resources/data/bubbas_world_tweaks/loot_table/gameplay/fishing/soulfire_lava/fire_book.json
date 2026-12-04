@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:fishing",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "modifier": {
+            "enchantments": {
+              "minecraft:fire_protection": 4
+            },
+            "type": "minecraft:set_enchantments"
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "modifier": {
+            "enchantments": {
+              "minecraft:flame": 1
+            },
+            "type": "minecraft:set_enchantments"
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "modifier": {
+            "enchantments": {
+              "minecraft:fire_aspect": 2
+            },
+            "type": "minecraft:set_enchantments"
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "bubbas_world_tweaks:gameplay/fishing/soulfire_lava/fire_book"
+}

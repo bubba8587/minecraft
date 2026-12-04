@@ -34,7 +34,9 @@ public final class LavaFish {
 
 	// --- Soulfire Lava ---
 	public static final Item BONEFISH = fish("bonefish", p -> p);
-	public static final Item SOUL_SALMON = fish("soul_salmon", p -> p.food(Foods.COOKED_SALMON));
+	public static final Item SOUL_SALMON = fish("soul_salmon", p -> p.food(Foods.COOKED_SALMON, Consumables.defaultFood()
+			.onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, WorldTweaksTuning.SOUL_SALMON_FIRE_RESISTANCE_TICKS)))
+			.build()));
 	public static final Item GHOST_PUFFER = fish("ghost_puffer", p -> p.food(Foods.PUFFERFISH, puffer(true)));
 
 	public static final List<Item> ALL = List.of(MAGMA_COD, EMBER_SALMON, BLAZE_PUFFER, BONEFISH, SOUL_SALMON, GHOST_PUFFER);
