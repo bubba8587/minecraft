@@ -242,6 +242,52 @@ public class EndermanGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * Offerings blend into their biome (specs/endermen/cairns.md, "Offerings"): ground blocks sunk flush and of the
+	 * biome's own vanilla surface or patches, nothing on a raised block, every plant's soil designed under it.
+	 */
+	@GameTest
+	public void cairnOfferingsSitFlushInTheBiomesGround(GameTestHelper helper) {
+		Map<CairnDesign.Offerings, Set<Block>> ground = Map.of(
+				CairnDesign.Offerings.TEMPERATE, Set.of(Blocks.GRASS_BLOCK, Blocks.CLAY),
+				CairnDesign.Offerings.FLOWERY, Set.of(Blocks.GRASS_BLOCK),
+				CairnDesign.Offerings.JUNGLE, Set.of(Blocks.GRASS_BLOCK),
+				CairnDesign.Offerings.DARK, Set.of(Blocks.GRASS_BLOCK),
+				CairnDesign.Offerings.SWAMP, Set.of(Blocks.GRASS_BLOCK, Blocks.CLAY, Blocks.MUD),
+				CairnDesign.Offerings.SNOWY, Set.of(Blocks.GRASS_BLOCK, Blocks.GRAVEL, Blocks.CLAY),
+				CairnDesign.Offerings.TAIGA, Set.of(Blocks.GRASS_BLOCK, Blocks.PODZOL),
+				CairnDesign.Offerings.MUSHROOM, Set.of(Blocks.MYCELIUM),
+				CairnDesign.Offerings.SANDY, Set.of(Blocks.SAND, Blocks.GRAVEL),
+				CairnDesign.Offerings.BADLANDS, Set.of(Blocks.RED_SAND));
+		for (CairnDesign.Offerings palette : CairnDesign.Offerings.values()) {
+			helper.assertTrue(ground.containsKey(palette), "no vanilla ground listed for " + palette);
+			for (long seed = 1; seed <= 200; seed++) {
+				List<Map.Entry<BlockPos, BlockState>> design = CairnDesign.design(seed * 7919L, palette, Direction.NORTH, (x, z) -> -1);
+				Map<BlockPos, BlockState> at = new java.util.HashMap<>();
+				design.forEach(e -> at.put(e.getKey(), e.getValue()));
+				for (Map.Entry<BlockPos, BlockState> e : design) {
+					BlockState state = e.getValue();
+					if (!state.is(BlockTags.ENDERMAN_HOLDABLE)) {
+						continue;
+					}
+					BlockPos pos = e.getKey();
+					if (pos.getY() < 0) {
+						helper.assertTrue(ground.get(palette).contains(state.getBlock()),
+								palette + " offering ground " + state + " isn't this biome's own ground (seed " + seed + ")");
+						continue;
+					}
+					helper.assertTrue(TerrainKinds.family(state) == null && !state.is(Blocks.MOSS_BLOCK),
+							palette + " offering " + state + " stands raised above the ground at " + pos + " (seed " + seed + ")");
+					boolean needsSoil = state.is(BlockTags.SMALL_FLOWERS) || state.is(Blocks.RED_MUSHROOM) || state.is(Blocks.BROWN_MUSHROOM)
+							|| state.is(Blocks.CACTUS);
+					helper.assertTrue(!needsSoil || at.containsKey(pos.below()),
+							palette + " " + state + " at " + pos + " has no soil designed under it (seed " + seed + ")");
+				}
+			}
+		}
+		helper.succeed();
+	}
+
 	// --- jobs --------------------------------------------------------------------------------------
 
 	/** E1: a block where the ground was open is taken, and carried to a hole whose original block is its family. */

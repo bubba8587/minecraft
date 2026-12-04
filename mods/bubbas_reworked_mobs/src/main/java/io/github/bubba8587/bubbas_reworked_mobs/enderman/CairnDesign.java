@@ -27,7 +27,7 @@ import net.minecraft.world.level.levelgen.LegacyRandomSource;
 public final class CairnDesign {
 	/** What grows around a cairn's foot, picked from the biome at its centre. */
 	public enum Offerings {
-		TEMPERATE, FLOWERY, JUNGLE, SWAMP, SANDY, BADLANDS, SNOWY, DARK, MUSHROOM
+		TEMPERATE, FLOWERY, JUNGLE, SWAMP, SANDY, BADLANDS, SNOWY, TAIGA, DARK, MUSHROOM
 	}
 
 	/**
@@ -497,7 +497,7 @@ public final class CairnDesign {
 				continue;
 			}
 			BlockPos base = new BlockPos(x, ground + 1, z);
-			if (blocks.containsKey(base) || blocks.containsKey(base.above()) || blocks.containsKey(base.above(2))) {
+			if (blocks.containsKey(base.below()) || blocks.containsKey(base) || blocks.containsKey(base.above())) {
 				continue;
 			}
 			used.add(base);
@@ -513,7 +513,7 @@ public final class CairnDesign {
 				BlockPos base = BlockPos.ZERO.relative(side, reachOut + 2);
 				int ground = groundAt.applyAsInt(base.getX(), base.getZ());
 				base = base.atY(ground + 1);
-				if (!blocks.containsKey(base) && !blocks.containsKey(base.above()) && !blocks.containsKey(base.above(2))) {
+				if (!blocks.containsKey(base.below()) && !blocks.containsKey(base) && !blocks.containsKey(base.above())) {
 					offering(palette, base, side);
 					return;
 				}
@@ -565,89 +565,99 @@ public final class CairnDesign {
 		return true;
 	}
 
+	/** One offering on the ground at {@code base} (the air above it), its soil or patch sunk flush into the ground. */
 	private void offering(Offerings palette, BlockPos base, Direction outward) {
+		BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
 		float roll = random.nextFloat();
 		switch (palette) {
 			case SANDY -> {
 				if (roll < 0.55F) {
 					cactus(base, Blocks.SAND.defaultBlockState());
 				} else {
-					put(base, roll < 0.8F ? Blocks.SAND.defaultBlockState() : Blocks.GRAVEL.defaultBlockState());
+					sunk(base, roll < 0.8F ? Blocks.SAND.defaultBlockState() : Blocks.GRAVEL.defaultBlockState());
 				}
 			}
 			case BADLANDS -> {
 				if (roll < 0.5F) {
 					cactus(base, Blocks.RED_SAND.defaultBlockState());
 				} else {
-					put(base, Blocks.RED_SAND.defaultBlockState());
+					sunk(base, Blocks.RED_SAND.defaultBlockState());
 				}
 			}
 			case SWAMP -> {
-				if (roll < 0.35F) {
-					flower(base, Blocks.MOSS_BLOCK.defaultBlockState(), Blocks.BLUE_ORCHID.defaultBlockState());
-				} else if (roll < 0.6F) {
-					flower(base, Blocks.PODZOL.defaultBlockState(), Blocks.BROWN_MUSHROOM.defaultBlockState());
+				if (roll < 0.6F) {
+					plant(base, grass, Blocks.BLUE_ORCHID.defaultBlockState());
 				} else {
-					put(base, roll < 0.8F ? Blocks.CLAY.defaultBlockState() : Blocks.MUD.defaultBlockState());
+					sunk(base, roll < 0.8F ? Blocks.CLAY.defaultBlockState() : Blocks.MUD.defaultBlockState());
 				}
 			}
 			case JUNGLE -> {
 				if (roll < 0.4F) {
 					put(base, Blocks.MELON.defaultBlockState());
 				} else {
-					flower(base, Blocks.MOSS_BLOCK.defaultBlockState(), pick(Blocks.BLUE_ORCHID.defaultBlockState(), Blocks.POPPY.defaultBlockState(),
-							Blocks.DANDELION.defaultBlockState()));
+					plant(base, grass, pick(Blocks.BLUE_ORCHID.defaultBlockState(), Blocks.POPPY.defaultBlockState(), Blocks.DANDELION.defaultBlockState()));
 				}
 			}
 			case SNOWY -> {
 				if (roll < 0.4F) {
-					put(base, roll < 0.2F ? Blocks.GRAVEL.defaultBlockState() : Blocks.CLAY.defaultBlockState());
+					sunk(base, roll < 0.2F ? Blocks.GRAVEL.defaultBlockState() : Blocks.CLAY.defaultBlockState());
 				} else if (roll < 0.6F) {
 					put(base, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(CarvedPumpkinBlock.FACING, outward));
 				} else {
-					flower(base, Blocks.MOSS_BLOCK.defaultBlockState(), pick(Blocks.WHITE_TULIP.defaultBlockState(), Blocks.LILY_OF_THE_VALLEY.defaultBlockState()));
+					plant(base, grass, pick(Blocks.WHITE_TULIP.defaultBlockState(), Blocks.LILY_OF_THE_VALLEY.defaultBlockState()));
+				}
+			}
+			case TAIGA -> {
+				if (roll < 0.5F) {
+					plant(base, Blocks.PODZOL.defaultBlockState(), pick(Blocks.RED_MUSHROOM.defaultBlockState(), Blocks.BROWN_MUSHROOM.defaultBlockState()));
+				} else if (roll < 0.75F) {
+					plant(base, grass, Blocks.LILY_OF_THE_VALLEY.defaultBlockState());
+				} else {
+					put(base, Blocks.PUMPKIN.defaultBlockState());
 				}
 			}
 			case DARK -> {
-				if (roll < 0.5F) {
-					flower(base, Blocks.PODZOL.defaultBlockState(), pick(Blocks.RED_MUSHROOM.defaultBlockState(), Blocks.BROWN_MUSHROOM.defaultBlockState()));
-				} else if (roll < 0.75F) {
-					flower(base, Blocks.MOSS_BLOCK.defaultBlockState(), pick(Blocks.CLOSED_EYEBLOSSOM.defaultBlockState(), Blocks.LILY_OF_THE_VALLEY.defaultBlockState()));
+				if (roll < 0.65F) {
+					plant(base, grass, pick(Blocks.CLOSED_EYEBLOSSOM.defaultBlockState(), Blocks.LILY_OF_THE_VALLEY.defaultBlockState()));
 				} else {
 					put(base, Blocks.PUMPKIN.defaultBlockState());
 				}
 			}
-			case MUSHROOM -> flower(base, Blocks.MYCELIUM.defaultBlockState(), pick(Blocks.RED_MUSHROOM.defaultBlockState(), Blocks.BROWN_MUSHROOM.defaultBlockState()));
-			case FLOWERY -> flower(base, Blocks.MOSS_BLOCK.defaultBlockState(), pick(Blocks.ALLIUM.defaultBlockState(), Blocks.LILY_OF_THE_VALLEY.defaultBlockState(),
+			case MUSHROOM -> plant(base, Blocks.MYCELIUM.defaultBlockState(), pick(Blocks.RED_MUSHROOM.defaultBlockState(), Blocks.BROWN_MUSHROOM.defaultBlockState()));
+			case FLOWERY -> plant(base, grass, pick(Blocks.ALLIUM.defaultBlockState(), Blocks.LILY_OF_THE_VALLEY.defaultBlockState(),
 					Blocks.PINK_TULIP.defaultBlockState(), Blocks.CORNFLOWER.defaultBlockState(), Blocks.OXEYE_DAISY.defaultBlockState()));
 			case TEMPERATE -> {
-				if (roll < 0.55F) {
-					flower(base, Blocks.MOSS_BLOCK.defaultBlockState(), pick(Blocks.POPPY.defaultBlockState(), Blocks.DANDELION.defaultBlockState(),
+				if (roll < 0.65F) {
+					plant(base, grass, pick(Blocks.POPPY.defaultBlockState(), Blocks.DANDELION.defaultBlockState(),
 							Blocks.CORNFLOWER.defaultBlockState(), Blocks.AZURE_BLUET.defaultBlockState(), Blocks.OXEYE_DAISY.defaultBlockState(),
 							Blocks.RED_TULIP.defaultBlockState()));
-				} else if (roll < 0.7F) {
+				} else if (roll < 0.8F) {
 					put(base, Blocks.PUMPKIN.defaultBlockState());
-				} else if (roll < 0.82F) {
-					put(base, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(CarvedPumpkinBlock.FACING, outward));
 				} else if (roll < 0.92F) {
-					flower(base, Blocks.PODZOL.defaultBlockState(), pick(Blocks.RED_MUSHROOM.defaultBlockState(), Blocks.BROWN_MUSHROOM.defaultBlockState()));
+					put(base, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(CarvedPumpkinBlock.FACING, outward));
 				} else {
-					put(base, Blocks.CLAY.defaultBlockState());
+					sunk(base, Blocks.CLAY.defaultBlockState());
 				}
 			}
 		}
 	}
 
-	private void flower(BlockPos base, BlockState soil, BlockState plant) {
-		put(base, soil);
-		put(base.above(), plant);
+	/** A plant on its soil, the soil sunk into the ground under it. */
+	private void plant(BlockPos base, BlockState soil, BlockState plant) {
+		sunk(base, soil);
+		put(base, plant);
+	}
+
+	/** A ground block in place of the top block under {@code base}, flush with the ground around it. */
+	private void sunk(BlockPos base, BlockState ground) {
+		put(base.below(), ground);
 	}
 
 	private void cactus(BlockPos base, BlockState sand) {
-		put(base, sand);
-		put(base.above(), Blocks.CACTUS.defaultBlockState());
+		sunk(base, sand);
+		put(base, Blocks.CACTUS.defaultBlockState());
 		if (random.nextFloat() < 0.5F) {
-			put(base.above(2), Blocks.CACTUS_FLOWER.defaultBlockState());
+			put(base.above(), Blocks.CACTUS_FLOWER.defaultBlockState());
 		}
 	}
 
