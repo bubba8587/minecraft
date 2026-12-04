@@ -249,6 +249,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Scuttler Golem**: a sculk ant (pumpkin plus two flat sculk blocks) that carries a whole barrel, contents and all, underground from a pickup to a drop-off. (`golem/scuttler/ScuttlerGolem`, `specs/world-tweaks/README.md`)
 - **Scuttler stations**: the placeholder pickup (a barrel on sculk) and drop-off (sculk) a Scuttler links, sinking and surfacing through 2x2 sculk patches. Not test world stations. (`golem/scuttler/ScuttlerStations`, `specs/world-tweaks/README.md`)
 - **Stoker Golem**: a carved pumpkin on chiseled polished blackstone; it works nearby furnaces, smokers, and blast furnaces from nearby chests. (`golem/stoker/StokerGolem`, `specs/world-tweaks/README.md`)
+- **Tether Golem**: a carved pumpkin on a Lodestone (keeping the Lodestone as its base); hovers in Shulker-bullet steps, trails a tidy End Rod return line, and cycles leashed players, mobs, or boats between up to 4 remembered Lodestones. (`golem/tether/TetherGolem`, `specs/world-tweaks/tether-golem.md`)
 
 ## Extra Recipes
 

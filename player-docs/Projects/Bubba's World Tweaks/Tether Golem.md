@@ -1,0 +1,46 @@
+# Tether Golem
+
+*Part of [[Bubba's World Tweaks]].*
+
+> [!infobox] Tether Golem
+> | | |
+> |---|---|
+> | **Type** | Golem (built) |
+> | **Mod** | [[Bubba's World Tweaks]] |
+> | **Health** | 20 (10 hearts) |
+> | **Size** | 0.55 blocks wide, 0.55 blocks tall |
+> | **Built from** | Carved pumpkin or jack o'lantern on one Lodestone (Lodestone is kept) |
+> | **Breathes underwater** | Yes |
+> | **Spawn egg** | Yes |
+> | **Drops** | Nothing |
+
+A **Tether Golem** is a small hovering Lodestone cube that follows you through caves and underwater passages, laying a tidy End Rod return trail back to its Lodestone and shuttling leashed cargo between up to 4 remembered Lodestones.
+
+## Obtaining
+
+- Place a carved pumpkin or jack o'lantern on top of a **Lodestone**. Only the pumpkin is used up; the Lodestone stays in place as the golem's base station.
+- It never spawns naturally.
+- In Creative, the Tether Golem Spawn Egg is in the Spawn Eggs tab.
+
+## Cave-diver guideline
+
+- **Right-click** the Tether Golem to make it follow you. It glides behind and slightly above you in cardinal steps (like a Shulker projectile), works underwater, and takes no fall damage.
+- **Right-click again** to park it in place. Its return trail stays lit while it hovers there.
+- As it follows you, the trail automatically pulls taut across open rooms and prunes dead-end loops when you backtrack, so the line always shows the direct way back to its Lodestone.
+- A brighter End Rod pulse travels along the line from the golem toward the Lodestone so you can tell which way is home in dark caves.
+- **Sneak + right-click** away from a Lodestone to send a bright sonar pulse down the line.
+
+## Multi-Lodestone transport
+
+- Walk the Tether Golem to another **Lodestone** and **sneak + right-click** it within 4 blocks of the Lodestone. It saves the tidy trail as a leg and adds that Lodestone to its memory (up to **4 stations** in order).
+- **Attach a Lead** between the Tether Golem and yourself, a mob, or a boat:
+  - It pauses for 3 seconds (chiming as it winds up), then glides along its saved path—reeling back to its current Lodestone when away from base, or cycling to the next Lodestone in memory when parked at a station (`A ↔ B` or `A → B → C → A`).
+  - Suspend Lodestones 6–7 blocks above open platforms to carry leashed mobs or boats cleanly over open air.
+  - Right-clicking during the pause or cutting the Lead cancels the trip.
+- Breaking a remembered Lodestone removes it from the golem's route.
+
+## See also
+
+- [[Amethyst Golem]]
+- [[Scuttler Golem]]
+- [[Stoker Golem]]

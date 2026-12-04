@@ -46,10 +46,10 @@ Lets you brew, enchant, socket, and invert effect gems using vanilla workstation
 - **39 Effects:** Covers vanilla potion effects, non-potion effects (Wind Burst, Weaving, Oozing, Silence, Ender, Breeze), and loot-only gems (Haste, Luck, Health Boost, Hero of the Village, Resistance). Mobs in harder structures can spawn wearing gemmed gear too.
 
 ### [Bubba's World Tweaks](mods/bubbas_world_tweaks)
-Adds lava fishing, three buildable golems, Deep-Sea Fortresses, and Nether world mechanics.
+Adds lava fishing, four buildable golems, Deep-Sea Fortresses, and Nether world mechanics.
 
 - **Lava & Soulfire Lava Fishing:** Find **Fire Fishing** in Nether chests or piglin bartering to fish in lava for cooked, fireproof fish and fire treasure. With Reworked Mobs, use **Soulguard** on a rod to fish **Soulfire Lava** for Bonefish, double XP, Soul Salmon, Ghost Puffers (short-duration Phasing), and soul enchantment books.
-- **Three Buildable Golems:** **Amethyst Golems** record note-block songs and play them on jukeboxes; **Scuttler Golems** carry whole barrels underground between sculk pads; **Stoker Golems** load furnaces, smokers, and blast furnaces from nearby chests.
+- **Four Buildable Golems:** **Amethyst Golems** record note-block songs and play them on jukeboxes; **Scuttler Golems** carry whole barrels underground between sculk pads; **Stoker Golems** load furnaces, smokers, and blast furnaces from nearby chests; **Tether Golems** follow you from a Lodestone laying a tidy End Rod return trail and shuttle leashed players, mobs, or boats between up to 4 Lodestones.
 - **Deep-Sea Fortresses:** Underwater strongholds with conduit courtyards, bubble lifts, and treasure, located by dolphins or explorer maps.
 - **Other tweaks:** Erupting lava geysers with glider updrafts, Soulfire Lava pools and dripstone cauldrons (40,000-tick furnace fuel), floor-chosen stone generators (deepslate, end stone, blackstone, netherrack, crying obsidian), and the **Parasitic** mending enchantment.
 

@@ -25,7 +25,7 @@ side: client and server
 - Fishing rods work in lava, with their own catch.
 - Adds the Parasitic enchantment.
 - Flooded fortresses sit on the floor of the deep oceans.
-- Adds three golems the player can build: one that sings, one that carries barrels and one that tends furnaces.
+- Adds four golems the player can build: one that sings, one that carries barrels, one that tends furnaces and one that lays return lines between Lodestones.
 
 ## Lava bubbles and geysers
 
@@ -73,6 +73,7 @@ side: client and server
 - [[Amethyst Golem]]: records note block tunes and sings them back in amethyst from its jukebox; dances to discs and chimes to vibrations.
 - [[Scuttler Golem]]: a sculk ant that carries a whole barrel underground from a pickup to a drop-off.
 - [[Stoker Golem]]: a walking furnace that keeps nearby furnaces, smokers and blast furnaces cooking from nearby chests.
+- [[Tether Golem]]: a hovering Lodestone construct that follows you with a tidy End Rod return trail and shuttles leashed players, mobs or boats between up to 4 Lodestones.
 
 ## Advancements
 

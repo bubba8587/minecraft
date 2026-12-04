@@ -13,3 +13,4 @@ First release, for Minecraft 26.3.
 - Amethyst Golem: built from a carved pumpkin on an amethyst block. Records note block tunes and sings them back from its jukebox, dances to music discs, and has four cosmetic variants selected by name tag.
 - Scuttler Golem: built from a carved pumpkin and two sculk blocks in a line. Carries an entire barrel, contents included, underground from a pickup to a drop-off.
 - Stoker Golem: built from a carved pumpkin on chiseled polished blackstone. Feeds nearby furnaces, smokers, and blast furnaces from nearby chests.
+- Tether Golem: built from a carved pumpkin on a Lodestone (leaving the Lodestone as its base station). Trails a tidy End Rod return line as it follows you, links up to 4 Lodestone stations, and reels or shuttles leashed players, mobs, or boats along its saved path.

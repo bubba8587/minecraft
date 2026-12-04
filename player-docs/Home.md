@@ -16,7 +16,7 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 | [[Bubba's Reworked Beacons]] | Fabric mod | Beacons with one item slot instead of fixed powers, and paired beacons that work underground. |
 | [[Bubba's Totems & Artifacts]] | Fabric mod | Found artifacts: the Grave Talisman and eleven totems, many usable in beacons or as statues, plus relic maps leading to buried vaults. |
 | [[Bubba's Reworked Mining]] | Fabric mod | Overhauled tool progression with stronger Efficiency and Unbreaking, rare finds in stone, True Unbreaking, and quartz gear for the Nether. |
-| [[Bubba's World Tweaks]] | Fabric mod | Lava geysers, new stone generators, the Parasitic enchantment, deep-sea fortresses, and three buildable golems. |
+| [[Bubba's World Tweaks]] | Fabric mod | Lava geysers, new stone generators, the Parasitic enchantment, deep-sea fortresses, and four buildable golems. |
 
 - Each project has a folder in `Projects/`: an overview page named after the project, plus a page per topic.
 
@@ -54,7 +54,7 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 - [[Stone Generators]]: the floor block under a lava generator picks its stone, making deepslate, end stone, crying obsidian, blackstone, and netherrack farmable.
 - [[Parasitic]], an enchantment that repairs its item by draining the wearer's health.
 - Flooded [[Deep-Sea Fortresses]] on deep ocean floors.
-- Three buildable golems: the singing [[Amethyst Golem]], the barrel-carrying [[Scuttler Golem]], and the furnace-tending [[Stoker Golem]].
+- Four buildable golems: the singing [[Amethyst Golem]], the barrel-carrying [[Scuttler Golem]], the furnace-tending [[Stoker Golem]], and the guideline-laying [[Tether Golem]].
 
 **[[Bubba's Extra Recipes]]**
 - A [[Recipe List]] for awkward or grindy items, as a datapack.

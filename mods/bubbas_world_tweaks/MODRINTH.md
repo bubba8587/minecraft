@@ -1,4 +1,4 @@
-Adds lava geysers, lava fishing, new stone generators, the Parasitic enchantment, deep-sea fortresses, and three buildable golems.
+Adds lava geysers, lava fishing, new stone generators, the Parasitic enchantment, deep-sea fortresses, and four buildable golems.
 
 ## Lava bubbles and geysers
 
@@ -15,6 +15,7 @@ None of these spawn naturally; build them like iron or copper golems.
 - **Amethyst Golem:** carved pumpkin on an amethyst block. Records note block tunes and sings them back from its jukebox, staying in sync with other golems singing the same song.
 - **Stoker Golem:** carved pumpkin on chiseled polished blackstone. Feeds furnaces, smokers, and blast furnaces from nearby chests and empties finished outputs.
 - **Scuttler Golem:** carved pumpkin and two sculk blocks laid flat in a line. Hauls an entire barrel (contents included) underground between 2x2 sculk pickup and drop-off pads at any distance.
+- **Tether Golem:** carved pumpkin on a Lodestone (the Lodestone stays as its base station). Right-click to have it follow you and lay a tidy End Rod return trail, sneak + right-click near other Lodestones to link up to 4 stations, and attach a Lead to reel back or shuttle leashed players, mobs, or boats between stations.
 
 ## Stone generators
 
