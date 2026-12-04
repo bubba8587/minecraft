@@ -38,6 +38,18 @@ public final class SpoolPath {
 		this.nodes.clear();
 	}
 
+	/** Current farthest node on the line (used when reeling back to the Lodestone). */
+	public Vec3 lastNode() {
+		return this.nodes.getLast();
+	}
+
+	/** Pops the farthest node once the reeling golem passes it, keeping the Lodestone anchor at index 0. */
+	public void popLast() {
+		if (this.nodes.size() > 1) {
+			this.nodes.removeLast();
+		}
+	}
+
 	/** Starts a fresh path anchored above the given Lodestone. */
 	public void anchor(BlockPos lodestone) {
 		this.nodes.clear();

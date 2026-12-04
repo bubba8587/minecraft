@@ -115,4 +115,31 @@ public class SpoolGolemGameTest {
 				"restored path size " + restored.spoolPath().size() + " != " + savedNodes);
 		helper.succeed();
 	}
+
+	@GameTest(maxTicks = 200)
+	public void leashedCargoReelsBackToLodestone(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos baseRel = new BlockPos(0, 1, 0);
+		helper.setBlock(baseRel, Blocks.LODESTONE);
+		BlockPos baseAbs = helper.absolutePos(baseRel);
+
+		SpoolGolem golem = helper.spawn(SpoolGolems.SPOOL_GOLEM, new BlockPos(4, 2, 4));
+		golem.setBasePos(baseAbs);
+		Vec3 p0 = SpoolPath.anchorPoint(baseAbs);
+		golem.spoolPath().record(level, p0.add(2.0, 0.0, 2.0));
+		golem.spoolPath().record(level, p0.add(4.0, 0.0, 4.0));
+
+		// Attach a live pig to the Spool Golem with a lead: after the pause, the golem reels back to base towing it.
+		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(4, 1, 4));
+		pig.setLeashedTo(golem, true);
+
+		helper.succeedWhen(() -> {
+			double golemDist = golem.centerPos().distanceTo(p0);
+			double pigDist = pig.position().distanceTo(p0);
+			helper.assertTrue(!golem.isReeling() && golem.reelPauseTicks() == 0,
+					"golem still reeling=" + golem.isReeling() + " pause=" + golem.reelPauseTicks());
+			helper.assertTrue(golemDist < 2.0, "golem should reach its Lodestone base, dist=" + golemDist);
+			helper.assertTrue(pigDist < 4.5, "leashed pig should be dragged near the Lodestone, dist=" + pigDist);
+		});
+	}
 }

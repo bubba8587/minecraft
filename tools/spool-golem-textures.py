@@ -37,18 +37,19 @@ def draw_box_faces(img, glow, scale, ox, oy, w, h, d, is_band=False):
                 if gcol is not None:
                     gx[cx, cy] = gcol
 
-    def stone_face(dx, dy, fw, fh, front=False):
+    def stone_face(dx, dy, fw, fh, glowing_side=False, is_top=False):
         if dx == 0 or dy == 0 or dx == fw - 1 or dy == fh - 1:
             return STONE_EDGE, None
         if scale == 2 and (dx == 1 or dy == 1 or dx == fw - 2 or dy == fh - 2):
             return STONE_DARK, None
-        # Chiseled inner square ring (lodestone motif)
         mx, my = fw // 2, fh // 2
         dist = max(abs(dx - mx), abs(dy - my))
-        if front and dist <= scale:
+        if glowing_side and dist <= scale:
             if dist == 0 or (scale == 2 and dist == 1):
                 return CORE_GLOW, CORE_GLOW
             return CORE_DIM, CORE_RING
+        if is_top and (abs(dx - mx) == 0 or abs(dy - my) == 0) and dist <= 2 * scale:
+            return (CORE_GLOW, CORE_GLOW) if dist == 0 else (IRON_BRIGHT, CORE_RING)
         if dist == 2 * scale:
             return STONE_DARK, None
         if (dx + dy) % (2 * scale) == 0:
@@ -64,18 +65,18 @@ def draw_box_faces(img, glow, scale, ox, oy, w, h, d, is_band=False):
 
     # Top, Bottom, Right, Front, Left, Back
     faces = [
-        (ox + d, oy, w, d, False),
-        (ox + d + w, oy, w, d, False),
-        (ox, oy + d, d, h, False),
-        (ox + d, oy + d, w, h, True),
-        (ox + d + w, oy + d, d, h, False),
-        (ox + d + w + d, oy + d, w, h, False),
+        (ox + d, oy, w, d, False, True),
+        (ox + d + w, oy, w, d, False, False),
+        (ox, oy + d, d, h, True, False),
+        (ox + d, oy + d, w, h, True, False),
+        (ox + d + w, oy + d, d, h, True, False),
+        (ox + d + w + d, oy + d, w, h, True, False),
     ]
-    for fx, fy, fw, fh, is_front in faces:
+    for fx, fy, fw, fh, glow_side, is_top in faces:
         if is_band:
             fill_rect(fx, fy, fw, fh, band_face)
         else:
-            fill_rect(fx, fy, fw, fh, lambda dx, dy, rw, rh, f=is_front: stone_face(dx, dy, rw, rh, f))
+            fill_rect(fx, fy, fw, fh, lambda dx, dy, rw, rh, gs=glow_side, tp=is_top: stone_face(dx, dy, rw, rh, gs, tp))
 
 
 def make_entity(scale):

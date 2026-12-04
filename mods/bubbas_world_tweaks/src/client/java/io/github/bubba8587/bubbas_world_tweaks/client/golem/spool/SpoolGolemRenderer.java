@@ -44,7 +44,7 @@ public class SpoolGolemRenderer extends MobRenderer<SpoolGolem, SpoolGolemRender
 	@Override
 	public void extractRenderState(SpoolGolem entity, SpoolGolemRenderState state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
-		state.following = entity.isFollowing();
+		state.following = entity.isFollowing() || entity.isReeling();
 		state.glow = entity.glow(partialTicks);
 	}
 }

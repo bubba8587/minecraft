@@ -193,4 +193,7 @@ public final class WorldTweaksTuning {
 	public static final double SPOOL_PARTICLE_SPACING = 1.4;
 	/** Search radius when sneak-right-clicking to bind a new Lodestone base station. */
 	public static final int SPOOL_REBIND_RADIUS = 4;
+	/** Pause before reeling back to the Lodestone when leashed, and reel-in glide speed. */
+	public static final int SPOOL_REEL_PAUSE_TICKS = 60;
+	public static final double SPOOL_REEL_SPEED = 0.22;
 }

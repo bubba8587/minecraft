@@ -11,7 +11,8 @@ A cave-diver guideline golem: hovers behind you in Shulker-bullet-style cardinal
 - **Follow / Stay:** right-click to have it follow you and lay its guideline; right-click again to park it in place (its guideline stays visible).
 - **Tidy return path:** as it moves, open zig-zags pull taut and backtracking near an earlier point prunes the dead-end loop, so the line always shows the direct way back to its Lodestone. A travelling End Rod pulse flows from the golem toward the Lodestone so you can read the homeward direction in dark caves.
 - **Re-bind or ping:** sneak + right-click near a Lodestone (within 4 blocks) to bind a new base station; sneak + right-click away from a Lodestone to send a bright sonar pulse down the line.
-- **Look:** a small square Lodestone cube (7x7x7) with two counter-rotating iron gyroscope bands and a glowing cyan-white compass core.
+- **Lead reel-in (owner, 2026-12-04):** attaching a Lead to the golem (yourself or another leashed mob/boat) makes it pause 3 seconds (`SPOOL_REEL_PAUSE_TICKS` 60), then backtrack node-by-node to its Lodestone, reeling the guideline in and towing whatever is leashed along with it. Right-clicking during the pause or cutting the lead cancels.
+- **Look:** a small square Lodestone cube (7x7x7) with two counter-rotating iron gyroscope bands and a glowing cyan-white compass core on all four sides.
 
 **As built:**
 

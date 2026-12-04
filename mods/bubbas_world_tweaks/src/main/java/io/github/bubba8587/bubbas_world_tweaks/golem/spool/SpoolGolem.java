@@ -20,12 +20,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
+import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -35,9 +38,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Spool Golem (cave diver): hovers via cardinal Shulker-bullet steps and trails a tidy return line to its Lodestone. */
+/** Spool Golem (cave diver): hovers via cardinal steps, trails a tidy return line, and reels leashed cargo back to its Lodestone. */
 public class SpoolGolem extends AbstractGolem {
 	private static final EntityDataAccessor<Boolean> DATA_FOLLOWING = SynchedEntityData.defineId(SpoolGolem.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Boolean> DATA_REELING = SynchedEntityData.defineId(SpoolGolem.class, EntityDataSerializers.BOOLEAN);
 	private static final float GLOW_STEP = 0.12F;
 
 	private final SpoolPath path = new SpoolPath();
@@ -48,6 +52,8 @@ public class SpoolGolem extends AbstractGolem {
 	private double targetDeltaX;
 	private double targetDeltaY;
 	private double targetDeltaZ;
+	private int reelPauseTicks;
+	private boolean reelSuppressed;
 
 	private float glow;
 	private float glowO;
@@ -69,6 +75,7 @@ public class SpoolGolem extends AbstractGolem {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_FOLLOWING, false);
+		builder.define(DATA_REELING, false);
 	}
 
 	public boolean isFollowing() {
@@ -83,6 +90,18 @@ public class SpoolGolem extends AbstractGolem {
 		}
 	}
 
+	public boolean isReeling() {
+		return this.entityData.get(DATA_REELING);
+	}
+
+	private void setReeling(boolean reeling) {
+		this.entityData.set(DATA_REELING, reeling);
+	}
+
+	public int reelPauseTicks() {
+		return this.reelPauseTicks;
+	}
+
 	public @Nullable BlockPos basePos() {
 		return this.basePos;
 	}
@@ -94,6 +113,7 @@ public class SpoolGolem extends AbstractGolem {
 		} else {
 			this.path.clear();
 		}
+		this.cancelReel();
 	}
 
 	public SpoolPath spoolPath() {
@@ -121,6 +141,20 @@ public class SpoolGolem extends AbstractGolem {
 	@Override
 	public boolean canBreatheUnderwater() {
 		return true;
+	}
+
+	@Override
+	public double leashSnapDistance() {
+		return this.isReeling() || this.reelPauseTicks > 0 ? 18.0 : super.leashSnapDistance();
+	}
+
+	@Override
+	public boolean checkElasticInteractions(Entity holder, Leashable.LeashData data) {
+		// While reeling back to the Lodestone, the golem tows its holder instead of being yanked backward.
+		if (this.isReeling() || this.reelPauseTicks > 0) {
+			return false;
+		}
+		return super.checkElasticInteractions(holder, data);
 	}
 
 	@Override
@@ -154,6 +188,12 @@ public class SpoolGolem extends AbstractGolem {
 			}
 			return InteractionResult.SUCCESS;
 		}
+		if (this.isReeling() || this.reelPauseTicks > 0) {
+			this.cancelReel();
+			this.reelSuppressed = true;
+			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 0.7F);
+			return InteractionResult.SUCCESS;
+		}
 		boolean next = !this.isFollowing();
 		this.setFollowing(next);
 		this.ownerUuid = next ? player.getUUID() : this.ownerUuid;
@@ -169,12 +209,17 @@ public class SpoolGolem extends AbstractGolem {
 		return InteractionResult.SUCCESS;
 	}
 
+	private void cancelReel() {
+		this.reelPauseTicks = 0;
+		this.setReeling(false);
+	}
+
 	@Override
 	public void tick() {
 		super.tick();
 		if (this.level().isClientSide()) {
 			this.glowO = this.glow;
-			float target = this.isFollowing() ? 1.0F : 0.35F;
+			float target = (this.isFollowing() || this.isReeling()) ? 1.0F : 0.45F;
 			if (this.glow < target) {
 				this.glow = Math.min(target, this.glow + GLOW_STEP);
 			} else if (this.glow > target) {
@@ -186,12 +231,41 @@ public class SpoolGolem extends AbstractGolem {
 		if (this.basePos != null && server.isLoaded(this.basePos) && !server.getBlockState(this.basePos).is(Blocks.LODESTONE)) {
 			this.basePos = null;
 			this.path.clear();
+			this.cancelReel();
 		}
-		if (this.isFollowing()) {
+		List<Entity> cargo = collectLeashedCargo(server);
+		if (cargo.isEmpty()) {
+			this.reelSuppressed = false;
+			if (this.isReeling() || this.reelPauseTicks > 0) {
+				this.cancelReel();
+			}
+		} else if (!this.reelSuppressed && this.basePos != null && !this.isReeling() && this.reelPauseTicks <= 0 && !atBase()) {
+			// Something was leashed to the golem away from base: pause briefly, then backtrack to the Lodestone.
+			this.setFollowing(false);
+			this.reelPauseTicks = WorldTweaksTuning.SPOOL_REEL_PAUSE_TICKS;
+			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 1.35F);
+		}
+
+		if (this.reelPauseTicks > 0) {
+			this.reelPauseTicks--;
+			this.setDeltaMovement(this.getDeltaMovement().scale(0.75));
+			if (this.reelPauseTicks % 15 == 0) {
+				Vec3 c = this.centerPos();
+				server.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 5, 0.25, 0.25, 0.25, 0.02);
+				this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 1.0F + 0.1F * (3 - this.reelPauseTicks / 20));
+			}
+			if (this.reelPauseTicks == 0) {
+				this.setReeling(true);
+				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.5F);
+			}
+		} else if (this.isReeling()) {
+			tickReel(server, cargo);
+		} else if (this.isFollowing()) {
 			tickFollow(server);
 		} else {
 			this.setDeltaMovement(this.getDeltaMovement().scale(0.8));
 		}
+
 		Vec3 vel = this.getDeltaMovement();
 		if (vel.lengthSqr() > 1e-5) {
 			this.move(MoverType.SELF, vel);
@@ -207,12 +281,96 @@ public class SpoolGolem extends AbstractGolem {
 			if (this.path.isEmpty()) {
 				this.path.anchor(this.basePos);
 			}
-			if (this.isFollowing()) {
+			if (this.isFollowing() && !this.isReeling()) {
 				this.path.record(server, this.centerPos());
 			}
 			if (server.getGameTime() % WorldTweaksTuning.SPOOL_PARTICLE_INTERVAL == 0) {
 				this.path.emitParticles(server, this.centerPos(), server.getGameTime(), false);
 			}
+		}
+	}
+
+	private boolean atBase() {
+		return this.basePos != null && this.path.size() <= 1 && this.centerPos().distanceToSqr(SpoolPath.anchorPoint(this.basePos)) <= 2.25;
+	}
+
+	/** Collects the golem's own leash holder (unless a fence knot) and any entities leashed to the golem. */
+	private List<Entity> collectLeashedCargo(ServerLevel server) {
+		List<Entity> cargo = new ArrayList<>();
+		if (this.isLeashed()) {
+			Entity holder = this.getLeashHolder();
+			if (holder != null && !(holder instanceof LeashFenceKnotEntity) && holder.isAlive()) {
+				cargo.add(holder);
+			}
+		}
+		for (Entity other : server.getEntities(this, this.getBoundingBox().inflate(14.0), e -> e instanceof Leashable l && l.getLeashHolder() == this)) {
+			if (other.isAlive()) {
+				cargo.add(other);
+			}
+		}
+		return cargo;
+	}
+
+	/** Backtracks along {@link #path} toward the Lodestone while towing all leashed cargo. */
+	private void tickReel(ServerLevel server, List<Entity> cargo) {
+		if (this.basePos == null || cargo.isEmpty()) {
+			this.cancelReel();
+			return;
+		}
+		if (this.path.isEmpty()) {
+			this.path.anchor(this.basePos);
+		}
+		Vec3 target = this.path.lastNode();
+		Vec3 here = this.centerPos();
+		while (this.path.size() > 1 && here.distanceToSqr(target) <= 1.25 * 1.25) {
+			this.path.popLast();
+			target = this.path.lastNode();
+		}
+		if (this.path.size() <= 1 && here.distanceToSqr(target) <= 0.85 * 0.85) {
+			this.setDeltaMovement(Vec3.ZERO);
+			this.cancelReel();
+			this.reelSuppressed = true;
+			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.0F);
+			server.sendParticles(ParticleTypes.END_ROD, here.x, here.y, here.z, 12, 0.3, 0.3, 0.3, 0.03);
+			return;
+		}
+
+		// Wait if any towed entity fell far behind so the lead never snaps around corners.
+		boolean waitingForCargo = false;
+		for (Entity e : cargo) {
+			double dist = e.position().distanceTo(here);
+			if (dist > 2.4) {
+				Vec3 pullDir = here.subtract(e.position().add(0.0, e.getBbHeight() * 0.5, 0.0));
+				double len = pullDir.length();
+				if (len > 1e-3) {
+					double strength = Math.min(0.52, 0.18 + (dist - 2.4) * 0.06);
+					Vec3 pull = pullDir.scale(strength / len);
+					if (here.y > e.getY() + 0.5) {
+						pull = new Vec3(pull.x, Math.max(pull.y, 0.18), pull.z);
+					}
+					e.setDeltaMovement(e.getDeltaMovement().scale(0.65).add(pull));
+					e.needsSync = true;
+					e.resetFallDistance();
+				}
+			}
+			if (dist > 7.0) {
+				waitingForCargo = true;
+			}
+		}
+		if (waitingForCargo) {
+			this.setDeltaMovement(this.getDeltaMovement().scale(0.7));
+			return;
+		}
+
+		Vec3 step = target.subtract(here);
+		double dist = step.length();
+		if (dist > 1e-3) {
+			Vec3 desired = step.scale(Math.min(WorldTweaksTuning.SPOOL_REEL_SPEED, dist) / dist);
+			Vec3 cur = this.getDeltaMovement();
+			this.setDeltaMovement(cur.add(desired.subtract(cur).scale(0.35)));
+		}
+		if (this.tickCount % 3 == 0) {
+			server.sendParticles(ParticleTypes.END_ROD, here.x, here.y, here.z, 1, 0.05, 0.05, 0.05, 0.0);
 		}
 	}
 
@@ -346,6 +504,8 @@ public class SpoolGolem extends AbstractGolem {
 		output.storeNullable("base", BlockPos.CODEC, this.basePos);
 		output.storeNullable("owner", UUIDUtil.CODEC, this.ownerUuid);
 		output.putBoolean("following", this.isFollowing());
+		output.putBoolean("reeling", this.isReeling());
+		output.putInt("reel_pause", this.reelPauseTicks);
 		if (!this.path.isEmpty()) {
 			output.putIntArray("path", this.path.encode());
 		}
@@ -357,6 +517,8 @@ public class SpoolGolem extends AbstractGolem {
 		this.basePos = input.read("base", BlockPos.CODEC).orElse(null);
 		this.ownerUuid = input.read("owner", UUIDUtil.CODEC).orElse(null);
 		this.setFollowing(input.getBooleanOr("following", false));
+		this.setReeling(input.getBooleanOr("reeling", false));
+		this.reelPauseTicks = input.getIntOr("reel_pause", 0);
 		input.getIntArray("path").ifPresent(this.path::decode);
 		if (this.basePos != null && this.path.isEmpty()) {
 			this.path.anchor(this.basePos);
