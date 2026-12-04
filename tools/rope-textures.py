@@ -11,14 +11,18 @@ RES16 = ROOT / "mods/bubbas_world_tweaks/src/main/resources/assets/bubbas_world_
 RES32 = ROOT / "mods/bubbas_world_tweaks/src/main/resources/resourcepacks/bubbas_world_tweaks_32x/assets/bubbas_world_tweaks/textures"
 
 ROPE_PAL = [
-    (112, 82, 46, 255),   # dark twist
-    (152, 116, 68, 255),  # mid hemp
-    (186, 148, 92, 255),  # light hemp
-    (210, 174, 118, 255), # highlight
+    (98, 70, 38, 255),    # deep twist seam
+    (142, 106, 60, 255),  # mid hemp
+    (178, 140, 86, 255),  # warm hemp
+    (208, 172, 114, 255), # bright strand highlight
 ]
 
-# Lush jungle foliage tint applied to vanilla grayscale vine.png
-JUNGLE_TINT = (0.38, 0.78, 0.24)
+STEM_PAL = [
+    (28, 66, 22, 255),    # dark barky vine groove
+    (44, 96, 30, 255),    # mid vine stalk
+    (62, 126, 38, 255),   # fresh green stalk
+    (84, 148, 48, 255),   # sunlit stalk ridge
+]
 
 
 def load_vanilla_vine() -> Image.Image:
@@ -31,6 +35,7 @@ def load_vanilla_vine() -> Image.Image:
 
 
 def tint_vanilla_vine(vine_gray: Image.Image) -> Image.Image:
+    """Applies rich jungle foliage shading to actual vanilla vine.png, preserving every cutout pixel."""
     out = vine_gray.copy()
     px = out.load()
     w, h = out.size
@@ -39,49 +44,67 @@ def tint_vanilla_vine(vine_gray: Image.Image) -> Image.Image:
             r, g, b, a = px[x, y]
             if a == 0:
                 continue
-            nr = min(255, int(r * JUNGLE_TINT[0]))
-            ng = min(255, int(g * JUNGLE_TINT[1]))
-            nb = min(255, int(b * JUNGLE_TINT[2]))
+            # Slight organic warm/cool leaf variation across clusters
+            warm = ((x * 5 + y * 3) % 7) * 0.015
+            nr = min(255, int(r * (0.32 + warm)))
+            ng = min(255, int(g * (0.74 + warm * 0.6)))
+            nb = min(255, int(b * (0.20 + warm * 0.2)))
             px[x, y] = (nr, ng, nb, a)
     return out
 
 
-def make_hanging_vine_shaft(vanilla_tinted: Image.Image) -> Image.Image:
-    """Combines actual vanilla vine.png foliage with a twisted central vine stalk for crossed-plane rendering."""
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    src = vanilla_tinted.load()
-    dst = img.load()
-    # Keep the middle 10px of vanilla vine.png for lush side leaves & tendrils
-    for y in range(16):
-        for x in range(3, 13):
-            r, g, b, a = src[x, y]
-            if a > 0:
-                dst[x, y] = (r, g, b, a)
-    # Reinforce a continuous organic twisted woody-green stem through columns 7..8
-    for y in range(16):
-        cx = 7 + (1 if (y // 4) % 2 == 0 else 0)
-        dst[cx, y] = (46, 108, 32, 255)
-        if dst[cx - 1, y][3] == 0 and y % 3 == 0:
-            dst[cx - 1, y] = (68, 146, 44, 255)
-        if dst[cx + 1, y][3] == 0 and y % 3 == 1:
-            dst[cx + 1, y] = (58, 130, 38, 255)
+def make_vine_stem(size: int) -> Image.Image:
+    """Twisted woody-green organic vine stalk texture for 3D stem cores and catenary tubes."""
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    px = img.load()
+    s = size // 16
+    for y in range(size):
+        for x in range(size):
+            gx, gy = x // s, y // s
+            twist = (gx + (gy // 2)) % 4
+            if (gx * 3 + gy * 7) % 11 == 0:
+                twist = 3
+            px[x, y] = STEM_PAL[twist]
     return img
 
 
-def make_hanging_vine_end(shaft: Image.Image) -> Image.Image:
-    """Tapers the bottom 5px of the vine into organic dangling leaf tendrils."""
-    img = shaft.copy()
+def make_hanging_vine_end(vanilla_tinted: Image.Image) -> Image.Image:
+    """Tapers the lower portion of vanilla vine.png into organic dangling leaf tendrils."""
+    img = vanilla_tinted.copy()
     px = img.load()
-    for y in range(11, 16):
+    for y in range(9, 16):
         for x in range(16):
             dist = abs(x - 7.5)
-            max_w = max(0.5, 4.5 - (y - 10) * 0.9)
+            max_w = max(0.8, 6.2 - (y - 8) * 0.85)
             if dist > max_w:
                 px[x, y] = (0, 0, 0, 0)
-    # Bright leaf-bud tip at bottom center
-    px[7, 13] = (86, 168, 54, 255)
-    px[8, 14] = (74, 152, 46, 255)
-    px[7, 15] = (54, 120, 36, 255)
+    # Add two delicate hanging tendril tips at bottom
+    for (tx, ty, c) in [
+        (7, 13, (64, 142, 42, 255)),
+        (8, 14, (50, 118, 34, 255)),
+        (8, 15, (78, 162, 50, 255)),
+        (6, 12, (42, 102, 28, 255)),
+    ]:
+        px[tx, ty] = c
+    return img
+
+
+def make_vine_drape(vanilla_tinted: Image.Image) -> Image.Image:
+    """Top-anchored hanging vine leaf curtain derived from vanilla vine.png for draping under catenary spans."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    src = vanilla_tinted.load()
+    dst = img.load()
+    # Scalloped bottom edge so the curtain hangs in natural uneven vine tassels
+    col_depth = [6, 9, 12, 14, 11, 8, 13, 15, 13, 9, 11, 14, 12, 8, 10, 7]
+    for x in range(16):
+        max_y = col_depth[x]
+        for y in range(max_y):
+            r, g, b, a = src[x, y]
+            if a > 0:
+                dst[x, y] = (r, g, b, a)
+        # Ensure top attachment row stays connected to the vine stalk
+        if dst[x, 0][3] == 0 and x % 2 == 0:
+            dst[x, 0] = STEM_PAL[1]
     return img
 
 
@@ -91,7 +114,8 @@ def make_hanging_rope(size: int) -> Image.Image:
     scale = size // 16
     for y in range(size):
         for x in range(size):
-            twist = ((x // scale) + (y // scale)) % 4
+            gx, gy = x // scale, y // scale
+            twist = (gx + gy) % 4
             px[x, y] = ROPE_PAL[twist]
     return img
 
@@ -127,15 +151,13 @@ def make_rope_item(size: int) -> Image.Image:
 
 
 def make_vine_item(vanilla_tinted: Image.Image) -> Image.Image:
-    """Item icon built directly from tinted vanilla vine.png with a thicker twisted swinging stalk."""
     img = vanilla_tinted.copy()
     px = img.load()
-    # Add a clear S-curve vine cord across the vanilla vine cluster so it reads as a swinging vine
     curve = [(7, 1), (8, 2), (8, 3), (9, 4), (9, 5), (8, 6), (7, 7), (6, 8), (6, 9), (7, 10), (8, 11), (8, 12), (7, 13), (7, 14)]
     for x, y in curve:
-        px[x, y] = (46, 108, 32, 255)
+        px[x, y] = STEM_PAL[1]
         if x + 1 < 16:
-            px[x + 1, y] = (78, 158, 48, 255)
+            px[x + 1, y] = STEM_PAL[3]
     return img
 
 
@@ -146,8 +168,8 @@ def save(path: Path, img: Image.Image) -> None:
 
 def main() -> None:
     vanilla_vine = tint_vanilla_vine(load_vanilla_vine())
-    vine_shaft16 = make_hanging_vine_shaft(vanilla_vine)
-    vine_end16 = make_hanging_vine_end(vine_shaft16)
+    vine_end16 = make_hanging_vine_end(vanilla_vine)
+    vine_drape16 = make_vine_drape(vanilla_vine)
     vine_item16 = make_vine_item(vanilla_vine)
 
     save(RES16 / "block/hanging_rope.png", make_hanging_rope(16))
@@ -155,13 +177,17 @@ def main() -> None:
     save(RES16 / "item/rope.png", make_rope_item(16))
     save(RES32 / "item/rope.png", make_rope_item(32))
 
-    save(RES16 / "block/hanging_vine.png", vine_shaft16)
-    save(RES32 / "block/hanging_vine.png", vine_shaft16.resize((32, 32), Image.Resampling.NEAREST))
+    save(RES16 / "block/hanging_vine_stem.png", make_vine_stem(16))
+    save(RES32 / "block/hanging_vine_stem.png", make_vine_stem(32))
+    save(RES16 / "block/hanging_vine.png", vanilla_vine)
+    save(RES32 / "block/hanging_vine.png", vanilla_vine.resize((32, 32), Image.Resampling.NEAREST))
     save(RES16 / "block/hanging_vine_end.png", vine_end16)
     save(RES32 / "block/hanging_vine_end.png", vine_end16.resize((32, 32), Image.Resampling.NEAREST))
+    save(RES16 / "block/hanging_vine_drape.png", vine_drape16)
+    save(RES32 / "block/hanging_vine_drape.png", vine_drape16.resize((32, 32), Image.Resampling.NEAREST))
     save(RES16 / "item/swinging_vine.png", vine_item16)
     save(RES32 / "item/swinging_vine.png", vine_item16.resize((32, 32), Image.Resampling.NEAREST))
-    print("Generated Rope and vanilla-vine-derived Swinging Vine 16x & 32x textures.")
+    print("Generated detailed Rope & vanilla-vine Swinging Vine 16x & 32x textures.")
 
 
 if __name__ == "__main__":

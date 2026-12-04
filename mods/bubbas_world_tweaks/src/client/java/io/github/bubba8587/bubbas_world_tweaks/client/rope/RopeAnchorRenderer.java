@@ -3,6 +3,7 @@ package io.github.bubba8587.bubbas_world_tweaks.client.rope;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import io.github.bubba8587.bubbas_world_tweaks.rope.RopeAnchorEntity;
 import io.github.bubba8587.bubbas_world_tweaks.rope.Ropes;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -12,7 +13,9 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -21,9 +24,15 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
-/** Renders swinging and sagging-span Ropes and Swinging Vines as thick braided/leafy catenary cords. */
+/**
+ * Renders swinging and catenary-spanned Ropes (4-sided 3D UV-mapped braided hemp tube + hook knots)
+ * and Swinging Vines (twisted 3D vine stalk + alpha-cutout hanging vanilla-vine leaf curtains).
+ */
 public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnchorRenderState> {
-	private static final int STEPS = 24;
+	private static final int STEPS = 28;
+	private static final Identifier ROPE_TEX = BubbasWorldTweaks.id("textures/block/hanging_rope.png");
+	private static final Identifier VINE_STEM_TEX = BubbasWorldTweaks.id("textures/block/hanging_vine_stem.png");
+	private static final Identifier VINE_DRAPE_TEX = BubbasWorldTweaks.id("textures/block/hanging_vine_drape.png");
 
 	public RopeAnchorRenderer(EntityRendererProvider.Context context) {
 		super(context);
@@ -48,7 +57,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		if (b == null) {
 			return false;
 		}
-		AABB box = new AABB(a, b).inflate(2.5);
+		AABB box = new AABB(a, b).inflate(3.0);
 		return frustum.isVisible(box);
 	}
 
@@ -102,73 +111,146 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		float dy = (float) (state.endOffset.y - state.startOffset.y);
 		float dz = (float) (state.endOffset.z - state.startOffset.z);
 		float horiz = Mth.sqrt(dx * dx + dz * dz);
-		float width = state.vine ? 0.065F : 0.055F;
-		float sag = state.spanned ? Math.min(2.4F, 0.35F + horiz * 0.14F) : 0.12F;
+		float sag = state.spanned ? Math.min(2.6F, 0.40F + horiz * 0.15F) : 0.12F;
 
-		float perpX = horiz > 1e-4F ? (-dz / horiz) * width : width;
-		float perpZ = horiz > 1e-4F ? (dx / horiz) * width : 0.0F;
+		// Precompute catenary centerline points (with subtle organic meander for vines)
+		Vec3[] pts = new Vec3[STEPS + 1];
+		float[] arcLen = new float[STEPS + 1];
+		Vec3 sideAxis = horiz > 1e-4F ? new Vec3(-dz / horiz, 0.0, dx / horiz) : new Vec3(1.0, 0.0, 0.0);
+		for (int i = 0; i <= STEPS; i++) {
+			float t = i / (float) STEPS;
+			float x = dx * t;
+			float y = dy * t - 4.0F * t * (1.0F - t) * sag;
+			float z = dz * t;
+			if (state.vine) {
+				float wobble = Mth.sin(t * Mth.PI * 5.0F) * 0.06F * (4.0F * t * (1.0F - t));
+				x += (float) sideAxis.x * wobble;
+				z += (float) sideAxis.z * wobble;
+			}
+			pts[i] = new Vec3(x, y, z);
+			arcLen[i] = i == 0 ? 0.0F : arcLen[i - 1] + (float) pts[i].distanceTo(pts[i - 1]);
+		}
 
 		poseStack.pushPose();
 		poseStack.translate(state.startOffset.x, state.startOffset.y, state.startOffset.z);
-		collector.submitCustomGeometry(poseStack, RenderTypes.leash(), (pose, consumer) -> {
+
+		// 1. 4-sided 3D UV-mapped tubular cord (braided hemp for Rope, twisted woody stalk for Swinging Vine)
+		Identifier tubeTex = state.vine ? VINE_STEM_TEX : ROPE_TEX;
+		float radius = state.vine ? 0.052F : 0.064F;
+		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(tubeTex), (pose, vc) -> {
 			Matrix4f mat = pose.pose();
-			// First ribbon (horizontal width)
-			for (int i = 0; i <= STEPS; i++) {
-				emitPair(consumer, mat, dx, dy, dz, sag, perpX, 0.0F, perpZ, i, state);
+			for (int i = 0; i < STEPS; i++) {
+				Vec3 p0 = pts[i];
+				Vec3 p1 = pts[i + 1];
+				Vec3 tang = p1.subtract(p0);
+				if (tang.lengthSqr() < 1e-6) {
+					continue;
+				}
+				tang = tang.normalize();
+				Vec3 up = Math.abs(tang.y) > 0.92 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0);
+				Vec3 right = tang.cross(up).normalize();
+				Vec3 normalUp = right.cross(tang).normalize();
+
+				float v0 = arcLen[i] * 1.4F;
+				float v1 = arcLen[i + 1] * 1.4F;
+				int light = i < STEPS / 2 ? state.startLight : state.endLight;
+
+				Vec3[] r0 = ring(p0, right, normalUp, radius);
+				Vec3[] r1 = ring(p1, right, normalUp, radius);
+				Vec3[] norms = {normalUp, right, normalUp.scale(-1.0), right.scale(-1.0)};
+				float[] uStart = {0.375F, 0.375F, 0.375F, 0.375F};
+				float[] uEnd = {0.625F, 0.625F, 0.625F, 0.625F};
+
+				for (int f = 0; f < 4; f++) {
+					int next = (f + 1) & 3;
+					emitQuad(vc, mat, pose, r0[f], r0[next], r1[next], r1[f], uStart[f], v0, uEnd[f], v1, norms[f], light);
+				}
 			}
-			// Second ribbon (vertical width, crossed 90 deg)
-			for (int i = STEPS; i >= 0; i--) {
-				emitPair(consumer, mat, dx, dy, dz, sag, 0.0F, width, 0.0F, i, state);
-			}
-			// Organic leafy fronds along Swinging Vine cords so they read as vines, not green rope
-			if (state.vine) {
-				for (int i = 2; i <= STEPS - 2; i += 2) {
-					float t = i / (float) STEPS;
-					float x = dx * t;
-					float y = dy * t - 4.0F * t * (1.0F - t) * sag;
-					float z = dz * t;
-					float side = (i % 4 == 0) ? 1.0F : -1.0F;
-					float fx = perpX * 2.4F * side;
-					float fz = perpZ * 2.4F * side;
-					float fy = -0.18F - (i % 3) * 0.05F;
-					int light = i < STEPS / 2 ? state.startLight : state.endLight;
-					float r = (i % 4 == 0) ? 0.22F : 0.16F;
-					float g = (i % 4 == 0) ? 0.56F : 0.46F;
-					float b = 0.14F;
-					// Degenerate bridge into a small hanging leaf diamond
-					consumer.addVertex(mat, x, y, z).setColor(r, g, b, 1.0F).setLight(light);
-					consumer.addVertex(mat, x, y, z).setColor(r, g, b, 1.0F).setLight(light);
-					consumer.addVertex(mat, x + fx * 0.55F, y + fy * 0.45F, z + fz * 0.55F).setColor(r, g, b, 1.0F).setLight(light);
-					consumer.addVertex(mat, x - fx * 0.25F, y + fy * 0.65F, z - fz * 0.25F).setColor(r * 0.85F, g * 0.85F, b * 0.85F, 1.0F).setLight(light);
-					consumer.addVertex(mat, x + fx * 0.2F, y + fy * 1.15F, z + fz * 0.2F).setColor(r * 0.75F, g * 0.75F, b * 0.75F, 1.0F).setLight(light);
-					consumer.addVertex(mat, x + fx * 0.2F, y + fy * 1.15F, z + fz * 0.2F).setColor(r * 0.75F, g * 0.75F, b * 0.75F, 1.0F).setLight(light);
+			// For Rope, add neat wrapped knot collars at both anchor endpoints
+			if (!state.vine) {
+				emitKnotCollar(vc, mat, pose, pts[0], pts[1], 0.105F, 0.16F, state.startLight);
+				if (state.spanned) {
+					emitKnotCollar(vc, mat, pose, pts[STEPS], pts[STEPS - 1], 0.105F, 0.16F, state.endLight);
 				}
 			}
 		});
+
+		// 2. For Swinging Vines, drape real alpha-cutout vanilla-vine leaf curtains underneath & along the curve
+		if (state.vine) {
+			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(VINE_DRAPE_TEX), (pose, vc) -> {
+				Matrix4f mat = pose.pose();
+				for (int i = 1; i < STEPS - 1; i++) {
+					Vec3 p0 = pts[i];
+					Vec3 p1 = pts[i + 1];
+					float tMid = (i + 0.5F) / STEPS;
+					float envelope = Mth.sin(tMid * Mth.PI);
+					float drop0 = (0.38F + 0.55F * envelope) * (0.85F + 0.25F * Mth.sin(i * 1.7F));
+					float drop1 = (0.38F + 0.55F * envelope) * (0.85F + 0.25F * Mth.sin((i + 1) * 1.7F));
+					float u0 = arcLen[i] * 0.85F;
+					float u1 = arcLen[i + 1] * 0.85F;
+					int light = i < STEPS / 2 ? state.startLight : state.endLight;
+
+					// Main hanging leaf curtain straight beneath the vine curve
+					Vec3 b0 = p0.add(0.0, -drop0, 0.0);
+					Vec3 b1 = p1.add(0.0, -drop1, 0.0);
+					emitQuad(vc, mat, pose, p0, p1, b1, b0, u0, 0.0F, u1, 1.0F, sideAxis, light);
+
+					// Alternating angled side-curtain fronds every 2 steps for lush 3D jungle silhouette
+					if (i % 2 == 0) {
+						double sign = (i % 4 == 0) ? 1.0 : -1.0;
+						Vec3 flare = sideAxis.scale(0.32 * sign);
+						Vec3 s0 = p0.add(flare.x, -drop0 * 0.82, flare.z);
+						Vec3 s1 = p1.add(flare.x, -drop1 * 0.82, flare.z);
+						emitQuad(vc, mat, pose, p0, p1, s1, s0, u0 + 0.3F, 0.0F, u1 + 0.3F, 0.9F, new Vec3(0.0, 1.0, 0.0), light);
+					}
+				}
+			});
+		}
+
 		poseStack.popPose();
 	}
 
-	private static void emitPair(VertexConsumer vc, Matrix4f mat, float dx, float dy, float dz, float sag,
-			float ox, float oy, float oz, int step, RopeAnchorRenderState state) {
-		float t = step / (float) STEPS;
-		float x = dx * t;
-		float y = dy * t - 4.0F * t * (1.0F - t) * sag;
-		float z = dz * t;
-		boolean dark = (step & 1) == 1;
-		float r;
-		float g;
-		float b;
-		if (state.vine) {
-			r = dark ? 0.14F : 0.24F;
-			g = dark ? 0.40F : 0.58F;
-			b = dark ? 0.11F : 0.18F;
-		} else {
-			r = dark ? 0.56F : 0.74F;
-			g = dark ? 0.42F : 0.59F;
-			b = dark ? 0.24F : 0.36F;
+	private static Vec3[] ring(Vec3 center, Vec3 right, Vec3 up, float r) {
+		return new Vec3[] {
+				center.add(up.scale(r)).add(right.scale(-r)),
+				center.add(up.scale(r)).add(right.scale(r)),
+				center.add(up.scale(-r)).add(right.scale(r)),
+				center.add(up.scale(-r)).add(right.scale(-r))
+		};
+	}
+
+	private static void emitKnotCollar(VertexConsumer vc, Matrix4f mat, PoseStack.Pose pose,
+			Vec3 anchor, Vec3 toward, float radius, float len, int light) {
+		Vec3 tang = toward.subtract(anchor);
+		if (tang.lengthSqr() < 1e-6) {
+			return;
 		}
-		int light = step < STEPS / 2 ? state.startLight : state.endLight;
-		vc.addVertex(mat, x - ox, y - oy, z - oz).setColor(r, g, b, 1.0F).setLight(light);
-		vc.addVertex(mat, x + ox, y + oy, z + oz).setColor(r, g, b, 1.0F).setLight(light);
+		tang = tang.normalize();
+		Vec3 up = Math.abs(tang.y) > 0.92 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0);
+		Vec3 right = tang.cross(up).normalize();
+		Vec3 normalUp = right.cross(tang).normalize();
+		Vec3 p1 = anchor.add(tang.scale(len));
+		Vec3[] r0 = ring(anchor, right, normalUp, radius);
+		Vec3[] r1 = ring(p1, right, normalUp, radius);
+		Vec3[] norms = {normalUp, right, normalUp.scale(-1.0), right.scale(-1.0)};
+		for (int f = 0; f < 4; f++) {
+			int next = (f + 1) & 3;
+			emitQuad(vc, mat, pose, r0[f], r0[next], r1[next], r1[f], 0.3125F, 0.0F, 0.6875F, 0.375F, norms[f], light);
+		}
+	}
+
+	private static void emitQuad(VertexConsumer vc, Matrix4f mat, PoseStack.Pose pose,
+			Vec3 a, Vec3 b, Vec3 c, Vec3 d, float u0, float v0, float u1, float v1, Vec3 n, int light) {
+		float nx = (float) n.x;
+		float ny = (float) n.y;
+		float nz = (float) n.z;
+		vc.addVertex(mat, (float) a.x, (float) a.y, (float) a.z).setColor(255, 255, 255, 255).setUv(u0, v0)
+				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+		vc.addVertex(mat, (float) b.x, (float) b.y, (float) b.z).setColor(255, 255, 255, 255).setUv(u1, v0)
+				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+		vc.addVertex(mat, (float) c.x, (float) c.y, (float) c.z).setColor(255, 255, 255, 255).setUv(u1, v1)
+				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+		vc.addVertex(mat, (float) d.x, (float) d.y, (float) d.z).setColor(255, 255, 255, 255).setUv(u0, v1)
+				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
 	}
 }

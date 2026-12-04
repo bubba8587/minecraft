@@ -103,10 +103,15 @@ public class RopeClientGameTest implements FabricClientGameTest {
 			context.waitTicks(6);
 			context.takeScreenshot("rope-and-vine-showcase");
 
-			// Shot 2: Close-up of Tripwire Hook + hanging knotted Rope + sagging Rope span
-			aimAt(context, x + 3.0, y + 6.0, z + 0.5, x + 5.5, y + 7.5, z - 4.8);
+			// Shot 2: Close-up of Tripwire Hook + hanging knotted Rope + 3D braided catenary Rope span
+			aimAt(context, x + 3.0, y + 6.5, z + 0.8, x + 5.5, y + 8.0, z - 4.2);
 			context.waitTicks(4);
 			context.takeScreenshot("rope-hook-closeup");
+
+			// Shot 3: Close-up of Swinging Vine (3D hanging leafy vine + draped catenary canopy vine)
+			aimAt(context, x + 4.5, y + 7.5, z + 5.8, x + 4.5, y + 7.8, z + 1.4);
+			context.waitTicks(4);
+			context.takeScreenshot("rope-vine-closeup");
 
 			BubbasWorldTweaksClientGameTest.hud(context, true);
 		}
