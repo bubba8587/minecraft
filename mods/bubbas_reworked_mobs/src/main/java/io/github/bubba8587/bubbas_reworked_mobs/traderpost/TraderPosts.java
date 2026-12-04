@@ -143,7 +143,8 @@ public final class TraderPosts {
 				|| level.getBiome(spot).is(BiomeTags.WITHOUT_WANDERING_TRADER_SPAWNS)) {
 			return null;
 		}
-		WanderingTrader trader = EntityTypes.WANDERING_TRADER.spawn(level, spot, EntitySpawnReason.EVENT);
+		WanderingTrader trader = io.github.bubba8587.bubbas_reworked_mobs.wanderer.Wanderers.pickType(level.getRandom())
+				.spawn(level, spot, EntitySpawnReason.EVENT);
 		if (trader == null) {
 			return null;
 		}
