@@ -16,6 +16,8 @@ Each with the default that stands until the owner says otherwise.
 
 ## Agent work
 
+- **`EndermanTotemsGameTest.bigPulseCoversItsAreaWithinBudget` fails in the cloud container** ("the pulse is still running on tick 3002"), on `develop` from before 2026-12-04 too, on a quiet machine: find whether the pulse budget is paced to wall-clock time or the area grew, and fix the cause (`docs/process/fixing.md`, flaky tests).
+
 ### Bubba's Reworked Mobs
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
