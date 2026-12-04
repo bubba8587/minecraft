@@ -169,7 +169,7 @@ if (extraModsProp.isPresent()) {
 	devAddMods.from(extraModsProp.get().split(';').findAll { it.trim() }.collect { file(it.trim()) })
 }
 ext.devAddMods = devAddMods
-tasks.matching { it.name in ['runGameTest', 'runClientGameTest', 'runClient', 'runServer', 'runDatagen'] }.configureEach { t ->
+tasks.matching { it.name in ['runGameTest', 'runClientGameTest', 'runClient', 'runServer', 'runDatagen', 'test'] }.configureEach { t ->
 	t.inputs.files(devAddMods).withPropertyName('devAddMods')
 	t.jvmArgumentProviders.add({
 		def jars = devAddMods.files.collect { it.absolutePath }.sort()

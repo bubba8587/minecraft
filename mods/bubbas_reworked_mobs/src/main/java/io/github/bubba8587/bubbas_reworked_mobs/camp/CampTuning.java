@@ -73,6 +73,13 @@ public final class CampTuning {
 	public static final float RESET_CHANCE = 1.0F / 3.0F;
 	/** Chase distance from home before a camp mob walks back. */
 	public static final double LEASH_RANGE = 32.0;
+	/** Staring at the leash: how long it watches (ticks, drawn per stare; vanilla LookAtPlayerGoal 40-79) and its beat. */
+	public static final int STARE_MIN_TICKS = 40;
+	public static final int STARE_MAX_TICKS = 80;
+	public static final int STARE_BEAT = 10;
+	/** Staring: a player this far back inside the leash is chased again (blocks); one unseen this long is let go (ticks). */
+	public static final double STARE_COME_BACK = 4.0;
+	public static final int STARE_UNSEEN = 20;
 	/** Walking home: the beat on letting go (ticks), the longest walk, and the walk's speed. */
 	public static final int LET_GO_BEAT = 10;
 	public static final int WALK_HOME_TICKS = 1200;

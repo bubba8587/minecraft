@@ -129,18 +129,18 @@ public class MobsReports {
 				Report.vs(ours, vanilla), m.flipSpots(3));
 	}
 
-	/** A camp zombie lured past its leash walks home, is hit and fights back, then walks home once the player is no foe. */
+	/** A camp zombie lured past its leash stares, walks home, is hit and fights back, then walks home once the player is no foe. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 1500)
 	public void walkingHome(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		Zombie zombie = CampMindsGameTest.campZombie(helper, CampMindsGameTest.LURED, CampMindsGameTest.HOME);
 		ServerPlayer player = CampMindsGameTest.player(helper, new Vec3(16.5, 8.0, 42.5));
 		MobTrace trace = MobTrace.start(helper, "walking-home-trace", "A camp zombie 37 blocks from its home (radius 4, leash 32), a survival"
-				+ " player beside it. The player hits it while it walks home, then goes creative. Camp field, night; every 40 ticks.", zombie, player, 40);
-		trace.at(60, "player hits it", () -> zombie.hurtServer(level, level.damageSources().playerAttack(player), 1.0F))
-				.at(200, "player goes creative", () -> player.setGameMode(GameType.CREATIVE));
+				+ " player beside it. It stares at the player, walks home; the player hits it on the way, then goes creative. Camp field, night; every 40 ticks.", zombie, player, 40);
+		trace.at(120, "player hits it", () -> zombie.hurtServer(level, level.damageSources().playerAttack(player), 1.0F))
+				.at(260, "player goes creative", () -> player.setGameMode(GameType.CREATIVE));
 		helper.startSequence()
-				.thenWaitUntil(() -> helper.assertTrue(helper.getTick() > 200 && CampMindsGameTest.state(zombie) == CampMemberMind.State.HOME,
+				.thenWaitUntil(() -> helper.assertTrue(helper.getTick() > 260 && CampMindsGameTest.state(zombie) == CampMemberMind.State.HOME,
 						"back home: " + MobTrace.minds(zombie)))
 				.thenIdle(30)
 				.thenExecute(trace::write)

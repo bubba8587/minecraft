@@ -1,6 +1,9 @@
 // dte:C1,B17,B21
 package io.github.bubba8587.bubbas_reworked_mobs.camp;
 
+import java.util.SplittableRandom;
+import java.util.random.RandomGenerator;
+
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Attempts;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Phases;
 import net.minecraft.core.BlockPos;
@@ -16,7 +19,12 @@ import org.jspecify.annotations.Nullable;
 /** A camp member's mind (specs/monster-camps/minds.md). */
 public final class CampMemberMind {
 	public enum State {
-		HOME, WALKING_HOME, FIGHTING_BACK, STRANDED
+		HOME, STARING, WALKING_HOME, FIGHTING_BACK, STRANDED
+	}
+
+	/** What a stare does this tick. */
+	enum Stare {
+		WATCH, FIGHT, CHASE_HITTER, WATCH_HITTER, CHASE, WALK_HOME
 	}
 
 	/** Mobs carry their mind (mixin/CampMemberMixin). */
@@ -41,19 +49,48 @@ public final class CampMemberMind {
 	private CampPosts.@Nullable Area guard;
 	private @Nullable LivingEntity lastTarget;
 	private boolean judging;
+	private @Nullable LivingEntity watched;
+	private int watchedUnseen;
 
 	public CampMemberMind(Mob mob) {
 		this.mob = mob;
 		this.hurtSeen = mob.getLastHurtByMobTimestamp();
-		this.phases = Phases.of("camp member", State.class)
+		this.phases = phases(new SplittableRandom(mob.getRandom().nextLong())).track(mob);
+	}
+
+	/** The states, their limits and beats (specs/monster-camps/minds.md, "States"). */
+	static Phases<State> phases(RandomGenerator random) {
+		return Phases.of("camp member", State.class)
+				.random(random)
 				.openEnded(State.HOME, "at its post: its vanilla goals guard, stroll, take shade and fight")
+				.then(State.STARING, CampTuning.STARE_MIN_TICKS, CampTuning.STARE_MAX_TICKS, State.WALKING_HOME)
+				.beat(State.STARING, CampTuning.STARE_BEAT)
 				.limit(State.WALKING_HOME, CampTuning.WALK_HOME_TICKS, State.STRANDED)
 				.beat(State.WALKING_HOME, CampTuning.LET_GO_BEAT)
 				.limit(State.FIGHTING_BACK, CampTuning.FIGHT_BACK_TICKS, State.WALKING_HOME)
 				.beat(State.FIGHTING_BACK, CampTuning.FIGHT_BACK_BEAT)
 				.limit(State.STRANDED, CampTuning.STRANDED_TICKS, State.HOME)
-				.start(State.HOME)
-				.track(mob);
+				.start(State.HOME);
+	}
+
+	/** A stare's next step (specs/monster-camps/minds.md, "States", STARING). */
+	static Stare stare(boolean guard, boolean hit, boolean hitInReach, boolean watchedGone, boolean settling, int unseen, boolean farAway, boolean cameBack) {
+		if (hit) {
+			if (!guard) {
+				return Stare.FIGHT;
+			}
+			return hitInReach ? Stare.CHASE_HITTER : Stare.WATCH_HITTER;
+		}
+		if (watchedGone) {
+			return Stare.WALK_HOME;
+		}
+		if (settling) {
+			return Stare.WATCH;
+		}
+		if (unseen >= CampTuning.STARE_UNSEEN || farAway) {
+			return Stare.WALK_HOME;
+		}
+		return cameBack && unseen == 0 ? Stare.CHASE : Stare.WATCH;
 	}
 
 	public static @Nullable CampMemberMind of(Mob mob) {
@@ -81,6 +118,9 @@ public final class CampMemberMind {
 		if (this.judging) {
 			return true;
 		}
+		if (this.phases.is(State.STARING)) {
+			return false;
+		}
 		if (this.guard != null) {
 			return this.guard.sees(this.mob.blockPosition()) && this.mob.isWithinHome(target.blockPosition());
 		}
@@ -104,9 +144,9 @@ public final class CampMemberMind {
 		State before = this.phases.state();
 		this.phases.tick();
 		if (this.phases.state() != before) {
-			this.entered(this.phases.state());
+			this.entered(before, this.phases.state());
 		}
-		if (guard != null) {
+		if (guard != null && !this.phases.is(State.STARING)) {
 			LivingEntity target = this.mob.getTarget();
 			LivingEntity lost = target == null ? this.lastTarget : null;
 			boolean past = target != null && (!guard.sees(target.blockPosition()) || !guard.sees(this.mob.blockPosition()));
@@ -114,8 +154,7 @@ public final class CampMemberMind {
 				this.clearTarget();
 			}
 			if ((past || lost != null && lost.isAlive() && !guard.sees(lost.blockPosition())) && !guard.walks(this.mob.blockPosition())) {
-				this.holdUntil = this.mob.tickCount + CampTuning.LET_GO_HOLD_TICKS;
-				this.go(State.WALKING_HOME, "let go past its leash");
+				this.letGo(past ? target : lost, "let go past its leash");
 			}
 			this.lastTarget = this.mob.getTarget();
 		}
@@ -125,6 +164,7 @@ public final class CampMemberMind {
 		LivingEntity hit = this.newAttacker(level);
 		switch (this.phases.state()) {
 			case HOME -> this.atHome(guard, hit);
+			case STARING -> this.watch(level, guard, hit);
 			case WALKING_HOME -> this.walkHome(guard, hit);
 			case FIGHTING_BACK -> this.fightBack(level, hit);
 			case STRANDED -> this.answer(guard, hit);
@@ -152,8 +192,78 @@ public final class CampMemberMind {
 		BlockPos home = this.mob.getHomePosition();
 		double away = Math.sqrt(this.mob.distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5));
 		if (away > CampTuning.LEASH_RANGE && !this.homeTries.skipped(home, this.mob.level().getGameTime())) {
-			this.go(State.WALKING_HOME, "lured " + (int) away + " blocks from home");
+			LivingEntity target = this.mob.getTarget();
+			if (target != null && target.isAlive() && this.cameBack(null, target)) {
+				return;
+			}
+			this.clearTarget();
+			this.letGo(target, "lured " + (int) away + " blocks from home");
 		}
+	}
+
+	/** At the leash: stares at a target it can see, else walks home. */
+	private void letGo(@Nullable LivingEntity target, String reason) {
+		if (target != null && target.isAlive() && this.mob.getSensing().hasLineOfSight(target)) {
+			this.watched = target;
+			this.go(State.STARING, reason + ", watches " + target.getName().getString());
+		} else {
+			if (this.guard != null) {
+				this.holdUntil = this.mob.tickCount + CampTuning.LET_GO_HOLD_TICKS;
+			}
+			this.go(State.WALKING_HOME, reason);
+		}
+	}
+
+	private void watch(ServerLevel level, CampPosts.@Nullable Area guard, @Nullable LivingEntity hit) {
+		this.holdStill();
+		LivingEntity who = this.watched;
+		boolean gone = who == null || !who.isAlive() || who.level() != level || !this.fair(level, who);
+		boolean farAway = false;
+		boolean cameBack = false;
+		if (!gone) {
+			this.watchedUnseen = this.mob.getSensing().hasLineOfSight(who) ? 0 : this.watchedUnseen + 1;
+			double range = this.mob.getAttributeValue(Attributes.FOLLOW_RANGE);
+			farAway = this.mob.distanceToSqr(who) > range * range;
+			cameBack = this.cameBack(guard, who);
+		}
+		boolean hitInReach = hit != null && guard != null && guard.sees(hit.blockPosition()) && guard.sees(this.mob.blockPosition());
+		switch (stare(guard != null, hit != null, hitInReach, gone, this.phases.settling(), this.watchedUnseen, farAway, cameBack)) {
+			case FIGHT -> {
+				this.attacker = hit;
+				this.go(State.FIGHTING_BACK, "hit by " + hit.getName().getString() + " while staring");
+			}
+			case CHASE_HITTER -> this.chase(hit, "hit by " + hit.getName().getString() + " within its leash");
+			case WATCH_HITTER -> {
+				this.watched = hit;
+				this.watchedUnseen = 0;
+				this.mob.getLookControl().setLookAt(hit, 30.0F, 30.0F);
+			}
+			case CHASE -> this.chase(who, who.getName().getString() + " came back");
+			case WALK_HOME -> this.go(State.WALKING_HOME, gone ? "nobody to watch"
+					: farAway ? "watched " + who.getName().getString() + " go" : "lost sight of " + who.getName().getString());
+			case WATCH -> this.mob.getLookControl().setLookAt(who, 30.0F, 30.0F);
+		}
+	}
+
+	/** Back inside its leash by the come-back margin (a guard: and itself still in its sight area). */
+	private boolean cameBack(CampPosts.@Nullable Area guard, LivingEntity who) {
+		BlockPos at = who.blockPosition();
+		if (guard != null) {
+			return guard.sees(this.mob.blockPosition()) && (guard.walks(at) || guard.pastWalk(at) <= CampTuning.CHASE_LEASH - CampTuning.STARE_COME_BACK);
+		}
+		BlockPos home = this.mob.getHomePosition();
+		return who.distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5) <= sq(CampTuning.LEASH_RANGE - CampTuning.STARE_COME_BACK);
+	}
+
+	private void chase(LivingEntity who, String reason) {
+		this.go(State.HOME, reason);
+		this.holdUntil = 0;
+		this.mob.setTarget(who);
+		this.mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, who);
+	}
+
+	private static double sq(double v) {
+		return v * v;
 	}
 
 	private void walkHome(CampPosts.@Nullable Area guard, @Nullable LivingEntity hit) {
@@ -269,13 +379,25 @@ public final class CampMemberMind {
 		State from = this.phases.state();
 		this.phases.go(next, reason);
 		if (this.phases.state() != from) {
-			this.entered(next);
+			this.entered(from, next);
 		}
 	}
 
-	private void entered(State state) {
+	private void entered(State from, State state) {
+		if (from == State.STARING) {
+			this.watched = null;
+		}
 		switch (state) {
+			case STARING -> {
+				this.watchedUnseen = 0;
+				this.glareTicks = 0;
+				this.clearTarget();
+				this.mob.getNavigation().stop();
+			}
 			case WALKING_HOME -> {
+				if (this.guard != null && from == State.STARING) {
+					this.holdUntil = this.mob.tickCount + CampTuning.LET_GO_HOLD_TICKS;
+				}
 				this.attacker = null;
 				this.best = Double.MAX_VALUE;
 				this.repath = 0;
