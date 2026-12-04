@@ -58,12 +58,14 @@ public final class ModItems {
 		return Registry.register(BuiltInRegistries.ITEM, key, new Item(props.setId(key)));
 	}
 
-	/** World Tweaks' lava fishing junk, when that mod is present. */
-	private static final Identifier LAVA_JUNK = Identifier.fromNamespaceAndPath("bubbas_world_tweaks", "gameplay/fishing/lava/junk");
+	/** World Tweaks' lava and Soulfire Lava fishing junk, when that mod is present. */
+	private static final java.util.Set<Identifier> LAVA_JUNK = java.util.Set.of(
+			Identifier.fromNamespaceAndPath("bubbas_world_tweaks", "gameplay/fishing/lava/junk"),
+			Identifier.fromNamespaceAndPath("bubbas_world_tweaks", "gameplay/fishing/soulfire_lava/junk"));
 
 	public static void initialize() {
 		LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
-			if (source != LootTableSource.REPLACED && key.identifier().equals(LAVA_JUNK)) {
+			if (source != LootTableSource.REPLACED && LAVA_JUNK.contains(key.identifier())) {
 				builder.modifyPools(pool -> pool.add(LootItem.lootTableItem(QUARTZ_SHARD).setWeight(10).apply(SetItemCountFunction.setCount(
 						Holder.direct(new UniformGenerator(Holder.direct(new ConstantValue(1)), Holder.direct(new ConstantValue(3))))))));
 			}

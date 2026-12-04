@@ -24,6 +24,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "minecraft:charcoal",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
           "name": "minecraft:basalt",
           "weight": 10
         }

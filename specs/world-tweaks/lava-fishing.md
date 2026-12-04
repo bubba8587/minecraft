@@ -72,17 +72,17 @@ Both tables copy vanilla's `gameplay/fishing` shape. Junk has weight 10 and qual
 | Part | Lava (`lava/*`) | Soulfire Lava (`soulfire_lava/*`) |
 |---|---|---|
 | Fish, 85 % | Magma Cod 60, Ember Salmon 25, Blaze Puffer 13 | Bonefish 60, Soul Salmon 25, Ghost Puffer 13 |
-| Junk, 10 % | Charcoal 15, Coal 10, Netherrack 10, Iron Nugget x1-3 10, Gold Nugget x1-3 10, Magma Cream 10, Blaze Powder 5; with Extra Recipes, Quartz Shard x1-3 10 | Bone 20, Bone Meal x1-3 15, Basalt 10; with Reworked Mobs, Soul Blaze Powder 5 |
-| Treasure, 5 % (open lava only) | Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect, random level), 1 each | Ghast Tear 2, Bottle o' Enchanting x2-4 2; with Reworked Mobs, a Soulguard, Soulflame and Soulfire Aspect book, 1 each |
+| Junk, 10 % | Charcoal 15, Coal 10, Netherrack 10, Basalt 10, Iron Nugget x1-3 10, Gold Nugget x1-3 10, Magma Cream 10, Blaze Powder 5; with Extra Recipes, Quartz Shard x1-3 10 | Bone 20, Bone Meal x1-3 15, Charcoal 10, Basalt 10; with Extra Recipes, Quartz Shard x1-3 10; with Reworked Mobs, Soul Blaze Powder 5 |
+| Treasure, 5 % (open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect, random level), 1 each | Ghast Tear 2, Gold Ingot 1, Bottle o' Enchanting x2-4 2; with Reworked Mobs, a Soulguard, Soulflame and Soulfire Aspect book, 1 each |
 
-- **Each lava has its own job** (owner, 2026-12-04: "soulfire lava should be bones XP and rare soul treasures, lava fishing feeds you and fire treasures"). Lava: cooked fish, fire and fuel junk, fire treasure. Soulfire Lava: Bonefish and bones, experience (Soul Salmon, Bottles o' Enchanting; each bottle is 3 to 11 experience), and the soul treasure: Ghast Tears (ghasts are the soul sand valley's mob) and the soul books. No item is in both treasure tables.
-- **Junk is kept apart** (owner, 2026-12-04: "soulfire should only have soul blaze powder (keep them separate for the most part)"): no item is in both junk tables. Lava junk is fire and fuel, Soulfire Lava junk is bones. Quartz comes only as shards ("junk can include quartz *shards*"; 4 make a Nether Quartz), added by Extra Recipes (`ModItems.initialize`, Fabric loot table modify), so without it there's no quartz. Soul Blaze Powder is added by Reworked Mobs (`Soulfire.initialize`, `SoulfireTuning.SOUL_LAVA_JUNK`), at blaze powder's weight in lava junk.
-- **"Much more concentrated" Soulfire Lava** (owner, 2026-12-03, on Soulfire Lava): it is the only fishing source of Ghast Tears and of Reworked Mobs' soul enchantments. Reworked Mobs adds the three books as extra entries in the table's one pool (`Soulfire.initialize`, `SoulfireTuning.SOUL_LAVA_TREASURE`), so each book is 1/7 of Soulfire Lava treasure:
+- **Each lava has its own job** (owner, 2026-12-04: "soulfire lava should be bones XP and rare soul treasures, lava fishing feeds you and fire treasures"). Lava: cooked fish, fire treasure. Soulfire Lava: Bonefish and bones, experience (Soul Salmon, Bottles o' Enchanting; each bottle is 3 to 11 experience) and the soul treasure.
+- **Soul things in one, fire things in the other; the rest in both** (owner, 2026-12-04: "soulfire should only have soul blaze powder (keep them separate for the most part)", meaning soul items in Soulfire Lava and fire items in lava). Fire only in lava: Blaze Powder, Blaze Rod, Magma Cream, the fire book, Coal. Soul only in Soulfire Lava: Bone, Bone Meal, Soul Blaze Powder, Bottles o' Enchanting, the soul books. In both: Charcoal, Basalt, Quartz Shards, Gold, Ghast Tears (twice as common in Soulfire Lava). Quartz comes only as shards ("junk can include quartz *shards*"; 4 make a Nether Quartz), added to both junk tables by Extra Recipes (`ModItems.initialize`, Fabric loot table modify), so without it there's no quartz. Soul Blaze Powder is added by Reworked Mobs (`Soulfire.initialize`, `SoulfireTuning.SOUL_LAVA_JUNK`), at blaze powder's weight in lava junk.
+- **"Much more concentrated" Soulfire Lava** (owner, 2026-12-03, on Soulfire Lava): its treasure holds twice the Ghast Tears, and it is the only fishing source of Reworked Mobs' soul enchantments. Reworked Mobs adds the three books as extra entries in the table's one pool (`Soulfire.initialize`, `SoulfireTuning.SOUL_LAVA_TREASURE`), so each book is 1/8 of Soulfire Lava treasure:
 
 | One soul book (any of the three) | No luck | Luck of the Sea III |
 |---|---|---|
-| Per catch in open Soulfire Lava | 1 in 47 (2.1 %) | 1 in 21 (4.9 %) |
-| Time, under the Nether roof, no Lure / Lure III | ~32 min / ~11 min | ~14 min / ~5 min |
+| Per catch in open Soulfire Lava | 1 in 53 (1.9 %) | 1 in 24 (4.2 %) |
+| Time, under the Nether roof, no Lure / Lure III | ~36 min / ~13 min | ~16 min / ~6 min |
 | For comparison: each Nether book chest | 4 % per book, 11.5 % for any of the three | |
 
 - **Nothing a generator or a structure already owns:** no soul sand or soul soil (the blue-ice generator makes those, `generators.md`), no netherite scrap (it stays non-renewable as in vanilla), and no soul blaze rods (only Soulfire Blazes drop them).
@@ -108,7 +108,7 @@ Vanilla's open-water rule needs a 5x5 area two blocks deep around the hook, with
   - `soulSalmonGivesExperience`: eating one drops 3 to 7 experience;
   - `soulBlazePowderInSoulfireLavaJunk` (with `-PwithMobs`): Soul Blaze Powder in Soulfire Lava junk and not lava's, blaze powder the other way round;
   - every catch test also accepts the modded junk (quartz shard, soul blaze powder) when its mod is loaded.
-- Written objective: with Extra Recipes, lava junk gives Quartz Shards x1-3 (no test run loads Extra Recipes with World Tweaks).
+- Written objective: with Extra Recipes, both junk tables give Quartz Shards x1-3 (no test run loads Extra Recipes with World Tweaks).
 - **Client part `lavafishing`** (`LavaFishingClientGameTest`): lava-fishing-bob, -lure and -bite, the same three as soul-lava-fishing, and lava-fish-icons at 16x and 32x (the six fish beside a vanilla cod).
 - Game test areas are boxed in barrier walls, so a test player has to stand inside the area. One standing outside made every catch bounce back into the pool.
 - Written objective: a radius 4 natural Soulfire Lava pool counts as open lava at its center.
