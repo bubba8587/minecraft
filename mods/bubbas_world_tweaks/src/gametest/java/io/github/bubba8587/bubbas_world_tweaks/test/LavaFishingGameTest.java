@@ -1,0 +1,145 @@
+// dte:C8
+package io.github.bubba8587.bubbas_world_tweaks.test;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFishing;
+import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** Lava fishing (specs/world-tweaks/lava-fishing.md): a real hook in a 7x7, 2-deep pool, caught with the rod. */
+public class LavaFishingGameTest {
+	/** Every item the lava tables can give (catch, junk, treasure). */
+	static final Set<Item> LAVA_ITEMS = Set.of(Items.MAGMA_CREAM, Items.GOLD_NUGGET, Items.QUARTZ, Items.BLAZE_POWDER,
+			Items.CHARCOAL, Items.BONE, Items.COAL, Items.NETHERRACK, Items.BASALT, Items.IRON_NUGGET,
+			Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.GILDED_BLACKSTONE, Items.ENCHANTED_BOOK);
+	static final Set<Item> SOUL_LAVA_ITEMS = Set.of(Items.BONE, Items.QUARTZ, Items.MAGMA_CREAM, Items.BLAZE_POWDER, Items.GHAST_TEAR,
+			Items.BONE_MEAL, Items.CHARCOAL, Items.BASALT, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.ENCHANTED_BOOK);
+	private static final int SURFACE = 2;
+	private static final BlockPos CENTER = new BlockPos(3, SURFACE, 3);
+
+	/** A hook floats on lava, bites, counts as open lava, and its catch comes from the lava table and clears the lava. */
+	@GameTest(maxTicks = 600)
+	public void hookFloatsAndCatchesInLava(GameTestHelper helper) {
+		fish(helper, Blocks.LAVA, LAVA_ITEMS);
+	}
+
+	/** The same in Soulfire Lava, from the Soulfire Lava table. */
+	@GameTest(maxTicks = 600)
+	public void hookFloatsAndCatchesInSoulfireLava(GameTestHelper helper) {
+		fish(helper, SoulfireLava.BLOCK, SOUL_LAVA_ITEMS);
+	}
+
+	/** With Reworked Mobs (-PwithMobs): Soulguard, Soulflame and Soulfire Aspect books are in the Soulfire Lava treasure. */
+	@GameTest
+	public void soulBooksInSoulfireLavaTreasure(GameTestHelper helper) {
+		if (!FabricLoader.getInstance().isModLoaded("bubbas_reworked_mobs")) {
+			helper.succeed();
+			return;
+		}
+		LootTable table = helper.getLevel().getServer().reloadableRegistries().getLootTable(LavaFishing.SOULFIRE_LAVA_TREASURE);
+		LootParams params = new LootParams.Builder(helper.getLevel())
+				.withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
+				.withParameter(LootContextParams.TOOL, new ItemStack(Items.FISHING_ROD))
+				.create(LootContextParamSets.FISHING);
+		Set<String> found = new HashSet<>();
+		for (int i = 0; i < 400; i++) {
+			for (ItemStack stack : table.getRandomItems(params)) {
+				ItemEnchantments stored = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+				stored.keySet().forEach(e -> found.add(e.unwrapKey().orElseThrow().identifier().toString()));
+			}
+		}
+		for (String id : List.of("bubbas_reworked_mobs:soulguard", "bubbas_reworked_mobs:soulflame", "bubbas_reworked_mobs:soulfire_aspect")) {
+			helper.assertTrue(found.contains(id), id + " never came out of 400 treasure rolls; found " + found);
+		}
+		helper.succeed();
+	}
+
+	static void fish(GameTestHelper helper, Block lava, Set<Item> allowed) {
+		for (int x = 0; x <= 6; x++) {
+			for (int z = 0; z <= 6; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+				helper.setBlock(new BlockPos(x, 1, z), lava);
+				helper.setBlock(new BlockPos(x, SURFACE, z), lava);
+			}
+		}
+		for (int x = 0; x <= 6; x++) {
+			for (int z = -4; z <= -2; z++) {
+				helper.setBlock(new BlockPos(x, 5, z), Blocks.STONE);
+			}
+		}
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Vec3 stand = helper.absoluteVec(new Vec3(3.5, 6.0, -2.5));
+		player.snapTo(stand.x, stand.y, stand.z, 0.0F, 30.0F);
+		ItemStack rod = new ItemStack(Items.FISHING_ROD);
+		player.setItemInHand(InteractionHand.MAIN_HAND, rod);
+		FishingHook hook = new FishingHook(player, helper.getLevel(), 0, 450);
+		Vec3 start = helper.absoluteVec(Vec3.atBottomCenterOf(CENTER).add(0.0, 1.2, 0.0));
+		hook.snapTo(start.x, start.y, start.z, 0.0F, 0.0F);
+		hook.setDeltaMovement(Vec3.ZERO);
+		helper.getLevel().addFreshEntity(hook);
+		List<ItemEntity> caught = new ArrayList<>();
+		long[] caughtAt = {-1};
+		helper.onEachTick(() -> {
+			if (caughtAt[0] < 0 && nibble(hook) > 0) {
+				int surfaceBlock = helper.absolutePos(CENTER).getY();
+				helper.assertTrue(hook.getY() > surfaceBlock && hook.getY() < surfaceBlock + 1.3,
+						"the hook isn't floating in the surface block (a bite dips it): y " + hook.getY() + ", surface block " + surfaceBlock);
+				helper.assertTrue(hook.isOpenWaterFishing(), "a 7x7, 2-deep pool should count as open lava");
+				hook.retrieve(rod);
+				AABB around = AABB.ofSize(hook.position(), 3.0, 3.0, 3.0);
+				caught.addAll(helper.getLevel().getEntitiesOfClass(ItemEntity.class, around));
+				helper.assertTrue(!caught.isEmpty(), "nothing was caught");
+				for (ItemEntity item : caught) {
+					helper.assertTrue(allowed.contains(item.getItem().getItem()),
+							"caught " + BuiltInRegistries.ITEM.getKey(item.getItem().getItem()) + ", not from this lava's table");
+				}
+				caughtAt[0] = helper.getTick();
+			}
+			if (caughtAt[0] >= 0 && helper.getTick() >= caughtAt[0] + 40) {
+				for (ItemEntity item : caught) {
+					helper.assertTrue(item.getRemovalReason() != Entity.RemovalReason.KILLED, "the catch burned in the lava: " + item.getItem());
+					helper.assertTrue(!item.isAlive() || !item.isInLava(), "the catch fell back into the lava: " + item.getItem() + " at " + item.position());
+				}
+				helper.getLevel().getServer().getPlayerList().remove(player);
+				helper.succeed();
+			}
+		});
+	}
+
+	private static int nibble(FishingHook hook) {
+		try {
+			Field field = FishingHook.class.getDeclaredField("nibble");
+			field.setAccessible(true);
+			return field.getInt(hook);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+}

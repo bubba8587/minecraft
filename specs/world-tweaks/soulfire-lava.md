@@ -32,7 +32,7 @@ A Nether-only glowing cyan lava found in Soul Sand Valleys, built around the rep
 
 ## Worldgen & dripstone renewal (owner)
 
-- **Natural pools:** small glowing cyan pools generating in **Soul Sand Valleys** (placed feature in `minecraft:soul_sand_valley`, nestled into soul sand/soul soil hollows).
+- **Natural pools:** small glowing cyan pools generating in **Soul Sand Valleys** (placed feature in `minecraft:soul_sand_valley`, nestled into soul sand/soul soil hollows). Radius 2 to 4, two deep in the middle; a radius 4 pool has a 5x5 core two deep, so it counts as open lava for fishing treasure (`lava-fishing.md`).
 - **Dripstone conversion:** Pointed Dripstone under a Soulfire Lava source drips cyan droplets; when it drips into an **already-full vanilla Lava Cauldron**, each drip has a chance (~2× vanilla lava dripstone's per-random-tick fill rate, ~9–10 min average) to convert the whole cauldron into a **Soulfire Lava Cauldron**. Dripping into an empty cauldron does nothing.
 
 ## Soul lava bubbles (owner)
@@ -58,7 +58,7 @@ Replaces World Tweaks' Overworld `water + lava source on soul sand → crying ob
 
 ## Open / deferred
 
-- **Lava fishing** (including Soulfire Lava pools; revisit after Soulfire Lava lands).
+- Fishing in Soulfire Lava: `lava-fishing.md` (its own table; the biggest natural pools have open lava).
 
 ## Milestone test objectives
 

@@ -18,7 +18,8 @@
 		"PoiManagerJukeboxMixin",
 		"CauldronDispatcherAccessor",
 		"PointedDripstoneSoulLavaMixin",
-		"LavaCauldronSoulDripMixin"
+		"LavaCauldronSoulDripMixin",
+		"FishingHookLavaMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

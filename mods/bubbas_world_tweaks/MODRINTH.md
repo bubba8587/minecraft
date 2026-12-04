@@ -1,4 +1,4 @@
-Adds lava geysers, new stone generators, the Parasitic enchantment, deep-sea fortresses, and three buildable golems.
+Adds lava geysers, lava fishing, new stone generators, the Parasitic enchantment, deep-sea fortresses, and three buildable golems.
 
 ## Lava bubbles and geysers
 
@@ -18,7 +18,11 @@ None of these spawn naturally; build them like iron or copper golems.
 
 ## Stone generators
 
-- The floor block under a lava generator changes what it produces: cobbled deepslate over bedrock, end stone in the End, crying obsidian over soul sand, and netherrack (or blackstone over magma) with blue ice. Vanilla generators are unchanged on any other floor.
+- The floor block under a lava generator changes what it produces: cobbled deepslate over bedrock, end stone in the End, and netherrack (or blackstone over magma) with blue ice. Vanilla generators are unchanged on any other floor.
+
+## Lava fishing
+
+- Fishing rods work in lava and Soulfire Lava: the bobber floats, a bite bursts into flame, and each lava has its own catch of Nether goods (magma cream, gold, quartz, blaze powder), junk and treasure (ghast tears, blaze rods, fire enchantment books). Treasure needs open lava, as in water.
 
 ## Deep-Sea Fortresses
 

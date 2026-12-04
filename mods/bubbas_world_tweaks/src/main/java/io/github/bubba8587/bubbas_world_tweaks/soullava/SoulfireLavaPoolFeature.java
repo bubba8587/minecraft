@@ -54,7 +54,8 @@ public record SoulfireLavaPoolFeature() implements Feature {
 					continue;
 				}
 				BlockPos p = center.offset(dx, 0, dz);
-				int depth = dist < radius - 1.2 ? 2 : 1;
+				boolean openCore = radius >= 4 && Math.abs(dx) <= 2 && Math.abs(dz) <= 2;
+				int depth = dist < radius - 1.2 || openCore ? 2 : 1;
 				for (int dy = 0; dy < depth; dy++) {
 					level.setBlock(p.below(dy), lava, 2);
 				}

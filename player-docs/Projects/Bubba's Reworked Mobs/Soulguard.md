@@ -8,7 +8,7 @@
 > | **Type** | Armor enchantment (treasure) |
 > | **Levels** | One |
 > | **Effect** | Full protection from [[Soulfire]] |
-> | **Found** | Books in Nether chests; the Captain's Helm |
+> | **Found** | Books in Nether chests and Soulfire Lava fishing; the Captain's Helm |
 
 **Soulguard** is an armor enchantment that gives full protection from [[Soulfire]]. There is no Soulguard potion or gem: it only comes from the enchantment.
 
@@ -32,6 +32,7 @@ A player or mob wearing Soulguard:
   - bastion remnant chests (treasure room, bridge, hoglin stable and the others);
   - Nether fortress chests;
   - the room chest of a [[Monster Camps#Nether outposts|Nether outpost]].
+- Books are also fishing treasure in open [[Soulfire Lava]] with [[Bubba's World Tweaks]] (see [[Lava Fishing]]).
 - Books can be combined onto armor in an anvil as usual.
 - The [[Wither Captain#Captain's Helm|Captain's Helm]] always comes with Soulguard, shown in its tooltip.
 

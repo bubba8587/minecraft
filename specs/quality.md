@@ -28,7 +28,7 @@ Pick by the question, not by habit. Each step down the table costs more, and a c
 
 ## Client test parts
 
-Run only the parts a change touches: `-PclientTests=talisman,gait`. Each mod's `ClientTests` helper holds the names its tests answer to (`grep -rn "ClientTests.run(" mods/<mod>/src/gametest`). Today: Reworked Mobs: sleepers, displays, gait, creepers, endermen, drowned, factories, graves, camps (campnatural alone: the natural camps and their trees), outposts, traderposts, prone, soulfire, phasing and more; Totems & Artifacts: talisman, warding, totems, statues, crypts; Reworked Beacons: beacons; World Tweaks: lava, deepsea, golem, golem-looks (only when named), scuttler, stoker; Reworked Mining: nodrop; Infused Gems: worn and more. The test world tour: `./gradlew :testworldshots:runClientGameTest -PclientTests=<stations>` (`specs/testworld/README.md`).
+Run only the parts a change touches: `-PclientTests=talisman,gait`. Each mod's `ClientTests` helper holds the names its tests answer to (`grep -rn "ClientTests.run(" mods/<mod>/src/gametest`). Today: Reworked Mobs: sleepers, displays, gait, creepers, endermen, drowned, factories, graves, camps (campnatural alone: the natural camps and their trees), outposts, traderposts, prone, soulfire, phasing and more; Totems & Artifacts: talisman, warding, totems, statues, crypts; Reworked Beacons: beacons; World Tweaks: lava, soullava, lavafishing, deepsea, golem, golem-looks (only when named), scuttler, stoker; Reworked Mining: nodrop; Infused Gems: worn and more. The test world tour: `./gradlew :testworldshots:runClientGameTest -PclientTests=<stations>` (`specs/testworld/README.md`).
 
 ## Reports
 

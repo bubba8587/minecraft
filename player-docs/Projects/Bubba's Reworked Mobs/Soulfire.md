@@ -73,5 +73,5 @@ Enchantments that set Soulfire instead of ordinary fire.
 
 - **Soulflame** (bows): arrows burn with blue Soulfire and set targets soul-burning. Can't go on a bow with Flame.
 - **Soulfire Aspect** I-II (swords and other weapons that take Fire Aspect): a hit sets the target soul-burning for 4 or 8 seconds. Can't go on a weapon with Fire Aspect.
-- Both are treasure: never from the enchanting table or villagers. Found as books in bastion and Nether fortress chests and Nether outpost room chests.
+- Both are treasure: never from the enchanting table or villagers. Found as books in bastion and Nether fortress chests and Nether outpost room chests, and as fishing treasure in Soulfire Lava with [[Bubba's World Tweaks]].
 - About 1 in 4 skeletons in **Soul Sand Valleys** carry a Soulflame bow and shoot soul-burning arrows. The bow can drop, like any skeleton's.

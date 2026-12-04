@@ -48,6 +48,8 @@ public final class SoulfireTuning {
 
 	// --- Soulguard ------------------------------------------------------------------------------------
 
+	/** World Tweaks' Soulfire Lava fishing treasure: each book is one more entry, as likely as one of its own. */
+	public static final Identifier SOUL_LAVA_TREASURE = Identifier.fromNamespaceAndPath("bubbas_world_tweaks", "gameplay/fishing/soulfire_lava/treasure");
 	/** Chance a book of each of Soulguard, Soulflame and Soulfire Aspect is added to each of these chests. */
 	public static final float BOOK_CHANCE = 0.04F;
 	/** Chance a skeleton spawning in a soul sand valley carries a Soulflame bow. */

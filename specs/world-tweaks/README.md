@@ -15,6 +15,7 @@ Other golem ideas pitched to the owner and not picked (2026-11-27/28): magma gol
 
 - [Lava bubbles and lava geysers](lava.md): magma under lava bubbles; vents erupt black smoke and lift and boost players (and sulfur geysers boost).
 - [Soulfire Lava](soulfire-lava.md): Nether-only cyan soul lava pools in Soul Sand Valleys, Soulfire burning, 40,000-tick fuel, dripstone cauldron conversion, soul bubbles over soul sand, and Crying Obsidian / Obsidian / Magma generators.
+- [Lava fishing](lava-fishing.md): fishing rods work in lava and Soulfire Lava, each with its own vanilla-shaped catch table.
 - [Stone generators](generators.md): the floor under a lava generator picks the stone: deepslate, end stone, blackstone, netherrack (Crying Obsidian moved to Soulfire Lava).
 - [Parasitic](parasitic.md): an enchantment like Mending that feeds on its wearer's health.
 - [Deep-sea fortresses](deepsea-fortresses.md): a Nether fortress layout flooded on the deep ocean floor, with the conduit shrine and bubble lifts.

@@ -12,6 +12,11 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
  */
 public class BubbasWorldTweaksCoreGameTest {
 	/** Lava: an erupting lava geyser lifts a player above it and speeds them up. */
+	@GameTest(maxTicks = 600)
+	public void hookFloatsAndCatchesInLava(GameTestHelper helper) {
+		LavaFishingGameTest.fish(helper, Blocks.LAVA, LavaFishingGameTest.LAVA_ITEMS);
+	}
+
 	@GameTest
 	public void lavaGeyserLiftsAndBoosts(GameTestHelper helper) {
 		new LavaGameTest().lavaGeyserLiftsAndBoosts(helper);

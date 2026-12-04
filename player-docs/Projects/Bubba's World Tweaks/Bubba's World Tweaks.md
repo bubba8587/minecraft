@@ -21,7 +21,8 @@ side: client and server
 **Bubba's World Tweaks** is a Fabric mod that adds small touches to the world itself.
 
 - The Nether's lava seas bubble and erupt, and their geysers are updrafts.
-- The floor under a lava generator picks its stone: deepslate, end stone, crying obsidian, blackstone or netherrack.
+- The floor under a lava generator picks its stone: deepslate, end stone, blackstone or netherrack.
+- Fishing rods work in lava, with their own catch.
 - Adds the Parasitic enchantment.
 - Flooded fortresses sit on the floor of the deep oceans.
 - Adds three golems the player can build: one that sings, one that carries barrels and one that tends furnaces.
@@ -40,6 +41,12 @@ side: client and server
 
 - Small glowing cyan pools in Soul Sand Valleys; evaporates outside the Nether except inside cauldrons.
 - Smelts 200 items per bucket, renews by dripping into already-full lava cauldrons, bubbles over soul sand, and mixes with regular lava into Crying Obsidian, Obsidian, or Magma Blocks.
+
+## Lava fishing
+
+*Main article: [[Lava Fishing]]*
+
+- Cast a fishing rod into lava or Soulfire Lava: the bobber floats, and each lava has its own catch of Nether goods, junk and treasure.
 
 ## Stone generators
 

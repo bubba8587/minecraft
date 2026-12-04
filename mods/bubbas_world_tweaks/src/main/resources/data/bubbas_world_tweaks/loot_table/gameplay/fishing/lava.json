@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:fishing",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "bubbas_world_tweaks:gameplay/fishing/lava/junk",
+          "weight": 10,
+          "quality": -2
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bubbas_world_tweaks:gameplay/fishing/lava/treasure",
+          "weight": 5,
+          "quality": 2,
+          "condition": {
+            "type": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:type_specific/fishing_hook": {
+                "in_open_water": true
+              }
+            }
+          }
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "bubbas_world_tweaks:gameplay/fishing/lava/catch",
+          "weight": 85,
+          "quality": -1
+        }
+      ]
+    }
+  ],
+  "random_sequence": "bubbas_world_tweaks:gameplay/fishing/lava"
+}

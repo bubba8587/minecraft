@@ -17,6 +17,7 @@
 			"io.github.bubba8587.bubbas_world_tweaks.test.StoneGeneratorGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.LavaGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.SoulfireLavaGameTest",
+			"io.github.bubba8587.bubbas_world_tweaks.test.LavaFishingGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.AmethystGolemGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.ScuttlerGolemGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.StokerGolemGameTest"
@@ -27,6 +28,7 @@
 		"fabric-client-gametest": [
 			"io.github.bubba8587.bubbas_world_tweaks.test.BubbasWorldTweaksClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.SoulfireLavaClientGameTest",
+			"io.github.bubba8587.bubbas_world_tweaks.test.LavaFishingClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.DeepseaFortressClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.AmethystGolemClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.ScuttlerGolemClientGameTest",

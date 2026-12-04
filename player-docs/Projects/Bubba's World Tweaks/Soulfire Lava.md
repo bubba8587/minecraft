@@ -27,6 +27,10 @@
   - **Arrows** flying through Soulfire Lava or Soul Fire catch blue Soulfire and inflict Soulfire burning on hit.
   - **Blazes** touching Soulfire Lava transform into **Soulfire Blazes**.
 
+## Fishing
+
+- You can fish in Soulfire Lava with a fishing rod; its catch is richer in Ghast Tears and, with [[Bubba's Reworked Mobs]], can hold soul enchantment books (see [[Lava Fishing]]).
+
 ## Furnace fuel
 
 - A **Soulfire Lava Bucket** smelts **200 items** (`40,000` ticks — twice a regular Lava Bucket) and leaves an empty bucket behind. Works in furnaces, smokers, blast furnaces, and with [[Stoker Golem]]s.
