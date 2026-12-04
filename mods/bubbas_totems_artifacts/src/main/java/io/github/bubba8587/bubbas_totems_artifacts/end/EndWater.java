@@ -26,6 +26,7 @@ public final class EndWater {
 	/** One tick in water while holding the totem; true if the player was moved out. */
 	public static boolean inWater(ServerLevel level, ServerPlayer player) {
 		if (player.hurtServer(level, player.damageSources().drown(), TotemsTuning.END_WATER_DAMAGE)) {
+			io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "end_water");
 			return EndTeleport.escapeWater(level, player);
 		}
 		return false;

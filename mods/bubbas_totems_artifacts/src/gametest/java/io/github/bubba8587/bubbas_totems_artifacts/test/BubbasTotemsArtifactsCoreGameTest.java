@@ -13,6 +13,12 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
  * Objectives: specs/totems-artifacts/tests.md, "Milestone test objectives".
  */
 public class BubbasTotemsArtifactsCoreGameTest {
+	/** Advancements: every one loads. */
+	@GameTest
+	public void everyAdvancementLoads(GameTestHelper helper) {
+		new AdvancementGameTest().everyAdvancementLoads(helper);
+	}
+
 	@GameTest
 	public void sneakPlacesStatueAndBreakingGivesTotemBack(GameTestHelper helper) {
 		new TotemStatueGameTest().sneakPlacesStatueAndBreakingGivesTotemBack(helper);

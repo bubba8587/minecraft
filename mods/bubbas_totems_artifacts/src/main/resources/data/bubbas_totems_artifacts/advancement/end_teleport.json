@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_totems_artifacts:root",
+  "criteria": {
+    "end_teleport": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "end_teleport"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:totem_of_the_end"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.end_teleport.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.end_teleport.description"
+    }
+  },
+  "requirements": [
+    [
+      "end_teleport"
+    ]
+  ]
+}

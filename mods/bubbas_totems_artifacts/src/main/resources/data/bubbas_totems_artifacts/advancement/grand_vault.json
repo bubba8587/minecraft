@@ -1,0 +1,31 @@
+{
+  "parent": "bubbas_totems_artifacts:relic_vault",
+  "criteria": {
+    "grand_vault": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "bubbas_totems_artifacts:chests/relic_vault_grand"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_block"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.grand_vault.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.grand_vault.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "grand_vault"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

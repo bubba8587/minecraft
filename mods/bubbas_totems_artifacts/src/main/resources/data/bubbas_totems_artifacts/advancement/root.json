@@ -1,0 +1,46 @@
+{
+  "criteria": {
+    "artifact": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "bubbas_totems_artifacts:grave_talisman",
+              "bubbas_totems_artifacts:totem_of_warding",
+              "bubbas_totems_artifacts:totem_of_keeping",
+              "bubbas_totems_artifacts:totem_of_gathering",
+              "bubbas_totems_artifacts:totem_of_fortification",
+              "bubbas_totems_artifacts:totem_of_growth",
+              "bubbas_totems_artifacts:totem_of_seeking",
+              "bubbas_totems_artifacts:totem_of_the_beginning",
+              "bubbas_totems_artifacts:totem_of_the_end",
+              "bubbas_totems_artifacts:totem_of_herding",
+              "bubbas_totems_artifacts:totem_of_clear_skies",
+              "bubbas_totems_artifacts:totem_of_north_wind"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:totem_of_warding"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.root.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.root.description"
+    },
+    "background": "minecraft:block/deepslate_tiles",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "artifact"
+    ]
+  ]
+}

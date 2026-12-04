@@ -1,0 +1,36 @@
+{
+  "parent": "bubbas_totems_artifacts:relic_map",
+  "criteria": {
+    "relic_vault": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "bubbas_totems_artifacts:relic_vault"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:deepslate_tiles"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.relic_vault.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.relic_vault.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "relic_vault"
+    ]
+  ]
+}

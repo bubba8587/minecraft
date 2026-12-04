@@ -53,6 +53,7 @@ public final class NorthWind {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WIND_CHARGE_BURST.value(),SoundSource.PLAYERS, 0.6F, 1.3F);
 		level.sendParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY() + 0.5, player.getZ(), 16, 0.4, 0.3, 0.4, 0.05);
 		level.sendParticles(ParticleTypes.SMALL_GUST, player.getX(), player.getY() + 0.5, player.getZ(), 2, 0.3, 0.2, 0.3, 0.0);
+		io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "north_wind_gust");
 	}
 
 	/** Beacon and statue areas: each gliding player inside, off cooldown, gets a gust and the cooldown. */

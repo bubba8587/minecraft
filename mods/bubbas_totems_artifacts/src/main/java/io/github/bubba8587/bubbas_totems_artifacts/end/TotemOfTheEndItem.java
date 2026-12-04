@@ -33,6 +33,7 @@ public class TotemOfTheEndItem extends io.github.bubba8587.bubbas_totems_artifac
 		}
 		if (level instanceof ServerLevel server) {
 			EndTeleport.teleport(server, player, to);
+			io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "end_teleport");
 			player.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(this));
 			player.getCooldowns().addCooldown(stack, TotemsTuning.END_COOLDOWN_TICKS);
 		}

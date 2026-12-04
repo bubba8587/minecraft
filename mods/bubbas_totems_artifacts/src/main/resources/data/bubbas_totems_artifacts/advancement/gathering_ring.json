@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_totems_artifacts:root",
+  "criteria": {
+    "gathering_ring_active": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "gathering_ring_active"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:totem_of_gathering"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.gathering_ring.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.gathering_ring.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "gathering_ring_active"
+    ]
+  ]
+}

@@ -141,49 +141,51 @@
 
 ## Totems & Artifacts (`bubbas_totems_artifacts`), own tab
 
+Built: source `mods/bubbas_totems_artifacts/advancements.json` (`python3 tools/advancements.py`), custom moments on `bubbas_totems_artifacts:event` (`advancement/EventTrigger`). Background: deepslate tiles.
+
 | Title | Description | Frame | XP | Icon | Parent |
 |---|---|---|---|---|---|
-| **Totems & Artifacts** | Obtain any totem or artifact | task | — | `totem_of_warding` | *(root)* |
-| **Dead Reckoning** | Carry a Grave Talisman that glows near undead | task | — | `grave_talisman` | Totems & Artifacts |
-| **Strike a Pose** | Sneak-use a totem on a block to set it down as a statue | task | — | `polished_deepslate` | Totems & Artifacts |
-| **Idol Hands** | Place a Totem of Undying as a statue—it does nothing at all | task, hidden | — | `totem_of_undying` | Strike a Pose |
+| **Totems & Artifacts** | Find a totem or the Grave Talisman | task | — | `totem_of_warding` | *(root)* |
+| **Dead Reckoning** | Carry a Grave Talisman, which glows when undead are near | task | — | `grave_talisman` | Totems & Artifacts |
+| **Strike a Pose** | Sneak and use a totem on a block to set it down as a statue | task | — | `polished_deepslate` | Totems & Artifacts |
+| **Idol Hands** | Set down a Totem of Undying as a statue. It does nothing at all | task, hidden | — | `totem_of_undying` | Strike a Pose |
 | **Scrap Paper** | Find a relic map shred | task | — | `relic_map_shred` | Totems & Artifacts |
-| **X Marks the Spot** | Assemble a complete relic map | goal | — | `filled_map` | Scrap Paper |
+| **X Marks the Spot** | Piece together a whole relic map | goal | — | `filled_map` | Scrap Paper |
 | **Dig Here** | Enter a relic vault | goal | — | `deepslate_tiles` | X Marks the Spot |
-| **Fortune and Glory** | Loot a grand relic vault (9-shred map) | challenge | 100 | `diamond_block` | Dig Here |
-| **Skeletons in the Closet** | Break into a hidden vault behind a noble crypt *(Needs Reworked Mobs)* | goal, hidden | — | `chiseled_stone_bricks` | Dig Here |
+| **Fortune and Glory** | Loot a grand relic vault, the one a nine-piece map leads to | challenge | 100 | `diamond_block` | Dig Here |
+| **Skeletons in the Closet** | Loot the hidden vault behind a noble crypt *(Needs Reworked Mobs)* | goal, hidden | — | `chiseled_stone_bricks` | Dig Here |
 | **Totem Pole** | Collect all eleven totems | challenge | 100 | `totem_of_the_end` | Dig Here |
-| **Can't Take It With You** | Die holding a Totem of Keeping and keep your inventory | goal | — | `totem_of_keeping` | Totems & Artifacts |
-| **Seek and Ye Shall Find** | Arrive at a destination guided by a Totem of Seeking | task | — | `totem_of_seeking` | Totems & Artifacts |
+| **Can't Take It With You** | Die carrying a Totem of Keeping and keep everything | goal | — | `totem_of_keeping` | Totems & Artifacts |
+| **Seek and Ye Shall Find** | Reach the place a Totem of Seeking points to | task | — | `totem_of_seeking` | Totems & Artifacts |
 | **Blink and You'll Miss It** | Teleport with a Totem of the End | task | — | `totem_of_the_end` | Totems & Artifacts |
-| **Should Have Read the Tooltip** | Take water damage while holding a Totem of the End | task, hidden | — | `water_bucket` | Blink and You'll Miss It |
-| **Second Wind** | Catch a boost from a Totem of the North Wind while gliding | task | — | `totem_of_north_wind` | Totems & Artifacts |
-| **Rain, Rain, Go Away** | Clear a storm with a Totem of Clear Skies | task | — | `totem_of_clear_skies` | Totems & Artifacts |
-| **Back to Square One** | Pulse a Totem of the Beginning to restore altered terrain *(Needs Reworked Mobs)* | goal | — | `totem_of_the_beginning` | Totems & Artifacts |
-| **Gated Community** | Place a Totem of Warding inside a beacon *(Needs Reworked Beacons)* | goal | — | `beacon` | Totems & Artifacts |
-| **Orbit** | Collect items from a Totem of Gathering's beacon ring *(Needs Reworked Beacons)* | goal | — | `totem_of_gathering` | Gated Community |
+| **Should Have Read the Tooltip** | Get hurt by water while holding a Totem of the End | task, hidden | — | `water_bucket` | Blink and You'll Miss It |
+| **Second Wind** | Catch a gust from a Totem of the North Wind while gliding | task | — | `totem_of_north_wind` | Totems & Artifacts |
+| **Rain, Rain, Go Away** | End a storm with a Totem of Clear Skies | task | — | `totem_of_clear_skies` | Totems & Artifacts |
+| **Back to Square One** | Use a Totem of the Beginning to turn the ground around you back to how it was *(Needs Reworked Mobs)* | goal | — | `totem_of_the_beginning` | Totems & Artifacts |
+| **Gated Community** | Stand in the ward of a beacon holding a Totem of Warding *(Needs Reworked Beacons)* | goal | — | `beacon` | Totems & Artifacts |
+| **Orbit** | Watch a Totem of Gathering's ring, in a beacon or a statue, catch dropped items | goal | — | `totem_of_gathering` | Totems & Artifacts |
 
-<details><summary>Triggers (Totems & Artifacts — 19 total: 8 V, 11 C; 4 cross-mod)</summary>
+<details><summary>Triggers (Totems & Artifacts — 19 total: 10 V, 9 C; 3 cross-mod)</summary>
 
-- `root`: **V** `inventory_changed` item tag `#bubbas_totems_artifacts:artifacts`
-- `grave_talisman`: **C** `talisman_lit` (Grave Talisman reaches glow level >= 1 in inventory)
-- `statue`: **C** `statue_placed`
-- `undying_idol`: **C** `statue_placed_undying`
+- `root`: **V** `inventory_changed`, any of the Grave Talisman and the eleven totems
+- `grave_talisman`: **V** `inventory_changed` `grave_talisman` (its glow is worked out on the client only, so the server can't see it light up)
+- `statue`: **V** `placed_block`, block `totem_statue` (`TotemStatueBlock.placeFrom` fires vanilla's placed-block trigger)
+- `undying_idol`: **V** `placed_block`, block `totem_statue` and tool `minecraft:totem_of_undying`
 - `relic_shred`: **V** `inventory_changed` `relic_map_shred`
-- `relic_map`: **V** `inventory_changed` `filled_map` with relic map data component
+- `relic_map`: **V** `inventory_changed` `filled_map` carrying the `bubbas_totems_artifacts:relic_shred` component (item predicate `predicates`, any value)
 - `relic_vault`: **V** `location` in structure `bubbas_totems_artifacts:relic_vault`
 - `grand_vault`: **V** `player_generates_container_loot` `bubbas_totems_artifacts:chests/relic_vault_grand`
 - `crypt_vault` *(Needs Reworked Mobs)*: **V** `player_generates_container_loot` `bubbas_totems_artifacts:chests/relic_vault_crypt`
 - `all_totems`: **V** `inventory_changed` (one criterion per totem, all 11 required)
-- `keeping`: **C** `keeping_saved`
-- `seeking`: **C** `seeking_found`
-- `end_teleport`: **C** `end_teleport`
-- `end_water`: **C** `end_water`
-- `north_wind`: **C** `north_wind_gust`
-- `clear_skies`: **C** `clear_skies_used`
-- `beginning` *(Needs Reworked Mobs)*: **C** `beginning_ripple`
-- `warding_beacon` *(Needs Reworked Beacons)*: **C** `beacon_warding`
-- `gathering_ring` *(Needs Reworked Beacons)*: **C** `gathering_ring_active`
+- `keeping`: **C** `keeping_saved` (`Keeping`, on the kept respawn)
+- `seeking`: **C** `seeking_found` (`TotemOfSeekingItem.update`, on arrival)
+- `end_teleport`: **C** `end_teleport` (`TotemOfTheEndItem.use`)
+- `end_water`: **C** `end_water` (`EndWater.inWater`, when the water damage lands)
+- `north_wind`: **C** `north_wind_gust` (`NorthWind.boost`: a used totem, or a beacon or statue area)
+- `clear_skies`: **C** `clear_skies_used` (`TotemOfClearSkiesItem.use`)
+- `beginning` *(Needs Reworked Mobs)*: **C** `beginning_ripple` (`TotemOfTheBeginningItem.use`, when the pulse starts)
+- `warding_beacon` *(Needs Reworked Beacons)*: **C** `beacon_warding` (`WardingBeaconPayload.apply`: every player in the beacon's area on its pulse)
+- `gathering_ring`: **C** `gathering_ring_active` (`GatheringRing.collect`: every player in the ring's area when it catches an item; beacon or statue, so no Reworked Beacons needed)
 
 </details>
 

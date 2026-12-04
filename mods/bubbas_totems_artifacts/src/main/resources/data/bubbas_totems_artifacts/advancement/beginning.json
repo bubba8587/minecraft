@@ -1,0 +1,36 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "bubbas_reworked_mobs"
+      ]
+    }
+  ],
+  "parent": "bubbas_totems_artifacts:root",
+  "criteria": {
+    "beginning_ripple": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "beginning_ripple"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:totem_of_the_beginning"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.beginning.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.beginning.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "beginning_ripple"
+    ]
+  ]
+}

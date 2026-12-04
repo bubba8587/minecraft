@@ -1,0 +1,37 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "bubbas_reworked_mobs"
+      ]
+    }
+  ],
+  "parent": "bubbas_totems_artifacts:relic_vault",
+  "criteria": {
+    "crypt_vault": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "bubbas_totems_artifacts:chests/relic_vault_crypt"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:chiseled_stone_bricks"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.crypt_vault.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.crypt_vault.description"
+    },
+    "frame": "goal",
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "crypt_vault"
+    ]
+  ]
+}

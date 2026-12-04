@@ -30,6 +30,7 @@ public class TotemOfClearSkiesItem extends StatueTotemItem {
 		server.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.2, player.getZ(), 30, 0.5, 0.8, 0.5, 0.08);
 		server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.7F, 1.4F);
 		player.awardStat(Stats.ITEM_USED.get(this));
+		io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "clear_skies_used");
 		return InteractionResult.SUCCESS;
 	}
 }

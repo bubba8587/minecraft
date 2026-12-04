@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_totems_artifacts:root",
+  "criteria": {
+    "keeping_saved": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "keeping_saved"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:totem_of_keeping"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.keeping.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.keeping.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "keeping_saved"
+    ]
+  ]
+}

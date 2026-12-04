@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_totems_artifacts:root",
+  "criteria": {
+    "north_wind_gust": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "north_wind_gust"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:totem_of_north_wind"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.north_wind.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.north_wind.description"
+    }
+  },
+  "requirements": [
+    [
+      "north_wind_gust"
+    ]
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "parent": "bubbas_totems_artifacts:statue",
+  "criteria": {
+    "undying_statue": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:all_of",
+          "terms": [
+            {
+              "type": "minecraft:location_check",
+              "predicate": {
+                "block": {
+                  "blocks": "bubbas_totems_artifacts:totem_statue"
+                }
+              }
+            },
+            {
+              "type": "minecraft:match_tool",
+              "predicate": {
+                "items": "minecraft:totem_of_undying"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.undying_idol.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.undying_idol.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "undying_statue"
+    ]
+  ]
+}

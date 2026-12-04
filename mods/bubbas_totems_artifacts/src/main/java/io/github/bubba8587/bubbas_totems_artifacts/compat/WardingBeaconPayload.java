@@ -46,5 +46,6 @@ public final class WardingBeaconPayload implements BeaconPayload {
 	public void apply(ServerLevel level, ItemStack stack, BeaconContext context) {
 		Wards.put(level, context.pos(), context.area(), context.levels() >= SLEEP_LEVELS,
 				WardingTuning.WARD_DEFAULT_LIFETIME_TICKS);
+		io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.awardIn(level, context.area(), "beacon_warding");
 	}
 }

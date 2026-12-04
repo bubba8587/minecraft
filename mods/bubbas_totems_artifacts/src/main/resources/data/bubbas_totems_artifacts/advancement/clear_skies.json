@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_totems_artifacts:root",
+  "criteria": {
+    "clear_skies_used": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "clear_skies_used"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:totem_of_clear_skies"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.clear_skies.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.clear_skies.description"
+    }
+  },
+  "requirements": [
+    [
+      "clear_skies_used"
+    ]
+  ]
+}

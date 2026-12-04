@@ -69,6 +69,10 @@ side: client and server
 - A vault is a sealed room with a totem statue or a fine weapon on its pedestal and chests of treasure.
 - Every world has one vault per relic.
 
+## Advancements
+
+- The mod has its own **Totems & Artifacts** advancement tab: finding totems, setting down statues, following relic maps to their vaults, and a few hidden ones. Collecting all eleven totems is a challenge.
+
 ## Installation
 
 - Installs like any Fabric mod (see [[Installing Fabric Mods]]).

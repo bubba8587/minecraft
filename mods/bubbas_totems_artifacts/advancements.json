@@ -1,0 +1,424 @@
+{
+	"namespace": "bubbas_totems_artifacts",
+	"advancements": [
+		{
+			"id": "root",
+			"title": "Totems & Artifacts",
+			"description": "Find a totem or the Grave Talisman",
+			"icon": "bubbas_totems_artifacts:totem_of_warding",
+			"background": "minecraft:block/deepslate_tiles",
+			"criteria": {
+				"artifact": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": [
+									"bubbas_totems_artifacts:grave_talisman",
+									"bubbas_totems_artifacts:totem_of_warding",
+									"bubbas_totems_artifacts:totem_of_keeping",
+									"bubbas_totems_artifacts:totem_of_gathering",
+									"bubbas_totems_artifacts:totem_of_fortification",
+									"bubbas_totems_artifacts:totem_of_growth",
+									"bubbas_totems_artifacts:totem_of_seeking",
+									"bubbas_totems_artifacts:totem_of_the_beginning",
+									"bubbas_totems_artifacts:totem_of_the_end",
+									"bubbas_totems_artifacts:totem_of_herding",
+									"bubbas_totems_artifacts:totem_of_clear_skies",
+									"bubbas_totems_artifacts:totem_of_north_wind"
+								]
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"id": "grave_talisman",
+			"title": "Dead Reckoning",
+			"description": "Carry a Grave Talisman, which glows when undead are near",
+			"icon": "bubbas_totems_artifacts:grave_talisman",
+			"parent": "root",
+			"criteria": {
+				"grave_talisman": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_totems_artifacts:grave_talisman"
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"id": "statue",
+			"title": "Strike a Pose",
+			"description": "Sneak and use a totem on a block to set it down as a statue",
+			"icon": "polished_deepslate",
+			"parent": "root",
+			"criteria": {
+				"statue": {
+					"trigger": "minecraft:placed_block",
+					"conditions": {
+						"location": {
+							"type": "minecraft:all_of",
+							"terms": [
+								{
+									"type": "minecraft:location_check",
+									"predicate": {
+										"block": {
+											"blocks": "bubbas_totems_artifacts:totem_statue"
+										}
+									}
+								}
+							]
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "undying_idol",
+			"title": "Idol Hands",
+			"description": "Set down a Totem of Undying as a statue. It does nothing at all",
+			"icon": "totem_of_undying",
+			"parent": "statue",
+			"hidden": true,
+			"criteria": {
+				"undying_statue": {
+					"trigger": "minecraft:placed_block",
+					"conditions": {
+						"location": {
+							"type": "minecraft:all_of",
+							"terms": [
+								{
+									"type": "minecraft:location_check",
+									"predicate": {
+										"block": {
+											"blocks": "bubbas_totems_artifacts:totem_statue"
+										}
+									}
+								},
+								{
+									"type": "minecraft:match_tool",
+									"predicate": {
+										"items": "minecraft:totem_of_undying"
+									}
+								}
+							]
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "relic_shred",
+			"title": "Scrap Paper",
+			"description": "Find a relic map shred",
+			"icon": "bubbas_totems_artifacts:relic_map_shred",
+			"parent": "root",
+			"criteria": {
+				"relic_shred": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_totems_artifacts:relic_map_shred"
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"id": "relic_map",
+			"title": "X Marks the Spot",
+			"description": "Piece together a whole relic map",
+			"icon": "filled_map",
+			"parent": "relic_shred",
+			"frame": "goal",
+			"criteria": {
+				"relic_map": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "minecraft:filled_map",
+								"predicates": {
+									"bubbas_totems_artifacts:relic_shred": {}
+								}
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"id": "relic_vault",
+			"title": "Dig Here",
+			"description": "Enter a relic vault",
+			"icon": "deepslate_tiles",
+			"parent": "relic_map",
+			"frame": "goal",
+			"criteria": {
+				"relic_vault": {
+					"trigger": "minecraft:location",
+					"conditions": {
+						"player": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:location": {
+									"structures": "bubbas_totems_artifacts:relic_vault"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "grand_vault",
+			"title": "Fortune and Glory",
+			"description": "Loot a grand relic vault, the one a nine-piece map leads to",
+			"icon": "diamond_block",
+			"parent": "relic_vault",
+			"frame": "challenge",
+			"xp": 100,
+			"criteria": {
+				"grand_vault": {
+					"trigger": "minecraft:player_generates_container_loot",
+					"conditions": {
+						"loot_tables": "bubbas_totems_artifacts:chests/relic_vault_grand"
+					}
+				}
+			}
+		},
+		{
+			"id": "crypt_vault",
+			"title": "Skeletons in the Closet",
+			"description": "Loot the hidden vault behind a noble crypt",
+			"icon": "chiseled_stone_bricks",
+			"parent": "relic_vault",
+			"frame": "goal",
+			"hidden": true,
+			"requires_mods": [
+				"bubbas_reworked_mobs"
+			],
+			"criteria": {
+				"crypt_vault": {
+					"trigger": "minecraft:player_generates_container_loot",
+					"conditions": {
+						"loot_tables": "bubbas_totems_artifacts:chests/relic_vault_crypt"
+					}
+				}
+			}
+		},
+		{
+			"id": "all_totems",
+			"title": "Totem Pole",
+			"description": "Collect all eleven totems",
+			"icon": "bubbas_totems_artifacts:totem_of_the_end",
+			"parent": "relic_vault",
+			"frame": "challenge",
+			"xp": 100,
+			"criteria": {
+				"totem_of_warding": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_totems_artifacts:totem_of_warding"
+							}
+						]
+					}
+				},
+				"totem_of_keeping": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_totems_artifacts:totem_of_keeping"
+							}
+						]
+					}
+				},
+				"totem_of_gathering": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_totems_artifacts:totem_of_gathering"
+							}
+						]
+					}
+				},
+				"totem_of_fortification": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_totems_artifacts:totem_of_fortification"
+							}
+						]
+					}
+				},
+				"totem_of_growth": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_totems_artifacts:totem_of_growth"
+							}
+						]
+					}
+				},
+				"totem_of_seeking": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_totems_artifacts:totem_of_seeking"
+							}
+						]
+					}
+				},
+				"totem_of_the_beginning": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_totems_artifacts:totem_of_the_beginning"
+							}
+						]
+					}
+				},
+				"totem_of_the_end": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_totems_artifacts:totem_of_the_end"
+							}
+						]
+					}
+				},
+				"totem_of_herding": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_totems_artifacts:totem_of_herding"
+							}
+						]
+					}
+				},
+				"totem_of_clear_skies": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_totems_artifacts:totem_of_clear_skies"
+							}
+						]
+					}
+				},
+				"totem_of_north_wind": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_totems_artifacts:totem_of_north_wind"
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"id": "keeping",
+			"title": "Can't Take It With You",
+			"description": "Die carrying a Totem of Keeping and keep everything",
+			"icon": "bubbas_totems_artifacts:totem_of_keeping",
+			"parent": "root",
+			"frame": "goal",
+			"event": "keeping_saved"
+		},
+		{
+			"id": "seeking",
+			"title": "Seek and Ye Shall Find",
+			"description": "Reach the place a Totem of Seeking points to",
+			"icon": "bubbas_totems_artifacts:totem_of_seeking",
+			"parent": "root",
+			"event": "seeking_found"
+		},
+		{
+			"id": "end_teleport",
+			"title": "Blink and You'll Miss It",
+			"description": "Teleport with a Totem of the End",
+			"icon": "bubbas_totems_artifacts:totem_of_the_end",
+			"parent": "root",
+			"event": "end_teleport"
+		},
+		{
+			"id": "end_water",
+			"title": "Should Have Read the Tooltip",
+			"description": "Get hurt by water while holding a Totem of the End",
+			"icon": "water_bucket",
+			"parent": "end_teleport",
+			"hidden": true,
+			"event": "end_water"
+		},
+		{
+			"id": "north_wind",
+			"title": "Second Wind",
+			"description": "Catch a gust from a Totem of the North Wind while gliding",
+			"icon": "bubbas_totems_artifacts:totem_of_north_wind",
+			"parent": "root",
+			"event": "north_wind_gust"
+		},
+		{
+			"id": "clear_skies",
+			"title": "Rain, Rain, Go Away",
+			"description": "End a storm with a Totem of Clear Skies",
+			"icon": "bubbas_totems_artifacts:totem_of_clear_skies",
+			"parent": "root",
+			"event": "clear_skies_used"
+		},
+		{
+			"id": "beginning",
+			"title": "Back to Square One",
+			"description": "Use a Totem of the Beginning to turn the ground around you back to how it was",
+			"icon": "bubbas_totems_artifacts:totem_of_the_beginning",
+			"parent": "root",
+			"frame": "goal",
+			"requires_mods": [
+				"bubbas_reworked_mobs"
+			],
+			"event": "beginning_ripple"
+		},
+		{
+			"id": "warding_beacon",
+			"title": "Gated Community",
+			"description": "Stand in the ward of a beacon holding a Totem of Warding",
+			"icon": "beacon",
+			"parent": "root",
+			"frame": "goal",
+			"requires_mods": [
+				"bubbas_reworked_beacons"
+			],
+			"event": "beacon_warding"
+		},
+		{
+			"id": "gathering_ring",
+			"title": "Orbit",
+			"description": "Watch a Totem of Gathering's ring, in a beacon or a statue, catch dropped items",
+			"icon": "bubbas_totems_artifacts:totem_of_gathering",
+			"parent": "root",
+			"frame": "goal",
+			"event": "gathering_ring_active"
+		}
+	]
+}
