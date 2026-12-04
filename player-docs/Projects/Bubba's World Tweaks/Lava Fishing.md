@@ -22,6 +22,7 @@
 - A fish coming in leaves a trail of flames (soul flames in Soulfire Lava), and a bite bursts up in fire and embers.
 - What you catch flies out of the lava to you, so it doesn't burn on the way.
 - Soulfire Lava catches give twice the experience of any other fishing.
+- Lava fish also turn up in Nether chests (bastions and fortresses): Magma Cod and Ember Salmon fairly often, the Soulfire Lava fish rarely.
 - Luck of the Sea works as it does in water.
 
 ## Treasure needs open lava

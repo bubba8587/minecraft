@@ -12,12 +12,12 @@
 | Soulfire Lava, without Reworked Mobs | Fire Fishing | (Soulguard doesn't exist without it) |
 
 - Each lava wants its own: Fire Fishing alone can't fish Soulfire Lava, and Soulguard alone can't fish lava. One rod can carry both.
-- **Fire Fishing** copies Lure's data (weight 2, enchanting cost 15 to 65, anvil cost 4, mainhand, `#minecraft:enchantable/fishing`), one level, and is in `#minecraft:treasure` only, so never from the table, villagers or random loot (it was a table enchantment at first, and the owner moved it behind Nether progression). Where it's found (`fishing/FireFishingLoot`, `WorldTweaksTuning.FIRE_FISHING_*`):
+- **Fire Fishing** copies Lure's data (weight 2, enchanting cost 15 to 65, anvil cost 4, mainhand, `#minecraft:enchantable/fishing`), one level, and is in `#minecraft:treasure` only, so never from the table, villagers or random loot (it was a table enchantment at first, and the owner moved it behind Nether progression). Where it's found (`fishing/LavaFishingLoot`, `WorldTweaksTuning.FIRE_FISHING_*`, `NETHER_CHESTS`):
 
 | Source | Fire Fishing | Vanilla's Soul Speed, for comparison |
 |---|---|---|
 | Piglin bartering, per gold ingot | Book 5 and rod 8 of 482 weight: 2.7 %, about 1 in 37 ingots | Book 5 and iron boots 8 of 469 |
-| Bastion chests (all four) and Nether fortress chests | A book in 8 % (`FIRE_FISHING_BOOK_CHANCE`) | Bastion chests only |
+| Bastion chests (all four), Nether fortress chests and Reworked Mobs' Nether outpost room | A book in 8 % (`FIRE_FISHING_BOOK_CHANCE`) | Bastion chests only |
 | Lava fishing treasure | In the fire book's options (a spare for a second rod) | |
 - **Soulguard on a rod:** Reworked Mobs' `supported_items` is now `#bubbas_reworked_mobs:enchantable/soulguard` (armour and the fishing rod), with armour still its `primary_items`. It stays treasure, so it's anvil-only on a rod as on armour. Its protection only counts in armour slots, so holding the rod doesn't protect you.
 - **A rod without it:** the line burns up as it touches the lava, with a fizz and a puff of smoke, and the hook is gone. Vanilla's hook just sinks in lava and never bites.
@@ -70,6 +70,19 @@ Owner: "recolored and renamed vanilla fish as the actual catches. they should be
 | Ghost Puffer (3 s of Phasing's Soulfire, with Reworked Mobs) | ~4.5 (2 hearts) to the living, plus suffocation if it ends inside a block | Yes | Soulguard; water doesn't put Phasing's fire out |
 | Ghost Puffer without Reworked Mobs | none | No | |
 
+- **Lava fish in Nether chests** (owner, 2026-12-04: "regular lava fish into nether chests as somewhat common loot, with soul fish/bonefish as rarer ones"): the same Nether chests as Fire Fishing books (`NETHER_CHESTS`) get a fish pool at `CHEST_FISH_CHANCE` (40 %), one stack of:
+
+| Fish | Weight (`CHEST_*_WEIGHT`) | Stack | Chance per chest |
+|---|---|---|---|
+| Magma Cod | 10 | 1-4 | 18 % |
+| Ember Salmon | 6 | 1-3 | 11 % |
+| Blaze Puffer | 2 | 1-2 | 3.6 % |
+| Bonefish | 2 | 1-2 | 3.6 % |
+| Soul Salmon | 1 | 1-2 | 1.8 % |
+| Ghost Puffer | 1 | 1 | 1.8 % |
+| Any lava fish / any soul fish | | | 33 % / 7 % |
+
+  For comparison, a vanilla bastion "other" chest has cooked porkchop about one time in four, and fortress chests hold no food at all.
 - **Tag `#bubbas_world_tweaks:lava_fishes`:** all six. A lava fish caught counts toward the "Fish Caught" stat, as vanilla's `#minecraft:fishes` do. They aren't in `#minecraft:fishes` itself, because dolphins chase and nautiluses eat what's in that tag.
 - **Art:** 16x recoloured from vanilla's fish, 32x from Faithful 32x's (`tools-local/make_lava_fish_textures.py`). Each source colour region maps by brightness onto its own ramp: magma for lava bodies and soul fire for Soulfire Lava bodies, with basalt crust for salmon heads, and puffer fins and bellies bright. **Eyes are nearly white, in a dark socket** (owner, 2026-12-04: white-ish eyes, but pure white "doesn't seem right"): cream (#fff0c8) on lava fish and ice white (#d8fcfd) on Soulfire Lava fish, ringed by the body's darkest crust shade. They replace the source's black eye on cod and salmon and the pupils on the puffers (not the mouth, which is the lowest of the darkest pixels). Tried and dropped: pure white with no rim and a pale tint with no rim (both read as a stray highlight on bright bodies), and a cloudy grey (reads as a dot). Bonefish keeps its soul-cyan eye. Bonefish is drawn. The 16x uses vanilla's cod silhouette: a skull, the spine, every third rib, the tail rays and a soul-cyan eye. The 32x is drawn at 32x from rounded bone parts (skull with an eye socket and mouth, spine, four pairs of curved ribs, a four-ray tail), lit from the upper left like Faithful 32x's bone. The first 32x was the 16x method run at 32, and it came out flat and stick-like (owner, 2026-12-04: "not great").
 
@@ -114,6 +127,7 @@ Vanilla's open-water rule needs a 5x5 area two blocks deep around the hook, with
   - `lavaEnchantmentsFitRods`: Fire Fishing goes on a rod, is treasure only, and comes out of piglin bartering (book and rod) and fortress chests (book); Soulguard goes on a rod, not as a primary item;
   - `lavaFishAreCookedFireproofAndUncookable`: all six are fireproof and in `#lava_fishes`, no smelting, smoking or campfire recipe takes them, cod and salmon feed 5 and 6, puffers carry the ignite effect (soul on the Ghost Puffer), Hunger and Nausea but no Poison, and eating one sets a player burning, and Bonefish isn't food;
   - with `-PwithMobs`, 400 treasure rolls contain all three soul books, a Soul Blaze Rod and a Soulguard fishing rod;
+  - `lavaFishInNetherChests`: of 1,000 fortress chests, lava fish in over 200, soul fish in over 20 and under a third as many;
   - `blazePufferBrewsFireResistance`; the puffer checks: a Blaze Puffer burns, a Ghost Puffer has no ignite of its own and starts Phasing with `-PwithMobs`;
   - `lavaTreasureHasEnchantedGear`: a Flame bow and an enchanted rod in lava, an enchanted rod and never the bow in Soulfire Lava;
   - `moddedLavaFishingLoot`: with `-PwithMining`, enchanted quartz gear in both treasures; with `-PwithRecipes`, quartz shards in both junks; neither without;

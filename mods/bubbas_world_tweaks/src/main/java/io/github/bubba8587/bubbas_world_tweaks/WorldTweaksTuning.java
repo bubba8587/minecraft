@@ -8,13 +8,22 @@ public final class WorldTweaksTuning {
 
 	/** Seconds a Blaze Puffer sets its eater burning: a vanilla fire block's. */
 	public static final float PUFFER_BURN_SECONDS = 8.0F;
-	/** Chests that can hold a Fire Fishing book: the bastion's and the Nether fortress's, where Soul Speed books are found. */
-	public static final java.util.List<net.minecraft.resources.Identifier> FIRE_FISHING_CHESTS = java.util.List.of(
+	/** Nether chests that can hold a Fire Fishing book and lava fish: the bastion's (where Soul Speed books are), the fortress's, and Reworked Mobs' Nether outpost room. */
+	public static final java.util.List<net.minecraft.resources.Identifier> NETHER_CHESTS = java.util.List.of(
 			net.minecraft.resources.Identifier.withDefaultNamespace("chests/bastion_treasure"),
 			net.minecraft.resources.Identifier.withDefaultNamespace("chests/bastion_other"),
 			net.minecraft.resources.Identifier.withDefaultNamespace("chests/bastion_bridge"),
 			net.minecraft.resources.Identifier.withDefaultNamespace("chests/bastion_hoglin_stable"),
-			net.minecraft.resources.Identifier.withDefaultNamespace("chests/nether_bridge"));
+			net.minecraft.resources.Identifier.withDefaultNamespace("chests/nether_bridge"),
+			net.minecraft.resources.Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "chests/nether_outpost_room"));
+	/** Chance one of those chests holds lava fish, and the weights of each fish: lava fish common, soul fish rare. */
+	public static final float CHEST_FISH_CHANCE = 0.4F;
+	public static final int CHEST_MAGMA_COD_WEIGHT = 10;
+	public static final int CHEST_EMBER_SALMON_WEIGHT = 6;
+	public static final int CHEST_BLAZE_PUFFER_WEIGHT = 2;
+	public static final int CHEST_BONEFISH_WEIGHT = 2;
+	public static final int CHEST_SOUL_SALMON_WEIGHT = 1;
+	public static final int CHEST_GHOST_PUFFER_WEIGHT = 1;
 	/** Chance one of those chests holds a Fire Fishing book. */
 	public static final float FIRE_FISHING_BOOK_CHANCE = 0.08F;
 	public static final net.minecraft.resources.Identifier PIGLIN_BARTERING = net.minecraft.resources.Identifier.withDefaultNamespace("gameplay/piglin_bartering");

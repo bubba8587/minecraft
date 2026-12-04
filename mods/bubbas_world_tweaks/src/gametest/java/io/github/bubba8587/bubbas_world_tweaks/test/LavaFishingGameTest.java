@@ -188,6 +188,25 @@ public class LavaFishingGameTest {
 		helper.succeed();
 	}
 
+	/** Nether fortress chests hold lava fish often and soul fish rarely. */
+	@GameTest
+	public void lavaFishInNetherChests(GameTestHelper helper) {
+		LootParams chest = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
+				.create(LootContextParamSets.CHEST);
+		var table = helper.getLevel().getServer().reloadableRegistries().getLootTable(BuiltInLootTables.NETHER_BRIDGE);
+		Set<Item> lava = Set.of(LavaFish.MAGMA_COD, LavaFish.EMBER_SALMON, LavaFish.BLAZE_PUFFER);
+		Set<Item> soul = Set.of(LavaFish.BONEFISH, LavaFish.SOUL_SALMON, LavaFish.GHOST_PUFFER);
+		int lavaChests = 0, soulChests = 0;
+		for (int i = 0; i < 1000; i++) {
+			List<ItemStack> items = table.getRandomItems(chest);
+			lavaChests += items.stream().anyMatch(st -> lava.contains(st.getItem())) ? 1 : 0;
+			soulChests += items.stream().anyMatch(st -> soul.contains(st.getItem())) ? 1 : 0;
+		}
+		helper.assertTrue(lavaChests > 200 && soulChests > 20 && lavaChests > 3 * soulChests,
+				"of 1000 fortress chests, " + lavaChests + " had lava fish and " + soulChests + " soul fish");
+		helper.succeed();
+	}
+
 	/** A Blaze Puffer brews an awkward potion into Fire Resistance, as magma cream does. */
 	@GameTest
 	public void blazePufferBrewsFireResistance(GameTestHelper helper) {
