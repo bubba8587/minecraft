@@ -39,7 +39,7 @@ public final class GemLoot {
 	private static final Map<Identifier, ResourceKey<LootItemFunction>> EQUIPMENT = new LinkedHashMap<>();
 	private static final Identifier LAVA_FISHING_TREASURE = Identifier.fromNamespaceAndPath("bubbas_world_tweaks", "gameplay/fishing/lava/treasure");
 	private static final ResourceKey<LootTable> LAVA_FISHING_INJECT = ResourceKey.create(Registries.LOOT_TABLE,
-			BubbasInfusedGems.id("inject/gameplay/fishing/lava_treasure"));
+			BubbasInfusedGems.id("crossmod/lava_fishing_treasure"));
 
 	private GemLoot() {
 	}
