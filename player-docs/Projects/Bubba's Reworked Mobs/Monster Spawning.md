@@ -22,7 +22,7 @@
 
 Monsters from the following keep their normal spawning:
 
-- witch huts, ocean monuments, pillager outposts and Nether fortresses (a pillager outpost stops spawning pillagers once its banners are broken; see [[Monster Camps#Pillager outposts]]);
+- witch huts, ocean monuments, pillager outposts and Nether fortresses (except pillager outposts, which now hold a fixed band of pillagers instead; see [[Monster Camps#Pillager outposts]]);
 - spawners, trial spawners and raids.
 
 ## Game rules

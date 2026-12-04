@@ -19,7 +19,7 @@ The owner's design started from the idea in `docs/research/camps-blood-moon-idea
 - [Camp member minds](minds.md): at home, walking home, fighting back, stranded; the player-action tables.
 - [Look and layout](layout.md): every camp's pieces, variety, the footprint plan, big pieces (skull rock, winding tower, ribcage, ramps, bridges), the room stairs.
 - [Shade and the underground room](shade.md): lean-tos, roofed towers, the room; vanilla's sun goals only when not fighting.
-- [Banners, refilling, fire, pillager outposts](banners-and-resets.md): arming and disarming, daily resets, a lit fire quiets a camp, outposts without banners.
+- [Banners, refilling, fire, pillager outposts](banners-and-resets.md): arming and disarming, daily resets, a lit fire quiets a camp, pillager outposts as camps (fixed roster, banners as the key).
 - [Camp patrols](patrols.md): territories, spawning, the banner carrier and its map, moving together, riders.
 - [Stables](stables.md): mounts tethered in bigger camps.
 - [Chest tiers](chest-tiers.md): chest value follows how well defended it is; every table's score.

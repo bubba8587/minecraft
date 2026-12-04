@@ -28,7 +28,7 @@ Pick by the question, not by habit. Each step down the table costs more, and a c
 
 ## Client test parts
 
-Run only the parts a change touches: `-PclientTests=talisman,gait`. Each mod's `ClientTests` helper holds the names its tests answer to (`grep -rn "ClientTests.run(" mods/<mod>/src/gametest`). Today: Reworked Mobs: sleepers, displays, gait, creepers, endermen, drowned, factories, graves, camps (campnatural alone: the natural camps and their trees), outposts, traderposts, prone, soulfire, phasing and more; Totems & Artifacts: talisman, warding, totems, statues, crypts; Reworked Beacons: beacons; World Tweaks: lava, soullava, lavafishing, deepsea, golem, golem-looks (only when named), scuttler, stoker; Reworked Mining: nodrop; Infused Gems: worn and more. The test world tour: `./gradlew :testworldshots:runClientGameTest -PclientTests=<stations>` (`specs/testworld/README.md`).
+Run only the parts a change touches: `-PclientTests=talisman,gait`. Each mod's `ClientTests` helper holds the names its tests answer to (`grep -rn "ClientTests.run(" mods/<mod>/src/gametest`). Today: Reworked Mobs: sleepers, displays, gait, creepers, endermen, drowned, factories, graves, camps (campnatural alone: the natural camps and their trees), outposts, pillageroutposts, traderposts, prone, soulfire, phasing and more; Totems & Artifacts: talisman, warding, totems, statues, crypts; Reworked Beacons: beacons; World Tweaks: lava, soullava, lavafishing, deepsea, golem, golem-looks (only when named), scuttler, stoker; Reworked Mining: nodrop; Infused Gems: worn and more. The test world tour: `./gradlew :testworldshots:runClientGameTest -PclientTests=<stations>` (`specs/testworld/README.md`).
 
 ## Reports
 
@@ -68,7 +68,7 @@ The owner, for speed: "For things that you are confident in, write down the test
   - The fingerprint records which suite passed: a full pass also covers core; a core pass never counts as a full one.
   - It also includes the `-Pwith*` flags (`-PwithMobs`, `-PwithBeacons`, `-PwithGems`, any `with<Capital>` property), since they put other mods on the test runtime. A run with different flags is never skipped as unchanged (a Totems run without `-PwithMobs` was once skipped after a passing `-PwithMobs` run).
   - A filtered run (`-PgametestFilter`) never records a pass.
-- `-PgametestFilter=<selector>` runs only the matching tests (vanilla's selector, wildcards allowed, one pattern; ids are `<modid>-test:<class_in_snake_case>_<method_in_snake_case>`, e.g. `bubbas_world_tweaks-test:*golem_game_test_*`). Add `-PrerunGametests` when nothing changed since a passing run, or the filtered run is skipped as unchanged.
+- `-PgametestFilter=<selector>` runs only the matching tests (vanilla's selector, one pattern, a wildcard only at the end: `*outpost*` finds nothing, `…:camps_game_test_outpost*` works; ids are `<modid>-test:<class_in_snake_case>_<method_in_snake_case>`, e.g. `bubbas_world_tweaks-test:*golem_game_test_*`). Add `-PrerunGametests` when nothing changed since a passing run, or the filtered run is skipped as unchanged.
 - `runClientGameTest` is skipped unless `-PclientTests=<names>` or `-PmilestoneTests` is given.
 - The configuration cache and the skip-unchanged fingerprint are measured speedups: don't undo either without measuring.
 

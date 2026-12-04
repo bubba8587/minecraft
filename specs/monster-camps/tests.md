@@ -6,7 +6,7 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 - A camp's roster appears when a player comes within range, by day or night, with one larger, tougher, better-geared leader.
 - A camp mob lured more than 32 blocks from home drops its target and walks back inside its home radius; hit on the way, it fights back within a second; walled off from home, it gives up within 5 s of walking and tries again 30 s later; a lone patrol member patrols again within 20 s (`CampMindsGameTest`, [camp member minds](minds.md)).
 - Breaking every banner in a camp stops it for good. Placing a matching banner back in its area brings it back.
-- An outpost with every banner broken spawns no pillagers. Putting one back restores them.
+- A pillager outpost spawns no vanilla pillagers; its roster is a captain and 6 pillagers, 2 on the tower top; its banners are its key; one with no banner gets one (`outpostIsACampOfPillagers`).
 - Camp pieces never overlap, 32 seeds per kind and size (`CampsGameTest.campPiecesNeverOverlap`).
 - A camp's kind follows the biome at its centre: desert and badlands husk, swamp and mangrove bogged, snowy biomes stray, everything else skeleton or zombie (`CampsGameTest.campKindFollowsTheBiome`).
 - Skull rocks (full and half-buried), winding towers, ramps, bridges and ribcage arches: every block supported, and a zombie can walk each end to end (`skullRockCanBeWalkedInto`, `buriedSkullCanBeWalkedInto`, `windingTowerCanBeClimbed`, `towerRampCanBeClimbed`, `bridgeJoinsTwoTowers`, `ribcagePathRunsUnderTheRibs`).
@@ -35,7 +35,7 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
   - `campsHaveShadeAndARoom`: every shade spot is roofed, at least 4 are in the room and 2 above ground; a zombie on the tunnel's stairs can walk down into the room (`roomSpot()`);
   - `exposedCampMobsSeekShade`: at noon the roster appears in shade; a bare-headed camp zombie put in the sun walks into shade;
   - `campMobsChaseIntoTheSun` (`camp_noon`): in a shelter open on one side, a camp zombie and skeleton have the camp sun goals once and no vanilla ones; idle, their path to a sunlit spot 11 out has no sunlit nodes; targeting a player there, the skeleton's path reaches the sun and the zombie walks out; target gone, the skeleton's path stops at the shade again. Objective, no test yet: a burning camp skeleton running for shade stops and fights the moment it gets a target;
-  - `outpostWithoutBannersSpawnsNoPillagers`: a registered outpost box; banner gone → disarmed and `getMobsAt` has no pillagers; banner back → armed;
+  - `outpostIsACampOfPillagers` (`camp_night`): vanilla's watchtower template placed and registered with its box; it has 8 banners; `getMobsAt` has no pillagers; a survival player near makes exactly 7 pillagers appear and no others, one captain, 2 on the top floor; every banner broken → disarmed, roster gone, no reset; a banner back → re-armed, resets; registered again with no banner → gets one;
   - `membersAreGrownAndOnFoot`: 1000 zombies set up as camp and patrol members beside a chicken are never babies or jockeys; the chicken is not ridden, and no chicken is added;
   - `everyCampBlockIsSupported` (each kind): every built block passes `canSurvive` (nothing pops off on a block update), and no block in an overworld camp gives off light;
   - plus the objectives above (`campPiecesNeverOverlap`, `campKindFollowsTheBiome`, the big-piece walks, `campFencesEndCleanly`, the outpost tests).
@@ -49,4 +49,4 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
   - the nearest natural camp in seed 20261116 (`camp-natural-0`, a skeleton camp in a forest clearing); also checks that a zombie on the surface outside it can path down into its room (target `roomSpot()`, accuracy 2);
   - the big pieces: `camp-skull-*`, `camp-buried-*`, `camp-ribcage-*`, `camp-winding-*`, `camp-ramp-*`, `camp-bridge-*` (front, 3/4, side, far 34 blocks);
   - prints the frequency survey.
-- **Not covered by a test:** a natural outpost losing its banners in a generated world. The test uses a hand-registered outpost box; the mixin path and the outpost discovery are the same code the natural case uses.
+- **Client part `pillageroutposts`** (`PillagerOutpostsClientGameTest`, seed 20261116): the nearest natural pillager outpost is registered with its watchtower; with a survival player near, its roster is 7, one captain, 2 up the tower, and no other pillagers round it; shot from the side, above and on the top floor (`pillager-outpost-*`).

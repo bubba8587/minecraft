@@ -150,7 +150,7 @@ side: client and server
 - Armed camps send patrols over the land around them at night (see [[Camp Patrols]]).
 - Bigger camps keep a stable of mounts.
 - Chests by the fire, in the underground room, in winding towers and in skull rocks hold better loot, in that order.
-- Pillager outposts stop spawning when their banners are gone.
+- Pillager outposts work like camps: a captain and 6 pillagers instead of endless spawning, and their banners are the key.
 - In the Nether, piglin brute outposts with hoglin pens and a portal room stand in crimson forests and the Nether wastes; bigger ones have a [[Boss Piglin]] on a throne.
 
 ## Trader posts

@@ -24,7 +24,9 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /** A camp's roster and leader (specs/monster-camps/camp-basics.md). */
@@ -39,6 +41,9 @@ public final class CampRoster {
 	public static List<Mob> spawn(ServerLevel level, CampSite site) {
 		List<Mob> mobs = new ArrayList<>();
 		CampKind kind = site.kind;
+		if (site.isOutpost()) {
+			return spawnOutpost(level, site, level.getRandom());
+		}
 		if (kind == null || site.size == null) {
 			return mobs;
 		}
@@ -152,6 +157,159 @@ public final class CampRoster {
 		}
 		livestock(level, site, random);
 		return mobs;
+	}
+
+	/** Whether every chunk of a pillager outpost's watchtower is loaded (its lookouts' spots are read from the world). */
+	public static boolean outpostLoaded(ServerLevel level, CampSite site) {
+		BoundingBox tower = site.tower;
+		if (tower == null) {
+			return true;
+		}
+		for (int cx = tower.minX() >> 4; cx <= tower.maxX() >> 4; cx++) {
+			for (int cz = tower.minZ() >> 4; cz <= tower.maxZ() >> 4; cz++) {
+				if (level.getChunkSource().getChunkNow(cx, cz) == null) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * A pillager outpost's roster (specs/monster-camps/banners-and-resets.md): a captain on the ground,
+	 * {@link CampTuning#OUTPOST_LOOKOUTS} on its top floor, the rest about the outpost's ground.
+	 */
+	private static List<Mob> spawnOutpost(ServerLevel level, CampSite site, RandomSource random) {
+		List<Mob> mobs = new ArrayList<>();
+		List<BlockPos> top = towerTop(level, site);
+		BlockPos foot = towerFoot(level, site);
+		Mob captain = pillager(level, site, outpostGround(level, site, foot, random), random, true);
+		if (captain != null) {
+			mobs.add(captain);
+		}
+		for (int i = 0; i < CampTuning.OUTPOST_ROSTER; i++) {
+			boolean lookout = i < Math.min(CampTuning.OUTPOST_LOOKOUTS, top.size());
+			Mob mob = pillager(level, site, lookout ? top.get(i) : outpostGround(level, site, foot, random), random, false);
+			if (mob != null) {
+				if (lookout) {
+					mob.addTag(CampTuning.LOOKOUT_TAG);
+					mob.setHomeTo(top.get(i), 2); // the lookout stays up its tower
+				}
+				mobs.add(mob);
+			}
+		}
+		site.spawned = true;
+		site.rearmed = false;
+		for (Mob mob : mobs) {
+			site.members.add(mob.getUUID());
+		}
+		return mobs;
+	}
+
+	/** A pillager outpost with no banner gets an ominous one on its tower top; true once its box was read. */
+	static boolean bannerOutpost(ServerLevel level, CampSite site) {
+		Boolean stands = CampBanners.standsIn(level, site.box, null);
+		if (stands == null || !outpostLoaded(level, site)) {
+			return false;
+		}
+		if (!stands) {
+			List<BlockPos> top = towerTop(level, site);
+			BlockPos at = top.isEmpty() ? towerFoot(level, site) : top.getFirst();
+			level.setBlock(at, net.minecraft.world.level.block.Blocks.BANNER.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState(), 3);
+			if (level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.BannerBlockEntity banner) {
+				banner.applyComponentsFromItemStack(net.minecraft.world.entity.raid.Raid.getOminousBannerInstance(level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
+				banner.setChanged();
+			}
+			site.armed = true;
+		}
+		site.tidied = true;
+		return true;
+	}
+
+	/** The watchtower's top floor: the highest floor of standing cells with a roof over them, shuffled; empty with no tower. */
+	static List<BlockPos> towerTop(ServerLevel level, CampSite site) {
+		List<BlockPos> spots = new ArrayList<>();
+		BoundingBox tower = site.tower;
+		if (tower == null) {
+			return spots;
+		}
+		for (int y = tower.maxY(); y > tower.minY() && spots.isEmpty(); y--) {
+			for (int x = tower.minX(); x <= tower.maxX(); x++) {
+				for (int z = tower.minZ(); z <= tower.maxZ(); z++) {
+					BlockPos at = new BlockPos(x, y, z);
+					if (level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP) && free(level, at) && free(level, at.above())
+							&& roofed(level, at.above(2), tower.maxY())) {
+						spots.add(at);
+					}
+				}
+			}
+		}
+		net.minecraft.util.Util.shuffle(spots, level.getRandom());
+		return spots;
+	}
+
+	/** A solid block within {@link CampTuning#OUTPOST_ROOF_REACH} over {@code from}, no higher than {@code maxY}. */
+	private static boolean roofed(ServerLevel level, BlockPos from, int maxY) {
+		for (int dy = 0; dy < CampTuning.OUTPOST_ROOF_REACH && from.getY() + dy <= maxY; dy++) {
+			if (!free(level, from.above(dy))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The ground just west of the watchtower (the outpost's centre with none): where a pillager stands when no ground spot is found. */
+	private static BlockPos towerFoot(ServerLevel level, CampSite site) {
+		BlockPos column = site.tower == null ? site.centre : new BlockPos(site.tower.minX() - 1, 0, site.tower.getCenter().getZ());
+		return column.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()));
+	}
+
+	/** A random spawnable ground spot in the outpost's box, off the watchtower; else {@code fallback}. */
+	private static BlockPos outpostGround(ServerLevel level, CampSite site, BlockPos fallback, RandomSource random) {
+		BoundingBox box = site.box;
+		BoundingBox tower = site.tower;
+		for (int i = 0; i < CampTuning.OUTPOST_SPOT_TRIES; i++) {
+			int x = box.minX() + random.nextInt(box.getXSpan());
+			int z = box.minZ() + random.nextInt(box.getZSpan());
+			if (tower != null && x >= tower.minX() && x <= tower.maxX() && z >= tower.minZ() && z <= tower.maxZ()
+					|| level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) {
+				continue;
+			}
+			BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+			if (box.inflatedBy(2).isInside(at) && net.minecraft.world.entity.SpawnPlacements.isSpawnPositionOk(EntityTypes.PILLAGER, level, at)
+					&& level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) {
+				return at;
+			}
+		}
+		return fallback;
+	}
+
+	/** One outpost pillager, or its captain (vanilla's patrol leader, toughened and geared like a camp leader). */
+	private static @Nullable Mob pillager(ServerLevel level, CampSite site, BlockPos at, RandomSource random, boolean captain) {
+		Pillager mob = EntityTypes.PILLAGER.create(level, EntitySpawnReason.STRUCTURE);
+		if (mob == null) {
+			return null;
+		}
+		mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+		if (captain) {
+			mob.setPatrolLeader(true); // finalizeSpawn puts the ominous banner on its head
+		}
+		mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.STRUCTURE, null);
+		mob.setPersistenceRequired();
+		mob.addTag(CampTuning.CAMP_TAG);
+		mob.addTag(CampTuning.CAMP_TAG + ":" + site.id);
+		mob.setHomeTo(site.tower == null ? site.centre : site.tower.getCenter(), site.outpostRadius());
+		if (captain) {
+			mob.addTag(LEADER_TAG);
+			toughen(mob, false);
+			mob.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+			mob.setDropChance(EquipmentSlot.CHEST, CampTuning.LEADER_ARMOR_DROP);
+			ItemStack crossbow = new ItemStack(Items.CROSSBOW);
+			crossbow.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.QUICK_CHARGE), 1);
+			mob.setItemSlot(EquipmentSlot.MAINHAND, crossbow);
+			mob.setDropChance(EquipmentSlot.MAINHAND, CampTuning.LEADER_WEAPON_DROP);
+		}
+		return level.addFreshEntity(mob) ? mob : null;
 	}
 
 	/** A room's standing cells (two free above, three where the room is that high), shuffled. */

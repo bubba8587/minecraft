@@ -62,7 +62,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: stables ([§](monster-camps/stables.md))
 - built: chest tiers ([§](monster-camps/chest-tiers.md))
 - built: camps as mini dungeons: floors under the camp, guards posted per floor ([§](monster-camps/dungeons.md))
-- built: pillager outposts as camps ([§](monster-camps/banners-and-resets.md#pillager-outposts-become-camps-too-owner))
+- built: pillager outposts as camps: no endless spawning, a captain and 6 pillagers, the watchtower banners as the key ([§](monster-camps/banners-and-resets.md#pillager-outposts-are-camps-of-pillagers-owner))
 - built: explorer maps from cartographers to graveyards, camps and Fabricators (the Fabricator map marks the Fabricator itself) ([§](monster-camps/placement-and-maps.md#maps-owner))
 - built: Nether outposts, the piglin kind: crimson forest and Nether wastes, gilded gate, hoglin pen, portal room ([§](monster-camps/nether-outposts.md))
 - built: trader posts; the wandering trader arrives at a nearby post with its llamas penned ([§](monster-camps/trader-posts.md))

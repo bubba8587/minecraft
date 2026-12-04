@@ -113,6 +113,13 @@ public final class CampTuning {
 	public static final float LEADER_ARMOR_DROP = 0.2F;
 	/** Chance a roster member holds a stone weapon (melee kinds). */
 	public static final float MEMBER_WEAPON = 0.4F;
+	/** Pillager outposts: pillagers on the roster besides the captain, and how many of them keep watch on the tower top. */
+	public static final int OUTPOST_ROSTER = 6;
+	public static final int OUTPOST_LOOKOUTS = 2;
+	/** Pillager outposts: tries at a standable ground spot per pillager before it stands at the tower's foot. */
+	static final int OUTPOST_SPOT_TRIES = 24;
+	/** Pillager outposts: a watchtower floor counts as the top when a roof is within this many blocks over it. */
+	static final int OUTPOST_ROOF_REACH = 6;
 	/** Nether outposts: hoglins per pen by size (small, medium, large). */
 	static final int[] OUTPOST_HOGLINS = { 1, 2, 3 };
 	/** Stables: every large camp has one, a medium camp this often (from its plan seed). */

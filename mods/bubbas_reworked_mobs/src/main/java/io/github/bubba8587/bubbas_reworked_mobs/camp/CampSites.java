@@ -36,8 +36,6 @@ public final class CampSites {
 
 	private static final class Sites {
 		final Map<Long, CampSite> byId = new LinkedHashMap<>();
-		/** Outposts with no banner standing (checked on every monster spawn attempt there, so kept apart). */
-		List<BoundingBox> disarmedOutposts = List.of();
 		long lastDay = Long.MIN_VALUE;
 	}
 
@@ -55,26 +53,13 @@ public final class CampSites {
 					sites.byId.put(site.id, site);
 				}
 			}
-			refreshOutposts(sites);
 			return sites;
 		});
 	}
 
 	/** Marks the level's camps changed (saved with it). */
 	static void save(ServerLevel level) {
-		Sites sites = sites(level);
-		refreshOutposts(sites);
-		level.setAttached(SAVED, List.copyOf(sites.byId.values()));
-	}
-
-	private static void refreshOutposts(Sites sites) {
-		List<BoundingBox> boxes = new ArrayList<>();
-		for (CampSite site : sites.byId.values()) {
-			if (site.isOutpost() && !site.armed) {
-				boxes.add(site.box);
-			}
-		}
-		sites.disarmedOutposts = List.copyOf(boxes);
+		level.setAttached(SAVED, List.copyOf(sites(level).byId.values()));
 	}
 
 	/** Drops the in-memory camps so the next lookup reads them back from the saved attachment (tests: a reload). */
@@ -100,24 +85,13 @@ public final class CampSites {
 		return site;
 	}
 
-	/** Registers a pillager outpost's box by hand (tests); normally outposts are found from their structure. */
-	public static CampSite registerOutpost(ServerLevel level, BoundingBox box) {
+	/** Registers a pillager outpost's box and watchtower by hand (tests); normally outposts are found from their structure. */
+	public static CampSite registerOutpost(ServerLevel level, BoundingBox box, @Nullable BoundingBox tower) {
 		long id = ChunkPos.containing(box.getCenter()).pack() ^ 0x7905L;
-		CampSite site = CampSite.outpost(id, box);
+		CampSite site = CampSite.outpost(id, box, tower);
 		sites(level).byId.put(id, site);
 		save(level);
 		return site;
-	}
-
-	/** Whether {@code pos} is inside a pillager outpost whose banners are all gone (its pillagers stop spawning). */
-	public static boolean disarmedOutpostAt(ServerLevel level, BlockPos pos) {
-		List<BoundingBox> boxes = sites(level).disarmedOutposts;
-		for (int i = 0; i < boxes.size(); i++) {
-			if (boxes.get(i).isInside(pos)) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	// --- ticking ----------------------------------------------------------------------------------
@@ -140,8 +114,16 @@ public final class CampSites {
 					changed = true;
 				}
 			}
-			if (!site.isOutpost() && site.armed && !site.quiet && !site.spawned && nearest(fighters, site.centre) <= CampTuning.TRIGGER_RANGE
+			if (site.armed && !site.quiet && !site.spawned && nearest(fighters, site.centre) <= CampTuning.TRIGGER_RANGE
 					&& level.getChunkSource().getChunkNow(site.centre.getX() >> 4, site.centre.getZ() >> 4) != null) {
+				if (site.isOutpost()) {
+					if (site.tower == null) {
+						site.tower = towerOf(level, site.id);
+					}
+					if (!CampRoster.outpostLoaded(level, site)) {
+						continue; // its watchtower's chunks first
+					}
+				}
 				CampRoster.spawn(level, site);
 				changed = true;
 			}
@@ -184,7 +166,7 @@ public final class CampSites {
 
 	/** A cleared, armed, unquiet camp resets (by chance unless {@code sure}, or always when re-armed); true if it did. */
 	private static boolean tryReset(ServerLevel level, CampSite site, boolean sure) {
-		if (site.isOutpost() || !site.spawned || !site.members.isEmpty() || !site.armed || site.quiet
+		if (!site.spawned || !site.members.isEmpty() || !site.armed || site.quiet
 				|| !(sure || site.rearmed || level.getRandom().nextFloat() < CampTuning.RESET_CHANCE)) {
 			return false;
 		}
@@ -231,9 +213,12 @@ public final class CampSites {
 
 	/**
 	 * First-visit tidy of a mini dungeon (once, when every chunk of its rooms and tunnels is loaded): fluids and
-	 * light-giving blocks a neighbouring chunk's features left in its air become air. Returns whether it ran.
+	 * light-giving blocks in its air become air. A pillager outpost's: a banner if it has none. True if it ran.
 	 */
-	static boolean tidy(ServerLevel level, CampSite site) {
+	public static boolean tidy(ServerLevel level, CampSite site) {
+		if (site.isOutpost()) {
+			return CampRoster.bannerOutpost(level, site);
+		}
 		List<BoundingBox> boxes = new ArrayList<>();
 		for (CampSite.Floor floor : site.floors) {
 			boxes.add(floor.room());
@@ -322,7 +307,7 @@ public final class CampSites {
 				continue;
 			}
 			if (isOutpost) {
-				sites.byId.put(ref, CampSite.outpost(ref, start.getBoundingBox()));
+				sites.byId.put(ref, CampSite.outpost(ref, start.getBoundingBox(), tallest(start)));
 				found = true;
 			} else if (!start.getPieces().isEmpty() && start.getPieces().getFirst() instanceof CampPiece piece) {
 				sites.byId.put(ref, CampSite.camp(ref, piece, piece.towerSpots(), piece.groundSpots()));
@@ -330,6 +315,26 @@ public final class CampSites {
 			}
 		}
 		return found;
+	}
+
+	/** A pillager outpost's watchtower: the tallest piece of its start (vanilla's is 21 high, the rest of the outpost low). */
+	private static @Nullable BoundingBox tallest(StructureStart start) {
+		BoundingBox best = null;
+		for (var piece : start.getPieces()) {
+			BoundingBox box = piece.getBoundingBox();
+			if (best == null || box.getYSpan() > best.getYSpan()) {
+				best = box;
+			}
+		}
+		return best;
+	}
+
+	/** An outpost saved before its watchtower was kept: read it again from its start chunk, or null. */
+	private static @Nullable BoundingBox towerOf(ServerLevel level, long id) {
+		Structure outpost = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(BuiltinStructures.PILLAGER_OUTPOST);
+		ChunkAccess chunk = outpost == null ? null : level.getChunk(ChunkPos.getX(id), ChunkPos.getZ(id), ChunkStatus.STRUCTURE_STARTS, false);
+		StructureStart start = chunk == null ? null : chunk.getStartForStructure(outpost);
+		return start == null || !start.isValid() ? null : tallest(start);
 	}
 
 	// --- the outpost's boss -----------------------------------------------------------------------

@@ -28,8 +28,22 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 - Camps generate with their own campfire **unlit**, so they never quiet themselves.
 - Checked from the area's block entities, like the banners; saved as `quiet` on the camp.
 
-## Pillager outposts become camps too (owner)
+## Pillager outposts are camps of pillagers (owner)
 
-- Vanilla outposts spawn pillagers anywhere in their area forever (`spawn_overrides` on `minecraft:pillager_outpost`, full bounding box) and ignore banners.
-- New rule: **when every banner in an outpost is broken** (the watchtower's ominous banners), **its pillagers stop spawning there**, and the area spawns as its biome normally would. **Putting any banner back** in the outpost brings them back.
-- Patrols are unchanged.
+- **Vanilla's endless outpost spawning is off.** Vanilla gives the outpost's whole box a monster list of only pillagers (`spawn_overrides` on `minecraft:pillager_outpost`), so they spawn there forever and fill the monster cap (the owner met about 70 at once). `OutpostSpawnMixin` drops that override for the outpost alone; the area spawns as its biome normally would.
+- **A fixed roster instead**, like every camp: **6 pillagers and a captain** (`CampTuning.OUTPOST_ROSTER`), appearing once when a survival player comes within 48 blocks. Vanilla's steady state near an outpost is a handful, refilled without end, so a cleared outpost now stays cleared.
+  - **2 lookouts on the watchtower's top floor** (`OUTPOST_LOOKOUTS`; the highest floor of standing cells with a roof within 6 over it, read from the world when the roster appears), kept up there (home radius 2). The rest stand on random ground of the outpost's box where vanilla would let a pillager spawn, outside the tower; with none found, at the tower's foot.
+  - **The captain** is vanilla's patrol leader: the ominous banner on its head (always dropped) and vanilla's ominous bottle when killed. Toughened like every camp leader (1.25x size, 2.5x health, half knockback resistance), an iron chestplate (drop 1 in 5) and a Quick Charge I crossbow (drop half the time).
+  - Every member is persistent, at home round the watchtower (home radius: half the box's width), and runs the camp member mind ([minds](minds.md): leash, walk home, fight back).
+- **Banners are the key, as in every camp:** the watchtower's 8 ominous wall banners (every vanilla watchtower, plain and overgrown, has them). Break them all and the outpost never refills; put any banner back and it's armed again, sure to reset at the next daily check. Refilling is the camps' rule: a cleared, armed outpost has a 1 in 3 chance a day to reset while nobody is within 96 blocks.
+- **An outpost with no banner** (one from another mod's structures) gets an ominous banner on its tower top, or by the tower, the first time a player is near (`CampRoster.bannerOutpost`), so it can be disarmed like the rest.
+- **Not like camps:** a lit campfire doesn't quiet an outpost (pillagers don't fear fire), and outposts send no camp patrols (vanilla pillager patrols are unchanged).
+
+| Player does | Outpost pillagers do |
+|---|---|
+| comes within 48 blocks | the roster appears; vanilla pillager AI: they shoot crossbows at the player, lookouts from the tower top |
+| runs off past 32 blocks from a member's home | that member drops the chase and walks home (camp member mind) |
+| hits one on its way home | it turns and fights, then walks on |
+| breaks every banner | nothing at once; the roster still fights, but the outpost never refills |
+| kills them all, banner standing, leaves | 1 in 3 a day it refills while nobody is within 96 blocks |
+| puts a banner back | re-armed; refills at the next daily check while away |

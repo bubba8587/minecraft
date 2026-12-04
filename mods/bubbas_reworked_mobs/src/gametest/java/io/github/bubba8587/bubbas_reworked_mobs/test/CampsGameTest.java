@@ -159,23 +159,69 @@ public class CampsGameTest {
 		});
 	}
 
-	/** An outpost with every banner broken spawns no pillagers; putting one back restores them. */
-	@GameTest(structure = CreeperGameTest.FIELD)
-	public void outpostWithoutBannersSpawnsNoPillagers(GameTestHelper helper) {
+	/**
+	 * A pillager outpost is a camp: vanilla's watchtower spawns no pillagers of its own; a survival player near makes
+	 * the roster appear once (captain plus {@link CampTuning#OUTPOST_ROSTER}, lookouts on the top floor); its banners
+	 * are the key (all gone: disarmed, no reset; one back: re-armed, sure to reset); one with no banner gets one.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = FIELD, maxTicks = 120)
+	public void outpostIsACampOfPillagers(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		BlockPos banner = helper.absolutePos(new BlockPos(5, 1, 5));
-		BoundingBox box = new BoundingBox(helper.absolutePos(new BlockPos(0, 0, 0))).encapsulate(helper.absolutePos(new BlockPos(23, 3, 15)));
-		level.setBlock(banner, Blocks.BANNER.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState(), 3);
-		CampSite outpost = CampSites.registerOutpost(level, box);
-		BlockPos inside = helper.absolutePos(new BlockPos(10, 1, 10));
-		helper.assertTrue(Boolean.TRUE.equals(CampSites.recheck(level, outpost)) && !CampSites.disarmedOutpostAt(level, inside), "banner up: armed");
-		level.setBlock(banner, Blocks.AIR.defaultBlockState(), 3);
-		helper.assertTrue(Boolean.FALSE.equals(CampSites.recheck(level, outpost)) && CampSites.disarmedOutpostAt(level, inside), "banner gone: disarmed");
+		BlockPos corner = helper.absolutePos(new BlockPos(8, 7, 16));
+		var template = level.getStructureTemplateManager().getOrCreate(net.minecraft.resources.Identifier.withDefaultNamespace("pillager_outpost/watchtower"));
+		var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings();
+		template.placeInWorld(level, corner, corner, settings, RandomSource.create(1L), 2);
+		BoundingBox tower = template.getBoundingBox(settings, corner);
+		BoundingBox box = tower.inflatedBy(8).encapsulate(helper.absolutePos(new BlockPos(0, 4, 0)));
+		List<BlockPos> banners = banners(level, tower);
+		helper.assertTrue(banners.size() == 8, "the watchtower has its 8 banners, found " + banners.size());
+		CampSite outpost = CampSites.registerOutpost(level, box, tower);
+		BlockPos inside = helper.absolutePos(new BlockPos(4, 8, 4));
 		var spawns = level.getChunkSource().getGenerator().getMobsAt(level, level.structureManager(), net.minecraft.world.entity.MobCategory.MONSTER, inside);
-		helper.assertTrue(spawns.unwrap().stream().noneMatch(d -> d.value().type() == net.minecraft.world.entity.EntityTypes.PILLAGER), "no pillagers");
-		level.setBlock(banner, Blocks.BANNER.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState(), 3);
-		helper.assertTrue(Boolean.TRUE.equals(CampSites.recheck(level, outpost)) && !CampSites.disarmedOutpostAt(level, inside), "banner back: armed again");
-		helper.succeed();
+		helper.assertTrue(spawns.unwrap().stream().noneMatch(d -> d.value().type() == net.minecraft.world.entity.EntityTypes.PILLAGER), "no vanilla pillager spawns");
+		ServerPlayer player = TestPlayers.survival(helper);
+		Vec3 at = helper.absoluteVec(new Vec3(2.5, 8.0, 2.5));
+		player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		helper.runAfterDelay(45, () -> {
+			helper.assertTrue(outpost.spawned(), "the roster appears");
+			List<Mob> roster = new ArrayList<>();
+			for (var id : outpost.members()) {
+				if (level.getEntity(id) instanceof Mob mob) {
+					roster.add(mob);
+				}
+			}
+			helper.assertTrue(roster.size() == CampTuning.OUTPOST_ROSTER + 1, "captain plus roster, got " + roster.size());
+			long captains = roster.stream().filter(m -> m instanceof net.minecraft.world.entity.raid.Raider r && r.isCaptain()).count();
+			helper.assertTrue(captains == 1, "exactly one captain (ominous banner), got " + captains);
+			helper.assertTrue(roster.stream().allMatch(m -> m.getType() == net.minecraft.world.entity.EntityTypes.PILLAGER), "all pillagers");
+			int topY = tower.minY() + 14;
+			long lookouts = roster.stream().filter(m -> m.getBlockY() == topY && tower.isInside(m.blockPosition())).count();
+			helper.assertTrue(lookouts == CampTuning.OUTPOST_LOOKOUTS, "lookouts on the top floor (y " + topY + "), got " + lookouts);
+			long nearby = level.getEntitiesOfClass(net.minecraft.world.entity.monster.illager.Pillager.class, net.minecraft.world.phys.AABB.of(box).inflate(16)).size();
+			helper.assertTrue(nearby == CampTuning.OUTPOST_ROSTER + 1, "no other pillagers, got " + nearby);
+			// Banners are the key.
+			for (BlockPos banner : banners) {
+				level.setBlock(banner, Blocks.AIR.defaultBlockState(), 3);
+			}
+			helper.assertTrue(Boolean.FALSE.equals(CampSites.recheck(level, outpost)) && !outpost.armed(), "every banner gone: disarmed");
+			for (Mob mob : roster) {
+				mob.discard();
+			}
+		});
+		helper.runAfterDelay(50, () -> {
+			helper.assertTrue(outpost.members().isEmpty(), "roster cleared");
+			CampSites.resetCheck(level, outpost, true);
+			helper.assertTrue(outpost.spawned(), "disarmed, it never resets");
+			level.setBlock(banners.getFirst(), Blocks.BANNER.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState(), 3);
+			helper.assertTrue(Boolean.TRUE.equals(CampSites.recheck(level, outpost)) && outpost.armed(), "a banner put back re-arms it");
+			CampSites.resetCheck(level, outpost, false);
+			helper.assertTrue(!outpost.spawned(), "re-armed, it resets at the next check");
+			// An outpost with no banner at all gets one on first sight.
+			level.setBlock(banners.getFirst(), Blocks.AIR.defaultBlockState(), 3);
+			CampSite bare = CampSites.registerOutpost(level, box, tower);
+			helper.assertTrue(CampSites.tidy(level, bare) && banners(level, tower).size() == 1, "a bare outpost gets a banner on its tower");
+			helper.succeed();
+		});
 	}
 
 	/**

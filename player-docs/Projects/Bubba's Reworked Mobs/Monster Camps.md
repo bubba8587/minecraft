@@ -138,7 +138,10 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
 
 ## Pillager outposts
 
-- Pillager outposts follow the same rule: break every banner in an outpost and pillagers stop spawning there; put any banner back and they return.
+- Pillager outposts are camps too. They no longer spawn pillagers without end: each has a **captain and 6 pillagers**, 2 of them keeping watch on the watchtower's top floor, appearing when you come within about 48 blocks.
+- The captain wears the ominous banner and is bigger and tougher than the rest, with an iron chestplate and a Quick Charge crossbow. It drops its banner, and an ominous bottle like any captain.
+- The watchtower's ominous banners are the outpost's key: break them all and it never refills; leave one and a cleared outpost can come back while you're away (about 1 in 3 each day); put a banner back and it's sure to come back.
+- A lit campfire doesn't quiet an outpost: pillagers aren't afraid of fire.
 - Pillager patrols work as in vanilla.
 
 ## Nether outposts

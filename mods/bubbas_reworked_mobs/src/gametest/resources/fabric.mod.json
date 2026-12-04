@@ -71,6 +71,7 @@
 			"io.github.bubba8587.bubbas_reworked_mobs.test.CampsClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.PatrolsClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.OutpostsClientGameTest",
+			"io.github.bubba8587.bubbas_reworked_mobs.test.PillagerOutpostsClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.ShipwreckClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.WispsClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.MapsClientGameTest",

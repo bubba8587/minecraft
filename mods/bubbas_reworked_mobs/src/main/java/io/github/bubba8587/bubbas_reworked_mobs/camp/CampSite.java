@@ -57,7 +57,7 @@ public final class CampSite {
 
 	/** The fields past the first fifteen (a record codec holds sixteen), saved at the same level. */
 	private record Extras(Optional<Throne> throne, List<Floor> floors, int planned, Optional<BlockPos> leader, boolean tidied, Optional<Patrol> patrol,
-			List<List<BlockPos>> shelters, Optional<Boss> boss) {
+			List<List<BlockPos>> shelters, Optional<Boss> boss, Optional<BoundingBox> tower) {
 		static final com.mojang.serialization.MapCodec<Extras> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 				Throne.CODEC.optionalFieldOf("throne").forGetter(Extras::throne),
 				Floor.CODEC.listOf().optionalFieldOf("floors", List.of()).forGetter(Extras::floors),
@@ -66,11 +66,12 @@ public final class CampSite {
 				Codec.BOOL.optionalFieldOf("tidied", false).forGetter(Extras::tidied),
 				Patrol.CODEC.optionalFieldOf("patrol").forGetter(Extras::patrol),
 				BlockPos.CODEC.listOf().listOf().optionalFieldOf("shelters", List.of()).forGetter(Extras::shelters),
-				Boss.CODEC.optionalFieldOf("boss").forGetter(Extras::boss)).apply(i, Extras::new));
+				Boss.CODEC.optionalFieldOf("boss").forGetter(Extras::boss),
+				BoundingBox.CODEC.optionalFieldOf("tower").forGetter(Extras::tower)).apply(i, Extras::new));
 
 		static Extras of(CampSite s) {
 			return new Extras(Optional.ofNullable(s.throne), s.floors, s.planned, Optional.ofNullable(s.leader), s.tidied, Optional.ofNullable(s.patrol), s.shelters,
-					Optional.ofNullable(s.boss));
+					Optional.ofNullable(s.boss), Optional.ofNullable(s.tower));
 		}
 	}
 
@@ -132,6 +133,8 @@ public final class CampSite {
 	@Nullable Patrol patrol;
 	/** Its boss while he lives, or null: none made yet, or dead (old saves too). */
 	@Nullable Boss boss;
+	/** A pillager outpost's watchtower (its tallest piece), or null: not read yet (old saves) or none. */
+	@Nullable BoundingBox tower;
 
 	private CampSite(long id, Optional<String> kind, BoundingBox box, BlockPos centre, int size, List<BlockPos> towers, List<BlockPos> ground,
 			List<BlockPos> shade, List<BlockPos> pens, boolean stable, boolean spawned, boolean armed, boolean rearmed, boolean quiet, List<UUID> members,
@@ -159,6 +162,7 @@ public final class CampSite {
 		this.tidied = extras.tidied();
 		this.patrol = extras.patrol().orElse(null);
 		this.boss = extras.boss().orElse(null);
+		this.tower = extras.tower().orElse(null);
 	}
 
 	/** A camp, from its piece. */
@@ -167,7 +171,7 @@ public final class CampSite {
 				piece.shadeSpots(), piece.tetherPosts(), piece.hasStable(), false, true,
 				false, false, List.of(), new Extras(Optional.ofNullable(piece.throne()), floorsOf(piece), piece.layout() >= 2 && !piece.kind().nether() ? piece.floorsPlanned() : 0,
 						piece.floors().isEmpty() ? Optional.empty() : Optional.of(piece.floors().getLast().leaderSpot()), false, Optional.empty(),
-						piece.shelters(), Optional.empty()));
+						piece.shelters(), Optional.empty(), Optional.empty()));
 	}
 
 	private static List<Floor> floorsOf(CampPiece piece) {
@@ -178,10 +182,10 @@ public final class CampSite {
 		return out;
 	}
 
-	/** A pillager outpost. */
-	static CampSite outpost(long id, BoundingBox box) {
+	/** A pillager outpost: its box and its watchtower's (null: none known). */
+	static CampSite outpost(long id, BoundingBox box, @Nullable BoundingBox tower) {
 		return new CampSite(id, Optional.empty(), box, box.getCenter(), 0, List.of(), List.of(), List.of(), List.of(), false, false, true, false, false, List.of(),
-				new Extras(Optional.empty(), List.of(), 0, Optional.empty(), true, Optional.empty(), List.of(), Optional.empty()));
+				new Extras(Optional.empty(), List.of(), 0, Optional.empty(), false, Optional.empty(), List.of(), Optional.empty(), Optional.ofNullable(tower)));
 	}
 
 	public long id() {
@@ -277,6 +281,16 @@ public final class CampSite {
 	/** Its last patrol, or null. */
 	public @Nullable Patrol patrol() {
 		return patrol;
+	}
+
+	/** A pillager outpost's watchtower box, or null. */
+	public @Nullable BoundingBox tower() {
+		return tower;
+	}
+
+	/** How far a pillager outpost's members may roam from its centre: the box's larger half-width. */
+	int outpostRadius() {
+		return Math.max(box.getXSpan(), box.getZSpan()) / 2;
 	}
 
 	/** Its living boss as last known, or null. */
