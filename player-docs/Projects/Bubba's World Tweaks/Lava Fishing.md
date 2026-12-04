@@ -32,7 +32,6 @@ Each lava has its own fish. They come out already cooked by the lava, so they ca
 | Most common | Magma Cod | Bonefish | Magma Cod is as filling as cooked cod. Bonefish is all bones: craft it into 3 Bone Meal |
 | Common | Ember Salmon | Soul Salmon | As filling as cooked salmon |
 | Uncommon | Blaze Puffer | Wisp Puffer | Poisonous, like a pufferfish |
-| Rare | Cinderfin | Ghostfin | A small snack, like a tropical fish |
 
 Lava fish count toward your Fish Caught statistic. Dolphins aren't interested in them.
 
@@ -40,7 +39,7 @@ Lava fish count toward your Fish Caught statistic. Dolphins aren't interested in
 
 | | Lava | Soulfire Lava |
 |---|---|---|
-| **Fish** (most of the time) | Magma Cod, Ember Salmon, Blaze Puffer, Cinderfin | Bonefish, Soul Salmon, Wisp Puffer, Ghostfin |
+| **Fish** (most of the time) | Magma Cod, Ember Salmon, Blaze Puffer | Bonefish, Soul Salmon, Wisp Puffer |
 | **Junk** (about 1 in 10) | Charcoal, Bone, Coal, Netherrack, Basalt, Iron and Gold Nuggets, Magma Cream, Nether Quartz, Blaze Powder | Bone, Bone Meal, Charcoal, Basalt, Nether Quartz, Magma Cream, Blaze Powder |
 | **Treasure** (about 1 in 20, open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect) | Ghast Tear (twice as often), Blaze Rod, Gold Ingot, a fire book; with [[Bubba's Reworked Mobs]], also [[Soulguard]], Soulflame and Soulfire Aspect books |
 

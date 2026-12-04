@@ -16,11 +16,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "bubbas_world_tweaks:ghostfin",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
           "name": "bubbas_world_tweaks:wisp_puffer",
           "weight": 13
         }

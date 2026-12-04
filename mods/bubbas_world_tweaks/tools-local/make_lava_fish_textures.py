@@ -2,7 +2,7 @@
 # dte:C8,B16
 """Lava fish art, 16x + 32x (specs/world-tweaks/lava-fishing.md).
 
-Recolours of vanilla's cod, salmon, pufferfish and tropical fish: 16x from the cached 26.3 client jar, 32x from
+Recolours of vanilla's cod, salmon and pufferfish: 16x from the cached 26.3 client jar, 32x from
 Faithful 32x's own sprites (credited in CREDITS.md). Each source colour region (picked by hue) is mapped by brightness onto
 its own ramp, so outline and shading stay the source's. Lava fish use a magma ramp, Soulfire Lava fish vanilla soul fire's.
 
@@ -82,18 +82,54 @@ DARK = lambda c: lum(c) < 45
 
 
 def fish(base, hot, crust, top):
-	"""The four recolours for one lava: (name, source, regions). top is the ramp index the hottest highlight reaches."""
+	"""The three recolours for one lava: (name, source, regions). top is the ramp index the hottest highlight reaches."""
 	n = len(hot) - 1
 	return [
 		(f"{base[0]}", "cod", [(DARK, crust, 0, 0.6), (ANY, hot, 1.0, top)]),
 		(f"{base[1]}", "salmon", [(DARK, crust, 0, 0.6), (GREEN, crust, 0.6, len(crust) - 1), (ANY, hot, 1.0, top - 0.5)]),
 		(f"{base[2]}", "pufferfish", [(DARK, crust, 0, 0.6), (BLUE, hot, n - 2.0, n), (PALE, hot, top - 2.0, top), (ANY, hot, 1.5, top - 1.0)]),
-		(f"{base[3]}", "tropical_fish", [(DARK, crust, 0, 0.6), (PALE, hot, top - 1.5, n), (ANY, crust, 0.8, len(crust) - 1)]),
 	]
 
 
-LAVA = fish(("magma_cod", "ember_salmon", "blaze_puffer", "cinderfin"), MAGMA, CRUST, 6.6)
-SOULFIRE = fish((None, "soul_salmon", "wisp_puffer", "ghostfin"), SOUL, SOUL_CRUST, 8.2)[1:]
+LAVA = fish(("magma_cod", "ember_salmon", "blaze_puffer"), MAGMA, CRUST, 6.6)
+SOULFIRE = fish((None, "soul_salmon", "wisp_puffer"), SOUL, SOUL_CRUST, 8.2)[1:]
+
+
+# Eyes: near-white, warm for lava fish and cool for Soulfire Lava fish (owner, 2026-12-04); a 2x2 eye gets a darker lower right.
+EYE = {"lava": [(0xff, 0xfb, 0xee), (0xe6, 0xdc, 0xc8)], "soul": [(0xf4, 0xff, 0xff), (0xc8, 0xe4, 0xe6)]}
+
+
+def eye_pixels(src):
+	"""The source's eye pixels: the near-black eye of a cod or salmon, or a pufferfish's pupils (its darkest pixels, not the mouth,
+	which is the lowest group of them)."""
+	px = src.load()
+	w, h = src.size
+	lit = [(lum(px[x, y]), x, y) for y in range(h) for x in range(w) if px[x, y][3]]
+	black = {(x, y) for l, x, y in lit if l < 30}
+	if black:
+		return black
+	darkest = min(l for l, _, _ in lit)
+	dark = {(x, y) for l, x, y in lit if l <= darkest + 1}
+	groups = []
+	for p in sorted(dark):
+		for g in groups:
+			if any(abs(p[0] - q[0]) <= 1 and abs(p[1] - q[1]) <= 1 for q in g):
+				g.add(p)
+				break
+		else:
+			groups.append({p})
+	mouth = max(groups, key=lambda g: max(y for _, y in g))
+	return set().union(*(g for g in groups if g is not mouth))
+
+
+def white_eyes(img, src, kind):
+	out = img.copy()
+	op = out.load()
+	eyes = eye_pixels(src)
+	for (x, y) in eyes:
+		shade = (x + 1, y) in eyes or (x, y + 1) in eyes
+		op[x, y] = (*EYE[kind][0 if shade else 1], 255) if len(eyes) > 2 else (*EYE[kind][0], 255)
+	return out
 
 
 def bonefish(cod):
@@ -251,7 +287,8 @@ def build():
 		srcs = {16: van, 32: lambda n: faithful32.require_image(f"item/{n}.png").convert("RGBA")}
 		out = {}
 		for res, src in srcs.items():
-			made = {name: recolour(src(source), regions) for name, source, regions in LAVA + SOULFIRE}
+			made = {name: white_eyes(recolour(src(source), regions), src(source), "soul" if (name, source, regions) in SOULFIRE else "lava")
+					for name, source, regions in LAVA + SOULFIRE}
 			made["bonefish"] = bonefish(src("cod")) if res == 16 else bonefish_32()
 			out[res] = made
 		return out

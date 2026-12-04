@@ -29,17 +29,16 @@ The wait uses vanilla's numbers: 100 to 600 ticks to lure, then 20 to 80 for the
 
 ## Lava fish (owner, 2026-12-04)
 
-Owner: "recolored and renamed vanilla fish as the actual catches. they should be uncookable." Each lava has its own four fish, one per vanilla fish, at vanilla's own catch weights. They are already cooked by the lava, so they feed like their cooked vanilla twins and no furnace, smoker or campfire takes them (they have no recipe). They are fireproof (`fireResistant`, like netherite), so a dropped fish never burns.
+Owner: "recolored and renamed vanilla fish as the actual catches. they should be uncookable." Each lava has its own three fish, one each for vanilla's cod, salmon and pufferfish, at vanilla's own catch weights. There is no tropical fish twin (owner, 2026-12-04: "ditch the tropical fish"). They are already cooked by the lava, so they feed like their cooked vanilla twins and no furnace, smoker or campfire takes them (they have no recipe). They are fireproof (`fireResistant`, like netherite), so a dropped fish never burns.
 
 | Vanilla fish (weight) | Lava fish | Soulfire Lava fish | Food |
 |---|---|---|---|
 | Cod (60) | Magma Cod | **Bonefish** | Magma Cod as cooked cod: 5 hunger, 6 saturation. Bonefish isn't food: it crafts into 3 bone meal, like a bone |
 | Salmon (25) | Ember Salmon | Soul Salmon | As cooked salmon: 6 hunger, 9.6 saturation |
 | Pufferfish (13) | Blaze Puffer | Wisp Puffer | As a pufferfish: 1 hunger, Poison, Hunger and Nausea |
-| Tropical fish (2) | Cinderfin | Ghostfin | As a tropical fish: 1 hunger |
 
-- **Tag `#bubbas_world_tweaks:lava_fishes`:** all eight. A lava fish caught counts toward the "Fish Caught" stat, as vanilla's `#minecraft:fishes` do. They aren't in `#minecraft:fishes` itself, because dolphins chase and nautiluses eat what's in that tag.
-- **Art:** 16x recoloured from vanilla's fish, 32x from Faithful 32x's (`tools-local/make_lava_fish_textures.py`). Each source colour region maps by brightness onto its own ramp: magma for lava bodies and soul fire for Soulfire Lava bodies, with basalt crust for salmon heads, Cinderfin and Ghostfin bodies (their stripes glow), and puffer fins and bellies bright. Bonefish is drawn. The 16x uses vanilla's cod silhouette: a skull, the spine, every third rib, the tail rays and a soul-cyan eye. The 32x is drawn at 32x from rounded bone parts (skull with an eye socket and mouth, spine, four pairs of curved ribs, a four-ray tail), lit from the upper left like Faithful 32x's bone. The first 32x was the 16x method run at 32, and it came out flat and stick-like (owner, 2026-12-04: "not great").
+- **Tag `#bubbas_world_tweaks:lava_fishes`:** all six. A lava fish caught counts toward the "Fish Caught" stat, as vanilla's `#minecraft:fishes` do. They aren't in `#minecraft:fishes` itself, because dolphins chase and nautiluses eat what's in that tag.
+- **Art:** 16x recoloured from vanilla's fish, 32x from Faithful 32x's (`tools-local/make_lava_fish_textures.py`). Each source colour region maps by brightness onto its own ramp: magma for lava bodies and soul fire for Soulfire Lava bodies, with basalt crust for salmon heads, and puffer fins and bellies bright. **Eyes are white or nearly white** (owner, 2026-12-04), warm white on lava fish and cool white on Soulfire Lava fish: the source's black eye on cod and salmon, and the pupils on the puffers (not the mouth, the lowest of the darkest pixels). Bonefish keeps its soul-cyan eye. Bonefish is drawn. The 16x uses vanilla's cod silhouette: a skull, the spine, every third rib, the tail rays and a soul-cyan eye. The 32x is drawn at 32x from rounded bone parts (skull with an eye socket and mouth, spine, four pairs of curved ribs, a four-ray tail), lit from the upper left like Faithful 32x's bone. The first 32x was the 16x method run at 32, and it came out flat and stick-like (owner, 2026-12-04: "not great").
 
 ## Loot (`data/bubbas_world_tweaks/loot_table/gameplay/fishing/`)
 
@@ -47,7 +46,7 @@ Both tables copy vanilla's `gameplay/fishing` shape. Junk has weight 10 and qual
 
 | Part | Lava (`lava/*`) | Soulfire Lava (`soulfire_lava/*`) |
 |---|---|---|
-| Fish, 85 % | Magma Cod 60, Ember Salmon 25, Blaze Puffer 13, Cinderfin 2 | Bonefish 60, Soul Salmon 25, Wisp Puffer 13, Ghostfin 2 |
+| Fish, 85 % | Magma Cod 60, Ember Salmon 25, Blaze Puffer 13 | Bonefish 60, Soul Salmon 25, Wisp Puffer 13 |
 | Junk, 10 % | Charcoal 15, Bone 10, Coal 10, Netherrack 10, Basalt 10, Iron Nugget x1-3 10, Gold Nugget x1-3 10, Magma Cream 10, Nether Quartz 10, Blaze Powder 5 | Bone 20, Bone Meal x1-3 15, Charcoal 10, Basalt 10, Nether Quartz 10, Magma Cream 10, Blaze Powder 5 |
 | Treasure, 5 % (open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect, random level), 1 each | Ghast Tear 2, Blaze Rod 1, Gold Ingot 1, a fire book 1; with Reworked Mobs, a Soulguard, Soulflame and Soulfire Aspect book, 1 each |
 
@@ -75,8 +74,8 @@ Vanilla's open-water rule needs a 5x5 area two blocks deep around the hook, with
 - **Core** `BubbasWorldTweaksCoreGameTest.hookFloatsAndCatchesInLava`: a real hook from a mock player's rod in a walled 7x7, 2-deep lava pool, with the player on the rim. The hook floats in the surface block (a bite dips it), counts as open lava, and bites. The catch is all from the lava tables, and 2 s later none of it has burned or landed back in the lava. Taking out the start height or the lift fails it.
 - **Milestone** `LavaFishingGameTest`:
   - the same in Soulfire Lava, against its own table;
-  - `lavaFishAreCookedFireproofAndUncookable`: all eight are fireproof and in `#lava_fishes`, no smelting, smoking or campfire recipe takes them, cod and salmon feed 5 and 6, puffers poison like a pufferfish, and Bonefish isn't food;
+  - `lavaFishAreCookedFireproofAndUncookable`: all six are fireproof and in `#lava_fishes`, no smelting, smoking or campfire recipe takes them, cod and salmon feed 5 and 6, puffers poison like a pufferfish, and Bonefish isn't food;
   - with `-PwithMobs`, 400 treasure rolls contain all three soul books.
-- **Client part `lavafishing`** (`LavaFishingClientGameTest`): lava-fishing-bob, -lure and -bite, the same three as soul-lava-fishing, and lava-fish-icons at 16x and 32x (the eight fish beside a vanilla cod).
+- **Client part `lavafishing`** (`LavaFishingClientGameTest`): lava-fishing-bob, -lure and -bite, the same three as soul-lava-fishing, and lava-fish-icons at 16x and 32x (the six fish beside a vanilla cod).
 - Game test areas are boxed in barrier walls, so a test player has to stand inside the area. One standing outside made every catch bounce back into the pool.
 - Written objective: a radius 4 natural Soulfire Lava pool counts as open lava at its center.

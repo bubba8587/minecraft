@@ -39,10 +39,10 @@ import net.minecraft.world.phys.Vec3;
 /** Lava fishing (specs/world-tweaks/lava-fishing.md): a real hook in a 7x7, 2-deep pool, caught with the rod. */
 public class LavaFishingGameTest {
 	/** Every item the lava tables can give (catch, junk, treasure). */
-	static final Set<Item> LAVA_ITEMS = Set.of(LavaFish.MAGMA_COD, LavaFish.EMBER_SALMON, LavaFish.BLAZE_PUFFER, LavaFish.CINDERFIN,
+	static final Set<Item> LAVA_ITEMS = Set.of(LavaFish.MAGMA_COD, LavaFish.EMBER_SALMON, LavaFish.BLAZE_PUFFER,
 			Items.CHARCOAL, Items.BONE, Items.COAL, Items.NETHERRACK, Items.BASALT, Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.MAGMA_CREAM,
 			Items.QUARTZ, Items.BLAZE_POWDER, Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.GILDED_BLACKSTONE, Items.ENCHANTED_BOOK);
-	static final Set<Item> SOUL_LAVA_ITEMS = Set.of(LavaFish.BONEFISH, LavaFish.SOUL_SALMON, LavaFish.WISP_PUFFER, LavaFish.GHOSTFIN,
+	static final Set<Item> SOUL_LAVA_ITEMS = Set.of(LavaFish.BONEFISH, LavaFish.SOUL_SALMON, LavaFish.WISP_PUFFER,
 			Items.BONE, Items.BONE_MEAL, Items.CHARCOAL, Items.BASALT, Items.QUARTZ, Items.MAGMA_CREAM, Items.BLAZE_POWDER,
 			Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.ENCHANTED_BOOK);
 	private static final int SURFACE = 2;

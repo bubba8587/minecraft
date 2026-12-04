@@ -16,11 +16,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "bubbas_world_tweaks:cinderfin",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
           "name": "bubbas_world_tweaks:blaze_puffer",
           "weight": 13
         }
