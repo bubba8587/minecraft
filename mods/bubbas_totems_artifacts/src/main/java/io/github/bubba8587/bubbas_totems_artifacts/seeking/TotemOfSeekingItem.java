@@ -90,6 +90,7 @@ public class TotemOfSeekingItem extends io.github.bubba8587.bubbas_totems_artifa
 		if (arrived(level, player, target.kind(), target.pos().get())) {
 			remember(stack, new Found(target.kind(), GlobalPos.of(level.dimension(), target.pos().get())));
 			celebrate(level, player, target.kind(), stack);
+			io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "seeking_found");
 			pick(stack, level, player.blockPosition());
 		}
 	}

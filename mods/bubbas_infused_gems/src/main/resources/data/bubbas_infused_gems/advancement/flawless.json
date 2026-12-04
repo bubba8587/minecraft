@@ -1,0 +1,31 @@
+{
+  "parent": "bubbas_infused_gems:star_power",
+  "criteria": {
+    "gem_enchanted_perfect": {
+      "trigger": "bubbas_infused_gems:event",
+      "conditions": {
+        "event": "gem_enchanted_perfect"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_infused_gems:gem"
+    },
+    "title": {
+      "translate": "advancements.bubbas_infused_gems.flawless.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_infused_gems.flawless.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "gem_enchanted_perfect"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

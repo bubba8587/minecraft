@@ -10,6 +10,7 @@
 		"BreezeVeerFireballMixin",
 		"BreezeVeerMixin",
 		"BreezeVeerShulkerMixin",
+		"BrewingStandAdvancementMixin",
 		"CrafterBlockMixin",
 		"EnchantmentHelperMixin",
 		"EnchantmentMenuMixin",

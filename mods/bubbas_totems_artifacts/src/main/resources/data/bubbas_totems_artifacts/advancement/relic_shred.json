@@ -1,0 +1,31 @@
+{
+  "parent": "bubbas_totems_artifacts:root",
+  "criteria": {
+    "relic_shred": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_totems_artifacts:relic_map_shred"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:relic_map_shred"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.relic_shred.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.relic_shred.description"
+    }
+  },
+  "requirements": [
+    [
+      "relic_shred"
+    ]
+  ]
+}

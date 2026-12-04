@@ -1,0 +1,39 @@
+{
+  "parent": "bubbas_totems_artifacts:root",
+  "criteria": {
+    "statue": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:all_of",
+          "terms": [
+            {
+              "type": "minecraft:location_check",
+              "predicate": {
+                "block": {
+                  "blocks": "bubbas_totems_artifacts:totem_statue"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:polished_deepslate"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.statue.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.statue.description"
+    }
+  },
+  "requirements": [
+    [
+      "statue"
+    ]
+  ]
+}

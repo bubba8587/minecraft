@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_infused_gems:root",
+  "criteria": {
+    "gem_found_only": {
+      "trigger": "bubbas_infused_gems:event",
+      "conditions": {
+        "event": "gem_found_only"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "translate": "advancements.bubbas_infused_gems.found_only.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_infused_gems.found_only.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "gem_found_only"
+    ]
+  ]
+}

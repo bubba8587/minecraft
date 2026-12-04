@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_infused_gems:root",
+  "criteria": {
+    "gem_brewed_nether_star": {
+      "trigger": "bubbas_infused_gems:event",
+      "conditions": {
+        "event": "gem_brewed_nether_star"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.bubbas_infused_gems.star_power.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_infused_gems.star_power.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "gem_brewed_nether_star"
+    ]
+  ]
+}

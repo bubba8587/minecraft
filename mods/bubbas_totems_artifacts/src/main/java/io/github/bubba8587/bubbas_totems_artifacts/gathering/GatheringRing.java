@@ -152,6 +152,7 @@ public final class GatheringRing {
 			e.setNoGravity(true);
 			if (e instanceof ItemEntity item) {
 				item.setUnlimitedLifetime();
+				io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.awardIn(level, ring.area, "gathering_ring_active");
 			}
 		}
 	}

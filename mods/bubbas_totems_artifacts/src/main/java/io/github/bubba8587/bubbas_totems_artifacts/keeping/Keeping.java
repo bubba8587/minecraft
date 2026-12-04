@@ -47,6 +47,7 @@ public final class Keeping {
 			// Vanilla copies entity tags to the new player after restoreFrom: clear it there.
 			if (newPlayer.removeTag(TAG) && !alive) {
 				ServerPlayNetworking.send(newPlayer, KeptPayload.INSTANCE);
+				io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(newPlayer, "keeping_saved");
 				newPlayer.level().playSound(null, newPlayer.getX(), newPlayer.getY(), newPlayer.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.6F, 1.2F);
 				newPlayer.sendSystemMessage(Component.translatable("message.bubbas_totems_artifacts.kept"), true);
 			}

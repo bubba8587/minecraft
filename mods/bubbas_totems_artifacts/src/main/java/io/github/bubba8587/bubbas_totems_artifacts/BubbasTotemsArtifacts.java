@@ -34,6 +34,7 @@ public class BubbasTotemsArtifacts implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.register();
 		ModComponents.initialize();
 		ModBlocks.initialize();
 		ModItems.initialize();

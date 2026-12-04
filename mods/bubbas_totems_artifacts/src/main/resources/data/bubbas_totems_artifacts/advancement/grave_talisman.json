@@ -1,0 +1,31 @@
+{
+  "parent": "bubbas_totems_artifacts:root",
+  "criteria": {
+    "grave_talisman": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_totems_artifacts:grave_talisman"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:grave_talisman"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.grave_talisman.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.grave_talisman.description"
+    }
+  },
+  "requirements": [
+    [
+      "grave_talisman"
+    ]
+  ]
+}

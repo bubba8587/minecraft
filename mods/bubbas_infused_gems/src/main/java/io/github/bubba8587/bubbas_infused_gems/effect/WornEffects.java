@@ -73,6 +73,9 @@ public final class WornEffects {
 		dropKeptEffects(entity);
 		if (!entity.level().isClientSide()) {
 			HiddenArmor.update(entity);
+			if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
+				io.github.bubba8587.bubbas_infused_gems.advancement.GemAdvancements.worn(player);
+			}
 		}
 		double absorptionNow = g.bubbas$wornGems().value("absorption");
 		if (absorptionNow > absorptionBefore + 1e-9) {

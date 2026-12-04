@@ -1,0 +1,36 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "bubbas_reworked_beacons"
+      ]
+    }
+  ],
+  "parent": "bubbas_infused_gems:socket",
+  "criteria": {
+    "beacon_gem": {
+      "trigger": "bubbas_infused_gems:event",
+      "conditions": {
+        "event": "beacon_gem"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:beacon"
+    },
+    "title": {
+      "translate": "advancements.bubbas_infused_gems.beacon_gem.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_infused_gems.beacon_gem.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "beacon_gem"
+    ]
+  ]
+}

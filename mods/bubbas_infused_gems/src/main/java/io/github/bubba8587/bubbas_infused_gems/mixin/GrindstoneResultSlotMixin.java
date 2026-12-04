@@ -32,6 +32,9 @@ public abstract class GrindstoneResultSlotMixin {
 		List<ItemStack> gems = new ArrayList<>();
 		gems.addAll(Sockets.gemItems(inputs.getItem(0)));
 		gems.addAll(Sockets.gemItems(inputs.getItem(1)));
+		if (!gems.isEmpty() && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+			io.github.bubba8587.bubbas_infused_gems.advancement.EventTrigger.award(serverPlayer, "gems_ground");
+		}
 		Sockets.give(player, gems);
 	}
 }

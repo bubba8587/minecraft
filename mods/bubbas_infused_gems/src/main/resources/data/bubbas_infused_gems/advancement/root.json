@@ -1,0 +1,33 @@
+{
+  "criteria": {
+    "infused_gem": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_infused_gems:infused_gem"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_infused_gems:infused_gem"
+    },
+    "title": {
+      "translate": "advancements.bubbas_infused_gems.root.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_infused_gems.root.description"
+    },
+    "background": "minecraft:block/amethyst_block",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "infused_gem"
+    ]
+  ]
+}

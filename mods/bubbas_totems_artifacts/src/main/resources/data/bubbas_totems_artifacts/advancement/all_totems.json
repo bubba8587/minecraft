@@ -1,0 +1,165 @@
+{
+  "parent": "bubbas_totems_artifacts:relic_vault",
+  "criteria": {
+    "totem_of_warding": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_totems_artifacts:totem_of_warding"
+          }
+        ]
+      }
+    },
+    "totem_of_keeping": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_totems_artifacts:totem_of_keeping"
+          }
+        ]
+      }
+    },
+    "totem_of_gathering": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_totems_artifacts:totem_of_gathering"
+          }
+        ]
+      }
+    },
+    "totem_of_fortification": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_totems_artifacts:totem_of_fortification"
+          }
+        ]
+      }
+    },
+    "totem_of_growth": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_totems_artifacts:totem_of_growth"
+          }
+        ]
+      }
+    },
+    "totem_of_seeking": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_totems_artifacts:totem_of_seeking"
+          }
+        ]
+      }
+    },
+    "totem_of_the_beginning": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_totems_artifacts:totem_of_the_beginning"
+          }
+        ]
+      }
+    },
+    "totem_of_the_end": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_totems_artifacts:totem_of_the_end"
+          }
+        ]
+      }
+    },
+    "totem_of_herding": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_totems_artifacts:totem_of_herding"
+          }
+        ]
+      }
+    },
+    "totem_of_clear_skies": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_totems_artifacts:totem_of_clear_skies"
+          }
+        ]
+      }
+    },
+    "totem_of_north_wind": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_totems_artifacts:totem_of_north_wind"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:totem_of_the_end"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.all_totems.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.all_totems.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "totem_of_clear_skies"
+    ],
+    [
+      "totem_of_fortification"
+    ],
+    [
+      "totem_of_gathering"
+    ],
+    [
+      "totem_of_growth"
+    ],
+    [
+      "totem_of_herding"
+    ],
+    [
+      "totem_of_keeping"
+    ],
+    [
+      "totem_of_north_wind"
+    ],
+    [
+      "totem_of_seeking"
+    ],
+    [
+      "totem_of_the_beginning"
+    ],
+    [
+      "totem_of_the_end"
+    ],
+    [
+      "totem_of_warding"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

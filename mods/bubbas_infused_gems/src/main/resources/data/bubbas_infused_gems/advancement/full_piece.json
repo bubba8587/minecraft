@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_infused_gems:socket",
+  "criteria": {
+    "armor_full_sockets": {
+      "trigger": "bubbas_infused_gems:event",
+      "conditions": {
+        "event": "armor_full_sockets"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_chestplate"
+    },
+    "title": {
+      "translate": "advancements.bubbas_infused_gems.full_piece.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_infused_gems.full_piece.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "armor_full_sockets"
+    ]
+  ]
+}

@@ -7,6 +7,12 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /** Core suite: the smoke tests that run on every build and push, one per main mechanic. */
 public class InfusedGemsCoreGameTest {
+	/** Advancements: every one loads. */
+	@GameTest
+	public void everyAdvancementLoads(GameTestHelper helper) {
+		new AdvancementGameTest().everyAdvancementLoads(helper);
+	}
+
 	@GameTest
 	public void potionsAndBaseGemsBrewInfusedGems(GameTestHelper helper) {
 		new BrewingGameTest().potionsAndBaseGemsBrewInfusedGems(helper);

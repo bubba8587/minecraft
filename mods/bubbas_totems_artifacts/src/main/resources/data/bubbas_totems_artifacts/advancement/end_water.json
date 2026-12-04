@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_totems_artifacts:end_teleport",
+  "criteria": {
+    "end_water": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "end_water"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:water_bucket"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.end_water.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.end_water.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "end_water"
+    ]
+  ]
+}

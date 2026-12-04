@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_infused_gems:socket",
+  "criteria": {
+    "gems_ground": {
+      "trigger": "bubbas_infused_gems:event",
+      "conditions": {
+        "event": "gems_ground"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:grindstone"
+    },
+    "title": {
+      "translate": "advancements.bubbas_infused_gems.grind.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_infused_gems.grind.description"
+    }
+  },
+  "requirements": [
+    [
+      "gems_ground"
+    ]
+  ]
+}

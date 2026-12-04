@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_totems_artifacts:root",
+  "criteria": {
+    "seeking_found": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "seeking_found"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:totem_of_seeking"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.seeking.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.seeking.description"
+    }
+  },
+  "requirements": [
+    [
+      "seeking_found"
+    ]
+  ]
+}

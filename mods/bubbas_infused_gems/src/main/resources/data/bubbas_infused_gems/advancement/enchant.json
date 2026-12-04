@@ -1,0 +1,29 @@
+{
+  "parent": "bubbas_infused_gems:root",
+  "criteria": {
+    "enchant": {
+      "trigger": "minecraft:enchanted_item",
+      "conditions": {
+        "item": {
+          "items": "bubbas_infused_gems:gem"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_infused_gems:gem"
+    },
+    "title": {
+      "translate": "advancements.bubbas_infused_gems.enchant.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_infused_gems.enchant.description"
+    }
+  },
+  "requirements": [
+    [
+      "enchant"
+    ]
+  ]
+}
