@@ -194,5 +194,6 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 ## Repo
 - in progress: the Minecraft 26.4 port, branch `deep_freeze` (worktree `../minecraft-deep_freeze`)
 - designed (low priority, owner): settings for every mod: game rules in a per-mod category, structure datapacks at world creation, optional Mod Menu button ([§](settings.md))
+- built: advancements for every mod, 112 in all, from one source file per mod ([§](advancements.md))
 - built: test world with stations for most features, and a natural world with examples of the rest; gaps listed in [testworld/stations.md](testworld/stations.md)
 - parked: compatibility tests before releases (`BACKLOG.md`, Repo)
