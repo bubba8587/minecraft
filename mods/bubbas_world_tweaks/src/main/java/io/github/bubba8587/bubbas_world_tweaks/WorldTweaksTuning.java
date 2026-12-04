@@ -6,6 +6,9 @@ public final class WorldTweaksTuning {
 	private WorldTweaksTuning() {
 	}
 
+	/** Extra upward speed for a catch thrown out of lava (specs/world-tweaks/lava-fishing.md). */
+	public static final double LAVA_CATCH_LIFT = 0.1;
+
 	/** How deep under a lava surface a magma block still makes it bubble. */
 	public static final int MAGMA_DEPTH = 4;
 	/** Chance per lava display tick that a bubble rises. */

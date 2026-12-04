@@ -6,31 +6,23 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:magma_cream",
-          "weight": 35
+          "name": "bubbas_world_tweaks:magma_cod",
+          "weight": 60
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:gold_nugget",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 3
-            }
-          },
-          "weight": 30
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:quartz",
+          "name": "bubbas_world_tweaks:ember_salmon",
           "weight": 25
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:blaze_powder",
-          "weight": 10
+          "name": "bubbas_world_tweaks:cinderfin",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "bubbas_world_tweaks:blaze_puffer",
+          "weight": 13
         }
       ]
     }

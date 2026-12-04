@@ -46,7 +46,7 @@ side: client and server
 
 *Main article: [[Lava Fishing]]*
 
-- Cast a fishing rod into lava or Soulfire Lava: the bobber floats, and each lava has its own catch of Nether goods, junk and treasure.
+- Cast a fishing rod into lava or Soulfire Lava: the bobber floats, and each lava has its own fireproof, already-cooked fish (Magma Cod, Bonefish and more), junk and treasure.
 
 ## Stone generators
 

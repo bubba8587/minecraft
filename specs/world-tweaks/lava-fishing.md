@@ -1,7 +1,7 @@
 <!-- dte:C8,B17 -->
 # Lava fishing (spec)
 
-**Status: built** (owner asked for it, 2026-12-04). A fishing rod works in lava and Soulfire Lava as it does in water. Each lava has its own catch. Code: `fishing/LavaFishing` (tables, particles) and `mixin/FishingHookLavaMixin`. Player page: `player-docs/Projects/Bubba's World Tweaks/Lava Fishing.md`.
+**Status: built** (owner asked for it, 2026-12-04). A fishing rod works in lava and Soulfire Lava as it does in water, and each lava has its own fish. Code: `fishing/LavaFishing` (tables, particles), `fishing/LavaFish` (the fish) and `mixin/FishingHookLavaMixin`. Player page: `player-docs/Projects/Bubba's World Tweaks/Lava Fishing.md`.
 
 ## What the player sees
 
@@ -16,7 +16,7 @@
 | Splash (the teases while waiting) | Lava ember | Lava ember |
 | Bobber splash sound on the bite | Lava pop, twice as loud | Lava pop, twice as loud |
 
-- **The catch clears the lava.** Caught items start at the top of the surface block instead of inside the lava, so they fly to the player as usual instead of burning on the spot. Without this, every non-fireproof catch burned in its first tick.
+- **The catch clears the lava.** Caught items start at the top of the surface block instead of inside the lava, with `LAVA_CATCH_LIFT` (0.1) more upward speed than vanilla's throw. Without the start height, every non-fireproof catch burned in its first tick. Vanilla's throw lands short of a player standing closer than about 6 blocks, which is harmless in water, where the catch floats ashore. With the lift, a catch reaches the player from 3 to 24 blocks away, arriving 0.5 to 2.9 blocks above their feet (vanilla: 0.4 below to 1.9 above).
 
 ## Timing (vanilla's, unchanged)
 
@@ -27,17 +27,31 @@ The wait uses vanilla's numbers: 100 to 600 ticks to lure, then 20 to 80 for the
 | Open sky (vanilla water; Overworld lava lakes) | 20 s | 7 s |
 | No sky (vanilla water in a cave; every Nether lava sea) | 40 s | 14 s |
 
+## Lava fish (owner, 2026-12-04)
+
+Owner: "recolored and renamed vanilla fish as the actual catches. they should be uncookable." Each lava has its own four fish, one per vanilla fish, at vanilla's own catch weights. They are already cooked by the lava, so they feed like their cooked vanilla twins and no furnace, smoker or campfire takes them (they have no recipe). They are fireproof (`fireResistant`, like netherite), so a dropped fish never burns.
+
+| Vanilla fish (weight) | Lava fish | Soulfire Lava fish | Food |
+|---|---|---|---|
+| Cod (60) | Magma Cod | **Bonefish** | Magma Cod as cooked cod: 5 hunger, 6 saturation. Bonefish isn't food: it crafts into 3 bone meal, like a bone |
+| Salmon (25) | Ember Salmon | Soul Salmon | As cooked salmon: 6 hunger, 9.6 saturation |
+| Pufferfish (13) | Blaze Puffer | Wisp Puffer | As a pufferfish: 1 hunger, Poison, Hunger and Nausea |
+| Tropical fish (2) | Cinderfin | Ghostfin | As a tropical fish: 1 hunger |
+
+- **Tag `#bubbas_world_tweaks:lava_fishes`:** all eight. A lava fish caught counts toward the "Fish Caught" stat, as vanilla's `#minecraft:fishes` do. They aren't in `#minecraft:fishes` itself, because dolphins chase and nautiluses eat what's in that tag.
+- **Art:** 16x recoloured from vanilla's fish, 32x from Faithful 32x's (`tools-local/make_lava_fish_textures.py`). Each source colour region maps by brightness onto its own ramp: magma for lava bodies and soul fire for Soulfire Lava bodies, with basalt crust for salmon heads, Cinderfin and Ghostfin bodies (their stripes glow), and puffer fins and bellies bright. Bonefish is drawn on each resolution's own cod silhouette: a skull, the spine, every third rib, the tail rays and a soul-cyan eye.
+
 ## Loot (`data/bubbas_world_tweaks/loot_table/gameplay/fishing/`)
 
-Both tables copy vanilla's `gameplay/fishing` shape. Junk has weight 10 and quality -2. Treasure has weight 5 and quality +2, and only rolls in open lava (vanilla's `in_open_water`). The catch has weight 85 and quality -1, so Luck of the Sea shifts the odds exactly as in water: with Luck of the Sea III, treasure is 11.3 % instead of 5 %. Weights are listed within each part.
+Both tables copy vanilla's `gameplay/fishing` shape. Junk has weight 10 and quality -2. Treasure has weight 5 and quality +2, and only rolls in open lava (vanilla's `in_open_water`). The fish have weight 85 and quality -1, so Luck of the Sea shifts the odds exactly as in water: with Luck of the Sea III, treasure is 11.3 % instead of 5 %. Weights are listed within each part.
 
 | Part | Lava (`lava/*`) | Soulfire Lava (`soulfire_lava/*`) |
 |---|---|---|
-| Catch, 85 % | Magma Cream 35, Gold Nugget x1-3 30, Nether Quartz 25, Blaze Powder 10 | Bone 35, Nether Quartz 25, Magma Cream 20, Blaze Powder 15, Ghast Tear 5 |
-| Junk, 10 % | Charcoal 15, Bone 15, Coal 10, Netherrack 10, Basalt 10, Iron Nugget x1-3 10 | Bone 25, Bone Meal x1-3 15, Charcoal 10, Basalt 10 |
+| Fish, 85 % | Magma Cod 60, Ember Salmon 25, Blaze Puffer 13, Cinderfin 2 | Bonefish 60, Soul Salmon 25, Wisp Puffer 13, Ghostfin 2 |
+| Junk, 10 % | Charcoal 15, Bone 10, Coal 10, Netherrack 10, Basalt 10, Iron Nugget x1-3 10, Gold Nugget x1-3 10, Magma Cream 10, Nether Quartz 10, Blaze Powder 5 | Bone 20, Bone Meal x1-3 15, Charcoal 10, Basalt 10, Nether Quartz 10, Magma Cream 10, Blaze Powder 5 |
 | Treasure, 5 % (open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect, random level), 1 each | Ghast Tear 2, Blaze Rod 1, Gold Ingot 1, a fire book 1; with Reworked Mobs, a Soulguard, Soulflame and Soulfire Aspect book, 1 each |
 
-- **"Much more concentrated" Soulfire Lava** (owner, 2026-12-03, on Soulfire Lava): its catch is where Ghast Tears turn up outside treasure, and it is the only fishing source of Reworked Mobs' soul enchantments. Reworked Mobs adds the three books as extra entries in the table's one pool (`Soulfire.initialize`, `SoulfireTuning.SOUL_LAVA_TREASURE`), so each book is 1/8 of Soulfire Lava treasure:
+- **"Much more concentrated" Soulfire Lava** (owner, 2026-12-03, on Soulfire Lava): its treasure holds twice the Ghast Tears, and it is the only fishing source of Reworked Mobs' soul enchantments. Reworked Mobs adds the three books as extra entries in the table's one pool (`Soulfire.initialize`, `SoulfireTuning.SOUL_LAVA_TREASURE`), so each book is 1/8 of Soulfire Lava treasure:
 
 | One soul book (any of the three) | No luck | Luck of the Sea III |
 |---|---|---|
@@ -46,7 +60,7 @@ Both tables copy vanilla's `gameplay/fishing` shape. Junk has weight 10 and qual
 | For comparison: each Nether book chest | 4 % per book, 11.5 % for any of the three | |
 
 - **Nothing a generator or a structure already owns:** no soul sand or soul soil (the blue-ice generator makes those, `generators.md`), no netherite scrap (it stays non-renewable as in vanilla), and no soul blaze rods (only Soulfire Blazes drop them).
-- Without Reworked Mobs, the book entries are simply absent, and the tables only name vanilla items.
+- Without Reworked Mobs, the book entries are simply absent, and the tables only name vanilla items and our fish.
 
 ## Open lava in the wild
 
@@ -58,7 +72,11 @@ Vanilla's open-water rule needs a 5x5 area two blocks deep around the hook, with
 
 ## Tests
 
-- **Core** `BubbasWorldTweaksCoreGameTest.hookFloatsAndCatchesInLava`: a real hook from a mock player's rod in a 7x7, 2-deep lava pool. It floats in the surface block (a bite dips it), counts as open lava, and bites. The catch is all from the lava tables and none of it burns or lands back in the lava within 2 s.
-- **Milestone** `LavaFishingGameTest`: the same in Soulfire Lava against its own table; with `-PwithMobs`, 400 treasure rolls contain all three soul books. Taking the item lift out fails both catch tests ("the catch burned in the lava").
-- **Client part `lavafishing`** (`LavaFishingClientGameTest`): lava-fishing-bob, -lure and -bite, then the same three with soul-lava-fishing.
+- **Core** `BubbasWorldTweaksCoreGameTest.hookFloatsAndCatchesInLava`: a real hook from a mock player's rod in a walled 7x7, 2-deep lava pool, with the player on the rim. The hook floats in the surface block (a bite dips it), counts as open lava, and bites. The catch is all from the lava tables, and 2 s later none of it has burned or landed back in the lava. Taking out the start height or the lift fails it.
+- **Milestone** `LavaFishingGameTest`:
+  - the same in Soulfire Lava, against its own table;
+  - `lavaFishAreCookedFireproofAndUncookable`: all eight are fireproof and in `#lava_fishes`, no smelting, smoking or campfire recipe takes them, cod and salmon feed 5 and 6, puffers poison like a pufferfish, and Bonefish isn't food;
+  - with `-PwithMobs`, 400 treasure rolls contain all three soul books.
+- **Client part `lavafishing`** (`LavaFishingClientGameTest`): lava-fishing-bob, -lure and -bite, the same three as soul-lava-fishing, and lava-fish-icons at 16x and 32x (the eight fish beside a vanilla cod).
+- Game test areas are boxed in barrier walls, so a test player has to stand inside the area. One standing outside made every catch bounce back into the pool.
 - Written objective: a radius 4 natural Soulfire Lava pool counts as open lava at its center.

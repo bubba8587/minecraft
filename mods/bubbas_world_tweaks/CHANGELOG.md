@@ -7,7 +7,7 @@ First release, for Minecraft 26.3.
 - Lava bubbles wherever a magma block lies underneath, and every magma block under lava acts as a geyser that erupts black smoke on a fixed cycle.
 - Lava geysers and sulfur geysers lift and boost anyone standing, falling, or gliding over them; circle a plume to gain altitude.
 - Stone generators: the floor block under a lava generator chooses the result—cobbled deepslate over bedrock, end stone in the End, and lava meeting blue ice makes netherrack (or blackstone over magma).
-- Lava fishing: fishing rods work in lava and Soulfire Lava, each with its own catch of Nether goods, junk and treasure.
+- Lava fishing: fishing rods work in lava and Soulfire Lava, each with its own four fireproof, already-cooked fish (Magma Cod, Bonefish and more), junk and treasure.
 - Parasitic: a new enchantment (levels I–III) that periodically repairs its item by draining the wearer's health instead of XP, and can be lethal. Found like any normal enchantment; mutually exclusive with Mending.
 - Deep-Sea Fortresses: flooded fortresses on the deep ocean floor with drowned, a guardian spawner, ocean loot in barrels, a conduit shrine, and bubble lifts between floors. Dolphins and shipwreck maps lead to them (new chunks only).
 - Amethyst Golem: built from a carved pumpkin on an amethyst block. Records note block tunes and sings them back from its jukebox, dances to music discs, and has four cosmetic variants selected by name tag.

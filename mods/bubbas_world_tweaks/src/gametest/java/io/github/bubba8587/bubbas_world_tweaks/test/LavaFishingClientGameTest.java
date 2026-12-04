@@ -14,7 +14,7 @@ import net.minecraft.world.entity.projectile.FishingHook;
 /**
  * Lava fishing by eye (specs/world-tweaks/lava-fishing.md; client part {@code lavafishing}). A 7x7 lava pool and a Soulfire
  * Lava pool; for each: lava-fishing-bob (the bobber floating), lava-fishing-lure (the flame trail coming in), lava-fishing-bite
- * (the plunge), soul- for Soulfire Lava.
+ * (the plunge), soul- for Soulfire Lava; lava-fish-icons and -32x (hotbar: the eight lava fish and a vanilla cod).
  */
 @SuppressWarnings("UnstableApiUsage")
 public class LavaFishingClientGameTest implements FabricClientGameTest {
@@ -74,6 +74,19 @@ public class LavaFishingClientGameTest implements FabricClientGameTest {
 				server.runCommand("gamemode creative @p");
 				context.waitTicks(5);
 			}
+			String[] fish = {"magma_cod", "ember_salmon", "blaze_puffer", "cinderfin", "bonefish", "soul_salmon", "wisp_puffer", "ghostfin"};
+			for (int i = 0; i < fish.length; i++) {
+				server.runCommand("item replace entity @p hotbar.%d with bubbas_world_tweaks:%s".formatted(i, fish[i]));
+			}
+			server.runCommand("item replace entity @p hotbar.8 with minecraft:cod");
+			context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
+			server.runCommand("gamemode survival @p");
+			for (boolean x32 : new boolean[] {false, true}) {
+				BubbasWorldTweaksClientGameTest.setPack(context, x32);
+				context.waitTicks(5);
+				context.takeScreenshot("lava-fish-icons" + (x32 ? "-32x" : ""));
+			}
+			BubbasWorldTweaksClientGameTest.setPack(context, false);
 		}
 	}
 

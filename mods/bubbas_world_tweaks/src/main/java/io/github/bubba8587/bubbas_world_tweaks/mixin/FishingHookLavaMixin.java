@@ -3,6 +3,8 @@ package io.github.bubba8587.bubbas_world_tweaks.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFish;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFishing;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.ResourceKey;
@@ -11,11 +13,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -67,8 +72,15 @@ public abstract class FishingHookLavaMixin {
 		FishingHook hook = (FishingHook) (Object) this;
 		if (entity instanceof ItemEntity && LavaFishing.inLava(hook)) {
 			entity.setPos(entity.getX(), Mth.floor(hook.getY()) + 1.0, entity.getZ());
+			entity.setDeltaMovement(entity.getDeltaMovement().add(0.0, WorldTweaksTuning.LAVA_CATCH_LIFT, 0.0));
 		}
 		return original.call(level, entity);
+	}
+
+	@WrapOperation(method = "retrieve",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/tags/TagKey;)Z"))
+	private boolean bubbas_world_tweaks$lavaFishCount(ItemStack stack, TagKey<Item> tag, Operation<Boolean> original) {
+		return original.call(stack, tag) || tag == ItemTags.FISHES && stack.is(LavaFish.LAVA_FISHES);
 	}
 
 	@Inject(method = "tick", at = @At("TAIL"))

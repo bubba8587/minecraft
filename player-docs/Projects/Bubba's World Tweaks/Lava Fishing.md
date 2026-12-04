@@ -9,7 +9,7 @@
 > | **Where** | Any lava, and [[Soulfire Lava]] |
 > | **Needs** | A fishing rod |
 
-**Lava fishing** lets you fish in lava with an ordinary fishing rod. Lava and [[Soulfire Lava]] each have their own catch.
+**Lava fishing** lets you fish in lava with an ordinary fishing rod. Lava and [[Soulfire Lava]] each have their own fish and their own catch.
 
 ## How it works
 
@@ -23,13 +23,26 @@
 
 As in water, treasure only comes from open lava: a pool at least 5 by 5 and 2 deep around the bobber, with nothing over it. The Nether's lava seas always qualify. The small Soulfire Lava pools in Soul Sand Valleys mostly don't, except the biggest ones, which have a deep enough middle.
 
+## Lava fish
+
+Each lava has its own fish. They come out already cooked by the lava, so they can't be cooked again, and they never burn, even dropped back into lava.
+
+| | Lava | Soulfire Lava | Eating it |
+|---|---|---|---|
+| Most common | Magma Cod | Bonefish | Magma Cod is as filling as cooked cod. Bonefish is all bones: craft it into 3 Bone Meal |
+| Common | Ember Salmon | Soul Salmon | As filling as cooked salmon |
+| Uncommon | Blaze Puffer | Wisp Puffer | Poisonous, like a pufferfish |
+| Rare | Cinderfin | Ghostfin | A small snack, like a tropical fish |
+
+Lava fish count toward your Fish Caught statistic. Dolphins aren't interested in them.
+
 ## Catches
 
 | | Lava | Soulfire Lava |
 |---|---|---|
-| **Catch** (most of the time) | Magma Cream, Gold Nuggets, Nether Quartz, Blaze Powder | Bones, Nether Quartz, Magma Cream, Blaze Powder, sometimes a Ghast Tear |
-| **Junk** (about 1 in 10) | Charcoal, Bone, Coal, Netherrack, Basalt, Iron Nuggets | Bone, Bone Meal, Charcoal, Basalt |
-| **Treasure** (about 1 in 20, open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect) | Ghast Tear, Blaze Rod, Gold Ingot, a fire book; with [[Bubba's Reworked Mobs]], also [[Soulguard]], Soulflame and Soulfire Aspect books |
+| **Fish** (most of the time) | Magma Cod, Ember Salmon, Blaze Puffer, Cinderfin | Bonefish, Soul Salmon, Wisp Puffer, Ghostfin |
+| **Junk** (about 1 in 10) | Charcoal, Bone, Coal, Netherrack, Basalt, Iron and Gold Nuggets, Magma Cream, Nether Quartz, Blaze Powder | Bone, Bone Meal, Charcoal, Basalt, Nether Quartz, Magma Cream, Blaze Powder |
+| **Treasure** (about 1 in 20, open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect) | Ghast Tear (twice as often), Blaze Rod, Gold Ingot, a fire book; with [[Bubba's Reworked Mobs]], also [[Soulguard]], Soulflame and Soulfire Aspect books |
 
 - With Reworked Mobs, about 1 catch in 50 from open Soulfire Lava is one of its soul books (about 1 in 24 with Luck of the Sea III).
 

@@ -183,7 +183,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: lift and speed from lava and sulfur geysers ([§](world-tweaks/lava.md#lift-and-boost))
 - built: stone generators: deepslate on bedrock, end stone in the End, blackstone and netherrack from blue ice ([§](world-tweaks/generators.md))
 - built: Soulfire Lava: Nether-only cyan pools in Soul Sand Valleys, Soulfire burning & arrow ignition, 40,000-tick fuel, dripstone conversion of full lava cauldrons, soul bubbles over soul sand, Blaze → Soulfire Blaze conversion, and Crying Obsidian / Obsidian / Magma generators ([§](world-tweaks/soulfire-lava.md))
-- built: lava fishing in lava and Soulfire Lava, with their own catch tables ([§](world-tweaks/lava-fishing.md))
+- built: lava fishing in lava and Soulfire Lava, with eight lava fish (recoloured vanilla fish and a drawn Bonefish) and their own catch tables ([§](world-tweaks/lava-fishing.md))
 - built: bubble art redrawn from vanilla lava, soot plume, slow and sparse bubbles ([§](world-tweaks/lava.md#art))
 - built: Parasitic ([§](world-tweaks/parasitic.md))
 - built: deep-sea fortresses ([§](world-tweaks/deepsea-fortresses.md))

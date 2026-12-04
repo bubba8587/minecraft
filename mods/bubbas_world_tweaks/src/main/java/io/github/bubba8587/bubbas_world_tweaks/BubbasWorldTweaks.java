@@ -32,6 +32,7 @@ public class BubbasWorldTweaks implements ModInitializer {
 		ModParticles.initialize();
 		LavaGeysers.initialize();
 		SoulfireLava.initialize();
+		io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFish.initialize();
 		Parasitic.initialize();
 		DeepseaFortresses.initialize();
 		AmethystGolems.initialize();

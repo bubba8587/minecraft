@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFish;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFishing;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -23,6 +24,8 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -36,11 +39,12 @@ import net.minecraft.world.phys.Vec3;
 /** Lava fishing (specs/world-tweaks/lava-fishing.md): a real hook in a 7x7, 2-deep pool, caught with the rod. */
 public class LavaFishingGameTest {
 	/** Every item the lava tables can give (catch, junk, treasure). */
-	static final Set<Item> LAVA_ITEMS = Set.of(Items.MAGMA_CREAM, Items.GOLD_NUGGET, Items.QUARTZ, Items.BLAZE_POWDER,
-			Items.CHARCOAL, Items.BONE, Items.COAL, Items.NETHERRACK, Items.BASALT, Items.IRON_NUGGET,
-			Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.GILDED_BLACKSTONE, Items.ENCHANTED_BOOK);
-	static final Set<Item> SOUL_LAVA_ITEMS = Set.of(Items.BONE, Items.QUARTZ, Items.MAGMA_CREAM, Items.BLAZE_POWDER, Items.GHAST_TEAR,
-			Items.BONE_MEAL, Items.CHARCOAL, Items.BASALT, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.ENCHANTED_BOOK);
+	static final Set<Item> LAVA_ITEMS = Set.of(LavaFish.MAGMA_COD, LavaFish.EMBER_SALMON, LavaFish.BLAZE_PUFFER, LavaFish.CINDERFIN,
+			Items.CHARCOAL, Items.BONE, Items.COAL, Items.NETHERRACK, Items.BASALT, Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.MAGMA_CREAM,
+			Items.QUARTZ, Items.BLAZE_POWDER, Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.GILDED_BLACKSTONE, Items.ENCHANTED_BOOK);
+	static final Set<Item> SOUL_LAVA_ITEMS = Set.of(LavaFish.BONEFISH, LavaFish.SOUL_SALMON, LavaFish.WISP_PUFFER, LavaFish.GHOSTFIN,
+			Items.BONE, Items.BONE_MEAL, Items.CHARCOAL, Items.BASALT, Items.QUARTZ, Items.MAGMA_CREAM, Items.BLAZE_POWDER,
+			Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.ENCHANTED_BOOK);
 	private static final int SURFACE = 2;
 	private static final BlockPos CENTER = new BlockPos(3, SURFACE, 3);
 
@@ -81,6 +85,30 @@ public class LavaFishingGameTest {
 		helper.succeed();
 	}
 
+	/** Lava fish: fireproof, food like their cooked vanilla twins, and no furnace, smoker or campfire takes them. */
+	@GameTest
+	public void lavaFishAreCookedFireproofAndUncookable(GameTestHelper helper) {
+		var recipes = helper.getLevel().recipeAccess();
+		for (Item fish : LavaFish.ALL) {
+			ItemStack stack = new ItemStack(fish);
+			helper.assertTrue(stack.has(DataComponents.DAMAGE_RESISTANT), fish + " should not burn");
+			helper.assertTrue(stack.is(LavaFish.LAVA_FISHES), fish + " should be in #lava_fishes");
+			for (var type : List.of(RecipeType.SMELTING, RecipeType.SMOKING, RecipeType.CAMPFIRE_COOKING)) {
+				helper.assertTrue(recipes.getRecipeFor(type, new SingleRecipeInput(stack), helper.getLevel()).isEmpty(), fish + " can be cooked by " + type);
+			}
+		}
+		helper.assertTrue(food(LavaFish.MAGMA_COD) == 5 && food(LavaFish.EMBER_SALMON) == 6 && food(LavaFish.SOUL_SALMON) == 6,
+				"cod and salmon should feed like cooked cod (5) and cooked salmon (6)");
+		helper.assertTrue(new ItemStack(LavaFish.BLAZE_PUFFER).get(DataComponents.CONSUMABLE).equals(new ItemStack(Items.PUFFERFISH).get(DataComponents.CONSUMABLE)),
+				"puffers should poison like a pufferfish");
+		helper.assertTrue(!new ItemStack(LavaFish.BONEFISH).has(DataComponents.FOOD), "bonefish is bones, not food");
+		helper.succeed();
+	}
+
+	private static int food(Item item) {
+		return new ItemStack(item).get(DataComponents.FOOD).nutrition();
+	}
+
 	static void fish(GameTestHelper helper, Block lava, Set<Item> allowed) {
 		for (int x = 0; x <= 6; x++) {
 			for (int z = 0; z <= 6; z++) {
@@ -89,14 +117,15 @@ public class LavaFishingGameTest {
 				helper.setBlock(new BlockPos(x, SURFACE, z), lava);
 			}
 		}
-		for (int x = 0; x <= 6; x++) {
-			for (int z = -4; z <= -2; z++) {
-				helper.setBlock(new BlockPos(x, 5, z), Blocks.STONE);
+		for (int i = 0; i <= 7; i++) {
+			for (int y = 1; y <= SURFACE; y++) {
+				helper.setBlock(new BlockPos(7, y, i), Blocks.STONE);
+				helper.setBlock(new BlockPos(i, y, 7), Blocks.STONE);
 			}
 		}
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		Vec3 stand = helper.absoluteVec(new Vec3(3.5, 6.0, -2.5));
-		player.snapTo(stand.x, stand.y, stand.z, 0.0F, 30.0F);
+		Vec3 stand = helper.absoluteVec(new Vec3(3.5, SURFACE + 1.0, 7.5));
+		player.snapTo(stand.x, stand.y, stand.z, 180.0F, 30.0F);
 		ItemStack rod = new ItemStack(Items.FISHING_ROD);
 		player.setItemInHand(InteractionHand.MAIN_HAND, rod);
 		FishingHook hook = new FishingHook(player, helper.getLevel(), 0, 450);

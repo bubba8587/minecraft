@@ -6,28 +6,23 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:bone",
-          "weight": 35
+          "name": "bubbas_world_tweaks:bonefish",
+          "weight": 60
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:quartz",
+          "name": "bubbas_world_tweaks:soul_salmon",
           "weight": 25
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:magma_cream",
-          "weight": 20
+          "name": "bubbas_world_tweaks:ghostfin",
+          "weight": 2
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:blaze_powder",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:ghast_tear",
-          "weight": 5
+          "name": "bubbas_world_tweaks:wisp_puffer",
+          "weight": 13
         }
       ]
     }

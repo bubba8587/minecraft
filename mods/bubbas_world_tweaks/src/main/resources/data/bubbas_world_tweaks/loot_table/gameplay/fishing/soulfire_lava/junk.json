@@ -7,7 +7,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:bone",
-          "weight": 25
+          "weight": 20
         },
         {
           "type": "minecraft:item",
@@ -31,6 +31,21 @@
           "type": "minecraft:item",
           "name": "minecraft:basalt",
           "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:quartz",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:magma_cream",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:blaze_powder",
+          "weight": 5
         }
       ]
     }
