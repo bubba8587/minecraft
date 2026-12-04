@@ -45,7 +45,8 @@ public record CairnFootingFeature() implements Feature {
 		}
 		for (BlockPos pos : site.get().order()) {
 			BlockState state = site.get().at(pos);
-			if (CairnSite.isStubBlock(state)) {
+			// Ground that already is the designed block (the biome's own grass, sand...) stays as it is.
+			if (CairnSite.isStubBlock(state) && !TerrainKinds.matches(level.getBlockState(pos), state)) {
 				level.setBlock(pos, state, Block.UPDATE_CLIENTS);
 			}
 		}

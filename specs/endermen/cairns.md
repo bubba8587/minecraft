@@ -19,25 +19,26 @@ A pure function of the site seed, the biome at its centre and the stronghold dir
 - **Chorus branches:** out of knuckles (60 % above the third block): an arm of 1-2 ending in a purpur block, rising 0-2, topped with an end rod "flower". One stained glass pane may hang under a branch.
 - **The pointer (all forms):** the tallest end rod lies on its side at the very top, pointing toward the nearest stronghold (4 directions; from the seed's stronghold ring positions; seed-picked when the world has none). Nothing else is as tall.
 - **Offerings (all forms):** 3-6, 2.6-4 blocks out (or beyond the form's reach), by biome:
-  - temperate: flowers on moss, pumpkins, carved pumpkins facing out, mushrooms on podzol, clay;
+  - temperate: flowers, pumpkins, carved pumpkins facing out, a clay patch;
   - flowery biomes: allium, lily of the valley, tulips...;
-  - jungle: melons, orchids;
-  - swamp: orchids on moss, mushrooms, clay, mud;
-  - desert and beach: cactus on sand with cactus flowers, sand, gravel;
+  - jungle: melons, orchids, poppies, dandelions;
+  - swamp: orchids, clay and mud patches;
+  - desert and beach: cactus with cactus flowers, sand, gravel patches;
   - badlands: red sand, cactus;
-  - snowy: gravel, clay, carved pumpkins, white flowers;
-  - dark forest, taiga, pale garden: mushrooms, eyeblossoms, pumpkins;
+  - snowy: gravel and clay patches, carved pumpkins, white flowers;
+  - taiga: mushrooms on podzol, lily of the valley, pumpkins;
+  - dark forest, pale garden: eyeblossoms, lily of the valley, pumpkins;
   - mushroom fields: mushrooms on mycelium.
-  - Flowers stand on their own moss or podzol block so they survive anywhere.
+  - **Flush with the ground, in the biome's own ground** (owner playtest, 2026-12-04: moss under the flowers gave sites away): nothing stands on a raised block. Every plant's soil and every patch replaces the top ground block under it, and it is a block that biome's surface or its vanilla patches use (grass; podzol in taigas; mycelium; sand, red sand; clay, mud, gravel patches). The soil is part of the design, so a plant survives wherever the site is. Mushrooms only appear where vanilla gives them a soil that holds them in daylight (podzol, mycelium), so plains and swamps have none. Checked in `EndermanGameTest.cairnOfferingsSitFlushInTheBiomesGround`.
   - **TNT** replaces one offering in 16 % of cairns (34 % in deserts and badlands).
 - **Blocks (all forms):** the structure is only End blocks that never generate in the overworld (no obsidian, E3). Offerings are vanilla holdable blocks by design (the target includes them, so a cairn's poppy is "correct").
 - **The trade pad** ([trading at cairns](trading.md)) is added last.
 
 ## What a site looks like before endermen arrive (owner: nothing unnatural a player could already notice)
 
-- A worldgen feature (`CairnFootingFeature`, `bubbas_reworked_mobs:cairn_footing`, every overworld biome) places only the site's **natural offerings** when its chunk generates: flowers on moss, mushrooms on podzol, sand, clay or mud, cactus, melons, plain pumpkins (`CairnSite.isStubBlock`: enderman-holdable, natural, not TNT; carved pumpkins don't count as natural).
+- A worldgen feature (`CairnFootingFeature`, `bubbas_reworked_mobs:cairn_footing`, every overworld biome) places only the site's **natural offerings** when its chunk generates: flowers, mushrooms, cactus, melons and plain pumpkins standing on the ground, and their soil or a sand, clay, mud or gravel patch sunk into it (`CairnSite.isStubBlock`: enderman-holdable, natural, not TNT; carved pumpkins don't count as natural). A ground block that already is the designed one (the biome's own grass, sand...) is left as generated.
 - No End blocks: endermen bring every one, footing first (empty-handed ones dig the grass out where the footing sinks in; builders set the end stone).
-- So a site starts as a slightly-too-neat patch of nature, and the first unnatural sign is end stone appearing in the grass.
+- So a site starts as a slightly-too-neat patch of nature (a ring, cluster or line of plants of the biome's kinds), and the first unnatural sign is end stone appearing in the grass.
 - Chunks generated before the mod was installed get no stub.
 
 ## Cairn forms (built 2026-11-22, agent 2; owner: "sure add as much variety as you like")

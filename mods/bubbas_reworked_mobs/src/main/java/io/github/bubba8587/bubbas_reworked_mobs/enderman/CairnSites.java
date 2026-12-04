@@ -306,7 +306,10 @@ public final class CairnSites {
 		if (biome.value().getBaseTemperature() < 0.15F) {
 			return CairnDesign.Offerings.SNOWY;
 		}
-		if (biome.is(Biomes.DARK_FOREST) || biome.is(Biomes.PALE_GARDEN) || biome.is(BiomeTags.IS_TAIGA)) {
+		if (biome.is(BiomeTags.IS_TAIGA)) {
+			return CairnDesign.Offerings.TAIGA;
+		}
+		if (biome.is(Biomes.DARK_FOREST) || biome.is(Biomes.PALE_GARDEN)) {
 			return CairnDesign.Offerings.DARK;
 		}
 		if (biome.is(Biomes.FLOWER_FOREST) || biome.is(Biomes.MEADOW) || biome.is(Biomes.CHERRY_GROVE) || biome.is(Biomes.SUNFLOWER_PLAINS)) {

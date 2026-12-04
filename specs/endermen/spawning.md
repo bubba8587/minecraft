@@ -64,7 +64,7 @@ Cairn build pace from live EndermanTuning (110 spawn checks/night, 400 Monte Car
 
 ## Cairn blocks are left alone
 
-- Judging a block inside a cairn's design, an enderman takes it only if it isn't the designed block. Otherwise a finished cairn's own offerings (moss, podzol, pumpkins, flowers: natural blocks endermen can carry) would look like rubbish to clear, and the cairn would never stay complete.
+- Judging a block inside a cairn's design, an enderman takes it only if it isn't the designed block. Otherwise a finished cairn's own offerings (their soil, pumpkins, flowers: natural blocks endermen can carry) would look like rubbish to clear, and the cairn would never stay complete.
 - Where hand-placed cairns' boxes overlap, the cairn with a design block at that spot answers what belongs there (`CairnSites.covering`).
 
 ## Fillers bring what's missing (owner: "more endermen to spawn naturally already having missing-from-natural-generation blocks, predetermined by what's missing, not just for cairns but for more of the surrounding area")

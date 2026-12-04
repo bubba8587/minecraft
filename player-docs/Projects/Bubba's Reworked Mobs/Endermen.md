@@ -60,7 +60,7 @@ An **enderman** in [[Bubba's Reworked Mobs]] is a caretaker of the overworld.
 
 How a cairn goes up:
 
-- A new cairn site looks like nothing much: a few offerings, such as flowers on moss, mushrooms or a pumpkin, set out a little too neatly.
+- A new cairn site looks like nothing much: a few offerings of that biome's own kinds, such as flowers in the grass, mushrooms or a pumpkin, set out a little too neatly.
 - Some endermen arrive carrying an End block the cairn is missing, each bringing a different one. Others arrive empty-handed and clear grass, dirt or trees out of its way, or bring a block it wants if they happen to spot one nearby.
 - Building starts with an end stone footing sunk into the ground.
 - A cairn reaches its full shape over two to six weeks of nights; bigger forms take longer.
