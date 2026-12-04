@@ -335,18 +335,19 @@ public class SpoolGolem extends AbstractGolem {
 			return;
 		}
 
-		// Wait if any towed entity fell far behind so the lead never snaps around corners.
+		// Wait if any towed entity fell far behind so vanilla's lead doesn't snap around corners;
+		// vanilla Leashable drags leashed mobs/boats itself, so only pull a Player holding our lead.
 		boolean waitingForCargo = false;
 		for (Entity e : cargo) {
 			double dist = e.position().distanceTo(here);
-			if (dist > 2.4) {
+			if (e instanceof Player && dist > 3.2) {
 				Vec3 pullDir = here.subtract(e.position().add(0.0, e.getBbHeight() * 0.5, 0.0));
 				double len = pullDir.length();
 				if (len > 1e-3) {
-					double strength = Math.min(0.52, 0.18 + (dist - 2.4) * 0.06);
+					double strength = Math.min(0.42, 0.14 + (dist - 3.2) * 0.05);
 					Vec3 pull = pullDir.scale(strength / len);
-					if (here.y > e.getY() + 0.5) {
-						pull = new Vec3(pull.x, Math.max(pull.y, 0.18), pull.z);
+					if (here.y > e.getY() + 0.6) {
+						pull = new Vec3(pull.x, Math.max(pull.y, 0.16), pull.z);
 					}
 					e.setDeltaMovement(e.getDeltaMovement().scale(0.65).add(pull));
 					e.needsSync = true;
