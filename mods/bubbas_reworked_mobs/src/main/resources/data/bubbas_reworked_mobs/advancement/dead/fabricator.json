@@ -1,0 +1,35 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/root",
+  "criteria": {
+    "fabricator": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "bubbas_reworked_mobs:ancient_fabricator"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:sculk_catalyst"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.fabricator.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.fabricator.description"
+    }
+  },
+  "requirements": [
+    [
+      "fabricator"
+    ]
+  ]
+}

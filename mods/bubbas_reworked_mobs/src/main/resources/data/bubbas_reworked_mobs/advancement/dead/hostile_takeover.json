@@ -1,0 +1,31 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/factory_reset",
+  "criteria": {
+    "fabricator_office_looted": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "fabricator_office_looted"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:echo_shard"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.hostile_takeover.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.hostile_takeover.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "fabricator_office_looted"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

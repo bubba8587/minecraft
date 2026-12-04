@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/root",
+  "criteria": {
+    "bogged_ambush": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "bogged_ambush"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:sugar_cane"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.bogged_ambush.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.bogged_ambush.description"
+    }
+  },
+  "requirements": [
+    [
+      "bogged_ambush"
+    ]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/wither_captain",
+  "criteria": {
+    "soulguard_blocked": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "soulguard_blocked"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_reworked_mobs:soul_blaze_rod"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.blue_flame.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.blue_flame.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "soulguard_blocked"
+    ]
+  ]
+}

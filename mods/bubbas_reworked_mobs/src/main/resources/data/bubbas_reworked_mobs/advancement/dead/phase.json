@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/blue_flame",
+  "criteria": {
+    "phasing_passed_block": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "phasing_passed_block"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_reworked_mobs:eye_of_the_soul"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.phase.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.phase.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "phasing_passed_block"
+    ]
+  ]
+}

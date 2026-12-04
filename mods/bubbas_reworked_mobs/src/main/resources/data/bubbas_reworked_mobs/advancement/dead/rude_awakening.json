@@ -1,0 +1,33 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/crypt_yard",
+  "criteria": {
+    "woken": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "#bubbas_reworked_mobs:woken_undead"
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.rude_awakening.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.rude_awakening.description"
+    }
+  },
+  "requirements": [
+    [
+      "woken"
+    ]
+  ]
+}

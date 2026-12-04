@@ -1,0 +1,35 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/root",
+  "criteria": {
+    "snatched": {
+      "trigger": "minecraft:started_riding",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "bubbas_reworked_mobs:nest_spider"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:string"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.drop_in.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.drop_in.description"
+    }
+  },
+  "requirements": [
+    [
+      "snatched"
+    ]
+  ]
+}

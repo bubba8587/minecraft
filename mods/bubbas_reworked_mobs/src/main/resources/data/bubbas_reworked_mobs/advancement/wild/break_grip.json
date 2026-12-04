@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/ankle_biter",
+  "criteria": {
+    "grip_broken": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "grip_broken"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_axe"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.break_grip.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.break_grip.description"
+    }
+  },
+  "requirements": [
+    [
+      "grip_broken"
+    ]
+  ]
+}

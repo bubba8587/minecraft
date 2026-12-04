@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/cairn",
+  "criteria": {
+    "cairn_trade": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "cairn_trade"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.cairn_trade.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.cairn_trade.description"
+    }
+  },
+  "requirements": [
+    [
+      "cairn_trade"
+    ]
+  ]
+}

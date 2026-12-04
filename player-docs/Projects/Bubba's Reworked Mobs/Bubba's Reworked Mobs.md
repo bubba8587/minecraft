@@ -206,6 +206,11 @@ side: client and server
 - Natural monster spawning is cut to 15% of normal everywhere.
 - Spawners and most structures are unchanged.
 
+## Advancements
+
+- Two tabs of their own: **Restless Dead** (sleeping undead, crypts, monster camps, Fabricators, the Nether's captains and Soulfire) and **Wild Things** (creepers, drowned, bogged, spiders, cairns and trader posts).
+- Each one points at something the mod does, like robbing a sleeper without waking it or crouching to calm a hissing creeper; a few stay hidden until earned.
+
 ## Commands
 
 *Main article: [[Reworked Mobs Commands]]*

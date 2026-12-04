@@ -1,0 +1,662 @@
+{
+	"namespace": "bubbas_reworked_mobs",
+	"advancements": [
+		{
+			"id": "dead/root",
+			"title": "Restless Dead",
+			"description": "The dead sleep across the overworld—walk softly",
+			"icon": "bubbas_reworked_mobs:skeleton_sleeper",
+			"background": "minecraft:block/soul_soil",
+			"criteria": {
+				"tick": {
+					"trigger": "minecraft:tick"
+				}
+			}
+		},
+		{
+			"id": "dead/crypt_yard",
+			"title": "Here Lies Nobody",
+			"description": "Enter a crypt yard",
+			"icon": "bubbas_reworked_mobs:gravestone",
+			"parent": "dead/root",
+			"criteria": {
+				"crypt_yard": {
+					"trigger": "minecraft:location",
+					"conditions": {
+						"player": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:location": {
+									"structures": "bubbas_reworked_mobs:crypt_yard"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "dead/pickpocket",
+			"title": "Pickpocket",
+			"description": "Take gear from a sleeping undead without waking it",
+			"icon": "iron_sword",
+			"parent": "dead/crypt_yard",
+			"event": "rob_sleeper"
+		},
+		{
+			"id": "dead/clean_sweep",
+			"title": "Clean Sweep",
+			"description": "Strip a sleeper's weapon and all four armor pieces without waking it",
+			"icon": "golden_helmet",
+			"parent": "dead/pickpocket",
+			"frame": "challenge",
+			"xp": 50,
+			"event": "rob_sleeper_all"
+		},
+		{
+			"id": "dead/bodysnatcher",
+			"title": "Bodysnatcher",
+			"description": "Pick up a sleeping undead with Silk Touch",
+			"icon": "diamond_pickaxe",
+			"parent": "dead/pickpocket",
+			"criteria": {
+				"sleeper": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": [
+									"bubbas_reworked_mobs:skeleton_sleeper",
+									"bubbas_reworked_mobs:zombie_sleeper",
+									"bubbas_reworked_mobs:husk_sleeper",
+									"bubbas_reworked_mobs:stray_sleeper",
+									"bubbas_reworked_mobs:drowned_sleeper"
+								]
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"id": "dead/rude_awakening",
+			"title": "Rude Awakening",
+			"description": "Defeat a woken undead",
+			"icon": "bone",
+			"parent": "dead/crypt_yard",
+			"criteria": {
+				"woken": {
+					"trigger": "minecraft:player_killed_entity",
+					"conditions": {
+						"entity": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "#bubbas_reworked_mobs:woken_undead"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "dead/purged",
+			"title": "Purged",
+			"description": "Destroy a woken undead in one hit with Smite",
+			"icon": "soul_torch",
+			"parent": "dead/rude_awakening",
+			"frame": "goal",
+			"criteria": {
+				"purged": {
+					"trigger": "minecraft:player_killed_entity",
+					"conditions": {
+						"entity": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "#bubbas_reworked_mobs:woken_undead"
+							}
+						},
+						"killing_blow": {
+							"tags": [
+								{
+									"id": "bubbas_reworked_mobs:purged",
+									"expected": true
+								}
+							]
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "dead/old_money",
+			"title": "Old Money",
+			"description": "Open a chest inside a noble crypt",
+			"icon": "gold_ingot",
+			"parent": "dead/crypt_yard",
+			"frame": "goal",
+			"criteria": {
+				"crypt_noble": {
+					"trigger": "minecraft:player_generates_container_loot",
+					"conditions": {
+						"loot_tables": "bubbas_reworked_mobs:chests/crypt_noble"
+					}
+				}
+			}
+		},
+		{
+			"id": "dead/camp",
+			"title": "Unhappy Campers",
+			"description": "Discover a monster camp",
+			"icon": "skeleton_skull",
+			"parent": "dead/root",
+			"criteria": {
+				"camp": {
+					"trigger": "minecraft:location",
+					"conditions": {
+						"player": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:location": {
+									"structures": "bubbas_reworked_mobs:monster_camp"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "dead/camp_leader",
+			"title": "Cut Off the Head",
+			"description": "Defeat a camp's leader",
+			"icon": "iron_axe",
+			"parent": "dead/camp",
+			"criteria": {
+				"leader": {
+					"trigger": "minecraft:player_killed_entity",
+					"conditions": {
+						"entity": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_tags": {
+									"any_of": [
+										"bubbas_reworked_mobs.camp.leader"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "dead/clear_camp",
+			"title": "Strike the Colors",
+			"description": "Break a camp's last banner to clear it permanently",
+			"icon": "black_banner",
+			"parent": "dead/camp_leader",
+			"frame": "goal",
+			"event": "camp_cleared"
+		},
+		{
+			"id": "dead/quiet_camp",
+			"title": "Peacekeeping",
+			"description": "Quiet an armed camp by lighting a fire inside it",
+			"icon": "campfire",
+			"parent": "dead/camp",
+			"event": "camp_quieted"
+		},
+		{
+			"id": "dead/boss_piglin",
+			"title": "Hogwash",
+			"description": "Defeat a Boss Piglin on its Nether outpost",
+			"icon": "gilded_blackstone",
+			"parent": "dead/camp_leader",
+			"frame": "challenge",
+			"xp": 100,
+			"criteria": {
+				"boss_piglin": {
+					"trigger": "minecraft:player_killed_entity",
+					"conditions": {
+						"entity": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "bubbas_reworked_mobs:boss_piglin"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "dead/zombified_boss",
+			"title": "Out of His Element",
+			"description": "Witness a Boss Piglin zombify outside the Nether",
+			"icon": "rotten_flesh",
+			"parent": "dead/boss_piglin",
+			"hidden": true,
+			"event": "boss_piglin_zombified"
+		},
+		{
+			"id": "dead/fabricator",
+			"title": "Some Assembly Required",
+			"description": "Find an Ancient Fabricator beside an ancient city",
+			"icon": "sculk_catalyst",
+			"parent": "dead/root",
+			"criteria": {
+				"fabricator": {
+					"trigger": "minecraft:location",
+					"conditions": {
+						"player": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:location": {
+									"structures": "bubbas_reworked_mobs:ancient_fabricator"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "dead/teleporter",
+			"title": "Express Elevator",
+			"description": "Ride a Fabricator's teleporter to the surface",
+			"icon": "end_rod",
+			"parent": "dead/fabricator",
+			"event": "fabricator_teleport"
+		},
+		{
+			"id": "dead/factory_reset",
+			"title": "Factory Reset",
+			"description": "Break the hidden spawner to shut down a Fabricator",
+			"icon": "spawner",
+			"parent": "dead/fabricator",
+			"frame": "goal",
+			"event": "fabricator_stopped"
+		},
+		{
+			"id": "dead/hostile_takeover",
+			"title": "Hostile Takeover",
+			"description": "Loot the Warden's office",
+			"icon": "echo_shard",
+			"parent": "dead/factory_reset",
+			"frame": "challenge",
+			"xp": 100,
+			"event": "fabricator_office_looted"
+		},
+		{
+			"id": "dead/quality_control",
+			"title": "Quality Control",
+			"description": "Find where the Fabricator's rejects end up",
+			"icon": "cobweb",
+			"parent": "dead/fabricator",
+			"hidden": true,
+			"criteria": {
+				"rejects": {
+					"trigger": "minecraft:player_generates_container_loot",
+					"conditions": {
+						"loot_tables": "bubbas_reworked_mobs:chests/fabricator_rejects"
+					}
+				}
+			}
+		},
+		{
+			"id": "dead/change_of_heart",
+			"title": "Change of Heart",
+			"description": "Claim a Fabricator Heart",
+			"icon": "echo_shard",
+			"parent": "dead/fabricator",
+			"frame": "goal",
+			"criteria": {
+				"heart": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "minecraft:echo_shard",
+								"predicates": {
+									"minecraft:custom_data": "{\"bubbas_reworked_mobs:fabricator_heart\":1b}"
+								}
+							}
+						]
+					}
+				}
+			},
+			"requires_mods": [
+				"bubbas_reworked_beacons"
+			]
+		},
+		{
+			"id": "dead/new_management",
+			"title": "Under New Management",
+			"description": "Power your own beacon with a Fabricator Heart",
+			"icon": "beacon",
+			"parent": "dead/change_of_heart",
+			"hidden": true,
+			"event": "beacon_payload_heart",
+			"requires_mods": [
+				"bubbas_reworked_beacons"
+			]
+		},
+		{
+			"id": "dead/wither_captain",
+			"title": "Chain of Command",
+			"description": "Defeat a Wither Captain in a Nether fortress",
+			"icon": "bubbas_reworked_mobs:captains_helm",
+			"parent": "dead/root",
+			"frame": "challenge",
+			"xp": 100,
+			"criteria": {
+				"captain": {
+					"trigger": "minecraft:player_killed_entity",
+					"conditions": {
+						"entity": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "bubbas_reworked_mobs:wither_captain"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "dead/nether_star_shards",
+			"title": "Piece by Piece",
+			"description": "Craft a Nether Star from four Nether Star Shards",
+			"icon": "bubbas_reworked_mobs:nether_star_shard",
+			"parent": "dead/wither_captain",
+			"frame": "goal",
+			"criteria": {
+				"crafted": {
+					"trigger": "minecraft:recipe_crafted",
+					"conditions": {
+						"recipes": "bubbas_reworked_mobs:nether_star_from_shards"
+					}
+				}
+			}
+		},
+		{
+			"id": "dead/blue_flame",
+			"title": "Blue Flame",
+			"description": "Walk through soul fire wearing Soulguard",
+			"icon": "bubbas_reworked_mobs:soul_blaze_rod",
+			"parent": "dead/wither_captain",
+			"frame": "goal",
+			"event": "soulguard_blocked"
+		},
+		{
+			"id": "dead/phase",
+			"title": "Walk Through Walls",
+			"description": "Phase through solid blocks using an Eye of the Soul",
+			"icon": "bubbas_reworked_mobs:eye_of_the_soul",
+			"parent": "dead/blue_flame",
+			"frame": "goal",
+			"event": "phasing_passed_block"
+		},
+		{
+			"id": "dead/soul_searching",
+			"title": "Soul Searching",
+			"description": "Fish a Soulguard, Soulflame or Soulfire Aspect book out of Soulfire Lava",
+			"icon": "enchanted_book",
+			"parent": "dead/blue_flame",
+			"frame": "goal",
+			"criteria": {
+				"soulguard": {
+					"trigger": "minecraft:fishing_rod_hooked",
+					"conditions": {
+						"item": {
+							"items": "minecraft:enchanted_book",
+							"predicates": {
+								"minecraft:stored_enchantments": [
+									{
+										"enchantments": "bubbas_reworked_mobs:soulguard"
+									}
+								]
+							}
+						}
+					}
+				},
+				"soulflame": {
+					"trigger": "minecraft:fishing_rod_hooked",
+					"conditions": {
+						"item": {
+							"items": "minecraft:enchanted_book",
+							"predicates": {
+								"minecraft:stored_enchantments": [
+									{
+										"enchantments": "bubbas_reworked_mobs:soulflame"
+									}
+								]
+							}
+						}
+					}
+				},
+				"soulfire_aspect": {
+					"trigger": "minecraft:fishing_rod_hooked",
+					"conditions": {
+						"item": {
+							"items": "minecraft:enchanted_book",
+							"predicates": {
+								"minecraft:stored_enchantments": [
+									{
+										"enchantments": "bubbas_reworked_mobs:soulfire_aspect"
+									}
+								]
+							}
+						}
+					}
+				}
+			},
+			"any": true,
+			"requires_mods": [
+				"bubbas_world_tweaks"
+			]
+		},
+		{
+			"id": "wild/root",
+			"title": "Wild Things",
+			"description": "Something is watching from the treeline",
+			"icon": "creeper_head",
+			"background": "minecraft:block/moss_block",
+			"criteria": {
+				"tick": {
+					"trigger": "minecraft:tick"
+				}
+			}
+		},
+		{
+			"id": "wild/peekaboo",
+			"title": "Peekaboo",
+			"description": "Catch a creeper ducking behind cover when you look at it",
+			"icon": "moss_block",
+			"parent": "wild/root",
+			"event": "creeper_hid"
+		},
+		{
+			"id": "wild/deep_breaths",
+			"title": "Deep Breaths",
+			"description": "Defuse a hissing creeper by crouching",
+			"icon": "leather_boots",
+			"parent": "wild/peekaboo",
+			"frame": "goal",
+			"event": "creeper_defused"
+		},
+		{
+			"id": "wild/red_light",
+			"title": "Red Light, Green Light",
+			"description": "Catch a creeper building its own cover pillar",
+			"icon": "dirt",
+			"parent": "wild/peekaboo",
+			"hidden": true,
+			"event": "creeper_froze"
+		},
+		{
+			"id": "wild/ankle_biter",
+			"title": "Ankle Biter",
+			"description": "Get dragged toward deep water by a drowned",
+			"icon": "seagrass",
+			"parent": "wild/root",
+			"criteria": {
+				"dragged": {
+					"trigger": "minecraft:started_riding",
+					"conditions": {
+						"player": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:vehicle": {
+									"minecraft:entity_type": "minecraft:drowned"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "wild/break_grip",
+			"title": "Not Today, Davy Jones",
+			"description": "Break free from a drowned's grip",
+			"icon": "iron_axe",
+			"parent": "wild/ankle_biter",
+			"event": "grip_broken"
+		},
+		{
+			"id": "wild/undertow",
+			"title": "Undertow",
+			"description": "Break free while three drowned are holding on",
+			"icon": "trident",
+			"parent": "wild/break_grip",
+			"frame": "challenge",
+			"xp": 100,
+			"event": "grip_broken_three"
+		},
+		{
+			"id": "wild/bogged_ambush",
+			"title": "Reeds Have Eyes",
+			"description": "Spring the ambush of a bogged lurking in hiding",
+			"icon": "sugar_cane",
+			"parent": "wild/root",
+			"event": "bogged_ambush"
+		},
+		{
+			"id": "wild/drop_in",
+			"title": "Drop In Anytime",
+			"description": "Get snatched by a spider dropping from a cave nest",
+			"icon": "string",
+			"parent": "wild/root",
+			"criteria": {
+				"snatched": {
+					"trigger": "minecraft:started_riding",
+					"conditions": {
+						"player": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:vehicle": {
+									"minecraft:entity_type": "bubbas_reworked_mobs:nest_spider"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "wild/cocoon",
+			"title": "That's a Wrap",
+			"description": "Cut yourself—or someone else—out of a silk cocoon",
+			"icon": "shears",
+			"parent": "wild/drop_in",
+			"event": "cocoon_cut"
+		},
+		{
+			"id": "wild/giant_spider",
+			"title": "Itsy Bitsy",
+			"description": "Defeat a giant spider",
+			"icon": "spider_eye",
+			"parent": "wild/root",
+			"frame": "goal",
+			"criteria": {
+				"giant_spider": {
+					"trigger": "minecraft:player_killed_entity",
+					"conditions": {
+						"entity": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "bubbas_reworked_mobs:giant_spider"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "wild/cairn",
+			"title": "Purple Patch",
+			"description": "Find a finished enderman cairn",
+			"icon": "purpur_pillar",
+			"parent": "wild/root",
+			"event": "cairn_found"
+		},
+		{
+			"id": "wild/cairn_trade",
+			"title": "No Refunds",
+			"description": "Trade an item at a cairn's trade pad",
+			"icon": "ender_pearl",
+			"parent": "wild/cairn",
+			"event": "cairn_trade"
+		},
+		{
+			"id": "wild/dirt_cheap",
+			"title": "Dirt Cheap",
+			"description": "Receive dirt back from a cairn trade",
+			"icon": "dirt",
+			"parent": "wild/cairn_trade",
+			"hidden": true,
+			"event": "cairn_trade_dirt"
+		},
+		{
+			"id": "wild/trader_post",
+			"title": "Open for Business",
+			"description": "Trade with a wandering trader at a trader post",
+			"icon": "emerald",
+			"parent": "wild/root",
+			"criteria": {
+				"traded": {
+					"trigger": "minecraft:villager_trade",
+					"conditions": {
+						"player": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:location": {
+									"structures": "bubbas_reworked_mobs:trader_post"
+								}
+							}
+						},
+						"villager": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "minecraft:wandering_trader"
+							}
+						}
+					}
+				}
+			}
+		}
+	]
+}

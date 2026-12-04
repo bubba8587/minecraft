@@ -330,6 +330,9 @@ public final class BoggedLurk {
 	}
 
 	private static void ambush(Bogged bogged, Mind mind, LivingEntity target, long now, String why) {
+		if (mind.phases.is(State.LURK) && target instanceof net.minecraft.server.level.ServerPlayer player) {
+			io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "bogged_ambush");
+		}
 		posture(bogged, Pose.STANDING);
 		mind.lastTarget = now;
 		mind.phases.go(State.HUNT, why);

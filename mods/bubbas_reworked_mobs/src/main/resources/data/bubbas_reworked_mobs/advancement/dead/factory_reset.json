@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/fabricator",
+  "criteria": {
+    "fabricator_stopped": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "fabricator_stopped"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:spawner"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.factory_reset.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.factory_reset.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "fabricator_stopped"
+    ]
+  ]
+}

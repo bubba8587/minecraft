@@ -107,6 +107,10 @@ public final class EndermanTuning {
 	public static final int GLOW_CHECK_TICKS = 40;
 	/** Cairns within this distance of a player glow (the end rod sparkle is sent long-distance). */
 	public static final int GLOW_RANGE = 96;
+	/** Purple Patch goes to players within this many blocks of a complete cairn's origin. */
+	public static final double CAIRN_FOUND_RADIUS = 24.0;
+	/** No Refunds and Dirt Cheap go to players within this many blocks of the trade pad (it trades only with nobody within TRADE_QUIET_RANGE). */
+	public static final double TRADE_WITNESS_RADIUS = 64.0;
 
 	// --- spawning (D2) -------------------------------------------------------------------------
 	/** Ticks between spawn checks. */

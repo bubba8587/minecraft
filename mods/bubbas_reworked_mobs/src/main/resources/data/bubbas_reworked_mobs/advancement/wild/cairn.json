@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/root",
+  "criteria": {
+    "cairn_found": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "cairn_found"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:purpur_pillar"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.cairn.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.cairn.description"
+    }
+  },
+  "requirements": [
+    [
+      "cairn_found"
+    ]
+  ]
+}

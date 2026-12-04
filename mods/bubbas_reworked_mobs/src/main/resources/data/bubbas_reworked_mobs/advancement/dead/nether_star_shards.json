@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/wither_captain",
+  "criteria": {
+    "crafted": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "bubbas_reworked_mobs:nether_star_from_shards"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_reworked_mobs:nether_star_shard"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.nether_star_shards.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.nether_star_shards.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "crafted"
+    ]
+  ]
+}

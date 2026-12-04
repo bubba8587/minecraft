@@ -180,6 +180,9 @@ public class SilkCocoon extends Entity implements Gripper {
 			weapon = attacker.getMainHandItem();
 		}
 		cut(level, cutPoints(weapon));
+		if (isRemoved() && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+			io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "cocoon_cut");
+		}
 		return true;
 	}
 
@@ -216,6 +219,9 @@ public class SilkCocoon extends Entity implements Gripper {
 		if (level() instanceof ServerLevel level) {
 			held.hurtAndBreak(1, player, hand);
 			cut(level, SpiderTuning.COCOON_SHEAR_USE);
+			if (isRemoved() && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(serverPlayer, "cocoon_cut");
+			}
 		}
 		return InteractionResult.SUCCESS;
 	}

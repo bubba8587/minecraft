@@ -53,6 +53,9 @@ public class PhasingEffect extends MobEffect {
 		if (Phasing.climbing(entity)) {
 			float last = LAST_SOUND_AT.getOrDefault(entity, entity.moveDist);
 			if (entity.moveDist - last >= SoulfireTuning.PHASING_SOUND_STRIDE) {
+				if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
+					io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "phasing_passed_block");
+				}
 				level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS,
 						0.35F, 0.8F + random.nextFloat() * 0.4F);
 				last = entity.moveDist;

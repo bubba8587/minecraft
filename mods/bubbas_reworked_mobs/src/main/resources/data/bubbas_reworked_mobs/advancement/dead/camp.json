@@ -1,0 +1,35 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/root",
+  "criteria": {
+    "camp": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "bubbas_reworked_mobs:monster_camp"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:skeleton_skull"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.camp.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.camp.description"
+    }
+  },
+  "requirements": [
+    [
+      "camp"
+    ]
+  ]
+}

@@ -62,37 +62,39 @@
 | **Under New Management** | Power your own beacon with a Fabricator Heart *(Needs Reworked Beacons)* | task, hidden | — | `beacon` | Change of Heart |
 | **Chain of Command** | Defeat a Wither Captain in a Nether fortress | challenge | 100 | `captains_helm` | Restless Dead |
 | **Piece by Piece** | Craft a Nether Star from four Nether Star Shards | goal | — | `nether_star_shard` | Chain of Command |
-| **Blue Flame** | Swim in Soulfire Lava wearing Soulguard | goal | — | `soul_blaze_rod` | Chain of Command |
+| **Blue Flame** | Walk through soul fire wearing Soulguard | goal | — | `soul_blaze_rod` | Chain of Command |
 | **Walk Through Walls** | Phase through solid blocks using an Eye of the Soul | goal | — | `eye_of_the_soul` | Blue Flame |
 | **Soul Searching** | Fish a Soulguard, Soulflame or Soulfire Aspect book out of Soulfire Lava *(Needs World Tweaks)* | goal | — | `enchanted_book` | Blue Flame |
 
 <details><summary>Triggers (Restless Dead — 26 total: 15 V, 11 C; 3 cross-mod)</summary>
 
+Source: `mods/bubbas_reworked_mobs/advancements.json` (`python3 tools/advancements.py bubbas_reworked_mobs`); C is the `bubbas_reworked_mobs:event` trigger.
+
 - `dead/root`: **V** `tick` (on join)
 - `dead/crypt_yard`: **V** `location` in structure `bubbas_reworked_mobs:crypt_yard`
-- `dead/pickpocket`: **C** `rob_sleeper`
-- `dead/clean_sweep`: **C** `rob_sleeper_all` (last of weapon + 4 armor pieces removed while asleep)
-- `dead/bodysnatcher`: **V** `inventory_changed` item tag `#bubbas_reworked_mobs:sleepers`
+- `dead/pickpocket`: **C** `rob_sleeper` (a theft that leaves no wake pending; resting sleepers don't count)
+- `dead/clean_sweep`: **C** `rob_sleeper_all` (the sleeper remembers which slots were robbed without waking it; awarded when the weapon and all four armor slots have been; resting sleepers don't count)
+- `dead/bodysnatcher`: **V** `inventory_changed`, any of the five sleeper items (no `sleepers` item tag exists)
 - `dead/rude_awakening`: **V** `player_killed_entity` `#bubbas_reworked_mobs:woken_undead`
-- `dead/purged`: **C** `smite_purge`
+- `dead/purged`: **V** (was C) `player_killed_entity` `#bubbas_reworked_mobs:woken_undead` with `killing_blow` damage type `bubbas_reworked_mobs:purged` (Smite's outright kill)
 - `dead/old_money`: **V** `player_generates_container_loot` `bubbas_reworked_mobs:chests/crypt_noble`
 - `dead/camp`: **V** `location` in structure `bubbas_reworked_mobs:monster_camp`
 - `dead/camp_leader`: **V** `player_killed_entity` with tag `bubbas_reworked_mobs.camp.leader`
-- `dead/clear_camp`: **C** `camp_cleared` (last banner broken; award players in camp)
-- `dead/quiet_camp`: **C** `camp_quieted` (campfire lit in armed camp)
+- `dead/clear_camp`: **C** `camp_cleared` (a camp's banners stop standing; players within 8 blocks of the camp's box)
+- `dead/quiet_camp`: **C** `camp_quieted` (a lit campfire first seen in an armed camp; players within 8 blocks of its box)
 - `dead/boss_piglin`: **V** `player_killed_entity` `bubbas_reworked_mobs:boss_piglin`
-- `dead/zombified_boss`: **C** `boss_piglin_zombified` (player within 32 blocks when conversion fires)
-- `dead/fabricator`: **C** `fabricator_found` (switches to **V** `location` once Fabricators become real structures)
-- `dead/teleporter`: **C** `fabricator_teleport`
-- `dead/factory_reset`: **C** `fabricator_stopped`
-- `dead/hostile_takeover`: **V** `player_generates_container_loot` `chests/fabricator_office` or `chests/fabricator_office_with_gems`
+- `dead/zombified_boss`: **C** `boss_piglin_zombified` (players within 32 blocks when the conversion fires)
+- `dead/fabricator`: **V** (was C) `location` in structure `bubbas_reworked_mobs:ancient_fabricator`
+- `dead/teleporter`: **C** `fabricator_teleport` (a player the pad sends up)
+- `dead/factory_reset`: **C** `fabricator_stopped` (players within 16 blocks of the hidden spawner when it's found broken)
+- `dead/hostile_takeover`: **C** (was V) `fabricator_office_looted`: a player unpacks `chests/fabricator_office` or `chests/fabricator_office_with_gems` (seen through Fabric's loot drops event). The with-gems table only loads with Infused Gems, so a vanilla criterion naming it would stop the advancement loading without it.
 - `dead/quality_control`: **V** `player_generates_container_loot` `bubbas_reworked_mobs:chests/fabricator_rejects`
-- `dead/change_of_heart` *(Needs Reworked Beacons)*: **V** `inventory_changed` `echo_shard` carrying the Fabricator Heart custom data
-- `dead/new_management` *(Needs Reworked Beacons)*: **C** `beacon_payload_heart`
+- `dead/change_of_heart` *(Needs Reworked Beacons)*: **V** `inventory_changed` `echo_shard` with `minecraft:custom_data` `{"bubbas_reworked_mobs:fabricator_heart":1b}`
+- `dead/new_management` *(Needs Reworked Beacons)*: **C** `beacon_payload_heart` (players in range of a heart beacon's pulse, unless it's one of a Fabricator's own two beacons)
 - `dead/wither_captain`: **V** `player_killed_entity` `bubbas_reworked_mobs:wither_captain`
 - `dead/nether_star_shards`: **V** `recipe_crafted` `bubbas_reworked_mobs:nether_star_from_shards`
-- `dead/blue_flame`: **C** `soulguard_blocked` (player hit by Soulfire while Soulguard is active)
-- `dead/phase`: **C** `phasing_passed_block` (player passes through a solid block with Phasing active)
+- `dead/blue_flame`: **C** `soulguard_blocked` (a player with Soulguard touches soul fire or a lit soul campfire). Was "Swim in Soulfire Lava": that lava is World Tweaks', which checks Soulguard itself and never reaches this mod, so the advancement uses the soul fire every world has.
+- `dead/phase`: **C** `phasing_passed_block` (a Phasing player moves a footstep's stride inside a block it passes through)
 - `dead/soul_searching` *(Needs World Tweaks)*: **V** `fishing_rod_hooked`, three criteria (any one), each an `enchanted_book` with that enchantment in `stored_enchantments`. Soul books only come out of Soulfire Lava by fishing, and Nether chests aren't fishing.
 
 </details>
@@ -108,7 +110,7 @@
 | **Ankle Biter** | Get dragged toward deep water by a drowned | task | — | `seagrass` | Wild Things |
 | **Not Today, Davy Jones** | Break free from a drowned's grip | task | — | `iron_axe` | Ankle Biter |
 | **Undertow** | Break free while three drowned are holding on | challenge | 100 | `trident` | Not Today, Davy Jones |
-| **Reeds Have Eyes** | Survive an ambush from a lurking bogged | task | — | `sugar_cane` | Wild Things |
+| **Reeds Have Eyes** | Spring the ambush of a bogged lurking in hiding | task | — | `sugar_cane` | Wild Things |
 | **Drop In Anytime** | Get snatched by a spider dropping from a cave nest | task | — | `string` | Wild Things |
 | **That's a Wrap** | Cut yourself—or someone else—out of a silk cocoon | task | — | `shears` | Drop In Anytime |
 | **Itsy Bitsy** | Defeat a giant spider | goal | — | `spider_eye` | Wild Things |
@@ -120,20 +122,20 @@
 <details><summary>Triggers (Wild Things — 15 total: 6 V, 9 C)</summary>
 
 - `wild/root`: **V** `tick`
-- `wild/peekaboo`: **C** `creeper_hid`
-- `wild/deep_breaths`: **C** `creeper_defused`
-- `wild/red_light`: **C** `creeper_froze`
+- `wild/peekaboo`: **C** `creeper_hid` (the player's look lands on a watching creeper at its peek spot, which slides to its hidden side)
+- `wild/deep_breaths`: **C** `creeper_defused` (the hiss calms because whoever lit it sneaks)
+- `wild/red_light`: **C** `creeper_froze` (a pillar-building creeper is caught looked at)
 - `wild/ankle_biter`: **V** `started_riding` vehicle `minecraft:drowned`
 - `wild/break_grip`: **C** `grip_broken`
-- `wild/undertow`: **C** `grip_broken_three` (3 holders when grip breaks)
-- `wild/bogged_ambush`: **C** `bogged_ambush` (lurking bogged transitions to HUNT on this player)
+- `wild/undertow`: **C** `grip_broken_three` (the dragger and both helpers holding when the grip breaks)
+- `wild/bogged_ambush`: **C** `bogged_ambush` (a bogged in LURK ambushes this player; awarded at the ambush, so the description says "spring", not "survive")
 - `wild/drop_in`: **V** `started_riding` vehicle `bubbas_reworked_mobs:nest_spider`
-- `wild/cocoon`: **C** `cocoon_cut` (player cuts a `silk_cocoon` free)
+- `wild/cocoon`: **C** `cocoon_cut` (the player whose hit or shears frees a `silk_cocoon`)
 - `wild/giant_spider`: **V** `player_killed_entity` `bubbas_reworked_mobs:giant_spider`
-- `wild/cairn`: **C** `cairn_found`
-- `wild/cairn_trade`: **C** `cairn_trade`
-- `wild/dirt_cheap`: **C** `cairn_trade_dirt`
-- `wild/trader_post`: **V** `villager_trade` with player `location` inside `bubbas_reworked_mobs:trader_post`
+- `wild/cairn`: **C** `cairn_found` (players within 24 blocks of a cairn found complete by the glow check)
+- `wild/cairn_trade`: **C** `cairn_trade` (the item is taken; players within 64 blocks, since the pad trades only with nobody within 16)
+- `wild/dirt_cheap`: **C** `cairn_trade_dirt` (the answer is dirt; same players)
+- `wild/trader_post`: **V** `villager_trade` with a `wandering_trader`, player `location` inside `bubbas_reworked_mobs:trader_post`
 
 </details>
 

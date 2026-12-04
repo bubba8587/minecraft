@@ -67,6 +67,8 @@ public final class CampTuning {
 	public static final double TRIGGER_RANGE = 48.0;
 	/** ...and a cleared camp may reset only while nobody is within this many blocks. */
 	public static final double AWAY_RANGE = 96.0;
+	/** Strike the Colors and Peacekeeping go to players within this many blocks of the camp's box. */
+	public static final double ADVANCEMENT_MARGIN = 8.0;
 	/** Chance a day that a camp with its roster dead and a banner standing resets (about 1 in 3, owner). */
 	public static final float RESET_CHANCE = 1.0F / 3.0F;
 	/** Chase distance from home before a camp mob walks back. */

@@ -1,0 +1,37 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/pickpocket",
+  "criteria": {
+    "sleeper": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "bubbas_reworked_mobs:skeleton_sleeper",
+              "bubbas_reworked_mobs:zombie_sleeper",
+              "bubbas_reworked_mobs:husk_sleeper",
+              "bubbas_reworked_mobs:stray_sleeper",
+              "bubbas_reworked_mobs:drowned_sleeper"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_pickaxe"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.bodysnatcher.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.bodysnatcher.description"
+    }
+  },
+  "requirements": [
+    [
+      "sleeper"
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:creeper_head"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.root.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.root.description"
+    },
+    "background": "minecraft:block/moss_block",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ]
+}

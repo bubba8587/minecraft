@@ -1,0 +1,77 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "bubbas_world_tweaks"
+      ]
+    }
+  ],
+  "parent": "bubbas_reworked_mobs:dead/blue_flame",
+  "criteria": {
+    "soulguard": {
+      "trigger": "minecraft:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "items": "minecraft:enchanted_book",
+          "predicates": {
+            "minecraft:stored_enchantments": [
+              {
+                "enchantments": "bubbas_reworked_mobs:soulguard"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "soulflame": {
+      "trigger": "minecraft:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "items": "minecraft:enchanted_book",
+          "predicates": {
+            "minecraft:stored_enchantments": [
+              {
+                "enchantments": "bubbas_reworked_mobs:soulflame"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "soulfire_aspect": {
+      "trigger": "minecraft:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "items": "minecraft:enchanted_book",
+          "predicates": {
+            "minecraft:stored_enchantments": [
+              {
+                "enchantments": "bubbas_reworked_mobs:soulfire_aspect"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.soul_searching.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.soul_searching.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "soulfire_aspect",
+      "soulflame",
+      "soulguard"
+    ]
+  ]
+}

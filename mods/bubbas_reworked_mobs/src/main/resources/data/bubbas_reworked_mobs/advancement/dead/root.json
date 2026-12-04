@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_reworked_mobs:skeleton_sleeper"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.root.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.root.description"
+    },
+    "background": "minecraft:block/soul_soil",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ]
+}

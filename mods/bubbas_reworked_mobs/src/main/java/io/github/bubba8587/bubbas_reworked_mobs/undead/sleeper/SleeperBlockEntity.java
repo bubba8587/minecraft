@@ -54,6 +54,8 @@ public class SleeperBlockEntity extends BlockEntity implements GameEventListener
 	private @Nullable UUID waker;
 	/** Multiplies every noise (and the robbing wake chance). 0 = never wakes from noise (warded, decor); large = always (traps, tests). */
 	private float sensitivity = 1.0F;
+	/** Slots robbed without waking it, as bits by {@link #SLOTS} index: Clean Sweep. */
+	private int robbedQuietly;
 
 	public SleeperBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.SLEEPER, pos, state);
@@ -89,6 +91,19 @@ public class SleeperBlockEntity extends BlockEntity implements GameEventListener
 		}
 		setChanged();
 		return taken;
+	}
+
+	/** Marks a slot robbed without waking it; true when the weapon and all four armor pieces now have been. */
+	public boolean robbedQuietly(EquipmentSlot slot) {
+		robbedQuietly |= 1 << SLOTS.indexOf(slot);
+		setChanged();
+		int sweep = 0;
+		for (EquipmentSlot s : SLOTS) {
+			if (s != EquipmentSlot.OFFHAND) {
+				sweep |= 1 << SLOTS.indexOf(s);
+			}
+		}
+		return (robbedQuietly & sweep) == sweep;
 	}
 
 	private void gearChanged() {
@@ -215,6 +230,9 @@ public class SleeperBlockEntity extends BlockEntity implements GameEventListener
 		if (sensitivity != 1.0F) {
 			output.putFloat("sensitivity", sensitivity);
 		}
+		if (robbedQuietly != 0) {
+			output.putInt("robbed_quietly", robbedQuietly);
+		}
 	}
 
 	@Override
@@ -228,6 +246,7 @@ public class SleeperBlockEntity extends BlockEntity implements GameEventListener
 		wakeSource = input.read("wake_source", Vec3.CODEC).orElse(null);
 		waker = input.read("waker", UUIDUtil.CODEC).orElse(null);
 		sensitivity = input.getFloatOr("sensitivity", 1.0F);
+		robbedQuietly = input.getIntOr("robbed_quietly", 0);
 	}
 
 	@Override

@@ -149,6 +149,8 @@ public final class CairnTrades {
 
 	private static void take(ServerLevel level, long key, BlockPos spot, Map<Long, Long> trades) {
 		LootDisplays.takeForMob(level, spot);
+		io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardNear(level, net.minecraft.world.phys.Vec3.atCenterOf(spot),
+				EndermanTuning.TRADE_WITNESS_RADIUS, "cairn_trade");
 		vanishEffects(level, spot);
 		trades.put(key, level.getGameTime() + EndermanTuning.TRADE_RETURN_MIN_TICKS
 				+ level.getRandom().nextInt(EndermanTuning.TRADE_RETURN_SPREAD_TICKS + 1));
@@ -265,6 +267,10 @@ public final class CairnTrades {
 			level.sendParticles(ParticleTypes.PORTAL, courier.getX(), courier.getY() + 1.5, courier.getZ(), 40, 0.4, 1.0, 0.4, 0.3);
 			level.playSound(null, courier.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.0F, 1.0F);
 			answer = courier.getMainHandItem();
+		}
+		if (answer.is(net.minecraft.world.item.Items.DIRT)) {
+			io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardNear(level, net.minecraft.world.phys.Vec3.atCenterOf(spot),
+					EndermanTuning.TRADE_WITNESS_RADIUS, "cairn_trade_dirt");
 		}
 		if (at != null) {
 			HandPlacing.lay(level, courier, at, answer);

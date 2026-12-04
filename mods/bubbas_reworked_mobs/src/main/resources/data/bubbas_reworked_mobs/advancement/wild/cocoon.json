@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/drop_in",
+  "criteria": {
+    "cocoon_cut": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "cocoon_cut"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:shears"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.cocoon.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.cocoon.description"
+    }
+  },
+  "requirements": [
+    [
+      "cocoon_cut"
+    ]
+  ]
+}
