@@ -57,6 +57,12 @@ public final class MiningTuning {
 	public static final int QUARTZ_ARMOR_CHESTPLATE = 6;
 	public static final int QUARTZ_ARMOR_HELMET = 2;
 	public static final int QUARTZ_ARMOR_ENCHANTABILITY = 9;
+	/** World Tweaks' lava and Soulfire Lava fishing treasure, which gets a piece of quartz gear. */
+	public static final java.util.Set<Identifier> LAVA_FISHING_TREASURE = java.util.Set.of(
+			Identifier.fromNamespaceAndPath("bubbas_world_tweaks", "gameplay/fishing/lava/treasure"),
+			Identifier.fromNamespaceAndPath("bubbas_world_tweaks", "gameplay/fishing/soulfire_lava/treasure"));
+	/** Weight of the quartz gear entry in each lava treasure table (each vanilla item there is 1). */
+	public static final int LAVA_FISHING_QUARTZ_GEAR_WEIGHT = 2;
 
 	/** Efficiency multiplies the tool's speed instead of vanilla's flat bonus. */
 	public static final float[] EFFICIENCY_MULTIPLIER = {1.0F, 1.6F, 2.3F, 3.2F, 4.3F, 5.75F};

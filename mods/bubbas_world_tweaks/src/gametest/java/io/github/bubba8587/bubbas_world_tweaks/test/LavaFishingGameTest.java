@@ -11,6 +11,7 @@ import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.IgniteConsumeEffect;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFish;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFishing;
+import io.github.bubba8587.bubbas_world_tweaks.fishing.PhasingConsumeEffect;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireHook;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -34,8 +35,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.BrewingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -130,10 +136,16 @@ public class LavaFishingGameTest {
 		helper.assertTrue(statuses.stream().noneMatch(s -> s.is(MobEffects.POISON)), item + " should not poison");
 		helper.assertTrue(statuses.stream().anyMatch(s -> s.is(MobEffects.HUNGER)) && statuses.stream().anyMatch(s -> s.is(MobEffects.NAUSEA)),
 				item + " should keep the pufferfish's Hunger and Nausea");
+		helper.assertTrue(effects.stream().anyMatch(e -> e instanceof PhasingConsumeEffect) == soul,
+				soul ? "a Ghost Puffer should start Phasing" : "a Blaze Puffer shouldn't start Phasing");
 		ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+		Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+		eater.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		eater.getFoodData().setFoodLevel(10);
 		new ItemStack(item).finishUsingItem(helper.getLevel(), eater);
 		helper.assertTrue(eater.getRemainingFireTicks() > 0, item + " didn't set its eater on fire");
+		boolean phasing = eater.getActiveEffects().stream().anyMatch(e -> e.getEffect().is(Identifier.parse("bubbas_reworked_mobs:phasing")));
+		helper.assertTrue(phasing == (soul && SoulfireHook.mobsLoaded()), item + (phasing ? " started" : " didn't start") + " Phasing");
 		helper.getLevel().getServer().getPlayerList().remove(eater);
 	}
 
@@ -142,6 +154,69 @@ public class LavaFishingGameTest {
 		Set<Item> all = new HashSet<>(items);
 		BuiltInRegistries.ITEM.getOptional(Identifier.parse(modded)).ifPresent(all::add);
 		return all;
+	}
+
+	/** With Reworked Mining (-PwithMining): both lava treasures give enchanted quartz gear; with Extra Recipes (-PwithRecipes), both junks give quartz shards. */
+	@GameTest
+	public void moddedLavaFishingLoot(GameTestHelper helper) {
+		LootParams params = new LootParams.Builder(helper.getLevel())
+				.withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
+				.withParameter(LootContextParams.TOOL, new ItemStack(Items.FISHING_ROD))
+				.create(LootContextParamSets.FISHING);
+		var tables = helper.getLevel().getServer().reloadableRegistries();
+		var quartz = BuiltInRegistries.ITEM.getOptional(Identifier.parse("bubbas_reworked_mining:quartz_sword"));
+		var shard = BuiltInRegistries.ITEM.getOptional(Identifier.parse("bubbas_extra_recipes:quartz_shard"));
+		for (var pair : List.of(List.of(LavaFishing.LAVA_TREASURE, LavaFishing.LAVA_JUNK), List.of(LavaFishing.SOULFIRE_LAVA_TREASURE, LavaFishing.SOULFIRE_LAVA_JUNK))) {
+			boolean gear = false, shards = false;
+			for (int i = 0; i < 400; i++) {
+				for (ItemStack st : tables.getLootTable(pair.get(0)).getRandomItems(params)) {
+					gear |= BuiltInRegistries.ITEM.getKey(st.getItem()).toString().startsWith("bubbas_reworked_mining:quartz_") && st.isEnchanted();
+				}
+				for (ItemStack st : tables.getLootTable(pair.get(1)).getRandomItems(params)) {
+					shards |= shard.isPresent() && st.is(shard.get());
+				}
+			}
+			helper.assertTrue(gear == quartz.isPresent(), pair.get(0).identifier() + ": enchanted quartz gear " + gear);
+			helper.assertTrue(shards == shard.isPresent(), pair.get(1).identifier() + ": quartz shards " + shards);
+		}
+		helper.succeed();
+	}
+
+	/** A Blaze Puffer brews an awkward potion into Fire Resistance, as magma cream does. */
+	@GameTest
+	public void blazePufferBrewsFireResistance(GameTestHelper helper) {
+		ItemStack awkward = PotionContents.createItemStack(Items.POTION, Potions.AWKWARD);
+		BrewingInput input = new BrewingInput(awkward, new ItemStack(LavaFish.BLAZE_PUFFER));
+		var recipe = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.BREWING, input, helper.getLevel());
+		helper.assertTrue(recipe.isPresent(), "no brewing recipe takes a Blaze Puffer");
+		ItemStack out = recipe.get().value().assemble(input);
+		helper.assertTrue(out.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.FIRE_RESISTANCE),
+				"a Blaze Puffer should brew Fire Resistance, got " + out);
+		helper.succeed();
+	}
+
+	/** Lava treasure has a Flame bow and an enchanted rod; Soulfire Lava treasure an enchanted rod. */
+	@GameTest
+	public void lavaTreasureHasEnchantedGear(GameTestHelper helper) {
+		LootParams params = new LootParams.Builder(helper.getLevel())
+				.withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
+				.withParameter(LootContextParams.TOOL, new ItemStack(Items.FISHING_ROD))
+				.create(LootContextParamSets.FISHING);
+		var tables = helper.getLevel().getServer().reloadableRegistries();
+		var flame = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FLAME);
+		boolean flameBow = false, lavaRod = false, soulRod = false;
+		for (int i = 0; i < 400; i++) {
+			for (ItemStack st : tables.getLootTable(LavaFishing.LAVA_TREASURE).getRandomItems(params)) {
+				flameBow |= st.is(Items.BOW) && EnchantmentHelper.getItemEnchantmentLevel(flame, st) == 1;
+				lavaRod |= st.is(Items.FISHING_ROD) && st.isEnchanted();
+			}
+			for (ItemStack st : tables.getLootTable(LavaFishing.SOULFIRE_LAVA_TREASURE).getRandomItems(params)) {
+				soulRod |= st.is(Items.FISHING_ROD) && st.isEnchanted();
+				helper.assertTrue(!st.is(Items.BOW), "the Flame bow is fire treasure, not soul");
+			}
+		}
+		helper.assertTrue(flameBow && lavaRod && soulRod, "flame bow " + flameBow + ", lava rod " + lavaRod + ", soul rod " + soulRod);
+		helper.succeed();
 	}
 
 	/** Soul Salmon drops experience when eaten. */
@@ -287,6 +362,9 @@ public class LavaFishingGameTest {
 						"the hook isn't floating in the surface block (a bite dips it): y " + hook.getY() + ", surface block " + surfaceBlock);
 				helper.assertTrue(hook.isOpenWaterFishing(), "a 7x7, 2-deep pool should count as open lava");
 				hook.retrieve(rod);
+				int orbs = helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, player.getBoundingBox().inflate(2.0)).size();
+				int expected = lava == SoulfireLava.BLOCK ? WorldTweaksTuning.SOULFIRE_LAVA_CATCH_XP_MULTIPLIER : 1;
+				helper.assertTrue(orbs == expected, "a catch here should give " + expected + " experience orbs, gave " + orbs);
 				AABB around = AABB.ofSize(hook.position(), 3.0, 3.0, 3.0);
 				caught.addAll(helper.getLevel().getEntitiesOfClass(ItemEntity.class, around));
 				helper.assertTrue(!caught.isEmpty(), "nothing was caught");

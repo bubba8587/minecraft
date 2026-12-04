@@ -11,6 +11,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -21,6 +22,7 @@ import org.jspecify.annotations.Nullable;
 /** Soft runtime bridge to Bubba's Reworked Mobs Soulfire, Soulguard, and Soulfire Blaze (no compile dependency). */
 public final class SoulfireHook {
 	private static final boolean MOBS_LOADED = FabricLoader.getInstance().isModLoaded("bubbas_reworked_mobs");
+	private static final Identifier PHASING_ID = Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "phasing");
 	private static final Identifier SOULFIRE_BLAZE_ID = Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "soulfire_blaze");
 	private static @Nullable Method igniteForTicks;
 	private static @Nullable Method hasSoulguard;
@@ -61,6 +63,12 @@ public final class SoulfireHook {
 		if (!entity.fireImmune()) {
 			entity.igniteForTicks(ticks);
 		}
+	}
+
+	/** Starts Reworked Mobs' Phasing for the given ticks, as the Eye of the Soul does; false without Reworked Mobs. */
+	public static boolean startPhasing(LivingEntity entity, int ticks) {
+		return BuiltInRegistries.MOB_EFFECT.get(PHASING_ID)
+				.map(effect -> entity.addEffect(new MobEffectInstance(effect, ticks, 0, false, false, true))).orElse(false);
 	}
 
 	/** Whether this entity has Soulguard (the enchantment, from Reworked Mobs). */

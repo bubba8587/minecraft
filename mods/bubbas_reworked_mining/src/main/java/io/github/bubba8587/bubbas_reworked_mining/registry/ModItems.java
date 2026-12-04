@@ -49,6 +49,9 @@ public final class ModItems {
 	public static final Item QUARTZ_CHESTPLATE = register("quartz_chestplate", new Item.Properties().humanoidArmor(QUARTZ_ARMOR, ArmorType.CHESTPLATE));
 	public static final Item QUARTZ_LEGGINGS = register("quartz_leggings", new Item.Properties().humanoidArmor(QUARTZ_ARMOR, ArmorType.LEGGINGS));
 	public static final Item QUARTZ_BOOTS = register("quartz_boots", new Item.Properties().humanoidArmor(QUARTZ_ARMOR, ArmorType.BOOTS));
+	/** Every quartz tool and armour piece. */
+	public static final java.util.List<Item> QUARTZ_GEAR = java.util.List.of(QUARTZ_SWORD, QUARTZ_SHOVEL, QUARTZ_PICKAXE, QUARTZ_AXE, QUARTZ_HOE,
+			QUARTZ_HELMET, QUARTZ_CHESTPLATE, QUARTZ_LEGGINGS, QUARTZ_BOOTS);
 
 	private ModItems() {
 	}

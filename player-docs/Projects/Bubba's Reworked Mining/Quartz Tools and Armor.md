@@ -40,6 +40,7 @@
   - crimson and warped stems and hyphae (stripped too);
   - bone blocks.
 - Obsidian and ancient debris get no bonus.
+- With [[Bubba's World Tweaks]], enchanted quartz gear is also treasure when [[Lava Fishing|fishing in lava]].
 
 ## Textures
 

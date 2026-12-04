@@ -45,11 +45,11 @@ public final class LavaFish {
 
 	/** A pufferfish's Hunger and Nausea, with burning (Soulfire for soul) in place of its Poison. */
 	private static Consumable puffer(boolean soul) {
-		return Consumables.defaultFood()
+		Consumable.Builder food = Consumables.defaultFood()
 				.onConsume(new ApplyStatusEffectsConsumeEffect(List.of(
 						new MobEffectInstance(MobEffects.HUNGER, 300, 2), new MobEffectInstance(MobEffects.NAUSEA, 300, 0))))
-				.onConsume(new IgniteConsumeEffect(WorldTweaksTuning.PUFFER_BURN_SECONDS, soul))
-				.build();
+				.onConsume(new IgniteConsumeEffect(WorldTweaksTuning.PUFFER_BURN_SECONDS, soul));
+		return (soul ? food.onConsume(new PhasingConsumeEffect(WorldTweaksTuning.GHOST_PUFFER_PHASING_TICKS)) : food).build();
 	}
 
 	private static Item fish(String name, UnaryOperator<Item.Properties> props) {
@@ -60,6 +60,7 @@ public final class LavaFish {
 	public static void initialize() {
 		Registry.register(BuiltInRegistries.CONSUME_EFFECT_TYPE, BubbasWorldTweaks.id("ignite"), IgniteConsumeEffect.TYPE);
 		Registry.register(BuiltInRegistries.CONSUME_EFFECT_TYPE, BubbasWorldTweaks.id("experience"), ExperienceConsumeEffect.TYPE);
+		Registry.register(BuiltInRegistries.CONSUME_EFFECT_TYPE, BubbasWorldTweaks.id("phasing"), PhasingConsumeEffect.TYPE);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(entries -> {
 			Item after = Items.PUFFERFISH;
 			for (Item fish : ALL) {

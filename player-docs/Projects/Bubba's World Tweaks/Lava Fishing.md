@@ -21,6 +21,7 @@
 - The wait is the same as fishing in water: about 20 seconds under open sky, and about 40 under a roof, which includes the whole Nether. Lure speeds it up as usual, to about 14 seconds in the Nether at Lure III.
 - A fish coming in leaves a trail of flames (soul flames in Soulfire Lava), and a bite bursts up in fire and embers.
 - What you catch flies out of the lava to you, so it doesn't burn on the way.
+- Soulfire Lava catches give twice the experience of any other fishing.
 - Luck of the Sea works as it does in water.
 
 ## Treasure needs open lava
@@ -35,7 +36,7 @@ Each lava has its own fish. They come out already cooked by the lava, so they ca
 |---|---|---|---|
 | Most common | Magma Cod | Bonefish | Magma Cod is as filling as cooked cod. Bonefish is all bones: craft it into 3 Bone Meal |
 | Common | Ember Salmon | Soul Salmon | As filling as cooked salmon. Eating a Soul Salmon also gives you a little experience |
-| Uncommon | Blaze Puffer | Ghost Puffer | Eating one is like stepping into fire (the Ghost Puffer: soul fire) instead of being poisoned, plus a pufferfish's hunger and nausea. Jump in water to put it out |
+| Uncommon | Blaze Puffer | Ghost Puffer | Eating one is like stepping into fire (the Ghost Puffer: soul fire) instead of being poisoned, plus a pufferfish's hunger and nausea. Jump in water to put it out. A Blaze Puffer brews an Awkward Potion into Fire Resistance. With [[Bubba's Reworked Mobs]], a Ghost Puffer also makes you phase through blocks for 3 seconds, like a short [[Eye of the Soul]] |
 
 Lava fish count toward your Fish Caught statistic. Dolphins aren't interested in them.
 
@@ -45,7 +46,7 @@ Lava fish count toward your Fish Caught statistic. Dolphins aren't interested in
 |---|---|---|
 | **Fish** (most of the time) | Magma Cod, Ember Salmon, Blaze Puffer | Bonefish, Soul Salmon, Ghost Puffer |
 | **Junk** (about 1 in 10) | Charcoal, Coal, Netherrack, Basalt, Iron and Gold Nuggets, Magma Cream, Blaze Powder; with [[Bubba's Extra Recipes]], Quartz Shards | Bone, Bone Meal, Charcoal, Basalt; with [[Bubba's Extra Recipes]], Quartz Shards; with [[Bubba's Reworked Mobs]], Soul Blaze Powder |
-| **Treasure** (about 1 in 20, open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect) | Ghast Tear (twice as often), Gold Ingot, Bottles o' Enchanting; with [[Bubba's Reworked Mobs]], also Soul Blaze Rods and [[Soulguard]], Soulflame and Soulfire Aspect books |
+| **Treasure** (about 1 in 20, open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect), an enchanted bow with Flame, an enchanted fishing rod; with [[Bubba's Reworked Mining]], enchanted quartz gear | Ghast Tear (twice as often), Gold Ingot, Bottles o' Enchanting, an enchanted fishing rod; with [[Bubba's Reworked Mining]], enchanted quartz gear; with [[Bubba's Reworked Mobs]], also Soul Blaze Rods and [[Soulguard]], Soulflame and Soulfire Aspect books |
 
 - With Reworked Mobs, about 1 catch in 50 from open Soulfire Lava is one of its soul books (about 1 in 24 with Luck of the Sea III).
 

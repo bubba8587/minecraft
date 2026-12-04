@@ -49,17 +49,19 @@ Owner: "recolored and renamed vanilla fish as the actual catches. they should be
 |---|---|---|---|
 | Cod (60) | Magma Cod | **Bonefish** | Magma Cod as cooked cod: 5 hunger, 6 saturation. Bonefish isn't food: it crafts into 3 bone meal, like a bone |
 | Salmon (25) | Ember Salmon | Soul Salmon | As cooked salmon: 6 hunger, 9.6 saturation. Soul Salmon also drops 3 to 7 experience when eaten (`SOUL_SALMON_XP_MIN`/`MAX`; a fishing catch gives 1 to 6, a Bottle o' Enchanting 3 to 11) |
-| Pufferfish (13) | Blaze Puffer | Ghost Puffer | 1 hunger like a pufferfish, with its Hunger III and Nausea for 15 s, but **burns instead of poisoning**: Blaze Puffer sets you on fire, Ghost Puffer sets you on Soulfire, for `PUFFER_BURN_SECONDS` (8 s) |
+| Pufferfish (13) | Blaze Puffer | Ghost Puffer | 1 hunger like a pufferfish, with its Hunger III and Nausea for 15 s, but **burns instead of poisoning**: Blaze Puffer sets you on fire, Ghost Puffer sets you on Soulfire, for `PUFFER_BURN_SECONDS` (8 s). Ghost Puffer also starts 3 s of Phasing with Reworked Mobs. Blaze Puffer brews Fire Resistance |
 
+- **Soulfire Lava catches give double experience** (owner, 2026-12-04: "you can buff xp"): vanilla's 1 to 6 for any catch comes out `SOULFIRE_LAVA_CATCH_XP_MULTIPLIER` (2) times, as extra orbs of the same size (`FishingHookLavaMixin`, on the orb `retrieve` adds). Per catch, on average: lava 3.5; Soulfire Lava 7, plus 1.1 from Soul Salmon (when eaten) and 0.2 to 0.4 from treasure bottles, about 8.5, so 2.4 times lava's. Under the Nether roof with no Lure that's about 750 experience an hour (level 30 from nothing is 1,395).
 - **Soul Salmon gives experience** (owner, 2026-12-04: "soul salmon XP"). Souls are experience in vanilla too: a sculk catalyst turns a death's experience into soul particles. The consume effect `bubbas_world_tweaks:experience` (`ExperienceConsumeEffect`) drops the orbs at the eater. Not Fire Resistance (owner: "fire resistance shouldn't come from soul").
 - **Nether food:** the lava fish are already cooked, so they feed you in the Nether with no fuel. Vanilla's only Nether food is hoglin meat (raw unless killed with fire) and mushroom stew (needs bowls). Per catch, lava fishing averages 4.0 hunger (Magma Cod and Ember Salmon) and Soulfire Lava 1.4 (Soul Salmon; Bonefish isn't food).
+- **Puffers have a use, like the pufferfish** (owner, 2026-12-04). **Blaze Puffer brews Fire Resistance** from an awkward potion, as magma cream does (and the pufferfish brews Water Breathing): `recipe/brewing/{potion,splash_potion,lingering_potion}_awkward_blaze_puffer.json`, copies of vanilla's magma cream recipes (26.3 brewing is data-driven). **Ghost Puffer starts Phasing** ("a small duration of Phasing + soul fire, like the Soul Eye, just shorter, still hurts you"): Reworked Mobs' own Phasing for `GHOST_PUFFER_PHASING_TICKS` (60, 3 s; the Eye of the Soul gives 10 s), through the consume effect `bubbas_world_tweaks:phasing` (`PhasingConsumeEffect`, `SoulfireHook.startPhasing`). Phasing burns with Soulfire as the Eye's does, on top of the puffer's own 8 s, and ending inside a block suffocates you. A puffer can only be eaten when hungry, so there's no cooldown. Without Reworked Mobs, no Phasing.
 - **Puffers burn (owner, 2026-12-04: "inflict fire / soulfire for eating them vs poison").** Eating one is stepping into its fire (owner, 2026-12-04: "like you'd stepped in the fire"): vanilla's in-fire hit, `PUFFER_FIRE_HIT` 1 for a fire block and `PUFFER_SOUL_FIRE_HIT` 2 for a soul fire block, then burning for a fire block's 8 s (`BaseFireBlock.fireIgnite`). A custom consume effect, `bubbas_world_tweaks:ignite` (`IgniteConsumeEffect`), sits beside vanilla's own status effect list in the food's consumable. Fireproof eaters skip it.
 
 | Eating one, no armour | Damage | Can it kill? | Counter |
 |---|---|---|---|
 | Vanilla pufferfish (Poison II 60 s) | up to 19.5 (stops at half a heart) | No | Milk |
 | Blaze Puffer (1 hit, then fire 8 s) | ~9 (4.5 hearts) | Yes | Water, Fire Resistance, milk doesn't help |
-| Ghost Puffer (Soulfire 8 s, with Reworked Mobs) | ~12 (6 hearts) to the living | Yes | Water, Soulguard; Fire Resistance stops the fire part |
+| Ghost Puffer (Soulfire 8 s and 3 s of Phasing's, with Reworked Mobs) | ~14 (7 hearts) to the living | Yes | Water, Soulguard; Fire Resistance stops the fire part |
 | Ghost Puffer without Reworked Mobs | ~10, plain fire | Yes | As Blaze Puffer |
 
 - **Tag `#bubbas_world_tweaks:lava_fishes`:** all six. A lava fish caught counts toward the "Fish Caught" stat, as vanilla's `#minecraft:fishes` do. They aren't in `#minecraft:fishes` itself, because dolphins chase and nautiluses eat what's in that tag.
@@ -73,16 +75,17 @@ Both tables copy vanilla's `gameplay/fishing` shape. Junk has weight 10 and qual
 |---|---|---|
 | Fish, 85 % | Magma Cod 60, Ember Salmon 25, Blaze Puffer 13 | Bonefish 60, Soul Salmon 25, Ghost Puffer 13 |
 | Junk, 10 % | Charcoal 15, Coal 10, Netherrack 10, Basalt 10, Iron Nugget x1-3 10, Gold Nugget x1-3 10, Magma Cream 10, Blaze Powder 5; with Extra Recipes, Quartz Shard x1-3 10 | Bone 20, Bone Meal x1-3 15, Charcoal 10, Basalt 10; with Extra Recipes, Quartz Shard x1-3 10; with Reworked Mobs, Soul Blaze Powder 5 |
-| Treasure, 5 % (open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect, random level), 1 each | Ghast Tear 2, Gold Ingot 1, Bottle o' Enchanting x2-4 2; with Reworked Mobs, a Soul Blaze Rod and a Soulguard, Soulflame and Soulfire Aspect book, 1 each |
+| Treasure, 5 % (open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect, random level), a Flame bow, an enchanted fishing rod, 1 each; with Reworked Mining, a piece of quartz gear 2 | Ghast Tear 2, Gold Ingot 1, Bottle o' Enchanting x2-4 2, an enchanted fishing rod 1; with Reworked Mobs, a Soul Blaze Rod and a Soulguard, Soulflame and Soulfire Aspect book, 1 each; with Reworked Mining, a piece of quartz gear 2 |
 
 - **Each lava has its own job** (owner, 2026-12-04: "soulfire lava should be bones XP and rare soul treasures, lava fishing feeds you and fire treasures"). Lava: cooked fish, fire treasure. Soulfire Lava: Bonefish and bones, experience (Soul Salmon, Bottles o' Enchanting; each bottle is 3 to 11 experience) and the soul treasure.
 - **Soul things in one, fire things in the other; the rest in both** (owner, 2026-12-04: "soulfire should only have soul blaze powder (keep them separate for the most part)", meaning soul items in Soulfire Lava and fire items in lava). Fire only in lava: Blaze Powder, Blaze Rod, Magma Cream, the fire book, Coal. Soul only in Soulfire Lava: Bone, Bone Meal, Soul Blaze Powder, Bottles o' Enchanting, the soul books. In both: Charcoal, Basalt, Quartz Shards, Gold, Ghast Tears (twice as common in Soulfire Lava). Quartz comes only as shards ("junk can include quartz *shards*"; 4 make a Nether Quartz), added to both junk tables by Extra Recipes (`ModItems.initialize`, Fabric loot table modify), so without it there's no quartz. Soul Blaze Powder is added by Reworked Mobs (`Soulfire.initialize`, `SoulfireTuning.SOUL_LAVA_JUNK`), at blaze powder's weight in lava junk.
-- **"Much more concentrated" Soulfire Lava** (owner, 2026-12-03, on Soulfire Lava): its treasure holds twice the Ghast Tears, and it is the only fishing source of Reworked Mobs' soul enchantments. Reworked Mobs adds the Soul Blaze Rod (owner, 2026-12-04: "put soul rods in the treasure") and the three books as extra entries in the table's one pool (`Soulfire.initialize`, `SoulfireTuning.SOUL_LAVA_TREASURE`), so each is 1/9 of Soulfire Lava treasure:
+- **Enchanted gear** (owner, 2026-12-04: "add some enchanted gear, quartz gear especially"), made as vanilla's fishing treasure bow and rod are: 0 to 25 % worn, enchanted as at a level 30 table (`enchant_with_levels` 30, `#on_random_loot`). The bow is fire treasure, so lava only, and always has Flame on top. The rod is neutral, so both. **Quartz gear** is Reworked Mining's (any of its 5 tools and 4 armour pieces, equally likely), neutral, so both, at weight 2: Reworked Mining adds it as an inline nested table (`MiningLoot`, `MiningTuning.LAVA_FISHING_TREASURE`, `LAVA_FISHING_QUARTZ_GEAR_WEIGHT`).
+- **"Much more concentrated" Soulfire Lava** (owner, 2026-12-03, on Soulfire Lava): its treasure holds twice the Ghast Tears, and it is the only fishing source of Reworked Mobs' soul enchantments. Reworked Mobs adds the Soul Blaze Rod (owner, 2026-12-04: "put soul rods in the treasure") and the three books as extra entries in the table's one pool (`Soulfire.initialize`, `SoulfireTuning.SOUL_LAVA_TREASURE`), so each is 1/10 of Soulfire Lava treasure (1/12 with Reworked Mining's quartz gear too):
 
-| One soul book (any of the three) | No luck | Luck of the Sea III |
+| One soul book (any of the three), with Reworked Mobs (with Mining too) | No luck | Luck of the Sea III |
 |---|---|---|
-| Per catch in open Soulfire Lava | 1 in 60 (1.7 %) | 1 in 26 (3.8 %) |
-| Time, under the Nether roof, no Lure / Lure III | ~41 min / ~15 min | ~18 min / ~6.5 min |
+| Per catch in open Soulfire Lava | 1 in 67 (1 in 80) | 1 in 29 (1 in 35) |
+| Time, under the Nether roof, no Lure / Lure III | ~45 / ~16 min (~54 / ~20) | ~20 / ~7 min (~24 / ~9) |
 | For comparison: each Nether book chest | 4 % per book, 11.5 % for any of the three | |
 
 - **Nothing a generator or a structure already owns:** no soul sand or soul soil (the blue-ice generator makes those, `generators.md`), no netherite scrap (it stays non-renewable as in vanilla). Soul Blaze Rods were left out at first, as the Soulfire Blaze's drop, until the owner asked for them: a Soulfire Blaze drops 0-1 a kill, so fishing is the slow way.
@@ -105,10 +108,14 @@ Vanilla's open-water rule needs a 5x5 area two blocks deep around the hook, with
   - `lavaEnchantmentsFitRods`: Fire Fishing goes on a rod at the table and isn't treasure; Soulguard goes on a rod, not as a primary item;
   - `lavaFishAreCookedFireproofAndUncookable`: all six are fireproof and in `#lava_fishes`, no smelting, smoking or campfire recipe takes them, cod and salmon feed 5 and 6, puffers carry the ignite effect (soul on the Ghost Puffer), Hunger and Nausea but no Poison, and eating one sets a player burning, and Bonefish isn't food;
   - with `-PwithMobs`, 400 treasure rolls contain all three soul books and a Soul Blaze Rod;
+  - `blazePufferBrewsFireResistance`; the puffer checks: a Ghost Puffer starts Phasing with `-PwithMobs`, a Blaze Puffer never;
+  - `lavaTreasureHasEnchantedGear`: a Flame bow and an enchanted rod in lava, an enchanted rod and never the bow in Soulfire Lava;
+  - `moddedLavaFishingLoot`: with `-PwithMining`, enchanted quartz gear in both treasures; with `-PwithRecipes`, quartz shards in both junks; neither without;
+  - the catch tests count the experience orbs: 1 in lava, 2 in Soulfire Lava;
   - `soulSalmonGivesExperience`: eating one drops 3 to 7 experience;
   - `soulBlazePowderInSoulfireLavaJunk` (with `-PwithMobs`): Soul Blaze Powder in Soulfire Lava junk and not lava's, blaze powder the other way round;
   - every catch test also accepts the modded junk (quartz shard, soul blaze powder) when its mod is loaded.
-- Written objective: with Extra Recipes, both junk tables give Quartz Shards x1-3 (no test run loads Extra Recipes with World Tweaks).
 - **Client part `lavafishing`** (`LavaFishingClientGameTest`): lava-fishing-bob, -lure and -bite, the same three as soul-lava-fishing, and lava-fish-icons at 16x and 32x (the six fish beside a vanilla cod).
+- `-PwithMining` and `-PwithRecipes` put Reworked Mining and Extra Recipes on World Tweaks' test runtime, as `-PwithMobs` does Reworked Mobs (`mods/bubbas_world_tweaks/build.gradle`). The full run: `-PwithMobs -PwithMining -PwithRecipes`.
 - Game test areas are boxed in barrier walls, so a test player has to stand inside the area. One standing outside made every catch bounce back into the pool.
 - Written objective: a radius 4 natural Soulfire Lava pool counts as open lava at its center.

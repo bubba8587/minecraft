@@ -26,6 +26,7 @@ public final class LavaFishing {
 	public static final ResourceKey<LootTable> LAVA = key("gameplay/fishing/lava");
 	public static final ResourceKey<LootTable> SOULFIRE_LAVA = key("gameplay/fishing/soulfire_lava");
 	public static final ResourceKey<LootTable> SOULFIRE_LAVA_TREASURE = key("gameplay/fishing/soulfire_lava/treasure");
+	public static final ResourceKey<LootTable> LAVA_TREASURE = key("gameplay/fishing/lava/treasure");
 	public static final ResourceKey<LootTable> LAVA_JUNK = key("gameplay/fishing/lava/junk");
 	public static final ResourceKey<LootTable> SOULFIRE_LAVA_JUNK = key("gameplay/fishing/soulfire_lava/junk");
 	public static final ResourceKey<Enchantment> FIRE_FISHING = ResourceKey.create(Registries.ENCHANTMENT, BubbasWorldTweaks.id("fire_fishing"));
@@ -47,6 +48,11 @@ public final class LavaFishing {
 
 	public static boolean inLava(Entity hook) {
 		return lavaAt(hook) != null;
+	}
+
+	public static boolean inSoulfireLava(Entity hook) {
+		FluidState lava = lavaAt(hook);
+		return lava != null && SoulfireLava.isSoulfireLava(lava);
 	}
 
 	/** The enchantment a rod needs to fish this lava: Soulguard for Soulfire Lava (with Reworked Mobs), else Fire Fishing. */

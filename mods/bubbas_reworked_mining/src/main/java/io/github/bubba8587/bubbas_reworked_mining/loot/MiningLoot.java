@@ -7,6 +7,7 @@ import java.util.Set;
 
 import io.github.bubba8587.bubbas_reworked_mining.MiningTuning;
 import io.github.bubba8587.bubbas_reworked_mining.enchant.ModEnchantments;
+import io.github.bubba8587.bubbas_reworked_mining.registry.ModItems;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -19,8 +20,11 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 import net.minecraft.world.level.storage.loot.entries.UniformContainerBase;
 import net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction;
+import net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunction;
+import net.minecraft.world.level.storage.loot.functions.SetItemDamageFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition;
 import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
@@ -56,6 +60,11 @@ public final class MiningLoot {
 			if (source == LootTableSource.REPLACED) {
 				return;
 			}
+			if (MiningTuning.LAVA_FISHING_TREASURE.contains(key.identifier())) {
+				builder.modifyPools(pool -> pool.add(NestedLootTable.inlineLootTable(quartzGear(registries))
+						.setWeight(MiningTuning.LAVA_FISHING_QUARTZ_GEAR_WEIGHT)));
+				return;
+			}
 			Boolean deepslate = finds.get(key);
 			if (deepslate != null) {
 				builder.withPool(findPool(deepslate, registries));
@@ -69,6 +78,21 @@ public final class MiningLoot {
 						.when(LootItemRandomChanceCondition.randomChance(chance)));
 			}
 		});
+	}
+
+	/** One piece of quartz gear, worn and enchanted as vanilla's fishing treasure gear is. */
+	private static LootTable quartzGear(HolderLookup.Provider registries) {
+		LootPool.Builder pool = LootPool.lootPool();
+		for (Item item : ModItems.QUARTZ_GEAR) {
+			pool.add(LootItem.lootTableItem(item));
+		}
+		return LootTable.lootTable().withPool(pool)
+				.apply(SetItemDamageFunction.setDamage(Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator(
+						Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue(0.0F)),
+						Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue(0.25F))))))
+				.apply(EnchantWithLevelsFunction.enchantWithLevels(registries.lookupOrThrow(Registries.ENCHANTMENT),
+						Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue(30))))
+				.build();
 	}
 
 	private static ResourceKey<LootTable> blockTable(String blockId) {

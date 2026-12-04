@@ -8,9 +8,13 @@ public final class WorldTweaksTuning {
 
 	/** Seconds a Blaze Puffer (fire) or Ghost Puffer (Soulfire) sets its eater burning: a vanilla fire block's. */
 	public static final float PUFFER_BURN_SECONDS = 8.0F;
+	/** A Soulfire Lava catch's experience, as a multiple of vanilla's 1 to 6 for any catch. */
+	public static final int SOULFIRE_LAVA_CATCH_XP_MULTIPLIER = 2;
 	/** Experience from eating a Soul Salmon, min to max (a fishing catch gives 1 to 6, a Bottle o' Enchanting 3 to 11). */
 	public static final int SOUL_SALMON_XP_MIN = 3;
 	public static final int SOUL_SALMON_XP_MAX = 7;
+	/** Phasing from eating a Ghost Puffer, with Reworked Mobs (an Eye of the Soul gives 200). */
+	public static final int GHOST_PUFFER_PHASING_TICKS = 60;
 	/** The in-fire hit on eating a Blaze Puffer: a vanilla fire block's. */
 	public static final float PUFFER_FIRE_HIT = 1.0F;
 	/** The in-fire hit on eating a Ghost Puffer: a vanilla soul fire block's. */

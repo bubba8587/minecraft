@@ -18,6 +18,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.Item;
@@ -75,6 +76,11 @@ public abstract class FishingHookLavaMixin {
 		if (entity instanceof ItemEntity && LavaFishing.inLava(hook)) {
 			entity.setPos(entity.getX(), Mth.floor(hook.getY()) + 1.0, entity.getZ());
 			entity.setDeltaMovement(entity.getDeltaMovement().add(0.0, WorldTweaksTuning.LAVA_CATCH_LIFT, 0.0));
+		}
+		if (entity instanceof ExperienceOrb orb && LavaFishing.inSoulfireLava(hook)) {
+			for (int i = 1; i < WorldTweaksTuning.SOULFIRE_LAVA_CATCH_XP_MULTIPLIER; i++) {
+				original.call(level, new ExperienceOrb(level, orb.getX(), orb.getY(), orb.getZ(), orb.getValue()));
+			}
 		}
 		return original.call(level, entity);
 	}
