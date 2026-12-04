@@ -108,6 +108,7 @@ public abstract class EnchantmentMenuMixin extends AbstractContainerMenu {
 			player.awardStat(Stats.ENCHANT_ITEM);
 			if (player instanceof ServerPlayer serverPlayer) {
 				CriteriaTriggers.ENCHANTED_ITEM.trigger(serverPlayer, result, tier);
+				io.github.bubba8587.bubbas_infused_gems.advancement.GemAdvancements.enchanted(serverPlayer, gem);
 			}
 			this.enchantSlots.setChanged();
 			this.enchantmentSeed.set(player.getEnchantmentSeed());

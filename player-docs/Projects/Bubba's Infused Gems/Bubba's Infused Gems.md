@@ -55,6 +55,10 @@ side: client and server
 
 - `/gems` lists the player's combined gem effects.
 
+## Advancements
+
+- The mod has its own **Infused Gems** advancement tab that follows the gem path: brewing, enchanting, socketing, turning drawbacks around and finding the gems no brewing stand makes. Wearing twelve gems at once and enchanting a perfect gem are challenges.
+
 ## Installation
 
 - Installed like any Fabric mod (see [[Installing Fabric Mods]]).

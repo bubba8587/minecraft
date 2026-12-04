@@ -113,7 +113,9 @@ def run(mod, check):
 				f.parent.mkdir(parents=True, exist_ok=True)
 				f.write_text(text, encoding="utf-8")
 	lf = lang_file(mod, ns)
-	current = json.loads(lf.read_text(encoding="utf-8"))
+	raw = lf.read_text(encoding="utf-8")
+	current = json.loads(raw)
+	indent = "\t" if raw.startswith("{\n\t") else 2
 	prefix = f"advancements.{ns}."
 	merged = {k: v for k, v in current.items() if not k.startswith(prefix)}
 	merged.update(lang)
@@ -121,7 +123,7 @@ def run(mod, check):
 	if merged != current or list(merged) != list(current):
 		stale.append(lf)
 		if not check:
-			lf.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+			lf.write_text(json.dumps(merged, indent=indent, ensure_ascii=False) + "\n", encoding="utf-8")
 	return stale
 
 

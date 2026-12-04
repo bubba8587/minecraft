@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_infused_gems:enchant",
+  "criteria": {
+    "gem_drawback_only": {
+      "trigger": "bubbas_infused_gems:event",
+      "conditions": {
+        "event": "gem_drawback_only"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:poisonous_potato"
+    },
+    "title": {
+      "translate": "advancements.bubbas_infused_gems.all_downside.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_infused_gems.all_downside.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "gem_drawback_only"
+    ]
+  ]
+}

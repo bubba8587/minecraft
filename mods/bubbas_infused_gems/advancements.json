@@ -1,0 +1,151 @@
+{
+	"namespace": "bubbas_infused_gems",
+	"advancements": [
+		{
+			"id": "root",
+			"title": "Infused Gems",
+			"description": "Get an Infused Gem, brewed from a potion and a base gem",
+			"icon": "bubbas_infused_gems:infused_gem",
+			"background": "minecraft:block/amethyst_block",
+			"criteria": {
+				"infused_gem": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_infused_gems:infused_gem"
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"id": "enchant",
+			"title": "Cut Above the Rest",
+			"description": "Enchant an Infused Gem into a finished Gem",
+			"icon": "bubbas_infused_gems:gem",
+			"parent": "root",
+			"criteria": {
+				"enchant": {
+					"trigger": "minecraft:enchanted_item",
+					"conditions": {
+						"item": {
+							"items": "bubbas_infused_gems:gem"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "socket",
+			"title": "Set in Stone",
+			"description": "Socket a Gem into armor or a weapon at a smithing table",
+			"icon": "smithing_table",
+			"parent": "enchant",
+			"criteria": {
+				"socket": {
+					"trigger": "minecraft:recipe_crafted",
+					"conditions": {
+						"recipes": "bubbas_infused_gems:socket"
+					}
+				}
+			}
+		},
+		{
+			"id": "full_piece",
+			"title": "Bedazzled",
+			"description": "Wear a piece of armor with all three sockets filled",
+			"icon": "diamond_chestplate",
+			"parent": "socket",
+			"frame": "goal",
+			"event": "armor_full_sockets"
+		},
+		{
+			"id": "crown_jewels",
+			"title": "Crown Jewels",
+			"description": "Wear twelve gems at once: every socket of a full set of armor",
+			"icon": "netherite_chestplate",
+			"parent": "full_piece",
+			"frame": "challenge",
+			"xp": 100,
+			"event": "gems_worn_12"
+		},
+		{
+			"id": "grind",
+			"title": "Second Thoughts",
+			"description": "Get your gems back from gear at a grindstone",
+			"icon": "grindstone",
+			"parent": "socket",
+			"event": "gems_ground"
+		},
+		{
+			"id": "invert",
+			"title": "Silver Lining",
+			"description": "Turn a gem's drawback into its main effect at a brewing stand",
+			"icon": "fermented_spider_eye",
+			"parent": "enchant",
+			"event": "gem_inverted"
+		},
+		{
+			"id": "all_downside",
+			"title": "All Downside",
+			"description": "Enchant a gem that rolls only a drawback",
+			"icon": "poisonous_potato",
+			"parent": "enchant",
+			"hidden": true,
+			"event": "gem_drawback_only"
+		},
+		{
+			"id": "star_power",
+			"title": "Star Power",
+			"description": "Brew an Infused Gem with a Nether Star",
+			"icon": "nether_star",
+			"parent": "root",
+			"frame": "goal",
+			"event": "gem_brewed_nether_star"
+		},
+		{
+			"id": "flawless",
+			"title": "Flawless",
+			"description": "Enchant a perfect 100% gem with no drawback",
+			"icon": "bubbas_infused_gems:gem",
+			"parent": "star_power",
+			"frame": "challenge",
+			"xp": 100,
+			"event": "gem_enchanted_perfect"
+		},
+		{
+			"id": "found_only",
+			"title": "Off the Menu",
+			"description": "Get a gem no brewing stand can make: Haste, Luck, Health Boost, Hero of the Village, Mining Fatigue or Resistance",
+			"icon": "emerald",
+			"parent": "root",
+			"frame": "goal",
+			"event": "gem_found_only"
+		},
+		{
+			"id": "hidden_armor",
+			"title": "Now You See Me",
+			"description": "Wear a perfect Invisibility set, so even your armor disappears",
+			"icon": "glass_bottle",
+			"parent": "crown_jewels",
+			"frame": "challenge",
+			"xp": 100,
+			"hidden": true,
+			"event": "hidden_armor_active"
+		},
+		{
+			"id": "beacon_gem",
+			"title": "Share the Wealth",
+			"description": "Stand in the light of a beacon holding a Gem",
+			"icon": "beacon",
+			"parent": "socket",
+			"frame": "goal",
+			"requires_mods": [
+				"bubbas_reworked_beacons"
+			],
+			"event": "beacon_gem"
+		}
+	]
+}

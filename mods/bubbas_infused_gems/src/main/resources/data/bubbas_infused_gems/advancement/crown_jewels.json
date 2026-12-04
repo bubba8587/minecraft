@@ -1,0 +1,31 @@
+{
+  "parent": "bubbas_infused_gems:full_piece",
+  "criteria": {
+    "gems_worn_12": {
+      "trigger": "bubbas_infused_gems:event",
+      "conditions": {
+        "event": "gems_worn_12"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_chestplate"
+    },
+    "title": {
+      "translate": "advancements.bubbas_infused_gems.crown_jewels.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_infused_gems.crown_jewels.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "gems_worn_12"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

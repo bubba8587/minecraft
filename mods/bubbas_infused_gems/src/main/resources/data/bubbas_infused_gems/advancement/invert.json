@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_infused_gems:enchant",
+  "criteria": {
+    "gem_inverted": {
+      "trigger": "bubbas_infused_gems:event",
+      "conditions": {
+        "event": "gem_inverted"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:fermented_spider_eye"
+    },
+    "title": {
+      "translate": "advancements.bubbas_infused_gems.invert.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_infused_gems.invert.description"
+    }
+  },
+  "requirements": [
+    [
+      "gem_inverted"
+    ]
+  ]
+}

@@ -32,6 +32,7 @@ public class BubbasInfusedGems implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		io.github.bubba8587.bubbas_infused_gems.advancement.EventTrigger.register();
 		Balance balance = Balance.get();
 		LOGGER.info("Infused Gems balance: cap {}, {} effects", balance.cap, balance.effects.size());
 		ModComponents.initialize();

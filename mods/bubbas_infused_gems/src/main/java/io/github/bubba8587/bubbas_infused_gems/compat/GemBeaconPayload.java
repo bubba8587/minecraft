@@ -60,6 +60,9 @@ public final class GemBeaconPayload implements BeaconPayload {
 		long until = level.getGameTime() + context.effectDurationTicks();
 		for (LivingEntity entity : context.livingEntities()) {
 			GemBeacons.receive(entity, context.pos(), gem, context.effectivePower(), until);
+			if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
+				io.github.bubba8587.bubbas_infused_gems.advancement.EventTrigger.award(player, "beacon_gem");
+			}
 		}
 	}
 }

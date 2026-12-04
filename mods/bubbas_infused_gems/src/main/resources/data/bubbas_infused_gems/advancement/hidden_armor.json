@@ -1,0 +1,32 @@
+{
+  "parent": "bubbas_infused_gems:crown_jewels",
+  "criteria": {
+    "hidden_armor_active": {
+      "trigger": "bubbas_infused_gems:event",
+      "conditions": {
+        "event": "hidden_armor_active"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:glass_bottle"
+    },
+    "title": {
+      "translate": "advancements.bubbas_infused_gems.hidden_armor.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_infused_gems.hidden_armor.description"
+    },
+    "frame": "challenge",
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "hidden_armor_active"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

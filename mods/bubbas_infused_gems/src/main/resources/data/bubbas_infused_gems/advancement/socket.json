@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_infused_gems:enchant",
+  "criteria": {
+    "socket": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "bubbas_infused_gems:socket"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:smithing_table"
+    },
+    "title": {
+      "translate": "advancements.bubbas_infused_gems.socket.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_infused_gems.socket.description"
+    }
+  },
+  "requirements": [
+    [
+      "socket"
+    ]
+  ]
+}
