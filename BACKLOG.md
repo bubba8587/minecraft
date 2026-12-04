@@ -16,16 +16,10 @@ Each with the default that stands until the owner says otherwise.
 
 ## Agent work
 
-- **`EndermanTotemsGameTest.bigPulseCoversItsAreaWithinBudget` fails in the cloud container** ("the pulse is still running on tick 3002"), on `develop` from before 2026-12-04 too, on a quiet machine: find whether the pulse budget is paced to wall-clock time or the area grew, and fix the cause (`docs/process/fixing.md`, flaky tests).
-
 ### Bubba's Reworked Mobs
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
-- **Failing milestone test:** `EndermanTotemsGameTest.bigPulseCoversItsAreaWithinBudget` ("pulse still running on tick 3002"); fails on f801a268 too, so it predates the soulfire work.
 - **Ancient Fabricators:** a test world station; check whether the ~45 "DUMMY block entity" warnings after `/ancient_fabricator place` also happen for a naturally generated one (load one in a fresh world and grep the log).
-
-### Bubba's Infused Gems
-- **Failing milestone test:** `BalanceReviewGameTest.weakHeroGemHasNoEmeraldFloor` ("price cut -1 on 3 emerald, expected 0"); fails on HEAD before the Soulguard gem removal.
 
 ### Bubba's Reworked Beacons
 - Player docs: a gem-in-beacon screen screenshot (client test) once the beacon screen is final.

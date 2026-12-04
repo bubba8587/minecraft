@@ -293,7 +293,7 @@ public final class Ripples {
 			while (open.size() < EndermanTuning.RIPPLE_WAVE_CHUNKS && nextChunk < chunks.size()) {
 				ChunkWork work = chunks.get(nextChunk++);
 				if (level.hasChunk(work.chunkX, work.chunkZ)) {
-					TargetWorld.surface(level, (work.chunkX << 4) | 8, (work.chunkZ << 4) | 8);
+					TargetWorld.rippleSurface(level, (work.chunkX << 4) | 8, (work.chunkZ << 4) | 8);
 				}
 				open.add(work);
 			}
@@ -343,7 +343,7 @@ public final class Ripples {
 			if (!level.hasChunk(x >> 4, z >> 4)) {
 				return true; // not loaded: nothing to restore there now
 			}
-			int surface = TargetWorld.surface(level, x, z);
+			int surface = TargetWorld.rippleSurface(level, x, z);
 			if (surface == Integer.MIN_VALUE) {
 				return false;
 			}
@@ -364,7 +364,7 @@ public final class Ripples {
 				if (real.isAir() || TerrainKinds.family(real) == null) {
 					continue;
 				}
-				BlockState target = TargetWorld.target(level, pos);
+				BlockState target = TargetWorld.rippleTarget(level, pos);
 				if (target != null && target.isAir()) {
 					if (!allowed(level, pos, real, target)) {
 						break;
@@ -376,7 +376,7 @@ public final class Ripples {
 			for (int y = lo; y <= Math.min(hi, surface); y++) {
 				blocksThisTick++;
 				pos.set(x, y, z);
-				BlockState target = TargetWorld.target(level, pos);
+				BlockState target = TargetWorld.rippleTarget(level, pos);
 				if (target == null || target.isAir() || !target.getFluidState().isEmpty()) {
 					continue;
 				}

@@ -18,16 +18,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class VillagerMixin {
 	@ModifyVariable(method = "updateSpecialPrices", at = @At(value = "STORE", ordinal = 0), ordinal = 0)
 	private double bubbas$gemHero(double heroModifier, Player player) {
-		return Math.max(heroModifier, WornEffects.heroModifier(player, 0.0));
+		return WornEffects.heroModifier(player, 0.0) > heroModifier ? 0.0 : heroModifier;
 	}
 
-	@Inject(method = "updateSpecialPrices", at = @At("TAIL"))
+	@Inject(method = "updateSpecialPrices", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/npc/villager/Villager;getTradingPlayer()Lnet/minecraft/world/entity/player/Player;"))
 	private void bubbas$gemHeroCut(Player player, CallbackInfo ci) {
-		if (player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE)) {
-			return;
-		}
+		MobEffectInstance hotv = player.getEffect(MobEffects.HERO_OF_THE_VILLAGE);
+		double vanilla = hotv == null ? 0.0 : (double) (0.3F + 0.0625F * (float) hotv.getAmplifier());
 		double gem = WornEffects.heroModifier(player, 0.0);
-		if (gem > 0.0) {
+		if (gem > vanilla) {
 			for (MerchantOffer offer : ((Villager) (Object) this).getOffers()) {
 				int cut = (int) Math.floor(gem * offer.getBaseCostA().getCount());
 				if (cut > 0) {

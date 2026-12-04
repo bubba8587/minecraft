@@ -3,7 +3,7 @@
 
 **Status:**
 - Built: gravestones; crypt yards in four sizes and five states of breakdown; desert and snowy yards; the resting dead; pauper, family and noble crypts and their loot; will-o'-wisps; noble dead in gemmed armor (with Infused Gems); warding statues and relic vaults (with Totems & Artifacts).
-- Designed, not built: standalone crypts with a collapsed hillside entrance.
+- Dropped: standalone crypts with a collapsed hillside entrance (owner, 2026-12-04).
 
 Owner's design. Part 1's worldgen (`specs/undead/loot-displays.md` "Worldgen"): the places sleepers (dormant undead) are found, and where the Grave Talisman and Totem of Warding turn up as loot. Player-facing pages: `player-docs/Projects/Bubba's Reworked Mobs/Crypt Yards.md`, `Gravestone.md`, `Will-o'-Wisps.md`, `Noble Finery.md`.
 
@@ -98,7 +98,7 @@ How it's built:
 
 Design:
 - **Different crypts at different wealth levels** (owner). The layouts below are the builder's, for the owner to adjust.
-- Reached by stairs from a crypt yard (built), or standalone with a collapsed entrance in a hillside (designed, not built).
+- Reached by stairs from a crypt yard (built); standalone hillside entrances were dropped (owner, 2026-12-04).
 - **Lit with candles only (owner)**, and dark enough that sleepers stay asleep until disturbed (light calms them: `specs/undead/README.md`). No soul lantern or soul torch inside a crypt.
 - A sleeper in a niche wakes standing in front of it (`specs/undead/hearing-and-waking.md` "Waking in tight spots").
 
@@ -280,5 +280,4 @@ Objectives with no test yet (checked by eye in the client parts):
 
 - **Builder's choices to review:** the list above (stonecutter-only recipe, soul torches at the crypt stairs, shares of sizes/states/wealths, noble armour mix).
 - **Resting dead in desert/snowy yards:** husks/strays (built) or skeletons everywhere (owner said "the skeleton kind")? Flip with `YardKinds.Climate.resting()`.
-- **Standalone hillside crypts:** designed, not built; still wanted?
 - **Gravestone edit screen title:** still vanilla's "Edit Sign Message".

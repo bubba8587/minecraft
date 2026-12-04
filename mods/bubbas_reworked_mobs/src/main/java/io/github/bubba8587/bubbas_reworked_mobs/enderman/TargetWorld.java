@@ -27,6 +27,15 @@ public final class TargetWorld {
 
 	/** The target block here, or null when endermen leave this spot alone (for now). */
 	public static @Nullable BlockState target(ServerLevel level, BlockPos pos) {
+		return target(level, pos, false);
+	}
+
+	/** Target block for an explicit ripple or pulse: falls back to the oracle even on the test server. */
+	static @Nullable BlockState rippleTarget(ServerLevel level, BlockPos pos) {
+		return target(level, pos, true);
+	}
+
+	private static @Nullable BlockState target(ServerLevel level, BlockPos pos, boolean allowTestServer) {
 		if (EndermanWards.isWarded(level, pos)) {
 			return null;
 		}
@@ -41,7 +50,7 @@ public final class TargetWorld {
 		if (override != null) {
 			return override.terrain.apply(pos);
 		}
-		if (level.getServer() instanceof GameTestServer) {
+		if (!allowTestServer && level.getServer() instanceof GameTestServer) {
 			// The test world is a grid of test fields on superflat ground: endermen judge only where a test says.
 			return null;
 		}
@@ -54,11 +63,20 @@ public final class TargetWorld {
 
 	/** Y of the top solid block of the generated terrain in this column, or MIN_VALUE when not worked out yet. */
 	public static int surface(ServerLevel level, int x, int z) {
+		return surface(level, x, z, false);
+	}
+
+	/** Surface Y for an explicit ripple or pulse: falls back to the oracle even on the test server. */
+	static int rippleSurface(ServerLevel level, int x, int z) {
+		return surface(level, x, z, true);
+	}
+
+	private static int surface(ServerLevel level, int x, int z, boolean allowTestServer) {
 		Override override = override(level, x, Integer.MIN_VALUE, z);
 		if (override != null) {
 			return override.surface.applyAsInt(x, z);
 		}
-		if (level.getServer() instanceof GameTestServer) {
+		if (!allowTestServer && level.getServer() instanceof GameTestServer) {
 			return Integer.MIN_VALUE;
 		}
 		TerrainOracle.TerrainChunk chunk = TerrainOracle.get(level, x >> 4, z >> 4);

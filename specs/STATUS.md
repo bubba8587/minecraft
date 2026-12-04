@@ -51,7 +51,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: desert and snowy yards ([§](graveyards.md#desert-and-snowy-yards))
 - built: will-o'-wisps ([§](graveyards.md#will-o-wisps))
 - built: noble dead in gemmed armor (with Infused Gems) ([§](graveyards.md#noble-dead-in-gemmed-armor))
-- designed: standalone hillside crypts (owner to confirm) ([§](graveyards.md#crypts-underground))
+- dropped: standalone hillside crypts (owner, 2026-12-04) ([§](graveyards.md#crypts-underground))
 
 **Monster camps** ([spec](monster-camps/README.md))
 - built: camps with rosters, leaders, banner keys, daily reset ([§](monster-camps/camp-basics.md))
