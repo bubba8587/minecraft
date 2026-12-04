@@ -1,34 +1,11 @@
 {
 	"parent": "minecraft:recipes/root",
 	"criteria": {
-		"has_gunpowder": {
-			"conditions": {
-				"items": [
-					{
-						"items": "minecraft:gunpowder"
-					}
-				]
-			},
-			"trigger": "minecraft:inventory_changed"
-		},
 		"has_soul_blaze_powder": {
 			"conditions": {
 				"items": [
 					{
 						"items": "bubbas_reworked_mobs:soul_blaze_powder"
-					}
-				]
-			},
-			"trigger": "minecraft:inventory_changed"
-		},
-		"has_coal": {
-			"conditions": {
-				"items": [
-					{
-						"items": [
-							"minecraft:coal",
-							"minecraft:charcoal"
-						]
 					}
 				]
 			},
@@ -43,10 +20,8 @@
 	},
 	"requirements": [
 		[
-			"has_gunpowder",
-			"has_soul_blaze_powder",
-			"has_coal",
-			"has_the_recipe"
+			"has_the_recipe",
+			"has_soul_blaze_powder"
 		]
 	],
 	"rewards": {

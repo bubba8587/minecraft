@@ -1,16 +1,6 @@
 {
 	"parent": "minecraft:recipes/root",
 	"criteria": {
-		"has_sand": {
-			"conditions": {
-				"items": [
-					{
-						"items": "minecraft:sand"
-					}
-				]
-			},
-			"trigger": "minecraft:inventory_changed"
-		},
 		"has_iron_nugget": {
 			"conditions": {
 				"items": [
@@ -30,9 +20,8 @@
 	},
 	"requirements": [
 		[
-			"has_sand",
-			"has_iron_nugget",
-			"has_the_recipe"
+			"has_the_recipe",
+			"has_iron_nugget"
 		]
 	],
 	"rewards": {

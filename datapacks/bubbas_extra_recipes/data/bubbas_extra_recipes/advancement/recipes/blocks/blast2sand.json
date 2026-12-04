@@ -5,10 +5,17 @@
 			"conditions": {
 				"items": [
 					{
-						"items": [
-							"minecraft:gravel",
-							"minecraft:glass"
-						]
+						"items": "minecraft:gravel"
+					}
+				]
+			},
+			"trigger": "minecraft:inventory_changed"
+		},
+		"has_glass": {
+			"conditions": {
+				"items": [
+					{
+						"items": "minecraft:glass"
 					}
 				]
 			},
@@ -23,8 +30,9 @@
 	},
 	"requirements": [
 		[
+			"has_the_recipe",
 			"has_gravel",
-			"has_the_recipe"
+			"has_glass"
 		]
 	],
 	"rewards": {

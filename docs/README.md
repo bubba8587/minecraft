@@ -60,6 +60,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 |---|---|
 | any goal, mob mind or mob mixin, any mod | `../specs/mob-behavior.md`, `../specs/vanilla-subsystems.md`, the mob's spec below |
 | `gradle/`, `build.gradle`, `settings.gradle`, `mods/*/build.gradle` | `../specs/build.md`, `../specs/quality.md` |
+| any recipe, `advancement/recipes/`, `tools/recipe-unlocks.py`, `tools/recipe-unlocks.json` | `../specs/build.md` "Recipe book unlocks" (the gate table) |
 | `gradle/shared-main/` (Phases, Attempts, Travel) | `../specs/mob-behavior.md`, `../specs/build.md` "Shared code" |
 | `gradle/shared-gametest/` (Report, MobTrace, isolation, NamesGameTest) | `../specs/quality.md` "Reports", "Test isolation" |
 | `mods/*/src/gametest/`, `mods/*/src/test/` | `../specs/quality.md` |

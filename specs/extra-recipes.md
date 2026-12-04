@@ -15,7 +15,7 @@
 
 ## Recipes
 
-Block blasting recipes use 200 ticks and 0.1 XP unless the table says otherwise.
+Block blasting recipes use 200 ticks and 0.1 XP unless the table says otherwise. What unlocks each one in the recipe book: `specs/build.md`, "Recipe book unlocks".
 
 | File | Type | Ingredients | Result | Time, XP | Notes |
 |---|---|---|---|---|---|
