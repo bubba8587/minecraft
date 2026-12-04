@@ -39,7 +39,7 @@ Owner: "recolored and renamed vanilla fish as the actual catches. they should be
 | Tropical fish (2) | Cinderfin | Ghostfin | As a tropical fish: 1 hunger |
 
 - **Tag `#bubbas_world_tweaks:lava_fishes`:** all eight. A lava fish caught counts toward the "Fish Caught" stat, as vanilla's `#minecraft:fishes` do. They aren't in `#minecraft:fishes` itself, because dolphins chase and nautiluses eat what's in that tag.
-- **Art:** 16x recoloured from vanilla's fish, 32x from Faithful 32x's (`tools-local/make_lava_fish_textures.py`). Each source colour region maps by brightness onto its own ramp: magma for lava bodies and soul fire for Soulfire Lava bodies, with basalt crust for salmon heads, Cinderfin and Ghostfin bodies (their stripes glow), and puffer fins and bellies bright. Bonefish is drawn on each resolution's own cod silhouette: a skull, the spine, every third rib, the tail rays and a soul-cyan eye.
+- **Art:** 16x recoloured from vanilla's fish, 32x from Faithful 32x's (`tools-local/make_lava_fish_textures.py`). Each source colour region maps by brightness onto its own ramp: magma for lava bodies and soul fire for Soulfire Lava bodies, with basalt crust for salmon heads, Cinderfin and Ghostfin bodies (their stripes glow), and puffer fins and bellies bright. Bonefish is drawn. The 16x uses vanilla's cod silhouette: a skull, the spine, every third rib, the tail rays and a soul-cyan eye. The 32x is drawn at 32x from rounded bone parts (skull with an eye socket and mouth, spine, four pairs of curved ribs, a four-ray tail), lit from the upper left like Faithful 32x's bone. The first 32x was the 16x method run at 32, and it came out flat and stick-like (owner, 2026-12-04: "not great").
 
 ## Loot (`data/bubbas_world_tweaks/loot_table/gameplay/fishing/`)
 

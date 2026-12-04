@@ -6,7 +6,7 @@ Recolours of vanilla's cod, salmon, pufferfish and tropical fish: 16x from the c
 Faithful 32x's own sprites (credited in CREDITS.md). Each source colour region (picked by hue) is mapped by brightness onto
 its own ramp, so outline and shading stay the source's. Lava fish use a magma ramp, Soulfire Lava fish vanilla soul fire's.
 
-Bonefish is drawn, not recoloured: the cod's own silhouette (at each resolution) as a skeleton, with a soul-lit eye.
+Bonefish is drawn, not recoloured: at 16x the cod's own silhouette as a skeleton; at 32x drawn from rounded bone parts\n(skull, spine, ribs, tail) lit like Faithful 32x's bone. Both have a soul-lit eye.
 
 Usage: python3 make_lava_fish_textures.py [--sheet out.png]
 """
@@ -145,6 +145,98 @@ def bonefish(cod):
 	return out
 
 
+def bonefish_32():
+	"""Bonefish drawn at 32x: rounded bone parts (skull, segmented spine, curved ribs, fanned tail) along the cod's diagonal, lit from
+	the upper left like Faithful 32x's bone: highlight on the upper-left side of each part, shadow and a darker rim on the lower right."""
+	import math
+	n = 32
+	nose, tail = (3.0, 28.5), (28.5, 3.5)
+	length = math.dist(nose, tail)
+	ax = ((tail[0] - nose[0]) / length, (tail[1] - nose[1]) / length)
+	up = (ax[1], -ax[0])
+	if up[0] + up[1] > 0:
+		up = (-up[0], -up[1])
+	at = lambda u, v: (nose[0] + ax[0] * u + up[0] * v, nose[1] + ax[1] * u + up[1] * v)
+	parts = []  # (kind, data): capsule (p, q, r) or ellipse (centre, a, b)
+	parts.append(("ellipse", (at(6.4, 0.0), 6.6, 5.4)))
+	parts.append(("capsule", (at(11.0, 0.0), at(29.0, 0.0), 1.15)))
+	for i, u in enumerate((13.6, 16.6, 19.6, 22.6)):
+		reach = (6.4, 6.4, 5.6, 4.4)[i]
+		for side in (1, -1):
+			parts.append(("rib", (at(u, 0.0), at(u + 1.2, side * reach * 0.55), at(u + 2.6, side * reach), 0.72)))
+	for v in (5.2, 1.8, -1.8, -5.2):
+		parts.append(("capsule", (at(28.4, 0.0), at(33.2, v), 0.75)))
+	L = (-0.7071, -0.7071)
+
+	def capsule(p, q, r, x, y):
+		dx, dy = q[0] - p[0], q[1] - p[1]
+		t = max(0.0, min(1.0, ((x - p[0]) * dx + (y - p[1]) * dy) / (dx * dx + dy * dy)))
+		cx, cy = p[0] + dx * t, p[1] + dy * t
+		ox, oy = x - cx, y - cy
+		d = math.hypot(ox, oy)
+		return 1.0 - d / r, ((ox / d, oy / d) if d > 1e-6 else (0.0, 0.0))
+
+	def depth(x, y):
+		"""(inside depth 0..1, unit normal) of the deepest part covering (x, y); depth <= 0 is outside."""
+		best = (-1.0, (0.0, 0.0), None)
+		for kind, d in parts:
+			if kind == "ellipse":
+				(cx, cy), a, b = d
+				lx, ly = x - cx, y - cy
+				u_, v_ = lx * ax[0] + ly * ax[1], lx * up[0] + ly * up[1]
+				e = math.hypot(u_ / a, v_ / b)
+				nx, ny = (u_ / a * ax[0] + v_ / b * up[0]), (u_ / a * ax[1] + v_ / b * up[1])
+				m = math.hypot(nx, ny) or 1.0
+				hit = (1.0 - e, (nx / m, ny / m))
+			elif kind == "rib":
+				p, mid, q, r = d
+				h1, h2 = capsule(p, mid, r, x, y), capsule(mid, q, r * 0.9, x, y)
+				hit = max(h1, h2, key=lambda h: h[0])
+			else:
+				hit = capsule(*d, x, y)
+			if hit[0] > best[0]:
+				best = (hit[0], hit[1], kind)
+		return best
+
+	img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+	px = img.load()
+	inside = {}
+	for y in range(n):
+		for x in range(n):
+			cover, deep, norm, kind = 0, -1.0, (0.0, 0.0), None
+			for sy in range(4):
+				for sx in range(4):
+					dd, nn, kk = depth(x + (sx + 0.5) / 4, y + (sy + 0.5) / 4)
+					if dd > 0:
+						cover += 1
+					if dd > deep:
+						deep, norm, kind = dd, nn, kk
+			if cover >= 7:
+				inside[(x, y)] = (deep, norm, kind)
+	eye = at(5.2, 1.9)
+	for (x, y), (deep, norm, kind) in inside.items():
+		lit = norm[0] * L[0] + norm[1] * L[1]
+		f = 3.55 + 1.35 * lit * (1.0 - 0.5 * max(0.0, deep))
+		rim = any((x + dx, y + dy) not in inside for dx, dy in ((1, 0), (0, 1), (1, 1)))
+		top = any((x + dx, y + dy) not in inside for dx, dy in ((-1, 0), (0, -1)))
+		if rim:
+			f -= 1.5
+		elif top:
+			f += 0.5
+		px[x, y] = (*ramp(BONE, f), 255)
+	# eye socket, lit by a soul inside
+	ex, ey = int(eye[0]), int(eye[1])
+	for dx, dy, c in ((0, 0, SOUL[8]), (1, 0, SOUL[6]), (0, 1, SOUL[6]), (1, 1, SOUL[4]), (-1, 0, BONE[1]), (0, -1, BONE[1]), (-1, 1, BONE[1]), (1, -1, BONE[1]), (2, 0, BONE[1]), (2, 1, BONE[1]), (0, 2, BONE[1]), (1, 2, BONE[1])):
+		if (ex + dx, ey + dy) in inside:
+			px[ex + dx, ey + dy] = (*c, 255)
+	# mouth: a dark gap between the jaws at the nose
+	for i in range(4):
+		mx, my = at(0.6 + i, -1.2)
+		if (int(mx), int(my)) in inside:
+			px[int(mx), int(my)] = (*BONE[0], 255)
+	return img
+
+
 def client_jar():
 	hits = glob.glob(os.path.expanduser("~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-clientonly-deobf/26.3/*.jar"))
 	if not hits:
@@ -160,7 +252,7 @@ def build():
 		out = {}
 		for res, src in srcs.items():
 			made = {name: recolour(src(source), regions) for name, source, regions in LAVA + SOULFIRE}
-			made["bonefish"] = bonefish(src("cod"))
+			made["bonefish"] = bonefish(src("cod")) if res == 16 else bonefish_32()
 			out[res] = made
 		return out
 
