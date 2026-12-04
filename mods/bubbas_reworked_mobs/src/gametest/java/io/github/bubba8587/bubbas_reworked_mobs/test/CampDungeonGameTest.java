@@ -936,7 +936,7 @@ public class CampDungeonGameTest {
 			}
 			if (tick == 440) {
 				helper.assertTrue(count[2] == 0, "once let go it should stay let go: " + count[2] + " ticks targeting, " + io.github.bubba8587.shared.test.MobTrace.minds(leader));
-				helper.assertTrue(count[3] <= 2, "it should let go and walk back once, not over and over: " + count[3] + " state changes");
+				helper.assertTrue(count[3] <= 3, "it should let go (a stare), walk back once and be home, not over and over: " + count[3] + " state changes");
 				helper.assertTrue(scene.area().walks(leader.blockPosition()), "it should be back in its hall, " + scene.area().pastWalk(leader.blockPosition()) + " past");
 				scene.end(helper);
 				helper.succeed();

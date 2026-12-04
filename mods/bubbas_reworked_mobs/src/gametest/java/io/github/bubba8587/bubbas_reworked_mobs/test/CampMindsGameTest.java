@@ -94,6 +94,86 @@ public class CampMindsGameTest {
 				.thenSucceed();
 	}
 
+	/** A camp zombie at LURED chasing a survival player who stands 4 blocks further from home (41.5 from it). */
+	static Zombie chasingAtTheLeash(GameTestHelper helper, ServerPlayer[] player) {
+		Zombie zombie = campZombie(helper, LURED, HOME);
+		player[0] = player(helper, new Vec3(16.5, 8.0, 44.5));
+		zombie.setTarget(player[0]);
+		return zombie;
+	}
+
+	/** Head yaw minus the yaw from the mob to the player, in degrees (-180..180). */
+	static float lookOff(Mob mob, ServerPlayer player) {
+		double dx = player.getX() - mob.getX();
+		double dz = player.getZ() - mob.getZ();
+		float toward = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+		return net.minecraft.util.Mth.wrapDegrees(mob.getYHeadRot() - toward);
+	}
+
+	/**
+	 * Chasing a player past its 32-block leash, a camp zombie stops at the edge and stares: no target, no steps, its
+	 * head on the player after the beat, for 2-4 s; then it walks home.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 400)
+	public void atItsLeashItStaresThenWalksHome(GameTestHelper helper) {
+		ServerPlayer[] player = new ServerPlayer[1];
+		Zombie zombie = chasingAtTheLeash(helper, player);
+		long[] at = new long[1];
+		Vec3[] from = new Vec3[1];
+		String[] fault = new String[1];
+		helper.onEachTick(() -> {
+			if (state(zombie) != CampMemberMind.State.STARING || fault[0] != null) {
+				return;
+			}
+			if (from[0] == null) {
+				from[0] = zombie.position();
+			}
+			long in = helper.getTick() - at[0];
+			if (zombie.getTarget() != null) {
+				fault[0] = "staring, it has a target at " + in;
+			} else if (Math.hypot(zombie.getX() - from[0].x, zombie.getZ() - from[0].z) > 0.5) {
+				fault[0] = "staring, it walked " + Math.hypot(zombie.getX() - from[0].x, zombie.getZ() - from[0].z) + " blocks at " + in;
+			} else if (in > CampTuning.STARE_BEAT + 10 && Math.abs(lookOff(zombie, player[0])) > 20.0F) {
+				fault[0] = "staring, its head is " + lookOff(zombie, player[0]) + " degrees off the player at " + in;
+			}
+		});
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(state(zombie) == CampMemberMind.State.STARING, "past its leash, it stops and stares: " + MobTrace.minds(zombie)))
+				.thenExecute(() -> at[0] = helper.getTick())
+				.thenWaitUntil(() -> helper.assertTrue(state(zombie) == CampMemberMind.State.WALKING_HOME, "after its stare, it walks home: " + MobTrace.minds(zombie)))
+				.thenExecute(() -> {
+					long took = helper.getTick() - at[0];
+					helper.assertTrue(fault[0] == null, fault[0] + ": " + MobTrace.minds(zombie));
+					helper.assertTrue(took >= CampTuning.STARE_MIN_TICKS - 1 && took <= CampTuning.STARE_MAX_TICKS + 1,
+							"stares " + CampTuning.STARE_MIN_TICKS + "-" + CampTuning.STARE_MAX_TICKS + " ticks, took " + took);
+					from[0] = zombie.position();
+				})
+				.thenWaitUntil(() -> helper.assertTrue(zombie.position().distanceTo(from[0]) > 5.0 && zombie.getTarget() == null,
+						"it walks home, leaving the player alone: " + MobTrace.minds(zombie)))
+				.thenSucceed();
+	}
+
+	/** Staring at the leash, a camp zombie chases again once the player steps back inside the leash (23.5 from home). */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 300)
+	public void staringItChasesAPlayerWhoComesBack(GameTestHelper helper) {
+		ServerPlayer[] player = new ServerPlayer[1];
+		Zombie zombie = chasingAtTheLeash(helper, player);
+		long[] at = new long[1];
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(state(zombie) == CampMemberMind.State.STARING && !settling(zombie), "it stares: " + MobTrace.minds(zombie)))
+				.thenExecute(() -> {
+					Vec3 back = helper.absoluteVec(new Vec3(16.5, 8.0, 26.5));
+					player[0].teleportTo(back.x, back.y, back.z);
+					at[0] = helper.getTick();
+				})
+				.thenWaitUntil(() -> helper.assertTrue(state(zombie) == CampMemberMind.State.HOME && zombie.getTarget() == player[0],
+						"the player back inside its leash, it chases again: " + MobTrace.minds(zombie)))
+				.thenExecute(() -> helper.assertTrue(helper.getTick() - at[0] <= 5, "chases within 5 ticks, took " + (helper.getTick() - at[0])))
+				.thenExecuteAfter(60, () -> helper.assertTrue(state(zombie) == CampMemberMind.State.HOME && zombie.getTarget() == player[0]
+						&& zombie.distanceTo(player[0]) < 10.0, "it keeps chasing the player homeward, no second stare: " + MobTrace.minds(zombie)))
+				.thenSucceed();
+	}
+
 	/**
 	 * Walled off from home (glass all round it), a camp zombie gives up within about 5 s of walking (stranded, well
 	 * inside its 60 s limit), stays put for its stranded time, then tries again.
