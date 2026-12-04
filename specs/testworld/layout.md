@@ -5,9 +5,8 @@ Part of the [test world spec](README.md).
 
 - **Hub** (0, 7): polished andesite plaza with dirt paths to every station.
   - Signs at z 3 (x -7..7, every other block): Gem Grounds (-7; [gem grounds](gem-grounds.md)), Extra Recipes (-5), Graveyard (-3), Test World info (-1), Loot Display (1), Combat Arena (3), Glider Tower (5), Infused Gems (7).
-  - Signs at z 5: Cairns click sign (-7), Showcase (5), Fresh copy? (7, how to reset).
+  - Signs at z 5: Cairns click sign (-7), New Wing click sign (-5; [New Wing](new-wing.md)), Creepers (-3), Showcase (5), Fresh copy? (7, how to reset).
   - Gem Grounds and Wardrobe signs at (-2/2, 11), facing south.
-  - **Known issue:** `hub.mcfunction` places the Creepers sign at (-7, -60, 3), but `grounds.mcfunction` runs later and places the Gem Grounds sign on the same spot, so the hub has no Creepers sign. Needs a free spot for one of them.
 - **Graveyard** x -44..-14, z -44..-14, mossy cobblestone wall with a gap at x -20..-18.
   - Skeleton row z -18 and zombie row z -24, on coarse dirt: each sitting then lying, facing N, E, S, W (8 per row), with full gear / weapon only / nothing / weapon plus one armor piece.
   - A chest of sleeper items (both poses), a Silk Touch pick, wool, TNT.

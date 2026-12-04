@@ -202,3 +202,13 @@ execute if entity @e[type=minecraft:enderman,tag=tw_enderman,x=-207,y=-60,z=6,di
 execute if entity @e[type=minecraft:enderman,tag=!tw_enderman,x=-217,y=-60,z=8,distance=..30]
 execute if block -196 199 0 minecraft:dirt
 execute positioned -218 -60 6 run bubbas_reworked_mobs cairn locate
+# new wing (east): golems, ropes/vines, glimmer, wanderers, lava fishing & mining
+forceload add 110 -30 185 45
+execute if entity @e[type=bubbas_world_tweaks:tether_golem,x=132,y=-52,z=-7,distance=..8]
+execute if entity @e[type=bubbas_world_tweaks:glimmer,x=120,y=-58,z=16,distance=..8]
+execute if entity @e[type=bubbas_reworked_mobs:wandering_explorer,x=142,y=-60,z=14,distance=..4]
+execute if entity @e[type=bubbas_reworked_mobs:wandering_apothecary,x=148,y=-60,z=14,distance=..4]
+execute if entity @e[type=bubbas_reworked_mobs:wandering_drover,x=154,y=-60,z=14,distance=..4]
+execute if block 150 -60 -2 minecraft:loom
+execute if block 172 -61 11 bubbas_world_tweaks:soulfire_lava
+

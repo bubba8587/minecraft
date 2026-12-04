@@ -30,6 +30,7 @@ A superflat world with a station for every playable feature, so the owner can tr
 - [Layout](layout.md): coordinates of the hub and every station, the Showcase, paths.
 - [Gem Testing Grounds](gem-grounds.md): click signs, kit signs, command blocks, the wardrobe and every gem station, the boss arena.
 - [Beacons and warding](beacons-and-warding.md): the beacon yard, the Poison trap, the bell lane, light-calm rings, the paired beacons room.
+- [New Wing](new-wing.md): east wing for Golems (incl. Tether Golem), Rope & Swinging Vines, The Glimmer, Wandering NPCs, Lava Fishing, and Reworked Mining.
 - [The natural world](natural-world.md): `tools/build-naturalworld.py` and where its signs land.
 - [Screenshots](screenshots.md): the test world tour, its parts and checks.
 
