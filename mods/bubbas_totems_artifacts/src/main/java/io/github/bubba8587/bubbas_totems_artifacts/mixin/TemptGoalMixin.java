@@ -22,6 +22,9 @@ abstract class TemptGoalMixin {
 	@Inject(method = "shouldFollow", at = @At("HEAD"), cancellable = true)
 	private void bta$herdingTotem(LivingEntity player, CallbackInfoReturnable<Boolean> cir) {
 		if (Herding.isLivestock(this.mob) && Herding.holds(player)) {
+			if (player instanceof net.minecraft.world.entity.player.Player p) {
+				io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(p, "herding_led");
+			}
 			cir.setReturnValue(true);
 		}
 	}

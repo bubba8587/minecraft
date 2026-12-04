@@ -37,6 +37,9 @@ public final class GemLoot {
 	private static final ThreadLocal<int[]> SPAWN_DEPTH = ThreadLocal.withInitial(() -> new int[1]);
 	private static final Map<Identifier, ResourceKey<LootTable>> INJECT = new LinkedHashMap<>();
 	private static final Map<Identifier, ResourceKey<LootItemFunction>> EQUIPMENT = new LinkedHashMap<>();
+	private static final Identifier LAVA_FISHING_TREASURE = Identifier.fromNamespaceAndPath("bubbas_world_tweaks", "gameplay/fishing/lava/treasure");
+	private static final ResourceKey<LootTable> LAVA_FISHING_INJECT = ResourceKey.create(Registries.LOOT_TABLE,
+			BubbasInfusedGems.id("inject/gameplay/fishing/lava_treasure"));
 
 	private GemLoot() {
 	}
@@ -62,6 +65,9 @@ public final class GemLoot {
 			ResourceKey<LootTable> inject = INJECT.get(key.identifier());
 			if (inject != null) {
 				builder.withPool(LootPool.lootPool().add(NestedLootTable.lootTableReference(registries.getOrThrow(inject))));
+			}
+			if (key.identifier().equals(LAVA_FISHING_TREASURE)) {
+				builder.withPool(LootPool.lootPool().add(NestedLootTable.lootTableReference(registries.getOrThrow(LAVA_FISHING_INJECT))));
 			}
 			ResourceKey<LootItemFunction> modifier = EQUIPMENT.get(key.identifier());
 			if (modifier != null) {

@@ -107,6 +107,7 @@ public final class SeekingMap {
 		spawnCarrier(level, pos, map);
 		stop(level, pos);
 		level.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0F, 1.0F);
+		io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "seeking_map_started");
 		return true;
 	}
 

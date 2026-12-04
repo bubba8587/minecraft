@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_totems_artifacts:seeking",
+  "criteria": {
+    "seeking_map_started": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "seeking_map_started"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.seeking_map.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.seeking_map.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "seeking_map_started"
+    ]
+  ]
+}

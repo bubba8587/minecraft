@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_totems_artifacts:root",
+  "criteria": {
+    "herding_led": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "herding_led"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:totem_of_herding"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.herding_lead.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.herding_lead.description"
+    }
+  },
+  "requirements": [
+    [
+      "herding_led"
+    ]
+  ]
+}

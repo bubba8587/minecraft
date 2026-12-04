@@ -20,6 +20,8 @@
 		"BoggedLurkMixin",
 		"CampGuardStrollMixin",
 		"CampMemberMixin",
+		"LookoutBowRangeMixin",
+		"LookoutCrossbowRangeMixin",
 		"FireWardMixin",
 		"HoglinHuntInvoker",
 		"MapCentreInvoker",

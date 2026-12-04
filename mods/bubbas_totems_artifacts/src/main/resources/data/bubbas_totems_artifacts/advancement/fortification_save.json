@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_totems_artifacts:root",
+  "criteria": {
+    "fortification_saved": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "fortification_saved"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:totem_of_fortification"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.fortification_save.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.fortification_save.description"
+    }
+  },
+  "requirements": [
+    [
+      "fortification_saved"
+    ]
+  ]
+}

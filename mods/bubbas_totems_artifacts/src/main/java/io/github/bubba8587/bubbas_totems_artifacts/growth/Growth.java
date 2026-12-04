@@ -86,6 +86,7 @@ public final class Growth {
 				}
 				level.playSound(null, pos, plant.getSoundType().getPlaceSound(), net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
 				level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 6, 0.3, 0.2, 0.3, 0.0);
+				io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.awardIn(level, box.inflate(8.0), "growth_planted");
 				return true;
 			}
 		}

@@ -150,6 +150,8 @@ public final class CampTuning {
 	public static final String FLOOR_TAG = CAMP_TAG + ".floor";
 	/** Entity tag on a tower lookout (its home stays its platform). */
 	public static final String LOOKOUT_TAG = CAMP_TAG + ".lookout";
+	/** Watchtower lookout engagement and firing range (blocks; vanilla pillager crossbow is 8, skeleton bow 15). */
+	public static final double LOOKOUT_RANGE = 24.0;
 
 	// --- mini dungeons (specs/monster-camps/dungeons.md "Camps become mini dungeons") ---
 

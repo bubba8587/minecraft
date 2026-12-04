@@ -1,0 +1,58 @@
+{
+	"type": "minecraft:fishing",
+	"pools": [
+		{
+			"rolls": 1,
+			"condition": {
+				"type": "minecraft:random_chance",
+				"chance": 0.08
+			},
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "bubbas_infused_gems:gem",
+					"weight": 2,
+					"modifier": {
+						"type": "bubbas_infused_gems:random_gem",
+						"effects": [
+							"minecraft:fire_resistance"
+						],
+						"infusion": [
+							1,
+							2,
+							2,
+							3
+						],
+						"tier": [
+							1,
+							2
+						],
+						"variant": "any"
+					}
+				},
+				{
+					"type": "minecraft:item",
+					"name": "bubbas_infused_gems:gem",
+					"weight": 1,
+					"modifier": {
+						"type": "bubbas_infused_gems:random_gem",
+						"effects": [
+							"minecraft:strength"
+						],
+						"infusion": [
+							1,
+							2,
+							2,
+							3
+						],
+						"tier": [
+							1,
+							2
+						],
+						"variant": "any"
+					}
+				}
+			]
+		}
+	]
+}

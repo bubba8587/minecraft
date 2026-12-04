@@ -35,7 +35,7 @@ Every camp member (`CAMP_TAG`, with a home) runs one mind, `camp/CampMemberMind`
 
 Both kinds, STARING, **the player comes back**: a surface member chases again (HOME, the player its target) once the player it watches is in sight and 4 blocks inside the leash (28 from home); a floor guard once that player is 4 blocks inside its chase leash (6 past its walk area) and the guard itself still stands in its sight area. The 4-block margin keeps a player on the line from flipping it between chasing and staring.
 
-**Ranged camp members** (`RangedAttackMob`: skeletons, strays, bogged, pillagers) keep their watched player as their target during STARING and continue drawing and firing through their vanilla ranged attack goal, while `CampMemberMind.afterGoals()` (at `customServerAiStep` tail) holds their legs still so they never approach further past the leash. Watchtower lookouts (`LOOKOUT_TAG`) use the same ground-holding hook on their tower whenever they have a target.
+**Ranged camp members** (`RangedAttackMob`: skeletons, strays, bogged, pillagers) keep their watched player as their target during STARING and continue drawing and firing through their vanilla ranged attack goal, while `CampMemberMind.afterGoals()` (at `customServerAiStep` tail) holds their legs still so they never approach further past the leash. Watchtower lookouts (`LOOKOUT_TAG`) use the same ground-holding hook on their tower whenever they have a target, with their follow and firing range extended to `LOOKOUT_RANGE` (24 blocks; `LookoutBowRangeMixin`, `LookoutCrossbowRangeMixin`) so they can shoot down from tower height.
 
 Only players count as attackers: a campmate's stray arrow never starts a fight back (vanilla's hurt-by still answers inside the home).
 

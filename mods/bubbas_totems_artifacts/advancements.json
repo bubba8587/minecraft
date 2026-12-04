@@ -419,6 +419,39 @@
 			"parent": "root",
 			"frame": "goal",
 			"event": "gathering_ring_active"
+		},
+		{
+			"id": "seeking_map",
+			"title": "Auto-Mapped",
+			"description": "Slip a map into a Totem of Seeking statue to let it fill itself in",
+			"icon": "filled_map",
+			"parent": "seeking",
+			"frame": "goal",
+			"event": "seeking_map_started"
+		},
+		{
+			"id": "growth_plant",
+			"title": "Green Thumb",
+			"description": "Let a Totem of Growth plant a dropped seed on its own",
+			"icon": "bubbas_totems_artifacts:totem_of_growth",
+			"parent": "root",
+			"event": "growth_planted"
+		},
+		{
+			"id": "fortification_save",
+			"title": "Blast Proof",
+			"description": "Save blocks from an explosion with a Totem of Fortification",
+			"icon": "bubbas_totems_artifacts:totem_of_fortification",
+			"parent": "root",
+			"event": "fortification_saved"
+		},
+		{
+			"id": "herding_lead",
+			"title": "Pied Piper",
+			"description": "Lead livestock with a Totem of Herding",
+			"icon": "bubbas_totems_artifacts:totem_of_herding",
+			"parent": "root",
+			"event": "herding_led"
 		}
 	]
 }

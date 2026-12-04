@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_totems_artifacts:root",
+  "criteria": {
+    "growth_planted": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "growth_planted"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:totem_of_growth"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.growth_plant.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.growth_plant.description"
+    }
+  },
+  "requirements": [
+    [
+      "growth_planted"
+    ]
+  ]
+}

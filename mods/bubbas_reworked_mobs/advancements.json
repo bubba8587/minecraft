@@ -149,9 +149,10 @@
 		{
 			"id": "dead/camp",
 			"title": "Unhappy Campers",
-			"description": "Discover a monster camp",
+			"description": "Discover a monster camp or outpost",
 			"icon": "skeleton_skull",
 			"parent": "dead/root",
+			"any": true,
 			"criteria": {
 				"camp": {
 					"trigger": "minecraft:location",
@@ -162,6 +163,34 @@
 							"predicate": {
 								"minecraft:location": {
 									"structures": "bubbas_reworked_mobs:monster_camp"
+								}
+							}
+						}
+					}
+				},
+				"outpost": {
+					"trigger": "minecraft:location",
+					"conditions": {
+						"player": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:location": {
+									"structures": "minecraft:pillager_outpost"
+								}
+							}
+						}
+					}
+				},
+				"nether_outpost": {
+					"trigger": "minecraft:location",
+					"conditions": {
+						"player": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:location": {
+									"structures": "bubbas_reworked_mobs:nether_outpost"
 								}
 							}
 						}

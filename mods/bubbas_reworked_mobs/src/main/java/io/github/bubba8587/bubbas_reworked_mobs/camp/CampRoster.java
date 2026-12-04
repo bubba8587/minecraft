@@ -67,8 +67,7 @@ public final class CampRoster {
 			if (mob != null) {
 				mobs.add(mob);
 				if (lookout) {
-					mob.addTag(CampTuning.LOOKOUT_TAG);
-					mob.setHomeTo(at, 2); // the lookout stays up its tower
+					postLookout(mob, at);
 				}
 			}
 		}
@@ -80,6 +79,16 @@ public final class CampRoster {
 		livestock(level, site, random);
 		io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins.seat(level, site); // the outpost's boss, off the roster
 		return mobs;
+	}
+
+	/** Tags a tower lookout, anchors its 2-block home, and widens its follow range to {@link CampTuning#LOOKOUT_RANGE}. */
+	private static void postLookout(Mob mob, BlockPos at) {
+		mob.addTag(CampTuning.LOOKOUT_TAG);
+		mob.setHomeTo(at, 2);
+		AttributeInstance follow = mob.getAttribute(Attributes.FOLLOW_RANGE);
+		if (follow != null && follow.getBaseValue() < CampTuning.LOOKOUT_RANGE) {
+			follow.setBaseValue(CampTuning.LOOKOUT_RANGE);
+		}
 	}
 
 	/** A mini dungeon's roster (specs/monster-camps/dungeons.md "Roster and AI"). */
@@ -141,8 +150,7 @@ public final class CampRoster {
 			Mob mob = one(level, site, kind, kind.mob(), at, random, false, lookout);
 			if (mob != null) {
 				if (lookout) {
-					mob.addTag(CampTuning.LOOKOUT_TAG);
-					mob.setHomeTo(at, 2); // the lookout stays up its tower
+					postLookout(mob, at);
 				} else if (shelter >= 0) {
 					CampPosts.postShelter(mob, site, shelter);
 				} else {
@@ -193,8 +201,7 @@ public final class CampRoster {
 			Mob mob = pillager(level, site, lookout ? top.get(i) : outpostGround(level, site, foot, random), random, false);
 			if (mob != null) {
 				if (lookout) {
-					mob.addTag(CampTuning.LOOKOUT_TAG);
-					mob.setHomeTo(top.get(i), 2); // the lookout stays up its tower
+					postLookout(mob, top.get(i));
 				}
 				mobs.add(mob);
 			}

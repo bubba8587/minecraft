@@ -51,6 +51,7 @@ public final class Fortification {
 		}
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.SHIELD_BLOCK.value(), SoundSource.BLOCKS, 1.0F, 0.7F);
 		level.sendParticles(ParticleTypes.WAX_ON, center.x, center.y, center.z, Math.min(40, 8 + saved / 4), radius * 0.6, radius * 0.6, radius * 0.6, 0.5);
+		io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.awardIn(level, new AABB(center, center).inflate(24.0), "fortification_saved");
 		return kept;
 	}
 
