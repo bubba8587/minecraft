@@ -4,12 +4,12 @@ A modular, vanilla-first suite of **Fabric mods**, datapacks, and a **32x resour
 
 <table>
   <tr>
-    <td><img src="docs/previews/factories/fabricator-overview-nightvision.png" alt="Ancient Fabricator" /><br><sub><b>Reworked Mobs:</b> Ancient Fabricator & Warden's office</sub></td>
-    <td><img src="docs/previews/drowned/drowned-drag-deep.png" alt="Drowned dragging underwater" /><br><sub><b>Reworked Mobs:</b> Drowned shore lurkers dragging prey deep</sub></td>
+    <td><img src="docs/showcase/nether-outpost.png" alt="Nether Outpost gate in Crimson Forest" /><br><sub><b>Reworked Mobs:</b> Nether Outpost & piglin banners</sub></td>
+    <td><img src="docs/showcase/boss-piglin.png" alt="Boss Piglin and piglin brutes" /><br><sub><b>Reworked Mobs:</b> Boss Piglin defending an outpost</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/previews/totems/gathering-pulling.png" alt="Totem of Gathering" /><br><sub><b>Totems & Artifacts:</b> Totem of Gathering pulling loot</sub></td>
-    <td><img src="docs/previews/totems/hotbar-16x-and-32x.png" alt="16x and 32x Totems" /><br><sub><b>16x & 32x Art:</b> Vanilla 16x and Faithful-style 32x totems</sub></td>
+    <td><img src="docs/showcase/deepsea-fortress.png" alt="Deep-Sea Fortress on the ocean floor" /><br><sub><b>World Tweaks:</b> Deep-Sea Fortress in a lukewarm ocean</sub></td>
+    <td><img src="docs/showcase/ancient-fabricator.png" alt="Ancient Fabricator teleporter burst" /><br><sub><b>Reworked Mobs:</b> Ancient Fabricator teleporter & Warden's hall</sub></td>
   </tr>
 </table>
 

@@ -22,7 +22,7 @@ abstract class LookoutBowRangeMixin<T extends Monster & RangedAttackMob> {
 	@Shadow
 	private float attackRadiusSqr;
 
-	@Inject(method = "start", at = @At("HEAD"))
+	@Inject(method = "tick", at = @At("HEAD"))
 	private void brm$lookoutBowRange(CallbackInfo ci) {
 		if (this.mob.entityTags().contains(CampTuning.LOOKOUT_TAG)) {
 			float rangeSqr = (float) (CampTuning.LOOKOUT_RANGE * CampTuning.LOOKOUT_RANGE);

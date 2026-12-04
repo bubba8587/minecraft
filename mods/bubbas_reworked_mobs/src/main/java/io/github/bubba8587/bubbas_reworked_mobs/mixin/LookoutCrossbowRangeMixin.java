@@ -25,7 +25,7 @@ abstract class LookoutCrossbowRangeMixin<T extends Monster & CrossbowAttackMob> 
 	@Mutable
 	private float attackRadiusSqr;
 
-	@Inject(method = "start", at = @At("HEAD"))
+	@Inject(method = "tick", at = @At("HEAD"))
 	private void brm$lookoutCrossbowRange(CallbackInfo ci) {
 		if (this.mob.entityTags().contains(CampTuning.LOOKOUT_TAG)) {
 			float rangeSqr = (float) (CampTuning.LOOKOUT_RANGE * CampTuning.LOOKOUT_RANGE);
