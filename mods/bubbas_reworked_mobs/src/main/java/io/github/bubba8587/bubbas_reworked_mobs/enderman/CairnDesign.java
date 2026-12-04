@@ -655,6 +655,12 @@ public final class CairnDesign {
 
 	private void cactus(BlockPos base, BlockState sand) {
 		sunk(base, sand);
+		for (Direction side : HORIZONTAL) {
+			if (groundAt.applyAsInt(base.getX() + side.getStepX(), base.getZ() + side.getStepZ()) >= base.getY()
+					|| blocks.containsKey(base.relative(side))) {
+				return;
+			}
+		}
 		put(base, Blocks.CACTUS.defaultBlockState());
 		if (random.nextFloat() < 0.5F) {
 			put(base.above(), Blocks.CACTUS_FLOWER.defaultBlockState());

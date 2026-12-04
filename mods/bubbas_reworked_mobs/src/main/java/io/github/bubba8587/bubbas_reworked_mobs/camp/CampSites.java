@@ -109,6 +109,9 @@ public final class CampSites {
 		Sites sites = sites(level);
 		for (CampSite site : sites.byId.values()) {
 			if (nearest(players, site.centre) <= CampTuning.AWAY_RANGE) {
+				if (site.isOutpost() && site.tower == null) {
+					site.tower = towerOf(level, site.id);
+				}
 				changed |= refresh(level, site);
 				if (!site.tidied && tidy(level, site)) {
 					changed = true;
@@ -190,10 +193,12 @@ public final class CampSites {
 			if (stands && site.spawned && site.members.isEmpty()) {
 				site.rearmed = true; // a banner put back in a cleared camp
 			}
+			if (stands && !site.armed) {
+				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardIn(level,
+						net.minecraft.world.phys.AABB.of(site.box).inflate(CampTuning.ADVANCEMENT_MARGIN), "camp_rearmed");
+			}
 			if (!stands && site.armed && (!site.isOutpost() || site.tidied)) {
 				CampCleared.play(level, site);
-			}
-			if (!stands && !site.isOutpost()) {
 				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardIn(level,
 						net.minecraft.world.phys.AABB.of(site.box).inflate(CampTuning.ADVANCEMENT_MARGIN), "camp_cleared");
 			}

@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/clear_camp",
+  "criteria": {
+    "camp_rearmed": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "camp_rearmed"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:white_banner"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.rearm_camp.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.rearm_camp.description"
+    }
+  },
+  "requirements": [
+    [
+      "camp_rearmed"
+    ]
+  ]
+}

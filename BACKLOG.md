@@ -23,6 +23,7 @@ Each with the default that stands until the owner says otherwise.
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
 - **Failing milestone test:** `EndermanTotemsGameTest.bigPulseCoversItsAreaWithinBudget` ("pulse still running on tick 3002"); fails on f801a268 too, so it predates the soulfire work.
 - **Ancient Fabricators:** a test world station; check whether the ~45 "DUMMY block entity" warnings after `/ancient_fabricator place` also happen for a naturally generated one (load one in a fresh world and grep the log).
+- **Camp ranged-mob & watchtower lookout AI fork:** give watchtower lookouts (pillagers, skeletons & variants) a ground-holding AI so they don't leave their tower on `FIGHTING_BACK`, and let ranged camp mobs keep firing during `STARING` without approaching further (`specs/monster-camps/minds.md`).
 
 ### Bubba's Infused Gems
 - **Failing milestone test:** `BalanceReviewGameTest.weakHeroGemHasNoEmeraldFloor` ("price cut -1 on 3 emerald, expected 0"); fails on HEAD before the Soulguard gem removal.

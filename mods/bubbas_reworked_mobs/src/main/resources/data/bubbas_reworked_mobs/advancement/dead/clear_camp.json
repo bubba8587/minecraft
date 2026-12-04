@@ -1,5 +1,5 @@
 {
-  "parent": "bubbas_reworked_mobs:dead/camp_leader",
+  "parent": "bubbas_reworked_mobs:dead/camp",
   "criteria": {
     "camp_cleared": {
       "trigger": "bubbas_reworked_mobs:event",

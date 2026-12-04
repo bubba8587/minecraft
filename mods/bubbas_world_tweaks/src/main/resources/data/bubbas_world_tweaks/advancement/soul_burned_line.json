@@ -1,0 +1,36 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "bubbas_reworked_mobs"
+      ]
+    }
+  ],
+  "parent": "bubbas_world_tweaks:hot_catch",
+  "criteria": {
+    "soul_line_burned": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "soul_line_burned"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:soul_lantern"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.soul_burned_line.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.soul_burned_line.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "soul_line_burned"
+    ]
+  ]
+}

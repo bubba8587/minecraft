@@ -140,8 +140,9 @@ public class LavaFishingGameTest {
 				.filter(e -> e instanceof ApplyStatusEffectsConsumeEffect)
 				.flatMap(e -> ((ApplyStatusEffectsConsumeEffect) e).effects().stream()).toList();
 		helper.assertTrue(statuses.stream().noneMatch(s -> s.is(MobEffects.POISON)), item + " should not poison");
-		helper.assertTrue(statuses.stream().anyMatch(s -> s.is(MobEffects.HUNGER)) && statuses.stream().anyMatch(s -> s.is(MobEffects.NAUSEA)),
-				item + " should keep the pufferfish's Hunger and Nausea");
+		helper.assertTrue(soul ? statuses.stream().noneMatch(s -> s.is(MobEffects.HUNGER) || s.is(MobEffects.NAUSEA))
+				: statuses.stream().anyMatch(s -> s.is(MobEffects.HUNGER)) && statuses.stream().anyMatch(s -> s.is(MobEffects.NAUSEA)),
+				soul ? "a Ghost Puffer should have no Hunger or Nausea" : item + " should keep the pufferfish's Hunger and Nausea");
 		helper.assertTrue(effects.stream().anyMatch(e -> e instanceof PhasingConsumeEffect) == soul,
 				soul ? "a Ghost Puffer should start Phasing" : "a Blaze Puffer shouldn't start Phasing");
 		ServerPlayer eater = helper.makeMockServerPlayerInLevel();

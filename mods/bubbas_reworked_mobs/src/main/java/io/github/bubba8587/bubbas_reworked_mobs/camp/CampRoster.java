@@ -214,7 +214,9 @@ public final class CampRoster {
 		}
 		if (!stands) {
 			List<BlockPos> top = towerTop(level, site);
-			BlockPos at = top.isEmpty() ? towerFoot(level, site) : top.getFirst();
+			BlockPos foot = towerFoot(level, site);
+			BlockPos at = !top.isEmpty() ? top.getFirst() : site.box.isInside(foot) ? foot
+					: site.centre.atY(Math.clamp(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, site.centre.getX(), site.centre.getZ()), site.box.minY(), site.box.maxY()));
 			level.setBlock(at, net.minecraft.world.level.block.Blocks.BANNER.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState(), 3);
 			if (level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.BannerBlockEntity banner) {
 				banner.applyComponentsFromItemStack(net.minecraft.world.entity.raid.Raid.getOminousBannerInstance(level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));

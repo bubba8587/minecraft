@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_world_tweaks:root",
+  "criteria": {
+    "lava_line_burned": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "lava_line_burned"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:fishing_rod"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.burned_line.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.burned_line.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "lava_line_burned"
+    ]
+  ]
+}

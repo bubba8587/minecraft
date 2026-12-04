@@ -43,13 +43,15 @@ public final class LavaFish {
 	private LavaFish() {
 	}
 
-	/** A pufferfish's Hunger and Nausea, with burning (Soulfire for soul) in place of its Poison. */
+	/** Blaze Puffer keeps the pufferfish's Hunger and Nausea with burning; Ghost Puffer only starts Phasing. */
 	private static Consumable puffer(boolean soul) {
-		Consumable.Builder food = Consumables.defaultFood()
+		if (soul) {
+			return Consumables.defaultFood().onConsume(new PhasingConsumeEffect(WorldTweaksTuning.GHOST_PUFFER_PHASING_TICKS)).build();
+		}
+		return Consumables.defaultFood()
 				.onConsume(new ApplyStatusEffectsConsumeEffect(List.of(
-						new MobEffectInstance(MobEffects.HUNGER, 300, 2), new MobEffectInstance(MobEffects.NAUSEA, 300, 0))));
-		return (soul ? food.onConsume(new PhasingConsumeEffect(WorldTweaksTuning.GHOST_PUFFER_PHASING_TICKS))
-				: food.onConsume(new IgniteConsumeEffect(WorldTweaksTuning.PUFFER_BURN_SECONDS))).build();
+						new MobEffectInstance(MobEffects.HUNGER, 300, 2), new MobEffectInstance(MobEffects.NAUSEA, 300, 0))))
+				.onConsume(new IgniteConsumeEffect(WorldTweaksTuning.PUFFER_BURN_SECONDS)).build();
 	}
 
 	private static Item fish(String name, UnaryOperator<Item.Properties> props) {

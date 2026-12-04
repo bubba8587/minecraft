@@ -99,6 +99,10 @@ public abstract class FishingHookLavaMixin {
 		}
 		if (LavaFishing.lineBurns(hook)) {
 			if (hook.level() instanceof ServerLevel server) {
+				if (hook.getPlayerOwner() instanceof net.minecraft.server.level.ServerPlayer player) {
+					boolean soul = LavaFishing.inSoulfireLava(hook) && io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireHook.mobsLoaded();
+					io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(player, soul ? "soul_line_burned" : "lava_line_burned");
+				}
 				hook.playSound(SoundEvents.LAVA_EXTINGUISH, 0.5F, 2.0F);
 				server.sendParticles(ParticleTypes.LARGE_SMOKE, hook.getX(), hook.getY() + 0.3, hook.getZ(), 6, 0.1, 0.1, 0.1, 0.02);
 				hook.discard();

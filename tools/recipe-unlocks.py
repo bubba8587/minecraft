@@ -57,7 +57,9 @@ def data_roots():
 
 
 def norm(ref):
-	return ref if ref.startswith("#") or ":" in ref else "minecraft:" + ref
+	if ref.startswith("#"):
+		return ref if ":" in ref else "#minecraft:" + ref[1:]
+	return ref if ":" in ref else "minecraft:" + ref
 
 
 def ingredients(recipe):
@@ -72,7 +74,7 @@ def ingredients(recipe):
 	elif t == "minecraft:crafting_transmute":
 		raw = [recipe["input"], recipe["material"]]
 	elif t == "minecraft:smithing_transform":
-		raw = [recipe["base"], recipe["addition"]]
+		raw = [recipe[k] for k in ("template", "base", "addition") if k in recipe]
 	else:
 		raw = [recipe["ingredient"]]
 	out = []

@@ -74,7 +74,7 @@ public final class CampMemberMind {
 	}
 
 	/** A stare's next step (specs/monster-camps/minds.md, "States", STARING). */
-	static Stare stare(boolean guard, boolean hit, boolean hitInReach, boolean watchedGone, boolean settling, int unseen, boolean farAway, boolean cameBack) {
+	static Stare stare(boolean guard, boolean hit, boolean hitInReach, boolean watchedGone, boolean settling, boolean burning, int unseen, boolean farAway, boolean cameBack) {
 		if (hit) {
 			if (!guard) {
 				return Stare.FIGHT;
@@ -87,7 +87,7 @@ public final class CampMemberMind {
 		if (settling) {
 			return Stare.WATCH;
 		}
-		if (unseen >= CampTuning.STARE_UNSEEN || farAway) {
+		if (burning || unseen >= CampTuning.STARE_UNSEEN || farAway) {
 			return Stare.WALK_HOME;
 		}
 		return cameBack && unseen == 0 ? Stare.CHASE : Stare.WATCH;
@@ -226,8 +226,9 @@ public final class CampMemberMind {
 			farAway = this.mob.distanceToSqr(who) > range * range;
 			cameBack = this.cameBack(guard, who);
 		}
+		boolean burning = this.mob.isOnFire();
 		boolean hitInReach = hit != null && guard != null && guard.sees(hit.blockPosition()) && guard.sees(this.mob.blockPosition());
-		switch (stare(guard != null, hit != null, hitInReach, gone, this.phases.settling(), this.watchedUnseen, farAway, cameBack)) {
+		switch (stare(guard != null, hit != null, hitInReach, gone, this.phases.settling(), burning, this.watchedUnseen, farAway, cameBack)) {
 			case FIGHT -> {
 				this.attacker = hit;
 				this.go(State.FIGHTING_BACK, "hit by " + hit.getName().getString() + " while staring");
@@ -240,7 +241,7 @@ public final class CampMemberMind {
 			}
 			case CHASE -> this.chase(who, who.getName().getString() + " came back");
 			case WALK_HOME -> this.go(State.WALKING_HOME, gone ? "nobody to watch"
-					: farAway ? "watched " + who.getName().getString() + " go" : "lost sight of " + who.getName().getString());
+					: burning ? "burning" : farAway ? "watched " + who.getName().getString() + " go" : "lost sight of " + who.getName().getString());
 			case WATCH -> this.mob.getLookControl().setLookAt(who, 30.0F, 30.0F);
 		}
 	}

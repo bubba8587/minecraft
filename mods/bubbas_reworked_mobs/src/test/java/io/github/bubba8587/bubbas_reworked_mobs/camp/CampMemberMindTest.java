@@ -89,7 +89,14 @@ class CampMemberMindTest {
 		assertTrue(CampTuning.STARE_BEAT < CampTuning.STARE_MIN_TICKS, "the beat ends before the shortest stare");
 	}
 
+	@Test
+	void burningEndsAStareAfterItsBriefBeat() {
+		assertEquals(Stare.WATCH, CampMemberMind.stare(false, false, false, false, true, true, 0, false, false), "brief stare during the beat even while burning");
+		assertEquals(Stare.WALK_HOME, CampMemberMind.stare(false, false, false, false, false, true, 0, false, false), "burning ends the stare once the beat is done");
+		assertEquals(Stare.FIGHT, CampMemberMind.stare(false, true, false, false, false, true, 0, false, false), "a hit still outranks burning");
+	}
+
 	private static Stare stare(boolean guard, boolean hit, boolean hitInReach, boolean gone, boolean settling, int unseen, boolean farAway, boolean cameBack) {
-		return CampMemberMind.stare(guard, hit, hitInReach, gone, settling, unseen, farAway, cameBack);
+		return CampMemberMind.stare(guard, hit, hitInReach, gone, settling, false, unseen, farAway, cameBack);
 	}
 }

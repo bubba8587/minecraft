@@ -199,9 +199,17 @@
 			"title": "Strike the Colors",
 			"description": "Break a camp's last banner to clear it permanently",
 			"icon": "black_banner",
-			"parent": "dead/camp_leader",
+			"parent": "dead/camp",
 			"frame": "goal",
 			"event": "camp_cleared"
+		},
+		{
+			"id": "dead/rearm_camp",
+			"title": "Raise the Colors",
+			"description": "Place a matching banner back inside a cleared camp to re-arm it",
+			"icon": "white_banner",
+			"parent": "dead/clear_camp",
+			"event": "camp_rearmed"
 		},
 		{
 			"id": "dead/quiet_camp",

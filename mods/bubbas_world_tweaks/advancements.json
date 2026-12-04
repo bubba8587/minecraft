@@ -259,6 +259,27 @@
 					}
 				}
 			}
+		},
+		{
+			"id": "burned_line",
+			"title": "Wrong Bait",
+			"description": "Burn a fishing line in lava — Fire Fishing from Nether chests or piglins holds up",
+			"icon": "fishing_rod",
+			"parent": "root",
+			"hidden": true,
+			"event": "lava_line_burned"
+		},
+		{
+			"id": "soul_burned_line",
+			"title": "Wrong Flame",
+			"description": "Burn a fishing line in Soulfire Lava — Soulfire Lava calls for Soulguard",
+			"icon": "soul_lantern",
+			"parent": "hot_catch",
+			"hidden": true,
+			"event": "soul_line_burned",
+			"requires_mods": [
+				"bubbas_reworked_mobs"
+			]
 		}
 	]
 }
