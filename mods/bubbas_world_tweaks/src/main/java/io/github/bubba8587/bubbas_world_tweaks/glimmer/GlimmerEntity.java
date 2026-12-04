@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import io.github.bubba8587.bubbas_world_tweaks.shared.ai.Phases;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
@@ -61,12 +62,20 @@ public class GlimmerEntity extends PathfinderMob {
 	private static final EntityDataAccessor<Byte> DATA_STATE = SynchedEntityData.defineId(GlimmerEntity.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Byte> DATA_STAGE = SynchedEntityData.defineId(GlimmerEntity.class, EntityDataSerializers.BYTE);
 
+	private final Phases<State> mind = Phases.of("glimmer", State.class)
+			.openEnded(State.FOLLOWING, "follows owner and searches for open dark spots")
+			.openEnded(State.SETTLED, "illuminates chosen open spot until owner leaves or threat arrives")
+			.openEnded(State.PARKED, "parked in place by right-click at max light")
+			.limit(State.SPOOKED, WorldTweaksTuning.GLIMMER_SPOOK_TICKS, State.FOLLOWING)
+			.onExit(State.SETTLED, reason -> clearLightAndStage())
+			.onExit(State.PARKED, reason -> clearLightAndStage())
+			.start(State.FOLLOWING);
+
 	private @Nullable UUID ownerUuid;
 	private @Nullable BlockPos targetPos;
 	private @Nullable BlockPos litPos;
 	private int stageTicks;
 	private int searchCooldown;
-	private int spookTicks;
 
 	public GlimmerEntity(EntityType<? extends GlimmerEntity> type, Level level) {
 		super(type, level);
@@ -88,21 +97,30 @@ public class GlimmerEntity extends PathfinderMob {
 	}
 
 	public State state() {
+		if (!this.level().isClientSide()) {
+			return this.mind.state();
+		}
 		int ord = this.entityData.get(DATA_STATE);
 		State[] values = State.values();
 		return ord >= 0 && ord < values.length ? values[ord] : State.FOLLOWING;
 	}
 
 	public void setState(State next) {
-		if (this.state() == next) {
+		setState(next, "direct");
+	}
+
+	private void setState(State next, String reason) {
+		if (this.mind.state() == next) {
 			return;
 		}
-		if (next == State.FOLLOWING || next == State.SPOOKED) {
-			this.clearLightBlock();
-			this.setLightStage(0);
-			this.stageTicks = 0;
-		}
+		this.mind.go(next, reason);
 		this.entityData.set(DATA_STATE, (byte) next.ordinal());
+	}
+
+	private void clearLightAndStage() {
+		this.clearLightBlock();
+		this.setLightStage(0);
+		this.stageTicks = 0;
 	}
 
 	/** Current illumination stage: 0 = pale yellow-white (moving), 1 = light 5, 2 = light 10, 3 = light 15 (strong yellow). */
@@ -169,11 +187,11 @@ public class GlimmerEntity extends PathfinderMob {
 		}
 		ServerLevel server = (ServerLevel) this.level();
 		if (this.state() == State.PARKED) {
-			this.setState(State.FOLLOWING);
+			this.setState(State.FOLLOWING, "unparked");
 			this.targetPos = null;
 			this.playSound(SoundEvents.ALLAY_AMBIENT_WITH_ITEM, 0.8F, 1.3F);
 		} else {
-			this.setState(State.PARKED);
+			this.setState(State.PARKED, "parked");
 			this.targetPos = this.blockPosition();
 			this.setDeltaMovement(Vec3.ZERO);
 			this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9F, 1.25F);
@@ -189,22 +207,23 @@ public class GlimmerEntity extends PathfinderMob {
 			return;
 		}
 		ServerLevel server = (ServerLevel) this.level();
+		this.mind.tick();
+		this.entityData.set(DATA_STATE, (byte) this.mind.state().ordinal());
 		Player owner = this.ownerUuid == null ? null : server.getPlayerByUUID(this.ownerUuid);
 
 		// Check threats (Warden, Phantom, Enderman, Creeper, or water/rain)
 		Entity threat = findNearbyThreat(server);
 		boolean wet = this.isInWaterOrRain();
-		State cur = this.state();
+		State cur = this.mind.state();
 
 		if (cur != State.PARKED && (threat != null || wet)) {
 			if (cur != State.SPOOKED) {
-				this.setState(State.SPOOKED);
+				this.setState(State.SPOOKED, wet ? "wet" : "threat");
 				this.playSound(SoundEvents.ALLAY_HURT, 0.6F, 1.5F);
 			}
-			this.spookTicks = WorldTweaksTuning.GLIMMER_SPOOK_TICKS;
 		}
 
-		switch (this.state()) {
+		switch (this.mind.state()) {
 			case SPOOKED -> tickSpooked(server, owner, threat);
 			case PARKED -> tickIlluminating(server, true);
 			case SETTLED -> tickSettled(server, owner);
@@ -222,11 +241,7 @@ public class GlimmerEntity extends PathfinderMob {
 	}
 
 	private void tickSpooked(ServerLevel server, @Nullable Player owner, @Nullable Entity threat) {
-		this.clearLightBlock();
-		this.setLightStage(0);
-		if (this.spookTicks > 0) {
-			this.spookTicks--;
-		}
+		this.clearLightAndStage();
 		Vec3 fleeGoal;
 		if (owner != null && owner.isAlive() && !owner.isSpectator()) {
 			fleeGoal = owner.position().add(0.0, 1.8, 0.0);
@@ -237,10 +252,6 @@ public class GlimmerEntity extends PathfinderMob {
 			fleeGoal = this.position().add(0.0, 1.2, 0.0);
 		}
 		steerToward(fleeGoal, 0.28);
-		if (this.spookTicks <= 0 && threat == null && !this.isInWaterOrRain()) {
-			this.setState(State.FOLLOWING);
-			this.targetPos = null;
-		}
 	}
 
 	private void tickFollowing(ServerLevel server, @Nullable Player owner) {
@@ -457,7 +468,11 @@ public class GlimmerEntity extends PathfinderMob {
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
-		this.entityData.set(DATA_STATE, input.getByteOr("GlimmerState", (byte) State.FOLLOWING.ordinal()));
+		byte ord = input.getByteOr("GlimmerState", (byte) State.FOLLOWING.ordinal());
+		State[] values = State.values();
+		State loaded = ord >= 0 && ord < values.length ? values[ord] : State.FOLLOWING;
+		this.mind.go(loaded, "loaded");
+		this.entityData.set(DATA_STATE, (byte) loaded.ordinal());
 		this.entityData.set(DATA_STAGE, input.getByteOr("LightStage", (byte) 0));
 		this.ownerUuid = input.read("Owner", UUIDUtil.CODEC).orElse(null);
 		this.litPos = input.read("LitPos", BlockPos.CODEC).orElse(null);
