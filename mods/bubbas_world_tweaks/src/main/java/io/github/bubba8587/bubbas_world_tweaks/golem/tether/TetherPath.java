@@ -7,6 +7,8 @@ import java.util.List;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -148,11 +150,18 @@ public final class TetherPath {
 		return hit.getType() == HitResult.Type.MISS;
 	}
 
-	/** Emits End Rod guideline dots and a homeward travelling pulse along visible segments. */
+	private static final ParticleOptions INVALID_PARTICLE = new DustParticleOptions(0xFF4B2B, 0.9F);
+
+	/** Emits End Rod guideline dots and a homeward travelling pulse (red-orange when destination is obstructed). */
 	public void emitParticles(ServerLevel level, Vec3 golemPos, long gameTime, boolean sonarPulse) {
+		emitParticles(level, golemPos, gameTime, sonarPulse, true);
+	}
+
+	public void emitParticles(ServerLevel level, Vec3 golemPos, long gameTime, boolean sonarPulse, boolean valid) {
 		if (this.nodes.isEmpty()) {
 			return;
 		}
+		ParticleOptions particle = valid ? ParticleTypes.END_ROD : INVALID_PARTICLE;
 		List<Vec3> chain = new ArrayList<>(this.nodes.size() + 1);
 		chain.addAll(this.nodes);
 		if (golemPos.distanceToSqr(this.nodes.getLast()) > 0.25) {
@@ -193,7 +202,7 @@ public final class TetherPath {
 					}
 					double t = steps == 0 ? 0.5 : (double) s / steps;
 					Vec3 pt = end.lerp(start, t);
-					level.sendParticles(ParticleTypes.END_ROD, pt.x, pt.y, pt.z, 1, 0.02, 0.02, 0.02, 0.0);
+					level.sendParticles(particle, pt.x, pt.y, pt.z, 1, 0.02, 0.02, 0.02, 0.0);
 				}
 				double firstBead = pulseFromGolem - (distFromGolem % pulsePeriod);
 				if (firstBead < 0.0) {
@@ -203,8 +212,8 @@ public final class TetherPath {
 					double t = d / len;
 					Vec3 pt = end.lerp(start, t);
 					Vec3 towardHome = start.subtract(end).normalize().scale(0.06);
-					level.sendParticles(ParticleTypes.END_ROD, pt.x, pt.y, pt.z, 2, 0.04, 0.04, 0.04, 0.01);
-					level.sendParticles(ParticleTypes.END_ROD, pt.x + towardHome.x, pt.y + towardHome.y, pt.z + towardHome.z, 1, 0.0, 0.0, 0.0, 0.0);
+					level.sendParticles(particle, pt.x, pt.y, pt.z, 2, 0.04, 0.04, 0.04, 0.01);
+					level.sendParticles(particle, pt.x + towardHome.x, pt.y + towardHome.y, pt.z + towardHome.z, 1, 0.0, 0.0, 0.0, 0.0);
 				}
 			}
 			distFromGolem += len;

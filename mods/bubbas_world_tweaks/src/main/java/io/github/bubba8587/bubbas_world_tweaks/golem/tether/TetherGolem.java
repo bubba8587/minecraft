@@ -147,6 +147,9 @@ public class TetherGolem extends AbstractGolem {
 	 */
 	public boolean addStation(BlockPos lodestone) {
 		BlockPos imm = lodestone.immutable();
+		if (this.level() != null && !isValidStation(this.level(), imm)) {
+			return false;
+		}
 		if (this.stations.isEmpty()) {
 			this.setBasePos(imm);
 			return true;
@@ -248,7 +251,7 @@ public class TetherGolem extends AbstractGolem {
 				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, pitch);
 				server.sendParticles(ParticleTypes.END_ROD, nearby.getX() + 0.5, nearby.getY() + 1.2, nearby.getZ() + 0.5, 12, 0.25, 0.25, 0.25, 0.03);
 			} else if (!this.path.isEmpty()) {
-				this.path.emitParticles(server, this.centerPos(), server.getGameTime(), true);
+				this.path.emitParticles(server, this.centerPos(), server.getGameTime(), true, isDestinationClear(server));
 				this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9F, 1.15F);
 			}
 			return InteractionResult.SUCCESS;
@@ -304,31 +307,40 @@ public class TetherGolem extends AbstractGolem {
 			}
 		} else if (!this.reelSuppressed && !this.stations.isEmpty() && !this.isReeling() && this.reelPauseTicks <= 0) {
 			if (!atCurrentStation()) {
-				this.setFollowing(false);
-				this.transitTargetIndex = this.stationIndex;
-				this.reelPauseTicks = WorldTweaksTuning.TETHER_REEL_PAUSE_TICKS;
-				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 1.35F);
+				if (isStationClearOrUnloaded(server, this.stations.get(this.stationIndex))) {
+					this.setFollowing(false);
+					this.transitTargetIndex = this.stationIndex;
+					this.reelPauseTicks = WorldTweaksTuning.TETHER_REEL_PAUSE_TICKS;
+					this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 1.35F);
+				}
 			} else if (this.stations.size() >= 2) {
 				int nextIndex = (this.stationIndex + 1) % this.stations.size();
-				this.setFollowing(false);
-				loadTransitPath(this.stationIndex, nextIndex);
-				this.transitTargetIndex = nextIndex;
-				this.reelPauseTicks = WorldTweaksTuning.TETHER_REEL_PAUSE_TICKS;
-				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 1.35F);
+				if (isStationClearOrUnloaded(server, this.stations.get(nextIndex))) {
+					this.setFollowing(false);
+					loadTransitPath(this.stationIndex, nextIndex);
+					this.transitTargetIndex = nextIndex;
+					this.reelPauseTicks = WorldTweaksTuning.TETHER_REEL_PAUSE_TICKS;
+					this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 1.35F);
+				}
 			}
 		}
 
 		if (this.reelPauseTicks > 0) {
-			this.reelPauseTicks--;
-			this.setDeltaMovement(this.getDeltaMovement().scale(0.75));
-			if (this.reelPauseTicks % 15 == 0) {
-				Vec3 c = this.centerPos();
-				server.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 5, 0.25, 0.25, 0.25, 0.02);
-				this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 1.0F + 0.1F * (3 - this.reelPauseTicks / 20));
-			}
-			if (this.reelPauseTicks == 0) {
-				this.setReeling(true);
-				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.5F);
+			if (!isDestinationClear(server)) {
+				this.cancelReel();
+				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.8F, 0.55F);
+			} else {
+				this.reelPauseTicks--;
+				this.setDeltaMovement(this.getDeltaMovement().scale(0.75));
+				if (this.reelPauseTicks % 15 == 0) {
+					Vec3 c = this.centerPos();
+					server.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 5, 0.25, 0.25, 0.25, 0.02);
+					this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 1.0F + 0.1F * (3 - this.reelPauseTicks / 20));
+				}
+				if (this.reelPauseTicks == 0) {
+					this.setReeling(true);
+					this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.5F);
+				}
 			}
 		} else if (this.isReeling()) {
 			tickReel(server, cargo);
@@ -357,10 +369,12 @@ public class TetherGolem extends AbstractGolem {
 				this.path.record(server, this.centerPos());
 			}
 			if (server.getGameTime() % WorldTweaksTuning.TETHER_PARTICLE_INTERVAL == 0) {
-				this.path.emitParticles(server, this.centerPos(), server.getGameTime(), false);
+				this.path.emitParticles(server, this.centerPos(), server.getGameTime(), false, isDestinationClear(server));
 				if (!this.isReeling() && !this.isFollowing() && !this.legs.isEmpty()) {
 					int legIdx = Math.min(this.stationIndex, this.legs.size() - 1);
-					this.legs.get(legIdx).emitParticles(server, this.centerPos(), server.getGameTime(), false);
+					int nextIdx = (this.stationIndex + 1) % this.stations.size();
+					boolean legValid = isStationClearOrUnloaded(server, this.stations.get(nextIdx));
+					this.legs.get(legIdx).emitParticles(server, this.centerPos(), server.getGameTime(), false, legValid);
 				}
 			}
 		}
@@ -437,6 +451,12 @@ public class TetherGolem extends AbstractGolem {
 	private void tickReel(ServerLevel server, List<Entity> cargo) {
 		if (this.stations.isEmpty() || cargo.isEmpty()) {
 			this.cancelReel();
+			return;
+		}
+		if (!isDestinationClear(server)) {
+			this.cancelReel();
+			this.setDeltaMovement(Vec3.ZERO);
+			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.8F, 0.55F);
 			return;
 		}
 		if (this.path.isEmpty()) {
@@ -617,11 +637,33 @@ public class TetherGolem extends AbstractGolem {
 		return new Vec3(this.getX(), this.getY() + this.getBbHeight() * 0.5, this.getZ());
 	}
 
+	public static boolean isStationClear(Level level, BlockPos lodestone) {
+		BlockPos above = lodestone.above();
+		return level.getBlockState(above).getCollisionShape(level, above).isEmpty();
+	}
+
+	public static boolean isValidStation(Level level, BlockPos lodestone) {
+		return level.getBlockState(lodestone).is(Blocks.LODESTONE) && isStationClear(level, lodestone);
+	}
+
+	private static boolean isStationClearOrUnloaded(ServerLevel server, BlockPos lodestone) {
+		return !server.isLoaded(lodestone) || isStationClear(server, lodestone);
+	}
+
+	/** Whether the active destination Lodestone (transit target or current base) has a clear top block. */
+	public boolean isDestinationClear(ServerLevel server) {
+		if (this.stations.isEmpty()) {
+			return false;
+		}
+		int idx = this.transitTargetIndex >= 0 && this.transitTargetIndex < this.stations.size() ? this.transitTargetIndex : this.stationIndex;
+		return isStationClearOrUnloaded(server, this.stations.get(idx));
+	}
+
 	public static @Nullable BlockPos findNearestLodestone(Level level, BlockPos around, int radius) {
 		BlockPos best = null;
 		double bestSqr = Double.MAX_VALUE;
 		for (BlockPos pos : BlockPos.betweenClosed(around.offset(-radius, -radius, -radius), around.offset(radius, radius, radius))) {
-			if (level.getBlockState(pos).is(Blocks.LODESTONE)) {
+			if (isValidStation(level, pos)) {
 				double d = pos.distSqr(around);
 				if (d < bestSqr) {
 					bestSqr = d;

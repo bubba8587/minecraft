@@ -38,6 +38,7 @@ A **Tether Golem** is a small hovering Lodestone cube that follows you through c
   - Suspend Lodestones 6–7 blocks above open platforms to carry leashed mobs or boats cleanly over open air.
   - Right-clicking during the pause or cutting the Lead cancels the trip.
 - Breaking a remembered Lodestone removes it from the golem's route.
+- Each Lodestone must have a clear block above it (no solid block on top) to be added or pathed to; if a remembered Lodestone is covered, the golem keeps it in memory, tints that trail **red-orange**, and waits until the top is clear again.
 
 ## See also
 

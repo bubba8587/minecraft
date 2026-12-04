@@ -176,4 +176,45 @@ public class TetherGolemGameTest {
 			helper.assertTrue(golem.centerPos().distanceTo(bPt) < 0.25, "golem should center over B, dist=" + golem.centerPos().distanceTo(bPt));
 		});
 	}
+
+	@GameTest(maxTicks = 220)
+	public void obstructedLodestoneRefusedUntilCleared(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos aRel = new BlockPos(0, 1, 0);
+		BlockPos bRel = new BlockPos(4, 1, 4);
+		helper.setBlock(aRel, Blocks.LODESTONE);
+		helper.setBlock(bRel, Blocks.LODESTONE);
+		helper.setBlock(bRel.above(), Blocks.STONE);
+		BlockPos aAbs = helper.absolutePos(aRel);
+		BlockPos bAbs = helper.absolutePos(bRel);
+		Vec3 aPt = TetherPath.anchorPoint(aAbs);
+
+		TetherGolem golem = helper.spawn(TetherGolems.TETHER_GOLEM, new BlockPos(4, 2, 4));
+		golem.setBasePos(aAbs);
+		golem.tetherPath().record(level, aPt.add(2.0, 0.0, 2.0));
+		golem.tetherPath().record(level, aPt.add(4.0, 0.0, 4.0));
+
+		// Obstructed Lodestone cannot be added to memory or picked by findNearestLodestone.
+		helper.assertTrue(!golem.addStation(bAbs), "obstructed Lodestone should be rejected by addStation");
+		helper.assertTrue(TetherGolem.findNearestLodestone(level, bAbs, 1) == null, "findNearestLodestone should skip obstructed Lodestone");
+
+		// Cover base A temporarily; golem keeps A in memory, marks trail invalid, and refuses to reel.
+		helper.setBlock(aRel.above(), Blocks.STONE);
+		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(4, 1, 4));
+		pig.setLeashedTo(golem, true);
+
+		helper.runAfterDelay(10, () -> {
+			helper.assertTrue(golem.stations().size() == 1, "base station should stay in memory while temporarily obstructed");
+			helper.assertTrue(!golem.isDestinationClear(level), "obstructed destination should report invalid");
+			helper.assertTrue(!golem.isReeling() && golem.reelPauseTicks() == 0, "golem should refuse to reel toward obstructed Lodestone");
+			helper.setBlock(aRel.above(), Blocks.AIR);
+		});
+
+		helper.succeedWhen(() -> {
+			helper.assertTrue(golem.isDestinationClear(level), "cleared destination should report valid");
+			helper.assertTrue(!golem.isReeling() && golem.reelPauseTicks() == 0
+					&& golem.centerPos().distanceTo(aPt) < 0.25,
+					"golem should reel back and center on A once cleared, dist=" + golem.centerPos().distanceTo(aPt));
+		});
+	}
 }
