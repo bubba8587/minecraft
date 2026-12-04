@@ -45,7 +45,7 @@ Lava fish count toward your Fish Caught statistic. Dolphins aren't interested in
 |---|---|---|
 | **Fish** (most of the time) | Magma Cod, Ember Salmon, Blaze Puffer | Bonefish, Soul Salmon, Ghost Puffer |
 | **Junk** (about 1 in 10) | Charcoal, Coal, Netherrack, Basalt, Iron and Gold Nuggets, Magma Cream, Blaze Powder; with [[Bubba's Extra Recipes]], Quartz Shards | Bone, Bone Meal, Charcoal, Basalt; with [[Bubba's Extra Recipes]], Quartz Shards; with [[Bubba's Reworked Mobs]], Soul Blaze Powder |
-| **Treasure** (about 1 in 20, open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect) | Ghast Tear (twice as often), Gold Ingot, Bottles o' Enchanting; with [[Bubba's Reworked Mobs]], also [[Soulguard]], Soulflame and Soulfire Aspect books |
+| **Treasure** (about 1 in 20, open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect) | Ghast Tear (twice as often), Gold Ingot, Bottles o' Enchanting; with [[Bubba's Reworked Mobs]], also Soul Blaze Rods and [[Soulguard]], Soulflame and Soulfire Aspect books |
 
 - With Reworked Mobs, about 1 catch in 50 from open Soulfire Lava is one of its soul books (about 1 in 24 with Luck of the Sea III).
 

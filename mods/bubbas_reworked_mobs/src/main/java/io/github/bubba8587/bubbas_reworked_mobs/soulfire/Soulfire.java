@@ -92,6 +92,7 @@ public final class Soulfire {
 				return;
 			}
 			if (source != LootTableSource.REPLACED && key.identifier().equals(SoulfireTuning.SOUL_LAVA_TREASURE)) {
+				builder.modifyPools(pool -> pool.add(LootItem.lootTableItem(SOUL_BLAZE_ROD)));
 				for (ResourceKey<Enchantment> book : BOOK_ENCHANTMENTS) {
 					registries.lookupOrThrow(Registries.ENCHANTMENT).get(book).ifPresent(e -> builder.modifyPools(pool -> pool.add(
 							LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomEnchantment().withEnchantment(e)))));

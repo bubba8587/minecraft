@@ -53,9 +53,9 @@ public class LavaFishingGameTest {
 	static final Set<Item> LAVA_ITEMS = withModded(Set.of(LavaFish.MAGMA_COD, LavaFish.EMBER_SALMON, LavaFish.BLAZE_PUFFER,
 			Items.CHARCOAL, Items.COAL, Items.NETHERRACK, Items.BASALT, Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.MAGMA_CREAM, Items.BLAZE_POWDER,
 			Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.GILDED_BLACKSTONE, Items.ENCHANTED_BOOK), "bubbas_extra_recipes:quartz_shard");
-	static final Set<Item> SOUL_LAVA_ITEMS = withModded(withModded(Set.of(LavaFish.BONEFISH, LavaFish.SOUL_SALMON, LavaFish.GHOST_PUFFER,
+	static final Set<Item> SOUL_LAVA_ITEMS = withModded(withModded(withModded(Set.of(LavaFish.BONEFISH, LavaFish.SOUL_SALMON, LavaFish.GHOST_PUFFER,
 			Items.BONE, Items.BONE_MEAL, Items.CHARCOAL, Items.BASALT,
-			Items.GHAST_TEAR, Items.GOLD_INGOT, Items.EXPERIENCE_BOTTLE, Items.ENCHANTED_BOOK), "bubbas_reworked_mobs:soul_blaze_powder"),
+			Items.GHAST_TEAR, Items.GOLD_INGOT, Items.EXPERIENCE_BOTTLE, Items.ENCHANTED_BOOK), "bubbas_reworked_mobs:soul_blaze_powder"), "bubbas_reworked_mobs:soul_blaze_rod"),
 			"bubbas_extra_recipes:quartz_shard");
 	private static final int SURFACE = 2;
 	private static final BlockPos CENTER = new BlockPos(3, SURFACE, 3);
@@ -72,7 +72,7 @@ public class LavaFishingGameTest {
 		fish(helper, SoulfireLava.BLOCK, SOUL_LAVA_ITEMS);
 	}
 
-	/** With Reworked Mobs (-PwithMobs): Soulguard, Soulflame and Soulfire Aspect books are in the Soulfire Lava treasure. */
+	/** With Reworked Mobs (-PwithMobs): Soulguard, Soulflame and Soulfire Aspect books and Soul Blaze Rods are in the Soulfire Lava treasure. */
 	@GameTest
 	public void soulBooksInSoulfireLavaTreasure(GameTestHelper helper) {
 		if (!FabricLoader.getInstance().isModLoaded("bubbas_reworked_mobs")) {
@@ -89,9 +89,11 @@ public class LavaFishingGameTest {
 			for (ItemStack stack : table.getRandomItems(params)) {
 				ItemEnchantments stored = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
 				stored.keySet().forEach(e -> found.add(e.unwrapKey().orElseThrow().identifier().toString()));
+				found.add(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
 			}
 		}
-		for (String id : List.of("bubbas_reworked_mobs:soulguard", "bubbas_reworked_mobs:soulflame", "bubbas_reworked_mobs:soulfire_aspect")) {
+		for (String id : List.of("bubbas_reworked_mobs:soulguard", "bubbas_reworked_mobs:soulflame", "bubbas_reworked_mobs:soulfire_aspect",
+				"bubbas_reworked_mobs:soul_blaze_rod")) {
 			helper.assertTrue(found.contains(id), id + " never came out of 400 treasure rolls; found " + found);
 		}
 		helper.succeed();
