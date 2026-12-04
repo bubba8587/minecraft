@@ -95,8 +95,10 @@ LAVA = fish(("magma_cod", "ember_salmon", "blaze_puffer"), MAGMA, CRUST, 6.6)
 SOULFIRE = fish((None, "soul_salmon", "wisp_puffer"), SOUL, SOUL_CRUST, 8.2)[1:]
 
 
-# Eyes: near-white, warm for lava fish and cool for Soulfire Lava fish (owner, 2026-12-04); a 2x2 eye gets a darker lower right.
-EYE = {"lava": [(0xff, 0xfb, 0xee), (0xe6, 0xdc, 0xc8)], "soul": [(0xf4, 0xff, 0xff), (0xc8, 0xe4, 0xe6)]}
+# Eyes: a near-white eye, tinted warm on lava fish and cool on Soulfire Lava fish, in a dark socket of the body's crust (owner,
+# 2026-12-04: white-ish eyes, but pure white "doesn't seem right"); a 2x2 eye gets a dimmer lower-right pixel.
+EYE = {"lava": (0xff, 0xf0, 0xc8), "soul": (0xd8, 0xfc, 0xfd)}
+SOCKET = 1.2
 
 
 def eye_pixels(src):
@@ -126,9 +128,17 @@ def white_eyes(img, src, kind):
 	out = img.copy()
 	op = out.load()
 	eyes = eye_pixels(src)
+	crust = CRUST if kind == "lava" else SOUL_CRUST
 	for (x, y) in eyes:
-		shade = (x + 1, y) in eyes or (x, y + 1) in eyes
-		op[x, y] = (*EYE[kind][0 if shade else 1], 255) if len(eyes) > 2 else (*EYE[kind][0], 255)
+		for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+			q = (x + dx, y + dy)
+			if q not in eyes and op[q][3]:
+				op[q] = (*ramp(crust, SOCKET), 255)
+	big = len(eyes) > 2
+	for (x, y) in eyes:
+		lower_right = big and ((x - 1, y) in eyes or (x, y - 1) in eyes) and not ((x + 1, y) in eyes or (x, y + 1) in eyes)
+		c = tuple(round(v * 0.86) for v in EYE[kind]) if lower_right else EYE[kind]
+		op[x, y] = (*c, 255)
 	return out
 
 
