@@ -22,7 +22,7 @@ None of these spawn naturally; build them like iron or copper golems.
 
 ## Lava fishing
 
-- Fishing rods work in lava with the new Fire Fishing enchantment, and in Soulfire Lava with Soulguard (or Fire Fishing without Reworked Mobs): the bobber floats, a bite bursts into flame, and each lava has its own three fish (Magma Cod, Ember Salmon and Blaze Puffer; Bonefish, Soul Salmon and Ghost Puffer), already cooked and fireproof, plus junk and treasure (ghast tears, blaze rods, fire enchantment books). Treasure needs open lava, as in water.
+- Fishing rods work in lava with the new Fire Fishing enchantment, and in Soulfire Lava with Soulguard (or Fire Fishing without Reworked Mobs): the bobber floats, a bite bursts into flame, and each lava has its own three fish (Magma Cod, Ember Salmon and Blaze Puffer; Bonefish, Soul Salmon and Ghost Puffer), already cooked and fireproof, plus junk and treasure: lava feeds you and gives fire treasures, Soulfire Lava gives bones, experience and ghast tears. Treasure needs open lava, as in water.
 
 ## Deep-Sea Fortresses
 

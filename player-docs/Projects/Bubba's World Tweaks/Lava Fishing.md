@@ -9,7 +9,7 @@
 > | **Where** | Any lava, and [[Soulfire Lava]] |
 > | **Needs** | A fishing rod with Fire Fishing (lava) or [[Soulguard]] (Soulfire Lava) |
 
-**Lava fishing** lets you fish in lava with an enchanted fishing rod. Lava and [[Soulfire Lava]] each have their own fish and their own catch.
+**Lava fishing** lets you fish in lava with an enchanted fishing rod. Lava and [[Soulfire Lava]] each have their own fish and their own catch: lava feeds you and gives fire treasures, Soulfire Lava gives bones, experience and rare soul treasures.
 
 ## How it works
 
@@ -45,7 +45,7 @@ Lava fish count toward your Fish Caught statistic. Dolphins aren't interested in
 |---|---|---|
 | **Fish** (most of the time) | Magma Cod, Ember Salmon, Blaze Puffer | Bonefish, Soul Salmon, Ghost Puffer |
 | **Junk** (about 1 in 10) | Charcoal, Coal, Netherrack, Iron and Gold Nuggets, Magma Cream, Blaze Powder; with [[Bubba's Extra Recipes]], Quartz Shards | Bone, Bone Meal, Basalt; with [[Bubba's Reworked Mobs]], Soul Blaze Powder |
-| **Treasure** (about 1 in 20, open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect) | Ghast Tear (twice as often), Blaze Rod, Gold Ingot, a fire book; with [[Bubba's Reworked Mobs]], also [[Soulguard]], Soulflame and Soulfire Aspect books |
+| **Treasure** (about 1 in 20, open lava only) | Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect) | Ghast Tear, Bottles o' Enchanting; with [[Bubba's Reworked Mobs]], also [[Soulguard]], Soulflame and Soulfire Aspect books |
 
 - With Reworked Mobs, about 1 catch in 50 from open Soulfire Lava is one of its soul books (about 1 in 24 with Luck of the Sea III).
 

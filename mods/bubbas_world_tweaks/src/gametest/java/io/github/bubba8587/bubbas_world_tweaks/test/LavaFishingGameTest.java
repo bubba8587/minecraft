@@ -52,10 +52,10 @@ public class LavaFishingGameTest {
 	/** Every item the lava tables can give (catch, junk, treasure). */
 	static final Set<Item> LAVA_ITEMS = withModded(Set.of(LavaFish.MAGMA_COD, LavaFish.EMBER_SALMON, LavaFish.BLAZE_PUFFER,
 			Items.CHARCOAL, Items.COAL, Items.NETHERRACK, Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.MAGMA_CREAM, Items.BLAZE_POWDER,
-			Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.GILDED_BLACKSTONE, Items.ENCHANTED_BOOK), "bubbas_extra_recipes:quartz_shard");
+			Items.BLAZE_ROD, Items.GOLD_INGOT, Items.GILDED_BLACKSTONE, Items.ENCHANTED_BOOK), "bubbas_extra_recipes:quartz_shard");
 	static final Set<Item> SOUL_LAVA_ITEMS = withModded(Set.of(LavaFish.BONEFISH, LavaFish.SOUL_SALMON, LavaFish.GHOST_PUFFER,
 			Items.BONE, Items.BONE_MEAL, Items.BASALT,
-			Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.ENCHANTED_BOOK), "bubbas_reworked_mobs:soul_blaze_powder");
+			Items.GHAST_TEAR, Items.EXPERIENCE_BOTTLE, Items.ENCHANTED_BOOK), "bubbas_reworked_mobs:soul_blaze_powder");
 	private static final int SURFACE = 2;
 	private static final BlockPos CENTER = new BlockPos(3, SURFACE, 3);
 

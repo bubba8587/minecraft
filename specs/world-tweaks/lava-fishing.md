@@ -73,15 +73,16 @@ Both tables copy vanilla's `gameplay/fishing` shape. Junk has weight 10 and qual
 |---|---|---|
 | Fish, 85 % | Magma Cod 60, Ember Salmon 25, Blaze Puffer 13 | Bonefish 60, Soul Salmon 25, Ghost Puffer 13 |
 | Junk, 10 % | Charcoal 15, Coal 10, Netherrack 10, Iron Nugget x1-3 10, Gold Nugget x1-3 10, Magma Cream 10, Blaze Powder 5; with Extra Recipes, Quartz Shard x1-3 10 | Bone 20, Bone Meal x1-3 15, Basalt 10; with Reworked Mobs, Soul Blaze Powder 5 |
-| Treasure, 5 % (open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect, random level), 1 each | Ghast Tear 2, Blaze Rod 1, Gold Ingot 1, a fire book 1; with Reworked Mobs, a Soulguard, Soulflame and Soulfire Aspect book, 1 each |
+| Treasure, 5 % (open lava only) | Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect, random level), 1 each | Ghast Tear 2, Bottle o' Enchanting x2-4 2; with Reworked Mobs, a Soulguard, Soulflame and Soulfire Aspect book, 1 each |
 
+- **Each lava has its own job** (owner, 2026-12-04: "soulfire lava should be bones XP and rare soul treasures, lava fishing feeds you and fire treasures"). Lava: cooked fish, fire and fuel junk, fire treasure. Soulfire Lava: Bonefish and bones, experience (Soul Salmon, Bottles o' Enchanting; each bottle is 3 to 11 experience), and the soul treasure: Ghast Tears (ghasts are the soul sand valley's mob) and the soul books. No item is in both treasure tables.
 - **Junk is kept apart** (owner, 2026-12-04: "soulfire should only have soul blaze powder (keep them separate for the most part)"): no item is in both junk tables. Lava junk is fire and fuel, Soulfire Lava junk is bones. Quartz comes only as shards ("junk can include quartz *shards*"; 4 make a Nether Quartz), added by Extra Recipes (`ModItems.initialize`, Fabric loot table modify), so without it there's no quartz. Soul Blaze Powder is added by Reworked Mobs (`Soulfire.initialize`, `SoulfireTuning.SOUL_LAVA_JUNK`), at blaze powder's weight in lava junk.
-- **"Much more concentrated" Soulfire Lava** (owner, 2026-12-03, on Soulfire Lava): its treasure holds twice the Ghast Tears, and it is the only fishing source of Reworked Mobs' soul enchantments. Reworked Mobs adds the three books as extra entries in the table's one pool (`Soulfire.initialize`, `SoulfireTuning.SOUL_LAVA_TREASURE`), so each book is 1/8 of Soulfire Lava treasure:
+- **"Much more concentrated" Soulfire Lava** (owner, 2026-12-03, on Soulfire Lava): it is the only fishing source of Ghast Tears and of Reworked Mobs' soul enchantments. Reworked Mobs adds the three books as extra entries in the table's one pool (`Soulfire.initialize`, `SoulfireTuning.SOUL_LAVA_TREASURE`), so each book is 1/7 of Soulfire Lava treasure:
 
 | One soul book (any of the three) | No luck | Luck of the Sea III |
 |---|---|---|
-| Per catch in open Soulfire Lava | 1 in 53 (1.9 %) | 1 in 24 (4.2 %) |
-| Time, under the Nether roof, no Lure / Lure III | ~36 min / ~13 min | ~16 min / ~6 min |
+| Per catch in open Soulfire Lava | 1 in 47 (2.1 %) | 1 in 21 (4.9 %) |
+| Time, under the Nether roof, no Lure / Lure III | ~32 min / ~11 min | ~14 min / ~5 min |
 | For comparison: each Nether book chest | 4 % per book, 11.5 % for any of the three | |
 
 - **Nothing a generator or a structure already owns:** no soul sand or soul soil (the blue-ice generator makes those, `generators.md`), no netherite scrap (it stays non-renewable as in vanilla), and no soul blaze rods (only Soulfire Blazes drop them).

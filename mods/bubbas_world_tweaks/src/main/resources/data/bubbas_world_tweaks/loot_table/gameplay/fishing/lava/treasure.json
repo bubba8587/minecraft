@@ -6,10 +6,6 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:ghast_tear"
-        },
-        {
-          "type": "minecraft:item",
           "name": "minecraft:blaze_rod"
         },
         {
