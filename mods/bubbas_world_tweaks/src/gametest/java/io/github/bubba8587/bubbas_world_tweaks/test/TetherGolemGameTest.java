@@ -133,7 +133,7 @@ public class TetherGolemGameTest {
 			double pigDist = pig.position().distanceTo(p0);
 			helper.assertTrue(!golem.isReeling() && golem.reelPauseTicks() == 0,
 					"golem still reeling=" + golem.isReeling() + " pause=" + golem.reelPauseTicks());
-			helper.assertTrue(golemDist < 2.0, "golem should reach its Lodestone base, dist=" + golemDist);
+			helper.assertTrue(golemDist < 0.25, "golem should center over its Lodestone base, dist=" + golemDist);
 			helper.assertTrue(pigDist < 4.5, "leashed pig should be dragged near the Lodestone, dist=" + pigDist);
 		});
 	}
@@ -164,7 +164,7 @@ public class TetherGolemGameTest {
 		boolean[] arrivedAtA = {false};
 		helper.succeedWhen(() -> {
 			if (!arrivedAtA[0]) {
-				if (golem.stationIndex() == 0 && !golem.isReeling() && golem.reelPauseTicks() == 0 && golem.centerPos().distanceTo(aPt) < 1.5) {
+				if (golem.stationIndex() == 0 && !golem.isReeling() && golem.reelPauseTicks() == 0 && golem.centerPos().distanceTo(aPt) < 0.25) {
 					arrivedAtA[0] = true;
 					pig.removeLeash();
 					helper.runAfterDelay(2, () -> pig.setLeashedTo(golem, true));
@@ -173,7 +173,7 @@ public class TetherGolemGameTest {
 			}
 			helper.assertTrue(golem.stationIndex() == 1 && !golem.isReeling() && golem.reelPauseTicks() == 0,
 					"golem should cycle back to B (idx=" + golem.stationIndex() + ")");
-			helper.assertTrue(golem.centerPos().distanceTo(bPt) < 1.5, "golem should arrive at B");
+			helper.assertTrue(golem.centerPos().distanceTo(bPt) < 0.25, "golem should center over B, dist=" + golem.centerPos().distanceTo(bPt));
 		});
 	}
 }

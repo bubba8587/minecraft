@@ -449,16 +449,19 @@ public class TetherGolem extends AbstractGolem {
 			this.path.popLast();
 			target = this.path.lastNode();
 		}
-		if (this.path.size() <= 1 && here.distanceToSqr(target) <= 0.85 * 0.85) {
+		if (this.path.size() <= 1 && here.distanceToSqr(target) <= 0.18 * 0.18) {
 			if (this.transitTargetIndex >= 0 && this.transitTargetIndex < this.stations.size()) {
 				this.stationIndex = this.transitTargetIndex;
 			}
-			this.path.anchor(this.stations.get(this.stationIndex));
+			BlockPos dest = this.stations.get(this.stationIndex);
+			this.setPos(dest.getX() + 0.5, dest.getY() + 1.15, dest.getZ() + 0.5);
+			this.path.anchor(dest);
 			this.setDeltaMovement(Vec3.ZERO);
 			this.cancelReel();
 			this.reelSuppressed = true;
 			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.0F);
-			server.sendParticles(ParticleTypes.END_ROD, here.x, here.y, here.z, 12, 0.3, 0.3, 0.3, 0.03);
+			Vec3 centered = this.centerPos();
+			server.sendParticles(ParticleTypes.END_ROD, centered.x, centered.y, centered.z, 12, 0.3, 0.3, 0.3, 0.03);
 			return;
 		}
 
@@ -493,8 +496,12 @@ public class TetherGolem extends AbstractGolem {
 		double dist = step.length();
 		if (dist > 1e-3) {
 			Vec3 desired = step.scale(Math.min(WorldTweaksTuning.TETHER_REEL_SPEED, dist) / dist);
+			if (this.horizontalCollision && here.y < target.y + 0.15) {
+				desired = new Vec3(desired.x, Math.max(desired.y, 0.16), desired.z);
+			}
 			Vec3 cur = this.getDeltaMovement();
-			this.setDeltaMovement(cur.add(desired.subtract(cur).scale(0.35)));
+			double blend = this.path.size() <= 1 && dist < 1.2 ? 0.65 : 0.35;
+			this.setDeltaMovement(cur.add(desired.subtract(cur).scale(blend)));
 		}
 		if (this.tickCount % 3 == 0) {
 			server.sendParticles(ParticleTypes.END_ROD, here.x, here.y, here.z, 1, 0.05, 0.05, 0.05, 0.0);

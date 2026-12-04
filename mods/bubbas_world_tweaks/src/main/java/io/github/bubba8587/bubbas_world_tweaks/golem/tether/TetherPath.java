@@ -87,7 +87,7 @@ public final class TetherPath {
 	}
 
 	public static Vec3 anchorPoint(BlockPos lodestone) {
-		return new Vec3(lodestone.getX() + 0.5, lodestone.getY() + 1.25, lodestone.getZ() + 0.5);
+		return new Vec3(lodestone.getX() + 0.5, lodestone.getY() + 1.425, lodestone.getZ() + 0.5);
 	}
 
 	/** Records the golem's current position, pruning backtracked loops and straightening corners. */
