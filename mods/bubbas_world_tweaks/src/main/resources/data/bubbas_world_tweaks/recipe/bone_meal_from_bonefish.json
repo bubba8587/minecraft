@@ -1,9 +1,11 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "group": "bonemeal",
   "ingredients": [
     "bubbas_world_tweaks:bonefish"
   ],
   "result": {
-    "id": "minecraft:bone_block"
+    "id": "minecraft:bone_meal",
+    "count": 3
   }
 }

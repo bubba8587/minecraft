@@ -7,7 +7,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.IgniteConsumeEffect;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFish;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFishing;
@@ -32,7 +31,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
-import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -86,14 +84,10 @@ public class LavaFishingGameTest {
 		for (int i = 0; i < 400; i++) {
 			for (ItemStack stack : table.getRandomItems(params)) {
 				ItemEnchantments stored = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
-				stored.keySet().forEach(e -> {
-					found.add(e.unwrapKey().orElseThrow().identifier().toString());
-					helper.assertTrue(stored.getLevel(e) == e.value().getMaxLevel(), "Soulfire Lava treasure books should be max level: " + stored);
-				});
+				stored.keySet().forEach(e -> found.add(e.unwrapKey().orElseThrow().identifier().toString()));
 			}
 		}
-		for (String id : List.of("bubbas_reworked_mobs:soulguard", "bubbas_reworked_mobs:soulflame", "bubbas_reworked_mobs:soulfire_aspect",
-				"minecraft:fire_protection", "minecraft:flame", "minecraft:fire_aspect")) {
+		for (String id : List.of("bubbas_reworked_mobs:soulguard", "bubbas_reworked_mobs:soulflame", "bubbas_reworked_mobs:soulfire_aspect")) {
 			helper.assertTrue(found.contains(id), id + " never came out of 400 treasure rolls; found " + found);
 		}
 		helper.succeed();
@@ -116,14 +110,6 @@ public class LavaFishingGameTest {
 		puffer(helper, LavaFish.BLAZE_PUFFER, false);
 		puffer(helper, LavaFish.GHOST_PUFFER, true);
 		helper.assertTrue(!new ItemStack(LavaFish.BONEFISH).has(DataComponents.FOOD), "bonefish is bones, not food");
-		helper.assertTrue(new ItemStack(LavaFish.SOUL_SALMON).get(DataComponents.CONSUMABLE).onConsumeEffects().stream()
-				.filter(e -> e instanceof ApplyStatusEffectsConsumeEffect)
-				.flatMap(e -> ((ApplyStatusEffectsConsumeEffect) e).effects().stream())
-				.anyMatch(e -> e.is(MobEffects.FIRE_RESISTANCE) && e.getDuration() == WorldTweaksTuning.SOUL_SALMON_FIRE_RESISTANCE_TICKS),
-				"soul salmon should give Fire Resistance");
-		var bonefish = CraftingInput.of(1, 1, List.of(new ItemStack(LavaFish.BONEFISH)));
-		helper.assertTrue(recipes.getRecipeFor(RecipeType.CRAFTING, bonefish, helper.getLevel())
-				.map(r -> r.value().assemble(bonefish).is(Items.BONE_BLOCK)).orElse(false), "a bonefish should craft a bone block");
 		helper.succeed();
 	}
 

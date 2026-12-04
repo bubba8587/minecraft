@@ -18,8 +18,16 @@
           "name": "minecraft:gold_ingot"
         },
         {
-          "type": "minecraft:loot_table",
-          "value": "bubbas_world_tweaks:gameplay/fishing/soulfire_lava/fire_book"
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": [
+              "minecraft:fire_protection",
+              "minecraft:flame",
+              "minecraft:fire_aspect"
+            ]
+          }
         }
       ]
     }

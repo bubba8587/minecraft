@@ -47,8 +47,8 @@ Owner: "recolored and renamed vanilla fish as the actual catches. they should be
 
 | Vanilla fish (weight) | Lava fish | Soulfire Lava fish | Food |
 |---|---|---|---|
-| Cod (60) | Magma Cod | **Bonefish** | Magma Cod as cooked cod: 5 hunger, 6 saturation. Bonefish isn't food: it crafts into a bone block (9 bone meal; a bone gives 3) |
-| Salmon (25) | Ember Salmon | Soul Salmon | As cooked salmon: 6 hunger, 9.6 saturation. Soul Salmon also gives Fire Resistance for `SOUL_SALMON_FIRE_RESISTANCE_TICKS` (1:00) |
+| Cod (60) | Magma Cod | **Bonefish** | Magma Cod as cooked cod: 5 hunger, 6 saturation. Bonefish isn't food: it crafts into 3 bone meal, like a bone |
+| Salmon (25) | Ember Salmon | Soul Salmon | As cooked salmon: 6 hunger, 9.6 saturation |
 | Pufferfish (13) | Blaze Puffer | Ghost Puffer | 1 hunger like a pufferfish, with its Hunger III and Nausea for 15 s, but **burns instead of poisoning**: Blaze Puffer sets you on fire, Ghost Puffer sets you on Soulfire, for `PUFFER_BURN_SECONDS` (8 s) |
 
 - **Puffers burn (owner, 2026-12-04: "inflict fire / soulfire for eating them vs poison").** Eating one is stepping into its fire (owner, 2026-12-04: "like you'd stepped in the fire"): vanilla's in-fire hit, `PUFFER_FIRE_HIT` 1 for a fire block and `PUFFER_SOUL_FIRE_HIT` 2 for a soul fire block, then burning for a fire block's 8 s (`BaseFireBlock.fireIgnite`). A custom consume effect, `bubbas_world_tweaks:ignite` (`IgniteConsumeEffect`), sits beside vanilla's own status effect list in the food's consumable. Fireproof eaters skip it.
@@ -60,7 +60,6 @@ Owner: "recolored and renamed vanilla fish as the actual catches. they should be
 | Ghost Puffer (Soulfire 8 s, with Reworked Mobs) | ~12 (6 hearts) to the living | Yes | Water, Soulguard; Fire Resistance stops the fire part |
 | Ghost Puffer without Reworked Mobs | ~10, plain fire | Yes | As Blaze Puffer |
 
-- **Soul fish are worth the Soulguard rod** (owner, 2026-12-04: "for the cost of Soulguard on a fishing rod, treasure enchants and fish effects need to be pretty good... the soul fish besides puffer should do something special too"). Lava fish stay plain cooked food. Soul Salmon's Fire Resistance: a vanilla Fire Resistance potion is 3:00 for a blaze powder, a magma cream and a nether wart; one salmon is a third of that. Under the Nether roof a Soul Salmon comes about every 3 min with no Lure and every 66 s with Lure III, so a Lure III angler can stay fire-resistant while fishing. Fire Resistance stops the fire part of Soulfire, not the soul part. Bonefish is 60 % of the fish, so it averages 4.6 bone meal per Soulfire Lava catch (0.85 x 0.6 x 9).
 - **Tag `#bubbas_world_tweaks:lava_fishes`:** all six. A lava fish caught counts toward the "Fish Caught" stat, as vanilla's `#minecraft:fishes` do. They aren't in `#minecraft:fishes` itself, because dolphins chase and nautiluses eat what's in that tag.
 - **Art:** 16x recoloured from vanilla's fish, 32x from Faithful 32x's (`tools-local/make_lava_fish_textures.py`). Each source colour region maps by brightness onto its own ramp: magma for lava bodies and soul fire for Soulfire Lava bodies, with basalt crust for salmon heads, and puffer fins and bellies bright. **Eyes are nearly white, in a dark socket** (owner, 2026-12-04: white-ish eyes, but pure white "doesn't seem right"): cream (#fff0c8) on lava fish and ice white (#d8fcfd) on Soulfire Lava fish, ringed by the body's darkest crust shade. They replace the source's black eye on cod and salmon and the pupils on the puffers (not the mouth, which is the lowest of the darkest pixels). Tried and dropped: pure white with no rim and a pale tint with no rim (both read as a stray highlight on bright bodies), and a cloudy grey (reads as a dot). Bonefish keeps its soul-cyan eye. Bonefish is drawn. The 16x uses vanilla's cod silhouette: a skull, the spine, every third rib, the tail rays and a soul-cyan eye. The 32x is drawn at 32x from rounded bone parts (skull with an eye socket and mouth, spine, four pairs of curved ribs, a four-ray tail), lit from the upper left like Faithful 32x's bone. The first 32x was the 16x method run at 32, and it came out flat and stick-like (owner, 2026-12-04: "not great").
 
@@ -72,9 +71,9 @@ Both tables copy vanilla's `gameplay/fishing` shape. Junk has weight 10 and qual
 |---|---|---|
 | Fish, 85 % | Magma Cod 60, Ember Salmon 25, Blaze Puffer 13 | Bonefish 60, Soul Salmon 25, Ghost Puffer 13 |
 | Junk, 10 % | Charcoal 15, Bone 10, Coal 10, Netherrack 10, Basalt 10, Iron Nugget x1-3 10, Gold Nugget x1-3 10, Magma Cream 10, Nether Quartz 10, Blaze Powder 5 | Bone 20, Bone Meal x1-3 15, Charcoal 10, Basalt 10, Nether Quartz 10, Magma Cream 10, Blaze Powder 5 |
-| Treasure, 5 % (open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect, random level), 1 each | Ghast Tear 2, Blaze Rod 1, Gold Ingot 1, a max-level fire book 1 (Fire Protection IV, Flame or Fire Aspect II, from `soulfire_lava/fire_book`); with Reworked Mobs, a Soulguard, Soulflame and Soulfire Aspect II book, 1 each |
+| Treasure, 5 % (open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect, random level), 1 each | Ghast Tear 2, Blaze Rod 1, Gold Ingot 1, a fire book 1; with Reworked Mobs, a Soulguard, Soulflame and Soulfire Aspect book, 1 each |
 
-- **"Much more concentrated" Soulfire Lava** (owner, 2026-12-03, on Soulfire Lava): its treasure holds twice the Ghast Tears, every book in it is max level (lava's fire book rolls a random level), and it is the only fishing source of Reworked Mobs' soul enchantments. Reworked Mobs adds the three books as extra entries in the table's one pool (`Soulfire.initialize`, `SoulfireTuning.SOUL_LAVA_TREASURE`), so each book is 1/8 of Soulfire Lava treasure:
+- **"Much more concentrated" Soulfire Lava** (owner, 2026-12-03, on Soulfire Lava): its treasure holds twice the Ghast Tears, and it is the only fishing source of Reworked Mobs' soul enchantments. Reworked Mobs adds the three books as extra entries in the table's one pool (`Soulfire.initialize`, `SoulfireTuning.SOUL_LAVA_TREASURE`), so each book is 1/8 of Soulfire Lava treasure:
 
 | One soul book (any of the three) | No luck | Luck of the Sea III |
 |---|---|---|
@@ -101,7 +100,7 @@ Vanilla's open-water rule needs a 5x5 area two blocks deep around the hook, with
   - `lineBurnsWithoutTheRightEnchantment`: a bare rod's hook is gone in lava within 2 s; with `-PwithMobs`, so is a Fire Fishing rod's in Soulfire Lava;
   - `lavaEnchantmentsFitRods`: Fire Fishing goes on a rod at the table and isn't treasure; Soulguard goes on a rod, not as a primary item;
   - `lavaFishAreCookedFireproofAndUncookable`: all six are fireproof and in `#lava_fishes`, no smelting, smoking or campfire recipe takes them, cod and salmon feed 5 and 6, puffers carry the ignite effect (soul on the Ghost Puffer), Hunger and Nausea but no Poison, and eating one sets a player burning, and Bonefish isn't food;
-  - with `-PwithMobs`, 400 treasure rolls contain all three soul books and all three fire books, every one at max level.
+  - with `-PwithMobs`, 400 treasure rolls contain all three soul books.
 - **Client part `lavafishing`** (`LavaFishingClientGameTest`): lava-fishing-bob, -lure and -bite, the same three as soul-lava-fishing, and lava-fish-icons at 16x and 32x (the six fish beside a vanilla cod).
 - Game test areas are boxed in barrier walls, so a test player has to stand inside the area. One standing outside made every catch bounce back into the pool.
 - Written objective: a radius 4 natural Soulfire Lava pool counts as open lava at its center.
