@@ -154,29 +154,46 @@ public class TetherGolemClientGameTest implements FabricClientGameTest {
 				}
 				double gd = golems.getFirst().centerPos().distanceTo(bPt);
 				double pd = pigs.getFirst().position().distanceTo(platformBCenter);
-				if (gd > 2.0) {
-					throw new AssertionError("Tether Golem did not reach Upper Lodestone B: dist=" + gd);
+				if (gd > 0.25) {
+					throw new AssertionError("Tether Golem did not center over Upper Lodestone B: dist=" + gd);
 				}
 				if (pd > 4.5) {
 					throw new AssertionError("Leashed pig did not land on Upper Platform B: dist=" + pd + " pig=" + pigs.getFirst().position());
 				}
 			});
 			aimAt(context, bx + 0.5, by + 3.8, bz + 0.5, bx + 7.0, by + 6.2, bz + 7.0);
-			pulseLeg(server);
+			pulseLeg(server, true);
 			context.waitTicks(2);
 			context.takeScreenshot("tether-transit-end");
+
+			// 5. CENTERED CLOSE-UP: Tether Golem sitting dead-center above Upper Lodestone B
+			aimAt(context, bx + 0.5, by + 7.4, bz + 0.5, bx + 2.6, by + 8.6, bz + 2.6);
+			context.waitTicks(4);
+			context.takeScreenshot("tether-centered-b");
+
+			// 6. BLOCKED TRAIL: cap Lower Lodestone A (next station) with cobblestone; trail turns red-orange
+			server.runCommand("setblock %d %d %d minecraft:cobblestone".formatted(lodeA.getX(), lodeA.getY() + 1, lodeA.getZ()));
+			aimAt(context, x + 4.5, y + 7.5, z + 4.5, x - 9.5, y + 13.5, z + 15.5);
+			context.waitTicks(12);
+			pulseLeg(server, false);
+			context.waitTicks(2);
+			context.takeScreenshot("tether-blocked-trail");
 
 			BubbasWorldTweaksClientGameTest.hud(context, true);
 		}
 	}
 
 	private static void pulseLeg(TestServerContext server) {
+		pulseLeg(server, true);
+	}
+
+	private static void pulseLeg(TestServerContext server, boolean valid) {
 		server.runOnServer(s -> {
 			List<? extends TetherGolem> list = s.overworld().getEntities(TetherGolems.TETHER_GOLEM, e -> true);
 			if (!list.isEmpty()) {
 				TetherGolem g = list.getFirst();
 				for (TetherPath leg : g.legs()) {
-					leg.emitParticles(s.overworld(), g.centerPos(), s.overworld().getGameTime(), true);
+					leg.emitParticles(s.overworld(), g.centerPos(), s.overworld().getGameTime(), true, valid);
 				}
 			}
 		});
