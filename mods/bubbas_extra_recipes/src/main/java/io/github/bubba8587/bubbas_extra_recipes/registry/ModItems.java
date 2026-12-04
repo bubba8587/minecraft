@@ -1,6 +1,14 @@
 // dte:C3
 package io.github.bubba8587.bubbas_extra_recipes.registry;
 
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableSource;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.UniformGenerator;
 import io.github.bubba8587.bubbas_extra_recipes.BubbasExtraRecipes;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -50,7 +58,16 @@ public final class ModItems {
 		return Registry.register(BuiltInRegistries.ITEM, key, new Item(props.setId(key)));
 	}
 
+	/** World Tweaks' lava fishing junk, when that mod is present. */
+	private static final Identifier LAVA_JUNK = Identifier.fromNamespaceAndPath("bubbas_world_tweaks", "gameplay/fishing/lava/junk");
+
 	public static void initialize() {
+		LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
+			if (source != LootTableSource.REPLACED && key.identifier().equals(LAVA_JUNK)) {
+				builder.modifyPools(pool -> pool.add(LootItem.lootTableItem(QUARTZ_SHARD).setWeight(10).apply(SetItemCountFunction.setCount(
+						Holder.direct(new UniformGenerator(Holder.direct(new ConstantValue(1)), Holder.direct(new ConstantValue(3))))))));
+			}
+		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
 				.register(output -> output.insertAfter(Items.ELYTRA, GLIDER));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)

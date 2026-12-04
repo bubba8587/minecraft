@@ -34,7 +34,8 @@ public final class LavaFish {
 
 	// --- Soulfire Lava ---
 	public static final Item BONEFISH = fish("bonefish", p -> p);
-	public static final Item SOUL_SALMON = fish("soul_salmon", p -> p.food(Foods.COOKED_SALMON));
+	public static final Item SOUL_SALMON = fish("soul_salmon", p -> p.food(Foods.COOKED_SALMON, Consumables.defaultFood()
+			.onConsume(new ExperienceConsumeEffect(WorldTweaksTuning.SOUL_SALMON_XP_MIN, WorldTweaksTuning.SOUL_SALMON_XP_MAX)).build()));
 	public static final Item GHOST_PUFFER = fish("ghost_puffer", p -> p.food(Foods.PUFFERFISH, puffer(true)));
 
 	public static final List<Item> ALL = List.of(MAGMA_COD, EMBER_SALMON, BLAZE_PUFFER, BONEFISH, SOUL_SALMON, GHOST_PUFFER);
@@ -58,6 +59,7 @@ public final class LavaFish {
 
 	public static void initialize() {
 		Registry.register(BuiltInRegistries.CONSUME_EFFECT_TYPE, BubbasWorldTweaks.id("ignite"), IgniteConsumeEffect.TYPE);
+		Registry.register(BuiltInRegistries.CONSUME_EFFECT_TYPE, BubbasWorldTweaks.id("experience"), ExperienceConsumeEffect.TYPE);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(entries -> {
 			Item after = Items.PUFFERFISH;
 			for (Item fish : ALL) {

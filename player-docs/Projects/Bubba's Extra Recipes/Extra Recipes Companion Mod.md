@@ -25,6 +25,6 @@ The **Extra Recipes Companion Mod** is the Fabric mod version of [[Bubba's Extra
 ## Features
 
 - **[[The Glider]]**: a craftable glider that steers slower and has less durability than an elytra.
-- **Quartz Shards**: in a blast furnace, andesite yields 2 Quartz Shards, diorite 4, granite 8, and netherrack 1; four shards in a 2x2 craft one nether quartz.
+- **Quartz Shards**: in a blast furnace, andesite yields 2 Quartz Shards, diorite 4, granite 8, and netherrack 1; four shards in a 2x2 craft one nether quartz. With [[Bubba's World Tweaks]], they also turn up as junk when [[Lava Fishing|fishing in lava]].
   - Each stone returns the exact quartz it cost to craft, so quartz can be converted to stone and back without losing or duplicating any.
 - **[[Synthetic Diamond Ore]]**: placed ore from the blast-furnace recipe has a small chance to drop a diamond when mined.

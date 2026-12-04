@@ -26,6 +26,8 @@ public final class LavaFishing {
 	public static final ResourceKey<LootTable> LAVA = key("gameplay/fishing/lava");
 	public static final ResourceKey<LootTable> SOULFIRE_LAVA = key("gameplay/fishing/soulfire_lava");
 	public static final ResourceKey<LootTable> SOULFIRE_LAVA_TREASURE = key("gameplay/fishing/soulfire_lava/treasure");
+	public static final ResourceKey<LootTable> LAVA_JUNK = key("gameplay/fishing/lava/junk");
+	public static final ResourceKey<LootTable> SOULFIRE_LAVA_JUNK = key("gameplay/fishing/soulfire_lava/junk");
 	public static final ResourceKey<Enchantment> FIRE_FISHING = ResourceKey.create(Registries.ENCHANTMENT, BubbasWorldTweaks.id("fire_fishing"));
 	public static final ResourceKey<Enchantment> SOULGUARD = ResourceKey.create(Registries.ENCHANTMENT,
 			Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "soulguard"));

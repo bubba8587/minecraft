@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.IgniteConsumeEffect;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFish;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFishing;
@@ -19,12 +20,14 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.Item;
@@ -47,12 +50,12 @@ import net.minecraft.world.phys.Vec3;
 /** Lava fishing (specs/world-tweaks/lava-fishing.md): a real hook in a 7x7, 2-deep pool, caught with the rod. */
 public class LavaFishingGameTest {
 	/** Every item the lava tables can give (catch, junk, treasure). */
-	static final Set<Item> LAVA_ITEMS = Set.of(LavaFish.MAGMA_COD, LavaFish.EMBER_SALMON, LavaFish.BLAZE_PUFFER,
-			Items.CHARCOAL, Items.BONE, Items.COAL, Items.NETHERRACK, Items.BASALT, Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.MAGMA_CREAM,
-			Items.QUARTZ, Items.BLAZE_POWDER, Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.GILDED_BLACKSTONE, Items.ENCHANTED_BOOK);
-	static final Set<Item> SOUL_LAVA_ITEMS = Set.of(LavaFish.BONEFISH, LavaFish.SOUL_SALMON, LavaFish.GHOST_PUFFER,
-			Items.BONE, Items.BONE_MEAL, Items.CHARCOAL, Items.BASALT, Items.QUARTZ, Items.MAGMA_CREAM, Items.BLAZE_POWDER,
-			Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.ENCHANTED_BOOK);
+	static final Set<Item> LAVA_ITEMS = withModded(Set.of(LavaFish.MAGMA_COD, LavaFish.EMBER_SALMON, LavaFish.BLAZE_PUFFER,
+			Items.CHARCOAL, Items.COAL, Items.NETHERRACK, Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.MAGMA_CREAM, Items.BLAZE_POWDER,
+			Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.GILDED_BLACKSTONE, Items.ENCHANTED_BOOK), "bubbas_extra_recipes:quartz_shard");
+	static final Set<Item> SOUL_LAVA_ITEMS = withModded(Set.of(LavaFish.BONEFISH, LavaFish.SOUL_SALMON, LavaFish.GHOST_PUFFER,
+			Items.BONE, Items.BONE_MEAL, Items.BASALT,
+			Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.ENCHANTED_BOOK), "bubbas_reworked_mobs:soul_blaze_powder");
 	private static final int SURFACE = 2;
 	private static final BlockPos CENTER = new BlockPos(3, SURFACE, 3);
 
@@ -129,6 +132,52 @@ public class LavaFishingGameTest {
 		new ItemStack(item).finishUsingItem(helper.getLevel(), eater);
 		helper.assertTrue(eater.getRemainingFireTicks() > 0, item + " didn't set its eater on fire");
 		helper.getLevel().getServer().getPlayerList().remove(eater);
+	}
+
+	/** The set, plus an item another of our mods adds to these tables when it is loaded. */
+	private static Set<Item> withModded(Set<Item> items, String modded) {
+		Set<Item> all = new HashSet<>(items);
+		BuiltInRegistries.ITEM.getOptional(Identifier.parse(modded)).ifPresent(all::add);
+		return all;
+	}
+
+	/** Soul Salmon drops experience when eaten. */
+	@GameTest
+	public void soulSalmonGivesExperience(GameTestHelper helper) {
+		ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+		Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+		eater.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		eater.getFoodData().setFoodLevel(10);
+		new ItemStack(LavaFish.SOUL_SALMON).finishUsingItem(helper.getLevel(), eater);
+		int xp = helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, eater.getBoundingBox().inflate(2.0)).stream()
+				.mapToInt(ExperienceOrb::getValue).sum();
+		helper.getLevel().getServer().getPlayerList().remove(eater);
+		helper.assertTrue(xp >= WorldTweaksTuning.SOUL_SALMON_XP_MIN && xp <= WorldTweaksTuning.SOUL_SALMON_XP_MAX, "soul salmon gave " + xp + " xp");
+		helper.succeed();
+	}
+
+	/** With Reworked Mobs: Soulfire Lava junk holds Soul Blaze Powder, and neither junk table holds the other's powder. */
+	@GameTest
+	public void soulBlazePowderInSoulfireLavaJunk(GameTestHelper helper) {
+		if (!FabricLoader.getInstance().isModLoaded("bubbas_reworked_mobs")) {
+			helper.succeed();
+			return;
+		}
+		Item soulPowder = BuiltInRegistries.ITEM.getValue(Identifier.parse("bubbas_reworked_mobs:soul_blaze_powder"));
+		LootParams params = new LootParams.Builder(helper.getLevel())
+				.withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
+				.withParameter(LootContextParams.TOOL, new ItemStack(Items.FISHING_ROD))
+				.create(LootContextParamSets.FISHING);
+		var tables = helper.getLevel().getServer().reloadableRegistries();
+		Set<Item> soul = new HashSet<>();
+		Set<Item> lava = new HashSet<>();
+		for (int i = 0; i < 300; i++) {
+			tables.getLootTable(LavaFishing.SOULFIRE_LAVA_JUNK).getRandomItems(params).forEach(st -> soul.add(st.getItem()));
+			tables.getLootTable(LavaFishing.LAVA_JUNK).getRandomItems(params).forEach(st -> lava.add(st.getItem()));
+		}
+		helper.assertTrue(soul.contains(soulPowder) && !soul.contains(Items.BLAZE_POWDER), "soul junk: " + soul);
+		helper.assertTrue(!lava.contains(soulPowder) && lava.contains(Items.BLAZE_POWDER), "lava junk: " + lava);
+		helper.succeed();
 	}
 
 	private static int food(Item item) {

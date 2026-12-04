@@ -87,6 +87,10 @@ public final class Soulfire {
 		Registry.register(BuiltInRegistries.ENCHANTMENT_ENTITY_EFFECT_TYPE, BubbasReworkedMobs.id("soul_ignite"), SoulIgnite.CODEC);
 		DispenserBlock.registerProjectileBehavior(SOUL_FIRE_CHARGE);
 		LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
+			if (source != LootTableSource.REPLACED && key.identifier().equals(SoulfireTuning.SOUL_LAVA_JUNK)) {
+				builder.modifyPools(pool -> pool.add(LootItem.lootTableItem(SOUL_BLAZE_POWDER).setWeight(SoulfireTuning.SOUL_LAVA_JUNK_POWDER_WEIGHT)));
+				return;
+			}
 			if (source != LootTableSource.REPLACED && key.identifier().equals(SoulfireTuning.SOUL_LAVA_TREASURE)) {
 				for (ResourceKey<Enchantment> book : BOOK_ENCHANTMENTS) {
 					registries.lookupOrThrow(Registries.ENCHANTMENT).get(book).ifPresent(e -> builder.modifyPools(pool -> pool.add(

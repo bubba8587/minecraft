@@ -50,6 +50,10 @@ public final class SoulfireTuning {
 
 	/** World Tweaks' Soulfire Lava fishing treasure: each book is one more entry, as likely as one of its own. */
 	public static final Identifier SOUL_LAVA_TREASURE = Identifier.fromNamespaceAndPath("bubbas_world_tweaks", "gameplay/fishing/soulfire_lava/treasure");
+	/** World Tweaks' Soulfire Lava fishing junk: Soul Blaze Powder goes in, as blaze powder is in lava's. */
+	public static final Identifier SOUL_LAVA_JUNK = Identifier.fromNamespaceAndPath("bubbas_world_tweaks", "gameplay/fishing/soulfire_lava/junk");
+	/** Soul Blaze Powder's weight in Soulfire Lava junk (blaze powder's in lava junk). */
+	public static final int SOUL_LAVA_JUNK_POWDER_WEIGHT = 5;
 	/** Chance a book of each of Soulguard, Soulflame and Soulfire Aspect is added to each of these chests. */
 	public static final float BOOK_CHANCE = 0.04F;
 	/** Chance a skeleton spawning in a soul sand valley carries a Soulflame bow. */

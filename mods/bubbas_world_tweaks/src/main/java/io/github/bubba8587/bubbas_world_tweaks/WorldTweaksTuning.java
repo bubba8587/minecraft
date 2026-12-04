@@ -8,6 +8,9 @@ public final class WorldTweaksTuning {
 
 	/** Seconds a Blaze Puffer (fire) or Ghost Puffer (Soulfire) sets its eater burning: a vanilla fire block's. */
 	public static final float PUFFER_BURN_SECONDS = 8.0F;
+	/** Experience from eating a Soul Salmon, min to max (a fishing catch gives 1 to 6, a Bottle o' Enchanting 3 to 11). */
+	public static final int SOUL_SALMON_XP_MIN = 3;
+	public static final int SOUL_SALMON_XP_MAX = 7;
 	/** The in-fire hit on eating a Blaze Puffer: a vanilla fire block's. */
 	public static final float PUFFER_FIRE_HIT = 1.0F;
 	/** The in-fire hit on eating a Ghost Puffer: a vanilla soul fire block's. */
