@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:story/iron_tools",
+  "criteria": {
+    "pickaxe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_pickaxe",
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "minecraft:efficiency",
+                  "levels": {
+                    "min": 5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_pickaxe"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mining.story.efficiency_expert.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mining.story.efficiency_expert.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "pickaxe"
+    ]
+  ]
+}

@@ -192,4 +192,10 @@ public class BubbasReworkedMiningCoreGameTest {
 		helper.assertTrue(!trueUnbreaking.is(EnchantmentTags.ON_RANDOM_LOOT), "True Unbreaking on random loot");
 		helper.succeed();
 	}
+
+	/** Advancements: every one loads. */
+	@GameTest
+	public void everyAdvancementLoads(GameTestHelper helper) {
+		new AdvancementGameTest().everyAdvancementLoads(helper);
+	}
 }

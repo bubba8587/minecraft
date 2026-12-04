@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_extra_recipes:story/lab_grown",
+  "criteria": {
+    "synthetic_dud": {
+      "trigger": "bubbas_extra_recipes:event",
+      "conditions": {
+        "event": "synthetic_dud"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:coal_block"
+    },
+    "title": {
+      "translate": "advancements.bubbas_extra_recipes.story.lab_dud.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_extra_recipes.story.lab_dud.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "synthetic_dud"
+    ]
+  ]
+}

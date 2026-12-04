@@ -1,0 +1,31 @@
+{
+  "parent": "bubbas_reworked_mining:story/lucky_strike",
+  "criteria": {
+    "rare_find_diamond": {
+      "trigger": "bubbas_reworked_mining:event",
+      "conditions": {
+        "event": "rare_find_diamond"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mining.story.diamond_rough.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mining.story.diamond_rough.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "rare_find_diamond"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "parent": "minecraft:story/enchant_item",
+  "criteria": {
+    "book": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:enchanted_book",
+            "predicates": {
+              "minecraft:stored_enchantments": [
+                {
+                  "enchantments": "bubbas_reworked_mining:true_unbreaking"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mining.story.built_to_last.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mining.story.built_to_last.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "book"
+    ]
+  ]
+}

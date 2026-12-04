@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "leather": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:leather",
+            "components": {
+              "minecraft:lore": [
+                "Cured zombie flesh. Gross..."
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:leather"
+    },
+    "title": {
+      "translate": "advancements.bubbas_extra_recipes.husbandry.gross.title",
+      "fallback": "Gross..."
+    },
+    "description": {
+      "translate": "advancements.bubbas_extra_recipes.husbandry.gross.description",
+      "fallback": "Smoke rotten flesh into leather"
+    }
+  },
+  "requirements": [
+    [
+      "leather"
+    ]
+  ]
+}

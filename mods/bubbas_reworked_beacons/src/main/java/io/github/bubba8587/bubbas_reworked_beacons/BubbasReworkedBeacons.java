@@ -20,6 +20,7 @@ public class BubbasReworkedBeacons implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		io.github.bubba8587.bubbas_reworked_beacons.advancement.EventTrigger.register();
 		ModMenus.initialize();
 		ExtraStatesHandshake.initialize();
 	}

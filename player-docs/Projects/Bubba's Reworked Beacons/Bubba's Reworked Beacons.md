@@ -32,6 +32,10 @@ side: client and server
 - A beacon placed under a block hangs upside down.
 - An upside-down beacon above a normal one makes a pair with a wide area underground.
 
+## Advancements
+
+Five advancements in the vanilla Nether tab, after *Bring Home the Beacon*: power a beacon with an item, hang one upside down, pair two, power a pair of full pyramids, and one hidden one for when a beacon helps the wrong side.
+
 ## Installation
 
 - Installs like any Fabric mod (see [[Installing Fabric Mods]]).

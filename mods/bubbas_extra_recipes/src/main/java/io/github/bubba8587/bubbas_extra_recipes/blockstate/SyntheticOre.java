@@ -7,6 +7,10 @@ import io.github.bubba8587.bubbas_extra_recipes.network.ExtraStatesHandshake;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import io.github.bubba8587.bubbas_extra_recipes.advancement.EventTrigger;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -35,5 +39,12 @@ public final class SyntheticOre {
 
 	public static void initialize() {
 		ExtraStatesHandshake.initialize();
+		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
+			BlockState state = context.getOptional(LootContextParams.BLOCK_STATE);
+			if (drops.isEmpty() && state != null && isSynthetic(state)
+					&& context.getOptional(LootContextParams.THIS_ENTITY) instanceof ServerPlayer player) {
+				EventTrigger.award(player, "synthetic_dud");
+			}
+		});
 	}
 }

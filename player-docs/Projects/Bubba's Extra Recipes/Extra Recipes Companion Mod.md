@@ -22,6 +22,10 @@ The **Extra Recipes Companion Mod** is the Fabric mod version of [[Bubba's Extra
 - Must be installed on **both the client and server**.
 - A player who joins a server without it is prompted to install it.
 
+## Advancements
+
+Eight advancements in the vanilla Story, Adventure and Husbandry tabs, each next to the vanilla advancement it goes with. Four of them (cured leather, gunpowder, the trident and Synthetic Diamond Ore) come with the datapack too; the Quartz Shard, Glider and empty-ore ones need the mod.
+
 ## Features
 
 - **[[The Glider]]**: a craftable glider that steers slower and has less durability than an elytra.

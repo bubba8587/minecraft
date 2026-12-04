@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "gunpowder": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "bubbas_extra_recipes:calcite2gunpowder"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:gunpowder"
+    },
+    "title": {
+      "translate": "advancements.bubbas_extra_recipes.adventure.gunpowder.title",
+      "fallback": "No Creepers Harmed"
+    },
+    "description": {
+      "translate": "advancements.bubbas_extra_recipes.adventure.gunpowder.description",
+      "fallback": "Craft gunpowder from calcite, coal and sulfur spikes"
+    }
+  },
+  "requirements": [
+    [
+      "gunpowder"
+    ]
+  ]
+}

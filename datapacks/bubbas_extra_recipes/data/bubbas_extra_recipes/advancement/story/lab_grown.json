@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:story/mine_diamond",
+  "criteria": {
+    "ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:deepslate_diamond_ore",
+            "components": {
+              "minecraft:block_state": {
+                "synthetic": "true"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:deepslate_diamond_ore"
+    },
+    "title": {
+      "translate": "advancements.bubbas_extra_recipes.story.lab_grown.title",
+      "fallback": "Lab-Grown"
+    },
+    "description": {
+      "translate": "advancements.bubbas_extra_recipes.story.lab_grown.description",
+      "fallback": "Blast a coal block into Synthetic Diamond Ore"
+    }
+  },
+  "requirements": [
+    [
+      "ore"
+    ]
+  ]
+}

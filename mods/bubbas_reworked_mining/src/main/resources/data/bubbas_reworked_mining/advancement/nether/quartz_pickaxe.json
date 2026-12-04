@@ -1,0 +1,31 @@
+{
+  "parent": "minecraft:nether/root",
+  "criteria": {
+    "pickaxe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_reworked_mining:quartz_pickaxe"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_reworked_mining:quartz_pickaxe"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mining.nether.quartz_pickaxe.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mining.nether.quartz_pickaxe.description"
+    }
+  },
+  "requirements": [
+    [
+      "pickaxe"
+    ]
+  ]
+}

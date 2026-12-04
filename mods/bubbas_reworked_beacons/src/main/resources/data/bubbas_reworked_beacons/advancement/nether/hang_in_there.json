@@ -1,0 +1,33 @@
+{
+  "parent": "bubbas_reworked_beacons:nether/one_slot",
+  "criteria": {
+    "upside_down": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "minecraft:beacon",
+          "state": {
+            "upside_down": "true"
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:beacon"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_beacons.nether.hang_in_there.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_beacons.nether.hang_in_there.description"
+    }
+  },
+  "requirements": [
+    [
+      "upside_down"
+    ]
+  ]
+}

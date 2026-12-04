@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:story/mine_stone",
+  "criteria": {
+    "stone_bare_hand": {
+      "trigger": "bubbas_reworked_mining:event",
+      "conditions": {
+        "event": "stone_bare_hand"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:cobblestone"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mining.story.bare_knuckle.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mining.story.bare_knuckle.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "stone_bare_hand"
+    ]
+  ]
+}

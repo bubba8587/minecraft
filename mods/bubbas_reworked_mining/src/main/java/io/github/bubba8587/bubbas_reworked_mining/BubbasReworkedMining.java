@@ -20,8 +20,10 @@ public class BubbasReworkedMining implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		io.github.bubba8587.bubbas_reworked_mining.advancement.EventTrigger.register();
 		ModItems.initialize();
 		ModEnchantments.initialize();
 		MiningLoot.initialize();
+		io.github.bubba8587.bubbas_reworked_mining.advancement.MiningAdvancements.initialize();
 	}
 }

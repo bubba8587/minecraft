@@ -9,6 +9,7 @@
 			"io.github.bubba8587.bubbas_reworked_mining.test.BubbasReworkedMiningCoreGameTest"
 		],
 		"bubba-milestone-gametest": [
+			"io.github.bubba8587.bubbas_reworked_mining.test.AdvancementGameTest",
 			"io.github.bubba8587.bubbas_reworked_mining.test.MiningMilestoneGameTest"
 		],
 		"bubba-report-gametest": [

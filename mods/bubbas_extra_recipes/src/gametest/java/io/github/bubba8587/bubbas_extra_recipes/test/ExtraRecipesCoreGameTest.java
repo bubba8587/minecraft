@@ -23,4 +23,10 @@ public class ExtraRecipesCoreGameTest {
 	public void syntheticOreUsesItsOwnTableAndGivesNoXp(GameTestHelper helper) {
 		new SyntheticOreGameTest().syntheticOreUsesItsOwnTableAndGivesNoXp(helper);
 	}
+
+	/** Advancements: every one loads. */
+	@GameTest
+	public void everyAdvancementLoads(GameTestHelper helper) {
+		new AdvancementGameTest().everyAdvancementLoads(helper);
+	}
 }

@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:story/mine_stone",
+  "criteria": {
+    "quartz": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "bubbas_extra_recipes:quartz_from_shards"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_extra_recipes:quartz_shard"
+    },
+    "title": {
+      "translate": "advancements.bubbas_extra_recipes.story.quartz_shards.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_extra_recipes.story.quartz_shards.description"
+    }
+  },
+  "requirements": [
+    [
+      "quartz"
+    ]
+  ]
+}

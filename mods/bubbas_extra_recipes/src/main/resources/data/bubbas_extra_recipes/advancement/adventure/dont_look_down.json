@@ -1,0 +1,40 @@
+{
+  "parent": "bubbas_extra_recipes:adventure/homemade_wings",
+  "criteria": {
+    "gliding": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:flags": {
+              "is_fall_flying": true
+            },
+            "minecraft:equipment": {
+              "chest": {
+                "items": "bubbas_extra_recipes:glider"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:phantom_membrane"
+    },
+    "title": {
+      "translate": "advancements.bubbas_extra_recipes.adventure.dont_look_down.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_extra_recipes.adventure.dont_look_down.description"
+    }
+  },
+  "requirements": [
+    [
+      "gliding"
+    ]
+  ]
+}

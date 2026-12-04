@@ -9,6 +9,7 @@
 			"io.github.bubba8587.bubbas_extra_recipes.test.ExtraRecipesCoreGameTest"
 		],
 		"bubba-milestone-gametest": [
+			"io.github.bubba8587.bubbas_extra_recipes.test.AdvancementGameTest",
 			"io.github.bubba8587.bubbas_extra_recipes.test.BundledPacksGameTest",
 			"io.github.bubba8587.bubbas_extra_recipes.test.GliderGameTest",
 			"io.github.bubba8587.bubbas_extra_recipes.test.QuartzShardGameTest",

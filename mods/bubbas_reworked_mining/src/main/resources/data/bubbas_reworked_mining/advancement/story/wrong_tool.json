@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:story/mine_stone",
+  "criteria": {
+    "deepslate_weak_pick": {
+      "trigger": "bubbas_reworked_mining:event",
+      "conditions": {
+        "event": "deepslate_weak_pick"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:stone_pickaxe"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mining.story.wrong_tool.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mining.story.wrong_tool.description"
+    }
+  },
+  "requirements": [
+    [
+      "deepslate_weak_pick"
+    ]
+  ]
+}

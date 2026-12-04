@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "trident": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "bubbas_extra_recipes:trident"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:trident"
+    },
+    "title": {
+      "translate": "advancements.bubbas_extra_recipes.adventure.pitch_fork.title",
+      "fallback": "Pitch Fork"
+    },
+    "description": {
+      "translate": "advancements.bubbas_extra_recipes.adventure.pitch_fork.description",
+      "fallback": "Craft a trident from prismarine"
+    }
+  },
+  "requirements": [
+    [
+      "trident"
+    ]
+  ]
+}

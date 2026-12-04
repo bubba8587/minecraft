@@ -1,0 +1,36 @@
+{
+  "parent": "bubbas_reworked_beacons:nether/one_slot",
+  "criteria": {
+    "buffed": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "source_entity": {
+            "minecraft:effects": {
+              "minecraft:strength": {
+                "ambient": true
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_beacons.nether.everyones_invited.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_beacons.nether.everyones_invited.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "buffed"
+    ]
+  ]
+}

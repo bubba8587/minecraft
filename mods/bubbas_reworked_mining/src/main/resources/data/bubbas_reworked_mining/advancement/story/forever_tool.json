@@ -1,0 +1,49 @@
+{
+  "parent": "bubbas_reworked_mining:story/built_to_last",
+  "criteria": {
+    "tool": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:netherite_sword",
+              "minecraft:netherite_axe",
+              "minecraft:netherite_pickaxe",
+              "minecraft:netherite_shovel",
+              "minecraft:netherite_hoe",
+              "minecraft:netherite_spear"
+            ],
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "bubbas_reworked_mining:true_unbreaking"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_pickaxe"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mining.story.forever_tool.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mining.story.forever_tool.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "tool"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

@@ -9,7 +9,9 @@ import io.github.bubba8587.bubbas_reworked_beacons.api.BeaconPayload;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import io.github.bubba8587.bubbas_reworked_beacons.advancement.EventTrigger;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerLevel;
@@ -205,6 +207,21 @@ public final class BeaconLogic {
 			BubbasReworkedBeacons.LOGGER.error("Beacon payload {} failed at {}", payload.getClass().getName(), pos, e);
 		}
 		BeaconAreas.put(level, new BeaconAreas.ActiveBeacon(pos.immutable(), ctx.mode(), ctx.levels(), ctx.effectivePower(), ctx.area(),
-				item.copy(), level.getGameTime()));
+				item.copy(), level.getGameTime()));		awardAdvancements(level, ctx, rb);
+	}
+
+	/** Players in a powered beacon's area: Slot Machine, and the paired-beacon advancements. */
+	static void awardAdvancements(ServerLevel level, BeaconContext ctx, ReworkedBeacon rb) {
+		boolean paired = rb.bubba$isPaired();
+		boolean full = paired && rb.bubba$floorLevels() >= 4 && rb.bubba$ceilingLevels() >= 4;
+		for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, ctx.area())) {
+			EventTrigger.award(player, "beacon_payload");
+			if (paired) {
+				EventTrigger.award(player, "beacon_paired");
+			}
+			if (full) {
+				EventTrigger.award(player, "beacon_paired_full");
+			}
+		}
 	}
 }

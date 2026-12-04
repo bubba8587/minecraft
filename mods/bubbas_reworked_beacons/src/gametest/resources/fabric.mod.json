@@ -9,6 +9,7 @@
 			"io.github.bubba8587.bubbas_reworked_beacons.test.ReworkedBeaconsCoreGameTest"
 		],
 		"bubba-milestone-gametest": [
+			"io.github.bubba8587.bubbas_reworked_beacons.test.AdvancementGameTest",
 			"io.github.bubba8587.bubbas_reworked_beacons.test.BeaconEdgeGameTest",
 			"io.github.bubba8587.bubbas_reworked_beacons.test.BeaconGameTest"
 		],

@@ -8,6 +8,7 @@ edits: rerun after changing the source. --check exits 1 when a file is missing o
 Source format:
 {
   "namespace": "bubbas_world_tweaks",
+  "datapack": "datapacks/bubbas_extra_recipes",   # optional: the repo datapack that ships "in_datapack" ones
   "advancements": [
     {
       "id": "root",                      # path under data/<ns>/advancement/
@@ -20,7 +21,8 @@ Source format:
       "event": "geyser_lift",            # shorthand: one criterion on this mod's <ns>:event trigger
       "criteria": {"name": {"trigger": "...", "conditions": {...}}},   # or full criteria
       "any": true,                       # criteria: any one is enough (default: all)
-      "requires_mods": ["bubbas_extra_recipes"]   # fabric:all_mods_loaded
+      "requires_mods": ["bubbas_extra_recipes"],  # fabric:all_mods_loaded
+      "in_datapack": true                # written to the source's "datapack" folder instead, with English fallbacks
     }
   ]
 }
@@ -56,10 +58,11 @@ def build(source, ns, ids):
 		else:
 			criteria = a["criteria"]
 		names = sorted(criteria)
+		pack = a.get("in_datapack", False)
 		display = {
 			"icon": {"id": ident(a["icon"])},
-			"title": {"translate": f"{key}.title"},
-			"description": {"translate": f"{key}.description"},
+			"title": {"translate": f"{key}.title"} | ({"fallback": a["title"]} if pack else {}),
+			"description": {"translate": f"{key}.description"} | ({"fallback": a["description"]} if pack else {}),
 		}
 		if frame != "task":
 			display["frame"] = frame
@@ -82,7 +85,7 @@ def build(source, ns, ids):
 		doc["requirements"] = [names] if a.get("any") else [[n] for n in names]
 		if a.get("xp"):
 			doc["rewards"] = {"experience": a["xp"]}
-		out[f"data/{ns}/advancement/{aid}.json"] = json.dumps(doc, indent=2) + "\n"
+		out[(pack, f"data/{ns}/advancement/{aid}.json")] = json.dumps(doc, indent=2) + "\n"
 		lang[f"{key}.title"] = a["title"]
 		lang[f"{key}.description"] = a["description"]
 	return out, lang
@@ -97,16 +100,17 @@ def run(mod, check):
 	ids = {a["id"] for a in source["advancements"]}
 	files, lang = build(source, ns, ids)
 	stale = []
-	res = mod / "src/main/resources"
-	adv_dir = res / f"data/{ns}/advancement"
-	keep = {res / p for p in files}
-	for old in sorted(adv_dir.rglob("*.json")) if adv_dir.is_dir() else []:
-		if old.relative_to(adv_dir).parts[0] != "recipes" and old not in keep:
-			stale.append(old)
-			if not check:
-				old.unlink()
-	for path, text in files.items():
-		f = res / path
+	roots = {False: mod / "src/main/resources", True: ROOT / source["datapack"] if "datapack" in source else None}
+	keep = {roots[pack] / p for pack, p in files}
+	for root in filter(None, roots.values()):
+		adv_dir = root / f"data/{ns}/advancement"
+		for old in sorted(adv_dir.rglob("*.json")) if adv_dir.is_dir() else []:
+			if old.relative_to(adv_dir).parts[0] != "recipes" and old not in keep:
+				stale.append(old)
+				if not check:
+					old.unlink()
+	for (pack, path), text in files.items():
+		f = roots[pack] / path
 		if not f.is_file() or f.read_text(encoding="utf-8") != text:
 			stale.append(f)
 			if not check:

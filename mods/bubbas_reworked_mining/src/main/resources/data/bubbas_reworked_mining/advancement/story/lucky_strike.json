@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:story/mine_stone",
+  "criteria": {
+    "rare_find": {
+      "trigger": "bubbas_reworked_mining:event",
+      "conditions": {
+        "event": "rare_find"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_nugget"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mining.story.lucky_strike.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mining.story.lucky_strike.description"
+    }
+  },
+  "requirements": [
+    [
+      "rare_find"
+    ]
+  ]
+}

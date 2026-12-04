@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_reworked_beacons:nether/hang_in_there",
+  "criteria": {
+    "beacon_paired": {
+      "trigger": "bubbas_reworked_beacons:event",
+      "conditions": {
+        "event": "beacon_paired"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_beacons.nether.beam_me_down.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_beacons.nether.beam_me_down.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "beacon_paired"
+    ]
+  ]
+}

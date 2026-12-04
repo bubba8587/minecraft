@@ -74,6 +74,10 @@ side: client and server
 - [[Scuttler Golem]]: a sculk ant that carries a whole barrel underground from a pickup to a drop-off.
 - [[Stoker Golem]]: a walking furnace that keeps nearby furnaces, smokers and blast furnaces cooking from nearby chests.
 
+## Advancements
+
+World Tweaks has its own advancement tab: ride a geyser, make stone from a lava generator, find a Deep-Sea Fortress and feel its conduit, let Parasitic gear feed, watch the golems work, and catch every lava fish. With [[Bubba's Extra Recipes]], one more for riding a geyser with a Glider on.
+
 ## Installation
 
 - Installs like any Fabric mod (see [[Installing Fabric Mods]]).

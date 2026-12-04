@@ -1,0 +1,180 @@
+{
+	"namespace": "bubbas_reworked_mining",
+	"advancements": [
+		{
+			"id": "story/wrong_tool",
+			"title": "Wrong Tool for the Job",
+			"description": "Break deepslate with a pickaxe weaker than diamond",
+			"icon": "stone_pickaxe",
+			"parent": "minecraft:story/mine_stone",
+			"event": "deepslate_weak_pick"
+		},
+		{
+			"id": "story/bare_knuckle",
+			"title": "Bare Knuckle",
+			"description": "Break stone with your bare hands",
+			"icon": "cobblestone",
+			"parent": "minecraft:story/mine_stone",
+			"hidden": true,
+			"event": "stone_bare_hand"
+		},
+		{
+			"id": "story/lucky_strike",
+			"title": "Lucky Strike",
+			"description": "Uncover a rare find in plain stone or deepslate",
+			"icon": "iron_nugget",
+			"parent": "minecraft:story/mine_stone",
+			"event": "rare_find"
+		},
+		{
+			"id": "story/diamond_rough",
+			"title": "Diamond in the Rough",
+			"description": "Find a diamond inside plain deepslate",
+			"icon": "diamond",
+			"parent": "story/lucky_strike",
+			"frame": "challenge",
+			"xp": 50,
+			"event": "rare_find_diamond"
+		},
+		{
+			"id": "story/efficiency_expert",
+			"title": "Efficiency Expert",
+			"description": "Get an iron pickaxe with Efficiency V",
+			"icon": "iron_pickaxe",
+			"parent": "minecraft:story/iron_tools",
+			"frame": "goal",
+			"criteria": {
+				"pickaxe": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "minecraft:iron_pickaxe",
+								"predicates": {
+									"minecraft:enchantments": [
+										{
+											"enchantments": "minecraft:efficiency",
+											"levels": {
+												"min": 5
+											}
+										}
+									]
+								}
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"id": "story/built_to_last",
+			"title": "Built to Last",
+			"description": "Find an enchanted book of True Unbreaking",
+			"icon": "enchanted_book",
+			"parent": "minecraft:story/enchant_item",
+			"frame": "goal",
+			"criteria": {
+				"book": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "minecraft:enchanted_book",
+								"predicates": {
+									"minecraft:stored_enchantments": [
+										{
+											"enchantments": "bubbas_reworked_mining:true_unbreaking"
+										}
+									]
+								}
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"id": "story/forever_tool",
+			"title": "Forever Tool",
+			"description": "Put True Unbreaking on a netherite tool or weapon",
+			"icon": "netherite_pickaxe",
+			"parent": "story/built_to_last",
+			"frame": "challenge",
+			"xp": 100,
+			"criteria": {
+				"tool": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": [
+									"minecraft:netherite_sword",
+									"minecraft:netherite_axe",
+									"minecraft:netherite_pickaxe",
+									"minecraft:netherite_shovel",
+									"minecraft:netherite_hoe",
+									"minecraft:netherite_spear"
+								],
+								"predicates": {
+									"minecraft:enchantments": [
+										{
+											"enchantments": "bubbas_reworked_mining:true_unbreaking"
+										}
+									]
+								}
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"id": "nether/quartz_pickaxe",
+			"title": "Quartz Is the New Iron",
+			"description": "Get a quartz pickaxe",
+			"icon": "bubbas_reworked_mining:quartz_pickaxe",
+			"parent": "minecraft:nether/root",
+			"criteria": {
+				"pickaxe": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_reworked_mining:quartz_pickaxe"
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"id": "nether/quartz_armor",
+			"title": "Cover Me in Quartz",
+			"description": "Get a full set of quartz armor",
+			"icon": "bubbas_reworked_mining:quartz_chestplate",
+			"parent": "nether/quartz_pickaxe",
+			"frame": "goal",
+			"criteria": {
+				"armor": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_reworked_mining:quartz_helmet"
+							},
+							{
+								"items": "bubbas_reworked_mining:quartz_chestplate"
+							},
+							{
+								"items": "bubbas_reworked_mining:quartz_leggings"
+							},
+							{
+								"items": "bubbas_reworked_mining:quartz_boots"
+							}
+						]
+					}
+				}
+			}
+		}
+	]
+}

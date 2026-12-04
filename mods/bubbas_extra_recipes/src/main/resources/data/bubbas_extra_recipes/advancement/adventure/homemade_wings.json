@@ -1,0 +1,31 @@
+{
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "glider": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_extra_recipes:glider"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_extra_recipes:glider"
+    },
+    "title": {
+      "translate": "advancements.bubbas_extra_recipes.adventure.homemade_wings.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_extra_recipes.adventure.homemade_wings.description"
+    }
+  },
+  "requirements": [
+    [
+      "glider"
+    ]
+  ]
+}

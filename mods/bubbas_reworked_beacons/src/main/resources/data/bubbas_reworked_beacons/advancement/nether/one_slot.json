@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:nether/create_beacon",
+  "criteria": {
+    "beacon_payload": {
+      "trigger": "bubbas_reworked_beacons:event",
+      "conditions": {
+        "event": "beacon_payload"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:amethyst_shard"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_beacons.nether.one_slot.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_beacons.nether.one_slot.description"
+    }
+  },
+  "requirements": [
+    [
+      "beacon_payload"
+    ]
+  ]
+}

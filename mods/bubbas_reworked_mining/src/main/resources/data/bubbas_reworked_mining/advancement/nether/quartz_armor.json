@@ -1,0 +1,41 @@
+{
+  "parent": "bubbas_reworked_mining:nether/quartz_pickaxe",
+  "criteria": {
+    "armor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_reworked_mining:quartz_helmet"
+          },
+          {
+            "items": "bubbas_reworked_mining:quartz_chestplate"
+          },
+          {
+            "items": "bubbas_reworked_mining:quartz_leggings"
+          },
+          {
+            "items": "bubbas_reworked_mining:quartz_boots"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_reworked_mining:quartz_chestplate"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mining.nether.quartz_armor.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mining.nether.quartz_armor.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "armor"
+    ]
+  ]
+}

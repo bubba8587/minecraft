@@ -56,6 +56,10 @@ side: client and server
 
 - A white quartz set, about iron's strength, that mines the Nether's blocks much faster.
 
+## Advancements
+
+Seven advancements in the vanilla Story tab (mining deepslate with a weak pickaxe, rare finds, a diamond inside deepslate, Efficiency V on iron, True Unbreaking) and two in the Nether tab for quartz gear.
+
 ## Installation
 
 - Installs like any Fabric mod (see [[Installing Fabric Mods]]).

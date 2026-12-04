@@ -1,0 +1,77 @@
+{
+	"namespace": "bubbas_reworked_beacons",
+	"advancements": [
+		{
+			"id": "nether/one_slot",
+			"title": "Slot Machine",
+			"description": "Power a beacon with an item in its slot",
+			"icon": "amethyst_shard",
+			"parent": "minecraft:nether/create_beacon",
+			"event": "beacon_payload"
+		},
+		{
+			"id": "nether/hang_in_there",
+			"title": "Hang in There",
+			"description": "Hang a beacon upside down",
+			"icon": "beacon",
+			"parent": "nether/one_slot",
+			"criteria": {
+				"upside_down": {
+					"trigger": "minecraft:placed_block",
+					"conditions": {
+						"location": {
+							"type": "minecraft:match_block",
+							"blocks": "minecraft:beacon",
+							"state": {
+								"upside_down": "true"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "nether/beam_me_down",
+			"title": "Beam Me Down",
+			"description": "Pair a beacon with an upside-down beacon above it",
+			"icon": "ender_pearl",
+			"parent": "nether/hang_in_there",
+			"frame": "goal",
+			"event": "beacon_paired"
+		},
+		{
+			"id": "nether/underground_empire",
+			"title": "Underground Empire",
+			"description": "Power a beacon pair with two full 4-layer pyramids",
+			"icon": "nether_star",
+			"parent": "nether/beam_me_down",
+			"frame": "challenge",
+			"xp": 100,
+			"event": "beacon_paired_full"
+		},
+		{
+			"id": "nether/everyones_invited",
+			"title": "Everyone's Invited",
+			"description": "Get hurt by a mob a beacon made stronger",
+			"icon": "iron_sword",
+			"parent": "nether/one_slot",
+			"hidden": true,
+			"criteria": {
+				"buffed": {
+					"trigger": "minecraft:entity_hurt_player",
+					"conditions": {
+						"damage": {
+							"source_entity": {
+								"minecraft:effects": {
+									"minecraft:strength": {
+										"ambient": true
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	]
+}

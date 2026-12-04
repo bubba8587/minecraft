@@ -231,39 +231,39 @@
 
 | Title | Description | Frame | XP | Icon | Parent |
 |---|---|---|---|---|---|
-| **World Tweaks** | Experience a world tweak—ride a geyser, build a golem, or find a flooded fortress | task | — | `magma_block` | *(root)* |
+| **World Tweaks** | Lava that erupts, golems that work, fortresses under the sea | task | — | `magma_block` | *(root)* |
 | **Hot Air** | Get lifted by an erupting lava geyser | task | — | `lava_bucket` | World Tweaks |
-| **Riding the Thermals** | Climb 30 blocks in one continuous updraft ride | challenge | 50 | `feather` | Hot Air |
-| **Bamboo Balloon** | Ride a lava or sulfur geyser while wearing a Glider *(Needs Extra Recipes)* | task | — | `bubbas_extra_recipes:glider` | Hot Air |
-| **Floor Plan** | Generate deepslate, end stone, crying obsidian, netherrack, or blackstone from a custom lava generator | task | — | `cobbled_deepslate` | World Tweaks |
+| **Riding the Thermals** | Ride a geyser's updraft from the lava past the top of its column | goal | — | `feather` | Hot Air |
+| **Bamboo Balloon** | Ride a geyser while wearing a Glider *(Needs Extra Recipes)* | task | — | `bubbas_extra_recipes:glider` | Hot Air |
+| **Floor Plan** | Make deepslate, end stone, netherrack, blackstone or crying obsidian with a lava generator | task | — | `cobbled_deepslate` | World Tweaks |
 | **Sunken Stronghold** | Enter a Deep-Sea Fortress | goal | — | `prismarine_bricks` | World Tweaks |
-| **Heart of the Courtyard** | Activate a conduit inside a Deep-Sea Fortress shrine | goal | — | `conduit` | Sunken Stronghold |
+| **Heart of the Courtyard** | Feel a conduit's power inside a Deep-Sea Fortress | goal | — | `conduit` | Sunken Stronghold |
 | **Blood Price** | Let a Parasitic item mend itself from your health | task | — | `enchanted_book` | World Tweaks |
 | **Bled Dry** | Die to your own Parasitic gear | task, hidden | — | `skeleton_skull` | Blood Price |
 | **Play It Again** | Record a note block tune onto an Amethyst Golem | task | — | `amethyst_shard` | World Tweaks |
 | **In Harmony** | Tune an Amethyst Golem's song with an amethyst shard | task | — | `note_block` | Play It Again |
-| **Keep the Home Fires Burning** | Build a Stoker Golem and let it load a furnace | task | — | `chiseled_polished_blackstone` | World Tweaks |
-| **Underground Railroad** | Have a Scuttler Golem deliver a barrel between two sculk pads | goal | — | `barrel` | World Tweaks |
+| **Keep the Home Fires Burning** | Watch a Stoker Golem load a furnace | task | — | `chiseled_polished_blackstone` | World Tweaks |
+| **Underground Railroad** | Watch a Scuttler Golem deliver a barrel between two sculk pads | goal | — | `barrel` | World Tweaks |
 | **Hot Catch** | Catch a lava fish | task | — | `bubbas_world_tweaks:magma_cod` | World Tweaks |
 | **Bad to the Bone** | Catch a Bonefish from Soulfire Lava | task | — | `bubbas_world_tweaks:bonefish` | Hot Catch |
 | **Fish Fry** | Catch every kind of lava fish | goal | — | `bubbas_world_tweaks:ember_salmon` | Bad to the Bone |
 | **Ghosted** | Eat a Ghost Puffer | task, hidden | — | `bubbas_world_tweaks:ghost_puffer` | Hot Catch |
 
-<details><summary>Triggers (World Tweaks — 17 total: 6 V, 11 C; 1 cross-mod)</summary>
+<details><summary>Triggers (World Tweaks — 17 total: 7 V, 10 C; 1 cross-mod)</summary>
 
-- `root`: **V** `tick` (or any first child trigger; `tick` keeps the tab visible like vanilla's *Adventure*)
-- `hot_air`: **C** `geyser_lift`
-- `thermals`: **C** `geyser_climb_30` (tracked per uninterrupted aerial lift in `GeyserLift`)
-- `bamboo_balloon` *(Needs Extra Recipes)*: **C** `geyser_glider_lift`
-- `floor_plan`: **C** `custom_stone_generated` (award nearest player within 16 blocks when a custom generator fires)
+- `root`: **V** `tick` (keeps the tab visible like vanilla's *Adventure*); background `minecraft:block/basalt_side`
+- `hot_air`: **C** `geyser_lift` (any tick a geyser lifts the player, `lava/GeyserRides`)
+- `thermals`: **C** `geyser_climb`: 15 blocks (`GEYSER_CLIMB_ADVANCEMENT`) above where the ride started, reset on touching ground or liquid. A column is 14 blocks (`GEYSER_HEIGHT`) and a rider coasts about 5 more, so the drafted 30 couldn't be reached
+- `bamboo_balloon` *(Needs Extra Recipes)*: **C** `geyser_glider_lift` (lifted with `bubbas_extra_recipes:glider` in the chest slot)
+- `floor_plan`: **C** `custom_stone_generated` (players within 16 blocks, `ADVANCEMENT_WITNESS_RADIUS`, when a generator makes a block other than vanilla's, or crying obsidian from lava meeting Soulfire Lava)
 - `deepsea_fortress`: **V** `location` in structure `bubbas_world_tweaks:deepsea_fortress`
-- `courtyard_conduit`: **C** `fortress_conduit_active` (conduit active inside a Deep-Sea Fortress)
-- `blood_price`: **C** `parasitic_mend`
-- `bled_dry`: **C** `parasitic_death`
-- `amethyst_record`: **C** `amethyst_recorded`
-- `amethyst_tune`: **C** `amethyst_tuned`
-- `stoker_load`: **C** `stoker_loaded` (award nearest player within 16 blocks when a Stoker Golem inserts fuel or input)
-- `scuttler_deliver`: **C** `scuttler_delivered` (award route owner / nearest player when a Scuttler finishes a barrel delivery)
+- `courtyard_conduit`: **V** `effects_changed` with Conduit Power while inside `bubbas_world_tweaks:deepsea_fortress`
+- `blood_price`: **C** `parasitic_mend` (a bite that mends)
+- `bled_dry`: **C** `parasitic_death` (a bite that kills)
+- `amethyst_record`: **C** `amethyst_recorded` (players within 16 blocks when a take with notes is kept)
+- `amethyst_tune`: **C** `amethyst_tuned` (the player who steps a recorded song with a shard)
+- `stoker_load`: **C** `stoker_loaded` (players within 16 blocks when a Stoker Golem puts fuel or input in a furnace)
+- `scuttler_deliver`: **C** `scuttler_delivered` (players within 16 blocks of the drop-off when a Scuttler sets the barrel down there)
 - `hot_catch`: **V** `fishing_rod_hooked`, item in `#bubbas_world_tweaks:lava_fishes`. Needs Fire Fishing or Soulguard on the rod, so it marks having found one (`specs/world-tweaks/lava-fishing.md`)
 - `bonefish`: **V** `fishing_rod_hooked`, item `bubbas_world_tweaks:bonefish`
 - `fish_fry`: **V** `fishing_rod_hooked`, six criteria (all), one per lava fish
@@ -277,19 +277,19 @@
 
 | Title | Description | Frame | XP | Icon | Parent |
 |---|---|---|---|---|---|
-| **Slot Machine** | Power a beacon by placing an item in its slot | task | — | `amethyst_shard` | `minecraft:nether/create_beacon` |
+| **Slot Machine** | Power a beacon with an item in its slot | task | — | `amethyst_shard` | `minecraft:nether/create_beacon` |
 | **Hang in There** | Hang a beacon upside down | task | — | `beacon` | Slot Machine |
-| **Beam Me Down** | Pair an upright beacon with an upside-down beacon underground | goal | — | `ender_pearl` | Hang in There |
-| **Underground Empire** | Power a paired beacon setup with two full 4-layer pyramids | challenge | 100 | `nether_star` | Beam Me Down |
-| **Everyone's Invited** | Take damage from a monster buffed by your own beacon | task, hidden | — | `iron_sword` | Slot Machine |
+| **Beam Me Down** | Pair a beacon with an upside-down beacon above it | goal | — | `ender_pearl` | Hang in There |
+| **Underground Empire** | Power a beacon pair with two full 4-layer pyramids | challenge | 100 | `nether_star` | Beam Me Down |
+| **Everyone's Invited** | Get hurt by a mob a beacon made stronger | task, hidden | — | `iron_sword` | Slot Machine |
 
 <details><summary>Triggers (Reworked Beacons — 5 total: 2 V, 3 C)</summary>
 
-- `nether/one_slot`: **C** `beacon_payload` (award players in range when slot item activates)
-- `nether/hang_in_there`: **V** `placed_block` `beacon[upside_down=true]`
-- `nether/beam_me_down`: **C** `beacon_paired`
+- `nether/one_slot`: **C** `beacon_payload` (players inside a powered beacon's area on each pulse, `BeaconLogic.awardAdvancements`)
+- `nether/hang_in_there`: **V** `placed_block`, `match_block` beacon with state `upside_down=true`
+- `nether/beam_me_down`: **C** `beacon_paired` (the same pulse, when the beacon is paired)
 - `nether/underground_empire`: **C** `beacon_paired_full` (both pyramids level 4)
-- `nether/everyones_invited`: **V** `entity_hurt_player` where attacker has ambient Strength from a beacon
+- `nether/everyones_invited`: **V** `entity_hurt_player` where the attacker has ambient Strength (any beacon's; whose beacon can't be told)
 
 </details>
 
@@ -301,23 +301,23 @@
 |---|---|---|---|---|---|
 | **Wrong Tool for the Job** | Break deepslate with a pickaxe weaker than diamond | task | — | `stone_pickaxe` | `minecraft:story/mine_stone` |
 | **Bare Knuckle** | Break stone with your bare hands | task, hidden | — | `cobblestone` | `minecraft:story/mine_stone` |
-| **Lucky Strike** | Uncover a rare drop from plain stone or deepslate | task | — | `iron_nugget` | `minecraft:story/mine_stone` |
-| **Diamond in the Rough** | Find a diamond directly inside plain deepslate | challenge | 50 | `diamond` | Lucky Strike |
-| **Efficiency Expert** | Enchant an iron pickaxe with Efficiency V | goal | — | `iron_pickaxe` | `minecraft:story/iron_tools` |
+| **Lucky Strike** | Uncover a rare find in plain stone or deepslate | task | — | `iron_nugget` | `minecraft:story/mine_stone` |
+| **Diamond in the Rough** | Find a diamond inside plain deepslate | challenge | 50 | `diamond` | Lucky Strike |
+| **Efficiency Expert** | Get an iron pickaxe with Efficiency V | goal | — | `iron_pickaxe` | `minecraft:story/iron_tools` |
 | **Built to Last** | Find an enchanted book of True Unbreaking | goal | — | `enchanted_book` | `minecraft:story/enchant_item` |
-| **Forever Tool** | Apply True Unbreaking to a netherite tool or weapon | challenge | 100 | `netherite_pickaxe` | Built to Last |
-| **Quartz Is the New Iron** | Craft a quartz pickaxe | task | — | `quartz_pickaxe` | `minecraft:nether/root` |
-| **Cover Me in Quartz** | Obtain a full set of quartz armor | goal | — | `quartz_chestplate` | Quartz Is the New Iron |
+| **Forever Tool** | Put True Unbreaking on a netherite tool or weapon | challenge | 100 | `netherite_pickaxe` | Built to Last |
+| **Quartz Is the New Iron** | Get a quartz pickaxe | task | — | `quartz_pickaxe` | `minecraft:nether/root` |
+| **Cover Me in Quartz** | Get a full set of quartz armor | goal | — | `quartz_chestplate` | Quartz Is the New Iron |
 
 <details><summary>Triggers (Reworked Mining — 9 total: 5 V, 4 C)</summary>
 
-- `story/wrong_tool`: **C** `deepslate_weak_pick` (after-break: deepslate broken with wood/gold/stone/copper/iron/quartz pickaxe)
-- `story/bare_knuckle`: **C** `stone_bare_hand`
-- `story/lucky_strike`: **C** `rare_find`
-- `story/diamond_rough`: **C** `rare_find_diamond`
+- `story/wrong_tool`: **C** `deepslate_weak_pick` (after-break: deepslate broken with any `#minecraft:pickaxes` but diamond and netherite, `advancement/MiningAdvancements`)
+- `story/bare_knuckle`: **C** `stone_bare_hand` (after-break: `#minecraft:base_stone_overworld` with an empty main hand)
+- `story/lucky_strike`: **C** `rare_find` (Fabric `MODIFY_DROPS` on the find blocks' tables: a drop that isn't the block, cobblestone or cobbled deepslate)
+- `story/diamond_rough`: **C** `rare_find_diamond` (the same, a diamond from deepslate)
 - `story/efficiency_expert`: **V** `inventory_changed` `iron_pickaxe` with Efficiency 5
 - `story/built_to_last`: **V** `inventory_changed` `enchanted_book` storing `bubbas_reworked_mining:true_unbreaking`
-- `story/forever_tool`: **V** `inventory_changed` any netherite tool/weapon with `bubbas_reworked_mining:true_unbreaking`
+- `story/forever_tool`: **V** `inventory_changed` a netherite sword, axe, pickaxe, shovel, hoe or spear with `bubbas_reworked_mining:true_unbreaking`
 - `nether/quartz_pickaxe`: **V** `inventory_changed` `quartz_pickaxe`
 - `nether/quartz_armor`: **V** `inventory_changed` all four quartz armor items
 
@@ -333,19 +333,20 @@
 | **No Creepers Harmed** | Craft gunpowder from calcite, coal, and sulfur spikes | task | — | `gunpowder` | `minecraft:adventure/root` |
 | **Pitch Fork** | Craft a trident from prismarine | task | — | `trident` | `minecraft:adventure/root` |
 | **Shard Work** | Craft a Nether Quartz from four Quartz Shards *(mod only)* | task | — | `quartz_shard` | `minecraft:story/mine_stone` |
-| **Lab-Grown** | Blast a coal or charcoal block into Synthetic Diamond Ore | task | — | `deepslate_diamond_ore` | `minecraft:story/mine_diamond` |
+| **Lab-Grown** | Blast a coal block into Synthetic Diamond Ore | task | — | `deepslate_diamond_ore` | `minecraft:story/mine_diamond` |
 | **Lab-Grown Disappointment** | Mine Synthetic Diamond Ore and get nothing *(mod only)* | task, hidden | — | `coal_block` | Lab-Grown |
 | **Homemade Wings** | Craft a Glider *(mod only)* | task | — | `glider` | `minecraft:adventure/root` |
-| **Don't Look Down** | Glide using a Glider *(mod only)* | task | — | `phantom_membrane` | Homemade Wings |
+| **Don't Look Down** | Glide with a Glider *(mod only)* | task | — | `phantom_membrane` | Homemade Wings |
 
 <details><summary>Triggers (Extra Recipes — 8 total: 7 V, 1 C)</summary>
 
-- `husbandry/gross`: **V** `inventory_changed` `leather` with Cured Leather custom name/lore (works in datapack + mod)
+- `husbandry/gross`: **V** `inventory_changed` `leather` with the recipe's exact `minecraft:lore` (datapack + mod)
 - `adventure/gunpowder`: **V** `recipe_crafted` `bubbas_extra_recipes:calcite2gunpowder` (works in datapack + mod)
 - `adventure/pitch_fork`: **V** `recipe_crafted` `bubbas_extra_recipes:trident` (works in datapack + mod)
+- The four datapack ones live in `datapacks/bubbas_extra_recipes` (the mod ships that datapack built in). Datapacks can't carry lang files, so their titles carry English `fallback` text; the mod's lang file has the same lines.
 - `story/quartz_shards`: **V** `recipe_crafted` `bubbas_extra_recipes:quartz_from_shards` (mod only)
-- `story/lab_grown`: **V** `inventory_changed` `deepslate_diamond_ore` with custom data `synthetic: "true"` (works in datapack + mod)
-- `story/lab_dud`: **C** `synthetic_dud` (mod only)
+- `story/lab_grown`: **V** `inventory_changed` `deepslate_diamond_ore` with `minecraft:block_state {synthetic:"true"}` (datapack + mod)
+- `story/lab_dud`: **C** `synthetic_dud` (mod only; `MODIFY_DROPS`: synthetic ore broken by a player dropped nothing)
 - `adventure/homemade_wings`: **V** `inventory_changed` `bubbas_extra_recipes:glider` (mod only)
 - `adventure/dont_look_down`: **V** `tick` player `is_fall_flying` wearing `bubbas_extra_recipes:glider` (mod only)
 

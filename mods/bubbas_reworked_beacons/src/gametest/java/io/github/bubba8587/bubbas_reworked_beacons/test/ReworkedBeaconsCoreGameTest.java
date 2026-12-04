@@ -21,4 +21,10 @@ public class ReworkedBeaconsCoreGameTest {
 	public void pairedBeaconsMakeAWideBox(GameTestHelper helper) {
 		new BeaconGameTest().pairedBeaconsMakeAWideBox(helper);
 	}
+
+	/** Advancements: every one loads. */
+	@GameTest
+	public void everyAdvancementLoads(GameTestHelper helper) {
+		new AdvancementGameTest().everyAdvancementLoads(helper);
+	}
 }

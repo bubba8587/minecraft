@@ -30,6 +30,7 @@ public class BubbasExtraRecipes implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		io.github.bubba8587.bubbas_extra_recipes.advancement.EventTrigger.register();
 		ModItems.initialize();
 		SyntheticOre.initialize();
 		registerBundledPacks();

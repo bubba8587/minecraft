@@ -1,4 +1,20 @@
 {
-	"item.bubbas_extra_recipes.glider": "Glider",
-	"item.bubbas_extra_recipes.quartz_shard": "Quartz Shard"
+  "advancements.bubbas_extra_recipes.adventure.dont_look_down.description": "Glide with a Glider",
+  "advancements.bubbas_extra_recipes.adventure.dont_look_down.title": "Don't Look Down",
+  "advancements.bubbas_extra_recipes.adventure.gunpowder.description": "Craft gunpowder from calcite, coal and sulfur spikes",
+  "advancements.bubbas_extra_recipes.adventure.gunpowder.title": "No Creepers Harmed",
+  "advancements.bubbas_extra_recipes.adventure.homemade_wings.description": "Craft a Glider",
+  "advancements.bubbas_extra_recipes.adventure.homemade_wings.title": "Homemade Wings",
+  "advancements.bubbas_extra_recipes.adventure.pitch_fork.description": "Craft a trident from prismarine",
+  "advancements.bubbas_extra_recipes.adventure.pitch_fork.title": "Pitch Fork",
+  "advancements.bubbas_extra_recipes.husbandry.gross.description": "Smoke rotten flesh into leather",
+  "advancements.bubbas_extra_recipes.husbandry.gross.title": "Gross...",
+  "advancements.bubbas_extra_recipes.story.lab_dud.description": "Mine Synthetic Diamond Ore and get nothing",
+  "advancements.bubbas_extra_recipes.story.lab_dud.title": "Lab-Grown Disappointment",
+  "advancements.bubbas_extra_recipes.story.lab_grown.description": "Blast a coal block into Synthetic Diamond Ore",
+  "advancements.bubbas_extra_recipes.story.lab_grown.title": "Lab-Grown",
+  "advancements.bubbas_extra_recipes.story.quartz_shards.description": "Craft Nether Quartz from four Quartz Shards",
+  "advancements.bubbas_extra_recipes.story.quartz_shards.title": "Shard Work",
+  "item.bubbas_extra_recipes.glider": "Glider",
+  "item.bubbas_extra_recipes.quartz_shard": "Quartz Shard"
 }
