@@ -1,0 +1,205 @@
+// dte:C8
+package io.github.bubba8587.bubbas_world_tweaks.golem.spool;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+
+/** Tidy breadcrumb path from a Spool Golem's Lodestone base station to its current spot. */
+public final class SpoolPath {
+	private static final int FIXED_SCALE = 16;
+	private static final int STRAIGHTEN_WINDOW = 6;
+	private final List<Vec3> nodes = new ArrayList<>();
+
+	public List<Vec3> nodes() {
+		return Collections.unmodifiableList(this.nodes);
+	}
+
+	public int size() {
+		return this.nodes.size();
+	}
+
+	public boolean isEmpty() {
+		return this.nodes.isEmpty();
+	}
+
+	public void clear() {
+		this.nodes.clear();
+	}
+
+	/** Starts a fresh path anchored above the given Lodestone. */
+	public void anchor(BlockPos lodestone) {
+		this.nodes.clear();
+		this.nodes.add(anchorPoint(lodestone));
+	}
+
+	public static Vec3 anchorPoint(BlockPos lodestone) {
+		return new Vec3(lodestone.getX() + 0.5, lodestone.getY() + 1.25, lodestone.getZ() + 0.5);
+	}
+
+	/** Records the golem's current position, pruning backtracked loops and straightening corners. */
+	public void record(Level level, Vec3 pos) {
+		if (this.nodes.isEmpty()) {
+			this.nodes.add(pos);
+			return;
+		}
+		double pruneSqr = WorldTweaksTuning.SPOOL_PRUNE_RADIUS * WorldTweaksTuning.SPOOL_PRUNE_RADIUS;
+		for (int i = 0; i < this.nodes.size() - 1; i++) {
+			Vec3 earlier = this.nodes.get(i);
+			if (pos.distanceToSqr(earlier) <= pruneSqr && hasLineOfSight(level, pos, earlier)) {
+				this.nodes.subList(i + 1, this.nodes.size()).clear();
+				return;
+			}
+		}
+		double spacingSqr = WorldTweaksTuning.SPOOL_NODE_SPACING * WorldTweaksTuning.SPOOL_NODE_SPACING;
+		if (pos.distanceToSqr(this.nodes.getLast()) >= spacingSqr) {
+			if (this.nodes.size() >= WorldTweaksTuning.SPOOL_MAX_NODES) {
+				return;
+			}
+			this.nodes.add(pos);
+			straightenTail(level);
+		}
+	}
+
+	/** Pulls the recent tail of the line taut across open rooms. */
+	private void straightenTail(Level level) {
+		double maxSegSqr = WorldTweaksTuning.SPOOL_MAX_SEGMENT * WorldTweaksTuning.SPOOL_MAX_SEGMENT;
+		boolean changed = true;
+		while (changed && this.nodes.size() >= 3) {
+			changed = false;
+			int last = this.nodes.size() - 1;
+			int from = Math.max(0, last - STRAIGHTEN_WINDOW);
+			for (int a = from; a <= last - 2; a++) {
+				for (int c = last; c >= a + 2; c--) {
+					Vec3 va = this.nodes.get(a);
+					Vec3 vc = this.nodes.get(c);
+					if (va.distanceToSqr(vc) <= maxSegSqr && hasLineOfSight(level, va, vc)) {
+						this.nodes.subList(a + 1, c).clear();
+						changed = true;
+						break;
+					}
+				}
+				if (changed) {
+					break;
+				}
+			}
+		}
+	}
+
+	/** Clear block collision check between two path points. */
+	public static boolean hasLineOfSight(Level level, Vec3 a, Vec3 b) {
+		if (a.distanceToSqr(b) < 1e-4) {
+			return true;
+		}
+		HitResult hit = level.clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
+		return hit.getType() == HitResult.Type.MISS;
+	}
+
+	/** Emits End Rod guideline dots and a homeward travelling pulse along visible segments. */
+	public void emitParticles(ServerLevel level, Vec3 golemPos, long gameTime, boolean sonarPulse) {
+		if (this.nodes.isEmpty()) {
+			return;
+		}
+		List<Vec3> chain = new ArrayList<>(this.nodes.size() + 1);
+		chain.addAll(this.nodes);
+		if (golemPos.distanceToSqr(this.nodes.getLast()) > 0.25) {
+			chain.add(golemPos);
+		}
+		if (chain.size() < 2) {
+			return;
+		}
+		double rangeSqr = WorldTweaksTuning.SPOOL_PARTICLE_RANGE * WorldTweaksTuning.SPOOL_PARTICLE_RANGE;
+		List<ServerPlayer> players = level.players();
+		double totalLen = 0.0;
+		double[] segLengths = new double[chain.size() - 1];
+		for (int i = 0; i < segLengths.length; i++) {
+			segLengths[i] = chain.get(i).distanceTo(chain.get(i + 1));
+			totalLen += segLengths[i];
+		}
+		if (totalLen < 0.25) {
+			return;
+		}
+		int phase = (int) ((gameTime / WorldTweaksTuning.SPOOL_PARTICLE_INTERVAL) % 3);
+		double spacing = sonarPulse ? WorldTweaksTuning.SPOOL_PARTICLE_SPACING * 0.6 : WorldTweaksTuning.SPOOL_PARTICLE_SPACING;
+		// Travelling pulse moving from the golem back toward the Lodestone (node 0).
+		double pulsePeriod = Math.max(12.0, Math.min(totalLen, 36.0));
+		double pulseFromGolem = ((gameTime * 0.45) % pulsePeriod);
+		double distFromGolem = 0.0;
+		for (int i = segLengths.length - 1; i >= 0; i--) {
+			Vec3 end = chain.get(i + 1);
+			Vec3 start = chain.get(i);
+			double len = segLengths[i];
+			if (len < 1e-3) {
+				continue;
+			}
+			Vec3 mid = start.lerp(end, 0.5);
+			if (nearViewer(mid, golemPos, players, rangeSqr)) {
+				int steps = Math.max(1, (int) Math.floor(len / spacing));
+				for (int s = 0; s <= steps; s++) {
+					if (!sonarPulse && (s + i) % 3 != phase) {
+						continue;
+					}
+					double t = steps == 0 ? 0.5 : (double) s / steps;
+					Vec3 pt = end.lerp(start, t);
+					level.sendParticles(ParticleTypes.END_ROD, pt.x, pt.y, pt.z, 1, 0.02, 0.02, 0.02, 0.0);
+				}
+				// Emit homeward pulse beads every pulsePeriod blocks along the line.
+				double firstBead = pulseFromGolem - (distFromGolem % pulsePeriod);
+				if (firstBead < 0.0) {
+					firstBead += pulsePeriod;
+				}
+				for (double d = firstBead; d <= len; d += pulsePeriod) {
+					double t = d / len;
+					Vec3 pt = end.lerp(start, t);
+					Vec3 towardHome = start.subtract(end).normalize().scale(0.06);
+					level.sendParticles(ParticleTypes.END_ROD, pt.x, pt.y, pt.z, 2, 0.04, 0.04, 0.04, 0.01);
+					level.sendParticles(ParticleTypes.END_ROD, pt.x + towardHome.x, pt.y + towardHome.y, pt.z + towardHome.z, 1, 0.0, 0.0, 0.0, 0.0);
+				}
+			}
+			distFromGolem += len;
+		}
+	}
+
+	private static boolean nearViewer(Vec3 point, Vec3 golemPos, List<ServerPlayer> players, double rangeSqr) {
+		if (point.distanceToSqr(golemPos) <= rangeSqr) {
+			return true;
+		}
+		for (ServerPlayer player : players) {
+			if (player.position().distanceToSqr(point) <= rangeSqr) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Compact fixed-point encoding (1/16 block) for NBT persistence. */
+	public int[] encode() {
+		int[] data = new int[this.nodes.size() * 3];
+		for (int i = 0; i < this.nodes.size(); i++) {
+			Vec3 v = this.nodes.get(i);
+			data[i * 3] = (int) Math.round(v.x * FIXED_SCALE);
+			data[i * 3 + 1] = (int) Math.round(v.y * FIXED_SCALE);
+			data[i * 3 + 2] = (int) Math.round(v.z * FIXED_SCALE);
+		}
+		return data;
+	}
+
+	public void decode(int[] data) {
+		this.nodes.clear();
+		int count = Math.min(data.length / 3, WorldTweaksTuning.SPOOL_MAX_NODES);
+		for (int i = 0; i < count; i++) {
+			this.nodes.add(new Vec3(data[i * 3] / (double) FIXED_SCALE, data[i * 3 + 1] / (double) FIXED_SCALE, data[i * 3 + 2] / (double) FIXED_SCALE));
+		}
+	}
+}

@@ -22,6 +22,7 @@ Other golem ideas pitched to the owner and not picked (2026-11-27/28): magma gol
 - [Amethyst Golem](amethyst-golem.md): records note block tunes and sings them back in amethyst.
 - [Scuttler Golem](scuttler-golem.md): a sculk ant that carries a whole barrel underground.
 - [Stoker Golem](stoker-golem.md): a walking furnace that works nearby furnaces from chests.
+- [Spool Golem](spool-golem.md): a hovering Lodestone cave-diver that trails a tidy End Rod return path back to its Lodestone base station.
 - [Milestone test objectives](tests.md).
 
 ## Open (owner)

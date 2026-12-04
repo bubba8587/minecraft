@@ -173,4 +173,24 @@ public final class WorldTweaksTuning {
 
 	/** Fog colour with the camera in Soulfire Lava (vanilla lava fog 0x991900). */
 	public static final int SOUL_LAVA_FOG_RGB = 0x006167;
+
+	// --- Spool Golem (cave diver) ---
+	/** Preferred hover distance behind/above the followed player, and max range before waiting. */
+	public static final double SPOOL_FOLLOW_DISTANCE = 2.4;
+	public static final double SPOOL_MAX_FOLLOW_RANGE = 48.0;
+	/** Base glide speed (blocks/tick) and catch-up speed when the player pulls ahead. */
+	public static final double SPOOL_GLIDE_SPEED = 0.24;
+	public static final double SPOOL_CATCHUP_SPEED = 0.36;
+	public static final double SPOOL_CATCHUP_DISTANCE = 10.0;
+	/** Waypoint spacing, backtrack prune radius, corner-straightening reach, and node cap. */
+	public static final double SPOOL_NODE_SPACING = 2.5;
+	public static final double SPOOL_PRUNE_RADIUS = 4.0;
+	public static final double SPOOL_MAX_SEGMENT = 8.0;
+	public static final int SPOOL_MAX_NODES = 512;
+	/** Ticks between guideline particle emissions, view distance, and dot spacing along segments. */
+	public static final int SPOOL_PARTICLE_INTERVAL = 4;
+	public static final double SPOOL_PARTICLE_RANGE = 48.0;
+	public static final double SPOOL_PARTICLE_SPACING = 1.4;
+	/** Search radius when sneak-right-clicking to bind a new Lodestone base station. */
+	public static final int SPOOL_REBIND_RADIUS = 4;
 }
