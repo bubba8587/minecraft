@@ -2,6 +2,7 @@
 package io.github.bubba8587.bubbas_world_tweaks;
 
 import io.github.bubba8587.bubbas_world_tweaks.fortress.DeepseaFortresses;
+import io.github.bubba8587.bubbas_world_tweaks.glimmer.Glimmers;
 import io.github.bubba8587.bubbas_world_tweaks.golem.AmethystGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations;
@@ -45,6 +46,7 @@ public class BubbasWorldTweaks implements ModInitializer {
 		StokerGolems.initialize();
 		TetherGolems.initialize();
 		Ropes.initialize();
+		Glimmers.initialize();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			StokerCooking.clearCache();
 			ScuttlerStations.clearAll();

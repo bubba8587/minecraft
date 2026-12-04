@@ -5,6 +5,7 @@ import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import io.github.bubba8587.bubbas_world_tweaks.client.golem.AmethystGolemRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.client.golem.scuttler.ScuttlerGolemRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.client.golem.tether.TetherGolemRenderer;
+import io.github.bubba8587.bubbas_world_tweaks.client.glimmer.GlimmerRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.client.golem.stoker.StokerGolemRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.client.rope.RopeAnchorRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.lava.LavaGeysers;
@@ -34,5 +35,6 @@ public class BubbasWorldTweaksClient implements ClientModInitializer {
 		StokerGolemRenderer.initialize();
 		TetherGolemRenderer.initialize();
 		RopeAnchorRenderer.initialize();
+		GlimmerRenderer.initialize();
 	}
 }

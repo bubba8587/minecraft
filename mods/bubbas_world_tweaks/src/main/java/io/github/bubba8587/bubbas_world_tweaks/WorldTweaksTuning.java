@@ -211,4 +211,14 @@ public final class WorldTweaksTuning {
 	/** Tangential WASD pump acceleration while swinging, and upward release lift on jump. */
 	public static final double ROPE_SWING_PUMP = 0.032;
 	public static final double ROPE_RELEASE_LIFT = 0.14;
+
+	// --- The Glimmer (yellow light-settling Allay) ---
+	/** Ticks between each of the 3 settle brightening stages (5 -> 10 -> 15 light). */
+	public static final int GLIMMER_STAGE_TICKS = 15;
+	/** Radius around the owner to search for open dark settle spots, and re-follow threshold. */
+	public static final int GLIMMER_SEARCH_RADIUS = 6;
+	public static final double GLIMMER_REFOLLOW_DISTANCE = 12.0;
+	/** Distance at which feared threats (Warden, Phantom, Enderman, Creeper) spook the Glimmer. */
+	public static final double GLIMMER_FEAR_RADIUS = 7.0;
+	public static final int GLIMMER_SPOOK_TICKS = 50;
 }
