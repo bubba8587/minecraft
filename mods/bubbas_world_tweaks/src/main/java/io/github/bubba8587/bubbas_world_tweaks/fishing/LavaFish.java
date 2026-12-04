@@ -47,9 +47,9 @@ public final class LavaFish {
 	private static Consumable puffer(boolean soul) {
 		Consumable.Builder food = Consumables.defaultFood()
 				.onConsume(new ApplyStatusEffectsConsumeEffect(List.of(
-						new MobEffectInstance(MobEffects.HUNGER, 300, 2), new MobEffectInstance(MobEffects.NAUSEA, 300, 0))))
-				.onConsume(new IgniteConsumeEffect(WorldTweaksTuning.PUFFER_BURN_SECONDS, soul));
-		return (soul ? food.onConsume(new PhasingConsumeEffect(WorldTweaksTuning.GHOST_PUFFER_PHASING_TICKS)) : food).build();
+						new MobEffectInstance(MobEffects.HUNGER, 300, 2), new MobEffectInstance(MobEffects.NAUSEA, 300, 0))));
+		return (soul ? food.onConsume(new PhasingConsumeEffect(WorldTweaksTuning.GHOST_PUFFER_PHASING_TICKS))
+				: food.onConsume(new IgniteConsumeEffect(WorldTweaksTuning.PUFFER_BURN_SECONDS))).build();
 	}
 
 	private static Item fish(String name, UnaryOperator<Item.Properties> props) {

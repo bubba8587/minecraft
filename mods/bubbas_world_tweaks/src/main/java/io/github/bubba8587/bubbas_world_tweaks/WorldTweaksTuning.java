@@ -6,8 +6,21 @@ public final class WorldTweaksTuning {
 	private WorldTweaksTuning() {
 	}
 
-	/** Seconds a Blaze Puffer (fire) or Ghost Puffer (Soulfire) sets its eater burning: a vanilla fire block's. */
+	/** Seconds a Blaze Puffer sets its eater burning: a vanilla fire block's. */
 	public static final float PUFFER_BURN_SECONDS = 8.0F;
+	/** Chests that can hold a Fire Fishing book: the bastion's and the Nether fortress's, where Soul Speed books are found. */
+	public static final java.util.List<net.minecraft.resources.Identifier> FIRE_FISHING_CHESTS = java.util.List.of(
+			net.minecraft.resources.Identifier.withDefaultNamespace("chests/bastion_treasure"),
+			net.minecraft.resources.Identifier.withDefaultNamespace("chests/bastion_other"),
+			net.minecraft.resources.Identifier.withDefaultNamespace("chests/bastion_bridge"),
+			net.minecraft.resources.Identifier.withDefaultNamespace("chests/bastion_hoglin_stable"),
+			net.minecraft.resources.Identifier.withDefaultNamespace("chests/nether_bridge"));
+	/** Chance one of those chests holds a Fire Fishing book. */
+	public static final float FIRE_FISHING_BOOK_CHANCE = 0.08F;
+	public static final net.minecraft.resources.Identifier PIGLIN_BARTERING = net.minecraft.resources.Identifier.withDefaultNamespace("gameplay/piglin_bartering");
+	/** Piglin bartering weights for a Fire Fishing book and rod: vanilla's for a Soul Speed book (5) and boots (8), out of 469. */
+	public static final int FIRE_FISHING_BARTER_BOOK_WEIGHT = 5;
+	public static final int FIRE_FISHING_BARTER_ROD_WEIGHT = 8;
 	/** A Soulfire Lava catch's experience, as a multiple of vanilla's 1 to 6 for any catch. */
 	public static final int SOULFIRE_LAVA_CATCH_XP_MULTIPLIER = 2;
 	/** Experience from eating a Soul Salmon, min to max (a fishing catch gives 1 to 6, a Bottle o' Enchanting 3 to 11). */
@@ -17,8 +30,6 @@ public final class WorldTweaksTuning {
 	public static final int GHOST_PUFFER_PHASING_TICKS = 60;
 	/** The in-fire hit on eating a Blaze Puffer: a vanilla fire block's. */
 	public static final float PUFFER_FIRE_HIT = 1.0F;
-	/** The in-fire hit on eating a Ghost Puffer: a vanilla soul fire block's. */
-	public static final float PUFFER_SOUL_FIRE_HIT = 2.0F;
 
 	/** Extra upward speed for a catch thrown out of lava (specs/world-tweaks/lava-fishing.md). */
 	public static final double LAVA_CATCH_LIFT = 0.1;

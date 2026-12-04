@@ -250,7 +250,7 @@ public class SoulfireGameTest {
 		helper.succeed();
 	}
 
-	/** Every listed Nether chest holds a Soulguard, a Soulflame and a Soulfire Aspect book entry, each at BOOK_CHANCE. */
+	/** Every listed Nether chest holds a Soulguard, a Soulflame and a Soulfire Aspect book entry, each at BOOK_CHANCE, and a Soulguard fishing rod at SOULGUARD_ROD_CHANCE. */
 	@GameTest(maxTicks = 5)
 	public void soulguardBooksInNetherChests(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
@@ -262,6 +262,12 @@ public class SoulfireGameTest {
 				helper.assertTrue(books.stream().anyMatch(e -> Math.abs(e.chance() - SoulfireTuning.BOOK_CHANCE) < 1.0E-4F),
 						id + ": " + name + " book entries " + books.stream().map(LootLook.Entry::chance).toList());
 			}
+		}
+		for (Identifier id : SoulfireTuning.BOOK_CHESTS) {
+			var rods = LootLook.of(level, ResourceKey.create(Registries.LOOT_TABLE, id), Items.FISHING_ROD).stream()
+					.filter(e -> LootLook.mentions(e, Soulfire.SOULGUARD_ENCHANTMENT.identifier().toString())).toList();
+			helper.assertTrue(rods.stream().anyMatch(e -> Math.abs(e.chance() - SoulfireTuning.SOULGUARD_ROD_CHANCE) < 1.0E-4F),
+					id + ": Soulguard rod entries " + rods.stream().map(LootLook.Entry::chance).toList());
 		}
 		helper.succeed();
 	}

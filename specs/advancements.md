@@ -1,7 +1,7 @@
 <!-- dte:A3,B17 -->
 # Advancements (spec proposal)
 
-**Status: draft for owner review. Nothing here is built yet.** Every advancement uses a feature already built in `develop` as of `2026-12-02`. No new mechanics.
+**Status: draft for owner review. Nothing here is built yet.** Every advancement uses a feature already built in `develop` as of `2026-12-04`. No new mechanics.
 
 ## Design principles
 
@@ -64,8 +64,9 @@
 | **Piece by Piece** | Craft a Nether Star from four Nether Star Shards | goal | — | `nether_star_shard` | Chain of Command |
 | **Blue Flame** | Swim in Soulfire Lava wearing Soulguard | goal | — | `soul_blaze_rod` | Chain of Command |
 | **Walk Through Walls** | Phase through solid blocks using an Eye of the Soul | goal | — | `eye_of_the_soul` | Blue Flame |
+| **Soul Searching** | Fish a Soulguard, Soulflame or Soulfire Aspect book out of Soulfire Lava *(Needs World Tweaks)* | goal | — | `enchanted_book` | Blue Flame |
 
-<details><summary>Triggers (Restless Dead — 25 total: 14 V, 11 C; 2 cross-mod)</summary>
+<details><summary>Triggers (Restless Dead — 26 total: 15 V, 11 C; 3 cross-mod)</summary>
 
 - `dead/root`: **V** `tick` (on join)
 - `dead/crypt_yard`: **V** `location` in structure `bubbas_reworked_mobs:crypt_yard`
@@ -92,6 +93,7 @@
 - `dead/nether_star_shards`: **V** `recipe_crafted` `bubbas_reworked_mobs:nether_star_from_shards`
 - `dead/blue_flame`: **C** `soulguard_blocked` (player hit by Soulfire while Soulguard is active)
 - `dead/phase`: **C** `phasing_passed_block` (player passes through a solid block with Phasing active)
+- `dead/soul_searching` *(Needs World Tweaks)*: **V** `fishing_rod_hooked`, three criteria (any one), each an `enchanted_book` with that enchantment in `stored_enchantments`. Soul books only come out of Soulfire Lava by fishing, and Nether chests aren't fishing.
 
 </details>
 
@@ -242,8 +244,12 @@
 | **In Harmony** | Tune an Amethyst Golem's song with an amethyst shard | task | — | `note_block` | Play It Again |
 | **Keep the Home Fires Burning** | Build a Stoker Golem and let it load a furnace | task | — | `chiseled_polished_blackstone` | World Tweaks |
 | **Underground Railroad** | Have a Scuttler Golem deliver a barrel between two sculk pads | goal | — | `barrel` | World Tweaks |
+| **Hot Catch** | Catch a lava fish | task | — | `bubbas_world_tweaks:magma_cod` | World Tweaks |
+| **Bad to the Bone** | Catch a Bonefish from Soulfire Lava | task | — | `bubbas_world_tweaks:bonefish` | Hot Catch |
+| **Fish Fry** | Catch every kind of lava fish | goal | — | `bubbas_world_tweaks:ember_salmon` | Bad to the Bone |
+| **Ghosted** | Eat a Ghost Puffer | task, hidden | — | `bubbas_world_tweaks:ghost_puffer` | Hot Catch |
 
-<details><summary>Triggers (World Tweaks — 13 total: 2 V, 11 C; 1 cross-mod)</summary>
+<details><summary>Triggers (World Tweaks — 17 total: 6 V, 11 C; 1 cross-mod)</summary>
 
 - `root`: **V** `tick` (or any first child trigger; `tick` keeps the tab visible like vanilla's *Adventure*)
 - `hot_air`: **C** `geyser_lift`
@@ -258,6 +264,10 @@
 - `amethyst_tune`: **C** `amethyst_tuned`
 - `stoker_load`: **C** `stoker_loaded` (award nearest player within 16 blocks when a Stoker Golem inserts fuel or input)
 - `scuttler_deliver`: **C** `scuttler_delivered` (award route owner / nearest player when a Scuttler finishes a barrel delivery)
+- `hot_catch`: **V** `fishing_rod_hooked`, item in `#bubbas_world_tweaks:lava_fishes`. Needs Fire Fishing or Soulguard on the rod, so it marks having found one (`specs/world-tweaks/lava-fishing.md`)
+- `bonefish`: **V** `fishing_rod_hooked`, item `bubbas_world_tweaks:bonefish`
+- `fish_fry`: **V** `fishing_rod_hooked`, six criteria (all), one per lava fish
+- `ghosted`: **V** `consume_item`, item `bubbas_world_tweaks:ghost_puffer` (hidden: with Reworked Mobs it phases you through the floor)
 
 </details>
 

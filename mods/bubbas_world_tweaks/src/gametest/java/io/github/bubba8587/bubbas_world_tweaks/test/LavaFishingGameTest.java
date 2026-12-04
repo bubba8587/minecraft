@@ -28,6 +28,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -46,6 +48,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -96,10 +99,13 @@ public class LavaFishingGameTest {
 				ItemEnchantments stored = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
 				stored.keySet().forEach(e -> found.add(e.unwrapKey().orElseThrow().identifier().toString()));
 				found.add(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+				if (stack.is(Items.FISHING_ROD) && stack.getEnchantments().keySet().stream().anyMatch(e -> e.is(LavaFishing.SOULGUARD))) {
+					found.add("soulguard_rod");
+				}
 			}
 		}
 		for (String id : List.of("bubbas_reworked_mobs:soulguard", "bubbas_reworked_mobs:soulflame", "bubbas_reworked_mobs:soulfire_aspect",
-				"bubbas_reworked_mobs:soul_blaze_rod")) {
+				"bubbas_reworked_mobs:soul_blaze_rod", "soulguard_rod")) {
 			helper.assertTrue(found.contains(id), id + " never came out of 400 treasure rolls; found " + found);
 		}
 		helper.succeed();
@@ -125,11 +131,11 @@ public class LavaFishingGameTest {
 		helper.succeed();
 	}
 
-	/** A puffer burns (fire, or Soulfire for the Ghost Puffer) and keeps the pufferfish's Hunger and Nausea, with no Poison. */
+	/** A Blaze Puffer burns, a Ghost Puffer starts Phasing (with Reworked Mobs); both keep the pufferfish's Hunger and Nausea, with no Poison. */
 	private static void puffer(GameTestHelper helper, Item item, boolean soul) {
 		var effects = new ItemStack(item).get(DataComponents.CONSUMABLE).onConsumeEffects();
-		helper.assertTrue(effects.stream().anyMatch(e -> e instanceof IgniteConsumeEffect ignite && ignite.soul() == soul),
-				item + " should set its eater " + (soul ? "soul-burning" : "burning"));
+		helper.assertTrue(effects.stream().anyMatch(e -> e instanceof IgniteConsumeEffect) != soul,
+				soul ? "a Ghost Puffer's only fire is its Phasing's" : "a Blaze Puffer should set its eater burning");
 		List<MobEffectInstance> statuses = effects.stream()
 				.filter(e -> e instanceof ApplyStatusEffectsConsumeEffect)
 				.flatMap(e -> ((ApplyStatusEffectsConsumeEffect) e).effects().stream()).toList();
@@ -143,7 +149,7 @@ public class LavaFishingGameTest {
 		eater.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		eater.getFoodData().setFoodLevel(10);
 		new ItemStack(item).finishUsingItem(helper.getLevel(), eater);
-		helper.assertTrue(eater.getRemainingFireTicks() > 0, item + " didn't set its eater on fire");
+		helper.assertTrue(soul || eater.getRemainingFireTicks() > 0, item + " didn't set its eater on fire");
 		boolean phasing = eater.getActiveEffects().stream().anyMatch(e -> e.getEffect().is(Identifier.parse("bubbas_reworked_mobs:phasing")));
 		helper.assertTrue(phasing == (soul && SoulfireHook.mobsLoaded()), item + (phasing ? " started" : " didn't start") + " Phasing");
 		helper.getLevel().getServer().getPlayerList().remove(eater);
@@ -286,14 +292,34 @@ public class LavaFishingGameTest {
 		});
 	}
 
-	/** Fire Fishing is a table enchantment for rods; with Reworked Mobs, Soulguard goes on a rod too (from a book). */
+	/** Fire Fishing is treasure, from piglins and Nether chests; with Reworked Mobs, Soulguard goes on a rod too (from a book). */
 	@GameTest
 	public void lavaEnchantmentsFitRods(GameTestHelper helper) {
 		var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 		var fire = enchantments.getOrThrow(LavaFishing.FIRE_FISHING);
 		ItemStack rod = new ItemStack(Items.FISHING_ROD);
-		helper.assertTrue(fire.value().canEnchant(rod) && fire.value().isPrimaryItem(rod), "Fire Fishing should go on a rod at the table");
-		helper.assertTrue(fire.is(EnchantmentTags.IN_ENCHANTING_TABLE) && !fire.is(EnchantmentTags.TREASURE), "Fire Fishing should be a table enchantment");
+		helper.assertTrue(fire.value().canEnchant(rod), "Fire Fishing should go on a rod");
+		helper.assertTrue(fire.is(EnchantmentTags.TREASURE) && !fire.is(EnchantmentTags.IN_ENCHANTING_TABLE) && !fire.is(EnchantmentTags.TRADEABLE)
+				&& !fire.is(EnchantmentTags.ON_RANDOM_LOOT), "Fire Fishing should be treasure only");
+		var tables = helper.getLevel().getServer().reloadableRegistries();
+		var piglin = EntityTypes.PIGLIN.create(helper.getLevel(), EntitySpawnReason.LOAD);
+		LootParams barter = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.THIS_ENTITY, piglin)
+				.create(LootContextParamSets.PIGLIN_BARTER);
+		LootParams chest = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
+				.create(LootContextParamSets.CHEST);
+		boolean barterBook = false, barterRod = false, chestBook = false;
+		for (int i = 0; i < 3000; i++) {
+			for (ItemStack st : tables.getLootTable(BuiltInLootTables.PIGLIN_BARTERING).getRandomItems(barter)) {
+				barterBook |= st.is(Items.ENCHANTED_BOOK) && st.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).getLevel(fire) > 0;
+				barterRod |= st.is(Items.FISHING_ROD) && EnchantmentHelper.getItemEnchantmentLevel(fire, st) > 0;
+			}
+		}
+		for (int i = 0; i < 300; i++) {
+			for (ItemStack st : tables.getLootTable(BuiltInLootTables.NETHER_BRIDGE).getRandomItems(chest)) {
+				chestBook |= st.is(Items.ENCHANTED_BOOK) && st.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).getLevel(fire) > 0;
+			}
+		}
+		helper.assertTrue(barterBook && barterRod && chestBook, "Fire Fishing: barter book " + barterBook + ", barter rod " + barterRod + ", fortress chest book " + chestBook);
 		if (SoulfireHook.mobsLoaded()) {
 			var soulguard = enchantments.getOrThrow(LavaFishing.SOULGUARD);
 			helper.assertTrue(soulguard.value().canEnchant(rod), "Soulguard should go on a rod");

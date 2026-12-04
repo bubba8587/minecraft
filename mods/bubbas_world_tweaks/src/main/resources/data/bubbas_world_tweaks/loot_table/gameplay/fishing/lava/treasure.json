@@ -28,7 +28,8 @@
             "options": [
               "minecraft:fire_protection",
               "minecraft:flame",
-              "minecraft:fire_aspect"
+              "minecraft:fire_aspect",
+              "bubbas_world_tweaks:fire_fishing"
             ]
           }
         },

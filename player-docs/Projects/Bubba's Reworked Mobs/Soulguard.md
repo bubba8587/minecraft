@@ -34,7 +34,7 @@ A player or mob wearing Soulguard:
   - the room chest of a [[Monster Camps#Nether outposts|Nether outpost]].
 - Books are also fishing treasure in open [[Soulfire Lava]] with [[Bubba's World Tweaks]] (see [[Lava Fishing]]).
 - Books can be combined onto armor in an anvil as usual.
-- It also goes on a fishing rod, at an anvil: with [[Bubba's World Tweaks]], that lets the rod fish in [[Soulfire Lava]] (see [[Lava Fishing]]). It doesn't protect you from the rod, only from armor.
+- It also goes on a fishing rod, at an anvil (and whole Soulguard fishing rods turn up in the same Nether chests as the books): with [[Bubba's World Tweaks]], that lets the rod fish in [[Soulfire Lava]] (see [[Lava Fishing]]). It doesn't protect you from the rod, only from armor.
 - The [[Wither Captain#Captain's Helm|Captain's Helm]] always comes with Soulguard, shown in its tooltip.
 
 ## See also

@@ -93,6 +93,8 @@ public final class Soulfire {
 			}
 			if (source != LootTableSource.REPLACED && key.identifier().equals(SoulfireTuning.SOUL_LAVA_TREASURE)) {
 				builder.modifyPools(pool -> pool.add(LootItem.lootTableItem(SOUL_BLAZE_ROD)));
+				registries.lookupOrThrow(Registries.ENCHANTMENT).get(SOULGUARD_ENCHANTMENT).ifPresent(e -> builder.modifyPools(pool -> pool.add(
+						LootItem.lootTableItem(Items.FISHING_ROD).apply(EnchantRandomlyFunction.randomEnchantment().withEnchantment(e)))));
 				for (ResourceKey<Enchantment> book : BOOK_ENCHANTMENTS) {
 					registries.lookupOrThrow(Registries.ENCHANTMENT).get(book).ifPresent(e -> builder.modifyPools(pool -> pool.add(
 							LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomEnchantment().withEnchantment(e)))));
@@ -107,6 +109,9 @@ public final class Soulfire {
 						.add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomEnchantment().withEnchantment(e)))
 						.when(LootItemRandomChanceCondition.randomChance(SoulfireTuning.BOOK_CHANCE))));
 			}
+			registries.lookupOrThrow(Registries.ENCHANTMENT).get(SOULGUARD_ENCHANTMENT).ifPresent(e -> builder.withPool(LootPool.lootPool()
+					.add(LootItem.lootTableItem(Items.FISHING_ROD).apply(EnchantRandomlyFunction.randomEnchantment().withEnchantment(e)))
+					.when(LootItemRandomChanceCondition.randomChance(SoulfireTuning.SOULGUARD_ROD_CHANCE))));
 		});
 		SoulBurning.initialize();
 		io.github.bubba8587.bubbas_reworked_mobs.soulfire.phasing.Phasing.initialize();

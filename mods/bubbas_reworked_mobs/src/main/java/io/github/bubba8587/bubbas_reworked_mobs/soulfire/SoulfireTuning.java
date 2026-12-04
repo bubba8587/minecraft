@@ -56,6 +56,8 @@ public final class SoulfireTuning {
 	public static final int SOUL_LAVA_JUNK_POWDER_WEIGHT = 5;
 	/** Chance a book of each of Soulguard, Soulflame and Soulfire Aspect is added to each of these chests. */
 	public static final float BOOK_CHANCE = 0.04F;
+	/** Chance one of those chests also holds a Soulguard fishing rod (for World Tweaks' Soulfire Lava fishing). */
+	public static final float SOULGUARD_ROD_CHANCE = 0.04F;
 	/** Chance a skeleton spawning in a soul sand valley carries a Soulflame bow. */
 	public static final float SOULFLAME_SKELETON_CHANCE = 0.25F;
 	public static final List<Identifier> BOOK_CHESTS = List.of(
