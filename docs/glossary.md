@@ -115,6 +115,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Pillager outpost (camp rule)**: vanilla's outposts as camps: no endless pillager spawning, a fixed roster (a captain and 6 pillagers, 2 on the watchtower) that refills like a camp's, and the watchtower's banners as its key. (`CampRoster.spawnOutpost`, `mixin/OutpostSpawnMixin`, `specs/monster-camps/banners-and-resets.md`)
 - **Nether outpost**: the piglin kind of camp in crimson forests and Nether wastes: piglin brutes, a gilded gate, a hoglin pen and a portal room; lit, unlike overworld camps. Not a pillager outpost. (`camp/NetherOutpostStructure`, `specs/monster-camps/README.md`)
 - **Trader post**: a wandering trader's market square (striped stall, llama pens, lit fire); vanilla's trader spawn is sent to a post within 96 blocks and its llamas arrive tethered in the pens. Not a monster camp. (`traderpost/TraderPosts`, `mixin/TraderLlamaTetherMixin`)
+- **Wandering Visitors** (**Wandering Explorer**, **Wandering Apothecary**, **Wandering Drover**): three specialist subclasses of `WanderingTrader` that share vanilla's wandering trader spawn pool (40/20/20/20%) and visit Trader Posts. (`wanderer/Wanderers`, `specs/wanderers.md`)
 - **Explorer maps (ours)**: Graveyard, Monster Camp and Fabricator Explorer Maps that cartographers sell, like vanilla's monument maps; `camp locate <kind>` finds a camp of one kind, which vanilla `/locate` can't. (`camp/CampCommand`, `specs/monster-camps/README.md`)
 
 ## Reworked Mobs: creepers, endermen, drowned, spiders, bosses, factories
@@ -249,7 +250,9 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Scuttler Golem**: a sculk ant (pumpkin plus two flat sculk blocks) that carries a whole barrel, contents and all, underground from a pickup to a drop-off. (`golem/scuttler/ScuttlerGolem`, `specs/world-tweaks/README.md`)
 - **Scuttler stations**: the placeholder pickup (a barrel on sculk) and drop-off (sculk) a Scuttler links, sinking and surfacing through 2x2 sculk patches. Not test world stations. (`golem/scuttler/ScuttlerStations`, `specs/world-tweaks/README.md`)
 - **Stoker Golem**: a carved pumpkin on chiseled polished blackstone; it works nearby furnaces, smokers, and blast furnaces from nearby chests. (`golem/stoker/StokerGolem`, `specs/world-tweaks/README.md`)
-- **Tether Golem**: a carved pumpkin on a Lodestone (keeping the Lodestone as its base); hovers in Shulker-bullet steps, trails a tidy End Rod return line, and cycles leashed players, mobs, or boats between up to 4 remembered Lodestones. (`golem/tether/TetherGolem`, `specs/world-tweaks/tether-golem.md`)
+- **Tether Golem**: a carved pumpkin on a Lodestone (keeping the Lodestone as its base); hovers in Shulker-bullet steps, trails a tidy End Rod return line, requires clear-top Lodestones (red-orange trail when blocked), and cycles leashed players, mobs, or boats between up to 4 remembered Lodestones. (`golem/tether/TetherGolem`, `specs/world-tweaks/tether-golem.md`)
+- **Rope & Swinging Vines**: Loom-woven climbable vertical lines and sagging catenary spans (1 Wool → 2 Rope, 1 Vine → 1 Swinging Vine) with Tripwire Hook redstone, inelastic pendulum swinging, and natural canopy vines in Jungle/Swamp/Mangrove/Lush Caves with snap odds. (`rope/Ropes`, `rope/RopeSwingPhysics`, `specs/world-tweaks/ropes-and-vines.md`)
+- **The Glimmer**: a golden-yellow light-settling Allay variant created by sneak + Glowstone Dust on an Allay; uses `Phases<State>` to seek open overhead dark space and ramp through light levels 5 → 10 → 15. (`glimmer/GlimmerEntity`, `specs/world-tweaks/glimmer.md`)
 
 ## Extra Recipes
 

@@ -33,7 +33,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 
 ## Project specs
 
-- Reworked Mobs (C1): `../specs/undead/` (sleepers, waking, variants, loot), `../specs/graveyards.md`, `../specs/monster-camps/`, `../specs/creepers/`, `../specs/endermen/`, `../specs/drowned/`, `../specs/spiders/`, `../specs/mob-factory/`, `../specs/soulfire.md`, `../specs/wither-captain.md`, `../specs/boss-piglin.md`.
+- Reworked Mobs (C1): `../specs/undead/` (sleepers, waking, variants, loot), `../specs/graveyards.md`, `../specs/monster-camps/`, `../specs/wanderers.md`, `../specs/creepers/`, `../specs/endermen/`, `../specs/drowned/`, `../specs/spiders/`, `../specs/mob-factory/`, `../specs/soulfire.md`, `../specs/wither-captain.md`, `../specs/boss-piglin.md`.
 - Totems & Artifacts (C6): `../specs/totems-artifacts/`.
 - Infused Gems (C4): `../specs/effect-gems/`.
 - Reworked Beacons (C5): `../specs/reworked-beacons.md`.
@@ -66,7 +66,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `mods/*/src/gametest/`, `mods/*/src/test/` | `../specs/quality.md` |
 | `mods/bubbas_reworked_mobs/.../undead/`, `sense/`, `meter/`, `display/`, `loot/`, `grip/` | `../specs/undead/`; `sense/Warded`: `../specs/mob-behavior.md` rule 10 |
 | `.../grave/` | `../specs/graveyards.md` |
-| `.../camp/`, `.../traderpost/` | `../specs/monster-camps/` |
+| `.../camp/`, `.../traderpost/`, `.../wanderer/` | `../specs/monster-camps/`, `../specs/wanderers.md` |
 | `.../creeper/` | `../specs/creepers/` |
 | `.../enderman/` | `../specs/endermen/` |
 | `.../drowned/`, `.../bogged/` | `../specs/drowned/`, `../specs/undead/` (bogged) |
@@ -78,7 +78,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `mods/bubbas_infused_gems/`, `tools/gem-balance.py`, `tools/gem-textures.py` | `../specs/effect-gems/` |
 | `mods/bubbas_reworked_beacons/` | `../specs/reworked-beacons.md` |
 | `mods/bubbas_reworked_mining/` | `../specs/reworked-mining.md` (the curve's numbers: `python3 tools/report.py mining curve`) |
-| `mods/bubbas_world_tweaks/` | `../specs/world-tweaks/` (golems, lava, generators, fortress, parasitic) |
+| `mods/bubbas_world_tweaks/` | `../specs/world-tweaks/` (golems, ropes/vines, glimmer, lava, generators, fortress, parasitic) |
 | `mods/bubbas_extra_recipes/`, `datapacks/` | `../specs/extra-recipes-mod.md`, `../specs/extra-recipes.md`, `../specs/pack-testing.md` |
 | `mods/testworldshots/`, `testworlds/`, `tools/build-testworld.py` | `../specs/testworld/` |
 | `mods/postershots/`, `tools/posters/` | `../specs/posters.md`, `../specs/copy-strings.md` |

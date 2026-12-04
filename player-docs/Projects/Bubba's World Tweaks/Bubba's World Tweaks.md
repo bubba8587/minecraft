@@ -75,6 +75,19 @@ side: client and server
 - [[Stoker Golem]]: a walking furnace that keeps nearby furnaces, smokers and blast furnaces cooking from nearby chests.
 - [[Tether Golem]]: a hovering Lodestone construct that follows you with a tidy End Rod return trail and shuttles leashed players, mobs or boats between up to 4 Lodestones.
 
+## Ropes and Swinging Vines
+
+*Main article: [[Ropes and Swinging Vines]]*
+
+- Weave **Rope** (1 Wool → 2) and **Swinging Vines** (1 Vine → 1) in a Loom, hang them from Tripwire Hooks or leaves up to 64 blocks, tie sagging catenary spans, and swing across gaps on an inelastic pendulum.
+- Natural Swinging Vines generate between canopy leaves in Jungles, Swamps, Mangrove Swamps, and Lush Caves, with a chance of fragile vines snapping mid-swing.
+
+## The Glimmer
+
+*Main article: [[The Glimmer]]*
+
+- Sneak + use Glowstone Dust on an Allay to create a golden **Glimmer** that drifts into open overhead space in dark rooms and ramps up to full light level 15 while you work.
+
 ## Advancements
 
 World Tweaks has its own advancement tab: ride a geyser, make stone from a lava generator, find a Deep-Sea Fortress and feel its conduit, let Parasitic gear feed, watch the golems work, and catch every lava fish. With [[Bubba's Extra Recipes]], one more for riding a geyser with a Glider on.

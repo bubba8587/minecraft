@@ -153,12 +153,12 @@ side: client and server
 - Pillager outposts work like camps: a captain and 6 pillagers instead of endless spawning, and their banners are the key.
 - In the Nether, piglin brute outposts with hoglin pens and a portal room stand in crimson forests and the Nether wastes; bigger ones have a [[Boss Piglin]] on a throne.
 
-## Trader posts
+## Trader posts and wandering visitors
 
-*Main article: [[Trader Posts]]*
+*Main articles: [[Trader Posts]], [[Wandering Visitors]]*
 
 - Small market squares with a striped stall, llama pens and a campfire, on plains, meadows, savannas and desert edges.
-- The wandering trader arrives behind the counter of a nearby post, with its llamas tied up in the pens.
+- The wandering trader—along with three specialist visitors (**Wandering Explorer**, **Wandering Apothecary**, and **Wandering Drover**, sharing a 40/20/20/20% pool)—arrives behind the counter of a nearby post, with llamas tied up in the pens.
 
 ## Bogged
 

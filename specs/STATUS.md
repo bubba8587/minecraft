@@ -1,7 +1,7 @@
 <!-- dte:A3 -->
 # Status board
 
-Every feature of every project, and where it stands. Last checked against the code on `develop`: 2026-12-02.
+Every feature of every project, and where it stands. Last checked against the code on `develop`: 2026-12-04.
 
 | Mark | Means |
 |---|---|
@@ -65,7 +65,8 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: pillager outposts as camps: no endless spawning, a captain and 6 pillagers, the watchtower banners as the key ([§](monster-camps/banners-and-resets.md#pillager-outposts-are-camps-of-pillagers-owner))
 - built: explorer maps from cartographers to graveyards, camps and Fabricators (the Fabricator map marks the Fabricator itself) ([§](monster-camps/placement-and-maps.md#maps-owner))
 - built: Nether outposts, the piglin kind: crimson forest and Nether wastes, gilded gate, hoglin pen, portal room ([§](monster-camps/nether-outposts.md))
-- built: trader posts; the wandering trader arrives at a nearby post with its llamas penned ([§](monster-camps/trader-posts.md))
+- built: trader posts; the wandering trader and its three specialist visitors arrive at nearby posts with their llamas penned ([§](monster-camps/trader-posts.md), [§](wanderers.md))
+- built: Wandering Explorer, Wandering Apothecary, and Wandering Drover sharing the Wandering Trader spawn pool (40/20/20/20 %) ([§](wanderers.md))
 - dropped: overworld piglin outposts (owner: vanilla zombification) ([§](monster-camps/nether-outposts.md))
 
 **Spiders** ([spec](spiders/README.md))
@@ -190,7 +191,10 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: Amethyst Golem: records note blocks, sings them back on its jukebox, whole-song tuning, dances to discs, wind chime when empty, four name-tag variants ([§](world-tweaks/amethyst-golem.md))
 - built: Scuttler Golem (sculk ant): carries a whole barrel underground from a pickup to a drop-off; stations are a placeholder ([§](world-tweaks/scuttler-golem.md))
 - built: Stoker Golem (chiseled polished blackstone): works furnaces, smokers, and blast furnaces from nearby chests ([§](world-tweaks/stoker-golem.md))
-- built: Tether Golem (Lodestone cave-diver): hovers in Shulker-bullet cardinal steps, trails a tidy End Rod return line, and shuttles leashed cargo between up to 4 remembered Lodestones ([§](world-tweaks/tether-golem.md))
+- built: Tether Golem (Lodestone cave-diver): hovers in Shulker-bullet cardinal steps, trails a tidy End Rod return line, requires clear-top Lodestones (red-orange trail when blocked), and shuttles leashed cargo between up to 4 remembered Lodestones ([§](world-tweaks/tether-golem.md))
+- built: Rope & Swinging Vines: Loom-woven (1 Wool → 2 Rope, 1 Vine → 1 Swinging Vine), climbable up to 64 blocks, Tripwire Hook redstone, sagging catenary spans, inelastic pendulum swinging, and natural canopy vines with snap odds ([§](world-tweaks/ropes-and-vines.md))
+- built: The Glimmer: golden-yellow light-settling Allay (sneak + Glowstone Dust) with 4-state mind, open-space scorer, 3-stage light ramp (5 → 10 → 15), and spooking ([§](world-tweaks/glimmer.md))
+- parked: The Gust (wind-spirit idea; owner, 2026-12-04: write down for later due to balance difficulty)
 
 ## Repo
 - in progress: the Minecraft 26.4 port, branch `deep_freeze` (worktree `../minecraft-deep_freeze`)

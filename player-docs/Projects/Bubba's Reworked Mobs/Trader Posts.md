@@ -36,13 +36,13 @@ A **trader post** is a small market square where the wandering trader sets up wh
 - **The trader's cache:** about half of all posts hide an old copper chest buried under the stall with no surface marker. It holds emeralds, a couple of rarer finds (sometimes a diamond, a potion, gold, or a name tag), and an explorer map.
 - **Safe ground:** no monsters spawn naturally inside the post, it is lit by lanterns, candles, and fire, and [[Endermen]] leave it alone.
 
-## The wandering trader
+## The wandering trader and visitors
 
-- The wandering trader comes to the post, with vanilla's timing and odds: a check every 20 minutes, with a growing chance each time.
-- When it would appear near a player and a trader post is within 96 blocks of that player, it arrives **behind the post's counter** instead.
+- The wandering trader—along with the three specialist [[Wandering Visitors]] (**Wandering Explorer**, **Wandering Apothecary**, and **Wandering Drover**, sharing a 40/20/20/20% pool)—comes to the post on vanilla's timing and odds: a check every 20 minutes, with a growing chance each time.
+- When a visitor would appear near a player and a trader post is within 96 blocks of that player, it arrives **behind the post's counter** instead.
 - Its two llamas arrive **tied up in the pens**: one in each, or both in the only pen.
 - A village bell within 48 blocks of the player still takes priority, as in vanilla.
-- The trader stays around the post, within about 12 blocks of it, for its usual two days, then leaves with its llamas.
+- The visitor stays around the post, within about 12 blocks of it, for its usual two days, then leaves with its llamas.
 - A llama a player leads away or ties up elsewhere stays behind, as trader llamas do in vanilla.
 
 ## Commands

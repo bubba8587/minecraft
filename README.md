@@ -29,6 +29,7 @@ Replaces most random natural mob spawning with structured encounters and reworke
 - **Creepers, Drowned & Spiders:** Creepers hide behind cover to watch you, stack cover pillars in open ground, and calm down if you crouch while they hiss. Drowned lurk at shorelines and drag players and livestock into deep water. Cave spiders drop from ceiling nests and bind targets in silk cocoons, and giant spiders prowl tall forests.
 - **Caretaker Endermen:** Endermen repair damaged terrain, build cairns that point toward the nearest stronghold, and trade items on finished cairn pads.
 - **Bosses, Ancient Fabricators & Soulfire:** Ancient Fabricators generate beside ancient cities with teleporters, hidden spawners, and the Warden's office. Fight the **Boss Piglin** on Nether outposts and the **Wither Captain** in Nether fortresses, craft Eyes of the Soul to phase through solid blocks, and find **Soulguard** to survive Soulfire.
+- **Trader Posts & Wandering Visitors:** Market squares visited by the Wandering Trader plus three new specialist travelers (**Wandering Explorer**, **Wandering Apothecary**, and **Wandering Drover**) sharing the trader spawn pool.
 
 ### [Bubba's Totems & Artifacts](mods/bubbas_totems_artifacts)
 Adds eleven utility totems, the Grave Talisman, totem statues, and underground Relic Vaults.
@@ -46,10 +47,11 @@ Lets you brew, enchant, socket, and invert effect gems using vanilla workstation
 - **39 Effects:** Covers vanilla potion effects, non-potion effects (Wind Burst, Weaving, Oozing, Silence, Ender, Breeze), and loot-only gems (Haste, Luck, Health Boost, Hero of the Village, Resistance). Mobs in harder structures can spawn wearing gemmed gear too.
 
 ### [Bubba's World Tweaks](mods/bubbas_world_tweaks)
-Adds lava fishing, four buildable golems, Deep-Sea Fortresses, and Nether world mechanics.
+Adds lava fishing, four buildable golems, Ropes & Swinging Vines, The Glimmer, Deep-Sea Fortresses, and Nether world mechanics.
 
 - **Lava & Soulfire Lava Fishing:** Find **Fire Fishing** in Nether chests or piglin bartering to fish in lava for cooked, fireproof fish and fire treasure. With Reworked Mobs, use **Soulguard** on a rod to fish **Soulfire Lava** for Bonefish, double XP, Soul Salmon, Ghost Puffers (short-duration Phasing), and soul enchantment books.
 - **Four Buildable Golems:** **Amethyst Golems** record note-block songs and play them on jukeboxes; **Scuttler Golems** carry whole barrels underground between sculk pads; **Stoker Golems** load furnaces, smokers, and blast furnaces from nearby chests; **Tether Golems** follow you from a Lodestone laying a tidy End Rod return trail and shuttle leashed players, mobs, or boats between up to 4 Lodestones.
+- **Ropes, Swinging Vines & The Glimmer:** Weave **Rope** and **Swinging Vines** in a Loom to climb, string sagging catenary spans, and swing on an inelastic pendulum (with natural canopy vines in Jungle, Swamp, Mangrove, and Lush Caves). Sneak + use Glowstone Dust on an Allay to create **The Glimmer**, a golden light-settling companion.
 - **Deep-Sea Fortresses:** Underwater strongholds with conduit courtyards, bubble lifts, and treasure, located by dolphins or explorer maps.
 - **Other tweaks:** Erupting lava geysers with glider updrafts, Soulfire Lava pools and dripstone cauldrons (40,000-tick furnace fuel), floor-chosen stone generators (deepslate, end stone, blackstone, netherrack, crying obsidian), and the **Parasitic** mending enchantment.
 

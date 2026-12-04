@@ -24,7 +24,7 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 
 **[[Bubba's Reworked Mobs]]**
 - Undead lie dormant as [[Sleeping Undead]] until [[Noise and Waking|noise wakes them]]; [[Woken Undead]] fight differently ([[Fighting the Undead]]), and [[Monster Spawning|natural spawns]] drop to 15%.
-- [[Crypt Yards]] with [[Gravestone|gravestones]] and crypts, [[Monster Camps]] with banner keys, [[Trader Posts]] where wandering traders set up, and [[Loot on Display]] guarded by undead.
+- [[Crypt Yards]] with [[Gravestone|gravestones]] and crypts, [[Monster Camps]] with banner keys, [[Trader Posts]] visited by the wandering trader and [[Wandering Visitors]], and [[Loot on Display]] guarded by undead.
 - Reworked [[Creepers]] that watch and startle, shore-lurking [[Drowned]] that drag players under, and lurking [[Bogged]].
 - Cave-nesting [[Spiders]] with giants, webs, and cocoons; caretaker [[Endermen]] that build cairns and [[Trading at Cairns|trade]] at them; [[Placing Items Anywhere|place any item on the ground]] with sneak + middle click.
 - Drowned [[Shipwreck Crew|shipwreck crews]], [[Will-o'-Wisps]] that lead to unvisited graveyards, [[Explorer Maps]] from cartographers, and [[Noble Finery]] with Infused Gems.
@@ -55,6 +55,7 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 - [[Parasitic]], an enchantment that repairs its item by draining the wearer's health.
 - Flooded [[Deep-Sea Fortresses]] on deep ocean floors.
 - Four buildable golems: the singing [[Amethyst Golem]], the barrel-carrying [[Scuttler Golem]], the furnace-tending [[Stoker Golem]], and the guideline-laying [[Tether Golem]].
+- [[Ropes and Swinging Vines]] woven at a Loom for climbing, catenary spans, and inelastic pendulum swinging, plus [[The Glimmer]], a golden light-settling Allay companion.
 
 **[[Bubba's Extra Recipes]]**
 - A [[Recipe List]] for awkward or grindy items, as a datapack.
