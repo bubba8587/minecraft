@@ -31,7 +31,7 @@ Each lava has its own fish. They come out already cooked by the lava, so they ca
 |---|---|---|---|
 | Most common | Magma Cod | Bonefish | Magma Cod is as filling as cooked cod. Bonefish is all bones: craft it into 3 Bone Meal |
 | Common | Ember Salmon | Soul Salmon | As filling as cooked salmon |
-| Uncommon | Blaze Puffer | Ghost Puffer | Sets you on fire for 8 seconds (the Ghost Puffer: soul fire) instead of poisoning you, plus a pufferfish's hunger and nausea. Jump in water to put it out |
+| Uncommon | Blaze Puffer | Ghost Puffer | Eating one is like stepping into fire (the Ghost Puffer: soul fire) instead of being poisoned, plus a pufferfish's hunger and nausea. Jump in water to put it out |
 
 Lava fish count toward your Fish Caught statistic. Dolphins aren't interested in them.
 

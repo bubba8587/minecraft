@@ -4,6 +4,7 @@ package io.github.bubba8587.bubbas_world_tweaks.fishing;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireHook;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -14,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import net.minecraft.world.level.Level;
 
-/** Sets the eater burning, with Soulfire when soul (Reworked Mobs; plain fire without it). */
+/** Eating as stepping into fire: the in-fire hit of a fire or soul fire block, then burning (Soulfire when soul, with Reworked Mobs). */
 public record IgniteConsumeEffect(float seconds, boolean soul) implements ConsumeEffect {
 	public static final MapCodec<IgniteConsumeEffect> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			Codec.FLOAT.fieldOf("seconds").forGetter(IgniteConsumeEffect::seconds),
@@ -36,6 +37,7 @@ public record IgniteConsumeEffect(float seconds, boolean soul) implements Consum
 		if (!(level instanceof ServerLevel server) || user.fireImmune()) {
 			return false;
 		}
+		user.hurtServer(server, server.damageSources().inFire(), soul ? WorldTweaksTuning.PUFFER_SOUL_FIRE_HIT : WorldTweaksTuning.PUFFER_FIRE_HIT);
 		if (soul) {
 			SoulfireHook.igniteSoulfire(server, user, Math.round(seconds * 20.0F));
 		} else {

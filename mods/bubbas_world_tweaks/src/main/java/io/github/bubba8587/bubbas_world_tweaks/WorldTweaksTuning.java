@@ -6,8 +6,12 @@ public final class WorldTweaksTuning {
 	private WorldTweaksTuning() {
 	}
 
-	/** Seconds a Blaze Puffer (fire) or Ghost Puffer (Soulfire) sets its eater burning. */
+	/** Seconds a Blaze Puffer (fire) or Ghost Puffer (Soulfire) sets its eater burning: a vanilla fire block's. */
 	public static final float PUFFER_BURN_SECONDS = 8.0F;
+	/** The in-fire hit on eating a Blaze Puffer: a vanilla fire block's. */
+	public static final float PUFFER_FIRE_HIT = 1.0F;
+	/** The in-fire hit on eating a Ghost Puffer: a vanilla soul fire block's. */
+	public static final float PUFFER_SOUL_FIRE_HIT = 2.0F;
 
 	/** Extra upward speed for a catch thrown out of lava (specs/world-tweaks/lava-fishing.md). */
 	public static final double LAVA_CATCH_LIFT = 0.1;

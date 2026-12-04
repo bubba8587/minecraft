@@ -37,14 +37,14 @@ Owner: "recolored and renamed vanilla fish as the actual catches. they should be
 | Salmon (25) | Ember Salmon | Soul Salmon | As cooked salmon: 6 hunger, 9.6 saturation |
 | Pufferfish (13) | Blaze Puffer | Ghost Puffer | 1 hunger like a pufferfish, with its Hunger III and Nausea for 15 s, but **burns instead of poisoning**: Blaze Puffer sets you on fire, Ghost Puffer sets you on Soulfire, for `PUFFER_BURN_SECONDS` (8 s) |
 
-- **Puffers burn (owner, 2026-12-04: "inflict fire / soulfire for eating them vs poison").** A custom consume effect, `bubbas_world_tweaks:ignite` (`IgniteConsumeEffect`), sits beside vanilla's own status effect list in the food's consumable. Fireproof eaters skip it. The 8 s matches Fire Aspect II.
+- **Puffers burn (owner, 2026-12-04: "inflict fire / soulfire for eating them vs poison").** Eating one is stepping into its fire (owner, 2026-12-04: "like you'd stepped in the fire"): vanilla's in-fire hit, `PUFFER_FIRE_HIT` 1 for a fire block and `PUFFER_SOUL_FIRE_HIT` 2 for a soul fire block, then burning for a fire block's 8 s (`BaseFireBlock.fireIgnite`). A custom consume effect, `bubbas_world_tweaks:ignite` (`IgniteConsumeEffect`), sits beside vanilla's own status effect list in the food's consumable. Fireproof eaters skip it.
 
 | Eating one, no armour | Damage | Can it kill? | Counter |
 |---|---|---|---|
 | Vanilla pufferfish (Poison II 60 s) | up to 19.5 (stops at half a heart) | No | Milk |
-| Blaze Puffer (fire 8 s) | ~8 (4 hearts) | Yes | Water, Fire Resistance, milk doesn't help |
+| Blaze Puffer (1 hit, then fire 8 s) | ~9 (4.5 hearts) | Yes | Water, Fire Resistance, milk doesn't help |
 | Ghost Puffer (Soulfire 8 s, with Reworked Mobs) | ~12 (6 hearts) to the living | Yes | Water, Soulguard; Fire Resistance stops the fire part |
-| Ghost Puffer without Reworked Mobs | ~8, plain fire | Yes | As Blaze Puffer |
+| Ghost Puffer without Reworked Mobs | ~10, plain fire | Yes | As Blaze Puffer |
 
 - **Tag `#bubbas_world_tweaks:lava_fishes`:** all six. A lava fish caught counts toward the "Fish Caught" stat, as vanilla's `#minecraft:fishes` do. They aren't in `#minecraft:fishes` itself, because dolphins chase and nautiluses eat what's in that tag.
 - **Art:** 16x recoloured from vanilla's fish, 32x from Faithful 32x's (`tools-local/make_lava_fish_textures.py`). Each source colour region maps by brightness onto its own ramp: magma for lava bodies and soul fire for Soulfire Lava bodies, with basalt crust for salmon heads, and puffer fins and bellies bright. **Eyes are nearly white, in a dark socket** (owner, 2026-12-04: white-ish eyes, but pure white "doesn't seem right"): cream (#fff0c8) on lava fish and ice white (#d8fcfd) on Soulfire Lava fish, ringed by the body's darkest crust shade. They replace the source's black eye on cod and salmon and the pupils on the puffers (not the mouth, which is the lowest of the darkest pixels). Tried and dropped: pure white with no rim and a pale tint with no rim (both read as a stray highlight on bright bodies), and a cloudy grey (reads as a dot). Bonefish keeps its soul-cyan eye. Bonefish is drawn. The 16x uses vanilla's cod silhouette: a skull, the spine, every third rib, the tail rays and a soul-cyan eye. The 32x is drawn at 32x from rounded bone parts (skull with an eye socket and mouth, spine, four pairs of curved ribs, a four-ray tail), lit from the upper left like Faithful 32x's bone. The first 32x was the 16x method run at 32, and it came out flat and stick-like (owner, 2026-12-04: "not great").
