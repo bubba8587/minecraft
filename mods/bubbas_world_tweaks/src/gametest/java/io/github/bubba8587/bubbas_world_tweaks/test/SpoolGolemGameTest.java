@@ -142,4 +142,44 @@ public class SpoolGolemGameTest {
 			helper.assertTrue(pigDist < 4.5, "leashed pig should be dragged near the Lodestone, dist=" + pigDist);
 		});
 	}
+
+	@GameTest(maxTicks = 260)
+	public void multiLodestoneCyclesBetweenStations(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos aRel = new BlockPos(0, 1, 0);
+		BlockPos bRel = new BlockPos(4, 1, 4);
+		helper.setBlock(aRel, Blocks.LODESTONE);
+		helper.setBlock(bRel, Blocks.LODESTONE);
+		BlockPos aAbs = helper.absolutePos(aRel);
+		BlockPos bAbs = helper.absolutePos(bRel);
+		Vec3 aPt = SpoolPath.anchorPoint(aAbs);
+		Vec3 bPt = SpoolPath.anchorPoint(bAbs);
+
+		SpoolGolem golem = helper.spawn(SpoolGolems.SPOOL_GOLEM, new BlockPos(4, 2, 4));
+		golem.setBasePos(aAbs);
+		golem.spoolPath().record(level, aPt.add(2.0, 0.0, 2.0));
+		golem.spoolPath().record(level, aPt.add(4.0, 0.0, 4.0));
+		helper.assertTrue(golem.addStation(bAbs), "should add second Lodestone station");
+		helper.assertTrue(golem.stations().size() == 2, "expected 2 stations");
+		helper.assertTrue(golem.stationIndex() == 1, "should be anchored at station B (index 1)");
+
+		// Leash a pig while parked at B: after the pause, golem should cycle to station A (index 0).
+		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(4, 1, 4));
+		pig.setLeashedTo(golem, true);
+
+		boolean[] arrivedAtA = {false};
+		helper.succeedWhen(() -> {
+			if (!arrivedAtA[0]) {
+				if (golem.stationIndex() == 0 && !golem.isReeling() && golem.reelPauseTicks() == 0 && golem.centerPos().distanceTo(aPt) < 1.5) {
+					arrivedAtA[0] = true;
+					pig.removeLeash();
+					helper.runAfterDelay(2, () -> pig.setLeashedTo(golem, true));
+				}
+				helper.assertTrue(false, "waiting to arrive at A (idx=" + golem.stationIndex() + ")");
+			}
+			helper.assertTrue(golem.stationIndex() == 1 && !golem.isReeling() && golem.reelPauseTicks() == 0,
+					"golem should cycle back to B (idx=" + golem.stationIndex() + ")");
+			helper.assertTrue(golem.centerPos().distanceTo(bPt) < 1.5, "golem should arrive at B");
+		});
+	}
 }

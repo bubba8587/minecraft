@@ -2,6 +2,7 @@
 package io.github.bubba8587.bubbas_world_tweaks.golem.spool;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,14 +39,22 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Spool Golem (cave diver): hovers via cardinal steps, trails a tidy return line, and reels leashed cargo back to its Lodestone. */
+/** Spool Golem (cave diver): trails a tidy return line and cycles between remembered Lodestone stations when leashed. */
 public class SpoolGolem extends AbstractGolem {
 	private static final EntityDataAccessor<Boolean> DATA_FOLLOWING = SynchedEntityData.defineId(SpoolGolem.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_REELING = SynchedEntityData.defineId(SpoolGolem.class, EntityDataSerializers.BOOLEAN);
 	private static final float GLOW_STEP = 0.12F;
 
+	/** Remembered Lodestone stations in order of addition; legs[i] connects stations[i] -> stations[i+1]. */
+	private final List<BlockPos> stations = new ArrayList<>();
+	private final List<SpoolPath> legs = new ArrayList<>();
+	private @Nullable SpoolPath closingLeg;
+	private int stationIndex;
+
+	/** Live breadcrumb path from stations[stationIndex] while following, or active transit path while reeling. */
 	private final SpoolPath path = new SpoolPath();
-	private @Nullable BlockPos basePos;
+	private int transitTargetIndex = -1;
+
 	private @Nullable UUID ownerUuid;
 	private @Nullable Direction moveDirection;
 	private int flightSteps;
@@ -102,18 +111,75 @@ public class SpoolGolem extends AbstractGolem {
 		return this.reelPauseTicks;
 	}
 
+	/** Current active Lodestone station, or null if none is bound. */
 	public @Nullable BlockPos basePos() {
-		return this.basePos;
+		return this.stations.isEmpty() ? null : this.stations.get(this.stationIndex);
 	}
 
+	/** All remembered Lodestone stations in order of addition. */
+	public List<BlockPos> stations() {
+		return Collections.unmodifiableList(this.stations);
+	}
+
+	public int stationIndex() {
+		return this.stationIndex;
+	}
+
+	/** Resets memory to a single Lodestone station (used when freshly built). */
 	public void setBasePos(@Nullable BlockPos pos) {
-		this.basePos = pos == null ? null : pos.immutable();
-		if (this.basePos != null) {
-			this.path.anchor(this.basePos);
+		this.stations.clear();
+		this.legs.clear();
+		this.closingLeg = null;
+		this.stationIndex = 0;
+		this.cancelReel();
+		if (pos != null) {
+			BlockPos imm = pos.immutable();
+			this.stations.add(imm);
+			this.path.anchor(imm);
 		} else {
 			this.path.clear();
 		}
+	}
+
+	/**
+	 * Adds a Lodestone station to the cycle (recording the current tidy path as the leg from the last station),
+	 * or closes the loop back to station 0 if clicked there with 3+ stations. Returns true if memory changed.
+	 */
+	public boolean addStation(BlockPos lodestone) {
+		BlockPos imm = lodestone.immutable();
+		if (this.stations.isEmpty()) {
+			this.setBasePos(imm);
+			return true;
+		}
+		int existing = this.stations.indexOf(imm);
+		if (existing == 0 && this.stations.size() >= 3 && this.stationIndex == this.stations.size() - 1) {
+			SpoolPath leg = this.path.copy();
+			leg.addNode(SpoolPath.anchorPoint(imm));
+			this.closingLeg = leg;
+			this.stationIndex = 0;
+			this.path.anchor(imm);
+			this.cancelReel();
+			return true;
+		}
+		if (existing >= 0) {
+			return false;
+		}
+		if (this.stations.size() >= WorldTweaksTuning.SPOOL_MAX_STATIONS) {
+			return false;
+		}
+		// Record the leg from the current last station to the newly added one.
+		SpoolPath leg = this.path.copy();
+		if (leg.isEmpty()) {
+			leg.anchor(this.stations.getLast());
+		}
+		leg.addNode(SpoolPath.anchorPoint(imm));
+		this.legs.add(leg);
+		this.closingLeg = null;
+		this.stations.add(imm);
+		this.stationIndex = this.stations.size() - 1;
+		this.path.anchor(imm);
 		this.cancelReel();
+		return true;
 	}
 
 	public SpoolPath spoolPath() {
@@ -150,7 +216,6 @@ public class SpoolGolem extends AbstractGolem {
 
 	@Override
 	public boolean checkElasticInteractions(Entity holder, Leashable.LeashData data) {
-		// While reeling back to the Lodestone, the golem tows its holder instead of being yanked backward.
 		if (this.isReeling() || this.reelPauseTicks > 0) {
 			return false;
 		}
@@ -178,10 +243,10 @@ public class SpoolGolem extends AbstractGolem {
 		ServerLevel server = (ServerLevel) this.level();
 		if (player.isShiftKeyDown()) {
 			BlockPos nearby = findNearestLodestone(server, this.blockPosition(), WorldTweaksTuning.SPOOL_REBIND_RADIUS);
-			if (nearby != null) {
-				this.setBasePos(nearby);
-				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.0F);
-				server.sendParticles(ParticleTypes.END_ROD, nearby.getX() + 0.5, nearby.getY() + 1.2, nearby.getZ() + 0.5, 10, 0.25, 0.25, 0.25, 0.03);
+			if (nearby != null && this.addStation(nearby)) {
+				float pitch = 1.0F + Math.min(0.5F, (this.stations.size() - 1) * 0.12F);
+				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, pitch);
+				server.sendParticles(ParticleTypes.END_ROD, nearby.getX() + 0.5, nearby.getY() + 1.2, nearby.getZ() + 0.5, 12, 0.25, 0.25, 0.25, 0.03);
 			} else if (!this.path.isEmpty()) {
 				this.path.emitParticles(server, this.centerPos(), server.getGameTime(), true);
 				this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9F, 1.15F);
@@ -197,7 +262,7 @@ public class SpoolGolem extends AbstractGolem {
 		boolean next = !this.isFollowing();
 		this.setFollowing(next);
 		this.ownerUuid = next ? player.getUUID() : this.ownerUuid;
-		if (next && this.basePos == null) {
+		if (next && this.stations.isEmpty()) {
 			BlockPos nearby = findNearestLodestone(server, this.blockPosition(), WorldTweaksTuning.SPOOL_REBIND_RADIUS);
 			if (nearby != null) {
 				this.setBasePos(nearby);
@@ -211,6 +276,7 @@ public class SpoolGolem extends AbstractGolem {
 
 	private void cancelReel() {
 		this.reelPauseTicks = 0;
+		this.transitTargetIndex = -1;
 		this.setReeling(false);
 	}
 
@@ -228,22 +294,30 @@ public class SpoolGolem extends AbstractGolem {
 			return;
 		}
 		ServerLevel server = (ServerLevel) this.level();
-		if (this.basePos != null && server.isLoaded(this.basePos) && !server.getBlockState(this.basePos).is(Blocks.LODESTONE)) {
-			this.basePos = null;
-			this.path.clear();
-			this.cancelReel();
-		}
+		pruneBrokenStations(server);
+
 		List<Entity> cargo = collectLeashedCargo(server);
 		if (cargo.isEmpty()) {
 			this.reelSuppressed = false;
 			if (this.isReeling() || this.reelPauseTicks > 0) {
 				this.cancelReel();
 			}
-		} else if (!this.reelSuppressed && this.basePos != null && !this.isReeling() && this.reelPauseTicks <= 0 && !atBase()) {
-			// Something was leashed to the golem away from base: pause briefly, then backtrack to the Lodestone.
-			this.setFollowing(false);
-			this.reelPauseTicks = WorldTweaksTuning.SPOOL_REEL_PAUSE_TICKS;
-			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 1.35F);
+		} else if (!this.reelSuppressed && !this.stations.isEmpty() && !this.isReeling() && this.reelPauseTicks <= 0) {
+			if (!atCurrentStation()) {
+				// Away from our current Lodestone: reel back to it.
+				this.setFollowing(false);
+				this.transitTargetIndex = this.stationIndex;
+				this.reelPauseTicks = WorldTweaksTuning.SPOOL_REEL_PAUSE_TICKS;
+				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 1.35F);
+			} else if (this.stations.size() >= 2) {
+				// Parked at a station in a multi-station cycle: advance to the next Lodestone in memory!
+				int nextIndex = (this.stationIndex + 1) % this.stations.size();
+				this.setFollowing(false);
+				loadTransitPath(this.stationIndex, nextIndex);
+				this.transitTargetIndex = nextIndex;
+				this.reelPauseTicks = WorldTweaksTuning.SPOOL_REEL_PAUSE_TICKS;
+				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 1.35F);
+			}
 		}
 
 		if (this.reelPauseTicks > 0) {
@@ -277,21 +351,73 @@ public class SpoolGolem extends AbstractGolem {
 			this.yBodyRot = this.getYRot();
 			this.yHeadRot = this.getYRot();
 		}
-		if (this.basePos != null) {
+		if (!this.stations.isEmpty()) {
 			if (this.path.isEmpty()) {
-				this.path.anchor(this.basePos);
+				this.path.anchor(this.stations.get(this.stationIndex));
 			}
 			if (this.isFollowing() && !this.isReeling()) {
 				this.path.record(server, this.centerPos());
 			}
 			if (server.getGameTime() % WorldTweaksTuning.SPOOL_PARTICLE_INTERVAL == 0) {
 				this.path.emitParticles(server, this.centerPos(), server.getGameTime(), false);
+				if (!this.isReeling() && !this.isFollowing() && !this.legs.isEmpty()) {
+					int legIdx = Math.min(this.stationIndex, this.legs.size() - 1);
+					this.legs.get(legIdx).emitParticles(server, this.centerPos(), server.getGameTime(), false);
+				}
 			}
 		}
 	}
 
-	private boolean atBase() {
-		return this.basePos != null && this.path.size() <= 1 && this.centerPos().distanceToSqr(SpoolPath.anchorPoint(this.basePos)) <= 2.25;
+	/** Removes any loaded station whose Lodestone was broken. */
+	private void pruneBrokenStations(ServerLevel server) {
+		for (int i = this.stations.size() - 1; i >= 0; i--) {
+			BlockPos pos = this.stations.get(i);
+			if (server.isLoaded(pos) && !server.getBlockState(pos).is(Blocks.LODESTONE)) {
+				this.stations.remove(i);
+				this.legs.clear();
+				this.closingLeg = null;
+				this.stationIndex = this.stations.isEmpty() ? 0 : Math.min(this.stationIndex, this.stations.size() - 1);
+				this.cancelReel();
+				if (!this.stations.isEmpty()) {
+					this.path.anchor(this.stations.get(this.stationIndex));
+				} else {
+					this.path.clear();
+				}
+				break;
+			}
+		}
+	}
+
+	/** Builds {@link #path} with destination {@code to} at index 0 and {@code from} at the end for {@link #tickReel}. */
+	private void loadTransitPath(int from, int to) {
+		SpoolPath route = new SpoolPath();
+		int n = this.stations.size();
+		if (to == from + 1 && from < this.legs.size()) {
+			// legs[from] goes from -> to; reverse so index 0 is destination (to).
+			route = this.legs.get(from).reversed();
+		} else if (from == n - 1 && to == 0) {
+			if (this.closingLeg != null) {
+				route = this.closingLeg.reversed();
+			} else if (!this.legs.isEmpty()) {
+				// Follow legs[0]..legs[n-2] forward (A -> ... -> last), so index 0 is A and end is last!
+				for (SpoolPath leg : this.legs) {
+					route.append(leg);
+				}
+			}
+		}
+		if (route.isEmpty()) {
+			route.anchor(this.stations.get(to));
+			route.addNode(SpoolPath.anchorPoint(this.stations.get(from)));
+		}
+		this.path.clear();
+		this.path.append(route);
+	}
+
+	private boolean atCurrentStation() {
+		if (this.stations.isEmpty()) {
+			return false;
+		}
+		return this.path.size() <= 1 && this.centerPos().distanceToSqr(SpoolPath.anchorPoint(this.stations.get(this.stationIndex))) <= 2.25;
 	}
 
 	/** Collects the golem's own leash holder (unless a fence knot) and any entities leashed to the golem. */
@@ -311,14 +437,15 @@ public class SpoolGolem extends AbstractGolem {
 		return cargo;
 	}
 
-	/** Backtracks along {@link #path} toward the Lodestone while towing all leashed cargo. */
+	/** Follows {@link #path} in reverse toward index 0 (destination Lodestone) while towing leashed cargo. */
 	private void tickReel(ServerLevel server, List<Entity> cargo) {
-		if (this.basePos == null || cargo.isEmpty()) {
+		if (this.stations.isEmpty() || cargo.isEmpty()) {
 			this.cancelReel();
 			return;
 		}
 		if (this.path.isEmpty()) {
-			this.path.anchor(this.basePos);
+			int dest = this.transitTargetIndex >= 0 && this.transitTargetIndex < this.stations.size() ? this.transitTargetIndex : this.stationIndex;
+			this.path.anchor(this.stations.get(dest));
 		}
 		Vec3 target = this.path.lastNode();
 		Vec3 here = this.centerPos();
@@ -327,6 +454,10 @@ public class SpoolGolem extends AbstractGolem {
 			target = this.path.lastNode();
 		}
 		if (this.path.size() <= 1 && here.distanceToSqr(target) <= 0.85 * 0.85) {
+			if (this.transitTargetIndex >= 0 && this.transitTargetIndex < this.stations.size()) {
+				this.stationIndex = this.transitTargetIndex;
+			}
+			this.path.anchor(this.stations.get(this.stationIndex));
 			this.setDeltaMovement(Vec3.ZERO);
 			this.cancelReel();
 			this.reelSuppressed = true;
@@ -335,8 +466,7 @@ public class SpoolGolem extends AbstractGolem {
 			return;
 		}
 
-		// Wait if any towed entity fell far behind so vanilla's lead doesn't snap around corners;
-		// vanilla Leashable drags leashed mobs/boats itself, so only pull a Player holding our lead.
+		// Vanilla Leashable drags leashed mobs/boats itself; only pull a Player holding our lead.
 		boolean waitingForCargo = false;
 		for (Entity e : cargo) {
 			double dist = e.position().distanceTo(here);
@@ -499,14 +629,62 @@ public class SpoolGolem extends AbstractGolem {
 		return best;
 	}
 
+	private int[] encodeLegs() {
+		int total = 1;
+		for (SpoolPath leg : this.legs) {
+			total += 1 + leg.size() * 3;
+		}
+		int[] out = new int[total];
+		out[0] = this.legs.size();
+		int idx = 1;
+		for (SpoolPath leg : this.legs) {
+			int[] enc = leg.encode();
+			out[idx++] = enc.length;
+			System.arraycopy(enc, 0, out, idx, enc.length);
+			idx += enc.length;
+		}
+		return out;
+	}
+
+	private void decodeLegs(int[] data) {
+		this.legs.clear();
+		if (data.length < 1) {
+			return;
+		}
+		int count = Math.min(data[0], WorldTweaksTuning.SPOOL_MAX_STATIONS);
+		int idx = 1;
+		for (int i = 0; i < count && idx < data.length; i++) {
+			int len = data[idx++];
+			if (len < 0 || idx + len > data.length) {
+				break;
+			}
+			int[] slice = new int[len];
+			System.arraycopy(data, idx, slice, 0, len);
+			idx += len;
+			SpoolPath leg = new SpoolPath();
+			leg.decode(slice);
+			this.legs.add(leg);
+		}
+	}
+
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
-		output.storeNullable("base", BlockPos.CODEC, this.basePos);
+		if (!this.stations.isEmpty()) {
+			output.store("stations", BlockPos.CODEC.listOf(), this.stations);
+		}
+		output.putInt("station_index", this.stationIndex);
+		if (!this.legs.isEmpty()) {
+			output.putIntArray("legs", encodeLegs());
+		}
+		if (this.closingLeg != null && !this.closingLeg.isEmpty()) {
+			output.putIntArray("closing_leg", this.closingLeg.encode());
+		}
 		output.storeNullable("owner", UUIDUtil.CODEC, this.ownerUuid);
 		output.putBoolean("following", this.isFollowing());
 		output.putBoolean("reeling", this.isReeling());
 		output.putInt("reel_pause", this.reelPauseTicks);
+		output.putInt("transit_target", this.transitTargetIndex);
 		if (!this.path.isEmpty()) {
 			output.putIntArray("path", this.path.encode());
 		}
@@ -515,14 +693,36 @@ public class SpoolGolem extends AbstractGolem {
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
-		this.basePos = input.read("base", BlockPos.CODEC).orElse(null);
+		this.stations.clear();
+		input.read("stations", BlockPos.CODEC.listOf()).ifPresent(list -> {
+			for (BlockPos p : list) {
+				if (this.stations.size() < WorldTweaksTuning.SPOOL_MAX_STATIONS) {
+					this.stations.add(p.immutable());
+				}
+			}
+		});
+		if (this.stations.isEmpty()) {
+			input.read("base", BlockPos.CODEC).ifPresent(p -> this.stations.add(p.immutable()));
+		}
+		this.stationIndex = this.stations.isEmpty() ? 0 : Mth.clamp(input.getIntOr("station_index", 0), 0, this.stations.size() - 1);
+		this.legs.clear();
+		input.getIntArray("legs").ifPresent(this::decodeLegs);
+		this.closingLeg = null;
+		input.getIntArray("closing_leg").ifPresent(arr -> {
+			SpoolPath c = new SpoolPath();
+			c.decode(arr);
+			if (!c.isEmpty()) {
+				this.closingLeg = c;
+			}
+		});
 		this.ownerUuid = input.read("owner", UUIDUtil.CODEC).orElse(null);
 		this.setFollowing(input.getBooleanOr("following", false));
 		this.setReeling(input.getBooleanOr("reeling", false));
 		this.reelPauseTicks = input.getIntOr("reel_pause", 0);
+		this.transitTargetIndex = input.getIntOr("transit_target", -1);
 		input.getIntArray("path").ifPresent(this.path::decode);
-		if (this.basePos != null && this.path.isEmpty()) {
-			this.path.anchor(this.basePos);
+		if (!this.stations.isEmpty() && this.path.isEmpty()) {
+			this.path.anchor(this.stations.get(this.stationIndex));
 		}
 	}
 }

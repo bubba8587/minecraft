@@ -196,4 +196,6 @@ public final class WorldTweaksTuning {
 	/** Pause before reeling back to the Lodestone when leashed, and reel-in glide speed. */
 	public static final int SPOOL_REEL_PAUSE_TICKS = 60;
 	public static final double SPOOL_REEL_SPEED = 0.22;
+	/** Maximum Lodestone stations a single Spool Golem remembers in its cycle. */
+	public static final int SPOOL_MAX_STATIONS = 8;
 }

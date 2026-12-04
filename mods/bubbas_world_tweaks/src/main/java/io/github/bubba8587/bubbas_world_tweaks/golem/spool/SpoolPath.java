@@ -50,6 +50,36 @@ public final class SpoolPath {
 		}
 	}
 
+	/** Appends a node directly (used when closing a leg onto a Lodestone anchor). */
+	public void addNode(Vec3 pos) {
+		if (this.nodes.isEmpty() || this.nodes.getLast().distanceToSqr(pos) > 0.04) {
+			this.nodes.add(pos);
+		}
+	}
+
+	/** Returns an independent copy of this path. */
+	public SpoolPath copy() {
+		SpoolPath copy = new SpoolPath();
+		copy.nodes.addAll(this.nodes);
+		return copy;
+	}
+
+	/** Returns a copy with nodes in reverse order. */
+	public SpoolPath reversed() {
+		SpoolPath rev = new SpoolPath();
+		for (int i = this.nodes.size() - 1; i >= 0; i--) {
+			rev.nodes.add(this.nodes.get(i));
+		}
+		return rev;
+	}
+
+	/** Appends all nodes of {@code other}, skipping a duplicate join point. */
+	public void append(SpoolPath other) {
+		for (Vec3 node : other.nodes) {
+			this.addNode(node);
+		}
+	}
+
 	/** Starts a fresh path anchored above the given Lodestone. */
 	public void anchor(BlockPos lodestone) {
 		this.nodes.clear();
