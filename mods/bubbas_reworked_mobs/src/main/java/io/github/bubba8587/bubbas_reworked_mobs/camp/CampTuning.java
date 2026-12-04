@@ -113,6 +113,10 @@ public final class CampTuning {
 	public static final float LEADER_ARMOR_DROP = 0.2F;
 	/** Chance a roster member holds a stone weapon (melee kinds). */
 	public static final float MEMBER_WEAPON = 0.4F;
+	/** The cue when a camp's last banner goes: sound volume (heard about 16 blocks per 1.0) and souls rising at its centre in a ring this wide. */
+	public static final float CLEARED_VOLUME = 3.0F;
+	public static final int CLEARED_SOULS = 30;
+	public static final double CLEARED_RING = 2.0;
 	/** Pillager outposts: pillagers on the roster besides the captain, and how many of them keep watch on the tower top. */
 	public static final int OUTPOST_ROSTER = 6;
 	public static final int OUTPOST_LOOKOUTS = 2;

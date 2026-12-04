@@ -190,6 +190,9 @@ public final class CampSites {
 			if (stands && site.spawned && site.members.isEmpty()) {
 				site.rearmed = true; // a banner put back in a cleared camp
 			}
+			if (!stands && site.armed && (!site.isOutpost() || site.tidied)) {
+				CampCleared.play(level, site);
+			}
 			if (!stands && !site.isOutpost()) {
 				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardIn(level,
 						net.minecraft.world.phys.AABB.of(site.box).inflate(CampTuning.ADVANCEMENT_MARGIN), "camp_cleared");

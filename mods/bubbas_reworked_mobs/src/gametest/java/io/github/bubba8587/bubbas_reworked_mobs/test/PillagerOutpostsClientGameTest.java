@@ -22,7 +22,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
  * Pillager outposts as camps, in a real world (seed 20261116; specs/monster-camps/banners-and-resets.md; client part
  * {@code pillageroutposts}): the nearest natural outpost's roster appears for a survival player, its captain and
  * lookouts are counted, and it is shot from the side (pillager-outpost-side), from above the tower (-above) and on
- * its top floor (-top).
+ * its top floor (-top); then its banners are broken and the cleared cue is shot (-cleared).
  */
 @SuppressWarnings("UnstableApiUsage")
 public class PillagerOutpostsClientGameTest implements FabricClientGameTest {
@@ -103,6 +103,25 @@ public class PillagerOutpostsClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("pillager-outpost-above");
 			tp(context, server, tower.minX() + 3.5, tower.minY() + 15.6, tower.minZ() + 3.5, -45, 15);
 			context.takeScreenshot("pillager-outpost-top");
+			// Every banner broken: the cleared cue (souls rising, the sound) with a creative player near.
+			server.runCommand("gamemode creative @p");
+			tp(context, server, t.getX() + 0.5, tower.maxY() + 6, t.getZ() + 16.5, 180, 25);
+			server.runOnServer(s -> {
+				ServerLevel level = s.overworld();
+				for (BlockPos pos : BlockPos.betweenClosed(site.box().minX(), site.box().minY(), site.box().minZ(), site.box().maxX(), site.box().maxY(), site.box().maxZ())) {
+					if (level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.BannerBlockEntity) {
+						level.removeBlock(pos, false);
+					}
+				}
+			});
+			context.waitTicks(24);
+			context.takeScreenshot("pillager-outpost-cleared");
+			context.waitTicks(50);
+			context.takeScreenshot("pillager-outpost-cleared-later");
+			boolean disarmed = server.computeOnServer(s -> !site.armed());
+			if (!disarmed) {
+				throw new AssertionError("[pillageroutposts] banners broken but still armed");
+			}
 			if (!report.startsWith("roster " + (CampTuning.OUTPOST_ROSTER + 1) + " ") || !report.contains("captains 1,")) {
 				throw new AssertionError("[pillageroutposts] " + report);
 			}
