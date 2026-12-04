@@ -14,8 +14,10 @@ import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.Resource;
@@ -23,6 +25,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 
@@ -71,6 +74,21 @@ public class AdvancementGameTest {
 				AdvancementHolder advancement = helper.getLevel().getServer().getAdvancements().get(BubbasExtraRecipes.id(id));
 				helper.assertTrue(advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone(), id + " not awarded");
 			}
+		});
+	}
+
+	/** The Glider shows in the recipe book on phantom membrane, not on its easy ingredients (specs/build.md, recipe unlocks). */
+	@GameTest
+	public void gliderUnlocksOnPhantomMembrane(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ResourceKey<Recipe<?>> glider = ResourceKey.create(Registries.RECIPE, BubbasExtraRecipes.id("glider"));
+		player.getInventory().add(new ItemStack(Items.DIAMOND));
+		player.getInventory().add(new ItemStack(Items.BAMBOO));
+		player.getInventory().add(new ItemStack(Items.FEATHER));
+		helper.runAfterDelay(5, () -> {
+			helper.assertFalse(player.getRecipeBook().contains(glider), "Glider unlocked by diamond, bamboo or feather");
+			player.getInventory().add(new ItemStack(Items.PHANTOM_MEMBRANE));
+			helper.succeedWhen(() -> helper.assertTrue(player.getRecipeBook().contains(glider), "phantom membrane didn't unlock the Glider"));
 		});
 	}
 

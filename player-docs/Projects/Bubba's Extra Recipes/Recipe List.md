@@ -5,7 +5,7 @@
 The **recipe list** covers every crafting, blasting and smoking recipe added by [[Bubba's Extra Recipes]].
 
 - None of them replaces a vanilla recipe.
-- Each appears in the recipe book once the player has picked up one of its ingredients.
+- Each appears in the recipe book once the player has picked up its key ingredient (the hardest one to get), as vanilla's recipes do.
 
 ## Crafting
 

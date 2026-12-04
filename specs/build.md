@@ -1,4 +1,4 @@
-<!-- dte:A2,B1,B10,A1 -->
+<!-- dte:A2,B1,B10,A1,B17 -->
 <!-- covers: build.gradle, settings.gradle, gradle.properties, gradlew, gradlew.bat, gradle/*, gradle/wrapper/*, mods/*/build.gradle, mods/*/gradle.properties -->
 # Build
 
@@ -23,9 +23,55 @@ All mods are subprojects under `mods/`, datapacks live under `datapacks/` and re
 
 The author name is "bubba8587" on Modrinth and in every mod, and Java packages live under `io.github.bubba8587.<modid>`.
 
-## Recipe book unlocks are generated
+## Recipe book unlocks are generated, gated on the hardest ingredient
 
-Every recipe-book recipe (crafting, cooking, smithing, stonecutting) in our mods and datapacks gets a vanilla-style unlock advancement, `data/<ns>/advancement/recipes/<category>/<recipe>.json`: the recipe shows in the book once the player holds any of its ingredients (sticks ignored). `python3 tools/recipe-unlocks.py` writes them; rerun after adding or changing a recipe, `--check` lists missing or stale ones and fails CI. Don't hand-edit the generated files.
+Every recipe-book recipe (crafting, cooking, smithing, stonecutting) in our mods and datapacks gets a vanilla-style unlock advancement, `data/<ns>/advancement/recipes/<category>/<recipe>.json`: the recipe shows in the book once the player first holds one of its **gate** items, the recipe's defining or hardest-to-get ingredient, the way vanilla gates the mace on a breeze rod or heavy core, the eye of ender and fire charge on blaze powder, and netherite gear on netherite. Easy fillers (sticks, feathers, bamboo, coal) never unlock a recipe whose point is a rarer item. Without an unlock a recipe would never show in the book.
+
+- **Source:** `tools/recipe-unlocks.json`, recipe id → gate items or `#tags`; any one gate is enough. Each gate must be one of the recipe's ingredients.
+- `python3 tools/recipe-unlocks.py` writes the advancements and the table below; rerun after adding or changing a recipe or a gate. Don't hand-edit the generated files or the table.
+- `--check` (CI) fails when a recipe-book recipe has no gate, a gate isn't an ingredient, a gate names a recipe that's gone, an advancement or the table is stale or orphaned, or a recipe type is in neither the book list nor the non-book list (brewing and our special types: gem inversion, socketing, relic shreds). A new recipe can't ship without a chosen gate.
+
+<!-- recipe-unlocks -->
+| Recipe | Makes | Unlocks when the player holds | From |
+|---|---|---|---|
+| `bamboo_paper` | `paper` | `bamboo` | datapack bubbas_extra_recipes |
+| `basalt2smooth` | `smooth_basalt` | `basalt` | datapack bubbas_extra_recipes |
+| `blackdye` | `black_dye` | `charcoal` or `coal` | datapack bubbas_extra_recipes |
+| `blast2diamond` | `deepslate_diamond_ore` | `coal_block` | datapack bubbas_extra_recipes |
+| `blast2sand` | `sand` | `gravel` or `glass` | datapack bubbas_extra_recipes |
+| `blast_quartz_shard_andesite` | `bubbas_extra_recipes:quartz_shard` | `andesite` | mod bubbas_extra_recipes |
+| `blast_quartz_shard_diorite` | `bubbas_extra_recipes:quartz_shard` | `diorite` | mod bubbas_extra_recipes |
+| `blast_quartz_shard_granite` | `bubbas_extra_recipes:quartz_shard` | `granite` | mod bubbas_extra_recipes |
+| `blast_quartz_shard_netherrack` | `bubbas_extra_recipes:quartz_shard` | `netherrack` | mod bubbas_extra_recipes |
+| `bone2calcite` | `calcite` | `bone_block` | datapack bubbas_extra_recipes |
+| `calcite2gunpowder` | `gunpowder` | `sulfur_spike` | datapack bubbas_extra_recipes |
+| `charcoal_block` | `coal_block` | `charcoal` | datapack bubbas_extra_recipes |
+| `cobble2gravel` | `gravel` | `cobblestone` | datapack bubbas_extra_recipes |
+| `deepslate2tuff` | `tuff` | `cobbled_deepslate` | datapack bubbas_extra_recipes |
+| `glider` | `bubbas_extra_recipes:glider` | `phantom_membrane` | mod bubbas_extra_recipes |
+| `ironnugget` | `iron_nugget` | `stone` | datapack bubbas_extra_recipes |
+| `mud2clay` | `clay_ball` | `mud` | datapack bubbas_extra_recipes |
+| `orgglo` | `glowstone_dust` | `glow_berries` or `glow_lichen` or `glow_ink_sac` | datapack bubbas_extra_recipes |
+| `quartz_from_shards` | `quartz` | `bubbas_extra_recipes:quartz_shard` | mod bubbas_extra_recipes |
+| `rotleather` | `leather` | `rotten_flesh` | datapack bubbas_extra_recipes |
+| `sand2redsand` | `red_sand` | `iron_nugget` | datapack bubbas_extra_recipes |
+| `trident` | `trident` | `prismarine_crystals` | datapack bubbas_extra_recipes |
+| `quartz_axe` | `bubbas_reworked_mining:quartz_axe` | `#bubbas_reworked_mining:quartz_tool_materials` | mod bubbas_reworked_mining |
+| `quartz_boots` | `bubbas_reworked_mining:quartz_boots` | `#bubbas_reworked_mining:quartz_tool_materials` | mod bubbas_reworked_mining |
+| `quartz_chestplate` | `bubbas_reworked_mining:quartz_chestplate` | `#bubbas_reworked_mining:quartz_tool_materials` | mod bubbas_reworked_mining |
+| `quartz_helmet` | `bubbas_reworked_mining:quartz_helmet` | `#bubbas_reworked_mining:quartz_tool_materials` | mod bubbas_reworked_mining |
+| `quartz_hoe` | `bubbas_reworked_mining:quartz_hoe` | `#bubbas_reworked_mining:quartz_tool_materials` | mod bubbas_reworked_mining |
+| `quartz_leggings` | `bubbas_reworked_mining:quartz_leggings` | `#bubbas_reworked_mining:quartz_tool_materials` | mod bubbas_reworked_mining |
+| `quartz_pickaxe` | `bubbas_reworked_mining:quartz_pickaxe` | `#bubbas_reworked_mining:quartz_tool_materials` | mod bubbas_reworked_mining |
+| `quartz_shovel` | `bubbas_reworked_mining:quartz_shovel` | `#bubbas_reworked_mining:quartz_tool_materials` | mod bubbas_reworked_mining |
+| `quartz_sword` | `bubbas_reworked_mining:quartz_sword` | `#bubbas_reworked_mining:quartz_tool_materials` | mod bubbas_reworked_mining |
+| `eye_of_the_soul` | `bubbas_reworked_mobs:eye_of_the_soul` | `bubbas_reworked_mobs:soul_blaze_powder` | mod bubbas_reworked_mobs |
+| `gravestone_from_stone_stonecutting` | `bubbas_reworked_mobs:gravestone` | `stone` | mod bubbas_reworked_mobs |
+| `nether_star_from_shards` | `nether_star` | `bubbas_reworked_mobs:nether_star_shard` | mod bubbas_reworked_mobs |
+| `soul_blaze_powder` | `bubbas_reworked_mobs:soul_blaze_powder` | `bubbas_reworked_mobs:soul_blaze_rod` | mod bubbas_reworked_mobs |
+| `soul_fire_charge` | `bubbas_reworked_mobs:soul_fire_charge` | `bubbas_reworked_mobs:soul_blaze_powder` | mod bubbas_reworked_mobs |
+| `bone_meal_from_bonefish` | `bone_meal` | `bubbas_world_tweaks:bonefish` | mod bubbas_world_tweaks |
+<!-- /recipe-unlocks -->
 
 Every mod's advancements (`specs/advancements.md`) come from one source file, `mods/<mod>/advancements.json` (id, title, description, icon, parent, frame, XP, hidden, criteria or a custom `event`, `requires_mods`; format in the tool's docstring). `python3 tools/advancements.py [mod]` writes `data/<ns>/advancement/<id>.json` and the lang lines; `--check` fails CI on stale ones. Custom moments use one trigger per mod, `<modid>:event` with a string `event` key (`advancement/EventTrigger.java`: `award(player, event)`, `awardNear(level, pos, radius, event)` for world events players watch). Each mod's `AdvancementGameTest` checks every file loads (skipping ones whose `requires_mods` aren't loaded) and that an event awards.
 

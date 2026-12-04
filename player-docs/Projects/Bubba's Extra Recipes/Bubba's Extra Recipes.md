@@ -30,7 +30,7 @@ modrinth:
 
 - Recipes for the crafting table, blast furnace, and smoker.
 - No vanilla recipes are changed or removed.
-- Recipes unlock in the recipe book once the player picks up one of their ingredients.
+- Recipes unlock in the recipe book once the player picks up their key ingredient, the hardest one to get, as vanilla's do: the Glider once you hold a phantom membrane, the trident once you hold prismarine crystals.
 
 ## Companion mod
 

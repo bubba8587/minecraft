@@ -11,19 +11,6 @@
 			},
 			"trigger": "minecraft:inventory_changed"
 		},
-		"has_sand": {
-			"conditions": {
-				"items": [
-					{
-						"items": [
-							"minecraft:sand",
-							"minecraft:red_sand"
-						]
-					}
-				]
-			},
-			"trigger": "minecraft:inventory_changed"
-		},
 		"has_the_recipe": {
 			"conditions": {
 				"recipes": "bubbas_extra_recipes:mud2clay"
@@ -33,9 +20,8 @@
 	},
 	"requirements": [
 		[
-			"has_mud",
-			"has_sand",
-			"has_the_recipe"
+			"has_the_recipe",
+			"has_mud"
 		]
 	],
 	"rewards": {

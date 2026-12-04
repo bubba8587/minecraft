@@ -20,8 +20,8 @@
 	},
 	"requirements": [
 		[
-			"has_diorite",
-			"has_the_recipe"
+			"has_the_recipe",
+			"has_diorite"
 		]
 	],
 	"rewards": {

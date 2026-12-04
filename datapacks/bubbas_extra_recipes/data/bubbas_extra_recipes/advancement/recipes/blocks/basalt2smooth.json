@@ -20,8 +20,8 @@
 	},
 	"requirements": [
 		[
-			"has_basalt",
-			"has_the_recipe"
+			"has_the_recipe",
+			"has_basalt"
 		]
 	],
 	"rewards": {

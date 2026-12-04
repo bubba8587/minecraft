@@ -5,11 +5,27 @@
 			"conditions": {
 				"items": [
 					{
-						"items": [
-							"minecraft:glow_berries",
-							"minecraft:glow_lichen",
-							"minecraft:glow_ink_sac"
-						]
+						"items": "minecraft:glow_berries"
+					}
+				]
+			},
+			"trigger": "minecraft:inventory_changed"
+		},
+		"has_glow_lichen": {
+			"conditions": {
+				"items": [
+					{
+						"items": "minecraft:glow_lichen"
+					}
+				]
+			},
+			"trigger": "minecraft:inventory_changed"
+		},
+		"has_glow_ink_sac": {
+			"conditions": {
+				"items": [
+					{
+						"items": "minecraft:glow_ink_sac"
 					}
 				]
 			},
@@ -24,8 +40,10 @@
 	},
 	"requirements": [
 		[
+			"has_the_recipe",
 			"has_glow_berries",
-			"has_the_recipe"
+			"has_glow_lichen",
+			"has_glow_ink_sac"
 		]
 	],
 	"rewards": {
