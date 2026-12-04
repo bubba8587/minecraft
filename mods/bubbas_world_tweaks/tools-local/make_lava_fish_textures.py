@@ -92,7 +92,7 @@ def fish(base, hot, crust, top):
 
 
 LAVA = fish(("magma_cod", "ember_salmon", "blaze_puffer"), MAGMA, CRUST, 6.6)
-SOULFIRE = fish((None, "soul_salmon", "wisp_puffer"), SOUL, SOUL_CRUST, 8.2)[1:]
+SOULFIRE = fish((None, "soul_salmon", "ghost_puffer"), SOUL, SOUL_CRUST, 8.2)[1:]
 
 
 # Eyes: a near-white eye, tinted warm on lava fish and cool on Soulfire Lava fish, in a dark socket of the body's crust (owner,

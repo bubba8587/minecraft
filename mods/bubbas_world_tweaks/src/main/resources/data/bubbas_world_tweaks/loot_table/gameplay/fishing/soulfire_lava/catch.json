@@ -16,7 +16,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "bubbas_world_tweaks:wisp_puffer",
+          "name": "bubbas_world_tweaks:ghost_puffer",
           "weight": 13
         }
       ]

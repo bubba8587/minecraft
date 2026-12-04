@@ -29,7 +29,7 @@
 
 ## Fishing
 
-- You can fish in Soulfire Lava with a fishing rod; it has its own fish (Bonefish, Soul Salmon and Wisp Puffer), its treasure has more Ghast Tears and, with [[Bubba's Reworked Mobs]], can hold soul enchantment books (see [[Lava Fishing]]).
+- You can fish in Soulfire Lava with a fishing rod; it has its own fish (Bonefish, Soul Salmon and Ghost Puffer), its treasure has more Ghast Tears and, with [[Bubba's Reworked Mobs]], can hold soul enchantment books (see [[Lava Fishing]]).
 
 ## Furnace fuel
 

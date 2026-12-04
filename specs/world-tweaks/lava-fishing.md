@@ -35,7 +35,16 @@ Owner: "recolored and renamed vanilla fish as the actual catches. they should be
 |---|---|---|---|
 | Cod (60) | Magma Cod | **Bonefish** | Magma Cod as cooked cod: 5 hunger, 6 saturation. Bonefish isn't food: it crafts into 3 bone meal, like a bone |
 | Salmon (25) | Ember Salmon | Soul Salmon | As cooked salmon: 6 hunger, 9.6 saturation |
-| Pufferfish (13) | Blaze Puffer | Wisp Puffer | As a pufferfish: 1 hunger, Poison, Hunger and Nausea |
+| Pufferfish (13) | Blaze Puffer | Ghost Puffer | 1 hunger like a pufferfish, with its Hunger III and Nausea for 15 s, but **burns instead of poisoning**: Blaze Puffer sets you on fire, Ghost Puffer sets you on Soulfire, for `PUFFER_BURN_SECONDS` (8 s) |
+
+- **Puffers burn (owner, 2026-12-04: "inflict fire / soulfire for eating them vs poison").** A custom consume effect, `bubbas_world_tweaks:ignite` (`IgniteConsumeEffect`), sits beside vanilla's own status effect list in the food's consumable. Fireproof eaters skip it. The 8 s matches Fire Aspect II.
+
+| Eating one, no armour | Damage | Can it kill? | Counter |
+|---|---|---|---|
+| Vanilla pufferfish (Poison II 60 s) | up to 19.5 (stops at half a heart) | No | Milk |
+| Blaze Puffer (fire 8 s) | ~8 (4 hearts) | Yes | Water, Fire Resistance, milk doesn't help |
+| Ghost Puffer (Soulfire 8 s, with Reworked Mobs) | ~12 (6 hearts) to the living | Yes | Water, Soulguard; Fire Resistance stops the fire part |
+| Ghost Puffer without Reworked Mobs | ~8, plain fire | Yes | As Blaze Puffer |
 
 - **Tag `#bubbas_world_tweaks:lava_fishes`:** all six. A lava fish caught counts toward the "Fish Caught" stat, as vanilla's `#minecraft:fishes` do. They aren't in `#minecraft:fishes` itself, because dolphins chase and nautiluses eat what's in that tag.
 - **Art:** 16x recoloured from vanilla's fish, 32x from Faithful 32x's (`tools-local/make_lava_fish_textures.py`). Each source colour region maps by brightness onto its own ramp: magma for lava bodies and soul fire for Soulfire Lava bodies, with basalt crust for salmon heads, and puffer fins and bellies bright. **Eyes are nearly white, in a dark socket** (owner, 2026-12-04: white-ish eyes, but pure white "doesn't seem right"): cream (#fff0c8) on lava fish and ice white (#d8fcfd) on Soulfire Lava fish, ringed by the body's darkest crust shade. They replace the source's black eye on cod and salmon and the pupils on the puffers (not the mouth, which is the lowest of the darkest pixels). Tried and dropped: pure white with no rim and a pale tint with no rim (both read as a stray highlight on bright bodies), and a cloudy grey (reads as a dot). Bonefish keeps its soul-cyan eye. Bonefish is drawn. The 16x uses vanilla's cod silhouette: a skull, the spine, every third rib, the tail rays and a soul-cyan eye. The 32x is drawn at 32x from rounded bone parts (skull with an eye socket and mouth, spine, four pairs of curved ribs, a four-ray tail), lit from the upper left like Faithful 32x's bone. The first 32x was the 16x method run at 32, and it came out flat and stick-like (owner, 2026-12-04: "not great").
@@ -46,7 +55,7 @@ Both tables copy vanilla's `gameplay/fishing` shape. Junk has weight 10 and qual
 
 | Part | Lava (`lava/*`) | Soulfire Lava (`soulfire_lava/*`) |
 |---|---|---|
-| Fish, 85 % | Magma Cod 60, Ember Salmon 25, Blaze Puffer 13 | Bonefish 60, Soul Salmon 25, Wisp Puffer 13 |
+| Fish, 85 % | Magma Cod 60, Ember Salmon 25, Blaze Puffer 13 | Bonefish 60, Soul Salmon 25, Ghost Puffer 13 |
 | Junk, 10 % | Charcoal 15, Bone 10, Coal 10, Netherrack 10, Basalt 10, Iron Nugget x1-3 10, Gold Nugget x1-3 10, Magma Cream 10, Nether Quartz 10, Blaze Powder 5 | Bone 20, Bone Meal x1-3 15, Charcoal 10, Basalt 10, Nether Quartz 10, Magma Cream 10, Blaze Powder 5 |
 | Treasure, 5 % (open lava only) | Ghast Tear, Blaze Rod, Gold Ingot, Gilded Blackstone, a fire book (Fire Protection, Flame or Fire Aspect, random level), 1 each | Ghast Tear 2, Blaze Rod 1, Gold Ingot 1, a fire book 1; with Reworked Mobs, a Soulguard, Soulflame and Soulfire Aspect book, 1 each |
 
@@ -74,7 +83,7 @@ Vanilla's open-water rule needs a 5x5 area two blocks deep around the hook, with
 - **Core** `BubbasWorldTweaksCoreGameTest.hookFloatsAndCatchesInLava`: a real hook from a mock player's rod in a walled 7x7, 2-deep lava pool, with the player on the rim. The hook floats in the surface block (a bite dips it), counts as open lava, and bites. The catch is all from the lava tables, and 2 s later none of it has burned or landed back in the lava. Taking out the start height or the lift fails it.
 - **Milestone** `LavaFishingGameTest`:
   - the same in Soulfire Lava, against its own table;
-  - `lavaFishAreCookedFireproofAndUncookable`: all six are fireproof and in `#lava_fishes`, no smelting, smoking or campfire recipe takes them, cod and salmon feed 5 and 6, puffers poison like a pufferfish, and Bonefish isn't food;
+  - `lavaFishAreCookedFireproofAndUncookable`: all six are fireproof and in `#lava_fishes`, no smelting, smoking or campfire recipe takes them, cod and salmon feed 5 and 6, puffers carry the ignite effect (soul on the Ghost Puffer), Hunger and Nausea but no Poison, and eating one sets a player burning, and Bonefish isn't food;
   - with `-PwithMobs`, 400 treasure rolls contain all three soul books.
 - **Client part `lavafishing`** (`LavaFishingClientGameTest`): lava-fishing-bob, -lure and -bite, the same three as soul-lava-fishing, and lava-fish-icons at 16x and 32x (the six fish beside a vanilla cod).
 - Game test areas are boxed in barrier walls, so a test player has to stand inside the area. One standing outside made every catch bounce back into the pool.

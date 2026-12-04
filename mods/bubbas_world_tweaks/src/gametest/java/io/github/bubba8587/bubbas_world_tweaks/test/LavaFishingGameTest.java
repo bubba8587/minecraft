@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import io.github.bubba8587.bubbas_world_tweaks.fishing.IgniteConsumeEffect;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFish;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFishing;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
@@ -18,12 +19,15 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -42,7 +46,7 @@ public class LavaFishingGameTest {
 	static final Set<Item> LAVA_ITEMS = Set.of(LavaFish.MAGMA_COD, LavaFish.EMBER_SALMON, LavaFish.BLAZE_PUFFER,
 			Items.CHARCOAL, Items.BONE, Items.COAL, Items.NETHERRACK, Items.BASALT, Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.MAGMA_CREAM,
 			Items.QUARTZ, Items.BLAZE_POWDER, Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.GILDED_BLACKSTONE, Items.ENCHANTED_BOOK);
-	static final Set<Item> SOUL_LAVA_ITEMS = Set.of(LavaFish.BONEFISH, LavaFish.SOUL_SALMON, LavaFish.WISP_PUFFER,
+	static final Set<Item> SOUL_LAVA_ITEMS = Set.of(LavaFish.BONEFISH, LavaFish.SOUL_SALMON, LavaFish.GHOST_PUFFER,
 			Items.BONE, Items.BONE_MEAL, Items.CHARCOAL, Items.BASALT, Items.QUARTZ, Items.MAGMA_CREAM, Items.BLAZE_POWDER,
 			Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.ENCHANTED_BOOK);
 	private static final int SURFACE = 2;
@@ -99,10 +103,28 @@ public class LavaFishingGameTest {
 		}
 		helper.assertTrue(food(LavaFish.MAGMA_COD) == 5 && food(LavaFish.EMBER_SALMON) == 6 && food(LavaFish.SOUL_SALMON) == 6,
 				"cod and salmon should feed like cooked cod (5) and cooked salmon (6)");
-		helper.assertTrue(new ItemStack(LavaFish.BLAZE_PUFFER).get(DataComponents.CONSUMABLE).equals(new ItemStack(Items.PUFFERFISH).get(DataComponents.CONSUMABLE)),
-				"puffers should poison like a pufferfish");
+		puffer(helper, LavaFish.BLAZE_PUFFER, false);
+		puffer(helper, LavaFish.GHOST_PUFFER, true);
 		helper.assertTrue(!new ItemStack(LavaFish.BONEFISH).has(DataComponents.FOOD), "bonefish is bones, not food");
 		helper.succeed();
+	}
+
+	/** A puffer burns (fire, or Soulfire for the Ghost Puffer) and keeps the pufferfish's Hunger and Nausea, with no Poison. */
+	private static void puffer(GameTestHelper helper, Item item, boolean soul) {
+		var effects = new ItemStack(item).get(DataComponents.CONSUMABLE).onConsumeEffects();
+		helper.assertTrue(effects.stream().anyMatch(e -> e instanceof IgniteConsumeEffect ignite && ignite.soul() == soul),
+				item + " should set its eater " + (soul ? "soul-burning" : "burning"));
+		List<MobEffectInstance> statuses = effects.stream()
+				.filter(e -> e instanceof ApplyStatusEffectsConsumeEffect)
+				.flatMap(e -> ((ApplyStatusEffectsConsumeEffect) e).effects().stream()).toList();
+		helper.assertTrue(statuses.stream().noneMatch(s -> s.is(MobEffects.POISON)), item + " should not poison");
+		helper.assertTrue(statuses.stream().anyMatch(s -> s.is(MobEffects.HUNGER)) && statuses.stream().anyMatch(s -> s.is(MobEffects.NAUSEA)),
+				item + " should keep the pufferfish's Hunger and Nausea");
+		ServerPlayer eater = helper.makeMockServerPlayerInLevel();
+		eater.getFoodData().setFoodLevel(10);
+		new ItemStack(item).finishUsingItem(helper.getLevel(), eater);
+		helper.assertTrue(eater.getRemainingFireTicks() > 0, item + " didn't set its eater on fire");
+		helper.getLevel().getServer().getPlayerList().remove(eater);
 	}
 
 	private static int food(Item item) {

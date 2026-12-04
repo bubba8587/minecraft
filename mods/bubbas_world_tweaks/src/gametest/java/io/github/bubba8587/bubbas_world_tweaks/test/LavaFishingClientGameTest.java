@@ -74,7 +74,7 @@ public class LavaFishingClientGameTest implements FabricClientGameTest {
 				server.runCommand("gamemode creative @p");
 				context.waitTicks(5);
 			}
-			String[] fish = {"magma_cod", "ember_salmon", "blaze_puffer", "bonefish", "soul_salmon", "wisp_puffer"};
+			String[] fish = {"magma_cod", "ember_salmon", "blaze_puffer", "bonefish", "soul_salmon", "ghost_puffer"};
 			for (int i = 0; i < fish.length; i++) {
 				server.runCommand("item replace entity @p hotbar.%d with bubbas_world_tweaks:%s".formatted(i, fish[i]));
 			}
