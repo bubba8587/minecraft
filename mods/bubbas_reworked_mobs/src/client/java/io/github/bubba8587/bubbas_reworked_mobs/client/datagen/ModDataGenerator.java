@@ -238,6 +238,7 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.soulfire.Soulfire.SOUL_BLAZE_POWDER, "Soul Blaze Powder");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.soulfire.Soulfire.SOUL_FIRE_CHARGE, "Soul Fire Charge");
 			builder.add("enchantment.bubbas_reworked_mobs.soulguard", "Soulguard");
+			builder.add("tag.item.bubbas_reworked_mobs.enchantable.soulguard", "Soulguard Enchantable");
 			builder.add("enchantment.bubbas_reworked_mobs.soulflame", "Soulflame");
 			builder.add("enchantment.bubbas_reworked_mobs.soulfire_aspect", "Soulfire Aspect");
 			builder.add("death.attack.bubbas_reworked_mobs.soul_fire", "%1$s was consumed by soul fire");

@@ -3,6 +3,8 @@ package io.github.bubba8587.bubbas_world_tweaks.test;
 
 import java.lang.reflect.Field;
 
+import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFishing;
+import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -10,6 +12,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * Lava fishing by eye (specs/world-tweaks/lava-fishing.md; client part {@code lavafishing}). A 7x7 lava pool and a Soulfire
@@ -48,7 +51,9 @@ public class LavaFishingClientGameTest implements FabricClientGameTest {
 				context.waitTicks(10);
 				server.runCommand("gamemode survival @p");
 				server.runCommand("effect give @p minecraft:resistance infinite 4 true");
-				server.runCommand("item replace entity @p weapon.mainhand with minecraft:fishing_rod");
+				var fluid = (lava.startsWith("minecraft") ? Blocks.LAVA : SoulfireLava.BLOCK).defaultBlockState().getFluidState();
+				server.runCommand("item replace entity @p weapon.mainhand with minecraft:fishing_rod[enchantments={\"%s\":1}]"
+						.formatted(LavaFishing.needs(fluid).identifier()));
 				server.runCommand("tp @p %.1f %d %.1f 0 35".formatted(x + 0.5, y + 1, z - 4.5));
 				context.waitTicks(10);
 				server.runOnServer(s -> {

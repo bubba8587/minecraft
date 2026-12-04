@@ -44,6 +44,10 @@ public final class SoulfireHook {
 		}
 	}
 
+	public static boolean mobsLoaded() {
+		return MOBS_LOADED;
+	}
+
 	/** Applies Soulfire burning (or normal fire when Reworked Mobs is absent). */
 	public static void igniteSoulfire(ServerLevel level, Entity entity, int ticks) {
 		resolve();

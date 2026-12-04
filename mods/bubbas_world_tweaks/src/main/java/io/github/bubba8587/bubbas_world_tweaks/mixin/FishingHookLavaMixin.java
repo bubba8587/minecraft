@@ -7,6 +7,7 @@ import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFish;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFishing;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.server.level.ServerLevel;
@@ -38,13 +39,14 @@ public abstract class FishingHookLavaMixin {
 	@WrapOperation(method = {"tick", "getOpenWaterTypeForBlock"},
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z"))
 	private boolean bubbas_world_tweaks$lavaIsWater(FluidState state, TagKey<Fluid> tag, Operation<Boolean> original) {
-		return original.call(state, tag) || tag == FluidTags.WATER && state.is(FluidTags.LAVA);
+		return original.call(state, tag) || tag == FluidTags.WATER && state.is(FluidTags.LAVA) && LavaFishing.canFish((Entity) (Object) this, state);
 	}
 
 	@WrapOperation(method = "catchingFish",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"))
 	private boolean bubbas_world_tweaks$lavaSplashes(BlockState state, Object block, Operation<Boolean> original) {
-		return original.call(state, block) || block == Blocks.WATER && state.getFluidState().is(FluidTags.LAVA);
+		return original.call(state, block) || block == Blocks.WATER && state.getFluidState().is(FluidTags.LAVA)
+				&& LavaFishing.canFish((Entity) (Object) this, state.getFluidState());
 	}
 
 	@WrapOperation(method = "catchingFish",
@@ -86,8 +88,17 @@ public abstract class FishingHookLavaMixin {
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void bubbas_world_tweaks$bobberDoesNotBurn(CallbackInfo ci) {
 		FishingHook hook = (FishingHook) (Object) this;
-		if (hook.getRemainingFireTicks() > 0 && LavaFishing.inLava(hook)) {
-			hook.clearFire();
+		if (hook.isRemoved() || !LavaFishing.inLava(hook)) {
+			return;
 		}
+		if (LavaFishing.lineBurns(hook)) {
+			if (hook.level() instanceof ServerLevel server) {
+				hook.playSound(SoundEvents.LAVA_EXTINGUISH, 0.5F, 2.0F);
+				server.sendParticles(ParticleTypes.LARGE_SMOKE, hook.getX(), hook.getY() + 0.3, hook.getZ(), 6, 0.1, 0.1, 0.1, 0.02);
+				hook.discard();
+			}
+			return;
+		}
+		hook.clearFire();
 	}
 }

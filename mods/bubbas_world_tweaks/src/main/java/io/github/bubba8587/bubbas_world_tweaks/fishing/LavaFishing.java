@@ -2,14 +2,22 @@
 package io.github.bubba8587.bubbas_world_tweaks.fishing;
 
 import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
+import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireHook;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootTable;
 
@@ -18,6 +26,9 @@ public final class LavaFishing {
 	public static final ResourceKey<LootTable> LAVA = key("gameplay/fishing/lava");
 	public static final ResourceKey<LootTable> SOULFIRE_LAVA = key("gameplay/fishing/soulfire_lava");
 	public static final ResourceKey<LootTable> SOULFIRE_LAVA_TREASURE = key("gameplay/fishing/soulfire_lava/treasure");
+	public static final ResourceKey<Enchantment> FIRE_FISHING = ResourceKey.create(Registries.ENCHANTMENT, BubbasWorldTweaks.id("fire_fishing"));
+	public static final ResourceKey<Enchantment> SOULGUARD = ResourceKey.create(Registries.ENCHANTMENT,
+			Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "soulguard"));
 
 	private LavaFishing() {
 	}
@@ -36,10 +47,31 @@ public final class LavaFishing {
 		return lavaAt(hook) != null;
 	}
 
+	/** The enchantment a rod needs to fish this lava: Soulguard for Soulfire Lava (with Reworked Mobs), else Fire Fishing. */
+	public static ResourceKey<Enchantment> needs(FluidState lava) {
+		return SoulfireLava.isSoulfireLava(lava) && SoulfireHook.mobsLoaded() ? SOULGUARD : FIRE_FISHING;
+	}
+
+	/** Whether the hook's rod (its owner's, in either hand) carries what this lava needs. */
+	public static boolean canFish(Entity hook, FluidState lava) {
+		if (!(hook instanceof FishingHook fishing) || !(fishing.getPlayerOwner() instanceof Player player)) {
+			return false;
+		}
+		ItemStack rod = player.getMainHandItem().is(Items.FISHING_ROD) ? player.getMainHandItem() : player.getOffhandItem();
+		return hook.registryAccess().lookup(Registries.ENCHANTMENT).flatMap(r -> r.get(needs(lava)))
+				.map(h -> EnchantmentHelper.getItemEnchantmentLevel(h, rod) > 0).orElse(false);
+	}
+
+	/** In lava its rod can't fish: the line burns. */
+	public static boolean lineBurns(Entity hook) {
+		FluidState lava = lavaAt(hook);
+		return lava != null && !canFish(hook, lava);
+	}
+
 	/** The catch table for a hook in lava, or the given table when it isn't. */
 	public static ResourceKey<LootTable> table(Entity hook, ResourceKey<LootTable> water) {
 		FluidState lava = lavaAt(hook);
-		if (lava == null) {
+		if (lava == null || !canFish(hook, lava)) {
 			return water;
 		}
 		return SoulfireLava.isSoulfireLava(lava) ? SOULFIRE_LAVA : LAVA;

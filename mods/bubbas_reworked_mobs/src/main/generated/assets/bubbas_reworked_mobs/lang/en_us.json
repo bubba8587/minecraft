@@ -78,6 +78,7 @@
   "structure.bubbas_reworked_mobs.nether_outpost": "Nether Outpost",
   "structure.bubbas_reworked_mobs.trader_post": "Trader Post",
   "tag.damage_type.bubbas_reworked_mobs.bypasses_totems": "Bypasses Totems",
+  "tag.item.bubbas_reworked_mobs.enchantable.soulguard": "Soulguard Enchantable",
   "tag.item.bubbas_reworked_mobs.preferred_on_wake": "Weapons Woken Undead Prefer",
   "tag.item.bubbas_reworked_mobs.sleeper_harvest_tools": "Sleeper Harvest Tools"
 }

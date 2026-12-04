@@ -1,7 +1,21 @@
 <!-- dte:C8,B17 -->
 # Lava fishing (spec)
 
-**Status: built** (owner asked for it, 2026-12-04). A fishing rod works in lava and Soulfire Lava as it does in water, and each lava has its own fish. Code: `fishing/LavaFishing` (tables, particles), `fishing/LavaFish` (the fish) and `mixin/FishingHookLavaMixin`. Player page: `player-docs/Projects/Bubba's World Tweaks/Lava Fishing.md`.
+**Status: built** (owner asked for it, 2026-12-04). A fishing rod with the right enchantment works in lava and Soulfire Lava as it does in water, and each lava has its own fish. Code: `fishing/LavaFishing` (tables, particles), `fishing/LavaFish` (the fish) and `mixin/FishingHookLavaMixin`. Player page: `player-docs/Projects/Bubba's World Tweaks/Lava Fishing.md`.
+
+## The rod needs an enchantment (owner, 2026-12-04: "We need an enchant, if not two. Soulguard works for soulfire lava fishing")
+
+| Lava | The rod needs | How you get it |
+|---|---|---|
+| Lava | **Fire Fishing** (`bubbas_world_tweaks:fire_fishing`) | The enchanting table (owner: "it can be a table enchant"), villagers and random loot books, like Lure |
+| Soulfire Lava, with Reworked Mobs | **Soulguard** | A treasure book (Nether chests, 4 % each; `specs/soulfire.md`) put on the rod at an anvil |
+| Soulfire Lava, without Reworked Mobs | Fire Fishing | (Soulguard doesn't exist without it) |
+
+- Each lava wants its own: Fire Fishing alone can't fish Soulfire Lava, and Soulguard alone can't fish lava. One rod can carry both.
+- **Fire Fishing** copies Lure's data: weight 2, enchanting cost 15 to 65, anvil cost 4, mainhand, `#minecraft:enchantable/fishing`, in `#minecraft:non_treasure` (so the table, villagers and random loot). One level. At a level 30 table, the rod enchantments are Lure 2, Luck of the Sea 2, Unbreaking 5 and Fire Fishing 2, so Fire Fishing is the first pick about 2 in 11 times (Lure was 2 in 9, now also 2 in 11), with extra picks on top.
+- **Soulguard on a rod:** Reworked Mobs' `supported_items` is now `#bubbas_reworked_mobs:enchantable/soulguard` (armour and the fishing rod), with armour still its `primary_items`. It stays treasure, so it's anvil-only on a rod as on armour. Its protection only counts in armour slots, so holding the rod doesn't protect you.
+- **A rod without it:** the line burns up as it touches the lava, with a fizz and a puff of smoke, and the hook is gone. Vanilla's hook just sinks in lava and never bites.
+- Which rod: the owner's main hand rod, else the off hand's, as vanilla's own "still holding a rod" check (`LavaFishing.canFish`, `needs`).
 
 ## What the player sees
 
@@ -80,9 +94,11 @@ Vanilla's open-water rule needs a 5x5 area two blocks deep around the hook, with
 
 ## Tests
 
-- **Core** `BubbasWorldTweaksCoreGameTest.hookFloatsAndCatchesInLava`: a real hook from a mock player's rod in a walled 7x7, 2-deep lava pool, with the player on the rim. The hook floats in the surface block (a bite dips it), counts as open lava, and bites. The catch is all from the lava tables, and 2 s later none of it has burned or landed back in the lava. Taking out the start height or the lift fails it.
+- **Core** `BubbasWorldTweaksCoreGameTest.hookFloatsAndCatchesInLava`: a real hook from a mock player's Fire Fishing rod in a walled 7x7, 2-deep lava pool, with the player on the rim. The hook floats in the surface block (a bite dips it), counts as open lava, and bites. The catch is all from the lava tables, and 2 s later none of it has burned or landed back in the lava. Taking out the start height or the lift fails it.
 - **Milestone** `LavaFishingGameTest`:
-  - the same in Soulfire Lava, against its own table;
+  - the same in Soulfire Lava, against its own table, with the rod it needs (Soulguard with `-PwithMobs`);
+  - `lineBurnsWithoutTheRightEnchantment`: a bare rod's hook is gone in lava within 2 s; with `-PwithMobs`, so is a Fire Fishing rod's in Soulfire Lava;
+  - `lavaEnchantmentsFitRods`: Fire Fishing goes on a rod at the table and isn't treasure; Soulguard goes on a rod, not as a primary item;
   - `lavaFishAreCookedFireproofAndUncookable`: all six are fireproof and in `#lava_fishes`, no smelting, smoking or campfire recipe takes them, cod and salmon feed 5 and 6, puffers carry the ignite effect (soul on the Ghost Puffer), Hunger and Nausea but no Poison, and eating one sets a player burning, and Bonefish isn't food;
   - with `-PwithMobs`, 400 treasure rolls contain all three soul books.
 - **Client part `lavafishing`** (`LavaFishingClientGameTest`): lava-fishing-bob, -lure and -bite, the same three as soul-lava-fishing, and lava-fish-icons at 16x and 32x (the six fish beside a vanilla cod).

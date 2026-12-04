@@ -7,12 +7,16 @@
 > |---|---|
 > | **Type** | World feature |
 > | **Where** | Any lava, and [[Soulfire Lava]] |
-> | **Needs** | A fishing rod |
+> | **Needs** | A fishing rod with Fire Fishing (lava) or [[Soulguard]] (Soulfire Lava) |
 
-**Lava fishing** lets you fish in lava with an ordinary fishing rod. Lava and [[Soulfire Lava]] each have their own fish and their own catch.
+**Lava fishing** lets you fish in lava with an enchanted fishing rod. Lava and [[Soulfire Lava]] each have their own fish and their own catch.
 
 ## How it works
 
+- **Lava needs Fire Fishing on the rod.** It's a normal enchantment, one level, from the enchanting table, librarians and enchanted loot, about as common as Lure.
+- **[[Soulfire Lava]] needs [[Soulguard]] on the rod** (with [[Bubba's Reworked Mobs]]). Put a Soulguard book on the rod at an anvil. Without Reworked Mobs, Fire Fishing works in Soulfire Lava too.
+- Each lava needs its own enchantment, but one rod can carry both. Holding a Soulguard rod doesn't protect you, only armor does.
+- Without the right enchantment, your line burns up the moment it touches the lava.
 - Cast into lava as you would into water. The bobber floats on the surface and doesn't burn.
 - The wait is the same as fishing in water: about 20 seconds under open sky, and about 40 under a roof, which includes the whole Nether. Lure speeds it up as usual, to about 14 seconds in the Nether at Lure III.
 - A fish coming in leaves a trail of flames (soul flames in Soulfire Lava), and a bite bursts up in fire and embers.

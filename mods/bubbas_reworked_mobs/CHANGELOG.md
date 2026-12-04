@@ -17,7 +17,7 @@ First release, for Minecraft 26.3.
 - Spiders climb walls and ceilings, drop from cave nests, and cocoon prey. Giant spiders roam old-growth taigas and jungles.
 - Ancient Fabricators near Ancient Cities dispatch monsters to the surface.
 - Rare Wither Captains lead Nether fortress garrisons and summon Soulfire Blazes; they drop Nether Star Shards (four craft a nether star) and occasionally the Captain's Helm.
-- Soulfire: soul fire burns harder and partially pierces Fire Resistance. Soulguard, a treasure enchantment, protects completely; Soulflame and Soulfire Aspect set it with bows and weapons. Soul Blaze Rods craft Soul Fire Charges and the Eye of the Soul, which lets you phase through blocks for 10 seconds.
+- Soulfire: soul fire burns harder and partially pierces Fire Resistance. Soulguard, a treasure enchantment, protects completely; Soulflame and Soulfire Aspect set it with bows and weapons. Soul Blaze Rods craft Soul Fire Charges and the Eye of the Soul, which lets you phase through blocks for 10 seconds. Soulguard also goes on a fishing rod, which with World Tweaks lets it fish in Soulfire Lava.
 - Cartographers sell maps to graveyards, monster camps, and Ancient Fabricators.
 - Sneak + middle click places a held item on the ground anywhere.
 - Game rules control natural spawn rates, watcher creepers, cairn endermen, and visible meters.

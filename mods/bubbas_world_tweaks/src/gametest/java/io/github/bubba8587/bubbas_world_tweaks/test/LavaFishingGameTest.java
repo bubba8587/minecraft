@@ -10,14 +10,17 @@ import java.util.Set;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.IgniteConsumeEffect;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFish;
 import io.github.bubba8587.bubbas_world_tweaks.fishing.LavaFishing;
+import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireHook;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -33,6 +36,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -131,7 +135,60 @@ public class LavaFishingGameTest {
 		return new ItemStack(item).get(DataComponents.FOOD).nutrition();
 	}
 
-	static void fish(GameTestHelper helper, Block lava, Set<Item> allowed) {
+	/** A bare rod, or one with the other lava's enchantment, can't fish: its line burns up in the lava. */
+	@GameTest(maxTicks = 100)
+	public void lineBurnsWithoutTheRightEnchantment(GameTestHelper helper) {
+		pool(helper, Blocks.LAVA);
+		ServerPlayer player = angler(helper, new ItemStack(Items.FISHING_ROD));
+		FishingHook hook = cast(helper, player);
+		helper.runAfterDelay(40, () -> {
+			helper.assertTrue(hook.isRemoved(), "an unenchanted rod's line should burn up in lava");
+			if (SoulfireHook.mobsLoaded()) {
+				pool(helper, SoulfireLava.BLOCK);
+				player.setItemInHand(InteractionHand.MAIN_HAND, rodFor(helper, Blocks.LAVA.defaultBlockState().getFluidState()));
+				FishingHook soul = cast(helper, player);
+				helper.runAfterDelay(40, () -> {
+					helper.assertTrue(soul.isRemoved(), "Fire Fishing alone shouldn't fish Soulfire Lava; it needs Soulguard");
+					helper.getLevel().getServer().getPlayerList().remove(player);
+					helper.succeed();
+				});
+			} else {
+				helper.getLevel().getServer().getPlayerList().remove(player);
+				helper.succeed();
+			}
+		});
+	}
+
+	/** Fire Fishing is a table enchantment for rods; with Reworked Mobs, Soulguard goes on a rod too (from a book). */
+	@GameTest
+	public void lavaEnchantmentsFitRods(GameTestHelper helper) {
+		var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+		var fire = enchantments.getOrThrow(LavaFishing.FIRE_FISHING);
+		ItemStack rod = new ItemStack(Items.FISHING_ROD);
+		helper.assertTrue(fire.value().canEnchant(rod) && fire.value().isPrimaryItem(rod), "Fire Fishing should go on a rod at the table");
+		helper.assertTrue(fire.is(EnchantmentTags.IN_ENCHANTING_TABLE) && !fire.is(EnchantmentTags.TREASURE), "Fire Fishing should be a table enchantment");
+		if (SoulfireHook.mobsLoaded()) {
+			var soulguard = enchantments.getOrThrow(LavaFishing.SOULGUARD);
+			helper.assertTrue(soulguard.value().canEnchant(rod), "Soulguard should go on a rod");
+			helper.assertTrue(!soulguard.value().isPrimaryItem(rod), "Soulguard on rods is anvil-only (it's treasure anyway)");
+		}
+		helper.succeed();
+	}
+
+	/** A fishing rod with the enchantment this lava needs (Fire Fishing, or Soulguard for Soulfire Lava with Reworked Mobs). */
+	static ItemStack rodFor(GameTestHelper helper, FluidState lava) {
+		ItemStack rod = new ItemStack(Items.FISHING_ROD);
+		rod.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(LavaFishing.needs(lava)), 1);
+		return rod;
+	}
+
+	private static void pool(GameTestHelper helper, Block lava) {
+		for (int x = 0; x <= 6; x++) {
+			for (int z = 0; z <= 6; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.AIR);
+				helper.setBlock(new BlockPos(x, SURFACE, z), Blocks.AIR);
+			}
+		}
 		for (int x = 0; x <= 6; x++) {
 			for (int z = 0; z <= 6; z++) {
 				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
@@ -145,16 +202,30 @@ public class LavaFishingGameTest {
 				helper.setBlock(new BlockPos(i, y, 7), Blocks.STONE);
 			}
 		}
+	}
+
+	private static ServerPlayer angler(GameTestHelper helper, ItemStack rod) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		Vec3 stand = helper.absoluteVec(new Vec3(3.5, SURFACE + 1.0, 7.5));
 		player.snapTo(stand.x, stand.y, stand.z, 180.0F, 30.0F);
-		ItemStack rod = new ItemStack(Items.FISHING_ROD);
 		player.setItemInHand(InteractionHand.MAIN_HAND, rod);
+		return player;
+	}
+
+	private static FishingHook cast(GameTestHelper helper, ServerPlayer player) {
 		FishingHook hook = new FishingHook(player, helper.getLevel(), 0, 450);
 		Vec3 start = helper.absoluteVec(Vec3.atBottomCenterOf(CENTER).add(0.0, 1.2, 0.0));
 		hook.snapTo(start.x, start.y, start.z, 0.0F, 0.0F);
 		hook.setDeltaMovement(Vec3.ZERO);
 		helper.getLevel().addFreshEntity(hook);
+		return hook;
+	}
+
+	static void fish(GameTestHelper helper, Block lava, Set<Item> allowed) {
+		pool(helper, lava);
+		ItemStack rod = rodFor(helper, lava.defaultBlockState().getFluidState());
+		ServerPlayer player = angler(helper, rod);
+		FishingHook hook = cast(helper, player);
 		List<ItemEntity> caught = new ArrayList<>();
 		long[] caughtAt = {-1};
 		helper.onEachTick(() -> {
