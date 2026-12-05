@@ -81,6 +81,19 @@ public class GlimmerGameTest {
 		});
 	}
 
+	@GameTest(maxTicks = 80)
+	public void aFrightenedGlimmerFliesAwayFromWhatFrightensIt(GameTestHelper helper) {
+		GlimmerEntity glimmer = helper.spawn(Glimmers.GLIMMER, new BlockPos(2, 4, 2));
+		var creeper = helper.spawn(net.minecraft.world.entity.EntityTypes.CREEPER, new BlockPos(4, 2, 2));
+		creeper.setNoAi(true);
+		double start = glimmer.distanceTo(creeper);
+		helper.runAfterDelay(45, () -> {
+			double now = glimmer.distanceTo(creeper);
+			helper.assertTrue(now > start + 2.0, "frightened in open air it should fly away from the creeper, went from " + start + " to " + now);
+			helper.succeed();
+		});
+	}
+
 	@GameTest(maxTicks = 60)
 	public void aCreeperBehindAWallDoesNotFrightenIt(GameTestHelper helper) {
 		for (int y = 1; y <= 4; y++) {

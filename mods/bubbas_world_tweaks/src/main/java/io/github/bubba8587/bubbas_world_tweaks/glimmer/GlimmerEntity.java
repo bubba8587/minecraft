@@ -34,7 +34,7 @@ import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.entity.ai.util.AirAndWaterRandomPos;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.monster.warden.Warden;
@@ -337,9 +337,14 @@ public class GlimmerEntity extends PathfinderMob {
 	private void tickSpooked(@Nullable Player owner) {
 		if (this.threat != null) {
 			if (this.tickCount % WorldTweaksTuning.GLIMMER_REPATH_TICKS == 0 || this.getNavigation().isDone()) {
-				Vec3 away = DefaultRandomPos.getPosAway(this, 8, 4, this.threat.position());
+				Vec3 from = this.position().subtract(this.threat.position());
+				Vec3 away = AirAndWaterRandomPos.getPos(this, 8, 4, 1, from.x, from.z, Math.PI / 2.0);
 				if (away != null) {
 					this.getNavigation().moveTo(away.x, away.y, away.z, WorldTweaksTuning.GLIMMER_CATCHUP_SPEED);
+				} else if (from.horizontalDistanceSqr() > 1.0e-4) {
+					// Nowhere found to path to: straight away from it
+					Vec3 flee = this.position().add(from.multiply(1.0, 0.0, 1.0).normalize().scale(4.0));
+					this.getMoveControl().setWantedPosition(flee.x, flee.y, flee.z, WorldTweaksTuning.GLIMMER_CATCHUP_SPEED);
 				}
 			}
 		} else if (owner != null) {
