@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # dte:B16
 """Check that every 16x texture has a 32x twin at exactly double size, and that no texture script makes a 32x by
-scaling up a 16x (specs/textures.md, "No scripted upscales").
+scaling up a 16x (specs/textures.md, "No scripted upscales"), and that no entity model gives two boxes of different
+sizes the same texture offset (specs/textures.md, "Entity model boxes").
 
   python3 tools/texcheck.py [project ...]
 
@@ -100,8 +101,35 @@ def upscale_scripts():
     return out
 
 
+# Entity model boxes: one texOffs shared by boxes of different sizes means one of them reads the other's pixels.
+NUM = r"\s*(-?[\d.]+)F?\s*"
+MODEL_BOX = re.compile(r"texOffs\(\s*(\d+)\s*,\s*(\d+)\s*\)(?:\s*\.mirror\([^)]*\))?\s*\.addBox\(" + ",".join([NUM] * 6))
+METHOD = re.compile(r"^	(?:public|private|protected|static)[^;=]*\([^;]*\)\s*\{\s*$", re.M)
+
+
+def model_uv_clashes():
+    """Model methods where two boxes of different sizes share a texture offset, as 'path: detail'."""
+    out = []
+    for f in sorted(ROOT.glob("mods/*/src/**/*.java")):
+        text = f.read_text(encoding="utf-8")
+        if "texOffs(" not in text:
+            continue
+        cuts = [m.start() for m in METHOD.finditer(text)] + [len(text)]
+        for start, end in zip(cuts, cuts[1:]):
+            seen = {}
+            for m in MODEL_BOX.finditer(text, start, end):
+                seen.setdefault((m.group(1), m.group(2)), set()).add(tuple(float(x) for x in m.group(6, 7, 8)))
+            for (u, v), sizes in sorted(seen.items()):
+                if len(sizes) > 1:
+                    shown = " and ".join("x".join(f"{n:g}" for n in size) for size in sorted(sizes))
+                    out.append(f"{f.relative_to(ROOT).as_posix()}: texOffs({u}, {v}) is shared by boxes sized {shown}")
+    return out
+
+
 def main(names):
     problems, checked = [], []
+    for hit in model_uv_clashes():
+        problems.append(f"entity model boxes share a texture offset (specs/textures.md): {hit}")
     for hit in upscale_scripts():
         problems.append(f"scripted upscale (banned, specs/textures.md): {hit}")
     mods = ROOT / "mods"

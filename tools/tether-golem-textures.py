@@ -81,6 +81,7 @@ def make_entity(scale):
     glow = Image.new("RGBA", (64 * scale, 32 * scale), CLEAR)
     draw_box_faces(img, glow, scale, 0, 0, 7, 7, 7, is_band=False)
     draw_box_faces(img, glow, scale, 0, 14, 9, 2, 9, is_band=True)
+    draw_box_faces(img, glow, scale, 40, 14, 2, 9, 9, is_band=True)
     return img, glow
 
 

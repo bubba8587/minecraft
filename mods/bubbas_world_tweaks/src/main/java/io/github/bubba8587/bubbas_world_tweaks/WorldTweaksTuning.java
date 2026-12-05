@@ -175,8 +175,9 @@ public final class WorldTweaksTuning {
 	public static final int SOUL_LAVA_FOG_RGB = 0x006167;
 
 	// --- Tether Golem (cave diver) ---
-	/** Preferred hover distance behind/above the followed player, and max range before waiting. */
+	/** Hover distance from the followed player, how far the hover spot may drift before the golem moves, and max range before waiting. */
 	public static final double TETHER_FOLLOW_DISTANCE = 2.4;
+	public static final double TETHER_FOLLOW_SLACK = 2.6;
 	public static final double TETHER_MAX_FOLLOW_RANGE = 48.0;
 	/** Base glide speed (blocks/tick) and catch-up speed when the player pulls ahead. */
 	public static final double TETHER_GLIDE_SPEED = 0.24;

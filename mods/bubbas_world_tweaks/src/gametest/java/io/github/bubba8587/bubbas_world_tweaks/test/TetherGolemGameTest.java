@@ -56,6 +56,31 @@ public class TetherGolemGameTest {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 80)
+	public void followingGolemHoldsStillWhilePlayerTurns(GameTestHelper helper) {
+		BlockPos baseRel = new BlockPos(3, 1, 3);
+		helper.setBlock(baseRel, Blocks.LODESTONE);
+		BlockPos baseAbs = helper.absolutePos(baseRel);
+		TetherGolem golem = helper.spawn(TetherGolems.TETHER_GOLEM, baseRel.above());
+		golem.setBasePos(baseAbs);
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setPos(baseAbs.getX() + 2.5, baseAbs.getY() + 1.0, baseAbs.getZ() + 0.5);
+		golem.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		helper.runAfterDelay(30, () -> {
+			Vec3 settled = golem.position();
+			float[] yaws = {0.0F, 90.0F, 180.0F, 270.0F};
+			for (int i = 0; i < yaws.length; i++) {
+				float yaw = yaws[i];
+				helper.runAfterDelay(1 + i * 10L, () -> player.setYRot(yaw));
+			}
+			helper.runAfterDelay(45, () -> {
+				double moved = golem.position().distanceTo(settled);
+				helper.assertTrue(moved < 0.2, "golem moved " + moved + " blocks while the player only turned");
+				helper.succeed();
+			});
+		});
+	}
+
 	@GameTest(maxTicks = 40)
 	public void pathTidiesCornersAndPrunesBacktracking(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();

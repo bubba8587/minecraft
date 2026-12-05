@@ -33,7 +33,7 @@ public class TetherGolemModel extends EntityModel<TetherGolemRenderState> {
 				CubeListBuilder.create().texOffs(0, 14).addBox(-4.5F, -1.0F, -4.5F, 9.0F, 2.0F, 9.0F),
 				PartPose.ZERO);
 		core.addOrReplaceChild("band_v",
-				CubeListBuilder.create().texOffs(0, 14).addBox(-1.0F, -4.5F, -4.5F, 2.0F, 9.0F, 9.0F),
+				CubeListBuilder.create().texOffs(40, 14).addBox(-1.0F, -4.5F, -4.5F, 2.0F, 9.0F, 9.0F),
 				PartPose.ZERO);
 		return LayerDefinition.create(mesh, 64, 32);
 	}

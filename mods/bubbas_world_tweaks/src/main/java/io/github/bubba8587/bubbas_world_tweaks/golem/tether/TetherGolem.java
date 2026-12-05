@@ -58,6 +58,7 @@ public class TetherGolem extends AbstractGolem {
 	private @Nullable UUID ownerUuid;
 	private @Nullable Direction moveDirection;
 	private int flightSteps;
+	private boolean closing;
 	private double targetDeltaX;
 	private double targetDeltaY;
 	private double targetDeltaZ;
@@ -96,6 +97,7 @@ public class TetherGolem extends AbstractGolem {
 		if (!following) {
 			this.moveDirection = null;
 			this.flightSteps = 0;
+			this.closing = false;
 		}
 	}
 
@@ -528,7 +530,7 @@ public class TetherGolem extends AbstractGolem {
 		}
 	}
 
-	/** Shulker-bullet-style cardinal gliding toward a hover spot behind/above the player. */
+	/** Shulker-bullet-style cardinal gliding toward a hover spot beside/above the player, once the player has moved off. */
 	private void tickFollow(ServerLevel server) {
 		Player owner = this.ownerUuid == null ? null : server.getPlayerByUUID(this.ownerUuid);
 		if (owner == null || !owner.isAlive() || owner.isSpectator()) {
@@ -542,7 +544,12 @@ public class TetherGolem extends AbstractGolem {
 		}
 		Vec3 goal = followGoal(owner);
 		double dist = this.centerPos().distanceTo(goal);
-		if (dist < 0.8) {
+		if (dist > WorldTweaksTuning.TETHER_FOLLOW_SLACK) {
+			this.closing = true;
+		} else if (dist < 0.8) {
+			this.closing = false;
+		}
+		if (!this.closing) {
 			this.setDeltaMovement(this.getDeltaMovement().scale(0.75));
 			this.flightSteps = 0;
 			return;
@@ -562,11 +569,11 @@ public class TetherGolem extends AbstractGolem {
 		}
 	}
 
+	/** Hover spot on the golem's own side of the player, whichever way the player faces. */
 	private Vec3 followGoal(Player owner) {
-		Vec3 look = owner.getLookAngle();
-		Vec3 flat = new Vec3(look.x, 0.0, look.z);
-		Vec3 behind = flat.lengthSqr() > 1e-4 ? flat.normalize().scale(-WorldTweaksTuning.TETHER_FOLLOW_DISTANCE) : Vec3.ZERO;
-		return new Vec3(owner.getX() + behind.x, owner.getEyeY() + 0.45, owner.getZ() + behind.z);
+		Vec3 flat = new Vec3(this.getX() - owner.getX(), 0.0, this.getZ() - owner.getZ());
+		Vec3 side = flat.lengthSqr() > 1e-4 ? flat.normalize().scale(WorldTweaksTuning.TETHER_FOLLOW_DISTANCE) : Vec3.ZERO;
+		return new Vec3(owner.getX() + side.x, owner.getEyeY() + 0.45, owner.getZ() + side.z);
 	}
 
 	/** Picks an open cardinal direction closing distance to {@code goal}, mirroring ShulkerBullet. */

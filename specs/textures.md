@@ -32,7 +32,8 @@ Every 32x texture is either Faithful 32x's own sprite for the matching vanilla p
 - a 16x texture has no 32x twin;
 - a twin is not exactly double size;
 - a texture script scales a 16x up into a 32x ("No scripted upscales");
-- the animation metadata doesn't match.
+- the animation metadata doesn't match;
+- an entity model gives two boxes of different sizes the same `texOffs` in one method ("Entity model boxes": a box's size sets where its faces sit on the sheet, so the second box reads pixels painted for the first and shows cut-off or see-through faces). Same-size boxes may share one.
 
 Projects with `internal=true` in `gradle.properties` (refmod) are skipped; their textures are placeholders.
 
