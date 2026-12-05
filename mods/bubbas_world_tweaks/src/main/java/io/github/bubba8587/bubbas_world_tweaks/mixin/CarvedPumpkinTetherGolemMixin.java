@@ -53,6 +53,7 @@ abstract class CarvedPumpkinTetherGolemMixin {
 					CriteriaTriggers.SUMMONED_ENTITY.trigger(player, golem);
 				}
 				server.playSound(null, lodestonePos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.BLOCKS, 1.0F, 1.0F);
+				server.playSound(null, lodestonePos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.7F, 1.3F);
 				server.sendParticles(ParticleTypes.END_ROD, lodestonePos.getX() + 0.5, lodestonePos.getY() + 1.35, lodestonePos.getZ() + 0.5, 12, 0.25, 0.25, 0.25, 0.03);
 			}
 			level.updateNeighborsAt(pumpkinPos, Blocks.AIR);

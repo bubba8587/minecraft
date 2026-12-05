@@ -54,6 +54,23 @@ public class AdvancementGameTest {
 		helper.succeed();
 	}
 
+	/** Each golem, Glimmer and rope event awards its advancement. */
+	@GameTest
+	public void theGolemGlimmerAndRopeEventsAwardTheirAdvancements(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		String[][] pairs = {{"tether_linked", "tether_link"}, {"tether_carried", "tether_ride"}, {"glimmer_made", "glimmer"},
+				{"glimmer_lit", "glimmer_light"}, {"rope_swung", "rope_swing"}, {"rope_spanned", "rope_span"}, {"vine_swung", "vine_swing"}};
+		for (String[] pair : pairs) {
+			AdvancementHolder holder = helper.getLevel().getServer().getAdvancements().get(BubbasWorldTweaks.id(pair[1]));
+			helper.assertTrue(holder != null, pair[1] + " missing");
+			helper.assertFalse(player.getAdvancements().getOrStartProgress(holder).isDone(), pair[1] + " done before its event");
+			EventTrigger.award(player, pair[0]);
+			helper.assertTrue(player.getAdvancements().getOrStartProgress(holder).isDone(), pair[0] + " didn't award " + pair[1]);
+		}
+		helper.assertTrue(helper.getLevel().getServer().getAdvancements().get(BubbasWorldTweaks.id("tether_golem")) != null, "tether_golem missing");
+		helper.succeed();
+	}
+
 	/** Your own thrown trident hitting you awards What Goes Up; another player's does not. */
 	@GameTest(maxTicks = 120)
 	public void yourOwnTridentHittingYouAwardsItsAdvancement(GameTestHelper helper) {

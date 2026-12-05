@@ -307,6 +307,83 @@
 			"requires_mods": [
 				"bubbas_reworked_mobs"
 			]
+		},
+		{
+			"id": "tether_golem",
+			"title": "Lifeline",
+			"description": "Build a Tether Golem on a Lodestone",
+			"icon": "lodestone",
+			"parent": "root",
+			"criteria": {
+				"built": {
+					"trigger": "minecraft:summoned_entity",
+					"conditions": {
+						"entity": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "bubbas_world_tweaks:tether_golem"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "tether_link",
+			"title": "Connecting Flight",
+			"description": "Teach a Tether Golem the way to a second Lodestone",
+			"icon": "compass",
+			"parent": "tether_golem",
+			"event": "tether_linked"
+		},
+		{
+			"id": "tether_ride",
+			"title": "Cable Car",
+			"description": "Let a Tether Golem carry you to its Lodestone on a Lead",
+			"icon": "lead",
+			"parent": "tether_golem",
+			"event": "tether_carried"
+		},
+		{
+			"id": "glimmer",
+			"title": "Glow Up",
+			"description": "Turn an Allay into a Glimmer with Glowstone Dust",
+			"icon": "glowstone_dust",
+			"parent": "root",
+			"event": "glimmer_made"
+		},
+		{
+			"id": "glimmer_light",
+			"title": "Leave a Light On",
+			"description": "Have your Glimmer settle and light up the dark",
+			"icon": "glowstone",
+			"parent": "glimmer",
+			"event": "glimmer_lit"
+		},
+		{
+			"id": "rope_swing",
+			"title": "Swing Time",
+			"description": "Swing on a Rope or Swinging Vine",
+			"icon": "bubbas_world_tweaks:rope",
+			"parent": "root",
+			"event": "rope_swung"
+		},
+		{
+			"id": "rope_span",
+			"title": "Learning the Ropes",
+			"description": "String a Rope or Swinging Vine between two anchors",
+			"icon": "tripwire_hook",
+			"parent": "rope_swing",
+			"event": "rope_spanned"
+		},
+		{
+			"id": "vine_swing",
+			"title": "Welcome to the Jungle",
+			"description": "Swing on a Swinging Vine growing wild",
+			"icon": "bubbas_world_tweaks:swinging_vine",
+			"parent": "rope_swing",
+			"event": "vine_swung"
 		}
 	]
 }

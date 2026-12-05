@@ -1,0 +1,33 @@
+{
+  "parent": "bubbas_world_tweaks:root",
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "bubbas_world_tweaks:tether_golem"
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:lodestone"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.tether_golem.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.tether_golem.description"
+    }
+  },
+  "requirements": [
+    [
+      "built"
+    ]
+  ]
+}

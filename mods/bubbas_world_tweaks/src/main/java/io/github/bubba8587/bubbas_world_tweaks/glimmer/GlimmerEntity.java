@@ -432,6 +432,9 @@ public class GlimmerEntity extends PathfinderMob {
 				this.stageTicks = 0;
 				stage++;
 				this.setLightStage(stage);
+				if (stage == 3 && this.ownerUuid != null && server.getPlayerByUUID(this.ownerUuid) instanceof net.minecraft.server.level.ServerPlayer lit) {
+					io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(lit, "glimmer_lit");
+				}
 				placeLightBlock(server, pos, stage * 5);
 				server.sendParticles(ParticleTypes.END_ROD, center.x, center.y + 0.2, center.z, 3, 0.15, 0.15, 0.15, 0.01);
 			}

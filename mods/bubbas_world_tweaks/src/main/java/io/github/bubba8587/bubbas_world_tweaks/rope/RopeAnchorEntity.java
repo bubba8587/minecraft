@@ -515,6 +515,9 @@ public class RopeAnchorEntity extends Entity {
 		}
 		double dist = Math.sqrt(imm.distSqr(this.anchorPos()));
 		Entity holder = this.level().getEntity(this.holderId());
+		if (dist <= this.ropeLength() + 1.5 && holder instanceof net.minecraft.server.level.ServerPlayer spanner) {
+			io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(spanner, "rope_spanned");
+		}
 		if (dist > this.ropeLength() + 1.5) {
 			if (holder instanceof Player player) {
 				player.sendOverlayMessage(Component.translatable("message.bubbas_world_tweaks.rope_too_short",

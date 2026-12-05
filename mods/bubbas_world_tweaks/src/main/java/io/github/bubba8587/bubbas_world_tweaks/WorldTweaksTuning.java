@@ -210,6 +210,12 @@ public final class WorldTweaksTuning {
 	public static final int TETHER_STUCK_TICKS = 40;
 	/** Arrived, it keeps towing a player still in the air for at most this long before the trip ends (ticks; its wait before leaving is 60 too). */
 	public static final int TETHER_ARRIVE_HOLD_TICKS = 60;
+	/** Its hum sounds about this often (ticks; an iron golem has no idle sound, an allay's is 80). */
+	public static final int TETHER_AMBIENT_SOUND_TICKS = 160;
+	/** Carrying something, its lead creaks this often (ticks). */
+	public static final int TETHER_WINCH_SOUND_TICKS = 20;
+	/** A rope counts as swung on once its holder is carried by it this fast sideways (blocks a tick; walking is 0.216). */
+	public static final double ROPE_SWING_ADVANCEMENT_SPEED = 0.15;
 	/** Maximum Lodestone stations a single Tether Golem remembers in its cycle. */
 	public static final int TETHER_MAX_STATIONS = 4;
 

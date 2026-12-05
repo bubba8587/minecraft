@@ -91,6 +91,9 @@ public final class Glimmers {
 			allay.spawnAtLocation(level, stack);
 		}
 		level.addFreshEntity(glimmer);
+		if (owner instanceof net.minecraft.server.level.ServerPlayer maker) {
+			io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(maker, "glimmer_made");
+		}
 		level.sendParticles(ParticleTypes.END_ROD, allay.getX(), allay.getY() + 0.35, allay.getZ(), 16, 0.3, 0.3, 0.3, 0.04);
 		level.playSound(null, allay.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.0F, 1.35F);
 		allay.discard();

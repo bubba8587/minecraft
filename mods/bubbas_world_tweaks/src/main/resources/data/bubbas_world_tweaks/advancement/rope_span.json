@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_world_tweaks:rope_swing",
+  "criteria": {
+    "rope_spanned": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "rope_spanned"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:tripwire_hook"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.rope_span.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.rope_span.description"
+    }
+  },
+  "requirements": [
+    [
+      "rope_spanned"
+    ]
+  ]
+}

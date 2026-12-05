@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_world_tweaks:root",
+  "criteria": {
+    "rope_swung": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "rope_swung"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_world_tweaks:rope"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.rope_swing.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.rope_swing.description"
+    }
+  },
+  "requirements": [
+    [
+      "rope_swung"
+    ]
+  ]
+}

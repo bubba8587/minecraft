@@ -121,6 +121,7 @@ Source: `mods/bubbas_reworked_mobs/advancements.json` (`python3 tools/advancemen
 | **No Refunds** | Trade an item at a cairn's trade pad | task | — | `ender_pearl` | Purple Patch |
 | **Dirt Cheap** | Receive dirt back from a cairn trade | task, hidden | — | `dirt` | No Refunds |
 | **Open for Business** | Trade with a wandering trader at a trader post | task | — | `emerald` | Wild Things |
+| **Fellow Travellers** | Trade with a Wandering Explorer, a Wandering Apothecary and a Wandering Drover | goal | — | `emerald` | Open for Business |
 
 <details><summary>Triggers (Wild Things — 15 total: 6 V, 9 C)</summary>
 
@@ -265,6 +266,14 @@ Built: source `mods/bubbas_infused_gems/advancements.json` (`python3 tools/advan
 | **Bad to the Bone** | Catch a Bonefish from Soulfire Lava | task | — | `bubbas_world_tweaks:bonefish` | Hot Catch |
 | **You Can't Eat That** | Eat a Bonefish anyway | task, hidden | — | `bubbas_world_tweaks:bonefish` | Bad to the Bone |
 | **What Goes Up** | Get impaled by your own Trident | task, hidden | — | `trident` | vanilla's A Throwaway Joke (Adventure tab) |
+| **Lifeline** | Build a Tether Golem on a Lodestone | task | — | `lodestone` | World Tweaks |
+| **Connecting Flight** | Teach a Tether Golem the way to a second Lodestone | task | — | `compass` | Lifeline |
+| **Cable Car** | Let a Tether Golem carry you to its Lodestone on a Lead | task | — | `lead` | Lifeline |
+| **Glow Up** | Turn an Allay into a Glimmer with Glowstone Dust | task | — | `glowstone_dust` | World Tweaks |
+| **Leave a Light On** | Have your Glimmer settle and light up the dark | task | — | `glowstone` | Glow Up |
+| **Swing Time** | Swing on a Rope or Swinging Vine | task | — | `bubbas_world_tweaks:rope` | World Tweaks |
+| **Learning the Ropes** | String a Rope or Swinging Vine between two anchors | task | — | `tripwire_hook` | Swing Time |
+| **Welcome to the Jungle** | Swing on a Swinging Vine growing wild | task | — | `bubbas_world_tweaks:swinging_vine` | Swing Time |
 | **Fish Fry** | Catch every kind of lava fish | goal | — | `bubbas_world_tweaks:ember_salmon` | Bad to the Bone |
 | **Ghosted** | Eat a Ghost Puffer | task, hidden | — | `bubbas_world_tweaks:ghost_puffer` | Hot Catch |
 | **Wrong Bait** | Burn a fishing line in lava without Fire Fishing | task, hidden | — | `fishing_rod` | World Tweaks |
@@ -289,6 +298,11 @@ Built: source `mods/bubbas_infused_gems/advancements.json` (`python3 tools/advan
 - `bonefish`: **V** `fishing_rod_hooked`, item `bubbas_world_tweaks:bonefish`
 - `cant_eat_that`: **V** `consume_item`, item `bubbas_world_tweaks:bonefish` (hidden: it feeds nothing and hurts)
 - `own_trident`: **C** `own_trident` (a player takes damage from a thrown trident they own, `advancement/OwnTrident` on Fabric's `AFTER_DAMAGE`; vanilla's damage predicate cannot say "thrown by the player it hit", only "by a player"). In vanilla's Adventure tab under A Throwaway Joke.
+- `tether_golem`: **V** `summoned_entity`, type `bubbas_world_tweaks:tether_golem` (the build already fires vanilla's trigger for players within 5 blocks).
+- `tether_link`: **C** `tether_linked` (the player whose sneak + right-click adds or re-records a Lodestone, once the golem knows two).
+- `tether_ride`: **C** `tether_carried` (each player on its lead when a trip ends at its Lodestone).
+- `glimmer`: **C** `glimmer_made` (the player who turns the Allay). `glimmer_light`: **C** `glimmer_lit` (its owner, when its light reaches the third step, settled or told to stay).
+- `rope_swing`: **C** `rope_swung` (hanging on a taut rope or vine while moving faster than `ROPE_SWING_ADVANCEMENT_SPEED` 0.15 blocks a tick sideways; walking is 0.216, so hanging still does not count). `vine_swing`: **C** `vine_swung`, the same on a world-generated vine. `rope_span`: **C** `rope_spanned` (the player whose held end is hooked to a second anchor).
 - `fish_fry`: **V** `fishing_rod_hooked`, six criteria (all), one per lava fish
 - `ghosted`: **V** `consume_item`, item `bubbas_world_tweaks:ghost_puffer` (hidden: with Reworked Mobs it phases you through the floor)
 - `burned_line`: **C** `lava_line_burned` (a rod without the needed enchantment burns up in lava, `FishingHookLavaMixin`)

@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_world_tweaks:tether_golem",
+  "criteria": {
+    "tether_carried": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "tether_carried"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:lead"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.tether_ride.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.tether_ride.description"
+    }
+  },
+  "requirements": [
+    [
+      "tether_carried"
+    ]
+  ]
+}

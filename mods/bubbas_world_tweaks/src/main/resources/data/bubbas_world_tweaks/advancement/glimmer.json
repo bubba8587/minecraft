@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_world_tweaks:root",
+  "criteria": {
+    "glimmer_made": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "glimmer_made"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:glowstone_dust"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.glimmer.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.glimmer.description"
+    }
+  },
+  "requirements": [
+    [
+      "glimmer_made"
+    ]
+  ]
+}

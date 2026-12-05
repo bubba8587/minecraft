@@ -15,6 +15,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -247,6 +248,21 @@ public class TetherGolem extends AbstractGolem {
 	}
 
 	@Override
+	protected @Nullable SoundEvent getAmbientSound() {
+		return SoundEvents.AMETHYST_BLOCK_RESONATE;
+	}
+
+	@Override
+	public int getAmbientSoundInterval() {
+		return WorldTweaksTuning.TETHER_AMBIENT_SOUND_TICKS;
+	}
+
+	@Override
+	protected float getSoundVolume() {
+		return 0.6F;
+	}
+
+	@Override
 	protected @Nullable SoundEvent getHurtSound(DamageSource source) {
 		return SoundEvents.IRON_GOLEM_HURT;
 	}
@@ -270,10 +286,15 @@ public class TetherGolem extends AbstractGolem {
 			if (nearby != null && this.addStation(nearby)) {
 				float pitch = 1.0F + Math.min(0.5F, (this.stations.size() - 1) * 0.15F);
 				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, pitch);
+				this.playSound(SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, 0.6F, 1.2F);
+				if (this.stations.size() >= 2 && player instanceof ServerPlayer linker) {
+					io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(linker, "tether_linked");
+				}
 				server.sendParticles(ParticleTypes.END_ROD, nearby.getX() + 0.5, nearby.getY() + 1.2, nearby.getZ() + 0.5, 12, 0.25, 0.25, 0.25, 0.03);
 			} else if (!this.path.isEmpty()) {
 				this.path.emitParticles(server, this.centerPos(), server.getGameTime(), true, isDestinationClear(server));
 				this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9F, 1.15F);
+				this.playSound(SoundEvents.BEACON_POWER_SELECT, 0.7F, 1.4F);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -375,6 +396,7 @@ public class TetherGolem extends AbstractGolem {
 				if (this.reelPauseTicks == 0) {
 					this.setReeling(true);
 					this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.5F);
+					this.playSound(SoundEvents.BEACON_ACTIVATE, 0.7F, 1.3F);
 				}
 			}
 		} else if (this.isReeling()) {
@@ -495,6 +517,9 @@ public class TetherGolem extends AbstractGolem {
 			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.8F, 0.55F);
 			return;
 		}
+		if (this.tickCount % WorldTweaksTuning.TETHER_WINCH_SOUND_TICKS == 0) {
+			this.playSound(SoundEvents.CHAIN_STEP, 0.5F, 0.8F + this.random.nextFloat() * 0.2F);
+		}
 		if (this.landingTicks > 0) {
 			this.tickLanding(server, cargo);
 			return;
@@ -576,6 +601,12 @@ public class TetherGolem extends AbstractGolem {
 			this.towPlayer(e, here);
 		}
 		if (landed || ++this.landingTicks > WorldTweaksTuning.TETHER_ARRIVE_HOLD_TICKS) {
+			for (Entity e : cargo) {
+				if (e instanceof ServerPlayer rider) {
+					io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(rider, "tether_carried");
+				}
+			}
+			this.playSound(SoundEvents.BEACON_DEACTIVATE, 0.7F, 1.3F);
 			this.cancelReel();
 			this.reelSuppressed = true;
 			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.0F);
@@ -680,6 +711,9 @@ public class TetherGolem extends AbstractGolem {
 			if (!open.isEmpty()) {
 				chosen = open.get(this.random.nextInt(open.size()));
 			}
+		}
+		if (chosen != null && chosen != this.moveDirection) {
+			this.playSound(SoundEvents.COMPARATOR_CLICK, 0.25F, 1.5F);
 		}
 		this.moveDirection = chosen;
 		if (chosen != null) {

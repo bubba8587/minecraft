@@ -214,6 +214,12 @@ public final class RopeSwingPhysics {
 		double maxLen = rope.grip();
 		if (dist > maxLen - WorldTweaksTuning.ROPE_TAUT_TOLERANCE) {
 			rope.markTaut();
+			if (player instanceof ServerPlayer swinger && swinger.getKnownMovement().horizontalDistance() > WorldTweaksTuning.ROPE_SWING_ADVANCEMENT_SPEED) {
+				io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(swinger, "rope_swung");
+				if (rope.isVine() && rope.isNatural()) {
+					io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(swinger, "vine_swung");
+				}
+			}
 		}
 		if (dist > maxLen && dist > 1e-4) {
 			Vec3 rHat = toPlayer.scale(1.0 / dist);

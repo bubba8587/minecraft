@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_world_tweaks:rope_swing",
+  "criteria": {
+    "vine_swung": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "vine_swung"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_world_tweaks:swinging_vine"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.vine_swing.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.vine_swing.description"
+    }
+  },
+  "requirements": [
+    [
+      "vine_swung"
+    ]
+  ]
+}

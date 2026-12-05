@@ -172,5 +172,7 @@
   "advancements.bubbas_reworked_mobs.wild.dirt_cheap.title": "Dirt Cheap",
   "advancements.bubbas_reworked_mobs.wild.dirt_cheap.description": "Receive dirt back from a cairn trade",
   "advancements.bubbas_reworked_mobs.wild.trader_post.title": "Open for Business",
-  "advancements.bubbas_reworked_mobs.wild.trader_post.description": "Trade with a wandering trader at a trader post"
+  "advancements.bubbas_reworked_mobs.wild.trader_post.description": "Trade with a wandering trader at a trader post",
+  "advancements.bubbas_reworked_mobs.wild.wanderers.title": "Fellow Travellers",
+  "advancements.bubbas_reworked_mobs.wild.wanderers.description": "Trade with a Wandering Explorer, a Wandering Apothecary and a Wandering Drover"
 }

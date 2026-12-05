@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_world_tweaks:glimmer",
+  "criteria": {
+    "glimmer_lit": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "glimmer_lit"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:glowstone"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.glimmer_light.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.glimmer_light.description"
+    }
+  },
+  "requirements": [
+    [
+      "glimmer_lit"
+    ]
+  ]
+}

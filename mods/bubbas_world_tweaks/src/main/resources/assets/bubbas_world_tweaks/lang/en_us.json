@@ -86,5 +86,21 @@
   "advancements.bubbas_world_tweaks.burned_line.title": "Wrong Bait",
   "advancements.bubbas_world_tweaks.burned_line.description": "Burn a fishing line in lava without Fire Fishing",
   "advancements.bubbas_world_tweaks.soul_burned_line.title": "Wrong Flame",
-  "advancements.bubbas_world_tweaks.soul_burned_line.description": "Burn a fishing line in Soulfire Lava without Soulguard"
+  "advancements.bubbas_world_tweaks.soul_burned_line.description": "Burn a fishing line in Soulfire Lava without Soulguard",
+  "advancements.bubbas_world_tweaks.tether_golem.title": "Lifeline",
+  "advancements.bubbas_world_tweaks.tether_golem.description": "Build a Tether Golem on a Lodestone",
+  "advancements.bubbas_world_tweaks.tether_link.title": "Connecting Flight",
+  "advancements.bubbas_world_tweaks.tether_link.description": "Teach a Tether Golem the way to a second Lodestone",
+  "advancements.bubbas_world_tweaks.tether_ride.title": "Cable Car",
+  "advancements.bubbas_world_tweaks.tether_ride.description": "Let a Tether Golem carry you to its Lodestone on a Lead",
+  "advancements.bubbas_world_tweaks.glimmer.title": "Glow Up",
+  "advancements.bubbas_world_tweaks.glimmer.description": "Turn an Allay into a Glimmer with Glowstone Dust",
+  "advancements.bubbas_world_tweaks.glimmer_light.title": "Leave a Light On",
+  "advancements.bubbas_world_tweaks.glimmer_light.description": "Have your Glimmer settle and light up the dark",
+  "advancements.bubbas_world_tweaks.rope_swing.title": "Swing Time",
+  "advancements.bubbas_world_tweaks.rope_swing.description": "Swing on a Rope or Swinging Vine",
+  "advancements.bubbas_world_tweaks.rope_span.title": "Learning the Ropes",
+  "advancements.bubbas_world_tweaks.rope_span.description": "String a Rope or Swinging Vine between two anchors",
+  "advancements.bubbas_world_tweaks.vine_swing.title": "Welcome to the Jungle",
+  "advancements.bubbas_world_tweaks.vine_swing.description": "Swing on a Swinging Vine growing wild"
 }

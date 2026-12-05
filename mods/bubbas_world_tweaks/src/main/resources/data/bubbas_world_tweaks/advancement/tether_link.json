@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_world_tweaks:tether_golem",
+  "criteria": {
+    "tether_linked": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "tether_linked"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.tether_link.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.tether_link.description"
+    }
+  },
+  "requirements": [
+    [
+      "tether_linked"
+    ]
+  ]
+}
