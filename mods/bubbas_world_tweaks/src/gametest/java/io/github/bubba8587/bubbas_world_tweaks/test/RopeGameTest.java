@@ -304,6 +304,39 @@ public class RopeGameTest {
 	}
 
 	@GameTest(maxTicks = 40)
+	public void aRopeIsTakenOnlyFromWithinReachAndIsNeverLongerThanItsLength(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));
+		level.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+		RopeAnchorEntity rope = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		rope.configure(leaf, true, 3, 0, false);
+		level.addFreshEntity(rope);
+		rope.deployHanging();
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		Vec3 pt = rope.anchorPoint();
+		double hand = player.getBbHeight() * 0.75;
+		double far = rope.heldLength() + WorldTweaksTuning.ROPE_GRAB_REACH + 0.3;
+		player.setPos(pt.x + far, pt.y - hand, pt.z);
+		helper.assertTrue(!rope.startSwing(player) && rope.mode() == RopeAnchorEntity.MODE_HANGING, "a rope further off than its grab reach should not be taken");
+		for (boolean grounded : new boolean[] {false, true}) {
+			player.setPos(pt.x + 1.0, pt.y - rope.heldLength() - 1.0 - hand, pt.z);
+			player.setOnGround(grounded);
+			helper.assertTrue(rope.startSwing(player), "a rope within its grab reach should be taken");
+			RopeSwingPhysics.tick(player);
+			double dist = player.position().add(0.0, hand, 0.0).distanceTo(pt);
+			helper.assertTrue(dist <= rope.heldLength() + 0.01, "taken from just past its length (on the ground: " + grounded + "), the player should be drawn in to the rope's length, got " + dist);
+			rope.stopSwing();
+			rope.clearHanging();
+			rope.deployHanging();
+		}
+		rope.clearHanging();
+		rope.discard();
+		level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
 	public void flyingTheRopeNeverHoldsYouAndSlipsPastItsLength(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));

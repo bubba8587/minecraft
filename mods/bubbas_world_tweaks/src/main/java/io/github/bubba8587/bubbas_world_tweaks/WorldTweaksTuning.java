@@ -244,7 +244,7 @@ public final class WorldTweaksTuning {
 	}
 	/** How far past the rope's length its end slips from the hand (blocks). */
 	public static final double ROPE_LET_GO_DISTANCE = 8.0;
-	/** Taken from within this of its length the rope draws you in to it and takes your weight; from further off it is only carried until you come within its length (blocks). */
+	/** A rope can be taken with your hands up to this far past its length, and draws you in to it; from further off it is not taken (blocks). */
 	public static final double ROPE_GRAB_REACH = 1.5;
 	/** The loose rope below the hands (looks only): speed kept each tick, and its fall each tick (a player's gravity: 0.08). */
 	public static final double ROPE_TAIL_DRAG = 0.95;

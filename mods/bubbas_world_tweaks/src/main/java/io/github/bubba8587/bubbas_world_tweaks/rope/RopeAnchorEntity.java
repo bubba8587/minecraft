@@ -67,7 +67,6 @@ public class RopeAnchorEntity extends Entity {
 	private int settleTicks;
 	private int tautTick = -1000;
 	private double grip = -1.0;
-	private double carryLimit = -1.0;
 	private int releasedTick = -1000;
 	private static final Vec3 DOWN = new Vec3(0.0, -1.0, 0.0);
 	private @Nullable Vec3 tailEnd;
@@ -261,11 +260,24 @@ public class RopeAnchorEntity extends Entity {
 		if (existing != null && existing != this) {
 			return false;
 		}
+		Vec3 hands = player.position().add(0.0, player.getBbHeight() * 0.75, 0.0);
+		boolean inReach = hands.distanceTo(this.anchorPoint()) <= this.heldLength() + WorldTweaksTuning.ROPE_GRAB_REACH;
+		if (!inReach && this.mode() != MODE_SPANNED) {
+			return false;
+		}
 		if (this.mode() == MODE_HANGING) {
 			this.clearHanging();
 		} else if (this.mode() == MODE_SPANNED) {
+			Vec3 farOffset = this.farAnchorPoint().subtract(this.anchorPoint());
 			this.setHookState(this.farAnchorPos(), false);
 			this.entityData.set(DATA_FAR_ANCHOR, this.anchorPos());
+			if (!inReach) {
+				// Unhooked from too far off to hold: the end drops and sways down
+				this.goHome();
+				this.settleFrom(farOffset.length() > this.heldLength() ? farOffset.normalize().scale(this.heldLength()) : farOffset);
+				this.level().playSound(null, player.blockPosition(), this.isVine() ? SoundEvents.VINE_STEP : SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 0.8F, 1.1F);
+				return true;
+			}
 		}
 		this.goHome();
 		this.entityData.set(DATA_MODE, MODE_SWINGING);
@@ -275,7 +287,6 @@ public class RopeAnchorEntity extends Entity {
 		this.breakRolled = false;
 		this.tautTick = -1000;
 		this.grip = -1.0;
-		this.carryLimit = -1.0;
 		this.holderSpeed = 0.0;
 		RopeSwingPhysics.registerSwing(player, this);
 		this.level().playSound(null, player.blockPosition(), this.isVine() ? SoundEvents.VINE_STEP : SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 0.8F, 1.1F);
@@ -314,15 +325,6 @@ public class RopeAnchorEntity extends Entity {
 
 	public boolean releasedLocally() {
 		return this.tickCount - this.releasedTick <= WorldTweaksTuning.ROPE_LOCAL_RELEASE_TICKS;
-	}
-
-	/** How far from the anchor the holder's hands may go: the rope's length, or where they stood if they took it from further off (blocks; negative before the first tick). */
-	public double carryLimit() {
-		return this.carryLimit;
-	}
-
-	public void setCarryLimit(double carryLimit) {
-		this.carryLimit = carryLimit;
 	}
 
 	/** The holder's sideways speed last tick (blocks a tick). */
@@ -394,7 +396,6 @@ public class RopeAnchorEntity extends Entity {
 		super.onSyncedDataUpdated(accessor);
 		if (DATA_MODE.equals(accessor)) {
 			this.grip = -1.0;
-			this.carryLimit = -1.0;
 			this.releasedTick = -1000;
 			this.refreshDimensions();
 		}

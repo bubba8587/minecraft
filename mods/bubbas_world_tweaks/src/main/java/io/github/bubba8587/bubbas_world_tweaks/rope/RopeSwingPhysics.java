@@ -185,20 +185,22 @@ public final class RopeSwingPhysics {
 		double dist = toPlayer.length();
 		double full = rope.heldLength();
 		boolean grabbed = rope.grip() < 0.0;
-		boolean snapsIn = dist <= full + WorldTweaksTuning.ROPE_GRAB_REACH && (hanging || Math.abs(toPlayer.y) <= full);
-		double limit = grabbed ? (snapsIn ? full : Math.max(full, dist)) : Math.max(full, Math.min(rope.carryLimit(), dist));
-		rope.setCarryLimit(limit);
-		boolean outOfReach = limit > full + WorldTweaksTuning.ROPE_GRAB_REACH;
+		if (grabbed && dist > full) {
+			// Taken from just out of reach: drawn in to the rope's end at once
+			holdBack(player, anchor, full, true);
+			toPlayer = player.position().add(0.0, handOffset, 0.0).subtract(anchor);
+			dist = toPlayer.length();
+		}
 		if (grabbed || !hanging) {
 			rope.setGrip(Mth.clamp(dist, WorldTweaksTuning.ROPE_MIN_GRIP, full));
-			if (grabbed && hanging && !outOfReach) {
+			if (grabbed && hanging) {
 				// Grabbed short of its end, the rope takes some of the speed
 				player.setDeltaMovement(player.getDeltaMovement().scale(1.0 - WorldTweaksTuning.ROPE_GRAB_DAMPING * (1.0 - rope.grip() / full)));
 			}
 		}
-		if (!hanging || outOfReach) {
+		if (!hanging) {
 			// Carried, the rope only holds its end back at its length; it takes no weight
-			if (dist > limit && !holdBack(player, anchor, limit, flying || hanging) && !player.level().isClientSide()) {
+			if (dist > full && !holdBack(player, anchor, full, flying) && !player.level().isClientSide()) {
 				rope.stopSwing();
 			}
 			return;
