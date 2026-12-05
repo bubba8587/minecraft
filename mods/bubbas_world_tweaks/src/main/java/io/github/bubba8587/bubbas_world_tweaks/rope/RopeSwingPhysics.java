@@ -185,7 +185,8 @@ public final class RopeSwingPhysics {
 		double dist = toPlayer.length();
 		double full = rope.heldLength();
 		boolean grabbed = rope.grip() < 0.0;
-		double limit = grabbed ? Math.max(full, dist) : Math.max(full, Math.min(rope.carryLimit(), dist));
+		boolean snapsIn = dist <= full + WorldTweaksTuning.ROPE_GRAB_REACH && (hanging || Math.abs(toPlayer.y) <= full);
+		double limit = grabbed ? (snapsIn ? full : Math.max(full, dist)) : Math.max(full, Math.min(rope.carryLimit(), dist));
 		rope.setCarryLimit(limit);
 		boolean outOfReach = limit > full + WorldTweaksTuning.ROPE_GRAB_REACH;
 		if (grabbed || !hanging) {
