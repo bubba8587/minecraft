@@ -63,6 +63,7 @@ public class RopeAnchorEntity extends Entity {
 	private boolean redeployOnLoad;
 	private boolean clearing;
 	private int settleTicks;
+	private int tautTick = -1000;
 	private int paidLength;
 	private boolean holderJumpHeld;
 	private @Nullable UUID holderUuid;
@@ -255,6 +256,7 @@ public class RopeAnchorEntity extends Entity {
 		this.swingTicks = 0;
 		this.breakRolled = false;
 		this.holderJumpHeld = true;
+		this.tautTick = -1000;
 		RopeSwingPhysics.registerSwing(player, this);
 		this.level().playSound(null, player.blockPosition(), this.isVine() ? SoundEvents.VINE_STEP : SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 0.8F, 1.1F);
 		return true;
@@ -274,6 +276,16 @@ public class RopeAnchorEntity extends Entity {
 			this.setPos(pivot.getX() + 0.5, pivot.getY() + 0.5, pivot.getZ() + 0.5);
 		}
 		return this.startSwing(player);
+	}
+
+	/** The rope went taut under an airborne holder this tick. */
+	public void markTaut() {
+		this.tautTick = this.tickCount;
+	}
+
+	/** The rope has carried its holder's weight within the last few ticks. */
+	public boolean bearingWeight() {
+		return this.tickCount - this.tautTick <= WorldTweaksTuning.ROPE_TAUT_MEMORY_TICKS;
 	}
 
 	/** Whether the holder pressed jump this tick, having not held it the tick before. */
@@ -303,12 +315,17 @@ public class RopeAnchorEntity extends Entity {
 		if (this.level().isClientSide()) {
 			return;
 		}
-		Vec3 offset = holder == null ? Vec3.ZERO : holder.getRopeHoldPosition(1.0F).subtract(this.anchorPoint());
+		this.settleFrom(holder == null ? Vec3.ZERO : holder.getRopeHoldPosition(1.0F).subtract(this.anchorPoint()));
+	}
+
+	/** Lets the loose end go from {@code offset} off the anchor: it sways back, or hangs at once if it is near enough vertical. */
+	public void settleFrom(Vec3 offset) {
 		if (offset.horizontalDistanceSqr() < WorldTweaksTuning.ROPE_SETTLE_MIN_SWAY * WorldTweaksTuning.ROPE_SETTLE_MIN_SWAY) {
 			this.entityData.set(DATA_MODE, MODE_HANGING);
 			this.deployHanging();
 			return;
 		}
+		this.clearHanging();
 		this.entityData.set(DATA_RELEASE, new Vector3f((float) offset.x, (float) offset.y, (float) offset.z));
 		this.settleTicks = 0;
 		this.entityData.set(DATA_MODE, MODE_SETTLING);
@@ -501,7 +518,7 @@ public class RopeAnchorEntity extends Entity {
 			}
 			RopeSwingPhysics.registerSwing(player, this);
 			this.setHookState(anchor, true, true);
-			if (this.breakChance > 0 && !this.breakRolled && RopeSwingPhysics.isHanging(player)) {
+			if (this.breakChance > 0 && !this.breakRolled && RopeSwingPhysics.isHanging(player) && this.bearingWeight()) {
 				this.swingTicks++;
 				if (this.swingTicks >= WorldTweaksTuning.VINE_BREAK_DELAY_TICKS) {
 					this.breakRolled = true;

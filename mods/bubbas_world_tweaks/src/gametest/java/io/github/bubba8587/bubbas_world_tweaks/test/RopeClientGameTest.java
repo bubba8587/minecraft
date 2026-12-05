@@ -121,6 +121,35 @@ public class RopeClientGameTest implements FabricClientGameTest {
 			context.waitTicks(4);
 			context.takeScreenshot("rope-vine-closeup");
 
+			// Shots 5 and 6: a rope and a vine swaying back next to hanging ones
+			BlockPos hookStill = new BlockPos(x + 1, y + 9, z - 1);
+			BlockPos hookSway = new BlockPos(x, y + 9, z - 1);
+			BlockPos leafSway = new BlockPos(x + 4, y + 9, z + 5);
+			server.runOnServer(s -> {
+				var level = s.overworld();
+				level.setBlockAndUpdate(hookStill, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING, Direction.NORTH));
+				level.setBlockAndUpdate(hookSway, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING, Direction.NORTH));
+				level.setBlockAndUpdate(leafSway, Blocks.JUNGLE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+				RopeAnchorEntity still = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+				still.configure(hookStill, false, 6, 0, false);
+				level.addFreshEntity(still);
+				still.deployHanging();
+				RopeAnchorEntity sway = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+				sway.configure(hookSway, false, 6, 0, false);
+				level.addFreshEntity(sway);
+				sway.settleFrom(new net.minecraft.world.phys.Vec3(-2.0, -5.6, 0.0));
+				RopeAnchorEntity vineSway = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+				vineSway.configure(leafSway, true, 7, 0, false);
+				level.addFreshEntity(vineSway);
+				vineSway.settleFrom(new net.minecraft.world.phys.Vec3(2.0, -6.6, 0.0));
+			});
+			aimAt(context, x + 0.5, y + 6.0, z - 0.5, x + 0.5, y + 6.5, z - 6.5);
+			context.waitTicks(3);
+			context.takeScreenshot("rope-swaying-beside-hanging");
+			aimAt(context, x + 3.5, y + 6.0, z + 5.5, x + 3.5, y + 6.5, z + 1.9);
+			context.waitTicks(1);
+			context.takeScreenshot("vine-swaying-beside-hanging");
+
 			// Shot 4: Wool in the Loom shows 2 Rope in the result slot
 			BlockPos loom = new BlockPos(x + 4, y + 3, z + 1);
 			server.runOnServer(s -> {

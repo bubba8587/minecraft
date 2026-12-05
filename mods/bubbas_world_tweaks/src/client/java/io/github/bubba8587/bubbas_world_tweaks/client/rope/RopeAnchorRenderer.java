@@ -37,6 +37,8 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 	private static final float CORD_U1 = 9.0F * PIXEL;
 	private static final Identifier ROPE_TEX = BubbasWorldTweaks.id("textures/block/hanging_rope.png");
 	private static final Identifier VINE_STEM_TEX = BubbasWorldTweaks.id("textures/block/hanging_vine_stem.png");
+	private static final Identifier VINE_LEAF_TEX = BubbasWorldTweaks.id("textures/block/hanging_vine.png");
+	private static final float LEAF_HALF_WIDTH = 4.5F * PIXEL * Mth.SQRT_OF_TWO;
 	private static final Identifier VINE_DRAPE_TEX = BubbasWorldTweaks.id("textures/block/hanging_vine_drape.png");
 
 	public RopeAnchorRenderer(EntityRendererProvider.Context context) {
@@ -129,7 +131,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		float dy = (float) (state.endOffset.y - state.startOffset.y);
 		float dz = (float) (state.endOffset.z - state.startOffset.z);
 		float horiz = Mth.sqrt(dx * dx + dz * dz);
-		float sag = state.hookDrop ? 0.0F : (state.spanned ? Math.min(2.6F, 0.40F + horiz * 0.15F) : 0.12F);
+		float sag = state.spanned && !state.hookDrop ? Math.min(2.6F, 0.40F + horiz * 0.15F) : 0.0F;
 		int steps = state.hookDrop ? 4 : STEPS;
 
 		// Precompute catenary centerline points (with subtle organic meander for vines)
@@ -141,7 +143,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 			float x = dx * t;
 			float y = dy * t - 4.0F * t * (1.0F - t) * sag;
 			float z = dz * t;
-			if (state.vine && !state.hookDrop) {
+			if (state.vine && state.spanned && !state.hookDrop) {
 				float wobble = Mth.sin(t * Mth.PI * 5.0F) * 0.06F * (4.0F * t * (1.0F - t));
 				x += (float) sideAxis.x * wobble;
 				z += (float) sideAxis.z * wobble;
@@ -185,15 +187,41 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 			}
 			// For Rope, add neat wrapped knot collars at both anchor endpoints
 			if (!state.vine) {
-				emitKnotCollar(vc, mat, pose, pts[0], pts[1], state.startLight);
+				emitKnotCollar(vc, mat, pose, pts[0], pts[1], state.startLight, 1.5F, 3.0F, 6.0F, 0.0F, 9.0F, 3.0F);
 				if (state.spanned) {
-					emitKnotCollar(vc, mat, pose, pts[steps], pts[steps - 1], state.endLight);
+					emitKnotCollar(vc, mat, pose, pts[steps], pts[steps - 1], state.endLight, 1.5F, 3.0F, 6.0F, 0.0F, 9.0F, 3.0F);
+				} else if (!state.hookDrop) {
+					emitKnotCollar(vc, mat, pose, pts[steps], pts[steps - 1], state.endLight, 2.0F, 4.0F, 6.0F, 11.0F, 10.0F, 15.0F);
 				}
 			}
 		});
 
 		// 2. For Swinging Vines, drape real alpha-cutout vanilla-vine leaf curtains underneath & along the curve
-		if (state.vine && !state.hookDrop) {
+		if (state.vine && !state.spanned && !state.hookDrop) {
+			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(VINE_LEAF_TEX), (pose, vc) -> {
+				Matrix4f mat = pose.pose();
+				Vec3 flat = new Vec3(0.0, 1.0, 0.0);
+				for (int i = 0; i < steps; i++) {
+					Vec3 p0 = pts[i];
+					Vec3 p1 = pts[i + 1];
+					Vec3 tang = p1.subtract(p0);
+					if (tang.lengthSqr() < 1e-6) {
+						continue;
+					}
+					tang = tang.normalize();
+					Vec3 up = Math.abs(tang.y) > 0.92 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0);
+					Vec3 right = tang.cross(up).normalize();
+					Vec3 normalUp = right.cross(tang).normalize();
+					int light = i < steps / 2 ? state.startLight : state.endLight;
+					for (int plane = 0; plane < 2; plane++) {
+						Vec3 across = right.add(normalUp.scale(plane == 0 ? 1.0 : -1.0)).normalize().scale(LEAF_HALF_WIDTH);
+						emitQuad(vc, mat, pose, p0.subtract(across), p0.add(across), p1.add(across), p1.subtract(across),
+								3.0F * PIXEL, arcLen[i], 13.0F * PIXEL, arcLen[i + 1], flat, light);
+					}
+				}
+			});
+		}
+		if (state.vine && state.spanned && !state.hookDrop) {
 			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(VINE_DRAPE_TEX), (pose, vc) -> {
 				Matrix4f mat = pose.pose();
 				for (int i = 1; i < steps - 1; i++) {
@@ -237,9 +265,9 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 	}
 
 	private static void emitKnotCollar(VertexConsumer vc, Matrix4f mat, PoseStack.Pose pose,
-			Vec3 anchor, Vec3 toward, int light) {
-		float radius = 1.5F * PIXEL;
-		float len = 3.0F * PIXEL;
+			Vec3 anchor, Vec3 toward, int light, float radiusPx, float lenPx, float u0Px, float v0Px, float u1Px, float v1Px) {
+		float radius = radiusPx * PIXEL;
+		float len = lenPx * PIXEL;
 		Vec3 tang = toward.subtract(anchor);
 		if (tang.lengthSqr() < 1e-6) {
 			return;
@@ -254,7 +282,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		Vec3[] norms = {normalUp, right, normalUp.scale(-1.0), right.scale(-1.0)};
 		for (int f = 0; f < 4; f++) {
 			int next = (f + 1) & 3;
-			emitQuad(vc, mat, pose, r0[f], r0[next], r1[next], r1[f], 6.0F * PIXEL, 0.0F, 9.0F * PIXEL, 3.0F * PIXEL, norms[f], light);
+			emitQuad(vc, mat, pose, r0[f], r0[next], r1[next], r1[f], u0Px * PIXEL, v0Px * PIXEL, u1Px * PIXEL, v1Px * PIXEL, norms[f], light);
 		}
 	}
 

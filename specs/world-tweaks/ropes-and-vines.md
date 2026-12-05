@@ -16,6 +16,7 @@ Loom-woven climbable and swingable **Rope** and **Swinging Vines**, plus natural
   - **Through water:** a rope hangs through water as it does through air (the hanging block is waterloggable, so flowing water does not wash it away), and leaves the water as it was when gathered or trimmed.
   - Pick block on a hanging block or a span gives the Rope or Swinging Vine.
 - **Holding an end:** right-click the bottom end, or a span's end anchor, to hold it. Holding it you can walk, jump, climb a ladder and fly in creative: the rope only takes your weight once you are off the ground past its length plus `ROPE_HOLD_SLACK` 1 block. Walk `ROPE_LET_GO_DISTANCE` 8 blocks past that on the ground and it slips from your hand. Use another anchor while holding to tie a sagging span between the two.
+- **Walking at the limit:** on the ground the rope only holds you back sideways; it never lifts you. The rope counts as carrying you only when it has gone taut while you were in the air within the last `ROPE_TAUT_MEMORY_TICKS` 6 ticks, and only then does a jump press let go (and a fragile vine count toward snapping).
 - **Swinging:** hanging, you swing on a rigid pendulum with no bounce (`RopeSwingPhysics`, `PlayerRopeMixin`), pumping with the movement keys. Sneak lets go. A fresh press of jump while hanging lets go and adds a full jump (0.42 up, vanilla's) to the speed you were swinging at; jump held from before, or pressed on the ground, does not let go.
 - **Let go, it sways back:** a rope released more than 0.75 blocks off vertical sways from where it was dropped, 20 ticks a sway, dying out over 50 ticks, then hangs as blocks again. While it sways it cannot be climbed, but its loose end can be grabbed again with a right-click: the anchor entity rides the end with a 0.9 by 1.2 grab box for those 2.5 seconds, then goes back to its anchor block.
 - **Natural canopy Swinging Vines:** `SwingingVineFeature` hangs sagging vines between leaf blocks with a clear line between them in Jungle, Swamp, Mangrove Swamp and Lush Caves, each with a 0, 25, 50 or 100% chance to snap after 18 ticks of hanging from it (a snapped vine drops nothing).
@@ -23,7 +24,7 @@ Loom-woven climbable and swingable **Rope** and **Swinging Vines**, plus natural
 ## Look
 
 - Rope item: vanilla's Lead recoloured to hemp, its loop drawn a second time behind and above the first so it reads as a coil. Swinging Vine item: vanilla's Twisting Vines recoloured green. 32x from the Faithful 32x sprites (`tools/rope-textures.py`).
-- Hanging blocks and spans use one texture pixel per world pixel: a 2-pixel cord, the vine a single strand of vanilla `vine.png` with a draped leaf curtain along spans. A held rope ends at the hand (`getRopeHoldPosition`), as a lead does.
+- Hanging blocks and spans use one texture pixel per world pixel: a 2-pixel cord, the vine a single strand of vanilla `vine.png` with a draped leaf curtain along spans. A held rope ends at the hand (`getRopeHoldPosition`), as a lead does. A held or swaying rope is drawn like the hanging blocks: the same straight 2-pixel cord and end knot, and for a vine the same stem with two crossed leaf planes (`rope-swaying-beside-hanging`, `vine-swaying-beside-hanging` in the `rope` client part). Only spans sag and carry the draped curtain.
 
 ## As built
 

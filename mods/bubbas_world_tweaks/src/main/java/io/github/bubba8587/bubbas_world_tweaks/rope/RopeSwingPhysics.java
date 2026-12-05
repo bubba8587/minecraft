@@ -75,10 +75,11 @@ public final class RopeSwingPhysics {
 
 		boolean flying = player.getAbilities().flying;
 		boolean hanging = isHanging(player);
+		boolean swinging = hanging && rope.bearingWeight();
 		if (!player.level().isClientSide()) {
 			boolean jumpPressed = rope.jumpPressed(wantJump);
-			if (!flying && !player.onClimbable() && (wantShift || hanging && jumpPressed)) {
-				rope.stopSwing(hanging && jumpPressed && !wantShift);
+			if (!flying && !player.onClimbable() && (wantShift || swinging && jumpPressed)) {
+				rope.stopSwing(swinging && jumpPressed && !wantShift);
 				return;
 			}
 		}
@@ -94,7 +95,23 @@ public final class RopeSwingPhysics {
 			return;
 		}
 
+		if (dist > maxLen && player.onGround()) {
+			// Walking at the rope's limit: held back along the ground, never lifted
+			double flat = Math.sqrt(toPlayer.x * toPlayer.x + toPlayer.z * toPlayer.z);
+			double reach = Math.sqrt(Math.max(0.0, maxLen * maxLen - toPlayer.y * toPlayer.y));
+			if (flat > reach && flat > 1e-4) {
+				double scale = reach / flat;
+				player.setPos(anchor.x + toPlayer.x * scale, player.getY(), anchor.z + toPlayer.z * scale);
+				Vec3 vel = player.getDeltaMovement();
+				double outward = (vel.x * toPlayer.x + vel.z * toPlayer.z) / flat;
+				if (outward > 0.0) {
+					player.setDeltaMovement(vel.x - toPlayer.x / flat * outward, vel.y, vel.z - toPlayer.z / flat * outward);
+				}
+			}
+			return;
+		}
 		if (dist > maxLen && dist > 1e-4) {
+			rope.markTaut();
 			Vec3 rHat = toPlayer.scale(1.0 / dist);
 			// Clamp cleanly onto the rope radius without elastic overshoot
 			Vec3 clampedHand = anchor.add(rHat.scale(maxLen));

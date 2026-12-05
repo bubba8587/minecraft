@@ -230,6 +230,8 @@ public final class WorldTweaksTuning {
 	/** Extra reach past the rope's length while holding its end, and how far past that the end slips from the hand. */
 	public static final double ROPE_HOLD_SLACK = 1.0;
 	public static final double ROPE_LET_GO_DISTANCE = 8.0;
+	/** A rope counts as carrying its holder for this long after it last went taut in the air (ticks). */
+	public static final int ROPE_TAUT_MEMORY_TICKS = 6;
 
 	// --- The Glimmer (yellow light-settling Allay) ---
 	/** Ticks between each of the 3 settle brightening stages (5 -> 10 -> 15 light). */

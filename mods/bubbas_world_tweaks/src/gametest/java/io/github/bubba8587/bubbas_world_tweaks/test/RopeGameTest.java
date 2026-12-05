@@ -167,6 +167,7 @@ public class RopeGameTest {
 		player.setPos(pt.x, pt.y - 2.0, pt.z);
 		player.setOnGround(false);
 		helper.assertTrue(vine.startSwing(player), "player should start swinging on fragile vine");
+		helper.onEachTick(vine::markTaut);
 
 		// Should stay intact initially, then snap after VINE_BREAK_DELAY_TICKS (~1 s) dropping nothing
 		helper.runAfterDelay(5, () -> helper.assertTrue(vine.isAlive(), "fragile vine should not snap instantaneously"));
