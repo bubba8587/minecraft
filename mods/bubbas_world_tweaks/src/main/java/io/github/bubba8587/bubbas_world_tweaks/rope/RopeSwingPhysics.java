@@ -53,6 +53,10 @@ public final class RopeSwingPhysics {
 
 	/** Called at the end of Player.tick on both client and server. */
 	public static void tick(Player player) {
+		tick(player, false);
+	}
+
+	public static void tick(Player player, boolean clientJumping) {
 		RopeAnchorEntity rope = activeSwing(player);
 		if (rope == null) {
 			return;
@@ -70,16 +74,15 @@ public final class RopeSwingPhysics {
 		} else {
 			forward = player.zza;
 			strafe = player.xxa;
-			wantJump = player.getDeltaMovement().y > 0.35 && player.onGround();
+			wantJump = clientJumping;
 		}
 
 		boolean flying = player.getAbilities().flying;
 		boolean hanging = isHanging(player);
-		boolean swinging = hanging && rope.bearingWeight();
 		if (!player.level().isClientSide()) {
-			boolean jumpPressed = rope.jumpPressed(wantJump);
-			if (!flying && !player.onClimbable() && (wantShift || swinging && jumpPressed)) {
-				rope.stopSwing(swinging && jumpPressed && !wantShift);
+			boolean leap = hanging && wantShift && wantJump;
+			if (!flying && !player.onClimbable() && (leap || wantShift && !hanging)) {
+				rope.stopSwing(leap);
 				return;
 			}
 		}
@@ -93,7 +96,14 @@ public final class RopeSwingPhysics {
 		if (rope.grip() < 0.0 || !hanging) {
 			rope.setGrip(Mth.clamp(dist, WorldTweaksTuning.ROPE_MIN_GRIP, full));
 		}
+		if (hanging && wantJump != wantShift) {
+			double moved = wantJump ? -WorldTweaksTuning.ROPE_CLIMB_UP : WorldTweaksTuning.ROPE_CLIMB_DOWN;
+			rope.setGrip(Mth.clamp(Math.min(rope.grip(), dist + WorldTweaksTuning.ROPE_CLIMB_DOWN) + moved, WorldTweaksTuning.ROPE_MIN_GRIP, full));
+		}
 		double maxLen = hanging ? rope.grip() : full;
+		if (hanging && dist > maxLen - WorldTweaksTuning.ROPE_TAUT_TOLERANCE) {
+			rope.markTaut();
+		}
 		if (!player.level().isClientSide() && dist > maxLen + WorldTweaksTuning.ROPE_LET_GO_DISTANCE) {
 			rope.stopSwing(false);
 			return;
@@ -115,7 +125,6 @@ public final class RopeSwingPhysics {
 			return;
 		}
 		if (dist > maxLen && dist > 1e-4) {
-			rope.markTaut();
 			Vec3 rHat = toPlayer.scale(1.0 / dist);
 			// Clamp cleanly onto the rope radius without elastic overshoot
 			Vec3 clampedHand = anchor.add(rHat.scale(maxLen));

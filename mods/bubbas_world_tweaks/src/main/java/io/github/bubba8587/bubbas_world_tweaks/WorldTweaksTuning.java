@@ -230,6 +230,11 @@ public final class WorldTweaksTuning {
 	/** Extra reach past the rope's length while holding its end, and how far past that the end slips from the hand. */
 	public static final double ROPE_HOLD_SLACK = 1.0;
 	public static final double ROPE_LET_GO_DISTANCE = 8.0;
+	/** Hanging within this of the grip length counts as the rope carrying you (blocks). */
+	public static final double ROPE_TAUT_TOLERANCE = 0.3;
+	/** Climbing a held rope, blocks a tick (a ladder: 0.2 up, 0.15 down). */
+	public static final double ROPE_CLIMB_UP = 0.12;
+	public static final double ROPE_CLIMB_DOWN = 0.15;
 	/** Sideways speed kept each tick while hanging on a taut rope (vanilla air keeps 0.91). */
 	public static final double ROPE_SWING_DRAG = 0.985;
 	/** A push counts as with the swing once you move that way faster than this (blocks a tick). */

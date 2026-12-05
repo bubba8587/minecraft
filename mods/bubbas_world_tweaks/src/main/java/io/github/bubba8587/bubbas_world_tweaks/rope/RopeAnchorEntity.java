@@ -66,7 +66,6 @@ public class RopeAnchorEntity extends Entity {
 	private int tautTick = -1000;
 	private double grip = -1.0;
 	private int paidLength;
-	private boolean holderJumpHeld;
 	private @Nullable UUID holderUuid;
 
 	public RopeAnchorEntity(EntityType<? extends RopeAnchorEntity> type, Level level) {
@@ -264,7 +263,6 @@ public class RopeAnchorEntity extends Entity {
 		this.holderUuid = player.getUUID();
 		this.swingTicks = 0;
 		this.breakRolled = false;
-		this.holderJumpHeld = true;
 		this.tautTick = -1000;
 		this.grip = -1.0;
 		RopeSwingPhysics.registerSwing(player, this);
@@ -308,11 +306,6 @@ public class RopeAnchorEntity extends Entity {
 	}
 
 	/** Whether the holder pressed jump this tick, having not held it the tick before. */
-	public boolean jumpPressed(boolean jumpHeld) {
-		boolean pressed = jumpHeld && !this.holderJumpHeld;
-		this.holderJumpHeld = jumpHeld;
-		return pressed;
-	}
 
 	/** Releases the currently swinging player and returns the rope to hanging mode. */
 	public void stopSwing(boolean jumped) {
@@ -324,7 +317,7 @@ public class RopeAnchorEntity extends Entity {
 			RopeSwingPhysics.unregisterSwing(player);
 			if (jumped) {
 				Vec3 v = player.getKnownMovement();
-				player.setDeltaMovement(v.x, Math.max(v.y, 0.0) + WorldTweaksTuning.ROPE_RELEASE_LIFT, v.z);
+				player.setDeltaMovement(v.x, Math.max(v.y, WorldTweaksTuning.ROPE_RELEASE_LIFT), v.z);
 				player.syncVelocity = true;
 			}
 		}
