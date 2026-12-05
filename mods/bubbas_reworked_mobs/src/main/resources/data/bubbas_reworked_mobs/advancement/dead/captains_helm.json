@@ -1,0 +1,37 @@
+{
+  "parent": "bubbas_reworked_mobs:dead/wither_captain",
+  "criteria": {
+    "wearing": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "bubbas_reworked_mobs:captains_helm"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_reworked_mobs:captains_helm"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.captains_helm.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.dead.captains_helm.description"
+    }
+  },
+  "requirements": [
+    [
+      "wearing"
+    ]
+  ]
+}

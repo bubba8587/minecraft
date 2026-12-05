@@ -62,6 +62,7 @@
 | **Change of Heart** | Claim a Fabricator Heart *(Needs Reworked Beacons)* | goal | — | `echo_shard` | Some Assembly Required |
 | **Under New Management** | Power your own beacon with a Fabricator Heart *(Needs Reworked Beacons)* | task, hidden | — | `beacon` | Change of Heart |
 | **Chain of Command** | Defeat a Wither Captain in a Nether fortress | challenge | 100 | `captains_helm` | Restless Dead |
+| **I'm the Captain Now** | Wear a Captain's Helm | task | — | `captains_helm` | Chain of Command |
 | **Piece by Piece** | Craft a Nether Star from four Nether Star Shards | goal | — | `nether_star_shard` | Chain of Command |
 | **Blue Flame** | Walk through soul fire wearing Soulguard | goal | — | `soul_blaze_rod` | Chain of Command |
 | **Walk Through Walls** | Phase through solid blocks using an Eye of the Soul | goal | — | `eye_of_the_soul` | Blue Flame |
