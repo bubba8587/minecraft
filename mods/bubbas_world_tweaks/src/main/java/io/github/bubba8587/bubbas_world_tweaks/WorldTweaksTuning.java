@@ -234,7 +234,7 @@ public final class WorldTweaksTuning {
 	public static final double ROPE_TAUT_TOLERANCE = 0.3;
 	/** Climbing a held rope, blocks a tick (a ladder: 0.2 up, 0.15 down). */
 	public static final double ROPE_CLIMB_UP = 0.12;
-	public static final double ROPE_CLIMB_DOWN = 0.15;
+	public static final double ROPE_CLIMB_DOWN = 0.5;
 	/** Sideways speed kept each tick while hanging on a taut rope (vanilla air keeps 0.91). */
 	public static final double ROPE_SWING_DRAG = 0.985;
 	/** A push counts as with the swing once you move that way faster than this (blocks a tick). */

@@ -39,6 +39,7 @@
 - Holding an end, you can still walk, jump, climb ladders, and fly in Creative. Walk too far and it slips from your hand.
 - Step off an edge while holding the end to **swing** on a rigid pendulum:
   - Use **WASD** to pump momentum mid-swing.
+  - Swing into a wall fast enough and it hurts, just as gliding into one does. You swing straight through other ropes.
   - Hold **Space** to climb the rope and **Sneak** to slide down it, as on scaffolding.
   - Press **Sneak and Space together** to leap off, keeping your speed with at least a jump's lift. On the ground, **Sneak** lets go.
 - A released line sways back to vertical for a couple of seconds before it can be climbed again. You can grab its end again while it sways.

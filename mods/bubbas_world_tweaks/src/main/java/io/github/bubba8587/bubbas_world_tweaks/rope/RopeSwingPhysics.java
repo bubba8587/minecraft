@@ -1,6 +1,8 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.rope;
 
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -85,6 +87,18 @@ public final class RopeSwingPhysics {
 				rope.stopSwing(leap);
 				return;
 			}
+		}
+
+		if (!player.level().isClientSide()) {
+			// Swinging into a wall hurts as gliding into one does
+			double speed = player.getKnownMovement().horizontalDistance();
+			float damage = (float) ((rope.holderSpeed() - speed) * 10.0 - 3.0);
+			if (hanging && player.horizontalCollision && rope.bearingWeight() && damage > 0.0F) {
+				player.level().playSound(null, player.blockPosition(),
+						damage > 4.0F ? SoundEvents.PLAYER_BIG_FALL : SoundEvents.PLAYER_SMALL_FALL, SoundSource.PLAYERS, 1.0F, 1.0F);
+				player.hurt(player.damageSources().flyIntoWall(), damage);
+			}
+			rope.setHolderSpeed(speed);
 		}
 
 		Vec3 anchor = rope.anchorPoint();
