@@ -68,6 +68,7 @@ public class AdvancementGameTest {
 			helper.assertTrue(player.getAdvancements().getOrStartProgress(holder).isDone(), pair[0] + " didn't award " + pair[1]);
 		}
 		helper.assertTrue(helper.getLevel().getServer().getAdvancements().get(BubbasWorldTweaks.id("tether_golem")) != null, "tether_golem missing");
+		helper.assertTrue(helper.getLevel().getServer().getAdvancements().get(BubbasWorldTweaks.id("rope_weave")) != null, "rope_weave missing");
 		helper.succeed();
 	}
 

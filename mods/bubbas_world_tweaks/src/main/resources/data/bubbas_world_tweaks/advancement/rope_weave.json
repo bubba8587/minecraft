@@ -1,0 +1,34 @@
+{
+  "parent": "bubbas_world_tweaks:root",
+  "criteria": {
+    "has_line": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "bubbas_world_tweaks:rope",
+              "bubbas_world_tweaks:swinging_vine"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_world_tweaks:rope"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.rope_weave.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.rope_weave.description"
+    }
+  },
+  "requirements": [
+    [
+      "has_line"
+    ]
+  ]
+}

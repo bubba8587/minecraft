@@ -17,7 +17,12 @@
           "type": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            "minecraft:entity_type": "minecraft:wandering_trader"
+            "minecraft:entity_type": [
+              "minecraft:wandering_trader",
+              "bubbas_reworked_mobs:wandering_explorer",
+              "bubbas_reworked_mobs:wandering_apothecary",
+              "bubbas_reworked_mobs:wandering_drover"
+            ]
           }
         }
       }

@@ -1,5 +1,5 @@
 {
-  "parent": "bubbas_world_tweaks:root",
+  "parent": "bubbas_world_tweaks:rope_weave",
   "criteria": {
     "rope_swung": {
       "trigger": "bubbas_world_tweaks:event",
@@ -10,7 +10,7 @@
   },
   "display": {
     "icon": {
-      "id": "bubbas_world_tweaks:rope"
+      "id": "minecraft:lead"
     },
     "title": {
       "translate": "advancements.bubbas_world_tweaks.rope_swing.title"

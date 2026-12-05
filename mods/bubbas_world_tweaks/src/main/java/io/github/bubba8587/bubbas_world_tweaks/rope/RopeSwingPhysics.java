@@ -214,7 +214,7 @@ public final class RopeSwingPhysics {
 		double maxLen = rope.grip();
 		if (dist > maxLen - WorldTweaksTuning.ROPE_TAUT_TOLERANCE) {
 			rope.markTaut();
-			if (player instanceof ServerPlayer swinger && swinger.getKnownMovement().horizontalDistance() > WorldTweaksTuning.ROPE_SWING_ADVANCEMENT_SPEED) {
+			if (player instanceof ServerPlayer swinger && swinger.getKnownMovement().horizontalDistance() > WorldTweaksTuning.ROPE_SWING_ADVANCEMENT_SPEED && rope.countSwingTick()) {
 				io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(swinger, "rope_swung");
 				if (rope.isVine() && rope.isNatural()) {
 					io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(swinger, "vine_swung");

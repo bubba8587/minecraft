@@ -59,6 +59,7 @@ public class RopeAnchorEntity extends Entity {
 
 	private int breakChance;
 	private boolean natural;
+	private int swungTicks;
 	private int swingTicks;
 	private boolean breakRolled;
 	private int deployedCount;
@@ -136,6 +137,11 @@ public class RopeAnchorEntity extends Entity {
 
 	public int breakChance() {
 		return this.breakChance;
+	}
+
+	/** Counts one more tick of its holder swinging on it, and says whether that makes a real swing. */
+	public boolean countSwingTick() {
+		return ++this.swungTicks == WorldTweaksTuning.ROPE_SWING_ADVANCEMENT_TICKS;
 	}
 
 	public boolean isNatural() {
@@ -261,6 +267,9 @@ public class RopeAnchorEntity extends Entity {
 		RopeAnchorEntity existing = RopeSwingPhysics.activeSwing(player);
 		if (existing != null && existing != this) {
 			return false;
+		}
+		if (existing == null) {
+			this.swungTicks = 0;
 		}
 		Vec3 hands = player.position().add(0.0, player.getBbHeight() * 0.75, 0.0);
 		boolean inReach = hands.distanceTo(this.anchorPoint()) <= this.heldLength() + WorldTweaksTuning.ROPE_GRAB_REACH;
@@ -515,9 +524,6 @@ public class RopeAnchorEntity extends Entity {
 		}
 		double dist = Math.sqrt(imm.distSqr(this.anchorPos()));
 		Entity holder = this.level().getEntity(this.holderId());
-		if (dist <= this.ropeLength() + 1.5 && holder instanceof net.minecraft.server.level.ServerPlayer spanner) {
-			io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(spanner, "rope_spanned");
-		}
 		if (dist > this.ropeLength() + 1.5) {
 			if (holder instanceof Player player) {
 				player.sendOverlayMessage(Component.translatable("message.bubbas_world_tweaks.rope_too_short",
@@ -527,6 +533,9 @@ public class RopeAnchorEntity extends Entity {
 		}
 		if (holder instanceof Player player) {
 			RopeSwingPhysics.unregisterSwing(player);
+		}
+		if (holder instanceof net.minecraft.server.level.ServerPlayer spanner) {
+			io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(spanner, "rope_spanned");
 		}
 		this.entityData.set(DATA_HOLDER_ID, -1);
 		this.holderUuid = null;

@@ -52,8 +52,9 @@
 
 ## Advancements
 
-- **Swing Time:** swing on a Rope or Swinging Vine.
-- **Learning the Ropes:** string one between two anchors.
+- **Learning the Ropes:** weave Rope or a Swinging Vine at a Loom.
+- **Swing Time:** grab a hanging one and swing on it.
+- **Strung Along:** tie one between two anchors.
 - **Welcome to the Jungle:** swing on a Swinging Vine growing wild.
 
 ## See also

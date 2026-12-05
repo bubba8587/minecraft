@@ -30,7 +30,7 @@ Whenever a wandering trader would arrive near a player or at a [[Trader Posts|Tr
 
 ## Advancements
 
-- **Fellow Travellers:** trade with a Wandering Explorer, a Wandering Apothecary and a Wandering Drover.
+- **Fellow Travelers:** trade with a Wandering Explorer, a Wandering Apothecary and a Wandering Drover.
 
 ## See also
 

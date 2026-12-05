@@ -1,5 +1,5 @@
 {
-  "parent": "bubbas_reworked_mobs:wild/trader_post",
+  "parent": "bubbas_reworked_mobs:wild/root",
   "criteria": {
     "explorer": {
       "trigger": "minecraft:villager_trade",
@@ -40,7 +40,7 @@
   },
   "display": {
     "icon": {
-      "id": "minecraft:emerald"
+      "id": "minecraft:filled_map"
     },
     "title": {
       "translate": "advancements.bubbas_reworked_mobs.wild.wanderers.title"

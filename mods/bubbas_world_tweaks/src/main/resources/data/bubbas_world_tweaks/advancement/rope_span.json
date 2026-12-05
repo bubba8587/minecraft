@@ -1,5 +1,5 @@
 {
-  "parent": "bubbas_world_tweaks:rope_swing",
+  "parent": "bubbas_world_tweaks:rope_weave",
   "criteria": {
     "rope_spanned": {
       "trigger": "bubbas_world_tweaks:event",

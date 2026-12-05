@@ -10,7 +10,7 @@
   },
   "display": {
     "icon": {
-      "id": "minecraft:compass"
+      "id": "minecraft:recovery_compass"
     },
     "title": {
       "translate": "advancements.bubbas_world_tweaks.tether_link.title"

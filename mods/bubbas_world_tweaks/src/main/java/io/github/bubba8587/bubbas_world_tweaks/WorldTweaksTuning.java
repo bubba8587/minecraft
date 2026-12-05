@@ -216,6 +216,8 @@ public final class WorldTweaksTuning {
 	public static final int TETHER_WINCH_SOUND_TICKS = 20;
 	/** A rope counts as swung on once its holder is carried by it this fast sideways (blocks a tick; walking is 0.216). */
 	public static final double ROPE_SWING_ADVANCEMENT_SPEED = 0.15;
+	/** And has been for this many ticks since taking hold, so a grab at a run is not yet a swing. */
+	public static final int ROPE_SWING_ADVANCEMENT_TICKS = 15;
 	/** Maximum Lodestone stations a single Tether Golem remembers in its cycle. */
 	public static final int TETHER_MAX_STATIONS = 4;
 

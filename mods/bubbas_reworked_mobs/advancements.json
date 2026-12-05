@@ -693,7 +693,7 @@
 		{
 			"id": "wild/trader_post",
 			"title": "Open for Business",
-			"description": "Trade with a wandering trader at a trader post",
+			"description": "Trade with a Wandering Trader or one of its fellow wanderers at a trader post",
 			"icon": "emerald",
 			"parent": "wild/root",
 			"criteria": {
@@ -713,7 +713,12 @@
 							"type": "minecraft:entity_properties",
 							"entity": "this",
 							"predicate": {
-								"minecraft:entity_type": "minecraft:wandering_trader"
+								"minecraft:entity_type": [
+									"minecraft:wandering_trader",
+									"bubbas_reworked_mobs:wandering_explorer",
+									"bubbas_reworked_mobs:wandering_apothecary",
+									"bubbas_reworked_mobs:wandering_drover"
+								]
 							}
 						}
 					}
@@ -722,10 +727,10 @@
 		},
 		{
 			"id": "wild/wanderers",
-			"title": "Fellow Travellers",
+			"title": "Fellow Travelers",
 			"description": "Trade with a Wandering Explorer, a Wandering Apothecary and a Wandering Drover",
-			"icon": "emerald",
-			"parent": "wild/trader_post",
+			"icon": "filled_map",
+			"parent": "wild/root",
 			"frame": "goal",
 			"criteria": {
 				"explorer": {
