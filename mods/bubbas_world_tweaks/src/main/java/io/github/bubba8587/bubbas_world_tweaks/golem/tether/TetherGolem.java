@@ -63,6 +63,7 @@ public class TetherGolem extends AbstractGolem {
 	private double targetDeltaY;
 	private double targetDeltaZ;
 	private int reelPauseTicks;
+	private int cargoWaitTicks;
 	private boolean reelSuppressed;
 
 	private float glow;
@@ -281,8 +282,15 @@ public class TetherGolem extends AbstractGolem {
 
 	private void cancelReel() {
 		this.reelPauseTicks = 0;
+		this.cargoWaitTicks = 0;
+		this.noPhysics = false;
 		this.transitTargetIndex = -1;
 		this.setReeling(false);
+	}
+
+	/** Movement is driven from {@link #tick()} alone. */
+	@Override
+	public void travel(Vec3 input) {
 	}
 
 	@Override
@@ -341,6 +349,7 @@ public class TetherGolem extends AbstractGolem {
 				}
 				if (this.reelPauseTicks == 0) {
 					this.setReeling(true);
+					this.noPhysics = true;
 					this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.5F);
 				}
 			}
@@ -429,7 +438,8 @@ public class TetherGolem extends AbstractGolem {
 		if (this.stations.isEmpty()) {
 			return false;
 		}
-		return this.path.size() <= 1 && this.centerPos().distanceToSqr(TetherPath.anchorPoint(this.stations.get(this.stationIndex))) <= 2.25;
+		double radius = WorldTweaksTuning.TETHER_STATION_RADIUS;
+		return this.centerPos().distanceToSqr(TetherPath.anchorPoint(this.stations.get(this.stationIndex))) <= radius * radius;
 	}
 
 	/** Collects the golem's own leash holder (unless a fence knot) and any entities leashed to the golem. */
@@ -490,37 +500,34 @@ public class TetherGolem extends AbstractGolem {
 		// Vanilla Leashable drags leashed mobs/boats itself; only pull a Player holding our lead.
 		boolean waitingForCargo = false;
 		for (Entity e : cargo) {
-			double dist = e.position().distanceTo(here);
-			if (e instanceof Player && dist > 3.2) {
-				Vec3 pullDir = here.subtract(e.position().add(0.0, e.getBbHeight() * 0.5, 0.0));
-				double len = pullDir.length();
-				if (len > 1e-3) {
-					double strength = Math.min(0.42, 0.14 + (dist - 3.2) * 0.05);
-					Vec3 pull = pullDir.scale(strength / len);
-					if (here.y > e.getY() + 0.6) {
-						pull = new Vec3(pull.x, Math.max(pull.y, 0.16), pull.z);
-					}
-					e.setDeltaMovement(e.getDeltaMovement().scale(0.65).add(pull));
-					e.needsSync = true;
-					e.resetFallDistance();
-				}
+			Vec3 pullDir = here.subtract(e.position().add(0.0, e.getBbHeight() * 0.5, 0.0));
+			double dist = pullDir.length();
+			if (e instanceof Player && dist > WorldTweaksTuning.TETHER_PLAYER_SLACK) {
+				double speed = Math.min(WorldTweaksTuning.TETHER_PLAYER_PULL_MAX,
+						(dist - WorldTweaksTuning.TETHER_PLAYER_SLACK) * WorldTweaksTuning.TETHER_PLAYER_PULL_PER_BLOCK);
+				e.setDeltaMovement(pullDir.scale(speed / dist));
+				e.syncVelocity = true;
+				e.resetFallDistance();
 			}
-			if (dist > 8.5) {
+			if (dist > WorldTweaksTuning.TETHER_CARGO_WAIT_DISTANCE) {
 				waitingForCargo = true;
 			}
 		}
 		if (waitingForCargo) {
 			this.setDeltaMovement(this.getDeltaMovement().scale(0.7));
+			if (++this.cargoWaitTicks > WorldTweaksTuning.TETHER_CARGO_WAIT_TICKS) {
+				this.cancelReel();
+				this.reelSuppressed = true;
+				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.8F, 0.55F);
+			}
 			return;
 		}
+		this.cargoWaitTicks = 0;
 
 		Vec3 step = target.subtract(here);
 		double dist = step.length();
 		if (dist > 1e-3) {
 			Vec3 desired = step.scale(Math.min(WorldTweaksTuning.TETHER_REEL_SPEED, dist) / dist);
-			if (this.horizontalCollision && here.y < target.y + 0.15) {
-				desired = new Vec3(desired.x, Math.max(desired.y, 0.16), desired.z);
-			}
 			Vec3 cur = this.getDeltaMovement();
 			double blend = this.path.size() <= 1 && dist < 1.2 ? 0.65 : 0.35;
 			this.setDeltaMovement(cur.add(desired.subtract(cur).scale(blend)));
@@ -667,18 +674,12 @@ public class TetherGolem extends AbstractGolem {
 	}
 
 	public static @Nullable BlockPos findNearestLodestone(Level level, BlockPos around, int radius) {
-		BlockPos best = null;
-		double bestSqr = Double.MAX_VALUE;
-		for (BlockPos pos : BlockPos.betweenClosed(around.offset(-radius, -radius, -radius), around.offset(radius, radius, radius))) {
+		for (BlockPos pos : BlockPos.withinBoxByManhattanDistance(around, radius, radius, radius)) {
 			if (isValidStation(level, pos)) {
-				double d = pos.distSqr(around);
-				if (d < bestSqr) {
-					bestSqr = d;
-					best = pos.immutable();
-				}
+				return pos.immutable();
 			}
 		}
-		return best;
+		return null;
 	}
 
 	private int[] encodeLegs() {
@@ -771,6 +772,7 @@ public class TetherGolem extends AbstractGolem {
 		this.setFollowing(input.getBooleanOr("following", false));
 		this.setReeling(input.getBooleanOr("reeling", false));
 		this.reelPauseTicks = input.getIntOr("reel_pause", 0);
+		this.noPhysics = this.isReeling();
 		this.transitTargetIndex = input.getIntOr("transit_target", -1);
 		input.getIntArray("path").ifPresent(this.path::decode);
 		if (!this.stations.isEmpty() && this.path.isEmpty()) {

@@ -259,7 +259,7 @@ Built: source `mods/bubbas_infused_gems/advancements.json` (`python3 tools/advan
 | **Play It Again** | Record a note block tune onto an Amethyst Golem | task | — | `amethyst_shard` | World Tweaks |
 | **In Harmony** | Tune an Amethyst Golem's song with an amethyst shard | task | — | `note_block` | Play It Again |
 | **Keep the Home Fires Burning** | Watch a Stoker Golem load a furnace | task | — | `chiseled_polished_blackstone` | World Tweaks |
-| **Underground Railroad** | Watch a Scuttler Golem deliver a barrel between two sculk pads | goal | — | `barrel` | World Tweaks |
+| **Roll Out the Barrel** | Watch a Scuttler Golem deliver a barrel between two sculk pads | goal | — | `barrel` | World Tweaks |
 | **Hot Catch** | Catch a lava fish | task | — | `bubbas_world_tweaks:magma_cod` | World Tweaks |
 | **Bad to the Bone** | Catch a Bonefish from Soulfire Lava | task | — | `bubbas_world_tweaks:bonefish` | Hot Catch |
 | **Fish Fry** | Catch every kind of lava fish | goal | — | `bubbas_world_tweaks:ember_salmon` | Bad to the Bone |

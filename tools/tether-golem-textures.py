@@ -86,29 +86,59 @@ def make_entity(scale):
 
 
 def make_spawn_egg(scale):
+    """A Lodestone egg lit from the top left, an iron gyroscope band round its middle with the compass core on it."""
     size = 16 * scale
     img = Image.new("RGBA", (size, size), CLEAR)
     px = img.load()
-    cx = size / 2.0
-    cy = size * 0.54
+
+    def inside(x, y):
+        u, v = (x + 0.5) / scale, (y + 0.5) / scale
+        t = (v - 8.3) / 6.7
+        if abs(t) >= 1.0:
+            return False
+        half = 5.6 * (1.0 - t * t) ** 0.5 * (1.0 + 0.2 * min(0.0, t))
+        return abs(u - 8.0) < half
+
     for y in range(size):
         for x in range(size):
-            ry = (y - cy) / (size * 0.40)
-            width_factor = 0.28 + 0.08 * max(-1.0, min(1.0, ry))
-            rx = (x - cx) / (size * width_factor)
-            d2 = rx * rx + ry * ry
-            if d2 > 1.0:
+            if not inside(x, y):
                 continue
-            if d2 > 0.78:
+            u, v = (x + 0.5) / scale, (y + 0.5) / scale
+            lit_edge = not inside(x - 1, y) or not inside(x, y - 1)
+            dark_edge = not inside(x + 1, y) or not inside(x, y + 1)
+            if dark_edge:
                 px[x, y] = STONE_EDGE
-            elif abs(x - cx) < 1.5 * scale and abs(y - cy) < 1.5 * scale:
-                px[x, y] = CORE_GLOW
-            elif abs(x - cx) < 2.6 * scale and abs(y - cy) < 2.6 * scale:
-                px[x, y] = CORE_DIM
-            elif abs(y - cy) < 1.2 * scale:
-                px[x, y] = IRON_BRIGHT if (x + y) % 2 == 0 else IRON_MID
+            elif lit_edge:
+                px[x, y] = STONE_DARK
             else:
-                px[x, y] = STONE_LIGHT if (x + y) % 3 == 0 else STONE_MID
+                shade = (8.0 - u) * 0.5 + (8.3 - v) * 0.5
+                speck = (x * 7 + y * 13) % 5 == 0
+                if shade > 1.6:
+                    px[x, y] = STONE_MID if speck else STONE_LIGHT
+                elif shade > -2.2:
+                    px[x, y] = STONE_DARK if speck and shade < 0 else STONE_MID
+                else:
+                    px[x, y] = STONE_DARK
+    band_top, band_bottom = 8 * scale, 10 * scale
+    for y in range(band_top, band_bottom):
+        xs = [x for x in range(size) if inside(x, y)]
+        left, right = min(xs) - scale, max(xs) + scale
+        for x in range(left, right + 1):
+            edge = x < left + scale or x > right - scale
+            if edge:
+                px[x, y] = IRON_DARK
+            elif y == band_top or (scale == 2 and y == band_top + 1 and (x // 2) % 2 == 0):
+                px[x, y] = IRON_BRIGHT
+            else:
+                px[x, y] = IRON_MID if y < band_bottom - 1 else IRON_DARK
+    for y in range(7 * scale, 11 * scale):
+        for x in range(6 * scale, 10 * scale):
+            core = 7 * scale <= x < 9 * scale and 8 * scale <= y < 10 * scale
+            corner = (x < 6 * scale + scale or x >= 10 * scale - scale) and (y < 8 * scale or y >= 10 * scale)
+            if core:
+                px[x, y] = CORE_GLOW
+            elif not corner:
+                px[x, y] = CORE_RING if (y < 8 * scale or x < 7 * scale) else CORE_DIM
     return img
 
 

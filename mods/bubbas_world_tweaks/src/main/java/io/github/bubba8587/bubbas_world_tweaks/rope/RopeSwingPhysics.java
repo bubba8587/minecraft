@@ -46,6 +46,11 @@ public final class RopeSwingPhysics {
 		return null;
 	}
 
+	/** Whether the player is off the ground with nothing else holding them up, so the rope carries their weight. */
+	public static boolean isHanging(Player player) {
+		return !player.onGround() && !player.onClimbable() && !player.isInWater() && !player.getAbilities().flying;
+	}
+
 	/** Called at the end of Player.tick on both client and server. */
 	public static void tick(Player player) {
 		RopeAnchorEntity rope = activeSwing(player);
@@ -68,9 +73,14 @@ public final class RopeSwingPhysics {
 			wantJump = player.getDeltaMovement().y > 0.35 && player.onGround();
 		}
 
-		if (!player.level().isClientSide() && (wantJump || wantShift)) {
-			rope.stopSwing(wantJump && !wantShift);
-			return;
+		boolean flying = player.getAbilities().flying;
+		boolean hanging = isHanging(player);
+		if (!player.level().isClientSide()) {
+			boolean jumpPressed = rope.jumpPressed(wantJump);
+			if (!flying && !player.onClimbable() && (wantShift || hanging && jumpPressed)) {
+				rope.stopSwing(hanging && jumpPressed && !wantShift);
+				return;
+			}
 		}
 
 		Vec3 anchor = rope.anchorPoint();
@@ -78,7 +88,11 @@ public final class RopeSwingPhysics {
 		Vec3 handPos = player.position().add(0.0, handOffset, 0.0);
 		Vec3 toPlayer = handPos.subtract(anchor);
 		double dist = toPlayer.length();
-		double maxLen = Math.max(2.0, rope.ropeLength());
+		double maxLen = Math.max(2.0, rope.ropeLength()) + WorldTweaksTuning.ROPE_HOLD_SLACK;
+		if (!player.level().isClientSide() && dist > maxLen + WorldTweaksTuning.ROPE_LET_GO_DISTANCE) {
+			rope.stopSwing(false);
+			return;
+		}
 
 		if (dist > maxLen && dist > 1e-4) {
 			Vec3 rHat = toPlayer.scale(1.0 / dist);
@@ -94,7 +108,7 @@ public final class RopeSwingPhysics {
 			}
 
 			// Gentle WASD tangential pump while airborne
-			if (!player.onGround() && (forward != 0.0F || strafe != 0.0F)) {
+			if (hanging && (forward != 0.0F || strafe != 0.0F)) {
 				float yawRad = player.getYRot() * Mth.DEG_TO_RAD;
 				double sin = Math.sin(yawRad);
 				double cos = Math.cos(yawRad);

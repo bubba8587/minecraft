@@ -2,6 +2,7 @@
 package io.github.bubba8587.bubbas_world_tweaks.glimmer;
 
 import java.util.List;
+import java.util.SplittableRandom;
 import java.util.UUID;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
@@ -21,13 +22,17 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.monster.warden.Warden;
@@ -46,14 +51,11 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The Glimmer: yellow-transformed Allay with a 4-state light-settling state machine.
- * Note: vanilla light uses temporary {@link Blocks#LIGHT} blocks (5 -> 10 -> 15) when settled;
- * add shader dynamic-light mod compat (e.g. LambDynamicLights) later for moving glow.
- */
+/** The Glimmer: a yellow Allay that follows its owner and settles as a light where they stop in the dark. */
 public class GlimmerEntity extends PathfinderMob {
 	public enum State {
 		FOLLOWING,
+		SEARCHING,
 		SETTLED,
 		PARKED,
 		SPOOKED
@@ -63,30 +65,54 @@ public class GlimmerEntity extends PathfinderMob {
 	private static final EntityDataAccessor<Byte> DATA_STAGE = SynchedEntityData.defineId(GlimmerEntity.class, EntityDataSerializers.BYTE);
 
 	private final Phases<State> mind = Phases.of("glimmer", State.class)
-			.openEnded(State.FOLLOWING, "follows owner and searches for open dark spots")
-			.openEnded(State.SETTLED, "illuminates chosen open spot until owner leaves or threat arrives")
-			.openEnded(State.PARKED, "parked in place by right-click at max light")
+			.random(new SplittableRandom(this.random.nextLong()))
+			.openEnded(State.FOLLOWING, "follows its owner until they stop somewhere dark")
+			.then(State.SEARCHING, WorldTweaksTuning.GLIMMER_FLIT_MIN_TICKS, WorldTweaksTuning.GLIMMER_FLIT_MAX_TICKS, State.SETTLED)
+			.openEnded(State.SETTLED, "lights its spot until its owner leaves or a threat arrives")
+			.openEnded(State.PARKED, "parked by right-click until right-clicked again")
 			.limit(State.SPOOKED, WorldTweaksTuning.GLIMMER_SPOOK_TICKS, State.FOLLOWING)
-			.onExit(State.SETTLED, reason -> clearLightAndStage())
-			.onExit(State.PARKED, reason -> clearLightAndStage())
-			.start(State.FOLLOWING);
+			.start(State.FOLLOWING)
+			.track(this);
 
 	private @Nullable UUID ownerUuid;
 	private @Nullable BlockPos targetPos;
 	private @Nullable BlockPos litPos;
+	private @Nullable Entity threat;
+	private @Nullable Vec3 ownerLastPos;
+	private int ownerStillTicks;
+	private boolean closing;
 	private int stageTicks;
 	private int searchCooldown;
+	private int flitTicks;
+	private int lookTicks;
+	private int lookCooldown;
+	private int lastSpookSound = -WorldTweaksTuning.GLIMMER_SPOOK_SOUND_GAP;
 
 	public GlimmerEntity(EntityType<? extends GlimmerEntity> type, Level level) {
 		super(type, level);
+		this.moveControl = new FlyingMoveControl<>(this, 20, true);
 		this.setNoGravity(true);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
 		return Mob.createMobAttributes()
 				.add(Attributes.MAX_HEALTH, 20.0)
-				.add(Attributes.FLYING_SPEED, 0.25)
-				.add(Attributes.MOVEMENT_SPEED, 0.2);
+				.add(Attributes.FLYING_SPEED, 0.1)
+				.add(Attributes.MOVEMENT_SPEED, 0.1);
+	}
+
+	@Override
+	protected PathNavigation createNavigation(Level level) {
+		FlyingPathNavigation navigation = new FlyingPathNavigation(this, level);
+		navigation.setCanOpenDoors(false);
+		navigation.setCanFloat(true);
+		navigation.setRequiredPathLength(48.0F);
+		return navigation;
+	}
+
+	@Override
+	public void travel(Vec3 input) {
+		this.travelFlying(input, this.getSpeed());
 	}
 
 	@Override
@@ -113,8 +139,19 @@ public class GlimmerEntity extends PathfinderMob {
 		if (this.mind.state() == next) {
 			return;
 		}
+		boolean wasLit = isLitState(this.mind.state());
 		this.mind.go(next, reason);
-		this.entityData.set(DATA_STATE, (byte) next.ordinal());
+		if (wasLit && !isLitState(this.mind.state())) {
+			clearLightAndStage();
+		}
+		this.entityData.set(DATA_STATE, (byte) this.mind.state().ordinal());
+		this.getNavigation().stop();
+		this.flitTicks = 0;
+		this.closing = false;
+	}
+
+	private static boolean isLitState(State state) {
+		return state == State.SETTLED || state == State.PARKED;
 	}
 
 	private void clearLightAndStage() {
@@ -130,7 +167,9 @@ public class GlimmerEntity extends PathfinderMob {
 
 	private void setLightStage(int stage) {
 		int clamped = Mth.clamp(stage, 0, 3);
-		this.entityData.set(DATA_STAGE, (byte) clamped);
+		if (this.lightStage() != clamped) {
+			this.entityData.set(DATA_STAGE, (byte) clamped);
+		}
 	}
 
 	public @Nullable UUID ownerUuid() {
@@ -143,6 +182,10 @@ public class GlimmerEntity extends PathfinderMob {
 
 	public @Nullable BlockPos litPos() {
 		return this.litPos;
+	}
+
+	public @Nullable BlockPos targetPos() {
+		return this.targetPos;
 	}
 
 	@Override
@@ -191,13 +234,22 @@ public class GlimmerEntity extends PathfinderMob {
 			this.targetPos = null;
 			this.playSound(SoundEvents.ALLAY_AMBIENT_WITH_ITEM, 0.8F, 1.3F);
 		} else {
+			BlockPos spot = this.state() == State.SETTLED && this.targetPos != null ? this.targetPos : this.blockPosition();
 			this.setState(State.PARKED, "parked");
-			this.targetPos = this.blockPosition();
-			this.setDeltaMovement(Vec3.ZERO);
+			this.targetPos = spot;
 			this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9F, 1.25F);
 		}
 		server.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 0.35, this.getZ(), 6, 0.2, 0.2, 0.2, 0.02);
 		return InteractionResult.SUCCESS;
+	}
+
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		boolean hurt = super.hurtServer(level, source, amount);
+		if (hurt && this.isAlive() && this.mind.state() != State.PARKED) {
+			this.setState(State.SPOOKED, "hit");
+		}
+		return hurt;
 	}
 
 	@Override
@@ -208,111 +260,181 @@ public class GlimmerEntity extends PathfinderMob {
 		}
 		ServerLevel server = (ServerLevel) this.level();
 		this.mind.tick();
-		this.entityData.set(DATA_STATE, (byte) this.mind.state().ordinal());
+		if (this.entityData.get(DATA_STATE) != (byte) this.mind.state().ordinal()) {
+			this.entityData.set(DATA_STATE, (byte) this.mind.state().ordinal());
+		}
 		Player owner = this.ownerUuid == null ? null : server.getPlayerByUUID(this.ownerUuid);
+		if (owner != null && !(owner.isAlive() && EntitySelector.NO_SPECTATORS.test(owner))) {
+			owner = null;
+		}
+		trackOwnerStillness(owner);
 
-		// Check threats (Warden, Phantom, Enderman, Creeper, or water/rain)
-		Entity threat = findNearbyThreat(server);
+		if (this.tickCount % WorldTweaksTuning.GLIMMER_THREAT_CHECK_TICKS == 0 || this.threat != null && !this.threat.isAlive()) {
+			this.threat = findNearbyThreat(server);
+		}
 		boolean wet = this.isInWaterOrRain();
-		State cur = this.mind.state();
-
-		if (cur != State.PARKED && (threat != null || wet)) {
-			if (cur != State.SPOOKED) {
-				this.setState(State.SPOOKED, wet ? "wet" : "threat");
+		if (this.mind.state() != State.PARKED && this.mind.state() != State.SPOOKED && (this.threat != null || wet)) {
+			this.setState(State.SPOOKED, wet ? "wet" : "threat");
+			if (this.tickCount - this.lastSpookSound >= WorldTweaksTuning.GLIMMER_SPOOK_SOUND_GAP) {
+				this.lastSpookSound = this.tickCount;
 				this.playSound(SoundEvents.ALLAY_HURT, 0.6F, 1.5F);
 			}
 		}
 
 		switch (this.mind.state()) {
-			case SPOOKED -> tickSpooked(server, owner, threat);
-			case PARKED -> tickIlluminating(server, true);
+			case SPOOKED -> tickSpooked(owner);
+			case PARKED -> tickIlluminating(server);
 			case SETTLED -> tickSettled(server, owner);
+			case SEARCHING -> tickSearching(server, owner);
 			case FOLLOWING -> tickFollowing(server, owner);
-		}
-
-		Vec3 vel = this.getDeltaMovement();
-		if (vel.lengthSqr() > 1e-5) {
-			this.move(MoverType.SELF, vel);
-			double yaw = Math.atan2(-vel.x, vel.z) * Mth.RAD_TO_DEG;
-			this.setYRot((float) yaw);
-			this.yBodyRot = this.getYRot();
-			this.yHeadRot = this.getYRot();
 		}
 	}
 
-	private void tickSpooked(ServerLevel server, @Nullable Player owner, @Nullable Entity threat) {
-		this.clearLightAndStage();
-		Vec3 fleeGoal;
-		if (owner != null && owner.isAlive() && !owner.isSpectator()) {
-			fleeGoal = owner.position().add(0.0, 1.8, 0.0);
-		} else if (threat != null) {
-			Vec3 away = this.position().subtract(threat.position());
-			fleeGoal = this.position().add(away.lengthSqr() > 1e-3 ? away.normalize().scale(4.0) : new Vec3(0.0, 2.0, 0.0));
-		} else {
-			fleeGoal = this.position().add(0.0, 1.2, 0.0);
+	private void trackOwnerStillness(@Nullable Player owner) {
+		if (owner == null) {
+			this.ownerLastPos = null;
+			this.ownerStillTicks = 0;
+			return;
 		}
-		steerToward(fleeGoal, 0.28);
+		Vec3 pos = owner.position();
+		double still = WorldTweaksTuning.GLIMMER_OWNER_STILL_SPEED;
+		if (this.ownerLastPos != null && pos.distanceToSqr(this.ownerLastPos) <= still * still) {
+			this.ownerStillTicks++;
+		} else {
+			this.ownerStillTicks = 0;
+		}
+		this.ownerLastPos = pos;
+	}
+
+	private void flyTo(Vec3 goal, double speed) {
+		if (this.tickCount % WorldTweaksTuning.GLIMMER_REPATH_TICKS == 0 || this.getNavigation().isDone()) {
+			this.getNavigation().moveTo(goal.x, goal.y, goal.z, speed);
+		}
+	}
+
+	/** Hover spot beside the owner's head, on whichever side the Glimmer already is. */
+	private Vec3 hoverSpot(Player owner) {
+		Vec3 flat = new Vec3(this.getX() - owner.getX(), 0.0, this.getZ() - owner.getZ());
+		Vec3 side = flat.lengthSqr() > 1e-4 ? flat.normalize().scale(WorldTweaksTuning.GLIMMER_FOLLOW_STOP) : Vec3.ZERO;
+		return new Vec3(owner.getX() + side.x, owner.getEyeY() + 0.3, owner.getZ() + side.z);
+	}
+
+	private void tickSpooked(@Nullable Player owner) {
+		if (this.threat != null) {
+			if (this.tickCount % WorldTweaksTuning.GLIMMER_REPATH_TICKS == 0 || this.getNavigation().isDone()) {
+				Vec3 away = DefaultRandomPos.getPosAway(this, 8, 4, this.threat.position());
+				if (away != null) {
+					this.getNavigation().moveTo(away.x, away.y, away.z, WorldTweaksTuning.GLIMMER_CATCHUP_SPEED);
+				}
+			}
+		} else if (owner != null) {
+			flyTo(hoverSpot(owner), WorldTweaksTuning.GLIMMER_CATCHUP_SPEED);
+		}
 	}
 
 	private void tickFollowing(ServerLevel server, @Nullable Player owner) {
-		this.clearLightBlock();
-		this.setLightStage(0);
 		if (this.searchCooldown > 0) {
 			this.searchCooldown--;
 		}
-		if (owner != null && owner.isAlive() && !owner.isSpectator()) {
-			double ownerDistSqr = this.distanceToSqr(owner);
-			if (ownerDistSqr > WorldTweaksTuning.GLIMMER_REFOLLOW_DISTANCE * WorldTweaksTuning.GLIMMER_REFOLLOW_DISTANCE) {
-				this.targetPos = null;
-				steerToward(owner.position().add(0.0, 1.6, 0.0), 0.26);
-				return;
+		Vec3 origin;
+		boolean still;
+		if (owner != null) {
+			double dist = this.distanceTo(owner);
+			if (dist > WorldTweaksTuning.GLIMMER_FOLLOW_START) {
+				this.closing = true;
+			} else if (dist < WorldTweaksTuning.GLIMMER_FOLLOW_STOP + 0.5) {
+				this.closing = false;
 			}
-			if (this.targetPos == null && this.searchCooldown <= 0) {
-				this.targetPos = findBestSettleSpot(server, owner.position().add(0.0, 1.2, 0.0));
-				this.searchCooldown = 20;
+			if (this.closing) {
+				flyTo(hoverSpot(owner), dist > WorldTweaksTuning.GLIMMER_CATCHUP_DISTANCE
+						? WorldTweaksTuning.GLIMMER_CATCHUP_SPEED : WorldTweaksTuning.GLIMMER_FOLLOW_SPEED);
+			} else {
+				this.getNavigation().stop();
+				this.getLookControl().setLookAt(owner, 10.0F, 40.0F);
 			}
-		} else if (this.targetPos == null && this.searchCooldown <= 0) {
-			this.targetPos = findBestSettleSpot(server, this.position());
-			this.searchCooldown = 20;
-		}
-
-		if (this.targetPos != null) {
-			Vec3 center = new Vec3(this.targetPos.getX() + 0.5, this.targetPos.getY() + 0.25, this.targetPos.getZ() + 0.5);
-			double distSqr = this.position().distanceToSqr(center);
-			if (distSqr <= 0.22 * 0.22) {
-				this.setPos(center.x, center.y, center.z);
-				this.setDeltaMovement(Vec3.ZERO);
-				this.stageTicks = 0;
-				this.setState(State.SETTLED);
-				return;
-			}
-			steerToward(center, 0.22);
-		} else if (owner != null) {
-			steerToward(owner.position().add(0.0, 1.6, 0.0), 0.20);
+			origin = owner.getEyePosition();
+			still = this.ownerStillTicks >= WorldTweaksTuning.GLIMMER_OWNER_STILL_TICKS && dist <= WorldTweaksTuning.GLIMMER_REFOLLOW_DISTANCE;
 		} else {
-			this.setDeltaMovement(this.getDeltaMovement().scale(0.8));
+			origin = this.position();
+			still = true;
+		}
+		if (still && this.searchCooldown <= 0) {
+			this.searchCooldown = WorldTweaksTuning.GLIMMER_SEARCH_GAP_TICKS;
+			if (server.getMaxLocalRawBrightness(BlockPos.containing(origin)) <= WorldTweaksTuning.GLIMMER_DARK_LIGHT) {
+				this.targetPos = findBestSettleSpot(server, origin);
+				if (this.targetPos != null) {
+					this.setState(State.SEARCHING, "owner stopped in the dark");
+				}
+			}
+		}
+	}
+
+	/** Sends it to search round a spot and settle there. */
+	public void settleAt(BlockPos spot) {
+		this.targetPos = spot.immutable();
+		this.setState(State.SEARCHING, "sent to a spot");
+	}
+
+	private static Vec3 spotCenter(BlockPos pos) {
+		return new Vec3(pos.getX() + 0.5, pos.getY() + 0.25, pos.getZ() + 0.5);
+	}
+
+	private boolean spotOpen(ServerLevel server, BlockPos pos) {
+		BlockState state = server.getBlockState(pos);
+		return state.isAir() || state.is(Blocks.LIGHT);
+	}
+
+	private boolean ownerLeft(@Nullable Player owner) {
+		double max = WorldTweaksTuning.GLIMMER_REFOLLOW_DISTANCE;
+		return owner != null && this.distanceToSqr(owner) > max * max;
+	}
+
+	/** Flits between open points around the chosen spot before settling on it. */
+	private void tickSearching(ServerLevel server, @Nullable Player owner) {
+		if (this.targetPos == null || !spotOpen(server, this.targetPos) || ownerLeft(owner)) {
+			this.targetPos = null;
+			this.setState(State.FOLLOWING, "spot lost");
+			return;
+		}
+		Vec3 center = spotCenter(this.targetPos);
+		if (--this.flitTicks <= 0 || this.getNavigation().isDone()) {
+			this.flitTicks = WorldTweaksTuning.GLIMMER_FLIT_HOP_TICKS + this.random.nextInt(WorldTweaksTuning.GLIMMER_FLIT_HOP_TICKS);
+			double reach = WorldTweaksTuning.GLIMMER_FLIT_RADIUS;
+			for (int attempt = 0; attempt < 4; attempt++) {
+				Vec3 point = center.add((this.random.nextDouble() * 2.0 - 1.0) * reach, (this.random.nextDouble() - 0.3) * reach * 0.6,
+						(this.random.nextDouble() * 2.0 - 1.0) * reach);
+				BlockPos block = BlockPos.containing(point);
+				if (server.getBlockState(block).getCollisionShape(server, block).isEmpty() && hasLineOfSight(server, center, point)) {
+					this.getNavigation().moveTo(point.x, point.y, point.z, WorldTweaksTuning.GLIMMER_FLIT_SPEED);
+					break;
+				}
+			}
 		}
 	}
 
 	private void tickSettled(ServerLevel server, @Nullable Player owner) {
-		if (owner != null && owner.isAlive() && !owner.isSpectator()) {
-			double maxDist = WorldTweaksTuning.GLIMMER_REFOLLOW_DISTANCE;
-			if (this.distanceToSqr(owner) > maxDist * maxDist) {
-				this.targetPos = null;
-				this.setState(State.FOLLOWING);
-				return;
-			}
+		if (this.targetPos == null || !spotOpen(server, this.targetPos) || ownerLeft(owner)) {
+			this.targetPos = null;
+			this.setState(State.FOLLOWING, "owner left");
+			return;
 		}
-		tickIlluminating(server, false);
+		tickIlluminating(server);
 	}
 
-	private void tickIlluminating(ServerLevel server, boolean parked) {
-		this.setDeltaMovement(Vec3.ZERO);
+	private void tickIlluminating(ServerLevel server) {
 		BlockPos pos = this.targetPos != null ? this.targetPos : this.blockPosition();
-		// Stay centered in the chosen block
-		Vec3 center = new Vec3(pos.getX() + 0.5, pos.getY() + 0.25, pos.getZ() + 0.5);
-		if (this.position().distanceToSqr(center) > 0.02) {
-			this.setPos(center.x, center.y, center.z);
+		this.targetPos = pos;
+		Vec3 center = spotCenter(pos);
+		double distSqr = this.position().distanceToSqr(center);
+		if (distSqr > 0.35 * 0.35) {
+			flyTo(center, WorldTweaksTuning.GLIMMER_SETTLE_SPEED);
+			if (distSqr > 1.5 * 1.5) {
+				return;
+			}
+		} else {
+			this.getNavigation().stop();
+			this.setDeltaMovement(center.subtract(this.position()).scale(0.2));
+			lookAround(server);
 		}
 		int stage = this.lightStage();
 		if (stage < 3) {
@@ -324,53 +446,46 @@ public class GlimmerEntity extends PathfinderMob {
 				placeLightBlock(server, pos, stage * 5);
 				server.sendParticles(ParticleTypes.END_ROD, center.x, center.y + 0.2, center.z, 3, 0.15, 0.15, 0.15, 0.01);
 			}
-		} else if (this.litPos == null || !this.litPos.equals(pos)) {
+		} else if (!server.getBlockState(pos).is(Blocks.LIGHT)) {
 			placeLightBlock(server, pos, 15);
 		}
-		// Subtle golden shimmer while glowing at max stage
 		if (stage == 3 && this.tickCount % 16 == 0) {
 			server.sendParticles(ParticleTypes.END_ROD, center.x, center.y + 0.25, center.z, 1, 0.18, 0.18, 0.18, 0.0);
 		}
 	}
 
-	private void steerToward(Vec3 goal, double speed) {
-		Vec3 diff = goal.subtract(this.position());
-		double dist = diff.length();
-		if (dist > 1e-3) {
-			Vec3 desired = diff.scale(Math.min(speed, dist) / dist);
-			Vec3 cur = this.getDeltaMovement();
-			this.setDeltaMovement(cur.add(desired.subtract(cur).scale(0.35)));
+	/** Now and then turns to look at the nearest player for a moment. */
+	private void lookAround(ServerLevel server) {
+		if (this.lookTicks > 0) {
+			this.lookTicks--;
+			Player watched = server.getNearestPlayer(this, WorldTweaksTuning.GLIMMER_LOOK_RANGE);
+			if (watched != null) {
+				this.getLookControl().setLookAt(watched, 10.0F, 40.0F);
+			}
+		} else if (--this.lookCooldown <= 0) {
+			this.lookTicks = WorldTweaksTuning.GLIMMER_LOOK_TICKS;
+			this.lookCooldown = WorldTweaksTuning.GLIMMER_LOOK_GAP_MIN_TICKS
+					+ this.random.nextInt(WorldTweaksTuning.GLIMMER_LOOK_GAP_MAX_TICKS - WorldTweaksTuning.GLIMMER_LOOK_GAP_MIN_TICKS + 1);
 		}
 	}
 
-	/**
-	 * Efficient spatial scorer: picks an open, dark air block near {@code origin} with high cardinal LOS clearance
-	 * so the Glimmer settles in open space rather than tucking into corners.
-	 */
+	/** Picks an open, dark air block near {@code origin}: open space wins over corners. */
 	public @Nullable BlockPos findBestSettleSpot(ServerLevel server, Vec3 origin) {
 		BlockPos base = BlockPos.containing(origin);
 		int r = WorldTweaksTuning.GLIMMER_SEARCH_RADIUS;
 		BlockPos best = null;
 		double bestScore = Double.NEGATIVE_INFINITY;
-
-		for (int dx = -r; dx <= r; dx += 2) {
-			for (int dz = -r; dz <= r; dz += 2) {
-				for (int dy = -1; dy <= 2; dy++) {
-					BlockPos p = base.offset(dx, dy, dz);
-					BlockState st = server.getBlockState(p);
-					if (!st.isAir() && !(p.equals(this.litPos) && st.is(Blocks.LIGHT))) {
-						continue;
-					}
-					Vec3 pt = Vec3.atCenterOf(p);
-					if (!hasLineOfSight(server, origin, pt)) {
-						continue;
-					}
-					double score = scoreSpot(server, p, origin);
-					if (score > bestScore) {
-						bestScore = score;
-						best = p.immutable();
-					}
-				}
+		for (BlockPos p : BlockPos.betweenClosed(base.offset(-r, -1, -r), base.offset(r, 2, r))) {
+			if (((p.getX() - base.getX()) & 1) != 0 || ((p.getZ() - base.getZ()) & 1) != 0) {
+				continue;
+			}
+			if (!spotOpen(server, p) || !hasLineOfSight(server, origin, Vec3.atCenterOf(p))) {
+				continue;
+			}
+			double score = scoreSpot(server, p, origin);
+			if (score > bestScore) {
+				bestScore = score;
+				best = p.immutable();
 			}
 		}
 		return best;
@@ -452,7 +567,7 @@ public class GlimmerEntity extends PathfinderMob {
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
-		output.putByte("GlimmerState", (byte) this.state().ordinal());
+		output.putString("GlimmerState", this.state().name());
 		output.putByte("LightStage", (byte) this.lightStage());
 		if (this.ownerUuid != null) {
 			output.store("Owner", UUIDUtil.CODEC, this.ownerUuid);
@@ -468,11 +583,15 @@ public class GlimmerEntity extends PathfinderMob {
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
-		byte ord = input.getByteOr("GlimmerState", (byte) State.FOLLOWING.ordinal());
-		State[] values = State.values();
-		State loaded = ord >= 0 && ord < values.length ? values[ord] : State.FOLLOWING;
+		State loaded = State.FOLLOWING;
+		String name = input.getStringOr("GlimmerState", State.FOLLOWING.name());
+		for (State value : State.values()) {
+			if (value.name().equals(name)) {
+				loaded = value;
+			}
+		}
 		this.mind.go(loaded, "loaded");
-		this.entityData.set(DATA_STATE, (byte) loaded.ordinal());
+		this.entityData.set(DATA_STATE, (byte) this.mind.state().ordinal());
 		this.entityData.set(DATA_STAGE, input.getByteOr("LightStage", (byte) 0));
 		this.ownerUuid = input.read("Owner", UUIDUtil.CODEC).orElse(null);
 		this.litPos = input.read("LitPos", BlockPos.CODEC).orElse(null);

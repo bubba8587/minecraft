@@ -47,6 +47,36 @@ public class GlimmerGameTest {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 240)
+	public void searchesRoundItsSpotThenSettlesAndKeepsItsLightWhenToldToStay(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		GlimmerEntity glimmer = helper.spawn(Glimmers.GLIMMER, new BlockPos(2, 2, 2));
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 1, 3))));
+		glimmer.setOwner(player.getUUID());
+		BlockPos spot = helper.absolutePos(new BlockPos(2, 3, 2));
+		glimmer.settleAt(spot);
+		helper.assertTrue(glimmer.state() == GlimmerEntity.State.SEARCHING, "sent to a spot it should search round it first");
+		double[] farthest = {0.0};
+		boolean[] parked = {false};
+		helper.succeedWhen(() -> {
+			if (glimmer.state() == GlimmerEntity.State.SEARCHING) {
+				farthest[0] = Math.max(farthest[0], glimmer.position().distanceTo(Vec3.atCenterOf(spot)));
+				helper.assertTrue(glimmer.lightStage() == 0 && glimmer.litPos() == null, "a searching Glimmer should not be lit yet");
+			}
+			helper.assertTrue(glimmer.state() != GlimmerEntity.State.FOLLOWING, "it should not give its spot up");
+			helper.assertTrue(glimmer.lightStage() == 3 && level.getBlockState(spot).is(Blocks.LIGHT), "waiting to settle and reach full light, state=" + glimmer.state());
+			helper.assertTrue(farthest[0] > 0.6, "it should have flitted round its spot before settling, farthest=" + farthest[0]);
+			if (!parked[0]) {
+				parked[0] = true;
+				glimmer.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+			}
+			helper.assertTrue(glimmer.state() == GlimmerEntity.State.PARKED, "right-click should tell a settled Glimmer to stay");
+			helper.assertTrue(glimmer.lightStage() == 3 && level.getBlockState(spot).is(Blocks.LIGHT)
+					&& level.getBlockState(spot).getValue(LightBlock.LEVEL) == 15, "told to stay, it should keep its full light");
+		});
+	}
+
 	@GameTest(maxTicks = 120)
 	public void settledGlimmerRampsLightTo15AndClearsWhenSpooked(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();

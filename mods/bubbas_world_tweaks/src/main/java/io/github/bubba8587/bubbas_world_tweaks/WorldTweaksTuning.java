@@ -197,6 +197,15 @@ public final class WorldTweaksTuning {
 	/** Pause before reeling/shuttling when leashed, and transit glide speed. */
 	public static final int TETHER_REEL_PAUSE_TICKS = 60;
 	public static final double TETHER_REEL_SPEED = 0.22;
+	/** How close to its current Lodestone the golem counts as parked there (leashing then shuttles to the next one). */
+	public static final double TETHER_STATION_RADIUS = 5.0;
+	/** Lead slack before a leashed player is pulled, pull speed gained per block past it, and the pull speed cap. */
+	public static final double TETHER_PLAYER_SLACK = 3.2;
+	public static final double TETHER_PLAYER_PULL_PER_BLOCK = 0.15;
+	public static final double TETHER_PLAYER_PULL_MAX = 0.3;
+	/** Cargo farther than this makes the golem wait; waiting longer than the tick limit ends the trip. */
+	public static final double TETHER_CARGO_WAIT_DISTANCE = 8.5;
+	public static final int TETHER_CARGO_WAIT_TICKS = 100;
 	/** Maximum Lodestone stations a single Tether Golem remembers in its cycle. */
 	public static final int TETHER_MAX_STATIONS = 4;
 
@@ -212,6 +221,9 @@ public final class WorldTweaksTuning {
 	/** Tangential WASD pump acceleration while swinging, and upward release lift on jump. */
 	public static final double ROPE_SWING_PUMP = 0.032;
 	public static final double ROPE_RELEASE_LIFT = 0.14;
+	/** Extra reach past the rope's length while holding its end, and how far past that the end slips from the hand. */
+	public static final double ROPE_HOLD_SLACK = 1.0;
+	public static final double ROPE_LET_GO_DISTANCE = 8.0;
 
 	// --- The Glimmer (yellow light-settling Allay) ---
 	/** Ticks between each of the 3 settle brightening stages (5 -> 10 -> 15 light). */
@@ -222,4 +234,32 @@ public final class WorldTweaksTuning {
 	/** Distance at which feared threats (Warden, Phantom, Enderman, Creeper) spook the Glimmer. */
 	public static final double GLIMMER_FEAR_RADIUS = 7.0;
 	public static final int GLIMMER_SPOOK_TICKS = 50;
+	/** Gap between its frightened cries, and how often it looks for threats. */
+	public static final int GLIMMER_SPOOK_SOUND_GAP = 100;
+	public static final int GLIMMER_THREAT_CHECK_TICKS = 5;
+	/** Following: starts moving past this distance from its owner, stops within this, catches up past this (blocks). */
+	public static final double GLIMMER_FOLLOW_START = 4.0;
+	public static final double GLIMMER_FOLLOW_STOP = 2.0;
+	public static final double GLIMMER_CATCHUP_DISTANCE = 8.0;
+	/** Flight speed modifiers on the Allay's 0.1 flying speed (vanilla Allay: 1.75 following a player, 2.25 fetching). */
+	public static final double GLIMMER_FOLLOW_SPEED = 1.75;
+	public static final double GLIMMER_CATCHUP_SPEED = 2.25;
+	public static final double GLIMMER_FLIT_SPEED = 1.2;
+	public static final double GLIMMER_SETTLE_SPEED = 1.0;
+	public static final int GLIMMER_REPATH_TICKS = 10;
+	/** Settling: its owner counts as stopped after this long moving under this many blocks a tick, in light at most this. */
+	public static final int GLIMMER_OWNER_STILL_TICKS = 40;
+	public static final double GLIMMER_OWNER_STILL_SPEED = 0.03;
+	public static final int GLIMMER_DARK_LIGHT = 7;
+	public static final int GLIMMER_SEARCH_GAP_TICKS = 20;
+	/** Searching: how long it flits round its spot before settling, how far out, and how long each hop lasts at least. */
+	public static final int GLIMMER_FLIT_MIN_TICKS = 50;
+	public static final int GLIMMER_FLIT_MAX_TICKS = 80;
+	public static final double GLIMMER_FLIT_RADIUS = 1.6;
+	public static final int GLIMMER_FLIT_HOP_TICKS = 9;
+	/** Settled: how long it looks at the nearest player, how far it notices one, and the wait between looks. */
+	public static final int GLIMMER_LOOK_TICKS = 50;
+	public static final double GLIMMER_LOOK_RANGE = 10.0;
+	public static final int GLIMMER_LOOK_GAP_MIN_TICKS = 80;
+	public static final int GLIMMER_LOOK_GAP_MAX_TICKS = 200;
 }

@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -50,6 +51,8 @@ public class RopeAnchorEntity extends Entity {
 	private int swingTicks;
 	private boolean breakRolled;
 	private int deployedCount;
+	private boolean redeployOnLoad;
+	private boolean holderJumpHeld;
 	private @Nullable UUID holderUuid;
 
 	public RopeAnchorEntity(EntityType<? extends RopeAnchorEntity> type, Level level) {
@@ -140,7 +143,7 @@ public class RopeAnchorEntity extends Entity {
 			return false;
 		}
 		int cur = this.ropeLength();
-		if (cur >= WorldTweaksTuning.ROPE_MAX_LENGTH) {
+		if (cur >= WorldTweaksTuning.ROPE_MAX_LENGTH || this.deployedCount < cur) {
 			return false;
 		}
 		this.entityData.set(DATA_LENGTH, Math.min(WorldTweaksTuning.ROPE_MAX_LENGTH, cur + WorldTweaksTuning.ROPE_SEGMENT_LENGTH));
@@ -196,7 +199,7 @@ public class RopeAnchorEntity extends Entity {
 
 	/** Grabs the rope/vine end so the given player begins swinging from anchorPos. */
 	public boolean startSwing(Player player) {
-		if (this.level().isClientSide() || player.isSpectator()) {
+		if (this.level().isClientSide() || !EntitySelector.NO_SPECTATORS.test(player)) {
 			return false;
 		}
 		RopeAnchorEntity existing = RopeSwingPhysics.activeSwing(player);
@@ -214,6 +217,7 @@ public class RopeAnchorEntity extends Entity {
 		this.holderUuid = player.getUUID();
 		this.swingTicks = 0;
 		this.breakRolled = false;
+		this.holderJumpHeld = true;
 		RopeSwingPhysics.registerSwing(player, this);
 		this.level().playSound(null, player.blockPosition(), this.isVine() ? SoundEvents.VINE_STEP : SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 0.8F, 1.1F);
 		return true;
@@ -235,6 +239,13 @@ public class RopeAnchorEntity extends Entity {
 		return this.startSwing(player);
 	}
 
+	/** Whether the holder pressed jump this tick, having not held it the tick before. */
+	public boolean jumpPressed(boolean jumpHeld) {
+		boolean pressed = jumpHeld && !this.holderJumpHeld;
+		this.holderJumpHeld = jumpHeld;
+		return pressed;
+	}
+
 	/** Releases the currently swinging player and returns the rope to hanging mode. */
 	public void stopSwing(boolean jumped) {
 		if (this.mode() != MODE_SWINGING) {
@@ -246,7 +257,7 @@ public class RopeAnchorEntity extends Entity {
 			if (jumped) {
 				Vec3 v = player.getDeltaMovement();
 				player.setDeltaMovement(v.x, Math.max(v.y, WorldTweaksTuning.ROPE_RELEASE_LIFT), v.z);
-				player.needsSync = true;
+				player.syncVelocity = true;
 			}
 		}
 		this.entityData.set(DATA_HOLDER_ID, -1);
@@ -359,6 +370,10 @@ public class RopeAnchorEntity extends Entity {
 			this.gather(null);
 			return;
 		}
+		if (this.redeployOnLoad) {
+			this.redeployOnLoad = false;
+			this.deployHanging();
+		}
 		byte m = this.mode();
 		if (m == MODE_SPANNED) {
 			BlockPos far = this.farAnchorPos();
@@ -381,7 +396,7 @@ public class RopeAnchorEntity extends Entity {
 			}
 			RopeSwingPhysics.registerSwing(player, this);
 			this.setHookState(anchor, true, true);
-			if (this.breakChance > 0 && !this.breakRolled && !player.onGround()) {
+			if (this.breakChance > 0 && !this.breakRolled && RopeSwingPhysics.isHanging(player)) {
 				this.swingTicks++;
 				if (this.swingTicks >= WorldTweaksTuning.VINE_BREAK_DELAY_TICKS) {
 					this.breakRolled = true;
@@ -397,7 +412,7 @@ public class RopeAnchorEntity extends Entity {
 		if (this.deployedCount > 0 && server.getBlockState(anchor).is(Blocks.TRIPWIRE_HOOK)) {
 			AABB column = new AABB(anchor.getX(), anchor.getY() - this.deployedCount, anchor.getZ(),
 					anchor.getX() + 1.0, anchor.getY(), anchor.getZ() + 1.0);
-			List<Player> climbers = server.getEntitiesOfClass(Player.class, column, p -> p.isAlive() && !p.isSpectator());
+			List<Player> climbers = server.getEntitiesOfClass(Player.class, column, EntitySelector.NO_SPECTATORS);
 			this.setHookState(anchor, true, !climbers.isEmpty());
 		}
 	}
@@ -412,8 +427,8 @@ public class RopeAnchorEntity extends Entity {
 		}
 		boolean curAttached = state.getValue(TripWireHookBlock.ATTACHED);
 		boolean curPowered = state.getValue(TripWireHookBlock.POWERED);
-		if (curAttached != attached || curPowered != powered) {
-			BlockState updated = state.setValue(TripWireHookBlock.ATTACHED, attached).setValue(TripWireHookBlock.POWERED, powered);
+		if (curAttached || curPowered != powered) {
+			BlockState updated = state.setValue(TripWireHookBlock.ATTACHED, false).setValue(TripWireHookBlock.POWERED, powered);
 			this.level().setBlock(pos, updated, Block.UPDATE_ALL);
 			Direction facing = state.getValue(TripWireHookBlock.FACING);
 			this.level().updateNeighborsAt(pos, Blocks.TRIPWIRE_HOOK);
@@ -424,6 +439,11 @@ public class RopeAnchorEntity extends Entity {
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		return false;
+	}
+
+	@Override
+	public ItemStack getPickResult() {
+		return new ItemStack(this.isVine() ? Ropes.SWINGING_VINE : Ropes.ROPE);
 	}
 
 	@Override
@@ -451,6 +471,7 @@ public class RopeAnchorEntity extends Entity {
 		this.entityData.set(DATA_VINE, input.getBooleanOr("Vine", false));
 		byte mode = input.getByteOr("Mode", MODE_HANGING);
 		this.entityData.set(DATA_MODE, mode == MODE_SWINGING ? MODE_HANGING : mode);
+		this.redeployOnLoad = mode == MODE_SWINGING;
 		this.entityData.set(DATA_LENGTH, input.getIntOr("Length", WorldTweaksTuning.ROPE_SEGMENT_LENGTH));
 		input.read("Anchor", BlockPos.CODEC).ifPresent(pos -> this.entityData.set(DATA_ANCHOR, pos));
 		input.read("FarAnchor", BlockPos.CODEC).ifPresent(pos -> this.entityData.set(DATA_FAR_ANCHOR, pos));

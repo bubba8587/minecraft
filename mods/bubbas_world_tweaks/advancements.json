@@ -143,7 +143,7 @@
 		},
 		{
 			"id": "scuttler_deliver",
-			"title": "Underground Railroad",
+			"title": "Roll Out the Barrel",
 			"description": "Watch a Scuttler Golem deliver a barrel between two sculk pads",
 			"icon": "barrel",
 			"parent": "root",

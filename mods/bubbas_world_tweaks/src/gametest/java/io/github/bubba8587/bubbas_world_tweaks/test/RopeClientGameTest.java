@@ -10,7 +10,15 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.LoomMenu;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.TripWireHookBlock;
@@ -113,7 +121,26 @@ public class RopeClientGameTest implements FabricClientGameTest {
 			context.waitTicks(4);
 			context.takeScreenshot("rope-vine-closeup");
 
+			// Shot 4: Wool in the Loom shows 2 Rope in the result slot
+			BlockPos loom = new BlockPos(x + 4, y + 3, z + 1);
+			server.runOnServer(s -> {
+				var level = s.overworld();
+				level.setBlockAndUpdate(loom, Blocks.LOOM.defaultBlockState());
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				player.openMenu(new SimpleMenuProvider(
+						(id, inventory, p) -> new LoomMenu(id, inventory, ContainerLevelAccess.create(level, loom)),
+						Component.translatable("container.loom")));
+				player.containerMenu.getSlot(0).set(new ItemStack(Items.WOOL.pick(DyeColor.WHITE), 4));
+			});
+			context.waitTicks(10);
+			boolean ropeShown = context.computeOnClient(mc -> mc.player.containerMenu.getSlot(3).getItem().is(Ropes.ROPE));
+			if (!ropeShown) {
+				throw new AssertionError("Loom with Wool should show Rope in its result slot");
+			}
 			BubbasWorldTweaksClientGameTest.hud(context, true);
+			context.takeScreenshot("rope-loom-weave");
+			context.runOnClient(mc -> mc.player.closeContainer());
+			context.waitTicks(2);
 		}
 	}
 

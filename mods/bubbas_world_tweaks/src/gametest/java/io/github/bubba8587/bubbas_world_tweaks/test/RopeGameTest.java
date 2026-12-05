@@ -78,14 +78,23 @@ public class RopeGameTest {
 		helper.assertTrue(hookRes == InteractionResult.SUCCESS, "Rope should attach to Tripwire Hook");
 		RopeAnchorEntity anchor = Ropes.findAnchorAt(level, hookAbs);
 		helper.assertTrue(anchor != null && anchor.ropeLength() == WorldTweaksTuning.ROPE_SEGMENT_LENGTH, "expected 8-block rope");
-		helper.assertTrue(level.getBlockState(hookAbs).getValue(TripWireHookBlock.ATTACHED), "Tripwire Hook should be ATTACHED");
+		helper.assertTrue(!level.getBlockState(hookAbs).getValue(TripWireHookBlock.ATTACHED), "Tripwire Hook should show no tripwire string stub");
 		helper.assertTrue(level.getBlockState(hookAbs.below()).is(Ropes.HANGING_ROPE), "hanging rope block should appear below hook");
 		helper.assertTrue(level.getBlockState(hookAbs.below()).is(BlockTags.CLIMBABLE), "hanging rope must be climbable");
 
-		// Right-click hook again with Rope -> extends +8 blocks
-		InteractionResult extRes = Ropes.onUseAnchor(player, level, hookAbs);
-		helper.assertTrue(extRes == InteractionResult.SUCCESS, "second Rope should extend length");
-		helper.assertTrue(anchor.ropeLength() == WorldTweaksTuning.ROPE_SEGMENT_LENGTH * 2, "expected 16-block rope");
+		// The floor stops this rope short of its 8 blocks, so the hook takes no more Rope
+		int before = player.getMainHandItem().getCount();
+		InteractionResult blockedRes = Ropes.onUseAnchor(player, level, hookAbs);
+		helper.assertTrue(blockedRes == InteractionResult.PASS && player.getMainHandItem().getCount() == before
+				&& anchor.ropeLength() == WorldTweaksTuning.ROPE_SEGMENT_LENGTH, "a rope stopped short by a block should not take another Rope");
+
+		// A rope hanging its full length extends +8 blocks
+		RopeAnchorEntity free = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		free.configure(hookAbs.above(40), false, 2, 0, false);
+		free.deployHanging();
+		helper.assertTrue(free.extend() && free.ropeLength() == 2 + WorldTweaksTuning.ROPE_SEGMENT_LENGTH, "a free-hanging rope should extend by 8");
+		free.clearHanging();
+		free.discard();
 
 		// Right-click hook with empty hand -> gathers 2 Rope back and clears hook
 		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -119,13 +128,13 @@ public class RopeGameTest {
 		player.setGameMode(GameType.SURVIVAL);
 		Vec3 aPt = anchor.anchorPoint();
 		// Position player beyond the 3-block rope length with outward downward velocity
-		player.setPos(aPt.x, aPt.y - 5.0, aPt.z);
+		player.setPos(aPt.x, aPt.y - 6.5, aPt.z);
 		player.setDeltaMovement(0.3, -0.6, 0.0);
 		helper.assertTrue(anchor.startSwing(player), "player should start swinging");
 
 		RopeSwingPhysics.tick(player);
 		double dist = player.position().add(0.0, player.getBbHeight() * 0.75, 0.0).distanceTo(aPt);
-		helper.assertTrue(dist <= 3.05, "inelastic pendulum should clamp to rope length 3.0, got " + dist);
+		helper.assertTrue(dist <= 3.05 + WorldTweaksTuning.ROPE_HOLD_SLACK, "inelastic pendulum should clamp to rope length 3.0 plus slack, got " + dist);
 		helper.assertTrue(Math.abs(player.getDeltaMovement().y) < 0.05,
 				"inelastic constraint should remove outward radial velocity without bouncing back, vy=" + player.getDeltaMovement().y);
 		helper.assertTrue(player.getDeltaMovement().x > 0.2, "tangential swing velocity should be preserved");

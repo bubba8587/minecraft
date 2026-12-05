@@ -6,26 +6,130 @@
   },
   "elements": [
     {
-      "from": [7, 4, 7],
-      "to": [9, 16, 9],
+      "from": [
+        7,
+        4,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
       "faces": {
-        "north": { "uv": [6, 0, 10, 12], "texture": "#rope" },
-        "east":  { "uv": [6, 0, 10, 12], "texture": "#rope" },
-        "south": { "uv": [6, 0, 10, 12], "texture": "#rope" },
-        "west":  { "uv": [6, 0, 10, 12], "texture": "#rope" },
-        "up":    { "uv": [6, 6, 10, 10], "texture": "#rope" }
+        "north": {
+          "uv": [
+            7,
+            0,
+            9,
+            12
+          ],
+          "texture": "#rope"
+        },
+        "east": {
+          "uv": [
+            7,
+            0,
+            9,
+            12
+          ],
+          "texture": "#rope"
+        },
+        "south": {
+          "uv": [
+            7,
+            0,
+            9,
+            12
+          ],
+          "texture": "#rope"
+        },
+        "west": {
+          "uv": [
+            7,
+            0,
+            9,
+            12
+          ],
+          "texture": "#rope"
+        },
+        "up": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#rope"
+        }
       }
     },
     {
-      "from": [6, 1, 6],
-      "to": [10, 5, 10],
+      "from": [
+        6,
+        1,
+        6
+      ],
+      "to": [
+        10,
+        5,
+        10
+      ],
       "faces": {
-        "north": { "uv": [5, 10, 11, 16], "texture": "#rope" },
-        "east":  { "uv": [5, 10, 11, 16], "texture": "#rope" },
-        "south": { "uv": [5, 10, 11, 16], "texture": "#rope" },
-        "west":  { "uv": [5, 10, 11, 16], "texture": "#rope" },
-        "up":    { "uv": [5, 5, 11, 11], "texture": "#rope" },
-        "down":  { "uv": [5, 5, 11, 11], "texture": "#rope" }
+        "north": {
+          "uv": [
+            6,
+            11,
+            10,
+            15
+          ],
+          "texture": "#rope"
+        },
+        "east": {
+          "uv": [
+            6,
+            11,
+            10,
+            15
+          ],
+          "texture": "#rope"
+        },
+        "south": {
+          "uv": [
+            6,
+            11,
+            10,
+            15
+          ],
+          "texture": "#rope"
+        },
+        "west": {
+          "uv": [
+            6,
+            11,
+            10,
+            15
+          ],
+          "texture": "#rope"
+        },
+        "up": {
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "texture": "#rope"
+        },
+        "down": {
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "texture": "#rope"
+        }
       }
     }
   ]

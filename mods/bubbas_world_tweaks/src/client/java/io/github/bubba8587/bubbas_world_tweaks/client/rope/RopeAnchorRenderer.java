@@ -31,6 +31,10 @@ import org.joml.Matrix4f;
  */
 public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnchorRenderState> {
 	private static final int STEPS = 28;
+	private static final float PIXEL = 1.0F / 16.0F;
+	private static final float CORD_RADIUS = PIXEL;
+	private static final float CORD_U0 = 7.0F * PIXEL;
+	private static final float CORD_U1 = 9.0F * PIXEL;
 	private static final Identifier ROPE_TEX = BubbasWorldTweaks.id("textures/block/hanging_rope.png");
 	private static final Identifier VINE_STEM_TEX = BubbasWorldTweaks.id("textures/block/hanging_vine_stem.png");
 	private static final Identifier VINE_DRAPE_TEX = BubbasWorldTweaks.id("textures/block/hanging_vine_drape.png");
@@ -110,7 +114,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		if (holder == null) {
 			return null;
 		}
-		return holder.getPosition(partialTicks).add(0.0, holder.getBbHeight() * 0.72, 0.0);
+		return holder.getRopeHoldPosition(partialTicks);
 	}
 
 	@Override
@@ -148,7 +152,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 
 		// 1. 4-sided 3D UV-mapped tubular cord (braided hemp for Rope, twisted woody stalk for Swinging Vine)
 		Identifier tubeTex = state.vine ? VINE_STEM_TEX : ROPE_TEX;
-		float radius = state.vine ? 0.052F : 0.064F;
+		float radius = CORD_RADIUS;
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(tubeTex), (pose, vc) -> {
 			Matrix4f mat = pose.pose();
 			for (int i = 0; i < steps; i++) {
@@ -163,26 +167,24 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 				Vec3 right = tang.cross(up).normalize();
 				Vec3 normalUp = right.cross(tang).normalize();
 
-				float v0 = arcLen[i] * 1.4F;
-				float v1 = arcLen[i + 1] * 1.4F;
+				float v0 = arcLen[i];
+				float v1 = arcLen[i + 1];
 				int light = i < steps / 2 ? state.startLight : state.endLight;
 
 				Vec3[] r0 = ring(p0, right, normalUp, radius);
 				Vec3[] r1 = ring(p1, right, normalUp, radius);
 				Vec3[] norms = {normalUp, right, normalUp.scale(-1.0), right.scale(-1.0)};
-				float[] uStart = {0.375F, 0.375F, 0.375F, 0.375F};
-				float[] uEnd = {0.625F, 0.625F, 0.625F, 0.625F};
 
 				for (int f = 0; f < 4; f++) {
 					int next = (f + 1) & 3;
-					emitQuad(vc, mat, pose, r0[f], r0[next], r1[next], r1[f], uStart[f], v0, uEnd[f], v1, norms[f], light);
+					emitQuad(vc, mat, pose, r0[f], r0[next], r1[next], r1[f], CORD_U0, v0, CORD_U1, v1, norms[f], light);
 				}
 			}
 			// For Rope, add neat wrapped knot collars at both anchor endpoints
 			if (!state.vine) {
-				emitKnotCollar(vc, mat, pose, pts[0], pts[1], 0.105F, 0.16F, state.startLight);
+				emitKnotCollar(vc, mat, pose, pts[0], pts[1], state.startLight);
 				if (state.spanned) {
-					emitKnotCollar(vc, mat, pose, pts[steps], pts[steps - 1], 0.105F, 0.16F, state.endLight);
+					emitKnotCollar(vc, mat, pose, pts[steps], pts[steps - 1], state.endLight);
 				}
 			}
 		});
@@ -196,16 +198,16 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 					Vec3 p1 = pts[i + 1];
 					float tMid = (i + 0.5F) / steps;
 					float envelope = Mth.sin(tMid * Mth.PI);
-					float drop0 = (0.38F + 0.55F * envelope) * (0.85F + 0.25F * Mth.sin(i * 1.7F));
-					float drop1 = (0.38F + 0.55F * envelope) * (0.85F + 0.25F * Mth.sin((i + 1) * 1.7F));
-					float u0 = arcLen[i] * 0.85F;
-					float u1 = arcLen[i + 1] * 0.85F;
+					float drop0 = Math.round((0.38F + 0.55F * envelope) * (0.85F + 0.25F * Mth.sin(i * 1.7F)) * 16.0F) * PIXEL;
+					float drop1 = Math.round((0.38F + 0.55F * envelope) * (0.85F + 0.25F * Mth.sin((i + 1) * 1.7F)) * 16.0F) * PIXEL;
+					float u0 = arcLen[i];
+					float u1 = arcLen[i + 1];
 					int light = i < steps / 2 ? state.startLight : state.endLight;
 
 					// Main hanging leaf curtain straight beneath the vine curve
 					Vec3 b0 = p0.add(0.0, -drop0, 0.0);
 					Vec3 b1 = p1.add(0.0, -drop1, 0.0);
-					emitQuad(vc, mat, pose, p0, p1, b1, b0, u0, 0.0F, u1, 1.0F, sideAxis, light);
+					emitDrape(vc, mat, pose, p0, p1, b1, b0, u0, u1, drop1, drop0, sideAxis, light);
 
 					// Alternating angled side-curtain fronds every 2 steps for lush 3D jungle silhouette
 					if (i % 2 == 0) {
@@ -213,7 +215,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 						Vec3 flare = sideAxis.scale(0.32 * sign);
 						Vec3 s0 = p0.add(flare.x, -drop0 * 0.82, flare.z);
 						Vec3 s1 = p1.add(flare.x, -drop1 * 0.82, flare.z);
-						emitQuad(vc, mat, pose, p0, p1, s1, s0, u0 + 0.3F, 0.0F, u1 + 0.3F, 0.9F, new Vec3(0.0, 1.0, 0.0), light);
+						emitDrape(vc, mat, pose, p0, p1, s1, s0, u0 + 0.3125F, u1 + 0.3125F, (float) p1.distanceTo(s1), (float) p0.distanceTo(s0), new Vec3(0.0, 1.0, 0.0), light);
 					}
 				}
 			});
@@ -232,7 +234,9 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 	}
 
 	private static void emitKnotCollar(VertexConsumer vc, Matrix4f mat, PoseStack.Pose pose,
-			Vec3 anchor, Vec3 toward, float radius, float len, int light) {
+			Vec3 anchor, Vec3 toward, int light) {
+		float radius = 1.5F * PIXEL;
+		float len = 3.0F * PIXEL;
 		Vec3 tang = toward.subtract(anchor);
 		if (tang.lengthSqr() < 1e-6) {
 			return;
@@ -247,8 +251,24 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		Vec3[] norms = {normalUp, right, normalUp.scale(-1.0), right.scale(-1.0)};
 		for (int f = 0; f < 4; f++) {
 			int next = (f + 1) & 3;
-			emitQuad(vc, mat, pose, r0[f], r0[next], r1[next], r1[f], 0.3125F, 0.0F, 0.6875F, 0.375F, norms[f], light);
+			emitQuad(vc, mat, pose, r0[f], r0[next], r1[next], r1[f], 6.0F * PIXEL, 0.0F, 9.0F * PIXEL, 3.0F * PIXEL, norms[f], light);
 		}
+	}
+
+	/** A curtain quad hung from a..b, each lower corner's V set by its own drop so pixels stay square. */
+	private static void emitDrape(VertexConsumer vc, Matrix4f mat, PoseStack.Pose pose,
+			Vec3 a, Vec3 b, Vec3 c, Vec3 d, float u0, float u1, float dropB, float dropA, Vec3 n, int light) {
+		float nx = (float) n.x;
+		float ny = (float) n.y;
+		float nz = (float) n.z;
+		vc.addVertex(mat, (float) a.x, (float) a.y, (float) a.z).setColor(255, 255, 255, 255).setUv(u0, 0.0F)
+				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+		vc.addVertex(mat, (float) b.x, (float) b.y, (float) b.z).setColor(255, 255, 255, 255).setUv(u1, 0.0F)
+				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+		vc.addVertex(mat, (float) c.x, (float) c.y, (float) c.z).setColor(255, 255, 255, 255).setUv(u1, dropB)
+				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+		vc.addVertex(mat, (float) d.x, (float) d.y, (float) d.z).setColor(255, 255, 255, 255).setUv(u0, dropA)
+				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
 	}
 
 	private static void emitQuad(VertexConsumer vc, Matrix4f mat, PoseStack.Pose pose,

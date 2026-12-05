@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Generates 16x and 32x textures for The Glimmer (4 illumination stages + spawn egg) by hue-shifting vanilla Allay."""
+"""Textures for The Glimmer (4 illumination stages + spawn egg): the Allay hue-shifted to yellow, from vanilla's
+sprites at 16x and Faithful 32x's own sprites (tools/faithful32.py) at 32x."""
 
 import colorsys
 import io
+import sys
 import zipfile
 from pathlib import Path
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import faithful32  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RES16 = ROOT / "mods/bubbas_world_tweaks/src/main/resources/assets/bubbas_world_tweaks/textures"
@@ -20,13 +25,20 @@ STAGES = [
 ]
 
 
-def load_vanilla_allay() -> Image.Image:
+def load_vanilla(suffix: str) -> Image.Image:
     for jar in (ROOT / ".gradle/loom-cache").rglob("minecraft-clientOnly-*.jar"):
         with zipfile.ZipFile(jar) as zf:
             for name in zf.namelist():
-                if name.endswith("textures/entity/allay/allay.png"):
+                if name.endswith(suffix):
                     return Image.open(io.BytesIO(zf.read(name))).convert("RGBA")
-    raise FileNotFoundError("Could not find vanilla allay.png in loom cache")
+    raise FileNotFoundError(f"Could not find vanilla {suffix} in loom cache")
+
+
+def load_faithful(rel: str) -> Image.Image:
+    img = faithful32.open_image(rel)
+    if img is None:
+        raise FileNotFoundError(f"Faithful 32x has no {rel}")
+    return img.convert("RGBA")
 
 
 def recolor_allay(base: Image.Image, target_h: float, sat_scale: float, val_scale: float) -> Image.Image:
@@ -51,42 +63,20 @@ def recolor_allay(base: Image.Image, target_h: float, sat_scale: float, val_scal
     return out
 
 
-def make_spawn_egg(size: int) -> Image.Image:
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    px = img.load()
-    cx = (size - 1) / 2.0
-    cy = size * 0.54
-    for y in range(size):
-        for x in range(size):
-            dy = (y - cy) / (size * 0.38)
-            rx = (size * 0.30) * (1.0 - 0.18 * max(-1.0, -dy))
-            dx = (x - cx) / max(1.0, rx)
-            d = dx * dx + dy * dy
-            if d <= 1.0:
-                if d > 0.80:
-                    c = (158, 120, 22, 255)
-                elif ((x + y * 2) // (size // 8)) % 4 == 0:
-                    c = (255, 252, 210, 255)
-                else:
-                    c = (248, 208, 48, 255)
-                px[x, y] = c
-    return img
-
-
 def save(path: Path, img: Image.Image) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path)
 
 
 def main() -> None:
-    base = load_vanilla_allay()
+    skin16 = load_vanilla("textures/entity/allay/allay.png")
+    skin32 = load_faithful("entity/allay/allay.png")
     for idx, (th, ss, vs) in enumerate(STAGES):
-        img16 = recolor_allay(base, th, ss, vs)
-        img32 = img16.resize((img16.width * 2, img16.height * 2), Image.Resampling.NEAREST)
-        save(RES16 / f"entity/glimmer/glimmer_stage{idx}.png", img16)
-        save(RES32 / f"entity/glimmer/glimmer_stage{idx}.png", img32)
-    save(RES16 / "item/glimmer_spawn_egg.png", make_spawn_egg(16))
-    save(RES32 / "item/glimmer_spawn_egg.png", make_spawn_egg(32))
+        save(RES16 / f"entity/glimmer/glimmer_stage{idx}.png", recolor_allay(skin16, th, ss, vs))
+        save(RES32 / f"entity/glimmer/glimmer_stage{idx}.png", recolor_allay(skin32, th, ss, vs))
+    th, ss, vs = STAGES[3]
+    save(RES16 / "item/glimmer_spawn_egg.png", recolor_allay(load_vanilla("textures/item/allay_spawn_egg.png"), th, ss, vs))
+    save(RES32 / "item/glimmer_spawn_egg.png", recolor_allay(load_faithful("item/allay_spawn_egg.png"), th, ss, vs))
     print("Generated 16x and 32x Glimmer stage textures & spawn egg.")
 
 

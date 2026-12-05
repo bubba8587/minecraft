@@ -137,6 +137,9 @@ public final class Ropes {
 				}
 				return InteractionResult.PASS;
 			}
+			if (!level.getBlockState(pos.below()).isAir()) {
+				return InteractionResult.PASS;
+			}
 			RopeAnchorEntity created = ROPE_ANCHOR.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
 			if (created != null) {
 				created.configure(pos, vine, WorldTweaksTuning.ROPE_SEGMENT_LENGTH, 0, false);
