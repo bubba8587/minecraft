@@ -54,7 +54,37 @@ public final class RopeSwingPhysics {
 		return !player.onGround() && !player.onClimbable() && !player.isInWater() && !player.getAbilities().flying;
 	}
 
-	/** Called at the end of Player.tick on both client and server. */
+	/** Keeps a carried rope's end within its reach: along the ground on foot, any way in the air. False when the rope cannot reach where the player stands. */
+	private static boolean holdBack(Player player, Vec3 anchor, double limit, boolean inAir) {
+		double handOffset = player.getBbHeight() * 0.75;
+		Vec3 toPlayer = player.position().add(0.0, handOffset, 0.0).subtract(anchor);
+		Vec3 vel = player.getDeltaMovement();
+		if (inAir) {
+			Vec3 rHat = toPlayer.normalize();
+			Vec3 held = anchor.add(rHat.scale(limit));
+			pull(player, new Vec3(held.x, held.y - handOffset, held.z));
+			double outward = vel.dot(rHat);
+			if (outward > 0.0) {
+				player.setDeltaMovement(vel.subtract(rHat.scale(outward)));
+			}
+			return player.position().add(0.0, handOffset, 0.0).distanceTo(anchor) <= limit + WorldTweaksTuning.ROPE_LET_GO_DISTANCE;
+		}
+		if (Math.abs(toPlayer.y) > limit) {
+			return false;
+		}
+		double flat = Math.sqrt(toPlayer.x * toPlayer.x + toPlayer.z * toPlayer.z);
+		double reach = Math.sqrt(limit * limit - toPlayer.y * toPlayer.y);
+		if (flat > reach && flat > 1.0e-4) {
+			double scale = reach / flat;
+			pull(player, new Vec3(anchor.x + toPlayer.x * scale, player.getY(), anchor.z + toPlayer.z * scale));
+			double outward = (vel.x * toPlayer.x + vel.z * toPlayer.z) / flat;
+			if (outward > 0.0) {
+				player.setDeltaMovement(vel.x - toPlayer.x / flat * outward, vel.y, vel.z - toPlayer.z / flat * outward);
+			}
+		}
+		return true;
+	}
+
 	/** Holds a player to within {@code length} of a point that may itself be moving: a rigid pendulum with no bounce, free to swing. */
 	public static void hangFrom(Player player, Vec3 anchor, double length) {
 		double handOffset = player.getBbHeight() * 0.75;
@@ -94,6 +124,8 @@ public final class RopeSwingPhysics {
 		return allowed.distanceToSqr(wanted) < 1.0e-6;
 	}
 
+	/** Called at the end of Player.tick on both client and server. */
+	/** Called at the end of Player.tick on both client and server. */
 	public static void tick(Player player) {
 		tick(player, false);
 	}
@@ -152,23 +184,22 @@ public final class RopeSwingPhysics {
 		Vec3 toPlayer = handPos.subtract(anchor);
 		double dist = toPlayer.length();
 		double full = rope.heldLength();
-		if (rope.grip() < 0.0 || !hanging) {
-			boolean grabbedInAir = rope.grip() < 0.0 && hanging;
-			rope.setCarried(dist > full + (grabbedInAir ? WorldTweaksTuning.ROPE_GRAB_REACH : 0.0));
+		boolean grabbed = rope.grip() < 0.0;
+		double limit = grabbed ? Math.max(full, dist) : Math.max(full, Math.min(rope.carryLimit(), dist));
+		rope.setCarryLimit(limit);
+		boolean outOfReach = limit > full + WorldTweaksTuning.ROPE_GRAB_REACH;
+		if (grabbed || !hanging) {
 			rope.setGrip(Mth.clamp(dist, WorldTweaksTuning.ROPE_MIN_GRIP, full));
-			if (grabbedInAir && !rope.carried()) {
+			if (grabbed && hanging && !outOfReach) {
 				// Grabbed short of its end, the rope takes some of the speed
 				player.setDeltaMovement(player.getDeltaMovement().scale(1.0 - WorldTweaksTuning.ROPE_GRAB_DAMPING * (1.0 - rope.grip() / full)));
 			}
 		}
-		if (rope.carried()) {
-			// Carried past its length the rope holds nothing back, as a lead; it slips from the hand a way further on
-			if (!player.level().isClientSide() && dist > full + WorldTweaksTuning.ROPE_LET_GO_DISTANCE) {
+		if (!hanging || outOfReach) {
+			// Carried, the rope only holds its end back at its length; it takes no weight
+			if (dist > limit && !holdBack(player, anchor, limit, flying || hanging) && !player.level().isClientSide()) {
 				rope.stopSwing();
 			}
-			return;
-		}
-		if (!hanging) {
 			return;
 		}
 		if (wantJump != wantShift) {

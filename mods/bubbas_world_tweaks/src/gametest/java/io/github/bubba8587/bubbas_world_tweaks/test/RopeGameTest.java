@@ -324,13 +324,19 @@ public class RopeGameTest {
 		player.setPos(inside);
 		RopeSwingPhysics.tick(player);
 		helper.assertTrue(player.position().distanceTo(inside) < 1.0e-4 && rope.mode() == RopeAnchorEntity.MODE_SWINGING, "flying inside the rope's length, it should neither move nor drop the player");
-		Vec3 atLimit = new Vec3(pt.x + 3.6, pt.y - hand, pt.z);
-		player.setPos(atLimit);
+		player.setPos(pt.x + 6.0, pt.y - hand, pt.z);
 		RopeSwingPhysics.tick(player);
-		helper.assertTrue(player.position().distanceTo(atLimit) < 1.0e-4 && rope.mode() == RopeAnchorEntity.MODE_SWINGING, "flying just past its length, the rope should not pull the player back");
-		player.setPos(pt.x + 13.0, pt.y - hand, pt.z);
-		RopeSwingPhysics.tick(player);
-		helper.assertTrue(rope.mode() != RopeAnchorEntity.MODE_SWINGING, "flying well past its length, the rope should slip from the hand");
+		double out = player.position().add(0.0, hand, 0.0).distanceTo(pt);
+		helper.assertTrue(Math.abs(out - rope.heldLength()) < 0.01 && rope.mode() == RopeAnchorEntity.MODE_SWINGING, "flying past its length, the rope should hold its end back at exactly its length and stay in the hand, got " + out);
+		BlockPos farLeaf = leaf.offset(3, -1, 3);
+		level.setBlock(farLeaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+		player.setPos(farLeaf.getX() + 3.5, farLeaf.getY() - 2.0, farLeaf.getZ() + 3.5);
+		for (int i = 0; i < 5; i++) {
+			RopeSwingPhysics.tick(player);
+		}
+		helper.assertTrue(rope.mode() == RopeAnchorEntity.MODE_SWINGING, "held back on the far side of a second anchor, the rope should stay in the hand");
+		helper.assertTrue(rope.attachFarEnd(farLeaf), "a second anchor a diagonal 4.4 blocks off should take a 3-block rope's end from a flying player");
+		level.setBlock(farLeaf, Blocks.AIR.defaultBlockState(), 3);
 		rope.clearHanging();
 		rope.discard();
 		level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);

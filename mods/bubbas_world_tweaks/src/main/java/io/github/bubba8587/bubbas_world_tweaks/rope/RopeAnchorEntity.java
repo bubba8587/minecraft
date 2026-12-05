@@ -67,7 +67,7 @@ public class RopeAnchorEntity extends Entity {
 	private int settleTicks;
 	private int tautTick = -1000;
 	private double grip = -1.0;
-	private boolean carried;
+	private double carryLimit = -1.0;
 	private int releasedTick = -1000;
 	private static final Vec3 DOWN = new Vec3(0.0, -1.0, 0.0);
 	private @Nullable Vec3 tailEnd;
@@ -275,6 +275,7 @@ public class RopeAnchorEntity extends Entity {
 		this.breakRolled = false;
 		this.tautTick = -1000;
 		this.grip = -1.0;
+		this.carryLimit = -1.0;
 		this.holderSpeed = 0.0;
 		RopeSwingPhysics.registerSwing(player, this);
 		this.level().playSound(null, player.blockPosition(), this.isVine() ? SoundEvents.VINE_STEP : SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 0.8F, 1.1F);
@@ -315,13 +316,13 @@ public class RopeAnchorEntity extends Entity {
 		return this.tickCount - this.releasedTick <= WorldTweaksTuning.ROPE_LOCAL_RELEASE_TICKS;
 	}
 
-	/** The holder has the rope out past its length: it is only being carried, and holds nothing back. */
-	public boolean carried() {
-		return this.carried;
+	/** How far from the anchor the holder's hands may go: the rope's length, or where they stood if they took it from further off (blocks; negative before the first tick). */
+	public double carryLimit() {
+		return this.carryLimit;
 	}
 
-	public void setCarried(boolean carried) {
-		this.carried = carried;
+	public void setCarryLimit(double carryLimit) {
+		this.carryLimit = carryLimit;
 	}
 
 	/** The holder's sideways speed last tick (blocks a tick). */
@@ -393,6 +394,7 @@ public class RopeAnchorEntity extends Entity {
 		super.onSyncedDataUpdated(accessor);
 		if (DATA_MODE.equals(accessor)) {
 			this.grip = -1.0;
+			this.carryLimit = -1.0;
 			this.releasedTick = -1000;
 			this.refreshDimensions();
 		}
