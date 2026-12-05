@@ -587,7 +587,7 @@ public class ScuttlerGolem extends AbstractGolem {
 			return false;
 		}
 		this.getNavigation().stop();
-		if (!this.setDown(level, spot)) {
+		if (!this.setDown(level, spot, false)) {
 			return false;
 		}
 		this.returning = false;
@@ -665,7 +665,7 @@ public class ScuttlerGolem extends AbstractGolem {
 			this.act(level, Then.GO_STATION);
 			return;
 		}
-		if (!this.setDown(level, ScuttlerStations.barrelSpot(this.dropoff))) {
+		if (!this.setDown(level, ScuttlerStations.barrelSpot(this.dropoff), true)) {
 			this.waitFor(Then.DELIVER, "the barrel can't be placed");
 			return;
 		}
@@ -684,7 +684,7 @@ public class ScuttlerGolem extends AbstractGolem {
 			this.act(level, Then.GO_STATION);
 			return;
 		}
-		if (!this.setDown(level, this.pickup)) {
+		if (!this.setDown(level, this.pickup, false)) {
 			this.waitFor(Then.PUT_BACK, "the barrel can't be placed");
 			return;
 		}
@@ -692,13 +692,13 @@ public class ScuttlerGolem extends AbstractGolem {
 		this.go(State.IDLE, "put it back");
 	}
 
-	private boolean setDown(ServerLevel level, BlockPos spot) {
+	private boolean setDown(ServerLevel level, BlockPos spot, boolean delivered) {
 		level.setBlock(spot, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), Block.UPDATE_ALL);
 		if (!(level.getBlockEntity(spot) instanceof BarrelBlockEntity barrel)) {
 			return false;
 		}
 		barrel.applyComponentsFromItemStack(this.carried);
-		barrel.setChanged();
+		ScuttlerStations.markDelivered(level, spot, barrel, delivered);
 		level.gameEvent(this, GameEvent.BLOCK_PLACE, spot);
 		this.playSound(SoundEvents.BARREL_OPEN, 1.0F, 0.8F);
 		this.setCarried(ItemStack.EMPTY);

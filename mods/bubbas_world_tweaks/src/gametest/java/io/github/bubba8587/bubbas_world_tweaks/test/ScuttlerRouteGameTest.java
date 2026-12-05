@@ -227,4 +227,24 @@ public class ScuttlerRouteGameTest {
 				})
 				.thenSucceed();
 	}
+
+	@GameTest(maxTicks = 20)
+	public void aDeliveredBarrelIsNotReadyAgainUntilItChanges(GameTestHelper helper) {
+		net.minecraft.core.BlockPos pos = helper.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1));
+		net.minecraft.server.level.ServerLevel level = helper.getLevel();
+		level.setBlock(pos, net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState(), 3);
+		net.minecraft.world.level.block.entity.BarrelBlockEntity barrel = (net.minecraft.world.level.block.entity.BarrelBlockEntity) level.getBlockEntity(pos);
+		for (int slot = 0; slot < barrel.getContainerSize(); slot++) {
+			barrel.setItem(slot, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 64));
+		}
+		helper.assertTrue(io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "a full barrel should be ready");
+		io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.markDelivered(level, pos, barrel, true);
+		helper.assertTrue(!io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "a barrel just delivered should not be ready to go again");
+		barrel.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT, 64));
+		helper.assertTrue(io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "once its contents change it should be ready again");
+		io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.markDelivered(level, pos, barrel, true);
+		io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.markDelivered(level, pos, barrel, false);
+		helper.assertTrue(io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "a barrel put back should be ready");
+		helper.succeed();
+	}
 }

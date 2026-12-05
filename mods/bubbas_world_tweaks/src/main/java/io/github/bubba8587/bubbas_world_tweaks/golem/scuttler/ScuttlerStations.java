@@ -1,6 +1,11 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.golem.scuttler;
 
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -35,6 +40,7 @@ import org.jspecify.annotations.Nullable;
  * and the click-click-click route setup.
  */
 public final class ScuttlerStations {
+	private static final String DELIVERED_KEY = "bubbas_world_tweaks:scuttler_delivered";
 	private static final Map<UUID, Link> LINKS = new HashMap<>();
 
 	private ScuttlerStations() {
@@ -56,12 +62,42 @@ public final class ScuttlerStations {
 		return level.getBlockState(sculk).is(Blocks.SCULK) && level.getBlockState(sculk.above()).isAir();
 	}
 
-	/** The pickup's barrel is ready to go: full (comparator 15) or powered. */
+	/** The pickup's barrel is ready to go: full (comparator 15) or powered, and changed since a Scuttler delivered it. */
 	public static boolean isReady(Level level, BlockPos barrel) {
 		if (!(level.getBlockEntity(barrel) instanceof BarrelBlockEntity be)) {
 			return false;
 		}
-		return level.hasNeighborSignal(barrel) || AbstractContainerMenu.getRedstoneSignalFromContainer(be) >= 15;
+		if (!level.hasNeighborSignal(barrel) && AbstractContainerMenu.getRedstoneSignalFromContainer(be) < 15) {
+			return false;
+		}
+		CompoundTag tag = be.components().getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+		return !tag.contains(DELIVERED_KEY) || tag.getIntOr(DELIVERED_KEY, 0) != signature(level, barrel, be);
+	}
+
+	/** Marks a barrel as delivered as it stands now, or clears the mark. */
+	public static void markDelivered(Level level, BlockPos pos, BarrelBlockEntity barrel, boolean delivered) {
+		CompoundTag tag = barrel.components().getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+		if (delivered) {
+			tag.putInt(DELIVERED_KEY, signature(level, pos, barrel));
+		} else {
+			tag.remove(DELIVERED_KEY);
+		}
+		DataComponentMap.Builder components = DataComponentMap.builder().addAll(barrel.components().filter(type -> type != DataComponents.CUSTOM_DATA));
+		if (!tag.isEmpty()) {
+			components.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+		}
+		barrel.setComponents(components.build());
+		barrel.setChanged();
+	}
+
+	/** A barrel's contents and whether it is powered, as one number. */
+	private static int signature(Level level, BlockPos pos, BarrelBlockEntity barrel) {
+		int hash = level.hasNeighborSignal(pos) ? 1 : 0;
+		for (int slot = 0; slot < barrel.getContainerSize(); slot++) {
+			ItemStack stack = barrel.getItem(slot);
+			hash = 31 * hash + (stack.isEmpty() ? 0 : ItemStack.hashItemAndComponents(stack) * 31 + stack.getCount());
+		}
+		return hash;
 	}
 
 	/** Where a barrel sits at a drop-off. */

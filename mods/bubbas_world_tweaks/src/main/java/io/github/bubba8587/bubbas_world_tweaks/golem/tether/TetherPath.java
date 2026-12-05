@@ -212,7 +212,7 @@ public final class TetherPath {
 					double t = d / len;
 					Vec3 pt = end.lerp(start, t);
 					Vec3 towardHome = start.subtract(end).normalize().scale(0.06);
-					level.sendParticles(particle, pt.x, pt.y, pt.z, 2, 0.04, 0.04, 0.04, 0.01);
+					level.sendParticles(particle, pt.x, pt.y, pt.z, 1, 0.0, 0.0, 0.0, 0.0);
 					level.sendParticles(particle, pt.x + towardHome.x, pt.y + towardHome.y, pt.z + towardHome.z, 1, 0.0, 0.0, 0.0, 0.0);
 				}
 			}

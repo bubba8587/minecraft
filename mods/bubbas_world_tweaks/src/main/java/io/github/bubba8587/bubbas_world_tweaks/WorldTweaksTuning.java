@@ -189,9 +189,9 @@ public final class WorldTweaksTuning {
 	public static final double TETHER_MAX_SEGMENT = 8.0;
 	public static final int TETHER_MAX_NODES = 512;
 	/** Ticks between guideline particle emissions, view distance, and dot spacing along segments. */
-	public static final int TETHER_PARTICLE_INTERVAL = 4;
+	public static final int TETHER_PARTICLE_INTERVAL = 10;
 	public static final double TETHER_PARTICLE_RANGE = 48.0;
-	public static final double TETHER_PARTICLE_SPACING = 1.4;
+	public static final double TETHER_PARTICLE_SPACING = 2.0;
 	/** Search radius when sneak-right-clicking to add a Lodestone station. */
 	public static final int TETHER_REBIND_RADIUS = 4;
 	/** Pause before reeling/shuttling when leashed, and transit glide speed. */
