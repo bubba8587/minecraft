@@ -15,18 +15,20 @@ None of these spawn naturally; build them like iron or copper golems.
 - **Amethyst Golem:** carved pumpkin on an amethyst block. Records note block tunes and sings them back from its jukebox, staying in sync with other golems singing the same song.
 - **Stoker Golem:** carved pumpkin on chiseled polished blackstone. Feeds furnaces, smokers, and blast furnaces from nearby chests and empties finished outputs.
 - **Scuttler Golem:** carved pumpkin and two sculk blocks laid flat in a line. Hauls an entire barrel (contents included) underground between 2x2 sculk pickup and drop-off pads at any distance.
-- **Tether Golem:** carved pumpkin on a Lodestone (the Lodestone stays as its base station). Right-click to have it follow you and lay a tidy End Rod return trail, sneak + right-click near other Lodestones to link up to 4 stations, and attach a Lead to reel back or shuttle leashed players, mobs, or boats between stations.
+- **Tether Golem:** carved pumpkin on a Lodestone (the Lodestone stays as its base station). Right-click to have it follow you and lay a tidy End Rod return trail, sneak + right-click near other Lodestones to link up to 4 stations, and attach a Lead to reel back or shuttle leashed players, mobs, or boats between stations. Carried players hang under it and swing freely, and it waits up to 3 seconds for you to land. Lead it along a new way and link again to replace a saved route.
 
 ## Ropes and Swinging Vines
 
 - Weave **Rope** (1 Wool → 2) and **Swinging Vines** (1 Vine → 1) in a Loom (no extra slot).
-- Hang climbable lines from Tripwire Hooks (or leaves for vines), extend +8 blocks at a time up to 64, tie sagging catenary spans between anchors, and swing across gaps on an inelastic pendulum. Tripwire Hooks emit redstone when climbed or swung on.
+- Hang lines from Tripwire Hooks (or leaves for vines), extend +8 blocks at a time up to 64, and tie sagging spans between two anchors. A hook gives a redstone signal for as long as a rope hangs on it.
+- Right-click a line to grab on: Space climbs, Sneak slides down, and Sneak + Space leaps off with your speed. The rope never stretches, and well-timed pushes build a swing like a swing set.
 - Natural Swinging Vines spawn between canopy leaves in Jungles, Swamps, Mangrove Swamps, and Lush Caves—some sturdy, some fragile enough to snap mid-swing.
 
 ## The Glimmer
 
 - Sneak + use Glowstone Dust on a vanilla Allay to create a golden **Glimmer**.
-- Drifts into open overhead space when you slow down in dark rooms and ramps up through 3 light stages (5 → 10 → 15). Right-click to park; spooks near Wardens, Phantoms, Endermen, Creepers, or rain/water.
+- When you stand still somewhere dark it flies to an open spot, looks it over, settles and ramps up through 3 light stages (5 → 10 → 15). Right-click to make it stay or follow.
+- Several Glimmers each pick their own spot, at least 4 blocks apart. Glimmers never despawn.
 
 ## Stone generators
 
@@ -55,3 +57,7 @@ None of these spawn naturally; build them like iron or copper golems.
 - **Extra Recipes**: the Glider can ride geysers across the Nether, and the netherrack generator pairs with Quartz Shards for renewable quartz. Optional.
 
 Source and issues: [GitHub](https://github.com/bubba8587/minecraft). License: MIT.
+
+## Advancements
+
+- Its own advancement tab covers the geysers, stone generators, Deep-Sea Fortresses, Parasitic, lava fishing, every golem, the Glimmer, and ropes and vines, with a few hidden ones.

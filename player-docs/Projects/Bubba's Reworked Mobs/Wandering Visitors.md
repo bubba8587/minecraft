@@ -28,6 +28,10 @@ Whenever a wandering trader would arrive near a player or at a [[Trader Posts|Tr
 - **Wandering Apothecary** *(plum and brass robes):* trades brewing supplies—glass bottles, nether wart, blaze powder, fermented spider eyes, brewing ingredients, and curated utility potions.
 - **Wandering Drover** *(ochre and cream cloak):* trades livestock and ranching supplies—leads, saddles, hay bales, buckets, shears, animal feed, and name tags.
 
+## Advancements
+
+- **Fellow Travellers:** trade with a Wandering Explorer, a Wandering Apothecary and a Wandering Drover.
+
 ## See also
 
 - [[Trader Posts]]

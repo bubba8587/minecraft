@@ -73,24 +73,24 @@ side: client and server
 - [[Amethyst Golem]]: records note block tunes and sings them back in amethyst from its jukebox; dances to discs and chimes to vibrations.
 - [[Scuttler Golem]]: a sculk ant that carries a whole barrel underground from a pickup to a drop-off.
 - [[Stoker Golem]]: a walking furnace that keeps nearby furnaces, smokers and blast furnaces cooking from nearby chests.
-- [[Tether Golem]]: a hovering Lodestone construct that follows you with a tidy End Rod return trail and shuttles leashed players, mobs or boats between up to 4 Lodestones.
+- [[Tether Golem]]: a hovering Lodestone construct that follows you with a tidy End Rod return trail and shuttles leashed players, mobs or boats between up to 4 Lodestones; you hang under it and swing freely.
 
 ## Ropes and Swinging Vines
 
 *Main article: [[Ropes and Swinging Vines]]*
 
-- Weave **Rope** (1 Wool → 2) and **Swinging Vines** (1 Vine → 1) in a Loom, hang them from Tripwire Hooks or leaves up to 64 blocks, tie sagging catenary spans, and swing across gaps on an inelastic pendulum.
+- Weave **Rope** (1 Wool → 2) and **Swinging Vines** (1 Vine → 1) in a Loom, hang them from Tripwire Hooks or leaves up to 64 blocks, tie sagging spans between two anchors, and grab on to climb and swing across gaps on a rope that never stretches.
 - Natural Swinging Vines generate between canopy leaves in Jungles, Swamps, Mangrove Swamps, and Lush Caves, with a chance of fragile vines snapping mid-swing.
 
 ## The Glimmer
 
 *Main article: [[The Glimmer]]*
 
-- Sneak + use Glowstone Dust on an Allay to create a golden **Glimmer** that drifts into open overhead space in dark rooms and ramps up to full light level 15 while you work.
+- Sneak + use Glowstone Dust on an Allay to create a golden **Glimmer** that flies to an open spot when you stop somewhere dark, settles there and ramps up to full light level 15 while you work. Several Glimmers each take their own spot.
 
 ## Advancements
 
-World Tweaks has its own advancement tab: ride a geyser, make stone from a lava generator, find a Deep-Sea Fortress and feel its conduit, let Parasitic gear feed, watch the golems work, and catch every lava fish. With [[Bubba's Extra Recipes]], one more for riding a geyser with a Glider on.
+World Tweaks has its own advancement tab: ride a geyser, make stone from a lava generator, find a Deep-Sea Fortress and feel its conduit, let Parasitic gear feed, watch the golems work, build and ride a Tether Golem, make a Glimmer and let it light the dark, swing on ropes and wild vines, and catch every lava fish. A few stay hidden until earned. With [[Bubba's Extra Recipes]], one more for riding a geyser with a Glider on.
 
 ## Installation
 

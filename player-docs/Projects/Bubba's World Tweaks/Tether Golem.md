@@ -45,6 +45,18 @@ A **Tether Golem** is a small hovering Lodestone cube that follows you through c
 - Breaking a remembered Lodestone removes it from the golem's route.
 - Each Lodestone must have a clear block above it (no solid block on top) to be added or pathed to; if a remembered Lodestone is covered, the golem keeps it in memory, tints that trail **red-orange**, and waits until the top is clear again.
 
+## Sounds
+
+- It hums softly now and then, and clicks each time it turns onto a new leg of its glide.
+- Linking a Lodestone, sending a sonar pulse, winding up, setting off and arriving each have their own tone; its Lead creaks while it carries something.
+- A low tone means it has given a trip up.
+
+## Advancements
+
+- **Lifeline:** build a Tether Golem.
+- **Connecting Flight:** teach one the way to a second Lodestone.
+- **Cable Car:** let one carry you to its Lodestone on a Lead.
+
 ## See also
 
 - [[Amethyst Golem]]

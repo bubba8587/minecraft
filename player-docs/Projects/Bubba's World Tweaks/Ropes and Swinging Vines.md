@@ -50,6 +50,12 @@
 - **Swinging Vines** generate naturally between canopy leaf blocks in **Jungles**, **Swamps**, **Mangrove Swamps**, and **Lush Caves**.
 - Some natural vines are sturdy and never break; others are fragile (`25%`, `50%`, or `100%` chance to snap after swinging for about a second, dropping nothing), so watch your landing.
 
+## Advancements
+
+- **Swing Time:** swing on a Rope or Swinging Vine.
+- **Learning the Ropes:** string one between two anchors.
+- **Welcome to the Jungle:** swing on a Swinging Vine growing wild.
+
 ## See also
 
 - [[The Glimmer]]

@@ -50,6 +50,7 @@ Limits:
 
 - While Phasing, the player is blinded as by the Blindness effect, with a dark soul-teal fog and no sky.
 - Nothing lifts this blindness: not Night Vision, not milk.
+- With Iris, shader packs that draw vanilla Blindness draw this blindness too.
 - Inside a block the view is covered completely, so Phasing cannot be used to see through the ground.
 
 ### Cost

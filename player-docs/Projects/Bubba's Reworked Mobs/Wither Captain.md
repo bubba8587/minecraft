@@ -71,6 +71,7 @@ Limits:
 > | **Obtained** | Wither Captain drop (1 in 4) |
 
 - The **Captain's Helm** is a polished blackstone helmet with two curved horns.
+- Wearing one earns the advancement **Look at Me, I'm the Captain Now**.
 - It protects like a netherite helmet, including its knockback resistance.
 - It survives lava as an item and is repaired with netherite ingots.
 - Every Captain's Helm comes enchanted with **[[Soulguard]]**, shown in its tooltip, so it has the enchanted shimmer.
