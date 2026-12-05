@@ -35,6 +35,7 @@ public class BubbasWorldTweaks implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.register();
+		io.github.bubba8587.bubbas_world_tweaks.advancement.OwnTrident.initialize();
 		ModParticles.initialize();
 		LavaGeysers.initialize();
 		SoulfireLava.initialize();

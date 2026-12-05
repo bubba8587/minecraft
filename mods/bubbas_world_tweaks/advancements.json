@@ -14,6 +14,15 @@
 			}
 		},
 		{
+			"id": "own_trident",
+			"title": "What Goes Up",
+			"description": "Get impaled by your own Trident",
+			"icon": "trident",
+			"parent": "minecraft:adventure/throw_trident",
+			"hidden": true,
+			"event": "own_trident"
+		},
+		{
 			"id": "hot_air",
 			"title": "Hot Air",
 			"description": "Get lifted by an erupting lava geyser",

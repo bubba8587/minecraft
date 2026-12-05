@@ -54,6 +54,27 @@ public class AdvancementGameTest {
 		helper.succeed();
 	}
 
+	/** Your own thrown trident hitting you awards What Goes Up; another player's does not. */
+	@GameTest(maxTicks = 120)
+	public void yourOwnTridentHittingYouAwardsItsAdvancement(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer other = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		AdvancementHolder own = helper.getLevel().getServer().getAdvancements().get(BubbasWorldTweaks.id("own_trident"));
+		helper.assertTrue(own != null, "own_trident missing");
+		net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TRIDENT);
+		helper.runAfterDelay(70, () -> {
+			var theirs = new net.minecraft.world.entity.projectile.arrow.ThrownTrident(helper.getLevel(), other, stack);
+			player.hurtServer(helper.getLevel(), player.damageSources().trident(theirs, other), 2.0F);
+			helper.assertTrue(player.getHealth() < player.getMaxHealth(), "another player's trident should hurt");
+			helper.assertFalse(player.getAdvancements().getOrStartProgress(own).isDone(), "another player's trident should not award it");
+			var mine = new net.minecraft.world.entity.projectile.arrow.ThrownTrident(helper.getLevel(), player, stack);
+			player.hurtServer(helper.getLevel(), player.damageSources().trident(mine, player), 6.0F);
+			helper.assertTrue(player.getAdvancements().getOrStartProgress(own).isDone(), "your own trident hitting you should award What Goes Up");
+			helper.succeed();
+		});
+	}
+
 	private static boolean modsLoaded(Resource resource) {
 		try (Reader reader = resource.openAsReader()) {
 			JsonElement conditions = JsonParser.parseReader(reader).getAsJsonObject().get("fabric:load_conditions");

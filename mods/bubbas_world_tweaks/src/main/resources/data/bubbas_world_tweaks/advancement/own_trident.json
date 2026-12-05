@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:adventure/throw_trident",
+  "criteria": {
+    "own_trident": {
+      "trigger": "bubbas_world_tweaks:event",
+      "conditions": {
+        "event": "own_trident"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:trident"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.own_trident.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.own_trident.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "own_trident"
+    ]
+  ]
+}
