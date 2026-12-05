@@ -301,6 +301,10 @@ public final class WorldTweaksTuning {
 	public static final int GLIMMER_DARK_LIGHT = 7;
 	public static final int GLIMMER_SEARCH_GAP_TICKS = 20;
 	/** Searching: how long it flits round its spot before settling, how far out, and how long each hop lasts at least. */
+	/** Longest it flies toward a chosen spot before giving it up (ticks). */
+	public static final int GLIMMER_APPROACH_MAX_TICKS = 160;
+	/** Within this of its spot, in clear sight, it steers straight to it without a path (blocks). */
+	public static final double GLIMMER_DIRECT_DISTANCE = 1.5;
 	public static final int GLIMMER_FLIT_MIN_TICKS = 50;
 	public static final int GLIMMER_FLIT_MAX_TICKS = 80;
 	public static final double GLIMMER_FLIT_RADIUS = 1.6;

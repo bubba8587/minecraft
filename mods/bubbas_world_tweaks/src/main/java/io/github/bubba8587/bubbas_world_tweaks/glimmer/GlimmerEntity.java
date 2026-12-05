@@ -58,7 +58,8 @@ public class GlimmerEntity extends PathfinderMob {
 		SEARCHING,
 		SETTLED,
 		PARKED,
-		SPOOKED
+		SPOOKED,
+		APPROACHING
 	}
 
 	private static final EntityDataAccessor<Byte> DATA_STATE = SynchedEntityData.defineId(GlimmerEntity.class, EntityDataSerializers.BYTE);
@@ -67,6 +68,7 @@ public class GlimmerEntity extends PathfinderMob {
 	private final Phases<State> mind = Phases.of("glimmer", State.class)
 			.random(new SplittableRandom(this.random.nextLong()))
 			.openEnded(State.FOLLOWING, "follows its owner until they stop somewhere dark")
+			.limit(State.APPROACHING, WorldTweaksTuning.GLIMMER_APPROACH_MAX_TICKS, State.FOLLOWING)
 			.then(State.SEARCHING, WorldTweaksTuning.GLIMMER_FLIT_MIN_TICKS, WorldTweaksTuning.GLIMMER_FLIT_MAX_TICKS, State.SETTLED)
 			.openEnded(State.SETTLED, "lights its spot until its owner leaves or a threat arrives")
 			.openEnded(State.PARKED, "parked by right-click until right-clicked again")
@@ -292,6 +294,7 @@ public class GlimmerEntity extends PathfinderMob {
 			case SPOOKED -> tickSpooked(owner);
 			case PARKED -> tickIlluminating(server);
 			case SETTLED -> tickSettled(server, owner);
+			case APPROACHING -> tickApproaching(server, owner);
 			case SEARCHING -> tickSearching(server, owner);
 			case FOLLOWING -> tickFollowing(server, owner);
 		}
@@ -370,16 +373,16 @@ public class GlimmerEntity extends PathfinderMob {
 			if (server.getMaxLocalRawBrightness(BlockPos.containing(origin)) <= WorldTweaksTuning.GLIMMER_DARK_LIGHT) {
 				this.targetPos = findBestSettleSpot(server, origin);
 				if (this.targetPos != null) {
-					this.setState(State.SEARCHING, "owner stopped in the dark");
+					this.setState(State.APPROACHING, "owner stopped in the dark");
 				}
 			}
 		}
 	}
 
-	/** Sends it to search round a spot and settle there. */
+	/** Sends it to a spot, to search round it and settle there. */
 	public void settleAt(BlockPos spot) {
 		this.targetPos = spot.immutable();
-		this.setState(State.SEARCHING, "sent to a spot");
+		this.setState(State.APPROACHING, "sent to a spot");
 	}
 
 	private static Vec3 spotCenter(BlockPos pos) {
@@ -394,6 +397,22 @@ public class GlimmerEntity extends PathfinderMob {
 	private boolean ownerLeft(@Nullable Player owner) {
 		double max = WorldTweaksTuning.GLIMMER_REFOLLOW_DISTANCE;
 		return owner != null && this.distanceToSqr(owner) > max * max;
+	}
+
+	/** Flies to the chosen spot; the search starts once it is there. */
+	private void tickApproaching(ServerLevel server, @Nullable Player owner) {
+		if (this.targetPos == null || !spotOpen(server, this.targetPos) || ownerLeft(owner)) {
+			this.targetPos = null;
+			this.setState(State.FOLLOWING, "spot lost");
+			return;
+		}
+		Vec3 center = spotCenter(this.targetPos);
+		double reach = WorldTweaksTuning.GLIMMER_FLIT_RADIUS;
+		if (this.position().distanceToSqr(center) <= reach * reach && hasLineOfSight(server, center, this.position())) {
+			this.setState(State.SEARCHING, "reached its spot");
+			return;
+		}
+		flyTo(center, WorldTweaksTuning.GLIMMER_FOLLOW_SPEED);
 	}
 
 	/** Flits between open points around the chosen spot before settling on it. */
@@ -433,11 +452,16 @@ public class GlimmerEntity extends PathfinderMob {
 		this.targetPos = pos;
 		Vec3 center = spotCenter(pos);
 		double distSqr = this.position().distanceToSqr(center);
-		if (distSqr > 0.35 * 0.35) {
+		double direct = WorldTweaksTuning.GLIMMER_DIRECT_DISTANCE;
+		if (distSqr > direct * direct || distSqr > 0.35 * 0.35 && !hasLineOfSight(server, center, this.position())) {
 			flyTo(center, WorldTweaksTuning.GLIMMER_SETTLE_SPEED);
-			if (distSqr > 1.5 * 1.5) {
+			if (distSqr > direct * direct) {
 				return;
 			}
+		} else if (distSqr > 0.35 * 0.35) {
+			// The last stretch: straight to the spot, no path
+			this.getNavigation().stop();
+			this.getMoveControl().setWantedPosition(center.x, center.y, center.z, WorldTweaksTuning.GLIMMER_SETTLE_SPEED);
 		} else {
 			this.getNavigation().stop();
 			this.setDeltaMovement(center.subtract(this.position()).scale(0.2));

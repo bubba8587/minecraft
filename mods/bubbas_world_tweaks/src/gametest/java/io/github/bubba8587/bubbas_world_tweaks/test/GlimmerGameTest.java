@@ -56,17 +56,21 @@ public class GlimmerGameTest {
 		glimmer.setOwner(player.getUUID());
 		BlockPos spot = helper.absolutePos(new BlockPos(2, 3, 2));
 		glimmer.settleAt(spot);
-		helper.assertTrue(glimmer.state() == GlimmerEntity.State.SEARCHING, "sent to a spot it should search round it first");
+		helper.assertTrue(glimmer.state() == GlimmerEntity.State.APPROACHING, "sent to a spot it should fly to it first");
+		int[] searched = {0};
 		double[] farthest = {0.0};
 		boolean[] parked = {false};
 		helper.succeedWhen(() -> {
 			if (glimmer.state() == GlimmerEntity.State.SEARCHING) {
+				searched[0]++;
 				farthest[0] = Math.max(farthest[0], glimmer.position().distanceTo(Vec3.atCenterOf(spot)));
 				helper.assertTrue(glimmer.lightStage() == 0 && glimmer.litPos() == null, "a searching Glimmer should not be lit yet");
 			}
 			helper.assertTrue(glimmer.state() != GlimmerEntity.State.FOLLOWING, "it should not give its spot up");
 			helper.assertTrue(glimmer.lightStage() == 3 && level.getBlockState(spot).is(Blocks.LIGHT), "waiting to settle and reach full light, state=" + glimmer.state());
 			helper.assertTrue(farthest[0] > 0.6, "it should have flitted round its spot before settling, farthest=" + farthest[0]);
+			helper.assertTrue(searched[0] >= io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning.GLIMMER_FLIT_MIN_TICKS - 1, "its whole search should happen at the spot, searched for " + searched[0]);
+			helper.assertTrue(glimmer.position().distanceTo(new Vec3(spot.getX() + 0.5, spot.getY() + 0.25, spot.getZ() + 0.5)) < 0.5, "settled, it should be on its spot");
 			if (!parked[0]) {
 				parked[0] = true;
 				glimmer.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
