@@ -13,6 +13,7 @@
 		"GrabbedHintMixin",
 		"GravestoneEditScreenMixin",
 		"HeldVictimPoseMixin",
+		"IrisPhasingBlindnessMixin",
 		"LayItemPickMixin",
 		"MeterBarMixin",
 		"PhasingFogMixin",
