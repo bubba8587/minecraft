@@ -21,7 +21,6 @@ public class PhasingEffect extends MobEffect {
 
 	PhasingEffect() {
 		super(MobEffectCategory.NEUTRAL, SoulfireTuning.PHASING_COLOR);
-		setBlendDuration(SoulfireTuning.PHASING_FADE_IN_TICKS, SoulfireTuning.PHASING_FADE_OUT_TICKS, SoulfireTuning.PHASING_FADE_OUT_TICKS);
 	}
 
 	@Override

@@ -35,9 +35,20 @@ public final class SoulfireTuning {
 
 	/** Phasing from one Eye of the Soul (ticks): 10 s. */
 	public static final int PHASING_TICKS = 200;
-	/** Phasing blindness fades in over this many ticks, and out over the last this many (vanilla's effect blend, as Darkness). */
-	public static final int PHASING_FADE_IN_TICKS = 2;
-	public static final int PHASING_FADE_OUT_TICKS = 10;
+	/** Phasing blindness fades in over this share of the effect's length and out over this share at its end, never longer than the caps (ticks). */
+	public static final float PHASING_FADE_IN_SHARE = 0.05F;
+	public static final float PHASING_FADE_OUT_SHARE = 0.15F;
+	public static final int PHASING_FADE_IN_MAX_TICKS = 10;
+	public static final int PHASING_FADE_OUT_MAX_TICKS = 40;
+
+	/** Phasing blindness (0 to 1) at {@code elapsed} ticks into a Phasing {@code total} ticks long; one carried on from another is blind from its start. */
+	public static float phasingBlindness(int total, float elapsed, boolean carriedOn) {
+		float fadeIn = Math.min(PHASING_FADE_IN_MAX_TICKS, total * PHASING_FADE_IN_SHARE);
+		float fadeOut = Math.min(PHASING_FADE_OUT_MAX_TICKS, total * PHASING_FADE_OUT_SHARE);
+		float in = carriedOn || fadeIn <= 0.0F ? 1.0F : Math.clamp(elapsed / fadeIn, 0.0F, 1.0F);
+		float out = fadeOut <= 0.0F ? 1.0F : Math.clamp((total - elapsed) / fadeOut, 0.0F, 1.0F);
+		return Math.min(in, out);
+	}
 	/** Blocks walked between soul sounds while passing through blocks. */
 	public static final float PHASING_SOUND_STRIDE = 1.5F;
 	/** Eyes of the Soul per stack, and seconds before a player can use another. */

@@ -1,4 +1,6 @@
 {
+  "death.attack.bubbas_world_tweaks.bonefish": "%1$s choked on a Bonefish",
+  "death.attack.bubbas_world_tweaks.bonefish.player": "%1$s choked on a Bonefish while fighting %2$s",
   "death.attack.bubbas_world_tweaks.parasitic": "%1$s was eaten alive by their own gear",
   "death.attack.bubbas_world_tweaks.parasitic.player": "%1$s was eaten alive by their own gear while fighting %2$s",
   "enchantment.bubbas_world_tweaks.parasitic": "Parasitic",

@@ -42,7 +42,7 @@ public class PhasingFogEnvironment extends FogEnvironment {
 		if (phasing == null) {
 			return;
 		}
-		float distance = Mth.lerp(phasing.getBlendFactor(living, deltaTracker.getGameTimeDeltaPartialTick(false)), renderDistance, DISTANCE);
+		float distance = Mth.lerp(PhasingBlend.factor(living, phasing, deltaTracker.getGameTimeDeltaPartialTick(false)), renderDistance, DISTANCE);
 		fog.environmentalStart = distance * 0.25F;
 		fog.environmentalEnd = distance;
 		fog.skyEnd = distance * 0.8F;
@@ -57,6 +57,6 @@ public class PhasingFogEnvironment extends FogEnvironment {
 	@Override
 	public float getModifiedDarkness(LivingEntity entity, float darkness, float partialTickTime) {
 		MobEffectInstance phasing = entity.getEffect(Phasing.PHASING);
-		return phasing != null ? Math.max(phasing.getBlendFactor(entity, partialTickTime), darkness) : darkness;
+		return phasing != null ? Math.max(PhasingBlend.factor(entity, phasing, partialTickTime), darkness) : darkness;
 	}
 }
