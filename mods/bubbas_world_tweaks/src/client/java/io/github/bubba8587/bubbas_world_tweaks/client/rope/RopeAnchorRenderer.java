@@ -1,6 +1,9 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.client.rope;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.client.renderer.BiomeColors;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -122,7 +125,18 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		if (holder == null) {
 			return null;
 		}
+		Minecraft mc = Minecraft.getInstance();
+		if (holder == mc.player && mc.options.getCameraType().isFirstPerson()) {
+			return firstPersonHand(mc.player, partialTicks);
+		}
 		return holder.getRopeHoldPosition(partialTicks);
+	}
+
+	/** The first-person hand: low and to the side of the view, turning with the head but not tipping with it. */
+	private static Vec3 firstPersonHand(Player player, float partialTicks) {
+		float yaw = player.getViewYRot(partialTicks) * Mth.DEG_TO_RAD;
+		double side = player.getMainArm() == HumanoidArm.RIGHT ? -1.0 : 1.0;
+		return new Vec3(0.39 * side, -0.6, 0.3).yRot(-yaw).add(player.getEyePosition(partialTicks));
 	}
 
 	@Override

@@ -30,7 +30,7 @@ Loom-woven climbable and swingable **Rope** and **Swinging Vines**, plus natural
 ## Look
 
 - Rope item: vanilla's Lead recoloured to hemp, its loop drawn a second time behind and above the first so it reads as a coil. Swinging Vine item: vanilla's Twisting Vines recoloured green. 32x from the Faithful 32x sprites (`tools/rope-textures.py`).
-- Hanging blocks and spans use one texture pixel per world pixel: a 2-pixel cord, the vine a single strand of vanilla `vine.png` with a draped leaf curtain along spans. A held rope ends at the hand (`getRopeHoldPosition`), as a lead does. A held or swaying rope is drawn like the hanging blocks: the same straight 2-pixel cord and end knot, and for a vine the same stem with two crossed leaf planes (`rope-swaying-beside-hanging`, `vine-swaying-beside-hanging` in the `rope` client part). Only spans sag and carry the draped curtain.
+- Hanging blocks and spans use one texture pixel per world pixel: a 2-pixel cord, the vine a single strand of vanilla `vine.png` with a draped leaf curtain along spans. A held rope ends at the hand (`getRopeHoldPosition`), as a lead does. In first person the hand point turns with the head but does not tip with it: vanilla's lead point swings behind the camera when you look up, which is where a rope's anchor usually is. A held or swaying rope is drawn like the hanging blocks: the same straight 2-pixel cord and end knot, and for a vine the same stem with two crossed leaf planes (`rope-swaying-beside-hanging`, `vine-swaying-beside-hanging` in the `rope` client part). Only spans sag and carry the draped curtain.
 
 ## As built
 
