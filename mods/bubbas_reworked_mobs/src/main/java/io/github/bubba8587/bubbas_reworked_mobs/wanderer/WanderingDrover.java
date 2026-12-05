@@ -23,19 +23,19 @@ public class WanderingDrover extends WandererNpc {
 	protected void populateTrades(ServerLevel level, MerchantOffers offers, RandomSource random) {
 		// 2 pastoral buying offers
 		List<MerchantOffer> buys = new ArrayList<>();
-		buys.add(buyForEmeralds(Items.WOOL.white(), 12, 2, 6));
-		buys.add(buyForEmeralds(Items.LEATHER, 6, 2, 6));
-		buys.add(buyForEmeralds(Items.HONEYCOMB, 4, 2, 6));
-		buys.add(buyForEmeralds(Items.HAY_BLOCK, 4, 2, 6));
+		buys.add(buyForEmeralds(Items.WOOL.white(), 18, 1, 6));
+		buys.add(buyForEmeralds(Items.LEATHER, 6, 1, 6));
+		buys.add(buyForEmeralds(Items.HONEYCOMB, 4, 1, 6));
+		buys.add(buyForEmeralds(Items.HAY_BLOCK, 3, 1, 6));
 		buys.add(buyForEmeralds(Items.EGG, 16, 1, 6));
-		buys.add(buyForEmeralds(Items.FEATHER, 16, 1, 6));
+		buys.add(buyForEmeralds(Items.FEATHER, 24, 1, 6));
 		addRandomSubset(offers, buys, 2, random);
 
 		// 3 husbandry & exotic regional critter sales
 		List<MerchantOffer> sells = new ArrayList<>();
-		sells.add(sellForEmeralds(3, Items.LEAD, 2, 4));
+		sells.add(sellForEmeralds(6, Items.LEAD, 1, 4));
 		sells.add(sellForEmeralds(8, Items.SADDLE, 1, 2));
-		sells.add(sellForEmeralds(10, Items.NAME_TAG, 1, 2));
+		sells.add(sellForEmeralds(20, Items.NAME_TAG, 1, 2));
 		sells.add(sellForEmeralds(3, Items.SHEARS, 1, 3));
 		sells.add(sellForEmeralds(9, Items.AXOLOTL_BUCKET, 1, 2));
 		sells.add(sellForEmeralds(6, Items.TADPOLE_BUCKET, 1, 3));

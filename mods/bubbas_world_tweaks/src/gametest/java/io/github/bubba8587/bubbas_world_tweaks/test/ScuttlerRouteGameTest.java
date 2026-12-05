@@ -240,6 +240,16 @@ public class ScuttlerRouteGameTest {
 		helper.assertTrue(io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "a full barrel should be ready");
 		io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.markDelivered(level, pos, barrel, true);
 		helper.assertTrue(!io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "a barrel just delivered should not be ready to go again");
+		level.setBlock(pos.above(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+		helper.assertTrue(io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "power coming on should send a delivered barrel");
+		io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.markDelivered(level, pos, barrel, true);
+		helper.assertTrue(!io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "delivered while powered, it should wait");
+		level.setBlock(pos.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+		helper.assertTrue(!io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "power going off should not send it");
+		level.setBlock(pos.above(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+		helper.assertTrue(io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "power coming back on should send it");
+		level.setBlock(pos.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+		io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.markDelivered(level, pos, barrel, true);
 		barrel.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT, 64));
 		helper.assertTrue(io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "once its contents change it should be ready again");
 		io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.markDelivered(level, pos, barrel, true);

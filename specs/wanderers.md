@@ -6,9 +6,28 @@ Three roaming specialists that share the vanilla Wandering Trader spawn pool and
 **Design (owner, 2026-12-04):**
 
 - **Shared spawn pool:** whenever a Wandering Trader spawns naturally (`WanderingTraderSpawnerMixin`) or arrives at a Trader Post (`TraderPosts.arrive`), the pool rolls **40%** vanilla Wandering Trader, **20% Wandering Explorer**, **20% Wandering Apothecary**, and **20% Wandering Drover**.
-- **Wandering Explorer** (forest-green and gold): buys 2 of maps, banners and compasses; sells one vanilla explorer map (monument 14 emeralds, mansion 16, trial chambers 14, buried treasure 12, plus a compass; a vanilla Cartographer asks 13 or 14) and 3 of spyglass, compass, clock, bundle, leads, name tag, recovery compass and, with Totems & Artifacts installed, a Relic Map Shred for 9 emeralds (the Cartographer's is 4 to 6). The shred is rolled by Totems' loot table `gameplay/trader_relic_shred`, so it carries its pieces like any other. Only one structure is searched for per Explorer: the kinds are tried in a random order until one is in reach.
+- **Wandering Explorer** (forest-green and gold): buys 2 of maps, banners and compasses; sells one vanilla explorer map and 3 of spyglass, compass, clock, bundle, lead, name tag, recovery compass and, with Totems & Artifacts installed, a Relic Map Shred. The shred is rolled by Totems' loot table `gameplay/trader_relic_shred`, so it carries its pieces like any other. Only one structure is searched for per Explorer: the kinds are tried in a random order until one is in reach.
 - **Wandering Apothecary** (plum and brass): buys 2 kinds of reagent; sells 2 rare brewing ingredients and 2 ready-made splash or lingering potions.
-- **Wandering Drover** (ochre and cream): buys 2 kinds of farm goods (12 wool for 2 emeralds; a vanilla Shepherd gives 1 for 18); sells 3 of leads, saddle, name tag, shears, axolotl and tadpole buckets, armadillo scutes, sniffer egg and sweet berries.
+- **Wandering Drover** (ochre and cream): buys 2 kinds of farm goods; sells 3 of lead, saddle, name tag, shears, axolotl and tadpole buckets, armadillo scutes, sniffer egg and sweet berries.
+- **Prices (owner):** a Wanderer never pays more or charges less than a villager or the vanilla Wandering Trader does for the same thing, and rarer goods cost more.
+
+| Trade | Wanderer | Vanilla |
+|---|---|---|
+| Buys wool | 18 for 1 emerald | Shepherd 18 for 1 |
+| Buys leather | 6 for 1 | Leatherworker 6 for 1 |
+| Buys feathers | 24 for 1 | Fletcher 24 for 1 |
+| Buys rabbit's foot | 2 for 1 | Cleric 2 for 1 |
+| Buys compass | 1 for 1 | Cartographer 1 for 1 |
+| Buys a banner | 1 for 1 (6 wool and a stick) | Shepherd, 6 wool: a third of an emerald |
+| Sells lead | 6 emeralds | Wandering Trader 6 |
+| Sells name tag | 20 | Librarian 20 |
+| Sells clock | 5 | Librarian 5 |
+| Sells saddle | 8 | Leatherworker 6 |
+| Sells shears | 3 | Shepherd 2 |
+| Sells explorer map | 12 to 16 and a compass | Cartographer 12 to 14 and a compass |
+| Sells Relic Map Shred | 9 | Cartographer (Totems) 4 to 6 |
+
+Goods no villager trades (honeycomb 4 for 1, hay bales 3 for 1, eggs 16 for 1, spider eyes 12 for 1, glow ink 6 for 1, slime 6 for 1, blaze powder 4 for 1, fermented spider eyes 3 for 1, phantom membranes 2 for 1, ghast tear 1 for 2) each pay 1 emerald a trade, the ghast tear 2.
 
 **As built:**
 

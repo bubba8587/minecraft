@@ -41,6 +41,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ScuttlerStations {
 	private static final String DELIVERED_KEY = "bubbas_world_tweaks:scuttler_delivered";
+	private static final String DELIVERED_POWERED_KEY = "bubbas_world_tweaks:scuttler_delivered_powered";
 	private static final Map<UUID, Link> LINKS = new HashMap<>();
 
 	private ScuttlerStations() {
@@ -62,26 +63,45 @@ public final class ScuttlerStations {
 		return level.getBlockState(sculk).is(Blocks.SCULK) && level.getBlockState(sculk.above()).isAir();
 	}
 
-	/** The pickup's barrel is ready to go: full (comparator 15) or powered, and changed since a Scuttler delivered it. */
-	public static boolean isReady(Level level, BlockPos barrel) {
-		if (!(level.getBlockEntity(barrel) instanceof BarrelBlockEntity be)) {
+	/**
+	 * The pickup's barrel is ready to go: full (comparator 15) or powered. One a Scuttler delivered waits for its contents to
+	 * change or for power to come on (having been off since it arrived).
+	 */
+	public static boolean isReady(Level level, BlockPos pos) {
+		if (!(level.getBlockEntity(pos) instanceof BarrelBlockEntity barrel)) {
 			return false;
 		}
-		if (!level.hasNeighborSignal(barrel) && AbstractContainerMenu.getRedstoneSignalFromContainer(be) < 15) {
-			return false;
+		boolean powered = level.hasNeighborSignal(pos);
+		CompoundTag tag = barrel.components().getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+		if (!tag.contains(DELIVERED_KEY) || tag.getIntOr(DELIVERED_KEY, 0) != contents(barrel)) {
+			return powered || AbstractContainerMenu.getRedstoneSignalFromContainer(barrel) >= 15;
 		}
-		CompoundTag tag = be.components().getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-		return !tag.contains(DELIVERED_KEY) || tag.getIntOr(DELIVERED_KEY, 0) != signature(level, barrel, be);
+		boolean wasPowered = tag.getBooleanOr(DELIVERED_POWERED_KEY, false);
+		if (wasPowered && !powered) {
+			mark(barrel, tag, false);
+		}
+		return powered && !wasPowered;
 	}
 
 	/** Marks a barrel as delivered as it stands now, or clears the mark. */
 	public static void markDelivered(Level level, BlockPos pos, BarrelBlockEntity barrel, boolean delivered) {
 		CompoundTag tag = barrel.components().getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
 		if (delivered) {
-			tag.putInt(DELIVERED_KEY, signature(level, pos, barrel));
+			tag.putInt(DELIVERED_KEY, contents(barrel));
+			mark(barrel, tag, level.hasNeighborSignal(pos));
 		} else {
 			tag.remove(DELIVERED_KEY);
+			tag.remove(DELIVERED_POWERED_KEY);
+			store(barrel, tag);
 		}
+	}
+
+	private static void mark(BarrelBlockEntity barrel, CompoundTag tag, boolean powered) {
+		tag.putBoolean(DELIVERED_POWERED_KEY, powered);
+		store(barrel, tag);
+	}
+
+	private static void store(BarrelBlockEntity barrel, CompoundTag tag) {
 		DataComponentMap.Builder components = DataComponentMap.builder().addAll(barrel.components().filter(type -> type != DataComponents.CUSTOM_DATA));
 		if (!tag.isEmpty()) {
 			components.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
@@ -90,9 +110,9 @@ public final class ScuttlerStations {
 		barrel.setChanged();
 	}
 
-	/** A barrel's contents and whether it is powered, as one number. */
-	private static int signature(Level level, BlockPos pos, BarrelBlockEntity barrel) {
-		int hash = level.hasNeighborSignal(pos) ? 1 : 0;
+	/** A barrel's contents as one number. */
+	private static int contents(BarrelBlockEntity barrel) {
+		int hash = 1;
 		for (int slot = 0; slot < barrel.getContainerSize(); slot++) {
 			ItemStack stack = barrel.getItem(slot);
 			hash = 31 * hash + (stack.isEmpty() ? 0 : ItemStack.hashItemAndComponents(stack) * 31 + stack.getCount());

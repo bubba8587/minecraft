@@ -24,14 +24,14 @@ public class WanderingApothecary extends WandererNpc {
 	protected void populateTrades(ServerLevel level, MerchantOffers offers, RandomSource random) {
 		// 2 reagent buying offers
 		List<MerchantOffer> buys = new ArrayList<>();
-		buys.add(buyForEmeralds(Items.GLOW_INK_SAC, 4, 2, 6));
-		buys.add(buyForEmeralds(Items.SPIDER_EYE, 8, 2, 6));
-		buys.add(buyForEmeralds(Items.FERMENTED_SPIDER_EYE, 3, 3, 5));
-		buys.add(buyForEmeralds(Items.PHANTOM_MEMBRANE, 2, 4, 4));
-		buys.add(buyForEmeralds(Items.SLIME_BALL, 6, 2, 6));
-		buys.add(buyForEmeralds(Items.BLAZE_POWDER, 4, 3, 4));
-		buys.add(buyForEmeralds(Items.GHAST_TEAR, 1, 5, 3));
-		buys.add(buyForEmeralds(Items.RABBIT_FOOT, 1, 5, 3));
+		buys.add(buyForEmeralds(Items.GLOW_INK_SAC, 6, 1, 6));
+		buys.add(buyForEmeralds(Items.SPIDER_EYE, 12, 1, 6));
+		buys.add(buyForEmeralds(Items.FERMENTED_SPIDER_EYE, 3, 1, 5));
+		buys.add(buyForEmeralds(Items.PHANTOM_MEMBRANE, 2, 1, 4));
+		buys.add(buyForEmeralds(Items.SLIME_BALL, 6, 1, 6));
+		buys.add(buyForEmeralds(Items.BLAZE_POWDER, 4, 1, 4));
+		buys.add(buyForEmeralds(Items.GHAST_TEAR, 1, 2, 3));
+		buys.add(buyForEmeralds(Items.RABBIT_FOOT, 2, 1, 3));
 		addRandomSubset(offers, buys, 2, random);
 
 		// 2 rare brewing ingredients

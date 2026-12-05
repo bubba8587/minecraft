@@ -49,13 +49,13 @@ public class WanderingExplorer extends WandererNpc {
 	protected void populateTrades(ServerLevel level, MerchantOffers offers, RandomSource random) {
 		// 2 buying offers (maps & banners — sink for cleared Monster Camp / Outpost banners)
 		List<MerchantOffer> buys = new ArrayList<>();
-		buys.add(buyForEmeralds(Items.MAP, 4, 2, 6));
+		buys.add(buyForEmeralds(Items.MAP, 4, 1, 6));
 		buys.add(buyForEmeralds(Items.FILLED_MAP, 1, 3, 4));
-		buys.add(buyForEmeralds(Items.BANNER.white(), 1, 2, 6));
-		buys.add(buyForEmeralds(Items.BANNER.black(), 1, 3, 6));
-		buys.add(buyForEmeralds(Items.BANNER.red(), 1, 3, 6));
-		buys.add(buyForEmeralds(Items.BANNER.blue(), 1, 2, 6));
-		buys.add(buyForEmeralds(Items.COMPASS, 2, 3, 4));
+		buys.add(buyForEmeralds(Items.BANNER.white(), 1, 1, 6));
+		buys.add(buyForEmeralds(Items.BANNER.black(), 1, 1, 6));
+		buys.add(buyForEmeralds(Items.BANNER.red(), 1, 1, 6));
+		buys.add(buyForEmeralds(Items.BANNER.blue(), 1, 1, 6));
+		buys.add(buyForEmeralds(Items.COMPASS, 1, 1, 4));
 		addRandomSubset(offers, buys, 2, random);
 
 		// 1 vanilla Explorer Map: the first kind, in a random order, with a structure in reach
@@ -73,10 +73,10 @@ public class WanderingExplorer extends WandererNpc {
 		List<MerchantOffer> sells = new ArrayList<>();
 		sells.add(sellForEmeralds(5, Items.SPYGLASS, 1, 3));
 		sells.add(sellForEmeralds(4, Items.COMPASS, 1, 4));
-		sells.add(sellForEmeralds(4, Items.CLOCK, 1, 4));
+		sells.add(sellForEmeralds(5, Items.CLOCK, 1, 4));
 		sells.add(sellForEmeralds(6, Items.BUNDLE, 1, 3));
-		sells.add(sellForEmeralds(4, Items.LEAD, 2, 4));
-		sells.add(sellForEmeralds(10, Items.NAME_TAG, 1, 2));
+		sells.add(sellForEmeralds(6, Items.LEAD, 1, 4));
+		sells.add(sellForEmeralds(20, Items.NAME_TAG, 1, 2));
 		sells.add(sellForEmeralds(24, Items.RECOVERY_COMPASS, 1, 1));
 		ItemStack shred = relicShred(level);
 		if (!shred.isEmpty()) {
