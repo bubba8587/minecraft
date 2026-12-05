@@ -230,6 +230,8 @@ public final class WorldTweaksTuning {
 	/** How many sways it takes to come to rest, and the longest that may take (ticks). */
 	public static final double ROPE_SETTLE_SWAYS = 3.5;
 	public static final int ROPE_SETTLE_MAX_TICKS = 200;
+	/** Turned back into blocks, the drawn rope stays over them this long while the blocks appear (ticks). */
+	public static final int ROPE_HANG_OVERLAP_TICKS = 4;
 	/** The least sideways offset that sways at all (blocks). */
 	public static final double ROPE_SETTLE_MIN_SWAY = 0.75;
 

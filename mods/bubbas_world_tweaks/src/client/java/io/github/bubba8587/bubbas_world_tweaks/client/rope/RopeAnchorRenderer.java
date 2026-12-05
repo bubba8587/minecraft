@@ -60,13 +60,13 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 	}
 
 	private static boolean isHookDrop(RopeAnchorEntity entity) {
-		return entity.mode() == RopeAnchorEntity.MODE_HANGING
+		return entity.mode() == RopeAnchorEntity.MODE_HANGING && !entity.overlappingItsBlocks()
 				&& entity.level().getBlockState(entity.anchorPos()).is(Blocks.TRIPWIRE_HOOK);
 	}
 
 	@Override
 	public boolean shouldRender(RopeAnchorEntity entity, Frustum frustum, double x, double y, double z, float partialTicks) {
-		if (entity.mode() == RopeAnchorEntity.MODE_HANGING && !isHookDrop(entity)) {
+		if (entity.mode() == RopeAnchorEntity.MODE_HANGING && !isHookDrop(entity) && !entity.overlappingItsBlocks()) {
 			return false;
 		}
 		Vec3 a = entity.anchorPoint();
@@ -87,7 +87,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 				? 0xFF000000 | BiomeColors.getAverageFoliageColor(tints, entity.anchorPos()) : -1;
 		state.spanned = mode == RopeAnchorEntity.MODE_SPANNED;
 		state.hookDrop = isHookDrop(entity);
-		if (mode == RopeAnchorEntity.MODE_HANGING && !state.hookDrop) {
+		if (mode == RopeAnchorEntity.MODE_HANGING && !state.hookDrop && !entity.overlappingItsBlocks()) {
 			state.visible = false;
 			return;
 		}
@@ -116,6 +116,9 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 	}
 
 	private static Vec3 resolveEndPoint(RopeAnchorEntity entity, float partialTicks) {
+		if (entity.overlappingItsBlocks()) {
+			return entity.anchorPoint().add(0.0, -entity.hangReach(), 0.0);
+		}
 		if (isHookDrop(entity)) {
 			BlockPos anchor = entity.anchorPos();
 			return new Vec3(anchor.getX() + 0.5, anchor.getY() - 0.02, anchor.getZ() + 0.5);

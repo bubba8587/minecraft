@@ -67,6 +67,8 @@ public class RopeAnchorEntity extends Entity {
 	private int settleTicks;
 	private int tautTick = -1000;
 	private double grip = -1.0;
+	private byte lastMode = -1;
+	private int hangOverlap;
 	private int releasedTick = -1000;
 	private static final Vec3 DOWN = new Vec3(0.0, -1.0, 0.0);
 	private @Nullable Vec3 tailEnd;
@@ -327,6 +329,11 @@ public class RopeAnchorEntity extends Entity {
 		return this.tickCount - this.releasedTick <= WorldTweaksTuning.ROPE_LOCAL_RELEASE_TICKS;
 	}
 
+	/** Client: just turned back into blocks, the rope is still drawn over them for a moment so nothing blinks. */
+	public boolean overlappingItsBlocks() {
+		return this.mode() == MODE_HANGING && this.hangOverlap > 0;
+	}
+
 	/** The holder's sideways speed last tick (blocks a tick). */
 	public double holderSpeed() {
 		return this.holderSpeed;
@@ -395,6 +402,10 @@ public class RopeAnchorEntity extends Entity {
 	public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
 		super.onSyncedDataUpdated(accessor);
 		if (DATA_MODE.equals(accessor)) {
+			byte now = this.mode();
+			this.hangOverlap = now == MODE_HANGING && (this.lastMode == MODE_SETTLING || this.lastMode == MODE_SWINGING)
+					? WorldTweaksTuning.ROPE_HANG_OVERLAP_TICKS : 0;
+			this.lastMode = now;
 			this.grip = -1.0;
 			this.releasedTick = -1000;
 			this.refreshDimensions();
@@ -585,6 +596,9 @@ public class RopeAnchorEntity extends Entity {
 		super.tick();
 		if (this.level().isClientSide()) {
 			this.settleTicks = this.mode() == MODE_SETTLING ? this.settleTicks + 1 : 0;
+			if (this.hangOverlap > 0) {
+				this.hangOverlap--;
+			}
 			Vec3 hands = null;
 			if (this.mode() == MODE_SWINGING) {
 				Entity holder = this.level().getEntity(this.holderId());
