@@ -104,6 +104,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		state.endLight = packedLight(entity.level(), BlockPos.containing(end));
 		state.tail = mode == RopeAnchorEntity.MODE_SWINGING ? (float) Math.max(0.0, entity.ropeLength() - end.distanceTo(start))
 				: mode == RopeAnchorEntity.MODE_SETTLING ? (float) Math.max(0.0, entity.hangLength() - end.distanceTo(start)) : 0.0F;
+		state.tailDirection = entity.tailDirection(partialTicks);
 		state.textureStart = state.spanned ? 0.0F : (float) (entity.anchorPos().getY() - start.y);
 	}
 
@@ -153,7 +154,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		float horiz = Mth.sqrt(dx * dx + dz * dz);
 		float sag = state.spanned && !state.hookDrop ? Math.min(2.6F, 0.40F + horiz * 0.15F) : 0.0F;
 		int steps = state.hookDrop ? 4 : STEPS;
-		int tailSteps = state.tail > 0.0F ? 4 : 0;
+		int tailSteps = state.tail > 0.0F ? 8 : 0;
 		int last = steps + tailSteps;
 
 		// Precompute catenary centerline points (with subtle organic meander for vines)
@@ -162,7 +163,9 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		Vec3 sideAxis = horiz > 1e-4F ? new Vec3(-dz / horiz, 0.0, dx / horiz) : new Vec3(1.0, 0.0, 0.0);
 		for (int i = 0; i <= last; i++) {
 			if (i > steps) {
-				pts[i] = pts[steps].add(0.0, -state.tail * (i - steps) / tailSteps, 0.0);
+				float along = (i - steps) / (float) tailSteps;
+				Vec3 lean = new Vec3(0.0, -1.0, 0.0).lerp(state.tailDirection, along).normalize();
+				pts[i] = pts[steps].add(lean.scale(state.tail * along));
 				arcLen[i] = arcLen[i - 1] + (float) pts[i].distanceTo(pts[i - 1]);
 				continue;
 			}

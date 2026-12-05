@@ -232,6 +232,9 @@ public final class WorldTweaksTuning {
 	/** Extra reach past the rope's length while holding its end, and how far past that the end slips from the hand. */
 	public static final double ROPE_HOLD_SLACK = 1.0;
 	public static final double ROPE_LET_GO_DISTANCE = 8.0;
+	/** The loose rope below the hands (looks only): speed kept each tick, and its fall each tick (a player's gravity: 0.08). */
+	public static final double ROPE_TAIL_DRAG = 0.95;
+	public static final double ROPE_TAIL_GRAVITY = 0.08;
 	/** After leaping off, a client ignores the rope for this long while the server catches up (ticks). */
 	public static final int ROPE_LOCAL_RELEASE_TICKS = 20;
 	/** Share of your speed lost grabbing a rope in the air right at its anchor; none at its very end, in proportion between. */

@@ -67,6 +67,11 @@ public class RopeAnchorEntity extends Entity {
 	private int tautTick = -1000;
 	private double grip = -1.0;
 	private int releasedTick = -1000;
+	private static final Vec3 DOWN = new Vec3(0.0, -1.0, 0.0);
+	private @Nullable Vec3 tailEnd;
+	private Vec3 tailEndO = Vec3.ZERO;
+	private Vec3 tailDirection = DOWN;
+	private Vec3 tailDirectionO = DOWN;
 	private double holderSpeed;
 	private int paidLength;
 	private @Nullable UUID holderUuid;
@@ -398,6 +403,31 @@ public class RopeAnchorEntity extends Entity {
 		return this.startSwing(player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 	}
 
+	/** Client: the loose rope below the hands swings from them as a pendulum (looks only). */
+	private void swingTail(@Nullable Vec3 hands) {
+		double length = hands == null ? 0.0
+				: (this.mode() == MODE_SETTLING ? this.hangLength() : this.ropeLength()) - hands.distanceTo(this.anchorPoint());
+		if (hands == null || length < 0.05) {
+			this.tailEnd = null;
+			this.tailDirection = DOWN;
+			this.tailDirectionO = DOWN;
+			return;
+		}
+		Vec3 end = this.tailEnd == null ? hands.add(0.0, -length, 0.0) : this.tailEnd;
+		Vec3 speed = this.tailEnd == null ? Vec3.ZERO : end.subtract(this.tailEndO).scale(WorldTweaksTuning.ROPE_TAIL_DRAG);
+		Vec3 pull = end.add(speed).add(0.0, -WorldTweaksTuning.ROPE_TAIL_GRAVITY, 0.0).subtract(hands);
+		Vec3 direction = pull.lengthSqr() < 1.0e-6 ? DOWN : pull.normalize();
+		this.tailEndO = end;
+		this.tailEnd = hands.add(direction.scale(length));
+		this.tailDirectionO = this.tailDirection;
+		this.tailDirection = direction;
+	}
+
+	/** Client: which way the loose rope below the hands points right now (a unit vector; straight down at rest). */
+	public Vec3 tailDirection(float partialTicks) {
+		return this.tailDirectionO.lerp(this.tailDirection, partialTicks).normalize();
+	}
+
 	/** How far this rope hangs as blocks: its length, or less where a block stops it (blocks below the anchor). */
 	public int hangLength() {
 		HangingRopeBlock block = this.ropeBlock();
@@ -513,12 +543,17 @@ public class RopeAnchorEntity extends Entity {
 		super.tick();
 		if (this.level().isClientSide()) {
 			this.settleTicks = this.mode() == MODE_SETTLING ? this.settleTicks + 1 : 0;
+			Vec3 hands = null;
 			if (this.mode() == MODE_SWINGING) {
 				Entity holder = this.level().getEntity(this.holderId());
 				if (holder instanceof Player p) {
 					RopeSwingPhysics.registerSwing(p, this);
+					hands = p.position().add(0.0, p.getBbHeight() * 0.75, 0.0);
 				}
+			} else if (this.mode() == MODE_SETTLING) {
+				hands = this.settlingEnd(0.0F);
 			}
+			this.swingTail(hands);
 			return;
 		}
 		ServerLevel server = (ServerLevel) this.level();
