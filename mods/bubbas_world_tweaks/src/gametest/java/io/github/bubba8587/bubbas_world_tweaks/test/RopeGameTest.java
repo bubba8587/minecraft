@@ -279,6 +279,40 @@ public class RopeGameTest {
 	}
 
 	@GameTest(maxTicks = 40)
+	public void flyingTheRopeNeverHoldsYouAndSlipsPastItsLength(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));
+		level.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+		RopeAnchorEntity rope = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		rope.configure(leaf, true, 3, 0, false);
+		level.addFreshEntity(rope);
+		rope.deployHanging();
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.CREATIVE);
+		player.getAbilities().flying = true;
+		Vec3 pt = rope.anchorPoint();
+		double hand = player.getBbHeight() * 0.75;
+		player.setPos(pt.x, pt.y - 2.0 - hand, pt.z);
+		player.setOnGround(false);
+		helper.assertTrue(rope.startSwing(player), "a flying player should be able to take the rope");
+		Vec3 inside = new Vec3(pt.x + 1.0, pt.y - 2.5 - hand, pt.z);
+		player.setPos(inside);
+		RopeSwingPhysics.tick(player);
+		helper.assertTrue(player.position().distanceTo(inside) < 1.0e-4 && rope.mode() == RopeAnchorEntity.MODE_SWINGING, "flying inside the rope's length, it should neither move nor drop the player");
+		Vec3 atLimit = new Vec3(pt.x + 4.5, pt.y - hand, pt.z);
+		player.setPos(atLimit);
+		RopeSwingPhysics.tick(player);
+		helper.assertTrue(player.position().distanceTo(atLimit) < 1.0e-4 && rope.mode() == RopeAnchorEntity.MODE_SWINGING, "flying just past its length, the rope should not pull the player back");
+		player.setPos(pt.x + 6.0, pt.y - hand, pt.z);
+		RopeSwingPhysics.tick(player);
+		helper.assertTrue(rope.mode() != RopeAnchorEntity.MODE_SWINGING, "flying well past its length, the rope should slip from the hand");
+		rope.clearHanging();
+		rope.discard();
+		level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
 	public void aReleasedRopeCanBeGrabbedWhileItSettles(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));

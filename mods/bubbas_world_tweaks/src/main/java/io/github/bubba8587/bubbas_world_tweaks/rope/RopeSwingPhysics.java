@@ -136,6 +136,13 @@ public final class RopeSwingPhysics {
 				player.setDeltaMovement(player.getDeltaMovement().scale(1.0 - WorldTweaksTuning.ROPE_GRAB_DAMPING * (1.0 - rope.grip() / full)));
 			}
 		}
+		if (flying) {
+			// Flying, the rope never holds you: it trails along and slips from the hand past its length
+			if (!player.level().isClientSide() && dist > full + WorldTweaksTuning.ROPE_FLY_SLIP) {
+				rope.stopSwing();
+			}
+			return;
+		}
 		if (hanging && wantJump != wantShift) {
 			double moved = wantJump ? -WorldTweaksTuning.ROPE_CLIMB_UP : WorldTweaksTuning.ROPE_CLIMB_DOWN;
 			rope.setGrip(Mth.clamp(Math.min(rope.grip(), dist + WorldTweaksTuning.ROPE_CLIMB_DOWN) + moved, WorldTweaksTuning.ROPE_MIN_GRIP, full));

@@ -36,7 +36,7 @@
 - A hanging line is not a ladder: you walk and fall straight through it. **Right-click it anywhere** to grab on, even mid-jump; then you can climb, slide and swing. Grab the very end to keep all your speed; grabbing higher up takes a little of it.
 - **Right-click the bottom end** of a hanging line—or either end of a span—to grab and hold it.
 - While holding an end, **right-click another valid anchor** (a Tripwire Hook for Rope; a Tripwire Hook or Leaves for Swinging Vine) to tie a sagging **catenary span** between them.
-- Holding an end, you can still walk, jump, climb ladders, and fly in Creative. Walk too far and it slips from your hand.
+- Holding a rope, you can still walk, jump, climb ladders, and fly in Creative. Flying, the rope just trails along; fly past its length and it slips from your hand, stop flying and it catches you.
 - Step off an edge while holding the end to **swing** on a rigid pendulum:
   - Use **WASD** to pump momentum mid-swing.
   - Swing into a wall fast enough and it hurts, just as gliding into one does. Ropes pass through blocks, but they never pull you through one.
