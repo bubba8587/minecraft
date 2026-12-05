@@ -71,8 +71,7 @@ public class GlimmerEntity extends PathfinderMob {
 			.openEnded(State.SETTLED, "lights its spot until its owner leaves or a threat arrives")
 			.openEnded(State.PARKED, "parked by right-click until right-clicked again")
 			.limit(State.SPOOKED, WorldTweaksTuning.GLIMMER_SPOOK_TICKS, State.FOLLOWING)
-			.start(State.FOLLOWING)
-			.track(this);
+			.start(State.FOLLOWING);
 
 	private @Nullable UUID ownerUuid;
 	private @Nullable BlockPos targetPos;
@@ -91,6 +90,9 @@ public class GlimmerEntity extends PathfinderMob {
 	public GlimmerEntity(EntityType<? extends GlimmerEntity> type, Level level) {
 		super(type, level);
 		this.moveControl = new FlyingMoveControl<>(this, 20, true);
+		if (!level.isClientSide()) {
+			this.mind.track(this);
+		}
 		this.setNoGravity(true);
 	}
 
