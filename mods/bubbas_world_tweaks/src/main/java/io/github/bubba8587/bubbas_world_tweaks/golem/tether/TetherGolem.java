@@ -65,6 +65,7 @@ public class TetherGolem extends AbstractGolem {
 	private int reelPauseTicks;
 	private int cargoWaitTicks;
 	private int reelStuckTicks;
+	private @Nullable Vec3 reelLastPos;
 	private boolean reelSuppressed;
 
 	private float glow;
@@ -280,10 +281,15 @@ public class TetherGolem extends AbstractGolem {
 		return InteractionResult.SUCCESS;
 	}
 
+	public int reelStuckTicks() {
+		return this.reelStuckTicks;
+	}
+
 	private void cancelReel() {
 		this.reelPauseTicks = 0;
 		this.cargoWaitTicks = 0;
 		this.reelStuckTicks = 0;
+		this.reelLastPos = null;
 		this.transitTargetIndex = -1;
 		this.setReeling(false);
 	}
@@ -522,7 +528,8 @@ public class TetherGolem extends AbstractGolem {
 			return;
 		}
 		this.cargoWaitTicks = 0;
-		double moved = this.position().distanceToSqr(this.xo, this.yo, this.zo);
+		double moved = this.reelLastPos == null ? 1.0 : this.position().distanceToSqr(this.reelLastPos);
+		this.reelLastPos = this.position();
 		this.reelStuckTicks = moved < 0.02 * 0.02 ? this.reelStuckTicks + 1 : 0;
 		if (this.reelStuckTicks > WorldTweaksTuning.TETHER_STUCK_TICKS) {
 			this.cancelReel();

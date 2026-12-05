@@ -153,7 +153,10 @@ public class TetherGolemGameTest {
 		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(4, 1, 4));
 		pig.setLeashedTo(golem, true);
 
+		int[] wedged = {0};
 		helper.succeedWhen(() -> {
+			wedged[0] = Math.max(wedged[0], golem.reelStuckTicks());
+			helper.assertTrue(wedged[0] <= 3, "a golem reeling freely should not count as wedged, counted " + wedged[0]);
 			double golemDist = golem.centerPos().distanceTo(p0);
 			double pigDist = pig.position().distanceTo(p0);
 			helper.assertTrue(!golem.isReeling() && golem.reelPauseTicks() == 0,
