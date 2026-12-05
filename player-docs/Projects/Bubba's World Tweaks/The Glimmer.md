@@ -20,10 +20,11 @@
 
 ## Behavior
 
-- **Following:** drifts behind you with a soft pale yellow-white glow while you are on the move.
-- **Settling:** when you slow down in darkness, the Glimmer looks for an open, uncrowded spot overhead (avoiding tight corners) and settles there, warming into a bright golden glow as it ramps through three light stages (**5 → 10 → 15**).
-- **Parking:** **right-click** a Glimmer to park it in place or call it back to follow you. Its temporary light cleans up automatically whenever it moves on, is unparked, or is removed.
-- **Spooking:** Glimmers dim and dart away from **Wardens**, **Phantoms**, **Endermen**, **Creepers**, and **rain or water**.
+- **Following:** flies along with you like an Allay, with a soft pale yellow-white glow.
+- **Settling:** when you stand still for a couple of seconds somewhere dark, the Glimmer picks an open spot nearby (avoiding tight corners), flits around it for a few seconds as if looking it over, then settles and warms into a bright golden glow through three light stages (**5 → 10 → 15**). Walk more than 12 blocks away and it follows you again.
+- **Looking at you:** a settled Glimmer turns to look at whoever is nearby every so often.
+- **Staying:** **right-click** a Glimmer to make it stay where it is, or right-click again to have it follow. A settled Glimmer told to stay keeps its spot and its light.
+- **Frightened:** Glimmers go dark and dart away from **Wardens**, **Phantoms**, **Endermen**, **Creepers**, **rain or water**, and when hit.
 
 ## See also
 

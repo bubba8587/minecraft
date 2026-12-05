@@ -110,6 +110,9 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		if (entity.mode() == RopeAnchorEntity.MODE_SPANNED) {
 			return entity.farAnchorPoint();
 		}
+		if (entity.mode() == RopeAnchorEntity.MODE_SETTLING) {
+			return entity.settlingEnd(partialTicks);
+		}
 		Entity holder = entity.level().getEntity(entity.holderId());
 		if (holder == null) {
 			return null;

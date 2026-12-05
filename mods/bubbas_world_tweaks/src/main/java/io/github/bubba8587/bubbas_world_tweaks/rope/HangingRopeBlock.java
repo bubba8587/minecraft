@@ -3,6 +3,7 @@ package io.github.bubba8587.bubbas_world_tweaks.rope;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -77,6 +78,15 @@ public class HangingRopeBlock extends Block {
 			}
 		}
 		return super.updateShape(state, level, ticks, pos, dir, neighborPos, neighborState, random);
+	}
+
+	@Override
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		RopeAnchorEntity anchor = Ropes.findAnchorAbove(level, pos, this.vine);
+		if (anchor != null) {
+			anchor.cutAt(pos);
+		}
+		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
 	}
 
 	@Override

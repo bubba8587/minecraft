@@ -218,9 +218,13 @@ public final class WorldTweaksTuning {
 	public static final int SWINGING_VINE_LOOM_OUTPUT = 1;
 	/** Ticks spent airborne swinging before a break-tagged natural Swinging Vine rolls to snap. */
 	public static final int VINE_BREAK_DELAY_TICKS = 18;
-	/** Tangential WASD pump acceleration while swinging, and upward release lift on jump. */
+	/** Tangential WASD pump acceleration while swinging, and the upward speed a jump off the rope adds to the swing's own (a vanilla jump is 0.42). */
 	public static final double ROPE_SWING_PUMP = 0.032;
-	public static final double ROPE_RELEASE_LIFT = 0.14;
+	public static final double ROPE_RELEASE_LIFT = 0.42;
+	/** Let go, a rope sways back to vertical: how long, one sway's length (ticks), and the least sideways offset that sways at all (blocks). */
+	public static final int ROPE_SETTLE_TICKS = 50;
+	public static final int ROPE_SETTLE_PERIOD_TICKS = 20;
+	public static final double ROPE_SETTLE_MIN_SWAY = 0.75;
 	/** Extra reach past the rope's length while holding its end, and how far past that the end slips from the hand. */
 	public static final double ROPE_HOLD_SLACK = 1.0;
 	public static final double ROPE_LET_GO_DISTANCE = 8.0;

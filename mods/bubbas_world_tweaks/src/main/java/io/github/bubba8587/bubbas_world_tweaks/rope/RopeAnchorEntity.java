@@ -1,6 +1,8 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.rope;
 
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,6 +40,7 @@ public class RopeAnchorEntity extends Entity {
 	public static final byte MODE_HANGING = 0;
 	public static final byte MODE_SWINGING = 1;
 	public static final byte MODE_SPANNED = 2;
+	public static final byte MODE_SETTLING = 3;
 
 	private static final EntityDataAccessor<Boolean> DATA_VINE = SynchedEntityData.defineId(RopeAnchorEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Byte> DATA_MODE = SynchedEntityData.defineId(RopeAnchorEntity.class, EntityDataSerializers.BYTE);
@@ -45,6 +48,7 @@ public class RopeAnchorEntity extends Entity {
 	private static final EntityDataAccessor<BlockPos> DATA_ANCHOR = SynchedEntityData.defineId(RopeAnchorEntity.class, EntityDataSerializers.BLOCK_POS);
 	private static final EntityDataAccessor<BlockPos> DATA_FAR_ANCHOR = SynchedEntityData.defineId(RopeAnchorEntity.class, EntityDataSerializers.BLOCK_POS);
 	private static final EntityDataAccessor<Integer> DATA_HOLDER_ID = SynchedEntityData.defineId(RopeAnchorEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Vector3fc> DATA_RELEASE = SynchedEntityData.defineId(RopeAnchorEntity.class, EntityDataSerializers.VECTOR3);
 
 	private int breakChance;
 	private boolean natural;
@@ -52,6 +56,8 @@ public class RopeAnchorEntity extends Entity {
 	private boolean breakRolled;
 	private int deployedCount;
 	private boolean redeployOnLoad;
+	private boolean clearing;
+	private int settleTicks;
 	private boolean holderJumpHeld;
 	private @Nullable UUID holderUuid;
 
@@ -69,6 +75,7 @@ public class RopeAnchorEntity extends Entity {
 		builder.define(DATA_ANCHOR, BlockPos.ZERO);
 		builder.define(DATA_FAR_ANCHOR, BlockPos.ZERO);
 		builder.define(DATA_HOLDER_ID, -1);
+		builder.define(DATA_RELEASE, new Vector3f());
 	}
 
 	public void configure(BlockPos anchor, boolean vine, int length, int breakChance, boolean natural) {
@@ -186,6 +193,7 @@ public class RopeAnchorEntity extends Entity {
 		BlockPos start = this.anchorPos().below();
 		HangingRopeBlock block = this.ropeBlock();
 		int limit = Math.max(this.deployedCount, this.ropeLength()) + 2;
+		this.clearing = true;
 		for (int i = 0; i < limit; i++) {
 			BlockPos p = start.below(i);
 			if (this.level().getBlockState(p).is(block)) {
@@ -194,7 +202,30 @@ public class RopeAnchorEntity extends Entity {
 				break;
 			}
 		}
+		this.clearing = false;
 		this.deployedCount = 0;
+	}
+
+	/** A hanging block of this rope was broken: the rope ends above it and the cut-off segments drop there. */
+	public void cutAt(BlockPos broken) {
+		if (this.clearing || this.mode() != MODE_HANGING) {
+			return;
+		}
+		int kept = this.anchorPos().getY() - 1 - broken.getY();
+		if (kept < 0 || kept >= this.deployedCount) {
+			return;
+		}
+		if (kept == 0) {
+			this.gather(null);
+			return;
+		}
+		int segment = WorldTweaksTuning.ROPE_SEGMENT_LENGTH;
+		int lost = (this.ropeLength() + segment - 1) / segment - (kept + segment - 1) / segment;
+		this.entityData.set(DATA_LENGTH, kept);
+		this.deployedCount = kept;
+		if (lost > 0 && !this.natural) {
+			Block.popResource(this.level(), broken, new ItemStack(this.isVine() ? Ropes.SWINGING_VINE : Ropes.ROPE, lost));
+		}
 	}
 
 	/** Grabs the rope/vine end so the given player begins swinging from anchorPos. */
@@ -255,18 +286,40 @@ public class RopeAnchorEntity extends Entity {
 		if (holder instanceof Player player) {
 			RopeSwingPhysics.unregisterSwing(player);
 			if (jumped) {
-				Vec3 v = player.getDeltaMovement();
-				player.setDeltaMovement(v.x, Math.max(v.y, WorldTweaksTuning.ROPE_RELEASE_LIFT), v.z);
+				Vec3 v = player.getKnownMovement();
+				player.setDeltaMovement(v.x, Math.max(v.y, 0.0) + WorldTweaksTuning.ROPE_RELEASE_LIFT, v.z);
 				player.syncVelocity = true;
 			}
 		}
 		this.entityData.set(DATA_HOLDER_ID, -1);
 		this.holderUuid = null;
 		this.swingTicks = 0;
-		this.entityData.set(DATA_MODE, MODE_HANGING);
-		if (!this.level().isClientSide()) {
-			this.deployHanging();
+		if (this.level().isClientSide()) {
+			return;
 		}
+		Vec3 offset = holder == null ? Vec3.ZERO : holder.getRopeHoldPosition(1.0F).subtract(this.anchorPoint());
+		if (offset.horizontalDistanceSqr() < WorldTweaksTuning.ROPE_SETTLE_MIN_SWAY * WorldTweaksTuning.ROPE_SETTLE_MIN_SWAY) {
+			this.entityData.set(DATA_MODE, MODE_HANGING);
+			this.deployHanging();
+			return;
+		}
+		this.entityData.set(DATA_RELEASE, new Vector3f((float) offset.x, (float) offset.y, (float) offset.z));
+		this.settleTicks = 0;
+		this.entityData.set(DATA_MODE, MODE_SETTLING);
+		this.setHookState(this.anchorPos(), true, false);
+	}
+
+	/** The loose end of a rope swaying back to vertical after it was let go. */
+	public Vec3 settlingEnd(float partialTicks) {
+		Vector3fc release = this.entityData.get(DATA_RELEASE);
+		double length = Math.min(this.ropeLength(), Math.max(1.0, release.length()));
+		double t = this.settleTicks + partialTicks;
+		double fade = Math.max(0.0, 1.0 - t / WorldTweaksTuning.ROPE_SETTLE_TICKS);
+		double sway = fade * fade * Math.cos(Math.PI * 2.0 * t / WorldTweaksTuning.ROPE_SETTLE_PERIOD_TICKS);
+		double x = release.x() * sway;
+		double z = release.z() * sway;
+		double flat = Math.min(length, Math.sqrt(x * x + z * z));
+		return this.anchorPoint().add(x, -Math.sqrt(length * length - flat * flat), z);
 	}
 
 	/** Connects the swinging rope's held end to a second valid anchor, forming a sagging span. */
@@ -356,6 +409,7 @@ public class RopeAnchorEntity extends Entity {
 	public void tick() {
 		super.tick();
 		if (this.level().isClientSide()) {
+			this.settleTicks = this.mode() == MODE_SETTLING ? this.settleTicks + 1 : 0;
 			if (this.mode() == MODE_SWINGING) {
 				Entity holder = this.level().getEntity(this.holderId());
 				if (holder instanceof Player p) {
@@ -385,6 +439,13 @@ public class RopeAnchorEntity extends Entity {
 			} else {
 				this.setHookState(anchor, true, false);
 				this.setHookState(far, true, false);
+			}
+			return;
+		}
+		if (m == MODE_SETTLING) {
+			if (++this.settleTicks >= WorldTweaksTuning.ROPE_SETTLE_TICKS) {
+				this.entityData.set(DATA_MODE, MODE_HANGING);
+				this.deployHanging();
 			}
 			return;
 		}
@@ -454,7 +515,7 @@ public class RopeAnchorEntity extends Entity {
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
 		output.putBoolean("Vine", this.isVine());
-		output.putByte("Mode", this.mode() == MODE_SWINGING ? MODE_HANGING : this.mode());
+		output.putByte("Mode", this.mode() == MODE_SWINGING || this.mode() == MODE_SETTLING ? MODE_HANGING : this.mode());
 		output.putInt("Length", this.ropeLength());
 		output.store("Anchor", BlockPos.CODEC, this.anchorPos());
 		output.store("FarAnchor", BlockPos.CODEC, this.farAnchorPos());
@@ -470,8 +531,8 @@ public class RopeAnchorEntity extends Entity {
 	protected void readAdditionalSaveData(ValueInput input) {
 		this.entityData.set(DATA_VINE, input.getBooleanOr("Vine", false));
 		byte mode = input.getByteOr("Mode", MODE_HANGING);
-		this.entityData.set(DATA_MODE, mode == MODE_SWINGING ? MODE_HANGING : mode);
-		this.redeployOnLoad = mode == MODE_SWINGING;
+		this.entityData.set(DATA_MODE, mode == MODE_SWINGING || mode == MODE_SETTLING ? MODE_HANGING : mode);
+		this.redeployOnLoad = mode == MODE_SWINGING || mode == MODE_SETTLING;
 		this.entityData.set(DATA_LENGTH, input.getIntOr("Length", WorldTweaksTuning.ROPE_SEGMENT_LENGTH));
 		input.read("Anchor", BlockPos.CODEC).ifPresent(pos -> this.entityData.set(DATA_ANCHOR, pos));
 		input.read("FarAnchor", BlockPos.CODEC).ifPresent(pos -> this.entityData.set(DATA_FAR_ANCHOR, pos));

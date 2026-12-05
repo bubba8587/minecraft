@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:empty",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bubbas_totems_artifacts:relic_map_shred",
+          "modifier": {
+            "type": "bubbas_totems_artifacts:random_relic_shred",
+            "unnamed": true
+          }
+        }
+      ]
+    }
+  ]
+}

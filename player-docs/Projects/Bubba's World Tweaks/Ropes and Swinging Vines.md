@@ -25,16 +25,21 @@
 - Right-click the anchor with Rope or Swinging Vine to drop an **8-block** climbable line straight down.
 - Right-click the **anchor** with more Rope or Swinging Vine to extend the line by 8 blocks at a time (up to 64 blocks).
 - Right-click the **anchor** with an **empty hand** to gather the line back.
-- Tripwire Hooks stay visually attached while holding a line and emit a **redstone signal** whenever someone climbs or swings on them.
+- If something blocks the line before its full length, it cannot be extended until it is clear.
+- **Breaking a block of the line cuts it there.** The line stays that length from then on, and any whole 8-block lengths cut off drop as items.
+- Tripwire Hooks emit a **redstone signal** whenever someone climbs or swings on their line.
+- **Pick Block** on a line gives the Rope or Swinging Vine.
 
 ## Swinging and catenary spans
 
 - Only the **ends** can be grabbed (so the middle of a hanging line never gets in your way while climbing).
 - **Right-click the bottom end** of a hanging line—or either end of a span—to grab and hold it.
 - While holding an end, **right-click another valid anchor** (a Tripwire Hook for Rope; a Tripwire Hook or Leaves for Swinging Vine) to tie a sagging **catenary span** between them.
-- Jump off while holding the end to **swing** on a rigid pendulum:
+- Holding an end, you can still walk, jump, climb ladders, and fly in Creative. Walk too far and it slips from your hand.
+- Step off an edge while holding the end to **swing** on a rigid pendulum:
   - Use **WASD** to pump momentum mid-swing.
-  - Press **Space** or **Shift** to let go and launch yourself across the gap.
+  - Press **Space** mid-swing to jump off, keeping your speed with a jump's lift on top. **Sneak** to simply let go.
+- A released line sways back to vertical for a couple of seconds before it can be climbed again.
 
 ## Natural canopy vines
 

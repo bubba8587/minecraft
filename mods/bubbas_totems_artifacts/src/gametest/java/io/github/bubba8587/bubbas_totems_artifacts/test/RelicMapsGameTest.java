@@ -539,4 +539,16 @@ public class RelicMapsGameTest {
 					io.github.bubba8587.bubbas_reworked_mobs.grave.YardKinds.Climate.TEMPERATE);
 		}
 	}
+
+	@GameTest(maxTicks = 20)
+	public void traderShredTableGivesARealShred(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		LootTable table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,
+				Identifier.fromNamespaceAndPath(BubbasTotemsArtifacts.MOD_ID, "gameplay/trader_relic_shred")));
+		List<ItemStack> rolled = table.getRandomItems(new LootParams.Builder(level).create(LootContextParamSets.EMPTY));
+		helper.assertTrue(rolled.size() == 1 && rolled.getFirst().is(Relics.RELIC_MAP_SHRED), "the table rolled " + rolled);
+		RelicShred shred = rolled.getFirst().get(Relics.SHRED);
+		helper.assertTrue(shred != null && shred.unnamed() && shred.count() < shred.size(), "a trader's shred should carry its pieces, got " + shred);
+		helper.succeed();
+	}
 }

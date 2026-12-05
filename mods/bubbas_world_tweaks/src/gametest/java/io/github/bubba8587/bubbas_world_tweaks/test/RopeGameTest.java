@@ -179,4 +179,33 @@ public class RopeGameTest {
 			helper.assertTrue(dropped == 0, "snapped natural vine should drop nothing, found " + dropped);
 		});
 	}
+
+	@GameTest(maxTicks = 40)
+	public void brokenRopeKeepsItsShorterLengthWhenGrabbed(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));
+		level.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+		RopeAnchorEntity rope = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		rope.snapTo(leaf.getX() + 0.5, leaf.getY(), leaf.getZ() + 0.5);
+		rope.configure(leaf, true, 5, 0, false);
+		level.addFreshEntity(rope);
+		rope.deployHanging();
+		helper.assertTrue(level.getBlockState(leaf.below(5)).is(Ropes.HANGING_VINE), "a 5 long rope should hang 5 blocks");
+		level.destroyBlock(leaf.below(3), false);
+		helper.runAfterDelay(5, () -> {
+			helper.assertTrue(rope.ropeLength() == 2, "a rope cut at its 3rd block should be 2 long, was " + rope.ropeLength());
+			helper.assertTrue(level.getBlockState(leaf.below(4)).isAir(), "the rope under the cut should fall away");
+			ServerPlayer player = helper.makeMockServerPlayerInLevel();
+			player.setPos(Vec3.atBottomCenterOf(leaf.below(3)));
+			helper.assertTrue(rope.startSwing(player), "the cut rope's end should be grabbable");
+			helper.assertTrue(rope.ropeLength() == 2, "grabbed, a cut rope should stay 2 long, was " + rope.ropeLength());
+			rope.stopSwing(false);
+			helper.assertTrue(level.getBlockState(leaf.below(2)).is(Ropes.HANGING_VINE) && !level.getBlockState(leaf.below(3)).is(Ropes.HANGING_VINE),
+					"let go, it should hang 2 blocks again");
+			rope.clearHanging();
+			rope.discard();
+			level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);
+			helper.succeed();
+		});
+	}
 }
