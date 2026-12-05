@@ -53,3 +53,6 @@ Each with the default that stands until the owner says otherwise.
 - **Bogged camp weeds:** 26.4 stops light from breaking mushrooms, so the brown mushroom weeds that can die in daylight on 26.3 stop doing so; nothing to change.
 
 - **Rope and Tether Golem on dedicated servers:** with `allow-flight=false`, vanilla's 80-tick floating check may kick a player hanging still on a rope or held up by a Tether Golem's lead; test on a dedicated server and exempt them the way vanilla exempts elytra flight.
+- **Tether Golem's mind is hand-written flags, not `Phases`** (`TetherGolem`: following, reel pause, reeling, suppressed): it has its exits now (cargo wait 100 ticks, wedged 40 ticks, blocked destination), but no player-action table, no response to being hit (the other golems are STARTLED), and it snaps its facing to its velocity. Move it onto `Phases` with a table in `specs/world-tweaks/tether-golem.md` and add it to the minds table.
+- **Rope stops at water and flowing water trims it** (`RopeAnchorEntity.deployHanging` places only into air; the hanging block is washed away like any no-collision block): decide with the owner whether rope should hang through water (waterloggable) for cave diving.
+
