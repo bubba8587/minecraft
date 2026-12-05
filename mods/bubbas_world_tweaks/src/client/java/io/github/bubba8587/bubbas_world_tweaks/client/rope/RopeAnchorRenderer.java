@@ -203,7 +203,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 			} else {
 				// The hanging end block's cord and knot
 				emitTube(vc, pose, pts, arcLen, last, steps, state, tint, -1.0e6F, total - 4.0F * PIXEL, radius, CORD_U0, CORD_U1, false);
-				emitTube(vc, pose, pts, arcLen, last, steps, state, tint, total - 11.0F * PIXEL, total - PIXEL, 2.0F * PIXEL, 6.0F * PIXEL, 10.0F * PIXEL, true);
+				emitTube(vc, pose, pts, arcLen, last, steps, state, tint, total - 5.0F * PIXEL, total - PIXEL, 2.0F * PIXEL, 6.0F * PIXEL, 10.0F * PIXEL, true);
 			}
 			if (!state.vine) {
 				emitKnotCollar(vc, mat, pose, pts[0], pts[1], state.spanned, state.startLight, 1.5F, 3.0F, 6.0F, 0.0F, 9.0F, 3.0F);
