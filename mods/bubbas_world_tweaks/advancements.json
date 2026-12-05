@@ -185,6 +185,24 @@
 			}
 		},
 		{
+			"id": "cant_eat_that",
+			"title": "You Can't Eat That",
+			"description": "Eat a Bonefish anyway",
+			"icon": "bubbas_world_tweaks:bonefish",
+			"parent": "bonefish",
+			"hidden": true,
+			"criteria": {
+				"ate_bonefish": {
+					"trigger": "minecraft:consume_item",
+					"conditions": {
+						"item": {
+							"items": "bubbas_world_tweaks:bonefish"
+						}
+					}
+				}
+			}
+		},
+		{
 			"id": "fish_fry",
 			"title": "Fish Fry",
 			"description": "Catch every kind of lava fish",
