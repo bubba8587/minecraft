@@ -12,6 +12,7 @@ import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolems;
 import io.github.bubba8587.bubbas_world_tweaks.lava.LavaGeysers;
 import io.github.bubba8587.bubbas_world_tweaks.lava.ModParticles;
 import io.github.bubba8587.bubbas_world_tweaks.parasitic.Parasitic;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherLead;
 import io.github.bubba8587.bubbas_world_tweaks.rope.RopeSwingPhysics;
 import io.github.bubba8587.bubbas_world_tweaks.rope.Ropes;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
@@ -51,6 +52,7 @@ public class BubbasWorldTweaks implements ModInitializer {
 			StokerCooking.clearCache();
 			ScuttlerStations.clearAll();
 			RopeSwingPhysics.clearAll();
+			TetherLead.clearAll();
 			io.github.bubba8587.bubbas_world_tweaks.lava.GeyserRides.clearAll();
 		});
 		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> StokerCooking.clearCache());

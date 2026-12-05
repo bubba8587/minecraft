@@ -201,10 +201,8 @@ public final class WorldTweaksTuning {
 	public static final double TETHER_REEL_SPEED = 0.22;
 	/** How close to its current Lodestone the golem counts as parked there (leashing then shuttles to the next one). */
 	public static final double TETHER_STATION_RADIUS = 5.0;
-	/** Lead slack before a leashed player is pulled, pull speed gained per block past it, and the pull speed cap. */
+	/** The length of lead a carried player hangs and swings on (blocks). */
 	public static final double TETHER_PLAYER_SLACK = 3.2;
-	public static final double TETHER_PLAYER_PULL_PER_BLOCK = 0.15;
-	public static final double TETHER_PLAYER_PULL_MAX = 0.3;
 	/** Cargo farther than this makes the golem wait; waiting longer than the tick limit ends the trip. */
 	public static final double TETHER_CARGO_WAIT_DISTANCE = 8.5;
 	public static final int TETHER_CARGO_WAIT_TICKS = 100;

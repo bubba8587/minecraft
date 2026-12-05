@@ -282,6 +282,28 @@ public class RopeGameTest {
 	}
 
 	@GameTest(maxTicks = 40)
+	public void aPlayerHungFromAMovingPointSwingsFreelyAtAFixedLength(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		player.setOnGround(false);
+		Vec3 point = Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 7, 2)));
+		double hand = player.getBbHeight() * 0.75;
+		player.setPos(point.x, point.y - 2.0 - hand, point.z);
+		player.setDeltaMovement(0.2, 0.0, 0.0);
+		RopeSwingPhysics.hangFrom(player, point, 3.2);
+		helper.assertTrue(Math.abs(player.getDeltaMovement().x - 0.2) < 1.0e-6, "inside the lead's length the player should be left alone");
+		player.setPos(point.x, point.y - 3.2 - hand, point.z);
+		Vec3 moved = point.add(1.0, 0.0, 0.0);
+		RopeSwingPhysics.hangFrom(player, moved, 3.2);
+		double dist = player.position().add(0.0, hand, 0.0).distanceTo(moved);
+		helper.assertTrue(Math.abs(dist - 3.2) < 0.01, "a moved point should carry the player along at the lead's length, got " + dist);
+		Vec3 vel = player.getDeltaMovement();
+		Vec3 out = player.position().add(0.0, hand, 0.0).subtract(moved).normalize();
+		helper.assertTrue(vel.dot(out) < 1.0e-6 && vel.horizontalDistance() > 0.15, "the player should keep their sideways swing and lose only the speed along the lead, got " + vel);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
 	public void flyingTheRopeNeverHoldsYouAndSlipsPastItsLength(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));

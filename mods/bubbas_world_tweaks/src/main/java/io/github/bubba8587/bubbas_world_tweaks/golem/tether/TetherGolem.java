@@ -304,6 +304,7 @@ public class TetherGolem extends AbstractGolem {
 	@Override
 	public void tick() {
 		super.tick();
+		TetherLead.note(this);
 		if (this.level().isClientSide()) {
 			this.glowO = this.glow;
 			float target = (this.isFollowing() || this.isReeling()) ? 1.0F : 0.45F;
@@ -546,7 +547,7 @@ public class TetherGolem extends AbstractGolem {
 		}
 	}
 
-	/** Arrived: holds still over its Lodestone and keeps towing its riders as on the trip, until they have landed or the wait is up. */
+	/** Arrived: holds still over its Lodestone with its riders still hanging on the lead, until they have landed or the wait is up. */
 	private void tickLanding(ServerLevel server, List<Entity> cargo) {
 		this.setDeltaMovement(Vec3.ZERO);
 		Vec3 here = this.centerPos();
@@ -566,18 +567,10 @@ public class TetherGolem extends AbstractGolem {
 		}
 	}
 
-	/** Draws a player on its lead toward itself once the lead is past its slack; returns how far away they are. */
+	/** A player on its lead swings under it by {@link TetherLead}; here the server only spares them the fall and reports how far away they are. */
 	private double towPlayer(Entity player, Vec3 here) {
-		Vec3 pullDir = here.subtract(player.position().add(0.0, player.getBbHeight() * 0.5, 0.0));
-		double dist = pullDir.length();
-		if (dist > WorldTweaksTuning.TETHER_PLAYER_SLACK) {
-			double speed = Math.min(WorldTweaksTuning.TETHER_PLAYER_PULL_MAX,
-					(dist - WorldTweaksTuning.TETHER_PLAYER_SLACK) * WorldTweaksTuning.TETHER_PLAYER_PULL_PER_BLOCK);
-			player.setDeltaMovement(pullDir.scale(speed / dist));
-			player.syncVelocity = true;
-			player.resetFallDistance();
-		}
-		return dist;
+		player.resetFallDistance();
+		return here.distanceTo(player.position().add(0.0, player.getBbHeight() * 0.5, 0.0));
 	}
 
 	/** Shulker-bullet-style cardinal gliding toward a hover spot beside/above the player, once the player has moved off. */

@@ -55,6 +55,30 @@ public final class RopeSwingPhysics {
 	}
 
 	/** Called at the end of Player.tick on both client and server. */
+	/** Holds a player to within {@code length} of a point that may itself be moving: a rigid pendulum with no bounce, free to swing. */
+	public static void hangFrom(Player player, Vec3 anchor, double length) {
+		double handOffset = player.getBbHeight() * 0.75;
+		Vec3 toPlayer = player.position().add(0.0, handOffset, 0.0).subtract(anchor);
+		double dist = toPlayer.length();
+		if (dist <= length || dist < 1.0e-4) {
+			return;
+		}
+		Vec3 rHat = toPlayer.scale(1.0 / dist);
+		Vec3 held = anchor.add(rHat.scale(length));
+		pull(player, new Vec3(held.x, held.y - handOffset, held.z));
+		Vec3 vel = player.getDeltaMovement();
+		double outward = vel.dot(rHat);
+		if (outward > 0.0) {
+			vel = vel.subtract(rHat.scale(outward));
+		}
+		if (isHanging(player)) {
+			double keep = WorldTweaksTuning.ROPE_SWING_DRAG / 0.91;
+			vel = new Vec3(vel.x * keep, vel.y, vel.z * keep);
+		}
+		player.setDeltaMovement(vel);
+		player.resetFallDistance();
+	}
+
 	/** Whether the player is holding a rope right now (a client that has just leapt off no longer is). */
 	public static boolean holdsRope(Player player) {
 		RopeAnchorEntity rope = activeSwing(player);
