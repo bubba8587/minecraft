@@ -1,0 +1,30 @@
+{
+  "parent": "bubbas_world_tweaks:bonefish",
+  "criteria": {
+    "ate_bonefish": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "bubbas_world_tweaks:bonefish"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_world_tweaks:bonefish"
+    },
+    "title": {
+      "translate": "advancements.bubbas_world_tweaks.cant_eat_that.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_world_tweaks.cant_eat_that.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "ate_bonefish"
+    ]
+  ]
+}

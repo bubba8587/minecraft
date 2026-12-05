@@ -127,7 +127,12 @@ public class LavaFishingGameTest {
 				"cod and salmon should feed like cooked cod (5) and cooked salmon (6)");
 		puffer(helper, LavaFish.BLAZE_PUFFER, false);
 		puffer(helper, LavaFish.GHOST_PUFFER, true);
-		helper.assertTrue(!new ItemStack(LavaFish.BONEFISH).has(DataComponents.FOOD), "bonefish is bones, not food");
+		ItemStack bonefish = new ItemStack(LavaFish.BONEFISH);
+		helper.assertTrue(food(LavaFish.BONEFISH) == 0 && bonefish.get(DataComponents.FOOD).saturation() == 0.0F && bonefish.get(DataComponents.FOOD).canAlwaysEat(),
+				"bonefish can always be eaten and feeds nothing");
+		helper.assertTrue(bonefish.get(DataComponents.CONSUMABLE).onConsumeEffects().stream()
+				.anyMatch(e -> e instanceof io.github.bubba8587.bubbas_world_tweaks.fishing.BoneChokeConsumeEffect c && c.damage() == WorldTweaksTuning.BONEFISH_EAT_DAMAGE),
+				"eating a bonefish should hurt");
 		helper.succeed();
 	}
 

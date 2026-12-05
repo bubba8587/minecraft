@@ -22,6 +22,8 @@ public final class WorldTweaksTuning {
 	public static final int CHEST_EMBER_SALMON_WEIGHT = 6;
 	public static final int CHEST_BLAZE_PUFFER_WEIGHT = 2;
 	public static final int CHEST_BONEFISH_WEIGHT = 2;
+	/** Damage from eating a Bonefish, which feeds nothing (a cactus prick or a sweet berry bush: 1). */
+	public static final float BONEFISH_EAT_DAMAGE = 2.0F;
 	public static final int CHEST_SOUL_SALMON_WEIGHT = 1;
 	public static final int CHEST_GHOST_PUFFER_WEIGHT = 1;
 	/** Chance one of those chests holds a Fire Fishing book. */

@@ -36,8 +36,8 @@ public final class SoulfireTuning {
 	/** Phasing from one Eye of the Soul (ticks): 10 s. */
 	public static final int PHASING_TICKS = 200;
 	/** Phasing blindness fades in over this many ticks, and out over the last this many (vanilla's effect blend, as Darkness). */
-	public static final int PHASING_FADE_IN_TICKS = 10;
-	public static final int PHASING_FADE_OUT_TICKS = 40;
+	public static final int PHASING_FADE_IN_TICKS = 2;
+	public static final int PHASING_FADE_OUT_TICKS = 10;
 	/** Blocks walked between soul sounds while passing through blocks. */
 	public static final float PHASING_SOUND_STRIDE = 1.5F;
 	/** Eyes of the Soul per stack, and seconds before a player can use another. */

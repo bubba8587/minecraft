@@ -262,6 +262,7 @@ Built: source `mods/bubbas_infused_gems/advancements.json` (`python3 tools/advan
 | **Roll Out the Barrel** | Watch a Scuttler Golem deliver a barrel between two sculk pads | goal | — | `barrel` | World Tweaks |
 | **Hot Catch** | Catch a lava fish | task | — | `bubbas_world_tweaks:magma_cod` | World Tweaks |
 | **Bad to the Bone** | Catch a Bonefish from Soulfire Lava | task | — | `bubbas_world_tweaks:bonefish` | Hot Catch |
+| **You Can't Eat That** | Eat a Bonefish anyway | task, hidden | — | `bubbas_world_tweaks:bonefish` | Bad to the Bone |
 | **Fish Fry** | Catch every kind of lava fish | goal | — | `bubbas_world_tweaks:ember_salmon` | Bad to the Bone |
 | **Ghosted** | Eat a Ghost Puffer | task, hidden | — | `bubbas_world_tweaks:ghost_puffer` | Hot Catch |
 | **Wrong Bait** | Burn a fishing line in lava without Fire Fishing | task, hidden | — | `fishing_rod` | World Tweaks |
@@ -284,6 +285,7 @@ Built: source `mods/bubbas_infused_gems/advancements.json` (`python3 tools/advan
 - `scuttler_deliver`: **C** `scuttler_delivered` (players within 16 blocks of the drop-off when a Scuttler sets the barrel down there)
 - `hot_catch`: **V** `fishing_rod_hooked`, item in `#bubbas_world_tweaks:lava_fishes`. Needs Fire Fishing or Soulguard on the rod, so it marks having found one (`specs/world-tweaks/lava-fishing.md`)
 - `bonefish`: **V** `fishing_rod_hooked`, item `bubbas_world_tweaks:bonefish`
+- `cant_eat_that`: **V** `consume_item`, item `bubbas_world_tweaks:bonefish` (hidden: it feeds nothing and hurts)
 - `fish_fry`: **V** `fishing_rod_hooked`, six criteria (all), one per lava fish
 - `ghosted`: **V** `consume_item`, item `bubbas_world_tweaks:ghost_puffer` (hidden: with Reworked Mobs it phases you through the floor)
 - `burned_line`: **C** `lava_line_burned` (a rod without the needed enchantment burns up in lava, `FishingHookLavaMixin`)

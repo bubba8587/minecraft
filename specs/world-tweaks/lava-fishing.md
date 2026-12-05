@@ -53,7 +53,7 @@ Owner: "recolored and renamed vanilla fish as the actual catches. they should be
 
 | Vanilla fish (weight) | Lava fish | Soulfire Lava fish | Food |
 |---|---|---|---|
-| Cod (60) | Magma Cod | **Bonefish** | Magma Cod as cooked cod: 5 hunger, 6 saturation. Bonefish isn't food: it crafts into 3 bone meal, like a bone |
+| Cod (60) | Magma Cod | **Bonefish** | Magma Cod as cooked cod: 5 hunger, 6 saturation. Bonefish crafts into 3 bone meal, like a bone. It can be eaten at any time for 0 hunger and 0 saturation and hurts `BONEFISH_EAT_DAMAGE` 2 (one heart, cactus damage; a cactus prick is 1) through `BoneChokeConsumeEffect`, which earns the hidden advancement You Can't Eat That |
 | Salmon (25) | Ember Salmon | Soul Salmon | As cooked salmon: 6 hunger, 9.6 saturation. Soul Salmon also drops 3 to 7 experience when eaten (`SOUL_SALMON_XP_MIN`/`MAX`; a fishing catch gives 1 to 6, a Bottle o' Enchanting 3 to 11) |
 | Pufferfish (13) | Blaze Puffer | Ghost Puffer | 1 hunger like a pufferfish, no Poison. Blaze Puffer keeps Hunger III and Nausea for 15 s, sets you on fire for `PUFFER_BURN_SECONDS` (8 s) and brews Fire Resistance. Ghost Puffer has no Hunger or Nausea: it starts 3 s of Phasing with Reworked Mobs, which already burns you with Soulfire while it lasts |
 

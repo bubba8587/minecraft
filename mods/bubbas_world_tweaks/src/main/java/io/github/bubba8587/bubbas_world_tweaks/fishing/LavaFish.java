@@ -18,6 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
@@ -33,7 +34,9 @@ public final class LavaFish {
 	public static final Item BLAZE_PUFFER = fish("blaze_puffer", p -> p.food(Foods.PUFFERFISH, puffer(false)));
 
 	// --- Soulfire Lava ---
-	public static final Item BONEFISH = fish("bonefish", p -> p);
+	public static final Item BONEFISH = fish("bonefish", p -> p.food(
+			new FoodProperties.Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build(),
+			Consumables.defaultFood().onConsume(new BoneChokeConsumeEffect(WorldTweaksTuning.BONEFISH_EAT_DAMAGE)).build()));
 	public static final Item SOUL_SALMON = fish("soul_salmon", p -> p.food(Foods.COOKED_SALMON, Consumables.defaultFood()
 			.onConsume(new ExperienceConsumeEffect(WorldTweaksTuning.SOUL_SALMON_XP_MIN, WorldTweaksTuning.SOUL_SALMON_XP_MAX)).build()));
 	public static final Item GHOST_PUFFER = fish("ghost_puffer", p -> p.food(Foods.PUFFERFISH, puffer(true)));
@@ -63,6 +66,7 @@ public final class LavaFish {
 		Registry.register(BuiltInRegistries.CONSUME_EFFECT_TYPE, BubbasWorldTweaks.id("ignite"), IgniteConsumeEffect.TYPE);
 		Registry.register(BuiltInRegistries.CONSUME_EFFECT_TYPE, BubbasWorldTweaks.id("experience"), ExperienceConsumeEffect.TYPE);
 		Registry.register(BuiltInRegistries.CONSUME_EFFECT_TYPE, BubbasWorldTweaks.id("phasing"), PhasingConsumeEffect.TYPE);
+		Registry.register(BuiltInRegistries.CONSUME_EFFECT_TYPE, BubbasWorldTweaks.id("bone_choke"), BoneChokeConsumeEffect.TYPE);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(entries -> {
 			Item after = Items.PUFFERFISH;
 			for (Item fish : ALL) {
