@@ -208,4 +208,29 @@ public class RopeGameTest {
 			helper.succeed();
 		});
 	}
+
+	@GameTest(maxTicks = 40)
+	public void aReleasedRopeCanBeGrabbedWhileItSettles(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));
+		level.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+		RopeAnchorEntity rope = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		rope.configure(leaf, true, 4, 0, false);
+		level.addFreshEntity(rope);
+		rope.deployHanging();
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setPos(Vec3.atBottomCenterOf(leaf.below(5)).add(2.5, 0.0, 0.0));
+		helper.assertTrue(rope.startSwing(player), "the rope's end should be grabbable");
+		rope.stopSwing(false);
+		helper.assertTrue(rope.mode() == RopeAnchorEntity.MODE_SETTLING, "let go off to one side, the rope should sway back");
+		helper.runAfterDelay(8, () -> {
+			helper.assertTrue(rope.isPickable() && rope.position().distanceTo(rope.settlingEnd(0.0F)) < 1.0, "settling, its loose end should be there to grab");
+			helper.assertTrue(rope.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO) == InteractionResult.SUCCESS
+					&& rope.mode() == RopeAnchorEntity.MODE_SWINGING, "right-clicking the swaying end should grab it");
+			helper.assertTrue(rope.position().distanceTo(Vec3.atCenterOf(leaf)) < 0.1, "grabbed, the anchor should be back on its block");
+			rope.discard();
+			level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);
+			helper.succeed();
+		});
+	}
 }

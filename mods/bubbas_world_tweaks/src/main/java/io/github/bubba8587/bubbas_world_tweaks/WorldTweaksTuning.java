@@ -206,6 +206,8 @@ public final class WorldTweaksTuning {
 	/** Cargo farther than this makes the golem wait; waiting longer than the tick limit ends the trip. */
 	public static final double TETHER_CARGO_WAIT_DISTANCE = 8.5;
 	public static final int TETHER_CARGO_WAIT_TICKS = 100;
+	/** Reeling: wedged against blocks this long (ticks), it gives the trip up. */
+	public static final int TETHER_STUCK_TICKS = 40;
 	/** Maximum Lodestone stations a single Tether Golem remembers in its cycle. */
 	public static final int TETHER_MAX_STATIONS = 4;
 

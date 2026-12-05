@@ -64,6 +64,7 @@ public class TetherGolem extends AbstractGolem {
 	private double targetDeltaZ;
 	private int reelPauseTicks;
 	private int cargoWaitTicks;
+	private int reelStuckTicks;
 	private boolean reelSuppressed;
 
 	private float glow;
@@ -72,7 +73,6 @@ public class TetherGolem extends AbstractGolem {
 	public TetherGolem(EntityType<? extends TetherGolem> type, Level level) {
 		super(type, level);
 		this.setNoGravity(true);
-		this.noPhysics = false;
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -283,7 +283,7 @@ public class TetherGolem extends AbstractGolem {
 	private void cancelReel() {
 		this.reelPauseTicks = 0;
 		this.cargoWaitTicks = 0;
-		this.noPhysics = false;
+		this.reelStuckTicks = 0;
 		this.transitTargetIndex = -1;
 		this.setReeling(false);
 	}
@@ -349,7 +349,6 @@ public class TetherGolem extends AbstractGolem {
 				}
 				if (this.reelPauseTicks == 0) {
 					this.setReeling(true);
-					this.noPhysics = true;
 					this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.5F);
 				}
 			}
@@ -523,6 +522,15 @@ public class TetherGolem extends AbstractGolem {
 			return;
 		}
 		this.cargoWaitTicks = 0;
+		double moved = this.position().distanceToSqr(this.xo, this.yo, this.zo);
+		this.reelStuckTicks = moved < 0.02 * 0.02 ? this.reelStuckTicks + 1 : 0;
+		if (this.reelStuckTicks > WorldTweaksTuning.TETHER_STUCK_TICKS) {
+			this.cancelReel();
+			this.reelSuppressed = true;
+			this.setDeltaMovement(Vec3.ZERO);
+			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.8F, 0.55F);
+			return;
+		}
 
 		Vec3 step = target.subtract(here);
 		double dist = step.length();
@@ -772,7 +780,6 @@ public class TetherGolem extends AbstractGolem {
 		this.setFollowing(input.getBooleanOr("following", false));
 		this.setReeling(input.getBooleanOr("reeling", false));
 		this.reelPauseTicks = input.getIntOr("reel_pause", 0);
-		this.noPhysics = this.isReeling();
 		this.transitTargetIndex = input.getIntOr("transit_target", -1);
 		input.getIntArray("path").ifPresent(this.path::decode);
 		if (!this.stations.isEmpty() && this.path.isEmpty()) {

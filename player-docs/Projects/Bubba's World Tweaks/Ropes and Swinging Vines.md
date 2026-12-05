@@ -26,7 +26,7 @@
 - Right-click the **anchor** with more Rope or Swinging Vine to extend the line by 8 blocks at a time (up to 64 blocks).
 - Right-click the **anchor** with an **empty hand** to gather the line back.
 - If something blocks the line before its full length, it cannot be extended until it is clear.
-- **Breaking a block of the line cuts it there.** The line stays that length from then on, and any whole 8-block lengths cut off drop as items.
+- **Breaking a block of the line trims it there.** The line stays that length from then on. Trimming drops nothing, but taking the whole line down (gathering it, or breaking its top block) gives back every Rope or Swinging Vine you put into it.
 - Tripwire Hooks emit a **redstone signal** whenever someone climbs or swings on their line.
 - **Pick Block** on a line gives the Rope or Swinging Vine.
 
@@ -39,7 +39,7 @@
 - Step off an edge while holding the end to **swing** on a rigid pendulum:
   - Use **WASD** to pump momentum mid-swing.
   - Press **Space** mid-swing to jump off, keeping your speed with a jump's lift on top. **Sneak** to simply let go.
-- A released line sways back to vertical for a couple of seconds before it can be climbed again.
+- A released line sways back to vertical for a couple of seconds before it can be climbed again. You can grab its end again while it sways.
 
 ## Natural canopy vines
 
