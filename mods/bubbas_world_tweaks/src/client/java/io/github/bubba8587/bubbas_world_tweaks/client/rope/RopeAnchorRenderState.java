@@ -12,6 +12,7 @@ public class RopeAnchorRenderState extends EntityRenderState {
 	public boolean spanned;
 	public boolean hookDrop;
 	public float tail;
+	public float textureStart;
 	public Vec3 startOffset = Vec3.ZERO;
 	public Vec3 endOffset = Vec3.ZERO;
 	public int startLight = 0xF000F0;

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import net.minecraft.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
@@ -397,12 +398,26 @@ public class RopeAnchorEntity extends Entity {
 		return this.startSwing(player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 	}
 
+	/** How far this rope hangs as blocks: its length, or less where a block stops it (blocks below the anchor). */
+	public int hangLength() {
+		HangingRopeBlock block = this.ropeBlock();
+		BlockPos start = this.anchorPos().below();
+		int len = this.ropeLength();
+		for (int i = 0; i < len; i++) {
+			if (!block.canHangIn(this.level().getBlockState(start.below(i)))) {
+				return i;
+			}
+		}
+		return len;
+	}
+
 	/** The loose end of a rope swaying back to vertical after it was let go. */
 	public Vec3 settlingEnd(float partialTicks) {
 		Vector3fc release = this.entityData.get(DATA_RELEASE);
-		double length = Math.min(this.ropeLength(), Math.max(1.0, release.length()));
 		double t = this.settleTicks + partialTicks;
 		double fade = Math.max(0.0, 1.0 - t / WorldTweaksTuning.ROPE_SETTLE_TICKS);
+		double held = Math.max(1.0, release.length());
+		double length = Mth.lerp(fade, Math.min(held, this.hangLength()), held);
 		double sway = fade * fade * Math.cos(Math.PI * 2.0 * t / WorldTweaksTuning.ROPE_SETTLE_PERIOD_TICKS);
 		double x = release.x() * sway;
 		double z = release.z() * sway;

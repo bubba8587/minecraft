@@ -102,7 +102,9 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		state.endOffset = end.subtract(origin);
 		state.startLight = packedLight(entity.level(), BlockPos.containing(start));
 		state.endLight = packedLight(entity.level(), BlockPos.containing(end));
-		state.tail = mode == RopeAnchorEntity.MODE_SWINGING ? (float) Math.max(0.0, entity.ropeLength() - end.distanceTo(start)) : 0.0F;
+		state.tail = mode == RopeAnchorEntity.MODE_SWINGING ? (float) Math.max(0.0, entity.ropeLength() - end.distanceTo(start))
+				: mode == RopeAnchorEntity.MODE_SETTLING ? (float) Math.max(0.0, entity.hangLength() - end.distanceTo(start)) : 0.0F;
+		state.textureStart = state.spanned ? 0.0F : (float) (entity.anchorPos().getY() - start.y);
 	}
 
 	private static int packedLight(Level level, BlockPos pos) {
@@ -174,7 +176,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 				z += (float) sideAxis.z * wobble;
 			}
 			pts[i] = new Vec3(x, y, z);
-			arcLen[i] = i == 0 ? 0.0F : arcLen[i - 1] + (float) pts[i].distanceTo(pts[i - 1]);
+			arcLen[i] = i == 0 ? state.textureStart : arcLen[i - 1] + (float) pts[i].distanceTo(pts[i - 1]);
 		}
 
 		int tint = state.vine ? state.tint : -1;
@@ -194,7 +196,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 					continue;
 				}
 				tang = tang.normalize();
-				Vec3 up = Math.abs(tang.y) > 0.92 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0);
+				Vec3 up = crossAxis(tang, state.spanned);
 				Vec3 right = tang.cross(up).normalize();
 				Vec3 normalUp = right.cross(tang).normalize();
 
@@ -213,11 +215,11 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 			}
 			// For Rope, add neat wrapped knot collars at both anchor endpoints
 			if (!state.vine) {
-				emitKnotCollar(vc, mat, pose, pts[0], pts[1], state.startLight, 1.5F, 3.0F, 6.0F, 0.0F, 9.0F, 3.0F);
+				emitKnotCollar(vc, mat, pose, pts[0], pts[1], state.spanned, state.startLight, 1.5F, 3.0F, 6.0F, 0.0F, 9.0F, 3.0F);
 				if (state.spanned) {
-					emitKnotCollar(vc, mat, pose, pts[steps], pts[steps - 1], state.endLight, 1.5F, 3.0F, 6.0F, 0.0F, 9.0F, 3.0F);
+					emitKnotCollar(vc, mat, pose, pts[steps], pts[steps - 1], state.spanned, state.endLight, 1.5F, 3.0F, 6.0F, 0.0F, 9.0F, 3.0F);
 				} else if (!state.hookDrop) {
-					emitKnotCollar(vc, mat, pose, pts[last], pts[last - 1], state.endLight, 2.0F, 4.0F, 6.0F, 11.0F, 10.0F, 15.0F);
+					emitKnotCollar(vc, mat, pose, pts[last], pts[last - 1], state.spanned, state.endLight, 2.0F, 4.0F, 6.0F, 11.0F, 10.0F, 15.0F);
 				}
 			}
 		});
@@ -235,7 +237,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 						continue;
 					}
 					tang = tang.normalize();
-					Vec3 up = Math.abs(tang.y) > 0.92 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0);
+					Vec3 up = crossAxis(tang, state.spanned);
 					Vec3 right = tang.cross(up).normalize();
 					Vec3 normalUp = right.cross(tang).normalize();
 					int light = i < steps / 2 ? state.startLight : state.endLight;
@@ -288,6 +290,14 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		poseStack.popPose();
 	}
 
+	/** The axis the cord's cross-section is squared to: a hanging or held cord keeps the hanging block's world-aligned faces at every angle. */
+	private static Vec3 crossAxis(Vec3 tang, boolean spanned) {
+		if (spanned) {
+			return Math.abs(tang.y) > 0.92 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0);
+		}
+		return Math.abs(tang.x) > 0.9 ? new Vec3(0.0, 0.0, 1.0) : new Vec3(1.0, 0.0, 0.0);
+	}
+
 	private static Vec3[] ring(Vec3 center, Vec3 right, Vec3 up, float r) {
 		return new Vec3[] {
 				center.add(up.scale(r)).add(right.scale(-r)),
@@ -298,7 +308,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 	}
 
 	private static void emitKnotCollar(VertexConsumer vc, Matrix4f mat, PoseStack.Pose pose,
-			Vec3 anchor, Vec3 toward, int light, float radiusPx, float lenPx, float u0Px, float v0Px, float u1Px, float v1Px) {
+			Vec3 anchor, Vec3 toward, boolean spanned, int light, float radiusPx, float lenPx, float u0Px, float v0Px, float u1Px, float v1Px) {
 		int tint = -1;
 		float radius = radiusPx * PIXEL;
 		float len = lenPx * PIXEL;
@@ -307,7 +317,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 			return;
 		}
 		tang = tang.normalize();
-		Vec3 up = Math.abs(tang.y) > 0.92 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0);
+		Vec3 up = crossAxis(tang, spanned);
 		Vec3 right = tang.cross(up).normalize();
 		Vec3 normalUp = right.cross(tang).normalize();
 		Vec3 p1 = anchor.add(tang.scale(len));
