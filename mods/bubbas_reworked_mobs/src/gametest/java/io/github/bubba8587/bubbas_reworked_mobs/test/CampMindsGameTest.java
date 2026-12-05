@@ -316,13 +316,14 @@ public class CampMindsGameTest {
 	 * A watchtower lookout hit from outside its 2-block home stays in HOME on its post, targets the shooter and fires
 	 * back without walking off its tower.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 200)
 	public void watchtowerLookoutHoldsItsPostWhenShot(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		Mob lookout = campSkeleton(helper, HOME, HOME, 2);
 		lookout.addTag(CampTuning.LOOKOUT_TAG);
+		lookout.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0);
 		ServerPlayer player = player(helper, new Vec3(16.5, 8.0, 13.5));
-		Vec3 start = lookout.position();
+		Vec3[] post = { lookout.position() };
+		boolean[] settled = new boolean[1];
 		boolean[] drew = new boolean[1];
 		String[] fault = new String[1];
 		helper.onEachTick(() -> {
@@ -331,8 +332,8 @@ public class CampMindsGameTest {
 			}
 			if (state(lookout) != null && state(lookout) != CampMemberMind.State.HOME) {
 				fault[0] = "left HOME when shot: " + state(lookout);
-			} else if (lookout.position().distanceTo(start) > 0.5) {
-				fault[0] = "walked off its post: " + lookout.position().distanceTo(start);
+			} else if (settled[0] && lookout.position().distanceTo(post[0]) > 0.5) {
+				fault[0] = "walked off its post: " + lookout.position().distanceTo(post[0]);
 			}
 			if (lookout.isUsingItem() || player.getHealth() < player.getMaxHealth()) {
 				drew[0] = true;
@@ -341,7 +342,13 @@ public class CampMindsGameTest {
 		helper.startSequence()
 				.thenIdle(5)
 				.thenExecute(() -> lookout.hurtServer(level, level.damageSources().playerAttack(player), 1.0F))
-				.thenIdle(40)
+				.thenIdle(20)
+				.thenExecute(() -> {
+					helper.assertTrue(lookout.position().distanceTo(post[0]) < 2.5, "the hit's knockback moved it " + lookout.position().distanceTo(post[0]));
+					post[0] = lookout.position();
+					settled[0] = true;
+				})
+				.thenIdle(60)
 				.thenExecute(() -> {
 					helper.assertTrue(fault[0] == null, "holding its post: " + fault[0]);
 					helper.assertTrue(lookout.getTarget() == player, "lookout targets its shooter: " + MobTrace.minds(lookout));

@@ -98,4 +98,10 @@ public class ReworkedMobsCoreGameTest {
 	public void everyAdvancementLoads(GameTestHelper helper) {
 		new AdvancementGameTest().everyAdvancementLoads(helper);
 	}
+
+	/** A watchtower lookout answers a hit with its bow from its post (the bow range patch runs here). */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 200)
+	public void campLookoutFiresBackFromItsPost(GameTestHelper helper) {
+		new CampMindsGameTest().watchtowerLookoutHoldsItsPostWhenShot(helper);
+	}
 }
