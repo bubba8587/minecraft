@@ -43,6 +43,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 	private static final Identifier VINE_STEM_TEX = BubbasWorldTweaks.id("textures/block/hanging_vine_stem.png");
 	private static final Identifier VINE_LEAF_TEX = BubbasWorldTweaks.id("textures/block/hanging_vine.png");
 	private static final float LEAF_HALF_WIDTH = 4.5F * PIXEL * Mth.SQRT_OF_TWO;
+	private static final Identifier VINE_END_TEX = BubbasWorldTweaks.id("textures/block/hanging_vine_end.png");
 	private static final Identifier VINE_DRAPE_TEX = BubbasWorldTweaks.id("textures/block/hanging_vine_drape.png");
 
 	public RopeAnchorRenderer(EntityRendererProvider.Context context) {
@@ -103,7 +104,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		state.startLight = packedLight(entity.level(), BlockPos.containing(start));
 		state.endLight = packedLight(entity.level(), BlockPos.containing(end));
 		state.tail = mode == RopeAnchorEntity.MODE_SWINGING ? (float) Math.max(0.0, entity.heldLength() - end.distanceTo(start))
-				: mode == RopeAnchorEntity.MODE_SETTLING ? (float) Math.max(0.0, entity.hangLength() - end.distanceTo(start)) : 0.0F;
+				: mode == RopeAnchorEntity.MODE_SETTLING ? (float) Math.max(0.0, entity.hangReach() - end.distanceTo(start)) : 0.0F;
 		state.tailDirection = entity.tailDirection(partialTicks);
 		state.textureStart = state.spanned ? 0.0F : (float) (entity.anchorPos().getY() - start.y);
 	}
@@ -229,28 +230,11 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 
 		// 2. For Swinging Vines, drape real alpha-cutout vanilla-vine leaf curtains underneath & along the curve
 		if (state.vine && !state.spanned && !state.hookDrop) {
-			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(VINE_LEAF_TEX), (pose, vc) -> {
-				Matrix4f mat = pose.pose();
-				Vec3 flat = new Vec3(0.0, 1.0, 0.0);
-				for (int i = 0; i < last; i++) {
-					Vec3 p0 = pts[i];
-					Vec3 p1 = pts[i + 1];
-					Vec3 tang = p1.subtract(p0);
-					if (tang.lengthSqr() < 1e-6) {
-						continue;
-					}
-					tang = tang.normalize();
-					Vec3 up = crossAxis(tang, state.spanned);
-					Vec3 right = tang.cross(up).normalize();
-					Vec3 normalUp = right.cross(tang).normalize();
-					int light = i < steps / 2 ? state.startLight : state.endLight;
-					for (int plane = 0; plane < 2; plane++) {
-						Vec3 across = right.add(normalUp.scale(plane == 0 ? 1.0 : -1.0)).normalize().scale(LEAF_HALF_WIDTH);
-						emitQuad(vc, mat, pose, p0.subtract(across), p0.add(across), p1.add(across), p1.subtract(across),
-								3.0F * PIXEL, arcLen[i], 13.0F * PIXEL, arcLen[i + 1], flat, light, tint);
-					}
-				}
-			});
+			float endFrom = Math.max(state.textureStart, arcLen[last] - 1.0F);
+			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(VINE_LEAF_TEX), (pose, vc) ->
+					emitLeaves(vc, pose, pts, arcLen, last, steps, state, tint, -1.0e6F, endFrom, 0.0F));
+			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(VINE_END_TEX), (pose, vc) ->
+					emitLeaves(vc, pose, pts, arcLen, last, steps, state, tint, endFrom, 1.0e6F, endFrom));
 		}
 		if (state.vine && state.spanned && !state.hookDrop) {
 			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(VINE_DRAPE_TEX), (pose, vc) -> {
@@ -291,6 +275,34 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		}
 
 		poseStack.popPose();
+	}
+
+	/** The vine's two crossed leaf planes along the stretch of cord between two distances from its start; the texture runs from {@code textureFrom}. */
+	private static void emitLeaves(VertexConsumer vc, PoseStack.Pose pose, Vec3[] pts, float[] arcLen, int last, int steps,
+			RopeAnchorRenderState state, int tint, float from, float to, float textureFrom) {
+		Matrix4f mat = pose.pose();
+		Vec3 flat = new Vec3(0.0, 1.0, 0.0);
+		for (int i = 0; i < last; i++) {
+			float a0 = arcLen[i];
+			float a1 = arcLen[i + 1];
+			float lo = Math.max(a0, from);
+			float hi = Math.min(a1, to);
+			if (hi <= lo || a1 - a0 < 1.0e-5F) {
+				continue;
+			}
+			Vec3 p0 = pts[i].lerp(pts[i + 1], (lo - a0) / (a1 - a0));
+			Vec3 p1 = pts[i].lerp(pts[i + 1], (hi - a0) / (a1 - a0));
+			Vec3 tang = pts[i + 1].subtract(pts[i]).normalize();
+			Vec3 up = crossAxis(tang, state.spanned);
+			Vec3 right = tang.cross(up).normalize();
+			Vec3 normalUp = right.cross(tang).normalize();
+			int light = i < steps / 2 ? state.startLight : state.endLight;
+			for (int plane = 0; plane < 2; plane++) {
+				Vec3 across = right.add(normalUp.scale(plane == 0 ? 1.0 : -1.0)).normalize().scale(LEAF_HALF_WIDTH);
+				emitQuad(vc, mat, pose, p0.subtract(across), p0.add(across), p1.add(across), p1.subtract(across),
+						3.0F * PIXEL, lo - textureFrom, 13.0F * PIXEL, hi - textureFrom, flat, light, tint);
+			}
+		}
 	}
 
 	/** The axis the cord's cross-section is squared to: a hanging or held cord keeps the hanging block's world-aligned faces at every angle. */

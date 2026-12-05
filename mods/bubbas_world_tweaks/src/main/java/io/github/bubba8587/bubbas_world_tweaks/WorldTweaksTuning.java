@@ -244,13 +244,10 @@ public final class WorldTweaksTuning {
 	public static int ropeSettleTicks(int length) {
 		return (int) Math.min(ROPE_SETTLE_MAX_TICKS, Math.round(ROPE_SETTLE_SWAYS * ropeSwayTicks(length)));
 	}
-	/** Extra reach past the rope's length while holding its end, and how far past that the end slips from the hand. */
-	public static final double ROPE_HOLD_SLACK = 1.0;
+	/** How far past the rope's length its end slips from the hand (blocks). */
 	public static final double ROPE_LET_GO_DISTANCE = 8.0;
-	/** A rope can be grabbed only with your hands within this of where it can hold you (blocks). */
+	/** Grabbed in the air within this of its length, the rope still takes your weight; further out it is only carried (blocks). */
 	public static final double ROPE_GRAB_REACH = 0.5;
-	/** Flying this far past the rope's length, it slips from your hand (blocks). */
-	public static final double ROPE_FLY_SLIP = 1.0;
 	/** The loose rope below the hands (looks only): speed kept each tick, and its fall each tick (a player's gravity: 0.08). */
 	public static final double ROPE_TAIL_DRAG = 0.95;
 	public static final double ROPE_TAIL_GRAVITY = 0.08;

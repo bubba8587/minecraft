@@ -130,53 +130,30 @@ public final class RopeSwingPhysics {
 		double full = rope.heldLength();
 		if (rope.grip() < 0.0 || !hanging) {
 			boolean grabbedInAir = rope.grip() < 0.0 && hanging;
+			rope.setCarried(dist > full + (grabbedInAir ? WorldTweaksTuning.ROPE_GRAB_REACH : 0.0));
 			rope.setGrip(Mth.clamp(dist, WorldTweaksTuning.ROPE_MIN_GRIP, full));
-			if (grabbedInAir) {
+			if (grabbedInAir && !rope.carried()) {
 				// Grabbed short of its end, the rope takes some of the speed
 				player.setDeltaMovement(player.getDeltaMovement().scale(1.0 - WorldTweaksTuning.ROPE_GRAB_DAMPING * (1.0 - rope.grip() / full)));
 			}
 		}
-		if (flying) {
-			// Flying, the rope never holds you: it trails along and slips from the hand past its length
-			if (!player.level().isClientSide() && dist > full + WorldTweaksTuning.ROPE_FLY_SLIP) {
+		if (rope.carried()) {
+			// Carried past its length the rope holds nothing back, as a lead; it slips from the hand a way further on
+			if (!player.level().isClientSide() && dist > full + WorldTweaksTuning.ROPE_LET_GO_DISTANCE) {
 				rope.stopSwing();
 			}
 			return;
 		}
-		if (hanging && wantJump != wantShift) {
+		if (!hanging) {
+			return;
+		}
+		if (wantJump != wantShift) {
 			double moved = wantJump ? -WorldTweaksTuning.ROPE_CLIMB_UP : WorldTweaksTuning.ROPE_CLIMB_DOWN;
 			rope.setGrip(Mth.clamp(Math.min(rope.grip(), dist + WorldTweaksTuning.ROPE_CLIMB_DOWN) + moved, WorldTweaksTuning.ROPE_MIN_GRIP, full));
 		}
-		double maxLen = hanging ? rope.grip() : full;
-		if (hanging && dist > maxLen - WorldTweaksTuning.ROPE_TAUT_TOLERANCE) {
+		double maxLen = rope.grip();
+		if (dist > maxLen - WorldTweaksTuning.ROPE_TAUT_TOLERANCE) {
 			rope.markTaut();
-		}
-		if (!player.level().isClientSide() && dist > maxLen + WorldTweaksTuning.ROPE_LET_GO_DISTANCE) {
-			rope.stopSwing();
-			return;
-		}
-
-		if (player.onGround() && Math.abs(toPlayer.y) > maxLen) {
-			// Standing where the rope cannot reach at all: it slips from the hand instead of pinning the player
-			if (!player.level().isClientSide()) {
-				rope.stopSwing();
-			}
-			return;
-		}
-		if (dist > maxLen && player.onGround()) {
-			// Walking at the rope's limit: held back along the ground, never lifted
-			double flat = Math.sqrt(toPlayer.x * toPlayer.x + toPlayer.z * toPlayer.z);
-			double reach = Math.sqrt(Math.max(0.0, maxLen * maxLen - toPlayer.y * toPlayer.y));
-			if (flat > reach && flat > 1e-4) {
-				double scale = reach / flat;
-				pull(player, new Vec3(anchor.x + toPlayer.x * scale, player.getY(), anchor.z + toPlayer.z * scale));
-				Vec3 vel = player.getDeltaMovement();
-				double outward = (vel.x * toPlayer.x + vel.z * toPlayer.z) / flat;
-				if (outward > 0.0) {
-					player.setDeltaMovement(vel.x - toPlayer.x / flat * outward, vel.y, vel.z - toPlayer.z / flat * outward);
-				}
-			}
-			return;
 		}
 		if (dist > maxLen && dist > 1e-4) {
 			Vec3 rHat = toPlayer.scale(1.0 / dist);

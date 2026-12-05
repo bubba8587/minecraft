@@ -138,16 +138,16 @@ public class RopeGameTest {
 		player.setGameMode(GameType.SURVIVAL);
 		Vec3 aPt = anchor.anchorPoint();
 		// Position player beyond the 3-block rope length with outward downward velocity
-		player.setPos(aPt.x, aPt.y - 6.5, aPt.z);
-		helper.assertTrue(!anchor.startSwing(player), "a rope out of reach above should not be grabbed");
 		player.setPos(aPt.x, aPt.y - 4.0, aPt.z);
+		player.setOnGround(false);
 		helper.assertTrue(anchor.startSwing(player), "player should start swinging");
+		RopeSwingPhysics.tick(player);
 		player.setPos(aPt.x, aPt.y - 6.5, aPt.z);
 		player.setDeltaMovement(0.3, -0.6, 0.0);
 
 		RopeSwingPhysics.tick(player);
 		double dist = player.position().add(0.0, player.getBbHeight() * 0.75, 0.0).distanceTo(aPt);
-		helper.assertTrue(dist <= 3.05 + WorldTweaksTuning.ROPE_HOLD_SLACK, "inelastic pendulum should clamp to rope length 3.0 plus slack, got " + dist);
+		helper.assertTrue(dist <= anchor.heldLength() + 0.05, "inelastic pendulum should clamp to rope length 3.0 plus slack, got " + dist);
 		helper.assertTrue(Math.abs(player.getDeltaMovement().y) < 0.05,
 				"inelastic constraint should remove outward radial velocity without bouncing back, vy=" + player.getDeltaMovement().y);
 		helper.assertTrue(player.getDeltaMovement().x > 0.2, "tangential swing velocity should be preserved");
@@ -302,11 +302,11 @@ public class RopeGameTest {
 		player.setPos(inside);
 		RopeSwingPhysics.tick(player);
 		helper.assertTrue(player.position().distanceTo(inside) < 1.0e-4 && rope.mode() == RopeAnchorEntity.MODE_SWINGING, "flying inside the rope's length, it should neither move nor drop the player");
-		Vec3 atLimit = new Vec3(pt.x + 4.5, pt.y - hand, pt.z);
+		Vec3 atLimit = new Vec3(pt.x + 3.6, pt.y - hand, pt.z);
 		player.setPos(atLimit);
 		RopeSwingPhysics.tick(player);
 		helper.assertTrue(player.position().distanceTo(atLimit) < 1.0e-4 && rope.mode() == RopeAnchorEntity.MODE_SWINGING, "flying just past its length, the rope should not pull the player back");
-		player.setPos(pt.x + 6.0, pt.y - hand, pt.z);
+		player.setPos(pt.x + 13.0, pt.y - hand, pt.z);
 		RopeSwingPhysics.tick(player);
 		helper.assertTrue(rope.mode() != RopeAnchorEntity.MODE_SWINGING, "flying well past its length, the rope should slip from the hand");
 		rope.clearHanging();

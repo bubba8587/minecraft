@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -66,6 +67,7 @@ public class RopeAnchorEntity extends Entity {
 	private int settleTicks;
 	private int tautTick = -1000;
 	private double grip = -1.0;
+	private boolean carried;
 	private int releasedTick = -1000;
 	private static final Vec3 DOWN = new Vec3(0.0, -1.0, 0.0);
 	private @Nullable Vec3 tailEnd;
@@ -259,10 +261,6 @@ public class RopeAnchorEntity extends Entity {
 		if (existing != null && existing != this) {
 			return false;
 		}
-		Vec3 hands = player.position().add(0.0, player.getBbHeight() * 0.75, 0.0);
-		if (this.mode() == MODE_HANGING && hands.distanceTo(this.anchorPoint()) > this.heldLength() + WorldTweaksTuning.ROPE_GRAB_REACH) {
-			return false;
-		}
 		if (this.mode() == MODE_HANGING) {
 			this.clearHanging();
 		} else if (this.mode() == MODE_SPANNED) {
@@ -315,6 +313,15 @@ public class RopeAnchorEntity extends Entity {
 
 	public boolean releasedLocally() {
 		return this.tickCount - this.releasedTick <= WorldTweaksTuning.ROPE_LOCAL_RELEASE_TICKS;
+	}
+
+	/** The holder has the rope out past its length: it is only being carried, and holds nothing back. */
+	public boolean carried() {
+		return this.carried;
+	}
+
+	public void setCarried(boolean carried) {
+		this.carried = carried;
 	}
 
 	/** The holder's sideways speed last tick (blocks a tick). */
@@ -410,7 +417,7 @@ public class RopeAnchorEntity extends Entity {
 	/** Client: the loose rope below the hands swings from them as a pendulum (looks only). */
 	private void swingTail(@Nullable Vec3 hands) {
 		double length = hands == null ? 0.0
-				: (this.mode() == MODE_SETTLING ? this.hangLength() : this.heldLength()) - hands.distanceTo(this.anchorPoint());
+				: (this.mode() == MODE_SETTLING ? this.hangReach() : this.heldLength()) - hands.distanceTo(this.anchorPoint());
 		if (hands == null || length < 0.05) {
 			this.tailEnd = null;
 			this.tailDirection = DOWN;
@@ -441,9 +448,19 @@ public class RopeAnchorEntity extends Entity {
 		return WorldTweaksTuning.ropeSettleTicks(this.ropeLength());
 	}
 
-	/** The rope's whole length while held: the farthest its holder can hang from the anchor (blocks). */
+	/** The rope's whole length while held, measured from its anchor point: exactly where its hanging blocks would end (blocks). */
 	public double heldLength() {
-		return Math.max(WorldTweaksTuning.ROPE_MIN_GRIP, this.ropeLength()) + WorldTweaksTuning.ROPE_HOLD_SLACK;
+		return Math.max(WorldTweaksTuning.ROPE_MIN_GRIP, this.ropeLength() + this.anchorRise());
+	}
+
+	/** How far below its anchor point this rope reaches when it hangs as blocks (blocks). */
+	public double hangReach() {
+		return this.hangLength() + this.anchorRise();
+	}
+
+	/** How far the anchor point sits above the top of the first hanging block. */
+	private double anchorRise() {
+		return this.anchorPoint().y - this.anchorPos().getY();
 	}
 
 	/** How far this rope hangs as blocks: its length, or less where a block stops it (blocks below the anchor). */
@@ -465,7 +482,7 @@ public class RopeAnchorEntity extends Entity {
 		double t = this.settleTicks + partialTicks;
 		double fade = Math.max(0.0, 1.0 - t / this.settleTime());
 		double held = Math.max(1.0, release.length());
-		double length = Mth.lerp(fade, Math.min(held, this.hangLength()), held);
+		double length = Mth.lerp(fade, Math.min(held, this.hangReach()), held);
 		double sway = fade * fade * Math.cos(Math.PI * 2.0 * t / WorldTweaksTuning.ropeSwayTicks(this.ropeLength()));
 		double x = release.x() * sway;
 		double z = release.z() * sway;
@@ -483,10 +500,14 @@ public class RopeAnchorEntity extends Entity {
 			return false;
 		}
 		double dist = Math.sqrt(imm.distSqr(this.anchorPos()));
+		Entity holder = this.level().getEntity(this.holderId());
 		if (dist > this.ropeLength() + 1.5) {
+			if (holder instanceof Player player) {
+				player.sendOverlayMessage(Component.translatable("message.bubbas_world_tweaks.rope_too_short",
+						(int) Math.ceil(dist - 1.5), this.ropeLength()));
+			}
 			return false;
 		}
-		Entity holder = this.level().getEntity(this.holderId());
 		if (holder instanceof Player player) {
 			RopeSwingPhysics.unregisterSwing(player);
 		}
