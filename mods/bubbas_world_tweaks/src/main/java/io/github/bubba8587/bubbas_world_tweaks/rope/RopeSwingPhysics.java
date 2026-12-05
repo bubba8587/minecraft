@@ -127,7 +127,7 @@ public final class RopeSwingPhysics {
 		Vec3 handPos = player.position().add(0.0, handOffset, 0.0);
 		Vec3 toPlayer = handPos.subtract(anchor);
 		double dist = toPlayer.length();
-		double full = Math.max(WorldTweaksTuning.ROPE_MIN_GRIP, rope.ropeLength()) + WorldTweaksTuning.ROPE_HOLD_SLACK;
+		double full = rope.heldLength();
 		if (rope.grip() < 0.0 || !hanging) {
 			boolean grabbedInAir = rope.grip() < 0.0 && hanging;
 			rope.setGrip(Mth.clamp(dist, WorldTweaksTuning.ROPE_MIN_GRIP, full));

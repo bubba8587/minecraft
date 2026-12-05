@@ -406,7 +406,7 @@ public class RopeAnchorEntity extends Entity {
 	/** Client: the loose rope below the hands swings from them as a pendulum (looks only). */
 	private void swingTail(@Nullable Vec3 hands) {
 		double length = hands == null ? 0.0
-				: (this.mode() == MODE_SETTLING ? this.hangLength() : this.ropeLength()) - hands.distanceTo(this.anchorPoint());
+				: (this.mode() == MODE_SETTLING ? this.hangLength() : this.heldLength()) - hands.distanceTo(this.anchorPoint());
 		if (hands == null || length < 0.05) {
 			this.tailEnd = null;
 			this.tailDirection = DOWN;
@@ -426,6 +426,11 @@ public class RopeAnchorEntity extends Entity {
 	/** Client: which way the loose rope below the hands points right now (a unit vector; straight down at rest). */
 	public Vec3 tailDirection(float partialTicks) {
 		return this.tailDirectionO.lerp(this.tailDirection, partialTicks).normalize();
+	}
+
+	/** The rope's whole length while held: the farthest its holder can hang from the anchor (blocks). */
+	public double heldLength() {
+		return Math.max(WorldTweaksTuning.ROPE_MIN_GRIP, this.ropeLength()) + WorldTweaksTuning.ROPE_HOLD_SLACK;
 	}
 
 	/** How far this rope hangs as blocks: its length, or less where a block stops it (blocks below the anchor). */

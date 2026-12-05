@@ -102,7 +102,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		state.endOffset = end.subtract(origin);
 		state.startLight = packedLight(entity.level(), BlockPos.containing(start));
 		state.endLight = packedLight(entity.level(), BlockPos.containing(end));
-		state.tail = mode == RopeAnchorEntity.MODE_SWINGING ? (float) Math.max(0.0, entity.ropeLength() - end.distanceTo(start))
+		state.tail = mode == RopeAnchorEntity.MODE_SWINGING ? (float) Math.max(0.0, entity.heldLength() - end.distanceTo(start))
 				: mode == RopeAnchorEntity.MODE_SETTLING ? (float) Math.max(0.0, entity.hangLength() - end.distanceTo(start)) : 0.0F;
 		state.tailDirection = entity.tailDirection(partialTicks);
 		state.textureStart = state.spanned ? 0.0F : (float) (entity.anchorPos().getY() - start.y);
