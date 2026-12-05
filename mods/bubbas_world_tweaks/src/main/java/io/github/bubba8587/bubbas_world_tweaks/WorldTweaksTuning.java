@@ -230,6 +230,12 @@ public final class WorldTweaksTuning {
 	/** Extra reach past the rope's length while holding its end, and how far past that the end slips from the hand. */
 	public static final double ROPE_HOLD_SLACK = 1.0;
 	public static final double ROPE_LET_GO_DISTANCE = 8.0;
+	/** A push counts as with the swing once you move that way faster than this (blocks a tick). */
+	public static final double ROPE_PUMP_MIN_SPEED = 0.03;
+	/** Hanging closer to straight down than this (sine of the angle), a push can start a swing from rest. */
+	public static final double ROPE_PUMP_START_LEAN = 0.2;
+	/** Taken off a push against the swing, cancelling vanilla's air steering (0.02 blocks a tick). */
+	public static final double ROPE_AIR_STEER_CANCEL = 0.02;
 	/** The shortest grip on a rope: grabbed nearer the anchor than this, you hang this far below it (blocks). */
 	public static final double ROPE_MIN_GRIP = 2.0;
 	/** How often a rope stopped short by a block checks whether it can drop further (ticks). */

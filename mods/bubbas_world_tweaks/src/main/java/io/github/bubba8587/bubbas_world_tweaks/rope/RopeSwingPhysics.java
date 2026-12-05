@@ -128,7 +128,7 @@ public final class RopeSwingPhysics {
 				vel = vel.subtract(rHat.scale(outward));
 			}
 
-			// Gentle WASD tangential pump while airborne
+			// Pumping: a push only adds to a swing already going that way, or starts one from rest at the bottom
 			if (hanging && (forward != 0.0F || strafe != 0.0F)) {
 				float yawRad = player.getYRot() * Mth.DEG_TO_RAD;
 				double sin = Math.sin(yawRad);
@@ -138,7 +138,11 @@ public final class RopeSwingPhysics {
 					wish = wish.normalize();
 					Vec3 tangent = wish.subtract(rHat.scale(wish.dot(rHat)));
 					if (tangent.lengthSqr() > 1e-4) {
-						vel = vel.add(tangent.normalize().scale(WorldTweaksTuning.ROPE_SWING_PUMP));
+						tangent = tangent.normalize();
+						double lean = Math.sqrt(rHat.x * rHat.x + rHat.z * rHat.z);
+						boolean withTheSwing = vel.dot(tangent) > WorldTweaksTuning.ROPE_PUMP_MIN_SPEED;
+						boolean fromRest = lean < WorldTweaksTuning.ROPE_PUMP_START_LEAN && vel.lengthSqr() < WorldTweaksTuning.ROPE_PUMP_MIN_SPEED * WorldTweaksTuning.ROPE_PUMP_MIN_SPEED * 4.0;
+						vel = vel.add(tangent.scale(withTheSwing || fromRest ? WorldTweaksTuning.ROPE_SWING_PUMP : -WorldTweaksTuning.ROPE_AIR_STEER_CANCEL));
 					}
 				}
 			}
