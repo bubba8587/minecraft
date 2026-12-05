@@ -41,6 +41,7 @@ public final class Soulfire {
 	public static final ResourceKey<DamageType> SOUL_FIRE = damageType("soul_fire");
 	public static final ResourceKey<DamageType> SOUL_CAMPFIRE = damageType("soul_campfire");
 	public static final ResourceKey<DamageType> SOUL_BURN = damageType("soul_burn");
+	public static final ResourceKey<DamageType> SOUL_LAVA = damageType("soul_lava");
 	/** The soul part alone (not fire, so Fire Resistance doesn't stop it). */
 	public static final ResourceKey<DamageType> SOUL_SEAR = damageType("soul_sear");
 	/** Damage that a Totem of Undying or Keeping doesn't save from, unless the victim has Soulguard. */

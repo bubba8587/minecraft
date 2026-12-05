@@ -16,6 +16,8 @@ public final class SoulfireTuning {
 	public static final float SOUL_BONUS = 1.5F;
 	/** Normal burning: 1 damage a second (Entity.baseTick). */
 	public static final float BURN_DAMAGE = 1.0F;
+	/** Lava's contact damage, as vanilla's {@code Entity.lavaHurt}; Soulfire Lava adds the soul bonus to it. */
+	public static final float LAVA_CONTACT_DAMAGE = 4.0F;
 	/** Undead in soul fire / on a lit soul campfire take normal fire / campfire damage (vanilla's soul blocks: 2). */
 	public static final float UNDEAD_FIRE_CONTACT_DAMAGE = 1.0F;
 	public static final float UNDEAD_CAMPFIRE_CONTACT_DAMAGE = 1.0F;

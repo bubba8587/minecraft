@@ -212,6 +212,29 @@ public class SoulfireGameTest {
 		helper.succeed();
 	}
 
+	/** Soulfire Lava: the living take lava's damage and half again, Fire Resistance leaves the soul part, a totem doesn't save, Soulguard does. */
+	@GameTest(maxTicks = 5)
+	public void soulfireLavaSearsThroughFireResistanceAndTotems(GameTestHelper helper) {
+		Pig bare = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(1.5, 1.0, 1.5));
+		Pig resistant = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(3.5, 1.0, 1.5));
+		resistant.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 400));
+		net.minecraft.world.entity.animal.cow.Cow saved = helper.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(5.5, 1.0, 1.5));
+		saved.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+		saved.setHealth(2.0F);
+		Zombie guarded = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new Vec3(5.5, 1.0, 5.5));
+		wearSoulguard(guarded);
+		for (net.minecraft.world.entity.LivingEntity e : List.of(bare, resistant, saved, guarded)) {
+			SoulBurning.hurtBySoulLava(e);
+		}
+		float lava = SoulfireTuning.LAVA_CONTACT_DAMAGE;
+		helper.assertTrue(bare.getMaxHealth() - bare.getHealth() == lava * SoulfireTuning.SOUL_BONUS, "bare took " + (bare.getMaxHealth() - bare.getHealth()));
+		helper.assertTrue(resistant.getMaxHealth() - resistant.getHealth() == lava * (SoulfireTuning.SOUL_BONUS - 1.0F),
+				"under Fire Resistance took " + (resistant.getMaxHealth() - resistant.getHealth()));
+		helper.assertTrue(saved.isDeadOrDying(), "a totem saved a Soulfire Lava death");
+		helper.assertTrue(guarded.getHealth() == guarded.getMaxHealth(), "Soulguard didn't stop Soulfire Lava");
+		helper.succeed();
+	}
+
 	// --- Soulguard ----------------------------------------------------------------------------------
 
 	/** The enchantment (on any armour piece) and the Captain's Helm each make a mob immune to soul fire and soul campfires. */

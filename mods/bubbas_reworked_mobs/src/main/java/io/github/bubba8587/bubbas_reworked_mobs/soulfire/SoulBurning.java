@@ -112,6 +112,26 @@ public final class SoulBurning {
 		}
 	}
 
+	/** Contact damage from Soulfire Lava, in place of vanilla's lava damage; none with Soulguard or fire immunity. */
+	public static void hurtBySoulLava(Entity entity) {
+		if (entity.fireImmune() || hasSoulguard(entity) || !(entity.level() instanceof ServerLevel level)) {
+			return;
+		}
+		float lava = SoulfireTuning.LAVA_CONTACT_DAMAGE;
+		boolean hurt;
+		if (isUndead(entity)) {
+			hurt = entity.hurtServer(level, entity.damageSources().lava(), lava);
+		} else if (fireResistant(entity)) {
+			hurt = entity.hurtServer(level, entity.damageSources().source(Soulfire.SOUL_SEAR), lava * (SoulfireTuning.SOUL_BONUS - 1.0F));
+		} else {
+			hurt = entity.hurtServer(level, entity.damageSources().source(Soulfire.SOUL_LAVA), lava * SoulfireTuning.SOUL_BONUS);
+		}
+		if (hurt && !entity.isSilent()) {
+			level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.GENERIC_BURN, entity.getSoundSource(), 0.4F,
+					2.0F + entity.getRandom().nextFloat() * 0.4F);
+		}
+	}
+
 	/** The once-a-second burn while soul-burning: normal burn damage, plus the soul bonus against the living. */
 	public static boolean hurtByBurn(ServerLevel level, Entity entity) {
 		if (!isUndead(entity) && fireResistant(entity)) {

@@ -99,7 +99,7 @@ public final class SoulfireLava {
 			return;
 		}
 		applier.apply(InsideBlockEffectType.LAVA_IGNITE);
-		applier.runAfter(InsideBlockEffectType.LAVA_IGNITE, Entity::lavaHurt);
+		applier.runAfter(InsideBlockEffectType.LAVA_IGNITE, SoulfireHook::lavaHurt);
 		if (level instanceof ServerLevel server) {
 			SoulfireHook.igniteSoulfire(server, entity, 300);
 		}

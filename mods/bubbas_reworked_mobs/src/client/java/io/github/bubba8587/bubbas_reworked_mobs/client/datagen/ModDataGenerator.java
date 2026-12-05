@@ -273,6 +273,8 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			builder.add("death.attack.bubbas_reworked_mobs.soul_campfire", "%1$s was consumed by a soul campfire");
 			builder.add("death.attack.bubbas_reworked_mobs.soul_campfire.player", "%1$s stepped onto a soul campfire while fighting %2$s");
 			builder.add("death.attack.bubbas_reworked_mobs.soul_burn", "%1$s burned away in soul fire");
+			builder.add("death.attack.bubbas_reworked_mobs.soul_lava", "%1$s tried to swim in Soulfire Lava");
+			builder.add("death.attack.bubbas_reworked_mobs.soul_lava.player", "%1$s tried to swim in Soulfire Lava to escape %2$s");
 			builder.add("death.attack.bubbas_reworked_mobs.soul_burn.player", "%1$s burned away in soul fire while fighting %2$s");
 			builder.add("tag.damage_type.bubbas_reworked_mobs.bypasses_totems", "Bypasses Totems");
 			// Eye of the Soul (specs/soulfire.md)

@@ -26,6 +26,7 @@ public final class SoulfireHook {
 	private static final Identifier SOULFIRE_BLAZE_ID = Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "soulfire_blaze");
 	private static @Nullable Method igniteForTicks;
 	private static @Nullable Method hasSoulguard;
+	private static @Nullable Method hurtBySoulLava;
 	private static boolean resolved;
 
 	private SoulfireHook() {
@@ -41,6 +42,7 @@ public final class SoulfireHook {
 			Class<?> sb = Class.forName("io.github.bubba8587.bubbas_reworked_mobs.soulfire.SoulBurning");
 			igniteForTicks = sb.getMethod("igniteForTicks", Entity.class, int.class);
 			hasSoulguard = sb.getMethod("hasSoulguard", Entity.class);
+			hurtBySoulLava = sb.getMethod("hurtBySoulLava", Entity.class);
 		} catch (ReflectiveOperationException e) {
 			BubbasWorldTweaks.LOGGER.warn("Could not bind Reworked Mobs SoulBurning hooks", e);
 		}
@@ -48,6 +50,19 @@ public final class SoulfireHook {
 
 	public static boolean mobsLoaded() {
 		return MOBS_LOADED;
+	}
+
+	/** Soulfire Lava's contact damage: Reworked Mobs' soul damage, or vanilla lava's without it. */
+	public static void lavaHurt(Entity entity) {
+		resolve();
+		if (hurtBySoulLava != null) {
+			try {
+				hurtBySoulLava.invoke(null, entity);
+				return;
+			} catch (ReflectiveOperationException ignored) {
+			}
+		}
+		entity.lavaHurt();
 	}
 
 	/** Applies Soulfire burning (or normal fire when Reworked Mobs is absent). */
