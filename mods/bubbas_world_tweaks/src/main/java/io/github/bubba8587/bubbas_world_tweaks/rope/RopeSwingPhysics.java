@@ -1,6 +1,7 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.rope;
 
+import java.util.List;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import java.util.Map;
@@ -54,6 +55,15 @@ public final class RopeSwingPhysics {
 	}
 
 	/** Called at the end of Player.tick on both client and server. */
+	/** Moves the player toward {@code target} as far as blocks allow; false when something stopped it short. */
+	private static boolean pull(Player player, Vec3 target) {
+		Vec3 wanted = target.subtract(player.position());
+		Vec3 allowed = Entity.collideBoundingBox(player, wanted, player.getBoundingBox(), player.level(), List.of());
+		Vec3 to = player.position().add(allowed);
+		player.setPos(to.x, to.y, to.z);
+		return allowed.distanceToSqr(wanted) < 1.0e-6;
+	}
+
 	public static void tick(Player player) {
 		tick(player, false);
 	}
@@ -108,7 +118,12 @@ public final class RopeSwingPhysics {
 		double dist = toPlayer.length();
 		double full = Math.max(WorldTweaksTuning.ROPE_MIN_GRIP, rope.ropeLength()) + WorldTweaksTuning.ROPE_HOLD_SLACK;
 		if (rope.grip() < 0.0 || !hanging) {
+			boolean grabbedInAir = rope.grip() < 0.0 && hanging;
 			rope.setGrip(Mth.clamp(dist, WorldTweaksTuning.ROPE_MIN_GRIP, full));
+			if (grabbedInAir) {
+				// The rope above the hands gives a little as it takes the weight
+				player.setDeltaMovement(player.getDeltaMovement().scale(1.0 - WorldTweaksTuning.ROPE_GRAB_DAMPING * rope.grip() / full));
+			}
 		}
 		if (hanging && wantJump != wantShift) {
 			double moved = wantJump ? -WorldTweaksTuning.ROPE_CLIMB_UP : WorldTweaksTuning.ROPE_CLIMB_DOWN;
@@ -129,7 +144,7 @@ public final class RopeSwingPhysics {
 			double reach = Math.sqrt(Math.max(0.0, maxLen * maxLen - toPlayer.y * toPlayer.y));
 			if (flat > reach && flat > 1e-4) {
 				double scale = reach / flat;
-				player.setPos(anchor.x + toPlayer.x * scale, player.getY(), anchor.z + toPlayer.z * scale);
+				pull(player, new Vec3(anchor.x + toPlayer.x * scale, player.getY(), anchor.z + toPlayer.z * scale));
 				Vec3 vel = player.getDeltaMovement();
 				double outward = (vel.x * toPlayer.x + vel.z * toPlayer.z) / flat;
 				if (outward > 0.0) {
@@ -142,7 +157,10 @@ public final class RopeSwingPhysics {
 			Vec3 rHat = toPlayer.scale(1.0 / dist);
 			// Clamp cleanly onto the rope radius without elastic overshoot
 			Vec3 clampedHand = anchor.add(rHat.scale(maxLen));
-			player.setPos(clampedHand.x, clampedHand.y - handOffset, clampedHand.z);
+			if (!pull(player, new Vec3(clampedHand.x, clampedHand.y - handOffset, clampedHand.z))) {
+				// A block is in the way: the rope cannot haul the player through it
+				rope.setGrip(Math.min(full, player.position().add(0.0, handOffset, 0.0).distanceTo(anchor)));
+			}
 
 			// Project out ONLY the outward radial velocity component -> smooth inelastic pendulum arc
 			Vec3 vel = player.getDeltaMovement();

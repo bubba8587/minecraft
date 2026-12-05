@@ -232,6 +232,8 @@ public final class WorldTweaksTuning {
 	/** Extra reach past the rope's length while holding its end, and how far past that the end slips from the hand. */
 	public static final double ROPE_HOLD_SLACK = 1.0;
 	public static final double ROPE_LET_GO_DISTANCE = 8.0;
+	/** Share of your speed lost grabbing a rope in the air at its very end; less the higher up you grab. */
+	public static final double ROPE_GRAB_DAMPING = 0.3;
 	/** Hanging within this of the grip length counts as the rope carrying you (blocks). */
 	public static final double ROPE_TAUT_TOLERANCE = 0.3;
 	/** Climbing a held rope, blocks a tick (a ladder: 0.2 up, 0.15 down). */

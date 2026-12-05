@@ -5,14 +5,14 @@
 > [!infobox] Ropes and Swinging Vines
 > | | |
 > |---|---|
-> | **Type** | Items, climbable blocks, and swinging physics |
+> | **Type** | Items, hanging lines, and swinging physics |
 > | **Mod** | [[Bubba's World Tweaks]] |
 > | **Crafted at** | Loom (slot 0 — no new slot needed) |
 > | **Recipes** | 1 Wool → 2 Rope · 1 Vine → 1 Swinging Vine |
 > | **Max vertical length** | 64 blocks (8 blocks per item) |
 > | **Natural generation** | Swinging Vines in Jungle, Swamp, Mangrove Swamp, and Lush Caves |
 
-**Rope** and **Swinging Vines** are climbable vertical lines and sagging catenary spans you can grab by the end and swing across gaps on an inelastic pendulum—no springy rubber-band bounce.
+**Rope** and **Swinging Vines** are hanging vertical lines and sagging catenary spans you can grab by the end and swing across gaps on an inelastic pendulum—no springy rubber-band bounce.
 
 ## Weaving at a Loom
 
@@ -22,7 +22,7 @@
 ## Hanging, extending, and gathering
 
 - **Rope** attaches to any **Tripwire Hook**. **Swinging Vines** attach to either a **Tripwire Hook** or any **Leaves** block.
-- Right-click the anchor with Rope or Swinging Vine to drop an **8-block** climbable line straight down.
+- Right-click the anchor with Rope or Swinging Vine to drop an **8-block** line straight down.
 - Right-click the **anchor** with more Rope or Swinging Vine to extend the line by 8 blocks at a time (up to 64 blocks).
 - Right-click the **anchor** with an **empty hand** to gather the line back.
 - Lines hang straight through water, so you can drop one into a flooded cave.
@@ -33,16 +33,16 @@
 
 ## Swinging and catenary spans
 
-- Only the **ends** can be grabbed (so the middle of a hanging line never gets in your way while climbing).
+- A hanging line is not a ladder: you walk and fall straight through it. **Right-click it anywhere** to grab on, even mid-jump; then you can climb, slide and swing. Grabbing low on a long rope takes a little of your speed.
 - **Right-click the bottom end** of a hanging line—or either end of a span—to grab and hold it.
 - While holding an end, **right-click another valid anchor** (a Tripwire Hook for Rope; a Tripwire Hook or Leaves for Swinging Vine) to tie a sagging **catenary span** between them.
 - Holding an end, you can still walk, jump, climb ladders, and fly in Creative. Walk too far and it slips from your hand.
 - Step off an edge while holding the end to **swing** on a rigid pendulum:
   - Use **WASD** to pump momentum mid-swing.
-  - Swing into a wall fast enough and it hurts, just as gliding into one does. You swing straight through other ropes.
+  - Swing into a wall fast enough and it hurts, just as gliding into one does. Ropes pass through blocks, but they never pull you through one.
   - Hold **Space** to climb the rope and **Sneak** to slide down it, as on scaffolding.
   - Press **Sneak and Space together** to leap off, keeping your speed with at least a jump's lift. On the ground, **Sneak** lets go.
-- A released line sways back to vertical for a couple of seconds before it can be climbed again. You can grab its end again while it sways.
+- A released line sways back to vertical for a couple of seconds before it hangs still again. You can grab its end again while it sways.
 
 ## Natural canopy vines
 

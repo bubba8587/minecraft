@@ -3,13 +3,13 @@
 
 Part of the [Bubba's World Tweaks spec](README.md).
 
-Loom-woven climbable and swingable **Rope** and **Swinging Vines**, plus natural canopy vines in dense foliage biomes.
+Loom-woven grabbable and swingable **Rope** and **Swinging Vines**, plus natural canopy vines in dense foliage biomes.
 
 ## Design
 
 - **Loom weaving (no new slot):** any Wool in the Loom's banner slot weaves **2 Rope**; a vanilla Vine weaves **1 Swinging Vine** (`LoomMenuBannerSlotMixin`, `LoomMenuRopeMixin`; `LoomScreenRopeMixin` stops the screen treating the result as a banner). One Rope is 8 blocks of climbing, so 1 wool makes 16 blocks (vanilla: 7 sticks make 3 ladders; 6 bamboo and 1 string make 6 scaffolding).
 - **Anchoring and climbing:**
-  - Use **Rope** on a Tripwire Hook (or **Swinging Vine** on a Tripwire Hook or any `#minecraft:leaves` block) to hang an 8-block `#minecraft:climbable` line.
+  - Use **Rope** on a Tripwire Hook (or **Swinging Vine** on a Tripwire Hook or any `#minecraft:leaves` block) to hang an 8-block line. The line is not a ladder (not `#minecraft:climbable`): you pass through it, and climb it only by grabbing it.
   - Use more on the anchor to add 8 blocks (up to 64). A rope stopped short by a block under it takes no more: the item stays in the hand. Empty hand on the anchor gathers it back, one item per 8 blocks.
   - A hook carrying a rope end is pulled down: `POWERED` for as long as the rope is on it, so it gives a steady redstone signal and its ring sits in the middle of the block, letting the rope hang dead straight from it. It is never `ATTACHED` (that would draw vanilla's string stub).
   - **Extending:** another Rope on the anchor adds `ROPE_SEGMENT_LENGTH` 8 whenever one block is free under the rope's end. A rope stopped short by a block takes no more Rope; it drops into freed space by itself (checked every `ROPE_DROP_CHECK_TICKS` 10 ticks).
@@ -21,7 +21,9 @@ Loom-woven climbable and swingable **Rope** and **Swinging Vines**, plus natural
 - **Walking at the limit:** on the ground the rope only holds you back sideways; it never lifts you. The rope counts as carrying you only when it has gone taut while you were in the air within the last `ROPE_TAUT_MEMORY_TICKS` 6 ticks, and only then does a jump press let go (and a fragile vine count toward snapping).
 - **Grip:** the rope holds you where your hands were when you last left the ground or grabbed it in the air (at least `ROPE_MIN_GRIP` 2 blocks below the anchor, at most its length plus slack), so a running jump onto a rope swings at once with its sideways speed instead of dropping to the rope's full length first. On the ground the rope pays out to its full length (`RopeGameTest.aRopeGrabbedInTheAirHoldsWhereItWasGrabbed`).
 - **Swinging:** hanging, you swing on a rigid pendulum with no bounce (`RopeSwingPhysics`, `PlayerRopeMixin`).
-- **Other ropes:** while you hold a rope, other hanging ropes and vines do not catch you as ladders (`LivingEntityRopeClimbMixin`); you swing through them.
+- **Grabbing:** right-click a hanging line anywhere along it, or a span's end anchor. Grabbed in the air you lose up to `ROPE_GRAB_DAMPING` 0.3 of your speed: 30 % at the rope's very end, in proportion less the higher you grab (grip length over full length).
+- **Through walls:** a rope passes through blocks as a lead does, but it never hauls its holder through one. Every pull on the player goes through vanilla's `Entity.collideBoundingBox`; stopped short, the grip stays where the block stopped it, so climbing into a ceiling or round a corner just stops (`RopeGameTest.aRopeNeverHaulsItsHolderThroughABlock`).
+- **The rest of the rope:** climbing does not shorten the rope; what is below your hands hangs straight down from them (`RopeAnchorRenderState.tail`).
 - **Hitting a wall:** swinging into a wall hurts by vanilla's gliding rule and damage type (`flyIntoWall`): sideways speed lost in the tick, in blocks a tick, times 10, minus 3. Losing 0.3 (6 blocks a second) is free; a 0.7 swing (14 a second) stopped dead costs 4 (2 hearts).
 - **Controls while hanging (scaffolding's):** hold jump to climb (`ROPE_CLIMB_UP` 0.12 blocks a tick; a ladder is 0.2), hold sneak to slide down fast (`ROPE_CLIMB_DOWN` 0.5 blocks a tick, 10 a second; a ladder is 0.15, 3 a second; you take no fall damage), stopping at `ROPE_MIN_GRIP` and at the rope's end. Sneak and jump together leap off: you keep your speed, and your upward speed is raised to a full jump's (0.42, vanilla's) if it was less, never stacked on top of a jump. Sneaking on the ground lets go.
 - **Pumping, like a swing set:** a held direction counts only while you already move that way (faster than `ROPE_PUMP_MIN_SPEED` 0.03), or from rest within `ROPE_PUMP_START_LEAN` 0.2 (about 12 degrees) of straight down. It then adds `ROPE_SWING_PUMP` 0.01 blocks a tick on top of vanilla's 0.02 air steering (0.03 together; gravity is 0.08). Any other push is cancelled (`ROPE_AIR_STEER_CANCEL`), so you cannot hold yourself out at an angle. Hanging on a taut rope you keep `ROPE_SWING_DRAG` 0.985 of your sideways speed each tick where vanilla air keeps 0.91, so each well-timed push adds to the last: one push from rest swings to roughly 20 to 40 degrees, and pushing forward on the way out and back on the way back builds toward horizontal over several swings. Past horizontal the rope is slack and nothing is added.
@@ -36,7 +38,7 @@ Loom-woven climbable and swingable **Rope** and **Swinging Vines**, plus natural
 
 ## As built
 
-- Package `rope`: `Ropes`, `RopeItem`, `HangingRopeBlock` (two registered blocks, `hanging_rope` and `hanging_vine`: `#minecraft:climbable` only works on a block), `RopeAnchorEntity` (holds the length, the modes hanging, swinging, settling and spanned), `RopeSwingPhysics`, `SwingingVineFeature`.
+- Package `rope`: `Ropes`, `RopeItem`, `HangingRopeBlock` (two registered blocks, `hanging_rope` and `hanging_vine`: the hanging line is real blocks so it can be clicked, lit and broken), `RopeAnchorEntity` (holds the length, the modes hanging, swinging, settling and spanned), `RopeSwingPhysics`, `SwingingVineFeature`.
 - Client: `client/rope/{RopeAnchorRenderer,RopeAnchorRenderState}`.
 - Tests: `RopeGameTest` (5), `RopeClientGameTest` (`-PclientTests=rope`, includes weaving at the loom).
 

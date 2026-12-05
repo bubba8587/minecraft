@@ -170,7 +170,7 @@ public class RopeAnchorEntity extends Entity {
 		return true;
 	}
 
-	/** Deploys vertical climbable blocks downward from anchorPos.below() up to ropeLength. */
+	/** Deploys vertical hanging blocks downward from anchorPos.below() up to ropeLength. */
 	/** Whether the block under the rope's lowest hanging block is free for more rope. */
 	private boolean roomBelowEnd() {
 		BlockState below = this.level().getBlockState(this.anchorPos().below(this.deployedCount + 1));

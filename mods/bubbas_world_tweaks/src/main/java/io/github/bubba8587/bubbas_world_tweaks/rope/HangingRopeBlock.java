@@ -26,7 +26,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Free-hanging climbable Rope or Swinging Vine segment; right-clicking the bottom end grabs it to swing. */
+/** Free-hanging Rope or Swinging Vine segment; right-clicking it anywhere grabs it to swing. */
 public class HangingRopeBlock extends Block implements SimpleWaterloggedBlock {
 	public static final BooleanProperty END = BooleanProperty.create("end");
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -114,9 +114,6 @@ public class HangingRopeBlock extends Block implements SimpleWaterloggedBlock {
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-		if (!state.getValue(END)) {
-			return InteractionResult.PASS;
-		}
 		if (level.isClientSide()) {
 			return InteractionResult.SUCCESS;
 		}

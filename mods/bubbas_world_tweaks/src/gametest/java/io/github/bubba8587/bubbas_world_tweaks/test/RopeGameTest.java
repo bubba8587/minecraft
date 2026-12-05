@@ -72,7 +72,7 @@ public class RopeGameTest {
 		InteractionResult leafRes = Ropes.onUseAnchor(player, level, helper.absolutePos(leafRel));
 		helper.assertTrue(leafRes == InteractionResult.PASS, "Rope should not attach to leaves");
 
-		// Attach Rope to Tripwire Hook -> hangs climbable blocks down and sets hook ATTACHED
+		// Attach Rope to Tripwire Hook -> hangs rope blocks down and pulls the hook down
 		BlockPos hookAbs = helper.absolutePos(hookRel);
 		InteractionResult hookRes = Ropes.onUseAnchor(player, level, hookAbs);
 		helper.assertTrue(hookRes == InteractionResult.SUCCESS, "Rope should attach to Tripwire Hook");
@@ -81,7 +81,7 @@ public class RopeGameTest {
 		helper.assertTrue(!level.getBlockState(hookAbs).getValue(TripWireHookBlock.ATTACHED), "Tripwire Hook should show no tripwire string stub");
 		helper.assertTrue(level.getBlockState(hookAbs.below()).is(Ropes.HANGING_ROPE), "hanging rope block should appear below hook");
 		helper.assertTrue(level.getBlockState(hookAbs).getValue(TripWireHookBlock.POWERED), "a rope should pull its hook down");
-		helper.assertTrue(level.getBlockState(hookAbs.below()).is(BlockTags.CLIMBABLE), "hanging rope must be climbable");
+		helper.assertTrue(!level.getBlockState(hookAbs.below()).is(BlockTags.CLIMBABLE), "a hanging rope is grabbed, not climbed as a ladder: must not be climbable");
 
 		// The floor stops this rope short of its 8 blocks, so the hook takes no more Rope
 		int before = player.getMainHandItem().getCount();
@@ -245,6 +245,35 @@ public class RopeGameTest {
 		helper.assertTrue(player.getDeltaMovement().x > 0.2, "sideways speed should carry into the swing, got " + player.getDeltaMovement().x);
 		rope.stopSwing(false);
 		rope.discard();
+		level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void aRopeNeverHaulsItsHolderThroughABlock(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));
+		level.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+		RopeAnchorEntity rope = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		rope.configure(leaf, true, 5, 0, false);
+		level.addFreshEntity(rope);
+		rope.deployHanging();
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Vec3 pt = rope.anchorPoint();
+		double hand = player.getBbHeight() * 0.75;
+		player.setPos(pt.x, pt.y - 4.0 - hand, pt.z);
+		player.setOnGround(false);
+		helper.assertTrue(rope.startSwing(player), "the rope should be grabbable in the air");
+		RopeSwingPhysics.tick(player);
+		BlockPos lid = leaf.below(3);
+		level.setBlock(lid, Blocks.STONE.defaultBlockState(), 3);
+		rope.setGrip(2.0);
+		RopeSwingPhysics.tick(player);
+		helper.assertTrue(player.getBoundingBox().maxY <= lid.getY() + 1.0e-4, "climbing under a block should stop at it, head at " + player.getBoundingBox().maxY);
+		helper.assertTrue(rope.grip() > 3.4, "the grip should stay where the block stopped the climb, got " + rope.grip());
+		rope.stopSwing(false);
+		rope.discard();
+		level.setBlock(lid, Blocks.AIR.defaultBlockState(), 3);
 		level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);
 		helper.succeed();
 	}

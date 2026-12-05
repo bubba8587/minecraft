@@ -102,6 +102,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		state.endOffset = end.subtract(origin);
 		state.startLight = packedLight(entity.level(), BlockPos.containing(start));
 		state.endLight = packedLight(entity.level(), BlockPos.containing(end));
+		state.tail = mode == RopeAnchorEntity.MODE_SWINGING ? (float) Math.max(0.0, entity.ropeLength() - end.distanceTo(start)) : 0.0F;
 	}
 
 	private static int packedLight(Level level, BlockPos pos) {
@@ -150,12 +151,19 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		float horiz = Mth.sqrt(dx * dx + dz * dz);
 		float sag = state.spanned && !state.hookDrop ? Math.min(2.6F, 0.40F + horiz * 0.15F) : 0.0F;
 		int steps = state.hookDrop ? 4 : STEPS;
+		int tailSteps = state.tail > 0.0F ? 4 : 0;
+		int last = steps + tailSteps;
 
 		// Precompute catenary centerline points (with subtle organic meander for vines)
-		Vec3[] pts = new Vec3[steps + 1];
-		float[] arcLen = new float[steps + 1];
+		Vec3[] pts = new Vec3[last + 1];
+		float[] arcLen = new float[last + 1];
 		Vec3 sideAxis = horiz > 1e-4F ? new Vec3(-dz / horiz, 0.0, dx / horiz) : new Vec3(1.0, 0.0, 0.0);
-		for (int i = 0; i <= steps; i++) {
+		for (int i = 0; i <= last; i++) {
+			if (i > steps) {
+				pts[i] = pts[steps].add(0.0, -state.tail * (i - steps) / tailSteps, 0.0);
+				arcLen[i] = arcLen[i - 1] + (float) pts[i].distanceTo(pts[i - 1]);
+				continue;
+			}
 			float t = i / (float) steps;
 			float x = dx * t;
 			float y = dy * t - 4.0F * t * (1.0F - t) * sag;
@@ -178,7 +186,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		float radius = CORD_RADIUS;
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(tubeTex), (pose, vc) -> {
 			Matrix4f mat = pose.pose();
-			for (int i = 0; i < steps; i++) {
+			for (int i = 0; i < last; i++) {
 				Vec3 p0 = pts[i];
 				Vec3 p1 = pts[i + 1];
 				Vec3 tang = p1.subtract(p0);
@@ -209,7 +217,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 				if (state.spanned) {
 					emitKnotCollar(vc, mat, pose, pts[steps], pts[steps - 1], state.endLight, 1.5F, 3.0F, 6.0F, 0.0F, 9.0F, 3.0F);
 				} else if (!state.hookDrop) {
-					emitKnotCollar(vc, mat, pose, pts[steps], pts[steps - 1], state.endLight, 2.0F, 4.0F, 6.0F, 11.0F, 10.0F, 15.0F);
+					emitKnotCollar(vc, mat, pose, pts[last], pts[last - 1], state.endLight, 2.0F, 4.0F, 6.0F, 11.0F, 10.0F, 15.0F);
 				}
 			}
 		});
@@ -219,7 +227,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(VINE_LEAF_TEX), (pose, vc) -> {
 				Matrix4f mat = pose.pose();
 				Vec3 flat = new Vec3(0.0, 1.0, 0.0);
-				for (int i = 0; i < steps; i++) {
+				for (int i = 0; i < last; i++) {
 					Vec3 p0 = pts[i];
 					Vec3 p1 = pts[i + 1];
 					Vec3 tang = p1.subtract(p0);
