@@ -128,6 +128,12 @@ public final class RopeSwingPhysics {
 				vel = vel.subtract(rHat.scale(outward));
 			}
 
+			// Hanging, the air barely slows a swing
+			if (hanging) {
+				double keep = WorldTweaksTuning.ROPE_SWING_DRAG / 0.91;
+				vel = new Vec3(vel.x * keep, vel.y, vel.z * keep);
+			}
+
 			// Pumping: a push only adds to a swing already going that way, or starts one from rest at the bottom
 			if (hanging && (forward != 0.0F || strafe != 0.0F)) {
 				float yawRad = player.getYRot() * Mth.DEG_TO_RAD;

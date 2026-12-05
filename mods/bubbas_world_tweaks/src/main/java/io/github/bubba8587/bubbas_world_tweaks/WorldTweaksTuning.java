@@ -221,7 +221,7 @@ public final class WorldTweaksTuning {
 	/** Ticks spent airborne swinging before a break-tagged natural Swinging Vine rolls to snap. */
 	public static final int VINE_BREAK_DELAY_TICKS = 18;
 	/** Tangential WASD pump acceleration while swinging, and the upward speed a jump off the rope adds to the swing's own (a vanilla jump is 0.42). */
-	public static final double ROPE_SWING_PUMP = 0.032;
+	public static final double ROPE_SWING_PUMP = 0.01;
 	public static final double ROPE_RELEASE_LIFT = 0.42;
 	/** Let go, a rope sways back to vertical: how long, one sway's length (ticks), and the least sideways offset that sways at all (blocks). */
 	public static final int ROPE_SETTLE_TICKS = 50;
@@ -230,6 +230,8 @@ public final class WorldTweaksTuning {
 	/** Extra reach past the rope's length while holding its end, and how far past that the end slips from the hand. */
 	public static final double ROPE_HOLD_SLACK = 1.0;
 	public static final double ROPE_LET_GO_DISTANCE = 8.0;
+	/** Sideways speed kept each tick while hanging on a taut rope (vanilla air keeps 0.91). */
+	public static final double ROPE_SWING_DRAG = 0.985;
 	/** A push counts as with the swing once you move that way faster than this (blocks a tick). */
 	public static final double ROPE_PUMP_MIN_SPEED = 0.03;
 	/** Hanging closer to straight down than this (sine of the angle), a push can start a swing from rest. */
