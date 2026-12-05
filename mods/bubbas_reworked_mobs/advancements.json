@@ -409,7 +409,7 @@
 		},
 		{
 			"id": "dead/captains_helm",
-			"title": "I'm the Captain Now",
+			"title": "Look at Me, I'm the Captain Now",
 			"description": "Wear a Captain's Helm",
 			"icon": "bubbas_reworked_mobs:captains_helm",
 			"parent": "dead/wither_captain",
