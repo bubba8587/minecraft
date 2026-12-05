@@ -33,7 +33,7 @@
 
 ## Swinging and catenary spans
 
-- A hanging line is not a ladder: you walk and fall straight through it. **Right-click it anywhere** to grab on, even mid-jump; then you can climb, slide and swing. Grabbing low on a long rope takes a little of your speed.
+- A hanging line is not a ladder: you walk and fall straight through it. **Right-click it anywhere** to grab on, even mid-jump; then you can climb, slide and swing. Grab the very end to keep all your speed; grabbing higher up takes a little of it.
 - **Right-click the bottom end** of a hanging line—or either end of a span—to grab and hold it.
 - While holding an end, **right-click another valid anchor** (a Tripwire Hook for Rope; a Tripwire Hook or Leaves for Swinging Vine) to tie a sagging **catenary span** between them.
 - Holding an end, you can still walk, jump, climb ladders, and fly in Creative. Walk too far and it slips from your hand.
@@ -41,7 +41,7 @@
   - Use **WASD** to pump momentum mid-swing.
   - Swing into a wall fast enough and it hurts, just as gliding into one does. Ropes pass through blocks, but they never pull you through one.
   - Hold **Space** to climb the rope and **Sneak** to slide down it, as on scaffolding.
-  - Press **Sneak and Space together** to leap off, keeping your speed with at least a jump's lift. On the ground, **Sneak** lets go.
+  - Press **Sneak and Space together** to leap off, keeping your speed with at least a jump's lift. Wearing an Elytra, leap off first, then press Space again to glide with that speed. On the ground, **Sneak** lets go.
 - A released line sways back to vertical for a couple of seconds before it hangs still again. You can grab its end again while it sways.
 
 ## Natural canopy vines

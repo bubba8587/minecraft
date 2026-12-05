@@ -55,6 +55,12 @@ public final class RopeSwingPhysics {
 	}
 
 	/** Called at the end of Player.tick on both client and server. */
+	/** Whether the player is holding a rope right now (a client that has just leapt off no longer is). */
+	public static boolean holdsRope(Player player) {
+		RopeAnchorEntity rope = activeSwing(player);
+		return rope != null && !(player.level().isClientSide() && rope.releasedLocally());
+	}
+
 	/** Moves the player toward {@code target} as far as blocks allow; false when something stopped it short. */
 	private static boolean pull(Player player, Vec3 target) {
 		Vec3 wanted = target.subtract(player.position());
@@ -70,7 +76,7 @@ public final class RopeSwingPhysics {
 
 	public static void tick(Player player, boolean clientJumping) {
 		RopeAnchorEntity rope = activeSwing(player);
-		if (rope == null) {
+		if (rope == null || player.level().isClientSide() && rope.releasedLocally()) {
 			return;
 		}
 		boolean wantJump = false;
@@ -91,12 +97,17 @@ public final class RopeSwingPhysics {
 
 		boolean flying = player.getAbilities().flying;
 		boolean hanging = isHanging(player);
-		if (!player.level().isClientSide()) {
-			boolean leap = hanging && wantShift && wantJump;
-			if (!flying && !player.onClimbable() && (leap || wantShift && !hanging)) {
-				rope.stopSwing(leap);
-				return;
-			}
+		boolean leap = hanging && wantShift && wantJump && !flying && !player.onClimbable();
+		if (leap && player.level().isClientSide() && player.isLocalPlayer()) {
+			// The leaping player's own client knows its true speed: it keeps that and takes the jump's lift
+			Vec3 v = player.getDeltaMovement();
+			player.setDeltaMovement(v.x, Math.max(v.y, WorldTweaksTuning.ROPE_RELEASE_LIFT), v.z);
+			rope.releaseLocally();
+			return;
+		}
+		if (!player.level().isClientSide() && !flying && !player.onClimbable() && (leap || wantShift && !hanging)) {
+			rope.stopSwing();
+			return;
 		}
 
 		if (!player.level().isClientSide()) {
@@ -121,8 +132,8 @@ public final class RopeSwingPhysics {
 			boolean grabbedInAir = rope.grip() < 0.0 && hanging;
 			rope.setGrip(Mth.clamp(dist, WorldTweaksTuning.ROPE_MIN_GRIP, full));
 			if (grabbedInAir) {
-				// The rope above the hands gives a little as it takes the weight
-				player.setDeltaMovement(player.getDeltaMovement().scale(1.0 - WorldTweaksTuning.ROPE_GRAB_DAMPING * rope.grip() / full));
+				// Grabbed short of its end, the rope takes some of the speed
+				player.setDeltaMovement(player.getDeltaMovement().scale(1.0 - WorldTweaksTuning.ROPE_GRAB_DAMPING * (1.0 - rope.grip() / full)));
 			}
 		}
 		if (hanging && wantJump != wantShift) {
@@ -134,7 +145,7 @@ public final class RopeSwingPhysics {
 			rope.markTaut();
 		}
 		if (!player.level().isClientSide() && dist > maxLen + WorldTweaksTuning.ROPE_LET_GO_DISTANCE) {
-			rope.stopSwing(false);
+			rope.stopSwing();
 			return;
 		}
 

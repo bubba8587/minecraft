@@ -65,6 +65,7 @@ public class RopeAnchorEntity extends Entity {
 	private int settleTicks;
 	private int tautTick = -1000;
 	private double grip = -1.0;
+	private int releasedTick = -1000;
 	private double holderSpeed;
 	private int paidLength;
 	private @Nullable UUID holderUuid;
@@ -297,6 +298,15 @@ public class RopeAnchorEntity extends Entity {
 		this.grip = grip;
 	}
 
+	/** This client's own player has leapt off; the rope stops holding them at once, before the server says so. */
+	public void releaseLocally() {
+		this.releasedTick = this.tickCount;
+	}
+
+	public boolean releasedLocally() {
+		return this.tickCount - this.releasedTick <= WorldTweaksTuning.ROPE_LOCAL_RELEASE_TICKS;
+	}
+
 	/** The holder's sideways speed last tick (blocks a tick). */
 	public double holderSpeed() {
 		return this.holderSpeed;
@@ -319,18 +329,13 @@ public class RopeAnchorEntity extends Entity {
 	/** Whether the holder pressed jump this tick, having not held it the tick before. */
 
 	/** Releases the currently swinging player and returns the rope to hanging mode. */
-	public void stopSwing(boolean jumped) {
+	public void stopSwing() {
 		if (this.mode() != MODE_SWINGING) {
 			return;
 		}
 		Entity holder = this.level().getEntity(this.holderId());
 		if (holder instanceof Player player) {
 			RopeSwingPhysics.unregisterSwing(player);
-			if (jumped) {
-				Vec3 v = player.getKnownMovement();
-				player.setDeltaMovement(v.x, Math.max(v.y, WorldTweaksTuning.ROPE_RELEASE_LIFT), v.z);
-				player.syncVelocity = true;
-			}
 		}
 		this.entityData.set(DATA_HOLDER_ID, -1);
 		this.holderUuid = null;
@@ -371,6 +376,7 @@ public class RopeAnchorEntity extends Entity {
 		super.onSyncedDataUpdated(accessor);
 		if (DATA_MODE.equals(accessor)) {
 			this.grip = -1.0;
+			this.releasedTick = -1000;
 			this.refreshDimensions();
 		}
 	}
@@ -541,7 +547,7 @@ public class RopeAnchorEntity extends Entity {
 		if (m == MODE_SWINGING) {
 			Entity holder = this.level().getEntity(this.holderId());
 			if (!(holder instanceof Player player) || !player.isAlive() || player.isSpectator()) {
-				this.stopSwing(false);
+				this.stopSwing();
 				return;
 			}
 			RopeSwingPhysics.registerSwing(player, this);

@@ -210,7 +210,7 @@ public class RopeGameTest {
 			player.setPos(Vec3.atBottomCenterOf(leaf.below(3)));
 			helper.assertTrue(rope.startSwing(player), "the cut rope's end should be grabbable");
 			helper.assertTrue(rope.ropeLength() == 2, "grabbed, a cut rope should stay 2 long, was " + rope.ropeLength());
-			rope.stopSwing(false);
+			rope.stopSwing();
 			helper.assertTrue(level.getBlockState(leaf.below(2)).is(Ropes.HANGING_VINE) && !level.getBlockState(leaf.below(3)).is(Ropes.HANGING_VINE),
 					"let go, it should hang 2 blocks again");
 			rope.clearHanging();
@@ -243,7 +243,7 @@ public class RopeGameTest {
 		double dist = player.position().add(0.0, hand, 0.0).distanceTo(pt);
 		helper.assertTrue(Math.abs(dist - 3.0) < 0.05, "falling past the grip, the rope should hold at 3 blocks, got " + dist);
 		helper.assertTrue(player.getDeltaMovement().x > 0.2, "sideways speed should carry into the swing, got " + player.getDeltaMovement().x);
-		rope.stopSwing(false);
+		rope.stopSwing();
 		rope.discard();
 		level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);
 		helper.succeed();
@@ -271,7 +271,7 @@ public class RopeGameTest {
 		RopeSwingPhysics.tick(player);
 		helper.assertTrue(player.getBoundingBox().maxY <= lid.getY() + 1.0e-4, "climbing under a block should stop at it, head at " + player.getBoundingBox().maxY);
 		helper.assertTrue(rope.grip() > 3.4, "the grip should stay where the block stopped the climb, got " + rope.grip());
-		rope.stopSwing(false);
+		rope.stopSwing();
 		rope.discard();
 		level.setBlock(lid, Blocks.AIR.defaultBlockState(), 3);
 		level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);
@@ -290,7 +290,7 @@ public class RopeGameTest {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setPos(Vec3.atBottomCenterOf(leaf.below(5)).add(2.5, 0.0, 0.0));
 		helper.assertTrue(rope.startSwing(player), "the rope's end should be grabbable");
-		rope.stopSwing(false);
+		rope.stopSwing();
 		helper.assertTrue(rope.mode() == RopeAnchorEntity.MODE_SETTLING, "let go off to one side, the rope should sway back");
 		helper.runAfterDelay(8, () -> {
 			helper.assertTrue(rope.isPickable() && rope.position().distanceTo(rope.settlingEnd(0.0F)) < 1.0, "settling, its loose end should be there to grab");
