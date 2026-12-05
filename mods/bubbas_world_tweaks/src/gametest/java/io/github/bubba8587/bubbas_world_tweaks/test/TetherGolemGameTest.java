@@ -205,6 +205,33 @@ public class TetherGolemGameTest {
 		});
 	}
 
+	@GameTest(maxTicks = 20)
+	public void leadingItBetweenTwoRememberedLodestonesAgainReplacesTheirLeg(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos aRel = new BlockPos(0, 1, 0);
+		BlockPos bRel = new BlockPos(4, 1, 4);
+		helper.setBlock(aRel, Blocks.LODESTONE);
+		helper.setBlock(bRel, Blocks.LODESTONE);
+		BlockPos aAbs = helper.absolutePos(aRel);
+		BlockPos bAbs = helper.absolutePos(bRel);
+		Vec3 aPt = TetherPath.anchorPoint(aAbs);
+		Vec3 bPt = TetherPath.anchorPoint(bAbs);
+		TetherGolem golem = helper.spawn(TetherGolems.TETHER_GOLEM, new BlockPos(4, 2, 4));
+		golem.setBasePos(aAbs);
+		golem.tetherPath().record(level, aPt.add(4.0, 0.0, 4.0));
+		helper.assertTrue(golem.addStation(bAbs), "should add second Lodestone station");
+		helper.assertTrue(!golem.addStation(aAbs), "with no path laid since, clicking a remembered Lodestone should change nothing");
+		Vec3 detour = bPt.add(0.0, 3.0, 0.0);
+		golem.tetherPath().record(level, detour);
+		helper.assertTrue(golem.addStation(aAbs), "led back to A along a new path, the leg should be re-recorded");
+		TetherPath leg = golem.legs().get(0);
+		helper.assertTrue(golem.stations().size() == 2 && golem.stationIndex() == 0, "the golem should now be stationed at A with still two stations");
+		helper.assertTrue(leg.nodes().getFirst().distanceTo(aPt) < 0.01 && leg.nodes().getLast().distanceTo(bPt) < 0.01,
+				"the re-recorded leg should still run from A to B");
+		helper.assertTrue(leg.nodes().stream().anyMatch(n -> n.distanceTo(detour) < 0.01), "the re-recorded leg should pass through the new path's point");
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 220)
 	public void obstructedLodestoneRefusedUntilCleared(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();

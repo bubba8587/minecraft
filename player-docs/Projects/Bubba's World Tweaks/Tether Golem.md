@@ -33,6 +33,7 @@ A **Tether Golem** is a small hovering Lodestone cube that follows you through c
 ## Multi-Lodestone transport
 
 - Walk the Tether Golem to another **Lodestone** and **sneak + right-click** it within 4 blocks of the Lodestone. It saves the tidy trail as a leg and adds that Lodestone to its memory (up to **4 stations** in order).
+- To change a saved route, walk the golem between the two Lodestones again along the new way and **sneak + right-click** it at the one you arrive at. The new trail replaces the old one.
 - **Attach a Lead** between the Tether Golem and yourself, a mob, or a boat:
   - It pauses for 3 seconds (chiming as it winds up), then glides along its saved path—reeling back to its current Lodestone when away from base, or cycling to the next Lodestone in memory when parked at a station (`A ↔ B` or `A → B → C → A`).
   - Suspend Lodestones 6–7 blocks above open platforms to carry leashed mobs or boats cleanly over open air.

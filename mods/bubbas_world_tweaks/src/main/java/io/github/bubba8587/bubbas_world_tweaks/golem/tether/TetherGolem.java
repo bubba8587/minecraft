@@ -146,10 +146,7 @@ public class TetherGolem extends AbstractGolem {
 		}
 	}
 
-	/**
-	 * Adds a Lodestone station to the cycle (recording the current tidy path as the leg from the last station),
-	 * or closes the loop back to station 0 if clicked there with 3+ stations. Returns true if memory changed.
-	 */
+	/** Adds a Lodestone station and its leg, closes the loop at station 0, or re-records a neighbouring station's leg. True if memory changed. */
 	public boolean addStation(BlockPos lodestone) {
 		BlockPos imm = lodestone.immutable();
 		if (this.level() != null && !isValidStation(this.level(), imm)) {
@@ -165,6 +162,25 @@ public class TetherGolem extends AbstractGolem {
 			leg.addNode(TetherPath.anchorPoint(imm));
 			this.closingLeg = leg;
 			this.stationIndex = 0;
+			this.path.anchor(imm);
+			this.cancelReel();
+			return true;
+		}
+		if (existing >= 0 && existing != this.stationIndex && this.path.size() >= 2) {
+			// Led again between two neighbouring stations: the path just laid replaces their remembered leg
+			TetherPath walked = this.path.copy();
+			walked.addNode(TetherPath.anchorPoint(imm));
+			int last = this.stations.size() - 1;
+			if (existing == this.stationIndex + 1) {
+				this.legs.set(this.stationIndex, walked);
+			} else if (existing == this.stationIndex - 1) {
+				this.legs.set(existing, walked.reversed());
+			} else if (this.closingLeg != null && existing == last && this.stationIndex == 0) {
+				this.closingLeg = walked.reversed();
+			} else {
+				return false;
+			}
+			this.stationIndex = existing;
 			this.path.anchor(imm);
 			this.cancelReel();
 			return true;
