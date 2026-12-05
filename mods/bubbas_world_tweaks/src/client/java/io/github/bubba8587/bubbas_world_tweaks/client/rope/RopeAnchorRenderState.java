@@ -8,6 +8,7 @@ import net.minecraft.world.phys.Vec3;
 public class RopeAnchorRenderState extends EntityRenderState {
 	public boolean visible;
 	public boolean vine;
+	public int tint = -1;
 	public boolean spanned;
 	public boolean hookDrop;
 	public Vec3 startOffset = Vec3.ZERO;

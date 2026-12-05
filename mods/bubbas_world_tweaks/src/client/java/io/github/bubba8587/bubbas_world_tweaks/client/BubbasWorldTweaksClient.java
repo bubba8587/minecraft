@@ -35,6 +35,8 @@ public class BubbasWorldTweaksClient implements ClientModInitializer {
 		StokerGolemRenderer.initialize();
 		TetherGolemRenderer.initialize();
 		RopeAnchorRenderer.initialize();
+		net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry.register(
+				java.util.List.of(net.minecraft.client.color.block.BlockTintSources.foliage()), io.github.bubba8587.bubbas_world_tweaks.rope.Ropes.HANGING_VINE);
 		GlimmerRenderer.initialize();
 	}
 }

@@ -25,7 +25,8 @@
             9,
             8
           ],
-          "texture": "#stem"
+          "texture": "#stem",
+          "tintindex": 0
         },
         "east": {
           "uv": [
@@ -34,7 +35,8 @@
             9,
             8
           ],
-          "texture": "#stem"
+          "texture": "#stem",
+          "tintindex": 0
         },
         "south": {
           "uv": [
@@ -43,7 +45,8 @@
             9,
             8
           ],
-          "texture": "#stem"
+          "texture": "#stem",
+          "tintindex": 0
         },
         "west": {
           "uv": [
@@ -52,7 +55,8 @@
             9,
             8
           ],
-          "texture": "#stem"
+          "texture": "#stem",
+          "tintindex": 0
         },
         "down": {
           "uv": [
@@ -61,7 +65,8 @@
             9,
             9
           ],
-          "texture": "#stem"
+          "texture": "#stem",
+          "tintindex": 0
         }
       }
     },
@@ -84,7 +89,8 @@
             8,
             12
           ],
-          "texture": "#stem"
+          "texture": "#stem",
+          "tintindex": 0
         },
         "east": {
           "uv": [
@@ -93,7 +99,8 @@
             8,
             12
           ],
-          "texture": "#stem"
+          "texture": "#stem",
+          "tintindex": 0
         },
         "south": {
           "uv": [
@@ -102,7 +109,8 @@
             8,
             12
           ],
-          "texture": "#stem"
+          "texture": "#stem",
+          "tintindex": 0
         },
         "west": {
           "uv": [
@@ -111,7 +119,8 @@
             8,
             12
           ],
-          "texture": "#stem"
+          "texture": "#stem",
+          "tintindex": 0
         },
         "down": {
           "uv": [
@@ -120,7 +129,8 @@
             8,
             8
           ],
-          "texture": "#stem"
+          "texture": "#stem",
+          "tintindex": 0
         }
       }
     },
@@ -154,7 +164,8 @@
             13,
             16
           ],
-          "texture": "#vine"
+          "texture": "#vine",
+          "tintindex": 0
         },
         "south": {
           "uv": [
@@ -163,7 +174,8 @@
             13,
             16
           ],
-          "texture": "#vine"
+          "texture": "#vine",
+          "tintindex": 0
         }
       }
     },
@@ -197,7 +209,8 @@
             13,
             16
           ],
-          "texture": "#vine"
+          "texture": "#vine",
+          "tintindex": 0
         },
         "south": {
           "uv": [
@@ -206,7 +219,8 @@
             13,
             16
           ],
-          "texture": "#vine"
+          "texture": "#vine",
+          "tintindex": 0
         }
       }
     }

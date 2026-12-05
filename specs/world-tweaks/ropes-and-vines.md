@@ -11,7 +11,9 @@ Loom-woven climbable and swingable **Rope** and **Swinging Vines**, plus natural
 - **Anchoring and climbing:**
   - Use **Rope** on a Tripwire Hook (or **Swinging Vine** on a Tripwire Hook or any `#minecraft:leaves` block) to hang an 8-block `#minecraft:climbable` line.
   - Use more on the anchor to add 8 blocks (up to 64). A rope stopped short by a block under it takes no more: the item stays in the hand. Empty hand on the anchor gathers it back, one item per 8 blocks.
-  - The hook is powered while someone climbs or swings on its rope. It is never `ATTACHED` (that would draw vanilla's string stub).
+  - A hook carrying a rope end is pulled down: `POWERED` for as long as the rope is on it, so it gives a steady redstone signal and its ring sits in the middle of the block, letting the rope hang dead straight from it. It is never `ATTACHED` (that would draw vanilla's string stub).
+  - **Extending:** another Rope on the anchor adds `ROPE_SEGMENT_LENGTH` 8 whenever one block is free under the rope's end. A rope stopped short by a block takes no more Rope; it drops into freed space by itself (checked every `ROPE_DROP_CHECK_TICKS` 10 ticks).
+  - **Vine colour:** vine textures are greyscale and take the biome's foliage colour, the same tint source as vanilla vines, both as blocks and while swinging or spanning. Span curtains are rectangles square to the vine, so their pixels turn but never skew.
   - **Breaking a hanging block cuts the rope there.** The anchor keeps the shorter length from then on, grabbed or not, and the trim drops nothing. The anchor also remembers how much rope went into it: gathering it, or breaking its top block or its anchor, gives back every item used, trimmed or not.
   - **Through water:** a rope hangs through water as it does through air (the hanging block is waterloggable, so flowing water does not wash it away), and leaves the water as it was when gathered or trimmed.
   - Pick block on a hanging block or a span gives the Rope or Swinging Vine.

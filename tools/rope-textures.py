@@ -2,7 +2,7 @@
 """Textures for Rope and Swinging Vine (specs/world-tweaks/ropes-and-vines.md).
 
 The Rope icon is the vanilla Lead recoloured to hemp; the Swinging Vine icon is Twisting Vines recoloured to jungle green. Vine blocks are the
-vanilla Vine cut to one strand. 16x from vanilla's sprites, 32x from Faithful 32x's own (tools/faithful32.py).
+vanilla Vine cut to one strand, left greyscale: the game tints them with the biome's foliage colour as it does vanilla vines. 16x from vanilla's sprites, 32x from Faithful 32x's own (tools/faithful32.py).
 The cord textures (hanging_rope, hanging_vine_stem) are drawn on their own grid at each size.
 """
 
@@ -22,7 +22,7 @@ RES32 = ROOT / "mods/bubbas_world_tweaks/src/main/resources/resourcepacks/bubbas
 
 ROPE_PAL = [(98, 70, 38), (142, 106, 60), (178, 140, 86), (208, 172, 114)]
 ROPE_KNOT = [(74, 50, 28), (118, 86, 50)]
-STEM_PAL = [(28, 66, 22), (44, 96, 30), (62, 126, 38), (84, 148, 48)]
+STEM_PAL = [(92, 92, 92), (124, 124, 124), (156, 156, 156), (186, 186, 186)]
 VINE_ICON_HUE = 0.29
 CLEAR = (0, 0, 0, 0)
 
@@ -109,21 +109,6 @@ def recolor_twisting(vines: Image.Image) -> Image.Image:
     return out
 
 
-def tint_vine(vine_gray: Image.Image) -> Image.Image:
-    """Jungle-green foliage shading on the greyscale Vine, every cutout pixel kept."""
-    out = vine_gray.copy()
-    px = out.load()
-    s = out.width // 16
-    for y in range(out.height):
-        for x in range(out.width):
-            r, g, b, a = px[x, y]
-            if a == 0:
-                continue
-            warm = (((x // s) * 5 + (y // s) * 3) % 7) * 0.015
-            px[x, y] = (min(255, int(r * (0.32 + warm))), min(255, int(g * (0.74 + warm * 0.6))), min(255, int(b * (0.20 + warm * 0.2))), a)
-    return out
-
-
 def single_strand(vine: Image.Image) -> Image.Image:
     """One strand (the left half of the Vine) centred on a clear canvas."""
     s = vine.width // 16
@@ -184,7 +169,7 @@ def main() -> None:
         (RES32, 32, load_faithful("item/lead.png"), load_faithful("block/vine.png"), load_faithful("block/twisting_vines.png")),
     )
     for res, size, lead, vine_gray, twisting in sets:
-        vine = tint_vine(vine_gray)
+        vine = vine_gray
         strand = single_strand(vine)
         save(res / "item/rope.png", coil(recolor_lead(lead, ROPE_PAL, ROPE_KNOT)))
         save(res / "item/swinging_vine.png", recolor_twisting(twisting))

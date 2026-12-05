@@ -80,6 +80,7 @@ public class RopeGameTest {
 		helper.assertTrue(anchor != null && anchor.ropeLength() == WorldTweaksTuning.ROPE_SEGMENT_LENGTH, "expected 8-block rope");
 		helper.assertTrue(!level.getBlockState(hookAbs).getValue(TripWireHookBlock.ATTACHED), "Tripwire Hook should show no tripwire string stub");
 		helper.assertTrue(level.getBlockState(hookAbs.below()).is(Ropes.HANGING_ROPE), "hanging rope block should appear below hook");
+		helper.assertTrue(level.getBlockState(hookAbs).getValue(TripWireHookBlock.POWERED), "a rope should pull its hook down");
 		helper.assertTrue(level.getBlockState(hookAbs.below()).is(BlockTags.CLIMBABLE), "hanging rope must be climbable");
 
 		// The floor stops this rope short of its 8 blocks, so the hook takes no more Rope
@@ -92,7 +93,15 @@ public class RopeGameTest {
 		RopeAnchorEntity free = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
 		free.configure(hookAbs.above(40), false, 2, 0, false);
 		free.deployHanging();
-		helper.assertTrue(free.extend() && free.ropeLength() == 2 + WorldTweaksTuning.ROPE_SEGMENT_LENGTH, "a free-hanging rope should extend by 8");
+		BlockPos underEnd = hookAbs.above(40).below(3);
+		level.setBlockAndUpdate(underEnd, Blocks.STONE.defaultBlockState());
+		helper.assertTrue(!free.extend(), "a rope whose end rests on a block should not extend");
+		level.setBlockAndUpdate(underEnd.below(), Blocks.STONE.defaultBlockState());
+		level.setBlockAndUpdate(underEnd, Blocks.AIR.defaultBlockState());
+		helper.assertTrue(free.extend() && free.ropeLength() == 2 + WorldTweaksTuning.ROPE_SEGMENT_LENGTH
+				&& level.getBlockState(underEnd).is(Ropes.HANGING_ROPE), "one free block under the end is enough to extend");
+		level.setBlockAndUpdate(underEnd.below(), Blocks.AIR.defaultBlockState());
+		helper.assertTrue(free.extend() && free.ropeLength() == 2 + 2 * WorldTweaksTuning.ROPE_SEGMENT_LENGTH, "a free-hanging rope should extend by 8");
 		free.clearHanging();
 		free.discard();
 
@@ -103,6 +112,7 @@ public class RopeGameTest {
 		helper.assertTrue(!anchor.isAlive(), "anchor entity should be removed after gather");
 		helper.assertTrue(!level.getBlockState(hookAbs).getValue(TripWireHookBlock.ATTACHED), "Tripwire Hook should detach after gather");
 		helper.assertTrue(level.getBlockState(hookAbs.below()).isAir(), "hanging rope blocks should clear after gather");
+		helper.assertTrue(!level.getBlockState(hookAbs).getValue(TripWireHookBlock.POWERED), "the hook should spring back once the rope is gone");
 		helper.succeed();
 	}
 

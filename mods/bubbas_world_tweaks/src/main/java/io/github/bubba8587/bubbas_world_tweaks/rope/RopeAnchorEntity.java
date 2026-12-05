@@ -142,8 +142,7 @@ public class RopeAnchorEntity extends Entity {
 	public static Vec3 anchorPointOf(Level level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
 		if (state.is(Blocks.TRIPWIRE_HOOK)) {
-			Direction facing = state.getValue(TripWireHookBlock.FACING);
-			return new Vec3(pos.getX() + 0.5 - facing.getStepX() * 0.12, pos.getY() + 0.32, pos.getZ() + 0.5 - facing.getStepZ() * 0.12);
+			return new Vec3(pos.getX() + 0.5, pos.getY() + 0.28, pos.getZ() + 0.5);
 		}
 		return new Vec3(pos.getX() + 0.5, pos.getY() + 0.08, pos.getZ() + 0.5);
 	}
@@ -158,7 +157,10 @@ public class RopeAnchorEntity extends Entity {
 			return false;
 		}
 		int cur = this.ropeLength();
-		if (cur >= WorldTweaksTuning.ROPE_MAX_LENGTH || this.deployedCount < cur) {
+		if (this.deployedCount < cur) {
+			this.deployHanging();
+		}
+		if (cur >= WorldTweaksTuning.ROPE_MAX_LENGTH || this.deployedCount < cur || !this.roomBelowEnd()) {
 			return false;
 		}
 		this.entityData.set(DATA_LENGTH, Math.min(WorldTweaksTuning.ROPE_MAX_LENGTH, cur + WorldTweaksTuning.ROPE_SEGMENT_LENGTH));
@@ -168,6 +170,12 @@ public class RopeAnchorEntity extends Entity {
 	}
 
 	/** Deploys vertical climbable blocks downward from anchorPos.below() up to ropeLength. */
+	/** Whether the block under the rope's lowest hanging block is free for more rope. */
+	private boolean roomBelowEnd() {
+		BlockState below = this.level().getBlockState(this.anchorPos().below(this.deployedCount + 1));
+		return below.isAir() || below.is(Blocks.WATER);
+	}
+
 	public void deployHanging() {
 		if (this.level().isClientSide()) {
 			return;
@@ -192,7 +200,7 @@ public class RopeAnchorEntity extends Entity {
 			this.level().setBlock(bottom, this.level().getBlockState(bottom).setValue(HangingRopeBlock.END, true), Block.UPDATE_ALL);
 		}
 		this.deployedCount = placed;
-		this.setHookState(this.anchorPos(), true, false);
+		this.setHookState(this.anchorPos(), true);
 	}
 
 	/** Removes all deployed vertical rope blocks beneath anchorPos. */
@@ -246,7 +254,7 @@ public class RopeAnchorEntity extends Entity {
 		if (this.mode() == MODE_HANGING) {
 			this.clearHanging();
 		} else if (this.mode() == MODE_SPANNED) {
-			this.setHookState(this.farAnchorPos(), false, false);
+			this.setHookState(this.farAnchorPos(), false);
 			this.entityData.set(DATA_FAR_ANCHOR, this.anchorPos());
 		}
 		this.goHome();
@@ -270,7 +278,7 @@ public class RopeAnchorEntity extends Entity {
 		if (clickedAnchor.equals(this.anchorPos())) {
 			// Flip anchor so the far end becomes the pivot
 			BlockPos pivot = this.farAnchorPos();
-			this.setHookState(clickedAnchor, false, false);
+			this.setHookState(clickedAnchor, false);
 			this.entityData.set(DATA_ANCHOR, pivot);
 			this.entityData.set(DATA_FAR_ANCHOR, pivot);
 			this.setPos(pivot.getX() + 0.5, pivot.getY() + 0.5, pivot.getZ() + 0.5);
@@ -329,7 +337,7 @@ public class RopeAnchorEntity extends Entity {
 		this.entityData.set(DATA_RELEASE, new Vector3f((float) offset.x, (float) offset.y, (float) offset.z));
 		this.settleTicks = 0;
 		this.entityData.set(DATA_MODE, MODE_SETTLING);
-		this.setHookState(this.anchorPos(), true, false);
+		this.setHookState(this.anchorPos(), true);
 	}
 
 	/** Back to its place on the anchor block (settling, it rides the loose end so the end can be grabbed). */
@@ -401,8 +409,8 @@ public class RopeAnchorEntity extends Entity {
 		this.holderUuid = null;
 		this.entityData.set(DATA_FAR_ANCHOR, imm);
 		this.entityData.set(DATA_MODE, MODE_SPANNED);
-		this.setHookState(this.anchorPos(), true, false);
-		this.setHookState(imm, true, false);
+		this.setHookState(this.anchorPos(), true);
+		this.setHookState(imm, true);
 		this.level().playSound(null, imm, this.isVine() ? SoundEvents.VINE_PLACE : SoundEvents.LEAD_TIED, SoundSource.BLOCKS, 0.9F, 1.0F);
 		return true;
 	}
@@ -428,9 +436,9 @@ public class RopeAnchorEntity extends Entity {
 		} else if (this.mode() == MODE_HANGING) {
 			this.clearHanging();
 		} else if (this.mode() == MODE_SPANNED) {
-			this.setHookState(this.farAnchorPos(), false, false);
+			this.setHookState(this.farAnchorPos(), false);
 		}
-		this.setHookState(this.anchorPos(), false, false);
+		this.setHookState(this.anchorPos(), false);
 		int count = this.natural ? 1 : Math.max(1, (Math.max(this.paidLength, this.ropeLength()) + WorldTweaksTuning.ROPE_SEGMENT_LENGTH - 1) / WorldTweaksTuning.ROPE_SEGMENT_LENGTH);
 		ItemStack stack = new ItemStack(this.isVine() ? Ropes.SWINGING_VINE : Ropes.ROPE, count);
 		if (player != null) {
@@ -450,7 +458,7 @@ public class RopeAnchorEntity extends Entity {
 		RopeSwingPhysics.unregisterSwing(holder);
 		this.entityData.set(DATA_HOLDER_ID, -1);
 		this.holderUuid = null;
-		this.setHookState(this.anchorPos(), false, false);
+		this.setHookState(this.anchorPos(), false);
 		Vec3 a = this.anchorPoint();
 		Vec3 b = holder.position().add(0.0, holder.getBbHeight() * 0.7, 0.0);
 		BlockParticleOption particle = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.VINE.defaultBlockState());
@@ -487,16 +495,20 @@ public class RopeAnchorEntity extends Entity {
 			this.deployHanging();
 		}
 		byte m = this.mode();
+		if (m == MODE_HANGING && this.deployedCount < this.ropeLength()
+				&& this.tickCount % WorldTweaksTuning.ROPE_DROP_CHECK_TICKS == 0 && this.roomBelowEnd()) {
+			this.deployHanging();
+		}
 		if (m == MODE_SPANNED) {
 			BlockPos far = this.farAnchorPos();
 			if (server.isLoaded(far) && !Ropes.isValidAnchorBlock(server.getBlockState(far), this.isVine())) {
-				this.setHookState(far, false, false);
+				this.setHookState(far, false);
 				this.entityData.set(DATA_FAR_ANCHOR, anchor);
 				this.entityData.set(DATA_MODE, MODE_HANGING);
 				this.deployHanging();
 			} else {
-				this.setHookState(anchor, true, false);
-				this.setHookState(far, true, false);
+				this.setHookState(anchor, true);
+				this.setHookState(far, true);
 			}
 			return;
 		}
@@ -517,7 +529,7 @@ public class RopeAnchorEntity extends Entity {
 				return;
 			}
 			RopeSwingPhysics.registerSwing(player, this);
-			this.setHookState(anchor, true, true);
+			this.setHookState(anchor, true);
 			if (this.breakChance > 0 && !this.breakRolled && RopeSwingPhysics.isHanging(player) && this.bearingWeight()) {
 				this.swingTicks++;
 				if (this.swingTicks >= WorldTweaksTuning.VINE_BREAK_DELAY_TICKS) {
@@ -530,16 +542,11 @@ public class RopeAnchorEntity extends Entity {
 			}
 			return;
 		}
-		// MODE_HANGING: check if any player is climbing the hanging column to power a Tripwire Hook
-		if (this.deployedCount > 0 && server.getBlockState(anchor).is(Blocks.TRIPWIRE_HOOK)) {
-			AABB column = new AABB(anchor.getX(), anchor.getY() - this.deployedCount, anchor.getZ(),
-					anchor.getX() + 1.0, anchor.getY(), anchor.getZ() + 1.0);
-			List<Player> climbers = server.getEntitiesOfClass(Player.class, column, EntitySelector.NO_SPECTATORS);
-			this.setHookState(anchor, true, !climbers.isEmpty());
-		}
+		this.setHookState(anchor, true);
 	}
 
-	private void setHookState(BlockPos pos, boolean attached, boolean powered) {
+	/** A hook carrying a rope end is pulled down (powered); it never shows vanilla's string stub. */
+	private void setHookState(BlockPos pos, boolean powered) {
 		if (!this.level().isLoaded(pos)) {
 			return;
 		}

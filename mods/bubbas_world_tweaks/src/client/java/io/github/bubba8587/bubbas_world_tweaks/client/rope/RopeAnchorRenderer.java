@@ -1,6 +1,7 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.client.rope;
 
+import net.minecraft.client.renderer.BiomeColors;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
@@ -78,6 +79,8 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		super.extractRenderState(entity, state, partialTicks);
 		byte mode = entity.mode();
 		state.vine = entity.isVine();
+		state.tint = state.vine && entity.level() instanceof net.minecraft.client.multiplayer.ClientLevel tints
+				? 0xFF000000 | BiomeColors.getAverageFoliageColor(tints, entity.anchorPos()) : -1;
 		state.spanned = mode == RopeAnchorEntity.MODE_SPANNED;
 		state.hookDrop = isHookDrop(entity);
 		if (mode == RopeAnchorEntity.MODE_HANGING && !state.hookDrop) {
@@ -152,6 +155,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 			arcLen[i] = i == 0 ? 0.0F : arcLen[i - 1] + (float) pts[i].distanceTo(pts[i - 1]);
 		}
 
+		int tint = state.vine ? state.tint : -1;
 		poseStack.pushPose();
 		poseStack.translate(state.startOffset.x, state.startOffset.y, state.startOffset.z);
 
@@ -182,7 +186,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 
 				for (int f = 0; f < 4; f++) {
 					int next = (f + 1) & 3;
-					emitQuad(vc, mat, pose, r0[f], r0[next], r1[next], r1[f], CORD_U0, v0, CORD_U1, v1, norms[f], light);
+					emitQuad(vc, mat, pose, r0[f], r0[next], r1[next], r1[f], CORD_U0, v0, CORD_U1, v1, norms[f], light, tint);
 				}
 			}
 			// For Rope, add neat wrapped knot collars at both anchor endpoints
@@ -216,7 +220,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 					for (int plane = 0; plane < 2; plane++) {
 						Vec3 across = right.add(normalUp.scale(plane == 0 ? 1.0 : -1.0)).normalize().scale(LEAF_HALF_WIDTH);
 						emitQuad(vc, mat, pose, p0.subtract(across), p0.add(across), p1.add(across), p1.subtract(across),
-								3.0F * PIXEL, arcLen[i], 13.0F * PIXEL, arcLen[i + 1], flat, light);
+								3.0F * PIXEL, arcLen[i], 13.0F * PIXEL, arcLen[i + 1], flat, light, tint);
 					}
 				}
 			});
@@ -227,26 +231,33 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 				for (int i = 1; i < steps - 1; i++) {
 					Vec3 p0 = pts[i];
 					Vec3 p1 = pts[i + 1];
+					Vec3 tang = p1.subtract(p0);
+					if (tang.lengthSqr() < 1e-6) {
+						continue;
+					}
+					tang = tang.normalize();
+					Vec3 right = tang.cross(new Vec3(0.0, 1.0, 0.0)).normalize();
+					Vec3 down = tang.cross(right).normalize();
+					if (down.y > 0.0) {
+						down = down.scale(-1.0);
+					}
 					float tMid = (i + 0.5F) / steps;
 					float envelope = Mth.sin(tMid * Mth.PI);
-					float drop0 = Math.round((0.38F + 0.55F * envelope) * (0.85F + 0.25F * Mth.sin(i * 1.7F)) * 16.0F) * PIXEL;
-					float drop1 = Math.round((0.38F + 0.55F * envelope) * (0.85F + 0.25F * Mth.sin((i + 1) * 1.7F)) * 16.0F) * PIXEL;
+					float drop = Math.round((0.38F + 0.55F * envelope) * (0.85F + 0.25F * Mth.sin(i * 1.7F)) * 16.0F) * PIXEL;
 					float u0 = arcLen[i];
 					float u1 = arcLen[i + 1];
 					int light = i < steps / 2 ? state.startLight : state.endLight;
 
-					// Main hanging leaf curtain straight beneath the vine curve
-					Vec3 b0 = p0.add(0.0, -drop0, 0.0);
-					Vec3 b1 = p1.add(0.0, -drop1, 0.0);
-					emitDrape(vc, mat, pose, p0, p1, b1, b0, u0, u1, drop1, drop0, sideAxis, light);
+					// Leaf curtain under the vine: a rectangle square to this stretch of the curve
+					Vec3 hang = down.scale(drop);
+					emitDrape(vc, mat, pose, p0, p1, p1.add(hang), p0.add(hang), u0, u1, drop, drop, right, light, tint);
 
-					// Alternating angled side-curtain fronds every 2 steps for lush 3D jungle silhouette
+					// Side fronds every other stretch, also rectangles square to the curve
 					if (i % 2 == 0) {
 						double sign = (i % 4 == 0) ? 1.0 : -1.0;
-						Vec3 flare = sideAxis.scale(0.32 * sign);
-						Vec3 s0 = p0.add(flare.x, -drop0 * 0.82, flare.z);
-						Vec3 s1 = p1.add(flare.x, -drop1 * 0.82, flare.z);
-						emitDrape(vc, mat, pose, p0, p1, s1, s0, u0 + 0.3125F, u1 + 0.3125F, (float) p1.distanceTo(s1), (float) p0.distanceTo(s0), new Vec3(0.0, 1.0, 0.0), light);
+						float frond = Math.round(drop * 0.9F * 16.0F) * PIXEL;
+						Vec3 lean = down.scale(0.93).add(right.scale(0.37 * sign)).normalize().scale(frond);
+						emitDrape(vc, mat, pose, p0, p1, p1.add(lean), p0.add(lean), u0 + 0.3125F, u1 + 0.3125F, frond, frond, new Vec3(0.0, 1.0, 0.0), light, tint);
 					}
 				}
 			});
@@ -266,6 +277,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 
 	private static void emitKnotCollar(VertexConsumer vc, Matrix4f mat, PoseStack.Pose pose,
 			Vec3 anchor, Vec3 toward, int light, float radiusPx, float lenPx, float u0Px, float v0Px, float u1Px, float v1Px) {
+		int tint = -1;
 		float radius = radiusPx * PIXEL;
 		float len = lenPx * PIXEL;
 		Vec3 tang = toward.subtract(anchor);
@@ -282,38 +294,38 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		Vec3[] norms = {normalUp, right, normalUp.scale(-1.0), right.scale(-1.0)};
 		for (int f = 0; f < 4; f++) {
 			int next = (f + 1) & 3;
-			emitQuad(vc, mat, pose, r0[f], r0[next], r1[next], r1[f], u0Px * PIXEL, v0Px * PIXEL, u1Px * PIXEL, v1Px * PIXEL, norms[f], light);
+			emitQuad(vc, mat, pose, r0[f], r0[next], r1[next], r1[f], u0Px * PIXEL, v0Px * PIXEL, u1Px * PIXEL, v1Px * PIXEL, norms[f], light, tint);
 		}
 	}
 
 	/** A curtain quad hung from a..b, each lower corner's V set by its own drop so pixels stay square. */
 	private static void emitDrape(VertexConsumer vc, Matrix4f mat, PoseStack.Pose pose,
-			Vec3 a, Vec3 b, Vec3 c, Vec3 d, float u0, float u1, float dropB, float dropA, Vec3 n, int light) {
+			Vec3 a, Vec3 b, Vec3 c, Vec3 d, float u0, float u1, float dropB, float dropA, Vec3 n, int light, int tint) {
 		float nx = (float) n.x;
 		float ny = (float) n.y;
 		float nz = (float) n.z;
-		vc.addVertex(mat, (float) a.x, (float) a.y, (float) a.z).setColor(255, 255, 255, 255).setUv(u0, 0.0F)
+		vc.addVertex(mat, (float) a.x, (float) a.y, (float) a.z).setColor(tint).setUv(u0, 0.0F)
 				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-		vc.addVertex(mat, (float) b.x, (float) b.y, (float) b.z).setColor(255, 255, 255, 255).setUv(u1, 0.0F)
+		vc.addVertex(mat, (float) b.x, (float) b.y, (float) b.z).setColor(tint).setUv(u1, 0.0F)
 				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-		vc.addVertex(mat, (float) c.x, (float) c.y, (float) c.z).setColor(255, 255, 255, 255).setUv(u1, dropB)
+		vc.addVertex(mat, (float) c.x, (float) c.y, (float) c.z).setColor(tint).setUv(u1, dropB)
 				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-		vc.addVertex(mat, (float) d.x, (float) d.y, (float) d.z).setColor(255, 255, 255, 255).setUv(u0, dropA)
+		vc.addVertex(mat, (float) d.x, (float) d.y, (float) d.z).setColor(tint).setUv(u0, dropA)
 				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
 	}
 
 	private static void emitQuad(VertexConsumer vc, Matrix4f mat, PoseStack.Pose pose,
-			Vec3 a, Vec3 b, Vec3 c, Vec3 d, float u0, float v0, float u1, float v1, Vec3 n, int light) {
+			Vec3 a, Vec3 b, Vec3 c, Vec3 d, float u0, float v0, float u1, float v1, Vec3 n, int light, int tint) {
 		float nx = (float) n.x;
 		float ny = (float) n.y;
 		float nz = (float) n.z;
-		vc.addVertex(mat, (float) a.x, (float) a.y, (float) a.z).setColor(255, 255, 255, 255).setUv(u0, v0)
+		vc.addVertex(mat, (float) a.x, (float) a.y, (float) a.z).setColor(tint).setUv(u0, v0)
 				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-		vc.addVertex(mat, (float) b.x, (float) b.y, (float) b.z).setColor(255, 255, 255, 255).setUv(u1, v0)
+		vc.addVertex(mat, (float) b.x, (float) b.y, (float) b.z).setColor(tint).setUv(u1, v0)
 				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-		vc.addVertex(mat, (float) c.x, (float) c.y, (float) c.z).setColor(255, 255, 255, 255).setUv(u1, v1)
+		vc.addVertex(mat, (float) c.x, (float) c.y, (float) c.z).setColor(tint).setUv(u1, v1)
 				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-		vc.addVertex(mat, (float) d.x, (float) d.y, (float) d.z).setColor(255, 255, 255, 255).setUv(u0, v1)
+		vc.addVertex(mat, (float) d.x, (float) d.y, (float) d.z).setColor(tint).setUv(u0, v1)
 				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
 	}
 }

@@ -28,7 +28,7 @@
 - Lines hang straight through water, so you can drop one into a flooded cave.
 - If something blocks the line before its full length, it cannot be extended until it is clear.
 - **Breaking a block of the line trims it there.** The line stays that length from then on. Trimming drops nothing, but taking the whole line down (gathering it, or breaking its top block) gives back every Rope or Swinging Vine you put into it.
-- Tripwire Hooks emit a **redstone signal** whenever someone climbs or swings on their line.
+- A rope is heavy: it pulls its Tripwire Hook down, and the hook gives a **redstone signal** for as long as the rope hangs on it.
 - **Pick Block** on a line gives the Rope or Swinging Vine.
 
 ## Swinging and catenary spans
