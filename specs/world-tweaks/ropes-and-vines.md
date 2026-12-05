@@ -21,7 +21,7 @@ Loom-woven climbable and swingable **Rope** and **Swinging Vines**, plus natural
 
 ## Look
 
-- Rope item: vanilla's Lead recoloured to hemp. Swinging Vine item: vanilla's Twisting Vines recoloured green. 32x from the Faithful 32x sprites (`tools/rope-textures.py`).
+- Rope item: vanilla's Lead recoloured to hemp, its loop drawn a second time behind and above the first so it reads as a coil. Swinging Vine item: vanilla's Twisting Vines recoloured green. 32x from the Faithful 32x sprites (`tools/rope-textures.py`).
 - Hanging blocks and spans use one texture pixel per world pixel: a 2-pixel cord, the vine a single strand of vanilla `vine.png` with a draped leaf curtain along spans. A held rope ends at the hand (`getRopeHoldPosition`), as a lead does.
 
 ## As built

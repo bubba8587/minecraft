@@ -50,6 +50,27 @@ def ramp(pal, t):
     return tuple(round(pal[i][c] + (pal[i + 1][c] - pal[i][c]) * f) for c in range(3))
 
 
+def coil(lead: Image.Image) -> Image.Image:
+    """The Lead with its loop drawn a second time behind and above the first, so it reads as a coil of rope."""
+    scale = lead.width // 16
+    out = Image.new("RGBA", lead.size, (0, 0, 0, 0))
+    lower = Image.new("RGBA", lead.size, (0, 0, 0, 0))
+    lower.paste(lead, (0, scale))
+    loop = lead.crop((0, 0, lead.width, 9 * scale))
+    out.paste(loop, (-scale, -2 * scale))
+    px = out.load()
+    low = lower.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            if low[x, y][3]:
+                px[x, y] = low[x, y]
+            elif px[x, y][3] and any(0 <= x + dx < out.width and 0 <= y + dy < out.height and low[x + dx, y + dy][3]
+                                     for dx, dy in ((1, 0), (0, 1), (-1, 0))):
+                r, g, b, al = px[x, y]
+                px[x, y] = (int(r * 0.62), int(g * 0.62), int(b * 0.62), al)
+    return out
+
+
 def recolor_lead(lead: Image.Image, cord_pal, knot_pal) -> Image.Image:
     """The Lead's shape and shading with its brown cord and grey knot swapped for other palettes."""
     out = lead.copy()
@@ -165,7 +186,7 @@ def main() -> None:
     for res, size, lead, vine_gray, twisting in sets:
         vine = tint_vine(vine_gray)
         strand = single_strand(vine)
-        save(res / "item/rope.png", recolor_lead(lead, ROPE_PAL, ROPE_KNOT))
+        save(res / "item/rope.png", coil(recolor_lead(lead, ROPE_PAL, ROPE_KNOT)))
         save(res / "item/swinging_vine.png", recolor_twisting(twisting))
         save(res / "block/hanging_rope.png", cord(size, ROPE_PAL))
         save(res / "block/hanging_vine_stem.png", cord(size, STEM_PAL))
