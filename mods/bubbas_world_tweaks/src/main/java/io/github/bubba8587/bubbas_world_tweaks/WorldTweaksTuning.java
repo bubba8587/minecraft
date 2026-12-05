@@ -289,6 +289,8 @@ public final class WorldTweaksTuning {
 	public static final double GLIMMER_REFOLLOW_DISTANCE = 12.0;
 	/** No Glimmer picks a spot within this of another Glimmer's (blocks). */
 	public static final double GLIMMER_SPOT_SPACING = 4.0;
+	/** Within this of a lit Glimmer the place counts as dark for the others: light 15 is gone 15 blocks away. */
+	public static final double GLIMMER_LIGHT_REACH = 15.0;
 	/** Following: starts moving past this distance from its owner, stops within this, catches up past this (blocks). */
 	public static final double GLIMMER_FOLLOW_START = 4.0;
 	public static final double GLIMMER_FOLLOW_STOP = 2.0;

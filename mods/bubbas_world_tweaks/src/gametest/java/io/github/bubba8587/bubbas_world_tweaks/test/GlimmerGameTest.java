@@ -81,6 +81,27 @@ public class GlimmerGameTest {
 		});
 	}
 
+	@GameTest(maxTicks = 200)
+	public void aGlimmerStillLooksForASpotBesideAnotherGlimmersLight(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		GlimmerEntity first = helper.spawn(Glimmers.GLIMMER, new BlockPos(1, 2, 1));
+		first.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		GlimmerEntity[] second = {null};
+		helper.succeedWhen(() -> {
+			helper.assertTrue(first.lightStage() == 3 && first.litPos() != null, "waiting for the first Glimmer to light up");
+			if (second[0] == null) {
+				second[0] = helper.spawn(Glimmers.GLIMMER, new BlockPos(3, 2, 3));
+			}
+			helper.assertTrue(level.getMaxLocalRawBrightness(second[0].blockPosition()) > io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning.GLIMMER_DARK_LIGHT
+					|| second[0].state() != GlimmerEntity.State.FOLLOWING, "the second Glimmer should be standing in the first's light");
+			helper.assertTrue(second[0].state() != GlimmerEntity.State.FOLLOWING && second[0].targetPos() != null,
+					"in another Glimmer's light it should still look for a spot, state=" + second[0].state());
+			double spacing = io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning.GLIMMER_SPOT_SPACING;
+			helper.assertTrue(second[0].targetPos().distSqr(first.litPos()) >= spacing * spacing, "and pick one away from the first's");
+		});
+	}
+
 	@GameTest(maxTicks = 20)
 	public void twoGlimmersNeverPickSpotsNearEachOther(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();

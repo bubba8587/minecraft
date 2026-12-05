@@ -16,6 +16,7 @@ A golden-yellow Allay that follows its owner into dark places, finds an open spo
 - **Looks at you:** settled or told to stay, every 4 to 10 seconds it turns to the nearest player within 10 blocks for 2.5 seconds, turning at vanilla's look speed.
 - **Right-click** tells it to stay where it is (a settled Glimmer keeps its spot and its light); right-click again and it follows.
 - **Fears nothing:** no mob, rain, water or hit changes what it does (it can still be hurt and killed).
+- **Another Glimmer's light is not daylight:** within `GLIMMER_LIGHT_REACH` 15 blocks of a lit Glimmer the light at the owner's head is not asked (`litByAGlimmer`), so a second and third Glimmer still look for a spot after the first has lit up; they would otherwise read the first one's light as "not dark" and never try.
 - **One spot each:** a Glimmer never picks a spot within `GLIMMER_SPOT_SPACING` 4 blocks of the spot another Glimmer holds or is flying to (`findBestSettleSpot` leaves those out; the others are found with `getEntitiesOfClass`). Light 15 falls to 11 four blocks away, so two neighbours overlap brightly without stacking.
 
 ## Player actions

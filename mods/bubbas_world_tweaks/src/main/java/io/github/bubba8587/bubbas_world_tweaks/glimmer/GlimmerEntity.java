@@ -328,13 +328,20 @@ public class GlimmerEntity extends PathfinderMob {
 		}
 		if (still && this.searchCooldown <= 0) {
 			this.searchCooldown = WorldTweaksTuning.GLIMMER_SEARCH_GAP_TICKS;
-			if (server.getMaxLocalRawBrightness(BlockPos.containing(origin)) <= WorldTweaksTuning.GLIMMER_DARK_LIGHT) {
+			if (server.getMaxLocalRawBrightness(BlockPos.containing(origin)) <= WorldTweaksTuning.GLIMMER_DARK_LIGHT || litByAGlimmer(server, origin)) {
 				this.targetPos = findBestSettleSpot(server, origin);
 				if (this.targetPos != null) {
 					this.setState(State.APPROACHING, "owner stopped in the dark");
 				}
 			}
 		}
+	}
+
+	/** Whether another Glimmer's light reaches this place: brightness there says nothing about how dark it was. */
+	private boolean litByAGlimmer(ServerLevel server, Vec3 origin) {
+		double reach = WorldTweaksTuning.GLIMMER_LIGHT_REACH;
+		return !server.getEntitiesOfClass(GlimmerEntity.class, AABB.ofSize(origin, reach * 2.0, reach * 2.0, reach * 2.0),
+				g -> g != this && g.isAlive() && g.litPos != null).isEmpty();
 	}
 
 	/** Sends it to a spot, to search round it and settle there. */
