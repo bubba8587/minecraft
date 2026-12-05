@@ -139,8 +139,11 @@ public class RopeGameTest {
 		Vec3 aPt = anchor.anchorPoint();
 		// Position player beyond the 3-block rope length with outward downward velocity
 		player.setPos(aPt.x, aPt.y - 6.5, aPt.z);
-		player.setDeltaMovement(0.3, -0.6, 0.0);
+		helper.assertTrue(!anchor.startSwing(player), "a rope out of reach above should not be grabbed");
+		player.setPos(aPt.x, aPt.y - 4.0, aPt.z);
 		helper.assertTrue(anchor.startSwing(player), "player should start swinging");
+		player.setPos(aPt.x, aPt.y - 6.5, aPt.z);
+		player.setDeltaMovement(0.3, -0.6, 0.0);
 
 		RopeSwingPhysics.tick(player);
 		double dist = player.position().add(0.0, player.getBbHeight() * 0.75, 0.0).distanceTo(aPt);

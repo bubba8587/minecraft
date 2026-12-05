@@ -507,15 +507,7 @@ public class TetherGolem extends AbstractGolem {
 		// Vanilla Leashable drags leashed mobs/boats itself; only pull a Player holding our lead.
 		boolean waitingForCargo = false;
 		for (Entity e : cargo) {
-			Vec3 pullDir = here.subtract(e.position().add(0.0, e.getBbHeight() * 0.5, 0.0));
-			double dist = pullDir.length();
-			if (e instanceof Player && dist > WorldTweaksTuning.TETHER_PLAYER_SLACK) {
-				double speed = Math.min(WorldTweaksTuning.TETHER_PLAYER_PULL_MAX,
-						(dist - WorldTweaksTuning.TETHER_PLAYER_SLACK) * WorldTweaksTuning.TETHER_PLAYER_PULL_PER_BLOCK);
-				e.setDeltaMovement(pullDir.scale(speed / dist));
-				e.syncVelocity = true;
-				e.resetFallDistance();
-			}
+			double dist = e instanceof Player ? this.towPlayer(e, here) : here.distanceTo(e.position().add(0.0, e.getBbHeight() * 0.5, 0.0));
 			if (dist > WorldTweaksTuning.TETHER_CARGO_WAIT_DISTANCE) {
 				waitingForCargo = true;
 			}
@@ -554,31 +546,38 @@ public class TetherGolem extends AbstractGolem {
 		}
 	}
 
-	/** Arrived: holds still over its Lodestone and keeps hold of its riders until they stand on it. */
+	/** Arrived: holds still over its Lodestone and keeps towing its riders as on the trip, until they have landed or the wait is up. */
 	private void tickLanding(ServerLevel server, List<Entity> cargo) {
 		this.setDeltaMovement(Vec3.ZERO);
-		Vec3 above = this.centerPos().add(0.0, WorldTweaksTuning.TETHER_LAND_RISE, 0.0);
+		Vec3 here = this.centerPos();
 		boolean landed = true;
 		for (Entity e : cargo) {
-			if (!(e instanceof Player) || e.onGround() && e.getY() >= this.getY() - 0.5) {
+			if (!(e instanceof Player) || e.onGround()) {
 				continue;
 			}
 			landed = false;
-			Vec3 pull = above.subtract(e.position().add(0.0, e.getBbHeight() * 0.5, 0.0));
-			double dist = pull.length();
-			double speed = dist <= WorldTweaksTuning.TETHER_LAND_SLACK ? 0.0
-					: Math.min(WorldTweaksTuning.TETHER_PLAYER_PULL_MAX, (dist - WorldTweaksTuning.TETHER_LAND_SLACK) * WorldTweaksTuning.TETHER_PLAYER_PULL_PER_BLOCK + 0.05);
-			e.setDeltaMovement(speed <= 0.0 ? Vec3.ZERO : pull.scale(speed / dist));
-			e.syncVelocity = true;
-			e.resetFallDistance();
+			this.towPlayer(e, here);
 		}
-		if (landed || ++this.landingTicks > WorldTweaksTuning.TETHER_LAND_MAX_TICKS) {
+		if (landed || ++this.landingTicks > WorldTweaksTuning.TETHER_ARRIVE_HOLD_TICKS) {
 			this.cancelReel();
 			this.reelSuppressed = true;
 			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.0F);
-			Vec3 centered = this.centerPos();
-			server.sendParticles(ParticleTypes.END_ROD, centered.x, centered.y, centered.z, 12, 0.3, 0.3, 0.3, 0.03);
+			server.sendParticles(ParticleTypes.END_ROD, here.x, here.y, here.z, 12, 0.3, 0.3, 0.3, 0.03);
 		}
+	}
+
+	/** Draws a player on its lead toward itself once the lead is past its slack; returns how far away they are. */
+	private double towPlayer(Entity player, Vec3 here) {
+		Vec3 pullDir = here.subtract(player.position().add(0.0, player.getBbHeight() * 0.5, 0.0));
+		double dist = pullDir.length();
+		if (dist > WorldTweaksTuning.TETHER_PLAYER_SLACK) {
+			double speed = Math.min(WorldTweaksTuning.TETHER_PLAYER_PULL_MAX,
+					(dist - WorldTweaksTuning.TETHER_PLAYER_SLACK) * WorldTweaksTuning.TETHER_PLAYER_PULL_PER_BLOCK);
+			player.setDeltaMovement(pullDir.scale(speed / dist));
+			player.syncVelocity = true;
+			player.resetFallDistance();
+		}
+		return dist;
 	}
 
 	/** Shulker-bullet-style cardinal gliding toward a hover spot beside/above the player, once the player has moved off. */

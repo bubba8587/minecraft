@@ -156,6 +156,13 @@ public final class RopeSwingPhysics {
 			return;
 		}
 
+		if (player.onGround() && Math.abs(toPlayer.y) > maxLen) {
+			// Standing where the rope cannot reach at all: it slips from the hand instead of pinning the player
+			if (!player.level().isClientSide()) {
+				rope.stopSwing();
+			}
+			return;
+		}
 		if (dist > maxLen && player.onGround()) {
 			// Walking at the rope's limit: held back along the ground, never lifted
 			double flat = Math.sqrt(toPlayer.x * toPlayer.x + toPlayer.z * toPlayer.z);

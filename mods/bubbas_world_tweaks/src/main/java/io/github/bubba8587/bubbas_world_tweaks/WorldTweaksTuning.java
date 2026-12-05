@@ -210,10 +210,8 @@ public final class WorldTweaksTuning {
 	public static final int TETHER_CARGO_WAIT_TICKS = 100;
 	/** Reeling: wedged against blocks this long (ticks), it gives the trip up. */
 	public static final int TETHER_STUCK_TICKS = 40;
-	/** Arrived, it draws a player to within this of a point this far above itself, for at most this long (blocks, blocks, ticks). */
-	public static final double TETHER_LAND_SLACK = 0.6;
-	public static final double TETHER_LAND_RISE = 1.0;
-	public static final int TETHER_LAND_MAX_TICKS = 60;
+	/** Arrived, it keeps towing a player still in the air for at most this long before the trip ends (ticks; its wait before leaving is 60 too). */
+	public static final int TETHER_ARRIVE_HOLD_TICKS = 60;
 	/** Maximum Lodestone stations a single Tether Golem remembers in its cycle. */
 	public static final int TETHER_MAX_STATIONS = 4;
 
@@ -249,6 +247,8 @@ public final class WorldTweaksTuning {
 	/** Extra reach past the rope's length while holding its end, and how far past that the end slips from the hand. */
 	public static final double ROPE_HOLD_SLACK = 1.0;
 	public static final double ROPE_LET_GO_DISTANCE = 8.0;
+	/** A rope can be grabbed only with your hands within this of where it can hold you (blocks). */
+	public static final double ROPE_GRAB_REACH = 0.5;
 	/** Flying this far past the rope's length, it slips from your hand (blocks). */
 	public static final double ROPE_FLY_SLIP = 1.0;
 	/** The loose rope below the hands (looks only): speed kept each tick, and its fall each tick (a player's gravity: 0.08). */

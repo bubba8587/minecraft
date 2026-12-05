@@ -259,6 +259,10 @@ public class RopeAnchorEntity extends Entity {
 		if (existing != null && existing != this) {
 			return false;
 		}
+		Vec3 hands = player.position().add(0.0, player.getBbHeight() * 0.75, 0.0);
+		if (this.mode() == MODE_HANGING && hands.distanceTo(this.anchorPoint()) > this.heldLength() + WorldTweaksTuning.ROPE_GRAB_REACH) {
+			return false;
+		}
 		if (this.mode() == MODE_HANGING) {
 			this.clearHanging();
 		} else if (this.mode() == MODE_SPANNED) {
