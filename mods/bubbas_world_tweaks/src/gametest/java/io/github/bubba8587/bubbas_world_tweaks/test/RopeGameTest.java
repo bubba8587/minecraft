@@ -221,6 +221,35 @@ public class RopeGameTest {
 	}
 
 	@GameTest(maxTicks = 40)
+	public void aRopeGrabbedInTheAirHoldsWhereItWasGrabbed(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));
+		level.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+		RopeAnchorEntity rope = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		rope.configure(leaf, true, 5, 0, false);
+		level.addFreshEntity(rope);
+		rope.deployHanging();
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Vec3 pt = rope.anchorPoint();
+		double hand = player.getBbHeight() * 0.75;
+		player.setPos(pt.x, pt.y - 3.0 - hand, pt.z);
+		player.setOnGround(false);
+		helper.assertTrue(rope.startSwing(player), "the rope should be grabbable in the air");
+		RopeSwingPhysics.tick(player);
+		helper.assertTrue(Math.abs(rope.grip() - 3.0) < 0.05, "the grip should be where the hands were, got " + rope.grip());
+		player.setPos(pt.x + 0.5, pt.y - 5.0 - hand, pt.z);
+		player.setDeltaMovement(0.3, -0.5, 0.0);
+		RopeSwingPhysics.tick(player);
+		double dist = player.position().add(0.0, hand, 0.0).distanceTo(pt);
+		helper.assertTrue(Math.abs(dist - 3.0) < 0.05, "falling past the grip, the rope should hold at 3 blocks, got " + dist);
+		helper.assertTrue(player.getDeltaMovement().x > 0.2, "sideways speed should carry into the swing, got " + player.getDeltaMovement().x);
+		rope.stopSwing(false);
+		rope.discard();
+		level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
 	public void aReleasedRopeCanBeGrabbedWhileItSettles(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));

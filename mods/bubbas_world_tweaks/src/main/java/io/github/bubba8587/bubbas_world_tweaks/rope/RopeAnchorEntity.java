@@ -64,6 +64,7 @@ public class RopeAnchorEntity extends Entity {
 	private boolean clearing;
 	private int settleTicks;
 	private int tautTick = -1000;
+	private double grip = -1.0;
 	private int paidLength;
 	private boolean holderJumpHeld;
 	private @Nullable UUID holderUuid;
@@ -265,6 +266,7 @@ public class RopeAnchorEntity extends Entity {
 		this.breakRolled = false;
 		this.holderJumpHeld = true;
 		this.tautTick = -1000;
+		this.grip = -1.0;
 		RopeSwingPhysics.registerSwing(player, this);
 		this.level().playSound(null, player.blockPosition(), this.isVine() ? SoundEvents.VINE_STEP : SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 0.8F, 1.1F);
 		return true;
@@ -284,6 +286,15 @@ public class RopeAnchorEntity extends Entity {
 			this.setPos(pivot.getX() + 0.5, pivot.getY() + 0.5, pivot.getZ() + 0.5);
 		}
 		return this.startSwing(player);
+	}
+
+	/** How far down the rope the holder's hands are (blocks from the anchor), or below zero before the first swing tick. */
+	public double grip() {
+		return this.grip;
+	}
+
+	public void setGrip(double grip) {
+		this.grip = grip;
 	}
 
 	/** The rope went taut under an airborne holder this tick. */
@@ -355,6 +366,7 @@ public class RopeAnchorEntity extends Entity {
 	public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
 		super.onSyncedDataUpdated(accessor);
 		if (DATA_MODE.equals(accessor)) {
+			this.grip = -1.0;
 			this.refreshDimensions();
 		}
 	}

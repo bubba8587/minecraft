@@ -230,6 +230,8 @@ public final class WorldTweaksTuning {
 	/** Extra reach past the rope's length while holding its end, and how far past that the end slips from the hand. */
 	public static final double ROPE_HOLD_SLACK = 1.0;
 	public static final double ROPE_LET_GO_DISTANCE = 8.0;
+	/** The shortest grip on a rope: grabbed nearer the anchor than this, you hang this far below it (blocks). */
+	public static final double ROPE_MIN_GRIP = 2.0;
 	/** How often a rope stopped short by a block checks whether it can drop further (ticks). */
 	public static final int ROPE_DROP_CHECK_TICKS = 10;
 	/** A rope counts as carrying its holder for this long after it last went taut in the air (ticks). */

@@ -89,7 +89,11 @@ public final class RopeSwingPhysics {
 		Vec3 handPos = player.position().add(0.0, handOffset, 0.0);
 		Vec3 toPlayer = handPos.subtract(anchor);
 		double dist = toPlayer.length();
-		double maxLen = Math.max(2.0, rope.ropeLength()) + WorldTweaksTuning.ROPE_HOLD_SLACK;
+		double full = Math.max(WorldTweaksTuning.ROPE_MIN_GRIP, rope.ropeLength()) + WorldTweaksTuning.ROPE_HOLD_SLACK;
+		if (rope.grip() < 0.0 || !hanging) {
+			rope.setGrip(Mth.clamp(dist, WorldTweaksTuning.ROPE_MIN_GRIP, full));
+		}
+		double maxLen = hanging ? rope.grip() : full;
 		if (!player.level().isClientSide() && dist > maxLen + WorldTweaksTuning.ROPE_LET_GO_DISTANCE) {
 			rope.stopSwing(false);
 			return;
