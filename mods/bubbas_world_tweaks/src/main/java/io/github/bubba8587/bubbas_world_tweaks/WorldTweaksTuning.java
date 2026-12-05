@@ -225,10 +225,23 @@ public final class WorldTweaksTuning {
 	/** Tangential WASD pump acceleration while swinging, and the upward speed a jump off the rope adds to the swing's own (a vanilla jump is 0.42). */
 	public static final double ROPE_SWING_PUMP = 0.01;
 	public static final double ROPE_RELEASE_LIFT = 0.42;
-	/** Let go, a rope sways back to vertical: how long, one sway's length (ticks), and the least sideways offset that sways at all (blocks). */
-	public static final int ROPE_SETTLE_TICKS = 50;
-	public static final int ROPE_SETTLE_PERIOD_TICKS = 20;
+	/** Let go, a rope sways back to vertical. One sway takes this many ticks times the square root of its length, as a pendulum's does. */
+	public static final double ROPE_SWAY_TICKS_PER_ROOT_BLOCK = 8.0;
+	/** How many sways it takes to come to rest, and the longest that may take (ticks). */
+	public static final double ROPE_SETTLE_SWAYS = 3.5;
+	public static final int ROPE_SETTLE_MAX_TICKS = 200;
+	/** The least sideways offset that sways at all (blocks). */
 	public static final double ROPE_SETTLE_MIN_SWAY = 0.75;
+
+	/** Ticks for one sway of a let-go rope of this length. */
+	public static double ropeSwayTicks(int length) {
+		return ROPE_SWAY_TICKS_PER_ROOT_BLOCK * Math.sqrt(Math.max(1, length));
+	}
+
+	/** Ticks a let-go rope of this length takes to come to rest. */
+	public static int ropeSettleTicks(int length) {
+		return (int) Math.min(ROPE_SETTLE_MAX_TICKS, Math.round(ROPE_SETTLE_SWAYS * ropeSwayTicks(length)));
+	}
 	/** Extra reach past the rope's length while holding its end, and how far past that the end slips from the hand. */
 	public static final double ROPE_HOLD_SLACK = 1.0;
 	public static final double ROPE_LET_GO_DISTANCE = 8.0;

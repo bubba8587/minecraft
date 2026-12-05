@@ -417,6 +417,10 @@ public class RopeAnchorEntity extends Entity {
 		Vec3 speed = this.tailEnd == null ? Vec3.ZERO : end.subtract(this.tailEndO).scale(WorldTweaksTuning.ROPE_TAIL_DRAG);
 		Vec3 pull = end.add(speed).add(0.0, -WorldTweaksTuning.ROPE_TAIL_GRAVITY, 0.0).subtract(hands);
 		Vec3 direction = pull.lengthSqr() < 1.0e-6 ? DOWN : pull.normalize();
+		if (this.mode() == MODE_SETTLING) {
+			double done = Math.min(1.0, this.settleTicks / (double) this.settleTime());
+			direction = direction.lerp(DOWN, done * done).normalize();
+		}
 		this.tailEndO = end;
 		this.tailEnd = hands.add(direction.scale(length));
 		this.tailDirectionO = this.tailDirection;
@@ -426,6 +430,11 @@ public class RopeAnchorEntity extends Entity {
 	/** Client: which way the loose rope below the hands points right now (a unit vector; straight down at rest). */
 	public Vec3 tailDirection(float partialTicks) {
 		return this.tailDirectionO.lerp(this.tailDirection, partialTicks).normalize();
+	}
+
+	/** How long this rope sways back for once let go (ticks). */
+	public int settleTime() {
+		return WorldTweaksTuning.ropeSettleTicks(this.ropeLength());
 	}
 
 	/** The rope's whole length while held: the farthest its holder can hang from the anchor (blocks). */
@@ -450,10 +459,10 @@ public class RopeAnchorEntity extends Entity {
 	public Vec3 settlingEnd(float partialTicks) {
 		Vector3fc release = this.entityData.get(DATA_RELEASE);
 		double t = this.settleTicks + partialTicks;
-		double fade = Math.max(0.0, 1.0 - t / WorldTweaksTuning.ROPE_SETTLE_TICKS);
+		double fade = Math.max(0.0, 1.0 - t / this.settleTime());
 		double held = Math.max(1.0, release.length());
 		double length = Mth.lerp(fade, Math.min(held, this.hangLength()), held);
-		double sway = fade * fade * Math.cos(Math.PI * 2.0 * t / WorldTweaksTuning.ROPE_SETTLE_PERIOD_TICKS);
+		double sway = fade * fade * Math.cos(Math.PI * 2.0 * t / WorldTweaksTuning.ropeSwayTicks(this.ropeLength()));
 		double x = release.x() * sway;
 		double z = release.z() * sway;
 		double flat = Math.min(length, Math.sqrt(x * x + z * z));
@@ -590,7 +599,7 @@ public class RopeAnchorEntity extends Entity {
 			return;
 		}
 		if (m == MODE_SETTLING) {
-			if (++this.settleTicks >= WorldTweaksTuning.ROPE_SETTLE_TICKS) {
+			if (++this.settleTicks >= this.settleTime()) {
 				this.entityData.set(DATA_MODE, MODE_HANGING);
 				this.deployHanging();
 			} else {
