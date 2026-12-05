@@ -137,7 +137,7 @@ public final class Ropes {
 				}
 				return InteractionResult.PASS;
 			}
-			if (!level.getBlockState(pos.below()).isAir()) {
+			if (!((HangingRopeBlock) (vine ? HANGING_VINE : HANGING_ROPE)).canHangIn(level.getBlockState(pos.below()))) {
 				return InteractionResult.PASS;
 			}
 			RopeAnchorEntity created = ROPE_ANCHOR.create(level, EntitySpawnReason.SPAWN_ITEM_USE);

@@ -180,15 +180,15 @@ public class RopeAnchorEntity extends Entity {
 		for (int i = 0; i < len; i++) {
 			BlockPos p = start.below(i);
 			BlockState cur = this.level().getBlockState(p);
-			if (!cur.isAir() && !cur.is(block)) {
+			if (!block.canHangIn(cur)) {
 				break;
 			}
-			this.level().setBlock(p, block.defaultBlockState().setValue(HangingRopeBlock.END, false), Block.UPDATE_ALL);
+			this.level().setBlock(p, block.hangingIn(cur, false), Block.UPDATE_ALL);
 			placed++;
 		}
 		if (placed > 0) {
 			BlockPos bottom = start.below(placed - 1);
-			this.level().setBlock(bottom, block.defaultBlockState().setValue(HangingRopeBlock.END, true), Block.UPDATE_ALL);
+			this.level().setBlock(bottom, this.level().getBlockState(bottom).setValue(HangingRopeBlock.END, true), Block.UPDATE_ALL);
 		}
 		this.deployedCount = placed;
 		this.setHookState(this.anchorPos(), true, false);
@@ -205,8 +205,9 @@ public class RopeAnchorEntity extends Entity {
 		this.clearing = true;
 		for (int i = 0; i < limit; i++) {
 			BlockPos p = start.below(i);
-			if (this.level().getBlockState(p).is(block)) {
-				this.level().setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			BlockState hanging = this.level().getBlockState(p);
+			if (hanging.is(block)) {
+				this.level().setBlock(p, hanging.getFluidState().createLegacyBlock(), Block.UPDATE_ALL);
 			} else if (i >= this.deployedCount) {
 				break;
 			}

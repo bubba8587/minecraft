@@ -233,4 +233,30 @@ public class RopeGameTest {
 			helper.succeed();
 		});
 	}
+
+	@GameTest(maxTicks = 40)
+	public void ropeHangsThroughWaterAndLeavesItBehind(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));
+		level.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+		for (BlockPos wall : BlockPos.betweenClosed(leaf.offset(-1, -4, -1), leaf.offset(1, -3, 1))) {
+			level.setBlock(wall, wall.getX() == leaf.getX() && wall.getZ() == leaf.getZ() ? Blocks.WATER.defaultBlockState() : Blocks.GLASS.defaultBlockState(), 3);
+		}
+		RopeAnchorEntity rope = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		rope.configure(leaf, true, 5, 0, false);
+		level.addFreshEntity(rope);
+		rope.deployHanging();
+		helper.runAfterDelay(10, () -> {
+			net.minecraft.world.level.block.state.BlockState wet = level.getBlockState(leaf.below(3));
+			helper.assertTrue(wet.is(Ropes.HANGING_VINE) && wet.getValue(HangingRopeBlock.WATERLOGGED), "the rope should hang through water, waterlogged: " + wet);
+			helper.assertTrue(level.getBlockState(leaf.below(5)).is(Ropes.HANGING_VINE), "and carry on below the water");
+			rope.clearHanging();
+			helper.assertTrue(level.getBlockState(leaf.below(3)).is(Blocks.WATER) && level.getBlockState(leaf.below(2)).isAir(), "gathered, it should leave the water as it was");
+			rope.discard();
+			for (BlockPos wall : BlockPos.betweenClosed(leaf.offset(-1, -4, -1), leaf.offset(1, 0, 1))) {
+				level.setBlock(wall, Blocks.AIR.defaultBlockState(), 3);
+			}
+			helper.succeed();
+		});
+	}
 }
