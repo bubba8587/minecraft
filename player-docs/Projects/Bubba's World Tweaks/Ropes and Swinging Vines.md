@@ -42,7 +42,7 @@
   - Use **WASD** to pump momentum mid-swing.
   - Swing into a wall fast enough and it hurts, just as gliding into one does. Ropes pass through blocks, but they never pull you through one.
   - Hold **Space** to climb the rope and **Sneak** to slide down it, as on scaffolding.
-  - Press **Sneak and Space together** to leap off, keeping your speed with at least a jump's lift. Wearing an Elytra, leap off first, then press Space again to glide with that speed. On the ground, **Sneak** lets go.
+  - Press **Sneak and Space together** to leap off, keeping your speed with at least a jump's lift. Wearing an Elytra, leap off first, then press Space again to glide with that speed. This is the only way to let go, on the ground too.
 - A released line sways back to vertical for a few seconds (longer ropes sway slower and longer) before it hangs still again. You can grab its end again while it sways.
 
 ## Natural canopy vines

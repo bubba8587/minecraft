@@ -153,15 +153,17 @@ public final class RopeSwingPhysics {
 
 		boolean flying = player.getAbilities().flying;
 		boolean hanging = isHanging(player);
-		boolean leap = hanging && wantShift && wantJump && !flying && !player.onClimbable();
-		if (leap && player.level().isClientSide() && player.isLocalPlayer()) {
-			// The leaping player's own client knows its true speed: it keeps that and takes the jump's lift
-			Vec3 v = player.getDeltaMovement();
-			player.setDeltaMovement(v.x, Math.max(v.y, WorldTweaksTuning.ROPE_RELEASE_LIFT), v.z);
+		boolean letGo = wantShift && wantJump;
+		if (letGo && player.level().isClientSide() && player.isLocalPlayer()) {
+			if (hanging) {
+				// The leaping player's own client knows its true speed: it keeps that and takes the jump's lift
+				Vec3 v = player.getDeltaMovement();
+				player.setDeltaMovement(v.x, Math.max(v.y, WorldTweaksTuning.ROPE_RELEASE_LIFT), v.z);
+			}
 			rope.releaseLocally();
 			return;
 		}
-		if (!player.level().isClientSide() && !flying && !player.onClimbable() && (leap || wantShift && !hanging)) {
+		if (letGo && !player.level().isClientSide()) {
 			rope.stopSwing();
 			return;
 		}

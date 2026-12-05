@@ -101,7 +101,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		state.visible = true;
 		state.startOffset = start.subtract(origin);
 		state.endOffset = end.subtract(origin);
-		state.startLight = packedLight(entity.level(), BlockPos.containing(start));
+		state.startLight = packedLight(entity.level(), state.spanned ? BlockPos.containing(start) : entity.anchorPos().below());
 		state.endLight = packedLight(entity.level(), BlockPos.containing(end));
 		state.tail = mode == RopeAnchorEntity.MODE_SWINGING ? (float) Math.max(0.0, entity.heldLength() - end.distanceTo(start))
 				: mode == RopeAnchorEntity.MODE_SETTLING ? (float) Math.max(0.0, entity.hangReach() - end.distanceTo(start)) : 0.0F;
@@ -166,7 +166,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 			if (i > steps) {
 				float along = (i - steps) / (float) tailSteps;
 				Vec3 lean = new Vec3(0.0, -1.0, 0.0).lerp(state.tailDirection, along).normalize();
-				pts[i] = pts[steps].add(lean.scale(state.tail * along));
+				pts[i] = pts[i - 1].add(lean.scale(state.tail / tailSteps));
 				arcLen[i] = arcLen[i - 1] + (float) pts[i].distanceTo(pts[i - 1]);
 				continue;
 			}
@@ -190,40 +190,25 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		// 1. 4-sided 3D UV-mapped tubular cord (braided hemp for Rope, twisted woody stalk for Swinging Vine)
 		Identifier tubeTex = state.vine ? VINE_STEM_TEX : ROPE_TEX;
 		float radius = CORD_RADIUS;
+		boolean looseEnd = !state.spanned && !state.hookDrop;
+		float total = arcLen[last];
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(tubeTex), (pose, vc) -> {
 			Matrix4f mat = pose.pose();
-			for (int i = 0; i < last; i++) {
-				Vec3 p0 = pts[i];
-				Vec3 p1 = pts[i + 1];
-				Vec3 tang = p1.subtract(p0);
-				if (tang.lengthSqr() < 1e-6) {
-					continue;
-				}
-				tang = tang.normalize();
-				Vec3 up = crossAxis(tang, state.spanned);
-				Vec3 right = tang.cross(up).normalize();
-				Vec3 normalUp = right.cross(tang).normalize();
-
-				float v0 = arcLen[i];
-				float v1 = arcLen[i + 1];
-				int light = i < steps / 2 ? state.startLight : state.endLight;
-
-				Vec3[] r0 = ring(p0, right, normalUp, radius);
-				Vec3[] r1 = ring(p1, right, normalUp, radius);
-				Vec3[] norms = {normalUp, right, normalUp.scale(-1.0), right.scale(-1.0)};
-
-				for (int f = 0; f < 4; f++) {
-					int next = (f + 1) & 3;
-					emitQuad(vc, mat, pose, r0[f], r0[next], r1[next], r1[f], CORD_U0, v0, CORD_U1, v1, norms[f], light, tint);
-				}
+			if (!looseEnd) {
+				emitTube(vc, pose, pts, arcLen, last, steps, state, tint, -1.0e6F, 1.0e6F, radius, CORD_U0, CORD_U1, false);
+			} else if (state.vine) {
+				// The hanging end block's stem: full to half way down it, then a thin tip
+				emitTube(vc, pose, pts, arcLen, last, steps, state, tint, -1.0e6F, total - 8.0F * PIXEL, radius, CORD_U0, CORD_U1, true);
+				emitTube(vc, pose, pts, arcLen, last, steps, state, tint, total - 8.0F * PIXEL, total - 4.0F * PIXEL, 0.5F * PIXEL, 7.0F * PIXEL, 8.0F * PIXEL, true);
+			} else {
+				// The hanging end block's cord and knot
+				emitTube(vc, pose, pts, arcLen, last, steps, state, tint, -1.0e6F, total - 4.0F * PIXEL, radius, CORD_U0, CORD_U1, false);
+				emitTube(vc, pose, pts, arcLen, last, steps, state, tint, total - 11.0F * PIXEL, total - PIXEL, 2.0F * PIXEL, 6.0F * PIXEL, 10.0F * PIXEL, true);
 			}
-			// For Rope, add neat wrapped knot collars at both anchor endpoints
 			if (!state.vine) {
 				emitKnotCollar(vc, mat, pose, pts[0], pts[1], state.spanned, state.startLight, 1.5F, 3.0F, 6.0F, 0.0F, 9.0F, 3.0F);
 				if (state.spanned) {
 					emitKnotCollar(vc, mat, pose, pts[steps], pts[steps - 1], state.spanned, state.endLight, 1.5F, 3.0F, 6.0F, 0.0F, 9.0F, 3.0F);
-				} else if (!state.hookDrop) {
-					emitKnotCollar(vc, mat, pose, pts[last], pts[last - 1], state.spanned, state.endLight, 2.0F, 4.0F, 6.0F, 11.0F, 10.0F, 15.0F);
 				}
 			}
 		});
@@ -231,9 +216,9 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		// 2. For Swinging Vines, drape real alpha-cutout vanilla-vine leaf curtains underneath & along the curve
 		if (state.vine && !state.spanned && !state.hookDrop) {
 			float endFrom = Math.max(state.textureStart, arcLen[last] - 1.0F);
-			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(VINE_LEAF_TEX), (pose, vc) ->
+			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(VINE_LEAF_TEX), (pose, vc) ->
 					emitLeaves(vc, pose, pts, arcLen, last, steps, state, tint, -1.0e6F, endFrom, 0.0F));
-			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(VINE_END_TEX), (pose, vc) ->
+			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(VINE_END_TEX), (pose, vc) ->
 					emitLeaves(vc, pose, pts, arcLen, last, steps, state, tint, endFrom, 1.0e6F, endFrom));
 		}
 		if (state.vine && state.spanned && !state.hookDrop) {
@@ -277,6 +262,43 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		poseStack.popPose();
 	}
 
+	/** A square cord along the stretch between two distances from its start, textured as the hanging block's faces are; optionally closed at both ends. */
+	private static void emitTube(VertexConsumer vc, PoseStack.Pose pose, Vec3[] pts, float[] arcLen, int last, int steps,
+			RopeAnchorRenderState state, int tint, float from, float to, float radius, float u0, float u1, boolean capped) {
+		Matrix4f mat = pose.pose();
+		for (int i = 0; i < last; i++) {
+			float a0 = arcLen[i];
+			float a1 = arcLen[i + 1];
+			float lo = Math.max(a0, from);
+			float hi = Math.min(a1, to);
+			if (hi <= lo || a1 - a0 < 1.0e-5F) {
+				continue;
+			}
+			Vec3 p0 = pts[i].lerp(pts[i + 1], (lo - a0) / (a1 - a0));
+			Vec3 p1 = pts[i].lerp(pts[i + 1], (hi - a0) / (a1 - a0));
+			Vec3 tang = pts[i + 1].subtract(pts[i]).normalize();
+			Vec3 up = crossAxis(tang, state.spanned);
+			Vec3 right = tang.cross(up).normalize();
+			Vec3 normalUp = right.cross(tang).normalize();
+			int light = i < steps / 2 ? state.startLight : state.endLight;
+			Vec3[] r0 = ring(p0, right, normalUp, radius);
+			Vec3[] r1 = ring(p1, right, normalUp, radius);
+			Vec3[] norms = {normalUp, right, normalUp.scale(-1.0), right.scale(-1.0)};
+			for (int f = 0; f < 4; f++) {
+				int next = (f + 1) & 3;
+				emitQuad(vc, mat, pose, r0[f], r0[next], r1[next], r1[f], u1, lo, u0, hi, norms[f], light, tint);
+			}
+			float capV0 = u0;
+			float capV1 = u1;
+			if (capped && from >= a0 && from < a1) {
+				emitQuad(vc, mat, pose, r0[0], r0[1], r0[2], r0[3], u0, capV0, u1, capV1, tang.scale(-1.0), light, tint);
+			}
+			if (capped && to > a0 && to <= a1) {
+				emitQuad(vc, mat, pose, r1[0], r1[1], r1[2], r1[3], u0, capV0, u1, capV1, tang, light, tint);
+			}
+		}
+	}
+
 	/** The vine's two crossed leaf planes along the stretch of cord between two distances from its start; the texture runs from {@code textureFrom}. */
 	private static void emitLeaves(VertexConsumer vc, PoseStack.Pose pose, Vec3[] pts, float[] arcLen, int last, int steps,
 			RopeAnchorRenderState state, int tint, float from, float to, float textureFrom) {
@@ -300,7 +322,9 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 			for (int plane = 0; plane < 2; plane++) {
 				Vec3 across = right.add(normalUp.scale(plane == 0 ? 1.0 : -1.0)).normalize().scale(LEAF_HALF_WIDTH);
 				emitQuad(vc, mat, pose, p0.subtract(across), p0.add(across), p1.add(across), p1.subtract(across),
-						3.0F * PIXEL, lo - textureFrom, 13.0F * PIXEL, hi - textureFrom, flat, light, tint);
+						13.0F * PIXEL, lo - textureFrom, 3.0F * PIXEL, hi - textureFrom, flat, light, tint);
+				emitQuad(vc, mat, pose, p0.add(across), p0.subtract(across), p1.subtract(across), p1.add(across),
+						13.0F * PIXEL, lo - textureFrom, 3.0F * PIXEL, hi - textureFrom, flat, light, tint);
 			}
 		}
 	}
