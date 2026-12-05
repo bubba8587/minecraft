@@ -65,6 +65,7 @@ public class TetherGolem extends AbstractGolem {
 	private int reelPauseTicks;
 	private int cargoWaitTicks;
 	private int reelStuckTicks;
+	private int landingTicks;
 	private @Nullable Vec3 reelLastPos;
 	private boolean reelSuppressed;
 
@@ -290,6 +291,7 @@ public class TetherGolem extends AbstractGolem {
 		this.cargoWaitTicks = 0;
 		this.reelStuckTicks = 0;
 		this.reelLastPos = null;
+		this.landingTicks = 0;
 		this.transitTargetIndex = -1;
 		this.setReeling(false);
 	}
@@ -476,6 +478,10 @@ public class TetherGolem extends AbstractGolem {
 			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.8F, 0.55F);
 			return;
 		}
+		if (this.landingTicks > 0) {
+			this.tickLanding(server, cargo);
+			return;
+		}
 		if (this.path.isEmpty()) {
 			int dest = this.transitTargetIndex >= 0 && this.transitTargetIndex < this.stations.size() ? this.transitTargetIndex : this.stationIndex;
 			this.path.anchor(this.stations.get(dest));
@@ -494,11 +500,7 @@ public class TetherGolem extends AbstractGolem {
 			this.setPos(dest.getX() + 0.5, dest.getY() + 1.15, dest.getZ() + 0.5);
 			this.path.anchor(dest);
 			this.setDeltaMovement(Vec3.ZERO);
-			this.cancelReel();
-			this.reelSuppressed = true;
-			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.0F);
-			Vec3 centered = this.centerPos();
-			server.sendParticles(ParticleTypes.END_ROD, centered.x, centered.y, centered.z, 12, 0.3, 0.3, 0.3, 0.03);
+			this.landingTicks = 1;
 			return;
 		}
 
@@ -549,6 +551,33 @@ public class TetherGolem extends AbstractGolem {
 		}
 		if (this.tickCount % 3 == 0) {
 			server.sendParticles(ParticleTypes.END_ROD, here.x, here.y, here.z, 1, 0.05, 0.05, 0.05, 0.0);
+		}
+	}
+
+	/** Arrived: holds still over its Lodestone and keeps hold of its riders until they stand on it. */
+	private void tickLanding(ServerLevel server, List<Entity> cargo) {
+		this.setDeltaMovement(Vec3.ZERO);
+		Vec3 above = this.centerPos().add(0.0, WorldTweaksTuning.TETHER_LAND_RISE, 0.0);
+		boolean landed = true;
+		for (Entity e : cargo) {
+			if (!(e instanceof Player) || e.onGround() && e.getY() >= this.getY() - 0.5) {
+				continue;
+			}
+			landed = false;
+			Vec3 pull = above.subtract(e.position().add(0.0, e.getBbHeight() * 0.5, 0.0));
+			double dist = pull.length();
+			double speed = dist <= WorldTweaksTuning.TETHER_LAND_SLACK ? 0.0
+					: Math.min(WorldTweaksTuning.TETHER_PLAYER_PULL_MAX, (dist - WorldTweaksTuning.TETHER_LAND_SLACK) * WorldTweaksTuning.TETHER_PLAYER_PULL_PER_BLOCK + 0.05);
+			e.setDeltaMovement(speed <= 0.0 ? Vec3.ZERO : pull.scale(speed / dist));
+			e.syncVelocity = true;
+			e.resetFallDistance();
+		}
+		if (landed || ++this.landingTicks > WorldTweaksTuning.TETHER_LAND_MAX_TICKS) {
+			this.cancelReel();
+			this.reelSuppressed = true;
+			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.0F);
+			Vec3 centered = this.centerPos();
+			server.sendParticles(ParticleTypes.END_ROD, centered.x, centered.y, centered.z, 12, 0.3, 0.3, 0.3, 0.03);
 		}
 	}
 

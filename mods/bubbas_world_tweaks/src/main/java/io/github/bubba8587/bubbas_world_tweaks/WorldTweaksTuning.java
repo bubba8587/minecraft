@@ -210,6 +210,10 @@ public final class WorldTweaksTuning {
 	public static final int TETHER_CARGO_WAIT_TICKS = 100;
 	/** Reeling: wedged against blocks this long (ticks), it gives the trip up. */
 	public static final int TETHER_STUCK_TICKS = 40;
+	/** Arrived, it draws a player to within this of a point this far above itself, for at most this long (blocks, blocks, ticks). */
+	public static final double TETHER_LAND_SLACK = 0.6;
+	public static final double TETHER_LAND_RISE = 1.0;
+	public static final int TETHER_LAND_MAX_TICKS = 60;
 	/** Maximum Lodestone stations a single Tether Golem remembers in its cycle. */
 	public static final int TETHER_MAX_STATIONS = 4;
 
