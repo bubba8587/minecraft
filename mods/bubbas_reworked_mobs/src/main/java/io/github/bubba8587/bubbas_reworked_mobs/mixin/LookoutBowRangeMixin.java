@@ -7,6 +7,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -20,6 +21,8 @@ abstract class LookoutBowRangeMixin<T extends Monster & RangedAttackMob> {
 	private T mob;
 
 	@Shadow
+	@Final
+	@Mutable
 	private float attackRadiusSqr;
 
 	@Inject(method = "tick", at = @At("HEAD"))
