@@ -193,7 +193,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: Stoker Golem (chiseled polished blackstone): works furnaces, smokers, and blast furnaces from nearby chests ([§](world-tweaks/stoker-golem.md))
 - built: Tether Golem (Lodestone cave-diver): hovers in Shulker-bullet cardinal steps, trails a tidy End Rod return line, requires clear-top Lodestones (red-orange trail when blocked), and shuttles leashed cargo between up to 4 remembered Lodestones ([§](world-tweaks/tether-golem.md))
 - built: Rope & Swinging Vines: Loom-woven (1 Wool → 2 Rope, 1 Vine → 1 Swinging Vine), climbable up to 64 blocks, Tripwire Hook redstone, sagging catenary spans, inelastic pendulum swinging, and natural canopy vines with snap odds ([§](world-tweaks/ropes-and-vines.md))
-- built: The Glimmer: golden-yellow light-settling Allay (sneak + Glowstone Dust) with 4-state mind, open-space scorer, 3-stage light ramp (5 → 10 → 15), and spooking ([§](world-tweaks/glimmer.md))
+- built: The Glimmer: golden-yellow light-settling Allay (sneak + Glowstone Dust) with 5-state mind, open-space scorer, 3-stage light ramp (5 → 10 → 15), and one spot per Glimmer ([§](world-tweaks/glimmer.md))
 - parked: The Gust (wind-spirit idea; owner, 2026-12-04: write down for later due to balance difficulty)
 
 ## Repo

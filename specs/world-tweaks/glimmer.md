@@ -15,24 +15,26 @@ A golden-yellow Allay that follows its owner into dark places, finds an open spo
 - **Lights up in three steps:** a `Blocks.LIGHT` block at 5, 10, then 15, 15 ticks apart. If that block is missing (a reload, a piston) it is put back.
 - **Looks at you:** settled or told to stay, every 4 to 10 seconds it turns to the nearest player within 10 blocks for 2.5 seconds, turning at vanilla's look speed.
 - **Right-click** tells it to stay where it is (a settled Glimmer keeps its spot and its light); right-click again and it follows.
-- **Frightened** (ours: a vanilla Allay only panics when hurt) (50 ticks, then following again) by a Warden, Phantom, Enderman or Creeper within 7 blocks **that it can see** (vanilla `TargetingConditions`, so one behind a wall or under the floor does not count), by rain or water, or by being hit: its light goes out and it flies from the threat (`AirAndWaterRandomPos.getPos` aimed away from it, vanilla's helper for fliers; `DefaultRandomPos` only offers points on solid ground, which a flier in open air rarely has, so it sat still; with no point found it flies straight away), or to its owner when it is only wet. One cry per 5 seconds. While the cause lasts it is frightened again as soon as the 50 ticks end, so it gives no light in rain or beside a threat; told to stay (PARKED) it ignores all of them.
+- **Fears nothing:** no mob, rain, water or hit changes what it does (it can still be hurt and killed).
+- **One spot each:** a Glimmer never picks a spot within `GLIMMER_SPOT_SPACING` 4 blocks of the spot another Glimmer holds or is flying to (`findBestSettleSpot` leaves those out; the others are found with `getEntitiesOfClass`). Light 15 falls to 11 four blocks away, so two neighbours overlap brightly without stacking.
 
 ## Player actions
 
-| State | Owner walks away | Owner stands still | Owner hits it / it is hurt | Right-click | Threat or water | Spot gets blocked | Owner dies, logs out, spectates |
-|---|---|---|---|---|---|---|---|
-| FOLLOWING (open-ended) | follows; faster past 8 blocks | in the dark: APPROACHING | SPOOKED | PARKED where it is | SPOOKED | n/a | hovers; settles where it is if dark |
-| APPROACHING (up to 160 ticks, then FOLLOWING) | past 12 blocks: FOLLOWING | flies to its spot, then SEARCHING | SPOOKED | PARKED where it is | SPOOKED | FOLLOWING | carries on to SEARCHING |
-| SEARCHING (50 to 80 ticks) | past 12 blocks: FOLLOWING | flits, then SETTLED | SPOOKED | PARKED where it is | SPOOKED | FOLLOWING | carries on to SETTLED |
-| SETTLED (open-ended) | past 12 blocks: light out, FOLLOWING | stays lit, looks round | light out, SPOOKED | PARKED on its spot, light kept | light out, SPOOKED | light out, FOLLOWING | stays lit |
-| PARKED (open-ended) | stays lit | stays lit, looks round | stays (hurt, not frightened) | light out, FOLLOWING | stays | relights where it is | stays lit |
-| SPOOKED (50 ticks) | flees, then FOLLOWING | flees, then FOLLOWING | starts the 50 ticks again only from another state | PARKED where it is | flees | n/a | flees, then FOLLOWING |
+| State | Owner walks away | Owner stands still | Right-click | Spot gets blocked | Owner dies, logs out, spectates |
+|---|---|---|---|---|---|
+| FOLLOWING (open-ended) | follows; faster past 8 blocks | in the dark: APPROACHING | PARKED where it is | n/a | hovers; settles where it is if dark |
+| APPROACHING (up to 160 ticks, then FOLLOWING) | past 12 blocks: FOLLOWING | flies to its spot, then SEARCHING | PARKED where it is | FOLLOWING | carries on to SEARCHING |
+| SEARCHING (50 to 80 ticks) | past 12 blocks: FOLLOWING | flits, then SETTLED | PARKED where it is | FOLLOWING | carries on to SETTLED |
+| SETTLED (open-ended) | past 12 blocks: light out, FOLLOWING | stays lit, looks round | PARKED on its spot, light kept | light out, FOLLOWING | stays lit |
+| PARKED (open-ended) | stays lit | stays lit, looks round | light out, FOLLOWING | relights where it is | stays lit |
+
+Being hit, a threat nearby, rain or water: in every state it takes any damage and carries on with what it was doing (owner, 2026-12-04: the fear mechanic was removed to keep it simple).
 
 ## As built
 
 - Entity `bubbas_world_tweaks:glimmer`, `glimmer.GlimmerEntity` (a `PathfinderMob` with the Allay's flying speed 0.1 and speed modifiers 1.75 following and 2.25 catching up, the Allay's own two), `glimmer.Glimmers`. Every number is `GLIMMER_*` in `WorldTweaksTuning`.
 - Client: `client/glimmer/GlimmerRenderer` on vanilla's `AllayModel`; four stage textures recoloured from the vanilla Allay (16x) and the Faithful 32x Allay (32x) by `tools/glimmer-textures.py`.
-- Tests: `GlimmerGameTest` (`searchesRoundItsSpotThenSettlesAndKeepsItsLightWhenToldToStay`, `settledGlimmerRampsLightTo15AndClearsWhenSpooked`, `openDarkSpaceOutscoresTightCorner`, `allayTransformsIntoGlimmer`), `GlimmerClientGameTest` (`-PclientTests=glimmer`).
+- Tests: `GlimmerGameTest` (`searchesRoundItsSpotThenSettlesAndKeepsItsLightWhenToldToStay`, `settledGlimmerRampsLightTo15AndClearsWhenToldToFollow`, `twoGlimmersNeverPickSpotsNearEachOther`, `openDarkSpaceOutscoresTightCorner`, `allayTransformsIntoGlimmer`), `GlimmerClientGameTest` (`-PclientTests=glimmer`).
 
 ## Not vanilla, and why
 

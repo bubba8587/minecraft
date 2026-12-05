@@ -281,12 +281,8 @@ public final class WorldTweaksTuning {
 	/** Radius around the owner to search for open dark settle spots, and re-follow threshold. */
 	public static final int GLIMMER_SEARCH_RADIUS = 6;
 	public static final double GLIMMER_REFOLLOW_DISTANCE = 12.0;
-	/** Distance at which feared threats (Warden, Phantom, Enderman, Creeper) spook the Glimmer. */
-	public static final double GLIMMER_FEAR_RADIUS = 7.0;
-	public static final int GLIMMER_SPOOK_TICKS = 50;
-	/** Gap between its frightened cries, and how often it looks for threats. */
-	public static final int GLIMMER_SPOOK_SOUND_GAP = 100;
-	public static final int GLIMMER_THREAT_CHECK_TICKS = 5;
+	/** No Glimmer picks a spot within this of another Glimmer's (blocks). */
+	public static final double GLIMMER_SPOT_SPACING = 4.0;
 	/** Following: starts moving past this distance from its owner, stops within this, catches up past this (blocks). */
 	public static final double GLIMMER_FOLLOW_START = 4.0;
 	public static final double GLIMMER_FOLLOW_STOP = 2.0;

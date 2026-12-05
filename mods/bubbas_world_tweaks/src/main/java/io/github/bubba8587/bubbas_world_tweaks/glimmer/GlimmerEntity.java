@@ -1,6 +1,8 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.glimmer;
 
+import java.util.Objects;
+import net.minecraft.world.phys.AABB;
 import java.util.List;
 import java.util.SplittableRandom;
 import java.util.UUID;
@@ -24,20 +26,13 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.ai.util.AirAndWaterRandomPos;
-import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.Phantom;
-import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -60,13 +55,9 @@ public class GlimmerEntity extends PathfinderMob {
 		SEARCHING,
 		SETTLED,
 		PARKED,
-		SPOOKED,
 		APPROACHING
 	}
 
-	/** What frightens it: only when in its sight. */
-	private static final TargetingConditions THREATS = TargetingConditions.forNonCombat().range(WorldTweaksTuning.GLIMMER_FEAR_RADIUS)
-			.selector((e, level) -> e instanceof Warden || e instanceof Phantom || e.getType() == EntityTypes.ENDERMAN || e instanceof Creeper);
 	private static final EntityDataAccessor<Byte> DATA_STATE = SynchedEntityData.defineId(GlimmerEntity.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Byte> DATA_STAGE = SynchedEntityData.defineId(GlimmerEntity.class, EntityDataSerializers.BYTE);
 
@@ -75,15 +66,13 @@ public class GlimmerEntity extends PathfinderMob {
 			.openEnded(State.FOLLOWING, "follows its owner until they stop somewhere dark")
 			.limit(State.APPROACHING, WorldTweaksTuning.GLIMMER_APPROACH_MAX_TICKS, State.FOLLOWING)
 			.then(State.SEARCHING, WorldTweaksTuning.GLIMMER_FLIT_MIN_TICKS, WorldTweaksTuning.GLIMMER_FLIT_MAX_TICKS, State.SETTLED)
-			.openEnded(State.SETTLED, "lights its spot until its owner leaves or a threat arrives")
+			.openEnded(State.SETTLED, "lights its spot until its owner leaves")
 			.openEnded(State.PARKED, "parked by right-click until right-clicked again")
-			.limit(State.SPOOKED, WorldTweaksTuning.GLIMMER_SPOOK_TICKS, State.FOLLOWING)
 			.start(State.FOLLOWING);
 
 	private @Nullable UUID ownerUuid;
 	private @Nullable BlockPos targetPos;
 	private @Nullable BlockPos litPos;
-	private @Nullable Entity threat;
 	private @Nullable Vec3 ownerLastPos;
 	private int ownerStillTicks;
 	private boolean closing;
@@ -92,7 +81,6 @@ public class GlimmerEntity extends PathfinderMob {
 	private int flitTicks;
 	private int lookTicks;
 	private int lookCooldown;
-	private int lastSpookSound = -WorldTweaksTuning.GLIMMER_SPOOK_SOUND_GAP;
 
 	public GlimmerEntity(EntityType<? extends GlimmerEntity> type, Level level) {
 		super(type, level);
@@ -258,15 +246,6 @@ public class GlimmerEntity extends PathfinderMob {
 	}
 
 	@Override
-	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-		boolean hurt = super.hurtServer(level, source, amount);
-		if (hurt && this.isAlive() && this.mind.state() != State.PARKED) {
-			this.setState(State.SPOOKED, "hit");
-		}
-		return hurt;
-	}
-
-	@Override
 	public void tick() {
 		super.tick();
 		if (this.level().isClientSide()) {
@@ -283,20 +262,7 @@ public class GlimmerEntity extends PathfinderMob {
 		}
 		trackOwnerStillness(owner);
 
-		if (this.tickCount % WorldTweaksTuning.GLIMMER_THREAT_CHECK_TICKS == 0 || this.threat != null && !this.threat.isAlive()) {
-			this.threat = findNearbyThreat(server);
-		}
-		boolean wet = this.isInWaterOrRain();
-		if (this.mind.state() != State.PARKED && this.mind.state() != State.SPOOKED && (this.threat != null || wet)) {
-			this.setState(State.SPOOKED, wet ? "wet" : "threat");
-			if (this.tickCount - this.lastSpookSound >= WorldTweaksTuning.GLIMMER_SPOOK_SOUND_GAP) {
-				this.lastSpookSound = this.tickCount;
-				this.playSound(SoundEvents.ALLAY_HURT, 0.6F, 1.5F);
-			}
-		}
-
 		switch (this.mind.state()) {
-			case SPOOKED -> tickSpooked(owner);
 			case PARKED -> tickIlluminating(server);
 			case SETTLED -> tickSettled(server, owner);
 			case APPROACHING -> tickApproaching(server, owner);
@@ -332,24 +298,6 @@ public class GlimmerEntity extends PathfinderMob {
 		Vec3 flat = new Vec3(this.getX() - owner.getX(), 0.0, this.getZ() - owner.getZ());
 		Vec3 side = flat.lengthSqr() > 1e-4 ? flat.normalize().scale(WorldTweaksTuning.GLIMMER_FOLLOW_STOP) : Vec3.ZERO;
 		return new Vec3(owner.getX() + side.x, owner.getEyeY() + 0.3, owner.getZ() + side.z);
-	}
-
-	private void tickSpooked(@Nullable Player owner) {
-		if (this.threat != null) {
-			if (this.tickCount % WorldTweaksTuning.GLIMMER_REPATH_TICKS == 0 || this.getNavigation().isDone()) {
-				Vec3 from = this.position().subtract(this.threat.position());
-				Vec3 away = AirAndWaterRandomPos.getPos(this, 8, 4, 1, from.x, from.z, Math.PI / 2.0);
-				if (away != null) {
-					this.getNavigation().moveTo(away.x, away.y, away.z, WorldTweaksTuning.GLIMMER_CATCHUP_SPEED);
-				} else if (from.horizontalDistanceSqr() > 1.0e-4) {
-					// Nowhere found to path to: straight away from it
-					Vec3 flee = this.position().add(from.multiply(1.0, 0.0, 1.0).normalize().scale(4.0));
-					this.getMoveControl().setWantedPosition(flee.x, flee.y, flee.z, WorldTweaksTuning.GLIMMER_CATCHUP_SPEED);
-				}
-			}
-		} else if (owner != null) {
-			flyTo(hoverSpot(owner), WorldTweaksTuning.GLIMMER_CATCHUP_SPEED);
-		}
 	}
 
 	private void tickFollowing(ServerLevel server, @Nullable Player owner) {
@@ -516,11 +464,14 @@ public class GlimmerEntity extends PathfinderMob {
 		int r = WorldTweaksTuning.GLIMMER_SEARCH_RADIUS;
 		BlockPos best = null;
 		double bestScore = Double.NEGATIVE_INFINITY;
+		double spacing = WorldTweaksTuning.GLIMMER_SPOT_SPACING;
+		List<BlockPos> claimed = server.getEntitiesOfClass(GlimmerEntity.class, new AABB(base).inflate(r + spacing), g -> g != this && g.isAlive())
+				.stream().map(GlimmerEntity::claimedSpot).filter(Objects::nonNull).toList();
 		for (BlockPos p : BlockPos.betweenClosed(base.offset(-r, -1, -r), base.offset(r, 2, r))) {
 			if (((p.getX() - base.getX()) & 1) != 0 || ((p.getZ() - base.getZ()) & 1) != 0) {
 				continue;
 			}
-			if (!spotOpen(server, p) || !hasLineOfSight(server, origin, Vec3.atCenterOf(p))) {
+			if (!spotOpen(server, p) || taken(claimed, p) || !hasLineOfSight(server, origin, Vec3.atCenterOf(p))) {
 				continue;
 			}
 			double score = scoreSpot(server, p, origin);
@@ -530,6 +481,21 @@ public class GlimmerEntity extends PathfinderMob {
 			}
 		}
 		return best;
+	}
+
+	/** The spot this Glimmer holds or is heading for, which no other Glimmer picks or crowds. */
+	private @Nullable BlockPos claimedSpot() {
+		return this.targetPos != null ? this.targetPos : this.litPos;
+	}
+
+	private static boolean taken(List<BlockPos> claimed, BlockPos pos) {
+		double spacing = WorldTweaksTuning.GLIMMER_SPOT_SPACING;
+		for (BlockPos other : claimed) {
+			if (other.distSqr(pos) < spacing * spacing) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Scores a candidate air block: dark + open cardinal LOS clearance wins over bright spots or tight corners. */
@@ -564,12 +530,6 @@ public class GlimmerEntity extends PathfinderMob {
 	private static boolean hasLineOfSight(Level level, Vec3 a, Vec3 b) {
 		HitResult hit = level.clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
 		return hit.getType() == HitResult.Type.MISS;
-	}
-
-	private @Nullable Entity findNearbyThreat(ServerLevel server) {
-		List<LivingEntity> threats = server.getNearbyEntities(LivingEntity.class, THREATS, this,
-				this.getBoundingBox().inflate(WorldTweaksTuning.GLIMMER_FEAR_RADIUS));
-		return threats.isEmpty() ? null : threats.getFirst();
 	}
 
 	private void placeLightBlock(ServerLevel server, BlockPos pos, int level) {

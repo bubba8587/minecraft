@@ -52,7 +52,7 @@ public class GlimmerClientGameTest implements FabricClientGameTest {
 				GlimmerEntity moving = Glimmers.GLIMMER.create(level, EntitySpawnReason.COMMAND);
 				if (moving != null) {
 					moving.snapTo(x + 1.5, y + 2.5, z + 1.5, 180.0F, 0.0F);
-					moving.setState(GlimmerEntity.State.SPOOKED);
+					moving.setState(GlimmerEntity.State.FOLLOWING);
 					moving.setNoAi(true);
 					level.addFreshEntity(moving);
 				}

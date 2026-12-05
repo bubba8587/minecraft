@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.phys.Vec3;
 
-/** Server GameTests for The Glimmer: Allay transform, open-space scoring, 3-stage light ramp, park, and fear. */
+/** Server GameTests for The Glimmer: Allay transform, open-space scoring, 3-stage light ramp, park, and spacing. */
 public class GlimmerGameTest {
 
 	@GameTest(maxTicks = 40)
@@ -81,38 +81,24 @@ public class GlimmerGameTest {
 		});
 	}
 
-	@GameTest(maxTicks = 80)
-	public void aFrightenedGlimmerFliesAwayFromWhatFrightensIt(GameTestHelper helper) {
-		GlimmerEntity glimmer = helper.spawn(Glimmers.GLIMMER, new BlockPos(2, 4, 2));
-		var creeper = helper.spawn(net.minecraft.world.entity.EntityTypes.CREEPER, new BlockPos(4, 2, 2));
-		creeper.setNoAi(true);
-		double start = glimmer.distanceTo(creeper);
-		helper.runAfterDelay(45, () -> {
-			double now = glimmer.distanceTo(creeper);
-			helper.assertTrue(now > start + 2.0, "frightened in open air it should fly away from the creeper, went from " + start + " to " + now);
-			helper.succeed();
-		});
-	}
-
-	@GameTest(maxTicks = 60)
-	public void aCreeperBehindAWallDoesNotFrightenIt(GameTestHelper helper) {
-		for (int y = 1; y <= 4; y++) {
-			for (int z = 0; z <= 4; z++) {
-				helper.setBlock(new BlockPos(2, y, z), Blocks.STONE);
-			}
-		}
-		GlimmerEntity glimmer = helper.spawn(Glimmers.GLIMMER, new BlockPos(0, 2, 2));
-		var creeper = helper.spawn(net.minecraft.world.entity.EntityTypes.CREEPER, new BlockPos(4, 2, 2));
-		creeper.setNoAi(true);
-		helper.runAfterDelay(30, () -> {
-			helper.assertTrue(glimmer.distanceTo(creeper) < io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning.GLIMMER_FEAR_RADIUS, "the creeper should be within its fear radius");
-			helper.assertTrue(glimmer.state() != GlimmerEntity.State.SPOOKED, "a creeper it cannot see should not frighten it");
-			helper.succeed();
-		});
+	@GameTest(maxTicks = 20)
+	public void twoGlimmersNeverPickSpotsNearEachOther(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		GlimmerEntity first = helper.spawn(Glimmers.GLIMMER, new BlockPos(2, 2, 2));
+		GlimmerEntity second = helper.spawn(Glimmers.GLIMMER, new BlockPos(2, 2, 3));
+		Vec3 origin = Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+		BlockPos alone = second.findBestSettleSpot(level, origin);
+		helper.assertTrue(alone != null, "there should be a spot to pick");
+		first.settleAt(alone);
+		BlockPos shared = second.findBestSettleSpot(level, origin);
+		double spacing = io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning.GLIMMER_SPOT_SPACING;
+		helper.assertTrue(shared != null && shared.distSqr(alone) >= spacing * spacing,
+				"the second Glimmer should pick a spot at least " + spacing + " blocks from the first's " + alone + ", picked " + shared);
+		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 120)
-	public void settledGlimmerRampsLightTo15AndClearsWhenSpooked(GameTestHelper helper) {
+	public void settledGlimmerRampsLightTo15AndClearsWhenToldToFollow(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		GlimmerEntity glimmer = helper.spawn(Glimmers.GLIMMER, new BlockPos(2, 2, 2));
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -130,15 +116,14 @@ public class GlimmerGameTest {
 						&& level.getBlockState(lp).getValue(LightBlock.LEVEL) == 15) {
 					reachedMax[0] = true;
 					litSpot[0] = lp;
-					// Unpark and spawn a Creeper nearby -> should spook and clear the light block
+					// Told to follow again, its light goes out
 					glimmer.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
-					helper.spawn(EntityTypes.CREEPER, new BlockPos(3, 2, 2));
 				}
 				helper.assertTrue(false, "waiting for Glimmer to ramp to stage 3 / light 15 (stage=" + glimmer.lightStage() + ")");
 			}
-			helper.assertTrue(glimmer.state() == GlimmerEntity.State.SPOOKED, "Creeper should spook unparked Glimmer, state=" + glimmer.state());
-			helper.assertTrue(glimmer.lightStage() == 0, "spooked Glimmer should fade to stage 0");
-			helper.assertTrue(level.getBlockState(litSpot[0]).isAir(), "spooked Glimmer should clear its light block");
+			helper.assertTrue(glimmer.state() == GlimmerEntity.State.FOLLOWING, "right-click again should send it following, state=" + glimmer.state());
+			helper.assertTrue(glimmer.lightStage() == 0, "a following Glimmer should fade to stage 0");
+			helper.assertTrue(level.getBlockState(litSpot[0]).isAir(), "a following Glimmer should clear its light block");
 		});
 	}
 }
