@@ -29,9 +29,11 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Phantom;
@@ -62,6 +64,9 @@ public class GlimmerEntity extends PathfinderMob {
 		APPROACHING
 	}
 
+	/** What frightens it: only when in its sight. */
+	private static final TargetingConditions THREATS = TargetingConditions.forNonCombat().range(WorldTweaksTuning.GLIMMER_FEAR_RADIUS)
+			.selector((e, level) -> e instanceof Warden || e instanceof Phantom || e.getType() == EntityTypes.ENDERMAN || e instanceof Creeper);
 	private static final EntityDataAccessor<Byte> DATA_STATE = SynchedEntityData.defineId(GlimmerEntity.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Byte> DATA_STAGE = SynchedEntityData.defineId(GlimmerEntity.class, EntityDataSerializers.BYTE);
 
@@ -557,9 +562,8 @@ public class GlimmerEntity extends PathfinderMob {
 	}
 
 	private @Nullable Entity findNearbyThreat(ServerLevel server) {
-		double r = WorldTweaksTuning.GLIMMER_FEAR_RADIUS;
-		List<Entity> threats = server.getEntities(this, this.getBoundingBox().inflate(r),
-				e -> e.isAlive() && (e instanceof Warden || e instanceof Phantom || e.getType() == EntityTypes.ENDERMAN || e instanceof Creeper));
+		List<LivingEntity> threats = server.getNearbyEntities(LivingEntity.class, THREATS, this,
+				this.getBoundingBox().inflate(WorldTweaksTuning.GLIMMER_FEAR_RADIUS));
 		return threats.isEmpty() ? null : threats.getFirst();
 	}
 

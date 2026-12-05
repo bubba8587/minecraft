@@ -81,6 +81,23 @@ public class GlimmerGameTest {
 		});
 	}
 
+	@GameTest(maxTicks = 60)
+	public void aCreeperBehindAWallDoesNotFrightenIt(GameTestHelper helper) {
+		for (int y = 1; y <= 4; y++) {
+			for (int z = 0; z <= 4; z++) {
+				helper.setBlock(new BlockPos(2, y, z), Blocks.STONE);
+			}
+		}
+		GlimmerEntity glimmer = helper.spawn(Glimmers.GLIMMER, new BlockPos(0, 2, 2));
+		var creeper = helper.spawn(net.minecraft.world.entity.EntityTypes.CREEPER, new BlockPos(4, 2, 2));
+		creeper.setNoAi(true);
+		helper.runAfterDelay(30, () -> {
+			helper.assertTrue(glimmer.distanceTo(creeper) < io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning.GLIMMER_FEAR_RADIUS, "the creeper should be within its fear radius");
+			helper.assertTrue(glimmer.state() != GlimmerEntity.State.SPOOKED, "a creeper it cannot see should not frighten it");
+			helper.succeed();
+		});
+	}
+
 	@GameTest(maxTicks = 120)
 	public void settledGlimmerRampsLightTo15AndClearsWhenSpooked(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
