@@ -7,7 +7,7 @@ A golden-yellow Allay that follows its owner into dark places, finds an open spo
 
 ## Design
 
-- **Creation:** sneak + use **Glowstone Dust** on a vanilla Allay (`Glimmers`); whoever does it is its owner.
+- **Creation:** sneak + use **Glowstone Dust** on a vanilla Allay (`Glimmers`); whoever does it is its owner. The Allay drops whatever it was carrying. A Glimmer never despawns (as an Allay doesn't).
 - **Follows** its owner like an Allay follows a player: it flies and finds its way with vanilla's `FlyingMoveControl` and `FlyingPathNavigation` (the Allay's own), starts moving when the owner is 4 blocks off, stops at 2, and looks at them while it hovers.
 - **Settles when its owner stops in the dark:** the owner has moved less than 0.03 blocks a tick for 2 seconds and the light at their head is 7 or less (vanilla monsters need 0; 7 was the old monster limit). It picks an open, dark air block within 6 blocks (`scoreSpot`: darkness and room on four sides and above beat corners).
 - **Searches first:** it flits between points up to 1.6 blocks round the chosen spot for 2.5 to 4 seconds, then settles on it.

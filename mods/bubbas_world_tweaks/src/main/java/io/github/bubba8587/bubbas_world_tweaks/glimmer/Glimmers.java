@@ -82,6 +82,14 @@ public final class Glimmers {
 		if (owner != null) {
 			glimmer.setOwner(owner.getUUID());
 		}
+		ItemStack carried = allay.getMainHandItem();
+		if (!carried.isEmpty()) {
+			allay.spawnAtLocation(level, carried.copy());
+			allay.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		}
+		for (ItemStack stack : allay.getInventory().removeAllItems()) {
+			allay.spawnAtLocation(level, stack);
+		}
 		level.addFreshEntity(glimmer);
 		level.sendParticles(ParticleTypes.END_ROD, allay.getX(), allay.getY() + 0.35, allay.getZ(), 16, 0.3, 0.3, 0.3, 0.04);
 		level.playSound(null, allay.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.0F, 1.35F);

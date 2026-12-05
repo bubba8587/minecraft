@@ -111,6 +111,11 @@ public class GlimmerEntity extends PathfinderMob {
 	}
 
 	@Override
+	public boolean removeWhenFarAway(double distSqr) {
+		return false;
+	}
+
+	@Override
 	public void travel(Vec3 input) {
 		this.travelFlying(input, this.getSpeed());
 	}
