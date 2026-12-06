@@ -324,6 +324,14 @@ public class RelicMapsGameTest {
 			var state = level.getBlockState(vault).getValue(net.minecraft.world.level.block.VaultBlock.STATE);
 			helper.assertTrue(state == net.minecraft.world.level.block.entity.vault.VaultState.UNLOCKING,
 					"the solved panel didn't open the vault: " + state);
+			var carved = level.getChunkAt(last).getAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.RUNES);
+			helper.assertTrue(carved != null && carved.stream().filter(c -> cells.contains(c.pos())).allMatch(c -> c.lit()),
+					"the solved panel's runes aren't lit");
+			player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
+					new net.minecraft.world.phys.BlockHitResult(hit, net.minecraft.core.Direction.NORTH, last, false)));
+			var after = level.getChunkAt(cells.getFirst()).getAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.RUNES);
+			helper.assertTrue(after.stream().filter(c -> c.pos().equals(cells.getFirst())).noneMatch(c -> c.lit()),
+					"a panel chiselled wrong again stays lit");
 			helper.succeed();
 		});
 	}

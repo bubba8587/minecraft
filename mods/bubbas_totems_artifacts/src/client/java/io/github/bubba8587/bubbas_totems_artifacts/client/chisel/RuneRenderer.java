@@ -3,7 +3,9 @@ package io.github.bubba8587.bubbas_totems_artifacts.client.chisel;
 
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -28,7 +30,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 
-/** Draws chiselled runes on their faces: black ink, and added glow close up (specs/totems-artifacts/chisel.md). */
+/** Draws chiselled runes on their faces: carved darker in the block's colours, brighter and glowing when lit (specs/totems-artifacts/chisel.md). */
 public final class RuneRenderer {
 	/** Vanilla's enchanting-table alphabet (the alt font): letters a to z are runes 0 to 25. */
 	public static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/font/ascii_sga.png");
@@ -36,12 +38,16 @@ public final class RuneRenderer {
 	private static final int[] WIDTH = { 5, 5, 2, 5, 5, 5, 3, 5, 1, 1, 5, 3, 5, 4, 4, 3, 5, 4, 2, 5, 5, 5, 5, 5, 3, 5 };
 	private static final int TALL = 7;
 	private static final float TEXTURE_SIZE = 128.0F;
-	private static final RenderType TYPE = RenderTypes.entityTranslucent(TEXTURE);
-	/** The glow: vanilla's charged-creeper aura (additive, emissive, unshaded), not scrolling; brightness is the vertex colour. */
+	/** The carving: vanilla's block-crack blend (block colour times twice the shade), so it darkens or brightens in the block's own colours. */
+	private static final RenderType CARVE = RenderTypes.crumbling(TEXTURE);
+	/** A lit rune's glow: vanilla's charged-creeper aura (additive, emissive, unshaded), not scrolling; brightness is the vertex colour. */
 	private static final RenderType GLOW = RenderTypes.energySwirl(TEXTURE, 0.0F, 0.0F);
+	/** How lit each carving is now (0..1), easing toward lit or out; keyed by position and face. */
+	private static final Map<Long, Float> LIT = new HashMap<>();
+	private static long lastFrame;
 
 	/** One decal to draw, camera-relative. */
-	private record Decal(float cx, float cy, float cz, Direction face, float halfWide, float halfTall, int rune, int ink, int light, int glow) {
+	private record Decal(float cx, float cy, float cz, Direction face, float halfWide, float halfTall, int rune, int shade, int glow) {
 	}
 
 	private RuneRenderer() {
@@ -54,16 +60,17 @@ public final class RuneRenderer {
 				return;
 			}
 			Vec3 cam = context.levelState().cameraRenderState.pos;
-			List<Decal> decals = collect(level, cam);
+			long now = System.nanoTime();
+			float step = lastFrame == 0 ? 1.0F : Math.min(1.0F, (now - lastFrame) / 1.0e9F / ChiselTuning.LIGHT_SECONDS);
+			lastFrame = now;
+			List<Decal> decals = collect(level, cam, step);
 			if (decals.isEmpty()) {
 				return;
 			}
 			PoseStack poseStack = context.poseStack();
-			context.submitNodeCollector().submitCustomGeometry(poseStack, TYPE, (pose, buffer) -> {
+			context.submitNodeCollector().submitCustomGeometry(poseStack, CARVE, (pose, buffer) -> {
 				for (Decal d : decals) {
-					if (d.ink() > 0) {
-						quad(buffer, pose, d, 0, d.ink(), d.light());
-					}
+					quad(buffer, pose, d, d.shade(), 255, LightCoordsUtil.FULL_BRIGHT);
 				}
 			});
 			context.submitNodeCollector().submitCustomGeometry(poseStack, GLOW, (pose, buffer) -> {
@@ -76,8 +83,9 @@ public final class RuneRenderer {
 		});
 	}
 
-	private static List<Decal> collect(ClientLevel level, Vec3 cam) {
+	private static List<Decal> collect(ClientLevel level, Vec3 cam, float step) {
 		List<Decal> out = new ArrayList<>();
+		Map<Long, Float> seen = new HashMap<>();
 		int reach = (int) Math.ceil(ChiselTuning.DRAW_RANGE / 16.0);
 		int ccx = BlockPos.containing(cam).getX() >> 4;
 		int ccz = BlockPos.containing(cam).getZ() >> 4;
@@ -90,17 +98,31 @@ public final class RuneRenderer {
 					continue;
 				}
 				for (Runes.Carving c : carvings) {
-					Decal d = decal(level, c, cam, max);
+					Decal d = decal(level, c, cam, max, step, seen);
 					if (d != null) {
 						out.add(d);
 					}
 				}
 			}
 		}
+		LIT.clear();
+		LIT.putAll(seen);
 		return out;
 	}
 
-	private static Decal decal(ClientLevel level, Runes.Carving c, Vec3 cam, double maxSq) {
+	/** How lit a carving is this frame: eased toward 1 while its panel is solved or its block is powered, toward 0 otherwise. */
+	private static float lit(ClientLevel level, Runes.Carving c, float step, Map<Long, Float> seen) {
+		long key = c.pos().asLong() * 6 + c.face().ordinal();
+		float target = c.lit() || level.hasNeighborSignal(c.pos()) ? 1.0F : 0.0F;
+		float was = LIT.getOrDefault(key, target);
+		float now = was < target ? Math.min(target, was + step) : Math.max(target, was - step);
+		if (now > 0.0F) {
+			seen.put(key, now);
+		}
+		return now;
+	}
+
+	private static Decal decal(ClientLevel level, Runes.Carving c, Vec3 cam, double maxSq, float step, Map<Long, Float> seen) {
 		BlockPos pos = c.pos();
 		Direction face = c.face();
 		BlockState state = level.getBlockState(pos);
@@ -130,12 +152,12 @@ public final class RuneRenderer {
 		if (distSq > maxSq) {
 			return null;
 		}
-		double dist = Math.sqrt(distSq);
-		int ink = Math.round(ChiselTuning.ink(dist) * 255.0F);
-		int glow = Math.round(ChiselTuning.glow(dist) * 255.0F);
-		int light = LightCoordsUtil.getLightCoords(level, pos.relative(face));
-		return new Decal((float) (at[0] - cam.x), (float) (at[1] - cam.y), (float) (at[2] - cam.z), face, wide / 2.0F, tall / 2.0F, c.rune(), ink,
-				light, glow);
+		float strength = ChiselTuning.strength(Math.sqrt(distSq));
+		float lit = lit(level, c, step, seen);
+		int shade = Math.round(ChiselTuning.shade(lit, strength) * 255.0F);
+		int glow = Math.round(ChiselTuning.glow(lit, strength) * 255.0F);
+		return new Decal((float) (at[0] - cam.x), (float) (at[1] - cam.y), (float) (at[2] - cam.z), face, wide / 2.0F, tall / 2.0F, c.rune(), shade,
+				glow);
 	}
 
 	/** To the nearest pixel of the block grid, so the rune's pixels sit on the block's. */

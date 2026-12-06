@@ -63,14 +63,21 @@ public record RunePanel(List<BlockPos> cells, Direction face, List<Integer> rune
 		return true;
 	}
 
-	/** After a carving at {@code pos}: if it finished a panel, its vaults open for the carver. */
+	/** After a carving at {@code pos}: a solved panel's runes light and its vaults open for the carver; an unsolved one's go out. */
 	public static void carved(ServerLevel level, Player player, BlockPos pos, Direction face) {
 		List<RunePanel> panels = level.getChunkAt(pos).getAttached(ModAttachments.RUNE_PANELS);
 		if (panels == null) {
 			return;
 		}
 		for (RunePanel panel : panels) {
-			if (panel.face == face && panel.cells.contains(pos) && panel.solved(level)) {
+			if (panel.face != face || !panel.cells.contains(pos)) {
+				continue;
+			}
+			boolean solved = panel.solved(level);
+			for (BlockPos cell : panel.cells) {
+				Runes.light(level, cell, face, solved);
+			}
+			if (solved) {
 				panel.open(level, player);
 			}
 		}

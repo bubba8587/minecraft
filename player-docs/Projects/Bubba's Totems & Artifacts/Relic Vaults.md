@@ -62,7 +62,7 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 - They open when the right runes are carved into the vault's **rune panel** with a [[Chisel]].
 - The right runes are shown on the vault's finished [[Relic Maps|relic map]]: hold the map and its runes appear in its top-left corner, in the same layout as the panel.
 - Some of the panel's runes may already be carved when the vault is found, but never more than half.
-- When the last right rune is carved, the vaults open for the player who carved it and give out their loot.
+- When the last right rune is carved, the panel's runes light up and the vaults open for the player who carved it and give out their loot.
 - Like trial chamber vaults, each vault gives its loot once to each player. Another player opens it for themselves by carving one of the panel's runes again.
 - The pedestal's prize is not locked.
 

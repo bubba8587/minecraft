@@ -19,16 +19,18 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 
 /** Chiselled runes: one per block face, kept on the chunk, saved and sent to every player who has the chunk. */
 public final class Runes {
-	/** A rune on one face of one block. */
-	public record Carving(BlockPos pos, Direction face, int rune) {
+	/** A rune on one face of one block; lit when it is part of a solved rune panel. */
+	public record Carving(BlockPos pos, Direction face, int rune, boolean lit) {
 		public static final Codec<Carving> CODEC = RecordCodecBuilder.create(i -> i.group(
 				BlockPos.CODEC.fieldOf("pos").forGetter(Carving::pos),
 				Direction.CODEC.fieldOf("face").forGetter(Carving::face),
-				Codec.INT.fieldOf("rune").forGetter(Carving::rune)).apply(i, Carving::new));
+				Codec.INT.fieldOf("rune").forGetter(Carving::rune),
+				Codec.BOOL.optionalFieldOf("lit", false).forGetter(Carving::lit)).apply(i, Carving::new));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Carving> STREAM_CODEC = StreamCodec.composite(
 				BlockPos.STREAM_CODEC, Carving::pos,
 				Direction.STREAM_CODEC, Carving::face,
 				ByteBufCodecs.VAR_INT, Carving::rune,
+				ByteBufCodecs.BOOL, Carving::lit,
 				Carving::new);
 	}
 
@@ -73,9 +75,31 @@ public final class Runes {
 			}
 		}
 		if (rune >= 0) {
-			list.add(new Carving(pos.immutable(), face, rune));
+			list.add(new Carving(pos.immutable(), face, rune, false));
 		}
 		put(chunk, list);
+	}
+
+	/** Lights or puts out the rune on a face, if it has one. */
+	public static void light(Level level, BlockPos pos, Direction face, boolean lit) {
+		ChunkAccess chunk = level.getChunkAt(pos);
+		List<Carving> old = chunk.getAttached(ModAttachments.RUNES);
+		if (old == null) {
+			return;
+		}
+		List<Carving> list = new ArrayList<>(old.size());
+		boolean changed = false;
+		for (Carving c : old) {
+			if (c.face() == face && c.pos().equals(pos) && c.lit() != lit) {
+				list.add(new Carving(c.pos(), face, c.rune(), lit));
+				changed = true;
+			} else {
+				list.add(c);
+			}
+		}
+		if (changed) {
+			put(chunk, list);
+		}
 	}
 
 	/** Clears every rune on a block (it was broken or replaced). */

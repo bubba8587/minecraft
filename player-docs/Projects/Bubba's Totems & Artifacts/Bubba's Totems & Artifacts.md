@@ -74,7 +74,7 @@ side: client and server
 *Main article: [[Chisel]]*
 
 - Crafted from an iron ingot and a stick.
-- Carves enchanting-table runes onto block faces: they glow up close and fade to faint carvings from afar.
+- Carves enchanting-table runes onto block faces as darker patterns that light up and glow when the block is redstone-powered.
 
 ## Advancements
 

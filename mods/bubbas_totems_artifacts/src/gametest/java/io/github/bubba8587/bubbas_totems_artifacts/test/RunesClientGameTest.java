@@ -19,7 +19,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 /**
  * Chiselled runes (client part {@code runes}): a wall of mixed blocks, 24 of the runes on its face, a rune on top, on a
- * slab and on a dark block. Screenshots runes-near (glowing), runes-mid, runes-far (faded), runes-night, runes-top.
+ * slab and on a dark block. Screenshots runes-near (carved), runes-mid, runes-far (faded), runes-lit (left half powered), runes-night (still powered), runes-top.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class RunesClientGameTest implements FabricClientGameTest {
@@ -51,6 +51,8 @@ public class RunesClientGameTest implements FabricClientGameTest {
 			shot(context, server, base, 4, "runes-near");
 			shot(context, server, base, 14, "runes-mid");
 			shot(context, server, base, 30, "runes-far");
+			server.runOnServer(s -> power(s.overworld(), base));
+			shot(context, server, base, 4, "runes-lit");
 			server.runCommand("time set 18000");
 			shot(context, server, base, 6, "runes-night");
 			server.runCommand("time set 6000");
@@ -65,6 +67,15 @@ public class RunesClientGameTest implements FabricClientGameTest {
 		server.runCommand("tp @p %d.5 %d %d.5 180 0".formatted(base.getX() + 5, base.getY() + 1, base.getZ() + back + 1));
 		context.waitTicks(10);
 		context.takeScreenshot(name);
+	}
+
+	/** Redstone blocks behind the left half of the wall, lighting its runes. */
+	private static void power(ServerLevel level, BlockPos base) {
+		for (int x = 0; x < WIDE / 2; x++) {
+			for (int y = 0; y < 3; y++) {
+				level.setBlock(base.offset(x, y, -1), Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+			}
+		}
 	}
 
 	/** A wall 12 wide and 3 high facing south: runes on its two lower rows, plus top, slab and dark-block runes. */

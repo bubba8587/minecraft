@@ -3,7 +3,7 @@
 
 Part of the [Bubba's Totems & Artifacts spec](README.md). Player page: `Chisel.md`. The rune puzzle in relic vaults: [relics](relics.md#the-rune-panel).
 
-Owner's design (2026-12-06): one stick and one iron make a Chisel that overlays a rune on any block face; clicking again changes to the next rune. The runes are vanilla's enchanting-table letters. Far off a carving is a faded neutral black; it glows white as you come near (it barely shows on black blocks: the owner's accepted tradeoff).
+Owner's design (2026-12-06): one stick and one iron make a Chisel that overlays a rune on any block face; clicking again changes to the next rune. The runes are vanilla's enchanting-table letters. A carving is a darker pattern in the block's own colours, and glows brighter when triggered, not by coming near (owner, 2026-12-06).
 
 ## The item
 
@@ -21,18 +21,17 @@ Owner's design (2026-12-06): one stick and one iron make a Chisel that overlays 
 
 - Fabric's `LevelRenderEvents.COLLECT_SUBMITS`: every carving within 64 blocks whose face isn't covered by a full block is a flat quad 0.004 off its face, sized to the block's shape (a slab's side gets a half-height rune), upright as seen from in front (top and bottom faces: north is up).
 - **On the block's pixel grid (no mixels):** one font pixel is one pixel of a 16x block (1/16 block), so a letter is 7 pixels tall and its own width (1 to 5) wide, about 44 % of the face. Its corner snaps to the nearest 1/16 in world coordinates, so its pixels line up with the block texture's (and with a 32x pack's every other pixel).
-- Two layers, always both drawn:
-  - **ink** (`entityTranslucent`, black, lit by the world): darkens the block like a carving, never greys it.
-  - **glow** (`energySwirl` with no scroll: vanilla's charged-creeper aura pipeline, additive blend, unshaded, full bright, marked EMISSIVE so shader packs can bloom it): adds light, brightness in the vertex colour. Additive means a lit rune is the block brighter, not a white sticker over it; on near-white blocks it barely shows, as ink does on black ones.
+- **Carved:** one layer in vanilla's block-crack blend (`RenderTypes.crumbling`: `DST_COLOR, SRC_COLOR`, so the result is the block's colour times twice the rune's shade, unlit and unshaded). Shade 0.5 leaves the block as it is; a carved rune at 0.32 makes those pixels 64 % as bright **in the block's own colours** (brown on sandstone, dark grey on stone), never a neutral grey laid over it. It follows the world's light because the block under it does.
+- **Lit:** the shade eases to 0.85 (the block's own colours at 1.7x) and a second layer adds light on top (`energySwirl` with no scroll: vanilla's charged-creeper aura pipeline, additive, full bright, marked EMISSIVE so shader packs can bloom it), so lit runes glow on dark blocks and at night too. Lighting up and going out take 0.5 s.
+- **What lights a rune:** its block is redstone-powered (`hasNeighborSignal`, read on the client), or it is a cell of a solved rune panel (the carving's `lit` flag, set by `RunePanel.carved` for every cell when the panel is solved and cleared when it stops being). Distance doesn't.
 
-| Distance | Nearness | Ink | Glow added |
-|---|---|---|---|
-| 0-8 blocks | 1 | 30 % | 0.5 |
-| 8-24 blocks | 1 to 0 (smoothstep) | 30 to 45 % | 0.5 to 0 |
-| 24-64 blocks | 0 | 45 % | none |
-| over 64 | | not drawn | |
+| | Shade (0.5 = block as is) | Added light |
+|---|---|---|
+| Carved | 0.32 (64 % bright) | none |
+| Lit | 0.85 (170 % bright) | 0.3 |
+| 32-64 blocks | eases to 0.5 (gone by 64) | eases to none |
 
-Numbers in `ChiselTuning` (RUNES, GLOW_RANGE, FADE_RANGE, DRAW_RANGE, INK_NEAR, INK_FAR, GLOW, FACE_OFFSET, RUNE_PIXEL). Shader-pack behaviour (Iris) is untested.
+Numbers in `ChiselTuning` (RUNES, CARVED_SHADE, LIT_SHADE, LIT_GLOW, LIGHT_SECONDS, FADE_START, DRAW_RANGE, FACE_OFFSET, RUNE_PIXEL). Shader-pack behaviour (Iris) is untested.
 
 ## Not vanilla, and why
 
