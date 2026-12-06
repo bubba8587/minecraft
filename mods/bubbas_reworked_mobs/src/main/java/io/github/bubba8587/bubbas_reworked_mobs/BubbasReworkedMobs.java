@@ -44,6 +44,7 @@ public class BubbasReworkedMobs implements ModInitializer {
 		ModBlocks.initialize();
 		ModItems.initialize();
 		ModBlockEntities.initialize();
+		io.github.bubba8587.bubbas_reworked_mobs.registry.ModAttachments.initialize();
 		ModCreativeTabs.initialize();
 		ModCommands.initialize();
 		UndeadCombat.initialize();

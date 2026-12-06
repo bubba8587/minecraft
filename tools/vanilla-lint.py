@@ -30,6 +30,7 @@ RULES = {
 	"block-scan": "nested x/y/z loops: use BlockPos.withinManhattan/spiralAround or findBlocksInBoxByManhattanDistance",
 	"random-spot": "a random angle or offset for a place to go: use LandRandomPos / DefaultRandomPos",
 	"repath": "re-pathing whenever the path is done, with no give-up: use Attempts",
+	"late-attachment": "an AttachmentType its mod's registry/ModAttachments.java doesn't name: registered too late, saved worlds drop it on load",
 }
 
 STATE_ENUM = re.compile(r"\benum \w*(State|Phase|Task|Job|Stage|Plan|Step)\b")
@@ -89,6 +90,32 @@ def scan(path):
 	return hits
 
 
+ATTACHMENT = re.compile(r"AttachmentType<.*> (\w+)\s*=\s*AttachmentRegistry\.")
+
+
+def late_attachments():
+	"""Attachment types declared outside registry/ModAttachments.java and not named there as Class.FIELD."""
+	hits = []
+	homes = {}
+	for path in java_files():
+		rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+		if rel.endswith("/registry/ModAttachments.java"):
+			continue
+		mod = rel.split("/")[1]
+		for i, line in enumerate(open(path, encoding="utf-8").read().splitlines()):
+			m = ATTACHMENT.search(line)
+			if not m:
+				continue
+			if mod not in homes:
+				found = [p for p in java_files() if p.replace(os.sep, "/").endswith("/registry/ModAttachments.java")
+						and os.path.relpath(p, ROOT).replace(os.sep, "/").split("/")[1] == mod]
+				homes[mod] = open(found[0], encoding="utf-8").read() if found else ""
+			name = os.path.basename(path)[:-5] + "." + m.group(1)
+			if name not in re.split("[^A-Za-z0-9_.]+", homes[mod]):
+				hits.append((rel, i + 1, "late-attachment"))
+	return hits
+
+
 def counts(hits):
 	return Counter((rel, rule) for rel, _, rule in hits)
 
@@ -105,7 +132,7 @@ def read_baseline():
 
 
 def main():
-	hits = [h for p in java_files() for h in scan(p)]
+	hits = [h for p in java_files() for h in scan(p)] + late_attachments()
 	now = counts(hits)
 	if "--baseline" in sys.argv:
 		with open(BASELINE, "w", encoding="utf-8") as f:

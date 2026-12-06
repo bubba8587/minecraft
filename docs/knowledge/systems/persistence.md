@@ -39,6 +39,8 @@ public final class ModAttachments {
     public static void init() {}   // call from onInitialize to force class load
 }
 ```
+A type registered after a world starts loading is lost on load: the level (or entity, chunk) reads its saved attachments before the type exists, logs `Skipping invalid attachments: Found unknown attachment type <id>`, and drops the data. A type declared in a class that first loads on a server tick (a `*Sites` class used only from the tick) does exactly this. So every type declared outside `registry/ModAttachments.java` is named in that file's `ALL` list, which `onInitialize` loads; `tools/vanilla-lint.py` rule `late-attachment` refuses one that isn't.
+
 Builder methods (src: AttachmentRegistry.java): `persistent(Codec<A>)`, `copyOnDeath()`, `initializer(Supplier<A>)`, `syncWith(StreamCodec<? super RegistryFriendlyByteBuf, A>, AttachmentSyncPredicate)`, `syncWith(codec, predicate, int maxSyncSize)` (default about 1 MiB minus padding), `buildAndRegister(id)`. `AttachmentRegistry.builder()` is deprecated; use `create(id, consumer)`.
 
 Sync predicates: `AttachmentSyncPredicate.all()`, `targetOnly()` (target must be a player), `allButTarget()`, or custom `(AttachmentTarget target, ServerPlayer player) -> boolean`.
