@@ -4,7 +4,9 @@ package io.github.bubba8587.bubbas_totems_artifacts.test;
 import java.lang.reflect.Field;
 import java.util.Locale;
 
+import io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes;
 import io.github.bubba8587.bubbas_totems_artifacts.relic.RelicMaps;
+import io.github.bubba8587.bubbas_totems_artifacts.relic.RelicRunes;
 import io.github.bubba8587.bubbas_totems_artifacts.relic.RelicShred;
 import io.github.bubba8587.bubbas_totems_artifacts.relic.RelicVaultPiece;
 import io.github.bubba8587.bubbas_totems_artifacts.relic.Relics;
@@ -13,6 +15,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.inventory.Slot;
@@ -26,7 +29,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 /**
  * Relic maps and vaults by eye (client part {@code relics}): shreds in the inventory with a tooltip (relics-tooltip,
  * -32x), the finished map in hand (relics-map), a grand vault from the door, the back and the side (relics-vault-*),
- * the grand vault's pedestal with a weapon and the small one's with a totem statue (-pedestal, -pedestal-close), and with -PwithMobs a noble crypt's vault: the crypt's far wall, the stair behind
+ * the rune panel bare, solved (-panel-solved) and lit (-panel-lit), the grand vault's pedestal with a weapon and the small one's with a totem statue (-pedestal, -pedestal-close), and with -PwithMobs a noble crypt's vault: the crypt's far wall, the stair behind
  * it and the vault (relics-crypt-*).
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -129,6 +132,11 @@ public class RelicsClientGameTest implements FabricClientGameTest {
 		int back = piece.panelCells().getFirst().getZ();
 		tp(context, server, door.getX() + 0.5, door.getY() + 0.9, back - 3.6, 0, 5);
 		context.takeScreenshot(name + "-panel");
+		solve(context, server, piece, false);
+		context.takeScreenshot(name + "-panel-solved");
+		solve(context, server, piece, true);
+		context.waitTicks(20);
+		context.takeScreenshot(name + "-panel-lit");
 		if (kind == RelicVaultPiece.Kind.GRAND) {
 			tp(context, server, door.getX() + hw - 0.5, door.getY() + 0.8, ped.getZ() + 0.5, 135, 18);
 			context.takeScreenshot(name + "-back");
@@ -141,6 +149,18 @@ public class RelicsClientGameTest implements FabricClientGameTest {
 		} else {
 			pedestal(context, server, ped, name);
 		}
+	}
+
+	private static void solve(ClientGameTestContext context, TestServerContext server, RelicVaultPiece piece, boolean lit) {
+		server.runOnServer(s -> {
+			java.util.List<BlockPos> cells = piece.panelCells();
+			java.util.List<Integer> runes = RelicRunes.of(s.overworld().getSeed(), "wondrous_crab", cells.size());
+			for (int i = 0; i < cells.size(); i++) {
+				Runes.set(s.overworld(), cells.get(i), Direction.NORTH, runes.get(i));
+				Runes.light(s.overworld(), cells.get(i), Direction.NORTH, lit);
+			}
+		});
+		context.waitTicks(10);
 	}
 
 	private static void pedestal(ClientGameTestContext context, TestServerContext server, BlockPos ped, String name) {
