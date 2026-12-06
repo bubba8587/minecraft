@@ -9,10 +9,12 @@ public final class ChiselTuning {
 	public static final double LIT_LIGHTNESS = 22.0;
 	/** The face brightness the lightness steps are set for: vanilla's north and south face shade, where most carvings sit. */
 	public static final float REFERENCE_SHADE = 0.8F;
-	/** The carving layer: the block's own texture at this opacity over a black rune (the owner's shadow layer). */
+	/** The carving (the owner's Krita stack): the block's own texture, clipped to the rune, at this opacity over a black rune. */
 	public static final double TEXTURE_OPACITY = 0.95;
-	/** That layer multiplied over the block at this opacity. */
-	public static final double OVERLAY_OPACITY = 0.6;
+	/** Then an HSL lightness filter at this setting (-0.2: Krita's Lightness -20). */
+	public static final double LIGHTNESS_FILTER = -0.2;
+	/** Then the whole group multiplied over the block at this opacity. */
+	public static final double GROUP_OPACITY = 0.71;
 	/** Seconds a rune takes to light up or go out. */
 	public static final float LIGHT_SECONDS = 0.5F;
 	/** Runes are at full strength out to this many blocks, then fade to nothing by DRAW_RANGE (no pop). */

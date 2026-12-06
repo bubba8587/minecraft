@@ -21,7 +21,7 @@ Owner's design (2026-12-06): one stick and one iron make a Chisel that overlays 
 
 - Fabric's `LevelRenderEvents.COLLECT_SUBMITS`: every carving within 64 blocks whose face isn't covered by a full block is a flat quad 0.004 off its face, sized to the block's shape (a slab's side gets a half-height rune), upright as seen from in front (top and bottom faces: north is up).
 - **On the block's pixel grid (no mixels):** one font pixel is one pixel of a 16x block (1/16 block), so a letter is 7 pixels tall and its own width (1 to 5) wide, about 44 % of the face. Its corner snaps to the nearest 1/16 in world coordinates, so its pixels line up with the block texture's (and with a 32x pack's every other pixel).
-- **Colour: the owner's art method** (a layer of the block's own texture at 95 % over a black rune, multiplied over the block at 60 %). Each set pixel of the letter (read from vanilla's `ascii_sga.png`) is its own 1/16 quad over the texel under it; its multiplier per channel is `1 - 0.6 + 0.6 x 0.95 x texel` (`RuneShade.multiplier`), so a rune keeps the texture's own light and dark and its colour is a softened self-multiply. A multiply darkens pale blocks least: the runes on near-white blocks are faint.
+- **Colour: the owner's Krita layer stack**, reproduced exactly. A group in multiply mode at 71 % holding, in normal mode, bottom to top: a black rune; the block's own texture clipped to it (inherit alpha) at 95 %; an HSL Lightness -20 filter (HSL lightness times 0.8, hue and HSL saturation kept). Each set pixel of the letter (read from vanilla's `ascii_sga.png`) is its own 1/16 quad over the texel under it, and its multiplier is that group's colour for that texel (`RuneShade.multiplier`): `1 - 0.71 + 0.71 x lightness80%(0.95 x texel)`. The filter is what darkens near-white blocks (a multiply alone barely touches white) and keeps the shadow from going saturated (red runes are a deep brown-red, less colourful than the block).
 - **Texel and block colour:** the model quad for the face under each rune pixel (same random seed as the chunk renderer), mapped through its corners to the sprite's pixel; textures are read once per loaded texture through the resource manager, so resource packs count (first frame; average over opaque pixels in linear light, for the lit light), times the quad's biome tint (grass, leaves). The lit step is set for vanilla's north and south face shade (0.8, `REFERENCE_SHADE`).
 - **Carved:** vanilla's block-crack blend (`RenderTypes.crumbling` over the font's white letter pixels: `DST_COLOR, SRC_COLOR`, block x 2 x vertex colour, unlit), so the block keeps its own light under the rune.
 - **Lit:** the multiply eases to 1 and a second pass adds the block's hue at full value, scaled to a set L* above the block (`energySwirl` with no scroll: vanilla's charged-creeper aura pipeline, additive, full bright, marked EMISSIVE so shader packs can bloom it). Lit runes glow in the block's colour, at night too. Lighting up and going out take 0.5 s.
@@ -32,21 +32,22 @@ Computed from vanilla 26.3 textures' average colours on a side face (`RuneShadeT
 
 | Block | L* | Carved | Lit |
 |---|---|---|---|
-| stone bricks | 42 | -14 | +22 |
-| deepslate tiles | 19 | -10 | +22 |
-| sandstone | 67 | -9 | +22 |
-| red sandstone | 42 | -11 | +22 |
-| oak planks | 47 | -13 | +22 |
-| calcite | 73 | -6 | +22 |
-| white wool | 77 | -5 | +22 |
-| polished blackstone | 17 | -10 | +22 |
-| obsidian | 4 | -2 | +22 |
-| lapis block | 24 | -11 | +22 |
-| grass block (plains) | 35 | -13 | +22 |
+| stone bricks | 42 | -19 | +22 |
+| deepslate tiles | 19 | -13 | +22 |
+| sandstone | 67 | -15 | +22 |
+| red sandstone | 42 | -17 | +22 |
+| oak planks | 47 | -19 | +22 |
+| calcite | 73 | -16 | +22 |
+| white wool | 77 | -15 | +22 |
+| polished blackstone | 17 | -12 | +22 |
+| obsidian | 4 | -3 | +22 |
+| lapis block | 24 | -14 | +22 |
+| gold block | 70 | -12 | +22 |
+| grass block (plains) | 35 | -18 | +22 |
 
-Measured on screen (client part `runes`, south face at noon, `tools-local/rune_contrast.py` comparing the bare, carved and lit shots): carved -11 to -12 on stone bricks, bricks, oak, spruce and tuff, -9 to -10 on deepslate, blackstone, red sandstone and lapis, -7 on sandstone, -5 on calcite and wool; lit +23 to +24 on all 12.
+Measured on screen (client part `runes`, south face at noon, `tools-local/rune_contrast.py` comparing the bare, carved and lit shots): carved -15 to -16 on stone bricks, oak, bricks, spruce, tuff and red sandstone, about -13 on sandstone, calcite and white wool, -10 to -12 on deepslate, blackstone and lapis; lit +23 to +24 on all 12. Colourfulness (CIELAB C*) of carved red sandstone 37.6 against the block's 45.5, bricks 19.7 against 21.5.
 
-Numbers in `ChiselTuning` (RUNES, TEXTURE_OPACITY, OVERLAY_OPACITY, LIT_LIGHTNESS, REFERENCE_SHADE, LIGHT_SECONDS, FADE_START, DRAW_RANGE, FACE_OFFSET, RUNE_PIXEL). Shader-pack behaviour (Iris) is untested.
+Numbers in `ChiselTuning` (RUNES, TEXTURE_OPACITY, LIGHTNESS_FILTER, GROUP_OPACITY, LIT_LIGHTNESS, REFERENCE_SHADE, LIGHT_SECONDS, FADE_START, DRAW_RANGE, FACE_OFFSET, RUNE_PIXEL). Shader-pack behaviour (Iris) is untested.
 
 ## Not vanilla, and why
 
@@ -56,7 +57,7 @@ Numbers in `ChiselTuning` (RUNES, TEXTURE_OPACITY, OVERLAY_OPACITY, LIT_LIGHTNES
 ## Tests
 
 - Unit `chisel/RunesTest`: the click cycle (blank, 0 ... 25, blank; sneaking backward) and the distance fade (full to 48, gone at 64, never stronger going away).
-- Unit `chisel/RuneShadeTest`: on 16 vanilla blocks' average colours, carvings only darken and keep the block's hue, a black texel gives black at the overlay's opacity, and every lit rune is 22 L* brighter (where the block leaves room); prints the table above.
+- Unit `chisel/RuneShadeTest`: the Krita stack on 16 vanilla blocks' average colours: carvings only darken and keep the block's hue, black gives black at the group's opacity, white is darkened by the filter, the lightness filter keeps hue, and every lit rune is 22 L* brighter (where the block leaves room); prints the table above.
 - Core game test `chiselCyclesRunesAndBreakingClearsThem` (body in `ChiselGameTest`): clicks cycle one face through every rune and back to blank; two faces keep their own; replacing the block clears both.
 - Client part `runes` (`RunesClientGameTest`): a wall of 12 blocks (bright, dark, plain, coloured) with 24 runes on its face and runes on top, a slab and a grass block. Shots bare, carved and lit from one spot (measured by `tools-local/rune_contrast.py`), then near, mid, far, lit near, at night (half powered) and from above.
 - The solved panel lighting its runes, and going out when chiselled wrong again: in `RelicMapsGameTest.runePanelOpensVaults`.

@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-/** Unit tests: carvings only darken and keep the block's hue, lit runes brighten evenly; prints the table in the spec. */
+/** Unit tests: the owner's Krita stack (carvings darken white too, keep the hue), lit runes brighten evenly; prints the spec's table. */
 class RuneShadeTest {
 	/** Vanilla 26.3 block textures' average colours (sRGB, averaged in linear light; grass tinted plains green). */
 	private static final Object[][] BLOCKS = {
@@ -35,7 +35,7 @@ class RuneShadeTest {
 			float[] average = { (float) row[1], (float) row[2], (float) row[3] };
 			float[] c = RuneShade.shaded(average);
 			double l = RuneShade.lightness(c);
-			float[] m = { RuneShade.multiplier(average[0]), RuneShade.multiplier(average[1]), RuneShade.multiplier(average[2]) };
+			float[] m = RuneShade.multiplier(average);
 			float[] carved = { c[0] * m[0], c[1] * m[1], c[2] * m[2] };
 			float[] g = RuneShade.lit(average);
 			float[] lit = { Math.min(1, c[0] + g[0]), Math.min(1, c[1] + g[1]), Math.min(1, c[2] + g[2]) };
@@ -49,7 +49,11 @@ class RuneShadeTest {
 			}
 			assertTrue(c[0] >= c[2] == carved[0] >= carved[2] && c[1] >= c[2] == carved[1] >= carved[2], row[0] + ": channels keep their order (hue)");
 		}
-		assertEquals(1.0F - ChiselTuning.OVERLAY_OPACITY, RuneShade.multiplier(0.0F), 1e-6, "on a black texel: black at the overlay's opacity");
+		assertEquals(1.0F - ChiselTuning.GROUP_OPACITY, RuneShade.multiplier(new float[] { 0, 0, 0 })[0], 1e-6, "on black: black at the group's opacity");
+		float white = (float) (1 - ChiselTuning.GROUP_OPACITY + ChiselTuning.GROUP_OPACITY * ChiselTuning.TEXTURE_OPACITY * (1 + ChiselTuning.LIGHTNESS_FILTER));
+		assertEquals(white, RuneShade.multiplier(new float[] { 1, 1, 1 })[0], 1e-5, "on white: the filter darkens it too");
+		float[] orange = RuneShade.hslLightness(new float[] { 0.8F, 0.5F, 0.2F }, 0.8);
+		assertTrue(orange[0] > orange[1] && orange[1] > orange[2], "the lightness filter keeps the hue");
 		System.out.println(table);
 	}
 }

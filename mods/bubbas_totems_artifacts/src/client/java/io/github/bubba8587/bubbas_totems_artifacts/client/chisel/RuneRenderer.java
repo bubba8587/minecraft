@@ -43,8 +43,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 
 /**
- * Draws chiselled runes on their faces: each rune pixel is the block's own texel over black, multiplied over the block at
- * OVERLAY_OPACITY; lit runes add light in the block's colour (RuneShade; specs/totems-artifacts/chisel.md).
+ * Draws chiselled runes on their faces: each rune pixel is the block's own texel over black, darkened, multiplied over the block at
+ * GROUP_OPACITY (RuneShade.multiplier); lit runes add light in the block's colour (RuneShade; specs/totems-artifacts/chisel.md).
  */
 public final class RuneRenderer {
 	/** Vanilla's enchanting-table alphabet (the alt font): letters a to z are runes 0 to 25; its letters are white. */
@@ -212,8 +212,9 @@ public final class RuneRenderer {
 				float[] texel = tinted(texel(texture, sprite, quad, axis, mid), tint);
 				int[] carve = new int[3];
 				int[] glow = new int[3];
+				float[] multiplier = RuneShade.multiplier(texel);
 				for (int i = 0; i < 3; i++) {
-					float multiply = RuneShade.multiplier(texel[i]);
+					float multiply = multiplier[i];
 					multiply += (1.0F - multiply) * lit;
 					multiply = 1.0F + (multiply - 1.0F) * strength;
 					carve[i] = Math.clamp(Math.round(multiply * 127.5F), 0, 255);
