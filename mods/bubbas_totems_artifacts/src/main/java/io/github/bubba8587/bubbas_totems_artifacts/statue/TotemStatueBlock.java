@@ -95,6 +95,17 @@ public class TotemStatueBlock extends HorizontalDirectionalBlock {
 	}
 
 	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+		if (type(state) != TotemType.WARDING) {
+			return InteractionResult.PASS;
+		}
+		if (player instanceof ServerPlayer serverPlayer) {
+			io.github.bubba8587.bubbas_totems_artifacts.warding.WardLinks.show(serverPlayer, pos);
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	@Override
 	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
 		StatueEffects.removed(level, pos, type(state));
 	}

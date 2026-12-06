@@ -26,7 +26,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 /** Active ward areas. */
 public final class Wards {
 	/** One active ward. */
-	public record Ward(AABB area, boolean keepsSleepersAsleep, long expiresAt) {
+	public record Ward(WardShape area, boolean keepsSleepersAsleep, boolean stopsProjectiles, long expiresAt) {
 	}
 
 	private static final Map<ServerLevel, Map<Object, Ward>> WARDS = new WeakHashMap<>();
@@ -40,8 +40,14 @@ public final class Wards {
 
 	/** Sets or refreshes the ward of source. */
 	public static void put(ServerLevel level, Object source, AABB area, boolean keepsSleepersAsleep, int lifetimeTicks) {
+		put(level, source, WardShape.box(area), keepsSleepersAsleep, false, lifetimeTicks);
+	}
+
+	/** Sets or refreshes the ward of source over any shape (Reworked Mobs hooks get its bounding box). */
+	public static void put(ServerLevel level, Object source, WardShape shape, boolean keepsSleepersAsleep, boolean stopsProjectiles, int lifetimeTicks) {
 		WARDS.computeIfAbsent(level, l -> new HashMap<>())
-				.put(source, new Ward(area, keepsSleepersAsleep, level.getGameTime() + Math.max(1, lifetimeTicks)));
+				.put(source, new Ward(shape, keepsSleepersAsleep, stopsProjectiles, level.getGameTime() + Math.max(1, lifetimeTicks)));
+		AABB area = shape.bounds();
 		SleeperHook.get().keepEndermenOut(level, source, area, lifetimeTicks);
 		if (keepsSleepersAsleep) {
 			SleeperHook.get().keepAsleep(level, source, area, lifetimeTicks);
@@ -57,6 +63,34 @@ public final class Wards {
 		}
 		SleeperHook.get().release(level, source);
 		SleeperHook.get().releaseEndermen(level, source);
+	}
+
+	/** Ends every ward whose source key matches. */
+	public static void removeIf(ServerLevel level, java.util.function.Predicate<Object> key) {
+		Map<Object, Ward> wards = WARDS.get(level);
+		if (wards == null) {
+			return;
+		}
+		for (Object source : List.copyOf(wards.keySet())) {
+			if (key.test(source)) {
+				remove(level, source);
+			}
+		}
+	}
+
+	/** Active wards that stop monster projectiles (closed statue loops). */
+	public static List<Ward> projectileStoppers(ServerLevel level) {
+		Map<Object, Ward> wards = WARDS.get(level);
+		if (wards == null || wards.isEmpty()) {
+			return List.of();
+		}
+		List<Ward> out = new ArrayList<>();
+		for (Ward ward : wards.values()) {
+			if (ward.stopsProjectiles) {
+				out.add(ward);
+			}
+		}
+		return out;
 	}
 
 	private static @Nullable Map<Object, Ward> wardsIn(Level level) {
@@ -108,11 +142,11 @@ public final class Wards {
 		}
 		Vec3 pos = mob.position();
 		for (Ward ward : wards.values()) {
-			AABB a = ward.area;
+			AABB a = ward.area.bounds();
 			if (pos.x >= a.minX - 3.0 && pos.x < a.maxX + 3.0
 					&& pos.y >= a.minY - 3.0 && pos.y < a.maxY + 3.0
 					&& pos.z >= a.minZ - 3.0 && pos.z < a.maxZ + 3.0) {
-				WardBarrier.afterMove(mob, a, mob.level().getGameTime());
+				WardBarrier.afterMove(mob, ward.area, mob.level().getGameTime());
 			}
 		}
 	}
@@ -129,7 +163,8 @@ public final class Wards {
 		}
 		List<Ward> active = List.copyOf(wards.values());
 		for (Ward ward : active) {
-			for (PathfinderMob mob : level.getEntitiesOfClass(PathfinderMob.class, ward.area, m -> EntitySelector.ENTITY_STILL_ALIVE.test(m) && m instanceof Enemy && WardBarrier.keptOut(m) && WardFleeGoal.isGoalDriven(m))) {
+			for (PathfinderMob mob : level.getEntitiesOfClass(PathfinderMob.class, ward.area.bounds(), m -> EntitySelector.ENTITY_STILL_ALIVE.test(m) && m instanceof Enemy && WardBarrier.keptOut(m)
+					&& WardFleeGoal.isGoalDriven(m) && ward.area.contains(m.position()))) {
 				WardFleeGoal.of(mob).leave(ward.area, now + WardingTuning.WARD_SWEEP_TICKS * 2L);
 			}
 		}

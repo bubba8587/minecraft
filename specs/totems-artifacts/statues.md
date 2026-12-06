@@ -45,7 +45,7 @@ A statue gives a weaker form of its totem's area effect in an **11x11x11 box** r
 
 | Statue | Effect within 5 blocks |
 |---|---|
-| Warding | monsters keep out, and sleepers never wake (`Wards.put(..., keepsSleepersAsleep = true, ...)`), like a full-pyramid beacon ward (owner). Reworked Mobs crypts place these statues (`specs/graveyards.md`, "Warding statues in crypts"). |
+| Warding | monsters keep out, and sleepers never wake (`Wards.put(..., keepsSleepersAsleep = true, ...)`), like a full-pyramid beacon ward (owner). Statues 12-40 apart link into walls, and a closed loop wards its inside (see [Totem of Warding](warding.md#statue-links-owner-2026-12-06)). Reworked Mobs crypts place these statues (`specs/graveyards.md`, "Warding statues in crypts"). |
 | Gathering | dropped items and XP circle the statue in a ring a side hopper collects (see [Totem of Gathering](gathering.md#statue-ring)) |
 | Fortification | no blast damage to blocks |
 | Growth | plants grow twice as fast, plus planting |

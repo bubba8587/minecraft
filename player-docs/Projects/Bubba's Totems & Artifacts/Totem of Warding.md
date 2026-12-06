@@ -94,6 +94,14 @@ The **Totem of Warding** is a found item that keeps monsters away.
 - With [[Bubba's Reworked Mobs]], crypts often have one standing among their sleepers.
 - Mining the statue gives the totem back.
 
+### Linked statues
+
+- Two Warding statues **12 to 40 blocks apart** (and no more than 12 blocks apart in height) link up: monsters can't cross the line between them.
+- Links that **close a loop** (a triangle, a square, any ring) ward everything inside it: no monsters spawn or walk in, sleeping undead stay asleep, and arrows and fireballs shot by monsters outside burn up at the edge.
+- The warded space reaches 24 blocks below the lowest statue and 24 above the highest, so four statues at the corners of a 40-block square cover a whole monster camp, its underground rooms included.
+- **Right-click a statue** to see its links for a few seconds: soul flames run to every linked statue, and spokes show where another statue would link (white markers at 12 and 40 blocks, cyan dots in between).
+- Breaking a statue breaks its links at once.
+
 ## Compatibility
 
 - Without [[Bubba's Reworked Mobs]], the totem works the same except that there are no sleeping undead for it to calm or keep asleep.

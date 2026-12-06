@@ -36,3 +36,44 @@ Owner's goal: mob-free zones without spamming torches. Owner decisions: `docs/re
 - **4 layers: sleepers inside stay asleep** (`Sleepers.keepAsleep` for the ward's area).
 - **Lifetime:** `Wards.put(level, key, AABB, keepsSleepersAsleep, lifetimeTicks)` lapses unless refreshed. Each 80-tick beacon pulse refreshes it for 100 ticks (`WARD_DEFAULT_LIFETIME_TICKS`), so a ward ends about 5 s after its beacon stops. One map lookup when no ward exists.
 - **Trapped inside a ward** (owner reported a skeleton in an enclosed ward "stuck running/jittering"): a monster inside plans its walk out (`WardFleeGoal`, up to 6 `getPosTowards` tries). When none gives a walk that ends outside (an enclosed room), it counts as trapped for 10 s (`TRAPPED_RECHECK_TICKS` 200), but only if it could plan from where it stands: a walking or climbing mob plans only from the ground, a liquid or a ride, so one in mid-air, on a wall or with its body in a block (a giant spider clipping its trunk) tries again next time instead: it stops trying to leave, the outward push skips it, and it behaves normally (fights), then looks for a way out again. *Builder's choice the owner may change: trapped monsters fight as normal rather than cower.*
+
+## Statue links (owner, 2026-12-06)
+
+Owner's goal: Warding statues are stronger set at the right spacing; about 4 statues can surround a medium monster camp someone has taken over and ward all of it. Numbers in `WardingTuning` ("Warding statue links"); code `warding/WardLinks`, `warding/ColumnShape`.
+
+- **Links:** two Warding statues link when they stand **12 to 40 blocks apart**, measured flat (`LINK_MIN_DISTANCE`, `LINK_MAX_DISTANCE`), and no more than **12 apart in height** (`LINK_MAX_RISE`). No line of sight needed. A square's diagonal (40 x 1.41 = 57) doesn't link, so four statues make a square, not a cross.
+- **A link is a wall:** the columns a link passes over (stepped one axis at a time, so no diagonal gaps) are a ward: monsters can't walk or be pushed across, no natural monster spawns on it, the same barrier as any ward.
+- **A closed loop wards its inside:** every column the links surround (not reachable from outside without crossing one) is warded too: no spawns, no walking in, sleepers stay asleep, and **monster projectiles from outside stop at the edge** (arrows, fireballs, shulker bullets, anything a kept-out mob owns; a puff of soul flames). Concave loops work (an L-shaped base keeps its notch outside).
+- **Height:** a linked group's walls and inside reach 24 below its lowest statue and 24 above its highest (`LINK_DEPTH_BELOW`, `LINK_HEIGHT_ABOVE`), so a camp's dungeon (down to 22) and towers (up to 22) are inside.
+- **Groups:** every statue linked to another, directly or through others, up to 16 (`LINK_MAX_GROUP`), is one group with one ward keyed by its statues (`WardLinks.Group`). Each statue's own 11-block box ward stays as before. Statues in unloaded chunks don't count.
+- **Breaking a statue** ends its group's ward at once; the rest re-link at their next pulse (within 1 s).
+
+| Medium camp, 4 statues at the corners of a 40 square | Covered | Camp needs |
+|---|---|---|
+| Across | 41 x 41 columns | dungeon reach 19 each way from the fire (39 across), surface 27 across |
+| Down / up from the statues | 24 / 24 | dungeon floors to 22 down, towers and box 22 up |
+| Compare: a 1-layer beacon ward | 41 x 41, beacon range 20 | |
+| Compare: a 4-layer beacon ward | 101 x 101 | |
+
+(`WardLinksTest.fourStatuesWardAMediumCampWholeDungeonIncluded`.)
+
+### Showing links (right-click a Warding statue)
+
+- Right-click (any hand, not sneaking) shows the statue's links and a spacing guide to that player for 6 s, redrawn every 10 ticks (`LINK_SHOW_TICKS`, `LINK_SHOW_EVERY`), with an amethyst resonance; visible from far off (particles sent with the long-distance flag).
+- **Links:** a line of soul flames to every linked statue, 1 block apart, 1 block up.
+- **Spacing guide:** 8 spokes (every 45 degrees), skipping any within about 20 degrees of a link. Each spoke's **ends** sit at 12 and 40 blocks (a column of 5 particles), and the stretch **between** them is marked every 2 blocks: a statue set down there links.
+- **Styles** (`WardLinks.Style`, `LINK_STYLE`; owner to pick; client part `wardlinks` shoots each): FLAME (default) end rod columns, cyan dust between; GLOW glow columns, electric sparks between; OMEN the ominous trial spawner's blue flames, fireflies between. In daylight FLAME reads best; GLOW's sparks and OMEN's fireflies barely show.
+
+### How it's built
+
+- Warding statues are a point of interest (`WardLinks.STATUE_POI`, the Warding states of the statue block), so linked statues are found with `PoiManager.getInRange` and no block scan. A statue placed before this existed indexes itself on its next pulse.
+- A group's shape (`ColumnShape`) is a grid of block columns: the links drawn as walls, then a flood fill from the grid's border; whatever the fill can't reach is inside. Built once per group (a 64-group cache) and looked up in O(1).
+- Wards take any `WardShape` (`Wards.put(..., WardShape, keepsSleepersAsleep, stopsProjectiles, ...)`): a box (beacons, statue boxes) or columns. The barrier, the walk-out and the trapped check work through the shape's `contains`, `exitNormal` and `depth`. Reworked Mobs' keep-asleep and endermen hooks get the shape's bounding box (for a loop, a little more than the loop: limitation).
+- Projectiles: each tick, for each loop ward, projectiles near it whose owner is kept out and whose next move crosses in are removed (`WardLinks.stopProjectiles`, `entering`).
+
+### Not vanilla, and why
+
+- The column shape and its flood fill: vanilla has no area type but boxes; nothing in the libraries does polygon areas for our version.
+- Stopping projectiles at a ward's edge: vanilla has no projectile barrier.
+
+Tests: `WardLinksTest` (unit: link spacing, the camp, open chains, concave loops, the wall push, shots crossing in); core `linkedStatuesWardTheirLoop` (three statues 13 apart ward their triangle's inside, and not past it; breaking one ends it); client part `wardlinks`.

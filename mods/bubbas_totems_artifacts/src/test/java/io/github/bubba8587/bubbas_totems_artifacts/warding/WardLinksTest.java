@@ -1,0 +1,103 @@
+// dte:C6
+package io.github.bubba8587.bubbas_totems_artifacts.warding;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+/** Unit tests: which Warding statues link, and what their walls and loops cover. */
+class WardLinksTest {
+	/** Reworked Mobs' medium camp: surface box and dungeon reach from the fire (specs/monster-camps/layout.md, dungeons.md). */
+	private static final int MEDIUM_CAMP_SURFACE = 13;
+	private static final int MEDIUM_CAMP_DUNGEON_REACH = 19;
+	private static final int MEDIUM_CAMP_DUNGEON_DEPTH = 22;
+	private static final int MEDIUM_CAMP_HEIGHT = 22;
+
+	@BeforeAll
+	static void bootstrap() {
+		SharedConstants.tryDetectVersion();
+		Bootstrap.bootStrap();
+	}
+
+	private static List<BlockPos> sorted(BlockPos... statues) {
+		List<BlockPos> list = new java.util.ArrayList<>(List.of(statues));
+		list.sort(java.util.Comparator.<BlockPos>comparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ).thenComparingInt(BlockPos::getY));
+		return List.copyOf(list);
+	}
+
+	@Test
+	void statuesLinkOnlyAtTheRightSpacing() {
+		BlockPos a = new BlockPos(0, 64, 0);
+		assertFalse(WardLinks.links(a, new BlockPos(11, 64, 0)), "too close");
+		assertTrue(WardLinks.links(a, new BlockPos(12, 64, 0)), "nearest link");
+		assertTrue(WardLinks.links(a, new BlockPos(40, 64, 0)), "farthest link");
+		assertFalse(WardLinks.links(a, new BlockPos(41, 64, 0)), "too far");
+		assertTrue(WardLinks.links(a, new BlockPos(20, 76, 0)), "12 higher links");
+		assertFalse(WardLinks.links(a, new BlockPos(20, 77, 0)), "13 higher doesn't");
+		assertFalse(WardLinks.links(a, new BlockPos(40, 64, 40)), "a square's diagonal (57) doesn't link");
+	}
+
+	@Test
+	void fourStatuesWardAMediumCampWholeDungeonIncluded() {
+		int r = MEDIUM_CAMP_DUNGEON_REACH + 1;
+		List<BlockPos> square = sorted(new BlockPos(-r, 70, -r), new BlockPos(r, 70, -r), new BlockPos(r, 70, r), new BlockPos(-r, 70, r));
+		assertTrue(WardLinks.closed(square), "the square closes");
+		ColumnShape shape = WardLinks.shape(square);
+		for (int x = -MEDIUM_CAMP_DUNGEON_REACH; x <= MEDIUM_CAMP_DUNGEON_REACH; x++) {
+			for (int z = -MEDIUM_CAMP_DUNGEON_REACH; z <= MEDIUM_CAMP_DUNGEON_REACH; z++) {
+				assertTrue(shape.contains(x + 0.5, 70 - MEDIUM_CAMP_DUNGEON_DEPTH, z + 0.5), "deepest room at " + x + "," + z);
+				assertTrue(shape.contains(x + 0.5, 70 + MEDIUM_CAMP_HEIGHT, z + 0.5), "top of the camp at " + x + "," + z);
+			}
+		}
+		assertEquals(41 * 41, shape.columns(), "a 40-side square covers 41 x 41 columns");
+		assertFalse(shape.contains(r + 1.5, 70, 0.5), "outside the east wall");
+		assertTrue(MEDIUM_CAMP_SURFACE < MEDIUM_CAMP_DUNGEON_REACH, "the dungeon is the wider part");
+	}
+
+	@Test
+	void anOpenChainIsOnlyWalls() {
+		List<BlockPos> chain = sorted(new BlockPos(0, 64, 0), new BlockPos(30, 64, 0), new BlockPos(30, 64, 30));
+		assertFalse(WardLinks.closed(chain), "an L of two links has no inside");
+		ColumnShape shape = WardLinks.shape(chain);
+		assertTrue(shape.contains(15.5, 64, 0.5), "on the first wall");
+		assertFalse(shape.contains(15.5, 64, 15.5), "inside the L's corner isn't warded");
+	}
+
+	@Test
+	void aConcaveLoopKeepsItsNotchOutside() {
+		// An L-shaped base: six statues, 20 apart.
+		List<BlockPos> ell = sorted(new BlockPos(0, 64, 0), new BlockPos(40, 64, 0), new BlockPos(40, 64, 20), new BlockPos(20, 64, 20),
+				new BlockPos(20, 64, 40), new BlockPos(0, 64, 40));
+		assertTrue(WardLinks.closed(ell));
+		ColumnShape shape = WardLinks.shape(ell);
+		assertTrue(shape.contains(10.5, 64, 30.5), "in the L's leg");
+		assertTrue(shape.contains(30.5, 64, 10.5), "in the L's foot");
+	}
+
+	@Test
+	void aMonsterOnAWallIsPushedBackTheWayItCame() {
+		ColumnShape wall = ColumnShape.of(new int[][] { { 0, 0, 0, 30 } }, false, 60, 90);
+		Vec3 out = wall.exitNormal(new Vec3(0.2, 64, 10.5), false);
+		assertEquals(-1.0, out.x, 1e-9, "came in from the west side");
+		assertEquals(0.2, wall.depth(new Vec3(0.2, 64, 10.5), out), 1e-9);
+		Vec3 facing = wall.exitNormal(new Vec3(-0.4, 64, 10.5), false);
+		assertEquals(-1.0, facing.x, 1e-9, "outside, the face it would cross");
+	}
+
+	@Test
+	void aShotIsStoppedOnlyCrossingIn() {
+		ColumnShape box = ColumnShape.of(new int[][] { { 0, 0, 20, 0 }, { 20, 0, 20, 20 }, { 20, 20, 0, 20 }, { 0, 20, 0, 0 } }, true, 60, 90);
+		assertTrue(WardLinks.entering(box, new Vec3(-2, 64, 10), new Vec3(3, 0, 0)), "an arrow flying in");
+		assertFalse(WardLinks.entering(box, new Vec3(-8, 64, 10), new Vec3(3, 0, 0)), "still far off");
+		assertFalse(WardLinks.entering(box, new Vec3(10, 64, 10), new Vec3(3, 0, 0)), "shot from inside");
+	}
+}

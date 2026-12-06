@@ -40,6 +40,7 @@ public class BubbasTotemsArtifacts implements ModInitializer {
 		ModItems.initialize();
 		ModCreativeTabs.initialize();
 		Wards.initialize();
+		io.github.bubba8587.bubbas_totems_artifacts.warding.WardLinks.initialize();
 		// Totem setup (Gathering and Fortification need none).
 		Keeping.initialize();
 		Growth.initialize();

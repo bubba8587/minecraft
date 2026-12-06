@@ -15,7 +15,6 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -27,7 +26,7 @@ public final class WardFleeGoal extends Goal {
 	private final PathfinderMob mob;
 	private @Nullable Entity scarer;
 	private long scaredUntil;
-	private @Nullable AABB ward;
+	private @Nullable WardShape ward;
 	private long leaveUntil;
 	private long trappedUntil;
 	private @Nullable Path path;
@@ -81,7 +80,7 @@ public final class WardFleeGoal extends Goal {
 	}
 
 	/** Walk out of area until until (game time). */
-	public void leave(AABB area, long until) {
+	public void leave(WardShape area, long until) {
 		this.ward = area;
 		this.leaveUntil = until;
 	}
@@ -184,12 +183,9 @@ public final class WardFleeGoal extends Goal {
 		mob.getNavigation().setSpeedModifier(close ? WardingTuning.FLEE_SPRINT_SPEED : WardingTuning.FLEE_WALK_SPEED);
 	}
 
-	/** A point a few blocks outside the box through its nearest side (walking mobs leave sideways, never up or down). */
-	static Vec3 exitPoint(AABB box, Vec3 from) {
-		double margin = 3.0;
-		Vec3 out = WardBarrier.exitNormal(box, from, false);
-		double x = out.x < 0 ? box.minX - margin : out.x > 0 ? box.maxX + margin : from.x;
-		double z = out.z < 0 ? box.minZ - margin : out.z > 0 ? box.maxZ + margin : from.z;
-		return new Vec3(x, from.y, z);
+	/** A point a few blocks outside the shape through its nearest side (walking mobs leave sideways, never up or down). */
+	static Vec3 exitPoint(WardShape shape, Vec3 from) {
+		Vec3 out = shape.exitNormal(from, false);
+		return from.add(out.scale(shape.depth(from, out) + 3.0));
 	}
 }

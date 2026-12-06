@@ -24,6 +24,11 @@ public class BubbasTotemsArtifactsCoreGameTest {
 		new TotemStatueGameTest().sneakPlacesStatueAndBreakingGivesTotemBack(helper);
 	}
 
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	public void linkedStatuesWardTheirLoop(GameTestHelper helper) {
+		new TotemStatueGameTest().linkedStatuesWardTheirLoop(helper);
+	}
+
 	@GameTest(environment = "bubbas_totems_artifacts-test:talisman", structure = TestSupport.LANE, maxTicks = 40)
 	public void sensesUndeadMobs(GameTestHelper helper) {
 		new GraveTalismanGameTest().sensesUndeadMobs(helper);

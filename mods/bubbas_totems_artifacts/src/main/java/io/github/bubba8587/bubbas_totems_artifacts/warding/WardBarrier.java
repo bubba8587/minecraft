@@ -13,7 +13,6 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** The edge of a ward for everything path-blocking can't stop. */
@@ -38,7 +37,7 @@ final class WardBarrier {
 	}
 
 	/** After a kept-out mob's own tick (it has moved). */
-	static void afterMove(Mob mob, AABB area, long now) {
+	static void afterMove(Mob mob, WardShape area, long now) {
 		if (!mob.isAlive() || mob.isPassenger()) {
 			return;
 		}
@@ -49,9 +48,9 @@ final class WardBarrier {
 		}
 	}
 
-	private static void pushBack(Mob mob, AABB area, long now) {
+	private static void pushBack(Mob mob, WardShape area, long now) {
 		boolean inside = area.contains(mob.position());
-		Vec3 normal = exitNormal(area, mob.position(), mob.isNoGravity());
+		Vec3 normal = area.exitNormal(mob.position(), mob.isNoGravity());
 		Vec3 motion = mob.getDeltaMovement();
 		double inward = motion.dot(normal);
 		if (!inside) {
@@ -66,7 +65,7 @@ final class WardBarrier {
 		if (inside) {
 			Seen last = LAST_OUTSIDE.get(mob);
 			if (last != null && last.time >= now - 1) {
-				Vec3 at = mob.position().add(normal.scale(depth(area, mob.position(), normal) + 0.01));
+				Vec3 at = mob.position().add(normal.scale(area.depth(mob.position(), normal) + 0.01));
 				mob.setPos(at.x, at.y, at.z);
 				LAST_OUTSIDE.put(mob, new Seen(at, now));
 			} else if (!(mob instanceof PathfinderMob walker && WardFleeGoal.isTrapped(walker))) {
@@ -77,13 +76,13 @@ final class WardBarrier {
 		mob.needsSync = true;
 	}
 
-	private static void pushSteered(Mob vehicle, ServerPlayer rider, AABB area) {
+	private static void pushSteered(Mob vehicle, ServerPlayer rider, WardShape area) {
 		Vec3 pos = vehicle.position();
 		if (!area.contains(pos)) {
 			return;
 		}
-		Vec3 normal = exitNormal(area, pos, true);
-		double depth = depth(area, pos, normal);
+		Vec3 normal = area.exitNormal(pos, true);
+		double depth = area.depth(pos, normal);
 		Vec3 to = pos.add(normal.scale(Math.min(depth + EDGE_MARGIN, 1.0)));
 		vehicle.setPos(to.x, to.y, to.z);
 		Vec3 motion = vehicle.getDeltaMovement();
@@ -92,42 +91,5 @@ final class WardBarrier {
 			vehicle.setDeltaMovement(motion.subtract(normal.scale(inward)));
 		}
 		rider.connection.send(ClientboundMoveVehiclePacket.fromEntity(vehicle));
-	}
-
-	/** The unit vector out of the box through its nearest face. */
-	static Vec3 exitNormal(AABB box, Vec3 from, boolean vertical) {
-		double[] d = {from.x - box.minX, box.maxX - from.x, from.z - box.minZ, box.maxZ - from.z,
-				vertical ? from.y - box.minY : Double.MAX_VALUE, vertical ? box.maxY - from.y : Double.MAX_VALUE};
-		int best = 0;
-		for (int i = 1; i < d.length; i++) {
-			if (d[i] < d[best]) {
-				best = i;
-			}
-		}
-		return switch (best) {
-			case 0 -> new Vec3(-1, 0, 0);
-			case 1 -> new Vec3(1, 0, 0);
-			case 2 -> new Vec3(0, 0, -1);
-			case 3 -> new Vec3(0, 0, 1);
-			case 4 -> new Vec3(0, -1, 0);
-			default -> new Vec3(0, 1, 0);
-		};
-	}
-
-	/** How far inside the box from is, measured along the exit normal. */
-	private static double depth(AABB box, Vec3 from, Vec3 normal) {
-		if (normal.x < 0) {
-			return from.x - box.minX;
-		}
-		if (normal.x > 0) {
-			return box.maxX - from.x;
-		}
-		if (normal.z < 0) {
-			return from.z - box.minZ;
-		}
-		if (normal.z > 0) {
-			return box.maxZ - from.z;
-		}
-		return normal.y < 0 ? from.y - box.minY : box.maxY - from.y;
 	}
 }
