@@ -20,17 +20,19 @@ Owner's design (2026-12-06): one stick and one iron make a Chisel that overlays 
 ## How a rune is drawn (`client/chisel/RuneRenderer`)
 
 - Fabric's `LevelRenderEvents.COLLECT_SUBMITS`: every carving within 64 blocks whose face isn't covered by a full block is a flat quad 0.004 off its face, sized to the block's shape (a slab's side gets a half-height rune), upright as seen from in front (top and bottom faces: north is up).
-- Each letter keeps vanilla's pixel size: 7 font pixels tall fill 80 % of the face; a narrow letter stays narrow.
-- Two layers, the rune's opacity split between them by nearness: **ink** (`entityTranslucent`, black, lit by the world) and **glow** (`eyes`: white, unshaded, full bright).
+- **On the block's pixel grid (no mixels):** one font pixel is one pixel of a 16x block (1/16 block), so a letter is 7 pixels tall and its own width (1 to 5) wide, about 44 % of the face. Its corner snaps to the nearest 1/16 in world coordinates, so its pixels line up with the block texture's (and with a 32x pack's every other pixel).
+- Two layers, always both drawn:
+  - **ink** (`entityTranslucent`, black, lit by the world): darkens the block like a carving, never greys it.
+  - **glow** (`energySwirl` with no scroll: vanilla's charged-creeper aura pipeline, additive blend, unshaded, full bright, marked EMISSIVE so shader packs can bloom it): adds light, brightness in the vertex colour. Additive means a lit rune is the block brighter, not a white sticker over it; on near-white blocks it barely shows, as ink does on black ones.
 
-| Distance | Nearness | Look |
-|---|---|---|
-| 0-8 blocks | 1 | white glow, 95 % opaque |
-| 8-24 blocks | 1 to 0 (smoothstep) | glow fading into ink |
-| 24-64 blocks | 0 | black ink, 45 % opaque |
-| over 64 | | not drawn |
+| Distance | Nearness | Ink | Glow added |
+|---|---|---|---|
+| 0-8 blocks | 1 | 30 % | 0.5 |
+| 8-24 blocks | 1 to 0 (smoothstep) | 30 to 45 % | 0.5 to 0 |
+| 24-64 blocks | 0 | 45 % | none |
+| over 64 | | not drawn | |
 
-Numbers in `ChiselTuning` (RUNES, GLOW_RANGE, FADE_RANGE, DRAW_RANGE, NEAR_ALPHA, FAR_ALPHA, GLOW_STRENGTH, FACE_OFFSET, RUNE_SIZE).
+Numbers in `ChiselTuning` (RUNES, GLOW_RANGE, FADE_RANGE, DRAW_RANGE, INK_NEAR, INK_FAR, GLOW, FACE_OFFSET, RUNE_PIXEL). Shader-pack behaviour (Iris) is untested.
 
 ## Not vanilla, and why
 

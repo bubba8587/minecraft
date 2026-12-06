@@ -21,16 +21,19 @@ class RunesTest {
 	}
 
 	@Test
-	void runesGlowCloseAndFadeFar() {
-		assertEquals(1.0F, ChiselTuning.nearness(0), 1e-6);
-		assertEquals(1.0F, ChiselTuning.nearness(ChiselTuning.GLOW_RANGE), 1e-6);
-		assertEquals(0.0F, ChiselTuning.nearness(ChiselTuning.FADE_RANGE), 1e-6);
-		assertEquals(ChiselTuning.FAR_ALPHA, ChiselTuning.alpha(ChiselTuning.DRAW_RANGE), 1e-6, "far runes stay faintly visible");
-		float last = 2.0F;
+	void runesGlowCloseAndAreInkFar() {
+		assertEquals(ChiselTuning.GLOW, ChiselTuning.glow(0), 1e-6);
+		assertEquals(ChiselTuning.GLOW, ChiselTuning.glow(ChiselTuning.GLOW_RANGE), 1e-6);
+		assertEquals(0.0F, ChiselTuning.glow(ChiselTuning.FADE_RANGE), 1e-6, "no glow far off");
+		assertEquals(ChiselTuning.INK_FAR, ChiselTuning.ink(ChiselTuning.DRAW_RANGE), 1e-6, "far runes stay faint ink");
+		assertEquals(ChiselTuning.INK_NEAR, ChiselTuning.ink(0), 1e-6);
+		float glow = 2.0F;
+		float ink = -1.0F;
 		for (double d = 0; d <= ChiselTuning.FADE_RANGE; d += 0.5) {
-			float a = ChiselTuning.alpha(d);
-			assertTrue(a <= last, "never brightens going away, at " + d);
-			last = a;
+			assertTrue(ChiselTuning.glow(d) <= glow, "the glow never brightens going away, at " + d);
+			assertTrue(ChiselTuning.ink(d) >= ink, "the ink never fades going away, at " + d);
+			glow = ChiselTuning.glow(d);
+			ink = ChiselTuning.ink(d);
 		}
 	}
 }

@@ -28,7 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 
-/** Draws chiselled runes as decals on their faces: glowing close up, fading to a faint carving far off (specs/totems-artifacts/chisel.md). */
+/** Draws chiselled runes on their faces: black ink, and added glow close up (specs/totems-artifacts/chisel.md). */
 public final class RuneRenderer {
 	/** Vanilla's enchanting-table alphabet (the alt font): letters a to z are runes 0 to 25. */
 	public static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/font/ascii_sga.png");
@@ -37,11 +37,11 @@ public final class RuneRenderer {
 	private static final int TALL = 7;
 	private static final float TEXTURE_SIZE = 128.0F;
 	private static final RenderType TYPE = RenderTypes.entityTranslucent(TEXTURE);
-	/** The glow: the same quads white, unshaded and full bright; near runes are drawn with it, far ones as black ink (TYPE), between them a mix. */
-	private static final RenderType GLOW = RenderTypes.eyes(TEXTURE);
+	/** The glow: vanilla's charged-creeper aura (additive, emissive, unshaded), not scrolling; brightness is the vertex colour. */
+	private static final RenderType GLOW = RenderTypes.energySwirl(TEXTURE, 0.0F, 0.0F);
 
 	/** One decal to draw, camera-relative. */
-	private record Decal(float cx, float cy, float cz, Direction face, float half, int rune, int alpha, int light, int glow) {
+	private record Decal(float cx, float cy, float cz, Direction face, float halfWide, float halfTall, int rune, int ink, int light, int glow) {
 	}
 
 	private RuneRenderer() {
@@ -61,15 +61,15 @@ public final class RuneRenderer {
 			PoseStack poseStack = context.poseStack();
 			context.submitNodeCollector().submitCustomGeometry(poseStack, TYPE, (pose, buffer) -> {
 				for (Decal d : decals) {
-					if (d.alpha() > 0) {
-						quad(buffer, pose, d, 0, d.alpha());
+					if (d.ink() > 0) {
+						quad(buffer, pose, d, 0, d.ink(), d.light());
 					}
 				}
 			});
 			context.submitNodeCollector().submitCustomGeometry(poseStack, GLOW, (pose, buffer) -> {
 				for (Decal d : decals) {
 					if (d.glow() > 0) {
-						quad(buffer, pose, d, 255, d.glow());
+						quad(buffer, pose, d, d.glow(), 255, LightCoordsUtil.FULL_BRIGHT);
 					}
 				}
 			});
@@ -109,36 +109,42 @@ public final class RuneRenderer {
 		}
 		VoxelShape shape = state.getShape(level, pos);
 		AABB box = shape.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : shape.bounds();
-		Vector3f right = right(face);
-		Vector3f up = up(face);
 		Direction.Axis axis = face.getAxis();
+		Direction.Axis across = axisOf(right(face));
+		float wide = WIDTH[c.rune()] * ChiselTuning.RUNE_PIXEL;
+		float tall = TALL * ChiselTuning.RUNE_PIXEL;
 		double plane = face.getAxisDirection() == Direction.AxisDirection.POSITIVE
 				? box.max(axis) + ChiselTuning.FACE_OFFSET : box.min(axis) - ChiselTuning.FACE_OFFSET;
-		Vec3 mid = box.getCenter();
-		double x = pos.getX() + (axis == Direction.Axis.X ? plane : mid.x);
-		double y = pos.getY() + (axis == Direction.Axis.Y ? plane : mid.y);
-		double z = pos.getZ() + (axis == Direction.Axis.Z ? plane : mid.z);
-		double distSq = cam.distanceToSqr(x, y, z);
+		double[] at = new double[3];
+		for (Direction.Axis a : Direction.Axis.values()) {
+			double origin = a.choose(pos.getX(), pos.getY(), pos.getZ());
+			if (a == axis) {
+				at[a.ordinal()] = origin + plane;
+				continue;
+			}
+			double size = a == across ? wide : tall;
+			double low = origin + (box.min(a) + box.max(a)) / 2.0 - size / 2.0;
+			at[a.ordinal()] = snap(low) + size / 2.0;
+		}
+		double distSq = cam.distanceToSqr(at[0], at[1], at[2]);
 		if (distSq > maxSq) {
 			return null;
 		}
-		double w = extent(box, right);
-		double h = extent(box, up);
-		float half = (float) (Math.min(w, h) * ChiselTuning.RUNE_SIZE / 2.0);
 		double dist = Math.sqrt(distSq);
-		float near = ChiselTuning.nearness(dist);
-		float opacity = ChiselTuning.alpha(dist) * 255.0F;
-		float glowShare = near * ChiselTuning.GLOW_STRENGTH;
-		int alpha = Math.round(opacity * (1.0F - glowShare));
-		int world = LightCoordsUtil.getLightCoords(level, pos.relative(face));
-		int glow = Math.round(15.0F * near);
-		int light = LightCoordsUtil.pack(Math.max(LightCoordsUtil.block(world), glow), Math.max(LightCoordsUtil.sky(world), glow));
-		int shine = Math.round(opacity * glowShare);
-		return new Decal((float) (x - cam.x), (float) (y - cam.y), (float) (z - cam.z), face, half, c.rune(), alpha, light, shine);
+		int ink = Math.round(ChiselTuning.ink(dist) * 255.0F);
+		int glow = Math.round(ChiselTuning.glow(dist) * 255.0F);
+		int light = LightCoordsUtil.getLightCoords(level, pos.relative(face));
+		return new Decal((float) (at[0] - cam.x), (float) (at[1] - cam.y), (float) (at[2] - cam.z), face, wide / 2.0F, tall / 2.0F, c.rune(), ink,
+				light, glow);
 	}
 
-	private static double extent(AABB box, Vector3f along) {
-		return Math.abs(along.x) * box.getXsize() + Math.abs(along.y) * box.getYsize() + Math.abs(along.z) * box.getZsize();
+	/** To the nearest pixel of the block grid, so the rune's pixels sit on the block's. */
+	private static double snap(double coordinate) {
+		return Math.round(coordinate / ChiselTuning.RUNE_PIXEL) * (double) ChiselTuning.RUNE_PIXEL;
+	}
+
+	private static Direction.Axis axisOf(Vector3f unit) {
+		return unit.x != 0 ? Direction.Axis.X : unit.y != 0 ? Direction.Axis.Y : Direction.Axis.Z;
 	}
 
 	/** Right, as seen looking at the face from outside. */
@@ -157,29 +163,29 @@ public final class RuneRenderer {
 		return face.getAxis() == Direction.Axis.Y ? new Vector3f(0, 0, -1) : new Vector3f(0, 1, 0);
 	}
 
-	private static void quad(VertexConsumer buffer, PoseStack.Pose pose, Decal d, int shade, int alpha) {
+	private static void quad(VertexConsumer buffer, PoseStack.Pose pose, Decal d, int shade, int alpha, int light) {
 		int wide = WIDTH[d.rune()];
-		float pixel = d.half() * 2.0F / TALL;
-		Vector3f r = right(d.face()).mul(pixel * wide / 2.0F);
-		Vector3f u = up(d.face()).mul(d.half());
+		Vector3f r = right(d.face()).mul(d.halfWide());
+		Vector3f u = up(d.face()).mul(d.halfTall());
 		int cell = d.rune() + 1;
 		float u0 = (cell % 16) * 8 / TEXTURE_SIZE;
 		float u1 = ((cell % 16) * 8 + wide) / TEXTURE_SIZE;
 		float v0 = (4 + cell / 16) * 8 / TEXTURE_SIZE;
 		float v1 = ((4 + cell / 16) * 8 + TALL) / TEXTURE_SIZE;
 		var n = d.face().getUnitVec3f();
-		vertex(buffer, pose, d.cx() - r.x - u.x, d.cy() - r.y - u.y, d.cz() - r.z - u.z, u0, v1, d, n, shade, alpha);
-		vertex(buffer, pose, d.cx() + r.x - u.x, d.cy() + r.y - u.y, d.cz() + r.z - u.z, u1, v1, d, n, shade, alpha);
-		vertex(buffer, pose, d.cx() + r.x + u.x, d.cy() + r.y + u.y, d.cz() + r.z + u.z, u1, v0, d, n, shade, alpha);
-		vertex(buffer, pose, d.cx() - r.x + u.x, d.cy() - r.y + u.y, d.cz() - r.z + u.z, u0, v0, d, n, shade, alpha);
+		vertex(buffer, pose, d.cx() - r.x - u.x, d.cy() - r.y - u.y, d.cz() - r.z - u.z, u0, v1, n, shade, alpha, light);
+		vertex(buffer, pose, d.cx() + r.x - u.x, d.cy() + r.y - u.y, d.cz() + r.z - u.z, u1, v1, n, shade, alpha, light);
+		vertex(buffer, pose, d.cx() + r.x + u.x, d.cy() + r.y + u.y, d.cz() + r.z + u.z, u1, v0, n, shade, alpha, light);
+		vertex(buffer, pose, d.cx() - r.x + u.x, d.cy() - r.y + u.y, d.cz() - r.z + u.z, u0, v0, n, shade, alpha, light);
 	}
 
-	private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v, Decal d, org.joml.Vector3fc n, int shade, int alpha) {
+	private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v, org.joml.Vector3fc n, int shade,
+			int alpha, int light) {
 		buffer.addVertex(pose, x, y, z)
 				.setColor(shade, shade, shade, alpha)
 				.setUv(u, v)
 				.setOverlay(OverlayTexture.NO_OVERLAY)
-				.setLight(d.light())
+				.setLight(light)
 				.setNormal(pose, n.x(), n.y(), n.z());
 	}
 }

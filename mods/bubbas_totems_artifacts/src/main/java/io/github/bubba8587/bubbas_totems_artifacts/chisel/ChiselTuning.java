@@ -5,21 +5,21 @@ package io.github.bubba8587.bubbas_totems_artifacts.chisel;
 public final class ChiselTuning {
 	/** Runes in the cycle (vanilla's enchanting-table letters a to z); one more click past the last clears the face. */
 	public static final int RUNES = 26;
-	/** Within this many blocks a rune glows at full brightness and full strength. */
+	/** Within this many blocks a rune glows at full strength. */
 	public static final double GLOW_RANGE = 8.0;
-	/** By this many blocks a rune has faded to FAR_ALPHA and takes the world's light. */
+	/** By this many blocks the glow is gone and the ink at INK_FAR. */
 	public static final double FADE_RANGE = 24.0;
 	/** Runes farther than this aren't drawn. */
 	public static final double DRAW_RANGE = 64.0;
-	/** Opacity close up (white glow) and far off (black ink), 0 to 1. */
-	public static final float NEAR_ALPHA = 0.95F;
-	public static final float FAR_ALPHA = 0.45F;
-	/** Share of a fully near rune drawn glowing (unshaded, full bright) rather than as a lit carving (0 to 1). */
-	public static final float GLOW_STRENGTH = 1.0F;
+	/** The black ink's opacity far off and close up (0 to 1); between, it goes with nearness. */
+	public static final float INK_FAR = 0.45F;
+	public static final float INK_NEAR = 0.3F;
+	/** Light the glow adds close up (0 to 1, added to the block's colour); none far off. */
+	public static final float GLOW = 0.5F;
 	/** How far the decal sits off the face, in blocks (no z-fighting). */
 	public static final float FACE_OFFSET = 0.004F;
-	/** The rune's size as a share of the face. */
-	public static final float RUNE_SIZE = 0.8F;
+	/** One rune pixel: one pixel of a 16x block, so runes sit on the block's own pixel grid. */
+	public static final float RUNE_PIXEL = 1.0F / 16.0F;
 
 	private ChiselTuning() {
 	}
@@ -36,8 +36,13 @@ public final class ChiselTuning {
 		return (float) (1.0 - t * t * (3.0 - 2.0 * t));
 	}
 
-	/** Opacity at a distance. */
-	public static float alpha(double distance) {
-		return FAR_ALPHA + (NEAR_ALPHA - FAR_ALPHA) * nearness(distance);
+	/** The ink's opacity at a distance. */
+	public static float ink(double distance) {
+		return INK_FAR + (INK_NEAR - INK_FAR) * nearness(distance);
+	}
+
+	/** The glow's added light at a distance. */
+	public static float glow(double distance) {
+		return GLOW * nearness(distance);
 	}
 }

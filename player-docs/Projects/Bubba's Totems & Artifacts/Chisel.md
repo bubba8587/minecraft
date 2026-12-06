@@ -28,9 +28,10 @@ The **Chisel** carves a rune onto any face of any block. The runes are the same 
 
 ## Look
 
-- Up close (within about 8 blocks) a rune glows white.
+- Up close (within about 8 blocks) a rune glows, lighting up the block it's carved in. Shader packs can make it bloom.
+- Each rune sits on the block's own pixel grid, so it looks drawn into the texture.
 - Farther away it fades into a faint black carving, and past 64 blocks it isn't shown.
-- Runes barely show on black blocks.
+- Runes barely show on black blocks far off, and their glow barely shows on white ones.
 
 ## Relic vaults
 
