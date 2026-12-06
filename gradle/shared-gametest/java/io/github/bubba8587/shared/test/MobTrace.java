@@ -50,6 +50,11 @@ public final class MobTrace {
 		return this;
 	}
 
+	/** Marks something that just happened on the timeline, at the current tick. */
+	public void note(String what) {
+		rows.add(List.of(Long.toString(helper.getTick()), "**" + what + "**", "", "", "", "", ""));
+	}
+
 	private void sample() {
 		Vec3 at = helper.relativeVec(mob.position());
 		LivingEntity target = mob.getTarget();

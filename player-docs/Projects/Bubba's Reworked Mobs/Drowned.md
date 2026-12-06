@@ -5,7 +5,7 @@
 > [!infobox] Drowned (reworked)
 > | | |
 > |---|---|
-> | **Behavior** | Lurks by the shore, hunts swimmers, grabs and drowns |
+> | **Behavior** | Lurks by the shore, hunts swimmers and boats, grabs and drowns |
 > | **Health** | Three times normal, heavy armor |
 > | **Tridents** | Not thrown; found in buried treasure |
 
@@ -43,6 +43,16 @@ A **drowned** in [[Bubba's Reworked Mobs]] lurks in shallow water along shores, 
 - Animals and villagers swimming within about 16 blocks are hunted the same way.
 - Hit by someone who is in the water with it, it goes for them.
 - Several drowned hunting the same swimmer each take a leg.
+
+### Boats
+
+- A player in a boat or raft on the water is hunted like a swimmer: within about 32 blocks of a drowned that can see them, day or night.
+- It swims up under the boat and pounds on the hull, with the sound of a zombie beating on a door. The boat rocks with each blow.
+- The fourth blow breaks the boat, a little under four seconds after the first. The boat drops as an item and everyone in it falls into the water.
+- A moment later it grabs the player, as it does any swimmer. It never hits the rider while they are in the boat.
+- A rowed boat is much faster than a drowned, so a boat that keeps moving gets away. A boat sitting still, for fishing say, does not.
+- Animals and villagers in boats, empty boats, and boats on land are left alone.
+- With the `mobGriefing` game rule off, drowned ignore boats.
 
 ### The grab
 

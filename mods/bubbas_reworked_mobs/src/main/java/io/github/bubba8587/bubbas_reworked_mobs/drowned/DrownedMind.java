@@ -21,6 +21,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -37,10 +38,12 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -57,7 +60,7 @@ public final class DrownedMind {
 		LURK,
 		/** Winding up, then lunging at a victim at the edge. */
 		SURGE,
-		/** Swimming after a victim that is in the water with it, to grab them. */
+		/** Swimming after a victim that is in the water with it, or in a boat on it, to grab them. */
 		HUNT,
 		/** Holding a victim, moving backwards toward the deepest water. */
 		DRAG,
@@ -88,6 +91,10 @@ public final class DrownedMind {
 	private final Every huntScan;
 	/** Hunting: ticks its victim has been out of the water. */
 	private int dryTicks;
+	/** Hunting a boat: the game time of its next blow on the hull. */
+	private long boatHitAt;
+	/** Hunting: no grab before this game time (the beat after a boat breaks). */
+	private long grabAt;
 	private final Travel<BlockPos> travel = new Travel<>(DrownedTuning.PATH_TRIES, DrownedTuning.SPOT_FORGET_TICKS, DrownedTuning.PATH_PAUSE_TICKS);
 	private final Attempts<UUID> victims = new Attempts<>(DrownedTuning.LUNGE_TRIES, DrownedTuning.VICTIM_FORGET_TICKS);
 	private LurkSpots.@Nullable Spot spot;
@@ -296,7 +303,7 @@ public final class DrownedMind {
 				&& Warded.why(drowned, 0) == null) {
 			LivingEntity swimmer = swimmer(drowned, level, time);
 			if (swimmer != null) {
-				startHunt(drowned, swimmer, "someone is in the water");
+				startHunt(drowned, swimmer, boatOf(level, swimmer) != null ? "someone is in a boat" : "someone is in the water");
 			}
 		}
 		switch (phases.state()) {
@@ -723,7 +730,21 @@ public final class DrownedMind {
 	}
 
 	private boolean huntable(Drowned drowned, ServerLevel level, LivingEntity entity, long time) {
-		return afloat(entity) && grabbable(level, drowned, entity) && !victims.skipped(entity.getUUID(), time);
+		return (afloat(entity) && grabbable(level, drowned, entity) || boated(level, drowned, entity)) && !victims.skipped(entity.getUUID(), time);
+	}
+
+	/** The boat a player rides on the water, while mobs may break things; else null. */
+	public static @Nullable AbstractBoat boatOf(ServerLevel level, LivingEntity entity) {
+		if (!(entity instanceof Player) || !(entity.getVehicle() instanceof AbstractBoat boat) || !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
+			return null;
+		}
+		boolean onWater = boat.isInWater() || level.getFluidState(BlockPos.containing(boat.getX(), boat.getY() - 0.1, boat.getZ())).is(FluidTags.WATER);
+		return onWater ? boat : null;
+	}
+
+	/** A player it could hold, riding a boat on the water: hunted through the boat. */
+	private static boolean boated(ServerLevel level, Drowned drowned, LivingEntity entity) {
+		return !entity.isInvisible() && boatOf(level, entity) != null && canHold(level, drowned, entity);
 	}
 
 	private boolean startHunt(Drowned drowned, LivingEntity target, String why) {
@@ -739,6 +760,8 @@ public final class DrownedMind {
 		drowned.getNavigation().stop();
 		victim = target;
 		dryTicks = 0;
+		boatHitAt = 0L;
+		grabAt = 0L;
 		phases.go(State.HUNT, why);
 		drowned.playSound(SoundEvents.DROWNED_AMBIENT_WATER, 1.0F, 1.2F);
 		return true;
@@ -746,7 +769,12 @@ public final class DrownedMind {
 
 	private void tickHunt(Drowned drowned, ServerLevel level) {
 		LivingEntity target = victim;
-		if (target == null || !target.isAlive() || target.level() != level || !grabbable(level, drowned, target)) {
+		if (target == null || !target.isAlive() || target.level() != level) {
+			toIdle(drowned, "lost its victim");
+			return;
+		}
+		AbstractBoat boat = boatOf(level, target);
+		if (boat != null ? !boated(level, drowned, target) : !grabbable(level, drowned, target)) {
 			toIdle(drowned, "lost its victim");
 			return;
 		}
@@ -754,7 +782,7 @@ public final class DrownedMind {
 			toIdle(drowned, "its victim got away");
 			return;
 		}
-		dryTicks = afloat(target) ? 0 : dryTicks + 1;
+		dryTicks = boat != null || afloat(target) ? 0 : dryTicks + 1;
 		if (dryTicks > DrownedTuning.HUNT_DRY_TICKS) {
 			toIdle(drowned, "its victim left the water");
 			return;
@@ -767,7 +795,12 @@ public final class DrownedMind {
 			turn(drowned, (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F);
 			return;
 		}
-		if (drowned.getBoundingBox().inflate(DrownedTuning.HUNT_GRAB_REACH).intersects(target.getBoundingBox())) {
+		long time = level.getGameTime();
+		if (boat != null) {
+			tickBoat(drowned, level, target, boat, time);
+			return;
+		}
+		if (time >= grabAt && drowned.getBoundingBox().inflate(DrownedTuning.HUNT_GRAB_REACH).intersects(target.getBoundingBox())) {
 			grab(drowned, level, target);
 			return;
 		}
@@ -775,13 +808,38 @@ public final class DrownedMind {
 			drowned.setTarget(target);
 		}
 		if (drowned.isInWater()) {
-			swimAfter(drowned, target);
+			swimAfter(drowned, target, target.position().add(0.0, target.getBbHeight() * 0.5, 0.0));
 		}
 	}
 
-	/** In water: straight at a victim it can see, else along vanilla's path, at the hunt's speed. */
-	private void swimAfter(Drowned drowned, LivingEntity target) {
-		Vec3 aim = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
+	/** Its victim rides a boat: it swims up under the hull and pounds it until it breaks. */
+	private void tickBoat(Drowned drowned, ServerLevel level, LivingEntity rider, AbstractBoat boat, long time) {
+		if (drowned.getTarget() != null) {
+			drowned.setTarget(null);
+		}
+		drowned.getNavigation().stop();
+		drowned.getLookControl().setLookAt(boat, 30.0F, 30.0F);
+		if (!drowned.getBoundingBox().inflate(DrownedTuning.HUNT_GRAB_REACH).intersects(boat.getBoundingBox())) {
+			boatHitAt = Math.max(boatHitAt, time + DrownedTuning.BOAT_REACH_BEAT);
+		} else if (time >= boatHitAt) {
+			boatHitAt = time + DrownedTuning.BOAT_HIT_INTERVAL;
+			drowned.swingForAttack(InteractionHand.MAIN_HAND);
+			level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, drowned.getSoundSource(), 1.0F,
+					0.8F + drowned.getRandom().nextFloat() * 0.2F);
+			boat.hurtServer(level, drowned.damageSources().mobAttack(drowned), DrownedTuning.BOAT_HIT_DAMAGE);
+			if (boat.isRemoved()) {
+				level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, drowned.getSoundSource(), 1.0F, 1.0F);
+				grabAt = time + DrownedTuning.BOAT_BREAK_BEAT;
+				return;
+			}
+		}
+		if (drowned.isInWater()) {
+			swimAfter(drowned, rider, boat.position());
+		}
+	}
+
+	/** In water: straight at {@code aim} while it can see its victim, else along vanilla's path, at the hunt's speed. */
+	private void swimAfter(Drowned drowned, LivingEntity target, Vec3 aim) {
 		if (!drowned.getSensing().hasLineOfSight(target)) {
 			Path path = drowned.getNavigation().getPath();
 			if (path == null || path.isDone()) {

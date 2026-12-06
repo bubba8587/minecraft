@@ -144,6 +144,29 @@ public final class DrownedTuning {
 	/** It grabs when the victim's box is within this of its own (vanilla's melee reach is 0.83, so the grab comes first). */
 	public static final double HUNT_GRAB_REACH = 1.0;
 
+	// --- boats --------------------------------------------------------------------------------------
+	/** A blow on a boat's hull (vanilla zombie attack damage: 3). A boat takes 10 x damage, breaks above 40, and mends 1 a tick. */
+	public static final float BOAT_HIT_DAMAGE = 3.0F;
+	/** Ticks between blows on a hull (vanilla zombie attack: 20). */
+	public static final int BOAT_HIT_INTERVAL = 25;
+	/** Reaching the hull: this long before its first blow. */
+	public static final int BOAT_REACH_BEAT = 10;
+	/** The boat breaks: this long before it grabs the rider. */
+	public static final int BOAT_BREAK_BEAT = 10;
+
+	/** Blows that break a boat, by vanilla's boat damage rules (VehicleEntity.hurtServer, AbstractBoat.tick). */
+	public static int boatBlows(float damage, int interval) {
+		float hull = 0.0F;
+		for (int blow = 1; blow <= 100; blow++) {
+			hull += damage * 10.0F;
+			if (hull > 40.0F) {
+				return blow;
+			}
+			hull = Math.max(0.0F, hull - interval);
+		}
+		return Integer.MAX_VALUE;
+	}
+
 	// --- the surge --------------------------------------------------------------------------------
 	/** A victim this close (horizontally) ... */
 	public static final double SURGE_RANGE = 4.5;

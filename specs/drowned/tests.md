@@ -30,6 +30,7 @@ Part of the [drowned spec](README.md).
   - `releaseLiftReachesTheHeldPlayer` (`drowned_release`): a recoil release lifts a held survival player by 0.3 and sets vanilla's knockback flag (`syncVelocity`), so the player's own game gets it.
   - `buriedTreasureCanHoldATrident`: buried treasure holds a trident entry at `TREASURE_TRIDENT_CHANCE` (structure, no rolling).
   - `huntsASwimmerAndGrabsThem` (`drowned_hunt`): a player under water in the pit is hunted from the pit floor and grabbed within 15s, never hit, and the chase target is dropped once it holds them.
+  - `breaksABoatAndGrabsItsRider` (`drowned_boat`): a player in a boat over the pit: the hull takes blows until the boat breaks, the grab comes at least 0.5s after the break, and the rider is never hit. Unit: `BoatBlowsTest` (the fourth blow breaks a vanilla boat; never the first). Trace `DrownedReports.boatHunt`.
   - Player-action cells (ways out):
     - `givesUpAnUnreachableSpotAndPicksAnother`: the pool walled off from the pit, a player standing still on the bank; it gives the first spot up within the travel limit for can't-get-there (a few paths, not one a tick), picks another, never lurks.
     - `lungeAtAFencedPlayerEndsInTime`: a turned back at the edge starts a lunge; the player steps back behind a fence during the wind-up; the lunge ends within its limit, it backs off, the player is never grabbed.

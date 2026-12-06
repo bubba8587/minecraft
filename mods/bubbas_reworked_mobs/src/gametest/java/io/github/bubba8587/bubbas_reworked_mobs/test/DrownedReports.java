@@ -47,6 +47,43 @@ public class DrownedReports {
 		});
 	}
 
+	/** A player sits in a boat over the pit: the hunt, the blows on the hull, the break and the grab. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_boat_trace", structure = DrownedGameTest.FIELD, maxTicks = 320)
+	public void boatHunt(GameTestHelper helper) {
+		Drowned drowned = DrownedGameTest.drowned(helper, 16.5, 1.0, 5.5);
+		ServerPlayer player = DrownedGameTest.swimmer(helper, 14.5, 8.5, 8.5);
+		var boat = helper.spawn(net.minecraft.world.entity.EntityTypes.OAK_BOAT, new net.minecraft.world.phys.Vec3(14.5, 8.5, 8.5));
+		player.startRiding(boat, true, false);
+		boolean[] done = {false};
+		MobTrace trace = MobTrace.start(helper, "drowned-boat-hunt",
+				"Drowned on the pit floor (16.5 1 5.5); a survival player sits in an oak boat on the water over the pit (14.5 8.5 8.5) and doesn't move.",
+				drowned, player, 10);
+		float[] hull = {0.0F};
+		boolean[] broke = {false};
+		helper.onEachTick(() -> {
+			if (done[0]) {
+				return;
+			}
+			player.doTick();
+			if (boat.getDamage() > hull[0]) {
+				trace.note("blow on the hull: boat damage " + boat.getDamage() + " (breaks above 40)");
+			}
+			hull[0] = boat.getDamage();
+			if (!broke[0] && boat.isRemoved()) {
+				broke[0] = true;
+				trace.note("the boat breaks");
+			}
+		});
+		helper.runAtTickTime(300, () -> {
+			trace.write();
+			done[0] = true;
+			DrownedGameTest.mind(drowned).release(drowned, false);
+			drowned.discard();
+			TestPlayers.remove(helper, player);
+			helper.succeed();
+		});
+	}
+
 	/** A player stands still on the bank while every lurk spot is behind a wall: what the drowned in the pit does. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_unreach_trace", structure = DrownedGameTest.FIELD, maxTicks = 420)
 	public void unreachableSpot(GameTestHelper helper) {

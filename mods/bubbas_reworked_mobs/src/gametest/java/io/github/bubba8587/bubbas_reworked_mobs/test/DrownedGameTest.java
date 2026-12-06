@@ -117,6 +117,37 @@ public class DrownedGameTest {
 		});
 	}
 
+	/** A player in a boat over the pit: the drowned pounds the hull until it breaks, then grabs them, never hitting them. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_boat", structure = FIELD, maxTicks = 420)
+	public void breaksABoatAndGrabsItsRider(GameTestHelper helper) {
+		Drowned drowned = drowned(helper, 16.5, 1.0, 5.5);
+		ServerPlayer player = swimmer(helper, 14.5, 8.5, 8.5);
+		var boat = helper.spawn(EntityTypes.OAK_BOAT, new Vec3(14.5, 8.5, 8.5));
+		helper.assertTrue(player.startRiding(boat, true, false), "the player should sit in the boat");
+		long[] brokeAt = {-1};
+		float[] worst = {0.0F};
+		helper.onEachTick(() -> {
+			player.doTick();
+			worst[0] = Math.max(worst[0], boat.getDamage());
+			if (brokeAt[0] < 0 && boat.isRemoved()) {
+				brokeAt[0] = helper.getTick();
+				helper.assertTrue(worst[0] > 30.0F, "the boat should break from blows on its hull, worst " + worst[0]);
+			}
+			if (player.getVehicle() == drowned) {
+				helper.assertTrue(brokeAt[0] >= 0, "it should break the boat before it grabs the rider, " + mind(drowned).phases());
+				helper.assertTrue(helper.getTick() - brokeAt[0] >= DrownedTuning.BOAT_BREAK_BEAT, "a beat between the break and the grab");
+				helper.assertTrue(player.getLastHurtByMob() != drowned, "it should grab, not hit");
+				mind(drowned).release(drowned, false);
+				drowned.discard();
+				TestPlayers.remove(helper, player);
+				helper.succeed();
+			} else if (helper.getTick() == 400) {
+				helper.fail("the drowned should have broken the boat and grabbed its rider within 20 s, boat broke at " + brokeAt[0] + ", worst hull "
+						+ worst[0] + ", " + mind(drowned).phases());
+			}
+		});
+	}
+
 	// --- grabbing and the grip (the grab is a core smoke test, run from ReworkedMobsCoreGameTest) ---------
 
 	/** A player at the edge with their back to the water is grabbed, held (can't sneak off) and dragged backwards to deep water. */

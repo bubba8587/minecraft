@@ -13,7 +13,7 @@ Part of the [drowned spec](README.md).
 | TRAVEL | swims to its spot lying down, on vanilla's path navigation | 30s → IDLE, the spot skipped 1 min | 0.5s: stops, looks at the player | a player still near; the spot within 20 blocks of them and still water; the path (`Travel`, below) |
 | LURK | upright at its spot; sinks while stared at; moves on unseen | none (standing guard) | - | its spot still water; not pushed more than 2.5 blocks off it (then TRAVEL back); a player near; every 4 ticks, who stares and whose back is turned |
 | SURGE | the wind-up, then the lunge | 2s → RETREAT | 0.4s wind-up: comes up at its spot and turns to the victim; a stare sends it back under (LURK) | the victim still grabbable and within 7 blocks; itself within 4.5 of its spot |
-| HUNT | swims after a victim that is in the water with it and grabs them | 30s → IDLE; no new hunt for 3-5s | 0.5s: rears upright, turns to the victim, gurgles | the victim alive, grabbable, within 40 blocks, and not out of the water for more than 2s |
+| HUNT | swims after a victim that is in the water with it and grabs them; a player in a boat on the water: breaks the boat first | 30s → IDLE; no new hunt for 3-5s | 0.5s: rears upright, turns to the victim, gurgles | the victim alive, grabbable (or still in a boat on the water), within 40 blocks, and not out of the water for more than 2s |
 | DRAG | holds the victim, backs toward the deepest water | 60s → RETREAT (lets go) | - | the victim alive, riding it and still holdable (a player who goes creative or spectator is let go) |
 | JOIN | swims over to a victim another drowned drags | 10s → RETREAT | 0.25s: turns to the victim | the leader still drags that victim; within 24 blocks |
 | HELP | holds the victim's other leg | 60s → RETREAT | - | as JOIN; pulled 3 blocks off its grip point, it swims back (JOIN) |
@@ -62,6 +62,14 @@ Every state except IDLE also ends (to IDLE) when the drowned is riding something
   - **The grab:** within 1.0 block (box to box; vanilla's melee reach is 0.83, so it grabs before the chase goal can hit), then DRAG as from a lunge: the deepest water nearby, the grip, others joining. Drowned hunting the same victim take the other legs.
   - **Giving up:** the victim out of the water for 2s (then it rests and looks for a lurk spot near them, the usual way), 40 blocks away, no longer grabbable (creative, in a boat, held by another), or the 30s limit (that counts against the victim, as a timed-out lunge does). No new hunt for 3-5s after one ends.
   - **Hit by someone in the water with it** (idle, traveling, lurking, or winding up): it hunts them instead of backing off. Hit from dry land it still backs off.
+- **Boats** (owner, 2026-12-05: "they fully ignore you on a boat"):
+  - **Who:** a player it could hold, riding a boat or raft that is on the water, found by the same once-a-second look as swimmers (32 blocks, in its sight, day and night). Not passive mobs in boats, not empty boats, not a boat on land, and not at all with the `mobGriefing` rule off.
+  - **The chase:** as for a swimmer (the tell, 0.16 blocks a tick), aimed at the hull. A rowed boat does about 0.4, so a boat that keeps moving gets away; the hunt's 30s limit and "two failed hunts, then 30s alone" apply.
+  - **The blows:** within reach of the hull (1.0 block, box to box) it waits 0.5s, then hits the hull every 1.25s: vanilla's "zombie pounding a wooden door" sound, its arm swing, and vanilla's own boat damage (`VehicleEntity.hurtServer`: the boat rocks, the rider's screen shows nothing). Each blow is 3 damage, a zombie's hit. A vanilla boat takes 10 x damage, breaks above 40 and mends 1 a tick, so the **fourth blow breaks it, 3.75s after the first** (`BoatBlowsTest`). Two drowned break it faster.
+  - **The break:** vanilla's boat break (it drops its item, chest boats their contents), the "door breaks" sound, and the riders fall in. 0.5s later it may grab the player, as any swimmer.
+  - **It never hits the rider:** while its victim is in a boat it has no vanilla attack target.
+  - **Getting away:** row off, kill it or hit it (hits don't stop a hunt), or get the boat onto land.
+  - Trace: `python3 tools/report.py mobs boatHunt`.
 - **Grabbable (D4, B18):** players and passive mobs (animals, villagers) that can drown, by vanilla's combat rules (above). Nothing invisible, riding, or ridden.
 - **DRAG:**
   - The victim rides the drowned ([grip-and-poses.md](grip-and-poses.md#why-the-victim-rides-the-drowned)), held by the ankles in front of it ([grip-and-poses.md](grip-and-poses.md#held-by-the-ankles)).
@@ -99,7 +107,7 @@ What each state does when the player does something (`specs/mob-behavior.md` "Be
 | TRAVEL | spectators don't count → IDLE if nobody else | boat → IDLE; pushed: the path tries again | spot filled in → IDLE; path walled off → gives up the spot | keeps its spot while its player is within 20 | no change | - | - | WARDED (gurgles, swims off from the holder); the spot skipped |
 | LURK | creative stares still sink it; never lunges at them | boat → IDLE; pushed 2.5 blocks off → swims back | spot filled in → IDLE, avoids it | one watcher keeps everyone safe; lunges at the nearest back turned | no change | sinks under, crouched; rises when looked away from | → SURGE (within 4.5 blocks, in sight, nobody staring) | WARDED; the spot skipped |
 | SURGE | not grabbable → backs off at once | boat → IDLE | as "hides behind a wall" | someone staring during the wind-up sends it back under (LURK) | burns in daylight on land (vanilla) | during the wind-up: back under (LURK) | - | WARDED: the lunge is called off |
-| HUNT | not grabbable → IDLE at once | victim in a boat: not grabbable → IDLE; itself in a boat → IDLE | as "hides behind a wall" | keeps its victim; another swimmer is hunted after | no change: hunts day and night | no effect | no effect | WARDED: the hunt is called off |
+| HUNT | not grabbable → IDLE at once | victim climbs into a boat on the water: it goes for the boat (4 blows, then the grab); a boat on land: not grabbable → IDLE; itself in a boat → IDLE | as "hides behind a wall" | keeps its victim; another swimmer is hunted after | no change: hunts day and night | no effect | no effect | WARDED: the hunt is called off |
 | DRAG | lets go at once, backs off | Riptide frees the victim outright | it backs over it (bumps up) | their hits count too (B18); other drowned join | no change | - | - | lets go at once (its helpers too), WARDED |
 | JOIN / HELP | lets go, backs off | boat → IDLE | - | - | no change | - | - | lets go, WARDED |
 | RETREAT | - | boat → IDLE | - | - | - | - | - | WARDED |
@@ -109,7 +117,7 @@ One more column, for swimmers:
 
 | State | Swims or dives within 32 blocks, in its sight |
 |---|---|
-| IDLE, TRAVEL, LURK | within a second: the tell, then HUNT |
+| IDLE, TRAVEL, LURK | within a second: the tell, then HUNT (the same for a player in a boat on the water) |
 | SURGE | winding up or lunging: carries on with its victim at the edge |
 | HUNT | closes at 0.16 blocks a tick (a player swims 0.11, sprint-swims 0.28) and grabs within a block → DRAG |
 | DRAG, JOIN, HELP | busy with its victim; drowned hunting the held one join in |
@@ -157,6 +165,7 @@ Owner: "you have them fully parked in one position forever".
 | Hunts swimmers from (vanilla 35) | players 32 blocks, passive mobs 16, in sight, afloat or under water |
 | Hunt speed in water (vanilla drowned about 0.05 sideways; a player swims 0.11, sprint-swims 0.28) | 0.16 a tick, reached over 1s |
 | Hunt grab reach / gives up | 1.0 / 40 blocks away, or the victim 2s out of the water |
+| Blows on a boat (vanilla zombie hit: 3 damage every 1s; a boat breaks above 4 damage's worth, mending 0.1 a tick) | 3 damage every 1.25s, the first 0.5s after reaching it; the 4th breaks it (3.75s); 0.5s more before the grab |
 | Surge reach | 4.5 blocks; victim between 1 below and 2.5 above the surface |
 | Back turned | drowned more than 100 degrees from the victim's facing |
 | Lunge speed / grab reach / leaves the water up to | 0.3 a tick / 0.8 / ~3.5 blocks |
@@ -202,6 +211,7 @@ Time to drown with nobody fighting: see [Death times](grip-and-poses.md#death-ti
 20. **Sneaking players are noticed at 80% of the range, invisible ones only within about 2 blocks** (vanilla's visibility rule); sneaking doesn't hide a turned back at the edge.
 21. **Every hold ends by 60s**, past every death time, so a victim it can't drown (Water Breathing and Resistance, say) is eventually let go.
 22. **After letting go, missing, or being hit it backs off for 3s** under the water before it lurks again, instead of turning straight around.
+23. **Boats: players only, the boat is broken (not tipped or dragged under), and the rider is never hit.** Passive mobs in boats are left alone so a parked villager boat isn't wrecked. It respects `mobGriefing`. A lurking drowned still doesn't lunge at someone in a boat; this is the hunt only.
 
 ## Not vanilla, and why
 

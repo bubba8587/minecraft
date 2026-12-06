@@ -92,6 +92,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: grab by the ankle, drag to deep water, grip meter, extra holders ([§](drowned/grip-and-poses.md#the-grip))
 - built: no thrown tridents; tridents in buried treasure ([§](drowned/README.md#setup))
 - built: drowned and bogged minds with a way out: give up unreachable spots, a lunge wind-up and time cap, a back-off after letting go or being hit, holds end when the player goes creative ([§](drowned/mind.md#player-actions))
+- built: drowned hunt players in boats: pound the hull until it breaks, then grab the rider ([§](drowned/mind.md#the-mind))
 - designed: a "drowned shore" test world station (idea) ([§](drowned/tests.md#test-world-station-idea-designed-not-built))
 
 **Endermen** ([spec](endermen/README.md))
