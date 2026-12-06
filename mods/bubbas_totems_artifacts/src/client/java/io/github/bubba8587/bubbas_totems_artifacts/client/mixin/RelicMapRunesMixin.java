@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
 import net.minecraft.world.item.ItemStack;
 
-/** A held relic map: its rune code on a paper tab in its corner. */
+/** A held relic map: its rune code inked in its corner. */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 abstract class RelicMapRunesMixin {
 	@Inject(method = "renderMap", at = @At("TAIL"))
