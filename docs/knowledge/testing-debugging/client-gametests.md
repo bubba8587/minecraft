@@ -52,6 +52,10 @@ The fabric-docs warning about `-Dfabric.client.gametest.disableNetworkSynchroniz
 
 Consistent-settings defaults: FLAT world, seed `1`, no structures, `ADVANCE_TIME=false`, `ADVANCE_WEATHER=false`, `SPAWN_MOBS=false`, `RESPAWN_RADIUS=0`.
 
+- **Turning monster spawning back on takes two steps.** `gamerule spawn_mobs true` alone leaves natural monster spawning off: the server's monster flag (`ServerChunkCache.spawnEnemies`, set by `MinecraftServer.updateMobSpawningFlags` from `spawn_mobs && spawn_monsters`) only refreshes when `spawn_monsters` or the difficulty changes, and the world was created with `spawn_mobs` false. Follow it with `gamerule spawn_monsters false` then `true`. (src: `ServerChunkCache.tickChunks`, `MinecraftServer.onGameRuleChanged`)
+- Vanilla never spawns a monster within 24 blocks of the world spawn point (`NaturalSpawner.isRightDistanceToPlayerAndSpawnPoint`), which is where the test player starts: build anything that needs natural spawns elsewhere.
+- `tick sprint` runs at 20 tps in a client test (one server tick per client tick), so it saves no time.
+
 Contexts:
 - `TestSingleplayerContext` (AutoCloseable): `getWorldSave()` returns a `TestWorldSave` (`getSaveDirectory()`, `open()`), plus `getConnection()` and `getServer()`.
 - `TestServerContext`: `runCommand(String)`, `runOnServer(...)`, `computeOnServer(...)`, `waitFor(Predicate<MinecraftServer>[, timeout])`.

@@ -37,7 +37,7 @@ public class WardCastleClientGameTest implements FabricClientGameTest {
 	private static final int WALL_HEIGHT = 8;
 	private static final int TOWER_HEIGHT = 10;
 	/** Camera height over the castle's middle. */
-	private static final int CAMERA = 60;
+	private static final int CAMERA = 95;
 	/** Fast-forward checkpoints, in game ticks after midnight. */
 	private static final int[] CHECKS = { 1200, 2400, 3600 };
 
@@ -54,10 +54,10 @@ public class WardCastleClientGameTest implements FabricClientGameTest {
 			// 300 blocks from the world spawn: vanilla never spawns monsters within 24 of it.
 			BlockPos spawn = context.computeOnClient(mc -> mc.player.blockPosition());
 			BlockPos centre = spawn.offset(300, 0, 0);
+			server.runCommand("gamerule send_command_feedback false");
 			server.runCommand("tp @p %d %d %d".formatted(centre.getX(), centre.getY() + CAMERA, centre.getZ()));
 			context.waitTicks(40);
 			sp.getConnection().waitForChunksRender();
-			server.runCommand("gamerule send_command_feedback false");
 			server.runCommand("gamerule advance_time false");
 			server.runCommand("gamerule spawn_mobs false");
 			server.runCommand("difficulty normal");
@@ -69,6 +69,7 @@ public class WardCastleClientGameTest implements FabricClientGameTest {
 				player.getAbilities().flying = true;
 				player.onUpdateAbilities();
 			});
+			context.runOnClient(mc -> mc.options.renderDistance().set(12));
 			server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
 			overhead(server, centre);
 			BlockPos statue = corners.getFirst().above(TOWER_HEIGHT);

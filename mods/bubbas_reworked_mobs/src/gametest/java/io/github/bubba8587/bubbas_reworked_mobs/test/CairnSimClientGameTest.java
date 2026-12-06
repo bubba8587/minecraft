@@ -69,6 +69,9 @@ public class CairnSimClientGameTest implements FabricClientGameTest {
 			int py = server.computeOnServer(s -> s.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, px, o.getZ()));
 			server.runCommand("tp @p %d.5 %d %d.5 90 0".formatted(px, py, o.getZ()));
 			server.runCommand("gamerule spawn_mobs true");
+			// The server's monster flag only refreshes when spawn_monsters (or the difficulty) changes, not spawn_mobs.
+			server.runCommand("gamerule spawn_monsters false");
+			server.runCommand("gamerule spawn_monsters true");
 			server.runCommand("gamerule advance_time true");
 			server.runCommand("gamerule advance_weather true");
 			server.runCommand("time set 0");
