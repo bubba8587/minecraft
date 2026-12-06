@@ -24,7 +24,7 @@ Owner's design (2026-12-06): one stick and one iron make a Chisel that overlays 
 - **Colour: the owner's Krita layer stack**, reproduced exactly. A group in multiply mode at 60 % holding, in normal mode, bottom to top: a black rune; the block's own texture clipped to it (inherit alpha) at 95 %; an HSL Lightness -20 filter (HSL lightness times 0.8, hue and HSL saturation kept). Each set pixel of the letter (read from vanilla's `ascii_sga.png`) is its own 1/16 quad over the texel under it, and its multiplier is that group's colour for that texel (`RuneShade.multiplier`): `1 - 0.6 + 0.6 x lightness80%(0.95 x texel)`. The filter is what darkens near-white blocks (a multiply alone barely touches white) and keeps the shadow from going saturated (red runes are a deep brown-red, less colourful than the block).
 - **Texel and block colour:** the model quad for the face under each rune pixel (same random seed as the chunk renderer), mapped through its corners to the sprite's pixel; textures are read once per loaded texture through the resource manager, so resource packs count (first frame; average over opaque pixels in linear light, for the lit light), times the quad's biome tint (grass, leaves). The lit step is set for vanilla's north and south face shade (0.8, `REFERENCE_SHADE`).
 - **Carved:** vanilla's block-crack blend (`RenderTypes.crumbling` over the font's white letter pixels: `DST_COLOR, SRC_COLOR`, block x 2 x vertex colour, unlit), so the block keeps its own light under the rune.
-- **Lit:** a white layer over the rune at 60 % in normal blend, glowing (`LIT_OPACITY`): the multiply eases to 0.4 and a second pass adds 0.6 white (`energySwirl` with no scroll: vanilla's charged-creeper aura pipeline, additive, full bright, marked EMISSIVE so shader packs can bloom it). The white pass is submitted at order 1 so it draws after the multiply (drawn first, the white would be multiplied down to grey). Lit runes are near-white with a hint of the block's colour, at night too. Lighting up and going out take 0.5 s.
+- **Lit:** a white layer over the rune at 45 % in normal blend, glowing (`LIT_OPACITY`): the multiply eases to 0.55 and a second pass adds 0.45 white (`energySwirl` with no scroll: vanilla's charged-creeper aura pipeline, additive, full bright, marked EMISSIVE so shader packs can bloom it). The white pass is submitted at order 1 so it draws after the multiply (drawn first, the white would be multiplied down to grey). Lit runes are a soft white with the block's colour showing through, at night a gentle glow. Lighting up and going out take 0.5 s.
 - **What lights a rune:** its block is redstone-powered (`hasNeighborSignal`, read on the client), or it is a cell of a solved rune panel (the carving's `lit` flag, set by `RunePanel.carved` for every cell when the panel is solved and cleared when it stops being). Distance doesn't.
 - **Far off:** full strength to 48 blocks, eased to nothing by 64 (no pop).
 
@@ -32,20 +32,20 @@ Computed from vanilla 26.3 textures' average colours on a side face (`RuneShadeT
 
 | Block | L* | Carved | Lit |
 |---|---|---|---|
-| stone bricks | 42 | -16 | +36 |
-| deepslate tiles | 19 | -11 | +51 |
-| sandstone | 67 | -13 | +20 |
-| red sandstone | 42 | -14 | +35 |
-| oak planks | 47 | -16 | +33 |
-| calcite | 73 | -13 | +16 |
-| white wool | 77 | -12 | +14 |
-| polished blackstone | 17 | -10 | +52 |
-| obsidian | 4 | -2 | +61 |
-| lapis block | 24 | -12 | +47 |
-| gold block | 70 | -10 | +18 |
-| grass block (plains) | 35 | -15 | +40 |
+| stone bricks | 42 | -16 | +27 |
+| deepslate tiles | 19 | -11 | +39 |
+| sandstone | 67 | -13 | +15 |
+| red sandstone | 42 | -14 | +26 |
+| oak planks | 47 | -16 | +25 |
+| calcite | 73 | -13 | +12 |
+| white wool | 77 | -12 | +11 |
+| polished blackstone | 17 | -10 | +40 |
+| obsidian | 4 | -2 | +47 |
+| lapis block | 24 | -12 | +36 |
+| gold block | 70 | -10 | +13 |
+| grass block (plains) | 35 | -15 | +31 |
 
-Measured on screen (client part `runes`, south face at noon, `tools-local/rune_contrast.py` comparing the bare, carved and lit shots): carved -12.5 to -13.6 on stone bricks, oak, bricks, spruce, tuff and red sandstone, -10 to -11 on deepslate, sandstone, calcite, lapis and wool, -9 on blackstone; lit +21 on calcite and wool, +24 on sandstone, +36 to +45 on mid-tone blocks, +50 to +54 on deepslate, lapis and blackstone (white at a fixed opacity lifts dark blocks most).
+Measured on screen (client part `runes`, south face at noon, `tools-local/rune_contrast.py` comparing the bare, carved and lit shots): carved -12.5 to -13.6 on stone bricks, oak, bricks, spruce, tuff and red sandstone, -10 to -11 on deepslate, sandstone, calcite, lapis and wool, -9 on blackstone; lit +16 to +19 on calcite, wool and sandstone, +28 to +34 on mid-tone blocks, +39 to +42 on deepslate, lapis and blackstone (white at a fixed opacity lifts dark blocks most).
 
 Numbers in `ChiselTuning` (RUNES, TEXTURE_OPACITY, LIGHTNESS_FILTER, GROUP_OPACITY, LIT_OPACITY, REFERENCE_SHADE, LIGHT_SECONDS, FADE_START, DRAW_RANGE, FACE_OFFSET, RUNE_PIXEL). Shader-pack behaviour (Iris) is untested.
 

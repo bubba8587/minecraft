@@ -6,7 +6,7 @@ public final class ChiselTuning {
 	/** Runes in the cycle (vanilla's enchanting-table letters a to z); one more click past the last clears the face. */
 	public static final int RUNES = 26;
 	/** A lit rune: a white layer over the block at this opacity, normal blend, glowing (emissive). */
-	public static final double LIT_OPACITY = 0.6;
+	public static final double LIT_OPACITY = 0.45;
 	/** The face brightness the spec's numbers are worked out for: vanilla's north and south face shade, where most carvings sit. */
 	public static final float REFERENCE_SHADE = 0.8F;
 	/** The carving (the owner's Krita stack): the block's own texture, clipped to the rune, at this opacity over a black rune. */
