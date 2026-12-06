@@ -27,6 +27,19 @@ def lightness(rgb):
 	return 116 * f - 16
 
 
+def chroma(rgb):
+	"""CIELAB chroma: how colourful."""
+	def lin(v):
+		v /= 255.0
+		return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+	r, g, b = (lin(v) for v in rgb)
+	x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047
+	y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+	z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883
+	f = lambda t: t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116
+	return ((500 * (f(x) - f(y))) ** 2 + (200 * (f(y) - f(z))) ** 2) ** 0.5
+
+
 def hue(rgb):
 	r, g, b = (v / 255 for v in rgb)
 	mx, mn = max(r, g, b), min(r, g, b)
@@ -72,11 +85,11 @@ def main():
 	print(f"wall at x {left}-{right}, top y {top}: {step:.1f} px a block")
 	# The rune rows: the wall's lower two blocks.
 	y0, y1 = int(top + step) + 2, int(top + 3 * step) - 2
-	print(f"{'block':22} {'L*':>5} {'carved':>7} {'lit':>6} {'hue shift':>9}  pixels")
+	print(f"{'block':22} {'L*':>5} {'carved':>7} {'lit':>6} {'hue shift':>9} {'C* bare':>7} {'carved':>6}  pixels")
 	for k, name in enumerate(BLOCKS):
 		x0 = int(left + (k + 0.1) * step)
 		x1 = int(left + (k + 0.9) * step)
-		base, dark, light, hues = [], [], [], []
+		base, dark, light, hues, cb, cc = [], [], [], [], [], []
 		for x in range(x0, x1):
 			for y in range(y0, y1):
 				b, c, l = bare.getpixel((x, y)), carved.getpixel((x, y)), lit.getpixel((x, y))
@@ -85,6 +98,8 @@ def main():
 				base.append(lightness(b))
 				dark.append(lightness(c))
 				light.append(lightness(l))
+				cb.append(chroma(b))
+				cc.append(chroma(c))
 				hb, hc = hue(b), hue(c)
 				if hb is not None and hc is not None:
 					hues.append((hc - hb + 180) % 360 - 180)
@@ -93,7 +108,7 @@ def main():
 			continue
 		mean = lambda v: sum(v) / len(v)
 		shift = f"{mean(hues):+.0f}" if hues else "grey"
-		print(f"{name:22} {mean(base):5.1f} {mean(dark) - mean(base):+7.1f} {mean(light) - mean(base):+6.1f} {shift:>9}  {len(base)}")
+		print(f"{name:22} {mean(base):5.1f} {mean(dark) - mean(base):+7.1f} {mean(light) - mean(base):+6.1f} {shift:>9} {mean(cb):7.1f} {mean(cc):6.1f}  {len(base)}")
 
 
 main()

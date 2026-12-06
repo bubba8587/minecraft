@@ -12,7 +12,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Vector3f;
-import org.joml.Vector3fc;
 
 import io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts;
 import io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselTuning;
@@ -21,12 +20,14 @@ import io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.SpriteContents;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,11 +43,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 
 /**
- * Draws chiselled runes on their faces: the block multiplied by its own hue to a set lightness below it, or lit to a set lightness
- * above it (RuneShade; specs/totems-artifacts/chisel.md).
+ * Draws chiselled runes on their faces: each rune pixel is the block's own texel, darkened, multiplied over the block at
+ * CARVE_OPACITY; lit runes add light in the block's colour (RuneShade; specs/totems-artifacts/chisel.md).
  */
 public final class RuneRenderer {
-	/** Vanilla's enchanting-table alphabet (the alt font): letters a to z are runes 0 to 25; its letters are white, so it is the mask. */
+	/** Vanilla's enchanting-table alphabet (the alt font): letters a to z are runes 0 to 25; its letters are white. */
 	public static final Identifier FONT = Identifier.withDefaultNamespace("textures/font/ascii_sga.png");
 	/** Each letter's width in pixels in its 8 x 8 cell (vanilla's ascii_sga.png); every letter is 7 tall. */
 	private static final int[] WIDTH = { 5, 5, 2, 5, 5, 5, 3, 5, 1, 1, 5, 3, 5, 4, 4, 3, 5, 4, 2, 5, 5, 5, 5, 5, 3, 5 };
@@ -56,20 +57,28 @@ public final class RuneRenderer {
 	private static final RenderType CARVE = RenderTypes.crumbling(FONT);
 	/** A lit rune's light: vanilla's charged-creeper aura pipeline (additive, emissive), not scrolling; the vertex colour is what it adds. */
 	private static final RenderType GLOW = RenderTypes.energySwirl(FONT, 0.0F, 0.0F);
-	/** Each block texture's average colour (sRGB, averaged in linear light), read once per loaded texture. */
-	private static final Map<SpriteContents, float[]> AVERAGE = new WeakHashMap<>();
+	/** Corners of a pixel: bottom-left, bottom-right, top-right, top-left (counter-clockwise seen from outside). */
+	private static final int[][] CORNERS = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } };
+	/** Each block texture's first frame and average colour, read once per loaded texture. */
+	private static final Map<SpriteContents, Texture> TEXTURES = new WeakHashMap<>();
+	/** Each block colour's carve darkening and lit light, worked out once. */
+	private static final Map<Long, Shade> SHADES = new HashMap<>();
 	/** How lit each carving is now (0..1), easing toward lit or out; keyed by position and face. */
 	private static final Map<Long, Float> LIT = new HashMap<>();
+	/** Each letter's set pixels (x, y from the top), read from vanilla's font texture. */
+	private static boolean[][][] glyphs;
 	private static long lastFrame;
 
-	/** A rune's two colours for one block colour: the carving's multiplier and the lit rune's added light. */
-	private record Shade(float[] carve, float[] lit) {
+	/** A block texture's first frame (ARGB) and average colour (sRGB, averaged in linear light). */
+	private record Texture(int width, int height, int[] argb, float[] average) {
 	}
 
-	private static final Map<Long, Shade> SHADES = new HashMap<>();
+	/** One block colour's carve darkening (RuneShade.carve) and lit light per channel. */
+	private record Shade(float darkening, float[] lit) {
+	}
 
-	/** One decal to draw: camera-relative centre, face, half sizes, rune, and its carve and glow colours (0..255 per channel). */
-	private record Decal(float cx, float cy, float cz, Direction face, float halfWide, float halfTall, int rune, int[] carve, int[] glow) {
+	/** One rune pixel: corners (camera-relative), its font UVs, and its carve and glow colours (0..255 per channel). */
+	private record Pixel(float[] xyz, float u0, float v0, float u1, float v1, int[] carve, int[] glow) {
 	}
 
 	private RuneRenderer() {
@@ -85,28 +94,28 @@ public final class RuneRenderer {
 			long now = System.nanoTime();
 			float step = lastFrame == 0 ? 1.0F : Math.min(1.0F, (now - lastFrame) / 1.0e9F / ChiselTuning.LIGHT_SECONDS);
 			lastFrame = now;
-			List<Decal> decals = collect(level, cam, step);
-			if (decals.isEmpty()) {
+			List<Pixel> pixels = collect(level, cam, step);
+			if (pixels.isEmpty()) {
 				return;
 			}
 			PoseStack poseStack = context.poseStack();
 			context.submitNodeCollector().submitCustomGeometry(poseStack, CARVE, (pose, buffer) -> {
-				for (Decal d : decals) {
-					quad(buffer, pose, d, d.carve());
+				for (Pixel p : pixels) {
+					quad(buffer, pose, p, p.carve());
 				}
 			});
 			context.submitNodeCollector().submitCustomGeometry(poseStack, GLOW, (pose, buffer) -> {
-				for (Decal d : decals) {
-					if (d.glow()[0] + d.glow()[1] + d.glow()[2] > 0) {
-						quad(buffer, pose, d, d.glow());
+				for (Pixel p : pixels) {
+					if (p.glow()[0] + p.glow()[1] + p.glow()[2] > 0) {
+						quad(buffer, pose, p, p.glow());
 					}
 				}
 			});
 		});
 	}
 
-	private static List<Decal> collect(ClientLevel level, Vec3 cam, float step) {
-		List<Decal> out = new ArrayList<>();
+	private static List<Pixel> collect(ClientLevel level, Vec3 cam, float step) {
+		List<Pixel> out = new ArrayList<>();
 		Map<Long, Float> seen = new HashMap<>();
 		int reach = (int) Math.ceil(ChiselTuning.DRAW_RANGE / 16.0);
 		int ccx = BlockPos.containing(cam).getX() >> 4;
@@ -120,10 +129,7 @@ public final class RuneRenderer {
 					continue;
 				}
 				for (Runes.Carving c : carvings) {
-					Decal d = decal(level, c, cam, max, step, seen);
-					if (d != null) {
-						out.add(d);
-					}
+					decal(level, c, cam, max, step, seen, out);
 				}
 			}
 		}
@@ -144,67 +150,105 @@ public final class RuneRenderer {
 		return now;
 	}
 
-	private static Decal decal(ClientLevel level, Runes.Carving c, Vec3 cam, double maxSq, float step, Map<Long, Float> seen) {
+	/** Adds one carving's pixels to out. */
+	private static void decal(ClientLevel level, Runes.Carving c, Vec3 cam, double maxSq, float step, Map<Long, Float> seen, List<Pixel> out) {
 		BlockPos pos = c.pos();
 		Direction face = c.face();
 		BlockState state = level.getBlockState(pos);
 		if (state.isAir() || c.rune() >= ChiselTuning.RUNES || level.getBlockState(pos.relative(face)).isSolidRender()) {
-			return null;
+			return;
+		}
+		double distSq = cam.distanceToSqr(Vec3.atCenterOf(pos));
+		boolean[][] glyph = distSq > maxSq ? null : glyph(c.rune());
+		List<BakedQuad> quads = glyph == null ? List.of() : faceQuads(state, pos, face);
+		if (quads.isEmpty()) {
+			return;
 		}
 		VoxelShape shape = state.getShape(level, pos);
 		AABB box = shape.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : shape.bounds();
 		Direction.Axis axis = face.getAxis();
-		Direction.Axis across = axisOf(right(face));
-		float wide = WIDTH[c.rune()] * ChiselTuning.RUNE_PIXEL;
-		float tall = TALL * ChiselTuning.RUNE_PIXEL;
-		float[] centre = new float[3];
+		Vector3f r = right(face);
+		Vector3f u = up(face);
+		Direction.Axis across = axisOf(r);
+		float p = ChiselTuning.RUNE_PIXEL;
+		int wide = WIDTH[c.rune()];
+		float[] corner = new float[3];
 		for (Direction.Axis a : Direction.Axis.values()) {
 			if (a == axis) {
-				centre[a.ordinal()] = (float) (face.getAxisDirection() == Direction.AxisDirection.POSITIVE
+				corner[a.ordinal()] = (float) (face.getAxisDirection() == Direction.AxisDirection.POSITIVE
 						? box.max(axis) + ChiselTuning.FACE_OFFSET : box.min(axis) - ChiselTuning.FACE_OFFSET);
 				continue;
 			}
-			double size = a == across ? wide : tall;
-			centre[a.ordinal()] = (float) (snap((box.min(a) + box.max(a)) / 2.0 - size / 2.0) + size / 2.0);
-		}
-		double distSq = cam.distanceToSqr(pos.getX() + centre[0], pos.getY() + centre[1], pos.getZ() + centre[2]);
-		if (distSq > maxSq) {
-			return null;
-		}
-		Shade shade = shade(level, state, pos, face, centre);
-		if (shade == null) {
-			return null;
+			double size = (a == across ? wide : TALL) * p;
+			double low = snap((box.min(a) + box.max(a)) / 2.0 - size / 2.0);
+			// Bottom-left as seen from outside: the low end where right or up points positive, the high end where negative.
+			float sign = a == across ? r.get(a.ordinal()) : u.get(a.ordinal());
+			corner[a.ordinal()] = (float) (sign > 0 ? low : low + size);
 		}
 		float strength = ChiselTuning.strength(Math.sqrt(distSq));
 		float lit = lit(level, c, step, seen);
-		int[] carve = new int[3];
-		int[] glow = new int[3];
-		for (int i = 0; i < 3; i++) {
-			float multiply = shade.carve()[i] + (1.0F - shade.carve()[i]) * lit;
-			multiply = 1.0F + (multiply - 1.0F) * strength;
-			carve[i] = Math.clamp(Math.round(multiply * 127.5F), 0, 255);
-			glow[i] = Math.clamp(Math.round(shade.lit()[i] * lit * strength * 255.0F), 0, 255);
-		}
-		return new Decal((float) (pos.getX() + centre[0] - cam.x), (float) (pos.getY() + centre[1] - cam.y), (float) (pos.getZ() + centre[2] - cam.z),
-				face, wide / 2.0F, tall / 2.0F, c.rune(), carve, glow);
-	}
-
-	/** The rune's colours on this face: from the average colour (times its tint) of the model quad under the rune's middle. */
-	private static Shade shade(ClientLevel level, BlockState state, BlockPos pos, Direction face, float[] centre) {
-		BakedQuad quad = null;
-		for (BakedQuad q : faceQuads(state, pos, face)) {
-			if (quad == null || covers(q, face.getAxis(), centre)) {
-				quad = q;
+		float ox = (float) (pos.getX() - cam.x);
+		float oy = (float) (pos.getY() - cam.y);
+		float oz = (float) (pos.getZ() - cam.z);
+		int cell = c.rune() + 1;
+		for (int gy = 0; gy < TALL; gy++) {
+			for (int gx = 0; gx < wide; gx++) {
+				if (!glyph[gx][gy]) {
+					continue;
+				}
+				float row = TALL - gy - 1;
+				float[] mid = at(corner, r, u, (gx + 0.5F) * p, (row + 0.5F) * p);
+				BakedQuad quad = null;
+				for (BakedQuad q : quads) {
+					if (covers(q, axis, mid)) {
+						quad = q;
+						break;
+					}
+				}
+				if (quad == null) {
+					continue;
+				}
+				TextureAtlasSprite sprite = quad.materialInfo().sprite();
+				Texture texture = texture(sprite.contents());
+				int tint = tint(level, state, pos, quad);
+				float[] colour = tinted(texture.average(), tint);
+				Shade shade = shade(colour);
+				float[] texel = tinted(texel(texture, sprite, quad, axis, mid), tint);
+				int[] carve = new int[3];
+				int[] glow = new int[3];
+				for (int i = 0; i < 3; i++) {
+					float multiply = RuneShade.multiplier(texel[i], shade.darkening());
+					multiply += (1.0F - multiply) * lit;
+					multiply = 1.0F + (multiply - 1.0F) * strength;
+					carve[i] = Math.clamp(Math.round(multiply * 127.5F), 0, 255);
+					glow[i] = Math.clamp(Math.round(shade.lit()[i] * lit * strength * 255.0F), 0, 255);
+				}
+				float[] xyz = new float[12];
+				for (int k = 0; k < 4; k++) {
+					float[] v = at(corner, r, u, (gx + CORNERS[k][0]) * p, (row + CORNERS[k][1]) * p);
+					xyz[k * 3] = ox + v[0];
+					xyz[k * 3 + 1] = oy + v[1];
+					xyz[k * 3 + 2] = oz + v[2];
+				}
+				float fu = ((cell % 16) * 8 + gx) / FONT_SIZE;
+				float fv = ((4 + cell / 16) * 8 + gy) / FONT_SIZE;
+				out.add(new Pixel(xyz, fu, fv, fu + 1 / FONT_SIZE, fv + 1 / FONT_SIZE, carve, glow));
 			}
 		}
-		if (quad == null) {
-			return null;
-		}
-		float[] average = average(quad.materialInfo().sprite().contents());
-		int tint = tint(level, state, pos, quad);
-		float[] colour = { average[0] * ((tint >> 16) & 0xFF) / 255.0F, average[1] * ((tint >> 8) & 0xFF) / 255.0F, average[2] * (tint & 0xFF) / 255.0F };
+	}
+
+	private static float[] tinted(float[] colour, int tint) {
+		return new float[] { colour[0] * ((tint >> 16) & 0xFF) / 255.0F, colour[1] * ((tint >> 8) & 0xFF) / 255.0F, colour[2] * (tint & 0xFF) / 255.0F };
+	}
+
+	private static Shade shade(float[] colour) {
 		long key = (long) Math.round(colour[0] * 1023) << 20 | (long) Math.round(colour[1] * 1023) << 10 | Math.round(colour[2] * 1023);
 		return SHADES.computeIfAbsent(key, k -> new Shade(RuneShade.carve(colour), RuneShade.lit(colour)));
+	}
+
+	/** A block-local point: the corner, a along right and b along up. */
+	private static float[] at(float[] corner, Vector3f r, Vector3f u, float a, float b) {
+		return new float[] { corner[0] + r.x * a + u.x * b, corner[1] + r.y * a + u.y * b, corner[2] + r.z * a + u.z * b };
 	}
 
 	/** The block model's quads facing this way, as the chunk renderer picks them (same random seed). */
@@ -224,53 +268,86 @@ public final class RuneRenderer {
 		return out;
 	}
 
-	/** Whether a quad covers a block-local point, judged in the face's plane. */
-	private static boolean covers(BakedQuad q, Direction.Axis axis, float[] point) {
-		int i = axis == Direction.Axis.X ? 2 : 0;
-		int j = axis == Direction.Axis.Y ? 2 : 1;
-		float min1 = Float.MAX_VALUE, max1 = -Float.MAX_VALUE, min2 = Float.MAX_VALUE, max2 = -Float.MAX_VALUE;
-		for (int k = 0; k < 4; k++) {
-			Vector3fc p = q.position(k);
-			float a = i == 0 ? p.x() : p.z();
-			float b = j == 1 ? p.y() : p.z();
-			min1 = Math.min(min1, a);
-			max1 = Math.max(max1, a);
-			min2 = Math.min(min2, b);
-			max2 = Math.max(max2, b);
-		}
-		return point[i] >= min1 && point[i] <= max1 && point[j] >= min2 && point[j] <= max2;
+	/** A point's two coordinates in the plane of a face on this axis. */
+	private static float[] inPlane(Direction.Axis axis, float x, float y, float z) {
+		return switch (axis) {
+			case X -> new float[] { z, y };
+			case Y -> new float[] { x, z };
+			case Z -> new float[] { x, y };
+		};
 	}
 
-	/** A block texture's average colour: its first frame's opaque pixels, averaged in linear light (grey if it can't be read). */
-	private static float[] average(SpriteContents sprite) {
-		return AVERAGE.computeIfAbsent(sprite, s -> {
+	/** Whether a quad covers a block-local point, judged in the face's plane. */
+	private static boolean covers(BakedQuad q, Direction.Axis axis, float[] point) {
+		float min1 = Float.MAX_VALUE, max1 = -Float.MAX_VALUE, min2 = Float.MAX_VALUE, max2 = -Float.MAX_VALUE;
+		for (int k = 0; k < 4; k++) {
+			float[] in = inPlane(axis, q.position(k).x(), q.position(k).y(), q.position(k).z());
+			min1 = Math.min(min1, in[0]);
+			max1 = Math.max(max1, in[0]);
+			min2 = Math.min(min2, in[1]);
+			max2 = Math.max(max2, in[1]);
+		}
+		float[] at = inPlane(axis, point[0], point[1], point[2]);
+		return at[0] >= min1 && at[0] <= max1 && at[1] >= min2 && at[1] <= max2;
+	}
+
+	/** The texture's colour under a block-local point: the quad's corners map it to atlas UV, the sprite's bounds to its pixel. */
+	private static float[] texel(Texture texture, TextureAtlasSprite sprite, BakedQuad q, Direction.Axis axis, float[] point) {
+		float[] p0 = inPlane(axis, q.position(0).x(), q.position(0).y(), q.position(0).z());
+		float[] p1 = inPlane(axis, q.position(1).x(), q.position(1).y(), q.position(1).z());
+		float[] p3 = inPlane(axis, q.position(3).x(), q.position(3).y(), q.position(3).z());
+		float[] at = inPlane(axis, point[0], point[1], point[2]);
+		float e1x = p1[0] - p0[0], e1y = p1[1] - p0[1];
+		float e3x = p3[0] - p0[0], e3y = p3[1] - p0[1];
+		float det = e1x * e3y - e1y * e3x;
+		float dx = at[0] - p0[0], dy = at[1] - p0[1];
+		float a = det == 0 ? 0 : (dx * e3y - dy * e3x) / det;
+		float b = det == 0 ? 0 : (e1x * dy - e1y * dx) / det;
+		long uv0 = q.packedUV(0), uv1 = q.packedUV(1), uv3 = q.packedUV(3);
+		float uu = UVPair.unpackU(uv0) + a * (UVPair.unpackU(uv1) - UVPair.unpackU(uv0)) + b * (UVPair.unpackU(uv3) - UVPair.unpackU(uv0));
+		float vv = UVPair.unpackV(uv0) + a * (UVPair.unpackV(uv1) - UVPair.unpackV(uv0)) + b * (UVPair.unpackV(uv3) - UVPair.unpackV(uv0));
+		int x = Math.clamp((int) ((uu - sprite.getU0()) / (sprite.getU1() - sprite.getU0()) * texture.width()), 0, texture.width() - 1);
+		int y = Math.clamp((int) ((vv - sprite.getV0()) / (sprite.getV1() - sprite.getV0()) * texture.height()), 0, texture.height() - 1);
+		int argb = texture.argb()[y * texture.width() + x];
+		if ((argb >>> 24) < 128) {
+			return texture.average();
+		}
+		return new float[] { ((argb >> 16) & 0xFF) / 255.0F, ((argb >> 8) & 0xFF) / 255.0F, (argb & 0xFF) / 255.0F };
+	}
+
+	/** A block texture's first frame and average colour (opaque pixels, averaged in linear light); flat grey if it can't be read. */
+	private static Texture texture(SpriteContents sprite) {
+		return TEXTURES.computeIfAbsent(sprite, s -> {
 			Identifier name = s.name();
 			Identifier file = Identifier.fromNamespaceAndPath(name.getNamespace(), "textures/" + name.getPath() + ".png");
 			try (InputStream in = Minecraft.getInstance().getResourceManager().open(file); NativeImage image = NativeImage.read(in)) {
-				double[] sum = new double[3];
-				int count = 0;
 				int w = Math.min(s.width(), image.getWidth());
 				int h = Math.min(s.height(), image.getHeight());
-				for (int x = 0; x < w; x++) {
-					for (int y = 0; y < h; y++) {
-						int argb = image.getPixel(x, y);
-						if ((argb >>> 24) < 128) {
+				int[] argb = new int[w * h];
+				double[] sum = new double[3];
+				int count = 0;
+				for (int y = 0; y < h; y++) {
+					for (int x = 0; x < w; x++) {
+						int c = image.getPixel(x, y);
+						argb[y * w + x] = c;
+						if ((c >>> 24) < 128) {
 							continue;
 						}
-						sum[0] += RuneShade.linear(((argb >> 16) & 0xFF) / 255.0);
-						sum[1] += RuneShade.linear(((argb >> 8) & 0xFF) / 255.0);
-						sum[2] += RuneShade.linear((argb & 0xFF) / 255.0);
+						sum[0] += RuneShade.linear(((c >> 16) & 0xFF) / 255.0);
+						sum[1] += RuneShade.linear(((c >> 8) & 0xFF) / 255.0);
+						sum[2] += RuneShade.linear((c & 0xFF) / 255.0);
 						count++;
 					}
 				}
 				if (count > 0) {
-					return new float[] { (float) RuneShade.encode(sum[0] / count), (float) RuneShade.encode(sum[1] / count),
+					float[] average = { (float) RuneShade.encode(sum[0] / count), (float) RuneShade.encode(sum[1] / count),
 							(float) RuneShade.encode(sum[2] / count) };
+					return new Texture(w, h, argb, average);
 				}
 			} catch (Exception e) {
 				BubbasTotemsArtifacts.LOGGER.warn("Couldn't read {} for its rune colour", file, e);
 			}
-			return new float[] { 0.5F, 0.5F, 0.5F };
+			return new Texture(1, 1, new int[] { 0xFF808080 }, new float[] { 0.5F, 0.5F, 0.5F });
 		});
 	}
 
@@ -282,6 +359,29 @@ public final class RuneRenderer {
 		}
 		BlockTintSource source = Minecraft.getInstance().getBlockColors().getTintSource(state, index);
 		return source == null ? 0xFFFFFF : source.colorInWorld(state, level, pos) & 0xFFFFFF;
+	}
+
+	/** A letter's set pixels, read once from vanilla's font texture (null if it can't be read). */
+	private static boolean[][] glyph(int rune) {
+		if (glyphs == null) {
+			glyphs = new boolean[ChiselTuning.RUNES][][];
+			try (InputStream in = Minecraft.getInstance().getResourceManager().open(FONT); NativeImage image = NativeImage.read(in)) {
+				int cellSize = image.getWidth() / 16;
+				for (int k = 0; k < ChiselTuning.RUNES; k++) {
+					int cell = k + 1 + 16 * 4;
+					boolean[][] g = new boolean[WIDTH[k]][TALL];
+					for (int x = 0; x < WIDTH[k]; x++) {
+						for (int y = 0; y < TALL; y++) {
+							g[x][y] = (image.getPixel((cell % 16) * cellSize + x * cellSize / 8, (cell / 16) * cellSize + y * cellSize / 8) >>> 24) > 0x7F;
+						}
+					}
+					glyphs[k] = g;
+				}
+			} catch (Exception e) {
+				BubbasTotemsArtifacts.LOGGER.error("Couldn't read the rune letters from {}", FONT, e);
+			}
+		}
+		return glyphs[rune];
 	}
 
 	/** To the nearest pixel of the block grid, so the rune's pixels sit on the block's. */
@@ -309,28 +409,16 @@ public final class RuneRenderer {
 		return face.getAxis() == Direction.Axis.Y ? new Vector3f(0, 0, -1) : new Vector3f(0, 1, 0);
 	}
 
-	private static void quad(VertexConsumer buffer, PoseStack.Pose pose, Decal d, int[] rgb) {
-		int wide = WIDTH[d.rune()];
-		Vector3f r = right(d.face()).mul(d.halfWide());
-		Vector3f u = up(d.face()).mul(d.halfTall());
-		int cell = d.rune() + 1;
-		float u0 = (cell % 16) * 8 / FONT_SIZE;
-		float u1 = ((cell % 16) * 8 + wide) / FONT_SIZE;
-		float v0 = (4 + cell / 16) * 8 / FONT_SIZE;
-		float v1 = ((4 + cell / 16) * 8 + TALL) / FONT_SIZE;
-		Vector3fc n = d.face().getUnitVec3f();
-		vertex(buffer, pose, d.cx() - r.x - u.x, d.cy() - r.y - u.y, d.cz() - r.z - u.z, u0, v1, n, rgb);
-		vertex(buffer, pose, d.cx() + r.x - u.x, d.cy() + r.y - u.y, d.cz() + r.z - u.z, u1, v1, n, rgb);
-		vertex(buffer, pose, d.cx() + r.x + u.x, d.cy() + r.y + u.y, d.cz() + r.z + u.z, u1, v0, n, rgb);
-		vertex(buffer, pose, d.cx() - r.x + u.x, d.cy() - r.y + u.y, d.cz() - r.z + u.z, u0, v0, n, rgb);
-	}
-
-	private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v, Vector3fc n, int[] rgb) {
-		buffer.addVertex(pose, x, y, z)
-				.setColor(rgb[0], rgb[1], rgb[2], 255)
-				.setUv(u, v)
-				.setOverlay(OverlayTexture.NO_OVERLAY)
-				.setLight(LightCoordsUtil.FULL_BRIGHT)
-				.setNormal(pose, n.x(), n.y(), n.z());
+	private static void quad(VertexConsumer buffer, PoseStack.Pose pose, Pixel p, int[] rgb) {
+		float[] u = { p.u0(), p.u1(), p.u1(), p.u0() };
+		float[] v = { p.v1(), p.v1(), p.v0(), p.v0() };
+		for (int k = 0; k < 4; k++) {
+			buffer.addVertex(pose, p.xyz()[k * 3], p.xyz()[k * 3 + 1], p.xyz()[k * 3 + 2])
+					.setColor(rgb[0], rgb[1], rgb[2], 255)
+					.setUv(u[k], v[k])
+					.setOverlay(OverlayTexture.NO_OVERLAY)
+					.setLight(LightCoordsUtil.FULL_BRIGHT)
+					.setNormal(pose, 0.0F, 1.0F, 0.0F);
+		}
 	}
 }

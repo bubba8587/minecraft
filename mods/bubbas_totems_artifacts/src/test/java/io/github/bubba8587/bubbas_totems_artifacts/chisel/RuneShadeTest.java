@@ -30,11 +30,12 @@ class RuneShadeTest {
 
 	@Test
 	void everyBlockDarkensAndBrightensByTheSameLightness() {
-		StringBuilder table = new StringBuilder("| Block (on a side face) | L* | Old self-multiply | Carved | Lit |\n|---|---|---|---|---|\n");
+		StringBuilder table = new StringBuilder("| Block (on a side face) | L* | Plain self-multiply | Carved | Lit |\n|---|---|---|---|---|\n");
 		for (Object[] row : BLOCKS) {
 			float[] c = RuneShade.shaded(new float[] { (float) row[1], (float) row[2], (float) row[3] });
 			double l = RuneShade.lightness(c);
-			float[] m = RuneShade.carve(new float[] { (float) row[1], (float) row[2], (float) row[3] });
+			float k = RuneShade.carve(new float[] { (float) row[1], (float) row[2], (float) row[3] });
+			float[] m = { RuneShade.multiplier((float) row[1], k), RuneShade.multiplier((float) row[2], k), RuneShade.multiplier((float) row[3], k) };
 			float[] carved = { c[0] * m[0], c[1] * m[1], c[2] * m[2] };
 			float[] g = RuneShade.lit(new float[] { (float) row[1], (float) row[2], (float) row[3] });
 			float[] lit = { Math.min(1, c[0] + g[0]), Math.min(1, c[1] + g[1]), Math.min(1, c[2] + g[2]) };

@@ -2,33 +2,39 @@
 package io.github.bubba8587.bubbas_totems_artifacts.chisel;
 
 /**
- * A rune's colours from its block's average colour (sRGB, 0..1): the carving's multiply and the lit rune's added light, so every
- * block's runes differ from it by the same perceived lightness (CIELAB L*) (specs/totems-artifacts/chisel.md).
+ * A rune's colours from its block's texture (sRGB, 0..1): the carving's darkening of its own texture and the lit rune's added light,
+ * so every block's runes differ from it by the same perceived lightness (CIELAB L*) (specs/totems-artifacts/chisel.md).
  */
 public final class RuneShade {
 	private RuneShade() {
 	}
 
 	/**
-	 * The carving's multiplier per channel: the block's colour normalised to its brightest channel, to the power HUE_DEPTH (the
-	 * hue and saturation of multiplying the block by itself), scaled so the result is CARVE_LIGHTNESS darker in L*.
+	 * How much the carving darkens the block's texture before multiplying it over the block at CARVE_OPACITY: chosen so the result
+	 * (on the block's average colour) is CARVE_LIGHTNESS darker in L*. A pixel's multiplier is {@link #multiplier}.
 	 */
-	public static float[] carve(float[] average) {
+	public static float carve(float[] average) {
 		float[] block = shaded(average);
-		double[] hue = hue(block, ChiselTuning.HUE_DEPTH);
 		double target = lightness(block) - ChiselTuning.CARVE_LIGHTNESS;
-		double lo = ChiselTuning.CARVE_FLOOR;
-		double hi = 1.0;
-		for (int i = 0; i < 30; i++) {
+		double lo = 0.0;
+		double hi = 4.0;
+		for (int i = 0; i < 40; i++) {
 			double mid = (lo + hi) / 2;
-			if (lightness(times(block, hue, mid)) > target) {
+			float k = (float) mid;
+			float[] out = { block[0] * multiplier(average[0], k), block[1] * multiplier(average[1], k), block[2] * multiplier(average[2], k) };
+			if (lightness(out) > target) {
 				hi = mid;
 			} else {
 				lo = mid;
 			}
 		}
-		double scale = (lo + hi) / 2;
-		return new float[] { (float) (hue[0] * scale), (float) (hue[1] * scale), (float) (hue[2] * scale) };
+		return (float) ((lo + hi) / 2);
+	}
+
+	/** One channel's multiplier for a texel of the block's texture: the texel times the darkening, laid over at CARVE_OPACITY. */
+	public static float multiplier(float texel, float darkening) {
+		double o = ChiselTuning.CARVE_OPACITY;
+		return (float) Math.min(1.0, 1.0 - o + o * texel * darkening);
 	}
 
 	/** The lit rune's added light per channel: the block's hue at full value, scaled so the result is LIT_LIGHTNESS brighter in L*. */
