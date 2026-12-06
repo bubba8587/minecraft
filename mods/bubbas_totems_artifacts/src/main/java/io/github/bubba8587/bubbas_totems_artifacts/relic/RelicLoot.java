@@ -7,7 +7,6 @@ import java.util.Map;
 import io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.RandomSource;
@@ -29,16 +28,11 @@ import net.fabricmc.loader.api.FabricLoader;
 /** Where relic map shreds are found, and the vaults' Infused Gems loot (only with that mod). */
 public final class RelicLoot {
 	public static final String GEMS_MOD = "bubbas_infused_gems";
-	/** Infused Gems' rare gem table (gems and gemmed gear). */
-	public static final ResourceKey<LootTable> GEMS_RARE = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(GEMS_MOD, "gems/rare"));
 	/** The vault guard's gemmed gear (loads only with Infused Gems). */
 	public static final ResourceKey<LootTable> GUARD_GEAR = ResourceKey.create(Registries.LOOT_TABLE, BubbasTotemsArtifacts.id("relic_vault/guard_gear"));
-	/** Rolls of Infused Gems' rare table added to each vault chest (min, max). */
-	public static int[] gemRolls(RelicVaultPiece.Kind kind) {
-		return switch (kind) {
-			case GRAND -> new int[] { 0, 1 };
-			case SMALL, CRYPT -> new int[] { 0, 1 };
-		};
+	/** The loose gem a vault chest may hold (loads only with Infused Gems). */
+	public static ResourceKey<LootTable> vaultGem(RelicVaultPiece.Kind kind) {
+		return ResourceKey.create(Registries.LOOT_TABLE, BubbasTotemsArtifacts.id("relic_vault/gem_" + kind.name().toLowerCase(java.util.Locale.ROOT)));
 	}
 
 	private RelicLoot() {
@@ -62,12 +56,7 @@ public final class RelicLoot {
 			}
 			for (RelicVaultPiece.Kind kind : RelicVaultPiece.Kind.values()) {
 				if (table.is(kind.loot)) {
-					int[] rolls = gemRolls(kind);
-					LootTable gems = context.getLevel().getServer().reloadableRegistries().getLootTable(GEMS_RARE);
-					int n = rolls[0] + context.getRandom().nextInt(rolls[1] - rolls[0] + 1);
-					for (int i = 0; i < n; i++) {
-						gems.getRandomItemsRaw(context, drops::add);
-					}
+					context.getLevel().getServer().reloadableRegistries().getLootTable(vaultGem(kind)).getRandomItemsRaw(context, drops::add);
 				}
 			}
 		});

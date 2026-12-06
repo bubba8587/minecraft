@@ -54,11 +54,11 @@ public class RelicVaultPiece extends StructurePiece {
 	/** What kind of vault: its room size, chests, guards and loot. */
 	public enum Kind {
 		/** A named /4 vault. */
-		SMALL(4, 9, 3, 2, "relic_vault_small"),
+		SMALL(4, 9, 1, 1, "relic_vault_small"),
 		/** A named /9 vault. */
-		GRAND(6, 11, 6, 4, "relic_vault_grand"),
+		GRAND(6, 11, 2, 2, "relic_vault_grand"),
 		/** Behind a noble crypt, unnamed. */
-		CRYPT(3, 7, 2, 1, "relic_vault_crypt");
+		CRYPT(3, 7, 1, 1, "relic_vault_crypt");
 
 		final int halfWidth;
 		final int length;
@@ -262,13 +262,13 @@ public class RelicVaultPiece extends StructurePiece {
 		return Math.floorMod(i + j, 2) == 0 ? Blocks.SMOOTH_QUARTZ.defaultBlockState() : Blocks.POLISHED_DIORITE.defaultBlockState();
 	}
 
-	/** The chests, stacked two high against the back wall from the corners in. */
+	/** The chests in the back corners, then stacked two high, then inward. */
 	public List<BlockPos> chestSpots() {
 		int dx = door.getX();
 		int fy = door.getY();
 		int back = door.getZ() + kind.length;
 		int hw = kind.halfWidth;
-		List<BlockPos> all = List.of(new BlockPos(dx - hw, fy, back), new BlockPos(dx - hw, fy + 1, back), new BlockPos(dx + hw, fy, back),
+		List<BlockPos> all = List.of(new BlockPos(dx - hw, fy, back), new BlockPos(dx + hw, fy, back), new BlockPos(dx - hw, fy + 1, back),
 				new BlockPos(dx + hw, fy + 1, back), new BlockPos(dx - hw + 1, fy, back), new BlockPos(dx - hw + 1, fy + 1, back));
 		return all.subList(0, kind.chests);
 	}
@@ -378,20 +378,13 @@ public class RelicVaultPiece extends StructurePiece {
 		return gear;
 	}
 
-	/** Armour stands in gear: the front corners, and (grand) two along the east wall. */
+	/** Armour stands in gear: the front corners. */
 	private void stands(Build b, RandomSource random) {
 		int dx = door.getX();
 		int fy = door.getY();
 		int hw = kind.halfWidth;
-		int mid = door.getZ() + (kind.length + 1) / 2;
-		List<BlockPos> spots = new ArrayList<>(List.of(new BlockPos(dx - hw, fy, door.getZ() + 1), new BlockPos(dx + hw, fy, door.getZ() + 1)));
-		List<Float> yaws = new ArrayList<>(List.of(-45.0F, 45.0F));
-		if (kind == Kind.GRAND) {
-			spots.add(new BlockPos(dx + hw, fy, mid + 1));
-			spots.add(new BlockPos(dx + hw, fy, mid + 3));
-			yaws.add(90.0F);
-			yaws.add(90.0F);
-		}
+		List<BlockPos> spots = List.of(new BlockPos(dx - hw, fy, door.getZ() + 1), new BlockPos(dx + hw, fy, door.getZ() + 1));
+		List<Float> yaws = List.of(-45.0F, 45.0F);
 		Item[][] sets = {
 				{ Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS, Items.IRON_SWORD },
 				{ Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS, Items.IRON_AXE },

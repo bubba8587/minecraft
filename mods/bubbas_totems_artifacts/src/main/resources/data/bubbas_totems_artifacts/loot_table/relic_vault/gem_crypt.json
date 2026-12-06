@@ -1,0 +1,39 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "bubbas_infused_gems"
+      ]
+    }
+  ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bubbas_infused_gems:gem",
+          "modifier": {
+            "type": "bubbas_infused_gems:random_gem",
+            "infusion": [
+              2,
+              2,
+              3
+            ],
+            "tier": [
+              1,
+              2
+            ],
+            "variant": "normal"
+          }
+        }
+      ]
+    }
+  ]
+}

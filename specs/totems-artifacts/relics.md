@@ -69,8 +69,8 @@ Two villager trades (`data/bubbas_totems_artifacts/villager_trade/cartographer/`
 |---|---|---|---|
 | Room inside (w x l x h) | 9 x 9 x 4 | 13 x 11 x 4 | 7 x 7 x 4 |
 | Floor depth | 12 under ground | 12 under ground | 12 under ground (7 under the crypt floor) |
-| Chests (stacked two high) | 3 | 6 | 2 |
-| Armour stands | 2 (iron or gold sets) | 4 (iron, diamond or gold) | 1 (chain) |
+| Chests (back corners) | 1 | 2 | 1 |
+| Armour stands (front corners) | 1 (iron or gold set) | 2 (iron, diamond or gold) | 1 (chain) |
 | Tables with cushioned chairs | 1 | 2 | 1 |
 | Pedestal: statue | any totem except the Beginning and the End | any totem, the Beginning and the End included | as small |
 | Pedestal: weapon | diamond sword or axe, enchanted 20-30 | netherite sword or axe, enchanted 30-39 | diamond sword or axe, enchanted 15-25 |
@@ -87,30 +87,30 @@ Two villager trades (`data/bubbas_totems_artifacts/villager_trade/cartographer/`
 - **Guard:** a sitting skeleton sleeper (`api/Crypts.placeSittingSleeper`), only with Reworked Mobs; with Infused Gems its chestplate and sword are gemmed (`loot_table/relic_vault/guard_gear.json`, loads only with Gems).
 - **Cushions:** vanilla 26.3 Cushion entities on the stair chairs (one colour per table: red, cyan, purple or orange).
 
-Vault chest loot, per chest (tables written by `mods/bubbas_totems_artifacts/tools-local/make_relic_loot.py`, which also writes the six prime weapon tables):
+What a vault is for (owner): one great prize, then a bit of other goodies and armour; the place you go for new totems or great gems, not a treasure room. The prize is the pedestal (a totem statue or a top weapon, 50/50); the chests add a fair totem chance, a loose gem with Infused Gems, and a few goodies. No armour or weapons in the chests: the stands and the pedestal carry those.
 
-| | Treasure rolls | Shred rolls | Totem chance | Rare chance | Infused Gems rare rolls |
+Vault chest loot, per chest (tables written by `mods/bubbas_totems_artifacts/tools-local/make_relic_loot.py`, which also writes the six prime weapon tables and the three gem tables):
+
+| | Treasure rolls | Shred rolls | Totem chance | Rare chance | Gem chance (Infused Gems) |
 |---|---|---|---|---|---|
-| Grand | 2-4 (diamonds 1-2, enchants 25-39) | 0-1 | 20 % | 15 % | 0-1 |
-| Small | 1-3 (diamond 1, enchants 15-30) | 0-1 | 12 % | 5 % | 0-1 |
-| Crypt | 1-2 | 0-1 | 8 % | none | 0-1 |
+| Grand | 4-6 (diamonds 1-2, books enchanted 25-39) | 0-1 | 30 % | 25 % | 50 %, infusion 3-4, tier 2-3 |
+| Small | 3-5 (diamond 1, books enchanted 15-30) | 0-1 | 25 % | 10 % | 75 %, infusion 2-3, tier 1-2 |
+| Crypt | 2-4 | 0-1 | 15 % | none | 50 %, infusion 2-3, tier 1-2 |
 
-Stack sizes: gold 1-4, iron 2-5, emerald 1-4, lapis 2-8, bottles o' enchanting 1-3, golden apple and netherite scrap 1. Whole vault (expected, all chests) next to vanilla, from the tables:
+Treasure pool: gold 1-4, iron 2-5, emerald 1-4, diamond, lapis 2-8, bottles o' enchanting 1-3, a golden apple, a name tag, an enchanted book. Whole vault (expected, all chests, pedestal included) next to vanilla, from the tables:
 
-| | Item stacks | Diamonds | Gold | Iron | Emeralds | Totems | Rare | Shreds |
+| | Item stacks | Diamonds | Gold | Iron | Emeralds | Totems (chest + pedestal) | Gems | Shreds |
 |---|---|---|---|---|---|---|---|---|
-| Grand vault (6 chests) | 23 | 3.0 | 7.5 | 8.8 | 6.2 | 1.2 | 0.9 | 3 |
-| Small vault (3 chests) | 8 | 0.4 | 2.6 | 3.0 | 2.2 | 0.4 | 0.15 | 1.5 |
-| Crypt vault (2 chests) | 4 | 0.2 | 1.3 | 1.5 | 1.1 | 0.2 | 0 | 1 |
+| Grand vault (2 chests) | 12 | 1.8 | 4.5 | 5.3 | 3.8 | 0.6 + 0.5 | 1.0 | 1 |
+| Small vault (1 chest) | 5 | 0.3 | 1.9 | 2.2 | 1.6 | 0.25 + 0.5 | 0.75 | 0.5 |
+| Crypt vault (1 chest) | 4 | 0.2 | 1.4 | 1.7 | 1.2 | 0.15 + 0.5 | 0.5 | 0.5 |
 | Vanilla End City (2 chests) | 8 | 2.0 | 6.1 | 5.4 | 0.7 | | | |
 | Vanilla desert pyramid (4 chests) | 28 | 0.5 | 3.3 | 2.2 | 1.5 | | | |
 | Vanilla buried treasure | 13 | 1.0 | 4.6 | 9.3 | 4.0 | | | |
 
-The pedestal's prime weapon comes on top (netherite in a grand vault, diamond otherwise).
-
 - **Totem weights** (the same in every vault kind): Keeping, Gathering, Fortification, Growth, Seeking, Herding, Clear Skies 3 each; North Wind, Warding and Grave Talisman 2; the Beginning and the End 1 (out of 29).
-- **Rare:** enchanted golden apple, netherite scrap, totem of undying, Pigstep, heart of the sea.
-- **Infused Gems:** its `gems/rare` table rolled into the drops at open time (`LootTableEvents.MODIFY_DROPS`), only with that mod loaded.
+- **Rare:** enchanted golden apple, a netherite scrap, totem of undying, Pigstep, heart of the sea.
+- **Infused Gems:** `loot_table/relic_vault/gem_<kind>.json` (one loose gem by `random_gem`, loads only with that mod) rolled into each vault chest's drops at open time (`LootTableEvents.MODIFY_DROPS`, `RelicLoot.vaultGem`).
 
 ## Noble crypt vaults (no hard dependency either way)
 

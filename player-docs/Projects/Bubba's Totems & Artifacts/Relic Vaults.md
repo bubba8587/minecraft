@@ -9,7 +9,7 @@
 > | **Location** | Overworld, about 12 blocks underground, never under the sea; one per relic name and size |
 > | **Found with** | A finished [[Relic Maps|relic map]] |
 > | **Sizes** | Small (four-piece map), grand (nine-piece map); smaller unnamed vaults behind some noble crypts |
-> | **Contains** | A pedestal with a totem statue or enchanted weapon, stacked chests, armor stands, tables with cushioned chairs |
+> | **Contains** | A pedestal with a totem statue or enchanted weapon, a chest or two, armor stands, tables with cushioned chairs |
 > | **Locatable** | No (only by map) |
 
 A **relic vault** is a sealed underground treasure room belonging to a named relic whose [[Relic Maps|relic map]] leads to it.
@@ -34,13 +34,13 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 - The room lies behind an iron door with a lever inside; nothing outside opens it.
 - Deepslate tile walls with polished deepslate pillars, a checkered floor of smooth quartz and polished diorite, sea lanterns set in the ceiling, and two pearlescent froglights beside a chiseled quartz pedestal.
 - A red carpet runs from the door to the pedestal.
-- Chests stand stacked two high, armor stands wear armor sets, and tables have chairs with cushions.
+- Chests sit in the back corners, armor stands wear armor sets, and tables have chairs with cushions.
 
 | | Small | Grand | Crypt vault |
 |---|---|---|---|
 | Room | 9 x 9 | 13 x 11 | 7 x 7 |
-| Chests | 3 | 6 | 2 |
-| Armor stands | 2 (iron or gold) | 4 (iron, diamond, or gold) | 1 (chainmail) |
+| Chests | 1 | 2 | 1 |
+| Armor stands | 1 (iron or gold) | 2 (iron, diamond, or gold) | 1 (chainmail) |
 | Tables | 1 | 2 | 1 |
 | Guard (with Bubba's Reworked Mobs) | Skeleton in iron | Skeleton in diamond | None |
 
@@ -56,18 +56,18 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 
 ## Loot
 
-- Each chest holds treasure, more [[Relic Maps|relic map shreds]] of other relics, and often a totem.
-- Grand vaults are much richer than small ones.
+- A vault is where you go for a new totem or a great gem: the prize is on the pedestal, and the chests add a fair shot at a totem and a few goodies.
+- Grand vaults are richer than small ones.
 
 | | Grand | Small | Crypt vault |
 |---|---|---|---|
-| Treasure | Many rolls: diamonds (1-4), strongly enchanted books and gear | Fewer: diamonds (1-2), enchanted books and gear | A few rolls |
-| Relic map shreds | 2-4 | 1-3 | 1-2 |
-| Totem chance | 45% | 30% | 20% |
-| Rare find chance | 40% | 15% | None |
+| Treasure per chest | 4-6 rolls: diamonds (1-2), strongly enchanted books | 3-5 rolls: a diamond, enchanted books | 2-4 rolls |
+| Relic map shreds per chest | 0-1 | 0-1 | 0-1 |
+| Totem chance per chest | 30% | 25% | 15% |
+| Rare find chance per chest | 25% | 10% | None |
 
 - Rare finds are an enchanted golden apple, netherite scrap, a Totem of Undying, the Pigstep disc or a heart of the sea.
-- With Bubba's Infused Gems, chests also hold rare gems.
+- With Bubba's Infused Gems, a chest often holds a loose gem, a strong one in grand vaults.
 - Once a vault has been emptied, other maps of the same name and size lead to the same, now empty, room.
 
 ## Commands
