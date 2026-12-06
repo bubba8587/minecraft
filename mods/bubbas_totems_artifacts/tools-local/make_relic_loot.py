@@ -17,9 +17,9 @@ TOTEMS = {"totem_of_keeping": 3, "totem_of_gathering": 3, "totem_of_fortificatio
 
 # kind: treasure rolls, totem chance per chest, shred rolls, rare chance per chest
 KINDS = {
-	"relic_vault_grand": ((4, 7), 0.45, (2, 4), 0.40),
-	"relic_vault_small": ((3, 5), 0.30, (1, 3), 0.15),
-	"relic_vault_crypt": ((2, 4), 0.20, (1, 2), 0.0),
+	"relic_vault_grand": ((2, 4), 0.20, (0, 1), 0.15),
+	"relic_vault_small": ((1, 3), 0.12, (0, 1), 0.05),
+	"relic_vault_crypt": ((1, 2), 0.08, (0, 1), 0.0),
 }
 
 
@@ -45,13 +45,13 @@ def table(name, treasure, totem, shreds, rare):
 	lv = (25, 39) if grand else (15, 30)
 	pools = [
 		{"rolls": {"type": "minecraft:uniform", "min": treasure[0], "max": treasure[1]}, "entries": [
-			item("minecraft:gold_ingot", 12, 2, 7),
-			item("minecraft:iron_ingot", 10, 3, 9),
-			item("minecraft:emerald", 10, 2, 8),
-			item("minecraft:diamond", 8 if grand else 5, 1, 4 if grand else 2),
-			item("minecraft:lapis_lazuli", 6, 4, 12),
-			item("minecraft:experience_bottle", 6, 2, 6),
-			item("minecraft:golden_apple", 5, 1, 2),
+			item("minecraft:gold_ingot", 12, 1, 4),
+			item("minecraft:iron_ingot", 10, 2, 5),
+			item("minecraft:emerald", 10, 1, 4),
+			item("minecraft:diamond", 8 if grand else 5, 1, 2 if grand else 1),
+			item("minecraft:lapis_lazuli", 6, 2, 8),
+			item("minecraft:experience_bottle", 6, 1, 3),
+			item("minecraft:golden_apple", 5),
 			item("minecraft:name_tag", 3),
 			item("minecraft:book", 6, extra=enchanted(lv)),
 			item("minecraft:diamond_sword" if grand else "minecraft:iron_sword", 3, extra=enchanted(lv)),
@@ -64,7 +64,7 @@ def table(name, treasure, totem, shreds, rare):
 	]
 	if rare:
 		pools.append({"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": rare}, "entries": [
-			item("minecraft:enchanted_golden_apple", 2), item("minecraft:netherite_scrap", 3, 1, 2), item("minecraft:totem_of_undying", 2),
+			item("minecraft:enchanted_golden_apple", 2), item("minecraft:netherite_scrap", 3), item("minecraft:totem_of_undying", 2),
 			item("minecraft:music_disc_pigstep", 1), item("minecraft:heart_of_the_sea", 1)]})
 	return {"type": "minecraft:chest", "pools": pools, "random_sequence": f"{NS}:chests/{name}"}
 

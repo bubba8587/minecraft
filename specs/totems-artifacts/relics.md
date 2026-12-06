@@ -91,9 +91,22 @@ Vault chest loot, per chest (tables written by `mods/bubbas_totems_artifacts/too
 
 | | Treasure rolls | Shred rolls | Totem chance | Rare chance | Infused Gems rare rolls |
 |---|---|---|---|---|---|
-| Grand | 4-7 (diamonds 1-4, enchants 25-39) | 2-4 | 45 % | 40 % | 1-2 |
-| Small | 3-5 (diamonds 1-2, enchants 15-30) | 1-3 | 30 % | 15 % | 0-2 |
-| Crypt | 2-4 | 1-2 | 20 % | none | 0-1 |
+| Grand | 2-4 (diamonds 1-2, enchants 25-39) | 0-1 | 20 % | 15 % | 0-1 |
+| Small | 1-3 (diamond 1, enchants 15-30) | 0-1 | 12 % | 5 % | 0-1 |
+| Crypt | 1-2 | 0-1 | 8 % | none | 0-1 |
+
+Stack sizes: gold 1-4, iron 2-5, emerald 1-4, lapis 2-8, bottles o' enchanting 1-3, golden apple and netherite scrap 1. Whole vault (expected, all chests) next to vanilla, from the tables:
+
+| | Item stacks | Diamonds | Gold | Iron | Emeralds | Totems | Rare | Shreds |
+|---|---|---|---|---|---|---|---|---|
+| Grand vault (6 chests) | 23 | 3.0 | 7.5 | 8.8 | 6.2 | 1.2 | 0.9 | 3 |
+| Small vault (3 chests) | 8 | 0.4 | 2.6 | 3.0 | 2.2 | 0.4 | 0.15 | 1.5 |
+| Crypt vault (2 chests) | 4 | 0.2 | 1.3 | 1.5 | 1.1 | 0.2 | 0 | 1 |
+| Vanilla End City (2 chests) | 8 | 2.0 | 6.1 | 5.4 | 0.7 | | | |
+| Vanilla desert pyramid (4 chests) | 28 | 0.5 | 3.3 | 2.2 | 1.5 | | | |
+| Vanilla buried treasure | 13 | 1.0 | 4.6 | 9.3 | 4.0 | | | |
+
+The pedestal's prime weapon comes on top (netherite in a grand vault, diamond otherwise).
 
 - **Totem weights** (the same in every vault kind): Keeping, Gathering, Fortification, Growth, Seeking, Herding, Clear Skies 3 each; North Wind, Warding and Grave Talisman 2; the Beginning and the End 1 (out of 29).
 - **Rare:** enchanted golden apple, netherite scrap, totem of undying, Pigstep, heart of the sea.

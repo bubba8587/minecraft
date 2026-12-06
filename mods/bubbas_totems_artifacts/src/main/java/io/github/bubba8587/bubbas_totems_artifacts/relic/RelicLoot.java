@@ -36,9 +36,8 @@ public final class RelicLoot {
 	/** Rolls of Infused Gems' rare table added to each vault chest (min, max). */
 	public static int[] gemRolls(RelicVaultPiece.Kind kind) {
 		return switch (kind) {
-			case GRAND -> new int[] { 1, 2 };
-			case SMALL -> new int[] { 0, 2 };
-			case CRYPT -> new int[] { 0, 1 };
+			case GRAND -> new int[] { 0, 1 };
+			case SMALL, CRYPT -> new int[] { 0, 1 };
 		};
 	}
 
