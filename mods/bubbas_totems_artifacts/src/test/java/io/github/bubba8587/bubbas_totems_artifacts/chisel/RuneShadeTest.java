@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-/** Unit tests: the owner's Krita stack (carvings darken white too, keep the hue), lit runes brighten evenly; prints the spec's table. */
+/** Unit tests: the owner's Krita stack (carvings darken white too, keep the hue), lit runes brighten; prints the spec's table. */
 class RuneShadeTest {
 	/** Vanilla 26.3 block textures' average colours (sRGB, averaged in linear light; grass tinted plains green). */
 	private static final Object[][] BLOCKS = {
@@ -29,7 +29,7 @@ class RuneShadeTest {
 	};
 
 	@Test
-	void carvingsDarkenAndLitRunesBrightenByTheSameLightness() {
+	void carvingsDarkenKeepingHueAndLitRunesBrighten() {
 		StringBuilder table = new StringBuilder("| Block (on a side face) | L* | Carved | Lit |\n|---|---|---|---|\n");
 		for (Object[] row : BLOCKS) {
 			float[] average = { (float) row[1], (float) row[2], (float) row[3] };
@@ -37,16 +37,14 @@ class RuneShadeTest {
 			double l = RuneShade.lightness(c);
 			float[] m = RuneShade.multiplier(average);
 			float[] carved = { c[0] * m[0], c[1] * m[1], c[2] * m[2] };
-			float[] g = RuneShade.lit(average);
-			float[] lit = { Math.min(1, c[0] + g[0]), Math.min(1, c[1] + g[1]), Math.min(1, c[2] + g[2]) };
+			float a = (float) ChiselTuning.LIT_OPACITY;
+			float[] lit = { c[0] * (1 - a) + a, c[1] * (1 - a) + a, c[2] * (1 - a) + a };
 			double dl = RuneShade.lightness(lit) - l;
 			table.append("| %s | %.0f | %+.0f | %+.0f |\n".formatted(row[0], l, RuneShade.lightness(carved) - l, dl));
 			for (float x : m) {
 				assertTrue(x <= 1.0F && x >= 0.0F, row[0] + ": a carving only darkens");
 			}
-			if (l < 100 - ChiselTuning.LIT_LIGHTNESS - 10) {
-				assertEquals(ChiselTuning.LIT_LIGHTNESS, dl, 0.5, row[0] + " lit");
-			}
+			assertTrue(dl > 0, row[0] + ": a lit rune is brighter than its block");
 			assertTrue(c[0] >= c[2] == carved[0] >= carved[2] && c[1] >= c[2] == carved[1] >= carved[2], row[0] + ": channels keep their order (hue)");
 		}
 		assertEquals(1.0F - ChiselTuning.GROUP_OPACITY, RuneShade.multiplier(new float[] { 0, 0, 0 })[0], 1e-6, "on black: black at the group's opacity");
