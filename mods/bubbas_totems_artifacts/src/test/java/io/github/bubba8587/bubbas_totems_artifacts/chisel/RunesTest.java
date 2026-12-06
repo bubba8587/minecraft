@@ -22,15 +22,11 @@ class RunesTest {
 
 	@Test
 	void carvedRunesDarkenAndLitOnesBrighten() {
-		assertTrue(ChiselTuning.shade(0, 1) < 0.5F, "a carved rune darkens its block");
-		assertTrue(ChiselTuning.shade(1, 1) > 0.5F, "a lit rune brightens it");
-		assertEquals(0.0F, ChiselTuning.glow(0, 1), 1e-6, "no added light unless lit");
-		assertEquals(0.5F, ChiselTuning.shade(1, ChiselTuning.strength(ChiselTuning.DRAW_RANGE)), 1e-6, "gone by the draw range");
-		assertEquals(1.0F, ChiselTuning.strength(ChiselTuning.FADE_START), 1e-6);
-		float last = 2.0F;
-		for (double d = 0; d <= ChiselTuning.DRAW_RANGE; d += 0.5) {
-			assertTrue(ChiselTuning.strength(d) <= last, "never stronger going away, at " + d);
-			last = ChiselTuning.strength(d);
-		}
+		float carved = 2 * ChiselTuning.shade(0);
+		float lit = 2 * ChiselTuning.shade(1);
+		assertTrue(carved < 1.0F && carved > 0.6F, "a carved rune is its texel darkened slightly: " + carved);
+		assertTrue(lit > 1.0F, "a lit rune's texel is brightened: " + lit);
+		assertEquals(0.0F, ChiselTuning.glow(0), 1e-6, "no added light unless lit");
+		assertTrue(ChiselTuning.glow(1) > 0.0F);
 	}
 }

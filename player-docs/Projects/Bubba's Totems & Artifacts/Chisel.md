@@ -28,10 +28,10 @@ The **Chisel** carves a rune onto any face of any block. The runes are the same 
 
 ## Look
 
-- A rune looks carved in: a darker pattern in the block's own colours.
-- Power the block with redstone and its runes light up and glow. A relic vault's rune panel lights up when you solve it.
+- A rune looks carved in: a deeper, darker pattern made from the block's own texture and colours.
+- Power the block with redstone and its runes light up and glow in the block's colours. A relic vault's rune panel lights up when you solve it.
 - Each rune sits on the block's own pixel grid, so it looks drawn into the texture.
-- Runes fade out between 32 and 64 blocks away.
+- Runes aren't shown past 64 blocks.
 
 ## Relic vaults
 

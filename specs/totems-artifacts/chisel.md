@@ -21,17 +21,17 @@ Owner's design (2026-12-06): one stick and one iron make a Chisel that overlays 
 
 - Fabric's `LevelRenderEvents.COLLECT_SUBMITS`: every carving within 64 blocks whose face isn't covered by a full block is a flat quad 0.004 off its face, sized to the block's shape (a slab's side gets a half-height rune), upright as seen from in front (top and bottom faces: north is up).
 - **On the block's pixel grid (no mixels):** one font pixel is one pixel of a 16x block (1/16 block), so a letter is 7 pixels tall and its own width (1 to 5) wide, about 44 % of the face. Its corner snaps to the nearest 1/16 in world coordinates, so its pixels line up with the block texture's (and with a 32x pack's every other pixel).
-- **Carved:** one layer in vanilla's block-crack blend (`RenderTypes.crumbling`: `DST_COLOR, SRC_COLOR`, so the result is the block's colour times twice the rune's shade, unlit and unshaded). Shade 0.5 leaves the block as it is; a carved rune at 0.32 makes those pixels 64 % as bright **in the block's own colours** (brown on sandstone, dark grey on stone), never a neutral grey laid over it. It follows the world's light because the block under it does.
-- **Lit:** the shade eases to 0.85 (the block's own colours at 1.7x) and a second layer adds light on top (`energySwirl` with no scroll: vanilla's charged-creeper aura pipeline, additive, full bright, marked EMISSIVE so shader packs can bloom it), so lit runes glow on dark blocks and at night too. Lighting up and going out take 0.5 s.
+- **Made of the block's own texture** (the owner's art method: clip the block's texture to the rune, darken it slightly, lay it over as multiply). Each set pixel of the letter (read from vanilla's `ascii_sga.png`) is its own 1/16 quad, UV-mapped onto the texel under it: the block model's quad for that face (same random seed as the chunk renderer, so variants match), mapped through the quad's corners, with the quad's biome tint (grass, leaves). Pixels no model quad covers are skipped.
+- **Carved:** drawn over the block atlas in vanilla's block-crack blend (`RenderTypes.crumbling`: `DST_COLOR, SRC_COLOR`, so result = block x texel x 2 x shade, unshaded). Shade 0.425 makes each rune pixel the block times its own texel at 85 %: deeper and more saturated in the block's own colours (tan on sandstone, dark brown on oak, dark grey on stone, green on grass). It follows the world's light because the block under it does.
+- **Lit:** the shade eases to 1 (block x texel x 2) and a second pass adds the texel itself on top (`energySwirl` with no scroll: vanilla's charged-creeper aura pipeline, additive, full bright, marked EMISSIVE so shader packs can bloom it). Lit runes glow in the block's colour, at night too; weakest on very dark blocks. Lighting up and going out take 0.5 s.
 - **What lights a rune:** its block is redstone-powered (`hasNeighborSignal`, read on the client), or it is a cell of a solved rune panel (the carving's `lit` flag, set by `RunePanel.carved` for every cell when the panel is solved and cleared when it stops being). Distance doesn't.
 
-| | Shade (0.5 = block as is) | Added light |
+| | Rune pixel = block x texel x | Added (emissive) |
 |---|---|---|
-| Carved | 0.32 (64 % bright) | none |
-| Lit | 0.85 (170 % bright) | 0.3 |
-| 32-64 blocks | eases to 0.5 (gone by 64) | eases to none |
+| Carved | 0.85 | none |
+| Lit | 2 | the texel, full bright |
 
-Numbers in `ChiselTuning` (RUNES, CARVED_SHADE, LIT_SHADE, LIT_GLOW, LIGHT_SECONDS, FADE_START, DRAW_RANGE, FACE_OFFSET, RUNE_PIXEL). Shader-pack behaviour (Iris) is untested.
+Runes are drawn within 64 blocks; farther, the atlas's mipmaps have already blended them into the block. Numbers in `ChiselTuning` (RUNES, CARVED_SHADE, LIT_SHADE, LIT_GLOW, LIGHT_SECONDS, DRAW_RANGE, FACE_OFFSET, RUNE_PIXEL). Shader-pack behaviour (Iris) is untested.
 
 ## Not vanilla, and why
 

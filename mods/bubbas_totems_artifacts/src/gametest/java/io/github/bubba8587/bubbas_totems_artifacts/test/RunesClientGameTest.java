@@ -19,7 +19,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 /**
  * Chiselled runes (client part {@code runes}): a wall of mixed blocks, 24 of the runes on its face, a rune on top, on a
- * slab and on a dark block. Screenshots runes-near (carved), runes-mid, runes-far (faded), runes-lit (left half powered), runes-night (still powered), runes-top.
+ * slab, on a grass block and on a dark block. Screenshots runes-near (carved), runes-mid, runes-far (faded), runes-lit (left half powered), runes-night (still powered), runes-top.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class RunesClientGameTest implements FabricClientGameTest {
@@ -78,7 +78,7 @@ public class RunesClientGameTest implements FabricClientGameTest {
 		}
 	}
 
-	/** A wall 12 wide and 3 high facing south: runes on its two lower rows, plus top, slab and dark-block runes. */
+	/** A wall 12 wide and 3 high facing south: runes on its two lower rows, plus top, slab, grass (tinted) and dark-block runes. */
 	private static void build(ServerLevel level, BlockPos base) {
 		BlockState[] mats = { Blocks.STONE_BRICKS.defaultBlockState(), Blocks.DEEPSLATE_TILES.defaultBlockState(),
 				Blocks.SANDSTONE.defaultBlockState(), Blocks.OAK_PLANKS.defaultBlockState(), Blocks.CALCITE.defaultBlockState(),
@@ -95,5 +95,9 @@ public class RunesClientGameTest implements FabricClientGameTest {
 		level.setBlock(slab, Blocks.STONE_SLAB.defaultBlockState(), Block.UPDATE_ALL);
 		Runes.set(level, slab, Direction.UP, 2);
 		Runes.set(level, slab, Direction.SOUTH, 4);
+		BlockPos grass = base.offset(6, 0, 2);
+		level.setBlock(grass, Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+		Runes.set(level, grass, Direction.UP, 0);
+		Runes.set(level, grass, Direction.SOUTH, 12);
 	}
 }
