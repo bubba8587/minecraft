@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-/** Unit tests: the chisel's rune cycle and the rune's shade, carved and lit. */
+/** Unit tests: the chisel's rune cycle and how runes fade with distance. */
 class RunesTest {
 	@Test
 	void clicksCycleThroughEveryRuneThenBlank() {
@@ -21,12 +21,13 @@ class RunesTest {
 	}
 
 	@Test
-	void carvedRunesDarkenAndLitOnesBrighten() {
-		float carved = 2 * ChiselTuning.shade(0);
-		float lit = 2 * ChiselTuning.shade(1);
-		assertTrue(carved < 1.0F && carved > 0.6F, "a carved rune is its texel darkened slightly: " + carved);
-		assertTrue(lit > 1.0F, "a lit rune's texel is brightened: " + lit);
-		assertEquals(0.0F, ChiselTuning.glow(0), 1e-6, "no added light unless lit");
-		assertTrue(ChiselTuning.glow(1) > 0.0F);
+	void runesFadeOnlyNearTheDrawRange() {
+		assertEquals(1.0F, ChiselTuning.strength(ChiselTuning.FADE_START), 1e-6);
+		assertEquals(0.0F, ChiselTuning.strength(ChiselTuning.DRAW_RANGE), 1e-6);
+		float last = 2.0F;
+		for (double d = 0; d <= ChiselTuning.DRAW_RANGE; d += 0.5) {
+			assertTrue(ChiselTuning.strength(d) <= last, "never stronger going away, at " + d);
+			last = ChiselTuning.strength(d);
+		}
 	}
 }
