@@ -8,25 +8,49 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Whole block columns (x, z) from minY to maxY: the walls and closed loops of linked Warding statues. */
+/** Block columns (x, z), each with its own height range: the walls and closed loops of linked Warding statues. */
 public final class ColumnShape implements WardShape {
 	private final int x0;
 	private final int z0;
 	private final int width;
 	private final int length;
 	private final BitSet cells;
-	private final double minY;
-	private final double maxY;
+	/** Each column's lowest covered block and the block above its highest (by cell index). */
+	private final int[] low;
+	private final int[] high;
 	private final AABB bounds;
 
-	private ColumnShape(int x0, int z0, int width, int length, BitSet cells, double minY, double maxY) {
+	/** A column's height range: lowest covered block, and the block just above the highest. */
+	public interface Span {
+		int low(int x, int z);
+
+		int high(int x, int z);
+
+		static Span constant(int low, int high) {
+			return new Span() {
+				@Override
+				public int low(int x, int z) {
+					return low;
+				}
+
+				@Override
+				public int high(int x, int z) {
+					return high;
+				}
+			};
+		}
+	}
+
+	private ColumnShape(int x0, int z0, int width, int length, BitSet cells, Span span) {
 		this.x0 = x0;
 		this.z0 = z0;
 		this.width = width;
 		this.length = length;
 		this.cells = cells;
-		this.minY = minY;
-		this.maxY = maxY;
+		this.low = new int[width * length];
+		this.high = new int[width * length];
+		int minY = Integer.MAX_VALUE;
+		int maxY = Integer.MIN_VALUE;
 		int minX = Integer.MAX_VALUE;
 		int maxX = Integer.MIN_VALUE;
 		int minZ = Integer.MAX_VALUE;
@@ -36,6 +60,10 @@ public final class ColumnShape implements WardShape {
 			maxX = Math.max(maxX, x0 + i % width);
 			minZ = Math.min(minZ, z0 + i / width);
 			maxZ = Math.max(maxZ, z0 + i / width);
+			low[i] = span.low(x0 + i % width, z0 + i / width);
+			high[i] = span.high(x0 + i % width, z0 + i / width);
+			minY = Math.min(minY, low[i]);
+			maxY = Math.max(maxY, high[i]);
 		}
 		this.bounds = cells.isEmpty() ? new AABB(x0, minY, z0, x0, minY, z0) : new AABB(minX, minY, minZ, maxX + 1, maxY, maxZ + 1);
 	}
@@ -44,7 +72,12 @@ public final class ColumnShape implements WardShape {
 	 * Walls along every segment (x1, z1, x2, z2 per row, block centres) and, when fill is set, every column the walls enclose
 	 * (not reachable from outside without crossing a wall).
 	 */
-	public static ColumnShape of(int[][] segments, boolean fill, double minY, double maxY) {
+	public static ColumnShape of(int[][] segments, boolean fill, int minY, int maxY) {
+		return of(segments, fill, Span.constant(minY, maxY));
+	}
+
+	/** As above, each column's heights from span. */
+	public static ColumnShape of(int[][] segments, boolean fill, Span span) {
 		int minX = Integer.MAX_VALUE;
 		int minZ = Integer.MAX_VALUE;
 		int maxX = Integer.MIN_VALUE;
@@ -64,7 +97,7 @@ public final class ColumnShape implements WardShape {
 			line(wall, width, s[0] - x0, s[1] - z0, s[2] - x0, s[3] - z0);
 		}
 		if (!fill) {
-			return new ColumnShape(x0, z0, width, length, wall, minY, maxY);
+			return new ColumnShape(x0, z0, width, length, wall, span);
 		}
 		BitSet outside = new BitSet(width * length);
 		ArrayDeque<Integer> queue = new ArrayDeque<>();
@@ -96,7 +129,7 @@ public final class ColumnShape implements WardShape {
 		BitSet inside = new BitSet(width * length);
 		inside.set(0, width * length);
 		inside.andNot(outside);
-		return new ColumnShape(x0, z0, width, length, inside, minY, maxY);
+		return new ColumnShape(x0, z0, width, length, inside, span);
 	}
 
 	private static void seed(BitSet wall, BitSet outside, ArrayDeque<Integer> queue, int x, int z, int width) {
@@ -135,18 +168,27 @@ public final class ColumnShape implements WardShape {
 		return cells.cardinality();
 	}
 
-	public double minY() {
-		return minY;
-	}
-
-	public double maxY() {
-		return maxY;
+	/** The cell index of column (x, z), or -1 when it isn't covered. */
+	private int index(int x, int z) {
+		int i = x - x0;
+		int k = z - z0;
+		return i >= 0 && k >= 0 && i < width && k < length && cells.get(k * width + i) ? k * width + i : -1;
 	}
 
 	private boolean cell(int x, int z) {
-		int i = x - x0;
-		int k = z - z0;
-		return i >= 0 && k >= 0 && i < width && k < length && cells.get(k * width + i);
+		return index(x, z) >= 0;
+	}
+
+	/** Whether the column (x, z) is covered at height y. */
+	private boolean covers(int x, int z, double y) {
+		int i = index(x, z);
+		return i >= 0 && y >= low[i] && y < high[i];
+	}
+
+	/** The covered range of column (x, z) as {low, high}, or null when it isn't covered (tests). */
+	public int @org.jspecify.annotations.Nullable [] span(int x, int z) {
+		int i = index(x, z);
+		return i < 0 ? null : new int[] { low[i], high[i] };
 	}
 
 	@Override
@@ -156,7 +198,7 @@ public final class ColumnShape implements WardShape {
 
 	@Override
 	public boolean contains(double x, double y, double z) {
-		return y >= minY && y < maxY && cell(Mth.floor(x), Mth.floor(z));
+		return covers(Mth.floor(x), Mth.floor(z), y);
 	}
 
 	@Override
@@ -171,7 +213,7 @@ public final class ColumnShape implements WardShape {
 				Vec3 n = AXES[a];
 				int nx = bx - (int) n.x;
 				int nz = bz - (int) n.z;
-				if (cell(nx, nz)) {
+				if (covers(nx, nz, from.y)) {
 					double gap = n.x < 0 ? (bx + 1) - from.x : n.x > 0 ? from.x - bx : n.z < 0 ? (bz + 1) - from.z : from.z - bz;
 					if (gap < bestGap) {
 						bestGap = gap;
@@ -195,17 +237,18 @@ public final class ColumnShape implements WardShape {
 
 	@Override
 	public double depth(Vec3 from, Vec3 normal) {
+		int here = index(Mth.floor(from.x), Mth.floor(from.z));
 		if (normal.y < 0) {
-			return from.y - minY;
+			return here < 0 ? 0 : from.y - low[here];
 		}
 		if (normal.y > 0) {
-			return maxY - from.y;
+			return here < 0 ? 0 : high[here] - from.y;
 		}
 		int sx = (int) normal.x;
 		int sz = (int) normal.z;
 		int x = Mth.floor(from.x);
 		int z = Mth.floor(from.z);
-		while (cell(x + sx, z + sz)) {
+		while (covers(x + sx, z + sz, from.y)) {
 			x += sx;
 			z += sz;
 		}

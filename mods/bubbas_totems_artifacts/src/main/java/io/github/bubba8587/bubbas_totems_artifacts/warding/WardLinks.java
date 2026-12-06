@@ -128,12 +128,8 @@ public final class WardLinks {
 
 	private static ColumnShape build(List<BlockPos> statues) {
 		List<int[]> segments = new ArrayList<>();
-		int low = Integer.MAX_VALUE;
-		int high = Integer.MIN_VALUE;
 		for (int i = 0; i < statues.size(); i++) {
 			BlockPos a = statues.get(i);
-			low = Math.min(low, a.getY());
-			high = Math.max(high, a.getY());
 			for (int j = i + 1; j < statues.size(); j++) {
 				BlockPos b = statues.get(j);
 				if (links(a, b)) {
@@ -141,7 +137,52 @@ public final class WardLinks {
 				}
 			}
 		}
-		return ColumnShape.of(segments.toArray(int[][]::new), true, low - WardingTuning.LINK_DEPTH_BELOW, high + 1 + WardingTuning.LINK_HEIGHT_ABOVE);
+		return ColumnShape.of(segments.toArray(int[][]::new), true, new ColumnShape.Span() {
+			@Override
+			public int low(int x, int z) {
+				return groundAt(statues, x, z) - WardingTuning.LINK_DEPTH_BELOW;
+			}
+
+			@Override
+			public int high(int x, int z) {
+				return groundAt(statues, x, z) + 1 + WardingTuning.LINK_HEIGHT_ABOVE;
+			}
+		});
+	}
+
+	/**
+	 * The group's height at (x, z), so the ward tilts with its statues: on a link, the height along it between its two
+	 * statues; elsewhere the links' heights blended, nearer links counting more (inverse square distance).
+	 */
+	public static int groundAt(List<BlockPos> statues, int x, int z) {
+		double px = x + 0.5;
+		double pz = z + 0.5;
+		double sum = 0;
+		double weights = 0;
+		for (int i = 0; i < statues.size(); i++) {
+			for (int j = i + 1; j < statues.size(); j++) {
+				BlockPos a = statues.get(i);
+				BlockPos b = statues.get(j);
+				if (!links(a, b)) {
+					continue;
+				}
+				double ax = a.getX() + 0.5;
+				double az = a.getZ() + 0.5;
+				double vx = b.getX() - a.getX();
+				double vz = b.getZ() - a.getZ();
+				double t = Math.clamp(((px - ax) * vx + (pz - az) * vz) / (vx * vx + vz * vz), 0.0, 1.0);
+				double y = a.getY() + t * (b.getY() - a.getY());
+				double dx = ax + t * vx - px;
+				double dz = az + t * vz - pz;
+				double d2 = dx * dx + dz * dz;
+				if (d2 < 0.5) {
+					return (int) Math.round(y);
+				}
+				sum += y / d2;
+				weights += 1.0 / d2;
+			}
+		}
+		return weights == 0 ? statues.getFirst().getY() : (int) Math.round(sum / weights);
 	}
 
 	/** Whether the group's links close round an inside (more columns than its walls alone). */
@@ -202,7 +243,7 @@ public final class WardLinks {
 		stopProjectiles(level);
 	}
 
-	/** Links as lines to each linked statue; the spacing guide as four spokes, their ends at the nearest and farthest link distance. */
+	/** Links as lines to each linked statue; the spacing guide as spokes along the ground, their ends at the nearest and farthest link distance. */
 	private static void draw(ServerLevel level, ServerPlayer player, BlockPos statue) {
 		if (!isStatue(level, statue)) {
 			return;
@@ -225,8 +266,17 @@ public final class WardLinks {
 			if (linked.stream().anyMatch(o -> alongLink(statue, o, dx, dz))) {
 				continue;
 			}
-			for (int d = min; d <= max; d++) {
-				Vec3 at = new Vec3(from.x + dx * d, from.y, from.z + dz * d);
+			int feet = statue.getY();
+			for (int d = 1; d <= max; d++) {
+				BlockPos column = BlockPos.containing(from.x + dx * d, feet, from.z + dz * d);
+				if (!level.isLoaded(column)) {
+					break;
+				}
+				feet = ground(level, column);
+				if (d < min) {
+					continue;
+				}
+				Vec3 at = new Vec3(from.x + dx * d, feet + 1.0, from.z + dz * d);
 				if (d == min || d == max) {
 					end(level, player, at);
 				} else if ((d - min) % 2 == 0) {
@@ -234,6 +284,18 @@ public final class WardLinks {
 				}
 			}
 		}
+	}
+
+	/** The standing height near pos: up out of anything solid, or down to the ground (8 blocks at most each way). */
+	private static int ground(ServerLevel level, BlockPos pos) {
+		BlockPos.MutableBlockPos at = pos.mutable();
+		for (int i = 0; i < 8 && !level.getBlockState(at).getCollisionShape(level, at).isEmpty(); i++) {
+			at.move(0, 1, 0);
+		}
+		for (int i = 0; i < 8 && level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty(); i++) {
+			at.move(0, -1, 0);
+		}
+		return at.getY();
 	}
 
 	/** Whether a spoke heading (dx, dz) runs within about 20 degrees of the link to other. */

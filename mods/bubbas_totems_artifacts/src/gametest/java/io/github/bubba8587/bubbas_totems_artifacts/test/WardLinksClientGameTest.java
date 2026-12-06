@@ -41,6 +41,12 @@ public class WardLinksClientGameTest implements FabricClientGameTest {
 			}
 			context.runOnClient(mc -> mc.player.getAbilities().flying = true);
 			BlockPos clicked = base.offset(-HALF, 0, HALF);
+			// A stepped hill west of the clicked statue (rising 1 every 3 blocks to 5 high), and a 2-deep dip to its south.
+			for (int step = 1; step <= 5; step++) {
+				int x1 = clicked.getX() - 10 - step * 3;
+				server.runCommand("fill %d %d %d %d %d %d minecraft:grass_block".formatted(x1 - 20 + step * 3, clicked.getY(), clicked.getZ() - 8, x1, clicked.getY() + step - 1, clicked.getZ() + 8));
+			}
+			server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(clicked.getX() - 6, clicked.getY() - 2, clicked.getZ() + 14, clicked.getX() + 6, clicked.getY() - 1, clicked.getZ() + 24));
 			for (int[] c : new int[][] { { -HALF, HALF }, { HALF, HALF }, { HALF, -HALF }, { -HALF, -HALF } }) {
 				BlockPos s = base.offset(c[0], 0, c[1]);
 				server.runCommand("setblock %d %d %d bubbas_totems_artifacts:totem_statue[facing=north]".formatted(s.getX(), s.getY(), s.getZ()));

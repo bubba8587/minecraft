@@ -100,4 +100,29 @@ class WardLinksTest {
 		assertFalse(WardLinks.entering(box, new Vec3(-8, 64, 10), new Vec3(3, 0, 0)), "still far off");
 		assertFalse(WardLinks.entering(box, new Vec3(10, 64, 10), new Vec3(3, 0, 0)), "shot from inside");
 	}
+
+	@Test
+	void theWardTiltsWithItsStatues() {
+		// A square on a slope: the west pair at 64, the east pair 12 higher.
+		List<BlockPos> slope = sorted(new BlockPos(0, 64, 0), new BlockPos(0, 64, 30), new BlockPos(30, 76, 0), new BlockPos(30, 76, 30));
+		ColumnShape shape = WardLinks.shape(slope);
+		assertTrue(shape.contains(1.5, 64 - 24, 15.5), "24 under the low side");
+		assertFalse(shape.contains(29.5, 64 - 24, 15.5), "the high side doesn't reach as deep");
+		assertTrue(shape.contains(29.5, 76 + 24, 15.5), "24 over the high side");
+		assertFalse(shape.contains(1.5, 76 + 24, 15.5), "the low side doesn't reach as high");
+		int[] middle = shape.span(15, 15);
+		assertEquals(70 - 24, middle[0], "half way across, half way up");
+	}
+
+	@Test
+	void aChainUpAHillIsNotOneTallSlab() {
+		// Five statues 20 apart, each 12 higher: 48 from bottom to top.
+		List<BlockPos> chain = sorted(new BlockPos(0, 64, 0), new BlockPos(20, 76, 0), new BlockPos(40, 88, 0), new BlockPos(60, 100, 0), new BlockPos(80, 112, 0));
+		ColumnShape shape = WardLinks.shape(chain);
+		int[] bottom = shape.span(0, 0);
+		int[] top = shape.span(80, 0);
+		assertEquals(64 - 24, bottom[0]);
+		assertEquals(64 + 25, bottom[1], "the bottom statue's wall stops 24 over it, not 24 over the top statue");
+		assertEquals(112 - 24, top[0], "the top statue's wall doesn't reach down to the bottom's depth");
+	}
 }

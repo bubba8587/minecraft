@@ -44,14 +44,14 @@ Owner's goal: Warding statues are stronger set at the right spacing; about 4 sta
 - **Links:** two Warding statues link when they stand **12 to 40 blocks apart**, measured flat (`LINK_MIN_DISTANCE`, `LINK_MAX_DISTANCE`), and no more than **12 apart in height** (`LINK_MAX_RISE`). No line of sight needed. A square's diagonal (40 x 1.41 = 57) doesn't link, so four statues make a square, not a cross.
 - **A link is a wall:** the columns a link passes over (stepped one axis at a time, so no diagonal gaps) are a ward: monsters can't walk or be pushed across, no natural monster spawns on it, the same barrier as any ward.
 - **A closed loop wards its inside:** every column the links surround (not reachable from outside without crossing one) is warded too: no spawns, no walking in, sleepers stay asleep, and **monster projectiles from outside stop at the edge** (arrows, fireballs, shulker bullets, anything a kept-out mob owns; a puff of soul flames). Concave loops work (an L-shaped base keeps its notch outside).
-- **Height:** a linked group's walls and inside reach 24 below its lowest statue and 24 above its highest (`LINK_DEPTH_BELOW`, `LINK_HEIGHT_ABOVE`), so a camp's dungeon (down to 22) and towers (up to 22) are inside.
+- **Height follows the statues:** every column reaches 24 below and 24 above its own height (`LINK_DEPTH_BELOW`, `LINK_HEIGHT_ABOVE`), so a camp's dungeon (down to 22) and towers (up to 22) are inside. A column's height (`WardLinks.groundAt`): on a link, the height along it between its two statues; elsewhere the links' heights blended, nearer links counting more (inverse square distance to each link). So the ward tilts with a slope, and a chain up a hillside stays 48 tall at every point instead of becoming one slab from the bottom statue's depth to the top statue's height. Hills or valleys inside a loop that the statues don't sit on aren't followed (limitation: the ward tilts with the statues, not the ground).
 - **Groups:** every statue linked to another, directly or through others, up to 16 (`LINK_MAX_GROUP`), is one group with one ward keyed by its statues (`WardLinks.Group`). Each statue's own 11-block box ward stays as before. Statues in unloaded chunks don't count.
 - **Breaking a statue** ends its group's ward at once; the rest re-link at their next pulse (within 1 s).
 
 | Medium camp, 4 statues at the corners of a 40 square | Covered | Camp needs |
 |---|---|---|
 | Across | 41 x 41 columns | dungeon reach 19 each way from the fire (39 across), surface 27 across |
-| Down / up from the statues | 24 / 24 | dungeon floors to 22 down, towers and box 22 up |
+| Down / up from the statues (each column) | 24 / 24 | dungeon floors to 22 down, towers and box 22 up |
 | Compare: a 1-layer beacon ward | 41 x 41, beacon range 20 | |
 | Compare: a 4-layer beacon ward | 101 x 101 | |
 
@@ -61,13 +61,13 @@ Owner's goal: Warding statues are stronger set at the right spacing; about 4 sta
 
 - Right-click (any hand, not sneaking) shows the statue's links and a spacing guide to that player for 6 s, redrawn every 10 ticks (`LINK_SHOW_TICKS`, `LINK_SHOW_EVERY`), with an amethyst resonance; visible from far off (particles sent with the long-distance flag).
 - **Links:** a line of soul flames to every linked statue, 1 block apart, 1 block up.
-- **Spacing guide:** 8 spokes (every 45 degrees), skipping any within about 20 degrees of a link. Each spoke's **ends** sit at 12 and 40 blocks (a column of 5 particles), and the stretch **between** them is marked every 2 blocks: a statue set down there links.
+- **Spacing guide:** 8 spokes (every 45 degrees), skipping any within about 20 degrees of a link, each following the ground (from the statue's feet, up out of anything solid or down to the floor, up to 8 blocks each step; a spoke stops at an unloaded chunk). Each spoke's **ends** sit at 12 and 40 blocks (a column of 5 particles), and the stretch **between** them is marked every 2 blocks: a statue set down there links.
 - **Styles** (`WardLinks.Style`, `LINK_STYLE`; owner to pick; client part `wardlinks` shoots each): FLAME (default) end rod columns, cyan dust between; GLOW glow columns, electric sparks between; OMEN the ominous trial spawner's blue flames, fireflies between. In daylight FLAME reads best; GLOW's sparks and OMEN's fireflies barely show.
 
 ### How it's built
 
 - Warding statues are a point of interest (`WardLinks.STATUE_POI`, the Warding states of the statue block), so linked statues are found with `PoiManager.getInRange` and no block scan. A statue placed before this existed indexes itself on its next pulse.
-- A group's shape (`ColumnShape`) is a grid of block columns: the links drawn as walls, then a flood fill from the grid's border; whatever the fill can't reach is inside. Built once per group (a 64-group cache) and looked up in O(1).
+- A group's shape (`ColumnShape`) is a grid of block columns, each with its own height range (`ColumnShape.Span`): the links drawn as walls, then a flood fill from the grid's border; whatever the fill can't reach is inside. The barrier treats a neighbouring column whose range doesn't cover the mob's height as outside. Built once per group (a 64-group cache) and looked up in O(1).
 - Wards take any `WardShape` (`Wards.put(..., WardShape, keepsSleepersAsleep, stopsProjectiles, ...)`): a box (beacons, statue boxes) or columns. The barrier, the walk-out and the trapped check work through the shape's `contains`, `exitNormal` and `depth`. Reworked Mobs' keep-asleep and endermen hooks get the shape's bounding box (for a loop, a little more than the loop: limitation).
 - Projectiles: each tick, for each loop ward, projectiles near it whose owner is kept out and whose next move crosses in are removed (`WardLinks.stopProjectiles`, `entering`).
 
@@ -76,4 +76,4 @@ Owner's goal: Warding statues are stronger set at the right spacing; about 4 sta
 - The column shape and its flood fill: vanilla has no area type but boxes; nothing in the libraries does polygon areas for our version.
 - Stopping projectiles at a ward's edge: vanilla has no projectile barrier.
 
-Tests: `WardLinksTest` (unit: link spacing, the camp, open chains, concave loops, the wall push, shots crossing in); core `linkedStatuesWardTheirLoop` (three statues 13 apart ward their triangle's inside, and not past it; breaking one ends it); client part `wardlinks`.
+Tests: `WardLinksTest` (unit: link spacing, the camp, open chains, concave loops, the wall push, shots crossing in, a square on a slope, a chain up a hill); core `linkedStatuesWardTheirLoop` (three statues 13 apart ward their triangle's inside, and not past it; breaking one ends it); client part `wardlinks` (with a stepped hill and a dip under the spokes).
