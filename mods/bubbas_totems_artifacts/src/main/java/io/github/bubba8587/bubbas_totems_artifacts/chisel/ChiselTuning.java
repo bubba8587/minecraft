@@ -5,14 +5,14 @@ package io.github.bubba8587.bubbas_totems_artifacts.chisel;
 public final class ChiselTuning {
 	/** Runes in the cycle (vanilla's enchanting-table letters a to z); one more click past the last clears the face. */
 	public static final int RUNES = 26;
-	/** How much darker a carved rune is than its block, in CIELAB L*, on a REFERENCE_SHADE face (vanilla's shading on stone: 10 and 21). */
-	public static final double CARVE_LIGHTNESS = 14.0;
 	/** How much brighter a lit rune is than its block, in L*, on a REFERENCE_SHADE face (less on near-white blocks, which reach white). */
 	public static final double LIT_LIGHTNESS = 22.0;
 	/** The face brightness the lightness steps are set for: vanilla's north and south face shade, where most carvings sit. */
 	public static final float REFERENCE_SHADE = 0.8F;
-	/** The carving's opacity: the block's own texture, darkened, multiplied over it at this opacity (the owner's shadow layer). */
-	public static final double CARVE_OPACITY = 0.95;
+	/** The carving layer: the block's own texture at this opacity over a black rune (the owner's shadow layer). */
+	public static final double TEXTURE_OPACITY = 0.95;
+	/** That layer multiplied over the block at this opacity. */
+	public static final double OVERLAY_OPACITY = 0.6;
 	/** Seconds a rune takes to light up or go out. */
 	public static final float LIGHT_SECONDS = 0.5F;
 	/** Runes are at full strength out to this many blocks, then fade to nothing by DRAW_RANGE (no pop). */

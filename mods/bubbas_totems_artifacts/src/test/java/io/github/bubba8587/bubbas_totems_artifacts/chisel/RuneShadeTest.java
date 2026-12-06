@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-/** Unit tests: every block's runes differ from it by the same lightness, keeping its hue; prints the table in the spec. */
+/** Unit tests: carvings only darken and keep the block's hue, lit runes brighten evenly; prints the table in the spec. */
 class RuneShadeTest {
 	/** Vanilla 26.3 block textures' average colours (sRGB, averaged in linear light; grass tinted plains green). */
 	private static final Object[][] BLOCKS = {
@@ -29,31 +29,27 @@ class RuneShadeTest {
 	};
 
 	@Test
-	void everyBlockDarkensAndBrightensByTheSameLightness() {
-		StringBuilder table = new StringBuilder("| Block (on a side face) | L* | Plain self-multiply | Carved | Lit |\n|---|---|---|---|---|\n");
+	void carvingsDarkenAndLitRunesBrightenByTheSameLightness() {
+		StringBuilder table = new StringBuilder("| Block (on a side face) | L* | Carved | Lit |\n|---|---|---|---|\n");
 		for (Object[] row : BLOCKS) {
-			float[] c = RuneShade.shaded(new float[] { (float) row[1], (float) row[2], (float) row[3] });
+			float[] average = { (float) row[1], (float) row[2], (float) row[3] };
+			float[] c = RuneShade.shaded(average);
 			double l = RuneShade.lightness(c);
-			float k = RuneShade.carve(new float[] { (float) row[1], (float) row[2], (float) row[3] });
-			float[] m = { RuneShade.multiplier((float) row[1], k), RuneShade.multiplier((float) row[2], k), RuneShade.multiplier((float) row[3], k) };
+			float[] m = { RuneShade.multiplier(average[0]), RuneShade.multiplier(average[1]), RuneShade.multiplier(average[2]) };
 			float[] carved = { c[0] * m[0], c[1] * m[1], c[2] * m[2] };
-			float[] g = RuneShade.lit(new float[] { (float) row[1], (float) row[2], (float) row[3] });
+			float[] g = RuneShade.lit(average);
 			float[] lit = { Math.min(1, c[0] + g[0]), Math.min(1, c[1] + g[1]), Math.min(1, c[2] + g[2]) };
-			float[] old = { c[0] * (float) row[1] * 0.85F, c[1] * (float) row[2] * 0.85F, c[2] * (float) row[3] * 0.85F };
-			double dc = RuneShade.lightness(carved) - l;
 			double dl = RuneShade.lightness(lit) - l;
-			table.append("| %s | %.0f | %+.0f | %+.0f | %+.0f |\n".formatted(row[0], l, RuneShade.lightness(old) - l, dc, dl));
+			table.append("| %s | %.0f | %+.0f | %+.0f |\n".formatted(row[0], l, RuneShade.lightness(carved) - l, dl));
 			for (float x : m) {
 				assertTrue(x <= 1.0F && x >= 0.0F, row[0] + ": a carving only darkens");
-			}
-			if (l > ChiselTuning.CARVE_LIGHTNESS + 10) {
-				assertEquals(-ChiselTuning.CARVE_LIGHTNESS, dc, 0.5, row[0] + " carved");
 			}
 			if (l < 100 - ChiselTuning.LIT_LIGHTNESS - 10) {
 				assertEquals(ChiselTuning.LIT_LIGHTNESS, dl, 0.5, row[0] + " lit");
 			}
 			assertTrue(c[0] >= c[2] == carved[0] >= carved[2] && c[1] >= c[2] == carved[1] >= carved[2], row[0] + ": channels keep their order (hue)");
 		}
+		assertEquals(1.0F - ChiselTuning.OVERLAY_OPACITY, RuneShade.multiplier(0.0F), 1e-6, "on a black texel: black at the overlay's opacity");
 		System.out.println(table);
 	}
 }

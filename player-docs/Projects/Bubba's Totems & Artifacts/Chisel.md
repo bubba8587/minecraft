@@ -28,7 +28,7 @@ The **Chisel** carves a rune onto any face of any block. The runes are the same 
 
 ## Look
 
-- A rune looks carved in: the block's own texture, darker and deeper-coloured, equally visible on light and dark blocks (except near-black ones like obsidian).
+- A rune looks carved in: the block's own texture, darker and deeper-coloured. It's subtle on very pale blocks (calcite, white wool) and very dark ones (obsidian).
 - Power the block with redstone and its runes light up and glow in the block's colours. A relic vault's rune panel lights up when you solve it.
 - Each rune sits on the block's own pixel grid, so it looks drawn into the texture.
 - Runes fade out between 48 and 64 blocks away.

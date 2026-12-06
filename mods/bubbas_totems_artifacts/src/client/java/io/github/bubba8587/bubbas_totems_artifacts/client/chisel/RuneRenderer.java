@@ -43,8 +43,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 
 /**
- * Draws chiselled runes on their faces: each rune pixel is the block's own texel, darkened, multiplied over the block at
- * CARVE_OPACITY; lit runes add light in the block's colour (RuneShade; specs/totems-artifacts/chisel.md).
+ * Draws chiselled runes on their faces: each rune pixel is the block's own texel over black, multiplied over the block at
+ * OVERLAY_OPACITY; lit runes add light in the block's colour (RuneShade; specs/totems-artifacts/chisel.md).
  */
 public final class RuneRenderer {
 	/** Vanilla's enchanting-table alphabet (the alt font): letters a to z are runes 0 to 25; its letters are white. */
@@ -61,8 +61,8 @@ public final class RuneRenderer {
 	private static final int[][] CORNERS = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } };
 	/** Each block texture's first frame and average colour, read once per loaded texture. */
 	private static final Map<SpriteContents, Texture> TEXTURES = new WeakHashMap<>();
-	/** Each block colour's carve darkening and lit light, worked out once. */
-	private static final Map<Long, Shade> SHADES = new HashMap<>();
+	/** Each block colour's lit light, worked out once. */
+	private static final Map<Long, float[]> SHADES = new HashMap<>();
 	/** How lit each carving is now (0..1), easing toward lit or out; keyed by position and face. */
 	private static final Map<Long, Float> LIT = new HashMap<>();
 	/** Each letter's set pixels (x, y from the top), read from vanilla's font texture. */
@@ -71,10 +71,6 @@ public final class RuneRenderer {
 
 	/** A block texture's first frame (ARGB) and average colour (sRGB, averaged in linear light). */
 	private record Texture(int width, int height, int[] argb, float[] average) {
-	}
-
-	/** One block colour's carve darkening (RuneShade.carve) and lit light per channel. */
-	private record Shade(float darkening, float[] lit) {
 	}
 
 	/** One rune pixel: corners (camera-relative), its font UVs, and its carve and glow colours (0..255 per channel). */
@@ -212,16 +208,16 @@ public final class RuneRenderer {
 				Texture texture = texture(sprite.contents());
 				int tint = tint(level, state, pos, quad);
 				float[] colour = tinted(texture.average(), tint);
-				Shade shade = shade(colour);
+				float[] light = light(colour);
 				float[] texel = tinted(texel(texture, sprite, quad, axis, mid), tint);
 				int[] carve = new int[3];
 				int[] glow = new int[3];
 				for (int i = 0; i < 3; i++) {
-					float multiply = RuneShade.multiplier(texel[i], shade.darkening());
+					float multiply = RuneShade.multiplier(texel[i]);
 					multiply += (1.0F - multiply) * lit;
 					multiply = 1.0F + (multiply - 1.0F) * strength;
 					carve[i] = Math.clamp(Math.round(multiply * 127.5F), 0, 255);
-					glow[i] = Math.clamp(Math.round(shade.lit()[i] * lit * strength * 255.0F), 0, 255);
+					glow[i] = Math.clamp(Math.round(light[i] * lit * strength * 255.0F), 0, 255);
 				}
 				float[] xyz = new float[12];
 				for (int k = 0; k < 4; k++) {
@@ -241,9 +237,9 @@ public final class RuneRenderer {
 		return new float[] { colour[0] * ((tint >> 16) & 0xFF) / 255.0F, colour[1] * ((tint >> 8) & 0xFF) / 255.0F, colour[2] * (tint & 0xFF) / 255.0F };
 	}
 
-	private static Shade shade(float[] colour) {
+	private static float[] light(float[] colour) {
 		long key = (long) Math.round(colour[0] * 1023) << 20 | (long) Math.round(colour[1] * 1023) << 10 | Math.round(colour[2] * 1023);
-		return SHADES.computeIfAbsent(key, k -> new Shade(RuneShade.carve(colour), RuneShade.lit(colour)));
+		return SHADES.computeIfAbsent(key, k -> RuneShade.lit(colour));
 	}
 
 	/** A block-local point: the corner, a along right and b along up. */
