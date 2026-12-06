@@ -39,7 +39,7 @@ public class WardCastleClientGameTest implements FabricClientGameTest {
 	/** Camera height over the castle's middle. */
 	private static final int CAMERA = 60;
 	/** Fast-forward checkpoints, in game ticks after midnight. */
-	private static final int[] CHECKS = { 1200, 3600, 7200 };
+	private static final int[] CHECKS = { 1200, 2400, 3600 };
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -82,6 +82,9 @@ public class WardCastleClientGameTest implements FabricClientGameTest {
 
 			server.runCommand("time set 18000");
 			server.runCommand("gamerule spawn_mobs true");
+			// The server's monster flag only refreshes when spawn_monsters (or the difficulty) changes, not spawn_mobs.
+			server.runCommand("gamerule spawn_monsters false");
+			server.runCommand("gamerule spawn_monsters true");
 			overhead(server, centre);
 			context.waitTicks(20);
 			context.takeScreenshot("wardcastle-night-0");
