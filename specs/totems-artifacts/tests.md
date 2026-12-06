@@ -8,7 +8,7 @@ Test-lite (`specs/quality.md`, "Test suites").
 - **Run:** `./gradlew :bubbas_totems_artifacts:build` (standalone core); `:bubbas_totems_artifacts:runGameTest -PwithMobs -PwithBeacons -PmilestoneTests` for every test for real.
 - `-PwithMobs` puts Reworked Mobs on the test classpath and `-PwithBeacons` Reworked Beacons. Without them, sleeper tests and beacon tests pass trivially.
 
-## Core (`BubbasTotemsArtifactsCoreGameTest`, 13, one per artifact)
+## Core (`BubbasTotemsArtifactsCoreGameTest`, 15, one per artifact or mechanic)
 
 The bodies live in the milestone classes below and are called from the core class. The Totem of the Beginning has no core test: standalone its held use does nothing (it needs Reworked Mobs), and its statue and beacon pulse waits a full 60 s rhythm window (`BeginningAreaGameTest`, milestone).
 
@@ -24,6 +24,8 @@ The bodies live in the milestone classes below and are called from the core clas
 - `herdingPastureKeepsLivestockIn`: a cow is blocked at the pasture edge, not inside; a zombie never.
 - `clearSkiesKeepsRainOff`: an area column gets no precipitation while it rains; outside does.
 - `northWindGustsGlidersOnly`: see [Totem of the North Wind](north-wind.md).
+- `chiselCyclesRunesAndBreakingClearsThem`: see [the Chisel](chisel.md#tests).
+- `runePanelOpensVaults` (body in `RelicMapsGameTest`): a small named vault's 2 x 2 tuff panel, at most 2 runes given and each right, the map's code equals the panel's; the vault is awake but shut with 3 right, and unlocks when a chisel click carves the 4th.
 - `relicShredsCombineOnlySameNameAndSize`: shreds combine only with the same name and size, totals no more than the whole; 2x2 and 3x3; the recipe loads and is found for the inventory grid.
 
 Second checks of the same artifacts, milestone (each with its own `@GameTest` in its class):

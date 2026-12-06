@@ -1,0 +1,106 @@
+// dte:C6
+package io.github.bubba8587.bubbas_totems_artifacts.chisel;
+
+import io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkAccess;
+
+
+/** Chiselled runes: one per block face, kept on the chunk, saved and sent to every player who has the chunk. */
+public final class Runes {
+	/** A rune on one face of one block. */
+	public record Carving(BlockPos pos, Direction face, int rune) {
+		public static final Codec<Carving> CODEC = RecordCodecBuilder.create(i -> i.group(
+				BlockPos.CODEC.fieldOf("pos").forGetter(Carving::pos),
+				Direction.CODEC.fieldOf("face").forGetter(Carving::face),
+				Codec.INT.fieldOf("rune").forGetter(Carving::rune)).apply(i, Carving::new));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Carving> STREAM_CODEC = StreamCodec.composite(
+				BlockPos.STREAM_CODEC, Carving::pos,
+				Direction.STREAM_CODEC, Carving::face,
+				ByteBufCodecs.VAR_INT, Carving::rune,
+				Carving::new);
+	}
+
+
+	private Runes() {
+	}
+
+	/** The rune on a face, or -1. */
+	public static int at(Level level, BlockPos pos, Direction face) {
+		List<Carving> list = level.getChunkAt(pos).getAttached(ModAttachments.RUNES);
+		if (list != null) {
+			for (Carving c : list) {
+				if (c.face() == face && c.pos().equals(pos)) {
+					return c.rune();
+				}
+			}
+		}
+		return -1;
+	}
+
+	/** The rune after this one in the chisel's cycle (blank, 0, 1, ... last, blank), or before it going back. */
+	public static int next(int rune, boolean back) {
+		int slots = ChiselTuning.RUNES + 1;
+		int slot = (rune + 1 + (back ? slots - 1 : 1)) % slots;
+		return slot - 1;
+	}
+
+	/** Puts a rune on a face (-1 clears it). */
+	public static void set(Level level, BlockPos pos, Direction face, int rune) {
+		set(level.getChunkAt(pos), pos, face, rune);
+	}
+
+	/** Puts a rune on a face of a block in this chunk (worldgen too). */
+	public static void set(ChunkAccess chunk, BlockPos pos, Direction face, int rune) {
+		List<Carving> old = chunk.getAttached(ModAttachments.RUNES);
+		List<Carving> list = new ArrayList<>();
+		if (old != null) {
+			for (Carving c : old) {
+				if (!(c.face() == face && c.pos().equals(pos))) {
+					list.add(c);
+				}
+			}
+		}
+		if (rune >= 0) {
+			list.add(new Carving(pos.immutable(), face, rune));
+		}
+		put(chunk, list);
+	}
+
+	/** Clears every rune on a block (it was broken or replaced). */
+	public static void clear(ChunkAccess chunk, BlockPos pos) {
+		List<Carving> old = chunk.getAttached(ModAttachments.RUNES);
+		if (old == null) {
+			return;
+		}
+		List<Carving> list = new ArrayList<>(old.size());
+		for (Carving c : old) {
+			if (!c.pos().equals(pos)) {
+				list.add(c);
+			}
+		}
+		if (list.size() != old.size()) {
+			put(chunk, list);
+		}
+	}
+
+	private static void put(ChunkAccess chunk, List<Carving> list) {
+		if (list.isEmpty()) {
+			chunk.removeAttached(ModAttachments.RUNES);
+		} else {
+			chunk.setAttached(ModAttachments.RUNES, List.copyOf(list));
+		}
+		chunk.markUnsaved();
+	}
+}

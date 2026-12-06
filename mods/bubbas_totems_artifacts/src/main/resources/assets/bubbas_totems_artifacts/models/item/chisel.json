@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "bubbas_totems_artifacts:item/chisel"
+  }
+}

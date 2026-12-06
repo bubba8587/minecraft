@@ -27,6 +27,7 @@
 			"io.github.bubba8587.bubbas_totems_artifacts.test.GraveTalismanClientGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.WardingClientGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.WardLinksClientGameTest",
+			"io.github.bubba8587.bubbas_totems_artifacts.test.RunesClientGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.WardCastleClientGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.TotemsClientGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.StatuesClientGameTest",

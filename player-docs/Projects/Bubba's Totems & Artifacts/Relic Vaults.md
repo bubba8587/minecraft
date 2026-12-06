@@ -9,7 +9,7 @@
 > | **Location** | Overworld, about 12 blocks underground, never under the sea; one per relic name and size |
 > | **Found with** | A finished [[Relic Maps|relic map]] |
 > | **Sizes** | Small (four-piece map), grand (nine-piece map); smaller unnamed vaults behind some noble crypts |
-> | **Contains** | A pedestal with a totem statue or enchanted weapon, a chest or two, armor stands, tables with cushioned chairs |
+> | **Contains** | A pedestal with a totem statue or enchanted weapon, a vault or two opened by a rune panel (a chest in crypt vaults), armor stands, tables with cushioned chairs |
 > | **Locatable** | No (only by map) |
 
 A **relic vault** is a sealed underground treasure room belonging to a named relic whose [[Relic Maps|relic map]] leads to it.
@@ -34,12 +34,14 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 - The room lies behind an iron door with a lever inside; nothing outside opens it.
 - Deepslate tile walls with polished deepslate pillars, a checkered floor of smooth quartz and polished diorite, sea lanterns set in the ceiling, and two pearlescent froglights beside a chiseled quartz pedestal.
 - A red carpet runs from the door to the pedestal.
-- Chests sit in the back corners, armor stands wear armor sets, and tables have chairs with cushions.
+- Vaults (chests in crypt vaults) sit in the back corners, armor stands wear armor sets, and tables have chairs with cushions.
+- A named vault has a rune panel on its back wall, behind the pedestal.
 
 | | Small | Grand | Crypt vault |
 |---|---|---|---|
 | Room | 9 x 9 | 13 x 11 | 7 x 7 |
-| Chests | 1 | 2 | 1 |
+| Vaults or chests | 1 vault | 2 vaults | 1 chest |
+| Rune panel | 2 x 2 | 3 x 3 | None |
 | Armor stands | 1 (iron or gold) | 2 (iron, diamond, or gold) | 1 (chainmail) |
 | Tables | 1 | 2 | 1 |
 | Guard (with Bubba's Reworked Mobs) | Skeleton in iron | Skeleton in diamond | None |
@@ -54,21 +56,31 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 - With Bubba's Reworked Mobs, an armored skeleton sits beside the pedestal of a named vault: a [[Sleeping Undead|sleeping undead]] that wakes like any other.
 - With Bubba's Infused Gems its chestplate and sword carry gems.
 
+## The rune panel
+
+- The treasure in a named vault sits in vanilla **vaults**, the same blocks as in trial chambers, but no key opens them.
+- They open when the right runes are carved into the vault's **rune panel** with a [[Chisel]].
+- The right runes are shown on the vault's finished [[Relic Maps|relic map]]: hold the map and its runes appear in its top-left corner, in the same layout as the panel.
+- Some of the panel's runes may already be carved when the vault is found, but never more than half.
+- When the last right rune is carved, the vaults open for the player who carved it and give out their loot.
+- Like trial chamber vaults, each vault gives its loot once to each player. Another player opens it for themselves by carving one of the panel's runes again.
+- The pedestal's prize is not locked.
+
 ## Loot
 
-- A vault is where you go for a new totem or a great gem: the prize is on the pedestal, and the chests add a fair shot at a totem and a few goodies.
+- A vault is where you go for a new totem or a great gem: the prize is on the pedestal, and the vaults add a fair shot at a totem and a few goodies.
 - Grand vaults are richer than small ones.
 
 | | Grand | Small | Crypt vault |
 |---|---|---|---|
-| Treasure per chest | 4-6 rolls: diamonds (1-2), strongly enchanted books | 3-5 rolls: a diamond, enchanted books | 2-4 rolls |
-| Relic map shreds per chest | 0-1 | 0-1 | 0-1 |
-| Totem chance per chest | 30% | 25% | 15% |
-| Rare find chance per chest | 25% | 10% | None |
+| Treasure per vault or chest | 4-6 rolls: diamonds (1-2), strongly enchanted books | 3-5 rolls: a diamond, enchanted books | 2-4 rolls |
+| Relic map shreds per vault or chest | 0-1 | 0-1 | 0-1 |
+| Totem chance per vault or chest | 30% | 25% | 15% |
+| Rare find chance per vault or chest | 25% | 10% | None |
 
 - Rare finds are an enchanted golden apple, netherite scrap, a Totem of Undying, the Pigstep disc or a heart of the sea.
-- With Bubba's Infused Gems, a chest often holds a loose gem, a strong one in grand vaults.
-- Once a vault has been emptied, other maps of the same name and size lead to the same, now empty, room.
+- With Bubba's Infused Gems, a vault or chest often holds a loose gem, a strong one in grand vaults.
+- Other maps of the same name and size lead to the same room; its vaults give each player their loot once.
 
 ## Commands
 
@@ -78,5 +90,6 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 ## See also
 
 - [[Relic Maps]]
+- [[Chisel]]
 - [[Crypt Yards]]
 - [[Totem Statue]]

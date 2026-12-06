@@ -37,6 +37,11 @@ public final class RelicTuning {
 	/** Chance of a shred in each chest (one roll). Vanilla chests and Reworked Mobs' by id. */
 	public static final Map<ResourceKey<LootTable>, Float> SHRED_LOOT = shredLoot();
 
+	/** How near (blocks) a player must be for a relic vault's vaults to wake: the whole room. */
+	public static final double VAULT_ACTIVATION_RANGE = 12.0;
+	/** Most runes a panel starts with already carved (right ones), as a share of its cells; from none up to this. */
+	public static final double PANEL_MAX_PRECARVED = 0.5;
+
 	private RelicTuning() {
 	}
 

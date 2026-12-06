@@ -24,6 +24,12 @@ public final class Relics {
 			BubbasTotemsArtifacts.id("relic_shred"),
 			DataComponentType.<RelicShred>builder().persistent(RelicShred.CODEC).networkSynchronized(RelicShred.STREAM_CODEC).build());
 
+	/** On a finished relic map: its relic's rune code (RelicRunes), drawn over the map when held. */
+	public static final DataComponentType<java.util.List<Integer>> RUNES = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			BubbasTotemsArtifacts.id("relic_runes"),
+			DataComponentType.<java.util.List<Integer>>builder().persistent(com.mojang.serialization.Codec.INT.listOf())
+					.networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT.apply(net.minecraft.network.codec.ByteBufCodecs.list())).build());
+
 	public static final Item RELIC_MAP_SHRED = item();
 
 	public static final StructureType<RelicVaultStructure> VAULT_TYPE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE,

@@ -268,7 +268,9 @@ public class RelicMapsGameTest {
 			helper.assertTrue(room != null, kind + ": the room isn't sealed");
 			helper.assertTrue(!room.contains(top), kind + ": the room is open to the stair");
 			for (BlockPos chest : piece.chestSpots()) {
-				helper.assertTrue(level.getBlockEntity(chest) instanceof ChestBlockEntity, kind + ": no chest at " + chest);
+				boolean named = kind != RelicVaultPiece.Kind.CRYPT;
+				helper.assertTrue(named ? level.getBlockEntity(chest) instanceof net.minecraft.world.level.block.entity.vault.VaultBlockEntity
+						: level.getBlockEntity(chest) instanceof ChestBlockEntity, kind + ": no " + (named ? "vault" : "chest") + " at " + chest);
 			}
 			AABB box = AABB.of(piece.getBoundingBox());
 			int stands = level.getEntitiesOfClass(ArmorStand.class, box).size();
@@ -280,6 +282,50 @@ public class RelicMapsGameTest {
 		}
 		helper.assertTrue(RelicTuning.NAMED_DEPTH == 5 + RelicTuning.STAIR_STEPS, "a named vault's stair top isn't at crypt floor depth");
 		helper.succeed();
+	}
+
+	/**
+	 * A named vault's rune panel: a 2 x 2 of polished tuff on the back wall, at most half its runes carved (each the right
+	 * one), the map shows the same code; the vault stays shut until the last right rune is chiselled, then opens for
+	 * that player (vanilla's unlock, which also marks them rewarded).
+	 */
+	public void runePanelOpensVaults(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos door = helper.absolutePos(new BlockPos(16, 1, 14));
+		RelicVaultPiece piece = new RelicVaultPiece(RelicVaultPiece.Kind.SMALL, A, door, 42L);
+		piece.buildNow(level);
+		java.util.List<BlockPos> cells = piece.panelCells();
+		java.util.List<Integer> runes = io.github.bubba8587.bubbas_totems_artifacts.relic.RelicRunes.of(level.getSeed(), A, 4);
+		helper.assertTrue(runes.equals(RelicMaps.map(level, new RelicShred(A, 4, 4)).get(Relics.RUNES)), "the map's runes aren't the panel's");
+		int given = 0;
+		for (int i = 0; i < cells.size(); i++) {
+			helper.assertTrue(level.getBlockState(cells.get(i)).is(Blocks.POLISHED_TUFF), "no panel block at " + cells.get(i));
+			int rune = io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes.at(level, cells.get(i), net.minecraft.core.Direction.NORTH);
+			helper.assertTrue(rune == -1 || rune == runes.get(i), "a pre-carved rune is wrong at " + i);
+			given += rune == -1 ? 0 : 1;
+		}
+		helper.assertTrue(given <= 2, given + " of 4 runes given");
+		net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		BlockPos stand = cells.getLast().north();
+		player.snapTo(stand.getX() + 0.5, door.getY(), stand.getZ() + 0.5);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems.CHISEL));
+		BlockPos vault = piece.chestSpots().getFirst();
+		helper.runAtTickTime(30, () -> {
+			for (int i = 0; i < cells.size() - 1; i++) {
+				io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes.set(level, cells.get(i), net.minecraft.core.Direction.NORTH, runes.get(i));
+			}
+			BlockPos last = cells.getLast();
+			io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes.set(level, last, net.minecraft.core.Direction.NORTH, runes.getLast() - 1);
+			helper.assertTrue(level.getBlockState(vault).getValue(net.minecraft.world.level.block.VaultBlock.STATE)
+					== net.minecraft.world.level.block.entity.vault.VaultState.ACTIVE, "the vault isn't awake with a player in the room");
+			net.minecraft.world.phys.Vec3 hit = net.minecraft.world.phys.Vec3.atCenterOf(last).add(0, 0, -0.5);
+			player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
+					new net.minecraft.world.phys.BlockHitResult(hit, net.minecraft.core.Direction.NORTH, last, false)));
+			var state = level.getBlockState(vault).getValue(net.minecraft.world.level.block.VaultBlock.STATE);
+			helper.assertTrue(state == net.minecraft.world.level.block.entity.vault.VaultState.UNLOCKING,
+					"the solved panel didn't open the vault: " + state);
+			helper.succeed();
+		});
 	}
 
 	/** The pedestal holds its prime: the statue (facing the door), or the weapon on a display or in a glow frame on the pedestal's front. */
@@ -436,7 +482,7 @@ public class RelicMapsGameTest {
 		return seen;
 	}
 
-	/** Our tables hold relics: every listed table its shred at the tuned chance; a grand vault's chest its totems and at least 2 shreds. */
+	/** Our tables hold relics: every listed table its shred at the tuned chance; a grand vault's chest its totems and 0 or 1 shred. */
 	public void lootTablesHoldRelics(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		for (var listed : RelicTuning.SHRED_LOOT.entrySet()) {
@@ -455,10 +501,13 @@ public class RelicMapsGameTest {
 		}
 		LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
 		LootTable table = level.getServer().reloadableRegistries().getLootTable(grand);
-		for (int i = 0; i < 10; i++) {
+		int rolls = 0;
+		for (int i = 0; i < 20; i++) {
 			int shreds = table.getRandomItems(params, i).stream().filter(st -> st.is(Relics.RELIC_MAP_SHRED)).mapToInt(ItemStack::getCount).sum();
-			helper.assertTrue(shreds >= 2, "a grand vault chest with " + shreds + " shreds (at least 2 each)");
+			helper.assertTrue(shreds <= 1, "a grand vault chest with " + shreds + " shreds (0 or 1 each)");
+			rolls += shreds;
 		}
+		helper.assertTrue(rolls > 0, "no shred in 20 grand vault chests");
 		helper.succeed();
 	}
 

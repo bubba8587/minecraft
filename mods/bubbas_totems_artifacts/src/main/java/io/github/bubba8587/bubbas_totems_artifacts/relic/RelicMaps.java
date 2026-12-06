@@ -62,6 +62,7 @@ public final class RelicMaps {
 		map.set(DataComponents.ITEM_NAME, Component.translatable("item." + BubbasTotemsArtifacts.MOD_ID + ".relic_map", RelicNames.display(shred.name()),
 				shred.size()));
 		map.set(Relics.SHRED, shred);
+		map.set(Relics.RUNES, RelicRunes.of(level.getSeed(), shred.name(), shred.size()));
 		return map;
 	}
 }

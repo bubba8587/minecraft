@@ -69,7 +69,8 @@ Two villager trades (`data/bubbas_totems_artifacts/villager_trade/cartographer/`
 |---|---|---|---|
 | Room inside (w x l x h) | 9 x 9 x 4 | 13 x 11 x 4 | 7 x 7 x 4 |
 | Floor depth | 12 under ground | 12 under ground | 12 under ground (7 under the crypt floor) |
-| Chests (back corners) | 1 | 2 | 1 |
+| Vaults or chests (back corners) | 1 vault | 2 vaults | 1 chest |
+| Rune panel (back wall) | 2 x 2 | 3 x 3 | none |
 | Armour stands (front corners) | 1 (iron or gold set) | 2 (iron, diamond or gold) | 1 (chain) |
 | Tables with cushioned chairs | 1 | 2 | 1 |
 | Pedestal: statue | any totem except the Beginning and the End | any totem, the Beginning and the End included | as small |
@@ -87,9 +88,22 @@ Two villager trades (`data/bubbas_totems_artifacts/villager_trade/cartographer/`
 - **Guard:** a sitting skeleton sleeper (`api/Crypts.placeSittingSleeper`), only with Reworked Mobs; with Infused Gems its chestplate and sword are gemmed (`loot_table/relic_vault/guard_gear.json`, loads only with Gems).
 - **Cushions:** vanilla 26.3 Cushion entities on the stair chairs (one colour per table: red, cyan, purple or orange).
 
+## The rune panel
+
+Owner's design (2026-12-06): a named vault's treasure is opened by carving its relic's runes, read off the finished map, into a panel on the vault's wall with the [Chisel](chisel.md). The pedestal's prize stays free to take.
+
+- **The code** (`RelicRunes.of(worldSeed, name, size)`): 4 or 9 different runes of the 26, from the world seed, the relic's name and its size alone (its own Xoroshiro random), read left to right, top row first. Same seed, same code; the map and the vault never disagree.
+- **On the map:** `RelicMaps.map` stamps the code on the finished map (component `bubbas_totems_artifacts:relic_runes`). Held in first person it shows as a 2 x 2 or 3 x 3 grid of enchanting letters inked on a paper patch in the map's top-left corner (`RelicMapRunesMixin` at the end of `FirstPersonHandsAndItemsRenderer.renderMap`, drawn with vanilla's `alt` font). Not in item frames.
+- **The panel:** polished tuff blocks set in the back wall behind the pedestal (centred on it; the 3 x 3 reaches from 1 to 3 above the floor, the 2 x 2 from 1 to 2), facing the room. Seen from the room it reads like the map. From none up to half its cells (rolled from the vault's seed) start with their right rune already carved.
+- **The lock is vanilla's vault block.** Named vaults have `minecraft:vault` blocks where the crypt vault has chests, each with the vault's chest loot table and, as its key, a Rune Seal (a structure void named "Rune Seal", which no survival player has). Activation range 12 (`RelicTuning.VAULT_ACTIVATION_RANGE`), so they wake for anyone in the room.
+- **Opening:** when a chisel click makes every cell of a panel right (`RunePanel.carved`), each of its vaults runs vanilla's `VaultBlockEntity.Server.tryInsertKey` for the carver with a Rune Seal: vanilla's unlock, sounds and ejection, and the vault remembers the player. Each player can open each vault once; another player re-carves one rune (blank, then right again) to open it for themselves.
+- **Stored:** the panel (its cells, face, code and vaults) is kept on every chunk holding one of its cells (`ModAttachments.RUNE_PANELS`), written at generation; pre-carved runes go into the generating chunk's rune list.
+- **Breaking in:** vault blocks are vanilla's (strength 50, drop nothing, hold nothing); mining one gains nothing. Breaking a panel block clears its rune, like any carving.
+- **Open (owner, 2026-12-06):** whether shreds show runes too, and how, needs thought; until then shreds show none and only the whole map has the code.
+
 What a vault is for (owner): one great prize, then a bit of other goodies and armour; the place you go for new totems or great gems, not a treasure room. The prize is the pedestal (a totem statue or a top weapon, 50/50); the chests add a fair totem chance, a loose gem with Infused Gems, and a few goodies. No armour or weapons in the chests: the stands and the pedestal carry those.
 
-Vault chest loot, per chest (tables written by `mods/bubbas_totems_artifacts/tools-local/make_relic_loot.py`, which also writes the six prime weapon tables and the three gem tables):
+Vault loot, per vault (named vaults) or chest (crypt vaults) (tables written by `mods/bubbas_totems_artifacts/tools-local/make_relic_loot.py`, which also writes the six prime weapon tables and the three gem tables):
 
 | | Treasure rolls | Shred rolls | Totem chance | Rare chance | Gem chance (Infused Gems) |
 |---|---|---|---|---|---|
@@ -110,7 +124,7 @@ Treasure pool: gold 1-4, iron 2-5, emerald 1-4, diamond, lapis 2-8, bottles o' e
 
 - **Totem weights** (the same in every vault kind): Keeping, Gathering, Fortification, Growth, Seeking, Herding, Clear Skies 3 each; North Wind, Warding and Grave Talisman 2; the Beginning and the End 1 (out of 29).
 - **Rare:** enchanted golden apple, a netherite scrap, totem of undying, Pigstep, heart of the sea.
-- **Infused Gems:** `loot_table/relic_vault/gem_<kind>.json` (one loose gem by `random_gem`, loads only with that mod) rolled into each vault chest's drops at open time (`LootTableEvents.MODIFY_DROPS`, `RelicLoot.vaultGem`).
+- **Infused Gems:** `loot_table/relic_vault/gem_<kind>.json` (one loose gem by `random_gem`, loads only with that mod) rolled into each vault's or vault chest's drops at open time (`LootTableEvents.MODIFY_DROPS`, `RelicLoot.vaultGem`).
 
 ## Noble crypt vaults (no hard dependency either way)
 
@@ -126,4 +140,4 @@ Treasure pool: gold 1-4, iron 2-5, emerald 1-4, diamond, lapis 2-8, bottles o' e
 
 ## Code
 
-Package `relic/`: `RelicNames`, `RelicShred` (component), `RelicMapShredItem`, `RelicMaps`, `RelicShredRecipe`, `RelicShredFunction`, `RelicMapFunction`, `RelicSites`, `RelicVaultPlacement`, `RelicVaultStructure`, `RelicVaultPiece`, `RelicLoot`, `RelicTuning`, `RelicCommand`, `Relics` (wiring). All numbers in `RelicTuning` (and the loot script).
+Package `relic/`: `RelicNames`, `RelicRunes`, `RunePanel`, `RelicShred` (component), `RelicMapShredItem`, `RelicMaps`, `RelicShredRecipe`, `RelicShredFunction`, `RelicMapFunction`, `RelicSites`, `RelicVaultPlacement`, `RelicVaultStructure`, `RelicVaultPiece`, `RelicLoot`, `RelicTuning`, `RelicCommand`, `Relics` (wiring). All numbers in `RelicTuning` (and the loot script).

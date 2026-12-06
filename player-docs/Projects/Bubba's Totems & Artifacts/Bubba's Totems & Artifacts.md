@@ -66,8 +66,15 @@ side: client and server
 - Torn relic map shreds appear in chests across the world.
 - Cartographers sell shreds and, at master level, whole maps.
 - Shreds of the same relic combine into a real map that leads to that relic's buried vault.
-- A vault is a sealed room with a totem statue or a fine weapon on its pedestal and chests of treasure.
+- A vault is a sealed room with a totem statue or a fine weapon on its pedestal, and vaults of treasure that open when the map's runes are carved into its rune panel with a [[Chisel]].
 - Every world has one vault per relic.
+
+## Chisel
+
+*Main article: [[Chisel]]*
+
+- Crafted from an iron ingot and a stick.
+- Carves enchanting-table runes onto block faces: they glow up close and fade to faint carvings from afar.
 
 ## Advancements
 

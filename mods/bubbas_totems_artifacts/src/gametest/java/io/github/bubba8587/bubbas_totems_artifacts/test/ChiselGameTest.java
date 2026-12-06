@@ -1,0 +1,53 @@
+// dte:C6
+package io.github.bubba8587.bubbas_totems_artifacts.test;
+
+import io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselTuning;
+import io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes;
+import io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/** The Chisel: carving, cycling, and runes going with their block. Milestone bodies; the core suite runs one. */
+public class ChiselGameTest {
+	/** Clicks cycle a face through every rune and back to blank; other faces stay; breaking the block clears it. */
+	public void chiselCyclesRunesAndBreakingClearsThem(GameTestHelper helper) {
+		BlockPos rel = new BlockPos(2, 1, 2);
+		helper.setBlock(rel, Blocks.STONE);
+		ServerLevel level = helper.getLevel();
+		BlockPos pos = helper.absolutePos(rel);
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.CHISEL));
+		use(player, pos, Direction.NORTH);
+		helper.assertTrue(Runes.at(level, pos, Direction.NORTH) == 0, "the first click carves rune 0");
+		for (int k = 1; k < ChiselTuning.RUNES; k++) {
+			use(player, pos, Direction.NORTH);
+			helper.assertTrue(Runes.at(level, pos, Direction.NORTH) == k, "click " + (k + 1) + " carves rune " + k);
+		}
+		use(player, pos, Direction.NORTH);
+		helper.assertTrue(Runes.at(level, pos, Direction.NORTH) == -1, "one past the last rune blanks the face");
+		use(player, pos, Direction.NORTH);
+		use(player, pos, Direction.UP);
+		use(player, pos, Direction.UP);
+		helper.assertTrue(Runes.at(level, pos, Direction.UP) == 1 && Runes.at(level, pos, Direction.NORTH) == 0, "faces keep their own runes");
+		helper.setBlock(rel, Blocks.STONE_BRICKS);
+		helper.assertTrue(Runes.at(level, pos, Direction.NORTH) == -1 && Runes.at(level, pos, Direction.UP) == -1,
+				"a block replaced by another loses its runes");
+		helper.succeed();
+	}
+
+	private static void use(Player player, BlockPos pos, Direction face) {
+		Vec3 hit = Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(face.getUnitVec3i()).scale(0.5));
+		ItemStack stack = player.getMainHandItem();
+		stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(hit, face, pos, false)));
+	}
+}

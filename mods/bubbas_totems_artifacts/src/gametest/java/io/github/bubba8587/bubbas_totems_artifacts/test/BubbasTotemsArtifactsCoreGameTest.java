@@ -29,6 +29,16 @@ public class BubbasTotemsArtifactsCoreGameTest {
 		new TotemStatueGameTest().linkedStatuesWardTheirLoop(helper);
 	}
 
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void chiselCyclesRunesAndBreakingClearsThem(GameTestHelper helper) {
+		new ChiselGameTest().chiselCyclesRunesAndBreakingClearsThem(helper);
+	}
+
+	@GameTest(structure = TestSupport.NS + ":crypt_field", maxTicks = 60)
+	public void runePanelOpensVaults(GameTestHelper helper) {
+		new RelicMapsGameTest().runePanelOpensVaults(helper);
+	}
+
 	@GameTest(environment = "bubbas_totems_artifacts-test:talisman", structure = TestSupport.LANE, maxTicks = 40)
 	public void sensesUndeadMobs(GameTestHelper helper) {
 		new GraveTalismanGameTest().sensesUndeadMobs(helper);

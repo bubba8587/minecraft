@@ -126,6 +126,9 @@ public class RelicsClientGameTest implements FabricClientGameTest {
 		sp.getConnection().waitForChunksRender();
 		context.waitTicks(10);
 		context.takeScreenshot(name + "-door");
+		int back = piece.panelCells().getFirst().getZ();
+		tp(context, server, door.getX() + 0.5, door.getY() + 0.9, back - 3.6, 0, 5);
+		context.takeScreenshot(name + "-panel");
 		if (kind == RelicVaultPiece.Kind.GRAND) {
 			tp(context, server, door.getX() + hw - 0.5, door.getY() + 0.8, ped.getZ() + 0.5, 135, 18);
 			context.takeScreenshot(name + "-back");
