@@ -126,11 +126,12 @@ public class GlideRingPiece extends StructurePiece {
 					continue;
 				}
 				if (au == 3 || av == 3) {
-					BlockState state = pick(FULL.get(s), p, 1).defaultBlockState();
 					if (av == 3 && au == 2) {
-						state = pick(SLABS.get(s), p, 2).defaultBlockState().setValue(SlabBlock.TYPE, v > 0 ? SlabType.BOTTOM : SlabType.TOP);
+						level.setBlock(p, pick(SLABS.get(s), p, 2).defaultBlockState().setValue(SlabBlock.TYPE, v > 0 ? SlabType.BOTTOM : SlabType.TOP),
+								Block.UPDATE_CLIENTS);
+					} else if (!rim(level, chunkBB, p, s, v < 0)) {
+						continue;
 					}
-					level.setBlock(p, state, Block.UPDATE_CLIENTS);
 					if (!floating && v == -3 && au <= 2) {
 						fillDown(level, chunkBB, p.below(), s);
 					}
@@ -163,7 +164,7 @@ public class GlideRingPiece extends StructurePiece {
 			if (r < WanderingsTuning.GLIDE_RING_RADIUS) {
 				level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
 			} else if (p.getY() == center.getY() && r <= DIAGONAL_OUTER) {
-				level.setBlock(p, pick(FULL.get(s), p, 1).defaultBlockState(), Block.UPDATE_CLIENTS);
+				rim(level, chunkBB, p, s, true);
 			}
 		}
 	}
@@ -187,7 +188,9 @@ public class GlideRingPiece extends StructurePiece {
 					if (r < WanderingsTuning.GLIDE_RING_RADIUS) {
 						level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
 					} else if ((band == 0 || band == 1) && r <= DIAGONAL_OUTER) {
-						level.setBlock(p, pick(FULL.get(s), p, 1).defaultBlockState(), Block.UPDATE_CLIENTS);
+						if (!rim(level, chunkBB, p, s, dy < 0)) {
+							continue;
+						}
 						if (!floating && dy < 0 && Math.sqrt(w * w + (dy - 1) * (dy - 1)) > DIAGONAL_OUTER) {
 							fillDown(level, chunkBB, p.below(), s);
 						}
@@ -195,6 +198,43 @@ public class GlideRingPiece extends StructurePiece {
 				}
 			}
 		}
+	}
+
+	/** One weathered rim block: crumbled away, chipped to a stair or slab, or whole, with rubble hanging under a floating ring's lower half. */
+	private boolean rim(WorldGenLevel level, BoundingBox chunkBB, BlockPos p, int s, boolean lower) {
+		float roll = roll(p, 5);
+		if (roll < WanderingsTuning.GLIDE_RING_CRUMBLE) {
+			return false;
+		}
+		BlockState state;
+		if (roll < WanderingsTuning.GLIDE_RING_CRUMBLE + WanderingsTuning.GLIDE_RING_CHIP) {
+			float shape = roll(p, 6);
+			state = shape < 0.5F
+					? pick(STAIRS.get(s), p, 3).defaultBlockState().setValue(StairBlock.FACING, Direction.from2DDataValue((int) (shape * 8)))
+							.setValue(StairBlock.HALF, lower ? Half.TOP : Half.BOTTOM)
+					: pick(SLABS.get(s), p, 2).defaultBlockState().setValue(SlabBlock.TYPE, lower ? SlabType.TOP : SlabType.BOTTOM);
+		} else {
+			state = pick(FULL.get(s), p, 1).defaultBlockState();
+		}
+		level.setBlock(p, state, Block.UPDATE_CLIENTS);
+		if (floating && lower && state.isSolidRender() && roll(p, 7) < WanderingsTuning.GLIDE_RING_RUBBLE) {
+			int hang = 1 + (int) (roll(p, 8) * WanderingsTuning.GLIDE_RING_RUBBLE_MAX);
+			for (int i = 1; i <= hang; i++) {
+				BlockPos q = p.below(i);
+				if (!chunkBB.isInside(q) || !level.getBlockState(q).isAir()) {
+					break;
+				}
+				BlockState rubble = i == hang ? pick(SLABS.get(s), q, 9).defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP)
+						: pick(FULL.get(s), q, 1).defaultBlockState();
+				level.setBlock(q, rubble, Block.UPDATE_CLIENTS);
+			}
+		}
+		return true;
+	}
+
+	private float roll(BlockPos p, int salt) {
+		long h = RandomSupport.mixStafford13(seed ^ p.asLong() * 0x9E3779B97F4A7C15L ^ (long) salt * 0xBF58476D1CE4E5B9L);
+		return (h >>> 40) / (float) (1L << 24);
 	}
 
 	private void fillDown(WorldGenLevel level, BoundingBox chunkBB, BlockPos start, int s) {

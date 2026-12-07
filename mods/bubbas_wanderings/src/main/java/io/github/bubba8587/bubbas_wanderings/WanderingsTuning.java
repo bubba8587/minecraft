@@ -242,6 +242,11 @@ public final class WanderingsTuning {
 
 	/** Glide-through arch and rare aerial ring course. */
 	public static final int GLIDE_MIN_DROP = 8;
+	/** Ring weathering: rim blocks crumbled away, chipped to stairs or slabs, and floating rims trailing rubble (up to this many blocks). */
+	public static final float GLIDE_RING_CRUMBLE = 0.1F;
+	public static final float GLIDE_RING_CHIP = 0.2F;
+	public static final float GLIDE_RING_RUBBLE = 0.18F;
+	public static final int GLIDE_RING_RUBBLE_MAX = 3;
 	public static final double GLIDE_RING_RADIUS = 2.6;
 	/** Glide rings: half-length of the counted cylinder in front of and behind a ring, and the longest tick move swept (longer: a teleport). */
 	public static final double GLIDE_RING_DEPTH = 2.0;
