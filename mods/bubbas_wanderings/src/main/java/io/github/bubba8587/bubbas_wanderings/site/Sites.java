@@ -87,11 +87,51 @@ public final class Sites {
 		chunk.setAttached(ModAttachments.SITES, List.copyOf(list));
 		chunk.markUnsaved();
 		pay(level, site);
+		if (site.kind() == Site.Kind.RUNE_PATTERN) {
+			RuneLink.solved(level, site, site.payAt(level));
+		}
+	}
+
+	/** After a Chisel carving (Totems & Artifacts): an unsolved rune pattern whose blank this is, now matching, pays out. */
+	public static void runeCarved(ServerLevel level, BlockPos pos) {
+		LevelChunk chunk = level.getChunkAt(pos);
+		List<Site> sites = chunk.getAttached(ModAttachments.SITES);
+		if (sites == null) {
+			return;
+		}
+		for (int i = 0; i < sites.size(); i++) {
+			Site site = sites.get(i);
+			if (!site.solved() && site.kind() == Site.Kind.RUNE_PATTERN && site.watches(pos) && site.solvedIn(level)) {
+				solve(level, chunk, sites, i);
+				return;
+			}
+		}
+	}
+
+	/** When a player falls into water (vanilla's fall distance, read just before entering the water clears it): a lily pad dive's middle solves it. */
+	public static void playerSplashed(ServerPlayer player, double fall) {
+		if (!EntitySelector.NO_SPECTATORS.test(player)) {
+			return;
+		}
+		ServerLevel level = player.level();
+		BlockPos feet = player.blockPosition();
+		LevelChunk chunk = level.getChunkAt(feet);
+		List<Site> sites = chunk.getAttached(ModAttachments.SITES);
+		if (sites == null) {
+			return;
+		}
+		for (int i = 0; i < sites.size(); i++) {
+			Site site = sites.get(i);
+			if (!site.solved() && site.solvedByDivingAt(feet, fall)) {
+				solve(level, chunk, sites, i);
+				return;
+			}
+		}
 	}
 
 	/** A Wanderite pops out of the site with a short rising chime tune and a burst of sparkles. */
 	private static void pay(ServerLevel level, Site site) {
-		BlockPos pos = site.payAt();
+		BlockPos pos = site.payAt(level);
 		double x = pos.getX() + 0.5;
 		double y = pos.getY() + 0.3;
 		double z = pos.getZ() + 0.5;

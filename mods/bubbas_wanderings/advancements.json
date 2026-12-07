@@ -76,6 +76,36 @@
 					"conditions": {
 						"event": "solved_twin_boulders"
 					}
+				},
+				"lily_dive": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_lily_dive"
+					}
+				},
+				"stepping_stones": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_stepping_stones"
+					}
+				},
+				"flower_pots": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_flower_pots"
+					}
+				},
+				"pattern": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_pattern"
+					}
+				},
+				"rune_pattern": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_rune_pattern"
+					}
 				}
 			}
 		},

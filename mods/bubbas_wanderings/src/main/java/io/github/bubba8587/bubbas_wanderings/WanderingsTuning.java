@@ -90,6 +90,57 @@ public final class WanderingsTuning {
 	public static final int USES_SNIFFER_EGG = 2;
 	public static final int USES_LUCK_POTION = 2;
 
+	/** Lily pad dive, stepping stones, flower pots on a bench, complete the pattern (surface weights; the last two also in caves), rune pattern (caves, with Totems & Artifacts). */
+	public static final int SURFACE_LILY_DIVE_WEIGHT = 2;
+	public static final int SURFACE_STEPPING_STONES_WEIGHT = 2;
+	public static final int SURFACE_FLOWER_POTS_WEIGHT = 2;
+	public static final int SURFACE_PATTERN_WEIGHT = 2;
+	public static final int CAVE_STEPPING_STONES_WEIGHT = 2;
+	public static final int CAVE_PATTERN_WEIGHT = 3;
+	public static final int CAVE_RUNE_PATTERN_WEIGHT = 2;
+
+	/** Lily pad dive: the ring's radius (12 pads around 3 by 3 of open water), the middle's least water depth. */
+	public static final int LILY_RING_RADIUS = 2;
+	public static final int LILY_MIN_DEPTH = 2;
+	/** Lily pad dive: a bank, cliff or tree top at least this high over the water, within this many blocks of the middle. */
+	public static final int LILY_JUMP_HEIGHT = 4;
+	public static final int LILY_JUMP_REACH = 7;
+	/** Lily pad dive: the least fall (blocks, vanilla's fall distance as the player enters the water) that counts as a dive. */
+	public static final double LILY_MIN_FALL = 3.0;
+
+	/** Stepping stones: water crossed (blocks between the banks; 7 gives 3 stones), how deep it may be, and a stone every this many blocks. */
+	public static final int STEPPING_MIN_WIDTH = 7;
+	public static final int STEPPING_MAX_WIDTH = 14;
+	public static final int STEPPING_MAX_DEPTH = 5;
+	public static final int STEPPING_SPACING = 2;
+
+	/** Flower pots on a bench: how many pots (the bench's length), least and most. */
+	public static final int BENCH_MIN_POTS = 3;
+	public static final int BENCH_MAX_POTS = 4;
+	/** Flower pots on a bench: chance the odd pot is empty rather than holding a different plant. */
+	public static final float BENCH_EMPTY_CHANCE = 0.5F;
+
+	/** Complete the pattern: the pattern's size (4 = 4 by 4), and the chance its odd cell is a hole rather than the wrong block. */
+	public static final int PATTERN_SIZE = 4;
+	public static final float PATTERN_HOLE_CHANCE = 0.5F;
+
+	/** Cold campfires in caves: a room this many blocks across each way from the fire at its floor, and this tall over it. */
+	public static final int CAVE_ROOM_REACH = 4;
+	public static final int CAVE_ROOM_HEIGHT = 4;
+
+	/** Rune pattern: a row of 4 to 6 runes, or a grid of 2 or 3 rows of 3; the pattern repeats every 2 or 3 runes. */
+	public static final int RUNE_ROW_MIN = 4;
+	public static final int RUNE_ROW_MAX = 6;
+	public static final int RUNE_GRID_COLUMNS = 3;
+	public static final int RUNE_GRID_MAX_ROWS = 3;
+	public static final int RUNE_MIN_PERIOD = 2;
+	public static final int RUNE_MAX_PERIOD = 3;
+	/** Rune pattern: chance it's a grid rather than a row. */
+	public static final float RUNE_GRID_CHANCE = 0.5F;
+	/** Rune pattern: ticks the solved runes glow before they vanish, and the end rod puffs each one leaves. */
+	public static final int RUNE_GLOW_TICKS = 40;
+	public static final int RUNE_VANISH_PARTICLES = 3;
+
 	private WanderingsTuning() {
 	}
 }
