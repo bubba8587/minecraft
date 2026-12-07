@@ -269,7 +269,7 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 			if (site == null) {
 				throw new AssertionError("no " + kind + " in the cave room");
 			}
-			Direction face = kind == Site.Kind.RUNE_PATTERN ? RuneLink.face(level, site.ref()) : null;
+			Direction face = kind == Site.Kind.RUNE_PATTERN ? site.runeFace(level) : null;
 			Vec3 target = Vec3.atCenterOf(site.pos());
 			eye[0] = face != null ? target.add(face.getStepX() * 4.5, 0.6, face.getStepZ() * 4.5) : Vec3.atCenterOf(c).add(0, 2.2, -ROOM + 1.5);
 			eye[1] = target;
@@ -366,7 +366,7 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 
 	/** A player's-eye view of a site: the nearest open spot a few blocks out and up that sees it, looking at it. */
 	private static Shot view(ServerLevel level, Site site, String name) {
-		Direction face = site.kind() == Site.Kind.RUNE_PATTERN ? RuneLink.face(level, site.ref()) : null;
+		Direction face = site.kind() == Site.Kind.RUNE_PATTERN ? site.runeFace(level) : null;
 		for (double out = 3.5; face != null && out >= 1.5; out -= 1) {
 			Vec3 runes = Vec3.atCenterOf(site.pos());
 			Vec3 eye = runes.add(face.getStepX() * out, 0.4, face.getStepZ() * out);

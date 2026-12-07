@@ -11,6 +11,7 @@ import io.github.bubba8587.bubbas_wanderings.registry.ModItems;
 import io.github.bubba8587.bubbas_wanderings.site.Site;
 import io.github.bubba8587.bubbas_wanderings.site.Sites;
 import io.github.bubba8587.bubbas_wanderings.structure.SitePiece;
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -178,15 +179,17 @@ public class StructureSitesGameTest {
 			helper.assertTrue(level.getBlockState(rim).is(Blocks.COBBLESTONE) || level.getBlockState(rim).is(Blocks.MOSSY_COBBLESTONE)
 					|| level.getBlockState(rim).is(Blocks.STONE), "a stone rim at " + rim.toShortString());
 		}
-		level.setChunkForced(mouth.getX() >> 4, mouth.getZ() >> 4, true);
-		ItemEntity nugget = new ItemEntity(level, mouth.getX() + 1.0, mouth.getY() + 1.5, mouth.getZ() + 1.0, new ItemStack(Items.GOLD_NUGGET));
-		nugget.setDeltaMovement(0, 0, 0);
-		level.addFreshEntity(nugget);
-		helper.succeedWhen(() -> {
-			helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(origin).inflate(8, 16, 8),
-					e -> e.getItem().is(ModItems.WANDERITE)).size() == 1, "a Wanderite from the well");
-			level.setChunkForced(mouth.getX() >> 4, mouth.getZ() >> 4, false);
+		entityTicking(helper, mouth);
+		ItemEntity[] nugget = { null };
+		helper.onEachTick(() -> {
+			if (nugget[0] == null && level.isPositionEntityTicking(mouth)) {
+				nugget[0] = new ItemEntity(level, mouth.getX() + 1.0, mouth.getY() + 1.5, mouth.getZ() + 1.0, new ItemStack(Items.GOLD_NUGGET));
+				nugget[0].setDeltaMovement(0, 0, 0);
+				level.addFreshEntity(nugget[0]);
+			}
 		});
+		helper.succeedWhen(() -> helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(origin).inflate(8, 16, 8),
+				e -> e.getItem().is(ModItems.WANDERITE)).size() == 1, "a Wanderite from the well (nugget dropped: " + (nugget[0] != null) + ")"));
 	}
 
 	/**
@@ -220,6 +223,24 @@ public class StructureSitesGameTest {
 		helper.assertTrue(!level.getBlockState(sea.above(5)).is(Blocks.WATER) && level.getBlockState(sea.above(5)).isSolid(), "the islet stands out of the water");
 		helper.assertTrue(level.getBlockState(sea).isSolid(), "the islet reaches the floor");
 		helper.succeed();
+	}
+
+	/**
+	 * Makes the chunk at {@code pos} entity-ticking: its neighbours out to 2 chunks generated now (a forced chunk only ticks
+	 * entities once they are, and worldgen far out takes longer than a fast-ticking test waits), then forced until the test ends.
+	 */
+	private static void entityTicking(GameTestHelper helper, BlockPos pos) {
+		ServerLevel level = helper.getLevel();
+		int cx = pos.getX() >> 4;
+		int cz = pos.getZ() >> 4;
+		for (int dx = -2; dx <= 2; dx++) {
+			for (int dz = -2; dz <= 2; dz++) {
+				level.getChunk(cx + dx, cz + dz);
+			}
+		}
+		if (level.setChunkForced(cx, cz, true)) {
+			TestCleanup.whenDone(helper, () -> level.setChunkForced(cx, cz, false));
+		}
 	}
 
 	/** A spot far from every test area for one milestone test's structure (n keeps one test's spots apart). */
