@@ -70,6 +70,7 @@ Every recipe-book recipe (crafting, cooking, smithing, stonecutting) in our mods
 | `nether_star_from_shards` | `nether_star` | `bubbas_reworked_mobs:nether_star_shard` | mod bubbas_reworked_mobs |
 | `soul_blaze_powder` | `bubbas_reworked_mobs:soul_blaze_powder` | `bubbas_reworked_mobs:soul_blaze_rod` | mod bubbas_reworked_mobs |
 | `soul_fire_charge` | `bubbas_reworked_mobs:soul_fire_charge` | `bubbas_reworked_mobs:soul_blaze_powder` | mod bubbas_reworked_mobs |
+| `chisel` | `bubbas_totems_artifacts:chisel` | `iron_ingot` | mod bubbas_totems_artifacts |
 | `bone_meal_from_bonefish` | `bone_meal` | `bubbas_world_tweaks:bonefish` | mod bubbas_world_tweaks |
 <!-- /recipe-unlocks -->
 
