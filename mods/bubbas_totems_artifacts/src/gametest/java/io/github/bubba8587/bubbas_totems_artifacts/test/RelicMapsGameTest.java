@@ -370,8 +370,7 @@ public class RelicMapsGameTest {
 				level.getChunk((x.getX() >> 4) + dx, (x.getZ() >> 4) + dz);
 			}
 		}
-		level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput(),
-				"place structure bubbas_totems_artifacts:relic_vault %d 64 %d".formatted(x.getX(), x.getZ()));
+		placeAsWorldgen(level, Relics.VAULT_STRUCTURE, x);
 		io.github.bubba8587.bubbas_totems_artifacts.relic.RunePanel panel = null;
 		for (int dx = -2; dx <= 2 && panel == null; dx++) {
 			for (int dz = -2; dz <= 2 && panel == null; dz++) {
@@ -390,6 +389,10 @@ public class RelicMapsGameTest {
 			level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
 		}
 		player.snapTo(vault.getX() + 0.5, vault.getY(), vault.getZ() - 1.5);
+		// Entering the vault earns Dig Here through vanilla's location trigger (it runs once a second for every player).
+		var digHere = level.getServer().getAdvancements().get(BubbasTotemsArtifacts.id("relic_vault"));
+		net.minecraft.advancements.triggers.CriteriaTriggers.LOCATION.trigger(player);
+		helper.assertTrue(player.getAdvancements().getOrStartProgress(digHere).isDone(), "standing in the vault at " + player.blockPosition() + " didn't earn Dig Here");
 		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.CHISEL));
 		var found = panel;
 		helper.runAtTickTime(40, () -> {
@@ -403,6 +406,7 @@ public class RelicMapsGameTest {
 			int max = size == 9 ? RelicTuning.GRAND_PRECARVED_MAX : RelicTuning.SMALL_PRECARVED_MAX;
 			helper.assertTrue(given >= min && given <= max, given + " runes given on a /" + size + " panel, expected " + min + "-" + max);
 			int clicks = 0;
+			long[] slowest = { 0L };
 			for (int i = 0; i < found.cells().size(); i++) {
 				BlockPos cell = found.cells().get(i);
 				var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(cell).relative(found.face(), 0.5), found.face(), cell, false);
@@ -414,13 +418,16 @@ public class RelicMapsGameTest {
 						&& io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes.at(level, cell, found.face()) != runes.get(i); k++) {
 					helper.assertTrue(level.getBlockState(vault).getValue(net.minecraft.world.level.block.VaultBlock.STATE)
 							== net.minecraft.world.level.block.entity.vault.VaultState.ACTIVE, "the vault opened before the panel was solved");
+					long t0 = System.nanoTime();
 					player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+					slowest[0] = Math.max(slowest[0], System.nanoTime() - t0);
 					clicks++;
 				}
 				helper.assertTrue(io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes.at(level, cell, found.face()) == runes.get(i),
 						"cell " + i + " never reached its rune");
 			}
-			System.out.println("[relic puzzle] " + name + " /" + size + ": " + given + " given, " + clicks + " chisel clicks to solve " + runes);
+			System.out.println("[relic puzzle] " + name + " /" + size + ": " + given + " given, " + clicks + " chisel clicks to solve " + runes
+					+ "; slowest click (the solving one) " + slowest[0] / 1000 + " us");
 		});
 		helper.succeedWhen(() -> {
 			var state = level.getBlockState(vault).getValue(net.minecraft.world.level.block.VaultBlock.STATE);
@@ -430,7 +437,42 @@ public class RelicMapsGameTest {
 					&& state != net.minecraft.world.level.block.entity.vault.VaultState.EJECTING, "still ejecting");
 			System.out.println("[relic puzzle] " + name + " /" + size + " vault gave: "
 					+ loot.stream().map(e -> e.getItem().getCount() + " " + e.getItem().getHoverName().getString()).toList());
+			// Picking the loot up (vanilla's pickup, its inventory_changed and recipe checks), each item timed alone
+			StringBuilder picked = new StringBuilder();
+			for (ItemEntity e : loot) {
+				String what = e.getItem().getHoverName().getString();
+				e.setNoPickUpDelay();
+				long t = System.nanoTime();
+				e.playerTouch(player);
+				picked.append(what).append(' ').append((System.nanoTime() - t) / 1000).append(" us; ");
+			}
+			System.out.println("[relic puzzle] " + name + " /" + size + " pickups: " + picked);
 		});
+	}
+
+	/**
+	 * The structure at {@code at}'s chunk built as worldgen builds it: generated, its start and references recorded in
+	 * the chunks (vanilla's /place skips that, so nothing that reads structures would see it), then placed chunk by chunk.
+	 */
+	static void placeAsWorldgen(ServerLevel level, ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> key, BlockPos at) {
+		var holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(key);
+		var generator = level.getChunkSource().getGenerator();
+		var randomState = level.getChunkSource().randomState();
+		var start = holder.value().generate(holder, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
+				randomState.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), level.getSeed(),
+				net.minecraft.world.level.ChunkPos.containing(at), 0, level, b -> true);
+		if (!start.isValid()) {
+			throw new IllegalStateException("no " + key.identifier() + " at " + at);
+		}
+		io.github.bubba8587.bubbas_totems_artifacts.shared.world.BuiltStructures.record(level, key, start.getChunkPos(), start.getPieces());
+		BoundingBox box = start.getBoundingBox();
+		for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+			for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
+				var c = new net.minecraft.world.level.ChunkPos(cx, cz);
+				start.placeInChunk(level, level.structureManager(), generator, level.getRandom(),
+						new BoundingBox(c.getMinBlockX(), level.getMinY(), c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxY() + 1, c.getMaxBlockZ()), c);
+			}
+		}
 	}
 
 	/** The pedestal holds its prime: the statue (facing the door), or the weapon on a display or in a glow frame on the pedestal's front. */
@@ -684,6 +726,20 @@ public class RelicMapsGameTest {
 			helper.assertTrue(level.getBlockState(wall.south()).isAir() && level.getBlockState(wall.south().above()).isAir(), "no stair landing behind the wall");
 			helper.assertTrue(vault.door().getY() < wall.getY() && level.getBlockState(vault.door()).is(Blocks.IRON_DOOR), "the vault isn't under the crypt");
 			helper.assertTrue(flood(level, vault.roomCentre(), vault.getBoundingBox()) != null, "the crypt vault isn't sealed");
+			// Entering it earns Dig Here (vanilla's location trigger), though it stands in the crypt yard's structure, not a relic_vault
+			List<net.minecraft.world.level.levelgen.structure.StructurePiece> pieces = new ArrayList<>(List.of(crypt));
+			pieces.addAll(extra);
+			io.github.bubba8587.bubbas_totems_artifacts.shared.world.BuiltStructures.record(level,
+					io.github.bubba8587.bubbas_reworked_mobs.grave.Graveyards.CRYPT_YARD_KEY, net.minecraft.world.level.ChunkPos.containing(crypt.gate()), pieces);
+			var digHere = level.getServer().getAdvancements().get(BubbasTotemsArtifacts.id("relic_vault"));
+			net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+			player.snapTo(Vec3.atBottomCenterOf(vault.stairTop()));
+			net.minecraft.advancements.triggers.CriteriaTriggers.LOCATION.trigger(player);
+			helper.assertFalse(player.getAdvancements().getOrStartProgress(digHere).isDone(), "Dig Here at the top of the vault's stair");
+			player.snapTo(Vec3.atBottomCenterOf(vault.roomCentre()));
+			net.minecraft.advancements.triggers.CriteriaTriggers.LOCATION.trigger(player);
+			helper.assertTrue(player.getAdvancements().getOrStartProgress(digHere).isDone(), "standing in the crypt vault didn't earn Dig Here");
+			level.getServer().getPlayerList().remove(player);
 			helper.succeed();
 		}
 

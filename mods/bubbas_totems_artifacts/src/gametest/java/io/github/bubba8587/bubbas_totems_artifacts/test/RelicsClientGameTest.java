@@ -150,6 +150,69 @@ public class RelicsClientGameTest implements FabricClientGameTest {
 		} else {
 			pedestal(context, server, ped, name);
 		}
+		unlockTimed(context, server, piece, name);
+	}
+
+	/**
+	 * The real unlock as a player does it (the last rune carved, RunePanel.carved), timed: each tick's wall time (one
+	 * client frame plus one server tick) for 20 ticks before and 60 after, and the particles alive, printed for the spec.
+	 */
+	private static void unlockTimed(ClientGameTestContext context, TestServerContext server, RelicVaultPiece piece, String name) {
+		BlockPos back = piece.panelCells().getFirst();
+		server.runCommand("gamemode creative @p");
+		tp(context, server, piece.door().getX() + 0.5, piece.door().getY(), back.getZ() - 2.5, 0, 5);
+		server.runOnServer(s -> {
+			java.util.List<BlockPos> cells = piece.panelCells();
+			java.util.List<Integer> runes = RelicRunes.of(s.overworld().getSeed(), "wondrous_crab", cells.size());
+			for (int i = 0; i < cells.size(); i++) {
+				Runes.set(s.overworld(), cells.get(i), Direction.NORTH, i == cells.size() - 1 ? (runes.get(i) + 1) % 26 : runes.get(i));
+			}
+			s.overworld().getChunkAt(cells.getFirst()).getAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.RUNE_PANELS)
+					.getFirst().light(s.overworld(), false);
+		});
+		context.waitTicks(40);
+		long[] before = new long[20];
+		for (int i = 0; i < before.length; i++) {
+			long t = System.nanoTime();
+			context.waitTick();
+			before[i] = System.nanoTime() - t;
+		}
+		long t0 = System.nanoTime();
+		server.runOnServer(s -> {
+			java.util.List<BlockPos> cells = piece.panelCells();
+			java.util.List<Integer> runes = RelicRunes.of(s.overworld().getSeed(), "wondrous_crab", cells.size());
+			var player = s.getPlayerList().getPlayers().getFirst();
+			Runes.set(s.overworld(), cells.getLast(), Direction.NORTH, runes.getLast());
+			io.github.bubba8587.bubbas_totems_artifacts.relic.RunePanel.carved(s.overworld(), player, cells.getLast(), Direction.NORTH);
+		});
+		long serverCall = System.nanoTime() - t0;
+		long[] after = new long[60];
+		String[] particles = new String[after.length];
+		for (int i = 0; i < after.length; i++) {
+			long t = System.nanoTime();
+			context.waitTick();
+			after[i] = System.nanoTime() - t;
+			if (i % 20 == 19) {
+				particles[i] = context.computeOnClient(mc -> mc.particleEngine.countParticles());
+			}
+		}
+		java.util.Arrays.sort(before);
+		long worst = 0;
+		int worstAt = 0;
+		for (int i = 0; i < after.length; i++) {
+			if (after[i] > worst) {
+				worst = after[i];
+				worstAt = i;
+			}
+		}
+		StringBuilder firstTicks = new StringBuilder();
+		for (int i = 0; i < 5; i++) {
+			firstTicks.append(after[i] / 100_000 / 10.0).append(' ');
+		}
+		System.out.println("[relic unlock timing] " + name + ": unlock call " + serverCall / 100_000 / 10.0 + " ms; ticks before median "
+				+ before[before.length / 2] / 100_000 / 10.0 + " ms, max " + before[before.length - 1] / 100_000 / 10.0 + " ms; after: first five "
+				+ firstTicks + "ms, worst " + worst / 100_000 / 10.0 + " ms at tick " + worstAt + "; particles at 1/2/3 s: " + particles[19] + " | "
+				+ particles[39] + " | " + particles[59]);
 	}
 
 	private static void solve(ClientGameTestContext context, TestServerContext server, RelicVaultPiece piece, boolean lit) {

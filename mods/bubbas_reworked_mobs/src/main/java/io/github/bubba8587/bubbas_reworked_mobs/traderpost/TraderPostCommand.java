@@ -37,6 +37,8 @@ public final class TraderPostCommand {
 
 	private static int place(CommandContext<CommandSourceStack> c, long seed) {
 		TraderPostPiece piece = build(c.getSource().getLevel(), BlockPos.containing(c.getSource().getPosition()), seed);
+		io.github.bubba8587.bubbas_reworked_mobs.shared.world.BuiltStructures.record(c.getSource().getLevel(), TraderPosts.KEY,
+				net.minecraft.world.level.ChunkPos.containing(piece.centre()), java.util.List.of(piece));
 		c.getSource().sendSuccess(() -> Component.literal("Built a trader post at %s (seed %d).".formatted(piece.centre().toShortString(), seed)), true);
 		return 1;
 	}

@@ -130,7 +130,7 @@ public class TotemStatueGameTest {
 	}
 
 	/**
-	 * Every totem's statue drops its own totem, and a statue saved before the {@code totem} property existed (only its
+	 * Every totem's statue drops its own totem and pick block gives it, and a statue saved before the {@code totem} property existed (only its
 	 * facing) loads as a warding statue.
 	 */
 	@net.fabricmc.fabric.api.gametest.v1.GameTest(maxTicks = 5)
@@ -139,6 +139,8 @@ public class TotemStatueGameTest {
 			BlockState state = TotemStatueBlock.stateFor(type);
 			List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)), null);
 			helper.assertTrue(drops.size() == 1 && drops.getFirst().is(type.item()), type + " statue drops " + drops);
+			ItemStack picked = state.getCloneItemStack(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)), true);
+			helper.assertTrue(picked.is(type.item()), type + " statue picks " + picked);
 		}
 		net.minecraft.nbt.CompoundTag old = new net.minecraft.nbt.CompoundTag();
 		old.putString("id", "bubbas_totems_artifacts:totem_statue");

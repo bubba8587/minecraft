@@ -100,24 +100,41 @@ public final class Runes {
 
 	/** Lights or puts out the rune on a face, if it has one; a lit one is toward {@code toward} (its panel's vault), if given. */
 	public static void light(Level level, BlockPos pos, Direction face, boolean lit, @Nullable BlockPos toward) {
-		Optional<BlockPos> target = lit ? Optional.ofNullable(toward) : Optional.empty();
-		ChunkAccess chunk = level.getChunkAt(pos);
-		List<Carving> old = chunk.getAttached(ModAttachments.RUNES);
-		if (old == null) {
-			return;
+		java.util.Map<BlockPos, @Nullable BlockPos> one = new java.util.HashMap<>();
+		one.put(pos, toward);
+		lightAll(level, face, lit, one);
+	}
+
+	/**
+	 * Lights or puts out many faces' runes at once (a whole panel), each lit one toward its own target: one write, so one
+	 * sync to watching players, per chunk instead of one per rune.
+	 */
+	public static void lightAll(Level level, Direction face, boolean lit, java.util.Map<BlockPos, @Nullable BlockPos> towardByCell) {
+		java.util.Map<Long, List<BlockPos>> byChunk = new java.util.LinkedHashMap<>();
+		for (BlockPos pos : towardByCell.keySet()) {
+			byChunk.computeIfAbsent(net.minecraft.world.level.ChunkPos.pack(pos), k -> new ArrayList<>()).add(pos);
 		}
-		List<Carving> list = new ArrayList<>(old.size());
-		boolean changed = false;
-		for (Carving c : old) {
-			if (c.face() == face && c.pos().equals(pos) && (c.lit() != lit || !c.toward().equals(target))) {
-				list.add(new Carving(c.pos(), face, c.rune(), lit, target));
-				changed = true;
-			} else {
-				list.add(c);
+		for (List<BlockPos> cells : byChunk.values()) {
+			ChunkAccess chunk = level.getChunkAt(cells.getFirst());
+			List<Carving> old = chunk.getAttached(ModAttachments.RUNES);
+			if (old == null) {
+				continue;
 			}
-		}
-		if (changed) {
-			put(chunk, list);
+			List<Carving> list = new ArrayList<>(old.size());
+			boolean changed = false;
+			for (Carving c : old) {
+				Optional<BlockPos> target = lit && c.face() == face && towardByCell.containsKey(c.pos())
+						? Optional.ofNullable(towardByCell.get(c.pos())) : Optional.empty();
+				if (c.face() == face && towardByCell.containsKey(c.pos()) && (c.lit() != lit || !c.toward().equals(target))) {
+					list.add(new Carving(c.pos(), face, c.rune(), lit, target));
+					changed = true;
+				} else {
+					list.add(c);
+				}
+			}
+			if (changed) {
+				put(chunk, list);
+			}
 		}
 	}
 

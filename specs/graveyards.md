@@ -76,7 +76,7 @@ Code: `grave/CryptYardStructure`, `CryptYardPiece`, `YardKinds`, `Graveyards`, `
 
 ### Command
 
-Ops only. Both build a yard straight into the world with its gate at the player's feet, the yard running south. It is not a structure: `/locate` doesn't find it, and caretaker endermen treat it as ordinary blocks. The command build registers its yard for wisps by hand.
+Ops only. Both build a yard straight into the world with its gate at the player's feet, the yard running south. It is recorded as a `crypt_yard` structure (start in the gate's chunk, references in every chunk it covers: `BuiltStructures.record`, `specs/build.md`), so location advancements, structure lookups and wisps see it as they see a generated one; `/locate` still doesn't find it (it searches by placement). The command build registers its yard for wisps by hand too, under the same id.
 - `/bubbas_reworked_mobs graveyard place [crypt|nocrypt] [seed]`: size, state and wealth from the seed.
 - `/bubbas_reworked_mobs graveyard build <lone|small|medium|large> <kept|overgrown|sunken|collapsed|nearly_gone> <none|pauper|family|noble>`: that kind at the size's largest, random seed.
 
