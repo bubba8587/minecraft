@@ -2,11 +2,13 @@
 package io.github.bubba8587.bubbas_world_tweaks.golem.tether;
 
 import java.util.ArrayList;
+import java.util.SplittableRandom;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import io.github.bubba8587.bubbas_world_tweaks.shared.ai.Phases;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
@@ -19,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -43,6 +46,9 @@ import org.jspecify.annotations.Nullable;
 
 /** Tether Golem (cave diver): trails a tidy return line and cycles between remembered Lodestone stations when leashed. */
 public class TetherGolem extends AbstractGolem {
+	/** The mind's states (specs/world-tweaks/tether-golem.md "Mind"). */
+	public enum State { PARKED, FOLLOWING, COUNTDOWN, REELING, FLINCH, LANDING, GIVING_UP, STARTLED }
+
 	private static final EntityDataAccessor<Boolean> DATA_FOLLOWING = SynchedEntityData.defineId(TetherGolem.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_REELING = SynchedEntityData.defineId(TetherGolem.class, EntityDataSerializers.BOOLEAN);
 	private static final float GLOW_STEP = 0.12F;
@@ -57,6 +63,7 @@ public class TetherGolem extends AbstractGolem {
 	private final TetherPath path = new TetherPath();
 	private int transitTargetIndex = -1;
 
+	private final Phases<State> mind;
 	private @Nullable UUID ownerUuid;
 	private @Nullable Direction moveDirection;
 	private int flightSteps;
@@ -64,12 +71,12 @@ public class TetherGolem extends AbstractGolem {
 	private double targetDeltaX;
 	private double targetDeltaY;
 	private double targetDeltaZ;
-	private int reelPauseTicks;
 	private int cargoWaitTicks;
 	private int reelStuckTicks;
-	private int landingTicks;
 	private @Nullable Vec3 reelLastPos;
 	private boolean reelSuppressed;
+	private @Nullable Entity startledBy;
+	private @Nullable Entity lookAt;
 
 	private float glow;
 	private float glowO;
@@ -77,6 +84,49 @@ public class TetherGolem extends AbstractGolem {
 	public TetherGolem(EntityType<? extends TetherGolem> type, Level level) {
 		super(type, level);
 		this.setNoGravity(true);
+		this.mind = Phases.of("tether golem", State.class)
+				.random(new SplittableRandom(this.getRandom().nextLong()))
+				.openEnded(State.PARKED, "the player's stay: waits where it was left")
+				.openEnded(State.FOLLOWING, "the player's follow order, as a tamed pet's; with its player away it only hovers")
+				.then(State.COUNTDOWN, WorldTweaksTuning.TETHER_REEL_PAUSE_TICKS, State.REELING)
+				.limit(State.REELING, WorldTweaksTuning.TETHER_REEL_MAX_TICKS, State.PARKED)
+				.then(State.FLINCH, WorldTweaksTuning.TETHER_FLINCH_TICKS, State.REELING)
+				.then(State.LANDING, WorldTweaksTuning.TETHER_ARRIVE_HOLD_TICKS, State.PARKED)
+				.then(State.GIVING_UP, WorldTweaksTuning.TETHER_GIVE_UP_TICKS, State.PARKED)
+				.limit(State.STARTLED, WorldTweaksTuning.GOLEM_STARTLED_TICKS, State.PARKED)
+				.beat(State.FOLLOWING, WorldTweaksTuning.TETHER_FOLLOW_BEAT_TICKS)
+				.beat(State.COUNTDOWN, WorldTweaksTuning.TETHER_COUNTDOWN_BEAT_TICKS)
+				.beat(State.FLINCH, WorldTweaksTuning.TETHER_FLINCH_TICKS)
+				.beat(State.GIVING_UP, WorldTweaksTuning.TETHER_GIVE_UP_TICKS)
+				.beat(State.STARTLED, WorldTweaksTuning.GOLEM_STARTLE_BEAT_TICKS)
+				.onEnter(State.PARKED, r -> this.cancelReel())
+				.onEnter(State.FOLLOWING, r -> this.cancelReel())
+				.onEnter(State.GIVING_UP, r -> this.cancelReel())
+				.onEnter(State.STARTLED, r -> this.cancelReel())
+				.onEnter(State.COUNTDOWN, r -> this.setFollowing(false))
+				.start(State.PARKED);
+		if (!level.isClientSide()) {
+			this.mind.track(this);
+		}
+	}
+
+	public State state() {
+		return this.mind.state();
+	}
+
+	/** On a trip: counting down, reeling, flinching or landing. */
+	private boolean onTrip() {
+		if (this.level().isClientSide()) {
+			return this.isReeling();
+		}
+		State s = this.mind.state();
+		return s == State.COUNTDOWN || this.carrying();
+	}
+
+	/** Carrying its cargo along: reeling, flinching or landing (a player on the lead hangs from it). */
+	private boolean carrying() {
+		State s = this.mind.state();
+		return s == State.REELING || s == State.FLINCH || s == State.LANDING;
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -114,8 +164,9 @@ public class TetherGolem extends AbstractGolem {
 		this.entityData.set(DATA_REELING, reeling);
 	}
 
+	/** Ticks left of the countdown before a trip, or 0. */
 	public int reelPauseTicks() {
-		return this.reelPauseTicks;
+		return this.mind.is(State.COUNTDOWN) ? Math.max(1, WorldTweaksTuning.TETHER_REEL_PAUSE_TICKS - this.mind.ticksIn()) : 0;
 	}
 
 	/** Current active Lodestone station, or null if none is bound. */
@@ -138,7 +189,7 @@ public class TetherGolem extends AbstractGolem {
 		this.legs.clear();
 		this.closingLeg = null;
 		this.stationIndex = 0;
-		this.cancelReel();
+		this.endTrip("rebuilt");
 		if (pos != null) {
 			BlockPos imm = pos.immutable();
 			this.stations.add(imm);
@@ -165,7 +216,7 @@ public class TetherGolem extends AbstractGolem {
 			this.closingLeg = leg;
 			this.stationIndex = 0;
 			this.path.anchor(imm);
-			this.cancelReel();
+			this.endTrip("linked a Lodestone");
 			return true;
 		}
 		if (existing >= 0 && existing != this.stationIndex && this.path.size() >= 2) {
@@ -184,7 +235,7 @@ public class TetherGolem extends AbstractGolem {
 			}
 			this.stationIndex = existing;
 			this.path.anchor(imm);
-			this.cancelReel();
+			this.endTrip("linked a Lodestone");
 			return true;
 		}
 		if (existing >= 0 || this.stations.size() >= WorldTweaksTuning.TETHER_MAX_STATIONS) {
@@ -209,7 +260,7 @@ public class TetherGolem extends AbstractGolem {
 			this.stationIndex = 0;
 		}
 		this.path.anchor(imm);
-		this.cancelReel();
+		this.endTrip("linked a Lodestone");
 		return true;
 	}
 
@@ -251,12 +302,12 @@ public class TetherGolem extends AbstractGolem {
 
 	@Override
 	public double leashSnapDistance() {
-		return this.isReeling() || this.reelPauseTicks > 0 ? 18.0 : super.leashSnapDistance();
+		return this.onTrip() ? 18.0 : super.leashSnapDistance();
 	}
 
 	@Override
 	public boolean checkElasticInteractions(Entity holder, Leashable.LeashData data) {
-		if (this.isReeling() || this.reelPauseTicks > 0) {
+		if (this.onTrip()) {
 			return false;
 		}
 		return super.checkElasticInteractions(holder, data);
@@ -316,9 +367,9 @@ public class TetherGolem extends AbstractGolem {
 			}
 			return InteractionResult.SUCCESS;
 		}
-		if (this.isReeling() || this.reelPauseTicks > 0) {
-			this.cancelReel();
+		if (this.onTrip()) {
 			this.reelSuppressed = true;
+			this.mind.go(State.PARKED, "trip called off by its player");
 			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 0.7F);
 			return InteractionResult.SUCCESS;
 		}
@@ -345,13 +396,29 @@ public class TetherGolem extends AbstractGolem {
 		if (this.transitTargetIndex >= 0 && this.transitTargetIndex != this.stationIndex && !this.stations.isEmpty()) {
 			restoreReturnPath(this.stationIndex, this.transitTargetIndex);
 		}
-		this.reelPauseTicks = 0;
 		this.cargoWaitTicks = 0;
 		this.reelStuckTicks = 0;
 		this.reelLastPos = null;
-		this.landingTicks = 0;
 		this.transitTargetIndex = -1;
 		this.setReeling(false);
+	}
+
+	/** Ends a trip now (the mind parks), or tidies the line if it isn't on one. */
+	private void endTrip(String reason) {
+		if (!this.level().isClientSide() && this.onTrip()) {
+			this.mind.go(State.PARKED, reason);
+		} else {
+			this.cancelReel();
+		}
+	}
+
+	/** Gives the trip up: holds still with the low lock sound, then parks; {@code holdOff} keeps it from leaving again until the lead comes off. */
+	private void giveUp(String reason, boolean holdOff) {
+		this.reelSuppressed |= holdOff;
+		this.setDeltaMovement(Vec3.ZERO);
+		if (this.mind.go(State.GIVING_UP, reason)) {
+			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.8F, 0.55F);
+		}
 	}
 
 	/** Rebuilds {@link #path} anchored at {@code stations[from]} up to our current position after an aborted transit. */
@@ -405,54 +472,9 @@ public class TetherGolem extends AbstractGolem {
 		List<Entity> cargo = collectLeashedCargo(server);
 		if (cargo.isEmpty()) {
 			this.reelSuppressed = false;
-			if (this.isReeling() || this.reelPauseTicks > 0) {
-				this.cancelReel();
-			}
-		} else if (!this.reelSuppressed && !this.stations.isEmpty() && !this.isReeling() && this.reelPauseTicks <= 0) {
-			if (!atCurrentStation()) {
-				if (isStationClearOrUnloaded(server, this.stations.get(this.stationIndex))) {
-					this.setFollowing(false);
-					this.transitTargetIndex = this.stationIndex;
-					this.reelPauseTicks = WorldTweaksTuning.TETHER_REEL_PAUSE_TICKS;
-					this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 1.35F);
-				}
-			} else if (this.stations.size() >= 2) {
-				int nextIndex = (this.stationIndex + 1) % this.stations.size();
-				if (isStationClearOrUnloaded(server, this.stations.get(nextIndex))) {
-					this.setFollowing(false);
-					loadTransitPath(this.stationIndex, nextIndex);
-					this.transitTargetIndex = nextIndex;
-					this.reelPauseTicks = WorldTweaksTuning.TETHER_REEL_PAUSE_TICKS;
-					this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 1.35F);
-				}
-			}
 		}
-
-		if (this.reelPauseTicks > 0) {
-			if (!isDestinationClear(server)) {
-				this.cancelReel();
-				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.8F, 0.55F);
-			} else {
-				this.reelPauseTicks--;
-				this.setDeltaMovement(this.getDeltaMovement().scale(0.75));
-				if (this.reelPauseTicks % 15 == 0) {
-					Vec3 c = this.centerPos();
-					server.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 5, 0.25, 0.25, 0.25, 0.02);
-					this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 1.0F + 0.1F * (3 - this.reelPauseTicks / 20));
-				}
-				if (this.reelPauseTicks == 0) {
-					this.setReeling(true);
-					this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.5F);
-					this.playSound(SoundEvents.BEACON_ACTIVATE, 0.7F, 1.3F);
-				}
-			}
-		} else if (this.isReeling()) {
-			tickReel(server, cargo);
-		} else if (this.isFollowing()) {
-			tickFollow(server);
-		} else {
-			this.setDeltaMovement(this.getDeltaMovement().scale(0.8));
-		}
+		this.tickMind(server, cargo);
+		this.setReeling(this.carrying());
 
 		Vec3 vel = this.getDeltaMovement();
 		if (vel.lengthSqr() > 1e-5) {
@@ -460,21 +482,18 @@ public class TetherGolem extends AbstractGolem {
 			if (this.horizontalCollision || this.verticalCollision) {
 				this.flightSteps = 0;
 			}
-			double yaw = Math.atan2(-vel.x, vel.z) * Mth.RAD_TO_DEG;
-			this.setYRot((float) yaw);
-			this.yBodyRot = this.getYRot();
-			this.yHeadRot = this.getYRot();
 		}
+		this.turn(vel);
 		if (!this.stations.isEmpty()) {
 			if (this.path.isEmpty()) {
 				this.path.anchor(this.stations.get(this.stationIndex));
 			}
-			if (this.isFollowing() && !this.isReeling()) {
+			if (this.isFollowing() && !this.onTrip()) {
 				this.path.record(server, this.centerPos());
 			}
 			if (server.getGameTime() % WorldTweaksTuning.TETHER_PARTICLE_INTERVAL == 0) {
 				this.path.emitParticles(server, this.centerPos(), server.getGameTime(), false, isDestinationClear(server));
-				if (!this.isReeling() && !this.isFollowing() && !this.legs.isEmpty()) {
+				if (!this.onTrip() && !this.isFollowing() && !this.legs.isEmpty()) {
 					int nextIdx = (this.stationIndex + 1) % this.stations.size();
 					boolean legValid = isStationClearOrUnloaded(server, this.stations.get(nextIdx));
 					TetherPath shown = this.stationIndex == this.stations.size() - 1 && this.closingLeg != null
@@ -484,6 +503,159 @@ public class TetherGolem extends AbstractGolem {
 				}
 			}
 		}
+	}
+
+	private void tickMind(ServerLevel server, List<Entity> cargo) {
+		State before = this.mind.state();
+		this.mind.tick();
+		if (before == State.LANDING && this.mind.is(State.PARKED)) {
+			this.arrived(server, cargo);
+		} else if (before == State.COUNTDOWN && this.mind.is(State.REELING)) {
+			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.5F);
+			this.playSound(SoundEvents.BEACON_ACTIVATE, 0.7F, 1.3F);
+		}
+		this.lookAt = null;
+		switch (this.mind.state()) {
+			case PARKED -> {
+				if (!this.tryDepart(server, cargo) && this.isFollowing()) {
+					this.mind.go(State.FOLLOWING, "following its player");
+				}
+				this.setDeltaMovement(this.getDeltaMovement().scale(0.8));
+			}
+			case FOLLOWING -> {
+				if (!this.isFollowing()) {
+					this.mind.go(State.PARKED, "told to stay");
+					this.setDeltaMovement(this.getDeltaMovement().scale(0.8));
+				} else if (!this.tryDepart(server, cargo)) {
+					this.tickFollow(server);
+				}
+			}
+			case COUNTDOWN -> this.tickCountdown(server, cargo);
+			case REELING -> this.tickReel(server, cargo);
+			case FLINCH -> {
+				if (cargo.isEmpty()) {
+					this.mind.go(State.PARKED, "lead cut");
+					return;
+				}
+				this.setDeltaMovement(Vec3.ZERO);
+				this.lookAt = this.startledBy;
+				Vec3 here = this.centerPos();
+				for (Entity e : cargo) {
+					if (e instanceof Player) {
+						this.towPlayer(e, here);
+					}
+				}
+			}
+			case LANDING -> this.tickLanding(server, cargo);
+			case GIVING_UP -> this.setDeltaMovement(this.getDeltaMovement().scale(0.5));
+			case STARTLED -> this.tickStartled();
+		}
+	}
+
+	/** Leashed cargo and somewhere clear to take it: starts the countdown (true), back to its Lodestone or on to the next. */
+	private boolean tryDepart(ServerLevel server, List<Entity> cargo) {
+		if (cargo.isEmpty() || this.reelSuppressed || this.stations.isEmpty()) {
+			return false;
+		}
+		if (!atCurrentStation()) {
+			if (!isStationClearOrUnloaded(server, this.stations.get(this.stationIndex))) {
+				return false;
+			}
+			this.transitTargetIndex = this.stationIndex;
+		} else if (this.stations.size() >= 2) {
+			int nextIndex = (this.stationIndex + 1) % this.stations.size();
+			if (!isStationClearOrUnloaded(server, this.stations.get(nextIndex))) {
+				return false;
+			}
+			loadTransitPath(this.stationIndex, nextIndex);
+			this.transitTargetIndex = nextIndex;
+		} else {
+			return false;
+		}
+		this.lookAt = cargo.getFirst();
+		this.mind.go(State.COUNTDOWN, "leashed");
+		this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 1.35F);
+		return true;
+	}
+
+	/** The wait before a trip: rising chimes, the lead still on, the destination still clear. */
+	private void tickCountdown(ServerLevel server, List<Entity> cargo) {
+		if (cargo.isEmpty() || this.stations.isEmpty()) {
+			this.mind.go(State.PARKED, "lead cut");
+			return;
+		}
+		if (!isDestinationClear(server)) {
+			this.giveUp("destination covered", false);
+			return;
+		}
+		if (this.mind.settling()) {
+			this.lookAt = cargo.getFirst();
+		}
+		this.setDeltaMovement(this.getDeltaMovement().scale(0.75));
+		int left = this.reelPauseTicks();
+		if (left % 15 == 0) {
+			Vec3 c = this.centerPos();
+			server.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 5, 0.25, 0.25, 0.25, 0.02);
+			this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 1.0F + 0.1F * (3 - left / 20));
+		}
+	}
+
+	/** Startled: stops and turns to the attacker through its beat, then backs away from them and hovers. */
+	private void tickStartled() {
+		Entity by = this.startledBy != null && this.startledBy.isAlive() && this.startledBy.level() == this.level() ? this.startledBy : null;
+		if (this.mind.settling() || by == null) {
+			this.lookAt = by;
+			this.setDeltaMovement(this.getDeltaMovement().scale(0.5));
+			return;
+		}
+		if (this.mind.ticksIn() > WorldTweaksTuning.GOLEM_STARTLE_BEAT_TICKS + WorldTweaksTuning.TETHER_STARTLE_DRIFT_TICKS) {
+			this.setDeltaMovement(this.getDeltaMovement().scale(0.8));
+			return;
+		}
+		Vec3 away = this.centerPos().subtract(by.getEyePosition()).multiply(1.0, 0.0, 1.0);
+		away = away.lengthSqr() < 1e-4 ? Vec3.ZERO : away.normalize();
+		Vec3 desired = away.add(0.0, 0.25, 0.0).scale(WorldTweaksTuning.TETHER_STARTLE_SPEED);
+		Vec3 cur = this.getDeltaMovement();
+		this.setDeltaMovement(cur.add(desired.subtract(cur).scale(0.3)));
+		this.lookAt = by;
+	}
+
+	/** Turns toward what it is reacting to, else toward where it glides, at most {@code TETHER_TURN_DEGREES} a tick. */
+	private void turn(Vec3 vel) {
+		float target;
+		if (this.lookAt != null) {
+			double dx = this.lookAt.getX() - this.getX();
+			double dz = this.lookAt.getZ() - this.getZ();
+			if (dx * dx + dz * dz < 1e-4) {
+				return;
+			}
+			target = (float) (Math.atan2(-dx, dz) * Mth.RAD_TO_DEG);
+		} else if (vel.horizontalDistanceSqr() > 1e-5) {
+			target = (float) (Math.atan2(-vel.x, vel.z) * Mth.RAD_TO_DEG);
+		} else {
+			return;
+		}
+		float yaw = Mth.approachDegrees(this.getYRot(), target, WorldTweaksTuning.TETHER_TURN_DEGREES);
+		this.setYRot(yaw);
+		this.yBodyRot = yaw;
+		this.yHeadRot = yaw;
+	}
+
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		boolean hurt = super.hurtServer(level, source, amount);
+		if (hurt && this.isAlive() && source.is(DamageTypeTags.PANIC_CAUSES)) {
+			this.startledBy = source.getEntity();
+			if (this.carrying()) {
+				this.mind.go(State.FLINCH, "hit while carrying");
+			} else {
+				if (this.mind.is(State.COUNTDOWN)) {
+					this.reelSuppressed = true;
+				}
+				this.mind.go(State.STARTLED, "hit");
+			}
+		}
+		return hurt;
 	}
 
 	/** Removes any loaded station whose Lodestone was broken, keeping surviving legs intact. */
@@ -522,7 +694,7 @@ public class TetherGolem extends AbstractGolem {
 					this.stationIndex = Math.min(this.stationIndex, this.stations.size() - 1);
 				}
 				this.transitTargetIndex = -1;
-				this.cancelReel();
+				this.endTrip("a Lodestone was broken");
 				if (!this.stations.isEmpty()) {
 					this.path.anchor(this.stations.get(this.stationIndex));
 				} else {
@@ -592,21 +764,15 @@ public class TetherGolem extends AbstractGolem {
 	/** Follows {@link #path} in reverse toward index 0 (destination Lodestone) while towing leashed cargo. */
 	private void tickReel(ServerLevel server, List<Entity> cargo) {
 		if (this.stations.isEmpty() || cargo.isEmpty()) {
-			this.cancelReel();
+			this.mind.go(State.PARKED, "lead cut");
 			return;
 		}
 		if (!isDestinationClear(server)) {
-			this.cancelReel();
-			this.setDeltaMovement(Vec3.ZERO);
-			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.8F, 0.55F);
+			this.giveUp("destination covered", false);
 			return;
 		}
 		if (this.tickCount % WorldTweaksTuning.TETHER_WINCH_SOUND_TICKS == 0) {
 			this.playSound(SoundEvents.CHAIN_STEP, 0.5F, 0.8F + this.random.nextFloat() * 0.2F);
-		}
-		if (this.landingTicks > 0) {
-			this.tickLanding(server, cargo);
-			return;
 		}
 		if (this.path.isEmpty()) {
 			int dest = this.transitTargetIndex >= 0 && this.transitTargetIndex < this.stations.size() ? this.transitTargetIndex : this.stationIndex;
@@ -626,7 +792,7 @@ public class TetherGolem extends AbstractGolem {
 			this.setPos(dest.getX() + 0.5, dest.getY() + 1.15, dest.getZ() + 0.5);
 			this.path.anchor(dest);
 			this.setDeltaMovement(Vec3.ZERO);
-			this.landingTicks = 1;
+			this.mind.go(State.LANDING, "arrived");
 			return;
 		}
 
@@ -641,9 +807,7 @@ public class TetherGolem extends AbstractGolem {
 		if (waitingForCargo) {
 			this.setDeltaMovement(this.getDeltaMovement().scale(0.7));
 			if (++this.cargoWaitTicks > WorldTweaksTuning.TETHER_CARGO_WAIT_TICKS) {
-				this.cancelReel();
-				this.reelSuppressed = true;
-				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.8F, 0.55F);
+				this.giveUp("its cargo fell behind", true);
 			}
 			return;
 		}
@@ -652,10 +816,7 @@ public class TetherGolem extends AbstractGolem {
 		this.reelLastPos = this.position();
 		this.reelStuckTicks = moved < 0.02 * 0.02 ? this.reelStuckTicks + 1 : 0;
 		if (this.reelStuckTicks > WorldTweaksTuning.TETHER_STUCK_TICKS) {
-			this.cancelReel();
-			this.reelSuppressed = true;
-			this.setDeltaMovement(Vec3.ZERO);
-			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.8F, 0.55F);
+			this.giveUp("wedged", true);
 			return;
 		}
 
@@ -672,8 +833,12 @@ public class TetherGolem extends AbstractGolem {
 		}
 	}
 
-	/** Arrived: holds still over its Lodestone with its riders still hanging on the lead, until they have landed or the wait is up. */
+	/** Arrived: holds still over its Lodestone with its riders still hanging on the lead, until they have landed (or LANDING's limit). */
 	private void tickLanding(ServerLevel server, List<Entity> cargo) {
+		if (cargo.isEmpty()) {
+			this.mind.go(State.PARKED, "lead cut");
+			return;
+		}
 		this.setDeltaMovement(Vec3.ZERO);
 		Vec3 here = this.centerPos();
 		boolean landed = true;
@@ -684,18 +849,23 @@ public class TetherGolem extends AbstractGolem {
 			landed = false;
 			this.towPlayer(e, here);
 		}
-		if (landed || ++this.landingTicks > WorldTweaksTuning.TETHER_ARRIVE_HOLD_TICKS) {
-			for (Entity e : cargo) {
-				if (e instanceof ServerPlayer rider) {
-					io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(rider, "tether_carried");
-				}
-			}
-			this.playSound(SoundEvents.BEACON_DEACTIVATE, 0.7F, 1.3F);
-			this.cancelReel();
-			this.reelSuppressed = true;
-			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.0F);
-			server.sendParticles(ParticleTypes.END_ROD, here.x, here.y, here.z, 12, 0.3, 0.3, 0.3, 0.03);
+		if (landed && this.mind.go(State.PARKED, "cargo landed")) {
+			this.arrived(server, cargo);
 		}
+	}
+
+	/** The trip is over: its riders get the advancement, it chimes, and waits for the lead to come off before another. */
+	private void arrived(ServerLevel server, List<Entity> cargo) {
+		for (Entity e : cargo) {
+			if (e instanceof ServerPlayer rider) {
+				io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(rider, "tether_carried");
+			}
+		}
+		Vec3 here = this.centerPos();
+		this.playSound(SoundEvents.BEACON_DEACTIVATE, 0.7F, 1.3F);
+		this.reelSuppressed = true;
+		this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.0F);
+		server.sendParticles(ParticleTypes.END_ROD, here.x, here.y, here.z, 12, 0.3, 0.3, 0.3, 0.03);
 	}
 
 	/** A player on its lead swings under it by {@link TetherLead}; here the server only spares them the fall and reports how far away they are. */
@@ -707,8 +877,13 @@ public class TetherGolem extends AbstractGolem {
 	/** Shulker-bullet-style cardinal gliding toward a hover spot beside/above the player, once the player has moved off. */
 	private void tickFollow(ServerLevel server) {
 		Player owner = this.ownerUuid == null ? null : server.getPlayerByUUID(this.ownerUuid);
-		if (owner == null || !owner.isAlive() || owner.isSpectator()) {
+		if (owner == null || !owner.isAlive() || owner.isSpectator() || owner.level() != this.level()) {
 			this.setDeltaMovement(this.getDeltaMovement().scale(0.8));
+			return;
+		}
+		if (this.mind.settling()) {
+			this.lookAt = owner;
+			this.setDeltaMovement(this.getDeltaMovement().scale(0.75));
 			return;
 		}
 		double maxRangeSqr = WorldTweaksTuning.TETHER_MAX_FOLLOW_RANGE * WorldTweaksTuning.TETHER_MAX_FOLLOW_RANGE;
@@ -905,9 +1080,14 @@ public class TetherGolem extends AbstractGolem {
 		}
 		output.storeNullable("owner", UUIDUtil.CODEC, this.ownerUuid);
 		output.putBoolean("following", this.isFollowing());
-		output.putBoolean("reeling", this.isReeling());
+		State saved = switch (this.mind.state()) {
+			case FLINCH -> State.REELING;
+			case GIVING_UP, STARTLED -> this.isFollowing() ? State.FOLLOWING : State.PARKED;
+			default -> this.mind.state();
+		};
+		output.putString("state", saved.name());
+		output.putInt("state_ticks", saved == this.mind.state() ? this.mind.ticksIn() : 0);
 		output.putBoolean("reel_suppressed", this.reelSuppressed);
-		output.putInt("reel_pause", this.reelPauseTicks);
 		output.putInt("transit_target", this.transitTargetIndex);
 		if (!this.path.isEmpty()) {
 			output.putIntArray("path", this.path.encode());
@@ -941,13 +1121,31 @@ public class TetherGolem extends AbstractGolem {
 		});
 		this.ownerUuid = input.read("owner", UUIDUtil.CODEC).orElse(null);
 		this.setFollowing(input.getBooleanOr("following", false));
-		this.setReeling(input.getBooleanOr("reeling", false));
 		this.reelSuppressed = input.getBooleanOr("reel_suppressed", false);
-		this.reelPauseTicks = input.getIntOr("reel_pause", 0);
 		this.transitTargetIndex = input.getIntOr("transit_target", -1);
+		State loaded = State.PARKED;
+		int ticks = input.getIntOr("state_ticks", 0);
+		String name = input.getStringOr("state", "");
+		for (State st : State.values()) {
+			if (st.name().equals(name)) {
+				loaded = st;
+			}
+		}
+		if (name.isEmpty()) {
+			// Saved before the mind: the reeling flag and the countdown's ticks left
+			int pause = input.getIntOr("reel_pause", 0);
+			loaded = input.getBooleanOr("reeling", false) ? State.REELING : pause > 0 ? State.COUNTDOWN : State.PARKED;
+			ticks = pause > 0 ? WorldTweaksTuning.TETHER_REEL_PAUSE_TICKS - pause : 0;
+		}
+		State resumeIn = loaded;
+		int resumeTicks = ticks;
 		input.getIntArray("path").ifPresent(this.path::decode);
 		if (!this.stations.isEmpty() && this.path.isEmpty()) {
 			this.path.anchor(this.stations.get(this.stationIndex));
 		}
+		if (resumeIn != this.mind.state()) {
+			this.mind.resume(resumeIn, resumeTicks, "loaded");
+		}
+		this.setReeling(this.carrying());
 	}
 }

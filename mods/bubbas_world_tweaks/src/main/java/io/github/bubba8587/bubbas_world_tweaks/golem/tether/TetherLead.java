@@ -8,6 +8,7 @@ import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import io.github.bubba8587.bubbas_world_tweaks.rope.RopeSwingPhysics;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
 
 /** A player carried on a reeling Tether Golem's lead hangs and swings under it as on a rope. */
 public final class TetherLead {
@@ -41,18 +42,27 @@ public final class TetherLead {
 		CLIENT_GOLEM.clear();
 	}
 
-	/** Called for each player every tick on both sides. */
-	public static void tick(Player player) {
+	/** The reeling golem carrying this player on its lead, or null. */
+	public static @Nullable TetherGolem carrier(Player player) {
 		Map<Integer, Integer> active = map(player);
 		Integer id = active.get(player.getId());
 		if (id == null) {
-			return;
+			return null;
 		}
 		Entity entity = player.level().getEntity(id);
 		if (!(entity instanceof TetherGolem golem) || !golem.isAlive() || !golem.isReeling() || golem.getLeashHolder() != player) {
 			if (!player.level().isClientSide() || entity != null) {
 				active.remove(player.getId(), id);
 			}
+			return null;
+		}
+		return golem;
+	}
+
+	/** Called for each player every tick on both sides. */
+	public static void tick(Player player) {
+		TetherGolem golem = carrier(player);
+		if (golem == null) {
 			return;
 		}
 		if (player.getAbilities().flying || player.isSpectator() || player.isPassenger() || player.isSleeping() || RopeSwingPhysics.holdsRope(player)) {

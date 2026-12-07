@@ -1,6 +1,7 @@
 // dte:C8,B18
 package io.github.bubba8587.bubbas_world_tweaks.lava;
 
+import io.github.bubba8587.bubbas_world_tweaks.HeldAloft;
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -49,6 +50,9 @@ public final class GeyserLift {
 		player.setDeltaMovement(vx, vy, vz);
 		if (player instanceof ServerPlayer sp) {
 			GeyserRides.lifted(sp);
+			if (lava) {
+				HeldAloft.note(sp);
+			}
 		}
 	}
 

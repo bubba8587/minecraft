@@ -42,5 +42,8 @@
 			"io.github.bubba8587.bubbas_world_tweaks.test.GlimmerClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.GolemShowcaseClientGameTest"
 		]
-	}
+	},
+	"mixins": [
+		"bubbas_world_tweaks-test.mixins.json"
+	]
 }
