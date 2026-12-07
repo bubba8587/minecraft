@@ -78,6 +78,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `mods/bubbas_totems_artifacts/` | `../specs/totems-artifacts/` (one file per totem) |
 | `mods/bubbas_infused_gems/`, `tools/gem-balance.py`, `tools/gem-textures.py` | `../specs/effect-gems/` |
 | `mods/bubbas_reworked_beacons/` | `../specs/reworked-beacons.md` |
+| `mods/bubbas_wanderings/` | `../specs/wanderings/` (sites, Wanderite, numbers: `python3 tools/report.py bubbas_wanderings density`) |
 | `mods/bubbas_reworked_mining/` | `../specs/reworked-mining.md` (the curve's numbers: `python3 tools/report.py mining curve`) |
 | `mods/bubbas_world_tweaks/` | `../specs/world-tweaks/` (golems, ropes/vines, glimmer, lava, generators, fortress, parasitic) |
 | `mods/bubbas_extra_recipes/`, `datapacks/` | `../specs/extra-recipes-mod.md`, `../specs/extra-recipes.md`, `../specs/pack-testing.md` |

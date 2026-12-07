@@ -80,6 +80,10 @@ None is in the owner's profile, so nothing could be run. From reading our recipe
 - `bubbas_infused_gems:invert_gem` (`InvertGemRecipe`, a 26.3 `BrewingRecipe` whose result depends on the gem) probably shows a gem going to a gem.
 - **Later:** run with EMI (and JEI) loaded. If they're missing, add a small soft-dependency plugin per viewer, or EMI's info pages, showing an example. That's more than an easy win without the viewer APIs at hand.
 
+## Our own mods together
+
+Optional links between Bubba's mods live in each project's spec and in its `fabric.mod.json` `suggests`; every mod works on its own. Planned and not yet built: Wanderings' links to Totems & Artifacts, Reworked Mobs and Infused Gems ([Wanderings, Compatibility](wanderings/README.md#compatibility)).
+
 ## Testing with other mods loaded
 
 `-PextraMods=<jar>[;<jar>...]` loads other mods' jars into a mod's dev runs (game tests and client tests) through `fabric.addMods`, next to Stormie's Spiders (`gradle/stormies-spiders.gradle`; Reworked Mobs and runs that load it). `python3 tools/compat-test.py <mod> <slug> [slug...] [--milestone] [--filter=<sel>] [--client=<parts>]` fetches 26.3 Fabric builds and their required Modrinth dependencies into `build/compat-mods/` and runs the target mod's tests against them. Client part `oracle` (Reworked Mobs) checks the terrain oracle on a normal world.

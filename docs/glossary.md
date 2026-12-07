@@ -259,9 +259,16 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 
 ## Wanderings
 
-- **Site**: one small exploration puzzle placed by worldgen (a lone block, a dig pattern, a cold campfire), recorded on its chunk with the one block whose state solves it; it pays one Wanderite, once. (`site/Sites`, `specs/wanderings/README.md`)
+- **Site**: one small exploration puzzle placed by worldgen, recorded on its chunk (an attachment) as its kind, the block whose state solves it and an optional second block it reads; solved by any block change that leaves it right, or (rings) by a player standing in it, it pays one Wanderite, once. Player pages call it a **puzzle site**. (`site/Site`, `site/Sites`, `specs/wanderings/README.md`)
 - **Wanderite**: the item a solved site pays, meant as currency for a top trade tier at the Wandering Trader and Wandering Visitors. (`registry/ModItems`, `specs/wanderings/README.md`)
+- **Lone block**: a site of one mossy cobblestone on a hilltop, ledge, tree top or stalagmite tip; breaking it solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
 - **Dig pattern**: a site made of an X of 9 ground blocks; digging its centre solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Cold campfire**: a site of one unlit campfire on a hilltop or in a cave mouth; lighting a campfire there solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Fairy ring** (**mushroom ring**, **flower ring**): a site of 12 plants of one kind around a 3 by 3 middle; a player standing on its centre block solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Standing stones**: a site of eight pillars in a ring with one cardinal pillar fallen inwards; rebuilding its column to the ring's height solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Trilithon**: a site of two 3-tall pillars a block apart whose lintel lies on the ground beside them; a stone or stone slab bridging their tops solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Twin boulders**: a site of two identical small boulders, one missing a block; filling the gap with the twin's block solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Solve tune**: the four rising note block chimes (last doubled by a bell) and sparkle burst every site plays when it pays. (`site/Sites`, `specs/wanderings/README.md`)
 
 ## Extra Recipes
 

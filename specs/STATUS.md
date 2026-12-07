@@ -204,8 +204,9 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: sites recorded on their chunk, checked on any block change or a player standing in a ring, paying one Wanderite once with a chime tune ([§](wanderings/README.md#sites))
 - built: lone block, dig pattern, cold campfire and mushroom ring sites above ground and in caves; flower ring, standing stones, trilithon and twin boulders above ground; about 1 in 25 chunks each layer ([§](wanderings/README.md#where-sites-go))
 - designed: lily pad dive, flower pots on a bench, complete the pattern, wishing well, look-through, stepping stones, flagpole, rune pattern ([§](wanderings/README.md#kinds-still-to-build))
-- designed: a Wanderite trade tier at the Wandering Trader and the three Wandering Visitors; goods not yet decided ([§](wanderings/README.md#open))
-- dropped: item frames, target blocks, polished stone in caves, flower counting or breaking in order, a treeline gap ([§](wanderings/README.md#kinds-still-to-build))
+- designed: a Wanderite trade tier at the Wandering Trader and the three Wandering Visitors, three trades per visit from each trader's rows ([§](wanderings/README.md#wanderite-trades))
+- designed: optional links to Totems & Artifacts (rune pattern), Reworked Mobs (flagpole's resting dead) and Infused Gems (an Apothecary gem trade) ([§](wanderings/README.md#compatibility))
+- dropped: item frames, target blocks, polished stone in caves, flower counting or breaking in order, a treeline gap, desert wells, abandoned camps, a ring around a giant mushroom, waterfall plunges, anything in the Nether ([§](wanderings/README.md#kinds-still-to-build))
 
 ## Repo
 - in progress: the Minecraft 26.4 port, branch `deep_freeze` (worktree `../minecraft-deep_freeze`)
