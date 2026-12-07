@@ -108,7 +108,7 @@ public final class SoulBurning {
 			entity.hurtServer(level, fireSource, fire);
 		} else if (fireResistant(entity)) {
 			var searSource = entity.damageSources().source(Soulfire.SOUL_SEAR);
-			entity.hurtServer(level, searSource, mitigatedContactSear(level, entity, vanillaAmount - fire, fireSource, searSource));
+			entity.hurtServer(level, searSource, mitigatedSear(level, entity, vanillaAmount - fire, fireSource, searSource));
 		} else {
 			entity.hurtServer(level, fireSource, vanillaAmount);
 		}
@@ -126,7 +126,7 @@ public final class SoulBurning {
 			hurt = entity.hurtServer(level, lavaSource, lava);
 		} else if (fireResistant(entity)) {
 			var searSource = entity.damageSources().source(Soulfire.SOUL_SEAR);
-			hurt = entity.hurtServer(level, searSource, mitigatedContactSear(level, entity, lava * (SoulfireTuning.SOUL_BONUS - 1.0F), lavaSource, searSource));
+			hurt = entity.hurtServer(level, searSource, mitigatedSear(level, entity, lava * (SoulfireTuning.SOUL_BONUS - 1.0F), lavaSource, searSource));
 		} else {
 			hurt = entity.hurtServer(level, lavaSource, lava * SoulfireTuning.SOUL_BONUS);
 		}
@@ -136,16 +136,18 @@ public final class SoulBurning {
 		}
 	}
 
-	/** Keeps Fire Resistance from increasing armored contact/lava damage (soul_sear bypasses armor for burn ticks). */
-	private static float mitigatedContactSear(ServerLevel level, Entity entity, float raw,
-			net.minecraft.world.damagesource.DamageSource fireSource, net.minecraft.world.damagesource.DamageSource searSource) {
-		if (!(entity instanceof net.minecraft.world.entity.LivingEntity living)) {
+	/** The soul part under Fire Resistance, reduced by the armour and fire protection the fire source would meet. */
+	private static float mitigatedSear(ServerLevel level, Entity entity, float raw, DamageSource fireSource, DamageSource searSource) {
+		if (!(entity instanceof LivingEntity living)) {
 			return raw;
 		}
-		float reduced = net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(living, raw, fireSource,
-				(float) living.getArmorValue(), (float) living.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS));
-		float fireProt = net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, living, fireSource);
-		float searProt = net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, living, searSource);
+		float reduced = raw;
+		if (!fireSource.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) {
+			reduced = net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(living, raw, fireSource,
+					(float) living.getArmorValue(), (float) living.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS));
+		}
+		float fireProt = EnchantmentHelper.getDamageProtection(level, living, fireSource);
+		float searProt = EnchantmentHelper.getDamageProtection(level, living, searSource);
 		if (fireProt > searProt) {
 			float fireKeep = 1.0F - Math.min(20.0F, fireProt) / 25.0F;
 			float searKeep = 1.0F - Math.min(20.0F, searProt) / 25.0F;
@@ -158,11 +160,14 @@ public final class SoulBurning {
 
 	/** The once-a-second burn while soul-burning: normal burn damage, plus the soul bonus against the living. */
 	public static boolean hurtByBurn(ServerLevel level, Entity entity) {
+		var burnSource = entity.damageSources().source(Soulfire.SOUL_BURN);
 		if (!isUndead(entity) && fireResistant(entity)) {
-			return entity.hurtServer(level, entity.damageSources().source(Soulfire.SOUL_SEAR), SoulfireTuning.BURN_DAMAGE * (SoulfireTuning.SOUL_BONUS - 1.0F));
+			var searSource = entity.damageSources().source(Soulfire.SOUL_SEAR);
+			return entity.hurtServer(level, searSource,
+					mitigatedSear(level, entity, SoulfireTuning.BURN_DAMAGE * (SoulfireTuning.SOUL_BONUS - 1.0F), burnSource, searSource));
 		}
 		float amount = SoulfireTuning.BURN_DAMAGE * (isUndead(entity) ? 1.0F : SoulfireTuning.SOUL_BONUS);
-		return entity.hurtServer(level, entity.damageSources().source(Soulfire.SOUL_BURN), amount);
+		return entity.hurtServer(level, burnSource, amount);
 	}
 
 	/** Fire Resistance blocks the fire part of Soulfire; the soul part gets through. */

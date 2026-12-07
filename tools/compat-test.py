@@ -97,10 +97,10 @@ def java25(home):
 def find_pinned_version(slug, number):
 	q = urllib.parse.urlencode({"loaders": '["fabric"]', "game_versions": f'["{MC_VERSION}"]'})
 	versions = api_get(f"/project/{urllib.parse.quote(slug)}/version?{q}")
+	# Exact, then the number with a loader/game suffix ("2.0.6-fabric-26.3", "2.0.6+26.3"); never a substring ("2.0.6" in "12.0.65")
 	for pred in (
 		lambda v: v.get("version_number") == number,
 		lambda v: v.get("version_number", "").startswith((number + "-", number + "+")),
-		lambda v: number in v.get("version_number", ""),
 	):
 		match = next((v for v in versions if pred(v)), None)
 		if match:

@@ -148,6 +148,41 @@ public class DrownedGameTest {
 		});
 	}
 
+	/** A rider who steps out of the boat mid-hunt is chased as a swimmer at once: the break beat is only for a broken boat. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_boat", structure = FIELD, maxTicks = 420)
+	public void riderSteppingOutIsHuntedWithNoBeat(GameTestHelper helper) {
+		Drowned drowned = drowned(helper, 16.5, 1.0, 5.5);
+		ServerPlayer player = swimmer(helper, 14.5, 8.5, 8.5);
+		var boat = helper.spawn(EntityTypes.OAK_BOAT, new Vec3(14.5, 8.5, 8.5));
+		helper.assertTrue(player.startRiding(boat, true, false), "the player should sit in the boat");
+		long[] steppedOut = {-1};
+		helper.onEachTick(() -> {
+			player.doTick();
+			DrownedMind mind = mind(drowned);
+			if (steppedOut[0] < 0) {
+				if (mind.state() == DrownedMind.State.HUNT && !mind.phases().settling() && mind.phases().ticksIn() > DrownedTuning.HUNT_BEAT + 5) {
+					helper.assertTrue(!mind.hunting(), "pounding a boat isn't the swimmer chase, " + mind.phases());
+					player.stopRiding();
+					steppedOut[0] = helper.getTick();
+				} else if (helper.getTick() == 400) {
+					helper.fail("the drowned never hunted the boat, " + mind.phases());
+				}
+				return;
+			}
+			if (helper.getTick() - steppedOut[0] >= 2) {
+				helper.assertTrue(mind.state() == DrownedMind.State.HUNT || mind.state() == DrownedMind.State.DRAG, "it should keep hunting, " + mind.phases());
+				helper.assertTrue(mind.state() == DrownedMind.State.DRAG || mind.hunting(), "no break beat when no boat broke, " + mind.phases());
+				if (mind.state() == DrownedMind.State.DRAG) {
+					mind.release(drowned, false);
+				}
+				boat.discard();
+				drowned.discard();
+				TestPlayers.remove(helper, player);
+				helper.succeed();
+			}
+		});
+	}
+
 	// --- grabbing and the grip (the grab is a core smoke test, run from ReworkedMobsCoreGameTest) ---------
 
 	/** A player at the edge with their back to the water is grabbed, held (can't sneak off) and dragged backwards to deep water. */

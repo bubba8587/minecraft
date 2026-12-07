@@ -95,6 +95,9 @@ public final class DrownedMind {
 	private long boatHitAt;
 	/** Hunting: no grab before this game time (the beat after a boat breaks). */
 	private long grabAt;
+	/** Hunting a boat: no new path to the hull before this game time, nor while the hull is within a block of where the last path went. */
+	private long boatPathAt;
+	private @Nullable Vec3 boatPathedTo;
 	private boolean huntingBoat;
 	private boolean inBreakBeat;
 	private final Travel<BlockPos> travel = new Travel<>(DrownedTuning.PATH_TRIES, DrownedTuning.SPOT_FORGET_TICKS, DrownedTuning.PATH_PAUSE_TICKS);
@@ -763,6 +766,8 @@ public final class DrownedMind {
 		victim = target;
 		dryTicks = 0;
 		boatHitAt = 0L;
+		boatPathAt = 0L;
+		boatPathedTo = null;
 		grabAt = 0L;
 		huntingBoat = false;
 		inBreakBeat = false;
@@ -814,10 +819,7 @@ public final class DrownedMind {
 			tickBoat(drowned, level, target, boat, time);
 			return;
 		}
-		if (huntingBoat) {
-			huntingBoat = false;
-			grabAt = Math.max(grabAt, time + DrownedTuning.BOAT_BREAK_BEAT);
-		}
+		huntingBoat = false;
 		if (time < grabAt) {
 			inBreakBeat = true;
 			if (drowned.getTarget() != null) {
@@ -866,13 +868,24 @@ public final class DrownedMind {
 		if (inReach) {
 			drowned.getNavigation().stop();
 		} else if (!drowned.isInWater() || !drowned.getSensing().hasLineOfSight(rider)) {
-			drowned.getNavigation().moveTo(boat, DrownedTuning.TRAVEL_SPEED);
+			pathToBoat(drowned, boat, time);
 		} else {
 			drowned.getNavigation().stop();
 		}
 		if (drowned.isInWater()) {
 			swimAfter(drowned, rider, boat.position());
 		}
+	}
+
+	/** A path to the hull on vanilla MeleeAttackGoal's interval: after the wait, and only if there is none or the boat moved a block. */
+	private void pathToBoat(Drowned drowned, AbstractBoat boat, long time) {
+		boolean moved = boatPathedTo == null || boat.distanceToSqr(boatPathedTo) >= 1.0;
+		if (time < boatPathAt || !moved && !drowned.getNavigation().isDone()) {
+			return;
+		}
+		drowned.getNavigation().moveTo(boat, DrownedTuning.TRAVEL_SPEED);
+		boatPathedTo = boat.position();
+		boatPathAt = time + DrownedTuning.BOAT_REPATH_TICKS + drowned.getRandom().nextInt(DrownedTuning.BOAT_REPATH_SPREAD);
 	}
 
 	/** In water: straight at {@code aim} while it can see its victim, else along vanilla's path, at the hunt's speed. */
