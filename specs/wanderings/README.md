@@ -70,21 +70,22 @@ Ours: 12 columns per kind before falling back to the next kind.
 
 Agreed by the owner (2026-12-07), not built yet:
 
-- **Fairy ring:** a ring of mushrooms (or flowers); stand in the middle. Above ground and in caves.
+- **Fairy ring:** a ring of small mushrooms; stand in the middle. Above ground and in caves. Variant: a ring of one flower in a meadow.
 - **Lily pad dive:** a ring of lily pads; jump into the middle from above.
 - **Flower pots on a bench:** a small stair-and-slab bench with flower pots; make the pots match.
 - **Complete the pattern** with natural blocks.
 - **Lone block variants:** other natural blocks in other settings.
 - **Cold campfires underground** too, not just at cave mouths.
 - **Wishing well:** a rustic ring with a deep, dry shaft and water only in the bottom block or two. Toss in an item (by default a gold nugget) and the Wanderite is spat out at the top.
-- **Look-through:** a natural-looking stone arch, built partly from slabs, with a carved pumpkin in the distance framed by it. It pays only while a player looks at the pumpkin through the arch with a Spyglass. The pumpkin stands well past normal sight, about 100 to 160 blocks away, so the site is a two-piece structure (arch and pumpkin) placed only where the line of sight between them is clear. The far end of that range is capped by the player's render distance.
-- **Standing stones:** a ring of pillars 2 to 3 tall, with one knocked over beside its gap. Rebuild it.
+- **Look-through:** a natural-looking stone arch, built partly from slabs, with a carved pumpkin in the distance framed by it. It pays only while a player looks at the pumpkin through the arch with a Spyglass. The pumpkin stands well past normal sight, about 100 to 160 blocks away, so the site is a two-piece structure (arch and pumpkin) placed only where the line of sight between them is clear. The far end of that range is capped by the player's render distance. Variants: **from the peak** (scope down from a flagpole summit to a pumpkin in the valley) and **sea or cliff arch** (a natural sandstone or stone arch on a coast or cliff, pumpkin out on a tiny rock island or far below). Small arches and holes can be framed with stairs and upside-down stairs.
+- **Standing stones:** a ring of pillars 2 to 3 tall, with one knocked over beside its gap. Rebuild it. Variant: **trilithon**, two pillars whose stone lintel has fallen; lift it back on top.
+- **Twin boulders:** two identical mossy boulders, one missing a block. Make them match.
 - **Stepping stones:** a line across a pond, stream or cave lake with one missing.
 - **Flagpole:** a few stone wall blocks standing as a pole, with its intended top block (a lantern, say) lying on the ground nearby. With Reworked Mobs installed, an inert resting undead ([graveyards](../graveyards.md) "resting dead") lies nearby. It generates only at the highest block in its area, above a minimum height.
 
-Candidates (not agreed): glow lichen constellations on dark cave ceilings, only in very recognisable patterns such as a creeper face; undamming a stream (could work, but tricky); a flower trail (50/50); signal fires; a snowman; a dry spring.
+Candidates (not agreed): a dripstone cave pit as a wishing well; a cold campfire at the bottom of a sinkhole; a lily pad ring below a natural stone bridge; a lily pad bridge with one pad missing; stepping stones over a cave lava pool; the deepest point (a chain hanging in a deep cave's lowest chamber, its lantern on the floor); a sea flagpole on a lone ocean rock; a lone block on an ocean rock or a ravine ledge; a broken fence line in a meadow; a keyhole tunnel look-through (hard to place well); glow lichen constellations on dark cave ceilings, only in very recognisable patterns such as a creeper face; undamming a stream (could work, but tricky); a flower trail (50/50); signal fires; a snowman; a dry spring.
 
-Dropped by the owner: item frames, target blocks, polished stone in caves, counting or breaking flowers in order, a gap in a treeline.
+Dropped by the owner: item frames, target blocks, polished stone in caves, counting or breaking flowers in order, a gap in a treeline, desert wells and abandoned camps (vanilla has both), a fairy ring around a giant mushroom, waterfall plunges (vanilla rivers make waterfalls hard to build), and anything in the Nether (Wanderite is an Overworld thing).
 
 ## Not vanilla, and why
 
