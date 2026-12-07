@@ -9,8 +9,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.bubba8587.bubbas_wanderings.BubbasWanderings;
 import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -29,6 +31,8 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 	public static final TagKey<Block> STANDING_STONES = TagKey.create(Registries.BLOCK, BubbasWanderings.id("standing_stones"));
 	/** Blocks a trilithon's lintel is put back with: the standing stones and their slabs. */
 	public static final TagKey<Block> LINTEL_STONES = TagKey.create(Registries.BLOCK, BubbasWanderings.id("lintel_stones"));
+	/** Blocks that crown a flagpole: any lantern. */
+	public static final TagKey<Block> FLAGPOLE_LIGHTS = TagKey.create(Registries.BLOCK, BubbasWanderings.id("flagpole_lights"));
 
 	/** How far, sideways, a site's watched blocks and solving spots reach from its own block (a bench of up to 4 pots). */
 	public static final int REACH = 3;
@@ -60,6 +64,7 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 			case MUSHROOM_RING, FLOWER_RING -> false;
 			case LILY_DIVE -> false;
 			case FLOWER_POTS -> changed.getY() == pos.getY() && between(changed.getX(), pos.getX(), ref.getX()) && between(changed.getZ(), pos.getZ(), ref.getZ());
+			case WISHING_WELL, LOOK_THROUGH -> false;
 			default -> changed.equals(pos);
 		};
 	}
@@ -78,7 +83,30 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 			case FLOWER_POTS -> potsMatch(level);
 			case LILY_DIVE -> false;
 			case RUNE_PATTERN -> RuneLink.solved(level, pos, ref);
+			case FLAGPOLE -> state.is(FLAGPOLE_LIGHTS);
+			case WISHING_WELL, LOOK_THROUGH -> false;
 		};
+	}
+
+	/** Whether this water block is the bottom of a wishing well's shaft: pos is the mouth's corner, ref the water's top far corner. */
+	public boolean wellWater(BlockPos water) {
+		return kind == Kind.WISHING_WELL && water.getX() >= pos.getX() && water.getX() <= ref.getX() && water.getZ() >= pos.getZ()
+				&& water.getZ() <= ref.getZ() && water.getY() <= ref.getY() && water.getY() > ref.getY() - WanderingsTuning.WELL_WATER_DEPTH - 1;
+	}
+
+	/** Where the Wanderite appears: the middle of the block it pops from, or a wishing well's 2 by 2 mouth. */
+	public Vec3 payPoint(BlockPos at) {
+		return kind == Kind.WISHING_WELL ? new Vec3(pos.getX() + 1.0, pos.getY() + 1.3, pos.getZ() + 1.0)
+				: new Vec3(at.getX() + 0.5, at.getY() + 0.3, at.getZ() + 0.5);
+	}
+
+	/** How the Wanderite moves off: straight up, or a wishing well spits it out over the rim. */
+	public Vec3 payMotion(RandomSource random) {
+		if (kind != Kind.WISHING_WELL) {
+			return new Vec3(0, 0.25, 0);
+		}
+		Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+		return new Vec3(side.getStepX() * WanderingsTuning.WELL_SPIT_SIDEWAYS, WanderingsTuning.WELL_SPIT_UP, side.getStepZ() * WanderingsTuning.WELL_SPIT_SIDEWAYS);
 	}
 
 	/** Whether every pot of the bench holds the same plant. */
@@ -120,6 +148,7 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 			case CAMPFIRE, STANDING_STONES, TRILITHON, TWIN_BOULDERS -> pos.above();
 			case STEPPING_STONES, PATTERN -> pos.above();
 			case FLOWER_POTS -> BlockPos.containing(Vec3.atCenterOf(pos).add(Vec3.atCenterOf(ref)).scale(0.5)).above();
+			case FLAGPOLE -> pos.above();
 			default -> pos;
 		};
 	}
@@ -150,7 +179,13 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 		/** A checker or stripes of two natural blocks, one cell wrong or missing: solved when it holds the block its ref cell has. */
 		PATTERN,
 		/** A row or grid of chisel runes, one face blank: solved when it carries the rune its ref cell has (with Totems & Artifacts). */
-		RUNE_PATTERN;
+		RUNE_PATTERN,
+		/** A deep, dry well with water at the bottom: solved when an offering reaches the water (structure). */
+		WISHING_WELL,
+		/** A stone pole on a summit with its lantern on the ground: solved when a light crowns it (structure). */
+		FLAGPOLE,
+		/** An arch framing a far pumpkin: solved by a spyglass on the pumpkin through the arch (structure). */
+		LOOK_THROUGH;
 
 		public static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
 

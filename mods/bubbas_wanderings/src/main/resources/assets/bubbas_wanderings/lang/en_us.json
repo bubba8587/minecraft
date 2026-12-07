@@ -1,6 +1,10 @@
 {
 	"item.bubbas_wanderings.wanderite": "Wanderite",
 	"block.bubbas_wanderings.wanderite_block": "Block of Wanderite",
+	"structure.bubbas_wanderings.wishing_well": "Wishing Well",
+	"structure.bubbas_wanderings.flagpole": "Flagpole",
+	"structure.bubbas_wanderings.look_through": "Look-Through",
+	"tag.item.bubbas_wanderings.wishing_well_offerings": "Wishing Well Offerings",
 	"entity.bubbas_wanderings.wandering_explorer": "Wandering Explorer",
 	"entity.bubbas_wanderings.wandering_apothecary": "Wandering Apothecary",
 	"entity.bubbas_wanderings.wandering_drover": "Wandering Drover",

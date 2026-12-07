@@ -87,4 +87,15 @@ public final class Crypts {
 		}
 		return false;
 	}
+
+	/** One of the resting dead: a skeleton lying at {@code pos} facing {@code facing} that never wakes, wearing {@code gear} (worldgen or live). */
+	public static boolean placeRestingSleeper(LevelAccessor level, BlockPos pos, Direction facing, Map<EquipmentSlot, ItemStack> gear) {
+		level.setBlock(pos, ModBlocks.sleeper(UndeadVariant.SKELETON).defaultBlockState().setValue(SleeperBlock.POSE, SleeperPose.LYING)
+				.setValue(SleeperBlock.FACING, facing).setValue(SleeperBlock.RESTING, true), Block.UPDATE_CLIENTS);
+		if (level.getBlockEntity(pos) instanceof SleeperBlockEntity sleeper) {
+			gear.forEach(sleeper::setGear);
+			return true;
+		}
+		return false;
+	}
 }

@@ -102,7 +102,8 @@ public final class Sites {
 		}
 	}
 
-	private static void solve(ServerLevel level, LevelChunk chunk, int i) {
+	/** Marks site i of this chunk solved and pays it out (also used by the structure kinds' own checks). */
+	public static void solve(ServerLevel level, LevelChunk chunk, int i) {
 		List<Site> list = new ArrayList<>(chunk.getAttachedOrElse(ModAttachments.SITES, List.of()));
 		Site site = list.get(i);
 		list.set(i, site.asSolved());
@@ -117,10 +118,12 @@ public final class Sites {
 	/** A Wanderite pops out of the site with a short rising chime tune and a burst of sparkles. */
 	private static void pay(ServerLevel level, Site site) {
 		BlockPos pos = site.payAt(level);
-		double x = pos.getX() + 0.5;
-		double y = pos.getY() + 0.3;
-		double z = pos.getZ() + 0.5;
-		ItemEntity item = new ItemEntity(level, x, y, z, new ItemStack(ModItems.WANDERITE), 0, 0.25, 0);
+		var at = site.payPoint(pos);
+		double x = at.x;
+		double y = at.y;
+		double z = at.z;
+		var motion = site.payMotion(level.getRandom());
+		ItemEntity item = new ItemEntity(level, x, y, z, new ItemStack(ModItems.WANDERITE), motion.x, motion.y, motion.z);
 		item.setDefaultPickUpDelay();
 		level.addFreshEntity(item);
 		int[] notes = WanderingsTuning.SOLVE_TUNE;

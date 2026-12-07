@@ -8,6 +8,7 @@ import io.github.bubba8587.bubbas_wanderings.site.RuneLink;
 import io.github.bubba8587.bubbas_wanderings.site.SiteFeatures;
 import io.github.bubba8587.bubbas_wanderings.site.Sites;
 import io.github.bubba8587.bubbas_wanderings.wanderer.Wanderers;
+import io.github.bubba8587.bubbas_wanderings.structure.ModStructures;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -31,6 +32,7 @@ public class BubbasWanderings implements ModInitializer {
 		EventTrigger.register();
 		SiteFeatures.initialize();
 		Wanderers.initialize();
+		ModStructures.initialize();
 		ServerTickEvents.END_LEVEL_TICK.register(Sites::playTune);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Sites.dropTune());
 		RuneLink.initialize();

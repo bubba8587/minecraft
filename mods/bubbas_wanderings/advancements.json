@@ -106,6 +106,24 @@
 					"conditions": {
 						"event": "solved_rune_pattern"
 					}
+				},
+				"wishing_well": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_wishing_well"
+					}
+				},
+				"flagpole": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_flagpole"
+					}
+				},
+				"look_through": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_look_through"
+					}
 				}
 			}
 		},

@@ -1,0 +1,284 @@
+// dte:B15
+package io.github.bubba8587.bubbas_wanderings.test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
+import io.github.bubba8587.bubbas_wanderings.registry.ModAttachments;
+import io.github.bubba8587.bubbas_wanderings.registry.ModItems;
+import io.github.bubba8587.bubbas_wanderings.site.Site;
+import io.github.bubba8587.bubbas_wanderings.site.Sites;
+import io.github.bubba8587.bubbas_wanderings.structure.SitePiece;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CarvedPumpkinBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+
+/** Structure sites (wishing well, flagpole, look-through): each pays once when solved, can be retried, never pays twice; each builds whole. */
+public class StructureSitesGameTest {
+	private static final BlockPos MID = new BlockPos(10, 2, 10);
+
+	/** A wishing well: a stick in its water pays nothing and stays; a gold nugget pays once and the rest of the stack is spat out; another pays nothing. */
+	public void wishingWellPaysOnce(GameTestHelper helper) {
+		BlockPos waterTop = MID.offset(1, 0, 1);
+		for (int dx = -1; dx <= 2; dx++) {
+			for (int dz = -1; dz <= 2; dz++) {
+				boolean shaft = dx >= 0 && dx <= 1 && dz >= 0 && dz <= 1;
+				helper.setBlock(MID.offset(dx, 0, dz), shaft ? Blocks.WATER : Blocks.COBBLESTONE);
+				helper.setBlock(MID.offset(dx, 1, dz), shaft ? Blocks.AIR : Blocks.COBBLESTONE);
+			}
+		}
+		BlockPos mouth = helper.absolutePos(MID.above(2));
+		Sites.add(helper.getLevel().getChunkAt(mouth), new Site(Site.Kind.WISHING_WELL, mouth, helper.absolutePos(waterTop)));
+		Vec3 drop = new Vec3(MID.getX() + 1.0, MID.getY() + 0.6, MID.getZ() + 1.0);
+		ItemEntity stick = helper.spawnItem(Items.STICK, drop);
+		helper.startSequence()
+				.thenIdle(30)
+				.thenExecute(() -> {
+					check(helper, 0, "a stick in the water");
+					helper.assertTrue(stick.isAlive(), "the stick is still in the well");
+					ItemEntity nuggets = helper.spawnItem(Items.GOLD_NUGGET, drop);
+					nuggets.setItem(new ItemStack(Items.GOLD_NUGGET, 3));
+				})
+				.thenIdle(30)
+				.thenExecute(() -> {
+					check(helper, 1, "three gold nuggets in the water");
+					helper.assertTrue(count(helper, Items.GOLD_NUGGET) == 2, "one nugget taken, two left, got " + count(helper, Items.GOLD_NUGGET));
+					helper.spawnItem(Items.GOLD_NUGGET, drop);
+				})
+				.thenIdle(30)
+				.thenExecute(() -> check(helper, 1, "another nugget after it paid"))
+				.thenSucceed();
+	}
+
+	/** A flagpole: a torch on top pays nothing; a lantern pays once; a soul lantern after that pays nothing. */
+	public void flagpolePaysOnce(GameTestHelper helper) {
+		int h = WanderingsTuning.FLAGPOLE_MIN_HEIGHT;
+		for (int j = 0; j < h; j++) {
+			helper.setBlock(MID.above(j), Blocks.COBBLESTONE_WALL);
+		}
+		BlockPos top = MID.above(h);
+		BlockPos abs = helper.absolutePos(top);
+		Sites.add(helper.getLevel().getChunkAt(abs), new Site(Site.Kind.FLAGPOLE, abs));
+		helper.setBlock(top, Blocks.TORCH);
+		check(helper, 0, "a torch on the pole");
+		helper.destroyBlock(top);
+		helper.setBlock(top, Blocks.LANTERN);
+		check(helper, 1, "a lantern on the pole");
+		helper.destroyBlock(top);
+		helper.setBlock(top, Blocks.SOUL_LANTERN);
+		check(helper, 1, "a soul lantern after it paid");
+		helper.succeed();
+	}
+
+	/**
+	 * A look-through: looking without a spyglass, scoping off target, scoping past the arch, and scoping through it with a
+	 * block in the way pay nothing; scoping through it pays once, and again pays nothing.
+	 */
+	public void lookThroughPaysOnce(GameTestHelper helper) {
+		BlockPos open = new BlockPos(5, 3, 10);
+		for (int j = -1; j <= 2; j++) {
+			helper.setBlock(open.offset(0, j, -1), Blocks.STONE);
+			helper.setBlock(open.offset(0, j, 1), Blocks.STONE);
+		}
+		helper.setBlock(open.above(2), Blocks.STONE);
+		BlockPos pumpkin = new BlockPos(18, 3, 10);
+		helper.setBlock(pumpkin.below(), Blocks.STONE);
+		helper.setBlock(pumpkin, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(CarvedPumpkinBlock.FACING, Direction.WEST));
+		BlockPos o = helper.absolutePos(open);
+		Sites.add(helper.getLevel().getChunkAt(o), new Site(Site.Kind.LOOK_THROUGH, o, helper.absolutePos(pumpkin)));
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		BlockPos behind = new BlockPos(2, 2, 10);
+		look(helper, player, behind, pumpkin, false, 0);
+		check(helper, 0, "looking at the pumpkin through the arch without a spyglass");
+		look(helper, player, behind, pumpkin, true, 10);
+		check(helper, 0, "scoping 10 degrees off the pumpkin");
+		look(helper, player, new BlockPos(2, 2, 14), pumpkin, true, 0);
+		check(helper, 0, "scoping at the pumpkin past the arch");
+		helper.setBlock(new BlockPos(12, 3, 10), Blocks.DIRT);
+		look(helper, player, behind, pumpkin, true, 0);
+		check(helper, 0, "scoping through the arch with dirt in the way");
+		helper.destroyBlock(new BlockPos(12, 3, 10));
+		look(helper, player, behind, pumpkin, true, 0);
+		check(helper, 1, "scoping at the pumpkin through the arch");
+		look(helper, player, behind, pumpkin, true, 0);
+		check(helper, 1, "scoping again");
+		helper.succeed();
+	}
+
+	/** Milestone: a look-through placed by /place structure: an arch with an open middle, a carved pumpkin 100 to 160 blocks off facing it, a clear line between. */
+	public void lookThroughPlaced(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos at = farSpot(helper, 0);
+		place(helper, "look_through", at, 7);
+		List<Site> found = sitesAround(level, at, 7, Site.Kind.LOOK_THROUGH);
+		helper.assertTrue(found.size() == 1, "one look-through site, got " + found.size());
+		Site site = found.getFirst();
+		double d = Math.sqrt(site.pos().distToCenterSqr(Vec3.atCenterOf(site.ref())));
+		helper.assertTrue(d >= WanderingsTuning.LOOK_MIN_DISTANCE - 2 && d <= WanderingsTuning.LOOK_MAX_DISTANCE + 2, "the pumpkin is " + (int) d + " blocks off");
+		helper.assertTrue(level.getBlockState(site.ref()).is(Blocks.CARVED_PUMPKIN), "a carved pumpkin at " + site.ref().toShortString());
+		helper.assertTrue(level.getBlockState(site.pos()).isAir() && level.getBlockState(site.pos().below()).isAir(), "the opening is open");
+		helper.assertTrue(!level.getBlockState(site.pos().above()).isAir() || !level.getBlockState(site.pos().above(2)).isAir(), "the arch closes over the opening");
+		BlockHitResult hit = level.clip(new ClipContext(Vec3.atCenterOf(site.pos()), Vec3.atCenterOf(site.ref()), ClipContext.Block.COLLIDER,
+				ClipContext.Fluid.NONE, CollisionContext.empty()));
+		helper.assertTrue(hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(site.ref()), "the line from the opening reaches the pumpkin, hit "
+				+ hit.getBlockPos().toShortString());
+		Direction towards = level.getBlockState(site.ref()).getValue(CarvedPumpkinBlock.FACING);
+		Vec3 back = Vec3.atCenterOf(site.pos()).subtract(Vec3.atCenterOf(site.ref()));
+		helper.assertTrue(back.x * towards.getStepX() + back.z * towards.getStepZ() > 0, "the pumpkin faces the arch");
+		helper.succeed();
+	}
+
+	/** Milestone: a wishing well built by its piece on a raised platform: a ring, a dry 2 by 2 shaft, water only at the bottom; a nugget dropped in pays. */
+	public void wishingWellBuilt(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos base = farSpot(helper, 1);
+		int top = base.getY() + WanderingsTuning.WELL_DEPTH + 6;
+		BlockPos.betweenClosed(base.offset(-2, 0, -2), base.offset(6, top - base.getY() - 1, 6)).forEach(p -> level.setBlockAndUpdate(p, Blocks.DIRT.defaultBlockState()));
+		BlockPos.betweenClosed(base.offset(-2, top - base.getY(), -2), base.offset(6, top - base.getY(), 6)).forEach(p -> level.setBlockAndUpdate(p, Blocks.GRASS_BLOCK.defaultBlockState()));
+		BlockPos origin = new BlockPos(base.getX(), top + 1, base.getZ());
+		new SitePiece(SitePiece.Part.WELL, origin, origin, Direction.EAST, 0, 42L).buildNow(level);
+		List<Site> found = sitesAround(level, origin, 1, Site.Kind.WISHING_WELL);
+		helper.assertTrue(found.size() == 1, "one wishing well site, got " + found.size());
+		BlockPos mouth = SitePiece.wellMouth(origin);
+		helper.assertTrue(found.getFirst().pos().equals(mouth), "the site is the mouth");
+		int water = 0;
+		int dry = 0;
+		for (int y = origin.getY() - 1; y >= origin.getY() - WanderingsTuning.WELL_DEPTH; y--) {
+			for (BlockPos c : List.of(mouth, mouth.east(), mouth.south(), mouth.east().south())) {
+				var state = level.getBlockState(c.atY(y));
+				if (state.is(Blocks.WATER)) {
+					water++;
+				} else if (state.isAir()) {
+					dry++;
+				} else {
+					helper.fail("the shaft is blocked at " + c.atY(y).toShortString() + " by " + state);
+				}
+			}
+		}
+		helper.assertTrue(water == 4 * WanderingsTuning.WELL_WATER_DEPTH, "water only in the bottom " + WanderingsTuning.WELL_WATER_DEPTH + " layers, got " + water + " blocks");
+		helper.assertTrue(dry == 4 * (WanderingsTuning.WELL_DEPTH - WanderingsTuning.WELL_WATER_DEPTH), "the rest of the shaft is dry, got " + dry);
+		for (BlockPos rim : List.of(origin.offset(1, 0, 0), origin.offset(0, 0, 2), origin.offset(3, 0, 1), origin.offset(2, 0, 3))) {
+			helper.assertTrue(level.getBlockState(rim).is(Blocks.COBBLESTONE) || level.getBlockState(rim).is(Blocks.MOSSY_COBBLESTONE)
+					|| level.getBlockState(rim).is(Blocks.STONE), "a stone rim at " + rim.toShortString());
+		}
+		level.setChunkForced(mouth.getX() >> 4, mouth.getZ() >> 4, true);
+		ItemEntity nugget = new ItemEntity(level, mouth.getX() + 1.0, mouth.getY() + 1.5, mouth.getZ() + 1.0, new ItemStack(Items.GOLD_NUGGET));
+		nugget.setDeltaMovement(0, 0, 0);
+		level.addFreshEntity(nugget);
+		helper.succeedWhen(() -> {
+			helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(origin).inflate(8, 16, 8),
+					e -> e.getItem().is(ModItems.WANDERITE)).size() == 1, "a Wanderite from the well");
+			level.setChunkForced(mouth.getX() >> 4, mouth.getZ() >> 4, false);
+		});
+	}
+
+	/**
+	 * Milestone: /place structure refuses a flagpole on low flat ground; a flagpole piece on a high platform has a pole of
+	 * walls, a lantern on the ground two blocks off and its site on top; a pumpkin islet stands out of water.
+	 */
+	public void flagpoleBuilt(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos low = farSpot(helper, 2);
+		place(helper, "flagpole", low, 1);
+		helper.assertTrue(sitesAround(level, low, 1, Site.Kind.FLAGPOLE).isEmpty(), "no flagpole on flat ground at y " + low.getY());
+		BlockPos base = farSpot(helper, 3);
+		int top = WanderingsTuning.FLAGPOLE_MIN_Y + 4;
+		BlockPos.betweenClosed(base.offset(-3, 0, -3).atY(top), base.offset(3, 0, 3).atY(top)).forEach(p -> level.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState()));
+		BlockPos summit = base.atY(top + 1);
+		SitePiece pole = new SitePiece(SitePiece.Part.FLAGPOLE, summit, summit, Direction.NORTH, 0, 7L);
+		pole.buildNow(level);
+		int h = pole.poleHeight();
+		helper.assertTrue(h >= WanderingsTuning.FLAGPOLE_MIN_HEIGHT && h <= WanderingsTuning.FLAGPOLE_MAX_HEIGHT, "pole height " + h);
+		for (int j = 0; j < h; j++) {
+			helper.assertTrue(level.getBlockState(summit.above(j)).getBlock() instanceof WallBlock, "a wall at pole height " + j);
+		}
+		helper.assertTrue(level.getBlockState(summit.north(2)).is(BlockTags.LANTERNS), "the lantern lies two blocks north");
+		List<Site> found = sitesAround(level, summit, 1, Site.Kind.FLAGPOLE);
+		helper.assertTrue(found.size() == 1 && found.getFirst().pos().equals(summit.above(h)), "the site is the pole's top");
+		BlockPos sea = farSpot(helper, 4);
+		BlockPos.betweenClosed(sea.offset(-3, 0, -3), sea.offset(3, 4, 3)).forEach(p -> level.setBlockAndUpdate(p, Blocks.WATER.defaultBlockState()));
+		BlockPos pumpkin = sea.above(7);
+		new SitePiece(SitePiece.Part.PUMPKIN, pumpkin, sea, Direction.WEST, SitePiece.STONE | SitePiece.ISLET, 9L).buildNow(level);
+		helper.assertTrue(level.getBlockState(pumpkin).is(Blocks.CARVED_PUMPKIN), "a pumpkin on the islet");
+		helper.assertTrue(!level.getBlockState(sea.above(5)).is(Blocks.WATER) && level.getBlockState(sea.above(5)).isSolid(), "the islet stands out of the water");
+		helper.assertTrue(level.getBlockState(sea).isSolid(), "the islet reaches the floor");
+		helper.succeed();
+	}
+
+	/** A spot far from every test area for one milestone test's structure (n keeps one test's spots apart). */
+	private static BlockPos farSpot(GameTestHelper helper, int n) {
+		BlockPos a = helper.absolutePos(BlockPos.ZERO);
+		return new BlockPos(a.getX() + 4000 + n * 400, a.getY(), a.getZ() + 4000);
+	}
+
+	/** Runs /place structure at a spot, chunks loaded around it first (place structure only builds into loaded chunks). */
+	private static void place(GameTestHelper helper, String structure, BlockPos at, int chunks) {
+		ServerLevel level = helper.getLevel();
+		for (int dx = -chunks; dx <= chunks; dx++) {
+			for (int dz = -chunks; dz <= chunks; dz++) {
+				level.getChunk((at.getX() >> 4) + dx, (at.getZ() >> 4) + dz);
+			}
+		}
+		level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput(),
+				String.format(Locale.ROOT, "place structure bubbas_wanderings:%s %d %d %d", structure, at.getX(), at.getY(), at.getZ()));
+	}
+
+	private static List<Site> sitesAround(ServerLevel level, BlockPos at, int chunks, Site.Kind kind) {
+		List<Site> found = new ArrayList<>();
+		for (int dx = -chunks; dx <= chunks; dx++) {
+			for (int dz = -chunks; dz <= chunks; dz++) {
+				for (Site s : level.getChunk((at.getX() >> 4) + dx, (at.getZ() >> 4) + dz).getAttachedOrElse(ModAttachments.SITES, List.<Site>of())) {
+					if (s.kind() == kind) {
+						found.add(s);
+					}
+				}
+			}
+		}
+		return found;
+	}
+
+	/** The player stands at {@code feet}, looks at the pumpkin (turned {@code offDegrees} aside), scoping or not, for a second of ticks. */
+	private static void look(GameTestHelper helper, ServerPlayer player, BlockPos feet, BlockPos pumpkin, boolean scope, double offDegrees) {
+		Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(feet));
+		Vec3 eye = at.add(0, player.getEyeHeight(), 0);
+		Vec3 d = Vec3.atCenterOf(helper.absolutePos(pumpkin)).subtract(eye);
+		float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z)) + (float) offDegrees;
+		float pitch = (float) Math.toDegrees(Math.atan2(-d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
+		player.stopUsingItem();
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(scope ? Items.SPYGLASS : Items.STICK));
+		if (scope) {
+			player.startUsingItem(InteractionHand.MAIN_HAND);
+		}
+		for (int i = 0; i < 20; i++) {
+			player.snapTo(at.x, at.y, at.z, yaw, pitch);
+			player.doTick();
+		}
+	}
+
+	private static int count(GameTestHelper helper, net.minecraft.world.item.Item item) {
+		return helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(6), e -> e.getItem().is(item))
+				.stream().mapToInt(e -> e.getItem().getCount()).sum();
+	}
+
+	private static void check(GameTestHelper helper, int expected, String what) {
+		int n = count(helper, ModItems.WANDERITE);
+		helper.assertTrue(n == expected, "after " + what + ": " + n + " Wanderite, expected " + expected);
+	}
+}

@@ -119,6 +119,7 @@ public final class SitePlacer {
 			case FLOWER_POTS -> flowerPots(level, random, x, z);
 			case PATTERN -> surfacePattern(level, random, x, z);
 			case RUNE_PATTERN -> null;
+			case WISHING_WELL, FLAGPOLE, LOOK_THROUGH -> null;
 		});
 	}
 
@@ -210,6 +211,7 @@ public final class SitePlacer {
 			case STEPPING_STONES -> 0;
 			case FLOWER_POTS, PATTERN -> 2;
 			case RUNE_PATTERN -> WanderingsTuning.RUNE_ROW_MAX / 2 + 1;
+			case WISHING_WELL, FLAGPOLE, LOOK_THROUGH -> 3;
 		};
 	}
 
