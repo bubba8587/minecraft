@@ -77,7 +77,7 @@ Agreed by the owner (2026-12-07), not built yet:
 - **Lone block variants:** other natural blocks in other settings.
 - **Cold campfires underground** too, not just at cave mouths.
 - **Wishing well:** a rustic ring with a deep, dry shaft and water only in the bottom block or two. Toss in an item (by default a gold nugget) and the Wanderite is spat out at the top.
-- **Look-through:** a natural-looking stone arch, built partly from slabs, with a carved pumpkin in the distance framed by it. It pays only while a player looks at the pumpkin through the arch with a Spyglass.
+- **Look-through:** a natural-looking stone arch, built partly from slabs, with a carved pumpkin in the distance framed by it. It pays only while a player looks at the pumpkin through the arch with a Spyglass. The pumpkin stands well past normal sight, about 100 to 160 blocks away, so the site is a two-piece structure (arch and pumpkin) placed only where the line of sight between them is clear. The far end of that range is capped by the player's render distance.
 - **Standing stones:** a ring of pillars 2 to 3 tall, with one knocked over beside its gap. Rebuild it.
 - **Stepping stones:** a line across a pond, stream or cave lake with one missing.
 - **Flagpole:** a few stone wall blocks standing as a pole, with its intended top block (a lantern, say) lying on the ground nearby. With Reworked Mobs installed, an inert resting undead ([graveyards](../graveyards.md) "resting dead") lies nearby. It generates only at the highest block in its area, above a minimum height.
