@@ -1,0 +1,10 @@
+{
+  "values": [
+    "bubbas_wanderings:wanderite/luck_potion",
+    "bubbas_wanderings:wanderite/enchanted_golden_apple",
+    {
+      "id": "bubbas_wanderings:wanderite/effect_gem",
+      "required": false
+    }
+  ]
+}
