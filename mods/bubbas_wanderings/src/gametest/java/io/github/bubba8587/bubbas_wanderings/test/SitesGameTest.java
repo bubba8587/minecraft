@@ -1,9 +1,11 @@
 // dte:B15
 package io.github.bubba8587.bubbas_wanderings.test;
 
+import java.util.List;
 import java.util.Locale;
 
 import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
+import io.github.bubba8587.bubbas_wanderings.registry.ModAttachments;
 import io.github.bubba8587.bubbas_wanderings.registry.ModBlocks;
 import io.github.bubba8587.bubbas_wanderings.registry.ModItems;
 import io.github.bubba8587.bubbas_wanderings.site.RuneLink;
@@ -30,6 +32,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
+import net.minecraft.world.level.chunk.storage.SerializableChunkData;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -60,6 +64,23 @@ public class SitesGameTest {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		pot(helper, player, last, Items.POPPY);
 		check(helper, 1, "matching the pot across the chunk border");
+		helper.succeed();
+	}
+
+	/** A solved site stays solved through the chunk's real save and load (the world's own chunk format, read back from disk data). */
+	public void solvedSiteSurvivesAChunkSaveAndLoad(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		helper.setBlock(MID, SitePlacer.LONE_BLOCK);
+		addSite(helper, Site.Kind.LONE_BLOCK, MID);
+		helper.destroyBlock(MID);
+		check(helper, 1, "breaking the lone block");
+		BlockPos abs = helper.absolutePos(MID);
+		var chunk = level.getChunkAt(abs);
+		var tag = SerializableChunkData.copyOf(level, chunk).write();
+		var loaded = SerializableChunkData.parse(level, level.palettedContainerFactory(), tag)
+				.read(level, level.getChunkSource().getPoiManager(), new RegionStorageInfo("test", level.dimension(), "chunk"), chunk.getPos());
+		var sites = loaded.getAttachedOrElse(ModAttachments.SITES, List.<Site>of());
+		helper.assertTrue(sites.stream().anyMatch(s -> s.pos().equals(abs) && s.solved()), "after a save and load the site is " + sites);
 		helper.succeed();
 	}
 

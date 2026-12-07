@@ -28,6 +28,11 @@ public class BubbasWanderingsCoreGameTest {
 	}
 
 	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void solvedSiteSurvivesAChunkSaveAndLoad(GameTestHelper helper) {
+		new SitesGameTest().solvedSiteSurvivesAChunkSaveAndLoad(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
 	public void solvesCountTowardTheChecklist(GameTestHelper helper) {
 		new SitesGameTest().solvesCountTowardTheChecklist(helper);
 	}
