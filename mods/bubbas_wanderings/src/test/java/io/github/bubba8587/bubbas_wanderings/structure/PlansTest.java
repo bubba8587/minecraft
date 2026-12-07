@@ -112,16 +112,14 @@ class PlansTest {
 	}
 
 	@Test
-	void lookOutToSeaPutsThePumpkinOnAnIslet() {
+	void neverAPumpkinOutAtSea() {
 		Plans.Terrain coast = terrain((x, z) -> x < 0 ? SEA + 2 - x / 4 : SEA + 1, (x, z) -> x < 0 ? SEA + 2 - x / 4 : 50);
-		Plans.Look look = null;
-		for (int seed = 0; seed < 40 && (look == null || !look.islet()); seed++) {
-			look = Plans.look(coast, RandomSource.create(seed), 8, 8, SEA);
+		for (int seed = 0; seed < 40; seed++) {
+			Plans.Look look = Plans.look(coast, RandomSource.create(seed), 8, 8, SEA);
+			if (look != null) {
+				assertTrue(look.pumpkin().getX() < 0, "seed " + seed + ": the pumpkin stands on land, not over water at x " + look.pumpkin().getX());
+			}
 		}
-		assertNotNull(look);
-		assertTrue(look.islet(), "a pumpkin out at sea");
-		assertEquals(SEA + 3, look.pumpkin().getY(), "two above the water's first free block");
-		assertEquals(50, look.pumpkinFloor());
 	}
 
 	@Test

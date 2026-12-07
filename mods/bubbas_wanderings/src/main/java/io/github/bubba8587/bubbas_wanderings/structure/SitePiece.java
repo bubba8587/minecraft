@@ -48,8 +48,6 @@ public class SitePiece extends StructurePiece {
 	public static final int STONE = 0;
 	public static final int SANDSTONE = 1;
 	public static final int RED_SANDSTONE = 2;
-	/** Pumpkin style flag: out on an islet in water. */
-	public static final int ISLET = 4;
 	/** Natural stone blocks and their slabs and stairs, by style. */
 	private static final List<List<Block>> FULL = List.of(
 			List.of(Blocks.STONE, Blocks.STONE, Blocks.STONE, Blocks.STONE, Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE, Blocks.ANDESITE),
@@ -350,11 +348,7 @@ public class SitePiece extends StructurePiece {
 	}
 
 	private void pumpkin(Build b) {
-		if ((style & ISLET) != 0) {
-			isletRock(b);
-		} else {
-			leaningBoulder(b);
-		}
+		leaningBoulder(b);
 		if (b.inside(origin)) {
 			b.put(origin, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(CarvedPumpkinBlock.FACING, facing));
 		}
@@ -394,28 +388,6 @@ public class SitePiece extends StructurePiece {
 					b.put(col.atY(y), full(b, s, col.atY(y)));
 				}
 				b.fillDown(col.atY(Math.min(lowest, rockTop) - 1), 4, p -> full(b, s, p));
-			}
-		}
-	}
-
-	/** Water: a low rock out of the water, stepping down to the floor, with gravel in its lower layers. */
-	private void isletRock(Build b) {
-		int s = Math.min(style & 3, FULL.size() - 1);
-		int floor = target.getY();
-		for (int dx = -1; dx <= 1; dx++) {
-			for (int dz = -1; dz <= 1; dz++) {
-				BlockPos col = origin.offset(dx, 0, dz);
-				if (!b.inside(col)) {
-					continue;
-				}
-				boolean corner = dx != 0 && dz != 0;
-				float r = b.roll(col, 30);
-				int rockTop = dx == 0 && dz == 0 ? origin.getY() - 1
-						: origin.getY() - 2 - (corner ? (r < 0.5F ? 1 : 2) : (r < 0.3F ? 1 : 0));
-				for (int y = Math.min(floor, rockTop); y <= rockTop; y++) {
-					BlockPos p = col.atY(y);
-					b.put(p, y < rockTop - 1 && b.roll(p, 31) < 0.3F ? Blocks.GRAVEL.defaultBlockState() : full(b, s, p));
-				}
 			}
 		}
 	}

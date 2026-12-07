@@ -38,7 +38,7 @@ public class LookThroughStructure extends Structure {
 		builder.addPiece(new SitePiece(look.big() ? SitePiece.Part.ARCH : SitePiece.Part.SMALL_ARCH, a, look.pumpkin(), look.facing(), stone, seed));
 		BlockPos p = look.pumpkin();
 		builder.addPiece(new SitePiece(SitePiece.Part.PUMPKIN, p, p.atY(look.pumpkinFloor()), look.facing().getOpposite(),
-				stone | (look.islet() ? SitePiece.ISLET : 0), seed ^ 0x5EA5L));
+				stone, seed ^ 0x5EA5L));
 	}
 
 	@Override

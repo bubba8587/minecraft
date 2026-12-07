@@ -179,22 +179,31 @@ public class StructureSitesGameTest {
 			helper.assertTrue(level.getBlockState(rim).is(Blocks.COBBLESTONE) || level.getBlockState(rim).is(Blocks.MOSSY_COBBLESTONE)
 					|| level.getBlockState(rim).is(Blocks.STONE), "a stone rim at " + rim.toShortString());
 		}
-		entityTicking(helper, mouth);
+		// The nugget drops at the shaft's middle, which can sit in the next chunk over from the mouth
+		BlockPos drop = BlockPos.containing(mouth.getX() + 1.0, mouth.getY() + 1.5, mouth.getZ() + 1.0);
+		List<BlockPos> shaft = List.of(mouth, mouth.east(), mouth.south(), mouth.east().south(), drop);
+		shaft.forEach(c -> entityTicking(helper, c));
 		ItemEntity[] nugget = { null };
 		helper.onEachTick(() -> {
-			if (nugget[0] == null && level.isPositionEntityTicking(mouth)) {
+			if (nugget[0] == null && shaft.stream().allMatch(level::isPositionEntityTicking)) {
 				nugget[0] = new ItemEntity(level, mouth.getX() + 1.0, mouth.getY() + 1.5, mouth.getZ() + 1.0, new ItemStack(Items.GOLD_NUGGET));
 				nugget[0].setDeltaMovement(0, 0, 0);
 				level.addFreshEntity(nugget[0]);
 			}
 		});
-		helper.succeedWhen(() -> helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(origin).inflate(8, 16, 8),
-				e -> e.getItem().is(ModItems.WANDERITE)).size() == 1, "a Wanderite from the well (nugget dropped: " + (nugget[0] != null) + ")"));
+		helper.succeedWhen(() -> {
+			int wanderite = level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(origin).inflate(8, 16, 8),
+					e -> e.getItem().is(ModItems.WANDERITE)).size();
+			ItemEntity n = nugget[0];
+			helper.assertTrue(wanderite == 1, "a Wanderite from the well: " + wanderite + " (nugget " + (n == null ? "not dropped"
+					: (n.isRemoved() ? "removed " + n.getRemovalReason() : "at " + n.blockPosition().toShortString() + " in water " + n.isInWater()
+							+ ", block " + level.getBlockState(n.blockPosition()) + ", count " + n.getItem().getCount())) + ")");
+		});
 	}
 
 	/**
 	 * Milestone: /place structure refuses a flagpole on low flat ground; a flagpole piece on a high platform has a pole of
-	 * walls, a lantern on the ground two blocks off and its site on top; a pumpkin islet stands out of water.
+	 * walls, a lantern on the ground two blocks off and its site on top.
 	 */
 	public void flagpoleBuilt(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
@@ -215,13 +224,6 @@ public class StructureSitesGameTest {
 		helper.assertTrue(level.getBlockState(summit.north(2)).is(BlockTags.LANTERNS), "the lantern lies two blocks north");
 		List<Site> found = sitesAround(level, summit, 1, Site.Kind.FLAGPOLE);
 		helper.assertTrue(found.size() == 1 && found.getFirst().pos().equals(summit.above(h)), "the site is the pole's top");
-		BlockPos sea = farSpot(helper, 4);
-		BlockPos.betweenClosed(sea.offset(-3, 0, -3), sea.offset(3, 4, 3)).forEach(p -> level.setBlockAndUpdate(p, Blocks.WATER.defaultBlockState()));
-		BlockPos pumpkin = sea.above(7);
-		new SitePiece(SitePiece.Part.PUMPKIN, pumpkin, sea, Direction.WEST, SitePiece.STONE | SitePiece.ISLET, 9L).buildNow(level);
-		helper.assertTrue(level.getBlockState(pumpkin).is(Blocks.CARVED_PUMPKIN), "a pumpkin on the islet");
-		helper.assertTrue(!level.getBlockState(sea.above(5)).is(Blocks.WATER) && level.getBlockState(sea.above(5)).isSolid(), "the islet stands out of the water");
-		helper.assertTrue(level.getBlockState(sea).isSolid(), "the islet reaches the floor");
 		helper.succeed();
 	}
 

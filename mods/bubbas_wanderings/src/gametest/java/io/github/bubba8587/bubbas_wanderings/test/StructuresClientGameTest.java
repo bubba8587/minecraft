@@ -95,34 +95,26 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 				new SitePiece(SitePiece.Part.FLAGPOLE, pole.above(), pole.above(), Direction.WEST, 0, 5L).buildNow(level);
 			});
 			shot(context, sp, server, Vec3.atCenterOf(pole).add(5, 4, -6), Vec3.atCenterOf(pole).add(0, 2, 0), "structures-flagpole");
-			// Arches (big stone, small stone, big sandstone) and their pumpkins: one on a boulder, one on an islet.
+			// Arches (big stone, small stone, big sandstone), each with its pumpkin on a boulder.
 			int n = 0;
-			for (Object[] arch : new Object[][] {{SitePiece.Part.ARCH, SitePiece.STONE, false}, {SitePiece.Part.SMALL_ARCH, SitePiece.STONE, false},
-					{SitePiece.Part.ARCH, SitePiece.SANDSTONE, true}}) {
+			for (Object[] arch : new Object[][] {{SitePiece.Part.ARCH, SitePiece.STONE}, {SitePiece.Part.SMALL_ARCH, SitePiece.STONE},
+					{SitePiece.Part.ARCH, SitePiece.SANDSTONE}}) {
 				SitePiece.Part part = (SitePiece.Part) arch[0];
 				int stone = (int) arch[1];
-				boolean islet = (boolean) arch[2];
 				BlockPos a = base.offset(0, 0, -40 - 40 * n);
 				BlockPos p = a.offset(130, 0, 0);
-				BlockPos pumpkin = p.above(islet ? 3 : 3);
+				BlockPos pumpkin = p.above(3);
 				server.runOnServer(s -> {
 					ServerLevel level = s.overworld();
 					island(level, a, 7, 3, false);
-					if (islet) {
-						BlockPos.betweenClosed(p.offset(-6, -4, -6), p.offset(6, -1, 6)).forEach(q -> level.setBlockAndUpdate(q, Blocks.SAND.defaultBlockState()));
-						BlockPos.betweenClosed(p.offset(-6, 0, -6), p.offset(6, 0, 6)).forEach(q -> level.setBlockAndUpdate(q, Blocks.WATER.defaultBlockState()));
-						new SitePiece(SitePiece.Part.PUMPKIN, pumpkin, p.below(0), Direction.WEST, stone | SitePiece.ISLET, 13L).buildNow(level);
-					} else {
-						island(level, p, 5, 3, false);
-						new SitePiece(SitePiece.Part.PUMPKIN, p.above(3), p.above(1), Direction.WEST, stone, 13L).buildNow(level);
-					}
-					new SitePiece(part, a.above(), islet ? pumpkin : p.above(3), Direction.EAST, stone, 17L + 0).buildNow(level);
+					island(level, p, 5, 3, false);
+					new SitePiece(SitePiece.Part.PUMPKIN, pumpkin, p.above(1), Direction.WEST, stone, 13L).buildNow(level);
+					new SitePiece(part, a.above(), pumpkin, Direction.EAST, stone, 17L).buildNow(level);
 				});
 				String name = "structures-" + (part == SitePiece.Part.ARCH ? "arch" : "small-arch") + (stone == SitePiece.SANDSTONE ? "-sandstone" : "");
 				shot(context, sp, server, Vec3.atCenterOf(a).add(-5, 3, -6), Vec3.atCenterOf(a).add(0, 2.5, 0), name);
-				shot(context, sp, server, Vec3.atCenterOf(a).add(-7, 2.6, 0.01), Vec3.atCenterOf(islet ? pumpkin : p.above(3)), name + "-behind");
-				shot(context, sp, server, Vec3.atCenterOf(islet ? pumpkin : p.above(3)).add(-5, 2, -5), Vec3.atCenterOf(islet ? pumpkin : p.above(3)),
-						"structures-pumpkin" + (islet ? "-islet" : "") + (n == 0 ? "" : "-" + n));
+				shot(context, sp, server, Vec3.atCenterOf(a).add(-7, 2.6, 0.01), Vec3.atCenterOf(pumpkin), name + "-behind");
+				shot(context, sp, server, Vec3.atCenterOf(pumpkin).add(-5, 2, -5), Vec3.atCenterOf(pumpkin), "structures-pumpkin" + (n == 0 ? "" : "-" + n));
 				if (n == 0) {
 					spyglass(context, sp, server, a.above(), p.above(3), "structures-spyglass");
 				}

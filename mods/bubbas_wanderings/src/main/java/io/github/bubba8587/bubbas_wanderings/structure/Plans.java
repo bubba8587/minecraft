@@ -26,8 +26,8 @@ public final class Plans {
 		boolean open(int x, int y, int z);
 	}
 
-	/** A look-through: the opening's bottom-middle block, the pumpkin, whether it sits on an islet (and the floor under it), the arch's facing and size. */
-	public record Look(BlockPos arch, BlockPos pumpkin, int pumpkinFloor, boolean islet, Direction facing, boolean big) {
+	/** A look-through: the opening's bottom-middle block, the pumpkin, the ground under it, the arch's facing and size. */
+	public record Look(BlockPos arch, BlockPos pumpkin, int pumpkinFloor, Direction facing, boolean big) {
 		/** The opening's middle, where the sightline passes. */
 		public Vec3 opening() {
 			return new Vec3(arch.getX() + 0.5, arch.getY() + 1.5, arch.getZ() + 0.5);
@@ -174,12 +174,11 @@ public final class Plans {
 		}
 		int gp = t.surface(px, pz);
 		int fp = t.floor(px, pz);
-		boolean islet = fp < gp;
 		int py = gp + 2;
-		if (py > maxPumpkinY || !t.open(px, gp, pz)) {
+		if (fp < gp || py > maxPumpkinY || !t.open(px, gp, pz)) {
 			return null;
 		}
-		Look look = new Look(new BlockPos(ax, ga, az), new BlockPos(px, py, pz), fp, islet, facing, big);
+		Look look = new Look(new BlockPos(ax, ga, az), new BlockPos(px, py, pz), fp, facing, big);
 		Vec3 from = look.opening();
 		Vec3 to = new Vec3(px + 0.5, py + 0.5, pz + 0.5);
 		if (Math.abs(to.y - from.y) > dist * WanderingsTuning.LOOK_MAX_SLOPE || !sightline(t, from, to)) {
