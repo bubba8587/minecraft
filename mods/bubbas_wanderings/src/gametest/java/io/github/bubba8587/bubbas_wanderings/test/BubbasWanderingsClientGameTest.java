@@ -366,10 +366,11 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 
 	/** A player's-eye view of a site: the nearest open spot a few blocks out and up that sees it, looking at it. */
 	private static Shot view(ServerLevel level, Site site, String name) {
-		Direction face = site.kind() == Site.Kind.RUNE_PATTERN ? site.runeFace(level) : null;
-		for (double out = 3.5; face != null && out >= 1.5; out -= 1) {
+		boolean monolith = site.kind() == Site.Kind.RUNE_MONOLITH;
+		Direction face = site.kind() == Site.Kind.RUNE_PATTERN ? site.runeFace(level) : monolith ? site.face() : null;
+		for (double out = monolith ? 9.5 : 3.5; face != null && out >= 1.5; out -= 1) {
 			Vec3 runes = Vec3.atCenterOf(site.pos());
-			Vec3 eye = runes.add(face.getStepX() * out, 0.4, face.getStepZ() * out);
+			Vec3 eye = runes.add(face.getStepX() * out, monolith ? 1.5 : 0.4, face.getStepZ() * out);
 			if (level.getBlockState(BlockPos.containing(eye)).isAir()) {
 				Vec3 d = runes.subtract(eye);
 				return new Shot("sitesnatural-" + name, eye, (float) Math.toDegrees(Math.atan2(-d.x, d.z)),

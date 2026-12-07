@@ -542,6 +542,10 @@ public class SitesGameTest {
 		chisel.useOn(click);
 		helper.assertTrue(runes.at(level, site.pos(), face) < 0, "None cleared the blank cell");
 		check(helper, 0, "clearing the blank cell with None");
+		// A player's rune on the same wall, near the pattern but not touching it, outlives the vanish.
+		BlockPos stray = strayWallCell(level, site, face);
+		helper.assertTrue(stray != null, "a wall cell near the pattern, not touching it");
+		runes.carve(level.getChunk(stray), stray, face, 0);
 		io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselPick.choose(chisel, want);
 		chisel.useOn(click);
 		helper.assertTrue(runes.at(level, site.pos(), face) == want, "the Chisel carved the wanted rune");
@@ -551,9 +555,29 @@ public class SitesGameTest {
 		helper.assertTrue(lit(level, site, face) > 0, "the runes glow");
 		helper.runAfterDelay(WanderingsTuning.RUNE_GLOW_TICKS + 2, () -> {
 			helper.assertTrue(runes.at(level, site.ref(), face) < 0, "the runes are gone");
+			helper.assertTrue(runes.at(level, stray, face) == 0, "a rune off the pattern's panel stays");
 			check(helper, 1, "after the runes vanish");
 			helper.succeed();
 		});
+	}
+
+	/** A carvable wall cell within the vanish radius whose wall face and in-plane neighbours carry no rune. */
+	private static @org.jspecify.annotations.Nullable BlockPos strayWallCell(ServerLevel level, Site site, Direction face) {
+		var runes = RuneLink.get();
+		for (BlockPos p : BlockPos.betweenClosed(site.pos().offset(-4, -4, -4), site.pos().offset(4, 4, 4))) {
+			if (face.getAxis().choose(p.getX(), p.getY(), p.getZ()) != face.getAxis().choose(site.pos().getX(), site.pos().getY(), site.pos().getZ())
+					|| !runes.carvable(level, p) || !level.getBlockState(p.relative(face)).isAir() || runes.at(level, p, face) >= 0) {
+				continue;
+			}
+			boolean touches = false;
+			for (Direction d : Direction.values()) {
+				touches |= d.getAxis() != face.getAxis() && (runes.at(level, p.relative(d), face) >= 0 || p.relative(d).equals(site.pos()));
+			}
+			if (!touches) {
+				return p.immutable();
+			}
+		}
+		return null;
 	}
 
 	/**

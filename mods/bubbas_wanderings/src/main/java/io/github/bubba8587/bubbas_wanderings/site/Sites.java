@@ -9,6 +9,8 @@ import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
 import io.github.bubba8587.bubbas_wanderings.advancement.EventTrigger;
 import io.github.bubba8587.bubbas_wanderings.registry.ModAttachments;
 import io.github.bubba8587.bubbas_wanderings.registry.ModItems;
+import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -77,7 +79,7 @@ public final class Sites {
 	}
 
 	/** When a bell is rung (hand or projectile): an unsolved hanging bell there pays out on the player. */
-	public static void bellRung(ServerLevel level, BlockPos pos, @org.jspecify.annotations.Nullable net.minecraft.world.entity.Entity ringer) {
+	public static void bellRung(ServerLevel level, BlockPos pos, @Nullable Entity ringer) {
 		ServerPlayer player = resolvePlayer(level, pos, ringer);
 		if (player == null || !EntitySelector.NO_SPECTATORS.test(player)) {
 			return;
@@ -97,7 +99,7 @@ public final class Sites {
 	}
 
 	private static @org.jspecify.annotations.Nullable ServerPlayer resolvePlayer(ServerLevel level, BlockPos pos,
-			@org.jspecify.annotations.Nullable net.minecraft.world.entity.Entity entity) {
+			@Nullable Entity entity) {
 		if (entity instanceof ServerPlayer sp) {
 			return sp;
 		}

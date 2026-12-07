@@ -1,8 +1,13 @@
 // dte:B15
 package io.github.bubba8587.bubbas_wanderings.compat;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings;
 import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
@@ -59,14 +64,41 @@ public final class TotemsRunes implements RuneLink.Carvings {
 
 	@Override
 	public void glowAndVanish(ServerLevel level, BlockPos centre, Direction face, BlockPos toward) {
-		List<RuneCarvings.Face> faces = new ArrayList<>();
-		for (RuneCarvings.Face f : RuneCarvings.near(level, centre, WanderingsTuning.RUNE_ROW_MAX)) {
-			if (f.face() == face) {
-				RuneCarvings.light(level, f.pos(), face, true, toward);
-				faces.add(f);
-			}
+		List<RuneCarvings.Face> faces = panel(RuneCarvings.near(level, centre, WanderingsTuning.RUNE_ROW_MAX), centre, face);
+		for (RuneCarvings.Face f : faces) {
+			RuneCarvings.light(level, f.pos(), face, true, toward);
 		}
 		pending.add(new Vanish(level, faces, level.getGameTime() + WanderingsTuning.RUNE_GLOW_TICKS));
+	}
+
+	/** The site's own panel: carved faces on this side touching {@code centre} through each other on its plane. */
+	static List<RuneCarvings.Face> panel(List<RuneCarvings.Face> near, BlockPos centre, Direction face) {
+		Map<BlockPos, RuneCarvings.Face> onSide = new HashMap<>();
+		for (RuneCarvings.Face f : near) {
+			if (f.face() == face) {
+				onSide.put(f.pos(), f);
+			}
+		}
+		List<RuneCarvings.Face> panel = new ArrayList<>();
+		ArrayDeque<BlockPos> open = new ArrayDeque<>();
+		Set<BlockPos> seen = new HashSet<>();
+		open.add(centre);
+		seen.add(centre);
+		while (!open.isEmpty()) {
+			BlockPos p = open.poll();
+			RuneCarvings.Face f = onSide.get(p);
+			if (f == null) {
+				continue;
+			}
+			panel.add(f);
+			for (Direction d : Direction.values()) {
+				BlockPos n = p.relative(d);
+				if (d.getAxis() != face.getAxis() && seen.add(n)) {
+					open.add(n);
+				}
+			}
+		}
+		return panel;
 	}
 
 	private void tick(ServerLevel level) {

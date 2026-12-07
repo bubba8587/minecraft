@@ -22,6 +22,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -40,7 +41,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 /**
  * Client parts: "structures", each structure kind's pieces built on islands in the sky, with the Spyglass view through an
- * arch at a pumpkin 130 blocks off; "structuresnatural", the nearest generated wishing well, flagpole and look-through in a
+ * arch at a pumpkin 130 blocks off; "structuresnatural", the nearest generated wishing well, flagpole, look-through, glide ring and aerial course in a
  * normal world at a fixed seed (with the Spyglass view from the arch), and how often each generates there.
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -253,6 +254,24 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 					}
 				}
 			}
+			for (boolean course : new boolean[] {false, true}) {
+				List<Site> rings = server.computeOnServer(s -> locateGlide(s.overworld(), course));
+				if (rings.isEmpty()) {
+					continue;
+				}
+				String name = "structuresnatural-glide-" + (course ? "course" : "arch");
+				Site first = rings.getFirst();
+				Vec3 axis = Vec3.atLowerCornerOf(first.face().getUnitVec3i());
+				Vec3 side = new Vec3(-axis.z, 0, axis.x);
+				Vec3 c = Vec3.atCenterOf(first.ref());
+				shot(context, sp, server, c.subtract(axis.scale(14)).add(0, 1, 0), c, name + "-head-on");
+				shot(context, sp, server, c.add(side.scale(16)).add(0, 4, 0), c, name + "-side");
+				if (course) {
+					Vec3 last = Vec3.atCenterOf(rings.getLast().ref());
+					Vec3 mid = c.add(last).scale(0.5);
+					shot(context, sp, server, mid.add(side.scale(48)).add(0, 18, 0), mid, name + "-overview");
+				}
+			}
 		}
 	}
 
@@ -291,6 +310,65 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 		return sites;
 	}
 
+	/**
+	 * The nearest glide arch to spawn that is a single ring, or an aerial course: placement and start checked without
+	 * building, then its chunks built and its ring sites returned in course order.
+	 */
+	private static List<Site> locateGlide(ServerLevel level, boolean course) {
+		var generator = level.getChunkSource().getGenerator();
+		var state = level.getChunkSource().getGeneratorState();
+		var randomState = level.getChunkSource().randomState();
+		var set = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET)
+				.getValueOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, io.github.bubba8587.bubbas_wanderings.BubbasWanderings.id("glide_arches")));
+		var spread = (RandomSpreadStructurePlacement) set.placement();
+		var holder = set.structures().getFirst().structure();
+		for (int ring = 0; ring <= 40; ring++) {
+			for (int rx = -ring; rx <= ring; rx++) {
+				for (int rz = -ring; rz <= ring; rz++) {
+					if (Math.max(Math.abs(rx), Math.abs(rz)) != ring) {
+						continue;
+					}
+					ChunkPos c = spread.getPotentialStructureChunk(state.getLevelSeed(), rx * spread.spacing(), rz * spread.spacing());
+					if (!spread.isStructureChunk(state, c.x(), c.z())) {
+						continue;
+					}
+					var start = holder.value().generate(holder, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
+							randomState.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), randomState,
+							level.getStructureTemplateManager(), state.getLevelSeed(), c, 0, level, b -> holder.value().biomes().contains(b));
+					if (!start.isValid() || (start.getPieces().size() > 1) != course) {
+						continue;
+					}
+					BoundingBox box = start.getBoundingBox();
+					for (int cx = (box.minX() >> 4) - 1; cx <= (box.maxX() >> 4) + 1; cx++) {
+						for (int cz = (box.minZ() >> 4) - 1; cz <= (box.maxZ() >> 4) + 1; cz++) {
+							level.getChunk(cx, cz);
+						}
+					}
+					List<Site> rings = new ArrayList<>();
+					for (int cx = (box.minX() >> 4) - 1; cx <= (box.maxX() >> 4) + 1; cx++) {
+						for (int cz = (box.minZ() >> 4) - 1; cz <= (box.maxZ() >> 4) + 1; cz++) {
+							for (Site s : level.getChunk(cx, cz).getAttachedOrElse(ModAttachments.SITES, List.<Site>of())) {
+								if (s.kind() == Site.Kind.GLIDE_ARCH && box.isInside(s.ref())) {
+									rings.add(s);
+								}
+							}
+						}
+					}
+					if (rings.isEmpty()) {
+						continue;
+					}
+					List<BlockPos> order = rings.getFirst().fallen();
+					rings.sort(java.util.Comparator.comparingInt(s -> order.indexOf(s.ref())));
+					System.out.println("[structures] glide_arch " + (course ? "course of " + rings.size() + " rings" : "single ring") + " at "
+							+ rings.getFirst().ref().toShortString() + ", biome " + level.getBiome(rings.getFirst().ref()).getRegisteredName());
+					return rings;
+				}
+			}
+		}
+		System.out.println("[structures] no glide_arch " + (course ? "course" : "single ring") + " within 40 regions of spawn");
+		return List.of();
+	}
+
 	/** A player's-eye spot a few blocks out and up that sees this point. */
 	private static Vec3 viewpoint(ServerLevel level, Vec3 target) {
 		for (int dist = 7; dist >= 3; dist--) {
@@ -322,7 +400,7 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 		var randomState = level.getChunkSource().randomState();
 		var sets = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
 		long chunks = (2L * SURVEY_CHUNKS + 1) * (2L * SURVEY_CHUNKS + 1);
-		for (String name : List.of("wishing_wells", "flagpoles", "look_throughs")) {
+		for (String name : List.of("wishing_wells", "flagpoles", "look_throughs", "glide_arches")) {
 			var set = sets.getValueOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, io.github.bubba8587.bubbas_wanderings.BubbasWanderings.id(name)));
 			var spread = (RandomSpreadStructurePlacement) set.placement();
 			var holder = set.structures().getFirst().structure();

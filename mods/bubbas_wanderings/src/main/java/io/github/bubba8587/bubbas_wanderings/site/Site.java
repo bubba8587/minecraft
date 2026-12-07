@@ -9,6 +9,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.bubba8587.bubbas_wanderings.BubbasWanderings;
 import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
+import net.minecraft.world.item.Item;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -84,7 +85,7 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nulla
 	public @Nullable Direction refFace(Level level) {
 		if (!fallen.isEmpty()) {
 			BlockPos f = fallen.getFirst();
-			Direction d = Direction.fromDelta(f.getX() - ref.getX(), f.getY() - ref.getY(), f.getZ() - ref.getZ());
+			Direction d = Direction.getNearest(f.getX() - ref.getX(), f.getY() - ref.getY(), f.getZ() - ref.getZ(), null);
 			if (d != null) {
 				return d;
 			}
@@ -135,9 +136,9 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nulla
 		if (fallen.isEmpty()) {
 			return false;
 		}
-		net.minecraft.world.item.Item expected = null;
+		Item expected = null;
 		for (BlockPos p : fallen) {
-			net.minecraft.world.item.Item found = offeringAt(level, p);
+			Item found = offeringAt(level, p);
 			if (found == null || found == net.minecraft.world.item.Items.AIR || (expected != null && found != expected)) {
 				return false;
 			}
@@ -147,7 +148,7 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nulla
 	}
 
 	/** The item offered on a pedestal: a loot display's item, or a placed block's item, or null if empty. */
-	private static @Nullable net.minecraft.world.item.Item offeringAt(Level level, BlockPos p) {
+	private static @Nullable Item offeringAt(Level level, BlockPos p) {
 		var displayed = io.github.bubba8587.bubbas_reworked_mobs.api.Crypts.displayedItem(level, p);
 		if (!displayed.isEmpty()) {
 			return displayed.getItem();

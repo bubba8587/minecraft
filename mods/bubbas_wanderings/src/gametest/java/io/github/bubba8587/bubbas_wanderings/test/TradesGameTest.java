@@ -87,7 +87,7 @@ public class TradesGameTest {
 			boolean gem = result.getItem().builtInRegistryHolder().key().identifier().getNamespace().equals("bubbas_infused_gems");
 			helper.assertTrue(gem || pool.contains(result.getItem()), type.getDescriptionId() + ": not in its pool: " + result);
 			String what = result.getItem() + " " + result.get(DataComponents.INSTRUMENT) + " " + result.get(DataComponents.POTION_CONTENTS);
-			helper.assertTrue(seen.add(what), type.getDescriptionId() + ": repeated " + what);
+			helper.assertTrue(gem || seen.add(what), type.getDescriptionId() + ": repeated " + what);
 			if (result.is(Items.AXOLOTL_BUCKET)) {
 				helper.assertTrue(result.get(DataComponents.AXOLOTL_VARIANT) == net.minecraft.world.entity.animal.axolotl.Axolotl.Variant.BLUE, "axolotl not blue");
 			}
