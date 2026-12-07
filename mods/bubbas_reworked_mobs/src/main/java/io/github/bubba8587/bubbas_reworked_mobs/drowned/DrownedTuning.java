@@ -153,6 +153,9 @@ public final class DrownedTuning {
 	public static final int BOAT_REACH_BEAT = 10;
 	/** The boat breaks: this long before it grabs the rider. */
 	public static final int BOAT_BREAK_BEAT = 10;
+	/** Hunting a boat out of sight or out of water: ticks between path searches to the hull, plus a random 0-6 (vanilla MeleeAttackGoal's 4-10). */
+	public static final int BOAT_REPATH_TICKS = 4;
+	public static final int BOAT_REPATH_SPREAD = 7;
 
 	/** Blows that break a boat, by vanilla's boat damage rules (VehicleEntity.hurtServer, AbstractBoat.tick). */
 	public static int boatBlows(float damage, int interval) {

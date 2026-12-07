@@ -77,7 +77,7 @@ The model's early-game floors: weakest single gem 0.015, early kit band 0.08-0.3
   - Rate: 0.035 food points/s for the weakest gem up to 1.0 at the cap, geometric in between (`SATURATION_MIN_RATE`, `SATURATION_BEST_RATE`): a single weak gem about a point every 22 s, the best build about a point a second (vanilla: 20 a second).
   - The same on a hit target for the hit's few seconds.
 - **Invisibility:** at `getVisibilityPercent` (stealth x (1 - 0.93 s)), plus `waypoint_transmit_range` -100 % from s 0.5.
-- **Hero of the Village:** at `Villager.updateSpecialPrices`, the stronger of vanilla's and the gem's cut, at most 30 % at the cap. When the gem's cut is stronger, vanilla's is switched off and the gem's applied as floor(cut x cost), without vanilla's 1-emerald floor. Trade prices only; villager gifts stay vanilla's.
+- **Hero of the Village:** at `Villager.updateSpecialPrices`, the stronger of vanilla's and the gem's cut, at most 30 % at the cap. When the gem's cut is stronger, vanilla's is switched off and the gem's applied as floor(cut x cost): the gem alone has no 1-emerald floor (design), so a weak gem leaves 1-emerald trades at full price (`BalanceReviewGameTest.weakHeroGemHasNoEmeraldFloor`). With the Hero potion too, vanilla's floor stays: the potion's cut (30 % and up) wins over any gem (at most 30 %), so vanilla prices with its floor (`weakHeroGemWithThePotionKeepsTheEmeraldFloor`); if a balance change ever let the gem win there, `VillagerMixin` keeps the floor for potion holders. Trade prices only; villager gifts stay vanilla's.
 
 **Absorption (owner, playtest).**
 

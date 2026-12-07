@@ -50,6 +50,7 @@ public class BubbasReworkedMobsClient implements ClientModInitializer {
 		EntityRenderers.register(io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders.SPIDER_NEST, net.minecraft.client.renderer.entity.NoopRenderer::new);
 		io.github.bubba8587.bubbas_reworked_mobs.captain.client.CaptainClient.initialize();
 		io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.client.BossPiglinClient.initialize();
+		io.github.bubba8587.bubbas_reworked_mobs.soulfire.client.PhasingBlend.initialize();
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
 				(handler, client) -> io.github.bubba8587.bubbas_reworked_mobs.client.spider.PixelStrands.clearCaches());
 	}
