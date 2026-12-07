@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Wanderite item art, 16x + 32x (specs/wanderings/README.md "Wanderite").
+
+16x: vanilla's emerald, from build/mcsrc/26.3/vanilla (tools/mcsrc.py).
+32x: Faithful 32x's own emerald (tools/faithful32.py, credited in CREDITS.md).
+Both recoloured by brightness onto one turquoise ramp, keeping the source's outline and shading.
+
+Usage: python3 make_wanderite_textures.py [--ramp jade|turquoise|amber] [--out DIR]   (--out: candidates, not the mod)
+"""
+import argparse
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "tools"))
+import faithful32  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+RES = HERE.parent / "src" / "main" / "resources"
+A16 = RES / "assets" / "bubbas_wanderings" / "textures" / "item"
+A32 = RES / "resourcepacks" / "bubbas_wanderings_32x" / "assets" / "bubbas_wanderings" / "textures" / "item"
+VANILLA = ROOT / "build" / "mcsrc" / "26.3" / "vanilla" / "assets" / "minecraft" / "textures"
+
+# Ramps, dark to light.
+RAMPS = {
+	"turquoise": [(0x0c, 0x22, 0x38), (0x12, 0x3c, 0x5c), (0x17, 0x5a, 0x7c), (0x1f, 0x7d, 0x98),
+			(0x2f, 0xa3, 0xb1), (0x5c, 0xc8, 0xc8), (0x9f, 0xe6, 0xdf), (0xe6, 0xff, 0xfa)],
+	"jade": [(0x10, 0x2c, 0x2a), (0x1a, 0x4d, 0x46), (0x25, 0x6e, 0x62), (0x34, 0x90, 0x7c),
+			(0x4f, 0xb0, 0x95), (0x7e, 0xcf, 0xb2), (0xb9, 0xec, 0xd5), (0xec, 0xff, 0xf4)],
+	"amber": [(0x3a, 0x1c, 0x0c), (0x63, 0x31, 0x12), (0x8f, 0x4c, 0x18), (0xb8, 0x6b, 0x1e),
+			(0xd9, 0x8f, 0x2c), (0xef, 0xb6, 0x4a), (0xfb, 0xd9, 0x86), (0xff, 0xf4, 0xcf)],
+}
+
+
+def lum(c):
+	return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+
+def recolor(img, ramp):
+	img = img.convert("RGBA")
+	out = img.copy()
+	px = out.load()
+	shades = [lum(px[x, y]) for y in range(img.height) for x in range(img.width) if px[x, y][3] > 0]
+	lo, hi = min(shades), max(shades)
+	for y in range(img.height):
+		for x in range(img.width):
+			r, g, b, a = px[x, y]
+			if a == 0:
+				continue
+			t = (lum((r, g, b)) - lo) / max(1, hi - lo)
+			px[x, y] = ramp[min(len(ramp) - 1, round(t * (len(ramp) - 1)))] + (a,)
+	return out
+
+
+def main():
+	ap = argparse.ArgumentParser()
+	ap.add_argument("--ramp", default="turquoise", choices=RAMPS)
+	ap.add_argument("--out")
+	args = ap.parse_args()
+	ramp = RAMPS[args.ramp]
+	src16 = Image.open(VANILLA / "item" / "emerald.png")
+	src32 = faithful32.open_image("item/emerald.png")
+	if src32 is None:
+		sys.exit("Faithful 32x has no item/emerald.png")
+	if args.out:
+		out = Path(args.out)
+		out.mkdir(parents=True, exist_ok=True)
+		recolor(src16, ramp).save(out / f"wanderite-{args.ramp}_16.png")
+		recolor(src32, ramp).save(out / f"wanderite-{args.ramp}_32.png")
+		return
+	A16.mkdir(parents=True, exist_ok=True)
+	A32.mkdir(parents=True, exist_ok=True)
+	recolor(src16, ramp).save(A16 / "wanderite.png")
+	recolor(src32, ramp).save(A32 / "wanderite.png")
+	print("wrote", A16 / "wanderite.png", "and", A32 / "wanderite.png")
+
+
+if __name__ == "__main__":
+	main()

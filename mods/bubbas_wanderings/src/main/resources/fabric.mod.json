@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${version}",
+	"name": "Bubba's Wanderings",
+	"description": "Small puzzles hidden all over the world: notice something odd, solve it, earn a Wanderite.",
+	"authors": [
+		"bubba8587"
+	],
+	"license": "MIT",
+	"icon": "assets/bubbas_wanderings/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"io.github.bubba8587.bubbas_wanderings.BubbasWanderings"
+		],
+		"client": [
+			"io.github.bubba8587.bubbas_wanderings.client.BubbasWanderingsClient"
+		]
+	},
+	"mixins": [
+		"bubbas_wanderings.mixins.json",
+		{
+			"config": "bubbas_wanderings.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=${loader_version}",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=${java_version}",
+		"fabric-api": "*"
+	}
+}

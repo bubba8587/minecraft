@@ -199,6 +199,14 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: The Glimmer: golden-yellow light-settling Allay (sneak + Glowstone Dust) with 5-state mind, open-space scorer, 3-stage light ramp (5 → 10 → 15), one spot per Glimmer, and no fear ([§](world-tweaks/glimmer.md))
 - parked: The Gust (wind-spirit idea; owner, 2026-12-04: write down for later due to balance difficulty)
 
+## Bubba's Wanderings ([spec](wanderings/README.md))
+- built: Wanderite item ([§](wanderings/README.md#wanderite))
+- built: sites recorded on their chunk, checked on any block change, paying one Wanderite once ([§](wanderings/README.md#sites))
+- built: lone block, dig pattern and cold campfire sites, above ground and in caves, about 1 in 25 chunks each ([§](wanderings/README.md#where-sites-go))
+- designed: fairy ring, lily pad dive, flower pots on a bench, complete the pattern, wishing well, look-through, standing stones, stepping stones, flagpole ([§](wanderings/README.md#kinds-still-to-build))
+- designed: a Wanderite trade tier at the Wandering Trader and the three Wandering Visitors; goods not yet decided ([§](wanderings/README.md#open))
+- dropped: item frames, target blocks, polished stone in caves, flower counting or breaking in order, a treeline gap ([§](wanderings/README.md#kinds-still-to-build))
+
 ## Repo
 - in progress: the Minecraft 26.4 port, branch `deep_freeze` (worktree `../minecraft-deep_freeze`)
 - designed (low priority, owner): settings for every mod: game rules in a per-mod category, structure datapacks at world creation, optional Mod Menu button ([§](settings.md))

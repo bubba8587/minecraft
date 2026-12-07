@@ -257,6 +257,12 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Rope & Swinging Vines**: Loom-woven hanging lines and sagging spans (1 Wool → 2 Rope, 1 Vine → 1 Swinging Vine), grabbed with right-click and never drawn longer than their length, with a steady Tripwire Hook signal, rigid pendulum swinging (sneak + jump lets go), and natural canopy vines in Jungle/Swamp/Mangrove/Lush Caves with snap odds. (`rope/Ropes`, `rope/RopeSwingPhysics`, `specs/world-tweaks/ropes-and-vines.md`)
 - **The Glimmer**: a golden-yellow light-settling Allay variant created by sneak + Glowstone Dust on an Allay; uses `Phases<State>` (following, approaching, searching, settled, parked) to fly to an open dark spot of its own, 4 blocks from another Glimmer's, and ramp through light levels 5 → 10 → 15; it fears nothing. (`glimmer/GlimmerEntity`, `specs/world-tweaks/glimmer.md`)
 
+## Wanderings
+
+- **Site**: one small exploration puzzle placed by worldgen (a lone block, a dig pattern, a cold campfire), recorded on its chunk with the one block whose state solves it; it pays one Wanderite, once. (`site/Sites`, `specs/wanderings/README.md`)
+- **Wanderite**: the item a solved site pays, meant as currency for a top trade tier at the Wandering Trader and Wandering Visitors. (`registry/ModItems`, `specs/wanderings/README.md`)
+- **Dig pattern**: a site made of an X of 9 ground blocks; digging its centre solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+
 ## Extra Recipes
 
 - **Bubba's Extra Recipes (datapack)**: the core recipe datapack, 16 new recipes in its own namespace that never replace a vanilla recipe. (`datapacks/bubbas_extra_recipes`, `specs/extra-recipes.md`)

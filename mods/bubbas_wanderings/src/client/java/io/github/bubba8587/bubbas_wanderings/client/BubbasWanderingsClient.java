@@ -1,0 +1,9 @@
+package io.github.bubba8587.bubbas_wanderings.client;
+
+import net.fabricmc.api.ClientModInitializer;
+
+public class BubbasWanderingsClient implements ClientModInitializer {
+	@Override
+	public void onInitializeClient() {
+	}
+}

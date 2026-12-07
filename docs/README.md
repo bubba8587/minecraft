@@ -40,6 +40,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 - Reworked Mining (C7): `../specs/reworked-mining.md`.
 - World Tweaks (C8): `../specs/world-tweaks/`.
 - Extra Recipes (C2, C3): `../specs/extra-recipes.md`, `../specs/extra-recipes-mod.md`.
+- Wanderings (started, no leaf yet): `../specs/wanderings/`.
 - The test world: `../specs/testworld/`.
 
 ## Knowledge: Minecraft 26.3, Fabric, packs

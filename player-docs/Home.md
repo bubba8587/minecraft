@@ -17,6 +17,7 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 | [[Bubba's Totems & Artifacts]] | Fabric mod | Found artifacts: the Grave Talisman and eleven totems, many usable in beacons or as statues, plus relic maps leading to buried vaults. |
 | [[Bubba's Reworked Mining]] | Fabric mod | Overhauled tool progression with stronger Efficiency and Unbreaking, rare finds in stone, True Unbreaking, and quartz gear for the Nether. |
 | [[Bubba's World Tweaks]] | Fabric mod | Lava geysers, new stone generators, the Parasitic enchantment, deep-sea fortresses, and four buildable golems. |
+| [[Bubba's Wanderings]] | Fabric mod | Small puzzles hidden all over the world; solve one and a Wanderite pops out. |
 
 - Each project has a folder in `Projects/`: an overview page named after the project, plus a page per topic.
 
@@ -56,6 +57,9 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 - Flooded [[Deep-Sea Fortresses]] on deep ocean floors.
 - Four buildable golems: the singing [[Amethyst Golem]], the barrel-carrying [[Scuttler Golem]], the furnace-tending [[Stoker Golem]], and the guideline-laying [[Tether Golem]].
 - [[Ropes and Swinging Vines]] woven at a Loom for climbing, catenary spans, and inelastic pendulum swinging, plus [[The Glimmer]], a golden light-settling Allay companion.
+
+**[[Bubba's Wanderings]]**
+- Small [[Bubba's Wanderings#Puzzle sites|puzzle sites]] above ground and in caves: break a lone block, dig the centre of an X, light a cold campfire; each pays one Wanderite.
 
 **[[Bubba's Extra Recipes]]**
 - A [[Recipe List]] for awkward or grindy items, as a datapack.
