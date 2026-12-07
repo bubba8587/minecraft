@@ -31,6 +31,13 @@ while (!queue.isEmpty()) {
 	needsStormies |= d.stormies
 	d.ids.each { if (it != ownId) { required << it; queue << it } }
 }
+// -PallOurMods: every published mod of ours on the runtime, not only the required ones (tools/probe.py, the playtest mirror).
+def runtimeOnlyMods = new LinkedHashSet<String>(required)
+if (providers.gradleProperty('allOurMods').isPresent()) {
+	rootProject.file('mods').listFiles().findAll { it.name.startsWith('bubbas_') && it.name != ownId && new File(it, 'build.gradle').exists() }
+			.sort { it.name }.each { runtimeOnlyMods << it.name }
+	if (runtimeOnlyMods.any { dependsOf(it)?.stormies }) needsStormies = true
+}
 ext.bubbasRequired = required.toList()
 
 // Another mod's gradle.properties.
@@ -48,7 +55,7 @@ ext.bubbasModrinthRequired = direct.collect { modrinthOf(it) }.findAll { it }
 ext.bubbasUnpublished = direct.findAll { !modrinthOf(it) }
 
 dependencies {
-	required.each { m ->
+	runtimeOnlyMods.each { m ->
 		// The jar by its path (archivesName mod_id, version as in fabric-mod.gradle), built by that project's jar task.
 		// Not through the other project's task: Loom resolves the runtime classpath while configuring, and two mods may
 		// require each other at runtime, so neither can wait for the other to be configured.
