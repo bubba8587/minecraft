@@ -95,7 +95,7 @@ outside its biomes, stones on broken ground) falls back to another kind rolled b
 
 ## Wanderite trades
 
-Agreed in shape by the owner (not built yet): each trader offers one or two of its Wanderite trades per visit, a few uses each, on top of its normal emerald trades. The goods are things that are rare or impossible to get any other way, and nice rather than powerful: music discs suit it best. No finished Relic Maps. Wanderings adds the trades; the Explorer, Apothecary and Drover only exist with Reworked Mobs installed. One Wanderite is roughly 5 to 10 minutes of exploring on foot (a guess, judged in play).
+Agreed in shape by the owner (not built yet): each trader offers one or two of its Wanderite trades per visit, a few uses each, on top of its normal emerald trades. The goods are things that are rare or impossible to get any other way, and nice rather than powerful: music discs suit it best. Nothing that's already common in chests (diamond horse armor is out). No finished Relic Maps. Wanderings adds the trades; the Explorer, Apothecary and Drover only exist with Reworked Mobs installed. One Wanderite is roughly 5 to 10 minutes of exploring on foot (a guess, judged in play).
 
 | Trader | Sells for Wanderite | Price | Normal way to get it |
 |---|---|---|---|
@@ -107,7 +107,7 @@ Agreed in shape by the owner (not built yet): each trader offers one or two of i
 | Apothecary | Enchanted Golden Apple | 6 | Chests only; uncraftable |
 | Apothecary | An effect gem (Infused Gems installed) | 3 | Gem loot |
 | Drover | A blue axolotl in a bucket | 3 | 1 in 1,200 axolotl breeds |
-| Drover | Diamond horse armor | 2 | Chests only; uncraftable |
+| Drover | A screaming goat's horn: Admire, Call, Yearn or Dream | 2 | Only from screaming goats (2% of goats) ramming a tree or ore |
 | Drover | A sniffer egg | 2 | Brushing warm ocean ruins |
 
 ## Kinds still to build
