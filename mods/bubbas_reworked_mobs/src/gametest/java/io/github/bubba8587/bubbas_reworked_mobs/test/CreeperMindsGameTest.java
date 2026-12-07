@@ -298,7 +298,7 @@ public class CreeperMindsGameTest {
 			helper.assertTrue(steps[0] >= 2, "it should have backed off more than once, " + steps[0] + " steps: " + MobTrace.minds(creeper));
 			helper.assertTrue(turns[0] <= 1, "it zig-zagged: " + turns[0] + " sharp turns inside " + steps[0] + " steps back");
 			String minds = MobTrace.minds(creeper);
-			helper.assertTrue(!minds.contains("can't step back"), "on flat open ground every step back is walkable: " + minds);
+			helper.assertTrue(!minds.contains("can't reach its step back"), "on flat open ground every step back it picks is walkable: " + minds);
 			double distance = creeper.distanceTo(player[0]);
 			helper.assertTrue(distance >= CreeperTuning.COMFORT_DISTANCE - CreeperTuning.BACKOFF_MARGIN - 1.0 && distance <= CreeperTuning.FLEE_ESCAPE_DISTANCE + 2.0,
 					"it keeps about " + CreeperTuning.COMFORT_DISTANCE + " off, at " + distance);

@@ -24,9 +24,13 @@ import org.jspecify.annotations.Nullable;
 
 /** The nervous watcher: acts out the mind's watching states, in the melee slot (specs/creepers/watching.md). */
 public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener {
-	/** A step away from (or toward) the target. */
+	/** A step away from (or toward) the target; it fails with no away spot (cornered) or when the walk gives up. */
 	private enum StepResult {
-		MOVING, REACHED, FAILED
+		MOVING, REACHED, NO_SPOT, GAVE_UP;
+
+		boolean failed() {
+			return this == NO_SPOT || this == GAVE_UP;
+		}
 	}
 
 	private final Creeper creeper;
@@ -173,7 +177,7 @@ public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener
 			case BACK_OFF -> {
 				StepResult result = distance >= stepUntil ? StepResult.REACHED : stepAway(target, 6, stepSpeed, now);
 				if (result != StepResult.MOVING) {
-					go(mind, State.OPEN, result == StepResult.REACHED ? "stepped back" : "can't step back");
+					go(mind, State.OPEN, result == StepResult.REACHED ? "stepped back" : result == StepResult.NO_SPOT ? "nowhere to step back" : "can't reach its step back");
 				}
 			}
 			case CLOSE_IN -> tickCloseIn(mind, target, distance, sees, looked, now);
@@ -322,9 +326,12 @@ public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener
 				if (distance >= Math.max(fleeFrom + CreeperTuning.FLEE_MIN_GAIN, CreeperTuning.FLEE_ESCAPE_DISTANCE)) {
 					go(mind, emptySearches >= CreeperTuning.OPEN_GROUND_AFTER_FAILED_SEARCHES && target instanceof Player ? State.OPEN : State.WATCH, "got away");
 					fled();
-				} else if (!searchWhileMoving(mind, target, distance, now) && stepAway(target, 10, CreeperTuning.FLEE_SPEED, now) == StepResult.FAILED) {
-					go(mind, State.WATCH, "nowhere to run");
-					fled();
+				} else if (!searchWhileMoving(mind, target, distance, now)) {
+					StepResult result = stepAway(target, 10, CreeperTuning.FLEE_SPEED, now);
+					if (result.failed()) {
+						go(mind, State.WATCH, result == StepResult.NO_SPOT ? "nowhere to run" : "can't reach its step away");
+						fled();
+					}
 				}
 			}
 			case HIDE -> {
@@ -335,7 +342,7 @@ public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener
 				if (distance >= CreeperTuning.FLEE_ESCAPE_DISTANCE) {
 					creeper.getNavigation().stop();
 					step = null;
-				} else if (stepAway(target, 8, CreeperTuning.WATCH_SPEED, now) == StepResult.FAILED) {
+				} else if (stepAway(target, 8, CreeperTuning.WATCH_SPEED, now).failed()) {
 					creeper.getNavigation().stop();
 				}
 			}
@@ -514,14 +521,14 @@ public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener
 		if (step == null) {
 			step = awaySpot(target, range, now);
 			if (step == null) {
-				return StepResult.FAILED;
+				return StepResult.NO_SPOT;
 			}
 			stepKey = BlockPos.containing(step);
 			toStep.startNew();
 		}
 		if (toStep.tick(creeper, stepKey, step, speed, now) == Travel.Step.GAVE_UP) {
 			step = null;
-			return StepResult.FAILED;
+			return StepResult.GAVE_UP;
 		}
 		return StepResult.MOVING;
 	}

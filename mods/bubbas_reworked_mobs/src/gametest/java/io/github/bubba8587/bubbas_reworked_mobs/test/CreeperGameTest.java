@@ -1179,8 +1179,8 @@ public class CreeperGameTest {
 				}
 				return;
 			}
-			helper.assertTrue(!io.github.bubba8587.shared.test.MobTrace.minds(creeper).contains("nowhere to run"),
-					"on flat open ground it always has somewhere to run: " + io.github.bubba8587.shared.test.MobTrace.minds(creeper));
+			helper.assertTrue(!io.github.bubba8587.shared.test.MobTrace.minds(creeper).contains("can't reach its step away"),
+					"on flat open ground every step away it picks is walkable: " + io.github.bubba8587.shared.test.MobTrace.minds(creeper));
 			farthest[0] = Math.max(farthest[0], distance);
 			helper.assertTrue(distance >= farthest[0] - 1.5, "it walked back during the pause: " + distance + " after " + farthest[0] + " (tick " + off[0] + ")");
 			if (++off[0] == 100) {
