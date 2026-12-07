@@ -114,8 +114,50 @@ test {
 	// Disk: the game writes logs/ into the working folder; keep it under build/.
 	workingDir = junitDir
 	doFirst { junitDir.mkdirs() }
-	testLogging { events 'failed'; exceptionFormat 'full'; showStandardStreams = true }
+	testLogging { events 'failed'; exceptionFormat = 'full'; showStandardStreams = true }
 }
+
+// Partial-output guard (specs/build.md "One build per checkout"): every mixin named in a *.mixins.json has its class in
+// the compiled output, checked before the jar is built or a game or test JVM starts from those folders.
+def registerMixinCheck = { String taskName, List<String> setNames ->
+	tasks.register(taskName) { t ->
+		group = 'verification'
+		description = "Fails when a mixin listed in a *.mixins.json of ${setNames.join('/')} has no compiled class."
+		def sets = setNames.collect { sourceSets.findByName(it) }.findAll { it != null }
+		t.dependsOn(sets.collect { it.classesTaskName })
+		def classDirs = files(sets.collect { it.output.classesDirs })
+		def resourceDirs = files(sets.collect { it.output.resourcesDir })
+		def label = "${project.path}:${taskName}"
+		def projectPath = project.path
+		t.doLast {
+			def roots = classDirs.files.findAll { it.isDirectory() }
+			def missing = []
+			def listed = 0
+			resourceDirs.files.findAll { it.isDirectory() }.each { dir ->
+				dir.listFiles().findAll { it.name.endsWith('.mixins.json') }.sort { it.name }.each { f ->
+					def json = new groovy.json.JsonSlurper().parse(f)
+					['mixins', 'client', 'server'].each { key ->
+						(json[key] ?: []).each { name ->
+							listed++
+							def rel = "${json.package}.${name}".replace('.', '/') + '.class'
+							if (!roots.any { new File(it, rel).isFile() }) missing << "${f.name}: ${json.package}.${name}"
+						}
+					}
+				}
+			}
+			if (!missing.isEmpty()) {
+				throw new GradleException("${label}: ${missing.size()} of ${listed} mixin classes are missing from the compiled output:\n  " +
+						missing.join('\n  ') + "\nA listed mixin has no source file, or the output is partial (was another Gradle build " +
+						"writing it?): run `./gradlew ${projectPath}:classes` again (specs/build.md \"One build per checkout\").")
+			}
+		}
+	}
+}
+registerMixinCheck('checkMixinClasses', ['main', 'client'])
+registerMixinCheck('checkTestMixinClasses', ['main', 'client', 'gametest'])
+tasks.named('jar') { dependsOn 'checkMixinClasses' }
+tasks.matching { it.name in ['test', 'runClient', 'runServer', 'runDatagen'] }.configureEach { dependsOn 'checkMixinClasses' }
+tasks.matching { it.name in ['runGameTest', 'runClientGameTest'] }.configureEach { dependsOn 'checkTestMixinClasses' }
 
 // Test-lite (specs/quality.md, "Test suites"): two server game test suites. Core (the classes under "fabric-gametest" in
 // src/gametest/resources/fabric.mod.json, a small smoke set) runs on every build. Milestone (the classes under
@@ -253,6 +295,19 @@ tasks.matching { it.name == 'runClientGameTest' }.configureEach { t ->
 	}
 	if (clientTestsFilter.isPresent()) {
 		t.jvmArgs("-Dbubba.clientTests=${clientTestsFilter.get()}")
+	}
+}
+
+// Cristel Lib opt-out (specs/compat.md, Cristel Lib): data/cristellib/auto_config/<modid>.json turns off its auto
+// structure config for this mod, so our structure spacing is never frozen in a player's config.
+if (publishedMod) {
+	def cristelOptOut = rootProject.file('gradle/shared-main/resources/cristellib_auto_config.json')
+	def cristelName = "${modIdForShared}.json"
+	tasks.named('processResources', ProcessResources) {
+		from(cristelOptOut) {
+			into 'data/cristellib/auto_config'
+			rename { cristelName }
+		}
 	}
 }
 
