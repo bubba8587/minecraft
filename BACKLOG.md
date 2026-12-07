@@ -5,6 +5,8 @@
 
 ## Needs the owner
 
+- **Vault-unlock hitch under shaders** (playtest 2026-12-07): the server unlock and the loot pickups measure fine without shaders. The remaining suspect is the lit runes' energy-swirl render type, which shaders may compile the first time it draws (`specs/totems-artifacts/relics.md`, What an unlock costs). Default: if the hitch is still there with shaders, switch the rune glow to vanilla's common "eyes" glow (a slightly different look) and compare.
+
 Each with the default that stands until the owner says otherwise.
 
 - **North Wind refuses clicks while gliding, out of water** (owner playtest, 2026-11-25; not reproduced): waiting on the owner's `latest.log` from the next time it happens; `[north-wind-debug]` lines show each click (`specs/totems-artifacts/README.md`, Totem of the North Wind). Remove the diagnostics once fixed.
