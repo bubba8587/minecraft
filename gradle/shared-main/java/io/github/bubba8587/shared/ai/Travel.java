@@ -8,9 +8,8 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Pathing to a place with can't-get-there memory (specs/mob-behavior.md rule 4): one path per try, a partial path only
- * while it gets closer, a full path that ends short followed by one into the target's own block, a pause after a
- * failed try, and the place skipped for a while once the tries run out.
+ * Pathing to a place with can't-get-there memory (specs/mob-behavior.md rule 4 and "Travel"): tries, pauses, and the
+ * place skipped once the tries run out.
  */
 public final class Travel<K> {
 	public enum Step {

@@ -48,7 +48,7 @@ Numbers in `CreeperTuning`. "Re-checks" is every tick unless it says otherwise; 
 - **FLEE:** limit 300 → WATCH. Beat 5 (it flinches and stares). Searches for farther cover once a second; none: steps away (the most directly away of 5 vanilla away-spots, 10 blocks, kept till reached) until 3 farther and 16 off. The chase meter climbs while it runs (after the beat).
 - **HIDE:** limit 600 → WATCH. Beat 5. Re-checks every 10 ticks whether the player still sneaks.
 - **OPEN:** open-ended (it stands guard in the open). Searches for cover and tries a pillar once a second.
-- **BACK_OFF:** limit 100 → OPEN. Beat 5. One step (6 blocks, the most directly away of 5 vanilla away-spots), kept until reached, until it is 12 off (16 when it backs from a look), or 2 failed tries.
+- **BACK_OFF:** limit 100 → OPEN. Beat 5. One step (6 blocks, the most directly away of 5 vanilla away-spots), kept until reached, until it is 12 off (16 when it backs from a look), or 2 failed tries. A step that ends says why in the trace: "stepped back", "nowhere to step back" (no away spot: cornered) or "can't reach its step back" (the walk gave up); a flee's steps likewise ("nowhere to run", "can't reach its step away").
 - **CLOSE_IN:** limit 200 → OPEN. Beat 5. Walks toward its target (`Travel`, 2 tries); seen from 12.5 or looked at: OPEN.
 - **BUILD:** limit 900 → WATCH (the job given up). The pillar's own stages below.
 - **LEAVE:** limit 1200 → WATCH, which goes straight back to LEAVE while it is due. Beat 10.
