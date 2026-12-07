@@ -11,6 +11,7 @@ description: Finish a task or session in this repo: reconcile docs with what lan
    - `python3 tools/docs-check.py` (dead links and anchors, the docs index, CLAUDE.md's budget)
    - `python3 tools/vanilla-lint.py --check`
    - `python3 tools/texcheck.py` if textures changed
+   - `python3 tools/recipe-unlocks.py --check` if recipes changed (a new recipe needs its gate in `tools/recipe-unlocks.json`; CI fails without it)
    - `DTE_RING=B python3 tools/dte.py validate --as B` (subagents: `--as C`)
    - the build and tests for what you touched (`./gradlew :<mod>:build`)
 4. **Commit and push** on `develop` (CLAUDE.md, Branch model): message says what changed for players and which leaf governs it. Unfinished snapshot commits carry the skip-CI marker; finished work never does. In worktree batches: merge, verify, push from the main checkout, then `git worktree remove`, `git branch -d`, `git worktree prune`, and check `git worktree list`.
