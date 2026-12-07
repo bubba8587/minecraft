@@ -336,6 +336,96 @@ public class RelicMapsGameTest {
 		});
 	}
 
+	/**
+	 * The puzzle end to end, as a player plays it: shreds crafted into a whole map, the runes read off the map, the real
+	 * vault structure placed at the map's X (worldgen's own code), every panel cell chiselled by clicks until it matches
+	 * the map, and the vault then throwing out its loot.
+	 */
+	public void puzzleEndToEnd(GameTestHelper helper, String name, int size) {
+		ServerLevel level = helper.getLevel();
+		net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		int side = size == 4 ? 2 : 3;
+		List<ItemStack> parts = new ArrayList<>();
+		for (int i = 0; i < size; i++) {
+			parts.add(s(name, size, 1));
+		}
+		CraftingInput input = CraftingInput.of(side, side, parts);
+		var recipe = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level);
+		helper.assertTrue(recipe.isPresent(), "no recipe for " + size + " shreds");
+		ItemStack whole = recipe.get().value().assemble(input);
+		player.getInventory().setItem(3, whole);
+		whole.getItem().inventoryTick(whole, level, player, null);
+		ItemStack map = player.getInventory().getItem(3);
+		helper.assertTrue(map.is(Items.FILLED_MAP), "the crafted shreds didn't make a map: " + map);
+		List<Integer> runes = map.get(Relics.RUNES);
+		helper.assertTrue(runes != null && runes.size() == size, "the map shows no " + size + "-rune code: " + runes);
+		var decorations = map.get(DataComponents.MAP_DECORATIONS).decorations().values();
+		helper.assertTrue(decorations.size() == 1, decorations.size() + " marks on the map");
+		var mark = decorations.iterator().next();
+		BlockPos x = new BlockPos((int) Math.floor(mark.x()), 0, (int) Math.floor(mark.z()));
+		// Go to the vault (its chunks load, as walking there would), and worldgen's structure at the X.
+		for (int dx = -2; dx <= 2; dx++) {
+			for (int dz = -2; dz <= 2; dz++) {
+				level.getChunk((x.getX() >> 4) + dx, (x.getZ() >> 4) + dz);
+			}
+		}
+		level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput(),
+				"place structure bubbas_totems_artifacts:relic_vault %d 64 %d".formatted(x.getX(), x.getZ()));
+		io.github.bubba8587.bubbas_totems_artifacts.relic.RunePanel panel = null;
+		for (int dx = -2; dx <= 2 && panel == null; dx++) {
+			for (int dz = -2; dz <= 2 && panel == null; dz++) {
+				var panels = level.getChunk((x.getX() >> 4) + dx, (x.getZ() >> 4) + dz)
+						.getAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.RUNE_PANELS);
+				if (panels != null && !panels.isEmpty()) {
+					panel = panels.getFirst();
+				}
+			}
+		}
+		helper.assertTrue(panel != null, "no rune panel in the vault at the map's X " + x);
+		helper.assertTrue(panel.runes().equals(runes), "the panel's code " + panel.runes() + " isn't the map's " + runes);
+		helper.assertTrue(!panel.vaults().isEmpty(), "the panel opens no vault");
+		BlockPos vault = panel.vaults().getFirst();
+		for (BlockPos pos : List.of(vault, panel.cells().getFirst(), panel.cells().getLast())) {
+			level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
+		}
+		player.snapTo(vault.getX() + 0.5, vault.getY(), vault.getZ() - 1.5);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.CHISEL));
+		var found = panel;
+		helper.runAtTickTime(40, () -> {
+			helper.assertTrue(level.getBlockState(vault).getValue(net.minecraft.world.level.block.VaultBlock.STATE)
+					== net.minecraft.world.level.block.entity.vault.VaultState.ACTIVE, "the vault isn't awake with the player beside it");
+			int clicks = 0;
+			for (int i = 0; i < found.cells().size(); i++) {
+				BlockPos cell = found.cells().get(i);
+				var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(cell).relative(found.face(), 0.5), found.face(), cell, false);
+				// The shorter way round, as a player would: sneaking steps back from blank through the last rune.
+				int now = io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes.at(level, cell, found.face());
+				int forward = Math.floorMod(runes.get(i) - now, io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselTuning.RUNES + 1);
+				player.setShiftKeyDown(forward > (io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselTuning.RUNES + 1) / 2);
+				for (int k = 0; k <= io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselTuning.RUNES
+						&& io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes.at(level, cell, found.face()) != runes.get(i); k++) {
+					helper.assertTrue(level.getBlockState(vault).getValue(net.minecraft.world.level.block.VaultBlock.STATE)
+							== net.minecraft.world.level.block.entity.vault.VaultState.ACTIVE, "the vault opened before the panel was solved");
+					player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+					clicks++;
+				}
+				helper.assertTrue(io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes.at(level, cell, found.face()) == runes.get(i),
+						"cell " + i + " never reached its rune");
+			}
+			System.out.println("[relic puzzle] " + name + " /" + size + ": " + clicks + " chisel clicks to solve " + runes);
+		});
+		helper.succeedWhen(() -> {
+			var state = level.getBlockState(vault).getValue(net.minecraft.world.level.block.VaultBlock.STATE);
+			List<ItemEntity> loot = level.getEntitiesOfClass(ItemEntity.class, new AABB(vault).inflate(6));
+			helper.assertTrue(!loot.isEmpty(), "the solved vault threw out no loot");
+			helper.assertTrue(state != net.minecraft.world.level.block.entity.vault.VaultState.UNLOCKING
+					&& state != net.minecraft.world.level.block.entity.vault.VaultState.EJECTING, "still ejecting");
+			System.out.println("[relic puzzle] " + name + " /" + size + " vault gave: "
+					+ loot.stream().map(e -> e.getItem().getCount() + " " + e.getItem().getHoverName().getString()).toList());
+		});
+	}
+
 	/** The pedestal holds its prime: the statue (facing the door), or the weapon on a display or in a glow frame on the pedestal's front. */
 	static boolean primeShown(ServerLevel level, RelicVaultPiece piece) {
 		BlockPos top = piece.pedestal();
@@ -532,6 +622,16 @@ public class RelicMapsGameTest {
 	@GameTest(structure = CRYPT_FIELD, maxTicks = 20)
 	public void pedestalHoldsStatueOrWeaponTest(GameTestHelper helper) {
 		pedestalHoldsStatueOrWeapon(helper);
+	}
+
+	@GameTest(maxTicks = 400)
+	public void puzzleEndToEndSmallTest(GameTestHelper helper) {
+		puzzleEndToEnd(helper, "gilded_owl", 4);
+	}
+
+	@GameTest(maxTicks = 400)
+	public void puzzleEndToEndGrandTest(GameTestHelper helper) {
+		puzzleEndToEnd(helper, B, 9);
 	}
 
 	@GameTest(maxTicks = 40)

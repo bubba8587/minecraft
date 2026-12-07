@@ -142,7 +142,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: a statue for every totem, giving its totem's effect in a small radius ([§](totems-artifacts/statues.md))
 - built: relic map shreds, combined into relic maps that lead to seeded relic vaults; vaults behind some noble crypts ([§](totems-artifacts/relics.md))
 - built: the Chisel: carves vanilla's enchanting runes into block faces (shaded in the block's own texture), glowing white when powered or solved ([§](totems-artifacts/chisel.md))
-- built: rune panels open named relic vaults (vanilla vault blocks); the map shows the code ([§](totems-artifacts/relics.md#the-rune-panel))
+- built: rune panels open named relic vaults (vanilla vault blocks); the map shows the code; checked end to end (craft the map, chisel the code, the vault pays out) ([§](totems-artifacts/relics.md#the-rune-panel))
 - parked: Grave Talisman as a rare sleeper drop ([§](totems-artifacts/grave-talisman.md))
 
 ## Bubba's Infused Gems ([spec](effect-gems/README.md))

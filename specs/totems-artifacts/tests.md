@@ -25,7 +25,7 @@ The bodies live in the milestone classes below and are called from the core clas
 - `clearSkiesKeepsRainOff`: an area column gets no precipitation while it rains; outside does.
 - `northWindGustsGlidersOnly`: see [Totem of the North Wind](north-wind.md).
 - `chiselCyclesRunesAndBreakingClearsThem`: see [the Chisel](chisel.md#tests).
-- `runePanelOpensVaults` (body in `RelicMapsGameTest`): a small named vault's 2 x 2 tuff panel, at most 2 runes given and each right, the map's code equals the panel's; the vault is awake but shut with 3 right, and unlocks when a chisel click carves the 4th.
+- `runePanelOpensVaults` (body in `RelicMapsGameTest`): a small named vault's 2 x 2 tuff panel (the corners of a 3 x 3), at most 2 runes given and each right, the map's code equals the panel's; the vault is awake but shut with 3 right, and unlocks when a chisel click carves the 4th.
 - `relicShredsCombineOnlySameNameAndSize`: shreds combine only with the same name and size, totals no more than the whole; 2x2 and 3x3; the recipe loads and is found for the inventory grid.
 
 Second checks of the same artifacts, milestone (each with its own `@GameTest` in its class):
@@ -57,6 +57,7 @@ Second checks of the same artifacts, milestone (each with its own `@GameTest` in
   - Loot (`lootTablesHoldRelics`): every `SHRED_LOOT` table holds the shred entry at its tuned chance (structure, no rolling); grand vault chests can hold every totem, and 10 seeded chests each hold 2+ shreds.
   - `cartographerSellsRelicMaps`: the apprentice and master cartographer tags hold the shred and map trades; prices; bought unnamed shreds each pick their own relic; the sold map points at its relic's site.
   - `pedestalHoldsStatueOrWeapon`: 400 seeds give both statues and weapons per kind; Beginning/End statues only in grand vaults; a built statue vault has the statue facing north and breaking it drops the totem; a built weapon vault shows an enchanted netherite (grand) or diamond weapon (display with `-PwithMobs`, glow frame without); weapon vaults are also built split into two chunks meeting at the pedestal (catches a dropped glow frame).
+  - `puzzleEndToEnd` (small and grand): the rune puzzle as played: shreds crafted into a map, its code read off the map, the real vault structure placed at the map's X (`place structure`, its chunks loaded first), every panel cell chiselled by clicks (sneaking when backward is shorter) until it matches, the vault shut until the last click, then ejecting its whole loot. Prints the clicks and the loot (2 x 2: 31 clicks; 3 x 3: 64).
   - (with Reworked Mobs) A noble crypt's vault: stair top just behind the far wall, the wall intact, the vault under the crypt and sealed.
 
 ## Client parts (`ClientTests` names; screenshots)
