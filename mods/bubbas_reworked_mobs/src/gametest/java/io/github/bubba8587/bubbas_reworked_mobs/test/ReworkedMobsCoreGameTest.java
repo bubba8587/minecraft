@@ -1,6 +1,8 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
+import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites;
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.minecraft.gametest.framework.GameTestHelper;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -15,6 +17,11 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
  * monster-camps/README.md, wither-captain.md, soulfire.md.
  */
 public class ReworkedMobsCoreGameTest {
+	// Test isolation: registries that outlive a finished test's area
+	static {
+		TestCleanup.onAreaWipe(CampSites::forgetIn);
+	}
+
 	// --- sleepers and waking (specs/undead/README.md) ---
 
 	@GameTest(environment = "bubbas_reworked_mobs-test:hearing_walk", maxTicks = 100)

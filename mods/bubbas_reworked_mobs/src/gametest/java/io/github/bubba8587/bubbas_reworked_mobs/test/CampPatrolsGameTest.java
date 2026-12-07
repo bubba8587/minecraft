@@ -68,10 +68,14 @@ public class CampPatrolsGameTest {
 		throw helper.assertionException("camp not registered");
 	}
 
-	/** A creative player (no roster appears for it) at the far end of the field. */
+	/**
+	 * A creative player (no roster appears for it) at the far end of the field, and the chunks a patrol spot near it
+	 * reads (its column and 10 blocks round it) loaded: they reach past the field.
+	 */
 	private static ServerPlayer player(GameTestHelper helper) {
 		ServerPlayer player = TestPlayers.connected(helper, GameType.CREATIVE);
 		Vec3 at = helper.absoluteVec(new Vec3(16.5, 8.0, 35.5));
+		io.github.bubba8587.shared.test.TickingChunks.force(helper, io.github.bubba8587.shared.test.TickingChunks.of(new AABB(at, at).inflate(FAR + 11.0)));
 		player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
 		return player;
@@ -280,7 +284,7 @@ public class CampPatrolsGameTest {
 		ServerPlayer player = player(helper);
 		List<Mob> patrol = tryUntil(helper, player);
 		TestCleanup.whenDone(helper, () -> discard(helper, patrol));
-		helper.assertTrue(!patrol.isEmpty() && site.patrol() != null, "a first patrol");
+		helper.assertTrue(!patrol.isEmpty() && site.patrol() != null, "a first patrol from camp " + site.id() + ": " + (patrol.isEmpty() ? "none" : patrol.getFirst().entityTags()));
 		Tag saved = CampSites.SAVED.persistenceCodec().encodeStart(NbtOps.INSTANCE, level.getAttached(CampSites.SAVED)).getOrThrow();
 
 		reload(level, saved);

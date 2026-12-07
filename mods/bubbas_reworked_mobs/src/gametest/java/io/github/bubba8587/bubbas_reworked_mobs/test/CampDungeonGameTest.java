@@ -1122,11 +1122,12 @@ public class CampDungeonGameTest {
 		List<String> lit = new ArrayList<>();
 		for (CampKind kind : KINDS) {
 			resetDeep(helper);
+			io.github.bubba8587.shared.test.SettledLight.now(helper); // light the weeds are placed by
 			CampPiece piece = build(helper, kind, CampTuning.Size.LARGE, 70L + kind.ordinal());
 			BoundingBox box = piece.getBoundingBox();
 			Set<BlockPos> carved = piece.carvedCells();
 			BoundingBox below = new BoundingBox(box.minX(), box.minY(), box.minZ(), box.maxX(), piece.centre().getY(), box.maxZ());
-			loose.addAll(CampsGameTest.unsupported(level, below));
+			loose.addAll(CampsGameTest.unsupported(helper, below));
 			for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 				BlockState state = level.getBlockState(pos);
 				if (pos.getY() <= piece.centre().getY() && state.getLightEmission() > 0) {

@@ -604,8 +604,8 @@ public class CampsGameTest {
 
 	/** Re-reads the worldgen surface heightmap camps build from (a live chunk keeps it as first read). */
 	private static void reprimeSurface(GameTestHelper helper) {
-		BlockPos a = helper.absolutePos(new BlockPos(-6, 0, -6));
-		BlockPos b = helper.absolutePos(new BlockPos(37, 0, 53));
+		BlockPos a = helper.absolutePos(new BlockPos(-MARGIN, 0, -MARGIN));
+		BlockPos b = helper.absolutePos(new BlockPos(31 + MARGIN, 0, 47 + MARGIN));
 		for (int cx = Math.min(a.getX(), b.getX()) >> 4; cx <= Math.max(a.getX(), b.getX()) >> 4; cx++) {
 			for (int cz = Math.min(a.getZ(), b.getZ()) >> 4; cz <= Math.max(a.getZ(), b.getZ()) >> 4; cz++) {
 				net.minecraft.world.level.levelgen.Heightmap.primeHeightmaps(helper.getLevel().getChunk(cx, cz),
@@ -629,11 +629,17 @@ public class CampsGameTest {
 		reprimeSurface(helper);
 	}
 
-	/** Puts the camp field back as it was (stone, dirt, grass, air above) and clears what camps left round it; no entities. */
+	/** Round the field: the gap vanilla's test grid leaves between test areas (5 blocks), short of the next test's area. */
+	private static final int MARGIN = 5;
+
+	/**
+	 * Puts the camp field back as it was (stone, dirt, grass, air above), clears what camps left round it, and removes
+	 * the entities on it; never past {@link #MARGIN}, where another test stands.
+	 */
 	static void resetField(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		for (int x = -6; x < 38; x++) {
-			for (int z = -6; z < 54; z++) {
+		for (int x = -MARGIN; x < 32 + MARGIN; x++) {
+			for (int z = -MARGIN; z < 48 + MARGIN; z++) {
 				boolean field = x >= 0 && x < 32 && z >= 0 && z < 48;
 				for (int y = field ? 0 : 8; y < 32; y++) {
 					var state = y < 5 ? Blocks.STONE.defaultBlockState() : y < 7 ? Blocks.DIRT.defaultBlockState() : y == 7 ? Blocks.GRASS_BLOCK.defaultBlockState()
@@ -645,8 +651,8 @@ public class CampsGameTest {
 				}
 			}
 		}
-		BoundingBox box = new BoundingBox(helper.absolutePos(new BlockPos(-6, 0, -6))).encapsulate(helper.absolutePos(new BlockPos(37, 31, 53)));
-		for (Entity e : level.getEntitiesOfClass(Entity.class, net.minecraft.world.phys.AABB.of(box).inflate(8.0), e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
+		BoundingBox box = new BoundingBox(helper.absolutePos(new BlockPos(-MARGIN, 0, -MARGIN))).encapsulate(helper.absolutePos(new BlockPos(31 + MARGIN, 31, 47 + MARGIN)));
+		for (Entity e : level.getEntitiesOfClass(Entity.class, net.minecraft.world.phys.AABB.of(box), e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
 			e.discard();
 		}
 		reprimeSurface(helper);
@@ -803,8 +809,9 @@ public class CampsGameTest {
 		List<String> lit = new ArrayList<>();
 		long seed = 31L;
 		for (CampKind kind : CampKind.values()) {
+			io.github.bubba8587.shared.test.SettledLight.now(helper); // light the weeds are placed by
 			CampPiece piece = CampCommand.build(level, helper.absolutePos(CENTRE), kind, CampTuning.Size.SMALL, seed++);
-			loose.addAll(unsupported(level, piece.getBoundingBox()));
+			loose.addAll(unsupported(helper, piece.getBoundingBox()));
 			BoundingBox box = piece.getBoundingBox();
 			for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 				if (!kind.nether() && level.getBlockState(pos).getLightEmission() > 0) {
@@ -814,6 +821,16 @@ public class CampsGameTest {
 		}
 		helper.assertTrue(loose.isEmpty(), "blocks that would pop off: " + loose.subList(0, Math.min(12, loose.size())));
 		helper.assertTrue(lit.isEmpty(), "camps are dark, but these give off light: " + lit.subList(0, Math.min(12, lit.size())));
+		helper.succeed();
+	}
+
+	/** Test isolation: a finished test's area wipe forgets the camps built in it, so a later test never finds them. */
+	@GameTest(structure = FIELD, maxTicks = 1)
+	public void aWipedTestAreaForgetsItsCamps(GameTestHelper helper) {
+		CampSite site = site(helper, camp(helper, CampKind.ZOMBIE, 5L));
+		io.github.bubba8587.shared.test.TestCleanup.wipeArea(helper.getLevel(),
+				BoundingBox.fromCorners(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(31, 31, 47))));
+		helper.assertTrue(CampSites.get(helper.getLevel(), site.id()) == null, "the camp is still registered after its area was wiped");
 		helper.succeed();
 	}
 
@@ -953,9 +970,10 @@ public class CampsGameTest {
 		while (ends.apply(new CampPiece(seed, at, kind, CampTuning.Size.LARGE)) == null) {
 			helper.assertTrue(++seed < 2000, "no large camp with a " + what);
 		}
+		io.github.bubba8587.shared.test.SettledLight.now(helper); // light the weeds are placed by
 		CampPiece piece = CampCommand.build(level, at, kind, CampTuning.Size.LARGE, seed);
 		BlockPos[] e = ends.apply(piece);
-		List<String> loose = unsupported(level, piece.getBoundingBox());
+		List<String> loose = unsupported(helper, piece.getBoundingBox());
 		helper.assertTrue(loose.isEmpty(), what + ": blocks that would pop off: " + loose.subList(0, Math.min(12, loose.size())));
 		List<String> fences = fenceFaults(level, piece.getBoundingBox());
 		helper.assertTrue(fences.isEmpty(), what + ": fence faults " + fences.subList(0, Math.min(8, fences.size())));
@@ -1088,7 +1106,13 @@ public class CampsGameTest {
 		helper.succeed();
 	}
 
-	/** Blocks in the box that couldn't survive a block update where they are. */
+	/** Blocks in the box that couldn't survive a block update where they are, once the light has caught up (some survive by light). */
+	static List<String> unsupported(GameTestHelper helper, BoundingBox box) {
+		io.github.bubba8587.shared.test.SettledLight.now(helper, net.minecraft.world.phys.AABB.of(box).inflate(16.0));
+		return unsupported(helper.getLevel(), box);
+	}
+
+	/** Blocks in the box that couldn't survive a block update where they are (client tests; a server test settles the light first). */
 	static List<String> unsupported(ServerLevel level, BoundingBox box) {
 		List<String> loose = new ArrayList<>();
 		for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {

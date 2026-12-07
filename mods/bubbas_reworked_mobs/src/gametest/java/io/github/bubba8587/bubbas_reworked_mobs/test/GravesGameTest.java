@@ -191,9 +191,10 @@ public class GravesGameTest {
 		ServerLevel level = helper.getLevel();
 		List<String> loose = new java.util.ArrayList<>();
 		for (YardKinds.Wealth wealth : YardKinds.Wealth.values()) {
+			io.github.bubba8587.shared.test.SettledLight.now(helper); // light the weeds are placed by
 			CryptYardPiece piece = GraveyardCommand.build(level, helper.absolutePos(new BlockPos(16, 7, 1)), 900L + wealth.ordinal(), 15, 13, true,
 					YardKinds.State.OVERGROWN, wealth);
-			loose.addAll(CampsGameTest.unsupported(level, piece.getBoundingBox()));
+			loose.addAll(CampsGameTest.unsupported(helper, piece.getBoundingBox()));
 		}
 		helper.assertTrue(loose.isEmpty(), "blocks that would pop off: " + loose.subList(0, Math.min(12, loose.size())));
 		helper.succeed();
