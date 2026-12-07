@@ -49,6 +49,8 @@ side: client and server
 | [[Wishing Well]] | Plains, forests, taigas, savannas | Toss a gold nugget into the water |
 | [[Flagpole]] | Hill and mountain tops, y 100 or higher | Put a lantern on top of the pole |
 | [[Look-Through]] | Open land and coasts; flagpole summits | Look at the far pumpkin through the arch with a Spyglass |
+| [[Offering Pedestals]] | Flat ground; flat cave floors | Put the matching offering on the bare pedestal |
+| [[Rune Monolith]] | Open ground | Carve the missing rune with a [[Chisel]] |
 | [[Glide Rings]] | Mountainsides and the sky beyond; cliff edges | Fly through every ring with an Elytra without landing |
 | [[Hanging Bell]] | Big caverns; high overhangs | Ring the bell |
 
