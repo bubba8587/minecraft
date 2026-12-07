@@ -857,7 +857,10 @@ public class CampDungeonGameTest {
 		}
 	}
 
-	/** A large zombie camp's leader in sight of a corridor 16 long, 3 wide and 4 high out of the hall's side with the most room. */
+	/**
+	 * A large zombie camp's leader in sight of a dig 16 long and 4 high out of the hall's side with the most room: as wide
+	 * as the hall for the first 6, then 3 wide.
+	 */
 	static LeashScene leashScene(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		resetDeep(helper);
@@ -877,7 +880,10 @@ public class CampDungeonGameTest {
 		int dir = helper.relativePos(new BlockPos(hall.maxX(), spot.getY(), spot.getZ())).getX() + 18 < SPAN ? 1 : -1;
 		int mouthX = dir > 0 ? hall.maxX() : hall.minX();
 		for (int i = -3; i <= 16; i++) {
-			for (int dz = -1; dz <= 1; dz++) {
+			// as wide as the hall for the first 6 past it, so the leader sees in from anywhere in the hall
+			int from = i <= 6 ? Math.min(-1, hall.minZ() + 1 - spot.getZ()) : -1;
+			int to = i <= 6 ? Math.max(1, hall.maxZ() - 1 - spot.getZ()) : 1;
+			for (int dz = from; dz <= to; dz++) {
 				BlockPos floor = new BlockPos(mouthX + dir * i, spot.getY() - 1, spot.getZ() + dz);
 				level.setBlock(floor, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
 				for (int dy = 1; dy <= 4; dy++) {
