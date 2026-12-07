@@ -26,8 +26,8 @@ A **fairy ring** is a ring of 12 mushrooms or flowers of one kind around an empt
 
 ### Flower ring
 
-- One kind of flower per ring: dandelion, poppy, oxeye daisy, cornflower, azure bluet or allium.
-- On flat grass in plains, sunflower plains, meadows and flower forests.
+- One kind of flower per ring: the flower that bone meal grows in that biome, so pink petals in a cherry grove, closed eyeblossoms in a pale garden and blue orchids in a swamp.
+- On flat grass in plains, sunflower plains, meadows, flower forests, forests, birch forests, savannas, cherry groves, pale gardens and swamps.
 
 - Rarity, next to vanilla: see [[Puzzle Sites#Rarity]].
 

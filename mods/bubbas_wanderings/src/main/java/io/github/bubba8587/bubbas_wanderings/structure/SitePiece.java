@@ -8,6 +8,7 @@ import java.util.Set;
 
 import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
 import io.github.bubba8587.bubbas_wanderings.site.Site;
+import io.github.bubba8587.bubbas_wanderings.site.Woods;
 import io.github.bubba8587.bubbas_wanderings.site.Sites;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -49,13 +50,6 @@ public class SitePiece extends StructurePiece {
 	public static final int RED_SANDSTONE = 2;
 	/** Pumpkin style flag: out on an islet in water. */
 	public static final int ISLET = 4;
-	/** Well wood: oak, spruce, birch, dark oak. */
-	public static final List<List<Block>> WELL_WOOD = List.of(
-			List.of(Blocks.OAK_FENCE, Blocks.OAK_LOG),
-			List.of(Blocks.SPRUCE_FENCE, Blocks.SPRUCE_LOG),
-			List.of(Blocks.BIRCH_FENCE, Blocks.BIRCH_LOG),
-			List.of(Blocks.DARK_OAK_FENCE, Blocks.DARK_OAK_LOG));
-
 	/** Natural stone blocks and their slabs and stairs, by style. */
 	private static final List<List<Block>> FULL = List.of(
 			List.of(Blocks.STONE, Blocks.STONE, Blocks.STONE, Blocks.STONE, Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE, Blocks.ANDESITE),
@@ -192,7 +186,7 @@ public class SitePiece extends StructurePiece {
 		int waterTop = bottom + WanderingsTuning.WELL_WATER_DEPTH - 1;
 		boolean frame = b.roll(origin, 1) < WanderingsTuning.WELL_FRAME_CHANCE;
 		boolean alongX = facing.getAxis() == Direction.Axis.X;
-		List<Block> wood = WELL_WOOD.get(Math.floorMod(style, WELL_WOOD.size()));
+		Woods.Wood wood = Woods.ALL.get(Math.floorMod(style, Woods.ALL.size()));
 		for (int i = 0; i < 4; i++) {
 			for (int k = 0; k < 4; k++) {
 				BlockPos top = origin.offset(i, 0, k);
@@ -215,8 +209,8 @@ public class SitePiece extends StructurePiece {
 					b.put(top, b.pick(WELL_STONE, top, 4).defaultBlockState());
 					boolean post = frame && (alongX ? k == 1 && (i == 0 || i == 3) : i == 1 && (k == 0 || k == 3));
 					if (post) {
-						b.put(top.above(), wood.get(0).defaultBlockState());
-						b.put(top.above(2), wood.get(0).defaultBlockState());
+						b.put(top.above(), wood.fence().defaultBlockState());
+						b.put(top.above(2), wood.fence().defaultBlockState());
 					} else {
 						float r = b.roll(top, 5);
 						b.put(top.above(), r < 0.25F ? b.pick(WELL_SLABS, top, 6).defaultBlockState()
@@ -233,7 +227,7 @@ public class SitePiece extends StructurePiece {
 					}
 				}
 				if (frame && (alongX ? k == 1 : i == 1)) {
-					b.put(top.above(3), wood.get(1).defaultBlockState().setValue(RotatedPillarBlock.AXIS, alongX ? Direction.Axis.X : Direction.Axis.Z));
+					b.put(top.above(3), wood.log().defaultBlockState().setValue(RotatedPillarBlock.AXIS, alongX ? Direction.Axis.X : Direction.Axis.Z));
 				}
 			}
 		}

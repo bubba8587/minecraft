@@ -19,6 +19,9 @@
 		"minecraft:snowy_slopes",
 		"minecraft:river",
 		"minecraft:frozen_river",
-		"#minecraft:is_ocean"
+		"#minecraft:is_ocean",
+		"minecraft:mushroom_fields",
+		"minecraft:frozen_peaks",
+		"minecraft:jagged_peaks"
 	]
 }

@@ -8,6 +8,7 @@ import io.github.bubba8587.bubbas_wanderings.BubbasWanderings;
 import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
@@ -17,10 +18,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -31,6 +34,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.properties.SpeleothemThickness;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.SimpleBlockFeature;
 
 /** Finds a spot for each kind of site, builds it from natural blocks and records it (specs/wanderings/README.md, "Where sites go"). */
 public final class SitePlacer {
@@ -296,7 +300,7 @@ public final class SitePlacer {
 			}
 			spots.add(spot);
 		}
-		BlockState plant = pick(mushrooms ? RING_MUSHROOMS : RING_FLOWERS, random).defaultBlockState();
+		BlockState plant = mushrooms ? pick(RING_MUSHROOMS, random).defaultBlockState() : ringFlower(level, level.getBiome(centre), random, centre);
 		for (BlockPos spot : spots) {
 			clearPlant(level, spot);
 			if (mushrooms && !level.getBlockState(spot.below()).is(BlockTags.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT)) {
@@ -305,6 +309,20 @@ public final class SitePlacer {
 			level.setBlock(spot, plant, Block.UPDATE_CLIENTS);
 		}
 		return new Site(kind, centre);
+	}
+
+	/** The flower bone meal grows here (the biome's own bone meal flower features), or one of {@link #RING_FLOWERS} if it has none. */
+	public static BlockState ringFlower(LevelAccessor level, Holder<Biome> biome, RandomSource random, BlockPos pos) {
+		List<BlockState> flowers = new ArrayList<>();
+		for (var feature : biome.value().getGenerationSettings().getBoneMealFeatures()) {
+			if (feature instanceof SimpleBlockFeature simple) {
+				BlockState state = simple.toPlace().value().getState(level, random, pos);
+				if (state.is(BlockTags.FLOWERS) && !(state.getBlock() instanceof DoublePlantBlock)) {
+					flowers.add(state);
+				}
+			}
+		}
+		return flowers.isEmpty() ? pick(RING_FLOWERS, random).defaultBlockState() : flowers.get(random.nextInt(flowers.size()));
 	}
 
 	/** A mushroom ring on a flat cave floor. */
@@ -813,7 +831,8 @@ public final class SitePlacer {
 		if (seaside(level, cells.getFirst()) || nearVillage(level, cells.getFirst())) {
 			return null;
 		}
-		Wood wood = wood(level, cells.getFirst());
+		BlockPos first = cells.getFirst();
+		Woods.Wood wood = Woods.of(level.getBiome(first), level.getBiome(first).value().coldEnoughToSnow(first, level.getSeaLevel()));
 		BlockState plant = pick(POTTED_PLANTS, random).defaultBlockState();
 		int odd = random.nextInt(cells.size());
 		BlockState oddPlant = Blocks.FLOWER_POT.defaultBlockState();
@@ -833,34 +852,6 @@ public final class SitePlacer {
 			level.setBlock(cell.above(), i == odd ? oddPlant : plant, Block.UPDATE_CLIENTS);
 		}
 		return new Site(Site.Kind.FLOWER_POTS, cells.getFirst().above(), cells.getLast().above());
-	}
-
-	/** A bench's wood: its stairs and slab. */
-	private record Wood(Block stairs, Block slab) {
-	}
-
-	/** The wood of the trees round about, by biome. */
-	private static Wood wood(WorldGenLevel level, BlockPos pos) {
-		var biome = level.getBiome(pos);
-		if (biome.is(BiomeTags.IS_TAIGA) || biome.value().coldEnoughToSnow(pos, level.getSeaLevel())) {
-			return new Wood(Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB);
-		}
-		if (biome.is(BiomeTags.IS_JUNGLE)) {
-			return new Wood(Blocks.JUNGLE_STAIRS, Blocks.JUNGLE_SLAB);
-		}
-		if (biome.is(BiomeTags.IS_SAVANNA)) {
-			return new Wood(Blocks.ACACIA_STAIRS, Blocks.ACACIA_SLAB);
-		}
-		if (biome.is(Biomes.DARK_FOREST)) {
-			return new Wood(Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB);
-		}
-		if (biome.is(Biomes.BIRCH_FOREST) || biome.is(Biomes.OLD_GROWTH_BIRCH_FOREST)) {
-			return new Wood(Blocks.BIRCH_STAIRS, Blocks.BIRCH_SLAB);
-		}
-		if (biome.is(Biomes.CHERRY_GROVE)) {
-			return new Wood(Blocks.CHERRY_STAIRS, Blocks.CHERRY_SLAB);
-		}
-		return new Wood(Blocks.OAK_STAIRS, Blocks.OAK_SLAB);
 	}
 
 	/** Whether a village reaches into this block's chunk. */

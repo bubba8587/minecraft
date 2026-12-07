@@ -6,11 +6,11 @@
 > | | |
 > |---|---|
 > | **Type** | [[Puzzle Sites|Puzzle site]] (a small structure) |
-> | **Generates** | Above ground, on dry, even ground in plains, meadows, forests, taigas, snowy plains, savannas, cherry groves and windswept forests |
+> | **Generates** | Above ground, on dry, even ground in plains, meadows, forests (including dappled forests and pale gardens), taigas, groves, snowy plains, ice spikes, savannas, sparse jungles, wooded badlands, cherry groves and windswept forests; the frame is the local wood |
 > | **Built from** | Mossy cobblestone, cobblestone and stone; a wooden frame on most |
 > | **Solved by** | Dropping a gold nugget into the water at the bottom |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | Tried once per 12 by 12 chunks (about every 190 blocks), then needs the right biome and ground |
+> | **Rarity** | Tried once per 9 by 9 chunks (about every 140 blocks), then needs the right biome and ground |
 
 A **wishing well** is an old round stone well with a deep, dry shaft and a little water glinting at the very bottom.
 

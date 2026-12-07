@@ -15,6 +15,13 @@
 		"minecraft:snowy_taiga",
 		"minecraft:savanna",
 		"minecraft:cherry_grove",
-		"minecraft:windswept_forest"
+		"minecraft:windswept_forest",
+		"minecraft:savanna_plateau",
+		"minecraft:sparse_jungle",
+		"minecraft:wooded_badlands",
+		"minecraft:grove",
+		"minecraft:pale_garden",
+		"minecraft:dappled_forest",
+		"minecraft:ice_spikes"
 	]
 }

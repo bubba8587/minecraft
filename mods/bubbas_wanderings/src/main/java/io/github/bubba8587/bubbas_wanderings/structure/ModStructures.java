@@ -78,14 +78,4 @@ public final class ModStructures {
 		return biome.is(Biomes.DESERT) || biome.is(Biomes.BEACH) ? SitePiece.SANDSTONE : SitePiece.STONE;
 	}
 
-	/** Well wood for the biome: spruce in taigas and snow, birch in birch forests, dark oak in dark forests, oak elsewhere. */
-	static int wood(Holder<Biome> biome) {
-		if (biome.is(BiomeTags.IS_TAIGA) || biome.is(Biomes.SNOWY_PLAINS)) {
-			return 1;
-		}
-		if (biome.is(Biomes.BIRCH_FOREST) || biome.is(Biomes.OLD_GROWTH_BIRCH_FOREST)) {
-			return 2;
-		}
-		return biome.is(Biomes.DARK_FOREST) ? 3 : 0;
-	}
 }

@@ -17,6 +17,8 @@ Each with the default that stands until the owner says otherwise.
 
 ## Agent work
 
+- **Flaky tests left by B22 oneModSet** (2026-12-07): `CairnTradeGameTest.aWardEndsTheStare` and `hittingTheStaringEndermanCallsTheTradeOff` (Mobs), `WardingGameTest.pulseSendsARestingWebSpiderDownAndAway` and `CryptWardsGameTest.wardStatueKeepsNearSleepersAsleep` (Totems); details in `specs/quality.md`, "Flaky tests". Fix with the `fix-bug` skill.
+
 ### Bubba's Reworked Mobs
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).

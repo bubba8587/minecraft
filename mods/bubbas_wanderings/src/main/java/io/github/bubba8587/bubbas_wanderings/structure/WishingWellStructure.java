@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import com.mojang.serialization.MapCodec;
 import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
+import io.github.bubba8587.bubbas_wanderings.site.Woods;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.ChunkPos;
@@ -41,7 +42,8 @@ public class WishingWellStructure extends Structure {
 			return Optional.empty();
 		}
 		BlockPos origin = new BlockPos(x0, y0, z0);
-		int wood = ModStructures.wood(ModStructures.biome(context, x0 + 1, y0, z0 + 1));
+		var biome = ModStructures.biome(context, x0 + 1, y0, z0 + 1);
+		int wood = Woods.index(biome, biome.value().coldEnoughToSnow(new BlockPos(x0 + 1, y0, z0 + 1), context.chunkGenerator().getSeaLevel()));
 		return Optional.of(new GenerationStub(origin.offset(1, 0, 1),
 				b -> b.addPiece(new SitePiece(SitePiece.Part.WELL, origin, origin, beam, wood, seed))));
 	}

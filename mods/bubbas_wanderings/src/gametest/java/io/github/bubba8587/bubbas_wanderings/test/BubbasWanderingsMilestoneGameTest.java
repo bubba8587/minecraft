@@ -16,4 +16,14 @@ public class BubbasWanderingsMilestoneGameTest {
 	public void surfacePlacesBenchAndPattern(GameTestHelper helper) {
 		new SitesGameTest().surfacePlacesBenchAndPattern(helper);
 	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void everyBiomeConsidered(GameTestHelper helper) {
+		new BiomeCoverageGameTest().everyBiomeConsidered(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void woodAndFlowersFollowTheBiome(GameTestHelper helper) {
+		new BiomeCoverageGameTest().woodAndFlowersFollowTheBiome(helper);
+	}
 }
