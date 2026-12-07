@@ -49,6 +49,8 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 	private static final int Y = 200;
 	/** structuresnatural: the survey square's half-size in chunks, for how often each structure generates. */
 	private static final int SURVEY_CHUNKS = 96;
+	/** The fewest regions out the survey reaches, so a widely spaced structure still gets enough tries. */
+	private static final int SURVEY_MIN_REGIONS = 9;
 	/** The Spyglass shot's render distance: enough for a pumpkin 160 blocks off. */
 	private static final int SPYGLASS_RENDER_CHUNKS = 11;
 	/** The glide course shots' render distance: a whole course, up to about 250 blocks. */
@@ -508,8 +510,11 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 			int built = 0;
 			int extra = 0;
 			java.util.Map<String, int[]> byBiome = new java.util.TreeMap<>();
-			for (int rx = -SURVEY_CHUNKS / spread.spacing(); rx <= SURVEY_CHUNKS / spread.spacing(); rx++) {
-				for (int rz = -SURVEY_CHUNKS / spread.spacing(); rz <= SURVEY_CHUNKS / spread.spacing(); rz++) {
+			int regions = Math.max(SURVEY_CHUNKS / spread.spacing(), SURVEY_MIN_REGIONS);
+			int high = 0;
+			int highCourses = 0;
+			for (int rx = -regions; rx <= regions; rx++) {
+				for (int rz = -regions; rz <= regions; rz++) {
 					ChunkPos c = spread.getPotentialStructureChunk(state.getLevelSeed(), rx * spread.spacing(), rz * spread.spacing());
 					attempts++;
 					if (!spread.isStructureChunk(state, c.x(), c.z())) {
@@ -520,12 +525,16 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 					tally[0]++;
 					var start = holder.value().generate(holder, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
 							randomState.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), state.getLevelSeed(), c, 0, level, b -> holder.value().biomes().contains(b));
+					boolean glide = holder.value() instanceof io.github.bubba8587.bubbas_wanderings.structure.GlideArchStructure;
+					boolean onHigh = glide && generator.getBaseHeight(c.getMiddleBlockX(), c.getMiddleBlockZ(), net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG,
+							level, randomState) >= io.github.bubba8587.bubbas_wanderings.WanderingsTuning.GLIDE_COURSE_LAUNCH_MIN_Y;
+					high += onHigh ? 1 : 0;
 					if (start.isValid()) {
 						built++;
 						tally[1]++;
-						if (start.getPieces().size() > 1 && (holder.value() instanceof io.github.bubba8587.bubbas_wanderings.structure.FlagpoleStructure
-								|| holder.value() instanceof io.github.bubba8587.bubbas_wanderings.structure.GlideArchStructure)) {
+						if (start.getPieces().size() > 1 && (holder.value() instanceof io.github.bubba8587.bubbas_wanderings.structure.FlagpoleStructure || glide)) {
 							extra++;
+							highCourses += onHigh ? 1 : 0;
 						}
 					}
 				}
@@ -534,6 +543,10 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 			System.out.println(String.format(Locale.ROOT, "[structures] %s: %d of %d attempts built (%.0f%%), 1 in %.0f chunks%s", name, built, attempts,
 					100.0 * built / attempts, built == 0 ? Double.POSITIVE_INFINITY : area / built,
 					extra > 0 ? ", " + extra + (name.equals("glide_arches") ? " of them aerial courses (1 in " + Math.round(area / extra) + " chunks)" : " with a look-through from the peak") : ""));
+			if (name.equals("glide_arches")) {
+				System.out.println(String.format(Locale.ROOT, "[structures]   glide_arches tries whose chunk is at y%d+: %d of %d, %d of them aerial courses",
+						io.github.bubba8587.bubbas_wanderings.WanderingsTuning.GLIDE_COURSE_LAUNCH_MIN_Y, high, attempts, highCourses));
+			}
 			byBiome.forEach((b, t) -> {
 				if (t[0] >= 8 && t[1] > 0) {
 					System.out.println(String.format(Locale.ROOT, "[structures]   %s in %s: %d of %d tries built (%.0f%%), there 1 in %.0f chunks", name, b, t[1], t[0],

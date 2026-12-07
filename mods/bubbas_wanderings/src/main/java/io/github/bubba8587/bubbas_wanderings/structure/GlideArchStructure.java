@@ -29,17 +29,15 @@ public class GlideArchStructure extends Structure {
 		Plans.Terrain t = ModStructures.terrain(context);
 		var random = context.random();
 		long seed = random.nextLong();
-		if (random.nextFloat() < WanderingsTuning.GLIDE_COURSE_CHANCE) {
-			List<BlockPos> rings = GlideCourse.plan(t, random, chunk);
-			if (rings != null) {
-				BlockPos launch = rings.getFirst();
-				int style = ModStructures.stone(ModStructures.biome(context, launch.getX(), launch.getY(), launch.getZ()));
-				return Optional.of(new GenerationStub(launch, b -> {
-					for (int i = 0; i < rings.size(); i++) {
-						b.addPiece(new GlideRingPiece(rings.get(i), launch, GlideCourse.axis(rings, i), style, i > 0, seed + i * 31L, rings));
-					}
-				}));
-			}
+		List<BlockPos> rings = GlideCourse.plan(t, random, chunk);
+		if (rings != null) {
+			BlockPos launch = rings.getFirst();
+			int style = ModStructures.stone(ModStructures.biome(context, launch.getX(), launch.getY(), launch.getZ()));
+			return Optional.of(new GenerationStub(launch, b -> {
+				for (int i = 0; i < rings.size(); i++) {
+					b.addPiece(new GlideRingPiece(rings.get(i), launch, GlideCourse.axis(rings, i), style, i > 0, seed + i * 31L, rings));
+				}
+			}));
 		}
 		int sea = context.chunkGenerator().getSeaLevel();
 		int x = chunk.getBlockX(4 + random.nextInt(8));

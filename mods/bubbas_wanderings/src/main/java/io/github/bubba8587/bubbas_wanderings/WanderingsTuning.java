@@ -257,8 +257,7 @@ public final class WanderingsTuning {
 	public static final int GLIDE_COURSE_LAUNCH_LOOK = 24;
 	public static final int GLIDE_COURSE_LAUNCH_BACK_MIN = 40;
 	public static final int GLIDE_COURSE_LAUNCH_BACK_MAX = 104;
-	/** Aerial courses: how often a try plans one, and its ring count, launch ring included. */
-	public static final float GLIDE_COURSE_CHANCE = 0.6F;
+	/** Aerial courses: ring count, launch ring included. */
 	public static final int GLIDE_COURSE_MIN_RINGS = 6;
 	public static final int GLIDE_COURSE_MAX_RINGS = 9;
 	/** Maneuver weights: carve, straight, hairpin, vertical climb or drop, dive. */
