@@ -51,10 +51,10 @@ public class BubbasWanderingsReports {
 				.line("How often a chunk tries for a site, next to vanilla structures and rare features (1 in N chunks).")
 				.line("Spacing: the typical distance between neighbours on a square grid, sqrt(N) chunks. A structure's row is its")
 				.line("most generous case, one attempt per region before biome checks; a site try can also fail to find a spot.")
-				.line("Ours: " + WanderingsTuning.COLUMN_TRIES + " columns per kind before falling back to the next kind.").blank()
+				.line("Ours: " + WanderingsTuning.COLUMN_TRIES + " columns per kind before falling back to another kind, rolled by weight.").blank()
 				.table(List.of("What", "1 in N chunks", "Spacing (blocks)", "Times as rare as a surface site"), rows).blank()
 				.line("How each layer's chance is shared: the kind a chunk rolls first, by weight. A kind that finds no spot (a ring")
-				.line("outside its biomes, stones on broken ground) falls back to the others in turn, so lone blocks end up more common.").blank()
+				.line("outside its biomes, stones on broken ground) falls back to another kind rolled by weight from those left, so the mix stays near the weights.").blank()
 				.table(List.of("Kind", "Surface weight", "Surface: 1 in N chunks", "Cave weight", "Cave: 1 in N chunks"), kindRows()).write();
 		helper.succeed();
 	}
