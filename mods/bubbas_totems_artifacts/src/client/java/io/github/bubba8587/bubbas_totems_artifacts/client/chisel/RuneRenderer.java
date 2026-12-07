@@ -3,6 +3,7 @@ package io.github.bubba8587.bubbas_totems_artifacts.client.chisel;
 
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,7 @@ import org.joml.Vector3f;
 
 import io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts;
 import io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselTuning;
+import io.github.bubba8587.bubbas_totems_artifacts.chisel.RuneGroove;
 import io.github.bubba8587.bubbas_totems_artifacts.chisel.RuneShade;
 import io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments;
@@ -183,9 +185,11 @@ public final class RuneRenderer {
 		float oy = (float) (pos.getY() - cam.y);
 		float oz = (float) (pos.getZ() - cam.z);
 		int cell = c.rune() + 1;
-		for (int gy = 0; gy < TALL; gy++) {
-			for (int gx = 0; gx < wide; gx++) {
-				if (!glyph[gx][gy]) {
+		boolean[][] lip = RuneGroove.lip(glyph);
+		for (int gy = 0; gy <= TALL; gy++) {
+			for (int gx = 0; gx <= wide; gx++) {
+				boolean cut = RuneGroove.cut(glyph, gx, gy);
+				if (!cut && !lip[gx][gy]) {
 					continue;
 				}
 				float row = TALL - gy - 1;
@@ -200,18 +204,34 @@ public final class RuneRenderer {
 				if (quad == null) {
 					continue;
 				}
-				TextureAtlasSprite sprite = quad.materialInfo().sprite();
-				Texture texture = texture(sprite.contents());
-				int tint = tint(level, state, pos, quad);
-				float[] texel = tinted(texel(texture, sprite, quad, axis, mid), tint);
 				int[] carve = new int[3];
 				int[] glow = new int[3];
-				float[] multiplier = RuneShade.multiplier(texel);
-				for (int i = 0; i < 3; i++) {
-					float multiply = multiplier[i] + ((float) (1.0 - ChiselTuning.LIT_OPACITY) - multiplier[i]) * lit;
-					multiply = 1.0F + (multiply - 1.0F) * strength;
-					carve[i] = Math.clamp(Math.round(multiply * 127.5F), 0, 255);
-					glow[i] = Math.clamp(Math.round((float) ChiselTuning.LIT_OPACITY * lit * strength * 255.0F), 0, 255);
+				// The font texel drawn through: the pixel's own, or for the lip a cut neighbour's (the font is clear off the glyph).
+				int fx = gx;
+				int fy = gy;
+				if (cut) {
+					TextureAtlasSprite sprite = quad.materialInfo().sprite();
+					Texture texture = texture(sprite.contents());
+					int tint = tint(level, state, pos, quad);
+					float[] texel = tinted(texel(texture, sprite, quad, axis, mid), tint);
+					float[] multiplier = RuneShade.multiplier(texel);
+					for (int i = 0; i < 3; i++) {
+						float multiply = multiplier[i] + ((float) (1.0 - ChiselTuning.LIT_OPACITY) - multiplier[i]) * lit;
+						multiply = 1.0F + (multiply - 1.0F) * strength;
+						carve[i] = Math.clamp(Math.round(multiply * 127.5F), 0, 255);
+						glow[i] = Math.clamp(Math.round((float) ChiselTuning.LIT_OPACITY * lit * strength * 255.0F), 0, 255);
+					}
+				} else {
+					float multiply = 1.0F + (float) ChiselTuning.LIP * (1.0F - lit) * strength;
+					Arrays.fill(carve, Math.clamp(Math.round(multiply * 127.5F), 0, 255));
+					if (RuneGroove.cut(glyph, gx, gy - 1)) {
+						fy = gy - 1;
+					} else if (RuneGroove.cut(glyph, gx - 1, gy)) {
+						fx = gx - 1;
+					} else {
+						fx = gx - 1;
+						fy = gy - 1;
+					}
 				}
 				float[] xyz = new float[12];
 				for (int k = 0; k < 4; k++) {
@@ -220,8 +240,8 @@ public final class RuneRenderer {
 					xyz[k * 3 + 1] = oy + v[1];
 					xyz[k * 3 + 2] = oz + v[2];
 				}
-				float fu = ((cell % 16) * 8 + gx) / FONT_SIZE;
-				float fv = ((4 + cell / 16) * 8 + gy) / FONT_SIZE;
+				float fu = ((cell % 16) * 8 + fx) / FONT_SIZE;
+				float fv = ((4 + cell / 16) * 8 + fy) / FONT_SIZE;
 				out.add(new Pixel(xyz, fu, fv, fu + 1 / FONT_SIZE, fv + 1 / FONT_SIZE, carve, glow));
 			}
 		}

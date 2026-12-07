@@ -15,6 +15,8 @@ public final class ChiselTuning {
 	public static final double LIGHTNESS_FILTER = -0.2;
 	/** Then the whole group multiplied over the block at this opacity. */
 	public static final double GROUP_OPACITY = 0.6;
+	/** The groove's lit lip (the pixel below and right of a stroke): the block brightened by this fraction, gone when lit. */
+	public static final double LIP = 0.15;
 	/** Seconds a rune takes to light up or go out. */
 	public static final float LIGHT_SECONDS = 0.5F;
 	/** Runes are at full strength out to this many blocks, then fade to nothing by DRAW_RANGE (no pop). */

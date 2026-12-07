@@ -21,6 +21,15 @@ class RunesTest {
 	}
 
 	@Test
+	void theLipSitsBelowAndRightOfTheStroke() {
+		// A 1 x 2 vertical stroke.
+		boolean[][] lip = RuneGroove.lip(new boolean[][] { { true, true } });
+		assertTrue(!lip[0][0] && !lip[0][1], "never on the cut itself");
+		assertTrue(lip[0][2], "below the stroke");
+		assertTrue(lip[1][0] && lip[1][1] && lip[1][2], "right of it and the corner");
+	}
+
+	@Test
 	void runesFadeOnlyNearTheDrawRange() {
 		assertEquals(1.0F, ChiselTuning.strength(ChiselTuning.FADE_START), 1e-6);
 		assertEquals(0.0F, ChiselTuning.strength(ChiselTuning.DRAW_RANGE), 1e-6);
