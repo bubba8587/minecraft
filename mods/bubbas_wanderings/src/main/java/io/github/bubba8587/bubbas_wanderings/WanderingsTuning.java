@@ -233,13 +233,12 @@ public final class WanderingsTuning {
 	public static final int BELL_SURFACE_MIN_Y = 90;
 	public static final double BELL_PLAYER_SEARCH = 32.0;
 	/** Hanging bells: tallest cave roof searched, overhang search depth below a high surface, and flat-ground (flower/chair) chance. */
-	public static final int BELL_CAVE_MAX_HEIGHT = 14;
-	public static final int BELL_OVERHANG_DEPTH = 12;
+	public static final int BELL_CAVE_MAX_HEIGHT = 32;
+	public static final int BELL_OVERHANG_DEPTH = 16;
 	public static final float BELL_FLAT_CHANCE = 0.25F;
-	/** Hanging bells: the clear box around and under a bell (radius, depth below it), and the least solid roof blocks over that box (of 25). */
-	public static final int BELL_CLEAR_RADIUS = 2;
-	public static final int BELL_CLEAR_DEPTH = 4;
-	public static final int BELL_ROOF_MIN = 18;
+	/** Hanging bells: the clear 3x3 column depth under a bell, and the most chain links above it. */
+	public static final int BELL_CLEAR_DEPTH = 10;
+	public static final int BELL_CHAIN_MAX = 3;
 
 	/** Glide-through arch and rare aerial ring course. */
 	public static final int GLIDE_MIN_DROP = 8;

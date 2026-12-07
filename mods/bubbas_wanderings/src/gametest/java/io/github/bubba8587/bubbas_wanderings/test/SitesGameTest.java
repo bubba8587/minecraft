@@ -580,37 +580,40 @@ public class SitesGameTest {
 		return null;
 	}
 
-	/** A bell hangs only with a clear 5x5 box under it, BELL_CLEAR_DEPTH deep, and a real roof (an uneven one too): not under one block, a ledge or a low ceiling. */
+	/** A bell hangs on the longest chain that fits under a 3x3 roof (uneven too) over a clear 3x3 column BELL_CLEAR_DEPTH deep: not under one block, a 2-wide ledge or a low ceiling. */
 	public void bellsHangOnlyUnderARealRoof(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		BlockPos bell = MID.above(7);
-		BlockPos.betweenClosed(MID.offset(-3, 8, -3), MID.offset(3, 8, 3)).forEach(p -> helper.setBlock(p, Blocks.STONE));
-		helper.assertTrue(SitePlacer.underRoof(level, helper.absolutePos(bell)), "a 7x7 roof over open air");
-		helper.setBlock(bell.offset(2, -WanderingsTuning.BELL_CLEAR_DEPTH, 0), Blocks.STONE);
-		helper.assertTrue(!SitePlacer.underRoof(level, helper.absolutePos(bell)), "a block at the box's bottom corner");
-		helper.setBlock(bell.offset(2, -WanderingsTuning.BELL_CLEAR_DEPTH, 0), Blocks.AIR);
-		helper.setBlock(bell.offset(3, -1, 0), Blocks.STONE);
-		helper.assertTrue(SitePlacer.underRoof(level, helper.absolutePos(bell)), "a block just outside the box");
-		BlockPos.betweenClosed(MID.offset(-3, 8, -3), MID.offset(3, 8, 3)).forEach(p -> {
-			if ((p.getX() + p.getZ()) % 2 == 0 && !p.equals(bell.above())) {
+		int depth = WanderingsTuning.BELL_CLEAR_DEPTH;
+		BlockPos roof = MID.above(depth + 6);
+		BlockPos ceiling = helper.absolutePos(roof);
+		BlockPos.betweenClosed(roof.offset(-3, 0, -3), roof.offset(3, 0, 3)).forEach(p -> helper.setBlock(p, Blocks.STONE));
+		helper.assertTrue(ceiling.below().equals(SitePlacer.hangSpot(level, ceiling, 0)), "a 7x7 roof over open air");
+		helper.assertTrue(ceiling.below(4).equals(SitePlacer.hangSpot(level, ceiling, 3)), "three chain links");
+		helper.setBlock(roof.offset(1, -1 - depth, 1), Blocks.STONE);
+		helper.assertTrue(SitePlacer.hangSpot(level, ceiling, 0) == null, "a block at the column's bottom corner");
+		helper.setBlock(roof.offset(1, -1 - depth, 1), Blocks.AIR);
+		helper.setBlock(roof.offset(2, -4, 0), Blocks.STONE);
+		helper.assertTrue(SitePlacer.hangSpot(level, ceiling, 0) != null, "a block just outside the column");
+		BlockPos.betweenClosed(roof.offset(-1, 0, -1), roof.offset(1, 0, 1)).forEach(p -> {
+			if ((p.getX() + p.getZ()) % 2 == 0 && !p.equals(roof)) {
 				helper.setBlock(p, Blocks.AIR);
 				helper.setBlock(p.above(), Blocks.STONE);
 			}
 		});
-		helper.assertTrue(SitePlacer.underRoof(level, helper.absolutePos(bell)), "an uneven roof, half of it a block higher");
-		BlockPos.betweenClosed(MID.offset(-3, 9, -3), MID.offset(3, 9, 3)).forEach(p -> helper.setBlock(p, Blocks.AIR));
-		BlockPos.betweenClosed(MID.offset(-3, 8, -3), MID.offset(3, 8, 3)).forEach(p -> helper.setBlock(p, Blocks.STONE));
-		BlockPos.betweenClosed(MID.offset(-3, 8, -3), MID.offset(3, 8, 3)).forEach(p -> helper.setBlock(p, Blocks.AIR));
-		helper.setBlock(bell.above(), Blocks.STONE);
-		helper.assertTrue(!SitePlacer.underRoof(level, helper.absolutePos(bell)), "one block overhead");
-		BlockPos.betweenClosed(MID.offset(-1, 8, -2), MID.offset(1, 8, 2)).forEach(p -> helper.setBlock(p, Blocks.STONE));
-		helper.assertTrue(!SitePlacer.underRoof(level, helper.absolutePos(bell)), "a ledge 3 wide: too little roof");
-		BlockPos.betweenClosed(MID.offset(-2, 8, -2), MID.offset(1, 8, 2)).forEach(p -> helper.setBlock(p, Blocks.STONE));
-		helper.assertTrue(SitePlacer.underRoof(level, helper.absolutePos(bell)), "an overhang open on one side");
-		BlockPos.betweenClosed(MID.offset(-3, 8, -3), MID.offset(3, 8, 3)).forEach(p -> helper.setBlock(p, Blocks.STONE));
-		BlockPos.betweenClosed(bell.offset(-3, -WanderingsTuning.BELL_CLEAR_DEPTH, -3), bell.offset(3, -WanderingsTuning.BELL_CLEAR_DEPTH, 3))
-				.forEach(p -> helper.setBlock(p, Blocks.STONE));
-		helper.assertTrue(!SitePlacer.underRoof(level, helper.absolutePos(bell)), "a ceiling too low over the floor");
+		helper.assertTrue(SitePlacer.hangSpot(level, ceiling, 0) != null, "an uneven roof, half of it a block higher");
+		BlockPos.betweenClosed(roof.offset(-3, 0, -3), roof.offset(3, 1, 3)).forEach(p -> helper.setBlock(p, Blocks.AIR));
+		helper.setBlock(roof, Blocks.STONE);
+		helper.assertTrue(SitePlacer.hangSpot(level, ceiling, 0) == null, "one block overhead");
+		BlockPos.betweenClosed(roof.offset(-1, 0, 0), roof.offset(1, 0, 1)).forEach(p -> helper.setBlock(p, Blocks.STONE));
+		helper.assertTrue(SitePlacer.hangSpot(level, ceiling, 0) == null, "a ledge 2 wide");
+		BlockPos.betweenClosed(roof.offset(-1, 0, -1), roof.offset(1, 0, 1)).forEach(p -> helper.setBlock(p, Blocks.STONE));
+		helper.assertTrue(SitePlacer.hangSpot(level, ceiling, 0) != null, "an overhang just 3x3, open round it");
+		BlockPos.betweenClosed(roof.offset(-2, -1 - depth, -2), roof.offset(2, -1 - depth, 2)).forEach(p -> helper.setBlock(p, Blocks.STONE));
+		helper.assertTrue(SitePlacer.hangSpot(level, ceiling, 0) == null, "a ceiling too low over the floor");
+		BlockPos.betweenClosed(roof.offset(-2, -1 - depth, -2), roof.offset(2, -1 - depth, 2)).forEach(p -> helper.setBlock(p, Blocks.AIR));
+		helper.assertTrue(SitePlacer.hang(level, ceiling) != null, "hangs");
+		helper.assertTrue(level.getBlockState(ceiling.below()).is(Blocks.IRON_CHAIN) && level.getBlockState(ceiling.below(3)).is(Blocks.IRON_CHAIN)
+				&& level.getBlockState(ceiling.below(4)).is(Blocks.BELL), "on three chain links");
 		helper.succeed();
 	}
 

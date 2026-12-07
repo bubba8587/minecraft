@@ -42,6 +42,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.SimpleBlockFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import org.jspecify.annotations.Nullable;
 
 /** Finds a spot for each kind of site, builds it from natural blocks and records it (specs/wanderings/README.md, "Where sites go"). */
 public final class SitePlacer {
@@ -1294,7 +1295,7 @@ public final class SitePlacer {
 		return blankPos == null ? null : new Site(Site.Kind.RUNE_MONOLITH, blankPos, refPos, blankFace, List.of(refPos.relative(refFace)));
 	}
 
-	/** A bell hanging from an underground cave roof (never a cave mouth), with clear air below it. */
+	/** A bell chained under an underground cave roof (never a cave mouth) over a tall open column. */
 	private static Site caveBell(WorldGenLevel level, BlockPos floor) {
 		if (caveMouth(level, floor)) {
 			return null;
@@ -1312,34 +1313,43 @@ public final class SitePlacer {
 		if (ceiling == null) {
 			return null;
 		}
-		BlockPos bellPos = ceiling.below();
-		if (!underRoof(level, bellPos)) {
-			return null;
-		}
-		BlockState bell = Blocks.BELL.defaultBlockState()
-				.setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.CEILING);
-		level.setBlock(bellPos, bell, Block.UPDATE_CLIENTS);
-		return new Site(Site.Kind.HANGING_BELL, bellPos);
+		return hang(level, ceiling);
 	}
 
-	/** Whether a bell here hangs under a real roof: a clear box round and below it, the 3x3 over it roofed and most of the box (a roof 1 or 2 up). */
-	public static boolean underRoof(BlockGetter level, BlockPos bell) {
-		int r = WanderingsTuning.BELL_CLEAR_RADIUS;
-		int roof = 0;
-		for (BlockPos top : BlockPos.betweenClosed(bell.offset(-r, 1, -r), bell.offset(r, 1, r))) {
-			boolean solid = level.getBlockState(top).isFaceSturdy(level, top, Direction.DOWN)
-					|| level.getBlockState(top).isAir() && level.getBlockState(top.above()).isFaceSturdy(level, top.above(), Direction.DOWN);
-			if (!solid && Math.abs(top.getX() - bell.getX()) <= 1 && Math.abs(top.getZ() - bell.getZ()) <= 1) {
-				return false;
+	/** Hangs a bell under this ceiling block on the longest chain that fits, or null. */
+	public static @Nullable Site hang(WorldGenLevel level, BlockPos ceiling) {
+		for (int chain = WanderingsTuning.BELL_CHAIN_MAX; chain >= 0; chain--) {
+			BlockPos bellPos = hangSpot(level, ceiling, chain);
+			if (bellPos != null) {
+				for (int i = 1; i <= chain; i++) {
+					level.setBlock(ceiling.below(i), Blocks.IRON_CHAIN.defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
+				BlockState bell = Blocks.BELL.defaultBlockState()
+						.setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.CEILING);
+				level.setBlock(bellPos, bell, Block.UPDATE_CLIENTS);
+				return new Site(Site.Kind.HANGING_BELL, bellPos);
 			}
-			roof += solid ? 1 : 0;
 		}
-		for (BlockPos p : BlockPos.betweenClosed(bell.offset(-r, -WanderingsTuning.BELL_CLEAR_DEPTH, -r), bell.offset(r, 0, r))) {
+		return null;
+	}
+
+	/** Where a bell hangs under this ceiling on `chain` links: a 3x3 roof (this level or one up) and a clear 3x3 column below, or null. */
+	public static @Nullable BlockPos hangSpot(BlockGetter level, BlockPos ceiling, int chain) {
+		for (BlockPos top : BlockPos.betweenClosed(ceiling.offset(-1, 0, -1), ceiling.offset(1, 0, 1))) {
+			BlockState state = level.getBlockState(top);
+			boolean roof = state.isFaceSturdy(level, top, Direction.DOWN)
+					|| state.getCollisionShape(level, top).isEmpty() && level.getBlockState(top.above()).isFaceSturdy(level, top.above(), Direction.DOWN);
+			if (!roof || top.equals(ceiling) && !state.isFaceSturdy(level, top, Direction.DOWN)) {
+				return null;
+			}
+		}
+		BlockPos bell = ceiling.below(1 + chain);
+		for (BlockPos p : BlockPos.betweenClosed(bell.offset(-1, -WanderingsTuning.BELL_CLEAR_DEPTH, -1), bell.offset(1, chain, 1))) {
 			if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty() || !level.getFluidState(p).isEmpty()) {
-				return false;
+				return null;
 			}
 		}
-		return roof >= WanderingsTuning.BELL_ROOF_MIN;
+		return bell.immutable();
 	}
 
 	/** Whether open sky lies a couple of blocks to some side: an overhang, not a cave. */
@@ -1361,12 +1371,11 @@ public final class SitePlacer {
 			// Check for a natural overhang below the surface in this column
 			for (int cy = y - 2; cy >= y - WanderingsTuning.BELL_OVERHANG_DEPTH && cy > level.getMinY() + 4; cy--) {
 				BlockPos p = new BlockPos(x, cy, z);
-				if (level.getBlockState(p).isFaceSturdy(level, p, Direction.DOWN) && underRoof(level, p.below()) && openSide(level, p.below(2))) {
-					BlockPos bellPos = p.below();
-					BlockState bell = Blocks.BELL.defaultBlockState()
-							.setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.CEILING);
-					level.setBlock(bellPos, bell, Block.UPDATE_CLIENTS);
-					return new Site(Site.Kind.HANGING_BELL, bellPos);
+				if (level.getBlockState(p).isFaceSturdy(level, p, Direction.DOWN) && openSide(level, p.below(2))) {
+					Site hung = hang(level, p);
+					if (hung != null) {
+						return hung;
+					}
 				}
 			}
 		}
