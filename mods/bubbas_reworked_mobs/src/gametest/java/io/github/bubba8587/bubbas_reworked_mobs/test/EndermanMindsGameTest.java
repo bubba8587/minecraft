@@ -77,9 +77,13 @@ public class EndermanMindsGameTest {
 	 */
 	@GameTest(environment = "bubbas_reworked_mobs-test:enderman_hold", structure = FIELD, maxTicks = 600)
 	public void builderWithNowhereToPutItsBlockLeaves(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
 		EndermanGameTest.stoneField(helper, Map.of());
-		EndermanGameTest.keepLoaded(helper, 24);
+		EndermanGameTest.keepLoaded(helper, 24, () -> leavesWithNowhereToPut(helper));
+	}
+
+	private static void leavesWithNowhereToPut(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		long start = helper.getTick();
 		CairnSite site = halfBuilt(helper, new BlockPos(12, 1, 8), 1234L, 1);
 		BlockPos spot = site.order().stream().filter(p -> level.getBlockState(p).isAir()).findFirst().orElseThrow();
 		Object ward = new Object();
@@ -96,7 +100,7 @@ public class EndermanMindsGameTest {
 				seen.add(mind.state());
 			}
 			if (enderman.isRemoved() && gone[0] < 0) {
-				gone[0] = helper.getTick();
+				gone[0] = helper.getTick() - start;
 			} else if (!enderman.isRemoved()) {
 				last[0] = MobTrace.minds(enderman);
 			}
@@ -118,8 +122,12 @@ public class EndermanMindsGameTest {
 	 */
 	@GameTest(environment = "bubbas_reworked_mobs-test:enderman_walled", structure = FIELD, maxTicks = 500)
 	public void builderWalledOffFromItsSpotGivesUp(GameTestHelper helper) {
+		walledOff(helper, enderman -> givesUpWalledOff(helper, enderman));
+	}
+
+	private static void givesUpWalledOff(GameTestHelper helper, Enderman enderman) {
 		ServerLevel level = helper.getLevel();
-		Enderman enderman = walledOff(helper);
+		long start = helper.getTick();
 		BlockPos spot = EndermanMind.of(enderman).target();
 		BlockState block = enderman.getCarriedBlock();
 		long[] gaveUp = { -1 };
@@ -128,16 +136,16 @@ public class EndermanMindsGameTest {
 		helper.onEachTick(() -> {
 			EndermanMind mind = EndermanMind.of(enderman);
 			if (gaveUp[0] < 0 && mind.skipped(spot, level.getGameTime())) {
-				gaveUp[0] = helper.getTick();
+				gaveUp[0] = helper.getTick() - start;
 			}
 			if (setDown[0] < 0 && enderman.getCarriedBlock() == null) {
-				setDown[0] = helper.getTick();
+				setDown[0] = helper.getTick() - start;
 			}
 			if (setDown[0] >= 0 && enderman.getCarriedBlock() != null) {
 				tookBack[0] = true;
 			}
 		});
-		helper.runAtTickTime(450, () -> {
+		helper.runAfterDelay(450, () -> {
 			helper.assertTrue(level.getBlockState(spot).isAir(), "the walled-off spot got its block");
 			helper.assertTrue(gaveUp[0] >= 0 && gaveUp[0] <= 200, "it should give the spot up within 10 s, gave up on tick " + gaveUp[0] + ": " + MobTrace.minds(enderman));
 			helper.assertTrue(setDown[0] >= 0, "it should set its block down by the cairn: " + MobTrace.minds(enderman));
@@ -162,10 +170,13 @@ public class EndermanMindsGameTest {
 	 * The walled-off scene: a cairn missing one block, glass filling every open cell within 6 of the spot (past its
 	 * reach, and past where it looks for somewhere to stand), and a builder carrying the block, heading for it.
 	 */
-	static Enderman walledOff(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
+	static void walledOff(GameTestHelper helper, java.util.function.Consumer<Enderman> then) {
 		EndermanGameTest.stoneField(helper, Map.of());
-		EndermanGameTest.keepLoaded(helper, 24);
+		EndermanGameTest.keepLoaded(helper, 24, () -> then.accept(walledOffBuilder(helper)));
+	}
+
+	private static Enderman walledOffBuilder(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
 		CairnSite site = EndermanGameTest.site(helper, new BlockPos(12, 1, 8), 1234L);
 		site.buildAll(level);
 		BlockPos spot = site.order().stream().filter(p -> p.getY() == site.origin().getY() + 2).findFirst().orElseThrow();
@@ -187,9 +198,13 @@ public class EndermanMindsGameTest {
 	 */
 	@GameTest(environment = "bubbas_reworked_mobs-test:enderman_crowd", structure = FIELD, maxTicks = 500)
 	public void playerStandingWhereTheBlockGoesIsSkipped(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
 		EndermanGameTest.stoneField(helper, Map.of());
-		EndermanGameTest.keepLoaded(helper, 24);
+		EndermanGameTest.keepLoaded(helper, 24, () -> skipsTheSpotUnderAPlayer(helper));
+	}
+
+	private static void skipsTheSpotUnderAPlayer(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		long start = helper.getTick();
 		CairnSite site = halfBuilt(helper, new BlockPos(12, 1, 8), 1234L, 0);
 		BlockPos spot = site.order().stream().filter(p -> p.getY() == site.origin().getY() + 1 && CairnSite.canPlace(level, p, site.at(p))
 				&& level.getBlockState(p.above()).isAir() && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP))
@@ -205,7 +220,7 @@ public class EndermanMindsGameTest {
 		helper.onEachTick(() -> {
 			player.snapTo(feet.x, feet.y, feet.z, 0.0F, 90.0F);
 			if (gaveUp[0] < 0 && EndermanMind.of(enderman).skipped(spot, level.getGameTime())) {
-				gaveUp[0] = helper.getTick();
+				gaveUp[0] = helper.getTick() - start;
 			}
 		});
 		helper.succeedWhen(() -> {

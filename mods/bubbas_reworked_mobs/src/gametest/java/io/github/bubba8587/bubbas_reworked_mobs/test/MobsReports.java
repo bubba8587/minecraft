@@ -181,10 +181,13 @@ public class MobsReports {
 	/** A builder carrying the block for a spot walled off in glass: it gives the spot up, sets its block down and moves on. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:enderman_walled_trace", structure = EndermanGameTest.FIELD, maxTicks = 300)
 	public void endermanWalledOff(GameTestHelper helper) {
-		Enderman enderman = EndermanMindsGameTest.walledOff(helper);
+		EndermanMindsGameTest.walledOff(helper, enderman -> traceWalledOff(helper, enderman));
+	}
+
+	private static void traceWalledOff(GameTestHelper helper, Enderman enderman) {
 		MobTrace trace = MobTrace.start(helper, "enderman-walled-off", "A caretaker carrying the purpur pillar for a cairn spot two above its base, with"
 				+ " glass filling every open cell within 6 of the spot; it starts about 10 blocks off (test x 3.5, z 3.5). Night; every 20 ticks.", enderman, null, 20);
-		helper.runAtTickTime(240, () -> {
+		helper.runAfterDelay(240, () -> {
 			trace.write();
 			helper.succeed();
 		});

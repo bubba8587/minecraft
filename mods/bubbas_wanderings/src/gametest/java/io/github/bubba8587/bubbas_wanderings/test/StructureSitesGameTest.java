@@ -182,7 +182,7 @@ public class StructureSitesGameTest {
 		// The nugget drops at the shaft's middle, which can sit in the next chunk over from the mouth
 		BlockPos drop = BlockPos.containing(mouth.getX() + 1.0, mouth.getY() + 1.5, mouth.getZ() + 1.0);
 		List<BlockPos> shaft = List.of(mouth, mouth.east(), mouth.south(), mouth.east().south(), drop);
-		shaft.forEach(c -> entityTicking(helper, c));
+		io.github.bubba8587.shared.test.TickingChunks.force(helper, io.github.bubba8587.shared.test.TickingChunks.at(shaft));
 		ItemEntity[] nugget = { null };
 		helper.onEachTick(() -> {
 			if (nugget[0] == null && shaft.stream().allMatch(level::isPositionEntityTicking)) {
@@ -225,24 +225,6 @@ public class StructureSitesGameTest {
 		List<Site> found = sitesAround(level, summit, 1, Site.Kind.FLAGPOLE);
 		helper.assertTrue(found.size() == 1 && found.getFirst().pos().equals(summit.above(h)), "the site is the pole's top");
 		helper.succeed();
-	}
-
-	/**
-	 * Makes the chunk at {@code pos} entity-ticking: its neighbours out to 2 chunks generated now (a forced chunk only ticks
-	 * entities once they are, and worldgen far out takes longer than a fast-ticking test waits), then forced until the test ends.
-	 */
-	private static void entityTicking(GameTestHelper helper, BlockPos pos) {
-		ServerLevel level = helper.getLevel();
-		int cx = pos.getX() >> 4;
-		int cz = pos.getZ() >> 4;
-		for (int dx = -2; dx <= 2; dx++) {
-			for (int dz = -2; dz <= 2; dz++) {
-				level.getChunk(cx + dx, cz + dz);
-			}
-		}
-		if (level.setChunkForced(cx, cz, true)) {
-			TestCleanup.whenDone(helper, () -> level.setChunkForced(cx, cz, false));
-		}
 	}
 
 	/** A spot far from every test area for one milestone test's structure (n keeps one test's spots apart). */

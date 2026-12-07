@@ -7,7 +7,8 @@
 		"FrozenClockMixin",
 		"GameTestHelperAccessor",
 		"MobAccessor",
-		"TestAreaCleanupMixin"
+		"TestAreaCleanupMixin",
+		"TestDespawnMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

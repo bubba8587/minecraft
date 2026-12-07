@@ -57,9 +57,6 @@ public class CairnTradeGameTest {
 		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.NONE, "the answer was taken back");
 		LootDisplays.takeForMob(level, spot);
 		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.NONE, "an empty pad did something");
-		for (Enderman e : level.getEntitiesOfClass(Enderman.class, new AABB(spot).inflate(8.0))) {
-			e.discard();
-		}
 		EndermanGameTest.removeBuilt(level, site);
 		helper.succeed();
 	}
@@ -70,19 +67,23 @@ public class CairnTradeGameTest {
 	 */
 	@GameTest(environment = "bubbas_reworked_mobs-test:enderman_trade_hit", structure = EndermanGameTest.FIELD, maxTicks = 100)
 	public void hittingTheStaringEndermanCallsTheTradeOff(GameTestHelper helper) {
+		EndermanGameTest.keepLoaded(helper, 24, () -> staredAtThenHit(helper));
+	}
+
+	private static void staredAtThenHit(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		EndermanGameTest.keepLoaded(helper, 24);
 		CairnSite site = EndermanGameTest.site(helper, new BlockPos(16, 1, 8), 1234L);
 		site.buildAll(level);
 		BlockPos spot = site.tradeSpot();
 		LootDisplays.place(level, spot, DisplayPlacement.GROUND, Direction.NORTH, new ItemStack(Items.ROTTEN_FLESH));
 		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "no enderman came to stare");
 		Enderman taker = level.getEntitiesOfClass(Enderman.class, new AABB(spot).inflate(4.0), e -> e.entityTags().contains(CairnTrades.TAKER_TAG)).getFirst();
-		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> level.getEntitiesOfClass(Enderman.class, new AABB(spot).inflate(40.0)).forEach(Enderman::discard));
 		net.minecraft.server.level.ServerPlayer player = TestPlayers.survivalAt(helper, 4.5, 4.5);
 		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
 		taker.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
-		helper.runAtTickTime(20, () -> {
+		helper.runAfterDelay(20, () -> {
+			helper.assertTrue(taker.tickCount > 0, "the enderman never ticked, at " + taker.blockPosition() + ", entity ticking "
+					+ level.isPositionEntityTicking(taker.blockPosition()));
 			io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind mind = io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind.of(taker);
 			helper.assertTrue(!mind.is(io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind.State.TRADE),
 					"still staring after a hit: " + io.github.bubba8587.shared.test.MobTrace.minds(taker));
@@ -98,8 +99,11 @@ public class CairnTradeGameTest {
 	/** A ward over the cairn mid-stare ends the stare at once: the enderman is a caretaker again and the item stays. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:enderman_trade_hit", structure = EndermanGameTest.FIELD, maxTicks = 40)
 	public void aWardEndsTheStare(GameTestHelper helper) {
+		EndermanGameTest.keepLoaded(helper, 24, () -> wardedMidStare(helper));
+	}
+
+	private static void wardedMidStare(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		EndermanGameTest.keepLoaded(helper, 24);
 		CairnSite site = EndermanGameTest.site(helper, new BlockPos(16, 1, 8), 1234L);
 		site.buildAll(level);
 		BlockPos spot = site.tradeSpot();
@@ -107,12 +111,11 @@ public class CairnTradeGameTest {
 		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "no enderman came to stare");
 		Enderman taker = level.getEntitiesOfClass(Enderman.class, new AABB(spot).inflate(4.0), e -> e.entityTags().contains(CairnTrades.TAKER_TAG)).getFirst();
 		Object ward = new Object();
-		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> {
-			io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanWards.remove(level, ward);
-			level.getEntitiesOfClass(Enderman.class, new AABB(spot).inflate(40.0)).forEach(Enderman::discard);
-		});
-		helper.runAtTickTime(5, () -> io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanWards.put(level, ward, new AABB(site.origin()).inflate(20.0), 400));
-		helper.runAtTickTime(8, () -> {
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanWards.remove(level, ward));
+		helper.runAfterDelay(5, () -> io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanWards.put(level, ward, new AABB(site.origin()).inflate(20.0), 400));
+		helper.runAfterDelay(8, () -> {
+			helper.assertTrue(taker.tickCount > 0, "the enderman never ticked, at " + taker.blockPosition() + ", entity ticking "
+					+ level.isPositionEntityTicking(taker.blockPosition()));
 			io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind mind = io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind.of(taker);
 			helper.assertTrue(!mind.is(io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind.State.TRADE),
 					"still staring into a ward: " + io.github.bubba8587.shared.test.MobTrace.minds(taker));
@@ -132,7 +135,6 @@ public class CairnTradeGameTest {
 		ServerLevel level = helper.getLevel();
 		CairnSite site = EndermanGameTest.site(helper, new BlockPos(16, 1, 8), 1234L);
 		site.buildAll(level);
-		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> level.getEntitiesOfClass(Enderman.class, new AABB(site.origin()).inflate(40.0)).forEach(Enderman::discard));
 		BlockPos spot = site.tradeSpot();
 		LootDisplays.place(level, spot, DisplayPlacement.GROUND, Direction.NORTH, new ItemStack(Items.ROTTEN_FLESH));
 		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "no enderman came to stare");
