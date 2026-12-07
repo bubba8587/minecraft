@@ -21,7 +21,7 @@ side: client and server
 **Bubba's Wanderings** is a Fabric mod that hides small puzzles all over the world: spot something out of place, put it right, and a Wanderite pops out.
 
 - Puzzle sites above ground and in caves, made only from natural blocks.
-- The Wanderite, a turquoise gem each solved site pays once.
+- The Wanderite, a red gem each solved site pays once.
 
 ## Puzzle sites
 
@@ -34,7 +34,7 @@ side: client and server
 
 ## Wanderite
 
-- A turquoise gem found only by solving puzzle sites. It does nothing yet; traders will take it for their best goods.
+- A red gem, lying on its side, found only by solving puzzle sites. It does nothing yet; traders will take it for their best goods.
 
 ## Installation
 

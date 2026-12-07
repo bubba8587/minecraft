@@ -37,7 +37,7 @@ Two worldgen features, in every Overworld biome: `surface_site` (step `top_layer
 
 ### Wanderite
 
-An item (`bubbas_wanderings:wanderite`, uncommon rarity), in the Ingredients tab after the emerald. Its art is vanilla's emerald (16x) and Faithful 32x's emerald (32x) recoloured onto a turquoise ramp by `tools-local/make_wanderite_textures.py` (`--ramp jade|amber` makes the other candidates).
+An item (`bubbas_wanderings:wanderite`, uncommon rarity), in the Ingredients tab after the emerald. Its art is vanilla's emerald (16x) and Faithful 32x's emerald (32x) laid on its side (light still from the top left), one pixel shorter, and recoloured onto a red ramp by `tools-local/make_wanderite_textures.py` (`--ramp turquoise|jade|amber` makes the older candidates).
 
 ### Numbers
 
@@ -96,7 +96,6 @@ Dropped by the owner: item frames, target blocks, polished stone in caves, count
 ## Builder's choices
 
 - The lone block is always mossy cobblestone for now.
-- Wanderite art is a turquoise recolour of the emerald, so it reads as a currency at a glance. Jade and amber candidates are on the contact sheet (`docs/art-todo.md`).
 - The tuning class is `WanderingsTuning`, not the scaffold's `BubbasWanderingsTuning`.
 
 ## Milestone test objectives

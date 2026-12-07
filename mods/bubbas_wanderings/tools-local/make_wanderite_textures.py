@@ -3,7 +3,9 @@
 
 16x: vanilla's emerald, from build/mcsrc/26.3/vanilla (tools/mcsrc.py).
 32x: Faithful 32x's own emerald (tools/faithful32.py, credited in CREDITS.md).
-Both recoloured by brightness onto one turquoise ramp, keeping the source's outline and shading.
+Shape: the emerald laid on its side (transposed, so the light still falls from the top left) and one pixel
+shorter (one straight-side row dropped at 16x, two at 32x). Then recoloured by brightness onto the red ramp,
+keeping the source's outline and shading.
 
 Usage: python3 make_wanderite_textures.py [--ramp jade|turquoise|amber] [--out DIR]   (--out: candidates, not the mod)
 """
@@ -25,6 +27,8 @@ VANILLA = ROOT / "build" / "mcsrc" / "26.3" / "vanilla" / "assets" / "minecraft"
 
 # Ramps, dark to light.
 RAMPS = {
+	"red": [(0x2a, 0x04, 0x0a), (0x52, 0x08, 0x12), (0x80, 0x0e, 0x1a), (0xaa, 0x14, 0x22),
+			(0xd0, 0x20, 0x2c), (0xec, 0x3a, 0x3e), (0xfb, 0x70, 0x6c), (0xff, 0xc4, 0xbc)],
 	"turquoise": [(0x0c, 0x22, 0x38), (0x12, 0x3c, 0x5c), (0x17, 0x5a, 0x7c), (0x1f, 0x7d, 0x98),
 			(0x2f, 0xa3, 0xb1), (0x5c, 0xc8, 0xc8), (0x9f, 0xe6, 0xdf), (0xe6, 0xff, 0xfa)],
 	"jade": [(0x10, 0x2c, 0x2a), (0x1a, 0x4d, 0x46), (0x25, 0x6e, 0x62), (0x34, 0x90, 0x7c),
@@ -54,16 +58,36 @@ def recolor(img, ramp):
 	return out
 
 
+# Straight-side rows dropped from the upright emerald, per size.
+DROP = {16: [8], 32: [14, 15]}
+
+
+def sideways(img):
+	img = img.convert("RGBA")
+	n = img.width
+	rows = [y for y in range(n) if y not in DROP[n]]
+	short = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+	for i, y in enumerate(rows):
+		short.paste(img.crop((0, y, n, y + 1)), (0, i))
+	side = short.transpose(Image.Transpose.TRANSPOSE)
+	box = side.getbbox()
+	gem = side.crop(box)
+	out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+	out.paste(gem, ((n - gem.width) // 2, (n - gem.height + 1) // 2))
+	return out
+
+
 def main():
 	ap = argparse.ArgumentParser()
-	ap.add_argument("--ramp", default="turquoise", choices=RAMPS)
+	ap.add_argument("--ramp", default="red", choices=RAMPS)
 	ap.add_argument("--out")
 	args = ap.parse_args()
 	ramp = RAMPS[args.ramp]
-	src16 = Image.open(VANILLA / "item" / "emerald.png")
+	src16 = sideways(Image.open(VANILLA / "item" / "emerald.png"))
 	src32 = faithful32.open_image("item/emerald.png")
 	if src32 is None:
 		sys.exit("Faithful 32x has no item/emerald.png")
+	src32 = sideways(src32)
 	if args.out:
 		out = Path(args.out)
 		out.mkdir(parents=True, exist_ok=True)
