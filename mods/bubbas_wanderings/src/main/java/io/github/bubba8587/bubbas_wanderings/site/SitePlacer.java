@@ -185,6 +185,15 @@ public final class SitePlacer {
 		if (floors.isEmpty()) {
 			return null;
 		}
+		if (kind == Site.Kind.HANGING_BELL) {
+			for (BlockPos floor : floors) {
+				Site bell = caveAt(level, random, kind, floor);
+				if (bell != null) {
+					return bell;
+				}
+			}
+			return null;
+		}
 		return caveAt(level, random, kind, floors.get(random.nextInt(floors.size())));
 	}
 
@@ -1313,12 +1322,13 @@ public final class SitePlacer {
 		return new Site(Site.Kind.HANGING_BELL, bellPos);
 	}
 
-	/** Whether a bell here hangs under a real roof: a clear box round and below it, the 3x3 over it solid and most of the box's roof. */
+	/** Whether a bell here hangs under a real roof: a clear box round and below it, the 3x3 over it roofed and most of the box (a roof 1 or 2 up). */
 	public static boolean underRoof(BlockGetter level, BlockPos bell) {
 		int r = WanderingsTuning.BELL_CLEAR_RADIUS;
 		int roof = 0;
 		for (BlockPos top : BlockPos.betweenClosed(bell.offset(-r, 1, -r), bell.offset(r, 1, r))) {
-			boolean solid = level.getBlockState(top).isFaceSturdy(level, top, Direction.DOWN);
+			boolean solid = level.getBlockState(top).isFaceSturdy(level, top, Direction.DOWN)
+					|| level.getBlockState(top).isAir() && level.getBlockState(top.above()).isFaceSturdy(level, top.above(), Direction.DOWN);
 			if (!solid && Math.abs(top.getX() - bell.getX()) <= 1 && Math.abs(top.getZ() - bell.getZ()) <= 1) {
 				return false;
 			}

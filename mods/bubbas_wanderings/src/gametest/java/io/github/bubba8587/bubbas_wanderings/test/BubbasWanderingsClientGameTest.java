@@ -49,6 +49,8 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 	private static final int Y = 200;
 	/** sitesnatural: chunks generated around spawn, out to this many in each direction. */
 	private static final int SURVEY_CHUNKS = 16;
+	/** sitesnatural: how far out to hunt for a hanging bell when the survey square has none. */
+	private static final int BELL_HUNT_CHUNKS = 40;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -359,10 +361,41 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 				}
 			}
 		}
+		if (!counts.containsKey(Site.Kind.HANGING_BELL)) {
+			Site bell = huntBell(level);
+			if (bell != null) {
+				boolean cave = bell.pos().getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bell.pos().getX(), bell.pos().getZ()) - 2;
+				Shot shot = view(level, bell, "hanging-bell" + (cave ? "-cave" : "-surface"));
+				if (shot != null) {
+					shots.add(shot);
+				}
+			}
+		}
 		StringBuilder line = new StringBuilder("[sites] " + sites.size() + " sites in " + (2 * SURVEY_CHUNKS + 1) * (2 * SURVEY_CHUNKS + 1) + " chunks:");
 		counts.forEach((k, n) -> line.append(' ').append(k.getSerializedName()).append(' ').append(n[0]).append('+').append(n[1]).append(" cave"));
 		System.out.println(line);
 		return shots;
+	}
+
+	/** The nearest hanging bell past the survey square, ring by ring out to BELL_HUNT_CHUNKS, or null. */
+	private static Site huntBell(ServerLevel level) {
+		for (int r = SURVEY_CHUNKS + 1; r <= BELL_HUNT_CHUNKS; r++) {
+			for (int cx = -r; cx <= r; cx++) {
+				for (int cz = -r; cz <= r; cz++) {
+					if (Math.max(Math.abs(cx), Math.abs(cz)) != r) {
+						continue;
+					}
+					for (Site site : level.getChunk(cx, cz).getAttachedOrElse(ModAttachments.SITES, List.of())) {
+						if (site.kind() == Site.Kind.HANGING_BELL) {
+							System.out.println("[sites] bell hunt: a hanging bell at " + site.pos().toShortString() + ", " + r + " chunks out");
+							return site;
+						}
+					}
+				}
+			}
+		}
+		System.out.println("[sites] bell hunt: no hanging bell within " + BELL_HUNT_CHUNKS + " chunks");
+		return null;
 	}
 
 	/** A player's-eye view of a site: the nearest open spot a few blocks out and up that sees it, looking at it. */

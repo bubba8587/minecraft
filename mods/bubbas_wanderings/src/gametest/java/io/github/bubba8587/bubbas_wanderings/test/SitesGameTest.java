@@ -580,7 +580,7 @@ public class SitesGameTest {
 		return null;
 	}
 
-	/** A bell hangs only with a clear 5x5 box under it, BELL_CLEAR_DEPTH deep, and a real roof: not under one block, a ledge or a low ceiling. */
+	/** A bell hangs only with a clear 5x5 box under it, BELL_CLEAR_DEPTH deep, and a real roof (an uneven one too): not under one block, a ledge or a low ceiling. */
 	public void bellsHangOnlyUnderARealRoof(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos bell = MID.above(7);
@@ -591,6 +591,15 @@ public class SitesGameTest {
 		helper.setBlock(bell.offset(2, -WanderingsTuning.BELL_CLEAR_DEPTH, 0), Blocks.AIR);
 		helper.setBlock(bell.offset(3, -1, 0), Blocks.STONE);
 		helper.assertTrue(SitePlacer.underRoof(level, helper.absolutePos(bell)), "a block just outside the box");
+		BlockPos.betweenClosed(MID.offset(-3, 8, -3), MID.offset(3, 8, 3)).forEach(p -> {
+			if ((p.getX() + p.getZ()) % 2 == 0 && !p.equals(bell.above())) {
+				helper.setBlock(p, Blocks.AIR);
+				helper.setBlock(p.above(), Blocks.STONE);
+			}
+		});
+		helper.assertTrue(SitePlacer.underRoof(level, helper.absolutePos(bell)), "an uneven roof, half of it a block higher");
+		BlockPos.betweenClosed(MID.offset(-3, 9, -3), MID.offset(3, 9, 3)).forEach(p -> helper.setBlock(p, Blocks.AIR));
+		BlockPos.betweenClosed(MID.offset(-3, 8, -3), MID.offset(3, 8, 3)).forEach(p -> helper.setBlock(p, Blocks.STONE));
 		BlockPos.betweenClosed(MID.offset(-3, 8, -3), MID.offset(3, 8, 3)).forEach(p -> helper.setBlock(p, Blocks.AIR));
 		helper.setBlock(bell.above(), Blocks.STONE);
 		helper.assertTrue(!SitePlacer.underRoof(level, helper.absolutePos(bell)), "one block overhead");
