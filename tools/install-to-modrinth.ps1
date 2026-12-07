@@ -38,7 +38,7 @@ if (-not $env:JAVA_HOME) {
 Push-Location $root
 try {
 	$tasks = @($Mods | ForEach-Object { ':' + $_ + ':assemble' })
-	& .\gradlew.bat @tasks --no-build-cache --console=plain -q
+	& .\gradlew.bat @tasks --console=plain -q
 	if ($LASTEXITCODE -ne 0) { throw "Build failed." }
 } finally { Pop-Location }
 
