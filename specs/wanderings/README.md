@@ -95,7 +95,7 @@ outside its biomes, stones on broken ground) falls back to another kind rolled b
 
 ## Wanderite trades
 
-Agreed in shape by the owner (not built yet): each trader offers one or two of its Wanderite trades per visit, a few uses each, on top of its normal emerald trades. The goods are things that are rare or impossible to get any other way, and nice rather than powerful: music discs suit it best. Nothing that's already common in chests (diamond horse armor, Heart of the Sea and pottery sherds are out). No finished Relic Maps. Wanderings adds the trades; the Explorer, Apothecary and Drover only exist with Reworked Mobs installed. One Wanderite is roughly 5 to 10 minutes of exploring on foot (a guess, judged in play).
+Agreed in shape by the owner (not built yet): each trader offers 3 Wanderite trades per visit, drawn without repeats from its rows (a disc row or trim row counts once per disc or trim, so a trader can show three different discs), a few uses each, on top of its normal emerald trades. The goods are things that are rare or impossible to get any other way, and nice rather than powerful: music discs suit it best. Nothing that's already common in chests (diamond horse armor, Heart of the Sea and pottery sherds are out). No finished Relic Maps. Wanderings adds the trades; the Explorer, Apothecary and Drover only exist with Reworked Mobs installed. One Wanderite is roughly 5 to 10 minutes of exploring on foot (a guess, judged in play).
 
 | Trader | Sells for Wanderite | Price | Normal way to get it |
 |---|---|---|---|
