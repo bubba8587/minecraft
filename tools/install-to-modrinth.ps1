@@ -54,6 +54,16 @@ foreach ($m in $Mods) {
 		Copy-Item -Destination $target
 }
 
+# Cristel Lib's auto structure config saves each mod's structure spacing on first launch and applies it ever after,
+# so a rebuilt jar's spacing never takes effect. Drop our saved copies; it writes fresh ones from the new jars.
+$cristel = Join-Path $profileDir "config\cristellib"
+if (Test-Path $cristel) {
+	Get-ChildItem $cristel -Directory | Where-Object { $_.Name -like "bubbas_*" } | ForEach-Object {
+		Remove-Item $_.FullName -Recurse -Force -Confirm:$false
+		"Cleared Cristel Lib's saved structure config for $($_.Name)"
+	}
+}
+
 $ua = @{ 'User-Agent' = 'minecraft-repo-local-setup' }
 # Fabric API matching gradle.properties, from Modrinth (SHA-512 checked), replacing outdated copies.
 $existingFapi = @(Get-ChildItem $target -Filter "fabric-api-*.jar")
