@@ -187,6 +187,7 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 		context.getInput().holdKey(o2 -> o2.keyUse);
 		context.waitTicks(50);
 		server.runCommand("kill @e[type=item]");
+		context.runOnClient(mc -> mc.particleEngine.clearParticles());
 		context.waitTicks(3);
 		context.takeScreenshot(name);
 		context.getInput().releaseKey(o2 -> o2.keyUse);

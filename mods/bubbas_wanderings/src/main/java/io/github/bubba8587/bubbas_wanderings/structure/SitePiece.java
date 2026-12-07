@@ -356,8 +356,57 @@ public class SitePiece extends StructurePiece {
 	}
 
 	private void pumpkin(Build b) {
+		if ((style & ISLET) != 0) {
+			isletRock(b);
+		} else {
+			leaningBoulder(b);
+		}
+		if (b.inside(origin)) {
+			b.put(origin, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(CarvedPumpkinBlock.FACING, facing));
+		}
+	}
+
+	/** Land: a lopsided boulder, its bulk behind or beside the pumpkin, never above the pumpkin's floor. */
+	private void leaningBoulder(Build b) {
 		int s = Math.min(style & 3, FULL.size() - 1);
-		boolean islet = (style & ISLET) != 0;
+		Direction back = facing.getOpposite();
+		float turn = b.roll(origin, 32);
+		Direction lean = turn < 0.4F ? back : turn < 0.7F ? back.getClockWise() : back.getCounterClockWise();
+		double cx = lean.getStepX() * 0.9;
+		double cz = lean.getStepZ() * 0.9;
+		int top = origin.getY() - 1;
+		for (int dx = -2; dx <= 2; dx++) {
+			for (int dz = -2; dz <= 2; dz++) {
+				BlockPos col = origin.offset(dx, 0, dz);
+				if (!b.inside(col)) {
+					continue;
+				}
+				double d = Math.sqrt((dx - cx) * (dx - cx) + (dz - cz) * (dz - cz)) + b.roll(col, 30) * 0.5;
+				int rockTop;
+				if (dx == 0 && dz == 0 || d < 1.3) {
+					rockTop = top;
+				} else if (d < 2.1) {
+					rockTop = top - 1;
+				} else if (d < 2.7) {
+					rockTop = top - 2;
+				} else {
+					continue;
+				}
+				int lowest = b.ground(col).getY() - 1;
+				if (rockTop <= lowest && !(dx == 0 && dz == 0)) {
+					continue;
+				}
+				for (int y = Math.min(lowest, rockTop); y <= rockTop; y++) {
+					b.put(col.atY(y), full(b, s, col.atY(y)));
+				}
+				b.fillDown(col.atY(Math.min(lowest, rockTop) - 1), 4, p -> full(b, s, p));
+			}
+		}
+	}
+
+	/** Water: a low rock out of the water, stepping down to the floor, with gravel in its lower layers. */
+	private void isletRock(Build b) {
+		int s = Math.min(style & 3, FULL.size() - 1);
 		int floor = target.getY();
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
@@ -365,32 +414,15 @@ public class SitePiece extends StructurePiece {
 				if (!b.inside(col)) {
 					continue;
 				}
-				boolean centre = dx == 0 && dz == 0;
 				boolean corner = dx != 0 && dz != 0;
 				float r = b.roll(col, 30);
-				int rockTop;
-				if (centre) {
-					rockTop = origin.getY() - 1;
-				} else if (islet) {
-					rockTop = origin.getY() - 2 - (corner ? (r < 0.5F ? 1 : 2) : (r < 0.3F ? 1 : 0));
-				} else {
-					if (corner || r < 0.35F) {
-						continue;
-					}
-					rockTop = origin.getY() - 2;
-				}
-				int lowest = islet ? floor : b.ground(col).getY() - 1;
-				for (int y = Math.min(lowest, rockTop); y <= rockTop; y++) {
+				int rockTop = dx == 0 && dz == 0 ? origin.getY() - 1
+						: origin.getY() - 2 - (corner ? (r < 0.5F ? 1 : 2) : (r < 0.3F ? 1 : 0));
+				for (int y = Math.min(floor, rockTop); y <= rockTop; y++) {
 					BlockPos p = col.atY(y);
-					b.put(p, islet && y < rockTop - 1 && b.roll(p, 31) < 0.3F ? Blocks.GRAVEL.defaultBlockState() : full(b, s, p));
-				}
-				if (!islet) {
-					b.fillDown(col.atY(Math.min(lowest, rockTop) - 1), 4, p -> full(b, s, p));
+					b.put(p, y < rockTop - 1 && b.roll(p, 31) < 0.3F ? Blocks.GRAVEL.defaultBlockState() : full(b, s, p));
 				}
 			}
-		}
-		if (b.inside(origin)) {
-			b.put(origin, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(CarvedPumpkinBlock.FACING, facing));
 		}
 	}
 
