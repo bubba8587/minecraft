@@ -17,9 +17,11 @@ Each with the default that stands until the owner says otherwise.
 
 ## Agent work
 
+- **Gradle build cache restores Reworked Mobs' classes incomplete** (2026-12-07, two worktrees: 14 of 48 mixin classes, "BellBlockMixin not found" at test start; fix was `./gradlew :bubbas_reworked_mobs:compileJava --rerun --no-build-cache`). Find why the cached output is partial and fix the cache key or turn caching off for that task.
+
 - **Cristel Lib freezes our structure spacing for players** (`specs/compat.md`, Cristel Lib): find a mod-side opt-out (its `data/cristellib/auto_config/` data) so updates' spacing changes reach players who have it.
 
-- **Flaky tests left by B22 oneModSet** (2026-12-07): `CairnTradeGameTest.aWardEndsTheStare` and `hittingTheStaringEndermanCallsTheTradeOff` (Mobs); details in `specs/quality.md`, "Flaky tests". Fix with the `fix-bug` skill.
+- **Flaky tests left by B22 oneModSet** (2026-12-07): `CairnTradeGameTest.aWardEndsTheStare` and `hittingTheStaringEndermanCallsTheTradeOff` (Mobs); details in `specs/quality.md`, "Flaky tests". Fix with the `fix-bug` skill. `aWardEndsTheStare` ("endermen never ticked, age 0") looks like the wishing-well test's cause: a forced chunk far off only ticks entities once its neighbours are generated (`specs/quality.md`, Test isolation, far-off builds).
 
 ### Bubba's Reworked Mobs
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
