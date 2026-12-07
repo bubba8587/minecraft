@@ -46,7 +46,7 @@ Two worldgen features, in every Overworld biome: `surface_site` (step `top_layer
 
 ## Wanderite
 
-An item (`bubbas_wanderings:wanderite`, uncommon rarity), in the Ingredients tab after the emerald. Its art is vanilla's emerald (16x) and Faithful 32x's emerald (32x) laid on its side (light still from the top left), one pixel shorter, and recoloured onto a red ramp by `tools-local/make_wanderite_textures.py` (`--ramp turquoise|jade|amber` makes the other candidate colours).
+An item (`bubbas_wanderings:wanderite`, uncommon rarity), in the Ingredients tab after the emerald. Its art is vanilla's emerald (16x) and Faithful 32x's emerald (32x) laid on its side (light still from the top left), two pixels shorter and centred, and recoloured onto a red ramp by `tools-local/make_wanderite_textures.py` (`--ramp turquoise|jade|amber` makes the other candidate colours).
 
 ## Block of Wanderite
 

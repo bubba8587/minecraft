@@ -34,7 +34,7 @@
 
 ## Textures
 
-- The emerald's shape laid on its side, a pixel shorter, in reds; 16x and 32x.
+- The emerald's shape laid on its side, two pixels shorter, in reds; 16x and 32x.
 
 ## See also
 
