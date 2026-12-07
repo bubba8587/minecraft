@@ -10,6 +10,8 @@ import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerTransit;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerWork;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolem;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
@@ -329,6 +331,7 @@ public class GolemActionGameTest {
 		StokerGolem stoker = helper.spawn(StokerGolems.STOKER_GOLEM, new BlockPos(12, 1, 4));
 		stoker.setWorkRange(2);
 		AmethystGolem amethyst = helper.spawn(AmethystGolems.AMETHYST_GOLEM, new BlockPos(20, 1, 4));
+		TetherGolem tether = helper.spawn(TetherGolems.TETHER_GOLEM, new BlockPos(12, 2, 20));
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		Vec3 stand = helper.absoluteVec(new Vec3(12.5, 1.0, 14.5));
 		player.snapTo(stand.x, stand.y, stand.z, 0.0F, 0.0F);
@@ -338,17 +341,20 @@ public class GolemActionGameTest {
 					scuttler.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
 					stoker.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
 					amethyst.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+					tether.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
 				})
 				.thenExecuteAfter(1, () -> {
 					helper.assertTrue(scuttler.phase() == ScuttlerGolem.State.STARTLED, "scuttler not startled: " + scuttler.phase());
 					helper.assertTrue(stoker.state() == StokerGolem.State.STARTLED, "stoker not startled: " + stoker.state());
 					helper.assertTrue(amethyst.state() == AmethystGolem.State.STARTLED, "amethyst golem not startled: " + amethyst.state());
+					helper.assertTrue(tether.state() == TetherGolem.State.STARTLED, "tether golem not startled: " + tether.state());
 				})
 				.thenIdle(WorldTweaksTuning.GOLEM_STARTLED_TICKS + SECOND)
 				.thenExecute(() -> {
 					helper.assertTrue(scuttler.phase() != ScuttlerGolem.State.STARTLED, "scuttler still startled");
 					helper.assertTrue(stoker.state() != StokerGolem.State.STARTLED, "stoker still startled");
 					helper.assertTrue(amethyst.state() != AmethystGolem.State.STARTLED, "amethyst golem still startled");
+					helper.assertTrue(tether.state() == TetherGolem.State.PARKED, "tether golem should park again: " + tether.state());
 				})
 				.thenSucceed();
 	}
