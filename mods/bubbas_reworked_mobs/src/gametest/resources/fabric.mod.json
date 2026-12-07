@@ -65,6 +65,7 @@
 			"io.github.bubba8587.bubbas_reworked_mobs.test.CairnFormsClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.CairnTradeClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.DrownedClientGameTest",
+			"io.github.bubba8587.bubbas_reworked_mobs.test.DrownedBoatLagClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.GravesClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.VariantsClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.ProneSleepersClientGameTest",
