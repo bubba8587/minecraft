@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
-/** A look-through: a stone arch framing a far carved pumpkin, started at the sightline's middle (specs/wanderings/README.md). */
+/** A look-through: a stone arch framing a far carved pumpkin, started at the pumpkin (specs/wanderings/README.md). */
 public class LookThroughStructure extends Structure {
 	public static final MapCodec<LookThroughStructure> CODEC = simpleCodec(LookThroughStructure::new);
 
@@ -23,12 +23,12 @@ public class LookThroughStructure extends Structure {
 		ChunkPos chunk = context.chunkPos();
 		var random = context.random();
 		long seed = random.nextLong();
-		Plans.Look look = Plans.look(ModStructures.terrain(context), random, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(),
+		Plans.Look look = Plans.look(ModStructures.terrain(context), random, chunk.x(), chunk.z(),
 				context.chunkGenerator().getSeaLevel());
 		if (look == null) {
 			return Optional.empty();
 		}
-		return Optional.of(new GenerationStub(look.arch(), b -> addPieces(b, context, look, seed)));
+		return Optional.of(new GenerationStub(look.pumpkin(), b -> addPieces(b, context, look, seed)));
 	}
 
 	/** The arch (or a peak's small frame) and its pumpkin, in the arch's biome's stone. */

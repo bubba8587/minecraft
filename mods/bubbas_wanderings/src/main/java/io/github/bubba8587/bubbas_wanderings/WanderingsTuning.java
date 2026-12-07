@@ -167,9 +167,9 @@ public final class WanderingsTuning {
 	/** Flagpole: chance of a resting dead lying near the pole (with Reworked Mobs). */
 	public static final float FLAGPOLE_RESTING_DEAD_CHANCE = 0.75F;
 
-	/** Look-through: the arch-to-pumpkin distance range, in blocks (a default 12-chunk view shows about 190). */
+	/** Look-through: the arch-to-pumpkin distance range, in blocks (the arch stays within 7 chunks of the pumpkin's chunk). */
 	public static final int LOOK_MIN_DISTANCE = 100;
-	public static final int LOOK_MAX_DISTANCE = 160;
+	public static final int LOOK_MAX_DISTANCE = 120;
 	/** Look-through from a peak: its shorter range (the structure's pieces stay within 8 chunks of its summit). */
 	public static final int PEAK_LOOK_MAX_DISTANCE = 120;
 	/** Look-through from a peak: the pumpkin lies at least this far below the summit. */

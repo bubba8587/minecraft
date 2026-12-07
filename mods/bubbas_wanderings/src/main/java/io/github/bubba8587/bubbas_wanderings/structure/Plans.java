@@ -87,18 +87,21 @@ public final class Plans {
 	}
 
 	/**
-	 * A look-through whose sightline crosses the chunk middle {@code (midX, midZ)}: arch and pumpkin each about half the
-	 * distance away, so both stay within the 8 chunks a structure reaches.
+	 * A look-through whose pumpkin stands in the start chunk {@code (chunkX, chunkZ)}, so pumpkins sit at least the structure
+	 * set's separation apart; the arch goes out up to 7 chunks, as far as a structure's pieces reach.
 	 */
-	public static @Nullable Look look(Terrain t, RandomSource random, int midX, int midZ, int seaLevel) {
+	public static @Nullable Look look(Terrain t, RandomSource random, int chunkX, int chunkZ, int seaLevel) {
 		for (int i = 0; i < WanderingsTuning.LOOK_TRIES; i++) {
 			double a = heading(random);
 			int d = Mth.nextInt(random, WanderingsTuning.LOOK_MIN_DISTANCE, WanderingsTuning.LOOK_MAX_DISTANCE);
 			boolean big = random.nextFloat() < WanderingsTuning.ARCH_BIG_CHANCE;
-			int ax = inChunk(midX - Math.cos(a) * d / 2, 3, 12);
-			int az = inChunk(midZ - Math.sin(a) * d / 2, 3, 12);
-			int px = inChunk(midX + Math.cos(a) * d / 2, 2, 13);
-			int pz = inChunk(midZ + Math.sin(a) * d / 2, 2, 13);
+			int px = (chunkX << 4) + Mth.nextInt(random, 2, 13);
+			int pz = (chunkZ << 4) + Mth.nextInt(random, 2, 13);
+			int ax = inChunk(px - Math.cos(a) * d, 3, 12);
+			int az = inChunk(pz - Math.sin(a) * d, 3, 12);
+			if (Math.max(Math.abs((ax >> 4) - chunkX), Math.abs((az >> 4) - chunkZ)) > 7) {
+				continue;
+			}
 			Look look = plan(t, ax, az, px, pz, seaLevel, big, WanderingsTuning.LOOK_MIN_DISTANCE, WanderingsTuning.LOOK_MAX_DISTANCE, Integer.MAX_VALUE);
 			if (look == null && big) {
 				look = plan(t, ax, az, px, pz, seaLevel, false, WanderingsTuning.LOOK_MIN_DISTANCE, WanderingsTuning.LOOK_MAX_DISTANCE, Integer.MAX_VALUE);

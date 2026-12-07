@@ -93,7 +93,7 @@ class PlansTest {
 
 	@Test
 	void lookOnFlatLandSpansTheRangeAndFacesThePumpkin() {
-		Plans.Look look = Plans.look(dry((x, z) -> 70), RandomSource.create(1), 8, 8, SEA);
+		Plans.Look look = Plans.look(dry((x, z) -> 70), RandomSource.create(1), 0, 0, SEA);
 		assertNotNull(look);
 		double d = Math.sqrt(look.arch().distSqr(look.pumpkin().atY(look.arch().getY())));
 		assertTrue(d >= WanderingsTuning.LOOK_MIN_DISTANCE && d <= WanderingsTuning.LOOK_MAX_DISTANCE, "distance " + d);
@@ -103,23 +103,65 @@ class PlansTest {
 		double skew = Math.toDegrees(Math.atan2(Math.min(Math.abs(dx), Math.abs(dz)), Math.max(Math.abs(dx), Math.abs(dz))));
 		assertTrue(skew <= WanderingsTuning.LOOK_MAX_SKEW, "the sightline runs " + skew + " degrees off the arch's facing");
 		assertEquals(72, look.pumpkin().getY(), "the pumpkin sits on a boulder two up");
-		assertTrue(Math.abs(look.arch().getX() >> 4) <= 8 && Math.abs(look.pumpkin().getX() >> 4) <= 8, "both ends within 8 chunks of the middle");
+	}
+
+	/** Every plan over many seeds and start chunks: the pumpkin in the start chunk, the arch within 7 chunks, the distance in range. */
+	@Test
+	void pumpkinStaysInItsStartChunkAndTheArchWithinReach() {
+		Plans.Terrain flat = dry((x, z) -> 70);
+		int found = 0;
+		for (int seed = 0; seed < 400; seed++) {
+			int cx = seed % 23 - 11;
+			int cz = seed / 23 - 9;
+			Plans.Look look = Plans.look(flat, RandomSource.create(seed), cx, cz, SEA);
+			if (look == null) {
+				continue;
+			}
+			found++;
+			assertEquals(cx, look.pumpkin().getX() >> 4, "seed " + seed + ": the pumpkin's chunk x");
+			assertEquals(cz, look.pumpkin().getZ() >> 4, "seed " + seed + ": the pumpkin's chunk z");
+			int reach = Math.max(Math.abs((look.arch().getX() >> 4) - cx), Math.abs((look.arch().getZ() >> 4) - cz));
+			assertTrue(reach <= 7, "seed " + seed + ": the arch is " + reach + " chunks out");
+			double d = Math.sqrt(look.arch().distSqr(look.pumpkin().atY(look.arch().getY())));
+			assertTrue(d >= WanderingsTuning.LOOK_MIN_DISTANCE && d <= WanderingsTuning.LOOK_MAX_DISTANCE, "seed " + seed + ": distance " + d);
+		}
+		assertEquals(400, found, "flat dry land always fits a look-through");
+	}
+
+	/**
+	 * Two neighbouring placement cells start at least the separation apart (vanilla random_spread), so with each pumpkin in its
+	 * own start chunk the pumpkins are at least that far apart too.
+	 */
+	@Test
+	void neighbouringCellsPumpkinsKeepTheSeparation() {
+		int separation = 5;
+		Plans.Terrain flat = dry((x, z) -> 70);
+		for (int seed = 0; seed < 100; seed++) {
+			Plans.Look a = Plans.look(flat, RandomSource.create(seed), 0, 0, SEA);
+			Plans.Look b = Plans.look(flat, RandomSource.create(seed + 1000), separation, 0, SEA);
+			assertNotNull(a);
+			assertNotNull(b);
+			int gap = Math.max(Math.abs((b.pumpkin().getX() >> 4) - (a.pumpkin().getX() >> 4)), Math.abs((b.pumpkin().getZ() >> 4) - (a.pumpkin().getZ() >> 4)));
+			assertTrue(gap >= separation, "seed " + seed + ": pumpkins " + gap + " chunks apart");
+		}
 	}
 
 	@Test
 	void noLookAcrossARidge() {
-		assertNull(Plans.look(dry((x, z) -> Math.abs(x - 8) < 30 && Math.abs(z - 8) < 30 ? 90 : 70), RandomSource.create(1), 8, 8, SEA));
+		assertNull(Plans.look(dry((x, z) -> Math.abs(x - 8) < 30 && Math.abs(z - 8) < 30 ? 90 : 70), RandomSource.create(1), 0, 0, SEA));
 	}
 
 	@Test
 	void neverAPumpkinOutAtSea() {
 		Plans.Terrain coast = terrain((x, z) -> x < 0 ? SEA + 2 - x / 4 : SEA + 1, (x, z) -> x < 0 ? SEA + 2 - x / 4 : 50);
+		int onLand = 0;
 		for (int seed = 0; seed < 40; seed++) {
-			Plans.Look look = Plans.look(coast, RandomSource.create(seed), 8, 8, SEA);
-			if (look != null) {
-				assertTrue(look.pumpkin().getX() < 0, "seed " + seed + ": the pumpkin stands on land, not over water at x " + look.pumpkin().getX());
+			assertNull(Plans.look(coast, RandomSource.create(seed), 1, 0, SEA), "seed " + seed + ": a start chunk out at sea plans no pumpkin");
+			if (Plans.look(coast, RandomSource.create(seed), -2, 0, SEA) != null) {
+				onLand++;
 			}
 		}
+		assertTrue(onLand > 0, "a start chunk on land plans a look-through");
 	}
 
 	@Test

@@ -10,17 +10,17 @@
 > | **Built from** | Stone, cobblestone, mossy cobblestone and andesite (sandstone in deserts and on beaches, red sandstone in badlands), with their slabs and stairs; a carved pumpkin |
 > | **Solved by** | Looking at the pumpkin through the arch with a Spyglass |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | Tried once per 10 by 10 chunks (about every 160 blocks); about 1 in 1,200 chunks, then needs a clear sightline |
+> | **Rarity** | Tried once per 12 by 12 chunks (about every 190 blocks), then needs a clear sightline; about 1 in 1,200 chunks. Pumpkins are always at least 5 chunks (80 blocks) apart |
 
 A **look-through** is a natural stone arch with a carved pumpkin far off in the distance, framed by its opening.
 
 ## Generation
 
 - An arch: either a big one (an opening 3 wide and 3 tall, rounded with upside-down stairs) or a small one (1 wide, 2 tall), with slabs on its crown and stairs at its feet.
-- The pumpkin sits 100 to 160 blocks away on the front edge of a lopsided boulder (leaning behind or beside it), facing the arch.
+- The pumpkin sits 100 to 120 blocks away on the front edge of a lopsided boulder (leaning behind or beside it), facing the arch.
 - It only generates where nothing blocks the line between the arch's opening and the pumpkin, never across forests and never near a village.
 - **From the peak:** some [[Flagpole]]s (roughly 1 in 10, where the summit has a clear view down) have a small stone frame a few blocks from the pole and a pumpkin 100 to 120 blocks away, at least 15 blocks below.
-- **Render distance:** at the default 12 chunks you see about 190 blocks, so every pumpkin is in view. Below 10 chunks (160 blocks) the farthest pumpkins aren't there to see, and can't be solved until you turn it up.
+- **Render distance:** at the default 12 chunks you see about 190 blocks, so every pumpkin is in view. Below 8 chunks (128 blocks) the farthest pumpkins aren't there to see, and can't be solved until you turn it up.
 
 ## Solving
 

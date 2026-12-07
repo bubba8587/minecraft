@@ -123,7 +123,7 @@ public class StructureSitesGameTest {
 		helper.succeed();
 	}
 
-	/** Milestone: a look-through placed by /place structure: an arch with an open middle, a carved pumpkin 100 to 160 blocks off facing it, a clear line between. */
+	/** Milestone: a look-through placed by /place structure: an arch with an open middle, a carved pumpkin 100 to 120 blocks off facing it, a clear line between. */
 	public void lookThroughPlaced(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos at = farSpot(helper, 0);
