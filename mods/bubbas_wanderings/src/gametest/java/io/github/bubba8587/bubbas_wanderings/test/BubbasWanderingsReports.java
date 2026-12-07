@@ -68,8 +68,14 @@ public class BubbasWanderingsReports {
 				{WanderingsTuning.SURFACE_FLOWER_RING_WEIGHT, 0},
 				{WanderingsTuning.SURFACE_STANDING_STONES_WEIGHT, 0},
 				{WanderingsTuning.SURFACE_TRILITHON_WEIGHT, 0},
-				{WanderingsTuning.SURFACE_TWIN_BOULDERS_WEIGHT, 0}};
-		String[] names = {"Lone block", "Dig pattern", "Cold campfire", "Mushroom ring", "Flower ring", "Standing stones", "Trilithon", "Twin boulders"};
+				{WanderingsTuning.SURFACE_TWIN_BOULDERS_WEIGHT, 0},
+				{WanderingsTuning.SURFACE_LILY_DIVE_WEIGHT, 0},
+				{WanderingsTuning.SURFACE_STEPPING_STONES_WEIGHT, WanderingsTuning.CAVE_STEPPING_STONES_WEIGHT},
+				{WanderingsTuning.SURFACE_FLOWER_POTS_WEIGHT, 0},
+				{WanderingsTuning.SURFACE_PATTERN_WEIGHT, WanderingsTuning.CAVE_PATTERN_WEIGHT},
+				{0, WanderingsTuning.CAVE_RUNE_PATTERN_WEIGHT}};
+		String[] names = {"Lone block", "Dig pattern", "Cold campfire", "Mushroom ring", "Flower ring", "Standing stones", "Trilithon", "Twin boulders",
+				"Lily pad dive", "Stepping stones", "Flower pots on a bench", "Complete the pattern", "Rune pattern"};
 		int surfaceTotal = 0;
 		int caveTotal = 0;
 		for (int[] k : w) {

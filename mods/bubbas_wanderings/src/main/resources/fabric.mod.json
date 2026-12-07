@@ -32,11 +32,11 @@
 		"fabricloader": ">=${loader_version}",
 		"minecraft": "~${minecraft_version}",
 		"java": ">=${java_version}",
-		"fabric-api": "*"
+		"fabric-api": "*",
+		"bubbas_totems_artifacts": "*"
 	},
 	"suggests": {
 		"bubbas_reworked_mobs": "*",
-		"bubbas_infused_gems": "*",
-		"bubbas_totems_artifacts": "*"
+		"bubbas_infused_gems": "*"
 	}
 }

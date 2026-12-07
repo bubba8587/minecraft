@@ -7,14 +7,18 @@ import java.util.Optional;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.bubba8587.bubbas_wanderings.BubbasWanderings;
+import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * A puzzle site: its kind, the block whose state solves it, an optional second block it reads (the bottom of a column,
@@ -51,6 +55,8 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 			case STANDING_STONES, TRILITHON -> changed.getX() == pos.getX() && changed.getZ() == pos.getZ()
 					&& changed.getY() >= ref.getY() && changed.getY() <= pos.getY();
 			case MUSHROOM_RING, FLOWER_RING -> false;
+			case LILY_DIVE -> false;
+			case FLOWER_POTS -> changed.getY() == pos.getY() && between(changed.getX(), pos.getX(), ref.getX()) && between(changed.getZ(), pos.getZ(), ref.getZ());
 			default -> changed.equals(pos);
 		};
 	}
@@ -65,7 +71,38 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 			case TRILITHON -> BlockPos.betweenClosedStream(ref, pos).anyMatch(p -> level.getBlockState(p).is(LINTEL_STONES));
 			case TWIN_BOULDERS -> !state.canBeReplaced() && state.is(level.getBlockState(ref).getBlock());
 			case MUSHROOM_RING, FLOWER_RING -> false;
+			case STEPPING_STONES, PATTERN -> !state.canBeReplaced() && state.is(level.getBlockState(ref).getBlock());
+			case FLOWER_POTS -> potsMatch(level);
+			case LILY_DIVE -> false;
+			case RUNE_PATTERN -> RuneLink.solved(level, pos, ref);
 		};
+	}
+
+	/** Whether every pot of the bench holds the same plant. */
+	private boolean potsMatch(Level level) {
+		Block plant = null;
+		for (BlockPos p : BlockPos.betweenClosed(pos, ref)) {
+			if (!(level.getBlockState(p).getBlock() instanceof FlowerPotBlock pot) || pot.getPotted() == Blocks.AIR || plant != null && pot.getPotted() != plant) {
+				return false;
+			}
+			plant = pot.getPotted();
+		}
+		return plant != null;
+	}
+
+	private static boolean between(int v, int a, int b) {
+		return v >= Math.min(a, b) && v <= Math.max(a, b);
+	}
+
+	/** Whether a player who just fell into water with their feet in this block, from this high, solves a lily pad dive. */
+	public boolean solvedByDivingAt(BlockPos feet, double fall) {
+		return kind == Kind.LILY_DIVE && fall >= WanderingsTuning.LILY_MIN_FALL && Math.abs(feet.getX() - pos.getX()) <= 1
+				&& Math.abs(feet.getZ() - pos.getZ()) <= 1 && Math.abs(feet.getY() - pos.getY()) <= 1;
+	}
+
+	/** Where the Wanderite pops out, read from the world where the site needs it (a rune pattern pays in front of its blank). */
+	public BlockPos payAt(Level level) {
+		return kind == Kind.RUNE_PATTERN ? RuneLink.front(level, pos, ref) : payAt();
 	}
 
 	/** Whether a player standing (or jumping) with their feet in this block solves a ring site. */
@@ -78,6 +115,8 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 	public BlockPos payAt() {
 		return switch (kind) {
 			case CAMPFIRE, STANDING_STONES, TRILITHON, TWIN_BOULDERS -> pos.above();
+			case STEPPING_STONES, PATTERN -> pos.above();
+			case FLOWER_POTS -> BlockPos.containing(Vec3.atCenterOf(pos).add(Vec3.atCenterOf(ref)).scale(0.5)).above();
 			default -> pos;
 		};
 	}
@@ -98,7 +137,17 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 		/** Two pillars whose lintel fell: solved when a stone bridges their tops. */
 		TRILITHON,
 		/** Two identical boulders, one missing a block: solved when that block matches its twin's. */
-		TWIN_BOULDERS;
+		TWIN_BOULDERS,
+		/** A ring of lily pads round open water: solved when a player falls into the middle from high enough. */
+		LILY_DIVE,
+		/** A line of stones across water, one missing: solved when the gap holds the same stone. */
+		STEPPING_STONES,
+		/** A bench of flower pots, one odd: solved when every pot holds the same plant (its two end pots are pos and ref). */
+		FLOWER_POTS,
+		/** A checker or stripes of two natural blocks, one cell wrong or missing: solved when it holds the block its ref cell has. */
+		PATTERN,
+		/** A row or grid of chisel runes, one face blank: solved when it carries the rune its ref cell has (with Totems & Artifacts). */
+		RUNE_PATTERN;
 
 		public static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
 

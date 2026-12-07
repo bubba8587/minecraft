@@ -81,4 +81,34 @@ public class BubbasWanderingsCoreGameTest {
 	public void vanillaTraderShowsThreeWanderiteTrades(GameTestHelper helper) {
 		new TradesGameTest().vanillaTraderShowsThreeWanderiteTrades(helper);
 	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void lilyDivePaysOnce(GameTestHelper helper) {
+		new SitesGameTest().lilyDivePaysOnce(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void steppingStonesPayOnce(GameTestHelper helper) {
+		new SitesGameTest().steppingStonesPayOnce(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void flowerPotsPayOnce(GameTestHelper helper) {
+		new SitesGameTest().flowerPotsPayOnce(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void patternPaysOnce(GameTestHelper helper) {
+		new SitesGameTest().patternPaysOnce(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void campfireInCaveRoom(GameTestHelper helper) {
+		new SitesGameTest().campfireInCaveRoom(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 80)
+	public void runePatternPaysOnce(GameTestHelper helper) {
+		new SitesGameTest().runePatternPaysOnce(helper);
+	}
 }

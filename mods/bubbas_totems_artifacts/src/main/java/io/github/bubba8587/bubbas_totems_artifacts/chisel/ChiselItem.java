@@ -37,6 +37,9 @@ public class ChiselItem extends Item {
 			if (player != null && level instanceof net.minecraft.server.level.ServerLevel server) {
 				io.github.bubba8587.bubbas_totems_artifacts.relic.RunePanel.carved(server, player, pos, face);
 			}
+			if (level instanceof net.minecraft.server.level.ServerLevel server) {
+				io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.CARVED.invoker().carved(server, player, pos, face);
+			}
 			var sound = state.getSoundType();
 			level.playSound(null, pos, sound.getHitSound(), SoundSource.BLOCKS, sound.getVolume() * 0.6F, sound.getPitch() * 1.2F);
 		}
