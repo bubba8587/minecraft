@@ -33,6 +33,7 @@ RULES = {
 	"neg-coord": "a command coordinate written \"%d.5\": below 0 it lands a block off (-3 gives -3.5, not -2.5); format a double with %.2f",
 	"render-distance": "renderDistance().set( with no broadcastOptions() after it in the same block: the server keeps sending chunks for the old distance",
 	"late-attachment": "an AttachmentType its mod's registry/ModAttachments.java doesn't name: registered too late, saved worlds drop it on load",
+	"light-wait": "a game test reads light with no SettledLight.now in its file: the light thread can lag hundreds of ticks, so wait for it, not for a tick (specs/quality.md)",
 }
 
 STATE_ENUM = re.compile(r"\benum \w*(State|Phase|Task|Job|Stage|Plan|Step)\b")
@@ -43,6 +44,7 @@ RANDOM_SPOT = re.compile(r"nextDouble\(\) \* (Math\.PI \* 2|Mth\.TWO_PI|2(\.0)? 
 REPATH = re.compile(r"getNavigation\(\)\.isDone\(\) \|\|")
 NEG_COORD = re.compile(r"%d\.\d")
 RENDER_DISTANCE = re.compile(r"renderDistance\(\)\.set\(")
+LIGHT_READ = re.compile(r"\.(canSeeSky|getBrightness|getRawBrightness|getMaxLocalRawBrightness)\(|\binCave\(")
 
 
 def broadcast_follows(lines, i):
@@ -72,9 +74,12 @@ def scan(path):
 	if "/src/gametest/" in rel:
 		lines = open(path, encoding="utf-8").read().split("\n")
 		hits = []
+		waits_for_light = "SettledLight.now(" in "\n".join(lines) or "ClientGameTest" in rel
 		for i, line in enumerate(lines):
 			if line.strip().startswith("//"):
 				continue
+			if LIGHT_READ.search(line) and not waits_for_light:
+				hits.append((rel, i + 1, "light-wait"))
 			if NEG_COORD.search(line):
 				hits.append((rel, i + 1, "neg-coord"))
 			if RENDER_DISTANCE.search(line) and not broadcast_follows(lines, i):

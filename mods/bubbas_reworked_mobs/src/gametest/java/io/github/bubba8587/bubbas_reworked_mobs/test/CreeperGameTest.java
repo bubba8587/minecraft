@@ -1173,11 +1173,14 @@ public class CreeperGameTest {
 			if (off[0] < 0) {
 				if (++walked[0] == 16 + 60) {
 					helper.assertTrue(mind.lastNoticedApproach() >= 0, "it should have run from the player");
-					helper.assertTrue(distance > CreeperTuning.COMFORT_DISTANCE + 2.0, "it should have run past the open-ground distance, at " + distance);
+					helper.assertTrue(distance > CreeperTuning.COMFORT_DISTANCE + 2.0, "it should have run past the open-ground distance, at " + distance
+							+ ": " + io.github.bubba8587.shared.test.MobTrace.minds(creeper));
 					off[0] = 0;
 				}
 				return;
 			}
+			helper.assertTrue(!io.github.bubba8587.shared.test.MobTrace.minds(creeper).contains("nowhere to run"),
+					"on flat open ground it always has somewhere to run: " + io.github.bubba8587.shared.test.MobTrace.minds(creeper));
 			farthest[0] = Math.max(farthest[0], distance);
 			helper.assertTrue(distance >= farthest[0] - 1.5, "it walked back during the pause: " + distance + " after " + farthest[0] + " (tick " + off[0] + ")");
 			if (++off[0] == 100) {
