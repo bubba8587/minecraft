@@ -40,6 +40,9 @@ public final class Runes {
 	}
 
 
+	/** A face with no rune. */
+	public static final int BLANK = -1;
+
 	private Runes() {
 	}
 
@@ -63,12 +66,15 @@ public final class Runes {
 		return slot - 1;
 	}
 
-	/** What a click carves on a face that has {@code rune}: the picked rune, or blank if it is already there; cycling without one. */
+	/** What a click carves on a face that has {@code rune}: the picked rune, or blank if it is already there; blank with None; cycling without a pick. */
 	public static int click(int rune, int picked, boolean back) {
-		if (picked >= 0) {
-			return rune == picked ? -1 : picked;
+		if (picked == ChiselPick.CYCLE) {
+			return next(rune, back);
 		}
-		return next(rune, back);
+		if (picked == BLANK) {
+			return BLANK;
+		}
+		return rune == picked ? BLANK : picked;
 	}
 
 	/** Whether a block takes runes: full cubes only (not slabs, stairs, fences, plants or air). */

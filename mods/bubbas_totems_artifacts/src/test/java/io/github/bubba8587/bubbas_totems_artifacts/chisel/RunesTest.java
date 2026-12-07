@@ -25,8 +25,17 @@ class RunesTest {
 		assertEquals(7, Runes.click(-1, 7, false), "blank to the picked rune");
 		assertEquals(7, Runes.click(3, 7, true), "any other rune to the picked one, sneaking or not");
 		assertEquals(-1, Runes.click(7, 7, false), "the picked rune again blanks it");
-		assertEquals(Runes.next(3, false), Runes.click(3, -1, false), "no pick: cycles");
-		assertEquals(Runes.next(3, true), Runes.click(3, -1, true));
+		assertEquals(Runes.next(3, false), Runes.click(3, ChiselPick.CYCLE, false), "no pick: cycles");
+		assertEquals(Runes.next(3, true), Runes.click(3, ChiselPick.CYCLE, true));
+		assertEquals(Runes.next(Runes.BLANK, false), Runes.click(Runes.BLANK, ChiselPick.CYCLE, false), "no pick on a blank face: the first rune");
+	}
+
+	@Test
+	void noneClearsAnyRuneAndLeavesBlankBlank() {
+		for (int rune = Runes.BLANK; rune < ChiselTuning.RUNES; rune++) {
+			assertEquals(Runes.BLANK, Runes.click(rune, ChiselPick.NONE, false), "None on rune " + rune);
+			assertEquals(Runes.BLANK, Runes.click(rune, ChiselPick.NONE, true), "None sneaking on rune " + rune);
+		}
 	}
 
 	@Test

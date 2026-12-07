@@ -18,12 +18,13 @@ import net.minecraft.world.item.ItemStack;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 
-/** The Chisel's rune picker: the 26 runes and Cycle; a pick is sent to the server and the screen closes (specs/totems-artifacts/chisel.md). */
+/** The Chisel's rune picker: the 26 runes, Cycle and None; a pick is sent to the server and the screen closes (specs/totems-artifacts/chisel.md). */
 public class RunePickerScreen extends Screen {
 	private static final FontDescription ALT = new FontDescription.Resource(Identifier.withDefaultNamespace("alt"));
 	private static final int COLUMNS = 13;
 	private static final int CELL = 20;
 	private static final int GAP = 2;
+	private static final int OPTION_WIDTH = 60;
 	private static final int HIGHLIGHT = 0xFFFFFFFF;
 
 	private final InteractionHand hand;
@@ -58,8 +59,22 @@ public class RunePickerScreen extends Screen {
 			this.addRenderableWidget(Button.builder(glyph, b -> pick(r))
 					.bounds(left + (rune % COLUMNS) * (CELL + GAP), top + (rune / COLUMNS) * (CELL + GAP), CELL, CELL).build());
 		}
-		this.addRenderableWidget(Button.builder(Component.translatable("screen.bubbas_totems_artifacts.rune_picker.cycle"), b -> pick(-1))
-				.bounds(this.width / 2 - 40, top + 2 * (CELL + GAP) + 6, 80, CELL).build());
+		this.addRenderableWidget(Button.builder(Component.translatable("screen.bubbas_totems_artifacts.rune_picker.cycle"), b -> pick(ChiselPick.CYCLE))
+				.bounds(cycleX(), optionsY(top), OPTION_WIDTH, CELL).build());
+		this.addRenderableWidget(Button.builder(Component.translatable("screen.bubbas_totems_artifacts.rune_picker.none"), b -> pick(ChiselPick.NONE))
+				.bounds(noneX(), optionsY(top), OPTION_WIDTH, CELL).build());
+	}
+
+	private int cycleX() {
+		return this.width / 2 - OPTION_WIDTH - GAP * 2;
+	}
+
+	private int noneX() {
+		return this.width / 2 + GAP * 2;
+	}
+
+	private static int optionsY(int top) {
+		return top + 2 * (CELL + GAP) + 6;
 	}
 
 	private void pick(int rune) {
@@ -74,11 +89,12 @@ public class RunePickerScreen extends Screen {
 		int left = (this.width - gridWidth) / 2;
 		int top = this.height / 2 - CELL - GAP;
 		graphics.centeredText(this.font, this.title, this.width / 2, top - 16, -1);
-		// The current pick: a white frame around its button (Cycle when none).
+		// The current pick: a white frame around its button.
 		if (this.picked >= 0) {
 			graphics.outline(left + (this.picked % COLUMNS) * (CELL + GAP) - 1, top + (this.picked / COLUMNS) * (CELL + GAP) - 1, CELL + 2, CELL + 2, HIGHLIGHT);
 		} else {
-			graphics.outline(this.width / 2 - 41, top + 2 * (CELL + GAP) + 5, 82, CELL + 2, HIGHLIGHT);
+			int x = this.picked == ChiselPick.NONE ? noneX() : cycleX();
+			graphics.outline(x - 1, optionsY(top) - 1, OPTION_WIDTH + 2, CELL + 2, HIGHLIGHT);
 		}
 	}
 

@@ -5,6 +5,8 @@ import java.util.List;
 
 import com.mojang.serialization.Codec;
 import io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts;
+import io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselPick;
+import io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselTuning;
 import io.github.bubba8587.bubbas_totems_artifacts.seeking.TotemOfSeekingItem;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -35,10 +37,10 @@ public final class ModComponents {
 			BubbasTotemsArtifacts.id("seeking_beacon_until"),
 			DataComponentType.<Long>builder().persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build());
 
-	/** Chisel: the rune it carves in one click (0-25); absent, it cycles through them. */
+	/** Chisel: the rune it carves in one click (0-25), or -1 (None: it clears); absent, it cycles through them. */
 	public static final DataComponentType<Integer> CHISEL_RUNE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
 			BubbasTotemsArtifacts.id("chisel_rune"),
-			DataComponentType.<Integer>builder().persistent(Codec.intRange(0, 25)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+			DataComponentType.<Integer>builder().persistent(Codec.intRange(ChiselPick.NONE, ChiselTuning.RUNES - 1)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
 	private ModComponents() {
 	}
