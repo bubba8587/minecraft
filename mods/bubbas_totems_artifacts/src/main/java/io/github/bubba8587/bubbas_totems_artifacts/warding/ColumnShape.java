@@ -235,13 +235,13 @@ public final class ColumnShape implements WardShape {
 						double gap = low[here] - from.y;
 						if (gap < 1.0 && gap < bestGap) {
 							bestGap = gap;
-							best = AXES[5];
+							best = AXES[4];
 						}
 					} else if (from.y >= high[here]) {
 						double gap = from.y - high[here];
 						if (gap < 1.0 && gap < bestGap) {
 							bestGap = gap;
-							best = AXES[4];
+							best = AXES[5];
 						}
 					}
 				}

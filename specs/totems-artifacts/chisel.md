@@ -16,7 +16,7 @@ Owner's design (2026-12-06): one stick and one iron make a Chisel that overlays 
 
 - 26 runes: letters a to z of vanilla's `alt` font, the enchanting table's Standard Galactic letters (`textures/font/ascii_sga.png`). No rune art of our own; a resource pack that redraws the enchanting letters redraws the runes.
 - Stored per chunk (`ModAttachments.RUNES`, a list of (pos, face, rune)), saved with the chunk and synced to every player who has it (Fabric data attachments, `AttachmentSyncPredicate.all()`).
-- **Gone with its block:** when a block becomes a different block (mined, exploded, replaced, pushed) or stops being a full cube (e.g. a piston extending) its runes are cleared (`LevelChunkRunesMixin`, at the end of `LevelChunk.setBlockState`, server only), and any affected rune panel goes out. A full-cube state change of the same block (a furnace lighting) keeps them.
+- **Gone with its block:** when a block becomes a different block (mined, exploded, replaced, pushed) its runes are cleared (`LevelChunkRunesMixin`, at the end of `LevelChunk.setBlockState`, server only), and any rune panel watching it goes out if no longer solved. A state change of the same block (a door opening, a piston extending, a furnace lighting) keeps them: while the block isn't a full cube its runes aren't drawn, and they show again when it is.
 
 ## How a rune is drawn (`client/chisel/RuneRenderer`)
 
