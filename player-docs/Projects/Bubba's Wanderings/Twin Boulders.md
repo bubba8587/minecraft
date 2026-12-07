@@ -10,7 +10,7 @@
 > | **Built from** | Mossy cobblestone, cobblestone and stone |
 > | **Solved by** | Filling the gap with its twin's block |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 200 chunks |
+> | **Rarity** | 1 in 300 chunks |
 
 **Twin boulders** are two identical small boulders a block apart, one of them missing a block that its twin has.
 

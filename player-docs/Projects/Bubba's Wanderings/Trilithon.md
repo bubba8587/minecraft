@@ -10,7 +10,7 @@
 > | **Built from** | Stone, cobblestone and mossy cobblestone, and their slabs |
 > | **Solved by** | Bridging the pillars' tops |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 400 chunks |
+> | **Rarity** | 1 in 600 chunks |
 
 A **trilithon** is two stone pillars standing a block apart whose lintel has fallen beside them.
 

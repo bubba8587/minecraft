@@ -1,4 +1,4 @@
-<!-- dte:B15,B16 -->
+<!-- dte:B15,B16,B22 -->
 # Bubba's Wanderings (spec)
 
 **Status: started.** Mod id `bubbas_wanderings`; "Bubba's Wanderings" is a working name. Player pages: `player-docs/Projects/Bubba's Wanderings/` (an overview, Puzzle Sites, a page per site kind, Wanderite, Block of Wanderite, Wandering Visitors, Wanderite Trades). Small puzzles all over the world, above ground and in caves, in the spirit of Breath of the Wild's Koroks: notice something odd, put it right, and a **Wanderite** pops out. Wanderite buys a top trade tier ([Wanderite trades](#wanderite-trades)) at the Wandering Trader and the three Wandering Visitors, who live in this mod ([Wandering Visitors](#wandering-visitors)).
@@ -20,18 +20,25 @@ A **site** is one puzzle placed by worldgen. It is recorded on its chunk (a save
 
 - **The check:** every block change on the server (`ServerLevel.sendBlockUpdated`, which every `setBlock` that clients should see goes through) looks up the sites on that block's chunk. An unsolved site that watches that block (its own block, or any block of its column for standing stones and trilithons) and is now solved is marked solved and pays. Nothing scans or ticks. Hands, fire arrows, explosions and pistons all count, because only the result matters. Spectators never solve a ring.
 - **The ring check:** fairy rings are solved by a player, not a block. Vanilla's once-a-second player location check (the advancement `location` trigger in `ServerPlayer.doTick`) also looks up the sites on the chunk under the player; a player (not a spectator) with their feet in a ring's middle block, or one above it mid-jump, solves it. One attachment lookup per player per second.
+- **The dive check:** a mixin on `Entity.updateFluidInteraction`, at vanilla's `resetFallDistance` call when an entity enters water (the same moment it plays the splash), hands a server player and its fall distance to `Sites.playerSplashed`; one attachment lookup per water entry. Lily dives pay at the middle's water.
+- **The carving check:** Totems & Artifacts' `RuneCarvings.CARVED` event (fired by the Chisel on the server) calls `Sites.runeCarved`, which checks rune patterns on that block's chunk. The site's `ref` is the cell it must match; its face is the side that cell carries a rune. It pays in front of the blank (`site/RuneLink`).
 - **Paying:** one Wanderite pops up out of the site's block (above it, for a campfire and for anything put back: a pillar, a lintel, a boulder block), with a short rising tune of four note block chimes three ticks apart (the last doubled by a bell), and a burst of happy-villager (24), end rod (8, drifting) and wax (8) sparkles; the tune is note block volume, heard about 16 blocks out. A solved site never pays again.
 
 | Kind | What's there | Solved when | Retry |
 |---|---|---|---|
-| **Lone block** | One mossy cobblestone where it doesn't belong: on a hilltop, a ledge or a tree top, or in a cave on a ledge or a stalagmite tip | its block is broken (anything replaceable there: air, water, a plant) | breaking a neighbour does nothing; it's still there to break |
+| **Lone block** | One natural block that plainly doesn't belong, on a hilltop, a ledge or a tree top, or in a cave on a ledge or a stalagmite tip. Above ground mostly mossy cobblestone, sometimes sandstone (on grass, dirt, stone, leaves or in snowy places); on warm sand packed ice or mossy cobblestone. In caves mossy cobblestone, sandstone or packed ice | its block is broken (anything replaceable there: air, water, a plant) | breaking a neighbour does nothing; it's still there to break |
 | **Dig pattern** | An X of 9 ground blocks (arms of 2) on flat grass, dirt or sand: coarse dirt, podzol, packed mud or gravel (gravel or coarse dirt on sand). In caves: gravel, coarse dirt or packed mud on a flat floor of stone or dirt | the centre block is dug out | dig a wrong arm and nothing happens; fill it with anything and keep going |
-| **Cold campfire** | An unlit campfire on a lonely hilltop, or in a cave mouth with open sky a few steps away | a campfire there is lit (flint and steel, fire charge, fire arrow, or placing a new lit one) | break it and any campfire put back there counts |
+| **Cold campfire** | An unlit campfire on a lonely hilltop; in caves in a cave mouth with open sky a few steps away, or on the floor of a roomy cave (air 4 up over it, and 1 and 2 above the floor out to 4 blocks in all 8 compass directions) | a campfire there is lit (flint and steel, fire charge, fire arrow, or placing a new lit one) | break it and any campfire put back there counts |
 | **Mushroom ring** | A ring of 12 small mushrooms of one kind (brown or red) around a 3 by 3 middle, on flat ground. Above ground only in forests, taigas, swamps and mushroom fields (biome tag `has_mushroom_ring`: forest, birch, old growth birch, dark and dappled forests, `#is_taiga`, swamp, mushroom fields), each mushroom on podzol (left as it is on mycelium or another block that lets mushrooms grow in light) so it survives daylight, a dark ring in the grass. In caves on a flat floor | a player stands on the centre block of the middle | standing anywhere else does nothing; breaking or replanting mushrooms changes nothing |
 | **Flower ring** | The same ring of one flower (dandelion, poppy, oxeye daisy, cornflower, azure bluet or allium) on flat grass in plains, sunflower plains, meadows and flower forests (`has_flower_ring`) | a player stands in the middle | the same |
 | **Standing stones** | Eight pillars of stone, mossy cobblestone and cobblestone, all 2 or 3 tall, in a ring 3 out (cardinal points and the diagonals 2 out), each on its own ground within a block of the middle's. One cardinal pillar has fallen inwards: its blocks lie in a row from its gap | the gap's column is stone, cobblestone or mossy cobblestone (tag `standing_stones`) from the ground up to the ring's height | any wrong block in the column can come out again; the check reads the whole column after every change |
 | **Trilithon** | Two pillars 3 tall a block apart on flat ground; their lintel lies on the ground 2 blocks to one side as three blocks or three slabs | a standing stone or a stone, cobblestone or mossy cobblestone slab (tag `lintel_stones`) bridges their tops: in the top row between them, or the block above it | a wrong block there comes out again |
 | **Twin boulders** | Two identical boulders a block apart on flat ground, each a 2 by 2 of mossy cobblestone, cobblestone and stone with one block on top; one is missing a block its twin has | the gap holds the same block as its twin's | a wrong block comes out again; mining the twin's block doesn't count, nor does leaving both empty |
+| **Lily pad dive** | A ring of 12 lily pads (radius 2) on still water round a 3 by 3 of open water at least 2 deep, with a bank, cliff or tree top at least 4 blocks over the water within 7 blocks of the middle. Not in oceans or on beaches | a player (not a spectator) falls into the open middle having fallen at least 3 blocks (vanilla's fall distance, read as they enter the water, just before vanilla clears it) | climb out and jump again; a short drop, or landing outside the ring, does nothing |
+| **Stepping stones** | A line of stones across still water 7 to 14 wide and up to 5 deep, a stone every other block from bank to bank (at least 3), each a column from the bed to the surface; one middle stone is sunk one block under the surface. The stone matches the shore: the bank's own stone in a cave or on rock, sandstone by sand, else stone, cobblestone or mossy cobblestone | the gap holds the same block as the line's stones | a wrong block comes out again |
+| **Flower pots on a bench** | A bench 3 or 4 long on flat ground: upside-down stairs at the ends (legs out) and top slabs between, its wood by biome (spruce in taigas and snowy places, jungle, acacia in savannas, dark oak, birch, cherry, else oak). A pot on every seat, all one plant (a flower, a mushroom or an oak, spruce or birch sapling) but one: that one is empty or holds another plant. Not in oceans or beaches, nor in a chunk a village reaches | every pot holds the same plant (any plant, as long as they all match) | take plants out and put them back as often as you like |
+| **Complete the pattern** | A 4 by 4 checker or stripes of two natural blocks laid into flat ground, one cell a hole or the other block. On grass or dirt: coarse dirt and gravel, packed mud and gravel, or coarse dirt and sand; on sand: gravel and coarse dirt, or red sand and gravel; on a cave floor: granite and calcite, tuff and calcite, or granite and tuff | the odd cell holds the block the pattern wants there (read from a cell two along in a checker, or beside it in its stripe) | a wrong block comes out again |
+| **Rune pattern** | In caves only: a row of 4 to 6, or a grid of 2 or 3 rows of 3, of Totems & Artifacts chisel runes on a natural stone wall (stone, andesite, granite, diorite or calcite: carvings barely show on deepslate or tuff) beside a cave floor, each with open air in front. 2 or 3 different runes repeat along the row (grids: every row the same, or shifted one per row); one face is blank | the blank carries the rune of a cell the pattern repeats onto (the same Chisel carving, cycled or picked) | carve on: any wrong rune can be recarved. When it pays, every rune of the pattern lights up (glyphs fly to the Wanderite) for 2 seconds, then vanishes with a puff of end rod sparkles |
 
 ### Where sites go
 
@@ -42,7 +49,11 @@ Two worldgen features, in every Overworld biome: `surface_site` (step `top_layer
 - **Cave floor:** two air blocks over a full block or a stalagmite (any `SpeleothemBlock`) tip, from 3 under the surface to the bottom of the world.
 - **Cave mouth:** a covered floor with air in a straight line to a column open to the sky at the floor's height, within 5 blocks.
 - **Flat ground** (rings, trilithons, boulders): every block of the site stands on natural ground (grass, dirt, sand or stone) at the middle's height, with nothing but air or plants above. Standing stones and fallen blocks may sit a block higher or lower. Grass and flowers where a block goes come off.
-- **Surface only:** flower rings, standing stones, trilithons and twin boulders. **Above and below:** lone blocks, dig patterns, campfires and mushroom rings.
+- **Cave room** (campfires): nothing but air 4 blocks up over the floor, and air 1 and 2 blocks above the floor out to 4 blocks in all 8 compass directions.
+- **Open water** (lily dives): the middle is the surface block of a still-water column, every block of the 5 by 5 a water source with air or a lily pad over it, not in an ocean or beach biome.
+- **Water crossing** (stepping stones, surface and cave lakes): a still water surface with air two up; the line tries both axes; its stones stay inside the chunk, its banks may be just outside.
+- **Rune wall:** a light natural stone face beside a cave floor, with air in front of every cell.
+- **Surface only:** flower rings, standing stones, trilithons, twin boulders, lily dives and flower pot benches. **Above and below:** lone blocks, dig patterns, campfires, mushroom rings, stepping stones and patterns. **Caves only:** rune patterns.
 
 ## Wanderite
 
@@ -58,7 +69,7 @@ From `advancements.json` (`tools/advancements.py`), in the vanilla Adventure tab
 
 ## Numbers
 
-Every number lives in `WanderingsTuning`. Each chunk tries for a surface site 1 in 25 times and for a cave site 1 in 25 times: about one site every 80 blocks above ground and the same below. New kinds share those chances rather than adding to them: the kind weights below split each layer's 1 in 25. That is as common as an amethyst geode, and dozens of times as common as any vanilla structure.
+Every number lives in `WanderingsTuning` (the new kinds' shapes too: `LILY_*`, `STEPPING_*`, `BENCH_*`, `PATTERN_*`, `CAVE_ROOM_*`, `RUNE_*`; surface weights total 24, cave 20). Each chunk tries for a surface site 1 in 25 times and for a cave site 1 in 25 times: about one site every 80 blocks above ground and the same below. New kinds share those chances rather than adding to them: the kind weights below split each layer's 1 in 25. That is as common as an amethyst geode, and dozens of times as common as any vanilla structure.
 
 <!-- report:bubbas_wanderings-density -->
 How often a chunk tries for a site, next to vanilla structures and rare features (1 in N chunks).
@@ -88,32 +99,37 @@ outside its biomes, stones on broken ground) falls back to another kind rolled b
 
 | Kind | Surface weight | Surface: 1 in N chunks | Cave weight | Cave: 1 in N chunks |
 |---|---|---|---|---|
-| Lone block | 3 | 133 | 4 | 81 |
-| Dig pattern | 2 | 200 | 4 | 81 |
-| Cold campfire | 2 | 200 | 2 | 163 |
-| Mushroom ring | 2 | 200 | 3 | 108 |
-| Flower ring | 2 | 200 | 0 | - |
-| Standing stones | 2 | 200 | 0 | - |
-| Trilithon | 1 | 400 | 0 | - |
-| Twin boulders | 2 | 200 | 0 | - |
+| Lone block | 3 | 200 | 4 | 125 |
+| Dig pattern | 2 | 300 | 4 | 125 |
+| Cold campfire | 2 | 300 | 2 | 250 |
+| Mushroom ring | 2 | 300 | 3 | 167 |
+| Flower ring | 2 | 300 | 0 | - |
+| Standing stones | 2 | 300 | 0 | - |
+| Trilithon | 1 | 600 | 0 | - |
+| Twin boulders | 2 | 300 | 0 | - |
+| Lily pad dive | 2 | 300 | 0 | - |
+| Stepping stones | 2 | 300 | 2 | 250 |
+| Flower pots on a bench | 2 | 300 | 0 | - |
+| Complete the pattern | 2 | 300 | 3 | 167 |
+| Rune pattern | 0 | - | 2 | 250 |
 <!-- /report:bubbas_wanderings-density -->
 
 ## Compatibility
 
-Wanderings needs none of Bubba's other mods; each link below is optional and listed in `suggests` in `fabric.mod.json`.
+Bubba's mods are built and tested as one set (B22 oneModSet). Totems & Artifacts is a dependency (`fabric.mod.json` `depends`; the build compiles against it and puts its jar on the dev runtime). Reworked Mobs and Infused Gems are coded as optional for now (`suggests`, load conditions, a hook registered only when the mod is loaded).
 
-| Installed with | Adds | Status |
+| Mod | Adds | Status |
 |---|---|---|
-| Reworked Mobs | Its trader posts draw arrivals from the Visitors' pool, through Reworked Mobs' public hook `api/TraderPostArrivals.CHOOSE_TYPE` (`compat/ReworkedMobsTraderPosts`, registered only when that mod is loaded); the Visitors count for its "Open for Business" advancement. An inert resting undead beside each flagpole. | built; flagpole planned |
+| Totems & Artifacts | Rune pattern sites, carved and checked through its Chisel and its `api/RuneCarvings.CARVED` event. A Relic Map Shred among the Explorer's emerald sales, rolled by Totems' loot table `gameplay/trader_relic_shred`. | built |
+| Reworked Mobs | Its trader posts draw arrivals from the Visitors' pool, through Reworked Mobs' public hook `api/TraderPostArrivals.CHOOSE_TYPE` (`compat/ReworkedMobsTraderPosts`); the Visitors count for its "Open for Business" advancement. An inert resting undead beside each flagpole. | built; flagpole being built |
 | Infused Gems | An effect gem among the Apothecary's Wanderite trades ([Wanderite trades](#wanderite-trades)). | built |
-| Totems & Artifacts | A Relic Map Shred among the Explorer's emerald sales, rolled by Totems' loot table `gameplay/trader_relic_shred` (an empty table without that mod). The rune pattern site, carved with its chisel runes. | built; rune pattern planned |
 
 ## Wandering Visitors
 
-Three roaming specialists that share the vanilla Wandering Trader's spawn pool and, with Reworked Mobs installed, visit its trader posts.
+Three roaming specialists that share the vanilla Wandering Trader's spawn pool and visit Reworked Mobs' trader posts.
 
 - **Shared spawn pool:** whenever a Wandering Trader spawns naturally (`mixin/WanderingTraderSpawnerMixin`, a `@WrapOperation` on the `EntityType.spawn` call in `WanderingTraderSpawner.spawn`), the pool rolls **40%** vanilla Wandering Trader, **20% Wandering Explorer**, **20% Wandering Apothecary**, **20% Wandering Drover** (`WanderingsTuning.POOL_*_WEIGHT`, out of 10). Vanilla then spawns its two llamas for whichever came. Trader post arrivals ask the same pool ([Compatibility](#compatibility)).
-- **Wandering Explorer** (forest-green and gold): buys 2 of empty maps, filled maps, banners (white, black, red, blue) and compasses; sells one vanilla explorer map (monument, mansion, trial chambers or buried treasure: the first kind, in random order, with a structure in reach) and 3 of spyglass, compass, clock, bundle, lead, name tag, recovery compass and, with Totems & Artifacts installed, a Relic Map Shred.
+- **Wandering Explorer** (forest-green and gold): buys 2 of empty maps, filled maps, banners (white, black, red, blue) and compasses; sells one vanilla explorer map (monument, mansion, trial chambers or buried treasure: the first kind, in random order, with a structure in reach) and 3 of spyglass, compass, clock, bundle, lead, name tag, recovery compass and a Relic Map Shred (Totems & Artifacts).
 - **Wandering Apothecary** (plum and brass): buys 2 kinds of reagent; sells 2 rare brewing ingredients (dragon's breath, glistering melon, magma cream, turtle scute, pufferfish, honeycomb, a brewing stand) and 2 ready-made splash or lingering potions.
 - **Wandering Drover** (ochre and cream): buys 2 kinds of farm goods; sells 3 of lead, saddle, name tag, shears, axolotl and tadpole buckets, armadillo scutes, sniffer egg and sweet berries.
 - **Prices (owner):** a Wanderer never pays more or charges less than a villager or the vanilla Wandering Trader does for the same thing, and rarer goods cost more.
@@ -168,15 +184,8 @@ Next to vanilla: the vanilla Wandering Trader's own sets are 2 buying, 2 uncommo
 
 Agreed by the owner, not built yet:
 
-- **Lily pad dive:** a ring of lily pads; jump into the middle from above.
-- **Flower pots on a bench:** a small stair-and-slab bench with flower pots; make the pots match.
-- **Complete the pattern** with natural blocks.
-- **Lone block variants:** other natural blocks in other settings.
-- **Cold campfires underground** too, not just at cave mouths.
 - **Wishing well:** a rustic ring with a deep, dry shaft and water only in the bottom block or two. Toss in an item (by default a gold nugget) and the Wanderite is spat out at the top.
 - **Look-through:** a natural-looking stone arch, built partly from slabs, with a carved pumpkin in the distance framed by it. It pays only while a player looks at the pumpkin through the arch with a Spyglass. The pumpkin stands well past normal sight, about 100 to 160 blocks away, so the site is a two-piece structure (arch and pumpkin) placed only where the line of sight between them is clear. The far end of that range is capped by the player's render distance. Variants: **from the peak** (scope down from a flagpole summit to a pumpkin in the valley) and **sea or cliff arch** (a natural sandstone or stone arch on a coast or cliff, pumpkin out on a tiny rock island or far below). Small arches and holes can be framed with stairs and upside-down stairs.
-- **Stepping stones:** a line across a pond, stream or cave lake with one missing.
-- **Rune pattern** (mostly underground): a short row or grid of chisel runes ([Totems & Artifacts](../totems-artifacts/chisel.md) chisel runes) on natural stone, forming a repeating pattern with one blank. Carve the right rune and the runes briefly light up, the Wanderite pays out, then the runes disappear. Generates only when Totems & Artifacts is installed (an optional dependency, as the flagpole's resting dead are).
 - **Flagpole:** a few stone wall blocks standing as a pole, with its intended top block (a lantern, say) lying on the ground nearby. With Reworked Mobs installed, an inert resting undead ([graveyards](../graveyards.md) "resting dead") lies nearby. It generates only at the highest block in its area, above a minimum height.
 
 Maybes (the owner's own, not yet agreed): a keyhole tunnel look-through (might be tough to place); glow lichen constellations on dark cave ceilings, only in very recognisable patterns such as a creeper face; undamming a stream (could work, but tricky); a flower trail (50/50). Any other idea the owner didn't take up is out.
@@ -191,11 +200,19 @@ Dropped by the owner: item frames, target blocks, polished stone in caves, count
 - **Chunk chance in Java, not a `rarity_filter`:** the number lives in `WanderingsTuning` with the rest (the spider-nest pattern).
 - **`AbstractVillagerMixin` on `getOffers`:** vanilla offers no hook between a wandering trader's offers being filled and shown, and Fabric's `TradeOfferHelper` only covers villager professions and the vanilla trader's own sets, not the Visitors (subclasses with their own `updateTrades`). The trades themselves are vanilla's data types, loaded and rolled by vanilla code.
 - **The spawn pool's `WanderingTraderSpawnerMixin`** (a `@WrapOperation`, so other mods can wrap the same call): vanilla's spawner spawns one hard-coded type.
+- **Lily dives ride vanilla's water entry** (mixin at `Entity.updateFluidInteraction`'s `resetFallDistance` call): the fall distance only exists until that call clears it, and there is no event for entering water.
+- **Rune patterns listen to Totems & Artifacts' `RuneCarvings.CARVED`** (a Fabric event in its `api` package): carvings are chunk data, not block changes, so `sendBlockUpdated` never sees them.
+- **The solved runes' vanish is a short list ticked per level** (like the solve tune), cleared at once if the server stops so no rune stays lit.
 - **Prior art:** `tools/prior-art.py "korok hidden puzzles exploration collectibles"` found nothing for 26.3.
 
 ## Builder's choices
 
-- The lone block is always mossy cobblestone for now.
+- Lone blocks: sandstone in green or snowy places and in caves, packed ice on warm sand and in caves; mossy cobblestone stays the most common.
+- Lily dive counts a landing anywhere in the 3 by 3 middle, from a fall of 3 or more (a 4-block bank gives about 4).
+- Stepping stones go every other block, so a missing one leaves a 3-block water gap; the gap's stone is sunk one block, visible under the water as a hint. In deepslate or stone they need that stone (Silk Touch or smelting the cobbled kind), like twin boulders' stone.
+- The bench is upside-down stairs (legs outward) with top slabs between, so pots sit flush; its wood follows the biome. Any matching plant counts, not only the majority one.
+- Patterns are 4 by 4 so a checker or stripes reads at a glance; the pairs avoid silk-touch-only blocks and low-contrast pairs (no diorite or andesite on stone, no sandstone on sand).
+- Rune patterns only on light natural stone: on deepslate the carvings were invisible in the survey shot. The match is read from a twin cell (no stored rune), so recarving that twin changes the answer, as with twin boulders.
 - Fairy rings are radius 2 (12 plants), one plant kind per ring; mushrooms above ground stand on podzol so daylight doesn't pop them, and since every mushroom in the ring sees more than 4 of its kind, vanilla's mushroom spreading leaves the ring alone.
 - Standing on the middle's centre block is enough: a ring with mushrooms broken still pays, so nothing done to the ring can lock it.
 - The standing stones' fallen pillar falls inwards (keeps the site inside its chunk); only a cardinal pillar falls, so its blocks lie in a straight row.
@@ -209,7 +226,7 @@ Dropped by the owner: item frames, target blocks, polished stone in caves, count
 
 ## Milestone test objectives
 
-Core (`BubbasWanderingsCoreGameTest`, bodies in `SitesGameTest`): each kind pays once when solved, can be retried after a wrong move, and never pays twice. Worldgen builds a lone block and a campfire on a hilltop, refuses a campfire on flat ground, lays a full X on flat dirt, and builds standing stones (gap open), a trilithon (lintel down) and twin boulders (twin block present, gap empty) on flat grass, and a flower ring of one flower in plains but not in a desert. Rings are solved through the real player tick. The Block of Wanderite crafts both ways and shares the emerald block's tags, hardness and drop. Still to test: cave placement (ledge, tip, mouth, floor X) in a built cave.
+Core (`BubbasWanderingsCoreGameTest`, bodies in `SitesGameTest`): each kind pays once when solved, can be retried after a wrong move, and never pays twice. Worldgen builds a lone block and a campfire on a hilltop, refuses a campfire on flat ground, lays a full X on flat dirt, and builds standing stones (gap open), a trilithon (lintel down) and twin boulders (twin block present, gap empty) on flat grass, and a flower ring of one flower in plains but not in a desert. Rings are solved through the real player tick. The Block of Wanderite crafts both ways and shares the emerald block's tags, hardness and drop. Also `lilyDivePaysOnce` (a 1-block drop into the middle and a long dive outside the ring pay nothing; a long dive into the middle pays once; again pays nothing), `steppingStonesPayOnce`, `flowerPotsPayOnce` (pots filled and emptied the way a player does), `patternPaysOnce`, `campfireInCaveRoom` (worldgen in a built stone room), `runePatternPaysOnce` (worldgen on a room wall; the real Chisel cycles wrong runes first, the right one pays once, the runes glow, and are gone after the glow). Milestone (`BubbasWanderingsMilestoneGameTest`): `surfacePlacesWaterKinds` (stepping stones across a pond with one sunk; no lily dive without a high bank, then a full ring once there is one), `surfacePlacesBenchAndPattern`. Client part `sites`: every kind, including lily dive, stepping stones (surface and cave), benches (plains, taiga), patterns (grass, sand, cave), packed ice and sandstone lone blocks, a cave-room campfire and two rune patterns. Still to test: cave placement (ledge, tip, mouth, floor X) in a built cave.
 
 Trades and Visitors:
 
@@ -219,6 +236,6 @@ Trades and Visitors:
 
 ## Open
 
-- Real-world mix: in the `sitesnatural` survey (seed 20261207, 1089 chunks around spawn) 56 sites came up, about 1 in 19 chunks against the 1 in 12.5 planned (oceans and broken ground refuse most kinds). Surface: trilithon 10, lone block 9, standing stones 7, campfire 4, flower ring 4, twin boulders 4, dig 2, mushroom ring 1. Caves: lone block 9, dig 4, mushroom ring 2, campfire 0. Trilithons fit almost anywhere flat, so they beat their weight; if play shows too few of a kind, raise its weight or column tries.
+- Real-world mix: in the `sitesnatural` survey (seed 20261207, 1089 chunks around spawn, surface + cave) 64 sites came up, about 1 in 17 chunks against the 1 in 12.5 planned (oceans and broken ground refuse many kinds). Lone block 11+8, dig 1+2, campfire 1+2, mushroom ring 3+2, flower ring 3+0, standing stones 8+0, trilithon 3+0, twin boulders 5+0, lily dive 2+0, stepping stones 1+0, flower pots 1+0, pattern 5+2, rune pattern 0+4. Water kinds are rare because few chunks hold the right water; if play shows too few of a kind, raise its weight or column tries.
 - Density is a starting guess. Play will tell whether 1 in 25 chunks each, above and below, feels right.
 - Mod icon: none yet (it must be made by a person, B14).

@@ -10,7 +10,7 @@
 > | **Built from** | Stone, cobblestone and mossy cobblestone |
 > | **Solved by** | Rebuilding the fallen pillar |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 200 chunks |
+> | **Rarity** | 1 in 300 chunks |
 
 **Standing stones** are a ring of eight short stone pillars with one knocked over.
 

@@ -82,7 +82,7 @@ None is in the owner's profile, so nothing could be run. From reading our recipe
 
 ## Our own mods together
 
-Optional links between Bubba's mods live in each project's spec and in its `fabric.mod.json` `suggests`; every mod works on its own. Wanderings' links to Reworked Mobs, Infused Gems and Totems & Artifacts: [Wanderings, Compatibility](wanderings/README.md#compatibility).
+Bubba's mods are built and tested as one set (B22 oneModSet): a mod may depend on another (`fabric.mod.json` `depends`), and links still coded as optional sit in `suggests`. Each project's spec lists its links; Wanderings': [Wanderings, Compatibility](wanderings/README.md#compatibility).
 
 ## Testing with other mods loaded
 

@@ -3,7 +3,7 @@ type: mod
 minecraft: "26.3"
 status: active
 modrinth:
-requires: [Fabric API]
+requires: [Fabric API, Bubba's Totems & Artifacts]
 side: client and server
 ---
 # Bubba's Wanderings
@@ -14,8 +14,8 @@ side: client and server
 > | **Type** | Fabric mod |
 > | **Minecraft** | 26.3 |
 > | **Version** | 0.1.0 |
-> | **Requires** | Fabric API |
-> | **Optional** | [[Bubba's Reworked Mobs]], [[Bubba's Infused Gems]], [[Bubba's Totems & Artifacts]] |
+> | **Requires** | Fabric API, [[Bubba's Totems & Artifacts]] |
+> | **Works with** | [[Bubba's Reworked Mobs]], [[Bubba's Infused Gems]] |
 > | **Side** | Client and server |
 > | **Status** | Active |
 
@@ -35,13 +35,18 @@ side: client and server
 
 | Site | Where | What to do |
 |---|---|---|
-| [[Lone Block]] | Hilltops, ledges, tree tops; cave ledges and stalagmite tips | Break the block |
+| [[Lone Block]] | Hilltops, ledges, tree tops; cave ledges and stalagmite tips | Break the out-of-place block |
 | [[Dig Pattern]] | Flat grass, dirt or sand; flat cave floors | Dig out the middle of the X |
-| [[Cold Campfire]] | Lonely hilltops; cave mouths | Light the campfire |
+| [[Cold Campfire]] | Lonely hilltops; cave mouths and roomy caves | Light the campfire |
 | [[Fairy Ring]] | Forests, taigas, swamps, plains, meadows; flat cave floors | Stand in the middle |
 | [[Standing Stones]] | Flat ground | Rebuild the fallen pillar |
 | [[Trilithon]] | Flat ground | Put the lintel back on |
 | [[Twin Boulders]] | Flat ground | Fill the gap to match the twin |
+| [[Lily Pad Dive]] | Ponds, lakes, swamps and rivers below a high bank | Dive into the middle from 3 or more blocks up |
+| [[Stepping Stones]] | Across ponds, streams and cave lakes | Put the sunk stone back |
+| [[Flower Pot Bench]] | Flat ground away from villages | Make every pot hold the same plant |
+| [[Complete the Pattern]] | Flat ground; flat cave floors | Put the right block in the odd cell |
+| [[Rune Pattern]] | Cave walls | Carve the missing rune with a [[Chisel]] |
 
 ## Wanderite
 
@@ -89,7 +94,7 @@ Two in the vanilla Adventure tab:
 ## Installation
 
 - Installs like any Fabric mod (see [[Installing Fabric Mods]]).
-- Needed on both the server and every player's game.
+- Needed on both the server and every player's game, together with [[Bubba's Totems & Artifacts]].
 - The Wanderite is in the creative inventory's **Ingredients** tab after the emerald, the Block of Wanderite in **Building Blocks** after the block of emerald, and the visitors' spawn eggs in **Spawn Eggs** after the Wandering Trader's.
 
 ## Textures
@@ -100,13 +105,9 @@ Two in the vanilla Adventure tab:
 
 ## Compatibility
 
-- Works on its own; three of Bubba's mods add to it when installed:
-
-| Installed with | Adds |
-|---|---|
-| [[Bubba's Reworked Mobs]] | The Wandering Visitors also come to its [[Trader Posts]]. |
-| [[Bubba's Infused Gems]] | The Wandering Apothecary also sells a gem for Wanderite. |
-| [[Bubba's Totems & Artifacts]] | The Wandering Explorer sometimes sells a [[Relic Maps|relic map shred]]. |
+- Requires [[Bubba's Totems & Artifacts]]: its [[Chisel]] carves [[Rune Pattern|rune patterns]], and the Wandering Explorer sometimes sells a [[Relic Maps|relic map shred]].
+- With [[Bubba's Reworked Mobs]], the Wandering Visitors also come to its [[Trader Posts]].
+- With [[Bubba's Infused Gems]], the Wandering Apothecary also sells a gem for Wanderite.
 
 ## See also
 

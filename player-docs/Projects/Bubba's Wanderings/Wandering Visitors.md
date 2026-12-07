@@ -36,7 +36,7 @@ The **Wandering Visitors** are three specialist travelers that share the vanilla
 - *Forest-green and gold cloak.*
 - Buys 2 of: empty maps, filled maps, white, black, red or blue banners, and compasses.
 - Sells one explorer map (12 to 16 emeralds and a compass) to a nearby ocean monument, woodland mansion, trial chambers or buried treasure.
-- Sells 3 of: spyglass, compass, clock, bundle, lead, name tag, recovery compass, and with [[Bubba's Totems & Artifacts]] a [[Relic Maps|relic map shred]] (9 emeralds).
+- Sells 3 of: spyglass, compass, clock, bundle, lead, name tag, recovery compass, and a [[Relic Maps|relic map shred]] from [[Bubba's Totems & Artifacts]] (9 emeralds).
 
 ### Wandering Apothecary
 

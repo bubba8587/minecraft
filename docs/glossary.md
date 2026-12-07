@@ -259,7 +259,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 
 ## Wanderings
 
-- **Site**: one small exploration puzzle placed by worldgen, recorded on its chunk (an attachment) as its kind, the block whose state solves it and an optional second block it reads; solved by any block change that leaves it right, or (rings) by a player standing in it, it pays one Wanderite, once. Player pages call it a **puzzle site**. (`site/Site`, `site/Sites`, `specs/wanderings/README.md`)
+- **Site**: one small exploration puzzle placed by worldgen, recorded on its chunk (an attachment) as its kind, the block whose state solves it and an optional second block it reads; solved by any block change that leaves it right, by a player standing in it (rings) or diving into it (lily dives), or by a chisel carving (rune patterns), it pays one Wanderite, once. Player pages call it a **puzzle site**. (`site/Site`, `site/Sites`, `specs/wanderings/README.md`)
 - **Wanderite**: the item a solved site pays, the currency of the Wanderite trades: 3 rare goods per visit at the Wandering Trader and each Wandering Visitor. (`registry/ModItems`, `specs/wanderings/README.md`)
 - **Lone block**: a site of one mossy cobblestone on a hilltop, ledge, tree top or stalagmite tip; breaking it solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
 - **Dig pattern**: a site made of an X of 9 ground blocks; digging its centre solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
@@ -268,6 +268,12 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Standing stones**: a site of eight pillars in a ring with one cardinal pillar fallen inwards; rebuilding its column to the ring's height solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
 - **Trilithon**: a site of two 3-tall pillars a block apart whose lintel lies on the ground beside them; a stone or stone slab bridging their tops solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
 - **Twin boulders**: a site of two identical small boulders, one missing a block; filling the gap with the twin's block solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Lily pad dive**: a site of 12 lily pads round open water near a high bank; a player falling 3 or more blocks into the middle solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Stepping stones**: a site of stones every other block across still water with one sunk a block; putting the line's stone back in the gap solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Flower pots on a bench** (player pages: **flower pot bench**): a site of a stair-and-slab bench with 3 or 4 pots, all one plant but one; making every pot match solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Complete the pattern**: a site of a 4 by 4 checker or stripes of two blocks with one cell wrong; putting the right block there solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Rune pattern**: a cave site of repeating chisel runes on a stone wall with one blank face; carving the right rune solves it, then the runes glow and vanish. (`site/RuneLink`, `specs/wanderings/README.md`)
+- **Cave room**: a cave floor with open air 4 up and headroom 4 blocks round it, where cold campfires also generate. (`site/SitePlacer`, `specs/wanderings/README.md`)
 - **Solve tune**: the four rising note block chimes (last doubled by a bell) and sparkle burst every site plays when it pays. (`site/Sites`, `specs/wanderings/README.md`)
 
 ## Extra Recipes
