@@ -10,6 +10,7 @@ import io.github.bubba8587.bubbas_wanderings.site.RuneLink;
 import io.github.bubba8587.bubbas_wanderings.site.Site;
 import io.github.bubba8587.bubbas_wanderings.site.SitePlacer;
 import io.github.bubba8587.bubbas_wanderings.site.Sites;
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,6 +30,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -36,6 +38,44 @@ import net.minecraft.world.phys.Vec3;
 public class SitesGameTest {
 	static final String FIELD = "bubbas_wanderings-test:field";
 	private static final BlockPos MID = new BlockPos(10, 2, 10);
+
+	static {
+		TestCleanup.onAreaWipe(Sites::forgetIn);
+	}
+
+	/** A bench laid across a chunk border, its site recorded on the first pot's chunk: matching the pot in the next chunk pays. */
+	public void benchAcrossAChunkBorderPays(GameTestHelper helper) {
+		helper.assertTrue(WanderingsTuning.BENCH_MAX_POTS - 1 <= Site.REACH, "a bench of " + WanderingsTuning.BENCH_MAX_POTS + " pots reaches past Site.REACH");
+		int x = 2;
+		while ((helper.absolutePos(new BlockPos(x, 0, 0)).getX() & 15) != 0) {
+			x++;
+		}
+		BlockPos first = new BlockPos(x - 1, MID.getY(), MID.getZ());
+		BlockPos last = first.east(Site.REACH);
+		for (int i = 0; i < Site.REACH; i++) {
+			helper.setBlock(first.east(i), Blocks.POTTED_POPPY);
+		}
+		helper.setBlock(last, Blocks.FLOWER_POT);
+		addSite(helper, Site.Kind.FLOWER_POTS, first, last);
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		pot(helper, player, last, Items.POPPY);
+		check(helper, 1, "matching the pot across the chunk border");
+		helper.succeed();
+	}
+
+	/** Two sites on one block both pay; a finished test's area forgets its sites, so a later test there starts clean. */
+	public void sitesOnOneBlockAllPayAndAreForgotten(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		helper.setBlock(MID, SitePlacer.LONE_BLOCK);
+		addSite(helper, Site.Kind.LONE_BLOCK, MID);
+		addSite(helper, Site.Kind.LONE_BLOCK, MID);
+		helper.destroyBlock(MID);
+		check(helper, 2, "breaking a block two sites watch");
+		BlockPos abs = helper.absolutePos(MID);
+		TestCleanup.wipeArea(level, new BoundingBox(abs).inflatedBy(1));
+		helper.assertTrue(Sites.at(level, abs).stream().noneMatch(s -> s.pos().equals(abs)), "the wiped area still holds its sites");
+		helper.succeed();
+	}
 
 	/** A lone block: breaking a neighbour pays nothing, breaking it pays once, a new one in its place pays nothing more. */
 	public void loneBlockPaysOnce(GameTestHelper helper) {

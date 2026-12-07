@@ -18,6 +18,16 @@ public class BubbasWanderingsCoreGameTest {
 	}
 
 	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void sitesOnOneBlockAllPayAndAreForgotten(GameTestHelper helper) {
+		new SitesGameTest().sitesOnOneBlockAllPayAndAreForgotten(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void benchAcrossAChunkBorderPays(GameTestHelper helper) {
+		new SitesGameTest().benchAcrossAChunkBorderPays(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
 	public void solvesCountTowardTheChecklist(GameTestHelper helper) {
 		new SitesGameTest().solvesCountTowardTheChecklist(helper);
 	}

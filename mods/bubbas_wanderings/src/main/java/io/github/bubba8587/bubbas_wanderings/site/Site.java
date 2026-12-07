@@ -30,6 +30,9 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 	/** Blocks a trilithon's lintel is put back with: the standing stones and their slabs. */
 	public static final TagKey<Block> LINTEL_STONES = TagKey.create(Registries.BLOCK, BubbasWanderings.id("lintel_stones"));
 
+	/** How far, sideways, a site's watched blocks and solving spots reach from its own block (a bench of up to 4 pots). */
+	public static final int REACH = 3;
+
 	public static final Codec<Site> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Kind.CODEC.fieldOf("kind").forGetter(Site::kind),
 			BlockPos.CODEC.fieldOf("pos").forGetter(Site::pos),
