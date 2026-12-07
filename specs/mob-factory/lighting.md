@@ -19,7 +19,7 @@ Part of the [Reworked Mobs: Ancient Fabricators spec](README.md).
 **Block light measured** (`python3 tools/report.py mobs fabricatorLight`):
 
 <!-- report:fabricator-light -->
-Block light in a freshly built zombie Ancient Fabricator (40 ticks after prepare; ancient city deck target: dark, <= 7 in the outer cavern, face wall, office and tunnel).
+Block light in a freshly built zombie Ancient Fabricator (40 ticks after prepare, light settled; ancient city deck target: dark, <= 7 in the outer cavern, face wall, office and tunnel).
 
 | Spot | Block light |
 |---|---|

@@ -276,7 +276,8 @@ public class CampsGameTest {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = CampCommand.build(level, helper.absolutePos(CENTRE), CampKind.ZOMBIE, CampTuning.Size.SMALL, 23L);
 		CampSite site = site(helper, piece);
-		helper.runAfterDelay(40, () -> shadeCounted(helper, level, piece, site)); // once the light has settled
+		io.github.bubba8587.shared.test.SettledLight.now(helper);
+		shadeCounted(helper, level, piece, site);
 	}
 
 	private static void shadeCounted(GameTestHelper helper, ServerLevel level, CampPiece piece, CampSite site) {
@@ -417,7 +418,9 @@ public class CampsGameTest {
 			CampSite site = site(helper, piece);
 			helper.assertTrue(site.hasStable() && piece.hasStable(), "a large camp's site knows its stable");
 			BlockPos post = piece.tetherPosts().getFirst();
-			helper.assertTrue(level.getBlockState(post).getBlock() instanceof net.minecraft.world.level.block.FenceBlock, "the stable's tether post stands at " + post.toShortString());
+			helper.assertTrue(level.getBlockState(post).getBlock() instanceof net.minecraft.world.level.block.FenceBlock, kind.id() + ": the stable's tether post stands at "
+					+ helper.relativePos(post).toShortString() + ", found " + level.getBlockState(post) + " over " + level.getBlockState(post.below()) + ", camp centre "
+					+ helper.relativePos(piece.centre()).toShortString() + ", in chunk at " + (post.getX() & 15) + " " + (post.getZ() & 15));
 			List<Mob> roster = CampRoster.spawn(level, site);
 			List<Mob> mounts = mounts(level, post);
 			helper.assertTrue(!mounts.isEmpty() && mounts.size() <= CampTuning.STABLE_MOUNTS_MAX, kind.id() + ": 1-2 mounts, found " + mounts.size());
@@ -655,7 +658,8 @@ public class CampsGameTest {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = camp(helper, CampKind.ZOMBIE, 29L);
 		CampSite site = site(helper, piece);
-		helper.runAfterDelay(40, () -> seekShade(helper, level, site)); // once the light has settled
+		io.github.bubba8587.shared.test.SettledLight.now(helper);
+		seekShade(helper, level, site);
 	}
 
 	private static void seekShade(GameTestHelper helper, ServerLevel level, CampSite site) {
@@ -696,22 +700,14 @@ public class CampsGameTest {
 				}
 			}
 		}
-		helper.runAfterDelay(20, () -> afterLight(helper, level));
-	}
-
-	private static void afterLight(GameTestHelper helper, ServerLevel level) {
-		boolean settled = true;
-		for (int x = 5; x <= 18 && settled; x++) {
-			for (int z = 5; z <= 9 && settled; z++) {
-				settled = level.canSeeSky(helper.absolutePos(new BlockPos(x, 8, z))) == (x > 10);
+		io.github.bubba8587.shared.test.SettledLight.now(helper);
+		for (int x = 5; x <= 18; x++) {
+			for (int z = 5; z <= 9; z++) {
+				helper.assertTrue(level.canSeeSky(helper.absolutePos(new BlockPos(x, 8, z))) == (x > 10),
+						"shaded under the roof, sunlit past it: wrong at " + x + " " + z);
 			}
 		}
-		if (settled) {
-			sunChase(helper, level);
-			return;
-		}
-		helper.assertTrue(helper.getTick() < 200, "the shelter's light should settle: shaded under the roof, sunlit past it");
-		helper.runAfterDelay(1, () -> afterLight(helper, level));
+		sunChase(helper, level);
 	}
 
 	private static Mob sunMob(GameTestHelper helper, net.minecraft.world.entity.EntityType<? extends Mob> type, BlockPos at) {
