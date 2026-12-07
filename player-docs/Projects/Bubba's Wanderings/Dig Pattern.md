@@ -10,7 +10,7 @@
 > | **Built from** | 9 ground blocks in an X |
 > | **Solved by** | Digging out the middle block |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 300 chunks above ground, 1 in 125 in caves |
+> | **Rarity** | 1 in 900 chunks above ground, 1 in 375 in caves |
 
 A **dig pattern** is an X of 9 ground blocks, 5 blocks across, set into otherwise plain ground.
 

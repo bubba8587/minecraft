@@ -10,7 +10,7 @@
 > | **Built from** | Wooden stairs, slabs and flower pots |
 > | **Solved by** | Making every pot hold the same plant |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 300 chunks |
+> | **Rarity** | 1 in 900 chunks |
 
 A **flower pot bench** is a little wooden bench with three or four flower pots on it, all holding the same plant but one.
 

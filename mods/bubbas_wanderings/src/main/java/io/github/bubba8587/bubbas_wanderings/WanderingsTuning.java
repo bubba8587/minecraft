@@ -3,10 +3,10 @@ package io.github.bubba8587.bubbas_wanderings;
 
 /** Every number the owner tunes by playing (specs/wanderings/README.md, "Numbers"). */
 public final class WanderingsTuning {
-	/** Chance a chunk tries for a surface site: 1 in 25. */
-	public static final float SURFACE_CHUNK_CHANCE = 1F / 25F;
-	/** Chance a chunk tries for a cave site: 1 in 25. */
-	public static final float CAVE_CHUNK_CHANCE = 1F / 25F;
+	/** Chance a chunk tries for a surface site: 1 in 75. */
+	public static final float SURFACE_CHUNK_CHANCE = 1F / 75F;
+	/** Chance a chunk tries for a cave site: 1 in 75. */
+	public static final float CAVE_CHUNK_CHANCE = 1F / 75F;
 	/** Columns a chunk tries for its site's kind before falling back to the next kind. */
 	public static final int COLUMN_TRIES = 12;
 

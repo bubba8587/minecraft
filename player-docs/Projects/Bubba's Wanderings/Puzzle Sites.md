@@ -10,16 +10,16 @@
 > | **Built from** | Natural vanilla blocks only |
 > | **Pays** | 1 [[Wanderite]], once per site |
 > | **Retry** | Always: a wrong move never ruins a site |
-> | **Rarity** | About 1 in 25 chunks above ground, 1 in 25 in caves |
+> | **Rarity** | About 1 in 75 chunks above ground, 1 in 75 in caves |
 
 A **puzzle site** is a small group of natural blocks, a few blocks across, that looks slightly out of place; putting it right pays one [[Wanderite]].
 
 ## Generation
 
 - Sites generate in every Overworld biome as new chunks are made, one layer above ground and one in caves.
-- Each chunk has a 1 in 25 chance of trying for a surface site and a separate 1 in 25 chance of trying for a cave site.
+- Each chunk has a 1 in 75 chance of trying for a surface site and a separate 1 in 75 chance of trying for a cave site.
 - A chunk that tries picks a kind of site by weight; if the kind finds no spot in the chunk (a ring outside its biomes, standing stones on broken ground), it tries another kind, so a chunk that tries nearly always gets a site.
-- Oceans and broken ground turn some tries away: in a sample world, about 1 in 17 chunks held a site.
+- Oceans and broken ground turn some tries away: in a sample world, about 1 in 17 chunks held a site at the old rate of 1 in 25 per layer, so about 1 in 50 at today's.
 - A whole site always sits inside one chunk.
 - Cave sites sit at least 3 blocks under the surface, down to the bottom of the world.
 
@@ -50,22 +50,22 @@ A **puzzle site** is a small group of natural blocks, a few blocks across, that 
 
 | What | 1 in N chunks | Spacing (blocks) |
 |---|---|---|
-| Any puzzle site | 13 | 57 |
-| Surface site | 25 | 80 |
-| Cave site | 25 | 80 |
-| Lone block (surface / cave) | 200 / 125 | 226 / 179 |
-| Dig pattern (surface / cave) | 300 / 125 | 277 / 179 |
-| Cold campfire (surface / cave) | 300 / 250 | 277 / 253 |
-| Mushroom ring (surface / cave) | 300 / 167 | 277 / 207 |
-| Flower ring | 300 | 277 |
-| Standing stones | 300 | 277 |
-| Trilithon | 600 | 392 |
-| Twin boulders | 300 | 277 |
-| Lily pad dive | 300 | 277 |
-| Stepping stones (surface / cave) | 300 / 250 | 277 / 253 |
-| Flower pot bench | 300 | 277 |
-| Complete the pattern (surface / cave) | 300 / 167 | 277 / 207 |
-| Rune pattern (cave) | 250 | 253 |
+| Any puzzle site | 38 | 98 |
+| Surface site | 75 | 139 |
+| Cave site | 75 | 139 |
+| Lone block (surface / cave) | 600 / 375 | 392 / 310 |
+| Dig pattern (surface / cave) | 900 / 375 | 480 / 310 |
+| Cold campfire (surface / cave) | 900 / 750 | 480 / 438 |
+| Mushroom ring (surface / cave) | 900 / 500 | 480 / 358 |
+| Flower ring | 900 | 480 |
+| Standing stones | 900 | 480 |
+| Trilithon | 1800 | 679 |
+| Twin boulders | 900 | 480 |
+| Lily pad dive | 900 | 480 |
+| Stepping stones (surface / cave) | 900 / 750 | 480 / 438 |
+| Flower pot bench | 900 | 480 |
+| Complete the pattern (surface / cave) | 900 / 500 | 480 / 358 |
+| Rune pattern (cave) | 750 | 438 |
 | Wishing well (try; built in about half) | 81 | 144 |
 | Flagpole (try; summits only, about 1 in 25 built) | 16 | 64 |
 | Look-through (try; clear sightlines only, about 1 in 10 built) | 25 | 80 |
@@ -73,7 +73,7 @@ A **puzzle site** is a small group of natural blocks, a few blocks across, that 
 | Desert well (vanilla) | 1,000 | 506 |
 | Village (vanilla, at most) | 1,156 | 544 |
 
-- Wishing wells, flagpoles and look-throughs are small structures with their own chances, on top of the surface sites. In a sample world they came out about 1 in 170, 1 in 440 and 1 in 240 chunks, about as common as one kind of small site (vanilla's desert well is 1 in 1,000), and gathered where their ground is (wells on lowland plains and forests, flagpoles on hill and mountain tops, look-throughs on open land and coasts).
+- Wishing wells, flagpoles and look-throughs are small structures with their own chances, on top of the surface sites. In a sample world they came out about 1 in 170, 1 in 440 and 1 in 240 chunks, more common than any one kind of small site (vanilla's desert well is 1 in 1,000), and gathered where their ground is (wells on lowland plains and forests, flagpoles on hill and mountain tops, look-throughs on open land and coasts).
 - A kind that finds no spot gives its chance to the others, so kinds that fit almost anywhere flat (trilithons, lone blocks) turn up more often than their row, and kinds tied to biomes or caves less.
 
 ## Solving
