@@ -10,7 +10,8 @@
 		"TestAreaCleanupMixin",
 		"TestDespawnMixin",
 		"TickCostMixin",
-		"BlockEntityTickCostMixin"
+		"BlockEntityTickCostMixin",
+		"ServerTickCostMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

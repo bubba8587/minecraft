@@ -43,9 +43,14 @@ public class BusySceneReports {
 				+ " sprinting a loop through it all. " + BusyScene.WARM_UP + " ticks of warm-up, then " + n + " ticks recorded (server tick time,"
 				+ " the whole tick; the game test server runs flat out, so this is work, not waiting).");
 		report.blank();
-		report.table(List.of("Tick", "ms", "Share of vanilla's 50 ms tick"), List.of(
-				row("Median", median), row("95th percentile", p95), row("Worst", worst), row("Mean", mean),
-				row("Entity ticks (mean)", entityMs), row("Block entity ticks (mean)", blockMs)));
+		double cpuWorst = ticks.stream().mapToDouble(TickRecorder.Tick::cpuMs).max().orElse(0.0);
+		report.table(List.of("Tick", "Server time (ms)", "Share of vanilla's 50 ms tick", "Server thread CPU (ms)"), List.of(
+				row("Median", median, TickRecorder.cpuPercentile(ticks, 0.5)), row("95th percentile", p95, TickRecorder.cpuPercentile(ticks, 0.95)),
+				row("Worst", worst, cpuWorst), row("Mean", mean, ticks.stream().mapToDouble(TickRecorder.Tick::cpuMs).average().orElse(0.0)),
+				row("Entity ticks (mean)", entityMs, Double.NaN), row("Block entity ticks (mean)", blockMs, Double.NaN)));
+		long gc = ticks.stream().mapToLong(TickRecorder.Tick::gcMs).sum();
+		long gcTicks = ticks.stream().filter(t -> t.gcMs() > 0).count();
+		report.line("Garbage collection (the JVM's stop-the-world pauses, counted in the tick they fell in): " + gc + " ms over " + gcTicks + " ticks.");
 		report.line("Entities in the scene at the end: " + run.entities() + " (" + String.join(", ", run.counts()) + ").");
 		report.line(String.format(java.util.Locale.ROOT, "Packets sent to the two players: %.1f a tick.", run.packets() / (double) Math.max(1, n)));
 		if (!run.notes().isEmpty()) {
@@ -74,11 +79,12 @@ public class BusySceneReports {
 		report.blank();
 		List<TickRecorder.Tick> slowest = ticks.stream().sorted(Comparator.comparingDouble(TickRecorder.Tick::ms).reversed()).limit(3).toList();
 		for (TickRecorder.Tick t : slowest) {
-			report.line(String.format(java.util.Locale.ROOT, "- tick %d (%d of the run): %.2f ms, entities %.2f ms, block entities %.2f ms",
-					t.serverTick(), ticks.indexOf(t) + 1, t.ms(), t.entityNs() / 1.0E6, t.blockEntityNs() / 1.0E6));
+			report.line(String.format(java.util.Locale.ROOT, "- tick %d (%d of the run): %.2f ms (CPU %.2f ms); entities %.2f ms, block entities %.2f ms,"
+					+ " garbage collection %d ms; %d samples", t.serverTick(), ticks.indexOf(t) + 1, t.ms(), t.cpuMs(), t.entityNs() / 1.0E6,
+					t.blockEntityNs() / 1.0E6, t.gcMs(), r.samplesIn(t.serverTick())));
 			report.line("```");
-			for (Map.Entry<String, Integer> e : r.stacksOf(t.serverTick()).stream().limit(3).toList()) {
-				report.line("  " + e.getValue() + " samples:" + e.getKey().lines().limit(16).reduce("", (a, b) -> a + "\n" + b));
+			for (Map.Entry<String, Integer> e : r.stacksOf(t.serverTick()).stream().limit(4).toList()) {
+				report.line(e.getValue() + " x " + e.getKey());
 			}
 			report.line("```");
 		}
@@ -91,8 +97,8 @@ public class BusySceneReports {
 		report.write();
 	}
 
-	private static List<String> row(String what, double ms) {
-		return List.of(what, Report.num(ms), Report.num(ms / VANILLA_TICK_MS * 100) + "%");
+	private static List<String> row(String what, double ms, double cpu) {
+		return List.of(what, Report.num(ms), Report.num(ms / VANILLA_TICK_MS * 100) + "%", Double.isNaN(cpu) ? "" : Report.num(cpu));
 	}
 
 	private static List<List<String>> costRows(List<TickRecorder.Cost> costs, int ticks, int limit) {

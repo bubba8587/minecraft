@@ -32,14 +32,26 @@ public final class TickRecorder {
 	private final Map<String, Integer> ours = new ConcurrentHashMap<>();
 	private final int[] samples = {0};
 	private volatile boolean sampling;
+	private final Map<Integer, long[]> byTick = new HashMap<>();
+	private long tickCpuStart;
+	private long tickGcStart;
 	private long entityNs;
 	private long blockEntityNs;
 	private int lastTick = -1;
 
-	/** A tick's numbers: server tick, whole tick ns, entity ticks ns, block entity ticks ns. */
-	public record Tick(int serverTick, long totalNs, long entityNs, long blockEntityNs) {
+	/**
+	 * A tick's numbers: server tick, whole tick ns, entity ticks ns, block entity ticks ns, and the ms of
+	 * stop-the-world garbage collection that fell in it (the JVM's, not the game's: no stacks are sampled while it runs),
+	 * and the server thread's CPU time in it (wall time well over CPU time is the thread waiting: on the machine's other
+	 * work, a lock, the disk).
+	 */
+	public record Tick(int serverTick, long totalNs, long entityNs, long blockEntityNs, long gcMs, long cpuNs) {
 		public double ms() {
 			return totalNs / 1.0E6;
+		}
+
+		public double cpuMs() {
+			return cpuNs / 1.0E6;
 		}
 	}
 
@@ -70,8 +82,12 @@ public final class TickRecorder {
 	public void onTick() {
 		int now = server.getTickCount();
 		int previous = now - 1;
-		if (previous > lastTick) {
-			ticks.add(new long[] {previous, server.getTickTimesNanos()[previous % 100], entityNs, blockEntityNs});
+		long[] mine = byTick.computeIfAbsent(now, t -> new long[4]);
+		mine[0] = entityNs;
+		mine[1] = blockEntityNs;
+		long[] before = byTick.remove(previous);
+		if (previous > lastTick && before != null) {
+			ticks.add(new long[] {previous, server.getTickTimesNanos()[previous % 100], before[0], before[1], before[2], before[3]});
 		}
 		entityNs = 0;
 		blockEntityNs = 0;
@@ -83,6 +99,25 @@ public final class TickRecorder {
 		sampling = false;
 		if (active == this) {
 			active = null;
+		}
+	}
+
+	/** The start of a server tick, from {@code TickCostMixin}: the server thread's CPU time and the collections so far. */
+	public static void serverTickStart() {
+		TickRecorder r = active;
+		if (r != null) {
+			r.tickCpuStart = java.lang.management.ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime();
+			r.tickGcStart = gcMs();
+		}
+	}
+
+	/** The end of server tick {@code tick}: its CPU time and the stop-the-world collection ms that fell in it. */
+	public static void serverTickEnd(int tick) {
+		TickRecorder r = active;
+		if (r != null && r.tickCpuStart != 0) {
+			long[] v = r.byTick.computeIfAbsent(tick, t -> new long[4]);
+			v[2] = gcMs() - r.tickGcStart;
+			v[3] = java.lang.management.ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime() - r.tickCpuStart;
 		}
 	}
 
@@ -109,6 +144,17 @@ public final class TickRecorder {
 		}
 	}
 
+	/** Stop-the-world collection ms so far (collectors named "Concurrent" run beside the game and are left out). */
+	private static long gcMs() {
+		long ms = 0;
+		for (var bean : java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()) {
+			if (!bean.getName().contains("Concurrent")) {
+				ms += Math.max(0, bean.getCollectionTime());
+			}
+		}
+		return ms;
+	}
+
 	private static void add(Map<String, long[]> map, String key, long ns) {
 		long[] v = map.computeIfAbsent(key, k -> new long[2]);
 		v[0] += ns;
@@ -117,7 +163,7 @@ public final class TickRecorder {
 
 	/** Every recorded tick, in order. */
 	public List<Tick> ticks() {
-		return ticks.stream().map(t -> new Tick((int) t[0], t[1], t[2], t[3])).toList();
+		return ticks.stream().map(t -> new Tick((int) t[0], t[1], t[2], t[3], t[4], t[5])).toList();
 	}
 
 	/** Recorded ticks after the first {@code skip}. */
@@ -133,6 +179,12 @@ public final class TickRecorder {
 			return 0.0;
 		}
 		return ms[Math.min(ms.length - 1, (int) Math.ceil(q * ms.length) - 1 < 0 ? 0 : (int) Math.ceil(q * ms.length) - 1)];
+	}
+
+	/** The same for the server thread's CPU time. */
+	public static double cpuPercentile(List<Tick> ticks, double q) {
+		double[] ms = ticks.stream().mapToDouble(Tick::cpuMs).sorted().toArray();
+		return ms.length == 0 ? 0.0 : ms[Math.max(0, Math.min(ms.length - 1, (int) Math.ceil(q * ms.length) - 1))];
 	}
 
 	public static double worst(List<Tick> ticks) {
@@ -164,6 +216,11 @@ public final class TickRecorder {
 		return ours.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed()).toList();
 	}
 
+	/** Samples taken in one server tick. */
+	public int samplesIn(int serverTick) {
+		return stacks.getOrDefault(serverTick, Map.of()).values().stream().mapToInt(Integer::intValue).sum();
+	}
+
 	/** The most sampled stacks of one server tick, most first. */
 	public List<Map.Entry<String, Integer>> stacksOf(int serverTick) {
 		return stacks.getOrDefault(serverTick, Map.of()).entrySet().stream()
@@ -185,19 +242,41 @@ public final class TickRecorder {
 			if (entry != null) {
 				ours.merge(entry, 1, Integer::sum);
 			}
-			StringBuilder key = new StringBuilder();
-			for (int i = 0; i < Math.min(stack.length, 24); i++) {
-				key.append("\n    ").append(stack[i]);
-			}
-			stacks.computeIfAbsent(tick, t -> new ConcurrentHashMap<>()).merge(key.toString(), 1, Integer::sum);
+			stacks.computeIfAbsent(tick, t -> new ConcurrentHashMap<>()).merge(where(stack, entry), 1, Integer::sum);
 		}
+	}
+
+	/** Where a sample was, coarse enough to add up: the tick's path from the server tick down (6 frames), our entry if any, and the 3 innermost frames. */
+	static String where(StackTraceElement[] stack, String entry) {
+		int root = stack.length - 1;
+		while (root > 0 && !stack[root].getMethodName().equals("tickChildren")) {
+			root--;
+		}
+		List<String> path = new ArrayList<>();
+		for (int i = root - 1; i >= 0 && path.size() < 6; i--) {
+			String cls = stack[i].getClassName();
+			String m = stack[i].getMethodName();
+			if (cls.startsWith("java.") || cls.startsWith("it.unimi") || m.startsWith("lambda$") || m.equals("forEach") || m.equals("guardEntityTick")
+					|| m.contains("mixinextras") || stack[i].getMethodName().contains("$bubbas_wanderings-test$")) {
+				continue;
+			}
+			path.add(cls.substring(cls.lastIndexOf('.') + 1) + "." + stack[i].getMethodName());
+		}
+		StringBuilder key = new StringBuilder(String.join(" > ", path));
+		if (entry != null) {
+			key.append("\n      our code: ").append(entry);
+		}
+		for (int i = 0; i < Math.min(3, stack.length); i++) {
+			key.append("\n      at ").append(stack[i]);
+		}
+		return key.toString();
 	}
 
 	/** The outermost frame of one of our mods (a class of ours, or a mixin handler merged into a game class), as "mod: Class.method". */
 	static String ourEntry(StackTraceElement[] stack) {
 		for (int i = stack.length - 1; i >= 0; i--) {
 			String mod = modOf(stack[i]);
-			if (mod != null) {
+			if (mod != null && !mod.endsWith("-test")) {
 				String cls = stack[i].getClassName();
 				return mod + ": " + cls.substring(cls.lastIndexOf('.') + 1) + "." + stack[i].getMethodName();
 			}

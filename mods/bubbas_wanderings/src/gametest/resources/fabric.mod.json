@@ -12,7 +12,8 @@
 			"io.github.bubba8587.bubbas_wanderings.test.WandererGameTest",
 			"io.github.bubba8587.bubbas_wanderings.test.WanderersMilestoneGameTest",
 			"io.github.bubba8587.bubbas_wanderings.test.BubbasWanderingsMilestoneGameTest",
-			"io.github.bubba8587.bubbas_wanderings.test.StructuresMilestoneGameTest"
+			"io.github.bubba8587.bubbas_wanderings.test.StructuresMilestoneGameTest",
+			"io.github.bubba8587.bubbas_wanderings.test.BusySceneGameTest"
 		],
 		"bubba-report-gametest": [
 			"io.github.bubba8587.bubbas_wanderings.test.BubbasWanderingsReports",
