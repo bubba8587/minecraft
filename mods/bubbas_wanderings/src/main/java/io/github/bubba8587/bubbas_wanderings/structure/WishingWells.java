@@ -1,0 +1,70 @@
+// dte:B15
+package io.github.bubba8587.bubbas_wanderings.structure;
+
+import java.util.List;
+
+import io.github.bubba8587.bubbas_wanderings.BubbasWanderings;
+import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
+import io.github.bubba8587.bubbas_wanderings.registry.ModAttachments;
+import io.github.bubba8587.bubbas_wanderings.site.Site;
+import io.github.bubba8587.bubbas_wanderings.site.Sites;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.Vec3;
+
+/** Wishing wells: an offering that reaches the water at the bottom is taken, and the well spits up a Wanderite. */
+public final class WishingWells {
+	/** What a wishing well takes: a gold nugget. */
+	public static final TagKey<Item> OFFERINGS = TagKey.create(Registries.ITEM, BubbasWanderings.id("wishing_well_offerings"));
+
+	private WishingWells() {
+	}
+
+	/** Whenever an item is in a water block (vanilla's entity-inside-fluid check): an offering in an unsolved well's water pays. */
+	public static void itemInWater(ServerLevel level, BlockPos water, ItemEntity item) {
+		if (item.isRemoved()) {
+			return;
+		}
+		LevelChunk chunk = level.getChunkSource().getChunkNow(water.getX() >> 4, water.getZ() >> 4);
+		List<Site> sites = chunk == null ? null : chunk.getAttached(ModAttachments.SITES);
+		if (sites == null) {
+			return;
+		}
+		for (int i = 0; i < sites.size(); i++) {
+			Site site = sites.get(i);
+			if (site.solved() || !site.wellWater(water)) {
+				continue;
+			}
+			ItemStack stack = item.getItem();
+			if (!stack.is(OFFERINGS)) {
+				return;
+			}
+			level.sendParticles(ParticleTypes.SPLASH, item.getX(), item.getY() + 0.2, item.getZ(), WanderingsTuning.WELL_SPLASH_PARTICLES, 0.4, 0.1, 0.4, 0.1);
+			level.playSound(null, water, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, SoundSource.BLOCKS, 1.0F, 1.0F);
+			Vec3 mouth = site.payPoint();
+			for (double y = water.getY() + 1; y < mouth.y; y += 1.0) {
+				level.sendParticles(ParticleTypes.BUBBLE_POP, mouth.x, y, mouth.z, 3, 0.3, 0.2, 0.3, 0.02);
+			}
+			ItemStack rest = stack.copy();
+			rest.shrink(1);
+			Sites.solve(level, chunk, sites, i);
+			if (rest.isEmpty()) {
+				item.discard();
+			} else {
+				item.setItem(rest);
+				item.setPos(mouth);
+				item.setDeltaMovement(site.payMotion(level.getRandom()));
+			}
+			return;
+		}
+	}
+}

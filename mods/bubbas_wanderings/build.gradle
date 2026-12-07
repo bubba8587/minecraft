@@ -3,6 +3,21 @@ plugins {
 }
 apply from: rootProject.file('gradle/fabric-mod.gradle')
 
+// Optional (specs/wanderings/README.md): Bubba's Reworked Mobs, for the resting dead by flagpoles (its api/Crypts; only
+// structure/RestingDead touches it, and only when the mod is loaded). Compiled against it only. Game tests run without it
+// by default; -PwithMobs puts its jar on the game's classpath too.
+evaluationDependsOn(':bubbas_reworked_mobs')
+def mobsJar = files(rootProject.project(':bubbas_reworked_mobs').tasks.named('jar').flatMap { it.archiveFile })
 dependencies {
 	// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.
+	compileOnly project(':bubbas_reworked_mobs')
+	gametestCompileOnly project(':bubbas_reworked_mobs')
+	if (providers.gradleProperty('withMobs').isPresent()) {
+		runtimeOnly mobsJar
+	}
+}
+
+// Reworked Mobs requires Stormie's Spiders: with -PwithMobs it's loaded too (gradle/stormies-spiders.gradle).
+if (providers.gradleProperty('withMobs').isPresent()) {
+	apply from: rootProject.file('gradle/stormies-spiders.gradle')
 }

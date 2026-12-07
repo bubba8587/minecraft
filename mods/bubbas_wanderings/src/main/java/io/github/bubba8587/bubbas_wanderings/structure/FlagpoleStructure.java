@@ -1,0 +1,50 @@
+// dte:B15
+package io.github.bubba8587.bubbas_wanderings.structure;
+
+import java.util.Optional;
+
+import com.mojang.serialization.MapCodec;
+import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+
+/**
+ * A flagpole on the highest ground around, high up; half of them also look down to a pumpkin in the valley through a small
+ * stone frame beside the pole (specs/wanderings/README.md).
+ */
+public class FlagpoleStructure extends Structure {
+	public static final MapCodec<FlagpoleStructure> CODEC = simpleCodec(FlagpoleStructure::new);
+
+	public FlagpoleStructure(StructureSettings settings) {
+		super(settings);
+	}
+
+	@Override
+	protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+		ChunkPos chunk = context.chunkPos();
+		Plans.Terrain t = ModStructures.terrain(context);
+		BlockPos summit = Plans.summit(t, chunk.getMinBlockX(), chunk.getMinBlockZ(), WanderingsTuning.FLAGPOLE_MIN_Y, WanderingsTuning.FLAGPOLE_SUMMIT_RADIUS);
+		if (summit == null) {
+			return Optional.empty();
+		}
+		var random = context.random();
+		long seed = random.nextLong();
+		Plans.Look view = random.nextFloat() < WanderingsTuning.FLAGPOLE_VIEW_CHANCE
+				? Plans.fromPeak(t, random, summit, context.chunkGenerator().getSeaLevel(), chunk.x(), chunk.z()) : null;
+		Direction lantern = view != null ? view.facing().getOpposite() : Direction.Plane.HORIZONTAL.getRandomDirection(random);
+		return Optional.of(new GenerationStub(summit, b -> {
+			b.addPiece(new SitePiece(SitePiece.Part.FLAGPOLE, summit, summit, lantern, 0, seed));
+			if (view != null) {
+				LookThroughStructure.addPieces(b, context, view, seed);
+			}
+		}));
+	}
+
+	@Override
+	public StructureType<?> type() {
+		return ModStructures.FLAGPOLE;
+	}
+}

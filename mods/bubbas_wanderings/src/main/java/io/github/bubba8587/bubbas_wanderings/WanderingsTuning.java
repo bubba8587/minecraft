@@ -65,6 +65,71 @@ public final class WanderingsTuning {
 	public static final int SOLVE_SPARKLES = 8;
 	public static final double SOLVE_SPARKLE_SPEED = 0.05;
 
+
+	/** Wishing well: the dry shaft's depth below the ring (water included) and the water at its bottom. */
+	public static final int WELL_DEPTH = 10;
+	public static final int WELL_WATER_DEPTH = 2;
+	/** Wishing well: chance it still has its wooden frame (two posts and a beam). */
+	public static final float WELL_FRAME_CHANCE = 0.7F;
+	/** Wishing well: how far the footprint's ground may sit above or below the middle's. */
+	public static final int WELL_GROUND_STEP = 1;
+	/** Wishing well: the Wanderite's throw out of the mouth, sideways and up (blocks per tick). */
+	public static final double WELL_SPIT_SIDEWAYS = 0.18;
+	public static final double WELL_SPIT_UP = 0.42;
+	/** Wishing well: the splash when an offering lands. */
+	public static final int WELL_SPLASH_PARTICLES = 16;
+
+	/** Flagpole: the pole's height range, in wall blocks. */
+	public static final int FLAGPOLE_MIN_HEIGHT = 3;
+	public static final int FLAGPOLE_MAX_HEIGHT = 5;
+	/** Flagpole: its summit stands at least this high (sea level is 63). */
+	public static final int FLAGPOLE_MIN_Y = 100;
+	/** Flagpole: no ground within this many blocks is higher than its summit. */
+	public static final int FLAGPOLE_SUMMIT_RADIUS = 24;
+	/** Flagpole: the summit search climbs uphill from the start chunk's highest ground, this many blocks a step... */
+	public static final int FLAGPOLE_CLIMB_STEP = 4;
+	/** ...for at most this many steps (48 blocks, 3 chunks). */
+	public static final int FLAGPOLE_CLIMB_STEPS = 12;
+	/** Flagpole: chance a summit also gets a look-through down to a pumpkin in the valley. */
+	public static final float FLAGPOLE_VIEW_CHANCE = 0.5F;
+	/** Flagpole: chance of a resting dead lying near the pole (with Reworked Mobs). */
+	public static final float FLAGPOLE_RESTING_DEAD_CHANCE = 0.75F;
+
+	/** Look-through: the arch-to-pumpkin distance range, in blocks (a default 12-chunk view shows about 190). */
+	public static final int LOOK_MIN_DISTANCE = 100;
+	public static final int LOOK_MAX_DISTANCE = 160;
+	/** Look-through from a peak: its shorter range (the structure's pieces stay within 8 chunks of its summit). */
+	public static final int PEAK_LOOK_MAX_DISTANCE = 120;
+	/** Look-through from a peak: the pumpkin lies at least this far below the summit. */
+	public static final int PEAK_LOOK_MIN_DROP = 15;
+	/** Look-through from a peak: the frame stands this many blocks out from the pole, the nearest spot whose sightline is clear. */
+	public static final int PEAK_FRAME_MIN_OUT = 3;
+	public static final int PEAK_FRAME_MAX_OUT = 6;
+	/** Look-through: directions tried per structure attempt before giving up. */
+	public static final int LOOK_TRIES = 12;
+	/** Look-through: the sightline climbs or falls at most this much per block across. */
+	public static final double LOOK_MAX_SLOPE = 0.6;
+	/** Look-through: sightline checks every this many blocks, skipping this much at the arch end and the pumpkin end. */
+	public static final int LOOK_LINE_STEP = 4;
+	public static final int LOOK_LINE_SKIP_NEAR = 5;
+	public static final int LOOK_LINE_SKIP_FAR = 4;
+	/** Look-through: the sightline passes at least this far above the ground at every check. */
+	public static final double LOOK_LINE_CLEARANCE = 1.0;
+	/** Look-through: the arch's legs stand on ground within this much of the opening's. */
+	public static final int ARCH_GROUND_STEP = 2;
+	/** Look-through: the ground this many blocks behind the arch is dry and within a block of the arch's, so a player stands at the opening. */
+	public static final int LOOK_BEHIND = 4;
+	/** Look-through: the sightline runs at most this many degrees off the way the arch faces, so its sides don't block it. */
+	public static final double LOOK_MAX_SKEW = 20.0;
+	/** Look-through: chance an arch is the big one (3 wide) rather than the small one (1 wide). */
+	public static final float ARCH_BIG_CHANCE = 0.65F;
+	/** Look-through solve: the eye within this many blocks of the opening's middle. */
+	public static final double LOOK_REACH = 7.0;
+	/** Look-through solve: the eye-to-pumpkin line passes within this many blocks of the opening's middle. */
+	public static final double LOOK_OPENING_RADIUS = 1.5;
+	/** Look-through solve: the spyglass points within this many degrees of the pumpkin. */
+	public static final double LOOK_ANGLE = 2.0;
+
 	private WanderingsTuning() {
 	}
 }

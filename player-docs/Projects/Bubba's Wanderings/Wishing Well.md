@@ -1,0 +1,33 @@
+# Wishing Well
+
+*Part of [[Bubba's Wanderings]].*
+
+> [!infobox] Wishing well
+> | | |
+> |---|---|
+> | **Type** | [[Puzzle Sites|Puzzle site]] (a small structure) |
+> | **Generates** | Above ground, on dry, even ground in plains, meadows, forests, taigas, snowy plains, savannas and cherry groves |
+> | **Built from** | Mossy cobblestone, cobblestone and stone; a wooden frame on most |
+> | **Solved by** | Dropping a gold nugget into the water at the bottom |
+> | **Pays** | 1 [[Wanderite]], once |
+> | **Rarity** | Tried once per 12 by 12 chunks (about every 190 blocks), then needs the right biome and ground |
+
+A **wishing well** is an old round stone well with a deep, dry shaft and a little water glinting at the very bottom.
+
+## Generation
+
+- A rounded ring of mossy cobblestone, cobblestone and stone, 4 blocks across, around a 2 by 2 shaft. Some rim blocks are doubled up or capped with a slab.
+- The shaft goes 10 blocks down and is dry except for the bottom 2 blocks, which are water.
+- Most wells (7 in 10) still have their wooden frame: two fence posts and a log beam across the top, in oak, or spruce in taigas and snow, birch in birch forests, dark oak in dark forests.
+- Never in deserts (vanilla's desert wells are there) or on water.
+
+## Solving
+
+- Toss a gold nugget into the well. When it reaches the water at the bottom it is taken, and the well spits a Wanderite up out of the top, over the rim, with a splash and a chime.
+- Toss in a whole stack and only one nugget is taken: the rest come back up with the Wanderite.
+- Anything else just floats at the bottom; fish it out with a fishing rod or climb down for it.
+- A well pays once. After that, coins stay in the water.
+
+## See also
+
+- [[Puzzle Sites]]

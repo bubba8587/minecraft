@@ -93,6 +93,39 @@ public class BubbasWanderingsReports {
 				String.format(Locale.ROOT, "x%.1f", chunks / surface));
 	}
 
+	/** Structure sites (wishing wells, flagpoles, look-throughs) next to vanilla's desert well, villages and our small sites. */
+	@GameTest
+	public void structures(GameTestHelper helper) {
+		var access = helper.getLevel().registryAccess();
+		var sets = access.lookupOrThrow(Registries.STRUCTURE_SET);
+		var placed = access.lookupOrThrow(Registries.PLACED_FEATURE);
+		double surface = 1 / WanderingsTuning.SURFACE_CHUNK_CHANCE;
+		List<List<String>> rows = new ArrayList<>();
+		for (String set : List.of("wishing_wells", "flagpoles", "look_throughs")) {
+			StructureSet s = sets.getValueOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, io.github.bubba8587.bubbas_wanderings.BubbasWanderings.id(set)));
+			if (s.placement() instanceof RandomSpreadStructurePlacement spread) {
+				rows.add(row(name(ResourceKey.create(Registries.STRUCTURE_SET, io.github.bubba8587.bubbas_wanderings.BubbasWanderings.id(set)))
+						+ " (ours, attempt, spacing " + spread.spacing() + ", separation " + spread.separation() + ")", spread.spacing() * (double) spread.spacing(), surface));
+			}
+		}
+		rows.add(row("Surface site (ours)", surface, surface));
+		StructureSet villages = sets.getValueOrThrow(BuiltinStructureSets.VILLAGES);
+		if (villages.placement() instanceof RandomSpreadStructurePlacement spread) {
+			rows.add(row("Villages (attempt, spacing " + spread.spacing() + ")", spread.spacing() * (double) spread.spacing(), surface));
+		}
+		placed.getValueOrThrow(MiscOverworldPlacements.DESERT_WELL).placement().stream().filter(RarityFilter.class::isInstance).map(RarityFilter.class::cast)
+				.findFirst().ifPresent(r -> rows.add(row("Desert well (rarity filter, deserts only)", r.chance(), surface)));
+		Report.named("bubbas_wanderings-structures")
+				.line("How often a structure site is tried, next to vanilla's (1 in N chunks). A structure set tries once per")
+				.line("spacing-by-spacing region of chunks; each attempt then needs its own ground: a well needs dry, even ground in its")
+				.line("biomes (plains, forests, taigas, savanna, cherry groves), a flagpole the highest ground within "
+						+ WanderingsTuning.FLAGPOLE_SUMMIT_RADIUS + " blocks at y " + WanderingsTuning.FLAGPOLE_MIN_Y + " or more,")
+				.line("a look-through open land with a clear sightline " + WanderingsTuning.LOOK_MIN_DISTANCE + " to " + WanderingsTuning.LOOK_MAX_DISTANCE
+						+ " blocks long (" + WanderingsTuning.LOOK_TRIES + " directions tried). So each is rarer in play than its row.").blank()
+				.table(List.of("What", "1 in N chunks", "Spacing (blocks)", "Times as rare as a surface site"), rows).write();
+		helper.succeed();
+	}
+
 	private static String name(ResourceKey<?> key) {
 		String path = key.identifier().getPath().replace('_', ' ');
 		return Character.toUpperCase(path.charAt(0)) + path.substring(1);

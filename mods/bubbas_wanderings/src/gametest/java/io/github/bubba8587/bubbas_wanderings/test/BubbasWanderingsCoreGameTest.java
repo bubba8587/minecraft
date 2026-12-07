@@ -71,4 +71,19 @@ public class BubbasWanderingsCoreGameTest {
 	public void wanderiteBlockLikeEmerald(GameTestHelper helper) {
 		new SitesGameTest().wanderiteBlockLikeEmerald(helper);
 	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 120)
+	public void wishingWellPaysOnce(GameTestHelper helper) {
+		new StructureSitesGameTest().wishingWellPaysOnce(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void flagpolePaysOnce(GameTestHelper helper) {
+		new StructureSitesGameTest().flagpolePaysOnce(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void lookThroughPaysOnce(GameTestHelper helper) {
+		new StructureSitesGameTest().lookThroughPaysOnce(helper);
+	}
 }

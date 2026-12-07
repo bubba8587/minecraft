@@ -100,6 +100,7 @@ public final class SitePlacer {
 			case STANDING_STONES -> standingStones(level, random, x, z);
 			case TRILITHON -> trilithon(level, random, x, z);
 			case TWIN_BOULDERS -> twinBoulders(level, random, x, z);
+			case WISHING_WELL, FLAGPOLE, LOOK_THROUGH -> null;
 		});
 	}
 
@@ -175,6 +176,7 @@ public final class SitePlacer {
 			case MUSHROOM_RING, FLOWER_RING -> WanderingsTuning.FAIRY_RING_RADIUS;
 			case STANDING_STONES -> WanderingsTuning.STONE_RING_RADIUS;
 			case TRILITHON, TWIN_BOULDERS -> 2;
+			case WISHING_WELL, FLAGPOLE, LOOK_THROUGH -> 3;
 		};
 	}
 
