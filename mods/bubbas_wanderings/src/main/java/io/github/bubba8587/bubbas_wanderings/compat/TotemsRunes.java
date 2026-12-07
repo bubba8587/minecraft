@@ -29,7 +29,7 @@ public final class TotemsRunes implements RuneLink.Carvings {
 
 	@Override
 	public void register() {
-		RuneCarvings.CARVED.register((level, player, pos, face) -> Sites.runeCarved(level, pos));
+		RuneCarvings.CARVED.register((level, player, pos, face) -> Sites.runeCarved(level, pos, face));
 		ServerTickEvents.END_LEVEL_TICK.register(this::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			pending.forEach(TotemsRunes::vanish);

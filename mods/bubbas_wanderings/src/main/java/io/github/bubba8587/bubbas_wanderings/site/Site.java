@@ -128,7 +128,7 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 	/** Whether a player who just fell into water with their feet in this block, from this high, solves a lily pad dive. */
 	public boolean solvedByDivingAt(BlockPos feet, double fall) {
 		return kind == Kind.LILY_DIVE && fall >= WanderingsTuning.LILY_MIN_FALL && Math.abs(feet.getX() - pos.getX()) <= 1
-				&& Math.abs(feet.getZ() - pos.getZ()) <= 1 && Math.abs(feet.getY() - pos.getY()) <= 1;
+				&& Math.abs(feet.getZ() - pos.getZ()) <= 1 && feet.getY() >= pos.getY() - 4 && feet.getY() <= pos.getY() + 1;
 	}
 
 	/** Where the Wanderite pops out, read from the world where the site needs it (a rune pattern pays in front of its blank). */
@@ -176,7 +176,7 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 		STEPPING_STONES,
 		/** A bench of flower pots, one odd: solved when every pot holds the same plant (its two end pots are pos and ref). */
 		FLOWER_POTS,
-		/** A checker or stripes of two natural blocks, one cell wrong or missing: solved when it holds the block its ref cell has. */
+		/** A sparse diamond or plus of one ground block, one cell plain ground: solved when it holds the block its ref cell has. */
 		PATTERN,
 		/** A row or grid of chisel runes, one face blank: solved when it carries the rune its ref cell has (with Totems & Artifacts). */
 		RUNE_PATTERN,

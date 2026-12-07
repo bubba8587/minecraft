@@ -58,6 +58,9 @@ public final class Lookouts {
 		}
 		Vec3 line = pumpkin.subtract(eye);
 		double len = line.length();
+		if (len < 1e-6) {
+			return false;
+		}
 		Vec3 dir = line.scale(1 / len);
 		if (look.dot(dir) < Math.cos(Math.toRadians(WanderingsTuning.LOOK_ANGLE))) {
 			return false;
@@ -66,10 +69,31 @@ public final class Lookouts {
 		if (along <= 0 || along >= len || eye.add(dir.scale(along)).distanceTo(opening) > WanderingsTuning.LOOK_OPENING_RADIUS) {
 			return false;
 		}
-		if (!level.isLoaded(site.ref())) {
+		if (!rayLoaded(level, eye, dir, len)) {
 			return false;
 		}
 		BlockHitResult hit = level.clip(new ClipContext(eye, pumpkin, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().closerThan(site.ref(), 1.8);
+	}
+
+	/** Whether every chunk along the sightline is already loaded, avoiding synchronous chunk loads during clip. */
+	private static boolean rayLoaded(ServerLevel level, Vec3 start, Vec3 dir, double len) {
+		int lastCx = Integer.MIN_VALUE;
+		int lastCz = Integer.MIN_VALUE;
+		for (double d = 0; ; d += 8.0) {
+			double t = Math.min(d, len);
+			int cx = ((int) Math.floor(start.x + dir.x * t)) >> 4;
+			int cz = ((int) Math.floor(start.z + dir.z * t)) >> 4;
+			if (cx != lastCx || cz != lastCz) {
+				if (level.getChunkSource().getChunkNow(cx, cz) == null) {
+					return false;
+				}
+				lastCx = cx;
+				lastCz = cz;
+			}
+			if (t >= len) {
+				return true;
+			}
+		}
 	}
 }

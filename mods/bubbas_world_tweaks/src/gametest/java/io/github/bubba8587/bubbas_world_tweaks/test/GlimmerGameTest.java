@@ -81,7 +81,7 @@ public class GlimmerGameTest {
 		});
 	}
 
-	@GameTest(maxTicks = 200)
+	@GameTest(environment = "bubbas_world_tweaks-test:night", maxTicks = 200)
 	public void aGlimmerStillLooksForASpotBesideAnotherGlimmersLight(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();

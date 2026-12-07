@@ -57,15 +57,6 @@ side: client and server
 - A red gem, found only by solving puzzle sites.
 - 9 Wanderite craft a Block of Wanderite and a block crafts back into 9, like emeralds.
 
-## Advancements
-
-Two in the vanilla Adventure tab:
-
-| Advancement | How to get it |
-|---|---|
-| **Off the Beaten Path** | Pick up your first Wanderite. |
-| **Seen It All** (challenge) | Solve every kind of puzzle site. Each kind is ticked off when you, or any player within 16 blocks of the site, solves one. |
-
 ## Wanderite trades
 
 *Main article: [[Wanderite Trades]]*

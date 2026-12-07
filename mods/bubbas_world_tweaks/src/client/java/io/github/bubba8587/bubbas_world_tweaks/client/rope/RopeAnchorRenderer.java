@@ -74,7 +74,8 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		if (b == null) {
 			return false;
 		}
-		AABB box = new AABB(a, b).inflate(3.0);
+		double tail = entity.heldLength();
+		AABB box = new AABB(a, b).minmax(new AABB(b.x, b.y - tail, b.z, b.x, b.y, b.z)).inflate(3.0);
 		return frustum.isVisible(box);
 	}
 
@@ -235,7 +236,8 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 						continue;
 					}
 					tang = tang.normalize();
-					Vec3 right = tang.cross(new Vec3(0.0, 1.0, 0.0)).normalize();
+					Vec3 cross = tang.cross(new Vec3(0.0, 1.0, 0.0));
+					Vec3 right = cross.lengthSqr() < 1e-6 ? new Vec3(1.0, 0.0, 0.0) : cross.normalize();
 					Vec3 down = tang.cross(right).normalize();
 					if (down.y > 0.0) {
 						down = down.scale(-1.0);

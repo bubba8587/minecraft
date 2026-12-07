@@ -36,7 +36,7 @@ Previews (client test screenshots, still current): `docs/previews/totems/`
 - [Totem of the End](end.md): endermen treat the holder as kin; aimed teleport.
 - [Totem statue](statues.md): the one shared statue block, each statue's area effect, totem art, the Totem of Undying statue.
 - [Relic maps and relic vaults](relics.md): shreds, combined maps, cartographer trades, seeded vaults, crypt vaults, the rune panel that opens a vault.
-- [The Chisel](chisel.md): carves vanilla's enchanting runes on any block face; glowing near, faded ink far.
+- [The Chisel](chisel.md): carves vanilla's enchanting runes on any full block face; shaded in the block's texture, glowing white when powered or solved.
 - [Links to other mods, moved pieces, tooling](independence.md): what this mod takes from the Bubba's mods it requires.
 - [Milestone test objectives](tests.md).
 
@@ -53,7 +53,7 @@ Owner decisions still pending (built as described in the parts until decided):
 - **Art:** person-made statue designs and mod icon (B14); the Gathering texture reads like gingerbread; the Herding and Clear Skies items and statues are builder art (`docs/art-todo.md`).
 - **Numbers to playtest:** every value in `TotemsTuning` and `WardingTuning`.
 - **Shred runes:** should shreds show some of their map's runes, and how? (none until decided; owner, 2026-12-06)
-- **Relic vaults:** should some crypt vaults carry a name too (two places per name)? The whole shred becomes a map only once it's in a player's inventory: OK, or unfold on right-click? Tune 35 % of noble crypts with a vault and 45 % totem chance per grand vault chest (about 3 totems plus the pedestal's prize per grand vault).
+- **Relic vaults:** should some crypt vaults carry a name too (two places per name)? The whole shred becomes a map only once it's in a player's inventory: OK, or unfold on right-click? Tune 35 % of noble crypts with a vault and 30 % totem chance per grand vault (about 0.6 totems plus the pedestal's prize per grand vault).
 
 ## Milestone test objectives
 

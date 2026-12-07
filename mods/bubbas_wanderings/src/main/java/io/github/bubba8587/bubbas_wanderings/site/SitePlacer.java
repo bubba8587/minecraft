@@ -23,9 +23,11 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.FlowerBedBlock;
+import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SpeleothemBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -246,7 +248,7 @@ public final class SitePlacer {
 			sand |= ground.is(BlockTags.SAND);
 		}
 		List<Block> patterns = sand ? SAND_PATTERNS : DIRT_PATTERNS;
-		BlockState pattern = patterns.get(random.nextInt(patterns.size())).defaultBlockState();
+		BlockState pattern = pickDifferent(patterns, random, level, cells).defaultBlockState();
 		for (BlockPos cell : cells) {
 			level.setBlock(cell, pattern, Block.UPDATE_CLIENTS);
 			clearPlant(level, cell.above());
@@ -264,7 +266,7 @@ public final class SitePlacer {
 				return null;
 			}
 		}
-		BlockState pattern = CAVE_PATTERNS.get(random.nextInt(CAVE_PATTERNS.size())).defaultBlockState();
+		BlockState pattern = pickDifferent(CAVE_PATTERNS, random, level, cells).defaultBlockState();
 		for (BlockPos cell : cells) {
 			level.setBlock(cell, pattern, Block.UPDATE_CLIENTS);
 		}
@@ -306,7 +308,11 @@ public final class SitePlacer {
 			if (mushrooms && !level.getBlockState(spot.below()).is(BlockTags.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT)) {
 				level.setBlock(spot.below(), Blocks.PODZOL.defaultBlockState(), Block.UPDATE_CLIENTS);
 			}
-			level.setBlock(spot, plant, Block.UPDATE_CLIENTS);
+			BlockState placed = plant.getBlock() instanceof FlowerBedBlock
+					? plant.setValue(FlowerBedBlock.AMOUNT, 3 + random.nextInt(2))
+							.setValue(FlowerBedBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random))
+					: plant;
+			level.setBlock(spot, placed, Block.UPDATE_CLIENTS);
 		}
 		return new Site(kind, centre);
 	}
@@ -317,7 +323,7 @@ public final class SitePlacer {
 		for (var feature : biome.value().getGenerationSettings().getBoneMealFeatures()) {
 			if (feature instanceof SimpleBlockFeature simple) {
 				BlockState state = simple.toPlace().value().getState(level, random, pos);
-				if (state.is(BlockTags.FLOWERS) && !(state.getBlock() instanceof DoublePlantBlock)) {
+				if (state.getBlock() instanceof FlowerBlock || state.getBlock() instanceof FlowerBedBlock) {
 					flowers.add(state);
 				}
 			}
@@ -494,7 +500,7 @@ public final class SitePlacer {
 	}
 
 	private static boolean soil(BlockState ground) {
-		return ground.is(BlockTags.DIRT) || ground.is(BlockTags.GRASS_BLOCKS);
+		return ground.is(BlockTags.DIRT) || ground.is(BlockTags.GRASS_BLOCKS) || ground.is(BlockTags.MOSS_BLOCKS);
 	}
 
 	/** Nothing but air or plants for this many blocks up from here. */
@@ -599,8 +605,12 @@ public final class SitePlacer {
 	}
 
 	private static boolean open(WorldGenLevel level, BlockPos pos) {
-		BlockState state = level.getBlockState(pos);
-		return state.canBeReplaced() && state.getFluidState().isEmpty();
+		return plantOrAir(level.getBlockState(pos));
+	}
+
+	private static boolean plantOrAir(BlockState state) {
+		return state.getFluidState().isEmpty() && (state.canBeReplaced() || state.is(BlockTags.SMALL_FLOWERS)
+				|| state.getBlock() instanceof FlowerBedBlock || state.getBlock() instanceof DoublePlantBlock);
 	}
 
 	private static boolean sturdy(WorldGenLevel level, BlockPos pos) {
@@ -611,11 +621,28 @@ public final class SitePlacer {
 	private static void clearPlant(WorldGenLevel level, BlockPos pos) {
 		for (int i = 0; i < 2; i++) {
 			BlockState state = level.getBlockState(pos.above(i));
-			if (state.isAir() || !state.canBeReplaced() || !state.getFluidState().isEmpty()) {
+			if (state.isAir() || !plantOrAir(state)) {
 				return;
 			}
 			level.setBlock(pos.above(i), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
 		}
+	}
+
+	private static Block pickDifferent(List<Block> choices, RandomSource random, WorldGenLevel level, List<BlockPos> cells) {
+		List<Block> distinct = new ArrayList<>();
+		for (Block choice : choices) {
+			boolean used = false;
+			for (BlockPos cell : cells) {
+				if (level.getBlockState(cell).is(choice)) {
+					used = true;
+					break;
+				}
+			}
+			if (!used) {
+				distinct.add(choice);
+			}
+		}
+		return pick(distinct.isEmpty() ? choices : distinct, random);
 	}
 
 	/** Lone blocks above ground (on grass, dirt or stone; on leaves or in snowy places; on sand) and in caves. */
@@ -780,8 +807,12 @@ public final class SitePlacer {
 		for (int i = 0; i < stones.size(); i++) {
 			BlockPos s = stones.get(i);
 			int d = depth(level, s, WanderingsTuning.STEPPING_MAX_DEPTH);
-			for (int k = i == gap ? 1 : 0; k < d; k++) {
-				level.setBlock(s.below(k), stone.defaultBlockState(), Block.UPDATE_CLIENTS);
+			if (i == gap && d == 1) {
+				level.setBlock(s.below(), stone.defaultBlockState(), Block.UPDATE_CLIENTS);
+			} else {
+				for (int k = i == gap ? 1 : 0; k < d; k++) {
+					level.setBlock(s.below(k), stone.defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
 			}
 		}
 		return new Site(Site.Kind.STEPPING_STONES, stones.get(gap), stones.get(gap - 1));
@@ -878,7 +909,7 @@ public final class SitePlacer {
 			}
 			sand |= ground.is(BlockTags.SAND);
 		}
-		return pattern(level, random, cells, pick(sand ? SAND_PATTERNS : DIRT_PATTERNS, random), true);
+		return pattern(level, random, cells, pickDifferent(sand ? SAND_PATTERNS : DIRT_PATTERNS, random, level, cells), true);
 	}
 
 	/** A pattern laid into a flat cave floor of stone or dirt. */
@@ -891,7 +922,7 @@ public final class SitePlacer {
 				return null;
 			}
 		}
-		return pattern(level, random, cells, pick(CAVE_PATTERNS, random), false);
+		return pattern(level, random, cells, pickDifferent(CAVE_PATTERNS, random, level, cells), false);
 	}
 
 	/** The pattern's cells, row by row: a square of the pattern's size round this block. */
@@ -962,8 +993,8 @@ public final class SitePlacer {
 			if (!fits) {
 				continue;
 			}
-			int period = Math.min(columns - 1,
-					WanderingsTuning.RUNE_MIN_PERIOD + random.nextInt(WanderingsTuning.RUNE_MAX_PERIOD - WanderingsTuning.RUNE_MIN_PERIOD + 1));
+			int maxPeriod = rows == 1 ? Math.min(WanderingsTuning.RUNE_MAX_PERIOD, columns - 2) : Math.min(WanderingsTuning.RUNE_MAX_PERIOD, columns);
+			int period = WanderingsTuning.RUNE_MIN_PERIOD + random.nextInt(Math.max(1, maxPeriod - WanderingsTuning.RUNE_MIN_PERIOD + 1));
 			int[] glyphs = new int[period];
 			for (int i = 0; i < period; i++) {
 				int g;

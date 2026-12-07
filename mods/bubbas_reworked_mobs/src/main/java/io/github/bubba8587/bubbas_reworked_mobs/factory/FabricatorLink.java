@@ -31,14 +31,16 @@ public final class FabricatorLink {
 
 	public static boolean isHeart(ItemStack stack) {
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-		return stack.is(Items.ECHO_SHARD) && data != null && data.copyTag().getBooleanOr(HEART_KEY, false);
+		return !stack.isEmpty() && data != null && data.copyTag().getBooleanOr(HEART_KEY, false);
 	}
 
 	/** What the floor beacon holds: the Infused Gems Mining Fatigue gem (a Fabricator Heart if it won't parse). */
 	public static ItemStack beaconItem(ServerLevel level) {
 		try {
-			return new net.minecraft.commands.arguments.item.ItemParser(level.registryAccess())
+			ItemStack stack = new net.minecraft.commands.arguments.item.ItemParser(level.registryAccess())
 					.parse(new com.mojang.brigadier.StringReader(BEACON_GEM)).createItemStack(1);
+			CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean(HEART_KEY, true));
+			return stack;
 		} catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
 			io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs.LOGGER.warn("Couldn't make the Fabricator's Infused Gems gem; using a Fabricator Heart", e);
 			return heart();

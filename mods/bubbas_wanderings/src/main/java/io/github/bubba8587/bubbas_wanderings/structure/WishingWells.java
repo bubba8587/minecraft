@@ -18,7 +18,10 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.Vec3;
 
 /** Wishing wells: an offering that reaches the water at the bottom is taken, and the well spits up a Wanderite. */
@@ -29,42 +32,67 @@ public final class WishingWells {
 	private WishingWells() {
 	}
 
+	/** Whether this block lies inside any recorded wishing well's water layer. */
+	public static boolean isWellWater(LevelReader level, BlockPos water) {
+		int r = Site.REACH;
+		for (int cx = (water.getX() - r) >> 4; cx <= (water.getX() + r) >> 4; cx++) {
+			for (int cz = (water.getZ() - r) >> 4; cz <= (water.getZ() + r) >> 4; cz++) {
+				ChunkAccess chunk = level.getChunk(cx, cz, ChunkStatus.EMPTY, false);
+				List<Site> sites = chunk == null ? null : chunk.getAttached(ModAttachments.SITES);
+				if (sites == null) {
+					continue;
+				}
+				for (Site site : sites) {
+					if (site.wellWater(water)) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
+	}
+
 	/** Whenever an item is in a water block (vanilla's entity-inside-fluid check): an offering in an unsolved well's water pays. */
 	public static void itemInWater(ServerLevel level, BlockPos water, ItemEntity item) {
 		if (item.isRemoved()) {
 			return;
 		}
-		LevelChunk chunk = level.getChunkSource().getChunkNow(water.getX() >> 4, water.getZ() >> 4);
-		List<Site> sites = chunk == null ? null : chunk.getAttached(ModAttachments.SITES);
-		if (sites == null) {
-			return;
-		}
-		for (int i = 0; i < sites.size(); i++) {
-			Site site = sites.get(i);
-			if (site.solved() || !site.wellWater(water)) {
-				continue;
+		int r = Site.REACH;
+		for (int cx = (water.getX() - r) >> 4; cx <= (water.getX() + r) >> 4; cx++) {
+			for (int cz = (water.getZ() - r) >> 4; cz <= (water.getZ() + r) >> 4; cz++) {
+				LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+				List<Site> sites = chunk == null ? null : chunk.getAttached(ModAttachments.SITES);
+				if (sites == null) {
+					continue;
+				}
+				for (int i = 0; i < sites.size(); i++) {
+					Site site = sites.get(i);
+					if (site.solved() || !site.wellWater(water)) {
+						continue;
+					}
+					ItemStack stack = item.getItem();
+					if (!stack.is(OFFERINGS)) {
+						return;
+					}
+					level.sendParticles(ParticleTypes.SPLASH, item.getX(), item.getY() + 0.2, item.getZ(), WanderingsTuning.WELL_SPLASH_PARTICLES, 0.4, 0.1, 0.4, 0.1);
+					level.playSound(null, water, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, SoundSource.BLOCKS, 1.0F, 1.0F);
+					Vec3 mouth = site.payPoint(site.payAt());
+					for (double y = water.getY() + 1; y < mouth.y; y += 1.0) {
+						level.sendParticles(ParticleTypes.BUBBLE_POP, mouth.x, y, mouth.z, 3, 0.3, 0.2, 0.3, 0.02);
+					}
+					ItemStack rest = stack.copy();
+					rest.shrink(1);
+					Sites.solve(level, chunk, i);
+					if (rest.isEmpty()) {
+						item.discard();
+					} else {
+						item.setItem(rest);
+						item.setPos(mouth);
+						item.setDeltaMovement(site.payMotion(level.getRandom()));
+					}
+					return;
+				}
 			}
-			ItemStack stack = item.getItem();
-			if (!stack.is(OFFERINGS)) {
-				return;
-			}
-			level.sendParticles(ParticleTypes.SPLASH, item.getX(), item.getY() + 0.2, item.getZ(), WanderingsTuning.WELL_SPLASH_PARTICLES, 0.4, 0.1, 0.4, 0.1);
-			level.playSound(null, water, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, SoundSource.BLOCKS, 1.0F, 1.0F);
-			Vec3 mouth = site.payPoint(site.payAt());
-			for (double y = water.getY() + 1; y < mouth.y; y += 1.0) {
-				level.sendParticles(ParticleTypes.BUBBLE_POP, mouth.x, y, mouth.z, 3, 0.3, 0.2, 0.3, 0.02);
-			}
-			ItemStack rest = stack.copy();
-			rest.shrink(1);
-			Sites.solve(level, chunk, i);
-			if (rest.isEmpty()) {
-				item.discard();
-			} else {
-				item.setItem(rest);
-				item.setPos(mouth);
-				item.setDeltaMovement(site.payMotion(level.getRandom()));
-			}
-			return;
 		}
 	}
 }

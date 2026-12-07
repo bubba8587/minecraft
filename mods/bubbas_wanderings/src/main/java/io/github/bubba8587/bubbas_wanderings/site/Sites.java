@@ -10,7 +10,9 @@ import io.github.bubba8587.bubbas_wanderings.advancement.EventTrigger;
 import io.github.bubba8587.bubbas_wanderings.registry.ModAttachments;
 import io.github.bubba8587.bubbas_wanderings.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -71,7 +73,12 @@ public final class Sites {
 
 	/** After a Chisel carving (Totems & Artifacts): an unsolved rune pattern whose blank this is, now matching, pays out. */
 	public static void runeCarved(ServerLevel level, BlockPos pos) {
-		solveWhere(level, pos, site -> site.kind() == Site.Kind.RUNE_PATTERN && site.watches(pos) && site.solvedIn(level));
+		solveWhere(level, pos, site -> site.kind() == Site.Kind.RUNE_PATTERN && site.watches(pos) && site.solvedIn(level), null);
+	}
+
+	/** After a Chisel carving on {@code face}: an unsolved rune pattern whose blank this is, now matching on that face, pays out. */
+	public static void runeCarved(ServerLevel level, BlockPos pos, Direction face) {
+		solveWhere(level, pos, site -> site.kind() == Site.Kind.RUNE_PATTERN && site.watches(pos) && RuneLink.solved(level, site.pos(), site.ref(), face), face);
 	}
 
 	/** When a player falls into water (vanilla's fall distance, read just before entering the water clears it): a lily pad dive's middle solves it. */
@@ -84,6 +91,10 @@ public final class Sites {
 
 	/** Solves every unsolved site that {@code solves} accepts, on the loaded chunks within {@link Site#REACH} of {@code pos}: a site's blocks can cross into the next chunk. */
 	private static void solveWhere(ServerLevel level, BlockPos pos, Predicate<Site> solves) {
+		solveWhere(level, pos, solves, null);
+	}
+
+	private static void solveWhere(ServerLevel level, BlockPos pos, Predicate<Site> solves, @Nullable Direction runeFace) {
 		int r = Site.REACH;
 		for (int cx = (pos.getX() - r) >> 4; cx <= (pos.getX() + r) >> 4; cx++) {
 			for (int cz = (pos.getZ() - r) >> 4; cz <= (pos.getZ() + r) >> 4; cz++) {
@@ -95,7 +106,7 @@ public final class Sites {
 				for (int i = 0; i < sites.size(); i++) {
 					Site site = sites.get(i);
 					if (!site.solved() && solves.test(site)) {
-						solve(level, chunk, i);
+						solve(level, chunk, i, runeFace);
 					}
 				}
 			}
@@ -104,20 +115,24 @@ public final class Sites {
 
 	/** Marks site i of this chunk solved and pays it out (also used by the structure kinds' own checks). */
 	public static void solve(ServerLevel level, LevelChunk chunk, int i) {
+		solve(level, chunk, i, null);
+	}
+
+	private static void solve(ServerLevel level, LevelChunk chunk, int i, @Nullable Direction runeFace) {
 		List<Site> list = new ArrayList<>(chunk.getAttachedOrElse(ModAttachments.SITES, List.of()));
 		Site site = list.get(i);
 		list.set(i, site.asSolved());
 		chunk.setAttached(ModAttachments.SITES, List.copyOf(list));
 		chunk.markUnsaved();
-		pay(level, site);
+		BlockPos payPos = site.kind() == Site.Kind.RUNE_PATTERN && runeFace != null ? site.pos().relative(runeFace) : site.payAt(level);
+		pay(level, site, payPos);
 		if (site.kind() == Site.Kind.RUNE_PATTERN) {
-			RuneLink.solved(level, site, site.payAt(level));
+			RuneLink.solved(level, site, payPos, runeFace);
 		}
 	}
 
 	/** A Wanderite pops out of the site with a short rising chime tune and a burst of sparkles. */
-	private static void pay(ServerLevel level, Site site) {
-		BlockPos pos = site.payAt(level);
+	private static void pay(ServerLevel level, Site site, BlockPos pos) {
 		var at = site.payPoint(pos);
 		double x = at.x;
 		double y = at.y;

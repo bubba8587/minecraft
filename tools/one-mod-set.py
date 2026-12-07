@@ -20,7 +20,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODS = os.path.join(ROOT, "mods")
 OPTIONAL_KEYS = ("suggests", "recommends")
-IS_LOADED = re.compile(r'isModLoaded\(\s*"(bubbas_[a-z_]+)"')
+IS_LOADED = re.compile(r'(?:isModLoaded|allModsLoaded|anyModLoaded)\(\s*"(bubbas_[a-z0-9_]+)"')
 TEXT = (".java", ".json", ".mcfunction", ".gradle")
 
 
@@ -35,7 +35,7 @@ def files(mod, parts):
 	for part in parts:
 		base = os.path.join(MODS, mod, "src", part)
 		for dirpath, _, names in os.walk(base):
-			if "/lang" in dirpath.replace(os.sep, "/"):
+			if "lang" in dirpath.split(os.sep):
 				continue
 			for name in names:
 				if name.endswith(TEXT) and name != "fabric.mod.json":
@@ -89,7 +89,7 @@ def main():
 				for other in sorted(set(mention.findall(m.group(1)))):
 					problems.append(f"mods/{mod}/advancements.json: requires_mods {other} (a load condition): our mods are one set; declare it in depends instead")
 		direct, test_game = depends(mod_id) | {mod_id}, closure(mod_id)
-		for parts, allowed, what in ((("main", "client"), direct, "depends"), (("gametest",), test_game, "test game (its depends, and theirs)")):
+		for parts, allowed, what in ((("main", "client"), direct, "depends"), (("gametest", "test"), test_game, "test game (its depends, and theirs)")):
 			for path in files(mod, parts):
 				rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
 				text = open(path, encoding="utf-8", errors="replace").read()

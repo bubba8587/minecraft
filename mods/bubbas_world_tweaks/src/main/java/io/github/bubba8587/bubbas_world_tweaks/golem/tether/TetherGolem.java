@@ -189,15 +189,24 @@ public class TetherGolem extends AbstractGolem {
 		if (existing >= 0 || this.stations.size() >= WorldTweaksTuning.TETHER_MAX_STATIONS) {
 			return false;
 		}
+		if (this.stationIndex != this.stations.size() - 1 && this.stationIndex != 0) {
+			return false;
+		}
 		TetherPath leg = this.path.copy();
 		if (leg.isEmpty()) {
-			leg.anchor(this.stations.getLast());
+			leg.anchor(this.stations.get(this.stationIndex));
 		}
 		leg.addNode(TetherPath.anchorPoint(imm));
-		this.legs.add(leg);
 		this.closingLeg = null;
-		this.stations.add(imm);
-		this.stationIndex = this.stations.size() - 1;
+		if (this.stationIndex == this.stations.size() - 1) {
+			this.legs.add(leg);
+			this.stations.add(imm);
+			this.stationIndex = this.stations.size() - 1;
+		} else {
+			this.legs.addFirst(leg.reversed());
+			this.stations.addFirst(imm);
+			this.stationIndex = 0;
+		}
 		this.path.anchor(imm);
 		this.cancelReel();
 		return true;
@@ -324,6 +333,9 @@ public class TetherGolem extends AbstractGolem {
 	}
 
 	private void cancelReel() {
+		if (this.transitTargetIndex >= 0 && this.transitTargetIndex != this.stationIndex && !this.stations.isEmpty()) {
+			restoreReturnPath(this.stationIndex, this.transitTargetIndex);
+		}
 		this.reelPauseTicks = 0;
 		this.cargoWaitTicks = 0;
 		this.reelStuckTicks = 0;
@@ -331,6 +343,32 @@ public class TetherGolem extends AbstractGolem {
 		this.landingTicks = 0;
 		this.transitTargetIndex = -1;
 		this.setReeling(false);
+	}
+
+	/** Rebuilds {@link #path} anchored at {@code stations[from]} up to our current position after an aborted transit. */
+	private void restoreReturnPath(int from, int to) {
+		BlockPos home = this.stations.get(from);
+		if (atCurrentStation()) {
+			this.path.anchor(home);
+			return;
+		}
+		TetherPath forward = forwardLeg(from, to);
+		List<Vec3> nodes = forward.nodes();
+		Vec3 here = this.centerPos();
+		int best = 0;
+		double bestDist = Double.MAX_VALUE;
+		for (int i = 0; i < nodes.size(); i++) {
+			double d = nodes.get(i).distanceToSqr(here);
+			if (d < bestDist) {
+				bestDist = d;
+				best = i;
+			}
+		}
+		this.path.clear();
+		for (int i = 0; i <= best; i++) {
+			this.path.addNode(nodes.get(i));
+		}
+		this.path.addNode(here);
 	}
 
 	/** Movement is driven from {@link #tick()} alone. */
@@ -428,24 +466,53 @@ public class TetherGolem extends AbstractGolem {
 			if (server.getGameTime() % WorldTweaksTuning.TETHER_PARTICLE_INTERVAL == 0) {
 				this.path.emitParticles(server, this.centerPos(), server.getGameTime(), false, isDestinationClear(server));
 				if (!this.isReeling() && !this.isFollowing() && !this.legs.isEmpty()) {
-					int legIdx = Math.min(this.stationIndex, this.legs.size() - 1);
 					int nextIdx = (this.stationIndex + 1) % this.stations.size();
 					boolean legValid = isStationClearOrUnloaded(server, this.stations.get(nextIdx));
-					this.legs.get(legIdx).emitParticles(server, this.centerPos(), server.getGameTime(), false, legValid);
+					TetherPath shown = this.stationIndex == this.stations.size() - 1 && this.closingLeg != null
+							? this.closingLeg
+							: this.legs.get(Math.min(this.stationIndex, this.legs.size() - 1));
+					shown.emitParticles(server, this.centerPos(), server.getGameTime(), false, legValid);
 				}
 			}
 		}
 	}
 
-	/** Removes any loaded station whose Lodestone was broken. */
+	/** Removes any loaded station whose Lodestone was broken, keeping surviving legs intact. */
 	private void pruneBrokenStations(ServerLevel server) {
 		for (int i = this.stations.size() - 1; i >= 0; i--) {
 			BlockPos pos = this.stations.get(i);
 			if (server.isLoaded(pos) && !server.getBlockState(pos).is(Blocks.LODESTONE)) {
 				this.stations.remove(i);
-				this.legs.clear();
 				this.closingLeg = null;
-				this.stationIndex = this.stations.isEmpty() ? 0 : Math.min(this.stationIndex, this.stations.size() - 1);
+				if (this.stations.size() < 2) {
+					this.legs.clear();
+				} else if (i == 0) {
+					if (!this.legs.isEmpty()) {
+						this.legs.removeFirst();
+					}
+				} else if (i == this.stations.size()) {
+					if (this.legs.size() >= this.stations.size()) {
+						this.legs.removeLast();
+					}
+				} else {
+					if (i < this.legs.size()) {
+						this.legs.remove(i);
+					}
+					if (i - 1 < this.legs.size()) {
+						TetherPath bridge = new TetherPath();
+						bridge.anchor(this.stations.get(i - 1));
+						bridge.addNode(TetherPath.anchorPoint(this.stations.get(i)));
+						this.legs.set(i - 1, bridge);
+					}
+				}
+				if (this.stations.isEmpty()) {
+					this.stationIndex = 0;
+				} else if (this.stationIndex > i) {
+					this.stationIndex--;
+				} else {
+					this.stationIndex = Math.min(this.stationIndex, this.stations.size() - 1);
+				}
+				this.transitTargetIndex = -1;
 				this.cancelReel();
 				if (!this.stations.isEmpty()) {
 					this.path.anchor(this.stations.get(this.stationIndex));
@@ -457,25 +524,33 @@ public class TetherGolem extends AbstractGolem {
 		}
 	}
 
-	/** Builds {@link #path} with destination {@code to} at index 0 and {@code from} at the end for {@link #tickReel}. */
-	private void loadTransitPath(int from, int to) {
+	/** Forward route with {@code from} at index 0 and {@code to} at the end. */
+	private TetherPath forwardLeg(int from, int to) {
 		TetherPath route = new TetherPath();
 		int n = this.stations.size();
 		if (to == from + 1 && from < this.legs.size()) {
-			route = this.legs.get(from).reversed();
+			route = this.legs.get(from).copy();
 		} else if (from == n - 1 && to == 0) {
 			if (this.closingLeg != null) {
-				route = this.closingLeg.reversed();
+				route = this.closingLeg.copy();
 			} else if (!this.legs.isEmpty()) {
+				TetherPath combined = new TetherPath();
 				for (TetherPath leg : this.legs) {
-					route.append(leg);
+					combined.append(leg);
 				}
+				route = combined.reversed();
 			}
 		}
 		if (route.isEmpty()) {
-			route.anchor(this.stations.get(to));
-			route.addNode(TetherPath.anchorPoint(this.stations.get(from)));
+			route.anchor(this.stations.get(from));
+			route.addNode(TetherPath.anchorPoint(this.stations.get(to)));
 		}
+		return route;
+	}
+
+	/** Builds {@link #path} with destination {@code to} at index 0 and {@code from} at the end for {@link #tickReel}. */
+	private void loadTransitPath(int from, int to) {
+		TetherPath route = forwardLeg(from, to).reversed();
 		this.path.clear();
 		this.path.append(route);
 	}
@@ -497,7 +572,7 @@ public class TetherGolem extends AbstractGolem {
 				cargo.add(holder);
 			}
 		}
-		for (Entity other : server.getEntities(this, this.getBoundingBox().inflate(14.0), e -> e instanceof Leashable l && l.getLeashHolder() == this)) {
+		for (Entity other : server.getEntities(this, this.getBoundingBox().inflate(20.0), e -> e instanceof Leashable l && l.getLeashHolder() == this)) {
 			if (other.isAlive()) {
 				cargo.add(other);
 			}
@@ -822,6 +897,7 @@ public class TetherGolem extends AbstractGolem {
 		output.storeNullable("owner", UUIDUtil.CODEC, this.ownerUuid);
 		output.putBoolean("following", this.isFollowing());
 		output.putBoolean("reeling", this.isReeling());
+		output.putBoolean("reel_suppressed", this.reelSuppressed);
 		output.putInt("reel_pause", this.reelPauseTicks);
 		output.putInt("transit_target", this.transitTargetIndex);
 		if (!this.path.isEmpty()) {
@@ -857,6 +933,7 @@ public class TetherGolem extends AbstractGolem {
 		this.ownerUuid = input.read("owner", UUIDUtil.CODEC).orElse(null);
 		this.setFollowing(input.getBooleanOr("following", false));
 		this.setReeling(input.getBooleanOr("reeling", false));
+		this.reelSuppressed = input.getBooleanOr("reel_suppressed", false);
 		this.reelPauseTicks = input.getIntOr("reel_pause", 0);
 		this.transitTargetIndex = input.getIntOr("transit_target", -1);
 		input.getIntArray("path").ifPresent(this.path::decode);

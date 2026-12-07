@@ -485,6 +485,8 @@ public final class CampMemberMind {
 	private void holdStill() {
 		this.mob.getNavigation().stop();
 		this.mob.getMoveControl().setWait();
+		this.mob.setXxa(0.0F);
+		this.mob.setZza(0.0F);
 	}
 
 	private void clearTarget() {

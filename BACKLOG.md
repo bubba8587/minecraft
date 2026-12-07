@@ -19,7 +19,7 @@ Each with the default that stands until the owner says otherwise.
 
 - **Cristel Lib freezes our structure spacing for players** (`specs/compat.md`, Cristel Lib): find a mod-side opt-out (its `data/cristellib/auto_config/` data) so updates' spacing changes reach players who have it.
 
-- **Flaky tests left by B22 oneModSet** (2026-12-07): `CairnTradeGameTest.aWardEndsTheStare` and `hittingTheStaringEndermanCallsTheTradeOff` (Mobs), `WardingGameTest.pulseSendsARestingWebSpiderDownAndAway` and `CryptWardsGameTest.wardStatueKeepsNearSleepersAsleep` (Totems); details in `specs/quality.md`, "Flaky tests". Fix with the `fix-bug` skill.
+- **Flaky tests left by B22 oneModSet** (2026-12-07): `CairnTradeGameTest.aWardEndsTheStare` and `hittingTheStaringEndermanCallsTheTradeOff` (Mobs); details in `specs/quality.md`, "Flaky tests". Fix with the `fix-bug` skill.
 
 ### Bubba's Reworked Mobs
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).

@@ -92,7 +92,7 @@ Source: `mods/bubbas_reworked_mobs/advancements.json` (`python3 tools/advancemen
 - `dead/factory_reset`: **C** `fabricator_stopped` (players within 16 blocks of the hidden spawner when it's found broken)
 - `dead/hostile_takeover`: **C** (was V) `fabricator_office_looted`: a player unpacks `chests/fabricator_office` (seen through Fabric's loot drops event).
 - `dead/quality_control`: **V** `player_generates_container_loot` `bubbas_reworked_mobs:chests/fabricator_rejects`
-- `dead/change_of_heart` *(cross-mod: Reworked Beacons)*: **V** `inventory_changed` `echo_shard` with `minecraft:custom_data` `{"bubbas_reworked_mobs:fabricator_heart":1b}`
+- `dead/change_of_heart` *(cross-mod: Reworked Beacons)*: **V** `inventory_changed` any item with `minecraft:custom_data` `{"bubbas_reworked_mobs:fabricator_heart":1b}` (the floor beacon's gem or fallback echo shard)
 - `dead/new_management` *(cross-mod: Reworked Beacons)*: **C** `beacon_payload_heart` (players in range of a heart beacon's pulse, unless it's one of a Fabricator's own two beacons)
 - `dead/wither_captain`: **V** `player_killed_entity` `bubbas_reworked_mobs:wither_captain`
 - `dead/nether_star_shards`: **V** `recipe_crafted` `bubbas_reworked_mobs:nether_star_from_shards`

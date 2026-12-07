@@ -94,6 +94,20 @@ def java25(home):
 	return bool(home) and os.path.exists(release) and 'JAVA_VERSION="25' in open(release).read()
 
 
+def find_pinned_version(slug, number):
+	q = urllib.parse.urlencode({"loaders": '["fabric"]', "game_versions": f'["{MC_VERSION}"]'})
+	versions = api_get(f"/project/{urllib.parse.quote(slug)}/version?{q}")
+	for pred in (
+		lambda v: v.get("version_number") == number,
+		lambda v: v.get("version_number", "").startswith((number + "-", number + "+")),
+		lambda v: number in v.get("version_number", ""),
+	):
+		match = next((v for v in versions if pred(v)), None)
+		if match:
+			return match
+	raise RuntimeError(f"no {MC_VERSION} Fabric build matching '{number}' on Modrinth for '{slug}'")
+
+
 def main():
 	args = sys.argv[1:]
 	if len(args) < 2 or "-h" in args or "--help" in args:
@@ -114,7 +128,7 @@ def main():
 	for slug in sorted(slugs, key=lambda x: "@" not in x):
 		name, _, number = slug.partition("@")
 		if number:
-			ver = api_get(f"/project/{urllib.parse.quote(name)}/version/{urllib.parse.quote(number + '-fabric-' + MC_VERSION)}")
+			ver = find_pinned_version(name, number)
 			jars.extend(fetch_mod(name, visited, ver["id"]))
 		else:
 			jars.extend(fetch_mod(slug, visited))

@@ -191,6 +191,9 @@ final class TestSupport {
 					new io.github.bubba8587.bubbas_reworked_mobs.spider.SpunWeb.Strand(new net.minecraft.world.phys.Vec3(-1.5, 0, 0), new net.minecraft.world.phys.Vec3(1.5, 0, 0)),
 					new io.github.bubba8587.bubbas_reworked_mobs.spider.SpunWeb.Strand(new net.minecraft.world.phys.Vec3(0, -1.5, 0), new net.minecraft.world.phys.Vec3(0, 1.5, 0))));
 			level.addFreshEntity(web);
+			java.util.UUID owner = java.util.UUID.randomUUID();
+			io.github.bubba8587.bubbas_reworked_mobs.spider.SpiderTerritories.claim(level, owner, web);
+			io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> io.github.bubba8587.bubbas_reworked_mobs.spider.SpiderTerritories.release(level, owner));
 			var spider = net.minecraft.world.entity.EntityTypes.SPIDER.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 			spider.snapTo(g.x, g.y, g.z, 0.0F, 0.0F);
 			spider.setPersistenceRequired();

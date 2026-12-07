@@ -28,7 +28,7 @@ public class ChiselItem extends Item {
 		Direction face = context.getClickedFace();
 		Player player = context.getPlayer();
 		BlockState state = level.getBlockState(pos);
-		if (!Runes.carvable(level, pos, state) || (player != null && !player.mayUseItemAt(pos, face, context.getItemInHand()))) {
+		if (!Runes.carvable(level, pos, state) || (player != null && !player.mayUseItemAt(pos.relative(face), face, context.getItemInHand()))) {
 			return InteractionResult.PASS;
 		}
 		if (!level.isClientSide()) {

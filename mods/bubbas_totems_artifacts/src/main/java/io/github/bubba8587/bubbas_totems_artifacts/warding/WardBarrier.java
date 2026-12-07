@@ -26,7 +26,7 @@ final class WardBarrier {
 	private record Seen(Vec3 pos, long time) {
 	}
 
-	private static final Map<Mob, Seen> LAST_OUTSIDE = new WeakHashMap<>();
+	private static final Map<Mob, Map<WardShape, Seen>> LAST_OUTSIDE = new WeakHashMap<>();
 
 	private WardBarrier() {
 	}
@@ -51,23 +51,29 @@ final class WardBarrier {
 	private static void pushBack(Mob mob, WardShape area, long now) {
 		boolean inside = area.contains(mob.position());
 		Vec3 normal = area.exitNormal(mob.position(), mob.isNoGravity());
-		Vec3 motion = mob.getDeltaMovement();
-		double inward = motion.dot(normal);
+		Map<WardShape, Seen> seenByArea = LAST_OUTSIDE.computeIfAbsent(mob, k -> new WeakHashMap<>());
 		if (!inside) {
-			LAST_OUTSIDE.put(mob, new Seen(mob.position(), now));
-			if (inward >= 0) {
+			seenByArea.put(area, new Seen(mob.position(), now));
+			if (normal.lengthSqr() == 0) {
 				return;
 			}
+		}
+		Vec3 motion = mob.getDeltaMovement();
+		double inward = motion.dot(normal);
+		if (!inside && inward >= 0) {
+			return;
 		}
 		if (inward < 0) {
 			motion = motion.subtract(normal.scale(inward));
 		}
 		if (inside) {
-			Seen last = LAST_OUTSIDE.get(mob);
+			Seen last = seenByArea.get(area);
 			if (last != null && last.time >= now - 1) {
-				Vec3 at = mob.position().add(normal.scale(area.depth(mob.position(), normal) + 0.01));
+				Vec3 at = !area.contains(last.pos) && last.pos.distanceToSqr(mob.position()) < 16.0
+						? last.pos
+						: mob.position().add(normal.scale(area.depth(mob.position(), normal) + 0.01));
 				mob.setPos(at.x, at.y, at.z);
-				LAST_OUTSIDE.put(mob, new Seen(at, now));
+				seenByArea.put(area, new Seen(at, now));
 			} else if (!(mob instanceof PathfinderMob walker && WardFleeGoal.isTrapped(walker))) {
 				motion = motion.add(normal.scale(NUDGE));
 			}

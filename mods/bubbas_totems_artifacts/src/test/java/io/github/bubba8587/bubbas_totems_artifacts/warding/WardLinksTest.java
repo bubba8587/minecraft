@@ -74,13 +74,25 @@ class WardLinksTest {
 
 	@Test
 	void aConcaveLoopKeepsItsNotchOutside() {
-		// An L-shaped base: six statues, 20 apart.
-		List<BlockPos> ell = sorted(new BlockPos(0, 64, 0), new BlockPos(40, 64, 0), new BlockPos(40, 64, 20), new BlockPos(20, 64, 20),
-				new BlockPos(20, 64, 40), new BlockPos(0, 64, 40));
+		// An L-shaped base whose inner notch corners are > 40 apart (30,30 to 60,30 and 30,60 -> diagonal 42.4) so they don't link across the notch.
+		List<BlockPos> ell = sorted(new BlockPos(0, 64, 0), new BlockPos(30, 64, 0), new BlockPos(60, 64, 0), new BlockPos(60, 64, 30),
+				new BlockPos(30, 64, 30), new BlockPos(30, 64, 60), new BlockPos(0, 64, 60), new BlockPos(0, 64, 30));
 		assertTrue(WardLinks.closed(ell));
 		ColumnShape shape = WardLinks.shape(ell);
-		assertTrue(shape.contains(10.5, 64, 30.5), "in the L's leg");
-		assertTrue(shape.contains(30.5, 64, 10.5), "in the L's foot");
+		assertTrue(shape.contains(15.5, 64, 45.5), "in the L's leg");
+		assertTrue(shape.contains(45.5, 64, 15.5), "in the L's foot");
+		assertFalse(shape.contains(45.5, 64, 45.5), "the concave notch stays outside");
+		assertEquals(Vec3.ZERO, shape.exitNormal(new Vec3(45.5, 64, 45.5), false), "far outside a diagonal/notch has no barrier normal");
+	}
+
+	@Test
+	void denseOctagonAndThinTriangleStillCountAsClosed() {
+		List<BlockPos> octagon = sorted(
+				new BlockPos(0, 64, 17), new BlockPos(12, 64, 12), new BlockPos(17, 64, 0), new BlockPos(12, 64, -12),
+				new BlockPos(0, 64, -17), new BlockPos(-12, 64, -12), new BlockPos(-17, 64, 0), new BlockPos(-12, 64, 12));
+		assertTrue(WardLinks.closed(octagon), "an 8-statue octagon with crossing chords is still closed");
+		List<BlockPos> triangle = sorted(new BlockPos(0, 64, 0), new BlockPos(15, 64, 0), new BlockPos(30, 64, 4));
+		assertTrue(WardLinks.closed(triangle), "a thin closed triangle is still closed");
 	}
 
 	@Test
@@ -91,6 +103,7 @@ class WardLinksTest {
 		assertEquals(0.2, wall.depth(new Vec3(0.2, 64, 10.5), out), 1e-9);
 		Vec3 facing = wall.exitNormal(new Vec3(-0.4, 64, 10.5), false);
 		assertEquals(-1.0, facing.x, 1e-9, "outside, the face it would cross");
+		assertEquals(Vec3.ZERO, wall.exitNormal(new Vec3(-2.5, 64, 10.5), false), "two blocks away has no barrier normal");
 	}
 
 	@Test

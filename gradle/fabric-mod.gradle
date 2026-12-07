@@ -256,7 +256,9 @@ tasks.matching { it.name == 'runClientGameTest' }.configureEach { t ->
 }
 
 // Our mods this one requires, on the dev game's classpath (B22 oneModSet): gradle/bubbas-deps.gradle.
-apply from: rootProject.file('gradle/bubbas-deps.gradle')
+if (publishedMod) {
+	apply from: rootProject.file('gradle/bubbas-deps.gradle')
+}
 
 // Modrinth upload (specs/releasing.md): `./gradlew :<mod>:modrinth`, from CI on a release tag. Only for a mod whose
 // gradle.properties names its `modrinth_project` (set once the owner clears it for Modrinth, B14 modrinthAiCompliant).

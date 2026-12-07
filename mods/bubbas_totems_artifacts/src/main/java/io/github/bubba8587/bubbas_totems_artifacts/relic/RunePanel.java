@@ -10,18 +10,24 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts;
 import io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.VaultBlock;
 import net.minecraft.world.level.block.entity.vault.VaultBlockEntity;
 import net.minecraft.world.level.block.entity.vault.VaultConfig;
+import net.minecraft.world.level.block.entity.vault.VaultState;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.storage.loot.LootTable;
 
@@ -81,6 +87,19 @@ public record RunePanel(List<BlockPos> cells, Direction face, List<Integer> rune
 		}
 	}
 
+	/** After a block's runes are cleared (broken, replaced, or reshaped): any panel watching it goes out if no longer solved. */
+	public static void cleared(ServerLevel level, BlockPos pos) {
+		List<RunePanel> panels = level.getChunkAt(pos).getAttached(ModAttachments.RUNE_PANELS);
+		if (panels == null) {
+			return;
+		}
+		for (RunePanel panel : panels) {
+			if (panel.cells.contains(pos)) {
+				panel.light(level, panel.solved(level));
+			}
+		}
+	}
+
 	/** Lights or puts out every cell's rune; each lit one is toward the panel's nearest vault (its enchanting particles fly there). */
 	public void light(Level level, boolean lit) {
 		for (BlockPos cell : cells) {
@@ -91,9 +110,28 @@ public record RunePanel(List<BlockPos> cells, Direction face, List<Integer> rune
 
 	private void open(ServerLevel level, Player player) {
 		for (BlockPos pos : vaults) {
-			if (level.getBlockEntity(pos) instanceof VaultBlockEntity vault && vault.getServerData() != null) {
-				VaultBlockEntity.Server.tryInsertKey(level, pos, level.getBlockState(pos), vault.getConfig(), vault.getServerData(),
-						vault.getSharedData(), player, key());
+			BlockState state = level.getBlockState(pos);
+			if (!(state.getBlock() instanceof VaultBlock) || !(level.getBlockEntity(pos) instanceof VaultBlockEntity vault) || vault.getServerData() == null) {
+				continue;
+			}
+			VaultState vs = state.getValue(VaultBlock.STATE);
+			if (vs == VaultState.UNLOCKING || vs == VaultState.EJECTING) {
+				continue;
+			}
+			boolean woke = vs == VaultState.INACTIVE;
+			BlockState active = woke ? state.setValue(VaultBlock.STATE, VaultState.ACTIVE) : state;
+			if (woke) {
+				level.setBlock(pos, active, Block.UPDATE_ALL);
+			}
+			VaultBlockEntity.Server.tryInsertKey(level, pos, active, vault.getConfig(), vault.getServerData(),
+					vault.getSharedData(), player, key());
+			BlockState after = level.getBlockState(pos);
+			if (after.getBlock() instanceof VaultBlock && after.getValue(VaultBlock.STATE) == VaultState.UNLOCKING) {
+				if (player instanceof ServerPlayer serverPlayer) {
+					CriteriaTriggers.GENERATE_LOOT.trigger(serverPlayer, vault.getConfig().lootTable());
+				}
+			} else if (woke) {
+				level.setBlock(pos, state, Block.UPDATE_ALL);
 			}
 		}
 	}

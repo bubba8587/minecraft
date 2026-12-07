@@ -43,7 +43,7 @@ public class BeginningAreaGameTest {
 	private static void run(GameTestHelper helper, int r, int every, Runnable source) {
 		Runnable undo = WithMobs.field(helper);
 		int period = TotemsTuning.BEGINNING_AREA_PULSE_TICKS;
-		for (int t = every; t <= period + every; t += every) {
+		for (int t = every; t <= period; t += every) {
 			helper.runAfterDelay(t, () -> source.run());
 		}
 		helper.runAfterDelay(period + 110, () -> {

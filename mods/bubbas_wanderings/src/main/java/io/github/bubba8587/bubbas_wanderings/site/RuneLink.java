@@ -60,10 +60,18 @@ public final class RuneLink {
 		return null;
 	}
 
+	/** Whether the blank cell now carries its ref cell's rune on this face. */
+	public static boolean solved(Level level, BlockPos pos, BlockPos ref, Direction face) {
+		if (LINK == null || face == null) {
+			return false;
+		}
+		int target = LINK.at(level, ref, face);
+		return target >= 0 && LINK.at(level, pos, face) == target;
+	}
+
 	/** Whether the blank cell now carries its ref cell's rune. */
 	public static boolean solved(Level level, BlockPos pos, BlockPos ref) {
-		Direction face = face(level, ref);
-		return face != null && LINK.at(level, pos, face) == LINK.at(level, ref, face);
+		return solved(level, pos, ref, face(level, ref));
 	}
 
 	/** The open block in front of the blank cell. */
@@ -73,8 +81,8 @@ public final class RuneLink {
 	}
 
 	/** After a rune pattern pays: its runes glow and vanish. */
-	static void solved(ServerLevel level, Site site, BlockPos payAt) {
-		Direction face = face(level, site.ref());
+	static void solved(ServerLevel level, Site site, BlockPos payAt, @Nullable Direction knownFace) {
+		Direction face = knownFace != null ? knownFace : face(level, site.ref());
 		if (LINK != null && face != null) {
 			LINK.glowAndVanish(level, site.pos(), face, payAt);
 		}

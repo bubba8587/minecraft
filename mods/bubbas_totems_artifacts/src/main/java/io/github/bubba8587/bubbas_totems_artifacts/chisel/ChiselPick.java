@@ -41,14 +41,14 @@ public final class ChiselPick {
 	/** The rune a Chisel carves, or -1 when it cycles. */
 	public static int chosen(ItemStack stack) {
 		Integer rune = stack.get(ModComponents.CHISEL_RUNE);
-		return rune == null ? -1 : rune;
+		return rune != null && rune >= 0 && rune < ChiselTuning.RUNES ? rune : -1;
 	}
 
 	/** Client to server: the hand holding the Chisel and the rune picked (-1: cycle). */
 	public record Payload(InteractionHand hand, int rune) implements CustomPacketPayload {
 		public static final Type<Payload> TYPE = new Type<>(BubbasTotemsArtifacts.id("chisel_pick"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Payload> CODEC = StreamCodec.composite(
-				ByteBufCodecs.idMapper(i -> InteractionHand.values()[i], InteractionHand::ordinal), Payload::hand,
+				ByteBufCodecs.idMapper(i -> i == 1 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, InteractionHand::ordinal), Payload::hand,
 				ByteBufCodecs.VAR_INT, Payload::rune,
 				Payload::new);
 

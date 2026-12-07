@@ -11,36 +11,51 @@ import net.minecraft.world.entity.player.Player;
 
 /** A player carried on a reeling Tether Golem's lead hangs and swings under it as on a rope. */
 public final class TetherLead {
-	private static final Map<Integer, Integer> GOLEM_BY_PLAYER = new ConcurrentHashMap<>();
+	private static final Map<Integer, Integer> SERVER_GOLEM = new ConcurrentHashMap<>();
+	private static final Map<Integer, Integer> CLIENT_GOLEM = new ConcurrentHashMap<>();
 
 	private TetherLead() {
+	}
+
+	private static Map<Integer, Integer> map(Player player) {
+		return player.level().isClientSide() ? CLIENT_GOLEM : SERVER_GOLEM;
 	}
 
 	/** Called by each golem every tick on both sides: notes the player it is carrying. */
 	static void note(TetherGolem golem) {
 		if (golem.isReeling() && golem.getLeashHolder() instanceof Player player) {
-			GOLEM_BY_PLAYER.put(player.getId(), golem.getId());
+			map(player).put(player.getId(), golem.getId());
 		}
 	}
 
+	public static void unregister(Player player) {
+		map(player).remove(player.getId());
+	}
+
+	public static void clearClient() {
+		CLIENT_GOLEM.clear();
+	}
+
 	public static void clearAll() {
-		GOLEM_BY_PLAYER.clear();
+		SERVER_GOLEM.clear();
+		CLIENT_GOLEM.clear();
 	}
 
 	/** Called for each player every tick on both sides. */
 	public static void tick(Player player) {
-		Integer id = GOLEM_BY_PLAYER.get(player.getId());
+		Map<Integer, Integer> active = map(player);
+		Integer id = active.get(player.getId());
 		if (id == null) {
 			return;
 		}
 		Entity entity = player.level().getEntity(id);
 		if (!(entity instanceof TetherGolem golem) || !golem.isAlive() || !golem.isReeling() || golem.getLeashHolder() != player) {
 			if (!player.level().isClientSide() || entity != null) {
-				GOLEM_BY_PLAYER.remove(player.getId(), id);
+				active.remove(player.getId(), id);
 			}
 			return;
 		}
-		if (player.getAbilities().flying || player.isSpectator()) {
+		if (player.getAbilities().flying || player.isSpectator() || player.isPassenger() || player.isSleeping() || RopeSwingPhysics.holdsRope(player)) {
 			return;
 		}
 		RopeSwingPhysics.hangFrom(player, golem.centerPos(), WorldTweaksTuning.TETHER_PLAYER_SLACK);

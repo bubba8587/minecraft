@@ -103,12 +103,14 @@ public final class SoulBurning {
 			return;
 		}
 		float fire = campfire ? SoulfireTuning.UNDEAD_CAMPFIRE_CONTACT_DAMAGE : SoulfireTuning.UNDEAD_FIRE_CONTACT_DAMAGE;
+		var fireSource = entity.damageSources().source(campfire ? Soulfire.SOUL_CAMPFIRE : Soulfire.SOUL_FIRE);
 		if (isUndead(entity)) {
-			entity.hurtServer(level, entity.damageSources().source(campfire ? Soulfire.SOUL_CAMPFIRE : Soulfire.SOUL_FIRE), fire);
+			entity.hurtServer(level, fireSource, fire);
 		} else if (fireResistant(entity)) {
-			entity.hurtServer(level, entity.damageSources().source(Soulfire.SOUL_SEAR), vanillaAmount - fire);
+			var searSource = entity.damageSources().source(Soulfire.SOUL_SEAR);
+			entity.hurtServer(level, searSource, mitigatedContactSear(level, entity, vanillaAmount - fire, fireSource, searSource));
 		} else {
-			entity.hurtServer(level, entity.damageSources().source(campfire ? Soulfire.SOUL_CAMPFIRE : Soulfire.SOUL_FIRE), vanillaAmount);
+			entity.hurtServer(level, fireSource, vanillaAmount);
 		}
 	}
 
@@ -118,18 +120,40 @@ public final class SoulBurning {
 			return;
 		}
 		float lava = SoulfireTuning.LAVA_CONTACT_DAMAGE;
+		var lavaSource = entity.damageSources().source(Soulfire.SOUL_LAVA);
 		boolean hurt;
 		if (isUndead(entity)) {
-			hurt = entity.hurtServer(level, entity.damageSources().lava(), lava);
+			hurt = entity.hurtServer(level, lavaSource, lava);
 		} else if (fireResistant(entity)) {
-			hurt = entity.hurtServer(level, entity.damageSources().source(Soulfire.SOUL_SEAR), lava * (SoulfireTuning.SOUL_BONUS - 1.0F));
+			var searSource = entity.damageSources().source(Soulfire.SOUL_SEAR);
+			hurt = entity.hurtServer(level, searSource, mitigatedContactSear(level, entity, lava * (SoulfireTuning.SOUL_BONUS - 1.0F), lavaSource, searSource));
 		} else {
-			hurt = entity.hurtServer(level, entity.damageSources().source(Soulfire.SOUL_LAVA), lava * SoulfireTuning.SOUL_BONUS);
+			hurt = entity.hurtServer(level, lavaSource, lava * SoulfireTuning.SOUL_BONUS);
 		}
 		if (hurt && !entity.isSilent()) {
 			level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.GENERIC_BURN, entity.getSoundSource(), 0.4F,
 					2.0F + entity.getRandom().nextFloat() * 0.4F);
 		}
+	}
+
+	/** Keeps Fire Resistance from increasing armored contact/lava damage (soul_sear bypasses armor for burn ticks). */
+	private static float mitigatedContactSear(ServerLevel level, Entity entity, float raw,
+			net.minecraft.world.damagesource.DamageSource fireSource, net.minecraft.world.damagesource.DamageSource searSource) {
+		if (!(entity instanceof net.minecraft.world.entity.LivingEntity living)) {
+			return raw;
+		}
+		float reduced = net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(living, raw, fireSource,
+				(float) living.getArmorValue(), (float) living.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS));
+		float fireProt = net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, living, fireSource);
+		float searProt = net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, living, searSource);
+		if (fireProt > searProt) {
+			float fireKeep = 1.0F - Math.min(20.0F, fireProt) / 25.0F;
+			float searKeep = 1.0F - Math.min(20.0F, searProt) / 25.0F;
+			if (searKeep > 0.0F) {
+				reduced *= fireKeep / searKeep;
+			}
+		}
+		return reduced;
 	}
 
 	/** The once-a-second burn while soul-burning: normal burn damage, plus the soul bonus against the living. */

@@ -39,10 +39,13 @@ abstract class CarvedPumpkinTetherGolemMixin {
 		if (match == null) {
 			return;
 		}
+		BlockPos pumpkinPos = match.getBlock(0, 0, 0).getPos();
+		BlockPos lodestonePos = match.getBlock(0, 1, 0).getPos();
+		if (!pumpkinPos.equals(lodestonePos.above())) {
+			return;
+		}
 		TetherGolem golem = TetherGolems.TETHER_GOLEM.create(level, EntitySpawnReason.TRIGGERED);
 		if (golem != null) {
-			BlockPos pumpkinPos = match.getBlock(0, 0, 0).getPos();
-			BlockPos lodestonePos = match.getBlock(0, 1, 0).getPos();
 			level.setBlock(pumpkinPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
 			level.levelEvent(2001, pumpkinPos, Block.getId(match.getBlock(0, 0, 0).getState()));
 			golem.snapTo(lodestonePos.getX() + 0.5, lodestonePos.getY() + 1.15, lodestonePos.getZ() + 0.5, 0.0F, 0.0F);

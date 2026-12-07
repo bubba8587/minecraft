@@ -29,9 +29,11 @@ public final class SwingingVineFeature implements Feature {
 
 	@Override
 	public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+		int chunkX = origin.getX() & ~15;
+		int chunkZ = origin.getZ() & ~15;
 		for (int attempt = 0; attempt < 8; attempt++) {
-			int ax = origin.getX() + random.nextInt(16);
-			int az = origin.getZ() + random.nextInt(16);
+			int ax = chunkX + random.nextInt(16);
+			int az = chunkZ + random.nextInt(16);
 			int topY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, ax, az);
 			BlockPos leafA = findUndersideLeaf(level, ax, topY, az);
 			if (leafA == null) {

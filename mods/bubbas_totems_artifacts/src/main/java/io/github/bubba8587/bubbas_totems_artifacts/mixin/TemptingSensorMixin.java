@@ -16,6 +16,7 @@ abstract class TemptingSensorMixin {
 	@Inject(method = "playerHoldingTemptation", at = @At("HEAD"), cancellable = true)
 	private void bta$herdingTotem(PathfinderMob mob, Player player, CallbackInfoReturnable<Boolean> cir) {
 		if (Herding.isLivestock(mob) && Herding.holds(player)) {
+			io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "herding_led");
 			cir.setReturnValue(true);
 		}
 	}

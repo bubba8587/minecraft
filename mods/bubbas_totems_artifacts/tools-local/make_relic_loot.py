@@ -71,14 +71,13 @@ SOCKET = {"type": "bubbas_infused_gems:socket_random_gems", "count": 1, "infusio
 
 
 def guard_gear():
-	return {"fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": ["bubbas_infused_gems"]}],
-		"type": "minecraft:empty", "pools": [
+	return {"type": "minecraft:empty", "pools": [
 			{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:iron_chestplate", "modifier": SOCKET}]},
 			{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:iron_sword", "modifier": dict(SOCKET, prefer_harmful=0.75)}]},
 		]}
 
 
-# kind: chance per chest of one loose gem (Infused Gems only), infusion, tier
+# kind: chance per chest of one loose gem, infusion, tier
 VAULT_GEMS = {
 	"grand": (0.50, [3, 3, 4], [2, 3, 3]),
 	"small": (0.75, [2, 3, 3], [1, 2, 2]),
@@ -88,8 +87,7 @@ VAULT_GEMS = {
 
 def vault_gem(kind):
 	chance, infusion, tier = VAULT_GEMS[kind]
-	return {"fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": ["bubbas_infused_gems"]}],
-		"type": "minecraft:chest", "pools": [{"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": chance}, "entries": [
+	return {"type": "minecraft:chest", "pools": [{"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": chance}, "entries": [
 			{"type": "minecraft:item", "name": "bubbas_infused_gems:gem",
 				"modifier": {"type": "bubbas_infused_gems:random_gem", "infusion": infusion, "tier": tier, "variant": "normal"}}]}]}
 
@@ -102,17 +100,12 @@ PRIME_WEAPONS = {
 }
 
 
-def prime_weapon(kind, gems):
+def prime_weapon(kind):
 	weapons, levels, (count, infusion, tier) = PRIME_WEAPONS[kind]
-	mods = [enchanted(levels)]
-	if gems:
-		mods.append({"type": "bubbas_infused_gems:socket_random_gems", "count": count, "gear": "weapon", "infusion": infusion, "tier": tier,
-			"variant": "normal", "prefer_harmful": 0.75})
-	entries = [{"type": "minecraft:item", "name": w, "weight": n, "modifier": mods if len(mods) > 1 else mods[0]} for w, n in weapons]
-	table = {"type": "minecraft:chest", "pools": [{"rolls": 1, "entries": entries}]}
-	if gems:
-		table = {"fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": ["bubbas_infused_gems"]}], **table}
-	return table
+	mods = [enchanted(levels), {"type": "bubbas_infused_gems:socket_random_gems", "count": count, "gear": "weapon", "infusion": infusion, "tier": tier,
+			"variant": "normal", "prefer_harmful": 0.75}]
+	entries = [{"type": "minecraft:item", "name": w, "weight": n, "modifier": mods} for w, n in weapons]
+	return {"type": "minecraft:chest", "pools": [{"rolls": 1, "entries": entries}]}
 
 
 def main():
@@ -126,9 +119,8 @@ def main():
 	for kind in VAULT_GEMS:
 		(OUT / "relic_vault" / f"gem_{kind}.json").write_text(json.dumps(vault_gem(kind), indent=2) + "\n")
 	for kind in PRIME_WEAPONS:
-		for gems in (False, True):
-			path = OUT / "relic_vault" / f"prime_weapon_{kind}{'_gems' if gems else ''}.json"
-			path.write_text(json.dumps(prime_weapon(kind, gems), indent=2) + "\n")
+		path = OUT / "relic_vault" / f"prime_weapon_{kind}.json"
+		path.write_text(json.dumps(prime_weapon(kind), indent=2) + "\n")
 
 
 if __name__ == "__main__":

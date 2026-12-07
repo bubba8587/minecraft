@@ -76,7 +76,11 @@ public final class RuneCarvings {
 		List<Face> found = new ArrayList<>();
 		for (int cx = (centre.getX() - radius) >> 4; cx <= (centre.getX() + radius) >> 4; cx++) {
 			for (int cz = (centre.getZ() - radius) >> 4; cz <= (centre.getZ() + radius) >> 4; cz++) {
-				for (Runes.Carving c : level.getChunk(cx, cz).getAttachedOrElse(ModAttachments.RUNES, List.of())) {
+				ChunkAccess chunk = level.getChunk(cx, cz, net.minecraft.world.level.chunk.status.ChunkStatus.FULL, false);
+				if (chunk == null) {
+					continue;
+				}
+				for (Runes.Carving c : chunk.getAttachedOrElse(ModAttachments.RUNES, List.of())) {
 					BlockPos p = c.pos();
 					if (Math.abs(p.getX() - centre.getX()) <= radius && Math.abs(p.getY() - centre.getY()) <= radius && Math.abs(p.getZ() - centre.getZ()) <= radius) {
 						found.add(new Face(p, c.face(), c.rune(), c.lit()));

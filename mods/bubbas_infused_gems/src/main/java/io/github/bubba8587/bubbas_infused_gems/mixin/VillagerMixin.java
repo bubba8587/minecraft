@@ -30,6 +30,9 @@ public abstract class VillagerMixin {
 		if (gem > vanilla) {
 			for (MerchantOffer offer : ((Villager) (Object) this).getOffers()) {
 				int cut = (int) Math.floor(gem * offer.getBaseCostA().getCount());
+				if (hotv != null) {
+					cut = Math.max(cut, 1);
+				}
 				if (cut > 0) {
 					offer.addToSpecialPriceDiff(-cut);
 				}

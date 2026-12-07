@@ -10,10 +10,7 @@ public final class WanderingsTuning {
 	/** Columns a chunk tries for its site's kind before falling back to the next kind. */
 	public static final int COLUMN_TRIES = 12;
 
-	/**
-	 * Surface kind weights (out of 16): lone block, dig pattern, cold campfire, mushroom ring, flower ring, standing stones,
-	 * trilithon, twin boulders. A kind that finds no spot falls back to the others.
-	 */
+	/** Surface kind weights (out of 24, with the later kinds below). */
 	public static final int SURFACE_LONE_WEIGHT = 3;
 	public static final int SURFACE_DIG_WEIGHT = 2;
 	public static final int SURFACE_CAMPFIRE_WEIGHT = 2;
@@ -22,7 +19,7 @@ public final class WanderingsTuning {
 	public static final int SURFACE_STANDING_STONES_WEIGHT = 2;
 	public static final int SURFACE_TRILITHON_WEIGHT = 1;
 	public static final int SURFACE_TWIN_BOULDERS_WEIGHT = 2;
-	/** Cave kind weights (out of 13): lone block, dig pattern, cold campfire (cave mouths only), mushroom ring. */
+	/** Cave kind weights (out of 20, with the later kinds below). */
 	public static final int CAVE_LONE_WEIGHT = 4;
 	public static final int CAVE_DIG_WEIGHT = 4;
 	public static final int CAVE_CAMPFIRE_WEIGHT = 2;

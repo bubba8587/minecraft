@@ -60,8 +60,12 @@ public final class RuneRenderer {
 	private static final int[][] CORNERS = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } };
 	/** Each block texture's first frame and average colour, read once per loaded texture. */
 	private static final Map<SpriteContents, Texture> TEXTURES = new WeakHashMap<>();
+	/** Key for per-face lit easing without truncating BlockPos bits. */
+	private record LitKey(BlockPos pos, Direction face) {
+	}
+
 	/** How lit each carving is now (0..1), easing toward lit or out; keyed by position and face. */
-	private static final Map<Long, Float> LIT = new HashMap<>();
+	private static final Map<LitKey, Float> LIT = new HashMap<>();
 	/** Each letter's set pixels (x, y from the top), read from vanilla's font texture. */
 	private static boolean[][][] glyphs;
 	private static long lastFrame;
@@ -78,6 +82,12 @@ public final class RuneRenderer {
 	}
 
 	public static void initialize() {
+		net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES).registerReloadListener(
+				io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts.id("rune_glyphs"),
+				(net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> {
+					glyphs = null;
+					TEXTURES.clear();
+				});
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
 			ClientLevel level = Minecraft.getInstance().level;
 			if (level == null) {
@@ -110,7 +120,7 @@ public final class RuneRenderer {
 
 	private static List<Pixel> collect(ClientLevel level, Vec3 cam, float step) {
 		List<Pixel> out = new ArrayList<>();
-		Map<Long, Float> seen = new HashMap<>();
+		Map<LitKey, Float> seen = new HashMap<>();
 		int reach = (int) Math.ceil(ChiselTuning.DRAW_RANGE / 16.0);
 		int ccx = BlockPos.containing(cam).getX() >> 4;
 		int ccz = BlockPos.containing(cam).getZ() >> 4;
@@ -133,8 +143,8 @@ public final class RuneRenderer {
 	}
 
 	/** How lit a carving is this frame: eased toward 1 while its panel is solved or its block is powered, toward 0 otherwise. */
-	private static float lit(ClientLevel level, Runes.Carving c, float step, Map<Long, Float> seen) {
-		long key = c.pos().asLong() * 6 + c.face().ordinal();
+	private static float lit(ClientLevel level, Runes.Carving c, float step, Map<LitKey, Float> seen) {
+		LitKey key = new LitKey(c.pos(), c.face());
 		float target = c.lit() || level.hasNeighborSignal(c.pos()) ? 1.0F : 0.0F;
 		float was = LIT.getOrDefault(key, target);
 		float now = was < target ? Math.min(target, was + step) : Math.max(target, was - step);
@@ -145,11 +155,11 @@ public final class RuneRenderer {
 	}
 
 	/** Adds one carving's pixels to out. */
-	private static void decal(ClientLevel level, Runes.Carving c, Vec3 cam, double maxSq, float step, Map<Long, Float> seen, List<Pixel> out) {
+	private static void decal(ClientLevel level, Runes.Carving c, Vec3 cam, double maxSq, float step, Map<LitKey, Float> seen, List<Pixel> out) {
 		BlockPos pos = c.pos();
 		Direction face = c.face();
 		BlockState state = level.getBlockState(pos);
-		if (!Runes.carvable(level, pos, state) || c.rune() >= ChiselTuning.RUNES || level.getBlockState(pos.relative(face)).isSolidRender()) {
+		if (!Runes.carvable(level, pos, state) || c.rune() < 0 || c.rune() >= ChiselTuning.RUNES || level.getBlockState(pos.relative(face)).isSolidRender()) {
 			return;
 		}
 		double distSq = cam.distanceToSqr(Vec3.atCenterOf(pos));

@@ -57,7 +57,7 @@ public final class WardLinks {
 	}
 
 	/** A shown link display. */
-	private record Shown(ServerPlayer player, BlockPos statue, long until) {
+	private record Shown(ServerLevel level, ServerPlayer player, BlockPos statue, long until) {
 	}
 
 	/** Which style is drawn (tests switch it to shoot each). */
@@ -99,9 +99,11 @@ public final class WardLinks {
 	/** Loaded Warding statues this one links to. */
 	public static List<BlockPos> neighbours(ServerLevel level, BlockPos pos) {
 		Holder<PoiType> type = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(STATUE_POI);
-		return level.getPoiManager().getInRange(t -> t.is(type), pos, WardingTuning.LINK_MAX_DISTANCE + 1, PoiManager.Occupancy.ANY)
+		int searchRadius = (int) Math.ceil(Math.hypot(WardingTuning.LINK_MAX_DISTANCE, WardingTuning.LINK_MAX_RISE));
+		return level.getPoiManager().getInRange(t -> t.is(type), pos, searchRadius, PoiManager.Occupancy.ANY)
 				.map(r -> r.getPos())
 				.filter(p -> !p.equals(pos) && links(pos, p) && level.isLoaded(p) && isStatue(level, p))
+				.sorted(Comparator.<BlockPos>comparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ).thenComparingInt(BlockPos::getY))
 				.toList();
 	}
 
@@ -187,18 +189,7 @@ public final class WardLinks {
 
 	/** Whether the group's links close round an inside (more columns than its walls alone). */
 	public static boolean closed(List<BlockPos> statues) {
-		ColumnShape shape = shape(statues);
-		int walls = 0;
-		for (int i = 0; i < statues.size(); i++) {
-			for (int j = i + 1; j < statues.size(); j++) {
-				if (links(statues.get(i), statues.get(j))) {
-					BlockPos a = statues.get(i);
-					BlockPos b = statues.get(j);
-					walls += Math.abs(a.getX() - b.getX()) + Math.abs(a.getZ() - b.getZ()) + 1;
-				}
-			}
-		}
-		return shape.columns() > walls;
+		return shape(statues).enclosed();
 	}
 
 	/** One Warding statue pulse: index it, and put or refresh its group's ward. */
@@ -223,7 +214,7 @@ public final class WardLinks {
 	public static void show(ServerPlayer player, BlockPos statue) {
 		ServerLevel level = (ServerLevel) player.level();
 		SHOWN.removeIf(s -> s.player == player);
-		SHOWN.add(new Shown(player, statue.immutable(), level.getGameTime() + WardingTuning.LINK_SHOW_TICKS));
+		SHOWN.add(new Shown(level, player, statue.immutable(), level.getGameTime() + WardingTuning.LINK_SHOW_TICKS));
 		draw(level, player, statue);
 		level.playSound(null, statue, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.8F, 0.6F);
 	}
@@ -233,10 +224,14 @@ public final class WardLinks {
 		if (!SHOWN.isEmpty()) {
 			for (Iterator<Shown> it = SHOWN.iterator(); it.hasNext();) {
 				Shown s = it.next();
-				if (s.player.isRemoved() || now > s.until) {
+				if (s.player.isRemoved() || s.player.level() != s.level) {
 					it.remove();
-				} else if (s.player.level() == level && now % WardingTuning.LINK_SHOW_EVERY == 0) {
-					draw(level, s.player, s.statue);
+				} else if (s.level == level) {
+					if (now > s.until || !level.isLoaded(s.statue) || !isStatue(level, s.statue)) {
+						it.remove();
+					} else if (now % WardingTuning.LINK_SHOW_EVERY == 0) {
+						draw(level, s.player, s.statue);
+					}
 				}
 			}
 		}
@@ -245,7 +240,7 @@ public final class WardLinks {
 
 	/** Links as lines to each linked statue; the spacing guide as spokes along the ground, their ends at the nearest and farthest link distance. */
 	private static void draw(ServerLevel level, ServerPlayer player, BlockPos statue) {
-		if (!isStatue(level, statue)) {
+		if (!level.isLoaded(statue) || !isStatue(level, statue)) {
 			return;
 		}
 		Vec3 from = Vec3.atBottomCenterOf(statue).add(0, 1.0, 0);

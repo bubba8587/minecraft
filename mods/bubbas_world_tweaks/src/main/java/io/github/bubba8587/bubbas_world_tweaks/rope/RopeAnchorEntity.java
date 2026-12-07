@@ -180,13 +180,17 @@ public class RopeAnchorEntity extends Entity {
 		if (cur >= WorldTweaksTuning.ROPE_MAX_LENGTH || this.deployedCount < cur || !this.roomBelowEnd()) {
 			return false;
 		}
+		if (this.natural) {
+			this.natural = false;
+			this.breakChance = 0;
+			this.paidLength = WorldTweaksTuning.ROPE_SEGMENT_LENGTH;
+		}
 		this.entityData.set(DATA_LENGTH, Math.min(WorldTweaksTuning.ROPE_MAX_LENGTH, cur + WorldTweaksTuning.ROPE_SEGMENT_LENGTH));
 		this.paidLength = Math.max(this.paidLength, cur) + WorldTweaksTuning.ROPE_SEGMENT_LENGTH;
 		this.deployHanging();
 		return true;
 	}
 
-	/** Deploys vertical hanging blocks downward from anchorPos.below() up to ropeLength. */
 	/** Whether the block under the rope's lowest hanging block is free for more rope. */
 	private boolean roomBelowEnd() {
 		BlockState below = this.level().getBlockState(this.anchorPos().below(this.deployedCount + 1));
@@ -261,8 +265,11 @@ public class RopeAnchorEntity extends Entity {
 
 	/** Grabs the rope/vine end so the given player begins swinging from anchorPos. */
 	public boolean startSwing(Player player) {
-		if (this.level().isClientSide() || !EntitySelector.NO_SPECTATORS.test(player)) {
+		if (this.level().isClientSide() || !EntitySelector.NO_SPECTATORS.test(player) || player.isPassenger() || player.isSleeping()) {
 			return false;
+		}
+		if (player.isFallFlying()) {
+			player.stopFallFlying();
 		}
 		RopeAnchorEntity existing = RopeSwingPhysics.activeSwing(player);
 		if (existing != null && existing != this) {
@@ -473,7 +480,7 @@ public class RopeAnchorEntity extends Entity {
 
 	/** The rope's whole length while held, measured from its anchor point: exactly where its hanging blocks would end (blocks). */
 	public double heldLength() {
-		return Math.max(WorldTweaksTuning.ROPE_MIN_GRIP, this.ropeLength() + this.anchorRise());
+		return Math.max(1.0, this.ropeLength() + this.anchorRise());
 	}
 
 	/** How far below its anchor point this rope reaches when it hangs as blocks (blocks). */
@@ -519,7 +526,8 @@ public class RopeAnchorEntity extends Entity {
 			return false;
 		}
 		BlockPos imm = farPos.immutable();
-		if (imm.equals(this.anchorPos()) || !Ropes.isValidAnchorBlock(this.level().getBlockState(imm), this.isVine())) {
+		if (imm.equals(this.anchorPos()) || !Ropes.isValidAnchorBlock(this.level().getBlockState(imm), this.isVine())
+				|| Ropes.findAnchorAt(this.level(), imm) != null) {
 			return false;
 		}
 		double dist = Math.sqrt(imm.distSqr(this.anchorPos()));
@@ -527,7 +535,7 @@ public class RopeAnchorEntity extends Entity {
 		if (dist > this.ropeLength() + 1.5) {
 			if (holder instanceof Player player) {
 				player.sendOverlayMessage(Component.translatable("message.bubbas_world_tweaks.rope_too_short",
-						(int) Math.ceil(dist - 1.5), this.ropeLength()));
+						(int) Math.ceil(dist), this.ropeLength()));
 			}
 			return false;
 		}
@@ -664,7 +672,7 @@ public class RopeAnchorEntity extends Entity {
 		}
 		if (m == MODE_SWINGING) {
 			Entity holder = this.level().getEntity(this.holderId());
-			if (!(holder instanceof Player player) || !player.isAlive() || player.isSpectator()) {
+			if (!(holder instanceof Player player) || !player.isAlive() || player.isSpectator() || player.isPassenger() || player.isSleeping()) {
 				this.stopSwing();
 				return;
 			}
@@ -723,7 +731,9 @@ public class RopeAnchorEntity extends Entity {
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
 		output.putBoolean("Vine", this.isVine());
-		output.putByte("Mode", this.mode() == MODE_SWINGING || this.mode() == MODE_SETTLING ? MODE_HANGING : this.mode());
+		boolean transientMode = this.mode() == MODE_SWINGING || this.mode() == MODE_SETTLING;
+		output.putByte("Mode", transientMode ? MODE_HANGING : this.mode());
+		output.putBoolean("Redeploy", transientMode || this.redeployOnLoad);
 		output.putInt("Length", this.ropeLength());
 		output.store("Anchor", BlockPos.CODEC, this.anchorPos());
 		output.store("FarAnchor", BlockPos.CODEC, this.farAnchorPos());
@@ -741,7 +751,7 @@ public class RopeAnchorEntity extends Entity {
 		this.entityData.set(DATA_VINE, input.getBooleanOr("Vine", false));
 		byte mode = input.getByteOr("Mode", MODE_HANGING);
 		this.entityData.set(DATA_MODE, mode == MODE_SWINGING || mode == MODE_SETTLING ? MODE_HANGING : mode);
-		this.redeployOnLoad = mode == MODE_SWINGING || mode == MODE_SETTLING;
+		this.redeployOnLoad = input.getBooleanOr("Redeploy", mode == MODE_SWINGING || mode == MODE_SETTLING);
 		this.entityData.set(DATA_LENGTH, input.getIntOr("Length", WorldTweaksTuning.ROPE_SEGMENT_LENGTH));
 		input.read("Anchor", BlockPos.CODEC).ifPresent(pos -> this.entityData.set(DATA_ANCHOR, pos));
 		input.read("FarAnchor", BlockPos.CODEC).ifPresent(pos -> this.entityData.set(DATA_FAR_ANCHOR, pos));

@@ -44,12 +44,12 @@ Loom-woven grabbable and swingable **Rope** and **Swinging Vines**, plus natural
 
 - Package `rope`: `Ropes`, `RopeItem`, `HangingRopeBlock` (two registered blocks, `hanging_rope` and `hanging_vine`: the hanging line is real blocks so it can be clicked, lit and broken), `RopeAnchorEntity` (holds the length, the modes hanging, swinging, settling and spanned), `RopeSwingPhysics`, `SwingingVineFeature`.
 - Client: `client/rope/{RopeAnchorRenderer,RopeAnchorRenderState}`.
-- Tests: `RopeGameTest` (5), `RopeClientGameTest` (`-PclientTests=rope`, includes weaving at the loom).
+- Tests: `RopeGameTest` (10), `RopeClientGameTest` (`-PclientTests=rope`, includes weaving at the loom).
 
 ## Not vanilla, and why
 
 - The pendulum is hand-written: vanilla's `Leashable` is elastic and pulls an entity toward its holder, which bounces.
-- A jump off the rope is sent from the server with the player's last known movement (`ServerPlayer.getKnownMovement`), because the server holds no velocity for a player.
+- A leap off the rope applies upward lift on the local client (which owns its true swing velocity) while the server releases the hold.
 
 ## Open
 

@@ -373,7 +373,7 @@ public class WardingGameTest {
 	 * Milestone. A vanilla spider resting up in a spun web drops down and
 	 * scuttles away from the holder on a Totem of Warding pulse.
 	 */
-	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = TestSupport.TALL_FIELD, maxTicks = 120)
+	@GameTest(structure = TestSupport.TALL_FIELD, maxTicks = 120)
 	public void pulseSendsARestingWebSpiderDownAndAway(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 200, 4, false, false));

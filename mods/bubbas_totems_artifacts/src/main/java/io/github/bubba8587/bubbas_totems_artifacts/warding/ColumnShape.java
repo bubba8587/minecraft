@@ -19,6 +19,7 @@ public final class ColumnShape implements WardShape {
 	private final int[] low;
 	private final int[] high;
 	private final AABB bounds;
+	private final boolean enclosed;
 
 	/** A column's height range: lowest covered block, and the block just above the highest. */
 	public interface Span {
@@ -41,12 +42,13 @@ public final class ColumnShape implements WardShape {
 		}
 	}
 
-	private ColumnShape(int x0, int z0, int width, int length, BitSet cells, Span span) {
+	private ColumnShape(int x0, int z0, int width, int length, BitSet cells, Span span, boolean enclosed) {
 		this.x0 = x0;
 		this.z0 = z0;
 		this.width = width;
 		this.length = length;
 		this.cells = cells;
+		this.enclosed = enclosed;
 		this.low = new int[width * length];
 		this.high = new int[width * length];
 		int minY = Integer.MAX_VALUE;
@@ -97,7 +99,7 @@ public final class ColumnShape implements WardShape {
 			line(wall, width, s[0] - x0, s[1] - z0, s[2] - x0, s[3] - z0);
 		}
 		if (!fill) {
-			return new ColumnShape(x0, z0, width, length, wall, span);
+			return new ColumnShape(x0, z0, width, length, wall, span, false);
 		}
 		BitSet outside = new BitSet(width * length);
 		ArrayDeque<Integer> queue = new ArrayDeque<>();
@@ -129,7 +131,7 @@ public final class ColumnShape implements WardShape {
 		BitSet inside = new BitSet(width * length);
 		inside.set(0, width * length);
 		inside.andNot(outside);
-		return new ColumnShape(x0, z0, width, length, inside, span);
+		return new ColumnShape(x0, z0, width, length, inside, span, inside.cardinality() > wall.cardinality());
 	}
 
 	private static void seed(BitSet wall, BitSet outside, ArrayDeque<Integer> queue, int x, int z, int width) {
@@ -166,6 +168,11 @@ public final class ColumnShape implements WardShape {
 	/** Columns covered (for reports and tests). */
 	public int columns() {
 		return cells.cardinality();
+	}
+
+	/** Whether the walls enclose at least one interior column beyond the deduplicated wall cells. */
+	public boolean enclosed() {
+		return enclosed;
 	}
 
 	/** The cell index of column (x, z), or -1 when it isn't covered. */
@@ -206,8 +213,8 @@ public final class ColumnShape implements WardShape {
 		int bx = Mth.floor(from.x);
 		int bz = Mth.floor(from.z);
 		if (!contains(from)) {
-			// Outside: the side of the nearest covered neighbour column it faces.
-			Vec3 best = AXES[0];
+			// Outside: the side of the nearest covered neighbour column it faces, or ZERO if not beside a face.
+			Vec3 best = Vec3.ZERO;
 			double bestGap = Double.MAX_VALUE;
 			for (int a = 0; a < 4; a++) {
 				Vec3 n = AXES[a];
@@ -218,6 +225,24 @@ public final class ColumnShape implements WardShape {
 					if (gap < bestGap) {
 						bestGap = gap;
 						best = n;
+					}
+				}
+			}
+			if (vertical) {
+				int here = index(bx, bz);
+				if (here >= 0) {
+					if (from.y < low[here]) {
+						double gap = low[here] - from.y;
+						if (gap < 1.0 && gap < bestGap) {
+							bestGap = gap;
+							best = AXES[5];
+						}
+					} else if (from.y >= high[here]) {
+						double gap = from.y - high[here];
+						if (gap < 1.0 && gap < bestGap) {
+							bestGap = gap;
+							best = AXES[4];
+						}
 					}
 				}
 			}

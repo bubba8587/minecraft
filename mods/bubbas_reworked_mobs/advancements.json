@@ -359,7 +359,6 @@
 					"conditions": {
 						"items": [
 							{
-								"items": "minecraft:echo_shard",
 								"predicates": {
 									"minecraft:custom_data": "{\"bubbas_reworked_mobs:fabricator_heart\":1b}"
 								}

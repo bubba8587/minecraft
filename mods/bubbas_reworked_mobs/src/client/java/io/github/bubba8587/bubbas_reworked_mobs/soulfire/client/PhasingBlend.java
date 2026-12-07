@@ -20,6 +20,7 @@ public final class PhasingBlend {
 	private static final class Span {
 		int total;
 		int lastRemaining;
+		int lastTick = Integer.MIN_VALUE;
 		boolean carriedOn;
 	}
 
@@ -28,12 +29,21 @@ public final class PhasingBlend {
 			return 1.0F;
 		}
 		int remaining = phasing.getDuration();
+		if (remaining <= 0) {
+			return 0.0F;
+		}
 		Span span = SPANS.computeIfAbsent(entity, e -> new Span());
-		if (remaining > span.lastRemaining) {
+		int tick = entity.tickCount;
+		boolean fresh = span.total <= 0 || tick - span.lastTick > 2 || tick < span.lastTick;
+		if (fresh) {
+			span.carriedOn = false;
+			span.total = remaining;
+		} else if (remaining > span.lastRemaining) {
 			span.carriedOn = span.lastRemaining > 1;
 			span.total = remaining;
 		}
 		span.lastRemaining = remaining;
+		span.lastTick = tick;
 		return SoulfireTuning.phasingBlindness(span.total, span.total - remaining + partialTicks, span.carriedOn);
 	}
 }

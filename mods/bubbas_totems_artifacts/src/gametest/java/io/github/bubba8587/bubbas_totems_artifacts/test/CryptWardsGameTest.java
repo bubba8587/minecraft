@@ -27,7 +27,7 @@ public class CryptWardsGameTest {
 	private static final String CRYPT_FIELD = TestSupport.NS + ":crypt_field";
 
 	/** A warding statue keeps a sleeper 5 blocks off asleep through an explosion; one 7 blocks off wakes. */
-	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	@GameTest(environment = "bubbas_totems_artifacts-test:crypt_wards", structure = TestSupport.FIELD, maxTicks = 40)
 	public void wardStatueKeepsNearSleepersAsleep(GameTestHelper helper) {
 		BlockPos statue = new BlockPos(3, 1, 8);
 		BlockPos near = statue.east(TotemsTuning.STATUE_RADIUS);

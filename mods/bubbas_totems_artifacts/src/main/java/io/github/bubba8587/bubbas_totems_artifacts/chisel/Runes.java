@@ -27,7 +27,7 @@ public final class Runes {
 		public static final Codec<Carving> CODEC = RecordCodecBuilder.create(i -> i.group(
 				BlockPos.CODEC.fieldOf("pos").forGetter(Carving::pos),
 				Direction.CODEC.fieldOf("face").forGetter(Carving::face),
-				Codec.INT.fieldOf("rune").forGetter(Carving::rune),
+				Codec.intRange(0, ChiselTuning.RUNES - 1).fieldOf("rune").forGetter(Carving::rune),
 				Codec.BOOL.optionalFieldOf("lit", false).forGetter(Carving::lit),
 				BlockPos.CODEC.optionalFieldOf("toward").forGetter(Carving::toward)).apply(i, Carving::new));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Carving> STREAM_CODEC = StreamCodec.composite(
@@ -92,7 +92,7 @@ public final class Runes {
 				}
 			}
 		}
-		if (rune >= 0) {
+		if (rune >= 0 && rune < ChiselTuning.RUNES) {
 			list.add(new Carving(pos.immutable(), face, rune, false, Optional.empty()));
 		}
 		put(chunk, list);
@@ -122,10 +122,10 @@ public final class Runes {
 	}
 
 	/** Clears every rune on a block (it was broken or replaced). */
-	public static void clear(ChunkAccess chunk, BlockPos pos) {
+	public static boolean clear(ChunkAccess chunk, BlockPos pos) {
 		List<Carving> old = chunk.getAttached(ModAttachments.RUNES);
 		if (old == null) {
-			return;
+			return false;
 		}
 		List<Carving> list = new ArrayList<>(old.size());
 		for (Carving c : old) {
@@ -135,7 +135,9 @@ public final class Runes {
 		}
 		if (list.size() != old.size()) {
 			put(chunk, list);
+			return true;
 		}
+		return false;
 	}
 
 	private static void put(ChunkAccess chunk, List<Carving> list) {

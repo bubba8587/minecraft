@@ -95,6 +95,8 @@ public final class DrownedMind {
 	private long boatHitAt;
 	/** Hunting: no grab before this game time (the beat after a boat breaks). */
 	private long grabAt;
+	private boolean huntingBoat;
+	private boolean inBreakBeat;
 	private final Travel<BlockPos> travel = new Travel<>(DrownedTuning.PATH_TRIES, DrownedTuning.SPOT_FORGET_TICKS, DrownedTuning.PATH_PAUSE_TICKS);
 	private final Attempts<UUID> victims = new Attempts<>(DrownedTuning.LUNGE_TRIES, DrownedTuning.VICTIM_FORGET_TICKS);
 	private LurkSpots.@Nullable Spot spot;
@@ -218,9 +220,9 @@ public final class DrownedMind {
 		return !phases.is(State.IDLE) && !hunting();
 	}
 
-	/** Chasing a swimmer: vanilla's melee chase goal runs (its beat is over). */
+	/** Chasing a swimmer: vanilla's melee chase goal runs (its beat is over, and not pounding a boat or waiting out a break beat). */
 	public boolean hunting() {
-		return phases.is(State.HUNT) && !phases.settling();
+		return phases.is(State.HUNT) && !phases.settling() && !huntingBoat && !inBreakBeat;
 	}
 
 	/** Vanilla's swim control should swim (not walk the floor): travelling, joining, backing off, warded off. */
@@ -762,6 +764,8 @@ public final class DrownedMind {
 		dryTicks = 0;
 		boatHitAt = 0L;
 		grabAt = 0L;
+		huntingBoat = false;
+		inBreakBeat = false;
 		phases.go(State.HUNT, why);
 		drowned.playSound(SoundEvents.DROWNED_AMBIENT_WATER, 1.0F, 1.2F);
 		return true;
@@ -770,20 +774,28 @@ public final class DrownedMind {
 	private void tickHunt(Drowned drowned, ServerLevel level) {
 		LivingEntity target = victim;
 		if (target == null || !target.isAlive() || target.level() != level) {
+			huntingBoat = false;
+			inBreakBeat = false;
 			toIdle(drowned, "lost its victim");
 			return;
 		}
 		AbstractBoat boat = boatOf(level, target);
 		if (boat != null ? !boated(level, drowned, target) : !grabbable(level, drowned, target)) {
+			huntingBoat = false;
+			inBreakBeat = false;
 			toIdle(drowned, "lost its victim");
 			return;
 		}
 		if (drowned.distanceToSqr(target) > DrownedTuning.HUNT_GIVE_UP * DrownedTuning.HUNT_GIVE_UP) {
+			huntingBoat = false;
+			inBreakBeat = false;
 			toIdle(drowned, "its victim got away");
 			return;
 		}
 		dryTicks = boat != null || afloat(target) ? 0 : dryTicks + 1;
 		if (dryTicks > DrownedTuning.HUNT_DRY_TICKS) {
+			huntingBoat = false;
+			inBreakBeat = false;
 			toIdle(drowned, "its victim left the water");
 			return;
 		}
@@ -797,10 +809,26 @@ public final class DrownedMind {
 		}
 		long time = level.getGameTime();
 		if (boat != null) {
+			huntingBoat = true;
+			inBreakBeat = false;
 			tickBoat(drowned, level, target, boat, time);
 			return;
 		}
-		if (time >= grabAt && drowned.getBoundingBox().inflate(DrownedTuning.HUNT_GRAB_REACH).intersects(target.getBoundingBox())) {
+		if (huntingBoat) {
+			huntingBoat = false;
+			grabAt = Math.max(grabAt, time + DrownedTuning.BOAT_BREAK_BEAT);
+		}
+		if (time < grabAt) {
+			inBreakBeat = true;
+			if (drowned.getTarget() != null) {
+				drowned.setTarget(null);
+			}
+			drowned.getNavigation().stop();
+			drowned.getLookControl().setLookAt(target, 30.0F, 30.0F);
+			return;
+		}
+		inBreakBeat = false;
+		if (drowned.getBoundingBox().inflate(DrownedTuning.HUNT_GRAB_REACH).intersects(target.getBoundingBox())) {
 			grab(drowned, level, target);
 			return;
 		}
@@ -817,9 +845,9 @@ public final class DrownedMind {
 		if (drowned.getTarget() != null) {
 			drowned.setTarget(null);
 		}
-		drowned.getNavigation().stop();
 		drowned.getLookControl().setLookAt(boat, 30.0F, 30.0F);
-		if (!drowned.getBoundingBox().inflate(DrownedTuning.HUNT_GRAB_REACH).intersects(boat.getBoundingBox())) {
+		boolean inReach = drowned.getBoundingBox().inflate(DrownedTuning.HUNT_GRAB_REACH).intersects(boat.getBoundingBox());
+		if (!inReach) {
 			boatHitAt = Math.max(boatHitAt, time + DrownedTuning.BOAT_REACH_BEAT);
 		} else if (time >= boatHitAt) {
 			boatHitAt = time + DrownedTuning.BOAT_HIT_INTERVAL;
@@ -829,9 +857,18 @@ public final class DrownedMind {
 			boat.hurtServer(level, drowned.damageSources().mobAttack(drowned), DrownedTuning.BOAT_HIT_DAMAGE);
 			if (boat.isRemoved()) {
 				level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, drowned.getSoundSource(), 1.0F, 1.0F);
+				huntingBoat = false;
+				inBreakBeat = true;
 				grabAt = time + DrownedTuning.BOAT_BREAK_BEAT;
 				return;
 			}
+		}
+		if (inReach) {
+			drowned.getNavigation().stop();
+		} else if (!drowned.isInWater() || !drowned.getSensing().hasLineOfSight(rider)) {
+			drowned.getNavigation().moveTo(boat, DrownedTuning.TRAVEL_SPEED);
+		} else {
+			drowned.getNavigation().stop();
 		}
 		if (drowned.isInWater()) {
 			swimAfter(drowned, rider, boat.position());
