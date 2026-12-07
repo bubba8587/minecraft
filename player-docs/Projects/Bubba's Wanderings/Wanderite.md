@@ -21,6 +21,7 @@
 
 ## Usage
 
+- Currency for [[Wanderite Trades]]: every wandering trader sells 3 rare goods for it.
 - Crafting a [[Block of Wanderite]].
 
 ## Crafting
@@ -39,3 +40,4 @@
 
 - [[Block of Wanderite]]
 - [[Puzzle Sites]]
+- [[Wanderite Trades]]

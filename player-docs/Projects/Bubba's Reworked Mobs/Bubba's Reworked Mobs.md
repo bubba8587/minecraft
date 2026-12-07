@@ -153,12 +153,12 @@ side: client and server
 - Pillager outposts work like camps: a captain and 6 pillagers instead of endless spawning, and their banners are the key.
 - In the Nether, piglin brute outposts with hoglin pens and a portal room stand in crimson forests and the Nether wastes; bigger ones have a [[Boss Piglin]] on a throne.
 
-## Trader posts and wandering visitors
+## Trader posts
 
-*Main articles: [[Trader Posts]], [[Wandering Visitors]]*
+*Main article: [[Trader Posts]]*
 
 - Small market squares with a striped stall, llama pens and a campfire, on plains, meadows, savannas and desert edges.
-- The wandering trader—along with three specialist visitors (**Wandering Explorer**, **Wandering Apothecary**, and **Wandering Drover**, sharing a 40/20/20/20% pool)—arrives behind the counter of a nearby post, with llamas tied up in the pens.
+- The wandering trader arrives behind the counter of a nearby post, with llamas tied up in the pens. With [[Bubba's Wanderings]] installed, its [[Wandering Visitors]] come too.
 
 ## Bogged
 
@@ -236,6 +236,7 @@ side: client and server
 - Requires Fabric API and [Stormie's Spiders](https://modrinth.com/mod/stormies-spiders), which makes spiders climb walls.
 - Only this mod's own undead are changed: normal zombies and skeletons from spawners and other mods behave as usual.
 - Optional: [[Bubba's Totems & Artifacts]], whose [[Grave Talisman]] and [[Totem of Warding]] sense and calm this mod's sleeping undead, and whose [[Totem of Keeping]] does not work against Soulfire deaths without Soulguard.
+- Optional: [[Bubba's Wanderings]], whose [[Wandering Visitors]] also come to trader posts.
 - Everything here works the same without them.
 
 ## See also

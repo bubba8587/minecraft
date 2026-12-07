@@ -260,7 +260,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 ## Wanderings
 
 - **Site**: one small exploration puzzle placed by worldgen, recorded on its chunk (an attachment) as its kind, the block whose state solves it and an optional second block it reads; solved by any block change that leaves it right, or (rings) by a player standing in it, it pays one Wanderite, once. Player pages call it a **puzzle site**. (`site/Site`, `site/Sites`, `specs/wanderings/README.md`)
-- **Wanderite**: the item a solved site pays, meant as currency for a top trade tier at the Wandering Trader and Wandering Visitors. (`registry/ModItems`, `specs/wanderings/README.md`)
+- **Wanderite**: the item a solved site pays, the currency of the Wanderite trades: 3 rare goods per visit at the Wandering Trader and each Wandering Visitor. (`registry/ModItems`, `specs/wanderings/README.md`)
 - **Lone block**: a site of one mossy cobblestone on a hilltop, ledge, tree top or stalagmite tip; breaking it solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
 - **Dig pattern**: a site made of an X of 9 ground blocks; digging its centre solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
 - **Cold campfire**: a site of one unlit campfire on a hilltop or in a cave mouth; lighting a campfire there solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)

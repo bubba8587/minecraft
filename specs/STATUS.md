@@ -203,9 +203,9 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: sites recorded on their chunk, checked on any block change or a player standing in a ring, paying one Wanderite once with a chime tune ([§](wanderings/README.md#sites))
 - built: lone block, dig pattern, cold campfire and mushroom ring sites above ground and in caves; flower ring, standing stones, trilithon and twin boulders above ground; about 1 in 25 chunks each layer ([§](wanderings/README.md#where-sites-go))
 - designed: lily pad dive, flower pots on a bench, complete the pattern, wishing well, look-through, stepping stones, flagpole, rune pattern ([§](wanderings/README.md#kinds-still-to-build))
-- built: Wandering Explorer, Wandering Apothecary and Wandering Drover sharing the Wandering Trader spawn pool (40/20/20/20 %), moved here from Reworked Mobs ([§](wanderings/README.md))
+- built: Wandering Explorer, Wandering Apothecary and Wandering Drover sharing the Wandering Trader spawn pool (40/20/20/20 %), visiting Reworked Mobs' trader posts when it is installed ([§](wanderings/README.md#wandering-visitors))
 - built: a Wanderite trade tier at the Wandering Trader and the three Wandering Visitors, 3 trades per visit ([§](wanderings/README.md#wanderite-trades))
-- designed: optional links to Totems & Artifacts (rune pattern) and Reworked Mobs (flagpole's resting dead) ([§](wanderings/README.md#compatibility))
+- built: optional links to Reworked Mobs (trader post arrivals), Infused Gems (the Apothecary's gem trade) and Totems & Artifacts (the Explorer's relic map shred); designed: the rune pattern (Totems) and the flagpole's resting dead (Reworked Mobs) ([§](wanderings/README.md#compatibility))
 - dropped: item frames, target blocks, polished stone in caves, flower counting or breaking in order, a treeline gap, desert wells, abandoned camps, a ring around a giant mushroom, waterfall plunges, anything in the Nether ([§](wanderings/README.md#kinds-still-to-build))
 
 ## Repo

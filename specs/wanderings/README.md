@@ -1,7 +1,7 @@
 <!-- dte:B15,B16 -->
 # Bubba's Wanderings (spec)
 
-**Status: started.** Mod id `bubbas_wanderings`; "Bubba's Wanderings" is a working name. Player pages: `player-docs/Projects/Bubba's Wanderings/` (an overview, Puzzle Sites, a page per site kind, Wanderite, Block of Wanderite). Small puzzles all over the world, above ground and in caves, in the spirit of Breath of the Wild's Koroks: notice something odd, put it right, and a **Wanderite** pops out. Wanderite is a currency for a top trade tier at the Wandering Trader and the three Wandering Visitors ([Wandering Visitors](../wanderers.md)). That tier is designed, not built ([Wanderite trades](#wanderite-trades)).
+**Status: started.** Mod id `bubbas_wanderings`; "Bubba's Wanderings" is a working name. Player pages: `player-docs/Projects/Bubba's Wanderings/` (an overview, Puzzle Sites, a page per site kind, Wanderite, Block of Wanderite, Wandering Visitors, Wanderite Trades). Small puzzles all over the world, above ground and in caves, in the spirit of Breath of the Wild's Koroks: notice something odd, put it right, and a **Wanderite** pops out. Wanderite buys a top trade tier ([Wanderite trades](#wanderite-trades)) at the Wandering Trader and the three Wandering Visitors, who live in this mod ([Wandering Visitors](#wandering-visitors)).
 
 ## Owner's rules
 
@@ -10,6 +10,7 @@
 - **Every puzzle can be retried** (owner): a site checks only the current state of its blocks, nothing gets used up, and any block of the right kind counts. Puzzles that a wrong move ruins for good (breaking flowers in order, say) are out.
 - **No crazy systems** (owner): one small shared system for every kind.
 - **Wanderite trade tier** at all four traders: the vanilla Wandering Trader, Explorer, Apothecary and Drover (see [Wanderite trades](#wanderite-trades)).
+- **The Wandering Visitors live here** (owner): the Wandering Explorer, Apothecary and Drover belong to Wanderings, so all four traders and their Wanderite trades are one mod. Reworked Mobs keeps trader posts and never depends on Wanderings.
 
 ## How it works
 
@@ -53,7 +54,7 @@ An item (`bubbas_wanderings:wanderite`, uncommon rarity), in the Ingredients tab
 
 ## Advancements
 
-From `advancements.json` (`tools/advancements.py`), in the vanilla Adventure tab: **Off the Beaten Path** (first Wanderite in the inventory) and its child **Seen It All** (challenge, 100 xp), one criterion per site kind on the mod's `bubbas_wanderings:event` trigger. Every payout sends `solved_<kind>` to the players within `SOLVE_CREDIT_RANGE` (16) blocks of the site, so co-op solves count for everyone there. A new kind needs its criterion in `advancements.json`: the core test `solvesCountTowardTheChecklist` fails until the checklist names every kind.
+From `advancements.json` (`tools/advancements.py`), in the vanilla Adventure tab: **Off the Beaten Path** (first Wanderite in the inventory) and its child **Seen It All** (challenge, 100 xp), one criterion per site kind on the mod's `bubbas_wanderings:event` trigger. Every payout sends `solved_<kind>` to the players within `SOLVE_CREDIT_RANGE` (16) blocks of the site, so co-op solves count for everyone there. A new kind needs its criterion in `advancements.json`: the core test `solvesCountTowardTheChecklist` fails until the checklist names every kind. **Fellow Travelers** (goal, `bubbas_wanderings:fellow_travelers`, under vanilla's "What a Deal!"): trade with an Explorer, an Apothecary and a Drover. Reworked Mobs' "Open for Business" (trade at a trader post) counts any entity in `#bubbas_reworked_mobs:trader_post_traders`; Wanderings adds its three Visitors to that tag from its own jar.
 
 ## Numbers
 
@@ -99,28 +100,69 @@ outside its biomes, stones on broken ground) falls back to another kind rolled b
 
 ## Compatibility
 
-Optional links to Bubba's other mods, all planned with the kinds and trades that use them (none built; each adds the mod to `suggests` in `fabric.mod.json` when it lands). Wanderings needs none of them.
+Wanderings needs none of Bubba's other mods; each link below is optional and listed in `suggests` in `fabric.mod.json`.
 
-| Installed with | Adds |
-|---|---|
-| Totems & Artifacts | The rune pattern site, carved with its chisel runes ([Kinds still to build](#kinds-still-to-build)). |
-| Reworked Mobs | An inert resting undead beside each flagpole ([Kinds still to build](#kinds-still-to-build)). |
-| Infused Gems | An effect gem among the Apothecary's Wanderite trades ([Wanderite trades](#wanderite-trades)). |
+| Installed with | Adds | Status |
+|---|---|---|
+| Reworked Mobs | Its trader posts draw arrivals from the Visitors' pool, through Reworked Mobs' public hook `api/TraderPostArrivals.CHOOSE_TYPE` (`compat/ReworkedMobsTraderPosts`, registered only when that mod is loaded); the Visitors count for its "Open for Business" advancement. An inert resting undead beside each flagpole. | built; flagpole planned |
+| Infused Gems | An effect gem among the Apothecary's Wanderite trades ([Wanderite trades](#wanderite-trades)). | built |
+| Totems & Artifacts | A Relic Map Shred among the Explorer's emerald sales, rolled by Totems' loot table `gameplay/trader_relic_shred` (an empty table without that mod). The rune pattern site, carved with its chisel runes. | built; rune pattern planned |
+
+## Wandering Visitors
+
+Three roaming specialists that share the vanilla Wandering Trader's spawn pool and, with Reworked Mobs installed, visit its trader posts.
+
+- **Shared spawn pool:** whenever a Wandering Trader spawns naturally (`mixin/WanderingTraderSpawnerMixin`, a `@WrapOperation` on the `EntityType.spawn` call in `WanderingTraderSpawner.spawn`), the pool rolls **40%** vanilla Wandering Trader, **20% Wandering Explorer**, **20% Wandering Apothecary**, **20% Wandering Drover** (`WanderingsTuning.POOL_*_WEIGHT`, out of 10). Vanilla then spawns its two llamas for whichever came. Trader post arrivals ask the same pool ([Compatibility](#compatibility)).
+- **Wandering Explorer** (forest-green and gold): buys 2 of empty maps, filled maps, banners (white, black, red, blue) and compasses; sells one vanilla explorer map (monument, mansion, trial chambers or buried treasure: the first kind, in random order, with a structure in reach) and 3 of spyglass, compass, clock, bundle, lead, name tag, recovery compass and, with Totems & Artifacts installed, a Relic Map Shred.
+- **Wandering Apothecary** (plum and brass): buys 2 kinds of reagent; sells 2 rare brewing ingredients (dragon's breath, glistering melon, magma cream, turtle scute, pufferfish, honeycomb, a brewing stand) and 2 ready-made splash or lingering potions.
+- **Wandering Drover** (ochre and cream): buys 2 kinds of farm goods; sells 3 of lead, saddle, name tag, shears, axolotl and tadpole buckets, armadillo scutes, sniffer egg and sweet berries.
+- **Prices (owner):** a Wanderer never pays more or charges less than a villager or the vanilla Wandering Trader does for the same thing, and rarer goods cost more.
+
+| Trade | Wanderer | Vanilla |
+|---|---|---|
+| Buys wool | 18 for 1 emerald | Shepherd 18 for 1 |
+| Buys leather | 6 for 1 | Leatherworker 6 for 1 |
+| Buys feathers | 24 for 1 | Fletcher 24 for 1 |
+| Buys rabbit's foot | 2 for 1 | Cleric 2 for 1 |
+| Buys compass | 1 for 1 | Cartographer 1 for 1 |
+| Buys a banner | 1 for 1 (6 wool and a stick) | Shepherd, 6 wool: a third of an emerald |
+| Buys a filled map | 1 for 3 | none |
+| Sells lead | 6 emeralds | Wandering Trader 6 |
+| Sells name tag | 20 | Librarian 20 |
+| Sells clock | 5 | Librarian 5 |
+| Sells saddle | 8 | Leatherworker 6 |
+| Sells shears | 3 | Shepherd 2 |
+| Sells explorer map | 12 to 16 and a compass | Cartographer 12 to 14 and a compass |
+| Sells Relic Map Shred | 9 | Cartographer (Totems) 4 to 6 |
+
+Goods no villager trades (honeycomb 4 for 1, hay bales 3 for 1, eggs 16 for 1, spider eyes 12 for 1, glow ink 6 for 1, slime 6 for 1, blaze powder 4 for 1, fermented spider eyes 3 for 1, phantom membranes 2 for 1, ghast tear 1 for 2) each pay 1 emerald a trade, the ghast tear 2.
+
+- **Code:** `wanderer/`: `Wanderers` (registration, spawn eggs after the Wandering Trader's, the pool), `WandererNpc` (base: its own `updateTrades`), `WanderingExplorer`, `WanderingApothecary`, `WanderingDrover`. Client: `client/wanderer/WandererRenderer` (vanilla's renderer, reskinned). Skins and eggs: `tools/wanderer-textures.py` recolours the vanilla Wandering Trader (16x) and Faithful 32x's (32x).
+- **Ids:** `bubbas_wanderings:wandering_explorer`, `wandering_apothecary`, `wandering_drover` and their `_spawn_egg`s.
 
 ## Wanderite trades
 
-Agreed in shape by the owner (not built yet): each trader offers 3 Wanderite trades per visit, drawn without repeats from its rows (a disc row or trim row counts once per disc or trim, so a trader can show three different discs), a few uses each, on top of its normal emerald trades. The goods are things that are rare or impossible to get any other way, and nice rather than powerful: music discs suit it best. Nothing that's already common in chests (diamond horse armor, Heart of the Sea and pottery sherds are out). No finished Relic Maps. Wanderings adds the trades, and the Explorer, Apothecary and Drover move into Wanderings from Reworked Mobs (owner; being built), so all four traders come with Wanderings alone. One Wanderite is roughly 5 to 10 minutes of exploring on foot (a guess, judged in play).
+Each trader shows **3 Wanderite trades per visit** (`WANDERITE_TRADES_PER_VISIT`), drawn without repeats from its rows (each disc, trim or horn is its own row, so a trader can show three different discs), after its normal emerald trades, which are untouched. The goods are rare or impossible to get any other way, and nice rather than powerful. Nothing already common in chests (diamond horse armor, Heart of the Sea, pottery sherds) and no finished Relic Maps. A trader with fewer than 3 rows shows what it has: the Apothecary without Infused Gems shows its 2.
 
-| Trader | Sells for Wanderite | Price | Normal way to get it |
-|---|---|---|---|
-| Wandering Trader | A rare music disc: Pigstep, Otherside, Relic, 5, Precipice, Creator or Creator (Music Box) | 4 | Bastion chests, dungeons, trail ruin brushing, ancient city fragments, trial vaults |
-| Explorer | A rare armor trim template: Silence, Ward, Eye, Vex, Wild, Coast, Spire or Wayfinder | 4 (Silence 6) | Silence is about 1 in 80 ancient city chests |
-| Apothecary | Potion of Luck | 2 | Cannot be brewed in survival |
-| Apothecary | Enchanted Golden Apple | 6 | Chests only; uncraftable |
-| Apothecary | An effect gem (Infused Gems installed) | 3 | Gem loot |
-| Drover | A blue axolotl in a bucket | 3 | 1 in 1,200 axolotl breeds |
-| Drover | A screaming goat's horn: Admire, Call, Yearn or Dream | 2 | Only from screaming goats (2% of goats) ramming a tree or ore |
-| Drover | A sniffer egg | 2 | Brushing warm ocean ruins |
+<!-- numbers: WanderingsTuning PRICE_*, USES_*, WANDERITE_TRADES_PER_VISIT -->
+| Trader | Sells for Wanderite | Price | Uses | Normal way to get it |
+|---|---|---|---|---|
+| Wandering Trader | A rare music disc: Pigstep, Otherside, Relic, 5, Precipice, Creator or Creator (Music Box) (7 rows) | 4 | 1 | Bastion chests, dungeons, trail ruin brushing, ancient city fragments, trial vaults |
+| Explorer | A rare armor trim template: Silence, Ward, Eye, Vex, Wild, Coast, Spire or Wayfinder (8 rows) | 4 (Silence 6) | 1 | Silence is about 1 in 80 ancient city chests |
+| Apothecary | Potion of Luck | 2 | 2 | Cannot be brewed in survival |
+| Apothecary | Enchanted Golden Apple | 6 | 1 | Chests only; uncraftable |
+| Apothecary | An effect gem (Infused Gems installed) | 3 | 1 | Gem loot |
+| Drover | A blue axolotl in a bucket | 3 | 1 | 1 in 1,200 axolotl breeds |
+| Drover | A screaming goat's horn: Admire, Call, Yearn or Dream (4 rows) | 2 | 1 | Only from screaming goats (2% of goats) ramming a tree or ore |
+| Drover | A sniffer egg | 2 | 2 | Brushing warm ocean ruins |
+
+Next to vanilla: the vanilla Wandering Trader's own sets are 2 buying, 2 uncommon and 5 common trades (9), 1 to 5 uses each; ours add 3, so a vanilla trader shows 12. One Wanderite is roughly 5 to 10 minutes of exploring on foot (a guess, judged in play), so a disc is about 20 to 40 minutes and Silence 30 to 60. The same goods for emeralds elsewhere: the Drover's sniffer egg costs 28 emeralds and its plain axolotl bucket 9; the tier keeps the rule that rarer costs more (Silence and the golden apple cost the most).
+
+- **Vanilla's trade data.** Every row is a vanilla `villager_trade` (`data/bubbas_wanderings/villager_trade/wanderite/<row>.json`), each trader's rows a `villager_trade` tag (`tags/villager_trade/wanderite/<trader>.json`), and each trader a vanilla `trade_set` (`trade_set/wanderite/<entity namespace>/<entity path>.json`: amount 3, no duplicates, its own random sequence), the shape of vanilla's `trade_set/wandering_trader/*`. A datapack can change any row, price or count.
+- **One hook for all four traders:** `mixin/AbstractVillagerMixin`, right after `AbstractVillager.getOffers` first fills a trader's offers (`updateTrades`), adds the trade set named after the trader's entity type, through vanilla's own `addOffersFromTradeSet`. It runs for any `WanderingTrader` (the Visitors fill their emerald trades in their own `updateTrades`, so a hook in `WanderingTrader.updateTrades` would miss them); a type with no set gets nothing (vanilla logs a debug line). Any modded wandering trader gets a tier by adding `trade_set/wanderite/<its namespace>/<its path>.json`.
+- **Numbers from one place:** the JSON is written by datagen (`trade/WanderiteTradeData`, `./gradlew :bubbas_wanderings:runDatagen`, about 40 s) from `trade/WanderiteTrades` and `WanderingsTuning` into `src/main/generated` (committed). Change a number in `WanderingsTuning`, run datagen, commit both.
+- **Components:** the Luck potion is `minecraft:potion` with `potion_contents` `minecraft:luck`; the axolotl bucket carries `minecraft:axolotl/variant` `blue` (vanilla applies it when the bucket is emptied); goat horns carry `minecraft:instrument` `minecraft:admire_goat_horn` and so on (26.3's sound variants 4 to 7, the screaming ones).
+- **The effect gem** (Infused Gems optional): `villager_trade/wanderite/effect_gem.json` gives `bubbas_infused_gems:gem` through its `random_gem` modifier with the "rare" loot level's roll (Base Power I to III, tier I or II, normal variant), and carries `fabric:load_conditions` `all_mods_loaded` `bubbas_infused_gems`; the Apothecary's tag lists it as optional. Without Infused Gems the file is skipped and the tag entry dropped. Datagen writes it as plain JSON (Infused Gems isn't on this mod's classpath), price and uses still from `WanderingsTuning`.
 
 ## Kinds still to build
 
@@ -147,6 +189,8 @@ Dropped by the owner: item frames, target blocks, polished stone in caves, count
 - **The solve tune is a short list of notes played from a level tick**, not scheduled block ticks: no block there owns it. It holds only notes still due (four per solve, gone within a second) and is dropped when the server stops.
 - **The check hooks `ServerLevel.sendBlockUpdated`** (mixin), not Fabric's events. `PlayerBlockBreakEvents` misses everything that isn't a player's hand, and campfires lit by fire arrows send no game event (`CampfireBlock.onProjectileHit` sets the block silently). One hook on the change itself covers every cause, and costs one chunk-attachment lookup per change.
 - **Chunk chance in Java, not a `rarity_filter`:** the number lives in `WanderingsTuning` with the rest (the spider-nest pattern).
+- **`AbstractVillagerMixin` on `getOffers`:** vanilla offers no hook between a wandering trader's offers being filled and shown, and Fabric's `TradeOfferHelper` only covers villager professions and the vanilla trader's own sets, not the Visitors (subclasses with their own `updateTrades`). The trades themselves are vanilla's data types, loaded and rolled by vanilla code.
+- **The spawn pool's `WanderingTraderSpawnerMixin`** (a `@WrapOperation`, so other mods can wrap the same call): vanilla's spawner spawns one hard-coded type.
 - **Prior art:** `tools/prior-art.py "korok hidden puzzles exploration collectibles"` found nothing for 26.3.
 
 ## Builder's choices
@@ -158,10 +202,20 @@ Dropped by the owner: item frames, target blocks, polished stone in caves, count
 - Twin boulders must match exactly (mossy cobblestone for mossy cobblestone); stone in a boulder means smelting cobblestone, which is the puzzle's one bit of work.
 - The Block of Wanderite's map colour is red, not the emerald's green.
 - The tuning class is `WanderingsTuning`, not the scaffold's `BubbasWanderingsTuning`.
+- Wanderite trade uses: 1 for one-of-a-kind goods (a disc, a trim, which smithing duplicates, a horn, the golden apple, a gem, the blue axolotl, which breeds true half the time); 2 for the sniffer egg (two make a breeding pair) and for Luck (one bottle is 5 minutes). Wandering traders never restock, so this is per visit.
+- The Wanderite tier comes last in the list, after the emerald trades, as higher villager levels do.
+- The effect gem is a rare-loot gem (Infused Gems' `loot_table/gems/rare` roll), not hard or ominous: 3 Wanderite shouldn't beat ancient city loot.
+- Wanderite trades give vanilla's default trade XP and no reputation discount (wandering traders have no gossip).
 
 ## Milestone test objectives
 
 Core (`BubbasWanderingsCoreGameTest`, bodies in `SitesGameTest`): each kind pays once when solved, can be retried after a wrong move, and never pays twice. Worldgen builds a lone block and a campfire on a hilltop, refuses a campfire on flat ground, lays a full X on flat dirt, and builds standing stones (gap open), a trilithon (lintel down) and twin boulders (twin block present, gap empty) on flat grass, and a flower ring of one flower in plains but not in a desert. Rings are solved through the real player tick. The Block of Wanderite crafts both ways and shares the emerald block's tags, hardness and drop. Still to test: cave placement (ledge, tip, mouth, floor X) in a built cave.
+
+Trades and Visitors:
+
+- Core (`BubbasWanderingsCoreGameTest.vanillaTraderShowsThreeWanderiteTrades`, body in `TradesGameTest`): a vanilla Wandering Trader gets exactly 3 Wanderite offers, all different discs from its rows at the tuned price and uses; its 9 emerald offers are all there; emeralds don't buy a Wanderite trade, Wanderite does (64 becomes 60), and the trade is then out of stock.
+- Milestone (`WanderersMilestoneGameTest`): the Explorer shows 3 different trims, the Drover 3 different rows (a blue axolotl bucket, screaming horns only), the Apothecary 2 (3 with Infused Gems), each with its emerald trades intact; with `-PwithMobs`, Reworked Mobs' `TraderPostArrivals.chooseType` draws all four traders (without it the test has nothing to check and passes). `WandererGameTest`: the pool draws all four, the vanilla trader near 40%, and each Visitor has its emerald trades. Run plain and with `-PwithMobs -PwithGems`.
+- Client parts: `wanderers` (the four side by side), `wanderitetrades` (each trader's trade screen scrolled to its Wanderite trades, the last one hovered; the vanilla trader's at 16x and 32x).
 
 ## Open
 

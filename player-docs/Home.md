@@ -17,7 +17,7 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 | [[Bubba's Totems & Artifacts]] | Fabric mod | Found artifacts: the Grave Talisman and eleven totems, many usable in beacons or as statues, plus relic maps leading to buried vaults. |
 | [[Bubba's Reworked Mining]] | Fabric mod | Overhauled tool progression with stronger Efficiency and Unbreaking, rare finds in stone, True Unbreaking, and quartz gear for the Nether. |
 | [[Bubba's World Tweaks]] | Fabric mod | Lava geysers, new stone generators, the Parasitic enchantment, deep-sea fortresses, and four buildable golems. |
-| [[Bubba's Wanderings]] | Fabric mod | Small puzzles hidden all over the world; solve one and a Wanderite pops out. |
+| [[Bubba's Wanderings]] | Fabric mod | Small puzzles hidden all over the world that pay Wanderite, spent at every wandering trader, plus three new wandering traders. |
 
 - Each project has a folder in `Projects/`: an overview page named after the project, plus a page per topic.
 
@@ -25,7 +25,7 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 
 **[[Bubba's Reworked Mobs]]**
 - Undead lie dormant as [[Sleeping Undead]] until [[Noise and Waking|noise wakes them]]; [[Woken Undead]] fight differently ([[Fighting the Undead]]), and [[Monster Spawning|natural spawns]] drop to 15%.
-- [[Crypt Yards]] with [[Gravestone|gravestones]] and crypts, [[Monster Camps]] with banner keys, [[Trader Posts]] visited by the wandering trader and [[Wandering Visitors]], and [[Loot on Display]] guarded by undead.
+- [[Crypt Yards]] with [[Gravestone|gravestones]] and crypts, [[Monster Camps]] with banner keys, [[Trader Posts]] visited by the wandering trader, and [[Loot on Display]] guarded by undead.
 - Reworked [[Creepers]] that watch and startle, shore-lurking [[Drowned]] that drag players under, and lurking [[Bogged]].
 - Cave-nesting [[Spiders]] with giants, webs, and cocoons; caretaker [[Endermen]] that build cairns and [[Trading at Cairns|trade]] at them; [[Placing Items Anywhere|place any item on the ground]] with sneak + middle click.
 - Drowned [[Shipwreck Crew|shipwreck crews]], [[Will-o'-Wisps]] that lead to unvisited graveyards, [[Explorer Maps]] from cartographers, and [[Noble Finery]] with Infused Gems.
@@ -61,6 +61,7 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 **[[Bubba's Wanderings]]**
 - Small [[Puzzle Sites]] above ground and in caves, each paying one [[Wanderite]]: break a [[Lone Block]], dig out a [[Dig Pattern]], light a [[Cold Campfire]], stand in a [[Fairy Ring]], rebuild [[Standing Stones]], put a [[Trilithon]]'s lintel back, or match [[Twin Boulders]].
 - 9 Wanderite craft a [[Block of Wanderite]].
+- The [[Wandering Visitors]] and [[Wanderite Trades]] at every wandering trader.
 
 **[[Bubba's Extra Recipes]]**
 - A [[Recipe List]] for awkward or grindy items, as a datapack.
