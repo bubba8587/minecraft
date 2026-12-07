@@ -324,7 +324,7 @@ public class RelicVaultPiece extends StructurePiece {
 		List<BlockPos> cells = panelCells();
 		List<Integer> runes = RelicRunes.of(b.level.getSeed(), name, cells.size());
 		RandomSource random = RandomSource.create(RandomSupport.mixStafford13(seed ^ 0x2B7E1L));
-		int carved = random.nextInt((int) (cells.size() * RelicTuning.PANEL_MAX_PRECARVED) + 1);
+		int carved = random.nextInt(Math.min(RelicTuning.PANEL_MAX_PRECARVED, cells.size() - 1) + 1);
 		List<Integer> order = new java.util.ArrayList<>();
 		for (int i = 0; i < cells.size(); i++) {
 			order.add(i);

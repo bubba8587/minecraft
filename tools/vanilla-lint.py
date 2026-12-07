@@ -30,6 +30,7 @@ RULES = {
 	"block-scan": "nested x/y/z loops: use BlockPos.withinManhattan/spiralAround or findBlocksInBoxByManhattanDistance",
 	"random-spot": "a random angle or offset for a place to go: use LandRandomPos / DefaultRandomPos",
 	"repath": "re-pathing whenever the path is done, with no give-up: use Attempts",
+	"neg-coord": "a command coordinate written \"%d.5\": below 0 it lands a block off (-3 gives -3.5, not -2.5); format a double with %.2f",
 	"late-attachment": "an AttachmentType its mod's registry/ModAttachments.java doesn't name: registered too late, saved worlds drop it on load",
 }
 
@@ -39,19 +40,24 @@ PLAYER_LOOP = re.compile(r"for \((final )?(Server)?Player \w+ : [^)]*players\(\)
 FOR_XYZ = re.compile(r"for \(int (d|o)?[xyz]\w* = -")
 RANDOM_SPOT = re.compile(r"nextDouble\(\) \* (Math\.PI \* 2|Mth\.TWO_PI|2(\.0)? \* Math\.PI)|nextFloat\(\) \* (Math\.PI \* 2|Mth\.TWO_PI|2(\.0)?F? \* (float\) )?Math\.PI)")
 REPATH = re.compile(r"getNavigation\(\)\.isDone\(\) \|\|")
+NEG_COORD = re.compile(r"%d\.\d")
 
 
 def java_files():
 	for mod in sorted(os.listdir(os.path.join(ROOT, "mods"))):
-		src = os.path.join(ROOT, "mods", mod, "src", "main", "java")
-		for dirpath, _, files in os.walk(src):
-			for f in files:
-				if f.endswith(".java"):
-					yield os.path.join(dirpath, f)
+		for part in ("main", "gametest"):
+			src = os.path.join(ROOT, "mods", mod, "src", part, "java")
+			for dirpath, _, files in os.walk(src):
+				for f in files:
+					if f.endswith(".java"):
+						yield os.path.join(dirpath, f)
 
 
 def scan(path):
 	rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+	if "/src/gametest/" in rel:
+		return [(rel, i + 1, "neg-coord") for i, line in enumerate(open(path, encoding="utf-8").read().split("\n"))
+				if NEG_COORD.search(line) and not line.strip().startswith("//")]
 	if SKIP_PATH.search(rel):
 		return []
 	lines = open(path, encoding="utf-8").read().split("\n")

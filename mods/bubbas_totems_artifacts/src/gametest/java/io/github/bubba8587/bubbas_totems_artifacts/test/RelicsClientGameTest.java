@@ -29,7 +29,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 /**
  * Relic maps and vaults by eye (client part {@code relics}): shreds in the inventory with a tooltip (relics-tooltip,
  * -32x), the finished map in hand (relics-map), a grand vault from the door, the back and the side (relics-vault-*),
- * the rune panel bare, solved (-panel-solved) and lit (-panel-lit), the grand vault's pedestal with a weapon and the small one's with a totem statue (-pedestal, -pedestal-close), and with -PwithMobs a noble crypt's vault: the crypt's far wall, the stair behind
+ * the rune panel bare, solved (-panel-solved), lit (-panel-lit) and from further back with its glyphs flying to the vaults (-panel-glyphs), the grand vault's pedestal with a weapon and the small one's with a totem statue (-pedestal, -pedestal-close), and with -PwithMobs a noble crypt's vault: the crypt's far wall, the stair behind
  * it and the vault (relics-crypt-*).
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -137,6 +137,9 @@ public class RelicsClientGameTest implements FabricClientGameTest {
 		solve(context, server, piece, true);
 		context.waitTicks(20);
 		context.takeScreenshot(name + "-panel-lit");
+		tp(context, server, door.getX() + 0.5, door.getY() + 1.4, back - 5.5, 0, 8);
+		context.waitTicks(25);
+		context.takeScreenshot(name + "-panel-glyphs");
 		if (kind == RelicVaultPiece.Kind.GRAND) {
 			tp(context, server, door.getX() + hw - 0.5, door.getY() + 0.8, ped.getZ() + 0.5, 135, 18);
 			context.takeScreenshot(name + "-back");
@@ -157,8 +160,9 @@ public class RelicsClientGameTest implements FabricClientGameTest {
 			java.util.List<Integer> runes = RelicRunes.of(s.overworld().getSeed(), "wondrous_crab", cells.size());
 			for (int i = 0; i < cells.size(); i++) {
 				Runes.set(s.overworld(), cells.get(i), Direction.NORTH, runes.get(i));
-				Runes.light(s.overworld(), cells.get(i), Direction.NORTH, lit);
 			}
+			s.overworld().getChunkAt(cells.getFirst()).getAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.RUNE_PANELS)
+					.getFirst().light(s.overworld(), lit);
 		});
 		context.waitTicks(10);
 	}

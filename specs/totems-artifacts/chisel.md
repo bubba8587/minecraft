@@ -8,7 +8,7 @@ Owner's design (2026-12-06): one stick and one iron make a Chisel that overlays 
 ## The item
 
 - `bubbas_totems_artifacts:chisel`, stacks to 1, no durability. Shaped recipe: iron ingot over stick (`data/.../recipe/chisel.json`). In the Totems & Artifacts creative tab.
-- **Use on a block face:** the face's rune goes to the next one: blank, a, b ... z, blank. **Sneaking:** the one before. The block's own hit sound plays. Works on any block, any face (the clicked face), in survival and creative; not where the player may not build (`Player.mayUseItemAt`, so adventure mode and spawn protection hold).
+- **Use on a block face:** the face's rune goes to the next one: blank, a, b ... z, blank. **Sneaking:** the one before. The block's own hit sound plays. Works on any face (the clicked face) of a full block (`Runes.carvable`: a full-cube shape, so not slabs, stairs, fences, panes or plants), in survival and creative; not where the player may not build (`Player.mayUseItemAt`, so adventure mode and spawn protection hold).
 - **No new block (B15):** a carving is data on the chunk, not a block or block state, so every block can carry one and no block is added.
 
 ## Runes
@@ -27,6 +27,7 @@ Owner's design (2026-12-06): one stick and one iron make a Chisel that overlays 
 - **Groove lip:** the uncut pixels just below, right and below-right of a stroke (`RuneGroove.lip`) are the block brightened by 8 % (`LIP`, a multiply of 1.08 in the same pass), the far wall of the cut catching vanilla's top-left light, so a rune reads as cut in rather than painted on. The lip fades out as the rune lights. Real depth (a normal map) only means anything under a shader pack: see the backlog's shader-pack item.
 - **Lit:** a white layer over the rune at 45 % in normal blend, glowing (`LIT_OPACITY`): the multiply eases to 0.55 and a second pass adds 0.45 white (`energySwirl` with no scroll: vanilla's charged-creeper aura pipeline, additive, full bright, marked EMISSIVE so shader packs can bloom it). The white pass is submitted at order 1 so it draws after the multiply (drawn first, the white would be multiplied down to grey). Lit runes are a soft white with the block's colour showing through, at night a gentle glow. Lighting up and going out take 0.5 s.
 - **What lights a rune:** its block is redstone-powered (`hasNeighborSignal`, read on the client), or it is a cell of a solved rune panel (the carving's `lit` flag, set by `RunePanel.carved` for every cell when the panel is solved and cleared when it stops being). Distance doesn't.
+- **Glyphs to the vault:** a solved panel's lit runes each carry their panel's nearest vault (`Carving.toward`, set by `RunePanel.light`). On the client (`client/chisel/RuneParticles`, each tick, runes within 32 blocks, `PARTICLE_RANGE`) each sends vanilla's enchanting glyph (`ParticleTypes.ENCHANT`) on 1 tick in 8 (`PARTICLE_CHANCE`; a bookshelf to an enchanting table is 1 in 16), from a random spot over the rune to the vault's middle: aimed 1.2 above it, where vanilla's glyph ends its flight. A 3 x 3 panel sends about one a tick, like a full enchanting setup; a 2 x 2 about half that. Redstone-lit runes send none.
 - **Far off:** full strength to 48 blocks, eased to nothing by 64 (no pop).
 
 Computed from vanilla 26.3 textures' average colours on a side face (`RuneShadeTest`, L* change from the block):
@@ -48,7 +49,7 @@ Computed from vanilla 26.3 textures' average colours on a side face (`RuneShadeT
 
 Measured on screen (client part `runes`, south face at noon, `tools-local/rune_contrast.py` comparing the bare, carved and lit shots): carved -12.5 to -13.6 on stone bricks, oak, bricks, spruce, tuff and red sandstone, -10 to -11 on deepslate, sandstone, calcite, lapis and wool, -9 on blackstone; lit +16 to +19 on calcite, wool and sandstone, +28 to +34 on mid-tone blocks, +39 to +42 on deepslate, lapis and blackstone (white at a fixed opacity lifts dark blocks most).
 
-Numbers in `ChiselTuning` (RUNES, TEXTURE_OPACITY, LIGHTNESS_FILTER, GROUP_OPACITY, LIP, LIT_OPACITY, REFERENCE_SHADE, LIGHT_SECONDS, FADE_START, DRAW_RANGE, FACE_OFFSET, RUNE_PIXEL). Shader-pack behaviour (Iris) is untested.
+Numbers in `ChiselTuning` (RUNES, TEXTURE_OPACITY, LIGHTNESS_FILTER, GROUP_OPACITY, LIP, LIT_OPACITY, PARTICLE_CHANCE, PARTICLE_RANGE, REFERENCE_SHADE, LIGHT_SECONDS, FADE_START, DRAW_RANGE, FACE_OFFSET, RUNE_PIXEL). Shader-pack behaviour (Iris) is untested.
 
 ## Not vanilla, and why
 
@@ -59,6 +60,6 @@ Numbers in `ChiselTuning` (RUNES, TEXTURE_OPACITY, LIGHTNESS_FILTER, GROUP_OPACI
 
 - Unit `chisel/RunesTest`: the click cycle (blank, 0 ... 25, blank; sneaking backward), the groove lip (below and right of a stroke, never on it) and the distance fade (full to 48, gone at 64, never stronger going away).
 - Unit `chisel/RuneShadeTest`: the Krita stack on 16 vanilla blocks' average colours: carvings only darken and keep the block's hue, black gives black at the group's opacity, white is darkened by the filter, the lightness filter keeps hue, and every lit rune is brighter than its block; prints the table above.
-- Core game test `chiselCyclesRunesAndBreakingClearsThem` (body in `ChiselGameTest`): clicks cycle one face through every rune and back to blank; two faces keep their own; replacing the block clears both.
-- Client part `runes` (`RunesClientGameTest`): a wall of 12 blocks (bright, dark, plain, coloured) with 24 runes on its face and runes on top, a slab and a grass block. Shots bare, carved and lit from one spot (measured by `tools-local/rune_contrast.py`), then near, mid, far, lit near, at night (half powered) and from above.
+- Core game test `chiselCyclesRunesAndBreakingClearsThem` (body in `ChiselGameTest`): clicks cycle one face through every rune and back to blank; two faces keep their own; replacing the block clears both; a slab, stair and fence take no rune.
+- Client part `runes` (`RunesClientGameTest`): a wall of 12 blocks (bright, dark, plain, coloured) with 24 runes on its face and runes on top, a slab (runes in its data, none drawn) and a grass block; six floating cubes (grass, oak log, glass, exposed copper, mossy cobblestone, crafting table) with a rune on every face, each from the front and from above a corner, then all from below and behind. A rune can vanish into a texture's own dark lines (the crafting table's front strip, a log's bark). Shots bare, carved and lit from one spot (measured by `tools-local/rune_contrast.py`), then near, mid, far, lit near, at night (half powered) and from above.
 - The solved panel lighting its runes, and going out when chiselled wrong again: in `RelicMapsGameTest.runePanelOpensVaults`.

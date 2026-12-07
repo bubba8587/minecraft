@@ -11,7 +11,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** The Chisel: each use on a block face carves the next rune there (sneaking, the one before); past the last, the face is blank again. */
+/** The Chisel: each use on a full block's face carves the next rune there (sneaking, the one before); past the last, the face is blank again. */
 public class ChiselItem extends Item {
 	public ChiselItem(Properties properties) {
 		super(properties);
@@ -24,7 +24,7 @@ public class ChiselItem extends Item {
 		Direction face = context.getClickedFace();
 		Player player = context.getPlayer();
 		BlockState state = level.getBlockState(pos);
-		if (state.isAir() || (player != null && !player.mayUseItemAt(pos, face, context.getItemInHand()))) {
+		if (!Runes.carvable(level, pos, state) || (player != null && !player.mayUseItemAt(pos, face, context.getItemInHand()))) {
 			return InteractionResult.PASS;
 		}
 		if (!level.isClientSide()) {

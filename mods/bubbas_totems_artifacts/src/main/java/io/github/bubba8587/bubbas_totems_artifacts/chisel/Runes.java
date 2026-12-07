@@ -4,9 +4,12 @@ package io.github.bubba8587.bubbas_totems_artifacts.chisel;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,18 +22,20 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 
 /** Chiselled runes: one per block face, kept on the chunk, saved and sent to every player who has the chunk. */
 public final class Runes {
-	/** A rune on one face of one block; lit when it is part of a solved rune panel. */
-	public record Carving(BlockPos pos, Direction face, int rune, boolean lit) {
+	/** A rune on one face of one block; lit when it is part of a solved rune panel, and then toward that panel's vault. */
+	public record Carving(BlockPos pos, Direction face, int rune, boolean lit, Optional<BlockPos> toward) {
 		public static final Codec<Carving> CODEC = RecordCodecBuilder.create(i -> i.group(
 				BlockPos.CODEC.fieldOf("pos").forGetter(Carving::pos),
 				Direction.CODEC.fieldOf("face").forGetter(Carving::face),
 				Codec.INT.fieldOf("rune").forGetter(Carving::rune),
-				Codec.BOOL.optionalFieldOf("lit", false).forGetter(Carving::lit)).apply(i, Carving::new));
+				Codec.BOOL.optionalFieldOf("lit", false).forGetter(Carving::lit),
+				BlockPos.CODEC.optionalFieldOf("toward").forGetter(Carving::toward)).apply(i, Carving::new));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Carving> STREAM_CODEC = StreamCodec.composite(
 				BlockPos.STREAM_CODEC, Carving::pos,
 				Direction.STREAM_CODEC, Carving::face,
 				ByteBufCodecs.VAR_INT, Carving::rune,
 				ByteBufCodecs.BOOL, Carving::lit,
+				ByteBufCodecs.optional(BlockPos.STREAM_CODEC), Carving::toward,
 				Carving::new);
 	}
 
@@ -58,6 +63,11 @@ public final class Runes {
 		return slot - 1;
 	}
 
+	/** Whether a block takes runes: full cubes only (not slabs, stairs, fences, plants or air). */
+	public static boolean carvable(net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+		return !state.isAir() && net.minecraft.world.level.block.Block.isShapeFullBlock(state.getShape(level, pos));
+	}
+
 	/** Puts a rune on a face (-1 clears it). */
 	public static void set(Level level, BlockPos pos, Direction face, int rune) {
 		set(level.getChunkAt(pos), pos, face, rune);
@@ -75,13 +85,14 @@ public final class Runes {
 			}
 		}
 		if (rune >= 0) {
-			list.add(new Carving(pos.immutable(), face, rune, false));
+			list.add(new Carving(pos.immutable(), face, rune, false, Optional.empty()));
 		}
 		put(chunk, list);
 	}
 
-	/** Lights or puts out the rune on a face, if it has one. */
-	public static void light(Level level, BlockPos pos, Direction face, boolean lit) {
+	/** Lights or puts out the rune on a face, if it has one; a lit one is toward {@code toward} (its panel's vault), if given. */
+	public static void light(Level level, BlockPos pos, Direction face, boolean lit, @Nullable BlockPos toward) {
+		Optional<BlockPos> target = lit ? Optional.ofNullable(toward) : Optional.empty();
 		ChunkAccess chunk = level.getChunkAt(pos);
 		List<Carving> old = chunk.getAttached(ModAttachments.RUNES);
 		if (old == null) {
@@ -90,8 +101,8 @@ public final class Runes {
 		List<Carving> list = new ArrayList<>(old.size());
 		boolean changed = false;
 		for (Carving c : old) {
-			if (c.face() == face && c.pos().equals(pos) && c.lit() != lit) {
-				list.add(new Carving(c.pos(), face, c.rune(), lit));
+			if (c.face() == face && c.pos().equals(pos) && (c.lit() != lit || !c.toward().equals(target))) {
+				list.add(new Carving(c.pos(), face, c.rune(), lit, target));
 				changed = true;
 			} else {
 				list.add(c);

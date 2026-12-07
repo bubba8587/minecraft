@@ -74,12 +74,18 @@ public record RunePanel(List<BlockPos> cells, Direction face, List<Integer> rune
 				continue;
 			}
 			boolean solved = panel.solved(level);
-			for (BlockPos cell : panel.cells) {
-				Runes.light(level, cell, face, solved);
-			}
+			panel.light(level, solved);
 			if (solved) {
 				panel.open(level, player);
 			}
+		}
+	}
+
+	/** Lights or puts out every cell's rune; each lit one is toward the panel's nearest vault (its enchanting particles fly there). */
+	public void light(Level level, boolean lit) {
+		for (BlockPos cell : cells) {
+			BlockPos nearest = vaults.stream().min(java.util.Comparator.comparingDouble(v -> v.distSqr(cell))).orElse(null);
+			Runes.light(level, cell, face, lit, nearest);
 		}
 	}
 

@@ -304,7 +304,7 @@ public class RelicMapsGameTest {
 			helper.assertTrue(rune == -1 || rune == runes.get(i), "a pre-carved rune is wrong at " + i);
 			given += rune == -1 ? 0 : 1;
 		}
-		helper.assertTrue(given <= 2, given + " of 4 runes given");
+		helper.assertTrue(given <= 3, given + " of 4 runes given");
 		net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		BlockPos stand = cells.getLast().north();
 		player.snapTo(stand.getX() + 0.5, door.getY(), stand.getZ() + 0.5);
@@ -325,8 +325,8 @@ public class RelicMapsGameTest {
 			helper.assertTrue(state == net.minecraft.world.level.block.entity.vault.VaultState.UNLOCKING,
 					"the solved panel didn't open the vault: " + state);
 			var carved = level.getChunkAt(last).getAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.RUNES);
-			helper.assertTrue(carved != null && carved.stream().filter(c -> cells.contains(c.pos())).allMatch(c -> c.lit()),
-					"the solved panel's runes aren't lit");
+			helper.assertTrue(carved != null && carved.stream().filter(c -> cells.contains(c.pos())).allMatch(c -> c.lit() && c.toward().filter(piece.chestSpots()::contains).isPresent()),
+					"the solved panel's runes aren't lit toward a vault");
 			player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
 					new net.minecraft.world.phys.BlockHitResult(hit, net.minecraft.core.Direction.NORTH, last, false)));
 			var after = level.getChunkAt(cells.getFirst()).getAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.RUNES);

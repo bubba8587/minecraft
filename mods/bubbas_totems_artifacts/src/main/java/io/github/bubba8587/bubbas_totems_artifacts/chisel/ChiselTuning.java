@@ -7,6 +7,10 @@ public final class ChiselTuning {
 	public static final int RUNES = 26;
 	/** A lit rune: a white layer over the block at this opacity, normal blend, glowing (emissive). */
 	public static final double LIT_OPACITY = 0.45;
+	/** A lit panel rune sends an enchanting glyph to its vault on 1 tick in this many (vanilla's bookshelf to table: 16, so a 3 x 3 panel sends about one a tick, like a full enchanting setup). */
+	public static final int PARTICLE_CHANCE = 8;
+	/** Glyphs fly only from runes within this many blocks of the player. */
+	public static final int PARTICLE_RANGE = 32;
 	/** The face brightness the spec's numbers are worked out for: vanilla's north and south face shade, where most carvings sit. */
 	public static final float REFERENCE_SHADE = 0.8F;
 	/** The carving (the owner's Krita stack): the block's own texture, clipped to the rune, at this opacity over a black rune. */

@@ -149,7 +149,7 @@ public final class RuneRenderer {
 		BlockPos pos = c.pos();
 		Direction face = c.face();
 		BlockState state = level.getBlockState(pos);
-		if (state.isAir() || c.rune() >= ChiselTuning.RUNES || level.getBlockState(pos.relative(face)).isSolidRender()) {
+		if (!Runes.carvable(level, pos, state) || c.rune() >= ChiselTuning.RUNES || level.getBlockState(pos.relative(face)).isSolidRender()) {
 			return;
 		}
 		double distSq = cam.distanceToSqr(Vec3.atCenterOf(pos));

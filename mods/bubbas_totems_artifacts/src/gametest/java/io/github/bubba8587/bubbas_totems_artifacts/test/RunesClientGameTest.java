@@ -20,7 +20,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 /**
  * Chiselled runes (client part {@code runes}): a wall of mixed blocks, 24 of the runes on its face, a rune on top, on a
  * slab and on a grass block. Screenshots runes-bare, runes-carved and runes-lit from one spot (tools-local/rune_contrast.py
- * measures them), and runes-near, runes-mid, runes-far, runes-lit-near, runes-night (left half powered), runes-top.
+ * measures them), and runes-near, runes-mid, runes-far, runes-lit-near, runes-night (left half powered), runes-top; six
+ * floating cubes with a rune on every face each close up from the front and from above its south-east corner (runes-cube-<i>-front, -corner), then all from below and behind (runes-cubes-below, -back). The slab's
+ * runes are in its data but not drawn (runes are for full blocks).
  */
 @SuppressWarnings("UnstableApiUsage")
 public class RunesClientGameTest implements FabricClientGameTest {
@@ -64,17 +66,46 @@ public class RunesClientGameTest implements FabricClientGameTest {
 			server.runCommand("time set 18000");
 			shot(context, server, base, 6, "runes-night");
 			server.runCommand("time set 6000");
-			server.runCommand("tp @p %d.5 %d %d.5 180 70".formatted(base.getX() + 5, base.getY() + 6, base.getZ() + 3));
+			tp(server, base.getX() + 5.5, base.getY() + 6, base.getZ() + 3.5, 180, 70);
 			context.waitTicks(10);
 			context.takeScreenshot("runes-top");
+			for (int i = 0; i < CUBES.length; i++) {
+				BlockPos c = cube(base, i);
+				// Feet 1.1 below the cube's middle puts the eye level with it, 2.5 blocks south, looking north.
+				tp(server, c.getX() + 0.5, c.getY() - 1.1, c.getZ() + 2.5, 180, 0);
+				context.waitTicks(10);
+				context.takeScreenshot("runes-cube-" + i + "-front");
+				tp(server, c.getX() + 2.2, c.getY() + 1.0, c.getZ() + 2.2, 135, 38);
+				context.waitTicks(10);
+				context.takeScreenshot("runes-cube-" + i + "-corner");
+			}
+			tp(server, base.getX() + 5.5, base.getY() + 1, base.getZ() + 7.5, 180, -55);
+			context.waitTicks(20);
+			context.takeScreenshot("runes-cubes-below");
+			tp(server, base.getX() - 3.5, base.getY() + 5.5, base.getZ() + 2.5, -60, 20);
+			context.waitTicks(20);
+			context.takeScreenshot("runes-cubes-back");
 		}
+	}
+
+	/** Teleports the player (as decimals: the superflat ground is below 0, where an int with ".5" pasted on lands a block off). */
+	private static void tp(TestServerContext server, double x, double y, double z, float yaw, float pitch) {
+		server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
 	}
 
 	/** From in front of the wall's middle, back this far, at eye level with its middle row. */
 	private static void shot(ClientGameTestContext context, TestServerContext server, BlockPos base, int back, String name) {
-		server.runCommand("tp @p %d.5 %d %d.5 180 0".formatted(base.getX() + 5, base.getY() + 1, base.getZ() + back + 1));
+		tp(server, base.getX() + 5.5, base.getY() + 1, base.getZ() + back + 1.5, 180, 0);
 		context.waitTicks(20);
 		context.takeScreenshot(name);
+	}
+
+	/** Floating cubes in front of the wall, a rune on every face: tinted, textured per face, see-through and plain. */
+	private static final Block[] CUBES = { Blocks.GRASS_BLOCK, Blocks.OAK_LOG, Blocks.GLASS, Blocks.COPPER_BLOCK.weathering().exposed(), Blocks.MOSSY_COBBLESTONE,
+			Blocks.CRAFTING_TABLE };
+
+	private static BlockPos cube(BlockPos base, int i) {
+		return base.offset(i * 2, 4, 4);
 	}
 
 	/** Redstone blocks behind the wall's first columns, lighting their runes; the rest unpowered. */
@@ -99,6 +130,9 @@ public class RunesClientGameTest implements FabricClientGameTest {
 				level.setBlock(base.offset(x, y, 0), mats[x], Block.UPDATE_ALL);
 			}
 		}
+		for (int i = 0; i < CUBES.length; i++) {
+			level.setBlock(cube(base, i), CUBES[i].defaultBlockState(), Block.UPDATE_ALL);
+		}
 		level.setBlock(base.offset(-2, 0, 2), Blocks.STONE_SLAB.defaultBlockState(), Block.UPDATE_ALL);
 		level.setBlock(base.offset(WIDE + 1, 0, 2), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
 	}
@@ -109,6 +143,11 @@ public class RunesClientGameTest implements FabricClientGameTest {
 			Runes.set(level, base.offset(x, 1, 0), Direction.SOUTH, x);
 			Runes.set(level, base.offset(x, 0, 0), Direction.SOUTH, x + WIDE);
 			Runes.set(level, base.offset(x, 2, 0), Direction.UP, (x * 2 + 1) % ChiselTuning.RUNES);
+		}
+		for (int i = 0; i < CUBES.length; i++) {
+			for (Direction face : Direction.values()) {
+				Runes.set(level, cube(base, i), face, (i * 6 + face.ordinal()) % ChiselTuning.RUNES);
+			}
 		}
 		BlockPos slab = base.offset(-2, 0, 2);
 		Runes.set(level, slab, Direction.UP, 2);

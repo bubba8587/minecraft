@@ -42,6 +42,12 @@ public class ChiselGameTest {
 		helper.setBlock(rel, Blocks.STONE_BRICKS);
 		helper.assertTrue(Runes.at(level, pos, Direction.NORTH) == -1 && Runes.at(level, pos, Direction.UP) == -1,
 				"a block replaced by another loses its runes");
+		for (var partial : java.util.List.of(Blocks.STONE_SLAB, Blocks.STONE_STAIRS, Blocks.OAK_FENCE)) {
+			BlockPos side = rel.east(2);
+			helper.setBlock(side, partial);
+			use(player, helper.absolutePos(side), Direction.UP);
+			helper.assertTrue(Runes.at(level, helper.absolutePos(side), Direction.UP) == -1, "a rune was carved on " + partial);
+		}
 		helper.succeed();
 	}
 

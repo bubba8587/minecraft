@@ -39,8 +39,8 @@ public final class RelicTuning {
 
 	/** How near (blocks) a player must be for a relic vault's vaults to wake: the whole room. */
 	public static final double VAULT_ACTIVATION_RANGE = 12.0;
-	/** Most runes a panel starts with already carved (right ones), as a share of its cells; from none up to this. */
-	public static final double PANEL_MAX_PRECARVED = 0.5;
+	/** Most runes a panel starts with already carved (right ones); from none up to this, and always at least one left to carve. */
+	public static final int PANEL_MAX_PRECARVED = 3;
 
 	private RelicTuning() {
 	}

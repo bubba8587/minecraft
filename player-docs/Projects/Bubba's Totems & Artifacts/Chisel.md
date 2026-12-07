@@ -10,7 +10,7 @@
 > | **Stackable** | No |
 > | **Durability** | Unbreakable |
 
-The **Chisel** carves a rune onto any face of any block. The runes are the same letters the enchanting table writes in.
+The **Chisel** carves a rune onto any face of a full block (not slabs, stairs, fences or other part-blocks). The runes are the same letters the enchanting table writes in.
 
 ## Obtaining
 
@@ -29,7 +29,7 @@ The **Chisel** carves a rune onto any face of any block. The runes are the same 
 ## Look
 
 - A rune looks carved in: the block's own texture, shaded darker, on light and dark blocks alike (it barely shows on near-black ones like obsidian).
-- Power the block with redstone and its runes light up with a white glow, tinted slightly by the block. A relic vault's rune panel lights up when you solve it.
+- Power the block with redstone and its runes light up with a white glow, tinted slightly by the block. A relic vault's rune panel lights up when you solve it, and enchanting glyphs float from its runes into the vault.
 - Each rune sits on the block's own pixel grid, so it looks drawn into the texture.
 - Runes fade out between 48 and 64 blocks away.
 

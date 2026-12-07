@@ -1,4 +1,12 @@
 # tools/vanilla-lint.py --baseline: known hits per file and rule (count rule path). Lower it, never raise it.
+4 neg-coord mods/bubbas_reworked_mining/src/gametest/java/io/github/bubba8587/bubbas_reworked_mining/test/BubbasReworkedMiningClientGameTest.java
+1 neg-coord mods/bubbas_reworked_mining/src/gametest/java/io/github/bubba8587/bubbas_reworked_mining/test/NoDropClientGameTest.java
+1 neg-coord mods/bubbas_reworked_mobs/src/gametest/java/io/github/bubba8587/bubbas_reworked_mobs/test/BubbasReworkedMobsClientGameTest.java
+1 neg-coord mods/bubbas_reworked_mobs/src/gametest/java/io/github/bubba8587/bubbas_reworked_mobs/test/CairnSimClientGameTest.java
+4 neg-coord mods/bubbas_reworked_mobs/src/gametest/java/io/github/bubba8587/bubbas_reworked_mobs/test/CreeperClientGameTest.java
+10 neg-coord mods/bubbas_reworked_mobs/src/gametest/java/io/github/bubba8587/bubbas_reworked_mobs/test/DrownedClientGameTest.java
+2 neg-coord mods/bubbas_reworked_mobs/src/gametest/java/io/github/bubba8587/bubbas_reworked_mobs/test/FactoriesClientGameTest.java
+2 neg-coord mods/bubbas_reworked_mobs/src/gametest/java/io/github/bubba8587/bubbas_reworked_mobs/test/PillarClientGameTest.java
 1 random-spot mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/bogged/BoggedLurk.java
 2 block-scan mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/camp/CampDungeon.java
 1 random-spot mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/camp/CampPatrolGoal.java
@@ -14,6 +22,11 @@
 1 instant-turn mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/factory/Fabricators.java
 1 random-spot mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/spider/SpunWeb.java
 1 block-scan mods/bubbas_reworked_mobs/src/main/java/io/github/bubba8587/bubbas_reworked_mobs/traderpost/TraderPostStructure.java
+1 neg-coord mods/bubbas_totems_artifacts/src/gametest/java/io/github/bubba8587/bubbas_totems_artifacts/test/GraveTalismanClientGameTest.java
+4 neg-coord mods/bubbas_totems_artifacts/src/gametest/java/io/github/bubba8587/bubbas_totems_artifacts/test/TotemsClientGameTest.java
+1 neg-coord mods/bubbas_totems_artifacts/src/gametest/java/io/github/bubba8587/bubbas_totems_artifacts/test/WardCastleClientGameTest.java
+2 neg-coord mods/bubbas_totems_artifacts/src/gametest/java/io/github/bubba8587/bubbas_totems_artifacts/test/WardLinksClientGameTest.java
+4 neg-coord mods/bubbas_totems_artifacts/src/gametest/java/io/github/bubba8587/bubbas_totems_artifacts/test/WardingClientGameTest.java
 1 player-filter mods/bubbas_totems_artifacts/src/main/java/io/github/bubba8587/bubbas_totems_artifacts/northwind/NorthWind.java
 2 block-scan mods/bubbas_world_tweaks/src/main/java/io/github/bubba8587/bubbas_world_tweaks/fortress/ConduitShrine.java
 1 random-spot mods/bubbas_world_tweaks/src/main/java/io/github/bubba8587/bubbas_world_tweaks/fortress/DeepseaFortressStructure.java
