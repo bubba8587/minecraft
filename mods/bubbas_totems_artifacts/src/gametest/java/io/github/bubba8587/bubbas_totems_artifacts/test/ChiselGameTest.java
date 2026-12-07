@@ -42,7 +42,16 @@ public class ChiselGameTest {
 		helper.setBlock(rel, Blocks.STONE_BRICKS);
 		helper.assertTrue(Runes.at(level, pos, Direction.NORTH) == -1 && Runes.at(level, pos, Direction.UP) == -1,
 				"a block replaced by another loses its runes");
-		for (var partial : java.util.List.of(Blocks.STONE_SLAB, Blocks.STONE_STAIRS, Blocks.OAK_FENCE)) {
+		// A picked rune: one click carves it, the next blanks the face; back to cycling with no pick.
+		io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselPick.choose(player.getMainHandItem(), 11);
+		use(player, pos, Direction.NORTH);
+		helper.assertTrue(Runes.at(level, pos, Direction.NORTH) == 11, "a chisel set to rune 11 carved " + Runes.at(level, pos, Direction.NORTH));
+		use(player, pos, Direction.NORTH);
+		helper.assertTrue(Runes.at(level, pos, Direction.NORTH) == -1, "a second click with the picked rune didn't blank it");
+		io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselPick.choose(player.getMainHandItem(), -1);
+		use(player, pos, Direction.NORTH);
+		helper.assertTrue(Runes.at(level, pos, Direction.NORTH) == 0, "set back to cycling, a click didn't carve rune 0");
+				for (var partial : java.util.List.of(Blocks.STONE_SLAB, Blocks.STONE_STAIRS, Blocks.OAK_FENCE)) {
 			BlockPos side = rel.east(2);
 			helper.setBlock(side, partial);
 			use(player, helper.absolutePos(side), Direction.UP);

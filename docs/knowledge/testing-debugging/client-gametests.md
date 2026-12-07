@@ -75,6 +75,7 @@ Contexts:
 - Camera and text: `lookAt(yaw, pitch | BlockPos)`, `typeChar(codePoint)`, `typeChars(String)`.
 - Window: `resizeWindow(w, h)`.
 - **26.x uses SDL3, not GLFW, for input.** `InputConstants.KEY_T == 23` and `KEY_RETURN == 40` are SDL scancodes. Always use `InputConstants.KEY_*` constants or key mappings; never raw GLFW numbers from old examples. (src: client `com/mojang/blaze3d/platform/InputConstants.java`)
+- **The left mouse button is 1, not 0** (SDL numbering): `pressMouse(InputConstants.MOUSE_BUTTON_LEFT)` clicks a screen button, and `AbstractWidget.isValidClickButton` accepts only `button() == 1`; a `MouseButtonInfo(0, 0)` click is silently ignored. Before a click on a screen, `setCursorPos` takes window pixels (GUI coordinates times the GUI scale). (src: client `net/minecraft/client/gui/components/AbstractWidget.java`)
 
 Screenshot options:
 - `TestScreenshotOptions.of(name)`

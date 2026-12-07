@@ -22,7 +22,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
  * slab and on a grass block. Screenshots runes-bare, runes-carved and runes-lit from one spot (tools-local/rune_contrast.py
  * measures them), and runes-near, runes-mid, runes-far, runes-lit-near, runes-night (left half powered), runes-top; six
  * floating cubes with a rune on every face each close up from the front and from above its south-east corner (runes-cube-<i>-front, -corner), then all from below and behind (runes-cubes-below, -back). The slab's
- * runes are in its data but not drawn (runes are for full blocks).
+ * runes are in its data but not drawn (runes are for full blocks). Last, the rune picker opened by sneak-use at the sky
+ * (runes-picker), its fourth rune clicked, and the server's Chisel checked to carve rune 3.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class RunesClientGameTest implements FabricClientGameTest {
@@ -85,7 +86,39 @@ public class RunesClientGameTest implements FabricClientGameTest {
 			tp(server, base.getX() - 3.5, base.getY() + 5.5, base.getZ() + 2.5, -60, 20);
 			context.waitTicks(20);
 			context.takeScreenshot("runes-cubes-back");
+			picker(context, server);
 		}
+	}
+
+	/** The rune picker as a player opens it (sneak-use looking at the sky), a rune clicked, and the server's Chisel set to it. */
+	private static void picker(ClientGameTestContext context, TestServerContext server) {
+		context.getInput().setCursorPos(0, 0);
+		context.runOnClient(mc -> mc.player.setXRot(-90.0F));
+		context.waitTicks(2);
+		context.getInput().holdKey(o -> o.keyShift);
+		context.waitTicks(2);
+		context.getInput().pressKey(o -> o.keyUse);
+		context.waitFor(mc -> mc.gui.screen() instanceof io.github.bubba8587.bubbas_totems_artifacts.client.chisel.RunePickerScreen, 40);
+		context.getInput().releaseKey(o -> o.keyShift);
+		context.waitTicks(5);
+		context.takeScreenshot("runes-picker");
+		// Its fourth rune clicked with the mouse.
+		double[] at = context.computeOnClient(mc -> {
+			var rune = mc.gui.screen().children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button)
+					.map(c -> (net.minecraft.client.gui.components.Button) c).toList().get(3);
+			double scale = mc.getWindow().getScreenWidth() / (double) mc.getWindow().getGuiScaledWidth();
+			return new double[] { (rune.getX() + rune.getWidth() / 2.0) * scale, (rune.getY() + rune.getHeight() / 2.0) * scale };
+		});
+		context.getInput().setCursorPos(at[0], at[1]);
+		context.waitTicks(2);
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitFor(mc -> mc.gui.screen() == null, 40);
+		int picked = server.computeOnServer(s -> io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselPick.chosen(
+				s.getPlayerList().getPlayers().getFirst().getMainHandItem()));
+		if (picked != 3) {
+			throw new AssertionError("the picker's fourth rune set the Chisel to " + picked + ", not 3");
+		}
+		context.getInput().setCursorPos(0, 0);
 	}
 
 	/** Teleports the player (as decimals: the superflat ground is below 0, where an int with ".5" pasted on lands a block off). */

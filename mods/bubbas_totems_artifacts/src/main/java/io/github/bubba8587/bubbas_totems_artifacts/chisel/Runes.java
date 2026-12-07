@@ -63,6 +63,14 @@ public final class Runes {
 		return slot - 1;
 	}
 
+	/** What a click carves on a face that has {@code rune}: the picked rune, or blank if it is already there; cycling without one. */
+	public static int click(int rune, int picked, boolean back) {
+		if (picked >= 0) {
+			return rune == picked ? -1 : picked;
+		}
+		return next(rune, back);
+	}
+
 	/** Whether a block takes runes: full cubes only (not slabs, stairs, fences, plants or air). */
 	public static boolean carvable(net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
 		return !state.isAir() && net.minecraft.world.level.block.Block.isShapeFullBlock(state.getShape(level, pos));

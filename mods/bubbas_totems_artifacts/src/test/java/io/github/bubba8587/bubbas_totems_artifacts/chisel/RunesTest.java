@@ -21,6 +21,15 @@ class RunesTest {
 	}
 
 	@Test
+	void aPickedRuneCarvesInOneClickAndBlanksOnTheNext() {
+		assertEquals(7, Runes.click(-1, 7, false), "blank to the picked rune");
+		assertEquals(7, Runes.click(3, 7, true), "any other rune to the picked one, sneaking or not");
+		assertEquals(-1, Runes.click(7, 7, false), "the picked rune again blanks it");
+		assertEquals(Runes.next(3, false), Runes.click(3, -1, false), "no pick: cycles");
+		assertEquals(Runes.next(3, true), Runes.click(3, -1, true));
+	}
+
+	@Test
 	void theLipSitsBelowAndRightOfTheStroke() {
 		// A 1 x 2 vertical stroke.
 		boolean[][] lip = RuneGroove.lip(new boolean[][] { { true, true } });

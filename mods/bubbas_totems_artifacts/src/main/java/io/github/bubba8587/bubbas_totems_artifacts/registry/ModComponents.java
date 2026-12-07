@@ -35,6 +35,11 @@ public final class ModComponents {
 			BubbasTotemsArtifacts.id("seeking_beacon_until"),
 			DataComponentType.<Long>builder().persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build());
 
+	/** Chisel: the rune it carves in one click (0-25); absent, it cycles through them. */
+	public static final DataComponentType<Integer> CHISEL_RUNE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			BubbasTotemsArtifacts.id("chisel_rune"),
+			DataComponentType.<Integer>builder().persistent(Codec.intRange(0, 25)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
 	private ModComponents() {
 	}
 

@@ -24,7 +24,7 @@ The bodies live in the milestone classes below and are called from the core clas
 - `herdingPastureKeepsLivestockIn`: a cow is blocked at the pasture edge, not inside; a zombie never.
 - `clearSkiesKeepsRainOff`: an area column gets no precipitation while it rains; outside does.
 - `northWindGustsGlidersOnly`: see [Totem of the North Wind](north-wind.md).
-- `chiselCyclesRunesAndBreakingClearsThem`: see [the Chisel](chisel.md#tests).
+- `chiselCyclesRunesAndBreakingClearsThem` (also a picked rune: one click carves, a second blanks): see [the Chisel](chisel.md#tests).
 - `runePanelOpensVaults` (body in `RelicMapsGameTest`): a small named vault's 2 x 2 tuff panel (the corners of a 3 x 3), at most 3 runes given and each right, the map's code equals the panel's; the vault is awake but shut with 3 right, and unlocks when a chisel click carves the 4th.
 - `relicShredsCombineOnlySameNameAndSize`: shreds combine only with the same name and size, totals no more than the whole; 2x2 and 3x3; the recipe loads and is found for the inventory grid.
 
