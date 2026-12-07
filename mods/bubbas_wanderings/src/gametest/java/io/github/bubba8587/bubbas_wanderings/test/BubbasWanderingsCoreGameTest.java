@@ -141,4 +141,24 @@ public class BubbasWanderingsCoreGameTest {
 	public void lookThroughPaysOnce(GameTestHelper helper) {
 		new StructureSitesGameTest().lookThroughPaysOnce(helper);
 	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void offeringPedestalsPayOnce(GameTestHelper helper) {
+		new SitesGameTest().offeringPedestalsPayOnce(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void runeMonolithPaysOnce(GameTestHelper helper) {
+		new SitesGameTest().runeMonolithPaysOnce(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void hangingBellPaysOnPlayer(GameTestHelper helper) {
+		new SitesGameTest().hangingBellPaysOnPlayer(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void glideArchAndCoursePayOnce(GameTestHelper helper) {
+		new StructureSitesGameTest().glideArchAndCoursePayOnce(helper);
+	}
 }

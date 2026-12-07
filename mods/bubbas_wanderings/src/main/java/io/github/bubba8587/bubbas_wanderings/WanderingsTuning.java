@@ -11,6 +11,8 @@ public final class WanderingsTuning {
 	public static final float WATER_CHUNK_CHANCE = 1F / 100F;
 	/** No small site within this many blocks of another structure's pieces (any village in its chunk refuses it outright). */
 	public static final int STRUCTURE_MARGIN = 8;
+	/** No small site within this many blocks horizontally of an Enderman Cairn site candidate (Reworked Mobs). */
+	public static final int CAIRN_MARGIN = 48;
 	/** Columns a chunk tries for its site's kind before falling back to the next kind. */
 	public static final int COLUMN_TRIES = 12;
 
@@ -83,6 +85,7 @@ public final class WanderingsTuning {
 	public static final int PRICE_LUCK_POTION = 2;
 	public static final int PRICE_ENCHANTED_GOLDEN_APPLE = 6;
 	public static final int PRICE_EFFECT_GEM = 3;
+	public static final int PRICE_SPECIAL_GEM = 4;
 	public static final int PRICE_BLUE_AXOLOTL = 3;
 	public static final int PRICE_SCREAMING_HORN = 2;
 	public static final int PRICE_SNIFFER_EGG = 2;
@@ -213,6 +216,45 @@ public final class WanderingsTuning {
 	public static final double LOOK_OPENING_RADIUS = 1.5;
 	/** Look-through solve: the spyglass points within this many degrees of the pumpkin. */
 	public static final double LOOK_ANGLE = 2.0;
+
+	/** New site weights: offering pedestals, surface rune monoliths, hanging bells (rare above ground). */
+	public static final int SURFACE_OFFERING_WEIGHT = 2;
+	public static final int SURFACE_MONOLITH_WEIGHT = 2;
+	public static final int SURFACE_BELL_WEIGHT = 1;
+	public static final int CAVE_OFFERING_WEIGHT = 1;
+	public static final int CAVE_BELL_WEIGHT = 2;
+
+	/** Surface rune monoliths: height of each twin pillar and vertical band for runes. */
+	public static final int MONOLITH_HEIGHT = 6;
+	public static final int MONOLITH_RUNE_MIN_Y = 1;
+	public static final int MONOLITH_RUNE_MAX_Y = 4;
+
+	/** Hanging bells: high-Y surface threshold, cave ceiling clearance, and player payout search radius. */
+	public static final int BELL_SURFACE_MIN_Y = 90;
+	public static final int BELL_CAVE_CLEARANCE = 3;
+	public static final double BELL_PLAYER_SEARCH = 32.0;
+	/** Hanging bells: tallest cave roof searched, overhang search depth below a high surface, and flat-ground (flower/chair) chance. */
+	public static final int BELL_CAVE_MAX_HEIGHT = 14;
+	public static final int BELL_OVERHANG_DEPTH = 12;
+	public static final float BELL_FLAT_CHANCE = 0.25F;
+
+	/** Glide-through arch and rare aerial ring course. */
+	public static final int GLIDE_MIN_DROP = 8;
+	public static final double GLIDE_RING_RADIUS = 2.6;
+	/** Glide rings: half-length of the counted cylinder in front of and behind a ring, and the longest tick move swept (longer: a teleport). */
+	public static final double GLIDE_RING_DEPTH = 2.0;
+	public static final double GLIDE_MAX_SWEEP = 8.0;
+	/** Aerial courses: per-ring drop range, sideways drift, and least clearance above the ground across a ring's width. */
+	public static final int GLIDE_COURSE_DROP_MIN = 4;
+	public static final int GLIDE_COURSE_DROP_MAX = 7;
+	public static final int GLIDE_COURSE_DRIFT = 6;
+	public static final int GLIDE_COURSE_CLEARANCE = 6;
+	public static final float GLIDE_COURSE_CHANCE = 0.15F;
+	public static final int GLIDE_COURSE_MIN_RINGS = 3;
+	public static final int GLIDE_COURSE_MAX_RINGS = 5;
+	public static final int GLIDE_COURSE_STEP_MIN = 24;
+	public static final int GLIDE_COURSE_STEP_MAX = 32;
+	public static final int GLIDE_COURSE_SEARCH_CHUNKS = 7;
 
 	private WanderingsTuning() {
 	}

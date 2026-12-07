@@ -47,8 +47,11 @@ public class FlagpoleStructure extends Structure {
 		Plans.Look view = random.nextFloat() < WanderingsTuning.FLAGPOLE_VIEW_CHANCE
 				? Plans.fromPeak(t, random, summit, context.chunkGenerator().getSeaLevel(), chunk.x(), chunk.z()) : null;
 		Direction lantern = view != null ? view.facing().getOpposite() : Direction.Plane.HORIZONTAL.getRandomDirection(random);
+		BlockPos lanternCol = summit.relative(lantern, 2);
+		BlockPos lanternPos = lanternCol.atY(t.surface(lanternCol.getX(), lanternCol.getZ()));
+		int style = ModStructures.stone(ModStructures.biome(context, summit.getX(), summit.getY(), summit.getZ()));
 		return Optional.of(new GenerationStub(summit, b -> {
-			b.addPiece(new SitePiece(SitePiece.Part.FLAGPOLE, summit, summit, lantern, 0, seed));
+			b.addPiece(new SitePiece(SitePiece.Part.FLAGPOLE, summit, lanternPos, lantern, style, seed));
 			if (view != null) {
 				LookThroughStructure.addPieces(b, context, view, seed);
 			}

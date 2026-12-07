@@ -233,12 +233,16 @@ public class SitesGameTest {
 		helper.succeed();
 	}
 
-	/** A standing stone: a column with dirt in it pays nothing; swapping the dirt for stone pays once; rebuilding it again pays nothing. */
+	/** A standing stone: a column with dirt in it pays nothing; rebuilding while fallen stones lie on the ground pays nothing; clearing the fallen stones pays once; rebuilding again pays nothing. */
 	public void standingStonePaysOnce(GameTestHelper helper) {
 		BlockPos base = MID;
 		int height = WanderingsTuning.STONE_MAX_HEIGHT;
 		BlockPos top = base.above(height - 1);
-		addSite(helper, Site.Kind.STANDING_STONES, top, base);
+		List<BlockPos> fallen = List.of(base.east(1), base.east(2), base.east(3));
+		for (BlockPos f : fallen) {
+			helper.setBlock(f, Blocks.COBBLESTONE);
+		}
+		addSite(helper, Site.Kind.STANDING_STONES, top, base, fallen);
 		helper.setBlock(base, Blocks.COBBLESTONE);
 		helper.setBlock(base.above(), Blocks.DIRT);
 		helper.setBlock(top, Blocks.STONE);
@@ -246,27 +250,41 @@ public class SitesGameTest {
 		helper.destroyBlock(base.above());
 		check(helper, 0, "taking the dirt out");
 		helper.setBlock(base.above(), Blocks.MOSSY_COBBLESTONE);
-		check(helper, 1, "a column of stone to the ring's height");
+		check(helper, 0, "rebuilding the column while fallen stones remain");
+		helper.destroyBlock(fallen.get(0));
+		helper.destroyBlock(fallen.get(1));
+		check(helper, 0, "clearing two of three fallen stones");
+		helper.destroyBlock(fallen.get(2));
+		check(helper, 1, "clearing the last fallen stone");
 		helper.destroyBlock(top);
 		helper.setBlock(top, Blocks.STONE);
 		check(helper, 1, "rebuilding it again");
 		helper.succeed();
 	}
 
-	/** A trilithon: dirt between the tops pays nothing; a stone slab there pays once; doing it again pays nothing. */
+	/** A trilithon: dirt between the tops pays nothing; a stone slab while the fallen lintel remains pays nothing; clearing the fallen lintel pays once; doing it again pays nothing. */
 	public void trilithonPaysOnce(GameTestHelper helper) {
 		int height = WanderingsTuning.TRILITHON_HEIGHT;
 		for (int i = 0; i < height; i++) {
 			helper.setBlock(MID.west().above(i), Blocks.STONE);
 			helper.setBlock(MID.east().above(i), Blocks.STONE);
 		}
+		List<BlockPos> fallen = List.of(MID.south(2).west(), MID.south(2), MID.south(2).east());
+		for (BlockPos f : fallen) {
+			helper.setBlock(f, Blocks.STONE_SLAB);
+		}
 		BlockPos between = MID.above(height - 1);
-		addSite(helper, Site.Kind.TRILITHON, MID.above(height), between);
+		addSite(helper, Site.Kind.TRILITHON, MID.above(height), between, fallen);
 		helper.setBlock(between, Blocks.DIRT);
 		check(helper, 0, "dirt between the tops");
 		helper.destroyBlock(between);
 		helper.setBlock(between, Blocks.STONE_SLAB);
-		check(helper, 1, "a stone slab between the tops");
+		check(helper, 0, "a stone slab while the fallen lintel remains");
+		helper.destroyBlock(fallen.get(0));
+		helper.destroyBlock(fallen.get(1));
+		check(helper, 0, "clearing two of three fallen lintel slabs");
+		helper.destroyBlock(fallen.get(2));
+		check(helper, 1, "clearing the last fallen lintel slab");
 		helper.destroyBlock(between);
 		helper.setBlock(MID.above(height), Blocks.COBBLESTONE);
 		check(helper, 1, "a block on top again");
@@ -289,7 +307,7 @@ public class SitesGameTest {
 		helper.succeed();
 	}
 
-	/** Worldgen on flat grass: a ring of standing stones, a trilithon, twin boulders and a flower ring, each whole but for its puzzle. */
+	/** Worldgen on flat grass: a ring of standing stones, a trilithon, twin boulders and a flower ring, each whole but for its puzzle; desert stones use sandstone variants. */
 	public void surfacePlacesStonesAndRings(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		RandomSource random = RandomSource.create(3);
@@ -297,9 +315,11 @@ public class SitesGameTest {
 		Site stones = SitePlacer.surface(level, random, Site.Kind.STANDING_STONES, ring.getX(), ring.getZ());
 		helper.assertTrue(stones != null, "standing stones on flat grass");
 		helper.assertTrue(level.getBlockState(stones.ref()).isAir() && !stones.solvedIn(level), "the fallen pillar's gap is open");
+		helper.assertTrue(stones.fallen().size() >= WanderingsTuning.STONE_MIN_HEIGHT, "the fallen pillar's blocks are recorded");
 		BlockPos tri = helper.absolutePos(new BlockPos(4, 2, 4));
 		Site trilithon = SitePlacer.surface(level, random, Site.Kind.TRILITHON, tri.getX(), tri.getZ());
 		helper.assertTrue(trilithon != null && !trilithon.solvedIn(level), "a trilithon with its lintel down");
+		helper.assertTrue(trilithon.fallen().size() == 3, "the fallen lintel's three blocks are recorded");
 		BlockPos rocks = helper.absolutePos(new BlockPos(4, 2, 14));
 		Site boulders = SitePlacer.surface(level, random, Site.Kind.TWIN_BOULDERS, rocks.getX(), rocks.getZ());
 		helper.assertTrue(boulders != null && !boulders.solvedIn(level), "twin boulders, one missing a block");
@@ -307,8 +327,16 @@ public class SitesGameTest {
 		BlockPos flowers = helper.absolutePos(new BlockPos(15, 2, 4));
 		biome(helper, "minecraft:desert");
 		helper.assertTrue(SitePlacer.surface(level, random, Site.Kind.FLOWER_RING, flowers.getX(), flowers.getZ()) == null, "no flower ring in a desert");
+		Site desertTri = SitePlacer.surface(level, random, Site.Kind.TRILITHON, flowers.getX(), flowers.getZ());
+		helper.assertTrue(desertTri != null, "a desert trilithon");
+		for (BlockPos f : desertTri.fallen()) {
+			Block b = level.getBlockState(f).getBlock();
+			helper.assertTrue(io.github.bubba8587.bubbas_wanderings.site.Stones.DESERT.pillars().contains(b)
+					|| io.github.bubba8587.bubbas_wanderings.site.Stones.DESERT.slabs().contains(b), "desert trilithon uses sandstone variants, got " + b);
+		}
 		biome(helper, "minecraft:plains");
-		Site meadow = SitePlacer.surface(level, random, Site.Kind.FLOWER_RING, flowers.getX(), flowers.getZ());
+		BlockPos meadowSpot = helper.absolutePos(new BlockPos(10, 2, 4));
+		Site meadow = SitePlacer.surface(level, random, Site.Kind.FLOWER_RING, meadowSpot.getX(), meadowSpot.getZ());
 		helper.assertTrue(meadow != null, "a flower ring in the plains");
 		var flower = level.getBlockState(meadow.pos().offset(WanderingsTuning.FAIRY_RING_RADIUS, 0, 0)).getBlock();
 		for (int[] o : SitePlacer.ring(WanderingsTuning.FAIRY_RING_RADIUS)) {
@@ -382,8 +410,12 @@ public class SitesGameTest {
 	}
 
 	private static void addSite(GameTestHelper helper, Site.Kind kind, BlockPos rel, BlockPos ref) {
+		addSite(helper, kind, rel, ref, List.of());
+	}
+
+	private static void addSite(GameTestHelper helper, Site.Kind kind, BlockPos rel, BlockPos ref, List<BlockPos> fallen) {
 		BlockPos abs = helper.absolutePos(rel);
-		Sites.add(helper.getLevel().getChunkAt(abs), new Site(kind, abs, helper.absolutePos(ref)));
+		Sites.add(helper.getLevel().getChunkAt(abs), new Site(kind, abs, helper.absolutePos(ref), fallen.stream().map(helper::absolutePos).toList()));
 	}
 
 	private static void check(GameTestHelper helper, int expected, String what) {
@@ -669,6 +701,88 @@ public class SitesGameTest {
 		Site pattern = SitePlacer.surface(level, random, Site.Kind.PATTERN, c.getX(), c.getZ());
 		helper.assertTrue(pattern != null && !pattern.solvedIn(level), "a pattern with one odd cell");
 		helper.assertTrue(level.getBlockState(pattern.ref()).getBlock() != Blocks.GRASS_BLOCK, "the pattern is laid in the ground");
+		helper.succeed();
+	}
+
+	/** Offering pedestals: wrong offering pays nothing; matching block or display offering pays once and consumes all offerings. */
+	public void offeringPedestalsPayOnce(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		List<BlockPos> rels = List.of(MID.west(2), MID, MID.east(2));
+		List<BlockPos> abs = rels.stream().map(helper::absolutePos).toList();
+		for (BlockPos p : rels) {
+			helper.setBlock(p.below(), Blocks.STONE_BRICKS);
+		}
+		helper.setBlock(rels.get(0), Blocks.MELON);
+		helper.setBlock(rels.get(1), Blocks.MELON);
+		Sites.add(level.getChunkAt(abs.get(1)), new Site(Site.Kind.OFFERING_PEDESTALS, abs.get(1), abs.get(1), abs));
+		helper.setBlock(rels.get(2), Blocks.PUMPKIN);
+		check(helper, 0, "a mismatched block offering");
+		helper.setBlock(rels.get(2), Blocks.MELON);
+		check(helper, 1, "matching melon block offerings");
+		for (BlockPos p : abs) {
+			helper.assertTrue(level.getBlockState(p).isAir(), "offering at " + p + " was consumed");
+		}
+		List<BlockPos> rels2 = List.of(MID.north(3).west(2), MID.north(3), MID.north(3).east(2));
+		List<BlockPos> abs2 = rels2.stream().map(helper::absolutePos).toList();
+		for (BlockPos p : rels2) {
+			helper.setBlock(p.below(), Blocks.STONE_BRICKS);
+		}
+		io.github.bubba8587.bubbas_reworked_mobs.api.Crypts.placeDisplay(level, abs2.get(0), Direction.NORTH, new ItemStack(Items.APPLE));
+		io.github.bubba8587.bubbas_reworked_mobs.api.Crypts.placeDisplay(level, abs2.get(1), Direction.NORTH, new ItemStack(Items.APPLE));
+		Sites.add(level.getChunkAt(abs2.get(1)), new Site(Site.Kind.OFFERING_PEDESTALS, abs2.get(1), abs2.get(1), abs2));
+		io.github.bubba8587.bubbas_reworked_mobs.api.Crypts.placeDisplay(level, abs2.get(2), Direction.NORTH, new ItemStack(Items.APPLE));
+		check(helper, 2, "matching ground-display apple offerings");
+		for (BlockPos p : abs2) {
+			helper.assertTrue(level.getBlockState(p).isAir(), "display offering at " + p + " was consumed");
+		}
+		helper.succeed();
+	}
+
+	/** Surface rune monolith: wrong rune pays nothing; matching a rotated twin face pays once and vanishes. */
+	public void runeMonolithPaysOnce(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos ref = helper.absolutePos(MID.west(2));
+		BlockPos blank = helper.absolutePos(MID.east(2));
+		helper.setBlock(MID.west(2), Blocks.STONE);
+		helper.setBlock(MID.east(2), Blocks.STONE);
+		var runes = RuneLink.get();
+		int want = 2;
+		runes.carve(level.getChunk(ref), ref, Direction.NORTH, want);
+		Sites.add(level.getChunkAt(blank), new Site(Site.Kind.RUNE_MONOLITH, blank, ref, Direction.EAST, List.of(ref.relative(Direction.NORTH))));
+		ItemStack chisel = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(RuneLink.TOTEMS, "chisel")));
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setItemInHand(InteractionHand.MAIN_HAND, chisel);
+		UseOnContext click = new UseOnContext(player, InteractionHand.MAIN_HAND,
+				new BlockHitResult(Vec3.atCenterOf(blank).relative(Direction.EAST, 0.5), Direction.EAST, blank, false));
+		io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselPick.choose(chisel, 0);
+		chisel.useOn(click);
+		check(helper, 0, "carving the wrong rune on a monolith");
+		io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselPick.choose(chisel, want);
+		chisel.useOn(click);
+		check(helper, 1, "carving the matching rune on a rotated monolith face");
+		chisel.useOn(click);
+		check(helper, 1, "carving on after it paid");
+		helper.succeed();
+	}
+
+	/** Hanging bell: ringing it spawns Wanderite on the player, not at the bell, and only pays once. */
+	public void hangingBellPaysOnPlayer(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos relBell = MID.above(4);
+		BlockPos absBell = helper.absolutePos(relBell);
+		helper.setBlock(relBell.above(), Blocks.STONE);
+		helper.setBlock(relBell, Blocks.BELL.defaultBlockState()
+				.setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.CEILING));
+		addSite(helper, Site.Kind.HANGING_BELL, relBell);
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Vec3 playerPos = Vec3.atBottomCenterOf(helper.absolutePos(MID.east(5)));
+		player.snapTo(playerPos.x, playerPos.y, playerPos.z);
+		((net.minecraft.world.level.block.BellBlock) Blocks.BELL).attemptToRing(player, level, absBell, Direction.NORTH);
+		check(helper, 1, "ringing the hanging bell");
+		List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(6), e -> e.getItem().is(ModItems.WANDERITE));
+		helper.assertTrue(drops.getFirst().position().distanceTo(playerPos) < 2.0, "Wanderite spawned on the player, not the bell");
+		((net.minecraft.world.level.block.BellBlock) Blocks.BELL).attemptToRing(player, level, absBell, Direction.NORTH);
+		check(helper, 1, "ringing the hanging bell a second time");
 		helper.succeed();
 	}
 

@@ -67,6 +67,26 @@ public final class Crypts {
 		return display(level, pos, facing, stack, DisplayPlacement.STUCK);
 	}
 
+	/** Whether this block state is a loot display block. */
+	public static boolean isDisplay(net.minecraft.world.level.block.state.BlockState state) {
+		return state.is(ModBlocks.LOOT_DISPLAY);
+	}
+
+	/** The item on a loot display at {@code pos}, or {@link ItemStack#EMPTY} if there is none. */
+	public static ItemStack displayedItem(LevelAccessor level, BlockPos pos) {
+		return level.getBlockEntity(pos) instanceof LootDisplayBlockEntity display ? display.getItem() : ItemStack.EMPTY;
+	}
+
+	/** Removes a loot display at {@code pos} without dropping its item. */
+	public static boolean clearDisplay(LevelAccessor level, BlockPos pos) {
+		if (level.getBlockEntity(pos) instanceof LootDisplayBlockEntity display) {
+			display.takeItem();
+			level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			return true;
+		}
+		return false;
+	}
+
 	private static boolean display(LevelAccessor level, BlockPos pos, Direction facing, ItemStack stack, DisplayPlacement placement) {
 		level.setBlock(pos, ModBlocks.LOOT_DISPLAY.defaultBlockState().setValue(LootDisplayBlock.PLACEMENT, placement)
 				.setValue(LootDisplayBlock.FACING, facing), Block.UPDATE_CLIENTS);

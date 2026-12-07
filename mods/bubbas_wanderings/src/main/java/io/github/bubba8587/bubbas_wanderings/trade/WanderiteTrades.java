@@ -46,9 +46,13 @@ public final class WanderiteTrades {
 	public static final Identifier APOTHECARY = BubbasWanderings.id("wandering_apothecary");
 	public static final Identifier DROVER = BubbasWanderings.id("wandering_drover");
 
-	/** The effect gem row: only with Bubba's Infused Gems (its trade is written with a load condition, its tag entry optional). */
+	/** The Apothecary's effect gem rows (Infused Gems). */
 	public static final String GEMS_MOD = "bubbas_infused_gems";
 	public static final ResourceKey<VillagerTrade> EFFECT_GEM = trade("effect_gem");
+	public static final ResourceKey<VillagerTrade> TRAVELER_GEM = trade("traveler_gem");
+	public static final ResourceKey<VillagerTrade> FORTUNE_GEM = trade("fortune_gem");
+	public static final ResourceKey<VillagerTrade> VOLATILE_GEM = trade("volatile_gem");
+	public static final List<ResourceKey<VillagerTrade>> APOTHECARY_GEMS = List.of(EFFECT_GEM, TRAVELER_GEM, FORTUNE_GEM, VOLATILE_GEM);
 
 	private WanderiteTrades() {
 	}

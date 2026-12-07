@@ -62,10 +62,15 @@ public final class RuneLink {
 
 	/** Whether the blank cell now carries its ref cell's rune on this face. */
 	public static boolean solved(Level level, BlockPos pos, BlockPos ref, @Nullable Direction face) {
-		if (LINK == null || face == null) {
+		return solved(level, pos, face, ref, face);
+	}
+
+	/** Whether the blank cell on {@code face} carries the rune carved on {@code ref}'s {@code refFace}. */
+	public static boolean solved(Level level, BlockPos pos, @Nullable Direction face, BlockPos ref, @Nullable Direction refFace) {
+		if (LINK == null || face == null || refFace == null) {
 			return false;
 		}
-		int target = LINK.at(level, ref, face);
+		int target = LINK.at(level, ref, refFace);
 		return target >= 0 && LINK.at(level, pos, face) == target;
 	}
 
@@ -74,10 +79,20 @@ public final class RuneLink {
 		return face == null ? pos.above() : pos.relative(face);
 	}
 
-	/** After a rune pattern pays: its runes glow and vanish. */
+	/** After a rune pattern or monolith pays: its runes glow and vanish. */
 	static void solved(ServerLevel level, Site site, BlockPos payAt) {
+		if (LINK == null) {
+			return;
+		}
+		if (site.kind() == Site.Kind.RUNE_MONOLITH) {
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				LINK.glowAndVanish(level, site.pos(), d, payAt);
+				LINK.glowAndVanish(level, site.ref(), d, payAt);
+			}
+			return;
+		}
 		Direction face = site.runeFace(level);
-		if (LINK != null && face != null) {
+		if (face != null) {
 			LINK.glowAndVanish(level, site.pos(), face, payAt);
 		}
 	}

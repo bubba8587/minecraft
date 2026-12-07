@@ -1,0 +1,31 @@
+{
+  "given_item_modifier": {
+    "effects": [
+      "minecraft:speed",
+      "minecraft:jump_boost",
+      "minecraft:slow_falling",
+      "minecraft:water_breathing",
+      "minecraft:dolphins_grace",
+      "minecraft:night_vision"
+    ],
+    "infusion": [
+      2,
+      2,
+      3
+    ],
+    "tier": [
+      1,
+      2
+    ],
+    "type": "bubbas_infused_gems:random_gem",
+    "variant": "any"
+  },
+  "gives": {
+    "id": "bubbas_infused_gems:gem"
+  },
+  "max_uses": 1,
+  "wants": {
+    "count": 4,
+    "id": "bubbas_wanderings:wanderite"
+  }
+}

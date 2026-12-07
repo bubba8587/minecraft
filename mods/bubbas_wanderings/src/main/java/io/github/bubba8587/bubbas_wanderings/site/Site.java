@@ -1,6 +1,7 @@
 // dte:B15
 package io.github.bubba8587.bubbas_wanderings.site;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -24,10 +25,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A puzzle site: its kind, the block whose state solves it, an optional second block it reads (the bottom of a column,
- * or a twin's block), whether it has paid, and a rune pattern's wall face (specs/wanderings/README.md).
+ * A puzzle site: kind, solving block, optional reference block, solved flag, rune wall face (or glide ring axis), and fallen blocks to clear
+ * (specs/wanderings/README.md).
  */
-public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nullable Direction face) {
+public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nullable Direction face, List<BlockPos> fallen) {
 	/** Blocks a standing stone is rebuilt from. */
 	public static final TagKey<Block> STANDING_STONES = TagKey.create(Registries.BLOCK, BubbasWanderings.id("standing_stones"));
 	/** Blocks a trilithon's lintel is put back with: the standing stones and their slabs. */
@@ -35,7 +36,7 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nulla
 	/** Blocks that crown a flagpole: any lantern. */
 	public static final TagKey<Block> FLAGPOLE_LIGHTS = TagKey.create(Registries.BLOCK, BubbasWanderings.id("flagpole_lights"));
 
-	/** How far, sideways, a site's watched blocks and solving spots reach from its own block (a bench of up to 4 pots). */
+	/** How far, sideways, a site's watched blocks and solving spots reach from its own block (a bench of up to 4 pots, or fallen stones). */
 	public static final int REACH = 3;
 
 	public static final Codec<Site> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -43,24 +44,35 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nulla
 			BlockPos.CODEC.fieldOf("pos").forGetter(Site::pos),
 			BlockPos.CODEC.optionalFieldOf("ref").forGetter(s -> s.ref.equals(s.pos) ? Optional.empty() : Optional.of(s.ref)),
 			Codec.BOOL.optionalFieldOf("solved", false).forGetter(Site::solved),
-			Direction.CODEC.optionalFieldOf("face").forGetter(s -> Optional.ofNullable(s.face)))
-			.apply(i, (kind, pos, ref, solved, face) -> new Site(kind, pos, ref.orElse(pos), solved, face.orElse(null))));
+			Direction.CODEC.optionalFieldOf("face").forGetter(s -> Optional.ofNullable(s.face)),
+			BlockPos.CODEC.listOf().optionalFieldOf("fallen", List.of()).forGetter(Site::fallen))
+			.apply(i, (kind, pos, ref, solved, face, fallen) -> new Site(kind, pos, ref.orElse(pos), solved, face.orElse(null), List.copyOf(fallen))));
 
 	public Site(Kind kind, BlockPos pos) {
 		this(kind, pos, pos);
 	}
 
 	public Site(Kind kind, BlockPos pos, BlockPos ref) {
-		this(kind, pos, ref, null);
+		this(kind, pos, ref, (Direction) null);
 	}
 
 	/** A rune pattern: its blank, its ref cell, and the wall face its runes are carved on. */
 	public Site(Kind kind, BlockPos pos, BlockPos ref, @Nullable Direction face) {
-		this(kind, pos.immutable(), ref.immutable(), false, face);
+		this(kind, pos.immutable(), ref.immutable(), false, face, List.of());
+	}
+
+	/** A rebuild site with fallen blocks on the ground that must be cleared before it pays. */
+	public Site(Kind kind, BlockPos pos, BlockPos ref, List<BlockPos> fallen) {
+		this(kind, pos.immutable(), ref.immutable(), false, null, fallen.stream().map(BlockPos::immutable).toList());
+	}
+
+	/** A site storing both a wall face and a list of related positions (e.g. a surface rune monolith). */
+	public Site(Kind kind, BlockPos pos, BlockPos ref, @Nullable Direction face, List<BlockPos> fallen) {
+		this(kind, pos.immutable(), ref.immutable(), false, face, fallen.stream().map(BlockPos::immutable).toList());
 	}
 
 	public Site asSolved() {
-		return new Site(kind, pos, ref, true, face);
+		return new Site(kind, pos, ref, true, face, fallen);
 	}
 
 	/** A rune pattern's wall face: the stored one, or for a site saved without it, the side its ref cell carries a rune. */
@@ -68,15 +80,28 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nulla
 		return face != null ? face : RuneLink.face(level, ref);
 	}
 
-	/** Whether a change at this block can solve the site: its own block, or any block of its column. */
+	/** A monolith reference block's wall face (encoded by the single air block in {@link #fallen}, else {@link #face}). */
+	public @Nullable Direction refFace(Level level) {
+		if (!fallen.isEmpty()) {
+			BlockPos f = fallen.getFirst();
+			Direction d = Direction.fromDelta(f.getX() - ref.getX(), f.getY() - ref.getY(), f.getZ() - ref.getZ());
+			if (d != null) {
+				return d;
+			}
+		}
+		return runeFace(level);
+	}
+
+	/** Whether a change at this block can solve the site: its own block, any block of its column, or a fallen/pedestal block. */
 	public boolean watches(BlockPos changed) {
+		if (kind != Kind.RUNE_MONOLITH && kind != Kind.GLIDE_ARCH && fallen.contains(changed)) {
+			return true;
+		}
 		return switch (kind) {
 			case STANDING_STONES, TRILITHON -> changed.getX() == pos.getX() && changed.getZ() == pos.getZ()
 					&& changed.getY() >= ref.getY() && changed.getY() <= pos.getY();
-			case MUSHROOM_RING, FLOWER_RING -> false;
-			case LILY_DIVE -> false;
+			case MUSHROOM_RING, FLOWER_RING, LILY_DIVE, WISHING_WELL, LOOK_THROUGH, HANGING_BELL, GLIDE_ARCH, OFFERING_PEDESTALS -> false;
 			case FLOWER_POTS -> changed.getY() == pos.getY() && between(changed.getX(), pos.getX(), ref.getX()) && between(changed.getZ(), pos.getZ(), ref.getZ());
-			case WISHING_WELL, LOOK_THROUGH -> false;
 			default -> changed.equals(pos);
 		};
 	}
@@ -87,17 +112,51 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nulla
 		return switch (kind) {
 			case LONE_BLOCK, DIG -> state.canBeReplaced();
 			case CAMPFIRE -> state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT);
-			case STANDING_STONES -> BlockPos.betweenClosedStream(ref, pos).allMatch(p -> level.getBlockState(p).is(STANDING_STONES));
-			case TRILITHON -> BlockPos.betweenClosedStream(ref, pos).anyMatch(p -> level.getBlockState(p).is(LINTEL_STONES));
+			case STANDING_STONES -> fallenCleared(level) && BlockPos.betweenClosedStream(ref, pos).allMatch(p -> level.getBlockState(p).is(STANDING_STONES));
+			case TRILITHON -> fallenCleared(level) && BlockPos.betweenClosedStream(ref, pos).anyMatch(p -> level.getBlockState(p).is(LINTEL_STONES));
 			case TWIN_BOULDERS -> !state.canBeReplaced() && state.is(level.getBlockState(ref).getBlock());
-			case MUSHROOM_RING, FLOWER_RING -> false;
+			case MUSHROOM_RING, FLOWER_RING, LILY_DIVE, WISHING_WELL, LOOK_THROUGH, HANGING_BELL, GLIDE_ARCH -> false;
 			case STEPPING_STONES, PATTERN -> !state.canBeReplaced() && state.is(level.getBlockState(ref).getBlock());
 			case FLOWER_POTS -> potsMatch(level);
-			case LILY_DIVE -> false;
 			case RUNE_PATTERN -> RuneLink.solved(level, pos, ref, runeFace(level));
-			case FLAGPOLE -> state.is(FLAGPOLE_LIGHTS);
-			case WISHING_WELL, LOOK_THROUGH -> false;
+			case RUNE_MONOLITH -> RuneLink.solved(level, pos, runeFace(level), ref, refFace(level));
+			case FLAGPOLE -> fallenCleared(level) && state.is(FLAGPOLE_LIGHTS);
+			case OFFERING_PEDESTALS -> offeringsMatch(level);
 		};
+	}
+
+	/** Whether every fallen block of a rebuild site has been cleared. */
+	private boolean fallenCleared(Level level) {
+		return fallen.stream().allMatch(p -> level.getBlockState(p).canBeReplaced());
+	}
+
+	/** Whether every pedestal holds the same non-empty offering (a placed block or a GROUND loot display). */
+	private boolean offeringsMatch(Level level) {
+		if (fallen.isEmpty()) {
+			return false;
+		}
+		net.minecraft.world.item.Item expected = null;
+		for (BlockPos p : fallen) {
+			net.minecraft.world.item.Item found = offeringAt(level, p);
+			if (found == null || found == net.minecraft.world.item.Items.AIR || (expected != null && found != expected)) {
+				return false;
+			}
+			expected = found;
+		}
+		return expected != null;
+	}
+
+	/** The item offered on a pedestal: a loot display's item, or a placed block's item, or null if empty. */
+	private static @Nullable net.minecraft.world.item.Item offeringAt(Level level, BlockPos p) {
+		var displayed = io.github.bubba8587.bubbas_reworked_mobs.api.Crypts.displayedItem(level, p);
+		if (!displayed.isEmpty()) {
+			return displayed.getItem();
+		}
+		BlockState s = level.getBlockState(p);
+		if (s.canBeReplaced() || io.github.bubba8587.bubbas_reworked_mobs.api.Crypts.isDisplay(s)) {
+			return null;
+		}
+		return s.getBlock().asItem();
 	}
 
 	/** Whether this water block is the bottom of a wishing well's shaft: pos is the mouth's corner, ref the water's top far corner. */
@@ -145,7 +204,7 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nulla
 
 	/** Where the Wanderite pops out, read from the world where the site needs it (a rune pattern pays in front of its blank). */
 	public BlockPos payAt(Level level) {
-		return kind == Kind.RUNE_PATTERN ? RuneLink.front(pos, runeFace(level)) : payAt();
+		return (kind == Kind.RUNE_PATTERN || kind == Kind.RUNE_MONOLITH) ? RuneLink.front(pos, runeFace(level)) : payAt();
 	}
 
 	/** Whether a player standing (or jumping) with their feet in this block solves a ring site. */
@@ -160,7 +219,7 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nulla
 			case CAMPFIRE, STANDING_STONES, TRILITHON, TWIN_BOULDERS -> pos.above();
 			case STEPPING_STONES, PATTERN -> pos.above();
 			case FLOWER_POTS -> BlockPos.containing(Vec3.atCenterOf(pos).add(Vec3.atCenterOf(ref)).scale(0.5)).above();
-			case FLAGPOLE -> pos.above();
+			case FLAGPOLE, OFFERING_PEDESTALS -> pos.above();
 			default -> pos;
 		};
 	}
@@ -176,9 +235,9 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nulla
 		MUSHROOM_RING,
 		/** A ring of one flower: solved when a player stands in the middle. */
 		FLOWER_RING,
-		/** A ring of pillars with one fallen: solved when its column is stone to the ring's height. */
+		/** A ring of pillars with one fallen: solved when its column is stone to the ring's height and fallen stones are cleared. */
 		STANDING_STONES,
-		/** Two pillars whose lintel fell: solved when a stone bridges their tops. */
+		/** Two pillars whose lintel fell: solved when a stone bridges their tops and the fallen lintel is cleared. */
 		TRILITHON,
 		/** Two identical boulders, one missing a block: solved when that block matches its twin's. */
 		TWIN_BOULDERS,
@@ -194,10 +253,18 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nulla
 		RUNE_PATTERN,
 		/** A deep, dry well with water at the bottom: solved when an offering reaches the water (structure). */
 		WISHING_WELL,
-		/** A stone pole on a summit with its lantern on the ground: solved when a light crowns it (structure). */
+		/** A stone pole on a summit with its lantern on the ground: solved when a light crowns it and the fallen lantern is cleared (structure). */
 		FLAGPOLE,
 		/** An arch framing a far pumpkin: solved by a spyglass on the pumpkin through the arch (structure). */
-		LOOK_THROUGH;
+		LOOK_THROUGH,
+		/** Three or four spaced-out pedestals with matching offerings, one bare: solved when all match, consuming the offerings. */
+		OFFERING_PEDESTALS,
+		/** Twin tall biome-stone monoliths with multi-sided chisel runes, one blank: solved when the blank matches its twin. */
+		RUNE_MONOLITH,
+		/** A lone bell on a cave roof or high overhang: solved when rung by hand or projectile, paying on the player. */
+		HANGING_BELL,
+		/** A large stone ring (or rare aerial course of floating rings): solved by gliding through all rings without touching ground. */
+		GLIDE_ARCH;
 
 		public static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
 

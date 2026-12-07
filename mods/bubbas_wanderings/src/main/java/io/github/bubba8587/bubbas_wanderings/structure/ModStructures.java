@@ -26,14 +26,19 @@ public final class ModStructures {
 			BubbasWanderings.id("flagpole"), () -> FlagpoleStructure.CODEC);
 	public static final StructureType<LookThroughStructure> LOOK_THROUGH = Registry.register(BuiltInRegistries.STRUCTURE_TYPE,
 			BubbasWanderings.id("look_through"), () -> LookThroughStructure.CODEC);
+	public static final StructureType<GlideArchStructure> GLIDE_ARCH = Registry.register(BuiltInRegistries.STRUCTURE_TYPE,
+			BubbasWanderings.id("glide_arch"), () -> GlideArchStructure.CODEC);
 	public static final StructurePieceType SITE_PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, BubbasWanderings.id("site_piece"),
 			(StructurePieceType.ContextlessType) SitePiece::new);
+	public static final StructurePieceType GLIDE_RING_PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, BubbasWanderings.id("glide_ring_piece"),
+			(StructurePieceType.ContextlessType) GlideRingPiece::new);
 
 	/** The structures, by key. */
 	public static final ResourceKey<Structure> WISHING_WELL_KEY = ResourceKey.create(Registries.STRUCTURE, BubbasWanderings.id("wishing_well"));
 	public static final ResourceKey<Structure> FLAGPOLE_KEY = ResourceKey.create(Registries.STRUCTURE, BubbasWanderings.id("flagpole"));
 	public static final ResourceKey<StructureSet> FLAGPOLES_SET = ResourceKey.create(Registries.STRUCTURE_SET, BubbasWanderings.id("flagpoles"));
 	public static final ResourceKey<Structure> LOOK_THROUGH_KEY = ResourceKey.create(Registries.STRUCTURE, BubbasWanderings.id("look_through"));
+	public static final ResourceKey<Structure> GLIDE_ARCH_KEY = ResourceKey.create(Registries.STRUCTURE, BubbasWanderings.id("glide_arch"));
 	/** Biomes a look-through's arch, pumpkin and sightline may cross: open land, shores and water, no forests. */
 	public static final TagKey<Biome> LOOK_THROUGH_BIOMES = TagKey.create(Registries.BIOME, BubbasWanderings.id("has_look_through"));
 

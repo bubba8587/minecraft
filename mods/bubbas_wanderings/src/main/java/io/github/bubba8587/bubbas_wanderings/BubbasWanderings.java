@@ -8,10 +8,12 @@ import io.github.bubba8587.bubbas_wanderings.site.RuneLink;
 import io.github.bubba8587.bubbas_wanderings.site.SiteFeatures;
 import io.github.bubba8587.bubbas_wanderings.site.Sites;
 import io.github.bubba8587.bubbas_wanderings.wanderer.Wanderers;
+import io.github.bubba8587.bubbas_wanderings.structure.GlideRings;
 import io.github.bubba8587.bubbas_wanderings.structure.ModStructures;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,5 +38,6 @@ public class BubbasWanderings implements ModInitializer {
 		ServerTickEvents.END_LEVEL_TICK.register(Sites::playTune);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Sites.dropTune());
 		RuneLink.initialize();
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> GlideRings.forget(handler.player));
 	}
 }

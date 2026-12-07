@@ -72,7 +72,10 @@ public final class SitePlacer {
 			new Weighted<>(Site.Kind.TRILITHON, WanderingsTuning.SURFACE_TRILITHON_WEIGHT),
 			new Weighted<>(Site.Kind.TWIN_BOULDERS, WanderingsTuning.SURFACE_TWIN_BOULDERS_WEIGHT),
 			new Weighted<>(Site.Kind.FLOWER_POTS, WanderingsTuning.SURFACE_FLOWER_POTS_WEIGHT),
-			new Weighted<>(Site.Kind.PATTERN, WanderingsTuning.SURFACE_PATTERN_WEIGHT)));
+			new Weighted<>(Site.Kind.PATTERN, WanderingsTuning.SURFACE_PATTERN_WEIGHT),
+			new Weighted<>(Site.Kind.OFFERING_PEDESTALS, WanderingsTuning.SURFACE_OFFERING_WEIGHT),
+			new Weighted<>(Site.Kind.RUNE_MONOLITH, WanderingsTuning.SURFACE_MONOLITH_WEIGHT),
+			new Weighted<>(Site.Kind.HANGING_BELL, WanderingsTuning.SURFACE_BELL_WEIGHT)));
 	private static final WeightedList<Site.Kind> WATER_KINDS = WeightedList.of(List.of(
 			new Weighted<>(Site.Kind.LILY_DIVE, WanderingsTuning.WATER_LILY_DIVE_WEIGHT),
 			new Weighted<>(Site.Kind.STEPPING_STONES, WanderingsTuning.WATER_STEPPING_STONES_WEIGHT)));
@@ -83,7 +86,9 @@ public final class SitePlacer {
 			new Weighted<>(Site.Kind.MUSHROOM_RING, WanderingsTuning.CAVE_MUSHROOM_RING_WEIGHT),
 			new Weighted<>(Site.Kind.STEPPING_STONES, WanderingsTuning.CAVE_STEPPING_STONES_WEIGHT),
 			new Weighted<>(Site.Kind.PATTERN, WanderingsTuning.CAVE_PATTERN_WEIGHT),
-			new Weighted<>(Site.Kind.RUNE_PATTERN, WanderingsTuning.CAVE_RUNE_PATTERN_WEIGHT)));
+			new Weighted<>(Site.Kind.RUNE_PATTERN, WanderingsTuning.CAVE_RUNE_PATTERN_WEIGHT),
+			new Weighted<>(Site.Kind.OFFERING_PEDESTALS, WanderingsTuning.CAVE_OFFERING_WEIGHT),
+			new Weighted<>(Site.Kind.HANGING_BELL, WanderingsTuning.CAVE_BELL_WEIGHT)));
 
 	/** The eight compass points, as x and z steps. */
 	private static final int[][] COMPASS = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
@@ -141,8 +146,10 @@ public final class SitePlacer {
 			case STEPPING_STONES -> surfaceSteppingStones(level, random, x, z);
 			case FLOWER_POTS -> flowerPots(level, random, x, z);
 			case PATTERN -> surfacePattern(level, random, x, z);
-			case RUNE_PATTERN -> null;
-			case WISHING_WELL, FLAGPOLE, LOOK_THROUGH -> null;
+			case OFFERING_PEDESTALS -> surfaceOfferings(level, random, x, z);
+			case RUNE_MONOLITH -> runeMonolith(level, random, x, z);
+			case HANGING_BELL -> surfaceBell(level, random, x, z);
+			case RUNE_PATTERN, WISHING_WELL, FLAGPOLE, LOOK_THROUGH, GLIDE_ARCH -> null;
 		});
 	}
 
@@ -196,6 +203,8 @@ public final class SitePlacer {
 			case MUSHROOM_RING -> tip ? null : caveRing(level, random, pos);
 			case PATTERN -> tip ? null : cavePattern(level, random, pos);
 			case RUNE_PATTERN -> tip ? null : runePattern(level, random, pos);
+			case OFFERING_PEDESTALS -> tip ? null : caveOfferings(level, random, pos);
+			case HANGING_BELL -> tip ? null : caveBell(level, pos);
 			default -> null;
 		};
 		return record(level, site);
@@ -229,16 +238,16 @@ public final class SitePlacer {
 	/** How far a kind's blocks reach from its column. */
 	public static int reach(Site.Kind kind) {
 		return switch (kind) {
-			case LONE_BLOCK, CAMPFIRE -> 0;
+			case LONE_BLOCK, CAMPFIRE, HANGING_BELL -> 1;
 			case DIG -> WanderingsTuning.DIG_ARM;
 			case MUSHROOM_RING, FLOWER_RING -> WanderingsTuning.FAIRY_RING_RADIUS;
-			case STANDING_STONES -> WanderingsTuning.STONE_RING_RADIUS;
-			case TRILITHON, TWIN_BOULDERS -> 2;
+			case STANDING_STONES, OFFERING_PEDESTALS -> WanderingsTuning.STONE_RING_RADIUS;
+			case TRILITHON, TWIN_BOULDERS, RUNE_MONOLITH -> 2;
 			case LILY_DIVE -> WanderingsTuning.LILY_RING_RADIUS;
 			case STEPPING_STONES -> 0;
 			case FLOWER_POTS, PATTERN -> 2;
 			case RUNE_PATTERN -> WanderingsTuning.RUNE_ROW_MAX / 2 + 1;
-			case WISHING_WELL, FLAGPOLE, LOOK_THROUGH -> 3;
+			case WISHING_WELL, FLAGPOLE, LOOK_THROUGH, GLIDE_ARCH -> 3;
 		};
 	}
 
@@ -397,16 +406,17 @@ public final class SitePlacer {
 			}
 			lying.add(spot);
 		}
+		Stones.Palette palette = Stones.of(level, gap);
 		for (BlockPos base : pillars) {
 			for (int i = 0; i < height; i++) {
-				stone(level, base.above(i), pick(STONES, random));
+				stone(level, base.above(i), pick(palette.pillars(), random));
 			}
 		}
 		for (BlockPos spot : lying) {
-			stone(level, spot, pick(STONES, random));
+			stone(level, spot, pick(palette.pillars(), random));
 		}
 		clearPlant(level, gap);
-		return new Site(Site.Kind.STANDING_STONES, gap.above(height - 1), gap);
+		return new Site(Site.Kind.STANDING_STONES, gap.above(height - 1), gap, lying);
 	}
 
 	/** Two pillars a block apart on flat ground, their lintel lying beside them as three blocks or three slabs. */
@@ -426,19 +436,20 @@ public final class SitePlacer {
 			row.add(base);
 			lintel.add(spot);
 		}
+		Stones.Palette palette = Stones.of(level, row.get(1));
 		for (BlockPos base : List.of(row.getFirst(), row.getLast())) {
 			for (int i = 0; i < height; i++) {
-				stone(level, base.above(i), pick(STONES, random));
+				stone(level, base.above(i), pick(palette.pillars(), random));
 			}
 		}
 		boolean slabs = random.nextFloat() < WanderingsTuning.TRILITHON_SLAB_CHANCE;
-		Block slab = pick(LINTEL_SLABS, random);
+		Block slab = pick(palette.slabs(), random);
 		for (BlockPos spot : lintel) {
-			stone(level, spot, slabs ? slab : pick(STONES, random));
+			stone(level, spot, slabs ? slab : pick(palette.pillars(), random));
 		}
 		BlockPos door = row.get(1);
 		clearPlant(level, door);
-		return new Site(Site.Kind.TRILITHON, door.above(height), door.above(height - 1));
+		return new Site(Site.Kind.TRILITHON, door.above(height), door.above(height - 1), lintel);
 	}
 
 	/** Two identical boulders (a 2 by 2 with one block on top) a block apart; one is missing a block its twin has. */
@@ -461,9 +472,10 @@ public final class SitePlacer {
 		int top = random.nextInt(cells.length);
 		twin.add(twin.get(top).above());
 		other.add(other.get(top).above());
+		Stones.Palette palette = Stones.of(level, twin.getFirst());
 		Block[] blocks = new Block[twin.size()];
 		for (int i = 0; i < blocks.length; i++) {
-			blocks[i] = pick(BOULDER_STONES, random);
+			blocks[i] = pick(palette.boulders(), random);
 		}
 		int missing = random.nextInt(cells.length);
 		if (missing == top) {
@@ -501,7 +513,7 @@ public final class SitePlacer {
 		}
 		BlockPos pos = new BlockPos(x, h, z);
 		BlockState ground = level.getBlockState(pos.below());
-		boolean natural = soil(ground) || ground.is(BlockTags.SAND) || ground.is(BlockTags.BASE_STONE_OVERWORLD);
+		boolean natural = soil(ground) || ground.is(BlockTags.SAND) || ground.is(BlockTags.BASE_STONE_OVERWORLD) || ground.is(BlockTags.TERRACOTTA);
 		return natural && open(level, pos) && ground.getFluidState().isEmpty() && sturdy(level, pos.below()) ? pos : null;
 	}
 
@@ -900,12 +912,15 @@ public final class SitePlacer {
 		return false;
 	}
 
-	/** Stones that match the shore: its own stone, sandstone by sand, else stone, cobblestone or mossy cobblestone. */
+	/** Stones that match the shore: its own stone, red sandstone by red sand or terracotta, sandstone by sand, else stone, cobblestone or mossy cobblestone. */
 	private static Block steppingStone(WorldGenLevel level, RandomSource random, BlockPos bankA, BlockPos bankB) {
 		for (BlockPos bank : List.of(bankA, bankB, bankA.above(), bankB.above())) {
 			BlockState ground = level.getBlockState(bank);
 			if (ground.is(BlockTags.BASE_STONE_OVERWORLD)) {
 				return ground.getBlock();
+			}
+			if (ground.is(Blocks.RED_SAND) || ground.is(BlockTags.TERRACOTTA)) {
+				return Blocks.RED_SANDSTONE;
 			}
 			if (ground.is(BlockTags.SAND)) {
 				return Blocks.SANDSTONE;
@@ -954,8 +969,11 @@ public final class SitePlacer {
 		return new Site(Site.Kind.FLOWER_POTS, cells.getFirst().above(), cells.getLast().above());
 	}
 
-	/** Whether a small site at this height in this column's chunk keeps out of villages and every other structure's pieces. */
+	/** Whether a small site at this height in this column's chunk keeps out of villages, cairn sites and every other structure's pieces. */
 	public static boolean clearOfStructures(WorldGenLevel level, int x, int y, int z) {
+		if (io.github.bubba8587.bubbas_reworked_mobs.api.Endermen.nearCairnCandidate(level.getLevel(), x, z, WanderingsTuning.CAIRN_MARGIN)) {
+			return false;
+		}
 		var references = level.getChunk(x >> 4, z >> 4).getAllReferences();
 		if (references.isEmpty()) {
 			return true;
@@ -1127,5 +1145,230 @@ public final class SitePlacer {
 			}
 		}
 		return false;
+	}
+
+	/** Spaced-out pedestal layouts (3 or 4 pedestals, all within Site.REACH = 3 of centre). */
+	private static final List<int[][]> PEDESTAL_LAYOUTS = List.of(
+			new int[][] {{0, -2}, {-2, 1}, {2, 1}},
+			new int[][] {{-2, 0}, {0, 0}, {2, 0}},
+			new int[][] {{0, -2}, {0, 0}, {0, 2}},
+			new int[][] {{0, -2}, {2, 0}, {0, 2}, {-2, 0}},
+			new int[][] {{-3, 0}, {-1, 0}, {1, 0}, {3, 0}},
+			new int[][] {{0, -3}, {0, -1}, {0, 1}, {0, 3}});
+
+	private static final List<Block> SURFACE_BLOCK_OFFERINGS = List.of(Blocks.MELON, Blocks.PUMPKIN, Blocks.RED_MUSHROOM, Blocks.BROWN_MUSHROOM, Blocks.HAY_BLOCK);
+	private static final List<net.minecraft.world.item.Item> SURFACE_ITEM_OFFERINGS = List.of(
+			net.minecraft.world.item.Items.APPLE, net.minecraft.world.item.Items.SWEET_BERRIES,
+			net.minecraft.world.item.Items.HONEYCOMB, net.minecraft.world.item.Items.MELON_SLICE);
+	private static final List<Block> CAVE_BLOCK_OFFERINGS = List.of(Blocks.RED_MUSHROOM, Blocks.BROWN_MUSHROOM);
+
+	/** Three or four spaced-out biome-stone pedestals on flat ground with matching offerings, one bare. */
+	private static Site surfaceOfferings(WorldGenLevel level, RandomSource random, int x, int z) {
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		BlockPos centre = surfaceFloor(level, x, z, y, 0);
+		if (centre == null || seaside(level, centre)) {
+			return null;
+		}
+		int[][] layout = pick(PEDESTAL_LAYOUTS, random);
+		List<BlockPos> bases = new ArrayList<>();
+		for (int[] o : layout) {
+			BlockPos base = surfaceFloor(level, x + o[0], z + o[1], y, WanderingsTuning.GROUND_STEP);
+			if (base == null || !openColumn(level, base, 2)) {
+				return null;
+			}
+			bases.add(base);
+		}
+		Stones.Palette palette = Stones.of(level, centre);
+		return buildOfferings(level, random, centre, bases, palette.pillars(), false);
+	}
+
+	/** Three or four spaced-out stone pedestals on a flat cave floor with matching offerings, one bare. */
+	private static Site caveOfferings(WorldGenLevel level, RandomSource random, BlockPos centre) {
+		int[][] layout = pick(PEDESTAL_LAYOUTS, random);
+		List<BlockPos> bases = new ArrayList<>();
+		for (int[] o : layout) {
+			BlockPos base = caveFloor(level, centre.offset(o[0], 0, o[1]), 0);
+			if (base == null || !level.getBlockState(base.above()).isAir()) {
+				return null;
+			}
+			bases.add(base);
+		}
+		return buildOfferings(level, random, centre, bases, STONES, true);
+	}
+
+	private static Site buildOfferings(WorldGenLevel level, RandomSource random, BlockPos centre, List<BlockPos> bases, List<Block> stones, boolean cave) {
+		int bare = random.nextInt(bases.size());
+		boolean placeBlock = random.nextBoolean();
+		Block offeredBlock = placeBlock ? pick(cave ? CAVE_BLOCK_OFFERINGS : SURFACE_BLOCK_OFFERINGS, random) : null;
+		net.minecraft.world.item.Item offeredItem = placeBlock ? null : (cave ? net.minecraft.world.item.Items.GLOW_BERRIES : pick(SURFACE_ITEM_OFFERINGS, random));
+		List<BlockPos> spots = new ArrayList<>();
+		for (int i = 0; i < bases.size(); i++) {
+			BlockPos base = bases.get(i);
+			stone(level, base, pick(stones, random));
+			BlockPos top = base.above();
+			spots.add(top);
+			if (i == bare) {
+				continue;
+			}
+			if (offeredBlock != null) {
+				level.setBlock(top, offeredBlock.defaultBlockState(), Block.UPDATE_CLIENTS);
+			} else {
+				Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+				io.github.bubba8587.bubbas_reworked_mobs.api.Crypts.placeDisplay(level, top, facing, new net.minecraft.world.item.ItemStack(offeredItem));
+			}
+		}
+		return new Site(Site.Kind.OFFERING_PEDESTALS, centre, centre, spots);
+	}
+
+	/** Twin 6-block biome-stone monoliths with multi-sided chisel runes, optionally rotated or vertically flipped, one blank. */
+	private static Site runeMonolith(WorldGenLevel level, RandomSource random, int x, int z) {
+		RuneLink.Carvings runes = RuneLink.get();
+		if (runes == null) {
+			return null;
+		}
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		int h = WanderingsTuning.MONOLITH_HEIGHT;
+		boolean alongX = random.nextBoolean();
+		BlockPos a = surfaceFloor(level, x + (alongX ? -1 : 0), z + (alongX ? 0 : -1), y, 0);
+		BlockPos b = surfaceFloor(level, x + (alongX ? 1 : 0), z + (alongX ? 0 : 1), y, 0);
+		BlockPos mid = surfaceFloor(level, x, z, y, 0);
+		if (a == null || b == null || mid == null || !openColumn(level, a, h) || !openColumn(level, b, h) || !openColumn(level, mid, h)) {
+			return null;
+		}
+		Stones.Palette palette = Stones.of(level, mid);
+		for (int i = 0; i < h; i++) {
+			Block block = pick(palette.pillars(), random);
+			stone(level, a.above(i), block);
+			stone(level, b.above(i), block);
+		}
+		boolean flipSwap = random.nextBoolean();
+		BlockPos refBase = flipSwap ? b : a;
+		BlockPos twinBase = flipSwap ? a : b;
+		Direction baseFace = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+		int sideCount = 2 + random.nextInt(2);
+		List<Direction> faces = new ArrayList<>();
+		for (int s = 0; s < sideCount; s++) {
+			faces.add(baseFace);
+			baseFace = baseFace.getClockWise();
+		}
+		int mode = random.nextInt(3); // 0: direct, 1: rotated 90 deg, 2: vertically flipped
+		int minY = WanderingsTuning.MONOLITH_RUNE_MIN_Y;
+		int maxY = WanderingsTuning.MONOLITH_RUNE_MAX_Y;
+		int rows = maxY - minY + 1;
+		int blankSide = random.nextInt(sideCount);
+		int blankRow = random.nextInt(rows);
+		BlockPos blankPos = null;
+		BlockPos refPos = null;
+		Direction blankFace = null;
+		Direction refFace = null;
+		for (int s = 0; s < sideCount; s++) {
+			Direction rf = faces.get(s);
+			Direction tf = mode == 1 ? rf.getClockWise() : rf;
+			for (int r = 0; r < rows; r++) {
+				int glyph = random.nextInt(runes.runes());
+				int refY = minY + r;
+				int twinY = mode == 2 ? maxY - r : refY;
+				BlockPos rp = refBase.above(refY);
+				BlockPos tp = twinBase.above(twinY);
+				runes.carve(level.getChunk(rp), rp, rf, glyph);
+				if (s == blankSide && r == blankRow) {
+					blankPos = tp;
+					refPos = rp;
+					blankFace = tf;
+					refFace = rf;
+				} else {
+					runes.carve(level.getChunk(tp), tp, tf, glyph);
+				}
+			}
+		}
+		return blankPos == null ? null : new Site(Site.Kind.RUNE_MONOLITH, blankPos, refPos, blankFace, List.of(refPos.relative(refFace)));
+	}
+
+	/** A bell hanging from an underground cave roof (never a cave mouth), with clear air below it. */
+	private static Site caveBell(WorldGenLevel level, BlockPos floor) {
+		if (caveMouth(level, floor)) {
+			return null;
+		}
+		BlockPos ceiling = null;
+		for (int dy = WanderingsTuning.BELL_CAVE_CLEARANCE + 1; dy <= WanderingsTuning.BELL_CAVE_MAX_HEIGHT; dy++) {
+			BlockPos p = floor.above(dy);
+			if (!level.getBlockState(p).isAir()) {
+				if (level.getBlockState(p).isFaceSturdy(level, p, Direction.DOWN)) {
+					ceiling = p;
+				}
+				break;
+			}
+		}
+		if (ceiling == null) {
+			return null;
+		}
+		BlockPos bellPos = ceiling.below();
+		for (int k = 0; k < WanderingsTuning.BELL_CAVE_CLEARANCE; k++) {
+			if (!level.getBlockState(bellPos.below(k)).isAir()) {
+				return null;
+			}
+		}
+		BlockState bell = Blocks.BELL.defaultBlockState()
+				.setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.CEILING);
+		level.setBlock(bellPos, bell, Block.UPDATE_CLIENTS);
+		return new Site(Site.Kind.HANGING_BELL, bellPos);
+	}
+
+	/** Whether open sky lies a couple of blocks to some side: an overhang, not a cave. */
+	private static boolean openSide(WorldGenLevel level, BlockPos air) {
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			BlockPos side = air.relative(d, 2);
+			if (level.getBlockState(air.relative(d)).isAir() && level.getBlockState(side).isAir()
+					&& side.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, side.getX(), side.getZ())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** A rare surface bell: under a high-Y overhang, on a high ridge/summit, or beside a single flower or wooden chair. */
+	private static Site surfaceBell(WorldGenLevel level, RandomSource random, int x, int z) {
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		if (y >= WanderingsTuning.BELL_SURFACE_MIN_Y) {
+			// Check for a natural overhang below the surface in this column
+			for (int cy = y - 2; cy >= y - WanderingsTuning.BELL_OVERHANG_DEPTH && cy > level.getMinY() + 4; cy--) {
+				BlockPos p = new BlockPos(x, cy, z);
+				if (level.getBlockState(p).isFaceSturdy(level, p, Direction.DOWN) && level.getBlockState(p.below()).isAir()
+						&& level.getBlockState(p.below(2)).isAir() && level.getBlockState(p.below(3)).isAir() && openSide(level, p.below(2))) {
+					BlockPos bellPos = p.below();
+					BlockState bell = Blocks.BELL.defaultBlockState()
+							.setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.CEILING);
+					level.setBlock(bellPos, bell, Block.UPDATE_CLIENTS);
+					return new Site(Site.Kind.HANGING_BELL, bellPos);
+				}
+			}
+		}
+		// Otherwise only on high ground (flagpole-like) or very rarely on flat ground beside a single flower or chair
+		boolean high = y >= WanderingsTuning.BELL_SURFACE_MIN_Y && hilltop(level, x, y, z);
+		if (!high && random.nextFloat() >= WanderingsTuning.BELL_FLAT_CHANCE) {
+			return null;
+		}
+		BlockPos base = surfaceFloor(level, x, z, y, 0);
+		if (base == null || seaside(level, base) || !openColumn(level, base, 2)) {
+			return null;
+		}
+		Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+		BlockPos beside = surfaceFloor(level, x + side.getStepX(), z + side.getStepZ(), y, 0);
+		if (beside == null || !open(level, beside)) {
+			return null;
+		}
+		BlockState bell = Blocks.BELL.defaultBlockState()
+				.setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.FLOOR)
+				.setValue(net.minecraft.world.level.block.BellBlock.FACING, side);
+		clearPlant(level, base);
+		level.setBlock(base, bell, Block.UPDATE_CLIENTS);
+		clearPlant(level, beside);
+		if (random.nextBoolean() && soil(level.getBlockState(beside.below()))) {
+			level.setBlock(beside, ringFlower(level, level.getBiome(beside), random, beside), Block.UPDATE_CLIENTS);
+		} else {
+			Woods.Wood wood = Woods.of(level.getBiome(beside), level.getBiome(beside).value().coldEnoughToSnow(beside, level.getSeaLevel()));
+			level.setBlock(beside, wood.stairs().defaultBlockState().setValue(StairBlock.FACING, side.getOpposite()), Block.UPDATE_CLIENTS);
+		}
+		return new Site(Site.Kind.HANGING_BELL, base);
 	}
 }

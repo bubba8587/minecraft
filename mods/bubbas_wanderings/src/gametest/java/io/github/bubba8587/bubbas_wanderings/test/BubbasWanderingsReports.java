@@ -78,9 +78,13 @@ public class BubbasWanderingsReports {
 				{0, WanderingsTuning.WATER_STEPPING_STONES_WEIGHT, WanderingsTuning.CAVE_STEPPING_STONES_WEIGHT},
 				{WanderingsTuning.SURFACE_FLOWER_POTS_WEIGHT, 0, 0},
 				{WanderingsTuning.SURFACE_PATTERN_WEIGHT, 0, WanderingsTuning.CAVE_PATTERN_WEIGHT},
-				{0, 0, WanderingsTuning.CAVE_RUNE_PATTERN_WEIGHT}};
+				{0, 0, WanderingsTuning.CAVE_RUNE_PATTERN_WEIGHT},
+				{WanderingsTuning.SURFACE_OFFERING_WEIGHT, 0, WanderingsTuning.CAVE_OFFERING_WEIGHT},
+				{WanderingsTuning.SURFACE_MONOLITH_WEIGHT, 0, 0},
+				{WanderingsTuning.SURFACE_BELL_WEIGHT, 0, WanderingsTuning.CAVE_BELL_WEIGHT}};
 		String[] names = {"Lone block", "Dig pattern", "Cold campfire", "Mushroom ring", "Flower ring", "Standing stones", "Trilithon", "Twin boulders",
-				"Lily pad dive", "Stepping stones", "Flower pots on a bench", "Complete the pattern", "Rune pattern"};
+				"Lily pad dive", "Stepping stones", "Flower pots on a bench", "Complete the pattern", "Rune pattern", "Offering pedestals", "Rune monolith",
+				"Hanging bell"};
 		float[] chances = {WanderingsTuning.SURFACE_CHUNK_CHANCE, WanderingsTuning.WATER_CHUNK_CHANCE, WanderingsTuning.CAVE_CHUNK_CHANCE};
 		int[] totals = new int[3];
 		for (int[] k : w) {
@@ -117,7 +121,7 @@ public class BubbasWanderingsReports {
 		var placed = access.lookupOrThrow(Registries.PLACED_FEATURE);
 		double surface = 1 / WanderingsTuning.SURFACE_CHUNK_CHANCE;
 		List<List<String>> rows = new ArrayList<>();
-		for (String set : List.of("wishing_wells", "flagpoles", "look_throughs")) {
+		for (String set : List.of("wishing_wells", "flagpoles", "look_throughs", "glide_arches")) {
 			StructureSet s = sets.getValueOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, io.github.bubba8587.bubbas_wanderings.BubbasWanderings.id(set)));
 			if (s.placement() instanceof RandomSpreadStructurePlacement spread) {
 				rows.add(row(name(ResourceKey.create(Registries.STRUCTURE_SET, io.github.bubba8587.bubbas_wanderings.BubbasWanderings.id(set)))

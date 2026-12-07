@@ -51,25 +51,31 @@ public class SitePiece extends StructurePiece {
 	/** Natural stone blocks and their slabs and stairs, by style. */
 	private static final List<List<Block>> FULL = List.of(
 			List.of(Blocks.STONE, Blocks.STONE, Blocks.STONE, Blocks.STONE, Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE, Blocks.ANDESITE),
-			List.of(Blocks.SANDSTONE),
-			List.of(Blocks.RED_SANDSTONE));
+			List.of(Blocks.SANDSTONE, Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.CHISELED_SANDSTONE),
+			List.of(Blocks.RED_SANDSTONE, Blocks.RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE, Blocks.CHISELED_RED_SANDSTONE));
 	private static final List<List<Block>> SLABS = List.of(
 			List.of(Blocks.STONE_SLAB, Blocks.STONE_SLAB, Blocks.STONE_SLAB, Blocks.STONE_SLAB, Blocks.MOSSY_COBBLESTONE_SLAB, Blocks.MOSSY_COBBLESTONE_SLAB,
 					Blocks.COBBLESTONE_SLAB, Blocks.ANDESITE_SLAB),
-			List.of(Blocks.SANDSTONE_SLAB),
-			List.of(Blocks.RED_SANDSTONE_SLAB));
+			List.of(Blocks.SANDSTONE_SLAB, Blocks.SMOOTH_SANDSTONE_SLAB, Blocks.CUT_SANDSTONE_SLAB),
+			List.of(Blocks.RED_SANDSTONE_SLAB, Blocks.SMOOTH_RED_SANDSTONE_SLAB, Blocks.CUT_RED_SANDSTONE_SLAB));
 	private static final List<List<Block>> STAIRS = List.of(
 			List.of(Blocks.STONE_STAIRS, Blocks.STONE_STAIRS, Blocks.STONE_STAIRS, Blocks.STONE_STAIRS, Blocks.MOSSY_COBBLESTONE_STAIRS,
 					Blocks.MOSSY_COBBLESTONE_STAIRS, Blocks.COBBLESTONE_STAIRS, Blocks.ANDESITE_STAIRS),
-			List.of(Blocks.SANDSTONE_STAIRS),
-			List.of(Blocks.RED_SANDSTONE_STAIRS));
+			List.of(Blocks.SANDSTONE_STAIRS, Blocks.SMOOTH_SANDSTONE_STAIRS),
+			List.of(Blocks.RED_SANDSTONE_STAIRS, Blocks.SMOOTH_RED_SANDSTONE_STAIRS));
 	/** Well rim and lining: mostly mossy cobblestone and cobblestone. */
 	private static final List<Block> WELL_STONE = List.of(Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE,
 			Blocks.COBBLESTONE, Blocks.COBBLESTONE, Blocks.STONE);
 	private static final List<Block> WELL_SLABS = List.of(Blocks.MOSSY_COBBLESTONE_SLAB, Blocks.MOSSY_COBBLESTONE_SLAB, Blocks.COBBLESTONE_SLAB);
-	/** Flagpole: the pole's walls, and the stones round its foot. */
-	private static final List<Block> POLE = List.of(Blocks.COBBLESTONE_WALL, Blocks.MOSSY_COBBLESTONE_WALL);
-	private static final List<Block> FOOT = List.of(Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.STONE, Blocks.MOSSY_COBBLESTONE);
+	/** Flagpole: the pole's walls and foot stones, by style. */
+	private static final List<List<Block>> POLE = List.of(
+			List.of(Blocks.COBBLESTONE_WALL, Blocks.MOSSY_COBBLESTONE_WALL),
+			List.of(Blocks.SANDSTONE_WALL),
+			List.of(Blocks.RED_SANDSTONE_WALL));
+	private static final List<List<Block>> FOOT = List.of(
+			List.of(Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.STONE, Blocks.MOSSY_COBBLESTONE),
+			List.of(Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.CHISELED_SANDSTONE),
+			List.of(Blocks.RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE, Blocks.CHISELED_RED_SANDSTONE));
 	/** The well's ring: a rounded 4 by 4 around its 2 by 2 shaft. */
 	private static final Set<Long> WELL_RING = Set.of(cell(1, 0), cell(2, 0), cell(0, 1), cell(3, 1), cell(0, 2), cell(3, 2), cell(1, 3), cell(2, 3));
 	private static final Set<Long> WELL_SHAFT = Set.of(cell(1, 1), cell(2, 1), cell(1, 2), cell(2, 2));
@@ -245,32 +251,36 @@ public class SitePiece extends StructurePiece {
 
 	private void flagpole(Build b) {
 		int h = poleHeight();
+		int s = Math.min(style & 3, POLE.size() - 1);
+		BlockPos lanternCol = origin.relative(facing, 2);
+		BlockPos lanternSpot = target.equals(origin) ? b.ground(lanternCol) : target;
+		if (target.equals(origin) && b.level.getBlockState(lanternSpot.below()).is(Blocks.LANTERN)) {
+			lanternSpot = lanternSpot.below();
+		}
 		if (b.inside(origin)) {
-			b.fillDown(origin.below(), 4, p -> Blocks.STONE.defaultBlockState());
+			b.fillDown(origin.below(), 4, p -> full(b, s, p));
 			for (int j = 0; j < h; j++) {
-				b.put(origin.above(j), b.pick(POLE, origin.above(j), 11).defaultBlockState());
+				b.put(origin.above(j), b.pick(POLE.get(s), origin.above(j), 11).defaultBlockState());
 			}
 			b.put(origin.above(h), Blocks.AIR.defaultBlockState());
-			b.record(new Site(Site.Kind.FLAGPOLE, origin.above(h)));
+			b.record(new Site(Site.Kind.FLAGPOLE, origin.above(h), origin.above(h), List.of(lanternSpot)));
 		}
 		for (Direction d : Direction.Plane.HORIZONTAL) {
 			BlockPos foot = origin.relative(d);
 			if (b.inside(foot) && d != facing && b.roll(foot, 12) < 0.55F) {
 				BlockPos g = b.ground(foot);
-				b.put(g, b.pick(FOOT, g, 13).defaultBlockState());
+				b.put(g, b.pick(FOOT.get(s), g, 13).defaultBlockState());
 			}
 		}
-		BlockPos lantern = origin.relative(facing, 2);
-		if (b.inside(lantern)) {
-			BlockPos g = b.ground(lantern);
-			b.fillDown(g.below(), 3, p -> Blocks.STONE.defaultBlockState());
-			b.put(g, Blocks.LANTERN.defaultBlockState());
+		if (b.inside(lanternSpot)) {
+			b.fillDown(lanternSpot.below(), 3, p -> full(b, s, p));
+			b.put(lanternSpot, Blocks.LANTERN.defaultBlockState());
 		}
 		Direction aside = b.roll(origin, 14) < 0.5F ? facing.getClockWise() : facing.getCounterClockWise();
 		BlockPos dead = origin.relative(aside, 2).relative(facing.getOpposite());
 		if (b.inside(dead) && b.roll(origin, 15) < WanderingsTuning.FLAGPOLE_RESTING_DEAD_CHANCE) {
 			BlockPos g = b.ground(dead);
-			b.fillDown(g.below(), 3, p -> Blocks.STONE.defaultBlockState());
+			b.fillDown(g.below(), 3, p -> full(b, s, p));
 			Map<EquipmentSlot, ItemStack> gear = new EnumMap<>(EquipmentSlot.class);
 			if (b.roll(dead, 16) < 0.6F) {
 				gear.put(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));

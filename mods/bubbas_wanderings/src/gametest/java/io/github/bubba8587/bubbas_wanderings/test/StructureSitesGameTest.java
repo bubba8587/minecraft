@@ -68,20 +68,24 @@ public class StructureSitesGameTest {
 				.thenSucceed();
 	}
 
-	/** A flagpole: a torch on top pays nothing; a lantern pays once; a soul lantern after that pays nothing. */
+	/** A flagpole: a torch on top pays nothing; a lantern while the fallen lantern stays on the ground pays nothing; clearing the fallen lantern pays once; a soul lantern after that pays nothing. */
 	public void flagpolePaysOnce(GameTestHelper helper) {
 		int h = WanderingsTuning.FLAGPOLE_MIN_HEIGHT;
 		for (int j = 0; j < h; j++) {
 			helper.setBlock(MID.above(j), Blocks.COBBLESTONE_WALL);
 		}
+		BlockPos fallen = MID.east(2);
+		helper.setBlock(fallen, Blocks.LANTERN);
 		BlockPos top = MID.above(h);
 		BlockPos abs = helper.absolutePos(top);
-		Sites.add(helper.getLevel().getChunkAt(abs), new Site(Site.Kind.FLAGPOLE, abs));
+		Sites.add(helper.getLevel().getChunkAt(abs), new Site(Site.Kind.FLAGPOLE, abs, abs, List.of(helper.absolutePos(fallen))));
 		helper.setBlock(top, Blocks.TORCH);
 		check(helper, 0, "a torch on the pole");
 		helper.destroyBlock(top);
 		helper.setBlock(top, Blocks.LANTERN);
-		check(helper, 1, "a lantern on the pole");
+		check(helper, 0, "a lantern on the pole while the fallen lantern remains");
+		helper.destroyBlock(fallen);
+		check(helper, 1, "clearing the fallen lantern");
 		helper.destroyBlock(top);
 		helper.setBlock(top, Blocks.SOUL_LANTERN);
 		check(helper, 1, "a soul lantern after it paid");
@@ -225,6 +229,66 @@ public class StructureSitesGameTest {
 		List<Site> found = sitesAround(level, summit, 1, Site.Kind.FLAGPOLE);
 		helper.assertTrue(found.size() == 1 && found.getFirst().pos().equals(summit.above(h)), "the site is the pole's top");
 		helper.succeed();
+	}
+
+	/** Glide arch and aerial course: gliding through a single ring pays once; a course requires all rings without touching ground. */
+	public void glideArchAndCoursePayOnce(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos single = helper.absolutePos(MID.above(4));
+		Sites.add(level.getChunkAt(single), new Site(Site.Kind.GLIDE_ARCH, single, single, Direction.SOUTH, List.of()));
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.startFallFlying();
+		player.setOnGround(false);
+		double mid = player.getBbHeight() * 0.5;
+		player.snapTo(single.getX() + 0.5, single.getY() + 0.5 - mid, single.getZ() + 3.5);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		check(helper, 0, "hovering in front of the ring, beyond its cylinder");
+		land(player);
+		player.snapTo(single.getX() + 4.0, single.getY() + 0.5 - mid, single.getZ() + 0.5);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		check(helper, 0, "beside the ring, outside its opening");
+		land(player);
+		player.snapTo(single.getX() + 0.5, single.getY() + 0.5 - mid, single.getZ() - 3.0);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		check(helper, 0, "approaching the ring from behind");
+		player.snapTo(single.getX() + 0.5, single.getY() + 0.5 - mid, single.getZ() + 4.0);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		check(helper, 1, "one fast tick carrying the player through the ring");
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		check(helper, 1, "gliding through the same arch again");
+		land(player);
+
+		BlockPos r1 = helper.absolutePos(MID.above(4).west(4));
+		BlockPos r2 = helper.absolutePos(MID.above(5));
+		BlockPos r3 = helper.absolutePos(MID.above(6).east(4));
+		List<BlockPos> all = List.of(r1, r2, r3);
+		for (BlockPos r : all) {
+			Sites.add(level.getChunkAt(r), new Site(Site.Kind.GLIDE_ARCH, r1, r, Direction.EAST, all));
+		}
+		player.snapTo(r1.getX() + 0.5, r1.getY() + 0.5 - mid, r1.getZ() + 0.5);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		player.snapTo(r2.getX() + 0.5, r2.getY() + 0.5 - mid, r2.getZ() + 0.5);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		check(helper, 1, "gliding through two of three course rings");
+		player.setOnGround(true);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		player.setOnGround(false);
+		player.snapTo(r3.getX() + 0.5, r3.getY() + 0.5 - mid, r3.getZ() + 0.5);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		check(helper, 1, "hitting the third ring after touching ground");
+		player.snapTo(r1.getX() + 0.5, r1.getY() + 0.5 - mid, r1.getZ() + 0.5);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		player.snapTo(r2.getX() + 0.5, r2.getY() + 0.5 - mid, r2.getZ() + 0.5);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		check(helper, 2, "completing all three course rings without touching ground");
+		helper.succeed();
+	}
+
+	/** One grounded glide check: clears course progress and the tracked last position. */
+	private static void land(ServerPlayer player) {
+		player.setOnGround(true);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		player.setOnGround(false);
 	}
 
 	/** A spot far from every test area for one milestone test's structure (n keeps one test's spots apart). */

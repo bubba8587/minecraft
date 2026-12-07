@@ -1,0 +1,29 @@
+{
+  "given_item_modifier": {
+    "effects": [
+      "minecraft:luck",
+      "minecraft:hero_of_the_village",
+      "minecraft:haste"
+    ],
+    "infusion": [
+      1,
+      2,
+      2,
+      3
+    ],
+    "tier": [
+      1,
+      2
+    ],
+    "type": "bubbas_infused_gems:random_gem",
+    "variant": "normal"
+  },
+  "gives": {
+    "id": "bubbas_infused_gems:gem"
+  },
+  "max_uses": 1,
+  "wants": {
+    "count": 4,
+    "id": "bubbas_wanderings:wanderite"
+  }
+}

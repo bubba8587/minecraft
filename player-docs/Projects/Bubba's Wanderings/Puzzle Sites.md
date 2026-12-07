@@ -44,6 +44,10 @@ A **puzzle site** is a small group of natural blocks, a few blocks across, that 
 | [[Wishing Well]] | Yes | No | Tossing a gold nugget into the water |
 | [[Flagpole]] | Yes | No | Putting a lantern on top |
 | [[Look-Through]] | Yes | No | Looking at the pumpkin through the arch with a Spyglass |
+| **Offering Pedestals** | Yes | Yes | Placing the matching offering on the bare pedestal (all offerings are consumed) |
+| **Surface Rune Monolith** | Yes | No | Carving the matching rune on the blank monolith face (accounting for rotation or flip) |
+| **Hanging Bell** | Yes (rare) | Yes | Ringing the bell by hand or projectile (Wanderite spawns on you) |
+| **Glide-Through Arch** | Yes | No | Gliding through the stone ring (or all rings of an aerial course without touching ground) |
 
 ### Rarity
 

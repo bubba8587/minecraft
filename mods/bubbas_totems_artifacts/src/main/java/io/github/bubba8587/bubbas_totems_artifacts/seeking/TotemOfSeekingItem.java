@@ -69,7 +69,7 @@ public class TotemOfSeekingItem extends io.github.bubba8587.bubbas_totems_artifa
 	/** Picks a target if there is none (or it is in another dimension), aims once the search answers, and records arrival. */
 	public static void update(ItemStack stack, ServerLevel level, ServerPlayer player) {
 		Target target = stack.get(ModComponents.SEEKING_TARGET);
-		if (target == null || !target.origin().dimension().equals(level.dimension())) {
+		if (target == null || !target.origin().dimension().equals(level.dimension()) || !SeekKinds.allowed(level, target.kind())) {
 			pick(stack, level, player.blockPosition());
 			return;
 		}

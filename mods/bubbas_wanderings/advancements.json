@@ -124,6 +124,30 @@
 					"conditions": {
 						"event": "solved_look_through"
 					}
+				},
+				"offering_pedestals": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_offering_pedestals"
+					}
+				},
+				"rune_monolith": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_rune_monolith"
+					}
+				},
+				"hanging_bell": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_hanging_bell"
+					}
+				},
+				"glide_arch": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_glide_arch"
+					}
 				}
 			}
 		},

@@ -44,6 +44,10 @@ public final class SeekKinds {
 
 	private static final Map<ServerLevel, Kinds> BY_LEVEL = new WeakHashMap<>();
 
+	/** Structures hidden from locator mods (and Seeking): tiny puzzle sites and secret structures. */
+	public static final net.minecraft.tags.TagKey<Structure> HIDDEN = net.minecraft.tags.TagKey.create(
+			net.minecraft.core.registries.Registries.STRUCTURE, Identifier.fromNamespaceAndPath("c", "hidden_from_locator_selection"));
+
 	private SeekKinds() {
 	}
 
@@ -56,6 +60,9 @@ public final class SeekKinds {
 				}
 				Set<Kind> kinds = new LinkedHashSet<>();
 				for (StructureSet.StructureSelectionEntry entry : set.value().structures()) {
+					if (entry.structure().is(HIDDEN)) {
+						continue;
+					}
 					entry.structure().unwrapKey().ifPresent(key -> kinds.add(new Kind(key.identifier(), false)));
 				}
 				if (!kinds.isEmpty()) {
@@ -69,6 +76,16 @@ public final class SeekKinds {
 			biomes.sort(java.util.Comparator.comparing(k -> k.id().toString()));
 			return new Kinds(List.copyOf(sets), List.copyOf(biomes));
 		});
+	}
+
+	/** Whether this kind is still a valid target in this level (e.g. not hidden by tag). */
+	public static boolean allowed(ServerLevel level, Kind kind) {
+		if (kind.biome()) {
+			return true;
+		}
+		var reg = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+		return reg.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, kind.id()))
+				.map(h -> !h.is(HIDDEN)).orElse(false);
 	}
 
 	/** Every structure kind of this dimension. */

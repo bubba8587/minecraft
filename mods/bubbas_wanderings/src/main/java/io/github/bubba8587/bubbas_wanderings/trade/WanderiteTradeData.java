@@ -75,15 +75,14 @@ public class WanderiteTradeData implements DataGeneratorEntrypoint {
 				var tag = this.builder(WanderiteTrades.tagFor(type));
 				rows.forEach(row -> tag.add(row.key()));
 				if (type.equals(WanderiteTrades.APOTHECARY)) {
-					tag.addOptional(WanderiteTrades.EFFECT_GEM);
+					WanderiteTrades.APOTHECARY_GEMS.forEach(tag::addOptional);
 				}
 			});
 		}
 	}
 
 	/**
-	 * The effect gem trade, written as plain JSON: Infused Gems isn't on this mod's compile classpath. A rare-loot gem
-	 * (its loot_table/gems/rare roll).
+	 * The Apothecary's effect gem trades, written as plain JSON: Infused Gems isn't on this mod's compile classpath.
 	 */
 	private static class GemTrade implements DataProvider {
 		private final PackOutput.PathProvider path;
@@ -94,22 +93,42 @@ public class WanderiteTradeData implements DataGeneratorEntrypoint {
 
 		@Override
 		public CompletableFuture<?> run(CachedOutput output) {
+			return CompletableFuture.allOf(
+					save(output, WanderiteTrades.EFFECT_GEM, WanderingsTuning.PRICE_EFFECT_GEM, null, ints(1, 2, 2, 3), ints(1, 1, 2), "normal", 0.0F),
+					save(output, WanderiteTrades.TRAVELER_GEM, WanderingsTuning.PRICE_SPECIAL_GEM,
+							strings("minecraft:speed", "minecraft:jump_boost", "minecraft:slow_falling", "minecraft:water_breathing",
+									"minecraft:dolphins_grace", "minecraft:night_vision"),
+							ints(2, 2, 3), ints(1, 2), "any", 0.0F),
+					save(output, WanderiteTrades.FORTUNE_GEM, WanderingsTuning.PRICE_SPECIAL_GEM,
+							strings("minecraft:luck", "minecraft:hero_of_the_village", "minecraft:haste"),
+							ints(1, 2, 2, 3), ints(1, 2), "normal", 0.0F),
+					save(output, WanderiteTrades.VOLATILE_GEM, WanderingsTuning.PRICE_SPECIAL_GEM, null, ints(2, 3, 3), ints(2, 2, 3), "any", 0.85F));
+		}
+
+		private CompletableFuture<?> save(CachedOutput output, net.minecraft.resources.ResourceKey<VillagerTrade> key, int price, JsonArray effects,
+				JsonArray infusion, JsonArray tier, String variant, float preferHarmful) {
 			JsonObject json = new JsonObject();
 			JsonObject wants = new JsonObject();
 			wants.addProperty("id", BuiltInRegistries.ITEM.getKey(ModItems.WANDERITE).toString());
-			wants.addProperty("count", WanderingsTuning.PRICE_EFFECT_GEM);
+			wants.addProperty("count", price);
 			json.add("wants", wants);
 			JsonObject gives = new JsonObject();
 			gives.addProperty("id", WanderiteTrades.GEMS_MOD + ":gem");
 			json.add("gives", gives);
 			JsonObject modifier = new JsonObject();
 			modifier.addProperty("type", WanderiteTrades.GEMS_MOD + ":random_gem");
-			modifier.add("infusion", ints(1, 2, 2, 3));
-			modifier.add("tier", ints(1, 1, 2));
-			modifier.addProperty("variant", "normal");
+			if (effects != null) {
+				modifier.add("effects", effects);
+			}
+			modifier.add("infusion", infusion);
+			modifier.add("tier", tier);
+			modifier.addProperty("variant", variant);
+			if (preferHarmful > 0.0F) {
+				modifier.addProperty("prefer_harmful", preferHarmful);
+			}
 			json.add("given_item_modifier", modifier);
 			json.addProperty("max_uses", WanderingsTuning.USES_ONE_OF_A_KIND);
-			return DataProvider.saveStable(output, json, this.path.json(WanderiteTrades.EFFECT_GEM.identifier()));
+			return DataProvider.saveStable(output, json, this.path.json(key.identifier()));
 		}
 
 		private static JsonArray ints(int... values) {
@@ -120,9 +139,17 @@ public class WanderiteTradeData implements DataGeneratorEntrypoint {
 			return array;
 		}
 
+		private static JsonArray strings(String... values) {
+			JsonArray array = new JsonArray();
+			for (String v : values) {
+				array.add(v);
+			}
+			return array;
+		}
+
 		@Override
 		public String getName() {
-			return "Wanderite effect gem trade";
+			return "Wanderite effect gem trades";
 		}
 	}
 }

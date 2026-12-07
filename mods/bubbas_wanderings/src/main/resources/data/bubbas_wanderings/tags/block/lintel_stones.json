@@ -3,6 +3,14 @@
 		"#bubbas_wanderings:standing_stones",
 		"minecraft:stone_slab",
 		"minecraft:cobblestone_slab",
-		"minecraft:mossy_cobblestone_slab"
+		"minecraft:mossy_cobblestone_slab",
+		"minecraft:andesite_slab",
+		"minecraft:diorite_slab",
+		"minecraft:sandstone_slab",
+		"minecraft:smooth_sandstone_slab",
+		"minecraft:cut_sandstone_slab",
+		"minecraft:red_sandstone_slab",
+		"minecraft:smooth_red_sandstone_slab",
+		"minecraft:cut_red_sandstone_slab"
 	]
 }

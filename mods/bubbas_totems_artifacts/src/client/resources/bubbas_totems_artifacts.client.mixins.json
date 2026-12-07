@@ -6,7 +6,8 @@
 		"ClientLevelPrecipitationMixin",
 		"RelicMapRunesMixin",
 		"ClientStatuePlaceCooldownMixin",
-		"NorthWindClickLogMixin"
+		"NorthWindClickLogMixin",
+		"ChiselPickBlockMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

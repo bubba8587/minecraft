@@ -58,3 +58,4 @@ Each with the default that stands until the owner says otherwise.
 - **Freezing gem** from 26.4's Freezing potion, brewed; worn, it lets the wearer walk on powder snow without freezing; on a weapon, hits slowly freeze the target (promised on posters).
 - **Infinite jukebox:** the Ancient Fabricator office jukebox loops with it.
 - **Bogged camp weeds:** 26.4 stops light from breaking mushrooms, so the brown mushroom weeds that can die in daylight on 26.3 stop doing so; nothing to change.
+- **Wanderings snowy stones (`site/Stones.SNOWY`):** add 26.4's calcite variants and calcite slabs/stairs (and to `standing_stones` / `lintel_stones` tags) once on 26.4.

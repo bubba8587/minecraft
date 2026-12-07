@@ -50,6 +50,27 @@ public final class Endermen {
 		return site != null && site.at(pos) != null;
 	}
 
+	/** Whether (x, z) lies within {@code radius} blocks horizontally of a natural cairn site candidate (seed math only). */
+	public static boolean nearCairnCandidate(ServerLevel level, int x, int z, int radius) {
+		if (!CairnSites.naturalSites(level)) {
+			return false;
+		}
+		int size = io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanTuning.SITE_REGION_CHUNKS;
+		int rx = Math.floorDiv(x >> 4, size);
+		int rz = Math.floorDiv(z >> 4, size);
+		long r2 = (long) radius * radius;
+		long seed = level.getSeed();
+		for (int i = 0; i < 9; i++) {
+			long[] c = CairnSites.candidate(seed, rx + (i % 3) - 1, rz + (i / 3) - 1);
+			long ox = c[0] - x;
+			long oz = c[1] - z;
+			if (ox * ox + oz * oz <= r2) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	// --- ripples and pulses (Totems of the Beginning and the End) -------------------------------------------
 
 	/**

@@ -5,6 +5,18 @@
     {
       "id": "bubbas_wanderings:wanderite/effect_gem",
       "required": false
+    },
+    {
+      "id": "bubbas_wanderings:wanderite/traveler_gem",
+      "required": false
+    },
+    {
+      "id": "bubbas_wanderings:wanderite/fortune_gem",
+      "required": false
+    },
+    {
+      "id": "bubbas_wanderings:wanderite/volatile_gem",
+      "required": false
     }
   ]
 }

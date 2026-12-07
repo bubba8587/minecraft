@@ -27,12 +27,13 @@
 | Wandering Explorer | Silence armor trim template | 6 | 1 | About 1 in 80 ancient city chests |
 | Wandering Apothecary | Potion of Luck | 2 | 2 | Cannot be brewed |
 | Wandering Apothecary | Enchanted Golden Apple | 6 | 1 | Chests only |
-| Wandering Apothecary | A gem (with [[Bubba's Infused Gems]]) | 3 | 1 | Gem loot |
+| Wandering Apothecary | A rare effect gem (with [[Bubba's Infused Gems]]) | 3 | 1 | Gem loot |
+| Wandering Apothecary | A traveler's, fortune, or volatile gem (3 rows, with [[Bubba's Infused Gems]]) | 4 | 1 | Gem loot |
 | Wandering Drover | Blue axolotl in a bucket | 3 | 1 | 1 in 1,200 axolotl breeds |
 | Wandering Drover | Screaming goat horn: Admire, Call, Yearn or Dream | 2 | 1 | Screaming goats ramming a tree or ore |
 | Wandering Drover | Sniffer egg | 2 | 2 | Brushing suspicious sand in warm ocean ruins |
 
-- The gem is a rare-loot gem: base power I to III, Enchant I or II.
+- The standard gem is a rare-loot gem (base power I to III, Enchant I or II); the traveler's (Speed/Jump/Feather Falling/Swift Sneak), fortune (Looting/Fortune/Luck of the Sea), and volatile (stronger, unstable variant) gems each appear as separate rows in the Apothecary's pool.
 - The blue axolotl appears when the bucket is emptied.
 
 ## See also

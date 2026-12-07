@@ -57,7 +57,7 @@ public final class Sites {
 
 	/** After any block change on the server: every unsolved site that watches this block and is now solved pays out. */
 	public static void blockChanged(ServerLevel level, BlockPos pos, BlockState old, BlockState now) {
-		if (old != now) {
+		if (old != now || io.github.bubba8587.bubbas_reworked_mobs.api.Crypts.isDisplay(now)) {
 			solveWhere(level, pos, site -> site.watches(pos) && site.solvedIn(level));
 		}
 	}
@@ -70,9 +70,43 @@ public final class Sites {
 		}
 	}
 
-	/** After a Chisel carving (Totems & Artifacts): an unsolved rune pattern whose blank this is, now matching on the pattern's wall face, pays out. */
+	/** After a Chisel carving (Totems & Artifacts): an unsolved rune pattern or monolith whose blank this is pays out. */
 	public static void runeCarved(ServerLevel level, BlockPos pos, Direction face) {
-		solveWhere(level, pos, site -> site.kind() == Site.Kind.RUNE_PATTERN && site.watches(pos) && face == site.runeFace(level) && site.solvedIn(level));
+		solveWhere(level, pos, site -> (site.kind() == Site.Kind.RUNE_PATTERN || site.kind() == Site.Kind.RUNE_MONOLITH)
+				&& site.watches(pos) && face == site.runeFace(level) && site.solvedIn(level));
+	}
+
+	/** When a bell is rung (hand or projectile): an unsolved hanging bell there pays out on the player. */
+	public static void bellRung(ServerLevel level, BlockPos pos, @org.jspecify.annotations.Nullable net.minecraft.world.entity.Entity ringer) {
+		ServerPlayer player = resolvePlayer(level, pos, ringer);
+		if (player == null || !EntitySelector.NO_SPECTATORS.test(player)) {
+			return;
+		}
+		LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+		List<Site> sites = chunk == null ? null : chunk.getAttached(ModAttachments.SITES);
+		if (sites == null) {
+			return;
+		}
+		for (int i = 0; i < sites.size(); i++) {
+			Site site = sites.get(i);
+			if (!site.solved() && site.kind() == Site.Kind.HANGING_BELL && site.pos().equals(pos)) {
+				level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.05);
+				solveForPlayer(level, chunk, i, player);
+			}
+		}
+	}
+
+	private static @org.jspecify.annotations.Nullable ServerPlayer resolvePlayer(ServerLevel level, BlockPos pos,
+			@org.jspecify.annotations.Nullable net.minecraft.world.entity.Entity entity) {
+		if (entity instanceof ServerPlayer sp) {
+			return sp;
+		}
+		if (entity instanceof net.minecraft.world.entity.projectile.Projectile proj && proj.getOwner() instanceof ServerPlayer sp) {
+			return sp;
+		}
+		net.minecraft.world.entity.player.Player nearest = level.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+				WanderingsTuning.BELL_PLAYER_SEARCH, EntitySelector.NO_SPECTATORS);
+		return nearest instanceof ServerPlayer sp ? sp : null;
 	}
 
 	/** When a player falls into water (vanilla's fall distance, read just before entering the water clears it): a lily pad dive's middle solves it. */
@@ -105,25 +139,44 @@ public final class Sites {
 
 	/** Marks site i of this chunk solved and pays it out (also used by the structure kinds' own checks). */
 	public static void solve(ServerLevel level, LevelChunk chunk, int i) {
+		solveForPlayer(level, chunk, i, null);
+	}
+
+	/** Marks site i solved and pays out at {@code player} when given (hanging bells, glide arches), else at the site. */
+	public static void solveForPlayer(ServerLevel level, LevelChunk chunk, int i, @org.jspecify.annotations.Nullable ServerPlayer player) {
 		List<Site> list = new ArrayList<>(chunk.getAttachedOrElse(ModAttachments.SITES, List.of()));
 		Site site = list.get(i);
 		list.set(i, site.asSolved());
 		chunk.setAttached(ModAttachments.SITES, List.copyOf(list));
 		chunk.markUnsaved();
-		pay(level, site);
-		if (site.kind() == Site.Kind.RUNE_PATTERN) {
+		if (site.kind() == Site.Kind.OFFERING_PEDESTALS) {
+			consumeOfferings(level, site);
+		}
+		pay(level, site, player);
+		if (site.kind() == Site.Kind.RUNE_PATTERN || site.kind() == Site.Kind.RUNE_MONOLITH) {
 			RuneLink.solved(level, site, site.payAt(level));
 		}
 	}
 
-	/** A Wanderite pops out of the site with a short rising chime tune and a burst of sparkles. */
-	private static void pay(ServerLevel level, Site site) {
-		BlockPos pos = site.payAt(level);
-		var at = site.payPoint(pos);
+	/** Deletes every offered item or block on the pedestals in a flash of particles before paying. */
+	private static void consumeOfferings(ServerLevel level, Site site) {
+		for (BlockPos p : site.fallen()) {
+			if (!io.github.bubba8587.bubbas_reworked_mobs.api.Crypts.clearDisplay(level, p)) {
+				level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+			}
+			level.sendParticles(ParticleTypes.END_ROD, p.getX() + 0.5, p.getY() + 0.4, p.getZ() + 0.5, 10, 0.25, 0.25, 0.25, 0.04);
+			level.sendParticles(ParticleTypes.POOF, p.getX() + 0.5, p.getY() + 0.3, p.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.02);
+		}
+	}
+
+	/** A Wanderite pops out of the site (or on {@code player}) with a short rising chime tune and a burst of sparkles. */
+	private static void pay(ServerLevel level, Site site, @org.jspecify.annotations.Nullable ServerPlayer player) {
+		BlockPos pos = player != null ? player.blockPosition() : site.payAt(level);
+		var at = player != null ? player.position().add(0, 0.5, 0) : site.payPoint(pos);
 		double x = at.x;
 		double y = at.y;
 		double z = at.z;
-		var motion = site.payMotion(level.getRandom());
+		var motion = player != null ? new net.minecraft.world.phys.Vec3(0, 0.15, 0) : site.payMotion(level.getRandom());
 		ItemEntity item = new ItemEntity(level, x, y, z, new ItemStack(ModItems.WANDERITE), motion.x, motion.y, motion.z);
 		item.setDefaultPickUpDelay();
 		level.addFreshEntity(item);
@@ -148,9 +201,10 @@ public final class Sites {
 
 	private static final List<Note> TUNE = new ArrayList<>();
 
-	/** When the server stops: notes still to play are dropped. */
+	/** When the server stops: notes still to play and active glide-course progress are dropped. */
 	public static void dropTune() {
 		TUNE.clear();
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.clearAll();
 	}
 
 	/** Each level tick: plays the tune's notes that are due in this level. */
