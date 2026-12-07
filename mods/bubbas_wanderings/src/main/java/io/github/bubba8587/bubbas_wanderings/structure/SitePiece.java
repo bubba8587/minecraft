@@ -36,11 +36,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
-/**
- * One part of a structure site, built in code from its seed: a wishing well, a flagpole, an arch (big or small) or a
- * pumpkin (on a boulder or an islet) (specs/wanderings/README.md). Every random choice is a hash of the seed and the block,
- * so each chunk builds its share the same way.
- */
+/** One part of a structure site built from its seed: a wishing well, flagpole, arch or pumpkin (specs/wanderings/README.md). */
 public class SitePiece extends StructurePiece {
 	/** Which part this piece builds. */
 	public enum Part {

@@ -10,7 +10,7 @@
 > | **Built from** | Stone, cobblestone, mossy cobblestone and andesite (sandstone in deserts and on beaches, red sandstone in badlands), with their slabs and stairs; a carved pumpkin |
 > | **Solved by** | Looking at the pumpkin through the arch with a Spyglass |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | Tried once per 14 by 14 chunks (about every 220 blocks), then needs a clear sightline |
+> | **Rarity** | Tried once per 10 by 10 chunks (about every 160 blocks), then needs a clear sightline |
 
 A **look-through** is a natural stone arch with a carved pumpkin far off in the distance, framed by its opening.
 
@@ -18,7 +18,7 @@ A **look-through** is a natural stone arch with a carved pumpkin far off in the 
 
 - An arch: either a big one (an opening 3 wide and 3 tall, rounded with upside-down stairs) or a small one (1 wide, 2 tall), with slabs on its crown and stairs at its feet.
 - The pumpkin sits 100 to 160 blocks away on a small boulder, facing the arch. When the far end is water, it sits on a tiny rock islet instead: a sea arch.
-- It only generates where nothing blocks the line between the arch's opening and the pumpkin, and never across forests.
+- It only generates where nothing blocks the line between the arch's opening and the pumpkin, never across forests and never near a village.
 - **From the peak:** half of all [[Flagpole]]s have a small stone frame a few blocks from the pole and a pumpkin 100 to 120 blocks away, at least 15 blocks below.
 - **Render distance:** at the default 12 chunks you see about 190 blocks, so every pumpkin is in view. Below 10 chunks (160 blocks) the farthest pumpkins aren't there to see, and can't be solved until you turn it up.
 

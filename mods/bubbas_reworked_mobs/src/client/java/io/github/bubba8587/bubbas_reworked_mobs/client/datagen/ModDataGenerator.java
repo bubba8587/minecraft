@@ -253,13 +253,6 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			builder.add(ModItems.BOSS_PIGLIN_SPAWN_EGG, "Boss Piglin Spawn Egg");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins.ZOMBIFIED_BOSS_PIGLIN, "Zombified Boss Piglin");
 			builder.add(ModItems.ZOMBIFIED_BOSS_PIGLIN_SPAWN_EGG, "Zombified Boss Piglin Spawn Egg");
-			// Shared Wandering NPCs
-			builder.add(io.github.bubba8587.bubbas_reworked_mobs.wanderer.Wanderers.WANDERING_EXPLORER, "Wandering Explorer");
-			builder.add(io.github.bubba8587.bubbas_reworked_mobs.wanderer.Wanderers.WANDERING_APOTHECARY, "Wandering Apothecary");
-			builder.add(io.github.bubba8587.bubbas_reworked_mobs.wanderer.Wanderers.WANDERING_DROVER, "Wandering Drover");
-			builder.add(io.github.bubba8587.bubbas_reworked_mobs.wanderer.Wanderers.WANDERING_EXPLORER_SPAWN_EGG, "Wandering Explorer Spawn Egg");
-			builder.add(io.github.bubba8587.bubbas_reworked_mobs.wanderer.Wanderers.WANDERING_APOTHECARY_SPAWN_EGG, "Wandering Apothecary Spawn Egg");
-			builder.add(io.github.bubba8587.bubbas_reworked_mobs.wanderer.Wanderers.WANDERING_DROVER_SPAWN_EGG, "Wandering Drover Spawn Egg");
 			// Soulfire and Soulguard (specs/soulfire.md)
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.soulfire.Soulfire.SOUL_BLAZE_ROD, "Soul Blaze Rod");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.soulfire.Soulfire.SOUL_BLAZE_POWDER, "Soul Blaze Powder");

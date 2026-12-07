@@ -11,12 +11,14 @@ import java.util.Map;
 import io.github.bubba8587.bubbas_wanderings.registry.ModAttachments;
 import io.github.bubba8587.bubbas_wanderings.registry.ModBlocks;
 import io.github.bubba8587.bubbas_wanderings.registry.ModItems;
+import io.github.bubba8587.bubbas_wanderings.site.RuneLink;
 import io.github.bubba8587.bubbas_wanderings.site.Site;
 import io.github.bubba8587.bubbas_wanderings.site.SitePlacer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -81,6 +83,7 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 			shoot(context, sp, server, base.offset(60, 0, 80), Site.Kind.STANDING_STONES, false, null, "sites-standing-stones");
 			shoot(context, sp, server, base.offset(0, 0, 120), Site.Kind.TRILITHON, false, null, "sites-trilithon");
 			shoot(context, sp, server, base.offset(30, 0, 120), Site.Kind.TWIN_BOULDERS, false, null, "sites-twin-boulders");
+			newKinds(context, sp, server, base);
 		}
 	}
 
@@ -177,6 +180,134 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 		context.takeScreenshot(shot);
 	}
 
+	/** The newer kinds: water, bench, pattern and lone-block variants on islands, then the cave kinds each in a stone room. */
+	private static void newKinds(ClientGameTestContext context, TestSingleplayerContext sp, TestServerContext server, BlockPos base) {
+		built(context, sp, server, base.offset(0, 0, 170), "sites-lily-dive", 2, null, (level, c) -> {
+			island(level, c, Blocks.GRASS_BLOCK);
+			water(level, c.offset(-3, -1, -3), c.offset(3, 0, 3));
+			for (int x = 4; x <= 7; x++) {
+				for (int z = -7; z <= 7; z++) {
+					BlockPos.betweenClosed(c.offset(x, 1, z), c.offset(x, x - 4, z)).forEach(p -> level.setBlockAndUpdate(p, Blocks.DIRT.defaultBlockState()));
+					level.setBlockAndUpdate(c.offset(x, x - 3, z), Blocks.GRASS_BLOCK.defaultBlockState());
+				}
+			}
+			return SitePlacer.surface(level, RandomSource.create(7), Site.Kind.LILY_DIVE, c.getX(), c.getZ());
+		});
+		built(context, sp, server, base.offset(40, 0, 170), "sites-stepping-stones", 4, null, (level, c) -> {
+			island(level, c, Blocks.GRASS_BLOCK);
+			water(level, c.offset(-4, -1, -4), c.offset(4, 0, 4));
+			return SitePlacer.surface(level, RandomSource.create(7), Site.Kind.STEPPING_STONES, c.getX(), c.getZ());
+		});
+		built(context, sp, server, base.offset(80, 0, 170), "sites-flower-pots", 2, "minecraft:plains", (level, c) -> {
+			island(level, c, Blocks.GRASS_BLOCK);
+			return SitePlacer.surface(level, RandomSource.create(7), Site.Kind.FLOWER_POTS, c.getX(), c.getZ());
+		});
+		built(context, sp, server, base.offset(120, 0, 170), "sites-flower-pots-taiga", 2, "minecraft:taiga", (level, c) -> {
+			island(level, c, Blocks.GRASS_BLOCK);
+			return SitePlacer.surface(level, RandomSource.create(9), Site.Kind.FLOWER_POTS, c.getX(), c.getZ());
+		});
+		built(context, sp, server, base.offset(0, 0, 210), "sites-pattern", 3, null, (level, c) -> {
+			island(level, c, Blocks.GRASS_BLOCK);
+			return SitePlacer.surface(level, RandomSource.create(7), Site.Kind.PATTERN, c.getX(), c.getZ());
+		});
+		built(context, sp, server, base.offset(40, 0, 210), "sites-pattern-sand", 3, "minecraft:desert", (level, c) -> {
+			island(level, c, Blocks.SAND);
+			return SitePlacer.surface(level, RandomSource.create(8), Site.Kind.PATTERN, c.getX(), c.getZ());
+		});
+		built(context, sp, server, base.offset(80, 0, 210), "sites-lone-packed-ice", 1, "minecraft:desert", (level, c) -> loneUntil(level, c, Blocks.SAND, Blocks.PACKED_ICE));
+		built(context, sp, server, base.offset(120, 0, 210), "sites-lone-sandstone", 1, "minecraft:forest", (level, c) -> loneUntil(level, c, Blocks.GRASS_BLOCK, Blocks.SANDSTONE));
+		server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
+		cave(context, sp, server, base.offset(0, 0, 250), "sites-campfire-cave", Site.Kind.CAMPFIRE, 0, (level, c) -> c);
+		cave(context, sp, server, base.offset(40, 0, 250), "sites-pattern-cave", Site.Kind.PATTERN, 0, (level, c) -> c);
+		cave(context, sp, server, base.offset(80, 0, 250), "sites-stepping-stones-cave", Site.Kind.STEPPING_STONES, 1, (level, c) -> {
+			water(level, c.offset(-4, -2, -5), c.offset(4, -1, 5));
+			return c.below();
+		});
+		cave(context, sp, server, base.offset(120, 0, 250), "sites-rune-pattern", Site.Kind.RUNE_PATTERN, 0, (level, c) -> c.west(ROOM));
+		cave(context, sp, server, base.offset(160, 0, 250), "sites-rune-pattern-2", Site.Kind.RUNE_PATTERN, 0, (level, c) -> c.north(ROOM));
+		server.runCommand("effect clear @p minecraft:night_vision");
+	}
+
+	/** A surface site built on a chunk-centred island by {@code build}, seen from the south and above. */
+	private static void built(ClientGameTestContext context, TestSingleplayerContext sp, TestServerContext server, BlockPos at, String shot, int reach, String biome,
+			java.util.function.BiFunction<ServerLevel, BlockPos, Site> build) {
+		BlockPos c = new BlockPos((at.getX() & ~15) + 8, Y, (at.getZ() & ~15) + 8);
+		if (biome != null) {
+			server.runCommand(String.format(Locale.ROOT, "fillbiome %d %d %d %d %d %d %s", c.getX() - 8, Y - 4, c.getZ() - 8, c.getX() + 7, Y + 8, c.getZ() + 7, biome));
+		}
+		server.runOnServer(s -> {
+			if (build.apply(s.overworld(), c) == null) {
+				throw new AssertionError("no site for " + shot);
+			}
+		});
+		double back = 4.5 + reach;
+		server.runCommand(String.format(Locale.ROOT, "tp @p %.2f %.2f %.2f %.1f %.1f", c.getX() + 0.5, Y + 3.5 + reach, c.getZ() - back, 0.0, 35.0));
+		context.waitTicks(20);
+		sp.getConnection().waitForChunksRender();
+		context.takeScreenshot(shot);
+	}
+
+	/** A cave room's half width: the room runs this far each way from its middle, 5 high, under a roof 4 thick. */
+	private static final int ROOM = 7;
+
+	/** A cave site in a stone room: {@code floor} picks the floor (or lake surface) from the room's middle; a player's-eye shot of it. */
+	private static void cave(ClientGameTestContext context, TestSingleplayerContext sp, TestServerContext server, BlockPos at, String shot, Site.Kind kind, int seed,
+			java.util.function.BiFunction<ServerLevel, BlockPos, BlockPos> floor) {
+		BlockPos c = new BlockPos((at.getX() & ~15) + 8, Y, (at.getZ() & ~15) + 8);
+		Vec3[] eye = new Vec3[2];
+		server.runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			BlockPos.betweenClosed(c.offset(-ROOM - 1, -3, -ROOM - 1), c.offset(ROOM + 1, 8, ROOM + 1)).forEach(p -> level.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState()));
+			BlockPos.betweenClosed(c.offset(-ROOM, 0, -ROOM), c.offset(ROOM, 4, ROOM)).forEach(p -> level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState()));
+			level.setBlockAndUpdate(c.offset(3, -1, -2), Blocks.ANDESITE.defaultBlockState());
+			level.setBlockAndUpdate(c.offset(-2, 4, 3), Blocks.TUFF.defaultBlockState());
+			BlockPos f = floor.apply(level, c);
+			Site site = null;
+			for (int i = 0; i < 20 && site == null; i++) {
+				site = SitePlacer.caveAt(level, RandomSource.create((seed * 100L + i) * 0x9E3779B97F4A7C15L), kind, f);
+			}
+			if (site == null) {
+				throw new AssertionError("no " + kind + " in the cave room");
+			}
+			Direction face = kind == Site.Kind.RUNE_PATTERN ? RuneLink.face(level, site.ref()) : null;
+			Vec3 target = Vec3.atCenterOf(site.pos());
+			eye[0] = face != null ? target.add(face.getStepX() * 4.5, 0.6, face.getStepZ() * 4.5) : Vec3.atCenterOf(c).add(0, 2.2, -ROOM + 1.5);
+			eye[1] = target;
+		});
+		Vec3 d = eye[1].subtract(eye[0]);
+		float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+		float pitch = (float) Math.toDegrees(Math.atan2(-d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
+		server.runCommand(String.format(Locale.ROOT, "tp @p %.2f %.2f %.2f %.1f %.1f", eye[0].x, eye[0].y - 1.62, eye[0].z, yaw, pitch));
+		context.waitTicks(20);
+		sp.getConnection().waitForChunksRender();
+		context.takeScreenshot(shot);
+	}
+
+	/** A 15 by 15 island of this ground over dirt. */
+	private static void island(ServerLevel level, BlockPos c, net.minecraft.world.level.block.Block ground) {
+		BlockPos.betweenClosed(c.offset(-7, -3, -7), c.offset(7, -1, 7)).forEach(p -> level.setBlockAndUpdate(p, Blocks.DIRT.defaultBlockState()));
+		BlockPos.betweenClosed(c.offset(-7, 0, -7), c.offset(7, 0, 7)).forEach(p -> level.setBlockAndUpdate(p, ground.defaultBlockState()));
+	}
+
+	private static void water(ServerLevel level, BlockPos from, BlockPos to) {
+		BlockPos.betweenClosed(from, to).forEach(p -> level.setBlockAndUpdate(p, Blocks.WATER.defaultBlockState()));
+	}
+
+	/** A lone block on a small hill of this ground, rolled until it is the wanted block. */
+	private static Site loneUntil(ServerLevel level, BlockPos c, net.minecraft.world.level.block.Block ground, net.minecraft.world.level.block.Block want) {
+		island(level, c, ground);
+		BlockPos.betweenClosed(c.offset(-1, 1, -1), c.offset(1, 2, 1)).forEach(p -> level.setBlockAndUpdate(p, ground.defaultBlockState()));
+		for (int i = 0; i < 40; i++) {
+			level.getChunkAt(c).removeAttached(ModAttachments.SITES);
+			level.setBlockAndUpdate(c.above(3), Blocks.AIR.defaultBlockState());
+			Site site = SitePlacer.surface(level, RandomSource.create(i * 0x9E3779B97F4A7C15L), Site.Kind.LONE_BLOCK, c.getX(), c.getZ());
+			if (site != null && level.getBlockState(site.pos()).is(want)) {
+				return site;
+			}
+		}
+		return null;
+	}
+
 	private static void natural(ClientGameTestContext context) {
 		try (TestSingleplayerContext sp = context.worldBuilder()
 				.adjustSettings(s -> {
@@ -217,7 +348,7 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 		sites.sort(Comparator.comparingDouble(s -> s.pos().distSqr(BlockPos.ZERO)));
 		for (Site site : sites) {
 			boolean surfaceOnly = site.kind() == Site.Kind.FLOWER_RING || site.kind() == Site.Kind.STANDING_STONES || site.kind() == Site.Kind.TRILITHON
-					|| site.kind() == Site.Kind.TWIN_BOULDERS;
+					|| site.kind() == Site.Kind.TWIN_BOULDERS || site.kind() == Site.Kind.LILY_DIVE || site.kind() == Site.Kind.FLOWER_POTS;
 			boolean cave = !surfaceOnly && site.pos().getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, site.pos().getX(), site.pos().getZ()) - 2;
 			int[] n = counts.computeIfAbsent(site.kind(), k -> new int[2]);
 			if (n[cave ? 1 : 0]++ == 0) {
@@ -235,6 +366,16 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 
 	/** A player's-eye view of a site: the nearest open spot a few blocks out and up that sees it, looking at it. */
 	private static Shot view(ServerLevel level, Site site, String name) {
+		Direction face = site.kind() == Site.Kind.RUNE_PATTERN ? RuneLink.face(level, site.ref()) : null;
+		for (double out = 3.5; face != null && out >= 1.5; out -= 1) {
+			Vec3 runes = Vec3.atCenterOf(site.pos());
+			Vec3 eye = runes.add(face.getStepX() * out, 0.4, face.getStepZ() * out);
+			if (level.getBlockState(BlockPos.containing(eye)).isAir()) {
+				Vec3 d = runes.subtract(eye);
+				return new Shot("sitesnatural-" + name, eye, (float) Math.toDegrees(Math.atan2(-d.x, d.z)),
+						(float) Math.toDegrees(Math.atan2(-d.y, Math.sqrt(d.x * d.x + d.z * d.z))));
+			}
+		}
 		Vec3 target = Vec3.atCenterOf(site.pos()).add(0, -0.3, 0);
 		for (int dist = 7; dist >= 3; dist--) {
 			for (int i = 0; i < 8; i++) {

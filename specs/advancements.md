@@ -120,8 +120,7 @@ Source: `mods/bubbas_reworked_mobs/advancements.json` (`python3 tools/advancemen
 | **Purple Patch** | Find a finished enderman cairn | task | — | `purpur_pillar` | Wild Things |
 | **No Refunds** | Trade an item at a cairn's trade pad | task | — | `ender_pearl` | Purple Patch |
 | **Dirt Cheap** | Receive dirt back from a cairn trade | task, hidden | — | `dirt` | No Refunds |
-| **Open for Business** | Trade with a Wandering Trader or one of its fellow wanderers at a trader post | task | — | `emerald` | Wild Things |
-| **Fellow Travelers** | Trade with a Wandering Explorer, a Wandering Apothecary and a Wandering Drover | goal | — | `filled_map` | Wild Things |
+| **Open for Business** | Trade with a Wandering Trader or one of its fellow wanderers (Bubba's Wanderings) at a trader post | task | — | `emerald` | Wild Things |
 
 <details><summary>Triggers (Wild Things — 15 total: 6 V, 9 C)</summary>
 
@@ -365,6 +364,12 @@ Built: source `mods/bubbas_infused_gems/advancements.json` (`python3 tools/advan
 
 ---
 
+## Wanderings (`bubbas_wanderings`), Adventure tab
+
+| Title | Description | Frame | XP | Icon | Parent |
+|---|---|---|---|---|---|
+| **Fellow Travelers** | Trade with a Wandering Explorer, a Wandering Apothecary and a Wandering Drover | goal | — | `filled_map` | `minecraft:adventure/trade` |
+
 ## Extra Recipes (`bubbas_extra_recipes`), Story, Adventure & Husbandry tabs
 
 | Title | Description | Frame | XP | Icon | Parent |
@@ -398,13 +403,14 @@ Built: source `mods/bubbas_infused_gems/advancements.json` (`python3 tools/advan
 
 | Mod | Standalone | Cross-mod | Vanilla triggers | Custom triggers |
 |---|---:|---:|---:|---:|
-| Reworked Mobs (2 tabs) | 39 | 3 | 20 | 22 |
+| Reworked Mobs (2 tabs) | 38 | 3 | 19 | 22 |
 | Totems & Artifacts | 20 | 3 | 10 | 13 |
 | Infused Gems | 12 | 1 | 3 | 10 |
 | World Tweaks | 17 | 2 | 7 | 12 |
 | Reworked Beacons | 5 | 0 | 2 | 3 |
 | Reworked Mining | 9 | 0 | 5 | 4 |
 | Extra Recipes | 8 | 0 | 7 | 1 |
+| Wanderings | 1 | 0 | 1 | 0 |
 | **Total** | **110** | **9** | **54** | **65** |
 
 ## Owner calls (settled 2026-12-04: "go for it", drafted defaults)

@@ -16,6 +16,9 @@
 		],
 		"client": [
 			"io.github.bubba8587.bubbas_wanderings.client.BubbasWanderingsClient"
+		],
+		"fabric-datagen": [
+			"io.github.bubba8587.bubbas_wanderings.trade.WanderiteTradeData"
 		]
 	},
 	"mixins": [
@@ -29,9 +32,11 @@
 		"fabricloader": ">=${loader_version}",
 		"minecraft": "~${minecraft_version}",
 		"java": ">=${java_version}",
-		"fabric-api": "*"
+		"fabric-api": "*",
+		"bubbas_totems_artifacts": "*"
 	},
 	"suggests": {
-		"bubbas_reworked_mobs": "*"
+		"bubbas_reworked_mobs": "*",
+		"bubbas_infused_gems": "*"
 	}
 }

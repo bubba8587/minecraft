@@ -50,13 +50,13 @@ public final class WishingWells {
 			}
 			level.sendParticles(ParticleTypes.SPLASH, item.getX(), item.getY() + 0.2, item.getZ(), WanderingsTuning.WELL_SPLASH_PARTICLES, 0.4, 0.1, 0.4, 0.1);
 			level.playSound(null, water, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, SoundSource.BLOCKS, 1.0F, 1.0F);
-			Vec3 mouth = site.payPoint();
+			Vec3 mouth = site.payPoint(site.payAt());
 			for (double y = water.getY() + 1; y < mouth.y; y += 1.0) {
 				level.sendParticles(ParticleTypes.BUBBLE_POP, mouth.x, y, mouth.z, 3, 0.3, 0.2, 0.3, 0.02);
 			}
 			ItemStack rest = stack.copy();
 			rest.shrink(1);
-			Sites.solve(level, chunk, sites, i);
+			Sites.solve(level, chunk, i);
 			if (rest.isEmpty()) {
 				item.discard();
 			} else {

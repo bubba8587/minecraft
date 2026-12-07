@@ -41,7 +41,7 @@ public final class Lookouts {
 				for (int i = 0; i < sites.size(); i++) {
 					Site site = sites.get(i);
 					if (site.kind() == Site.Kind.LOOK_THROUGH && !site.solved() && seesThrough(level, site, eye, look, player)) {
-						Sites.solve(level, chunk, sites, i);
+						Sites.solve(level, chunk, i);
 						return;
 					}
 				}
@@ -49,10 +49,7 @@ public final class Lookouts {
 		}
 	}
 
-	/**
-	 * Whether an eye looking along {@code look} sees the site's pumpkin through its opening: the eye is near the opening,
-	 * points within a small angle of the pumpkin, the line to it passes the opening's middle, and no block stands in the way.
-	 */
+	/** Whether an eye looking along {@code look} sees the site's pumpkin through its opening, unblocked. */
 	public static boolean seesThrough(ServerLevel level, Site site, Vec3 eye, Vec3 look, ServerPlayer player) {
 		Vec3 opening = Vec3.atCenterOf(site.pos());
 		Vec3 pumpkin = Vec3.atCenterOf(site.ref());

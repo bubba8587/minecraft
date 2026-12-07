@@ -39,6 +39,10 @@ The **Chisel** carves a rune onto any face of a full block (not slabs, stairs, f
 
 - A named [[Relic Vaults|relic vault]] is opened by carving its relic's runes, shown on the finished [[Relic Maps|relic map]], into the rune panel on the vault's back wall.
 
+## Rune patterns
+
+- With [[Bubba's Wanderings]] installed, caves hold [[Rune Pattern|rune patterns]]: rows of runes with one blank face, which the chisel completes for a Wanderite.
+
 ## See also
 
 - [[Relic Vaults]]

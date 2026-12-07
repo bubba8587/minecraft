@@ -118,7 +118,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Pillager outpost (camp rule)**: vanilla's outposts as camps: no endless pillager spawning, a fixed roster (a captain and 6 pillagers, 2 on the watchtower) that refills like a camp's, and the watchtower's banners as its key. (`CampRoster.spawnOutpost`, `mixin/OutpostSpawnMixin`, `specs/monster-camps/banners-and-resets.md`)
 - **Nether outpost**: the piglin kind of camp in crimson forests and Nether wastes: piglin brutes, a gilded gate, a hoglin pen and a portal room; lit, unlike overworld camps. Not a pillager outpost. (`camp/NetherOutpostStructure`, `specs/monster-camps/README.md`)
 - **Trader post**: a wandering trader's market square (striped stall, llama pens, lit fire); vanilla's trader spawn is sent to a post within 96 blocks and its llamas arrive tethered in the pens. Not a monster camp. (`traderpost/TraderPosts`, `mixin/TraderLlamaTetherMixin`)
-- **Wandering Visitors** (**Wandering Explorer**, **Wandering Apothecary**, **Wandering Drover**): three specialist subclasses of `WanderingTrader` that share vanilla's wandering trader spawn pool (40/20/20/20%) and visit Trader Posts. (`wanderer/Wanderers`, `specs/wanderers.md`)
+- **Wandering Visitors** (**Wandering Explorer**, **Wandering Apothecary**, **Wandering Drover**): three specialist subclasses of `WanderingTrader` in Bubba's Wanderings that share vanilla's wandering trader spawn pool (40/20/20/20%) and visit Trader Posts when Reworked Mobs is installed. (`wanderer/Wanderers`, `specs/wanderings/README.md`)
 - **Explorer maps (ours)**: Graveyard, Monster Camp and Fabricator Explorer Maps that cartographers sell, like vanilla's monument maps; `camp locate <kind>` finds a camp of one kind, which vanilla `/locate` can't. (`camp/CampCommand`, `specs/monster-camps/README.md`)
 
 ## Reworked Mobs: creepers, endermen, drowned, spiders, bosses, factories
@@ -259,9 +259,22 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 
 ## Wanderings
 
-- **Site**: one small exploration puzzle placed by worldgen (a lone block, a dig pattern, a cold campfire), recorded on its chunk with the one block whose state solves it; it pays one Wanderite, once. (`site/Sites`, `specs/wanderings/README.md`)
-- **Wanderite**: the item a solved site pays, meant as currency for a top trade tier at the Wandering Trader and Wandering Visitors. (`registry/ModItems`, `specs/wanderings/README.md`)
+- **Site**: one small exploration puzzle placed by worldgen, recorded on its chunk (an attachment) as its kind, the block whose state solves it and an optional second block it reads; solved by any block change that leaves it right, by a player standing in it (rings) or diving into it (lily dives), or by a chisel carving (rune patterns), it pays one Wanderite, once. Player pages call it a **puzzle site**. (`site/Site`, `site/Sites`, `specs/wanderings/README.md`)
+- **Wanderite**: the item a solved site pays, the currency of the Wanderite trades: 3 rare goods per visit at the Wandering Trader and each Wandering Visitor. (`registry/ModItems`, `specs/wanderings/README.md`)
+- **Lone block**: a site of one mossy cobblestone on a hilltop, ledge, tree top or stalagmite tip; breaking it solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
 - **Dig pattern**: a site made of an X of 9 ground blocks; digging its centre solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Cold campfire**: a site of one unlit campfire on a hilltop or in a cave mouth; lighting a campfire there solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Fairy ring** (**mushroom ring**, **flower ring**): a site of 12 plants of one kind around a 3 by 3 middle; a player standing on its centre block solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Standing stones**: a site of eight pillars in a ring with one cardinal pillar fallen inwards; rebuilding its column to the ring's height solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Trilithon**: a site of two 3-tall pillars a block apart whose lintel lies on the ground beside them; a stone or stone slab bridging their tops solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Twin boulders**: a site of two identical small boulders, one missing a block; filling the gap with the twin's block solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Lily pad dive**: a site of 12 lily pads round open water near a high bank; a player falling 3 or more blocks into the middle solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Stepping stones**: a site of stones every other block across still water with one sunk a block; putting the line's stone back in the gap solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Flower pots on a bench** (player pages: **flower pot bench**): a site of a stair-and-slab bench with 3 or 4 pots, all one plant but one; making every pot match solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Complete the pattern**: a site of a small diamond or plus of one ground block with one spot missing; putting that block there solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Rune pattern**: a cave site of repeating chisel runes on a stone wall with one blank face; carving the right rune solves it, then the runes glow and vanish. (`site/RuneLink`, `specs/wanderings/README.md`)
+- **Cave room**: a cave floor with open air 4 up and headroom 4 blocks round it, where cold campfires also generate. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Solve tune**: the four rising note block chimes (last doubled by a bell) and sparkle burst every site plays when it pays. (`site/Sites`, `specs/wanderings/README.md`)
 
 ## Extra Recipes
 

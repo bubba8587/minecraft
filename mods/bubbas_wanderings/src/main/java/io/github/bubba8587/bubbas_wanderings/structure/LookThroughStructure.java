@@ -10,11 +10,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
-/**
- * A look-through: a natural stone arch and a carved pumpkin 100 to 160 blocks away that it frames, placed only where the
- * sightline between them is clear. Its chunk is the sightline's middle, so both ends stay within a structure's reach
- * (specs/wanderings/README.md).
- */
+/** A look-through: a stone arch framing a far carved pumpkin, started at the sightline's middle (specs/wanderings/README.md). */
 public class LookThroughStructure extends Structure {
 	public static final MapCodec<LookThroughStructure> CODEC = simpleCodec(LookThroughStructure::new);
 

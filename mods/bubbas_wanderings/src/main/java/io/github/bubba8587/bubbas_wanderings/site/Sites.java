@@ -3,8 +3,10 @@ package io.github.bubba8587.bubbas_wanderings.site;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
+import io.github.bubba8587.bubbas_wanderings.advancement.EventTrigger;
 import io.github.bubba8587.bubbas_wanderings.registry.ModAttachments;
 import io.github.bubba8587.bubbas_wanderings.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -19,7 +21,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 
 /** The shared site system: record a site on its chunk, check it when its blocks change or a player stands in it, pay once (specs/wanderings/README.md). */
 public final class Sites {
@@ -33,65 +38,87 @@ public final class Sites {
 		chunk.setAttached(ModAttachments.SITES, List.copyOf(list));
 	}
 
+	/** Forgets every site whose block is inside {@code box} (game tests: a finished test's area). */
+	public static void forgetIn(ServerLevel level, BoundingBox box) {
+		ChunkPos.rangeClosed(new ChunkPos(box.minX() >> 4, box.minZ() >> 4), new ChunkPos(box.maxX() >> 4, box.maxZ() >> 4)).forEach(cp -> {
+			LevelChunk chunk = level.getChunkSource().getChunkNow(cp.x(), cp.z());
+			List<Site> sites = chunk == null ? null : chunk.getAttached(ModAttachments.SITES);
+			if (sites != null && sites.stream().anyMatch(s -> box.isInside(s.pos()))) {
+				chunk.setAttached(ModAttachments.SITES, sites.stream().filter(s -> !box.isInside(s.pos())).toList());
+			}
+		});
+	}
+
 	/** The sites recorded on the chunk holding this position. */
 	public static List<Site> at(ServerLevel level, BlockPos pos) {
 		return level.getChunkAt(pos).getAttachedOrElse(ModAttachments.SITES, List.of());
 	}
 
-	/** After any block change on the server: an unsolved site that watches this block and is now solved pays out. */
+	/** After any block change on the server: every unsolved site that watches this block and is now solved pays out. */
 	public static void blockChanged(ServerLevel level, BlockPos pos, BlockState old, BlockState now) {
-		if (old == now) {
-			return;
-		}
-		LevelChunk chunk = level.getChunkAt(pos);
-		List<Site> sites = chunk.getAttached(ModAttachments.SITES);
-		if (sites == null) {
-			return;
-		}
-		for (int i = 0; i < sites.size(); i++) {
-			Site site = sites.get(i);
-			if (!site.solved() && site.watches(pos) && site.solvedIn(level)) {
-				solve(level, chunk, sites, i);
-				return;
-			}
+		if (old != now) {
+			solveWhere(level, pos, site -> site.watches(pos) && site.solvedIn(level));
 		}
 	}
 
 	/** Once a second per player, from vanilla's location check: a player standing in the middle of a ring solves it. */
 	public static void playerChecked(ServerPlayer player) {
-		if (!EntitySelector.NO_SPECTATORS.test(player)) {
-			return;
+		if (EntitySelector.NO_SPECTATORS.test(player)) {
+			BlockPos feet = player.blockPosition();
+			solveWhere(player.level(), feet, site -> site.solvedByStandingAt(feet));
 		}
-		ServerLevel level = player.level();
-		BlockPos feet = player.blockPosition();
-		LevelChunk chunk = level.getChunkAt(feet);
-		List<Site> sites = chunk.getAttached(ModAttachments.SITES);
-		if (sites == null) {
-			return;
+	}
+
+	/** After a Chisel carving (Totems & Artifacts): an unsolved rune pattern whose blank this is, now matching, pays out. */
+	public static void runeCarved(ServerLevel level, BlockPos pos) {
+		solveWhere(level, pos, site -> site.kind() == Site.Kind.RUNE_PATTERN && site.watches(pos) && site.solvedIn(level));
+	}
+
+	/** When a player falls into water (vanilla's fall distance, read just before entering the water clears it): a lily pad dive's middle solves it. */
+	public static void playerSplashed(ServerPlayer player, double fall) {
+		if (EntitySelector.NO_SPECTATORS.test(player)) {
+			BlockPos feet = player.blockPosition();
+			solveWhere(player.level(), feet, site -> site.solvedByDivingAt(feet, fall));
 		}
-		for (int i = 0; i < sites.size(); i++) {
-			Site site = sites.get(i);
-			if (!site.solved() && site.solvedByStandingAt(feet)) {
-				solve(level, chunk, sites, i);
-				return;
+	}
+
+	/** Solves every unsolved site that {@code solves} accepts, on the loaded chunks within {@link Site#REACH} of {@code pos}: a site's blocks can cross into the next chunk. */
+	private static void solveWhere(ServerLevel level, BlockPos pos, Predicate<Site> solves) {
+		int r = Site.REACH;
+		for (int cx = (pos.getX() - r) >> 4; cx <= (pos.getX() + r) >> 4; cx++) {
+			for (int cz = (pos.getZ() - r) >> 4; cz <= (pos.getZ() + r) >> 4; cz++) {
+				LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+				List<Site> sites = chunk == null ? null : chunk.getAttached(ModAttachments.SITES);
+				if (sites == null) {
+					continue;
+				}
+				for (int i = 0; i < sites.size(); i++) {
+					Site site = sites.get(i);
+					if (!site.solved() && solves.test(site)) {
+						solve(level, chunk, i);
+					}
+				}
 			}
 		}
 	}
 
 	/** Marks site i of this chunk solved and pays it out (also used by the structure kinds' own checks). */
-	public static void solve(ServerLevel level, LevelChunk chunk, List<Site> sites, int i) {
-		Site site = sites.get(i);
-		List<Site> list = new ArrayList<>(sites);
+	public static void solve(ServerLevel level, LevelChunk chunk, int i) {
+		List<Site> list = new ArrayList<>(chunk.getAttachedOrElse(ModAttachments.SITES, List.of()));
+		Site site = list.get(i);
 		list.set(i, site.asSolved());
 		chunk.setAttached(ModAttachments.SITES, List.copyOf(list));
 		chunk.markUnsaved();
 		pay(level, site);
+		if (site.kind() == Site.Kind.RUNE_PATTERN) {
+			RuneLink.solved(level, site, site.payAt(level));
+		}
 	}
 
 	/** A Wanderite pops out of the site with a short rising chime tune and a burst of sparkles. */
 	private static void pay(ServerLevel level, Site site) {
-		BlockPos pos = site.payAt();
-		var at = site.payPoint();
+		BlockPos pos = site.payAt(level);
+		var at = site.payPoint(pos);
 		double x = at.x;
 		double y = at.y;
 		double z = at.z;
@@ -106,6 +133,12 @@ public final class Sites {
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, x, y + 0.3, z, WanderingsTuning.SOLVE_PARTICLES, 0.5, 0.5, 0.5, 0);
 		level.sendParticles(ParticleTypes.END_ROD, x, y + 0.3, z, WanderingsTuning.SOLVE_SPARKLES, 0.2, 0.3, 0.2, WanderingsTuning.SOLVE_SPARKLE_SPEED);
 		level.sendParticles(ParticleTypes.WAX_ON, x, y + 0.3, z, WanderingsTuning.SOLVE_SPARKLES, 0.4, 0.4, 0.4, 0);
+		EventTrigger.awardIn(level, new AABB(pos).inflate(WanderingsTuning.SOLVE_CREDIT_RANGE), solvedEvent(site.kind()));
+	}
+
+	/** The advancement event a solved site of this kind sends to the players around it. */
+	public static String solvedEvent(Site.Kind kind) {
+		return "solved_" + kind.getSerializedName();
 	}
 
 	/** The solve tune's notes still to play: a chime per note block note, the last one doubled by a bell. */

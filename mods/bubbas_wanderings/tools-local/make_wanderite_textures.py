@@ -3,8 +3,8 @@
 
 16x: vanilla's emerald, from build/mcsrc/26.3/vanilla (tools/mcsrc.py).
 32x: Faithful 32x's own emerald (tools/faithful32.py, credited in CREDITS.md).
-Shape: the emerald laid on its side (transposed, so the light still falls from the top left) and one pixel
-shorter (one straight-side row dropped at 16x, two at 32x). Then recoloured by brightness onto the red ramp,
+Shape: the emerald laid on its side (transposed, so the light still falls from the top left) and two pixels
+shorter, centred (see DROP). Then recoloured by brightness onto the red ramp,
 keeping the source's outline and shading.
 
 Block: the emerald block's texture turned a quarter (transposed, light still from the top left), on the same ramp, against the gem's brightness range so the block keeps its soft shading.
@@ -67,22 +67,26 @@ def recolor(img, ramp, lohi=None):
 	return out
 
 
-# Straight-side rows dropped from the upright emerald, per size.
-DROP = {16: [8], 32: [14, 15]}
+# Straight-side rows (its length) and middle columns (its width) dropped from the upright emerald, per size, so the
+# sideways gem is two pixels shorter at 16x (four at 32x) and its sides come out even for dead-centre placement.
+DROP = {16: [7, 8], 32: [13, 14, 15, 16]}
+DROP_COLS = {16: [], 32: [15]}
 
 
 def sideways(img):
 	img = img.convert("RGBA")
 	n = img.width
 	rows = [y for y in range(n) if y not in DROP[n]]
+	cols = [x for x in range(n) if x not in DROP_COLS[n]]
 	short = Image.new("RGBA", (n, n), (0, 0, 0, 0))
 	for i, y in enumerate(rows):
-		short.paste(img.crop((0, y, n, y + 1)), (0, i))
+		for j, x in enumerate(cols):
+			short.putpixel((j, i), img.getpixel((x, y)))
 	side = short.transpose(Image.Transpose.TRANSPOSE)
 	box = side.getbbox()
 	gem = side.crop(box)
 	out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-	out.paste(gem, ((n - gem.width) // 2, (n - gem.height + 1) // 2))
+	out.paste(gem, ((n - gem.width) // 2, (n - gem.height) // 2))
 	return out
 
 

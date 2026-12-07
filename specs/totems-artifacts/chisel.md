@@ -52,6 +52,10 @@ Measured on screen (client part `runes`, south face at noon, `tools-local/rune_c
 
 Numbers in `ChiselTuning` (RUNES, TEXTURE_OPACITY, LIGHTNESS_FILTER, GROUP_OPACITY, LIP, LIT_OPACITY, PARTICLE_CHANCE, PARTICLE_RANGE, REFERENCE_SHADE, LIGHT_SECONDS, FADE_START, DRAW_RANGE, FACE_OFFSET, RUNE_PIXEL). Shader-pack behaviour (Iris) is untested.
 
+## For other mods
+
+`api/RuneCarvings` (stable: add, don't change), used by [Bubba's Wanderings](../wanderings/README.md)' rune patterns: `at` (a face's rune, -1 blank), `carvable`, `carve` (on a chunk in worldgen, or a level; -1 clears), `light` (lit, with an optional block its glyphs fly to), `near` (every carving in a box round a block, across chunks), and the Fabric event `CARVED`, fired on the server after each Chisel carving (after the rune panel check).
+
 ## Not vanilla, and why
 
 - Vanilla has no per-face decal. Text displays and item frames are entities: they don't follow a block when it breaks, can't fade by distance, and a carved wall would be hundreds of entities. Signs are blocks (B15) and only on some faces. So carvings are chunk data drawn by our renderer, on vanilla's font texture and render types.

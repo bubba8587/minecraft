@@ -34,11 +34,7 @@ public final class Plans {
 		}
 	}
 
-	/**
-	 * A summit: from the highest column in the chunk at {@code (minX, minZ)}, uphill to the local top (at most
-	 * {@code FLAGPOLE_CLIMB_STEPS} steps of {@code FLAGPOLE_CLIMB_STEP}), if it stands at least {@code minY} high, has no
-	 * water on top, and no ground within {@code radius} is higher.
-	 */
+	/** A dry summit at least {@code minY} high, climbed to from the chunk at {@code (minX, minZ)}, nothing higher within {@code radius}. */
 	public static @Nullable BlockPos summit(Terrain t, int minX, int minZ, int minY, int radius) {
 		if (t.surface(minX + 8, minZ + 8) < minY - 48) {
 			return null;

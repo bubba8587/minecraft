@@ -1,0 +1,13 @@
+{
+  "gives": {
+    "components": {
+      "minecraft:instrument": "minecraft:dream_goat_horn"
+    },
+    "id": "minecraft:goat_horn"
+  },
+  "max_uses": 1,
+  "wants": {
+    "count": 2,
+    "id": "bubbas_wanderings:wanderite"
+  }
+}

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
+import io.github.bubba8587.bubbas_reworked_mobs.api.TraderPostArrivals;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -143,7 +144,7 @@ public final class TraderPosts {
 				|| level.getBiome(spot).is(BiomeTags.WITHOUT_WANDERING_TRADER_SPAWNS)) {
 			return null;
 		}
-		WanderingTrader trader = io.github.bubba8587.bubbas_reworked_mobs.wanderer.Wanderers.pickType(level.getRandom())
+		WanderingTrader trader = TraderPostArrivals.chooseType(level, level.getRandom())
 				.spawn(level, spot, EntitySpawnReason.EVENT);
 		if (trader == null) {
 			return null;

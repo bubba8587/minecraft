@@ -9,6 +9,9 @@
 			"io.github.bubba8587.bubbas_wanderings.test.BubbasWanderingsCoreGameTest"
 		],
 		"bubba-milestone-gametest": [
+			"io.github.bubba8587.bubbas_wanderings.test.WandererGameTest",
+			"io.github.bubba8587.bubbas_wanderings.test.WanderersMilestoneGameTest",
+			"io.github.bubba8587.bubbas_wanderings.test.BubbasWanderingsMilestoneGameTest",
 			"io.github.bubba8587.bubbas_wanderings.test.StructuresMilestoneGameTest"
 		],
 		"bubba-report-gametest": [
@@ -16,6 +19,7 @@
 		],
 		"fabric-client-gametest": [
 			"io.github.bubba8587.bubbas_wanderings.test.BubbasWanderingsClientGameTest",
+			"io.github.bubba8587.bubbas_wanderings.test.WanderersClientGameTest",
 			"io.github.bubba8587.bubbas_wanderings.test.StructuresClientGameTest"
 		]
 	}

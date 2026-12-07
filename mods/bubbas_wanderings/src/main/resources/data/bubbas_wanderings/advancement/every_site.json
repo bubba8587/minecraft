@@ -1,0 +1,166 @@
+{
+  "parent": "bubbas_wanderings:first_wanderite",
+  "criteria": {
+    "lone_block": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_lone_block"
+      }
+    },
+    "dig": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_dig"
+      }
+    },
+    "campfire": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_campfire"
+      }
+    },
+    "mushroom_ring": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_mushroom_ring"
+      }
+    },
+    "flower_ring": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_flower_ring"
+      }
+    },
+    "standing_stones": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_standing_stones"
+      }
+    },
+    "trilithon": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_trilithon"
+      }
+    },
+    "twin_boulders": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_twin_boulders"
+      }
+    },
+    "lily_dive": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_lily_dive"
+      }
+    },
+    "stepping_stones": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_stepping_stones"
+      }
+    },
+    "flower_pots": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_flower_pots"
+      }
+    },
+    "pattern": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_pattern"
+      }
+    },
+    "rune_pattern": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_rune_pattern"
+      }
+    },
+    "wishing_well": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_wishing_well"
+      }
+    },
+    "flagpole": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_flagpole"
+      }
+    },
+    "look_through": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_look_through"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_wanderings:wanderite_block"
+    },
+    "title": {
+      "translate": "advancements.bubbas_wanderings.every_site.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_wanderings.every_site.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "campfire"
+    ],
+    [
+      "dig"
+    ],
+    [
+      "flagpole"
+    ],
+    [
+      "flower_pots"
+    ],
+    [
+      "flower_ring"
+    ],
+    [
+      "lily_dive"
+    ],
+    [
+      "lone_block"
+    ],
+    [
+      "look_through"
+    ],
+    [
+      "mushroom_ring"
+    ],
+    [
+      "pattern"
+    ],
+    [
+      "rune_pattern"
+    ],
+    [
+      "standing_stones"
+    ],
+    [
+      "stepping_stones"
+    ],
+    [
+      "trilithon"
+    ],
+    [
+      "twin_boulders"
+    ],
+    [
+      "wishing_well"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}
