@@ -187,8 +187,8 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 			water(level, c.offset(-3, -1, -3), c.offset(3, 0, 3));
 			for (int x = 4; x <= 7; x++) {
 				for (int z = -7; z <= 7; z++) {
-					BlockPos.betweenClosed(c.offset(x, 1, z), c.offset(x, x - 4, z)).forEach(p -> level.setBlockAndUpdate(p, Blocks.DIRT.defaultBlockState()));
-					level.setBlockAndUpdate(c.offset(x, x - 3, z), Blocks.GRASS_BLOCK.defaultBlockState());
+					BlockPos.betweenClosed(c.offset(x, 1, z), c.offset(x, x - 3, z)).forEach(p -> level.setBlockAndUpdate(p, Blocks.DIRT.defaultBlockState()));
+					level.setBlockAndUpdate(c.offset(x, x - 2, z), Blocks.GRASS_BLOCK.defaultBlockState());
 				}
 			}
 			return SitePlacer.surface(level, RandomSource.create(7), Site.Kind.LILY_DIVE, c.getX(), c.getZ());

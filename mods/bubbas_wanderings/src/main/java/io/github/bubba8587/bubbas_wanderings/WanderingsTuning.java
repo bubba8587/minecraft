@@ -7,10 +7,14 @@ public final class WanderingsTuning {
 	public static final float SURFACE_CHUNK_CHANCE = 1F / 150F;
 	/** Chance a chunk tries for a cave site: 1 in 150. */
 	public static final float CAVE_CHUNK_CHANCE = 1F / 150F;
+	/** Chance a chunk tries for a water site (lily pad dive or stepping stones): 1 in 100. */
+	public static final float WATER_CHUNK_CHANCE = 1F / 100F;
+	/** No small site within this many blocks of another structure's pieces (any village in its chunk refuses it outright). */
+	public static final int STRUCTURE_MARGIN = 8;
 	/** Columns a chunk tries for its site's kind before falling back to the next kind. */
 	public static final int COLUMN_TRIES = 12;
 
-	/** Surface kind weights (out of 24, with the later kinds below). */
+	/** Surface kind weights (out of 20, with the later kinds below). */
 	public static final int SURFACE_LONE_WEIGHT = 3;
 	public static final int SURFACE_DIG_WEIGHT = 2;
 	public static final int SURFACE_CAMPFIRE_WEIGHT = 2;
@@ -87,23 +91,31 @@ public final class WanderingsTuning {
 	public static final int USES_SNIFFER_EGG = 2;
 	public static final int USES_LUCK_POTION = 2;
 
-	/** Lily pad dive, stepping stones, flower pots on a bench, complete the pattern (surface weights; the last two also in caves), rune pattern (caves, with Totems & Artifacts). */
-	public static final int SURFACE_LILY_DIVE_WEIGHT = 2;
-	public static final int SURFACE_STEPPING_STONES_WEIGHT = 2;
+	/** Water kind weights (out of 2): lily pad dive and surface stepping stones. */
+	public static final int WATER_LILY_DIVE_WEIGHT = 1;
+	public static final int WATER_STEPPING_STONES_WEIGHT = 1;
+	/** Flower pots on a bench, complete the pattern (surface weights; the pattern also in caves), cave stepping stones, rune pattern (caves, with Totems & Artifacts). */
 	public static final int SURFACE_FLOWER_POTS_WEIGHT = 2;
 	public static final int SURFACE_PATTERN_WEIGHT = 2;
 	public static final int CAVE_STEPPING_STONES_WEIGHT = 2;
 	public static final int CAVE_PATTERN_WEIGHT = 3;
 	public static final int CAVE_RUNE_PATTERN_WEIGHT = 2;
 
-	/** Lily pad dive: the ring's radius (12 pads around 3 by 3 of open water), the middle's least water depth. */
+	/** Lily pad dive: the ring's radius (12 spots around 3 by 3 of open water), the middle's least water depth, and the deepest water the ring sits over. */
 	public static final int LILY_RING_RADIUS = 2;
 	public static final int LILY_MIN_DEPTH = 2;
-	/** Lily pad dive: a bank, cliff or tree top at least this high over the water, within this many blocks of the middle. */
-	public static final int LILY_JUMP_HEIGHT = 4;
-	public static final int LILY_JUMP_REACH = 7;
+	public static final int LILY_MAX_DEPTH = 8;
+	/** Lily pad dive: chance each ring spot gets its pad, and the fewest pads a ring keeps (of 12). */
+	public static final float LILY_PAD_CHANCE = 0.75F;
+	public static final int LILY_MIN_PADS = 8;
 	/** Lily pad dive: the least fall (blocks, vanilla's fall distance as the player enters the water) that counts as a dive. */
 	public static final double LILY_MIN_FALL = 3.0;
+	/** Lily pad dive: blocks of drop over the fall, so a player standing on the ground has room to jump in. */
+	public static final int LILY_JUMP_MARGIN = 1;
+	/** Lily pad dive: natural ground at least this many blocks above the water's surface (the fall plus the margin: 4)... */
+	public static final int LILY_DIVE_HEIGHT = (int) Math.ceil(LILY_MIN_FALL) + LILY_JUMP_MARGIN;
+	/** ...within this many blocks across of a ring spot: vanilla's sprint-jump reach on flat ground (a 4-block gap). */
+	public static final int LILY_JUMP_REACH = 4;
 
 	/** Stepping stones: water crossed (blocks between the banks; 7 gives 3 stones), how deep it may be, and a stone every this many blocks. */
 	public static final int STEPPING_MIN_WIDTH = 7;

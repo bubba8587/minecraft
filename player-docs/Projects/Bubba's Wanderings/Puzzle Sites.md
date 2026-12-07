@@ -10,15 +10,16 @@
 > | **Built from** | Natural vanilla blocks only |
 > | **Pays** | 1 [[Wanderite]], once per site |
 > | **Retry** | Always: a wrong move never ruins a site |
-> | **Rarity** | About 1 in 150 chunks above ground, 1 in 150 in caves |
+> | **Rarity** | About 1 in 150 chunks above ground, 1 in 100 on water, 1 in 150 in caves |
 
 A **puzzle site** is a small group of natural blocks, a few blocks across, that looks slightly out of place; putting it right pays one [[Wanderite]].
 
 ## Generation
 
-- Sites generate in every Overworld biome as new chunks are made, one layer above ground and one in caves.
-- Each chunk has a 1 in 150 chance of trying for a surface site and a separate 1 in 150 chance of trying for a cave site.
-- A chunk that tries picks a kind of site by weight; if the kind finds no spot in the chunk (a ring outside its biomes, standing stones on broken ground), it tries another kind, so a chunk that tries nearly always gets a site.
+- Sites generate in every Overworld biome as new chunks are made, in three layers: above ground, on water (lily pad dives and stepping stones) and in caves.
+- Each chunk has a 1 in 150 chance of trying for a surface site, a separate 1 in 100 chance of trying for a water site, and a separate 1 in 150 chance of trying for a cave site.
+- A chunk that tries picks a kind of site by weight; if the kind finds no spot in the chunk (a ring outside its biomes, standing stones on broken ground), it tries another kind of the same layer, so a land chunk that tries nearly always gets a surface site. Water sites need still water and the right banks, so most water tries find nothing.
+- Sites never generate inside other structures: not in a chunk a village reaches, and not within 8 blocks of any other structure (a monster camp, a mineshaft, a look-through and so on).
 - Oceans and broken ground turn some tries away: in a sample world, about 1 in 17 chunks held a site at the old rate of 1 in 25 per layer, so about 1 in 100 at today's.
 - A whole site always sits inside one chunk.
 - Cave sites sit at least 3 blocks under the surface, down to the bottom of the world.
@@ -50,21 +51,22 @@ A **puzzle site** is a small group of natural blocks, a few blocks across, that 
 
 | What | 1 in N chunks | Spacing (blocks) |
 |---|---|---|
-| Any puzzle site | 76 | 139 |
+| Any puzzle site | 43 | 105 |
 | Surface site | 150 | 196 |
+| Water site (try; still water only) | 100 | 160 |
 | Cave site | 150 | 196 |
-| Lone block (surface / cave) | 1200 / 750 | 554 / 438 |
-| Dig pattern (surface / cave) | 1800 / 750 | 679 / 438 |
-| Cold campfire (surface / cave) | 1800 / 1500 | 679 / 620 |
-| Mushroom ring (surface / cave) | 1800 / 1000 | 679 / 506 |
-| Flower ring | 1800 | 679 |
-| Standing stones | 1800 | 679 |
-| Trilithon | 3600 | 960 |
-| Twin boulders | 1800 | 679 |
-| Lily pad dive | 1800 | 679 |
-| Stepping stones (surface / cave) | 1800 / 1500 | 679 / 620 |
-| Flower pot bench | 1800 | 679 |
-| Complete the pattern (surface / cave) | 1800 / 1000 | 679 / 506 |
+| Lone block (surface / cave) | 1000 / 750 | 506 / 438 |
+| Dig pattern (surface / cave) | 1500 / 750 | 620 / 438 |
+| Cold campfire (surface / cave) | 1500 / 1500 | 620 / 620 |
+| Mushroom ring (surface / cave) | 1500 / 1000 | 620 / 506 |
+| Flower ring | 1500 | 620 |
+| Standing stones | 1500 | 620 |
+| Trilithon | 3000 | 876 |
+| Twin boulders | 1500 | 620 |
+| Lily pad dive (try) | 200 | 226 |
+| Stepping stones (surface try / cave) | 200 / 1500 | 226 / 620 |
+| Flower pot bench | 1500 | 620 |
+| Complete the pattern (surface / cave) | 1500 / 1000 | 620 / 506 |
 | Rune pattern (cave) | 1500 | 620 |
 | Wishing well (try; built in about half) | 576 | 384 |
 | Flagpole (try; summits only, about 1 in 25 built) | 49 | 112 |

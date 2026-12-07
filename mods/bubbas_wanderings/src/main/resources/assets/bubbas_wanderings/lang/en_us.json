@@ -15,6 +15,10 @@
 	"advancements.bubbas_wanderings.first_wanderite.description": "Solve a puzzle site and find a Wanderite",
 	"advancements.bubbas_wanderings.every_site.title": "Seen It All",
 	"advancements.bubbas_wanderings.every_site.description": "Solve every kind of puzzle site",
+	"advancements.bubbas_wanderings.look_through.title": "I Spy",
+	"advancements.bubbas_wanderings.look_through.description": "Find the far pumpkin through a look-through's arch with a Spyglass",
+	"advancements.bubbas_wanderings.wishing_well.title": "Well Wishes",
+	"advancements.bubbas_wanderings.wishing_well.description": "Drop an offering into a wishing well and get something back",
 	"advancements.bubbas_wanderings.fellow_travelers.title": "Fellow Travelers",
 	"advancements.bubbas_wanderings.fellow_travelers.description": "Trade with a Wandering Explorer, a Wandering Apothecary and a Wandering Drover"
 }

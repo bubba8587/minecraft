@@ -82,6 +82,9 @@ side: client and server
 - In the vanilla Adventure tab:
   - **Off the Beaten Path:** get a Wanderite.
   - **Seen It All** (challenge): solve every kind of puzzle site. Everyone within 16 blocks of a site when it pays gets credit.
+  - **I Spy:** find the far pumpkin through a [[Look-Through]]'s arch with a Spyglass.
+  - **Well Wishes:** drop an offering into a [[Wishing Well]] and get something back.
+  - Both also count toward Seen It All.
   - **Fellow Travelers:** trade with a Wandering Explorer, a Wandering Apothecary and a Wandering Drover.
 
 ## Installation

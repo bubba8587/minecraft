@@ -128,6 +128,22 @@
 			}
 		},
 		{
+			"id": "look_through",
+			"title": "I Spy",
+			"description": "Find the far pumpkin through a look-through's arch with a Spyglass",
+			"icon": "spyglass",
+			"parent": "first_wanderite",
+			"event": "solved_look_through"
+		},
+		{
+			"id": "wishing_well",
+			"title": "Well Wishes",
+			"description": "Drop an offering into a wishing well and get something back",
+			"icon": "gold_nugget",
+			"parent": "first_wanderite",
+			"event": "solved_wishing_well"
+		},
+		{
 			"id": "fellow_travelers",
 			"title": "Fellow Travelers",
 			"description": "Trade with a Wandering Explorer, a Wandering Apothecary and a Wandering Drover",

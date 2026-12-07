@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_wanderings:first_wanderite",
+  "criteria": {
+    "solved_wishing_well": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_wishing_well"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_nugget"
+    },
+    "title": {
+      "translate": "advancements.bubbas_wanderings.wishing_well.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_wanderings.wishing_well.description"
+    }
+  },
+  "requirements": [
+    [
+      "solved_wishing_well"
+    ]
+  ]
+}
