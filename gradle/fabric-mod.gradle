@@ -298,6 +298,19 @@ tasks.matching { it.name == 'runClientGameTest' }.configureEach { t ->
 	}
 }
 
+// Cristel Lib opt-out (specs/compat.md, Cristel Lib): data/cristellib/auto_config/<modid>.json turns off its auto
+// structure config for this mod, so our structure spacing is never frozen in a player's config.
+if (publishedMod) {
+	def cristelOptOut = rootProject.file('gradle/shared-main/resources/cristellib_auto_config.json')
+	def cristelName = "${modIdForShared}.json"
+	tasks.named('processResources', ProcessResources) {
+		from(cristelOptOut) {
+			into 'data/cristellib/auto_config'
+			rename { cristelName }
+		}
+	}
+}
+
 // Our mods this one requires, on the dev game's classpath (B22 oneModSet): gradle/bubbas-deps.gradle.
 if (publishedMod) {
 	apply from: rootProject.file('gradle/bubbas-deps.gradle')
