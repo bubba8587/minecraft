@@ -61,7 +61,7 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 - The treasure in a named vault sits in vanilla **vaults**, the same blocks as in trial chambers, but no key opens them.
 - They open when the right runes are carved into the vault's **rune panel** with a [[Chisel]].
 - The right runes are shown on the vault's finished [[Relic Maps|relic map]]: hold the map and its runes appear in its top-left corner, in the same layout as the panel.
-- Up to 3 of the panel's runes may already be carved when the vault is found, but always at least one is left to carve.
+- Some of the panel's runes may already be carved when the vault is found: up to 3 on a 2 x 2 panel, 2 to 5 on a 3 x 3. At least one is always left to carve.
 - When the last right rune is carved, the panel's runes light up, enchanting glyphs drift from them into the vaults, and the vaults open for the player who carved it and give out their loot.
 - A carving that doesn't match the map does nothing. Panel blocks can be broken and replaced with any full block: the runes just have to be carved in the right spots.
 - Like trial chamber vaults, each vault gives its loot once to each player. Another player opens it for themselves by carving one of the panel's runes again.

@@ -395,6 +395,13 @@ public class RelicMapsGameTest {
 		helper.runAtTickTime(40, () -> {
 			helper.assertTrue(level.getBlockState(vault).getValue(net.minecraft.world.level.block.VaultBlock.STATE)
 					== net.minecraft.world.level.block.entity.vault.VaultState.ACTIVE, "the vault isn't awake with the player beside it");
+			int given = 0;
+			for (int i = 0; i < found.cells().size(); i++) {
+				given += io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes.at(level, found.cells().get(i), found.face()) == runes.get(i) ? 1 : 0;
+			}
+			int min = size == 9 ? RelicTuning.GRAND_PRECARVED_MIN : RelicTuning.SMALL_PRECARVED_MIN;
+			int max = size == 9 ? RelicTuning.GRAND_PRECARVED_MAX : RelicTuning.SMALL_PRECARVED_MAX;
+			helper.assertTrue(given >= min && given <= max, given + " runes given on a /" + size + " panel, expected " + min + "-" + max);
 			int clicks = 0;
 			for (int i = 0; i < found.cells().size(); i++) {
 				BlockPos cell = found.cells().get(i);
@@ -413,7 +420,7 @@ public class RelicMapsGameTest {
 				helper.assertTrue(io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes.at(level, cell, found.face()) == runes.get(i),
 						"cell " + i + " never reached its rune");
 			}
-			System.out.println("[relic puzzle] " + name + " /" + size + ": " + clicks + " chisel clicks to solve " + runes);
+			System.out.println("[relic puzzle] " + name + " /" + size + ": " + given + " given, " + clicks + " chisel clicks to solve " + runes);
 		});
 		helper.succeedWhen(() -> {
 			var state = level.getBlockState(vault).getValue(net.minecraft.world.level.block.VaultBlock.STATE);
