@@ -149,12 +149,15 @@ public final class SitePlacer {
 		return site;
 	}
 
-	/** A kind rolled by weight first, then the list's other kinds. */
+	/** Every kind, each next one rolled by weight from those left. */
 	private static List<Site.Kind> order(WeightedList<Site.Kind> kinds, RandomSource random) {
-		Site.Kind first = kinds.getRandomOrThrow(random);
-		List<Site.Kind> order = new ArrayList<>(kinds.unwrap().stream().map(Weighted::value).distinct().toList());
-		order.remove(first);
-		order.addFirst(first);
+		List<Weighted<Site.Kind>> left = new ArrayList<>(kinds.unwrap());
+		List<Site.Kind> order = new ArrayList<>();
+		while (!left.isEmpty()) {
+			Site.Kind next = WeightedList.of(left).getRandomOrThrow(random);
+			left.removeIf(w -> w.value() == next);
+			order.add(next);
+		}
 		return order;
 	}
 

@@ -34,7 +34,7 @@ A **site** is one puzzle placed by worldgen. It is recorded on its chunk (a save
 
 ### Where sites go
 
-Two worldgen features, in every Overworld biome: `surface_site` (step `top_layer_modification`, after trees and snow) and `cave_site` (`underground_decoration`). Each chunk rolls its chance, then rolls a kind by weight, tries a few random columns for it and falls back to the other kinds, so a chunk that rolled a site nearly always gets one. Columns stay far enough inside the chunk that the whole site stays in it (an X's arms, a ring's radius).
+Two worldgen features, in every Overworld biome: `surface_site` (step `top_layer_modification`, after trees and snow) and `cave_site` (`underground_decoration`). Each chunk rolls its chance, then rolls a kind by weight, tries a few random columns for it and falls back to the other kinds, each fallback rolled by weight from those left, so a chunk that rolled a site nearly always gets one. Columns stay far enough inside the chunk that the whole site stays in it (an X's arms, a ring's radius).
 
 - **Hilltop:** the eight points 5 blocks out (no leaves) are all no higher, and the lowest is at least 2 below.
 - **Ledge:** a neighbouring column drops at least 3. In caves: three blocks of air straight down beside the floor.
@@ -59,7 +59,7 @@ Every number lives in `WanderingsTuning`. Each chunk tries for a surface site 1 
 How often a chunk tries for a site, next to vanilla structures and rare features (1 in N chunks).
 Spacing: the typical distance between neighbours on a square grid, sqrt(N) chunks. A structure's row is its
 most generous case, one attempt per region before biome checks; a site try can also fail to find a spot.
-Ours: 12 columns per kind before falling back to the next kind.
+Ours: 12 columns per kind before falling back to another kind, rolled by weight.
 
 | What | 1 in N chunks | Spacing (blocks) | Times as rare as a surface site |
 |---|---|---|---|
@@ -79,7 +79,7 @@ Ours: 12 columns per kind before falling back to the next kind.
 
 
 How each layer's chance is shared: the kind a chunk rolls first, by weight. A kind that finds no spot (a ring
-outside its biomes, stones on broken ground) falls back to the others in turn, so lone blocks end up more common.
+outside its biomes, stones on broken ground) falls back to another kind rolled by weight from those left, so the mix stays near the weights.
 
 | Kind | Surface weight | Surface: 1 in N chunks | Cave weight | Cave: 1 in N chunks |
 |---|---|---|---|---|
@@ -153,6 +153,6 @@ Core (`BubbasWanderingsCoreGameTest`, bodies in `SitesGameTest`): each kind pays
 
 ## Open
 
-- Fallbacks skew the mix: in the `sitesnatural` survey (seed 20261207, 1089 chunks around spawn) 56 sites came up, about 1 in 19 chunks against the 1 in 12.5 planned, and lone blocks were 21 of the 41 surface sites; flat-ground kinds and biome-bound rings often find no spot. If play shows too few new kinds, raise their weights or their column tries.
+- Real-world mix: in the `sitesnatural` survey (seed 20261207, 1089 chunks around spawn) 56 sites came up, about 1 in 19 chunks against the 1 in 12.5 planned (oceans and broken ground refuse most kinds). Surface: trilithon 10, lone block 9, standing stones 7, campfire 4, flower ring 4, twin boulders 4, dig 2, mushroom ring 1. Caves: lone block 9, dig 4, mushroom ring 2, campfire 0. Trilithons fit almost anywhere flat, so they beat their weight; if play shows too few of a kind, raise its weight or column tries.
 - Density is a starting guess. Play will tell whether 1 in 25 chunks each, above and below, feels right.
 - Mod icon: none yet (it must be made by a person, B14).
