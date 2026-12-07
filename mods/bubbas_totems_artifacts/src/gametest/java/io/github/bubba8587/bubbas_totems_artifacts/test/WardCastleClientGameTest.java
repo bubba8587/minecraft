@@ -69,7 +69,10 @@ public class WardCastleClientGameTest implements FabricClientGameTest {
 				player.getAbilities().flying = true;
 				player.onUpdateAbilities();
 			});
-			context.runOnClient(mc -> mc.options.renderDistance().set(12));
+			context.runOnClient(mc -> {
+				mc.options.renderDistance().set(12);
+				mc.options.broadcastOptions();
+			});
 			server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
 			overhead(server, centre);
 			BlockPos statue = corners.getFirst().above(TOWER_HEIGHT);
