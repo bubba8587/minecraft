@@ -134,18 +134,35 @@ public final class WardFleeGoal extends Goal {
 		return placed && mob.level().noCollision(mob, mob.getBoundingBox().deflate(0.01));
 	}
 
-	/** A path that ends outside the ward, from a few vanilla positions toward the nearest side, or null. */
+	/**
+	 * A path that ends outside the ward, or null: straight out through each side, nearest first, then a few vanilla
+	 * positions toward the nearest side.
+	 */
 	private @Nullable Path wayOut() {
-		Vec3 exit = exitPoint(ward, mob.position());
+		Vec3 from = mob.position();
+		Vec3[] sides = { WardShape.AXES[0], WardShape.AXES[1], WardShape.AXES[2], WardShape.AXES[3] };
+		java.util.Arrays.sort(sides, java.util.Comparator.comparingDouble(side -> ward.depth(from, side)));
+		for (Vec3 side : sides) {
+			Vec3 exit = from.add(side.scale(ward.depth(from, side) + 3.0));
+			Path out = mob.getNavigation().createPath(exit.x, exit.y, exit.z, 1);
+			if (endsOutside(out)) {
+				return out;
+			}
+		}
+		Vec3 exit = exitPoint(ward, from);
 		for (int i = 0; i < WardingTuning.FLEE_TRIES; i++) {
 			Vec3 pos = DefaultRandomPos.getPosTowards(mob, 16, 7, exit, Math.PI / 2);
 			Path out = pos == null ? null : mob.getNavigation().createPath(pos.x, pos.y, pos.z, 0);
-			Node end = out == null ? null : out.getEndNode();
-			if (end != null && !ward.contains(end.x + 0.5, end.y + 0.5, end.z + 0.5)) {
+			if (endsOutside(out)) {
 				return out;
 			}
 		}
 		return null;
+	}
+
+	private boolean endsOutside(@Nullable Path path) {
+		Node end = path == null ? null : path.getEndNode();
+		return end != null && !ward.contains(end.x + 0.5, end.y + 0.5, end.z + 0.5);
 	}
 
 	/** The farthest from the scarer of a few vanilla flee positions, or null if none gets farther away. */
