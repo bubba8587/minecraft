@@ -14,7 +14,7 @@ A high-level read of all eight mods as one set (B22 oneModSet): the threads that
 
 ## Gaps worth plucking
 
-**A. The runes don't say anything yet.** The 26 runes are the Standard Galactic letters a-z (`chisel.md`). Rune codes on relic panels and Wanderings patterns could spell short real words (a vault's name, "open", "deep"), so a player who learns the alphabet can read the world, and a relic map's code becomes a word to carve. Crypts, Fabricators and vault walls could carry a few carved words as lore. Pluck: make relic panel codes words from a small list; keep puzzles solvable without knowing the alphabet. *(Design: owner's call.)*
+**A. The runes don't say anything yet.** The 26 runes are the Standard Galactic letters a-z (`specs/totems-artifacts/chisel.md`). Rune codes on relic panels and Wanderings patterns could spell short real words (a vault's name, "open", "deep"), so a player who learns the alphabet can read the world, and a relic map's code becomes a word to carve. Crypts, Fabricators and vault walls could carry a few carved words as lore. Pluck: make relic panel codes words from a small list; keep puzzles solvable without knowing the alphabet. *(Design: owner's call.)*
 
 **B. Wanderite flows one way.** It is earned only from puzzle sites and spent only at the visitors' trade tier. Discovery items elsewhere still cost emeralds (cartographer maps to camps, graveyards, Fabricators, relic shreds). Pluck: let Wanderite buy the set's own discovery items (a relic shred, a camp or crypt map at the Explorer), so puzzles feed the exploration loop instead of a side shop. *(Design.)*
 
