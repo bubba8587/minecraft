@@ -22,8 +22,8 @@ The **Chisel** carves a rune onto any face of a full block (not slabs, stairs, f
 - Use the chisel on a block face to carve a rune there.
 - Use it again on the same face to change it to the next rune. There are 26, and one more click after the last clears the face.
 - Sneak while using it to go back one rune instead.
-- To carve one rune straight away, sneak and use the chisel while looking at the sky (or anywhere that isn't a block). A small screen shows all 26 runes: pick one, and each click on a face carves that rune, while clicking a face that already has it clears it. Pick **Cycle** to go back to stepping through the runes.
-- The chisel's tooltip shows which rune it carves.
+- To carve one rune straight away, sneak and use the chisel while looking at the sky (or anywhere that isn't a block). A small screen shows all 26 runes: pick one, and each click on a face carves that rune, while clicking a face that already has it clears it. Pick **None** and each click clears the rune from a face, whatever it was. Pick **Cycle** to go back to stepping through the runes.
+- The chisel's tooltip shows which rune it carves, or that it clears.
 - Every face of a block has its own rune.
 - Breaking or replacing the block removes its runes.
 - The chisel can't carve where the player can't build, such as in adventure mode or near the world spawn on a server.

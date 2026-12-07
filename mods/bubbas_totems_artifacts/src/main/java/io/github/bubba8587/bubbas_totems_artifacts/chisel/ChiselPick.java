@@ -14,8 +14,12 @@ import net.minecraft.world.item.ItemStack;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
-/** The rune picker's choice: client to server, the rune a held Chisel carves (or -1: cycle) (specs/totems-artifacts/chisel.md). */
+/** The rune picker's choice: client to server, the rune a held Chisel carves, None (clears) or Cycle (specs/totems-artifacts/chisel.md). */
 public final class ChiselPick {
+	/** No pick: each use carves the next rune. Never stored: the component is absent. */
+	public static final int CYCLE = -2;
+	/** None: each use clears the face's rune. */
+	public static final int NONE = Runes.BLANK;
 	private ChiselPick() {
 	}
 
@@ -29,22 +33,22 @@ public final class ChiselPick {
 		});
 	}
 
-	/** Sets the rune a Chisel carves; -1 (or anything out of range) sets it back to cycling. */
+	/** Sets the rune a Chisel carves, or {@link #NONE}; {@link #CYCLE} (or anything out of range) sets it back to cycling. */
 	public static void choose(ItemStack stack, int rune) {
-		if (rune >= 0 && rune < ChiselTuning.RUNES) {
+		if (rune >= NONE && rune < ChiselTuning.RUNES) {
 			stack.set(ModComponents.CHISEL_RUNE, rune);
 		} else {
 			stack.remove(ModComponents.CHISEL_RUNE);
 		}
 	}
 
-	/** The rune a Chisel carves, or -1 when it cycles. */
+	/** The rune a Chisel carves, {@link #NONE}, or {@link #CYCLE}. */
 	public static int chosen(ItemStack stack) {
 		Integer rune = stack.get(ModComponents.CHISEL_RUNE);
-		return rune != null && rune >= 0 && rune < ChiselTuning.RUNES ? rune : -1;
+		return rune != null && rune >= NONE && rune < ChiselTuning.RUNES ? rune : CYCLE;
 	}
 
-	/** Client to server: the hand holding the Chisel and the rune picked (-1: cycle). */
+	/** Client to server: the hand holding the Chisel and the rune picked ({@link #NONE}, {@link #CYCLE}). */
 	public record Payload(InteractionHand hand, int rune) implements CustomPacketPayload {
 		public static final Type<Payload> TYPE = new Type<>(BubbasTotemsArtifacts.id("chisel_pick"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Payload> CODEC = StreamCodec.composite(

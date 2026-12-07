@@ -12,10 +12,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * The Chisel: each use on a full block's face carves the next rune there (sneaking, the one before; past the last, blank), or the
- * rune picked for it (again, blank). Sneak-use in the air picks one.
- */
+/** The Chisel: each use on a full block's face carves the next rune, the picked one, or with None clears it; sneak-use in the air picks. */
 public class ChiselItem extends Item {
 	public ChiselItem(Properties properties) {
 		super(properties);
@@ -57,8 +54,11 @@ public class ChiselItem extends Item {
 	public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display,
 			java.util.function.Consumer<net.minecraft.network.chat.Component> builder, net.minecraft.world.item.TooltipFlag flag) {
 		int rune = ChiselPick.chosen(stack);
-		if (rune < 0) {
+		if (rune == ChiselPick.CYCLE) {
 			builder.accept(net.minecraft.network.chat.Component.translatable("item.bubbas_totems_artifacts.chisel.cycles")
+					.withStyle(net.minecraft.ChatFormatting.GRAY));
+		} else if (rune == ChiselPick.NONE) {
+			builder.accept(net.minecraft.network.chat.Component.translatable("item.bubbas_totems_artifacts.chisel.clears")
 					.withStyle(net.minecraft.ChatFormatting.GRAY));
 		} else {
 			builder.accept(net.minecraft.network.chat.Component.translatable("item.bubbas_totems_artifacts.chisel.carves",

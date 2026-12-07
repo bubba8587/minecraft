@@ -469,7 +469,7 @@ public class SitesGameTest {
 		helper.succeed();
 	}
 
-	/** A rune pattern (with Totems & Artifacts): wrong runes carved with the Chisel pay nothing, the right one pays once, the runes glow, then vanish. */
+	/** A rune pattern (with Totems & Artifacts): wrong runes carved with the Chisel pay nothing, nor does clearing with None; the right one pays once, the runes glow, then vanish. */
 	public void runePatternPaysOnce(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		caveRoom(helper);
@@ -496,6 +496,13 @@ public class SitesGameTest {
 			chisel.useOn(click);
 			check(helper, 0, "carving rune " + i + " where the pattern wants " + want);
 		}
+		// The Chisel set to None clears the blank cell again: a blank face matches nothing, twice over.
+		io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselPick.choose(chisel, io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselPick.NONE);
+		chisel.useOn(click);
+		chisel.useOn(click);
+		helper.assertTrue(runes.at(level, site.pos(), face) < 0, "None cleared the blank cell");
+		check(helper, 0, "clearing the blank cell with None");
+		io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselPick.choose(chisel, want);
 		chisel.useOn(click);
 		helper.assertTrue(runes.at(level, site.pos(), face) == want, "the Chisel carved the wanted rune");
 		check(helper, 1, "carving the right rune");
