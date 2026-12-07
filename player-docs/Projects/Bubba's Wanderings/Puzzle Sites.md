@@ -66,14 +66,14 @@ A **puzzle site** is a small group of natural blocks, a few blocks across, that 
 | Flower pot bench | 300 | 277 |
 | Complete the pattern (surface / cave) | 300 / 167 | 277 / 207 |
 | Rune pattern (cave) | 250 | 253 |
-| Wishing well (try; built in about 2 of 5) | 144 | 192 |
-| Flagpole (try; summits only, about 1 in 20 built) | 64 | 128 |
-| Look-through (try; clear sightlines only, about 1 in 10 built) | 100 | 160 |
+| Wishing well (try; built in about half) | 81 | 144 |
+| Flagpole (try; summits only, about 1 in 25 built) | 16 | 64 |
+| Look-through (try; clear sightlines only, about 1 in 10 built) | 25 | 80 |
 | Amethyst geode (vanilla) | 24 | 78 |
 | Desert well (vanilla) | 1,000 | 506 |
 | Village (vanilla, at most) | 1,156 | 544 |
 
-- Wishing wells, flagpoles and look-throughs are small structures with their own chances, on top of the surface sites. In a sample world they came out about 1 in 370, 1 in 1,250 and 1 in 950 chunks: close to vanilla's desert well, and gathered where their ground is (wells on lowland plains and forests, flagpoles on hill and mountain tops, look-throughs on open land and coasts).
+- Wishing wells, flagpoles and look-throughs are small structures with their own chances, on top of the surface sites. In a sample world they came out about 1 in 170, 1 in 440 and 1 in 240 chunks, about as common as one kind of small site (vanilla's desert well is 1 in 1,000), and gathered where their ground is (wells on lowland plains and forests, flagpoles on hill and mountain tops, look-throughs on open land and coasts).
 - A kind that finds no spot gives its chance to the others, so kinds that fit almost anywhere flat (trilithons, lone blocks) turn up more often than their row, and kinds tied to biomes or caves less.
 
 ## Solving

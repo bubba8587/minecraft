@@ -8,6 +8,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
@@ -31,6 +32,7 @@ public final class ModStructures {
 	/** The structures, by key. */
 	public static final ResourceKey<Structure> WISHING_WELL_KEY = ResourceKey.create(Registries.STRUCTURE, BubbasWanderings.id("wishing_well"));
 	public static final ResourceKey<Structure> FLAGPOLE_KEY = ResourceKey.create(Registries.STRUCTURE, BubbasWanderings.id("flagpole"));
+	public static final ResourceKey<StructureSet> FLAGPOLES_SET = ResourceKey.create(Registries.STRUCTURE_SET, BubbasWanderings.id("flagpoles"));
 	public static final ResourceKey<Structure> LOOK_THROUGH_KEY = ResourceKey.create(Registries.STRUCTURE, BubbasWanderings.id("look_through"));
 	/** Biomes a look-through's arch, pumpkin and sightline may cross: open land, shores and water, no forests. */
 	public static final TagKey<Biome> LOOK_THROUGH_BIOMES = TagKey.create(Registries.BIOME, BubbasWanderings.id("has_look_through"));
