@@ -36,18 +36,8 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
       - name: Resolve Gradle plugins (retried)
         run: bash tools/ci-gradle-resolve.sh
-      - name: 16x/32x texture pairs (B16)
-        run: python3 tools/texcheck.py
-      - name: No new hand-rolled vanilla systems or stuck-able minds (specs/mob-behavior.md)
-        run: python3 tools/vanilla-lint.py --check
-      - name: Every recipe-book recipe has its unlock advancement (specs/build.md)
-        run: python3 tools/recipe-unlocks.py --check
-      - name: Advancements are generated
-        run: python3 tools/advancements.py --check
-      - name: Infused Gems balance model matches committed data (specs/effect-gems/README.md)
-        run: python3 tools/gem-balance.py --check
-      - name: Docs links, anchors, the docs index and comments are labels (docs/README.md)
-        run: python3 tools/docs-check.py
+      - name: Quick checks (textures, vanilla-lint, recipe unlocks, advancements, gem balance, docs)
+        run: bash tools/ci-checks.sh
       - run: ./gradlew build $MILESTONE --stacktrace
       - name: Cross-mod integration game tests (milestone)
         if: env.MILESTONE != ''
