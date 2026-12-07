@@ -82,7 +82,7 @@ From `advancements.json` (`tools/advancements.py`), in the vanilla Adventure tab
 
 ## Numbers
 
-Every number lives in `WanderingsTuning` (the new kinds' shapes too: `LILY_*`, `STEPPING_*`, `BENCH_*`, `PATTERN_*`, `CAVE_ROOM_*`, `RUNE_*`; surface weights total 24, cave 20). Each chunk tries for a surface site 1 in 75 times and for a cave site 1 in 75 times: about one site every 140 blocks above ground and the same below. New kinds share those chances rather than adding to them: the kind weights below split each layer's 1 in 75. That is a little rarer than an upper fossil (1 in 64) and about 15 times as common as a village try.
+Every number lives in `WanderingsTuning` (the new kinds' shapes too: `LILY_*`, `STEPPING_*`, `BENCH_*`, `PATTERN_*`, `CAVE_ROOM_*`, `RUNE_*`; surface weights total 24, cave 20). Each chunk tries for a surface site 1 in 150 times and for a cave site 1 in 150 times: about one site every 200 blocks above ground and the same below. New kinds share those chances rather than adding to them: the kind weights below split each layer's 1 in 150. That is about twice as rare as an upper fossil (1 in 64) and about 8 times as common as a village try.
 
 <!-- report:bubbas_wanderings-density -->
 How often a chunk tries for a site, next to vanilla structures and rare features (1 in N chunks).
@@ -92,19 +92,19 @@ Ours: 12 columns per kind before falling back to another kind, rolled by weight.
 
 | What | 1 in N chunks | Spacing (blocks) | Times as rare as a surface site |
 |---|---|---|---|
-| Surface site (ours) | 75 | 139 | x1.0 |
-| Cave site (ours) | 75 | 139 | x1.0 |
-| Any site (ours) | 38 | 98 | x0.5 |
-| Villages (attempt, spacing 34) | 1156 | 544 | x15.4 |
-| Pillager outposts (attempt, spacing 32) | 1024 | 512 | x13.7 |
-| Ruined portals (attempt, spacing 40) | 1600 | 640 | x21.3 |
-| Shipwrecks (attempt, spacing 24) | 576 | 384 | x7.7 |
-| Trail ruins (attempt, spacing 34) | 1156 | 544 | x15.4 |
-| Trial chambers (attempt, spacing 34) | 1156 | 544 | x15.4 |
-| Ancient cities (attempt, spacing 24) | 576 | 384 | x7.7 |
-| Amethyst geode (rarity filter) | 24 | 78 | x0.3 |
-| Fossil upper (rarity filter) | 64 | 128 | x0.9 |
-| Desert well (rarity filter) | 1000 | 506 | x13.3 |
+| Surface site (ours) | 150 | 196 | x1.0 |
+| Cave site (ours) | 150 | 196 | x1.0 |
+| Any site (ours) | 75 | 139 | x0.5 |
+| Villages (attempt, spacing 34) | 1156 | 544 | x7.7 |
+| Pillager outposts (attempt, spacing 32) | 1024 | 512 | x6.8 |
+| Ruined portals (attempt, spacing 40) | 1600 | 640 | x10.7 |
+| Shipwrecks (attempt, spacing 24) | 576 | 384 | x3.8 |
+| Trail ruins (attempt, spacing 34) | 1156 | 544 | x7.7 |
+| Trial chambers (attempt, spacing 34) | 1156 | 544 | x7.7 |
+| Ancient cities (attempt, spacing 24) | 576 | 384 | x3.8 |
+| Amethyst geode (rarity filter) | 24 | 78 | x0.2 |
+| Fossil upper (rarity filter) | 64 | 128 | x0.4 |
+| Desert well (rarity filter) | 1000 | 506 | x6.7 |
 
 
 How each layer's chance is shared: the kind a chunk rolls first, by weight. A kind that finds no spot (a ring
@@ -112,33 +112,33 @@ outside its biomes, stones on broken ground) falls back to another kind rolled b
 
 | Kind | Surface weight | Surface: 1 in N chunks | Cave weight | Cave: 1 in N chunks |
 |---|---|---|---|---|
-| Lone block | 3 | 600 | 4 | 375 |
-| Dig pattern | 2 | 900 | 4 | 375 |
-| Cold campfire | 2 | 900 | 2 | 750 |
-| Mushroom ring | 2 | 900 | 3 | 500 |
-| Flower ring | 2 | 900 | 0 | - |
-| Standing stones | 2 | 900 | 0 | - |
-| Trilithon | 1 | 1800 | 0 | - |
-| Twin boulders | 2 | 900 | 0 | - |
-| Lily pad dive | 2 | 900 | 0 | - |
-| Stepping stones | 2 | 900 | 2 | 750 |
-| Flower pots on a bench | 2 | 900 | 0 | - |
-| Complete the pattern | 2 | 900 | 3 | 500 |
-| Rune pattern | 0 | - | 2 | 750 |
+| Lone block | 3 | 1200 | 4 | 750 |
+| Dig pattern | 2 | 1800 | 4 | 750 |
+| Cold campfire | 2 | 1800 | 2 | 1500 |
+| Mushroom ring | 2 | 1800 | 3 | 1000 |
+| Flower ring | 2 | 1800 | 0 | - |
+| Standing stones | 2 | 1800 | 0 | - |
+| Trilithon | 1 | 3600 | 0 | - |
+| Twin boulders | 2 | 1800 | 0 | - |
+| Lily pad dive | 2 | 1800 | 0 | - |
+| Stepping stones | 2 | 1800 | 2 | 1500 |
+| Flower pots on a bench | 2 | 1800 | 0 | - |
+| Complete the pattern | 2 | 1800 | 3 | 1000 |
+| Rune pattern | 0 | - | 2 | 1500 |
 <!-- /report:bubbas_wanderings-density -->
 
 Structures (`python3 tools/report.py bubbas_wanderings structures`; spacing lives in each `structure_set` JSON, read by the report): one try per region, before each kind's ground rules.
 
 | What | 1 in N chunks | Spacing (blocks) | x a surface site |
 |---|---|---|---|
-| Wishing wells (spacing 9, separation 3) | 81 | 144 | x1.1 |
-| Flagpoles (spacing 7, separation 2) | 49 | 112 | x0.7 |
-| Look-throughs (spacing 11, separation 4, villages excluded 8 chunks) | 121 | 176 | x1.6 |
-| Surface site (ours) | 75 | 139 | x1.0 |
-| Vanilla villages (spacing 34) | 1156 | 544 | x15 |
-| Vanilla desert well (deserts only) | 1000 | 506 | x13 |
+| Wishing wells (spacing 24, separation 8) | 576 | 384 | x3.8 |
+| Flagpoles (spacing 7, separation 2) | 49 | 112 | x0.3 |
+| Look-throughs (spacing 10, separation 4, villages excluded 8 chunks) | 100 | 160 | x0.7 |
+| Surface site (ours) | 150 | 196 | x1.0 |
+| Vanilla villages (spacing 34) | 1156 | 544 | x7.7 |
+| Vanilla desert well (deserts only) | 1000 | 506 | x6.7 |
 
-Realized in the `structuresnatural` survey (seed 20261207, ±96 chunks, real biomes; it also prints each kind's success and density per biome): wishing wells 221 of 441 tries (50%, 1 in 162 chunks of land and sea; 1 in 81 to 130 in plains, meadows, forests and savannas), flagpoles 32 of 729 (4%, 1 in 1116), look-throughs 22 of 289 (8%, 1 in 1590; dry-land pumpkins only). Spacing is set by where a kind is densest, not by its world average: where the ground suits them most tries build (look-throughs 40 to 63% in plains), so a tight spacing packs open flat land. They gather where their ground is: wells on lowland plains and forests, flagpoles in hills and mountains, look-throughs on open land and coasts. A flagpole claims a summit only inside its own placement cell (`FlagpoleStructure.sameCell`, reading the set's spacing), so two tries never pole one peak. Ground height over those 37,249 chunks: 10% at y 62, median 67, 90% at 106, 99% at 128, max 185 (sea level 63); 12.4% of chunks reach y 100, so `FLAGPOLE_MIN_Y` puts flagpoles in the top eighth of the land.
+Last realized survey, before the 1-in-1,200 targets (seed 20261207, ±96 chunks, real biomes; it also prints each kind's success and density per biome): wishing wells 221 of 441 tries (50%, 1 in 162 chunks of land and sea; 1 in 81 to 130 in plains, meadows, forests and savannas), flagpoles 32 of 729 (4%, 1 in 1116), look-throughs 22 of 289 (8%, 1 in 1590; dry-land pumpkins only). Spacing is set by where a kind is densest, not by its world average: where the ground suits them most tries build (look-throughs 40 to 63% in plains), so a tight spacing packs open flat land. They gather where their ground is: wells on lowland plains and forests, flagpoles in hills and mountains, look-throughs on open land and coasts. A flagpole claims a summit only inside its own placement cell (`FlagpoleStructure.sameCell`, reading the set's spacing), so two tries never pole one peak. Ground height over those 37,249 chunks: 10% at y 62, median 67, 90% at 106, 99% at 128, max 185 (sea level 63); 12.4% of chunks reach y 100, so `FLAGPOLE_MIN_Y` puts flagpoles in the top eighth of the land.
 
 ## Compatibility
 
@@ -274,5 +274,5 @@ Trades and Visitors:
 ## Open
 
 - Real-world mix: in the `sitesnatural` survey (seed 20261207, 1089 chunks around spawn, surface + cave) 64 sites came up, about 1 in 17 chunks against the 1 in 12.5 planned (oceans and broken ground refuse many kinds). Lone block 11+8, dig 1+2, campfire 1+2, mushroom ring 3+2, flower ring 3+0, standing stones 8+0, trilithon 3+0, twin boulders 5+0, lily dive 2+0, stepping stones 1+0, flower pots 1+0, pattern 5+2, rune pattern 0+4. Water kinds are rare because few chunks hold the right water; if play shows too few of a kind, raise its weight or column tries.
-- Density: 1 in 75 chunks each, above and below (about one every 140 blocks); the three structures come on top.
+- Density (owner, 2026-12-07): small sites 1 in 150 chunks each layer; wishing wells, flagpoles and look-throughs each about 1 in 1,200 chunks realized (spacing set from measured success rates: wells 50% of tries, flagpoles 4%, look-throughs 8%; re-survey with `structuresnatural`).
 - Mod icon: none yet (it must be made by a person, B14).

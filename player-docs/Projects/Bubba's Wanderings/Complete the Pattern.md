@@ -10,7 +10,7 @@
 > | **Built from** | One ground block, in a diamond or a plus |
 > | **Solved by** | Putting the shape's block in its gap |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 900 chunks above ground, 1 in 500 in caves |
+> | **Rarity** | 1 in 1800 chunks above ground, 1 in 1000 in caves |
 
 A **complete the pattern** site is a small diamond or plus of one ground block set into the ground, with one spot missing.
 
