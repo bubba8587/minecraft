@@ -120,9 +120,8 @@ public final class WanderingsTuning {
 	/** Flower pots on a bench: chance the odd pot is empty rather than holding a different plant. */
 	public static final float BENCH_EMPTY_CHANCE = 0.5F;
 
-	/** Complete the pattern: the pattern's size (4 = 4 by 4), and the chance its odd cell is a hole rather than the wrong block. */
-	public static final int PATTERN_SIZE = 4;
-	public static final float PATTERN_HOLE_CHANCE = 0.5F;
+	/** Complete the pattern: the square the shape is laid in (5 = 5 by 5: a diamond of 8, or a plus of 9). */
+	public static final int PATTERN_SIZE = 5;
 
 	/** Cold campfires in caves: a room this many blocks across each way from the fire at its floor, and this tall over it. */
 	public static final int CAVE_ROOM_REACH = 4;

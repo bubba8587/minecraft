@@ -7,29 +7,29 @@
 > |---|---|
 > | **Type** | [[Puzzle Sites|Puzzle site]] |
 > | **Generates** | Above ground and in caves, on flat ground |
-> | **Built from** | Two natural blocks in a 4 by 4 |
-> | **Solved by** | Putting the right block in the odd cell |
+> | **Built from** | One ground block, in a diamond or a plus |
+> | **Solved by** | Putting the shape's block in its gap |
 > | **Pays** | 1 [[Wanderite]], once |
 > | **Rarity** | 1 in 300 chunks above ground, 1 in 167 in caves |
 
-A **complete the pattern** site is a 4 by 4 checker or stripes of two blocks set into the ground, with one cell wrong.
+A **complete the pattern** site is a small diamond or plus of one ground block set into the ground, with one spot missing.
 
 ## Generation
 
-- A checker or stripes of two blocks, level with the ground around it.
-- One cell is wrong: a hole (half the time) or the other block.
+- A diamond of 8 cells or a plus of 9, 5 blocks across, level with the ground around it.
+- One cell of the shape is plain ground.
 
-| Ground | Block pairs |
+| Ground | Shape's block |
 |---|---|
-| Grass or dirt | Coarse dirt and gravel; packed mud and gravel; coarse dirt and sand |
-| Sand | Gravel and coarse dirt; red sand and gravel |
-| Cave floor | Granite and calcite; tuff and calcite; granite and tuff |
+| Grass or dirt | Coarse dirt, podzol, packed mud or gravel |
+| Sand | Gravel or coarse dirt |
+| Cave floor | Gravel, coarse dirt or packed mud |
 
 - Rarity, next to vanilla: see [[Puzzle Sites#Rarity]].
 
 ## Solving
 
-- Put the block the pattern needs in the odd cell.
+- Put the shape's block in its gap.
 - The Wanderite pops out on top of it.
 - A wrong block can be dug out again.
 

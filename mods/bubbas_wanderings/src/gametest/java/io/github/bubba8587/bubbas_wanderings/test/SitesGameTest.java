@@ -379,22 +379,21 @@ public class SitesGameTest {
 		helper.succeed();
 	}
 
-	/** Complete the pattern: the other block in the hole pays nothing; the right one pays once; again pays nothing. */
+	/** Complete the pattern: another block in the gap pays nothing; the shape's block pays once; again pays nothing. */
 	public void patternPaysOnce(GameTestHelper helper) {
 		BlockPos cell = MID.below();
-		helper.setBlock(cell.west(2), Blocks.GRANITE);
-		helper.setBlock(cell.west(), Blocks.DIORITE);
-		helper.setBlock(cell.east(), Blocks.DIORITE);
-		helper.setBlock(cell, Blocks.AIR);
+		helper.setBlock(cell.west(2), Blocks.COARSE_DIRT);
+		helper.setBlock(cell.east(2), Blocks.COARSE_DIRT);
+		helper.setBlock(cell, Blocks.GRASS_BLOCK);
 		addSite(helper, Site.Kind.PATTERN, cell, cell.west(2));
-		helper.setBlock(cell, Blocks.DIORITE);
-		check(helper, 0, "diorite where the checker wants granite");
+		helper.setBlock(cell, Blocks.GRAVEL);
+		check(helper, 0, "gravel where the dots want coarse dirt");
 		helper.destroyBlock(cell);
-		helper.setBlock(cell, Blocks.GRANITE);
-		check(helper, 1, "granite in the cell");
+		helper.setBlock(cell, Blocks.COARSE_DIRT);
+		check(helper, 1, "coarse dirt in the gap");
 		helper.destroyBlock(cell);
-		helper.setBlock(cell, Blocks.GRANITE);
-		check(helper, 1, "granite again");
+		helper.setBlock(cell, Blocks.COARSE_DIRT);
+		check(helper, 1, "coarse dirt again");
 		helper.succeed();
 	}
 

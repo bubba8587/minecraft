@@ -611,13 +611,6 @@ public final class SitePlacer {
 	public static final List<Block> POTTED_PLANTS = List.of(Blocks.POTTED_POPPY, Blocks.POTTED_DANDELION, Blocks.POTTED_AZURE_BLUET, Blocks.POTTED_OXEYE_DAISY,
 			Blocks.POTTED_CORNFLOWER, Blocks.POTTED_RED_TULIP, Blocks.POTTED_ALLIUM, Blocks.POTTED_RED_MUSHROOM, Blocks.POTTED_BROWN_MUSHROOM,
 			Blocks.POTTED_OAK_SAPLING, Blocks.POTTED_SPRUCE_SAPLING, Blocks.POTTED_BIRCH_SAPLING);
-	/** Complete the pattern: pairs of natural blocks on grass or dirt, on sand, and on a cave floor. */
-	public static final List<List<Block>> SOIL_PATTERN_PAIRS = List.of(List.of(Blocks.COARSE_DIRT, Blocks.GRAVEL), List.of(Blocks.PACKED_MUD, Blocks.GRAVEL),
-			List.of(Blocks.COARSE_DIRT, Blocks.SAND));
-	public static final List<List<Block>> SAND_PATTERN_PAIRS = List.of(List.of(Blocks.GRAVEL, Blocks.COARSE_DIRT), List.of(Blocks.RED_SAND, Blocks.GRAVEL));
-	public static final List<List<Block>> CAVE_PATTERN_PAIRS = List.of(List.of(Blocks.GRANITE, Blocks.CALCITE), List.of(Blocks.TUFF, Blocks.CALCITE),
-			List.of(Blocks.GRANITE, Blocks.TUFF));
-
 	/** A surface lone block that plainly doesn't belong: packed ice on warm sand, sandstone among trees or snow, mostly mossy cobblestone. */
 	private static Block surfaceLoneBlock(WorldGenLevel level, RandomSource random, BlockPos pos, boolean leaves) {
 		boolean cold = level.getBiome(pos).value().coldEnoughToSnow(pos, level.getSeaLevel());
@@ -892,7 +885,7 @@ public final class SitePlacer {
 			}
 			sand |= ground.is(BlockTags.SAND);
 		}
-		return pattern(level, random, cells, pick(sand ? SAND_PATTERN_PAIRS : SOIL_PATTERN_PAIRS, random), true);
+		return pattern(level, random, cells, pick(sand ? SAND_PATTERNS : DIRT_PATTERNS, random), true);
 	}
 
 	/** A pattern laid into a flat cave floor of stone or dirt. */
@@ -905,7 +898,7 @@ public final class SitePlacer {
 				return null;
 			}
 		}
-		return pattern(level, random, cells, pick(CAVE_PATTERN_PAIRS, random), false);
+		return pattern(level, random, cells, pick(CAVE_PATTERNS, random), false);
 	}
 
 	/** The pattern's cells, row by row: a square of the pattern's size round this block. */
@@ -920,25 +913,29 @@ public final class SitePlacer {
 		return cells;
 	}
 
-	/** Lays a checker or stripes of two blocks; one cell is a hole or the other block, and its ref is a cell holding what it should. */
-	private static Site pattern(WorldGenLevel level, RandomSource random, List<BlockPos> cells, List<Block> pair, boolean surface) {
+	/** Lays a sparse shape (a diamond or a plus) of one ground block into the ground, one of its cells left as plain ground; its ref is a laid cell. */
+	private static Site pattern(WorldGenLevel level, RandomSource random, List<BlockPos> cells, Block block, boolean surface) {
 		int n = WanderingsTuning.PATTERN_SIZE;
-		boolean checker = random.nextBoolean();
-		int odd = random.nextInt(cells.size());
-		int oi = odd % n;
-		int oj = odd / n;
-		int ref = checker ? oj * n + (oi < n / 2 ? oi + 2 : oi - 2) : oj * n + (oi < n - 1 ? oi + 1 : oi - 1);
-		boolean hole = random.nextFloat() < WanderingsTuning.PATTERN_HOLE_CHANCE;
+		boolean diamond = random.nextBoolean();
+		List<Integer> shape = new ArrayList<>();
 		for (int k = 0; k < cells.size(); k++) {
-			int i = k % n;
-			int j = k / n;
-			boolean first = checker ? (i + j) % 2 == 0 : j % 2 == 0;
-			BlockState block = pair.get(first == (k != odd) ? 0 : 1).defaultBlockState();
+			int di = k % n - n / 2;
+			int dj = k / n - n / 2;
+			if (diamond ? Math.abs(di) + Math.abs(dj) == n / 2 : di == 0 || dj == 0) {
+				shape.add(k);
+			}
+		}
+		int odd = shape.get(random.nextInt(shape.size()));
+		int ref = shape.get((shape.indexOf(odd) + 1) % shape.size());
+		for (int k : shape) {
+			if (k == odd) {
+				continue;
+			}
 			BlockPos cell = cells.get(k);
 			if (surface) {
 				clearPlant(level, cell.above());
 			}
-			level.setBlock(cell, k == odd && hole ? Blocks.AIR.defaultBlockState() : block, Block.UPDATE_CLIENTS);
+			level.setBlock(cell, block.defaultBlockState(), Block.UPDATE_CLIENTS);
 		}
 		return new Site(Site.Kind.PATTERN, cells.get(odd), cells.get(ref));
 	}

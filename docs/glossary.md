@@ -271,7 +271,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Lily pad dive**: a site of 12 lily pads round open water near a high bank; a player falling 3 or more blocks into the middle solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
 - **Stepping stones**: a site of stones every other block across still water with one sunk a block; putting the line's stone back in the gap solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
 - **Flower pots on a bench** (player pages: **flower pot bench**): a site of a stair-and-slab bench with 3 or 4 pots, all one plant but one; making every pot match solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
-- **Complete the pattern**: a site of a 4 by 4 checker or stripes of two blocks with one cell wrong; putting the right block there solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Complete the pattern**: a site of a small diamond or plus of one ground block with one spot missing; putting that block there solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
 - **Rune pattern**: a cave site of repeating chisel runes on a stone wall with one blank face; carving the right rune solves it, then the runes glow and vanish. (`site/RuneLink`, `specs/wanderings/README.md`)
 - **Cave room**: a cave floor with open air 4 up and headroom 4 blocks round it, where cold campfires also generate. (`site/SitePlacer`, `specs/wanderings/README.md`)
 - **Solve tune**: the four rising note block chimes (last doubled by a bell) and sparkle burst every site plays when it pays. (`site/Sites`, `specs/wanderings/README.md`)
