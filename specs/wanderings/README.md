@@ -95,14 +95,12 @@ outside its biomes, stones on broken ground) falls back to another kind rolled b
 
 ## Wanderite trades
 
-Agreed in shape by the owner (not built yet): each trader offers one or two of its Wanderite trades per visit, a few uses each, on top of its normal emerald trades. The goods are things that are rare or impossible to get any other way, and nice rather than powerful: music discs suit it best. Nothing that's already common in chests (diamond horse armor is out). No finished Relic Maps. Wanderings adds the trades; the Explorer, Apothecary and Drover only exist with Reworked Mobs installed. One Wanderite is roughly 5 to 10 minutes of exploring on foot (a guess, judged in play).
+Agreed in shape by the owner (not built yet): each trader offers one or two of its Wanderite trades per visit, a few uses each, on top of its normal emerald trades. The goods are things that are rare or impossible to get any other way, and nice rather than powerful: music discs suit it best. Nothing that's already common in chests (diamond horse armor, Heart of the Sea and pottery sherds are out). No finished Relic Maps. Wanderings adds the trades; the Explorer, Apothecary and Drover only exist with Reworked Mobs installed. One Wanderite is roughly 5 to 10 minutes of exploring on foot (a guess, judged in play).
 
 | Trader | Sells for Wanderite | Price | Normal way to get it |
 |---|---|---|---|
 | Wandering Trader | A rare music disc: Pigstep, Otherside, Relic, 5, Precipice, Creator or Creator (Music Box) | 4 | Bastion chests, dungeons, trail ruin brushing, ancient city fragments, trial vaults |
-| Wandering Trader | Heart of the Sea | 4 | One per buried treasure chest |
 | Explorer | A rare armor trim template: Silence, Ward, Eye, Vex, Wild, Coast, Spire or Wayfinder | 4 (Silence 6) | Silence is about 1 in 80 ancient city chests |
-| Explorer | A pottery sherd | 1 | Brushing suspicious sand and gravel |
 | Apothecary | Potion of Luck | 2 | Cannot be brewed in survival |
 | Apothecary | Enchanted Golden Apple | 6 | Chests only; uncraftable |
 | Apothecary | An effect gem (Infused Gems installed) | 3 | Gem loot |
