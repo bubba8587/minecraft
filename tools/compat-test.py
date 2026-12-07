@@ -9,6 +9,7 @@ Examples:
     python3 tools/compat-test.py beacons beyond-basic-beacons
     python3 tools/compat-test.py gems easy-magic --milestone
     python3 tools/compat-test.py mobs sodium --client=sleepers
+    python3 tools/compat-test.py wanderings lithostitched@2.0.6 tectonic --client=structuresnatural   (pin a version: slug@version)
 
 Required Modrinth dependencies (other than Fabric API) are fetched automatically. Jars are cached under
 build/compat-mods/ (gitignored) so repeat runs don't re-download.
@@ -53,15 +54,19 @@ def api_get(path):
 		return json.loads(r.read())
 
 
-def fetch_mod(slug_or_id, visited):
+def fetch_mod(slug_or_id, visited, version_id=None):
 	if slug_or_id in visited or slug_or_id in SKIP_PROJECTS:
 		return []
 	visited.add(slug_or_id)
-	q = urllib.parse.urlencode({"loaders": '["fabric"]', "game_versions": f'["{MC_VERSION}"]'})
-	versions = api_get(f"/project/{urllib.parse.quote(slug_or_id)}/version?{q}")
-	if not versions:
-		raise RuntimeError(f"no {MC_VERSION} Fabric build on Modrinth for '{slug_or_id}'")
-	ver = versions[0]
+	if version_id:
+		# The exact build a dependent mod pins (a newer one can break it)
+		ver = api_get(f"/version/{urllib.parse.quote(version_id)}")
+	else:
+		q = urllib.parse.urlencode({"loaders": '["fabric"]', "game_versions": f'["{MC_VERSION}"]'})
+		versions = api_get(f"/project/{urllib.parse.quote(slug_or_id)}/version?{q}")
+		if not versions:
+			raise RuntimeError(f"no {MC_VERSION} Fabric build on Modrinth for '{slug_or_id}'")
+		ver = versions[0]
 	proj_id = ver.get("project_id")
 	if proj_id:
 		visited.add(proj_id)
@@ -80,7 +85,7 @@ def fetch_mod(slug_or_id, visited):
 		if dep.get("dependency_type") == "required" and dep.get("project_id"):
 			pid = dep["project_id"]
 			if pid not in visited and pid not in SKIP_PROJECTS:
-				jars.extend(fetch_mod(pid, visited))
+				jars.extend(fetch_mod(pid, visited, dep.get("version_id")))
 	return jars
 
 
@@ -105,8 +110,14 @@ def main():
 
 	visited = set()
 	jars = []
-	for slug in slugs:
-		jars.extend(fetch_mod(slug, visited))
+	# Pinned mods first (slug@version), so a dependency named here wins over its newest build
+	for slug in sorted(slugs, key=lambda x: "@" not in x):
+		name, _, number = slug.partition("@")
+		if number:
+			ver = api_get(f"/project/{urllib.parse.quote(name)}/version/{urllib.parse.quote(number + '-fabric-' + MC_VERSION)}")
+			jars.extend(fetch_mod(name, visited, ver["id"]))
+		else:
+			jars.extend(fetch_mod(slug, visited))
 
 	env = dict(os.environ)
 	if os.path.isdir("/opt/jdk25") and not java25(env.get("JAVA_HOME")):
