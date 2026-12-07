@@ -30,7 +30,7 @@ import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
 
 /** A large circular 7x7 stone ring (grounded or floating) for glide-through arches and aerial ring courses. */
 public class GlideRingPiece extends StructurePiece {
-	/** A diagonal ring's outer radius in its plane. */
+	/** A diagonal or flat ring's outer radius in its plane. */
 	private static final double DIAGONAL_OUTER = 3.75;
 	private static final List<List<Block>> FULL = List.of(
 			List.of(Blocks.STONE, Blocks.STONE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE, Blocks.ANDESITE),
@@ -47,7 +47,7 @@ public class GlideRingPiece extends StructurePiece {
 
 	private final BlockPos center;
 	private final BlockPos courseStart;
-	/** The direction flown through it: an octant, 0 south, clockwise (GlideCourse.dir). */
+	/** The direction flown through it: an octant, 0 south, clockwise, or GlideCourse.VERTICAL (GlideCourse.dir). */
 	private final int octant;
 	private final int style;
 	private final boolean floating;
@@ -101,6 +101,11 @@ public class GlideRingPiece extends StructurePiece {
 	public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox chunkBB,
 			ChunkPos chunkPos, BlockPos referencePos) {
 		int s = Math.min(Math.max(0, style), FULL.size() - 1);
+		if (octant == GlideCourse.VERTICAL) {
+			flat(level, chunkBB, s);
+			addSite(level, chunkBB, Direction.UP);
+			return;
+		}
 		Direction facing = Direction.from2DDataValue(octant / 2);
 		if (octant % 2 == 1) {
 			diagonal(level, chunkBB, s);
@@ -145,6 +150,21 @@ public class GlideRingPiece extends StructurePiece {
 	private void addSite(WorldGenLevel level, BoundingBox chunkBB, Direction facing) {
 		if (chunkBB.isInside(center)) {
 			Sites.add(level.getChunk(center), new Site(Site.Kind.GLIDE_ARCH, courseStart, center, facing, allRings));
+		}
+	}
+
+	/** A ring lying flat, flown up or down through: one layer, its opening cleared a block above and below. */
+	private void flat(WorldGenLevel level, BoundingBox chunkBB, int s) {
+		for (BlockPos p : BlockPos.betweenClosed(center.offset(-4, -1, -4), center.offset(4, 1, 4))) {
+			if (!chunkBB.isInside(p)) {
+				continue;
+			}
+			double r = Math.sqrt(Math.pow(p.getX() - center.getX(), 2) + Math.pow(p.getZ() - center.getZ(), 2));
+			if (r < WanderingsTuning.GLIDE_RING_RADIUS) {
+				level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+			} else if (p.getY() == center.getY() && r <= DIAGONAL_OUTER) {
+				level.setBlock(p, pick(FULL.get(s), p, 1).defaultBlockState(), Block.UPDATE_CLIENTS);
+			}
 		}
 	}
 

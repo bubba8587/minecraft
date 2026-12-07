@@ -52,7 +52,7 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 	/** The Spyglass shot's render distance: enough for a pumpkin 160 blocks off. */
 	private static final int SPYGLASS_RENDER_CHUNKS = 11;
 	/** The glide course shots' render distance: a whole course, up to about 250 blocks. */
-	private static final int COURSE_RENDER_CHUNKS = 16;
+	private static final int COURSE_RENDER_CHUNKS = 14;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -263,7 +263,7 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 				if (rings.isEmpty()) {
 					continue;
 				}
-				String name = "structuresnatural-glide-" + (diagonal ? "diagonal-course" : course ? "course" : "arch");
+				String name = "structuresnatural-glide-" + (diagonal ? "vertical-course" : course ? "course" : "arch");
 				Site first = rings.getFirst();
 				Vec3 axis = course ? io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.dir(
 						io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.axis(first.fallen(), 0)) : Vec3.atLowerCornerOf(first.face().getUnitVec3i());
@@ -287,10 +287,17 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 				courseShot(context, server, rings, c.add(0, 1, 0), Vec3.atCenterOf(rings.get(1).ref()), name + "-pilot");
 				Vec3 eye = server.computeOnServer(sv -> overview(sv.overworld(), rings));
 				courseShot(context, server, rings, eye, mid, name + "-overview");
-				courseShot(context, server, rings, mid.add(0.01, span * 0.9, 0), mid, name + "-top-down");
+				courseShot(context, server, rings, mid.add(0.01, span * 0.6, 0), mid, name + "-top-down");
+				for (int i = 1; i < rings.size(); i++) {
+					if (io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.axis(first.fallen(), i) == io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.VERTICAL) {
+						Vec3 ring = Vec3.atCenterOf(rings.get(i).ref());
+						courseShot(context, server, rings, ring.add(side.scale(22)).add(0, -4, 0), ring, name + "-vertical-ring");
+						break;
+					}
+				}
 				for (int i = 1; i < rings.size(); i++) {
 					int o = io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.axis(first.fallen(), i);
-					if (o % 2 == 1) {
+					if (o < io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.VERTICAL && o % 2 == 1) {
 						Vec3 ring = Vec3.atCenterOf(rings.get(i).ref());
 						Vec3 n = io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.dir(o);
 						Vec3 across = new Vec3(-n.z, 0, n.x);
@@ -390,7 +397,7 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 					}
 					List<BlockPos> order = rings.getFirst().fallen();
 					if (diagonal && java.util.stream.IntStream.range(0, order.size())
-							.noneMatch(k -> io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.axis(order, k) % 2 == 1)) {
+							.noneMatch(k -> io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.axis(order, k) == io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.VERTICAL)) {
 						continue;
 					}
 					rings.sort(java.util.Comparator.comparingInt(s -> order.indexOf(s.ref())));
@@ -516,7 +523,8 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 					if (start.isValid()) {
 						built++;
 						tally[1]++;
-						if (start.getPieces().size() > 1 && holder.value() instanceof io.github.bubba8587.bubbas_wanderings.structure.FlagpoleStructure) {
+						if (start.getPieces().size() > 1 && (holder.value() instanceof io.github.bubba8587.bubbas_wanderings.structure.FlagpoleStructure
+								|| holder.value() instanceof io.github.bubba8587.bubbas_wanderings.structure.GlideArchStructure)) {
 							extra++;
 						}
 					}
@@ -525,7 +533,7 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 			double area = Math.pow(attempts * (double) spread.spacing() * spread.spacing(), 1);
 			System.out.println(String.format(Locale.ROOT, "[structures] %s: %d of %d attempts built (%.0f%%), 1 in %.0f chunks%s", name, built, attempts,
 					100.0 * built / attempts, built == 0 ? Double.POSITIVE_INFINITY : area / built,
-					extra > 0 ? ", " + extra + " with a look-through from the peak" : ""));
+					extra > 0 ? ", " + extra + (name.equals("glide_arches") ? " of them aerial courses (1 in " + Math.round(area / extra) + " chunks)" : " with a look-through from the peak") : ""));
 			byBiome.forEach((b, t) -> {
 				if (t[0] >= 8 && t[1] > 0) {
 					System.out.println(String.format(Locale.ROOT, "[structures]   %s in %s: %d of %d tries built (%.0f%%), there 1 in %.0f chunks", name, b, t[1], t[0],

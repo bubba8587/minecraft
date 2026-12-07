@@ -253,16 +253,37 @@ public final class WanderingsTuning {
 	public static final int GLIDE_COURSE_LAUNCH_LOOK = 24;
 	public static final int GLIDE_COURSE_LAUNCH_BACK_MIN = 40;
 	public static final int GLIDE_COURSE_LAUNCH_BACK_MAX = 104;
-	/** Aerial courses: rings along the spline, their spacing along it, its bend and S-wiggle in degrees, the end's height change and the mid-course hump or dip, either way. */
-	public static final float GLIDE_COURSE_CHANCE = 0.35F;
-	public static final int GLIDE_COURSE_MIN_RINGS = 4;
-	public static final int GLIDE_COURSE_MAX_RINGS = 6;
-	public static final int GLIDE_COURSE_SPACING_MIN = 44;
-	public static final int GLIDE_COURSE_SPACING_MAX = 60;
-	public static final int GLIDE_COURSE_BEND_MAX = 60;
-	public static final int GLIDE_COURSE_WIGGLE_MAX = 30;
-	public static final int GLIDE_COURSE_RISE_MAX = 24;
-	public static final int GLIDE_COURSE_BUMP_MAX = 12;
+	/** Aerial courses: how often a try plans one, and its ring count, launch ring included. */
+	public static final float GLIDE_COURSE_CHANCE = 0.6F;
+	public static final int GLIDE_COURSE_MIN_RINGS = 6;
+	public static final int GLIDE_COURSE_MAX_RINGS = 9;
+	/** Maneuver weights: carve, straight, hairpin, vertical climb or drop, dive. */
+	public static final int GLIDE_CARVE_WEIGHT = 4;
+	public static final int GLIDE_STRAIGHT_WEIGHT = 1;
+	public static final int GLIDE_HAIRPIN_WEIGHT = 1;
+	public static final int GLIDE_VERTICAL_WEIGHT = 2;
+	public static final int GLIDE_DIVE_WEIGHT = 2;
+	/** Carves and straights: distance to the next ring, a carve's turn in degrees, and their height change either way. */
+	public static final int GLIDE_LEG_MIN = 40;
+	public static final int GLIDE_LEG_MAX = 60;
+	public static final int GLIDE_CARVE_TURN_MIN = 30;
+	public static final int GLIDE_CARVE_TURN_MAX = 75;
+	public static final int GLIDE_LEG_DY = 12;
+	/** Hairpins: each of its two rings' turn in degrees and distance. */
+	public static final int GLIDE_HAIRPIN_TURN_MIN = 70;
+	public static final int GLIDE_HAIRPIN_TURN_MAX = 90;
+	public static final int GLIDE_HAIRPIN_LEG = 36;
+	/** Verticals: two stacked rings, each this far up or down and this far forward; the middle one lies flat. */
+	public static final int GLIDE_VERTICAL_RISE_MIN = 26;
+	public static final int GLIDE_VERTICAL_RISE_MAX = 34;
+	public static final int GLIDE_VERTICAL_FORWARD = 5;
+	/** Dives: drop and distance. */
+	public static final int GLIDE_DIVE_DROP_MIN = 18;
+	public static final int GLIDE_DIVE_DROP_MAX = 28;
+	public static final int GLIDE_DIVE_LEG = 34;
+	/** Least distance between any two rings of a course, and the highest a ring may sit. */
+	public static final int GLIDE_RING_GAP_MIN = 20;
+	public static final int GLIDE_RING_MAX_Y = 300;
 	/** Aerial courses: least clearance above the ground across a ring's width, and along the path between rings (rings lift to keep it). */
 	public static final int GLIDE_COURSE_CLEARANCE = 6;
 	public static final int GLIDE_COURSE_PATH_CLEARANCE = 4;

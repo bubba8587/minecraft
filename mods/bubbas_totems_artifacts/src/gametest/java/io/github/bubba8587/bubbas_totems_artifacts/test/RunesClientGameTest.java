@@ -23,7 +23,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
  * measures them), and runes-near, runes-mid, runes-far, runes-lit-near, runes-night (left half powered), runes-top; six
  * floating cubes with a rune on every face each close up from the front and from above its south-east corner (runes-cube-<i>-front, -corner), then all from below and behind (runes-cubes-below, -back). The slab's
  * runes are in its data but not drawn (runes are for full blocks). Last, the rune picker opened by sneak-use at the sky
- * (runes-picker), its fourth rune clicked, and the server's Chisel checked to carve rune 3.
+ * (runes-picker), its fourth rune clicked, the server's Chisel checked to carve rune 3, and its slot shows the rune (runes-hotbar).
  */
 @SuppressWarnings("UnstableApiUsage")
 public class RunesClientGameTest implements FabricClientGameTest {
@@ -119,6 +119,9 @@ public class RunesClientGameTest implements FabricClientGameTest {
 			throw new AssertionError("the picker's fourth rune set the Chisel to " + picked + ", not 3");
 		}
 		context.getInput().setCursorPos(0, 0);
+		// The picked rune drawn on the Chisel's hotbar slot.
+		context.waitTicks(5);
+		context.takeScreenshot("runes-hotbar");
 	}
 
 	/** Teleports the player (as decimals: the superflat ground is below 0, where an int with ".5" pasted on lands a block off). */

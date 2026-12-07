@@ -11,17 +11,26 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Aerial ring course plans: a launch on a mountainside, a spline out into open air, rings along it facing the path. */
+/** Aerial ring course plans: a launch on a mountainside, then maneuvers (carves, hairpins, verticals, dives), a ring at each node. */
 public final class GlideCourse {
-	/** Spline samples per course. */
-	private static final int SAMPLES = 400;
+	/** The facing of a ring that lies flat, flown up or down through. */
+	public static final int VERTICAL = 8;
+	/** Tries for a maneuver that keeps in reach and clear of earlier rings, before the course ends. */
+	private static final int TRIES = 8;
+
+	private enum Move {
+		CARVE, STRAIGHT, HAIRPIN, VERTICAL, DIVE
+	}
 
 	private GlideCourse() {
 	}
 
-	/** Octant 0 to 7 as a horizontal unit vector: 0 south, then clockwise seen from above (yaw order: south, south-west, west...). */
-	public static Vec3 dir(int octant) {
-		double yaw = Math.toRadians(octant * 45.0);
+	/** A facing as a unit vector: octants 0 to 7 (0 south, clockwise seen from above), or VERTICAL (up). */
+	public static Vec3 dir(int facing) {
+		if (facing == VERTICAL) {
+			return new Vec3(0, 1, 0);
+		}
+		double yaw = Math.toRadians(facing * 45.0);
 		return new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
 	}
 
@@ -30,14 +39,17 @@ public final class GlideCourse {
 		return Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45.0), 8);
 	}
 
-	/** A course ring's facing octant: the path's direction through it, read from its neighbours. */
+	/** A course ring's facing: the path's direction through it, from its neighbours; VERTICAL past 60 degrees of pitch. */
 	public static int axis(List<BlockPos> rings, int i) {
 		BlockPos a = rings.get(Math.max(0, i - 1));
 		BlockPos b = rings.get(Math.min(rings.size() - 1, i + 1));
-		return octant(b.getX() - a.getX(), b.getZ() - a.getZ());
+		double dx = b.getX() - a.getX();
+		double dy = b.getY() - a.getY();
+		double dz = b.getZ() - a.getZ();
+		return Math.abs(dy) > Math.sqrt(3) * Math.hypot(dx, dz) ? VERTICAL : octant(dx, dz);
 	}
 
-	/** The facing octant of the course ring centred at {@code ring}, or -1 if it isn't one of {@code rings}. */
+	/** The facing of the course ring centred at {@code ring}, or -1 if it isn't one of {@code rings}. */
 	public static int axis(List<BlockPos> rings, BlockPos ring) {
 		int i = rings.indexOf(ring);
 		return i < 0 ? -1 : axis(rings, i);
@@ -64,60 +76,129 @@ public final class GlideCourse {
 		if (launch == null) {
 			return null;
 		}
-		int count = WanderingsTuning.GLIDE_COURSE_MIN_RINGS + random.nextInt(WanderingsTuning.GLIDE_COURSE_MAX_RINGS - WanderingsTuning.GLIDE_COURSE_MIN_RINGS + 1);
-		int spacing = WanderingsTuning.GLIDE_COURSE_SPACING_MIN + random.nextInt(WanderingsTuning.GLIDE_COURSE_SPACING_MAX - WanderingsTuning.GLIDE_COURSE_SPACING_MIN + 1);
-		double bend = Math.toRadians(random.nextInt(2 * WanderingsTuning.GLIDE_COURSE_BEND_MAX + 1) - WanderingsTuning.GLIDE_COURSE_BEND_MAX);
-		double wiggle = Math.toRadians(random.nextInt(2 * WanderingsTuning.GLIDE_COURSE_WIGGLE_MAX + 1) - WanderingsTuning.GLIDE_COURSE_WIGGLE_MAX);
-		double rise = random.nextInt(2 * WanderingsTuning.GLIDE_COURSE_RISE_MAX + 1) - WanderingsTuning.GLIDE_COURSE_RISE_MAX;
-		double bump = random.nextInt(2 * WanderingsTuning.GLIDE_COURSE_BUMP_MAX + 1) - WanderingsTuning.GLIDE_COURSE_BUMP_MAX;
-		double length = spacing * (count - 1);
-		// Cubic Bezier: leaves along h (turned by the wiggle), arrives turned by the bend.
-		Vec3 p0 = new Vec3(launch.getX() + 0.5, 0, launch.getZ() + 0.5);
-		Vec3 p1 = p0.add(turn(h, wiggle).scale(length / 3));
-		Vec3 p3 = p0.add(turn(h, bend / 2).scale(length * 0.9));
-		Vec3 p2 = p3.subtract(turn(h, bend).scale(length / 3));
+		int count = between(random, WanderingsTuning.GLIDE_COURSE_MIN_RINGS, WanderingsTuning.GLIDE_COURSE_MAX_RINGS);
 		List<BlockPos> rings = new ArrayList<>();
 		rings.add(launch);
-		Vec3 prev = p0;
-		double arc = 0;
-		double nextCheck = WanderingsTuning.GLIDE_COURSE_LAUNCH_LOOK;
-		int lift = 0;
-		for (int n = 1; n <= SAMPLES && rings.size() < count; n++) {
-			double f = n / (double) SAMPLES;
-			Vec3 p = bezier(p0, p1, p2, p3, f);
-			Vec3 tangent = p.subtract(prev);
-			arc += tangent.length();
-			prev = p;
-			double y = launch.getY() + rise * f * f * (3 - 2 * f) + bump * Math.sin(Math.PI * f);
-			if (arc >= nextCheck) {
-				nextCheck += 4;
-				lift = Math.max(lift, t.surface((int) Math.floor(p.x), (int) Math.floor(p.z)) + WanderingsTuning.GLIDE_COURSE_PATH_CLEARANCE - (int) Math.floor(y));
+		double yaw = Math.atan2(h.z, h.x);
+		// Off the mountainside first: straight out, level.
+		BlockPos first = fit(t, rings, step(Vec3.atCenterOf(launch), yaw, WanderingsTuning.GLIDE_LEG_MIN, 0), chunk);
+		if (first == null) {
+			return null;
+		}
+		rings.add(first);
+		while (rings.size() < count) {
+			List<BlockPos> placed = null;
+			double newYaw = yaw;
+			for (int tryNo = 0; tryNo < TRIES && placed == null; tryNo++) {
+				Vec3 p = Vec3.atCenterOf(rings.getLast());
+				newYaw = tryNo < TRIES / 2 ? yaw : towardCentre(p, midX, midZ, random);
+				List<Vec3> legs = new ArrayList<>();
+				switch (move(random)) {
+					case CARVE -> {
+						newYaw += sign(random) * Math.toRadians(between(random, WanderingsTuning.GLIDE_CARVE_TURN_MIN, WanderingsTuning.GLIDE_CARVE_TURN_MAX));
+						legs.add(step(p, newYaw, between(random, WanderingsTuning.GLIDE_LEG_MIN, WanderingsTuning.GLIDE_LEG_MAX),
+								between(random, -WanderingsTuning.GLIDE_LEG_DY, WanderingsTuning.GLIDE_LEG_DY)));
+					}
+					case STRAIGHT -> legs.add(step(p, newYaw, between(random, WanderingsTuning.GLIDE_LEG_MIN, WanderingsTuning.GLIDE_LEG_MAX),
+							between(random, -WanderingsTuning.GLIDE_LEG_DY / 2, WanderingsTuning.GLIDE_LEG_DY / 2)));
+					case HAIRPIN -> {
+						double turn = sign(random);
+						for (int k = 0; k < 2; k++) {
+							newYaw += turn * Math.toRadians(between(random, WanderingsTuning.GLIDE_HAIRPIN_TURN_MIN, WanderingsTuning.GLIDE_HAIRPIN_TURN_MAX));
+							p = step(p, newYaw, WanderingsTuning.GLIDE_HAIRPIN_LEG, 0);
+							legs.add(p);
+						}
+					}
+					case VERTICAL -> {
+						double up = sign(random);
+						for (int k = 0; k < 2; k++) {
+							p = step(p, newYaw, WanderingsTuning.GLIDE_VERTICAL_FORWARD,
+									up * between(random, WanderingsTuning.GLIDE_VERTICAL_RISE_MIN, WanderingsTuning.GLIDE_VERTICAL_RISE_MAX));
+							legs.add(p);
+						}
+					}
+					case DIVE -> legs.add(step(p, newYaw, WanderingsTuning.GLIDE_DIVE_LEG,
+							-between(random, WanderingsTuning.GLIDE_DIVE_DROP_MIN, WanderingsTuning.GLIDE_DIVE_DROP_MAX)));
+				}
+				placed = new ArrayList<>(rings);
+				for (Vec3 leg : legs) {
+					BlockPos ring = fit(t, placed, leg, chunk);
+					if (ring == null) {
+						placed = null;
+						break;
+					}
+					placed.add(ring);
+				}
 			}
-			if (arc < spacing * rings.size()) {
-				continue;
-			}
-			Vec3 side = dir(octant(tangent.x, tangent.z)).yRot((float) (Math.PI / 2));
-			int ground = 0;
-			for (int s = -3; s <= 3; s += 3) {
-				ground = Math.max(ground, t.surface((int) Math.floor(p.x + side.x * s), (int) Math.floor(p.z + side.z * s)));
-			}
-			BlockPos ring = BlockPos.containing(p.x, Math.max(Math.floor(y) + Math.max(0, lift), ground + 3 + WanderingsTuning.GLIDE_COURSE_CLEARANCE), p.z);
-			if (Math.abs((ring.getX() >> 4) - chunk.x()) > WanderingsTuning.GLIDE_COURSE_SEARCH_CHUNKS
-					|| Math.abs((ring.getZ() >> 4) - chunk.z()) > WanderingsTuning.GLIDE_COURSE_SEARCH_CHUNKS) {
+			if (placed == null) {
 				break;
 			}
-			rings.add(ring);
-			lift = 0;
+			rings.clear();
+			rings.addAll(placed);
+			yaw = newYaw;
+		}
+		while (rings.size() > count) {
+			rings.removeLast();
 		}
 		return rings.size() < WanderingsTuning.GLIDE_COURSE_MIN_RINGS ? null : List.copyOf(rings);
 	}
 
-	private static Vec3 turn(Vec3 v, double radians) {
-		return v.yRot((float) radians);
+	/** A ring at this spot lifted clear of the ground under it and the path to it, or null out of reach, too high or too near another ring. */
+	private static @Nullable BlockPos fit(Plans.Terrain t, List<BlockPos> rings, Vec3 at, ChunkPos chunk) {
+		Vec3 from = Vec3.atCenterOf(rings.getLast());
+		double lift = 0;
+		int steps = Math.max(1, (int) Math.ceil(from.distanceTo(at) / 4));
+		for (int n = 1; n <= steps; n++) {
+			Vec3 p = from.lerp(at, n / (double) steps);
+			lift = Math.max(lift, t.surface((int) Math.floor(p.x), (int) Math.floor(p.z)) + WanderingsTuning.GLIDE_COURSE_PATH_CLEARANCE - p.y);
+		}
+		int ground = Integer.MIN_VALUE;
+		for (int dx = -3; dx <= 3; dx += 3) {
+			for (int dz = -3; dz <= 3; dz += 3) {
+				ground = Math.max(ground, t.surface((int) Math.floor(at.x) + dx, (int) Math.floor(at.z) + dz));
+			}
+		}
+		BlockPos ring = BlockPos.containing(at.x, Math.max(at.y + lift, ground + 3 + WanderingsTuning.GLIDE_COURSE_CLEARANCE), at.z);
+		if (ring.getY() > WanderingsTuning.GLIDE_RING_MAX_Y
+				|| Math.abs((ring.getX() >> 4) - chunk.x()) > WanderingsTuning.GLIDE_COURSE_SEARCH_CHUNKS
+				|| Math.abs((ring.getZ() >> 4) - chunk.z()) > WanderingsTuning.GLIDE_COURSE_SEARCH_CHUNKS) {
+			return null;
+		}
+		for (BlockPos other : rings) {
+			if (other.distSqr(ring) < WanderingsTuning.GLIDE_RING_GAP_MIN * WanderingsTuning.GLIDE_RING_GAP_MIN) {
+				return null;
+			}
+		}
+		return ring;
 	}
 
-	private static Vec3 bezier(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, double t) {
-		double u = 1 - t;
-		return p0.scale(u * u * u).add(p1.scale(3 * u * u * t)).add(p2.scale(3 * u * t * t)).add(p3.scale(t * t * t));
+	private static Move move(RandomSource random) {
+		int[] w = {WanderingsTuning.GLIDE_CARVE_WEIGHT, WanderingsTuning.GLIDE_STRAIGHT_WEIGHT, WanderingsTuning.GLIDE_HAIRPIN_WEIGHT,
+				WanderingsTuning.GLIDE_VERTICAL_WEIGHT, WanderingsTuning.GLIDE_DIVE_WEIGHT};
+		int roll = random.nextInt(w[0] + w[1] + w[2] + w[3] + w[4]);
+		for (int i = 0; i < w.length; i++) {
+			roll -= w[i];
+			if (roll < 0) {
+				return Move.values()[i];
+			}
+		}
+		return Move.CARVE;
+	}
+
+	/** A yaw from here toward the start chunk's middle, give or take 30 degrees. */
+	private static double towardCentre(Vec3 p, int midX, int midZ, RandomSource random) {
+		return Math.atan2(midZ - p.z, midX - p.x) + Math.toRadians(between(random, -30, 30));
+	}
+
+	private static Vec3 step(Vec3 p, double yaw, double forward, double dy) {
+		return p.add(Math.cos(yaw) * forward, dy, Math.sin(yaw) * forward);
+	}
+
+	private static int between(RandomSource random, int min, int max) {
+		return min + random.nextInt(max - min + 1);
+	}
+
+	private static double sign(RandomSource random) {
+		return random.nextBoolean() ? 1 : -1;
 	}
 }
