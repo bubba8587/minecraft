@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Wanderite item art, 16x + 32x (specs/wanderings/README.md "Wanderite").
+"""Wanderite item and Block of Wanderite art, 16x + 32x (specs/wanderings/README.md "Wanderite").
 
 16x: vanilla's emerald, from build/mcsrc/26.3/vanilla (tools/mcsrc.py).
 32x: Faithful 32x's own emerald (tools/faithful32.py, credited in CREDITS.md).
 Shape: the emerald laid on its side (transposed, so the light still falls from the top left) and one pixel
 shorter (one straight-side row dropped at 16x, two at 32x). Then recoloured by brightness onto the red ramp,
 keeping the source's outline and shading.
+
+Block: the emerald block's texture turned a quarter (transposed, light still from the top left), on the same ramp, against the gem's brightness range so the block keeps its soft shading.
 
 Usage: python3 make_wanderite_textures.py [--ramp jade|turquoise|amber] [--out DIR]   (--out: candidates, not the mod)
 """
@@ -21,8 +23,10 @@ import faithful32  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 RES = HERE.parent / "src" / "main" / "resources"
-A16 = RES / "assets" / "bubbas_wanderings" / "textures" / "item"
-A32 = RES / "resourcepacks" / "bubbas_wanderings_32x" / "assets" / "bubbas_wanderings" / "textures" / "item"
+T16 = RES / "assets" / "bubbas_wanderings" / "textures"
+T32 = RES / "resourcepacks" / "bubbas_wanderings_32x" / "assets" / "bubbas_wanderings" / "textures"
+A16 = T16 / "item"
+A32 = T32 / "item"
 VANILLA = ROOT / "build" / "mcsrc" / "26.3" / "vanilla" / "assets" / "minecraft" / "textures"
 
 # Ramps, dark to light.
@@ -42,19 +46,24 @@ def lum(c):
 	return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
 
 
-def recolor(img, ramp):
+def span(img):
+	px = img.convert("RGBA").load()
+	shades = [lum(px[x, y]) for y in range(img.height) for x in range(img.width) if px[x, y][3] > 0]
+	return min(shades), max(shades)
+
+
+def recolor(img, ramp, lohi=None):
 	img = img.convert("RGBA")
 	out = img.copy()
 	px = out.load()
-	shades = [lum(px[x, y]) for y in range(img.height) for x in range(img.width) if px[x, y][3] > 0]
-	lo, hi = min(shades), max(shades)
+	lo, hi = lohi or span(img)
 	for y in range(img.height):
 		for x in range(img.width):
 			r, g, b, a = px[x, y]
 			if a == 0:
 				continue
 			t = (lum((r, g, b)) - lo) / max(1, hi - lo)
-			px[x, y] = ramp[min(len(ramp) - 1, round(t * (len(ramp) - 1)))] + (a,)
+			px[x, y] = ramp[max(0, min(len(ramp) - 1, round(t * (len(ramp) - 1))))] + (a,)
 	return out
 
 
@@ -88,12 +97,23 @@ def main():
 	if src32 is None:
 		sys.exit("Faithful 32x has no item/emerald.png")
 	src32 = sideways(src32)
+	blk16 = Image.open(VANILLA / "block" / "emerald_block.png").convert("RGBA").transpose(Image.Transpose.TRANSPOSE)
+	blk32 = faithful32.open_image("block/emerald_block.png")
+	if blk32 is None:
+		sys.exit("Faithful 32x has no block/emerald_block.png")
+	blk32 = blk32.convert("RGBA").transpose(Image.Transpose.TRANSPOSE)
 	if args.out:
 		out = Path(args.out)
 		out.mkdir(parents=True, exist_ok=True)
 		recolor(src16, ramp).save(out / f"wanderite-{args.ramp}_16.png")
 		recolor(src32, ramp).save(out / f"wanderite-{args.ramp}_32.png")
+		recolor(blk16, ramp, span(src16)).save(out / f"wanderite_block-{args.ramp}_16.png")
+		recolor(blk32, ramp, span(src32)).save(out / f"wanderite_block-{args.ramp}_32.png")
 		return
+	for d in (T16 / "block", T32 / "block"):
+		d.mkdir(parents=True, exist_ok=True)
+	recolor(blk16, ramp, span(src16)).save(T16 / "block" / "wanderite_block.png")
+	recolor(blk32, ramp, span(src32)).save(T32 / "block" / "wanderite_block.png")
 	A16.mkdir(parents=True, exist_ok=True)
 	A32.mkdir(parents=True, exist_ok=True)
 	recolor(src16, ramp).save(A16 / "wanderite.png")

@@ -1,0 +1,12 @@
+{
+	"values": [
+		"minecraft:forest",
+		"minecraft:birch_forest",
+		"minecraft:old_growth_birch_forest",
+		"minecraft:dark_forest",
+		"#minecraft:is_taiga",
+		"minecraft:swamp",
+		"minecraft:mushroom_fields",
+		"minecraft:dappled_forest"
+	]
+}

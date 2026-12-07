@@ -4,14 +4,19 @@ package io.github.bubba8587.bubbas_wanderings.site;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.github.bubba8587.bubbas_wanderings.BubbasWanderings;
 import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -29,14 +34,31 @@ public final class SitePlacer {
 	public static final List<Block> SAND_PATTERNS = List.of(Blocks.GRAVEL, Blocks.COARSE_DIRT);
 	public static final List<Block> CAVE_PATTERNS = List.of(Blocks.GRAVEL, Blocks.COARSE_DIRT, Blocks.PACKED_MUD);
 
+	/** Fairy ring plants: one kind of mushroom per ring, or one flower. */
+	public static final List<Block> RING_MUSHROOMS = List.of(Blocks.BROWN_MUSHROOM, Blocks.RED_MUSHROOM);
+	public static final List<Block> RING_FLOWERS = List.of(Blocks.DANDELION, Blocks.POPPY, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.AZURE_BLUET, Blocks.ALLIUM);
+	/** Standing stones, trilithons and boulders: weathered natural stone, mostly stone and mossy cobblestone. */
+	public static final List<Block> STONES = List.of(Blocks.STONE, Blocks.STONE, Blocks.STONE, Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE);
+	public static final List<Block> LINTEL_SLABS = List.of(Blocks.STONE_SLAB, Blocks.COBBLESTONE_SLAB, Blocks.MOSSY_COBBLESTONE_SLAB);
+	public static final List<Block> BOULDER_STONES = List.of(Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE, Blocks.STONE);
+	/** Biomes for surface fairy rings. */
+	public static final TagKey<Biome> MUSHROOM_RING_BIOMES = TagKey.create(Registries.BIOME, BubbasWanderings.id("has_mushroom_ring"));
+	public static final TagKey<Biome> FLOWER_RING_BIOMES = TagKey.create(Registries.BIOME, BubbasWanderings.id("has_flower_ring"));
+
 	private static final WeightedList<Site.Kind> SURFACE_KINDS = WeightedList.of(List.of(
 			new Weighted<>(Site.Kind.LONE_BLOCK, WanderingsTuning.SURFACE_LONE_WEIGHT),
 			new Weighted<>(Site.Kind.DIG, WanderingsTuning.SURFACE_DIG_WEIGHT),
-			new Weighted<>(Site.Kind.CAMPFIRE, WanderingsTuning.SURFACE_CAMPFIRE_WEIGHT)));
+			new Weighted<>(Site.Kind.CAMPFIRE, WanderingsTuning.SURFACE_CAMPFIRE_WEIGHT),
+			new Weighted<>(Site.Kind.MUSHROOM_RING, WanderingsTuning.SURFACE_MUSHROOM_RING_WEIGHT),
+			new Weighted<>(Site.Kind.FLOWER_RING, WanderingsTuning.SURFACE_FLOWER_RING_WEIGHT),
+			new Weighted<>(Site.Kind.STANDING_STONES, WanderingsTuning.SURFACE_STANDING_STONES_WEIGHT),
+			new Weighted<>(Site.Kind.TRILITHON, WanderingsTuning.SURFACE_TRILITHON_WEIGHT),
+			new Weighted<>(Site.Kind.TWIN_BOULDERS, WanderingsTuning.SURFACE_TWIN_BOULDERS_WEIGHT)));
 	private static final WeightedList<Site.Kind> CAVE_KINDS = WeightedList.of(List.of(
 			new Weighted<>(Site.Kind.LONE_BLOCK, WanderingsTuning.CAVE_LONE_WEIGHT),
 			new Weighted<>(Site.Kind.DIG, WanderingsTuning.CAVE_DIG_WEIGHT),
-			new Weighted<>(Site.Kind.CAMPFIRE, WanderingsTuning.CAVE_CAMPFIRE_WEIGHT)));
+			new Weighted<>(Site.Kind.CAMPFIRE, WanderingsTuning.CAVE_CAMPFIRE_WEIGHT),
+			new Weighted<>(Site.Kind.MUSHROOM_RING, WanderingsTuning.CAVE_MUSHROOM_RING_WEIGHT)));
 
 	/** The eight compass points, as x and z steps. */
 	private static final int[][] COMPASS = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
@@ -46,9 +68,9 @@ public final class SitePlacer {
 
 	/** One chunk's surface site: a rolled kind first, then the others, each over a few columns. */
 	public static Site surface(WorldGenLevel level, RandomSource random, int baseX, int baseZ) {
-		for (Site.Kind kind : order(SURFACE_KINDS.getRandomOrThrow(random))) {
+		for (Site.Kind kind : order(SURFACE_KINDS, random)) {
 			for (int i = 0; i < WanderingsTuning.COLUMN_TRIES; i++) {
-				Site site = surface(level, random, kind, column(baseX, random), column(baseZ, random));
+				Site site = surface(level, random, kind, column(baseX, kind, random), column(baseZ, kind, random));
 				if (site != null) {
 					return site;
 				}
@@ -59,9 +81,9 @@ public final class SitePlacer {
 
 	/** One chunk's cave site, the same way. */
 	public static Site cave(WorldGenLevel level, RandomSource random, int baseX, int baseZ) {
-		for (Site.Kind kind : order(CAVE_KINDS.getRandomOrThrow(random))) {
+		for (Site.Kind kind : order(CAVE_KINDS, random)) {
 			for (int i = 0; i < WanderingsTuning.COLUMN_TRIES; i++) {
-				Site site = cave(level, random, kind, column(baseX, random), column(baseZ, random));
+				Site site = cave(level, random, kind, column(baseX, kind, random), column(baseZ, kind, random));
 				if (site != null) {
 					return site;
 				}
@@ -72,6 +94,17 @@ public final class SitePlacer {
 
 	/** A surface site of this kind on column (x, z), built and recorded, or null if the column doesn't suit it. */
 	public static Site surface(WorldGenLevel level, RandomSource random, Site.Kind kind, int x, int z) {
+		return record(level, switch (kind) {
+			case LONE_BLOCK, DIG, CAMPFIRE -> marker(level, random, kind, x, z);
+			case MUSHROOM_RING, FLOWER_RING -> surfaceRing(level, random, kind, x, z);
+			case STANDING_STONES -> standingStones(level, random, x, z);
+			case TRILITHON -> trilithon(level, random, x, z);
+			case TWIN_BOULDERS -> twinBoulders(level, random, x, z);
+		});
+	}
+
+	/** A lone block, cold campfire or dig pattern on column (x, z). */
+	private static Site marker(WorldGenLevel level, RandomSource random, Site.Kind kind, int x, int z) {
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
 		BlockPos pos = new BlockPos(x, y, z);
 		if (!open(level, pos)) {
@@ -83,12 +116,12 @@ public final class SitePlacer {
 		}
 		boolean leaves = ground.is(BlockTags.LEAVES);
 		boolean solid = !leaves && sturdy(level, pos.below());
-		Site site = switch (kind) {
+		return switch (kind) {
 			case LONE_BLOCK -> leaves || solid && (hilltop(level, x, y, z) || ledge(level, x, y, z)) ? lone(level, pos) : null;
 			case CAMPFIRE -> solid && hilltop(level, x, y, z) ? campfire(level, random, pos) : null;
 			case DIG -> solid ? surfaceDig(level, random, pos) : null;
+			default -> null;
 		};
-		return record(level, site);
 	}
 
 	/** A cave site of this kind in column (x, z), on a random floor of it, or null. */
@@ -103,6 +136,8 @@ public final class SitePlacer {
 			case LONE_BLOCK -> tip || caveLedge(level, pos) ? lone(level, pos) : null;
 			case CAMPFIRE -> !tip && caveMouth(level, pos) ? campfire(level, random, pos) : null;
 			case DIG -> tip ? null : caveDig(level, random, pos);
+			case MUSHROOM_RING -> tip ? null : caveRing(level, random, pos);
+			default -> null;
 		};
 		return record(level, site);
 	}
@@ -114,17 +149,30 @@ public final class SitePlacer {
 		return site;
 	}
 
-	private static List<Site.Kind> order(Site.Kind first) {
-		List<Site.Kind> kinds = new ArrayList<>(List.of(Site.Kind.values()));
-		kinds.remove(first);
-		kinds.addFirst(first);
-		return kinds;
+	/** A kind rolled by weight first, then the list's other kinds. */
+	private static List<Site.Kind> order(WeightedList<Site.Kind> kinds, RandomSource random) {
+		Site.Kind first = kinds.getRandomOrThrow(random);
+		List<Site.Kind> order = new ArrayList<>(kinds.unwrap().stream().map(Weighted::value).distinct().toList());
+		order.remove(first);
+		order.addFirst(first);
+		return order;
 	}
 
-	/** A column far enough inside the chunk that a dig pattern's arms stay in it. */
-	private static int column(int base, RandomSource random) {
-		int margin = WanderingsTuning.DIG_ARM;
+	/** A column far enough inside the chunk that the whole site stays in it. */
+	private static int column(int base, Site.Kind kind, RandomSource random) {
+		int margin = reach(kind);
 		return base + margin + random.nextInt(16 - 2 * margin);
+	}
+
+	/** How far a kind's blocks reach from its column. */
+	public static int reach(Site.Kind kind) {
+		return switch (kind) {
+			case LONE_BLOCK, CAMPFIRE -> 0;
+			case DIG -> WanderingsTuning.DIG_ARM;
+			case MUSHROOM_RING, FLOWER_RING -> WanderingsTuning.FAIRY_RING_RADIUS;
+			case STANDING_STONES -> WanderingsTuning.STONE_RING_RADIUS;
+			case TRILITHON, TWIN_BOULDERS -> 2;
+		};
 	}
 
 	private static Site lone(WorldGenLevel level, BlockPos pos) {
@@ -190,6 +238,225 @@ public final class SitePlacer {
 			cells.add(centre.offset(-i, 0, -i));
 		}
 		return cells;
+	}
+
+	/** A fairy ring around column (x, z) on flat grass or dirt in a forest, taiga or swamp (mushrooms, on podzol) or a meadow or plains (flowers). */
+	private static Site surfaceRing(WorldGenLevel level, RandomSource random, Site.Kind kind, int x, int z) {
+		boolean mushrooms = kind == Site.Kind.MUSHROOM_RING;
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		BlockPos centre = surfaceFloor(level, x, z, y, 0);
+		if (centre == null || !open(level, centre.above()) || !level.getBiome(centre).is(mushrooms ? MUSHROOM_RING_BIOMES : FLOWER_RING_BIOMES)) {
+			return null;
+		}
+		List<BlockPos> spots = new ArrayList<>();
+		for (int[] o : ring(WanderingsTuning.FAIRY_RING_RADIUS)) {
+			BlockPos spot = surfaceFloor(level, x + o[0], z + o[1], y, 0);
+			if (spot == null || !soil(level.getBlockState(spot.below()))) {
+				return null;
+			}
+			spots.add(spot);
+		}
+		BlockState plant = pick(mushrooms ? RING_MUSHROOMS : RING_FLOWERS, random).defaultBlockState();
+		for (BlockPos spot : spots) {
+			clearPlant(level, spot);
+			if (mushrooms && !level.getBlockState(spot.below()).is(BlockTags.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT)) {
+				level.setBlock(spot.below(), Blocks.PODZOL.defaultBlockState(), Block.UPDATE_CLIENTS);
+			}
+			level.setBlock(spot, plant, Block.UPDATE_CLIENTS);
+		}
+		return new Site(kind, centre);
+	}
+
+	/** A mushroom ring on a flat cave floor. */
+	private static Site caveRing(WorldGenLevel level, RandomSource random, BlockPos centre) {
+		List<BlockPos> spots = new ArrayList<>();
+		for (int[] o : ring(WanderingsTuning.FAIRY_RING_RADIUS)) {
+			BlockPos spot = caveFloor(level, centre.offset(o[0], 0, o[1]), 0);
+			if (spot == null) {
+				return null;
+			}
+			spots.add(spot);
+		}
+		BlockState plant = pick(RING_MUSHROOMS, random).defaultBlockState();
+		for (BlockPos spot : spots) {
+			level.setBlock(spot, plant, Block.UPDATE_CLIENTS);
+		}
+		return new Site(Site.Kind.MUSHROOM_RING, centre);
+	}
+
+	/** A ring of eight pillars around column (x, z), one knocked over inwards: its blocks lie in a row from its gap. */
+	private static Site standingStones(WorldGenLevel level, RandomSource random, int x, int z) {
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		int height = WanderingsTuning.STONE_MIN_HEIGHT + random.nextInt(WanderingsTuning.STONE_MAX_HEIGHT - WanderingsTuning.STONE_MIN_HEIGHT + 1);
+		int r = WanderingsTuning.STONE_RING_RADIUS;
+		int diagonal = Math.round(r * Mth.SQRT_OF_TWO / 2);
+		int fallen = 2 * random.nextInt(4);
+		List<BlockPos> pillars = new ArrayList<>();
+		BlockPos gap = null;
+		for (int i = 0; i < COMPASS.length; i++) {
+			int[] step = COMPASS[i];
+			int out = i % 2 == 0 ? r : diagonal;
+			BlockPos base = surfaceFloor(level, x + step[0] * out, z + step[1] * out, y, WanderingsTuning.GROUND_STEP);
+			if (base == null || !openColumn(level, base, height)) {
+				return null;
+			}
+			if (i == fallen) {
+				gap = base;
+			} else {
+				pillars.add(base);
+			}
+		}
+		int[] in = COMPASS[fallen];
+		List<BlockPos> lying = new ArrayList<>();
+		for (int k = 1; k <= height; k++) {
+			BlockPos spot = surfaceFloor(level, gap.getX() - in[0] * k, gap.getZ() - in[1] * k, y, WanderingsTuning.GROUND_STEP);
+			if (spot == null) {
+				return null;
+			}
+			lying.add(spot);
+		}
+		for (BlockPos base : pillars) {
+			for (int i = 0; i < height; i++) {
+				stone(level, base.above(i), pick(STONES, random));
+			}
+		}
+		for (BlockPos spot : lying) {
+			stone(level, spot, pick(STONES, random));
+		}
+		clearPlant(level, gap);
+		return new Site(Site.Kind.STANDING_STONES, gap.above(height - 1), gap);
+	}
+
+	/** Two pillars a block apart on flat ground, their lintel lying beside them as three blocks or three slabs. */
+	private static Site trilithon(WorldGenLevel level, RandomSource random, int x, int z) {
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		int height = WanderingsTuning.TRILITHON_HEIGHT;
+		boolean alongX = random.nextBoolean();
+		int side = random.nextBoolean() ? 2 : -2;
+		List<BlockPos> row = new ArrayList<>();
+		List<BlockPos> lintel = new ArrayList<>();
+		for (int a = -1; a <= 1; a++) {
+			BlockPos base = surfaceFloor(level, x + (alongX ? a : 0), z + (alongX ? 0 : a), y, 0);
+			BlockPos spot = surfaceFloor(level, x + (alongX ? a : side), z + (alongX ? side : a), y, WanderingsTuning.GROUND_STEP);
+			if (base == null || spot == null || !openColumn(level, base, height + 1)) {
+				return null;
+			}
+			row.add(base);
+			lintel.add(spot);
+		}
+		for (BlockPos base : List.of(row.getFirst(), row.getLast())) {
+			for (int i = 0; i < height; i++) {
+				stone(level, base.above(i), pick(STONES, random));
+			}
+		}
+		boolean slabs = random.nextFloat() < WanderingsTuning.TRILITHON_SLAB_CHANCE;
+		Block slab = pick(LINTEL_SLABS, random);
+		for (BlockPos spot : lintel) {
+			stone(level, spot, slabs ? slab : pick(STONES, random));
+		}
+		BlockPos door = row.get(1);
+		clearPlant(level, door);
+		return new Site(Site.Kind.TRILITHON, door.above(height), door.above(height - 1));
+	}
+
+	/** Two identical boulders (a 2 by 2 with one block on top) a block apart; one is missing a block its twin has. */
+	private static Site twinBoulders(WorldGenLevel level, RandomSource random, int x, int z) {
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		boolean alongX = random.nextBoolean();
+		int[][] cells = {{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+		List<BlockPos> twin = new ArrayList<>();
+		List<BlockPos> other = new ArrayList<>();
+		for (int[] c : cells) {
+			for (int start : new int[] {-2, 1}) {
+				int a = start + c[0];
+				BlockPos base = surfaceFloor(level, x + (alongX ? a : c[1]), z + (alongX ? c[1] : a), y, 0);
+				if (base == null || !openColumn(level, base, 2)) {
+					return null;
+				}
+				(start < 0 ? twin : other).add(base);
+			}
+		}
+		int top = random.nextInt(cells.length);
+		twin.add(twin.get(top).above());
+		other.add(other.get(top).above());
+		Block[] blocks = new Block[twin.size()];
+		for (int i = 0; i < blocks.length; i++) {
+			blocks[i] = pick(BOULDER_STONES, random);
+		}
+		int missing = random.nextInt(cells.length);
+		if (missing == top) {
+			missing = cells.length;
+		}
+		boolean flip = random.nextBoolean();
+		List<BlockPos> whole = flip ? other : twin;
+		List<BlockPos> broken = flip ? twin : other;
+		for (int i = 0; i < blocks.length; i++) {
+			stone(level, whole.get(i), blocks[i]);
+			if (i != missing) {
+				stone(level, broken.get(i), blocks[i]);
+			}
+		}
+		clearPlant(level, broken.get(missing));
+		return new Site(Site.Kind.TWIN_BOULDERS, broken.get(missing), whole.get(missing));
+	}
+
+	/** The ring's cells: offsets whose distance from the middle rounds to the radius. */
+	public static List<int[]> ring(int radius) {
+		List<int[]> cells = new ArrayList<>();
+		BlockPos.betweenClosed(-radius, 0, -radius, radius, 0, radius).forEach(p -> {
+			if (Math.round(Math.sqrt(p.getX() * p.getX() + p.getZ() * p.getZ())) == radius) {
+				cells.add(new int[] {p.getX(), p.getZ()});
+			}
+		});
+		return cells;
+	}
+
+	/** The open block over natural ground in column (x, z), if it is within this many blocks of height y. */
+	private static BlockPos surfaceFloor(WorldGenLevel level, int x, int z, int y, int step) {
+		int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		if (Math.abs(h - y) > step) {
+			return null;
+		}
+		BlockPos pos = new BlockPos(x, h, z);
+		BlockState ground = level.getBlockState(pos.below());
+		boolean natural = soil(ground) || ground.is(BlockTags.SAND) || ground.is(BlockTags.BASE_STONE_OVERWORLD);
+		return natural && open(level, pos) && ground.getFluidState().isEmpty() && sturdy(level, pos.below()) ? pos : null;
+	}
+
+	/** A cave floor (two air over a full block) at this block's height or up to this many blocks up or down. */
+	private static BlockPos caveFloor(WorldGenLevel level, BlockPos pos, int step) {
+		for (int dy = -step; dy <= step; dy++) {
+			BlockPos p = pos.above(dy);
+			if (level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir()
+					&& level.getBlockState(p.below()).getFluidState().isEmpty() && sturdy(level, p.below())) {
+				return p;
+			}
+		}
+		return null;
+	}
+
+	private static boolean soil(BlockState ground) {
+		return ground.is(BlockTags.DIRT) || ground.is(BlockTags.GRASS_BLOCKS);
+	}
+
+	/** Nothing but air or plants for this many blocks up from here. */
+	private static boolean openColumn(WorldGenLevel level, BlockPos base, int height) {
+		for (int i = 0; i < height; i++) {
+			if (!open(level, base.above(i))) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static void stone(WorldGenLevel level, BlockPos pos, Block block) {
+		clearPlant(level, pos);
+		level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS);
+		clearPlant(level, pos.above());
+	}
+
+	private static <T> T pick(List<T> list, RandomSource random) {
+		return list.get(random.nextInt(list.size()));
 	}
 
 	/** Higher than or level with the ground all around, and clearly above some of it. */

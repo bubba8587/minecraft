@@ -52,8 +52,40 @@ public class BubbasWanderingsReports {
 				.line("Spacing: the typical distance between neighbours on a square grid, sqrt(N) chunks. A structure's row is its")
 				.line("most generous case, one attempt per region before biome checks; a site try can also fail to find a spot.")
 				.line("Ours: " + WanderingsTuning.COLUMN_TRIES + " columns per kind before falling back to the next kind.").blank()
-				.table(List.of("What", "1 in N chunks", "Spacing (blocks)", "Times as rare as a surface site"), rows).write();
+				.table(List.of("What", "1 in N chunks", "Spacing (blocks)", "Times as rare as a surface site"), rows).blank()
+				.line("How each layer's chance is shared: the kind a chunk rolls first, by weight. A kind that finds no spot (a ring")
+				.line("outside its biomes, stones on broken ground) falls back to the others in turn, so lone blocks end up more common.").blank()
+				.table(List.of("Kind", "Surface weight", "Surface: 1 in N chunks", "Cave weight", "Cave: 1 in N chunks"), kindRows()).write();
 		helper.succeed();
+	}
+
+	private static List<List<String>> kindRows() {
+		int[][] w = {
+				{WanderingsTuning.SURFACE_LONE_WEIGHT, WanderingsTuning.CAVE_LONE_WEIGHT},
+				{WanderingsTuning.SURFACE_DIG_WEIGHT, WanderingsTuning.CAVE_DIG_WEIGHT},
+				{WanderingsTuning.SURFACE_CAMPFIRE_WEIGHT, WanderingsTuning.CAVE_CAMPFIRE_WEIGHT},
+				{WanderingsTuning.SURFACE_MUSHROOM_RING_WEIGHT, WanderingsTuning.CAVE_MUSHROOM_RING_WEIGHT},
+				{WanderingsTuning.SURFACE_FLOWER_RING_WEIGHT, 0},
+				{WanderingsTuning.SURFACE_STANDING_STONES_WEIGHT, 0},
+				{WanderingsTuning.SURFACE_TRILITHON_WEIGHT, 0},
+				{WanderingsTuning.SURFACE_TWIN_BOULDERS_WEIGHT, 0}};
+		String[] names = {"Lone block", "Dig pattern", "Cold campfire", "Mushroom ring", "Flower ring", "Standing stones", "Trilithon", "Twin boulders"};
+		int surfaceTotal = 0;
+		int caveTotal = 0;
+		for (int[] k : w) {
+			surfaceTotal += k[0];
+			caveTotal += k[1];
+		}
+		List<List<String>> rows = new ArrayList<>();
+		for (int i = 0; i < w.length; i++) {
+			rows.add(List.of(names[i], Integer.toString(w[i][0]), share(w[i][0], surfaceTotal, WanderingsTuning.SURFACE_CHUNK_CHANCE),
+					Integer.toString(w[i][1]), share(w[i][1], caveTotal, WanderingsTuning.CAVE_CHUNK_CHANCE)));
+		}
+		return rows;
+	}
+
+	private static String share(int weight, int total, float chance) {
+		return weight == 0 ? "-" : String.format(Locale.ROOT, "%.0f", total / (weight * (double) chance));
 	}
 
 	private static List<String> row(String what, double chunks, double surface) {

@@ -1,7 +1,9 @@
 // dte:B15
 package io.github.bubba8587.bubbas_wanderings.test;
 
+import io.github.bubba8587.bubbas_wanderings.site.Site;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Blocks;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -33,5 +35,40 @@ public class BubbasWanderingsCoreGameTest {
 	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20, skyAccess = true)
 	public void surfacePlacesDigOnFlatGround(GameTestHelper helper) {
 		new SitesGameTest().surfacePlacesDigOnFlatGround(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void mushroomRingPaysOnceWhenStoodIn(GameTestHelper helper) {
+		new SitesGameTest().ringPaysOnceWhenStoodIn(helper, Site.Kind.MUSHROOM_RING, Blocks.RED_MUSHROOM);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void flowerRingPaysOnceWhenStoodIn(GameTestHelper helper) {
+		new SitesGameTest().ringPaysOnceWhenStoodIn(helper, Site.Kind.FLOWER_RING, Blocks.CORNFLOWER);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void standingStonePaysOnce(GameTestHelper helper) {
+		new SitesGameTest().standingStonePaysOnce(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void trilithonPaysOnce(GameTestHelper helper) {
+		new SitesGameTest().trilithonPaysOnce(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void twinBouldersPayOnce(GameTestHelper helper) {
+		new SitesGameTest().twinBouldersPayOnce(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20, skyAccess = true)
+	public void surfacePlacesStonesAndRings(GameTestHelper helper) {
+		new SitesGameTest().surfacePlacesStonesAndRings(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void wanderiteBlockLikeEmerald(GameTestHelper helper) {
+		new SitesGameTest().wanderiteBlockLikeEmerald(helper);
 	}
 }

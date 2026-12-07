@@ -21,20 +21,26 @@ side: client and server
 **Bubba's Wanderings** is a Fabric mod that hides small puzzles all over the world: spot something out of place, put it right, and a Wanderite pops out.
 
 - Puzzle sites above ground and in caves, made only from natural blocks.
-- The Wanderite, a red gem each solved site pays once.
+- The Wanderite, a red gem each solved site pays once, and the Block of Wanderite.
 
 ## Puzzle sites
 
 - **Lone block:** a single mossy cobblestone where it doesn't belong: on a hilltop, a ledge or a tree top, or in a cave on a ledge or the tip of a stalagmite. Break it.
 - **Dig pattern:** an X of coarse dirt, podzol, packed mud or gravel on flat ground, or of gravel, coarse dirt or packed mud on a cave floor. Dig out the middle block.
 - **Cold campfire:** an unlit campfire on a lonely hilltop or in a cave mouth. Light it, with flint and steel, a fire charge or a fire arrow.
-- A wrong move never ruins a puzzle: dig the wrong block and fill it back with anything, or put a campfire back where one was broken, and try again.
-- Each site pays one Wanderite, once. It pops out with a chime and green sparkles.
+- **Mushroom ring:** a ring of small brown or red mushrooms on dark podzol in a forest, taiga or swamp, or on a cave floor. Stand in the middle.
+- **Flower ring:** a ring of one kind of flower in plains, meadows and flower forests. Stand in the middle.
+- **Standing stones:** a ring of stone pillars with one knocked over, its stones lying beside the gap. Rebuild it to the others' height with stone, cobblestone or mossy cobblestone.
+- **Trilithon:** two stone pillars whose lintel has fallen beside them. Put a stone block or slab across between their tops.
+- **Twin boulders:** two matching mossy boulders, one missing a block. Put back the same block its twin has there.
+- A wrong move never ruins a puzzle: dig the wrong block and fill it back with anything, put a campfire back where one was broken, or take a wrong block back out, and try again.
+- Each site pays one Wanderite, once. It pops out with a short chiming tune and a burst of sparkles.
 - About one site turns up every 80 blocks above ground, and as many underground.
 
 ## Wanderite
 
 - A red gem, lying on its side, found only by solving puzzle sites. It does nothing yet; traders will take it for their best goods.
+- **Block of Wanderite:** 9 Wanderite craft a block and a block crafts back into 9, like emeralds. It's mined with an iron pickaxe or better and works as a beacon base.
 
 ## Installation
 

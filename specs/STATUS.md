@@ -200,10 +200,10 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - parked: The Gust (wind-spirit idea; owner, 2026-12-04: write down for later due to balance difficulty)
 
 ## Bubba's Wanderings ([spec](wanderings/README.md))
-- built: Wanderite item ([§](wanderings/README.md#wanderite))
-- built: sites recorded on their chunk, checked on any block change, paying one Wanderite once ([§](wanderings/README.md#sites))
-- built: lone block, dig pattern and cold campfire sites, above ground and in caves, about 1 in 25 chunks each ([§](wanderings/README.md#where-sites-go))
-- designed: fairy ring, lily pad dive, flower pots on a bench, complete the pattern, wishing well, look-through, standing stones, stepping stones, flagpole ([§](wanderings/README.md#kinds-still-to-build))
+- built: Wanderite item and Block of Wanderite ([§](wanderings/README.md#wanderite), [§](wanderings/README.md#block-of-wanderite))
+- built: sites recorded on their chunk, checked on any block change or a player standing in a ring, paying one Wanderite once with a chime tune ([§](wanderings/README.md#sites))
+- built: lone block, dig pattern, cold campfire and mushroom ring sites above ground and in caves; flower ring, standing stones, trilithon and twin boulders above ground; about 1 in 25 chunks each layer ([§](wanderings/README.md#where-sites-go))
+- designed: lily pad dive, flower pots on a bench, complete the pattern, wishing well, look-through, stepping stones, flagpole, rune pattern ([§](wanderings/README.md#kinds-still-to-build))
 - designed: a Wanderite trade tier at the Wandering Trader and the three Wandering Visitors; goods not yet decided ([§](wanderings/README.md#open))
 - dropped: item frames, target blocks, polished stone in caves, flower counting or breaking in order, a treeline gap ([§](wanderings/README.md#kinds-still-to-build))
 

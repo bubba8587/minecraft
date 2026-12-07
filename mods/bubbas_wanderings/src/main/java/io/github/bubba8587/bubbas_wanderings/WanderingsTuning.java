@@ -10,14 +10,23 @@ public final class WanderingsTuning {
 	/** Columns a chunk tries for its site's kind before falling back to the next kind. */
 	public static final int COLUMN_TRIES = 12;
 
-	/** Surface kind weights: lone block, dig pattern, cold campfire. */
-	public static final int SURFACE_LONE_WEIGHT = 4;
-	public static final int SURFACE_DIG_WEIGHT = 3;
-	public static final int SURFACE_CAMPFIRE_WEIGHT = 3;
-	/** Cave kind weights: lone block, dig pattern, cold campfire (cave mouths only). */
+	/**
+	 * Surface kind weights (out of 16): lone block, dig pattern, cold campfire, mushroom ring, flower ring, standing stones,
+	 * trilithon, twin boulders. A kind that finds no spot falls back to the others.
+	 */
+	public static final int SURFACE_LONE_WEIGHT = 3;
+	public static final int SURFACE_DIG_WEIGHT = 2;
+	public static final int SURFACE_CAMPFIRE_WEIGHT = 2;
+	public static final int SURFACE_MUSHROOM_RING_WEIGHT = 2;
+	public static final int SURFACE_FLOWER_RING_WEIGHT = 2;
+	public static final int SURFACE_STANDING_STONES_WEIGHT = 2;
+	public static final int SURFACE_TRILITHON_WEIGHT = 1;
+	public static final int SURFACE_TWIN_BOULDERS_WEIGHT = 2;
+	/** Cave kind weights (out of 13): lone block, dig pattern, cold campfire (cave mouths only), mushroom ring. */
 	public static final int CAVE_LONE_WEIGHT = 4;
 	public static final int CAVE_DIG_WEIGHT = 4;
 	public static final int CAVE_CAMPFIRE_WEIGHT = 2;
+	public static final int CAVE_MUSHROOM_RING_WEIGHT = 3;
 
 	/** Hilltop: no ground this far out (8 compass points) is higher. */
 	public static final int HILL_RADIUS = 5;
@@ -32,10 +41,29 @@ public final class WanderingsTuning {
 	/** Cave mouth: open sky within this many blocks, at the floor's height. */
 	public static final int MOUTH_REACH = 5;
 
-	/** The solve flourish: sound volume and pitch, sparkle count. */
-	public static final float SOLVE_VOLUME = 0.7F;
-	public static final float SOLVE_PITCH = 1.5F;
+	/** Fairy rings: the ring's radius (2 = 12 mushrooms or flowers around a 3 by 3 middle). */
+	public static final int FAIRY_RING_RADIUS = 2;
+	/** Standing stones and fallen stones: how far each one's ground may sit above or below the middle's (rings and boulders stand on flat ground). */
+	public static final int GROUND_STEP = 1;
+	/** Standing stones: the ring's radius (8 pillars) and the pillars' height range. */
+	public static final int STONE_RING_RADIUS = 3;
+	public static final int STONE_MIN_HEIGHT = 2;
+	public static final int STONE_MAX_HEIGHT = 3;
+	/** Trilithon: the pillars' height (3 leaves a doorway 2 high under a lintel between their tops). */
+	public static final int TRILITHON_HEIGHT = 3;
+	/** Trilithon: chance its fallen lintel is three slabs rather than three blocks. */
+	public static final float TRILITHON_SLAB_CHANCE = 0.5F;
+
+	/** The solve tune: note block notes (0 to 24, 12 = middle pitch) played as chimes, the last doubled by a bell. */
+	public static final int[] SOLVE_TUNE = {12, 16, 19, 24};
+	/** Ticks between the tune's notes. */
+	public static final int SOLVE_NOTE_TICKS = 3;
+	/** The tune's volume (1 = a note block's; heard about 16 blocks out at full volume). */
+	public static final float SOLVE_VOLUME = 1.0F;
+	/** The solve burst: green sparkles, then end rod and wax sparkles and the end rods' drift speed. */
 	public static final int SOLVE_PARTICLES = 24;
+	public static final int SOLVE_SPARKLES = 8;
+	public static final double SOLVE_SPARKLE_SPEED = 0.05;
 
 	private WanderingsTuning() {
 	}
