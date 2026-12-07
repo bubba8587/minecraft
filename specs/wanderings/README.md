@@ -9,6 +9,9 @@
 - **Natural vanilla blocks only** (owner; B15 fewNewBlocks): no polished stone in caves, no item frames, no target blocks, no new blocks. Flower pots on a little wooden bench are "pushing it" but allowed, since villagers use them.
 - **Every puzzle can be retried** (owner): a site checks only the current state of its blocks, nothing gets used up, and any block of the right kind counts. Puzzles that a wrong move ruins for good (breaking flowers in order, say) are out.
 - **No crazy systems** (owner): one small shared system for every kind.
+- **Glide courses are fun, not safe** (owner, 2026-12-07): an Elytra with rockets is fast, so rings sit far apart; a course starts on a mountainside and runs out into open air along a curving path with diagonal rings; heights don't have to drop, and a course may go vertical. Rings look old and roughed up.
+- **Glide rings are rarer than the other structures** (owner, 2026-12-07): found less often than their 1 in 1,200 chunks, on their own grid; rarity from needing high ground is fine.
+- **Hanging bells hang in big spaces** (owner, 2026-12-07): a 3 by 3 roof, the bell chained down from it, and a 3 by 3 column of air about 10 deep beneath.
 - **Wanderite trade tier** at all four traders: the vanilla Wandering Trader, Explorer, Apothecary and Drover (see [Wanderite trades](#wanderite-trades)).
 - **The Wandering Visitors live here** (owner): the Wandering Explorer, Apothecary and Drover belong to Wanderings, so all four traders and their Wanderite trades are one mod. Reworked Mobs keeps trader posts and never depends on Wanderings.
 
@@ -290,5 +293,5 @@ Trades and Visitors:
 ## Open
 
 - Real-world mix (before the water layer; not re-surveyed): in the `sitesnatural` survey (seed 20261207, 1089 chunks around spawn, surface + cave) 64 sites came up, about 1 in 17 chunks against the 1 in 12.5 planned (oceans and broken ground refuse many kinds). Lone block 11+8, dig 1+2, campfire 1+2, mushroom ring 3+2, flower ring 3+0, standing stones 8+0, trilithon 3+0, twin boulders 5+0, lily dive 2+0, stepping stones 1+0, flower pots 1+0, pattern 5+2, rune pattern 0+4. Water kinds are rare because few chunks hold the right water; if play shows too few of a kind, raise its weight or column tries.
-- Density (owner, 2026-12-07): small sites 1 in 150 chunks on the surface and in caves, water sites 1 in 100; wishing wells, flagpoles and look-throughs each about 1 in 1,200 chunks realized (spacing set from measured success rates: wells 50% of tries, flagpoles 4%, look-throughs 12%; re-survey with `structuresnatural`).
+- Density (owner, 2026-12-07): small sites 1 in 150 chunks on the surface and in caves, water sites 1 in 100; wishing wells, flagpoles and look-throughs each about 1 in 1,200 chunks realized (spacing set from measured success rates: wells 50% of tries, flagpoles 4%, look-throughs 12%; re-survey with `structuresnatural`); glide rings 1 in 2,200 found (9% of tries), courses 1 in 3,400.
 - Mod icon: none yet (it must be made by a person, B14).
