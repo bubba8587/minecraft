@@ -9,7 +9,7 @@
 - **Natural vanilla blocks only** (owner; B15 fewNewBlocks): no polished stone in caves, no item frames, no target blocks, no new blocks. Flower pots on a little wooden bench are "pushing it" but allowed, since villagers use them.
 - **Every puzzle can be retried** (owner): a site checks only the current state of its blocks, nothing gets used up, and any block of the right kind counts. Puzzles that a wrong move ruins for good (breaking flowers in order, say) are out.
 - **No crazy systems** (owner): one small shared system for every kind.
-- **Wanderite trade tier** at all four traders: the vanilla Wandering Trader, Explorer, Apothecary and Drover. What they sell is still to be decided with the owner.
+- **Wanderite trade tier** at all four traders: the vanilla Wandering Trader, Explorer, Apothecary and Drover (see [Wanderite trades](#wanderite-trades)).
 
 ## How it works
 
@@ -93,6 +93,23 @@ outside its biomes, stones on broken ground) falls back to the others in turn, s
 | Twin boulders | 2 | 200 | 0 | - |
 <!-- /report:bubbas_wanderings-density -->
 
+## Wanderite trades
+
+Agreed in shape by the owner (not built yet): each trader offers one or two of its Wanderite trades per visit, a few uses each, on top of its normal emerald trades. The goods are things that are rare or impossible to get any other way, and nice rather than powerful: music discs suit it best. No finished Relic Maps. Wanderings adds the trades; the Explorer, Apothecary and Drover only exist with Reworked Mobs installed. One Wanderite is roughly 5 to 10 minutes of exploring on foot (a guess, judged in play).
+
+| Trader | Sells for Wanderite | Price | Normal way to get it |
+|---|---|---|---|
+| Wandering Trader | A rare music disc: Pigstep, Otherside, Relic, 5, Precipice, Creator or Creator (Music Box) | 4 | Bastion chests, dungeons, trail ruin brushing, ancient city fragments, trial vaults |
+| Wandering Trader | Heart of the Sea | 4 | One per buried treasure chest |
+| Explorer | A rare armor trim template: Silence, Ward, Eye, Vex, Wild, Coast, Spire or Wayfinder | 4 (Silence 6) | Silence is about 1 in 80 ancient city chests |
+| Explorer | A pottery sherd | 1 | Brushing suspicious sand and gravel |
+| Apothecary | Potion of Luck | 2 | Cannot be brewed in survival |
+| Apothecary | Enchanted Golden Apple | 6 | Chests only; uncraftable |
+| Apothecary | An effect gem (Infused Gems installed) | 3 | Gem loot |
+| Drover | A blue axolotl in a bucket | 3 | 1 in 1,200 axolotl breeds |
+| Drover | Diamond horse armor | 2 | Chests only; uncraftable |
+| Drover | A sniffer egg | 2 | Brushing warm ocean ruins |
+
 ## Kinds still to build
 
 Agreed by the owner (2026-12-07), not built yet:
@@ -136,7 +153,6 @@ Core (`BubbasWanderingsCoreGameTest`, bodies in `SitesGameTest`): each kind pays
 
 ## Open
 
-- The Wanderite trade tier: what each trader sells, and for how many.
 - Fallbacks skew the mix: in the `sitesnatural` survey (seed 20261207, 1089 chunks around spawn) 56 sites came up, about 1 in 19 chunks against the 1 in 12.5 planned, and lone blocks were 21 of the 41 surface sites; flat-ground kinds and biome-bound rings often find no spot. If play shows too few new kinds, raise their weights or their column tries.
 - Density is a starting guess. Play will tell whether 1 in 25 chunks each, above and below, feels right.
 - Mod icon: none yet (it must be made by a person, B14).
