@@ -1,6 +1,8 @@
 # The grand strings, and the gaps between them (2026-12-07)
 
-A high-level read of all eight mods as one set (B22 oneModSet): the threads that already run through several mods, and the places where a thread stops short. Ideas only; none are decided. Each gap names the cheapest pluck.
+A high-level read of all eight mods as one set (B22 oneModSet): the threads that already run through several mods, and the places where a thread stops short.
+
+**Owner, 2026-12-07: "none of those string ideas".** The design ideas below (A runes as words, B Wanderite as explorer currency, C light table, D in-game teaching, E per-player payouts, F trophy loop) are declined: don't propose them again. Only the tooling gaps G (playtest mirror) and H (tick budget) are being built.
 
 ## The strings
 
@@ -30,6 +32,3 @@ A high-level read of all eight mods as one set (B22 oneModSet): the threads that
 
 **H. No tick budget.** Two lag spikes today were vanilla's first-pickup cost made worse by our code stacking work on the same tick. Pluck: a "busy scene" report with every mod loaded (a camp at night, sleepers, a Fabricator, golems working) that prints server ms per tick, and a milestone check that fails on a spike over a set budget. *(Technical: build it.)*
 
-## Order I'd suggest
-
-Technical, no owner input: G, H, then C's audit and E's smoke test. Owner's picks: A (runes as words), B (Wanderite as explorer currency), F (trophy loop), D (in-game learning).
