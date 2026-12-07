@@ -86,7 +86,7 @@ Bubba's mods are built and tested as one set (B22 oneModSet): a mod that uses an
 
 ## Testing with other mods loaded
 
-`-PextraMods=<jar>[;<jar>...]` loads other mods' jars into a mod's dev runs (game tests and client tests) through `fabric.addMods`, next to Stormie's Spiders (`gradle/stormies-spiders.gradle`; Reworked Mobs and runs that load it). `python3 tools/compat-test.py <mod> <slug> [slug...] [--milestone] [--filter=<sel>] [--client=<parts>]` fetches 26.3 Fabric builds and their required Modrinth dependencies into `build/compat-mods/` and runs the target mod's tests against them. Client part `oracle` (Reworked Mobs) checks the terrain oracle on a normal world.
+`-PextraMods=<jar>[;<jar>...]` loads other mods' jars into a mod's dev runs (game tests and client tests) through `fabric.addMods`, next to Stormie's Spiders (`gradle/stormies-spiders.gradle`; Reworked Mobs and runs that load it). `python3 tools/compat-test.py <mod> <slug> [slug...] [--milestone] [--filter=<sel>] [--client=<parts>]` fetches 26.3 Fabric builds and their required Modrinth dependencies into `build/compat-mods/` (`tools/modrinth_fetch.py`, shared with `tools/probe.py`) and runs the target mod's tests against them. Client part `oracle` (Reworked Mobs) checks the terrain oracle on a normal world.
 
 ## Open
 

@@ -89,5 +89,6 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | any texture, `tools/*-textures.py`, `tools/pixelart.py`, `resourcepacks/` | `../specs/textures.md`, `art-todo.md` |
 | `decisions/`, `tools/dte.py`, `vendor/dte/` | `dte.md` |
 | `gradle/bubbas-deps.gradle`, `tools/one-mod-set.py`, any `fabric.mod.json` `depends` | `../specs/build.md` "Our mods as dependencies" |
+| `tools/probe.py` (playtest mirror), `tools/compat-test.py`, `tools/modrinth_fetch.py`, `.../bubbas_wanderings/test/ProbeClientGameTest` | `../specs/quality.md` "Which test", `../specs/compat.md` |
 | `player-docs/` | `../specs/player-docs.md` |
 | `.github/workflows/` | `../specs/quality.md` "CI on GitHub", `../specs/releasing.md` |

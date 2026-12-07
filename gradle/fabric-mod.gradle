@@ -296,6 +296,11 @@ tasks.matching { it.name == 'runClientGameTest' }.configureEach { t ->
 	if (clientTestsFilter.isPresent()) {
 		t.jvmArgs("-Dbubba.clientTests=${clientTestsFilter.get()}")
 	}
+	// Playtest mirror (tools/probe.py): -Pprobe=<json> names the seed, spot and radius the "probe" part reads.
+	def probeFile = providers.gradleProperty('probe')
+	if (probeFile.isPresent()) {
+		t.jvmArgs("-Dbubba.probe=${file(probeFile.get()).absolutePath}")
+	}
 }
 
 // Cristel Lib opt-out (specs/compat.md, Cristel Lib): data/cristellib/auto_config/<modid>.json turns off its auto

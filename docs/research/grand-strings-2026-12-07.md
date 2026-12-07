@@ -28,7 +28,7 @@ A high-level read of all eight mods as one set (B22 oneModSet): the threads that
 
 **F. Endgame rewards don't point anywhere.** The Fabricator ("why challenge it" is parked), Wither Captain, Boss Piglin and deep-sea fortresses each drop their own thing, but nothing asks for those things together. Pluck: one late recipe or beacon use that needs a trophy from each (a Captain's Helm shard, a Fabricator Heart, a fortress find), so the big fights form a loop. *(Design.)*
 
-**G. The playtest loop has no mirror.** Today's longest detour (Cristel Lib) came from not being able to see the owner's world. Pluck: a `tools/probe.py --seed --pos --facing --mods <list>` that rebuilds the owner's world with their mod list and returns a screenshot plus every structure and site near that spot. *(Technical: build it.)*
+**G. The playtest loop has no mirror.** Today's longest detour (Cristel Lib) came from not being able to see the owner's world. Pluck: a `tools/probe.py --seed --pos --facing --mods <list>` that rebuilds the owner's world with their mod list and returns a screenshot plus every structure and site near that spot. *(Technical: built as `tools/probe.py`, specs/quality.md "Which test".)*
 
 **H. No tick budget.** Two lag spikes today were vanilla's first-pickup cost made worse by our code stacking work on the same tick. Pluck: a "busy scene" report with every mod loaded (a camp at night, sleepers, a Fabricator, golems working) that prints server ms per tick, and a milestone check that fails on a spike over a set budget. *(Technical: build it.)*
 

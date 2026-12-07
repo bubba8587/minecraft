@@ -45,6 +45,7 @@ export JAVA_HOME=/opt/jdk25                      # Java 25; a fresh container: b
 ./gradlew :<mod>:build -PmilestoneTests          # + every milestone server game test
 ./gradlew :<mod>:runClientGameTest -PclientTests=<parts>   # client parts (names: specs/quality.md "Client test parts")
 python3 tools/report.py <mod> [name]             # numbers and traces as text, pasted into the spec's report block
+python3 tools/probe.py --seed S --pos X Y Z --rot YAW PITCH --mods lithostitched@2.0.6 tectonic   # the owner's world: screenshot, structures, sites
 python3 tools/vanilla-lint.py --check            # no new hand-rolled vanilla systems or stuck-able minds
 bash tools/ci-checks.sh                          # every quick CI check: docs-check (links, this file's budget), lint, generated files
 python3 tools/pack.py check|build [name]; python3 tools/packload.py [name]; python3 tools/packtest.py [name]   # packs
