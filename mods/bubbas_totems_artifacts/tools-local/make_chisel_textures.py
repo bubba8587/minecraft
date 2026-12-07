@@ -38,8 +38,8 @@ PARTS = {
 		(-10, 0, (14, 15, 16, 17), (WOOD_EDGE, WOOD_LIGHT, WOOD, DARK)),
 		(1, 2, (14, 15, 16, 17), (IRON_EDGE, IRON, IRON_SHADE, DARK)),
 		(3, 11, (14, 15, 16, 17), (IRON_EDGE, IRON_SHINE, IRON, DARK)),
-		(12, 13, (14, 15, 16), (IRON_EDGE, IRON_SHINE, DARK)),
-		(14, 14, (15,), (IRON_EDGE,)),
+		(12, 12, (14, 16), (IRON_EDGE, DARK)),
+		(13, 13, (15,), (IRON_EDGE,)),
 	],
 	32: [
 		(-28, -28, (30, 32), (DARK, DARK)),
@@ -54,7 +54,16 @@ PARTS = {
 }
 
 
+def check(size):
+	"""Every colour listed lands on a pixel: a pixel has s and t of the same parity, so an s with no t of its parity is lost."""
+	for t0, t1, ss, colours in PARTS[size]:
+		assert len(ss) == len(colours), (t0, t1)
+		for s in ss:
+			assert any((s - t) % 2 == 0 for t in range(t0, t1 + 1)), f"{size}x: t {t0}..{t1}, s {s} places no pixel"
+
+
 def chisel(size):
+	check(size)
 	img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
 	for t0, t1, ss, colours in PARTS[size]:
 		for x in range(size):
