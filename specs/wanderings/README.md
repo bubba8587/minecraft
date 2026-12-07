@@ -40,6 +40,9 @@ A **site** is one puzzle placed by worldgen. It is recorded on its chunk (a save
 | **Flower pots on a bench** | A bench 3 or 4 long on flat ground: upside-down stairs at the ends (legs out) and top slabs between, its wood by biome (spruce in taigas and snowy places, jungle, acacia in savannas, dark oak, birch, cherry, else oak). A pot on every seat, all one plant (a flower, a mushroom or an oak, spruce or birch sapling) but one: that one is empty or holds another plant. Not in oceans or beaches, nor in a chunk a village reaches | every pot holds the same plant (any plant, as long as they all match) | take plants out and put them back as often as you like |
 | **Complete the pattern** | A sparse shape of one ground block laid into flat ground, in a 5 by 5: a diamond of 8 cells or a plus of 9, one cell left as plain ground. The block is the dig pattern's: coarse dirt, podzol, packed mud or gravel on grass or dirt; gravel or coarse dirt on sand; gravel, coarse dirt or packed mud on a cave floor | the gap holds the shape's block (read from the next cell of the shape) | a wrong block comes out again |
 | **Rune pattern** | In caves only: a row of 4 to 6, or a grid of 2 or 3 rows of 3, of Totems & Artifacts chisel runes on a natural stone wall (stone, andesite, granite, diorite or calcite: carvings barely show on deepslate or tuff) beside a cave floor, each with open air in front. 2 or 3 different runes repeat along the row (grids: every row the same, or shifted one per row); one face is blank | the blank carries the rune of a cell the pattern repeats onto (the same Chisel carving, cycled or picked) | carve on: any wrong rune can be recarved. When it pays, every rune of the pattern lights up (glyphs fly to the Wanderite) for 2 seconds, then vanishes with a puff of end rod sparkles |
+| **Wishing well** | A worldgen structure: a rounded 4 by 4 ring of mossy cobblestone, cobblestone and stone round a 2 by 2 shaft 10 deep, dry but for its bottom 2 layers of water; 7 in 10 keep a fence-and-log frame in the biome's wood | an item in `#wishing_well_offerings` (a gold nugget) touches the well's water: one is taken, the Wanderite and the rest of the stack are thrown out over the rim | other items do nothing; nuggets keep working until it pays |
+| **Flagpole** | A worldgen structure on a summit at y 100 or more: a pole of 3 to 5 cobblestone and mossy cobblestone walls, its lantern lying 2 blocks off | a block in `#flagpole_lights` (`#minecraft:lanterns`) stands on top of the pole | anything else on top comes off again |
+| **Look-through** | A worldgen structure of two pieces: a stone arch and a carved pumpkin 100 to 160 blocks away facing it, with a clear sightline between; variants from a flagpole's peak and out to a sea islet | a player scoping a Spyglass, eye within 7 blocks of the opening, looks within 2 degrees of the pumpkin's spot through the opening, with nothing in the line | look again; the pumpkin's spot counts even if the pumpkin is gone |
 
 ### Where sites go
 
@@ -54,7 +57,16 @@ Two worldgen features, in every Overworld biome: `surface_site` (step `top_layer
 - **Open water** (lily dives): the middle is the surface block of a still-water column, every block of the 5 by 5 a water source with air or a lily pad over it, not in an ocean or beach biome.
 - **Water crossing** (stepping stones, surface and cave lakes): a still water surface with air two up; the line tries both axes; its stones stay inside the chunk, its banks may be just outside.
 - **Rune wall:** a light natural stone face beside a cave floor, with air in front of every cell.
-- **Surface only:** flower rings, standing stones, trilithons, twin boulders, lily dives and flower pot benches. **Above and below:** lone blocks, dig patterns, campfires, mushroom rings, stepping stones and patterns. **Caves only:** rune patterns.
+- **Surface only:** flower rings, standing stones, trilithons, twin boulders, lily dives, flower pot benches and the three structures ([Structures](#structures)). **Above and below:** lone blocks, dig patterns, campfires, mushroom rings, stepping stones and patterns. **Caves only:** rune patterns.
+
+### Structures
+
+Wishing wells, flagpoles and look-throughs are worldgen structures (`structure/`), not `SitePlacer` sites. Each built piece records an ordinary `Site` in its chunk's `Sites` attachment, so solving, paying once and the Seen It All event (`solved_<kind>`) all go through `Sites.solve`. One piece type, `bubbas_wanderings:site_piece` (`SitePiece`: WELL, FLAGPOLE, ARCH, SMALL_ARCH or PUMPKIN), builds every piece, clipped to the chunk being generated; every random choice is a hash of the piece's seed and the block, so a piece spanning chunks comes out the same in each. Step `surface_structures`, no terrain adaptation. Stone follows the biome: a mix of stone, cobblestone, mossy cobblestone and andesite; sandstone in deserts and on beaches; red sandstone in badlands. Well wood: oak, spruce (taiga, snowy plains), birch (birch forest) or dark oak (dark forest).
+
+- **Wishing well** (`WishingWellStructure`, `WishingWells`): all 16 columns dry, within `WELL_GROUND_STEP` 1 of each other, above sea level, in `#bubbas_wanderings:has_wishing_well` (plains, sunflower plains, meadow, forests, birch and dark forests, taigas, snowy plains and taiga, savanna, cherry grove, windswept forest; deserts are left to vanilla's desert well). Shaft `WELL_DEPTH` 10, lined, gravel and moss floor, water in the bottom `WELL_WATER_DEPTH` 2 layers only; a frame (two fence posts, a log beam 3 above the rim) on `WELL_FRAME_CHANCE` 0.7. The check: a mixin on `WaterFluid.entityInside` tests the site's water box (`Site.wellWater`); an offering takes one item, sends `WELL_SPLASH_PARTICLES` splashes and a bubble column up the shaft and throws the Wanderite and the rest of the stack out of the mouth over the rim (`WELL_SPIT_SIDEWAYS` 0.18, `WELL_SPIT_UP` 0.42) with the chime.
+- **Flagpole** (`FlagpoleStructure`): from the start chunk's highest ground it climbs uphill `FLAGPOLE_CLIMB_STEP` 4 blocks at a time for at most `FLAGPOLE_CLIMB_STEPS` 12, then block by block to the local top, which must be at or above `FLAGPOLE_MIN_Y` 100, dry, and the highest point within `FLAGPOLE_SUMMIT_RADIUS` 24 (rings sampled every 2 blocks). Biomes `#minecraft:is_overworld`: the height rule chooses. Pole of `FLAGPOLE_MIN_HEIGHT` 3 to `MAX_HEIGHT` 5 walls with a few foot stones; the lantern lies 2 blocks off, away from the view when there is one. Solved through `Site.solvedIn` like the other placing sites; pays on top of the pole. On `FLAGPOLE_RESTING_DEAD_CHANCE` 0.75 a Reworked Mobs skeleton sleeper lies 2 blocks aside, sometimes in a leather cap and boots, through Reworked Mobs' `api` hook `Crypts.placeRestingSleeper` (`RestingDead`, which builds none without the mod). `FLAGPOLE_VIEW_CHANCE` 0.5 try a look-through from the peak.
+- **Look-through** (`LookThroughStructure`, `Plans`, `Lookouts`): an arch and a carved pumpkin `LOOK_MIN_DISTANCE` 100 to `LOOK_MAX_DISTANCE` 160 apart, the pumpkin facing the arch. `Plans.look` plans from noise heights before anything is built: `LOOK_TRIES` 12 headings, each within `LOOK_MAX_SKEW` 20 degrees of a cardinal direction, big arch first, then small. A plan needs the arch on dry ground above sea level in `#bubbas_wanderings:has_look_through` (open land, beaches, stony shores, windswept hills, stony peaks, snowy slopes, rivers; oceans for the far end), its legs within `ARCH_GROUND_STEP` 2, the ground `LOOK_BEHIND` 4 behind it dry and within a block of the arch's (so a standing player's eye meets the opening), the sightline sampled every `LOOK_LINE_STEP` 4 blocks clearing the terrain by `LOOK_LINE_CLEARANCE` 1 and crossing only open biomes, a slope at most `LOOK_MAX_SLOPE` 0.6, and no village start within 8 chunks (the structure_set's `exclusion_zone`, as vanilla keeps outposts off villages). A water far end gets an islet of stone or sandstone columns from the sea floor. **From the peak** (`Plans.fromPeak`): a small arch `PEAK_FRAME_MIN_OUT` 3 to `PEAK_FRAME_MAX_OUT` 6 out from the flagpole summit, the pumpkin 100 to `PEAK_LOOK_MAX_DISTANCE` 120 away, at least `PEAK_LOOK_MIN_DROP` 15 lower and within 7 chunks of the start chunk. Arches: big on `ARCH_BIG_CHANCE` 0.65 (opening 3 wide, 3 tall, rounded with upside-down stairs), else small (1 wide, 2 tall, upside-down stair shoulders); slabs on the crown, stairs at the feet, filled down to the ground. The check (`Lookouts`, on the once-a-second location check): the player is scoping (`Player.isScoping`), the eye within `LOOK_REACH` 7 of the opening, looking within `LOOK_ANGLE` 2 degrees of the pumpkin, the eye-to-pumpkin line passing within `LOOK_OPENING_RADIUS` 1.5 of the opening's centre, the pumpkin's chunk loaded, and a block clip that misses or ends at the pumpkin; it pays out of the opening. The look-through scans the 3 by 3 chunks round the player itself; the well's water and the flagpole sit within `Site.REACH`.
+- **Render distance:** vanilla's default 12 chunks (about 190 blocks) draws every pumpkin; at 10 (160) the farthest sit on the edge, and below that they are neither drawn nor loaded (in single player the integrated server follows the client's render distance), so they can't be solved until the player turns it up.
 
 ## Wanderite
 
@@ -115,6 +127,19 @@ outside its biomes, stones on broken ground) falls back to another kind rolled b
 | Rune pattern | 0 | - | 2 | 250 |
 <!-- /report:bubbas_wanderings-density -->
 
+Structures (`python3 tools/report.py bubbas_wanderings structures`; spacing lives in each `structure_set` JSON, read by the report): one try per region, before each kind's ground rules.
+
+| What | 1 in N chunks | Spacing (blocks) | x a surface site |
+|---|---|---|---|
+| Wishing wells (spacing 12, separation 4) | 144 | 192 | x5.8 |
+| Flagpoles (spacing 8, separation 3) | 64 | 128 | x2.6 |
+| Look-throughs (spacing 10, separation 4, villages excluded 8 chunks) | 100 | 160 | x4.0 |
+| Surface site (ours) | 25 | 80 | x1.0 |
+| Vanilla villages (spacing 34) | 1156 | 544 | x46 |
+| Vanilla desert well (deserts only) | 1000 | 506 | x40 |
+
+Realized in the `structuresnatural` survey (seed 20261207, ±96 chunks, real biomes): wishing wells 112 of 289 tries (39%, 1 in 372 chunks of land and sea), flagpoles 32 of 625 (5%, 1 in 1250; 2 with a peak look-through), look-throughs 38 of 361 (11%, 1 in 950). Realized, all three sit near the desert well's rarity, gathered where their ground is: wells on lowland plains and forests, flagpoles in hills and mountains, look-throughs on open land and coasts. Ground height over those 37,249 chunks: 10% at y 62, median 67, 90% at 106, 99% at 128, max 185 (sea level 63); 12.4% of chunks reach y 100, so `FLAGPOLE_MIN_Y` puts flagpoles in the top eighth of the land.
+
 ## Compatibility
 
 Bubba's mods are built and tested as one set (B22 oneModSet). Totems & Artifacts is a dependency (`fabric.mod.json` `depends`; the build compiles against it and puts its jar on the dev runtime). Reworked Mobs and Infused Gems are coded as optional for now (`suggests`, load conditions, a hook registered only when the mod is loaded).
@@ -122,7 +147,7 @@ Bubba's mods are built and tested as one set (B22 oneModSet). Totems & Artifacts
 | Mod | Adds | Status |
 |---|---|---|
 | Totems & Artifacts | Rune pattern sites, carved and checked through its Chisel and its `api/RuneCarvings.CARVED` event. A Relic Map Shred among the Explorer's emerald sales, rolled by Totems' loot table `gameplay/trader_relic_shred`. | built |
-| Reworked Mobs | Its trader posts draw arrivals from the Visitors' pool, through Reworked Mobs' public hook `api/TraderPostArrivals.CHOOSE_TYPE` (`compat/ReworkedMobsTraderPosts`); the Visitors count for its "Open for Business" advancement. An inert resting undead beside each flagpole. | built; flagpole being built |
+| Reworked Mobs | Its trader posts draw arrivals from the Visitors' pool, through Reworked Mobs' public hook `api/TraderPostArrivals.CHOOSE_TYPE` (`compat/ReworkedMobsTraderPosts`); the Visitors count for its "Open for Business" advancement. An inert resting undead beside each flagpole. | built |
 | Infused Gems | An effect gem among the Apothecary's Wanderite trades ([Wanderite trades](#wanderite-trades)). | built |
 
 ## Wandering Visitors
@@ -183,11 +208,8 @@ Next to vanilla: the vanilla Wandering Trader's own sets are 2 buying, 2 uncommo
 
 ## Kinds still to build
 
-Agreed by the owner, not built yet:
+Every agreed kind is built.
 
-- **Wishing well:** a rustic ring with a deep, dry shaft and water only in the bottom block or two. Toss in an item (by default a gold nugget) and the Wanderite is spat out at the top.
-- **Look-through:** a natural-looking stone arch, built partly from slabs, with a carved pumpkin in the distance framed by it. It pays only while a player looks at the pumpkin through the arch with a Spyglass. The pumpkin stands well past normal sight, about 100 to 160 blocks away, so the site is a two-piece structure (arch and pumpkin) placed only where the line of sight between them is clear. The far end of that range is capped by the player's render distance. Variants: **from the peak** (scope down from a flagpole summit to a pumpkin in the valley) and **sea or cliff arch** (a natural sandstone or stone arch on a coast or cliff, pumpkin out on a tiny rock island or far below). Small arches and holes can be framed with stairs and upside-down stairs.
-- **Flagpole:** a few stone wall blocks standing as a pole, with its intended top block (a lantern, say) lying on the ground nearby. With Reworked Mobs installed, an inert resting undead ([graveyards](../graveyards.md) "resting dead") lies nearby. It generates only at the highest block in its area, above a minimum height.
 
 Maybes (the owner's own, not yet agreed): a keyhole tunnel look-through (might be tough to place); glow lichen constellations on dark cave ceilings, only in very recognisable patterns such as a creeper face; undamming a stream (could work, but tricky); a flower trail (50/50). Any other idea the owner didn't take up is out.
 
@@ -204,6 +226,10 @@ Dropped by the owner: item frames, target blocks, polished stone in caves, count
 - **Lily dives ride vanilla's water entry** (mixin at `Entity.updateFluidInteraction`'s `resetFallDistance` call): the fall distance only exists until that call clears it, and there is no event for entering water.
 - **Rune patterns listen to Totems & Artifacts' `RuneCarvings.CARVED`** (a Fabric event in its `api` package): carvings are chunk data, not block changes, so `sendBlockUpdated` never sees them.
 - **The solved runes' vanish is a short list ticked per level** (like the solve tune), cleared at once if the server stops so no rune stays lit.
+- **Well detection by a `WaterFluid.entityInside` mixin:** vanilla has no "item entered water" event; `entityInside` is vanilla's own per-block fluid contact call, so the check costs nothing when no item is in water and needs no scan or timer.
+- **Look check on the location trigger** (already hooked for the rings): a per-tick scoping check would cost 20 times as much for no gain. The raycast is vanilla's `ClipContext` block clip.
+- **Look-through start chunk at the sightline's midpoint:** `ChunkGenerator.createReferences` links a structure start only to chunks within 8 of it, so a 160-block structure starts in its middle; the peak variant keeps its pumpkin within 7 chunks of the start for the same reason.
+- **Summit climb and sightline in `Plans`:** vanilla has no "find the local top" or "line of sight over terrain" search; structures that care about ground (the desert well, jigsaw villages) sample `getBaseHeight` the same way, and `Plans.sightline` samples noise heights and biomes along the line.
 - **Prior art:** `tools/prior-art.py "korok hidden puzzles exploration collectibles"` found nothing for 26.3.
 
 ## Builder's choices
@@ -220,6 +246,9 @@ Dropped by the owner: item frames, target blocks, polished stone in caves, count
 - Twin boulders must match exactly (mossy cobblestone for mossy cobblestone); stone in a boulder means smelting cobblestone, which is the puzzle's one bit of work.
 - The Block of Wanderite's map colour is red, not the emerald's green.
 - The tuning class is `WanderingsTuning`, not the scaffold's `BubbasWanderingsTuning`.
+- Wishing wells skip deserts (vanilla's desert well lives there) and never sit on water; 7 in 10 keep a frame in the biome's wood.
+- Any lantern solves a flagpole (`#minecraft:lanterns`); the Wanderite appears on top of the pole. Half try a peak look-through, but few summits are flat enough (2 to 4 of 32 in the survey).
+- Look-through arches are 65% big (3 by 3 opening) and 35% small (1 by 2). The sightline never crosses forest biomes or runs more than 20 degrees off the arch's facing. The pumpkin's spot counts, not the pumpkin, so taking it never makes the site unsolvable.
 - Wanderite trade uses: 1 for one-of-a-kind goods (a disc, a trim, which smithing duplicates, a horn, the golden apple, a gem, the blue axolotl, which breeds true half the time); 2 for the sniffer egg (two make a breeding pair) and for Luck (one bottle is 5 minutes). Wandering traders never restock, so this is per visit.
 - The Wanderite tier comes last in the list, after the emerald trades, as higher villager levels do.
 - The effect gem is a rare-loot gem (Infused Gems' `loot_table/gems/rare` roll), not hard or ominous: 3 Wanderite shouldn't beat ancient city loot.
@@ -228,6 +257,13 @@ Dropped by the owner: item frames, target blocks, polished stone in caves, count
 ## Milestone test objectives
 
 Core (`BubbasWanderingsCoreGameTest`, bodies in `SitesGameTest`): each kind pays once when solved, can be retried after a wrong move, and never pays twice. Worldgen builds a lone block and a campfire on a hilltop, refuses a campfire on flat ground, lays a full X on flat dirt, and builds standing stones (gap open), a trilithon (lintel down) and twin boulders (twin block present, gap empty) on flat grass, and a flower ring of one flower in plains but not in a desert. Rings are solved through the real player tick. The Block of Wanderite crafts both ways and shares the emerald block's tags, hardness and drop. Also `lilyDivePaysOnce` (a 1-block drop into the middle and a long dive outside the ring pay nothing; a long dive into the middle pays once; again pays nothing), `steppingStonesPayOnce`, `flowerPotsPayOnce` (pots filled and emptied the way a player does), `patternPaysOnce`, `campfireInCaveRoom` (worldgen in a built stone room), `runePatternPaysOnce` (worldgen on a room wall; the real Chisel cycles wrong runes first, the right one pays once, the runes glow, and are gone after the glow). Milestone (`BubbasWanderingsMilestoneGameTest`): `surfacePlacesWaterKinds` (stepping stones across a pond with one sunk; no lily dive without a high bank, then a full ring once there is one), `surfacePlacesBenchAndPattern`. Client part `sites`: every kind, including lily dive, stepping stones (surface and cave), benches (plains, taiga), patterns (grass, sand, cave), packed ice and sandstone lone blocks, a cave-room campfire and two rune patterns. Still to test: cave placement (ledge, tip, mouth, floor X) in a built cave.
+
+Structures:
+
+- Core: `wishingWellPaysOnce` (a stick pays nothing; 3 nuggets pay 1 and 2 come back; another pays nothing more), `flagpolePaysOnce` (a torch does nothing, a lantern pays, a soul lantern pays nothing more), `lookThroughPaysOnce` (nothing without a spyglass, at 10 degrees off, standing past the arch or with dirt in the line; then it pays once).
+- Milestone (`StructuresMilestoneGameTest`): `lookThroughPlaced` (`/place structure` far out: distance in range, pumpkin present, opening clear, clip clear, pumpkin facing the arch), `wishingWellBuilt` (shaft dry above, water exactly 2 deep, rim, a dropped nugget pays), `flagpoleBuilt` (placement refused in the flat test world; the piece on a platform: walls, lantern, site; an islet pumpkin over water).
+- Unit (`PlansTest`): summits found on a cone, climbed to the higher top nearby, found from a mountain's flank, none past the climb, below min Y or under water; look-throughs on flat land (in range, facing the pumpkin, within the skew), none across a ridge, a sea islet on a coast, a peak view down a mountain with a flat top.
+- Client parts `structures` and `structuresnatural` (`specs/quality.md`).
 
 Trades and Visitors:
 

@@ -59,7 +59,7 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 - [[Ropes and Swinging Vines]] woven at a Loom for climbing, catenary spans, and inelastic pendulum swinging, plus [[The Glimmer]], a golden light-settling Allay companion.
 
 **[[Bubba's Wanderings]]**
-- Small [[Puzzle Sites]] above ground and in caves, each paying one [[Wanderite]]: break a [[Lone Block]], dig out a [[Dig Pattern]], light a [[Cold Campfire]], stand in a [[Fairy Ring]], rebuild [[Standing Stones]], put a [[Trilithon]]'s lintel back, match [[Twin Boulders]], take a [[Lily Pad Dive]], fix [[Stepping Stones]], a [[Flower Pot Bench]] or a pattern ([[Complete the Pattern]]), or carve a [[Rune Pattern]].
+- Small [[Puzzle Sites]] above ground and in caves, each paying one [[Wanderite]]: break a [[Lone Block]], dig out a [[Dig Pattern]], light a [[Cold Campfire]], stand in a [[Fairy Ring]], rebuild [[Standing Stones]], put a [[Trilithon]]'s lintel back, match [[Twin Boulders]], take a [[Lily Pad Dive]], fix [[Stepping Stones]], a [[Flower Pot Bench]] or a pattern ([[Complete the Pattern]]), carve a [[Rune Pattern]], toss a nugget into a [[Wishing Well]], light a [[Flagpole]], or spot a [[Look-Through]]'s pumpkin.
 - 9 Wanderite craft a [[Block of Wanderite]].
 - The [[Wandering Visitors]] and [[Wanderite Trades]] at every wandering trader.
 

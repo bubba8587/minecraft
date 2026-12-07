@@ -6,7 +6,7 @@
 > | | |
 > |---|---|
 > | **Type** | [[Puzzle Sites|Puzzle site]] (a small structure) |
-> | **Generates** | Above ground, on dry, even ground in plains, meadows, forests, taigas, snowy plains, savannas and cherry groves |
+> | **Generates** | Above ground, on dry, even ground in plains, meadows, forests, taigas, snowy plains, savannas, cherry groves and windswept forests |
 > | **Built from** | Mossy cobblestone, cobblestone and stone; a wooden frame on most |
 > | **Solved by** | Dropping a gold nugget into the water at the bottom |
 > | **Pays** | 1 [[Wanderite]], once |

@@ -274,6 +274,9 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Complete the pattern**: a site of a small diamond or plus of one ground block with one spot missing; putting that block there solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
 - **Rune pattern**: a cave site of repeating chisel runes on a stone wall with one blank face; carving the right rune solves it, then the runes glow and vanish. (`site/RuneLink`, `specs/wanderings/README.md`)
 - **Cave room**: a cave floor with open air 4 up and headroom 4 blocks round it, where cold campfires also generate. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Wishing well**: a structure site of a stone ring round a deep dry shaft with water at the bottom; a gold nugget touching the water solves it. (`structure/WishingWells`, `specs/wanderings/README.md`)
+- **Flagpole**: a structure site of a short wall pole on a summit at y 100 or more, its lantern lying beside it; a lantern on top solves it. (`structure/FlagpoleStructure`, `specs/wanderings/README.md`)
+- **Look-through**: a two-piece structure site, a stone arch and a carved pumpkin 100 to 160 blocks off; looking at the pumpkin through the arch with a Spyglass solves it. (`structure/Lookouts`, `specs/wanderings/README.md`)
 - **Solve tune**: the four rising note block chimes (last doubled by a bell) and sparkle burst every site plays when it pays. (`site/Sites`, `specs/wanderings/README.md`)
 
 ## Extra Recipes

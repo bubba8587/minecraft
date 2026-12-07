@@ -47,6 +47,9 @@ side: client and server
 | [[Flower Pot Bench]] | Flat ground away from villages | Make every pot hold the same plant |
 | [[Complete the Pattern]] | Flat ground; flat cave floors | Put the right block in the odd cell |
 | [[Rune Pattern]] | Cave walls | Carve the missing rune with a [[Chisel]] |
+| [[Wishing Well]] | Plains, forests, taigas, savannas | Toss a gold nugget into the water |
+| [[Flagpole]] | Hill and mountain tops, y 100 or higher | Put a lantern on top of the pole |
+| [[Look-Through]] | Open land and coasts; flagpole summits | Look at the far pumpkin through the arch with a Spyglass |
 
 ## Wanderite
 
