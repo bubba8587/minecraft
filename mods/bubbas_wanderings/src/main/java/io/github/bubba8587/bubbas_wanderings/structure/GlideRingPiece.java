@@ -25,9 +25,13 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
+import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
 
 /** A large circular 7x7 stone ring (grounded or floating) for glide-through arches and aerial ring courses. */
 public class GlideRingPiece extends StructurePiece {
+	/** A diagonal ring's outer radius in its plane. */
+	private static final double DIAGONAL_OUTER = 3.75;
 	private static final List<List<Block>> FULL = List.of(
 			List.of(Blocks.STONE, Blocks.STONE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE, Blocks.ANDESITE),
 			List.of(Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.CHISELED_SANDSTONE),
@@ -43,18 +47,19 @@ public class GlideRingPiece extends StructurePiece {
 
 	private final BlockPos center;
 	private final BlockPos courseStart;
-	private final Direction facing;
+	/** The direction flown through it: an octant, 0 south, clockwise (GlideCourse.dir). */
+	private final int octant;
 	private final int style;
 	private final boolean floating;
 	private final long seed;
 	private final List<BlockPos> allRings;
 
-	public GlideRingPiece(BlockPos center, BlockPos courseStart, Direction facing, int style, boolean floating, long seed, List<BlockPos> allRings) {
+	public GlideRingPiece(BlockPos center, BlockPos courseStart, int octant, int style, boolean floating, long seed, List<BlockPos> allRings) {
 		super(ModStructures.GLIDE_RING_PIECE, 0, new BoundingBox(center.getX() - 4, center.getY() - 8, center.getZ() - 4,
 				center.getX() + 4, center.getY() + 5, center.getZ() + 4));
 		this.center = center.immutable();
 		this.courseStart = courseStart.immutable();
-		this.facing = facing;
+		this.octant = octant;
 		this.style = style;
 		this.floating = floating;
 		this.seed = seed;
@@ -65,7 +70,7 @@ public class GlideRingPiece extends StructurePiece {
 		super(ModStructures.GLIDE_RING_PIECE, tag);
 		this.center = BlockPos.of(tag.getLongOr("Center", 0L));
 		this.courseStart = BlockPos.of(tag.getLongOr("CourseStart", 0L));
-		this.facing = Direction.from2DDataValue(tag.getIntOr("Facing", 0));
+		this.octant = tag.getIntOr("Octant", 0);
 		this.style = tag.getIntOr("Style", 0);
 		this.floating = tag.getBooleanOr("Floating", false);
 		this.seed = tag.getLongOr("Seed", 0L);
@@ -81,7 +86,7 @@ public class GlideRingPiece extends StructurePiece {
 	protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
 		tag.putLong("Center", center.asLong());
 		tag.putLong("CourseStart", courseStart.asLong());
-		tag.putInt("Facing", facing.get2DDataValue());
+		tag.putInt("Octant", octant);
 		tag.putInt("Style", style);
 		tag.putBoolean("Floating", floating);
 		tag.putLong("Seed", seed);
@@ -95,8 +100,14 @@ public class GlideRingPiece extends StructurePiece {
 	@Override
 	public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox chunkBB,
 			ChunkPos chunkPos, BlockPos referencePos) {
-		Direction side = facing.getClockWise();
 		int s = Math.min(Math.max(0, style), FULL.size() - 1);
+		Direction facing = Direction.from2DDataValue(octant / 2);
+		if (octant % 2 == 1) {
+			diagonal(level, chunkBB, s);
+			addSite(level, chunkBB, facing);
+			return;
+		}
+		Direction side = facing.getClockWise();
 		// Build a 7x7 octagonal ring (radius 3) centered on center, clearing the 5x5 inner opening
 		for (int u = -3; u <= 3; u++) {
 			for (int v = -3; v <= 3; v++) {
@@ -128,8 +139,41 @@ public class GlideRingPiece extends StructurePiece {
 				}
 			}
 		}
+		addSite(level, chunkBB, facing);
+	}
+
+	private void addSite(WorldGenLevel level, BoundingBox chunkBB, Direction facing) {
 		if (chunkBB.isInside(center)) {
 			Sites.add(level.getChunk(center), new Site(Site.Kind.GLIDE_ARCH, courseStart, center, facing, allRings));
+		}
+	}
+
+	/** A ring facing a diagonal: a two-block-thick band on the 45 degree plane, its opening cleared. */
+	private void diagonal(WorldGenLevel level, BoundingBox chunkBB, int s) {
+		Vec3 n = GlideCourse.dir(octant);
+		for (int dx = -4; dx <= 4; dx++) {
+			for (int dz = -4; dz <= 4; dz++) {
+				long band = Math.round((dx * n.x + dz * n.z) * Math.sqrt(2));
+				if (band < -1 || band > 2) {
+					continue;
+				}
+				double w = dx * -n.z + dz * n.x;
+				for (int dy = -4; dy <= 4; dy++) {
+					BlockPos p = center.offset(dx, dy, dz);
+					if (!chunkBB.isInside(p)) {
+						continue;
+					}
+					double r = Math.sqrt(w * w + dy * dy);
+					if (r < WanderingsTuning.GLIDE_RING_RADIUS) {
+						level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+					} else if ((band == 0 || band == 1) && r <= DIAGONAL_OUTER) {
+						level.setBlock(p, pick(FULL.get(s), p, 1).defaultBlockState(), Block.UPDATE_CLIENTS);
+						if (!floating && dy < 0 && Math.sqrt(w * w + (dy - 1) * (dy - 1)) > DIAGONAL_OUTER) {
+							fillDown(level, chunkBB, p.below(), s);
+						}
+					}
+				}
+			}
 		}
 	}
 

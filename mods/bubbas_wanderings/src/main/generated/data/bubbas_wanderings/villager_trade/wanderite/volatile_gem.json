@@ -1,5 +1,6 @@
 {
   "given_item_modifier": {
+    "type": "bubbas_infused_gems:random_gem",
     "infusion": [
       2,
       3,
@@ -11,7 +12,6 @@
       2,
       3
     ],
-    "type": "bubbas_infused_gems:random_gem",
     "variant": "any"
   },
   "gives": {

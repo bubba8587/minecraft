@@ -1,5 +1,6 @@
 {
   "given_item_modifier": {
+    "type": "bubbas_infused_gems:random_gem",
     "effects": [
       "minecraft:luck",
       "minecraft:hero_of_the_village",
@@ -15,7 +16,6 @@
       1,
       2
     ],
-    "type": "bubbas_infused_gems:random_gem",
     "variant": "normal"
   },
   "gives": {

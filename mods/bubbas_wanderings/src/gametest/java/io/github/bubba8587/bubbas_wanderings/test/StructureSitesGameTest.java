@@ -231,7 +231,7 @@ public class StructureSitesGameTest {
 		helper.succeed();
 	}
 
-	/** Glide arch and aerial course: gliding through a single ring pays once; a course requires all rings without touching ground. */
+	/** Glide arch and aerial course: gliding through a single ring pays once; a course requires all rings without touching ground; diagonal rings count only through their opening. */
 	public void glideArchAndCoursePayOnce(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos single = helper.absolutePos(MID.above(4));
@@ -281,6 +281,37 @@ public class StructureSitesGameTest {
 		player.snapTo(r2.getX() + 0.5, r2.getY() + 0.5 - mid, r2.getZ() + 0.5);
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
 		check(helper, 2, "completing all three course rings without touching ground");
+		land(player);
+
+		// A course heading north-east: its rings face the diagonal, read from their neighbours.
+		List<BlockPos> diag = new java.util.ArrayList<>();
+		for (int k = 0; k < 4; k++) {
+			diag.add(helper.absolutePos(MID.above(9).offset(3 * k - 4, 0, 4 - 3 * k)));
+		}
+		for (BlockPos r : diag) {
+			Sites.add(level.getChunkAt(r), new Site(Site.Kind.GLIDE_ARCH, diag.getFirst(), r, Direction.NORTH, diag));
+		}
+		helper.assertTrue(io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.axis(diag, 1) == 5, "the rings face north-east");
+		BlockPos d1 = diag.get(1);
+		Vec3 across = new Vec3(1, 0, 1).normalize();
+		Vec3 rim = Vec3.atCenterOf(d1).add(across.scale(4.0)).add(0, -mid, 0);
+		player.snapTo(rim.x - 1.5, rim.y, rim.z + 1.5);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		player.snapTo(rim.x + 1.5, rim.y, rim.z - 1.5);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		player.snapTo(diag.get(2).getX() + 0.5, diag.get(2).getY() + 0.5 - mid, diag.get(2).getZ() + 0.5);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		player.snapTo(diag.get(3).getX() + 0.5, diag.get(3).getY() + 0.5 - mid, diag.get(3).getZ() + 0.5);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		land(player);
+		check(helper, 2, "passing beside a diagonal ring's rim, then the rest of the course");
+		for (BlockPos r : diag) {
+			player.snapTo(r.getX() + 0.5 - 1.5, r.getY() + 0.5 - mid, r.getZ() + 0.5 + 1.5);
+			io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+			player.snapTo(r.getX() + 0.5 + 1.5, r.getY() + 0.5 - mid, r.getZ() + 0.5 - 1.5);
+			io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		}
+		check(helper, 3, "flying the diagonal course through every ring");
 		helper.succeed();
 	}
 

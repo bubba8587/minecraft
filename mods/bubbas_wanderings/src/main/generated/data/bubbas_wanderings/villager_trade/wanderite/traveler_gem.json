@@ -1,5 +1,6 @@
 {
   "given_item_modifier": {
+    "type": "bubbas_infused_gems:random_gem",
     "effects": [
       "minecraft:speed",
       "minecraft:jump_boost",
@@ -17,7 +18,6 @@
       1,
       2
     ],
-    "type": "bubbas_infused_gems:random_gem",
     "variant": "any"
   },
   "gives": {

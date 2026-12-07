@@ -84,7 +84,7 @@ public final class GlideRings {
 						continue;
 					}
 					BlockPos ringPos = site.fallen().isEmpty() ? site.pos() : site.ref();
-					if (!passesThrough(prev, center, Vec3.atCenterOf(ringPos), site.face())) {
+					if (!passesThrough(prev, center, Vec3.atCenterOf(ringPos), axis(site))) {
 						continue;
 					}
 					if (site.fallen().isEmpty()) {
@@ -97,8 +97,18 @@ public final class GlideRings {
 		}
 	}
 
-	/** Whether the move prev→cur touches the cylinder along the ring's axis (no axis: a sphere around the centre). */
-	static boolean passesThrough(Vec3 prev, Vec3 cur, Vec3 ring, @Nullable Direction axis) {
+	/** The direction flown through a ring: a course ring's from its neighbours (as GlideRingPiece built it), else its face. */
+	static @Nullable Vec3 axis(Site site) {
+		int octant = site.fallen().isEmpty() ? -1 : GlideCourse.axis(site.fallen(), site.ref());
+		if (octant >= 0) {
+			return GlideCourse.dir(octant);
+		}
+		Direction face = site.face();
+		return face == null ? null : new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
+	}
+
+	/** Whether the move prev→cur touches the cylinder along the ring's axis (a unit vector; none: a sphere around the centre). */
+	static boolean passesThrough(Vec3 prev, Vec3 cur, Vec3 ring, @Nullable Vec3 axis) {
 		double r = WanderingsTuning.GLIDE_RING_RADIUS;
 		double depth = WanderingsTuning.GLIDE_RING_DEPTH;
 		if (axis == null) {
@@ -107,7 +117,7 @@ public final class GlideRings {
 		if (prev.distanceToSqr(cur) > WanderingsTuning.GLIDE_MAX_SWEEP * WanderingsTuning.GLIDE_MAX_SWEEP) {
 			prev = cur;
 		}
-		Vec3 n = new Vec3(axis.getStepX(), axis.getStepY(), axis.getStepZ());
+		Vec3 n = axis;
 		Vec3 p0 = prev.subtract(ring);
 		Vec3 p1 = cur.subtract(ring);
 		double a0 = p0.dot(n);

@@ -8,6 +8,7 @@ import io.github.bubba8587.bubbas_wanderings.BubbasWanderings;
 import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BiomeTags;
@@ -1290,7 +1291,7 @@ public final class SitePlacer {
 			return null;
 		}
 		BlockPos ceiling = null;
-		for (int dy = WanderingsTuning.BELL_CAVE_CLEARANCE + 1; dy <= WanderingsTuning.BELL_CAVE_MAX_HEIGHT; dy++) {
+		for (int dy = 1; dy <= WanderingsTuning.BELL_CAVE_MAX_HEIGHT; dy++) {
 			BlockPos p = floor.above(dy);
 			if (!level.getBlockState(p).isAir()) {
 				if (level.getBlockState(p).isFaceSturdy(level, p, Direction.DOWN)) {
@@ -1303,15 +1304,32 @@ public final class SitePlacer {
 			return null;
 		}
 		BlockPos bellPos = ceiling.below();
-		for (int k = 0; k < WanderingsTuning.BELL_CAVE_CLEARANCE; k++) {
-			if (!level.getBlockState(bellPos.below(k)).isAir()) {
-				return null;
-			}
+		if (!underRoof(level, bellPos)) {
+			return null;
 		}
 		BlockState bell = Blocks.BELL.defaultBlockState()
 				.setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.CEILING);
 		level.setBlock(bellPos, bell, Block.UPDATE_CLIENTS);
 		return new Site(Site.Kind.HANGING_BELL, bellPos);
+	}
+
+	/** Whether a bell here hangs under a real roof: a clear box round and below it, the 3x3 over it solid and most of the box's roof. */
+	public static boolean underRoof(BlockGetter level, BlockPos bell) {
+		int r = WanderingsTuning.BELL_CLEAR_RADIUS;
+		int roof = 0;
+		for (BlockPos top : BlockPos.betweenClosed(bell.offset(-r, 1, -r), bell.offset(r, 1, r))) {
+			boolean solid = level.getBlockState(top).isFaceSturdy(level, top, Direction.DOWN);
+			if (!solid && Math.abs(top.getX() - bell.getX()) <= 1 && Math.abs(top.getZ() - bell.getZ()) <= 1) {
+				return false;
+			}
+			roof += solid ? 1 : 0;
+		}
+		for (BlockPos p : BlockPos.betweenClosed(bell.offset(-r, -WanderingsTuning.BELL_CLEAR_DEPTH, -r), bell.offset(r, 0, r))) {
+			if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty() || !level.getFluidState(p).isEmpty()) {
+				return false;
+			}
+		}
+		return roof >= WanderingsTuning.BELL_ROOF_MIN;
 	}
 
 	/** Whether open sky lies a couple of blocks to some side: an overhang, not a cave. */
@@ -1333,8 +1351,7 @@ public final class SitePlacer {
 			// Check for a natural overhang below the surface in this column
 			for (int cy = y - 2; cy >= y - WanderingsTuning.BELL_OVERHANG_DEPTH && cy > level.getMinY() + 4; cy--) {
 				BlockPos p = new BlockPos(x, cy, z);
-				if (level.getBlockState(p).isFaceSturdy(level, p, Direction.DOWN) && level.getBlockState(p.below()).isAir()
-						&& level.getBlockState(p.below(2)).isAir() && level.getBlockState(p.below(3)).isAir() && openSide(level, p.below(2))) {
+				if (level.getBlockState(p).isFaceSturdy(level, p, Direction.DOWN) && underRoof(level, p.below()) && openSide(level, p.below(2))) {
 					BlockPos bellPos = p.below();
 					BlockState bell = Blocks.BELL.defaultBlockState()
 							.setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.CEILING);

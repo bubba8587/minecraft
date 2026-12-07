@@ -348,7 +348,8 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 		sites.sort(Comparator.comparingDouble(s -> s.pos().distSqr(BlockPos.ZERO)));
 		for (Site site : sites) {
 			boolean surfaceOnly = site.kind() == Site.Kind.FLOWER_RING || site.kind() == Site.Kind.STANDING_STONES || site.kind() == Site.Kind.TRILITHON
-					|| site.kind() == Site.Kind.TWIN_BOULDERS || site.kind() == Site.Kind.LILY_DIVE || site.kind() == Site.Kind.FLOWER_POTS;
+					|| site.kind() == Site.Kind.TWIN_BOULDERS || site.kind() == Site.Kind.LILY_DIVE || site.kind() == Site.Kind.FLOWER_POTS
+					|| site.kind() == Site.Kind.RUNE_MONOLITH;
 			boolean cave = !surfaceOnly && site.pos().getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, site.pos().getX(), site.pos().getZ()) - 2;
 			int[] n = counts.computeIfAbsent(site.kind(), k -> new int[2]);
 			if (n[cave ? 1 : 0]++ == 0) {
@@ -366,11 +367,25 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 
 	/** A player's-eye view of a site: the nearest open spot a few blocks out and up that sees it, looking at it. */
 	private static Shot view(ServerLevel level, Site site, String name) {
-		boolean monolith = site.kind() == Site.Kind.RUNE_MONOLITH;
-		Direction face = site.kind() == Site.Kind.RUNE_PATTERN ? site.runeFace(level) : monolith ? site.face() : null;
-		for (double out = monolith ? 9.5 : 3.5; face != null && out >= 1.5; out -= 1) {
+		if (site.kind() == Site.Kind.RUNE_MONOLITH) {
+			Vec3 a = Vec3.atCenterOf(site.pos());
+			Vec3 b = Vec3.atCenterOf(site.ref());
+			Vec3 mid = a.add(b).scale(0.5);
+			Vec3 across = b.subtract(a).normalize();
+			Vec3 out = new Vec3(-across.z, 0, across.x);
+			for (int sign : new int[] {1, -1}) {
+				Vec3 eye = mid.add(out.scale(8 * sign)).add(across.scale(3)).add(0, 2, 0);
+				if (level.getBlockState(BlockPos.containing(eye)).isAir()) {
+					Vec3 d = mid.subtract(eye);
+					return new Shot("sitesnatural-" + name, eye, (float) Math.toDegrees(Math.atan2(-d.x, d.z)),
+							(float) Math.toDegrees(Math.atan2(-d.y, Math.sqrt(d.x * d.x + d.z * d.z))));
+				}
+			}
+		}
+		Direction face = site.kind() == Site.Kind.RUNE_PATTERN ? site.runeFace(level) : null;
+		for (double out = 3.5; face != null && out >= 1.5; out -= 1) {
 			Vec3 runes = Vec3.atCenterOf(site.pos());
-			Vec3 eye = runes.add(face.getStepX() * out, monolith ? 1.5 : 0.4, face.getStepZ() * out);
+			Vec3 eye = runes.add(face.getStepX() * out, 0.4, face.getStepZ() * out);
 			if (level.getBlockState(BlockPos.containing(eye)).isAir()) {
 				Vec3 d = runes.subtract(eye);
 				return new Shot("sitesnatural-" + name, eye, (float) Math.toDegrees(Math.atan2(-d.x, d.z)),
@@ -381,7 +396,8 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 		for (int dist = 7; dist >= 3; dist--) {
 			for (int i = 0; i < 8; i++) {
 				double angle = i * Math.PI / 4;
-				for (double up = 2.5; up >= 0.5; up -= 1) {
+				boolean bell = site.kind() == Site.Kind.HANGING_BELL;
+				for (double up = bell ? -1.5 : 2.5; up >= (bell ? -3.5 : 0.5); up -= 1) {
 					Vec3 eye = target.add(-Math.sin(angle) * dist, up, Math.cos(angle) * dist);
 					BlockPos at = BlockPos.containing(eye);
 					if (!level.getBlockState(at).isAir() || !level.getBlockState(at.below()).isAir()) {

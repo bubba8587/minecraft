@@ -261,15 +261,18 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 				}
 				String name = "structuresnatural-glide-" + (course ? "course" : "arch");
 				Site first = rings.getFirst();
-				Vec3 axis = Vec3.atLowerCornerOf(first.face().getUnitVec3i());
+				Vec3 axis = course ? io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.dir(
+						io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.axis(first.fallen(), 0)) : Vec3.atLowerCornerOf(first.face().getUnitVec3i());
 				Vec3 side = new Vec3(-axis.z, 0, axis.x);
 				Vec3 c = Vec3.atCenterOf(first.ref());
-				shot(context, sp, server, c.subtract(axis.scale(14)).add(0, 1, 0), c, name + "-head-on");
+				shot(context, sp, server, c.add(axis.scale(14)).add(0, 2, 0), c, name + "-from-the-air");
 				shot(context, sp, server, c.add(side.scale(16)).add(0, 4, 0), c, name + "-side");
 				if (course) {
+					shot(context, sp, server, c.add(0, 1, 0), Vec3.atCenterOf(rings.get(1).ref()), name + "-pilot");
 					Vec3 last = Vec3.atCenterOf(rings.getLast().ref());
 					Vec3 mid = c.add(last).scale(0.5);
-					shot(context, sp, server, mid.add(side.scale(48)).add(0, 18, 0), mid, name + "-overview");
+					Vec3 eye = server.computeOnServer(sv -> overview(sv.overworld(), rings));
+					shot(context, sp, server, eye, mid, name + "-overview");
 				}
 			}
 		}
@@ -367,6 +370,45 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 		}
 		System.out.println("[structures] no glide_arch " + (course ? "course" : "single ring") + " within 40 regions of spawn");
 		return List.of();
+	}
+
+	/** A spot that sees a course's first, middle and last rings: high behind its launch, else off to the side and above. */
+	private static Vec3 overview(ServerLevel level, List<Site> rings) {
+		Vec3 first = Vec3.atCenterOf(rings.getFirst().ref());
+		Vec3 last = Vec3.atCenterOf(rings.getLast().ref());
+		Vec3 mid = first.add(last).scale(0.5);
+		Vec3 along = last.subtract(first);
+		double span = along.length();
+		Vec3 side = new Vec3(-along.z, 0, along.x).normalize();
+		List<Vec3> look = List.of(first, mid, last);
+		Vec3 ahead = along.multiply(1, 0, 1).normalize();
+		for (double up = 16; up <= 64; up += 8) {
+			Vec3 eye = first.subtract(ahead.scale(24)).add(0, up, 0);
+			boolean clear = level.getBlockState(BlockPos.containing(eye)).isAir();
+			for (Vec3 at : look) {
+				clear &= level.clip(new ClipContext(eye, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()))
+						.getBlockPos().distToCenterSqr(at) <= 25;
+			}
+			if (clear) {
+				return eye;
+			}
+		}
+		for (double up : new double[] {0.25, 0.45, 0.7}) {
+			for (double out : new double[] {0.7, 1.0, 1.3}) {
+				for (int sign : new int[] {1, -1}) {
+					Vec3 eye = mid.add(side.scale(span * out * sign)).add(0, span * up, 0);
+					boolean clear = level.getBlockState(BlockPos.containing(eye)).isAir();
+					for (Vec3 at : look) {
+						clear &= level.clip(new ClipContext(eye, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()))
+								.getBlockPos().distToCenterSqr(at) <= 25;
+					}
+					if (clear) {
+						return eye;
+					}
+				}
+			}
+		}
+		return mid.add(0, span * 0.8, 0);
 	}
 
 	/** A player's-eye spot a few blocks out and up that sees this point. */

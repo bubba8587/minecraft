@@ -229,14 +229,17 @@ public final class WanderingsTuning {
 	public static final int MONOLITH_RUNE_MIN_Y = 1;
 	public static final int MONOLITH_RUNE_MAX_Y = 4;
 
-	/** Hanging bells: high-Y surface threshold, cave ceiling clearance, and player payout search radius. */
+	/** Hanging bells: high-Y surface threshold and player payout search radius. */
 	public static final int BELL_SURFACE_MIN_Y = 90;
-	public static final int BELL_CAVE_CLEARANCE = 3;
 	public static final double BELL_PLAYER_SEARCH = 32.0;
 	/** Hanging bells: tallest cave roof searched, overhang search depth below a high surface, and flat-ground (flower/chair) chance. */
 	public static final int BELL_CAVE_MAX_HEIGHT = 14;
 	public static final int BELL_OVERHANG_DEPTH = 12;
 	public static final float BELL_FLAT_CHANCE = 0.25F;
+	/** Hanging bells: the clear box around and under a bell (radius, depth below it), and the least solid roof blocks over that box (of 25). */
+	public static final int BELL_CLEAR_RADIUS = 2;
+	public static final int BELL_CLEAR_DEPTH = 4;
+	public static final int BELL_ROOF_MIN = 18;
 
 	/** Glide-through arch and rare aerial ring course. */
 	public static final int GLIDE_MIN_DROP = 8;
@@ -244,16 +247,25 @@ public final class WanderingsTuning {
 	/** Glide rings: half-length of the counted cylinder in front of and behind a ring, and the longest tick move swept (longer: a teleport). */
 	public static final double GLIDE_RING_DEPTH = 2.0;
 	public static final double GLIDE_MAX_SWEEP = 8.0;
-	/** Aerial courses: per-ring drop range, sideways drift, and least clearance above the ground across a ring's width. */
-	public static final int GLIDE_COURSE_DROP_MIN = 4;
-	public static final int GLIDE_COURSE_DROP_MAX = 7;
-	public static final int GLIDE_COURSE_DRIFT = 6;
+	/** Aerial courses: launch ground height and the drop ahead of it (within LOOK blocks), and how far behind the start chunk the launch may be. */
+	public static final int GLIDE_COURSE_LAUNCH_MIN_Y = 100;
+	public static final int GLIDE_COURSE_LAUNCH_DROP = 16;
+	public static final int GLIDE_COURSE_LAUNCH_LOOK = 24;
+	public static final int GLIDE_COURSE_LAUNCH_BACK_MIN = 40;
+	public static final int GLIDE_COURSE_LAUNCH_BACK_MAX = 104;
+	/** Aerial courses: rings along the spline, their spacing along it, its bend and S-wiggle in degrees, the end's height change and the mid-course hump or dip, either way. */
+	public static final float GLIDE_COURSE_CHANCE = 0.35F;
+	public static final int GLIDE_COURSE_MIN_RINGS = 4;
+	public static final int GLIDE_COURSE_MAX_RINGS = 6;
+	public static final int GLIDE_COURSE_SPACING_MIN = 44;
+	public static final int GLIDE_COURSE_SPACING_MAX = 60;
+	public static final int GLIDE_COURSE_BEND_MAX = 60;
+	public static final int GLIDE_COURSE_WIGGLE_MAX = 30;
+	public static final int GLIDE_COURSE_RISE_MAX = 24;
+	public static final int GLIDE_COURSE_BUMP_MAX = 12;
+	/** Aerial courses: least clearance above the ground across a ring's width, and along the path between rings (rings lift to keep it). */
 	public static final int GLIDE_COURSE_CLEARANCE = 6;
-	public static final float GLIDE_COURSE_CHANCE = 0.15F;
-	public static final int GLIDE_COURSE_MIN_RINGS = 3;
-	public static final int GLIDE_COURSE_MAX_RINGS = 5;
-	public static final int GLIDE_COURSE_STEP_MIN = 24;
-	public static final int GLIDE_COURSE_STEP_MAX = 32;
+	public static final int GLIDE_COURSE_PATH_CLEARANCE = 4;
 	public static final int GLIDE_COURSE_SEARCH_CHUNKS = 7;
 
 	private WanderingsTuning() {
