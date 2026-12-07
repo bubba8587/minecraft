@@ -98,6 +98,8 @@ public final class DrownedMind {
 	/** Hunting a boat: no new path to the hull before this game time, nor while the hull is within a block of where the last path went. */
 	private long boatPathAt;
 	private @Nullable Vec3 boatPathedTo;
+	/** Hunting a rider: the boat they sat in last tick. */
+	private @Nullable AbstractBoat riderBoat;
 	private boolean huntingBoat;
 	private boolean inBreakBeat;
 	private final Travel<BlockPos> travel = new Travel<>(DrownedTuning.PATH_TRIES, DrownedTuning.SPOT_FORGET_TICKS, DrownedTuning.PATH_PAUSE_TICKS);
@@ -768,6 +770,7 @@ public final class DrownedMind {
 		boatHitAt = 0L;
 		boatPathAt = 0L;
 		boatPathedTo = null;
+		riderBoat = null;
 		grabAt = 0L;
 		huntingBoat = false;
 		inBreakBeat = false;
@@ -816,10 +819,18 @@ public final class DrownedMind {
 		if (boat != null) {
 			huntingBoat = true;
 			inBreakBeat = false;
+			riderBoat = boat;
 			tickBoat(drowned, level, target, boat, time);
 			return;
 		}
 		huntingBoat = false;
+		if (riderBoat != null) {
+			if (riderBoat.isRemoved()) {
+				// Their boat broke: the break beat.
+				grabAt = Math.max(grabAt, time + DrownedTuning.BOAT_BREAK_BEAT);
+			}
+			riderBoat = null;
+		}
 		if (time < grabAt) {
 			inBreakBeat = true;
 			if (drowned.getTarget() != null) {
@@ -861,6 +872,7 @@ public final class DrownedMind {
 				level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, drowned.getSoundSource(), 1.0F, 1.0F);
 				huntingBoat = false;
 				inBreakBeat = true;
+				riderBoat = null;
 				grabAt = time + DrownedTuning.BOAT_BREAK_BEAT;
 				return;
 			}

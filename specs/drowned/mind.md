@@ -66,10 +66,29 @@ Every state except IDLE also ends (to IDLE) when the drowned is riding something
   - **Who:** a player it could hold, riding a boat or raft that is on the water, found by the same once-a-second look as swimmers (32 blocks, in its sight, day and night). Not passive mobs in boats, not empty boats, not a boat on land, and not at all with the `mobGriefing` rule off.
   - **The chase:** as for a swimmer (the tell, 0.16 blocks a tick), aimed at the hull. Out of the water, or with the rider out of sight, it follows vanilla's path to the hull, searched again on vanilla MeleeAttackGoal's interval (every 4-10 ticks, and only when the boat has moved a block or the last path ended; `BOAT_REPATH_TICKS`). A rowed boat does about 0.4, so a boat that keeps moving gets away; the hunt's 30s limit and "two failed hunts, then 30s alone" apply.
   - **The blows:** within reach of the hull (1.0 block, box to box) it waits 0.5s, then hits the hull every 1.25s: vanilla's "zombie pounding a wooden door" sound, its arm swing, and vanilla's own boat damage (`VehicleEntity.hurtServer`: the boat rocks, the rider's screen shows nothing). Each blow is 3 damage, a zombie's hit. A vanilla boat takes 10 x damage, breaks above 40 and mends 1 a tick, so the **fourth blow breaks it, 3.75s after the first** (`BoatBlowsTest`). Two drowned break it faster.
-  - **The break:** vanilla's boat break (it drops its item, chest boats their contents), the "door breaks" sound, and the riders fall in. 0.5s later it may grab the player, as any swimmer. A player who steps out of the boat on their own is hunted as a swimmer at once, with no beat.
+  - **The break:** vanilla's boat break (it drops its item, chest boats their contents), the "door breaks" sound, and the riders fall in. 0.75s later it may grab the player, as any swimmer: every drowned hunting that rider waits out the same beat, whoever broke the boat (the mind remembers the rider's boat and sees it gone). The beat is off vanilla's 0.5s item pickup delay, so the rider picking the boat's item back up and the grab are separate ticks (see "Cost of a boat break"). A player who steps out of the boat on their own is hunted as a swimmer at once, with no beat.
   - **It never hits the rider:** while its victim is in a boat it has no vanilla attack target.
   - **Getting away:** row off, kill it or hit it (hits don't stop a hunt), or get the boat onto land.
   - Trace: `python3 tools/report.py mobs boatHunt`.
+  - **Cost of a boat break** (owner's playtest, 2026-12-07: "lagged for just a moment on drowned breaking boats"). Measured, server and client apart:
+    - **Server, where the cost is.** Our mind is cheap at the break: a blow is 0.06 ms; no searches, re-paths or packet bursts. The cost is vanilla's, mostly the first time in a session (cold code): the killing blow with a rider aboard (the rider's dismount search, the item drop), the rider picking up the boat's item 10 ticks later (vanilla's `inventory_changed` criteria over every recipe advancement, recipe unlocks, the advancement tree's visibility pass and its update packets), and the grab (Ankle Biter granted). `python3 tools/report.py mobs boatDestroyParts` (table below).
+    - **Spread over ticks, not stacked:** a beat equal to vanilla's 10-tick pickup delay puts the grab and the pickup on one tick (measured 67 ms, then 41 ms), and a beat only the breaker waits out lets another drowned grab on the break's own tick (break, grab and grant together: 61.5 ms). So every drowned waits 15 ticks: break, pickup and grab are three ticks, 42, 33 and 17 ms the first time in a cold test server, under 10 ms each once warm (`boatBreakCost`).
+    - **Client:** frames stay at 2-20 ms through the break; one 42-56 ms frame the first time only (the recipe and advancement toasts and the first held-player pose), none after. The owner's shaders aren't in the test client, so that part is a floor.
+    - Check: `boatBreakIsOneBeatForEveryDrownedAndCheap` (below); per-tick numbers: `python3 tools/report.py mobs boatBreakCost`; the client split: client part `boatlag`.
+
+<!-- report:drowned-boat-destroy-parts -->
+Oak boats on the pit, a fresh survival rider for each, 25 rounds; ms on the server thread (a tick has 50 ms).
+
+| Part | First (cold) | Median after | Worst after |
+|---|---|---|---|
+| A blow that doesn't break it | 6.02 | 0.04 | 0.15 |
+| Boat killed, rider aboard (the rider gets off) | 5.69 | 0.29 | 0.67 |
+| Boat item dropped | 0.26 | 0.07 | 0.15 |
+| Whole break (the killing blow: all three) | 0.95 | 0.44 | 1.14 |
+| Rider picks up the boat's item (vanilla: inventory_changed criteria, recipe unlocks) | 33.33 | 4.46 | 51.15 |
+| Rider grabbed: starts riding a drowned (Ankle Biter granted) | 3.04 | 0.38 | 0.58 |
+<!-- /report:drowned-boat-destroy-parts -->
+
 - **Grabbable (D4, B18):** players and passive mobs (animals, villagers) that can drown, by vanilla's combat rules (above). Nothing invisible, riding, or ridden.
 - **DRAG:**
   - The victim rides the drowned ([grip-and-poses.md](grip-and-poses.md#why-the-victim-rides-the-drowned)), held by the ankles in front of it ([grip-and-poses.md](grip-and-poses.md#held-by-the-ankles)).
@@ -165,7 +184,7 @@ Owner: "you have them fully parked in one position forever".
 | Hunts swimmers from (vanilla 35) | players 32 blocks, passive mobs 16, in sight, afloat or under water |
 | Hunt speed in water (vanilla drowned about 0.05 sideways; a player swims 0.11, sprint-swims 0.28) | 0.16 a tick, reached over 1s |
 | Hunt grab reach / gives up | 1.0 / 40 blocks away, or the victim 2s out of the water |
-| Blows on a boat (vanilla zombie hit: 3 damage every 1s; a boat breaks above 4 damage's worth, mending 0.1 a tick) | 3 damage every 1.25s, the first 0.5s after reaching it; the 4th breaks it (3.75s); 0.5s more before the grab |
+| Blows on a boat (vanilla zombie hit: 3 damage every 1s; a boat breaks above 4 damage's worth, mending 0.1 a tick) | 3 damage every 1.25s, the first 0.5s after reaching it; the 4th breaks it (3.75s); 0.75s more before any drowned grabs (vanilla's item pickup delay: 0.5s) |
 | Surge reach | 4.5 blocks; victim between 1 below and 2.5 above the surface |
 | Back turned | drowned more than 100 degrees from the victim's facing |
 | Lunge speed / grab reach / leaves the water up to | 0.3 a tick / 0.8 / ~3.5 blocks |
