@@ -128,9 +128,10 @@ def suite = milestoneTests ? 'full' : 'core'
 def reportName = providers.gradleProperty('report')
 def reportRun = reportName.isPresent()
 // Shared core tests for published mods (gradle/shared-gametest/): added to every published mod's gametest source set and
-// core entrypoints. NamesGameTest: every id other mods display has an en_us name (specs/compat.md).
+// core entrypoints. NamesGameTest: every id other mods display has an en_us name (specs/compat.md). PickBlockGameTest:
+// middle-click on every block and placed entity of ours gives an item (specs/quality.md "Pick block").
 def publishedMod = !(project.findProperty('internal') == 'true')
-def sharedCoreTests = publishedMod ? ['io.github.bubba8587.shared.test.NamesGameTest'] : []
+def sharedCoreTests = publishedMod ? ['io.github.bubba8587.shared.test.NamesGameTest', 'io.github.bubba8587.shared.test.PickBlockGameTest'] : []
 // Dev32xPacks (client entrypoint of the test mod): registers each mod's resourcepacks/<modid>_32x/ as a built-in pack
 // in test runs only, for the -32x screenshots. Players get those textures from resourcepacks/bubbas_32x (B16).
 def sharedDev32xPacks = 'io.github.bubba8587.shared.test.Dev32xPacks'

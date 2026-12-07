@@ -160,6 +160,8 @@ public final class CampCommand {
 			CampKind kind = CampKind.valueOf(StringArgumentType.getString(c, "kind").toUpperCase(java.util.Locale.ROOT));
 			CampTuning.Size size = CampTuning.Size.valueOf(StringArgumentType.getString(c, "size").toUpperCase(java.util.Locale.ROOT));
 			CampPiece piece = build(c.getSource().getLevel(), BlockPos.containing(c.getSource().getPosition()), kind, size, seed);
+			io.github.bubba8587.bubbas_reworked_mobs.shared.world.BuiltStructures.record(c.getSource().getLevel(),
+					kind.nether() ? Camps.OUTPOST_KEY : Camps.CAMP_KEY, net.minecraft.world.level.ChunkPos.containing(piece.centre()), java.util.List.of(piece));
 			c.getSource().sendSuccess(() -> Component.literal("Built a %s %s camp at %s (seed %d).".formatted(size.id(), kind.id(),
 					piece.centre().toShortString(), seed)), true);
 			return 1;

@@ -47,6 +47,7 @@ public final class GraveyardCommand {
 			ServerLevel level = c.getSource().getLevel();
 			long seed = level.getRandom().nextLong();
 			CryptYardPiece piece = build(level, BlockPos.containing(c.getSource().getPosition()), seed, size.maxSize(), size.maxSize(), crypt, state, wealth);
+			recordYard(level, piece);
 			BoundingBox box = piece.getBoundingBox();
 			c.getSource().sendSuccess(() -> Component.literal("Built a %s %s yard%s (seed %d), %d %d %d to %d %d %d.".formatted(size.name().toLowerCase(java.util.Locale.ROOT),
 					state.name().toLowerCase(java.util.Locale.ROOT), crypt ? " with a " + wealth.name().toLowerCase(java.util.Locale.ROOT) + " crypt" : "", seed,
@@ -61,10 +62,20 @@ public final class GraveyardCommand {
 	private static int place(CommandContext<CommandSourceStack> c, boolean crypt, long seed) {
 		ServerLevel level = c.getSource().getLevel();
 		BlockPos at = BlockPos.containing(c.getSource().getPosition());
-		BoundingBox box = placeAt(level, at, crypt, seed);
+		CryptYardPiece built = build(level, at, crypt, seed);
+		recordYard(level, built);
+		BoundingBox box = built.getBoundingBox();
 		c.getSource().sendSuccess(() -> Component.literal("Built a crypt yard%s from %d %d %d to %d %d %d (seed %d).".formatted(
 				crypt ? " with a crypt" : "", box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ(), seed)), true);
 		return 1;
+	}
+
+	/** A command-built yard (and its crypt's attachments) recorded as a crypt_yard structure, as worldgen records one. */
+	private static void recordYard(ServerLevel level, CryptYardPiece piece) {
+		java.util.List<net.minecraft.world.level.levelgen.structure.StructurePiece> pieces = new java.util.ArrayList<>();
+		pieces.add(piece);
+		pieces.addAll(io.github.bubba8587.bubbas_reworked_mobs.api.Crypts.attachments(piece));
+		io.github.bubba8587.bubbas_reworked_mobs.shared.world.BuiltStructures.record(level, Graveyards.CRYPT_YARD_KEY, net.minecraft.world.level.ChunkPos.containing(piece.gate()), pieces);
 	}
 
 	/** As {@link #build}, returning the box. */

@@ -146,6 +146,12 @@ public class RelicVaultPiece extends StructurePiece {
 		return new BlockPos(door.getX(), door.getY(), door.getZ() + (kind.length + 1) / 2);
 	}
 
+	/** The room's inside, past the door (feet heights, floor to ceiling). */
+	public BoundingBox room() {
+		return new BoundingBox(door.getX() - kind.halfWidth, door.getY(), door.getZ() + 1, door.getX() + kind.halfWidth, door.getY() + HEIGHT - 1,
+				door.getZ() + kind.length);
+	}
+
 	private static int topZ(BlockPos door) {
 		return door.getZ() - 2 - RelicTuning.STAIR_STEPS;
 	}

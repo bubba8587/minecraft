@@ -182,7 +182,7 @@ Built: source `mods/bubbas_totems_artifacts/advancements.json` (`python3 tools/a
 - `undying_idol`: **V** `placed_block`, block `totem_statue` and tool `minecraft:totem_of_undying`
 - `relic_shred`: **V** `inventory_changed` `relic_map_shred`
 - `relic_map`: **V** `inventory_changed` `filled_map` carrying the `bubbas_totems_artifacts:relic_shred` component (item predicate `predicates`, any value)
-- `relic_vault`: **V** `location` in structure `bubbas_totems_artifacts:relic_vault`
+- `relic_vault`: **V** `location` with player condition `bubbas_totems_artifacts:in_relic_vault` (in any relic vault's room, crypt vaults included; `specs/totems-artifacts/relics.md`)
 - `grand_vault`: **V** `player_generates_container_loot` `bubbas_totems_artifacts:chests/relic_vault_grand`
 - `crypt_vault` *(cross-mod: Reworked Mobs)*: **V** `player_generates_container_loot` `bubbas_totems_artifacts:chests/relic_vault_crypt`
 - `all_totems`: **V** `inventory_changed` (one criterion per totem, all 11 required)

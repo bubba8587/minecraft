@@ -129,6 +129,8 @@ public final class SoulfireLava {
 	}
 
 	public static void initialize() {
+		// Pick block and asItem: a cauldron, as vanilla aliases its filled cauldrons in Items
+		Item.BY_BLOCK.put(CAULDRON, Items.CAULDRON);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, BubbasWorldTweaks.id("soulfire_lava_pool"), SoulfireLavaPoolFeature.CODEC);
 		registerCauldronInteractions();
 		registerDispenserBehavior();

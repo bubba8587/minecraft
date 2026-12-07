@@ -102,10 +102,11 @@ public record RunePanel(List<BlockPos> cells, Direction face, List<Integer> rune
 
 	/** Lights or puts out every cell's rune; each lit one is toward the panel's nearest vault (its enchanting particles fly there). */
 	public void light(Level level, boolean lit) {
+		java.util.Map<BlockPos, BlockPos> toward = new java.util.HashMap<>();
 		for (BlockPos cell : cells) {
-			BlockPos nearest = vaults.stream().min(java.util.Comparator.comparingDouble(v -> v.distSqr(cell))).orElse(null);
-			Runes.light(level, cell, face, lit, nearest);
+			toward.put(cell, vaults.stream().min(java.util.Comparator.comparingDouble(v -> v.distSqr(cell))).orElse(null));
 		}
+		Runes.lightAll(level, face, lit, toward);
 	}
 
 	private void open(ServerLevel level, Player player) {

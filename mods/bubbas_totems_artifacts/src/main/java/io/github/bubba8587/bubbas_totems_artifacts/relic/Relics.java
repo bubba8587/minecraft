@@ -37,6 +37,10 @@ public final class Relics {
 	public static final StructurePieceType VAULT_PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE,
 			BubbasTotemsArtifacts.id("relic_vault"), (StructurePieceType.ContextlessType) RelicVaultPiece::new);
 
+	/** The named vaults' structure (worldgen, and command-built vaults recorded as one). */
+	public static final ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> VAULT_STRUCTURE = ResourceKey.create(Registries.STRUCTURE,
+			BubbasTotemsArtifacts.id("relic_vault"));
+
 	private Relics() {
 	}
 
@@ -50,6 +54,7 @@ public final class Relics {
 		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, BubbasTotemsArtifacts.id("relic_shreds"), RelicShredRecipe.SERIALIZER);
 		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, BubbasTotemsArtifacts.id("random_relic_shred"), RelicShredFunction.MAP_CODEC);
 		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, BubbasTotemsArtifacts.id("random_relic_map"), RelicMapFunction.MAP_CODEC);
+		Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, BubbasTotemsArtifacts.id("in_relic_vault"), InRelicVault.MAP_CODEC);
 		RelicLoot.initialize();
 		RelicCommand.initialize();
 		CreativeModeTabEvents.modifyOutputEvent(ModCreativeTabs.MAIN_KEY).register(output -> {
