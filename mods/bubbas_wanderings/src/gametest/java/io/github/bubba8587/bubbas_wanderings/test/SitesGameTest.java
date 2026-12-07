@@ -35,6 +35,10 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.chunk.storage.SerializableChunkData;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.server.commands.FillBiomeCommand;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -125,6 +129,10 @@ public class SitesGameTest {
 			helper.assertTrue(every.value().criteria().containsKey(kind.getSerializedName()), "the checklist has " + kind.getSerializedName());
 		}
 		helper.assertTrue(every.value().criteria().size() == Site.Kind.values().length, "the checklist has nothing but site kinds");
+		for (String own : List.of("look_through", "wishing_well")) {
+			var adv = level.getServer().getAdvancements().get(io.github.bubba8587.bubbas_wanderings.BubbasWanderings.id(own));
+			helper.assertTrue(adv != null && adv.value().criteria().size() == 1, "the " + own + " has its own advancement too");
+		}
 		helper.setBlock(MID, SitePlacer.LONE_BLOCK);
 		addSite(helper, Site.Kind.LONE_BLOCK, MID);
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -509,7 +517,12 @@ public class SitesGameTest {
 		});
 	}
 
-	/** Worldgen in a pond: a ring of lily pads by a high bank, and stepping stones across, one sunk; nothing without the high bank. */
+	/**
+	 * Worldgen in a pond: stepping stones across, one sunk. A lily pad dive only with natural ground at least
+	 * LILY_DIVE_HEIGHT over the water within a sprint-jump of the ring: never by flat banks, a gentle river-mouth shore,
+	 * a tree or a plank tower, a bank a block too low, a cliff a block too far back, or in the ocean. Its ring keeps
+	 * at least LILY_MIN_PADS pads and usually misses a few.
+	 */
 	public void surfacePlacesWaterKinds(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		RandomSource random = RandomSource.create(6);
@@ -523,17 +536,112 @@ public class SitesGameTest {
 		Block stone = level.getBlockState(stones.ref()).getBlock();
 		helper.assertTrue(SitePlacer.STEPPING_STONE_BLOCKS.contains(stone), "the stones are natural stone, got " + stone);
 		helper.assertTrue(level.getBlockState(stones.pos()).is(Blocks.WATER) && level.getBlockState(stones.pos().below()).is(stone), "the gap's stone is sunk");
+
+		BlockPos middle = helper.absolutePos(new BlockPos(10, 2, 10));
+		pond(helper);
+		noDive(helper, middle, "flat banks");
+		BlockPos.betweenClosed(14, 2, 0, 19, 2, 19).forEach(p -> helper.setBlock(p, Blocks.SAND));
+		for (int x = 15; x <= 19; x++) {
+			int rise = Math.round((x - 14) * 0.8F);
+			for (int y = 3; y <= 2 + rise; y++) {
+				for (int z = 0; z <= 19; z++) {
+					helper.setBlock(new BlockPos(x, y, z), Blocks.SAND);
+				}
+			}
+		}
+		noDive(helper, middle, "a sand bar and a gentle river-mouth shore, dive height only 7 blocks out");
+		pond(helper);
+		BlockPos.betweenClosed(14, 3, 10, 14, 8, 10).forEach(p -> helper.setBlock(p, Blocks.OAK_LOG));
+		helper.setBlock(new BlockPos(14, 9, 10), Blocks.OAK_LEAVES);
+		BlockPos.betweenClosed(10, 3, 14, 10, 8, 14).forEach(p -> helper.setBlock(p, Blocks.OAK_PLANKS));
+		noDive(helper, middle, "only a tree and a plank tower overlook the ring");
+		pond(helper);
+		int cliffHeight = 2 + WanderingsTuning.LILY_DIVE_HEIGHT;
+		int near = 10 + WanderingsTuning.LILY_RING_RADIUS + WanderingsTuning.LILY_JUMP_REACH;
+		cliff(helper, near + 1, cliffHeight);
+		noDive(helper, middle, "a cliff a block more than a sprint-jump back");
+		pond(helper);
+		cliff(helper, near, cliffHeight - 1);
+		noDive(helper, middle, "a bank a block too low");
+		pond(helper);
+		cliff(helper, near, cliffHeight);
+		var biomes = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
+		var before = level.getBiome(middle);
+		try {
+			FillBiomeCommand.fill(level, helper.absolutePos(new BlockPos(-8, -4, -8)), helper.absolutePos(new BlockPos(27, 12, 27)), biomes.getOrThrow(Biomes.OCEAN));
+			noDive(helper, middle, "in the ocean");
+		} finally {
+			FillBiomeCommand.fill(level, helper.absolutePos(new BlockPos(-8, -4, -8)), helper.absolutePos(new BlockPos(27, 12, 27)), before);
+		}
+		Site dive = SitePlacer.surface(level, random, Site.Kind.LILY_DIVE, middle.getX(), middle.getZ());
+		helper.assertTrue(dive != null && dive.pos().equals(middle), "a lily pad ring under a cliff " + WanderingsTuning.LILY_DIVE_HEIGHT
+				+ " over the water, a sprint-jump away, got " + dive);
+		helper.assertTrue(level.getBlockState(middle.above()).isAir(), "open water in the middle");
+		int fewest = Integer.MAX_VALUE;
+		int most = 0;
+		for (int seed = 0; seed < 20; seed++) {
+			BlockPos.betweenClosed(middle.offset(-2, 1, -2), middle.offset(2, 1, 2)).forEach(p -> level.setBlock(p, Blocks.AIR.defaultBlockState(), 3));
+			helper.assertTrue(SitePlacer.surface(level, RandomSource.create(seed), Site.Kind.LILY_DIVE, middle.getX(), middle.getZ()) != null, "the ring again");
+			int pads = 0;
+			for (int[] o : SitePlacer.ring(WanderingsTuning.LILY_RING_RADIUS)) {
+				pads += level.getBlockState(middle.offset(o[0], 1, o[1])).is(Blocks.LILY_PAD) ? 1 : 0;
+			}
+			fewest = Math.min(fewest, pads);
+			most = Math.max(most, pads);
+		}
+		int spots = SitePlacer.ring(WanderingsTuning.LILY_RING_RADIUS).size();
+		helper.assertTrue(fewest >= WanderingsTuning.LILY_MIN_PADS, "every ring keeps at least " + WanderingsTuning.LILY_MIN_PADS + " pads, fewest " + fewest);
+		helper.assertTrue(fewest < spots, "rings miss a few pads, fewest " + fewest + " of " + spots);
+		helper.succeed();
+	}
+
+	/** Refills the test area with grass round a pond 7 by 7 and 2 deep from (7, 1, 7) to (13, 2, 13), clearing everything above. */
+	private static void pond(GameTestHelper helper) {
+		BlockPos.betweenClosed(0, 3, 0, 19, 9, 19).forEach(p -> helper.setBlock(p, Blocks.AIR));
 		BlockPos.betweenClosed(0, 1, 0, 19, 2, 19).forEach(p -> helper.setBlock(p, p.getY() == 2 ? Blocks.GRASS_BLOCK : Blocks.DIRT));
 		BlockPos.betweenClosed(7, 1, 7, 13, 2, 13).forEach(p -> helper.setBlock(p, Blocks.WATER));
-		BlockPos middle = helper.absolutePos(new BlockPos(10, 2, 10));
-		helper.assertTrue(SitePlacer.surface(level, random, Site.Kind.LILY_DIVE, middle.getX(), middle.getZ()) == null, "no dive without a high bank");
-		BlockPos.betweenClosed(14, 3, 10, 14, 6, 10).forEach(p -> helper.setBlock(p, Blocks.STONE));
-		Site dive = SitePlacer.surface(level, random, Site.Kind.LILY_DIVE, middle.getX(), middle.getZ());
-		helper.assertTrue(dive != null && dive.pos().equals(middle), "a lily pad ring under the high bank, got " + dive);
-		for (int[] o : SitePlacer.ring(WanderingsTuning.LILY_RING_RADIUS)) {
-			helper.assertTrue(level.getBlockState(middle.offset(o[0], 1, o[1])).is(Blocks.LILY_PAD), "a lily pad all round the ring");
+	}
+
+	/** A stone cliff, its top at this height, filling the test area from this x east. */
+	private static void cliff(GameTestHelper helper, int fromX, int top) {
+		BlockPos.betweenClosed(fromX, 3, 0, 19, top, 19).forEach(p -> helper.setBlock(p, Blocks.STONE));
+	}
+
+	private static void noDive(GameTestHelper helper, BlockPos middle, String why) {
+		helper.assertTrue(SitePlacer.surface(helper.getLevel(), RandomSource.create(6), Site.Kind.LILY_DIVE, middle.getX(), middle.getZ()) == null, "no lily pad dive: " + why);
+	}
+
+	/**
+	 * Small sites keep out of other structures (the bug: a cold campfire inside a monster camp, lit for Peacekeeping):
+	 * with a camp started in the chunk no campfire or lone block goes on the hilltop inside it, high above the camp is clear;
+	 * with the camp gone the same hilltop takes the campfire.
+	 */
+	public void sitesKeepOutOfStructures(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		hill(helper, 14, 14);
+		BlockPos b = helper.absolutePos(new BlockPos(14, 0, 14));
+		int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, b.getX(), b.getZ());
+		var chunk = level.getChunk(b);
+		var camp = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+				.getValueOrThrow(io.github.bubba8587.bubbas_reworked_mobs.camp.Camps.CAMP_KEY);
+		var piece = new io.github.bubba8587.bubbas_reworked_mobs.camp.CampPiece(1L, new BlockPos(b.getX(), y, b.getZ()),
+				io.github.bubba8587.bubbas_reworked_mobs.camp.CampKind.SKELETON, io.github.bubba8587.bubbas_reworked_mobs.camp.CampTuning.Size.SMALL);
+		var starts = new java.util.HashMap<>(chunk.getAllStarts());
+		var references = new java.util.HashMap<>(chunk.getAllReferences());
+		try {
+			chunk.setStartForStructure(camp, new StructureStart(camp, chunk.getPos(), 0, new PiecesContainer(List.of(piece))));
+			chunk.addReferenceForStructure(camp, chunk.getPos().pack());
+			helper.assertTrue(!SitePlacer.clearOfStructures(level, b.getX(), y, b.getZ()), "the camp's chunk at its height is taken");
+			helper.assertTrue(SitePlacer.surface(level, RandomSource.create(1), Site.Kind.CAMPFIRE, b.getX(), b.getZ()) == null, "no cold campfire inside the camp");
+			helper.assertTrue(SitePlacer.surface(level, RandomSource.create(1), Site.Kind.LONE_BLOCK, b.getX(), b.getZ()) == null, "no lone block inside the camp");
+			int above = piece.getBoundingBox().maxY() + WanderingsTuning.STRUCTURE_MARGIN + 1;
+			helper.assertTrue(SitePlacer.clearOfStructures(level, b.getX(), above, b.getZ()), "clear above the camp and its margin");
+		} finally {
+			chunk.setAllStarts(starts);
+			chunk.setAllReferences(references);
 		}
-		helper.assertTrue(level.getBlockState(middle.above()).isAir(), "open water in the middle");
+		Site fire = SitePlacer.surface(level, RandomSource.create(1), Site.Kind.CAMPFIRE, b.getX(), b.getZ());
+		helper.assertTrue(fire != null, "with no camp, the hilltop takes the campfire");
 		helper.succeed();
 	}
 

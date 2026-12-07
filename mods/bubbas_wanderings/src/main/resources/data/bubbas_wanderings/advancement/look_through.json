@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_wanderings:first_wanderite",
+  "criteria": {
+    "solved_look_through": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_look_through"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.bubbas_wanderings.look_through.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_wanderings.look_through.description"
+    }
+  },
+  "requirements": [
+    [
+      "solved_look_through"
+    ]
+  ]
+}

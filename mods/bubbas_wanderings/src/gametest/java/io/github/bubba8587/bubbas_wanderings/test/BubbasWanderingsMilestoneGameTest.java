@@ -5,11 +5,16 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
-/** Milestone suite (specs/quality.md "Test suites"): worldgen of the water, bench and pattern sites; bodies in SitesGameTest. */
+/** Milestone suite (specs/quality.md "Test suites"): worldgen of the water, bench and pattern sites, and sites kept out of structures; bodies in SitesGameTest. */
 public class BubbasWanderingsMilestoneGameTest {
 	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20, skyAccess = true)
 	public void surfacePlacesWaterKinds(GameTestHelper helper) {
 		new SitesGameTest().surfacePlacesWaterKinds(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20, skyAccess = true)
+	public void sitesKeepOutOfStructures(GameTestHelper helper) {
+		new SitesGameTest().sitesKeepOutOfStructures(helper);
 	}
 
 	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20, skyAccess = true)

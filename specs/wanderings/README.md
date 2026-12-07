@@ -35,9 +35,9 @@ A **site** is one puzzle placed by worldgen. It is recorded on its chunk (a save
 | **Standing stones** | Eight pillars of stone, mossy cobblestone and cobblestone, all 2 or 3 tall, in a ring 3 out (cardinal points and the diagonals 2 out), each on its own ground within a block of the middle's. One cardinal pillar has fallen inwards: its blocks lie in a row from its gap | the gap's column is stone, cobblestone or mossy cobblestone (tag `standing_stones`) from the ground up to the ring's height | any wrong block in the column can come out again; the check reads the whole column after every change |
 | **Trilithon** | Two pillars 3 tall a block apart on flat ground; their lintel lies on the ground 2 blocks to one side as three blocks or three slabs | a standing stone or a stone, cobblestone or mossy cobblestone slab (tag `lintel_stones`) bridges their tops: in the top row between them, or the block above it | a wrong block there comes out again |
 | **Twin boulders** | Two identical boulders a block apart on flat ground, each a 2 by 2 of mossy cobblestone, cobblestone and stone with one block on top; one is missing a block its twin has | the gap holds the same block as its twin's | a wrong block comes out again; mining the twin's block doesn't count, nor does leaving both empty |
-| **Lily pad dive** | A ring of 12 lily pads (radius 2) on still water round a 3 by 3 of open water at least 2 deep, with a bank, cliff or tree top at least 4 blocks over the water within 7 blocks of the middle. Not in oceans or on beaches | a player (not a spectator) falls into the open middle having fallen at least 3 blocks (vanilla's fall distance, read as they enter the water, just before vanilla clears it) | climb out and jump again; a short drop, or landing outside the ring, does nothing |
+| **Lily pad dive** | A ring of lily pads (radius 2, 12 spots, each with a pad on `LILY_PAD_CHANCE` 0.75, never fewer than `LILY_MIN_PADS` 8) on still water round a 3 by 3 of open water 2 to 8 deep, with **natural ground at least 4 blocks over the water within a sprint-jump (4 blocks across) of a ring spot**: a hill or cliff always overlooks the ring. Never by flat banks, sand bars or gentle river-mouth shores, never off a tree or anything built, never where the ocean or a beach is within 6 blocks | a player (not a spectator) falls into the open middle having fallen at least 3 blocks (vanilla's fall distance, read as they enter the water, just before vanilla clears it) | climb out and jump again; a short drop, or landing outside the ring, does nothing |
 | **Stepping stones** | A line of stones across still water 7 to 14 wide and up to 5 deep, a stone every other block from bank to bank (at least 3), each a column from the bed to the surface; one middle stone is sunk one block under the surface. The stone matches the shore: the bank's own stone in a cave or on rock, sandstone by sand, else stone, cobblestone or mossy cobblestone | the gap holds the same block as the line's stones | a wrong block comes out again |
-| **Flower pots on a bench** | A bench 3 or 4 long on flat ground: upside-down stairs at the ends (legs out) and top slabs between, its wood by biome (`site/Woods`, shared with the well frame). A pot on every seat, all one plant (a flower, a mushroom or an oak, spruce or birch sapling) but one: that one is empty or holds another plant. Not in oceans or beaches, nor in a chunk a village reaches | every pot holds the same plant (any plant, as long as they all match) | take plants out and put them back as often as you like |
+| **Flower pots on a bench** | A bench 3 or 4 long on flat ground: upside-down stairs at the ends (legs out) and top slabs between, its wood by biome (`site/Woods`, shared with the well frame). A pot on every seat, all one plant (a flower, a mushroom or an oak, spruce or birch sapling) but one: that one is empty or holds another plant. Not in oceans or beaches | every pot holds the same plant (any plant, as long as they all match) | take plants out and put them back as often as you like |
 | **Complete the pattern** | A sparse shape of one ground block laid into flat ground, in a 5 by 5: a diamond of 8 cells or a plus of 9, one cell left as plain ground. The block is the dig pattern's: coarse dirt, podzol, packed mud or gravel on grass or dirt; gravel or coarse dirt on sand; gravel, coarse dirt or packed mud on a cave floor | the gap holds the shape's block (read from the next cell of the shape) | a wrong block comes out again |
 | **Rune pattern** | In caves only: a row of 4 to 6, or a grid of 2 or 3 rows of 3, of Totems & Artifacts chisel runes on a natural stone wall (stone, andesite, granite, diorite or calcite: carvings barely show on deepslate or tuff) beside a cave floor, each with open air in front. 2 or 3 different runes repeat along the row (grids: every row the same, or shifted one per row); one face is blank | the blank carries the rune of a cell the pattern repeats onto (the same Chisel carving, cycled or picked) | carve on: any wrong rune can be recarved. When it pays, every rune of the pattern lights up (glyphs fly to the Wanderite) for 2 seconds, then vanishes with a puff of end rod sparkles |
 | **Wishing well** | A worldgen structure: a rounded 4 by 4 ring of mossy cobblestone, cobblestone and stone round a 2 by 2 shaft 10 deep, dry but for its bottom 2 layers of water; 7 in 10 keep a fence-and-log frame in the biome's wood | an item in `#wishing_well_offerings` (a gold nugget) touches the well's water: one is taken, the Wanderite and the rest of the stack are thrown out over the rim | other items do nothing; nuggets keep working until it pays |
@@ -46,7 +46,7 @@ A **site** is one puzzle placed by worldgen. It is recorded on its chunk (a save
 
 ### Where sites go
 
-Two worldgen features, in every Overworld biome: `surface_site` (step `top_layer_modification`, after trees and snow) and `cave_site` (`underground_decoration`). Each chunk rolls its chance, then rolls a kind by weight, tries a few random columns for it and falls back to the other kinds, each fallback rolled by weight from those left, so a chunk that rolled a site nearly always gets one. Columns stay far enough inside the chunk that the whole site stays in it (an X's arms, a ring's radius).
+Three worldgen features (layers), in every Overworld biome: `surface_site` (step `top_layer_modification`, after trees and snow), `water_site` (the same step: lily pad dives and surface stepping stones, apart so they don't crowd out the other surface kinds) and `cave_site` (`underground_decoration`, cave stepping stones included: they need a cave lake, not surface water). Each chunk rolls each layer's chance, then rolls a kind by weight, tries a few random columns for it and falls back to the layer's other kinds, each fallback rolled by weight from those left, so a land chunk that rolled a surface site nearly always gets one; the water layer falls back only between its two kinds, and most of its rolls find no still water. Columns stay far enough inside the chunk that the whole site stays in it (an X's arms, a ring's radius).
 
 - **Hilltop:** the eight points 5 blocks out (no leaves) are all no higher, and the lowest is at least 2 below.
 - **Ledge:** a neighbouring column drops at least 3. In caves: three blocks of air straight down beside the floor.
@@ -54,10 +54,12 @@ Two worldgen features, in every Overworld biome: `surface_site` (step `top_layer
 - **Cave mouth:** a covered floor with air in a straight line to a column open to the sky at the floor's height, within 5 blocks.
 - **Flat ground** (rings, trilithons, boulders): every block of the site stands on natural ground (grass, dirt, sand or stone) at the middle's height, with nothing but air or plants above. Standing stones and fallen blocks may sit a block higher or lower. Grass and flowers where a block goes come off.
 - **Cave room** (campfires): nothing but air 4 blocks up over the floor, and air 1 and 2 blocks above the floor out to 4 blocks in all 8 compass directions.
-- **Open water** (lily dives): the middle is the surface block of a still-water column, every block of the 5 by 5 a water source with air or a lily pad over it, not in an ocean or beach biome.
+- **Out of other structures** (every small site, surface, water and cave; `SitePlacer.clearOfStructures`): never in a chunk a village reaches, and never within `STRUCTURE_MARGIN` 8 blocks of any piece of any other structure, vanilla's or ours (a monster camp, a mineshaft, a look-through), at the site's height, read from the chunk's structure references and starts the way vanilla's `StructureManager` reads them. A camp's own box is where a lit fire quiets it (Peacekeeping), so a cold campfire site can no longer sit inside one.
+- **Open water** (lily dives): the middle is the surface block of a still-water column 2 to `LILY_MAX_DEPTH` 8 deep, every block of the 5 by 5 a water source no deeper than that with air or a lily pad over it, and no ocean or beach biome at the middle or at the corners `LILY_RING_RADIUS` + `LILY_JUMP_REACH` (6) out.
+- **A drop to dive from** (lily dives, `SitePlacer.diveSpot`): some column within `LILY_JUMP_REACH` 4 blocks (vanilla's sprint-jump clears a 4-block gap) of a ring spot, outside the ring, whose top block (no leaves; under a snow layer) is natural terrain (soil, sand, gravel, stone, terracotta, clay, snow, ice) at least `LILY_DIVE_HEIGHT` 4 over the water's surface block (`LILY_MIN_FALL` 3 rounded up plus `LILY_JUMP_MARGIN` 1), with two blocks of air over it to stand in. Logs, leaves and built blocks don't count; a gentle shore only reaches that height too far back.
 - **Water crossing** (stepping stones, surface and cave lakes): a still water surface with air two up; the line tries both axes; its stones stay inside the chunk, its banks may be just outside.
 - **Rune wall:** a light natural stone face beside a cave floor, with air in front of every cell.
-- **Surface only:** flower rings, standing stones, trilithons, twin boulders, lily dives, flower pot benches and the three structures ([Structures](#structures)). **Above and below:** lone blocks, dig patterns, campfires, mushroom rings, stepping stones and patterns. **Caves only:** rune patterns.
+- **Surface only:** flower rings, standing stones, trilithons, twin boulders, flower pot benches and the three structures ([Structures](#structures)). **Water layer:** lily dives and surface stepping stones. **Above and below:** lone blocks, dig patterns, campfires, mushroom rings, stepping stones (cave lakes in the cave layer) and patterns. **Caves only:** rune patterns.
 
 ### Structures
 
@@ -78,11 +80,11 @@ An item (`bubbas_wanderings:wanderite`, uncommon rarity), in the Ingredients tab
 
 ## Advancements
 
-From `advancements.json` (`tools/advancements.py`), in the vanilla Adventure tab: **Off the Beaten Path** (first Wanderite in the inventory) and its child **Seen It All** (challenge, 100 xp), one criterion per site kind on the mod's `bubbas_wanderings:event` trigger. Every payout sends `solved_<kind>` to the players within `SOLVE_CREDIT_RANGE` (16) blocks of the site, so co-op solves count for everyone there. A new kind needs its criterion in `advancements.json`: the core test `solvesCountTowardTheChecklist` fails until the checklist names every kind. **Fellow Travelers** (goal, `bubbas_wanderings:fellow_travelers`, under vanilla's "What a Deal!"): trade with an Explorer, an Apothecary and a Drover. Reworked Mobs' "Open for Business" (trade at a trader post) counts any entity in `#bubbas_reworked_mobs:trader_post_traders`; Wanderings adds its three Visitors to that tag from its own jar.
+From `advancements.json` (`tools/advancements.py`), in the vanilla Adventure tab: **Off the Beaten Path** (first Wanderite in the inventory) and its child **Seen It All** (challenge, 100 xp), one criterion per site kind on the mod's `bubbas_wanderings:event` trigger. Two kinds also have their own task under Off the Beaten Path, on the same events: **I Spy** (`look_through`, `solved_look_through`: a look-through solved with the Spyglass) and **Well Wishes** (`wishing_well`, `solved_wishing_well`); they still count toward Seen It All. Every payout sends `solved_<kind>` to the players within `SOLVE_CREDIT_RANGE` (16) blocks of the site, so co-op solves count for everyone there. A new kind needs its criterion in `advancements.json`: the core test `solvesCountTowardTheChecklist` fails until the checklist names every kind. **Fellow Travelers** (goal, `bubbas_wanderings:fellow_travelers`, under vanilla's "What a Deal!"): trade with an Explorer, an Apothecary and a Drover. Reworked Mobs' "Open for Business" (trade at a trader post) counts any entity in `#bubbas_reworked_mobs:trader_post_traders`; Wanderings adds its three Visitors to that tag from its own jar.
 
 ## Numbers
 
-Every number lives in `WanderingsTuning` (the new kinds' shapes too: `LILY_*`, `STEPPING_*`, `BENCH_*`, `PATTERN_*`, `CAVE_ROOM_*`, `RUNE_*`; surface weights total 24, cave 20). Each chunk tries for a surface site 1 in 150 times and for a cave site 1 in 150 times: about one site every 200 blocks above ground and the same below. New kinds share those chances rather than adding to them: the kind weights below split each layer's 1 in 150. That is about twice as rare as an upper fossil (1 in 64) and about 8 times as common as a village try.
+Every number lives in `WanderingsTuning` (the new kinds' shapes too: `LILY_*`, `STEPPING_*`, `BENCH_*`, `PATTERN_*`, `CAVE_ROOM_*`, `RUNE_*`; surface weights total 20, water 2, cave 20). Each chunk tries for a surface site 1 in 150 times, for a water site 1 in 100 times (owner: water sites "can be a bit more often", since their placement is strict) and for a cave site 1 in 150 times: about one site every 200 blocks above ground and the same below, plus a water try every 160 blocks that builds only where still water and a high bank meet. New kinds share their layer's chance rather than adding to it: the kind weights below split each layer's chance. Moving the water kinds out made each other surface kind 1 in 1,500 chunks (was 1 in 1,800); lily dives and surface stepping stones went from 1 in 1,800 tries each to 1 in 200. That is about twice as rare as an upper fossil (1 in 64) and about 8 times as common as a village try.
 
 <!-- report:bubbas_wanderings-density -->
 How often a chunk tries for a site, next to vanilla structures and rare features (1 in N chunks).
@@ -93,8 +95,9 @@ Ours: 12 columns per kind before falling back to another kind, rolled by weight.
 | What | 1 in N chunks | Spacing (blocks) | Times as rare as a surface site |
 |---|---|---|---|
 | Surface site (ours) | 150 | 196 | x1.0 |
+| Water site (ours, needs still water) | 100 | 160 | x0.7 |
 | Cave site (ours) | 150 | 196 | x1.0 |
-| Any site (ours) | 75 | 139 | x0.5 |
+| Any site (ours) | 43 | 105 | x0.3 |
 | Villages (attempt, spacing 34) | 1156 | 544 | x7.7 |
 | Pillager outposts (attempt, spacing 32) | 1024 | 512 | x6.8 |
 | Ruined portals (attempt, spacing 40) | 1600 | 640 | x10.7 |
@@ -108,23 +111,25 @@ Ours: 12 columns per kind before falling back to another kind, rolled by weight.
 
 
 How each layer's chance is shared: the kind a chunk rolls first, by weight. A kind that finds no spot (a ring
-outside its biomes, stones on broken ground) falls back to another kind rolled by weight from those left, so the mix stays near the weights.
+outside its biomes, stones on broken ground) falls back to another kind of the same layer rolled by weight from those
+left, so the mix stays near the weights. The water layer's kinds fall back only to each other, and most of its tries
+find no still water, so it places far fewer sites than it tries.
 
-| Kind | Surface weight | Surface: 1 in N chunks | Cave weight | Cave: 1 in N chunks |
-|---|---|---|---|---|
-| Lone block | 3 | 1200 | 4 | 750 |
-| Dig pattern | 2 | 1800 | 4 | 750 |
-| Cold campfire | 2 | 1800 | 2 | 1500 |
-| Mushroom ring | 2 | 1800 | 3 | 1000 |
-| Flower ring | 2 | 1800 | 0 | - |
-| Standing stones | 2 | 1800 | 0 | - |
-| Trilithon | 1 | 3600 | 0 | - |
-| Twin boulders | 2 | 1800 | 0 | - |
-| Lily pad dive | 2 | 1800 | 0 | - |
-| Stepping stones | 2 | 1800 | 2 | 1500 |
-| Flower pots on a bench | 2 | 1800 | 0 | - |
-| Complete the pattern | 2 | 1800 | 3 | 1000 |
-| Rune pattern | 0 | - | 2 | 1500 |
+| Kind | Surface weight | Surface: 1 in N chunks | Water weight | Water: 1 in N chunks | Cave weight | Cave: 1 in N chunks |
+|---|---|---|---|---|---|---|
+| Lone block | 3 | 1000 | - | - | 4 | 750 |
+| Dig pattern | 2 | 1500 | - | - | 4 | 750 |
+| Cold campfire | 2 | 1500 | - | - | 2 | 1500 |
+| Mushroom ring | 2 | 1500 | - | - | 3 | 1000 |
+| Flower ring | 2 | 1500 | - | - | - | - |
+| Standing stones | 2 | 1500 | - | - | - | - |
+| Trilithon | 1 | 3000 | - | - | - | - |
+| Twin boulders | 2 | 1500 | - | - | - | - |
+| Lily pad dive | - | - | 1 | 200 | - | - |
+| Stepping stones | - | - | 1 | 200 | 2 | 1500 |
+| Flower pots on a bench | 2 | 1500 | - | - | - | - |
+| Complete the pattern | 2 | 1500 | - | - | 3 | 1000 |
+| Rune pattern | - | - | - | - | 2 | 1500 |
 <!-- /report:bubbas_wanderings-density -->
 
 Structures (`python3 tools/report.py bubbas_wanderings structures`; spacing lives in each `structure_set` JSON, read by the report): one try per region, before each kind's ground rules.
@@ -256,7 +261,7 @@ Dropped by the owner: item frames, target blocks, polished stone in caves, count
 
 ## Milestone test objectives
 
-Core (`BubbasWanderingsCoreGameTest`, bodies in `SitesGameTest`): each kind pays once when solved, can be retried after a wrong move, and never pays twice. Worldgen builds a lone block and a campfire on a hilltop, refuses a campfire on flat ground, lays a full X on flat dirt, and builds standing stones (gap open), a trilithon (lintel down) and twin boulders (twin block present, gap empty) on flat grass, and a flower ring of one flower in plains but not in a desert. Rings are solved through the real player tick. The Block of Wanderite crafts both ways and shares the emerald block's tags, hardness and drop. Also `lilyDivePaysOnce` (a 1-block drop into the middle and a long dive outside the ring pay nothing; a long dive into the middle pays once; again pays nothing), `steppingStonesPayOnce`, `flowerPotsPayOnce` (pots filled and emptied the way a player does), `patternPaysOnce`, `campfireInCaveRoom` (worldgen in a built stone room), `runePatternPaysOnce` (worldgen on a room wall; the real Chisel cycles wrong runes first, the right one pays once, the runes glow, and are gone after the glow). Milestone (`BubbasWanderingsMilestoneGameTest`): `everyBiomeConsidered` (each biome-tagged site's list plus its left-out list, each with a reason, names every Overworld biome: a new biome in a port fails it), `woodAndFlowersFollowTheBiome`, `surfacePlacesWaterKinds` (stepping stones across a pond with one sunk; no lily dive without a high bank, then a full ring once there is one), `surfacePlacesBenchAndPattern`. Client part `sites`: every kind, including lily dive, stepping stones (surface and cave), benches (plains, taiga), patterns (grass, sand, cave), packed ice and sandstone lone blocks, a cave-room campfire and two rune patterns. Still to test: cave placement (ledge, tip, mouth, floor X) in a built cave.
+Core (`BubbasWanderingsCoreGameTest`, bodies in `SitesGameTest`): each kind pays once when solved, can be retried after a wrong move, and never pays twice. Worldgen builds a lone block and a campfire on a hilltop, refuses a campfire on flat ground, lays a full X on flat dirt, and builds standing stones (gap open), a trilithon (lintel down) and twin boulders (twin block present, gap empty) on flat grass, and a flower ring of one flower in plains but not in a desert. Rings are solved through the real player tick. The Block of Wanderite crafts both ways and shares the emerald block's tags, hardness and drop. Also `lilyDivePaysOnce` (a 1-block drop into the middle and a long dive outside the ring pay nothing; a long dive into the middle pays once; again pays nothing), `steppingStonesPayOnce`, `flowerPotsPayOnce` (pots filled and emptied the way a player does), `patternPaysOnce`, `campfireInCaveRoom` (worldgen in a built stone room), `runePatternPaysOnce` (worldgen on a room wall; the real Chisel cycles wrong runes first, the right one pays once, the runes glow, and are gone after the glow). Milestone (`BubbasWanderingsMilestoneGameTest`): `everyBiomeConsidered` (each biome-tagged site's list plus its left-out list, each with a reason, names every Overworld biome: a new biome in a port fails it), `woodAndFlowersFollowTheBiome`, `surfacePlacesWaterKinds` (stepping stones across a pond with one sunk; no lily dive by flat banks, by a sand bar and gentle river-mouth shore that reaches dive height only 7 blocks out, by a tree or a plank tower, by a cliff a block too far back or a bank a block too low, or with the cliff in place but the area made ocean; then a ring under a cliff 4 high a sprint-jump away, and over 20 rolls every ring keeps at least 8 pads and some miss pads), `sitesKeepOutOfStructures` (a monster camp started in the chunk: no campfire or lone block on the hilltop inside it, clear high above it; with the camp gone the hilltop takes the campfire), `surfacePlacesBenchAndPattern`. Client part `sites`: every kind, including lily dive, stepping stones (surface and cave), benches (plains, taiga), patterns (grass, sand, cave), packed ice and sandstone lone blocks, a cave-room campfire and two rune patterns. Still to test: cave placement (ledge, tip, mouth, floor X) in a built cave.
 
 Structures:
 
@@ -273,6 +278,6 @@ Trades and Visitors:
 
 ## Open
 
-- Real-world mix: in the `sitesnatural` survey (seed 20261207, 1089 chunks around spawn, surface + cave) 64 sites came up, about 1 in 17 chunks against the 1 in 12.5 planned (oceans and broken ground refuse many kinds). Lone block 11+8, dig 1+2, campfire 1+2, mushroom ring 3+2, flower ring 3+0, standing stones 8+0, trilithon 3+0, twin boulders 5+0, lily dive 2+0, stepping stones 1+0, flower pots 1+0, pattern 5+2, rune pattern 0+4. Water kinds are rare because few chunks hold the right water; if play shows too few of a kind, raise its weight or column tries.
-- Density (owner, 2026-12-07): small sites 1 in 150 chunks each layer; wishing wells, flagpoles and look-throughs each about 1 in 1,200 chunks realized (spacing set from measured success rates: wells 50% of tries, flagpoles 4%, look-throughs 8%; re-survey with `structuresnatural`).
+- Real-world mix (before the water layer; not re-surveyed): in the `sitesnatural` survey (seed 20261207, 1089 chunks around spawn, surface + cave) 64 sites came up, about 1 in 17 chunks against the 1 in 12.5 planned (oceans and broken ground refuse many kinds). Lone block 11+8, dig 1+2, campfire 1+2, mushroom ring 3+2, flower ring 3+0, standing stones 8+0, trilithon 3+0, twin boulders 5+0, lily dive 2+0, stepping stones 1+0, flower pots 1+0, pattern 5+2, rune pattern 0+4. Water kinds are rare because few chunks hold the right water; if play shows too few of a kind, raise its weight or column tries.
+- Density (owner, 2026-12-07): small sites 1 in 150 chunks on the surface and in caves, water sites 1 in 100; wishing wells, flagpoles and look-throughs each about 1 in 1,200 chunks realized (spacing set from measured success rates: wells 50% of tries, flagpoles 4%, look-throughs 8%; re-survey with `structuresnatural`).
 - Mod icon: none yet (it must be made by a person, B14).

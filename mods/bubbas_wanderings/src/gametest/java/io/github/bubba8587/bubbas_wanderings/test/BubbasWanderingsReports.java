@@ -29,10 +29,12 @@ public class BubbasWanderingsReports {
 		var sets = access.lookupOrThrow(Registries.STRUCTURE_SET);
 		var placed = access.lookupOrThrow(Registries.PLACED_FEATURE);
 		double surface = 1 / WanderingsTuning.SURFACE_CHUNK_CHANCE;
+		double water = 1 / WanderingsTuning.WATER_CHUNK_CHANCE;
 		double cave = 1 / WanderingsTuning.CAVE_CHUNK_CHANCE;
-		double both = 1 / (WanderingsTuning.SURFACE_CHUNK_CHANCE + WanderingsTuning.CAVE_CHUNK_CHANCE);
+		double both = 1 / (WanderingsTuning.SURFACE_CHUNK_CHANCE + WanderingsTuning.WATER_CHUNK_CHANCE + WanderingsTuning.CAVE_CHUNK_CHANCE);
 		List<List<String>> rows = new ArrayList<>();
 		rows.add(row("Surface site (ours)", surface, surface));
+		rows.add(row("Water site (ours, needs still water)", water, surface));
 		rows.add(row("Cave site (ours)", cave, surface));
 		rows.add(row("Any site (ours)", both, surface));
 		for (var key : List.of(BuiltinStructureSets.VILLAGES, BuiltinStructureSets.PILLAGER_OUTPOSTS, BuiltinStructureSets.RUINED_PORTALS,
@@ -54,38 +56,46 @@ public class BubbasWanderingsReports {
 				.line("Ours: " + WanderingsTuning.COLUMN_TRIES + " columns per kind before falling back to another kind, rolled by weight.").blank()
 				.table(List.of("What", "1 in N chunks", "Spacing (blocks)", "Times as rare as a surface site"), rows).blank()
 				.line("How each layer's chance is shared: the kind a chunk rolls first, by weight. A kind that finds no spot (a ring")
-				.line("outside its biomes, stones on broken ground) falls back to another kind rolled by weight from those left, so the mix stays near the weights.").blank()
-				.table(List.of("Kind", "Surface weight", "Surface: 1 in N chunks", "Cave weight", "Cave: 1 in N chunks"), kindRows()).write();
+				.line("outside its biomes, stones on broken ground) falls back to another kind of the same layer rolled by weight from those")
+				.line("left, so the mix stays near the weights. The water layer's kinds fall back only to each other, and most of its tries")
+				.line("find no still water, so it places far fewer sites than it tries.").blank()
+				.table(List.of("Kind", "Surface weight", "Surface: 1 in N chunks", "Water weight", "Water: 1 in N chunks", "Cave weight", "Cave: 1 in N chunks"),
+						kindRows()).write();
 		helper.succeed();
 	}
 
 	private static List<List<String>> kindRows() {
 		int[][] w = {
-				{WanderingsTuning.SURFACE_LONE_WEIGHT, WanderingsTuning.CAVE_LONE_WEIGHT},
-				{WanderingsTuning.SURFACE_DIG_WEIGHT, WanderingsTuning.CAVE_DIG_WEIGHT},
-				{WanderingsTuning.SURFACE_CAMPFIRE_WEIGHT, WanderingsTuning.CAVE_CAMPFIRE_WEIGHT},
-				{WanderingsTuning.SURFACE_MUSHROOM_RING_WEIGHT, WanderingsTuning.CAVE_MUSHROOM_RING_WEIGHT},
-				{WanderingsTuning.SURFACE_FLOWER_RING_WEIGHT, 0},
-				{WanderingsTuning.SURFACE_STANDING_STONES_WEIGHT, 0},
-				{WanderingsTuning.SURFACE_TRILITHON_WEIGHT, 0},
-				{WanderingsTuning.SURFACE_TWIN_BOULDERS_WEIGHT, 0},
-				{WanderingsTuning.SURFACE_LILY_DIVE_WEIGHT, 0},
-				{WanderingsTuning.SURFACE_STEPPING_STONES_WEIGHT, WanderingsTuning.CAVE_STEPPING_STONES_WEIGHT},
-				{WanderingsTuning.SURFACE_FLOWER_POTS_WEIGHT, 0},
-				{WanderingsTuning.SURFACE_PATTERN_WEIGHT, WanderingsTuning.CAVE_PATTERN_WEIGHT},
-				{0, WanderingsTuning.CAVE_RUNE_PATTERN_WEIGHT}};
+				{WanderingsTuning.SURFACE_LONE_WEIGHT, 0, WanderingsTuning.CAVE_LONE_WEIGHT},
+				{WanderingsTuning.SURFACE_DIG_WEIGHT, 0, WanderingsTuning.CAVE_DIG_WEIGHT},
+				{WanderingsTuning.SURFACE_CAMPFIRE_WEIGHT, 0, WanderingsTuning.CAVE_CAMPFIRE_WEIGHT},
+				{WanderingsTuning.SURFACE_MUSHROOM_RING_WEIGHT, 0, WanderingsTuning.CAVE_MUSHROOM_RING_WEIGHT},
+				{WanderingsTuning.SURFACE_FLOWER_RING_WEIGHT, 0, 0},
+				{WanderingsTuning.SURFACE_STANDING_STONES_WEIGHT, 0, 0},
+				{WanderingsTuning.SURFACE_TRILITHON_WEIGHT, 0, 0},
+				{WanderingsTuning.SURFACE_TWIN_BOULDERS_WEIGHT, 0, 0},
+				{0, WanderingsTuning.WATER_LILY_DIVE_WEIGHT, 0},
+				{0, WanderingsTuning.WATER_STEPPING_STONES_WEIGHT, WanderingsTuning.CAVE_STEPPING_STONES_WEIGHT},
+				{WanderingsTuning.SURFACE_FLOWER_POTS_WEIGHT, 0, 0},
+				{WanderingsTuning.SURFACE_PATTERN_WEIGHT, 0, WanderingsTuning.CAVE_PATTERN_WEIGHT},
+				{0, 0, WanderingsTuning.CAVE_RUNE_PATTERN_WEIGHT}};
 		String[] names = {"Lone block", "Dig pattern", "Cold campfire", "Mushroom ring", "Flower ring", "Standing stones", "Trilithon", "Twin boulders",
 				"Lily pad dive", "Stepping stones", "Flower pots on a bench", "Complete the pattern", "Rune pattern"};
-		int surfaceTotal = 0;
-		int caveTotal = 0;
+		float[] chances = {WanderingsTuning.SURFACE_CHUNK_CHANCE, WanderingsTuning.WATER_CHUNK_CHANCE, WanderingsTuning.CAVE_CHUNK_CHANCE};
+		int[] totals = new int[3];
 		for (int[] k : w) {
-			surfaceTotal += k[0];
-			caveTotal += k[1];
+			for (int layer = 0; layer < 3; layer++) {
+				totals[layer] += k[layer];
+			}
 		}
 		List<List<String>> rows = new ArrayList<>();
 		for (int i = 0; i < w.length; i++) {
-			rows.add(List.of(names[i], Integer.toString(w[i][0]), share(w[i][0], surfaceTotal, WanderingsTuning.SURFACE_CHUNK_CHANCE),
-					Integer.toString(w[i][1]), share(w[i][1], caveTotal, WanderingsTuning.CAVE_CHUNK_CHANCE)));
+			List<String> row = new ArrayList<>(List.of(names[i]));
+			for (int layer = 0; layer < 3; layer++) {
+				row.add(w[i][layer] == 0 ? "-" : Integer.toString(w[i][layer]));
+				row.add(share(w[i][layer], totals[layer], chances[layer]));
+			}
+			rows.add(row);
 		}
 		return rows;
 	}

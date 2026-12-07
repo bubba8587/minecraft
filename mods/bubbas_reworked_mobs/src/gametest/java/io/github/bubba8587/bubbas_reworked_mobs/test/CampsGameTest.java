@@ -233,6 +233,11 @@ public class CampsGameTest {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = camp(helper, CampKind.SKELETON, 17L);
 		CampSite site = site(helper, piece);
+		BlockPos outside = new BlockPos(piece.getBoundingBox().maxX() + 1, piece.centre().getY() + 1, piece.centre().getZ());
+		level.setBlock(outside, Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, true), 3);
+		CampSites.recheck(level, site);
+		helper.assertTrue(!site.quiet(), "a lit campfire a block outside the camp's area doesn't quiet it");
+		level.setBlock(outside, Blocks.AIR.defaultBlockState(), 3);
 		BlockPos fire = piece.centre().offset(-4, 1, 3);
 		level.setBlock(fire, Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, true), 3);
 		CampSites.recheck(level, site);

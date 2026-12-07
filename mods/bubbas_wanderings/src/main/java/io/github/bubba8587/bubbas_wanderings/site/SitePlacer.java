@@ -18,6 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -35,8 +36,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.properties.SpeleothemThickness;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.SimpleBlockFeature;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 /** Finds a spot for each kind of site, builds it from natural blocks and records it (specs/wanderings/README.md, "Where sites go"). */
 public final class SitePlacer {
@@ -67,10 +71,11 @@ public final class SitePlacer {
 			new Weighted<>(Site.Kind.STANDING_STONES, WanderingsTuning.SURFACE_STANDING_STONES_WEIGHT),
 			new Weighted<>(Site.Kind.TRILITHON, WanderingsTuning.SURFACE_TRILITHON_WEIGHT),
 			new Weighted<>(Site.Kind.TWIN_BOULDERS, WanderingsTuning.SURFACE_TWIN_BOULDERS_WEIGHT),
-			new Weighted<>(Site.Kind.LILY_DIVE, WanderingsTuning.SURFACE_LILY_DIVE_WEIGHT),
-			new Weighted<>(Site.Kind.STEPPING_STONES, WanderingsTuning.SURFACE_STEPPING_STONES_WEIGHT),
 			new Weighted<>(Site.Kind.FLOWER_POTS, WanderingsTuning.SURFACE_FLOWER_POTS_WEIGHT),
 			new Weighted<>(Site.Kind.PATTERN, WanderingsTuning.SURFACE_PATTERN_WEIGHT)));
+	private static final WeightedList<Site.Kind> WATER_KINDS = WeightedList.of(List.of(
+			new Weighted<>(Site.Kind.LILY_DIVE, WanderingsTuning.WATER_LILY_DIVE_WEIGHT),
+			new Weighted<>(Site.Kind.STEPPING_STONES, WanderingsTuning.WATER_STEPPING_STONES_WEIGHT)));
 	private static final WeightedList<Site.Kind> CAVE_KINDS = WeightedList.of(List.of(
 			new Weighted<>(Site.Kind.LONE_BLOCK, WanderingsTuning.CAVE_LONE_WEIGHT),
 			new Weighted<>(Site.Kind.DIG, WanderingsTuning.CAVE_DIG_WEIGHT),
@@ -88,7 +93,16 @@ public final class SitePlacer {
 
 	/** One chunk's surface site: a rolled kind first, then the others, each over a few columns. */
 	public static Site surface(WorldGenLevel level, RandomSource random, int baseX, int baseZ) {
-		for (Site.Kind kind : order(SURFACE_KINDS, random)) {
+		return surfaceLayer(level, random, SURFACE_KINDS, baseX, baseZ);
+	}
+
+	/** One chunk's water site (a lily pad dive or stepping stones), the same way, falling back between the water kinds only. */
+	public static Site water(WorldGenLevel level, RandomSource random, int baseX, int baseZ) {
+		return surfaceLayer(level, random, WATER_KINDS, baseX, baseZ);
+	}
+
+	private static Site surfaceLayer(WorldGenLevel level, RandomSource random, WeightedList<Site.Kind> kinds, int baseX, int baseZ) {
+		for (Site.Kind kind : order(kinds, random)) {
 			for (int i = 0; i < WanderingsTuning.COLUMN_TRIES; i++) {
 				Site site = surface(level, random, kind, column(baseX, kind, random), column(baseZ, kind, random));
 				if (site != null) {
@@ -114,13 +128,16 @@ public final class SitePlacer {
 
 	/** A surface site of this kind on column (x, z), built and recorded, or null if the column doesn't suit it. */
 	public static Site surface(WorldGenLevel level, RandomSource random, Site.Kind kind, int x, int z) {
+		if (!clearOfStructures(level, x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), z)) {
+			return null;
+		}
 		return record(level, switch (kind) {
 			case LONE_BLOCK, DIG, CAMPFIRE -> marker(level, random, kind, x, z);
 			case MUSHROOM_RING, FLOWER_RING -> surfaceRing(level, random, kind, x, z);
 			case STANDING_STONES -> standingStones(level, random, x, z);
 			case TRILITHON -> trilithon(level, random, x, z);
 			case TWIN_BOULDERS -> twinBoulders(level, random, x, z);
-			case LILY_DIVE -> lilyDive(level, x, z);
+			case LILY_DIVE -> lilyDive(level, random, x, z);
 			case STEPPING_STONES -> surfaceSteppingStones(level, random, x, z);
 			case FLOWER_POTS -> flowerPots(level, random, x, z);
 			case PATTERN -> surfacePattern(level, random, x, z);
@@ -153,7 +170,8 @@ public final class SitePlacer {
 	/** A cave site of this kind in column (x, z), on a random floor of it, or null. */
 	public static Site cave(WorldGenLevel level, RandomSource random, Site.Kind kind, int x, int z) {
 		if (kind == Site.Kind.STEPPING_STONES) {
-			return record(level, caveSteppingStones(level, random, x, z));
+			BlockPos lake = caveLake(level, random, x, z);
+			return lake == null ? null : caveAt(level, random, kind, lake);
 		}
 		List<BlockPos> floors = floors(level, x, z);
 		if (floors.isEmpty()) {
@@ -164,6 +182,9 @@ public final class SitePlacer {
 
 	/** A cave site of this kind on this floor (for stepping stones, this lake surface), built and recorded, or null. */
 	public static Site caveAt(WorldGenLevel level, RandomSource random, Site.Kind kind, BlockPos pos) {
+		if (!clearOfStructures(level, pos.getX(), pos.getY(), pos.getZ())) {
+			return null;
+		}
 		if (kind == Site.Kind.STEPPING_STONES) {
 			return record(level, steppingStones(level, random, pos));
 		}
@@ -704,34 +725,85 @@ public final class SitePlacer {
 		return biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_BEACH);
 	}
 
-	/** A ring of lily pads round open water at column (x, z), with a bank, cliff or tree top high enough to dive from nearby. */
-	private static Site lilyDive(WorldGenLevel level, int x, int z) {
+	/**
+	 * A ring of lily pads, a few left out, round open water at column (x, z), away from the sea, never over deep water,
+	 * with natural ground high enough to dive from within a sprint-jump of the ring.
+	 */
+	private static Site lilyDive(WorldGenLevel level, RandomSource random, int x, int z) {
 		BlockPos middle = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
-		if (!stillWater(level, middle) || seaside(level, middle) || depth(level, middle, 64) < WanderingsTuning.LILY_MIN_DEPTH) {
+		if (!stillWater(level, middle) || depth(level, middle, WanderingsTuning.LILY_MAX_DEPTH) < WanderingsTuning.LILY_MIN_DEPTH) {
 			return null;
 		}
 		int r = WanderingsTuning.LILY_RING_RADIUS;
-		for (BlockPos p : BlockPos.betweenClosed(middle.offset(-r, 0, -r), middle.offset(r, 0, r))) {
-			BlockState water = level.getBlockState(p);
-			BlockState above = level.getBlockState(p.above());
-			if (!water.is(Blocks.WATER) || !water.getFluidState().isSource() || !(above.isAir() || above.is(Blocks.LILY_PAD))) {
+		int around = r + WanderingsTuning.LILY_JUMP_REACH;
+		for (int[] c : new int[][] {{0, 0}, {-around, -around}, {-around, around}, {around, -around}, {around, around}}) {
+			if (seaside(level, middle.offset(c[0], 0, c[1]))) {
 				return null;
 			}
 		}
-		int reach = WanderingsTuning.LILY_JUMP_REACH;
-		int high = middle.getY() + 1 + WanderingsTuning.LILY_JUMP_HEIGHT;
-		boolean jump = BlockPos.betweenClosedStream(middle.offset(-reach, 0, -reach), middle.offset(reach, 0, reach))
-				.anyMatch(p -> Math.max(Math.abs(p.getX() - x), Math.abs(p.getZ() - z)) > r && level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ()) >= high);
-		if (!jump) {
+		for (BlockPos p : BlockPos.betweenClosed(middle.offset(-r, 0, -r), middle.offset(r, 0, r))) {
+			BlockState water = level.getBlockState(p);
+			BlockState above = level.getBlockState(p.above());
+			if (!water.is(Blocks.WATER) || !water.getFluidState().isSource() || !(above.isAir() || above.is(Blocks.LILY_PAD))
+					|| depth(level, p, WanderingsTuning.LILY_MAX_DEPTH) == 0) {
+				return null;
+			}
+		}
+		if (!diveSpot(level, middle)) {
 			return null;
 		}
-		for (BlockPos p : BlockPos.betweenClosed(middle.offset(-1, 1, -1), middle.offset(1, 1, 1))) {
+		for (BlockPos p : BlockPos.betweenClosed(middle.offset(-r, 1, -r), middle.offset(r, 1, r))) {
 			level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
 		}
+		List<int[]> left = new ArrayList<>();
+		int pads = 0;
 		for (int[] o : ring(r)) {
+			if (random.nextFloat() < WanderingsTuning.LILY_PAD_CHANCE) {
+				level.setBlock(middle.offset(o[0], 1, o[1]), Blocks.LILY_PAD.defaultBlockState(), Block.UPDATE_CLIENTS);
+				pads++;
+			} else {
+				left.add(o);
+			}
+		}
+		for (; pads < WanderingsTuning.LILY_MIN_PADS && !left.isEmpty(); pads++) {
+			int[] o = left.remove(random.nextInt(left.size()));
 			level.setBlock(middle.offset(o[0], 1, o[1]), Blocks.LILY_PAD.defaultBlockState(), Block.UPDATE_CLIENTS);
 		}
 		return new Site(Site.Kind.LILY_DIVE, middle);
+	}
+
+	/**
+	 * Whether natural ground (terrain, not leaves, logs or anything built) stands at least {@link WanderingsTuning#LILY_DIVE_HEIGHT}
+	 * blocks over this water surface block, open to stand on, within {@link WanderingsTuning#LILY_JUMP_REACH} blocks across of a ring spot.
+	 */
+	public static boolean diveSpot(WorldGenLevel level, BlockPos middle) {
+		int r = WanderingsTuning.LILY_RING_RADIUS;
+		int reach = WanderingsTuning.LILY_JUMP_REACH;
+		List<int[]> spots = ring(r);
+		for (BlockPos p : BlockPos.betweenClosed(middle.offset(-r - reach, 0, -r - reach), middle.offset(r + reach, 0, r + reach))) {
+			int dx = p.getX() - middle.getX();
+			int dz = p.getZ() - middle.getZ();
+			if (Math.max(Math.abs(dx), Math.abs(dz)) <= r
+					|| spots.stream().noneMatch(o -> (dx - o[0]) * (dx - o[0]) + (dz - o[1]) * (dz - o[1]) <= reach * reach)) {
+				continue;
+			}
+			BlockPos top = new BlockPos(p.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()) - 1, p.getZ());
+			if (level.getBlockState(top).is(Blocks.SNOW)) {
+				top = top.below();
+			}
+			if (top.getY() - middle.getY() >= WanderingsTuning.LILY_DIVE_HEIGHT && terrain(level.getBlockState(top)) && sturdy(level, top)
+					&& openColumn(level, top.above(), 2)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Natural ground: soil, sand, gravel, stone, terracotta, clay, snow or ice, as worldgen lays it. */
+	private static boolean terrain(BlockState ground) {
+		return soil(ground) || ground.is(BlockTags.SAND) || ground.is(BlockTags.BASE_STONE_OVERWORLD) || ground.is(Blocks.GRAVEL)
+				|| ground.is(BlockTags.TERRACOTTA) || ground.is(Blocks.CLAY) || ground.is(Blocks.SNOW_BLOCK) || ground.is(Blocks.PACKED_ICE)
+				|| ground.is(Blocks.CALCITE) || ground.is(Blocks.DRIPSTONE_BLOCK);
 	}
 
 	/** Stepping stones across surface water at column (x, z). */
@@ -740,8 +812,8 @@ public final class SitePlacer {
 		return seaside(level, top) ? null : steppingStones(level, random, top);
 	}
 
-	/** Stepping stones across a cave lake in column (x, z): a random still water surface under the ground. */
-	private static Site caveSteppingStones(WorldGenLevel level, RandomSource random, int x, int z) {
+	/** A cave lake's surface in column (x, z): a random still water surface under the ground, or null. */
+	private static BlockPos caveLake(WorldGenLevel level, RandomSource random, int x, int z) {
 		List<BlockPos> surfaces = new ArrayList<>();
 		int top = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - WanderingsTuning.CAVE_MIN_DEPTH;
 		for (int y = top - 1; y > level.getMinY(); y--) {
@@ -750,7 +822,7 @@ public final class SitePlacer {
 				surfaces.add(p);
 			}
 		}
-		return surfaces.isEmpty() ? null : steppingStones(level, random, surfaces.get(random.nextInt(surfaces.size())));
+		return surfaces.isEmpty() ? null : surfaces.get(random.nextInt(surfaces.size()));
 	}
 
 	/** A line of stones across the water through this surface block, bank to bank, its stones inside its chunk, one sunk under the surface. */
@@ -856,7 +928,7 @@ public final class SitePlacer {
 			}
 			cells.add(cell);
 		}
-		if (seaside(level, cells.getFirst()) || nearVillage(level, cells.getFirst())) {
+		if (seaside(level, cells.getFirst())) {
 			return null;
 		}
 		BlockPos first = cells.getFirst();
@@ -882,15 +954,32 @@ public final class SitePlacer {
 		return new Site(Site.Kind.FLOWER_POTS, cells.getFirst().above(), cells.getLast().above());
 	}
 
-	/** Whether a village reaches into this block's chunk. */
-	private static boolean nearVillage(WorldGenLevel level, BlockPos pos) {
+	/** Whether a small site at this height in this column's chunk keeps out of villages and every other structure's pieces. */
+	public static boolean clearOfStructures(WorldGenLevel level, int x, int y, int z) {
+		var references = level.getChunk(x >> 4, z >> 4).getAllReferences();
+		if (references.isEmpty()) {
+			return true;
+		}
 		var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-		for (var structure : level.getChunk(pos).getAllReferences().keySet()) {
-			if (structures.wrapAsHolder(structure).is(StructureTags.VILLAGE)) {
-				return true;
+		int m = WanderingsTuning.STRUCTURE_MARGIN;
+		int baseX = x & ~15;
+		int baseZ = z & ~15;
+		BoundingBox around = new BoundingBox(baseX - m, y - m, baseZ - m, baseX + 15 + m, y + m, baseZ + 15 + m);
+		for (var entry : references.entrySet()) {
+			if (entry.getValue().isEmpty()) {
+				continue;
+			}
+			if (structures.wrapAsHolder(entry.getKey()).is(StructureTags.VILLAGE)) {
+				return false;
+			}
+			for (long ref : entry.getValue()) {
+				StructureStart start = level.getChunk(ChunkPos.getX(ref), ChunkPos.getZ(ref), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(entry.getKey());
+				if (start != null && start.isValid() && start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().intersects(around))) {
+					return false;
+				}
 			}
 		}
-		return false;
+		return true;
 	}
 
 	/** A pattern laid into flat grass, dirt or sand round column (x, z). */
