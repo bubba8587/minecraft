@@ -3,15 +3,10 @@ plugins {
 }
 apply from: rootProject.file('gradle/fabric-mod.gradle')
 
-// Optional: Bubba's Reworked Beacons (specs/reworked-beacons.md, "Payload API"). Compiled against its API only; only
-// compat/GemBeaconPayload touches it, and Fabric loads that entrypoint only when the mod is installed. Game tests run
-// without it by default (proving Infused Gems works alone); -PwithBeacons puts its jar on the game's classpath too.
-evaluationDependsOn(':bubbas_reworked_beacons')
-def beaconsJar = files(rootProject.project(':bubbas_reworked_beacons').tasks.named('jar').flatMap { it.archiveFile })
+// Requires Bubba's Reworked Beacons (specs/reworked-beacons.md, "Payload API") and World Tweaks (B22 oneModSet;
+// fabric.mod.json depends, which also puts them on the dev game's classpath: gradle/bubbas-deps.gradle). Compiled
+// against Reworked Beacons' API; compat/GemBeaconPayload is its payload entrypoint.
 dependencies {
 	compileOnly project(':bubbas_reworked_beacons')
 	gametestCompileOnly project(':bubbas_reworked_beacons')
-	if (providers.gradleProperty('withBeacons').isPresent()) {
-		runtimeOnly beaconsJar
-	}
 }

@@ -34,11 +34,8 @@ public final class WardingBeaconPayload implements BeaconPayload {
 	public List<Component> describe(ItemStack stack, BeaconContext context) {
 		List<Component> out = new ArrayList<>();
 		out.add(Component.translatable("beacon.bubbas_totems_artifacts.ward").withStyle(ChatFormatting.BLUE));
-		// The sleepers line only means something with Bubba's Reworked Mobs installed (its sleeping undead).
-		if (SleeperHook.get() != SleeperHook.NONE) {
-			out.add(Component.translatable(context.levels() >= SLEEP_LEVELS ? "beacon.bubbas_totems_artifacts.ward_sleepers"
-					: "beacon.bubbas_totems_artifacts.ward_sleepers_needs").withStyle(context.levels() >= SLEEP_LEVELS ? ChatFormatting.BLUE : ChatFormatting.GRAY));
-		}
+		out.add(Component.translatable(context.levels() >= SLEEP_LEVELS ? "beacon.bubbas_totems_artifacts.ward_sleepers"
+				: "beacon.bubbas_totems_artifacts.ward_sleepers_needs").withStyle(context.levels() >= SLEEP_LEVELS ? ChatFormatting.BLUE : ChatFormatting.GRAY));
 		return out;
 	}
 

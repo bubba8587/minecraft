@@ -14,7 +14,7 @@ side: client and server
 > | **Type** | Fabric mod |
 > | **Minecraft** | 26.3 |
 > | **Version** | 0.1.0 (early test version) |
-> | **Requires** | Fabric API |
+> | **Requires** | Fabric API, [[Bubba's Reworked Mobs]], [[Bubba's World Tweaks]] |
 > | **Side** | Client and server |
 > | **Status** | Active |
 

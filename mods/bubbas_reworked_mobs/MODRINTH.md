@@ -40,16 +40,15 @@ Most random natural mob spawning has been heavily reduced and replaced by enemy 
 
 ## Installing
 
-- Needs [Fabric API](https://modrinth.com/mod/fabric-api) and [Stormie's Spiders](https://modrinth.com/mod/stormies-spiders) (for spiders on walls and ceilings).
+- Needs [Fabric API](https://modrinth.com/mod/fabric-api), [Stormie's Spiders](https://modrinth.com/mod/stormies-spiders) (for spiders on walls and ceilings), and Bubba's Reworked Beacons, Infused Gems, Totems & Artifacts and World Tweaks. Bubba's mods are made as one set, so these install along with it.
 - Install on both the client and server.
 - 32x textures (Faithful 32x style) are available in the separate **Bubba's Mods 32x** resource pack.
 - Only this mod's own undead change: zombies and skeletons from spawners and other mods behave as usual.
 - Game rules control natural spawn rates and can disable watcher creepers and cairn endermen.
 
-## Works well with
+## With the other Bubba's mods
 
 - **Totems & Artifacts**: the Grave Talisman senses sleeping undead and the Totem of Warding keeps them asleep.
 - **Infused Gems**: the dead in noble crypts wear gemmed armor.
-- Both integrations are optional.
 
 Source and issues: [GitHub](https://github.com/bubba8587/minecraft). License: MIT.

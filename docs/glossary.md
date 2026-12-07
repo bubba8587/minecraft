@@ -22,7 +22,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Milestone suite**: every other server game test, plus all client tests and the tour; runs only with `-PmilestoneTests`, on release tags and manual CI runs. (`specs/quality.md`, `gradle/fabric-mod.gradle`)
 - **Milestone test objectives**: the section in each spec with one line per milestone test class saying what it proves; for confident work the line may stand in for the test until a release. (`specs/quality.md`)
 - **Client test part**: one named slice of a mod's client game tests (`sleepers`, `gait`, `camps`...), run alone with `-PclientTests=<names>`; names in each mod's `test/ClientTests`. A named-only part (e.g. `pillarmock`) never runs in the full suite. (`specs/quality.md` "Client test parts")
-- **Skip-unchanged and `-Pwith*` flags**: server game tests skip themselves when the mod's code and resources match the last passing run of that suite (`-PrerunGametests` forces a run); `-PwithMobs`, `-PwithBeacons`, `-PwithGems` put another of our mods into the run to test cross-mod features. (`gradle/fabric-mod.gradle`, `specs/quality.md`)
+- **Skip-unchanged**: server game tests skip themselves when the mod's code and resources, and the jars of the Bubba's mods it requires, match the last passing run of that suite (`-PrerunGametests` forces a run). (`gradle/fabric-mod.gradle`, `specs/quality.md`)
 - **Report**: a game test that prints text (numbers next to vanilla's, a mob's timeline, a density count) instead of asserting; `python3 tools/report.py <mod> [name]` runs it and rewrites the `<!-- report:... -->` blocks in specs. (`specs/quality.md` "Reports")
 - **Phases**: the shared state-machine helper every mob mind uses: each state has a time limit and a fallback, or is a declared resting state; `Attempts` skips an unreachable target for a while. (`gradle/shared-main/.../shared/ai/Phases.java`, `specs/mob-behavior.md`)
 - **Beat**: the short pause (5-20 ticks) a mob takes on any reactive change, turning to what changed and playing its tell, before it acts. (`Phases.Builder.beat`, `specs/mob-behavior.md`)
@@ -87,7 +87,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Pauper's ossuary**: the poor crypt: a cramped 3-wide tunnel of rough walls with niches nearly every block, little gear and one poor chest. (`specs/graveyards.md`)
 - **Family vault**: the middle crypt: a stone brick room with slab-covered niches, an altar and a chest. Not a relic vault or crypt vault. (`specs/graveyards.md`)
 - **Noble crypt**: the rich crypt: an entry hall, a pillared chamber with a full-armoured sleeper in a sarcophagus, two niche-lined side halls, and chests with an extra burial-goods pool. (`specs/graveyards.md`)
-- **Noble finery**: with Infused Gems installed, gems on noble crypt sleepers' armor and weapons. (`grave/NobleFinery`, `specs/graveyards.md`)
+- **Noble finery**: Infused Gems gems on noble crypt sleepers' armor and weapons. (`grave/NobleFinery`, `specs/graveyards.md`)
 - **Rune (carved)**: one of vanilla's 26 enchanting-table letters carved on a block face with the Chisel; the block's own texture multiplied over it, darker, lit (a white glow) when the block is powered or its rune panel is solved. (`chisel/Runes`, `specs/totems-artifacts/chisel.md`)
 - **Rune panel**: the 2 x 2 or 3 x 3 grid of polished tuff on a named relic vault's back wall; chiselling the relic's runes (shown on its map) into it opens the vault's vaults. (`relic/RunePanel`, `specs/totems-artifacts/relics.md`)
 - **Ward link / warding loop**: two Warding statues 12-40 blocks apart link into a wall monsters can't cross; links that close a loop ward everything inside. Right-click a statue to see its links. (`warding/WardLinks`, `specs/totems-artifacts/warding.md`)
@@ -195,7 +195,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Relic map shred**: a torn map piece from loot naming one of 64 relics ("Wondrous Crab Relic Map (1/9)"); shreds of one name and size craft together, and a whole set becomes a filled map with a red X. (`relic/RelicMapShredItem`, `specs/totems-artifacts/README.md`)
 - **/4 and /9 relics**: the two sizes: 4-piece maps lead to small vaults nearer the world's centre, 9-piece maps to grand vaults farther out. (`relic/RelicSites`, `specs/totems-artifacts/README.md`)
 - **Relic vault**: a sealed treasure room 12 below ground at one seeded spot per relic name and size; once emptied it stays empty, and `/locate` can't find it. (`relic/RelicVaultPiece`, `relic/RelicSites`)
-- **Crypt vault**: a small relic vault behind 35 % of noble crypts when both mods are installed. Not a family vault. (`api/Crypts` in Reworked Mobs, `specs/graveyards.md`)
+- **Crypt vault**: a small Totems & Artifacts relic vault behind 35 % of noble crypts. Not a family vault. (`api/Crypts` in Reworked Mobs, `specs/graveyards.md`)
 
 ## Infused Gems
 

@@ -5,7 +5,6 @@ import io.github.bubba8587.bubbas_reworked_mobs.grave.CryptYardPiece;
 import io.github.bubba8587.bubbas_reworked_mobs.grave.GraveyardCommand;
 import io.github.bubba8587.bubbas_reworked_mobs.grave.YardKinds;
 import io.github.bubba8587.bubbas_reworked_mobs.undead.sleeper.SleeperBlockEntity;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -14,10 +13,10 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
-/** Noble dead in gemmed armor: some of them, with Infused Gems installed (-PwithGems), plain gear without. Milestone. */
+/** Noble dead in gemmed armor (Infused Gems): some of them. Milestone. */
 public class NobleFineryGameTest {
 	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 20)
-	public void nobleDeadWearGemsOnlyWithInfusedGems(GameTestHelper helper) {
+	public void nobleDeadWearGems(GameTestHelper helper) {
 		var level = helper.getLevel();
 		CryptYardPiece piece = GraveyardCommand.build(level, helper.absolutePos(new BlockPos(16, 7, 1)), 71L, 15, 13, true, YardKinds.State.OVERGROWN,
 				YardKinds.Wealth.NOBLE);
@@ -40,11 +39,7 @@ public class NobleFineryGameTest {
 			}
 		}
 		helper.assertTrue(armoured > 0, "the noble crypt should hold sleepers in full armor");
-		if (FabricLoader.getInstance().isModLoaded("bubbas_infused_gems")) {
-			helper.assertTrue(gemmed > 0, "with Infused Gems some noble sleepers' gear carries gems: " + gemmed + " of " + armoured);
-		} else {
-			helper.assertTrue(gemmed == 0, "without Infused Gems the gear stays plain: " + gemmed);
-		}
+		helper.assertTrue(gemmed > 0, "some noble sleepers' gear carries gems: " + gemmed + " of " + armoured);
 		helper.succeed();
 	}
 

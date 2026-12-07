@@ -26,15 +26,14 @@ Find new Totems throughout the world for utility in your hand, placed as a statu
 
 ## Installing
 
-- Needs [Fabric API](https://modrinth.com/mod/fabric-api).
+- Needs [Fabric API](https://modrinth.com/mod/fabric-api) and Bubba's Reworked Mobs, Reworked Beacons, Infused Gems and World Tweaks. Bubba's mods are made as one set, so these install along with it.
 - Install on both the client and server.
 - 32x textures (Faithful 32x style) are available in the separate **Bubba's Mods 32x** resource pack.
 
-## Works well with
+## With the other Bubba's mods
 
 - **Reworked Beacons**: place any totem (except the Totem of Undying) in a beacon to project its effect across the beacon's area.
-- **Reworked Mobs**: the Grave Talisman also senses sleeping undead, crypts often have a Totem of Warding statue standing guard, and the Totem of the Beginning requires it.
+- **Reworked Mobs**: the Grave Talisman also senses sleeping undead, crypts often have a Totem of Warding statue standing guard, and the Totem of the Beginning draws on its endermen.
 - **Infused Gems**: relic vault weapons, guards, and chests carry gems.
-- All integrations are optional.
 
 Source and issues: [GitHub](https://github.com/bubba8587/minecraft). License: MIT.

@@ -78,7 +78,7 @@ public final class ModItems {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, BubbasTotemsArtifacts.id(name));
 		Item item = Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
 		// Saved worlds: stacks saved under the old Reworked Mobs id load as this item (Fabric's registry alias: a
-		// lookup of an id that isn't registered falls back to its alias). Whether or not Reworked Mobs is installed.
+		// lookup of an id that isn't registered falls back to its alias).
 		BuiltInRegistries.ITEM.addAlias(Identifier.fromNamespaceAndPath(OLD_NAMESPACE, name), key.identifier());
 		return item;
 	}

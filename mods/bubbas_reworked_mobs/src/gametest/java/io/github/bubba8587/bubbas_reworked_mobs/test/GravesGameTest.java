@@ -241,18 +241,7 @@ public class GravesGameTest {
 			}
 			helper.assertTrue(statues > 0, wealth + ": no statue spot in " + seeds + " crypts");
 		}
-		boolean totems = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("bubbas_totems_artifacts");
-		helper.assertTrue(totems == (CryptYardPiece.wardStatue(Direction.NORTH) != null), "statue lookup doesn't match whether Totems & Artifacts is loaded");
-		if (!totems) {
-			long seed = 1;
-			while (piece(level, gate, seed, YardKinds.Wealth.FAMILY).wardSpots().isEmpty()) {
-				seed++;
-			}
-			CryptYardPiece built = GraveyardCommand.build(level, gate, seed, 15, 13, true, YardKinds.State.OVERGROWN, YardKinds.Wealth.FAMILY);
-			for (CryptYardPiece.WardSpot spot : built.wardSpots()) {
-				helper.assertTrue(level.getBlockState(spot.pos()).isAir(), "something stands on the statue spot without Totems & Artifacts: " + level.getBlockState(spot.pos()));
-			}
-		}
+		helper.assertTrue(CryptYardPiece.wardStatue(Direction.NORTH) != null, "Totems & Artifacts' statue block is there to place");
 		helper.succeed();
 	}
 

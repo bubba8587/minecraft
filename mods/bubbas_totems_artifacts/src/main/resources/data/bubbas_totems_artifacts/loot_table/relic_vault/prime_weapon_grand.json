@@ -8,29 +8,67 @@
           "type": "minecraft:item",
           "name": "minecraft:netherite_sword",
           "weight": 3,
-          "modifier": {
-            "type": "minecraft:enchant_with_levels",
-            "levels": {
-              "type": "minecraft:uniform",
-              "min": 30,
-              "max": 39
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 30,
+                "max": 39
+              },
+              "options": "#minecraft:on_random_loot"
             },
-            "options": "#minecraft:on_random_loot"
-          }
+            {
+              "type": "bubbas_infused_gems:socket_random_gems",
+              "count": 2,
+              "gear": "weapon",
+              "infusion": [
+                3,
+                3,
+                4
+              ],
+              "tier": [
+                2,
+                3,
+                3
+              ],
+              "variant": "normal",
+              "prefer_harmful": 0.75
+            }
+          ]
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:netherite_axe",
           "weight": 2,
-          "modifier": {
-            "type": "minecraft:enchant_with_levels",
-            "levels": {
-              "type": "minecraft:uniform",
-              "min": 30,
-              "max": 39
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 30,
+                "max": 39
+              },
+              "options": "#minecraft:on_random_loot"
             },
-            "options": "#minecraft:on_random_loot"
-          }
+            {
+              "type": "bubbas_infused_gems:socket_random_gems",
+              "count": 2,
+              "gear": "weapon",
+              "infusion": [
+                3,
+                3,
+                4
+              ],
+              "tier": [
+                2,
+                3,
+                3
+              ],
+              "variant": "normal",
+              "prefer_harmful": 0.75
+            }
+          ]
         }
       ]
     }

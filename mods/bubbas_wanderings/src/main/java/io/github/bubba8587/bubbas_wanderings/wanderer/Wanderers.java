@@ -4,7 +4,6 @@ package io.github.bubba8587.bubbas_wanderings.wanderer;
 import io.github.bubba8587.bubbas_wanderings.BubbasWanderings;
 import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
 import io.github.bubba8587.bubbas_wanderings.compat.ReworkedMobsTraderPosts;
-import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
@@ -66,9 +65,7 @@ public final class Wanderers {
 			output.insertAfter(WANDERING_EXPLORER_SPAWN_EGG, WANDERING_APOTHECARY_SPAWN_EGG);
 			output.insertAfter(WANDERING_APOTHECARY_SPAWN_EGG, WANDERING_DROVER_SPAWN_EGG);
 		});
-		if (FabricLoader.getInstance().isModLoaded("bubbas_reworked_mobs")) {
-			ReworkedMobsTraderPosts.register();
-		}
+		ReworkedMobsTraderPosts.register();
 	}
 
 	/** Weighted draw from the shared pool (WanderingsTuning: 40% vanilla Trader, 20% Explorer, 20% Apothecary, 20% Drover). */

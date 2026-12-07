@@ -13,7 +13,7 @@ Part of the [test world spec](README.md).
   | 4 | (33, 81) | (33, -56, 81) | (32, 75) | (34, 75) |
 
   - Each sign: layers, "up to Power I/III/V/VI", range 20/30/40/50.
-  - Each chest: finished gems of Speed, Regeneration, Jump Boost, Night Vision, Strength, Resistance, Fire Resistance, Slow Falling, Haste, perfect (Base Power VI, top row) and Base Power V (second row); plus amethyst shards, quartz, diamonds and nether stars, the standalone payments. With Infused Gems installed those payments are switched off, so they show the "no" case.
+  - Each chest: finished gems of Speed, Regeneration, Jump Boost, Night Vision, Strength, Resistance, Fire Resistance, Slow Falling, Haste, perfect (Base Power VI, top row) and Base Power V (second row); plus amethyst shards, quartz, diamonds and nether stars, the standalone payments. Infused Gems switches those payments off, so they show the "no" case.
 - **Poison trap zone:** a 1-layer sky beacon at (-40, -59, 88) loaded with a perfect Poison gem (block entity NBT `"bubbas_reworked_beacons:item"`), capped to Base Power I.
   - Its area is x -60..-20, z 68..108, full height; nothing else is in it.
   - A NoAI pig, cow and zombie (tag `tw_trap`) in an oak fence pen x -44..-36, z 79..83 show it (the zombie, being undead, ignores Poison).

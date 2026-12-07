@@ -33,9 +33,7 @@
 		"minecraft": "~${minecraft_version}",
 		"java": ">=${java_version}",
 		"fabric-api": "*",
-		"bubbas_totems_artifacts": "*"
-	},
-	"suggests": {
+		"bubbas_totems_artifacts": "*",
 		"bubbas_reworked_mobs": "*",
 		"bubbas_infused_gems": "*"
 	}

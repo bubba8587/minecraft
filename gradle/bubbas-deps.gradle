@@ -1,0 +1,65 @@
+// dte:B22
+// Our other mods on the game's classpath (B22 oneModSet; specs/build.md "Our mods as dependencies"). Applied by
+// gradle/fabric-mod.gradle to every mod. The one source is the mod's fabric.mod.json `depends`: every bubbas_* entry,
+// and theirs in turn, goes on the dev game's runtime as its built jar (Gradle builds it first), so game tests, client
+// tests and runClient always run with the mods this one requires. A required mod that needs Stormie's Spiders brings
+// it along (gradle/stormies-spiders.gradle). The same list feeds the Modrinth version's required projects.
+// Compile-time links stay in each mod's build.gradle (compileOnly).
+
+// A mod's fabric.mod.json, read through providers so the configuration cache notices an edit; null if there is none.
+def ownId = project.mod_id.toString()
+def dependsOf = { String id ->
+	def path = id == ownId ? project.projectDir.toPath() : rootProject.file("mods/${id}").toPath()
+	def rel = rootProject.projectDir.toPath().relativize(path.resolve('src/main/resources/fabric.mod.json')).toString()
+	def text = providers.fileContents(rootProject.layout.projectDirectory.file(rel)).asText.orNull
+	if (text == null) {
+		if (id == ownId) return null
+		throw new GradleException("${project.path}: depends on ${id}, which is not a mod in mods/")
+	}
+	def depends = new groovy.json.JsonSlurper().parseText(text).depends ?: [:]
+	return [ids: depends.keySet().findAll { it.startsWith('bubbas_') }.toList(), stormies: depends.containsKey('stormiespiders')]
+}
+def required = new LinkedHashSet<String>()
+def needsStormies = false
+def queue = new ArrayDeque<String>([ownId])
+def seen = new HashSet<String>()
+while (!queue.isEmpty()) {
+	def id = queue.poll()
+	if (!seen.add(id)) continue
+	def d = dependsOf(id)
+	if (d == null) continue
+	needsStormies |= d.stormies
+	d.ids.each { if (it != ownId) { required << it; queue << it } }
+}
+ext.bubbasRequired = required.toList()
+
+// Another mod's gradle.properties.
+def propsOf = { String id ->
+	def text = providers.fileContents(rootProject.layout.projectDirectory.file("mods/${id}/gradle.properties")).asText.getOrElse('')
+	def props = new Properties()
+	props.load(new StringReader(text))
+	return props
+}
+
+// The Modrinth version's required projects (specs/releasing.md): each directly required mod's modrinth_project.
+def direct = dependsOf(ownId)?.ids ?: []
+def modrinthOf = { String id -> propsOf(id).getProperty('modrinth_project', '').trim() }
+ext.bubbasModrinthRequired = direct.collect { modrinthOf(it) }.findAll { it }
+ext.bubbasUnpublished = direct.findAll { !modrinthOf(it) }
+
+dependencies {
+	required.each { m ->
+		// The jar by its path (archivesName mod_id, version as in fabric-mod.gradle), built by that project's jar task.
+		// Not through the other project's task: Loom resolves the runtime classpath while configuring, and two mods may
+		// require each other at runtime, so neither can wait for the other to be configured.
+		def jar = rootProject.file("mods/${m}/build/libs/${m}-${propsOf(m).getProperty('mod_version')}+${project.minecraft_version}.jar")
+		runtimeOnly files(jar).builtBy(":${m}:jar")
+	}
+}
+// Datagen runs only this mod's generators, not those of the mods it brings along.
+def ownModId = ownId
+tasks.matching { it.name == 'runDatagen' }.configureEach { it.systemProperty('fabric-api.datagen.modid', ownModId) }
+
+if (needsStormies) {
+	apply from: rootProject.file('gradle/stormies-spiders.gradle')
+}

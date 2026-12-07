@@ -88,5 +88,6 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `mods/refmod/`, `datapacks/refpack/` | `../specs/reference-projects.md` |
 | any texture, `tools/*-textures.py`, `tools/pixelart.py`, `resourcepacks/` | `../specs/textures.md`, `art-todo.md` |
 | `decisions/`, `tools/dte.py`, `vendor/dte/` | `dte.md` |
+| `gradle/bubbas-deps.gradle`, `tools/one-mod-set.py`, any `fabric.mod.json` `depends` | `../specs/build.md` "Our mods as dependencies" |
 | `player-docs/` | `../specs/player-docs.md` |
 | `.github/workflows/` | `../specs/quality.md` "CI on GitHub", `../specs/releasing.md` |

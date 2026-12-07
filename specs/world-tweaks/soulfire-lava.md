@@ -68,6 +68,6 @@ Replaces World Tweaks' Overworld `water + lava source on soul sand → crying ob
 - **Milestone (`SoulfireLavaGameTest`):**
   - `soulfireLavaGenerators`: regular lava → Soulfire Lava source makes Crying Obsidian; Soulfire Lava → regular Lava source makes Obsidian; flowing + flowing makes Magma Block;
   - `dripstoneConvertsFullLavaCauldron`: dripstone under Soulfire Lava converts a full Lava Cauldron to a Soulfire Lava Cauldron and leaves an empty cauldron alone;
-  - `blazeTransformsIntoSoulfireBlaze` (with `-PwithMobs`, which puts Reworked Mobs on the test runtime): regular Blaze in Soulfire Lava becomes a Soulfire Blaze;
-  - `soulguardSwimsInSoulfireLava` (with `-PwithMobs`): a pig with Soulguard boots sits 60 ticks in Soulfire Lava at full health and not burning; a bare pig beside it is hurt.
+  - `blazeTransformsIntoSoulfireBlaze`: regular Blaze in Soulfire Lava becomes a Soulfire Blaze;
+  - `soulguardSwimsInSoulfireLava`: a pig with Soulguard boots sits 60 ticks in Soulfire Lava at full health and not burning; a bare pig beside it is hurt.
 - **Client part `soullava`:** 16x and 32x screenshots of a pool bubbling over soul sand, a Soulfire Lava Cauldron, and the bucket in hand; soulfire-lava-under and -under-spectator show the soul fog from inside a pool.

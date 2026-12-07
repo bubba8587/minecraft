@@ -55,7 +55,7 @@ All numbers are local blocks.
   - Straight above, set into the growth, the **ceiling beacon**, with its 3 x 3 iron pyramid above it, ringed by crying obsidian and polished basalt.
   - Both pyramids have **2 layers** (3 x 3 + 5 x 5; the floor's lower layer is hidden in the deck): **68 iron blocks** in all.
   - The column between them is kept clear.
-  - With Bubba's Reworked Beacons installed, the ceiling beacon is placed **upside down** (its `upside_down` state, looked up by name: no compile or runtime link) and the pair shows its beam. Without it, both are plain vanilla beacons with no beam.
+  - The ceiling beacon is placed **upside down** (Reworked Beacons' `upside_down` state, set by property name) and the pair shows its beam.
 - **Face wall:** behind the deck, a 3-block-thick deepslate brick wall up to the ceiling.
   - The mob's face is **16 x 16 blocks** (its 8 x 8 face texture at 2 blocks a pixel), in a polished deepslate frame with chiseled corners, with a tile-slab shelf under it. The frame holds 10 redstone lamps (4 along the top, 3 down each side), unlit, so the face stays dark until a player brings light.
   - Faces come from `tools/factory-faces.py`: it reads the vanilla mob texture, posterizes it into 2-4 tones (k-means, contrast stretched), maps each tone to the nearest flat-looking vanilla block (concrete, terracotta, polished stones; no bricks, whose seams fight the pixels), and gives glowing eyes one glowing block. Output: `factory/FactoryFaces.java` (generated).

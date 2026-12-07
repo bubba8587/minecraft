@@ -95,7 +95,6 @@ public final class RelicTuning {
 		put(m, "bubbas_reworked_mobs:chests/nether_outpost", 0.30F);
 		put(m, "bubbas_reworked_mobs:chests/nether_outpost_room", 0.35F);
 		put(m, "bubbas_reworked_mobs:chests/fabricator_office", 0.25F);
-		put(m, "bubbas_reworked_mobs:chests/fabricator_office_with_gems", 0.25F);
 		put(m, "bubbas_reworked_mobs:gameplay/enderman_trade", 0.10F);
 		put(m, "bubbas_world_tweaks:chests/deepsea_fortress", 0.35F);
 		return Map.copyOf(m);

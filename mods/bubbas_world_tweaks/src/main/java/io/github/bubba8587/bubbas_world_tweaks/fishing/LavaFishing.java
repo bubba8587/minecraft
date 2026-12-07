@@ -2,7 +2,6 @@
 package io.github.bubba8587.bubbas_world_tweaks.fishing;
 
 import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
-import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireHook;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -55,9 +54,9 @@ public final class LavaFishing {
 		return lava != null && SoulfireLava.isSoulfireLava(lava);
 	}
 
-	/** The enchantment a rod needs to fish this lava: Soulguard for Soulfire Lava (with Reworked Mobs), else Fire Fishing. */
+	/** The enchantment a rod needs to fish this lava: Soulguard for Soulfire Lava (Reworked Mobs'), else Fire Fishing. */
 	public static ResourceKey<Enchantment> needs(FluidState lava) {
-		return SoulfireLava.isSoulfireLava(lava) && SoulfireHook.mobsLoaded() ? SOULGUARD : FIRE_FISHING;
+		return SoulfireLava.isSoulfireLava(lava) ? SOULGUARD : FIRE_FISHING;
 	}
 
 	/** Whether the hook's rod (its owner's, in either hand) carries what this lava needs. */

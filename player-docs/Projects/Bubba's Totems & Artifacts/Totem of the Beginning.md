@@ -27,7 +27,7 @@ The **Totem of the Beginning** is a reusable artifact that slowly returns the gr
 
 - Using the totem sends a ripple outward from the player over about three seconds, reaching 8 blocks in every direction.
 - Not used up; after each use it has a 60-second cooldown, shown as a sweep over the item.
-- Works only in the Overworld and only with [[Bubba's Reworked Mobs]] installed. Elsewhere, using it does nothing and starts no cooldown.
+- Works only in the Overworld. Elsewhere, using it does nothing and starts no cooldown.
 
 ### What the ripple restores
 
@@ -54,12 +54,11 @@ The **Totem of the Beginning** is a reusable artifact that slowly returns the gr
 - Each time, some of the dug-out ground there quietly comes back, with the same puffs of particles.
 - Ore comes back rarely and only into open air; builds are never touched.
 - The beacon screen reads "Every 60s the ground slowly returns to how it began".
-- Without [[Bubba's Reworked Mobs]] the beacon does not accept the totem.
 
 ## Statue
 
 - Sneaking and using the totem on a block sets it down as a [[Totem Statue]] instead of sending a ripple.
-- With [[Bubba's Reworked Mobs]] installed, the statue sends a ripple through the ground within 5 blocks of it once a minute, like a beacon's.
+- With [[Bubba's Reworked Mobs]], the statue sends a ripple through the ground within 5 blocks of it once a minute, like a beacon's.
 - Mining the statue returns the totem.
 
 ## Textures

@@ -45,10 +45,7 @@
 			"description": "Ride a geyser while wearing a Glider",
 			"icon": "bubbas_extra_recipes:glider",
 			"parent": "hot_air",
-			"event": "geyser_glider_lift",
-			"requires_mods": [
-				"bubbas_extra_recipes"
-			]
+			"event": "geyser_glider_lift"
 		},
 		{
 			"id": "floor_plan",
@@ -303,10 +300,7 @@
 			"icon": "soul_lantern",
 			"parent": "hot_catch",
 			"hidden": true,
-			"event": "soul_line_burned",
-			"requires_mods": [
-				"bubbas_reworked_mobs"
-			]
+			"event": "soul_line_burned"
 		},
 		{
 			"id": "tether_golem",

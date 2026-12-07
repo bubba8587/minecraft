@@ -14,7 +14,7 @@ side: client and server
 > | **Type** | Fabric mod |
 > | **Minecraft** | 26.3 |
 > | **Version** | 0.1.0 (early test) |
-> | **Requires** | Fabric API, Stormie's Spiders |
+> | **Requires** | Fabric API, Stormie's Spiders, [[Bubba's Reworked Beacons]], [[Bubba's Infused Gems]], [[Bubba's Totems & Artifacts]], [[Bubba's World Tweaks]] |
 > | **Side** | Client and server |
 > | **Status** | Active |
 
@@ -70,7 +70,7 @@ side: client and server
 ## Grave Talisman and Totem of Warding
 
 - The [[Grave Talisman]] and the [[Totem of Warding]] are part of [[Bubba's Totems & Artifacts]].
-- With that mod installed, the talisman also senses sleeping undead and the totem calms them.
+- The talisman also senses sleeping undead and the totem calms them.
 
 ## Undead at dawn, and fire
 
@@ -131,7 +131,7 @@ side: client and server
 - Their graves hold skeletons that never wake.
 - Many have a crypt below (a pauper's ossuary, a family vault or a noble crypt) whose sleepers do wake.
 - Gravestones work like signs, and players can cut their own in a stonecutter.
-- With [[Bubba's Infused Gems]] installed, the dead in noble crypts wear gemmed armor (see [[Noble Finery]]).
+- With [[Bubba's Infused Gems]], the dead in noble crypts wear gemmed armor (see [[Noble Finery]]).
 
 ## Spiders
 
@@ -235,9 +235,8 @@ side: client and server
 
 - Requires Fabric API and [Stormie's Spiders](https://modrinth.com/mod/stormies-spiders), which makes spiders climb walls.
 - Only this mod's own undead are changed: normal zombies and skeletons from spawners and other mods behave as usual.
-- Optional: [[Bubba's Totems & Artifacts]], whose [[Grave Talisman]] and [[Totem of Warding]] sense and calm this mod's sleeping undead, and whose [[Totem of Keeping]] does not work against Soulfire deaths without Soulguard.
-- Optional: [[Bubba's Wanderings]], whose [[Wandering Visitors]] also come to trader posts.
-- Everything here works the same without them.
+- Requires four other Bubba's mods: [[Bubba's Reworked Beacons]] (the [[Ancient Fabricators|Ancient Fabricator's]] paired beacons), [[Bubba's Infused Gems]] ([[Noble Finery]], the Fabricator's gem), [[Bubba's Totems & Artifacts]] (warding statues in crypts; its [[Grave Talisman]] and [[Totem of Warding]] sense and calm this mod's sleeping undead) and [[Bubba's World Tweaks]] (Soulfire Lava fishing).
+- Made to be played with [[Bubba's Wanderings]] too, whose [[Wandering Visitors]] also come to trader posts.
 
 ## See also
 

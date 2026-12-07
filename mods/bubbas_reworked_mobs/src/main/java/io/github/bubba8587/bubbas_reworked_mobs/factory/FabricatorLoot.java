@@ -8,18 +8,13 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 /** Fabricator chest loot tables (specs/mob-factory/running.md "Loot", "Spare parts"). */
 public final class FabricatorLoot {
+	/** The office chests (with spare Infused Gems gems). */
 	public static final ResourceKey<LootTable> OFFICE = ResourceKey.create(Registries.LOOT_TABLE, BubbasReworkedMobs.id("chests/fabricator_office"));
-	public static final ResourceKey<LootTable> OFFICE_WITH_GEMS = ResourceKey.create(Registries.LOOT_TABLE, BubbasReworkedMobs.id("chests/fabricator_office_with_gems"));
 	/** The reject vault under the deck (with a rare-pool roll of enchanted iron, gold apples, diamonds). */
 	public static final ResourceKey<LootTable> REJECTS = ResourceKey.create(Registries.LOOT_TABLE, BubbasReworkedMobs.id("chests/fabricator_rejects"));
 	/** The chests sunk in the lower city's floors (with diamonds, emeralds and a mostly-full rare pool). */
 	public static final ResourceKey<LootTable> BURIED = ResourceKey.create(Registries.LOOT_TABLE, BubbasReworkedMobs.id("chests/fabricator_buried"));
 
 	private FabricatorLoot() {
-	}
-
-	/** The office chests' table: with spare gems when Infused Gems is installed. */
-	public static ResourceKey<LootTable> office() {
-		return FabricatorLink.gemsLoaded() ? OFFICE_WITH_GEMS : OFFICE;
 	}
 }

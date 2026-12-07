@@ -112,7 +112,7 @@ Descriptive strings:
 - Switches beacons from consumed ingots to reusable items (Amethyst, Quartz, Ender Pearl, Diamond, Prismarine Shard, or Nether Star—one for each of vanilla's six powers).
 - Beacon effects apply equally to all living entities in range.
 - Paired Beacons: pair a beacon with an upside-down beacon above it for a wider horizontal area of effect that works underground without sky access.
-- Highly recommended with Infused Gems and/or Totems & Artifacts. With Infused Gems installed, beacons run on Infused Gems instead of the default items and broadcast that gem's effect. Totems from Totems & Artifacts also broadcast their effects (except the Totem of Undying).
+- Infused Gems and Totems & Artifacts build on it. With Infused Gems, beacons run on Infused Gems instead of the default items and broadcast that gem's effect. Totems from Totems & Artifacts also broadcast their effects (except the Totem of Undying).
 
 Feature names: Reworked Beacons, Paired Beacons, Upside-Down Beacons.
 

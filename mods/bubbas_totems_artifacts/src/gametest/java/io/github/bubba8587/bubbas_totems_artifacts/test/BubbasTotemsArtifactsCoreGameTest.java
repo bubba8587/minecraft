@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
  * Core suite (test-lite, specs/quality.md "Test suites"): the smoke tests that run on every build and push, one per
  * main mechanic. Each runs a test whose body lives with its siblings in a milestone class (no {@code @GameTest} of its
  * own there, so the full suite runs it once). Everything else is milestone, registered only with -PmilestoneTests.
- * The sleeper tests need Bubba's Reworked Mobs (-PwithMobs) and pass at once without it.
  * Objectives: specs/totems-artifacts/tests.md, "Milestone test objectives".
  */
 public class BubbasTotemsArtifactsCoreGameTest {

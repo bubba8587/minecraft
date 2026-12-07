@@ -16,7 +16,6 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 
-import net.fabricmc.loader.api.FabricLoader;
 
 /** Shared bits for this mod's server game tests. */
 final class TestSupport {
@@ -27,11 +26,6 @@ final class TestSupport {
 	static final String TALL_FIELD = NS + ":tall_field";
 
 	private TestSupport() {
-	}
-
-	/** Whether Bubba's Reworked Mobs is on the game's classpath (-PwithMobs): the sleeper tests run for real only then. */
-	static boolean withMobs() {
-		return FabricLoader.getInstance().isModLoaded("bubbas_reworked_mobs");
 	}
 
 	/** A real survival-mode player on a fake connection (remove it from the player list when done). */
@@ -51,10 +45,7 @@ final class TestSupport {
 		return player;
 	}
 
-	/**
-	 * Reworked Mobs' sleepers, for the tests that need them. Touches that mod's classes, so it is only loaded when
-	 * {@link #withMobs()} is true.
-	 */
+	/** Reworked Mobs' sleepers, for the tests that need them. */
 	static final class Mobs {
 		private Mobs() {
 		}

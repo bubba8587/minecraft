@@ -12,11 +12,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * Milestone: the Wandering Visitors' Wanderite trades, and (with -PwithMobs) Reworked Mobs' trader posts drawing from the
- * Wanderers pool through its TraderPostArrivals hook. Without Reworked Mobs the hook test has nothing to check and passes.
+ * Milestone: the Wandering Visitors' Wanderite trades, and Reworked Mobs' trader posts drawing from the Wanderers pool
+ * through its TraderPostArrivals hook.
  */
 public class WanderersMilestoneGameTest {
 	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
@@ -26,17 +25,13 @@ public class WanderersMilestoneGameTest {
 
 	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
 	public void traderPostsDrawFromTheWanderersPool(GameTestHelper helper) {
-		if (!FabricLoader.getInstance().isModLoaded("bubbas_reworked_mobs")) {
-			helper.succeed();
-			return;
-		}
 		Set<EntityType<?>> seen = WithMobs.draw(helper, 200);
 		helper.assertTrue(seen.contains(EntityTypes.WANDERING_TRADER) && seen.contains(Wanderers.WANDERING_EXPLORER)
 				&& seen.contains(Wanderers.WANDERING_APOTHECARY) && seen.contains(Wanderers.WANDERING_DROVER), "trader posts drew only " + seen);
 		helper.succeed();
 	}
 
-	/** Touches Reworked Mobs' classes; loaded only when that mod is. */
+	/** Draws from Reworked Mobs' trader post hook. */
 	private static final class WithMobs {
 		static Set<EntityType<?>> draw(GameTestHelper helper, int times) {
 			RandomSource random = RandomSource.create(42L);

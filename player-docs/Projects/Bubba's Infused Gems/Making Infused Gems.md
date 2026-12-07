@@ -51,7 +51,7 @@ An **Infused Gem** is a gem brewed with a potion in a brewing stand, carrying th
 | V | Prismarine shard | 88% |
 | VI | Nether star | 100% |
 
-- With [[Bubba's Reworked Mobs]] installed, nether stars have a second source: four Nether Star Shards, dropped by the rare [[Wither Captain]], craft one nether star.
+- With [[Bubba's Reworked Mobs]], nether stars have a second source: four Nether Star Shards, dropped by the rare [[Wither Captain]], craft one nether star.
 
 ## Properties
 

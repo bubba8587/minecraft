@@ -126,7 +126,7 @@ Numbers (`MiningTuning`):
 | End city treasure | 3 % |
 | Bastion treasure | 5 % |
 | Ominous trial vault, rare pool (`trial_chambers/reward_ominous_rare`) | 5 % |
-| Reworked Mobs' noble crypt (`chests/crypt_noble`, only when that mod is installed) | 20 % (owner: its main source when both mods are installed) |
+| Reworked Mobs' noble crypt (`chests/crypt_noble`) | 20 % (owner: its main source) |
 
 - Anvil cost 8, weight 1.
 
@@ -204,7 +204,7 @@ Owner: a full quartz set "for use in the nether". These are new items (B15 only 
 - Finds drop from stone and deepslate (placed or natural) at the tuned odds, with the deepslate diamond weight, never with Silk Touch; explosions give them only at no-Fortune odds.
 - Haste and gem `block_break_speed` stack on top.
 - Bare hands on deepslate and a Nether block are on the plateau; Haste and gem `block_break_speed` stack on fists.
-- True Unbreaking stops all durability loss, isn't offered by the enchanting table or villagers, and can't combine with Mending (core); books in noble crypts at about 20 % with Reworked Mobs.
+- True Unbreaking stops all durability loss, isn't offered by the enchanting table or villagers, and can't combine with Mending (core); books in Reworked Mobs' noble crypts at about 20 %.
 - Every quartz recipe crafts; repairing with nether quartz works; quartz on each Nether block is 1.6x; quartz armor protection values.
 
 ## "Won't drop" reads clearly (owner, 2026-11-29; built 2026-11-29)

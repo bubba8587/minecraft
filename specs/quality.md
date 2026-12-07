@@ -68,7 +68,7 @@ The owner, for speed: "For things that you are confident in, write down the test
 - `processGametestResources` merges the milestone list into `"fabric-gametest"` when `-PmilestoneTests` is set.
 - **Skipping unchanged runs:** server game tests skip themselves when the mod's compiled code and resources match the fingerprint of the last passing run. `-PrerunGametests` forces a run.
   - The fingerprint records which suite passed: a full pass also covers core; a core pass never counts as a full one.
-  - It also includes the `-Pwith*` flags (`-PwithMobs`, `-PwithBeacons`, `-PwithGems`, any `with<Capital>` property), since they put other mods on the test runtime. A run with different flags is never skipped as unchanged (a Totems run without `-PwithMobs` was once skipped after a passing `-PwithMobs` run).
+  - It also includes the jars of the Bubba's mods on the test runtime (every mod this one requires, and theirs: `gradle/bubbas-deps.gradle`), so a change in a required mod reruns this one's tests.
   - A filtered run (`-PgametestFilter`) never records a pass.
 - `-PgametestFilter=<selector>` runs only the matching tests (vanilla's selector, one pattern, a wildcard only at the end: `*outpost*` finds nothing, `…:camps_game_test_outpost*` works; ids are `<modid>-test:<class_in_snake_case>_<method_in_snake_case>`, e.g. `bubbas_world_tweaks-test:*golem_game_test_*`). Add `-PrerunGametests` when nothing changed since a passing run, or the filtered run is skipped as unchanged.
 - `runClientGameTest` is skipped unless `-PclientTests=<names>` or `-PmilestoneTests` is given.
@@ -103,6 +103,7 @@ The owner never runs builds or tests; agents keep this loop fast unprompted (CLA
 | A unit test (maths, a state machine) | a server game test (~20 s) | 4 s (no bootstrap), 9 s with `Bootstrap.bootStrap()` | JUnit through fabric-loader-junit (cloud, 2026-11-30); the shared `Phases` tests run in 0.1 s |
 | Full server suites with shared test isolation | - | Mining 13 in 26 s, Extra Recipes 16 in 19 s, Beacons 7 in 18 s, Gems 80 in 24 s, World Tweaks 38 in 24 s, Totems 70 in 27 s (40 s with Mobs and Beacons), Mobs 278 in 68 s | whole build, `-PmilestoneTests -PrerunGametests` (cloud, 2026-11-30) |
 | Number-measuring Mobs checks (camp density, patrol coverage, trader posts, Fabricator light, cairn pace) | client parts (`campsurvey`, `traderposts`, `factories`, `cairnsim`: 60 s to hours) | server reports via `tools/report.py mobs <name>` (~45-55 s each, no client boot, auto-updates specs) | `MobsReports` evaluates normal-overworld `Structure.generate` in memory and live `EndermanTuning` (cloud, 2026-12-03) |
+| `build -PmilestoneTests -PrerunGametests` per mod with every Bubba's mod it requires on the test game (B22 oneModSet) | each mod alone: Beacons 15, Recipes 16, Gems 20, Mining 20, World Tweaks 22, Wanderings 44, Totems 48, Mobs 128 s | Beacons 23, Recipes 24, Gems 24, Mining 27, World Tweaks 23-32, Wanderings 32, Totems 29-49, Mobs 121 s | the other mods' jars are built once and reused; Beacons has no Bubba's dependency and still went 15 to 23 s, so most of the rise is the machine (cloud, 2026-12-07) |
 
 **Next candidates:**
 - run the game tests of several mods in one server boot;
@@ -184,12 +185,13 @@ Open, oldest first. Each was seen to fail and then pass on a rerun. Since 2026-1
 
 - Reworked Mobs, light engine standing still (`strongLightCalmsSleepersInWorld`; its failure message dumps the light engine and worker threads; possibly the same class as the Seeking statue's fill, fixed 2026-11-30: a tick limit on work that runs on another thread, which the test server spins through ticks waiting for, so its limit is 6000 since then; but the old dumps showed the light executor stalled, not slow, `docs/process/fixing.md`) and a drowned freezing mid-water at path node 2 (`swimsToALurkSpotNearThePlayer`, 2 in ~90 single runs): not seen since 2026-11-16.
 - Reworked Mobs camps, "fence faults" (`ClippedBuild.tidyFences` at chunk edges): `outpost_portal_room_can_be_reached`, `camp_fences_end_cleanly`, `outpost_ramp_can_be_climbed`; and `outpost_roster_and_penned_hoglins` (one leader found 1). 2026-11-23.
-- Reworked Mobs: `CampsGameTest.exposedCampMobsSeekShade` (once, with `-PwithGems`). 2026-11-24.
-- Totems & Artifacts: `WardingGameTest.wardOverTheBossPiglinsThroneSendsHimOut` ("the boss still inside the ward", FLEEING; with `-PwithMobs`, fails 1 in 3 even alone). 2026-11-30.
+- Reworked Mobs: `CampsGameTest.exposedCampMobsSeekShade` (once). 2026-11-24.
+- Totems & Artifacts: `WardingGameTest.wardOverTheBossPiglinsThroneSendsHimOut` ("the boss still inside the ward", FLEEING; fails 1 in 3 even alone). 2026-11-30.
 - Totems & Artifacts: `WardingGameTest.pulseSendsFightingPiglinsAndHoglinsAway` ("hoglin did not run", its activity idle; once in a full `-PmilestoneTests` build, passed 3 of 3 alone). 2026-11-30.
-- Totems & Artifacts: `CryptWardsGameTest.cryptStatuesStandInEveryWing` ("PAUPER: the statues split the crypt floor into 2 walkable areas", with `-PwithMobs`, in builders' worktrees; passed 3 of 3 alone on 2026-11-30 with shared isolation).
+- Totems & Artifacts: `CryptWardsGameTest.cryptStatuesStandInEveryWing` ("PAUPER: the statues split the crypt floor into 2 walkable areas", in builders' worktrees; passed 3 of 3 alone on 2026-11-30 with shared isolation).
 - Reworked Mobs, each once in eight `*camp*` milestone batches on 2026-12-01 (passed alone 3 of 3): `CampPatrolsGameTest.patrolBesideALakeStaysDry` ("the leader is still there: DISCARDED"), core `soulCampfireSetsSoulBurning` ("not soul-burning yet" at its 60-tick limit, twice), `CampsGameTest.everyCampBlockIsSupported` ("camps are dark, but these give off light: brown_mushroom").
-- Reworked Mobs: `CairnTradeGameTest.aWardEndsTheStare` (once in a full milestone run, passed alone). 2026-12-03.
+- Reworked Mobs: `CairnTradeGameTest.aWardEndsTheStare` (in every full milestone run on 2026-12-07, before and after B22 oneModSet; `hittingTheStaringEndermanCallsTheTradeOff` once; both pass alone; the failure context shows the endermen never ticked, age 0 at y -2). 2026-12-03.
+- Totems & Artifacts: `WardingGameTest.pulseSendsARestingWebSpiderDownAndAway` ("spider should be resting in its web before pulse", 3 in 4 alone on develop before B22 oneModSet, 1 in 2 after) and `CryptWardsGameTest.wardStatueKeepsNearSleepersAsleep` ("a sleeper 7 blocks from a warding statue didn't wake", 2 of 3 full runs, and on develop before with `-PwithMobs`; passed 2 of 2 alone). 2026-12-07.
 - Reworked Mobs: `CampsGameTest.stablesHoldTetheredMounts` (tether post check, 1 in 4) and `CampsGameTest.zombieCanClimbOutOfTheRoom` (1 fault in 138 walks, 1 in 15 runs: a leader-sized husk-camp path ending at the first step). 2026-11-29.
 
 - **What the 2026-11-30 investigation ruled out and found** (full Reworked Mobs milestone suite, 6 runs per setup):

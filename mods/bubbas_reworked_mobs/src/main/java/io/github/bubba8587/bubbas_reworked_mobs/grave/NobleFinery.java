@@ -18,7 +18,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
-/** Noble dead in gemmed armor: item modifier {@code noble_finery} on a noble sleeper's gear (loaded only with Infused Gems). */
+/** Noble dead in gemmed armor: item modifier {@code noble_finery} on a noble sleeper's gear (Infused Gems). */
 public final class NobleFinery {
 	public static final ResourceKey<LootItemFunction> MODIFIER = ResourceKey.create(Registries.ITEM_MODIFIER, BubbasReworkedMobs.id("noble_finery"));
 

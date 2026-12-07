@@ -16,8 +16,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
  * command deep under a real (default-preset) world and photographs them. A zombie factory from many angles
  * (factory-overview, -side, the dripper from below, the side and the pad, -platform, sculk close-ups, -pad, -face,
  * -warden, -office, -beam, -tower, -chains; all without night vision, as in play, except one labelled
- * -overview-nightvision); it prints block light at a few spots ("[fabricator-light]"), then one wall and overview per other mob (factory-face-creeper, ...). Run with
- * {@code -PwithBeacons} to see the paired beam (Reworked Beacons on the classpath).
+ * -overview-nightvision); it prints block light at a few spots ("[fabricator-light]"), then one wall and overview per other mob (factory-face-creeper, ...). The paired
+ * beam comes from Reworked Beacons.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class FactoriesClientGameTest implements FabricClientGameTest {

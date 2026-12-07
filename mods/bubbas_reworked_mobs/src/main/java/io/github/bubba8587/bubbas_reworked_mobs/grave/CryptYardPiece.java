@@ -172,7 +172,7 @@ public class CryptYardPiece extends StructurePiece {
 
 	// --- warding statues ------------------------------------------------------------------------------
 
-	/** Bubba's Totems & Artifacts' statue block, looked up by id (absent without that mod). */
+	/** Bubba's Totems & Artifacts' statue block, looked up by id (that mod compiles against this one, not back). */
 	private static final net.minecraft.resources.Identifier STATUE_ID =
 			net.minecraft.resources.Identifier.fromNamespaceAndPath("bubbas_totems_artifacts", "totem_statue");
 

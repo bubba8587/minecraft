@@ -61,7 +61,7 @@ public final class WardingTuning {
 			BuiltInLootTables.ANCIENT_CITY, 0.12F,
 			BuiltInLootTables.TRIAL_CHAMBERS_REWARD, 0.03F,
 			BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS, 0.06F,
-			// Bubba's Reworked Mobs' noble crypts (specs/graveyards.md), keyed by id: without that mod the table never exists.
+			// Bubba's Reworked Mobs' noble crypts (specs/graveyards.md), keyed by id.
 			ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
 					net.minecraft.resources.Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "chests/crypt_noble")), 0.12F);
 

@@ -14,7 +14,7 @@ public class BubbasWorldTweaksCoreGameTest {
 	/** Lava: an erupting lava geyser lifts a player above it and speeds them up. */
 	@GameTest(maxTicks = 600)
 	public void hookFloatsAndCatchesInLava(GameTestHelper helper) {
-		LavaFishingGameTest.fish(helper, Blocks.LAVA, LavaFishingGameTest.LAVA_ITEMS);
+		LavaFishingGameTest.fish(helper, Blocks.LAVA, LavaFishingGameTest.lavaItems());
 	}
 
 	@GameTest

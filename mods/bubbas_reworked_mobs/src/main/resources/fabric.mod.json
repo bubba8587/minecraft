@@ -42,12 +42,11 @@
 		"minecraft": "~${minecraft_version}",
 		"java": ">=${java_version}",
 		"fabric-api": "*",
-		"stormiespiders": ">=3.3.1"
-	},
-	"suggests": {
-		"bubbas_totems_artifacts": "*",
+		"stormiespiders": ">=3.3.1",
 		"bubbas_reworked_beacons": "*",
-		"bubbas_wanderings": "*"
+		"bubbas_infused_gems": "*",
+		"bubbas_totems_artifacts": "*",
+		"bubbas_world_tweaks": "*"
 	},
 	"custom": {
 		"modmenu": {

@@ -17,8 +17,8 @@ A **relic map shred** is a torn piece of an old map; shreds of the same relic pu
 ## Obtaining
 
 - Found in many chests: dungeons, mineshafts, shipwrecks, buried treasure, desert and jungle temples, igloos, strongholds, woodland mansions, pillager outposts, ancient cities, ruined portals, ocean ruins, villages (cartographers most often), trial chamber corridors and bastions.
-- With [[Bubba's Reworked Mobs]] installed, also in [[Crypt Yards|crypt]] chests, [[Monster Camps|monster camp]] chests and [[Ancient Fabricators|Fabricator]] offices.
-- With [[Bubba's Reworked Mobs]] installed, each answer the caretaker endermen give at a [[Trading at Cairns|cairn trade pad]] has a 10% chance to come with a shred as well.
+- With [[Bubba's Reworked Mobs]], also in [[Crypt Yards|crypt]] chests, [[Monster Camps|monster camp]] chests and [[Ancient Fabricators|Fabricator]] offices.
+- With [[Bubba's Reworked Mobs]], each answer the caretaker endermen give at a [[Trading at Cairns|cairn trade pad]] has a 10% chance to come with a shred as well.
 - With [[Bubba's Wanderings]] installed, the Wandering Explorer (one of the [[Wandering Visitors]]) sometimes sells a shred for 9 emeralds.
 - Relic vaults hold more shreds of other relics.
 

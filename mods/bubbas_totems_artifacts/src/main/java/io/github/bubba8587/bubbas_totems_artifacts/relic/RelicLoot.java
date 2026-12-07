@@ -23,14 +23,12 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCon
 
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableSource;
-import net.fabricmc.loader.api.FabricLoader;
 
-/** Where relic map shreds are found, and the vaults' Infused Gems loot (only with that mod). */
+/** Where relic map shreds are found, and the vaults' Infused Gems loot. */
 public final class RelicLoot {
-	public static final String GEMS_MOD = "bubbas_infused_gems";
-	/** The vault guard's gemmed gear (loads only with Infused Gems). */
+	/** The vault guard's gemmed gear (Infused Gems). */
 	public static final ResourceKey<LootTable> GUARD_GEAR = ResourceKey.create(Registries.LOOT_TABLE, BubbasTotemsArtifacts.id("relic_vault/guard_gear"));
-	/** The loose gem a vault chest may hold (loads only with Infused Gems). */
+	/** The loose Infused Gems gem a vault chest may hold. */
 	public static ResourceKey<LootTable> vaultGem(RelicVaultPiece.Kind kind) {
 		return ResourceKey.create(Registries.LOOT_TABLE, BubbasTotemsArtifacts.id("relic_vault/gem_" + kind.name().toLowerCase(java.util.Locale.ROOT)));
 	}
@@ -51,9 +49,6 @@ public final class RelicLoot {
 			}
 		});
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
-			if (!FabricLoader.getInstance().isModLoaded(GEMS_MOD)) {
-				return;
-			}
 			for (RelicVaultPiece.Kind kind : RelicVaultPiece.Kind.values()) {
 				if (table.is(kind.loot)) {
 					context.getLevel().getServer().reloadableRegistries().getLootTable(vaultGem(kind)).getRandomItemsRaw(context, drops::add);
@@ -62,14 +57,13 @@ public final class RelicLoot {
 		});
 	}
 
-	/** The weapon shown on a vault's pedestal: enchanted, and gemmed with Infused Gems. */
+	/** The weapon shown on a vault's pedestal: enchanted and gemmed (Infused Gems). */
 	public static ItemStack primeWeapon(WorldGenLevel level, RelicVaultPiece.Kind kind, RandomSource random, net.minecraft.core.BlockPos pos) {
 		MinecraftServer server = level.getServer();
 		if (server == null) {
 			return new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
 		}
-		String name = "relic_vault/prime_weapon_" + kind.name().toLowerCase(java.util.Locale.ROOT)
-				+ (FabricLoader.getInstance().isModLoaded(GEMS_MOD) ? "_gems" : "");
+		String name = "relic_vault/prime_weapon_" + kind.name().toLowerCase(java.util.Locale.ROOT);
 		LootTable table = server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, BubbasTotemsArtifacts.id(name)));
 		LootParams params = new LootParams.Builder(level.getLevel())
 				.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(pos))
@@ -77,11 +71,11 @@ public final class RelicLoot {
 		return table.getRandomItems(params, random).stream().findFirst().orElseGet(() -> new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
 	}
 
-	/** The vault guard's gemmed pieces by slot (empty without Infused Gems). */
+	/** The vault guard's gemmed pieces by slot. */
 	public static Map<EquipmentSlot, ItemStack> gemmedGear(WorldGenLevel level, RandomSource random) {
 		Map<EquipmentSlot, ItemStack> gear = new EnumMap<>(EquipmentSlot.class);
 		MinecraftServer server = level.getServer();
-		if (server == null || !FabricLoader.getInstance().isModLoaded(GEMS_MOD)) {
+		if (server == null) {
 			return gear;
 		}
 		LootTable table = server.reloadableRegistries().getLootTable(GUARD_GEAR);

@@ -85,7 +85,7 @@ public class WanderingExplorer extends WandererNpc {
 		addRandomSubset(offers, sells, 3, random);
 	}
 
-	/** A Relic Map Shred rolled by Totems & Artifacts' own loot table; empty without that mod. */
+	/** A Relic Map Shred rolled by Totems & Artifacts' own loot table. */
 	static ItemStack relicShred(ServerLevel level) {
 		LootTable table = level.getServer().reloadableRegistries().getLootTable(RELIC_SHRED_LOOT);
 		List<ItemStack> rolled = table.getRandomItems(new LootParams.Builder(level).create(LootContextParamSets.EMPTY));

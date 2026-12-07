@@ -23,11 +23,11 @@ Overhauls mining speed and tool progression, adds rare stone drops, the True Unb
 
 ## Installing
 
-- Needs [Fabric API](https://modrinth.com/mod/fabric-api).
+- Needs [Fabric API](https://modrinth.com/mod/fabric-api), Bubba's Reworked Mobs and Bubba's World Tweaks (and the Bubba's mods they need). Bubba's mods are made as one set, so these install along with it.
 - Install on both the client and server.
 - 32x textures (Faithful 32x style) are available in the separate **Bubba's Mods 32x** resource pack. Credits are in `CREDITS.md`.
 
-## Works well with
+## With the other Bubba's mods
 
 - **Infused Gems**: Haste gems stack on top of this mod's mining curve.
 - **Reworked Mobs**: noble crypts have the highest chance of holding True Unbreaking.

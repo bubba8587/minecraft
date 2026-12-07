@@ -20,7 +20,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 
-import net.fabricmc.loader.api.FabricLoader;
 
 /** Wanderite trade tier bodies (specs/wanderings/README.md, "Wanderite trades"). */
 public class TradesGameTest {
@@ -69,11 +68,10 @@ public class TradesGameTest {
 		helper.succeed();
 	}
 
-	/** Explorer, Apothecary and Drover: their Wanderite offers (3, or the Apothecary's 2 without Infused Gems) on top of their emerald trades. */
+	/** Explorer, Apothecary and Drover: their Wanderite offers (3 each, the Apothecary's with an Infused Gems gem) on top of their emerald trades. */
 	public void wanderersShowTheirWanderiteTrades(GameTestHelper helper) {
-		boolean gems = FabricLoader.getInstance().isModLoaded("bubbas_infused_gems");
 		check(helper, Wanderers.WANDERING_EXPLORER, TRIMS, 3, 5);
-		check(helper, Wanderers.WANDERING_APOTHECARY, APOTHECARY, gems ? 3 : 2, 6);
+		check(helper, Wanderers.WANDERING_APOTHECARY, APOTHECARY, 3, 6);
 		check(helper, Wanderers.WANDERING_DROVER, DROVER, 3, 5);
 		helper.succeed();
 	}

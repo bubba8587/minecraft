@@ -21,7 +21,7 @@ Source format:
       "event": "geyser_lift",            # shorthand: one criterion on this mod's <ns>:event trigger
       "criteria": {"name": {"trigger": "...", "conditions": {...}}},   # or full criteria
       "any": true,                       # criteria: any one is enough (default: all)
-      "requires_mods": ["bubbas_extra_recipes"],  # fabric:all_mods_loaded
+      "requires_mods": ["some_other_mod"],  # fabric:all_mods_loaded; never one of ours (B22: depends instead)
       "in_datapack": true                # written to the source's "datapack" folder instead, with English fallbacks
     }
   ]

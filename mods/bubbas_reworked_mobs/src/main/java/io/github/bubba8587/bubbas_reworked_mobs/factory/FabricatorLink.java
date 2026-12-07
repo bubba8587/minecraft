@@ -1,7 +1,6 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.factory;
 
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -11,19 +10,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 
-/** The optional link to Reworked Beacons and Infused Gems: the floor beacon's item (specs/mob-factory/running.md). */
+/** The link to Reworked Beacons and Infused Gems: the floor beacon's item (specs/mob-factory/running.md). */
 public final class FabricatorLink {
-	public static final String BEACONS = "bubbas_reworked_beacons";
-	public static final String GEMS = "bubbas_infused_gems";
-	/** The floor beacon's gem with Infused Gems installed, named by id and component (specs/mob-factory/running.md). */
+	/** The floor beacon's Infused Gems gem, named by id and component (specs/mob-factory/running.md). */
 	public static final String BEACON_GEM = "bubbas_infused_gems:gem[bubbas_infused_gems:gem={effect:\"minecraft:mining_fatigue\",infusion:6,tier:3,main:1.0f,other:{effect:\"minecraft:slowness\",strength:0.6f}}]";
 	private static final String HEART_KEY = "bubbas_reworked_mobs:fabricator_heart";
 
 	private FabricatorLink() {
-	}
-
-	public static boolean beaconsLoaded() {
-		return FabricLoader.getInstance().isModLoaded(BEACONS);
 	}
 
 	/** A Fabricator Heart: an echo shard named and marked as one. */
@@ -41,21 +34,15 @@ public final class FabricatorLink {
 		return stack.is(Items.ECHO_SHARD) && data != null && data.copyTag().getBooleanOr(HEART_KEY, false);
 	}
 
-	public static boolean gemsLoaded() {
-		return FabricLoader.getInstance().isModLoaded(GEMS);
-	}
-
-	/** What the floor beacon holds: the Mining Fatigue gem with Infused Gems, else a Fabricator Heart. */
+	/** What the floor beacon holds: the Infused Gems Mining Fatigue gem (a Fabricator Heart if it won't parse). */
 	public static ItemStack beaconItem(ServerLevel level) {
-		if (gemsLoaded()) {
-			try {
-				return new net.minecraft.commands.arguments.item.ItemParser(level.registryAccess())
-						.parse(new com.mojang.brigadier.StringReader(BEACON_GEM)).createItemStack(1);
-			} catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
-				io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs.LOGGER.warn("Couldn't make the Fabricator's Infused Gems gem; using a Fabricator Heart", e);
-			}
+		try {
+			return new net.minecraft.commands.arguments.item.ItemParser(level.registryAccess())
+					.parse(new com.mojang.brigadier.StringReader(BEACON_GEM)).createItemStack(1);
+		} catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+			io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs.LOGGER.warn("Couldn't make the Fabricator's Infused Gems gem; using a Fabricator Heart", e);
+			return heart();
 		}
-		return heart();
 	}
 
 	static void placeHeart(ServerLevel level, BlockPos floorBeacon) {

@@ -3,29 +3,11 @@ plugins {
 }
 apply from: rootProject.file('gradle/fabric-mod.gradle')
 
-// Optional: Bubba's Reworked Mobs (Soulfire, Soulguard, Soulfire Blazes), reached by reflection (soullava/SoulfireHook), so
-// no compile dependency. Game tests run without it by default; -PwithMobs puts its jar on the game's classpath and the
-// tests that need it run for real.
-// -PwithMining (Reworked Mining: quartz gear in lava treasure) and -PwithRecipes (Extra Recipes: quartz shards in lava junk) do
-// the same for the lava fishing loot those mods add.
-evaluationDependsOn(':bubbas_reworked_mobs')
-evaluationDependsOn(':bubbas_reworked_mining')
-evaluationDependsOn(':bubbas_extra_recipes')
-def modJar = { String name -> files(rootProject.project(":$name").tasks.named('jar').flatMap { it.archiveFile }) }
+// Requires Bubba's Reworked Mobs (Soulfire, Soulguard, Soulfire Blazes: soullava/SoulfireHook) and Extra Recipes (the
+// glider's geyser rides) (B22 oneModSet; fabric.mod.json depends, which also puts them on the dev game's classpath:
+// gradle/bubbas-deps.gradle). Compiled against Reworked Mobs.
 dependencies {
 	// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.
-	if (providers.gradleProperty('withMobs').isPresent()) {
-		runtimeOnly modJar('bubbas_reworked_mobs')
-	}
-	if (providers.gradleProperty('withMining').isPresent()) {
-		runtimeOnly modJar('bubbas_reworked_mining')
-	}
-	if (providers.gradleProperty('withRecipes').isPresent()) {
-		runtimeOnly modJar('bubbas_extra_recipes')
-	}
-}
-
-// Reworked Mobs requires Stormie's Spiders: with -PwithMobs it's loaded too (gradle/stormies-spiders.gradle).
-if (providers.gradleProperty('withMobs').isPresent()) {
-	apply from: rootProject.file('gradle/stormies-spiders.gradle')
+	compileOnly project(':bubbas_reworked_mobs')
+	gametestCompileOnly project(':bubbas_reworked_mobs')
 }

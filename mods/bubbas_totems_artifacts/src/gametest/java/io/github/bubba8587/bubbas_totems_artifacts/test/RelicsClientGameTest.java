@@ -29,7 +29,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 /**
  * Relic maps and vaults by eye (client part {@code relics}): shreds in the inventory with a tooltip (relics-tooltip,
  * -32x), the finished map in hand (relics-map), a grand vault from the door, the back and the side (relics-vault-*),
- * the rune panel bare, solved (-panel-solved), lit (-panel-lit) and from further back with its glyphs flying to the vaults (-panel-glyphs), the grand vault's pedestal with a weapon and the small one's with a totem statue (-pedestal, -pedestal-close), and with -PwithMobs a noble crypt's vault: the crypt's far wall, the stair behind
+ * the rune panel bare, solved (-panel-solved), lit (-panel-lit) and from further back with its glyphs flying to the vaults (-panel-glyphs), the grand vault's pedestal with a weapon and the small one's with a totem statue (-pedestal, -pedestal-close), and a noble crypt's vault: the crypt's far wall, the stair behind
  * it and the vault (relics-crypt-*).
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -63,9 +63,7 @@ public class RelicsClientGameTest implements FabricClientGameTest {
 			server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
 			vault(context, sp, server, RelicVaultPiece.Kind.GRAND, RelicVaultPiece.Prime.WEAPON, new BlockPos(base.getX(), Y, base.getZ() + 40));
 			vault(context, sp, server, RelicVaultPiece.Kind.SMALL, RelicVaultPiece.Prime.STATUE, new BlockPos(base.getX() + 40, Y, base.getZ() + 40));
-			if (TestSupport.withMobs()) {
-				Mobs.crypt(context, sp, server, base.getX() - 60, base.getZ());
-			}
+			Mobs.crypt(context, sp, server, base.getX() - 60, base.getZ());
 		}
 	}
 

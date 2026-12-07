@@ -1,9 +1,9 @@
 <!-- dte:C6,B15,B17,B18,B19 -->
-# Totems & Artifacts: Independence, pieces moved from Reworked Mobs, tooling
+# Totems & Artifacts: links to other mods, pieces moved from Reworked Mobs, tooling
 
 Part of the [Bubba's Totems & Artifacts spec](README.md).
 
-Same pattern as Reworked Beacons. `fabric.mod.json` `depends` on Fabric API only and `suggests` `bubbas_reworked_mobs` and `bubbas_reworked_beacons`; the build has `compileOnly` against both. Neither mod requires the other. Owner's principle: "mods should work standalone, but that doesn't mean fallbacks everywhere": each mod runs alone, but removing a mod doesn't need a stand-in for its items.
+Our mods are one set (B22 oneModSet; `specs/build.md`, "Our mods as dependencies"). `fabric.mod.json` `depends` on Reworked Mobs, Reworked Beacons, Infused Gems and World Tweaks; the build compiles against Reworked Mobs and Reworked Beacons (their APIs) and every game test runs with all four loaded. Reworked Mobs requires this mod back (its crypts' warding statues) but never compiles against it.
 
 **The sleeper hook** (Reworked Mobs `io.github.bubba8587.bubbas_reworked_mobs.api.Sleepers`; stable: add, don't change):
 
@@ -13,13 +13,9 @@ Same pattern as Reworked Beacons. `fabric.mod.json` `depends` on Fabric API only
 
 **The endermen hook** (Reworked Mobs `api.Endermen`; stable: add, don't change): `keepOut(ServerLevel, Object source, AABB area, int lifetimeTicks)` / `release(ServerLevel, Object source)` / `isKeptOut(Level, BlockPos)`. Every ward also keeps Reworked Mobs' endermen (their jobs and cairn spawning) out, through `SleeperHook.keepEndermenOut` / `releaseEndermen`.
 
-**How this mod reaches Reworked Mobs:** only through `compat/SleeperHook`, picked once by `FabricLoader.isModLoaded("bubbas_reworked_mobs")`. Only `compat/ReworkedMobsSleepers` names Reworked Mobs' classes, and it is created only when that mod is loaded.
+**How this mod reaches Reworked Mobs:** through `compat/SleeperHook` (its one instance is `compat/ReworkedMobsSleepers`, the only class naming Reworked Mobs' API), so the seam stays in one place.
 
-**Without Reworked Mobs:**
-- The talisman senses `#minecraft:undead` mobs only.
-- The Totem of Warding still scares monsters, stops natural spawns in a ward, keeps monsters and happy ghasts out and pushes flyers out; it just has no sleepers to calm or keep asleep.
-- The Totem of the Beginning does nothing, and beacons refuse it.
-- No relic shreds in Reworked Mobs' chests, no crypt vaults, no vault guards; vault weapons hang in glow item frames.
+**From the other mods:** sleepers for the talisman, the Totem of Warding and full wards; the Totem of the Beginning's ripple; relic shreds in Reworked Mobs' chests, crypt vaults, vault guards and point-down vault weapons (loot displays); totems in Reworked Beacons beacons; Infused Gems gems on vault weapons, guards and in vault chests; relic shreds in World Tweaks' deep-sea fortress chests.
 
 ## Tooling
 
@@ -39,9 +35,8 @@ The Grave Talisman and the Totem of Warding started in Reworked Mobs. Behaviour 
 | Texture scripts | `tools/warding-textures.py`, Reworked Mobs `tools-local/make_talisman_textures.py` | same script (writes here) / `mods/bubbas_totems_artifacts/tools-local/` |
 | Creative tab | Reworked Mobs tab | its own tab "Bubba's Totems & Artifacts" |
 
-Reworked Mobs doesn't depend on Reworked Beacons at all; it `suggests` Totems & Artifacts.
 
 **Saved worlds (old item ids):** `ModItems` registers a Fabric registry alias per moved item (`BuiltInRegistries.ITEM.addAlias(old, new)`). A lookup of `bubbas_reworked_mobs:grave_talisman` / `:totem_of_warding` that isn't registered falls back to the new item, so old stacks (chests, inventories, item frames, commands, the test world) load as the new items and are saved under the new id.
 - Chosen because vanilla has no item-id alias, and a DataFixer is heavier and only runs on version bumps.
-- The alias lives here, so it works with or without Reworked Mobs. Without this mod the old stacks have no item and Minecraft drops them as unknown (vanilla behaviour for a removed item); there is deliberately no fallback in Reworked Mobs (owner: fine as is). Players updating Reworked Mobs should install this mod alongside.
+- The alias lives here. Reworked Mobs requires this mod, so the old stacks always find their item.
 - The newer totems have new ids, so they need no alias.
