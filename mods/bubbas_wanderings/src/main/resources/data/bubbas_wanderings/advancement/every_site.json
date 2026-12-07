@@ -1,0 +1,94 @@
+{
+  "parent": "bubbas_wanderings:first_wanderite",
+  "criteria": {
+    "lone_block": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_lone_block"
+      }
+    },
+    "dig": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_dig"
+      }
+    },
+    "campfire": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_campfire"
+      }
+    },
+    "mushroom_ring": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_mushroom_ring"
+      }
+    },
+    "flower_ring": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_flower_ring"
+      }
+    },
+    "standing_stones": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_standing_stones"
+      }
+    },
+    "trilithon": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_trilithon"
+      }
+    },
+    "twin_boulders": {
+      "trigger": "bubbas_wanderings:event",
+      "conditions": {
+        "event": "solved_twin_boulders"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_wanderings:wanderite_block"
+    },
+    "title": {
+      "translate": "advancements.bubbas_wanderings.every_site.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_wanderings.every_site.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "campfire"
+    ],
+    [
+      "dig"
+    ],
+    [
+      "flower_ring"
+    ],
+    [
+      "lone_block"
+    ],
+    [
+      "mushroom_ring"
+    ],
+    [
+      "standing_stones"
+    ],
+    [
+      "trilithon"
+    ],
+    [
+      "twin_boulders"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

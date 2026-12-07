@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
+import io.github.bubba8587.bubbas_wanderings.advancement.EventTrigger;
 import io.github.bubba8587.bubbas_wanderings.registry.ModAttachments;
 import io.github.bubba8587.bubbas_wanderings.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
 
 /** The shared site system: record a site on its chunk, check it when its blocks change or a player stands in it, pay once (specs/wanderings/README.md). */
 public final class Sites {
@@ -103,6 +105,12 @@ public final class Sites {
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, x, y + 0.3, z, WanderingsTuning.SOLVE_PARTICLES, 0.5, 0.5, 0.5, 0);
 		level.sendParticles(ParticleTypes.END_ROD, x, y + 0.3, z, WanderingsTuning.SOLVE_SPARKLES, 0.2, 0.3, 0.2, WanderingsTuning.SOLVE_SPARKLE_SPEED);
 		level.sendParticles(ParticleTypes.WAX_ON, x, y + 0.3, z, WanderingsTuning.SOLVE_SPARKLES, 0.4, 0.4, 0.4, 0);
+		EventTrigger.awardIn(level, new AABB(pos).inflate(WanderingsTuning.SOLVE_CREDIT_RANGE), solvedEvent(site.kind()));
+	}
+
+	/** The advancement event a solved site of this kind sends to the players around it. */
+	public static String solvedEvent(Site.Kind kind) {
+		return "solved_" + kind.getSerializedName();
 	}
 
 	/** The solve tune's notes still to play: a chime per note block note, the last one doubled by a bell. */

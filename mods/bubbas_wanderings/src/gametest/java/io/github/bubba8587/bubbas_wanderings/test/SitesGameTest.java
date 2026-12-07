@@ -52,6 +52,25 @@ public class SitesGameTest {
 		helper.succeed();
 	}
 
+	/** The "every site" checklist names every kind, and a solve credits the players around it. */
+	public void solvesCountTowardTheChecklist(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		net.minecraft.advancements.AdvancementHolder every = level.getServer().getAdvancements().get(io.github.bubba8587.bubbas_wanderings.BubbasWanderings.id("every_site"));
+		helper.assertTrue(every != null, "the every_site advancement is loaded");
+		for (Site.Kind kind : Site.Kind.values()) {
+			helper.assertTrue(every.value().criteria().containsKey(kind.getSerializedName()), "the checklist has " + kind.getSerializedName());
+		}
+		helper.assertTrue(every.value().criteria().size() == Site.Kind.values().length, "the checklist has nothing but site kinds");
+		helper.setBlock(MID, SitePlacer.LONE_BLOCK);
+		addSite(helper, Site.Kind.LONE_BLOCK, MID);
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(MID.east(3))));
+		player.gameMode.destroyBlock(helper.absolutePos(MID));
+		helper.assertTrue(player.getAdvancements().getOrStartProgress(every).getCriterion("lone_block").isDone(), "the lone block counts for the player who broke it");
+		helper.assertFalse(player.getAdvancements().getOrStartProgress(every).getCriterion("dig").isDone(), "other kinds don't");
+		helper.succeed();
+	}
+
 	/** A dig X: digging an arm pays nothing and can be put back with any block; digging the centre pays once. */
 	public void digCentrePaysOnce(GameTestHelper helper) {
 		BlockPos centre = MID.below();

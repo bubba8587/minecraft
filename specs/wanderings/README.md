@@ -51,6 +51,10 @@ An item (`bubbas_wanderings:wanderite`, uncommon rarity), in the Ingredients tab
 
 `bubbas_wanderings:wanderite_block`, the emerald block's twin, asked for by the owner: a copy of `Blocks.EMERALD_BLOCK`'s properties (strength 5 and 6, metal sound, bit instrument, needs the right tool) with a red map colour to match its texture. Mined with an iron pickaxe or better (`mineable/pickaxe`, `needs_iron_tool`), a beacon base (`beacon_base_blocks`), in `blocks_motion_no_leaves` like every full block, drops itself (blown up, with vanilla's explosion survival chance, as the emerald block). 9 Wanderite craft one (shaped, building category) and one crafts back into 9 (shapeless), each unlocked by holding the other, as vanilla's emerald recipes are. In the Building Blocks tab after the emerald block. Its art is vanilla's emerald block (16x) and Faithful 32x's (32x), transposed onto the Wanderite's red ramp by the same script.
 
+## Advancements
+
+From `advancements.json` (`tools/advancements.py`), in the vanilla Adventure tab: **Off the Beaten Path** (first Wanderite in the inventory) and its child **Seen It All** (challenge, 100 xp), one criterion per site kind on the mod's `bubbas_wanderings:event` trigger. Every payout sends `solved_<kind>` to the players within `SOLVE_CREDIT_RANGE` (16) blocks of the site, so co-op solves count for everyone there. A new kind needs its criterion in `advancements.json`: the core test `solvesCountTowardTheChecklist` fails until the checklist names every kind.
+
 ## Numbers
 
 Every number lives in `WanderingsTuning`. Each chunk tries for a surface site 1 in 25 times and for a cave site 1 in 25 times: about one site every 80 blocks above ground and the same below. New kinds share those chances rather than adding to them: the kind weights below split each layer's 1 in 25. That is as common as an amethyst geode, and dozens of times as common as any vanilla structure.

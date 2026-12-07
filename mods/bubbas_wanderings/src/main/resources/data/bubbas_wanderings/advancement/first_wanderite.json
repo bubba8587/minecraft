@@ -1,0 +1,31 @@
+{
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "wanderite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_wanderings:wanderite"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_wanderings:wanderite"
+    },
+    "title": {
+      "translate": "advancements.bubbas_wanderings.first_wanderite.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_wanderings.first_wanderite.description"
+    }
+  },
+  "requirements": [
+    [
+      "wanderite"
+    ]
+  ]
+}

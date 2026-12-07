@@ -1,0 +1,83 @@
+{
+	"namespace": "bubbas_wanderings",
+	"advancements": [
+		{
+			"id": "first_wanderite",
+			"title": "Off the Beaten Path",
+			"description": "Solve a puzzle site and find a Wanderite",
+			"icon": "bubbas_wanderings:wanderite",
+			"parent": "minecraft:adventure/root",
+			"criteria": {
+				"wanderite": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_wanderings:wanderite"
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"id": "every_site",
+			"title": "Seen It All",
+			"description": "Solve every kind of puzzle site",
+			"icon": "bubbas_wanderings:wanderite_block",
+			"parent": "first_wanderite",
+			"frame": "challenge",
+			"xp": 100,
+			"criteria": {
+				"lone_block": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_lone_block"
+					}
+				},
+				"dig": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_dig"
+					}
+				},
+				"campfire": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_campfire"
+					}
+				},
+				"mushroom_ring": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_mushroom_ring"
+					}
+				},
+				"flower_ring": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_flower_ring"
+					}
+				},
+				"standing_stones": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_standing_stones"
+					}
+				},
+				"trilithon": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_trilithon"
+					}
+				},
+				"twin_boulders": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_twin_boulders"
+					}
+				}
+			}
+		}
+	]
+}

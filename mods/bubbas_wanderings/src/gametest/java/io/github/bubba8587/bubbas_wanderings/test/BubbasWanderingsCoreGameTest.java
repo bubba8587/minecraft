@@ -18,6 +18,11 @@ public class BubbasWanderingsCoreGameTest {
 	}
 
 	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void solvesCountTowardTheChecklist(GameTestHelper helper) {
+		new SitesGameTest().solvesCountTowardTheChecklist(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
 	public void digCentrePaysOnce(GameTestHelper helper) {
 		new SitesGameTest().digCentrePaysOnce(helper);
 	}
