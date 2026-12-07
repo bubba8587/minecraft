@@ -906,12 +906,11 @@ public class CreeperGameTest {
 		}
 		ServerPlayer player = TestPlayers.survivalAt(helper, 12.5, 1.5, 180.0F);
 		ServerLevel level = helper.getLevel();
+		io.github.bubba8587.shared.test.SettledLight.now(helper);
+		helper.assertTrue(WatcherSpawning.inCave(level, player.blockPosition()), "the roofed field is a cave (sky light 0)");
 		Creeper[] spawned = {null};
 		int[] since = {0};
 		helper.onEachTick(() -> {
-			if (helper.getTick() < 10 || spawned[0] == null && !WatcherSpawning.inCave(level, player.blockPosition())) {
-				return;
-			}
 			if (spawned[0] == null) {
 				helper.assertTrue(level.isBrightOutside(), "it should be day");
 				spawned[0] = WatcherSpawning.trySpawnFor(level, player);
@@ -963,13 +962,9 @@ public class CreeperGameTest {
 			if (tick == 65) {
 				helper.assertTrue(level.canSeeSky(cell), "the open field should see the sky");
 				helper.setBlock(new BlockPos(5, 3, 13), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
-				return;
+				io.github.bubba8587.shared.test.SettledLight.now(helper);
 			}
-			// Waiting for the light engine.
-			if (level.canSeeSky(cell)) {
-				helper.assertTrue(tick < 290, "under leaves it can't see the sky (vanilla)");
-				return;
-			}
+			helper.assertTrue(!level.canSeeSky(cell), "under leaves it can't see the sky (vanilla)");
 			helper.assertTrue(!WatcherSpawning.inCave(level, cell), "under leaves it isn't a cave (sky light reaches it)");
 			TestPlayers.remove(helper, player);
 			helper.succeed();
@@ -990,11 +985,11 @@ public class CreeperGameTest {
 			}
 		}
 		helper.setBlock(new BlockPos(5, 0, 2), Blocks.DEEPSLATE);
-		helper.startSequence()
-				.thenWaitUntil(() -> helper.assertTrue(WatcherSpawning.inCave(level, helper.absolutePos(new BlockPos(2, 1, 2)))
-						&& WatcherSpawning.inCave(level, helper.absolutePos(new BlockPos(5, 1, 2))) && WatcherSpawning.inCave(level, helper.absolutePos(new BlockPos(3, 1, 13))),
-						"the roofed field goes dark (sky light 0)"))
-				.thenExecute(() -> skinsInAndOutOfTheCave(helper, level));
+		io.github.bubba8587.shared.test.SettledLight.now(helper);
+		helper.assertTrue(WatcherSpawning.inCave(level, helper.absolutePos(new BlockPos(2, 1, 2)))
+				&& WatcherSpawning.inCave(level, helper.absolutePos(new BlockPos(5, 1, 2))) && WatcherSpawning.inCave(level, helper.absolutePos(new BlockPos(3, 1, 13))),
+				"the roofed field goes dark (sky light 0)");
+		skinsInAndOutOfTheCave(helper, level);
 	}
 
 	private static void skinsInAndOutOfTheCave(GameTestHelper helper, ServerLevel level) {
