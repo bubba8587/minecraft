@@ -131,14 +131,14 @@ Structures (`python3 tools/report.py bubbas_wanderings structures`; spacing live
 
 | What | 1 in N chunks | Spacing (blocks) | x a surface site |
 |---|---|---|---|
-| Wishing wells (spacing 9, separation 3) | 81 | 144 | x3.2 |
-| Flagpoles (spacing 4, separation 1) | 16 | 64 | x0.6 |
-| Look-throughs (spacing 5, separation 2, villages excluded 8 chunks) | 25 | 80 | x1.0 |
-| Surface site (ours) | 25 | 80 | x1.0 |
-| Vanilla villages (spacing 34) | 1156 | 544 | x46 |
-| Vanilla desert well (deserts only) | 1000 | 506 | x40 |
+| Wishing wells (spacing 9, separation 3) | 81 | 144 | x1.1 |
+| Flagpoles (spacing 7, separation 2) | 49 | 112 | x0.7 |
+| Look-throughs (spacing 11, separation 4, villages excluded 8 chunks) | 121 | 176 | x1.6 |
+| Surface site (ours) | 75 | 139 | x1.0 |
+| Vanilla villages (spacing 34) | 1156 | 544 | x15 |
+| Vanilla desert well (deserts only) | 1000 | 506 | x13 |
 
-Realized in the `structuresnatural` survey (seed 20261207, ±96 chunks, real biomes): wishing wells 206 of 441 tries (47%, 1 in 173 chunks of land and sea), flagpoles 88 of 2401 (4%, 1 in 437; 9 with a peak look-through), look-throughs 159 of 1521 (10%, 1 in 239). Each is more common than any one small surface kind (1 in 600 to 1800), not a landmark-rare structure like the desert well (1 in 1000); they gather where their ground is: wells on lowland plains and forests, flagpoles in hills and mountains (1 in about 54 chunks of ground at y 100 or more), look-throughs on open land and coasts. A flagpole claims a summit only inside its own placement cell (`FlagpoleStructure.sameCell`, reading the set's spacing), so two tries never pole one peak. Ground height over those 37,249 chunks: 10% at y 62, median 67, 90% at 106, 99% at 128, max 185 (sea level 63); 12.4% of chunks reach y 100, so `FLAGPOLE_MIN_Y` puts flagpoles in the top eighth of the land.
+Realized in the `structuresnatural` survey (seed 20261207, ±96 chunks, real biomes; it also prints each kind's success and density per biome): wishing wells 221 of 441 tries (50%, 1 in 162 chunks of land and sea; 1 in 81 to 130 in plains, meadows, forests and savannas), flagpoles 32 of 729 (4%, 1 in 1116), look-throughs 31 of 289 (11%, 1 in 1128; 1 in 194 to 315 in plains). Spacing is set by where a kind is densest, not by its world average: where the ground suits them most tries build (look-throughs 40 to 63% in plains), so a tight spacing packs open flat land. They gather where their ground is: wells on lowland plains and forests, flagpoles in hills and mountains, look-throughs on open land and coasts. A flagpole claims a summit only inside its own placement cell (`FlagpoleStructure.sameCell`, reading the set's spacing), so two tries never pole one peak. Ground height over those 37,249 chunks: 10% at y 62, median 67, 90% at 106, 99% at 128, max 185 (sea level 63); 12.4% of chunks reach y 100, so `FLAGPOLE_MIN_Y` puts flagpoles in the top eighth of the land.
 
 ## Compatibility
 

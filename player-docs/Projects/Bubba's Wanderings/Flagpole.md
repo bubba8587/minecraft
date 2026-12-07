@@ -10,7 +10,7 @@
 > | **Built from** | Cobblestone and mossy cobblestone walls, a lantern |
 > | **Solved by** | Putting a lantern on top of the pole |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | Tried once per 4 by 4 chunks (about every 64 blocks); only summits qualify, so they gather in hills and mountains |
+> | **Rarity** | Tried once per 7 by 7 chunks (about every 110 blocks); only summits qualify, so they gather in hills and mountains |
 
 A **flagpole** is a short stone pole standing on a summit, with the lantern that belongs on top of it lying on the ground beside it.
 

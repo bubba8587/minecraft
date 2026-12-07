@@ -337,6 +337,7 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 			int attempts = 0;
 			int built = 0;
 			int extra = 0;
+			java.util.Map<String, int[]> byBiome = new java.util.TreeMap<>();
 			for (int rx = -SURVEY_CHUNKS / spread.spacing(); rx <= SURVEY_CHUNKS / spread.spacing(); rx++) {
 				for (int rz = -SURVEY_CHUNKS / spread.spacing(); rz <= SURVEY_CHUNKS / spread.spacing(); rz++) {
 					ChunkPos c = spread.getPotentialStructureChunk(state.getLevelSeed(), rx * spread.spacing(), rz * spread.spacing());
@@ -344,10 +345,14 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 					if (!spread.isStructureChunk(state, c.x(), c.z())) {
 						continue;
 					}
+					String biome = level.getUncachedNoiseBiome(c.getMiddleBlockX() >> 2, 64 >> 2, c.getMiddleBlockZ() >> 2).unwrapKey().orElseThrow().identifier().getPath();
+					int[] tally = byBiome.computeIfAbsent(biome, b -> new int[2]);
+					tally[0]++;
 					var start = holder.value().generate(holder, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
 							randomState.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), state.getLevelSeed(), c, 0, level, b -> holder.value().biomes().contains(b));
 					if (start.isValid()) {
 						built++;
+						tally[1]++;
 						if (start.getPieces().size() > 1 && holder.value() instanceof io.github.bubba8587.bubbas_wanderings.structure.FlagpoleStructure) {
 							extra++;
 						}
@@ -358,6 +363,12 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 			System.out.println(String.format(Locale.ROOT, "[structures] %s: %d of %d attempts built (%.0f%%), 1 in %.0f chunks%s", name, built, attempts,
 					100.0 * built / attempts, built == 0 ? Double.POSITIVE_INFINITY : area / built,
 					extra > 0 ? ", " + extra + " with a look-through from the peak" : ""));
+			byBiome.forEach((b, t) -> {
+				if (t[0] >= 8 && t[1] > 0) {
+					System.out.println(String.format(Locale.ROOT, "[structures]   %s in %s: %d of %d tries built (%.0f%%), there 1 in %.0f chunks", name, b, t[1], t[0],
+							100.0 * t[1] / t[0], spread.spacing() * (double) spread.spacing() * t[0] / t[1]));
+				}
+			});
 		}
 		int[] heights = new int[(2 * SURVEY_CHUNKS + 1) * (2 * SURVEY_CHUNKS + 1)];
 		int i = 0;
