@@ -3,3 +3,46 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
 	id 'com.modrinth.minotaur' version '2.10.0' apply false
 }
+
+// One Gradle build at a time per checkout (specs/build.md "One build per checkout"): every mod task waits on
+// :checkoutLock, which holds a file lock on .gradle/bubba-checkout.lock until the build ends.
+abstract class CheckoutLock implements BuildService<CheckoutLock.Params>, AutoCloseable {
+	interface Params extends BuildServiceParameters {
+		RegularFileProperty getLockFile()
+	}
+	private java.nio.channels.FileChannel channel
+	private java.nio.channels.FileLock lock
+
+	CheckoutLock() {
+		def f = parameters.lockFile.get().asFile
+		f.parentFile.mkdirs()
+		def holderFile = new File(f.parentFile, f.name + '.holder')
+		channel = java.nio.channels.FileChannel.open(f.toPath(),
+				java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.WRITE)
+		lock = channel.tryLock()
+		if (lock == null) {
+			def holder = holderFile.exists() ? holderFile.text.trim() : 'unknown'
+			println "Waiting for the other Gradle build in this checkout to finish (${holder})..."
+			lock = channel.lock()
+		}
+		holderFile.text = "pid ${ProcessHandle.current().pid()}, since ${new Date()}\n"
+	}
+
+	@Override
+	void close() {
+		lock?.release()
+		channel?.close()
+	}
+}
+def checkoutLockService = gradle.sharedServices.registerIfAbsent('checkoutLock', CheckoutLock) {
+	parameters.lockFile = layout.projectDirectory.file('.gradle/bubba-checkout.lock')
+}
+def checkoutLock = tasks.register('checkoutLock') {
+	description = 'Waits until no other Gradle build runs in this checkout, then holds it until this build ends.'
+	usesService(checkoutLockService)
+	def service = checkoutLockService
+	doLast { service.get() }
+}
+subprojects {
+	tasks.configureEach { it.dependsOn(checkoutLock) }
+}

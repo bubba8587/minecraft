@@ -2,10 +2,14 @@
 package io.github.bubba8587.bubbas_world_tweaks.test;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolem;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolems;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherLead;
 import io.github.bubba8587.bubbas_world_tweaks.rope.HangingRopeBlock;
 import io.github.bubba8587.bubbas_world_tweaks.rope.RopeAnchorEntity;
 import io.github.bubba8587.bubbas_world_tweaks.rope.RopeSwingPhysics;
 import io.github.bubba8587.bubbas_world_tweaks.rope.Ropes;
+import io.github.bubba8587.bubbas_world_tweaks.test.mixin.FloatingCheckAccess;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -444,5 +448,71 @@ public class RopeGameTest {
 			}
 			helper.succeed();
 		});
+	}
+
+	/**
+	 * A dedicated server with allow-flight=false kicks a player whose moves float for 80 ticks. The client's move sets the floating
+	 * flag (forced here: the test server allows flight); vanilla's own player tick then counts and kicks. Hanging still on a rope or
+	 * carried on a Tether Golem's lead for 200 ticks, the count never builds; a player held by nothing reaches 60 of the 80.
+	 */
+	@GameTest(maxTicks = 140)
+	public void heldUpPlayersAreNotKickedForFloating(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer loose = helper.makeMockServerPlayerInLevel();
+		loose.setGameMode(GameType.SURVIVAL);
+		Vec3 air = helper.absoluteVec(new Vec3(6.5, 4.0, 6.5));
+		loose.snapTo(air.x, air.y, air.z, 0.0F, 0.0F);
+		FloatingCheckAccess looseCheck = (FloatingCheckAccess) loose.connection;
+		for (int i = 0; i < 60; i++) {
+			looseCheck.bwtTest$setClientIsFloating(true);
+			helper.assertFalse(looseCheck.bwtTest$tickPlayer(), "kicked before the 80 ticks");
+		}
+		helper.assertTrue(looseCheck.bwtTest$aboveGroundTickCount() == 60,
+				"held by nothing, the floating count should build as vanilla's does, got " + looseCheck.bwtTest$aboveGroundTickCount());
+
+		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));
+		level.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+		RopeAnchorEntity rope = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		rope.configure(leaf, true, 5, 0, false);
+		level.addFreshEntity(rope);
+		rope.deployHanging();
+		ServerPlayer hanger = helper.makeMockServerPlayerInLevel();
+		hanger.setGameMode(GameType.SURVIVAL);
+		Vec3 pt = rope.anchorPoint();
+		hanger.snapTo(pt.x, pt.y - 3.0 - hanger.getBbHeight() * 0.75, pt.z, 0.0F, 0.0F);
+		hanger.setOnGround(false);
+		helper.assertTrue(rope.startSwing(hanger), "the rope should be grabbable in the air");
+		FloatingCheckAccess hangerCheck = (FloatingCheckAccess) hanger.connection;
+		for (int i = 0; i < 200; i++) {
+			hangerCheck.bwtTest$setClientIsFloating(true);
+			helper.assertFalse(hangerCheck.bwtTest$tickPlayer(), "kicked for floating while hanging on a rope, tick " + i);
+		}
+		helper.assertTrue(RopeSwingPhysics.holdsRope(hanger), "still on the rope after 200 ticks");
+		helper.assertTrue(hangerCheck.bwtTest$aboveGroundTickCount() <= 1, "on a rope the count should never build, got " + hangerCheck.bwtTest$aboveGroundTickCount());
+		rope.stopSwing();
+		rope.discard();
+		level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);
+
+		BlockPos baseRel = new BlockPos(0, 1, 0);
+		helper.setBlock(baseRel, Blocks.LODESTONE);
+		TetherGolem golem = helper.spawn(TetherGolems.TETHER_GOLEM, new BlockPos(5, 6, 5));
+		golem.setBasePos(helper.absolutePos(baseRel));
+		ServerPlayer rider = helper.makeMockServerPlayerInLevel();
+		rider.setGameMode(GameType.SURVIVAL);
+		Vec3 below = helper.absoluteVec(new Vec3(5.5, 3.5, 5.5));
+		rider.snapTo(below.x, below.y, below.z, 0.0F, 0.0F);
+		golem.setLeashedTo(rider, true);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(TetherLead.carrier(rider) == golem, "waiting for the trip to carry the rider: " + golem.state()))
+				.thenExecute(() -> {
+					FloatingCheckAccess riderCheck = (FloatingCheckAccess) rider.connection;
+					for (int i = 0; i < 200; i++) {
+						riderCheck.bwtTest$setClientIsFloating(true);
+						helper.assertFalse(riderCheck.bwtTest$tickPlayer(), "kicked for floating while carried on a Tether Golem's lead, tick " + i);
+					}
+					helper.assertTrue(riderCheck.bwtTest$aboveGroundTickCount() <= 1, "carried, the count should never build, got " + riderCheck.bwtTest$aboveGroundTickCount());
+					golem.removeLeash();
+				})
+				.thenSucceed();
 	}
 }

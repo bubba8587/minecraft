@@ -19,10 +19,6 @@ Each with the default that stands until the owner says otherwise.
 
 ## Agent work
 
-- **Gradle build cache restores Reworked Mobs' classes incomplete** (2026-12-07, two worktrees: 14 of 48 mixin classes, "BellBlockMixin not found" at test start; fix was `./gradlew :bubbas_reworked_mobs:compileJava --rerun --no-build-cache`). Find why the cached output is partial and fix the cache key or turn caching off for that task.
-
-- **Cristel Lib freezes our structure spacing for players** (`specs/compat.md`, Cristel Lib): find a mod-side opt-out (its `data/cristellib/auto_config/` data) so updates' spacing changes reach players who have it.
-
 - **Flaky tests left by B22 oneModSet** (2026-12-07): `CairnTradeGameTest.aWardEndsTheStare` and `hittingTheStaringEndermanCallsTheTradeOff` (Mobs); details in `specs/quality.md`, "Flaky tests". Fix with the `fix-bug` skill. `aWardEndsTheStare` ("endermen never ticked, age 0") looks like the wishing-well test's cause: a forced chunk far off only ticks entities once its neighbours are generated (`specs/quality.md`, Test isolation, far-off builds).
 
 ### Bubba's Reworked Mobs
@@ -39,7 +35,6 @@ Each with the default that stands until the owner says otherwise.
 - Stations for features that have none (`specs/testworld/README.md`, "No station yet", and newer content in `docs/research/audit-repo-hygiene-2026-11-29.md` 9.2); a client check that clicks every natural-world sign; a screenshot of a crypt niche with its sleeper.
 
 ### Repo
-- **Render distance without `broadcastOptions()`** (`specs/quality.md` "Client test parts"): `WardCastleClientGameTest` (Totems & Artifacts), `GolemShowcaseClientGameTest` (World Tweaks) and `PosterShots` set render distance without calling `mc.options.broadcastOptions()`, so the server keeps the old chunk distance and far terrain may never render.
 - **Multiplayer:** a client game test that starts a dedicated server with all our mods and joins it; check per-player features with two players (watcher creepers, Fabricator debuffs and the Warden, Keeping and Seeking totems, camp and nest triggers, a drowned or spider holding one player while another hits it, enderman trades); player docs say every mod is needed on client and server. Already checked: no client classes in common code, every static per-mob map only touched from server-side code (read through, 2026-11-29), per-level or per-entity state, server-side loading.
 - **Visual/client compatibility tests before releases** (`specs/compat.md`): server-side matrix checked (2026-12-03: Lithium, FerriteCore, Terralith, Tectonic, Towns & Towers, Explorify, Easy Magic, Do a Barrel Roll, Universal Graves, Underground Beacons, Extended Beacon Range, Beyond Basic Beacons); client rendering mods (Sodium, Iris, ImmediatelyFast, Entity Culling, Distant Horizons) and recipe viewers (JEI/REI) still to check in a client run.
 - **Is the Nether flat enough for outposts?** (owner question, 2026-12-04; `specs/monster-camps/nether-outposts.md`): outposts only try Nether Wastes and Crimson Forest, and a site is refused unless every column out to radius + 4 has a floor within 5 blocks with 5 air above, the floor spread is at most 5 (`MAX_SLOPE`), and it sits 10 above the lava sea; the last count was 5 outposts within 2000 blocks of 5 points on seed 20261116. To do: a report (`tools/report.py`) over several seeds giving outposts per 1000x1000 blocks next to vanilla's bastions and fortresses, and which rule refuses most candidates (slope, headroom, lava height, biome); then decide between loosening the rules, more levelling (terrain adaptation), a smaller footprint, or closer spacing.
@@ -65,7 +60,3 @@ Each with the default that stands until the owner says otherwise.
 - **Freezing gem** from 26.4's Freezing potion, brewed; worn, it lets the wearer walk on powder snow without freezing; on a weapon, hits slowly freeze the target (promised on posters).
 - **Infinite jukebox:** the Ancient Fabricator office jukebox loops with it.
 - **Bogged camp weeds:** 26.4 stops light from breaking mushrooms, so the brown mushroom weeds that can die in daylight on 26.3 stop doing so; nothing to change.
-
-- **Rope and Tether Golem on dedicated servers:** with `allow-flight=false`, vanilla's 80-tick floating check may kick a player hanging still on a rope or held up by a Tether Golem's lead; test on a dedicated server and exempt them the way vanilla exempts elytra flight.
-- **Tether Golem's mind is hand-written flags, not `Phases`** (`TetherGolem`: following, reel pause, reeling, suppressed): it has its exits now (cargo wait 100 ticks, wedged 40 ticks, blocked destination), but no player-action table, no response to being hit (the other golems are STARTLED), and it snaps its facing to its velocity. Move it onto `Phases` with a table in `specs/world-tweaks/tether-golem.md` and add it to the minds table.
-

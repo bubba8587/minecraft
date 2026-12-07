@@ -212,6 +212,20 @@ public final class WorldTweaksTuning {
 	public static final int TETHER_STUCK_TICKS = 40;
 	/** Arrived, it keeps towing a player still in the air for at most this long before the trip ends (ticks; its wait before leaving is 60 too). */
 	public static final int TETHER_ARRIVE_HOLD_TICKS = 60;
+	/** A trip's rescue limit (ticks): 5 minutes, a 1300-block path at reel speed. */
+	public static final int TETHER_REEL_MAX_TICKS = 6000;
+	/** Hit while carrying: it stops, cargo still hanging, this long (ticks), then carries on. */
+	public static final int TETHER_FLINCH_TICKS = 10;
+	/** Giving a trip up: it holds still this long with the low lock sound before it parks (ticks; the Stoker's is 15). */
+	public static final int TETHER_GIVE_UP_TICKS = 15;
+	/** Beats (ticks): turning to its player when told to follow; turning to the lead's holder as the countdown starts. */
+	public static final int TETHER_FOLLOW_BEAT_TICKS = 5;
+	public static final int TETHER_COUNTDOWN_BEAT_TICKS = 10;
+	/** Startled, after its beat: it backs away from the attacker at this speed (blocks a tick) for this long (ticks). */
+	public static final double TETHER_STARTLE_SPEED = 0.2;
+	public static final int TETHER_STARTLE_DRIFT_TICKS = 10;
+	/** Most it turns in a tick (degrees; vanilla's look control default is 10, a 180 here takes half a second). */
+	public static final float TETHER_TURN_DEGREES = 18.0F;
 	/** Its hum sounds about this often (ticks; an iron golem has no idle sound, an allay's is 80). */
 	public static final int TETHER_AMBIENT_SOUND_TICKS = 160;
 	/** Carrying something, its lead creaks this often (ticks). */

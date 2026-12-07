@@ -38,7 +38,7 @@ if (-not $env:JAVA_HOME) {
 Push-Location $root
 try {
 	$tasks = @($Mods | ForEach-Object { ':' + $_ + ':assemble' })
-	& .\gradlew.bat @tasks --no-build-cache --console=plain -q
+	& .\gradlew.bat @tasks --console=plain -q
 	if ($LASTEXITCODE -ne 0) { throw "Build failed." }
 } finally { Pop-Location }
 
@@ -54,8 +54,8 @@ foreach ($m in $Mods) {
 		Copy-Item -Destination $target
 }
 
-# Cristel Lib's auto structure config saves each mod's structure spacing on first launch and applies it ever after,
-# so a rebuilt jar's spacing never takes effect. Drop our saved copies; it writes fresh ones from the new jars.
+# Cristel Lib's auto structure config froze our structure spacing in config files; our mods now opt out
+# (specs/compat.md, Cristel Lib). Drop the copies it saved before they did.
 $cristel = Join-Path $profileDir "config\cristellib"
 if (Test-Path $cristel) {
 	Get-ChildItem $cristel -Directory | Where-Object { $_.Name -like "bubbas_*" } | ForEach-Object {
