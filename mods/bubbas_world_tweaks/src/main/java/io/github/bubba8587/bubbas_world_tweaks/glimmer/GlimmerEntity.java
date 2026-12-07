@@ -605,13 +605,25 @@ public class GlimmerEntity extends PathfinderMob {
 
 	@Override
 	public void remove(RemovalReason reason) {
-		if (reason.shouldDestroy() || reason == RemovalReason.CHANGED_DIMENSION) {
+		if (reason.shouldDestroy()) {
 			this.clearLightBlock();
-			if (reason == RemovalReason.CHANGED_DIMENSION) {
-				this.targetPos = null;
-			}
 		}
 		super.remove(reason);
+	}
+
+	/** Old copy after a dimension change: its light goes out in the dimension it left. */
+	@Override
+	protected void removeAfterChangingDimensions() {
+		this.clearLightBlock();
+		super.removeAfterChangingDimensions();
+	}
+
+	/** New copy after a dimension change: the old dimension's spots mean nothing here. */
+	@Override
+	public void restoreFrom(Entity oldEntity) {
+		super.restoreFrom(oldEntity);
+		this.litPos = null;
+		this.targetPos = null;
 	}
 
 	@Override
@@ -646,8 +658,5 @@ public class GlimmerEntity extends PathfinderMob {
 		this.ownerUuid = input.read("Owner", UUIDUtil.CODEC).orElse(null);
 		this.litPos = input.read("LitPos", BlockPos.CODEC).orElse(null);
 		this.targetPos = input.read("TargetPos", BlockPos.CODEC).orElse(null);
-		if (this.litPos != null && !this.litPos.closerThan(this.blockPosition(), 64)) {
-			this.litPos = null;
-		}
 	}
 }

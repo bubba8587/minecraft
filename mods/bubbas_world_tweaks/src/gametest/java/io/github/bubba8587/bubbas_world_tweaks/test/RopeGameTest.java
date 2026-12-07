@@ -194,6 +194,25 @@ public class RopeGameTest {
 		});
 	}
 
+	@GameTest(maxTicks = 20)
+	public void anExtendedNaturalVineStaysNaturalAndGathersItselfPlusWhatWasAdded(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos leafAbs = helper.absolutePos(new BlockPos(2, 1, 2)).above(40);
+		level.setBlockAndUpdate(leafAbs, Blocks.JUNGLE_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+		RopeAnchorEntity vine = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.CHUNK_GENERATION);
+		helper.assertTrue(vine != null, "failed to create Swinging Vine");
+		vine.configure(leafAbs, true, 11, 25, true);
+		vine.deployHanging();
+		helper.assertTrue(vine.gatherCount() == 1, "a natural vine gathers as one, got " + vine.gatherCount());
+		helper.assertTrue(vine.extend() && vine.ropeLength() == 11 + WorldTweaksTuning.ROPE_SEGMENT_LENGTH, "a natural vine should extend by 8");
+		helper.assertTrue(vine.isNatural() && vine.breakChance() == 25, "extended, it should stay natural and keep its snap chance");
+		helper.assertTrue(vine.gatherCount() == 2, "one natural plus one paid should gather as 2, got " + vine.gatherCount());
+		vine.clearHanging();
+		vine.discard();
+		level.setBlockAndUpdate(leafAbs, Blocks.AIR.defaultBlockState());
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 40)
 	public void brokenRopeKeepsItsShorterLengthWhenGrabbed(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();

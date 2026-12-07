@@ -39,6 +39,24 @@ public class TetherGolemGameTest {
 	}
 
 	@GameTest(maxTicks = 40)
+	public void aLodestoneBesideThePumpkinNeitherHidesTheOneUnderItNorCountsOnItsOwn(GameTestHelper helper) {
+		BlockPos baseRel = new BlockPos(3, 1, 3);
+		BlockPos lone = new BlockPos(1, 2, 1);
+		helper.setBlock(lone.east(), Blocks.LODESTONE);
+		helper.assertFalse(TetherGolems.canBuild(helper.getLevel(), helper.absolutePos(lone)), "a Lodestone beside the pumpkin is not a build");
+		helper.setBlock(baseRel, Blocks.LODESTONE);
+		helper.setBlock(baseRel.above().east(), Blocks.LODESTONE);
+		helper.assertTrue(TetherGolems.canBuild(helper.getLevel(), helper.absolutePos(baseRel.above())), "a Lodestone underneath is a build");
+		helper.setBlock(baseRel.above(), Blocks.CARVED_PUMPKIN);
+		helper.succeedWhen(() -> {
+			helper.assertBlockPresent(Blocks.AIR, baseRel.above());
+			BlockPos baseAbs = helper.absolutePos(baseRel);
+			List<TetherGolem> found = helper.getLevel().getEntitiesOfClass(TetherGolem.class, new AABB(baseAbs.above()).inflate(1.5));
+			helper.assertTrue(found.size() == 1 && baseAbs.equals(found.getFirst().basePos()), "expected a Tether Golem on the Lodestone underneath");
+		});
+	}
+
+	@GameTest(maxTicks = 40)
 	public void rightClickTogglesFollowAndStay(GameTestHelper helper) {
 		BlockPos baseRel = new BlockPos(3, 1, 3);
 		helper.setBlock(baseRel, Blocks.LODESTONE);

@@ -206,6 +206,8 @@ public final class WorldTweaksTuning {
 	/** Cargo farther than this makes the golem wait; waiting longer than the tick limit ends the trip. */
 	public static final double TETHER_CARGO_WAIT_DISTANCE = 8.5;
 	public static final int TETHER_CARGO_WAIT_TICKS = 100;
+	/** How far round the golem leashed cargo is looked for (blocks; a lead snaps at 12, a reeling golem's own at 18). */
+	public static final double TETHER_CARGO_SEARCH_RADIUS = 20.0;
 	/** Reeling: wedged against blocks this long (ticks), it gives the trip up. */
 	public static final int TETHER_STUCK_TICKS = 40;
 	/** Arrived, it keeps towing a player still in the air for at most this long before the trip ends (ticks; its wait before leaving is 60 too). */
@@ -278,6 +280,8 @@ public final class WorldTweaksTuning {
 	public static final double ROPE_AIR_STEER_CANCEL = 0.02;
 	/** The shortest grip on a rope: grabbed nearer the anchor than this, you hang this far below it (blocks). */
 	public static final double ROPE_MIN_GRIP = 2.0;
+	/** The shortest a held rope is ever drawn, however short and high its anchor (blocks). */
+	public static final double ROPE_MIN_HELD_LENGTH = 1.0;
 	/** How often a rope stopped short by a block checks whether it can drop further (ticks). */
 	public static final int ROPE_DROP_CHECK_TICKS = 10;
 	/** A rope counts as carrying its holder for this long after it last went taut in the air (ticks). */

@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -189,7 +190,7 @@ public class TetherGolem extends AbstractGolem {
 		if (existing >= 0 || this.stations.size() >= WorldTweaksTuning.TETHER_MAX_STATIONS) {
 			return false;
 		}
-		if (this.stationIndex != this.stations.size() - 1 && this.stationIndex != 0) {
+		if (this.atMiddleStation()) {
 			return false;
 		}
 		TetherPath leg = this.path.copy();
@@ -210,6 +211,11 @@ public class TetherGolem extends AbstractGolem {
 		this.path.anchor(imm);
 		this.cancelReel();
 		return true;
+	}
+
+	/** Parked at a Lodestone that is neither the first nor the last of its cycle: no new one can be added here. */
+	private boolean atMiddleStation() {
+		return this.stationIndex != 0 && this.stationIndex != this.stations.size() - 1;
 	}
 
 	public TetherPath tetherPath() {
@@ -300,6 +306,9 @@ public class TetherGolem extends AbstractGolem {
 					io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(linker, "tether_linked");
 				}
 				server.sendParticles(ParticleTypes.END_ROD, nearby.getX() + 0.5, nearby.getY() + 1.2, nearby.getZ() + 0.5, 12, 0.25, 0.25, 0.25, 0.03);
+			} else if (nearby != null && !this.stations.contains(nearby) && this.atMiddleStation()) {
+				player.sendOverlayMessage(Component.translatable("message.bubbas_world_tweaks.tether.middle_station"));
+				this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.9F, 0.7F);
 			} else if (!this.path.isEmpty()) {
 				this.path.emitParticles(server, this.centerPos(), server.getGameTime(), true, isDestinationClear(server));
 				this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9F, 1.15F);
@@ -572,7 +581,7 @@ public class TetherGolem extends AbstractGolem {
 				cargo.add(holder);
 			}
 		}
-		for (Entity other : server.getEntities(this, this.getBoundingBox().inflate(20.0), e -> e instanceof Leashable l && l.getLeashHolder() == this)) {
+		for (Entity other : server.getEntities(this, this.getBoundingBox().inflate(WorldTweaksTuning.TETHER_CARGO_SEARCH_RADIUS), e -> e instanceof Leashable l && l.getLeashHolder() == this)) {
 			if (other.isAlive()) {
 				cargo.add(other);
 			}

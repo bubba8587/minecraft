@@ -78,6 +78,7 @@ public class RopeAnchorEntity extends Entity {
 	private Vec3 tailDirectionO = DOWN;
 	private double holderSpeed;
 	private int paidLength;
+	private int paidOnNatural;
 	private @Nullable UUID holderUuid;
 
 	public RopeAnchorEntity(EntityType<? extends RopeAnchorEntity> type, Level level) {
@@ -108,6 +109,7 @@ public class RopeAnchorEntity extends Entity {
 		this.breakChance = breakChance;
 		this.natural = natural;
 		this.paidLength = this.ropeLength();
+		this.paidOnNatural = 0;
 		this.setPos(imm.getX() + 0.5, imm.getY() + 0.5, imm.getZ() + 0.5);
 	}
 
@@ -180,13 +182,12 @@ public class RopeAnchorEntity extends Entity {
 		if (cur >= WorldTweaksTuning.ROPE_MAX_LENGTH || this.deployedCount < cur || !this.roomBelowEnd()) {
 			return false;
 		}
-		if (this.natural) {
-			this.natural = false;
-			this.breakChance = 0;
-			this.paidLength = WorldTweaksTuning.ROPE_SEGMENT_LENGTH;
-		}
 		this.entityData.set(DATA_LENGTH, Math.min(WorldTweaksTuning.ROPE_MAX_LENGTH, cur + WorldTweaksTuning.ROPE_SEGMENT_LENGTH));
-		this.paidLength = Math.max(this.paidLength, cur) + WorldTweaksTuning.ROPE_SEGMENT_LENGTH;
+		if (this.natural) {
+			this.paidOnNatural += WorldTweaksTuning.ROPE_SEGMENT_LENGTH;
+		} else {
+			this.paidLength = Math.max(this.paidLength, cur) + WorldTweaksTuning.ROPE_SEGMENT_LENGTH;
+		}
 		this.deployHanging();
 		return true;
 	}
@@ -480,7 +481,7 @@ public class RopeAnchorEntity extends Entity {
 
 	/** The rope's whole length while held, measured from its anchor point: exactly where its hanging blocks would end (blocks). */
 	public double heldLength() {
-		return Math.max(1.0, this.ropeLength() + this.anchorRise());
+		return Math.max(WorldTweaksTuning.ROPE_MIN_HELD_LENGTH, this.ropeLength() + this.anchorRise());
 	}
 
 	/** How far below its anchor point this rope reaches when it hangs as blocks (blocks). */
@@ -579,7 +580,7 @@ public class RopeAnchorEntity extends Entity {
 			this.setHookState(this.farAnchorPos(), false);
 		}
 		this.setHookState(this.anchorPos(), false);
-		int count = this.natural ? 1 : Math.max(1, (Math.max(this.paidLength, this.ropeLength()) + WorldTweaksTuning.ROPE_SEGMENT_LENGTH - 1) / WorldTweaksTuning.ROPE_SEGMENT_LENGTH);
+		int count = this.gatherCount();
 		ItemStack stack = new ItemStack(this.isVine() ? Ropes.SWINGING_VINE : Ropes.ROPE, count);
 		if (player != null) {
 			if (!player.getAbilities().instabuild && !player.addItem(stack)) {
@@ -591,6 +592,15 @@ public class RopeAnchorEntity extends Entity {
 			Block.popResource(this.level(), pos, stack);
 		}
 		this.discard();
+	}
+
+	/** Items given back when gathered: one per 8 blocks paid for; a natural vine gives itself plus what was added to it. */
+	public int gatherCount() {
+		int seg = WorldTweaksTuning.ROPE_SEGMENT_LENGTH;
+		if (this.natural) {
+			return 1 + (this.paidOnNatural + seg - 1) / seg;
+		}
+		return Math.max(1, (Math.max(this.paidLength, this.ropeLength()) + seg - 1) / seg);
 	}
 
 	/** Snaps a fragile natural Swinging Vine mid-swing, dropping nothing. */
@@ -741,6 +751,7 @@ public class RopeAnchorEntity extends Entity {
 		output.putBoolean("Natural", this.natural);
 		output.putInt("DeployedCount", this.deployedCount);
 		output.putInt("PaidLength", this.paidLength);
+		output.putInt("PaidOnNatural", this.paidOnNatural);
 		if (this.holderUuid != null) {
 			output.store("Holder", UUIDUtil.CODEC, this.holderUuid);
 		}
@@ -759,6 +770,7 @@ public class RopeAnchorEntity extends Entity {
 		this.natural = input.getBooleanOr("Natural", false);
 		this.deployedCount = input.getIntOr("DeployedCount", 0);
 		this.paidLength = input.getIntOr("PaidLength", 0);
+		this.paidOnNatural = input.getIntOr("PaidOnNatural", 0);
 		this.entityData.set(DATA_HOLDER_ID, -1);
 		this.holderUuid = null;
 	}
