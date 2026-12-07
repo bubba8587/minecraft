@@ -51,6 +51,8 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 	private static final int SURVEY_CHUNKS = 96;
 	/** The Spyglass shot's render distance: enough for a pumpkin 160 blocks off. */
 	private static final int SPYGLASS_RENDER_CHUNKS = 11;
+	/** The glide course shots' render distance: a whole course, up to about 250 blocks. */
+	private static final int COURSE_RENDER_CHUNKS = 16;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -254,26 +256,52 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 					}
 				}
 			}
-			for (boolean course : new boolean[] {false, true}) {
-				List<Site> rings = server.computeOnServer(s -> locateGlide(s.overworld(), course));
+			for (int mode = 0; mode < 3; mode++) {
+				boolean course = mode > 0;
+				boolean diagonal = mode == 2;
+				List<Site> rings = server.computeOnServer(s -> locateGlide(s.overworld(), course, diagonal));
 				if (rings.isEmpty()) {
 					continue;
 				}
-				String name = "structuresnatural-glide-" + (course ? "course" : "arch");
+				String name = "structuresnatural-glide-" + (diagonal ? "diagonal-course" : course ? "course" : "arch");
 				Site first = rings.getFirst();
 				Vec3 axis = course ? io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.dir(
 						io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.axis(first.fallen(), 0)) : Vec3.atLowerCornerOf(first.face().getUnitVec3i());
 				Vec3 side = new Vec3(-axis.z, 0, axis.x);
 				Vec3 c = Vec3.atCenterOf(first.ref());
-				shot(context, sp, server, c.add(axis.scale(14)).add(0, 2, 0), c, name + "-from-the-air");
-				shot(context, sp, server, c.add(side.scale(16)).add(0, 4, 0), c, name + "-side");
-				if (course) {
-					shot(context, sp, server, c.add(0, 1, 0), Vec3.atCenterOf(rings.get(1).ref()), name + "-pilot");
-					Vec3 last = Vec3.atCenterOf(rings.getLast().ref());
-					Vec3 mid = c.add(last).scale(0.5);
-					Vec3 eye = server.computeOnServer(sv -> overview(sv.overworld(), rings));
-					shot(context, sp, server, eye, mid, name + "-overview");
+				if (!course) {
+					shot(context, sp, server, c.add(axis.scale(14)).add(0, 2, 0), c, name + "-from-the-air");
+					shot(context, sp, server, c.add(side.scale(16)).add(0, 4, 0), c, name + "-side");
+					continue;
 				}
+				int distance = context.computeOnClient(mc -> {
+					int was = mc.options.renderDistance().get();
+					mc.options.renderDistance().set(COURSE_RENDER_CHUNKS);
+					mc.options.broadcastOptions();
+					return was;
+				});
+				Vec3 last = Vec3.atCenterOf(rings.getLast().ref());
+				Vec3 mid = c.add(last).scale(0.5);
+				double span = c.distanceTo(last);
+				courseShot(context, server, rings, c.add(axis.scale(14)).add(0, 2, 0), c, name + "-launch");
+				courseShot(context, server, rings, c.add(0, 1, 0), Vec3.atCenterOf(rings.get(1).ref()), name + "-pilot");
+				Vec3 eye = server.computeOnServer(sv -> overview(sv.overworld(), rings));
+				courseShot(context, server, rings, eye, mid, name + "-overview");
+				courseShot(context, server, rings, mid.add(0.01, span * 0.9, 0), mid, name + "-top-down");
+				for (int i = 1; i < rings.size(); i++) {
+					int o = io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.axis(first.fallen(), i);
+					if (o % 2 == 1) {
+						Vec3 ring = Vec3.atCenterOf(rings.get(i).ref());
+						Vec3 n = io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.dir(o);
+						Vec3 across = new Vec3(-n.z, 0, n.x);
+						courseShot(context, server, rings, ring.subtract(n.scale(10)).add(across.scale(5)).add(0, 2, 0), ring, name + "-diagonal-ring");
+						break;
+					}
+				}
+				context.runOnClient(mc -> {
+					mc.options.renderDistance().set(distance);
+					mc.options.broadcastOptions();
+				});
 			}
 		}
 	}
@@ -317,7 +345,7 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 	 * The nearest glide arch to spawn that is a single ring, or an aerial course: placement and start checked without
 	 * building, then its chunks built and its ring sites returned in course order.
 	 */
-	private static List<Site> locateGlide(ServerLevel level, boolean course) {
+	private static List<Site> locateGlide(ServerLevel level, boolean course, boolean diagonal) {
 		var generator = level.getChunkSource().getGenerator();
 		var state = level.getChunkSource().getGeneratorState();
 		var randomState = level.getChunkSource().randomState();
@@ -361,15 +389,38 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 						continue;
 					}
 					List<BlockPos> order = rings.getFirst().fallen();
+					if (diagonal && java.util.stream.IntStream.range(0, order.size())
+							.noneMatch(k -> io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.axis(order, k) % 2 == 1)) {
+						continue;
+					}
 					rings.sort(java.util.Comparator.comparingInt(s -> order.indexOf(s.ref())));
+					StringBuilder facings = new StringBuilder();
+					for (int k = 0; k < order.size(); k++) {
+						facings.append(' ').append(order.isEmpty() ? "" : io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.axis(order, k));
+					}
 					System.out.println("[structures] glide_arch " + (course ? "course of " + rings.size() + " rings" : "single ring") + " at "
-							+ rings.getFirst().ref().toShortString() + ", biome " + level.getBiome(rings.getFirst().ref()).getRegisteredName());
+							+ rings.getFirst().ref().toShortString() + ", biome " + level.getBiome(rings.getFirst().ref()).getRegisteredName()
+							+ (course ? ", rings " + rings.stream().map(r -> r.ref().toShortString()).toList() + ", facing octants" + facings : ""));
 					return rings;
 				}
 			}
 		}
 		System.out.println("[structures] no glide_arch " + (course ? "course" : "single ring") + " within 40 regions of spawn");
 		return List.of();
+	}
+
+	/** A course shot: waits until every ring's section has rendered (not the chunk square, which a far render distance never fills). */
+	private static void courseShot(ClientGameTestContext context, TestServerContext server, List<Site> rings, Vec3 eye, Vec3 at, String name) {
+		float[] r = rotation(eye, at);
+		server.runCommand(String.format(Locale.ROOT, "tp @p %.2f %.2f %.2f %.1f %.1f", eye.x, eye.y - 1.62, eye.z, r[0], r[1]));
+		context.waitTicks(40);
+		try {
+			context.waitFor(mc -> rings.stream().allMatch(s -> mc.levelRenderer.isSectionCompiledAndVisible(s.ref(), 0L)), 300);
+		} catch (AssertionError e) {
+			System.out.println("[structures] " + name + ": not every ring rendered");
+		}
+		context.waitTicks(20);
+		context.takeScreenshot(name);
 	}
 
 	/** A spot that sees a course's first, middle and last rings: high behind its launch, else off to the side and above. */
