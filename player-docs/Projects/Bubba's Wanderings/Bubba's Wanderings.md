@@ -49,6 +49,8 @@ side: client and server
 | [[Wishing Well]] | Plains, forests, taigas, savannas | Toss a gold nugget into the water |
 | [[Flagpole]] | Hill and mountain tops, y 100 or higher | Put a lantern on top of the pole |
 | [[Look-Through]] | Open land and coasts; flagpole summits | Look at the far pumpkin through the arch with a Spyglass |
+| [[Glide Rings]] | Mountainsides and the sky beyond; cliff edges | Fly through every ring with an Elytra without landing |
+| [[Hanging Bell]] | Big caverns; high overhangs | Ring the bell |
 
 ## Wanderite
 
