@@ -14,7 +14,7 @@ public class BusySceneGameTest {
 	/** Budget for the 95th-percentile tick, server thread CPU ms. */
 	static final double P95_BUDGET_MS = 25.0;
 	/** Budget for the worst tick after warm-up, server thread CPU ms. */
-	static final double WORST_BUDGET_MS = 100.0;
+	static final double WORST_BUDGET_MS = 75.0;
 
 	@GameTest(environment = "bubbas_wanderings-test:busy_night", maxTicks = BusyScene.MAX_TICKS)
 	public void busySceneStaysInBudget(GameTestHelper helper) {

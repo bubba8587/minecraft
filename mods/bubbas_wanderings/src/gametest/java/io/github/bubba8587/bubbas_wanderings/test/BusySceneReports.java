@@ -50,7 +50,8 @@ public class BusySceneReports {
 				row("Entity ticks (mean)", entityMs, Double.NaN), row("Block entity ticks (mean)", blockMs, Double.NaN)));
 		long gc = ticks.stream().mapToLong(TickRecorder.Tick::gcMs).sum();
 		long gcTicks = ticks.stream().filter(t -> t.gcMs() > 0).count();
-		report.line("Garbage collection (the JVM's stop-the-world pauses, counted in the tick they fell in): " + gc + " ms over " + gcTicks + " ticks.");
+		report.line("Garbage collection (the JVM's stop-the-world pauses, counted in the tick they fell in): " + gc + " ms over " + gcTicks
+				+ " ticks. Server time is wall time: it also counts collections and the machine's other work; CPU time is the server thread's own work.");
 		report.line("Entities in the scene at the end: " + run.entities() + " (" + String.join(", ", run.counts()) + ").");
 		report.line(String.format(java.util.Locale.ROOT, "Packets sent to the two players: %.1f a tick.", run.packets() / (double) Math.max(1, n)));
 		if (!run.notes().isEmpty()) {
@@ -75,26 +76,31 @@ public class BusySceneReports {
 		double oursTotal = r.ourCosts().stream().mapToInt(Map.Entry::getValue).sum() / (double) Math.max(1, samples);
 		ours.add(List.of("All our code", Report.num(oursTotal * 100) + "%", Report.num(oursTotal * mean)));
 		report.table(List.of("Entry point", "Share of samples", "ms a tick"), ours);
-		report.line("**The " + Math.min(3, n) + " slowest ticks** and the server thread's most sampled stacks in each:");
-		report.blank();
-		List<TickRecorder.Tick> slowest = ticks.stream().sorted(Comparator.comparingDouble(TickRecorder.Tick::ms).reversed()).limit(3).toList();
+		if (TickRecorder.cpuPercentile(ticks, 0.95) > VANILLA_TICK_MS / 2) {
+			report.flag("95th percentile CPU " + Report.num(TickRecorder.cpuPercentile(ticks, 0.95)) + " ms is over half of vanilla's 50 ms tick");
+		}
+		TickRecorder.Tick worstTick = ticks.stream().max(Comparator.comparingDouble(TickRecorder.Tick::ms)).orElse(null);
+		if (worstTick != null && worst > VANILLA_TICK_MS && worstTick.cpuMs() > VANILLA_TICK_MS / 2) {
+			report.flag("worst tick " + Report.num(worst) + " ms (CPU " + Report.num(worstTick.cpuMs()) + ") is over vanilla's 50 ms tick: a visible stutter");
+		}
+		report.line("The slowest ticks' stacks: build/reports/bubba/busy-scene-slow-ticks.md (printed by the same run).");
+		report.write();
+		Report slow = Report.named("busy-scene-slow-ticks");
+		slow.line("The busy scene's " + Math.min(3, n) + " slowest ticks by server thread CPU time and the server thread's most sampled places in each: the path"
+				+ " from the server tick down, our outermost frame if any, and the innermost frames.");
+		slow.blank();
+		List<TickRecorder.Tick> slowest = ticks.stream().sorted(Comparator.comparingDouble(TickRecorder.Tick::cpuMs).reversed()).limit(3).toList();
 		for (TickRecorder.Tick t : slowest) {
-			report.line(String.format(java.util.Locale.ROOT, "- tick %d (%d of the run): %.2f ms (CPU %.2f ms); entities %.2f ms, block entities %.2f ms,"
+			slow.line(String.format(java.util.Locale.ROOT, "- tick %d (%d of the run): %.2f ms (CPU %.2f ms); entities %.2f ms, block entities %.2f ms,"
 					+ " garbage collection %d ms; %d samples", t.serverTick(), ticks.indexOf(t) + 1, t.ms(), t.cpuMs(), t.entityNs() / 1.0E6,
 					t.blockEntityNs() / 1.0E6, t.gcMs(), r.samplesIn(t.serverTick())));
-			report.line("```");
+			slow.line("```");
 			for (Map.Entry<String, Integer> e : r.stacksOf(t.serverTick()).stream().limit(4).toList()) {
-				report.line(e.getValue() + " x " + e.getKey());
+				slow.line(e.getValue() + " x " + e.getKey());
 			}
-			report.line("```");
+			slow.line("```");
 		}
-		if (p95 > VANILLA_TICK_MS / 2) {
-			report.flag("95th percentile " + Report.num(p95) + " ms is over half of vanilla's 50 ms tick");
-		}
-		if (worst > VANILLA_TICK_MS) {
-			report.flag("worst tick " + Report.num(worst) + " ms is over vanilla's 50 ms tick: a visible stutter");
-		}
-		report.write();
+		slow.write();
 	}
 
 	private static List<String> row(String what, double ms, double cpu) {

@@ -270,6 +270,8 @@ Structures:
 - Unit (`PlansTest`): summits found on a cone, climbed to the higher top nearby, found from a mountain's flank, none past the climb, below min Y or under water; look-throughs on flat land (in range, facing the pumpkin, within the skew), the pumpkin always in its start chunk and the arch within 7 chunks over 400 starts, neighbouring cells' pumpkins at least the separation apart, none across a ridge, never a pumpkin out over the sea on a coast (a start chunk at sea plans none), a peak view down a mountain with a flat top.
 - Client parts `structures` and `structuresnatural` (`specs/quality.md`).
 
+The whole set's tick budget lives here because Wanderings' test game loads the most of the set: milestone `BusySceneGameTest.busySceneStaysInBudget` and report `BusySceneReports.busyScene` (`specs/quality.md` "Tick budget").
+
 Trades and Visitors:
 
 - Core (`BubbasWanderingsCoreGameTest.vanillaTraderShowsThreeWanderiteTrades`, body in `TradesGameTest`): a vanilla Wandering Trader gets exactly 3 Wanderite offers, all different discs from its rows at the tuned price and uses; its 9 emerald offers are all there; emeralds don't buy a Wanderite trade, Wanderite does (64 becomes 60), and the trade is then out of stock.
