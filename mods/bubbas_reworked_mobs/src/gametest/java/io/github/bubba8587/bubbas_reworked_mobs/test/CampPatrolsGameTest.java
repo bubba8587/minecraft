@@ -245,7 +245,7 @@ public class CampPatrolsGameTest {
 		int x = 6;
 		for (Object[] c : cases) {
 			CampKind kind = (CampKind) c[0];
-			CampSite kindSite = kind == CampKind.HUSK ? site : CampSites.register(level, new CampPiece(1L, site.centre().offset(x * 100, 0, 0), kind,
+			CampSite kindSite = kind == CampKind.HUSK ? site : registerOff(helper, new CampPiece(1L, site.centre().offset(x * 100, 0, 0), kind,
 					CampTuning.Size.LARGE));
 			helper.assertTrue(kind == CampKind.HUSK || CampPatrols.campHasStable(kindSite), "a large camp has a stable");
 			List<Mob> patrol = CampPatrols.spawn(level, kindSite, helper.absolutePos(new BlockPos(x, 8, 38)), helper.absolutePos(new BlockPos(x, 8, 30)), true,
@@ -265,7 +265,15 @@ public class CampPatrolsGameTest {
 
 	/** A camp registered (not built) far off the field, its territory over it. */
 	private static CampSite farCamp(GameTestHelper helper, CampKind kind, int dz) {
-		return CampSites.register(helper.getLevel(), new CampPiece(1L, helper.absolutePos(CENTRE).offset(0, 0, dz), kind, CampTuning.Size.SMALL));
+		return registerOff(helper, new CampPiece(1L, helper.absolutePos(CENTRE).offset(0, 0, dz), kind, CampTuning.Size.SMALL));
+	}
+
+	/** Registers a camp centred off the test's area, forgotten when the test is done (the area wipe misses it). */
+	private static CampSite registerOff(GameTestHelper helper, CampPiece piece) {
+		ServerLevel level = helper.getLevel();
+		CampSite site = CampSites.register(level, piece);
+		TestCleanup.whenDone(helper, () -> CampSites.forgetIn(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(site.centre())));
+		return site;
 	}
 
 	private static Mob leaderOf(List<Mob> patrol) {
