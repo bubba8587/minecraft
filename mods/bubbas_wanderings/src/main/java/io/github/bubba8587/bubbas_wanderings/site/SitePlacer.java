@@ -222,6 +222,7 @@ public final class SitePlacer {
 	}
 
 	private static Site lone(WorldGenLevel level, BlockPos pos, Block block) {
+		clearPlant(level, pos);
 		level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS);
 		return new Site(Site.Kind.LONE_BLOCK, pos);
 	}
@@ -308,11 +309,7 @@ public final class SitePlacer {
 			if (mushrooms && !level.getBlockState(spot.below()).is(BlockTags.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT)) {
 				level.setBlock(spot.below(), Blocks.PODZOL.defaultBlockState(), Block.UPDATE_CLIENTS);
 			}
-			BlockState placed = plant.getBlock() instanceof FlowerBedBlock
-					? plant.setValue(FlowerBedBlock.AMOUNT, 3 + random.nextInt(2))
-							.setValue(FlowerBedBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random))
-					: plant;
-			level.setBlock(spot, placed, Block.UPDATE_CLIENTS);
+			level.setBlock(spot, plant, Block.UPDATE_CLIENTS);
 		}
 		return new Site(kind, centre);
 	}
@@ -1029,7 +1026,7 @@ public final class SitePlacer {
 					}
 				}
 			}
-			return new Site(Site.Kind.RUNE_PATTERN, blank, ref);
+			return new Site(Site.Kind.RUNE_PATTERN, blank, ref, face);
 		}
 		return null;
 	}

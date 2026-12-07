@@ -198,7 +198,7 @@ Built: source `mods/bubbas_totems_artifacts/advancements.json` (`python3 tools/a
 - `gathering_ring`: **C** `gathering_ring_active` (`GatheringRing.collect`: every player in the ring's area when it catches an item; beacon or statue, so no Reworked Beacons needed)
 - `growth_plant`: **C** `growth_planted` (`Growth.plant`: players near when a dropped seed is auto-planted)
 - `fortification_save`: **C** `fortification_saved` (`Fortification.protect`: players within 24 blocks when an explosion's blocks are saved)
-- `herding_lead`: **C** `herding_led` (`TemptGoalMixin`: when livestock follow a player holding a Totem of Herding)
+- `herding_lead`: **C** `herding_led` (`TemptGoalMixin` for goal-driven livestock, `TemptingSensorMixin` for brain-driven ones such as goats, camels and armadillos: when livestock follow a player holding a Totem of Herding)
 
 </details>
 

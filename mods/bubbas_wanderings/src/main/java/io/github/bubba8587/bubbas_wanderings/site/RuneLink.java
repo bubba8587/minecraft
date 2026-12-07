@@ -47,7 +47,7 @@ public final class RuneLink {
 		return LINK;
 	}
 
-	/** The face a pattern's runes are on: the side its ref cell carries a rune, or null. */
+	/** The side a ref cell carries a rune, or null: the wall face of a rune pattern saved before sites stored it. */
 	public static @Nullable Direction face(Level level, BlockPos ref) {
 		if (LINK == null) {
 			return null;
@@ -61,7 +61,7 @@ public final class RuneLink {
 	}
 
 	/** Whether the blank cell now carries its ref cell's rune on this face. */
-	public static boolean solved(Level level, BlockPos pos, BlockPos ref, Direction face) {
+	public static boolean solved(Level level, BlockPos pos, BlockPos ref, @Nullable Direction face) {
 		if (LINK == null || face == null) {
 			return false;
 		}
@@ -69,20 +69,14 @@ public final class RuneLink {
 		return target >= 0 && LINK.at(level, pos, face) == target;
 	}
 
-	/** Whether the blank cell now carries its ref cell's rune. */
-	public static boolean solved(Level level, BlockPos pos, BlockPos ref) {
-		return solved(level, pos, ref, face(level, ref));
-	}
-
 	/** The open block in front of the blank cell. */
-	public static BlockPos front(Level level, BlockPos pos, BlockPos ref) {
-		Direction face = face(level, ref);
+	public static BlockPos front(BlockPos pos, @Nullable Direction face) {
 		return face == null ? pos.above() : pos.relative(face);
 	}
 
 	/** After a rune pattern pays: its runes glow and vanish. */
-	static void solved(ServerLevel level, Site site, BlockPos payAt, @Nullable Direction knownFace) {
-		Direction face = knownFace != null ? knownFace : face(level, site.ref());
+	static void solved(ServerLevel level, Site site, BlockPos payAt) {
+		Direction face = site.runeFace(level);
 		if (LINK != null && face != null) {
 			LINK.glowAndVanish(level, site.pos(), face, payAt);
 		}

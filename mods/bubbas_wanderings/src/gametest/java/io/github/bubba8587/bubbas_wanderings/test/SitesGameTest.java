@@ -476,7 +476,7 @@ public class SitesGameTest {
 		BlockPos c = helper.absolutePos(new BlockPos(3, 2, 10));
 		Site site = SitePlacer.cave(level, RandomSource.create(5), Site.Kind.RUNE_PATTERN, c.getX(), c.getZ());
 		helper.assertTrue(site != null, "a rune pattern on the room's west wall");
-		Direction face = RuneLink.face(level, site.ref());
+		Direction face = site.face();
 		helper.assertTrue(face == Direction.EAST, "the runes face into the room, got " + face);
 		var runes = RuneLink.get();
 		int want = runes.at(level, site.ref(), face);
@@ -484,6 +484,12 @@ public class SitesGameTest {
 		ItemStack chisel = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(RuneLink.TOTEMS, "chisel")));
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setItemInHand(InteractionHand.MAIN_HAND, chisel);
+		// The same rune on another face of the ref cell and the blank (the top, which the old lookup read first) is not the wall's.
+		runes.carve(level.getChunk(site.ref()), site.ref(), Direction.UP, 0);
+		chisel.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+				new BlockHitResult(Vec3.atCenterOf(site.pos()).relative(Direction.UP, 0.5), Direction.UP, site.pos(), false)));
+		helper.assertTrue(runes.at(level, site.pos(), Direction.UP) == 0, "the Chisel carved the blank's top");
+		check(helper, 0, "a matching rune on a face that isn't the wall's");
 		UseOnContext click = new UseOnContext(player, InteractionHand.MAIN_HAND,
 				new BlockHitResult(Vec3.atCenterOf(site.pos()).relative(face, 0.5), face, site.pos(), false));
 		for (int i = 0; i < want; i++) {

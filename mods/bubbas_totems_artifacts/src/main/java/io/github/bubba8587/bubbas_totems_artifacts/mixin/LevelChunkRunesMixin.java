@@ -22,7 +22,7 @@ public abstract class LevelChunkRunesMixin {
 		BlockState old = cir.getReturnValue();
 		LevelChunk self = (LevelChunk) (Object) this;
 		Level level = self.getLevel();
-		if (old != null && (!old.is(state.getBlock()) || !Runes.carvable(level, pos, state)) && level instanceof ServerLevel server && self.hasAttached(ModAttachments.RUNES)) {
+		if (old != null && !old.is(state.getBlock()) && level instanceof ServerLevel server && self.hasAttached(ModAttachments.RUNES)) {
 			if (Runes.clear(self, pos)) {
 				io.github.bubba8587.bubbas_totems_artifacts.relic.RunePanel.cleared(server, pos);
 			}

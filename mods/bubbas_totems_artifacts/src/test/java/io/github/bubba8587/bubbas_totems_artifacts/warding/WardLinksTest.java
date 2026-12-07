@@ -107,6 +107,28 @@ class WardLinksTest {
 	}
 
 	@Test
+	void justAboveOrBelowAColumnTheNormalPointsAwayFromIt() {
+		ColumnShape wall = ColumnShape.of(new int[][] { { 0, 0, 0, 30 } }, false, 60, 90);
+		assertEquals(new Vec3(0, -1, 0), wall.exitNormal(new Vec3(0.5, 59.5, 10.5), true), "below: down, away from the ward");
+		assertEquals(new Vec3(0, 1, 0), wall.exitNormal(new Vec3(0.5, 90.5, 10.5), true), "above: up, away from the ward");
+	}
+
+	@Test
+	void aMobFallingOntoTheRoofIsPutOutTheSideNotHeldUp() {
+		ColumnShape box = ColumnShape.of(new int[][] { { 0, 0, 20, 0 }, { 20, 0, 20, 20 }, { 20, 20, 0, 20 }, { 0, 20, 0, 0 } }, true, 60, 90);
+		Vec3 above = new Vec3(2.5, 90.3, 10.5);
+		Vec3 fellIn = new Vec3(2.5, 89.6, 10.5);
+		Vec3 side = box.exitNormal(fellIn, false);
+		Vec3 gravity = WardBarrier.putBack(box, fellIn, above, side, false);
+		assertFalse(box.contains(gravity), "still kept out");
+		assertTrue(gravity.y < 90, "not put back on the roof");
+		assertEquals(-1.0, side.x, 1e-9, "out through the nearest side");
+		assertEquals(above, WardBarrier.putBack(box, fellIn, above, box.exitNormal(fellIn, true), true), "a flier goes back where it was");
+		Vec3 west = new Vec3(-0.2, 64, 10.5);
+		assertEquals(west, WardBarrier.putBack(box, new Vec3(0.3, 64, 10.5), west, side, false), "a walker crossing a side goes back to it");
+	}
+
+	@Test
 	void aShotIsStoppedOnlyCrossingIn() {
 		ColumnShape box = ColumnShape.of(new int[][] { { 0, 0, 20, 0 }, { 20, 0, 20, 20 }, { 20, 20, 0, 20 }, { 0, 20, 0, 0 } }, true, 60, 90);
 		assertTrue(WardLinks.entering(box, new Vec3(-2, 64, 10), new Vec3(3, 0, 0)), "an arrow flying in");

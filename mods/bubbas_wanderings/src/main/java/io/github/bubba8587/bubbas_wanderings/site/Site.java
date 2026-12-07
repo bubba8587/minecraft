@@ -21,12 +21,13 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A puzzle site: its kind, the block whose state solves it, an optional second block it reads (the bottom of a column,
- * or a twin's block), and whether it has paid (specs/wanderings/README.md).
+ * or a twin's block), whether it has paid, and a rune pattern's wall face (specs/wanderings/README.md).
  */
-public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
+public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nullable Direction face) {
 	/** Blocks a standing stone is rebuilt from. */
 	public static final TagKey<Block> STANDING_STONES = TagKey.create(Registries.BLOCK, BubbasWanderings.id("standing_stones"));
 	/** Blocks a trilithon's lintel is put back with: the standing stones and their slabs. */
@@ -41,19 +42,30 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 			Kind.CODEC.fieldOf("kind").forGetter(Site::kind),
 			BlockPos.CODEC.fieldOf("pos").forGetter(Site::pos),
 			BlockPos.CODEC.optionalFieldOf("ref").forGetter(s -> s.ref.equals(s.pos) ? Optional.empty() : Optional.of(s.ref)),
-			Codec.BOOL.optionalFieldOf("solved", false).forGetter(Site::solved))
-			.apply(i, (kind, pos, ref, solved) -> new Site(kind, pos, ref.orElse(pos), solved)));
+			Codec.BOOL.optionalFieldOf("solved", false).forGetter(Site::solved),
+			Direction.CODEC.optionalFieldOf("face").forGetter(s -> Optional.ofNullable(s.face)))
+			.apply(i, (kind, pos, ref, solved, face) -> new Site(kind, pos, ref.orElse(pos), solved, face.orElse(null))));
 
 	public Site(Kind kind, BlockPos pos) {
 		this(kind, pos, pos);
 	}
 
 	public Site(Kind kind, BlockPos pos, BlockPos ref) {
-		this(kind, pos.immutable(), ref.immutable(), false);
+		this(kind, pos, ref, null);
+	}
+
+	/** A rune pattern: its blank, its ref cell, and the wall face its runes are carved on. */
+	public Site(Kind kind, BlockPos pos, BlockPos ref, @Nullable Direction face) {
+		this(kind, pos.immutable(), ref.immutable(), false, face);
 	}
 
 	public Site asSolved() {
-		return new Site(kind, pos, ref, true);
+		return new Site(kind, pos, ref, true, face);
+	}
+
+	/** A rune pattern's wall face: the stored one, or for a site saved without it, the side its ref cell carries a rune. */
+	public @Nullable Direction runeFace(Level level) {
+		return face != null ? face : RuneLink.face(level, ref);
 	}
 
 	/** Whether a change at this block can solve the site: its own block, or any block of its column. */
@@ -82,7 +94,7 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 			case STEPPING_STONES, PATTERN -> !state.canBeReplaced() && state.is(level.getBlockState(ref).getBlock());
 			case FLOWER_POTS -> potsMatch(level);
 			case LILY_DIVE -> false;
-			case RUNE_PATTERN -> RuneLink.solved(level, pos, ref);
+			case RUNE_PATTERN -> RuneLink.solved(level, pos, ref, runeFace(level));
 			case FLAGPOLE -> state.is(FLAGPOLE_LIGHTS);
 			case WISHING_WELL, LOOK_THROUGH -> false;
 		};
@@ -133,7 +145,7 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved) {
 
 	/** Where the Wanderite pops out, read from the world where the site needs it (a rune pattern pays in front of its blank). */
 	public BlockPos payAt(Level level) {
-		return kind == Kind.RUNE_PATTERN ? RuneLink.front(level, pos, ref) : payAt();
+		return kind == Kind.RUNE_PATTERN ? RuneLink.front(pos, runeFace(level)) : payAt();
 	}
 
 	/** Whether a player standing (or jumping) with their feet in this block solves a ring site. */

@@ -69,9 +69,7 @@ final class WardBarrier {
 		if (inside) {
 			Seen last = seenByArea.get(area);
 			if (last != null && last.time >= now - 1) {
-				Vec3 at = !area.contains(last.pos) && last.pos.distanceToSqr(mob.position()) < 16.0
-						? last.pos
-						: mob.position().add(normal.scale(area.depth(mob.position(), normal) + 0.01));
+				Vec3 at = putBack(area, mob.position(), last.pos, normal, mob.isNoGravity());
 				mob.setPos(at.x, at.y, at.z);
 				seenByArea.put(area, new Seen(at, now));
 			} else if (!(mob instanceof PathfinderMob walker && WardFleeGoal.isTrapped(walker))) {
@@ -80,6 +78,15 @@ final class WardBarrier {
 		}
 		mob.setDeltaMovement(motion);
 		mob.needsSync = true;
+	}
+
+	/** Where a mob that crossed in since last tick is put back (specs/totems-artifacts/warding.md, the barrier). */
+	static Vec3 putBack(WardShape area, Vec3 pos, Vec3 lastOutside, Vec3 normal, boolean noGravity) {
+		boolean fellIn = !noGravity && area.contains(lastOutside.x, pos.y, lastOutside.z);
+		if (!fellIn && !area.contains(lastOutside) && lastOutside.distanceToSqr(pos) < 16.0) {
+			return lastOutside;
+		}
+		return pos.add(normal.scale(area.depth(pos, normal) + 0.01));
 	}
 
 	private static void pushSteered(Mob vehicle, ServerPlayer rider, WardShape area) {
