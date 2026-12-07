@@ -185,8 +185,7 @@ public class ClippedBuild {
 					BlockState state = level.getBlockState(pos);
 					if (state.getBlock() instanceof net.minecraft.world.level.block.FenceBlock) {
 						BlockState fixed = joined(pos, state);
-						if (!anySide(fixed) && level.getBlockState(pos.above()).isAir()
-								&& !(level.getBlockState(pos.below()).getBlock() instanceof net.minecraft.world.level.block.FenceBlock)) {
+						if (!anySide(fixed) && touchesNothing(pos)) {
 							fixed = Blocks.AIR.defaultBlockState();
 							rejoinAround(pos);
 						}

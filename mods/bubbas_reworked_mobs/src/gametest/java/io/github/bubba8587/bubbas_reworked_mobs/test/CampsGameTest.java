@@ -824,6 +824,46 @@ public class CampsGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * The fence tidy of the next chunk built keeps a lone post standing on the ground just over its edge (a stable's
+	 * tether post) and removes a fence there that touches no block; each of the four sides of a chunk border.
+	 */
+	@GameTest(structure = FIELD, maxTicks = 1)
+	public void fenceTidyKeepsALonePostOverTheChunkEdge(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BoundingBox area = BoundingBox.fromCorners(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(31, 31, 47)));
+		net.minecraft.world.level.block.state.BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
+		List<String> faults = new ArrayList<>();
+		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+			BlockPos post = null;
+			for (int x = 2; x < 30 && post == null; x++) {
+				for (int z = 2; z < 46 && post == null; z++) {
+					BlockPos p = helper.absolutePos(new BlockPos(x, 8, z));
+					if (!net.minecraft.world.level.ChunkPos.containing(p).equals(net.minecraft.world.level.ChunkPos.containing(p.relative(d)))) {
+						post = p;
+					}
+				}
+			}
+			helper.assertTrue(post != null, "no chunk border toward " + d + " in the field");
+			BlockPos floating = post.above(3);
+			level.setBlock(post, fence, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+			level.setBlock(floating, fence, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+			net.minecraft.world.level.ChunkPos next = net.minecraft.world.level.ChunkPos.containing(post.relative(d));
+			new io.github.bubba8587.bubbas_reworked_mobs.worldgen.ClippedBuild(level, new BoundingBox(next.getMinBlockX(), level.getMinY(), next.getMinBlockZ(),
+					next.getMaxBlockX(), level.getMaxY(), next.getMaxBlockZ())).tidyFences(area);
+			if (!(level.getBlockState(post).getBlock() instanceof net.minecraft.world.level.block.FenceBlock)) {
+				faults.add(d + ": the post on the ground went");
+			}
+			if (!level.getBlockState(floating).isAir()) {
+				faults.add(d + ": the fence touching nothing stayed");
+			}
+			level.setBlock(post, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+			level.setBlock(floating, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+		}
+		helper.assertTrue(faults.isEmpty(), "fence tidy over a chunk edge: " + faults);
+		helper.succeed();
+	}
+
 	/** Test isolation: a finished test's area wipe forgets the camps built in it, so a later test never finds them. */
 	@GameTest(structure = FIELD, maxTicks = 1)
 	public void aWipedTestAreaForgetsItsCamps(GameTestHelper helper) {
