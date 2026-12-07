@@ -367,10 +367,7 @@
 						]
 					}
 				}
-			},
-			"requires_mods": [
-				"bubbas_reworked_beacons"
-			]
+			}
 		},
 		{
 			"id": "dead/new_management",
@@ -379,10 +376,7 @@
 			"icon": "beacon",
 			"parent": "dead/change_of_heart",
 			"hidden": true,
-			"event": "beacon_payload_heart",
-			"requires_mods": [
-				"bubbas_reworked_beacons"
-			]
+			"event": "beacon_payload_heart"
 		},
 		{
 			"id": "dead/wither_captain",
@@ -520,10 +514,7 @@
 					}
 				}
 			},
-			"any": true,
-			"requires_mods": [
-				"bubbas_world_tweaks"
-			]
+			"any": true
 		},
 		{
 			"id": "wild/root",

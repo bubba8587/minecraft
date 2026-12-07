@@ -8,7 +8,7 @@ Part of the [Reworked Mobs: spiders spec](README.md).
   - Reworked Mobs declares `"depends": {"stormiespiders": ">=3.3.1"}`, and the build compiles against it.
   - `gradle/stormies-spiders.gradle` is pinned to the Modrinth version ID `jTOAPFV5`. Pinning matters because `3.3.1-fabric` is also the version number of a 1.21.1 build, and Modrinth's maven serves that one.
   - Dev runs need a workaround. The jar carries a root `log4j2.xml`, so on the runtime classpath Fabric Loader treats it as a game library and then reports "needs fabricloader, which is missing". So the script keeps it off the classpath and loads it with `-Dfabric.addMods`.
-  - The script is applied by Reworked Mobs, by Totems with `-PwithMobs`, and by `testworldshots`.
+  - The script is applied by `gradle/bubbas-deps.gradle` to Reworked Mobs and every mod that requires it, and by `testworldshots`.
   - A normal mods folder doesn't need any of this.
 - **Nest sleepers stay ours until they turn vanilla.** NestSpider overrides Stormie's climber methods to report upright with no attachment, so Stormie's doesn't move or rotate them. Checked in screenshots: they hang still and upside down, and the drop, dangle, latch and reel are unchanged.
 - **Hitbox note:** with Stormie's loaded, a spider's hitbox is narrower, about 0.95 wide instead of 1.4. So drops are a bit harder to land.

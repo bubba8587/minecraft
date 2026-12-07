@@ -9,7 +9,7 @@ apply from: rootProject.file('gradle/fabric-mod.gradle')
 apply from: rootProject.file('gradle/stormies-spiders.gradle')
 
 // The mods in the shots, as their built jars (the same set and snapshot trick as testworldshots).
-def modsUnderTest = ['bubbas_reworked_mobs', 'bubbas_extra_recipes', 'bubbas_infused_gems', 'bubbas_reworked_beacons', 'bubbas_totems_artifacts', 'bubbas_reworked_mining', 'bubbas_world_tweaks']
+def modsUnderTest = ['bubbas_reworked_mobs', 'bubbas_extra_recipes', 'bubbas_infused_gems', 'bubbas_reworked_beacons', 'bubbas_totems_artifacts', 'bubbas_reworked_mining', 'bubbas_world_tweaks', 'bubbas_wanderings']
 modsUnderTest.each { evaluationDependsOn(":${it}") }
 def modJars = files(modsUnderTest.collect { m -> rootProject.project(":${m}").tasks.named('jar').flatMap { it.archiveFile } })
 def snapshotDir = layout.buildDirectory.dir('modsUnderTest')

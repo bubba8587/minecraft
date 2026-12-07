@@ -59,12 +59,9 @@ The Warden and the debuffs carry on.
 
 ## Debuffs (F7) and the beacons
 
-- The debuff area is a 2-layer pair's: **90 sideways**, 10 past both pyramids. Debuffs: **Mining Fatigue III, Weakness I, Slowness I**, 13 s, renewed every 4 s, ambient particles.
-- **Without Reworked Beacons:** the floor beacon is the "core". While it stands, every survival or adventure player in the area gets the debuffs. Break it and they end.
-- **With Reworked Beacons, without Infused Gems:** the floor beacon holds a **Fabricator Heart** (an echo shard, named, marked with custom data). Our payload (`compat/FabricatorBeaconPayload`, loaded only through that mod's entrypoint; `compileOnly`, `suggests`) gives the same three debuffs to players in the pair's area. Take it out or break the beacon and they end.
-  - The heart works in any beacon, so a player can make a debuff beacon with it (taking over).
-  - Small Reworked Beacons API it needed: `api/BeaconSlots.item/setItem` (fill a beacon's slot from another mod).
-- **With Reworked Beacons and Infused Gems:** the floor beacon holds a real **perfect Mining Fatigue gem with a Slowness bonus** (Base Power VI, capped to III by the 2-layer pyramid). It is built by name, with no link to Infused Gems, and Infused Gems' own payload gives it to everything in the area (B18). Take it out and that ends.
+- The pair is a real Reworked Beacons pair (a required mod; B22 oneModSet); its area is a 2-layer pair's: **90 sideways**, 10 past both pyramids.
+- The floor beacon holds a real **perfect Mining Fatigue gem with a Slowness bonus** (Base Power VI, capped to III by the 2-layer pyramid), placed the first time the Fabricator runs (`FabricatorLink.placeHeart`, through `api/BeaconSlots.setItem`). It is built by name (`FabricatorLink.BEACON_GEM`), and Infused Gems' own payload gives it to everything in the area (B18). Take it out or break the beacon and that ends.
+- If the gem ever fails to parse, the beacon gets a **Fabricator Heart** instead (an echo shard, named, marked with custom data). Our payload (`compat/FabricatorBeaconPayload`) gives players in its area **Mining Fatigue III, Weakness I, Slowness I** (`Fabricators.applyDebuffs`, ambient particles). The heart works in any beacon, so a player can make a debuff beacon with it (taking over).
 
 ## Office loot
 
@@ -73,7 +70,7 @@ The Warden and the debuffs carry on.
 - **valuables, 2-4 rolls:** diamonds 1-4, emeralds 2-6, gold 2-6, iron 3-8, echo shards 2-4, experience bottles 3-8;
 - **one treasure, always** (weights): Swift Sneak book (5), level 30-39 enchanted book (4), diamond chestplate, leggings, sword or pickaxe (3 each), enchanted golden apple, totem of undying, netherite upgrade template, recovery compass, ward trim (2 each), silence trim (1), disc 13 (2), disc 11 (1), Otherside (1).
 
-**Spare parts (owner):** with Infused Gems installed, the chests use `fabricator_office_with_gems` instead. It loads only with that mod (a Fabric load condition) and is chosen in code by `isModLoaded`. It adds a **1-in-3** chance of a harmful gem: Mining Fatigue 3 / Slowness 2 / Weakness 2 (weights) at Base Power III tier 2, or 1 the beacon's own perfect Mining Fatigue gem. Without Infused Gems, no gems.
+**Spare parts (owner):** the same table has a **1-in-3** pool of a harmful Infused Gems gem: Mining Fatigue 3 / Slowness 2 / Weakness 2 (weights) at Base Power III tier 2, or 1 the beacon's own perfect Mining Fatigue gem.
 - The pool's chance uses 26.3's form, `"condition": {"type": "minecraft:random_chance", "chance": 0.3333}`. The pre-26.x `"conditions"` list is ignored by 26.3 (the pool would roll every time); `lootFilesUseCurrentKeys` guards against it.
 
 Office chests hold **no** Fabricator Explorer Map (owner); the map is only sold by cartographers (`specs/monster-camps/placement-and-maps.md#maps-owner`).

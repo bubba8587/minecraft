@@ -117,7 +117,7 @@ The three kinds:
 
 **Casing** (`CryptYardPiece.casing`, its own seed so layouts don't change): before a crypt is carved, the space round it out to one block past the niche backs (family ±6 from the gate, pauper ±4, noble side halls ±4 from the hall's middle; floor to roof) is filled with that crypt's wall and floor blocks wherever the ground is missing (air, water, plants, trees). Buried crypts look the same; a crypt cut by a hillside shows wall, not niches open to the air. The piece's box reaches that far (`cryptHalfWidth`), so a chunk edge can't clip it.
 
-Loot tables are in 26.3's format (`modifier` objects: `set_count`, `enchant_randomly` with `#minecraft:on_random_loot`; the older `functions` key is silently ignored). Totems & Artifacts adds to them by table id, so there's no dependency (Totems' loot test skips tables that aren't installed):
+Loot tables are in 26.3's format (`modifier` objects: `set_count`, `enchant_randomly` with `#minecraft:on_random_loot`; the older `functions` key is silently ignored). Totems & Artifacts adds to them by table id:
 - Grave Talisman (`TotemsTuning.TALISMAN_LOOT`): family 15 %, noble 25 %.
 - Totem of Warding (`WardingTuning.LOOT`): noble 12 %.
 
@@ -132,24 +132,23 @@ Crypt yards take a climate from the biome at their centre (`YardKinds.Climate`),
 
 ## Warding statues in crypts
 
-With Totems & Artifacts loaded, a Totem of Warding statue stands among each wing's sleepers, facing the way in.
+A Totem of Warding statue (Totems & Artifacts, which Reworked Mobs requires) stands among each wing's sleepers, facing the way in.
 - Odds per wing (`GraveTuning.CRYPT_STATUE_NOBLE / _FAMILY / _PAUPER`): noble 85 % for the chamber and 85 % for each side hall, family 65 %, pauper 35 %.
 - Rolled from the piece's own seed (`mixStafford13(seed) ^ 0x3A2D5`), separate from the build random, so layouts are unchanged. Chest loot unchanged.
-- Without Totems & Artifacts nothing is placed (builder: no stand-in decoration).
 - Breaking the statue drops the totem, and the sleepers can wake again.
 - **Spots** (`CryptYardPiece.wardSpots()`, record `WardSpot(pos, facing)`, on the floor). Every crypt sleeper lies within 5 of its wing's spot.
   - Family: the vault's middle (gate x, `start + VAULT_LENGTH/2`), facing north.
   - Pauper: one west of the tunnel's middle (`gate - 1`, `start + PAUPER_LENGTH/2`), facing north; the cell east of it is cleared so the tunnel stays open.
   - Noble chamber: (gate, `chamber + 1`), just inside the entry, facing north. Each side hall: its middle (`gate ± 8`, `mid`), facing the chamber.
-- **Placement** (`CryptYardPiece.wardStatues`): the block is looked up by id (`bubbas_totems_artifacts:totem_statue`, `BuiltInRegistries.BLOCK.getOptional`), `totem=warding` and `facing` set by property name (no compile dependency), and a block tick scheduled so it pulses at once (worldgen `setBlock` doesn't call `onPlace`).
+- **Placement** (`CryptYardPiece.wardStatues`): the block is looked up by id (`bubbas_totems_artifacts:totem_statue`, `BuiltInRegistries.BLOCK.getOptional`), `totem=warding` and `facing` set by property name (Totems & Artifacts compiles against Reworked Mobs, so Reworked Mobs can't compile against it), and a block tick scheduled so it pulses at once (worldgen `setBlock` doesn't call `onPlace`).
 
 ## Crypt vaults behind noble crypts
 
-With Totems & Artifacts loaded, 35 % of noble crypts (rolled from the crypt's seed) get a small relic vault whose stair starts just behind the crypt's far wall, between the two family chests. The vault itself: `specs/totems-artifacts/relics.md`, "Relic maps and relic vaults".
+35 % of noble crypts (rolled from the crypt's seed) get a small relic vault whose stair starts just behind the crypt's far wall, between the two family chests. The vault itself: `specs/totems-artifacts/relics.md`, "Relic maps and relic vaults".
 
 - Reworked Mobs only offers the hook: `api/Crypts` (`setNobleAttachment`, `attachments(piece)`, `placeDisplay`, `placeStuckDisplay`, `placeSittingSleeper`; stable, add-don't-change), which `CryptYardStructure` and `GraveyardCommand.build` call.
 - `CryptYardPiece` has `seed()` and `nobleFarWall()` for it.
-- Nothing is registered without Totems.
+- Totems & Artifacts registers the vault through the hook at startup.
 
 ## Noble crypt loot
 
@@ -157,16 +156,15 @@ Agent's call (owner: "do whatever you like with the noble crypt loot"). The nobl
 - **Base table** (3-6 rolls; 4-8 until 2026-11-25, when golden apples went from weight 5 to 3 and diamonds 3 to 2): gold, emeralds, iron, a golden apple, diamonds, enchanted books and gear.
 - **Burial goods** (a second pool, 1 roll; 1-2 until the owner cut it, 2026-11-25): a level 25-35 enchanted book, a worn but strongly enchanted diamond sword or chestplate, an enchanted golden helmet or chestplate; rarely an enchanted golden apple, a totem of undying or disc 13.
 - **True Unbreaking books** with Bubba's Reworked Mining: 20 % per noble chest (its main source; ancient cities 4 %, End cities 3 %, bastions and ominous vaults 5 %).
-- With Totems & Artifacts: Grave Talisman 25 % and Totem of Warding 12 % per noble chest.
+- From Totems & Artifacts: Grave Talisman 25 % and Totem of Warding 12 % per noble chest.
 
 ## Noble dead in gemmed armor
 
-Owner's design: with Bubba's Infused Gems installed, the armor and weapons of noble crypt sleepers carry gems (their burial finery). Woken, they fight with those effects; robbed, their gemmed gear is the prize. No hard dependency.
+Owner's design: the armor and weapons of noble crypt sleepers carry Infused Gems gems (their burial finery). Woken, they fight with those effects; robbed, their gemmed gear is the prize.
 
-- **What players get:** the sarcophagus's sleeper and 35 % of the hall sleepers (`GraveTuning.NOBLE_GEM_CHANCE`, rolled from the sleeper's position so the build's other rolls don't shift) wear gemmed gear: each armor piece and the weapon has a 70 % chance of 1 gem (owner, 2026-11-25: a high chance, not always), infusion 2-4, tier 2-3 (a little richer than ordinary gemmed mob gear). Infused Gems leaves some pieces without (its own rules on what takes a gem). Until 2026-11-24 every noble sleeper was gemmed with 1-2 per armor piece; the owner robbed a warded noble crypt and came away with barrels of gems and armor, so both were cut two steps. Without Infused Gems, nothing changes.
-- **Data, not code, decides the gems:** item modifier `data/bubbas_reworked_mobs/item_modifier/noble_finery.json` uses Infused Gems' own `bubbas_infused_gems:socket_random_gems` (armor 1, weapon 1, each behind a `minecraft:random_chance` 0.7 condition; infusion [2,3,3,4], tier [2,2,3], any variant). It loads only with that mod (`fabric:load_conditions` `fabric:all_mods_loaded`).
+- **What players get:** the sarcophagus's sleeper and 35 % of the hall sleepers (`GraveTuning.NOBLE_GEM_CHANCE`, rolled from the sleeper's position so the build's other rolls don't shift) wear gemmed gear: each armor piece and the weapon has a 70 % chance of 1 gem (owner, 2026-11-25: a high chance, not always), infusion 2-4, tier 2-3 (a little richer than ordinary gemmed mob gear). Infused Gems leaves some pieces without (its own rules on what takes a gem). Until 2026-11-24 every noble sleeper was gemmed with 1-2 per armor piece; the owner robbed a warded noble crypt and came away with barrels of gems and armor, so both were cut two steps.
+- **Data, not code, decides the gems:** item modifier `data/bubbas_reworked_mobs/item_modifier/noble_finery.json` uses Infused Gems' own `bubbas_infused_gems:socket_random_gems` (armor 1, weapon 1, each behind a `minecraft:random_chance` 0.7 condition; infusion [2,3,3,4], tier [2,2,3], any variant).
 - `grave/NobleFinery.apply` runs it over a noble sleeper's gear when the crypt is built (`CryptYardPiece.Build.sleeper`, its `noble` flag). If the modifier isn't loaded it does nothing. Loot context: chest param set with the sleeper's position; seeded per position.
-- Build option `-PwithGems` (Reworked Mobs) puts Infused Gems on the test game's classpath, like `-PwithBeacons`.
 
 ## Will-o'-wisps
 
@@ -253,12 +251,12 @@ Per state of breakdown (`YardKinds.State`):
   - `gravestoneIsASign`: all 16 rotations; front and back text, dye and glow survive save and load; drops itself to a pickaxe.
   - `restingDeadNeverWake`: an explosion three blocks off wakes an ordinary sleeper (control) but not a resting one; neither does a bell rung beside it, nor robbing by a player (at sensitivity 10, where an ordinary robbery wake is certain). Mined with Silk Touch, the item keeps `resting`; placed again it is still resting and sleeps through another explosion and 40 more ticks.
   - `everyYardBlockIsSupported`: in a built overgrown yard with each kind of crypt, no candle, lantern, sign or plant is left without support.
-  - `cryptWardStatueSpots`: every wealth's crypts plan statue spots (100 seeds each); without Totems & Artifacts the spot stays air.
+  - `cryptWardStatueSpots`: every wealth's crypts plan statue spots (100 seeds each), and a built crypt has a Warding statue on its spot.
   - `cryptYardIsTheSameAcrossChunkBorders`: each wealth, two seeds: a yard built chunk by chunk matches, block for block and block entity for block entity (chest loot seeds, sleepers, stones), the same yard built in one go over the same ground (every chunk draws each chest's loot seed, inside it or not).
 - **Milestone** `GravesGameTest.cryptsAreClosedInWithoutGround`: each crypt kind built over the test field's empty underground; open space flooded from the crypt's middle never reaches the edge of its box (failed before the casing: pauper niches open to the air).
 - **Milestone** `WispsGameTest.walkingIntoAYardFindsIt`: a built yard is registered; a player outside hasn't found it; inside, it's found.
-- **Milestone** `NobleFineryGameTest.nobleDeadWearGemsOnlyWithInfusedGems`: a built noble crypt; without Infused Gems no gear carries gem components; with `-PwithGems` some do; some sleepers wear full armor. No screenshot: gemmed gear looks the same on a sleeper.
-- **Totems:** `totemsAreFoundInLoot` passes standalone (crypt table skipped) and with `-PwithMobs`.
+- **Milestone** `NobleFineryGameTest.nobleDeadWearGems`: a built noble crypt; some sleepers' gear carries gem components; some sleepers wear full armor. No screenshot: gemmed gear looks the same on a sleeper.
+- **Totems:** `totemsAreFoundInLoot` checks the crypt tables too.
 - **Client part `graves`** (shots in `build/run/clientGameTest/screenshots/`): `graves-front/angle/close/close-glow/night` at 16x and 32x (four stones: epitaph, glyphs, blank, glow ink); `graves-edit` and `graves-edit-stone` (plus -32x); `yard-natural-above/gate` (the nearest natural yard, seed 20261116, at 624, 304).
 - **Client part `yards`** (`YardKindsClientGameTest`): every state, a lone plot, and pauper/family/noble yards on sky platforms: `yard-<kind>-above`, `yard-<kind>-gate`, `crypt-<wealth>` (night vision), `crypt-<wealth>-dark`, `crypt-noble-hall`.
 - **Client part `wisps`** (`WispsClientGameTest`): at night from outside a built yard, wisps forced over the graves plus hints (`wisps-1`: blue soul flames over the yard and toward it). Natural ones are much sparser (one at a time).

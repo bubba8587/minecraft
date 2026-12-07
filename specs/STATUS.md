@@ -205,7 +205,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - designed: wishing well, look-through, flagpole ([§](wanderings/README.md#kinds-still-to-build))
 - built: Wandering Explorer, Wandering Apothecary and Wandering Drover sharing the Wandering Trader spawn pool (40/20/20/20 %), visiting Reworked Mobs' trader posts when it is installed ([§](wanderings/README.md#wandering-visitors))
 - built: a Wanderite trade tier at the Wandering Trader and the three Wandering Visitors, 3 trades per visit ([§](wanderings/README.md#wanderite-trades))
-- built: Totems & Artifacts as a dependency (rune patterns, the Explorer's relic map shred; B22 oneModSet); links to Reworked Mobs (trader post arrivals) and Infused Gems (the Apothecary's gem trade), still coded as optional; designed: the flagpole's resting dead (Reworked Mobs) ([§](wanderings/README.md#compatibility))
+- built: Totems & Artifacts, Reworked Mobs and Infused Gems as dependencies (B22 oneModSet): rune patterns, the Explorer's relic map shred, trader post arrivals, the Apothecary's gem trade; designed: the flagpole's resting dead (Reworked Mobs) ([§](wanderings/README.md#compatibility))
 - dropped: item frames, target blocks, polished stone in caves, flower counting or breaking in order, a treeline gap, desert wells, abandoned camps, a ring around a giant mushroom, waterfall plunges, anything in the Nether ([§](wanderings/README.md#kinds-still-to-build))
 
 ## Repo

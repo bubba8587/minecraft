@@ -42,7 +42,7 @@ On 26.x, **the file to upload is the output of `jar`, not `remapJar`.** Loom 1.1
    - Real in-game screenshots.
    - Content disclosures filled in, **including AI-generated content where it applies**.
    - Environment set on every version.
-   - Dependencies listed (Fabric API `P7dR8mSH` required).
+   - Dependencies listed (Fabric API `P7dR8mSH` required, and every Bubba's mod in `depends` as required: the build adds those, `specs/releasing.md`).
    - `source_url` set if the license is copyleft.
 6. Token scopes: `VERSION_CREATE` (+ `PROJECT_READ`/`PROJECT_WRITE` for body sync). The secret is stored in GitHub, and a dry run has been done (`publishMods` without a token, or Minotaur `debugMode = true`).
 

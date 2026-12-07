@@ -447,14 +447,10 @@ public class RelicMapsGameTest {
 	/** The weapon on display on the pedestal (empty when none). */
 	static ItemStack primeWeapon(ServerLevel level, RelicVaultPiece piece) {
 		BlockPos top = piece.pedestal();
-		if (TestSupport.withMobs()) {
-			return Mobs.stuckDisplay(level, top);
-		}
-		return level.getEntitiesOfClass(GlowItemFrame.class, new AABB(top.below().north()), f -> f.getDirection() == net.minecraft.core.Direction.NORTH).stream()
-				.map(GlowItemFrame::getItem).findFirst().orElse(ItemStack.EMPTY);
+		return Mobs.stuckDisplay(level, top);
 	}
 
-	/** Reworked Mobs' classes, named only here (loaded only with -PwithMobs). */
+	/** Reworked Mobs' classes, named only here. */
 	private static final class Mobs {
 		static ItemStack stuckDisplay(ServerLevel level, BlockPos pos) {
 			return level.getBlockEntity(pos) instanceof io.github.bubba8587.bubbas_reworked_mobs.display.LootDisplayBlockEntity display
@@ -616,13 +612,9 @@ public class RelicMapsGameTest {
 		helper.succeed();
 	}
 
-	/** With Reworked Mobs: some noble crypts have a vault whose stair top is just behind the far wall (still standing). */
+	/** Some of Reworked Mobs' noble crypts have a vault whose stair top is just behind the far wall (still standing). */
 	@GameTest(structure = CRYPT_FIELD, maxTicks = 40)
 	public void nobleCryptGetsVaultBehindItsWall(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		Crypt.check(helper);
 	}
 

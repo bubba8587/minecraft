@@ -117,7 +117,7 @@ outside its biomes, stones on broken ground) falls back to another kind rolled b
 
 ## Compatibility
 
-Bubba's mods are built and tested as one set (B22 oneModSet). Totems & Artifacts is a dependency (`fabric.mod.json` `depends`; the build compiles against it and puts its jar on the dev runtime). Reworked Mobs and Infused Gems are coded as optional for now (`suggests`, load conditions, a hook registered only when the mod is loaded).
+Bubba's mods are built and tested as one set (B22 oneModSet). Wanderings requires Totems & Artifacts, Reworked Mobs and Infused Gems (`fabric.mod.json` `depends`); the build compiles against Totems & Artifacts and Reworked Mobs, and every mod it requires (and theirs) is on the dev and test runtime (`specs/build.md`, "Our mods as dependencies").
 
 | Mod | Adds | Status |
 |---|---|---|
@@ -159,7 +159,7 @@ Goods no villager trades (honeycomb 4 for 1, hay bales 3 for 1, eggs 16 for 1, s
 
 ## Wanderite trades
 
-Each trader shows **3 Wanderite trades per visit** (`WANDERITE_TRADES_PER_VISIT`), drawn without repeats from its rows (each disc, trim or horn is its own row, so a trader can show three different discs), after its normal emerald trades, which are untouched. The goods are rare or impossible to get any other way, and nice rather than powerful. Nothing already common in chests (diamond horse armor, Heart of the Sea, pottery sherds) and no finished Relic Maps. A trader with fewer than 3 rows shows what it has: the Apothecary without Infused Gems shows its 2.
+Each trader shows **3 Wanderite trades per visit** (`WANDERITE_TRADES_PER_VISIT`), drawn without repeats from its rows (each disc, trim or horn is its own row, so a trader can show three different discs), after its normal emerald trades, which are untouched. The goods are rare or impossible to get any other way, and nice rather than powerful. Nothing already common in chests (diamond horse armor, Heart of the Sea, pottery sherds) and no finished Relic Maps.
 
 <!-- numbers: WanderingsTuning PRICE_*, USES_*, WANDERITE_TRADES_PER_VISIT -->
 | Trader | Sells for Wanderite | Price | Uses | Normal way to get it |
@@ -168,7 +168,7 @@ Each trader shows **3 Wanderite trades per visit** (`WANDERITE_TRADES_PER_VISIT`
 | Explorer | A rare armor trim template: Silence, Ward, Eye, Vex, Wild, Coast, Spire or Wayfinder (8 rows) | 4 (Silence 6) | 1 | Silence is about 1 in 80 ancient city chests |
 | Apothecary | Potion of Luck | 2 | 2 | Cannot be brewed in survival |
 | Apothecary | Enchanted Golden Apple | 6 | 1 | Chests only; uncraftable |
-| Apothecary | An effect gem (Infused Gems installed) | 3 | 1 | Gem loot |
+| Apothecary | An effect gem (Infused Gems) | 3 | 1 | Gem loot |
 | Drover | A blue axolotl in a bucket | 3 | 1 | 1 in 1,200 axolotl breeds |
 | Drover | A screaming goat's horn: Admire, Call, Yearn or Dream (4 rows) | 2 | 1 | Only from screaming goats (2% of goats) ramming a tree or ore |
 | Drover | A sniffer egg | 2 | 2 | Brushing warm ocean ruins |
@@ -179,7 +179,7 @@ Next to vanilla: the vanilla Wandering Trader's own sets are 2 buying, 2 uncommo
 - **One hook for all four traders:** `mixin/AbstractVillagerMixin`, right after `AbstractVillager.getOffers` first fills a trader's offers (`updateTrades`), adds the trade set named after the trader's entity type, through vanilla's own `addOffersFromTradeSet`. It runs for any `WanderingTrader` (the Visitors fill their emerald trades in their own `updateTrades`, so a hook in `WanderingTrader.updateTrades` would miss them); a type with no set gets nothing (vanilla logs a debug line). Any modded wandering trader gets a tier by adding `trade_set/wanderite/<its namespace>/<its path>.json`.
 - **Numbers from one place:** the JSON is written by datagen (`trade/WanderiteTradeData`, `./gradlew :bubbas_wanderings:runDatagen`, about 40 s) from `trade/WanderiteTrades` and `WanderingsTuning` into `src/main/generated` (committed). Change a number in `WanderingsTuning`, run datagen, commit both.
 - **Components:** the Luck potion is `minecraft:potion` with `potion_contents` `minecraft:luck`; the axolotl bucket carries `minecraft:axolotl/variant` `blue` (vanilla applies it when the bucket is emptied); goat horns carry `minecraft:instrument` `minecraft:admire_goat_horn` and so on (26.3's sound variants 4 to 7, the screaming ones).
-- **The effect gem** (Infused Gems optional): `villager_trade/wanderite/effect_gem.json` gives `bubbas_infused_gems:gem` through its `random_gem` modifier with the "rare" loot level's roll (Base Power I to III, tier I or II, normal variant), and carries `fabric:load_conditions` `all_mods_loaded` `bubbas_infused_gems`; the Apothecary's tag lists it as optional. Without Infused Gems the file is skipped and the tag entry dropped. Datagen writes it as plain JSON (Infused Gems isn't on this mod's classpath), price and uses still from `WanderingsTuning`.
+- **The effect gem:** `villager_trade/wanderite/effect_gem.json` gives `bubbas_infused_gems:gem` through its `random_gem` modifier with the "rare" loot level's roll (Base Power I to III, tier I or II, normal variant). Datagen writes it as plain JSON (Infused Gems isn't on this mod's compile classpath), price and uses still from `WanderingsTuning`. The Apothecary's tag lists it with `required: false` only because datagen's own registry check can't see a trade written as plain JSON; in play the file is always there.
 
 ## Kinds still to build
 
@@ -187,7 +187,7 @@ Agreed by the owner, not built yet:
 
 - **Wishing well:** a rustic ring with a deep, dry shaft and water only in the bottom block or two. Toss in an item (by default a gold nugget) and the Wanderite is spat out at the top.
 - **Look-through:** a natural-looking stone arch, built partly from slabs, with a carved pumpkin in the distance framed by it. It pays only while a player looks at the pumpkin through the arch with a Spyglass. The pumpkin stands well past normal sight, about 100 to 160 blocks away, so the site is a two-piece structure (arch and pumpkin) placed only where the line of sight between them is clear. The far end of that range is capped by the player's render distance. Variants: **from the peak** (scope down from a flagpole summit to a pumpkin in the valley) and **sea or cliff arch** (a natural sandstone or stone arch on a coast or cliff, pumpkin out on a tiny rock island or far below). Small arches and holes can be framed with stairs and upside-down stairs.
-- **Flagpole:** a few stone wall blocks standing as a pole, with its intended top block (a lantern, say) lying on the ground nearby. With Reworked Mobs installed, an inert resting undead ([graveyards](../graveyards.md) "resting dead") lies nearby. It generates only at the highest block in its area, above a minimum height.
+- **Flagpole:** a few stone wall blocks standing as a pole, with its intended top block (a lantern, say) lying on the ground nearby. An inert resting undead (Reworked Mobs' [graveyards](../graveyards.md) "resting dead") lies nearby. It generates only at the highest block in its area, above a minimum height.
 
 Maybes (the owner's own, not yet agreed): a keyhole tunnel look-through (might be tough to place); glow lichen constellations on dark cave ceilings, only in very recognisable patterns such as a creeper face; undamming a stream (could work, but tricky); a flower trail (50/50). Any other idea the owner didn't take up is out.
 
@@ -232,7 +232,7 @@ Core (`BubbasWanderingsCoreGameTest`, bodies in `SitesGameTest`): each kind pays
 Trades and Visitors:
 
 - Core (`BubbasWanderingsCoreGameTest.vanillaTraderShowsThreeWanderiteTrades`, body in `TradesGameTest`): a vanilla Wandering Trader gets exactly 3 Wanderite offers, all different discs from its rows at the tuned price and uses; its 9 emerald offers are all there; emeralds don't buy a Wanderite trade, Wanderite does (64 becomes 60), and the trade is then out of stock.
-- Milestone (`WanderersMilestoneGameTest`): the Explorer shows 3 different trims, the Drover 3 different rows (a blue axolotl bucket, screaming horns only), the Apothecary 2 (3 with Infused Gems), each with its emerald trades intact; with `-PwithMobs`, Reworked Mobs' `TraderPostArrivals.chooseType` draws all four traders (without it the test has nothing to check and passes). `WandererGameTest`: the pool draws all four, the vanilla trader near 40%, and each Visitor has its emerald trades. Run plain and with `-PwithMobs -PwithGems`.
+- Milestone (`WanderersMilestoneGameTest`): the Explorer shows 3 different trims, the Drover 3 different rows (a blue axolotl bucket, screaming horns only), the Apothecary 3, each with its emerald trades intact; Reworked Mobs' `TraderPostArrivals.chooseType` draws all four traders. `WandererGameTest`: the pool draws all four, the vanilla trader near 40%, and each Visitor has its emerald trades.
 - Client parts: `wanderers` (the four side by side), `wanderitetrades` (each trader's trade screen scrolled to its Wanderite trades, the last one hovered; the vanilla trader's at 16x and 32x).
 
 ## Open

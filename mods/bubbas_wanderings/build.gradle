@@ -3,36 +3,15 @@ plugins {
 }
 apply from: rootProject.file('gradle/fabric-mod.gradle')
 
-// Required: Bubba's Totems & Artifacts (rune patterns carve its chisel runes through its api/RuneCarvings; B22 oneModSet),
-// compiled against and always on the game's classpath. Optional: Bubba's Reworked Mobs (its api/TraderPostArrivals; only
-// compat/ReworkedMobsTraderPosts touches it, created only when the mod is loaded) and Bubba's Infused Gems (one data-only
-// Wanderite trade with a load condition).
-// Game tests run without Reworked Mobs and Infused Gems by default; -PwithMobs and -PwithGems put those jars on the
-// game's classpath, and the tests that need them run for real.
-evaluationDependsOn(':bubbas_totems_artifacts')
-evaluationDependsOn(':bubbas_reworked_mobs')
-evaluationDependsOn(':bubbas_infused_gems')
-def totemsJar = files(rootProject.project(':bubbas_totems_artifacts').tasks.named('jar').flatMap { it.archiveFile })
-def mobsJar = files(rootProject.project(':bubbas_reworked_mobs').tasks.named('jar').flatMap { it.archiveFile })
-def gemsJar = files(rootProject.project(':bubbas_infused_gems').tasks.named('jar').flatMap { it.archiveFile })
+// Requires Bubba's Totems & Artifacts (rune patterns carve its chisel runes through its api/RuneCarvings), Reworked
+// Mobs (its api/TraderPostArrivals, compat/ReworkedMobsTraderPosts) and Infused Gems (the Apothecary's gem trade)
+// (B22 oneModSet; fabric.mod.json depends, which also puts them on the dev game's classpath: gradle/bubbas-deps.gradle).
 dependencies {
 	// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.
 	compileOnly project(':bubbas_totems_artifacts')
 	gametestCompileOnly project(':bubbas_totems_artifacts')
-	runtimeOnly totemsJar
 	compileOnly project(':bubbas_reworked_mobs')
 	gametestCompileOnly project(':bubbas_reworked_mobs')
-	if (providers.gradleProperty('withMobs').isPresent()) {
-		runtimeOnly mobsJar
-	}
-	if (providers.gradleProperty('withGems').isPresent()) {
-		runtimeOnly gemsJar
-	}
-}
-
-// Reworked Mobs requires Stormie's Spiders: with -PwithMobs it's loaded too (gradle/stormies-spiders.gradle).
-if (providers.gradleProperty('withMobs').isPresent()) {
-	apply from: rootProject.file('gradle/stormies-spiders.gradle')
 }
 
 // Datagen: `./gradlew :bubbas_wanderings:runDatagen` writes the Wanderite trades (trade/WanderiteTradeData) into

@@ -14,8 +14,7 @@ side: client and server
 > | **Type** | Fabric mod |
 > | **Minecraft** | 26.3 |
 > | **Version** | 0.1.0 |
-> | **Requires** | Fabric API, [[Bubba's Totems & Artifacts]] |
-> | **Works with** | [[Bubba's Reworked Mobs]], [[Bubba's Infused Gems]] |
+> | **Requires** | Fabric API, [[Bubba's Totems & Artifacts]], [[Bubba's Reworked Mobs]], [[Bubba's Infused Gems]] |
 > | **Side** | Client and server |
 > | **Status** | Active |
 

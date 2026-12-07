@@ -17,8 +17,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * {@link SleeperHook} through Bubba's Reworked Mobs' api/Sleepers. The only class that touches that mod; created only
- * when it is installed (SleeperHook.Holder checks), so it is never loaded otherwise.
+ * {@link SleeperHook} through Bubba's Reworked Mobs' api/Sleepers. The only class that touches that mod.
  */
 final class ReworkedMobsSleepers implements SleeperHook {
 	@Override

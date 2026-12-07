@@ -13,7 +13,7 @@
 The **Wandering Visitors** are three specialist travelers that share the vanilla Wandering Trader's spawns.
 
 - Each looks like a Wandering Trader in its own colours and comes with two llamas, like the Wandering Trader.
-- With [[Bubba's Reworked Mobs]] installed they also visit its [[Trader Posts]].
+- They also visit [[Bubba's Reworked Mobs]]' [[Trader Posts]].
 
 ## Spawning
 

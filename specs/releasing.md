@@ -27,7 +27,8 @@ Work happens on `develop`; `main` is the released state and never gets direct co
 - The official Modrinth Gradle plugin, `com.modrinth.minotaur` 2.10.0, applied to every published mod by `gradle/fabric-mod.gradle`. Task `:<mod>:modrinth` (run it with `--no-configuration-cache`).
 - Per-mod `gradle.properties` keys:
   - `modrinth_project`: the project's slug or id. **Left unset until the owner clears the mod for Modrinth (B14)**; while unset, the upload is skipped and the mod only goes to GitHub Releases.
-  - `modrinth_required`, `modrinth_optional`: comma-separated Modrinth slugs of dependencies besides Fabric API (always required). Only list projects that already exist on Modrinth, or the upload fails.
+  - `modrinth_required`, `modrinth_optional`: comma-separated Modrinth slugs of outside dependencies besides Fabric API (always required). Only list projects that already exist on Modrinth, or the upload fails.
+  - Our own mods need no key: each `bubbas_*` mod in `fabric.mod.json` `depends` is added as required from that mod's `modrinth_project` (`gradle/bubbas-deps.gradle`). The upload stops while any of them has none yet: release the mods it requires first.
   - `modrinth_version_type`: `release` (default), `beta` or `alpha`.
 - Version number `<mod_version>+<minecraft>`, name "`<mod_version>` for `<minecraft>`", loader fabric, environment client and server, the uploaded file is `jar` (26.x is unobfuscated, no `remapJar`).
 - `mods/<mod>/CHANGELOG.md`: the section under `## <mod_version>` becomes the version's changelog.

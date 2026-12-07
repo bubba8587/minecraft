@@ -86,7 +86,7 @@ public final class Fabricators {
 		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, BubbasReworkedMobs.id("fabricator_map"), FabricatorMapFunction.MAP_CODEC);
 		ServerTickEvents.END_LEVEL_TICK.register(Fabricators::tick);
 		net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
-			if ((table.is(FabricatorLoot.OFFICE) || table.is(FabricatorLoot.OFFICE_WITH_GEMS))
+			if (table.is(FabricatorLoot.OFFICE)
 					&& context.getOptional(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY) instanceof ServerPlayer player) {
 				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "fabricator_office_looted");
 			}
@@ -211,9 +211,6 @@ public final class Fabricators {
 			if (time % 20 == 0) {
 				spawnWardenOnce(level, this.site);
 				watchWarden(level, this.site);
-			}
-			if (time % FabricatorTuning.DEBUFF_EVERY_TICKS == 0) {
-				debuffs(level, this.site);
 			}
 			if (FabricatorSites.has(level, this.site, FabricatorSites.BROKEN)) {
 				return;
@@ -374,7 +371,7 @@ public final class Fabricators {
 	public static void prepare(ServerLevel level, FabricatorSite site) {
 		site.design().prepare(level, site.origin(), site.rotation());
 		spawnWardenOnce(level, site);
-		if (FabricatorLink.beaconsLoaded() && !FabricatorSites.has(level, site, FabricatorSites.HEART_PLACED)) {
+		if (!FabricatorSites.has(level, site, FabricatorSites.HEART_PLACED)) {
 			FabricatorLink.placeHeart(level, site.floorBeacon());
 			FabricatorSites.set(level, site, FabricatorSites.HEART_PLACED);
 		}
@@ -540,20 +537,6 @@ public final class Fabricators {
 
 	// ---- Debuffs ----
 
-	/** Without Reworked Beacons: while the floor beacon stands, its "core" gives the debuffs itself. */
-	static void debuffs(ServerLevel level, FabricatorSite site) {
-		if (FabricatorLink.beaconsLoaded() || !level.getBlockState(site.floorBeacon()).is(Blocks.BEACON)) {
-			return;
-		}
-		BlockPos f = site.floorBeacon();
-		BlockPos c = site.ceilingBeacon();
-		int r = FabricatorTuning.DEBUFF_RANGE;
-		AABB area = new AABB(f.getX() - r, Math.min(f.getY(), c.getY()) - 12, f.getZ() - r, f.getX() + r + 1, Math.max(f.getY(), c.getY()) + 12, f.getZ() + r + 1);
-		for (Player player : level.getEntitiesOfClass(Player.class, area, EntitySelector.ENTITY_STILL_ALIVE.and(EntitySelector.NO_CREATIVE_OR_SPECTATOR))) {
-			applyDebuffs(player, FabricatorTuning.DEBUFF_TICKS);
-		}
-	}
-
 	/** Mining Fatigue III, Weakness I, Slowness I (ambient, like a beacon's). */
 	public static void applyDebuffs(LivingEntity e, int ticks) {
 		e.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, ticks, FabricatorTuning.FATIGUE_AMPLIFIER, true, true));
@@ -569,10 +552,6 @@ public final class Fabricators {
 			}
 		}
 		return false;
-	}
-
-	public static boolean beaconsLoaded() {
-		return FabricatorLink.beaconsLoaded();
 	}
 
 }

@@ -1,12 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "fabric:all_mods_loaded",
-      "values": [
-        "bubbas_infused_gems"
-      ]
-    }
-  ],
   "given_item_modifier": {
     "type": "bubbas_infused_gems:random_gem",
     "infusion": [

@@ -1,6 +1,6 @@
 # Bubba's Minecraft Mods
 
-A set of Fabric mods, a datapack, and a 32x resource pack for **Minecraft 26.3**. Each mod runs standalone and connects with the others when installed together.
+A set of Fabric mods, a datapack, and a 32x resource pack for **Minecraft 26.3**. The mods are made as one set: a mod that builds on another requires it, and Modrinth installs them together.
 
 <table>
   <tr>

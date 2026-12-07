@@ -34,7 +34,7 @@ public class TotemOfTheBeginningItem extends io.github.bubba8587.bubbas_totems_a
 		ItemStack stack = player.getItemInHand(hand);
 		if (!(level instanceof ServerLevel server)) {
 			// The client can only guess; the server decides (and says nothing either way if it can't).
-			return SleeperHook.get() != SleeperHook.NONE && level.dimension() == Level.OVERWORLD ? InteractionResult.SUCCESS : InteractionResult.PASS;
+			return level.dimension() == Level.OVERWORLD ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		}
 		if (!SleeperHook.get().pulseAround(server, player.blockPosition(), TotemsTuning.BEGINNING_PULSE_RADIUS,
 				TotemsTuning.BEGINNING_PULSE_TICKS_PER_BLOCK, TotemsTuning.BEGINNING_PULSE_CHANCE, TotemsTuning.BEGINNING_PULSE_ORE_CHANCE,

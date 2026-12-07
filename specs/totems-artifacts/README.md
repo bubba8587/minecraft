@@ -37,7 +37,7 @@ Previews (client test screenshots, still current): `docs/previews/totems/`
 - [Totem statue](statues.md): the one shared statue block, each statue's area effect, totem art, the Totem of Undying statue.
 - [Relic maps and relic vaults](relics.md): shreds, combined maps, cartographer trades, seeded vaults, crypt vaults, the rune panel that opens a vault.
 - [The Chisel](chisel.md): carves vanilla's enchanting runes on any block face; glowing near, faded ink far.
-- [Independence, moved pieces, tooling](independence.md): how this mod works with and without Reworked Mobs and Reworked Beacons.
+- [Links to other mods, moved pieces, tooling](independence.md): what this mod takes from the Bubba's mods it requires.
 - [Milestone test objectives](tests.md).
 
 ## Open

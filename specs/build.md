@@ -78,6 +78,16 @@ Every recipe-book recipe (crafting, cooking, smithing, stonecutting) in our mods
 
 Every mod's advancements (`specs/advancements.md`) come from one source file, `mods/<mod>/advancements.json` (id, title, description, icon, parent, frame, XP, hidden, criteria or a custom `event`, `requires_mods`; format in the tool's docstring). `python3 tools/advancements.py [mod]` writes `data/<ns>/advancement/<id>.json` and the lang lines; `--check` fails CI on stale ones. Custom moments use one trigger per mod, `<modid>:event` with a string `event` key (`advancement/EventTrigger.java`: `award(player, event)`, `awardNear(level, pos, radius, event)` for world events players watch). Each mod's `AdvancementGameTest` checks every file loads (skipping ones whose `requires_mods` aren't loaded) and that an event awards.
 
+## Our mods as dependencies
+
+Our mods are one set (B22 oneModSet): a mod that uses another of ours lists it in `fabric.mod.json` `depends`, never `suggests`, and has no `isModLoaded` guard or load condition for it.
+
+- **One source:** `depends`. `gradle/bubbas-deps.gradle` (applied by `gradle/fabric-mod.gradle`) reads it, follows those mods' `depends` in turn, and puts each one's built jar on the dev game's runtime (game tests, client tests, `runClient`); Stormie's Spiders comes along with Reworked Mobs. The jars are found by path and built by their `jar` task, so two mods may require each other at runtime. The same list gives the Modrinth version's required projects (`specs/releasing.md`).
+- **Compile time** stays one-way, in each `build.gradle` (`compileOnly project(...)`): Gems, Mobs and Totems against Beacons' payload API; Totems, Wanderings and World Tweaks against Mobs; Wanderings against Totems. A mod that can't compile against another without a cycle reaches it by id (Mobs places Totems' statue block by id).
+- **Who requires whom** (2026-12-07): Extra Recipes → World Tweaks; Infused Gems → Reworked Beacons, World Tweaks; Reworked Mining → Reworked Mobs, World Tweaks; Reworked Mobs → Reworked Beacons, Infused Gems, Totems & Artifacts, World Tweaks (+ Stormie's Spiders); Totems & Artifacts → Reworked Mobs, Reworked Beacons, Infused Gems, World Tweaks; Wanderings → Totems & Artifacts, Reworked Mobs, Infused Gems; World Tweaks → Reworked Mobs, Extra Recipes. Reworked Beacons requires none.
+- **Datagen** runs only the mod's own generators (`fabric-api.datagen.modid`), not those of the mods it brings along.
+- **Check:** `python3 tools/one-mod-set.py` (in `tools/ci-checks.sh`) refuses a `bubbas_*` mod under `suggests`/`recommends`, an `isModLoaded("bubbas_…")`, a load condition or `requires_mods` naming one of ours, main code or data naming one of ours that `depends` doesn't list, and game tests naming one that isn't on their test game.
+
 ## Shared code
 
 Code every mod uses lives once, in `gradle/`, and the shared build script puts it into each mod:

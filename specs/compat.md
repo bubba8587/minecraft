@@ -82,7 +82,7 @@ None is in the owner's profile, so nothing could be run. From reading our recipe
 
 ## Our own mods together
 
-Bubba's mods are built and tested as one set (B22 oneModSet): a mod may depend on another (`fabric.mod.json` `depends`), and links still coded as optional sit in `suggests`. Each project's spec lists its links; Wanderings': [Wanderings, Compatibility](wanderings/README.md#compatibility).
+Bubba's mods are built and tested as one set (B22 oneModSet): a mod that uses another of ours requires it (`fabric.mod.json` `depends`), and its game tests run with every mod it requires loaded. No optional links. Who requires whom: [build, Our mods as dependencies](build.md#our-mods-as-dependencies).
 
 ## Testing with other mods loaded
 

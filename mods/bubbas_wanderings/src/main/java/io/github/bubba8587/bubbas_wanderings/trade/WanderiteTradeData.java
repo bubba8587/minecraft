@@ -63,7 +63,7 @@ public class WanderiteTradeData implements DataGeneratorEntrypoint {
 		}
 	}
 
-	/** One villager trade tag per trader; the Apothecary's gem row is optional. */
+	/** One villager trade tag per trader (the gem row is written as optional: datagen never sees GemTrade's JSON). */
 	private static class Tags extends FabricTagsProvider<VillagerTrade> {
 		Tags(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
 			super(output, Registries.VILLAGER_TRADE, registries);
@@ -82,8 +82,8 @@ public class WanderiteTradeData implements DataGeneratorEntrypoint {
 	}
 
 	/**
-	 * The effect gem trade, written as plain JSON: Infused Gems isn't on this mod's classpath. A rare-loot gem (its
-	 * loot_table/gems/rare roll), loaded only when Infused Gems is installed.
+	 * The effect gem trade, written as plain JSON: Infused Gems isn't on this mod's compile classpath. A rare-loot gem
+	 * (its loot_table/gems/rare roll).
 	 */
 	private static class GemTrade implements DataProvider {
 		private final PackOutput.PathProvider path;
@@ -95,14 +95,6 @@ public class WanderiteTradeData implements DataGeneratorEntrypoint {
 		@Override
 		public CompletableFuture<?> run(CachedOutput output) {
 			JsonObject json = new JsonObject();
-			JsonArray conditions = new JsonArray();
-			JsonObject loaded = new JsonObject();
-			loaded.addProperty("condition", "fabric:all_mods_loaded");
-			JsonArray mods = new JsonArray();
-			mods.add(WanderiteTrades.GEMS_MOD);
-			loaded.add("values", mods);
-			conditions.add(loaded);
-			json.add("fabric:load_conditions", conditions);
 			JsonObject wants = new JsonObject();
 			wants.addProperty("id", BuiltInRegistries.ITEM.getKey(ModItems.WANDERITE).toString());
 			wants.addProperty("count", WanderingsTuning.PRICE_EFFECT_GEM);

@@ -204,9 +204,6 @@
 			"parent": "relic_vault",
 			"frame": "goal",
 			"hidden": true,
-			"requires_mods": [
-				"bubbas_reworked_mobs"
-			],
 			"criteria": {
 				"crypt_vault": {
 					"trigger": "minecraft:player_generates_container_loot",
@@ -394,9 +391,6 @@
 			"icon": "bubbas_totems_artifacts:totem_of_the_beginning",
 			"parent": "root",
 			"frame": "goal",
-			"requires_mods": [
-				"bubbas_reworked_mobs"
-			],
 			"event": "beginning_ripple"
 		},
 		{
@@ -406,9 +400,6 @@
 			"icon": "beacon",
 			"parent": "root",
 			"frame": "goal",
-			"requires_mods": [
-				"bubbas_reworked_beacons"
-			],
 			"event": "beacon_warding"
 		},
 		{

@@ -17,7 +17,6 @@
 - Every wandering trader, the vanilla Wandering Trader and the three [[Wandering Visitors]], shows 3 Wanderite trades after its usual emerald trades.
 - Each visit draws 3 different goods from that trader's list, so one trader can show three different music discs.
 - Each trade can be used once (sniffer eggs and Potions of Luck: twice); wandering traders never restock.
-- The Wandering Apothecary without [[Bubba's Infused Gems]] has only 2 goods, so it shows both.
 
 ## Goods
 

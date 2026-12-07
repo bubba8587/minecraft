@@ -25,7 +25,7 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 
 ### Crypt vaults
 
-- With [[Bubba's Reworked Mobs]] installed, about a third of noble [[Crypt Yards|crypts]] hide a smaller vault.
+- With [[Bubba's Reworked Mobs]], about a third of noble [[Crypt Yards|crypts]] hide a smaller vault.
 - Its stair starts behind the crypt's far wall, between the two family chests, so it is found only by breaking through the wall.
 - Crypt vaults have no name and no map leads to them.
 
@@ -51,9 +51,9 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 - Each vault's pedestal holds one of two prizes, about half the time each:
   - A **[[Totem Statue|totem statue]]** facing the door. Breaking it gives the totem; left standing, it works as a statue. Grand vaults can hold any totem's statue, including the [[Totem of the Beginning]] and the [[Totem of the End]]; small and crypt vaults hold any except those two.
   - An **enchanted weapon on display**: in a grand vault a heavily enchanted netherite sword or axe, otherwise an enchanted diamond sword or axe.
-- With [[Bubba's Reworked Mobs]] the weapon is planted point-down in the pedestal; without it, it hangs in a glow item frame on the pedestal's front.
-- With [[Bubba's Infused Gems]] the weapon carries gems: two on a grand vault's weapon, one otherwise, mostly offensive effects.
-- With Bubba's Reworked Mobs, an armored skeleton sits beside the pedestal of a named vault: a [[Sleeping Undead|sleeping undead]] that wakes like any other.
+- The weapon is planted point-down in the pedestal ([[Loot on Display]], from [[Bubba's Reworked Mobs]]).
+- The weapon carries [[Bubba's Infused Gems]] gems: two on a grand vault's weapon, one otherwise, mostly offensive effects.
+- An armored skeleton sits beside the pedestal of a named vault: a [[Sleeping Undead|sleeping undead]] that wakes like any other.
 - With Bubba's Infused Gems its chestplate and sword carry gems.
 
 ## The rune panel

@@ -11,17 +11,16 @@ A separate mod that reworks vanilla beacons into a general "area" system.
 
 ## Why its own mod (owner)
 
-Area effects were first needed by two projects: Bubba's Infused Gems (gems broadcasting their effect) and Warding (mob-free zones without spamming torches; the Totem of Warding lives in Bubba's Totems & Artifacts). The owner split the beacon rework out so the mods stay independent:
+Area effects were first needed by two projects: Bubba's Infused Gems (gems broadcasting their effect) and Warding (mob-free zones without spamming torches; the Totem of Warding lives in Bubba's Totems & Artifacts). The owner split the beacon rework out as its own project; since B22 oneModSet the mods are built and played as one set, and Infused Gems, Totems & Artifacts and Reworked Mobs require it:
 
-| Installed | Beacons |
+| Mod | Beacons |
 |---|---|
-| Reworked Beacons alone | the reworked beacon; gem-base payments buy vanilla's six powers (Standalone, below) |
-| + Infused Gems | gems go in the slot and broadcast their effect; the standalone payments are off (owner) |
-| + Totems & Artifacts | totems go in the slot: Warding wards the area; Gathering, Fortification, Growth, Herding, Clear Skies, the North Wind and the Beginning have area forms too (`specs/totems-artifacts/README.md`) |
-| + Reworked Mobs | the Ancient Fabricator's Fabricator Heart works in its beacons (Mining Fatigue III, Weakness and Slowness on players in the area; `specs/mob-factory/README.md`) |
-| Gems, Totems or Mobs without Beacons | beacons stay vanilla; those mods work exactly as they do now |
+| Reworked Beacons | the reworked beacon; gem-base payments buy vanilla's six powers (Standalone, below), switched off by Infused Gems |
+| Infused Gems | gems go in the slot and broadcast their effect; the standalone payments are off (owner) |
+| Totems & Artifacts | totems go in the slot: Warding wards the area; Gathering, Fortification, Growth, Herding, Clear Skies, the North Wind and the Beginning have area forms too (`specs/totems-artifacts/README.md`) |
+| Reworked Mobs | the Ancient Fabricator's beacons are a real pair; its Fabricator Heart works in any beacon (Mining Fatigue III, Weakness and Slowness on players in the area; `specs/mob-factory/README.md`) |
 
-Reworked Beacons offers one hook: "this item in a beacon does X at power Y" (Payload API, below). The other mods answer it only when Reworked Beacons is present (optional dependency), so none of them depends on another.
+Reworked Beacons offers one hook: "this item in a beacon does X at power Y" (Payload API, below). The other mods answer it and list Reworked Beacons in `depends`; Reworked Beacons knows none of them.
 
 ## The beacon (owner decisions)
 
@@ -63,7 +62,7 @@ Beacons keep vanilla's six powers, but the payment is a gem base item instead of
 
 ## Payload API (the hook other mods use)
 
-Other mods (Infused Gems, Totems & Artifacts, Reworked Mobs) supply beacon items **without depending on this mod and without this mod knowing them**.
+Other mods (Infused Gems, Totems & Artifacts, Reworked Mobs) supply beacon items **without this mod knowing them**.
 
 - Everything public lives in the package `io.github.bubba8587.bubbas_reworked_beacons.api`; nothing outside it is API.
 - Keep it small and stable: add methods only as `default` methods.
@@ -74,10 +73,8 @@ Other mods (Infused Gems, Totems & Artifacts, Reworked Mobs) supply beacon items
 "entrypoints": { "bubbas_reworked_beacons:payload": ["io.github.bubba8587.bubbas_infused_gems.compat.GemBeaconPayload"] }
 ```
 
-- Compile against this mod only (`compileOnly project(':bubbas_reworked_beacons')`, or the published jar), and list it under `"suggests"`, not `"depends"`.
-- Without Reworked Beacons the entrypoint is never loaded, so the payload class (the only class that touches the API) never loads.
+- Compile against this mod (`compileOnly project(':bubbas_reworked_beacons')`, or the published jar) and list it under `"depends"` (B22 oneModSet; `specs/build.md`, "Our mods as dependencies").
 - Payloads are created lazily, the first time a beacon needs them, after every mod has initialised.
-- Code outside the payload that calls `BeaconAreas` or `BeaconSlots` must check `FabricLoader.getInstance().isModLoaded("bubbas_reworked_beacons")` first.
 
 **`BeaconPayload`** (one per supplying mod):
 
@@ -115,7 +112,7 @@ Other mods (Infused Gems, Totems & Artifacts, Reworked Mobs) supply beacon items
 - Warding is not a gem: it's an artifact, the **Totem of Warding**, a found item like the Grave Talisman, owned by Bubba's Totems & Artifacts (so it never goes on armor or weapons). Its payload is that mod's `compat/WardingBeaconPayload`.
 - Found in a mix of places, more common than the Totem of Undying (owner).
 - In a reworked beacon it wards the beacon's area, at the normal range: any pyramid (1-3 layers) stops natural monster spawns and keeps monsters out; 4 layers also keep sleepers asleep (owner).
-- The sleepers line on the screen shows only when Reworked Mobs is installed.
+- The screen also says whether sleepers (Reworked Mobs) stay asleep.
 - Details: `specs/totems-artifacts/warding.md`, Totem of Warding.
 
 ## As built

@@ -39,12 +39,6 @@ jobs:
       - name: Quick checks (textures, vanilla-lint, recipe unlocks, advancements, gem balance, docs)
         run: bash tools/ci-checks.sh
       - run: ./gradlew build $MILESTONE --stacktrace
-      - name: Cross-mod integration game tests (milestone)
-        if: env.MILESTONE != ''
-        run: |
-          ./gradlew :bubbas_totems_artifacts:runGameTest -PwithMobs -PwithBeacons -PmilestoneTests -PrerunGametests --stacktrace
-          ./gradlew :bubbas_infused_gems:runGameTest -PwithBeacons -PmilestoneTests -PrerunGametests --stacktrace
-          ./gradlew :bubbas_reworked_mobs:runGameTest -PwithBeacons -PwithGems -PmilestoneTests -PrerunGametests --stacktrace
       - name: Upload reports on failure
         if: failure()
         uses: actions/upload-artifact@v7

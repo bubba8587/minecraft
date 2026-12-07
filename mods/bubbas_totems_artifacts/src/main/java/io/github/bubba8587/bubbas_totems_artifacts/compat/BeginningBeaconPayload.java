@@ -23,7 +23,7 @@ public final class BeginningBeaconPayload implements BeaconPayload {
 
 	@Override
 	public boolean accepts(ItemStack stack) {
-		return stack.is(ModItems.TOTEM_OF_THE_BEGINNING) && SleeperHook.get() != SleeperHook.NONE;
+		return stack.is(ModItems.TOTEM_OF_THE_BEGINNING);
 	}
 
 	@Override

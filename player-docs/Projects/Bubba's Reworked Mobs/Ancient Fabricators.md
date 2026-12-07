@@ -71,8 +71,8 @@ Stopping and using it:
 - The Fabricator has two beacons: one on the deck and one set upside down in the roof above it.
 - They weaken every player in Survival or Adventure mode within about 90 blocks with Mining Fatigue III, Weakness and Slowness.
 - Breaking the floor beacon ends the effects.
-- With [[Bubba's Reworked Beacons]] installed, the two beacons are a working pair with a beam between them. The floor beacon then holds a **Fabricator Heart**; taking it out also ends the effects, and putting it in any other beacon makes a debuff beacon.
-- With [[Bubba's Infused Gems]] installed as well, the floor beacon holds a harmful gem instead of the heart.
+- The two beacons are a working [[Bubba's Reworked Beacons]] pair with a beam between them. The floor beacon holds a harmful [[Bubba's Infused Gems]] gem; taking it out also ends the effects.
+- A **Fabricator Heart** (an echo shard) does the same in any beacon: it makes a debuff beacon.
 
 ## Loot
 

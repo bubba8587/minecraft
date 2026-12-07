@@ -14,8 +14,7 @@ side: client and server
 > | **Type** | Fabric mod |
 > | **Minecraft** | 26.3 |
 > | **Version** | 0.1.0 (early test, not released yet) |
-> | **Requires** | Fabric API |
-> | **Optional** | [[Bubba's Reworked Mobs]], [[Bubba's Reworked Beacons]], [[Bubba's Infused Gems]] |
+> | **Requires** | Fabric API, [[Bubba's Reworked Mobs]], [[Bubba's Reworked Beacons]], [[Bubba's Infused Gems]], [[Bubba's World Tweaks]] |
 > | **Side** | Client and server |
 > | **Status** | Active |
 
@@ -94,14 +93,14 @@ side: client and server
 
 ## Compatibility
 
-- Requires Fabric API and works on its own.
-- Three of Bubba's mods add to it when installed; none is required:
+- Requires Fabric API and four other Bubba's mods, which it builds on:
 
-| Installed with | Adds |
+| Requires | For |
 |---|---|
-| [[Bubba's Reworked Mobs]] | The Grave Talisman also senses [[Sleeping Undead|sleeping undead]]; the Totem of Warding calms sleeping undead, and a full ward keeps them asleep; crypts often have a Totem of Warding statue standing guard. [[Endermen|Enderman cairns]] sometimes offer the [[Totem of the Beginning]], and the Totem of the Beginning works only with this mod. The [[Totem of Keeping]] doesn't keep a player's things after a [[Soulfire]] death unless they have [[Soulguard]]. Relic map shreds are also found in crypts, camps, Fabricator offices and cairn trades; some noble crypts hide a [[Relic Vaults|crypt vault]]; vault pedestals show their weapon planted point-down and a skeleton guard sits by it. |
-| [[Bubba's Reworked Beacons]] | Totems fit in a [[Beacon|beacon]] and work across its area: the Totem of Warding wards it, Gathering makes its item ring, Fortification stops explosions breaking blocks, Growth speeds up plants, Herding keeps animals in, Clear Skies keeps the weather off, the North Wind gives gliders gusts. The Totem of the Beginning in a beacon slowly returns its whole area's ground to how it was generated (with Bubba's Reworked Mobs). |
+| [[Bubba's Reworked Mobs]] | The Grave Talisman also senses [[Sleeping Undead|sleeping undead]]; the Totem of Warding calms sleeping undead, and a full ward keeps them asleep; crypts often have a Totem of Warding statue standing guard. [[Endermen|Enderman cairns]] sometimes offer the [[Totem of the Beginning]], and the Totem of the Beginning reshapes ground the way its endermen do. The [[Totem of Keeping]] doesn't keep a player's things after a [[Soulfire]] death unless they have [[Soulguard]]. Relic map shreds are also found in crypts, camps, Fabricator offices and cairn trades; some noble crypts hide a [[Relic Vaults|crypt vault]]; vault pedestals show their weapon planted point-down and a skeleton guard sits by it. |
+| [[Bubba's Reworked Beacons]] | Totems fit in a [[Beacon|beacon]] and work across its area: the Totem of Warding wards it, Gathering makes its item ring, Fortification stops explosions breaking blocks, Growth speeds up plants, Herding keeps animals in, Clear Skies keeps the weather off, the North Wind gives gliders gusts. The Totem of the Beginning in a beacon slowly returns its whole area's ground to how it was generated. |
 | [[Bubba's Infused Gems]] | The weapon on a relic vault's pedestal carries gems, the vault guard's chestplate and sword carry gems, and vault chests also hold rare gems. |
+| [[Bubba's World Tweaks]] | Relic map shreds are also found in deep-sea fortress chests. |
 
 ## See also
 

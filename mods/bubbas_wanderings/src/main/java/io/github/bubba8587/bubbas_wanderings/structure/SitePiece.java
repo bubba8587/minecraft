@@ -276,7 +276,7 @@ public class SitePiece extends StructurePiece {
 		}
 		Direction aside = b.roll(origin, 14) < 0.5F ? facing.getClockWise() : facing.getCounterClockWise();
 		BlockPos dead = origin.relative(aside, 2).relative(facing.getOpposite());
-		if (b.inside(dead) && b.roll(origin, 15) < WanderingsTuning.FLAGPOLE_RESTING_DEAD_CHANCE && RestingDead.available()) {
+		if (b.inside(dead) && b.roll(origin, 15) < WanderingsTuning.FLAGPOLE_RESTING_DEAD_CHANCE) {
 			BlockPos g = b.ground(dead);
 			b.fillDown(g.below(), 3, p -> Blocks.STONE.defaultBlockState());
 			Map<EquipmentSlot, ItemStack> gear = new EnumMap<>(EquipmentSlot.class);

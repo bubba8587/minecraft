@@ -29,8 +29,8 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
  * Warding (specs/totems-artifacts/warding.md "Warding", moved here: specs/totems-artifacts/README.md): the held Totem of Warding's pulse, ward
- * areas, loot. Core tests run through BubbasTotemsArtifactsCoreGameTest; the rest is milestone. The sleeper parts need
- * Bubba's Reworked Mobs (-PwithMobs) and pass at once without it. (Light and bells at sleepers stayed in Reworked Mobs.)
+ * areas, loot. Core tests run through BubbasTotemsArtifactsCoreGameTest; the rest is milestone. The sleeper parts use
+ * Bubba's Reworked Mobs' sleepers. (Light and bells at sleepers stayed in Reworked Mobs.)
  */
 public class WardingGameTest {
 	private static final String FIELD = TestSupport.FIELD;
@@ -64,15 +64,11 @@ public class WardingGameTest {
 	}
 
 	/**
-	 * Core (with Reworked Mobs; passes at once without it). A pulse settles a stirred sleeper within 8 blocks by the calm
+	 * Core. A pulse settles a stirred sleeper within 8 blocks by the calm
 	 * points; a second tick on cooldown doesn't.
 	 */
 	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = TestSupport.FIELD, maxTicks = 20)
 	public void pulseCalmsSleepers(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		Vec3 at = helper.absoluteVec(new Vec3(12.5, 1.0, 8.5));
 		player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
@@ -139,7 +135,7 @@ public class WardingGameTest {
 			"minecraft:ghast", "minecraft:phantom", "minecraft:piglin_brute", "minecraft:warden", "minecraft:zoglin");
 
 	/**
-	 * Milestone. The rule over every monster type (with -PwithMobs, Reworked Mobs' too): a pulse reaches each one through
+	 * Milestone. The rule over every monster type (Reworked Mobs' too): a pulse reaches each one through
 	 * what moves it and never both ways. A brain with behaviours gets vanilla's retreat (its fight and walk target dropped,
 	 * the holder its avoid target), a mob moved by goals gets the flee goal (and the avoid target, where its brain keeps
 	 * one); only the listed types get neither.
@@ -182,23 +178,16 @@ public class WardingGameTest {
 		level.getServer().getPlayerList().remove(holder);
 		helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
 		java.util.Set<String> expected = new java.util.TreeSet<>(UNMOVED);
-		if (!TestSupport.withMobs()) {
-			expected.add("minecraft:giant"); // vanilla's giant has no goals; Reworked Mobs gives it some
-		}
 		helper.assertTrue(unmoved.equals(expected), "monsters a pulse can't move: " + unmoved + ", expected " + expected);
 		helper.succeed();
 	}
 
 	/**
-	 * Milestone (with Reworked Mobs; passes at once without it). The Boss Piglin is a monster like any other (B18): a pulse
+	 * Milestone. The Boss Piglin is a monster like any other (B18): a pulse
 	 * stands him up off his throne and he backs off from the holder.
 	 */
 	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = FIELD, maxTicks = 100)
 	public void pulseSendsTheBossPiglinOffHisThrone(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		Vec3 at = helper.absoluteVec(new Vec3(4.5, 1.0, 8.5));
 		player.snapTo(at.x, at.y, at.z, -90.0F, 0.0F);
@@ -225,15 +214,11 @@ public class WardingGameTest {
 	}
 
 	/**
-	 * Milestone (with Reworked Mobs; passes at once without it). A drowned dragging the holder lets go of them on a pulse
+	 * Milestone. A drowned dragging the holder lets go of them on a pulse
 	 * (WARDED) and backs off: its mind yields to the flee goal instead of holding the drowned's legs.
 	 */
 	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = FIELD, maxTicks = 100)
 	public void pulseMakesADraggingDrownedLetGo(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 200, 4, false, false));
 		Vec3 at = helper.absoluteVec(new Vec3(12.5, 1.0, 8.5));
@@ -266,16 +251,12 @@ public class WardingGameTest {
 	}
 
 	/**
-	 * Milestone (with Reworked Mobs; passes at once without it). A giant spider waiting on its perch by its cocoon, where no
+	 * Milestone. A giant spider waiting on its perch by its cocoon, where no
 	 * flee goal can path from, is warded off by a pulse: it comes down, backs off on the ground, and once the scare wears
 	 * off heads back to its cocoon.
 	 */
 	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = TestSupport.TALL_FIELD, maxTicks = 600)
 	public void pulseBringsAPerchedGiantSpiderDown(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		for (int y = 1; y <= 6; y++) {
 			helper.setBlock(new BlockPos(16, y, 12), net.minecraft.world.level.block.Blocks.SPRUCE_LOG);
 		}
@@ -316,16 +297,12 @@ public class WardingGameTest {
 	}
 
 	/**
-	 * Milestone (with Reworked Mobs; passes at once without it). A ward goes up over a giant spider hauling its catch to its
+	 * Milestone. A ward goes up over a giant spider hauling its catch to its
 	 * tree: whether the ward's walk-out goal takes its legs on the ground or the ward finds it up its trunk, it drops the
 	 * catch (WARDED) and walks out.
 	 */
 	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = TestSupport.TALL_FIELD, maxTicks = 300)
 	public void wardOverAGiantSpiderWithACatchSendsItOut(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		for (int y = 1; y <= 6; y++) {
 			helper.setBlock(new BlockPos(8, y, 12), net.minecraft.world.level.block.Blocks.SPRUCE_LOG);
 		}
@@ -353,15 +330,11 @@ public class WardingGameTest {
 	}
 
 	/**
-	 * Milestone (with Reworked Mobs; passes at once without it). A Wither Captain summoning stands still holding its legs;
+	 * Milestone. A Wither Captain summoning stands still holding its legs;
 	 * a pulse breaks its summoning off (WARDED) and it backs off.
 	 */
 	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = FIELD, maxTicks = 100)
 	public void pulseBreaksAWitherCaptainsSummoning(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 200, 4, false, false));
 		Vec3 at = helper.absoluteVec(new Vec3(12.5, 1.0, 8.5));
@@ -397,15 +370,11 @@ public class WardingGameTest {
 	}
 
 	/**
-	 * Milestone (with Reworked Mobs; passes at once without it). A vanilla spider resting up in a spun web drops down and
+	 * Milestone. A vanilla spider resting up in a spun web drops down and
 	 * scuttles away from the holder on a Totem of Warding pulse.
 	 */
 	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = TestSupport.TALL_FIELD, maxTicks = 120)
 	public void pulseSendsARestingWebSpiderDownAndAway(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 200, 4, false, false));
 		Vec3 at = helper.absoluteVec(new Vec3(10.5, 1.0, 12.5));
@@ -438,15 +407,11 @@ public class WardingGameTest {
 	}
 
 	/**
-	 * Milestone (with Reworked Mobs; passes at once without it). A cave nest spider reeling a player up lets go on a Totem
+	 * Milestone. A cave nest spider reeling a player up lets go on a Totem
 	 * of Warding pulse and retreats back up into its nest instead of turning into a hostile ground spider.
 	 */
 	@GameTest(environment = "bubbas_totems_artifacts-test:warding_pulse", structure = TestSupport.TALL_FIELD, maxTicks = 140)
 	public void pulseMakesAReelingNestSpiderDropItsVictimAndRetreat(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 200, 4, false, false));
 		Vec3 at = helper.absoluteVec(new Vec3(12.5, 1.0, 12.5));
@@ -522,15 +487,11 @@ public class WardingGameTest {
 	}
 
 	/**
-	 * Core (with Reworked Mobs; passes at once without it). A sleeper inside a full-pyramid ward never wakes, one inside
+	 * Core. A sleeper inside a full-pyramid ward never wakes, one inside
 	 * a smaller ward hears as usual, and removing the ward lets it hear again.
 	 */
 	@GameTest(environment = "bubbas_totems_artifacts-test:warding_ward", structure = TestSupport.FIELD, maxTicks = 20)
 	public void fullWardKeepsSleepersAsleep(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		ServerLevel level = helper.getLevel();
 		AABB area = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(0, 0, 0))), Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(10, 4, 16))));
 		Object key = new Object();
@@ -601,13 +562,9 @@ public class WardingGameTest {
 		});
 	}
 
-	/** Milestone (with Reworked Mobs; passes at once without it). A ward over a seated Boss Piglin's throne sends him out like any monster. */
+	/** Milestone. A ward over a seated Boss Piglin's throne sends him out like any monster. */
 	@GameTest(environment = "bubbas_totems_artifacts-test:warding_ward", structure = FIELD, maxTicks = 300)
 	public void wardOverTheBossPiglinsThroneSendsHimOut(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		ServerLevel level = helper.getLevel();
 		AABB area = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(0, 0, 0))), Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(10, 4, 16))));
 		Object key = new Object();

@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import net.minecraft.world.level.Level;
 
-/** Starts Reworked Mobs' Phasing on the eater (nothing without Reworked Mobs). */
+/** Starts Reworked Mobs' Phasing on the eater. */
 public record PhasingConsumeEffect(int ticks) implements ConsumeEffect {
 	public static final MapCodec<PhasingConsumeEffect> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			Codec.INT.fieldOf("ticks").forGetter(PhasingConsumeEffect::ticks)
