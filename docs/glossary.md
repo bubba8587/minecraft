@@ -260,6 +260,8 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 ## Wanderings
 
 - **Site**: one small exploration puzzle placed by worldgen, recorded on its chunk (an attachment) as its kind, the block whose state solves it and an optional second block it reads; solved by any block change that leaves it right, by a player standing in it (rings) or diving into it (lily dives), or by a chisel carving (rune patterns), it pays one Wanderite, once. Player pages call it a **puzzle site**. (`site/Site`, `site/Sites`, `specs/wanderings/README.md`)
+- **Glide course**: a Wanderings glide-ring structure of 6 to 9 floating rings flown off a mountainside, planned as a chain of maneuvers (carve, straight, hairpin, vertical, dive); flying through every ring without landing pays once. A try with no launch spot falls back to one cliff-edge ring. Player pages call them **glide rings**. (`structure/GlideCourse`, `specs/wanderings/README.md`)
+- **Hang spot**: where a hanging bell may go: a 3 by 3 roof (bumps of one block allowed), up to 3 chain links down, and a clear 3 by 3 column 10 deep below the bell. (`SitePlacer.hangSpot`, `specs/wanderings/README.md`)
 - **Wanderite**: the item a solved site pays, the currency of the Wanderite trades: 3 rare goods per visit at the Wandering Trader and each Wandering Visitor. (`registry/ModItems`, `specs/wanderings/README.md`)
 - **Lone block**: a site of one mossy cobblestone on a hilltop, ledge, tree top or stalagmite tip; breaking it solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
 - **Dig pattern**: a site made of an X of 9 ground blocks; digging its centre solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
