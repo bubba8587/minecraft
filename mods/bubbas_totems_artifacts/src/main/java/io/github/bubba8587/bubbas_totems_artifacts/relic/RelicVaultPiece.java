@@ -302,14 +302,15 @@ public class RelicVaultPiece extends StructurePiece {
 		}
 	}
 
-	/** The rune panel's cells, top row first and left to right as seen from the room (it faces north). */
+	/** The rune panel's cells, top row first and left to right as seen from the room (it faces north): a 3x3, or its four corners. */
 	public List<BlockPos> panelCells() {
 		int side = RelicRunes.side(kind == Kind.GRAND ? 9 : 4);
+		int step = side == 2 ? 2 : 1;
 		int back = door.getZ() + kind.length + 1;
 		List<BlockPos> cells = new java.util.ArrayList<>();
 		for (int r = 0; r < side; r++) {
 			for (int c = 0; c < side; c++) {
-				cells.add(new BlockPos(door.getX() + 1 - c, door.getY() + side - r, back));
+				cells.add(new BlockPos(door.getX() + 1 - c * step, door.getY() + 3 - r * step, back));
 			}
 		}
 		return cells;

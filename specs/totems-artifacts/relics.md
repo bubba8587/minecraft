@@ -70,7 +70,7 @@ Two villager trades (`data/bubbas_totems_artifacts/villager_trade/cartographer/`
 | Room inside (w x l x h) | 9 x 9 x 4 | 13 x 11 x 4 | 7 x 7 x 4 |
 | Floor depth | 12 under ground | 12 under ground | 12 under ground (7 under the crypt floor) |
 | Vaults or chests (back corners) | 1 vault | 2 vaults | 1 chest |
-| Rune panel (back wall) | 2 x 2 | 3 x 3 | none |
+| Rune panel (back wall) | 2 x 2 (corners of a 3 x 3) | 3 x 3 | none |
 | Armour stands (front corners) | 1 (iron or gold set) | 2 (iron, diamond or gold) | 1 (chain) |
 | Tables with cushioned chairs | 1 | 2 | 1 |
 | Pedestal: statue | any totem except the Beginning and the End | any totem, the Beginning and the End included | as small |
@@ -94,7 +94,7 @@ Owner's design (2026-12-06): a named vault's treasure is opened by carving its r
 
 - **The code** (`RelicRunes.of(worldSeed, name, size)`): 4 or 9 different runes of the 26, from the world seed, the relic's name and its size alone (its own Xoroshiro random), read left to right, top row first. Same seed, same code; the map and the vault never disagree.
 - **On the map:** `RelicMaps.map` stamps the code on the finished map (component `bubbas_totems_artifacts:relic_runes`). Held in first person it shows as a 2 x 2 or 3 x 3 grid of enchanting letters in faded ink (56 % opaque, the map shows through) in the map's top-left corner (`RelicMapRunesMixin` at the end of `FirstPersonHandsAndItemsRenderer.renderMap`, drawn with vanilla's `alt` font). Not in item frames.
-- **The panel:** polished tuff blocks set in the back wall behind the pedestal (centred on it; the 3 x 3 reaches from 1 to 3 above the floor, the 2 x 2 from 1 to 2), facing the room. Seen from the room it reads like the map. From none up to half its cells (rolled from the vault's seed) start with their right rune already carved.
+- **The panel:** polished tuff blocks set in the back wall behind the pedestal (centred on it; the 3 x 3 reaches from 1 to 3 above the floor, the 2 x 2 takes the four corners of that 3 x 3 with stone brick between, so it sits centred too), facing the room. Seen from the room it reads like the map. From none up to half its cells (rolled from the vault's seed) start with their right rune already carved.
 - **The lock is vanilla's vault block.** Named vaults have `minecraft:vault` blocks where the crypt vault has chests, each with the vault's chest loot table and, as its key, a Rune Seal (a structure void named "Rune Seal", which no survival player has). Activation range 12 (`RelicTuning.VAULT_ACTIVATION_RANGE`), so they wake for anyone in the room.
 - **Opening:** when a chisel click makes every cell of a panel right (`RunePanel.carved`), the panel's runes light up (they stay lit while it stays solved) and each of its vaults runs vanilla's `VaultBlockEntity.Server.tryInsertKey` for the carver with a Rune Seal: vanilla's unlock, sounds and ejection, and the vault remembers the player. Each player can open each vault once; another player re-carves one rune (blank, then right again) to open it for themselves.
 - **Stored:** the panel (its cells, face, code and vaults) is kept on every chunk holding one of its cells (`ModAttachments.RUNE_PANELS`), written at generation; pre-carved runes go into the generating chunk's rune list.
