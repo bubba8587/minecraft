@@ -1,4 +1,12 @@
 {
 	"item.bubbas_wanderings.wanderite": "Wanderite",
-	"block.bubbas_wanderings.wanderite_block": "Block of Wanderite"
+	"block.bubbas_wanderings.wanderite_block": "Block of Wanderite",
+	"entity.bubbas_wanderings.wandering_explorer": "Wandering Explorer",
+	"entity.bubbas_wanderings.wandering_apothecary": "Wandering Apothecary",
+	"entity.bubbas_wanderings.wandering_drover": "Wandering Drover",
+	"item.bubbas_wanderings.wandering_explorer_spawn_egg": "Wandering Explorer Spawn Egg",
+	"item.bubbas_wanderings.wandering_apothecary_spawn_egg": "Wandering Apothecary Spawn Egg",
+	"item.bubbas_wanderings.wandering_drover_spawn_egg": "Wandering Drover Spawn Egg",
+	"advancements.bubbas_wanderings.fellow_travelers.title": "Fellow Travelers",
+	"advancements.bubbas_wanderings.fellow_travelers.description": "Trade with a Wandering Explorer, a Wandering Apothecary and a Wandering Drover"
 }

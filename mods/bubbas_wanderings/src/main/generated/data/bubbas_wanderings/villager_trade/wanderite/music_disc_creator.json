@@ -1,0 +1,10 @@
+{
+  "gives": {
+    "id": "minecraft:music_disc_creator"
+  },
+  "max_uses": 1,
+  "wants": {
+    "count": 4,
+    "id": "bubbas_wanderings:wanderite"
+  }
+}

@@ -46,7 +46,8 @@
 	},
 	"suggests": {
 		"bubbas_totems_artifacts": "*",
-		"bubbas_reworked_beacons": "*"
+		"bubbas_reworked_beacons": "*",
+		"bubbas_wanderings": "*"
 	},
 	"custom": {
 		"modmenu": {

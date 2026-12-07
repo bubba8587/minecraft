@@ -65,8 +65,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: pillager outposts as camps: no endless spawning, a captain and 6 pillagers, the watchtower banners as the key ([§](monster-camps/banners-and-resets.md#pillager-outposts-are-camps-of-pillagers-owner))
 - built: explorer maps from cartographers to graveyards, camps and Fabricators (the Fabricator map marks the Fabricator itself) ([§](monster-camps/placement-and-maps.md#maps-owner))
 - built: Nether outposts, the piglin kind: crimson forest and Nether wastes, gilded gate, hoglin pen, portal room ([§](monster-camps/nether-outposts.md))
-- built: trader posts; the wandering trader and its three specialist visitors arrive at nearby posts with their llamas penned ([§](monster-camps/trader-posts.md), [§](wanderers.md))
-- built: Wandering Explorer, Wandering Apothecary, and Wandering Drover sharing the Wandering Trader spawn pool (40/20/20/20 %) ([§](wanderers.md))
+- built: trader posts; the wandering trader and its three specialist visitors arrive at nearby posts with their llamas penned ([§](monster-camps/trader-posts.md)); the visitors come from Bubba's Wanderings through the `TraderPostArrivals` hook
 - dropped: overworld piglin outposts (owner: vanilla zombification) ([§](monster-camps/nether-outposts.md))
 
 **Spiders** ([spec](spiders/README.md))
@@ -204,7 +203,8 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: sites recorded on their chunk, checked on any block change or a player standing in a ring, paying one Wanderite once with a chime tune ([§](wanderings/README.md#sites))
 - built: lone block, dig pattern, cold campfire and mushroom ring sites above ground and in caves; flower ring, standing stones, trilithon and twin boulders above ground; about 1 in 25 chunks each layer ([§](wanderings/README.md#where-sites-go))
 - designed: lily pad dive, flower pots on a bench, complete the pattern, wishing well, look-through, stepping stones, flagpole, rune pattern ([§](wanderings/README.md#kinds-still-to-build))
-- designed: a Wanderite trade tier at the Wandering Trader and the three Wandering Visitors; goods not yet decided ([§](wanderings/README.md#open))
+- built: Wandering Explorer, Wandering Apothecary, and Wandering Drover sharing the Wandering Trader spawn pool (40/20/20/20 %), moved here from Reworked Mobs ([§](wanderings/README.md))
+- built: a Wanderite trade tier at the Wandering Trader and the three Wandering Visitors, 3 trades per visit ([§](wanderings/README.md#wanderite-trades))
 - dropped: item frames, target blocks, polished stone in caves, flower counting or breaking in order, a treeline gap ([§](wanderings/README.md#kinds-still-to-build))
 
 ## Repo

@@ -1,0 +1,13 @@
+{
+  "gives": {
+    "components": {
+      "minecraft:axolotl/variant": "blue"
+    },
+    "id": "minecraft:axolotl_bucket"
+  },
+  "max_uses": 1,
+  "wants": {
+    "count": 3,
+    "id": "bubbas_wanderings:wanderite"
+  }
+}

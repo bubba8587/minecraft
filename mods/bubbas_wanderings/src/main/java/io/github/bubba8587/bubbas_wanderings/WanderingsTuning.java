@@ -65,6 +65,29 @@ public final class WanderingsTuning {
 	public static final int SOLVE_SPARKLES = 8;
 	public static final double SOLVE_SPARKLE_SPEED = 0.05;
 
+	/** Wandering trader spawn pool (out of 10): the vanilla Wandering Trader, then the Explorer, Apothecary and Drover. */
+	public static final int POOL_TRADER_WEIGHT = 4;
+	public static final int POOL_EXPLORER_WEIGHT = 2;
+	public static final int POOL_APOTHECARY_WEIGHT = 2;
+	public static final int POOL_DROVER_WEIGHT = 2;
+
+	/** Wanderite trades each trader shows per visit, drawn without repeats from its rows. */
+	public static final int WANDERITE_TRADES_PER_VISIT = 3;
+	/** Wanderite prices. */
+	public static final int PRICE_MUSIC_DISC = 4;
+	public static final int PRICE_TRIM = 4;
+	public static final int PRICE_SILENCE_TRIM = 6;
+	public static final int PRICE_LUCK_POTION = 2;
+	public static final int PRICE_ENCHANTED_GOLDEN_APPLE = 6;
+	public static final int PRICE_EFFECT_GEM = 3;
+	public static final int PRICE_BLUE_AXOLOTL = 3;
+	public static final int PRICE_SCREAMING_HORN = 2;
+	public static final int PRICE_SNIFFER_EGG = 2;
+	/** Uses per Wanderite trade. */
+	public static final int USES_ONE_OF_A_KIND = 1;
+	public static final int USES_SNIFFER_EGG = 2;
+	public static final int USES_LUCK_POTION = 2;
+
 	private WanderingsTuning() {
 	}
 }

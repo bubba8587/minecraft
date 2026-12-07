@@ -71,4 +71,9 @@ public class BubbasWanderingsCoreGameTest {
 	public void wanderiteBlockLikeEmerald(GameTestHelper helper) {
 		new SitesGameTest().wanderiteBlockLikeEmerald(helper);
 	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void vanillaTraderShowsThreeWanderiteTrades(GameTestHelper helper) {
+		new TradesGameTest().vanillaTraderShowsThreeWanderiteTrades(helper);
+	}
 }

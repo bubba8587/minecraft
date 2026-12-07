@@ -3,6 +3,36 @@ plugins {
 }
 apply from: rootProject.file('gradle/fabric-mod.gradle')
 
+// Optional, all three: Bubba's Reworked Mobs (its api/TraderPostArrivals; only compat/ReworkedMobsTraderPosts touches it,
+// created only when the mod is loaded), Bubba's Infused Gems (one data-only Wanderite trade with a load condition) and
+// Totems & Artifacts (the Explorer's Relic Map Shred, rolled by its loot table id). Compiled against Reworked Mobs only.
+// Game tests run alone by default (proving this mod works alone); -PwithMobs and -PwithGems put those jars on the
+// game's classpath, and the tests that need them run for real.
+evaluationDependsOn(':bubbas_reworked_mobs')
+evaluationDependsOn(':bubbas_infused_gems')
+def mobsJar = files(rootProject.project(':bubbas_reworked_mobs').tasks.named('jar').flatMap { it.archiveFile })
+def gemsJar = files(rootProject.project(':bubbas_infused_gems').tasks.named('jar').flatMap { it.archiveFile })
 dependencies {
 	// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.
+	compileOnly project(':bubbas_reworked_mobs')
+	gametestCompileOnly project(':bubbas_reworked_mobs')
+	if (providers.gradleProperty('withMobs').isPresent()) {
+		runtimeOnly mobsJar
+	}
+	if (providers.gradleProperty('withGems').isPresent()) {
+		runtimeOnly gemsJar
+	}
+}
+
+// Reworked Mobs requires Stormie's Spiders: with -PwithMobs it's loaded too (gradle/stormies-spiders.gradle).
+if (providers.gradleProperty('withMobs').isPresent()) {
+	apply from: rootProject.file('gradle/stormies-spiders.gradle')
+}
+
+// Datagen: `./gradlew :bubbas_wanderings:runDatagen` writes the Wanderite trades (trade/WanderiteTradeData) into
+// src/main/generated (committed, added to main resources).
+fabricApi {
+	configureDataGeneration {
+		client = false
+	}
 }
