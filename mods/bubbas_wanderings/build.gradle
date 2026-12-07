@@ -12,6 +12,11 @@ dependencies {
 	gametestCompileOnly project(':bubbas_totems_artifacts')
 	compileOnly project(':bubbas_reworked_mobs')
 	gametestCompileOnly project(':bubbas_reworked_mobs')
+	// The busy scene (BusyScene, specs/quality.md "Tick budget") builds golems, gem and totem beacons: on the game already
+	// as required mods' requirements.
+	gametestCompileOnly project(':bubbas_world_tweaks')
+	gametestCompileOnly project(':bubbas_infused_gems')
+	gametestCompileOnly project(':bubbas_reworked_beacons')
 }
 
 // Datagen: `./gradlew :bubbas_wanderings:runDatagen` writes the Wanderite trades (trade/WanderiteTradeData) into

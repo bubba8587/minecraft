@@ -8,7 +8,9 @@
 		"GameTestHelperAccessor",
 		"MobAccessor",
 		"TestAreaCleanupMixin",
-		"TestDespawnMixin"
+		"TestDespawnMixin",
+		"TickCostMixin",
+		"BlockEntityTickCostMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
