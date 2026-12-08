@@ -16,15 +16,14 @@ Say goodbye to time-limited potions—with Infused Gems, you can distill a potio
 
 ## Installing
 
-- Needs [Fabric API](https://modrinth.com/mod/fabric-api).
+- Needs [Fabric API](https://modrinth.com/mod/fabric-api), Bubba's Reworked Beacons and Bubba's World Tweaks (and the Bubba's mods it needs). Bubba's mods are made as one set, so these install along with it.
 - Install on both the client and server.
 - 32x textures (Faithful 32x style) are available in the separate **Bubba's Mods 32x** resource pack.
 
-## Works well with
+## With the other Bubba's mods
 
 - **Reworked Beacons**: place a gem in a beacon to apply its effect to everything in range, overriding vanilla beacon behavior.
 - **Reworked Mobs**: the dead in noble crypts wear gemmed armor, and Wither Captains drop shards that craft into nether stars.
 - **Totems & Artifacts**: relic vaults hold weapons and armor socketed with gems.
-- All integrations are optional.
 
 Source and issues: [GitHub](https://github.com/bubba8587/minecraft). License: MIT.

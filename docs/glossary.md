@@ -22,7 +22,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Milestone suite**: every other server game test, plus all client tests and the tour; runs only with `-PmilestoneTests`, on release tags and manual CI runs. (`specs/quality.md`, `gradle/fabric-mod.gradle`)
 - **Milestone test objectives**: the section in each spec with one line per milestone test class saying what it proves; for confident work the line may stand in for the test until a release. (`specs/quality.md`)
 - **Client test part**: one named slice of a mod's client game tests (`sleepers`, `gait`, `camps`...), run alone with `-PclientTests=<names>`; names in each mod's `test/ClientTests`. A named-only part (e.g. `pillarmock`) never runs in the full suite. (`specs/quality.md` "Client test parts")
-- **Skip-unchanged and `-Pwith*` flags**: server game tests skip themselves when the mod's code and resources match the last passing run of that suite (`-PrerunGametests` forces a run); `-PwithMobs`, `-PwithBeacons`, `-PwithGems` put another of our mods into the run to test cross-mod features. (`gradle/fabric-mod.gradle`, `specs/quality.md`)
+- **Skip-unchanged**: server game tests skip themselves when the mod's code and resources, and the jars of the Bubba's mods it requires, match the last passing run of that suite (`-PrerunGametests` forces a run). (`gradle/fabric-mod.gradle`, `specs/quality.md`)
 - **Report**: a game test that prints text (numbers next to vanilla's, a mob's timeline, a density count) instead of asserting; `python3 tools/report.py <mod> [name]` runs it and rewrites the `<!-- report:... -->` blocks in specs. (`specs/quality.md` "Reports")
 - **Phases**: the shared state-machine helper every mob mind uses: each state has a time limit and a fallback, or is a declared resting state; `Attempts` skips an unreachable target for a while. (`gradle/shared-main/.../shared/ai/Phases.java`, `specs/mob-behavior.md`)
 - **Beat**: the short pause (5-20 ticks) a mob takes on any reactive change, turning to what changed and playing its tell, before it acts. (`Phases.Builder.beat`, `specs/mob-behavior.md`)
@@ -87,7 +87,10 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Pauper's ossuary**: the poor crypt: a cramped 3-wide tunnel of rough walls with niches nearly every block, little gear and one poor chest. (`specs/graveyards.md`)
 - **Family vault**: the middle crypt: a stone brick room with slab-covered niches, an altar and a chest. Not a relic vault or crypt vault. (`specs/graveyards.md`)
 - **Noble crypt**: the rich crypt: an entry hall, a pillared chamber with a full-armoured sleeper in a sarcophagus, two niche-lined side halls, and chests with an extra burial-goods pool. (`specs/graveyards.md`)
-- **Noble finery**: with Infused Gems installed, gems on noble crypt sleepers' armor and weapons. (`grave/NobleFinery`, `specs/graveyards.md`)
+- **Noble finery**: Infused Gems gems on noble crypt sleepers' armor and weapons. (`grave/NobleFinery`, `specs/graveyards.md`)
+- **Rune (carved)**: one of vanilla's 26 enchanting-table letters carved on a block face with the Chisel; the block's own texture multiplied over it, darker, lit (a white glow) when the block is powered or its rune panel is solved. (`chisel/Runes`, `specs/totems-artifacts/chisel.md`)
+- **Rune panel**: the 2 x 2 or 3 x 3 grid of polished tuff on a named relic vault's back wall; chiselling the relic's runes (shown on its map) into it opens the vault's vaults. (`relic/RunePanel`, `specs/totems-artifacts/relics.md`)
+- **Ward link / warding loop**: two Warding statues 12-40 blocks apart link into a wall monsters can't cross; links that close a loop ward everything inside. Right-click a statue to see its links. (`warding/WardLinks`, `specs/totems-artifacts/warding.md`)
 - **Warding statues in crypts**: with Totems & Artifacts, a Totem of Warding statue in most crypt wings keeps its sleepers asleep until it is broken. (`CryptYardPiece.wardStatues`, `specs/graveyards.md`)
 - **Will-o'-wisps**: faint soul-fire particles that hint the way to an unfound yard and drift over its graves at night; they stop for a player once they've walked into it. (`grave/Wisps`, `specs/graveyards.md`)
 
@@ -115,7 +118,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Pillager outpost (camp rule)**: vanilla's outposts as camps: no endless pillager spawning, a fixed roster (a captain and 6 pillagers, 2 on the watchtower) that refills like a camp's, and the watchtower's banners as its key. (`CampRoster.spawnOutpost`, `mixin/OutpostSpawnMixin`, `specs/monster-camps/banners-and-resets.md`)
 - **Nether outpost**: the piglin kind of camp in crimson forests and Nether wastes: piglin brutes, a gilded gate, a hoglin pen and a portal room; lit, unlike overworld camps. Not a pillager outpost. (`camp/NetherOutpostStructure`, `specs/monster-camps/README.md`)
 - **Trader post**: a wandering trader's market square (striped stall, llama pens, lit fire); vanilla's trader spawn is sent to a post within 96 blocks and its llamas arrive tethered in the pens. Not a monster camp. (`traderpost/TraderPosts`, `mixin/TraderLlamaTetherMixin`)
-- **Wandering Visitors** (**Wandering Explorer**, **Wandering Apothecary**, **Wandering Drover**): three specialist subclasses of `WanderingTrader` that share vanilla's wandering trader spawn pool (40/20/20/20%) and visit Trader Posts. (`wanderer/Wanderers`, `specs/wanderers.md`)
+- **Wandering Visitors** (**Wandering Explorer**, **Wandering Apothecary**, **Wandering Drover**): three specialist subclasses of `WanderingTrader` in Bubba's Wander that share vanilla's wandering trader spawn pool (40/20/20/20%) and visit Trader Posts when Reworked Mobs is installed. (`wanderer/Wanderers`, `specs/wanderings/README.md`)
 - **Explorer maps (ours)**: Graveyard, Monster Camp and Fabricator Explorer Maps that cartographers sell, like vanilla's monument maps; `camp locate <kind>` finds a camp of one kind, which vanilla `/locate` can't. (`camp/CampCommand`, `specs/monster-camps/README.md`)
 
 ## Reworked Mobs: creepers, endermen, drowned, spiders, bosses, factories
@@ -192,7 +195,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Relic map shred**: a torn map piece from loot naming one of 64 relics ("Wondrous Crab Relic Map (1/9)"); shreds of one name and size craft together, and a whole set becomes a filled map with a red X. (`relic/RelicMapShredItem`, `specs/totems-artifacts/README.md`)
 - **/4 and /9 relics**: the two sizes: 4-piece maps lead to small vaults nearer the world's centre, 9-piece maps to grand vaults farther out. (`relic/RelicSites`, `specs/totems-artifacts/README.md`)
 - **Relic vault**: a sealed treasure room 12 below ground at one seeded spot per relic name and size; once emptied it stays empty, and `/locate` can't find it. (`relic/RelicVaultPiece`, `relic/RelicSites`)
-- **Crypt vault**: a small relic vault behind 35 % of noble crypts when both mods are installed. Not a family vault. (`api/Crypts` in Reworked Mobs, `specs/graveyards.md`)
+- **Crypt vault**: a small Totems & Artifacts relic vault behind 35 % of noble crypts. Not a family vault. (`api/Crypts` in Reworked Mobs, `specs/graveyards.md`)
 
 ## Infused Gems
 
@@ -242,7 +245,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Lava bubbles**: half-dome bubbles that swell and pop on lava over magma blocks, slow and sparse. (`client/LavaBubbleParticle`, `mixin/LavaFluidBubbleMixin`)
 - **Lava geyser (vent)**: every magma block under lava erupts a column of black smoke for 3s after a quiet spell of 80 to 180 seconds or more, fixed per vent by the seed; checked within 64 blocks down to the lava sea and rendered from the air. (`lava/LavaGeyser`, `lava/LavaGeysers`)
 - **Lift and boost**: lava geysers push players up as vanilla 26.3's sulfur geysers do, and both give a growing speed boost, so circling one climbs (made for the Glider). (`lava/GeyserLift`, `specs/world-tweaks/README.md`)
-- **Stone generators**: the floor block beneath a lava generator chooses the produced stone (cobbled deepslate over bedrock, end stone in the End, crying obsidian over soul sand, blackstone over magma with blue ice, netherrack over any other floor with blue ice). (`mixin/FluidInteractionMixin`, `specs/world-tweaks/generators.md`)
+- **Stone generators**: the floor block beneath a lava generator chooses the produced stone (cobbled deepslate over bedrock, end stone in the End, blackstone over magma with blue ice, netherrack over any other floor with blue ice). (`mixin/FluidInteractionMixin`, `specs/world-tweaks/generators.md`)
 - **Parasitic**: an enchantment like Mending that periodically drains its wearer's health to repair its item; it can kill. (`parasitic/Parasitic`, `specs/world-tweaks/README.md`)
 - **Deep-sea fortress**: a flooded structure with a Nether fortress's layout in stone bricks and prismarine on deep ocean floors, with drowned, a guardian spawner, barrels, and a conduit shrine. (`fortress/DeepseaFortressStructure`, `specs/world-tweaks/README.md`)
 - **Golem (World Tweaks)**: a small built creature for play or work that never does another mod's job (no buffs, warding, farming, or fighting). (`golem/`, `specs/world-tweaks/README.md`)
@@ -253,6 +256,31 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Tether Golem**: a carved pumpkin on a Lodestone (keeping the Lodestone as its base); hovers in Shulker-bullet steps, trails a tidy End Rod return line, requires clear-top Lodestones (red-orange trail when blocked), and cycles leashed players, mobs, or boats between up to 4 remembered Lodestones; a carried player hangs on a rigid 3.2-block lead using the rope's pendulum (`golem/tether/TetherLead`). (`golem/tether/TetherGolem`, `specs/world-tweaks/tether-golem.md`)
 - **Rope & Swinging Vines**: Loom-woven hanging lines and sagging spans (1 Wool → 2 Rope, 1 Vine → 1 Swinging Vine), grabbed with right-click and never drawn longer than their length, with a steady Tripwire Hook signal, rigid pendulum swinging (sneak + jump lets go), and natural canopy vines in Jungle/Swamp/Mangrove/Lush Caves with snap odds. (`rope/Ropes`, `rope/RopeSwingPhysics`, `specs/world-tweaks/ropes-and-vines.md`)
 - **The Glimmer**: a golden-yellow light-settling Allay variant created by sneak + Glowstone Dust on an Allay; uses `Phases<State>` (following, approaching, searching, settled, parked) to fly to an open dark spot of its own, 4 blocks from another Glimmer's, and ramp through light levels 5 → 10 → 15; it fears nothing. (`glimmer/GlimmerEntity`, `specs/world-tweaks/glimmer.md`)
+
+## Wander
+
+- **Wander site** (**site**): one small exploration puzzle placed by worldgen, recorded on its chunk (an attachment) as its kind, the block whose state solves it and an optional second block it reads; solved by any block change that leaves it right, by a player standing in it (rings) or diving into it (lily dives), or by a chisel carving (rune patterns), it pays one Wanderite, once. (`site/Site`, `site/Sites`, `specs/wanderings/README.md`)
+- **Glide course**: a Wander glide-ring structure of 6 to 9 floating rings flown off a mountainside, planned as a chain of maneuvers (carve, straight, hairpin, vertical, dive); flying through every ring without landing pays once. A try with no launch spot falls back to one cliff-edge ring. Player pages call them **glide rings**. (`structure/GlideCourse`, `specs/wanderings/README.md`)
+- **Hang spot**: where a hanging bell may go: a 3 by 3 roof (bumps of one block allowed), up to 3 chain links down, and a clear 3 by 3 column 10 deep below the bell. (`SitePlacer.hangSpot`, `specs/wanderings/README.md`)
+- **Landmark spacing**: the Wander rule that no two Wander structures, of one kind or two, build within 64 blocks of each other (between kinds the higher-ranked wins: glide arch, flagpole, look-through, wishing well; within a kind the earlier start in chunk order) and no land or water site within 48 blocks of one. (`structure/Landmarks`, `specs/wanderings/README.md`, Spacing)
+- **Wanderite**: the item a solved site pays, the currency of the Wanderite trades: 3 rare goods per visit at the Wandering Trader and each Wandering Visitor. (`registry/ModItems`, `specs/wanderings/README.md`)
+- **Lone block**: a site of one mossy cobblestone on a hilltop, ledge, tree top or stalagmite tip; breaking it solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Dig pattern**: a site made of an X of 9 ground blocks; digging its centre solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Cold campfire**: a site of one unlit campfire on a hilltop or in a cave mouth; lighting a campfire there solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Fairy ring** (**mushroom ring**, **flower ring**): a site of 12 plants of one kind around a 3 by 3 middle; a player standing on its centre block solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Standing stones**: a site of eight pillars in a ring with one cardinal pillar fallen inwards; rebuilding its column to the ring's height solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Trilithon**: a site of two 3-tall pillars a block apart whose lintel lies on the ground beside them; a stone or stone slab bridging their tops solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Twin boulders**: a site of two identical small boulders, one missing a block; filling the gap with the twin's block solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Lily pad dive**: a site of 12 lily pads round open water near a high bank; a player falling 3 or more blocks into the middle solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Stepping stones**: a site of stones every other block across still water with one sunk a block; putting the line's stone back in the gap solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Flower pots on a bench** (player pages: **flower pot bench**): a site of a stair-and-slab bench with 3 or 4 pots, all one plant but one; making every pot match solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Complete the pattern**: a site of a small diamond or plus of one ground block with one spot missing; putting that block there solves it. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Rune pattern**: a cave site of repeating chisel runes on a stone wall with one blank face; carving the right rune solves it, then the runes glow and vanish. (`site/RuneLink`, `specs/wanderings/README.md`)
+- **Cave room**: a cave floor with open air 4 up and headroom 4 blocks round it, where cold campfires also generate. (`site/SitePlacer`, `specs/wanderings/README.md`)
+- **Wishing well**: a structure site of a stone ring round a deep dry shaft with water at the bottom; a gold nugget touching the water solves it. (`structure/WishingWells`, `specs/wanderings/README.md`)
+- **Flagpole**: a structure site of a short wall pole on a summit at y 100 or more, its lantern lying beside it; a lantern on top solves it. (`structure/FlagpoleStructure`, `specs/wanderings/README.md`)
+- **Look-through**: a two-piece structure site, a stone arch and a carved pumpkin 100 to 120 blocks off; looking at the pumpkin through the arch with a Spyglass solves it. (`structure/Lookouts`, `specs/wanderings/README.md`)
+- **Solve tune**: the four rising note block chimes (last doubled by a bell) and sparkle burst every site plays when it pays. (`site/Sites`, `specs/wanderings/README.md`)
 
 ## Extra Recipes
 

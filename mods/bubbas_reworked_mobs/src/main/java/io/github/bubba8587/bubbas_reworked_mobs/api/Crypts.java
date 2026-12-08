@@ -67,6 +67,26 @@ public final class Crypts {
 		return display(level, pos, facing, stack, DisplayPlacement.STUCK);
 	}
 
+	/** Whether this block state is a loot display block. */
+	public static boolean isDisplay(net.minecraft.world.level.block.state.BlockState state) {
+		return state.is(ModBlocks.LOOT_DISPLAY);
+	}
+
+	/** The item on a loot display at {@code pos}, or {@link ItemStack#EMPTY} if there is none. */
+	public static ItemStack displayedItem(LevelAccessor level, BlockPos pos) {
+		return level.getBlockEntity(pos) instanceof LootDisplayBlockEntity display ? display.getItem() : ItemStack.EMPTY;
+	}
+
+	/** Removes a loot display at {@code pos} without dropping its item. */
+	public static boolean clearDisplay(LevelAccessor level, BlockPos pos) {
+		if (level.getBlockEntity(pos) instanceof LootDisplayBlockEntity display) {
+			display.takeItem();
+			level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			return true;
+		}
+		return false;
+	}
+
 	private static boolean display(LevelAccessor level, BlockPos pos, Direction facing, ItemStack stack, DisplayPlacement placement) {
 		level.setBlock(pos, ModBlocks.LOOT_DISPLAY.defaultBlockState().setValue(LootDisplayBlock.PLACEMENT, placement)
 				.setValue(LootDisplayBlock.FACING, facing), Block.UPDATE_CLIENTS);
@@ -81,6 +101,17 @@ public final class Crypts {
 	public static boolean placeSittingSleeper(LevelAccessor level, BlockPos pos, Direction facing, Map<EquipmentSlot, ItemStack> gear) {
 		level.setBlock(pos, ModBlocks.sleeper(UndeadVariant.SKELETON).defaultBlockState().setValue(SleeperBlock.POSE, SleeperPose.SITTING)
 				.setValue(SleeperBlock.FACING, facing), Block.UPDATE_CLIENTS);
+		if (level.getBlockEntity(pos) instanceof SleeperBlockEntity sleeper) {
+			gear.forEach(sleeper::setGear);
+			return true;
+		}
+		return false;
+	}
+
+	/** One of the resting dead: a skeleton lying at {@code pos} facing {@code facing} that never wakes, wearing {@code gear} (worldgen or live). */
+	public static boolean placeRestingSleeper(LevelAccessor level, BlockPos pos, Direction facing, Map<EquipmentSlot, ItemStack> gear) {
+		level.setBlock(pos, ModBlocks.sleeper(UndeadVariant.SKELETON).defaultBlockState().setValue(SleeperBlock.POSE, SleeperPose.LYING)
+				.setValue(SleeperBlock.FACING, facing).setValue(SleeperBlock.RESTING, true), Block.UPDATE_CLIENTS);
 		if (level.getBlockEntity(pos) instanceof SleeperBlockEntity sleeper) {
 			gear.forEach(sleeper::setGear);
 			return true;

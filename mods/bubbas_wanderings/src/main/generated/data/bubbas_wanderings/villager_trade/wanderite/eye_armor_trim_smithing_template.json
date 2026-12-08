@@ -1,0 +1,10 @@
+{
+  "gives": {
+    "id": "minecraft:eye_armor_trim_smithing_template"
+  },
+  "max_uses": 1,
+  "wants": {
+    "count": 4,
+    "id": "bubbas_wanderings:wanderite"
+  }
+}

@@ -15,43 +15,35 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * The Totem of the Beginning in a beacon and as a statue: the area pulse reverts a dug-out hole directly. Milestone;
- * needs -PwithMobs (and -PwithBeacons for the beacon), passes at once otherwise. Each test calls the source on every
- * tick for a whole rhythm (a fresh Runnable each tick: the helper keys scheduled runs by Runnable), so every pulse of
- * one whole window runs.
+ * The Totem of the Beginning in a beacon and as a statue: one rhythm window's pulse reverts part of a dug-out hole.
+ * Milestone. Each source is called at its real interval (a beacon every 80 ticks, a statue every 20) for a whole
+ * window, so it pulses exactly once, as in play.
  */
 public class BeginningAreaGameTest {
 	private static final String FIELD = TestSupport.FIELD;
 
-	/** Beacon: the area pulses revert most of a dug hole; ore spots only ever get ore. */
+	/** Beacon: one pulse reverts some of a dug hole, about BEGINNING_PULSE_CHANCE of it; ore spots only ever get ore. */
 	@GameTest(structure = FIELD, maxTicks = TotemsTuning.BEGINNING_AREA_PULSE_TICKS + 200)
 	public void beginningBeaconRevertsAHole(GameTestHelper helper) {
-		if (!TestSupport.withMobs() || !FabricLoader.getInstance().isModLoaded("bubbas_reworked_beacons")) {
-			helper.succeed();
-			return;
-		}
-		run(helper, 5, () -> WithBeacons.pulse(helper, helper.absolutePos(new BlockPos(12, 1, 8))));
+		run(helper, 5, io.github.bubba8587.bubbas_reworked_beacons.api.BeaconContext.PULSE_TICKS,
+				() -> WithBeacons.pulse(helper, helper.absolutePos(new BlockPos(12, 1, 8))));
 	}
 
 	/** Statue: the same within the statue's radius. */
 	@GameTest(structure = FIELD, maxTicks = TotemsTuning.BEGINNING_AREA_PULSE_TICKS + 200)
 	public void beginningStatueRevertsAHole(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		helper.assertTrue(StatueEffects.pulses(TotemType.BEGINNING), "a Beginning statue doesn't pulse");
 		BlockPos at = helper.absolutePos(new BlockPos(12, 1, 8));
-		run(helper, Math.min(2, TotemsTuning.STATUE_RADIUS - 1), () -> StatueEffects.pulse(helper.getLevel(), at, TotemType.BEGINNING));
+		run(helper, TotemsTuning.STATUE_RADIUS - 1, TotemsTuning.STATUE_PULSE_TICKS,
+				() -> StatueEffects.pulse(helper.getLevel(), at, TotemType.BEGINNING));
 	}
 
-	private static void run(GameTestHelper helper, int r, Runnable source) {
+	private static void run(GameTestHelper helper, int r, int every, Runnable source) {
 		Runnable undo = WithMobs.field(helper);
 		int period = TotemsTuning.BEGINNING_AREA_PULSE_TICKS;
-		for (int t = 1; t <= period + 80; t++) {
+		for (int t = every; t <= period; t += every) {
 			helper.runAfterDelay(t, () -> source.run());
 		}
 		helper.runAfterDelay(period + 110, () -> {
@@ -71,7 +63,9 @@ public class BeginningAreaGameTest {
 						helper.assertTrue(ore.isAir() || ore.is(Blocks.IRON_ORE), "an ore spot became " + ore);
 					}
 				}
-				helper.assertTrue(filled * 2 > cells, "the pulses filled only " + filled + " of " + cells + " dug cells");
+				double expected = cells * (double) TotemsTuning.BEGINNING_PULSE_CHANCE;
+				helper.assertTrue(filled > 0 && filled < expected * 3, "one pulse filled " + filled + " of " + cells
+						+ " dug cells, expected about " + Math.round(expected));
 			} finally {
 				undo.run();
 			}
@@ -79,7 +73,7 @@ public class BeginningAreaGameTest {
 		});
 	}
 
-	/** Touches Reworked Mobs internals; loaded only when that mod is installed. */
+	/** Touches Reworked Mobs internals. */
 	private static final class WithMobs {
 		/** Generated grass at the floor, iron ore two under it, stone elsewhere; real ground dug out 4 deep. */
 		static Runnable field(GameTestHelper helper) {
@@ -102,7 +96,7 @@ public class BeginningAreaGameTest {
 		}
 	}
 
-	/** Touches the beacons API; loaded only when that mod is installed. */
+	/** Touches the beacons API. */
 	private static final class WithBeacons {
 		static void pulse(GameTestHelper helper, BlockPos beacon) {
 			ServerLevel level = helper.getLevel();

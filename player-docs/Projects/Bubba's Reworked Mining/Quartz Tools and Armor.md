@@ -17,7 +17,7 @@
 ## Crafting
 
 - Crafted like iron gear, with **nether quartz** where the iron ingots go (sticks as usual).
-- A pickaxe takes 3 blocks, so 12 nether quartz.
+- A pickaxe takes 3 nether quartz.
 - Repaired at an anvil with nether quartz.
 
 ## Strength

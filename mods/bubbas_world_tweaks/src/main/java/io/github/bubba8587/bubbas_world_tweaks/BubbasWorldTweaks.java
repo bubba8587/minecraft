@@ -60,6 +60,7 @@ public class BubbasWorldTweaks implements ModInitializer {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			ScuttlerStations.clearPlayer(handler.player.getUUID());
 			RopeSwingPhysics.unregisterSwing(handler.player);
+			TetherLead.unregister(handler.player);
 			io.github.bubba8587.bubbas_world_tweaks.lava.GeyserRides.clearPlayer(handler.player.getUUID());
 		});
 	}

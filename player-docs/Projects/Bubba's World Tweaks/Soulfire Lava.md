@@ -22,7 +22,7 @@
 - It is real lava to everything in the game: you swim through it slowly like lava, mobs steer around it, Striders walk on it, items float on it, and underneath the surface you see a thick soul-cyan fog.
 - Burns dropped items (except fireproof / Netherite items) and spreads fire around it like lava (blue soul fire on soul sand or soul soil).
 - Repels **Piglins** and **Hoglins**.
-- With [[Bubba's Reworked Mobs]] installed:
+- With [[Bubba's Reworked Mobs]]' Soulfire:
   - Burns entities with **Soulfire** (extra damage against the living; Fire Resistance blocks the fire half; **Soulguard** makes it completely harmless, so you can swim in it).
   - Swimming in it hurts half again as much as lava: 6 every half second against the living (lava: 4), the undead take lava's 4. With Fire Resistance the living still take 2 every half second.
   - A **Totem of Undying** does not save you from dying in it, unless you have Soulguard.

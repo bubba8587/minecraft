@@ -2,22 +2,29 @@
 package io.github.bubba8587.bubbas_world_tweaks.rope;
 
 import com.mojang.serialization.MapCodec;
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Util;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.phys.Vec3;
 
-/** Spawns natural Swinging Vine spans between canopy leaf blocks with clear LOS in vine biomes. */
+/** Natural Swinging Vine spans between two canopy leaf blocks of one chunk with a clear line between, in vine biomes. */
 public final class SwingingVineFeature implements Feature {
 	public static final SwingingVineFeature INSTANCE = new SwingingVineFeature();
 	public static final MapCodec<SwingingVineFeature> CODEC = MapCodec.unit(INSTANCE);
 	private static final int MIN_SPAN = 5;
 	private static final int MAX_SPAN = 12;
+	private static final int MAX_RISE = 4;
+	private static final int MAX_LINE_CHECKS = 64;
 
 	private SwingingVineFeature() {
 	}
@@ -29,40 +36,42 @@ public final class SwingingVineFeature implements Feature {
 
 	@Override
 	public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-		for (int attempt = 0; attempt < 8; attempt++) {
-			int ax = origin.getX() + random.nextInt(16);
-			int az = origin.getZ() + random.nextInt(16);
-			int topY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, ax, az);
-			BlockPos leafA = findUndersideLeaf(level, ax, topY, az);
-			if (leafA == null) {
-				continue;
+		int chunkX = origin.getX() & ~15;
+		int chunkZ = origin.getZ() & ~15;
+		List<BlockPos> leaves = new ArrayList<>();
+		for (int dx = 0; dx < 16; dx++) {
+			for (int dz = 0; dz < 16; dz++) {
+				int x = chunkX + dx;
+				int z = chunkZ + dz;
+				BlockPos leaf = findUndersideLeaf(level, x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+				if (leaf != null) {
+					leaves.add(leaf);
+				}
 			}
-			for (int targetTry = 0; targetTry < 6; targetTry++) {
-				int dx = random.nextInt(MAX_SPAN * 2 + 1) - MAX_SPAN;
-				int dz = random.nextInt(MAX_SPAN * 2 + 1) - MAX_SPAN;
+		}
+		Util.shuffle(leaves, random);
+		int lines = 0;
+		for (int i = 0; i < leaves.size() && lines < MAX_LINE_CHECKS; i++) {
+			BlockPos a = leaves.get(i);
+			for (int j = i + 1; j < leaves.size() && lines < MAX_LINE_CHECKS; j++) {
+				BlockPos b = leaves.get(j);
+				int dx = b.getX() - a.getX();
+				int dz = b.getZ() - a.getZ();
 				int distSqr = dx * dx + dz * dz;
-				if (distSqr < MIN_SPAN * MIN_SPAN || distSqr > MAX_SPAN * MAX_SPAN) {
+				if (distSqr < MIN_SPAN * MIN_SPAN || distSqr > MAX_SPAN * MAX_SPAN || Math.abs(a.getY() - b.getY()) > MAX_RISE) {
 					continue;
 				}
-				int bx = ax + dx;
-				int bz = az + dz;
-				if ((bx >> 4) != (origin.getX() >> 4) || (bz >> 4) != (origin.getZ() >> 4)) {
-					continue;
-				}
-				int bTopY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz);
-				BlockPos leafB = findUndersideLeaf(level, bx, bTopY, bz);
-				if (leafB == null || Math.abs(leafA.getY() - leafB.getY()) > 4) {
-					continue;
-				}
-				if (!hasClearAirLine(level, leafA.below(), leafB.below())) {
+				lines++;
+				if (!hasClearLine(level, a.below(), b.below())) {
 					continue;
 				}
 				RopeAnchorEntity entity = Ropes.ROPE_ANCHOR.create(level.getLevel(), EntitySpawnReason.CHUNK_GENERATION);
-				if (entity != null) {
-					entity.configureSpan(leafA, leafB, true, rollBreakChance(random), true);
-					level.addFreshEntity(entity);
-					return true;
+				if (entity == null) {
+					return false;
 				}
+				entity.configureSpan(a, b, true, rollBreakChance(random), true);
+				level.addFreshEntity(entity);
+				return true;
 			}
 		}
 		return false;
@@ -87,24 +96,26 @@ public final class SwingingVineFeature implements Feature {
 		int minY = Math.max(level.getMinY() + 4, topY - 14);
 		for (int y = topY; y >= minY; y--) {
 			BlockPos p = new BlockPos(x, y, z);
-			if (level.getBlockState(p).is(BlockTags.LEAVES)
-					&& level.getBlockState(p.below()).isAir()
-					&& level.getBlockState(p.below(2)).isAir()
-					&& level.getBlockState(p.below(3)).isAir()) {
+			if (level.getBlockState(p).is(BlockTags.LEAVES) && open(level, p.below()) && open(level, p.below(2)) && open(level, p.below(3))) {
 				return p;
 			}
 		}
 		return null;
 	}
 
-	private static boolean hasClearAirLine(WorldGenLevel level, BlockPos a, BlockPos b) {
+	/** Room for a vine to hang through: nothing solid, no water, no leaves (vanilla's hanging vines and grass are fine). */
+	private static boolean open(WorldGenLevel level, BlockPos p) {
+		BlockState state = level.getBlockState(p);
+		return state.getCollisionShape(level, p).isEmpty() && state.getFluidState().isEmpty() && !state.is(BlockTags.LEAVES);
+	}
+
+	private static boolean hasClearLine(WorldGenLevel level, BlockPos a, BlockPos b) {
 		Vec3 start = Vec3.atCenterOf(a);
 		Vec3 end = Vec3.atCenterOf(b);
 		int steps = Math.max(4, (int) Math.ceil(start.distanceTo(end) * 2.0));
 		for (int i = 0; i <= steps; i++) {
 			Vec3 pt = start.lerp(end, (double) i / steps);
-			BlockPos bp = BlockPos.containing(pt);
-			if (!level.getBlockState(bp).isAir()) {
+			if (!open(level, BlockPos.containing(pt))) {
 				return false;
 			}
 		}

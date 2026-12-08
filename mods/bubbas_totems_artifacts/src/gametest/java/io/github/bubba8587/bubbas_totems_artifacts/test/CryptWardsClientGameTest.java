@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Reworked Mobs' crypts with their warding statues by eye (client part {@code crypts}, needs -PwithMobs): a family
+ * Reworked Mobs' crypts with their warding statues by eye (client part {@code crypts}): a family
  * vault (crypt-wards-family), a noble crypt's chamber (crypt-wards-noble) and both side halls
  * (crypt-wards-noble-west, -east), each built from a seed with a statue in every wing, with night vision.
  */
@@ -22,7 +22,7 @@ public class CryptWardsClientGameTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		if (!ClientTests.run("crypts") || !TestSupport.withMobs()) {
+		if (!ClientTests.run("crypts")) {
 			return;
 		}
 		try (TestSingleplayerContext sp = context.worldBuilder()

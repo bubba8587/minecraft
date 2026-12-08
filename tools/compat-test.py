@@ -9,27 +9,17 @@ Examples:
     python3 tools/compat-test.py beacons beyond-basic-beacons
     python3 tools/compat-test.py gems easy-magic --milestone
     python3 tools/compat-test.py mobs sodium --client=sleepers
+    python3 tools/compat-test.py wanderings lithostitched@2.0.6 tectonic --client=structuresnatural   (pin a version: slug@version)
 
 Required Modrinth dependencies (other than Fabric API) are fetched automatically. Jars are cached under
 build/compat-mods/ (gitignored) so repeat runs don't re-download.
 """
-import json
 import os
-import re
 import subprocess
 import sys
 import time
-import urllib.parse
-import urllib.request
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CACHE_DIR = os.path.join(ROOT, "build", "compat-mods")
-MC_VERSION = "26.3"
-UA = "bubba8587-minecraft-compat-test/1.0"
-SKIP_PROJECTS = {
-	"P7dR8mSH",  # fabric-api
-	"fabric-api",
-}
+from modrinth_fetch import ROOT, fetch_all, gradle_env
 
 
 def mods():
@@ -47,48 +37,6 @@ def find_mod(part):
 	return hits[0]
 
 
-def api_get(path):
-	req = urllib.request.Request("https://api.modrinth.com/v2" + path, headers={"User-Agent": UA})
-	with urllib.request.urlopen(req, timeout=20) as r:
-		return json.loads(r.read())
-
-
-def fetch_mod(slug_or_id, visited):
-	if slug_or_id in visited or slug_or_id in SKIP_PROJECTS:
-		return []
-	visited.add(slug_or_id)
-	q = urllib.parse.urlencode({"loaders": '["fabric"]', "game_versions": f'["{MC_VERSION}"]'})
-	versions = api_get(f"/project/{urllib.parse.quote(slug_or_id)}/version?{q}")
-	if not versions:
-		raise RuntimeError(f"no {MC_VERSION} Fabric build on Modrinth for '{slug_or_id}'")
-	ver = versions[0]
-	proj_id = ver.get("project_id")
-	if proj_id:
-		visited.add(proj_id)
-	f = next((x for x in ver["files"] if x.get("primary")), ver["files"][0])
-	os.makedirs(CACHE_DIR, exist_ok=True)
-	dest = os.path.join(CACHE_DIR, f["filename"])
-	if not os.path.exists(dest):
-		print(f"[compat] downloading {slug_or_id} {ver['version_number']} -> {f['filename']}")
-		req = urllib.request.Request(f["url"], headers={"User-Agent": UA})
-		with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as out:
-			out.write(r.read())
-	else:
-		print(f"[compat] cached {slug_or_id} {ver['version_number']} ({f['filename']})")
-	jars = [dest]
-	for dep in ver.get("dependencies", []):
-		if dep.get("dependency_type") == "required" and dep.get("project_id"):
-			pid = dep["project_id"]
-			if pid not in visited and pid not in SKIP_PROJECTS:
-				jars.extend(fetch_mod(pid, visited))
-	return jars
-
-
-def java25(home):
-	release = os.path.join(home or "", "release")
-	return bool(home) and os.path.exists(release) and 'JAVA_VERSION="25' in open(release).read()
-
-
 def main():
 	args = sys.argv[1:]
 	if len(args) < 2 or "-h" in args or "--help" in args:
@@ -103,16 +51,8 @@ def main():
 	client = next((a.split("=", 1)[1] for a in flags if a.startswith("--client=")), None)
 	with_flags = [f"-P{a[2:]}" for a in flags if a.startswith("--with")]
 
-	visited = set()
-	jars = []
-	for slug in slugs:
-		jars.extend(fetch_mod(slug, visited))
-
-	env = dict(os.environ)
-	if os.path.isdir("/opt/jdk25") and not java25(env.get("JAVA_HOME")):
-		env["JAVA_HOME"] = "/opt/jdk25"
-	elif os.path.isdir(os.path.expanduser("~/.jdks/jdk25")) and not java25(env.get("JAVA_HOME")):
-		env["JAVA_HOME"] = os.path.expanduser("~/.jdks/jdk25")
+	jars = fetch_all(slugs)
+	env = gradle_env()
 
 	gradlew = os.path.join(ROOT, "gradlew.bat" if os.name == "nt" else "gradlew")
 	task = f":{mod}:runClientGameTest" if client is not None else f":{mod}:runGameTest"

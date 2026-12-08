@@ -2040,7 +2040,7 @@ public final class FactoryDesign {
 		for (BlockPos chest : this.chests) {
 			BlockPos at = toWorld(origin, chest, rotation);
 			if ((box == null || box.isInside(at)) && level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c) {
-				c.setLootTable(FabricatorLoot.office());
+				c.setLootTable(FabricatorLoot.OFFICE);
 				c.setLootTableSeed(random.nextLong());
 			}
 		}

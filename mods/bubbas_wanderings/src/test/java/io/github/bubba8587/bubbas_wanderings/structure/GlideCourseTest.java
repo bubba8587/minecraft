@@ -1,0 +1,135 @@
+// dte:B15
+package io.github.bubba8587.bubbas_wanderings.structure;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.function.IntBinaryOperator;
+
+import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+/** Unit tests: aerial ring course plans on made-up terrain. */
+class GlideCourseTest {
+	private static final ChunkPos CHUNK = new ChunkPos(0, 0);
+
+	@BeforeAll
+	static void bootstrap() {
+		SharedConstants.tryDetectVersion();
+		Bootstrap.bootStrap();
+	}
+
+	private static Plans.Terrain dry(IntBinaryOperator height) {
+		return new Plans.Terrain() {
+			@Override
+			public int surface(int x, int z) {
+				return height.applyAsInt(x, z);
+			}
+
+			@Override
+			public int floor(int x, int z) {
+				return height.applyAsInt(x, z);
+			}
+
+			@Override
+			public boolean open(int x, int y, int z) {
+				return true;
+			}
+		};
+	}
+
+	/** A bowl: a valley floor at 70 within 30 blocks of (px, pz), the ground rising 1 per block beyond. */
+	private static IntBinaryOperator bowl(int px, int pz) {
+		return (x, z) -> 70 + Math.max(0, (int) Math.sqrt((double) (x - px) * (x - px) + (double) (z - pz) * (z - pz)) - 30);
+	}
+
+	@Test
+	void octantsRoundTrip() {
+		for (int o = 0; o < 8; o++) {
+			var d = GlideCourse.dir(o);
+			assertEquals(o, GlideCourse.octant(d.x, d.z));
+		}
+		assertEquals(0, GlideCourse.octant(0, 1), "south");
+		assertEquals(6, GlideCourse.octant(1, 0), "east");
+		assertEquals(5, GlideCourse.octant(1, -1), "north-east");
+	}
+
+	@Test
+	void flatLowlandHasNoLaunch() {
+		for (int seed = 0; seed < 50; seed++) {
+			assertNull(GlideCourse.plan(dry((x, z) -> 70), RandomSource.create(seed), CHUNK));
+		}
+	}
+
+	/**
+	 * Over many rolls in a mountain bowl: every course launches on the ground up high, keeps its rings apart, in reach and
+	 * clear of the ground; across them some rings face diagonals, some lie flat (verticals), some sit higher than the one
+	 * before and some courses turn round past 120 degrees.
+	 */
+	@Test
+	void coursesFlyOffAMountainside() {
+		IntBinaryOperator h = bowl(8, 8);
+		Plans.Terrain t = dry(h);
+		int courses = 0;
+		boolean diagonal = false;
+		boolean vertical = false;
+		boolean higher = false;
+		boolean turned = false;
+		for (int seed = 0; seed < 400; seed++) {
+			List<BlockPos> rings = GlideCourse.plan(t, RandomSource.create(seed), CHUNK);
+			if (rings == null) {
+				continue;
+			}
+			courses++;
+			assertTrue(rings.size() >= WanderingsTuning.GLIDE_COURSE_MIN_RINGS && rings.size() <= WanderingsTuning.GLIDE_COURSE_MAX_RINGS, "rings " + rings.size());
+			BlockPos launch = rings.getFirst();
+			assertTrue(launch.getY() - 3 >= WanderingsTuning.GLIDE_COURSE_LAUNCH_MIN_Y, "launch at " + launch);
+			assertEquals(launch.getY() - 3, h.applyAsInt(launch.getX(), launch.getZ()), "the launch ring stands on the ground");
+			for (int i = 1; i < rings.size(); i++) {
+				BlockPos b = rings.get(i);
+				for (int k = 0; k < i; k++) {
+					assertTrue(Math.sqrt(rings.get(k).distSqr(b)) >= WanderingsTuning.GLIDE_RING_GAP_MIN, "rings " + k + " and " + i + " too close");
+				}
+				assertTrue(Math.sqrt(rings.get(i - 1).distSqr(b)) <= 90, "ring " + i + " too far from the last");
+				assertTrue(b.getY() - 3 - h.applyAsInt(b.getX(), b.getZ()) >= WanderingsTuning.GLIDE_COURSE_CLEARANCE, "ring " + i + " clears the ground");
+				assertTrue(b.getY() <= WanderingsTuning.GLIDE_RING_MAX_Y, "ring " + i + " under the cap");
+				assertTrue(Math.abs((b.getX() >> 4) - CHUNK.x()) <= WanderingsTuning.GLIDE_COURSE_SEARCH_CHUNKS
+						&& Math.abs((b.getZ() >> 4) - CHUNK.z()) <= WanderingsTuning.GLIDE_COURSE_SEARCH_CHUNKS, "ring " + i + " in reach");
+				higher |= b.getY() > rings.get(i - 1).getY();
+			}
+			for (int i = 0; i < rings.size(); i++) {
+				int o = GlideCourse.axis(rings, i);
+				diagonal |= o < GlideCourse.VERTICAL && o % 2 == 1;
+				vertical |= o == GlideCourse.VERTICAL;
+			}
+			BlockPos a = rings.get(1);
+			BlockPos z = rings.getLast();
+			BlockPos a0 = rings.getFirst();
+			BlockPos zp = rings.get(rings.size() - 2);
+			double start = Math.atan2(a.getZ() - a0.getZ(), a.getX() - a0.getX());
+			double end = Math.atan2(z.getZ() - zp.getZ(), z.getX() - zp.getX());
+			turned |= Math.abs(Math.toDegrees(Math.atan2(Math.sin(end - start), Math.cos(end - start)))) > 120;
+		}
+		assertTrue(courses >= 100, "courses in the bowl: " + courses + " of 400");
+		assertTrue(diagonal, "some rings face a diagonal");
+		assertTrue(vertical, "some rings lie flat");
+		assertTrue(higher, "some rings sit higher than the one before");
+		assertTrue(turned, "some courses turn round");
+	}
+
+	@Test
+	void aStackedRingLiesFlat() {
+		List<BlockPos> rings = List.of(new BlockPos(0, 100, 0), new BlockPos(5, 130, 0), new BlockPos(10, 160, 0));
+		assertEquals(GlideCourse.VERTICAL, GlideCourse.axis(rings, 1));
+		assertEquals(6, GlideCourse.axis(List.of(new BlockPos(0, 100, 0), new BlockPos(40, 110, 0), new BlockPos(80, 100, 0)), 1), "a gentle rise faces east");
+	}
+}

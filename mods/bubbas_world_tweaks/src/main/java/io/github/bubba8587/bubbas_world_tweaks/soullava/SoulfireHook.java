@@ -1,116 +1,50 @@
 // dte:C8,C1
 package io.github.bubba8587.bubbas_world_tweaks.soullava;
 
-import java.lang.reflect.Method;
-
-import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
-import net.fabricmc.loader.api.FabricLoader;
+import io.github.bubba8587.bubbas_reworked_mobs.captain.Captains;
+import io.github.bubba8587.bubbas_reworked_mobs.soulfire.SoulBurning;
+import io.github.bubba8587.bubbas_reworked_mobs.soulfire.phasing.Phasing;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Blaze;
-import org.jspecify.annotations.Nullable;
 
-/** Soft runtime bridge to Bubba's Reworked Mobs Soulfire, Soulguard, and Soulfire Blaze (no compile dependency). */
+/** World Tweaks' link to Bubba's Reworked Mobs: Soulfire, Soulguard, Phasing and the Soulfire Blaze. */
 public final class SoulfireHook {
-	private static final boolean MOBS_LOADED = FabricLoader.getInstance().isModLoaded("bubbas_reworked_mobs");
-	private static final Identifier PHASING_ID = Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "phasing");
-	private static final Identifier SOULFIRE_BLAZE_ID = Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "soulfire_blaze");
-	private static @Nullable Method igniteForTicks;
-	private static @Nullable Method hasSoulguard;
-	private static @Nullable Method hurtBySoulLava;
-	private static boolean resolved;
-
 	private SoulfireHook() {
 	}
 
-	private static void resolve() {
-		if (resolved || !MOBS_LOADED) {
-			resolved = true;
-			return;
-		}
-		resolved = true;
-		try {
-			Class<?> sb = Class.forName("io.github.bubba8587.bubbas_reworked_mobs.soulfire.SoulBurning");
-			igniteForTicks = sb.getMethod("igniteForTicks", Entity.class, int.class);
-			hasSoulguard = sb.getMethod("hasSoulguard", Entity.class);
-			hurtBySoulLava = sb.getMethod("hurtBySoulLava", Entity.class);
-		} catch (ReflectiveOperationException e) {
-			BubbasWorldTweaks.LOGGER.warn("Could not bind Reworked Mobs SoulBurning hooks", e);
-		}
-	}
-
-	public static boolean mobsLoaded() {
-		return MOBS_LOADED;
-	}
-
-	/** Soulfire Lava's contact damage: Reworked Mobs' soul damage, or vanilla lava's without it. */
+	/** Soulfire Lava's contact damage: Reworked Mobs' soul damage. */
 	public static void lavaHurt(Entity entity) {
-		resolve();
-		if (hurtBySoulLava != null) {
-			try {
-				hurtBySoulLava.invoke(null, entity);
-				return;
-			} catch (ReflectiveOperationException ignored) {
-			}
-		}
-		entity.lavaHurt();
+		SoulBurning.hurtBySoulLava(entity);
 	}
 
-	/** Applies Soulfire burning (or normal fire when Reworked Mobs is absent). */
+	/** Applies Soulfire burning. */
 	public static void igniteSoulfire(ServerLevel level, Entity entity, int ticks) {
-		resolve();
-		if (igniteForTicks != null) {
-			try {
-				igniteForTicks.invoke(null, entity, ticks);
-				return;
-			} catch (ReflectiveOperationException ignored) {
-			}
-		}
-		if (!entity.fireImmune()) {
-			entity.igniteForTicks(ticks);
-		}
+		SoulBurning.igniteForTicks(entity, ticks);
 	}
 
-	/** Starts Reworked Mobs' Phasing for the given ticks, as the Eye of the Soul does; false without Reworked Mobs. */
+	/** Starts Reworked Mobs' Phasing for the given ticks, as the Eye of the Soul does. */
 	public static boolean startPhasing(LivingEntity entity, int ticks) {
-		return BuiltInRegistries.MOB_EFFECT.get(PHASING_ID)
-				.map(effect -> entity.addEffect(new MobEffectInstance(effect, ticks, 0, false, false, true))).orElse(false);
+		return entity.addEffect(new MobEffectInstance(Phasing.PHASING, ticks, 0, false, false, true));
 	}
 
 	/** Whether this entity has Soulguard (the enchantment, from Reworked Mobs). */
 	public static boolean hasSoulguard(LivingEntity entity) {
-		resolve();
-		if (hasSoulguard != null) {
-			try {
-				return Boolean.TRUE.equals(hasSoulguard.invoke(null, entity));
-			} catch (ReflectiveOperationException ignored) {
-			}
-		}
-		return false;
+		return SoulBurning.hasSoulguard(entity);
 	}
 
-	/** Converts a regular Blaze touching Soulfire Lava into a Soulfire Blaze when Reworked Mobs is loaded. */
+	/** Converts a regular Blaze touching Soulfire Lava into a Soulfire Blaze. */
 	public static void tryTransformBlaze(ServerLevel level, Entity entity) {
-		if (!MOBS_LOADED || entity.getClass() != Blaze.class || !entity.isAlive()) {
+		if (entity.getClass() != Blaze.class || !entity.isAlive()) {
 			return;
 		}
-		if (!BuiltInRegistries.ENTITY_TYPE.containsKey(SOULFIRE_BLAZE_ID)) {
-			return;
-		}
-		EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(SOULFIRE_BLAZE_ID);
-		if (type == null) {
-			return;
-		}
-		Entity created = type.create(level, EntitySpawnReason.CONVERSION);
+		Entity created = Captains.SOULFIRE_BLAZE.create(level, EntitySpawnReason.CONVERSION);
 		if (created == null) {
 			return;
 		}

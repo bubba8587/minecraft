@@ -16,7 +16,8 @@ A golden-yellow Allay that follows its owner into dark places, finds an open spo
 - **Looks at you:** settled or told to stay, every 4 to 10 seconds it turns to the nearest player within 10 blocks for 2.5 seconds, turning at vanilla's look speed.
 - **Right-click** tells it to stay where it is (a settled Glimmer keeps its spot and its light); right-click again and it follows.
 - **Fears nothing:** no mob, rain, water or hit changes what it does (it can still be hurt and killed).
-- **Another Glimmer's light is not daylight:** within `GLIMMER_LIGHT_REACH` 15 blocks of a lit Glimmer the light at the owner's head is not asked (`litByAGlimmer`), so a second and third Glimmer still look for a spot after the first has lit up; they would otherwise read the first one's light as "not dark" and never try.
+- **Another Glimmer's light is not daylight:** where the owner's head is lit only by another Glimmer, the light there is not asked (`litByAGlimmer`), so a second and third Glimmer still look for a spot after the first has lit up; they would otherwise read the first one's light as "not dark" and never try. It counts as another Glimmer's light only when all three hold: the sky light there, less the sky's darkening for the time of day and weather, is `GLIMMER_DARK_LIGHT` 7 or less (so daylight is never mistaken for a Glimmer's); a lit Glimmer's light block is within a sphere of `GLIMMER_LIGHT_REACH` 15 blocks (light 15 reaches 0 at 15 blocks); and there is a clear line from the owner's head to that light block (a wall between them means the light is not that Glimmer's).
+- **Changing dimension:** a Glimmer that goes through a portal puts its light out in the dimension it left (`removeAfterChangingDimensions`) and arrives without its old spot or light (`restoreFrom`): settled it goes back to following, parked it stays where it arrives (`GlimmerGameTest.aGlimmerThatChangesDimensionPutsOutItsOldLightAndForgetsItsSpot`).
 - **One spot each:** a Glimmer never picks a spot within `GLIMMER_SPOT_SPACING` 4 blocks of the spot another Glimmer holds or is flying to (`findBestSettleSpot` leaves those out; the others are found with `getEntitiesOfClass`). Light 15 falls to 11 four blocks away, so two neighbours overlap brightly without stacking.
 
 ## Player actions
@@ -35,7 +36,7 @@ Being hit, a threat nearby, rain or water: in every state it takes any damage an
 
 - Entity `bubbas_world_tweaks:glimmer`, `glimmer.GlimmerEntity` (a `PathfinderMob` with the Allay's flying speed 0.1 and speed modifiers 1.75 following and 2.25 catching up, the Allay's own two), `glimmer.Glimmers`. Every number is `GLIMMER_*` in `WorldTweaksTuning`.
 - Client: `client/glimmer/GlimmerRenderer` on vanilla's `AllayModel`; four stage textures recoloured from the vanilla Allay (16x) and the Faithful 32x Allay (32x) by `tools/glimmer-textures.py`.
-- Tests: `GlimmerGameTest` (`searchesRoundItsSpotThenSettlesAndKeepsItsLightWhenToldToStay`, `settledGlimmerRampsLightTo15AndClearsWhenToldToFollow`, `twoGlimmersNeverPickSpotsNearEachOther`, `openDarkSpaceOutscoresTightCorner`, `allayTransformsIntoGlimmer`), `GlimmerClientGameTest` (`-PclientTests=glimmer`).
+- Tests: `GlimmerGameTest` (`searchesRoundItsSpotThenSettlesAndKeepsItsLightWhenToldToStay`, `settledGlimmerRampsLightTo15AndClearsWhenToldToFollow`, `twoGlimmersNeverPickSpotsNearEachOther`, `aGlimmerStillLooksForASpotBesideAnotherGlimmersLight`, `aGlimmerThatChangesDimensionPutsOutItsOldLightAndForgetsItsSpot`, `openDarkSpaceOutscoresTightCorner`, `allayTransformsIntoGlimmer`), `GlimmerClientGameTest` (`-PclientTests=glimmer`).
 
 ## Not vanilla, and why
 

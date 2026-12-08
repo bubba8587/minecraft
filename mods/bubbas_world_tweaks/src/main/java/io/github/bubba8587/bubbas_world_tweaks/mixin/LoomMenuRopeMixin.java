@@ -73,7 +73,6 @@ abstract class LoomMenuRopeMixin extends AbstractContainerMenu {
 		if (stack.is(ItemTags.WOOL) || stack.is(Items.VINE)) {
 			ItemStack copy = stack.copy();
 			if (!this.moveItemStackTo(stack, this.bannerSlot.index, this.bannerSlot.index + 1, false)) {
-				cir.setReturnValue(ItemStack.EMPTY);
 				return;
 			}
 			if (stack.isEmpty()) {

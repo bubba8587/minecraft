@@ -68,10 +68,14 @@ public class CampPatrolsGameTest {
 		throw helper.assertionException("camp not registered");
 	}
 
-	/** A creative player (no roster appears for it) at the far end of the field. */
+	/**
+	 * A creative player (no roster appears for it) at the far end of the field, and the chunks a patrol spot near it
+	 * reads (its column and 10 blocks round it) loaded: they reach past the field.
+	 */
 	private static ServerPlayer player(GameTestHelper helper) {
 		ServerPlayer player = TestPlayers.connected(helper, GameType.CREATIVE);
 		Vec3 at = helper.absoluteVec(new Vec3(16.5, 8.0, 35.5));
+		io.github.bubba8587.shared.test.TickingChunks.force(helper, io.github.bubba8587.shared.test.TickingChunks.of(new AABB(at, at).inflate(FAR + 11.0)));
 		player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
 		return player;
@@ -241,7 +245,7 @@ public class CampPatrolsGameTest {
 		int x = 6;
 		for (Object[] c : cases) {
 			CampKind kind = (CampKind) c[0];
-			CampSite kindSite = kind == CampKind.HUSK ? site : CampSites.register(level, new CampPiece(1L, site.centre().offset(x * 100, 0, 0), kind,
+			CampSite kindSite = kind == CampKind.HUSK ? site : registerOff(helper, new CampPiece(1L, site.centre().offset(x * 100, 0, 0), kind,
 					CampTuning.Size.LARGE));
 			helper.assertTrue(kind == CampKind.HUSK || CampPatrols.campHasStable(kindSite), "a large camp has a stable");
 			List<Mob> patrol = CampPatrols.spawn(level, kindSite, helper.absolutePos(new BlockPos(x, 8, 38)), helper.absolutePos(new BlockPos(x, 8, 30)), true,
@@ -261,7 +265,15 @@ public class CampPatrolsGameTest {
 
 	/** A camp registered (not built) far off the field, its territory over it. */
 	private static CampSite farCamp(GameTestHelper helper, CampKind kind, int dz) {
-		return CampSites.register(helper.getLevel(), new CampPiece(1L, helper.absolutePos(CENTRE).offset(0, 0, dz), kind, CampTuning.Size.SMALL));
+		return registerOff(helper, new CampPiece(1L, helper.absolutePos(CENTRE).offset(0, 0, dz), kind, CampTuning.Size.SMALL));
+	}
+
+	/** Registers a camp centred off the test's area, forgotten when the test is done (the area wipe misses it). */
+	private static CampSite registerOff(GameTestHelper helper, CampPiece piece) {
+		ServerLevel level = helper.getLevel();
+		CampSite site = CampSites.register(level, piece);
+		TestCleanup.whenDone(helper, () -> CampSites.forgetIn(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(site.centre())));
+		return site;
 	}
 
 	private static Mob leaderOf(List<Mob> patrol) {
@@ -280,7 +292,7 @@ public class CampPatrolsGameTest {
 		ServerPlayer player = player(helper);
 		List<Mob> patrol = tryUntil(helper, player);
 		TestCleanup.whenDone(helper, () -> discard(helper, patrol));
-		helper.assertTrue(!patrol.isEmpty() && site.patrol() != null, "a first patrol");
+		helper.assertTrue(!patrol.isEmpty() && site.patrol() != null, "a first patrol from camp " + site.id() + ": " + (patrol.isEmpty() ? "none" : patrol.getFirst().entityTags()));
 		Tag saved = CampSites.SAVED.persistenceCodec().encodeStart(NbtOps.INSTANCE, level.getAttached(CampSites.SAVED)).getOrThrow();
 
 		reload(level, saved);

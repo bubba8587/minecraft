@@ -424,6 +424,7 @@ public class BossPiglin extends AbstractPiglin {
 		}
 		this.setNoGravity(true);
 		this.setDeltaMovement(Vec3.ZERO);
+		this.getMoveControl().setWait(); // no queued step to turn him
 		this.setPos(this.seat);
 		this.setYRot(this.seatYaw);
 		this.yBodyRot = this.seatYaw;

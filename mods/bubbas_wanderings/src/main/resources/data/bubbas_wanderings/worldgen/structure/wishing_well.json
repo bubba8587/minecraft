@@ -1,0 +1,7 @@
+{
+	"type": "bubbas_wanderings:wishing_well",
+	"biomes": "#bubbas_wanderings:has_wishing_well",
+	"spawn_overrides": {},
+	"step": "surface_structures",
+	"terrain_adaptation": "none"
+}

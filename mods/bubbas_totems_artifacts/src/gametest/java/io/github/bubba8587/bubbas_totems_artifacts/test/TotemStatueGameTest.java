@@ -130,7 +130,7 @@ public class TotemStatueGameTest {
 	}
 
 	/**
-	 * Every totem's statue drops its own totem, and a statue saved before the {@code totem} property existed (only its
+	 * Every totem's statue drops its own totem and pick block gives it, and a statue saved before the {@code totem} property existed (only its
 	 * facing) loads as a warding statue.
 	 */
 	@net.fabricmc.fabric.api.gametest.v1.GameTest(maxTicks = 5)
@@ -139,6 +139,8 @@ public class TotemStatueGameTest {
 			BlockState state = TotemStatueBlock.stateFor(type);
 			List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)), null);
 			helper.assertTrue(drops.size() == 1 && drops.getFirst().is(type.item()), type + " statue drops " + drops);
+			ItemStack picked = state.getCloneItemStack(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)), true);
+			helper.assertTrue(picked.is(type.item()), type + " statue picks " + picked);
 		}
 		net.minecraft.nbt.CompoundTag old = new net.minecraft.nbt.CompoundTag();
 		old.putString("id", "bubbas_totems_artifacts:totem_statue");
@@ -149,5 +151,30 @@ public class TotemStatueGameTest {
 		helper.assertTrue(loaded.is(ModBlocks.TOTEM_STATUE) && TotemStatueBlock.type(loaded) == TotemType.WARDING
 				&& loaded.getValue(TotemStatueBlock.FACING) == Direction.EAST, "an old statue loaded as " + loaded);
 		helper.succeed();
+	}
+
+	/**
+	 * Core. Three Warding statues 13 apart link into a closed triangle: a spot inside, out of every statue's own box, is
+	 * warded (no monster spawns), a spot outside isn't; breaking one statue ends the loop's ward at once.
+	 */
+	public void linkedStatuesWardTheirLoop(GameTestHelper helper) {
+		BlockState statue = TotemStatueBlock.stateFor(TotemType.WARDING);
+		BlockPos[] corners = { new BlockPos(1, 1, 1), new BlockPos(14, 1, 1), new BlockPos(1, 1, 14) };
+		for (BlockPos corner : corners) {
+			helper.setBlock(corner, statue);
+		}
+		net.minecraft.server.level.ServerLevel level = helper.getLevel();
+		BlockPos inside = helper.absolutePos(new BlockPos(6, 1, 8));
+		BlockPos outside = helper.absolutePos(new BlockPos(12, 1, 12));
+		helper.runAtTickTime(25, () -> {
+			helper.assertTrue(io.github.bubba8587.bubbas_totems_artifacts.warding.Wards.blocksNaturalSpawn(level, net.minecraft.world.entity.EntityTypes.ZOMBIE, inside),
+					"the triangle's inside isn't warded");
+			helper.assertFalse(io.github.bubba8587.bubbas_totems_artifacts.warding.Wards.isWarded(level, outside.getX() + 0.5, outside.getY(), outside.getZ() + 0.5),
+					"outside the triangle is warded");
+			helper.setBlock(corners[2], Blocks.AIR);
+			helper.assertFalse(io.github.bubba8587.bubbas_totems_artifacts.warding.Wards.isWarded(level, inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5),
+					"the loop's ward outlived a broken statue");
+			helper.succeed();
+		});
 	}
 }

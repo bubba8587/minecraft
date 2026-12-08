@@ -1,0 +1,27 @@
+{
+	"values": [
+		"minecraft:plains",
+		"minecraft:sunflower_plains",
+		"minecraft:snowy_plains",
+		"minecraft:meadow",
+		"minecraft:savanna",
+		"minecraft:savanna_plateau",
+		"minecraft:windswept_savanna",
+		"minecraft:desert",
+		"minecraft:badlands",
+		"minecraft:eroded_badlands",
+		"minecraft:beach",
+		"minecraft:snowy_beach",
+		"minecraft:stony_shore",
+		"minecraft:windswept_hills",
+		"minecraft:windswept_gravelly_hills",
+		"minecraft:stony_peaks",
+		"minecraft:snowy_slopes",
+		"minecraft:river",
+		"minecraft:frozen_river",
+		"#minecraft:is_ocean",
+		"minecraft:mushroom_fields",
+		"minecraft:frozen_peaks",
+		"minecraft:jagged_peaks"
+	]
+}

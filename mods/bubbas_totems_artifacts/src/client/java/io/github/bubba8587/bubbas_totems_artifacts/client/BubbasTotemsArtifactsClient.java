@@ -15,6 +15,11 @@ public class BubbasTotemsArtifactsClient implements ClientModInitializer {
 		// Totem of Keeping: the totem animation on respawn after a kept death.
 		KeepingEffect.initialize();
 
+		// Chisel: runes drawn on their faces.
+		io.github.bubba8587.bubbas_totems_artifacts.client.chisel.RuneRenderer.initialize();
+		io.github.bubba8587.bubbas_totems_artifacts.client.chisel.RuneParticles.initialize();
+		io.github.bubba8587.bubbas_totems_artifacts.client.chisel.RunePickerScreen.initialize();
+
 		// Totem of Clear Skies: the server's dry areas, so rain and snow aren't drawn there.
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(
 				io.github.bubba8587.bubbas_totems_artifacts.skies.ClearSkies.AreasPayload.TYPE,

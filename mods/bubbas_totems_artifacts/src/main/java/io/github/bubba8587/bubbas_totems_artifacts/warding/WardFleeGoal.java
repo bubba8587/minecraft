@@ -15,7 +15,6 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -27,7 +26,7 @@ public final class WardFleeGoal extends Goal {
 	private final PathfinderMob mob;
 	private @Nullable Entity scarer;
 	private long scaredUntil;
-	private @Nullable AABB ward;
+	private @Nullable WardShape ward;
 	private long leaveUntil;
 	private long trappedUntil;
 	private @Nullable Path path;
@@ -81,7 +80,7 @@ public final class WardFleeGoal extends Goal {
 	}
 
 	/** Walk out of area until until (game time). */
-	public void leave(AABB area, long until) {
+	public void leave(WardShape area, long until) {
 		this.ward = area;
 		this.leaveUntil = until;
 	}
@@ -135,18 +134,35 @@ public final class WardFleeGoal extends Goal {
 		return placed && mob.level().noCollision(mob, mob.getBoundingBox().deflate(0.01));
 	}
 
-	/** A path that ends outside the ward, from a few vanilla positions toward the nearest side, or null. */
+	/**
+	 * A path that ends outside the ward, or null: straight out through each side, nearest first, then a few vanilla
+	 * positions toward the nearest side.
+	 */
 	private @Nullable Path wayOut() {
-		Vec3 exit = exitPoint(ward, mob.position());
+		Vec3 from = mob.position();
+		Vec3[] sides = { WardShape.AXES[0], WardShape.AXES[1], WardShape.AXES[2], WardShape.AXES[3] };
+		java.util.Arrays.sort(sides, java.util.Comparator.comparingDouble(side -> ward.depth(from, side)));
+		for (Vec3 side : sides) {
+			Vec3 exit = from.add(side.scale(ward.depth(from, side) + 3.0));
+			Path out = mob.getNavigation().createPath(exit.x, exit.y, exit.z, 1);
+			if (endsOutside(out)) {
+				return out;
+			}
+		}
+		Vec3 exit = exitPoint(ward, from);
 		for (int i = 0; i < WardingTuning.FLEE_TRIES; i++) {
 			Vec3 pos = DefaultRandomPos.getPosTowards(mob, 16, 7, exit, Math.PI / 2);
 			Path out = pos == null ? null : mob.getNavigation().createPath(pos.x, pos.y, pos.z, 0);
-			Node end = out == null ? null : out.getEndNode();
-			if (end != null && !ward.contains(end.x + 0.5, end.y + 0.5, end.z + 0.5)) {
+			if (endsOutside(out)) {
 				return out;
 			}
 		}
 		return null;
+	}
+
+	private boolean endsOutside(@Nullable Path path) {
+		Node end = path == null ? null : path.getEndNode();
+		return end != null && !ward.contains(end.x + 0.5, end.y + 0.5, end.z + 0.5);
 	}
 
 	/** The farthest from the scarer of a few vanilla flee positions, or null if none gets farther away. */
@@ -184,12 +200,9 @@ public final class WardFleeGoal extends Goal {
 		mob.getNavigation().setSpeedModifier(close ? WardingTuning.FLEE_SPRINT_SPEED : WardingTuning.FLEE_WALK_SPEED);
 	}
 
-	/** A point a few blocks outside the box through its nearest side (walking mobs leave sideways, never up or down). */
-	static Vec3 exitPoint(AABB box, Vec3 from) {
-		double margin = 3.0;
-		Vec3 out = WardBarrier.exitNormal(box, from, false);
-		double x = out.x < 0 ? box.minX - margin : out.x > 0 ? box.maxX + margin : from.x;
-		double z = out.z < 0 ? box.minZ - margin : out.z > 0 ? box.maxZ + margin : from.z;
-		return new Vec3(x, from.y, z);
+	/** A point a few blocks outside the shape through its nearest side (walking mobs leave sideways, never up or down). */
+	static Vec3 exitPoint(WardShape shape, Vec3 from) {
+		Vec3 out = shape.exitNormal(from, false);
+		return from.add(out.scale(shape.depth(from, out) + 3.0));
 	}
 }

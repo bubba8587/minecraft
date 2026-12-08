@@ -7,7 +7,7 @@
 > |---|---|
 > | **Type** | Fabric mod |
 > | **Version** | 0.1.0 |
-> | **Requires** | Fabric API |
+> | **Requires** | Fabric API, [[Bubba's World Tweaks]] |
 > | **Side** | Client and server |
 > | **Includes** | The datapack's recipes and resource pack |
 

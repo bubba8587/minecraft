@@ -52,6 +52,10 @@ The fabric-docs warning about `-Dfabric.client.gametest.disableNetworkSynchroniz
 
 Consistent-settings defaults: FLAT world, seed `1`, no structures, `ADVANCE_TIME=false`, `ADVANCE_WEATHER=false`, `SPAWN_MOBS=false`, `RESPAWN_RADIUS=0`.
 
+- **Turning monster spawning back on takes two steps.** `gamerule spawn_mobs true` alone leaves natural monster spawning off: the server's monster flag (`ServerChunkCache.spawnEnemies`, set by `MinecraftServer.updateMobSpawningFlags` from `spawn_mobs && spawn_monsters`) only refreshes when `spawn_monsters` or the difficulty changes, and the world was created with `spawn_mobs` false. Follow it with `gamerule spawn_monsters false` then `true`. (src: `ServerChunkCache.tickChunks`, `MinecraftServer.onGameRuleChanged`)
+- Vanilla never spawns a monster within 24 blocks of the world spawn point (`NaturalSpawner.isRightDistanceToPlayerAndSpawnPoint`), which is where the test player starts: build anything that needs natural spawns elsewhere.
+- `tick sprint` runs at 20 tps in a client test (one server tick per client tick), so it saves no time.
+
 Contexts:
 - `TestSingleplayerContext` (AutoCloseable): `getWorldSave()` returns a `TestWorldSave` (`getSaveDirectory()`, `open()`), plus `getConnection()` and `getServer()`.
 - `TestServerContext`: `runCommand(String)`, `runOnServer(...)`, `computeOnServer(...)`, `waitFor(Predicate<MinecraftServer>[, timeout])`.
@@ -71,6 +75,7 @@ Contexts:
 - Camera and text: `lookAt(yaw, pitch | BlockPos)`, `typeChar(codePoint)`, `typeChars(String)`.
 - Window: `resizeWindow(w, h)`.
 - **26.x uses SDL3, not GLFW, for input.** `InputConstants.KEY_T == 23` and `KEY_RETURN == 40` are SDL scancodes. Always use `InputConstants.KEY_*` constants or key mappings; never raw GLFW numbers from old examples. (src: client `com/mojang/blaze3d/platform/InputConstants.java`)
+- **The left mouse button is 1, not 0** (SDL numbering): `pressMouse(InputConstants.MOUSE_BUTTON_LEFT)` clicks a screen button, and `AbstractWidget.isValidClickButton` accepts only `button() == 1`; a `MouseButtonInfo(0, 0)` click is silently ignored. Before a click on a screen, `setCursorPos` takes window pixels (GUI coordinates times the GUI scale). (src: client `net/minecraft/client/gui/components/AbstractWidget.java`)
 
 Screenshot options:
 - `TestScreenshotOptions.of(name)`

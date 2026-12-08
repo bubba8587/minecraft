@@ -5,7 +5,6 @@ import io.github.bubba8587.bubbas_world_tweaks.mixin.AbstractFurnaceStokerAccess
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLavaBucketItem;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -180,13 +179,9 @@ public class SoulfireLavaGameTest {
 		});
 	}
 
-	/** When Reworked Mobs is loaded, a Blaze touching Soulfire Lava transforms into a Soulfire Blaze. */
+	/** A Blaze touching Soulfire Lava transforms into Reworked Mobs' Soulfire Blaze. */
 	@GameTest(maxTicks = 40)
 	public void blazeTransformsIntoSoulfireBlaze(GameTestHelper helper) {
-		if (!FabricLoader.getInstance().isModLoaded("bubbas_reworked_mobs")) {
-			helper.succeed();
-			return;
-		}
 		helper.setBlock(SLOT, SoulfireLava.BLOCK);
 		Blaze blaze = helper.spawn(EntityTypes.BLAZE, SLOT);
 		EntityType<?> soulBlazeType = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "soulfire_blaze"));
@@ -198,13 +193,9 @@ public class SoulfireLavaGameTest {
 		});
 	}
 
-	/** With Reworked Mobs (-PwithMobs): Soulguard makes Soulfire Lava harmless (no fire, no damage); without it a pig burns. */
+	/** Reworked Mobs' Soulguard makes Soulfire Lava harmless (no fire, no damage); without it a pig burns. */
 	@GameTest(maxTicks = 80)
 	public void soulguardSwimsInSoulfireLava(GameTestHelper helper) {
-		if (!FabricLoader.getInstance().isModLoaded("bubbas_reworked_mobs")) {
-			helper.succeed();
-			return;
-		}
 		BlockPos guardedAt = SLOT;
 		BlockPos bareAt = SLOT.east(2);
 		helper.setBlock(guardedAt, SoulfireLava.BLOCK);

@@ -7,9 +7,16 @@
 		"FrozenClockMixin",
 		"GameTestHelperAccessor",
 		"MobAccessor",
-		"TestAreaCleanupMixin"
+		"TestAreaCleanupMixin",
+		"TestDespawnMixin",
+		"TickCostMixin",
+		"BlockEntityTickCostMixin",
+		"ServerTickCostMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
-	}
+	},
+	"client": [
+		"ScreenshotFovMixin"
+	]
 }

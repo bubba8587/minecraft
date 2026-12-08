@@ -67,6 +67,10 @@ public final class ModItems {
 	/** Totem of the North Wind (northwind/NorthWind): used while gliding, a rocket boost; in a beacon or as a statue, gliders get it. */
 	public static final Item TOTEM_OF_NORTH_WIND = registerNew("totem_of_north_wind", io.github.bubba8587.bubbas_totems_artifacts.northwind.TotemOfNorthWindItem::new, totem());
 
+	/** Chisel (chisel/ChiselItem): used on a block face, carves a rune there; again, the next rune. */
+	public static final Item CHISEL = registerNew("chisel", io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselItem::new,
+			new Item.Properties().stacksTo(1));
+
 	private ModItems() {
 	}
 
@@ -74,7 +78,7 @@ public final class ModItems {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, BubbasTotemsArtifacts.id(name));
 		Item item = Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
 		// Saved worlds: stacks saved under the old Reworked Mobs id load as this item (Fabric's registry alias: a
-		// lookup of an id that isn't registered falls back to its alias). Whether or not Reworked Mobs is installed.
+		// lookup of an id that isn't registered falls back to its alias).
 		BuiltInRegistries.ITEM.addAlias(Identifier.fromNamespaceAndPath(OLD_NAMESPACE, name), key.identifier());
 		return item;
 	}

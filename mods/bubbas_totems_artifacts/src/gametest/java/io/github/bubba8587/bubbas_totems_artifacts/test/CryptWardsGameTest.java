@@ -21,19 +21,14 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Warding statues and Reworked Mobs' crypts (specs/totems-artifacts/README.md, specs/graveyards.md). Milestone. Needs Bubba's
- * Reworked Mobs (-PwithMobs); passes at once without it.
+ * Warding statues and Reworked Mobs' crypts (specs/totems-artifacts/README.md, specs/graveyards.md). Milestone.
  */
 public class CryptWardsGameTest {
 	private static final String CRYPT_FIELD = TestSupport.NS + ":crypt_field";
 
 	/** A warding statue keeps a sleeper 5 blocks off asleep through an explosion; one 7 blocks off wakes. */
-	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	@GameTest(environment = "bubbas_totems_artifacts-test:crypt_wards", structure = TestSupport.FIELD, maxTicks = 40)
 	public void wardStatueKeepsNearSleepersAsleep(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		BlockPos statue = new BlockPos(3, 1, 8);
 		BlockPos near = statue.east(TotemsTuning.STATUE_RADIUS);
 		BlockPos far = statue.east(TotemsTuning.STATUE_RADIUS + 2);
@@ -56,10 +51,6 @@ public class CryptWardsGameTest {
 	 */
 	@GameTest(structure = CRYPT_FIELD, maxTicks = 40)
 	public void cryptStatuesStandInEveryWing(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		List<BlockPos> statues = Crypts.buildAll(helper);
 		helper.runAtTickTime(5, () -> {
 			Crypts.checkAsleep(helper, statues);

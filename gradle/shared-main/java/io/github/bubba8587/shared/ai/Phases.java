@@ -288,43 +288,49 @@ public final class Phases<S extends Enum<S>> implements Supplier<String> {
 		return get();
 	}
 
-	// Tracking: weak refs so capturing hooks never pin mobs in WeakHashMap
+	// Tracking: weak refs so capturing hooks never pin mobs in WeakHashMap; one lock, as mobs are built on worldgen threads too
 
 	private static final Map<Object, List<WeakReference<Phases<?>>>> TRACKED = new WeakHashMap<>();
 	private static boolean published;
 
 	/** Registers this mind under its mob, so traces and failure logs can show it. */
 	public Phases<S> track(Object mob) {
-		if (!published) {
-			published = true;
-			MindShare.publish();
+		synchronized (TRACKED) {
+			if (!published) {
+				published = true;
+				MindShare.publish();
+			}
+			List<WeakReference<Phases<?>>> list = TRACKED.computeIfAbsent(mob, k -> new ArrayList<>());
+			list.removeIf(r -> r.get() == null);
+			list.add(new WeakReference<>(this));
 		}
-		List<WeakReference<Phases<?>>> list = TRACKED.computeIfAbsent(mob, k -> new ArrayList<>());
-		list.removeIf(r -> r.get() == null);
-		list.add(new WeakReference<>(this));
 		return this;
 	}
 
-	/** Drops every tracked reference (server stop cleanup). */
+	/** Drops every tracked reference (server stop cleanup, registered by MindShare on first track). */
 	public static void clearAll() {
-		TRACKED.clear();
+		synchronized (TRACKED) {
+			TRACKED.clear();
+		}
 	}
 
 	/** Every tracked mind of a mob, one per line, or "" for none. */
 	public static String describe(Object mob) {
-		List<WeakReference<Phases<?>>> minds = TRACKED.get(mob);
-		if (minds == null) {
-			return "";
-		}
-		StringBuilder out = new StringBuilder();
-		for (Iterator<WeakReference<Phases<?>>> it = minds.iterator(); it.hasNext(); ) {
-			Phases<?> p = it.next().get();
-			if (p == null) {
-				it.remove();
-			} else {
-				out.append(out.isEmpty() ? "" : "\n").append(p.get());
+		synchronized (TRACKED) {
+			List<WeakReference<Phases<?>>> minds = TRACKED.get(mob);
+			if (minds == null) {
+				return "";
 			}
+			StringBuilder out = new StringBuilder();
+			for (Iterator<WeakReference<Phases<?>>> it = minds.iterator(); it.hasNext(); ) {
+				Phases<?> p = it.next().get();
+				if (p == null) {
+					it.remove();
+				} else {
+					out.append(out.isEmpty() ? "" : "\n").append(p.get());
+				}
+			}
+			return out.toString();
 		}
-		return out.toString();
 	}
 }

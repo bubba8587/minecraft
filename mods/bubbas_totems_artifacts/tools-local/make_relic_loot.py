@@ -17,9 +17,9 @@ TOTEMS = {"totem_of_keeping": 3, "totem_of_gathering": 3, "totem_of_fortificatio
 
 # kind: treasure rolls, totem chance per chest, shred rolls, rare chance per chest
 KINDS = {
-	"relic_vault_grand": ((4, 7), 0.45, (2, 4), 0.40),
-	"relic_vault_small": ((3, 5), 0.30, (1, 3), 0.15),
-	"relic_vault_crypt": ((2, 4), 0.20, (1, 2), 0.0),
+	"relic_vault_grand": ((4, 6), 0.30, (0, 1), 0.25),
+	"relic_vault_small": ((3, 5), 0.25, (0, 1), 0.10),
+	"relic_vault_crypt": ((2, 4), 0.15, (0, 1), 0.0),
 }
 
 
@@ -45,17 +45,15 @@ def table(name, treasure, totem, shreds, rare):
 	lv = (25, 39) if grand else (15, 30)
 	pools = [
 		{"rolls": {"type": "minecraft:uniform", "min": treasure[0], "max": treasure[1]}, "entries": [
-			item("minecraft:gold_ingot", 12, 2, 7),
-			item("minecraft:iron_ingot", 10, 3, 9),
-			item("minecraft:emerald", 10, 2, 8),
-			item("minecraft:diamond", 8 if grand else 5, 1, 4 if grand else 2),
-			item("minecraft:lapis_lazuli", 6, 4, 12),
-			item("minecraft:experience_bottle", 6, 2, 6),
-			item("minecraft:golden_apple", 5, 1, 2),
+			item("minecraft:gold_ingot", 12, 1, 4),
+			item("minecraft:iron_ingot", 10, 2, 5),
+			item("minecraft:emerald", 10, 1, 4),
+			item("minecraft:diamond", 8 if grand else 5, 1, 2 if grand else 1),
+			item("minecraft:lapis_lazuli", 6, 2, 8),
+			item("minecraft:experience_bottle", 6, 1, 3),
+			item("minecraft:golden_apple", 5),
 			item("minecraft:name_tag", 3),
 			item("minecraft:book", 6, extra=enchanted(lv)),
-			item("minecraft:diamond_sword" if grand else "minecraft:iron_sword", 3, extra=enchanted(lv)),
-			item("minecraft:diamond_chestplate" if grand else "minecraft:iron_chestplate", 3, extra=enchanted(lv)),
 		]},
 		{"rolls": {"type": "minecraft:uniform", "min": shreds[0], "max": shreds[1]}, "entries": [
 			{"type": "minecraft:item", "name": f"{NS}:relic_map_shred", "modifier": {"type": f"{NS}:random_relic_shred"}}]},
@@ -64,7 +62,7 @@ def table(name, treasure, totem, shreds, rare):
 	]
 	if rare:
 		pools.append({"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": rare}, "entries": [
-			item("minecraft:enchanted_golden_apple", 2), item("minecraft:netherite_scrap", 3, 1, 2), item("minecraft:totem_of_undying", 2),
+			item("minecraft:enchanted_golden_apple", 2), item("minecraft:netherite_scrap", 3), item("minecraft:totem_of_undying", 2),
 			item("minecraft:music_disc_pigstep", 1), item("minecraft:heart_of_the_sea", 1)]})
 	return {"type": "minecraft:chest", "pools": pools, "random_sequence": f"{NS}:chests/{name}"}
 
@@ -73,11 +71,25 @@ SOCKET = {"type": "bubbas_infused_gems:socket_random_gems", "count": 1, "infusio
 
 
 def guard_gear():
-	return {"fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": ["bubbas_infused_gems"]}],
-		"type": "minecraft:empty", "pools": [
+	return {"type": "minecraft:empty", "pools": [
 			{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:iron_chestplate", "modifier": SOCKET}]},
 			{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:iron_sword", "modifier": dict(SOCKET, prefer_harmful=0.75)}]},
 		]}
+
+
+# kind: chance per chest of one loose gem, infusion, tier
+VAULT_GEMS = {
+	"grand": (0.50, [3, 3, 4], [2, 3, 3]),
+	"small": (0.75, [2, 3, 3], [1, 2, 2]),
+	"crypt": (0.50, [2, 2, 3], [1, 2]),
+}
+
+
+def vault_gem(kind):
+	chance, infusion, tier = VAULT_GEMS[kind]
+	return {"type": "minecraft:chest", "pools": [{"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": chance}, "entries": [
+			{"type": "minecraft:item", "name": "bubbas_infused_gems:gem",
+				"modifier": {"type": "bubbas_infused_gems:random_gem", "infusion": infusion, "tier": tier, "variant": "normal"}}]}]}
 
 
 # kind: (weapon, weight) entries, enchanting levels, Infused Gems sockets (count, infusion, tier)
@@ -88,17 +100,12 @@ PRIME_WEAPONS = {
 }
 
 
-def prime_weapon(kind, gems):
+def prime_weapon(kind):
 	weapons, levels, (count, infusion, tier) = PRIME_WEAPONS[kind]
-	mods = [enchanted(levels)]
-	if gems:
-		mods.append({"type": "bubbas_infused_gems:socket_random_gems", "count": count, "gear": "weapon", "infusion": infusion, "tier": tier,
-			"variant": "normal", "prefer_harmful": 0.75})
-	entries = [{"type": "minecraft:item", "name": w, "weight": n, "modifier": mods if len(mods) > 1 else mods[0]} for w, n in weapons]
-	table = {"type": "minecraft:chest", "pools": [{"rolls": 1, "entries": entries}]}
-	if gems:
-		table = {"fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": ["bubbas_infused_gems"]}], **table}
-	return table
+	mods = [enchanted(levels), {"type": "bubbas_infused_gems:socket_random_gems", "count": count, "gear": "weapon", "infusion": infusion, "tier": tier,
+			"variant": "normal", "prefer_harmful": 0.75}]
+	entries = [{"type": "minecraft:item", "name": w, "weight": n, "modifier": mods} for w, n in weapons]
+	return {"type": "minecraft:chest", "pools": [{"rolls": 1, "entries": entries}]}
 
 
 def main():
@@ -109,10 +116,11 @@ def main():
 	path = OUT / "relic_vault" / "guard_gear.json"
 	path.parent.mkdir(parents=True, exist_ok=True)
 	path.write_text(json.dumps(guard_gear(), indent=2) + "\n")
+	for kind in VAULT_GEMS:
+		(OUT / "relic_vault" / f"gem_{kind}.json").write_text(json.dumps(vault_gem(kind), indent=2) + "\n")
 	for kind in PRIME_WEAPONS:
-		for gems in (False, True):
-			path = OUT / "relic_vault" / f"prime_weapon_{kind}{'_gems' if gems else ''}.json"
-			path.write_text(json.dumps(prime_weapon(kind, gems), indent=2) + "\n")
+		path = OUT / "relic_vault" / f"prime_weapon_{kind}.json"
+		path.write_text(json.dumps(prime_weapon(kind), indent=2) + "\n")
 
 
 if __name__ == "__main__":

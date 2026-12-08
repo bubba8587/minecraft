@@ -1,0 +1,14 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"salt": 20261207,
+		"separation": 11,
+		"spacing": 34
+	},
+	"structures": [
+		{
+			"structure": "bubbas_wanderings:wishing_well",
+			"weight": 1
+		}
+	]
+}

@@ -30,7 +30,7 @@ The **mining curve** controls how much slower than vanilla each tool mines in [[
 ## Pickaxes too weak for a block
 
 - A pickaxe too weak for a block (matching vanilla: copper or stone on gold, diamond, or redstone ore; iron on obsidian) still breaks it—at vanilla's slow no-drop speed plus the tier's slowdown—and the block drops nothing. A copper pickaxe on gold ore takes about 4.8 seconds.
-- While mining a block that will not drop, the pickaxe bounces off with a metallic tink and spark particles: first after 4 ticks, then once per second. Bare hands and non-tools do not trigger this cue.
+- While mining a block that will not drop, the pickaxe bounces off with a metallic tink and angry-villager puffs: first after 4 ticks, then once per second. Bare hands and non-tools do not trigger this cue.
 
 ## Bare hands
 

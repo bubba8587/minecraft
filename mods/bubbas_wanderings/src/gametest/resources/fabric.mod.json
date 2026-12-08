@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "bubbas_wanderings-test",
+	"version": "1.0.0",
+	"name": "Bubba's Wanderings Tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"io.github.bubba8587.bubbas_wanderings.test.BubbasWanderingsCoreGameTest"
+		],
+		"bubba-milestone-gametest": [
+			"io.github.bubba8587.bubbas_wanderings.test.WandererGameTest",
+			"io.github.bubba8587.bubbas_wanderings.test.WanderersMilestoneGameTest",
+			"io.github.bubba8587.bubbas_wanderings.test.BubbasWanderingsMilestoneGameTest",
+			"io.github.bubba8587.bubbas_wanderings.test.StructuresMilestoneGameTest",
+			"io.github.bubba8587.bubbas_wanderings.test.BusySceneGameTest"
+		],
+		"bubba-report-gametest": [
+			"io.github.bubba8587.bubbas_wanderings.test.BubbasWanderingsReports",
+			"io.github.bubba8587.bubbas_wanderings.test.BusySceneReports"
+		],
+		"fabric-client-gametest": [
+			"io.github.bubba8587.bubbas_wanderings.test.BubbasWanderingsClientGameTest",
+			"io.github.bubba8587.bubbas_wanderings.test.WanderersClientGameTest",
+			"io.github.bubba8587.bubbas_wanderings.test.StructuresClientGameTest",
+			"io.github.bubba8587.bubbas_wanderings.test.ProbeClientGameTest"
+		]
+	}
+}

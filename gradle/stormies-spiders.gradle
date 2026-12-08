@@ -1,7 +1,8 @@
 // dte:C1
 // Stormie's Spiders (Modrinth stormies-spiders, LGPL-2.1+), a required dependency of Bubba's Reworked Mobs (owner,
-// specs/spiders/README.md "Walls and ceilings"). Applied by every build that runs Reworked Mobs in a dev game: Reworked Mobs
-// itself, Totems & Artifacts with -PwithMobs, and testworldshots.
+// specs/spiders/README.md "Walls and ceilings"). Applied by every build that runs Reworked Mobs in a dev game: by
+// gradle/bubbas-deps.gradle for Reworked Mobs and every mod that requires it, and by testworldshots and postershots.
+// Applying it twice is harmless.
 //
 // Dev-run workaround: Stormie's jar has a log4j2.xml at its root, so on the runtime classpath Fabric Loader's library
 // classifier files it as a game library (it's added to the classpath next to log4j and gson before mod discovery) and
@@ -11,6 +12,7 @@
 //
 // Pinned by Modrinth version ID: the version number 3.3.1-fabric is shared with a 1.21.1 build, and the maven serves
 // that one for the number (docs/knowledge/libraries/README.md).
+if (project.ext.has('stormiesSpidersCoords')) return
 ext.stormiesSpidersCoords = 'maven.modrinth:stormies-spiders:jTOAPFV5'
 
 configurations {

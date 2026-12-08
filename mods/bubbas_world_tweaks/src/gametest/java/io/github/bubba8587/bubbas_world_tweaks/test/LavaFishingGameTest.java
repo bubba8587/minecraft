@@ -15,7 +15,6 @@ import io.github.bubba8587.bubbas_world_tweaks.fishing.PhasingConsumeEffect;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireHook;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -58,36 +57,38 @@ import net.minecraft.world.phys.Vec3;
 
 /** Lava fishing (specs/world-tweaks/lava-fishing.md): a real hook in a 7x7, 2-deep pool, caught with the rod. */
 public class LavaFishingGameTest {
-	/** Every item the lava tables can give (catch, junk, treasure). */
-	static final Set<Item> LAVA_ITEMS = withModded(Set.of(LavaFish.MAGMA_COD, LavaFish.EMBER_SALMON, LavaFish.BLAZE_PUFFER,
+	/** Every item the lava tables can give (catch, junk, treasure); looked up when a test runs, after every mod has registered. */
+	static Set<Item> lavaItems() {
+		return withModded(withModded(Set.of(LavaFish.MAGMA_COD, LavaFish.EMBER_SALMON, LavaFish.BLAZE_PUFFER,
 			Items.CHARCOAL, Items.COAL, Items.NETHERRACK, Items.BASALT, Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.MAGMA_CREAM, Items.BLAZE_POWDER,
-			Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.GILDED_BLACKSTONE, Items.ENCHANTED_BOOK), "bubbas_extra_recipes:quartz_shard");
-	static final Set<Item> SOUL_LAVA_ITEMS = withModded(withModded(withModded(Set.of(LavaFish.BONEFISH, LavaFish.SOUL_SALMON, LavaFish.GHOST_PUFFER,
+			Items.GHAST_TEAR, Items.BLAZE_ROD, Items.GOLD_INGOT, Items.GILDED_BLACKSTONE, Items.ENCHANTED_BOOK), "bubbas_extra_recipes:quartz_shard"), "bubbas_infused_gems:gem");
+	}
+
+	static Set<Item> soulLavaItems() {
+		return withModded(withModded(withModded(Set.of(LavaFish.BONEFISH, LavaFish.SOUL_SALMON, LavaFish.GHOST_PUFFER,
 			Items.BONE, Items.BONE_MEAL, Items.CHARCOAL, Items.BASALT,
 			Items.GHAST_TEAR, Items.GOLD_INGOT, Items.EXPERIENCE_BOTTLE, Items.ENCHANTED_BOOK), "bubbas_reworked_mobs:soul_blaze_powder"), "bubbas_reworked_mobs:soul_blaze_rod"),
 			"bubbas_extra_recipes:quartz_shard");
+	}
+
 	private static final int SURFACE = 2;
 	private static final BlockPos CENTER = new BlockPos(3, SURFACE, 3);
 
 	/** A hook floats on lava, bites, counts as open lava, and its catch comes from the lava table and clears the lava. */
 	@GameTest(maxTicks = 600)
 	public void hookFloatsAndCatchesInLava(GameTestHelper helper) {
-		fish(helper, Blocks.LAVA, LAVA_ITEMS);
+		fish(helper, Blocks.LAVA, lavaItems());
 	}
 
 	/** The same in Soulfire Lava, from the Soulfire Lava table. */
 	@GameTest(maxTicks = 600)
 	public void hookFloatsAndCatchesInSoulfireLava(GameTestHelper helper) {
-		fish(helper, SoulfireLava.BLOCK, SOUL_LAVA_ITEMS);
+		fish(helper, SoulfireLava.BLOCK, soulLavaItems());
 	}
 
-	/** With Reworked Mobs (-PwithMobs): Soulguard, Soulflame and Soulfire Aspect books and Soul Blaze Rods are in the Soulfire Lava treasure. */
+	/** Reworked Mobs' Soulguard, Soulflame and Soulfire Aspect books and Soul Blaze Rods are in the Soulfire Lava treasure. */
 	@GameTest
 	public void soulBooksInSoulfireLavaTreasure(GameTestHelper helper) {
-		if (!FabricLoader.getInstance().isModLoaded("bubbas_reworked_mobs")) {
-			helper.succeed();
-			return;
-		}
 		LootTable table = helper.getLevel().getServer().reloadableRegistries().getLootTable(LavaFishing.SOULFIRE_LAVA_TREASURE);
 		LootParams params = new LootParams.Builder(helper.getLevel())
 				.withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
@@ -157,18 +158,18 @@ public class LavaFishingGameTest {
 		new ItemStack(item).finishUsingItem(helper.getLevel(), eater);
 		helper.assertTrue(soul || eater.getRemainingFireTicks() > 0, item + " didn't set its eater on fire");
 		boolean phasing = eater.getActiveEffects().stream().anyMatch(e -> e.getEffect().is(Identifier.parse("bubbas_reworked_mobs:phasing")));
-		helper.assertTrue(phasing == (soul && SoulfireHook.mobsLoaded()), item + (phasing ? " started" : " didn't start") + " Phasing");
+		helper.assertTrue(phasing == soul, item + (phasing ? " started" : " didn't start") + " Phasing");
 		helper.getLevel().getServer().getPlayerList().remove(eater);
 	}
 
-	/** The set, plus an item another of our mods adds to these tables when it is loaded. */
+	/** The set, plus an item another of our mods adds to these tables. */
 	private static Set<Item> withModded(Set<Item> items, String modded) {
 		Set<Item> all = new HashSet<>(items);
-		BuiltInRegistries.ITEM.getOptional(Identifier.parse(modded)).ifPresent(all::add);
+		all.add(BuiltInRegistries.ITEM.getOptional(Identifier.parse(modded)).orElseThrow());
 		return all;
 	}
 
-	/** With Reworked Mining (-PwithMining): both lava treasures give enchanted quartz gear; with Extra Recipes (-PwithRecipes), both junks give quartz shards. */
+	/** Extra Recipes' quartz shards come out of both junks (Reworked Mining's quartz gear in the treasures: its own MiningMilestoneGameTest). */
 	@GameTest
 	public void moddedLavaFishingLoot(GameTestHelper helper) {
 		LootParams params = new LootParams.Builder(helper.getLevel())
@@ -176,20 +177,15 @@ public class LavaFishingGameTest {
 				.withParameter(LootContextParams.TOOL, new ItemStack(Items.FISHING_ROD))
 				.create(LootContextParamSets.FISHING);
 		var tables = helper.getLevel().getServer().reloadableRegistries();
-		var quartz = BuiltInRegistries.ITEM.getOptional(Identifier.parse("bubbas_reworked_mining:quartz_sword"));
-		var shard = BuiltInRegistries.ITEM.getOptional(Identifier.parse("bubbas_extra_recipes:quartz_shard"));
-		for (var pair : List.of(List.of(LavaFishing.LAVA_TREASURE, LavaFishing.LAVA_JUNK), List.of(LavaFishing.SOULFIRE_LAVA_TREASURE, LavaFishing.SOULFIRE_LAVA_JUNK))) {
-			boolean gear = false, shards = false;
-			for (int i = 0; i < 400; i++) {
-				for (ItemStack st : tables.getLootTable(pair.get(0)).getRandomItems(params)) {
-					gear |= BuiltInRegistries.ITEM.getKey(st.getItem()).toString().startsWith("bubbas_reworked_mining:quartz_") && st.isEnchanted();
-				}
-				for (ItemStack st : tables.getLootTable(pair.get(1)).getRandomItems(params)) {
-					shards |= shard.isPresent() && st.is(shard.get());
+		Item shard = BuiltInRegistries.ITEM.getOptional(Identifier.parse("bubbas_extra_recipes:quartz_shard")).orElseThrow();
+		for (var junk : List.of(LavaFishing.LAVA_JUNK, LavaFishing.SOULFIRE_LAVA_JUNK)) {
+			boolean shards = false;
+			for (int i = 0; i < 400 && !shards; i++) {
+				for (ItemStack st : tables.getLootTable(junk).getRandomItems(params)) {
+					shards |= st.is(shard);
 				}
 			}
-			helper.assertTrue(gear == quartz.isPresent(), pair.get(0).identifier() + ": enchanted quartz gear " + gear);
-			helper.assertTrue(shards == shard.isPresent(), pair.get(1).identifier() + ": quartz shards " + shards);
+			helper.assertTrue(shards, junk.identifier() + ": no quartz shards in 400 rolls");
 		}
 		helper.succeed();
 	}
@@ -268,10 +264,6 @@ public class LavaFishingGameTest {
 	/** With Reworked Mobs: Soulfire Lava junk holds Soul Blaze Powder, and neither junk table holds the other's powder. */
 	@GameTest
 	public void soulBlazePowderInSoulfireLavaJunk(GameTestHelper helper) {
-		if (!FabricLoader.getInstance().isModLoaded("bubbas_reworked_mobs")) {
-			helper.succeed();
-			return;
-		}
 		Item soulPowder = BuiltInRegistries.ITEM.getValue(Identifier.parse("bubbas_reworked_mobs:soul_blaze_powder"));
 		LootParams params = new LootParams.Builder(helper.getLevel())
 				.withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
@@ -301,23 +293,18 @@ public class LavaFishingGameTest {
 		FishingHook hook = cast(helper, player);
 		helper.runAfterDelay(40, () -> {
 			helper.assertTrue(hook.isRemoved(), "an unenchanted rod's line should burn up in lava");
-			if (SoulfireHook.mobsLoaded()) {
-				pool(helper, SoulfireLava.BLOCK);
-				player.setItemInHand(InteractionHand.MAIN_HAND, rodFor(helper, Blocks.LAVA.defaultBlockState().getFluidState()));
-				FishingHook soul = cast(helper, player);
-				helper.runAfterDelay(40, () -> {
-					helper.assertTrue(soul.isRemoved(), "Fire Fishing alone shouldn't fish Soulfire Lava; it needs Soulguard");
-					helper.getLevel().getServer().getPlayerList().remove(player);
-					helper.succeed();
-				});
-			} else {
+			pool(helper, SoulfireLava.BLOCK);
+			player.setItemInHand(InteractionHand.MAIN_HAND, rodFor(helper, Blocks.LAVA.defaultBlockState().getFluidState()));
+			FishingHook soul = cast(helper, player);
+			helper.runAfterDelay(40, () -> {
+				helper.assertTrue(soul.isRemoved(), "Fire Fishing alone shouldn't fish Soulfire Lava; it needs Soulguard");
 				helper.getLevel().getServer().getPlayerList().remove(player);
 				helper.succeed();
-			}
+			});
 		});
 	}
 
-	/** Fire Fishing is treasure, from piglins and Nether chests; with Reworked Mobs, Soulguard goes on a rod too (from a book). */
+	/** Fire Fishing is treasure, from piglins and Nether chests; Reworked Mobs' Soulguard goes on a rod too (from a book). */
 	@GameTest
 	public void lavaEnchantmentsFitRods(GameTestHelper helper) {
 		var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
@@ -345,15 +332,13 @@ public class LavaFishingGameTest {
 			}
 		}
 		helper.assertTrue(barterBook && barterRod && chestBook, "Fire Fishing: barter book " + barterBook + ", barter rod " + barterRod + ", fortress chest book " + chestBook);
-		if (SoulfireHook.mobsLoaded()) {
-			var soulguard = enchantments.getOrThrow(LavaFishing.SOULGUARD);
-			helper.assertTrue(soulguard.value().canEnchant(rod), "Soulguard should go on a rod");
-			helper.assertTrue(!soulguard.value().isPrimaryItem(rod), "Soulguard on rods is anvil-only (it's treasure anyway)");
-		}
+		var soulguard = enchantments.getOrThrow(LavaFishing.SOULGUARD);
+		helper.assertTrue(soulguard.value().canEnchant(rod), "Soulguard should go on a rod");
+		helper.assertTrue(!soulguard.value().isPrimaryItem(rod), "Soulguard on rods is anvil-only (it's treasure anyway)");
 		helper.succeed();
 	}
 
-	/** A fishing rod with the enchantment this lava needs (Fire Fishing, or Soulguard for Soulfire Lava with Reworked Mobs). */
+	/** A fishing rod with the enchantment this lava needs (Fire Fishing, or Soulguard for Soulfire Lava). */
 	static ItemStack rodFor(GameTestHelper helper, FluidState lava) {
 		ItemStack rod = new ItemStack(Items.FISHING_ROD);
 		rod.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(LavaFishing.needs(lava)), 1);

@@ -1,0 +1,10 @@
+{
+  "gives": {
+    "id": "minecraft:silence_armor_trim_smithing_template"
+  },
+  "max_uses": 1,
+  "wants": {
+    "count": 6,
+    "id": "bubbas_wanderings:wanderite"
+  }
+}

@@ -75,7 +75,7 @@
 
 - **Core:** `captainSummonsWhenItFightsAPlayer` (body in `CaptainGameTest`).
 - **Milestone `CaptainGameTest`:** the phase cuts damage to a quarter, summons 1-3, ends, and comes back after 4 hits; melee within 1.5x a wither skeleton's; 100 loot rolls (1-2 shards each, a helm and bones turn up; 100 player kills: a skull turns up; no skull without a player kill); four shards craft a star; a Soulfire Blaze shoots charges, never vanilla fireballs; a charge hits harder than a fireball; charges place soul fire on soul sand and fire on netherrack; a helm-wearing mob takes nothing in soul fire and is hurt in fire (with the Soulguard tests in `SoulfireGameTest`, which also checks the helm carries Soulguard I); summoned blazes burn out on the captain's death; `summonsBlazesClearOfALowCeiling` (in a 3-high, 3-wide corridor no blaze appears inside a block); `summonedBlazeKeepsBurningWhileItsCaptainIsUnloaded` (a captain unloaded far off keeps his blaze; a removed one's blaze burns out); no captain outside a fortress.
-- **Warded:** Totems & Artifacts' `WardingGameTest.pulseBreaksAWitherCaptainsSummoning` (`-PwithMobs`): a pulse takes a summoning captain to WARDED within 3 ticks, the summoning broken off, and it backs off.
+- **Warded:** Totems & Artifacts' `WardingGameTest.pulseBreaksAWitherCaptainsSummoning`: a pulse takes a summoning captain to WARDED within 3 ticks, the summoning broken off, and it backs off.
 - **Client part `captain`** (`CaptainClientGameTest`): captain-summon-front/side, soulfire-blaze, helm-front/side/close (armour stand), captain-normal, helm-icon (hotbar).
 
 ## Milestone test objectives (no test yet)

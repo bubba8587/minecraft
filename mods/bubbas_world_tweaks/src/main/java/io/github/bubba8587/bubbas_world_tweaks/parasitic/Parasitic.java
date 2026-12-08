@@ -10,6 +10,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -44,6 +45,7 @@ public final class Parasitic {
 	}
 
 	public static void initialize() {
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> NEXT_BITE.clear());
 		ServerTickEvents.END_LEVEL_TICK.register(level -> {
 			if (level.getGameTime() % 20 != 0) {
 				return;
@@ -102,10 +104,12 @@ public final class Parasitic {
 			health *= damaged / repair;
 			repair = damaged;
 		}
+		// mend before the hurt: a lethal bite drops the item already mended
+		host.stack().setDamageValue(Math.max(0, damaged - Math.round(repair)));
 		if (!player.hurtServer(level, level.damageSources().source(DAMAGE), health)) {
+			host.stack().setDamageValue(damaged);
 			return false; // no health taken (just hit, invulnerable): no repair, try again next second
 		}
-		host.stack().setDamageValue(Math.max(0, damaged - Math.round(repair)));
 		io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(player, player.isDeadOrDying() ? "parasitic_death" : "parasitic_mend");
 		return true;
 	}

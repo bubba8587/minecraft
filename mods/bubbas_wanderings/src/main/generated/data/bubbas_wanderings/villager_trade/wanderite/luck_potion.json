@@ -1,0 +1,15 @@
+{
+  "gives": {
+    "components": {
+      "minecraft:potion_contents": {
+        "potion": "minecraft:luck"
+      }
+    },
+    "id": "minecraft:potion"
+  },
+  "max_uses": 2,
+  "wants": {
+    "count": 2,
+    "id": "bubbas_wanderings:wanderite"
+  }
+}

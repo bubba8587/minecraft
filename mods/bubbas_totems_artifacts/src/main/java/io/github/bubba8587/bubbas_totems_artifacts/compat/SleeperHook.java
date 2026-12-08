@@ -13,17 +13,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import net.fabricmc.loader.api.FabricLoader;
-
-/**
- * Everything that touches Reworked Mobs' sleepers and endermen; does nothing without it
- * (specs/totems-artifacts/independence.md).
- */
+/** Everything that touches Reworked Mobs' sleepers and endermen (specs/totems-artifacts/independence.md). */
 public interface SleeperHook {
-	/** No sleepers: Reworked Mobs isn't installed. */
-	SleeperHook NONE = new SleeperHook() {
-	};
-
 	/** The hook for this game, picked once. */
 	static SleeperHook get() {
 		return Holder.HOOK;
@@ -56,7 +47,7 @@ public interface SleeperHook {
 
 	/**
 	 * Starts the Totem of the Beginning's ripple: the ground round {@code centre} goes back to how it generated (Reworked
-	 * Mobs' endermen's target world). False when it can't (no Reworked Mobs, or no generated terrain here).
+	 * Mobs' endermen's target world). False when it can't (no generated terrain here).
 	 */
 	default boolean restoreAround(ServerLevel level, BlockPos centre, int radius, int ticksPerBlock) {
 		return false;
@@ -92,25 +83,24 @@ public interface SleeperHook {
 		return false;
 	}
 
-	/** Puts {@code stack} on a Reworked Mobs loot display at {@code pos}; false without that mod. */
+	/** Puts {@code stack} on a Reworked Mobs loot display at {@code pos}; false if it can't. */
 	default boolean placeDisplay(net.minecraft.world.level.LevelAccessor level, BlockPos pos, net.minecraft.core.Direction facing, ItemStack stack) {
 		return false;
 	}
 
-	/** Plants {@code stack} point-down on a Reworked Mobs loot display at {@code pos}; false without that mod. */
+	/** Plants {@code stack} point-down on a Reworked Mobs loot display at {@code pos}; false if it can't. */
 	default boolean placeStuckDisplay(net.minecraft.world.level.LevelAccessor level, BlockPos pos, net.minecraft.core.Direction facing, ItemStack stack) {
 		return false;
 	}
 
-	/** A sitting skeleton sleeper in {@code gear} at {@code pos}; false without Reworked Mobs. */
+	/** A sitting skeleton sleeper in {@code gear} at {@code pos}; false if it can't. */
 	default boolean placeSittingSleeper(net.minecraft.world.level.LevelAccessor level, BlockPos pos, net.minecraft.core.Direction facing,
 			java.util.Map<net.minecraft.world.entity.EquipmentSlot, ItemStack> gear) {
 		return false;
 	}
 
 	final class Holder {
-		private static final SleeperHook HOOK = FabricLoader.getInstance().isModLoaded("bubbas_reworked_mobs")
-				? new ReworkedMobsSleepers() : NONE;
+		private static final SleeperHook HOOK = new ReworkedMobsSleepers();
 
 		private Holder() {
 		}

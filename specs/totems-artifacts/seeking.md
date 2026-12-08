@@ -6,7 +6,7 @@ Part of the [Bubba's Totems & Artifacts spec](README.md).
 ## Targets
 
 - The totem points to a **random target**: a structure or a biome of the holder's dimension, half and half (owner, 2026-11-26). Reaching it records the find and picks the next target from there.
-- **Structures:** every structure whose structure set uses a random-spread or concentric-rings placement in this dimension (vanilla's and other mods', e.g. deep-sea fortresses, crypt yards, monster camps; relic vaults use their own placement, so the maps stay the way to them). A random structure set first, then a random structure in it, so the five village kinds or seven ruined portal kinds don't crowd out the rest.
+- **Structures:** every structure whose structure set uses a random-spread or concentric-rings placement in this dimension (vanilla's and other mods', e.g. deep-sea fortresses, crypt yards, monster camps; relic vaults use their own placement, so the maps stay the way to them), excluding any structure tagged `#c:hidden_from_locator_selection` (`SeekKinds.HIDDEN`, used by Wanderings to keep its puzzle structures out of the locator pool; a saved target that becomes hidden rerolls on the next check). A random structure set first, then a random structure in it, so the five village kinds or seven ruined portal kinds don't crowd out the rest.
 - **Biomes:** every biome the dimension's biome source can make, never the one under the holder.
 - **No POIs** (owner): vanilla only knows POIs in chunks that have generated.
 - **Mystery** (owner): the tooltip shows only the count; the target's name appears when it is found.

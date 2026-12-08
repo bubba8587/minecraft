@@ -114,8 +114,50 @@ test {
 	// Disk: the game writes logs/ into the working folder; keep it under build/.
 	workingDir = junitDir
 	doFirst { junitDir.mkdirs() }
-	testLogging { events 'failed'; exceptionFormat 'full'; showStandardStreams = true }
+	testLogging { events 'failed'; exceptionFormat = 'full'; showStandardStreams = true }
 }
+
+// Partial-output guard (specs/build.md "One build per checkout"): every mixin named in a *.mixins.json has its class in
+// the compiled output, checked before the jar is built or a game or test JVM starts from those folders.
+def registerMixinCheck = { String taskName, List<String> setNames ->
+	tasks.register(taskName) { t ->
+		group = 'verification'
+		description = "Fails when a mixin listed in a *.mixins.json of ${setNames.join('/')} has no compiled class."
+		def sets = setNames.collect { sourceSets.findByName(it) }.findAll { it != null }
+		t.dependsOn(sets.collect { it.classesTaskName })
+		def classDirs = files(sets.collect { it.output.classesDirs })
+		def resourceDirs = files(sets.collect { it.output.resourcesDir })
+		def label = "${project.path}:${taskName}"
+		def projectPath = project.path
+		t.doLast {
+			def roots = classDirs.files.findAll { it.isDirectory() }
+			def missing = []
+			def listed = 0
+			resourceDirs.files.findAll { it.isDirectory() }.each { dir ->
+				dir.listFiles().findAll { it.name.endsWith('.mixins.json') }.sort { it.name }.each { f ->
+					def json = new groovy.json.JsonSlurper().parse(f)
+					['mixins', 'client', 'server'].each { key ->
+						(json[key] ?: []).each { name ->
+							listed++
+							def rel = "${json.package}.${name}".replace('.', '/') + '.class'
+							if (!roots.any { new File(it, rel).isFile() }) missing << "${f.name}: ${json.package}.${name}"
+						}
+					}
+				}
+			}
+			if (!missing.isEmpty()) {
+				throw new GradleException("${label}: ${missing.size()} of ${listed} mixin classes are missing from the compiled output:\n  " +
+						missing.join('\n  ') + "\nA listed mixin has no source file, or the output is partial (was another Gradle build " +
+						"writing it?): run `./gradlew ${projectPath}:classes` again (specs/build.md \"One build per checkout\").")
+			}
+		}
+	}
+}
+registerMixinCheck('checkMixinClasses', ['main', 'client'])
+registerMixinCheck('checkTestMixinClasses', ['main', 'client', 'gametest'])
+tasks.named('jar') { dependsOn 'checkMixinClasses' }
+tasks.matching { it.name in ['test', 'runClient', 'runServer', 'runDatagen'] }.configureEach { dependsOn 'checkMixinClasses' }
+tasks.matching { it.name in ['runGameTest', 'runClientGameTest'] }.configureEach { dependsOn 'checkTestMixinClasses' }
 
 // Test-lite (specs/quality.md, "Test suites"): two server game test suites. Core (the classes under "fabric-gametest" in
 // src/gametest/resources/fabric.mod.json, a small smoke set) runs on every build. Milestone (the classes under
@@ -128,9 +170,10 @@ def suite = milestoneTests ? 'full' : 'core'
 def reportName = providers.gradleProperty('report')
 def reportRun = reportName.isPresent()
 // Shared core tests for published mods (gradle/shared-gametest/): added to every published mod's gametest source set and
-// core entrypoints. NamesGameTest: every id other mods display has an en_us name (specs/compat.md).
+// core entrypoints. NamesGameTest: every id other mods display has an en_us name (specs/compat.md). PickBlockGameTest:
+// middle-click on every block and placed entity of ours gives an item (specs/quality.md "Pick block").
 def publishedMod = !(project.findProperty('internal') == 'true')
-def sharedCoreTests = publishedMod ? ['io.github.bubba8587.shared.test.NamesGameTest'] : []
+def sharedCoreTests = publishedMod ? ['io.github.bubba8587.shared.test.NamesGameTest', 'io.github.bubba8587.shared.test.PickBlockGameTest'] : []
 // Dev32xPacks (client entrypoint of the test mod): registers each mod's resourcepacks/<modid>_32x/ as a built-in pack
 // in test runs only, for the -32x screenshots. Players get those textures from resourcepacks/bubbas_32x (B16).
 def sharedDev32xPacks = 'io.github.bubba8587.shared.test.Dev32xPacks'
@@ -193,10 +236,9 @@ def gametestFingerprintFiles = files(sourceSets.main.output, sourceSets.client.o
 		gametestExtraJars, devAddMods, rootProject.file('gradle.properties'))
 def gametestMarker = layout.buildDirectory.file('gametest/passed.fingerprint')
 def forceGametests = providers.gradleProperty('rerunGametests').isPresent()
-def withFlags = providers.gradlePropertiesPrefixedBy('with').map { m -> m.findAll { k, v -> k ==~ /with[A-Z].*/ }.collect { k, v -> "${k}=${v}" }.sort().join(',') }
 def fingerprintOf = { FileCollection fc ->
 	def md = java.security.MessageDigest.getInstance('SHA-256')
-	md.update("flags|${withFlags.getOrElse('')}|extra=${extraModsProp.getOrElse('')}\n".bytes)
+	md.update("extra=${extraModsProp.getOrElse('')}\n".bytes)
 	fc.asFileTree.files.sort { it.path }.each { f -> md.update("${f.path}|${f.length()}|${f.lastModified()}\n".bytes) }
 	md.digest().encodeHex().toString()
 }
@@ -204,7 +246,6 @@ tasks.matching { it.name == 'runGameTest' }.configureEach { t ->
 	def gametestFilter = providers.gradleProperty('gametestFilter')
 	t.inputs.files(gametestInputs).withPropertyName('gametestFingerprintInputs')
 	t.inputs.property('gametestSuite', suite)
-	t.inputs.property('gametestWithFlags', withFlags)
 	t.onlyIf("code or resources changed since the last passing ${suite} game test run") {
 		def m = gametestMarker.get().asFile
 		if (forceGametests || reportRun || gametestFilter.isPresent() || !m.exists()) return true
@@ -255,6 +296,29 @@ tasks.matching { it.name == 'runClientGameTest' }.configureEach { t ->
 	if (clientTestsFilter.isPresent()) {
 		t.jvmArgs("-Dbubba.clientTests=${clientTestsFilter.get()}")
 	}
+	// Playtest mirror (tools/probe.py): -Pprobe=<json> names the seed, spot and radius the "probe" part reads.
+	def probeFile = providers.gradleProperty('probe')
+	if (probeFile.isPresent()) {
+		t.jvmArgs("-Dbubba.probe=${file(probeFile.get()).absolutePath}")
+	}
+}
+
+// Cristel Lib opt-out (specs/compat.md, Cristel Lib): data/cristellib/auto_config/<modid>.json turns off its auto
+// structure config for this mod, so our structure spacing is never frozen in a player's config.
+if (publishedMod) {
+	def cristelOptOut = rootProject.file('gradle/shared-main/resources/cristellib_auto_config.json')
+	def cristelName = "${modIdForShared}.json"
+	tasks.named('processResources', ProcessResources) {
+		from(cristelOptOut) {
+			into 'data/cristellib/auto_config'
+			rename { cristelName }
+		}
+	}
+}
+
+// Our mods this one requires, on the dev game's classpath (B22 oneModSet): gradle/bubbas-deps.gradle.
+if (publishedMod) {
+	apply from: rootProject.file('gradle/bubbas-deps.gradle')
 }
 
 // Modrinth upload (specs/releasing.md): `./gradlew :<mod>:modrinth`, from CI on a release tag. Only for a mod whose
@@ -282,12 +346,17 @@ if (publishedMod) {
 		dependencies {
 			required.project 'fabric-api'
 			listOf('modrinth_required').each { required.project it }
+			bubbasModrinthRequired.each { required.project it }
 			listOf('modrinth_optional').each { optional.project it }
 		}
 		debugMode = dryRun
 	}
 	tasks.named('modrinth') {
 		onlyIf('modrinth_project is set (B14 cleared)') { !mrProject.isEmpty() }
+		def unpublished = bubbasUnpublished
+		doFirst {
+			if (!unpublished.isEmpty()) throw new GradleException("Requires ${unpublished.join(', ')}, not on Modrinth yet (no modrinth_project): release those first")
+		}
 		if (body.exists()) dependsOn tasks.named('modrinthSyncBody')
 	}
 	tasks.named('modrinthSyncBody') { onlyIf('set, and not a dry run') { !mrProject.isEmpty() && !dryRun } }

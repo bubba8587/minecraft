@@ -1,0 +1,32 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_wanderite": {
+			"conditions": {
+				"items": [
+					{
+						"items": "bubbas_wanderings:wanderite"
+					}
+				]
+			},
+			"trigger": "minecraft:inventory_changed"
+		},
+		"has_the_recipe": {
+			"conditions": {
+				"recipes": "bubbas_wanderings:wanderite_block"
+			},
+			"trigger": "minecraft:recipe_unlocked"
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_wanderite"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"bubbas_wanderings:wanderite_block"
+		]
+	}
+}

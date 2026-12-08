@@ -1,0 +1,14 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"salt": 20261208,
+		"separation": 3,
+		"spacing": 10
+	},
+	"structures": [
+		{
+			"structure": "bubbas_wanderings:flagpole",
+			"weight": 1
+		}
+	]
+}

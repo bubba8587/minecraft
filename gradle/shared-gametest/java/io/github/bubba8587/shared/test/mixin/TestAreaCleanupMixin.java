@@ -56,5 +56,6 @@ abstract class TestAreaCleanupMixin {
 				.filter(p -> p.getGameProfile().name().startsWith("test-") && area.contains(p.position())).toList();
 		players.forEach(p -> level.getServer().getPlayerList().remove(p));
 		StructureUtils.clearSpaceForStructure(box, level);
+		TestCleanup.wipeArea(level, box);
 	}
 }

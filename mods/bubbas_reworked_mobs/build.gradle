@@ -2,34 +2,21 @@ plugins {
 	id 'net.fabricmc.fabric-loom'
 }
 apply from: rootProject.file('gradle/fabric-mod.gradle')
-apply from: rootProject.file('gradle/stormies-spiders.gradle')
 
-// No dependency on Bubba's Totems & Artifacts in either direction at build time: it reaches sleepers through this
-// mod's api/Sleepers (specs/totems-artifacts/independence.md, "Independence"), and this mod never touches it.
-// Optional link to Bubba's Reworked Beacons (like Totems & Artifacts): compiled against it only; its payload
-// entrypoint loads compat/FabricatorBeaconPayload when it's installed (specs/mob-factory/README.md, debuffs).
-// -PwithBeacons also puts its jar on the game's classpath, so a Fabricator's paired beacons hang upside down, show
-// their beam and run the heart in the `factories` client test and the game tests.
-evaluationDependsOn(':bubbas_reworked_beacons')
-def beaconsJar = files(rootProject.project(':bubbas_reworked_beacons').tasks.named('jar').flatMap { it.archiveFile })
-// -PwithGems puts Bubba's Infused Gems on the game's classpath: noble crypt sleepers' gear then gets gems (grave/NobleFinery).
-evaluationDependsOn(':bubbas_infused_gems')
-def gemsJar = files(rootProject.project(':bubbas_infused_gems').tasks.named('jar').flatMap { it.archiveFile })
+// Requires Stormie's Spiders and Bubba's Reworked Beacons, Infused Gems, Totems & Artifacts and World Tweaks (B22
+// oneModSet; fabric.mod.json depends, which also puts them on the dev game's classpath: gradle/bubbas-deps.gradle).
+// Compiled against Reworked Beacons only (compat/FabricatorBeaconPayload, its payload entrypoint; specs/mob-factory/README.md).
+// Totems & Artifacts reaches sleepers through this mod's api/Sleepers and this mod never compiles against it
+// (specs/totems-artifacts/independence.md), so the two have no compile-time cycle.
 dependencies {
 	// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.
 	// MixinSquared (jar-in-jar): compat mixins into other mods' handlers (mixin/compat, specs/compat.md).
 	implementation include(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.8"))
-	// Stormie's Spiders (required; gradle/stormies-spiders.gradle): compiled against here, loaded in dev runs by that
-	// script. The nest spider opts out of its climbing while it's ours (spider/NestSpider).
+	// Stormie's Spiders (gradle/stormies-spiders.gradle): compiled against here, loaded in dev runs by that script. The
+	// nest spider opts out of its climbing while it's ours (spider/NestSpider).
 	compileOnly stormiesSpidersCoords
 	compileOnly project(':bubbas_reworked_beacons')
 	gametestCompileOnly project(':bubbas_reworked_beacons')
-	if (providers.gradleProperty('withBeacons').isPresent()) {
-		runtimeOnly beaconsJar
-	}
-	if (providers.gradleProperty('withGems').isPresent()) {
-		runtimeOnly gemsJar
-	}
 }
 
 // Datagen: `./gradlew :bubbas_reworked_mobs:runDatagen` writes src/main/generated (committed, added to main resources).
@@ -39,4 +26,3 @@ fabricApi {
 		client = true
 	}
 }
-

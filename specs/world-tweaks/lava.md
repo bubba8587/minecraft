@@ -44,7 +44,7 @@ The vent model, after vanilla's sulfur geysers (owner):
 
 ### Lift and boost
 
-- **Lift:** over an erupting lava geyser, players are pushed up the way vanilla's sulfur geyser pushes: a column 14 high and half-width 0.8, +0.2 a tick while rising slower than 0.9 (`GEYSER_HEIGHT`, `GEYSER_RADIUS`, `LIFT_PUSH`, `LIFT_MAX_RISE`).
+- **Lift:** over an erupting lava geyser, players are pushed up the way vanilla's sulfur geyser pushes: a column 14 high and half-width 0.8, +0.2 a tick while rising slower than 0.9 (`GEYSER_HEIGHT`, `GEYSER_RADIUS`, `LIFT_PUSH`, `LIFT_MAX_RISE`). Each tick it lifts a player it also resets vanilla's floating count (`HeldAloft`), so a rider bobbing at the top of the column isn't kicked for flying on a server with `allow-flight=false` ([ropes](ropes-and-vines.md), the same reset).
 - **Boost:** over an erupting lava **or sulfur** geyser (sulfur within 16 blocks below), horizontal speed grows 6 % a tick, up to 1.4 blocks a tick (`BOOST_FACTOR`, `BOOST_MAX`, `SULFUR_SEARCH_DEPTH`).
   - Circle a geyser to climb and gain speed.
   - Works on foot, falling, with an elytra or the Glider; nothing needs the Glider.

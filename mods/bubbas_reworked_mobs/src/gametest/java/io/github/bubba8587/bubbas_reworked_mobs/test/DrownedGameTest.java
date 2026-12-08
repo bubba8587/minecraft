@@ -1,6 +1,8 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
+import java.util.List;
+
 import io.github.bubba8587.bubbas_reworked_mobs.drowned.DrownedAccess;
 import io.github.bubba8587.bubbas_reworked_mobs.drowned.DrownedMind;
 import io.github.bubba8587.bubbas_reworked_mobs.drowned.DrownedTuning;
@@ -144,6 +146,85 @@ public class DrownedGameTest {
 			} else if (helper.getTick() == 400) {
 				helper.fail("the drowned should have broken the boat and grabbed its rider within 20 s, boat broke at " + brokeAt[0] + ", worst hull "
 						+ worst[0] + ", " + mind(drowned).phases());
+			}
+		});
+	}
+
+	/** A rider who steps out of the boat mid-hunt is chased as a swimmer at once: the break beat is only for a broken boat. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_boat", structure = FIELD, maxTicks = 420)
+	public void riderSteppingOutIsHuntedWithNoBeat(GameTestHelper helper) {
+		Drowned drowned = drowned(helper, 16.5, 1.0, 5.5);
+		ServerPlayer player = swimmer(helper, 14.5, 8.5, 8.5);
+		var boat = helper.spawn(EntityTypes.OAK_BOAT, new Vec3(14.5, 8.5, 8.5));
+		helper.assertTrue(player.startRiding(boat, true, false), "the player should sit in the boat");
+		long[] steppedOut = {-1};
+		helper.onEachTick(() -> {
+			player.doTick();
+			DrownedMind mind = mind(drowned);
+			if (steppedOut[0] < 0) {
+				if (mind.state() == DrownedMind.State.HUNT && !mind.phases().settling() && mind.phases().ticksIn() > DrownedTuning.HUNT_BEAT + 5) {
+					helper.assertTrue(!mind.hunting(), "pounding a boat isn't the swimmer chase, " + mind.phases());
+					player.stopRiding();
+					steppedOut[0] = helper.getTick();
+				} else if (helper.getTick() == 400) {
+					helper.fail("the drowned never hunted the boat, " + mind.phases());
+				}
+				return;
+			}
+			if (helper.getTick() - steppedOut[0] >= 2) {
+				helper.assertTrue(mind.state() == DrownedMind.State.HUNT || mind.state() == DrownedMind.State.DRAG, "it should keep hunting, " + mind.phases());
+				helper.assertTrue(mind.state() == DrownedMind.State.DRAG || mind.hunting(), "no break beat when no boat broke, " + mind.phases());
+				if (mind.state() == DrownedMind.State.DRAG) {
+					mind.release(drowned, false);
+				}
+				boat.discard();
+				drowned.discard();
+				TestPlayers.remove(helper, player);
+				helper.succeed();
+			}
+		});
+	}
+
+	/**
+	 * Three drowned on one boat: none grabs before the break beat is over, the grab doesn't share a tick with the rider
+	 * picking up the boat's item, and no server tick from the break to the grab takes 5 ticks' time (specs/drowned/mind.md
+	 * "Cost of a boat break").
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_boat", structure = FIELD, maxTicks = 420)
+	public void boatBreakIsOneBeatForEveryDrownedAndCheap(GameTestHelper helper) {
+		List<Drowned> drowned = List.of(drowned(helper, 16.5, 1.0, 5.5), drowned(helper, 12.5, 1.0, 5.5), drowned(helper, 16.5, 1.0, 11.5));
+		ServerPlayer player = swimmer(helper, 14.5, 8.5, 8.5);
+		var boat = helper.spawn(EntityTypes.OAK_BOAT, new Vec3(14.5, 8.5, 8.5));
+		helper.assertTrue(player.startRiding(boat, true, false), "the player should sit in the boat");
+		var server = helper.getLevel().getServer();
+		long[] brokeAt = {-1};
+		long[] pickedUpAt = {-1};
+		long[] worstNs = {0};
+		helper.onEachTick(() -> {
+			long tick = helper.getTick();
+			long lastTickNs = server.getTickTimesNanos()[(server.getTickCount() - 1) % 100];
+			if (brokeAt[0] >= 0 && tick > brokeAt[0]) {
+				worstNs[0] = Math.max(worstNs[0], lastTickNs);
+			}
+			player.doTick();
+			if (brokeAt[0] < 0 && boat.isRemoved()) {
+				brokeAt[0] = tick;
+			}
+			if (pickedUpAt[0] < 0 && player.getInventory().contains(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_BOAT))) {
+				pickedUpAt[0] = tick;
+			}
+			if (player.getVehicle() instanceof Drowned holder) {
+				helper.assertTrue(brokeAt[0] >= 0, "it should break the boat before it grabs the rider");
+				helper.assertTrue(tick - brokeAt[0] >= DrownedTuning.BOAT_BREAK_BEAT,
+						"every drowned waits out the break beat: grabbed " + (tick - brokeAt[0]) + " ticks after the break");
+				helper.assertTrue(tick != pickedUpAt[0], "the grab and the pickup of the boat's item share tick " + tick);
+				helper.assertTrue(worstNs[0] < 250_000_000L, "a server tick from the break to the grab took " + worstNs[0] / 1_000_000L + " ms");
+				mind(holder).release(holder, false);
+				drowned.forEach(Drowned::discard);
+				TestPlayers.remove(helper, player);
+				helper.succeed();
+			} else if (tick == 400) {
+				helper.fail("the drowned should have broken the boat and grabbed its rider within 20 s, boat broke at " + brokeAt[0]);
 			}
 		});
 	}

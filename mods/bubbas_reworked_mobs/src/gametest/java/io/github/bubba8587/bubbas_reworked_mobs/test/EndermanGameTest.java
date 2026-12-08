@@ -19,6 +19,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.enderman.TerrainKinds;
 import io.github.bubba8587.bubbas_reworked_mobs.enderman.TerrainOracle;
 import io.github.bubba8587.bubbas_reworked_mobs.test.mixin.EndermanAccessor;
 import io.github.bubba8587.shared.test.TestCleanup;
+import io.github.bubba8587.shared.test.TickingChunks;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -82,27 +83,28 @@ public class EndermanGameTest {
 		return undo;
 	}
 
-	/** A cairn site placed by hand for this test, taken down and forgotten when the test is done, pass or fail. */
+	/**
+	 * A cairn site placed by hand for this test, taken down and forgotten when the test is done, pass or fail, with the
+	 * endermen homed on it wherever they went (only this test's: a neighbouring test's endermen are its own).
+	 */
 	static CairnSite site(GameTestHelper helper, BlockPos relative, long seed) {
 		ServerLevel level = helper.getLevel();
 		CairnSite site = CairnSites.addSite(level, helper.absolutePos(relative), seed);
-		TestCleanup.whenDone(helper, () -> removeBuilt(level, site));
+		TestCleanup.whenDone(helper, () -> {
+			level.getEntitiesOfClass(Enderman.class, new AABB(site.origin()).inflate(96.0),
+					e -> e instanceof io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanAccess a && site.origin().equals(a.brm$home()))
+					.forEach(Enderman::discard);
+			removeBuilt(level, site);
+		});
 		return site;
 	}
 
-	/** Keeps the chunks within {@code margin} blocks of the test area loaded and ticking until the test is done. */
-	static void keepLoaded(GameTestHelper helper, int margin) {
-		ServerLevel level = helper.getLevel();
-		AABB area = helper.getBounds().inflate(margin);
-		List<net.minecraft.world.level.ChunkPos> forced = new ArrayList<>();
-		for (int cx = ((int) Math.floor(area.minX)) >> 4; cx <= ((int) Math.floor(area.maxX)) >> 4; cx++) {
-			for (int cz = ((int) Math.floor(area.minZ)) >> 4; cz <= ((int) Math.floor(area.maxZ)) >> 4; cz++) {
-				if (level.setChunkForced(cx, cz, true)) {
-					forced.add(new net.minecraft.world.level.ChunkPos(cx, cz));
-				}
-			}
-		}
-		TestCleanup.whenDone(helper, () -> forced.forEach(c -> level.setChunkForced(c.x(), c.z(), false)));
+	/**
+	 * Keeps the chunks within {@code margin} blocks of the test area loaded and entity-ticking until the test is done, and
+	 * runs {@code start} once they tick (an enderman put or teleported out there would otherwise stand frozen).
+	 */
+	static void keepLoaded(GameTestHelper helper, int margin, Runnable start) {
+		TickingChunks.thenStart(helper, TickingChunks.of(helper.getBounds().inflate(margin)), start);
 	}
 
 	/** Whether {@code pos} is a block of some cairn's design. */
@@ -386,16 +388,8 @@ public class EndermanGameTest {
 		boolean spawning = level.getGameRules().get(io.github.bubba8587.bubbas_reworked_mobs.registry.ModGameRules.CAIRN_ENDERMEN);
 		level.getGameRules().set(io.github.bubba8587.bubbas_reworked_mobs.registry.ModGameRules.CAIRN_ENDERMEN, false, level.getServer());
 		BlockPos middle = helper.absolutePos(new BlockPos(12, 1, 8));
-		List<net.minecraft.world.level.ChunkPos> forced = new ArrayList<>();
-		for (int cx = (middle.getX() - 32) >> 4; cx <= (middle.getX() + 32) >> 4; cx++) {
-			for (int cz = (middle.getZ() - 32) >> 4; cz <= (middle.getZ() + 32) >> 4; cz++) {
-				if (level.setChunkForced(cx, cz, true)) {
-					forced.add(new net.minecraft.world.level.ChunkPos(cx, cz));
-				}
-			}
-		}
+		TickingChunks.force(helper, TickingChunks.of(new AABB(middle).inflate(32.0)));
 		Runnable restore = () -> {
-			forced.forEach(c -> level.setChunkForced(c.x(), c.z(), false));
 			unTerrain.run();
 			level.getGameRules().set(io.github.bubba8587.bubbas_reworked_mobs.registry.ModGameRules.CAIRN_ENDERMEN, spawning, level.getServer());
 		};
@@ -466,7 +460,6 @@ public class EndermanGameTest {
 					+ ", " + setDowns[0] + " set down, longest idle carry " + worstIdle[0] + " ticks, farthest carrier " + Math.round(farthestCarrier[0]) + " blocks out");
 			restore.run();
 			removeBuilt(level, site);
-			level.getEntitiesOfClass(Enderman.class, area).forEach(Enderman::discard);
 		});
 	}
 

@@ -67,9 +67,22 @@ final class TestPlayers {
 		helper.getLevel().getServer().getPlayerList().remove(player);
 	}
 
+	/** The packets the server sent each test player, in a channel nobody reads: drain it to count them. */
+	private static final java.util.Map<ServerPlayer, EmbeddedChannel> CHANNELS = new java.util.WeakHashMap<>();
+
+	/** What the server has sent {@code player} since the last drain, then empties it. */
+	static java.util.List<Object> drainSent(ServerPlayer player) {
+		EmbeddedChannel channel = CHANNELS.get(player);
+		java.util.List<Object> sent = new java.util.ArrayList<>();
+		for (Object message; channel != null && (message = channel.readOutbound()) != null; ) {
+			sent.add(message);
+		}
+		return sent;
+	}
+
 	private static void join(ServerLevel level, ServerPlayer player, CommonListenerCookie cookie) {
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
-		new EmbeddedChannel(connection);
+		CHANNELS.put(player, new EmbeddedChannel(connection));
 		level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
 	}
 }

@@ -8,7 +8,7 @@ A Nether-only glowing cyan lava found in Soul Sand Valleys, built around the rep
 ## Dimension rule (owner)
 
 - **Nether-only:** placing a **Soulfire Lava Bucket** outside the Nether (Overworld or End) evaporates it into cyan soul wisps (`soul` + `soul_fire_flame` particles + soul escape/extinguish sound) and empties the bucket, mirroring water in the Nether.
-- **Cauldron exception:** just like water in a Nether cauldron, a Soulfire Lava Bucket **can** be poured into an empty cauldron in any dimension to make a **Soulfire Lava Cauldron** (and scooped back out with an empty bucket).
+- **Cauldron exception:** just like water in a Nether cauldron, a Soulfire Lava Bucket **can** be poured into an empty cauldron in any dimension to make a **Soulfire Lava Cauldron** (and scooped back out with an empty bucket). Pick block on it gives a cauldron, as on vanilla's filled cauldrons (`Item.BY_BLOCK` alias).
 
 ## Lava to vanilla
 
@@ -68,6 +68,6 @@ Replaces World Tweaks' Overworld `water + lava source on soul sand → crying ob
 - **Milestone (`SoulfireLavaGameTest`):**
   - `soulfireLavaGenerators`: regular lava → Soulfire Lava source makes Crying Obsidian; Soulfire Lava → regular Lava source makes Obsidian; flowing + flowing makes Magma Block;
   - `dripstoneConvertsFullLavaCauldron`: dripstone under Soulfire Lava converts a full Lava Cauldron to a Soulfire Lava Cauldron and leaves an empty cauldron alone;
-  - `blazeTransformsIntoSoulfireBlaze` (with `-PwithMobs`, which puts Reworked Mobs on the test runtime): regular Blaze in Soulfire Lava becomes a Soulfire Blaze;
-  - `soulguardSwimsInSoulfireLava` (with `-PwithMobs`): a pig with Soulguard boots sits 60 ticks in Soulfire Lava at full health and not burning; a bare pig beside it is hurt.
+  - `blazeTransformsIntoSoulfireBlaze`: regular Blaze in Soulfire Lava becomes a Soulfire Blaze;
+  - `soulguardSwimsInSoulfireLava`: a pig with Soulguard boots sits 60 ticks in Soulfire Lava at full health and not burning; a bare pig beside it is hurt.
 - **Client part `soullava`:** 16x and 32x screenshots of a pool bubbling over soul sand, a Soulfire Lava Cauldron, and the bucket in hand; soulfire-lava-under and -under-spectator show the soul fog from inside a pool.

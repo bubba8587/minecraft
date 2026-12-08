@@ -9,8 +9,8 @@
 > | **Mod** | [[Bubba's World Tweaks]] |
 > | **Levels** | I-III |
 > | **Goes on** | Anything with durability |
-> | **Found** | Enchanting table, villager trades (enchanted books and gear), enchanted loot, enchanted gear on mobs |
-> | **Can't go with** | Mending |
+> | **Found** | Enchanting table, librarians' enchanted books, enchanted loot |
+> | **Can't go with** | Mending, [[True Unbreaking]] |
 
 **Parasitic** is an enchantment that mends its item with the player's health.
 
@@ -19,11 +19,11 @@
 
 ## Obtaining
 
-- Parasitic is an ordinary enchantment, not a treasure one, so it appears wherever ordinary enchantments do:
-  - the enchanting table, as rarely as Fortune or Looting;
-  - villager trades: librarians' enchanted books and the enchanted tools, weapons and armor villagers sell;
-  - enchanted items in chest loot and fishing;
-  - enchanted gear that mobs spawn with.
+- Parasitic is not a treasure enchantment, but it is rare:
+  - the enchanting table, as rarely as Silk Touch, Thorns or Infinity;
+  - librarians' enchanted books, at an ordinary price;
+  - enchanted items in chest loot and fishing.
+- It never appears on the gear mobs spawn with or on the enchanted tools, weapons and armor villagers sell.
 
 ## How it works
 
@@ -33,10 +33,11 @@
 
 | Level | Health per bite, at most | Durability per bite, at most |
 |---|---|---|
-| I | Half a heart | 20 |
-| II | Three quarters of a heart | 35 |
-| III | One heart | 55 |
+| I | Three quarters of a heart | 15 |
+| II | Just over a heart | 25 |
+| III | A heart and a half | 40 |
 
 - Armor doesn't soften the bite, and **it can kill the player**.
 - It never bites players in Creative mode.
-- It can't be combined with Mending.
+- It can't be combined with Mending or True Unbreaking.
+- A bite that kills the player still mends the item first.

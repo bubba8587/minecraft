@@ -5,7 +5,7 @@
 Builds the C4 effectGems direction: gems, each embodying a permanent effect, set into armor and weapons at vanilla stations.
 
 - **Name:** Bubba's Infused Gems (owner's name). Mod id `bubbas_infused_gems`, Modrinth slug `bubbas-infused-gems`, code in `mods/bubbas_infused_gems`, package `io.github.bubba8587.bubbas_infused_gems`.
-- **Independent** of the other mods. With Bubba's Reworked Beacons installed, gems also work in beacons ([gems in Reworked Beacons](beacons.md)).
+- **Requires** Bubba's Reworked Beacons and World Tweaks (B22 oneModSet). Gems also work in beacons ([gems in Reworked Beacons](beacons.md)).
 - **Owner's principles:** B17 vanillaFirst, B18 equalTreatment, B19 noHiddenCooldowns.
 - Every gem effect works in armor and on weapons; none is left for a later version.
 

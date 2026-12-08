@@ -6,6 +6,7 @@ import java.util.List;
 import io.github.bubba8587.bubbas_reworked_beacons.api.BeaconContext;
 import io.github.bubba8587.bubbas_reworked_beacons.api.BeaconPayload;
 import io.github.bubba8587.bubbas_reworked_beacons.api.BeaconSlots;
+import io.github.bubba8587.bubbas_reworked_beacons.beacon.Payloads;
 import io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLink;
 import io.github.bubba8587.bubbas_reworked_mobs.factory.Fabricators;
 import net.minecraft.ChatFormatting;
@@ -16,16 +17,35 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Fabricator Heart in a Reworked Beacons beacon; the only class that touches the beacons API
  * (specs/mob-factory/running.md).
  */
 public final class FabricatorBeaconPayload implements BeaconPayload {
+	@Override
+	public int priority() {
+		return 10;
+	}
+
 	/** Corner particle colour. */
 	@Override
 	public int color(ItemStack stack) {
-		return 0x1F8A8A;
+		BeaconPayload other = delegate(stack);
+		return other != null ? other.color(stack) : 0x1F8A8A;
+	}
+
+	@Override
+	public int power(ItemStack stack) {
+		BeaconPayload other = delegate(stack);
+		return other != null ? other.power(stack) : 1;
+	}
+
+	@Override
+	public int requiredLevels(ItemStack stack) {
+		BeaconPayload other = delegate(stack);
+		return other != null ? other.requiredLevels(stack) : 1;
 	}
 
 	@Override
@@ -35,6 +55,10 @@ public final class FabricatorBeaconPayload implements BeaconPayload {
 
 	@Override
 	public List<Component> describe(ItemStack stack, BeaconContext context) {
+		BeaconPayload other = delegate(stack);
+		if (other != null) {
+			return other.describe(stack, context);
+		}
 		return List.of(
 				Component.translatable("potion.withAmplifier", net.minecraft.world.effect.MobEffects.MINING_FATIGUE.value().getDisplayName(),
 						Component.translatable("potion.potency.2")).withStyle(ChatFormatting.RED),
@@ -45,14 +69,32 @@ public final class FabricatorBeaconPayload implements BeaconPayload {
 	@Override
 	public void apply(ServerLevel level, ItemStack stack, BeaconContext context) {
 		boolean own = !fabricatorBeacon(level, context.pos());
-		for (LivingEntity e : context.livingEntities()) {
-			if (own && e instanceof net.minecraft.server.level.ServerPlayer player) {
-				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "beacon_payload_heart");
+		if (own) {
+			for (LivingEntity e : context.livingEntities()) {
+				if (e instanceof net.minecraft.server.level.ServerPlayer player) {
+					io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "beacon_payload_heart");
+				}
 			}
+		}
+		BeaconPayload other = delegate(stack);
+		if (other != null) {
+			other.apply(level, stack, context);
+			return;
+		}
+		for (LivingEntity e : context.livingEntities()) {
 			if (e instanceof Player player && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player)) {
 				Fabricators.applyDebuffs(player, context.effectDurationTicks());
 			}
 		}
+	}
+
+	private @Nullable BeaconPayload delegate(ItemStack stack) {
+		for (BeaconPayload other : Payloads.all()) {
+			if (other != this && other.accepts(stack)) {
+				return other;
+			}
+		}
+		return null;
 	}
 
 	/** One of a Fabricator's own two beacons. */

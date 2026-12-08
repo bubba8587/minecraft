@@ -1,5 +1,6 @@
 {
   "message.bubbas_world_tweaks.rope_too_short": "These hooks are %s blocks apart; this rope is %s long",
+  "message.bubbas_world_tweaks.tether.middle_station": "New Lodestones link from the first or last stop of its loop",
   "death.attack.bubbas_world_tweaks.bonefish": "%1$s choked on a Bonefish",
   "death.attack.bubbas_world_tweaks.bonefish.player": "%1$s choked on a Bonefish while fighting %2$s",
   "death.attack.bubbas_world_tweaks.parasitic": "%1$s was eaten alive by their own gear",

@@ -194,6 +194,29 @@ public class BalanceReviewGameTest {
 		helper.succeed();
 	}
 
+	/** 5b. A weak gem with the Hero potion: the potion's cut, vanilla's 1-emerald floor included. */
+	@GameTest
+	public void weakHeroGemWithThePotionKeepsTheEmeraldFloor(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		weak(player, "hero_of_the_village");
+		player.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 1200));
+		Villager villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(2, 1, 2));
+		villager.setVillagerData(villager.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.FARMER))
+				.withLevel(5));
+		check(helper, !villager.getOffers().isEmpty(), "a farmer with no trades");
+		((VillagerInvoker) villager).bubbas$updatePrices(player);
+		double potion = 0.3F;
+		boolean floorSeen = false;
+		for (MerchantOffer offer : villager.getOffers()) {
+			int cut = (int) Math.floor(potion * offer.getBaseCostA().getCount());
+			floorSeen |= cut == 0;
+			check(helper, offer.getSpecialPriceDiff() == -Math.max(cut, 1), "price cut " + offer.getSpecialPriceDiff() + " on " + offer.getBaseCostA() + ", expected " + -Math.max(cut, 1));
+		}
+		check(helper, floorSeen, "no trade cheap enough to need the floor");
+		GemKit.remove(helper, player);
+		helper.succeed();
+	}
+
 	/** 6. */
 	@GameTest
 	public void enderIgnoresHarmlessProjectilesAndExplosions(GameTestHelper helper) {

@@ -42,7 +42,10 @@ public final class StatueEffects {
 		Source source = new Source(pos.immutable());
 		int life = TotemsTuning.STATUE_PULSE_TICKS + 20;
 		switch (type) {
-			case WARDING -> Wards.put(level, source, area, true, life);
+			case WARDING -> {
+				Wards.put(level, source, area, true, life);
+				io.github.bubba8587.bubbas_totems_artifacts.warding.WardLinks.pulse(level, pos, life);
+			}
 			case GATHERING -> GatheringRing.put(level, pos, area, life,
 					TotemsTuning.STATUE_RING_RADIUS, TotemsTuning.STATUE_RING_HEIGHT);
 			case FORTIFICATION -> TotemAreas.put(level, TotemAreas.Kind.FORTIFICATION, source, area, 1, life);
@@ -65,7 +68,10 @@ public final class StatueEffects {
 	public static void removed(ServerLevel level, BlockPos pos, TotemType type) {
 		Source source = new Source(pos.immutable());
 		switch (type) {
-			case WARDING -> Wards.remove(level, source);
+			case WARDING -> {
+				Wards.remove(level, source);
+				io.github.bubba8587.bubbas_totems_artifacts.warding.WardLinks.removed(level, pos);
+			}
 			case GATHERING -> GatheringRing.remove(level, pos);
 			case FORTIFICATION -> TotemAreas.remove(level, TotemAreas.Kind.FORTIFICATION, source);
 			case GROWTH -> TotemAreas.remove(level, TotemAreas.Kind.GROWTH, source);

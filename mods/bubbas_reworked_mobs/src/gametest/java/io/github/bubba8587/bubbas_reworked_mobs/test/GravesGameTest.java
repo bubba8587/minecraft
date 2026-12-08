@@ -191,9 +191,10 @@ public class GravesGameTest {
 		ServerLevel level = helper.getLevel();
 		List<String> loose = new java.util.ArrayList<>();
 		for (YardKinds.Wealth wealth : YardKinds.Wealth.values()) {
+			io.github.bubba8587.shared.test.SettledLight.now(helper); // light the weeds are placed by
 			CryptYardPiece piece = GraveyardCommand.build(level, helper.absolutePos(new BlockPos(16, 7, 1)), 900L + wealth.ordinal(), 15, 13, true,
 					YardKinds.State.OVERGROWN, wealth);
-			loose.addAll(CampsGameTest.unsupported(level, piece.getBoundingBox()));
+			loose.addAll(CampsGameTest.unsupported(helper, piece.getBoundingBox()));
 		}
 		helper.assertTrue(loose.isEmpty(), "blocks that would pop off: " + loose.subList(0, Math.min(12, loose.size())));
 		helper.succeed();
@@ -241,18 +242,7 @@ public class GravesGameTest {
 			}
 			helper.assertTrue(statues > 0, wealth + ": no statue spot in " + seeds + " crypts");
 		}
-		boolean totems = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("bubbas_totems_artifacts");
-		helper.assertTrue(totems == (CryptYardPiece.wardStatue(Direction.NORTH) != null), "statue lookup doesn't match whether Totems & Artifacts is loaded");
-		if (!totems) {
-			long seed = 1;
-			while (piece(level, gate, seed, YardKinds.Wealth.FAMILY).wardSpots().isEmpty()) {
-				seed++;
-			}
-			CryptYardPiece built = GraveyardCommand.build(level, gate, seed, 15, 13, true, YardKinds.State.OVERGROWN, YardKinds.Wealth.FAMILY);
-			for (CryptYardPiece.WardSpot spot : built.wardSpots()) {
-				helper.assertTrue(level.getBlockState(spot.pos()).isAir(), "something stands on the statue spot without Totems & Artifacts: " + level.getBlockState(spot.pos()));
-			}
-		}
+		helper.assertTrue(CryptYardPiece.wardStatue(Direction.NORTH) != null, "Totems & Artifacts' statue block is there to place");
 		helper.succeed();
 	}
 

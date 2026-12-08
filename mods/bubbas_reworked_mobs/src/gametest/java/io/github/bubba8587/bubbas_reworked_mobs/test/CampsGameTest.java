@@ -233,6 +233,11 @@ public class CampsGameTest {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = camp(helper, CampKind.SKELETON, 17L);
 		CampSite site = site(helper, piece);
+		BlockPos outside = new BlockPos(piece.getBoundingBox().maxX() + 1, piece.centre().getY() + 1, piece.centre().getZ());
+		level.setBlock(outside, Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, true), 3);
+		CampSites.recheck(level, site);
+		helper.assertTrue(!site.quiet(), "a lit campfire a block outside the camp's area doesn't quiet it");
+		level.setBlock(outside, Blocks.AIR.defaultBlockState(), 3);
 		BlockPos fire = piece.centre().offset(-4, 1, 3);
 		level.setBlock(fire, Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, true), 3);
 		CampSites.recheck(level, site);
@@ -271,7 +276,8 @@ public class CampsGameTest {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = CampCommand.build(level, helper.absolutePos(CENTRE), CampKind.ZOMBIE, CampTuning.Size.SMALL, 23L);
 		CampSite site = site(helper, piece);
-		helper.runAfterDelay(40, () -> shadeCounted(helper, level, piece, site)); // once the light has settled
+		io.github.bubba8587.shared.test.SettledLight.now(helper);
+		shadeCounted(helper, level, piece, site);
 	}
 
 	private static void shadeCounted(GameTestHelper helper, ServerLevel level, CampPiece piece, CampSite site) {
@@ -412,7 +418,9 @@ public class CampsGameTest {
 			CampSite site = site(helper, piece);
 			helper.assertTrue(site.hasStable() && piece.hasStable(), "a large camp's site knows its stable");
 			BlockPos post = piece.tetherPosts().getFirst();
-			helper.assertTrue(level.getBlockState(post).getBlock() instanceof net.minecraft.world.level.block.FenceBlock, "the stable's tether post stands at " + post.toShortString());
+			helper.assertTrue(level.getBlockState(post).getBlock() instanceof net.minecraft.world.level.block.FenceBlock, kind.id() + ": the stable's tether post stands at "
+					+ helper.relativePos(post).toShortString() + ", found " + level.getBlockState(post) + " over " + level.getBlockState(post.below()) + ", camp centre "
+					+ helper.relativePos(piece.centre()).toShortString() + ", in chunk at " + (post.getX() & 15) + " " + (post.getZ() & 15));
 			List<Mob> roster = CampRoster.spawn(level, site);
 			List<Mob> mounts = mounts(level, post);
 			helper.assertTrue(!mounts.isEmpty() && mounts.size() <= CampTuning.STABLE_MOUNTS_MAX, kind.id() + ": 1-2 mounts, found " + mounts.size());
@@ -596,8 +604,8 @@ public class CampsGameTest {
 
 	/** Re-reads the worldgen surface heightmap camps build from (a live chunk keeps it as first read). */
 	private static void reprimeSurface(GameTestHelper helper) {
-		BlockPos a = helper.absolutePos(new BlockPos(-6, 0, -6));
-		BlockPos b = helper.absolutePos(new BlockPos(37, 0, 53));
+		BlockPos a = helper.absolutePos(new BlockPos(-MARGIN, 0, -MARGIN));
+		BlockPos b = helper.absolutePos(new BlockPos(31 + MARGIN, 0, 47 + MARGIN));
 		for (int cx = Math.min(a.getX(), b.getX()) >> 4; cx <= Math.max(a.getX(), b.getX()) >> 4; cx++) {
 			for (int cz = Math.min(a.getZ(), b.getZ()) >> 4; cz <= Math.max(a.getZ(), b.getZ()) >> 4; cz++) {
 				net.minecraft.world.level.levelgen.Heightmap.primeHeightmaps(helper.getLevel().getChunk(cx, cz),
@@ -621,11 +629,17 @@ public class CampsGameTest {
 		reprimeSurface(helper);
 	}
 
-	/** Puts the camp field back as it was (stone, dirt, grass, air above) and clears what camps left round it; no entities. */
+	/** Round the field: the gap vanilla's test grid leaves between test areas (5 blocks), short of the next test's area. */
+	private static final int MARGIN = 5;
+
+	/**
+	 * Puts the camp field back as it was (stone, dirt, grass, air above), clears what camps left round it, and removes
+	 * the entities on it; never past {@link #MARGIN}, where another test stands.
+	 */
 	static void resetField(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		for (int x = -6; x < 38; x++) {
-			for (int z = -6; z < 54; z++) {
+		for (int x = -MARGIN; x < 32 + MARGIN; x++) {
+			for (int z = -MARGIN; z < 48 + MARGIN; z++) {
 				boolean field = x >= 0 && x < 32 && z >= 0 && z < 48;
 				for (int y = field ? 0 : 8; y < 32; y++) {
 					var state = y < 5 ? Blocks.STONE.defaultBlockState() : y < 7 ? Blocks.DIRT.defaultBlockState() : y == 7 ? Blocks.GRASS_BLOCK.defaultBlockState()
@@ -637,8 +651,8 @@ public class CampsGameTest {
 				}
 			}
 		}
-		BoundingBox box = new BoundingBox(helper.absolutePos(new BlockPos(-6, 0, -6))).encapsulate(helper.absolutePos(new BlockPos(37, 31, 53)));
-		for (Entity e : level.getEntitiesOfClass(Entity.class, net.minecraft.world.phys.AABB.of(box).inflate(8.0), e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
+		BoundingBox box = new BoundingBox(helper.absolutePos(new BlockPos(-MARGIN, 0, -MARGIN))).encapsulate(helper.absolutePos(new BlockPos(31 + MARGIN, 31, 47 + MARGIN)));
+		for (Entity e : level.getEntitiesOfClass(Entity.class, net.minecraft.world.phys.AABB.of(box), e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
 			e.discard();
 		}
 		reprimeSurface(helper);
@@ -650,7 +664,8 @@ public class CampsGameTest {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = camp(helper, CampKind.ZOMBIE, 29L);
 		CampSite site = site(helper, piece);
-		helper.runAfterDelay(40, () -> seekShade(helper, level, site)); // once the light has settled
+		io.github.bubba8587.shared.test.SettledLight.now(helper);
+		seekShade(helper, level, site);
 	}
 
 	private static void seekShade(GameTestHelper helper, ServerLevel level, CampSite site) {
@@ -691,22 +706,14 @@ public class CampsGameTest {
 				}
 			}
 		}
-		helper.runAfterDelay(20, () -> afterLight(helper, level));
-	}
-
-	private static void afterLight(GameTestHelper helper, ServerLevel level) {
-		boolean settled = true;
-		for (int x = 5; x <= 18 && settled; x++) {
-			for (int z = 5; z <= 9 && settled; z++) {
-				settled = level.canSeeSky(helper.absolutePos(new BlockPos(x, 8, z))) == (x > 10);
+		io.github.bubba8587.shared.test.SettledLight.now(helper);
+		for (int x = 5; x <= 18; x++) {
+			for (int z = 5; z <= 9; z++) {
+				helper.assertTrue(level.canSeeSky(helper.absolutePos(new BlockPos(x, 8, z))) == (x > 10),
+						"shaded under the roof, sunlit past it: wrong at " + x + " " + z);
 			}
 		}
-		if (settled) {
-			sunChase(helper, level);
-			return;
-		}
-		helper.assertTrue(helper.getTick() < 200, "the shelter's light should settle: shaded under the roof, sunlit past it");
-		helper.runAfterDelay(1, () -> afterLight(helper, level));
+		sunChase(helper, level);
 	}
 
 	private static Mob sunMob(GameTestHelper helper, net.minecraft.world.entity.EntityType<? extends Mob> type, BlockPos at) {
@@ -802,8 +809,9 @@ public class CampsGameTest {
 		List<String> lit = new ArrayList<>();
 		long seed = 31L;
 		for (CampKind kind : CampKind.values()) {
+			io.github.bubba8587.shared.test.SettledLight.now(helper); // light the weeds are placed by
 			CampPiece piece = CampCommand.build(level, helper.absolutePos(CENTRE), kind, CampTuning.Size.SMALL, seed++);
-			loose.addAll(unsupported(level, piece.getBoundingBox()));
+			loose.addAll(unsupported(helper, piece.getBoundingBox()));
 			BoundingBox box = piece.getBoundingBox();
 			for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 				if (!kind.nether() && level.getBlockState(pos).getLightEmission() > 0) {
@@ -813,6 +821,56 @@ public class CampsGameTest {
 		}
 		helper.assertTrue(loose.isEmpty(), "blocks that would pop off: " + loose.subList(0, Math.min(12, loose.size())));
 		helper.assertTrue(lit.isEmpty(), "camps are dark, but these give off light: " + lit.subList(0, Math.min(12, lit.size())));
+		helper.succeed();
+	}
+
+	/**
+	 * The fence tidy of the next chunk built keeps a lone post standing on the ground just over its edge (a stable's
+	 * tether post) and removes a fence there that touches no block; each of the four sides of a chunk border.
+	 */
+	@GameTest(structure = FIELD, maxTicks = 1)
+	public void fenceTidyKeepsALonePostOverTheChunkEdge(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BoundingBox area = BoundingBox.fromCorners(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(31, 31, 47)));
+		net.minecraft.world.level.block.state.BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
+		List<String> faults = new ArrayList<>();
+		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+			BlockPos post = null;
+			for (int x = 2; x < 30 && post == null; x++) {
+				for (int z = 2; z < 46 && post == null; z++) {
+					BlockPos p = helper.absolutePos(new BlockPos(x, 8, z));
+					if (!net.minecraft.world.level.ChunkPos.containing(p).equals(net.minecraft.world.level.ChunkPos.containing(p.relative(d)))) {
+						post = p;
+					}
+				}
+			}
+			helper.assertTrue(post != null, "no chunk border toward " + d + " in the field");
+			BlockPos floating = post.above(3);
+			level.setBlock(post, fence, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+			level.setBlock(floating, fence, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+			net.minecraft.world.level.ChunkPos next = net.minecraft.world.level.ChunkPos.containing(post.relative(d));
+			new io.github.bubba8587.bubbas_reworked_mobs.worldgen.ClippedBuild(level, new BoundingBox(next.getMinBlockX(), level.getMinY(), next.getMinBlockZ(),
+					next.getMaxBlockX(), level.getMaxY(), next.getMaxBlockZ())).tidyFences(area);
+			if (!(level.getBlockState(post).getBlock() instanceof net.minecraft.world.level.block.FenceBlock)) {
+				faults.add(d + ": the post on the ground went");
+			}
+			if (!level.getBlockState(floating).isAir()) {
+				faults.add(d + ": the fence touching nothing stayed");
+			}
+			level.setBlock(post, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+			level.setBlock(floating, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+		}
+		helper.assertTrue(faults.isEmpty(), "fence tidy over a chunk edge: " + faults);
+		helper.succeed();
+	}
+
+	/** Test isolation: a finished test's area wipe forgets the camps built in it, so a later test never finds them. */
+	@GameTest(structure = FIELD, maxTicks = 1)
+	public void aWipedTestAreaForgetsItsCamps(GameTestHelper helper) {
+		CampSite site = site(helper, camp(helper, CampKind.ZOMBIE, 5L));
+		io.github.bubba8587.shared.test.TestCleanup.wipeArea(helper.getLevel(),
+				BoundingBox.fromCorners(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(31, 31, 47))));
+		helper.assertTrue(CampSites.get(helper.getLevel(), site.id()) == null, "the camp is still registered after its area was wiped");
 		helper.succeed();
 	}
 
@@ -952,9 +1010,10 @@ public class CampsGameTest {
 		while (ends.apply(new CampPiece(seed, at, kind, CampTuning.Size.LARGE)) == null) {
 			helper.assertTrue(++seed < 2000, "no large camp with a " + what);
 		}
+		io.github.bubba8587.shared.test.SettledLight.now(helper); // light the weeds are placed by
 		CampPiece piece = CampCommand.build(level, at, kind, CampTuning.Size.LARGE, seed);
 		BlockPos[] e = ends.apply(piece);
-		List<String> loose = unsupported(level, piece.getBoundingBox());
+		List<String> loose = unsupported(helper, piece.getBoundingBox());
 		helper.assertTrue(loose.isEmpty(), what + ": blocks that would pop off: " + loose.subList(0, Math.min(12, loose.size())));
 		List<String> fences = fenceFaults(level, piece.getBoundingBox());
 		helper.assertTrue(fences.isEmpty(), what + ": fence faults " + fences.subList(0, Math.min(8, fences.size())));
@@ -1087,7 +1146,13 @@ public class CampsGameTest {
 		helper.succeed();
 	}
 
-	/** Blocks in the box that couldn't survive a block update where they are. */
+	/** Blocks in the box that couldn't survive a block update where they are, once the light has caught up (some survive by light). */
+	static List<String> unsupported(GameTestHelper helper, BoundingBox box) {
+		io.github.bubba8587.shared.test.SettledLight.now(helper, net.minecraft.world.phys.AABB.of(box).inflate(16.0));
+		return unsupported(helper.getLevel(), box);
+	}
+
+	/** Blocks in the box that couldn't survive a block update where they are (client tests; a server test settles the light first). */
 	static List<String> unsupported(ServerLevel level, BoundingBox box) {
 		List<String> loose = new ArrayList<>();
 		for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {

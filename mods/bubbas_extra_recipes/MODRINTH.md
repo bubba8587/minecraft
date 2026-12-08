@@ -18,13 +18,13 @@ Extra Recipes adds a handful of vanilla-style recipes to deepen gameplay loops a
 
 - Craftable, slower, and harder to steer than an elytra, with normal durability.
 
-## Works well with
+## With World Tweaks
 
-- **World Tweaks**: ride lava geysers across the Nether on a Glider, and pair the blue-ice netherrack generator with Quartz Shards for renewable quartz. Optional.
+- **World Tweaks**: ride lava geysers across the Nether on a Glider, and pair the blue-ice netherrack generator with Quartz Shards for renewable quartz.
 
 ## Installing the mod
 
-- Needs [Fabric API](https://modrinth.com/mod/fabric-api).
+- Needs [Fabric API](https://modrinth.com/mod/fabric-api) and Bubba's World Tweaks (and the Bubba's mods it needs). Bubba's mods are made as one set, so these install along with it.
 - Install on both the client and server.
 - 32x textures (Faithful 32x style) are available in the separate **Bubba's Mods 32x** resource pack.
 

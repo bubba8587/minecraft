@@ -20,6 +20,7 @@ public final class ModCreativeTabs {
 					.title(Component.translatable("itemGroup." + BubbasTotemsArtifacts.MOD_ID))
 					.displayItems((params, output) -> {
 						output.accept(ModItems.GRAVE_TALISMAN);
+						output.accept(ModItems.CHISEL);
 						output.accept(ModItems.TOTEM_OF_WARDING);
 						output.accept(ModItems.TOTEM_OF_KEEPING);
 						output.accept(ModItems.TOTEM_OF_GATHERING);

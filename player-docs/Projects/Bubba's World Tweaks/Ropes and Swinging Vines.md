@@ -47,7 +47,7 @@
 
 ## Natural canopy vines
 
-- **Swinging Vines** generate naturally between canopy leaf blocks in **Jungles**, **Swamps**, **Mangrove Swamps**, and **Lush Caves**.
+- **Swinging Vines** generate naturally between canopy leaf blocks in **Jungles**, **Swamps**, **Mangrove Swamps**, and **Lush Caves**: about one every 3 to 4 chunks in a jungle, at most one per chunk.
 - Some natural vines are sturdy and never break; others are fragile (`25%`, `50%`, or `100%` chance to snap after swinging for about a second, dropping nothing), so watch your landing.
 
 ## Advancements

@@ -4,8 +4,11 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"ClientLevelPrecipitationMixin",
+		"RelicMapRunesMixin",
 		"ClientStatuePlaceCooldownMixin",
-		"NorthWindClickLogMixin"
+		"NorthWindClickLogMixin",
+		"ChiselPickBlockMixin",
+		"ChiselRuneSlotMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

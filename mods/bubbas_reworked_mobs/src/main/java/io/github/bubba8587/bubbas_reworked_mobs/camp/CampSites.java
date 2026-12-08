@@ -94,6 +94,13 @@ public final class CampSites {
 		return site;
 	}
 
+	/** Forgets the camps and outposts whose centre lies in {@code box} (tests: a finished test's area). */
+	public static void forgetIn(ServerLevel level, BoundingBox box) {
+		if (sites(level).byId.values().removeIf(site -> box.isInside(site.centre))) {
+			save(level);
+		}
+	}
+
 	// --- ticking ----------------------------------------------------------------------------------
 
 	public static void tick(ServerLevel level) {

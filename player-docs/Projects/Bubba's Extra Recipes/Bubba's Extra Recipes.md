@@ -12,7 +12,7 @@ modrinth:
 > | **Type** | Datapack; optional Fabric mod |
 > | **Minecraft** | 26.3 |
 > | **Version** | Datapack 1.1.0; mod 0.1.0 |
-> | **Requires** | Nothing (datapack); Fabric API (mod) |
+> | **Requires** | Nothing (datapack); Fabric API and [[Bubba's World Tweaks]] (mod) |
 > | **Side** | Server only (datapack); client and server (mod) |
 > | **Status** | Active |
 

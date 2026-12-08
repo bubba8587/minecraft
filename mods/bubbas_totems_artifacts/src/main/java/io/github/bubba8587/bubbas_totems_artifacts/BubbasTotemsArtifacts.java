@@ -35,11 +35,13 @@ public class BubbasTotemsArtifacts implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.register();
+		io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.initialize();
 		ModComponents.initialize();
 		ModBlocks.initialize();
 		ModItems.initialize();
 		ModCreativeTabs.initialize();
 		Wards.initialize();
+		io.github.bubba8587.bubbas_totems_artifacts.warding.WardLinks.initialize();
 		// Totem setup (Gathering and Fortification need none).
 		Keeping.initialize();
 		Growth.initialize();
@@ -52,6 +54,7 @@ public class BubbasTotemsArtifacts implements ModInitializer {
 		io.github.bubba8587.bubbas_totems_artifacts.statue.UndyingStatue.initialize();
 		TotemsLoot.initialize();
 		io.github.bubba8587.bubbas_totems_artifacts.relic.Relics.initialize();
+		io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselPick.initialize();
 		// Cairn offering and enderman kinship, through Reworked Mobs.
 		SleeperHook.get().setUpEndermen(() -> new ItemStack(ModItems.TOTEM_OF_THE_BEGINNING), TotemOfTheEndItem::held);
 	}
