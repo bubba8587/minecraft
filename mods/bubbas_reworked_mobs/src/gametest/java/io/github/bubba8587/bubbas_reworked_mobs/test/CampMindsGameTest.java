@@ -61,6 +61,21 @@ public class CampMindsGameTest {
 		return player;
 	}
 
+	/** A camp zombie that drowns into a drowned stays a camp member: its camp tags (vanilla's) and its home (ours), and its mind runs. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 100)
+	public void convertedMemberKeepsItsCampAndHome(GameTestHelper helper) {
+		Zombie zombie = campZombie(helper, HOME, HOME);
+		zombie.addTag(CampTuning.FLOOR_TAG + ":0");
+		net.minecraft.world.entity.monster.zombie.Drowned drowned = zombie.convertTo(EntityTypes.DROWNED,
+				net.minecraft.world.entity.ConversionParams.single(zombie, true, true), d -> {
+				});
+		helper.assertTrue(drowned != null, "converted");
+		helper.assertTrue(drowned.entityTags().containsAll(zombie.entityTags()), "camp tags kept: " + drowned.entityTags());
+		helper.assertTrue(drowned.hasHome() && drowned.getHomePosition().equals(helper.absolutePos(HOME)) && drowned.getHomeRadius() == 4,
+				"home kept: " + drowned.hasHome() + " " + drowned.getHomePosition() + " r" + drowned.getHomeRadius());
+		helper.succeedWhen(() -> helper.assertTrue(state(drowned) != null, "its camp mind runs: " + MobTrace.minds(drowned)));
+	}
+
 	/**
 	 * Lured past the leash, a camp zombie walks home ignoring the player; hit, it turns and fights within a second and
 	 * lands a blow; once the player is no foe (creative), it walks home again within a second.

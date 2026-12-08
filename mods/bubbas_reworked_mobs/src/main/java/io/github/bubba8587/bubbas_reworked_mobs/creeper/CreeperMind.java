@@ -306,7 +306,7 @@ public final class CreeperMind {
 		if (!hissing && phases.is(State.HISS) && attacker.distanceToSqr(creeper) <= CreeperTuning.DEFUSE_RANGE * CreeperTuning.DEFUSE_RANGE) {
 			hitDuringHiss = true;
 		}
-		if (attacker instanceof LivingEntity living && creeper.level() instanceof ServerLevel level && KEEP.test(level, creeper, living)) {
+		if (attacker instanceof LivingEntity living && creeper.level() instanceof ServerLevel level && inWatch(level, living)) {
 			watch(living, gameTime);
 			shotBy = shot && !phases.is(State.HISS) ? living : null;
 		}
@@ -450,9 +450,14 @@ public final class CreeperMind {
 		return !(entity instanceof Creeper) && (!CreeperTuning.IGNORE_CREATIVE_PLAYERS || EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity));
 	}
 
+	/** Whether it can keep {@code entity} watched: the one range test for turning to a hitter and for keeping a watch. */
+	private boolean inWatch(ServerLevel level, LivingEntity entity) {
+		return !entity.isRemoved() && entity.level() == level && KEEP.test(level, creeper, entity)
+				&& entity.distanceToSqr(creeper) <= CreeperTuning.WATCH_RANGE * CreeperTuning.WATCH_RANGE;
+	}
+
 	private boolean stillWatching(ServerLevel level, LivingEntity entity, long time) {
-		if (entity.isRemoved() || entity.level() != level || !KEEP.test(level, creeper, entity)
-				|| entity.distanceToSqr(creeper) > CreeperTuning.WATCH_RANGE * CreeperTuning.WATCH_RANGE) {
+		if (!inWatch(level, entity)) {
 			return false;
 		}
 		// Players are watched for as long as they're in range (owner C2); anything else for a while.

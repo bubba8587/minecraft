@@ -2007,6 +2007,9 @@ public final class FactoryDesign {
 	 * deck), then does what worldgen leaves to the first time a player comes near ({@link #prepare}).
 	 */
 	public void place(ServerLevel level, BlockPos origin, Rotation rotation) {
+		// worldgen's pending block entities (sculk sensors, shriekers) made real before their blocks are overwritten
+		io.github.bubba8587.bubbas_reworked_mobs.world.LoadedBlockEntities.promotePending(level, BoundingBox.fromCorners(
+				toWorld(origin, new BlockPos(MIN_X, MIN_Y, MIN_Z), rotation), toWorld(origin, new BlockPos(MAX_X, MAX_Y, MAX_Z), rotation)).inflatedBy(16));
 		placeIn(level, level.getChunkSource().getGenerator(), origin, rotation, null, RandomSource.create(this.seed));
 		prepare(level, origin, rotation);
 	}

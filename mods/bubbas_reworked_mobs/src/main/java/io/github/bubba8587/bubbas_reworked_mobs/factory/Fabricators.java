@@ -72,8 +72,8 @@ public final class Fabricators {
 	/** A Fabricator's Warden: its site's origin. */
 	public static final AttachmentType<BlockPos> WARDEN_HOME = AttachmentRegistry.createPersistent(BubbasReworkedMobs.id("fabricator_warden_home"), BlockPos.CODEC);
 
-	/** Tests: where riders and mobs go instead of a surface spot (null: the real rules). */
-	public static @Nullable BiFunction<ServerLevel, FabricatorSite, BlockPos> destinationOverride;
+	/** Tests: where a forced site's riders and mobs go instead of a surface spot (none: the real rules); dropped when the site is unforced. */
+	private static final Map<FabricatorSite, BiFunction<ServerLevel, FabricatorSite, BlockPos>> DESTINATIONS = new java.util.HashMap<>();
 	/** Tests: sites that run with no player near. */
 	private static final Map<ServerLevel, java.util.Set<FabricatorSite>> FORCED = new WeakHashMap<>();
 	private static final Map<ServerLevel, Map<FabricatorSite, Running>> RUNNING = new WeakHashMap<>();
@@ -119,11 +119,17 @@ public final class Fabricators {
 			set.add(site);
 		} else {
 			set.remove(site);
+			DESTINATIONS.remove(site);
 			Map<FabricatorSite, Running> running = RUNNING.get(level);
 			if (running != null) {
 				running.remove(site);
 			}
 		}
+	}
+
+	/** Tests: where this site's riders and mobs go instead of a surface spot, until the site is unforced. */
+	public static void overrideDestination(FabricatorSite site, BiFunction<ServerLevel, FabricatorSite, BlockPos> to) {
+		DESTINATIONS.put(site, to);
 	}
 
 	/** The running state of a site, if it runs (tests read the count). */
@@ -340,10 +346,11 @@ public final class Fabricators {
 
 	/** It fires: everything on the pad goes up. */
 	static void fire(ServerLevel level, FabricatorSite site) {
+		BiFunction<ServerLevel, FabricatorSite, BlockPos> override = DESTINATIONS.get(site);
 		for (LivingEntity e : riders(level, site)) {
 			BlockPos to;
-			if (destinationOverride != null) {
-				to = destinationOverride.apply(level, site);
+			if (override != null) {
+				to = override.apply(level, site);
 			} else if (e instanceof Mob mob && FabricatorMobs.isDeactivated(mob)) {
 				to = FabricatorMobs.surfaceForMob(level, site, mob.getType());
 			} else {

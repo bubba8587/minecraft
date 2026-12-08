@@ -23,7 +23,7 @@ A mob is only as good as its worst moment with a player. The audit of 2026-11-30
 
 ## Shared sense: "is it looking at me?" (`sense/Gaze`, Reworked Mobs)
 
-Look-at detection is a cone, not a direct line (owner). A watcher looks at a target when its view direction is within a cone of any of several points on the target (so the edge of a body counts, not just its middle), and, where sight is required, one of those points inside the cone has a clear collision line from the watcher's eyes; fluids don't block it (a head at the waterline is seen). Cost: one dot product per point, and a raycast only for points inside the cone, stopping at the first clear one. The cone's angle is each mob's (creeper peekaboo, drowned staring: 25 degrees).
+Look-at detection is a cone, not a direct line (owner). A watcher looks at a target when its view direction is within a cone of any of several points on the target (so the edge of a body counts, not just its middle; `Gaze.bodyPoints` places the edges across each watcher's own line of sight, so they are worked out per watcher, never once for the nearest), and, where sight is required, one of those points inside the cone has a clear collision line from the watcher's eyes; fluids don't block it (a head at the waterline is seen). Cost: one dot product per point, and a raycast only for points inside the cone, stopping at the first clear one. The cone's angle is each mob's (creeper peekaboo, drowned staring: 25 degrees).
 
 ## Not a library, and why (B9 libsOverHandroll)
 

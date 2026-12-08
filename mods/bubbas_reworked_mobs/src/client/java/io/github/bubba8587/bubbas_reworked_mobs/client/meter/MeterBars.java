@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
 import io.github.bubba8587.bubbas_reworked_mobs.meter.Meters;
-import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -20,16 +19,11 @@ import net.minecraft.world.entity.Entity;
 import io.github.bubba8587.bubbas_reworked_mobs.grip.Gripper;
 import net.minecraft.world.entity.monster.zombie.Drowned;
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
 /** Meter bars: on the held player's HUD and over mobs in the world (specs/drowned/README.md, specs/creepers/README.md). */
 public final class MeterBars {
-	/** Entity id to (kind << 8 | value). */
-	private static final Int2IntOpenHashMap METERS = new Int2IntOpenHashMap();
 	/** Bars over mobs show this close (blocks). */
 	public static final double SHOW_DISTANCE = 32.0;
 	private static final int WIDTH = 182;
@@ -60,32 +54,27 @@ public final class MeterBars {
 	}
 
 	public static void initialize() {
-		ClientPlayNetworking.registerGlobalReceiver(Meters.MeterPayload.TYPE, (payload, context) -> {
-			if (payload.value() <= 0) {
-				METERS.remove(payload.id());
-			} else {
-				METERS.put(payload.id(), (payload.kind() << 8) | (payload.value() & 0xFF));
-			}
-		});
-		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> METERS.clear());
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> METERS.clear());
-		ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> METERS.remove(entity.getId()));
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, BubbasReworkedMobs.id("grip_meter"), MeterBars::extractHud);
+	}
+
+	/** This entity's packed meter (the synced attachment), or 0. */
+	private static int packed(Entity entity) {
+		return entity.getAttachedOrElse(Meters.METER, 0);
 	}
 
 	/** The meter value (1-100) of this entity, or 0. */
 	public static int value(Entity entity) {
-		return METERS.getOrDefault(entity.getId(), 0) & 0xFF;
+		return Meters.value(packed(entity));
 	}
 
 	private static int kindIndex(int packed) {
-		return (packed >> 8) == Meters.STARTLE ? 1 : 0;
+		return Meters.kind(packed) == Meters.STARTLE ? 1 : 0;
 	}
 
 	/** Render-state extract: which bar, and where (over the head, or over a held victim's head). */
 	public static void extract(Entity entity, EntityRenderState state, float partialTicks) {
 		MeterState meter = (MeterState) state;
-		int packed = METERS.getOrDefault(entity.getId(), 0);
+		int packed = packed(entity);
 		if ((packed & 0xFF) == 0 || state.distanceToCameraSq > SHOW_DISTANCE * SHOW_DISTANCE) {
 			meter.brm$setMeter(0, 0.0F, 0.0F, 0.0F);
 			return;
@@ -145,7 +134,7 @@ public final class MeterBars {
 		if (!(holder instanceof Drowned || holder instanceof Gripper)) {
 			return;
 		}
-		int packed = METERS.getOrDefault(holder.getId(), 0);
+		int packed = packed(holder);
 		int value = packed & 0xFF;
 		if (value == 0) {
 			return;

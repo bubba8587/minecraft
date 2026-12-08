@@ -1219,17 +1219,21 @@ public final class DrownedMind {
 		if (!phases.is(State.DRAG)) {
 			return;
 		}
-		int helping = holdingHelpers();
-		grip -= points / (1.0F + DrownedTuning.GRIP_EXTRA_HOLDER_DIVISOR * helping);
+		grip -= points / (1.0F + DrownedTuning.GRIP_EXTRA_HOLDER_DIVISOR * holdingHelpers());
 		if (grip <= 0.0F) {
-			if (victim instanceof net.minecraft.server.level.ServerPlayer player) {
-				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "grip_broken");
-				if (1 + helping >= DrownedTuning.UNDERTOW_HOLDERS) {
-					io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "grip_broken_three");
-				}
-			}
-			release(drowned, true);
+			brokenFree(drowned);
 		}
+	}
+
+	/** Its victim broke free (the meter ran out, or Riptide): their advancements, then every holder lets go and recoils. */
+	public void brokenFree(Drowned drowned) {
+		if (phases.is(State.DRAG) && victim instanceof net.minecraft.server.level.ServerPlayer player) {
+			io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "grip_broken");
+			if (1 + holdingHelpers() >= DrownedTuning.UNDERTOW_HOLDERS) {
+				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "grip_broken_three");
+			}
+		}
+		release(drowned, true);
 	}
 
 	/** The meter points for one hit of {@code damage} (before armor) with {@code weapon}. */

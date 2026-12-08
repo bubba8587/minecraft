@@ -251,9 +251,10 @@ public final class BoggedLurk {
 		if (nearest == null) {
 			return;
 		}
-		Vec3[] points = Gaze.bodyPoints(bogged.position(), bogged.getBbWidth(), bogged.getBbHeight(), bogged.getEyeHeight(), nearest.getEyePosition());
 		boolean seen = false;
 		for (Player player : nearbySurvival(level, bogged, mind)) {
+			// Its edges as this player sees them.
+			Vec3[] points = Gaze.bodyPoints(bogged.position(), bogged.getBbWidth(), bogged.getBbHeight(), bogged.getEyeHeight(), player.getEyePosition());
 			double d = Math.sqrt(player.distanceToSqr(bogged));
 			boolean faces = Gaze.looksAt(level, player, BoggedTuning.BACK_TURNED_HALF_ANGLE, false, points);
 			if (d < BoggedTuning.TOO_CLOSE || (d < BoggedTuning.AMBUSH_RANGE && !faces && bogged.hasLineOfSight(player))) {

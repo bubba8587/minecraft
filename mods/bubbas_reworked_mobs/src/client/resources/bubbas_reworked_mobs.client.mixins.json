@@ -1,6 +1,7 @@
 {
 	"required": true,
 	"package": "io.github.bubba8587.bubbas_reworked_mobs.client.mixin",
+	"plugin": "io.github.bubba8587.bubbas_reworked_mobs.mixin.compat.CompatMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"CocoonVictimPoseMixin",

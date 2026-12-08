@@ -27,8 +27,11 @@ public final class NaturalSpawns {
 				&& SpawnPlacements.checkSpawnRules(type, level, EntitySpawnReason.NATURAL, cell, random);
 	}
 
-	/** A new mob placed at the spot, or null when it couldn't be made or has no room there. */
+	/** A new mob placed at the spot, or null when it couldn't be made, may not exist here (vanilla's Peaceful rule) or has no room there. */
 	public static <T extends Mob> @Nullable T create(ServerLevel level, EntityType<T> type, double x, double y, double z, float yaw) {
+		if (!type.canSpawn(level)) {
+			return null;
+		}
 		T mob = type.create(level, EntitySpawnReason.NATURAL);
 		if (mob == null) {
 			return null;

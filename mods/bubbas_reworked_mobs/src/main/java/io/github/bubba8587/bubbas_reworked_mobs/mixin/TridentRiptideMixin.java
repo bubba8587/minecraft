@@ -30,7 +30,7 @@ abstract class TridentRiptideMixin {
 		if (level.isClientSide()) {
 			player.stopRiding();
 		} else {
-			DrownedAccess.mind(drowned).release(drowned, true);
+			DrownedAccess.mind(drowned).brokenFree(drowned);
 		}
 	}
 }

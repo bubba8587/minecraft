@@ -113,6 +113,6 @@ Owner's call.
 Owner: like the XP bar.
 
 - Vanilla's boss-bar sprites, blue for the drowned grip and red for the creeper startle, with the 20-notch overlay: the XP bar's notched shape in vanilla colors, no new textures.
-- Shown only with the game rule `bubbas_reworked_mobs:show_meters` on (default off). `meter/Meters.sync` sends a mob's value to the players tracking it only while the rule is on and only when its whole-number value changes; a 0 is sent once when it empties (or the rule goes off), so the client drops it.
+- Shown only with the game rule `bubbas_reworked_mobs:show_meters` on (default off). `meter/Meters.sync` keeps a mob's shown value (kind and 1-100) in the entity attachment `bubbas_reworked_mobs:meter`, written only while the rule is on and only when its whole-number value changes, and removed when it empties (or the rule goes off). Fabric's attachment sync sends it to every player tracking the mob, including one who starts tracking later (walks up, logs in) while the meter holds steady; the client bars read the attachment.
 - HUD bar under the crosshair (drawn like the boss bar).
 - Above-head bars: small camera-facing quads (1 x 0.1 block, full-bright, within 32 blocks). A holding drowned's bar sits over its victim's head.
