@@ -231,7 +231,7 @@ public class StructureSitesGameTest {
 		helper.succeed();
 	}
 
-	/** Glide arch and aerial course: gliding through a single ring pays once; a course requires all rings without touching ground; diagonal rings count only through their opening. */
+	/** Glide arch and aerial course: gliding through a single ring pays once, straight into the inventory; a course requires all rings without touching ground; diagonal rings count only through their opening. */
 	public void glideArchAndCoursePayOnce(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos single = helper.absolutePos(MID.above(4));
@@ -242,20 +242,20 @@ public class StructureSitesGameTest {
 		double mid = player.getBbHeight() * 0.5;
 		player.snapTo(single.getX() + 0.5, single.getY() + 0.5 - mid, single.getZ() + 3.5);
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
-		check(helper, 0, "hovering in front of the ring, beyond its cylinder");
+		checkHeld(helper, player, 0, "hovering in front of the ring, beyond its cylinder");
 		land(player);
 		player.snapTo(single.getX() + 4.0, single.getY() + 0.5 - mid, single.getZ() + 0.5);
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
-		check(helper, 0, "beside the ring, outside its opening");
+		checkHeld(helper, player, 0, "beside the ring, outside its opening");
 		land(player);
 		player.snapTo(single.getX() + 0.5, single.getY() + 0.5 - mid, single.getZ() - 3.0);
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
-		check(helper, 0, "approaching the ring from behind");
+		checkHeld(helper, player, 0, "approaching the ring from behind");
 		player.snapTo(single.getX() + 0.5, single.getY() + 0.5 - mid, single.getZ() + 4.0);
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
-		check(helper, 1, "one fast tick carrying the player through the ring");
+		checkHeld(helper, player, 1, "one fast tick carrying the player through the ring");
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
-		check(helper, 1, "gliding through the same arch again");
+		checkHeld(helper, player, 1, "gliding through the same arch again");
 		land(player);
 
 		BlockPos r1 = helper.absolutePos(MID.above(4).west(4));
@@ -269,18 +269,18 @@ public class StructureSitesGameTest {
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
 		player.snapTo(r2.getX() + 0.5, r2.getY() + 0.5 - mid, r2.getZ() + 0.5);
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
-		check(helper, 1, "gliding through two of three course rings");
+		checkHeld(helper, player, 1, "gliding through two of three course rings");
 		player.setOnGround(true);
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
 		player.setOnGround(false);
 		player.snapTo(r3.getX() + 0.5, r3.getY() + 0.5 - mid, r3.getZ() + 0.5);
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
-		check(helper, 1, "hitting the third ring after touching ground");
+		checkHeld(helper, player, 1, "hitting the third ring after touching ground");
 		player.snapTo(r1.getX() + 0.5, r1.getY() + 0.5 - mid, r1.getZ() + 0.5);
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
 		player.snapTo(r2.getX() + 0.5, r2.getY() + 0.5 - mid, r2.getZ() + 0.5);
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
-		check(helper, 2, "completing all three course rings without touching ground");
+		checkHeld(helper, player, 2, "completing all three course rings without touching ground");
 		land(player);
 
 		// A course heading north-east: its rings face the diagonal, read from their neighbours.
@@ -304,14 +304,14 @@ public class StructureSitesGameTest {
 		player.snapTo(diag.get(3).getX() + 0.5, diag.get(3).getY() + 0.5 - mid, diag.get(3).getZ() + 0.5);
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
 		land(player);
-		check(helper, 2, "passing beside a diagonal ring's rim, then the rest of the course");
+		checkHeld(helper, player, 2, "passing beside a diagonal ring's rim, then the rest of the course");
 		for (BlockPos r : diag) {
 			player.snapTo(r.getX() + 0.5 - 1.5, r.getY() + 0.5 - mid, r.getZ() + 0.5 + 1.5);
 			io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
 			player.snapTo(r.getX() + 0.5 + 1.5, r.getY() + 0.5 - mid, r.getZ() + 0.5 - 1.5);
 			io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
 		}
-		check(helper, 3, "flying the diagonal course through every ring");
+		checkHeld(helper, player, 3, "flying the diagonal course through every ring");
 		helper.succeed();
 	}
 
@@ -375,6 +375,13 @@ public class StructureSitesGameTest {
 	private static int count(GameTestHelper helper, net.minecraft.world.item.Item item) {
 		return helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(6), e -> e.getItem().is(item))
 				.stream().mapToInt(e -> e.getItem().getCount()).sum();
+	}
+
+	/** A site paid on the player: the Wanderite is in their inventory and none lies in the world. */
+	static void checkHeld(GameTestHelper helper, ServerPlayer player, int expected, String what) {
+		int held = player.getInventory().countItem(ModItems.WANDERITE);
+		helper.assertTrue(held == expected, "after " + what + ": " + held + " Wanderite held, expected " + expected);
+		check(helper, 0, what + " (dropped in the world)");
 	}
 
 	private static void check(GameTestHelper helper, int expected, String what) {

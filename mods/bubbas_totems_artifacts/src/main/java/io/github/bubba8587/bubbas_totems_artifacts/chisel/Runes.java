@@ -144,6 +144,30 @@ public final class Runes {
 		}
 	}
 
+	/** Clears many cells' runes on one face at once (a whole panel): one write, so one sync to watching players, per chunk. */
+	public static void clearAll(Level level, Direction face, java.util.Collection<BlockPos> cells) {
+		java.util.Map<Long, java.util.Set<BlockPos>> byChunk = new java.util.LinkedHashMap<>();
+		for (BlockPos pos : cells) {
+			byChunk.computeIfAbsent(net.minecraft.world.level.ChunkPos.pack(pos), k -> new java.util.HashSet<>()).add(pos);
+		}
+		for (java.util.Set<BlockPos> inChunk : byChunk.values()) {
+			ChunkAccess chunk = level.getChunkAt(inChunk.iterator().next());
+			List<Carving> old = chunk.getAttached(ModAttachments.RUNES);
+			if (old == null) {
+				continue;
+			}
+			List<Carving> list = new ArrayList<>(old.size());
+			for (Carving c : old) {
+				if (!(c.face() == face && inChunk.contains(c.pos()))) {
+					list.add(c);
+				}
+			}
+			if (list.size() != old.size()) {
+				put(chunk, list);
+			}
+		}
+	}
+
 	/** Clears every rune on a block (it was broken or replaced). */
 	public static boolean clear(ChunkAccess chunk, BlockPos pos) {
 		List<Carving> old = chunk.getAttached(ModAttachments.RUNES);

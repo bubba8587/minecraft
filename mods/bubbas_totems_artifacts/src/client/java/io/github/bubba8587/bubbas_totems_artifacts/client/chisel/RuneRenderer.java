@@ -54,8 +54,8 @@ public final class RuneRenderer {
 	private static final float FONT_SIZE = 128.0F;
 	/** The carving: vanilla's block-crack blend (block x 2 x vertex colour), unlit, so the vertex colour is half the multiplier. */
 	private static final RenderType CARVE = RenderTypes.crumbling(FONT);
-	/** A lit rune's white: vanilla's charged-creeper aura pipeline (additive, emissive), not scrolling; the vertex colour is what it adds. */
-	private static final RenderType GLOW = RenderTypes.energySwirl(FONT, 0.0F, 0.0F);
+	/** A lit rune's white: vanilla's eyes glow (emissive, normal blend); the vertex alpha is how much white lies over the block. */
+	private static final RenderType GLOW = RenderTypes.eyes(FONT);
 	/** Corners of a pixel: bottom-left, bottom-right, top-right, top-left (counter-clockwise seen from outside). */
 	private static final int[][] CORNERS = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } };
 	/** Each block texture's first frame and average colour, read once per loaded texture. */
@@ -74,7 +74,7 @@ public final class RuneRenderer {
 	private record Texture(int width, int height, int[] argb, float[] average) {
 	}
 
-	/** One rune pixel: corners (camera-relative), its font UVs, and its carve and glow colours (0..255 per channel). */
+	/** One rune pixel: corners (camera-relative), its font UVs, its carve colour and its glow colour with alpha (0..255 per channel). */
 	private record Pixel(float[] xyz, float u0, float v0, float u1, float v1, int[] carve, int[] glow) {
 	}
 
@@ -104,14 +104,14 @@ public final class RuneRenderer {
 			PoseStack poseStack = context.poseStack();
 			context.submitNodeCollector().submitCustomGeometry(poseStack, CARVE, (pose, buffer) -> {
 				for (Pixel p : pixels) {
-					quad(buffer, pose, p, p.carve());
+					quad(buffer, pose, p, p.carve(), 255);
 				}
 			});
-			// After the carving (order 1): a lit rune's white is added on top of the block the multiply took down.
+			// After the carving (order 1): a lit rune's white over the carved block.
 			context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, GLOW, (pose, buffer) -> {
 				for (Pixel p : pixels) {
-					if (p.glow()[0] + p.glow()[1] + p.glow()[2] > 0) {
-						quad(buffer, pose, p, p.glow());
+					if (p.glow()[3] > 0) {
+						quad(buffer, pose, p, p.glow(), p.glow()[3]);
 					}
 				}
 			});
@@ -215,7 +215,7 @@ public final class RuneRenderer {
 					continue;
 				}
 				int[] carve = new int[3];
-				int[] glow = new int[3];
+				int[] glow = new int[4];
 				// The font texel drawn through: the pixel's own, or for the lip a cut neighbour's (the font is clear off the glyph).
 				int fx = gx;
 				int fy = gy;
@@ -226,11 +226,12 @@ public final class RuneRenderer {
 					float[] texel = tinted(texel(texture, sprite, quad, axis, mid), tint);
 					float[] multiplier = RuneShade.multiplier(texel);
 					for (int i = 0; i < 3; i++) {
-						float multiply = multiplier[i] + ((float) (1.0 - ChiselTuning.LIT_OPACITY) - multiplier[i]) * lit;
+						float multiply = multiplier[i] + (1.0F - multiplier[i]) * lit;
 						multiply = 1.0F + (multiply - 1.0F) * strength;
 						carve[i] = Math.clamp(Math.round(multiply * 127.5F), 0, 255);
-						glow[i] = Math.clamp(Math.round((float) ChiselTuning.LIT_OPACITY * lit * strength * 255.0F), 0, 255);
+						glow[i] = 255;
 					}
+					glow[3] = Math.clamp(Math.round((float) ChiselTuning.LIT_OPACITY * lit * strength * 255.0F), 0, 255);
 				} else {
 					float multiply = 1.0F + (float) ChiselTuning.LIP * (1.0F - lit) * strength;
 					Arrays.fill(carve, Math.clamp(Math.round(multiply * 127.5F), 0, 255));
@@ -424,12 +425,12 @@ public final class RuneRenderer {
 		return face.getAxis() == Direction.Axis.Y ? new Vector3f(0, 0, -1) : new Vector3f(0, 1, 0);
 	}
 
-	private static void quad(VertexConsumer buffer, PoseStack.Pose pose, Pixel p, int[] rgb) {
+	private static void quad(VertexConsumer buffer, PoseStack.Pose pose, Pixel p, int[] rgb, int alpha) {
 		float[] u = { p.u0(), p.u1(), p.u1(), p.u0() };
 		float[] v = { p.v1(), p.v1(), p.v0(), p.v0() };
 		for (int k = 0; k < 4; k++) {
 			buffer.addVertex(pose, p.xyz()[k * 3], p.xyz()[k * 3 + 1], p.xyz()[k * 3 + 2])
-					.setColor(rgb[0], rgb[1], rgb[2], 255)
+					.setColor(rgb[0], rgb[1], rgb[2], alpha)
 					.setUv(u[k], v[k])
 					.setOverlay(OverlayTexture.NO_OVERLAY)
 					.setLight(LightCoordsUtil.FULL_BRIGHT)

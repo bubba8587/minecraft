@@ -821,12 +821,17 @@ public class SitesGameTest {
 		io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselPick.choose(chisel, want);
 		chisel.useOn(click);
 		check(helper, 1, "carving the matching rune on a rotated monolith face");
+		var lit = io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.near(level, ref, 0);
+		helper.assertTrue(lit.size() == 1 && lit.getFirst().lit(), "the twin's rune lights when the monolith is solved: " + lit);
 		chisel.useOn(click);
 		check(helper, 1, "carving on after it paid");
-		helper.succeed();
+		helper.runAfterDelay(io.github.bubba8587.bubbas_wanderings.WanderingsTuning.RUNE_GLOW_TICKS + 2, () -> {
+			helper.assertTrue(runes.at(level, ref, Direction.NORTH) < 0, "the twin's rune vanished after its glow");
+			helper.succeed();
+		});
 	}
 
-	/** Hanging bell: ringing it spawns Wanderite on the player, not at the bell, and only pays once. */
+	/** Hanging bell: ringing it puts the Wanderite in the player's inventory, not at the bell, and only pays once. */
 	public void hangingBellPaysOnPlayer(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos relBell = MID.above(4);
@@ -839,11 +844,9 @@ public class SitesGameTest {
 		Vec3 playerPos = Vec3.atBottomCenterOf(helper.absolutePos(MID.east(5)));
 		player.snapTo(playerPos.x, playerPos.y, playerPos.z);
 		((net.minecraft.world.level.block.BellBlock) Blocks.BELL).attemptToRing(player, level, absBell, Direction.NORTH);
-		check(helper, 1, "ringing the hanging bell");
-		List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(6), e -> e.getItem().is(ModItems.WANDERITE));
-		helper.assertTrue(drops.getFirst().position().distanceTo(playerPos) < 2.0, "Wanderite spawned on the player, not the bell");
+		StructureSitesGameTest.checkHeld(helper, player, 1, "ringing the hanging bell");
 		((net.minecraft.world.level.block.BellBlock) Blocks.BELL).attemptToRing(player, level, absBell, Direction.NORTH);
-		check(helper, 1, "ringing the hanging bell a second time");
+		StructureSitesGameTest.checkHeld(helper, player, 1, "ringing the hanging bell a second time");
 		helper.succeed();
 	}
 

@@ -147,7 +147,7 @@ public class BubbasWanderingsCoreGameTest {
 		new SitesGameTest().offeringPedestalsPayOnce(helper);
 	}
 
-	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 80)
 	public void runeMonolithPaysOnce(GameTestHelper helper) {
 		new SitesGameTest().runeMonolithPaysOnce(helper);
 	}

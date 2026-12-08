@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -144,7 +145,7 @@ public final class Sites {
 		solveForPlayer(level, chunk, i, null);
 	}
 
-	/** Marks site i solved and pays out at {@code player} when given (hanging bells, glide arches), else at the site. */
+	/** Marks site i solved and pays into {@code player}'s inventory when given (hanging bells, glide arches), else at the site. */
 	public static void solveForPlayer(ServerLevel level, LevelChunk chunk, int i, @org.jspecify.annotations.Nullable ServerPlayer player) {
 		List<Site> list = new ArrayList<>(chunk.getAttachedOrElse(ModAttachments.SITES, List.of()));
 		Site site = list.get(i);
@@ -171,17 +172,21 @@ public final class Sites {
 		}
 	}
 
-	/** A Wanderite pops out of the site (or on {@code player}) with a short rising chime tune and a burst of sparkles. */
+	/** A Wanderite pops out of the site (or goes straight into {@code player}'s inventory, dropped at them if it's full) with a short rising chime tune and a burst of sparkles. */
 	private static void pay(ServerLevel level, Site site, @org.jspecify.annotations.Nullable ServerPlayer player) {
 		BlockPos pos = player != null ? player.blockPosition() : site.payAt(level);
 		var at = player != null ? player.position().add(0, 0.5, 0) : site.payPoint(pos);
 		double x = at.x;
 		double y = at.y;
 		double z = at.z;
-		var motion = player != null ? new net.minecraft.world.phys.Vec3(0, 0.15, 0) : site.payMotion(level.getRandom());
-		ItemEntity item = new ItemEntity(level, x, y, z, new ItemStack(ModItems.WANDERITE), motion.x, motion.y, motion.z);
-		item.setDefaultPickUpDelay();
-		level.addFreshEntity(item);
+		if (player != null) {
+			player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.WANDERITE), Prediction.SERVER_ONLY);
+		} else {
+			var motion = site.payMotion(level.getRandom());
+			ItemEntity item = new ItemEntity(level, x, y, z, new ItemStack(ModItems.WANDERITE), motion.x, motion.y, motion.z);
+			item.setDefaultPickUpDelay();
+			level.addFreshEntity(item);
+		}
 		int[] notes = WanderingsTuning.SOLVE_TUNE;
 		for (int i = 0; i < notes.length; i++) {
 			TUNE.add(new Note(level, pos, notes[i], i == notes.length - 1, level.getGameTime() + (long) i * WanderingsTuning.SOLVE_NOTE_TICKS));

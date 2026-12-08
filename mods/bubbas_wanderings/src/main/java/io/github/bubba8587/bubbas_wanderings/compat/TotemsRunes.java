@@ -65,9 +65,14 @@ public final class TotemsRunes implements RuneLink.Carvings {
 	@Override
 	public void glowAndVanish(ServerLevel level, BlockPos centre, Direction face, BlockPos toward) {
 		List<RuneCarvings.Face> faces = panel(RuneCarvings.near(level, centre, WanderingsTuning.RUNE_ROW_MAX), centre, face);
-		for (RuneCarvings.Face f : faces) {
-			RuneCarvings.light(level, f.pos(), face, true, toward);
+		if (faces.isEmpty()) {
+			return;
 		}
+		Map<BlockPos, BlockPos> lit = new HashMap<>();
+		for (RuneCarvings.Face f : faces) {
+			lit.put(f.pos(), toward);
+		}
+		RuneCarvings.lightAll(level, face, true, lit);
 		pending.add(new Vanish(level, faces, level.getGameTime() + WanderingsTuning.RUNE_GLOW_TICKS));
 	}
 
@@ -116,8 +121,8 @@ public final class TotemsRunes implements RuneLink.Carvings {
 	}
 
 	private static void vanish(Vanish v) {
+		RuneCarvings.clearAll(v.level(), v.faces().getFirst().face(), v.faces().stream().map(RuneCarvings.Face::pos).toList());
 		for (RuneCarvings.Face f : v.faces()) {
-			RuneCarvings.carve(v.level(), f.pos(), f.face(), -1);
 			BlockPos front = f.pos().relative(f.face());
 			v.level().sendParticles(ParticleTypes.END_ROD, front.getX() + 0.5 - f.face().getStepX() * 0.45, front.getY() + 0.5, front.getZ() + 0.5 - f.face().getStepZ() * 0.45,
 					WanderingsTuning.RUNE_VANISH_PARTICLES, 0.2, 0.2, 0.2, 0.01);

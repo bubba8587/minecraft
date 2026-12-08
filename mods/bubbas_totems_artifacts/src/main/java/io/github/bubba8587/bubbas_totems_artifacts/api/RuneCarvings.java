@@ -71,6 +71,16 @@ public final class RuneCarvings {
 		Runes.light(level, pos, face, lit, toward);
 	}
 
+	/** Lights or puts out many runes on one face at once (a whole panel), each lit one toward its own target, if given: one sync per chunk. */
+	public static void lightAll(Level level, Direction face, boolean lit, java.util.Map<BlockPos, @Nullable BlockPos> towardByCell) {
+		Runes.lightAll(level, face, lit, towardByCell);
+	}
+
+	/** Clears many runes on one face at once (a whole panel): one sync per chunk. */
+	public static void clearAll(Level level, Direction face, java.util.Collection<BlockPos> cells) {
+		Runes.clearAll(level, face, cells);
+	}
+
 	/** Every rune within {@code radius} blocks of {@code centre} (a box). */
 	public static List<Face> near(Level level, BlockPos centre, int radius) {
 		List<Face> found = new ArrayList<>();
