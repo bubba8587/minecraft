@@ -1,6 +1,7 @@
 // dte:C6
 package io.github.bubba8587.bubbas_totems_artifacts.client.talisman;
 
+import io.github.bubba8587.bubbas_totems_artifacts.totems.TotemsTuning;
 import com.mojang.serialization.MapCodec;
 import io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems;
@@ -49,7 +50,7 @@ public final class GraveTalismanGlow {
 		if (--countdown > 0) {
 			return;
 		}
-		countdown = GraveTalisman.SEARCH_INTERVAL_TICKS;
+		countdown = TotemsTuning.TALISMAN_SEARCH_INTERVAL_TICKS;
 		level = player.getInventory().contains(stack -> stack.is(ModItems.GRAVE_TALISMAN))
 				? GraveTalisman.glowAt(mc.level, player.getEyePosition())
 				: GraveTalisman.OFF;

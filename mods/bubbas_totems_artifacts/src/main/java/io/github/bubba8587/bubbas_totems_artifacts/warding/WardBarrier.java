@@ -17,10 +17,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** The edge of a ward for everything path-blocking can't stop. */
 final class WardBarrier {
-	/** Outward speed added each tick to a kept-out mob inside a ward (blocks per tick). */
-	static final double NUDGE = 0.06;
-	/** How far outside the edge a pushed-back steered vehicle ends up. */
-	static final double EDGE_MARGIN = 0.6;
 
 	/** Where a kept-out mob near the edge last stood outside the ward, and when. */
 	private record Seen(Vec3 pos, long time) {
@@ -73,7 +69,7 @@ final class WardBarrier {
 				mob.setPos(at.x, at.y, at.z);
 				seenByArea.put(area, new Seen(at, now));
 			} else if (!(mob instanceof PathfinderMob walker && WardFleeGoal.isTrapped(walker))) {
-				motion = motion.add(normal.scale(NUDGE));
+				motion = motion.add(normal.scale(WardingTuning.BARRIER_NUDGE));
 			}
 		}
 		mob.setDeltaMovement(motion);
@@ -96,7 +92,7 @@ final class WardBarrier {
 		}
 		Vec3 normal = area.exitNormal(pos, true);
 		double depth = area.depth(pos, normal);
-		Vec3 to = pos.add(normal.scale(Math.min(depth + EDGE_MARGIN, 1.0)));
+		Vec3 to = pos.add(normal.scale(Math.min(depth + WardingTuning.BARRIER_EDGE_MARGIN, 1.0)));
 		vehicle.setPos(to.x, to.y, to.z);
 		Vec3 motion = vehicle.getDeltaMovement();
 		double inward = motion.dot(normal);
