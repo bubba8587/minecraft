@@ -105,6 +105,18 @@ class PlansTest {
 		assertEquals(72, look.pumpkin().getY(), "the pumpkin sits on a boulder two up");
 	}
 
+	/** Ground rising gently away from the pumpkin: the arch takes the high end of its range, looking down. */
+	@Test
+	void archTakesTheHighGroundAlongItsHeading() {
+		Plans.Terrain ramp = dry((x, z) -> 70 + (int) Math.max(0, Math.sqrt((double) (x - 8) * (x - 8) + (double) (z - 8) * (z - 8)) - 90) / 5);
+		for (int seed = 0; seed < 50; seed++) {
+			Plans.Look look = Plans.look(ramp, RandomSource.create(seed), 0, 0, SEA);
+			assertNotNull(look, "seed " + seed);
+			double d = Math.sqrt(look.arch().distSqr(look.pumpkin().atY(look.arch().getY())));
+			assertTrue(d > WanderingsTuning.LOOK_MIN_DISTANCE + WanderingsTuning.LOOK_ARCH_STEP, "seed " + seed + ": arch only " + d + " out");
+		}
+	}
+
 	/** Every plan over many seeds and start chunks: the pumpkin in the start chunk, the arch within 7 chunks, the distance in range. */
 	@Test
 	void pumpkinStaysInItsStartChunkAndTheArchWithinReach() {

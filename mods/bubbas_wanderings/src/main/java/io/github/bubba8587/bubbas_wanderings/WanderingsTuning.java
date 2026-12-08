@@ -3,11 +3,16 @@ package io.github.bubba8587.bubbas_wanderings;
 
 /** Every number the owner tunes by playing (specs/wanderings/README.md, "Numbers"). */
 public final class WanderingsTuning {
-	/** Surface and water sites: one try per square of this many chunks a side (vanilla's random spread), water kinds first. */
+	/** Surface sites: one try per square of this many chunks a side (vanilla's random spread). */
 	public static final int SURFACE_SPACING = 14;
 	/** Chunks kept between two neighbouring squares' tries: surface sites are never closer than about 8 chunks. */
 	public static final int SURFACE_SEPARATION = 7;
 	public static final int SURFACE_SALT = 20261210;
+	/** Water sites (lily pad dive, stepping stones): their own grid, one try per square of this many chunks a side; on water, so they never meet land sites. */
+	public static final int WATER_SPACING = 10;
+	/** Chunks kept between two neighbouring squares' water tries: about 6 chunks apart at least. */
+	public static final int WATER_SEPARATION = 5;
+	public static final int WATER_SALT = 20261212;
 	/** Cave sites: one try per square of this many chunks a side. */
 	public static final int CAVE_SPACING = 12;
 	/** Chunks kept between two neighbouring squares' cave tries: about 7 chunks apart at least. */
@@ -204,6 +209,11 @@ public final class WanderingsTuning {
 	/** Look-through from a peak: the frame stands this many blocks out from the pole, the nearest spot whose sightline is clear. */
 	public static final int PEAK_FRAME_MIN_OUT = 3;
 	public static final int PEAK_FRAME_MAX_OUT = 6;
+	/** Look-through: each try takes the highest of this many pumpkin spots in the start chunk. */
+	public static final int LOOK_PUMPKIN_SPOTS = 3;
+	/** Look-through: arch spots every this many blocks along the heading's distance range; the highest few are tried, highest first. */
+	public static final int LOOK_ARCH_STEP = 5;
+	public static final int LOOK_ARCH_SPOTS = 2;
 	/** Look-through: directions tried per structure attempt before giving up. */
 	public static final int LOOK_TRIES = 12;
 	/** Look-through: the sightline climbs or falls at most this much per block across. */

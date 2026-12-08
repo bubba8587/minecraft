@@ -21,6 +21,7 @@ final class SpacingChecks {
 	record Built(String kind, BlockPos start, List<BoundingBox> boxes) {
 	}
 
+	private static final Set<Site.Kind> WATER_KINDS = EnumSet.of(Site.Kind.LILY_DIVE, Site.Kind.STEPPING_STONES);
 	private static final Set<Site.Kind> STRUCTURE_KINDS = EnumSet.of(Site.Kind.WISHING_WELL, Site.Kind.FLAGPOLE, Site.Kind.LOOK_THROUGH,
 			Site.Kind.GLIDE_ARCH);
 
@@ -54,23 +55,42 @@ final class SpacingChecks {
 		}
 	}
 
-	/** Small sites near the surface at least CAVE_SEPARATION + 1 chunks apart, and SITE_LANDMARK_MARGIN from every structure site. */
+	/**
+	 * Land sites near the surface at least CAVE_SEPARATION + 1 chunks apart, water sites WATER_SEPARATION + 1 apart (each grid on
+	 * its own), and both SITE_LANDMARK_MARGIN from every structure site.
+	 */
 	static void sites(ServerLevel level, List<Site> sites) {
 		List<BlockPos> shallow = new ArrayList<>();
+		List<BlockPos> water = new ArrayList<>();
 		List<BlockPos> structures = new ArrayList<>();
 		for (Site s : sites) {
 			if (STRUCTURE_KINDS.contains(s.kind())) {
 				structures.add(s.pos());
 				structures.add(s.ref());
+			}
+		}
+		for (Site s : sites) {
+			if (STRUCTURE_KINDS.contains(s.kind())) {
+				continue;
+			}
+			if (WATER_KINDS.contains(s.kind())) {
+				water.add(s.pos());
 			} else if (s.pos().getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, s.pos().getX(), s.pos().getZ())
 					- WanderingsTuning.CAVE_SURFACE_DEPTH) {
 				shallow.add(s.pos());
 			}
 		}
+		String worst = grid("land sites near the surface", shallow, structures, WanderingsTuning.CAVE_SEPARATION + 1);
+		String wet = grid("water sites", water, structures, WanderingsTuning.WATER_SEPARATION + 1);
+		if (!worst.isEmpty() || !wet.isEmpty()) {
+			throw new AssertionError("sites too close: " + worst + " " + wet);
+		}
+	}
+
+	private static String grid(String what, List<BlockPos> shallow, List<BlockPos> structures, int minChunks) {
 		double apart = Double.POSITIVE_INFINITY;
 		double fromStructure = Double.POSITIVE_INFINITY;
 		String worst = "";
-		int minChunks = WanderingsTuning.CAVE_SEPARATION + 1;
 		for (int i = 0; i < shallow.size(); i++) {
 			BlockPos a = shallow.get(i);
 			for (int j = i + 1; j < shallow.size(); j++) {
@@ -87,11 +107,9 @@ final class SpacingChecks {
 				}
 			}
 		}
-		System.out.println(String.format(Locale.ROOT, "[spacing] %d sites near the surface: closest two %.0f blocks apart, closest to a structure %.0f (rules: %d chunks, %d blocks)",
-				shallow.size(), apart, fromStructure, minChunks, WanderingsTuning.SITE_LANDMARK_MARGIN));
-		if (!worst.isEmpty()) {
-			throw new AssertionError("sites too close: " + worst);
-		}
+		System.out.println(String.format(Locale.ROOT, "[spacing] %d %s: closest two %.0f blocks apart, closest to a structure %.0f (rules: %d chunks, %d blocks)",
+				shallow.size(), what, apart, fromStructure, minChunks, WanderingsTuning.SITE_LANDMARK_MARGIN));
+		return worst;
 	}
 
 	private static double gap(List<BoundingBox> a, List<BoundingBox> b) {

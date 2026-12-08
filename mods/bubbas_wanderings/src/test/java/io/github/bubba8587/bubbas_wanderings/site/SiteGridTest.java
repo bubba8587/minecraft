@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 /** Unit tests: small sites' grids never put two tries closer than the separation, and every square gets exactly one. */
 class SiteGridTest {
-	private static final int AREA = 168;
+	private static final int AREA = 420;
 
 	@BeforeAll
 	static void bootstrap() {
@@ -27,6 +27,11 @@ class SiteGridTest {
 	@Test
 	void surfaceTriesKeepTheirDistance() {
 		check(SiteFeatures.SURFACE_GRID, WanderingsTuning.SURFACE_SPACING, WanderingsTuning.SURFACE_SEPARATION);
+	}
+
+	@Test
+	void waterTriesKeepTheirDistance() {
+		check(SiteFeatures.WATER_GRID, WanderingsTuning.WATER_SPACING, WanderingsTuning.WATER_SEPARATION);
 	}
 
 	@Test

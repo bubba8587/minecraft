@@ -32,7 +32,9 @@ public class BubbasWanderingsReports {
 		double cave = (double) WanderingsTuning.CAVE_SPACING * WanderingsTuning.CAVE_SPACING;
 		double both = 1 / (1 / surface + 1 / cave);
 		List<List<String>> rows = new ArrayList<>();
-		rows.add(row("Surface or water site (ours, one try per " + WanderingsTuning.SURFACE_SPACING + "-chunk square)", surface, surface));
+		double water = (double) WanderingsTuning.WATER_SPACING * WanderingsTuning.WATER_SPACING;
+		rows.add(row("Surface site (ours, one try per " + WanderingsTuning.SURFACE_SPACING + "-chunk square)", surface, surface));
+		rows.add(row("Water site (ours, one try per " + WanderingsTuning.WATER_SPACING + "-chunk square)", water, surface));
 		rows.add(row("Cave site (ours, one try per " + WanderingsTuning.CAVE_SPACING + "-chunk square)", cave, surface));
 		rows.add(row("Any site (ours)", both, surface));
 		for (var key : List.of(BuiltinStructureSets.VILLAGES, BuiltinStructureSets.PILLAGER_OUTPOSTS, BuiltinStructureSets.RUINED_PORTALS,
@@ -56,8 +58,8 @@ public class BubbasWanderingsReports {
 				.table(List.of("What", "1 in N chunks", "Spacing (blocks)", "Times as rare as a surface site"), rows).blank()
 				.line("How each layer's chance is shared: the kind a chunk rolls first, by weight. A kind that finds no spot (a ring")
 				.line("outside its biomes, stones on broken ground) falls back to another kind of the same layer rolled by weight from those")
-				.line("left, so the mix stays near the weights. A surface square tries the water kinds first (most find no still water and")
-				.line("fall through to the land kinds), so the water and surface columns are the same tries, not extra ones.").blank()
+				.line("left, so the mix stays near the weights. Water sites have their own grid: they need still water, so they never")
+				.line("meet a land site, and their tries come on top of the surface ones.").blank()
 				.table(List.of("Kind", "Surface weight", "Surface: 1 in N chunks", "Water weight", "Water: 1 in N chunks", "Cave weight", "Cave: 1 in N chunks"),
 						kindRows()).write();
 		helper.succeed();
@@ -84,7 +86,7 @@ public class BubbasWanderingsReports {
 		String[] names = {"Lone block", "Dig pattern", "Cold campfire", "Mushroom ring", "Flower ring", "Standing stones", "Trilithon", "Twin boulders",
 				"Lily pad dive", "Stepping stones", "Flower pots on a bench", "Complete the pattern", "Rune pattern", "Offering pedestals", "Rune monolith",
 				"Hanging bell"};
-		float[] chances = {1F / (WanderingsTuning.SURFACE_SPACING * WanderingsTuning.SURFACE_SPACING), 1F / (WanderingsTuning.SURFACE_SPACING * WanderingsTuning.SURFACE_SPACING),
+		float[] chances = {1F / (WanderingsTuning.SURFACE_SPACING * WanderingsTuning.SURFACE_SPACING), 1F / (WanderingsTuning.WATER_SPACING * WanderingsTuning.WATER_SPACING),
 				1F / (WanderingsTuning.CAVE_SPACING * WanderingsTuning.CAVE_SPACING)};
 		int[] totals = new int[3];
 		for (int[] k : w) {

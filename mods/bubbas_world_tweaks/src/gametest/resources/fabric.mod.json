@@ -40,6 +40,7 @@
 			"io.github.bubba8587.bubbas_world_tweaks.test.TetherGolemClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.RopeClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.GlimmerClientGameTest",
+			"io.github.bubba8587.bubbas_world_tweaks.test.VineSurveyClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.GolemShowcaseClientGameTest"
 		]
 	},

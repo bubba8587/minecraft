@@ -10,7 +10,7 @@
 > | **Built from** | Stone, cobblestone, mossy cobblestone, sandstone or the cave's own stone |
 > | **Solved by** | Putting the missing stone back |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | Tried in 1 in 400 chunks above ground (still water only), 1 in 1,700 in caves |
+> | **Rarity** | Tried in 1 in 200 chunks above ground (still water only), 1 in 1,700 in caves |
 
 **Stepping stones** are a line of stones across a pond, stream or cave lake, one of them sunk just under the surface.
 

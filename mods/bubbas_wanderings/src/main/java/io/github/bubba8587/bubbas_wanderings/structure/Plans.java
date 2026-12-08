@@ -1,6 +1,10 @@
 // dte:B15
 package io.github.bubba8587.bubbas_wanderings.structure;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -86,28 +90,43 @@ public final class Plans {
 		return new BlockPos(bx, top, bz);
 	}
 
-	/**
-	 * A look-through whose pumpkin stands in the start chunk {@code (chunkX, chunkZ)}, so pumpkins sit at least the structure
-	 * set's separation apart; the arch goes out up to 7 chunks, as far as a structure's pieces reach.
-	 */
+	/** A look-through with its pumpkin in the start chunk, from vantage points (specs/wanderings/README.md, "Look-through"). */
 	public static @Nullable Look look(Terrain t, RandomSource random, int chunkX, int chunkZ, int seaLevel) {
 		for (int i = 0; i < WanderingsTuning.LOOK_TRIES; i++) {
 			double a = heading(random);
-			int d = Mth.nextInt(random, WanderingsTuning.LOOK_MIN_DISTANCE, WanderingsTuning.LOOK_MAX_DISTANCE);
 			boolean big = random.nextFloat() < WanderingsTuning.ARCH_BIG_CHANCE;
-			int px = (chunkX << 4) + Mth.nextInt(random, 2, 13);
-			int pz = (chunkZ << 4) + Mth.nextInt(random, 2, 13);
-			int ax = inChunk(px - Math.cos(a) * d, 3, 12);
-			int az = inChunk(pz - Math.sin(a) * d, 3, 12);
-			if (Math.max(Math.abs((ax >> 4) - chunkX), Math.abs((az >> 4) - chunkZ)) > 7) {
-				continue;
+			int px = 0;
+			int pz = 0;
+			int best = Integer.MIN_VALUE;
+			for (int k = 0; k < WanderingsTuning.LOOK_PUMPKIN_SPOTS; k++) {
+				int x = (chunkX << 4) + Mth.nextInt(random, 2, 13);
+				int z = (chunkZ << 4) + Mth.nextInt(random, 2, 13);
+				int g = t.surface(x, z);
+				if (g > best) {
+					best = g;
+					px = x;
+					pz = z;
+				}
 			}
-			Look look = plan(t, ax, az, px, pz, seaLevel, big, WanderingsTuning.LOOK_MIN_DISTANCE, WanderingsTuning.LOOK_MAX_DISTANCE, Integer.MAX_VALUE);
-			if (look == null && big) {
-				look = plan(t, ax, az, px, pz, seaLevel, false, WanderingsTuning.LOOK_MIN_DISTANCE, WanderingsTuning.LOOK_MAX_DISTANCE, Integer.MAX_VALUE);
+			List<int[]> arches = new ArrayList<>();
+			for (int d = WanderingsTuning.LOOK_MIN_DISTANCE; d <= WanderingsTuning.LOOK_MAX_DISTANCE; d += WanderingsTuning.LOOK_ARCH_STEP) {
+				int ax = inChunk(px - Math.cos(a) * d, 3, 12);
+				int az = inChunk(pz - Math.sin(a) * d, 3, 12);
+				if (Math.max(Math.abs((ax >> 4) - chunkX), Math.abs((az >> 4) - chunkZ)) <= 7) {
+					arches.add(new int[] { ax, az, t.surface(ax, az) });
+				}
 			}
-			if (look != null) {
-				return look;
+			arches.sort(Comparator.comparingInt((int[] c) -> c[2]).reversed());
+			for (int k = 0; k < Math.min(WanderingsTuning.LOOK_ARCH_SPOTS, arches.size()); k++) {
+				int ax = arches.get(k)[0];
+				int az = arches.get(k)[1];
+				Look look = plan(t, ax, az, px, pz, seaLevel, big, WanderingsTuning.LOOK_MIN_DISTANCE, WanderingsTuning.LOOK_MAX_DISTANCE, Integer.MAX_VALUE);
+				if (look == null && big) {
+					look = plan(t, ax, az, px, pz, seaLevel, false, WanderingsTuning.LOOK_MIN_DISTANCE, WanderingsTuning.LOOK_MAX_DISTANCE, Integer.MAX_VALUE);
+				}
+				if (look != null) {
+					return look;
+				}
 			}
 		}
 		return null;
