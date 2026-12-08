@@ -14,6 +14,14 @@ ROOT = Path(__file__).resolve().parent.parent
 AUTHOR = "bubba8587"            # specs/build.md
 GROUP = "io.github.bubba8587"   # specs/build.md
 LICENSE = "MIT"                 # B12 mitLicense
+REPO = "https://github.com/bubba8587/minecraft"
+CONTACT = {"homepage": REPO, "sources": REPO, "issues": f"{REPO}/issues"}
+# Mod Menu: every mod of ours listed under one parent entry (checked by tools/mod-metadata.py).
+MODMENU_PARENT = {
+    "id": "bubbas_mods",
+    "name": "Bubba's Mods",
+    "description": "Mods by bubba8587: reworked mobs, beacons and mining, totems and artifacts, infused gems and more.",
+}
 
 
 def camel(modid):
@@ -59,16 +67,21 @@ def main(argv):
     min_fmt, max_fmt = default_resource_pack_format()
 
     write(d / "build.gradle", "plugins {\n\tid 'net.fabricmc.fabric-loom'\n}\napply from: rootProject.file('gradle/fabric-mod.gradle')\n\ndependencies {\n\t// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.\n}\n")
-    write(d / "gradle.properties", f"mod_id={modid}\nmod_version=0.1.0\nmaven_group={GROUP}\n")
+    write(d / "gradle.properties", f"mod_id={modid}\nmod_version=0.1.0\nmaven_group={GROUP}\n"
+          "# Modrinth (specs/releasing.md). modrinth_project stays unset until the owner clears this mod (B14).\n#modrinth_project=\n")
+    # The Modrinth page body and the version notes (specs/releasing.md), written for players from the player docs.
+    write(d / "MODRINTH.md", f"# {name}\n\n{desc}\n")
+    write(d / "CHANGELOG.md", f"# Changelog\n\n## 0.1.0\n\n- First release.\n")
 
     fmj = {
         "schemaVersion": 1, "id": "${mod_id}", "version": "${version}", "name": name,
-        "description": desc, "authors": [AUTHOR], "license": LICENSE,
+        "description": desc, "authors": [AUTHOR], "license": LICENSE, "contact": CONTACT,
         "icon": f"assets/{modid}/icon.png", "environment": "*",
         "entrypoints": {"main": [f"{pkg}.{cls}"], "client": [f"{pkg}.client.{cls}Client"]},
         "mixins": [f"{modid}.mixins.json", {"config": f"{modid}.client.mixins.json", "environment": "client"}],
         "depends": {"fabricloader": ">=${loader_version}", "minecraft": "~${minecraft_version}",
                     "java": ">=${java_version}", "fabric-api": "*"},
+        "custom": {"modmenu": {"parent": MODMENU_PARENT}},
     }
     write(d / "src/main/resources/fabric.mod.json", json.dumps(fmj, indent="\t") + "\n")
     for env, src in (("", "main"), (".client", "client")):

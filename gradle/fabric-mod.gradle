@@ -355,7 +355,7 @@ if (publishedMod) {
 		onlyIf('modrinth_project is set (B14 cleared)') { !mrProject.isEmpty() }
 		def unpublished = bubbasUnpublished
 		doFirst {
-			if (!unpublished.isEmpty()) throw new GradleException("Requires ${unpublished.join(', ')}, not on Modrinth yet (no modrinth_project): release those first")
+			if (!unpublished.isEmpty()) throw new GradleException("Requires ${unpublished.join(', ')}, with no Modrinth project yet (no modrinth_project in gradle.properties): create each on Modrinth and set its slug first. A project with no versions is enough, so mods that require each other release as one wave (specs/releasing.md)")
 		}
 		if (body.exists()) dependsOn tasks.named('modrinthSyncBody')
 	}

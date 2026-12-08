@@ -3,7 +3,7 @@
 	"id": "${mod_id}",
 	"version": "${version}",
 	"name": "Bubba's Totems & Artifacts",
-	"description": "Adds utility Totems, Totem Statues, the Grave Talisman, and Relic Maps leading to buried Relic Vaults.",
+	"description": "Adds utility Totems, Totem Statues, the Grave Talisman, the Chisel for carving runes, and Relic Maps leading to buried Relic Vaults opened by rune panels.",
 	"authors": [
 		"bubba8587"
 	],

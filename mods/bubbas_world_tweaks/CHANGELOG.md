@@ -6,6 +6,7 @@ First release, for Minecraft 26.3.
 
 - Lava bubbles wherever a magma block lies underneath, and every magma block under lava acts as a geyser that erupts black smoke on a fixed cycle.
 - Lava geysers and sulfur geysers lift and boost anyone standing, falling, or gliding over them; circle a plume to gain altitude.
+- Soulfire Lava: small glowing cyan pools in Soul Sand Valleys that burn with soul fire (Fire Resistance alone doesn't fully protect, and a Totem of Undying won't save you). A bucket smelts 200 items; it evaporates outside the Nether except in cauldrons, renews by dripping into full lava cauldrons, bubbles over soul sand, and mixes with regular lava into Crying Obsidian, Obsidian, or Magma Blocks.
 - Stone generators: the floor block under a lava generator chooses the result—cobbled deepslate over bedrock, end stone in the End, and lava meeting blue ice makes netherrack (or blackstone over magma).
 - Lava fishing: fishing rods with Fire Fishing (a new treasure enchantment from piglins and Nether chests) work in lava, and with Soulguard in Soulfire Lava, each with its own three fireproof, already-cooked fish (Magma Cod, Bonefish and more), junk and treasure. Lava feeds you and gives fire treasures; Soulfire Lava gives bones, experience and rare soul treasures.
 - Parasitic: a new enchantment (levels I–III) that periodically repairs its item by draining the wearer's health instead of XP, and can be lethal. Found like any normal enchantment; mutually exclusive with Mending.

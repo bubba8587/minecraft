@@ -30,13 +30,23 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      # Gradle user home cache, keyed on every build file and gradle.properties (Minecraft, Loom, Fabric versions).
+      # setup-gradle's basic provider leaves gradle.properties out of its key, so a version bump kept the old cache.
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle.properties', '**/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
       - uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
-          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+          cache-provider: external
       - name: Resolve Gradle plugins (retried)
         run: bash tools/ci-gradle-resolve.sh
-      - name: Quick checks (textures, vanilla-lint, recipe unlocks, advancements, gem balance, docs)
+      - name: Quick checks (textures, vanilla-lint, recipe unlocks, advancements, gem balance, docs, DTE validate)
         run: bash tools/ci-checks.sh
       - run: ./gradlew build $MILESTONE --stacktrace
       - name: Upload reports on failure
@@ -53,6 +63,18 @@ jobs:
         with:
           name: jars
           path: mods/*/build/libs/*.jar
+      # Written from main and develop only, and only when the key changed.
+      - name: Stop Gradle before saving its cache
+        if: steps.gradle-cache.outputs.cache-hit != 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+        run: ./gradlew --stop
+      - name: Save the Gradle cache
+        if: steps.gradle-cache.outputs.cache-hit != 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
 
   # Milestone only: release tags and manual runs.
   client-gametests:
@@ -64,10 +86,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      # Gradle user home cache, keyed on every build file and gradle.properties (Minecraft, Loom, Fabric versions).
+      # setup-gradle's basic provider leaves gradle.properties out of its key, so a version bump kept the old cache.
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle.properties', '**/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
       - uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
-          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+          cache-provider: external
       - name: Resolve Gradle plugins (retried)
         run: bash tools/ci-gradle-resolve.sh
       # --no-parallel: one game client at a time. Clients started together crashed the JVM (SIGBUS while
@@ -106,9 +138,10 @@ jobs:
           name: packtest-log
           path: build/pack*/latest.log
 
-  # Release tag of a pack project (<name>/v<version>, <name> a folder in datapacks/ or resourcepacks/ and not a mod):
-  # GitHub Release with its zip(s) (specs/releasing.md; Modrinth only once it meets B14). The tag's version must match
-  # the pack's VERSION file.
+  # Release tag of a pack project: <name>/v<version> for a folder in datapacks/ or resourcepacks/ that is not a mod,
+  # or <name>-pack/v<version> for packs sharing a mod's name (bubbas_extra_recipes: its datapack and companion
+  # resource pack). GitHub Release with the zip(s) (specs/releasing.md; Modrinth only once it meets B14). The tag's
+  # version must match the datapack's VERSION, or the resource pack's when there is no datapack.
   pack-release:
     if: startsWith(github.ref, 'refs/tags/')
     needs: [mods, client-gametests, datapacks]
@@ -123,20 +156,38 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           name="${TAG%%/v*}"; ver="${TAG#*/v}"
-          if [ -d "mods/$name" ] || { [ ! -d "datapacks/$name" ] && [ ! -d "resourcepacks/$name" ]; }; then
+          if [ "${name%-pack}" != "$name" ]; then
+            name="${name%-pack}"
+          elif [ -d "mods/$name" ]; then
+            echo "$TAG is a mod tag; its packs release under $name-pack/v<version>."; exit 0
+          fi
+          if [ ! -d "datapacks/$name" ] && [ ! -d "resourcepacks/$name" ]; then
             echo "$TAG is not a pack project; nothing to publish here."; exit 0
           fi
-          zips=()
+          kinds=()
           for kind in datapacks resourcepacks; do
             [ -f "$kind/$name/pack.mcmeta" ] || continue
             [ ! -f "$kind/$name/DISABLED" ] || { echo "$kind/$name is DISABLED; refusing release."; exit 1; }
-            have="$(tr -d '\r\n ' < "$kind/$name/VERSION" 2>/dev/null || echo 0.1.0)"
-            [ "$have" = "$ver" ] || { echo "$kind/$name/VERSION is $have, tag says $ver"; exit 1; }
-            zips+=("build/packs/$kind/$name-$ver.zip")
+            kinds+=("$kind")
           done
-          [ "${#zips[@]}" -gt 0 ] || { echo "No buildable packs found for $TAG"; exit 1; }
+          [ "${#kinds[@]}" -gt 0 ] || { echo "No buildable packs found for $TAG"; exit 1; }
+          have="$(tr -d '\r\n ' < "${kinds[0]}/$name/VERSION" 2>/dev/null || echo 0.1.0)"
+          [ "$have" = "$ver" ] || { echo "${kinds[0]}/$name/VERSION is $have, tag says $ver"; exit 1; }
           python3 tools/pack.py build "$name"
-          gh release create "$TAG" "${zips[@]}" --title "$name $ver" --notes "See the project's README and CREDITS.md."
+          # One asset name per kind: a datapack and resource pack of one name would otherwise both be <name>-<v>.zip.
+          mkdir -p build/release
+          files=()
+          for kind in "${kinds[@]}"; do
+            src="$(ls build/packs/$kind/$name-*.zip | head -n1)"
+            dst="build/release/$name-${kind%s}-$ver.zip"
+            cp "$src" "$dst"; files+=("$dst")
+          done
+          # A re-run after a partial failure replaces the assets instead of failing on the existing release.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --clobber
+          else
+            gh release create "$TAG" "${files[@]}" --title "$name $ver" --notes "See the project's README and CREDITS.md."
+          fi
 
   # Release tag of a mod (<mod>/v<version>, <mod> a folder in mods/): the jar goes to a GitHub Release, and to Modrinth
   # when the mod's gradle.properties names its modrinth_project (set only once the owner clears it, B14) and the
@@ -155,10 +206,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      # Gradle user home cache, keyed on every build file and gradle.properties (Minecraft, Loom, Fabric versions).
+      # setup-gradle's basic provider leaves gradle.properties out of its key, so a version bump kept the old cache.
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle.properties', '**/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
       - uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
-          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+          cache-provider: external
       - name: Resolve Gradle plugins (retried)
         run: bash tools/ci-gradle-resolve.sh
       - name: Check the tag
@@ -200,7 +261,12 @@ jobs:
             [ -f "$f" ] && jars+=("$f")
           done
           [ "${#jars[@]}" -gt 0 ] || { echo "No built jar found for $name"; exit 1; }
-          gh release create "$TAG" "${jars[@]}" --title "$name $ver" --notes-file "$notes_file"
+          # A re-run (say after a failed Modrinth upload) replaces the jar instead of failing on the existing release.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${jars[@]}" --clobber
+          else
+            gh release create "$TAG" "${jars[@]}" --title "$name $ver" --notes-file "$notes_file"
+          fi
           rm -f "$notes_file"
       - name: Modrinth
         if: ${{ !steps.tag.outputs.skip && steps.tag.outputs.modrinth != '' && env.MODRINTH_TOKEN != '' }}
