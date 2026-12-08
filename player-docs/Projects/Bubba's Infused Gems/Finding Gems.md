@@ -5,7 +5,7 @@
 > [!infobox] Found Gems
 > | | |
 > |---|---|
-> | **Found in** | Chests, vaults, fishing treasure, hero gifts, elder guardians, mob armor and weapons |
+> | **Found in** | Chests, vaults, fishing treasure (water and lava), hero gifts, elder guardians, mob armor and weapons |
 > | **Chance** | 4% to 20% per chest or catch |
 > | **Strength** | Mostly weak; better in harder places |
 > | **Found-only gems** | Haste, Luck, Health Boost, Hero of the Village, Mining Fatigue, Resistance |
@@ -24,6 +24,7 @@
 - The extra item is a Gem of any brewable effect, or a piece of armor (about a fifth of the time) or a weapon (about a seventh of the time) with gems set in it.
 - Gems in weapons are mostly harmful effects such as Poison or Slowness.
 - Where the table names found-only gems, about a third of these extras are one of them instead.
+- Lava fishing treasure is the exception: its extra is always a loose Gem, Fire Resistance two times in three and Strength otherwise.
 
 | Where | Level | Chance | Found-only gems there |
 |---|---|---|---|
@@ -34,6 +35,7 @@
 | Large underwater ruin chests | Common | 5% | - |
 | Ruined portal chests | Common | 4% | - |
 | Fishing treasure | Common | 5% | Luck |
+| Lava fishing treasure (see [[Lava Fishing]]) | Rare | 8% | - (always a Fire Resistance or Strength gem) |
 | Hero of the Village gifts | Common | 5% | Hero of the Village |
 | Stronghold corridor and crossing chests | Rare | 6% | Haste |
 | Stronghold library chests | Rare | 8% | Haste |

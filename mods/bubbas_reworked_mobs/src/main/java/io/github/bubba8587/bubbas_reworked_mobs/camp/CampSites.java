@@ -412,8 +412,11 @@ public final class CampSites {
 		}
 	}
 
-	/** A camp mob converted (zombie to drowned, skeleton to stray): the new mob takes its place on the roster. */
-	public static void converted(ServerLevel level, Entity from, Entity to) {
+	/** A camp mob converted (zombie to drowned, skeleton to stray): the new mob takes its place on the roster and its home (vanilla copies the tags). */
+	public static void converted(ServerLevel level, net.minecraft.world.entity.Mob from, net.minecraft.world.entity.Mob to) {
+		if (from.hasHome() && !to.hasHome()) {
+			to.setHomeTo(from.getHomePosition(), from.getHomeRadius());
+		}
 		CampSite site = siteOf(level, from);
 		if (site != null) {
 			site.members.remove(from.getUUID());

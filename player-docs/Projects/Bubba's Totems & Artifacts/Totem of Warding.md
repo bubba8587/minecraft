@@ -12,7 +12,7 @@
 > | **Obtained** | Found only: crypt statues, chests, trial chamber vaults, relic vaults |
 > | **Held** | Monsters within 8 blocks flee every 10 seconds |
 > | **In a beacon** | Wards the beacon's area (needs [[Bubba's Reworked Beacons]]) |
-> | **Placeable** | As a decorative [[Totem Statue]] (sneak and use) |
+> | **Placeable** | As a [[Totem Statue]] that wards the blocks around it (sneak and use) |
 
 The **Totem of Warding** is a found item that keeps monsters away.
 

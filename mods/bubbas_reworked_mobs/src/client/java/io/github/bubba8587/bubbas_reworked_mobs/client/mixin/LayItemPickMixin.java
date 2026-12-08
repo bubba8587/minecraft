@@ -26,7 +26,7 @@ abstract class LayItemPickMixin {
 
 	@Inject(method = "pickBlockOrEntity", at = @At("HEAD"), cancellable = true)
 	private void brm$layItem(CallbackInfo ci) {
-		if (player != null && player.isShiftKeyDown() && !player.getMainHandItem().isEmpty() && hitResult instanceof BlockHitResult hit
+		if (player != null && !player.isSpectator() && player.isShiftKeyDown() && !player.getMainHandItem().isEmpty() && hitResult instanceof BlockHitResult hit
 				&& hit.getType() == HitResult.Type.BLOCK) {
 			ClientPlayNetworking.send(new HandPlacing.LayRequest(hit.getBlockPos(), hit.getDirection()));
 			ci.cancel();

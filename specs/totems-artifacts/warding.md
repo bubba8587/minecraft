@@ -23,7 +23,7 @@ Owner's goal: mob-free zones without spamming torches. Owner decisions: `docs/re
 
 ## Wards (a totem in a Reworked Beacons beacon; owner)
 
-`compat/WardingBeaconPayload` accepts the totem, power 1, 1 layer. `apply` = `Wards.put(level, pos, area, levels >= 4, 100)`. Screen lines: "No monsters spawn or enter", and "Sleeping undead stay asleep" (4 layers) or, greyed, "4 layers: sleeping undead stay asleep".
+`compat/WardingBeaconPayload` accepts the totem, power 1, 1 layer. `apply` = `Wards.put(level, pos, area, levels >= 4, 100)`. Screen lines: "Blocks monsters from spawning or entering", and "Keeps sleeping undead asleep" (4 layers) or, greyed, "4 layers: keeps sleeping undead asleep".
 
 - **Any pyramid: no natural monster spawns** inside (`WardSpawnStateMixin`; `PhantomSpawnerMixin` wraps `isValidEmptySpawnBlock`, so phantoms count *(agent's choice)*). Spawners, trial spawners, raids, bosses and commands spawn as normal (owner).
 - **Any pyramid: monsters don't walk in.** `WalkNodeEvaluatorMixin` / `SwimNodeEvaluatorMixin` (HEAD of `getPathTypeOfMob`) return BLOCKED for a kept-out mob's node inside a ward it isn't in. Every 20 ticks (`WARD_SWEEP_TICKS`) goal-driven monsters inside (as for the pulse) walk out through the nearest side; brain-driven ones get only the barrier's push below, so no walk-out goal fights their brain; no despawn or damage *(agent's choice)*. A seated Boss Piglin stands and walks out too (`specs/boss-piglin.md`, WARDED); Reworked Mobs' other minds yield to the walk-out the same way (their WARDED states), and a giant spider up its tree or in its web over which a ward stands lets go and drops first, since no walk can start up there (`specs/spiders/giants.md`). Ranged monsters outside can still shoot in (limitation).

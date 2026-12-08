@@ -36,7 +36,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
  * Ancient Fabricators at work (specs/mob-factory/README.md). Each test puts up a whole Fabricator far out from the test grid
  * (its own spot, chunks force-loaded), waits until its chunks tick entities, then runs it without a player
  * ({@code Fabricators.force}) and sends what the teleporter fires to a stone ledge 30 above the pad
- * ({@code Fabricators.destinationOverride}; the superflat test world has no surface above it). It stands in the open
+ * ({@code Fabricators.overrideDestination}; the superflat test world has no surface above it). It stands in the open
  * there, so the tests use mobs that don't burn in daylight. Milestone suite; the core suite runs the teleporter test.
  * <p>
  * Isolation (the flaky Fabricator tests, BACKLOG.md): every site gets its own absolute spot {@link #SPACING} blocks
@@ -77,11 +77,11 @@ public class MobFactoryGameTest {
 		FabricatorSite site = FabricatorSites.addSite(level, new FabricatorSite(origin, Rotation.NONE, 4242L, mob, null));
 		TestCleanup.whenDone(helper, () -> cleanUp(level, site));
 		site.design().place(level, origin, Rotation.NONE);
-		Fabricators.destinationOverride = (l, s) -> {
+		Fabricators.overrideDestination(site, (l, s) -> {
 			BlockPos to = s.pad().above(30);
 			l.setBlock(to.below(), Blocks.STONE.defaultBlockState(), 2);
 			return to;
-		};
+		});
 		int[] started = { -1 };
 		int[] t = { 0 };
 		helper.onEachTick(() -> {
@@ -270,6 +270,33 @@ public class MobFactoryGameTest {
 				done(helper, site);
 			}
 		});
+	}
+
+	/**
+	 * Built over a chunk that hasn't ticked yet (worldgen's sculk sensor still a pending tag under the pad): no pending
+	 * block entity is left for vanilla to promote onto the new blocks later (its "DUMMY block entity" warning).
+	 */
+	@GameTest(maxTicks = 40)
+	public void placingLeavesNoPendingBlockEntities(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos origin = new BlockPos(ORIGIN_X + NEXT.getAndIncrement() * SPACING, 40, ORIGIN_Z);
+		chunks(level, origin, true);
+		FabricatorSite site = FabricatorSites.addSite(level, new FabricatorSite(origin, Rotation.NONE, 4242L, FactoryDesign.Mob.SPIDER, null));
+		TestCleanup.whenDone(helper, () -> cleanUp(level, site));
+		BlockPos pad = site.pad();
+		net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkAt(pad);
+		level.setBlock(pad, Blocks.SCULK_SENSOR.defaultBlockState(), 2);
+		chunk.removeBlockEntity(pad);
+		net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+		tag.putInt("x", pad.getX());
+		tag.putInt("y", pad.getY());
+		tag.putInt("z", pad.getZ());
+		tag.putString("id", "DUMMY");
+		chunk.setBlockEntityNbt(tag);
+		helper.assertTrue(chunk.getBlockEntitiesPos().size() > chunk.getBlockEntities().size(), "set up: a pending block entity under the pad");
+		site.design().place(level, origin, Rotation.NONE);
+		helper.assertValueEqual(chunk.getBlockEntitiesPos().size(), chunk.getBlockEntities().size(), "block entities with pending ones left");
+		helper.succeed();
 	}
 
 	/** First run on Peaceful: no Warden yet, and none marked spawned; once the difficulty allows monsters, it comes. */

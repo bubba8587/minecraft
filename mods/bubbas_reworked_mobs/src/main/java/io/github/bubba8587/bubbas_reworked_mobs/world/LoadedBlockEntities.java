@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -39,7 +40,7 @@ public final class LoadedBlockEntities {
 		return all ? out : null;
 	}
 
-	/** Those inside {@code box}, loading its chunks where needed. */
+	/** Those inside {@code box}, loading its chunks where needed (worldgen's pending ones included). */
 	public static <T extends BlockEntity> List<T> inLoading(Level level, Class<T> type, BoundingBox box) {
 		List<T> out = new ArrayList<>();
 		visit(level, box.minX() >> 4, box.minZ() >> 4, box.maxX() >> 4, box.maxZ() >> 4, true, collect(type, box, out));
@@ -54,7 +55,26 @@ public final class LoadedBlockEntities {
 		};
 	}
 
-	/** Visits every block entity in the chunk range; false if a chunk was skipped as unloaded. */
+	/** Loads the chunks under {@code box} and makes worldgen's pending block entities real (specs/mob-factory/worldgen.md, "Placement"). */
+	public static void promotePending(Level level, BoundingBox box) {
+		for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+			for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
+				if (level.getChunk(cx, cz) instanceof LevelChunk loaded) {
+					promotePending(loaded);
+				}
+			}
+		}
+	}
+
+	private static void promotePending(LevelChunk chunk) {
+		if (chunk.getBlockEntitiesPos().size() != chunk.getBlockEntities().size()) {
+			for (BlockPos pos : chunk.getBlockEntitiesPos()) {
+				chunk.getBlockEntity(pos);
+			}
+		}
+	}
+
+	/** Visits every block entity in the chunk range (pending ones too when loading); false if a chunk was skipped as unloaded. */
 	private static boolean visit(Level level, int minCx, int minCz, int maxCx, int maxCz, boolean load, Consumer<BlockEntity> visitor) {
 		boolean all = true;
 		for (int cx = minCx; cx <= maxCx; cx++) {
@@ -64,7 +84,10 @@ public final class LoadedBlockEntities {
 					all = false;
 					continue;
 				}
-				for (BlockEntity entity : loaded.getBlockEntities().values()) {
+				if (load) {
+					promotePending(loaded);
+				}
+				for (BlockEntity entity : List.copyOf(loaded.getBlockEntities().values())) {
 					visitor.accept(entity);
 				}
 			}

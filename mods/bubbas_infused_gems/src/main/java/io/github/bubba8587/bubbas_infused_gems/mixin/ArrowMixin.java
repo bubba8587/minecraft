@@ -7,9 +7,10 @@ import java.util.function.Consumer;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import io.github.bubba8587.bubbas_infused_gems.balance.Balance;
 import io.github.bubba8587.bubbas_infused_gems.effect.GemArrow;
 import io.github.bubba8587.bubbas_infused_gems.effect.GemHits;
-import io.github.bubba8587.bubbas_infused_gems.registry.ModEffects;
+import io.github.bubba8587.bubbas_infused_gems.gem.GemText;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
@@ -50,8 +51,8 @@ public abstract class ArrowMixin extends AbstractArrow implements GemArrow {
 			return;
 		}
 		for (GemHits.Entry e : this.bubbas$gemHit()) {
-			if (!e.drawback() && ModEffects.gem(e.key()) != null) {
-				this.entityData.set(ID_EFFECT_COLOR, ModEffects.gem(e.key()).value().getColor());
+			if (!e.drawback()) {
+				this.entityData.set(ID_EFFECT_COLOR, GemText.holder(e.key()).value().getColor());
 				return;
 			}
 		}
@@ -60,7 +61,7 @@ public abstract class ArrowMixin extends AbstractArrow implements GemArrow {
 	@WrapOperation(method = "doPostHurtEffects", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/item/alchemy/PotionContents;forEachEffect(Ljava/util/function/Consumer;F)V"))
 	private void bubbas$strongerApplies(PotionContents contents, Consumer<MobEffectInstance> consumer, float scale, Operation<Void> original) {
-		if (this.bubbas$gemHit().isEmpty()) {
+		if (this.bubbas$gemHit().isEmpty() || !Balance.get().strongerApplies) {
 			original.call(contents, consumer, scale);
 			return;
 		}

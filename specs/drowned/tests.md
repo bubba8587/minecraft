@@ -54,7 +54,7 @@ Part of the [drowned spec](README.md).
   - Hit by a swimmer while idle or lurking, it hunts them; hit from land, it backs off.
   - A passive mob afloat within 16 blocks is hunted with a player near, and not without one.
   - Two drowned hunting one swimmer: the second takes the other leg.
-  - Riptide frees a held player and launches them.
+  - Riptide frees a held player and launches them, and awards `grip_broken` (and `grip_broken_three` with three holding) as the meter does. Objective, no test yet: a riptide release in DRAG goes through `DrownedMind.brokenFree`.
   - Knockback and Impaling hits in a live grab.
   - A held player can target the drowned with the crosshair (client).
   - It crawls back down the bank dragging a victim.

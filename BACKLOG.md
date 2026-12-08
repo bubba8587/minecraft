@@ -19,7 +19,7 @@ Each with the default that stands until the owner says otherwise.
 ### Bubba's Reworked Mobs
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
-- **Ancient Fabricators:** a test world station; check whether the ~45 "DUMMY block entity" warnings after `/ancient_fabricator place` also happen for a naturally generated one (load one in a fresh world and grep the log).
+- **Ancient Fabricators:** a test world station.
 
 ### Bubba's Reworked Beacons
 - Player docs: a gem-in-beacon screen screenshot (client test) once the beacon screen is final.

@@ -3,18 +3,14 @@ package io.github.bubba8587.bubbas_reworked_mobs.meter;
 
 import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
 import io.github.bubba8587.bubbas_reworked_mobs.registry.ModGameRules;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 
 /** Visible meters behind the {@code show_meters} game rule (specs/drowned/README.md "Meter look"). */
 public final class Meters {
@@ -23,30 +19,29 @@ public final class Meters {
 	/** A creeper's startle meter (red). */
 	public static final byte STARTLE = 1;
 
+	/** An entity's shown meter, (kind << 8 | value 1-100); absent when none shows. Synced to everyone tracking it, also players who start tracking later. */
+	public static final AttachmentType<Integer> METER = AttachmentRegistry.create(BubbasReworkedMobs.id("meter"),
+			b -> b.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+
 	private Meters() {
 	}
 
-	/** S2C: entity {@code id}'s meter of {@code kind} now reads {@code value} (0-100; 0: gone). */
-	public record MeterPayload(int id, byte kind, byte value) implements CustomPacketPayload {
-		public static final CustomPacketPayload.Type<MeterPayload> TYPE = new CustomPacketPayload.Type<>(BubbasReworkedMobs.id("meter"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, MeterPayload> CODEC = StreamCodec.composite(
-				ByteBufCodecs.VAR_INT, MeterPayload::id,
-				ByteBufCodecs.BYTE, MeterPayload::kind,
-				ByteBufCodecs.BYTE, MeterPayload::value,
-				MeterPayload::new);
-
-		@Override
-		public Type<? extends CustomPacketPayload> type() {
-			return TYPE;
-		}
+	public static void initialize() {
+		// class load registers METER
 	}
 
-	public static void initialize() {
-		PayloadTypeRegistry.clientboundPlay().register(MeterPayload.TYPE, MeterPayload.CODEC);
+	/** The shown value (1-100) of a packed meter, or 0. */
+	public static int value(int packed) {
+		return packed & 0xFF;
+	}
+
+	/** The kind of a packed meter. */
+	public static byte kind(int packed) {
+		return (byte) (packed >> 8);
 	}
 
 	/**
-	 * Sends {@code entity}'s meter if its shown value differs from {@code lastSent}; returns the new last-sent value.
+	 * Shows {@code entity}'s meter if its shown value differs from {@code lastSent}; returns the new last-sent value.
 	 */
 	public static int sync(Entity entity, byte kind, float value, int lastSent, float full) {
 		if (!(entity.level() instanceof ServerLevel level)) {
@@ -56,9 +51,10 @@ public final class Meters {
 		if (shown == lastSent) {
 			return lastSent;
 		}
-		MeterPayload payload = new MeterPayload(entity.getId(), kind, (byte) shown);
-		for (ServerPlayer player : PlayerLookup.tracking(entity)) {
-			ServerPlayNetworking.send(player, payload);
+		if (shown <= 0) {
+			entity.removeAttached(METER);
+		} else {
+			entity.setAttached(METER, (kind << 8) | shown);
 		}
 		return shown;
 	}

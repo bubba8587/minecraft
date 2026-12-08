@@ -53,7 +53,7 @@ The **Totem of the Beginning** is a reusable artifact that slowly returns the gr
 - In a [[Bubba's Reworked Beacons]] beacon (any pyramid), the beacon sends the same ripple across its whole area once a minute.
 - Each time, some of the dug-out ground there quietly comes back, with the same puffs of particles.
 - Ore comes back rarely and only into open air; builds are never touched.
-- The beacon screen reads "Every 60s the ground slowly returns to how it began".
+- The beacon screen reads "Gradually restores terrain in range every 60s".
 
 ## Statue
 

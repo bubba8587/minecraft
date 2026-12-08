@@ -2,7 +2,7 @@
 
 *Part of [[Bubba's Reworked Mining]].*
 
-**Rare finds** are extra items that mining plain stone sometimes appears on top of the block.
+**Rare finds** are extra items that mining plain stone sometimes drops on top of the block's usual drop.
 
 | Mined block | Chance per block | What drops |
 |---|---|---|

@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.cubemob.Slime;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +27,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -48,7 +50,11 @@ public final class GemActions {
 	public static void hit(ServerLevel level, String key, double s, LivingEntity target, @Nullable Entity attacker, @Nullable Entity direct, ItemStack weapon) {
 		switch (key) {
 			case "wind_charged" -> windHit(level, s, target, direct != null ? direct : attacker, weapon);
-			case "weaving" -> webHit(level, s, target);
+			case "weaving" -> {
+				if (webAllowed(level, attacker)) {
+					webHit(level, s, target);
+				}
+			}
 			case "ender" -> enderHit(level, s, target);
 			case "oozing" -> {
 				if (target.isDeadOrDying() && attacker instanceof LivingEntity owner) {
@@ -89,6 +95,11 @@ public final class GemActions {
 	private static void burst(ServerLevel level, Entity at) {
 		level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, at.getX(), at.getY(), at.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
 		level.playSound(null, at.getX(), at.getY(), at.getZ(), SoundEvents.WIND_CHARGE_BURST, SoundSource.PLAYERS, 0.6F, 1.0F);
+	}
+
+	/** Weaving's web rule, as vanilla's: a player's hit always, a mob's only with mobGriefing on. */
+	public static boolean webAllowed(ServerLevel level, @Nullable Entity attacker) {
+		return attacker instanceof Player || level.getGameRules().get(GameRules.MOB_GRIEFING);
 	}
 
 	/** Weaving hit: a chance per hit set per build, no cooldown. */

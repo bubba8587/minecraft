@@ -138,7 +138,7 @@ public class SpiderNest extends Entity {
 	 */
 	public static @Nullable NestSpider hang(Level level, SpiderNest nest, int seed) {
 		BlockPos centre = nest.blockPosition();
-		java.util.Random rnd = new java.util.Random(seed);
+		net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create(seed);
 		for (int tries = 0; tries < 8; tries++) {
 			int dx = rnd.nextInt(3) - 1;
 			int dz = rnd.nextInt(3) - 1;
@@ -185,10 +185,12 @@ public class SpiderNest extends Entity {
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
 		output.putInt("Depth", depth);
+		output.putInt("Cooldown", cooldown);
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		depth = input.getIntOr("Depth", 32);
+		cooldown = input.getIntOr("Cooldown", 0);
 	}
 }

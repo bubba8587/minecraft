@@ -49,7 +49,7 @@ The **Totem of Growth** is an artifact that makes plants grow faster and plants 
 
 ## Statue
 
-- Sneaking and using the totem on a block sets it down as a [[Totem Statue]] instead of using it.
+- Sneaking and using the totem on a block sets it down as a [[Totem Statue]].
 - Within 5 blocks of the statue, plants grow twice as fast and dropped seeds get planted.
 - Mining the statue gives the totem back.
 

@@ -30,7 +30,7 @@ The **Totem of Herding** is an artifact for moving and keeping animals.
 
 - In a [[Bubba's Reworked Beacons]] beacon, animals in the beacon's area do not wander out of it, like a pasture without fences.
 - Two things still lead them out: a lead, and a player holding the totem within 10 blocks (the animals follow it).
-- The beacon screen reads "Animals stay in the area".
+- The beacon screen reads "Keeps animals inside the area".
 
 ## Statue
 

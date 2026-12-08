@@ -71,7 +71,7 @@ A **drowned** in [[Bubba's Reworked Mobs]] lurks in shallow water along shores, 
 - As it tightens, the drowned strikes more often and harder, knocks out more breath, and more bubbles stream off its victim.
 - Every hit on the drowned loosens the grip, from the victim or anyone else; when the grip is gone, it lets go.
 - Harder hits loosen it more, so quick, heavy blows work best. Axes and Impaling loosen it most, and Knockback helps.
-- A Riptide trident pulls its user free at once.
+- A Riptide trident pulls its user free at once, and counts as breaking free for the advancements.
 - Water Breathing, Respiration and Conduit Power only buy time.
 - An unarmored player who doesn't fight back drowns in under ten seconds.
 - The game rule `bubbas_reworked_mobs:show_meters` shows the grip as a blue bar.

@@ -29,7 +29,7 @@ The **Totem of Keeping** is an artifact that saves its holder's belongings once,
   - One Totem of Keeping is used up.
   - The player keeps every item, all armor and their experience levels, as with the `keep_inventory` game rule. Nothing drops.
   - Where the player died, the Totem of Undying's burst of particles and its sound play.
-  - After respawning, the player sees the Totem of Keeping fill the screen and the message "Your Totem of Keeping held on to your things".
+  - After respawning, the player sees the Totem of Keeping fill the screen and the message "Your Totem of Keeping saved your inventory".
 - With the `keep_inventory` game rule already on, the totem is not used.
 - Does nothing in a beacon.
 - With [[Bubba's Reworked Mobs]], it does not work against a death from [[Soulfire]] (its burning, soul fire or a soul campfire): it is not used and the player's things drop as normal.
@@ -38,7 +38,7 @@ The **Totem of Keeping** is an artifact that saves its holder's belongings once,
 
 ## Statue
 
-- Sneaking and using the totem on a block sets it down as a [[Totem Statue]] instead of using it.
+- Sneaking and using the totem on a block sets it down as a [[Totem Statue]].
 - The statue has no effect.
 - Mining it gives the totem back.
 

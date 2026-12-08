@@ -8,6 +8,7 @@ Part of the [Bubba's Infused Gems spec](README.md).
 - `LOOT`: four levels (common, rare, hard, ominous), each with weighted Base Power levels and tiers, the potion variant (weakest or any), the armor materials and weapons of gemmed gear, and gems per piece.
 - `ARMOR_SHARE` 20 % and `WEAPON_SHARE` 15 % of a level's rolls are gemmed gear; the rest are loose gems. Weapon gems are harmful `WEAPON_HARMFUL_SHARE` 75 % of the time, any gem otherwise (owner: they hit the player).
 - `LOOT_PLACES`: 40 vanilla tables, chance per opening 4-20 %, found-only gems listed per place.
+- World Tweaks' lava fishing treasure (`gameplay/fishing/lava/treasure`, via `crossmod/lava_fishing_treasure`): 8 % per treasure catch, a Fire Resistance gem (weight 2) or a Strength gem (weight 1), Base Power I-III, tier 1-2, any variant.
 - `MOB_GEMS`, first matching row wins, per armor piece or weapon (owner: farms of ordinary mobs give little, harder areas keep more; no other farm limits, since there are too many gems to farm a chosen one):
   - mobs spawning inside `HARD_AREA_STRUCTURES` (ancient city, bastion, end city, mansion, monument, fortress, pillager outpost, and World Tweaks' deepsea fortress; a `location` check on the spawn position against the structure tag `bubbas_infused_gems:gem_hard_areas`): 7 %, hard;
   - raid mobs: 7 %, hard;

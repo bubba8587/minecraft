@@ -40,7 +40,7 @@ The **Totem of the North Wind** is an artifact that gives a gliding player a gus
 ### In a beacon
 
 - In a [[Bubba's Reworked Beacons]] beacon, every player gliding anywhere in the beacon's area gets a gust automatically, then again every 5 seconds while they keep gliding there.
-- The beacon screen shows "Gliders in the area get a gust of wind".
+- The beacon screen shows "Boosts gliding players in range".
 - The gusts share the totem's cooldown: a player carrying a Totem of the North Wind sees the cooldown on it, and using it by hand does not add an extra gust.
 
 ## Statue

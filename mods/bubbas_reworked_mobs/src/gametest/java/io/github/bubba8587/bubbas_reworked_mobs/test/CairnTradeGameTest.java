@@ -61,6 +61,25 @@ public class CairnTradeGameTest {
 		helper.succeed();
 	}
 
+	/** On Peaceful no enderman can come: the offer is taken at once and the answer laid without a courier (no spawn-and-vanish loop). */
+	@GameTest(environment = "bubbas_reworked_mobs-test:peaceful", structure = EndermanGameTest.FIELD, maxTicks = 20)
+	public void onPeacefulTheTradeRunsWithoutEndermen(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		CairnSite site = EndermanGameTest.site(helper, new BlockPos(16, 1, 8), 1234L);
+		site.buildAll(level);
+		BlockPos spot = site.tradeSpot();
+		AABB around = new AABB(spot).inflate(8.0);
+		LootDisplays.place(level, spot, DisplayPlacement.GROUND, Direction.NORTH, new ItemStack(Items.ROTTEN_FLESH));
+		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.TAKEN, "the offer wasn't taken at once");
+		helper.assertTrue(level.getEntitiesOfClass(Enderman.class, around).isEmpty(), "an enderman came on Peaceful");
+		CairnTrades.hurry(level, site);
+		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.ANSWERED, "no answer");
+		helper.assertTrue(LootDisplays.hasItemAt(level, spot), "the answer isn't on the pad");
+		helper.assertTrue(level.getEntitiesOfClass(Enderman.class, around).isEmpty(), "a courier came on Peaceful");
+		EndermanGameTest.removeBuilt(level, site);
+		helper.succeed();
+	}
+
 	/**
 	 * Hitting the enderman staring at an offer breaks the trade off: it turns on the player (E4), the item stays on the
 	 * pad, and a later check takes nothing.

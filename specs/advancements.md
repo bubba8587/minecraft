@@ -129,8 +129,8 @@ Source: `mods/bubbas_reworked_mobs/advancements.json` (`python3 tools/advancemen
 - `wild/deep_breaths`: **C** `creeper_defused` (the hiss calms because whoever lit it sneaks)
 - `wild/red_light`: **C** `creeper_froze` (a pillar-building creeper is caught looked at)
 - `wild/ankle_biter`: **V** `started_riding` vehicle `minecraft:drowned`
-- `wild/break_grip`: **C** `grip_broken`
-- `wild/undertow`: **C** `grip_broken_three` (the dragger and both helpers holding when the grip breaks)
+- `wild/break_grip`: **C** `grip_broken` (the meter runs out or Riptide frees them: `DrownedMind.brokenFree`)
+- `wild/undertow`: **C** `grip_broken_three` (the dragger and both helpers holding when the grip breaks, by the meter or Riptide)
 - `wild/bogged_ambush`: **C** `bogged_ambush` (a bogged in LURK ambushes this player; awarded at the ambush, so the description says "spring", not "survive")
 - `wild/drop_in`: **V** `started_riding` vehicle `bubbas_reworked_mobs:nest_spider`
 - `wild/cocoon`: **C** `cocoon_cut` (the player whose hit or shears frees a `silk_cocoon`)
