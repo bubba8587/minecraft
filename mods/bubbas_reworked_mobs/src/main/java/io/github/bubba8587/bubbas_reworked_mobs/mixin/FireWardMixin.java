@@ -25,7 +25,7 @@ abstract class FireWardMixin {
 	private void brm$fearFire(EntityType<? extends Mob> type, Level level, CallbackInfo ci) {
 		Mob mob = (Mob) (Object) this;
 		if (level != null && !level.isClientSide() && FireWard.fearsFire(mob)) {
-			goalSelector.addGoal(1, new FireWard((PathfinderMob) mob));
+			goalSelector.addGoal(FireWard.PRIORITY, new FireWard((PathfinderMob) mob, goalSelector));
 		}
 	}
 }

@@ -46,6 +46,10 @@ public final class CaptainTuning {
 	public static final double SUMMON_RADIUS_MIN = 2.0;
 	public static final double SUMMON_RADIUS_MAX = 3.5;
 	public static final double SUMMON_HEIGHT = 1.5;
+	/** Where SUMMON_HEIGHT has no room (a low ceiling), lower by this much at a time, down to its feet. */
+	public static final double SUMMON_HEIGHT_STEP = 0.5;
+	/** Spots round it tried before a blaze appears where it stands. */
+	public static final int SUMMON_TRIES = 8;
 	/** Its summoned blazes are looked for this far out (burning out on its death, the live count). */
 	public static final double BLAZE_LINK_RANGE = 48.0;
 
@@ -69,8 +73,10 @@ public final class CaptainTuning {
 
 	// --- Soulfire Blazes -------------------------------------------------------------------------------
 
-	/** A blaze fireball does 5. */
+	/** A charge's whole hit on the living (a blaze fireball does 5). */
 	public static final float CHARGE_DAMAGE = 7.5F;
+	/** Its fire part, a blaze fireball's: all that undead and Soulguard take; the rest is the soul part, all Fire Resistance lets through. */
+	public static final float CHARGE_FIRE_DAMAGE = 5.0F;
 	/** Seconds a charge sets its target alight (a blaze fireball: 5). */
 	public static final float CHARGE_BURN_SECONDS = 5.0F;
 	/** How often (ticks) a summoned blaze checks its captain is still alive. */

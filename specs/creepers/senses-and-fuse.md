@@ -21,6 +21,7 @@ Part of the [Reworked Mobs: creepers spec](README.md). The mind's states: [minds
   - A projectile whose path passes within 2 blocks of its middle: +25, once per projectile (near-misses, C4). Never a creeper's own.
 - *Full meter:* the mind's HISS: vanilla's swell (30 ticks, primed sound, swelling). It stands still and stares at whoever set it off. That one is fixed for the hiss: whatever startles it during the hiss doesn't change it.
   - It defuses (meter drops to 60, swell runs back down, back to WATCH) when nothing has hit it since the hiss began and that one sneaks (shift held), is beyond 7 blocks (vanilla SwellGoal's range), is a spectator or is gone (C1).
+  - The hiss is `CreeperFuseGoal` (priority 2, in vanilla's `SwellGoal` slot). The undead fire ward waits while it hisses (`FireWard.MindAtWork`, `specs/undead/fire-ward.md`), and if the goal is ever stopped mid-hiss its `stop()` sets the swell shrinking again, so no hiss runs on to a blast the player can't defuse.
   - A hit during the hiss means sneaking no longer saves the player. The hit that lights it counts as one when the attacker is within 7 blocks: hit-hit-hit then sneak doesn't defuse it. Lit by an arrow from beyond 7 blocks, it defuses (owner, archers, 2026-11-29).
   - A hiss still going after 60 ticks calms down (its time limit).
   - Flint and steel lights any creeper the vanilla way.

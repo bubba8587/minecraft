@@ -10,7 +10,7 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.Creeper;
 
 /** The hiss: vanilla's swell for the mind's HISS state, in SwellGoal's slot (specs/creepers/senses-and-fuse.md). */
-public final class CreeperFuseGoal extends Goal {
+public final class CreeperFuseGoal extends Goal implements io.github.bubba8587.bubbas_reworked_mobs.undead.FireWard.MindAtWork {
 	/** Whoever lit it is still there to defuse it: alive, in the level, not a spectator. */
 	private static final TargetingConditions STILL_THERE = TargetingConditions.forNonCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
 
@@ -31,8 +31,19 @@ public final class CreeperFuseGoal extends Goal {
 	}
 
 	@Override
+	public boolean atWork() {
+		return canUse();
+	}
+
+	@Override
 	public void start() {
 		creeper.getNavigation().stop();
+	}
+
+	/** Interrupted mid-hiss: the swell runs back down until the goal is back to tend it. */
+	@Override
+	public void stop() {
+		creeper.setSwellDir(-1);
 	}
 
 	@Override

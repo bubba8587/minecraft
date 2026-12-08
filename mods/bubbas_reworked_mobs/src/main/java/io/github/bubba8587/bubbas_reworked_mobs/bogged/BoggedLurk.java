@@ -84,6 +84,12 @@ public final class BoggedLurk {
 		return !mind.phases.is(State.TRAVEL) && !mind.phases.is(State.LURK);
 	}
 
+	/** Walking to or crouched in its hiding spot: the fire ward waits. */
+	public static boolean atWork(Bogged bogged) {
+		Mind mind = MINDS.get(bogged);
+		return mind != null && (mind.phases.is(State.TRAVEL) || mind.phases.is(State.LURK));
+	}
+
 	/** Whether this bogged is lurking right now (tests). */
 	public static boolean isLurking(Bogged bogged) {
 		Mind mind = MINDS.get(bogged);

@@ -79,6 +79,33 @@ public class CaptainGameTest {
 		});
 	}
 
+	/** In a fortress-sized corridor (3 high, 3 wide) every blaze it summons appears in the open, none in the ceiling or walls. */
+	@GameTest(maxTicks = 200)
+	public void summonsBlazesClearOfALowCeiling(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(x, 0, z, Blocks.NETHER_BRICKS);
+				helper.setBlock(x, 4, z, Blocks.NETHER_BRICKS);
+				for (int y = 1; y <= 3; y++) {
+					if (z < 3 || z > 5 || x == 0 || x == 7) {
+						helper.setBlock(x, y, z, Blocks.NETHER_BRICKS);
+					}
+				}
+			}
+		}
+		ServerPlayer player = player(helper, 1.5, 4.5);
+		WitherCaptain captain = captain(helper, 4.5, 4.5);
+		captain.setTarget(player);
+		helper.succeedWhen(() -> {
+			List<SoulfireBlaze> blazes = captain.liveBlazes(level);
+			helper.assertTrue(!blazes.isEmpty(), "no blaze yet");
+			for (SoulfireBlaze blaze : blazes) {
+				helper.assertTrue(level.noCollision(blaze), "a blaze appeared inside a block at " + blaze.position());
+			}
+		});
+	}
+
 	/** In the phase it takes a quarter damage and summons 1-3 blazes, then returns to normal, and summons again after 4 hits. */
 	@GameTest(maxTicks = 400)
 	public void phaseCutsDamageEndsAndComesBackAfterHits(GameTestHelper helper) {

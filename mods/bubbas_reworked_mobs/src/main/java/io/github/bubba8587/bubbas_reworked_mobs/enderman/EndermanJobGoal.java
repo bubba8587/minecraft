@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  * The caretaker's job goal, in place of vanilla's random take-block and leave-block goals: finds a job for its mind
  * ({@link EndermanMind}) and carries it out (specs/endermen/minds.md).
  */
-public final class EndermanJobGoal extends Goal {
+public final class EndermanJobGoal extends Goal implements io.github.bubba8587.bubbas_reworked_mobs.undead.FireWard.MindAtWork {
 	private final Enderman enderman;
 	private final EndermanMind mind;
 	private int nextSearch;
@@ -65,6 +65,11 @@ public final class EndermanJobGoal extends Goal {
 		}
 		nextSearch = enderman.tickCount + EndermanTuning.JOB_SCAN_INTERVAL + enderman.getRandom().nextInt(10);
 		return plan(level);
+	}
+
+	@Override
+	public boolean atWork() {
+		return mind.acting();
 	}
 
 	@Override

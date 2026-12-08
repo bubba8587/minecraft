@@ -44,11 +44,12 @@
 - Fire Resistance (the potion, or the perfect set of Fire Resistance gems in [[Bubba's Infused Gems]]) blocks only the fire part.
 - A living player or mob with Fire Resistance still takes the soul part: about half a heart every 2 seconds while soul-burning, and soul fire and soul campfires still do half their usual damage.
 - Undead with Fire Resistance take nothing.
+- A Soulfire charge's hit under Fire Resistance does 2.5 damage instead of 7.5, and still sets you soul-burning.
 - Fire Protection reduces Soulfire like any fire damage.
 
 ## Totems
 
-- Dying to Soulfire (the burning, soul fire or a soul campfire) **cannot be stopped by a Totem of Undying**.
+- Dying to Soulfire (the burning, soul fire, a soul campfire or a Soulfire charge's hit) **cannot be stopped by a Totem of Undying**.
 - A [[Totem of Keeping]] from [[Bubba's Totems & Artifacts]] does not keep the player's things on a Soulfire death.
 - Both work as normal for a player who has [[Soulguard]].
 

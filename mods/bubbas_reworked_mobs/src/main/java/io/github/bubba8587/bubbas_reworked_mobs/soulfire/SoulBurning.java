@@ -136,6 +136,25 @@ public final class SoulBurning {
 		}
 	}
 
+	/** A Soulfire Charge's hit, split into fire and soul parts as contact damage is; the source that hurt, or null. */
+	public static @org.jspecify.annotations.Nullable DamageSource hurtByCharge(ServerLevel level, Entity target, net.minecraft.world.entity.projectile.hurtingprojectile.Fireball charge,
+			@org.jspecify.annotations.Nullable Entity owner, float fireAmount, float soulAmount) {
+		DamageSource source;
+		float amount;
+		DamageSource chargeSource = target.damageSources().source(Soulfire.SOUL_CHARGE, charge, owner);
+		if (isUndead(target) || hasSoulguard(target)) {
+			source = target.damageSources().fireball(charge, owner);
+			amount = fireAmount;
+		} else if (fireResistant(target)) {
+			source = target.damageSources().source(Soulfire.SOUL_SEAR, charge, owner);
+			amount = mitigatedSear(level, target, soulAmount, chargeSource, source);
+		} else {
+			source = chargeSource;
+			amount = fireAmount + soulAmount;
+		}
+		return target.hurtServer(level, source, amount) ? source : null;
+	}
+
 	/** The soul part under Fire Resistance, reduced by the armour and fire protection the fire source would meet. */
 	private static float mitigatedSear(ServerLevel level, Entity entity, float raw, DamageSource fireSource, DamageSource searSource) {
 		if (!(entity instanceof LivingEntity living)) {

@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** The nervous watcher: acts out the mind's watching states, in the melee slot (specs/creepers/watching.md). */
-public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener {
+public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener, io.github.bubba8587.bubbas_reworked_mobs.undead.FireWard.MindAtWork {
 	/** A step away from (or toward) the target; it fails with no away spot (cornered) or when the walk gives up. */
 	private enum StepResult {
 		MOVING, REACHED, NO_SPOT, GAVE_UP;
@@ -83,6 +83,11 @@ public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener
 	public boolean canUse() {
 		CreeperMind mind = mind();
 		return CreeperMind.active(creeper) && mind.watched() != null && !mind.is(State.IDLE) && !mind.is(State.HISS);
+	}
+
+	@Override
+	public boolean atWork() {
+		return canUse() || pillar.stage() != CreeperPillar.Stage.IDLE;
 	}
 
 	@Override
