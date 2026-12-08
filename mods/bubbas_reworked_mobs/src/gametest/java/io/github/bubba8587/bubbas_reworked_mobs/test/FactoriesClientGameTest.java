@@ -16,8 +16,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
  * command deep under a real (default-preset) world and photographs them. A zombie factory from many angles
  * (factory-overview, -side, the dripper from below, the side and the pad, -platform, sculk close-ups, -pad, -face,
  * -warden, -office, -beam, -tower, -chains; all without night vision, as in play, except one labelled
- * -overview-nightvision); it prints block light at a few spots ("[fabricator-light]"), then one wall and overview per other mob (factory-face-creeper, ...). Run with
- * {@code -PwithBeacons} to see the paired beam (Reworked Beacons on the classpath).
+ * -overview-nightvision); it prints block light at a few spots ("[fabricator-light]"), then one wall and overview per other mob (factory-face-creeper, ...). The paired
+ * beam comes from Reworked Beacons.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class FactoriesClientGameTest implements FabricClientGameTest {
@@ -73,6 +73,9 @@ public class FactoriesClientGameTest implements FabricClientGameTest {
 	 */
 	private static void mechanics(ClientGameTestContext context, TestSingleplayerContext sp, TestServerContext server, BlockPos o) {
 		server.runCommand("gamerule spawn_mobs true");
+		// The server's monster flag only refreshes when spawn_monsters (or the difficulty) changes, not spawn_mobs.
+		server.runCommand("gamerule spawn_monsters false");
+		server.runCommand("gamerule spawn_monsters true");
 		server.runCommand("difficulty normal");
 		server.runCommand("gamemode creative @p");
 		context.runOnClient(mc -> {

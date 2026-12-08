@@ -14,7 +14,7 @@ side: client and server
 > | **Type** | Fabric mod |
 > | **Minecraft** | 26.3 |
 > | **Version** | 0.1.0 (early test version) |
-> | **Requires** | Fabric API |
+> | **Requires** | Fabric API, [[Bubba's Reworked Mobs]], [[Bubba's World Tweaks]] |
 > | **Side** | Client and server |
 > | **Status** | Active |
 
@@ -36,7 +36,7 @@ side: client and server
 
 ## Enchantments
 
-- **Efficiency** multiplies a tool's own speed (x4.25 at level V) instead of adding to it.
+- **Efficiency** multiplies a tool's own speed (x5.75 at level V) instead of adding to it.
 - **Unbreaking** is stronger than in vanilla: at level III a tool loses about 1 durability in 7.
 
 *Main article: [[True Unbreaking]]*

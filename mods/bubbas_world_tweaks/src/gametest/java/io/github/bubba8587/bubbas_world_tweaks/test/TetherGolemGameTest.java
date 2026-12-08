@@ -3,14 +3,17 @@ package io.github.bubba8587.bubbas_world_tweaks.test;
 
 import java.util.List;
 
+import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherPath;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.Blocks;
@@ -35,6 +38,24 @@ public class TetherGolemGameTest {
 			TetherGolem golem = found.getFirst();
 			helper.assertTrue(baseAbs.equals(golem.basePos()), "basePos should be the Lodestone: " + golem.basePos());
 			helper.assertFalse(golem.isFollowing(), "freshly built golem should wait at its base");
+		});
+	}
+
+	@GameTest(maxTicks = 40)
+	public void aLodestoneBesideThePumpkinNeitherHidesTheOneUnderItNorCountsOnItsOwn(GameTestHelper helper) {
+		BlockPos baseRel = new BlockPos(3, 1, 3);
+		BlockPos lone = new BlockPos(1, 2, 1);
+		helper.setBlock(lone.east(), Blocks.LODESTONE);
+		helper.assertFalse(TetherGolems.canBuild(helper.getLevel(), helper.absolutePos(lone)), "a Lodestone beside the pumpkin is not a build");
+		helper.setBlock(baseRel, Blocks.LODESTONE);
+		helper.setBlock(baseRel.above().east(), Blocks.LODESTONE);
+		helper.assertTrue(TetherGolems.canBuild(helper.getLevel(), helper.absolutePos(baseRel.above())), "a Lodestone underneath is a build");
+		helper.setBlock(baseRel.above(), Blocks.CARVED_PUMPKIN);
+		helper.succeedWhen(() -> {
+			helper.assertBlockPresent(Blocks.AIR, baseRel.above());
+			BlockPos baseAbs = helper.absolutePos(baseRel);
+			List<TetherGolem> found = helper.getLevel().getEntitiesOfClass(TetherGolem.class, new AABB(baseAbs.above()).inflate(1.5));
+			helper.assertTrue(found.size() == 1 && baseAbs.equals(found.getFirst().basePos()), "expected a Tether Golem on the Lodestone underneath");
 		});
 	}
 
@@ -271,5 +292,179 @@ public class TetherGolemGameTest {
 					&& golem.centerPos().distanceTo(aPt) < 0.25,
 					"golem should reel back and center on A once cleared, dist=" + golem.centerPos().distanceTo(aPt));
 		});
+	}
+
+	// --- The mind (specs/world-tweaks/tether-golem.md "Mind"): being hit, and every trip state's way out ---
+
+	/** Ticks of slack on top of a limit (rule: within its limit plus a second). */
+	private static final int SECOND = 20;
+
+	/** A Lodestone at (0,1,0) and a golem 5.7 blocks off it at (4,2,4), with a line back: leashed, it reels home. */
+	private static TetherGolem awayFromItsLodestone(GameTestHelper helper) {
+		BlockPos baseRel = new BlockPos(0, 1, 0);
+		helper.setBlock(baseRel, Blocks.LODESTONE);
+		BlockPos baseAbs = helper.absolutePos(baseRel);
+		TetherGolem golem = helper.spawn(TetherGolems.TETHER_GOLEM, new BlockPos(4, 2, 4));
+		golem.setBasePos(baseAbs);
+		Vec3 p0 = TetherPath.anchorPoint(baseAbs);
+		golem.tetherPath().record(helper.getLevel(), p0.add(2.0, 0.0, 2.0));
+		golem.tetherPath().record(helper.getLevel(), p0.add(4.0, 0.0, 4.0));
+		return golem;
+	}
+
+	private static void hit(GameTestHelper helper, TetherGolem golem, ServerPlayer player) {
+		golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 1.0F);
+	}
+
+	@GameTest(maxTicks = 200)
+	public void hitWhileFollowingItFollowsAgainAfter(GameTestHelper helper) {
+		BlockPos baseRel = new BlockPos(3, 1, 3);
+		helper.setBlock(baseRel, Blocks.LODESTONE);
+		TetherGolem golem = helper.spawn(TetherGolems.TETHER_GOLEM, baseRel.above());
+		golem.setBasePos(helper.absolutePos(baseRel));
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Vec3 stand = helper.absoluteVec(new Vec3(5.5, 2.0, 3.5));
+		player.snapTo(stand.x, stand.y, stand.z, 0.0F, 0.0F);
+		golem.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(golem.state() == TetherGolem.State.FOLLOWING, "not following: " + golem.state()))
+				.thenExecute(() -> hit(helper, golem, player))
+				.thenExecuteAfter(1, () -> {
+					helper.assertTrue(golem.state() == TetherGolem.State.STARTLED, "not startled: " + golem.state());
+					helper.assertTrue(golem.isFollowing(), "a hit shouldn't change the player's follow order");
+				})
+				.thenIdle(WorldTweaksTuning.GOLEM_STARTLED_TICKS + SECOND)
+				.thenExecute(() -> helper.assertTrue(golem.state() == TetherGolem.State.FOLLOWING, "should follow again: " + golem.state()))
+				.thenSucceed();
+	}
+
+	@GameTest(maxTicks = 220)
+	public void hitDuringTheCountdownCallsTheTripOff(GameTestHelper helper) {
+		TetherGolem golem = awayFromItsLodestone(helper);
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(4, 1, 4));
+		pig.setLeashedTo(golem, true);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(golem.state() == TetherGolem.State.COUNTDOWN, "no countdown: " + golem.state()))
+				.thenExecute(() -> hit(helper, golem, player))
+				.thenExecuteAfter(1, () -> helper.assertTrue(golem.state() == TetherGolem.State.STARTLED, "not startled: " + golem.state()))
+				.thenIdle(WorldTweaksTuning.GOLEM_STARTLED_TICKS + SECOND)
+				.thenExecute(() -> helper.assertTrue(golem.state() == TetherGolem.State.PARKED, "should park: " + golem.state()))
+				.thenIdle(SECOND * 2)
+				.thenExecute(() -> {
+					helper.assertTrue(golem.state() == TetherGolem.State.PARKED, "the trip was called off: it waits for the lead to come off, " + golem.state());
+					helper.assertTrue(pig.isLeashed(), "the pig keeps its lead");
+				})
+				.thenSucceed();
+	}
+
+	@GameTest(maxTicks = 300)
+	public void hitWhileCarryingItFlinchesAndCarriesOn(GameTestHelper helper) {
+		TetherGolem golem = awayFromItsLodestone(helper);
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Vec3 home = TetherPath.anchorPoint(golem.basePos());
+		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(4, 1, 4));
+		pig.setLeashedTo(golem, true);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(golem.state() == TetherGolem.State.REELING, "not reeling: " + golem.state()))
+				.thenExecute(() -> hit(helper, golem, player))
+				.thenExecuteAfter(1, () -> {
+					helper.assertTrue(golem.state() == TetherGolem.State.FLINCH, "should flinch: " + golem.state());
+					helper.assertTrue(golem.isReeling(), "flinching, its cargo still hangs on the lead");
+				})
+				.thenExecuteAfter(WorldTweaksTuning.TETHER_FLINCH_TICKS + SECOND, () ->
+						helper.assertTrue(golem.state() != TetherGolem.State.FLINCH, "still flinching"))
+				.thenWaitUntil(() -> helper.assertTrue(golem.state() == TetherGolem.State.PARKED && golem.centerPos().distanceTo(home) < 0.25,
+						"should carry on home: " + golem.state() + ", " + golem.centerPos().distanceTo(home) + " off"))
+				.thenSucceed();
+	}
+
+	@GameTest(maxTicks = 200)
+	public void countdownEndsWhenTheLeadIsCutOrItsLodestoneCovered(GameTestHelper helper) {
+		TetherGolem golem = awayFromItsLodestone(helper);
+		BlockPos above = new BlockPos(0, 2, 0);
+		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(4, 1, 4));
+		pig.setLeashedTo(golem, true);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(golem.state() == TetherGolem.State.COUNTDOWN, "no countdown: " + golem.state()))
+				.thenExecute(pig::removeLeash)
+				.thenExecuteAfter(2, () -> helper.assertTrue(golem.state() == TetherGolem.State.PARKED, "lead cut, it should park: " + golem.state()))
+				.thenExecute(() -> pig.setLeashedTo(golem, true))
+				.thenWaitUntil(() -> helper.assertTrue(golem.state() == TetherGolem.State.COUNTDOWN, "no second countdown: " + golem.state()))
+				.thenExecute(() -> helper.setBlock(above, Blocks.STONE))
+				.thenExecuteAfter(2, () -> helper.assertTrue(golem.state() == TetherGolem.State.GIVING_UP, "covered, it should give up: " + golem.state()))
+				.thenExecuteAfter(WorldTweaksTuning.TETHER_GIVE_UP_TICKS + SECOND, () -> {
+					helper.assertTrue(golem.state() == TetherGolem.State.PARKED, "then park: " + golem.state());
+					helper.setBlock(above, Blocks.AIR);
+				})
+				.thenWaitUntil(() -> helper.assertTrue(golem.state() == TetherGolem.State.COUNTDOWN, "uncovered, it should leave again: " + golem.state()))
+				.thenSucceed();
+	}
+
+	@GameTest(maxTicks = 260)
+	public void wedgedWhileReelingItGivesUpThenParks(GameTestHelper helper) {
+		TetherGolem golem = awayFromItsLodestone(helper);
+		ServerLevel level = helper.getLevel();
+		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(6, 1, 6));
+		pig.setLeashedTo(golem, true);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(golem.state() == TetherGolem.State.REELING, "not reeling: " + golem.state()))
+				.thenExecute(() -> {
+					BlockPos at = golem.blockPosition();
+					for (Direction d : Direction.values()) {
+						if (d != Direction.DOWN) {
+							level.setBlock(at.relative(d), Blocks.STONE.defaultBlockState(), 3);
+						}
+					}
+				})
+				.thenExecuteAfter(WorldTweaksTuning.TETHER_STUCK_TICKS + SECOND, () ->
+						helper.assertTrue(golem.state() == TetherGolem.State.GIVING_UP || golem.state() == TetherGolem.State.PARKED, "wedged, it should give up: " + golem.state()))
+				.thenExecuteAfter(WorldTweaksTuning.TETHER_GIVE_UP_TICKS + SECOND, () -> {
+					helper.assertTrue(golem.state() == TetherGolem.State.PARKED && !golem.isReeling(), "then park: " + golem.state());
+					helper.assertTrue(pig.isLeashed(), "giving up keeps the lead on");
+				})
+				.thenSucceed();
+	}
+
+	@GameTest(maxTicks = 320)
+	public void cargoStuckBehindGivesTheTripUp(GameTestHelper helper) {
+		TetherGolem golem = awayFromItsLodestone(helper);
+		BlockPos penRel = new BlockPos(7, 1, 7);
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			helper.setBlock(penRel.relative(d), Blocks.OAK_FENCE);
+			helper.setBlock(penRel.below().relative(d), Blocks.OAK_FENCE);
+		}
+		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, penRel);
+		pig.setLeashedTo(golem, true);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(golem.state() == TetherGolem.State.REELING, "not reeling: " + golem.state()))
+				.thenWaitUntil(() -> helper.assertTrue(golem.state() == TetherGolem.State.GIVING_UP, "its pig is penned: it should give up, " + golem.state()))
+				.thenExecuteAfter(WorldTweaksTuning.TETHER_GIVE_UP_TICKS + SECOND, () ->
+						helper.assertTrue(golem.state() == TetherGolem.State.PARKED, "then park: " + golem.state()))
+				.thenSucceed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void turnsGraduallyToFaceWhatHitIt(GameTestHelper helper) {
+		BlockPos baseRel = new BlockPos(2, 1, 2);
+		helper.setBlock(baseRel, Blocks.LODESTONE);
+		TetherGolem golem = helper.spawn(TetherGolems.TETHER_GOLEM, baseRel.above());
+		golem.setBasePos(helper.absolutePos(baseRel));
+		golem.setYRot(0.0F);
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Vec3 east = golem.position().add(4.0, 0.0, 0.0);
+		player.snapTo(east.x, east.y, east.z, 0.0F, 0.0F);
+		helper.startSequence()
+				.thenExecute(() -> hit(helper, golem, player))
+				.thenExecuteAfter(1, () -> {
+					float yaw = golem.getYRot();
+					helper.assertTrue(yaw < -1.0F && yaw >= -2.0F * WorldTweaksTuning.TETHER_TURN_DEGREES - 0.01F,
+							"a tick or two in it should have turned toward the attacker (-90) by at most " + WorldTweaksTuning.TETHER_TURN_DEGREES + " a tick, at " + yaw);
+				})
+				.thenExecuteAfter(WorldTweaksTuning.GOLEM_STARTLE_BEAT_TICKS, () -> {
+					float yaw = Mth.wrapDegrees(golem.getYRot());
+					helper.assertTrue(Math.abs(yaw + 90.0F) < 1.0F, "through its beat it should come round to face the attacker (-90), at " + yaw);
+				})
+				.thenSucceed();
 	}
 }

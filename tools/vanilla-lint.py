@@ -30,7 +30,10 @@ RULES = {
 	"block-scan": "nested x/y/z loops: use BlockPos.withinManhattan/spiralAround or findBlocksInBoxByManhattanDistance",
 	"random-spot": "a random angle or offset for a place to go: use LandRandomPos / DefaultRandomPos",
 	"repath": "re-pathing whenever the path is done, with no give-up: use Attempts",
+	"neg-coord": "a command coordinate written \"%d.5\": below 0 it lands a block off (-3 gives -3.5, not -2.5); format a double with %.2f",
+	"render-distance": "renderDistance().set( with no broadcastOptions() after it in the same block: the server keeps sending chunks for the old distance",
 	"late-attachment": "an AttachmentType its mod's registry/ModAttachments.java doesn't name: registered too late, saved worlds drop it on load",
+	"light-wait": "a game test reads light with no SettledLight.now in its file: the light thread can lag hundreds of ticks, so wait for it, not for a tick (specs/quality.md)",
 }
 
 STATE_ENUM = re.compile(r"\benum \w*(State|Phase|Task|Job|Stage|Plan|Step)\b")
@@ -39,19 +42,49 @@ PLAYER_LOOP = re.compile(r"for \((final )?(Server)?Player \w+ : [^)]*players\(\)
 FOR_XYZ = re.compile(r"for \(int (d|o)?[xyz]\w* = -")
 RANDOM_SPOT = re.compile(r"nextDouble\(\) \* (Math\.PI \* 2|Mth\.TWO_PI|2(\.0)? \* Math\.PI)|nextFloat\(\) \* (Math\.PI \* 2|Mth\.TWO_PI|2(\.0)?F? \* (float\) )?Math\.PI)")
 REPATH = re.compile(r"getNavigation\(\)\.isDone\(\) \|\|")
+NEG_COORD = re.compile(r"%d\.\d")
+RENDER_DISTANCE = re.compile(r"renderDistance\(\)\.set\(")
+LIGHT_READ = re.compile(r"\.(canSeeSky|getBrightness|getRawBrightness|getMaxLocalRawBrightness)\(|\binCave\(")
+
+
+def broadcast_follows(lines, i):
+	"""broadcastOptions() on line i or later in the same block (the lambda or method that set the distance)."""
+	depth = 0
+	for line in lines[i:]:
+		if "broadcastOptions()" in line:
+			return True
+		depth += line.count("{") - line.count("}")
+		if depth < 0 or (depth == 0 and line.rstrip().endswith(");") and "->" in line and "{" not in line):
+			return False
+	return False
 
 
 def java_files():
 	for mod in sorted(os.listdir(os.path.join(ROOT, "mods"))):
-		src = os.path.join(ROOT, "mods", mod, "src", "main", "java")
-		for dirpath, _, files in os.walk(src):
-			for f in files:
-				if f.endswith(".java"):
-					yield os.path.join(dirpath, f)
+		for part in ("main", "gametest"):
+			src = os.path.join(ROOT, "mods", mod, "src", part, "java")
+			for dirpath, _, files in os.walk(src):
+				for f in files:
+					if f.endswith(".java"):
+						yield os.path.join(dirpath, f)
 
 
 def scan(path):
 	rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+	if "/src/gametest/" in rel:
+		lines = open(path, encoding="utf-8").read().split("\n")
+		hits = []
+		waits_for_light = "SettledLight.now(" in "\n".join(lines) or "ClientGameTest" in rel
+		for i, line in enumerate(lines):
+			if line.strip().startswith("//"):
+				continue
+			if LIGHT_READ.search(line) and not waits_for_light:
+				hits.append((rel, i + 1, "light-wait"))
+			if NEG_COORD.search(line):
+				hits.append((rel, i + 1, "neg-coord"))
+			if RENDER_DISTANCE.search(line) and not broadcast_follows(lines, i):
+				hits.append((rel, i + 1, "render-distance"))
+		return hits
 	if SKIP_PATH.search(rel):
 		return []
 	lines = open(path, encoding="utf-8").read().split("\n")

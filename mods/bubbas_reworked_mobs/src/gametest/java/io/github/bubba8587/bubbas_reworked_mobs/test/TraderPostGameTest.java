@@ -102,8 +102,9 @@ public class TraderPostGameTest {
 		List<String> faults = new ArrayList<>();
 		long[] seeds = { seedWith(helper, 2, true, 0), seedWith(helper, 1, false, 0), seedWith(helper, 1, true, 100), seedWith(helper, 2, false, 100) };
 		for (long seed : seeds) {
+			io.github.bubba8587.shared.test.SettledLight.now(helper); // light the weeds are placed by
 			TraderPostPiece piece = post(helper, seed);
-			for (String f : CampsGameTest.unsupported(level, piece.getBoundingBox())) {
+			for (String f : CampsGameTest.unsupported(helper, piece.getBoundingBox())) {
 				faults.add("seed " + seed + " loose " + f);
 			}
 			for (String f : CampsGameTest.fenceFaults(level, piece.getBoundingBox())) {

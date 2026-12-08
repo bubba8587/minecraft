@@ -186,6 +186,55 @@ public class SoulfireGameTest {
 		});
 	}
 
+	/** Full diamond armour with Fire Protection IV on every piece. */
+	private static LivingEntity armoured(GameTestHelper helper, double x, double z, boolean fireResistance) {
+		LivingEntity mob = helper.spawnWithNoFreeWill(EntityTypes.VINDICATOR, new Vec3(x, 1.0, z));
+		var fireProtection = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+				.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FIRE_PROTECTION);
+		var pieces = java.util.Map.of(EquipmentSlot.HEAD, Items.DIAMOND_HELMET, EquipmentSlot.CHEST, Items.DIAMOND_CHESTPLATE,
+				EquipmentSlot.LEGS, Items.DIAMOND_LEGGINGS, EquipmentSlot.FEET, Items.DIAMOND_BOOTS);
+		pieces.forEach((slot, item) -> {
+			ItemStack stack = new ItemStack(item);
+			stack.enchant(fireProtection, 4);
+			mob.setItemSlot(slot, stack);
+		});
+		if (fireResistance) {
+			mob.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 400));
+		}
+		return mob;
+	}
+
+	/** In Fire Protection IV diamond armour, Fire Resistance lowers soul fire contact and Soulfire burn damage, never raises it. */
+	@GameTest(maxTicks = 20)
+	public void fireResistanceNeverWorseInArmour(GameTestHelper helper) {
+		TestFloors.stone(helper);
+		ServerLevel level = helper.getLevel();
+		LivingEntity contact = armoured(helper, 1.5, 1.5, false);
+		LivingEntity contactResistant = armoured(helper, 3.5, 1.5, true);
+		LivingEntity burn = armoured(helper, 5.5, 1.5, false);
+		LivingEntity burnResistant = armoured(helper, 7.5, 1.5, true);
+		helper.runAfterDelay(2, () -> {
+			helper.assertTrue(contact.getArmorValue() == 20, "armour not applied: " + contact.getArmorValue());
+			float soulFireDamage = 2.0F;
+			SoulBurning.hurtByContact(contact, false, soulFireDamage);
+			SoulBurning.hurtByContact(contactResistant, false, soulFireDamage);
+			SoulBurning.hurtByBurn(level, burn);
+			SoulBurning.hurtByBurn(level, burnResistant);
+			float c = contact.getMaxHealth() - contact.getHealth();
+			float cr = contactResistant.getMaxHealth() - contactResistant.getHealth();
+			float b = burn.getMaxHealth() - burn.getHealth();
+			float br = burnResistant.getMaxHealth() - burnResistant.getHealth();
+			helper.assertTrue(c > 0.0F && cr > 0.0F && cr < c, "contact: " + c + " bare, " + cr + " under Fire Resistance");
+			helper.assertTrue(b > 0.0F && br > 0.0F && br < b, "burn: " + b + " bare, " + br + " under Fire Resistance");
+			float keep = 1.0F - 20.0F / 25.0F;
+			float burnExpected = SoulfireTuning.BURN_DAMAGE * SoulfireTuning.SOUL_BONUS * keep;
+			float burnResistantExpected = SoulfireTuning.BURN_DAMAGE * (SoulfireTuning.SOUL_BONUS - 1.0F) * keep;
+			helper.assertTrue(Math.abs(b - burnExpected) < 0.01F && Math.abs(br - burnResistantExpected) < 0.01F,
+					"burn " + b + " / " + br + ", expected " + burnExpected + " / " + burnResistantExpected);
+			helper.succeed();
+		});
+	}
+
 	// --- totems -------------------------------------------------------------------------------------
 
 	/**

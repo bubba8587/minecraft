@@ -18,25 +18,38 @@ import org.jspecify.annotations.Nullable;
 
 /** Inelastic pendulum constraint for players swinging on a Rope or Swinging Vine (zero bounce/spring). */
 public final class RopeSwingPhysics {
-	private static final Map<Integer, Integer> ACTIVE_BY_PLAYER = new ConcurrentHashMap<>();
+	private static final Map<Integer, Integer> SERVER_ACTIVE = new ConcurrentHashMap<>();
+	private static final Map<Integer, Integer> CLIENT_ACTIVE = new ConcurrentHashMap<>();
+	/** Sideways speed vanilla keeps each tick in plain air (LivingEntity.travelInAir), which swingDrag replaces. */
+	public static final double VANILLA_AIR_DRAG = 0.91;
 
 	private RopeSwingPhysics() {
 	}
 
+	private static Map<Integer, Integer> map(Player player) {
+		return player.level().isClientSide() ? CLIENT_ACTIVE : SERVER_ACTIVE;
+	}
+
 	public static void registerSwing(Player player, RopeAnchorEntity rope) {
-		ACTIVE_BY_PLAYER.put(player.getId(), rope.getId());
+		map(player).put(player.getId(), rope.getId());
 	}
 
 	public static void unregisterSwing(Player player) {
-		ACTIVE_BY_PLAYER.remove(player.getId());
+		map(player).remove(player.getId());
+	}
+
+	public static void clearClient() {
+		CLIENT_ACTIVE.clear();
 	}
 
 	public static void clearAll() {
-		ACTIVE_BY_PLAYER.clear();
+		SERVER_ACTIVE.clear();
+		CLIENT_ACTIVE.clear();
 	}
 
 	public static @Nullable RopeAnchorEntity activeSwing(Player player) {
-		Integer ropeId = ACTIVE_BY_PLAYER.get(player.getId());
+		Map<Integer, Integer> active = map(player);
+		Integer ropeId = active.get(player.getId());
 		if (ropeId == null) {
 			return null;
 		}
@@ -45,19 +58,37 @@ public final class RopeSwingPhysics {
 				&& rope.mode() == RopeAnchorEntity.MODE_SWINGING && rope.holderId() == player.getId()) {
 			return rope;
 		}
-		ACTIVE_BY_PLAYER.remove(player.getId());
+		active.remove(player.getId(), ropeId);
 		return null;
 	}
 
-	/** Whether the player is off the ground with nothing else holding them up, so the rope carries their weight. */
+	/** Whether the player is off the ground in plain air with nothing else holding them up, so the rope carries their weight. */
 	public static boolean isHanging(Player player) {
-		return !player.onGround() && !player.onClimbable() && !player.isInWater() && !player.getAbilities().flying;
+		return !player.onGround() && !player.onClimbable() && !player.isInWater() && !player.isInLava() && !player.getAbilities().flying
+				&& !player.isFallFlying() && !player.isPassenger() && !player.isSleeping();
+	}
+
+	/** No gliding on a rope or lead: holding one ends a glide (and {@code tryToStartFallFlying} refuses a new one). */
+	public static void endGlide(Player player) {
+		if (player.isFallFlying()) {
+			player.stopFallFlying();
+		}
+	}
+
+	/** Hanging in plain air, a swing keeps ROPE_SWING_DRAG of its sideways speed a tick instead of vanilla air's 0.91. */
+	private static Vec3 swingDrag(Vec3 vel) {
+		double keep = WorldTweaksTuning.ROPE_SWING_DRAG / VANILLA_AIR_DRAG;
+		return new Vec3(vel.x * keep, vel.y, vel.z * keep);
 	}
 
 	/** Keeps a carried rope's end within its reach: along the ground on foot, any way in the air. False when the rope cannot reach where the player stands. */
 	private static boolean holdBack(Player player, Vec3 anchor, double limit, boolean inAir) {
 		double handOffset = player.getBbHeight() * 0.75;
 		Vec3 toPlayer = player.position().add(0.0, handOffset, 0.0).subtract(anchor);
+		double dist = toPlayer.length();
+		if (dist > limit + WorldTweaksTuning.ROPE_LET_GO_DISTANCE) {
+			return false;
+		}
 		Vec3 vel = player.getDeltaMovement();
 		if (inAir) {
 			Vec3 rHat = toPlayer.normalize();
@@ -82,7 +113,7 @@ public final class RopeSwingPhysics {
 				player.setDeltaMovement(vel.x - toPlayer.x / flat * outward, vel.y, vel.z - toPlayer.z / flat * outward);
 			}
 		}
-		return true;
+		return player.position().add(0.0, handOffset, 0.0).distanceTo(anchor) <= limit + WorldTweaksTuning.ROPE_LET_GO_DISTANCE;
 	}
 
 	/** Holds a player to within {@code length} of a point that may itself be moving: a rigid pendulum with no bounce, free to swing. */
@@ -90,6 +121,7 @@ public final class RopeSwingPhysics {
 		double handOffset = player.getBbHeight() * 0.75;
 		Vec3 toPlayer = player.position().add(0.0, handOffset, 0.0).subtract(anchor);
 		double dist = toPlayer.length();
+		endGlide(player);
 		if (dist <= length || dist < 1.0e-4) {
 			return;
 		}
@@ -102,8 +134,7 @@ public final class RopeSwingPhysics {
 			vel = vel.subtract(rHat.scale(outward));
 		}
 		if (isHanging(player)) {
-			double keep = WorldTweaksTuning.ROPE_SWING_DRAG / 0.91;
-			vel = new Vec3(vel.x * keep, vel.y, vel.z * keep);
+			vel = swingDrag(vel);
 		}
 		player.setDeltaMovement(vel);
 		player.resetFallDistance();
@@ -125,7 +156,6 @@ public final class RopeSwingPhysics {
 	}
 
 	/** Called at the end of Player.tick on both client and server. */
-	/** Called at the end of Player.tick on both client and server. */
 	public static void tick(Player player) {
 		tick(player, false);
 	}
@@ -133,6 +163,12 @@ public final class RopeSwingPhysics {
 	public static void tick(Player player, boolean clientJumping) {
 		RopeAnchorEntity rope = activeSwing(player);
 		if (rope == null || player.level().isClientSide() && rope.releasedLocally()) {
+			return;
+		}
+		if (player.isPassenger() || player.isSleeping()) {
+			if (!player.level().isClientSide()) {
+				rope.stopSwing();
+			}
 			return;
 		}
 		boolean wantJump = false;
@@ -151,6 +187,7 @@ public final class RopeSwingPhysics {
 			wantJump = clientJumping;
 		}
 
+		endGlide(player);
 		boolean flying = player.getAbilities().flying;
 		boolean hanging = isHanging(player);
 		boolean letGo = wantShift && wantJump;
@@ -186,7 +223,14 @@ public final class RopeSwingPhysics {
 		Vec3 toPlayer = handPos.subtract(anchor);
 		double dist = toPlayer.length();
 		double full = rope.heldLength();
+		double minGrip = Math.min(WorldTweaksTuning.ROPE_MIN_GRIP, full);
 		boolean grabbed = rope.grip() < 0.0;
+		if (!grabbed && dist > full + WorldTweaksTuning.ROPE_LET_GO_DISTANCE) {
+			if (!player.level().isClientSide()) {
+				rope.stopSwing();
+			}
+			return;
+		}
 		if (grabbed && dist > full) {
 			// Taken from just out of reach: drawn in to the rope's end at once
 			holdBack(player, anchor, full, true);
@@ -194,7 +238,7 @@ public final class RopeSwingPhysics {
 			dist = toPlayer.length();
 		}
 		if (grabbed || !hanging) {
-			rope.setGrip(Mth.clamp(dist, WorldTweaksTuning.ROPE_MIN_GRIP, full));
+			rope.setGrip(Mth.clamp(dist, minGrip, full));
 			if (grabbed && hanging) {
 				// Grabbed short of its end, the rope takes some of the speed
 				player.setDeltaMovement(player.getDeltaMovement().scale(1.0 - WorldTweaksTuning.ROPE_GRAB_DAMPING * (1.0 - rope.grip() / full)));
@@ -208,8 +252,16 @@ public final class RopeSwingPhysics {
 			return;
 		}
 		if (wantJump != wantShift) {
-			double moved = wantJump ? -WorldTweaksTuning.ROPE_CLIMB_UP : WorldTweaksTuning.ROPE_CLIMB_DOWN;
-			rope.setGrip(Mth.clamp(Math.min(rope.grip(), dist + WorldTweaksTuning.ROPE_CLIMB_DOWN) + moved, WorldTweaksTuning.ROPE_MIN_GRIP, full));
+			if (wantJump) {
+				rope.setGrip(Mth.clamp(Math.min(rope.grip(), dist + WorldTweaksTuning.ROPE_CLIMB_DOWN) - WorldTweaksTuning.ROPE_CLIMB_UP, minGrip, full));
+			} else {
+				rope.setGrip(Mth.clamp(Math.min(rope.grip(), dist) + WorldTweaksTuning.ROPE_CLIMB_DOWN, minGrip, full));
+				Vec3 v = player.getDeltaMovement();
+				if (v.y < -WorldTweaksTuning.ROPE_CLIMB_DOWN) {
+					player.setDeltaMovement(v.x, -WorldTweaksTuning.ROPE_CLIMB_DOWN, v.z);
+				}
+				player.resetFallDistance();
+			}
 		}
 		double maxLen = rope.grip();
 		if (dist > maxLen - WorldTweaksTuning.ROPE_TAUT_TOLERANCE) {
@@ -227,7 +279,14 @@ public final class RopeSwingPhysics {
 			Vec3 clampedHand = anchor.add(rHat.scale(maxLen));
 			if (!pull(player, new Vec3(clampedHand.x, clampedHand.y - handOffset, clampedHand.z))) {
 				// A block is in the way: the rope cannot haul the player through it
-				rope.setGrip(Math.min(full, player.position().add(0.0, handOffset, 0.0).distanceTo(anchor)));
+				double afterDist = player.position().add(0.0, handOffset, 0.0).distanceTo(anchor);
+				if (afterDist > full + WorldTweaksTuning.ROPE_LET_GO_DISTANCE) {
+					if (!player.level().isClientSide()) {
+						rope.stopSwing();
+					}
+					return;
+				}
+				rope.setGrip(Math.min(full, afterDist));
 			}
 
 			// Project out ONLY the outward radial velocity component -> smooth inelastic pendulum arc
@@ -239,8 +298,7 @@ public final class RopeSwingPhysics {
 
 			// Hanging, the air barely slows a swing
 			if (hanging) {
-				double keep = WorldTweaksTuning.ROPE_SWING_DRAG / 0.91;
-				vel = new Vec3(vel.x * keep, vel.y, vel.z * keep);
+				vel = swingDrag(vel);
 			}
 
 			// Pumping: a push only adds to a swing already going that way, or starts one from rest at the bottom

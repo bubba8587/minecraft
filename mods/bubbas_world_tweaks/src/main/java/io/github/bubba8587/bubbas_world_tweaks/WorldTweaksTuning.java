@@ -206,10 +206,26 @@ public final class WorldTweaksTuning {
 	/** Cargo farther than this makes the golem wait; waiting longer than the tick limit ends the trip. */
 	public static final double TETHER_CARGO_WAIT_DISTANCE = 8.5;
 	public static final int TETHER_CARGO_WAIT_TICKS = 100;
+	/** How far round the golem leashed cargo is looked for (blocks; a lead snaps at 12, a reeling golem's own at 18). */
+	public static final double TETHER_CARGO_SEARCH_RADIUS = 20.0;
 	/** Reeling: wedged against blocks this long (ticks), it gives the trip up. */
 	public static final int TETHER_STUCK_TICKS = 40;
 	/** Arrived, it keeps towing a player still in the air for at most this long before the trip ends (ticks; its wait before leaving is 60 too). */
 	public static final int TETHER_ARRIVE_HOLD_TICKS = 60;
+	/** A trip's rescue limit (ticks): 5 minutes, a 1300-block path at reel speed. */
+	public static final int TETHER_REEL_MAX_TICKS = 6000;
+	/** Hit while carrying: it stops, cargo still hanging, this long (ticks), then carries on. */
+	public static final int TETHER_FLINCH_TICKS = 10;
+	/** Giving a trip up: it holds still this long with the low lock sound before it parks (ticks; the Stoker's is 15). */
+	public static final int TETHER_GIVE_UP_TICKS = 15;
+	/** Beats (ticks): turning to its player when told to follow; turning to the lead's holder as the countdown starts. */
+	public static final int TETHER_FOLLOW_BEAT_TICKS = 5;
+	public static final int TETHER_COUNTDOWN_BEAT_TICKS = 10;
+	/** Startled, after its beat: it backs away from the attacker at this speed (blocks a tick) for this long (ticks). */
+	public static final double TETHER_STARTLE_SPEED = 0.2;
+	public static final int TETHER_STARTLE_DRIFT_TICKS = 10;
+	/** Most it turns in a tick (degrees; vanilla's look control default is 10, a 180 here takes half a second). */
+	public static final float TETHER_TURN_DEGREES = 18.0F;
 	/** Its hum sounds about this often (ticks; an iron golem has no idle sound, an allay's is 80). */
 	public static final int TETHER_AMBIENT_SOUND_TICKS = 160;
 	/** Carrying something, its lead creaks this often (ticks). */
@@ -278,6 +294,8 @@ public final class WorldTweaksTuning {
 	public static final double ROPE_AIR_STEER_CANCEL = 0.02;
 	/** The shortest grip on a rope: grabbed nearer the anchor than this, you hang this far below it (blocks). */
 	public static final double ROPE_MIN_GRIP = 2.0;
+	/** The shortest a held rope is ever drawn, however short and high its anchor (blocks). */
+	public static final double ROPE_MIN_HELD_LENGTH = 1.0;
 	/** How often a rope stopped short by a block checks whether it can drop further (ticks). */
 	public static final int ROPE_DROP_CHECK_TICKS = 10;
 	/** A rope counts as carrying its holder for this long after it last went taut in the air (ticks). */

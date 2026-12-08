@@ -4,7 +4,9 @@ package io.github.bubba8587.bubbas_totems_artifacts.test;
 import java.lang.reflect.Field;
 import java.util.Locale;
 
+import io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes;
 import io.github.bubba8587.bubbas_totems_artifacts.relic.RelicMaps;
+import io.github.bubba8587.bubbas_totems_artifacts.relic.RelicRunes;
 import io.github.bubba8587.bubbas_totems_artifacts.relic.RelicShred;
 import io.github.bubba8587.bubbas_totems_artifacts.relic.RelicVaultPiece;
 import io.github.bubba8587.bubbas_totems_artifacts.relic.Relics;
@@ -13,6 +15,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.inventory.Slot;
@@ -26,7 +29,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 /**
  * Relic maps and vaults by eye (client part {@code relics}): shreds in the inventory with a tooltip (relics-tooltip,
  * -32x), the finished map in hand (relics-map), a grand vault from the door, the back and the side (relics-vault-*),
- * the grand vault's pedestal with a weapon and the small one's with a totem statue (-pedestal, -pedestal-close), and with -PwithMobs a noble crypt's vault: the crypt's far wall, the stair behind
+ * the rune panel bare, solved (-panel-solved), lit (-panel-lit) and from further back with its glyphs flying to the vaults (-panel-glyphs), the grand vault's pedestal with a weapon and the small one's with a totem statue (-pedestal, -pedestal-close), and a noble crypt's vault: the crypt's far wall, the stair behind
  * it and the vault (relics-crypt-*).
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -60,9 +63,7 @@ public class RelicsClientGameTest implements FabricClientGameTest {
 			server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
 			vault(context, sp, server, RelicVaultPiece.Kind.GRAND, RelicVaultPiece.Prime.WEAPON, new BlockPos(base.getX(), Y, base.getZ() + 40));
 			vault(context, sp, server, RelicVaultPiece.Kind.SMALL, RelicVaultPiece.Prime.STATUE, new BlockPos(base.getX() + 40, Y, base.getZ() + 40));
-			if (TestSupport.withMobs()) {
-				Mobs.crypt(context, sp, server, base.getX() - 60, base.getZ());
-			}
+			Mobs.crypt(context, sp, server, base.getX() - 60, base.getZ());
 		}
 	}
 
@@ -126,6 +127,17 @@ public class RelicsClientGameTest implements FabricClientGameTest {
 		sp.getConnection().waitForChunksRender();
 		context.waitTicks(10);
 		context.takeScreenshot(name + "-door");
+		int back = piece.panelCells().getFirst().getZ();
+		tp(context, server, door.getX() + 0.5, door.getY() + 0.9, back - 3.6, 0, 5);
+		context.takeScreenshot(name + "-panel");
+		solve(context, server, piece, false);
+		context.takeScreenshot(name + "-panel-solved");
+		solve(context, server, piece, true);
+		context.waitTicks(20);
+		context.takeScreenshot(name + "-panel-lit");
+		tp(context, server, door.getX() + 0.5, door.getY() + 1.4, back - 5.5, 0, 8);
+		context.waitTicks(25);
+		context.takeScreenshot(name + "-panel-glyphs");
 		if (kind == RelicVaultPiece.Kind.GRAND) {
 			tp(context, server, door.getX() + hw - 0.5, door.getY() + 0.8, ped.getZ() + 0.5, 135, 18);
 			context.takeScreenshot(name + "-back");
@@ -138,6 +150,82 @@ public class RelicsClientGameTest implements FabricClientGameTest {
 		} else {
 			pedestal(context, server, ped, name);
 		}
+		unlockTimed(context, server, piece, name);
+	}
+
+	/**
+	 * The real unlock as a player does it (the last rune carved, RunePanel.carved), timed: each tick's wall time (one
+	 * client frame plus one server tick) for 20 ticks before and 60 after, and the particles alive, printed for the spec.
+	 */
+	private static void unlockTimed(ClientGameTestContext context, TestServerContext server, RelicVaultPiece piece, String name) {
+		BlockPos back = piece.panelCells().getFirst();
+		server.runCommand("gamemode creative @p");
+		tp(context, server, piece.door().getX() + 0.5, piece.door().getY(), back.getZ() - 2.5, 0, 5);
+		server.runOnServer(s -> {
+			java.util.List<BlockPos> cells = piece.panelCells();
+			java.util.List<Integer> runes = RelicRunes.of(s.overworld().getSeed(), "wondrous_crab", cells.size());
+			for (int i = 0; i < cells.size(); i++) {
+				Runes.set(s.overworld(), cells.get(i), Direction.NORTH, i == cells.size() - 1 ? (runes.get(i) + 1) % 26 : runes.get(i));
+			}
+			s.overworld().getChunkAt(cells.getFirst()).getAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.RUNE_PANELS)
+					.getFirst().light(s.overworld(), false);
+		});
+		context.waitTicks(40);
+		long[] before = new long[20];
+		for (int i = 0; i < before.length; i++) {
+			long t = System.nanoTime();
+			context.waitTick();
+			before[i] = System.nanoTime() - t;
+		}
+		long t0 = System.nanoTime();
+		server.runOnServer(s -> {
+			java.util.List<BlockPos> cells = piece.panelCells();
+			java.util.List<Integer> runes = RelicRunes.of(s.overworld().getSeed(), "wondrous_crab", cells.size());
+			var player = s.getPlayerList().getPlayers().getFirst();
+			Runes.set(s.overworld(), cells.getLast(), Direction.NORTH, runes.getLast());
+			io.github.bubba8587.bubbas_totems_artifacts.relic.RunePanel.carved(s.overworld(), player, cells.getLast(), Direction.NORTH);
+		});
+		long serverCall = System.nanoTime() - t0;
+		long[] after = new long[60];
+		String[] particles = new String[after.length];
+		for (int i = 0; i < after.length; i++) {
+			long t = System.nanoTime();
+			context.waitTick();
+			after[i] = System.nanoTime() - t;
+			if (i % 20 == 19) {
+				particles[i] = context.computeOnClient(mc -> mc.particleEngine.countParticles());
+			}
+		}
+		java.util.Arrays.sort(before);
+		long worst = 0;
+		int worstAt = 0;
+		for (int i = 0; i < after.length; i++) {
+			if (after[i] > worst) {
+				worst = after[i];
+				worstAt = i;
+			}
+		}
+		StringBuilder firstTicks = new StringBuilder();
+		for (int i = 0; i < 5; i++) {
+			firstTicks.append(after[i] / 100_000 / 10.0).append(' ');
+		}
+		System.out.println("[relic unlock timing] " + name + ": unlock call " + serverCall / 100_000 / 10.0 + " ms; ticks before median "
+				+ before[before.length / 2] / 100_000 / 10.0 + " ms, max " + before[before.length - 1] / 100_000 / 10.0 + " ms; after: first five "
+				+ firstTicks + "ms, worst " + worst / 100_000 / 10.0 + " ms at tick " + worstAt + "; particles at 1/2/3 s: " + particles[19] + " | "
+				+ particles[39] + " | " + particles[59]);
+	}
+
+	private static void solve(ClientGameTestContext context, TestServerContext server, RelicVaultPiece piece, boolean lit) {
+		server.runOnServer(s -> {
+			java.util.List<BlockPos> cells = piece.panelCells();
+			java.util.List<Integer> runes = RelicRunes.of(s.overworld().getSeed(), "wondrous_crab", cells.size());
+			for (int i = 0; i < cells.size(); i++) {
+				Runes.set(s.overworld(), cells.get(i), Direction.NORTH, runes.get(i));
+			}
+			s.overworld().getChunkAt(cells.getFirst()).getAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.RUNE_PANELS)
+					.getFirst().light(s.overworld(), lit);
+		});
+		context.waitTicks(10);
 	}
 
 	private static void pedestal(ClientGameTestContext context, TestServerContext server, BlockPos ped, String name) {

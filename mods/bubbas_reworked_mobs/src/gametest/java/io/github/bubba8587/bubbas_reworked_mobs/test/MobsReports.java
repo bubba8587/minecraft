@@ -181,10 +181,13 @@ public class MobsReports {
 	/** A builder carrying the block for a spot walled off in glass: it gives the spot up, sets its block down and moves on. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:enderman_walled_trace", structure = EndermanGameTest.FIELD, maxTicks = 300)
 	public void endermanWalledOff(GameTestHelper helper) {
-		Enderman enderman = EndermanMindsGameTest.walledOff(helper);
+		EndermanMindsGameTest.walledOff(helper, enderman -> traceWalledOff(helper, enderman));
+	}
+
+	private static void traceWalledOff(GameTestHelper helper, Enderman enderman) {
 		MobTrace trace = MobTrace.start(helper, "enderman-walled-off", "A caretaker carrying the purpur pillar for a cairn spot two above its base, with"
 				+ " glass filling every open cell within 6 of the spot; it starts about 10 blocks off (test x 3.5, z 3.5). Night; every 20 ticks.", enderman, null, 20);
-		helper.runAtTickTime(240, () -> {
+		helper.runAfterDelay(240, () -> {
 			trace.write();
 			helper.succeed();
 		});
@@ -350,6 +353,7 @@ public class MobsReports {
 			if (t < 40) {
 				return;
 			}
+			io.github.bubba8587.shared.test.SettledLight.now(helper, new net.minecraft.world.phys.AABB(site.pad()).inflate(40.0));
 			var d = site.design();
 			int[][] spots = { { 0, 0, 3 }, { 0, 0, 0 }, { -7, 0, -8 }, { 7, 0, 7 }, { 0, 0, 8 }, { 0, 8, -9 }, { -6, 1, -1 },
 					{ 16, 6, -1 }, { 12, 6, 0 }, { 0, 7, 3 }, { -15, -4, 6 }, { 15, -4, 12 }, { 0, 2, 20 }, { -16, -4, 0 }, { 0, 0, 14 } };
@@ -357,7 +361,7 @@ public class MobsReports {
 					"beside the floor beacon", "office", "window ledge", "under the dripper tip", "cavern floor west", "cavern floor east", "tunnel",
 					"west terrace", "causeway" };
 			Report report = Report.named("fabricator-light")
-					.line("Block light in a freshly built zombie Ancient Fabricator (40 ticks after prepare; ancient city deck target: dark, <= 7 in the outer cavern, face wall, office and tunnel).")
+					.line("Block light in a freshly built zombie Ancient Fabricator (40 ticks after prepare, light settled; ancient city deck target: dark, <= 7 in the outer cavern, face wall, office and tunnel).")
 					.blank();
 			java.util.List<List<String>> rows = new java.util.ArrayList<>();
 			for (int k = 0; k < spots.length; k++) {

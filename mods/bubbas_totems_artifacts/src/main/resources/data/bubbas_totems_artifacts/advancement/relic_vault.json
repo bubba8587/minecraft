@@ -5,13 +5,7 @@
       "trigger": "minecraft:location",
       "conditions": {
         "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:location": {
-              "structures": "bubbas_totems_artifacts:relic_vault"
-            }
-          }
+          "type": "bubbas_totems_artifacts:in_relic_vault"
         }
       }
     }

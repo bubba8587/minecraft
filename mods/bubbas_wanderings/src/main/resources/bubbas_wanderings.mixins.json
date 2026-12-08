@@ -1,0 +1,9 @@
+{
+	"required": true,
+	"package": "io.github.bubba8587.bubbas_wanderings.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": ["ServerLevelMixin", "ServerPlayerMixin", "AbstractVillagerMixin", "WanderingTraderSpawnerMixin", "EntitySplashMixin", "WaterFluidMixin", "BiomeFreezeMixin", "BellBlockMixin"],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -21,7 +21,7 @@ Numbers in `UndeadTuning`: `LIGHT_CALM_LEVEL`, `LIGHT_CALM_FACTOR`, `BELL_POINTS
 
 ## Sleeper hook for other mods (`api/Sleepers`)
 
-A small public class, `io.github.bubba8587.bubbas_reworked_mobs.api.Sleepers`, the same idea as Reworked Beacons' payload API. Stable: add methods, don't change them. Its user today is Bubba's Totems & Artifacts (optional both ways: this mod `suggests` it and has no compile dependency on it). The other API class for crypts is `api/Crypts` (`specs/graveyards.md`).
+A small public class, `io.github.bubba8587.bubbas_reworked_mobs.api.Sleepers`, the same idea as Reworked Beacons' payload API. Stable: add methods, don't change them. Its user today is Bubba's Totems & Artifacts, which compiles against it; each requires the other (B22 oneModSet), and this mod never compiles against Totems. The other API class for crypts is `api/Crypts` (`specs/graveyards.md`).
 
 - `int calm(ServerLevel, Vec3 centre, double radius, float points)`: takes points off the disturbance meter of sleepers in range (wake 100; never below 0).
 - `void keepAsleep(ServerLevel, Object source, AABB area, int lifetimeTicks)` / `void release(ServerLevel, Object source)`: sleepers inside the area never wake from noise, bells or robbing. Each source's area lapses unless refreshed, so callers need no cleanup hook. Backed by `undead/sleeper/SleepAreas`; `effectiveSensitivity` checks it.

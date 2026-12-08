@@ -1,0 +1,25 @@
+{
+  "given_item_modifier": {
+    "type": "bubbas_infused_gems:random_gem",
+    "infusion": [
+      1,
+      2,
+      2,
+      3
+    ],
+    "tier": [
+      1,
+      1,
+      2
+    ],
+    "variant": "normal"
+  },
+  "gives": {
+    "id": "bubbas_infused_gems:gem"
+  },
+  "max_uses": 1,
+  "wants": {
+    "count": 3,
+    "id": "bubbas_wanderings:wanderite"
+  }
+}

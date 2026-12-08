@@ -1,0 +1,217 @@
+{
+	"namespace": "bubbas_wanderings",
+	"advancements": [
+		{
+			"id": "first_wanderite",
+			"title": "Off the Beaten Path",
+			"description": "Solve a puzzle and find a Wanderite",
+			"icon": "bubbas_wanderings:wanderite",
+			"parent": "minecraft:adventure/root",
+			"criteria": {
+				"wanderite": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_wanderings:wanderite"
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"id": "every_site",
+			"title": "Seen It All",
+			"description": "Solve every kind of puzzle",
+			"icon": "bubbas_wanderings:wanderite_block",
+			"parent": "first_wanderite",
+			"frame": "challenge",
+			"xp": 100,
+			"criteria": {
+				"lone_block": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_lone_block"
+					}
+				},
+				"dig": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_dig"
+					}
+				},
+				"campfire": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_campfire"
+					}
+				},
+				"mushroom_ring": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_mushroom_ring"
+					}
+				},
+				"flower_ring": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_flower_ring"
+					}
+				},
+				"standing_stones": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_standing_stones"
+					}
+				},
+				"trilithon": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_trilithon"
+					}
+				},
+				"twin_boulders": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_twin_boulders"
+					}
+				},
+				"lily_dive": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_lily_dive"
+					}
+				},
+				"stepping_stones": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_stepping_stones"
+					}
+				},
+				"flower_pots": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_flower_pots"
+					}
+				},
+				"pattern": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_pattern"
+					}
+				},
+				"rune_pattern": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_rune_pattern"
+					}
+				},
+				"wishing_well": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_wishing_well"
+					}
+				},
+				"flagpole": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_flagpole"
+					}
+				},
+				"look_through": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_look_through"
+					}
+				},
+				"offering_pedestals": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_offering_pedestals"
+					}
+				},
+				"rune_monolith": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_rune_monolith"
+					}
+				},
+				"hanging_bell": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_hanging_bell"
+					}
+				},
+				"glide_arch": {
+					"trigger": "bubbas_wanderings:event",
+					"conditions": {
+						"event": "solved_glide_arch"
+					}
+				}
+			}
+		},
+		{
+			"id": "look_through",
+			"title": "I Spy",
+			"description": "Find the far pumpkin through a look-through's arch with a Spyglass",
+			"icon": "spyglass",
+			"parent": "first_wanderite",
+			"event": "solved_look_through"
+		},
+		{
+			"id": "wishing_well",
+			"title": "Well Wishes",
+			"description": "Drop an offering into a wishing well and get something back",
+			"icon": "gold_nugget",
+			"parent": "first_wanderite",
+			"event": "solved_wishing_well"
+		},
+		{
+			"id": "fellow_travelers",
+			"title": "Fellow Travelers",
+			"description": "Trade with a Wandering Explorer, a Wandering Apothecary and a Wandering Drover",
+			"icon": "filled_map",
+			"parent": "minecraft:adventure/trade",
+			"frame": "goal",
+			"criteria": {
+				"explorer": {
+					"trigger": "minecraft:villager_trade",
+					"conditions": {
+						"villager": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "bubbas_wanderings:wandering_explorer"
+							}
+						}
+					}
+				},
+				"apothecary": {
+					"trigger": "minecraft:villager_trade",
+					"conditions": {
+						"villager": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "bubbas_wanderings:wandering_apothecary"
+							}
+						}
+					}
+				},
+				"drover": {
+					"trigger": "minecraft:villager_trade",
+					"conditions": {
+						"villager": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "bubbas_wanderings:wandering_drover"
+							}
+						}
+					}
+				}
+			}
+		}
+	]
+}

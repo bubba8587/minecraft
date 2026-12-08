@@ -12,7 +12,7 @@
 # JDK 25 for compiling by itself). Replaces older copies of our jars in the profile; leaves every other mod alone.
 param(
 	[string]$Profile = "mod testing",
-	[string[]]$Mods = @("bubbas_reworked_mobs", "bubbas_extra_recipes", "bubbas_infused_gems", "bubbas_reworked_beacons", "bubbas_totems_artifacts", "bubbas_reworked_mining", "bubbas_world_tweaks"),
+	[string[]]$Mods = @("bubbas_reworked_mobs", "bubbas_extra_recipes", "bubbas_infused_gems", "bubbas_reworked_beacons", "bubbas_totems_artifacts", "bubbas_reworked_mining", "bubbas_world_tweaks", "bubbas_wanderings"),
 	[switch]$ResetWorld
 )
 $ErrorActionPreference = "Stop"
@@ -52,6 +52,16 @@ foreach ($m in $Mods) {
 	Get-ChildItem (Join-Path $root "mods\$m\build\libs") -Filter "$m-*.jar" |
 		Where-Object { $_.Name -notmatch "sources" -and $_.Name -like "*+$mcVersion.jar" } |
 		Copy-Item -Destination $target
+}
+
+# Cristel Lib's auto structure config froze our structure spacing in config files; our mods now opt out
+# (specs/compat.md, Cristel Lib). Drop the copies it saved before they did.
+$cristel = Join-Path $profileDir "config\cristellib"
+if (Test-Path $cristel) {
+	Get-ChildItem $cristel -Directory | Where-Object { $_.Name -like "bubbas_*" } | ForEach-Object {
+		Remove-Item $_.FullName -Recurse -Force -Confirm:$false
+		"Cleared Cristel Lib's saved structure config for $($_.Name)"
+	}
 }
 
 $ua = @{ 'User-Agent' = 'minecraft-repo-local-setup' }

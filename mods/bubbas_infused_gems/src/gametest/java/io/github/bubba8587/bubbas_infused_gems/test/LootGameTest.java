@@ -278,13 +278,13 @@ public class LootGameTest {
 	@GameTest(maxTicks = 300)
 	public void spawnGearSometimesHasGems(GameTestHelper helper) {
 		DifficultyInstance hard = new DifficultyInstance(Difficulty.HARD, 3_600_000L, 3_600_000L, 1.0F);
-		for (String key : List.of("zombie/armor", "piglin/armor", "skeleton/weapon", "drowned/weapon", "piglin/weapon", "vindicator/weapon")) {
+		// No drowned: Reworked Mobs' drowned spawn without a trident (specs/drowned/mind.md), so their weapon roll never runs.
+		for (String key : List.of("zombie/armor", "piglin/armor", "skeleton/weapon", "piglin/weapon", "vindicator/weapon")) {
 			String who = key.split("/")[0];
 			String gearKind = key.split("/")[1];
 			Mob mob = switch (who) {
 				case "zombie" -> helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
 				case "skeleton" -> helper.spawnWithNoFreeWill(EntityTypes.SKELETON, new BlockPos(1, 1, 1));
-				case "drowned" -> helper.spawnWithNoFreeWill(EntityTypes.DROWNED, new BlockPos(1, 1, 1));
 				case "vindicator" -> helper.spawnWithNoFreeWill(EntityTypes.VINDICATOR, new BlockPos(1, 1, 1));
 				default -> helper.spawnWithNoFreeWill(EntityTypes.PIGLIN, new BlockPos(2, 1, 1));
 			};

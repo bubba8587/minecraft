@@ -33,6 +33,10 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.VaultBlock;
+import net.minecraft.world.level.block.entity.vault.VaultBlockEntity;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeverBlock;
@@ -54,11 +58,11 @@ public class RelicVaultPiece extends StructurePiece {
 	/** What kind of vault: its room size, chests, guards and loot. */
 	public enum Kind {
 		/** A named /4 vault. */
-		SMALL(4, 9, 3, 2, "relic_vault_small"),
+		SMALL(4, 9, 1, 1, "relic_vault_small"),
 		/** A named /9 vault. */
-		GRAND(6, 11, 6, 4, "relic_vault_grand"),
+		GRAND(6, 11, 2, 2, "relic_vault_grand"),
 		/** Behind a noble crypt, unnamed. */
-		CRYPT(3, 7, 2, 1, "relic_vault_crypt");
+		CRYPT(3, 7, 1, 1, "relic_vault_crypt");
 
 		final int halfWidth;
 		final int length;
@@ -140,6 +144,12 @@ public class RelicVaultPiece extends StructurePiece {
 	/** The middle of the room's floor (feet height). */
 	public BlockPos roomCentre() {
 		return new BlockPos(door.getX(), door.getY(), door.getZ() + (kind.length + 1) / 2);
+	}
+
+	/** The room's inside, past the door (feet heights, floor to ceiling). */
+	public BoundingBox room() {
+		return new BoundingBox(door.getX() - kind.halfWidth, door.getY(), door.getZ() + 1, door.getX() + kind.halfWidth, door.getY() + HEIGHT - 1,
+				door.getZ() + kind.length);
 	}
 
 	private static int topZ(BlockPos door) {
@@ -249,6 +259,7 @@ public class RelicVaultPiece extends StructurePiece {
 		b.put(dx - 1, fy - 1, pedZ, Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState());
 		b.put(dx + 1, fy - 1, pedZ, Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState());
 		chests(b, random);
+		panel(b);
 		furniture(b, random);
 		// Entities and the prime loot only from the chunk holding them.
 		prime(b, random);
@@ -262,23 +273,86 @@ public class RelicVaultPiece extends StructurePiece {
 		return Math.floorMod(i + j, 2) == 0 ? Blocks.SMOOTH_QUARTZ.defaultBlockState() : Blocks.POLISHED_DIORITE.defaultBlockState();
 	}
 
-	/** The chests, stacked two high against the back wall from the corners in. */
+	/** The chests in the back corners, then stacked two high, then inward. */
 	public List<BlockPos> chestSpots() {
 		int dx = door.getX();
 		int fy = door.getY();
 		int back = door.getZ() + kind.length;
 		int hw = kind.halfWidth;
-		List<BlockPos> all = List.of(new BlockPos(dx - hw, fy, back), new BlockPos(dx - hw, fy + 1, back), new BlockPos(dx + hw, fy, back),
+		List<BlockPos> all = List.of(new BlockPos(dx - hw, fy, back), new BlockPos(dx + hw, fy, back), new BlockPos(dx - hw, fy + 1, back),
 				new BlockPos(dx + hw, fy + 1, back), new BlockPos(dx - hw + 1, fy, back), new BlockPos(dx - hw + 1, fy + 1, back));
 		return all.subList(0, kind.chests);
 	}
 
 	private void chests(Build b, RandomSource random) {
+		if (kind != Kind.CRYPT) {
+			vaults(b);
+			return;
+		}
 		for (BlockPos pos : chestSpots()) {
 			b.put(pos.getX(), pos.getY(), pos.getZ(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
 			long lootSeed = random.nextLong();
 			if (b.inside(pos.getX(), pos.getY(), pos.getZ()) && b.level.getBlockEntity(pos) instanceof RandomizableContainer container) {
 				container.setLootTable(kind.loot, lootSeed);
+			}
+		}
+	}
+
+	/** Named vaults: vanilla vaults where the chests would be, opened by the rune panel (RunePanel). */
+	private void vaults(Build b) {
+		for (BlockPos pos : chestSpots()) {
+			b.put(pos.getX(), pos.getY(), pos.getZ(), Blocks.VAULT.defaultBlockState().setValue(VaultBlock.FACING, Direction.NORTH));
+			if (b.inside(pos.getX(), pos.getY(), pos.getZ()) && b.level.getBlockEntity(pos) instanceof VaultBlockEntity vault) {
+				vault.setConfig(RunePanel.vaultConfig(kind.loot));
+			}
+		}
+	}
+
+	/** The rune panel's cells, top row first and left to right as seen from the room (it faces north): a 3x3, or its four corners. */
+	public List<BlockPos> panelCells() {
+		int side = RelicRunes.side(kind == Kind.GRAND ? 9 : 4);
+		int step = side == 2 ? 2 : 1;
+		int back = door.getZ() + kind.length + 1;
+		List<BlockPos> cells = new java.util.ArrayList<>();
+		for (int r = 0; r < side; r++) {
+			for (int c = 0; c < side; c++) {
+				cells.add(new BlockPos(door.getX() + 1 - c * step, door.getY() + 3 - r * step, back));
+			}
+		}
+		return cells;
+	}
+
+	/** Named vaults: the panel on the back wall behind the pedestal, a few right runes already carved. */
+	private void panel(Build b) {
+		if (kind == Kind.CRYPT || name.isEmpty()) {
+			return;
+		}
+		List<BlockPos> cells = panelCells();
+		List<Integer> runes = RelicRunes.of(b.level.getSeed(), name, cells.size());
+		RandomSource random = RandomSource.create(RandomSupport.mixStafford13(seed ^ 0x2B7E1L));
+		int min = kind == Kind.GRAND ? RelicTuning.GRAND_PRECARVED_MIN : RelicTuning.SMALL_PRECARVED_MIN;
+		int max = kind == Kind.GRAND ? RelicTuning.GRAND_PRECARVED_MAX : RelicTuning.SMALL_PRECARVED_MAX;
+		int carved = min + random.nextInt(max - min + 1);
+		List<Integer> order = new java.util.ArrayList<>();
+		for (int i = 0; i < cells.size(); i++) {
+			order.add(i);
+		}
+		java.util.Collections.shuffle(order, new java.util.Random(random.nextLong()));
+		java.util.Set<Integer> given = new java.util.HashSet<>(order.subList(0, carved));
+		RunePanel panel = new RunePanel(cells, Direction.NORTH, runes, chestSpots());
+		java.util.Set<Long> chunks = new java.util.HashSet<>();
+		for (int i = 0; i < cells.size(); i++) {
+			BlockPos cell = cells.get(i);
+			if (!b.inside(cell.getX(), cell.getY(), cell.getZ())) {
+				continue;
+			}
+			b.put(cell.getX(), cell.getY(), cell.getZ(), Blocks.POLISHED_TUFF.defaultBlockState());
+			ChunkAccess chunk = b.level.getChunk(cell);
+			if (given.contains(i)) {
+				Runes.set(chunk, cell, Direction.NORTH, runes.get(i));
+			}
+			if (chunks.add(chunk.getPos().pack())) {
+				RunePanel.add(chunk, panel);
 			}
 		}
 	}
@@ -378,20 +452,13 @@ public class RelicVaultPiece extends StructurePiece {
 		return gear;
 	}
 
-	/** Armour stands in gear: the front corners, and (grand) two along the east wall. */
+	/** Armour stands in gear: the front corners. */
 	private void stands(Build b, RandomSource random) {
 		int dx = door.getX();
 		int fy = door.getY();
 		int hw = kind.halfWidth;
-		int mid = door.getZ() + (kind.length + 1) / 2;
-		List<BlockPos> spots = new ArrayList<>(List.of(new BlockPos(dx - hw, fy, door.getZ() + 1), new BlockPos(dx + hw, fy, door.getZ() + 1)));
-		List<Float> yaws = new ArrayList<>(List.of(-45.0F, 45.0F));
-		if (kind == Kind.GRAND) {
-			spots.add(new BlockPos(dx + hw, fy, mid + 1));
-			spots.add(new BlockPos(dx + hw, fy, mid + 3));
-			yaws.add(90.0F);
-			yaws.add(90.0F);
-		}
+		List<BlockPos> spots = List.of(new BlockPos(dx - hw, fy, door.getZ() + 1), new BlockPos(dx + hw, fy, door.getZ() + 1));
+		List<Float> yaws = List.of(-45.0F, 45.0F);
 		Item[][] sets = {
 				{ Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS, Items.IRON_SWORD },
 				{ Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS, Items.IRON_AXE },

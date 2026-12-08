@@ -17,8 +17,9 @@ A **relic map shred** is a torn piece of an old map; shreds of the same relic pu
 ## Obtaining
 
 - Found in many chests: dungeons, mineshafts, shipwrecks, buried treasure, desert and jungle temples, igloos, strongholds, woodland mansions, pillager outposts, ancient cities, ruined portals, ocean ruins, villages (cartographers most often), trial chamber corridors and bastions.
-- With [[Bubba's Reworked Mobs]] installed, also in [[Crypt Yards|crypt]] chests, [[Monster Camps|monster camp]] chests and [[Ancient Fabricators|Fabricator]] offices.
-- With [[Bubba's Reworked Mobs]] installed, each answer the caretaker endermen give at a [[Trading at Cairns|cairn trade pad]] has a 10% chance to come with a shred as well.
+- With [[Bubba's Reworked Mobs]], also in [[Crypt Yards|crypt]] chests, [[Monster Camps|monster camp]] chests and [[Ancient Fabricators|Fabricator]] offices.
+- With [[Bubba's Reworked Mobs]], each answer the caretaker endermen give at a [[Trading at Cairns|cairn trade pad]] has a 10% chance to come with a shred as well.
+- With [[Bubba's Wanderings]] installed, the Wandering Explorer (one of the [[Wandering Visitors]]) sometimes sells a shred for 9 emeralds.
 - Relic vaults hold more shreds of other relics.
 
 | Found in | Chance per chest |
@@ -64,8 +65,9 @@ A **relic map shred** is a torn piece of an old map; shreds of the same relic pu
 - Shreds of different names, or a four-piece and a nine-piece shred, do not combine, and the pieces cannot go over the whole.
 - A **whole** map turns into a real filled map the moment it is in the player's inventory (a whole map made in a crafter turns once it is picked up).
 - The map is named after its relic, such as "Wondrous Crab Relic Map", and like an explorer map it shows the land around the vault with a red X on the vault's door.
+- Held in hand, the finished map shows its relic's **runes** in its top-left corner: four for a four-piece map, nine for a nine-piece one. They open the vault's [[Relic Vaults#The rune panel|rune panel]], carved with a [[Chisel]].
 - Every world has exactly one vault per name and size, fixed from the world seed when the world is made.
-- Once the Wondrous Crab vault has been found and emptied, other Wondrous Crab maps of the same size lead to an empty room.
+- Other Wondrous Crab maps of the same size lead to the same vault, whose vaults give each player their loot once.
 - Four-piece maps lead 400 to 2,400 blocks from the world's center; nine-piece maps 1,600 to 4,800 blocks.
 - Relic vaults are not found by `/locate` or the [[Totem of Seeking]]; the maps are the way to them.
 

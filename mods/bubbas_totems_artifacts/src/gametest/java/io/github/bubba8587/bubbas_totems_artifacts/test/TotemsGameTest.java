@@ -127,7 +127,7 @@ public class TotemsGameTest {
 	/** Dies at once (a fake player counts as still loading the world, which makes it immune to damage). */
 	/**
 	 * Milestone. A Soulfire death (Reworked Mobs' {@code #bubbas_reworked_mobs:bypasses_totems}) isn't kept by a Totem of
-	 * Keeping; with Soulguard it is. Passes trivially without Reworked Mobs (-PwithMobs runs it for real).
+	 * Keeping; with Soulguard it is.
 	 */
 	@GameTest(structure = FIELD, maxTicks = 20)
 	public void keepingSkippedOnSoulfireDeath(GameTestHelper helper) {
@@ -531,9 +531,7 @@ public class TotemsGameTest {
 		ServerLevel level = helper.getLevel();
 		for (Map.Entry<Item, Map<ResourceKey<LootTable>, Float>> totem : TotemsLoot.all().entrySet()) {
 			for (Map.Entry<ResourceKey<LootTable>, Float> table : totem.getValue().entrySet()) {
-				if (LootLook.json(level, table.getKey()) == null) {
-					continue; // another mod's table (Reworked Mobs' crypts) that isn't installed in this run
-				}
+				helper.assertTrue(LootLook.json(level, table.getKey()) != null, table.getKey().identifier() + ": no such table");
 				List<LootLook.Entry> found = LootLook.of(level, table.getKey(), totem.getKey());
 				helper.assertTrue(found.stream().anyMatch(e -> Math.abs(e.chance() - Math.min(1.0F, table.getValue())) < 1.0E-4F),
 						totem.getKey() + " in " + table.getKey().identifier() + " at " + table.getValue() + ": found " + found.stream().map(LootLook.Entry::chance).toList());

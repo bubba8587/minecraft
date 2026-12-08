@@ -70,19 +70,39 @@ Every recipe-book recipe (crafting, cooking, smithing, stonecutting) in our mods
 | `nether_star_from_shards` | `nether_star` | `bubbas_reworked_mobs:nether_star_shard` | mod bubbas_reworked_mobs |
 | `soul_blaze_powder` | `bubbas_reworked_mobs:soul_blaze_powder` | `bubbas_reworked_mobs:soul_blaze_rod` | mod bubbas_reworked_mobs |
 | `soul_fire_charge` | `bubbas_reworked_mobs:soul_fire_charge` | `bubbas_reworked_mobs:soul_blaze_powder` | mod bubbas_reworked_mobs |
+| `chisel` | `bubbas_totems_artifacts:chisel` | `iron_ingot` | mod bubbas_totems_artifacts |
+| `wanderite` | `bubbas_wanderings:wanderite` | `bubbas_wanderings:wanderite_block` | mod bubbas_wanderings |
+| `wanderite_block` | `bubbas_wanderings:wanderite_block` | `bubbas_wanderings:wanderite` | mod bubbas_wanderings |
 | `bone_meal_from_bonefish` | `bone_meal` | `bubbas_world_tweaks:bonefish` | mod bubbas_world_tweaks |
 <!-- /recipe-unlocks -->
 
 Every mod's advancements (`specs/advancements.md`) come from one source file, `mods/<mod>/advancements.json` (id, title, description, icon, parent, frame, XP, hidden, criteria or a custom `event`, `requires_mods`; format in the tool's docstring). `python3 tools/advancements.py [mod]` writes `data/<ns>/advancement/<id>.json` and the lang lines; `--check` fails CI on stale ones. Custom moments use one trigger per mod, `<modid>:event` with a string `event` key (`advancement/EventTrigger.java`: `award(player, event)`, `awardNear(level, pos, radius, event)` for world events players watch). Each mod's `AdvancementGameTest` checks every file loads (skipping ones whose `requires_mods` aren't loaded) and that an event awards.
 
+## Our mods as dependencies
+
+Our mods are one set (B22 oneModSet): a mod that uses another of ours lists it in `fabric.mod.json` `depends`, never `suggests`, and has no `isModLoaded` guard or load condition for it.
+
+- **One source:** `depends`. `gradle/bubbas-deps.gradle` (applied by `gradle/fabric-mod.gradle`) reads it, follows those mods' `depends` in turn, and puts each one's built jar on the dev game's runtime (game tests, client tests, `runClient`); Stormie's Spiders comes along with Reworked Mobs. The jars are found by path and built by their `jar` task, so two mods may require each other at runtime. The same list gives the Modrinth version's required projects (`specs/releasing.md`).
+- **Compile time** stays one-way, in each `build.gradle` (`compileOnly project(...)`): Gems, Mobs and Totems against Beacons' payload API; Totems, Wanderings and World Tweaks against Mobs; Wanderings against Totems. A mod that can't compile against another without a cycle reaches it by id (Mobs places Totems' statue block by id).
+- **Who requires whom** (2026-12-07): Extra Recipes → World Tweaks; Infused Gems → Reworked Beacons, World Tweaks; Reworked Mining → Reworked Mobs, World Tweaks; Reworked Mobs → Reworked Beacons, Infused Gems, Totems & Artifacts, World Tweaks (+ Stormie's Spiders); Totems & Artifacts → Reworked Mobs, Reworked Beacons, Infused Gems, World Tweaks; Wanderings → Totems & Artifacts, Reworked Mobs, Infused Gems; World Tweaks → Reworked Mobs, Extra Recipes. Reworked Beacons requires none.
+- **All of them:** `-PallOurMods` puts every `bubbas_*` mod's jar on the run, required or not (the playtest mirror, `tools/probe.py`, uses it so Reworked Mining loads with Wanderings).
+- **Datagen** runs only the mod's own generators (`fabric-api.datagen.modid`), not those of the mods it brings along.
+- **Check:** `python3 tools/one-mod-set.py` (in `tools/ci-checks.sh`) refuses a `bubbas_*` mod under `suggests`/`recommends`, an `isModLoaded("bubbas_…")`, a load condition or `requires_mods` naming one of ours, main code or data naming one of ours that `depends` doesn't list, and game tests naming one that isn't on their test game.
+
 ## Shared code
 
 Code every mod uses lives once, in `gradle/`, and the shared build script puts it into each mod:
 
-- `gradle/shared-main/java/io/github/bubba8587/shared/` is copied into every mod's main source as `io.github.bubba8587.<modid>.shared` (`@MOD_ID@` becomes the mod id), so two of our mods loaded together never carry the same class. Today: `ai/Phases`, `ai/Attempts`, `ai/Travel` (`specs/mob-behavior.md`). Its unit tests (`gradle/shared-main/test/`) run in refmod's `test` task.
-- `gradle/shared-gametest/java/io/github/bubba8587/shared/test/` is compiled into every published mod's game test source set as is: `NamesGameTest`, `Report` and `MobTrace` (`specs/quality.md`, "Reports"), the 32x dev packs, and test isolation.
+- `gradle/shared-main/java/io/github/bubba8587/shared/` is copied into every mod's main source as `io.github.bubba8587.<modid>.shared` (`@MOD_ID@` becomes the mod id), so two of our mods loaded together never carry the same class. Today: `ai/Phases`, `ai/Attempts`, `ai/Travel` (`specs/mob-behavior.md`); `world/BuiltStructures`, which records a command-built structure's start and chunk references as worldgen does (`ChunkGenerator.tryGenerateStructure`, `createReferences`), so location advancements and structure lookups see it; the caller names the start chunk, the one its hand registration (wisps, camp sites) keys the structure by, so it is never counted twice. Its unit tests (`gradle/shared-main/test/`) run in refmod's `test` task.
+- `gradle/shared-main/resources/cristellib_auto_config.json` goes into every published mod as `data/cristellib/auto_config/<modid>.json`, its opt-out of Cristel Lib's auto structure config (`specs/compat.md`).
+- `gradle/shared-gametest/java/io/github/bubba8587/shared/test/` is compiled into every published mod's game test source set as is: `NamesGameTest`, `PickBlockGameTest`, `Report` and `MobTrace` (`specs/quality.md`, "Reports"), the 32x dev packs, and test isolation.
 - Unit tests: `mods/<mod>/src/test/java`, JUnit 5 through `fabric-loader-junit` (mixins applied, no server); they run in `build` and alone with `./gradlew :<mod>:test`. Mods that load as `-Dfabric.addMods` in dev runs (Stormie's Spiders for Reworked Mobs) are handed to the test JVM the same way, or the loader refuses to start for the missing dependency.
+## One build per checkout
 
+Two Gradle builds in the same folder at once break each other: a build that recompiles or restores a mod's classes from the build cache first empties `build/classes/`, for 5 to 10 seconds, while the other build's game may be starting from that folder ("Mixin BellBlockMixin not found", 14 of 48 mixin classes seen in Reworked Mobs on 2026-12-07). A build cancelled mid-compile leaves a partial folder too. The build cache itself was never the cause: every cached Reworked Mobs `compileJava` entry held all its classes, and Gradle restores a damaged folder on the next run. So caching stays on everywhere, including in the owner's install script.
+
+- **Lock:** root `build.gradle`'s `:checkoutLock` holds a file lock on `.gradle/bubba-checkout.lock` from the start of a build to its end, and every mod task waits for it. A second build in the same checkout prints "Waiting for the other Gradle build in this checkout to finish (pid …)" and starts once the first ends. Separate worktrees have their own lock and still build side by side (`docs/process/parallel-agents.md`). A long `runClient` holds the checkout for as long as the game is open.
+- **Check:** `checkMixinClasses` (main and client) runs before `jar`, `test`, `runClient`, `runServer` and `runDatagen`, and `checkTestMixinClasses` (plus the game test source set) before `runGameTest` and `runClientGameTest`: each class named in a `*.mixins.json` must be in the compiled output, or the build fails, listing the missing ones, before any game starts.
 
 ## Scripts for the owner's PC
 

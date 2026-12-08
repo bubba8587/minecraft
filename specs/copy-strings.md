@@ -112,7 +112,7 @@ Descriptive strings:
 - Switches beacons from consumed ingots to reusable items (Amethyst, Quartz, Ender Pearl, Diamond, Prismarine Shard, or Nether Star—one for each of vanilla's six powers).
 - Beacon effects apply equally to all living entities in range.
 - Paired Beacons: pair a beacon with an upside-down beacon above it for a wider horizontal area of effect that works underground without sky access.
-- Highly recommended with Infused Gems and/or Totems & Artifacts. With Infused Gems installed, beacons run on Infused Gems instead of the default items and broadcast that gem's effect. Totems from Totems & Artifacts also broadcast their effects (except the Totem of Undying).
+- Infused Gems and Totems & Artifacts build on it. With Infused Gems, beacons run on Infused Gems instead of the default items and broadcast that gem's effect. Totems from Totems & Artifacts also broadcast their effects (except the Totem of Undying).
 
 Feature names: Reworked Beacons, Paired Beacons, Upside-Down Beacons.
 
@@ -148,7 +148,7 @@ Feature names: Reworked Mining, Rare Finds, True Unbreaking, Quartz Tools, Quart
 
 Descriptive strings:
 - Magma blocks below lava create bubbles and powerful black smoke geysers that launch and boost you like Sulfur Geysers.
-- Stone generators: the floor block under a lava generator changes what it produces—cobbled deepslate on bedrock, end stone in the End, crying obsidian on soul sand, and netherrack (or blackstone over magma) with blue ice.
+- Stone generators: the floor block under a lava generator changes what it produces—cobbled deepslate on bedrock, end stone in the End, and netherrack (or blackstone over magma) with blue ice; crying obsidian comes from lava meeting Soulfire Lava.
 - Deep-Sea Fortresses: flooded fortresses on the deep ocean floor guarded by drowned and a guardian spawner, with bubble lifts, a courtyard conduit shrine, and ocean loot.
 - Parasitic: a Mending-exclusive enchantment that repairs gear using your health instead of XP—and it can kill you.
 - Three buildable golems (never spawn naturally): the Amethyst Golem (records note block tunes and sings from a jukebox), the Stoker Golem (loads and fuels nearby furnaces from chests), and the Scuttler Golem (hauls whole barrels underground between 2x2 sculk pads at any distance).

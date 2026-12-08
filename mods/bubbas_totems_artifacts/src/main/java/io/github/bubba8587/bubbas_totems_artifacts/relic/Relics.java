@@ -24,12 +24,22 @@ public final class Relics {
 			BubbasTotemsArtifacts.id("relic_shred"),
 			DataComponentType.<RelicShred>builder().persistent(RelicShred.CODEC).networkSynchronized(RelicShred.STREAM_CODEC).build());
 
+	/** On a finished relic map: its relic's rune code (RelicRunes), drawn over the map when held. */
+	public static final DataComponentType<java.util.List<Integer>> RUNES = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			BubbasTotemsArtifacts.id("relic_runes"),
+			DataComponentType.<java.util.List<Integer>>builder().persistent(com.mojang.serialization.Codec.INT.listOf())
+					.networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT.apply(net.minecraft.network.codec.ByteBufCodecs.list())).build());
+
 	public static final Item RELIC_MAP_SHRED = item();
 
 	public static final StructureType<RelicVaultStructure> VAULT_TYPE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE,
 			BubbasTotemsArtifacts.id("relic_vault"), () -> RelicVaultStructure.CODEC);
 	public static final StructurePieceType VAULT_PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE,
 			BubbasTotemsArtifacts.id("relic_vault"), (StructurePieceType.ContextlessType) RelicVaultPiece::new);
+
+	/** The named vaults' structure (worldgen, and command-built vaults recorded as one). */
+	public static final ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> VAULT_STRUCTURE = ResourceKey.create(Registries.STRUCTURE,
+			BubbasTotemsArtifacts.id("relic_vault"));
 
 	private Relics() {
 	}
@@ -44,6 +54,7 @@ public final class Relics {
 		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, BubbasTotemsArtifacts.id("relic_shreds"), RelicShredRecipe.SERIALIZER);
 		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, BubbasTotemsArtifacts.id("random_relic_shred"), RelicShredFunction.MAP_CODEC);
 		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, BubbasTotemsArtifacts.id("random_relic_map"), RelicMapFunction.MAP_CODEC);
+		Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, BubbasTotemsArtifacts.id("in_relic_vault"), InRelicVault.MAP_CODEC);
 		RelicLoot.initialize();
 		RelicCommand.initialize();
 		CreativeModeTabEvents.modifyOutputEvent(ModCreativeTabs.MAIN_KEY).register(output -> {

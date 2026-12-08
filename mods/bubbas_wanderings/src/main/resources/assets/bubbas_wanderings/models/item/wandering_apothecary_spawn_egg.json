@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bubbas_wanderings:item/wandering_apothecary_spawn_egg"
+  }
+}

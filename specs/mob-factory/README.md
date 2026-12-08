@@ -9,7 +9,7 @@ An underground factory in the deep dark (linked by a tunnel when an ancient city
 
 ## Independence
 
-Lives in Reworked Mobs, built from vanilla blocks (B15). With Bubba's Reworked Beacons installed, its two halves are a real paired beacon; without it, the factory still works ([debuffs](running.md#debuffs-f7-and-the-beacons)).
+Lives in Reworked Mobs, built from vanilla blocks (B15). Its two halves are a real paired Reworked Beacons beacon whose floor beacon holds an Infused Gems Mining Fatigue gem ([debuffs](running.md#debuffs-f7-and-the-beacons)).
 
 ## Parts
 

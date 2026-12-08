@@ -15,16 +15,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.pattern.BlockInWorld;
-import net.minecraft.world.level.block.state.pattern.BlockPattern;
-import net.minecraft.world.level.block.state.pattern.BlockPatternBuilder;
-import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.world.level.block.state.BlockState;
 
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 
-/** Tether Golem registration and Lodestone build pattern. */
+/** Tether Golem registration and Lodestone build check. */
 public final class TetherGolems {
 	private static final ResourceKey<EntityType<?>> KEY = ResourceKey.create(Registries.ENTITY_TYPE, BubbasWorldTweaks.id("tether_golem"));
 	public static final EntityType<TetherGolem> TETHER_GOLEM = Registry.register(BuiltInRegistries.ENTITY_TYPE, KEY,
@@ -35,8 +31,6 @@ public final class TetherGolems {
 	public static final Item TETHER_GOLEM_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, EGG_KEY,
 			new SpawnEggItem(new Item.Properties().spawnEgg(TETHER_GOLEM).setId(EGG_KEY)));
 
-	private static @Nullable BlockPattern base;
-	private static @Nullable BlockPattern full;
 
 	private TetherGolems() {
 	}
@@ -47,25 +41,14 @@ public final class TetherGolems {
 				.register(output -> output.insertAfter(StokerGolems.STOKER_GOLEM_SPAWN_EGG, TETHER_GOLEM_SPAWN_EGG));
 	}
 
-	public static BlockPattern basePattern() {
-		if (base == null) {
-			base = BlockPatternBuilder.start().aisle(" ", "#")
-					.where('#', BlockInWorld.hasState(BlockStatePredicate.forBlock(Blocks.LODESTONE))).build();
-		}
-		return base;
-	}
-
-	public static BlockPattern fullPattern() {
-		if (full == null) {
-			full = BlockPatternBuilder.start().aisle("^", "#")
-					.where('^', BlockInWorld.hasState(state -> state.is(Blocks.CARVED_PUMPKIN) || state.is(Blocks.JACK_O_LANTERN)))
-					.where('#', BlockInWorld.hasState(BlockStatePredicate.forBlock(Blocks.LODESTONE))).build();
-		}
-		return full;
-	}
-
-	/** Whether a pumpkin placed at this spot would summon a Tether Golem. */
+	/** Whether a pumpkin placed at this spot would summon a Tether Golem: a Lodestone directly underneath. */
 	public static boolean canBuild(LevelReader level, BlockPos topPos) {
-		return basePattern().find(level, topPos) != null;
+		return level.getBlockState(topPos.below()).is(Blocks.LODESTONE);
+	}
+
+	/** Whether this spot holds a finished build: a carved pumpkin or jack o'lantern directly on a Lodestone. */
+	public static boolean isBuilt(LevelReader level, BlockPos topPos) {
+		BlockState head = level.getBlockState(topPos);
+		return (head.is(Blocks.CARVED_PUMPKIN) || head.is(Blocks.JACK_O_LANTERN)) && canBuild(level, topPos);
 	}
 }

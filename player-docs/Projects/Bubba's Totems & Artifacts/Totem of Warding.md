@@ -24,7 +24,7 @@ The **Totem of Warding** is a found item that keeps monsters away.
 ## Obtaining
 
 - Cannot be crafted; evokers do not drop it.
-- With [[Bubba's Reworked Mobs]] installed, most come from [[Crypt Yards|crypts]], which often have a Totem of Warding [[Totem Statue|statue]] standing guard.
+- With [[Bubba's Reworked Mobs]], most come from [[Crypt Yards|crypts]], which often have a Totem of Warding [[Totem Statue|statue]] standing guard.
   - Breaking the statue gives the totem; left standing, it keeps the sleeping undead near it from waking.
 
 | Crypt | Warding statues |
@@ -55,8 +55,8 @@ The **Totem of Warding** is a found item that keeps monsters away.
 - At each pulse:
   - Every monster within 8 blocks runs straight away from the holder for about 5 seconds, the way creepers run from cats, then goes back to what it was doing.
   - Running monsters do not attack. Piglins and hoglins run too, even in the middle of attacking the player (hoglins calm down and wander off for the 5 seconds rather than run straight away).
-  - With [[Bubba's Reworked Mobs]] installed, every one of its monsters runs off like a zombie, even in the middle of what it was doing: a [[Drowned|drowned]] dragging someone lets go and swims off; a [[Spiders#Giant spiders|giant spider]] drops the animal it carries, lets go of its tree or web and runs off on the ground, then goes back to its cocoon afterwards; a [[Wither Captain]] breaks off its summoning (blazes already called stay) and backs away; the [[Boss Piglin]] stands up off his throne; lurking bogged and camp mobs run off instead of heading back to their spot or camp until the scare is over.
-  - With [[Bubba's Reworked Mobs]] installed, [[Sleeping Undead|sleeping undead]] within 8 blocks settle a little. *See also: [[Noise and Waking]]*
+  - With [[Bubba's Reworked Mobs]], every one of its monsters runs off like a zombie, even in the middle of what it was doing: a [[Drowned|drowned]] dragging someone lets go and swims off; a [[Spiders#Giant spiders|giant spider]] drops the animal it carries, lets go of its tree or web and runs off on the ground, then goes back to its cocoon afterwards; a [[Wither Captain]] breaks off its summoning (blazes already called stay) and backs away; the [[Boss Piglin]] stands up off his throne; lurking bogged and camp mobs run off instead of heading back to their spot or camp until the scare is over.
+  - With [[Bubba's Reworked Mobs]], [[Sleeping Undead|sleeping undead]] within 8 blocks settle a little. *See also: [[Noise and Waking]]*
 - Slimes, ghasts, phantoms, vexes, breezes, the warden, creakings, piglin brutes, zoglins and the ender dragon are not scared off.
 - A held totem does not stop monsters spawning.
 - Mobs that pick up a Totem of Warding and hold it pulse in the same way.
@@ -65,13 +65,13 @@ The **Totem of Warding** is a found item that keeps monsters away.
 
 *See also: [[Beacon]]*
 
-- With [[Bubba's Reworked Beacons]] installed, a Totem of Warding placed in a beacon wards the beacon's area (a sky beacon's column, or the box of a pair of beacons underground).
+- With [[Bubba's Reworked Beacons]], a Totem of Warding placed in a beacon wards the beacon's area (a sky beacon's column, or the box of a pair of beacons underground).
 - The beacon screen lists what the ward does.
 
 | Pyramid | Effect in the warded area |
 |---|---|
 | Any (1 to 4 layers) | No monsters spawn naturally, phantoms included. No monster gets in: a monster chasing a player stops at the edge, and monsters already inside leave. |
-| 4 layers | Also, with [[Bubba's Reworked Mobs]] installed: sleeping undead inside never wake, whatever the noise. The beacon screen shows this line only when that mod is installed. |
+| 4 layers | Also, [[Bubba's Reworked Mobs]]' sleeping undead inside never wake, whatever the noise. |
 
 - The edge of a ward works like an invisible wall for every monster, including those that do not walk in on foot: phantoms, ghasts, vexes, slimes, magma cubes, blazes, endermen teleporting and monsters knocked toward it all stop at the edge and can slide along it.
 - The wall does no damage.
@@ -83,7 +83,7 @@ The **Totem of Warding** is a found item that keeps monsters away.
 - Spawners, trial spawners, raids, bosses and commands still spawn monsters as normal, but those monsters do not stay in the ward either.
 - Monsters outside can still shoot in.
 - The ward ends about 5 seconds after the beacon stops working.
-- With [[Bubba's Reworked Mobs]] installed, a ward over an Ancient Fabricator stops it dropping new monsters, but leaves the limp monsters it already made alone, and its teleporter still sends them up.
+- With [[Bubba's Reworked Mobs]], a ward over an Ancient Fabricator stops it dropping new monsters, but leaves the limp monsters it already made alone, and its teleporter still sends them up.
 
 ### As a statue
 
@@ -94,9 +94,17 @@ The **Totem of Warding** is a found item that keeps monsters away.
 - With [[Bubba's Reworked Mobs]], crypts often have one standing among their sleepers.
 - Mining the statue gives the totem back.
 
+### Linked statues
+
+- Two Warding statues **12 to 40 blocks apart** (and no more than 12 blocks apart in height) link up: monsters can't cross the line between them.
+- Links that **close a loop** (a triangle, a square, any ring) ward everything inside it: no monsters spawn or walk in, sleeping undead stay asleep, and arrows and fireballs shot by monsters outside burn up at the edge.
+- The warded space reaches 24 blocks below and 24 above the statues, tilting with them on a slope, so four statues at the corners of a 40-block square cover a whole monster camp, its underground rooms included.
+- **Right-click a statue** to see its links for a few seconds: soul flames run to every linked statue, and spokes along the ground show where another statue would link (white markers at 12 and 40 blocks, cyan dots in between).
+- Breaking a statue breaks its links at once.
+
 ## Compatibility
 
-- Without [[Bubba's Reworked Mobs]], the totem works the same except that there are no sleeping undead for it to calm or keep asleep.
+- Requires [[Bubba's Reworked Mobs]] (its sleeping undead are what the totem calms and keeps asleep) and [[Bubba's Reworked Beacons]] (the totem in a beacon).
 
 ## See also
 

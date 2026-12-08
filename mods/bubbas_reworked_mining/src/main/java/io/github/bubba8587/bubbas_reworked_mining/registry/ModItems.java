@@ -25,7 +25,7 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 
 /** The quartz set: items, not blocks. */
 public final class ModItems {
-	/** Quartz blocks: what the set is crafted from and repaired with. */
+	/** Nether quartz: what the set is crafted from and repaired with. */
 	public static final TagKey<Item> QUARTZ_MATERIALS = TagKey.create(Registries.ITEM, BubbasReworkedMining.id("quartz_tool_materials"));
 
 	public static final ToolMaterial QUARTZ_TOOL = new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, MiningTuning.QUARTZ_TOOL_DURABILITY,

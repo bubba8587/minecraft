@@ -16,6 +16,7 @@ A home for a series of Minecraft mods, datapacks and resource packs, made with F
 - **Art** (owner, 2026-11-16): agents make any in-game art they need and give every texture and model their best shot (vanilla-fitting shading, readable silhouettes, proper 3D models where a block or held item calls for one, checked at 16x and 32x); every agent-made asset gets a row in `docs/art-todo.md`. Mod icons and project page images are never AI-made (B14). Present choices to the owner as one contact sheet (`tools/art-sheet.py`).
 - **Textures at 16x and 32x** (B16 textures16and32): 16x vanilla style, 32x Faithful 32x style (owner, 2026-12-03), 32x sets shipped together as "Bubba's Mods 32x". Every 32x is a Faithful 32x sprite (`tools/faithful32.py`) recoloured or edited, or drawn at 32x; **scripted upscales are banned** (owner, 2026-12-03) (`specs/textures.md`, `python3 tools/texcheck.py`).
 - **Compatibility** (B20 compatList): our mods work alongside the mods in `specs/compat.md`; take easy wins first and test the rest before release.
+- **Our mods are one set** (B22 oneModSet): design, balance and test assuming every Bubba's mod is installed; a cross-mod feature declares the other mod in `depends` instead of an optional guard. Separate projects exist for forking and marketing.
 - **Target the latest release, from source** (B10 alwaysLatest): **26.3**, unobfuscated, Mojang names, no Yarn. Memory of older versions is often wrong: check every class and method against decompiled source (`./gradlew :<mod>:genSources`, then `python3 tools/mcsrc.py` into `build/mcsrc/`; Fabric API: `FabricMC/fabric-api` at the version's branch, where testmods are the best examples). Source wins over docs; fix the doc in the same change (`specs/knowledge-base.md`). New release: `docs/process/porting.md`.
 - **The loop runs at the speed of the owner's thought** (owner). Agents do all building and testing; keeping it fast is the agent's job without being asked: measure, fix, record in `specs/quality.md` "Speed", and note speedups or slowdowns in one line. Fix friction you notice even when nobody asked.
 - **Don't fill the owner's disk** (owner): every run starts clean; delete your copies of screenshots once inspected; never leave per-run output accumulating.
@@ -44,8 +45,9 @@ export JAVA_HOME=/opt/jdk25                      # Java 25; a fresh container: b
 ./gradlew :<mod>:build -PmilestoneTests          # + every milestone server game test
 ./gradlew :<mod>:runClientGameTest -PclientTests=<parts>   # client parts (names: specs/quality.md "Client test parts")
 python3 tools/report.py <mod> [name]             # numbers and traces as text, pasted into the spec's report block
+python3 tools/probe.py --seed S --pos X Y Z --rot YAW PITCH --mods lithostitched@2.0.6 tectonic   # the owner's world: screenshot, structures, sites
 python3 tools/vanilla-lint.py --check            # no new hand-rolled vanilla systems or stuck-able minds
-python3 tools/docs-check.py                      # dead links and anchors, docs index, this file's budget, comment labels
+bash tools/ci-checks.sh                          # every quick CI check: docs-check (links, this file's budget), lint, generated files
 python3 tools/pack.py check|build [name]; python3 tools/packload.py [name]; python3 tools/packtest.py [name]   # packs
 python3 tools/new-mod.py <modid> "<Display Name>"   # scaffold a mod (16x/32x folders, tests, spec)
 pwsh tools/install-to-modrinth.ps1               # owner's PC: build + install into the "mod testing" profile

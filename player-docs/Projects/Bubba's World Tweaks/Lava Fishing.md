@@ -14,7 +14,7 @@
 ## How it works
 
 - **Lava needs Fire Fishing on the rod.** It's a treasure enchantment found in the Nether, like Soul Speed: piglins barter Fire Fishing books and rods for gold (about 1 in 37 ingots), and bastion and Nether fortress chests sometimes hold a book. The enchanting table and librarians never give it.
-- **[[Soulfire Lava]] needs [[Soulguard]] on the rod** (with [[Bubba's Reworked Mobs]]). Put a Soulguard book on the rod at an anvil, or find a Soulguard fishing rod in a Nether chest. Without Reworked Mobs, Fire Fishing works in Soulfire Lava too.
+- **[[Soulfire Lava]] needs [[Soulguard]] on the rod** (from [[Bubba's Reworked Mobs]]). Put a Soulguard book on the rod at an anvil, or find a Soulguard fishing rod in a Nether chest.
 - Each lava needs its own enchantment, but one rod can carry both. Holding a Soulguard rod doesn't protect you, only armor does.
 - Without the right enchantment, your line burns up the moment it touches the lava.
 - Cast into lava as you would into water. The bobber floats on the surface and doesn't burn.

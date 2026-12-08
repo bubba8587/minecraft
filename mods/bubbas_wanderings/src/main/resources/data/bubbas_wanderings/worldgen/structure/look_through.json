@@ -1,0 +1,7 @@
+{
+	"type": "bubbas_wanderings:look_through",
+	"biomes": "#bubbas_wanderings:has_look_through",
+	"spawn_overrides": {},
+	"step": "surface_structures",
+	"terrain_adaptation": "none"
+}

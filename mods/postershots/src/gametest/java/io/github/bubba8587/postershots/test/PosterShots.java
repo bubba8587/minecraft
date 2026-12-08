@@ -89,6 +89,7 @@ public class PosterShots implements FabricClientGameTest {
 				mc.options.simulationDistance().set(6);
 				mc.options.framerateLimit().set(260);
 				mc.options.enableVsync().set(false);
+				mc.options.broadcastOptions();
 				if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
 			});
 			context.getInput().setCursorPos(0, 0);
@@ -218,7 +219,10 @@ public class PosterShots implements FabricClientGameTest {
 			}
 			case "window" -> context.getInput().resizeWindow(Integer.parseInt(a[1]), Integer.parseInt(a[2]));
 			case "dim" -> dim = a[1].contains(":") ? a[1] : "minecraft:" + a[1];
-			case "render" -> context.runOnClient(mc -> mc.options.renderDistance().set(Integer.parseInt(a[1])));
+			case "render" -> context.runOnClient(mc -> {
+				mc.options.renderDistance().set(Integer.parseInt(a[1]));
+				mc.options.broadcastOptions();
+			});
 			case "sim" -> context.runOnClient(mc -> mc.options.simulationDistance().set(Integer.parseInt(a[1])));
 			case "fps" -> context.runOnClient(mc -> mc.options.framerateLimit().set(Integer.parseInt(a[1])));
 			// fly: a creative player hovers where it is put

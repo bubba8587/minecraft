@@ -16,7 +16,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CarvedPumpkinBlock;
-import net.minecraft.world.level.block.state.pattern.BlockPattern;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -35,16 +35,16 @@ abstract class CarvedPumpkinTetherGolemMixin {
 
 	@Inject(method = "trySpawnGolem", at = @At("HEAD"), cancellable = true)
 	private void bubbas_world_tweaks$trySpawnTetherGolem(Level level, BlockPos topPos, CallbackInfo ci) {
-		BlockPattern.BlockPatternMatch match = TetherGolems.fullPattern().find(level, topPos);
-		if (match == null) {
+		if (!TetherGolems.isBuilt(level, topPos)) {
 			return;
 		}
+		BlockPos pumpkinPos = topPos;
+		BlockPos lodestonePos = topPos.below();
+		BlockState pumpkin = level.getBlockState(pumpkinPos);
 		TetherGolem golem = TetherGolems.TETHER_GOLEM.create(level, EntitySpawnReason.TRIGGERED);
 		if (golem != null) {
-			BlockPos pumpkinPos = match.getBlock(0, 0, 0).getPos();
-			BlockPos lodestonePos = match.getBlock(0, 1, 0).getPos();
 			level.setBlock(pumpkinPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-			level.levelEvent(2001, pumpkinPos, Block.getId(match.getBlock(0, 0, 0).getState()));
+			level.levelEvent(2001, pumpkinPos, Block.getId(pumpkin));
 			golem.snapTo(lodestonePos.getX() + 0.5, lodestonePos.getY() + 1.15, lodestonePos.getZ() + 0.5, 0.0F, 0.0F);
 			golem.setBasePos(lodestonePos);
 			level.addFreshEntity(golem);

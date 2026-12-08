@@ -253,6 +253,9 @@ public class GlimmerEntity extends PathfinderMob {
 		}
 		ServerLevel server = (ServerLevel) this.level();
 		this.mind.tick();
+		if (this.mind.state() == State.FOLLOWING && this.targetPos != null) {
+			this.targetPos = null;
+		}
 		if (this.entityData.get(DATA_STATE) != (byte) this.mind.state().ordinal()) {
 			this.entityData.set(DATA_STATE, (byte) this.mind.state().ordinal());
 		}
@@ -337,11 +340,16 @@ public class GlimmerEntity extends PathfinderMob {
 		}
 	}
 
-	/** Whether another Glimmer's light reaches this place: brightness there says nothing about how dark it was. */
+	/** Whether another Glimmer's light reaches this place while sky light is dark. */
 	private boolean litByAGlimmer(ServerLevel server, Vec3 origin) {
+		BlockPos at = BlockPos.containing(origin);
+		if (server.getBrightness(LightLayer.SKY, at) - server.getSkyDarken() > WorldTweaksTuning.GLIMMER_DARK_LIGHT) {
+			return false;
+		}
 		double reach = WorldTweaksTuning.GLIMMER_LIGHT_REACH;
 		return !server.getEntitiesOfClass(GlimmerEntity.class, AABB.ofSize(origin, reach * 2.0, reach * 2.0, reach * 2.0),
-				g -> g != this && g.isAlive() && g.litPos != null).isEmpty();
+				g -> g != this && g.isAlive() && g.litPos != null && g.litPos.distToCenterSqr(origin) <= reach * reach
+						&& hasLineOfSight(server, origin, Vec3.atCenterOf(g.litPos))).isEmpty();
 	}
 
 	/** Sends it to a spot, to search round it and settle there. */
@@ -412,8 +420,34 @@ public class GlimmerEntity extends PathfinderMob {
 		tickIlluminating(server);
 	}
 
+	private @Nullable BlockPos findAdjacentOpen(ServerLevel server, BlockPos origin) {
+		if (spotOpen(server, origin)) {
+			return origin.immutable();
+		}
+		for (Direction dir : Direction.values()) {
+			BlockPos n = origin.relative(dir);
+			if (spotOpen(server, n)) {
+				return n.immutable();
+			}
+		}
+		return null;
+	}
+
 	private void tickIlluminating(ServerLevel server) {
 		BlockPos pos = this.targetPos != null ? this.targetPos : this.blockPosition();
+		if (!spotOpen(server, pos)) {
+			this.clearLightBlock();
+			BlockPos open = findAdjacentOpen(server, this.blockPosition());
+			if (open == null) {
+				open = findAdjacentOpen(server, pos);
+			}
+			if (open == null) {
+				this.getNavigation().stop();
+				this.setDeltaMovement(Vec3.ZERO);
+				return;
+			}
+			pos = open;
+		}
 		this.targetPos = pos;
 		Vec3 center = spotCenter(pos);
 		double distSqr = this.position().distanceToSqr(center);
@@ -555,8 +589,9 @@ public class GlimmerEntity extends PathfinderMob {
 
 	private void clearLightBlock() {
 		if (this.litPos != null && !this.level().isClientSide() && this.level().isLoaded(this.litPos)) {
-			if (this.level().getBlockState(this.litPos).is(Blocks.LIGHT)) {
-				this.level().setBlock(this.litPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			BlockState state = this.level().getBlockState(this.litPos);
+			if (state.is(Blocks.LIGHT)) {
+				this.level().setBlock(this.litPos, state.getFluidState().createLegacyBlock(), Block.UPDATE_ALL);
 			}
 		}
 		this.litPos = null;
@@ -570,8 +605,25 @@ public class GlimmerEntity extends PathfinderMob {
 
 	@Override
 	public void remove(RemovalReason reason) {
-		this.clearLightBlock();
+		if (reason.shouldDestroy()) {
+			this.clearLightBlock();
+		}
 		super.remove(reason);
+	}
+
+	/** Old copy after a dimension change: its light goes out in the dimension it left. */
+	@Override
+	protected void removeAfterChangingDimensions() {
+		this.clearLightBlock();
+		super.removeAfterChangingDimensions();
+	}
+
+	/** New copy after a dimension change: the old dimension's spots mean nothing here. */
+	@Override
+	public void restoreFrom(Entity oldEntity) {
+		super.restoreFrom(oldEntity);
+		this.litPos = null;
+		this.targetPos = null;
 	}
 
 	@Override

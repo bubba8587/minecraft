@@ -142,9 +142,6 @@
 			"icon": "beacon",
 			"parent": "socket",
 			"frame": "goal",
-			"requires_mods": [
-				"bubbas_reworked_beacons"
-			],
 			"event": "beacon_gem"
 		}
 	]

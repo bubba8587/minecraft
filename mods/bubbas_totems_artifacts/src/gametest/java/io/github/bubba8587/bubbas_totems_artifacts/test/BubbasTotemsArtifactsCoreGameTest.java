@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
  * Core suite (test-lite, specs/quality.md "Test suites"): the smoke tests that run on every build and push, one per
  * main mechanic. Each runs a test whose body lives with its siblings in a milestone class (no {@code @GameTest} of its
  * own there, so the full suite runs it once). Everything else is milestone, registered only with -PmilestoneTests.
- * The sleeper tests need Bubba's Reworked Mobs (-PwithMobs) and pass at once without it.
  * Objectives: specs/totems-artifacts/tests.md, "Milestone test objectives".
  */
 public class BubbasTotemsArtifactsCoreGameTest {
@@ -22,6 +21,21 @@ public class BubbasTotemsArtifactsCoreGameTest {
 	@GameTest
 	public void sneakPlacesStatueAndBreakingGivesTotemBack(GameTestHelper helper) {
 		new TotemStatueGameTest().sneakPlacesStatueAndBreakingGivesTotemBack(helper);
+	}
+
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	public void linkedStatuesWardTheirLoop(GameTestHelper helper) {
+		new TotemStatueGameTest().linkedStatuesWardTheirLoop(helper);
+	}
+
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void chiselCyclesRunesAndBreakingClearsThem(GameTestHelper helper) {
+		new ChiselGameTest().chiselCyclesRunesAndBreakingClearsThem(helper);
+	}
+
+	@GameTest(structure = TestSupport.NS + ":crypt_field", maxTicks = 60)
+	public void runePanelOpensVaults(GameTestHelper helper) {
+		new RelicMapsGameTest().runePanelOpensVaults(helper);
 	}
 
 	@GameTest(environment = "bubbas_totems_artifacts-test:talisman", structure = TestSupport.LANE, maxTicks = 40)

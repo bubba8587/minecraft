@@ -23,7 +23,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.loader.api.FabricLoader;
 
 /** Totem of the North Wind (northwind/). Milestone; the core suite runs {@link #usedWhileGlidingBoosts}. */
 public class NorthWindGameTest {
@@ -98,13 +97,9 @@ public class NorthWindGameTest {
 		});
 	}
 
-	/** In a Reworked Beacons beacon (run with -PwithBeacons): the whole beacon area, sky high, gusts gliders. A batch of its own. */
+	/** In a Reworked Beacons beacon: the whole beacon area, sky high, gusts gliders. A batch of its own. */
 	@GameTest(environment = TestSupport.NS + ":north_wind_beacon", structure = TestSupport.FIELD, maxTicks = 20)
 	public void beaconAreaGustsGliders(GameTestHelper helper) {
-		if (!FabricLoader.getInstance().isModLoaded("bubbas_reworked_beacons")) {
-			helper.succeed();
-			return;
-		}
 		ServerLevel level = helper.getLevel();
 		BlockPos beacon = helper.absolutePos(new BlockPos(1, 1, 1));
 		WithBeacons.pulse(level, beacon);

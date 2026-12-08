@@ -65,8 +65,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: pillager outposts as camps: no endless spawning, a captain and 6 pillagers, the watchtower banners as the key ([§](monster-camps/banners-and-resets.md#pillager-outposts-are-camps-of-pillagers-owner))
 - built: explorer maps from cartographers to graveyards, camps and Fabricators (the Fabricator map marks the Fabricator itself) ([§](monster-camps/placement-and-maps.md#maps-owner))
 - built: Nether outposts, the piglin kind: crimson forest and Nether wastes, gilded gate, hoglin pen, portal room ([§](monster-camps/nether-outposts.md))
-- built: trader posts; the wandering trader and its three specialist visitors arrive at nearby posts with their llamas penned ([§](monster-camps/trader-posts.md), [§](wanderers.md))
-- built: Wandering Explorer, Wandering Apothecary, and Wandering Drover sharing the Wandering Trader spawn pool (40/20/20/20 %) ([§](wanderers.md))
+- built: trader posts; the wandering trader and its three specialist visitors arrive at nearby posts with their llamas penned ([§](monster-camps/trader-posts.md)); the visitors come from Bubba's Wanderings through the `TraderPostArrivals` hook
 - dropped: overworld piglin outposts (owner: vanilla zombification) ([§](monster-camps/nether-outposts.md))
 
 **Spiders** ([spec](spiders/README.md))
@@ -141,6 +140,8 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: Totem of the End ([§](totems-artifacts/end.md))
 - built: a statue for every totem, giving its totem's effect in a small radius ([§](totems-artifacts/statues.md))
 - built: relic map shreds, combined into relic maps that lead to seeded relic vaults; vaults behind some noble crypts ([§](totems-artifacts/relics.md))
+- built: the Chisel: carves vanilla's enchanting runes into block faces (shaded in the block's own texture), glowing white when powered or solved; a picked rune shows on its slot and middle-click copies a face's rune ([§](totems-artifacts/chisel.md))
+- built: rune panels open named relic vaults (vanilla vault blocks); the map shows the code; checked end to end (craft the map, chisel the code, the vault pays out) ([§](totems-artifacts/relics.md#the-rune-panel))
 - parked: Grave Talisman as a rare sleeper drop ([§](totems-artifacts/grave-talisman.md))
 
 ## Bubba's Infused Gems ([spec](effect-gems/README.md))
@@ -197,9 +198,19 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: The Glimmer: golden-yellow light-settling Allay (sneak + Glowstone Dust) with 5-state mind, open-space scorer, 3-stage light ramp (5 → 10 → 15), one spot per Glimmer, and no fear ([§](world-tweaks/glimmer.md))
 - parked: The Gust (wind-spirit idea; owner, 2026-12-04: write down for later due to balance difficulty)
 
+## Bubba's Wanderings ([spec](wanderings/README.md))
+- built: Wanderite item and Block of Wanderite ([§](wanderings/README.md#wanderite), [§](wanderings/README.md#block-of-wanderite))
+- built: sites recorded on their chunk, checked on any block change or a player standing in a ring, paying one Wanderite once with a chime tune ([§](wanderings/README.md#sites))
+- built: lone block (mossy cobblestone, sandstone, packed ice), dig pattern, cold campfire (hilltops, cave mouths, cave rooms), mushroom ring, stepping stones and complete the pattern above ground and in caves; flower ring, standing stones, trilithon, twin boulders, lily pad dive, flower pots on a bench and rune monoliths above ground; offering pedestals above ground and in caves; hanging bells chained under big cavern roofs and deep overhangs; rune patterns in caves; about 1 in 150 chunks each layer ([§](wanderings/README.md#where-sites-go))
+- built: wishing wells, flagpoles (with Reworked Mobs' resting dead) and look-throughs (with a peak variant; pumpkins on dry land only) as worldgen structures, and glide rings: aerial courses of 6 to 9 weathered rings off mountainsides, else a single cliff-edge ring, about 1 in 2,200 chunks ([§](wanderings/README.md#structures))
+- built: Wandering Explorer, Wandering Apothecary and Wandering Drover sharing the Wandering Trader spawn pool (40/20/20/20 %), visiting Reworked Mobs' trader posts when it is installed ([§](wanderings/README.md#wandering-visitors))
+- built: a Wanderite trade tier at the Wandering Trader and the three Wandering Visitors, 3 trades per visit ([§](wanderings/README.md#wanderite-trades))
+- built: Totems & Artifacts, Reworked Mobs and Infused Gems as dependencies (B22 oneModSet): rune patterns, the Explorer's relic map shred, trader post arrivals, the flagpole's resting dead, the Apothecary's gem trade ([§](wanderings/README.md#compatibility))
+- dropped: item frames, target blocks, polished stone in caves, flower counting or breaking in order, a treeline gap, desert wells, abandoned camps, a ring around a giant mushroom, waterfall plunges, anything in the Nether ([§](wanderings/README.md#kinds-still-to-build))
+
 ## Repo
 - in progress: the Minecraft 26.4 port, branch `deep_freeze` (worktree `../minecraft-deep_freeze`)
 - designed (low priority, owner): settings for every mod: game rules in a per-mod category, structure datapacks at world creation, optional Mod Menu button ([§](settings.md))
-- built: advancements for every mod, 132 in all, from one source file per mod ([§](advancements.md))
+- built: advancements for every mod, 136 in all, from one source file per mod ([§](advancements.md))
 - built: test world with stations for most features, and a natural world with examples of the rest; gaps listed in [testworld/stations.md](testworld/stations.md)
 - parked: compatibility tests before releases (`BACKLOG.md`, Repo)

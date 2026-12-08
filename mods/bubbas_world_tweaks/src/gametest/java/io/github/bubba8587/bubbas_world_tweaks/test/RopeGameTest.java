@@ -2,10 +2,14 @@
 package io.github.bubba8587.bubbas_world_tweaks.test;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolem;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolems;
+import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherLead;
 import io.github.bubba8587.bubbas_world_tweaks.rope.HangingRopeBlock;
 import io.github.bubba8587.bubbas_world_tweaks.rope.RopeAnchorEntity;
 import io.github.bubba8587.bubbas_world_tweaks.rope.RopeSwingPhysics;
 import io.github.bubba8587.bubbas_world_tweaks.rope.Ropes;
+import io.github.bubba8587.bubbas_world_tweaks.test.mixin.FloatingCheckAccess;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,6 +20,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.LoomMenu;
@@ -194,6 +199,25 @@ public class RopeGameTest {
 		});
 	}
 
+	@GameTest(maxTicks = 20)
+	public void anExtendedNaturalVineStaysNaturalAndGathersItselfPlusWhatWasAdded(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos leafAbs = helper.absolutePos(new BlockPos(2, 1, 2)).above(40);
+		level.setBlockAndUpdate(leafAbs, Blocks.JUNGLE_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+		RopeAnchorEntity vine = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.CHUNK_GENERATION);
+		helper.assertTrue(vine != null, "failed to create Swinging Vine");
+		vine.configure(leafAbs, true, 11, 25, true);
+		vine.deployHanging();
+		helper.assertTrue(vine.gatherCount() == 1, "a natural vine gathers as one, got " + vine.gatherCount());
+		helper.assertTrue(vine.extend() && vine.ropeLength() == 11 + WorldTweaksTuning.ROPE_SEGMENT_LENGTH, "a natural vine should extend by 8");
+		helper.assertTrue(vine.isNatural() && vine.breakChance() == 25, "extended, it should stay natural and keep its snap chance");
+		helper.assertTrue(vine.gatherCount() == 2, "one natural plus one paid should gather as 2, got " + vine.gatherCount());
+		vine.clearHanging();
+		vine.discard();
+		level.setBlockAndUpdate(leafAbs, Blocks.AIR.defaultBlockState());
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 40)
 	public void brokenRopeKeepsItsShorterLengthWhenGrabbed(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
@@ -300,6 +324,54 @@ public class RopeGameTest {
 		Vec3 vel = player.getDeltaMovement();
 		Vec3 out = player.position().add(0.0, hand, 0.0).subtract(moved).normalize();
 		helper.assertTrue(vel.dot(out) < 1.0e-6 && vel.horizontalDistance() > 0.15, "the player should keep their sideways swing and lose only the speed along the lead, got " + vel);
+		helper.succeed();
+	}
+
+	/** The swing's drag keeps more speed than plain air only in plain air: never while gliding (exponential runaway) or in lava. */
+	@GameTest(maxTicks = 40)
+	public void noGlidingOnARopeOrLeadAndNoSwingDragOutOfPlainAir(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+		Vec3 point = Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 8, 2)));
+		double hand = player.getBbHeight() * 0.75;
+		player.setPos(point.x + 1.0, point.y - 3.5 - hand, point.z);
+		player.setOnGround(false);
+		player.startFallFlying();
+		helper.assertTrue(player.isFallFlying() && !RopeSwingPhysics.isHanging(player), "a gliding player is not hanging (the swing drag assumes plain air)");
+		player.setDeltaMovement(1.5, 0.0, 0.0);
+		RopeSwingPhysics.hangFrom(player, point, 3.2);
+		helper.assertTrue(!player.isFallFlying(), "a taut lead should end a glide");
+		helper.assertTrue(player.getDeltaMovement().horizontalDistance() <= 1.5 * WorldTweaksTuning.ROPE_SWING_DRAG / RopeSwingPhysics.VANILLA_AIR_DRAG + 1.0e-6,
+				"one tick on a lead adds at most the swing drag's make-up for air, got " + player.getDeltaMovement());
+
+		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));
+		level.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+		RopeAnchorEntity rope = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		rope.configure(leaf, true, 3, 0, false);
+		level.addFreshEntity(rope);
+		rope.deployHanging();
+		Vec3 pt = rope.anchorPoint();
+		player.setPos(pt.x, pt.y - 2.0 - hand, pt.z);
+		player.setOnGround(false);
+		helper.assertTrue(rope.startSwing(player), "the rope should be taken");
+		player.startFallFlying();
+		RopeSwingPhysics.tick(player);
+		helper.assertTrue(!player.isFallFlying(), "holding a rope should end a glide");
+		helper.assertTrue(!player.tryToStartFallFlying(), "holding a rope, a glide can't start");
+		rope.stopSwing();
+		rope.clearHanging();
+		rope.discard();
+		level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);
+
+		BlockPos lava = new BlockPos(1, 2, 1);
+		helper.setBlock(lava, Blocks.LAVA);
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(lava)));
+		player.setOnGround(false);
+		player.baseTick();
+		helper.assertTrue(player.isInLava() && !RopeSwingPhysics.isHanging(player), "in lava the rope takes no weight and adds no swing drag");
+		helper.setBlock(lava, Blocks.AIR);
 		helper.succeed();
 	}
 
@@ -425,5 +497,71 @@ public class RopeGameTest {
 			}
 			helper.succeed();
 		});
+	}
+
+	/**
+	 * A dedicated server with allow-flight=false kicks a player whose moves float for 80 ticks. The client's move sets the floating
+	 * flag (forced here: the test server allows flight); vanilla's own player tick then counts and kicks. Hanging still on a rope or
+	 * carried on a Tether Golem's lead for 200 ticks, the count never builds; a player held by nothing reaches 60 of the 80.
+	 */
+	@GameTest(maxTicks = 140)
+	public void heldUpPlayersAreNotKickedForFloating(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer loose = helper.makeMockServerPlayerInLevel();
+		loose.setGameMode(GameType.SURVIVAL);
+		Vec3 air = helper.absoluteVec(new Vec3(6.5, 4.0, 6.5));
+		loose.snapTo(air.x, air.y, air.z, 0.0F, 0.0F);
+		FloatingCheckAccess looseCheck = (FloatingCheckAccess) loose.connection;
+		for (int i = 0; i < 60; i++) {
+			looseCheck.bwtTest$setClientIsFloating(true);
+			helper.assertFalse(looseCheck.bwtTest$tickPlayer(), "kicked before the 80 ticks");
+		}
+		helper.assertTrue(looseCheck.bwtTest$aboveGroundTickCount() == 60,
+				"held by nothing, the floating count should build as vanilla's does, got " + looseCheck.bwtTest$aboveGroundTickCount());
+
+		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));
+		level.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+		RopeAnchorEntity rope = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		rope.configure(leaf, true, 5, 0, false);
+		level.addFreshEntity(rope);
+		rope.deployHanging();
+		ServerPlayer hanger = helper.makeMockServerPlayerInLevel();
+		hanger.setGameMode(GameType.SURVIVAL);
+		Vec3 pt = rope.anchorPoint();
+		hanger.snapTo(pt.x, pt.y - 3.0 - hanger.getBbHeight() * 0.75, pt.z, 0.0F, 0.0F);
+		hanger.setOnGround(false);
+		helper.assertTrue(rope.startSwing(hanger), "the rope should be grabbable in the air");
+		FloatingCheckAccess hangerCheck = (FloatingCheckAccess) hanger.connection;
+		for (int i = 0; i < 200; i++) {
+			hangerCheck.bwtTest$setClientIsFloating(true);
+			helper.assertFalse(hangerCheck.bwtTest$tickPlayer(), "kicked for floating while hanging on a rope, tick " + i);
+		}
+		helper.assertTrue(RopeSwingPhysics.holdsRope(hanger), "still on the rope after 200 ticks");
+		helper.assertTrue(hangerCheck.bwtTest$aboveGroundTickCount() <= 1, "on a rope the count should never build, got " + hangerCheck.bwtTest$aboveGroundTickCount());
+		rope.stopSwing();
+		rope.discard();
+		level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);
+
+		BlockPos baseRel = new BlockPos(0, 1, 0);
+		helper.setBlock(baseRel, Blocks.LODESTONE);
+		TetherGolem golem = helper.spawn(TetherGolems.TETHER_GOLEM, new BlockPos(5, 6, 5));
+		golem.setBasePos(helper.absolutePos(baseRel));
+		ServerPlayer rider = helper.makeMockServerPlayerInLevel();
+		rider.setGameMode(GameType.SURVIVAL);
+		Vec3 below = helper.absoluteVec(new Vec3(5.5, 3.5, 5.5));
+		rider.snapTo(below.x, below.y, below.z, 0.0F, 0.0F);
+		golem.setLeashedTo(rider, true);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(TetherLead.carrier(rider) == golem, "waiting for the trip to carry the rider: " + golem.state()))
+				.thenExecute(() -> {
+					FloatingCheckAccess riderCheck = (FloatingCheckAccess) rider.connection;
+					for (int i = 0; i < 200; i++) {
+						riderCheck.bwtTest$setClientIsFloating(true);
+						helper.assertFalse(riderCheck.bwtTest$tickPlayer(), "kicked for floating while carried on a Tether Golem's lead, tick " + i);
+					}
+					helper.assertTrue(riderCheck.bwtTest$aboveGroundTickCount() <= 1, "carried, the count should never build, got " + riderCheck.bwtTest$aboveGroundTickCount());
+					golem.removeLeash();
+				})
+				.thenSucceed();
 	}
 }

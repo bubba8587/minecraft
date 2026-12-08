@@ -216,9 +216,7 @@ public class MiningMilestoneGameTest {
 		Holder<Enchantment> trueUnbreaking = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(ModEnchantments.TRUE_UNBREAKING);
 		String id = ModEnchantments.TRUE_UNBREAKING.identifier().toString();
 		for (var tuned : MiningTuning.TRUE_UNBREAKING_LOOT.entrySet()) {
-			if (LootLook.json(level, tuned.getKey()) == null) {
-				continue; // another mod's table that isn't installed in this run
-			}
+			helper.assertTrue(LootLook.json(level, tuned.getKey()) != null, tuned.getKey().identifier() + ": no such table");
 			var books = LootLook.of(level, tuned.getKey(), Items.BOOK).stream().filter(e -> LootLook.mentions(e, id)).toList();
 			helper.assertTrue(books.stream().anyMatch(e -> Math.abs(e.chance() - tuned.getValue()) < 1.0E-4F),
 					tuned.getKey().identifier() + ": True Unbreaking book entries " + books.stream().map(LootLook.Entry::chance).toList());
@@ -227,6 +225,27 @@ public class MiningMilestoneGameTest {
 		ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
 		chestplate.enchant(trueUnbreaking, 1);
 		helper.assertValueEqual(EnchantmentHelper.processDurabilityChange(level, chestplate, 200), 0, "armor damage with True Unbreaking");
+		helper.succeed();
+	}
+
+	/** World Tweaks' lava and Soulfire Lava fishing treasures give enchanted quartz gear. */
+	@GameTest
+	public void quartzGearInLavaFishingTreasure(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+				.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, helper.absoluteVec(net.minecraft.world.phys.Vec3.ZERO))
+				.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, new ItemStack(Items.FISHING_ROD))
+				.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.FISHING);
+		for (var id : MiningTuning.LAVA_FISHING_TREASURE) {
+			var key = net.minecraft.resources.ResourceKey.create(Registries.LOOT_TABLE, id);
+			boolean gear = false;
+			for (int i = 0; i < 400 && !gear; i++) {
+				for (ItemStack st : level.getServer().reloadableRegistries().getLootTable(key).getRandomItems(params)) {
+					gear |= net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).toString().startsWith("bubbas_reworked_mining:quartz_") && st.isEnchanted();
+				}
+			}
+			helper.assertTrue(gear, id + ": no enchanted quartz gear in 400 rolls");
+		}
 		helper.succeed();
 	}
 

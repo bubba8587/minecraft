@@ -13,16 +13,11 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameType;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.loader.api.FabricLoader;
 
 /** Gems in Bubba's Reworked Beacons. */
 public class GemBeaconGameTest {
 	@GameTest(maxTicks = 40)
 	public void gemBeaconReachesMobsAndPlayers(GameTestHelper helper) {
-		if (!FabricLoader.getInstance().isModLoaded("bubbas_reworked_beacons")) {
-			helper.succeed();
-			return;
-		}
 		check(helper, new io.github.bubba8587.bubbas_infused_gems.compat.GemBeaconPayload().replacesStandalonePayments(),
 				"Infused Gems must switch the standalone gem-base payments off (owner)");
 		Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 1));
@@ -47,7 +42,7 @@ public class GemBeaconGameTest {
 		helper.succeed();
 	}
 
-	/** Touches the beacons API; loaded only when that mod is installed. */
+	/** Touches the beacons API. */
 	private static final class WithBeacons {
 		static void pulse(GameTestHelper helper, BlockPos beacon, int levels) {
 			var level = helper.getLevel();

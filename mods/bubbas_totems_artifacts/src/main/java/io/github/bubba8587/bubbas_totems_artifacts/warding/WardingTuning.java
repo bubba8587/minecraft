@@ -37,6 +37,23 @@ public final class WardingTuning {
 	 */
 	public static final int WARD_DEFAULT_LIFETIME_TICKS = 100;
 
+	// --- Warding statue links (statues at the right spacing join into walls; a closed loop wards inside) ---
+	/** Two Warding statues link when this far apart, measured flat (blocks, inclusive). */
+	public static final int LINK_MIN_DISTANCE = 12;
+	public static final int LINK_MAX_DISTANCE = 40;
+	/** ... and no more than this far apart in height. */
+	public static final int LINK_MAX_RISE = 12;
+	/** A linked group's walls and inside reach this far below its lowest statue and above its highest. */
+	public static final int LINK_DEPTH_BELOW = 24;
+	public static final int LINK_HEIGHT_ABOVE = 24;
+	/** At most this many statues are followed in one linked group. */
+	public static final int LINK_MAX_GROUP = 16;
+	/** Right-clicking a Warding statue shows its links and spacing guide this long (6 s), redrawn every LINK_SHOW_EVERY ticks. */
+	public static final int LINK_SHOW_TICKS = 120;
+	public static final int LINK_SHOW_EVERY = 10;
+	/** Particle style of the shown links (WardLinks.Style ordinal). */
+	public static final int LINK_STYLE = 0;
+
 	// --- where the Totem of Warding is found (additive pools) ---
 	/** Chance per roll of each table to add one Totem of Warding. Chests only. */
 	public static final Map<ResourceKey<LootTable>, Float> LOOT = Map.of(
@@ -44,7 +61,7 @@ public final class WardingTuning {
 			BuiltInLootTables.ANCIENT_CITY, 0.12F,
 			BuiltInLootTables.TRIAL_CHAMBERS_REWARD, 0.03F,
 			BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS, 0.06F,
-			// Bubba's Reworked Mobs' noble crypts (specs/graveyards.md), keyed by id: without that mod the table never exists.
+			// Bubba's Reworked Mobs' noble crypts (specs/graveyards.md), keyed by id.
 			ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
 					net.minecraft.resources.Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "chests/crypt_noble")), 0.12F);
 

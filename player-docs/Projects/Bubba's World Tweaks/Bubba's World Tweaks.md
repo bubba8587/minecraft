@@ -14,7 +14,7 @@ side: client and server
 > | **Type** | Fabric mod |
 > | **Minecraft** | 26.3 |
 > | **Version** | 0.1.0 (early test, not released yet) |
-> | **Requires** | Fabric API |
+> | **Requires** | Fabric API, [[Bubba's Reworked Mobs]], [[Bubba's Extra Recipes|Bubba's Extra Recipes]] ([[Extra Recipes Companion Mod|companion mod]]) |
 > | **Side** | Client and server |
 > | **Status** | Active |
 
@@ -59,7 +59,7 @@ side: client and server
 
 *Main article: [[Parasitic]]*
 
-- An ordinary enchantment (enchanting table, villager trades, enchanted loot) that, from time to time, mends its item with the player's health instead of experience, and can kill the player.
+- A rare enchantment (enchanting table, librarians' books, enchanted loot) that, from time to time, mends its item with the player's health instead of experience, and can kill the player.
 
 ## Deep-sea fortresses
 

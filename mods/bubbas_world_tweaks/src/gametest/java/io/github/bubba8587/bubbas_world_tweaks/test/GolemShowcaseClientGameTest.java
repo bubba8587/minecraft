@@ -139,6 +139,7 @@ public class GolemShowcaseClientGameTest implements FabricClientGameTest {
 			mc.options.fov().set(65);
 			mc.options.cloudStatus().set(CloudStatus.FANCY);
 			mc.options.bobView().set(false);
+			mc.options.broadcastOptions();
 		});
 	}
 

@@ -36,7 +36,7 @@ None of these spawn naturally; build them like iron or copper golems.
 
 ## Lava fishing
 
-- Fishing rods work in lava with the new Fire Fishing enchantment (bartered from piglins or found in Nether chests), and in Soulfire Lava with Soulguard (or Fire Fishing without Reworked Mobs): the bobber floats, a bite bursts into flame, and each lava has its own three fish (Magma Cod, Ember Salmon and Blaze Puffer; Bonefish, Soul Salmon and Ghost Puffer), already cooked and fireproof, plus junk and treasure: lava feeds you and gives fire treasures, Soulfire Lava gives bones, experience and more ghast tears. Treasure needs open lava, as in water.
+- Fishing rods work in lava with the new Fire Fishing enchantment (bartered from piglins or found in Nether chests), and in Soulfire Lava with Reworked Mobs' Soulguard: the bobber floats, a bite bursts into flame, and each lava has its own three fish (Magma Cod, Ember Salmon and Blaze Puffer; Bonefish, Soul Salmon and Ghost Puffer), already cooked and fireproof, plus junk and treasure: lava feeds you and gives fire treasures, Soulfire Lava gives bones, experience and more ghast tears. Treasure needs open lava, as in water.
 
 ## Deep-Sea Fortresses
 
@@ -48,13 +48,13 @@ None of these spawn naturally; build them like iron or copper golems.
 
 ## Installing
 
-- Needs [Fabric API](https://modrinth.com/mod/fabric-api).
+- Needs [Fabric API](https://modrinth.com/mod/fabric-api), Bubba's Reworked Mobs and Bubba's Extra Recipes (and the Bubba's mods they need). Bubba's mods are made as one set, so these install along with it.
 - Install on both the client and server.
 - 32x textures (Faithful 32x style) are available in the separate **Bubba's Mods 32x** resource pack.
 
-## Works well with
+## With the other Bubba's mods
 
-- **Extra Recipes**: the Glider can ride geysers across the Nether, and the netherrack generator pairs with Quartz Shards for renewable quartz. Optional.
+- **Extra Recipes**: the Glider can ride geysers across the Nether, and the netherrack generator pairs with Quartz Shards for renewable quartz.
 
 Source and issues: [GitHub](https://github.com/bubba8587/minecraft). License: MIT.
 

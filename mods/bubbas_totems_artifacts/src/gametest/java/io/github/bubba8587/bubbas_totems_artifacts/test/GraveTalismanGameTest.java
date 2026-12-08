@@ -14,8 +14,8 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
  * The Grave Talisman's proximity check (talisman/GraveTalisman) on a real level: the glow-level table; vanilla undead
- * mobs at 30 (faint), 18 (bright) and 2 blocks (brightest), which works without Reworked Mobs; and with Reworked Mobs
- * (-PwithMobs) its sleepers at 30 and 18 blocks. The client runs the same search on its own level; the client game test
+ * mobs at 30 (faint), 18 (bright) and 2 blocks (brightest), and Reworked Mobs'
+ * sleepers at 30 and 18 blocks. The client runs the same search on its own level; the client game test
  * looks at the result.
  */
 public class GraveTalismanGameTest {
@@ -55,13 +55,9 @@ public class GraveTalismanGameTest {
 		helper.succeed();
 	}
 
-	/** Core (with Reworked Mobs; passes at once without it). Its sleepers (dormant undead blocks) count too. */
+	/** Core. Its sleepers (dormant undead blocks) count too. */
 	@GameTest(environment = "bubbas_totems_artifacts-test:talisman", structure = TestSupport.LANE, maxTicks = 40)
 	public void sensesSleepers(GameTestHelper helper) {
-		if (!TestSupport.withMobs()) {
-			helper.succeed();
-			return;
-		}
 		Vec3 holder = helper.absoluteVec(new Vec3(1.5, UP + 2.6, 2.5));
 		check(helper, GraveTalisman.glowAt(helper.getLevel(), holder), GraveTalisman.OFF, "nothing near");
 		BlockPos far = new BlockPos(31, UP + 1, 2);

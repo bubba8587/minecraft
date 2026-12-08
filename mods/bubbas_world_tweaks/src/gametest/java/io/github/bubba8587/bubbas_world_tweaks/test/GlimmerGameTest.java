@@ -9,10 +9,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
 /** Server GameTests for The Glimmer: Allay transform, open-space scoring, 3-stage light ramp, park, and spacing. */
@@ -81,7 +84,7 @@ public class GlimmerGameTest {
 		});
 	}
 
-	@GameTest(maxTicks = 200)
+	@GameTest(environment = "bubbas_world_tweaks-test:night", maxTicks = 200)
 	public void aGlimmerStillLooksForASpotBesideAnotherGlimmersLight(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -145,6 +148,33 @@ public class GlimmerGameTest {
 			helper.assertTrue(glimmer.state() == GlimmerEntity.State.FOLLOWING, "right-click again should send it following, state=" + glimmer.state());
 			helper.assertTrue(glimmer.lightStage() == 0, "a following Glimmer should fade to stage 0");
 			helper.assertTrue(level.getBlockState(litSpot[0]).isAir(), "a following Glimmer should clear its light block");
+		});
+	}
+
+	@GameTest(maxTicks = 120)
+	public void aGlimmerThatChangesDimensionPutsOutItsOldLightAndForgetsItsSpot(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		GlimmerEntity glimmer = helper.spawn(Glimmers.GLIMMER, new BlockPos(2, 2, 2));
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		glimmer.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		BlockPos[] lit = {null};
+		String[] arrived = {null};
+		helper.succeedWhen(() -> {
+			if (lit[0] == null) {
+				BlockPos at = glimmer.litPos();
+				helper.assertTrue(glimmer.lightStage() == 3 && at != null && level.getBlockState(at).is(Blocks.LIGHT), "waiting for full light");
+				lit[0] = at;
+				ServerLevel nether = level.getServer().getLevel(Level.NETHER);
+				helper.assertTrue(nether != null, "the test server should have a Nether");
+				Entity copy = glimmer.teleport(new TeleportTransition(nether, new Vec3(0.5, 100.0, 0.5), Vec3.ZERO, 0.0F, 0.0F, TeleportTransition.DO_NOTHING));
+				if (copy instanceof GlimmerEntity g) {
+					arrived[0] = "lit=" + g.litPos() + " target=" + g.targetPos();
+					g.discard();
+				}
+			}
+			helper.assertTrue(arrived[0] != null, "the Glimmer should arrive in the Nether");
+			helper.assertTrue(!level.getBlockState(lit[0]).is(Blocks.LIGHT), "its light should go out in the Overworld");
+			helper.assertTrue(arrived[0].equals("lit=null target=null"), "in the Nether it should not keep its Overworld light or spot, " + arrived[0]);
 		});
 	}
 }

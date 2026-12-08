@@ -11,10 +11,9 @@ Replaces vanilla beacon payments with a single item slot, applies effects to eve
 - Pair a beacon with an upside-down beacon above it for a wider horizontal area of effect that works underground without sky access.
 - Place a beacon on the underside of a block to hang it upside down, then place it above a normal beacon to form a pair.
 
-## Works well with
+## With the other Bubba's mods
 
-- Highly recommended with **Infused Gems** and/or **Totems & Artifacts**. With Infused Gems installed, beacons run on Infused Gems instead of the default items and broadcast that gem's effect. Totems from Totems & Artifacts also broadcast their effects (except the Totem of Undying).
-- Both integrations are optional.
+- **Infused Gems** and **Totems & Artifacts** build on this mod. With Infused Gems, beacons run on Infused Gems instead of the default items and broadcast that gem's effect. Totems from Totems & Artifacts also broadcast their effects (except the Totem of Undying).
 
 ## Installing
 

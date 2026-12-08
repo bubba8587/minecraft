@@ -64,6 +64,8 @@ public final class RelicCommand {
 		BlockPos door = BlockPos.containing(c.getSource().getPosition());
 		RelicVaultPiece piece = new RelicVaultPiece(k, k == RelicVaultPiece.Kind.CRYPT ? "" : RelicNames.ALL.get(0), door, c.getSource().getLevel().getRandom().nextLong());
 		piece.buildNow(c.getSource().getLevel());
+		io.github.bubba8587.bubbas_totems_artifacts.shared.world.BuiltStructures.record(c.getSource().getLevel(), Relics.VAULT_STRUCTURE,
+				net.minecraft.world.level.ChunkPos.containing(door), java.util.List.of(piece));
 		c.getSource().sendSuccess(() -> Component.literal("Built a " + kind + " relic vault, door at " + door.toShortString() + "."), true);
 		return 1;
 	}

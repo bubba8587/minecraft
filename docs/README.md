@@ -33,13 +33,14 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 
 ## Project specs
 
-- Reworked Mobs (C1): `../specs/undead/` (sleepers, waking, variants, loot), `../specs/graveyards.md`, `../specs/monster-camps/`, `../specs/wanderers.md`, `../specs/creepers/`, `../specs/endermen/`, `../specs/drowned/`, `../specs/spiders/`, `../specs/mob-factory/`, `../specs/soulfire.md`, `../specs/wither-captain.md`, `../specs/boss-piglin.md`.
+- Reworked Mobs (C1): `../specs/undead/` (sleepers, waking, variants, loot), `../specs/graveyards.md`, `../specs/monster-camps/`, `../specs/creepers/`, `../specs/endermen/`, `../specs/drowned/`, `../specs/spiders/`, `../specs/mob-factory/`, `../specs/soulfire.md`, `../specs/wither-captain.md`, `../specs/boss-piglin.md`.
 - Totems & Artifacts (C6): `../specs/totems-artifacts/`.
 - Infused Gems (C4): `../specs/effect-gems/`.
 - Reworked Beacons (C5): `../specs/reworked-beacons.md`.
 - Reworked Mining (C7): `../specs/reworked-mining.md`.
 - World Tweaks (C8): `../specs/world-tweaks/`.
 - Extra Recipes (C2, C3): `../specs/extra-recipes.md`, `../specs/extra-recipes-mod.md`.
+- Wanderings (started, no leaf yet): `../specs/wanderings/` (puzzle sites, Wanderite, the Wandering Visitors and the Wanderite trades).
 - The test world: `../specs/testworld/`.
 
 ## Knowledge: Minecraft 26.3, Fabric, packs
@@ -62,11 +63,11 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `gradle/`, `build.gradle`, `settings.gradle`, `mods/*/build.gradle` | `../specs/build.md`, `../specs/quality.md` |
 | any recipe, `advancement/recipes/`, `tools/recipe-unlocks.py`, `tools/recipe-unlocks.json` | `../specs/build.md` "Recipe book unlocks" (the gate table) |
 | `gradle/shared-main/` (Phases, Attempts, Travel) | `../specs/mob-behavior.md`, `../specs/build.md` "Shared code" |
-| `gradle/shared-gametest/` (Report, MobTrace, isolation, NamesGameTest) | `../specs/quality.md` "Reports", "Test isolation" |
+| `gradle/shared-gametest/` (Report, MobTrace, isolation, TickRecorder, NamesGameTest, PickBlockGameTest) | `../specs/quality.md` "Reports", "Test isolation", "Tick budget", "Shared pick-block check" |
 | `mods/*/src/gametest/`, `mods/*/src/test/` | `../specs/quality.md` |
 | `mods/bubbas_reworked_mobs/.../undead/`, `sense/`, `meter/`, `display/`, `loot/`, `grip/` | `../specs/undead/`; `sense/Warded`: `../specs/mob-behavior.md` rule 10 |
 | `.../grave/` | `../specs/graveyards.md` |
-| `.../camp/`, `.../traderpost/`, `.../wanderer/` | `../specs/monster-camps/`, `../specs/wanderers.md` |
+| `.../camp/`, `.../traderpost/` | `../specs/monster-camps/` |
 | `.../creeper/` | `../specs/creepers/` |
 | `.../enderman/` | `../specs/endermen/` |
 | `.../drowned/`, `.../bogged/` | `../specs/drowned/`, `../specs/undead/` (bogged) |
@@ -77,7 +78,9 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `mods/bubbas_totems_artifacts/` | `../specs/totems-artifacts/` (one file per totem) |
 | `mods/bubbas_infused_gems/`, `tools/gem-balance.py`, `tools/gem-textures.py` | `../specs/effect-gems/` |
 | `mods/bubbas_reworked_beacons/` | `../specs/reworked-beacons.md` |
+| `mods/bubbas_wanderings/` | `../specs/wanderings/` (sites, Wanderite, numbers: `python3 tools/report.py bubbas_wanderings density`) |
 | `mods/bubbas_reworked_mining/` | `../specs/reworked-mining.md` (the curve's numbers: `python3 tools/report.py mining curve`) |
+| `mods/bubbas_wanderings/` (sites, `wanderer/`, `trade/`), `tools/wanderer-textures.py` | `../specs/wanderings/` |
 | `mods/bubbas_world_tweaks/` | `../specs/world-tweaks/` (golems, ropes/vines, glimmer, lava, generators, fortress, parasitic) |
 | `mods/bubbas_extra_recipes/`, `datapacks/` | `../specs/extra-recipes-mod.md`, `../specs/extra-recipes.md`, `../specs/pack-testing.md` |
 | `mods/testworldshots/`, `testworlds/`, `tools/build-testworld.py` | `../specs/testworld/` |
@@ -85,5 +88,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `mods/refmod/`, `datapacks/refpack/` | `../specs/reference-projects.md` |
 | any texture, `tools/*-textures.py`, `tools/pixelart.py`, `resourcepacks/` | `../specs/textures.md`, `art-todo.md` |
 | `decisions/`, `tools/dte.py`, `vendor/dte/` | `dte.md` |
+| `gradle/bubbas-deps.gradle`, `tools/one-mod-set.py`, any `fabric.mod.json` `depends` | `../specs/build.md` "Our mods as dependencies" |
+| `tools/probe.py` (playtest mirror), `tools/compat-test.py`, `tools/modrinth_fetch.py`, `.../bubbas_wanderings/test/ProbeClientGameTest` | `../specs/quality.md` "Which test", `../specs/compat.md` |
 | `player-docs/` | `../specs/player-docs.md` |
 | `.github/workflows/` | `../specs/quality.md` "CI on GitHub", `../specs/releasing.md` |

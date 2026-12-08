@@ -8,7 +8,7 @@ Owner's design (C6 detail, spec not leaf). Player page: `Totem of the Beginning.
 - **Item:** `bubbas_totems_artifacts:totem_of_the_beginning`, `stacksTo(1)`, `Rarity.RARE` (aqua name, a step above the other totems: it is a once-ever cairn gift), in the creative tab after Seeking. Never used up. Tooltip: "Use: the ground nearby slowly remembers how it began".
 - **Use:** the ground within 8 blocks ripples back toward how it generated over about 3 seconds (7 ticks a block), then a 60-second item cooldown sweep.
   - The pulse is a cylinder, as far up and down as out, from the player's feet.
-  - Without Reworked Mobs, or outside the overworld, it does nothing (PASS) and sets no cooldown, with no message. The client shows the use animation only in the overworld with Reworked Mobs installed.
+  - Outside the overworld it does nothing (PASS) and sets no cooldown, with no message. The client shows the use animation only in the overworld.
   - Item use sound: `SCULK_CATALYST_BLOOM` at pitch 0.5.
 - **Odds per pulse:** each eligible block goes back with a 12 % chance; a mined-out ore spot gets its ore back far more rarely (1.2 %), and only into empty space. A spot can be reverted again on the very next use: there is no hidden "recently reverted" window (B19 noHiddenCooldowns).
 - **Anti-ore-farming** rests on the low ore chance (a tenth of terrain's), ore only ever into air, and the visible 60 s cooldown.
@@ -54,8 +54,6 @@ Found only as a once-ever offering at some complete cairns (Reworked Mobs; `spec
 | Cairns that leave an offering | 0.30, picked from each site's seed (owner) | `EndermanTuning.OFFERING_SHARE` |
 | Offering timing | checked every 5 s while a player is within 96; 1 in 12 per check (about a minute) once complete with one of its endermen within 16 of the centre | `OFFERING_CHECK_TICKS`, `OFFERING_ONE_IN`, `OFFERING_WITNESS_RANGE` |
 | Offering spot | 2 blocks outside the cairn's footprint, side picked by the seed; appears with an enderman's teleport sound and portal particles (no enderman walks over to set it down) | `OFFERING_GAP` |
-
-`TotemsTuning.BEGINNING_RADIUS` (24) and `BEGINNING_TICKS_PER_BLOCK` (2) are no longer used by any code; remove them.
 
 ## Code
 

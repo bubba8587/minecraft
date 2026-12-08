@@ -1,12 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "fabric:all_mods_loaded",
-      "values": [
-        "bubbas_reworked_beacons"
-      ]
-    }
-  ],
   "parent": "bubbas_reworked_mobs:dead/fabricator",
   "criteria": {
     "heart": {
@@ -14,7 +6,6 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:echo_shard",
             "predicates": {
               "minecraft:custom_data": "{\"bubbas_reworked_mobs:fabricator_heart\":1b}"
             }

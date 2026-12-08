@@ -167,13 +167,7 @@
 					"trigger": "minecraft:location",
 					"conditions": {
 						"player": {
-							"type": "minecraft:entity_properties",
-							"entity": "this",
-							"predicate": {
-								"minecraft:location": {
-									"structures": "bubbas_totems_artifacts:relic_vault"
-								}
-							}
+							"type": "bubbas_totems_artifacts:in_relic_vault"
 						}
 					}
 				}
@@ -204,9 +198,6 @@
 			"parent": "relic_vault",
 			"frame": "goal",
 			"hidden": true,
-			"requires_mods": [
-				"bubbas_reworked_mobs"
-			],
 			"criteria": {
 				"crypt_vault": {
 					"trigger": "minecraft:player_generates_container_loot",
@@ -394,9 +385,6 @@
 			"icon": "bubbas_totems_artifacts:totem_of_the_beginning",
 			"parent": "root",
 			"frame": "goal",
-			"requires_mods": [
-				"bubbas_reworked_mobs"
-			],
 			"event": "beginning_ripple"
 		},
 		{
@@ -406,9 +394,6 @@
 			"icon": "beacon",
 			"parent": "root",
 			"frame": "goal",
-			"requires_mods": [
-				"bubbas_reworked_beacons"
-			],
 			"event": "beacon_warding"
 		},
 		{

@@ -37,6 +37,17 @@ public final class RelicTuning {
 	/** Chance of a shred in each chest (one roll). Vanilla chests and Reworked Mobs' by id. */
 	public static final Map<ResourceKey<LootTable>, Float> SHRED_LOOT = shredLoot();
 
+	/** How near (blocks) a player must be for a relic vault's vaults to wake: the whole room. */
+	public static final double VAULT_ACTIVATION_RANGE = 12.0;
+	/** Runes a 2 x 2 panel starts with already carved (right ones): from this many... */
+	public static final int SMALL_PRECARVED_MIN = 0;
+	/** ...up to this many. */
+	public static final int SMALL_PRECARVED_MAX = 3;
+	/** Runes a 3 x 3 panel starts with already carved: from this many... */
+	public static final int GRAND_PRECARVED_MIN = 2;
+	/** ...up to this many. */
+	public static final int GRAND_PRECARVED_MAX = 5;
+
 	private RelicTuning() {
 	}
 
@@ -84,7 +95,6 @@ public final class RelicTuning {
 		put(m, "bubbas_reworked_mobs:chests/nether_outpost", 0.30F);
 		put(m, "bubbas_reworked_mobs:chests/nether_outpost_room", 0.35F);
 		put(m, "bubbas_reworked_mobs:chests/fabricator_office", 0.25F);
-		put(m, "bubbas_reworked_mobs:chests/fabricator_office_with_gems", 0.25F);
 		put(m, "bubbas_reworked_mobs:gameplay/enderman_trade", 0.10F);
 		put(m, "bubbas_world_tweaks:chests/deepsea_fortress", 0.35F);
 		return Map.copyOf(m);

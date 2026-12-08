@@ -358,12 +358,8 @@ public class MobFactoryGameTest {
 
 	@GameTest
 	public void officeGemsCarryTheirEffect(GameTestHelper helper) {
-		if (!io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLink.gemsLoaded()) {
-			helper.succeed();
-			return;
-		}
 		ServerLevel level = helper.getLevel();
-		var table = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.OFFICE_WITH_GEMS);
+		var table = level.getServer().reloadableRegistries().getLootTable(io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.OFFICE);
 		var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
 				.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.ZERO)
 				.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
@@ -382,38 +378,14 @@ public class MobFactoryGameTest {
 		helper.succeed();
 	}
 
-	/**
-	 * The office table holds its harmful-gem pool behind a chance: the loaded table with Infused Gems, else the table
-	 * file (it loads only with that mod).
-	 */
+	/** The office table holds its harmful-gem pool behind a chance. */
 	@GameTest
 	public void officeTableHoldsAGemPool(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		if (io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLink.gemsLoaded()) {
-			var gems = io.github.bubba8587.shared.test.LootLook.matching(level, io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.OFFICE_WITH_GEMS,
-					e -> e.item().equals("bubbas_infused_gems:gem"));
-			helper.assertTrue(!gems.isEmpty() && gems.stream().allMatch(e -> e.chance() > 0.0F && e.chance() < 1.0F),
-					"the office gem pool, behind a chance: " + gems.stream().map(io.github.bubba8587.shared.test.LootLook.Entry::chance).toList());
-			helper.succeed();
-			return;
-		}
-		var file = io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs.id("loot_table/chests/fabricator_office_with_gems.json");
-		com.google.gson.JsonObject json;
-		try (var reader = level.getServer().getResourceManager().openAsReader(file)) {
-			json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
-		} catch (java.io.IOException e) {
-			throw helper.assertionException(net.minecraft.network.chat.Component.literal("can't read " + file + ": " + e));
-		}
-		com.google.gson.JsonObject gemPool = null;
-		for (var pool : json.getAsJsonArray("pools")) {
-			if (pool.toString().contains("bubbas_infused_gems:gem")) {
-				gemPool = pool.getAsJsonObject();
-			}
-		}
-		helper.assertTrue(gemPool != null && gemPool.has("condition") && gemPool.get("condition").toString().contains("minecraft:random_chance"),
-				"the gem pool has a 26.3 random_chance \"condition\": " + gemPool);
-		var ops = level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
-		net.minecraft.world.level.storage.loot.predicates.LootItemCondition.DIRECT_CODEC.parse(ops, gemPool.get("condition")).getOrThrow();
+		var gems = io.github.bubba8587.shared.test.LootLook.matching(level, io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLoot.OFFICE,
+				e -> e.item().equals("bubbas_infused_gems:gem"));
+		helper.assertTrue(!gems.isEmpty() && gems.stream().allMatch(e -> e.chance() > 0.0F && e.chance() < 1.0F),
+				"the office gem pool, behind a chance: " + gems.stream().map(io.github.bubba8587.shared.test.LootLook.Entry::chance).toList());
 		helper.succeed();
 	}
 
@@ -537,11 +509,11 @@ public class MobFactoryGameTest {
 	}
 
 	/**
-	 * Without a beacon mod, the floor beacon's core gives players in the area Mining Fatigue III, Weakness, Slowness.
+	 * The floor beacon (its Infused Gems gem, through Reworked Beacons) gives players in the area Mining Fatigue.
 	 * Its Fabricator also stands in for the secrets check ({@link #assertSecretsBuilt}), so that needs no build of its own.
 	 */
 	@GameTest(maxTicks = SETTLE + 120)
-	public void debuffsWithoutReworkedBeacons(GameTestHelper helper) {
+	public void floorBeaconDebuffsPlayers(GameTestHelper helper) {
 		ServerPlayer[] player = new ServerPlayer[1];
 		run(helper, FactoryDesign.Mob.SPIDER, (site, t) -> {
 			if (t == 0) {
@@ -550,11 +522,9 @@ public class MobFactoryGameTest {
 				BlockPos at = site.pad().south(6);
 				player[0].snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
 			} else if (t == 90) {
-				if (!Fabricators.beaconsLoaded()) {
-					MobEffectInstance fatigue = player[0].getEffect(MobEffects.MINING_FATIGUE);
-					helper.assertTrue(fatigue != null && fatigue.getAmplifier() == 2, "Mining Fatigue III");
-					helper.assertTrue(player[0].hasEffect(MobEffects.WEAKNESS) && player[0].hasEffect(MobEffects.SLOWNESS), "Weakness and Slowness");
-				}
+				var breakSpeed = net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_BREAK_SPEED;
+				helper.assertTrue(player[0].getAttributeValue(breakSpeed) < player[0].getAttributeBaseValue(breakSpeed),
+						"Mining Fatigue from the floor beacon's gem: break speed " + player[0].getAttributeValue(breakSpeed));
 				helper.getLevel().getServer().getPlayerList().remove(player[0]);
 				done(helper, site);
 			}

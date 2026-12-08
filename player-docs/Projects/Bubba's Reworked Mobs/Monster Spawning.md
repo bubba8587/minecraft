@@ -35,6 +35,6 @@ Monsters from the following keep their normal spawning:
 
 *Main article: [[Totem of Warding]]*
 
-- With [[Bubba's Totems & Artifacts]] and [[Bubba's Reworked Beacons]] installed, no monsters spawn naturally inside the area of a beacon holding a Totem of Warding, phantoms included.
+- With [[Bubba's Totems & Artifacts]] and [[Bubba's Reworked Beacons]], no monsters spawn naturally inside the area of a beacon holding a Totem of Warding, phantoms included.
 - Spawners, trial spawners, raids and bosses spawn as normal, but any monster that ends up inside a ward is pushed out.
 - No monster can enter a ward.

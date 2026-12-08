@@ -13,8 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import faithful32  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-RES16 = ROOT / "mods/bubbas_reworked_mobs/src/main/resources/assets/bubbas_reworked_mobs/textures"
-RES32 = ROOT / "mods/bubbas_reworked_mobs/src/main/resources/resourcepacks/bubbas_reworked_mobs_32x/assets/bubbas_reworked_mobs/textures"
+RES16 = ROOT / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures"
+RES32 = ROOT / "mods/bubbas_wanderings/src/main/resources/resourcepacks/bubbas_wanderings_32x/assets/bubbas_wanderings/textures"
 
 # (name, cloak_hue, cloak_sat_mul, cloak_val_mul, trim_hue, trim_sat_mul, trim_val_mul)
 VARIANTS = [

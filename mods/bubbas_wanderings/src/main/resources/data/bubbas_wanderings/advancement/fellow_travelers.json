@@ -1,0 +1,64 @@
+{
+  "parent": "minecraft:adventure/trade",
+  "criteria": {
+    "explorer": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "villager": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "bubbas_wanderings:wandering_explorer"
+          }
+        }
+      }
+    },
+    "apothecary": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "villager": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "bubbas_wanderings:wandering_apothecary"
+          }
+        }
+      }
+    },
+    "drover": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "villager": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "bubbas_wanderings:wandering_drover"
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "translate": "advancements.bubbas_wanderings.fellow_travelers.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_wanderings.fellow_travelers.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "apothecary"
+    ],
+    [
+      "drover"
+    ],
+    [
+      "explorer"
+    ]
+  ]
+}

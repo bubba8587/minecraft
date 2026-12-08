@@ -66,10 +66,6 @@ public final class TotemsTuning {
 	public static final long SEEK_BUDGET_NANOS = 2_000_000L;
 	/** Cached results kept. */
 	public static final int SEEK_CACHE_SIZE = 512;
-	/** Used: the ground within this many blocks goes back to how it generated. */
-	public static final int BEGINNING_RADIUS = 24;
-	/** Used: the ripple spreads one block every this many ticks. */
-	public static final int BEGINNING_TICKS_PER_BLOCK = 2;
 	/** Used: teleports to the block aimed at within this many blocks of the eyes. */
 	public static final double END_RANGE = 32.0;
 	/** Used: the cooldown after a teleport, shown with the item cooldown sweep. */
