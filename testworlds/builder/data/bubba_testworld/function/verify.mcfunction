@@ -183,6 +183,9 @@ execute if block 0 27 79 minecraft:air
 execute if block 4 34 83 minecraft:gold_block
 execute if block -4 20 75 minecraft:iron_block
 execute if data block -5 24 73 Items[{id:"bubbas_totems_artifacts:totem_of_warding"}]
+execute if data block 7 -60 100 Items[{id:"bubbas_totems_artifacts:totem_of_north_wind"}]
+execute if data block 7 -60 100 Items[{id:"bubbas_totems_artifacts:chisel"}]
+execute if data block 7 -60 100 Items[{id:"bubbas_totems_artifacts:relic_map_shred"}]
 execute if block 0 13 79 minecraft:air
 execute if block 0 49 79 minecraft:air
 execute if block 0 15 79 minecraft:deepslate_tiles
@@ -210,5 +213,8 @@ execute if entity @e[type=bubbas_wanderings:wandering_explorer,x=142,y=-60,z=14,
 execute if entity @e[type=bubbas_wanderings:wandering_apothecary,x=148,y=-60,z=14,distance=..4]
 execute if entity @e[type=bubbas_wanderings:wandering_drover,x=154,y=-60,z=14,distance=..4]
 execute if block 150 -60 -2 minecraft:loom
+execute if data block 152 -60 7 Items[{id:"bubbas_wanderings:wanderite"}]
+execute if data block 152 -60 7 Items[{id:"bubbas_wanderings:wanderite_block"}]
+execute unless entity @e[type=minecraft:creeper,x=130,y=-60,z=14,distance=..6]
 execute if block 172 -61 11 bubbas_world_tweaks:soulfire_lava
 

@@ -1,11 +1,13 @@
 # dte:B20
-"""Fetch Modrinth 26.3 Fabric mods (and their required dependencies) into build/compat-mods/, shared by
+"""Fetch Modrinth Fabric mods for our Minecraft version (gradle.properties `minecraft_version`) (and their required dependencies) into build/compat-mods/, shared by
 tools/compat-test.py and tools/probe.py.
 
     jars = fetch_all(["lithostitched@2.0.6", "tectonic"])   # slug or slug@version; pinned ones first
 
-Jars are cached under build/compat-mods/ (gitignored) so repeat runs don't re-download.
+Jars are cached under build/compat-mods/ (gitignored) so repeat runs don't re-download; every jar, cached or new, is
+checked against the SHA-512 Modrinth lists for it, and a download is written to a .tmp file and renamed when whole.
 """
+import hashlib
 import json
 import os
 import urllib.parse
@@ -13,7 +15,19 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE_DIR = os.path.join(ROOT, "build", "compat-mods")
-MC_VERSION = "26.3"
+
+
+def minecraft_version():
+	"""The root gradle.properties' minecraft_version (the version every mod targets)."""
+	with open(os.path.join(ROOT, "gradle.properties"), encoding="utf-8") as fh:
+		for line in fh:
+			key, sep, value = line.partition("=")
+			if sep and key.strip() == "minecraft_version":
+				return value.strip()
+	raise RuntimeError("no minecraft_version in gradle.properties")
+
+
+MC_VERSION = minecraft_version()
 UA = "bubba8587-minecraft-compat-test/1.0"
 SKIP_PROJECTS = {
 	"P7dR8mSH",  # fabric-api
@@ -46,13 +60,12 @@ def fetch_mod(slug_or_id, visited, version_id=None):
 	f = next((x for x in ver["files"] if x.get("primary")), ver["files"][0])
 	os.makedirs(CACHE_DIR, exist_ok=True)
 	dest = os.path.join(CACHE_DIR, f["filename"])
-	if not os.path.exists(dest):
-		print(f"[compat] downloading {slug_or_id} {ver['version_number']} -> {f['filename']}")
-		req = urllib.request.Request(f["url"], headers={"User-Agent": UA})
-		with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as out:
-			out.write(r.read())
-	else:
+	want = (f.get("hashes") or {}).get("sha512")
+	if os.path.exists(dest) and sha512(dest) == want:
 		print(f"[compat] cached {slug_or_id} {ver['version_number']} ({f['filename']})")
+	else:
+		print(f"[compat] downloading {slug_or_id} {ver['version_number']} -> {f['filename']}")
+		download(f["url"], dest, want)
 	jars = [dest]
 	for dep in ver.get("dependencies", []):
 		if dep.get("dependency_type") == "required" and dep.get("project_id"):
@@ -60,6 +73,33 @@ def fetch_mod(slug_or_id, visited, version_id=None):
 			if pid not in visited and pid not in SKIP_PROJECTS:
 				jars.extend(fetch_mod(pid, visited, dep.get("version_id")))
 	return jars
+
+
+def sha512(path):
+	h = hashlib.sha512()
+	with open(path, "rb") as fh:
+		for block in iter(lambda: fh.read(1 << 20), b""):
+			h.update(block)
+	return h.hexdigest()
+
+
+def download(url, dest, want):
+	"""url to dest through dest.tmp, renamed only when its SHA-512 matches Modrinth's."""
+	if not want:
+		raise RuntimeError(f"Modrinth lists no SHA-512 for {url}")
+	tmp = dest + ".tmp"
+	req = urllib.request.Request(url, headers={"User-Agent": UA})
+	try:
+		with urllib.request.urlopen(req, timeout=60) as r, open(tmp, "wb") as out:
+			for block in iter(lambda: r.read(1 << 20), b""):
+				out.write(block)
+		got = sha512(tmp)
+		if got != want:
+			raise RuntimeError(f"{os.path.basename(dest)}: SHA-512 {got[:16]}... is not Modrinth's {want[:16]}...")
+		os.replace(tmp, dest)
+	finally:
+		if os.path.exists(tmp):
+			os.remove(tmp)
 
 
 def find_pinned_version(slug, number):

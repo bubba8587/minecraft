@@ -16,7 +16,7 @@ A **rune monolith** is a pair of tall stone pillars, about 6 blocks high and 3 o
 
 ## Generation
 
-- Each pillar is carved on 2 or 3 of its sides, and the two pillars carry the same runes.
+- Each pillar is carved on 2 or 3 of its sides, each facing open air, and the two pillars carry the same runes.
 - The twin's runes can be laid out the same way, turned a quarter turn, or flipped upside down.
 - One face is left blank: that's the one to fill.
 

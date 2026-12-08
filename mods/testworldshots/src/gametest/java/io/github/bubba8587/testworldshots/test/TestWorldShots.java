@@ -218,15 +218,17 @@ public class TestWorldShots implements FabricClientGameTest {
 		}
 	}
 
-	/** Stone generators (x 40..45, z 96..106): mines each slot, pours lava in the crying obsidian one, checks what forms. */
+	/** Stone generators (x 40..45, z 96..106): mines each slot, pours lava in the crying obsidian bay's pit, checks what forms. */
 	private void generators() {
 		shot("showcase_generators", 35, -54, 101, 43, -60.5, 101);
 		shot("showcase_generator_signs", 37.2, -58.4, 99, 39, -59.5, 99);
 		for (int z : new int[] {97, 101, 103, 105}) {
 			world.getServer().runCommand("setblock 42 -60 " + z + " minecraft:air");
 		}
-		world.getServer().runCommand("setblock 42 -60 99 minecraft:lava");
-		context.waitTicks(60);
+		world.getServer().runCommand("setblock 42 -60 99 bubbas_world_tweaks:soulfire_lava");
+		world.getServer().runCommand("setblock 43 -59 99 minecraft:lava");
+		context.waitTicks(80);
+		world.getServer().runCommand("setblock 43 -59 99 minecraft:air");
 		world.getServer().runOnServer(server -> {
 			Object[][] expected = {{97, Blocks.COBBLED_DEEPSLATE}, {99, Blocks.CRYING_OBSIDIAN}, {101, Blocks.BASALT},
 					{103, Blocks.BLACKSTONE}, {105, Blocks.NETHERRACK}};

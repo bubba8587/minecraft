@@ -26,7 +26,7 @@ import time
 from modrinth_fetch import ROOT, fetch_all, gradle_env
 
 MOD = "bubbas_wanderings"
-DEFAULT_OUT = "/tmp/claude-0/s/307034464605/scratchpad/probe.png"
+DEFAULT_OUT = os.path.join(ROOT, "build", "probe.png")  # one file, overwritten each run
 
 
 def main():
