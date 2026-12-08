@@ -3,7 +3,7 @@ type: mod
 minecraft: "26.3"
 status: active
 modrinth:
-requires: [Fabric API, Stormie's Spiders]
+requires: [Fabric API, Stormie's Spiders, Bubba's Reworked Beacons, Bubba's Infused Gems, Bubba's Totems & Artifacts, Bubba's World Tweaks]
 side: client and server
 ---
 # Bubba's Reworked Mobs
@@ -131,7 +131,7 @@ side: client and server
 - Their graves hold skeletons that never wake.
 - Many have a crypt below (a pauper's ossuary, a family vault or a noble crypt) whose sleepers do wake.
 - Gravestones work like signs, and players can cut their own in a stonecutter.
-- With [[Bubba's Infused Gems]], the dead in noble crypts wear gemmed armor (see [[Noble Finery]]).
+- The dead in noble crypts wear [[Bubba's Infused Gems]] gemmed armor (see [[Noble Finery]]).
 
 ## Spiders
 
@@ -220,7 +220,7 @@ side: client and server
 
 ## Installation
 
-- Installs like any Fabric mod (see [[Installing Fabric Mods]]); needed on both the server and every player's game.
+- Installs like any Fabric mod (see [[Installing Fabric Mods]]); needed on both the server and every player's game, together with Stormie's Spiders, [[Bubba's Reworked Beacons]], [[Bubba's Infused Gems]], [[Bubba's Totems & Artifacts]] and [[Bubba's World Tweaks]] (and the mods they need in turn).
 - Sleeping undead generate in [[Crypt Yards]] and their crypts.
 - They are in the creative inventory under the **Bubba's Reworked Mobs** tab (a lying zombie is its own entry).
 - Every feature can be tried in the [[Bubba Test World]].
@@ -229,7 +229,7 @@ side: client and server
 
 - The mod comes with vanilla-style 16x textures.
 - Its 32x textures, in the style of Faithful 32x, come in a separate resource pack, **Bubba's Mods 32x**, which covers all of Bubba's mods (see [[Installing Resource Packs]]).
-- Put it above Faithful 32x when using that pack.
+- **Bubba's Mods 32x** goes above Faithful 32x when both are used.
 
 ## Compatibility
 

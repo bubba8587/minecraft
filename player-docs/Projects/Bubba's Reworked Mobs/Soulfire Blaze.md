@@ -26,7 +26,7 @@ A **Soulfire Blaze** is a blue blaze that burns with soul fire, summoned by the 
 - Where a charge lands, it leaves soul fire on soul sand and soul soil, and ordinary fire everywhere else.
 - Water and other fire rules work as for a blaze.
 - A player with [[Soulguard]] (for example from the [[Wither Captain#Captain's Helm|Captain's Helm]]) is not set alight by soulfire charges, and the hit hurts only as much as a blaze's (5). Undead take a blaze's 5 too.
-- [[Soulfire#Fire Resistance|Fire Resistance]] cuts a hit to 2.5 but doesn't stop the soul-burning, and a [[Soulfire#Totems|Totem of Undying]] doesn't save you from one.
+- [[Soulfire#Fire Resistance|Fire Resistance]] cuts a hit to 2.5 but doesn't stop the soul-burning, and a [[Soulfire#Totems|Totem of Undying]] doesn't save a player from one.
 
 ## Drops
 

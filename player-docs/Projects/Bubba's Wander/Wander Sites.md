@@ -97,7 +97,7 @@ A **Wander site** is a small group of natural blocks, a few blocks across, that 
 
 ## Payout
 
-- A solved site pays one [[Wanderite]], which pops up out of the site: out of the gap that was opened, on top of whatever was put back or lit, out of the water at a dive, in front of a rune pattern's wall, over a wishing well's rim, or out of a look-through's arch. A [[Hanging Bell]] and [[Glide Rings]] put it straight into your inventory instead.
+- A solved site pays one [[Wanderite]], which pops up out of the site: out of the gap that was opened, on top of whatever was put back or lit, out of the water at a dive, in front of a rune pattern's wall, over a wishing well's rim, or out of a look-through's arch. A [[Hanging Bell]] and [[Glide Rings]] put it straight into the player's inventory instead.
 - A short rising tune plays: four note block chimes, the last doubled by a bell, heard about 16 blocks away.
 - Green sparkles, white end rod sparkles and wax sparkles burst from the site.
 - Each site pays once; solving it again does nothing.

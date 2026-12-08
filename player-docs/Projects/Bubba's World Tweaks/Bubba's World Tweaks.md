@@ -3,7 +3,7 @@ type: mod
 minecraft: "26.3"
 status: active
 modrinth:
-requires: [Fabric API]
+requires: [Fabric API, Bubba's Reworked Mobs, Bubba's Extra Recipes (companion mod)]
 side: client and server
 ---
 # Bubba's World Tweaks
@@ -73,7 +73,7 @@ side: client and server
 - [[Amethyst Golem]]: records note block tunes and sings them back in amethyst from its jukebox; dances to discs and chimes to vibrations.
 - [[Scuttler Golem]]: a sculk ant that carries a whole barrel underground from a pickup to a drop-off.
 - [[Stoker Golem]]: a walking furnace that keeps nearby furnaces, smokers and blast furnaces cooking from nearby chests.
-- [[Tether Golem]]: a hovering Lodestone construct that follows you with a tidy End Rod return trail and shuttles leashed players, mobs or boats between up to 4 Lodestones; you hang under it and swing freely.
+- [[Tether Golem]]: a hovering Lodestone construct that follows the player with a tidy End Rod return trail and shuttles leashed players, mobs or boats between up to 4 Lodestones; a leashed player hangs under it and swings freely.
 
 ## Ropes and Swinging Vines
 
@@ -86,16 +86,16 @@ side: client and server
 
 *Main article: [[The Glimmer]]*
 
-- Sneak + use Glowstone Dust on an Allay to create a golden **Glimmer** that flies to an open spot when you stop somewhere dark, settles there and ramps up to full light level 15 while you work. Several Glimmers each take their own spot.
+- Sneak + use Glowstone Dust on an Allay to create a golden **Glimmer** that flies to an open spot when the player stops somewhere dark, settles there and ramps up to full light level 15 while the player works. Several Glimmers each take their own spot.
 
 ## Advancements
 
-World Tweaks has its own advancement tab: ride a geyser, make stone from a lava generator, find a Deep-Sea Fortress and feel its conduit, let Parasitic gear feed, watch the golems work, build and ride a Tether Golem, make a Glimmer and let it light the dark, swing on ropes and wild vines, and catch every lava fish. A few stay hidden until earned. With [[Bubba's Extra Recipes]], one more for riding a geyser with a Glider on.
+World Tweaks has its own advancement tab: ride a geyser, make stone from a lava generator, find a Deep-Sea Fortress and feel its conduit, let Parasitic gear feed, watch the golems work, build and ride a Tether Golem, make a Glimmer and let it light the dark, swing on ropes and wild vines, and catch every lava fish. A few stay hidden until earned. One more is for riding a geyser with a [[The Glider|Glider]] on.
 
 ## Installation
 
 - Installs like any Fabric mod (see [[Installing Fabric Mods]]).
-- Needed on both the server and every player's game.
+- Needed on both the server and every player's game, together with [[Bubba's Reworked Mobs]] and the [[Extra Recipes Companion Mod]] (and the mods they need in turn).
 
 ## Textures
 
@@ -105,8 +105,9 @@ World Tweaks has its own advancement tab: ride a geyser, make stone from a lava 
 
 ## Compatibility
 
-- Requires Fabric API and works on its own.
-- The geyser lift suits the Glider from [[Bubba's Extra Recipes]], but doesn't need it.
+- Requires Fabric API.
+- Requires [[Bubba's Reworked Mobs]]: [[Soulfire Lava]] burns with its [[Soulfire]], fishing in Soulfire Lava needs a [[Soulguard]] rod, and blazes that touch it become [[Soulfire Blaze|Soulfire Blazes]].
+- Requires the [[Extra Recipes Companion Mod]]: geysers suit its [[The Glider|Glider]] (circling one climbs), and its Quartz Shards turn up in lava fishing junk.
 
 ## See also
 

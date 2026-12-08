@@ -9,7 +9,7 @@
 > | **Stackable** | No |
 > | **Obtained** | Found in chests, trial chamber vaults and relic vaults |
 > | **Held range** | 8 blocks |
-> | **Works in a beacon** | Yes, with [[Bubba's Reworked Beacons]] |
+> | **Works in a beacon** | Yes ([[Bubba's Reworked Beacons]]) |
 
 The **Totem of Gathering** is an artifact that pulls in dropped items.
 

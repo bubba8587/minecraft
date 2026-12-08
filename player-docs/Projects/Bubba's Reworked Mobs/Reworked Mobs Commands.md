@@ -54,10 +54,11 @@
 
 **Syntax:**
 - `/bubbas_reworked_mobs graveyard build <lone|small|medium|large> <kept|overgrown|sunken|collapsed|nearly_gone> <none|pauper|family|noble>`
-- `/bubbas_reworked_mobs graveyard place [crypt|nocrypt [<seed>]]` builds an overgrown yard, with a family vault (the default) or without one.
+- `/bubbas_reworked_mobs graveyard place [crypt|nocrypt [<seed>]]` builds an overgrown yard, with a family crypt (the default) or without one. The seed sets only its size (15, 17 or 19 blocks each way).
 
 - The yard is built with its gate at the player's feet, running south.
-- A yard built by command is ordinary blocks, not a structure, so `/locate` does not find it.
+- `build` makes the yard at its size's largest, with a random layout.
+- A yard built by command counts as a crypt yard for advancements and will-o'-wisps, but `/locate` does not find it.
 
 ### camp
 

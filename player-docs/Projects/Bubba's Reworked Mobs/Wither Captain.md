@@ -93,12 +93,12 @@ Limits:
 |---|---|---|
 | Nether star | 4 Nether Star Shards (anywhere in the grid) | 1 Nether star |
 
-- With [[Bubba's Infused Gems]], nether stars make the strongest base gems (see [[Making Infused Gems]]).
+- In [[Bubba's Infused Gems]], nether stars make the strongest base gems (see [[Making Infused Gems]]).
 
 ## Textures
 
 - The Wither Captain, its helm and the shard have vanilla-style 16x textures, with 32x versions in **Bubba's Mods 32x**.
-- The Wither Captain and Soulfire Blaze spawn eggs use the vanilla wither skeleton and blaze egg icons.
+- The Wither Captain spawn egg is a wither skeleton egg with the Captain's Helm horns; the Soulfire Blaze spawn egg is a blaze egg in Soulfire colours. Both have 16x and 32x versions.
 
 ## See also
 

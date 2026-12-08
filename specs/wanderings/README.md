@@ -14,7 +14,7 @@
 - **Sites keep their distance** (owner, 2026-12-07, after a flat tundra crowded with sites and look-throughs): spacing is enforced, not only made rarer by chance. Two surface sites are never closer than about 8 chunks, no surface or shallow cave site comes within 48 blocks of a Wander structure, and no two different Wander structures come within 64 blocks of each other ([Spacing](#spacing)).
 - **Hanging bells hang in big spaces** (owner, 2026-12-07): a 3 by 3 roof, the bell chained down from it, and a 3 by 3 column of air about 10 deep beneath.
 - **Wanderite trade tier** at all four traders: the vanilla Wandering Trader, Explorer, Apothecary and Drover (see [Wanderite trades](#wanderite-trades)).
-- **The Wandering Visitors live here** (owner): the Wandering Explorer, Apothecary and Drover belong to Wanderings, so all four traders and their Wanderite trades are one mod. Reworked Mobs keeps trader posts and never depends on Wanderings.
+- **The Wandering Visitors live here** (owner): the Wandering Explorer, Apothecary and Drover belong to Wander, so all four traders and their Wanderite trades are one mod. Reworked Mobs keeps trader posts and never depends on Wander.
 
 ## How it works
 
@@ -99,7 +99,7 @@ An item (`bubbas_wanderings:wanderite`, uncommon rarity), in the Ingredients tab
 
 ## Advancements
 
-From `advancements.json` (`tools/advancements.py`), in the vanilla Adventure tab: **Off the Beaten Path** (first Wanderite in the inventory) and its child **Seen It All** (challenge, 100 xp), one criterion per site kind on the mod's `bubbas_wanderings:event` trigger. Two kinds also have their own task under Off the Beaten Path, on the same events: **I Spy** (`look_through`, `solved_look_through`: a look-through solved with the Spyglass) and **Well Wishes** (`wishing_well`, `solved_wishing_well`); they still count toward Seen It All. Every payout sends `solved_<kind>` to the players within `SOLVE_CREDIT_RANGE` (16) blocks of the site, so co-op solves count for everyone there. A new kind needs its criterion in `advancements.json`: the core test `solvesCountTowardTheChecklist` fails until the checklist names every kind. **Fellow Travelers** (goal, `bubbas_wanderings:fellow_travelers`, under vanilla's "What a Deal!"): trade with an Explorer, an Apothecary and a Drover. Reworked Mobs' "Open for Business" (trade at a trader post) counts any entity in `#bubbas_reworked_mobs:trader_post_traders`; Wanderings adds its three Visitors to that tag from its own jar.
+From `advancements.json` (`tools/advancements.py`), in the vanilla Adventure tab: **Off the Beaten Path** (first Wanderite in the inventory) and its child **Seen It All** (challenge, 100 xp), one criterion per site kind on the mod's `bubbas_wanderings:event` trigger. Two kinds also have their own task under Off the Beaten Path, on the same events: **I Spy** (`look_through`, `solved_look_through`: a look-through solved with the Spyglass) and **Well Wishes** (`wishing_well`, `solved_wishing_well`); they still count toward Seen It All. Every payout sends `solved_<kind>` to the players within `SOLVE_CREDIT_RANGE` (16) blocks of the site, so co-op solves count for everyone there. A new kind needs its criterion in `advancements.json`: the core test `solvesCountTowardTheChecklist` fails until the checklist names every kind. **Fellow Travelers** (goal, `bubbas_wanderings:fellow_travelers`, under vanilla's "What a Deal!"): trade with an Explorer, an Apothecary and a Drover. Reworked Mobs' "Open for Business" (trade at a trader post) counts any entity in `#bubbas_reworked_mobs:trader_post_traders`; Wander adds its three Visitors to that tag from its own jar.
 
 ## Numbers
 
@@ -171,7 +171,7 @@ Realized with spacing enforced (`structuresnatural`, seed 20261207, real biomes,
 
 ## Compatibility
 
-Bubba's mods are built and tested as one set (B22 oneModSet). Wanderings requires Totems & Artifacts, Reworked Mobs and Infused Gems (`fabric.mod.json` `depends`); the build compiles against Totems & Artifacts and Reworked Mobs, and every mod it requires (and theirs) is on the dev and test runtime (`specs/build.md`, "Our mods as dependencies").
+Bubba's mods are built and tested as one set (B22 oneModSet). Wander requires Totems & Artifacts, Reworked Mobs and Infused Gems (`fabric.mod.json` `depends`); the build compiles against Totems & Artifacts and Reworked Mobs, and every mod it requires (and theirs) is on the dev and test runtime (`specs/build.md`, "Our mods as dependencies").
 
 | Mod | Adds | Status |
 |---|---|---|
@@ -293,7 +293,7 @@ Structures:
 - Unit (`PlansTest`): summits found on a cone, climbed to the higher top nearby, found from a mountain's flank, none past the climb, below min Y or under water; look-throughs on flat land (in range, facing the pumpkin, within the skew), the pumpkin always in its start chunk and the arch within 7 chunks over 400 starts, neighbouring cells' pumpkins at least the separation apart (read from `look_throughs.json`), none across a ridge, never a pumpkin out over the sea on a coast (a start chunk at sea plans none), a peak view down a mountain with a flat top.
 - Client parts `structures` and `structuresnatural` (`specs/quality.md`).
 
-The whole set's tick budget lives here because Wanderings' test game loads the most of the set: milestone `BusySceneGameTest.busySceneStaysInBudget` and report `BusySceneReports.busyScene` (`specs/quality.md` "Tick budget").
+The whole set's tick budget lives here because Wander' test game loads the most of the set: milestone `BusySceneGameTest.busySceneStaysInBudget` and report `BusySceneReports.busyScene` (`specs/quality.md` "Tick budget").
 
 Trades and Visitors:
 

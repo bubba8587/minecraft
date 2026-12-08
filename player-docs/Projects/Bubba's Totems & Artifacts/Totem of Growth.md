@@ -9,7 +9,7 @@
 > | **Stackable** | No |
 > | **Obtained** | Found in chests, trial chamber vaults and relic vaults |
 > | **Held range** | 8 blocks |
-> | **Works in a beacon** | Yes, with [[Bubba's Reworked Beacons]] |
+> | **Works in a beacon** | Yes ([[Bubba's Reworked Beacons]]) |
 
 The **Totem of Growth** is an artifact that makes plants grow faster and plants dropped seeds.
 

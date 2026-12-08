@@ -24,7 +24,7 @@ A **rune pattern** is a short row or small grid of carved runes on a cave wall, 
 
 ## Solving
 
-- Carve the rune the pattern needs on the blank face with a [[Chisel]]: each use carves the next rune, or sneak and use it while looking at the sky to pick one. Middle-clicking a carved face with the Chisel picks that face's rune, so you can copy one straight off the wall.
+- Carve the rune the pattern needs on the blank face with a [[Chisel]]: each use carves the next rune, or sneak and use it while looking at the sky to pick one. Middle-clicking a carved face with the Chisel picks that face's rune, so one can be copied straight off the wall.
 - The runes light up, glyphs drift to the Wanderite as it pops out in front of the wall, and 2 seconds later the runes vanish with a puff of sparkles.
 - A wrong rune can simply be carved over.
 

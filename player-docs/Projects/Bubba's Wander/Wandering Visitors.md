@@ -7,7 +7,7 @@
 > |---|---|
 > | **Type** | Passive trading mobs |
 > | **Visitors** | Wandering Explorer, Wandering Apothecary, Wandering Drover |
-> | **Spawning** | Share the vanilla Wandering Trader's spawns; with [[Bubba's Reworked Mobs]], its [[Trader Posts]] too |
+> | **Spawning** | Share the vanilla Wandering Trader's spawns, [[Trader Posts]] included |
 > | **Spawn eggs** | Yes, after the Wandering Trader's in the Spawn Eggs tab |
 
 The **Wandering Visitors** are three specialist travelers that share the vanilla Wandering Trader's spawns.

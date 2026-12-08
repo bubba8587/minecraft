@@ -2,13 +2,13 @@
 
 This tutorial describes the **Bubba Test World**, a ready-made creative world with stations for trying the projects' features, and how to get a fresh copy of it.
 
-- Some features have no station in this world: [[Drowned]], [[Ancient Fabricators]], [[Trader Posts]], Nether outposts and [[Bubba's Reworked Mining]].
-- All but Reworked Mining have natural examples in the **Bubba Natural World** (below).
+- Some features have no station in this world: [[Drowned]], [[Ancient Fabricators]], [[Trader Posts]] and Nether outposts.
+- All of them have natural examples in the **Bubba Natural World** (below).
 
 ## Getting the world
 
 - The test world is a standalone save included with the project repository for trying features without building a world from scratch.
-- Treat any installed copy as your own sandbox; copy in a fresh version whenever you want to reset all stations.
+- An installed copy is a sandbox: copying in a fresh version resets every station.
 
 ## World settings
 
@@ -32,7 +32,22 @@ This tutorial describes the **Bubba Test World**, a ready-made creative world wi
 | Creeper grove | Far east, past the gem workshop: a clearing with trees and a wall, one [[Creepers|creeper]] peeking from cover and one on open ground. Signs give snowballs and a bow, switch game mode, and put the grove back after an explosion. |
 | Cairn preview | North-east of the spawn point: a single hand-built enderman cairn on a small hill, to look at; no endermen tend it. |
 | Cairns and endermen | Far west; the **Cairns** sign at the spawn point teleports there. Three finished [[Endermen|enderman cairns]], and a yard where builder endermen finish a cairn and caretakers jump farmland back to dirt, take down a dirt pillar and fill a pit. A ring of endermen stands vigil around a finished cairn. A sign puts the yard back, another brings new endermen. |
+| New Wing | Far east; the **New Wing** sign at the spawn point teleports there. Stations for the golems, ropes, the Glimmer, the wandering traders, lava fishing and [[Bubba's Reworked Mining]]. See below. |
 | Showcase | Far south, past the boss arena (a sign at the spawn point points there). A chest of every totem with seeds for Growth, an animal pen for Herding, a lava pool and a sulfur geyser for [[Bubba's World Tweaks]]. Up the stairs on a stone hill: a [[Crypt Yards|crypt yard]] with each kind of crypt (pauper, family, noble) and yards in every state of decay, a [[Monster Camps|camp]] of every kind, a cave with a [[Spiders|spider nest]], and a grove with a giant spider and its webs. |
+
+## New Wing
+
+- The **New Wing** is a row of stations east of the spawn point, for [[Bubba's World Tweaks]], [[Bubba's Wander]] and [[Bubba's Reworked Mining]].
+- The **New Wing** click sign at the spawn point teleports there; a **Back to Hub** click sign returns.
+
+| Station | What to try |
+|---|---|
+| Golem yard | A live [[Amethyst Golem]] with note blocks and a jukebox, a [[Scuttler Golem]] between two sculk pads and a barrel, a [[Stoker Golem]] by a blast furnace, a smoker and a chest of coal, raw iron and beef, and a [[Tether Golem]] gondola: two platforms with hanging lodestones and a live Tether Golem and pig. A chest holds leads, carved pumpkins, lodestones and all four golem spawn eggs. |
+| Rope and vines course | A loom with a chest of wool, vines, rope, swinging vines and tripwire hooks; two stone towers with tripwire hooks wired to redstone lamps; two jungle trees with a canopy gap for swinging. See [[Ropes and Swinging Vines]]. |
+| Glimmer cave | A sealed dark room with a live [[The Glimmer|Glimmer]] and a chest of allay spawn eggs, glowstone dust and Glimmer spawn eggs. |
+| Wandering traders plaza | Stalls for the Wandering Explorer, Apothecary and Drover and the vanilla Wandering Trader, and a chest of emeralds, maps, banners, reagents, farm goods, spawn eggs, [[Wanderite]] and Blocks of Wanderite. See [[Wandering Visitors]]. |
+| Lava fishing | A lava pool and a [[Soulfire Lava]] pool, with a chest of fishing rods enchanted with Fire Fishing and Soulguard. See [[Lava Fishing]]. |
+| Mining wall | Walls of stone, deepslate, deepslate iron ore and deepslate diamond ore, and a chest with every pickaxe tier (quartz included) and quartz armor. See [[Mining Curve]]. |
 
 ## Bubba Natural World
 

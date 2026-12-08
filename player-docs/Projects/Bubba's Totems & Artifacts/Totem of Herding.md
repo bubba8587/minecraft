@@ -8,7 +8,7 @@
 > | **Type** | Artifact (item) |
 > | **Stackable** | No |
 > | **Obtained** | Found in village chests, trial chamber vaults and relic vaults |
-> | **Works in a beacon** | Yes, with [[Bubba's Reworked Beacons]] |
+> | **Works in a beacon** | Yes ([[Bubba's Reworked Beacons]]) |
 
 The **Totem of Herding** is an artifact for moving and keeping animals.
 

@@ -151,7 +151,7 @@ What else sets a gem's strength:
 
 *See also: [[Beacon]]*
 
-- With [[Bubba's Reworked Beacons]], a finished Gem can be placed in a beacon's item slot. It stays in the beacon and can be taken out again.
+- A finished Gem can be placed in a [[Bubba's Reworked Beacons]] beacon's item slot. It stays in the beacon and can be taken out again.
 
 - The beacon gives the gem's effects, as if worn, to **every living thing in its area**: players and mobs, including the player who built it. A harmful gem makes a trap for everyone; only the player's own gems protect against it.
 - Everything on the gem counts: its main effect, its bonus and its drawback.

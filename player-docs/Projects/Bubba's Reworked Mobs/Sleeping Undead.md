@@ -32,7 +32,7 @@ A **sleeping undead** is a dormant skeleton, zombie, husk, stray or drowned that
 - Once awake it becomes a [[Woken Undead|woken undead]] with the same gear.
 - **Back to sleep at dawn:** undead that were awake during the night and have nothing to fight at sunrise walk to the nearest dark, covered spot within about 16 blocks (an open grave, a crypt niche, a dim roofed corner) and become sleepers again, keeping their gear and loot.
   - A cleared crypt slowly fills up again if survivors are left in it.
-- **Fire:** a lit campfire, soul campfire or fire keeps idle monsters that fear fire about 6 blocks away. A monster busy with something (a creeper hissing or watching you, a spider resting in its web, an enderman at work, a bogged in hiding) carries on until it is idle.
+- **Fire:** a lit campfire, soul campfire or fire keeps idle monsters that fear fire about 6 blocks away. A monster busy with something (a creeper hissing or watching a player, a spider resting in its web, an enderman at work, a bogged in hiding) carries on until it is idle.
   - A monster already chasing someone ignores it.
   - Nether mobs and fire-proof mobs don't care.
   - An unlit campfire does nothing.

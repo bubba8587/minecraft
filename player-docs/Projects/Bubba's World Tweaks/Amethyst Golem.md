@@ -74,7 +74,6 @@ An **Amethyst Golem** is a small lilac golem that records tunes played on note b
 ## Notes
 
 - Its singing is ordinary sound. It isn't a vibration, so other golems and sculk don't hear it.
-- A jukebox that was already in the world before the mod was installed is only found after it is broken and placed again.
 
 ## See also
 

@@ -364,7 +364,7 @@ Built: source `mods/bubbas_infused_gems/advancements.json` (`python3 tools/advan
 
 ---
 
-## Wanderings (`bubbas_wanderings`), Adventure tab
+## Wander (`bubbas_wanderings`), Adventure tab
 
 | Title | Description | Frame | XP | Icon | Parent |
 |---|---|---|---|---|---|
@@ -374,7 +374,7 @@ Built: source `mods/bubbas_infused_gems/advancements.json` (`python3 tools/advan
 | **Well Wishes** | Drop an offering into a wishing well and get something back | task | — | `gold_nugget` | Off the Beaten Path |
 | **Fellow Travelers** | Trade with a Wandering Explorer, a Wandering Apothecary and a Wandering Drover | goal | — | `filled_map` | `minecraft:adventure/trade` |
 
-<details><summary>Triggers (Wanderings — 5 total: 2 V, 3 C)</summary>
+<details><summary>Triggers (Wander — 5 total: 2 V, 3 C)</summary>
 
 Source: `mods/bubbas_wanderings/advancements.json`; C is the `bubbas_wanderings:event` trigger, sent to players within 16 blocks of a site when it pays.
 
@@ -426,7 +426,7 @@ Source: `mods/bubbas_wanderings/advancements.json`; C is the `bubbas_wanderings:
 | Reworked Beacons | 5 | 0 | 2 | 3 |
 | Reworked Mining | 9 | 0 | 5 | 4 |
 | Extra Recipes | 8 | 0 | 7 | 1 |
-| Wanderings | 1 | 0 | 1 | 0 |
+| Wander | 1 | 0 | 1 | 0 |
 | **Total** | **110** | **9** | **54** | **65** |
 
 ## Owner calls (settled 2026-12-04: "go for it", drafted defaults)
