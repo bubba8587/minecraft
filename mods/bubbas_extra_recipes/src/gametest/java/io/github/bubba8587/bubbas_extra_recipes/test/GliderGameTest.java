@@ -1,6 +1,7 @@
 // dte:C3
 package io.github.bubba8587.bubbas_extra_recipes.test;
 
+import io.github.bubba8587.bubbas_extra_recipes.ExtraRecipesTuning;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -59,7 +60,7 @@ public class GliderGameTest {
 		helper.assertTrue(equippable != null && equippable.slot() == EquipmentSlot.CHEST, "equippable: " + equippable);
 		helper.assertValueEqual(equippable.assetId().orElseThrow(), ModItems.GLIDER_ASSET, "equipment asset");
 		helper.assertTrue(glider.isDamageableItem() && glider.getDamageValue() == 0, "glider not damageable: " + glider.getComponents());
-		helper.assertValueEqual(glider.getMaxDamage(), ModItems.GLIDER_DURABILITY, "max durability");
+		helper.assertValueEqual(glider.getMaxDamage(), ExtraRecipesTuning.GLIDER_DURABILITY, "max durability");
 		helper.assertTrue(glider.isValidRepairItem(new ItemStack(Items.PHANTOM_MEMBRANE)), "not repaired by phantom membrane");
 		helper.assertTrue(!glider.isValidRepairItem(new ItemStack(Items.DIAMOND)), "repaired by diamond");
 		helper.assertTrue(glider.is(ItemTags.DURABILITY_ENCHANTABLE) && glider.is(ItemTags.EQUIPPABLE_ENCHANTABLE),
@@ -81,15 +82,15 @@ public class GliderGameTest {
 		ItemStack worn = player.getItemBySlot(EquipmentSlot.CHEST);
 		helper.assertValueEqual(worn.getDamageValue(), 10, "damage after 200 gliding ticks (one point a second)");
 
-		worn.setDamageValue(ModItems.GLIDER_DURABILITY - 2);
+		worn.setDamageValue(ExtraRecipesTuning.GLIDER_DURABILITY - 2);
 		fallFly(player, 19);
 		worn = player.getItemBySlot(EquipmentSlot.CHEST);
-		helper.assertTrue(worn.is(ModItems.GLIDER) && worn.getDamageValue() == ModItems.GLIDER_DURABILITY - 1,
+		helper.assertTrue(worn.is(ModItems.GLIDER) && worn.getDamageValue() == ExtraRecipesTuning.GLIDER_DURABILITY - 1,
 				"glider at its last point: " + worn + " damage " + worn.getDamageValue());
 		fallFly(player, 20);
 		helper.assertTrue(!player.isFallFlying(), "still fall flying on a glider with 1 durability");
 		worn = player.getItemBySlot(EquipmentSlot.CHEST);
-		helper.assertTrue(worn.is(ModItems.GLIDER) && worn.getDamageValue() == ModItems.GLIDER_DURABILITY - 1,
+		helper.assertTrue(worn.is(ModItems.GLIDER) && worn.getDamageValue() == ExtraRecipesTuning.GLIDER_DURABILITY - 1,
 				"glider broke or kept wearing: " + worn);
 		helper.assertTrue(!LivingEntity.canGlideUsing(worn, EquipmentSlot.CHEST), "can glide at 1 durability");
 		helper.succeed();
