@@ -1,6 +1,7 @@
 // dte:A3
 package io.github.bubba8587.bubbas_infused_gems.advancement;
 
+import io.github.bubba8587.bubbas_infused_gems.InfusedGemsTuning;
 import io.github.bubba8587.bubbas_infused_gems.balance.Balance;
 import io.github.bubba8587.bubbas_infused_gems.effect.GemTotals;
 import io.github.bubba8587.bubbas_infused_gems.effect.HiddenArmor;
@@ -22,8 +23,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** The Infused Gems advancement moments (specs/advancements.md, "Infused Gems"). */
 public final class GemAdvancements {
-	/** Brewing-stand moments go to players this close to the stand. */
-	public static final double BREWING_WITNESS_RADIUS = 16.0;
 
 	private GemAdvancements() {
 	}
@@ -77,9 +76,9 @@ public final class GemAdvancements {
 	/** One bottle slot of a brewing stand just brewed. */
 	public static void brewed(ServerLevel level, BlockPos pos, BrewingRecipe recipe, BrewingInput input, ItemStack result) {
 		if (recipe instanceof InvertGemRecipe) {
-			EventTrigger.awardNear(level, Vec3.atCenterOf(pos), BREWING_WITNESS_RADIUS, "gem_inverted");
+			EventTrigger.awardNear(level, Vec3.atCenterOf(pos), InfusedGemsTuning.BREWING_WITNESS_RADIUS, "gem_inverted");
 		} else if (result.is(ModItems.INFUSED_GEM) && input.reagent().is(Items.NETHER_STAR)) {
-			EventTrigger.awardNear(level, Vec3.atCenterOf(pos), BREWING_WITNESS_RADIUS, "gem_brewed_nether_star");
+			EventTrigger.awardNear(level, Vec3.atCenterOf(pos), InfusedGemsTuning.BREWING_WITNESS_RADIUS, "gem_brewed_nether_star");
 		}
 	}
 }

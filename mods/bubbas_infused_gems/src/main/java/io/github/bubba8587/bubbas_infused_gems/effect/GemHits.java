@@ -1,6 +1,7 @@
 // dte:C4
 package io.github.bubba8587.bubbas_infused_gems.effect;
 
+import io.github.bubba8587.bubbas_infused_gems.InfusedGemsTuning;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,8 +34,6 @@ public final class GemHits {
 	private GemHits() {
 	}
 
-	/** Potency hits linger at least 4 s. */
-	public static final int POTENCY_FLOOR_TICKS = 80;
 
 	public static boolean isRanged(ItemStack weapon) {
 		return weapon.is(Items.BOW) || weapon.is(Items.CROSSBOW);
@@ -85,7 +84,7 @@ public final class GemHits {
 			return (int) Math.round(curve * 20.0);
 		}
 		if (kind(e).equals("control")) {
-			return Math.max(POTENCY_FLOOR_TICKS, (int) Math.round(Math.pow(rel, 1.0 - b.weaponSplit) * d.hitTicks()));
+			return Math.max(InfusedGemsTuning.POTENCY_FLOOR_TICKS, (int) Math.round(Math.pow(rel, 1.0 - b.weaponSplit) * d.hitTicks()));
 		}
 		double share = kind(e).equals("onoff") ? rel : Math.pow(rel, 1.0 - b.weaponSplit);
 		int floor = d.hitFloorTicks();
