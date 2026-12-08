@@ -241,6 +241,44 @@ class PhasesTest {
 	}
 
 	@Test
+	void trackingFromManyThreadsLosesNoMindAndServerStopForgetsThem() throws Exception {
+		int threads = 8;
+		int each = 2000;
+		Object[][] mobs = new Object[threads][each];
+		Object[][] minds = new Object[threads][each];
+		java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(threads);
+		List<java.util.concurrent.Future<?>> done = new java.util.ArrayList<>();
+		for (int t = 0; t < threads; t++) {
+			Object[] mine = mobs[t];
+			Object[] held = minds[t];
+			done.add(pool.submit(() -> {
+				go.await();
+				for (int i = 0; i < each; i++) {
+					mine[i] = new Object();
+					held[i] = mind().track(mine[i]);
+					Phases.describe(mine[i / 2]);
+				}
+				return null;
+			}));
+		}
+		go.countDown();
+		for (java.util.concurrent.Future<?> f : done) {
+			f.get(30, java.util.concurrent.TimeUnit.SECONDS);
+		}
+		pool.shutdown();
+		int lost = 0;
+		for (Object[] row : mobs) {
+			for (Object mob : row) {
+				lost += Phases.describe(mob).contains("test IDLE") ? 0 : 1;
+			}
+		}
+		assertEquals(0, lost, "minds tracked from worldgen threads must all be findable");
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.invoker().onServerStopped(null);
+		assertEquals("", Phases.describe(mobs[0][0]), "server stop forgets every tracked mind");
+	}
+
+	@Test
 	void attemptsRememberABoundedNumberOfTargets() {
 		Attempts<Integer> a = new Attempts<>(1, 1000);
 		for (int i = 0; i < Attempts.MAX_REMEMBERED + 10; i++) {

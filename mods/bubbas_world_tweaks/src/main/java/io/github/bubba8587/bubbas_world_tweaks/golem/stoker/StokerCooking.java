@@ -3,7 +3,9 @@ package io.github.bubba8587.bubbas_world_tweaks.golem.stoker;
 
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
+
+import it.unimi.dsi.fastutil.Hash;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import net.minecraft.core.component.DataComponents;
@@ -29,9 +31,22 @@ public final class StokerCooking {
 	private static final List<RecipeType<? extends AbstractCookingRecipe>> TYPES = List.of(RecipeType.SMELTING, RecipeType.SMOKING,
 			RecipeType.BLASTING);
 
-	/** Per-item flags, for the recipe set they were worked out from. */
+	/** Item plus components: two stacks of one item with different components can cook differently. */
+	private static final Hash.Strategy<ItemStack> SAME_KIND = new Hash.Strategy<>() {
+		@Override
+		public int hashCode(@Nullable ItemStack stack) {
+			return stack == null ? 0 : ItemStack.hashItemAndComponents(stack);
+		}
+
+		@Override
+		public boolean equals(@Nullable ItemStack a, @Nullable ItemStack b) {
+			return a == b || a != null && b != null && ItemStack.isSameItemSameComponents(a, b);
+		}
+	};
+
+	/** Per-kind flags, for the recipe set they were worked out from. */
 	private static @Nullable RecipeManager cachedFor;
-	private static final Map<Item, Integer> CACHE = new IdentityHashMap<>();
+	private static final Object2IntOpenCustomHashMap<ItemStack> CACHE = new Object2IntOpenCustomHashMap<>(SAME_KIND);
 
 	private StokerCooking() {
 	}
@@ -47,7 +62,7 @@ public final class StokerCooking {
 		return RecipeType.SMELTING;
 	}
 
-	/** Whether a furnace of this type has a recipe for the item. */
+	/** Whether a furnace of this type cooks this stack: the furnace's own recipe check, components included, so any mod's refusal counts. */
 	public static boolean cooksIn(ServerLevel level, RecipeType<? extends AbstractCookingRecipe> type, ItemStack stack) {
 		return !stack.isEmpty() && (flags(level, stack) & bit(type)) != 0;
 	}
@@ -92,8 +107,8 @@ public final class StokerCooking {
 			CACHE.clear();
 			cachedFor = recipes;
 		}
-		Integer cached = CACHE.get(stack.getItem());
-		if (cached != null) {
+		int cached = CACHE.getInt(stack);
+		if (cached != 0) {
 			return cached;
 		}
 		int flags = KNOWN;
@@ -105,7 +120,7 @@ public final class StokerCooking {
 		if ((flags & (SMELTS | SMOKES | BLASTS)) != 0 && loops(level, stack)) {
 			flags |= LOOPS;
 		}
-		CACHE.put(stack.getItem(), flags);
+		CACHE.put(stack.copyWithCount(1), flags);
 		return flags;
 	}
 

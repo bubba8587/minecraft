@@ -130,7 +130,7 @@ public final class StokerWork {
 		if (!held.isEmpty()) {
 			return route(level, site, held);
 		}
-		Task task = emptyFurnace(site);
+		Task task = emptyFurnace(level, site);
 		if (task == null) {
 			task = fuelFurnace(level, site);
 		}
@@ -166,9 +166,14 @@ public final class StokerWork {
 		return chest == null ? null : new Task(Transfer.STORE, chest.pos, -1, held.getItem(), held.getCount(), null);
 	}
 
-	private static @Nullable Task emptyFurnace(Site site) {
+	/** Finished output, leftover non-fuel in the fuel slot, and an input this furnace can never cook (it would block it forever). */
+	private static @Nullable Task emptyFurnace(ServerLevel level, Site site) {
 		for (Furnace furnace : site.furnaces) {
 			Container f = furnace.entity;
+			ItemStack stuck = f.getItem(SLOT_INPUT);
+			if (!stuck.isEmpty() && !StokerCooking.cooksIn(level, furnace.type, stuck) && chestFor(site, stuck) != null) {
+				return new Task(Transfer.TAKE_OUTPUT, furnace.pos, SLOT_INPUT, stuck.getItem(), stuck.getCount(), null);
+			}
 			ItemStack out = f.getItem(SLOT_RESULT);
 			boolean done = f.getItem(SLOT_INPUT).isEmpty() || out.getCount() >= WorldTweaksTuning.STOKER_OUTPUT_BATCH
 					|| out.getCount() >= f.getMaxStackSize(out);

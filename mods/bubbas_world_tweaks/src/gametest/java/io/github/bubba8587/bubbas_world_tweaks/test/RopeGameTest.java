@@ -20,6 +20,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.LoomMenu;
@@ -323,6 +324,54 @@ public class RopeGameTest {
 		Vec3 vel = player.getDeltaMovement();
 		Vec3 out = player.position().add(0.0, hand, 0.0).subtract(moved).normalize();
 		helper.assertTrue(vel.dot(out) < 1.0e-6 && vel.horizontalDistance() > 0.15, "the player should keep their sideways swing and lose only the speed along the lead, got " + vel);
+		helper.succeed();
+	}
+
+	/** The swing's drag keeps more speed than plain air only in plain air: never while gliding (exponential runaway) or in lava. */
+	@GameTest(maxTicks = 40)
+	public void noGlidingOnARopeOrLeadAndNoSwingDragOutOfPlainAir(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+		Vec3 point = Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 8, 2)));
+		double hand = player.getBbHeight() * 0.75;
+		player.setPos(point.x + 1.0, point.y - 3.5 - hand, point.z);
+		player.setOnGround(false);
+		player.startFallFlying();
+		helper.assertTrue(player.isFallFlying() && !RopeSwingPhysics.isHanging(player), "a gliding player is not hanging (the swing drag assumes plain air)");
+		player.setDeltaMovement(1.5, 0.0, 0.0);
+		RopeSwingPhysics.hangFrom(player, point, 3.2);
+		helper.assertTrue(!player.isFallFlying(), "a taut lead should end a glide");
+		helper.assertTrue(player.getDeltaMovement().horizontalDistance() <= 1.5 * WorldTweaksTuning.ROPE_SWING_DRAG / RopeSwingPhysics.VANILLA_AIR_DRAG + 1.0e-6,
+				"one tick on a lead adds at most the swing drag's make-up for air, got " + player.getDeltaMovement());
+
+		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));
+		level.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+		RopeAnchorEntity rope = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		rope.configure(leaf, true, 3, 0, false);
+		level.addFreshEntity(rope);
+		rope.deployHanging();
+		Vec3 pt = rope.anchorPoint();
+		player.setPos(pt.x, pt.y - 2.0 - hand, pt.z);
+		player.setOnGround(false);
+		helper.assertTrue(rope.startSwing(player), "the rope should be taken");
+		player.startFallFlying();
+		RopeSwingPhysics.tick(player);
+		helper.assertTrue(!player.isFallFlying(), "holding a rope should end a glide");
+		helper.assertTrue(!player.tryToStartFallFlying(), "holding a rope, a glide can't start");
+		rope.stopSwing();
+		rope.clearHanging();
+		rope.discard();
+		level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);
+
+		BlockPos lava = new BlockPos(1, 2, 1);
+		helper.setBlock(lava, Blocks.LAVA);
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(lava)));
+		player.setOnGround(false);
+		player.baseTick();
+		helper.assertTrue(player.isInLava() && !RopeSwingPhysics.isHanging(player), "in lava the rope takes no weight and adds no swing drag");
+		helper.setBlock(lava, Blocks.AIR);
 		helper.succeed();
 	}
 

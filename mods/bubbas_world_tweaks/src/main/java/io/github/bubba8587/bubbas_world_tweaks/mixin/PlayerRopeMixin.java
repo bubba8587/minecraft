@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Rope-swing and Tether Golem lead physics every tick on both sides; no gliding while holding a rope; no floating kick while held. */
+/** Rope-swing and Tether Golem lead physics every tick on both sides; no gliding while holding a rope or carried on a Tether Golem's lead; no floating kick while held. */
 @Mixin(Player.class)
 abstract class PlayerRopeMixin extends LivingEntity {
 	private PlayerRopeMixin(EntityType<? extends LivingEntity> type, Level level) {
@@ -23,7 +23,7 @@ abstract class PlayerRopeMixin extends LivingEntity {
 
 	@Inject(method = "tryToStartFallFlying", at = @At("HEAD"), cancellable = true)
 	private void bubbas_world_tweaks$noGlidingOnARope(CallbackInfoReturnable<Boolean> cir) {
-		if (RopeSwingPhysics.holdsRope((Player) (Object) this)) {
+		if (RopeSwingPhysics.holdsRope((Player) (Object) this) || TetherLead.carrier((Player) (Object) this) != null) {
 			cir.setReturnValue(false);
 		}
 	}

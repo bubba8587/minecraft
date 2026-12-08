@@ -31,6 +31,7 @@ A **Stoker Golem** is a walking blackstone furnace that keeps the furnaces, smok
 - **Cooking:** everything cookable in those chests gets cooked.
   - Food goes to a smoker and ores and armor to a blast furnace when one is free, otherwise to a plain furnace.
   - Cooked items that can be cooked again are cooked again (cobblestone, then stone, then smooth stone). An item whose cooking leads back to itself is left alone.
+  - Something a furnace can never cook (dirt put in by hand, raw beef in a blast furnace, Synthetic Diamond Ore) is taken out to a chest so the furnace can work again.
   - Different items take turns, so a big stack of one thing doesn't hold up the rest.
 - **Fuel:** anything in the chests that can't be cooked but burns (coal, charcoal, blaze rods, lava buckets, planks, sticks...).
   - **Logs are always cooked into charcoal, never burned.**
