@@ -299,19 +299,9 @@ public class CampsGameTest {
 		helper.assertTrue(above >= 2, "shade above ground (lean-tos, towers), found " + above);
 		// A zombie on the tunnel's stairs can walk down into the room. (The tunnel surfaces just past this small test
 		// field's barrier wall; the whole walk from the surface is checked on a natural camp in the client part camps.)
-		Mob walker = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-		BlockPos start = piece.tunnelStep(2);
-		walker.snapTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0.0F, 0.0F);
-		level.addFreshEntity(walker);
-		BlockPos roomCell = piece.roomSpot();
-		helper.runAfterDelay(1, () -> {
-			walker.setOnGround(true); // a mob in the air plans no path
-			var path = walker.getNavigation().createPath(roomCell, 0);
-			walker.discard();
-			helper.assertTrue(path != null && path.canReach(), "the room should be reachable down its tunnel from the surface: "
-					+ (path == null ? "no path" : "ends at " + path.getEndNode() + " target " + roomCell.toShortString()));
-			helper.succeed();
-		});
+		String down = Walks.zombie(level, piece.tunnelStep(2), piece.roomSpot(), 1.0, 0);
+		helper.assertTrue(down == null, "the room should be reachable down its tunnel from the surface: " + down);
+		helper.succeed();
 	}
 
 	/**
@@ -350,22 +340,10 @@ public class CampsGameTest {
 					}
 					BlockPos target = piece.fireSide();
 					for (double scale : new double[] { 1.0, CampTuning.LEADER_SCALE }) {
-						net.minecraft.world.entity.monster.zombie.Zombie walker = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level,
-								net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-						walker.setBaby(false);
-						walker.getAttribute(Attributes.SCALE).setBaseValue(scale);
-						walker.refreshDimensions();
-						BlockPos start = piece.roomSpot();
-						walker.snapTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0.0F, 0.0F);
-						level.addFreshEntity(walker);
-						walker.setOnGround(true);
-						var path = walker.getNavigation().createPath(target, 1);
-						walker.discard();
+						String up = Walks.zombie(level, piece.roomSpot(), target, scale, 1);
 						tried++;
-						if (path == null || !path.canReach()) {
-							stuck.add(kind.id() + "/" + size.id() + "/" + s + (scale > 1.0 ? " leader-sized" : "") + " "
-									+ (path == null ? "no path" : "ends at " + path.getEndNode().asBlockPos().subtract(start).toShortString()) + " target "
-									+ target.subtract(start).toShortString() + " top " + mouth(level, piece));
+						if (up != null) {
+							stuck.add(kind.id() + "/" + size.id() + "/" + s + (scale > 1.0 ? " leader-sized" : "") + " " + up + " top " + mouth(level, piece));
 						}
 					}
 				}
@@ -373,6 +351,35 @@ public class CampsGameTest {
 		}
 		resetField(helper);
 		helper.assertTrue(stuck.isEmpty(), stuck.size() + " faults in " + tried + " walks out of the room: " + stuck.subList(0, Math.min(4, stuck.size())));
+		helper.succeed();
+	}
+
+	/**
+	 * Nether outpost rooms, the deepest: a zombie and a leader-sized one in the room can path up to the fire's open
+	 * side, every size, seeds 100 to 139 (the long walk past a fire on the far side of the tunnel).
+	 */
+	@GameTest(structure = FIELD, maxTicks = 20)
+	public void outpostRoomWalksUpToTheFireOnManySeeds(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos at = helper.absolutePos(new BlockPos(16, 8, 24));
+		List<String> stuck = new ArrayList<>();
+		int tried = 0;
+		for (CampTuning.Size size : CampTuning.Size.values()) {
+			for (long seed = 100; seed < 140; seed++) {
+				resetField(helper);
+				long s = seed * 104729L + CampKind.PIGLIN.ordinal() * 31L + size.ordinal();
+				CampPiece piece = CampCommand.build(level, at, CampKind.PIGLIN, size, s);
+				for (double scale : new double[] { 1.0, CampTuning.LEADER_SCALE }) {
+					String up = Walks.zombie(level, piece.roomSpot(), piece.fireSide(), scale, 1);
+					tried++;
+					if (up != null) {
+						stuck.add(size.id() + "/" + s + (scale > 1.0 ? " leader-sized " : " ") + up);
+					}
+				}
+			}
+		}
+		resetField(helper);
+		helper.assertTrue(stuck.isEmpty(), stuck.size() + " faults in " + tried + " walks up to the fire: " + stuck.subList(0, Math.min(4, stuck.size())));
 		helper.succeed();
 	}
 
@@ -1066,18 +1073,9 @@ public class CampsGameTest {
 		helper.assertTrue(loose.isEmpty(), what + ": blocks that would pop off: " + loose.subList(0, Math.min(12, loose.size())));
 		List<String> fences = fenceFaults(level, piece.getBoundingBox());
 		helper.assertTrue(fences.isEmpty(), what + ": fence faults " + fences.subList(0, Math.min(8, fences.size())));
-		Mob walker = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-		walker.snapTo(e[0].getX() + 0.5, e[0].getY(), e[0].getZ() + 0.5, 0.0F, 0.0F);
-		level.addFreshEntity(walker);
-		long s = seed;
-		helper.runAfterDelay(1, () -> {
-			walker.setOnGround(true);
-			var path = walker.getNavigation().createPath(e[1], 0);
-			walker.discard();
-			helper.assertTrue(path != null && path.canReach(), what + " (seed " + s + ") should be walkable from " + e[0].toShortString() + " to "
-					+ e[1].toShortString() + ": " + (path == null ? "no path" : "ends at " + path.getEndNode()));
-			helper.succeed();
-		});
+		String walk = Walks.zombie(level, e[0], e[1], 1.0, 0);
+		helper.assertTrue(walk == null, what + " (seed " + seed + ") should be walkable from " + e[0].toShortString() + " to " + e[1].toShortString() + ": " + walk);
+		helper.succeed();
 	}
 
 	// --- Nether outposts ----------------------------------------------------------------------------

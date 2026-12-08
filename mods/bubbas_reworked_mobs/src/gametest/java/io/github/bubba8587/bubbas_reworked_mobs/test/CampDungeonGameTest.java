@@ -23,11 +23,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
@@ -310,11 +306,11 @@ public class CampDungeonGameTest {
 						BlockPos to = room.n == 1 ? piece.fireSide() : rooms.get(room.n - 2).spot();
 						for (double scale : new double[] { 1.0, CampTuning.LEADER_SCALE }) {
 							walks += 2;
-							String up = walk(level, from, to, scale);
+							String up = Walks.zombie(level, from, to, scale, 1);
 							if (up != null) {
 								faults.add(id + " floor " + room.n + " up" + (scale > 1.0 ? " leader-sized" : "") + ": " + up);
 							}
-							String down = walk(level, to, from, scale);
+							String down = Walks.zombie(level, to, from, scale, 1);
 							if (down != null) {
 								faults.add(id + " floor " + room.n + " down" + (scale > 1.0 ? " leader-sized" : "") + ": " + down);
 							}
@@ -326,24 +322,6 @@ public class CampDungeonGameTest {
 		resetDeep(helper);
 		helper.assertTrue(faults.isEmpty(), faults.size() + " faults in " + walks + " walks: " + faults.subList(0, Math.min(5, faults.size())));
 		helper.succeed();
-	}
-
-	/** Whether a zombie (scaled) at {@code from} plans a full path to {@code to}; null when it does, else what went wrong. */
-	static String walk(ServerLevel level, BlockPos from, BlockPos to, double scale) {
-		Zombie walker = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
-		walker.setBaby(false);
-		walker.getAttribute(Attributes.SCALE).setBaseValue(scale);
-		walker.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(64.0);
-		walker.refreshDimensions();
-		walker.snapTo(from.getX() + 0.5, from.getY(), from.getZ() + 0.5, 0.0F, 0.0F);
-		level.addFreshEntity(walker);
-		walker.setOnGround(true);
-		var path = walker.getNavigation().createPath(to, 1);
-		walker.discard();
-		if (path != null && path.canReach()) {
-			return null;
-		}
-		return path == null ? "no path" : "ends at " + path.getEndNode().asBlockPos().subtract(from).toShortString() + " of " + to.subtract(from).toShortString();
 	}
 
 	/**
@@ -375,7 +353,7 @@ public class CampDungeonGameTest {
 				}
 				BlockPos door = room.n == 1 ? piece.roomSpot().relative(room.up, (room.up.getAxis() == Direction.Axis.X ? air.getXSpan() : air.getZSpan()) / 2)
 						: new BlockPos(room.tunnel().getLast().x(), room.floorY + 1, room.tunnel().getLast().z()).relative(room.up.getOpposite());
-				String reach = walk(level, door, room.bannerFront(), 1.0);
+				String reach = Walks.zombie(level, door, room.bannerFront(), 1.0, 1);
 				if (reach != null) {
 					faults.add(kind.id() + " floor " + room.n + ": banner not reachable from the up doorway: " + reach);
 				}
@@ -437,7 +415,7 @@ public class CampDungeonGameTest {
 					if (!room.inBannerRow(chest)) {
 						faults.add(kind.id() + "/" + size.id() + " floor " + room.n + ": the chest isn't against the banner wall");
 					}
-					String reach = walk(level, room.spot(), chest.relative(room.bannerWall().getOpposite()), 1.0);
+					String reach = Walks.zombie(level, room.spot(), chest.relative(room.bannerWall().getOpposite()), 1.0, 1);
 					if (reach != null) {
 						faults.add(kind.id() + "/" + size.id() + " floor " + room.n + ": chest not reachable: " + reach);
 					}
