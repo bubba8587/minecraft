@@ -299,6 +299,56 @@ public class MobFactoryGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * Built chunk by chunk as worldgen builds it (each slice with its own box, in an order that puts later chunks on
+	 * both sides of borders): every wall and bar is settled against its neighbours across chunk borders, no sculk vein
+	 * hangs on nothing, and every shrieker is can't-summon (specs/mob-factory/worldgen.md "Placement").
+	 */
+	@GameTest(maxTicks = 40)
+	public void builtChunkByChunkItSettlesAcrossBorders(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos origin = new BlockPos(ORIGIN_X + NEXT.getAndIncrement() * SPACING, 40, ORIGIN_Z);
+		chunks(level, origin, true);
+		FabricatorSite site = FabricatorSites.addSite(level, new FabricatorSite(origin, Rotation.CLOCKWISE_90, 5151L, FactoryDesign.Mob.ZOMBIE, null));
+		TestCleanup.whenDone(helper, () -> cleanUp(level, site));
+		net.minecraft.world.level.levelgen.structure.BoundingBox box = site.box();
+		List<int[]> order = new java.util.ArrayList<>();
+		for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+			for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
+				order.add(new int[] { cx, cz });
+			}
+		}
+		order.sort(java.util.Comparator.comparingInt((int[] c) -> (c[0] * 7 + c[1] * 3) & 3)); // a checkerboard-ish order
+		for (int[] c : order) {
+			var chunk = new net.minecraft.world.level.levelgen.structure.BoundingBox(c[0] << 4, level.getMinY(), c[1] << 4, (c[0] << 4) + 15,
+					level.getMaxY(), (c[1] << 4) + 15);
+			site.design().placeIn(level, level.getChunkSource().getGenerator(), origin, site.rotation(), chunk, net.minecraft.util.RandomSource.create(c[0] * 31L ^ c[1]));
+		}
+		List<String> unsettled = new java.util.ArrayList<>();
+		List<String> loose = new java.util.ArrayList<>();
+		List<String> summoning = new java.util.ArrayList<>();
+		for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+			var state = level.getBlockState(pos);
+			if (state.getBlock() instanceof net.minecraft.world.level.block.WallBlock || state.getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock) {
+				if (net.minecraft.world.level.block.Block.updateFromNeighbourShapes(state, level, pos) != state) {
+					unsettled.add(pos.toShortString());
+				}
+			} else if (state.is(Blocks.SCULK_VEIN)) {
+				for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+					if (net.minecraft.world.level.block.MultifaceBlock.hasFace(state, d) && !level.getBlockState(pos.relative(d)).isFaceSturdy(level, pos.relative(d), d.getOpposite())) {
+						loose.add(pos.toShortString() + " " + d);
+					}
+				}
+			} else if (state.is(Blocks.SCULK_SHRIEKER) && state.getValue(net.minecraft.world.level.block.SculkShriekerBlock.CAN_SUMMON)) {
+				summoning.add(pos.toShortString());
+			}
+		}
+		helper.assertTrue(unsettled.isEmpty(), unsettled.size() + " walls or bars not joined to their neighbours, e.g. " + unsettled.subList(0, Math.min(8, unsettled.size())));
+		helper.assertTrue(loose.isEmpty(), loose.size() + " sculk vein faces on nothing, e.g. " + loose.subList(0, Math.min(8, loose.size())));
+		helper.assertTrue(summoning.isEmpty(), "shriekers that can summon a Warden: " + summoning);
+		helper.succeed();
+	}
+
 	/** First run on Peaceful: no Warden yet, and none marked spawned; once the difficulty allows monsters, it comes. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:fabricator_peaceful", maxTicks = SETTLE + 80)
 	public void wardenWaitsForADifficultyThatAllowsIt(GameTestHelper helper) {

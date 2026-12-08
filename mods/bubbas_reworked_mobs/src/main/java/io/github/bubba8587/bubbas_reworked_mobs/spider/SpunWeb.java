@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Random;
+import net.minecraft.util.RandomSource;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -174,7 +174,7 @@ public class SpunWeb extends Entity {
 	 */
 	public static SpunWeb spin(ServerLevelAccessor level, Vec3 centre, long seed, int rays, double upBias, double maxReach,
 			List<Vec3> extra, int strandCount, float tear, int tieOffs) {
-		Random rnd = new Random(seed);
+		RandomSource rnd = RandomSource.create(seed);
 		List<Vec3> anchors = new ArrayList<>(extra);
 		for (int i = 0; i < rays; i++) {
 			double y = rnd.nextDouble() * 2.0 - 1.0;

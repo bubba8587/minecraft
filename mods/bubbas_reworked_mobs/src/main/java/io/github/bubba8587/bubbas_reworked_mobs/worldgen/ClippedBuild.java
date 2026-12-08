@@ -250,9 +250,13 @@ public class ClippedBuild {
 		}
 	}
 
-	/** Builds a whole piece now, chunk by chunk, as worldgen would (commands, tests). */
+	/**
+	 * Builds a whole piece now, chunk by chunk, as worldgen would (commands, tests), each chunk's pending block entities made
+	 * real first (specs/monster-camps/commands-and-code.md).
+	 */
 	public static void buildNow(net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.levelgen.structure.StructurePiece piece, BlockPos pivot) {
 		BoundingBox box = piece.getBoundingBox();
+		io.github.bubba8587.bubbas_reworked_mobs.world.LoadedBlockEntities.promotePending(level, box);
 		for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
 			for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
 				net.minecraft.world.level.ChunkPos chunk = new net.minecraft.world.level.ChunkPos(cx, cz);

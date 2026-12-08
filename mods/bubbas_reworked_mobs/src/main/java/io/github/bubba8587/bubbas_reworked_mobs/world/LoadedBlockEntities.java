@@ -40,8 +40,8 @@ public final class LoadedBlockEntities {
 		return all ? out : null;
 	}
 
-	/** Those inside {@code box}, loading its chunks where needed (worldgen's pending ones included). */
-	public static <T extends BlockEntity> List<T> inLoading(Level level, Class<T> type, BoundingBox box) {
+	/** Those inside {@code box}, from loaded chunks only, worldgen's pending ones made real first. */
+	public static <T extends BlockEntity> List<T> inLoaded(Level level, Class<T> type, BoundingBox box) {
 		List<T> out = new ArrayList<>();
 		visit(level, box.minX() >> 4, box.minZ() >> 4, box.maxX() >> 4, box.maxZ() >> 4, true, collect(type, box, out));
 		return out;
@@ -55,7 +55,10 @@ public final class LoadedBlockEntities {
 		};
 	}
 
-	/** Loads the chunks under {@code box} and makes worldgen's pending block entities real (specs/mob-factory/worldgen.md, "Placement"). */
+	/**
+	 * Loads the chunks under {@code box} and makes worldgen's pending block entities real: every command build calls this
+	 * before overwriting blocks (specs/mob-factory/worldgen.md, "Placement").
+	 */
 	public static void promotePending(Level level, BoundingBox box) {
 		for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
 			for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
@@ -74,17 +77,17 @@ public final class LoadedBlockEntities {
 		}
 	}
 
-	/** Visits every block entity in the chunk range (pending ones too when loading); false if a chunk was skipped as unloaded. */
-	private static boolean visit(Level level, int minCx, int minCz, int maxCx, int maxCz, boolean load, Consumer<BlockEntity> visitor) {
+	/** Visits every loaded block entity in the chunk range (pending ones made real first, if asked); false if a chunk was skipped as unloaded. */
+	private static boolean visit(Level level, int minCx, int minCz, int maxCx, int maxCz, boolean promote, Consumer<BlockEntity> visitor) {
 		boolean all = true;
 		for (int cx = minCx; cx <= maxCx; cx++) {
 			for (int cz = minCz; cz <= maxCz; cz++) {
-				ChunkAccess chunk = load ? level.getChunk(cx, cz) : level.getChunkSource().getChunkNow(cx, cz);
+				ChunkAccess chunk = level.getChunkSource().getChunkNow(cx, cz);
 				if (!(chunk instanceof LevelChunk loaded)) {
 					all = false;
 					continue;
 				}
-				if (load) {
+				if (promote) {
 					promotePending(loaded);
 				}
 				for (BlockEntity entity : List.copyOf(loaded.getBlockEntities().values())) {

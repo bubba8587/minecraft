@@ -652,8 +652,14 @@ public class CampsGameTest {
 			}
 		}
 		BoundingBox box = new BoundingBox(helper.absolutePos(new BlockPos(-MARGIN, 0, -MARGIN))).encapsulate(helper.absolutePos(new BlockPos(31 + MARGIN, 31, 47 + MARGIN)));
+		BoundingBox field = new BoundingBox(helper.absolutePos(new BlockPos(0, 0, 0))).encapsulate(helper.absolutePos(new BlockPos(31, 31, 47)));
+		// the margin: only this field's camp mobs
 		for (Entity e : level.getEntitiesOfClass(Entity.class, net.minecraft.world.phys.AABB.of(box), e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
-			e.discard();
+			boolean ours = field.isInside(e.blockPosition()) || !(e instanceof net.minecraft.world.entity.Mob mob)
+					|| mob.hasHome() && box.isInside(mob.getHomePosition());
+			if (ours) {
+				e.discard();
+			}
 		}
 		reprimeSurface(helper);
 	}
@@ -809,6 +815,7 @@ public class CampsGameTest {
 		List<String> lit = new ArrayList<>();
 		long seed = 31L;
 		for (CampKind kind : CampKind.values()) {
+			resetField(helper); // bare ground for each camp
 			io.github.bubba8587.shared.test.SettledLight.now(helper); // light the weeds are placed by
 			CampPiece piece = CampCommand.build(level, helper.absolutePos(CENTRE), kind, CampTuning.Size.SMALL, seed++);
 			loose.addAll(unsupported(helper, piece.getBoundingBox()));
@@ -929,6 +936,7 @@ public class CampsGameTest {
 		List<String> faults = new ArrayList<>();
 		long seed = 3L;
 		for (CampKind kind : CampKind.values()) {
+			resetField(helper); // bare ground for each camp
 			CampPiece piece = CampCommand.build(level, helper.absolutePos(new BlockPos(16, 8, 24)), kind, CampTuning.Size.LARGE, seed++);
 			faults.addAll(fenceFaults(level, piece.getBoundingBox()));
 		}
@@ -1123,6 +1131,7 @@ public class CampsGameTest {
 			if (!seen.add(probe.portal())) {
 				continue;
 			}
+			resetField(helper);
 			CampPiece piece = CampCommand.build(level, helper.absolutePos(CENTRE), CampKind.PIGLIN, CampTuning.Size.SMALL, seed);
 			int frame = 0;
 			int inner = 0;

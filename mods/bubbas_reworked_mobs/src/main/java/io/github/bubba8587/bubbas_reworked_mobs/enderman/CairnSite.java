@@ -248,6 +248,8 @@ public final class CairnSite {
 
 	/** Places the whole design at once (the build command and tests). */
 	public void buildAll(ServerLevel level) {
+		net.minecraft.world.level.levelgen.structure.BoundingBox.encapsulatingPositions(order)
+				.ifPresent(box -> io.github.bubba8587.bubbas_reworked_mobs.world.LoadedBlockEntities.promotePending(level, box));
 		for (BlockPos pos : order) {
 			level.setBlock(pos, blocks.get(pos.asLong()), Block.UPDATE_CLIENTS);
 		}

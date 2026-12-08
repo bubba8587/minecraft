@@ -2014,32 +2014,17 @@ public final class FactoryDesign {
 		prepare(level, origin, rotation);
 	}
 
-	/** Places the part of the build inside {@code box} (null for all of it) on a worldgen region. */
+	/** How far a vanilla ancient-city sculk patch can reach from its seed (SculkSpreader's worldgen cursor range, with room). */
+	private static final int SCULK_REACH = 13;
+
+	/**
+	 * Places the part of the build inside {@code box} (null for all of it) on a worldgen region (specs/mob-factory/worldgen.md
+	 * "Placement").
+	 */
 	public void placeIn(net.minecraft.world.level.WorldGenLevel level, net.minecraft.world.level.chunk.ChunkGenerator generator, BlockPos origin,
 			Rotation rotation, net.minecraft.world.level.levelgen.structure.@Nullable BoundingBox box, RandomSource random) {
 		int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-		BooleanProperty upsideDown = upsideDownProperty();
-		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		List<Map.Entry<BlockPos, BlockState>> entries = entriesFor(origin, rotation, box);
-		for (Map.Entry<BlockPos, BlockState> e : entries) {
-			BlockPos local = e.getKey();
-			BlockPos r = local.rotate(rotation);
-			pos.set(origin.getX() + r.getX(), origin.getY() + r.getY(), origin.getZ() + r.getZ());
-			if (box != null && !box.isInside(pos) || level.isOutsideBuildHeight(pos)) {
-				continue;
-			}
-			BlockState state = e.getValue();
-			if (state == SEAL) {
-				if (!level.getFluidState(pos).isEmpty()) {
-					level.setBlock(pos, Blocks.DEEPSLATE.defaultBlockState(), flags);
-				}
-				continue;
-			}
-			if (local.equals(this.ceilingBeacon) && upsideDown != null) {
-				state = state.setValue(upsideDown, true);
-			}
-			level.setBlock(pos, state.rotate(rotation), flags);
-		}
+		placeBlocks(level, origin, rotation, box);
 		for (BlockPos chest : this.chests) {
 			BlockPos at = toWorld(origin, chest, rotation);
 			if ((box == null || box.isInside(at)) && level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c) {
@@ -2056,27 +2041,147 @@ public final class FactoryDesign {
 				}
 			}
 		}
-		// walls settle their connections
-		for (Map.Entry<BlockPos, BlockState> e : entries) {
-			if (e.getValue().getBlock() instanceof WallBlock || e.getValue().getBlock() instanceof IronBarsBlock) {
-				BlockPos at = toWorld(origin, e.getKey(), rotation);
-				if (box == null || box.isInside(at)) {
-					level.setBlock(at, Block.updateFromNeighbourShapes(level.getBlockState(at), level, at), flags);
-				}
-			}
-		}
-		// Sculk grown with vanilla's own ancient-city patch feature (as the cities get theirs), each patch in the
-		// chunk its seed is in.
-		net.minecraft.world.level.levelgen.feature.Feature patch = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.FEATURE)
-				.getValueOrThrow(net.minecraft.data.worldgen.features.CaveFeatures.SCULK_PATCH_ANCIENT_CITY);
+		// this slice's sculk seeds, and the build within their reach next door
+		List<BlockPos> seeds = new ArrayList<>();
+		List<RandomSource> seedRandoms = new ArrayList<>();
 		RandomSource sculkRandom = RandomSource.create(this.seed ^ 0x5C01C0DEL);
+		BoundingBox reach = null;
 		for (BlockPos seedPos : this.sculkSeeds) {
 			BlockPos at = toWorld(origin, seedPos, rotation);
 			RandomSource r = RandomSource.create(sculkRandom.nextLong());
 			if (box == null || box.isInside(at)) {
-				patch.place(level, generator, r, at);
+				seeds.add(at);
+				seedRandoms.add(r);
+				BoundingBox around = new BoundingBox(at).inflatedBy(SCULK_REACH);
+				reach = reach == null ? around : BoundingBox.encapsulatingBoxes(List.of(reach, around)).orElseThrow();
 			}
 		}
+		BoundingBox settled = box;
+		if (box != null && reach != null) {
+			BoundingBox writable = new BoundingBox(box.minX() - 16, box.minY(), box.minZ() - 16, box.maxX() + 16, box.maxY(), box.maxZ() + 16);
+			BoundingBox around = intersection(writable, reach);
+			if (around != null) {
+				placeBlocks(level, origin, rotation, around);
+				settled = BoundingBox.encapsulatingBoxes(List.of(box, around)).orElseThrow();
+			}
+		}
+		// walls and bars settled, those one block over the border too
+		BoundingBox walls = settled == null ? null : settled.inflatedBy(1, 0, 1);
+		for (Map.Entry<BlockPos, BlockState> e : entriesFor(origin, rotation, walls)) {
+			Block block = e.getValue().getBlock();
+			if (block instanceof WallBlock || block instanceof IronBarsBlock) {
+				BlockPos at = toWorld(origin, e.getKey(), rotation);
+				if ((walls == null || walls.isInside(at)) && level.getBlockState(at).is(block)) {
+					level.setBlock(at, Block.updateFromNeighbourShapes(level.getBlockState(at), level, at), flags);
+				}
+			}
+		}
+		// vanilla's ancient-city sculk patches; their shriekers can't summon
+		net.minecraft.world.level.levelgen.feature.Feature patch = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.FEATURE)
+				.getValueOrThrow(net.minecraft.data.worldgen.features.CaveFeatures.SCULK_PATCH_ANCIENT_CITY);
+		for (int i = 0; i < seeds.size(); i++) {
+			BlockPos at = seeds.get(i);
+			patch.place(level, generator, seedRandoms.get(i), at);
+			defuseShriekers(level, at, box);
+		}
+	}
+
+	/** Places the build's blocks inside {@code box} (null for all), keeping sculk a patch has already grown over them. */
+	private void placeBlocks(net.minecraft.world.level.WorldGenLevel level, BlockPos origin, Rotation rotation,
+			net.minecraft.world.level.levelgen.structure.@Nullable BoundingBox box) {
+		int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+		BooleanProperty upsideDown = upsideDownProperty();
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (Map.Entry<BlockPos, BlockState> e : entriesFor(origin, rotation, box)) {
+			BlockPos local = e.getKey();
+			BlockPos r = local.rotate(rotation);
+			pos.set(origin.getX() + r.getX(), origin.getY() + r.getY(), origin.getZ() + r.getZ());
+			if (box != null && !box.isInside(pos) || level.isOutsideBuildHeight(pos)) {
+				continue;
+			}
+			BlockState state = e.getValue();
+			if (state == SEAL) {
+				if (!level.getFluidState(pos).isEmpty()) {
+					level.setBlock(pos, Blocks.DEEPSLATE.defaultBlockState(), flags);
+				}
+				continue;
+			}
+			if (local.equals(this.ceilingBeacon) && upsideDown != null) {
+				state = state.setValue(upsideDown, true);
+			}
+			state = state.rotate(rotation);
+			BlockState current = level.getBlockState(pos);
+			if (current == state || (state.getBlock() instanceof WallBlock || state.getBlock() instanceof IronBarsBlock) && current.is(state.getBlock())
+					|| grownOver(level, origin, rotation, pos, current, state)) {
+				continue;
+			}
+			level.setBlock(pos, state, flags);
+		}
+	}
+
+	/** Sculk a patch grew here, over what the build puts here: kept (a patch from a neighbouring chunk, grown first). */
+	private boolean grownOver(net.minecraft.world.level.LevelReader level, BlockPos origin, Rotation rotation, BlockPos pos, BlockState current,
+			BlockState planned) {
+		if (current.is(Blocks.SCULK)) {
+			return planned.is(net.minecraft.tags.BlockTags.SCULK_REPLACEABLE_WORLD_GEN);
+		}
+		if (!planned.isAir()) {
+			return false;
+		}
+		if (current.is(Blocks.SCULK_VEIN)) {
+			for (Direction d : Direction.values()) {
+				if (MultifaceBlock.hasFace(current, d) && !solidAfterBuild(level, origin, rotation, pos.relative(d))) {
+					return false;
+				}
+			}
+			return true;
+		}
+		return (current.is(Blocks.SCULK_SENSOR) || current.is(Blocks.SCULK_SHRIEKER) || current.is(Blocks.SCULK_CATALYST))
+				&& solidAfterBuild(level, origin, rotation, pos.below());
+	}
+
+	/** Whether {@code pos} holds a full block once the build is placed (sculk grown over the build counts). */
+	private boolean solidAfterBuild(net.minecraft.world.level.LevelReader level, BlockPos origin, Rotation rotation, BlockPos pos) {
+		BlockState now = level.getBlockState(pos);
+		if (now.is(Blocks.SCULK)) {
+			return true;
+		}
+		BlockPos local = toLocal(origin, pos, rotation);
+		BlockState planned = this.blocks.get(local);
+		if (planned == null) {
+			planned = this.attached.get(local);
+		}
+		BlockState state = planned == null || planned == SEAL ? now : planned;
+		return state.isSolidRender();
+	}
+
+	/** Its shriekers set to can't-summon, round a patch's seed (inside {@code box}, if given, and worldgen's write reach). */
+	private static void defuseShriekers(net.minecraft.world.level.WorldGenLevel level, BlockPos seed,
+			net.minecraft.world.level.levelgen.structure.@Nullable BoundingBox box) {
+		BoundingBox around = new BoundingBox(seed).inflatedBy(SCULK_REACH);
+		if (box != null) {
+			around = intersection(around, new BoundingBox(box.minX() - 16, box.minY(), box.minZ() - 16, box.maxX() + 16, box.maxY(), box.maxZ() + 16));
+			if (around == null) {
+				return;
+			}
+		}
+		for (BlockPos p : BlockPos.betweenClosed(around.minX(), around.minY(), around.minZ(), around.maxX(), around.maxY(), around.maxZ())) {
+			if (level.isOutsideBuildHeight(p)) {
+				continue;
+			}
+			BlockState state = level.getBlockState(p);
+			if (state.is(Blocks.SCULK_SHRIEKER) && state.getValue(SculkShriekerBlock.CAN_SUMMON)) {
+				level.setBlock(p, state.setValue(SculkShriekerBlock.CAN_SUMMON, false), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			}
+		}
+	}
+
+	private static @Nullable BoundingBox intersection(BoundingBox a, BoundingBox b) {
+		if (!a.intersects(b)) {
+			return null;
+		}
+		return new BoundingBox(Math.max(a.minX(), b.minX()), Math.max(a.minY(), b.minY()), Math.max(a.minZ(), b.minZ()),
+				Math.min(a.maxX(), b.maxX()), Math.min(a.maxY(), b.maxY()), Math.min(a.maxZ(), b.maxZ()));
 	}
 
 	/** Entries by world chunk, for the last origin and rotation placed (worldgen places one site chunk by chunk). */
@@ -2111,36 +2216,51 @@ public final class FactoryDesign {
 		return index.byChunk.getOrDefault(net.minecraft.world.level.ChunkPos.pack(box.minX() >> 4, box.minZ() >> 4), List.of());
 	}
 
-	/** The first-visit setup worldgen can't do (specs/mob-factory/worldgen.md "First run"). */
-	public void prepare(ServerLevel level, BlockPos origin, Rotation rotation) {
-		int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+	/** The first-visit setup worldgen can't do (specs/mob-factory/worldgen.md "First run"); false, changing nothing, until its blocks are loaded. */
+	public boolean prepare(ServerLevel level, BlockPos origin, Rotation rotation) {
+		List<BlockPos> touched = new ArrayList<>();
 		for (Map.Entry<BlockPos, BlockState> e : this.blocks.entrySet()) {
 			BlockPos local = e.getKey();
 			boolean pad = Math.abs(local.getX()) <= 2 && Math.abs(local.getZ() - DROP_Z) <= 2 && local.getY() == -1;
 			if (pad || e.getValue().is(Blocks.REDSTONE_LAMP)) {
-				BlockPos pos = toWorld(origin, local, rotation);
-				if (!level.getBlockState(pos).is(e.getValue().getBlock())) {
-					level.setBlock(pos, e.getValue().rotate(rotation), flags);
-				}
-				if (level.getBlockState(pos.above()).is(Blocks.SCULK_VEIN)) {
-					level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), flags);
-				}
+				touched.add(local);
 			}
 		}
-		// shriekers: no Warden summons
+		BlockPos jukeboxAt = toWorld(origin, this.jukebox, rotation);
+		for (BlockPos local : touched) {
+			if (!level.isLoaded(toWorld(origin, local, rotation))) {
+				return false;
+			}
+		}
+		if (!level.isLoaded(jukeboxAt)) {
+			return false;
+		}
+		int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+		for (BlockPos local : touched) {
+			BlockState planned = this.blocks.get(local);
+			BlockPos pos = toWorld(origin, local, rotation);
+			if (!level.getBlockState(pos).is(planned.getBlock())) {
+				level.setBlock(pos, planned.rotate(rotation), flags);
+			}
+			if (level.getBlockState(pos.above()).is(Blocks.SCULK_VEIN)) {
+				level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), flags);
+			}
+		}
+		// shriekers in loaded chunks: no Warden summons
 		BoundingBox area = BoundingBox.fromCorners(toWorld(origin, new BlockPos(MIN_X, MIN_Y, MIN_Z), rotation),
 				toWorld(origin, new BlockPos(MAX_X, MAX_Y, MAX_Z), rotation));
-		for (SculkShriekerBlockEntity shrieker : LoadedBlockEntities.inLoading(level, SculkShriekerBlockEntity.class, area)) {
+		for (SculkShriekerBlockEntity shrieker : LoadedBlockEntities.inLoaded(level, SculkShriekerBlockEntity.class, area)) {
 			BlockState state = shrieker.getBlockState();
 			if (state.is(Blocks.SCULK_SHRIEKER) && state.getValue(SculkShriekerBlock.CAN_SUMMON)) {
 				level.setBlock(shrieker.getBlockPos(), state.setValue(SculkShriekerBlock.CAN_SUMMON, false), flags);
 			}
 		}
 		// office jukebox: disc 13
-		if (level.getBlockEntity(toWorld(origin, this.jukebox, rotation)) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity box
+		if (level.getBlockEntity(jukeboxAt) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity box
 				&& box.getTheItem().isEmpty()) {
 			box.setTheItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MUSIC_DISC_13));
 		}
+		return true;
 	}
 
 	/** Reworked Beacons' {@code upside_down} beacon state, when that mod is installed (looked up by name: no link). */
@@ -2153,6 +2273,16 @@ public final class FactoryDesign {
 	/** Local to world. */
 	public static BlockPos toWorld(BlockPos origin, BlockPos local, Rotation rotation) {
 		return origin.offset(local.rotate(rotation));
+	}
+
+	/** World to local. */
+	static BlockPos toLocal(BlockPos origin, BlockPos world, Rotation rotation) {
+		Rotation back = switch (rotation) {
+			case CLOCKWISE_90 -> Rotation.COUNTERCLOCKWISE_90;
+			case COUNTERCLOCKWISE_90 -> Rotation.CLOCKWISE_90;
+			default -> rotation;
+		};
+		return world.subtract(origin).rotate(back);
 	}
 
 	private static BlockState parse(String id) {

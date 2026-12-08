@@ -142,6 +142,10 @@ public final class BossPiglinTuning {
 	public static final double CORNER_RANGE = 2.0;
 	/** ...for this many ticks in a row gets slapped... */
 	public static final int CORNER_TICKS = 20;
+	/** ...after a beat of this many ticks (he stops and turns to them; a grunt before a slap)... */
+	public static final int SLAP_BEAT = 8;
+	/** ...if they are still within CORNER_RANGE plus this (blocks) when it lands... */
+	public static final double SLAP_REACH_SLACK = 1.0;
 	/** ...and not again for this many ticks. The first cornering is a bribe instead (one barter roll), once per boss. */
 	public static final int SLAP_COOLDOWN = 40;
 	/** The bribe's nervous squeal, pitch against his voice. */

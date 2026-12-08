@@ -33,7 +33,8 @@ RULES = {
 	"neg-coord": "a command coordinate written \"%d.5\": below 0 it lands a block off (-3 gives -3.5, not -2.5); format a double with %.2f",
 	"render-distance": "renderDistance().set( with no broadcastOptions() after it in the same block: the server keeps sending chunks for the old distance",
 	"late-attachment": "an AttachmentType its mod's registry/ModAttachments.java doesn't name: registered too late, saved worlds drop it on load",
-	"light-wait": "a game test reads light with no SettledLight.now in its file: the light thread can lag hundreds of ticks, so wait for it, not for a tick (specs/quality.md)",
+	"jdk-random": "java.util.Random in mod code: use RandomSource (RandomSource.create(seed); Util.shuffle for shuffles)",
+	"light-wait":"a game test reads light with no SettledLight.now in its file: the light thread can lag hundreds of ticks, so wait for it, not for a tick (specs/quality.md)",
 }
 
 STATE_ENUM = re.compile(r"\benum \w*(State|Phase|Task|Job|Stage|Plan|Step)\b")
@@ -44,6 +45,7 @@ RANDOM_SPOT = re.compile(r"nextDouble\(\) \* (Math\.PI \* 2|Mth\.TWO_PI|2(\.0)? 
 REPATH = re.compile(r"getNavigation\(\)\.isDone\(\) \|\|")
 NEG_COORD = re.compile(r"%d\.\d")
 RENDER_DISTANCE = re.compile(r"renderDistance\(\)\.set\(")
+JDK_RANDOM = re.compile(r"new (java\.util\.)?Random\(|\bjava\.util\.Random\b|^import java\.util\.Random;")
 LIGHT_READ = re.compile(r"\.(canSeeSky|getBrightness|getRawBrightness|getMaxLocalRawBrightness)\(|\binCave\(")
 
 
@@ -85,11 +87,13 @@ def scan(path):
 			if RENDER_DISTANCE.search(line) and not broadcast_follows(lines, i):
 				hits.append((rel, i + 1, "render-distance"))
 		return hits
-	if SKIP_PATH.search(rel):
-		return []
 	lines = open(path, encoding="utf-8").read().split("\n")
+	jdk_random = [(rel, i + 1, "jdk-random") for i, line in enumerate(lines)
+			if JDK_RANDOM.search(line) and not line.strip().startswith(("//", "*"))]
+	if SKIP_PATH.search(rel):
+		return jdk_random
 	text = "\n".join(lines)
-	hits = []
+	hits = list(jdk_random)
 	ai_file = re.search(r"extends \w*Goal\b|Mind\b|class \w*(Goal|Mind|Lurk|Ai)\b", text) is not None
 
 	def hit(i, rule):

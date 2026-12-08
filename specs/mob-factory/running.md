@@ -52,7 +52,7 @@ The Warden and the debuffs carry on.
 - **Passive** means no AI at all: it can't move, dig or hear vibrations (vanilla Wardens with no AI hear nothing, so its own jukebox and the dropped mobs don't stir it). Every second it turns to watch the pad, or whatever stands on it.
 - It **wakes** when a survival or adventure player:
   - **goes for the machine or a beacon without sneaking:** within 6 of the hidden spawner, 5 of the ceiling beacon, 4 of the floor beacon, or up in the roof (9+ above the deck, within 16 of the pad sideways);
-  - **breaks a block in that zone** (even sneaking);
+  - **breaks a block in that zone** (even sneaking; heard from every site within 64, whether its count has started yet or not, so a player who just logged in beside it is heard too);
   - **hits it**.
 - Awake, it has its AI back and anger 100 at that player (angry is 80): a vanilla Warden, except that it **never digs away**. Where vanilla's would (a minute, `DIG_COOLDOWN` 1200 ticks, with nothing heard or smelled, near players or not), it plays the dig, then stands passive again in its office window, facing out, with an emerge sound and a puff of sculk souls (`WardenDigHomeMixin` on `Digging.stop`, `Fabricators.digHome`). Its memories are cleared; it wakes again by the rules above.
 - Wardens don't hear a Fabricator office's jukebox (`WardenJukeboxMixin`), so a woken one isn't drawn back to the office by the music.

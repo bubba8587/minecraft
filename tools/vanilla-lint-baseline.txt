@@ -30,6 +30,8 @@
 2 neg-coord mods/bubbas_totems_artifacts/src/gametest/java/io/github/bubba8587/bubbas_totems_artifacts/test/WardLinksClientGameTest.java
 4 neg-coord mods/bubbas_totems_artifacts/src/gametest/java/io/github/bubba8587/bubbas_totems_artifacts/test/WardingClientGameTest.java
 1 player-filter mods/bubbas_totems_artifacts/src/main/java/io/github/bubba8587/bubbas_totems_artifacts/northwind/NorthWind.java
+1 jdk-random mods/bubbas_totems_artifacts/src/main/java/io/github/bubba8587/bubbas_totems_artifacts/relic/RelicVaultPiece.java
+1 jdk-random mods/bubbas_wanderings/src/main/java/io/github/bubba8587/bubbas_wanderings/wanderer/WandererNpc.java
 1 light-wait mods/bubbas_world_tweaks/src/gametest/java/io/github/bubba8587/bubbas_world_tweaks/test/GlimmerGameTest.java
 2 block-scan mods/bubbas_world_tweaks/src/main/java/io/github/bubba8587/bubbas_world_tweaks/fortress/ConduitShrine.java
 1 random-spot mods/bubbas_world_tweaks/src/main/java/io/github/bubba8587/bubbas_world_tweaks/fortress/DeepseaFortressStructure.java

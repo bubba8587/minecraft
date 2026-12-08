@@ -200,6 +200,31 @@ public class GravesGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * Built over a chunk that hasn't ticked yet (a worldgen block entity still a pending tag where the yard goes): every
+	 * command build (ClippedBuild.buildNow: yards, camps, trader posts) leaves no pending block entity for vanilla to
+	 * promote onto its new blocks later (its "DUMMY block entity" warning).
+	 */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 20)
+	public void commandBuildsLeaveNoPendingBlockEntities(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos gate = helper.absolutePos(new BlockPos(16, 7, 1));
+		BlockPos under = gate.south(4);
+		net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkAt(under);
+		level.setBlock(under, Blocks.SCULK_SENSOR.defaultBlockState(), Block.UPDATE_CLIENTS);
+		chunk.removeBlockEntity(under);
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("x", under.getX());
+		tag.putInt("y", under.getY());
+		tag.putInt("z", under.getZ());
+		tag.putString("id", "DUMMY");
+		chunk.setBlockEntityNbt(tag);
+		helper.assertTrue(chunk.getBlockEntitiesPos().size() > chunk.getBlockEntities().size(), "set up: a pending block entity under the yard");
+		GraveyardCommand.build(level, gate, 77L, 15, 13, true, YardKinds.State.OVERGROWN, YardKinds.Wealth.FAMILY);
+		helper.assertValueEqual(chunk.getBlockEntitiesPos().size(), chunk.getBlockEntities().size(), "block entities with pending ones left");
+		helper.succeed();
+	}
+
 	/** A crypt built with nothing round it is closed in: from the inside, open space never leaks out past the crypt's walls, floor or roof. */
 	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 20)
 	public void cryptsAreClosedInWithoutGround(GameTestHelper helper) {

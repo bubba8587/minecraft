@@ -27,6 +27,8 @@ public class FabricatorStructure extends Structure {
 	static final int MIN_CITY_DISTANCE = 128;
 	/** Farthest ancient city to link with a tunnel (tunnel ends 70 from city -> <= 125 blocks, inside 8-chunk refs). */
 	static final int MAX_CITY_DISTANCE = 195;
+	/** How far an ancient city's centre piece can sit from its placement chunk's corner (its anchor), with room to spare. */
+	private static final int CITY_CENTRE_SLACK = 64;
 
 	public FabricatorStructure(StructureSettings settings) {
 		super(settings);
@@ -77,16 +79,22 @@ public class FabricatorStructure extends Structure {
 		for (int gx = gx0 - 1; gx <= gx0 + 1; gx++) {
 			for (int gz = gz0 - 1; gz <= gz0 + 1; gz++) {
 				ChunkPos cityChunk = placement.getPotentialStructureChunk(context.seed(), gx * spacing, gz * spacing);
-				int cx = cityChunk.getMinBlockX();
-				int cz = cityChunk.getMinBlockZ();
+				// the city's own start check (vanilla StructureCheck.canCreateStructure): its centre piece, in its biome
+				if (Math.hypot(cityChunk.getMinBlockX() - origin.getX(), cityChunk.getMinBlockZ() - origin.getZ()) > MAX_CITY_DISTANCE + CITY_CENTRE_SLACK) {
+					continue;
+				}
+				Optional<GenerationStub> city = cityStructure.findValidGenerationPoint(new GenerationContext(context.registryAccess(),
+						context.chunkGenerator(), context.biomeSource(), context.climateSampler(), context.randomState(),
+						context.structureTemplateManager(), context.seed(), cityChunk, context.heightAccessor(), cityStructure.biomes()::contains));
+				if (city.isEmpty()) {
+					continue;
+				}
+				int cx = city.get().position().getX();
+				int cz = city.get().position().getZ();
 				double dx = cx - origin.getX();
 				double dz = cz - origin.getZ();
 				double d2 = dx * dx + dz * dz;
 				if (d2 > bestDist2) {
-					continue;
-				}
-				Holder<Biome> cityBiome = context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(cx), QuartPos.fromBlock(-27), QuartPos.fromBlock(cz));
-				if (!cityStructure.biomes().contains(cityBiome)) {
 					continue;
 				}
 				if (d2 < minDist2) {

@@ -44,6 +44,7 @@ A UUID that `getEntity` can't find is either gone for good or only unloaded with
 | Need | Use |
 |---|---|
 | A visible cooldown | `player.getCooldowns()` (`ItemCooldowns`) and cooldown groups. B19: no hidden cooldowns. |
+| Randomness, seeded or not | `RandomSource` (`level.getRandom()`, `RandomSource.create(seed)`), `Util.shuffle(list, random)`; never `java.util.Random` (`vanilla-lint.py` rule `jdk-random`). |
 | Running something every N ticks | `level.getGameTime() % N`, spread across sites so they don't all fire on the same tick. Use scheduled block ticks (`scheduleTick`) for blocks. |
 | Sounds and game events | vanilla `SoundEvents` where one fits; `GameEvent` and vibrations for "this is loud" (sculk already listens). |
 | Data that should be tweakable | data-driven loot tables, tags, recipes, advancements and structures before Java code. Loot changes use `LootTableEvents.MODIFY` keyed on table ids. |

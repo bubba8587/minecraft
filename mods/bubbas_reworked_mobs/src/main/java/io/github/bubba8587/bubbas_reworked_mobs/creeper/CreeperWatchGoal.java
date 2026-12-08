@@ -597,15 +597,15 @@ public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener
 		Predicate<BlockPos> skip = cell -> toSpot.skipped(cell, now);
 		double far = CreeperTuning.WATCH_RANGE - 1.0;
 		return switch (mind.state()) {
-			case HIDE -> find(eye, distance + 1.5, distance + 8.0, distance + 4.0, skip);
+			case HIDE -> find(eye, distance + 1.5, distance + 8.0, distance + 4.0, skip, now);
 			case FLEE -> {
 				double max = Math.min(far, Math.max(CreeperTuning.PEEK_MAX_DISTANCE, distance + CreeperTuning.FLEE_MAX_GAIN));
-				yield find(eye, distance + CreeperTuning.FLEE_MIN_GAIN, max, Math.min(max, distance + CreeperTuning.FLEE_PREFERRED_GAIN), skip);
+				yield find(eye, distance + CreeperTuning.FLEE_MIN_GAIN, max, Math.min(max, distance + CreeperTuning.FLEE_PREFERRED_GAIN), skip, now);
 			}
 			case LEAVE -> {
 				for (CoverFinder.PeekSpot spot : CoverFinder.findAll(creeper.level(), body(), creeper.blockPosition(), eye,
 						CreeperTuning.APPROACH_MIN_DISTANCE, far, Math.min(far, distance + CreeperTuning.FLEE_PREFERRED_GAIN), CreeperTuning.APPROACH_CANDIDATES, skip)) {
-					if (CoverFinder.hiddenOutOfSight(creeper.level(), body(), spot, eye)) {
+					if (CoverFinder.hiddenOutOfSight(creeper.level(), body(), spot, eye) && reachable(spot, now)) {
 						yield spot;
 					}
 				}
@@ -613,13 +613,31 @@ public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener
 			}
 			default -> find(eye, ticks < nextApproach ? Math.clamp(distance - 1.0, CreeperTuning.APPROACH_MIN_DISTANCE, CreeperTuning.PEEK_MAX_DISTANCE - 1.0) : CreeperTuning.APPROACH_MIN_DISTANCE,
 					CreeperTuning.PEEK_MAX_DISTANCE,
-					Math.clamp(distance, CreeperTuning.APPROACH_MIN_DISTANCE + 1.0, CreeperTuning.PEEK_PREFERRED_DISTANCE), skip);
+					Math.clamp(distance, CreeperTuning.APPROACH_MIN_DISTANCE + 1.0, CreeperTuning.PEEK_PREFERRED_DISTANCE), skip, now);
 		};
 	}
 
-	private CoverFinder.@Nullable PeekSpot find(Vec3 eye, double min, double max, double preferred, Predicate<BlockPos> skip) {
-		List<CoverFinder.PeekSpot> spots = CoverFinder.findAll(creeper.level(), body(), creeper.blockPosition(), eye, min, max, preferred, 1, skip);
-		return spots.isEmpty() ? null : spots.getFirst();
+	/**
+	 * The best of a few spots vanilla's pathfinder reaches; one it can't (behind a wall it can't get round) is skipped as
+	 * a walk that gave up would be, so the next search looks past it.
+	 */
+	private CoverFinder.@Nullable PeekSpot find(Vec3 eye, double min, double max, double preferred, Predicate<BlockPos> skip, long now) {
+		for (CoverFinder.PeekSpot spot : CoverFinder.findAll(creeper.level(), body(), creeper.blockPosition(), eye, min, max, preferred,
+				CreeperTuning.APPROACH_CANDIDATES, skip)) {
+			if (reachable(spot, now)) {
+				return spot;
+			}
+		}
+		return null;
+	}
+
+	private boolean reachable(CoverFinder.PeekSpot spot, long now) {
+		Path path = creeper.getNavigation().createPath(spot.cell(), 0);
+		if (path != null && path.canReach()) {
+			return true;
+		}
+		toSpot.giveUp(spot.cell(), now);
+		return false;
 	}
 
 	/** Caught walking up in the open: back to the spot it came from. */

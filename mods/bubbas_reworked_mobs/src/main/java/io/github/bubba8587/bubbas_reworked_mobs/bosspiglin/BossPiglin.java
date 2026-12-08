@@ -76,6 +76,7 @@ public class BossPiglin extends AbstractPiglin {
 	/** Vanilla's hurt-by test (HurtByTargetGoal): no creative or spectator players, no allies, not in peaceful. */
 	private static final TargetingConditions FOE = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
 	private static final TargetingConditions CORNERED_BY = TargetingConditions.forCombat().range(BossPiglinTuning.CORNER_RANGE).ignoreLineOfSight();
+	private static final TargetingConditions SLAP_REACH = TargetingConditions.forCombat().range(BossPiglinTuning.CORNER_RANGE + BossPiglinTuning.SLAP_REACH_SLACK).ignoreLineOfSight();
 	private static final TargetingConditions FLEES_FROM = TargetingConditions.forCombat().range(BossPiglinTuning.FLEE_DISTANCE).ignoreLineOfSight();
 	private static final TargetingConditions DISTURBS_HOME = TargetingConditions.forCombat().range(BossPiglinTuning.HOME_QUIET_RANGE).ignoreLineOfSight();
 	private static final TargetingConditions SEES_RESET = TargetingConditions.forCombat().range(BossPiglinTuning.RESET_WALK_RANGE).ignoreLineOfSight();
@@ -1095,8 +1096,14 @@ public class BossPiglin extends AbstractPiglin {
 		}
 	}
 
-	/** Cornered: a slap for the player who won't back off. */
+	/**
+	 * Cornered: a bribe or a slap for the player who won't back off. A beat first (he stops and turns to them through his
+	 * look control, with a grunt before a slap), then it lands if they are still within reach (specs/boss-piglin.md).
+	 */
 	private class SlapGoal extends Goal {
+		private @Nullable Player at;
+		private int ticks;
+
 		SlapGoal() {
 			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
 		}
@@ -1104,34 +1111,61 @@ public class BossPiglin extends AbstractPiglin {
 		@Override
 		public boolean canUse() {
 			BossPiglin boss = BossPiglin.this;
-			return boss.isFleeing() && boss.slapCooldown <= 0 && boss.cornerTicks >= BossPiglinTuning.CORNER_TICKS;
+			if (!boss.isFleeing() || boss.slapCooldown > 0 || boss.cornerTicks < BossPiglinTuning.CORNER_TICKS || !(boss.level() instanceof ServerLevel level)) {
+				return false;
+			}
+			this.at = boss.cornering(level);
+			return this.at != null;
 		}
 
 		@Override
 		public boolean canContinueToUse() {
-			return false;
+			return BossPiglin.this.isFleeing() && this.at != null && this.at.isAlive() && this.ticks < BossPiglinTuning.SLAP_BEAT;
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
 		}
 
 		@Override
 		public void start() {
 			BossPiglin boss = BossPiglin.this;
-			if (!(boss.level() instanceof ServerLevel level)) {
+			this.ticks = 0;
+			boss.getNavigation().stop();
+			if (boss.bribed) {
+				boss.makeSound(SoundEvents.PIGLIN_ANGRY);
+			}
+		}
+
+		@Override
+		public void tick() {
+			BossPiglin boss = BossPiglin.this;
+			if (this.at == null) {
 				return;
 			}
-			Player player = boss.cornering(level);
-			boss.cornerTicks = 0;
-			boss.slapCooldown = BossPiglinTuning.SLAP_COOLDOWN;
-			if (player == null) {
+			boss.getLookControl().setLookAt(this.at, 30.0F, 30.0F);
+			if (++this.ticks < BossPiglinTuning.SLAP_BEAT || !(boss.level() instanceof ServerLevel level)) {
 				return;
 			}
-			boss.getLookControl().setLookAt(player, 30.0F, 30.0F);
-			boss.lookAt(player, 90.0F, 90.0F);
+			// the hit window: still a foe within reach
+			if (!SLAP_REACH.test(level, boss, this.at)) {
+				return;
+			}
 			if (!boss.bribed) {
-				boss.bribe(level, player);
+				boss.bribe(level, this.at);
 			} else {
 				boss.swingForAttack(InteractionHand.MAIN_HAND);
-				boss.doHurtTarget(level, player);
+				boss.doHurtTarget(level, this.at);
 			}
+		}
+
+		@Override
+		public void stop() {
+			BossPiglin boss = BossPiglin.this;
+			boss.cornerTicks = 0;
+			boss.slapCooldown = BossPiglinTuning.SLAP_COOLDOWN;
+			this.at = null;
 		}
 	}
 
@@ -1358,8 +1392,12 @@ public class BossPiglin extends AbstractPiglin {
 					return;
 				}
 			}
+			// fallback: vanilla's spot away, if its route's end gains ground
 			Vec3 fallback = net.minecraft.world.entity.ai.util.LandRandomPos.getPosAway(boss, (int) BossPiglinTuning.FLEE_STEP, 7, threat);
-			if (fallback != null && this.tryPath(boss, boss.getNavigation().createPath(BlockPos.containing(fallback), 1), speed, false)) {
+			var partial = fallback == null ? null : boss.getNavigation().createPath(BlockPos.containing(fallback), 1);
+			if (partial != null && partial.getEndNode() != null
+					&& horizontal(Vec3.atBottomCenterOf(partial.getEndNode().asBlockPos()), threat) > distance + BossPiglinTuning.FLEE_MIN_GAIN
+					&& this.tryPath(boss, partial, speed, false)) {
 				return;
 			}
 			// wedged: any reachable spot clear of the wedge

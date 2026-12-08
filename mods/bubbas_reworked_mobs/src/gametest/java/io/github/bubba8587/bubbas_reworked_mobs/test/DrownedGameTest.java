@@ -685,6 +685,41 @@ public class DrownedGameTest {
 		});
 	}
 
+	/**
+	 * A held player who lets a Riptide trident go in the water breaks free as the meter running out does: let go, and
+	 * Not Today, Davy Jones is awarded (TridentRiptideMixin through DrownedMind.brokenFree).
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_riptide", structure = FIELD, maxTicks = 40)
+	public void riptideBreaksFreeAndAwardsTheGripAdvancement(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Drowned drowned = drowned(helper, 16.5, 2.0, 8.5); // in the deep pit
+		ServerPlayer player = TestPlayers.connected(helper, GameType.SURVIVAL);
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, drowned::discard);
+		Vec3 abs = helper.absoluteVec(new Vec3(16.5, 2.0, 9.5));
+		player.snapTo(abs.x, abs.y, abs.z, 0.0F, 0.0F);
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 600, 4));
+		ItemStack trident = new ItemStack(Items.TRIDENT);
+		trident.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.RIPTIDE), 1);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, trident);
+		var breakGrip = level.getServer().getAdvancements().get(io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs.id("wild/break_grip"));
+		helper.assertTrue(breakGrip != null, "wild/break_grip missing");
+		helper.runAtTickTime(2, () -> {
+			mind(drowned).grab(drowned, level, player);
+			helper.assertTrue(player.getVehicle() == drowned, "the survival player should be held");
+		});
+		helper.runAtTickTime(6, () -> {
+			player.baseTick(); // its in-water state now
+			helper.assertTrue(player.isInWaterOrRain(), "set up: the held player is in the water at " + helper.relativeVec(player.position()));
+			helper.assertFalse(player.getAdvancements().getOrStartProgress(breakGrip).isDone(), "awarded before breaking free");
+			int heldTicks = trident.getUseDuration(player) - 12;
+			trident.releaseUsing(level, player, heldTicks);
+			helper.assertTrue(player.getVehicle() == null, "Riptide should break the grip: " + mind(drowned).phases());
+			helper.assertTrue(player.getAdvancements().getOrStartProgress(breakGrip).isDone(), "breaking free with Riptide didn't award Not Today, Davy Jones");
+			helper.succeed();
+		});
+	}
+
 	/** A drowned saved while lurking (gravity off) comes back from the save with gravity on, sinking rather than hanging. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:drowned_reload", structure = FIELD, maxTicks = 5)
 	public void savedWhileLurkingHasGravityAfterReload(GameTestHelper helper) {

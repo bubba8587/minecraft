@@ -376,7 +376,9 @@ public final class Fabricators {
 
 	/** The first time it runs: what worldgen couldn't do, the Warden, and the heart into the floor beacon. */
 	public static void prepare(ServerLevel level, FabricatorSite site) {
-		site.design().prepare(level, site.origin(), site.rotation());
+		if (!level.isLoaded(site.wardenSpot()) || !level.isLoaded(site.floorBeacon()) || !site.design().prepare(level, site.origin(), site.rotation())) {
+			return;
+		}
 		spawnWardenOnce(level, site);
 		if (!FabricatorSites.has(level, site, FabricatorSites.HEART_PLACED)) {
 			FabricatorLink.placeHeart(level, site.floorBeacon());
@@ -520,11 +522,8 @@ public final class Fabricators {
 		if (!canAnger(player)) {
 			return;
 		}
-		Map<FabricatorSite, Running> running = RUNNING.get(level);
-		if (running == null) {
-			return;
-		}
-		for (FabricatorSite site : running.keySet()) {
+		// every site in reach, running yet or not
+		for (FabricatorSite site : FabricatorSites.near(level, pos, FabricatorTuning.ACTIVE_RANGE)) {
 			if (inMachineZone(site, pos)) {
 				for (Warden warden : wardens(level, site)) {
 					if (Boolean.TRUE.equals(warden.getAttached(WARDEN))) {

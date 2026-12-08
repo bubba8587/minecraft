@@ -1041,7 +1041,10 @@ public class CreeperGameTest {
 		});
 	}
 
-	/** A cover spot it can't walk to (fenced off with glass) is not picked again within FAILED_SPOT_TICKS; it settles behind cover it can reach. */
+	/**
+	 * Cover it can't walk to (fenced off with glass) is never picked: each search checks its spots with vanilla's
+	 * pathfinder and skips an unreachable one for FAILED_SPOT_TICKS; it settles behind cover it can reach.
+	 */
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_unreachable", structure = FIELD, maxTicks = 900, skyAccess = true)
 	public void unreachableCoverIsNotRetried(GameTestHelper helper) {
 		// The wall's whole shadow (x 16-23, z 5-11) fenced off with 2-high glass; reachable cover: a wall at x 8, z 13-15.
@@ -1073,6 +1076,10 @@ public class CreeperGameTest {
 			if (spot == null) {
 				return;
 			}
+			BlockPos picked = spot.cell().subtract(origin);
+			if (picked.getX() >= 15 && picked.getZ() >= 4 && picked.getZ() <= 12) {
+				helper.fail("it picked fenced-off cover " + picked + " (" + mind.phases() + ")");
+			}
 			Long failedAt = failed.get(spot.cell());
 			if (failedAt != null && time - failedAt < CreeperTuning.FAILED_SPOT_TICKS - 5 && !mind.spotReached()) {
 				helper.fail("it picked " + spot.cell() + " again " + (time - failedAt) + " ticks after failing to reach it");
@@ -1080,7 +1087,6 @@ public class CreeperGameTest {
 			if (mind.spotReached()) {
 				BlockPos rel = spot.cell().subtract(origin);
 				helper.assertTrue(rel.getX() < 15 || rel.getZ() < 4 || rel.getZ() > 12, "it reached a fenced-off spot " + rel);
-				helper.assertTrue(!failed.isEmpty(), "it should have tried a fenced-off spot first, reached " + rel);
 				creeper.discard();
 				TestPlayers.remove(helper, player);
 				helper.succeed();

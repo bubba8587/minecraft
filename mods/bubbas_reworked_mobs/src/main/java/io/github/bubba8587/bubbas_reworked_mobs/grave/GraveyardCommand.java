@@ -85,7 +85,7 @@ public final class GraveyardCommand {
 
 	/** Builds a yard whose gate is at {@code gate} (its ground there), size from the seed; returns its piece. */
 	public static CryptYardPiece build(ServerLevel level, BlockPos gate, boolean crypt, long seed) {
-		java.util.Random random = new java.util.Random(seed);
+		net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(seed);
 		return build(level, gate, crypt, seed, 15 + 2 * random.nextInt(3), 15 + 2 * random.nextInt(3));
 	}
 
