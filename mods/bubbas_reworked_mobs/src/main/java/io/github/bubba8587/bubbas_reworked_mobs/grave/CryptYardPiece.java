@@ -761,8 +761,9 @@ public class CryptYardPiece extends StructurePiece {
 			int z = start + random.nextInt(PAUPER_LENGTH);
 			b.putIfAir(x, floor + 2, z, Blocks.COBWEB.defaultBlockState());
 		}
+		// floor clutter on the side lanes only: the middle lane stays a clear walk past the statue
 		for (int i = 0; i < 4; i++) {
-			int x = gate + random.nextInt(3) - 1;
+			int x = gate + (random.nextBoolean() ? -1 : 1);
 			int z = start + random.nextInt(PAUPER_LENGTH);
 			b.putIfAir(x, floor, z, random.nextBoolean() ? Blocks.BONE_BLOCK.defaultBlockState() : Blocks.CANDLE.defaultBlockState());
 		}

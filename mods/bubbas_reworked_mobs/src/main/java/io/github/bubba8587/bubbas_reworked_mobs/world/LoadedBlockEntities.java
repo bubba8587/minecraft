@@ -55,12 +55,7 @@ public final class LoadedBlockEntities {
 		};
 	}
 
-	/**
-	 * Loads the chunks under {@code box} and turns their pending block entities (worldgen's, kept as tags until the chunk
-	 * first ticks) into real ones, the way vanilla does when one is first looked up. Before overwriting blocks in chunks
-	 * that may not have ticked yet, or the pending ones are promoted onto the new blocks later (vanilla's "DUMMY block
-	 * entity" warning).
-	 */
+	/** Loads the chunks under {@code box} and makes worldgen's pending block entities real (specs/mob-factory/worldgen.md, "Placement"). */
 	public static void promotePending(Level level, BoundingBox box) {
 		for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
 			for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {

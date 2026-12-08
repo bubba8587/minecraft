@@ -611,6 +611,10 @@ public class GiantSpiderGameTest {
 		trunks(helper);
 		ServerLevel level = helper.getLevel();
 		GiantSpider giant = giant(helper, 4.5, 2.5);
+		// The cap counts every web within AREA_RADIUS, past this test's room: webs of neighbouring tests go first.
+		for (SpunWeb other : level.getEntitiesOfClass(SpunWeb.class, giant.getBoundingBox().inflate(SpiderTuning.AREA_RADIUS + 2))) {
+			other.discard();
+		}
 		List<SpunWeb> webs = new java.util.ArrayList<>();
 		for (int i = 0; i < SpiderTuning.AREA_WEB_CAP; i++) {
 			SpunWeb web = Spiders.SPUN_WEB.create(level, EntitySpawnReason.COMMAND);
