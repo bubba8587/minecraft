@@ -357,4 +357,11 @@ public final class WorldTweaksTuning {
 	// --- Deep-sea fortresses ---
 	/** Share of shipwreck map chests that hold a deep-sea fortress map. */
 	public static final float FORTRESS_SHIPWRECK_MAP_SHARE = 0.25F;
+
+	// --- Taller trees ---
+	/** Blocks added to every tree's height (bushes excepted), MIN to MAX evenly (3, 4, 5 or 6): vanilla oak is 4-6 tall, birch 5-7, spruce 6-9. */
+	public static final int TREE_EXTRA_HEIGHT_MIN = 3;
+	public static final int TREE_EXTRA_HEIGHT_MAX = 6;
+	/** Blocks added to every tree's leaf radius (bushes excepted): vanilla oak 2, spruce 2-3, cherry 4. */
+	public static final int TREE_EXTRA_LEAF_RADIUS = 1;
 }

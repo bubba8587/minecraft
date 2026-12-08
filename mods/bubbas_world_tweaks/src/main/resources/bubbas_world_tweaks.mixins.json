@@ -23,7 +23,8 @@
 		"FishingHookLavaMixin",
 		"LoomMenuBannerSlotMixin",
 		"LoomMenuRopeMixin",
-		"PlayerRopeMixin"
+		"PlayerRopeMixin",
+		"TreeFeatureTallerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

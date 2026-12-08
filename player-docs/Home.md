@@ -16,7 +16,7 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 | [[Bubba's Reworked Beacons]] | Fabric mod | Beacons with one item slot instead of fixed powers, and paired beacons that work underground. |
 | [[Bubba's Totems & Artifacts]] | Fabric mod | Found artifacts: the Grave Talisman and eleven totems, many usable in beacons or as statues, plus relic maps leading to buried vaults. |
 | [[Bubba's Reworked Mining]] | Fabric mod | Overhauled tool progression with stronger Efficiency and Unbreaking, rare finds in stone, True Unbreaking, and quartz gear for the Nether. |
-| [[Bubba's World Tweaks]] | Fabric mod | Lava geysers, new stone generators, the Parasitic enchantment, deep-sea fortresses, and four buildable golems. |
+| [[Bubba's World Tweaks]] | Fabric mod | Lava geysers, new stone generators, taller trees, the Parasitic enchantment, deep-sea fortresses, and four buildable golems. |
 | [[Bubba's Wander]] | Fabric mod | Small puzzles hidden all over the world that pay Wanderite, spent at every wandering trader, plus three new wandering traders. |
 
 - Each project has a folder in `Projects/`: an overview page named after the project, plus a page per topic.
@@ -53,6 +53,7 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 **[[Bubba's World Tweaks]]**
 - [[Lava Bubbles and Geysers]]: lava bubbles over magma and erupts in black-smoke geysers; lava and sulfur geysers lift and boost players above them.
 - [[Stone Generators]]: the floor block under a lava generator picks its stone, making deepslate, end stone, blackstone, netherrack, soul sand and soul soil farmable (crying obsidian comes from lava meeting [[Soulfire Lava]]).
+- [[Taller Trees]]: every tree grows 3 to 6 blocks taller and 1 block wider.
 - [[Parasitic]], an enchantment that repairs its item by draining the wearer's health.
 - Flooded [[Deep-Sea Fortresses]] on deep ocean floors.
 - Four buildable golems: the singing [[Amethyst Golem]], the barrel-carrying [[Scuttler Golem]], the furnace-tending [[Stoker Golem]], and the guideline-laying [[Tether Golem]].

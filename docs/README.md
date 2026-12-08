@@ -83,7 +83,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `mods/bubbas_reworked_mining/` | `../specs/reworked-mining.md` (the curve's numbers: `python3 tools/report.py mining curve`) |
 | `mods/bubbas_wanderings/` `wanderer/`, `trade/`, `tools/wanderer-textures.py` | `../specs/wanderings/visitors.md` |
 | `mods/bubbas_wanderings/` `registry/` (Wanderite, its block), `advancements.json` | `../specs/wanderings/wanderite.md` |
-| `mods/bubbas_world_tweaks/` | `../specs/world-tweaks/` (golems, ropes/vines, glimmer, lava, generators, fortress, parasitic) |
+| `mods/bubbas_world_tweaks/` | `../specs/world-tweaks/` (golems, ropes/vines, glimmer, lava, generators, fortress, parasitic, taller trees: `trees/`, `TreeFeatureTallerMixin` → [taller-trees](../specs/world-tweaks/taller-trees.md)) |
 | `mods/bubbas_extra_recipes/`, `datapacks/` | `../specs/extra-recipes-mod.md`, `../specs/extra-recipes.md`, `../specs/pack-testing.md` |
 | `mods/testworldshots/`, `testworlds/`, `tools/build-testworld.py` | `../specs/testworld/` |
 | `mods/postershots/`, `tools/posters/` | `../specs/posters.md`, `../specs/copy-strings.md` |
