@@ -30,7 +30,7 @@ The **Totem of Clear Skies** is an artifact that keeps the weather off.
 - In a [[Bubba's Reworked Beacons]] beacon, no rain, snow or lightning falls anywhere in the beacon's area, from the sky to the ground.
 - Snow does not pile up and cauldrons do not fill.
 - Ice still forms in cold places.
-- The beacon screen reads "No rain, snow or lightning in the area".
+- The beacon screen reads "Prevents rain, snow, and lightning in range".
 
 ## Statue
 

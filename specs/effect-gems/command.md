@@ -5,7 +5,7 @@ Part of the [Bubba's Infused Gems spec](README.md).
 
 **`/gems [player]`** (`registry/ModCommands`): everyone for themselves; `[player]` for gamemasters.
 
-- Header `Gems on <player>:`, then one short line per effect (owner): the effect's name, its in-game values at their current precision, and its strength in brackets as a share of its best (worn: the effect's perfect set; hits: the cap; drawbacks: the drawback cap). E.g. `Speed +26.2% (69%)`, `Strength +1.97 damage (34%)`, `Turtle Master -72.0% damage, -81.0% speed (100%)`.
+- Header `Gems on <player>:`, then one short line per effect (owner): the effect's name, its in-game values at their current precision, and its strength in brackets as a share of its best (worn: the effect's perfect set; hits: the cap; drawbacks: the drawback cap). E.g. `Speed +51.7% (69%)`, `Strength +2.04 damage (34%)`, `Turtle Master -80.0% damage, -90.0% speed (100%)`.
 - Drawbacks: the same line in red, no extra words.
 - Then `Target, on hit:` and the held weapon's per-hit plan (`Poison 1.15 HP/s for 5.5 s (48%)`).
 - Sent as system messages, so it shows with `send_command_feedback` off.

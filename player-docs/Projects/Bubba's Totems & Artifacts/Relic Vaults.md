@@ -69,7 +69,7 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 
 ## Loot
 
-- A vault is where you go for a new totem or a great gem: the prize is on the pedestal, and the vaults add a fair shot at a totem and a few goodies.
+- A vault is where the player goes for a new totem or a great gem: the prize is on the pedestal, and the vaults add a fair shot at a totem and a few goodies.
 - Grand vaults are richer than small ones.
 
 | | Grand | Small | Crypt vault |

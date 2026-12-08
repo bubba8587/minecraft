@@ -10,5 +10,5 @@ Part of the [Bubba's Totems & Artifacts spec](README.md).
 - **Cost:** one entity box query per explosion; nothing when no holder or area is near.
 - **Feedback** when it saved blocks: a dull shield-block clang and a few wax-on glints at the blast.
 - **Limitation:** item frames, paintings and armor stands are entities and still get hurt by the blast.
-- Screen line: "Explosions break no blocks".
+- Screen line: "Prevents explosions from breaking blocks".
 - **Prior art:** no Modrinth hit for explosion-protection items on 26.3; anti-creeper-grief mods change the mobGriefing rule or the explosion type, which the owner ruled out. Hand-rolled (one injection).

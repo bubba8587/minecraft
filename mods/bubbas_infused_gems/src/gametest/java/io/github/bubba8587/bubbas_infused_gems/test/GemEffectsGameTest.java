@@ -131,6 +131,12 @@ public class GemEffectsGameTest {
 		Arrow arrow = (Arrow) ((ArrowItem) Items.ARROW).createArrow(helper.getLevel(), new ItemStack(Items.ARROW), shooter, bow);
 		check(helper, !((GemArrow) arrow).bubbas$gemHit().isEmpty(), "arrow not tipped");
 		check(helper, arrow.getColor() != -1, "gem arrow has no trail color");
+		for (String key : new String[] {"instant_damage", "glowing", "weaving"}) {
+			ItemStack one = GemKit.socketed(Items.BOW, GemKit.gem(key, 1.0));
+			Arrow tinted = (Arrow) ((ArrowItem) Items.ARROW).createArrow(helper.getLevel(), new ItemStack(Items.ARROW), shooter, one);
+			check(helper, tinted.getColor() == io.github.bubba8587.bubbas_infused_gems.gem.GemText.holder(key).value().getColor(), key + " gem arrow has no trail color");
+			tinted.discard();
+		}
 		ItemStack pickup = arrow.getPickupItemStackOrigin();
 		check(helper, pickup.is(Items.ARROW) && !pickup.has(DataComponents.POTION_CONTENTS), "pickup is not a plain arrow: " + pickup);
 		((AbstractArrowInvoker) arrow).bubbas$land(new EntityHitResult(target));

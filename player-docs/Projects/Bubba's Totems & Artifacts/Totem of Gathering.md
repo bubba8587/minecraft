@@ -38,13 +38,13 @@ The **Totem of Gathering** is an artifact that pulls in dropped items.
 - Experience stays in the ring until a player comes close to the beacon, then flies to them.
 - The ring holds up to 48 things.
 - When the beacon stops working, the ring falls apart after a few seconds and everything drops.
-- The beacon screen reads "Dropped items and experience circle the beacon".
+- The beacon screen reads "Dropped items and XP orbit the beacon".
 
 ## Statue
 
 *Main article: [[Totem Statue]]*
 
-- Sneaking and using the totem on a block sets it down as a [[Totem Statue]] instead of using it.
+- Sneaking and using the totem on a block sets it down as a [[Totem Statue]].
 - Dropped items and experience within 5 blocks of the statue fly to it and circle it in a small ring, just above the blocks beside it.
 - A hopper placed next to the statue, leading into a chest, collects the items as they come round.
 - A chest placed against the statue gets nothing.

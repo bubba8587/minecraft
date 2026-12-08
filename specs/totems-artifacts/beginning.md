@@ -5,7 +5,7 @@ Part of the [Bubba's Totems & Artifacts spec](README.md).
 
 Owner's design (C6 detail, spec not leaf). Player page: `Totem of the Beginning.md`. The ground-reverting itself lives in Reworked Mobs: `specs/endermen/ripple-and-pulse.md`, "The pulse" and "Cairn gifts, the ripple and the nexus".
 
-- **Item:** `bubbas_totems_artifacts:totem_of_the_beginning`, `stacksTo(1)`, `Rarity.RARE` (aqua name, a step above the other totems: it is a once-ever cairn gift), in the creative tab after Seeking. Never used up. Tooltip: "Use: the ground nearby slowly remembers how it began".
+- **Item:** `bubbas_totems_artifacts:totem_of_the_beginning`, `stacksTo(1)`, `Rarity.RARE` (aqua name, a step above the other totems: it is a once-ever cairn gift), in the creative tab after Seeking. Never used up. Tooltip: "Use to gradually restore nearby terrain".
 - **Use:** the ground within 8 blocks ripples back toward how it generated over about 3 seconds (7 ticks a block), then a 60-second item cooldown sweep.
   - The pulse is a cylinder, as far up and down as out, from the player's feet.
   - Outside the overworld it does nothing (PASS) and sets no cooldown, with no message. The client shows the use animation only in the overworld.
@@ -20,7 +20,7 @@ Owner's design (C6 detail, spec not leaf). Player page: `Totem of the Beginning.
 
 - Both revert blocks directly with the same area pulse as the hand version: same chances, same puff and throttled sound, builds untouched. There is no player, so there is no spawn-protection check.
 - **Rhythm** (`BeginningAreas`): once every 60 s on the world clock, the held totem's own rhythm (`BEGINNING_AREA_PULSE_TICKS` 1200, owner 2026-11-30: so an unattended beacon or statue brings an ore spot back no faster than standing there with the totem, about every 80 minutes; a source is due when `gameTime % 1200` falls in its call interval, so each pulses exactly once per 60 s, all in step), spreading 2 ticks per block (`BEGINNING_AREA_TICKS_PER_BLOCK`).
-- **Beacon:** the pulse covers the beacon's whole area (radius half the area's larger horizontal size, a cylinder as far up and down), centred on the beacon. Beacon text: "Every 60 s the ground here slowly remembers how it began". Accepted only when Reworked Mobs is installed *(builder's choice: without it the totem would do nothing, so the beacon refuses it)*.
+- **Beacon:** the pulse covers the beacon's whole area (radius half the area's larger horizontal size, a cylinder as far up and down), centred on the beacon. Beacon text: "Gradually restores terrain in range every 60s". Accepted only when Reworked Mobs is installed *(builder's choice: without it the totem would do nothing, so the beacon refuses it)*.
 - **Statue:** `StatueEffects.pulses` includes BEGINNING; radius `STATUE_RADIUS` (5).
 - Beginning beacons don't draw caretaker endermen; cairns keep their own nexus (Reworked Mobs' `Endermen.drawIn` stays in the API, unused by Totems).
 

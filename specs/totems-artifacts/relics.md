@@ -12,7 +12,7 @@ Owner's design (C6 detail, spec not leaf): torn **relic map shreds** turn up in 
 ## The shred item
 
 - One item, `bubbas_totems_artifacts:relic_map_shred`, stacks to 16, uncommon. Data component `bubbas_totems_artifacts:relic_shred` = `{name, size, count}` (name like `wondrous_crab`, size 4 or 9, count 1..size).
-- Item name "<Name> Relic Map (<count>/<size>)", e.g. "Wondrous Crab Relic Map (1/9)". Tooltip: "2 of 4 pieces" only (owner: no lore or hint lines); a whole one says "Whole again. Carry it to read where it leads."
+- Item name "<Name> Relic Map (<count>/<size>)", e.g. "Wondrous Crab Relic Map (1/9)". Tooltip: "2 of 4 pieces" only (owner: no lore or hint lines); a whole one says "Map complete. Hold to reveal its destination."
 - **Names:** 8 adjectives x 8 nouns = 64 names; with the two sizes, 128 maps per world.
   - Adjectives: Wondrous, Egregious, Forgotten, Gilded, Sunken, Whispering, Crooked, Radiant.
   - Nouns: Crab, Zealot, Lantern, Serpent, Crown, Owl, Anvil, Bell.
@@ -24,7 +24,7 @@ Owner's design (C6 detail, spec not leaf): torn **relic map shreds** turn up in 
 - **Loot function** `bubbas_totems_artifacts:random_relic_shred`: a random name of the 64; /9 35 %, else /4; 1 piece 80 %, 2 pieces 15 %, 3 pieces 5 % (never a whole map). Optional `"unnamed": true` keeps the size and piece roll but leaves the name empty, for the carrier's inventory to pick.
 - **Loot function** `bubbas_totems_artifacts:random_relic_map` (optional `size`, 4 or 9, default 4): the finished map (`RelicMaps.map`) of a random one of the 64 names, made on the spot like a vanilla explorer map (needs the loot context's level; the Overworld is used whatever level runs it).
 
-Shred odds per chest (one roll each; Reworked Mobs tables keyed by id through `LootTableEvents.MODIFY`, so no dependency):
+Shred odds per chest (one roll each, `RelicTuning`; Reworked Mobs and World Tweaks tables keyed by id through `LootTableEvents.MODIFY`):
 
 | Table | Chance |
 |---|---|
@@ -44,7 +44,9 @@ Shred odds per chest (one roll each; Reworked Mobs tables keyed by id through `L
 | Reworked Mobs monster_camp, camp_room, camp_hall, camp_tower, camp_skull | 30 % |
 | Reworked Mobs camp_hoard, camp_hoard_lesser (a dungeon's bottom hall) | 40 % (owner, 2026-11-30: the better defended, the likelier) |
 | Reworked Mobs fabricator_office (+ `_with_gems`) | 25 % |
+| Reworked Mobs nether_outpost / nether_outpost_room | 30 % / 35 % |
 | Reworked Mobs gameplay/enderman_trade (cairn trades) | 10 % |
+| World Tweaks deepsea_fortress | 35 % |
 
 ## Cartographers sell relic maps (owner, 2026-11-25)
 

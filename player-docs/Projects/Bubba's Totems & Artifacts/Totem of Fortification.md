@@ -35,11 +35,11 @@ The **Totem of Fortification** is an artifact that stops explosions from breakin
   - Item frames, paintings and armor stands can still be destroyed.
 - When the totem saves blocks, a dull clang sounds and a few glints show at the blast.
 - The `mobGriefing` game rule is never changed, so villagers still farm.
-- The beacon screen reads "Explosions break no blocks".
+- The beacon screen reads "Prevents explosions from breaking blocks".
 
 ## Statue
 
-- Sneaking and using the totem on a block sets it down as a [[Totem Statue]] instead of using it.
+- Sneaking and using the totem on a block sets it down as a [[Totem Statue]].
 - Explosions break no blocks within 5 blocks of the statue.
 - Mining the statue gives the totem back.
 

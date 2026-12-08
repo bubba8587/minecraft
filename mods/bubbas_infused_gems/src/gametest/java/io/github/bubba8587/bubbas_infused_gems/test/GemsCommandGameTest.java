@@ -63,6 +63,14 @@ public class GemsCommandGameTest {
 			helper.fail("gold kit failed: " + e);
 		}
 		check(helper, player.getItemBySlot(EquipmentSlot.CHEST).is(Items.GOLDEN_CHESTPLATE), "gold kit");
+		try {
+			ModCommands.kit(player.createCommandSourceStack(), "turtle_master", "netherite");
+		} catch (Exception e) {
+			helper.fail("turtle kit failed: " + e);
+		}
+		// The perfect Turtle Master line quoted in specs/effect-gems/command.md and the commands page
+		List<String> turtle = ModCommands.lines(player).stream().map(Component::getString).toList();
+		check(helper, turtle.stream().anyMatch(l -> l.contains("Turtle Master -80.0% damage, -90.0% speed (100%)")), "/gems after the Turtle Master kit:\n" + String.join("\n", turtle));
 		GemKit.remove(helper, player);
 		helper.succeed();
 	}

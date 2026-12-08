@@ -24,9 +24,9 @@
 
 - Under *Gems on <player>:*, one line for every effect from all gems in the armor being worn, after stacking and the material and matching-set bonuses: what it does in game, and in brackets its strength as a share of the best possible, for example:
 
-> Speed +26.2% (69%)
-> Strength +1.97 damage (34%)
-> Turtle Master -72.0% damage, -81.0% speed (100%)
+> Speed +51.7% (69%)
+> Strength +2.04 damage (34%)
+> Turtle Master -80.0% damage, -90.0% speed (100%)
 
 - Drawbacks are the same kind of line in red, for example *Hunger 1 extra food per 133s (50%)*.
 - Under *Target, on hit:* the command lists what each hit of the weapon in the main hand applies, for example *Poison 1.15 HP/s for 5.5s (48%)*.

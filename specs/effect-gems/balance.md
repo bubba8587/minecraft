@@ -46,7 +46,7 @@ Numbers are the model page's question numbers; the model holds each answer in on
 
 - One gem effect `turtle_master`: a mod status effect `bubbas_infused_gems:turtle_master` (vanilla has none), Turtle Master's potion color, named "Turtle Master".
 - Brewed from Turtle Master potions of every form and variant.
-- Both parts scale with the same strength against the strong potion: Resistance IV (80 % less damage) and Slowness VI (90 % slower). The best build: 72 % less damage and 81 % slower.
+- Both parts scale with the same strength against the strong potion: Resistance IV (80 % less damage) and Slowness VI (90 % slower). The best build (its worn cap, 1.0): 80 % less damage and 90 % slower.
 - The Slowness is part of the effect (full strength, owner), never a drawback, and doesn't make the gem harmful. Its roll table is a beneficial gem's, without Slowness as a drawback since it already has it.
 - Against Resistance gems and a vanilla Resistance effect, the strongest damage reduction applies. `/gems` shows one line per part.
 - **Worn: shell up (owner; the full set made walking near-impossible).** Both worn parts apply only while the wearer sneaks, and for `shell_linger_ticks` (10, half a second) after, so tapping sneak can't flick it. Code: `WornEffects.shelled`, `shellTick`; the slowness modifier uses the `wet/` id like Conduit Power's and is added and removed per tick; balance flag `sneak_only`. Mobs never sneak, so they never get it.

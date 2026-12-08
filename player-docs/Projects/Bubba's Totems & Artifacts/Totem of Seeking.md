@@ -48,7 +48,7 @@ The **Totem of Seeking** is a compass-like artifact that points toward a random 
 ### Memory
 
 - The totem remembers its last 32 finds and won't lead the player back to them.
-  - A remembered structure is never picked again.
+  - A remembered structure is not picked again: the totem skips structures within 64 blocks of a remembered find. Other structures of the same kind can still be picked.
   - A remembered biome is only picked again at least 384 blocks from where it was found.
 - After 32 finds, the oldest is forgotten.
 - The tooltip shows how full the memory is, for example "Found: 4/32".

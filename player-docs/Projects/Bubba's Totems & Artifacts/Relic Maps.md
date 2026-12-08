@@ -17,7 +17,8 @@ A **relic map shred** is a torn piece of an old map; shreds of the same relic pu
 ## Obtaining
 
 - Found in many chests: dungeons, mineshafts, shipwrecks, buried treasure, desert and jungle temples, igloos, strongholds, woodland mansions, pillager outposts, ancient cities, ruined portals, ocean ruins, villages (cartographers most often), trial chamber corridors and bastions.
-- With [[Bubba's Reworked Mobs]], also in [[Crypt Yards|crypt]] chests, [[Monster Camps|monster camp]] chests and [[Ancient Fabricators|Fabricator]] offices.
+- With [[Bubba's Reworked Mobs]], also in [[Crypt Yards|crypt]] chests, [[Monster Camps|monster camp]] and nether outpost chests, and [[Ancient Fabricators|Fabricator]] offices.
+- With [[Bubba's World Tweaks]], also in [[Deep-Sea Fortresses|deep-sea fortress]] chests.
 - With [[Bubba's Reworked Mobs]], each answer the caretaker endermen give at a [[Trading at Cairns|cairn trade pad]] has a 10% chance to come with a shred as well.
 - With [[Bubba's Wander]] installed, the Wandering Explorer (one of the [[Wandering Visitors]]) sometimes sells a shred for 9 emeralds.
 - Relic vaults hold more shreds of other relics.
@@ -34,6 +35,8 @@ A **relic map shred** is a torn piece of an old map; shreds of the same relic pu
 | With Bubba's Reworked Mobs: noble / family / pauper crypt | 50% / 35% / 15% |
 | With Bubba's Reworked Mobs: monster camp chests (the fire, the rooms, the hall, towers and the skull rock), Fabricator office | 30%, 25% |
 | With Bubba's Reworked Mobs: the hoard in a monster camp's bottom hall | 40% |
+| With Bubba's Reworked Mobs: nether outpost chests, nether outpost room chests | 30%, 35% |
+| With Bubba's World Tweaks: deep-sea fortress chests | 35% |
 
 - A found shred is usually a single piece, sometimes two or three, never a whole map.
 - About a third of shreds belong to nine-piece maps.
