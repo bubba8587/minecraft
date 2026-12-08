@@ -1,3 +1,1 @@
 # tools/vanilla-lint.py --baseline: known hits per file and rule (count rule path). Lower it, never raise it.
-1 jdk-random mods/bubbas_totems_artifacts/src/main/java/io/github/bubba8587/bubbas_totems_artifacts/relic/RelicVaultPiece.java
-1 jdk-random mods/bubbas_wanderings/src/main/java/io/github/bubba8587/bubbas_wanderings/wanderer/WandererNpc.java

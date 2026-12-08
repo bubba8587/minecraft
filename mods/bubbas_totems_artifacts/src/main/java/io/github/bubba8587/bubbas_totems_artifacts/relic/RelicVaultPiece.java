@@ -337,7 +337,7 @@ public class RelicVaultPiece extends StructurePiece {
 		for (int i = 0; i < cells.size(); i++) {
 			order.add(i);
 		}
-		java.util.Collections.shuffle(order, new java.util.Random(random.nextLong()));
+		net.minecraft.util.Util.shuffle(order, random);
 		java.util.Set<Integer> given = new java.util.HashSet<>(order.subList(0, carved));
 		RunePanel panel = new RunePanel(cells, Direction.NORTH, runes, chestSpots());
 		java.util.Set<Long> chunks = new java.util.HashSet<>();
@@ -487,15 +487,7 @@ public class RelicVaultPiece extends StructurePiece {
 
 	/** Builds this vault now in a live level, chunk by chunk as worldgen would (commands and tests). */
 	public void buildNow(net.minecraft.server.level.ServerLevel level) {
-		BoundingBox box = getBoundingBox();
-		for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
-			for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
-				ChunkPos chunk = new ChunkPos(cx, cz);
-				BoundingBox chunkBox = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(),
-						chunk.getMaxBlockZ());
-				postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), chunkBox, chunk, door);
-			}
-		}
+		io.github.bubba8587.bubbas_totems_artifacts.shared.world.CommandBuilds.buildNow(level, this, door);
 	}
 
 	// --- placing, clipped to the chunk being generated -------------------------------------------------

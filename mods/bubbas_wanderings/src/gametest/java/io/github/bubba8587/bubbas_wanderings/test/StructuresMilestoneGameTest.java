@@ -26,4 +26,9 @@ public class StructuresMilestoneGameTest {
 	public void glideRingBuilt(GameTestHelper helper) {
 		new StructureSitesGameTest().glideRingBuilt(helper);
 	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void siteBuildLeavesNoPendingBlockEntities(GameTestHelper helper) {
+		new StructureSitesGameTest().siteBuildLeavesNoPendingBlockEntities(helper);
+	}
 }

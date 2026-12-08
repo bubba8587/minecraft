@@ -397,6 +397,18 @@ public class StructureSitesGameTest {
 		player.setOnGround(false);
 	}
 
+	/** Milestone: a well built over an unticked chunk (a worldgen block entity still pending in a chunk it touches) leaves no pending block entity behind. */
+	public void siteBuildLeavesNoPendingBlockEntities(GameTestHelper helper) {
+		BlockPos origin = farSpot(helper, 5);
+		SitePiece well = new SitePiece(SitePiece.Part.WELL, origin, origin, Direction.EAST, 0, 42L);
+		net.minecraft.world.level.levelgen.structure.BoundingBox box = well.getBoundingBox();
+		net.minecraft.world.level.chunk.LevelChunk chunk = io.github.bubba8587.shared.test.PendingBlockEntities.plant(helper,
+				new BlockPos(box.minX(), box.minY() - 2, box.minZ()));
+		well.buildNow(helper.getLevel());
+		io.github.bubba8587.shared.test.PendingBlockEntities.assertNoneLeft(helper, chunk);
+		helper.succeed();
+	}
+
 	/** A spot far from every test area for one milestone test's structure (n keeps one test's spots apart). */
 	private static BlockPos farSpot(GameTestHelper helper, int n) {
 		BlockPos a = helper.absolutePos(BlockPos.ZERO);
