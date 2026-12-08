@@ -10,6 +10,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.creeper.CreeperMind;
 import io.github.bubba8587.bubbas_reworked_mobs.creeper.CreeperPillar;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
@@ -22,9 +23,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 /**
  * Pillar creepers for real (client test part {@code pillar}; specs/creepers/pillars.md, "Making its own cover"): on open flat
- * plains and desert a creeper watching an armor stand finds no cover, stacks a 2-high pillar of the ground and peeks
- * from behind it. Screenshots pillar-&lt;biome&gt;-carry (first block over its head), -second (one block down, carrying
- * the next), -peek (from the stand), -peek-near (halfway along the stand's view) and -side.
+ * plains and desert a creeper watching a survival player (a server-side test player facing away from it: pillars are
+ * for player targets only, and never while looked at) finds no cover, stacks a 2-high pillar of the ground and peeks
+ * from behind it. The test player leaves before the peek shots, taken from where it stood. Screenshots pillar-&lt;biome&gt;-carry (first block over its head), -second (one block down, carrying
+ * the next), -peek (from the test player's place), -peek-near (halfway along its view) and -side.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class PillarClientGameTest implements FabricClientGameTest {
@@ -83,7 +85,15 @@ public class PillarClientGameTest implements FabricClientGameTest {
 		server.runCommand("fill %d %d %d %d %d %d minecraft:%s".formatted(x - 30, y - 3, z - 20, x + 30, y - 2, z + 40, s.under()));
 		server.runCommand("fill %d %d %d %d %d %d minecraft:%s".formatted(x - 30, y - 1, z - 20, x + 30, y - 1, z + 40, s.ground()));
 		String tag = TAG + "_" + s.name();
-		server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:armor_stand %.2f %d %.2f {Rotation:[0f,0f],Tags:[\"%s_stand\"]}", x + 0.5, y, z + 0.5, tag));
+		server.runOnServer(srv -> {
+			ServerPlayer target = TestPlayers.survival(srv.overworld());
+			target.snapTo(x + 0.5, y, z + 0.5, 180.0F, 0.0F);
+			target.setYHeadRot(180.0F);
+			target.setOnGround(true);
+			target.addTag(tag + "_stand");
+			target.addTag(TAG + "_target");
+			srv.getScoreboard().addPlayerToTeam(target.getScoreboardName(), hiddenName(srv));
+		});
 		server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:creeper %.2f %d %.2f {Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],Tags:[\"%s\"]}", x + 0.5, y, z + 14 + 0.5, tag));
 		context.waitTicks(2);
 		sp.getConnection().waitForChunksRender();
@@ -96,12 +106,14 @@ public class PillarClientGameTest implements FabricClientGameTest {
 		sideShot(context, sp, server, tag, "pillar-" + s.name() + "-second");
 		release(server, tag);
 
-		// Built: peeking from behind it, from the stand's eyes, then from the side.
+		// Built: peeking from behind it, from the test player's eyes, then from the side.
 		waitFor(context, server, tag, (c, mind, stand) -> {
 			CoverFinder.PeekSpot spot = mind.spot();
 			return mind.pillar() != null && spot != null && mind.spotReached() && c.position().distanceTo(spot.half()) < 0.05 && hold(c);
 		}, "peek");
 		context.waitTicks(10);
+		removeTarget(server, tag);
+		context.waitTicks(2);
 		tp(context, sp, server, x + 0.5, y + 0.16, z + 0.9, 0.0F, 3.0F);
 		context.takeScreenshot("pillar-" + s.name() + "-peek");
 		Vec3 pillar = server.computeOnServer(srv -> {
@@ -110,7 +122,7 @@ public class PillarClientGameTest implements FabricClientGameTest {
 			return p == null ? null : Vec3.atBottomCenterOf(p);
 		});
 		if (pillar != null) {
-			// Halfway along the stand's line of sight to the pillar.
+			// Halfway along the test player's line of sight to the pillar.
 			double nearX = x + 0.5 + (pillar.x - x - 0.5) * 0.55;
 			double nearZ = z + 0.5 + (pillar.z - z - 0.5) * 0.55;
 			tp(context, sp, server, nearX, y + 0.16, nearZ, yawToward(x + 0.5, z + 0.5, pillar.x, pillar.z), 3.0F);
@@ -121,8 +133,29 @@ public class PillarClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("pillar-" + s.name() + "-side");
 		}
 		release(server, tag);
+		removeTarget(server, tag);
 		server.runCommand("kill @e[tag=%s]".formatted(tag));
-		server.runCommand("kill @e[tag=%s_stand]".formatted(tag));
+	}
+
+	/** A team that hides the test player's name tag in the shots. */
+	private static net.minecraft.world.scores.PlayerTeam hiddenName(net.minecraft.server.MinecraftServer srv) {
+		net.minecraft.world.scores.Scoreboard board = srv.getScoreboard();
+		net.minecraft.world.scores.PlayerTeam team = board.getPlayerTeam(TAG);
+		if (team == null) {
+			team = board.addPlayerTeam(TAG);
+			team.setNameTagVisibility(net.minecraft.world.scores.Team.Visibility.NEVER);
+		}
+		return team;
+	}
+
+	private static void removeTarget(TestServerContext server, String tag) {
+		server.runOnServer(srv -> {
+			for (ServerPlayer p : List.copyOf(srv.getPlayerList().getPlayers())) {
+				if (p.entityTags().contains(tag + "_stand")) {
+					TestPlayers.remove(p);
+				}
+			}
+		});
 	}
 
 	/** Holds the creeper still for a shot (no AI: its goals pause where they are). */
@@ -158,7 +191,7 @@ public class PillarClientGameTest implements FabricClientGameTest {
 		boolean test(Creeper creeper, CreeperMind mind, LivingEntity stand);
 	}
 
-	/** Ticks until {@code check} holds (the creeper keeps watching the stand meanwhile). */
+	/** Ticks until {@code check} holds (the creeper keeps watching the test player meanwhile). */
 	private static void waitFor(ClientGameTestContext context, TestServerContext server, String tag, Check check, String what) {
 		for (int i = 0; i < 1200; i++) {
 			boolean ok = server.computeOnServer(srv -> {
@@ -211,7 +244,7 @@ public class PillarClientGameTest implements FabricClientGameTest {
 	}
 
 	private static void tp(ClientGameTestContext context, TestSingleplayerContext sp, TestServerContext server, double x, double y, double z, float yaw, float pitch) {
-		server.runCommand(String.format(Locale.ROOT, "tp @p %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
+		server.runCommand(String.format(Locale.ROOT, "tp @p[tag=!" + TAG + "_target] %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
 		context.waitFor(mc -> Math.abs(mc.player.getX() - x) < 0.01 && Math.abs(mc.player.getZ() - z) < 0.01);
 		sp.getConnection().waitForChunksRender();
 		context.waitTicks(2);

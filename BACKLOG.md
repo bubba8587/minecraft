@@ -17,7 +17,6 @@ Each with the default that stands until the owner says otherwise.
 ## Agent work
 
 ### Bubba's Reworked Mobs
-- **Pillar creepers client part fails** (`-PclientTests=pillar`, 2 of 2 on 2026-12-08, with and without the neg-coord fix): "pillar creeper never reached: first carry" at the first (plains) station; the creeper never picks up a block within 1200 ticks (`PillarClientGameTest`, `specs/creepers/`).
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
 - **Ancient Fabricators:** a test world station.
