@@ -52,7 +52,7 @@ public class GraveTalismanClientGameTest implements FabricClientGameTest {
 				mc.player.getAbilities().flying = true;
 				mc.player.onUpdateAbilities();
 			});
-			server.runCommand("tp @p %d.5 %d %d.5 -90 20".formatted(base.getX(), base.getY(), base.getZ()));
+			server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f -90 20", base.getX() + 0.5, base.getY(), base.getZ() + 0.5));
 			context.waitTicks(20);
 
 			expect(context, GraveTalisman.OFF);

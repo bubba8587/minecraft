@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -62,8 +63,8 @@ public final class NorthWind {
 		if (areas.isEmpty()) {
 			return;
 		}
-		for (ServerPlayer player : level.players()) {
-			if (!player.isFallFlying() || player.isSpectator() || onCooldown(player)) {
+		for (ServerPlayer player : level.getPlayers(EntitySelector.NO_SPECTATORS)) {
+			if (!player.isFallFlying() || onCooldown(player)) {
 				continue;
 			}
 			for (TotemAreas.Area area : areas) {
