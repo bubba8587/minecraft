@@ -66,8 +66,6 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 	public static final byte ACTION_NONE = 0;
 	public static final byte ACTION_STOKING = 1;
 	public static final byte ACTION_RUMMAGING = 2;
-	/** How close it must be to a chest or furnace to work it (vanilla's transport reach once a path is done). */
-	private static final double REACH = 1.0;
 	private static final int REPATH_TICKS = 20;
 	/** Per-tick step of the client's pose and glow blends. */
 	private static final float BLEND_STEP = 0.15F;
@@ -329,7 +327,7 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 
 	private boolean inReach(BlockPos pos, Vec3 at) {
 		AABB box = this.getBoundingBox().move(at.subtract(this.position()));
-		return new AABB(pos).inflate(REACH, 0.5, REACH).intersects(box);
+		return new AABB(pos).inflate(WorldTweaksTuning.STOKER_REACH, 0.5, WorldTweaksTuning.STOKER_REACH).intersects(box);
 	}
 
 	/** The chest or furnace the trip is for is still there, loaded and unlocked (and a chest not blocked, checked every half second). */
