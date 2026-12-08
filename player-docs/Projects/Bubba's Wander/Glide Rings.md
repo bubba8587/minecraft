@@ -1,11 +1,11 @@
 # Glide Rings
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Glide Rings
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] (a structure) |
+> | **Type** | [[Wander Sites|Wander site]] (a structure) |
 > | **Generates** | Aerial courses launching off mountainsides (ground at height 100 or more); single rings on cliff edges and sea stacks |
 > | **Built from** | Weathered biome-matched stone: stone, cobble and andesite; sandstone in deserts; red sandstone in badlands |
 > | **Solved by** | Flying through every ring with an Elytra (or a Glider) without touching the ground or water |
@@ -27,5 +27,5 @@
 
 ## See also
 
-- [[Puzzle Sites]]
+- [[Wander Sites]]
 - [[Look-Through]] (a different, smaller arch)

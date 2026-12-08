@@ -1,16 +1,16 @@
 # Lone Block
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Lone block
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] |
+> | **Type** | [[Wander Sites|Wander site]] |
 > | **Generates** | Above ground and in caves |
 > | **Built from** | 1 mossy cobblestone, sandstone or packed ice |
 > | **Solved by** | Breaking the block |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 3,200 chunks above ground, 1 in 1,600 in caves |
+> | **Rarity** | 1 in 12,000 chunks above ground, 1 in 1,700 in caves |
 
 A **lone block** is a single natural block sitting where it plainly does not belong.
 
@@ -29,7 +29,7 @@ A **lone block** is a single natural block sitting where it plainly does not bel
 | On sand in a warm place | Packed ice or mossy cobblestone (even odds) |
 | In caves | Mossy cobblestone (half), sandstone or packed ice |
 
-- Rarity, next to vanilla: see [[Puzzle Sites#Rarity]].
+- Rarity, next to vanilla: see [[Wander Sites#Rarity]].
 
 ## Solving
 
@@ -39,4 +39,4 @@ A **lone block** is a single natural block sitting where it plainly does not bel
 
 ## See also
 
-- [[Puzzle Sites]]
+- [[Wander Sites]]

@@ -42,7 +42,7 @@ The **Chisel** carves a rune onto any face of a full block (not slabs, stairs, f
 
 ## Rune patterns
 
-- With [[Bubba's Wanderings]] installed, caves hold [[Rune Pattern|rune patterns]]: rows of runes with one blank face, which the chisel completes for a Wanderite, and open ground holds [[Rune Monolith|rune monoliths]]: twin carved pillars with one blank face.
+- With [[Bubba's Wander]] installed, caves hold [[Rune Pattern|rune patterns]]: rows of runes with one blank face, which the chisel completes for a Wanderite, and open ground holds [[Rune Monolith|rune monoliths]]: twin carved pillars with one blank face.
 
 ## See also
 

@@ -1,11 +1,11 @@
 # Look-Through
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Look-through
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] (a two-part structure) |
+> | **Type** | [[Wander Sites|Wander site]] (a two-part structure) |
 > | **Generates** | Open land, shores and coasts: plains, meadows, savannas, deserts, badlands, beaches, stony shores, windswept hills, snowy slopes, mountain peaks, mushroom fields; also from [[Flagpole]] summits |
 > | **Built from** | Stone, cobblestone, mossy cobblestone and andesite (sandstone in deserts and on beaches, red sandstone in badlands), with their slabs and stairs; a carved pumpkin |
 > | **Solved by** | Looking at the pumpkin through the arch with a Spyglass |
@@ -31,4 +31,4 @@ A **look-through** is a natural stone arch with a carved pumpkin far off in the 
 ## See also
 
 - [[Flagpole]]
-- [[Puzzle Sites]]
+- [[Wander Sites]]

@@ -65,7 +65,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: pillager outposts as camps: no endless spawning, a captain and 6 pillagers, the watchtower banners as the key ([§](monster-camps/banners-and-resets.md#pillager-outposts-are-camps-of-pillagers-owner))
 - built: explorer maps from cartographers to graveyards, camps and Fabricators (the Fabricator map marks the Fabricator itself) ([§](monster-camps/placement-and-maps.md#maps-owner))
 - built: Nether outposts, the piglin kind: crimson forest and Nether wastes, gilded gate, hoglin pen, portal room ([§](monster-camps/nether-outposts.md))
-- built: trader posts; the wandering trader and its three specialist visitors arrive at nearby posts with their llamas penned ([§](monster-camps/trader-posts.md)); the visitors come from Bubba's Wanderings through the `TraderPostArrivals` hook
+- built: trader posts; the wandering trader and its three specialist visitors arrive at nearby posts with their llamas penned ([§](monster-camps/trader-posts.md)); the visitors come from Bubba's Wander through the `TraderPostArrivals` hook
 - dropped: overworld piglin outposts (owner: vanilla zombification) ([§](monster-camps/nether-outposts.md))
 
 **Spiders** ([spec](spiders/README.md))
@@ -198,7 +198,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: The Glimmer: golden-yellow light-settling Allay (sneak + Glowstone Dust) with 5-state mind, open-space scorer, 3-stage light ramp (5 → 10 → 15), one spot per Glimmer, and no fear ([§](world-tweaks/glimmer.md))
 - parked: The Gust (wind-spirit idea; owner, 2026-12-04: write down for later due to balance difficulty)
 
-## Bubba's Wanderings ([spec](wanderings/README.md))
+## Bubba's Wander ([spec](wanderings/README.md))
 - built: Wanderite item and Block of Wanderite ([§](wanderings/README.md#wanderite), [§](wanderings/README.md#block-of-wanderite))
 - built: sites recorded on their chunk, checked on any block change or a player standing in a ring, paying one Wanderite once with a chime tune ([§](wanderings/README.md#sites))
 - built: lone block (mossy cobblestone, sandstone, packed ice), dig pattern, cold campfire (hilltops, cave mouths, cave rooms), mushroom ring, stepping stones and complete the pattern above ground and in caves; flower ring, standing stones, trilithon, twin boulders, lily pad dive, flower pots on a bench and rune monoliths above ground; offering pedestals above ground and in caves; hanging bells chained under big cavern roofs and deep overhangs; rune patterns in caves; about 1 in 150 chunks each layer ([§](wanderings/README.md#where-sites-go))

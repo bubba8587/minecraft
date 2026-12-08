@@ -1,16 +1,16 @@
 # Dig Pattern
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Dig pattern
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] |
+> | **Type** | [[Wander Sites|Wander site]] |
 > | **Generates** | Above ground and in caves |
 > | **Built from** | 9 ground blocks in an X |
 > | **Solved by** | Digging out the middle block |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 5,000 chunks above ground, 1 in 1,600 in caves |
+> | **Rarity** | 1 in 6,000 chunks above ground, 1 in 1,700 in caves |
 
 A **dig pattern** is an X of 9 ground blocks, 5 blocks across, set into otherwise plain ground.
 
@@ -21,7 +21,7 @@ A **dig pattern** is an X of 9 ground blocks, 5 blocks across, set into otherwis
   - gravel or coarse dirt on sand.
 - In caves: on a flat stone or dirt floor, the X made of gravel, coarse dirt or packed mud.
 - Grass and flowers on the X are cleared so it shows.
-- Rarity, next to vanilla: see [[Puzzle Sites#Rarity]].
+- Rarity, next to vanilla: see [[Wander Sites#Rarity]].
 
 ## Solving
 
@@ -32,4 +32,4 @@ A **dig pattern** is an X of 9 ground blocks, 5 blocks across, set into otherwis
 
 ## See also
 
-- [[Puzzle Sites]]
+- [[Wander Sites]]

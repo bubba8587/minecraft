@@ -1,7 +1,7 @@
 <!-- dte:B15,B16,B22 -->
 # Bubba's Wander (spec)
 
-**Status: started.** Mod id `bubbas_wanderings`; display name **Bubba's Wander** (Wander sites that generate Wanderite). Player pages: `player-docs/Projects/Bubba's Wanderings/` (an overview, Wander Sites, a page per site kind, Wanderite, Block of Wanderite, Wandering Visitors, Wanderite Trades). Small puzzles all over the world, above ground and in caves, in the spirit of Breath of the Wild's Koroks: notice something odd, put it right, and a **Wanderite** pops out. Wanderite buys a top trade tier ([Wanderite trades](#wanderite-trades)) at the Wandering Trader and the three Wandering Visitors, who live in this mod ([Wandering Visitors](#wandering-visitors)).
+**Status: started.** Mod id `bubbas_wanderings`; display name **Bubba's Wander** (Wander sites that generate Wanderite). Player pages: `player-docs/Projects/Bubba's Wander/` (an overview, Wander Sites, a page per site kind, Wanderite, Block of Wanderite, Wandering Visitors, Wanderite Trades). Small puzzles all over the world, above ground and in caves, in the spirit of Breath of the Wild's Koroks: notice something odd, put it right, and a **Wanderite** pops out. Wanderite buys a top trade tier ([Wanderite trades](#wanderite-trades)) at the Wandering Trader and the three Wandering Visitors, who live in this mod ([Wandering Visitors](#wandering-visitors)).
 
 ## Owner's rules
 

@@ -1,16 +1,16 @@
 # Stepping Stones
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Stepping stones
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] |
+> | **Type** | [[Wander Sites|Wander site]] |
 > | **Generates** | Above ground and in caves, across still water |
 > | **Built from** | Stone, cobblestone, mossy cobblestone, sandstone or the cave's own stone |
 > | **Solved by** | Putting the missing stone back |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | Tried in 1 in 400 chunks above ground (still water only), 1 in 3,400 in caves |
+> | **Rarity** | Tried in 1 in 400 chunks above ground (still water only), 1 in 3,300 in caves |
 
 **Stepping stones** are a line of stones across a pond, stream or cave lake, one of them sunk just under the surface.
 
@@ -20,7 +20,7 @@
 - A stone every other block, at least 3, each a column from the bed up to the surface.
 - One stone in the middle of the line is sunk one block, so it shows under the water.
 - The stones match the shore: the bank's own stone in a cave or on rock, sandstone by sand, otherwise stone, cobblestone or mossy cobblestone.
-- Rarity, next to vanilla: see [[Puzzle Sites#Rarity]].
+- Rarity, next to vanilla: see [[Wander Sites#Rarity]].
 
 ## Solving
 
@@ -31,4 +31,4 @@
 
 ## See also
 
-- [[Puzzle Sites]]
+- [[Wander Sites]]

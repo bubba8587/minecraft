@@ -1,11 +1,11 @@
 # Flagpole
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Flagpole
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] (a small structure) |
+> | **Type** | [[Wander Sites|Wander site]] (a small structure) |
 > | **Generates** | On the highest ground around, at height 100 or more |
 > | **Built from** | Biome-matched stone walls, a lantern |
 > | **Solved by** | Clearing the fallen lantern and putting a lantern on top of the pole |
@@ -29,4 +29,4 @@ A **flagpole** is a short stone pole standing on a summit, with the lantern that
 ## See also
 
 - [[Look-Through]]
-- [[Puzzle Sites]]
+- [[Wander Sites]]

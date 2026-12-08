@@ -38,7 +38,7 @@ A **trader post** is a small market square where the wandering trader sets up wh
 
 ## The wandering trader and visitors
 
-- The wandering trader (and, with [[Bubba's Wanderings]], its [[Wandering Visitors]]) comes to the post on vanilla's timing and odds: a check every 20 minutes, with a growing chance each time.
+- The wandering trader (and, with [[Bubba's Wander]], its [[Wandering Visitors]]) comes to the post on vanilla's timing and odds: a check every 20 minutes, with a growing chance each time.
 - When a visitor would appear near a player and a trader post is within 96 blocks of that player, it arrives **behind the post's counter** instead.
 - Its two llamas arrive **tied up in the pens**: one in each, or both in the only pen.
 - A village bell within 48 blocks of the player still takes priority, as in vanilla.

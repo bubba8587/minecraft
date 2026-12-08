@@ -1,16 +1,16 @@
 # Rune Pattern
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Rune pattern
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] |
+> | **Type** | [[Wander Sites|Wander site]] |
 > | **Generates** | In caves, on stone walls |
 > | **Built from** | [[Chisel]] runes from [[Bubba's Totems & Artifacts]] |
 > | **Solved by** | Carving the missing rune |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 3,400 chunks (caves) |
+> | **Rarity** | 1 in 3,300 chunks (caves) |
 
 A **rune pattern** is a short row or small grid of carved runes on a cave wall, repeating in a pattern with one face left blank.
 
@@ -20,7 +20,7 @@ A **rune pattern** is a short row or small grid of carved runes on a cave wall, 
 - 2 or 3 different runes repeat along the row; in a grid every row is the same, or each row is shifted one along.
 - Only on light natural stone, where carvings show: stone, andesite, granite, diorite or calcite.
 - One face of the pattern is blank.
-- Rarity, next to vanilla: see [[Puzzle Sites#Rarity]].
+- Rarity, next to vanilla: see [[Wander Sites#Rarity]].
 
 ## Solving
 
@@ -32,4 +32,4 @@ A **rune pattern** is a short row or small grid of carved runes on a cave wall, 
 
 - [[Rune Monolith]] (the above-ground version)
 - [[Chisel]]
-- [[Puzzle Sites]]
+- [[Wander Sites]]

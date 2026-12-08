@@ -81,7 +81,7 @@
 
 ## Compatibility
 
-- With [[Bubba's Wanderings]] installed, the Wandering Apothecary sometimes sells a gem for 3 Wanderite (see [[Wanderite Trades]]): Base Power I to III, Enchant I or II.
+- With [[Bubba's Wander]] installed, the Wandering Apothecary sometimes sells a gem for 3 Wanderite (see [[Wanderite Trades]]): Base Power I to III, Enchant I or II.
 - All of the loot above is data, so a data pack can change the chances or remove gems from any place.
 
 ## See also

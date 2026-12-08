@@ -158,7 +158,7 @@ side: client and server
 *Main article: [[Trader Posts]]*
 
 - Small market squares with a striped stall, llama pens and a campfire, on plains, meadows, savannas and desert edges.
-- The wandering trader arrives behind the counter of a nearby post, with llamas tied up in the pens. With [[Bubba's Wanderings]] installed, its [[Wandering Visitors]] come too.
+- The wandering trader arrives behind the counter of a nearby post, with llamas tied up in the pens. With [[Bubba's Wander]] installed, its [[Wandering Visitors]] come too.
 
 ## Bogged
 
@@ -236,7 +236,7 @@ side: client and server
 - Requires Fabric API and [Stormie's Spiders](https://modrinth.com/mod/stormies-spiders), which makes spiders climb walls.
 - Only this mod's own undead are changed: normal zombies and skeletons from spawners and other mods behave as usual.
 - Requires four other Bubba's mods: [[Bubba's Reworked Beacons]] (the [[Ancient Fabricators|Ancient Fabricator's]] paired beacons), [[Bubba's Infused Gems]] ([[Noble Finery]], the Fabricator's gem), [[Bubba's Totems & Artifacts]] (warding statues in crypts; its [[Grave Talisman]] and [[Totem of Warding]] sense and calm this mod's sleeping undead) and [[Bubba's World Tweaks]] (Soulfire Lava fishing).
-- Made to be played with [[Bubba's Wanderings]] too, whose [[Wandering Visitors]] also come to trader posts.
+- Made to be played with [[Bubba's Wander]] too, whose [[Wandering Visitors]] also come to trader posts.
 
 ## See also
 
