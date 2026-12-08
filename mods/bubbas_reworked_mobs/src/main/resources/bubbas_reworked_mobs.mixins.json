@@ -18,6 +18,7 @@
 		"SoulflameSkeletonMixin",
 		"TotemBypassMixin",
 		"BoggedLurkMixin",
+		"BoggedMindMixin",
 		"CampGuardStrollMixin",
 		"CampMemberMixin",
 		"LookoutBowRangeMixin",

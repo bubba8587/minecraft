@@ -13,6 +13,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.block.Block;
@@ -20,19 +22,29 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** Fire ward: fire-fearing hostile mobs with no target keep away from lit fire. */
+/** Fire ward: idle fire-fearing hostile mobs keep away from lit fire. */
 public final class FireWard extends Goal {
+	/** Its goal priority. */
+	public static final int PRIORITY = 1;
 	/** Repelling blocks. */
 	public static final TagKey<Block> REPELLENTS = TagKey.create(Registries.BLOCK, BubbasReworkedMobs.id("undead_repellents"));
 	/** Mobs exempt from the ward. */
 	public static final TagKey<EntityType<?>> UNAFRAID = TagKey.create(Registries.ENTITY_TYPE, BubbasReworkedMobs.id("unafraid_of_fire"));
 
+	/** A mob mind (one of its goals, or the mob itself) the ward waits for while it is at work. */
+	public interface MindAtWork {
+		/** Whether the mind is doing something now (not in its idle state). */
+		boolean atWork();
+	}
+
 	private final PathfinderMob mob;
+	private final GoalSelector goals;
 	private Optional<BlockPos> fire = Optional.empty();
 	private Vec3 away = Vec3.ZERO;
 
-	public FireWard(PathfinderMob mob) {
+	public FireWard(PathfinderMob mob, GoalSelector goals) {
 		this.mob = mob;
+		this.goals = goals;
 		this.setFlags(EnumSet.of(Goal.Flag.MOVE));
 	}
 
@@ -52,9 +64,22 @@ public final class FireWard extends Goal {
 				.filterState(FireWard::repels).findFirst();
 	}
 
+	/** Whether one of the mob's minds is at work. */
+	public static boolean atWork(Mob mob, GoalSelector goals) {
+		if (mob instanceof MindAtWork mind && mind.atWork()) {
+			return true;
+		}
+		for (WrappedGoal wrapped : goals.getAvailableGoals()) {
+			if (wrapped.getGoal() instanceof MindAtWork mind && mind.atWork()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	@Override
 	public boolean canUse() {
-		if (mob.getTarget() != null || (mob.tickCount + mob.getId()) % 10 != 0 || !(mob.level() instanceof ServerLevel level)) {
+		if (mob.getTarget() != null || (mob.tickCount + mob.getId()) % 10 != 0 || !(mob.level() instanceof ServerLevel level) || atWork(mob, goals)) {
 			return false;
 		}
 		fire = nearest(level, mob);
@@ -76,6 +101,11 @@ public final class FireWard extends Goal {
 
 	@Override
 	public boolean canContinueToUse() {
-		return mob.getTarget() == null && !mob.getNavigation().isDone();
+		return mob.getTarget() == null && !mob.getNavigation().isDone() && !atWork(mob, goals);
+	}
+
+	@Override
+	public void stop() {
+		mob.getNavigation().stop();
 	}
 }

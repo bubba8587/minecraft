@@ -132,6 +132,27 @@ public final class SoulBurning {
 		}
 	}
 
+	/**
+	 * A Soulfire Charge's hit: the fire part (a fireball's) plus the soul part, split as contact damage is. Undead and
+	 * Soulguard take only the fire part, as a fireball; Fire Resistance blocks only the fire part. The source that hurt, or null.
+	 */
+	public static @org.jspecify.annotations.Nullable DamageSource hurtByCharge(ServerLevel level, Entity target, net.minecraft.world.entity.projectile.hurtingprojectile.Fireball charge,
+			@org.jspecify.annotations.Nullable Entity owner, float fireAmount, float soulAmount) {
+		DamageSource source;
+		float amount;
+		if (isUndead(target) || hasSoulguard(target)) {
+			source = target.damageSources().fireball(charge, owner);
+			amount = fireAmount;
+		} else if (fireResistant(target)) {
+			source = target.damageSources().source(Soulfire.SOUL_SEAR, charge, owner);
+			amount = soulAmount;
+		} else {
+			source = target.damageSources().source(Soulfire.SOUL_CHARGE, charge, owner);
+			amount = fireAmount + soulAmount;
+		}
+		return target.hurtServer(level, source, amount) ? source : null;
+	}
+
 	/** The once-a-second burn while soul-burning: normal burn damage, plus the soul bonus against the living. */
 	public static boolean hurtByBurn(ServerLevel level, Entity entity) {
 		if (!isUndead(entity) && fireResistant(entity)) {

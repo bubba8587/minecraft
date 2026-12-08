@@ -291,15 +291,19 @@ public class WitherCaptain extends WitherSkeleton {
 			return null;
 		}
 		boolean placed = false;
-		for (int i = 0; i < 8 && !placed; i++) {
+		for (int i = 0; i < CaptainTuning.SUMMON_TRIES && !placed; i++) {
 			float angle = this.random.nextFloat() * Mth.TWO_PI;
 			double r = Mth.nextDouble(this.random, CaptainTuning.SUMMON_RADIUS_MIN, CaptainTuning.SUMMON_RADIUS_MAX);
-			blaze.snapTo(this.getX() + Mth.cos(angle) * r, this.getY() + CaptainTuning.SUMMON_HEIGHT, this.getZ() + Mth.sin(angle) * r,
-					this.random.nextFloat() * 360.0F, 0.0F);
-			placed = level.noCollision(blaze);
+			float yaw = this.random.nextFloat() * 360.0F;
+			// highest clear height first, down to its feet
+			for (double up = CaptainTuning.SUMMON_HEIGHT; up >= 0.0 && !placed; up -= CaptainTuning.SUMMON_HEIGHT_STEP) {
+				blaze.snapTo(this.getX() + Mth.cos(angle) * r, this.getY() + up, this.getZ() + Mth.sin(angle) * r, yaw, 0.0F);
+				placed = level.noCollision(blaze);
+			}
 		}
 		if (!placed) {
-			blaze.snapTo(this.getX(), this.getY() + this.getBbHeight() + 0.5, this.getZ(), this.getYRot(), 0.0F);
+			// no room round it: where it stands
+			blaze.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
 		}
 		blaze.finalizeSpawn(level, level.getCurrentDifficultyAt(blaze.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
 		blaze.linkTo(this);

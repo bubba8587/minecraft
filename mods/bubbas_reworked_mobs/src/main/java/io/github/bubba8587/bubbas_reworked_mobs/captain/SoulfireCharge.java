@@ -44,8 +44,9 @@ public class SoulfireCharge extends SmallFireball {
 			int fireBefore = target.getRemainingFireTicks();
 			boolean soulBefore = SoulBurning.isSoulBurning(target);
 			SoulBurning.igniteForSeconds(target, CaptainTuning.CHARGE_BURN_SECONDS);
-			DamageSource source = this.damageSources().fireball(this, this.getOwner());
-			if (!target.hurtServer(level, source, CaptainTuning.CHARGE_DAMAGE)) {
+			DamageSource source = SoulBurning.hurtByCharge(level, target, this, this.getOwner(), CaptainTuning.CHARGE_FIRE_DAMAGE,
+					CaptainTuning.CHARGE_DAMAGE - CaptainTuning.CHARGE_FIRE_DAMAGE);
+			if (source == null) {
 				target.setRemainingFireTicks(fireBefore);
 				if (!soulBefore) {
 					SoulBurning.clear(target);

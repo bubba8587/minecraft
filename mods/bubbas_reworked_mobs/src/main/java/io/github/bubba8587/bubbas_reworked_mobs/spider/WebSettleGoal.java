@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** A spider's rest up in a web (specs/spiders/territories.md). */
-public class WebSettleGoal extends Goal {
+public class WebSettleGoal extends Goal implements io.github.bubba8587.bubbas_reworked_mobs.undead.FireWard.MindAtWork {
 	/** A spider whose home is a territory web. */
 	public static final String SETTLER_TAG = "bubbas_reworked_mobs.web_settler";
 	/** A spider resting up in its web (no gravity; Stormie's movement steps aside). */
@@ -76,6 +76,11 @@ public class WebSettleGoal extends Goal {
 
 	public State state() {
 		return phases.state();
+	}
+
+	@Override
+	public boolean atWork() {
+		return !phases.is(State.IDLE);
 	}
 
 	/** Test helper: places {@code spider} directly into REST in {@code web} above {@code ground}. */

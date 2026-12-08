@@ -426,6 +426,52 @@ public class SoulfireGameTest {
 		});
 	}
 
+	/**
+	 * A charge's hit is Soulfire: the living take fire and soul parts and no totem saves them; Fire Resistance lets the soul part
+	 * through and still sets Soulfire burning; undead and Soulguard take only the fire part, a fireball's.
+	 */
+	@GameTest(maxTicks = 60)
+	public void chargeHitSearsThroughFireResistanceAndTotems(GameTestHelper helper) {
+		TestFloors.stone(helper);
+		ServerLevel level = helper.getLevel();
+		Pig bare = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(1.5, 1.0, 1.5));
+		Pig resistant = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(4.5, 1.0, 1.5));
+		resistant.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 400));
+		net.minecraft.world.entity.animal.cow.Cow saved = helper.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(7.5, 1.0, 1.5));
+		saved.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+		saved.setHealth(2.0F);
+		LivingEntity undead = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(1.5, 1.0, 5.5));
+		Pig guarded = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(4.5, 1.0, 5.5));
+		wearSoulguard(guarded);
+		for (LivingEntity target : List.of(bare, resistant, saved, undead, guarded)) {
+			var charge = Captains.SOULFIRE_CHARGE.create(level, EntitySpawnReason.TRIGGERED);
+			Vec3 at = target.position().add(0.0, 3.0, 0.0);
+			charge.snapTo(at.x, at.y, at.z, 0.0F, 90.0F);
+			charge.setDeltaMovement(0.0, -charge.accelerationPower, 0.0);
+			level.addFreshEntity(charge);
+		}
+		float whole = io.github.bubba8587.bubbas_reworked_mobs.captain.CaptainTuning.CHARGE_DAMAGE;
+		float fire = io.github.bubba8587.bubbas_reworked_mobs.captain.CaptainTuning.CHARGE_FIRE_DAMAGE;
+		// each one's damage the tick it is first hurt (before any burn)
+		java.util.Map<LivingEntity, Float> took = new java.util.HashMap<>();
+		helper.onEachTick(() -> {
+			for (LivingEntity e : List.of(bare, resistant, undead, guarded)) {
+				if (!took.containsKey(e) && e.getHealth() < e.getMaxHealth()) {
+					took.put(e, e.getMaxHealth() - e.getHealth());
+				}
+			}
+		});
+		helper.succeedWhen(() -> {
+			helper.assertTrue(took.size() == 4, "not all hit yet: " + took);
+			helper.assertTrue(Math.abs(took.get(bare) - whole) < 0.01F, "bare took " + took.get(bare));
+			helper.assertTrue(Math.abs(took.get(resistant) - (whole - fire)) < 0.01F, "under Fire Resistance took " + took.get(resistant));
+			helper.assertTrue(SoulBurning.isSoulBurning(resistant), "Fire Resistance stopped the Soulfire burning");
+			helper.assertTrue(saved.isDeadOrDying(), "a totem saved a Soulfire charge death");
+			helper.assertTrue(took.get(undead) <= fire + 0.01F && took.get(undead) > fire * 0.9F, "undead (a husk's armour of 2) took " + took.get(undead));
+			helper.assertTrue(took.get(guarded) <= fire + 0.01F && took.get(guarded) > fire * 0.9F, "Soulguard (leather boots) took " + took.get(guarded));
+		});
+	}
+
 	/** A Soulfire charge's hit sets Soulfire burning, except with Soulguard. */
 	@GameTest(maxTicks = 60)
 	public void chargeHitSetsSoulBurning(GameTestHelper helper) {
