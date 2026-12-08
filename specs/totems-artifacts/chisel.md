@@ -57,7 +57,7 @@ Numbers in `ChiselTuning` (RUNES, TEXTURE_OPACITY, LIGHTNESS_FILTER, GROUP_OPACI
 
 ## For other mods
 
-`api/RuneCarvings` (stable: add, don't change), used by [Bubba's Wanderings](../wanderings/README.md)' rune patterns: `at` (a face's rune, -1 blank), `carvable`, `carve` (on a chunk in worldgen, or a level; -1 clears), `light` / `lightAll` (lit, with an optional block its glyphs fly into), `lightAllToSpot` (the same, the glyphs flying to the spot itself, air or not), `glyphsTo` (where a face's glyphs fly now, or null), `near` (every carving in a box round a block, across chunks), and the Fabric event `CARVED`, fired on the server after each Chisel carving (after the rune panel check).
+`api/RuneCarvings` (stable: add, don't change), used by [Bubba's Wander](../wanderings/README.md)' rune patterns: `at` (a face's rune, -1 blank), `carvable`, `carve` (on a chunk in worldgen, or a level; -1 clears), `light` / `lightAll` (lit, with an optional block its glyphs fly into), `lightAllToSpot` (the same, the glyphs flying to the spot itself, air or not), `glyphsTo` (where a face's glyphs fly now, or null), `near` (every carving in a box round a block, across chunks), and the Fabric event `CARVED`, fired on the server after each Chisel carving (after the rune panel check).
 
 ## Not vanilla, and why
 

@@ -1,16 +1,16 @@
 # Offering Pedestals
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Offering Pedestals
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] |
+> | **Type** | [[Wander Sites|Wander site]] |
 > | **Generates** | Flat ground above ground; flat cave floors |
 > | **Built from** | Biome-matched stone pedestals and the offerings on them |
 > | **Solved by** | Putting the same offering as the others on the bare pedestal |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | About 1 in 5,000 chunks above ground, 1 in 6,600 in caves |
+> | **Rarity** | About 1 in 6,000 chunks above ground, 1 in 6,600 in caves |
 
 **Offering pedestals** are 3 or 4 short stone pedestals set a little apart, each holding the same offering except one that stands bare.
 
@@ -29,4 +29,4 @@
 
 ## See also
 
-- [[Puzzle Sites]]
+- [[Wander Sites]]

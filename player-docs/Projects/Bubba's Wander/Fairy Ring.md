@@ -1,17 +1,17 @@
 # Fairy Ring
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Fairy ring
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] |
+> | **Type** | [[Wander Sites|Wander site]] |
 > | **Variants** | Mushroom ring, flower ring |
 > | **Generates** | Mushroom rings above ground and in caves; flower rings above ground |
 > | **Built from** | 12 small mushrooms or flowers of one kind |
 > | **Solved by** | Standing in the middle |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | Each variant 1 in 5,000 chunks above ground; mushroom rings 1 in 2,200 in caves |
+> | **Rarity** | Each variant 1 in 3,000 chunks above ground; mushroom rings 1 in 2,200 in caves |
 
 A **fairy ring** is a ring of 12 mushrooms or flowers of one kind around an empty 3 by 3 middle, on flat ground.
 
@@ -29,7 +29,7 @@ A **fairy ring** is a ring of 12 mushrooms or flowers of one kind around an empt
 - One kind of flower per ring: the flower that bone meal grows in that biome, so pink petals in a cherry grove, closed eyeblossoms in a pale garden and blue orchids in a swamp.
 - On flat grass in plains, sunflower plains, meadows, flower forests, forests, birch forests, savannas, cherry groves, pale gardens and swamps.
 
-- Rarity, next to vanilla: see [[Puzzle Sites#Rarity]].
+- Rarity, next to vanilla: see [[Wander Sites#Rarity]].
 
 ## Solving
 
@@ -41,4 +41,4 @@ A **fairy ring** is a ring of 12 mushrooms or flowers of one kind around an empt
 
 ## See also
 
-- [[Puzzle Sites]]
+- [[Wander Sites]]

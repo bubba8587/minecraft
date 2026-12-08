@@ -1,16 +1,16 @@
 # Rune Monolith
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Rune Monolith
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] |
+> | **Type** | [[Wander Sites|Wander site]] |
 > | **Generates** | Above ground |
 > | **Built from** | Two biome-matched stone pillars carved with [[Chisel]] runes |
 > | **Solved by** | Carving the missing rune on the blank face with a [[Chisel]] |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | About 1 in 5,000 chunks |
+> | **Rarity** | About 1 in 12,000 chunks |
 
 A **rune monolith** is a pair of tall stone pillars, about 6 blocks high and 3 or 4 blocks apart, carved with the same runes. One face on one pillar is blank.
 
@@ -30,4 +30,4 @@ A **rune monolith** is a pair of tall stone pillars, about 6 blocks high and 3 o
 
 - [[Rune Pattern]] (the cave version)
 - [[Chisel]]
-- [[Puzzle Sites]]
+- [[Wander Sites]]

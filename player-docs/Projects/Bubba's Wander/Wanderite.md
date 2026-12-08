@@ -1,6 +1,6 @@
 # Wanderite
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Wanderite
 > | | |
@@ -9,13 +9,13 @@
 > | **Rarity** | Uncommon |
 > | **Stackable** | Yes (64) |
 > | **Renewable** | No |
-> | **Obtained** | Solving [[Puzzle Sites|puzzle sites]] |
+> | **Obtained** | Solving [[Wander Sites|Wander sites]] |
 
-**Wanderite** is a red gem, lying on its side, that each [[Puzzle Sites|puzzle site]] pays once when solved.
+**Wanderite** is a red gem, lying on its side, that each [[Wander Sites|Wander site]] pays once when solved.
 
 ## Obtaining
 
-- Each solved puzzle site pays one Wanderite, which pops up out of the site with a chiming tune and a burst of sparkles.
+- Each solved Wander site pays one Wanderite, which pops up out of the site with a chiming tune and a burst of sparkles.
 - Each site pays once; new sites appear only in newly generated chunks.
 - 9 can be crafted back out of a [[Block of Wanderite]].
 
@@ -39,5 +39,5 @@
 ## See also
 
 - [[Block of Wanderite]]
-- [[Puzzle Sites]]
+- [[Wander Sites]]
 - [[Wanderite Trades]]

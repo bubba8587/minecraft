@@ -17,7 +17,7 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 | [[Bubba's Totems & Artifacts]] | Fabric mod | Found artifacts: the Grave Talisman and eleven totems, many usable in beacons or as statues, plus relic maps leading to buried vaults. |
 | [[Bubba's Reworked Mining]] | Fabric mod | Overhauled tool progression with stronger Efficiency and Unbreaking, rare finds in stone, True Unbreaking, and quartz gear for the Nether. |
 | [[Bubba's World Tweaks]] | Fabric mod | Lava geysers, new stone generators, the Parasitic enchantment, deep-sea fortresses, and four buildable golems. |
-| [[Bubba's Wanderings]] | Fabric mod | Small puzzles hidden all over the world that pay Wanderite, spent at every wandering trader, plus three new wandering traders. |
+| [[Bubba's Wander]] | Fabric mod | Small puzzles hidden all over the world that pay Wanderite, spent at every wandering trader, plus three new wandering traders. |
 
 - Each project has a folder in `Projects/`: an overview page named after the project, plus a page per topic.
 
@@ -58,8 +58,8 @@ Welcome to the player guide for **Bubba's** Minecraft mods, datapacks and resour
 - Four buildable golems: the singing [[Amethyst Golem]], the barrel-carrying [[Scuttler Golem]], the furnace-tending [[Stoker Golem]], and the guideline-laying [[Tether Golem]].
 - [[Ropes and Swinging Vines]] woven at a Loom for climbing, catenary spans, and inelastic pendulum swinging, plus [[The Glimmer]], a golden light-settling Allay companion.
 
-**[[Bubba's Wanderings]]**
-- Small [[Puzzle Sites]] above ground and in caves, each paying one [[Wanderite]]: break a [[Lone Block]], dig out a [[Dig Pattern]], light a [[Cold Campfire]], stand in a [[Fairy Ring]], rebuild [[Standing Stones]], put a [[Trilithon]]'s lintel back, match [[Twin Boulders]], take a [[Lily Pad Dive]], fix [[Stepping Stones]], a [[Flower Pot Bench]] or a pattern ([[Complete the Pattern]]), carve a [[Rune Pattern]], toss a nugget into a [[Wishing Well]], light a [[Flagpole]], or spot a [[Look-Through]]'s pumpkin.
+**[[Bubba's Wander]]**
+- Small [[Wander Sites]] above ground and in caves, each paying one [[Wanderite]]: break a [[Lone Block]], dig out a [[Dig Pattern]], light a [[Cold Campfire]], stand in a [[Fairy Ring]], rebuild [[Standing Stones]], put a [[Trilithon]]'s lintel back, match [[Twin Boulders]], take a [[Lily Pad Dive]], fix [[Stepping Stones]], a [[Flower Pot Bench]] or a pattern ([[Complete the Pattern]]), carve a [[Rune Pattern]], toss a nugget into a [[Wishing Well]], light a [[Flagpole]], or spot a [[Look-Through]]'s pumpkin.
 - 9 Wanderite craft a [[Block of Wanderite]].
 - The [[Wandering Visitors]] and [[Wanderite Trades]] at every wandering trader.
 

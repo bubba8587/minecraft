@@ -1,16 +1,16 @@
 # Complete the Pattern
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Complete the pattern
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] |
+> | **Type** | [[Wander Sites|Wander site]] |
 > | **Generates** | Above ground and in caves, on flat ground |
 > | **Built from** | One ground block, in a diamond or a plus |
 > | **Solved by** | Putting the shape's block in its gap |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 5,000 chunks above ground, 1 in 2,200 in caves |
+> | **Rarity** | 1 in 6,000 chunks above ground, 1 in 2,200 in caves |
 
 A **complete the pattern** site is a small diamond or plus of one ground block set into the ground, with one spot missing.
 
@@ -25,7 +25,7 @@ A **complete the pattern** site is a small diamond or plus of one ground block s
 | Sand | Gravel or coarse dirt |
 | Cave floor | Gravel, coarse dirt or packed mud |
 
-- Rarity, next to vanilla: see [[Puzzle Sites#Rarity]].
+- Rarity, next to vanilla: see [[Wander Sites#Rarity]].
 
 ## Solving
 
@@ -36,4 +36,4 @@ A **complete the pattern** site is a small diamond or plus of one ground block s
 ## See also
 
 - [[Dig Pattern]]
-- [[Puzzle Sites]]
+- [[Wander Sites]]

@@ -1,11 +1,11 @@
 # Lily Pad Dive
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Lily pad dive
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] |
+> | **Type** | [[Wander Sites|Wander site]] |
 > | **Generates** | Above ground, on still water |
 > | **Built from** | 8 to 12 lily pads |
 > | **Solved by** | Diving into the middle from 3 or more blocks up |
@@ -20,7 +20,7 @@ A **lily pad dive** is a ring of lily pads floating round a patch of open water,
 - On still water in ponds, lakes, swamps and rivers; never in oceans, on beaches, or where the sea or a beach is within 6 blocks, so not at river mouths.
 - Natural ground (grass, dirt, sand, stone and the like) stands at least 4 blocks above the water within 4 blocks of the ring, about a sprint-jump, so there is always somewhere to jump in from.
 - Flat banks, sand bars and gentle shores never count, and neither do trees or anything built.
-- Rarity, next to vanilla: see [[Puzzle Sites#Rarity]].
+- Rarity, next to vanilla: see [[Wander Sites#Rarity]].
 
 ## Solving
 
@@ -30,4 +30,4 @@ A **lily pad dive** is a ring of lily pads floating round a patch of open water,
 
 ## See also
 
-- [[Puzzle Sites]]
+- [[Wander Sites]]

@@ -1,16 +1,16 @@
 # Cold Campfire
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Cold campfire
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] |
+> | **Type** | [[Wander Sites|Wander site]] |
 > | **Generates** | Above ground on hilltops; in caves at cave mouths and in roomy caves |
 > | **Built from** | 1 unlit campfire |
 > | **Solved by** | Lighting it |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 5,000 chunks above ground, 1 in 3,400 in caves |
+> | **Rarity** | 1 in 4,000 chunks above ground, 1 in 3,300 in caves |
 
 A **cold campfire** is an unlit campfire left somewhere lonely.
 
@@ -19,7 +19,7 @@ A **cold campfire** is an unlit campfire left somewhere lonely.
 - Above ground: on a hilltop, a spot no lower than the ground 5 blocks out in every direction and at least 2 blocks above the lowest of it.
 - In caves: just inside a cave mouth, on a covered floor with open sky in a straight line no more than 5 blocks away at the same height.
 - In caves: on the floor of a roomy cave, with open air 4 blocks up over it and open air 1 and 2 blocks above the floor for 4 blocks around it in every direction.
-- Rarity, next to vanilla: see [[Puzzle Sites#Rarity]].
+- Rarity, next to vanilla: see [[Wander Sites#Rarity]].
 
 ## Solving
 
@@ -30,4 +30,4 @@ A **cold campfire** is an unlit campfire left somewhere lonely.
 
 ## See also
 
-- [[Puzzle Sites]]
+- [[Wander Sites]]

@@ -1,6 +1,6 @@
 # Wandering Visitors
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Wandering Visitors
 > | | |
@@ -59,4 +59,4 @@ The **Wandering Visitors** are three specialist travelers that share the vanilla
 
 - [[Wanderite Trades]]
 - [[Trader Posts]]
-- [[Bubba's Wanderings]]
+- [[Bubba's Wander]]
