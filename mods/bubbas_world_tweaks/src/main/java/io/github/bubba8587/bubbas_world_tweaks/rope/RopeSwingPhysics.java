@@ -81,11 +81,7 @@ public final class RopeSwingPhysics {
 		return new Vec3(vel.x * keep, vel.y, vel.z * keep);
 	}
 
-	/**
-	 * Whether this player's own client runs its rope: a connected player, whose client is authoritative for its movement.
-	 * The server then follows where that client puts the player and never pulls it; bots and test mock players (subclasses
-	 * of ServerPlayer with no client behind them) are moved by the server's own pendulum.
-	 */
+	/** Whether a connected player's own client runs its rope (bots and mock players, ServerPlayer subclasses, do not). */
 	public static boolean clientDrives(Player player) {
 		return !player.level().isClientSide() && player.getClass() == ServerPlayer.class;
 	}
