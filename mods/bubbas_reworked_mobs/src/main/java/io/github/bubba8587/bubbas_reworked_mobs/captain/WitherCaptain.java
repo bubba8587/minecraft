@@ -21,6 +21,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -337,18 +338,17 @@ public class WitherCaptain extends WitherSkeleton {
 	// --- boss bar ----------------------------------------------------------------------------------------
 
 	private void updateBossBarPlayers(ServerLevel level) {
-		double range = CaptainTuning.BOSS_BAR_RANGE * CaptainTuning.BOSS_BAR_RANGE;
+		// Vanilla's raid bar: the players in range now, against those the bar shows.
+		List<ServerPlayer> near = this.isAlive()
+				? level.getPlayers(EntitySelector.NO_SPECTATORS.and(EntitySelector.withinDistance(this.getX(), this.getY(), this.getZ(), CaptainTuning.BOSS_BAR_RANGE)))
+				: List.of();
 		for (ServerPlayer player : List.copyOf(this.bossEvent.getPlayers())) {
-			if (!this.isAlive() || player.level() != level || player.distanceToSqr(this) > range) {
+			if (!near.contains(player)) {
 				this.bossEvent.removePlayer(player);
 			}
 		}
-		if (this.isAlive()) {
-			for (ServerPlayer player : level.players()) {
-				if (!player.isSpectator() && player.distanceToSqr(this) <= range) {
-					this.bossEvent.addPlayer(player);
-				}
-			}
+		for (ServerPlayer player : near) {
+			this.bossEvent.addPlayer(player);
 		}
 	}
 

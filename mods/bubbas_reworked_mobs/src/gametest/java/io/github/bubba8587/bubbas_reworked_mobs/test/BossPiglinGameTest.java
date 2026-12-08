@@ -202,6 +202,35 @@ public class BossPiglinGameTest {
 				.thenSucceed();
 	}
 
+	/** Seated, his head follows a player behind the throne only as far as a neck turns (75 degrees either side of his seat). */
+	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 200)
+	public void seatedHeadTurnsNoFurtherThanItsNeck(GameTestHelper helper) {
+		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
+		CampSite site = site(helper, piece);
+		keepOneStill(roster(helper, site));
+		BossPiglin boss = boss(helper, site);
+		Vec3 seat = site.throne().seat();
+		Vec3 behind = seat.add(-site.throne().facing().getStepX() * 4.5, 0.0, -site.throne().facing().getStepZ() * 4.5);
+		ServerPlayer player = TestPlayers.survival(helper);
+		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
+		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
+		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 30, 4, false, false));
+		player.snapTo(behind.x, Math.floor(seat.y) + 1.0, behind.z, 0.0F, 0.0F);
+		float[] worst = new float[1];
+		helper.startSequence()
+				.thenIdle(20)
+				.thenExecuteFor(60, () -> {
+					if (boss.isSeated()) {
+						worst[0] = Math.max(worst[0], Math.abs(net.minecraft.util.Mth.wrapDegrees(boss.getYHeadRot() - boss.getYRot())));
+					}
+				})
+				.thenExecute(() -> {
+					helper.assertTrue(boss.isSeated(), "still seated with a player behind his throne");
+					helper.assertTrue(worst[0] <= boss.getMaxHeadYRot() + 0.5F, "head turned " + worst[0] + " degrees from his seat, more than " + boss.getMaxHeadYRot());
+				})
+				.thenSucceed();
+	}
+
 	/** His current route as test-relative cells from the next node on, for failure messages. */
 	private static String pathOf(GameTestHelper helper, Mob mob) {
 		var path = mob.getNavigation().getPath();

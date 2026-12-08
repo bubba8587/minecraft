@@ -7,9 +7,10 @@ without a way out (specs/mob-behavior.md, specs/vanilla-subsystems.md).
     python3 tools/vanilla-lint.py --check       exit 1 if any file has more hits of a rule than the baseline (CI)
     python3 tools/vanilla-lint.py --baseline    rewrite tools/vanilla-lint-baseline.txt from today's hits
 
-The baseline is a ratchet: old hits are listed for fixing, new code can't add any. A hit that is right on purpose
-(a mob hanging on a thread turns instantly) is explained in the mob's spec under "Not vanilla, and why" and stays in
-the baseline; fixing one lowers the baseline (run --baseline and commit it).
+The baseline is a ratchet: old hits are listed for fixing, new code can't add any; fixing one lowers the baseline
+(run --baseline and commit it). A hit that is right on purpose is explained in its spec under a "Not vanilla, and why"
+heading, in a bullet whose first code name in backticks is the code (`Class` or `Class.method`) and which names the rule
+(`random-spot`); the lint then skips that rule there (spec_exceptions below).
 
 Shapes that look like a hit but are not one are skipped, each for a stated reason (NOT_A_HIT below).
 """
@@ -58,6 +59,8 @@ NOT_A_HIT = {
 		"own summons pick theirs, not a place for a mob to go",
 	"ray": "random-spot as a ray's direction (level.clip nearby): a cast, not a destination",
 	"spawn-facing": "instant-turn right after a spawn: the facing a new entity starts with, not a turn",
+	"result-enum": "phases for an enum no field holds: the answer a method returns (what a check did), not a state a mob stays in",
+	"spec": "a hit its spec explains in a \"Not vanilla, and why\" bullet naming the code and the rule (spec_exceptions)",
 	"polled-light": "light-wait for a read polled every tick (succeedWhen / onEachTick) or only printed in a message: "
 		"polling is the wait, and a message decides nothing",
 }
@@ -67,6 +70,50 @@ RAY = re.compile(r"\.clip\(")
 SPAWNED = re.compile(r"addFreshEntity\(|\.snapTo\(|\bspawn\w*\(", re.I)
 POLL_CALL = re.compile(r"\b(succeedWhen|onEachTick|succeedOnTickWhen)\s*$")
 IN_MESSAGE = re.compile(r"(^\s*\+|\"\s*\+)\s*[\w.()]*?\.(canSeeSky|getBrightness|getRawBrightness|getMaxLocalRawBrightness)\(")
+
+
+NOT_VANILLA_HEADING = re.compile(r"^(#+)\s.*not vanilla, and why", re.I)
+CODE_NAME = re.compile(r"^([A-Z]\w*)(?:\.(\w+))?(?:\(\))?$")
+
+
+def spec_exceptions():
+	"""(class, method or None, rule) for each "Not vanilla, and why" bullet in specs/: its first code name and the rules it names."""
+	found = set()
+	for dirpath, _, files in os.walk(os.path.join(ROOT, "specs")):
+		for f in files:
+			if not f.endswith(".md"):
+				continue
+			level = 0
+			bullet = []
+			for line in open(os.path.join(dirpath, f), encoding="utf-8").read().split("\n") + ["# end"]:
+				heading = re.match(r"^(#+)\s", line)
+				starts = heading or line.startswith("- ")
+				if starts and bullet:
+					ticks = re.findall(r"`([^`]+)`", " ".join(bullet))
+					rules = [t for t in ticks if t in RULES]
+					names = [m for m in map(CODE_NAME.match, ticks) if m]
+					if names and rules:
+						found.update((names[0].group(1), names[0].group(2), r) for r in rules)
+					bullet = []
+				if heading:
+					if NOT_VANILLA_HEADING.match(line):
+						level = len(heading.group(1))
+					elif level and len(heading.group(1)) <= level:
+						level = 0
+				elif level and line.startswith("- "):
+					bullet = [line]
+				elif level and bullet and line.strip():
+					bullet.append(line)
+	return found
+
+
+def enclosing_method(lines, i):
+	"""The name of the method line i sits in, or None."""
+	for line in reversed(lines[:i + 1]):
+		m = re.match(r"^\t{1,2}(?:[\w<>\[\],.?@]+ )+(\w+)\(", line)
+		if m and not line.strip().startswith(("return ", "new ", "else ", "throw ")):
+			return m.group(1)
+	return None
 
 
 def polled_lines(lines):
@@ -145,7 +192,8 @@ def scan(path):
 		s = line.strip()
 		if s.startswith("//") or s.startswith("*"):
 			continue
-		if STATE_ENUM.search(line) and not uses_phases and (ai_file or re.search(r"/(creeper|drowned|spider|enderman|bogged|camp|captain|bosspiglin|golem|undead)/", rel)):
+		if STATE_ENUM.search(line) and not uses_phases and not result_enum(text, line) \
+				and (ai_file or re.search(r"/(creeper|drowned|spider|enderman|bogged|camp|captain|bosspiglin|golem|undead)/", rel)):
 			hit(i, "phases")
 		if ai_file and LIFE_FLAG.search(line):
 			hit(i, "life-flag")
@@ -166,8 +214,19 @@ def scan(path):
 			if "isSpectator()" in line or "isCreative()" in line:
 				hit(i, "player-filter")
 				break
-	return hits
+	cls = os.path.basename(path)[:-5]
+	excepted = [(m, r) for c, m, r in EXCEPTIONS if c == cls]
+	return [h for h in hits if not any(r == h[2] and (m is None or m == enclosing_method(lines, h[1] - 1)) for m, r in excepted)]
 
+
+def result_enum(text, line):
+	"""An enum no field holds (no member declared with it, no generic over it): a method's answer, not a state."""
+	name = re.search(r"\benum (\w+)", line).group(1)
+	field = re.compile(r"^(\t(?:\w+ )*|\s*(?:(?:private|protected|public|static) )+(?:\w+ )*)" + name + r" \w+\s*[;=]", re.M)
+	return not field.search(text) and not re.search(r"<[\w<, ?.]*\b" + name + r"\b[\w<>, ?.]*>", text)
+
+
+EXCEPTIONS = spec_exceptions()
 
 ATTACHMENT = re.compile(r"AttachmentType<.*> (\w+)\s*=\s*AttachmentRegistry\.")
 

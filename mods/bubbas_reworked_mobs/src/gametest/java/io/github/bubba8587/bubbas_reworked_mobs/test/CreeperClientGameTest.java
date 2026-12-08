@@ -49,8 +49,8 @@ public class CreeperClientGameTest implements FabricClientGameTest {
 			// A one-log oak, 8 blocks out, with a small crown.
 			server.runCommand("fill %d %d %d %d %d %d minecraft:oak_leaves[persistent=true]".formatted(x - 2, y + 3, z + 6, x + 2, y + 5, z + 10));
 			server.runCommand("fill %d %d %d %d %d %d minecraft:oak_log".formatted(x, y, z + 8, x, y + 4, z + 8));
-			server.runCommand("summon minecraft:armor_stand %d.5 %d %d.5 {Rotation:[0f,0f],Tags:[\"%s_stand\"]}".formatted(x, y, z - 1, TAG));
-			server.runCommand("summon minecraft:creeper %d.5 %d %d.5 {Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],Tags:[\"%s\"]}".formatted(x, y, z + 12, TAG));
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:armor_stand %.2f %d %.2f {Rotation:[0f,0f],Tags:[\"%s_stand\"]}", x + 0.5, y, z - 1 + 0.5, TAG));
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:creeper %.2f %d %.2f {Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],Tags:[\"%s\"]}", x + 0.5, y, z + 12 + 0.5, TAG));
 			server.runCommand("gamemode spectator @p");
 			context.waitTicks(2);
 			// The creeper watches the stand.
@@ -92,7 +92,7 @@ public class CreeperClientGameTest implements FabricClientGameTest {
 			// A creeper's startle meter, red above its head (show_meters), on a second creeper hit twice.
 			server.runCommand("kill @e[tag=%s]".formatted(TAG));
 			server.runCommand("gamerule bubbas_reworked_mobs:show_meters true");
-			server.runCommand("summon minecraft:creeper %d.5 %d %d.5 {PersistenceRequired:1b,Silent:1b,NoAI:1b,Rotation:[180f,0f],Tags:[\"%s_bar\"]}".formatted(x - 4, y, z + 4, TAG));
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:creeper %.2f %d %.2f {PersistenceRequired:1b,Silent:1b,NoAI:1b,Rotation:[180f,0f],Tags:[\"%s_bar\"]}", x - 4 + 0.5, y, z + 4 + 0.5, TAG));
 			context.waitTicks(3);
 			for (int hit = 0; hit < 2; hit++) {
 				server.runOnServer(s -> {
@@ -116,7 +116,7 @@ public class CreeperClientGameTest implements FabricClientGameTest {
 			server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(x - 2, y, z + 14, x + 2, y + 2, z + 18));
 			server.runCommand("setblock %d %d %d minecraft:glass_pane".formatted(x, y + 1, z + 19));
 			server.runCommand("setblock %d %d %d minecraft:lantern".formatted(x - 2, y, z + 14));
-			server.runCommand("summon minecraft:creeper %d.5 %d %d.5 {Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],Tags:[\"%s\"]}".formatted(x + 4, y, z + 23, TAG));
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:creeper %.2f %d %.2f {Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],Tags:[\"%s\"]}", x + 4 + 0.5, y, z + 23 + 0.5, TAG));
 			server.runCommand("gamemode creative @p");
 			context.runOnClient(mc -> {
 				mc.player.getAbilities().flying = false;

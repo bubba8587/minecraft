@@ -22,7 +22,7 @@ A **sleeping undead** is a dormant skeleton, zombie, husk, stray or drowned that
 
 - **Crypts:** sleeping undead lie in the crypts under [[Crypt Yards]]: mostly husks in desert yards, mostly strays in snowy ones, skeletons and zombies elsewhere.
 - **Shipwrecks:** sleeping drowned lie between the decks of shipwrecks; see [[Shipwreck Crew]].
-- **Creative mode:** every kind, in every pose, sleeping or as a statue, is in the **Bubba's Reworked Mobs** tab.
+- **Creative mode:** every kind, sleeping or as a statue ("Sleeping Skeleton", "Skeleton Statue" and so on), is in the **Bubba's Reworked Mobs** tab. Where it is placed decides its pose (see Placing).
 
 ## Behavior
 
@@ -66,12 +66,18 @@ A **sleeping undead** is a dormant skeleton, zombie, husk, stray or drowned that
 | Anything else | A bone (skeleton, stray) or rotten flesh (zombie, husk, drowned) |
 
 - In either case, the weapon and armor drop as separate items.
-- The item keeps the body's pose (sitting, lying or face down) and whether it is a statue, and so does picking the block with the middle mouse button in Creative mode.
-- The item's name shows its form, such as "Sleeping Zombie (Lying)", "Skeleton Statue (Sitting)" or "Sleeping Skeleton (Face Down)".
+- The item keeps whether it is a statue, and so does picking the block with the middle mouse button in Creative mode. The pose is not kept: where the item is placed next decides it.
+- The item is named "Sleeping Zombie", "Skeleton Statue" and so on. An item given with a fixed pose (such as by the `/give` command) always places in that pose and says so in its name, such as "Sleeping Zombie (Lying)" or "Sleeping Skeleton (Face Down)".
 
 ## Placing
 
-- A sleeping-undead item places the body back exactly as it was, turned to face the player who places it.
+- The face of the block the player clicks decides the pose, the way it decides which way a log points:
+
+| Clicked | Pose |
+|---|---|
+| The side of a block (a wall) | Sitting with its back against that block, facing away from it |
+| The top of a block (a floor) | Lying on its back, turned toward the player |
+| The underside of a block (a ceiling) | Face down in the space below, turned toward the player; it stays there and does not drop to the floor |
 - A placed sleeping undead can still wake up, which makes it usable as a trap, or as decoration if the player is careful.
 - A statue never wakes.
 

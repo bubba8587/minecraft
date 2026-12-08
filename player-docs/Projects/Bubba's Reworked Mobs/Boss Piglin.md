@@ -26,7 +26,7 @@ The **Boss Piglin** is an oversized, armor-plated piglin that sits on a throne i
 - When an outpost refills (banner intact, after an in-game day with no player nearby), he returns to his throne with the new piglins.
   - If he is still alive nearby, he walks back (or resets onto the throne when unobserved).
   - A replacement spawns only if at least half of the throne blocks still stand.
-- The **Boss Piglin Spawn Egg** (using the vanilla piglin egg icon) is in the Creative inventory under the Bubba's Reworked Mobs tab.
+- The **Boss Piglin Spawn Egg** (using the vanilla piglin egg icon) is in the Creative inventory under the Bubba's Reworked Mobs tab, and in the Spawn Eggs tab after the piglin brute egg.
   - A Boss Piglin spawned from an egg starts without a throne and flees from nearby players, though he can claim an empty outpost throne or a player-made cushion throne.
   - Outside the Nether, a Boss Piglin from an egg zombifies into a **Zombified Boss Piglin** after 15 seconds; outpost bosses built outside the Nether are immune.
 
@@ -106,7 +106,7 @@ The **Boss Piglin** is an oversized, armor-plated piglin that sits on a throne i
 - Displays a **green** boss bar.
 - Uses vanilla zombified piglin AI: neutral until attacked (or until a nearby zombified piglin is attacked), then fights with heavy fists (10 damage, strong knockback) and alerts every zombified piglin within follow range. Never flees, sits on a throne, or uses portals.
 - **Drops:** the full Boss Piglin loot table plus rotten flesh.
-- **Spawn egg:** **Zombified Boss Piglin Spawn Egg** in the mod's Creative tab (using the vanilla zombified piglin egg icon).
+- **Spawn egg:** **Zombified Boss Piglin Spawn Egg** in the mod's Creative tab and in the Spawn Eggs tab after the zombified piglin egg (using the vanilla zombified piglin egg icon).
 
 ## See also
 

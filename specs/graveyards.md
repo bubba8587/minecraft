@@ -33,7 +33,7 @@ How it's built (`grave/GravestoneBlock`, `GravestoneBlockEntity`; client `client
 - **Edit screen:** `GravestoneEditScreen` (client, subclass of vanilla `AbstractSignEditScreen`, like `HangingSignEditScreen`), opened via client mixin `GravestoneEditScreenMixin` on `LocalPlayer.openTextEdit` (gravestone block entities only; other signs keep vanilla's screen).
   - It draws the stone's front silhouette (plinth, body, shoulder, crown) from `bubbas_reworked_mobs:textures/block/gravestone.png` (u = x, v = 16 - y, as the model's auto UVs), 9 GUI px per block px, tinted 0.8 like a lit north/south face, text centre at GUI y 115.
   - One set of layout constants, `grave/GraveTextLayout` (main), is shared by `GravestoneRenderer`, `GravestoneBlockEntity` and the screen: 6 font px per block px (1/96 block), text centre y 7.5, face z 10, line width 60, line height 10, face rectangles.
-- **Data:** loot drops itself (datagen), `#minecraft:mineable/pickaxe`, lang "Gravestone", stonecutting recipe `gravestone_from_stone_stonecutting`, creative tab. Stacks to 16.
+- **Data:** loot drops itself (datagen), `#minecraft:mineable/pickaxe`, lang "Gravestone", stonecutting recipe `gravestone_from_stone_stonecutting`, the Reworked Mobs creative tab and Functional Blocks after the last vanilla sign ([robbing-and-mining](undead/robbing-and-mining.md) "Creative tab"). Stacks to 16.
 
 ## Crypt yards (surface)
 
@@ -241,7 +241,7 @@ Per state of breakdown (`YardKinds.State`):
 14. **Nearly-gone yards keep their dead** (75 % of graves) but lose their lantern.
 15. **Ossuary niches** sometimes stack a second sleeper two above the floor niche.
 16. **Noble armour** mix (under Crypts).
-17. **The resting dead** keep the normal sleeper name as items ("Sleeping Skeleton" and so on; no separate name or tooltip).
+17. **The resting dead** are statues as items ("Skeleton Statue" and so on; [robbing-and-mining](undead/robbing-and-mining.md) "Sleeper items").
 
 ## Tests
 

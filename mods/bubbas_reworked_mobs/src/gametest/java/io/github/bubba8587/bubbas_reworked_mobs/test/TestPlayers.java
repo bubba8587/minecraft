@@ -26,7 +26,11 @@ final class TestPlayers {
 
 	/** A survival player in the level, at the level's spawn until moved. */
 	static ServerPlayer survival(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
+		return survival(helper.getLevel());
+	}
+
+	/** A survival player in {@code level} (client tests, which have no helper). */
+	static ServerPlayer survival(ServerLevel level) {
 		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-survivor"), false);
 		ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {
 			@Override
@@ -64,7 +68,11 @@ final class TestPlayers {
 	}
 
 	static void remove(GameTestHelper helper, ServerPlayer player) {
-		helper.getLevel().getServer().getPlayerList().remove(player);
+		remove(player);
+	}
+
+	static void remove(ServerPlayer player) {
+		player.level().getServer().getPlayerList().remove(player);
 	}
 
 	/** The packets the server sent each test player, in a channel nobody reads: drain it to count them. */

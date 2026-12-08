@@ -27,7 +27,6 @@
                 "type": "minecraft:copy_state",
                 "block": "bubbas_reworked_mobs:drowned_sleeper",
                 "properties": [
-                  "pose",
                   "resting"
                 ]
               },

@@ -54,6 +54,7 @@ A UUID that `getEntity` can't find is either gone for good or only unloaded with
 
 - Write the reason in the project's spec, never in a code comment. DTE puts the WHY in a leaf and the HOW in a spec; the code says only WHAT a section is (`vendor/dte/SPEC.md`, B38 commentsMigrate).
 - Put it under a "Not vanilla, and why" list in that spec. Example, for `specs/reworked-beacons.md`: "Beacons: vanilla has no beacon POI, so beacons are tracked in `BeaconRegistry` when they load." The code then just labels the section ("beacon registry").
+- When `tools/vanilla-lint.py` flags it, the bullet's first name in backticks is the code and it names the rule in backticks (`` `LurkSpots.find` ``, `` (lint `random-spot`) ``): the lint then skips that rule in that class or method, so the spec is the one place the exception lives.
 - The builder's report names each exception, so the orchestrator can check it.
 
 ## Exceptions so far

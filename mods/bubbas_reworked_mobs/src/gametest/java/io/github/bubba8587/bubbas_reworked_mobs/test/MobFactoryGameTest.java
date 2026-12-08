@@ -273,6 +273,50 @@ public class MobFactoryGameTest {
 	}
 
 	/**
+	 * The passive Warden, set facing away from the pad, turns to watch it through vanilla's look control: never more than
+	 * its head speed (10 degrees) a tick, and within 2 s of being re-aimed it faces what it watches, its body following.
+	 */
+	@GameTest(maxTicks = SETTLE + 140)
+	public void passiveWardenTurnsGraduallyToWatchThePad(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		float[] last = new float[1];
+		run(helper, FactoryDesign.Mob.SPIDER, (site, t) -> {
+			List<Warden> wardens = Fabricators.wardens(level, site);
+			if (wardens.isEmpty()) {
+				helper.assertTrue(t < 40, "no Warden spawned");
+				return;
+			}
+			Warden warden = wardens.getFirst();
+			Fabricators.Running running = Fabricators.running(level, site);
+			if (last[0] == 0.0F && running != null && running.watchAt() != null) {
+				float away = yawTo(warden, running.watchAt()) + 180.0F;
+				warden.setYRot(away);
+				warden.setYHeadRot(away);
+				warden.setYBodyRot(away);
+				last[0] = away + 0.001F;
+				return;
+			}
+			if (last[0] == 0.0F) {
+				return;
+			}
+			float step = Math.abs(net.minecraft.util.Mth.wrapDegrees(warden.getYHeadRot() - last[0]));
+			helper.assertTrue(step <= 10.01F, "head turned " + step + " degrees in one tick (snapped)");
+			last[0] = warden.getYHeadRot();
+			if (t >= 100) {
+				float want = yawTo(warden, running.watchAt());
+				float head = Math.abs(net.minecraft.util.Mth.wrapDegrees(warden.getYHeadRot() - want));
+				float body = Math.abs(net.minecraft.util.Mth.wrapDegrees(warden.yBodyRot - want));
+				helper.assertTrue(head < 20.0F && body < 30.0F, "facing what it watches: head off by " + head + ", body by " + body);
+				done(helper, site);
+			}
+		});
+	}
+
+	private static float yawTo(Entity from, net.minecraft.world.phys.Vec3 at) {
+		return (float) (Math.atan2(at.z - from.getZ(), at.x - from.getX()) * 180.0 / Math.PI) - 90.0F;
+	}
+
+	/**
 	 * Built over a chunk that hasn't ticked yet (worldgen's sculk sensor still a pending tag under the pad): no pending
 	 * block entity is left for vanilla to promote onto the new blocks later (its "DUMMY block entity" warning).
 	 */

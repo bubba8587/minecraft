@@ -12,6 +12,7 @@ Part of the [Reworked Mobs: Ancient Fabricators spec](README.md).
   - `wardenWakesWhenItHearsAPlayerAtTheMachine`: one Warden, passive and persistent, wakes angry at a survival player at the floor beacon;
   - `wardenWaitsForADifficultyThatAllowsIt` (environment `fabricator_peaceful`): first run on Peaceful spawns no Warden and doesn't mark it spawned; on Normal it comes;
   - `wokenWardenDigsHomeNotAway`: a woken Warden left on the pad with its dig cooldown run out digs, isn't removed, and stands passive at its window;
+  - `passiveWardenTurnsGraduallyToWatchThePad`: a passive Warden set facing away turns at most 10 degrees a tick (no snapping) and within about 2 s faces what it watches, body following;
   - `floorBeaconDebuffsPlayers`: a survival player by the pad has a lowered block break speed from the floor beacon's Mining Fatigue gem within 90 ticks. Its Fabricator also carries the secrets checks: the tell is chiseled over a ladder; reject and buried chests carry their tables and the buried ones can open; the throat holds twisting vines; the intake is open; the spawner is where the design says and hidden on all six sides;
   - `officeTableHoldsAGemPool`: the office table's gem entries sit behind a random_chance;
   - `officeGemsCarryTheirEffect`: office-chest gems (seeded rolls until one turns up) carry their effect component (they came out blank when the entries used the pre-26.x `functions` key);

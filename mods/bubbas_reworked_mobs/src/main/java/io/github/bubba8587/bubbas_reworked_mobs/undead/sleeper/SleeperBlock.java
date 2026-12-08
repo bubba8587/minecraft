@@ -75,11 +75,18 @@ public class SleeperBlock extends BaseEntityBlock implements SimpleWaterloggedBl
 		builder.add(FACING, POSE, WATERLOGGED, RESTING);
 	}
 
-	/** Faces the player who places it (the pose comes from the item's block_state component, applied by BlockItem). */
+	/** Pose from the clicked face, like a log: a wall sits it back to the wall, a floor lays it on its back, a ceiling face down. */
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
 		FluidState fluid = context.getLevel().getFluidState(context.getClickedPos());
-		return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()).setValue(WATERLOGGED, fluid.is(Fluids.WATER));
+		Direction face = context.getClickedFace();
+		SleeperPose pose = switch (face) {
+			case UP -> SleeperPose.LYING;
+			case DOWN -> SleeperPose.PRONE;
+			default -> SleeperPose.SITTING;
+		};
+		Direction facing = face.getAxis().isHorizontal() ? face : context.getHorizontalDirection().getOpposite();
+		return defaultBlockState().setValue(FACING, facing).setValue(POSE, pose).setValue(WATERLOGGED, fluid.is(Fluids.WATER));
 	}
 
 	@Override
@@ -124,7 +131,7 @@ public class SleeperBlock extends BaseEntityBlock implements SimpleWaterloggedBl
 		if (includeData && level.getBlockEntity(pos) instanceof SleeperBlockEntity sleeper) {
 			stack.applyComponents(sleeper.collectComponents());
 		}
-		stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(POSE, state).with(RESTING, state));
+		stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(RESTING, state));
 		return stack;
 	}
 
