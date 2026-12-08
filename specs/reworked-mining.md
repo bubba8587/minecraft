@@ -155,7 +155,7 @@ Owner: a full quartz set "for use in the nether". These are new items (B15 only 
 
 ## Builder's choices (owner may want to look)
 
-- **Efficiency is a multiplier** (x4.25 at V) instead of vanilla's flat +26: a flat bonus would erase the slowdown at every level. It applies to every tiered tool on every block it's meant for, harvesting or not.
+- **Efficiency is a multiplier** (x5.75 at V) instead of vanilla's flat +26: a flat bonus would erase the slowdown at every level. It applies to every tiered tool on every block it's meant for, harvesting or not.
 - **Which blocks are "stone" and "deepslate"** (block tags `bubbas_reworked_mining:harsh_stone` / `harsh_deepslate`):
   - stone: stone, cobblestone, mossy cobblestone, granite, diorite, andesite, tuff, infested stone and cobblestone, and the 8 stone ores;
   - deepslate: deepslate, cobbled deepslate, infested deepslate and the 8 deepslate ores;
@@ -239,7 +239,7 @@ The first build gave a too-weak pickaxe vanilla's speed x0.5; that made some no-
 - How progress shows to the player (tooltips stay minimal, per the owner; today there are no new tooltip lines).
 - Builder's calls to review (see "Builder's choices"):
   - the plateaus 1.3 / 1.6 / 3.2, iron's share 0.75, and deepslate wear 2 below diamond;
-  - Efficiency as a multiplier (x4.25 at V) on every tiered tool and block;
+  - Efficiency as a multiplier (x5.75 at V) on every tiered tool and block;
   - which blocks count as stone or deepslate, and which give finds;
   - swords, spears, shears and maces off the curve; other mods' tools vanilla;
   - Unbreaking's extra roll on armor;

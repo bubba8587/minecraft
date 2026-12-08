@@ -36,7 +36,7 @@ side: client and server
 
 ## Enchantments
 
-- **Efficiency** multiplies a tool's own speed (x4.25 at level V) instead of adding to it.
+- **Efficiency** multiplies a tool's own speed (x5.75 at level V) instead of adding to it.
 - **Unbreaking** is stronger than in vanilla: at level III a tool loses about 1 durability in 7.
 
 *Main article: [[True Unbreaking]]*

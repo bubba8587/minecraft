@@ -55,8 +55,6 @@ Found only as a once-ever offering at some complete cairns (Reworked Mobs; `spec
 | Offering timing | checked every 5 s while a player is within 96; 1 in 12 per check (about a minute) once complete with one of its endermen within 16 of the centre | `OFFERING_CHECK_TICKS`, `OFFERING_ONE_IN`, `OFFERING_WITNESS_RANGE` |
 | Offering spot | 2 blocks outside the cairn's footprint, side picked by the seed; appears with an enderman's teleport sound and portal particles (no enderman walks over to set it down) | `OFFERING_GAP` |
 
-`TotemsTuning.BEGINNING_RADIUS` (24) and `BEGINNING_TICKS_PER_BLOCK` (2) are no longer used by any code; remove them.
-
 ## Code
 
 - `compat/SleeperHook` has `restoreAround` and `setUpEndermen(offering, kin)`; `ReworkedMobsSleepers` calls the Reworked Mobs api methods and ignores a `LinkageError` from an older Reworked Mobs. `BubbasTotemsArtifacts.onInitialize` calls `setUpEndermen` once.
