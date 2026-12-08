@@ -405,7 +405,7 @@ public final class SitePlacer {
 			int[] step = COMPASS[i];
 			int out = i % 2 == 0 ? r : diagonal;
 			BlockPos base = surfaceFloor(level, x + step[0] * out, z + step[1] * out, y, WanderingsTuning.GROUND_STEP);
-			if (base == null || !openColumn(level, base, height)) {
+			if (base == null || !openColumn(level, base, height + 1)) {
 				return null;
 			}
 			ring[i] = base;
@@ -423,7 +423,7 @@ public final class SitePlacer {
 				List<BlockPos> spots = new ArrayList<>();
 				for (int k = 1; k <= height; k++) {
 					BlockPos spot = surfaceFloor(level, gap.getX() + dir[0] * k, gap.getZ() + dir[1] * k, y, WanderingsTuning.GROUND_STEP);
-					if (spot == null) {
+					if (spot == null || spot.getX() >> 4 != x >> 4 || spot.getZ() >> 4 != z >> 4) {
 						spots = null;
 						break;
 					}
@@ -469,7 +469,7 @@ public final class SitePlacer {
 			List<BlockPos> bases = new ArrayList<>();
 			for (int a = -1; a <= 1; a++) {
 				BlockPos base = surfaceFloor(level, x + (alongX ? a : 0), z + (alongX ? 0 : a), y, 0);
-				if (base == null || !openColumn(level, base, height + 1)) {
+				if (base == null || !openColumn(level, base, height + 2)) {
 					bases = null;
 					break;
 				}
@@ -1235,7 +1235,7 @@ public final class SitePlacer {
 	private static Site surfaceOfferings(WorldGenLevel level, RandomSource random, int x, int z) {
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		BlockPos centre = surfaceFloor(level, x, z, y, 0);
-		if (centre == null || seaside(level, centre)) {
+		if (centre == null || seaside(level, centre) || !openColumn(level, centre, 3)) {
 			return null;
 		}
 		int[][] layout = pick(PEDESTAL_LAYOUTS, random);
@@ -1289,7 +1289,7 @@ public final class SitePlacer {
 		return new Site(Site.Kind.OFFERING_PEDESTALS, centre, centre, spots);
 	}
 
-	/** Twin 6-block biome-stone monoliths with multi-sided chisel runes, optionally rotated or vertically flipped, one blank. */
+	/** Twin 6-block biome-stone monoliths 3 or 4 apart, carved on 2 or 3 open-air sides, optionally rotated or vertically flipped, one blank. */
 	private static Site runeMonolith(WorldGenLevel level, RandomSource random, int x, int z) {
 		RuneLink.Carvings runes = RuneLink.get();
 		if (runes == null) {
@@ -1298,17 +1298,13 @@ public final class SitePlacer {
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		int h = WanderingsTuning.MONOLITH_HEIGHT;
 		boolean alongX = random.nextBoolean();
-		BlockPos a = surfaceFloor(level, x + (alongX ? -1 : 0), z + (alongX ? 0 : -1), y, 0);
-		BlockPos b = surfaceFloor(level, x + (alongX ? 1 : 0), z + (alongX ? 0 : 1), y, 0);
-		BlockPos mid = surfaceFloor(level, x, z, y, 0);
-		if (a == null || b == null || mid == null || !openColumn(level, a, h) || !openColumn(level, b, h) || !openColumn(level, mid, h)) {
+		int apart = WanderingsTuning.MONOLITH_MIN_APART + random.nextInt(WanderingsTuning.MONOLITH_MAX_APART - WanderingsTuning.MONOLITH_MIN_APART + 1);
+		int lo = -(apart / 2);
+		int hi = lo + apart;
+		BlockPos a = surfaceFloor(level, x + (alongX ? lo : 0), z + (alongX ? 0 : lo), y, 0);
+		BlockPos b = surfaceFloor(level, x + (alongX ? hi : 0), z + (alongX ? 0 : hi), y, 0);
+		if (a == null || b == null || !openColumn(level, a, h) || !openColumn(level, b, h)) {
 			return null;
-		}
-		Stones.Palette palette = Stones.of(level, mid);
-		for (int i = 0; i < h; i++) {
-			Block block = pick(palette.pillars(), random);
-			stone(level, a.above(i), block);
-			stone(level, b.above(i), block);
 		}
 		boolean flipSwap = random.nextBoolean();
 		BlockPos refBase = flipSwap ? b : a;
@@ -1326,6 +1322,20 @@ public final class SitePlacer {
 		int rows = maxY - minY + 1;
 		int blankSide = random.nextInt(sideCount);
 		int blankRow = random.nextInt(rows);
+		for (Direction rf : faces) {
+			Direction tf = mode == 1 ? rf.getClockWise() : rf;
+			for (int r = minY; r <= maxY; r++) {
+				if (!open(level, refBase.above(r).relative(rf)) || !open(level, twinBase.above(r).relative(tf))) {
+					return null;
+				}
+			}
+		}
+		Stones.Palette palette = Stones.of(level, a);
+		for (int i = 0; i < h; i++) {
+			Block block = pick(palette.pillars(), random);
+			stone(level, a.above(i), block);
+			stone(level, b.above(i), block);
+		}
 		BlockPos blankPos = null;
 		BlockPos refPos = null;
 		Direction blankFace = null;

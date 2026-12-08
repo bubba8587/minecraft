@@ -823,12 +823,106 @@ public class SitesGameTest {
 		check(helper, 1, "carving the matching rune on a rotated monolith face");
 		var lit = io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.near(level, ref, 0);
 		helper.assertTrue(lit.size() == 1 && lit.getFirst().lit(), "the twin's rune lights when the monolith is solved: " + lit);
+		BlockPos glyphsTo = io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.glyphsTo(level, ref, Direction.NORTH);
+		helper.assertTrue(glyphsTo != null && level.getBlockState(glyphsTo).isAir(),
+				"the lit twin's glyphs fly to the air where the Wanderite popped out: " + glyphsTo);
 		chisel.useOn(click);
 		check(helper, 1, "carving on after it paid");
 		helper.runAfterDelay(io.github.bubba8587.bubbas_wanderings.WanderingsTuning.RUNE_GLOW_TICKS + 2, () -> {
 			helper.assertTrue(runes.at(level, ref, Direction.NORTH) < 0, "the twin's rune vanished after its glow");
 			helper.succeed();
 		});
+	}
+
+	/**
+	 * Worldgen standing stones next to a chunk border, over many rolls: every fallen block lies in the site's own chunk, where a
+	 * block change finds the site (a stone fallen into the next chunk could be cleared without ever paying).
+	 */
+	public void standingStonesStayInTheirChunk(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		int r = WanderingsTuning.STONE_RING_RADIUS;
+		int out = r + WanderingsTuning.STONE_MAX_HEIGHT;
+		int x = -1;
+		for (int rel = r; rel <= 19 - r && x < 0; rel++) {
+			int edge = helper.absolutePos(new BlockPos(rel, 0, 0)).getX() & 15;
+			boolean eastEdge = edge == 15 - r && rel + out <= 19;
+			boolean westEdge = edge == r && rel - out >= 0;
+			if (eastEdge || westEdge) {
+				x = rel;
+			}
+		}
+		helper.assertTrue(x >= 0, "a column whose ring touches a chunk border with room to fall across it");
+		BlockPos column = helper.absolutePos(new BlockPos(x, 2, 10));
+		int placed = 0;
+		for (int seed = 0; seed < 64; seed++) {
+			wipe(helper, 0, 19, 10 - out, 10 + out);
+			Site site = SitePlacer.surface(level, RandomSource.create(seed), Site.Kind.STANDING_STONES, column.getX(), column.getZ());
+			if (site == null) {
+				continue;
+			}
+			placed++;
+			for (BlockPos f : site.fallen()) {
+				helper.assertTrue(f.getX() >> 4 == site.pos().getX() >> 4 && f.getZ() >> 4 == site.pos().getZ() >> 4,
+						"seed " + seed + ": fallen stone " + f.toShortString() + " outside the chunk of the site at " + site.pos().toShortString());
+			}
+		}
+		helper.assertTrue(placed > 0, "some standing stones were built");
+		helper.succeed();
+	}
+
+	/**
+	 * Worldgen rune monoliths among scattered leaves, over many rolls: the pillars stand 3 or 4 apart and every carved face has open
+	 * air in front of it (where a player stands to read or carve it, and where the blank pays).
+	 */
+	public void runeMonolithFacesOpenAir(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		var runes = RuneLink.get();
+		helper.assertTrue(runes != null, "Totems & Artifacts' runes are linked");
+		BlockPos column = helper.absolutePos(new BlockPos(10, 2, 10));
+		int placed = 0;
+		for (int seed = 0; seed < 80; seed++) {
+			wipe(helper, 4, 16, 4, 16);
+			for (BlockPos p : BlockPos.betweenClosed(column.offset(-4, 0, -4), column.offset(4, 6, 4))) {
+				for (Direction d : Direction.Plane.HORIZONTAL) {
+					if (runes.at(level, p, d) >= 0) {
+						io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.clearAll(level, d, List.of(p.immutable()));
+					}
+				}
+			}
+			RandomSource scatter = RandomSource.create(1000 + seed);
+			for (BlockPos p : BlockPos.betweenClosed(column.offset(-4, 1, -4), column.offset(4, 4, 4))) {
+				if (scatter.nextFloat() < 0.06F) {
+					level.setBlock(p, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), Block.UPDATE_CLIENTS);
+				}
+			}
+			Site site = SitePlacer.surface(level, RandomSource.create(seed), Site.Kind.RUNE_MONOLITH, column.getX(), column.getZ());
+			if (site == null) {
+				continue;
+			}
+			placed++;
+			int apart = Math.abs(site.pos().getX() - site.ref().getX()) + Math.abs(site.pos().getZ() - site.ref().getZ());
+			helper.assertTrue(apart >= WanderingsTuning.MONOLITH_MIN_APART && apart <= WanderingsTuning.MONOLITH_MAX_APART,
+					"seed " + seed + ": pillars " + apart + " apart");
+			for (BlockPos pillar : List.of(site.pos(), site.ref())) {
+				for (int y = column.getY(); y < column.getY() + WanderingsTuning.MONOLITH_HEIGHT; y++) {
+					BlockPos cell = new BlockPos(pillar.getX(), y, pillar.getZ());
+					for (Direction d : Direction.Plane.HORIZONTAL) {
+						boolean face = runes.at(level, cell, d) >= 0 || cell.equals(site.pos()) && d == site.face();
+						helper.assertTrue(!face || level.getBlockState(cell.relative(d)).canBeReplaced(),
+								"seed " + seed + ": the carved face " + d + " of " + cell.toShortString() + " looks into " + level.getBlockState(cell.relative(d)));
+					}
+				}
+			}
+		}
+		helper.assertTrue(placed > 0, "some monoliths were built");
+		helper.succeed();
+	}
+
+	/** Clears the field above its grass between these relative x and z bounds (one worldgen roll's area). */
+	private static void wipe(GameTestHelper helper, int x0, int x1, int z0, int z1) {
+		for (BlockPos p : BlockPos.betweenClosed(new BlockPos(Math.max(0, x0), 1, Math.max(0, z0)), new BlockPos(Math.min(19, x1), 9, Math.min(19, z1)))) {
+			helper.getLevel().setBlock(helper.absolutePos(p), p.getY() == 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+		}
 	}
 
 	/** Hanging bell: ringing it puts the Wanderite in the player's inventory, not at the bell, and only pays once. */

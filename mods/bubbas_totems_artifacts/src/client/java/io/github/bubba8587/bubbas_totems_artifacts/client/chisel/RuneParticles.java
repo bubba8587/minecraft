@@ -45,11 +45,9 @@ public final class RuneParticles {
 					continue;
 				}
 				for (Runes.Carving c : carvings) {
-					if (c.lit() && c.toward().isPresent() && random.nextInt(ChiselTuning.PARTICLE_CHANCE) == 0 && c.pos().distSqr(at) <= max) {
-						BlockPos target = c.toward().get();
-						if (level.isLoaded(target) && !level.getBlockState(target).isAir()) {
-							glyph(level, c, target, random);
-						}
+					if (c.lit() && c.toward().isPresent() && random.nextInt(ChiselTuning.PARTICLE_CHANCE) == 0 && c.pos().distSqr(at) <= max
+							&& level.isLoaded(c.toward().get())) {
+						c.glyphsTo(level).ifPresent(target -> glyph(level, c, target, random));
 					}
 				}
 			}

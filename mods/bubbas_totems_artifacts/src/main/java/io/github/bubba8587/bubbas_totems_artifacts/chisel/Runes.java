@@ -22,21 +22,31 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 
 /** Chiselled runes: one per block face, kept on the chunk, saved and sent to every player who has the chunk. */
 public final class Runes {
-	/** A rune on one face of one block; lit when it is part of a solved rune panel, and then toward that panel's vault. */
-	public record Carving(BlockPos pos, Direction face, int rune, boolean lit, Optional<BlockPos> toward) {
+	/** A rune on one face of one block; lit in a solved panel, toward its target: into a block there, or the spot itself. */
+	public record Carving(BlockPos pos, Direction face, int rune, boolean lit, Optional<BlockPos> toward, boolean intoBlock) {
 		public static final Codec<Carving> CODEC = RecordCodecBuilder.create(i -> i.group(
 				BlockPos.CODEC.fieldOf("pos").forGetter(Carving::pos),
 				Direction.CODEC.fieldOf("face").forGetter(Carving::face),
 				Codec.intRange(0, ChiselTuning.RUNES - 1).fieldOf("rune").forGetter(Carving::rune),
 				Codec.BOOL.optionalFieldOf("lit", false).forGetter(Carving::lit),
-				BlockPos.CODEC.optionalFieldOf("toward").forGetter(Carving::toward)).apply(i, Carving::new));
+				BlockPos.CODEC.optionalFieldOf("toward").forGetter(Carving::toward),
+				Codec.BOOL.optionalFieldOf("into_block", true).forGetter(Carving::intoBlock)).apply(i, Carving::new));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Carving> STREAM_CODEC = StreamCodec.composite(
 				BlockPos.STREAM_CODEC, Carving::pos,
 				Direction.STREAM_CODEC, Carving::face,
 				ByteBufCodecs.VAR_INT, Carving::rune,
 				ByteBufCodecs.BOOL, Carving::lit,
 				ByteBufCodecs.optional(BlockPos.STREAM_CODEC), Carving::toward,
+				ByteBufCodecs.BOOL, Carving::intoBlock,
 				Carving::new);
+
+		/** Where this rune's enchanting glyphs fly now: its target while lit, and while a block stands there if they fly into one. */
+		public Optional<BlockPos> glyphsTo(net.minecraft.world.level.BlockGetter level) {
+			if (!lit || toward.isEmpty()) {
+				return Optional.empty();
+			}
+			return intoBlock && level.getBlockState(toward.get()).isAir() ? Optional.empty() : toward;
+		}
 	}
 
 
@@ -99,23 +109,23 @@ public final class Runes {
 			}
 		}
 		if (rune >= 0 && rune < ChiselTuning.RUNES) {
-			list.add(new Carving(pos.immutable(), face, rune, false, Optional.empty()));
+			list.add(new Carving(pos.immutable(), face, rune, false, Optional.empty(), true));
 		}
 		put(chunk, list);
 	}
 
-	/** Lights or puts out the rune on a face, if it has one; a lit one is toward {@code toward} (its panel's vault), if given. */
-	public static void light(Level level, BlockPos pos, Direction face, boolean lit, @Nullable BlockPos toward) {
+	/** Lights or puts out the rune on a face, if it has one; a lit one is toward {@code toward}, if given (into a block there, or the spot itself). */
+	public static void light(Level level, BlockPos pos, Direction face, boolean lit, @Nullable BlockPos toward, boolean intoBlock) {
 		java.util.Map<BlockPos, @Nullable BlockPos> one = new java.util.HashMap<>();
 		one.put(pos, toward);
-		lightAll(level, face, lit, one);
+		lightAll(level, face, lit, one, intoBlock);
 	}
 
 	/**
 	 * Lights or puts out many faces' runes at once (a whole panel), each lit one toward its own target: one write, so one
 	 * sync to watching players, per chunk instead of one per rune.
 	 */
-	public static void lightAll(Level level, Direction face, boolean lit, java.util.Map<BlockPos, @Nullable BlockPos> towardByCell) {
+	public static void lightAll(Level level, Direction face, boolean lit, java.util.Map<BlockPos, @Nullable BlockPos> towardByCell, boolean intoBlock) {
 		java.util.Map<Long, List<BlockPos>> byChunk = new java.util.LinkedHashMap<>();
 		for (BlockPos pos : towardByCell.keySet()) {
 			byChunk.computeIfAbsent(net.minecraft.world.level.ChunkPos.pack(pos), k -> new ArrayList<>()).add(pos);
@@ -131,8 +141,8 @@ public final class Runes {
 			for (Carving c : old) {
 				Optional<BlockPos> target = lit && c.face() == face && towardByCell.containsKey(c.pos())
 						? Optional.ofNullable(towardByCell.get(c.pos())) : Optional.empty();
-				if (c.face() == face && towardByCell.containsKey(c.pos()) && (c.lit() != lit || !c.toward().equals(target))) {
-					list.add(new Carving(c.pos(), face, c.rune(), lit, target));
+				if (c.face() == face && towardByCell.containsKey(c.pos()) && (c.lit() != lit || !c.toward().equals(target) || c.intoBlock() != intoBlock)) {
+					list.add(new Carving(c.pos(), face, c.rune(), lit, target, intoBlock));
 					changed = true;
 				} else {
 					list.add(c);

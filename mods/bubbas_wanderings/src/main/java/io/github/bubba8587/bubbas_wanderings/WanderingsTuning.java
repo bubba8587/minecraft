@@ -250,6 +250,9 @@ public final class WanderingsTuning {
 	public static final int MONOLITH_HEIGHT = 6;
 	public static final int MONOLITH_RUNE_MIN_Y = 1;
 	public static final int MONOLITH_RUNE_MAX_Y = 4;
+	/** How far apart the two pillars stand, centre to centre (within the site's reach of 2 either side of its column). */
+	public static final int MONOLITH_MIN_APART = 3;
+	public static final int MONOLITH_MAX_APART = 4;
 
 	/** Hanging bells: high-Y surface threshold and player payout search radius. */
 	public static final int BELL_SURFACE_MIN_Y = 90;

@@ -18,7 +18,7 @@
 
 - Eight pillars in a ring about 7 blocks across, all the same height: 2 or 3 blocks.
 - Each pillar uses stone matching the biome (sandstone, smooth, cut and chiseled sandstone in deserts and on beaches; red sandstone variants in badlands; calcite, diorite, stone and cobblestone in snowy biomes; stone, mossy cobblestone and cobblestone elsewhere), and stands on its own ground, at most a block above or below the ring's middle.
-- One of the four pillars at the compass points has fallen inwards: its blocks lie in a row on the ground, leading from the gap towards the middle.
+- One of the four pillars at the compass points has fallen over: its blocks lie in a row on the ground, leading from the gap inwards, outwards or to one side.
 - Rarity, next to vanilla: see [[Puzzle Sites#Rarity]].
 
 ## Solving

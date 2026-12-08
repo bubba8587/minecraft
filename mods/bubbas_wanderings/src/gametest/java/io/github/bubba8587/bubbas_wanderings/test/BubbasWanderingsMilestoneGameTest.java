@@ -27,6 +27,16 @@ public class BubbasWanderingsMilestoneGameTest {
 		new SitesGameTest().surfacePlacesBenchAndPattern(helper);
 	}
 
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20, skyAccess = true)
+	public void standingStonesStayInTheirChunk(GameTestHelper helper) {
+		new SitesGameTest().standingStonesStayInTheirChunk(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20, skyAccess = true)
+	public void runeMonolithFacesOpenAir(GameTestHelper helper) {
+		new SitesGameTest().runeMonolithFacesOpenAir(helper);
+	}
+
 	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
 	public void everyBiomeConsidered(GameTestHelper helper) {
 		new BiomeCoverageGameTest().everyBiomeConsidered(helper);

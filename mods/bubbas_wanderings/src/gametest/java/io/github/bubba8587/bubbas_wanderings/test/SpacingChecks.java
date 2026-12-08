@@ -73,7 +73,7 @@ final class SpacingChecks {
 			if (STRUCTURE_KINDS.contains(s.kind())) {
 				continue;
 			}
-			if (WATER_KINDS.contains(s.kind())) {
+			if (WATER_KINDS.contains(s.kind()) && openWater(level, s)) {
 				water.add(s.pos());
 			} else if (s.pos().getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, s.pos().getX(), s.pos().getZ())
 					- WanderingsTuning.CAVE_SURFACE_DEPTH) {
@@ -85,6 +85,11 @@ final class SpacingChecks {
 		if (!worst.isEmpty() || !wet.isEmpty()) {
 			throw new AssertionError("sites too close: " + worst + " " + wet);
 		}
+	}
+
+	/** Whether a water kind sits on open water, the water layer's: a cave layer's stepping stones lie on a lake under the ground, on the cave grid. */
+	static boolean openWater(ServerLevel level, Site s) {
+		return s.pos().getY() >= level.getHeight(Heightmap.Types.WORLD_SURFACE, s.pos().getX(), s.pos().getZ()) - 2;
 	}
 
 	private static String grid(String what, List<BlockPos> shallow, List<BlockPos> structures, int minChunks) {

@@ -54,9 +54,9 @@ public final class GlideRings {
 		LAST.remove(player.getUUID());
 	}
 
-	/** Called per player tick only while fall-flying or carrying active aerial course progress. */
+	/** Called per player tick only while fall-flying or carrying active aerial course progress; ground, liquid, a ladder or a mount resets it. */
 	public static void tick(ServerPlayer player) {
-		if (!EntitySelector.NO_SPECTATORS.test(player) || player.onGround() || player.isInWater()) {
+		if (!EntitySelector.NO_SPECTATORS.test(player) || player.onGround() || player.isInLiquid() || player.onClimbable() || player.isPassenger()) {
 			forget(player);
 			return;
 		}
@@ -80,7 +80,7 @@ public final class GlideRings {
 				}
 				for (int i = 0; i < sites.size(); i++) {
 					Site site = sites.get(i);
-					if (site.solved() || site.kind() != Site.Kind.GLIDE_ARCH) {
+					if (site.solved() || site.kind() != Site.Kind.GLIDE_ARCH || !site.fallen().isEmpty() && courseSolved(level, site.pos())) {
 						continue;
 					}
 					BlockPos ringPos = site.fallen().isEmpty() ? site.pos() : site.ref();
@@ -165,8 +165,19 @@ public final class GlideRings {
 		}
 	}
 
-	/** Marks every ring entry of this course solved and pays the player once. */
+	/** Whether this course (by its first ring) has paid: kept on the level, since its rings' chunks are not all loaded when it pays. */
+	public static boolean courseSolved(ServerLevel level, BlockPos course) {
+		return level.getAttachedOrElse(ModAttachments.SOLVED_COURSES, List.of()).contains(course.asLong());
+	}
+
+	/** Records the course as paid on the level, marks its loaded ring entries solved and pays the player once. */
 	private static void solveCourse(ServerLevel level, Site anyRing, ServerPlayer player) {
+		if (courseSolved(level, anyRing.pos())) {
+			return;
+		}
+		List<Long> paid = new ArrayList<>(level.getAttachedOrElse(ModAttachments.SOLVED_COURSES, List.of()));
+		paid.add(anyRing.pos().asLong());
+		level.setAttached(ModAttachments.SOLVED_COURSES, List.copyOf(paid));
 		LevelChunk payChunk = null;
 		int payIndex = -1;
 		Set<Long> seen = new HashSet<>();

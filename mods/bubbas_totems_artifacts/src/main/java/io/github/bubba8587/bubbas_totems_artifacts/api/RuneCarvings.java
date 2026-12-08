@@ -66,14 +66,29 @@ public final class RuneCarvings {
 		Runes.set(level, pos, face, rune);
 	}
 
-	/** Lights or puts out a face's rune; a lit one sends enchanting glyphs toward {@code toward}, if given. */
+	/** Lights or puts out a face's rune; a lit one sends enchanting glyphs into the block at {@code toward}, if given, while one stands there. */
 	public static void light(Level level, BlockPos pos, Direction face, boolean lit, @Nullable BlockPos toward) {
-		Runes.light(level, pos, face, lit, toward);
+		Runes.light(level, pos, face, lit, toward, true);
 	}
 
-	/** Lights or puts out many runes on one face at once (a whole panel), each lit one toward its own target, if given: one sync per chunk. */
+	/** Lights or puts out many runes on one face at once (a whole panel), each lit one into the block at its own target, if given: one sync per chunk. */
 	public static void lightAll(Level level, Direction face, boolean lit, java.util.Map<BlockPos, @Nullable BlockPos> towardByCell) {
-		Runes.lightAll(level, face, lit, towardByCell);
+		Runes.lightAll(level, face, lit, towardByCell, true);
+	}
+
+	/** As {@link #lightAll(Level, Direction, boolean, java.util.Map)}, but the glyphs fly to each target spot itself, air or not (where a reward appears). */
+	public static void lightAllToSpot(Level level, Direction face, boolean lit, java.util.Map<BlockPos, @Nullable BlockPos> towardByCell) {
+		Runes.lightAll(level, face, lit, towardByCell, false);
+	}
+
+	/** Where a face's enchanting glyphs fly now, or null: a lit rune's target, while a block stands there if they fly into one. */
+	public static @Nullable BlockPos glyphsTo(Level level, BlockPos pos, Direction face) {
+		for (Runes.Carving c : level.getChunkAt(pos).getAttachedOrElse(ModAttachments.RUNES, List.of())) {
+			if (c.face() == face && c.pos().equals(pos)) {
+				return c.glyphsTo(level).orElse(null);
+			}
+		}
+		return null;
 	}
 
 	/** Clears many runes on one face at once (a whole panel): one sync per chunk. */

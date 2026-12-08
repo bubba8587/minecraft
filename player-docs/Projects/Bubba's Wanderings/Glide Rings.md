@@ -23,7 +23,7 @@
 ## Solving
 
 - Fly through the opening of every ring in the course, in any order, without landing or touching water. Fireworks are fine.
-- Landing resets your progress on that course. The Wanderite goes straight into your inventory when you clear the last ring (dropped at your feet if it is full).
+- Landing, touching water or lava, grabbing a ladder or vine, or mounting anything resets your progress on that course. Each course pays once per world. The Wanderite goes straight into your inventory when you clear the last ring (dropped at your feet if it is full).
 
 ## See also
 

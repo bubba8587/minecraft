@@ -57,6 +57,7 @@ public final class Relics {
 		Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, BubbasTotemsArtifacts.id("in_relic_vault"), InRelicVault.MAP_CODEC);
 		RelicLoot.initialize();
 		RelicCommand.initialize();
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> RelicSites.clear());
 		CreativeModeTabEvents.modifyOutputEvent(ModCreativeTabs.MAIN_KEY).register(output -> {
 			for (int size : RelicNames.SIZES) {
 				output.accept(RelicMaps.shred("", size, 1));
