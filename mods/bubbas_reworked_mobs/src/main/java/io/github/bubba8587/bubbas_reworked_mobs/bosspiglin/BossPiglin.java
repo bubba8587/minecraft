@@ -652,6 +652,7 @@ public class BossPiglin extends AbstractPiglin {
 	protected void tickHeadTurn(float yBodyRotT) {
 		if (this.isSeated()) {
 			this.yBodyRot = this.getYRot();
+			this.clampHeadRotationToBody();
 		} else {
 			super.tickHeadTurn(yBodyRotT);
 		}

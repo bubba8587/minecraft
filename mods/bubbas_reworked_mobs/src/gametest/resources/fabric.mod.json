@@ -69,6 +69,7 @@
 			"io.github.bubba8587.bubbas_reworked_mobs.test.GravesClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.VariantsClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.ProneSleepersClientGameTest",
+			"io.github.bubba8587.bubbas_reworked_mobs.test.SleeperPlacingClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.CampsClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.PatrolsClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.OutpostsClientGameTest",
