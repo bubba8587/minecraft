@@ -384,64 +384,73 @@ public class CampsGameTest {
 	}
 
 	/**
-	 * The field reset puts back every block a camp reads or carves, under the field and round it, so a camp built on it
-	 * comes out the same each time, here once chunk by chunk forwards and once backwards (two seeds, every kind and size;
-	 * blocks compared, not their states: a wall's or fence's sides at a chunk edge follow build order, as in worldgen).
+	 * A camp comes out block for block the same however its chunks fall and whatever order they build in, on a field
+	 * reset each time (every kind and size, two seeds): built whole, then cut into slices {@link #SLICE} blocks wide,
+	 * built forwards and backwards, then the same with the edges moved one block over, so every two neighbouring
+	 * columns stand either side of an edge in some build, in both orders. The edges are placed from the camp, not the
+	 * world. Blocks compared, not their states: a fence's sides at a chunk edge follow build order, as in worldgen.
 	 */
 	@GameTest(structure = FIELD, maxTicks = 20)
-	public void aResetFieldBuildsTheSameCampEveryTime(GameTestHelper helper) {
+	public void campsBuildTheSameInAnyChunkOrder(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos at = helper.absolutePos(new BlockPos(16, 8, 24));
 		List<String> diffs = new ArrayList<>();
+		String[] builds = { "whole", "forwards", "backwards", "shifted forwards", "shifted backwards" };
 		for (CampKind kind : CampKind.values()) {
 			for (CampTuning.Size size : CampTuning.Size.values()) {
 				for (long seed = 0; seed < 2; seed++) {
 					long s = seed * 104729L + kind.ordinal() * 31L + size.ordinal();
-					java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> first = new java.util.HashMap<>();
-					BoundingBox box = null;
-					for (int order = 0; order < 2; order++) {
+					java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> whole = new java.util.HashMap<>();
+					for (int build = 0; build < builds.length; build++) {
 						resetField(helper);
 						io.github.bubba8587.shared.test.SettledLight.now(helper);
 						int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 1;
 						CampPiece piece = new CampPiece(s, new BlockPos(at.getX(), ground, at.getZ()), kind, size, CampCommand.liveGround(level));
-						box = piece.getBoundingBox();
-						List<net.minecraft.world.level.ChunkPos> chunks = new ArrayList<>();
-						for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
-							for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
-								chunks.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+						BoundingBox box = piece.getBoundingBox();
+						int width = build == 0 ? Integer.MAX_VALUE / 4 : SLICE;
+						int shift = build >= 3 ? SLICE / 2 : 0;
+						int ox = at.getX() + shift;
+						int oz = at.getZ() + shift;
+						List<BoundingBox> slices = new ArrayList<>();
+						for (int x = build == 0 ? box.minX() : ox + Math.floorDiv(box.minX() - ox, width) * width; x <= box.maxX(); x += width) {
+							for (int z = build == 0 ? box.minZ() : oz + Math.floorDiv(box.minZ() - oz, width) * width; z <= box.maxZ(); z += width) {
+								slices.add(new BoundingBox(x, level.getMinY(), z, Math.min(x + width - 1, box.maxX()), level.getMaxY(), Math.min(z + width - 1, box.maxZ())));
 							}
 						}
-						if (order == 1) {
-							java.util.Collections.reverse(chunks);
+						if (build == 2 || build == 4) {
+							java.util.Collections.reverse(slices);
 						}
-						for (net.minecraft.world.level.ChunkPos chunk : chunks) {
-							BoundingBox chunkBox = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ());
-							piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), chunkBox, chunk, at);
+						for (BoundingBox slice : slices) {
+							piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), slice,
+									new net.minecraft.world.level.ChunkPos(slice.minX() >> 4, slice.minZ() >> 4), at);
 						}
 						int n = 0;
 						List<String> few = new ArrayList<>();
 						for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 							var st = level.getBlockState(p);
-							if (order == 0) {
-								first.put(p.immutable(), st);
-							} else if (first.get(p).getBlock() != st.getBlock()) {
+							if (build == 0) {
+								whole.put(p.immutable(), st);
+							} else if (whole.get(p).getBlock() != st.getBlock()) {
 								n++;
 								if (few.size() < 6) {
-									few.add(p.subtract(at).toShortString() + " " + first.get(p).getBlock().getDescriptionId().replaceFirst("^.*[.]", "") + "->" + st.getBlock().getDescriptionId().replaceFirst("^.*[.]", ""));
+									few.add(p.subtract(at).toShortString() + " " + whole.get(p).getBlock().getDescriptionId().replaceFirst("^.*[.]", "") + "->" + st.getBlock().getDescriptionId().replaceFirst("^.*[.]", ""));
 								}
 							}
 						}
-						if (order == 1 && n > 0) {
-							diffs.add(kind.id() + "/" + size.id() + "/" + s + ": " + n + " blocks differ, e.g. " + few);
+						if (n > 0) {
+							diffs.add(kind.id() + "/" + size.id() + "/" + s + " " + builds[build] + ": " + n + " blocks differ, e.g. " + few);
 						}
 					}
 				}
 			}
 		}
 		resetField(helper);
-		helper.assertTrue(diffs.isEmpty(), diffs.size() + " camps came out differently the second time: " + diffs.subList(0, Math.min(3, diffs.size())));
+		helper.assertTrue(diffs.isEmpty(), diffs.size() + " camp builds differ from the camp built whole: " + diffs.subList(0, Math.min(4, diffs.size())));
 		helper.succeed();
 	}
+
+	/** Slice width for the chunk-order test: two, so two builds put an edge between every two neighbouring columns. */
+	private static final int SLICE = 2;
 
 	/**
 	 * Stables: every large camp and some medium ones have one (none small, none in Nether outposts); its

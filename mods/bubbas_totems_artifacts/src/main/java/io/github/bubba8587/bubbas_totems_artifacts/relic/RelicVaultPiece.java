@@ -507,7 +507,7 @@ public class RelicVaultPiece extends StructurePiece {
 
 		void put(int x, int y, int z, BlockState state) {
 			if (inside(x, y, z)) {
-				level.setBlock(new BlockPos(x, y, z), state, Block.UPDATE_CLIENTS);
+				level.setBlock(new BlockPos(x, y, z), state, io.github.bubba8587.bubbas_totems_artifacts.shared.world.CommandBuilds.PIECE_FLAGS);
 			}
 		}
 	}

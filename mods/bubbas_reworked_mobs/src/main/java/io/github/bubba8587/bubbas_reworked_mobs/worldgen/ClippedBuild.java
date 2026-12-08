@@ -13,6 +13,9 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * A code-built piece's blocks placed only inside the chunk being generated (specs/monster-camps/commands-and-code.md).
  */
 public class ClippedBuild {
+	/** Block writes, as worldgen makes them: no neighbour shape updates (a ladder or portal waiting on the next chunk stays). */
+	public static final int FLAGS = io.github.bubba8587.bubbas_reworked_mobs.shared.world.CommandBuilds.PIECE_FLAGS;
+
 	protected final WorldGenLevel level;
 	protected final BoundingBox chunk;
 
@@ -27,6 +30,11 @@ public class ClippedBuild {
 
 	public boolean inside(int x, int y, int z) {
 		return chunk.isInside(x, y, z);
+	}
+
+	/** Whether any column within {@code reach} of this one (a square) is in this chunk. */
+	public boolean within(int x, int z, int reach) {
+		return x + reach >= chunk.minX() && x - reach <= chunk.maxX() && z + reach >= chunk.minZ() && z - reach <= chunk.maxZ();
 	}
 
 	/** The ground of this column, or MIN_VALUE outside this chunk or under water. */
@@ -95,7 +103,7 @@ public class ClippedBuild {
 			boolean leaf = state.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock && !state.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT);
 			if (leaf || state.is(Blocks.VINE)) {
 				BlockPos at = pos.immutable();
-				level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+				level.setBlock(at, Blocks.AIR.defaultBlockState(), FLAGS);
 				wakeLeaves(at);
 			} else if (!cover(state)) {
 				return; // the ground, or the piece's own blocks
@@ -127,7 +135,7 @@ public class ClippedBuild {
 		if (inside(x, y, z)) {
 			BlockPos pos = new BlockPos(x, y, z);
 			BlockState was = level.getBlockState(pos);
-			level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+			level.setBlock(pos, state, FLAGS);
 			if (was != state && (was.is(net.minecraft.tags.BlockTags.LOGS) || was.is(net.minecraft.tags.BlockTags.LEAVES))) {
 				wakeLeaves(pos);
 			}
@@ -167,14 +175,14 @@ public class ClippedBuild {
 					joined |= joins(fence, n, d) || !inside(n.getX(), n.getY(), n.getZ()) && state.getValue(propertyOf(d));
 				}
 				if (!joined && touchesNothing(pos)) {
-					level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+					level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
 					it.remove();
 					removed = true;
 				}
 			}
 		}
 		for (BlockPos pos : fences) {
-			level.setBlock(pos, joined(pos, level.getBlockState(pos)), Block.UPDATE_CLIENTS);
+			level.setBlock(pos, joined(pos, level.getBlockState(pos)), FLAGS);
 		}
 		fences.clear();
 		int y0 = Math.max(piece.minY(), level.getMinY());
@@ -196,7 +204,7 @@ public class ClippedBuild {
 							rejoinAround(pos);
 						}
 						if (fixed != state) {
-							level.setBlock(pos, fixed, Block.UPDATE_CLIENTS);
+							level.setBlock(pos, fixed, FLAGS);
 						}
 					}
 				}
@@ -219,7 +227,7 @@ public class ClippedBuild {
 			BlockPos n = pos.relative(d);
 			BlockState ns = level.getBlockState(n);
 			if (inside(n.getX(), n.getY(), n.getZ()) && ns.getBlock() instanceof net.minecraft.world.level.block.FenceBlock) {
-				level.setBlock(n, ns.setValue(propertyOf(d.getOpposite()), false), Block.UPDATE_CLIENTS);
+				level.setBlock(n, ns.setValue(propertyOf(d.getOpposite()), false), FLAGS);
 			}
 		}
 	}

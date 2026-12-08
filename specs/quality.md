@@ -134,6 +134,8 @@ The owner never runs builds or tests; agents keep this loop fast unprompted (CLA
 
 Build test terrain directly (`setBlock` / fill in a small area), not by physics such as falling sand; check correctness in server game tests and keep client screenshot runs to the end.
 
+A structure piece built by a test or command (`CommandBuilds.buildNow`) writes its blocks as worldgen does, without neighbour shape updates (`CommandBuilds.PIECE_FLAGS`), so it comes out as in a real world whatever order its chunks go in; a piece's random draws and reach checks never depend on where its chunk edges fall. Camps are checked built in 2-wide slices in both orders (`CampsGameTest.campsBuildTheSameInAnyChunkOrder`, [quality/test-isolation.md](quality/test-isolation.md)).
+
 ## Test isolation
 
 The vanilla game test server does not isolate tests; the shared code in `gradle/shared-gametest/` does (area wipes, the frozen clock, no despawns, `SettledLight`, `TestCleanup`, `TickingChunks`). That code, the rules for writing a test, and the flakes found and fixed in Reworked Mobs and Totems & Artifacts: [quality/test-isolation.md](quality/test-isolation.md).
