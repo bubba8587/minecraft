@@ -18,7 +18,7 @@ Most random natural mob spawning has been heavily reduced and replaced by enemy 
 - Monster Camps of skeletons, zombies, husks, strays, or bogged, each with a leader. Break every banner to clear a camp permanently, or light its fire to quiet it.
 - Armed camps send patrols out at night, and larger camps keep mounts.
 - In the Nether, piglin outposts with hoglin pens; larger outposts have a Boss Piglin on a throne.
-- Trader Posts: small market squares visited by the Wandering Trader, its llamas penned. With Bubba's Wanderings installed, its three specialist travelers (**Wandering Explorer**, **Wandering Apothecary** and **Wandering Drover**) visit too.
+- Trader Posts: small market squares visited by the Wandering Trader, its llamas penned. With Bubba's Wander installed, its three specialist travelers (**Wandering Explorer**, **Wandering Apothecary** and **Wandering Drover**) visit too.
 
 ## Creepers, endermen, drowned, and spiders
 
