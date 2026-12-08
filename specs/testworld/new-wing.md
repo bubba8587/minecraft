@@ -13,9 +13,9 @@ Part of the [test world spec](README.md). Reached via the hub click sign at `(-5
   - Two stone towers with Tripwire Hooks backed by Redstone Lamps (`154/-51/-15` and `161/-51/-15`) to test hanging, extending, gathering, spanning, and hook redstone signals.
   - Two Jungle Trees (`x 168` and `x 178`) with persistent leaves and a 9-block canopy gap for Swinging Vines.
 - **The Glimmer Cave** (`wing_glimmer.mcfunction`, x 112..132, z 6..26):
-  - Sealed dark deepslate brick room (`x 114..126, z 10..22`) with oak door, live Glimmer inside, kit chest (Allay spawn eggs, Glowstone Dust, Glimmer spawn eggs), and a fenced NoAI Creeper pen at `x 128..132` for testing fear/spooking.
+  - Sealed dark deepslate brick room (`x 114..126, z 10..22`) with oak door, live Glimmer inside, kit chest (Allay spawn eggs, Glowstone Dust, Glimmer spawn eggs).
 - **Wandering NPCs Plaza** (`wing_wanderers.mcfunction`, x 138..164, z 6..24):
-  - Spruce boardwalk with labeled stalls for **Wandering Explorer**, **Wandering Apothecary**, **Wandering Drover**, and vanilla **Wandering Trader**, plus a chest stocked with emeralds, maps, banners, reagents, pastoral goods, and spawn eggs.
+  - Spruce boardwalk with labeled stalls for **Wandering Explorer**, **Wandering Apothecary**, **Wandering Drover**, and vanilla **Wandering Trader**, plus a chest stocked with emeralds, maps, banners, reagents, pastoral goods, spawn eggs, Wanderite and Blocks of Wanderite (for the Wanderite trade tier).
 - **Lava Fishing & Reworked Mining** (`wing_mining_fishing.mcfunction`, x 166..184, z 6..24):
   - Regular Lava and Soulfire Lava pools with Fire Fishing & Soulguard rods and sample lava fish.
   - Stone/deepslate/ore test walls with every pickaxe tier (Wood through Netherite, including Quartz) and Quartz armor.

@@ -11,4 +11,5 @@ run python3 tools/one-mod-set.py
 run python3 tools/recipe-unlocks.py --check
 run python3 tools/advancements.py --check
 run python3 tools/gem-balance.py --check
+run python3 tools/posters/copytext.py
 run python3 tools/docs-check.py

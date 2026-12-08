@@ -20,8 +20,8 @@ Each station has a sign naming it and saying what to try.
 13. **Showcase** (far south): newer features built with the mods' own commands: every totem, a Herding pen, World Tweaks lava, a sulfur geyser and the stone generators, crypt yards of every wealth and state, a camp of every kind, a spider nest and a giant spider.
 14. **Golem Yard (World Tweaks, [New Wing](new-wing.md)):** Amethyst, Scuttler, Stoker, and an open-air 2-Lodestone Tether Golem gondola with suspended Lodestones, Leads, and Pig.
 15. **Rope & Swinging Vines Course (World Tweaks, [New Wing](new-wing.md)):** Loom weaving bench (1 Wool → 2 Rope, 1 Vine → 1 Swinging Vine), stone Tripwire Hook towers wired to Redstone Lamps, and a Jungle canopy gap for Swinging Vines.
-16. **The Glimmer Cave (World Tweaks, [New Wing](new-wing.md)):** sealed dark deepslate chamber with a live Glimmer, Allay + Glowstone Dust transform kit, and an outside Creeper pen to test spooking.
-17. **Wandering NPCs Plaza (Reworked Mobs, [New Wing](new-wing.md)):** Trader Post boardwalk with Wandering Explorer, Apothecary, Drover, and vanilla Trader stalls plus emeralds, banners, maps, reagents, and wool.
+16. **The Glimmer Cave (World Tweaks, [New Wing](new-wing.md)):** sealed dark deepslate chamber with a live Glimmer, and an Allay + Glowstone Dust transform kit.
+17. **Wandering NPCs Plaza (Bubba's Wander, [New Wing](new-wing.md)):** Trader Post boardwalk with Wandering Explorer, Apothecary, Drover, and vanilla Trader stalls plus emeralds, Wanderite, banners, maps, reagents, and wool.
 18. **Lava Fishing & Reworked Mining ([New Wing](new-wing.md)):** regular and Soulfire Lava pools with Fire Fishing & Soulguard rods, plus a stone/deepslate/ore test wall with every pickaxe tier and Quartz gear.
 
 **Not in this world:** drowned, Ancient Fabricators, full natural trader posts and Nether outposts (all in the [natural world](natural-world.md)).

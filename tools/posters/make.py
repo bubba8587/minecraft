@@ -317,7 +317,7 @@ def p08_beacons(out):
 			I("prismarine_shard"), I("nether_star")])),
 		("apply equally", dict(photo=S("bcE"))),
 		("Paired Beacons", dict(photo=S("pcF"))),
-		("Highly recommended", dict(icons=[I("gem_speed"), I("totem_of_warding")])),
+		("build on it", dict(icons=[I("gem_speed"), I("totem_of_warding")])),
 	], hero_photo=S("pcD"), hero_h=320, scale=8, hero_kw={"focus": (0.5, 0.45)})
 
 
@@ -355,7 +355,7 @@ def p11_extra_recipes(out):
 		("vanilla-style", dict(icons=[block_icon("crafting_table_front"), block_icon("blast_furnace_front"), block_icon("smoker_front")])),
 		("Renewable blocks", dict(icons=[block_icon("sand"), block_icon("red_sand"), block_icon("clay")])),
 		("Tools, equipment", dict(icons=[I("trident"), I("leather"), I("glider")])),
-		("Materials", dict(icons=[I("quartz"), I("iron_nugget"), I("glowstone_dust"), I("synthetic_diamond_ore")])),
+		("Materials", dict(icons=[I("iron_nugget"), I("glowstone_dust"), I("gunpowder"), I("synthetic_diamond_ore")])),
 		("Mod-only", dict(photo=S("glideK"), photo_kw={"focus": (0.5, 0.35)})),
 	], hero_photo=_blast(), hero_h=290, scale=9)
 
@@ -366,7 +366,7 @@ def _brew():
 
 
 def _blast():
-	"""The blast furnace screen mid-blast (diorite to quartz), cut round the furnace panel."""
+	"""The blast furnace screen mid-blast (diorite to Quartz Shards, mod only), cut round the furnace panel."""
 	return Image.open(S("blast")).convert("RGB").crop((600, 170, 1320, 590))
 
 
