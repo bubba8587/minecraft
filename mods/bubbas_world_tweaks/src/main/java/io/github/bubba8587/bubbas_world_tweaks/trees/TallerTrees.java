@@ -19,6 +19,8 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.BushFoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.BlobFoliagePlacer;
 
 /** Taller trees: every TreeFeature tree but bushes grows taller and wider (specs/world-tweaks/taller-trees.md). */
 public final class TallerTrees {
@@ -29,6 +31,11 @@ public final class TallerTrees {
 	}
 
 	/** Bushes keep vanilla's size. */
+	/** A plain blob crown (oak, birch, jungle, swamp oak), the kind that gets deeper. */
+	public static boolean roundCrown(FoliagePlacer placer) {
+		return placer.getClass() == BlobFoliagePlacer.class;
+	}
+
 	public static boolean applies(TreeFeature tree) {
 		return !vanillaForTests && !(tree.foliagePlacer() instanceof BushFoliagePlacer);
 	}

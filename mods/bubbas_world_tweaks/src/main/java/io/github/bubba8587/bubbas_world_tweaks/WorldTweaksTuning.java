@@ -364,4 +364,6 @@ public final class WorldTweaksTuning {
 	public static final int TREE_EXTRA_HEIGHT_MAX = 6;
 	/** Blocks added to every tree's leaf radius (bushes excepted): vanilla oak 2, spruce 2-3, cherry 4. */
 	public static final int TREE_EXTRA_LEAF_RADIUS = 1;
+	/** Leaf layers added under round-crowned trees (oak, birch, jungle, swamp oak: vanilla 4 layers deep), at full width. */
+	public static final int TREE_EXTRA_CROWN_DEPTH = 2;
 }

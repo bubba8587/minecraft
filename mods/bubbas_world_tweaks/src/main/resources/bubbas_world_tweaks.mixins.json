@@ -24,7 +24,8 @@
 		"LoomMenuBannerSlotMixin",
 		"LoomMenuRopeMixin",
 		"PlayerRopeMixin",
-		"TreeFeatureTallerMixin"
+		"TreeFeatureTallerMixin",
+		"BlobFoliageDeepCrownMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

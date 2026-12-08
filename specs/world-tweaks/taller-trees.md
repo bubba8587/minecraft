@@ -8,6 +8,7 @@ Owner (2026-12-08): "raise the height of every tree by 5-6 blocks and increase i
 ## Rules
 
 - Every tree grows 3, 4, 5 or 6 blocks taller than vanilla would make it (evenly, from the tree's own random), and its leaves reach 1 block further out (vanilla oak radius 2, ours 3). Numbers: `WorldTweaksTuning.TREE_EXTRA_HEIGHT_MIN`/`_MAX`, `TREE_EXTRA_LEAF_RADIUS`.
+- **Deeper round crowns** (owner, 2026-12-08, after wider crowns read as flat umbrellas): plain blob crowns (oak, birch, jungle, swamp oak; `BlobFoliagePlacer` exactly) get `TREE_EXTRA_CROWN_DEPTH` 2 more leaf layers under them, at the crown's full width (vanilla oak 4 layers by 5 wide, ours 6 by 7). The tree's top stays where it was; the crown reaches further down the trunk.
 - Every tree means every `TreeFeature`: worldgen trees, trees from saplings and bonemeal, and modded or datapack trees built on vanilla's tree feature (Terralith's, Better Trees').
 - **Bushes stay bush-sized:** a tree whose leaves use vanilla's `BushFoliagePlacer` (the jungle bush) is left as it is.
 - **Not trees:** huge mushrooms, Nether huge fungi and fallen trees are other features and stay vanilla.
@@ -20,7 +21,7 @@ Owner (2026-12-08): "raise the height of every tree by 5-6 blocks and increase i
 
 `TreeFeatureTallerMixin` on vanilla's `TreeFeature` (`trees/TallerTrees`):
 
-- `doPlace`: the result of `TrunkPlacer.getTreeHeight` gets the extra height (one `nextInt` from the tree's random right after it, so every trunk and foliage placer sees the taller height before working out crown height and trunk height), and the result of `FoliagePlacer.foliageRadius` gets +1.
+- `doPlace`: the result of `TrunkPlacer.getTreeHeight` gets the extra height (one `nextInt` from the tree's random right after it, so every trunk and foliage placer sees the taller height before working out crown height and trunk height), and the result of `FoliagePlacer.foliageRadius` gets +1. `FoliagePlacer.foliageHeight` gets `TREE_EXTRA_CROWN_DEPTH` for blob crowns, and `BlobFoliageDeepCrownMixin` keeps those added bottom layers from widening past the crown's radius (vanilla's blob formula widens by one every 2 layers down).
 - `place`: once `doPlace` has placed trunk and leaves, `TallerTrees.trimFarLeaves` walks from the trunk logs through the new leaves (6 steps, as decay does) and removes unreached non-persistent leaves, leaving water where a leaf was waterlogged.
 - `TallerTrees.vanillaForTests` grows vanilla-sized trees, for the report and the tests.
 

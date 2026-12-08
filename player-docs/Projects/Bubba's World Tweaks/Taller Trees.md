@@ -39,6 +39,7 @@
 ## Leaves
 
 - Leaves decay at the same distance from a log as in vanilla (more than 6 blocks).
+- Oak, birch, jungle and swamp oak crowns are also 2 leaf layers deeper, so they stay round instead of flat.
 - A wider crown leaves out the few outermost leaves that would sit too far from a log, so a fresh tree never drops leaves on its own.
 - Poplars grow taller but keep their vanilla crown: it already reaches as far from the trunk as leaves can stay.
 

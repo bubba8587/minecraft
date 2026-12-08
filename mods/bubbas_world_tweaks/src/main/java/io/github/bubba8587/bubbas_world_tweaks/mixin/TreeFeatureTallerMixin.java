@@ -2,6 +2,8 @@
 package io.github.bubba8587.bubbas_world_tweaks.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import io.github.bubba8587.bubbas_world_tweaks.trees.TallerTrees;
@@ -10,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -20,6 +23,13 @@ abstract class TreeFeatureTallerMixin {
 			target = "Lnet/minecraft/world/level/levelgen/feature/trunkplacers/TrunkPlacer;getTreeHeight(Lnet/minecraft/util/RandomSource;)I"))
 	private int bwt$tallerTrunk(int height, @Local(argsOnly = true) RandomSource random) {
 		return TallerTrees.applies((TreeFeature) (Object) this) ? height + TallerTrees.extraHeight(random) : height;
+	}
+
+	@WrapOperation(method = "doPlace", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/level/levelgen/feature/foliageplacers/FoliagePlacer;foliageHeight(Lnet/minecraft/util/RandomSource;ILnet/minecraft/world/level/levelgen/feature/TreeFeature;)I"))
+	private int bwt$deeperCrown(FoliagePlacer placer, RandomSource random, int treeHeight, TreeFeature tree, Operation<Integer> original) {
+		int height = original.call(placer, random, treeHeight, tree);
+		return TallerTrees.applies(tree) && TallerTrees.roundCrown(placer) ? height + WorldTweaksTuning.TREE_EXTRA_CROWN_DEPTH : height;
 	}
 
 	@ModifyExpressionValue(method = "doPlace", at = @At(value = "INVOKE",
