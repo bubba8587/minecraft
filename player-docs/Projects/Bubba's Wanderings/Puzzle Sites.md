@@ -17,9 +17,9 @@ A **Wander site** is a small group of natural blocks, a few blocks across, that 
 ## Generation
 
 - Sites generate in every Overworld biome as new chunks are made, above ground (water sites included) and in caves.
-- The world is split into squares of 14 by 14 chunks above ground and 12 by 12 in caves, and one chunk in each square tries for a site. The chosen chunks are spread so that two sites above ground are never closer than about 110 blocks, and two cave sites never closer than about 100.
+- The world is split into squares of 20 by 20 chunks above ground and 17 by 17 in caves, and one chunk in each square tries for a site. The chosen chunks are spread so that two sites above ground are never closer than about 160 blocks, and two cave sites never closer than about 130.
 - A site above ground never comes within 48 blocks of a wishing well, flagpole, look-through or glide ring, and a cave site near the surface (in a cave mouth, or less than 12 blocks down) keeps the same distance from other sites above ground.
-- Water sites (lily pad dives and stepping stones) have their own tries, one per 10 by 10 chunks, and need still water and the right banks, so most find nothing; they never crowd a land site, since one is on water and the other on land. A chunk that tries on land picks a kind of site by weight; if the kind finds no spot in the chunk (a ring outside its biomes, standing stones on broken ground), it tries another kind, so a land chunk that tries nearly always gets a site.
+- Water sites (lily pad dives and stepping stones) have their own tries, one per 14 by 14 chunks, and need still water and the right banks, so most find nothing; they never crowd a land site, since one is on water and the other on land. A chunk that tries on land picks a kind of site by weight (harder footprints try first); if the kind finds no spot in the chunk (a ring outside its biomes, standing stones on broken ground), it tries another kind, so a land chunk that tries nearly always gets a site.
 - Sites never generate inside other structures: not in a chunk a village reaches, and not within 8 blocks of any other structure (a monster camp, a mineshaft, a look-through and so on).
 - Oceans and broken ground turn some tries away.
 - A whole site always sits inside one chunk.
@@ -56,37 +56,37 @@ A **Wander site** is a small group of natural blocks, a few blocks across, that 
 
 | What | 1 in N chunks | Spacing (blocks) |
 |---|---|---|
-| Any puzzle site (try) | 83 | 146 |
-| Land site (try) | 196 | 224 |
-| Water site (try; still water only) | 100 | 160 |
-| Cave site (try) | 144 | 192 |
-| Lone block (surface / cave) | 1,633 / 828 | 647 / 460 |
-| Dig pattern (surface / cave) | 2,450 / 828 | 792 / 460 |
-| Cold campfire (surface / cave) | 2,450 / 1,656 | 792 / 651 |
-| Mushroom ring (surface / cave) | 2,450 / 1,104 | 792 / 532 |
-| Flower ring | 2,450 | 792 |
-| Standing stones | 2,450 | 792 |
-| Trilithon | 4,900 | 1120 |
-| Twin boulders | 2,450 | 792 |
+| Any Wander site (try) | 90 | 152 |
+| Land site (try) | 400 | 320 |
+| Water site (try; still water only) | 196 | 224 |
+| Cave site (try) | 289 | 272 |
+| Lone block (surface / cave) | 12,000 / 1,662 | 1,753 / 652 |
+| Dig pattern (surface / cave) | 6,000 / 1,662 | 1,239 / 652 |
+| Cold campfire (surface / cave) | 4,000 / 3,324 | 1,012 / 922 |
+| Mushroom ring (surface / cave) | 3,000 / 2,216 | 876 / 753 |
+| Flower ring | 3,000 | 876 |
+| Standing stones | 3,000 | 876 |
+| Trilithon | 6,000 | 1,239 |
+| Twin boulders | 4,000 | 1,012 |
 | Lily pad dive (try) | 392 | 317 |
-| Stepping stones (surface try / cave) | 392 / 1,656 | 317 / 651 |
-| Flower pot bench | 2,450 | 792 |
-| Complete the pattern (surface / cave) | 2,450 / 1,104 | 792 / 532 |
-| Rune pattern (cave) | 1,656 | 651 |
-| Offering pedestals (surface / cave) | 2,450 / 3,312 | 792 / 921 |
-| Rune monolith | 2,450 | 792 |
-| Hanging bell (surface / cave) | 4,900 / 1,656 | 1120 / 651 |
-| Wishing well (try; built in about 2 in 5) | 576 | 384 |
-| Flagpole (try; summits only, about 1 in 25 built) | 49 | 112 |
-| Look-through (try; clear sightlines only, about half built on open plains, 1 in 10 overall) | 400 | 320 |
-| Glide rings (found; about two in three are courses) | 2,300 | 767 |
+| Stepping stones (surface try / cave) | 392 / 3,324 | 317 / 922 |
+| Flower pot bench | 12,000 | 1,753 |
+| Complete the pattern (surface / cave) | 6,000 / 2,216 | 1,239 / 753 |
+| Rune pattern (cave) | 3,324 | 922 |
+| Offering pedestals (surface / cave) | 6,000 / 6,647 | 1,239 / 1,304 |
+| Rune monolith | 12,000 | 1,753 |
+| Hanging bell (surface / cave) | 12,000 / 3,324 | 1,753 / 922 |
+| Wishing well (try; built in about 2 in 5) | 1,156 | 544 |
+| Flagpole (try; summits only, about 1 in 25 built) | 100 | 160 |
+| Look-through (try; clear sightlines only, about half built on open plains, 1 in 10 overall) | 784 | 448 |
+| Glide rings (found; about two in three are courses) | 4,500 | 1,073 |
 | Amethyst geode (vanilla) | 24 | 78 |
 | Desert well (vanilla) | 1,000 | 506 |
 | Village (vanilla, at most) | 1,156 | 544 |
 
-- Wishing wells, flagpoles and look-throughs are small structures with their own chances, on top of the surface sites: wells about 1 in 1,500 chunks, flagpoles 1 in 1,300, look-throughs about 1 in 900 on open plains (rarer elsewhere), gathered where their ground is (wells on lowland plains and forests, flagpoles on hill and mountain tops, look-throughs on open land and coasts; vanilla's desert well is 1 in 1,000). No two of them, and no glide rings, are ever within 64 blocks of each other, and no small site within 48 blocks of any of them.
-- [[Glide Rings]] have their own grid too and are counted as found, not tried: about half as common as the other structures, gathered in hills and mountains. Hanging bells roll often but need a big open space under a solid roof, so most rolls find nothing and they are among the rarest sites.
-- A kind that finds no spot gives its chance to the others, so kinds that fit almost anywhere flat (trilithons, lone blocks) turn up more often than their row, and kinds tied to biomes or caves less.
+- Wishing wells, flagpoles and look-throughs are small structures with their own chances, on top of the surface sites: wells about 1 in 3,000 chunks, flagpoles 1 in 2,600, look-throughs about 1 in 1,900 on open plains (rarer elsewhere), gathered where their ground is (wells on lowland plains and forests, flagpoles on hill and mountain tops, look-throughs on open land and coasts; vanilla's desert well is 1 in 1,000). No two of them, and no glide rings, are ever within 64 blocks of each other, and no small site within 48 blocks of any of them.
+- [[Glide Rings]] have their own grid too and are counted as found, not tried: gathered in hills and mountains. Hanging bells need a big open space under a solid roof, so most rolls find nothing and they are among the rarest sites.
+- A kind that finds no spot gives its chance to the others, so easy-to-place kinds (flower pot benches, rune monoliths, lone blocks) turn up more often than their first-roll row, while strict or biome-tied kinds turn up closer to theirs.
 
 ## Solving
 

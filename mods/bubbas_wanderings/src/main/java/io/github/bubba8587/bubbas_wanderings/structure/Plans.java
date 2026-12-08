@@ -112,7 +112,8 @@ public final class Plans {
 			for (int d = WanderingsTuning.LOOK_MIN_DISTANCE; d <= WanderingsTuning.LOOK_MAX_DISTANCE; d += WanderingsTuning.LOOK_ARCH_STEP) {
 				int ax = inChunk(px - Math.cos(a) * d, 3, 12);
 				int az = inChunk(pz - Math.sin(a) * d, 3, 12);
-				if (Math.max(Math.abs((ax >> 4) - chunkX), Math.abs((az >> 4) - chunkZ)) <= 7) {
+				if (Math.max(Math.abs((ax >> 4) - chunkX), Math.abs((az >> 4) - chunkZ)) <= 7
+						&& arches.stream().noneMatch(c -> c[0] == ax && c[1] == az)) {
 					arches.add(new int[] { ax, az, t.surface(ax, az) });
 				}
 			}
