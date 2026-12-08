@@ -81,6 +81,15 @@ public final class RopeSwingPhysics {
 		return new Vec3(vel.x * keep, vel.y, vel.z * keep);
 	}
 
+	/**
+	 * Whether this player's own client runs its rope: a connected player, whose client is authoritative for its movement.
+	 * The server then follows where that client puts the player and never pulls it; bots and test mock players (subclasses
+	 * of ServerPlayer with no client behind them) are moved by the server's own pendulum.
+	 */
+	public static boolean clientDrives(Player player) {
+		return !player.level().isClientSide() && player.getClass() == ServerPlayer.class;
+	}
+
 	/** Keeps a carried rope's end within its reach: along the ground on foot, any way in the air. False when the rope cannot reach where the player stands. */
 	private static boolean holdBack(Player player, Vec3 anchor, double limit, boolean inAir) {
 		double handOffset = player.getBbHeight() * 0.75;
@@ -88,6 +97,10 @@ public final class RopeSwingPhysics {
 		double dist = toPlayer.length();
 		if (dist > limit + WorldTweaksTuning.ROPE_LET_GO_DISTANCE) {
 			return false;
+		}
+		if (clientDrives(player)) {
+			// Its own client holds it back; the server only judges whether the rope still reaches
+			return inAir || Math.abs(toPlayer.y) <= limit;
 		}
 		Vec3 vel = player.getDeltaMovement();
 		if (inAir) {
@@ -231,7 +244,8 @@ public final class RopeSwingPhysics {
 			}
 			return;
 		}
-		if (grabbed && dist > full) {
+		boolean follow = clientDrives(player);
+		if (grabbed && dist > full && !follow) {
 			// Taken from just out of reach: drawn in to the rope's end at once
 			holdBack(player, anchor, full, true);
 			toPlayer = player.position().add(0.0, handOffset, 0.0).subtract(anchor);
@@ -239,7 +253,7 @@ public final class RopeSwingPhysics {
 		}
 		if (grabbed || !hanging) {
 			rope.setGrip(Mth.clamp(dist, minGrip, full));
-			if (grabbed && hanging) {
+			if (grabbed && hanging && !follow) {
 				// Grabbed short of its end, the rope takes some of the speed
 				player.setDeltaMovement(player.getDeltaMovement().scale(1.0 - WorldTweaksTuning.ROPE_GRAB_DAMPING * (1.0 - rope.grip() / full)));
 			}
@@ -257,11 +271,15 @@ public final class RopeSwingPhysics {
 			} else {
 				rope.setGrip(Mth.clamp(Math.min(rope.grip(), dist) + WorldTweaksTuning.ROPE_CLIMB_DOWN, minGrip, full));
 				Vec3 v = player.getDeltaMovement();
-				if (v.y < -WorldTweaksTuning.ROPE_CLIMB_DOWN) {
+				if (v.y < -WorldTweaksTuning.ROPE_CLIMB_DOWN && !follow) {
 					player.setDeltaMovement(v.x, -WorldTweaksTuning.ROPE_CLIMB_DOWN, v.z);
 				}
 				player.resetFallDistance();
 			}
+		}
+		if (follow && dist > rope.grip()) {
+			// The client latched its grip when the grab reached it, a round trip later and often lower: follow its hands out
+			rope.setGrip(Math.min(dist, full));
 		}
 		double maxLen = rope.grip();
 		if (dist > maxLen - WorldTweaksTuning.ROPE_TAUT_TOLERANCE) {
@@ -272,6 +290,11 @@ public final class RopeSwingPhysics {
 					io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.award(swinger, "vine_swung");
 				}
 			}
+		}
+		if (follow) {
+			// Where the player is comes from its own client, which has already held it to the rope
+			player.resetFallDistance();
+			return;
 		}
 		if (dist > maxLen && dist > 1e-4) {
 			Vec3 rHat = toPlayer.scale(1.0 / dist);

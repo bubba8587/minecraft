@@ -26,7 +26,6 @@ Each with the default that stands until the owner says otherwise.
 - Player docs: a gem-in-beacon screen screenshot (client test) once the beacon screen is final.
 
 ### Bubba's World Tweaks
-- **Rope grip in multiplayer** (audit 2026-12-08, 2.3): the server and the holder's client each latch the grip themselves; the client latches when the grab reaches it, a round trip later, so mid-fall it holds 1-2 blocks lower than the server thinks, and the server's pull on the player and its taut count (vine snap, `rope_swung`, wall damage) disagree with what the player sees. Plan: the server follows the authoritative client's hand distance when hanging (no server-side pull on a real player), keeping server physics for mock players so `RopeGameTest` still drives it (`specs/world-tweaks/ropes-and-vines.md`, Grip).
 
 ### Test world
 - **Rope course station:** build a swing course in the test world. Owner's measured spacing (2026-12-04): a sprint-jump onto a 3-block rope carries to another 3-block rope with 11 blocks between them, so space the hooks from that and include one gap at that limit; also a long rope to climb and slide, a wall to swing into, a rope through water, and a hook over a drop for an Elytra leap.
