@@ -33,14 +33,14 @@ public final class WanderingsTuning {
 	/** Columns a chunk tries for its site's kind before falling back to the next kind. */
 	public static final int COLUMN_TRIES = 20;
 
-	/** Surface kind weights (total 32 with the later kinds below): weighted by geometric difficulty so strict footprints try first and easy 1x1/1x3 sites act as fallback. */
+	/** Surface kind weights (total 30 with the later kinds below): weighted by geometric difficulty so strict footprints try first and easy 1x1/1x3 sites act as fallback. */
 	public static final int SURFACE_LONE_WEIGHT = 1;
 	public static final int SURFACE_DIG_WEIGHT = 2;
 	public static final int SURFACE_CAMPFIRE_WEIGHT = 3;
 	public static final int SURFACE_MUSHROOM_RING_WEIGHT = 4;
 	public static final int SURFACE_FLOWER_RING_WEIGHT = 4;
 	public static final int SURFACE_STANDING_STONES_WEIGHT = 4;
-	public static final int SURFACE_TRILITHON_WEIGHT = 3;
+	public static final int SURFACE_TRILITHON_WEIGHT = 2;
 	public static final int SURFACE_TWIN_BOULDERS_WEIGHT = 3;
 	/** Cave kind weights (total 23 with the later kinds below). */
 	public static final int CAVE_LONE_WEIGHT = 4;
@@ -116,7 +116,7 @@ public final class WanderingsTuning {
 	public static final int WATER_STEPPING_STONES_WEIGHT = 1;
 	/** Flower pots on a bench, complete the pattern (surface weights; the pattern also in caves), cave stepping stones, rune pattern (caves, with Totems & Artifacts). */
 	public static final int SURFACE_FLOWER_POTS_WEIGHT = 1;
-	public static final int SURFACE_PATTERN_WEIGHT = 3;
+	public static final int SURFACE_PATTERN_WEIGHT = 2;
 	public static final int CAVE_STEPPING_STONES_WEIGHT = 2;
 	public static final int CAVE_PATTERN_WEIGHT = 3;
 	public static final int CAVE_RUNE_PATTERN_WEIGHT = 2;
