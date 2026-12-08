@@ -5,7 +5,6 @@ import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolems;
 import java.util.Map;
 
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -132,10 +131,6 @@ public class StokerGolemGameTest {
 	 * never goes into a furnace, one left in a furnace is taken out, and natural ore beside it still smelts.
 	 */
 	public static void syntheticOreNeverCooks(GameTestHelper helper) {
-		if (!FabricLoader.getInstance().isModLoaded("bubbas_extra_recipes")) {
-			helper.succeed();
-			return;
-		}
 		floor(helper);
 		ItemStack synthetic = new ItemStack(Items.DEEPSLATE_DIAMOND_ORE);
 		synthetic.set(DataComponents.BLOCK_STATE, new BlockItemStateProperties(Map.of("synthetic", "true")));
