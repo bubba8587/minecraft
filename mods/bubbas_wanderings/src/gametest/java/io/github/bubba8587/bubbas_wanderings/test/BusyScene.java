@@ -76,7 +76,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The busy scene (specs/quality.md "Tick budget"): every system of the set working at once, far from every test area, at
+ * The busy scene (specs/quality/tick-budget.md): every system of the set working at once, far from every test area, at
  * night, with two survival players (one walking a loop through it all, one stood still being watched by creepers). Runs
  * a warm-up, then records server time per tick.
  */

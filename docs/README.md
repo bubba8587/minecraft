@@ -25,10 +25,10 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 
 - `../specs/mob-behavior.md`: every mob mind in every mod (Phases, the player-action table, traces).
 - `../specs/vanilla-subsystems.md`: vanilla's systems to use instead of hand-rolling.
-- `../specs/quality.md`: which test, reports, test suites, speed, CI, isolation, flaky tests.
+- `../specs/quality.md`: which test, reports, test suites, speed, CI, flaky tests; its parts: [tick budget](../specs/quality/tick-budget.md) (the busy scene), [test isolation](../specs/quality/test-isolation.md) (shared test code, test-writing rules, flakes found and fixed).
 - `../specs/build.md`: the Gradle build, shared code, scripts.
 - `../specs/textures.md`: 16x and 32x textures, credits, `texcheck.py`.
-- `../specs/prior-art.md`, `../specs/knowledge-base.md`, `../specs/compat.md`, `../specs/settings.md`, `../specs/copy-strings.md`, `../specs/advancements.md`: repo-wide rules for prior art, the knowledge base, compatibility, settings, player-facing text and advancements.
+- `../specs/prior-art.md`, `../specs/knowledge-base.md`, `../specs/compat.md`, `../specs/settings.md`, `../specs/copy-strings.md`, `../specs/advancements.md`: repo-wide rules for prior art, the knowledge base, compatibility, settings, player-facing text and advancements (one page per mod in `../specs/advancements/`).
 - `../specs/releasing.md`, `../specs/player-docs.md`, `../specs/pack-testing.md`, `../specs/reference-projects.md`, `../specs/posters.md`: releases, the player docs vault, pack tests, refmod/refpack, posters.
 
 ## Project specs
@@ -63,7 +63,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `gradle/`, `build.gradle`, `settings.gradle`, `mods/*/build.gradle` | `../specs/build.md`, `../specs/quality.md` |
 | any recipe, `advancement/recipes/`, `tools/recipe-unlocks.py`, `tools/recipe-unlocks.json` | `../specs/build.md` "Recipe book unlocks" (the gate table) |
 | `gradle/shared-main/` (Phases, Attempts, Travel) | `../specs/mob-behavior.md`, `../specs/build.md` "Shared code" |
-| `gradle/shared-gametest/` (Report, MobTrace, isolation, TickRecorder, NamesGameTest, PickBlockGameTest) | `../specs/quality.md` "Reports", "Test isolation", "Tick budget", "Shared pick-block check" |
+| `gradle/shared-gametest/` (Report, MobTrace, isolation, TickRecorder, NamesGameTest, PickBlockGameTest) | `../specs/quality.md` "Reports", "Shared pick-block check"; `../specs/quality/test-isolation.md`, `../specs/quality/tick-budget.md` |
 | `mods/*/src/gametest/`, `mods/*/src/test/` | `../specs/quality.md` |
 | `mods/bubbas_reworked_mobs/.../undead/`, `sense/`, `meter/`, `display/`, `loot/`, `grip/` | `../specs/undead/`; `sense/Warded`: `../specs/mob-behavior.md` rule 10 |
 | `.../grave/` | `../specs/graveyards.md` |

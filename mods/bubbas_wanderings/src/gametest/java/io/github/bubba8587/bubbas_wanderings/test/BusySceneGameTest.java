@@ -9,7 +9,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
-/** Milestone: the busy scene stays inside the set's tick budget (specs/quality.md "Tick budget"). */
+/** Milestone: the busy scene stays inside the set's tick budget (specs/quality/tick-budget.md). */
 public class BusySceneGameTest {
 	/** Budget for the 95th-percentile tick, server thread CPU ms. */
 	static final double P95_BUDGET_MS = 25.0;

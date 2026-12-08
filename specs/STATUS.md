@@ -217,7 +217,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - designed (low priority, owner): settings for every mod: game rules in a per-mod category, structure datapacks at world creation, optional Mod Menu button ([§](settings.md))
 - built: advancements for every mod, 136 in all, from one source file per mod ([§](advancements.md))
 - built: test world with stations for most features (the New Wing adds golems, ropes, the Glimmer, the wandering traders, lava fishing and Reworked Mining), and a natural world with examples of the rest; gaps listed in [testworld/stations.md](testworld/stations.md)
-- built: the whole set's tick budget: a busy scene report and a milestone check ([§](quality.md#tick-budget))
+- built: the whole set's tick budget: a busy scene report and a milestone check ([§](quality/tick-budget.md))
 - built: the playtest mirror, `tools/probe.py`: the owner's world rebuilt from a seed and position, with a screenshot ([§](quality.md))
 - built: release pipeline: tags publish from CI, release waves follow `depends`, the Extra Recipes datapack and pack release too ([§](releasing.md))
 - parked: compatibility tests before releases (`BACKLOG.md`, Repo)

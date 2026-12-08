@@ -12,7 +12,7 @@ Structures:
 - Unit (`PlansTest`): summits found on a cone, climbed to the higher top nearby, found from a mountain's flank, none past the climb, below min Y or under water; look-throughs on flat land (in range, facing the pumpkin, within the skew), the pumpkin always in its start chunk and the arch within 7 chunks over 400 starts, neighbouring cells' pumpkins at least the separation apart (read from `look_throughs.json`), none across a ridge, never a pumpkin out over the sea on a coast (a start chunk at sea plans none), a peak view down a mountain with a flat top.
 - Client parts `structures` and `structuresnatural` (`specs/quality.md`).
 
-The whole set's tick budget lives here because Wander' test game loads the most of the set: milestone `BusySceneGameTest.busySceneStaysInBudget` and report `BusySceneReports.busyScene` (`specs/quality.md` "Tick budget").
+The whole set's tick budget lives here because Wander' test game loads the most of the set: milestone `BusySceneGameTest.busySceneStaysInBudget` and report `BusySceneReports.busyScene` (`specs/quality/tick-budget.md`).
 
 Trades and Visitors:
 

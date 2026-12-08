@@ -21,7 +21,7 @@ import net.minecraft.world.item.crafting.BrewingInput;
 import net.minecraft.world.item.crafting.BrewingRecipe;
 import net.minecraft.world.phys.Vec3;
 
-/** The Infused Gems advancement moments (specs/advancements.md, "Infused Gems"). */
+/** The Infused Gems advancement moments (specs/advancements/infused-gems.md). */
 public final class GemAdvancements {
 
 	private GemAdvancements() {

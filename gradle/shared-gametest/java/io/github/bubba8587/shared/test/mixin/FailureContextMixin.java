@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * A failed test's surroundings, one "FAILURE CONTEXT" log line (specs/quality.md "Test isolation"): entities within
+ * A failed test's surroundings, one "FAILURE CONTEXT" log line (specs/quality/test-isolation.md): entities within
  * 40 blocks, block entities within 10, night, player count.
  */
 @Mixin(GameTestInfo.class)
