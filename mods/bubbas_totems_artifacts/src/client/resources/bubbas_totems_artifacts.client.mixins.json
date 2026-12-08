@@ -6,7 +6,6 @@
 		"ClientLevelPrecipitationMixin",
 		"RelicMapRunesMixin",
 		"ClientStatuePlaceCooldownMixin",
-		"NorthWindClickLogMixin",
 		"ChiselPickBlockMixin",
 		"ChiselRuneSlotMixin"
 	],

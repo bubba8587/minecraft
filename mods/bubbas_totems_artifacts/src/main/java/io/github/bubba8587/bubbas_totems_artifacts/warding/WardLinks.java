@@ -80,6 +80,7 @@ public final class WardLinks {
 				.filter(s -> s.getValue(TotemStatueBlock.TOTEM) == TotemType.WARDING).collect(ImmutableSet.toImmutableSet());
 		PoiTypes.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, STATUE_POI, states, 0, 1);
 		ServerTickEvents.END_LEVEL_TICK.register(WardLinks::tick);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> SHOWN.clear());
 	}
 
 	/** Whether two statues link: the right distance apart, flat, and not too far apart in height. */

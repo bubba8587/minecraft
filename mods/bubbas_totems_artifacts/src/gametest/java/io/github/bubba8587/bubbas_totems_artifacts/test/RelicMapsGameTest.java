@@ -327,6 +327,13 @@ public class RelicMapsGameTest {
 			var carved = level.getChunkAt(last).getAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.RUNES);
 			helper.assertTrue(carved != null && carved.stream().filter(c -> cells.contains(c.pos())).allMatch(c -> c.lit() && c.toward().filter(piece.chestSpots()::contains).isPresent()),
 					"the solved panel's runes aren't lit toward a vault");
+			helper.assertTrue(cells.stream().allMatch(c -> piece.chestSpots().contains(
+					io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.glyphsTo(level, c, net.minecraft.core.Direction.NORTH))),
+					"the solved panel's glyphs don't fly into its vault");
+			level.setBlock(vault, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+			helper.assertTrue(cells.stream().noneMatch(c -> vault.equals(
+					io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.glyphsTo(level, c, net.minecraft.core.Direction.NORTH))),
+					"glyphs still fly into a vault that was broken");
 			player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
 					new net.minecraft.world.phys.BlockHitResult(hit, net.minecraft.core.Direction.NORTH, last, false)));
 			var after = level.getChunkAt(cells.getFirst()).getAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.RUNES);

@@ -72,6 +72,38 @@ public class NorthWindGameTest {
 	}
 
 	/**
+	 * A sneaking glider clicking terrain within reach, through the real block-use path: no statue is set down (on a floor
+	 * or a wall) and the click passes on, so the item use that follows gusts as usual.
+	 */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void sneakingGliderClickOnBlockStillGusts(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos floor = new BlockPos(4, 0, 4);
+		BlockPos wall = new BlockPos(6, 1, 4);
+		helper.setBlock(floor, net.minecraft.world.level.block.Blocks.STONE);
+		helper.setBlock(wall, net.minecraft.world.level.block.Blocks.STONE);
+		ServerPlayer player = glider(helper, new Vec3(4.5, 2.5, 4.5), true);
+		player.setShiftKeyDown(true);
+		ItemStack totem = new ItemStack(ModItems.TOTEM_OF_NORTH_WIND);
+		player.setItemInHand(InteractionHand.MAIN_HAND, totem);
+		List<net.minecraft.world.phys.BlockHitResult> hits = List.of(
+				new net.minecraft.world.phys.BlockHitResult(helper.absoluteVec(new Vec3(4.5, 1.0, 4.5)), net.minecraft.core.Direction.UP, helper.absolutePos(floor), false),
+				new net.minecraft.world.phys.BlockHitResult(helper.absoluteVec(new Vec3(6.0, 1.5, 4.5)), net.minecraft.core.Direction.WEST, helper.absolutePos(wall), false));
+		for (var hit : hits) {
+			InteractionResult onBlock = player.gameMode.useItemOn(player, level, totem, InteractionHand.MAIN_HAND, hit);
+			helper.assertFalse(onBlock instanceof InteractionResult.Success || onBlock instanceof InteractionResult.Fail,
+					"a gliding click on " + hit.getDirection() + " didn't pass on to the item: " + onBlock);
+			helper.assertFalse(level.getBlockState(hit.getBlockPos().relative(hit.getDirection())).is(io.github.bubba8587.bubbas_totems_artifacts.registry.ModBlocks.TOTEM_STATUE),
+					"a glider set down a statue on " + hit.getDirection());
+		}
+		helper.assertTrue(totem.getCount() == 1, "the totem was used up");
+		InteractionResult used = player.gameMode.useItem(player, level, totem, InteractionHand.MAIN_HAND);
+		helper.assertTrue(used.consumesAction() && rocketsOf(helper, player).size() == 1, "the click after a block passed on didn't gust: " + used);
+		level.getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
+	/**
 	 * A North Wind statue: a glider inside its area gets a gust and the cooldown; outside, or not gliding, nothing. Its own
 	 * environment, so it runs in a batch of its own: areas gust every glider in the level, other tests' players included.
 	 */

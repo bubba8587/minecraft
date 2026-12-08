@@ -3,6 +3,9 @@ package io.github.bubba8587.bubbas_totems_artifacts.statue;
 
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerPlayer;
@@ -122,10 +125,24 @@ public class TotemStatueBlock extends HorizontalDirectionalBlock {
 		return SHAPE;
 	}
 
-	/** A totem item used on a block. */
+	/** Stands on a floor, like a torch: the block below holds up its middle. */
+	@Override
+	protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+		return canSupportCenter(level, pos.below(), Direction.UP);
+	}
+
+	@Override
+	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction directionToNeighbour,
+			BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
+		return directionToNeighbour == Direction.DOWN && !canSurvive(state, level, pos)
+				? Blocks.AIR.defaultBlockState()
+				: super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
+	}
+
+	/** A totem item used on a block: sneaking sets down its statue; a glider's click is always the totem's own use. */
 	public static InteractionResult placeFrom(UseOnContext use, TotemType type) {
 		Player player = use.getPlayer();
-		if (player == null || !player.isSecondaryUseActive()) {
+		if (player == null || !player.isSecondaryUseActive() || player.isFallFlying()) {
 			return InteractionResult.PASS;
 		}
 		BlockPlaceContext context = new BlockPlaceContext(use);

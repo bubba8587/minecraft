@@ -62,6 +62,11 @@ public final class RelicSites {
 	private RelicSites() {
 	}
 
+	/** Forgets the layout (server stopped: the next world may share the seed but not the biomes). */
+	public static void clear() {
+		cached = null;
+	}
+
 	public static List<Site> sites(long seed, Land land) {
 		return layout(seed, land).sites();
 	}

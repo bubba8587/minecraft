@@ -54,6 +54,34 @@ public class TotemStatueGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * A statue stands on a floor: sneak-using a totem on the side of a wall with nothing under the spot sets nothing down
+	 * and keeps the totem; a statue whose floor is taken away pops off as its totem.
+	 */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void statueNeedsAFloor(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		BlockPos wall = new BlockPos(2, 3, 2);
+		helper.setBlock(wall, Blocks.STONE);
+		Vec3 at = helper.absoluteVec(new Vec3(2.5, 3.0, 5.5));
+		player.snapTo(at.x, at.y, at.z, 180.0F, 0.0F);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.TOTEM_OF_WARDING));
+		player.setShiftKeyDown(true);
+		BlockHitResult side = new BlockHitResult(helper.absoluteVec(new Vec3(2.5, 3.5, 3.0)), Direction.SOUTH, helper.absolutePos(wall), false);
+		player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, side));
+		helper.assertBlockPresent(Blocks.AIR, wall.south());
+		helper.assertTrue(player.getMainHandItem().getCount() == 1, "a refused statue used up the totem");
+
+		BlockPos floor = new BlockPos(4, 1, 2);
+		helper.setBlock(floor, Blocks.STONE);
+		helper.setBlock(floor.above(), TotemStatueBlock.stateFor(TotemType.WARDING));
+		helper.setBlock(floor, Blocks.AIR);
+		helper.assertBlockPresent(Blocks.AIR, floor.above());
+		helper.assertItemEntityPresent(ModItems.TOTEM_OF_WARDING, floor.above(), 2.0);
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
 	/** A held Totem of Warding on its pulse cooldown still sets down a statue through the real block-use path. */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
 	public void wardingStatuePlacesWhileOnCooldown(GameTestHelper helper) {

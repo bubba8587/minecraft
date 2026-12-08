@@ -19,10 +19,12 @@ A **totem statue** is a totem set down in the world: a small, chunky figure of t
 
 ## Obtaining
 
-- The player sneaks and uses any totem on a block.
+- The player sneaks and uses any totem on the top of a block.
+- A statue needs something solid under it, like a torch: it can't be set on the side of a wall, and it pops off as its totem if the block under it goes.
 - The statue appears on that block, facing the player, and the totem is used up (in Creative mode it is kept).
 - A totem's cooldown does not stop it being placed.
 - Without sneaking, every totem works as usual and places nothing.
+- While gliding, a totem is never set down: using it near the ground or a wall works as usual, sneaking or not.
 - While sneaking, using a totem on a block always places its statue instead: a sneaking [[Totem of the End]] does not teleport, and a sneaking [[Totem of the Beginning]] does not ripple.
 - About half of all [[Relic Vaults|relic vaults]] have a statue on their pedestal, facing the door; breaking it gives its totem.
 - The [[Grave Talisman]] is not a totem and has no statue.
@@ -48,6 +50,7 @@ Every statue works on the blocks within 5 of it, all the time:
 
 - Mining a statue with any tool, or by hand, drops the totem it was made from.
 - A piston pushing the statue pops it off as its totem.
+- Taking away the block under a statue pops it off as its totem.
 
 ## Totem of Undying statue
 

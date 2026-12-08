@@ -34,6 +34,7 @@ The **Totem of the North Wind** is an artifact that gives a gliding player a gus
 - On the Glider the boost is weaker, as with a real rocket.
 - A lead the player holds breaks, as with a rocket.
 - When the player is not gliding, nothing happens and there is no cooldown.
+- It works close to the ground, walls and trees too, sneaking or not: a gliding player never sets the totem down as a statue by accident.
 - The gust sounds like a wind charge and throws up a puff of snowflakes.
 
 ### In a beacon

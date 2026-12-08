@@ -106,7 +106,7 @@ public record RunePanel(List<BlockPos> cells, Direction face, List<Integer> rune
 		for (BlockPos cell : cells) {
 			toward.put(cell, vaults.stream().min(java.util.Comparator.comparingDouble(v -> v.distSqr(cell))).orElse(null));
 		}
-		Runes.lightAll(level, face, lit, toward);
+		Runes.lightAll(level, face, lit, toward, true);
 	}
 
 	private void open(ServerLevel level, Player player) {
