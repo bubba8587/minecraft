@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "${mod_id}",
 	"version": "${version}",
-	"name": "Bubba's Wanderings",
+	"name": "Bubba's Wander",
 	"description": "Small puzzles hidden all over the world: notice something odd, solve it, earn a Wanderite.",
 	"authors": [
 		"bubba8587"

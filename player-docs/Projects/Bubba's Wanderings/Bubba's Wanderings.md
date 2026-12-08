@@ -6,9 +6,9 @@ modrinth:
 requires: [Fabric API, Bubba's Totems & Artifacts]
 side: client and server
 ---
-# Bubba's Wanderings
+# Bubba's Wander
 
-> [!infobox] Bubba's Wanderings
+> [!infobox] Bubba's Wander
 > | | |
 > |---|---|
 > | **Type** | Fabric mod |
@@ -18,13 +18,13 @@ side: client and server
 > | **Side** | Client and server |
 > | **Status** | Active |
 
-**Bubba's Wanderings** is a Fabric mod that hides small puzzles all over the world: spot something out of place, put it right, and a Wanderite pops out.
+**Bubba's Wander** is a Fabric mod that hides small puzzles all over the world: spot something out of place, put it right, and a Wanderite pops out.
 
-- Small puzzle sites above ground and in caves, built only from natural blocks.
+- Small Wander sites above ground and in caves, built only from natural blocks.
 - The [[Wanderite]], a red gem each solved site pays once, and the [[Block of Wanderite]].
 - Three new wandering traders, the [[Wandering Visitors]], and [[Wanderite Trades]] at all four wandering traders.
 
-## Puzzle sites
+## Wander sites
 
 *Main article: [[Puzzle Sites]]*
 
@@ -58,7 +58,7 @@ side: client and server
 
 *Main articles: [[Wanderite]], [[Block of Wanderite]]*
 
-- A red gem, found only by solving puzzle sites.
+- A red gem, found only by solving puzzles at Wander sites.
 - 9 Wanderite craft a Block of Wanderite and a block crafts back into 9, like emeralds.
 
 ## Wanderite trades
@@ -84,8 +84,8 @@ side: client and server
 ## Advancements
 
 - In the vanilla Adventure tab:
-  - **Off the Beaten Path:** get a Wanderite.
-  - **Seen It All** (challenge): solve every kind of puzzle site. Everyone within 16 blocks of a site when it pays gets credit.
+  - **Off the Beaten Path:** solve a puzzle and find a Wanderite.
+  - **Seen It All** (challenge): solve every kind of puzzle. Everyone within 16 blocks of a site when it pays gets credit.
   - **I Spy:** find the far pumpkin through a [[Look-Through]]'s arch with a Spyglass.
   - **Well Wishes:** drop an offering into a [[Wishing Well]] and get something back.
   - Both also count toward Seen It All.

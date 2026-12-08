@@ -70,7 +70,7 @@ public final class SiteFeatures {
 		return false;
 	}
 
-	/** A surface site in its square's chosen chunk, clear of Wanderings structures. */
+	/** A surface site in its square's chosen chunk, clear of Wander structures. */
 	public record Surface() implements Feature {
 		public static final MapCodec<Surface> CODEC = MapCodec.unit(Surface::new);
 
@@ -90,7 +90,7 @@ public final class SiteFeatures {
 		}
 	}
 
-	/** A water site in its square's chosen chunk, clear of Wanderings structures. */
+	/** A water site in its square's chosen chunk, clear of Wander structures. */
 	public record Water() implements Feature {
 		public static final MapCodec<Water> CODEC = MapCodec.unit(Water::new);
 

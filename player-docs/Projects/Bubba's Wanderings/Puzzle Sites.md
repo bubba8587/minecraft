@@ -1,8 +1,8 @@
-# Puzzle Sites
+# Wander Sites
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wanderings|Bubba's Wander]].*
 
-> [!infobox] Puzzle site
+> [!infobox] Wander site
 > | | |
 > |---|---|
 > | **Type** | Generated feature |
@@ -12,7 +12,7 @@
 > | **Retry** | Always: a wrong move never ruins a site |
 > | **Rarity** | One try per 20 by 20 chunks on land, per 14 by 14 on water and per 17 by 17 in caves; two land sites above ground are never closer than about 160 blocks |
 
-A **puzzle site** is a small group of natural blocks, a few blocks across, that looks slightly out of place; putting it right pays one [[Wanderite]].
+A **Wander site** is a small group of natural blocks, a few blocks across, that looks slightly out of place; putting it right pays one [[Wanderite]].
 
 ## Generation
 

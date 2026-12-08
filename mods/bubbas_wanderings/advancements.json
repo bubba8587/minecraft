@@ -4,7 +4,7 @@
 		{
 			"id": "first_wanderite",
 			"title": "Off the Beaten Path",
-			"description": "Solve a puzzle site and find a Wanderite",
+			"description": "Solve a puzzle and find a Wanderite",
 			"icon": "bubbas_wanderings:wanderite",
 			"parent": "minecraft:adventure/root",
 			"criteria": {
@@ -23,7 +23,7 @@
 		{
 			"id": "every_site",
 			"title": "Seen It All",
-			"description": "Solve every kind of puzzle site",
+			"description": "Solve every kind of puzzle",
 			"icon": "bubbas_wanderings:wanderite_block",
 			"parent": "first_wanderite",
 			"frame": "challenge",

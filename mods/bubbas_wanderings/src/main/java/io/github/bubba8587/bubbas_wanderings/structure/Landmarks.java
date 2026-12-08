@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 
-/** Spacing between Wanderings structures, and between them and small sites (specs/wanderings/README.md, "Spacing"). */
+/** Spacing between Wander structures, and between them and small sites (specs/wanderings/README.md, "Spacing"). */
 public final class Landmarks {
 	/** The structures, ranked: where two of different kinds would crowd each other, the earlier one is built. */
 	public enum Kind {
@@ -53,7 +53,7 @@ public final class Landmarks {
 		}
 	}
 
-	/** A Wanderings structure's own plan, before any spacing. */
+	/** A Wander structure's own plan, before any spacing. */
 	public interface Planned {
 		Optional<Structure.GenerationStub> plan(Structure.GenerationContext context);
 	}
@@ -104,7 +104,7 @@ public final class Landmarks {
 		return stub;
 	}
 
-	/** Whether any Wanderings structure is built within SITE_LANDMARK_MARGIN of this chunk (surface and shallow cave sites). */
+	/** Whether any Wander structure is built within SITE_LANDMARK_MARGIN of this chunk (surface and shallow cave sites). */
 	public static boolean nearChunk(WorldGenLevel level, int chunkX, int chunkZ) {
 		var server = level.getLevel();
 		ChunkGenerator generator = server.getChunkSource().getGenerator();
