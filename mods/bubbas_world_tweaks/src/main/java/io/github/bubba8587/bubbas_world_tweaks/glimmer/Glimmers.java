@@ -4,6 +4,7 @@ package io.github.bubba8587.bubbas_world_tweaks.glimmer;
 import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolems;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
@@ -44,6 +45,7 @@ public final class Glimmers {
 
 	public static void initialize() {
 		FabricDefaultAttributeRegistry.register(GLIMMER, GlimmerEntity.createAttributes());
+		ServerTickEvents.END_LEVEL_TICK.register(GlimmerLights::tick);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS)
 				.register(output -> output.insertAfter(TetherGolems.TETHER_GOLEM_SPAWN_EGG, GLIMMER_SPAWN_EGG));
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {

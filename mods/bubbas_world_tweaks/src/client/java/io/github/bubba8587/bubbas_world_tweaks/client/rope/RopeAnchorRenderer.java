@@ -157,7 +157,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 		float dy = (float) (state.endOffset.y - state.startOffset.y);
 		float dz = (float) (state.endOffset.z - state.startOffset.z);
 		float horiz = Mth.sqrt(dx * dx + dz * dz);
-		float sag = state.spanned && !state.hookDrop ? Math.min(2.6F, 0.40F + horiz * 0.15F) : 0.0F;
+		float sag = state.spanned && !state.hookDrop ? RopeAnchorEntity.spanSag(horiz) : 0.0F;
 		int steps = state.hookDrop ? 4 : STEPS;
 		int tailSteps = state.tail > 0.0F ? 8 : 0;
 		int last = steps + tailSteps;
@@ -243,8 +243,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 						down = down.scale(-1.0);
 					}
 					float tMid = (i + 0.5F) / steps;
-					float envelope = Mth.sin(tMid * Mth.PI);
-					float drop = Math.round((0.38F + 0.55F * envelope) * (0.85F + 0.25F * Mth.sin(i * 1.7F)) * 16.0F) * PIXEL;
+					float drop = Math.round(RopeAnchorEntity.vineCurtainDepth(tMid) * (0.85F + 0.25F * Mth.sin(i * 1.7F)) * 16.0F) * PIXEL;
 					float u0 = arcLen[i];
 					float u1 = arcLen[i + 1];
 					int light = i < steps / 2 ? state.startLight : state.endLight;

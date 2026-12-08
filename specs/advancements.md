@@ -324,7 +324,7 @@ Built: source `mods/bubbas_infused_gems/advancements.json` (`python3 tools/advan
 
 <details><summary>Triggers (Reworked Beacons — 5 total: 2 V, 3 C)</summary>
 
-- `nether/one_slot`: **C** `beacon_payload` (players inside a powered beacon's area on each pulse, `BeaconLogic.awardAdvancements`)
+- `nether/one_slot`: **C** `beacon_payload` (players inside a powered beacon's area on each pulse, spectators not counted, `BeaconLogic.awardAdvancements`)
 - `nether/hang_in_there`: **V** `placed_block`, `match_block` beacon with state `upside_down=true`
 - `nether/beam_me_down`: **C** `beacon_paired` (the same pulse, when the beacon is paired)
 - `nether/underground_empire`: **C** `beacon_paired_full` (both pyramids level 4)

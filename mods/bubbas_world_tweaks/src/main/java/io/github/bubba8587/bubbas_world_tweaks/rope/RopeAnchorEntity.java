@@ -194,7 +194,11 @@ public class RopeAnchorEntity extends Entity {
 
 	/** Whether the block under the rope's lowest hanging block is free for more rope. */
 	private boolean roomBelowEnd() {
-		BlockState below = this.level().getBlockState(this.anchorPos().below(this.deployedCount + 1));
+		BlockPos next = this.anchorPos().below(this.deployedCount + 1);
+		if (next.getY() < this.level().getMinY()) {
+			return false;
+		}
+		BlockState below = this.level().getBlockState(next);
 		return below.isAir() || below.is(Blocks.WATER);
 	}
 
@@ -210,6 +214,9 @@ public class RopeAnchorEntity extends Entity {
 		int placed = 0;
 		for (int i = 0; i < len; i++) {
 			BlockPos p = start.below(i);
+			if (p.getY() < this.level().getMinY()) {
+				break;
+			}
 			BlockState cur = this.level().getBlockState(p);
 			if (!block.canHangIn(cur)) {
 				break;
@@ -264,19 +271,21 @@ public class RopeAnchorEntity extends Entity {
 		this.deployedCount = kept;
 	}
 
-	/** Grabs the rope/vine end so the given player begins swinging from anchorPos. */
-	public boolean startSwing(Player player) {
+	/** Whether this player may take this rope now: not a spectator, riding or asleep, and not holding another rope. */
+	private boolean canTake(Player player) {
 		if (this.level().isClientSide() || !EntitySelector.NO_SPECTATORS.test(player) || player.isPassenger() || player.isSleeping()) {
 			return false;
 		}
-		if (player.isFallFlying()) {
-			player.stopFallFlying();
-		}
 		RopeAnchorEntity existing = RopeSwingPhysics.activeSwing(player);
-		if (existing != null && existing != this) {
+		return existing == null || existing == this;
+	}
+
+	/** Grabs the rope/vine end so the given player begins swinging from anchorPos. */
+	public boolean startSwing(Player player) {
+		if (!this.canTake(player)) {
 			return false;
 		}
-		if (existing == null) {
+		if (RopeSwingPhysics.activeSwing(player) == null) {
 			this.swungTicks = 0;
 		}
 		Vec3 hands = player.position().add(0.0, player.getBbHeight() * 0.75, 0.0);
@@ -298,6 +307,7 @@ public class RopeAnchorEntity extends Entity {
 				return true;
 			}
 		}
+		RopeSwingPhysics.endGlide(player);
 		this.goHome();
 		this.entityData.set(DATA_MODE, MODE_SWINGING);
 		this.entityData.set(DATA_HOLDER_ID, player.getId());
@@ -314,7 +324,7 @@ public class RopeAnchorEntity extends Entity {
 
 	/** Detaches a specific end of a SPANNED rope so the player swings from the opposite anchor. */
 	public boolean detachEndToSwing(BlockPos clickedAnchor, Player player) {
-		if (this.mode() != MODE_SPANNED) {
+		if (this.mode() != MODE_SPANNED || !this.canTake(player)) {
 			return false;
 		}
 		if (clickedAnchor.equals(this.anchorPos())) {
@@ -500,7 +510,8 @@ public class RopeAnchorEntity extends Entity {
 		BlockPos start = this.anchorPos().below();
 		int len = this.ropeLength();
 		for (int i = 0; i < len; i++) {
-			if (!block.canHangIn(this.level().getBlockState(start.below(i)))) {
+			BlockPos p = start.below(i);
+			if (p.getY() < this.level().getMinY() || !block.canHangIn(this.level().getBlockState(p))) {
 				return i;
 			}
 		}
@@ -519,6 +530,14 @@ public class RopeAnchorEntity extends Entity {
 		double z = release.z() * sway;
 		double flat = Math.min(length, Math.sqrt(x * x + z * z));
 		return this.anchorPoint().add(x, -Math.sqrt(length * length - flat * flat), z);
+	}
+
+	/** Whether {@link #attachFarEnd} would hook the held end to this block, as far as either side can tell. */
+	public boolean couldAttachFarEnd(BlockPos farPos) {
+		return this.mode() == MODE_SWINGING && !farPos.equals(this.anchorPos())
+				&& Ropes.isValidAnchorBlock(this.level().getBlockState(farPos), this.isVine())
+				&& Ropes.findAnchorAt(this.level(), farPos) == null
+				&& Math.sqrt(farPos.distSqr(this.anchorPos())) <= this.ropeLength() + 1.5;
 	}
 
 	/** Connects the swinging rope's held end to a second valid anchor, forming a sagging span. */
@@ -554,6 +573,16 @@ public class RopeAnchorEntity extends Entity {
 		this.setHookState(imm, true);
 		this.level().playSound(null, imm, this.isVine() ? SoundEvents.VINE_PLACE : SoundEvents.LEAD_TIED, SoundSource.BLOCKS, 0.9F, 1.0F);
 		return true;
+	}
+
+	/** How far a span's middle sags below the straight line between its anchors (blocks), by how far apart they are across. */
+	public static float spanSag(double horizontal) {
+		return Math.min(WorldTweaksTuning.ROPE_SPAN_MAX_SAG, (float) (WorldTweaksTuning.ROPE_SPAN_BASE_SAG + horizontal * WorldTweaksTuning.ROPE_SPAN_SAG_PER_BLOCK));
+	}
+
+	/** How far a vine span's leaf curtain hangs under the vine at {@code t} (0 to 1 along it), before each strip's variation (blocks). */
+	public static float vineCurtainDepth(float t) {
+		return WorldTweaksTuning.VINE_CURTAIN_END_DEPTH + WorldTweaksTuning.VINE_CURTAIN_MIDDLE_EXTRA * Mth.sin(t * Mth.PI);
 	}
 
 	/** Configures directly as a sagging span between two anchors (used by worldgen). */
@@ -644,7 +673,11 @@ public class RopeAnchorEntity extends Entity {
 		}
 		ServerLevel server = (ServerLevel) this.level();
 		BlockPos anchor = this.anchorPos();
-		if (server.isLoaded(anchor) && !Ropes.isValidAnchorBlock(server.getBlockState(anchor), this.isVine())) {
+		if (!server.isLoaded(anchor)) {
+			// Saved mid-sway at its loose end, its anchor's chunk may not be loaded: it waits for it rather than loading it
+			return;
+		}
+		if (!Ropes.isValidAnchorBlock(server.getBlockState(anchor), this.isVine())) {
 			this.gather(null);
 			return;
 		}

@@ -298,6 +298,13 @@ public final class WorldTweaksTuning {
 	public static final double ROPE_MIN_HELD_LENGTH = 1.0;
 	/** How often a rope stopped short by a block checks whether it can drop further (ticks). */
 	public static final int ROPE_DROP_CHECK_TICKS = 10;
+	/** A span's sag below the straight line at its middle: base, plus per block across, at most max (blocks). */
+	public static final float ROPE_SPAN_BASE_SAG = 0.40F;
+	public static final float ROPE_SPAN_SAG_PER_BLOCK = 0.15F;
+	public static final float ROPE_SPAN_MAX_SAG = 2.6F;
+	/** A vine span's leaf curtain hangs this far under the vine at its ends, this much more at its middle (blocks; each strip varies -15% to +10%). */
+	public static final float VINE_CURTAIN_END_DEPTH = 0.38F;
+	public static final float VINE_CURTAIN_MIDDLE_EXTRA = 0.55F;
 	/** A rope counts as carrying its holder for this long after it last went taut in the air (ticks). */
 	public static final int ROPE_TAUT_MEMORY_TICKS = 6;
 
