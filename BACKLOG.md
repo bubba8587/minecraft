@@ -7,7 +7,6 @@
 
 Each with the default that stands until the owner says otherwise.
 
-- **North Wind refuses clicks while gliding, out of water** (owner playtest, 2026-11-25; not reproduced): waiting on the owner's `latest.log` from the next time it happens; `[north-wind-debug]` lines show each click (`specs/totems-artifacts/README.md`, Totem of the North Wind). Remove the diagnostics once fixed.
 - **Ratify or rewrite the goal drafts A1-A4** (`python3 tools/dte.py unratified`). Default: they stand as drafted.
 - **Bury-break system:** how buried loot comes out. Default: a shovel digs it out loudly; by hand it's slow, like packed dirt (`specs/undead/README.md`, Loot on display).
 - **Reworked Mining, how mining progress shows the player.** Default: vanilla's crack overlay only (`specs/reworked-mining.md`).

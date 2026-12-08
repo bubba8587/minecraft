@@ -72,7 +72,7 @@ public final class TotemsRunes implements RuneLink.Carvings {
 		for (RuneCarvings.Face f : faces) {
 			lit.put(f.pos(), toward);
 		}
-		RuneCarvings.lightAll(level, face, true, lit);
+		RuneCarvings.lightAllToSpot(level, face, true, lit);
 		pending.add(new Vanish(level, faces, level.getGameTime() + WanderingsTuning.RUNE_GLOW_TICKS));
 	}
 

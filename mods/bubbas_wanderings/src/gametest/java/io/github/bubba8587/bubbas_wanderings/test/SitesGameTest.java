@@ -823,6 +823,9 @@ public class SitesGameTest {
 		check(helper, 1, "carving the matching rune on a rotated monolith face");
 		var lit = io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.near(level, ref, 0);
 		helper.assertTrue(lit.size() == 1 && lit.getFirst().lit(), "the twin's rune lights when the monolith is solved: " + lit);
+		BlockPos glyphsTo = io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.glyphsTo(level, ref, Direction.NORTH);
+		helper.assertTrue(glyphsTo != null && level.getBlockState(glyphsTo).isAir(),
+				"the lit twin's glyphs fly to the air where the Wanderite popped out: " + glyphsTo);
 		chisel.useOn(click);
 		check(helper, 1, "carving on after it paid");
 		helper.runAfterDelay(io.github.bubba8587.bubbas_wanderings.WanderingsTuning.RUNE_GLOW_TICKS + 2, () -> {
