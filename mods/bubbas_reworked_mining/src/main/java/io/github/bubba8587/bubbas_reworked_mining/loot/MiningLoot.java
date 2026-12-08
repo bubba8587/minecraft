@@ -89,9 +89,9 @@ public final class MiningLoot {
 		return LootTable.lootTable().withPool(pool)
 				.apply(SetItemDamageFunction.setDamage(Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator(
 						Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue(0.0F)),
-						Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue(0.25F))))))
+						Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue(MiningTuning.LAVA_FISHING_QUARTZ_GEAR_MAX_WEAR))))))
 				.apply(EnchantWithLevelsFunction.enchantWithLevels(registries.lookupOrThrow(Registries.ENCHANTMENT),
-						Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue(30))))
+						Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue(MiningTuning.LAVA_FISHING_QUARTZ_GEAR_ENCHANT_LEVELS))))
 				.build();
 	}
 

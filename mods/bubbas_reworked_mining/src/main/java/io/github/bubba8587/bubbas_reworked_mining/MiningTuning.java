@@ -63,6 +63,9 @@ public final class MiningTuning {
 			Identifier.fromNamespaceAndPath("bubbas_world_tweaks", "gameplay/fishing/soulfire_lava/treasure"));
 	/** Weight of the quartz gear entry in each lava treasure table (each vanilla item there is 1). */
 	public static final int LAVA_FISHING_QUARTZ_GEAR_WEIGHT = 2;
+	/** That gear comes worn up to this share of its durability and enchanted at this level: vanilla's fishing treasure gear. */
+	public static final float LAVA_FISHING_QUARTZ_GEAR_MAX_WEAR = 0.25F;
+	public static final int LAVA_FISHING_QUARTZ_GEAR_ENCHANT_LEVELS = 30;
 
 	/** Efficiency multiplies the tool's speed instead of vanilla's flat bonus. */
 	public static final float[] EFFICIENCY_MULTIPLIER = {1.0F, 1.6F, 2.3F, 3.2F, 4.3F, 5.75F};
