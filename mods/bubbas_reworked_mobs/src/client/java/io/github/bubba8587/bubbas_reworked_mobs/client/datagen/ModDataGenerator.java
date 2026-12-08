@@ -63,7 +63,7 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 		pack.addProvider(Models::new);
 	}
 
-	/** A Silk Touch pickaxe gives the sleeper item (pose kept, gear not: the gear drops from the block entity); anything else leaves remains. */
+	/** A Silk Touch pickaxe gives the sleeper item (statue kept, pose not: placing picks the pose; gear drops from the block entity); anything else leaves remains. */
 	static class BlockLoot extends FabricBlockLootSubProvider {
 		BlockLoot(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
 			super(output, registries);
@@ -78,7 +78,7 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 						.add(LootItem.lootTableItem(block)
 								.when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(items, ModTags.SLEEPER_HARVEST_TOOLS)))
 								.when(hasSilkTouch())
-								.apply(CopyBlockState.copyState(block).copy(SleeperBlock.POSE).copy(SleeperBlock.RESTING))
+								.apply(CopyBlockState.copyState(block).copy(SleeperBlock.RESTING))
 								.otherwise(LootItem.lootTableItem(variant.remains())))));
 			}
 			// Gravestones drop themselves (mined with a pickaxe, like stone).

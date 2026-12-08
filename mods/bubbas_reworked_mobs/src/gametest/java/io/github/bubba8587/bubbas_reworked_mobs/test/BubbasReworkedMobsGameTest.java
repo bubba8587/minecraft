@@ -6,7 +6,6 @@ import java.lang.reflect.Method;
 import java.util.List;
 
 import io.github.bubba8587.bubbas_reworked_mobs.registry.ModBlocks;
-import io.github.bubba8587.bubbas_reworked_mobs.registry.ModCreativeTabs;
 import io.github.bubba8587.bubbas_reworked_mobs.registry.ModEntities;
 import io.github.bubba8587.bubbas_reworked_mobs.registry.ModGameRules;
 import io.github.bubba8587.bubbas_reworked_mobs.registry.ModItems;
@@ -131,7 +130,7 @@ public class BubbasReworkedMobsGameTest {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		Vec3 stand = helper.absoluteVec(Vec3.atBottomCenterOf(SLEEPER.east(3)));
 		player.snapTo(stand.x, stand.y, stand.z, 90.0F, 30.0F); // yaw 90 = looking west, at the sleeper's spot
-		ItemStack item = ModCreativeTabs.withPose(new ItemStack(ModItems.sleeper(UndeadVariant.ZOMBIE)), SleeperPose.LYING);
+		ItemStack item = new ItemStack(ModItems.sleeper(UndeadVariant.ZOMBIE));
 		item.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(fullGear()));
 		player.setItemInHand(InteractionHand.MAIN_HAND, item);
 		useBlock(helper, player, SLEEPER.below(), Direction.UP);

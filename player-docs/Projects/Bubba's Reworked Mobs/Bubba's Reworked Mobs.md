@@ -222,7 +222,8 @@ side: client and server
 
 - Installs like any Fabric mod (see [[Installing Fabric Mods]]); needed on both the server and every player's game, together with Stormie's Spiders, [[Bubba's Reworked Beacons]], [[Bubba's Infused Gems]], [[Bubba's Totems & Artifacts]] and [[Bubba's World Tweaks]] (and the mods they need in turn).
 - Sleeping undead generate in [[Crypt Yards]] and their crypts.
-- They are in the creative inventory under the **Bubba's Reworked Mobs** tab (a lying zombie is its own entry).
+- They are in the creative inventory under the **Bubba's Reworked Mobs** tab, one sleeping and one statue entry per kind; where one is placed decides its pose.
+- Every item of the mod is in that tab. The spawn eggs, Soul Blaze items, Nether Star Shard, Eye of the Soul, Captain's Helm and Gravestone also sit in the vanilla tabs next to their vanilla relatives (the Wither Captain egg after the wither skeleton egg, the Soul Blaze Rod after the blaze rod, the Gravestone after the signs, and so on).
 - Every feature can be tried in the [[Bubba Test World]].
 
 ## Textures
