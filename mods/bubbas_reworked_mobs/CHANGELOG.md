@@ -10,7 +10,7 @@ First release, for Minecraft 26.3.
 - Crypt Yards: fenced graveyards in varying states of decay, many with a pauper's ossuary, family vault, or noble crypt below. Gravestones work like signs. Will-o'-wisps guide players to unvisited graveyards.
 - Monster Camps of skeletons, zombies, husks, strays, or bogged, each with a leader. Break every banner to clear a camp permanently; lighting its fire quiets it. Armed camps send patrols at night, larger ones keep mounts, and pillager outposts follow the same rules.
 - Nether outposts of piglin brutes with hoglin pens and a portal room; larger outposts have a Boss Piglin on a throne.
-- Trader Posts: small market squares visited by the Wandering Trader with penned llamas; with Bubba's Wanderings installed, its Wandering Explorer, Apothecary and Drover visit too.
+- Trader Posts: small market squares visited by the Wandering Trader with penned llamas; with Bubba's Wander installed, its Wandering Explorer, Apothecary and Drover visit too.
 - Creepers watch from behind cover and explode only after repeated startles; one watcher spawns per player at night instead of random creeper spawns. Includes biome skins and cave creepers.
 - Endermen restore the Overworld toward how it first generated, build purpur cairns that point toward strongholds, and trade at their cairns.
 - Drowned lurk in shallow water and drag unguarded players and livestock beneath the surface; hard, fast hits break their grip. Bogged hide in swamp water and mud. Shipwrecks hold sleeping drowned crews.

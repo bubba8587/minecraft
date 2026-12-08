@@ -29,7 +29,7 @@ The **Eye of the Soul** is an item that lets the player walk through blocks for 
 - Using the Eye of the Soul (right-click) uses one up and gives the player **Phasing** for 10 seconds, with soul particles and a soul sound.
 - There is a 15 second cooldown between uses, so one Phasing always ends before the next can start.
 - A soft soul sound plays as the player passes through blocks, and another as Phasing ends.
-- The darkness fades out over Phasing's last two seconds.
+- The darkness fades in over Phasing's first half second and fades out over its last one and a half seconds.
 
 ## Phasing
 

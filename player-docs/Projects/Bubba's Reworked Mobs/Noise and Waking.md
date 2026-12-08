@@ -56,7 +56,7 @@
 
 ## Warding
 
-- With [[Bubba's Totems & Artifacts]], each pulse of a held [[Totem of Warding]] settles sleeping undead within 8 blocks a little.
+- Each pulse of a held [[Totem of Warding]] settles sleeping undead within 8 blocks a little.
 - Inside a ward made by a Totem of Warding in a beacon with a full 4-layer pyramid, sleeping undead never wake.
 
 ## Chain waking

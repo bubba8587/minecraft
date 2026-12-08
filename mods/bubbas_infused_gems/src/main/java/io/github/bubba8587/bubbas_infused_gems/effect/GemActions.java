@@ -1,6 +1,7 @@
 // dte:C4
 package io.github.bubba8587.bubbas_infused_gems.effect;
 
+import io.github.bubba8587.bubbas_infused_gems.InfusedGemsTuning;
 import java.util.UUID;
 
 import io.github.bubba8587.bubbas_infused_gems.balance.Balance;
@@ -164,8 +165,6 @@ public final class GemActions {
 		return p <= 0.0 ? 1.0 : Balance.get().hitCurve("breeze", "value", p);
 	}
 
-	/** How near the owner an Oozing slime counts toward the cap. */
-	public static final double SLIME_NEAR = 128.0;
 	/** Live Oozing slimes by owner. */
 	private static final java.util.Map<UUID, java.util.Set<UUID>> SLIMES = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -188,7 +187,7 @@ public final class GemActions {
 				}
 				continue;
 			}
-			if (slime.distanceToSqr(owner) <= SLIME_NEAR * SLIME_NEAR) {
+			if (slime.distanceToSqr(owner) <= InfusedGemsTuning.SLIME_NEAR * InfusedGemsTuning.SLIME_NEAR) {
 				n++;
 			}
 		}

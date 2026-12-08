@@ -60,7 +60,7 @@ Vanilla 26.3 has no single "in a cave" check; it decides per purpose. Sunburn an
 
 All milestone:
 - `watcherSpawnsInCaveByDayAndStays`: by day, in a stone-roofed, walled field (a dark cave), a watcher spawns under the roof, wears `stone`, and with `leaveIn(0)` neither starts leaving nor vanishes in 80 ticks.
-- `noSurfaceWatcherByDay`: by day, 60 ticks of `trySpawnFor` on the open field place nothing; under a leaf block the ground can't see the sky but isn't a cave (it waits for the light engine with `SettledLight`, [quality](../quality.md#test-isolation)).
+- `noSurfaceWatcherByDay`: by day, 60 ticks of `trySpawnFor` on the open field place nothing; under a leaf block the ground can't see the sky but isn't a cave (it waits for the light engine with `SettledLight`, [quality](../quality/test-isolation.md)).
 - `undergroundCreepersWearStoneOrDeepslate`: under a stone roof (once the light engine has made it dark), stone on stone, deepslate on deepslate, dripstone in a dripstone-caves biome; under the sky in a birch forest, birch.
 - `noOpenGroundOrPillarForAnimals`: mobGriefing on, open field, watching a cow for 200 ticks: never open ground, never carries a block, no pillar.
 - `unreachableCoverIsNotRetried`: a wall whose whole shadow is fenced off with 2-high glass and reachable cover elsewhere: it tries a fenced-off spot, never re-picks a failed one within 10 s, and settles behind cover it can reach.

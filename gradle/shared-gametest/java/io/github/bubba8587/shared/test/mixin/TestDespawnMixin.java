@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Test isolation (specs/quality.md "Test isolation"): no distance despawns on the game test server. */
+/** Test isolation (specs/quality/test-isolation.md): no distance despawns on the game test server. */
 @Mixin(Mob.class)
 abstract class TestDespawnMixin {
 	@Inject(method = "checkDespawn", at = @At("HEAD"), cancellable = true)

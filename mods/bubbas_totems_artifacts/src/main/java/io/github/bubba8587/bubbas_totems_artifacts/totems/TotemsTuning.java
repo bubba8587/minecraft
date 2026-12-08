@@ -159,6 +159,15 @@ public final class TotemsTuning {
 			ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
 					net.minecraft.resources.Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "chests/crypt_noble")), 0.25F);
 
+	// --- Grave Talisman ---
+	/** How far the talisman senses undead (blocks, straight-line distance from the holder's eyes). */
+	public static final double TALISMAN_RANGE = 40.0;
+	/** Closest undead within this distance: brightest; within the next: bright; else faint. */
+	public static final double TALISMAN_BRIGHTEST_WITHIN = 12.0;
+	public static final double TALISMAN_BRIGHT_WITHIN = 24.0;
+	/** The client searches this often (ticks). */
+	public static final int TALISMAN_SEARCH_INTERVAL_TICKS = 5;
+
 	// --- Totem of the Beginning pulse --------------------------------------------------------------------
 	/** Pulse: ground within this many blocks (a cylinder, as far up and down). */
 	public static final int BEGINNING_PULSE_RADIUS = 8;

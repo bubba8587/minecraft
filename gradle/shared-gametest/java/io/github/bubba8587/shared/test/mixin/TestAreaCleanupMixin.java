@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Test isolation (specs/quality.md "Test isolation"): a finished test's registered cleanup, area wipe and mock player
+ * Test isolation (specs/quality/test-isolation.md): a finished test's registered cleanup, area wipe and mock player
  * logout, pass or fail.
  */
 @Mixin(GameTestInfo.class)

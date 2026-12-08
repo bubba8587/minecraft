@@ -48,6 +48,7 @@ Each with the default that stands until the owner says otherwise.
 - **An inventory screen for gems** (2026-11-25; `/gems` covers it for now): beside the 4 armor slots, 12 rows (3 per piece, one per socket) with blank outlines for empty sockets, plus a recessed summary panel of the combined effects.
 - **Silence on a weapon** ("quiet kills", deafening players) and **Breeze on a weapon** (revisit after playtesting): `docs/research/effect-gems-strength-proposal.md` Q20/Q21.
 - **Totem of Seeking in a beacon:** a new, unique beacon mechanic is welcome when one comes up.
+- **The Gust** (2026-12-04, "write down for later": hard to balance): a wind-spirit idea for World Tweaks.
 - **More golems:** `docs/research/golem-ideas.md` ("not bad but I'm not convinced on any"; the Drainer "a possibility").
 - **Mob Factories as farms:** crypts, war camps, bigger dungeons with spawners (2026-11-16).
 - **Camp pieces** ("camps are fine as they are", 2026-11-30): two-chamber rooms, loot themed per camp kind, bridges to outcrops or skull tops, ramps up outcrops, nether fossil bones near skulls, leveling rough high ground (`specs/monster-camps/README.md`, "Big pieces").

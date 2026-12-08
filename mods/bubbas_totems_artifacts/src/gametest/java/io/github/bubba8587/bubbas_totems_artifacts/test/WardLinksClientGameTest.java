@@ -56,13 +56,13 @@ public class WardLinksClientGameTest implements FabricClientGameTest {
 			for (WardLinks.Style style : WardLinks.Style.values()) {
 				String name = style.name().toLowerCase(java.util.Locale.ROOT);
 				// From high over the clicked corner, looking down: links and every spoke.
-				server.runCommand("tp @p %d.5 %d %d.5 0 90".formatted(clicked.getX(), clicked.getY() + 34, clicked.getZ()));
+				server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f 0 90", clicked.getX() + 0.5, clicked.getY() + 34, clicked.getZ() + 0.5));
 				context.waitTicks(10);
 				show(server, style, clicked);
 				context.waitTicks(6);
 				context.takeScreenshot("wardlinks-" + name + "-above");
 				// From a little above and inside the square, looking out past the statue at the outward spokes.
-				server.runCommand("tp @p %d.5 %d %d.5 45 28".formatted(clicked.getX() + 6, clicked.getY() + 9, clicked.getZ() - 6));
+				server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f 45 28", clicked.getX() + 6 + 0.5, clicked.getY() + 9, clicked.getZ() - 6 + 0.5));
 				context.waitTicks(12);
 				context.takeScreenshot("wardlinks-" + name + "-angle");
 				context.waitTicks(140);

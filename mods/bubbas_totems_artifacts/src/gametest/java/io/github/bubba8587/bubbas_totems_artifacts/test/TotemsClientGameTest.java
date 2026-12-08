@@ -56,7 +56,7 @@ public class TotemsClientGameTest implements FabricClientGameTest {
 			server.runCommand("time set noon");
 			server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(base.getX() - 10, base.getY(), base.getZ() - 10, base.getX() + 10, base.getY() + 6, base.getZ() + 10));
 			server.runCommand("fill %d %d %d %d %d %d minecraft:grass_block".formatted(base.getX() - 10, base.getY() - 1, base.getZ() - 10, base.getX() + 10, base.getY() - 1, base.getZ() + 10));
-			server.runCommand("tp @p %d.5 %d %d.5 0 25".formatted(base.getX(), base.getY(), base.getZ()));
+			server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f 0 25", base.getX() + 0.5, base.getY(), base.getZ() + 0.5));
 
 			// --- all five in the hotbar (slot 1 selected and empty) -------------------------------------------
 			Item[] totems = {ModItems.TOTEM_OF_KEEPING, ModItems.TOTEM_OF_GATHERING, ModItems.TOTEM_OF_FORTIFICATION, ModItems.TOTEM_OF_GROWTH,
@@ -123,7 +123,7 @@ public class TotemsClientGameTest implements FabricClientGameTest {
 				ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
 				p.getInventory().clearContent();
 			});
-			server.runCommand("tp @p %d.5 %d %d.5 0 30".formatted(base.getX(), base.getY(), base.getZ()));
+			server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f 0 30", base.getX() + 0.5, base.getY(), base.getZ() + 0.5));
 			String[] drops = {"minecraft:diamond", "minecraft:gold_ingot", "minecraft:emerald", "minecraft:redstone", "minecraft:iron_ingot", "minecraft:apple"};
 			for (int i = 0; i < drops.length; i++) {
 				double angle = Math.PI * (0.25 + 0.5 * i / (drops.length - 1)); // a fan in front (south)
@@ -209,10 +209,10 @@ public class TotemsClientGameTest implements FabricClientGameTest {
 				throw new AssertionError("no seekable structure within reach in this world");
 			});
 			float yaw = (float) Math.toDegrees(-Math.atan2(target.getX() + 0.5 - (base.getX() + 0.5), target.getZ() + 0.5 - (base.getZ() + 0.5)));
-			server.runCommand("tp @p %d.5 %d %d.5 %.1f 40".formatted(base.getX(), base.getY(), base.getZ(), yaw));
+			server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f %.1f 40", base.getX() + 0.5, base.getY(), base.getZ() + 0.5, yaw));
 			context.waitTicks(40);
 			context.takeScreenshot("totems-seeking-ahead");
-			server.runCommand("tp @p %d.5 %d %d.5 %.1f 40".formatted(base.getX(), base.getY(), base.getZ(), yaw + 90.0F));
+			server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f %.1f 40", base.getX() + 0.5, base.getY(), base.getZ() + 0.5, yaw + 90.0F));
 			context.waitTicks(40);
 			context.takeScreenshot("totems-seeking-turned-right");
 			setPack(context, true);

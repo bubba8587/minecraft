@@ -71,7 +71,7 @@ side: client and server
 |---|---|---|
 | Wandering Trader | A rare music disc: Pigstep, otherside, Relic, 5, Precipice, Creator or Creator (Music Box) | 4 |
 | Wandering Explorer | A rare armor trim template: Ward, Eye, Vex, Wild, Coast, Spire or Wayfinder; Silence | 4; 6 |
-| Wandering Apothecary | Potion of Luck; Enchanted Golden Apple; with [[Bubba's Infused Gems]], a gem | 2; 6; 3 |
+| Wandering Apothecary | Potion of Luck; Enchanted Golden Apple; a [[Bubba's Infused Gems]] gem | 2; 6; 3 |
 | Wandering Drover | A blue axolotl in a bucket; a screaming goat horn (Admire, Call, Yearn or Dream); a sniffer egg | 3; 2; 2 |
 
 ## Wandering Visitors

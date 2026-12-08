@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Tick budget (specs/quality.md "Tick budget"): each block entity's tick timed by type while a {@link TickRecorder} runs. */
+/** Tick budget (specs/quality/tick-budget.md): each block entity's tick timed by type while a {@link TickRecorder} runs. */
 @Mixin(Level.class)
 abstract class BlockEntityTickCostMixin {
 	@WrapOperation(method = "tickBlockEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/TickingBlockEntity;tick()V"))

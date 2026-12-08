@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 
-/** Tick budget (specs/quality.md "Tick budget"): each entity's tick timed by type while a {@link TickRecorder} runs. */
+/** Tick budget (specs/quality/tick-budget.md): each entity's tick timed by type while a {@link TickRecorder} runs. */
 @Mixin(ServerLevel.class)
 abstract class TickCostMixin {
 	@WrapMethod(method = "tickNonPassenger")

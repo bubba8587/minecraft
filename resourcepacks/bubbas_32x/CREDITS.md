@@ -134,7 +134,7 @@ What changed: each region recoloured by lightness onto one of the recipe's mater
 
 What changed: the outer silhouette outline is stripped onto the 3D statue's front elevation; the sculpted back and side tiles are our own.
 
-### Bubba's Wanderings: Wanderite and the wandering visitors
+### Bubba's Wander: Wanderite and the wandering visitors
 
 | Our texture (`assets/bubbas_wanderings/textures/`) | Derived from (Faithful 32x, `assets/minecraft/textures/`) |
 |---|---|

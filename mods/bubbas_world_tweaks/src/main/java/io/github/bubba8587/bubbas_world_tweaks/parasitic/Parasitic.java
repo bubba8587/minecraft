@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
@@ -58,7 +59,7 @@ public final class Parasitic {
 
 	/** Once a second per player: off cooldown, a chance to bite. */
 	static void tick(ServerLevel level, ServerPlayer player) {
-		if (!player.isAlive() || player.isSpectator() || player.isCreative()) {
+		if (!player.isAlive() || !EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player)) {
 			return;
 		}
 		long now = level.getGameTime();

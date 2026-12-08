@@ -3,7 +3,7 @@ type: mod
 minecraft: "26.3"
 status: active
 modrinth:
-requires: [Fabric API]
+requires: [Fabric API, Bubba's Reworked Mobs, Bubba's World Tweaks]
 side: client and server
 ---
 # Bubba's Reworked Mining
@@ -63,13 +63,15 @@ Seven advancements in the vanilla Story tab (mining deepslate with a weak pickax
 ## Installation
 
 - Installs like any Fabric mod (see [[Installing Fabric Mods]]).
-- Needed on both the server and every player's game.
+- Needed on both the server and every player's game, together with [[Bubba's Reworked Mobs]] and [[Bubba's World Tweaks]] (and the mods they need in turn).
 - Its 32x textures come in the separate **Bubba's Mods 32x** resource pack (see [[Installing Resource Packs]]).
 
 ## Compatibility
 
+- Requires Fabric API.
+- Requires [[Bubba's Reworked Mobs]]: noble crypts are the best place to find [[True Unbreaking]].
+- Requires [[Bubba's World Tweaks]]: quartz gear turns up in [[Lava Fishing|lava fishing]] treasure, and [[True Unbreaking]] does not go on an item with [[Parasitic]].
 - [[Bubba's Infused Gems]]: Haste gems speed mining up on top of everything here, like the Haste effect.
-- [[Bubba's Reworked Mobs]]: noble crypts are the best place to find [[True Unbreaking]].
 - Tools from other mods stay vanilla.
 
 ## See also

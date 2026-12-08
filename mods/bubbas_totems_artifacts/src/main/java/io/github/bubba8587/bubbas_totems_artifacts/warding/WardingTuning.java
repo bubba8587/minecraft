@@ -65,6 +65,13 @@ public final class WardingTuning {
 			ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
 					net.minecraft.resources.Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "chests/crypt_noble")), 0.12F);
 
+	/** Outward speed added each tick to a kept-out mob inside a ward (blocks per tick). */
+	public static final double BARRIER_NUDGE = 0.06;
+	/** How far outside the edge a pushed-back steered vehicle ends up. */
+	public static final double BARRIER_EDGE_MARGIN = 0.6;
+	/** Pyramid layers at which a Warding beacon's ward also keeps sleepers asleep. */
+	public static final int BEACON_SLEEP_LEVELS = 4;
+
 	private WardingTuning() {
 	}
 }

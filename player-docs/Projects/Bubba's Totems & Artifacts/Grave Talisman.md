@@ -7,7 +7,7 @@
 > |---|---|
 > | **Type** | Item |
 > | **Obtained** | Crypt chests ([[Bubba's Reworked Mobs]]); [[Relic Vaults|relic vault]] chests |
-> | **Detects** | Undead mobs; also sleeping undead with [[Bubba's Reworked Mobs]] |
+> | **Detects** | Undead mobs, sleeping undead included |
 > | **Range** | 40 blocks |
 > | **Works from** | Either hand, hotbar or inventory |
 
@@ -19,7 +19,7 @@ The **Grave Talisman** is a small stone talisman whose gem glows when undead are
 ## Obtaining
 
 - Found, not crafted.
-- With [[Bubba's Reworked Mobs]]: in the chest of a [[Crypt Yards|crypt yard's]] family vault about 15% of the time, and in a noble crypt's chest about 25% of the time.
+- In the chest of a [[Crypt Yards|crypt yard's]] family vault about 15% of the time, and in a noble crypt's chest about 25% of the time.
 - Sometimes in [[Relic Vaults|relic vault]] chests.
 - In the creative inventory, under the **Bubba's Totems & Artifacts** tab.
 
@@ -27,7 +27,7 @@ The **Grave Talisman** is a small stone talisman whose gem glows when undead are
 
 - Glows while in either hand, in the hotbar or anywhere in the player's inventory.
 - Senses every undead mob, such as zombies, skeletons, husks and drowned.
-- With [[Bubba's Reworked Mobs]], also counts that mod's [[Sleeping Undead|sleeping undead]].
+- Also counts [[Bubba's Reworked Mobs]]' [[Sleeping Undead|sleeping undead]].
 
 | Nearest undead | Glow |
 |---|---|

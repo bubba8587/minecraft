@@ -14,7 +14,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Light that has caught up with the blocks a test placed (specs/quality.md "Test isolation", light): the server thread
+ * Light that has caught up with the blocks a test placed (specs/quality/test-isolation.md, light): the server thread
  * waits until the light engine has run every update queued so far for the chunks round the test, so a check of sky or
  * block light never races the light thread. The test server doesn't wait between ticks, so the light thread can fall
  * hundreds of ticks behind; a wait counted in ticks is never safe.

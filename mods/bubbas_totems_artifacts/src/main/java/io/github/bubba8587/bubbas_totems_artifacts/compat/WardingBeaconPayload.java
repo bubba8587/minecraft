@@ -16,8 +16,6 @@ import net.minecraft.world.item.ItemStack;
 
 /** Totem of Warding in a Reworked Beacons beacon: the area becomes a ward (specs/totems-artifacts/warding.md). */
 public final class WardingBeaconPayload implements BeaconPayload {
-	/** Pyramid layers at which the ward also keeps sleepers asleep. */
-	public static final int SLEEP_LEVELS = 4;
 
 	/** Corner particle colour. */
 	@Override
@@ -34,14 +32,14 @@ public final class WardingBeaconPayload implements BeaconPayload {
 	public List<Component> describe(ItemStack stack, BeaconContext context) {
 		List<Component> out = new ArrayList<>();
 		out.add(Component.translatable("beacon.bubbas_totems_artifacts.ward").withStyle(ChatFormatting.BLUE));
-		out.add(Component.translatable(context.levels() >= SLEEP_LEVELS ? "beacon.bubbas_totems_artifacts.ward_sleepers"
-				: "beacon.bubbas_totems_artifacts.ward_sleepers_needs").withStyle(context.levels() >= SLEEP_LEVELS ? ChatFormatting.BLUE : ChatFormatting.GRAY));
+		out.add(Component.translatable(context.levels() >= WardingTuning.BEACON_SLEEP_LEVELS ? "beacon.bubbas_totems_artifacts.ward_sleepers"
+				: "beacon.bubbas_totems_artifacts.ward_sleepers_needs").withStyle(context.levels() >= WardingTuning.BEACON_SLEEP_LEVELS ? ChatFormatting.BLUE : ChatFormatting.GRAY));
 		return out;
 	}
 
 	@Override
 	public void apply(ServerLevel level, ItemStack stack, BeaconContext context) {
-		Wards.put(level, context.pos(), context.area(), context.levels() >= SLEEP_LEVELS,
+		Wards.put(level, context.pos(), context.area(), context.levels() >= WardingTuning.BEACON_SLEEP_LEVELS,
 				WardingTuning.WARD_DEFAULT_LIFETIME_TICKS);
 		io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.awardIn(level, context.area(), "beacon_warding");
 	}

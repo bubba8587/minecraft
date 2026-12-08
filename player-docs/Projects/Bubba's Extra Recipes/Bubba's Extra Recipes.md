@@ -3,6 +3,7 @@ type: datapack
 minecraft: "26.3"
 status: active
 modrinth:
+requires: [Fabric API, Bubba's World Tweaks] # companion mod only; the datapack needs nothing
 ---
 # Bubba's Extra Recipes
 
@@ -30,7 +31,7 @@ modrinth:
 
 - Recipes for the crafting table, blast furnace, and smoker.
 - No vanilla recipes are changed or removed.
-- Recipes unlock in the recipe book once the player picks up their key ingredient, the hardest one to get, as vanilla's do: the Glider once you hold a phantom membrane, the trident once you hold prismarine crystals.
+- Recipes unlock in the recipe book once the player picks up their key ingredient, the hardest one to get, as vanilla's do: the Glider once the player holds a phantom membrane, the trident once the player holds prismarine crystals.
 
 ## Companion mod
 
@@ -46,10 +47,12 @@ modrinth:
 - The datapack is added to a world like any datapack (see [[Installing Datapacks]]).
 - On a server, only the server needs the datapack.
 - The [[Extra Recipes Companion Mod]] can be installed instead; it includes everything in the datapack.
+- The companion mod requires Fabric API and [[Bubba's World Tweaks]] (and the mods that needs in turn), on both the server and every player's game.
 
 ## Compatibility
 
-- Works in plain vanilla.
+- The datapack works in plain vanilla.
+- The companion mod requires [[Bubba's World Tweaks]]: its Quartz Shards turn up as junk when [[Lava Fishing|fishing in lava]].
 - Works alongside other recipe mods and datapacks, since it does not replace any vanilla recipe.
 
 ## See also

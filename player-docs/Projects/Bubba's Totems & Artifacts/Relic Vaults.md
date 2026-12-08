@@ -25,7 +25,7 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 
 ### Crypt vaults
 
-- With [[Bubba's Reworked Mobs]], about a third of noble [[Crypt Yards|crypts]] hide a smaller vault.
+- About a third of noble [[Crypt Yards|crypts]] hide a smaller vault.
 - Its stair starts behind the crypt's far wall, between the two family chests, so it is found only by breaking through the wall.
 - Crypt vaults have no name and no map leads to them.
 
@@ -44,7 +44,7 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 | Rune panel | 2 x 2 | 3 x 3 | None |
 | Armor stands | 1 (iron or gold) | 2 (iron, diamond, or gold) | 1 (chainmail) |
 | Tables | 1 | 2 | 1 |
-| Guard (with Bubba's Reworked Mobs) | Skeleton in iron | Skeleton in diamond | None |
+| Guard | Skeleton in iron | Skeleton in diamond | None |
 
 ## The pedestal
 
@@ -54,7 +54,7 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 - The weapon is planted point-down in the pedestal ([[Loot on Display]], from [[Bubba's Reworked Mobs]]).
 - The weapon carries [[Bubba's Infused Gems]] gems: two on a grand vault's weapon, one otherwise, mostly offensive effects.
 - An armored skeleton sits beside the pedestal of a named vault: a [[Sleeping Undead|sleeping undead]] that wakes like any other.
-- With Bubba's Infused Gems its chestplate and sword carry gems.
+- Its chestplate and sword carry [[Bubba's Infused Gems|gems]].
 
 ## The rune panel
 
@@ -80,7 +80,7 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 | Rare find chance per vault or chest | 25% | 10% | None |
 
 - Rare finds are an enchanted golden apple, netherite scrap, a Totem of Undying, the Pigstep disc or a heart of the sea.
-- With Bubba's Infused Gems, a vault or chest often holds a loose gem, a strong one in grand vaults.
+- A vault or chest often holds a loose [[Bubba's Infused Gems|gem]], a strong one in grand vaults.
 - Other maps of the same name and size lead to the same room; its vaults give each player their loot once.
 
 ## Commands

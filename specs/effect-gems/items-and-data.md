@@ -8,7 +8,7 @@ Technical choices, not leaves: change them freely when a better way turns up.
 ## Numbers from one place
 
 - `python tools/gem-balance.py` (or `--export`) writes `src/main/resources/bubbas_infused_gems/balance.json` and the brewing recipe files; `--check` also fails when either is stale.
-- `balance.json` holds every factor, curve constant, tier table, roll pool and weight, inverse pair, drawback size, hit duration and floor, rule, and the model's example builds. The mod reads it once at startup (`balance/Balance`).
+- `balance.json` holds every factor, curve constant, tier table, roll pool and weight, inverse pair, drawback size, hit duration and floor, rule, and the model's example builds. The mod reads it once at startup (`balance/Balance`). The few numbers the Java code holds itself (hit floor, worn-effect refresh, poison/wither damage interval, Oozing slime reach, brewing witness radius) are in `InfusedGemsTuning`.
 - In the script:
   - `WORN`: how each effect is realised worn (attributes with amount x s; curves `pow`, `odds` and `step:<threshold>`; hook constants; flags `wet_only`, `always_on`, `full_at`, `death_chance`, `hurt_chance`, `sneak_only`).
   - `HIT_UNIT`: per-hit rates. `HIT_CURVES`: the per-effect hit dials.

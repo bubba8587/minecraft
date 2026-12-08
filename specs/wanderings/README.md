@@ -14,7 +14,7 @@
 - **Sites keep their distance** (owner, 2026-12-07, after a flat tundra crowded with sites and look-throughs): spacing is enforced, not only made rarer by chance. Two surface sites are never closer than about 8 chunks, no surface or shallow cave site comes within 48 blocks of a Wander structure, and no two different Wander structures come within 64 blocks of each other ([Spacing](sites.md#spacing)).
 - **Hanging bells hang in big spaces** (owner, 2026-12-07): a 3 by 3 roof, the bell chained down from it, and a 3 by 3 column of air about 10 deep beneath.
 - **Wanderite trade tier** at all four traders: the vanilla Wandering Trader, Explorer, Apothecary and Drover (see [Wanderite trades](visitors.md#wanderite-trades)).
-- **The Wandering Visitors live here** (owner): the Wandering Explorer, Apothecary and Drover belong to Wanderings, so all four traders and their Wanderite trades are one mod. Reworked Mobs keeps trader posts and never depends on Wanderings.
+- **The Wandering Visitors live here** (owner): the Wandering Explorer, Apothecary and Drover belong to Wander, so all four traders and their Wanderite trades are one mod. Reworked Mobs keeps trader posts and never depends on Wander.
 
 ## Parts
 
@@ -27,7 +27,7 @@
 
 ## Compatibility
 
-Bubba's mods are built and tested as one set (B22 oneModSet). Wanderings requires Totems & Artifacts, Reworked Mobs and Infused Gems (`fabric.mod.json` `depends`); the build compiles against Totems & Artifacts and Reworked Mobs, and every mod it requires (and theirs) is on the dev and test runtime (`specs/build.md`, "Our mods as dependencies").
+Bubba's mods are built and tested as one set (B22 oneModSet). Wander requires Totems & Artifacts, Reworked Mobs and Infused Gems (`fabric.mod.json` `depends`); the build compiles against Totems & Artifacts and Reworked Mobs, and every mod it requires (and theirs) is on the dev and test runtime (`specs/build.md`, "Our mods as dependencies").
 
 | Mod | Adds | Status |
 |---|---|---|

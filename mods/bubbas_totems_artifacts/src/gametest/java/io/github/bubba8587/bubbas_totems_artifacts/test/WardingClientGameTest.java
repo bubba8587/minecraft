@@ -40,7 +40,7 @@ public class WardingClientGameTest implements FabricClientGameTest {
 			server.runCommand("time set noon");
 			server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(base.getX() - 8, base.getY(), base.getZ() - 8, base.getX() + 8, base.getY() + 6, base.getZ() + 8));
 			server.runCommand("fill %d %d %d %d %d %d minecraft:deepslate_tiles".formatted(base.getX() - 8, base.getY() - 1, base.getZ() - 8, base.getX() + 8, base.getY() - 1, base.getZ() + 8));
-			server.runCommand("tp @p %d.5 %d %d.5 0 25".formatted(base.getX(), base.getY(), base.getZ()));
+			server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f 0 25", base.getX() + 0.5, base.getY(), base.getZ() + 0.5));
 
 			// The item: in the off hand only first (no pulse sweep yet: the totem goes on cooldown as soon as it's held),
 			// so the icon shows in the hotbar plainly from slot 2 while the main hand is empty.
@@ -81,13 +81,13 @@ public class WardingClientGameTest implements FabricClientGameTest {
 	private static final String PACK_32X = ID + ":" + ID + "_32x";
 
 	private static void statueShots(ClientGameTestContext context, TestServerContext server, BlockPos base, String suffix) {
-		server.runCommand("tp @p %d.5 %d %d.5 0 20".formatted(base.getX(), base.getY(), base.getZ()));
+		server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f 0 20", base.getX() + 0.5, base.getY(), base.getZ() + 0.5));
 		context.waitTicks(10);
 		context.takeScreenshot("warding-statue-front" + suffix);
-		server.runCommand("tp @p %d.5 %d %d.5 -40 30".formatted(base.getX() - 2, base.getY(), base.getZ()));
+		server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f -40 30", base.getX() - 2 + 0.5, base.getY(), base.getZ() + 0.5));
 		context.waitTicks(10);
 		context.takeScreenshot("warding-statue-angle" + suffix);
-		server.runCommand("tp @p %d.5 %d.2 %d.9 0 30".formatted(base.getX(), base.getY(), base.getZ()));
+		server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f 0 30", base.getX() + 0.5, base.getY() + 0.2, base.getZ() + 0.9));
 		context.waitTicks(10);
 		context.takeScreenshot("warding-statue-close" + suffix);
 	}

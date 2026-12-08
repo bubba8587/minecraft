@@ -115,7 +115,7 @@ public class WardCastleClientGameTest implements FabricClientGameTest {
 
 	/** The camera: straight over the castle's middle, looking down. */
 	private static void overhead(TestServerContext server, BlockPos centre) {
-		server.runCommand("tp @p %d.5 %d %d.5 0 90".formatted(centre.getX(), centre.getY() + CAMERA, centre.getZ()));
+		server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f 0 90", centre.getX() + 0.5, centre.getY() + CAMERA, centre.getZ() + 0.5));
 	}
 
 	/** The eight corners, a regular octagon round centre with sides of SIDE. */

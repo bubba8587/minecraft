@@ -26,7 +26,7 @@ A craftable, weaker cousin of the elytra.
 - Its own registered item, `registry/ModItems.GLIDER` (not a modified elytra), so it can have its own model, wings and flight rules.
 - Plain `Item`, stack size 1 (set by `durability`), uncommon rarity (yellow name, below the elytra's purple: owner confirmed).
 - Components `minecraft:glider` and `minecraft:equippable`: chest slot, elytra equip sound, asset `bubbas_extra_recipes:glider` (our own wing model), no damage on hurt.
-- **Durability 324** (`ModItems.GLIDER_DURABILITY`), via `Item.Properties#durability` (components `max_damage` 324, `damage` 0, `max_stack_size` 1; no explicit `stacksTo(1)`, `durability` sets it). **Repairable** with phantom membrane (`minecraft:repairable`, `Properties#repairable(Items.PHANTOM_MEMBRANE)`), same as the elytra.
+- **Durability 324** (`ExtraRecipesTuning.GLIDER_DURABILITY`), via `Item.Properties#durability` (components `max_damage` 324, `damage` 0, `max_stack_size` 1; no explicit `stacksTo(1)`, `durability` sets it). **Repairable** with phantom membrane (`minecraft:repairable`, `Properties#repairable(Items.PHANTOM_MEMBRANE)`), same as the elytra.
   - 324 is three quarters of the elytra's 432 (builder's number, owner to playtest; one constant): the Glider is far cheaper and craftable any time, so it wears out sooner, but it flies slower and turns worse, so trips take longer; half (216, about 3.6 minutes of gliding) felt too punishing.
   - One phantom membrane restores 25 % (81 points, about 81 seconds of gliding).
 - **No wear code of our own:** vanilla `LivingEntity#updateFallFlying` damages a random worn `glider` item by 1 every 20 gliding ticks (server side), and `LivingEntity#canGlideUsing` refuses any glider item whose next damage would break it (`ItemStack#nextDamageWillBreak`), so gliding stops at 1 durability and the item never breaks in flight. A creative player (infinite materials) takes no wear. Armor hits don't wear it (no damage on hurt).
@@ -39,9 +39,9 @@ A craftable, weaker cousin of the elytra.
 
 Constants in `glider/GliderHandling`. They apply only while the chest slot holds our Glider; everything else, including an elytra worn by the same player, is vanilla. Lift, gravity, drag and sink rate stay vanilla.
 
-- **Turning:** vanilla blends horizontal velocity 10 % per tick toward where the player looks; the Glider blends 3 % (`GLIDER_TURN_BLEND` 0.03). Owner, after a playtest: "nerf the glider's handling even more. speed is fine."
+- **Turning:** vanilla blends horizontal velocity 10 % per tick toward where the player looks; the Glider blends 3 % (`ExtraRecipesTuning.GLIDER_TURN_BLEND` 0.03). Owner, after a playtest: "nerf the glider's handling even more. speed is fine."
   - `LivingEntityGliderMixin`: `@ModifyExpressionValue` on the two `0.1` constants (used once each for x and z) in `LivingEntity#updateFallFlyingMovement`.
-- **Rockets:** weaker. `GLIDER_ROCKET_POWER` = 0.6 (owner confirmed this starting strength).
+- **Rockets:** weaker. `ExtraRecipesTuning.GLIDER_ROCKET_POWER` = 0.6 (owner confirmed this starting strength).
   - `FireworkRocketGliderMixin`: `@WrapOperation` on the first `Vec3#add(DDD)` in `FireworkRocketEntity#tick`, the boost to the attached fall-flying entity (`look*0.1 + (look*1.5 - v)*0.5`).
   - The 0.1 push and the 1.5 target speed are both scaled by 0.6, so a rocket accelerates less and tops out at about 60 % of an elytra's rocket speed (about 1.0 instead of 1.7 blocks a tick).
   - **Never a brake (owner playtest, 2026-11-25):** vanilla's boost pulls velocity toward the target speed from either side, so a Glider diving faster than its ~1.0 rocket speed was slowed by a rocket (and by the Totem of the North Wind, which fires one). `GliderHandling.rocketBoost` splits the velocity along the look from the sideways part: along the look it only adds (the push, plus half the shortfall when below the target); sideways it is vanilla's (halved each tick), so rockets still straighten the Glider out. Milestone `GliderGameTest.rocketNeverSlowsAFastGlider`.

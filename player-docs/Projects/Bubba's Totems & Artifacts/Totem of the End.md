@@ -27,7 +27,7 @@ The **Totem of the End** is a reusable artifact that makes endermen treat its ho
 
 - While a player holds the totem in either hand, endermen treat them as one of their own: looking an enderman in the eye does not anger it.
 - Applies to every enderman, in every dimension.
-- With [[Bubba's Reworked Mobs]], breaking a cairn or fighting near one does not turn the cairn's endermen against the holder.
+- Breaking an [[Endermen|enderman cairn]] or fighting near one does not turn the cairn's endermen against the holder.
 - An enderman that is hit still fights back.
 
 ### Water

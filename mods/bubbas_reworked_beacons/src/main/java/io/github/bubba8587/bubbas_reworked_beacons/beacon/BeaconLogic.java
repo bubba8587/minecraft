@@ -2,6 +2,7 @@
 package io.github.bubba8587.bubbas_reworked_beacons.beacon;
 
 import io.github.bubba8587.bubbas_reworked_beacons.BubbasReworkedBeacons;
+import io.github.bubba8587.bubbas_reworked_beacons.ReworkedBeaconsTuning;
 import io.github.bubba8587.bubbas_reworked_beacons.api.BeaconAreas;
 import io.github.bubba8587.bubbas_reworked_beacons.api.BeaconContext;
 import io.github.bubba8587.bubbas_reworked_beacons.api.BeaconMode;
@@ -29,8 +30,6 @@ import org.jspecify.annotations.Nullable;
 
 /** The reworked beacon's rules, run from BeaconBlockEntityMixin after vanilla's tick. */
 public final class BeaconLogic {
-	/** Pair check interval. */
-	public static final int PAIR_CHECK_TICKS = 20;
 	/** Corner particles after an effect change: shown this long, a burst every EDGE_BURST_TICKS. */
 	public static final int EDGE_FLASH_TICKS = 60;
 	public static final int EDGE_BURST_TICKS = 10;
@@ -44,7 +43,7 @@ public final class BeaconLogic {
 	public static void tick(Level level, BlockPos pos, BeaconBlockEntity be) {
 		ReworkedBeacon rb = (ReworkedBeacon) be;
 		long time = level.getGameTime();
-		if (time % PAIR_CHECK_TICKS == 0L) {
+		if (time % ReworkedBeaconsTuning.PAIR_CHECK_TICKS == 0L) {
 			updatePair(level, pos, rb);
 		}
 		if (time % BeaconContext.PULSE_TICKS == 0L && level instanceof ServerLevel server) {

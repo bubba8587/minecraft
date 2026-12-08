@@ -1,6 +1,7 @@
 // dte:C3
 package io.github.bubba8587.bubbas_extra_recipes.mixin;
 
+import io.github.bubba8587.bubbas_extra_recipes.ExtraRecipesTuning;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.bubba8587.bubbas_extra_recipes.glider.GliderHandling;
@@ -22,7 +23,7 @@ public abstract class FireworkRocketGliderMixin {
 	private Vec3 bubbas_extra_recipes$weakerGliderBoost(Vec3 movement, double x, double y, double z, Operation<Vec3> original) {
 		LivingEntity rider = this.attachedToEntity;
 		if (rider != null && GliderHandling.isWearingGlider(rider)) {
-			Vec3 boost = GliderHandling.rocketBoost(rider.getLookAngle(), movement, GliderHandling.GLIDER_ROCKET_POWER);
+			Vec3 boost = GliderHandling.rocketBoost(rider.getLookAngle(), movement, ExtraRecipesTuning.GLIDER_ROCKET_POWER);
 			return original.call(movement, boost.x, boost.y, boost.z);
 		}
 		return original.call(movement, x, y, z);
