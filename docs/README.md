@@ -40,7 +40,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 - Reworked Mining (C7): `../specs/reworked-mining.md`.
 - World Tweaks (C8): `../specs/world-tweaks/`.
 - Extra Recipes (C2, C3): `../specs/extra-recipes.md`, `../specs/extra-recipes-mod.md`.
-- Wander (started, no leaf yet): `../specs/wanderings/` (Wander sites, Wanderite, the Wandering Visitors and the Wanderite trades).
+- Wander (started, no leaf yet): `../specs/wanderings/`: [README](../specs/wanderings/README.md) (owner's rules, parts, compatibility, not vanilla and why), [sites](../specs/wanderings/sites.md), [structures](../specs/wanderings/structures.md), [Wanderite](../specs/wanderings/wanderite.md), [numbers](../specs/wanderings/numbers.md), [Visitors and trades](../specs/wanderings/visitors.md), [tests](../specs/wanderings/tests.md).
 - The test world: `../specs/testworld/`.
 
 ## Knowledge: Minecraft 26.3, Fabric, packs
@@ -78,9 +78,11 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `mods/bubbas_totems_artifacts/` | `../specs/totems-artifacts/` (one file per totem) |
 | `mods/bubbas_infused_gems/`, `tools/gem-balance.py`, `tools/gem-textures.py` | `../specs/effect-gems/` |
 | `mods/bubbas_reworked_beacons/` | `../specs/reworked-beacons.md` |
-| `mods/bubbas_wanderings/` | `../specs/wanderings/` (sites, Wanderite, numbers: `python3 tools/report.py bubbas_wanderings density`) |
+| `mods/bubbas_wanderings/` (start here: `../specs/wanderings/README.md`), `site/` | `../specs/wanderings/sites.md`; numbers: `../specs/wanderings/numbers.md` (`python3 tools/report.py bubbas_wanderings`) |
+| `mods/bubbas_wanderings/` `structure/` | `../specs/wanderings/structures.md` |
 | `mods/bubbas_reworked_mining/` | `../specs/reworked-mining.md` (the curve's numbers: `python3 tools/report.py mining curve`) |
-| `mods/bubbas_wanderings/` (sites, `wanderer/`, `trade/`), `tools/wanderer-textures.py` | `../specs/wanderings/` |
+| `mods/bubbas_wanderings/` `wanderer/`, `trade/`, `tools/wanderer-textures.py` | `../specs/wanderings/visitors.md` |
+| `mods/bubbas_wanderings/` `registry/` (Wanderite, its block), `advancements.json` | `../specs/wanderings/wanderite.md` |
 | `mods/bubbas_world_tweaks/` | `../specs/world-tweaks/` (golems, ropes/vines, glimmer, lava, generators, fortress, parasitic) |
 | `mods/bubbas_extra_recipes/`, `datapacks/` | `../specs/extra-recipes-mod.md`, `../specs/extra-recipes.md`, `../specs/pack-testing.md` |
 | `mods/testworldshots/`, `testworlds/`, `tools/build-testworld.py` | `../specs/testworld/` |

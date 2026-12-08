@@ -16,7 +16,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -74,7 +73,7 @@ public abstract class FishingHookLavaMixin {
 	private boolean bubbas_world_tweaks$catchClearsTheLava(Level level, Entity entity, Operation<Boolean> original) {
 		FishingHook hook = (FishingHook) (Object) this;
 		if (entity instanceof ItemEntity && LavaFishing.inLava(hook)) {
-			entity.setPos(entity.getX(), Mth.floor(hook.getY()) + 1.0, entity.getZ());
+			entity.setPos(entity.getX(), LavaFishing.surfaceTop(hook), entity.getZ());
 			entity.setDeltaMovement(entity.getDeltaMovement().add(0.0, WorldTweaksTuning.LAVA_CATCH_LIFT, 0.0));
 		}
 		if (entity instanceof ExperienceOrb orb && LavaFishing.inSoulfireLava(hook)) {

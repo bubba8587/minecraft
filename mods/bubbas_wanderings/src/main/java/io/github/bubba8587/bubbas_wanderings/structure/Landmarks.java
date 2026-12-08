@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 
-/** Spacing between Wander structures, and between them and small sites (specs/wanderings/README.md, "Spacing"). */
+/** Spacing between Wander structures, and between them and small sites (specs/wanderings/sites.md, "Spacing"). */
 public final class Landmarks {
 	/** The structures, ranked: where two of different kinds would crowd each other, the earlier one is built. */
 	public enum Kind {

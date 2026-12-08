@@ -35,7 +35,7 @@
 | Splash (the teases while waiting) | Lava ember | Lava ember |
 | Bobber splash sound on the bite | Lava pop, twice as loud | Lava pop, twice as loud |
 
-- **The catch clears the lava.** Caught items start at the top of the surface block instead of inside the lava, with `LAVA_CATCH_LIFT` (0.1) more upward speed than vanilla's throw. Without the start height, every non-fireproof catch burned in its first tick. Vanilla's throw lands short of a player standing closer than about 6 blocks, which is harmless in water, where the catch floats ashore. With the lift, a catch reaches the player from 3 to 24 blocks away, arriving 0.5 to 2.9 blocks above their feet (vanilla: 0.4 below to 1.9 above).
+- **The catch clears the lava.** Caught items start at the top of the surface block instead of inside the lava (`LavaFishing.surfaceTop`: the top of the lava column the hook is in, since a bite can dip the hook into the block below), with `LAVA_CATCH_LIFT` (0.1) more upward speed than vanilla's throw. Without the start height, every non-fireproof catch burned in its first tick. Vanilla's throw lands short of a player standing closer than about 6 blocks, which is harmless in water, where the catch floats ashore. With the lift, a catch reaches the player from 3 to 24 blocks away, arriving 0.5 to 2.9 blocks above their feet (vanilla: 0.4 below to 1.9 above).
 
 ## Timing (vanilla's, unchanged)
 
@@ -120,6 +120,7 @@ Vanilla's open-water rule needs a 5x5 area two blocks deep around the hook, with
 - **Core** `BubbasWorldTweaksCoreGameTest.hookFloatsAndCatchesInLava`: a real hook from a mock player's Fire Fishing rod in a walled 7x7, 2-deep lava pool, with the player on the rim. The hook floats in the surface block (a bite dips it), counts as open lava, and bites. The catch is all from the lava tables, and 2 s later none of it has burned or landed back in the lava. Taking out the start height or the lift fails it.
 - **Milestone** `LavaFishingGameTest`:
   - the same in Soulfire Lava, against its own table, with the rod it needs (Soulguard);
+  - `catchStartsAboveTheSurfaceWhenTheHookDips`: with the hook anywhere in the top two lava blocks, the catch starts on the surface block's top;
   - `lineBurnsWithoutTheRightEnchantment`: a bare rod's hook is gone in lava within 2 s; so is a Fire Fishing rod's in Soulfire Lava;
   - `lavaEnchantmentsFitRods`: Fire Fishing goes on a rod, is treasure only, and comes out of piglin bartering (book and rod) and fortress chests (book); Soulguard goes on a rod, not as a primary item;
   - `lavaFishAreCookedFireproofAndUncookable`: all six are fireproof and in `#lava_fishes`, no smelting, smoking or campfire recipe takes them, cod and salmon feed 5 and 6, puffers carry the ignite effect (soul on the Ghost Puffer), Hunger and Nausea but no Poison, and eating one sets a player burning, and Bonefish isn't food;

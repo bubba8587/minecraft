@@ -1,6 +1,7 @@
 // dte:C8,B15,B17
 package io.github.bubba8587.bubbas_world_tweaks.test;
 
+import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import io.github.bubba8587.bubbas_world_tweaks.mixin.AbstractFurnaceStokerAccessor;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLavaBucketItem;
@@ -10,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -95,9 +97,13 @@ public class SoulfireLavaGameTest {
 		});
 	}
 
-	/** Soulfire Lava meeting blue ice forms Soul Sand over a soul sand floor and Soul Soil over any other, source or flowing. */
+	/** Soulfire Lava meeting blue ice forms Soul Sand over a soul sand floor and Soul Soil over any other, source or flowing; a player nearby earns Floor Plan. */
 	@GameTest
 	public void soulfireLavaMeetsBlueIce(GameTestHelper helper) {
+		ServerPlayer witness = helper.makeMockServerPlayerInLevel();
+		Vec3 near = helper.absoluteVec(new Vec3(3.5, 2.0, 5.5));
+		witness.snapTo(near.x, near.y, near.z, 0.0F, 0.0F);
+		var floorPlan = helper.getLevel().getServer().getAdvancements().get(BubbasWorldTweaks.id("floor_plan"));
 		int x = 0;
 		for (Block floor : new Block[] { Blocks.SOUL_SAND, Blocks.STONE }) {
 			for (int level : new int[] { 0, 1 }) {
@@ -109,6 +115,8 @@ public class SoulfireLavaGameTest {
 				helper.assertBlockPresent(floor == Blocks.SOUL_SAND ? Blocks.SOUL_SAND : Blocks.SOUL_SOIL, at);
 			}
 		}
+		helper.assertTrue(witness.getAdvancements().getOrStartProgress(floorPlan).isDone(), "a soul generator nearby didn't award Floor Plan");
+		helper.getLevel().getServer().getPlayerList().remove(witness);
 		helper.succeed();
 	}
 

@@ -45,6 +45,17 @@ public final class LavaFishing {
 		return state.is(FluidTags.LAVA) ? state : null;
 	}
 
+	/** The top face of the lava the hook is in: a bite can dip the hook into a lower block. */
+	public static double surfaceTop(Entity hook) {
+		BlockPos.MutableBlockPos pos = BlockPos.containing(hook.position()).mutable();
+		for (int i = 0; i < SURFACE_SEARCH && hook.level().getFluidState(pos.above()).is(FluidTags.LAVA); i++) {
+			pos.move(0, 1, 0);
+		}
+		return pos.getY() + 1.0;
+	}
+
+	private static final int SURFACE_SEARCH = 4;
+
 	public static boolean inLava(Entity hook) {
 		return lavaAt(hook) != null;
 	}

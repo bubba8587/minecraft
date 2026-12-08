@@ -10,7 +10,7 @@
 > | **Built from** | 8 to 12 lily pads |
 > | **Solved by** | Diving into the middle from 3 or more blocks up |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | Tried in 1 in 400 chunks, on still water under a high bank only |
+> | **Rarity** | Tried in 1 in 390 chunks, on still water under a high bank only |
 
 A **lily pad dive** is a ring of lily pads floating round a patch of open water, always under a hill or cliff high enough to dive from.
 

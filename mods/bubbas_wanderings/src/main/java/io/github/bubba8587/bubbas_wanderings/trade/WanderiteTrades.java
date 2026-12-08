@@ -36,7 +36,7 @@ import net.minecraft.world.item.trading.VillagerTrade;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 
 /**
- * The Wanderite trade tier (specs/wanderings/README.md, "Wanderite trades"): vanilla villager trades and trade sets, one set
+ * The Wanderite trade tier (specs/wanderings/visitors.md, "Wanderite trades"): vanilla villager trades and trade sets, one set
  * per trader type ({@link #setFor}), written by datagen from WanderingsTuning into src/main/generated.
  */
 public final class WanderiteTrades {
