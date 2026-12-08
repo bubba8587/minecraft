@@ -1,6 +1,7 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.factory;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -192,6 +193,9 @@ public final class Fabricators {
 		boolean resting = true;
 		/** Forced on (game tests): never rests, so a test sees a count at once. */
 		boolean forced;
+		/** Its passive Wardens and what they watch, refreshed each second; they turn toward it a little every tick. */
+		final List<Warden> watching = new ArrayList<>();
+		@Nullable Vec3 watchAt;
 
 		Running(FabricatorSite site) {
 			this.site = site;
@@ -209,6 +213,10 @@ public final class Fabricators {
 			return this.lift >= 0;
 		}
 
+		public @Nullable Vec3 watchAt() {
+			return this.watchAt;
+		}
+
 		void tick(ServerLevel level) {
 			long time = level.getGameTime();
 			if (!FabricatorSites.has(level, this.site, FabricatorSites.PREPARED)) {
@@ -216,8 +224,9 @@ public final class Fabricators {
 			}
 			if (time % 20 == 0) {
 				spawnWardenOnce(level, this.site);
-				watchWarden(level, this.site);
+				watchWarden(level, this);
 			}
+			turnWardens(this);
 			if (FabricatorSites.has(level, this.site, FabricatorSites.BROKEN)) {
 				return;
 			}
@@ -433,21 +442,15 @@ public final class Fabricators {
 		return level.getEntitiesOfClass(Warden.class, AABB.of(site.box()).inflate(16), w -> w.hasAttached(WARDEN));
 	}
 
-	static void watchWarden(ServerLevel level, FabricatorSite site) {
+	static void watchWarden(ServerLevel level, Running running) {
+		FabricatorSite site = running.site;
+		running.watching.clear();
+		// Passive: it watches the pad (the latest thing on it, else the pad itself).
+		List<LivingEntity> on = riders(level, site);
+		running.watchAt = on.isEmpty() ? Vec3.atCenterOf(site.pad()) : on.getFirst().getEyePosition();
 		for (Warden warden : wardens(level, site)) {
 			if (Boolean.TRUE.equals(warden.getAttached(WARDEN))) {
-				// Passive: it watches the pad (the latest thing on it, else the pad itself).
-				Vec3 look = Vec3.atCenterOf(site.pad());
-				List<LivingEntity> on = riders(level, site);
-				if (!on.isEmpty()) {
-					look = on.getFirst().position();
-				}
-				double dx = look.x - warden.getX();
-				double dz = look.z - warden.getZ();
-				float yaw = (float) (Math.atan2(dz, dx) * 180.0 / Math.PI) - 90.0F;
-				warden.setYRot(yaw);
-				warden.setYHeadRot(yaw);
-				warden.setYBodyRot(yaw);
+				running.watching.add(warden);
 				for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, AABB.of(site.box()).inflate(FabricatorTuning.HEAR_SPAWNER),
 						EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(EntitySelector.ENTITY_STILL_ALIVE))) {
 					if (!player.isShiftKeyDown() && inMachineZone(site, player.blockPosition())) {
@@ -455,6 +458,19 @@ public final class Fabricators {
 						break;
 					}
 				}
+			}
+		}
+	}
+
+	/** Passive Wardens turn their heads toward what they watch through vanilla's look control (its body follows); no AI runs it. */
+	private static void turnWardens(Running running) {
+		if (running.watchAt == null) {
+			return;
+		}
+		for (Warden warden : running.watching) {
+			if (!warden.isRemoved() && warden.isNoAi() && Boolean.TRUE.equals(warden.getAttached(WARDEN))) {
+				warden.getLookControl().setLookAt(running.watchAt);
+				warden.getLookControl().tick();
 			}
 		}
 	}

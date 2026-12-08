@@ -30,6 +30,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
@@ -84,8 +85,8 @@ public final class CampPatrols {
 			return;
 		}
 		RandomSource random = level.getRandom();
-		for (ServerPlayer player : level.players()) {
-			if (!player.isSpectator() && random.nextFloat() < CampTuning.PATROL_CHANCE) {
+		for (ServerPlayer player : level.getPlayers(EntitySelector.NO_SPECTATORS)) {
+			if (random.nextFloat() < CampTuning.PATROL_CHANCE) {
 				trySpawn(level, player, random, CampTuning.PATROL_MIN_DISTANCE, CampTuning.PATROL_MAX_DISTANCE);
 			}
 		}
@@ -99,7 +100,7 @@ public final class CampPatrols {
 
 	/** A patrol for {@code player} if every rule allows it; the members, or an empty list. */
 	public static List<Mob> trySpawn(ServerLevel level, ServerPlayer player, RandomSource random, int min, int max) {
-		if (player.isSpectator() || EndermanWards.isWarded(level, player.blockPosition())) {
+		if (!EntitySelector.NO_SPECTATORS.test(player) || EndermanWards.isWarded(level, player.blockPosition())) {
 			return List.of();
 		}
 		CampSite site = campFor(level, player.blockPosition());

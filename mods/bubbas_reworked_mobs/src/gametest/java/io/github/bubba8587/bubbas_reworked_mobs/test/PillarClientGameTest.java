@@ -83,8 +83,8 @@ public class PillarClientGameTest implements FabricClientGameTest {
 		server.runCommand("fill %d %d %d %d %d %d minecraft:%s".formatted(x - 30, y - 3, z - 20, x + 30, y - 2, z + 40, s.under()));
 		server.runCommand("fill %d %d %d %d %d %d minecraft:%s".formatted(x - 30, y - 1, z - 20, x + 30, y - 1, z + 40, s.ground()));
 		String tag = TAG + "_" + s.name();
-		server.runCommand("summon minecraft:armor_stand %d.5 %d %d.5 {Rotation:[0f,0f],Tags:[\"%s_stand\"]}".formatted(x, y, z, tag));
-		server.runCommand("summon minecraft:creeper %d.5 %d %d.5 {Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],Tags:[\"%s\"]}".formatted(x, y, z + 14, tag));
+		server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:armor_stand %.2f %d %.2f {Rotation:[0f,0f],Tags:[\"%s_stand\"]}", x + 0.5, y, z + 0.5, tag));
+		server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:creeper %.2f %d %.2f {Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],Tags:[\"%s\"]}", x + 0.5, y, z + 14 + 0.5, tag));
 		context.waitTicks(2);
 		sp.getConnection().waitForChunksRender();
 

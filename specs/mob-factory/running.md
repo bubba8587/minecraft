@@ -49,13 +49,17 @@ The Warden and the debuffs carry on.
 ## The Warden (F8)
 
 - One per Fabricator, spawned the first time it runs on a difficulty above Peaceful, in its office window. Persistent; it carries its Fabricator's origin (`fabricator_warden_home`). On Peaceful none is spawned and none is marked spawned, so it comes once the difficulty allows; a Warden Peaceful takes away (vanilla despawns monsters there) is unmarked and comes back the same way. Killed, it's never respawned.
-- **Passive** means no AI at all: it can't move, dig or hear vibrations (vanilla Wardens with no AI hear nothing, so its own jukebox and the dropped mobs don't stir it). Every second it turns to watch the pad, or whatever stands on it.
+- **Passive** means no AI at all: it can't move, dig or hear vibrations (vanilla Wardens with no AI hear nothing, so its own jukebox and the dropped mobs don't stir it). It watches the pad, or whatever stands on it (re-aimed each second): every tick the site runs vanilla's look control for it (`Fabricators.turnWardens`), so its head turns at most 10° a tick and its body follows as a standing mob's does.
 - It **wakes** when a survival or adventure player:
   - **goes for the machine or a beacon without sneaking:** within 6 of the hidden spawner, 5 of the ceiling beacon, 4 of the floor beacon, or up in the roof (9+ above the deck, within 16 of the pad sideways);
   - **breaks a block in that zone** (even sneaking; heard from every site within 64, whether its count has started yet or not, so a player who just logged in beside it is heard too);
   - **hits it**.
 - Awake, it has its AI back and anger 100 at that player (angry is 80): a vanilla Warden, except that it **never digs away**. Where vanilla's would (a minute, `DIG_COOLDOWN` 1200 ticks, with nothing heard or smelled, near players or not), it plays the dig, then stands passive again in its office window, facing out, with an emerge sound and a puff of sculk souls (`WardenDigHomeMixin` on `Digging.stop`, `Fabricators.digHome`). Its memories are cleared; it wakes again by the rules above.
 - Wardens don't hear a Fabricator office's jukebox (`WardenJukeboxMixin`), so a woken one isn't drawn back to the office by the music.
+
+## Not vanilla, and why
+
+- **Arrival spots** (`FabricatorMobs.column`, used by `surfaceForMob` and `surfaceForRider`) are random columns on a ring 8 to `SURFACE_RANGE` blocks round the pad, on the surface: they are where a teleport lands (a dropped mob rising to the surface, a rider thrown off the pad), not a place a mob walks to, so vanilla's `LandRandomPos`/`DefaultRandomPos` (round the mob, within pathing reach) don't fit; vanilla's own teleports (the enderman's, chorus fruit) pick random offsets the same way. (lint `random-spot`)
 
 ## Debuffs (F7) and the beacons
 

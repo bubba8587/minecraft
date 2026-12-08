@@ -69,7 +69,7 @@ public class DrownedClientGameTest implements FabricClientGameTest {
 
 			// --- upright: lurking at the shallows' first column, facing the shore -------------------------
 			BlockPos spotColumn = new BlockPos(x, y - 1, z + 4);
-			server.runCommand("summon minecraft:drowned %d.5 %d %d.5 {PersistenceRequired:1b,Silent:1b,Tags:[\"%s\"]}".formatted(x, y - 2, z + 6, TAG));
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:drowned %.2f %d %.2f {PersistenceRequired:1b,Silent:1b,Tags:[\"%s\"]}", x + 0.5, y - 2, z + 6 + 0.5, TAG));
 			context.waitTicks(2);
 			onServer(server, level -> {
 				Drowned drowned = drowned(level);
@@ -91,7 +91,7 @@ public class DrownedClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("drowned-lurk-low");
 
 			// --- sunk: a villager on the shore stares at it ------------------------------------------
-			server.runCommand("summon minecraft:villager %d.5 %d %d.5 {NoAI:1b,Silent:1b,Rotation:[0f,25f],Tags:[\"%s_v\"]}".formatted(x, y, z + 1, TAG));
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:villager %.2f %d %.2f {NoAI:1b,Silent:1b,Rotation:[0f,25f],Tags:[\"%s_v\"]}", x + 0.5, y, z + 1 + 0.5, TAG));
 			context.waitTicks(2);
 			onServer(server, level -> {
 				villager(level).setYHeadRot(0.0F);
@@ -103,7 +103,7 @@ public class DrownedClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("drowned-sunk");
 
 			// --- the grab: the villager turns its back at the edge -----------------------------------------
-			server.runCommand("tp @e[tag=%s_v] %d.5 %d %d.3 180 0".formatted(TAG, x, y, z + 3));
+			server.runCommand(String.format(java.util.Locale.ROOT, "tp @e[tag=%s_v] %.2f %d %.2f 180 0", TAG, x + 0.5, y, z + 3 + 0.3));
 			onServer(server, level -> {
 				villager(level).setYHeadRot(180.0F);
 				return null;
@@ -111,7 +111,7 @@ public class DrownedClientGameTest implements FabricClientGameTest {
 			waitFor(context, server, "grab", level -> DrownedAccess.mind(drowned(level)).state() == DrownedMind.State.DRAG);
 			server.runCommand("effect give @e[tag=%s_v] minecraft:resistance infinite 4 true".formatted(TAG));
 			server.runCommand("effect give @e[tag=%s_v] minecraft:water_breathing infinite 0 true".formatted(TAG));
-			server.runCommand("summon minecraft:drowned %d.5 %d %d.5 {PersistenceRequired:1b,Silent:1b,Tags:[\"%s_h\"]}".formatted(x + 4, y - 9, z + 13, TAG));
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:drowned %.2f %d %.2f {PersistenceRequired:1b,Silent:1b,Tags:[\"%s_h\"]}", x + 4 + 0.5, y - 9, z + 13 + 0.5, TAG));
 			context.waitTicks(6);
 			tp(context, server, x + 4.5, y + 0.6, z + 3.5, 90.0F, 15.0F);
 			context.takeScreenshot("drowned-grab");
@@ -130,7 +130,7 @@ public class DrownedClientGameTest implements FabricClientGameTest {
 			context.waitTicks(30);
 
 			// --- lying: swimming from the pit to its spot ---------------------------------------------
-			server.runCommand("summon minecraft:drowned %d.5 %d %d.5 {PersistenceRequired:1b,Silent:1b,Tags:[\"%s\"]}".formatted(x - 6, y - 7, z + 17, TAG));
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:drowned %.2f %d %.2f {PersistenceRequired:1b,Silent:1b,Tags:[\"%s\"]}", x - 6 + 0.5, y - 7, z + 17 + 0.5, TAG));
 			context.waitTicks(2);
 			onServer(server, level -> {
 				Drowned drowned = drowned(level);
@@ -149,7 +149,7 @@ public class DrownedClientGameTest implements FabricClientGameTest {
 
 			// --- lying: crawling on land toward the water (at night: in daylight it burns on land, vanilla) ----
 			server.runCommand("time set midnight");
-			server.runCommand("summon minecraft:drowned %d.5 %d %d.5 {PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f],Tags:[\"%s\"]}".formatted(x, y, z - 9, TAG));
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:drowned %.2f %d %.2f {PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f],Tags:[\"%s\"]}", x + 0.5, y, z - 9 + 0.5, TAG));
 			context.waitTicks(2);
 			for (int i = 0; i < 25; i++) {
 				onServer(server, level -> {
@@ -182,8 +182,8 @@ public class DrownedClientGameTest implements FabricClientGameTest {
 			context.waitTicks(30);
 
 			// --- lying: a grab on land, dragging a villager back to the water by the ankles -------------------
-			server.runCommand("summon minecraft:drowned %d.5 %d %d.5 {PersistenceRequired:1b,Silent:1b,Rotation:[180f,0f],Tags:[\"%s\"]}".formatted(x + 4, y, z + 1, TAG));
-			server.runCommand("summon minecraft:villager %d.5 %d %d.5 {NoAI:1b,Silent:1b,Rotation:[180f,0f],Tags:[\"%s_v\"]}".formatted(x + 4, y, z - 1, TAG));
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:drowned %.2f %d %.2f {PersistenceRequired:1b,Silent:1b,Rotation:[180f,0f],Tags:[\"%s\"]}", x + 4 + 0.5, y, z + 1 + 0.5, TAG));
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:villager %.2f %d %.2f {NoAI:1b,Silent:1b,Rotation:[180f,0f],Tags:[\"%s_v\"]}", x + 4 + 0.5, y, z - 1 + 0.5, TAG));
 			context.waitTicks(3);
 			onServer(server, level -> {
 				Drowned drowned = drowned(level);
@@ -204,8 +204,8 @@ public class DrownedClientGameTest implements FabricClientGameTest {
 			// --- upright: holding the camera player (survival), from the front --------------------------
 			server.runCommand("gamemode survival @p");
 			server.runCommand("effect give @p minecraft:resistance infinite 4 true");
-			server.runCommand("tp @p %d.5 %d %d.5 120 35".formatted(x, y - 9, z + 11));
-			server.runCommand("summon minecraft:drowned %d.5 %d %d.5 {PersistenceRequired:1b,Silent:1b,Rotation:[180f,0f],Tags:[\"%s\"]}".formatted(x, y - 9, z + 12, TAG));
+			server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f 120 35", x + 0.5, y - 9, z + 11 + 0.5));
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:drowned %.2f %d %.2f {PersistenceRequired:1b,Silent:1b,Rotation:[180f,0f],Tags:[\"%s\"]}", x + 0.5, y - 9, z + 12 + 0.5, TAG));
 			context.waitTicks(5);
 			onServer(server, level -> {
 				Drowned drowned = drowned(level);

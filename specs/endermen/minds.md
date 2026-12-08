@@ -65,7 +65,7 @@ Every state but IDLE and GONE also ends (to IDLE, keeping the block) when the en
 
 ## Not vanilla, and why
 
-- **Set-down spots** are random angles on a ring round the cairn: vanilla's random spots (`LandRandomPos`) are round the mob, and the spot must be outside the design, off the trade pad and within 4 of the cairn's height.
+- **Set-down spots** (`EndermanJobGoal.setDownSpot`) are random angles on a ring round the cairn: vanilla's random spots (`LandRandomPos`) are round the mob, and the spot must be outside the design, off the trade pad and within 4 of the cairn's height. (lint `random-spot`)
 - **Vigil places** sit at an angle fixed by the enderman's id (golden angle), so the ring spreads out and each keeps its place.
 - **Standing spots within reach** check every cell of a 7 x 10 x 7 box (`BlockPos.betweenClosed`) and pick one at random: the reach test needs every candidate, and a random pick keeps endermen from piling onto the same spot.
 - **Job searches** visit every column within 5 nearest first (`BlockPos.withinBoxByManhattanDistance`) plus 16 random columns (`BlockPos.randomBetweenClosed`), and read each column top down against the target world: vanilla's block searches match a block type or tag, not "differs from how it generated".

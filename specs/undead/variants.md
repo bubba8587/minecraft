@@ -61,7 +61,7 @@ Every state but IDLE also ends (to IDLE) when it is riding something, and when a
 
 ### Bogged: not vanilla, and why
 
-- **Hiding spots (`BoggedLurk.findSpot`) are random columns round the player**, not `LandRandomPos`/`DefaultRandomPos`: those sample around the mob (10 tries, best pathfinding value) and `LandRandomPos` refuses water; a hiding spot is around the player and needs an exact shape (1-2 deep water over a floor, or mud by reeds) that few columns have. Reachability is `Travel`.
+- **Hiding spots (`BoggedLurk.findSpot`) are random columns round the player**, not `LandRandomPos`/`DefaultRandomPos`: those sample around the mob (10 tries, best pathfinding value) and `LandRandomPos` refuses water; a hiding spot is around the player and needs an exact shape (1-2 deep water over a floor, or mud by reeds) that few columns have. Reachability is `Travel`. (lint `random-spot`)
 
 ## Numbers (starting values, owner to playtest)
 

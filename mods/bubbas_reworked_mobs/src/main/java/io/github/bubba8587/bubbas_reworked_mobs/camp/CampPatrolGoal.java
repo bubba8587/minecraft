@@ -151,18 +151,25 @@ public final class CampPatrolGoal extends Goal {
 
 	/** The leader's next target: a leg off, pulled back toward the camp when it would leave the territory. */
 	private void newTarget() {
+		// Vanilla's patrol target (PatrollingMonster.findPatrolTarget): a random offset in a square, here at least a leg's minimum off.
 		RandomSource random = mob.getRandom();
-		double angle = random.nextDouble() * Math.PI * 2.0;
-		int leg = CampTuning.PATROL_LEG_MIN + random.nextInt(CampTuning.PATROL_LEG_MAX - CampTuning.PATROL_LEG_MIN + 1);
-		BlockPos next = mob.blockPosition().offset((int) Math.round(Math.cos(angle) * leg), 0, (int) Math.round(Math.sin(angle) * leg));
+		int max = CampTuning.PATROL_LEG_MAX;
+		int ox = -max + random.nextInt(2 * max + 1);
+		int oz = -max + random.nextInt(2 * max + 1);
+		double length = Math.sqrt(ox * ox + oz * oz);
+		if (length < CampTuning.PATROL_LEG_MIN) {
+			ox = length == 0.0 ? CampTuning.PATROL_LEG_MIN : (int) Math.round(ox / length * CampTuning.PATROL_LEG_MIN);
+			oz = length == 0.0 ? 0 : (int) Math.round(oz / length * CampTuning.PATROL_LEG_MIN);
+		}
+		BlockPos next = mob.blockPosition().offset(ox, 0, oz);
 		BlockPos centre = CampPatrols.campCentre(mob);
 		if (centre != null) {
 			double dx = next.getX() - centre.getX();
 			double dz = next.getZ() - centre.getZ();
 			double far = Math.sqrt(dx * dx + dz * dz);
-			double max = CampTuning.PATROL_TERRITORY - CampTuning.PATROL_LEG_MIN;
-			if (far > max) {
-				next = new BlockPos(centre.getX() + (int) (dx / far * max), next.getY(), centre.getZ() + (int) (dz / far * max));
+			double reach = CampTuning.PATROL_TERRITORY - CampTuning.PATROL_LEG_MIN;
+			if (far > reach) {
+				next = new BlockPos(centre.getX() + (int) (dx / far * reach), next.getY(), centre.getZ() + (int) (dz / far * reach));
 			}
 		}
 		setTarget(mob, next);

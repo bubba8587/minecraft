@@ -121,8 +121,7 @@ public class BubbasReworkedMobsClientGameTest implements FabricClientGameTest {
 		for (int i = 0; i < kinds.length; i++) {
 			server.runCommand("summon minecraft:item_frame %d %d %d {Facing:2b,Fixed:1b,Item:{id:\"%s:%s_sleeper\",count:1}}"
 					.formatted(wall.getX() + i, wall.getY() + 1, wall.getZ() - 1, ID, kinds[i]));
-			server.runCommand("summon minecraft:item %d.5 %d %d.5 {NoGravity:1b,PickupDelay:32767,Age:-32768,Item:{id:\"%s:%s_sleeper\",count:1}}"
-					.formatted(wall.getX() + i, wall.getY(), wall.getZ() - 2, ID, kinds[i]));
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:item %.2f %d %.2f {NoGravity:1b,PickupDelay:32767,Age:-32768,Item:{id:\"%s:%s_sleeper\",count:1}}", wall.getX() + i + 0.5, wall.getY(), wall.getZ() - 2 + 0.5, ID, kinds[i]));
 		}
 		context.waitTicks(10);
 		context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(2)); // husk in hand

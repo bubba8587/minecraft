@@ -233,7 +233,7 @@ public final class CampTuning {
 	public static final float PATROL_RIDER_SHARE = 0.5F;
 	/** Chance a zombie or husk rider carries an iron spear. */
 	public static final float PATROL_SPEAR_CHANCE = 0.5F;
-	/** The leader's next point: this far off (min, max)... */
+	/** The leader's next point: at least MIN off, at most MAX along each axis (vanilla's square)... */
 	public static final int PATROL_LEG_MIN = 32;
 	public static final int PATROL_LEG_MAX = 64;
 	/** ...picked again within this of it (vanilla 10)... */

@@ -265,8 +265,8 @@ public class FactoriesClientGameTest implements FabricClientGameTest {
 		tp(context, server, o.getX() + 0.5, o.getY() + 3.5, o.getZ() + 9.5, 180.0F, 35.0F);
 		context.waitTicks(10);
 		for (int i = 0; i < 4; i++) {
-			server.runCommand("particle minecraft:reverse_portal %d.5 %d.2 %d.5 0.7 1.5 0.7 0.02 120 force".formatted(o.getX(), o.getY(), o.getZ() + 3));
-			server.runCommand("particle minecraft:portal %d.5 %d.5 %d.5 1.0 0.2 1.0 0.4 80 force".formatted(o.getX(), o.getY(), o.getZ() + 3));
+			server.runCommand(String.format(java.util.Locale.ROOT, "particle minecraft:reverse_portal %.2f %.2f %.2f 0.7 1.5 0.7 0.02 120 force", o.getX() + 0.5, o.getY() + 0.2, o.getZ() + 3 + 0.5));
+			server.runCommand(String.format(java.util.Locale.ROOT, "particle minecraft:portal %.2f %.2f %.2f 1.0 0.2 1.0 0.4 80 force", o.getX() + 0.5, o.getY() + 0.5, o.getZ() + 3 + 0.5));
 			context.waitTicks(4);
 		}
 		context.takeScreenshot("factory-pad");
