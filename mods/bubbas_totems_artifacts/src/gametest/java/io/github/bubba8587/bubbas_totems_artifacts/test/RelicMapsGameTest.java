@@ -284,6 +284,19 @@ public class RelicMapsGameTest {
 		helper.succeed();
 	}
 
+	/** A vault built over an unticked chunk (a worldgen block entity still pending in a chunk it touches) leaves no pending block entity behind. */
+	@GameTest(structure = TestSupport.NS + ":crypt_field", maxTicks = 20)
+	public void vaultBuildLeavesNoPendingBlockEntities(GameTestHelper helper) {
+		BlockPos door = helper.absolutePos(new BlockPos(16, 1, 14));
+		RelicVaultPiece piece = new RelicVaultPiece(RelicVaultPiece.Kind.SMALL, A, door, 42L);
+		net.minecraft.world.level.levelgen.structure.BoundingBox box = piece.getBoundingBox();
+		net.minecraft.world.level.chunk.LevelChunk chunk = io.github.bubba8587.shared.test.PendingBlockEntities.plant(helper,
+				new BlockPos(box.minX(), box.minY() - 2, box.minZ()));
+		piece.buildNow(helper.getLevel());
+		io.github.bubba8587.shared.test.PendingBlockEntities.assertNoneLeft(helper, chunk);
+		helper.succeed();
+	}
+
 	/**
 	 * A named vault's rune panel: a 2 x 2 of polished tuff on the back wall, at most half its runes carved (each the right
 	 * one), the map shows the same code; the vault stays shut until the last right rune is chiselled, then opens for
