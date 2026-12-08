@@ -288,7 +288,7 @@ public class SitePiece extends StructurePiece {
 			if (b.roll(dead, 17) < 0.5F) {
 				gear.put(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
 			}
-			RestingDead.place(b.level, g, aside, gear);
+			RestingDead.place(b.level, g, aside, b.roll(dead, 18), gear);
 		}
 	}
 

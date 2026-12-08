@@ -18,7 +18,7 @@ A **flagpole** is a short stone pole standing on a summit, with the lantern that
 
 - Only on the highest block within 24 blocks, and only at height 100 or more (sea level is 63; plains and forests sit around 64 to 80), so flagpoles crown hills and mountain tops.
 - A pole of 3 to 5 biome-matched walls (sandstone in deserts, red sandstone in badlands, cobblestone and mossy cobblestone elsewhere), a few stones round its foot, and a lantern on the ground 2 blocks away.
-- A resting dead lies near most poles: a skeleton that never wakes, sometimes in a leather cap and boots ([[Bubba's Reworked Mobs]]).
+- A resting dead rests near most poles: a skeleton that never wakes, sitting, lying on its back or face down, sometimes in a leather cap and boots ([[Bubba's Reworked Mobs]]).
 - Some flagpoles (roughly 1 in 10, when the summit has a clear view down) also have a [[Look-Through]] from the peak: a small stone frame a few blocks from the pole, framing a carved pumpkin far below in the valley.
 
 ## Solving
