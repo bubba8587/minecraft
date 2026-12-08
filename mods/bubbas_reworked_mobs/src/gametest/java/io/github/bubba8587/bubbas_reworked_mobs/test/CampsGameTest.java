@@ -377,6 +377,66 @@ public class CampsGameTest {
 	}
 
 	/**
+	 * The field reset puts back every block a camp reads or carves, under the field and round it, so a camp built on it
+	 * comes out the same each time, here once chunk by chunk forwards and once backwards (two seeds, every kind and size;
+	 * blocks compared, not their states: a wall's or fence's sides at a chunk edge follow build order, as in worldgen).
+	 */
+	@GameTest(structure = FIELD, maxTicks = 20)
+	public void aResetFieldBuildsTheSameCampEveryTime(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos at = helper.absolutePos(new BlockPos(16, 8, 24));
+		List<String> diffs = new ArrayList<>();
+		for (CampKind kind : CampKind.values()) {
+			for (CampTuning.Size size : CampTuning.Size.values()) {
+				for (long seed = 0; seed < 2; seed++) {
+					long s = seed * 104729L + kind.ordinal() * 31L + size.ordinal();
+					java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> first = new java.util.HashMap<>();
+					BoundingBox box = null;
+					for (int order = 0; order < 2; order++) {
+						resetField(helper);
+						io.github.bubba8587.shared.test.SettledLight.now(helper);
+						int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 1;
+						CampPiece piece = new CampPiece(s, new BlockPos(at.getX(), ground, at.getZ()), kind, size, CampCommand.liveGround(level));
+						box = piece.getBoundingBox();
+						List<net.minecraft.world.level.ChunkPos> chunks = new ArrayList<>();
+						for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+							for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
+								chunks.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+							}
+						}
+						if (order == 1) {
+							java.util.Collections.reverse(chunks);
+						}
+						for (net.minecraft.world.level.ChunkPos chunk : chunks) {
+							BoundingBox chunkBox = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ());
+							piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), chunkBox, chunk, at);
+						}
+						int n = 0;
+						List<String> few = new ArrayList<>();
+						for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+							var st = level.getBlockState(p);
+							if (order == 0) {
+								first.put(p.immutable(), st);
+							} else if (first.get(p).getBlock() != st.getBlock()) {
+								n++;
+								if (few.size() < 6) {
+									few.add(p.subtract(at).toShortString() + " " + first.get(p).getBlock().getDescriptionId().replaceFirst("^.*[.]", "") + "->" + st.getBlock().getDescriptionId().replaceFirst("^.*[.]", ""));
+								}
+							}
+						}
+						if (order == 1 && n > 0) {
+							diffs.add(kind.id() + "/" + size.id() + "/" + s + ": " + n + " blocks differ, e.g. " + few);
+						}
+					}
+				}
+			}
+		}
+		resetField(helper);
+		helper.assertTrue(diffs.isEmpty(), diffs.size() + " camps came out differently the second time: " + diffs.subList(0, Math.min(3, diffs.size())));
+		helper.succeed();
+	}
+
+	/**
 	 * Stables: every large camp and some medium ones have one (none small, none in Nether outposts); its
 	 * mounts appear with the roster, 1 or 2, the kind's undead mount or a captive horse or donkey, all leashed to the
 	 * tether post, persistent, under the roof and off the roster. They are re-made only when the stable has none and
@@ -631,17 +691,19 @@ public class CampsGameTest {
 
 	/** Round the field: the gap vanilla's test grid leaves between test areas (5 blocks), short of the next test's area. */
 	private static final int MARGIN = 5;
+	/** Under the field (its bottom is y 0): as deep as a camp's dungeon floors reach below its ground at y 7. */
+	private static final int UNDER = 20;
 
 	/**
-	 * Puts the camp field back as it was (stone, dirt, grass, air above), clears what camps left round it, and removes
-	 * the entities on it; never past {@link #MARGIN}, where another test stands.
+	 * Puts the camp field back as it was (stone, dirt, grass, air above), down through every block a camp's dungeon
+	 * reads or carves, clears what camps left round it, and removes the entities on it; never past {@link #MARGIN},
+	 * where another test stands.
 	 */
 	static void resetField(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		for (int x = -MARGIN; x < 32 + MARGIN; x++) {
 			for (int z = -MARGIN; z < 48 + MARGIN; z++) {
-				boolean field = x >= 0 && x < 32 && z >= 0 && z < 48;
-				for (int y = field ? 0 : 8; y < 32; y++) {
+				for (int y = -UNDER; y < 32; y++) {
 					var state = y < 5 ? Blocks.STONE.defaultBlockState() : y < 7 ? Blocks.DIRT.defaultBlockState() : y == 7 ? Blocks.GRASS_BLOCK.defaultBlockState()
 							: Blocks.AIR.defaultBlockState();
 					BlockPos pos = helper.absolutePos(new BlockPos(x, y, z));
@@ -651,7 +713,7 @@ public class CampsGameTest {
 				}
 			}
 		}
-		BoundingBox box = new BoundingBox(helper.absolutePos(new BlockPos(-MARGIN, 0, -MARGIN))).encapsulate(helper.absolutePos(new BlockPos(31 + MARGIN, 31, 47 + MARGIN)));
+		BoundingBox box = new BoundingBox(helper.absolutePos(new BlockPos(-MARGIN, -UNDER, -MARGIN))).encapsulate(helper.absolutePos(new BlockPos(31 + MARGIN, 31, 47 + MARGIN)));
 		BoundingBox field = new BoundingBox(helper.absolutePos(new BlockPos(0, 0, 0))).encapsulate(helper.absolutePos(new BlockPos(31, 31, 47)));
 		// the margin: only this field's camp mobs
 		for (Entity e : level.getEntitiesOfClass(Entity.class, net.minecraft.world.phys.AABB.of(box), e -> !(e instanceof net.minecraft.world.entity.player.Player))) {

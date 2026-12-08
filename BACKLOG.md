@@ -20,6 +20,7 @@ Each with the default that stands until the owner says otherwise.
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
 - **Ancient Fabricators:** a test world station.
+- **Flake `soulCampfireSetsSoulBurning`** (core; `specs/quality.md`, "Flaky tests"): no mechanism found yet; next, loops of the core suite beside the camp tests.
 
 ### Bubba's Reworked Beacons
 - Player docs: a gem-in-beacon screen screenshot (client test) once the beacon screen is final.

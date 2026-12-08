@@ -5,7 +5,7 @@ Part of the [test world spec](README.md).
 
 A second test world from normal generation, for seeing our things where the game puts them (owner).
 
-- **Run:** `python tools/build-naturalworld.py` (`--no-build`, `--keep`, `--seed N`; default seed 20261122). About 90 s.
+- **Run:** `python tools/build-naturalworld.py` (`--no-build`, `--keep`, `--seed N`; default seed 20261122). About 4 to 5 min (2026-12-08: server up in 49 s, 262 s of generation).
 - **Pristine copy:** `testworlds/bubba-natural-world/`, **gitignored** (rebuilt from the seed). `tools/install-to-modrinth.ps1` installs it as the save "Bubba Natural World" when missing; `-ResetWorld` writes over it too.
 - **Game rules:** vanilla throughout (owner: no odd game rules): time, weather and mob spawning all run, so the world plays like a real one and the Fabricator runs. It starts at morning (`time set 1000`) in clear weather. Creative, cheats on.
 - **How it's built:** the same headless server as the flat world, on a normal world. The build server never pauses (`pause-when-empty-seconds=-1`).
@@ -25,7 +25,7 @@ A second test world from normal generation, for seeing our things where the game
   4. It reads each spot's surface height while its chunks are loaded (a marker summoned `positioned over motion_blocking_no_leaves`), so every sign is a plain `tp @s X Y Z`. A heightmap lookup at click time did nothing, because the spot's chunks aren't loaded from spawn.
   5. It places one persistent giant spider (`spider giant`, 5 blocks east of the taiga example), so one is always there to see.
   6. It lays a polished andesite platform at world spawn with a click sign per example that teleports there.
-  7. It saves, then keeps only fully generated chunks in the region files. `/locate` leaves about 10,000 part-generated chunks behind (about 85 % of the size), and they'd finish generating on a visit anyway: this took the world from 51 MB to 7.5 MB (829 chunks) at last measure.
+  7. It saves, then keeps only fully generated chunks in the region files. `/locate` leaves many part-generated chunks behind (most of the size), and they'd finish generating on a visit anyway: at last measure (2026-12-08) it kept 1318 full chunks and dropped 15,448, for a 12.3 MB world.
   8. The found spots are written to `SPOTS.txt` in the world.
 - **Where signs land:**
   - camps: 3 blocks south of the fire;
