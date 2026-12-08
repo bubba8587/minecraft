@@ -9,6 +9,7 @@ import io.github.bubba8587.bubbas_world_tweaks.rope.HangingRopeBlock;
 import io.github.bubba8587.bubbas_world_tweaks.rope.RopeAnchorEntity;
 import io.github.bubba8587.bubbas_world_tweaks.rope.RopeSwingPhysics;
 import io.github.bubba8587.bubbas_world_tweaks.rope.Ropes;
+import io.github.bubba8587.bubbas_world_tweaks.rope.SwingingVineFeature;
 import io.github.bubba8587.bubbas_world_tweaks.test.mixin.FloatingCheckAccess;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -563,5 +564,70 @@ public class RopeGameTest {
 					golem.removeLeash();
 				})
 				.thenSucceed();
+	}
+
+	private static BlockPos leafAt(GameTestHelper helper, BlockPos rel) {
+		BlockPos abs = helper.absolutePos(rel);
+		helper.getLevel().setBlock(abs, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+		return abs;
+	}
+
+	/** A natural vine only spans where its sag and leaf curtain have room, not just its straight line. */
+	@GameTest(maxTicks = 20)
+	public void aNaturalVineNeedsRoomUnderItsSag(GameTestHelper helper) {
+		BlockPos a = leafAt(helper, new BlockPos(1, 6, 1));
+		BlockPos b = leafAt(helper, new BlockPos(6, 6, 1));
+		helper.assertTrue(SwingingVineFeature.hasClearSpan(helper.getLevel(), a, b), "open air under the span should be clear");
+		helper.setBlock(new BlockPos(4, 4, 1), Blocks.STONE);
+		helper.assertTrue(!SwingingVineFeature.hasClearSpan(helper.getLevel(), a, b),
+				"a block 2 under the line, where the vine sags and its curtain hangs, should refuse the span");
+		helper.succeed();
+	}
+
+	/** Unhooking a span's end the player can't take (already holding another rope) changes nothing. */
+	@GameTest(maxTicks = 20)
+	public void aRefusedUnhookLeavesTheSpanAsItWas(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos a = leafAt(helper, new BlockPos(1, 6, 1));
+		BlockPos b = leafAt(helper, new BlockPos(6, 6, 1));
+		RopeAnchorEntity span = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		span.configureSpan(a, b, true, 0, false);
+		level.addFreshEntity(span);
+		BlockPos other = leafAt(helper, new BlockPos(3, 6, 5));
+		RopeAnchorEntity held = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		held.configure(other, true, 8, 0, false);
+		level.addFreshEntity(held);
+		held.deployHanging();
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setPos(Vec3.atBottomCenterOf(other.below(3)));
+		helper.assertTrue(held.startSwing(player), "the player should take the hanging vine");
+		helper.assertTrue(!span.detachEndToSwing(a, player), "holding one vine, the player should not take a second");
+		helper.assertTrue(span.mode() == RopeAnchorEntity.MODE_SPANNED && span.anchorPos().equals(a) && span.farAnchorPos().equals(b),
+				"the span should keep both its ends, is " + span.anchorPos() + " to " + span.farAnchorPos() + " mode " + span.mode());
+		held.stopSwing();
+		held.gather(null);
+		span.gather(null);
+		helper.succeed();
+	}
+
+	/** Clicking a rope out of reach does nothing at all: a glide goes on. */
+	@GameTest(maxTicks = 20)
+	public void aRopeOutOfReachDoesNotEndAGlide(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos leaf = leafAt(helper, new BlockPos(1, 6, 1));
+		RopeAnchorEntity rope = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		rope.configure(leaf, true, 2, 0, false);
+		level.addFreshEntity(rope);
+		rope.deployHanging();
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+		player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(7, 2, 7))));
+		player.startFallFlying();
+		helper.assertTrue(player.isFallFlying(), "the player should be gliding");
+		helper.assertTrue(!rope.startSwing(player), "a rope out of reach should not be taken");
+		helper.assertTrue(player.isFallFlying(), "a rope out of reach should not end the glide");
+		rope.gather(null);
+		helper.succeed();
 	}
 }

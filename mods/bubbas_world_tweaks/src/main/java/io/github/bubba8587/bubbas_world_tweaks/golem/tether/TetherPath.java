@@ -202,7 +202,7 @@ public final class TetherPath {
 					}
 					double t = steps == 0 ? 0.5 : (double) s / steps;
 					Vec3 pt = end.lerp(start, t);
-					level.sendParticles(particle, pt.x, pt.y, pt.z, 1, 0.02, 0.02, 0.02, 0.0);
+					send(level, players, rangeSqr, particle, pt, 0.02);
 				}
 				double firstBead = pulseFromGolem - (distFromGolem % pulsePeriod);
 				if (firstBead < 0.0) {
@@ -212,11 +212,20 @@ public final class TetherPath {
 					double t = d / len;
 					Vec3 pt = end.lerp(start, t);
 					Vec3 towardHome = start.subtract(end).normalize().scale(0.06);
-					level.sendParticles(particle, pt.x, pt.y, pt.z, 1, 0.0, 0.0, 0.0, 0.0);
-					level.sendParticles(particle, pt.x + towardHome.x, pt.y + towardHome.y, pt.z + towardHome.z, 1, 0.0, 0.0, 0.0, 0.0);
+					send(level, players, rangeSqr, particle, pt, 0.0);
+					send(level, players, rangeSqr, particle, pt.add(towardHome), 0.0);
 				}
 			}
 			distFromGolem += len;
+		}
+	}
+
+	/** One dot to each player within the trail's range of it (past vanilla's 32-block particle limit, which would cut the line short). */
+	private static void send(ServerLevel level, List<ServerPlayer> players, double rangeSqr, ParticleOptions particle, Vec3 pt, double spread) {
+		for (ServerPlayer player : players) {
+			if (player.position().distanceToSqr(pt) <= rangeSqr) {
+				level.sendParticles(player, particle, true, false, pt.x, pt.y, pt.z, 1, spread, spread, spread, 0.0);
+			}
 		}
 	}
 

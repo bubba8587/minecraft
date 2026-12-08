@@ -2,6 +2,7 @@
 package io.github.bubba8587.bubbas_world_tweaks.test;
 
 import io.github.bubba8587.bubbas_world_tweaks.glimmer.GlimmerEntity;
+import io.github.bubba8587.bubbas_world_tweaks.glimmer.GlimmerLights;
 import io.github.bubba8587.bubbas_world_tweaks.glimmer.Glimmers;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
@@ -168,13 +170,55 @@ public class GlimmerGameTest {
 				helper.assertTrue(nether != null, "the test server should have a Nether");
 				Entity copy = glimmer.teleport(new TeleportTransition(nether, new Vec3(0.5, 100.0, 0.5), Vec3.ZERO, 0.0F, 0.0F, TeleportTransition.DO_NOTHING));
 				if (copy instanceof GlimmerEntity g) {
-					arrived[0] = "lit=" + g.litPos() + " target=" + g.targetPos();
+					arrived[0] = "lit=" + g.litPos() + " target=" + g.targetPos() + " state=" + g.state() + " stage=" + g.lightStage();
 					g.discard();
 				}
 			}
 			helper.assertTrue(arrived[0] != null, "the Glimmer should arrive in the Nether");
 			helper.assertTrue(!level.getBlockState(lit[0]).is(Blocks.LIGHT), "its light should go out in the Overworld");
-			helper.assertTrue(arrived[0].equals("lit=null target=null"), "in the Nether it should not keep its Overworld light or spot, " + arrived[0]);
+			helper.assertTrue(arrived[0].equals("lit=null target=null state=FOLLOWING stage=0"),
+					"in the Nether it should follow again, unlit, with no Overworld light or spot, " + arrived[0]);
+		});
+	}
+
+	/** A light let go of in an unloaded chunk is not loaded to clear: it goes out the next time its chunk loads. */
+	@GameTest(maxTicks = 200)
+	public void aLightLetGoOfInAnUnloadedChunkGoesOutWhenItLoads(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos far = new BlockPos(1_000_000, 100, 1_000_000);
+		int cx = far.getX() >> 4;
+		int cz = far.getZ() >> 4;
+		helper.assertTrue(!level.isLoaded(far), "the far spot should start unloaded");
+		GlimmerLights.putOut(level, far);
+		helper.assertTrue(!level.isLoaded(far), "putting a light out should not load its chunk");
+		helper.assertTrue(GlimmerLights.get(level).isPending(far), "a light in an unloaded chunk should wait for it to load");
+		level.setChunkForced(cx, cz, true);
+		level.getChunk(cx, cz);
+		level.setBlockAndUpdate(far, Blocks.LIGHT.defaultBlockState());
+		helper.succeedWhen(() -> {
+			helper.assertTrue(!level.getBlockState(far).is(Blocks.LIGHT), "the light should go out once its chunk is loaded");
+			helper.assertTrue(!GlimmerLights.get(level).isPending(far), "the light should no longer be waiting");
+			level.setChunkForced(cx, cz, false);
+		});
+	}
+
+	/** A Glimmer lights only air or its own light: a waterlogged or player-placed light block is left as it was. */
+	@GameTest(maxTicks = 120)
+	public void aGlimmerNeverTakesOverALightItDidNotPlace(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos spot = new BlockPos(2, 2, 2);
+		BlockState placed = Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 3).setValue(LightBlock.WATERLOGGED, true);
+		helper.setBlock(spot, placed);
+		GlimmerEntity glimmer = helper.spawn(Glimmers.GLIMMER, spot);
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		glimmer.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		helper.runAfterDelay(60, () -> {
+			helper.assertTrue(helper.getBlockState(spot).equals(placed), "the player's waterlogged light should be untouched, is " + helper.getBlockState(spot));
+			glimmer.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+			helper.runAfterDelay(2, () -> {
+				helper.assertTrue(helper.getBlockState(spot).equals(placed), "following again, it should not clear the player's light");
+				helper.succeed();
+			});
 		});
 	}
 }

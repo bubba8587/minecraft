@@ -103,7 +103,7 @@ Other mods (Infused Gems, Totems & Artifacts, Reworked Mobs) supply beacon items
 - A beacon is listed from its first pulse with a working item until it goes idle, is broken or unloads; an entry that missed two pulses counts as gone.
 - Cheap enough for spawn checks: one list per level, one box test per active beacon.
 
-**`BeaconSlots`** (server): `get(level, pos)` reads the item in a beacon, and `set(level, pos, stack)` puts one in (false when there's no beacon there). For structures that come with a loaded beacon: Reworked Mobs' Ancient Fabricators put their Fabricator Heart in theirs.
+**`BeaconSlots`** (server): `get(level, pos)` reads the item in a beacon, and `set(level, pos, stack)` puts one in (false when there's no beacon there, or it hangs upside down: it has no slot to take the item back out of; `BeaconGameTest.anUpsideDownBeaconTakesNoItemFromAnotherMod`). For structures that come with a loaded beacon: Reworked Mobs' Ancient Fabricators put their Fabricator Heart in theirs.
 
 **Standalone payments are a payload too** (`beacon/StandalonePayload`, registered under the same key in this mod's own `fabric.mod.json`), so the hook is exercised by this mod's own tests.
 

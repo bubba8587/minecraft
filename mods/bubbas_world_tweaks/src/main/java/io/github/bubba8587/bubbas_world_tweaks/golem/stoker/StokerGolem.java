@@ -537,7 +537,7 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 
 	@Override
 	public boolean hasContainerOpen(ContainerOpenersCounter container, BlockPos blockPos) {
-		if (this.openedPos == null) {
+		if (this.openedPos == null || !this.level().isLoaded(this.openedPos)) {
 			return false;
 		}
 		BlockState state = this.level().getBlockState(this.openedPos);

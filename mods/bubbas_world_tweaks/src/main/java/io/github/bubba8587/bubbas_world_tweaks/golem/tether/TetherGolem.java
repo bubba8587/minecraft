@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -62,6 +63,8 @@ public class TetherGolem extends AbstractGolem {
 	/** Live breadcrumb path from stations[stationIndex] while following, or active transit path while reeling. */
 	private final TetherPath path = new TetherPath();
 	private int transitTargetIndex = -1;
+	/** The station a trip was heading for when its lead was cut: leashed again, it carries on there. */
+	private int resumeIndex = -1;
 
 	private final Phases<State> mind;
 	private @Nullable UUID ownerUuid;
@@ -392,7 +395,15 @@ public class TetherGolem extends AbstractGolem {
 		return this.reelStuckTicks;
 	}
 
+	/** The lead came off mid-trip (cut, or its cargo not loaded yet): it parks, remembering where the trip was going. */
+	private void leadCut() {
+		int heading = this.transitTargetIndex;
+		this.mind.go(State.PARKED, "lead cut");
+		this.resumeIndex = heading >= 0 && heading < this.stations.size() ? heading : -1;
+	}
+
 	private void cancelReel() {
+		this.resumeIndex = -1;
 		if (this.transitTargetIndex >= 0 && this.transitTargetIndex != this.stationIndex && !this.stations.isEmpty()) {
 			restoreReturnPath(this.stationIndex, this.transitTargetIndex);
 		}
@@ -419,6 +430,26 @@ public class TetherGolem extends AbstractGolem {
 		if (this.mind.go(State.GIVING_UP, reason)) {
 			this.playSound(SoundEvents.LODESTONE_COMPASS_LOCK, 0.8F, 0.55F);
 		}
+	}
+
+	/** Rebuilds {@link #path} for the rest of an interrupted trip: from {@code stations[to]} back along the leg to where it is now. */
+	private void restorePathToward(int from, int to) {
+		List<Vec3> nodes = forwardLeg(from, to).reversed().nodes();
+		Vec3 here = this.centerPos();
+		int best = 0;
+		double bestDist = Double.MAX_VALUE;
+		for (int i = 0; i < nodes.size(); i++) {
+			double d = nodes.get(i).distanceToSqr(here);
+			if (d < bestDist) {
+				bestDist = d;
+				best = i;
+			}
+		}
+		this.path.clear();
+		for (int i = 0; i <= best; i++) {
+			this.path.addNode(nodes.get(i));
+		}
+		this.path.addNode(here);
 	}
 
 	/** Rebuilds {@link #path} anchored at {@code stations[from]} up to our current position after an aborted transit. */
@@ -534,7 +565,7 @@ public class TetherGolem extends AbstractGolem {
 			case REELING -> this.tickReel(server, cargo);
 			case FLINCH -> {
 				if (cargo.isEmpty()) {
-					this.mind.go(State.PARKED, "lead cut");
+					this.leadCut();
 					return;
 				}
 				this.setDeltaMovement(Vec3.ZERO);
@@ -557,7 +588,17 @@ public class TetherGolem extends AbstractGolem {
 		if (cargo.isEmpty() || this.reelSuppressed || this.stations.isEmpty()) {
 			return false;
 		}
-		if (!atCurrentStation()) {
+		int resume = this.resumeIndex;
+		this.resumeIndex = -1;
+		if (!atCurrentStation() && resume >= 0 && resume < this.stations.size() && resume != this.stationIndex) {
+			// Its last trip was cut short: on to where it was going, not back
+			if (!isStationClearOrUnloaded(server, this.stations.get(resume))) {
+				this.resumeIndex = resume;
+				return false;
+			}
+			restorePathToward(this.stationIndex, resume);
+			this.transitTargetIndex = resume;
+		} else if (!atCurrentStation()) {
 			if (!isStationClearOrUnloaded(server, this.stations.get(this.stationIndex))) {
 				return false;
 			}
@@ -581,7 +622,7 @@ public class TetherGolem extends AbstractGolem {
 	/** The wait before a trip: rising chimes, the lead still on, the destination still clear. */
 	private void tickCountdown(ServerLevel server, List<Entity> cargo) {
 		if (cargo.isEmpty() || this.stations.isEmpty()) {
-			this.mind.go(State.PARKED, "lead cut");
+			this.leadCut();
 			return;
 		}
 		if (!isDestinationClear(server)) {
@@ -764,7 +805,7 @@ public class TetherGolem extends AbstractGolem {
 	/** Follows {@link #path} in reverse toward index 0 (destination Lodestone) while towing leashed cargo. */
 	private void tickReel(ServerLevel server, List<Entity> cargo) {
 		if (this.stations.isEmpty() || cargo.isEmpty()) {
-			this.mind.go(State.PARKED, "lead cut");
+			this.leadCut();
 			return;
 		}
 		if (!isDestinationClear(server)) {
@@ -836,7 +877,7 @@ public class TetherGolem extends AbstractGolem {
 	/** Arrived: holds still over its Lodestone with its riders still hanging on the lead, until they have landed (or LANDING's limit). */
 	private void tickLanding(ServerLevel server, List<Entity> cargo) {
 		if (cargo.isEmpty()) {
-			this.mind.go(State.PARKED, "lead cut");
+			this.leadCut();
 			return;
 		}
 		this.setDeltaMovement(Vec3.ZERO);
@@ -988,8 +1029,10 @@ public class TetherGolem extends AbstractGolem {
 		}
 	}
 
+	/** Room to glide into: nothing solid, and not lava (it never leads its player through lava). */
 	private static boolean isOpen(ServerLevel server, BlockPos pos) {
-		return server.getBlockState(pos).getCollisionShape(server, pos).isEmpty();
+		BlockState state = server.getBlockState(pos);
+		return state.getCollisionShape(server, pos).isEmpty() && !state.getFluidState().is(FluidTags.LAVA);
 	}
 
 	public Vec3 centerPos() {
@@ -1065,6 +1108,22 @@ public class TetherGolem extends AbstractGolem {
 		}
 	}
 
+	/** New copy after a dimension change: its Lodestones and lines are in the dimension it left, so it starts afresh. */
+	@Override
+	public void restoreFrom(Entity oldEntity) {
+		super.restoreFrom(oldEntity);
+		this.stations.clear();
+		this.legs.clear();
+		this.closingLeg = null;
+		this.path.clear();
+		this.stationIndex = 0;
+		this.transitTargetIndex = -1;
+		this.resumeIndex = -1;
+		if (!this.level().isClientSide() && this.onTrip()) {
+			this.mind.go(State.PARKED, "changed dimension");
+		}
+	}
+
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
@@ -1089,6 +1148,7 @@ public class TetherGolem extends AbstractGolem {
 		output.putInt("state_ticks", saved == this.mind.state() ? this.mind.ticksIn() : 0);
 		output.putBoolean("reel_suppressed", this.reelSuppressed);
 		output.putInt("transit_target", this.transitTargetIndex);
+		output.putInt("resume_index", this.resumeIndex);
 		if (!this.path.isEmpty()) {
 			output.putIntArray("path", this.path.encode());
 		}
@@ -1123,6 +1183,7 @@ public class TetherGolem extends AbstractGolem {
 		this.setFollowing(input.getBooleanOr("following", false));
 		this.reelSuppressed = input.getBooleanOr("reel_suppressed", false);
 		this.transitTargetIndex = input.getIntOr("transit_target", -1);
+		this.resumeIndex = input.getIntOr("resume_index", -1);
 		State loaded = State.PARKED;
 		int ticks = input.getIntOr("state_ticks", 0);
 		String name = input.getStringOr("state", "");

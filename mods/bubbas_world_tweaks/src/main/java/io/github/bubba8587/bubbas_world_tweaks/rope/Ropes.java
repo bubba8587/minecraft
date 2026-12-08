@@ -85,7 +85,7 @@ public final class Ropes {
 		});
 		BiomeModifications.addFeature(
 				BiomeSelectors.includeByKey(Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE,
-						Biomes.SWAMP, Biomes.MANGROVE_SWAMP, Biomes.LUSH_CAVES),
+						Biomes.SWAMP, Biomes.MANGROVE_SWAMP),
 				GenerationStep.Decoration.VEGETAL_DECORATION,
 				SWINGING_VINE_PLACED);
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
@@ -112,7 +112,7 @@ public final class Ropes {
 		RopeAnchorEntity swinging = RopeSwingPhysics.activeSwing(player);
 		if (swinging != null && isValidAnchorBlock(state, swinging.isVine()) && !pos.equals(swinging.anchorPos())) {
 			if (level.isClientSide()) {
-				return InteractionResult.SUCCESS;
+				return swinging.couldAttachFarEnd(pos) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 			}
 			if (swinging.attachFarEnd(pos)) {
 				return InteractionResult.SUCCESS;
@@ -123,10 +123,15 @@ public final class Ropes {
 		// 2. Holding Rope or Swinging Vine on a valid anchor -> attach new or extend existing
 		if (held.getItem() instanceof RopeItem ropeItem && isValidAnchorBlock(state, ropeItem.isVine())) {
 			boolean vine = ropeItem.isVine();
-			if (level.isClientSide()) {
-				return InteractionResult.SUCCESS;
-			}
 			RopeAnchorEntity existing = findAnchorAt(level, pos);
+			if (level.isClientSide()) {
+				// The client answers as the server will, so a refused click falls through to the off hand
+				boolean acts = existing != null
+						? existing.isVine() == vine && existing.mode() == RopeAnchorEntity.MODE_HANGING
+								&& existing.ropeLength() < WorldTweaksTuning.ROPE_MAX_LENGTH
+						: ((HangingRopeBlock) (vine ? HANGING_VINE : HANGING_ROPE)).canHangIn(level.getBlockState(pos.below()));
+				return acts ? InteractionResult.SUCCESS : InteractionResult.PASS;
+			}
 			if (existing != null) {
 				if (existing.isVine() == vine && existing.extend()) {
 					if (!player.getAbilities().instabuild) {

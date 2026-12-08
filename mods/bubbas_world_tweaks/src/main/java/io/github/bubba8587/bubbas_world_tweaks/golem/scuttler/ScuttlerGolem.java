@@ -69,7 +69,6 @@ public class ScuttlerGolem extends AbstractGolem {
 	private static final double CENTRED_SQ = 0.04;
 	private static final int CENTRE_TICKS = 20;
 	/** How far from its drop-off (across) it counts as being there, to head home underground when it can't walk home. */
-	private static final double NEAR_DROPOFF = WorldTweaksTuning.SCUTTLER_PATCH_RADIUS + WorldTweaksTuning.SCUTTLER_REACH;
 
 	private static final EntityDataAccessor<Integer> DATA_PHASE = SynchedEntityData.defineId(ScuttlerGolem.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> DATA_PHASE_START = SynchedEntityData.defineId(ScuttlerGolem.class, EntityDataSerializers.LONG);
@@ -350,13 +349,24 @@ public class ScuttlerGolem extends AbstractGolem {
 		return !level.isLoaded(this.dropoff) || ScuttlerStations.isDropoff(level, this.dropoff) && this.patchNear(level, this.dropoff) != null;
 	}
 
-	/** The nearest usable patch by a station, skipping patches it recently failed to reach. */
+	/** The nearest usable patch by a station, skipping patches it recently failed to reach; null when the station's area isn't loaded. */
 	private @Nullable BlockPos patchNear(ServerLevel level, @Nullable BlockPos station) {
-		if (station == null || this.pickup == null || this.dropoff == null) {
+		if (station == null || this.pickup == null || this.dropoff == null || !areaLoaded(level, station, WorldTweaksTuning.SCUTTLER_PATCH_RADIUS)) {
 			return null;
 		}
 		long now = level.getGameTime();
 		return ScuttlerStations.patchNear(level, station, this.pickup, this.dropoff, pos -> this.patchWalks.skipped(pos, now));
+	}
+
+	/** Every chunk within {@code radius} of pos is loaded, so looking there loads nothing. */
+	static boolean areaLoaded(ServerLevel level, BlockPos pos, int radius) {
+		return level.hasChunksAt(pos.offset(-radius, 0, -radius), pos.offset(radius, 0, radius));
+	}
+
+	/** A patch to come up on at the other end, or the other end unloaded and too far to tell (it is checked again on arrival). */
+	private boolean patchAtOtherEnd(ServerLevel level) {
+		BlockPos to = this.destination();
+		return to != null && (!areaLoaded(level, to, WorldTweaksTuning.SCUTTLER_PATCH_RADIUS) || this.patchNear(level, to) != null);
 	}
 
 	/** Where it comes up at the end of a trip: a clear patch by its destination, or null to stay under a while longer. */
@@ -382,7 +392,7 @@ public class ScuttlerGolem extends AbstractGolem {
 			case SINK -> {
 				if (this.patch == null || !this.onPatch(this.patch) || !ScuttlerStations.isPatch(level, this.patch, this.pickup, this.dropoff)) {
 					this.act(level, Then.GO_SINK);
-				} else if (this.patchNear(level, this.destination()) == null) {
+				} else if (!this.patchAtOtherEnd(level)) {
 					this.waitFor(Then.SINK, "no patch at the other end");
 				} else {
 					this.next = Then.SINK;
@@ -626,10 +636,8 @@ public class ScuttlerGolem extends AbstractGolem {
 		}
 		double reach = WorldTweaksTuning.SCUTTLER_REACH;
 		if (this.distanceToSqr(Vec3.atCenterOf(this.pickup)) > reach * reach) {
-			long now = level.getGameTime();
-			double dx = this.getX() - (this.dropoff.getX() + 0.5);
-			double dz = this.getZ() - (this.dropoff.getZ() + 0.5);
-			if (this.homeWalks.skipped(this.pickup, now) && dx * dx + dz * dz <= NEAR_DROPOFF * NEAR_DROPOFF) {
+			if (this.homeWalks.skipped(this.pickup, level.getGameTime()) || !areaLoaded(level, this.pickup, 1)) {
+				// It can't walk home: it goes home underground from a patch by its drop-off
 				this.act(level, Then.GO_SINK);
 			}
 			return;
@@ -718,7 +726,7 @@ public class ScuttlerGolem extends AbstractGolem {
 				this.act(level, Then.GO_SINK);
 				return;
 			}
-			if (this.patchNear(level, this.destination()) == null) {
+			if (!this.patchAtOtherEnd(level)) {
 				this.waitFor(Then.SINK, "no patch at the other end");
 				return;
 			}
@@ -735,7 +743,8 @@ public class ScuttlerGolem extends AbstractGolem {
 
 	/** Fully under: into transit to the patch by its destination; with none there any more, it comes back up where it is. */
 	private void travel(ServerLevel level) {
-		BlockPos target = this.arrivalPatch(level);
+		BlockPos to = this.destination();
+		BlockPos target = to != null && !areaLoaded(level, to, WorldTweaksTuning.SCUTTLER_PATCH_RADIUS) ? to : this.arrivalPatch(level);
 		if (target == null || !ScuttlerTransit.send(level, this, target)) {
 			this.next = Then.GO_SINK;
 			this.go(State.SURFACING, "nowhere to come up");
@@ -893,6 +902,7 @@ public class ScuttlerGolem extends AbstractGolem {
 		public boolean canUse() {
 			ScuttlerGolem golem = ScuttlerGolem.this;
 			return golem.pickup != null && golem.mind.is(State.IDLE) && !golem.mind.settling()
+					&& golem.level() instanceof ServerLevel level && areaLoaded(level, golem.pickup, 1)
 					&& golem.distanceToSqr(Vec3.atCenterOf(golem.pickup)) > WorldTweaksTuning.SCUTTLER_REACH * WorldTweaksTuning.SCUTTLER_REACH
 					&& !golem.homeWalks.skipped(golem.pickup, golem.level().getGameTime());
 		}
