@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
-/** The Wanderings spacing rules, checked over what a real-world survey found (specs/wanderings/README.md, "Spacing"). */
+/** The Wanderings spacing rules, checked over what a real-world survey found (specs/wanderings/sites.md, "Spacing"). */
 final class SpacingChecks {
 	/** A built structure: its set's name and its pieces. */
 	record Built(String kind, BlockPos start, List<BoundingBox> boxes) {

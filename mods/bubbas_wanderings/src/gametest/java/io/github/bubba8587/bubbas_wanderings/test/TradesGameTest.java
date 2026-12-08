@@ -21,7 +21,7 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 
 
-/** Wanderite trade tier bodies (specs/wanderings/README.md, "Wanderite trades"). */
+/** Wanderite trade tier bodies (specs/wanderings/visitors.md, "Wanderite trades"). */
 public class TradesGameTest {
 	static final List<Item> DISCS = List.of(Items.MUSIC_DISC_PIGSTEP, Items.MUSIC_DISC_OTHERSIDE, Items.MUSIC_DISC_RELIC, Items.MUSIC_DISC_5,
 			Items.MUSIC_DISC_PRECIPICE, Items.MUSIC_DISC_CREATOR, Items.MUSIC_DISC_CREATOR_MUSIC_BOX);

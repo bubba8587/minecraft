@@ -50,7 +50,7 @@
 		{
 			"id": "floor_plan",
 			"title": "Floor Plan",
-			"description": "Make deepslate, end stone, netherrack, blackstone or crying obsidian with a lava generator",
+			"description": "Make deepslate, end stone, netherrack, blackstone, soul soil or crying obsidian with a lava generator",
 			"icon": "cobbled_deepslate",
 			"parent": "root",
 			"event": "custom_stone_generated"

@@ -252,7 +252,7 @@ Built: source `mods/bubbas_infused_gems/advancements.json` (`python3 tools/advan
 | **Hot Air** | Get lifted by an erupting lava geyser | task | — | `lava_bucket` | World Tweaks |
 | **Riding the Thermals** | Ride a geyser's updraft from the lava past the top of its column | goal | — | `feather` | Hot Air |
 | **Bamboo Balloon** | Ride a geyser while wearing a Glider *(cross-mod: Extra Recipes)* | task | — | `bubbas_extra_recipes:glider` | Hot Air |
-| **Floor Plan** | Make deepslate, end stone, netherrack, blackstone or crying obsidian with a lava generator | task | — | `cobbled_deepslate` | World Tweaks |
+| **Floor Plan** | Make deepslate, end stone, netherrack, blackstone, soul soil or crying obsidian with a lava generator | task | — | `cobbled_deepslate` | World Tweaks |
 | **Sunken Stronghold** | Enter a Deep-Sea Fortress | goal | — | `prismarine_bricks` | World Tweaks |
 | **Heart of the Courtyard** | Feel a conduit's power inside a Deep-Sea Fortress | goal | — | `conduit` | Sunken Stronghold |
 | **Blood Price** | Let a Parasitic item mend itself from your health | task | — | `enchanted_book` | World Tweaks |
@@ -285,7 +285,7 @@ Built: source `mods/bubbas_infused_gems/advancements.json` (`python3 tools/advan
 - `hot_air`: **C** `geyser_lift` (any tick a geyser lifts the player, `lava/GeyserRides`)
 - `thermals`: **C** `geyser_climb`: 15 blocks (`GEYSER_CLIMB_ADVANCEMENT`) above where the ride started, reset on touching ground or liquid. A column is 14 blocks (`GEYSER_HEIGHT`) and a rider coasts about 5 more, so the drafted 30 couldn't be reached
 - `bamboo_balloon` *(cross-mod: Extra Recipes)*: **C** `geyser_glider_lift` (lifted with `bubbas_extra_recipes:glider` in the chest slot)
-- `floor_plan`: **C** `custom_stone_generated` (players within 16 blocks, `ADVANCEMENT_WITNESS_RADIUS`, when a generator makes a block other than vanilla's, or crying obsidian from lava meeting Soulfire Lava)
+- `floor_plan`: **C** `custom_stone_generated` (players within 16 blocks, `ADVANCEMENT_WITNESS_RADIUS`, when a generator makes a block other than vanilla's, crying obsidian from lava meeting Soulfire Lava, or soul sand or soil from Soulfire Lava meeting blue ice)
 - `deepsea_fortress`: **V** `location` in structure `bubbas_world_tweaks:deepsea_fortress`
 - `courtyard_conduit`: **V** `effects_changed` with Conduit Power while inside `bubbas_world_tweaks:deepsea_fortress`
 - `blood_price`: **C** `parasitic_mend` (a bite that mends)

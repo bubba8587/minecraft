@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
-/** A look-through: a stone arch framing a far carved pumpkin, started at the pumpkin (specs/wanderings/README.md). */
+/** A look-through: a stone arch framing a far carved pumpkin, started at the pumpkin (specs/wanderings/structures.md). */
 public class LookThroughStructure extends Structure implements Landmarks.Planned {
 	public static final MapCodec<LookThroughStructure> CODEC = simpleCodec(LookThroughStructure::new);
 

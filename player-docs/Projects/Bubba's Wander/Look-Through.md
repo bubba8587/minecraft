@@ -10,7 +10,7 @@
 > | **Built from** | Stone, cobblestone, mossy cobblestone and andesite (sandstone in deserts and on beaches, red sandstone in badlands), with their slabs and stairs; a carved pumpkin |
 > | **Solved by** | Looking at the pumpkin through the arch with a Spyglass |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | Tried once per 28 by 28 chunks (about every 450 blocks), then needs a clear sightline, often from a rise looking down: about 1 in 1,800 chunks on open plains, rarer elsewhere. Pumpkins are always at least 15 chunks (about 230 blocks) apart, and nothing else from this mod comes within 64 blocks |
+> | **Rarity** | Tried once per 28 by 28 chunks (about every 450 blocks), then needs a clear sightline, often from a rise looking down: about 1 in 1,300 chunks on open plains, rarer elsewhere. Pumpkins are always at least 15 chunks (about 230 blocks) apart, and nothing else from this mod comes within 64 blocks |
 
 A **look-through** is a natural stone arch with a carved pumpkin far off in the distance, framed by its opening.
 

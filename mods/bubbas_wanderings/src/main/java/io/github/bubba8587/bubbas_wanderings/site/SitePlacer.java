@@ -44,7 +44,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.jspecify.annotations.Nullable;
 
-/** Finds a spot for each kind of site, builds it from natural blocks and records it (specs/wanderings/README.md, "Where sites go"). */
+/** Finds a spot for each kind of site, builds it from natural blocks and records it (specs/wanderings/sites.md, "Where sites go"). */
 public final class SitePlacer {
 	/** The lone block, above ground and below. */
 	public static final Block LONE_BLOCK = Blocks.MOSSY_COBBLESTONE;

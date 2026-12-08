@@ -304,6 +304,23 @@ public class LavaFishingGameTest {
 		});
 	}
 
+	/** A catch starts on top of the surface block even when a bite has dipped the hook into the block below. */
+	@GameTest
+	public void catchStartsAboveTheSurfaceWhenTheHookDips(GameTestHelper helper) {
+		pool(helper, Blocks.LAVA);
+		ServerPlayer player = angler(helper, rodFor(helper, Blocks.LAVA.defaultBlockState().getFluidState()));
+		FishingHook hook = cast(helper, player);
+		double top = helper.absolutePos(CENTER).getY() + 1.0;
+		for (double dy : new double[] {0.8, 0.3, -0.2, -0.7}) {
+			Vec3 at = helper.absoluteVec(new Vec3(3.5, SURFACE + dy, 3.5));
+			hook.setPos(at);
+			helper.assertTrue(LavaFishing.surfaceTop(hook) == top,
+					"hook at surface " + (dy >= 0 ? "+" : "") + dy + ": catch starts at " + LavaFishing.surfaceTop(hook) + ", surface top " + top);
+		}
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
 	/** Fire Fishing is treasure, from piglins and Nether chests; Reworked Mobs' Soulguard goes on a rod too (from a book). */
 	@GameTest
 	public void lavaEnchantmentsFitRods(GameTestHelper helper) {

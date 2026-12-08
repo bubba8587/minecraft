@@ -30,13 +30,13 @@ public class BubbasWanderingsReports {
 		var placed = access.lookupOrThrow(Registries.PLACED_FEATURE);
 		double surface = (double) WanderingsTuning.SURFACE_SPACING * WanderingsTuning.SURFACE_SPACING;
 		double cave = (double) WanderingsTuning.CAVE_SPACING * WanderingsTuning.CAVE_SPACING;
-		double both = 1 / (1 / surface + 1 / cave);
-		List<List<String>> rows = new ArrayList<>();
 		double water = (double) WanderingsTuning.WATER_SPACING * WanderingsTuning.WATER_SPACING;
+		double any = 1 / (1 / surface + 1 / water + 1 / cave);
+		List<List<String>> rows = new ArrayList<>();
 		rows.add(row("Surface site (ours, one try per " + WanderingsTuning.SURFACE_SPACING + "-chunk square)", surface, surface));
 		rows.add(row("Water site (ours, one try per " + WanderingsTuning.WATER_SPACING + "-chunk square)", water, surface));
 		rows.add(row("Cave site (ours, one try per " + WanderingsTuning.CAVE_SPACING + "-chunk square)", cave, surface));
-		rows.add(row("Any site (ours)", both, surface));
+		rows.add(row("Any site (ours: surface, water and cave grids together)", any, surface));
 		for (var key : List.of(BuiltinStructureSets.VILLAGES, BuiltinStructureSets.PILLAGER_OUTPOSTS, BuiltinStructureSets.RUINED_PORTALS,
 				BuiltinStructureSets.SHIPWRECKS, BuiltinStructureSets.TRAIL_RUINS, BuiltinStructureSets.TRIAL_CHAMBERS,
 				BuiltinStructureSets.ANCIENT_CITIES)) {

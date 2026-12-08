@@ -1,6 +1,7 @@
 // dte:C8,B15,B17
 package io.github.bubba8587.bubbas_world_tweaks.soullava;
 
+import io.github.bubba8587.bubbas_world_tweaks.generator.StoneGenerators;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -43,7 +44,7 @@ public class SoulfireLavaBlock extends LiquidBlock {
 				level.setBlockAndUpdate(pos, made.defaultBlockState());
 				SoulfireLavaFluid.fizz(level, pos);
 				if (made == Blocks.CRYING_OBSIDIAN) {
-					io.github.bubba8587.bubbas_world_tweaks.generator.StoneGenerators.generated(level, pos);
+					StoneGenerators.generated(level, pos);
 				}
 				return false;
 			}
@@ -51,6 +52,7 @@ public class SoulfireLavaBlock extends LiquidBlock {
 				Block made = level.getBlockState(pos.below()).is(Blocks.SOUL_SAND) ? Blocks.SOUL_SAND : Blocks.SOUL_SOIL;
 				level.setBlockAndUpdate(pos, made.defaultBlockState());
 				SoulfireLavaFluid.fizz(level, pos);
+				StoneGenerators.generated(level, pos);
 				return false;
 			}
 		}

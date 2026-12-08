@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A puzzle site: kind, solving block, optional reference block, solved flag, rune wall face (or glide ring axis), and fallen blocks to clear
- * (specs/wanderings/README.md).
+ * (specs/wanderings/sites.md).
  */
 public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nullable Direction face, List<BlockPos> fallen) {
 	/** Blocks a standing stone is rebuilt from. */

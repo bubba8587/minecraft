@@ -10,7 +10,7 @@
 > | **Built from** | Mossy cobblestone, cobblestone and stone; a wooden frame on most |
 > | **Solved by** | Dropping a gold nugget into the water at the bottom |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | Tried once per 34 by 34 chunks (about every 540 blocks), then needs the right biome and ground: about 1 in 3,000 chunks. It gives way to any other structure from this mod within 64 blocks |
+> | **Rarity** | Tried once per 34 by 34 chunks (about every 540 blocks), then needs the right biome and ground: about 1 in 3,100 chunks. It gives way to any other structure from this mod within 64 blocks |
 
 A **wishing well** is an old round stone well with a deep, dry shaft and a little water glinting at the very bottom.
 

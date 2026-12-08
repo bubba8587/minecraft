@@ -12,7 +12,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
-/** A wishing well on dry, even ground inside one chunk (specs/wanderings/README.md). */
+/** A wishing well on dry, even ground inside one chunk (specs/wanderings/structures.md). */
 public class WishingWellStructure extends Structure implements Landmarks.Planned {
 	public static final MapCodec<WishingWellStructure> CODEC = simpleCodec(WishingWellStructure::new);
 

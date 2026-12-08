@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
  * Core suite (test-lite, specs/quality.md "Test suites"): one smoke test per main mechanic, bodies in SitesGameTest.
- * Objectives: specs/wanderings/README.md, "Milestone test objectives".
+ * Objectives: specs/wanderings/tests.md.
  */
 public class BubbasWanderingsCoreGameTest {
 	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
