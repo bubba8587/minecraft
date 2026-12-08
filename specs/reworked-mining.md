@@ -116,7 +116,7 @@ Numbers (`MiningTuning`):
 
 - A new enchantment, max level I: **the item never loses durability**.
 - Works on anything with durability (tools, weapons, armor, elytra, the Glider, shields). Applied at an anvil.
-- Can't combine with Mending (pointless together). Plain Unbreaking stays, stronger, as the everyday route.
+- Can't combine with Mending (pointless together), nor with World Tweaks' Parasitic (an undamageable item never bites). Plain Unbreaking stays, stronger, as the everyday route.
 - **Found only, rare:** as an enchanted book in chest loot. Never from the enchanting table or villagers, and never as a random enchantment on loot. Shows as a normal enchantment name.
 - Book chance per chest:
 
@@ -178,7 +178,7 @@ Owner: a full quartz set "for use in the nether". These are new items (B15 only 
 - **Wear:** a mixin on `Item.mineBlock` replaces a tiered tool's damage-per-block (when it is 1) with `STONE_WEAR` / the tier's `deepslateWear` on harsh blocks. It still goes through `hurtAndBreak`, so Unbreaking rolls for every point.
 - **Harvest rules are vanilla's:** the mod adds nothing to any `incorrect_for_*` tag.
 - **Stronger Unbreaking:** Fabric `EnchantmentEvents.MODIFY_WITH_LOOKUP` appends a second `remove_binomial` item-damage effect to vanilla Unbreaking. Vanilla's file is untouched.
-- **True Unbreaking:** data, `data/bubbas_reworked_mining/enchantment/true_unbreaking.json` (`minecraft:set` item damage to 0, `exclusive_set` Mending, in no enchantment tag).
+- **True Unbreaking:** data, `data/bubbas_reworked_mining/enchantment/true_unbreaking.json` (`minecraft:set` item damage to 0, `exclusive_set` `#bubbas_reworked_mining:exclusive_set/true_unbreaking`: Mending and World Tweaks' Parasitic; in no other enchantment tag).
 - **Finds and books:** `LootTableEvents.MODIFY` adds one pool per table (skipped when a datapack replaced the table). The find pool's conditions: not `minecraft:tool/can_silk_touch`, `survives_explosion`, and a `table_bonus` on Fortune.
 - **No block states changed**, so the mod changes no vanilla block. The quartz items still make Fabric's registry sync require the mod on both sides.
 
@@ -187,7 +187,7 @@ Owner: a full quartz set "for use in the nether". These are new items (B15 only 
 - **Core** (`BubbasReworkedMiningCoreGameTest`, every build):
   - `curveSlowsDeepslateAndEfficiencyMultiplies`: the curve (iron's deepslate/stone ratio, wood vs diamond on stone and planks = the plateau, diamond exactly vanilla on stone and deepslate, a bare hand on a log and a stick on stone on the plateau) and the Efficiency V multiplier reach `Player.getDestroySpeed`. A wooden axe beats a fist on a log, and short grass still breaks instantly by hand (`getDestroyProgress >= 1`).
   - `findsFromStoneButNotWithSilkTouch`: 500 breaks with Fortune III give finds; Silk Touch gives none.
-  - `unbreakingStrongerAndTrueUnbreakingIsTotal`: Unbreaking III takes clearly less damage than vanilla's quarter. True Unbreaking takes zero damage on an elytra, is incompatible with Mending, and is in none of the enchanting table, tradeable or random-loot tags.
+  - `unbreakingStrongerAndTrueUnbreakingIsTotal`: Unbreaking III takes clearly less damage than vanilla's quarter. True Unbreaking takes zero damage on an elytra, is incompatible with Mending and Parasitic, and is in none of the enchanting table, tradeable or random-loot tags.
   - `quartzIsIronLevelAndFasterInTheNether`: quartz on netherrack is `QUARTZ_NETHER_SPEED` x iron; on deepslate it equals iron; no ancient debris; harvests diamond ore; in `#pickaxes` and `#chest_armor`.
 - **Milestone** (`MiningMilestoneGameTest`): `deepslateWearsToolsAndHarvestRulesAreVanilla`: iron wear on deepslate and on stone; wood and gold harvest deepslate, copper doesn't harvest gold ore (all vanilla). `trueUnbreakingInChests`: every loaded `TRUE_UNBREAKING_LOOT` table holds a True Unbreaking book entry at its tuned chance (structure, no rolling); True Unbreaking takes zero damage on armor.
 - **Client part `quartz`** (`-PclientTests=quartz`), each at 16x and 32x:

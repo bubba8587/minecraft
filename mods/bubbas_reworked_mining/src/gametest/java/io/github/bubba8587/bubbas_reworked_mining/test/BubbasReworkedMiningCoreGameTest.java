@@ -187,6 +187,8 @@ public class BubbasReworkedMiningCoreGameTest {
 		elytra.enchant(trueUnbreaking, 1);
 		helper.assertValueEqual(EnchantmentHelper.processDurabilityChange(level, elytra, 500), 0, "True Unbreaking damage");
 		helper.assertTrue(!Enchantment.areCompatible(trueUnbreaking, enchantment(helper, Enchantments.MENDING)), "True Unbreaking combines with Mending");
+		ResourceKey<Enchantment> parasitic = ResourceKey.create(Registries.ENCHANTMENT, net.minecraft.resources.Identifier.fromNamespaceAndPath("bubbas_world_tweaks", "parasitic"));
+		helper.assertTrue(!Enchantment.areCompatible(trueUnbreaking, enchantment(helper, parasitic)), "True Unbreaking combines with Parasitic");
 		helper.assertTrue(!trueUnbreaking.is(EnchantmentTags.IN_ENCHANTING_TABLE), "True Unbreaking in the enchanting table");
 		helper.assertTrue(!trueUnbreaking.is(EnchantmentTags.TRADEABLE), "True Unbreaking tradeable");
 		helper.assertTrue(!trueUnbreaking.is(EnchantmentTags.ON_RANDOM_LOOT), "True Unbreaking on random loot");

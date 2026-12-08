@@ -59,7 +59,7 @@ side: client and server
 
 *Main article: [[Parasitic]]*
 
-- An ordinary enchantment (enchanting table, villager trades, enchanted loot) that, from time to time, mends its item with the player's health instead of experience, and can kill the player.
+- A rare enchantment (enchanting table, librarians' books, enchanted loot) that, from time to time, mends its item with the player's health instead of experience, and can kill the player.
 
 ## Deep-sea fortresses
 

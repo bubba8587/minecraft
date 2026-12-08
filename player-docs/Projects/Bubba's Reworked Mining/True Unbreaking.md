@@ -8,7 +8,7 @@
 > | **Type** | Enchantment |
 > | **Maximum level** | I |
 > | **Applies to** | Anything with durability |
-> | **Incompatible with** | Mending |
+> | **Incompatible with** | Mending, [[Parasitic]] |
 > | **Obtained** | Enchanted books in rare chests only |
 
 **True Unbreaking** is an enchantment that stops an item from ever losing durability.
@@ -32,7 +32,7 @@
 - The book is applied at an anvil, like any enchanted book.
 - Works on tools, weapons, armor, shields, the elytra, the [[The Glider|Glider]] and anything else that wears out.
 - An item with True Unbreaking takes no durability damage at all.
-- Cannot be combined with Mending.
+- Cannot be combined with Mending or [[Parasitic]].
 - Plain Unbreaking, made stronger by this mod (see [[Mining Curve]]), is the everyday way to make tools last.
 
 ## See also

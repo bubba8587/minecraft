@@ -13,7 +13,7 @@
 			}
 		]
 	},
-	"exclusive_set": "minecraft:mending",
+	"exclusive_set": "#bubbas_reworked_mining:exclusive_set/true_unbreaking",
 	"max_cost": {
 		"base": 75,
 		"per_level_above_first": 0
