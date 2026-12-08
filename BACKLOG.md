@@ -17,7 +17,6 @@ Each with the default that stands until the owner says otherwise.
 ## Agent work
 
 ### Bubba's Reworked Mobs
-- **Monster camp reads terrain 2 chunks out during features** (seen building the natural world, seed 20261122, 2026-12-08): vanilla logs "Detected unsafe terrain read during worldgen: reading from chunk [-105, 66] while generating chunk [-107, 67] (distance: 2, write radius: 1), step: features, structure monster_camp" 5 times at the bogged camp, which fails `tools/build-naturalworld.py`. A camp piece reads past its write radius; keep every read inside the chunk box ± 1 (`specs/monster-camps/README.md`).
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
 - **Ancient Fabricators:** a test world station.
