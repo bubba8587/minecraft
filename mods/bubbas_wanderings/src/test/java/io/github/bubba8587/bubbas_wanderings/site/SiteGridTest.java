@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 /** Unit tests: small sites' grids never put two tries closer than the separation, and every square gets exactly one. */
 class SiteGridTest {
-	private static final int AREA = 420;
+	private static final int SQUARES = 24;
 
 	@BeforeAll
 	static void bootstrap() {
@@ -40,16 +40,17 @@ class SiteGridTest {
 	}
 
 	private static void check(RandomSpreadStructurePlacement grid, int spacing, int separation) {
+		int area = spacing * SQUARES;
 		for (long seed : new long[] { 0L, 720580632118583562L, 20261207L, -2133377435L }) {
 			List<int[]> chosen = new ArrayList<>();
-			for (int x = 0; x < AREA; x++) {
-				for (int z = 0; z < AREA; z++) {
+			for (int x = 0; x < area; x++) {
+				for (int z = 0; z < area; z++) {
 					if (SiteFeatures.chosen(grid, seed, x, z)) {
 						chosen.add(new int[] { x, z });
 					}
 				}
 			}
-			assertEquals((AREA / spacing) * (AREA / spacing), chosen.size(), "one try per square, seed " + seed);
+			assertEquals(SQUARES * SQUARES, chosen.size(), "one try per square, seed " + seed);
 			double closest = Double.MAX_VALUE;
 			for (int i = 0; i < chosen.size(); i++) {
 				for (int j = i + 1; j < chosen.size(); j++) {

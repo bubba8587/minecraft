@@ -10,7 +10,7 @@
 > | **Built from** | Biome-matched stone and slabs (sandstone in deserts, red sandstone in badlands, calcite and diorite in snow, mossy stone elsewhere) |
 > | **Solved by** | Clearing the fallen lintel and bridging the pillars' tops |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 4,900 chunks |
+> | **Rarity** | 1 in 9,800 chunks |
 
 A **trilithon** is two stone pillars standing a block apart whose lintel has fallen beside them.
 

@@ -10,7 +10,7 @@
 > | **Built from** | Biome-matched stone pedestals and the offerings on them |
 > | **Solved by** | Putting the same offering as the others on the bare pedestal |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | About 1 in 2,500 chunks above ground, 1 in 3,300 in caves |
+> | **Rarity** | About 1 in 5,000 chunks above ground, 1 in 6,600 in caves |
 
 **Offering pedestals** are 3 or 4 short stone pedestals set a little apart, each holding the same offering except one that stands bare.
 

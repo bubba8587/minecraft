@@ -10,7 +10,7 @@
 > | **Built from** | Natural vanilla blocks only |
 > | **Pays** | 1 [[Wanderite]], once per site |
 > | **Retry** | Always: a wrong move never ruins a site |
-> | **Rarity** | One try per 14 by 14 chunks on land, per 10 by 10 on water and per 12 by 12 in caves; two land sites above ground are never closer than about 110 blocks |
+> | **Rarity** | One try per 20 by 20 chunks on land, per 14 by 14 on water and per 17 by 17 in caves; two land sites above ground are never closer than about 160 blocks |
 
 A **puzzle site** is a small group of natural blocks, a few blocks across, that looks slightly out of place; putting it right pays one [[Wanderite]].
 

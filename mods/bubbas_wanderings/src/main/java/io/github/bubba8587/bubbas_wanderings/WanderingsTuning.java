@@ -4,19 +4,19 @@ package io.github.bubba8587.bubbas_wanderings;
 /** Every number the owner tunes by playing (specs/wanderings/README.md, "Numbers"). */
 public final class WanderingsTuning {
 	/** Surface sites: one try per square of this many chunks a side (vanilla's random spread). */
-	public static final int SURFACE_SPACING = 14;
-	/** Chunks kept between two neighbouring squares' tries: surface sites are never closer than about 8 chunks. */
-	public static final int SURFACE_SEPARATION = 7;
+	public static final int SURFACE_SPACING = 20;
+	/** Chunks kept between two neighbouring squares' tries: surface sites are never closer than about 11 chunks. */
+	public static final int SURFACE_SEPARATION = 10;
 	public static final int SURFACE_SALT = 20261210;
 	/** Water sites (lily pad dive, stepping stones): their own grid, one try per square of this many chunks a side; on water, so they never meet land sites. */
-	public static final int WATER_SPACING = 10;
-	/** Chunks kept between two neighbouring squares' water tries: about 6 chunks apart at least. */
-	public static final int WATER_SEPARATION = 5;
+	public static final int WATER_SPACING = 14;
+	/** Chunks kept between two neighbouring squares' water tries: about 8 chunks apart at least. */
+	public static final int WATER_SEPARATION = 7;
 	public static final int WATER_SALT = 20261212;
 	/** Cave sites: one try per square of this many chunks a side. */
-	public static final int CAVE_SPACING = 12;
-	/** Chunks kept between two neighbouring squares' cave tries: about 7 chunks apart at least. */
-	public static final int CAVE_SEPARATION = 6;
+	public static final int CAVE_SPACING = 17;
+	/** Chunks kept between two neighbouring squares' cave tries: about 9 chunks apart at least. */
+	public static final int CAVE_SEPARATION = 8;
 	public static final int CAVE_SALT = 20261211;
 	/** A cave site within this many blocks under the surface (a cave mouth) is kept as far from surface sites and structures as they are. */
 	public static final int CAVE_SURFACE_DEPTH = 12;

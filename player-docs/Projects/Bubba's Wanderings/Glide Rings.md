@@ -10,7 +10,7 @@
 > | **Built from** | Weathered biome-matched stone: stone, cobble and andesite; sandstone in deserts; red sandstone in badlands |
 > | **Solved by** | Flying through every ring with an Elytra (or a Glider) without touching the ground or water |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | About 1 in 2,300 chunks; about two in three are full courses (1 in 3,500 chunks). Courses gather in hills and mountains. Nothing else from this mod comes within 64 blocks of a ring |
+> | **Rarity** | About 1 in 4,600 chunks; about two in three are full courses (1 in 7,000 chunks). Courses gather in hills and mountains. Nothing else from this mod comes within 64 blocks of a ring |
 
 **Glide rings** are big, crumbling stone rings, about 7 blocks across, standing on cliff edges or floating in the sky in a line you fly through.
 
