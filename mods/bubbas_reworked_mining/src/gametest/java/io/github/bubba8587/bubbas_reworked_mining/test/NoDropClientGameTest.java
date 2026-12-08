@@ -105,7 +105,7 @@ public class NoDropClientGameTest implements FabricClientGameTest {
 		if (dark) {
 			server.runCommand("fill %d %d %d %d %d %d minecraft:stone outline".formatted(x - 3, y - 1, z - 3, x + 3, y + 4, z + 3));
 		}
-		server.runCommand("tp @p %d.5 %d %d.5 0 3".formatted(x, y, z - 1));
+		server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f 0 3", x + 0.5, y, z - 1 + 0.5));
 	}
 
 	/** Holds attack on the gold ore with the slot's pickaxe; with a name, screenshots the first spark burst on two ticks (or 6 ticks in, without sparks). */

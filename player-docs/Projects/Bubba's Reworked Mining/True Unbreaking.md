@@ -25,7 +25,7 @@
 | End city treasure | 3% |
 | Bastion treasure | 5% |
 | Ominous trial vault (rare reward) | 5% |
-| Noble crypt (with [[Bubba's Reworked Mobs]]) | 20% |
+| [[Bubba's Reworked Mobs]] noble crypt | 20% |
 
 ## Usage
 

@@ -1,7 +1,7 @@
 // dte:B15
 package io.github.bubba8587.bubbas_wanderings;
 
-/** Every number the owner tunes by playing (specs/wanderings/README.md, "Numbers"). */
+/** Every number the owner tunes by playing (specs/wanderings/numbers.md). */
 public final class WanderingsTuning {
 	/** Surface sites: one try per square of this many chunks a side (vanilla's random spread). */
 	public static final int SURFACE_SPACING = 20;

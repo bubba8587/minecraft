@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Tick budget (specs/quality.md "Tick budget"): each server tick's CPU time and garbage collection while a {@link TickRecorder} runs. */
+/** Tick budget (specs/quality/tick-budget.md): each server tick's CPU time and garbage collection while a {@link TickRecorder} runs. */
 @Mixin(MinecraftServer.class)
 abstract class ServerTickCostMixin {
 	@Inject(method = "tickServer", at = @At("HEAD"))

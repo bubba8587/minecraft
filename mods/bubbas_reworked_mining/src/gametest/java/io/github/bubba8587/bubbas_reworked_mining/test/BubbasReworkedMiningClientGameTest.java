@@ -45,7 +45,7 @@ public class BubbasReworkedMiningClientGameTest implements FabricClientGameTest 
 			server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(base.getX() - 8, base.getY(), base.getZ() - 8, base.getX() + 8, base.getY() + 6, base.getZ() + 8));
 			server.runCommand("fill %d %d %d %d %d %d minecraft:netherrack".formatted(base.getX() - 8, base.getY() - 1, base.getZ() - 8, base.getX() + 8, base.getY() - 1, base.getZ() + 8));
 			// Facing south, looking slightly down at the stands
-			server.runCommand("tp @p %d.5 %d %d.5 0 15".formatted(base.getX(), base.getY(), base.getZ()));
+			server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f 0 15", base.getX() + 0.5, base.getY(), base.getZ() + 0.5));
 
 			Item[] set = {ModItems.QUARTZ_SWORD, ModItems.QUARTZ_PICKAXE, ModItems.QUARTZ_AXE, ModItems.QUARTZ_SHOVEL, ModItems.QUARTZ_HOE,
 					ModItems.QUARTZ_HELMET, ModItems.QUARTZ_CHESTPLATE, ModItems.QUARTZ_LEGGINGS, Items.IRON_PICKAXE};
@@ -64,7 +64,7 @@ public class BubbasReworkedMiningClientGameTest implements FabricClientGameTest 
 			for (boolean x32 : new boolean[] {false, true}) {
 				setPack(context, x32);
 				String suffix = x32 ? "-32x" : "";
-				server.runCommand("tp @p %d.5 %d %d.5 0 10".formatted(base.getX(), base.getY(), base.getZ() + 1));
+				server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f 0 10", base.getX() + 0.5, base.getY(), base.getZ() + 1 + 0.5));
 				hud(context, false);
 				context.waitTicks(10);
 				context.takeScreenshot("quartz-stands" + suffix);
@@ -83,7 +83,7 @@ public class BubbasReworkedMiningClientGameTest implements FabricClientGameTest 
 					p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.QUARTZ_LEGGINGS));
 					p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.QUARTZ_BOOTS));
 				});
-				server.runCommand("tp @p %d.5 %d %d.5 180 10".formatted(base.getX(), base.getY(), base.getZ() - 4));
+				server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f 180 10", base.getX() + 0.5, base.getY(), base.getZ() - 4 + 0.5));
 				select(context, server, 1);
 				hud(context, false);
 				context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
@@ -97,7 +97,7 @@ public class BubbasReworkedMiningClientGameTest implements FabricClientGameTest 
 						p.setItemSlot(slot, ItemStack.EMPTY);
 					}
 				});
-				server.runCommand("tp @p %d.5 %d %d.5 0 15".formatted(base.getX(), base.getY(), base.getZ()));
+				server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f 0 15", base.getX() + 0.5, base.getY(), base.getZ() + 0.5));
 			}
 			setPack(context, false);
 		}

@@ -24,7 +24,7 @@ The **Totem of Warding** is a found item that keeps monsters away.
 ## Obtaining
 
 - Cannot be crafted; evokers do not drop it.
-- With [[Bubba's Reworked Mobs]], most come from [[Crypt Yards|crypts]], which often have a Totem of Warding [[Totem Statue|statue]] standing guard.
+- Most come from [[Crypt Yards|crypts]], which often have a Totem of Warding [[Totem Statue|statue]] standing guard.
   - Breaking the statue gives the totem; left standing, it keeps the sleeping undead near it from waking.
 
 | Crypt | Warding statues |
@@ -41,7 +41,7 @@ The **Totem of Warding** is a found item that keeps monsters away.
 | Ancient city chest | 12% per chest |
 | Trial chambers vault | 3% per opening |
 | Ominous trial chambers vault | 6% per opening |
-| Noble crypt chest (with [[Bubba's Reworked Mobs]]) | 12% per chest |
+| Noble crypt chest | 12% per chest |
 
 - [[Relic Vaults|Relic vault]] chests sometimes hold one, and a relic vault's pedestal may hold a Totem of Warding statue.
 
@@ -55,8 +55,8 @@ The **Totem of Warding** is a found item that keeps monsters away.
 - At each pulse:
   - Every monster within 8 blocks runs straight away from the holder for about 5 seconds, the way creepers run from cats, then goes back to what it was doing.
   - Running monsters do not attack. Piglins and hoglins run too, even in the middle of attacking the player (hoglins calm down and wander off for the 5 seconds rather than run straight away).
-  - With [[Bubba's Reworked Mobs]], every one of its monsters runs off like a zombie, even in the middle of what it was doing: a [[Drowned|drowned]] dragging someone lets go and swims off; a [[Spiders#Giant spiders|giant spider]] drops the animal it carries, lets go of its tree or web and runs off on the ground, then goes back to its cocoon afterwards; a [[Wither Captain]] breaks off its summoning (blazes already called stay) and backs away; the [[Boss Piglin]] stands up off his throne; lurking bogged and camp mobs run off instead of heading back to their spot or camp until the scare is over.
-  - With [[Bubba's Reworked Mobs]], [[Sleeping Undead|sleeping undead]] within 8 blocks settle a little. *See also: [[Noise and Waking]]*
+  - Every one of [[Bubba's Reworked Mobs]]' monsters runs off like a zombie, even in the middle of what it was doing: a [[Drowned|drowned]] dragging someone lets go and swims off; a [[Spiders#Giant spiders|giant spider]] drops the animal it carries, lets go of its tree or web and runs off on the ground, then goes back to its cocoon afterwards; a [[Wither Captain]] breaks off its summoning (blazes already called stay) and backs away; the [[Boss Piglin]] stands up off his throne; lurking bogged and camp mobs run off instead of heading back to their spot or camp until the scare is over.
+  - [[Sleeping Undead|Sleeping undead]] within 8 blocks settle a little. *See also: [[Noise and Waking]]*
 - Slimes, ghasts, phantoms, vexes, breezes, the warden, creakings, piglin brutes, zoglins and the ender dragon are not scared off.
 - A held totem does not stop monsters spawning.
 - Mobs that pick up a Totem of Warding and hold it pulse in the same way.
@@ -65,7 +65,7 @@ The **Totem of Warding** is a found item that keeps monsters away.
 
 *See also: [[Beacon]]*
 
-- With [[Bubba's Reworked Beacons]], a Totem of Warding placed in a beacon wards the beacon's area (a sky beacon's column, or the box of a pair of beacons underground).
+- A Totem of Warding placed in a beacon wards the beacon's area (a sky beacon's column, or the box of a pair of beacons underground).
 - The beacon screen lists what the ward does.
 
 | Pyramid | Effect in the warded area |
@@ -83,7 +83,7 @@ The **Totem of Warding** is a found item that keeps monsters away.
 - Spawners, trial spawners, raids, bosses and commands still spawn monsters as normal, but those monsters do not stay in the ward either.
 - Monsters outside can still shoot in.
 - The ward ends about 5 seconds after the beacon stops working.
-- With [[Bubba's Reworked Mobs]], a ward over an Ancient Fabricator stops it dropping new monsters, but leaves the limp monsters it already made alone, and its teleporter still sends them up.
+- A ward over an [[Ancient Fabricators|Ancient Fabricator]] stops it dropping new monsters, but leaves the limp monsters it already made alone, and its teleporter still sends them up.
 
 ### As a statue
 
@@ -91,7 +91,7 @@ The **Totem of Warding** is a found item that keeps monsters away.
 
 - Sneaking and using the totem on a block sets it down as a statue, even while its pulse cooldown is running.
 - Within 5 blocks of it, monsters keep out and sleeping undead stay asleep.
-- With [[Bubba's Reworked Mobs]], crypts often have one standing among their sleepers.
+- [[Crypt Yards|Crypts]] often have one standing among their sleepers.
 - Mining the statue gives the totem back.
 
 ### Linked statues

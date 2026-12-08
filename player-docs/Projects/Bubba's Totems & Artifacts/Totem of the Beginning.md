@@ -10,7 +10,7 @@
 > | **Stackable** | No |
 > | **Obtained** | Offering at some finished enderman cairns; [[Relic Vaults|relic vault]] chests; grand relic vault pedestal statues |
 > | **Requires** | [[Bubba's Reworked Mobs]] |
-> | **Works in a beacon** | Yes, with [[Bubba's Reworked Beacons]] |
+> | **Works in a beacon** | Yes ([[Bubba's Reworked Beacons]]) |
 
 The **Totem of the Beginning** is a reusable artifact that slowly returns the ground around its user to how the world first generated it.
 
@@ -58,7 +58,7 @@ The **Totem of the Beginning** is a reusable artifact that slowly returns the gr
 ## Statue
 
 - Sneaking and using the totem on a block sets it down as a [[Totem Statue]] instead of sending a ripple.
-- With [[Bubba's Reworked Mobs]], the statue sends a ripple through the ground within 5 blocks of it once a minute, like a beacon's.
+- The statue sends a ripple through the ground within 5 blocks of it once a minute, like a beacon's.
 - Mining the statue returns the totem.
 
 ## Textures

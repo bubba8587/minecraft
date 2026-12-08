@@ -12,7 +12,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
-/** Report: the busy scene's server time per tick (python3 tools/report.py wanderings busyScene; specs/quality.md "Tick budget"). */
+/** Report: the busy scene's server time per tick (python3 tools/report.py wanderings busyScene; specs/quality/tick-budget.md). */
 public class BusySceneReports {
 	/** Vanilla's tick: 20 a second. */
 	private static final double VANILLA_TICK_MS = 50.0;

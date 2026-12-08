@@ -9,7 +9,7 @@
 > | **Obtained** | Found in trial chamber vaults and [[Relic Vaults|relic vaults]] |
 > | **Stackable** | No |
 > | **Cooldown** | 5 seconds |
-> | **Works in a beacon** | Yes, with [[Bubba's Reworked Beacons]] |
+> | **Works in a beacon** | Yes ([[Bubba's Reworked Beacons]]) |
 
 The **Totem of the North Wind** is an artifact that gives a gliding player a gust of wind, like a firework rocket.
 

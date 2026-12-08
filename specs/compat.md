@@ -51,7 +51,7 @@ All seven published mods (`bubbas_extra_recipes`, `bubbas_infused_gems`, `bubbas
   - World Tweaks (was empty): "Small world touches: magma under lava makes bubbling lava and smoking lava geysers, and geysers lift you into the air."
   - Reworked Mobs (was "Part 1: undead lie dormant as blocks"): "Reworks Minecraft's mobs: dormant undead, giant spiders and nests, watcher creepers, cairn endermen, grabbing drowned, monster camps and more."
   - Others unchanged.
-- Note: Reworked Mining, Reworked Mobs, Totems & Artifacts, Wanderings and World Tweaks name an `icon` file that doesn't exist yet (`assets/<modid>/icon.png`). Mod Menu shows its default icon. Left alone: that path is where a person-made icon goes (B14, `docs/art-todo.md`).
+- Note: Reworked Mining, Reworked Mobs, Totems & Artifacts, Wander and World Tweaks name an `icon` file that doesn't exist yet (`assets/<modid>/icon.png`). Mod Menu shows its default icon. Left alone: that path is where a person-made icon goes (B14, `docs/art-todo.md`).
 
 Names added:
 

@@ -53,13 +53,13 @@ Our mods require each other (B22 oneModSet: one set, separate projects only for 
 
 - **Extra Recipes, World Tweaks, Reworked Mobs, Infused Gems and Totems & Artifacts require each other in a loop** (World Tweaks and Extra Recipes need each other; World Tweaks needs Reworked Mobs, which needs Infused Gems and Totems & Artifacts, which need World Tweaks and Reworked Mobs back). None can ship before the others: they are one wave.
 - **Reworked Beacons** requires none of ours, and the loop requires it.
-- **Reworked Mining** and **Wanderings** require the loop and are required by nothing.
+- **Reworked Mining** and **Wander** require the loop and are required by nothing.
 
-So: Reworked Beacons can go alone first, to prove the pipeline; then the five linked mods together (which also needs Reworked Beacons' project); then Reworked Mining and Wanderings, in any order. Every mod in a wave has to meet B14 for Modrinth: if one of the five can't yet, none of them goes to Modrinth, and the wave goes to GitHub Releases only. If `depends` changes, recompute the waves from the `bubbas_*` entries of each `fabric.mod.json`.
+So: Reworked Beacons can go alone first, to prove the pipeline; then the five linked mods together (which also needs Reworked Beacons' project); then Reworked Mining and Wander, in any order. Every mod in a wave has to meet B14 for Modrinth: if one of the five can't yet, none of them goes to Modrinth, and the wave goes to GitHub Releases only. If `depends` changes, recompute the waves from the `bubbas_*` entries of each `fabric.mod.json`.
 
 ## Release prep: page drafts (2026-11-25)
 
-Drafts for four of the mods; Reworked Mobs, Totems & Artifacts, Infused Gems and Wanderings still need theirs (their before-release items are in `specs/STATUS.md` and `BACKLOG.md`). The 2026-11-25 plan shipped these four first; the loop above rules that out for Extra Recipes and World Tweaks.
+Drafts for four of the mods; Reworked Mobs, Totems & Artifacts, Infused Gems and Wander still need theirs (their before-release items are in `specs/STATUS.md` and `BACKLOG.md`). The 2026-11-25 plan shipped these four first; the loop above rules that out for Extra Recipes and World Tweaks.
 
 | | Extra Recipes (mod) | World Tweaks | Reworked Mining | Reworked Beacons |
 |---|---|---|---|---|
@@ -74,7 +74,7 @@ Drafts for four of the mods; Reworked Mobs, Totems & Artifacts, Infused Gems and
 
 - **Gallery images:** the posters are composed by script from real in-game screenshots, vanilla textures and the game font; no image generator is involved. They do show agent-made textures (B14 disclosure covers the content). Plain screenshots are the safest lead image.
 - **Extra Recipes datapack:** the same Modrinth project can carry the datapack as separate versions (loader `datapack`); the datapack and its companion resource pack release to GitHub only, on a tag `bubbas_extra_recipes-pack/v<version>` (Pack releases, below). Wire a datapack upload before its first Modrinth version.
-- **Missing icons:** no mod has a person-made icon yet. World Tweaks, Reworked Mining, Reworked Mobs, Totems & Artifacts and Wanderings point their `fabric.mod.json` `icon` at an `icon.png` that doesn't exist yet (harmless: Mod Menu shows its default); Extra Recipes and Reworked Beacons have no `icon` key until theirs lands; Infused Gems ships a script-made placeholder that must be replaced before Modrinth (`docs/art-todo.md`).
+- **Missing icons:** no mod has a person-made icon yet. World Tweaks, Reworked Mining, Reworked Mobs, Totems & Artifacts and Wander point their `fabric.mod.json` `icon` at an `icon.png` that doesn't exist yet (harmless: Mod Menu shows its default); Extra Recipes and Reworked Beacons have no `icon` key until theirs lands; Infused Gems ships a script-made placeholder that must be replaced before Modrinth (`docs/art-todo.md`).
 
 ## Pack releases
 

@@ -1,6 +1,7 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.fortress;
 
+import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,8 +34,6 @@ public final class DeepseaFortresses {
 
 	public static final ResourceKey<LootTable> FORTRESS_MAP = ResourceKey.create(Registries.LOOT_TABLE,
 			BubbasWorldTweaks.id("items/deepsea_fortress_map"));
-	/** Share of shipwreck buried-treasure maps that point to a deep-sea fortress instead. */
-	public static final float SHIPWRECK_MAP_SHARE = 0.25F;
 
 	private static final ThreadLocal<Boolean> PLACING = ThreadLocal.withInitial(() -> Boolean.FALSE);
 	private static final ThreadLocal<List<BlockPos>> PILLAR_FEET = ThreadLocal.withInitial(ArrayList::new);
@@ -46,21 +45,23 @@ public final class DeepseaFortresses {
 		LootTableEvents.MODIFY_DROPS.register(DeepseaFortresses::shipwreckMap);
 	}
 
-	/** Some shipwreck buried-treasure maps become maps to the nearest deep-sea fortress. */
+	/** A share of shipwreck map chests hold a map to the nearest deep-sea fortress, in place of the buried-treasure map when there is one. */
 	private static void shipwreckMap(Holder<LootTable> table, LootContext context, List<ItemStack> drops) {
-		if (!table.is(BuiltInLootTables.SHIPWRECK_MAP) || context.getRandom().nextFloat() >= SHIPWRECK_MAP_SHARE) {
+		if (!table.is(BuiltInLootTables.SHIPWRECK_MAP) || context.getRandom().nextFloat() >= WorldTweaksTuning.FORTRESS_SHIPWRECK_MAP_SHARE) {
+			return;
+		}
+		List<ItemStack> map = new ArrayList<>();
+		context.getLevel().getServer().reloadableRegistries().getLootTable(FORTRESS_MAP).getRandomItems(context, map::add);
+		if (map.isEmpty()) {
 			return;
 		}
 		for (int i = 0; i < drops.size(); i++) {
 			if (drops.get(i).is(Items.BURIED_TREASURE_MAP)) {
-				List<ItemStack> map = new ArrayList<>();
-				context.getLevel().getServer().reloadableRegistries().getLootTable(FORTRESS_MAP).getRandomItems(context, map::add);
-				if (!map.isEmpty()) {
-					drops.set(i, map.getFirst());
-				}
+				drops.set(i, map.getFirst());
 				return;
 			}
 		}
+		drops.add(map.getFirst());
 	}
 
 	/** Whether this thread is placing a deep-sea fortress's pieces. */

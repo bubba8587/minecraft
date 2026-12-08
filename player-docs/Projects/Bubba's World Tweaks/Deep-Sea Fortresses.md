@@ -52,5 +52,5 @@ A **deep-sea fortress** is a flooded fortress on the floor of a deep ocean, with
 ## Finding one
 
 - Dolphins fed fish can lead the player to one.
-- About one in four buried-treasure maps from shipwreck map chests is a **Deep-Sea Fortress Map** instead.
+- About one in four shipwreck map chests holds a **Deep-Sea Fortress Map**, in place of the buried-treasure map when there is one.
 - `/locate structure bubbas_world_tweaks:deepsea_fortress` also finds one.

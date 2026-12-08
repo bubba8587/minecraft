@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wanderite item and Block of Wanderite art, 16x + 32x (specs/wanderings/README.md "Wanderite").
+"""Wanderite item and Block of Wanderite art, 16x + 32x (specs/wanderings/wanderite.md).
 
 16x: vanilla's emerald, from build/mcsrc/26.3/vanilla (tools/mcsrc.py).
 32x: Faithful 32x's own emerald (tools/faithful32.py, credited in CREDITS.md).

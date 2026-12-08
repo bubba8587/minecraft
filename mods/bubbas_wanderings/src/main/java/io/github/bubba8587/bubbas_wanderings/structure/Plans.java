@@ -13,7 +13,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Where the structure kinds go, worked out from noise terrain before anything is built (specs/wanderings/README.md). */
+/** Where the structure kinds go, worked out from noise terrain before anything is built (specs/wanderings/structures.md). */
 public final class Plans {
 	private Plans() {
 	}
@@ -90,7 +90,7 @@ public final class Plans {
 		return new BlockPos(bx, top, bz);
 	}
 
-	/** A look-through with its pumpkin in the start chunk, from vantage points (specs/wanderings/README.md, "Look-through"). */
+	/** A look-through with its pumpkin in the start chunk, from vantage points (specs/wanderings/structures.md, "Look-through"). */
 	public static @Nullable Look look(Terrain t, RandomSource random, int chunkX, int chunkZ, int seaLevel) {
 		for (int i = 0; i < WanderingsTuning.LOOK_TRIES; i++) {
 			double a = heading(random);

@@ -14,7 +14,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Chunks a test needs entity-ticking outside the runner's own (specs/quality.md "Test isolation", far-off builds):
+ * Chunks a test needs entity-ticking outside the runner's own (specs/quality/test-isolation.md, far-off builds):
  * neighbours 2 out generated, forced until the test is done, and the test started once they tick.
  */
 public final class TickingChunks {

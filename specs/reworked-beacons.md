@@ -38,7 +38,7 @@ Reworked Beacons offers one hook: "this item in a beacon does X at power Y" (Pay
   - **Upside-down placement (owner):** placing a beacon against the underside of a block hangs it upside down, like a hanging lantern. It is a new placement of the existing block, not a new block (B15). Unlike a lantern, it **stays** when the block above is removed (owner).
   - An upside-down beacon does nothing on its own (no beam, effect or item); it only closes a pair (owner).
   - **A pair:** a beacon on the floor with its pyramid below, and an upside-down beacon directly above it with its pyramid built upside down above that. The space between must be clear or glass, like a beam. The upside-down beacon holds no item.
-  - **Range:** the **smaller** pyramid sets it. A square box **3x vanilla's range sideways** (60 / 90 / 120 / 150 blocks out), and vertically from **10 blocks below the floor pyramid to 10 blocks above the ceiling pyramid**.
+  - **Range:** the **smaller** pyramid sets it. A square box **3x vanilla's range sideways** (60 / 90 / 120 / 150 blocks out), and vertically from **10 blocks below the floor pyramid to 10 blocks above the ceiling pyramid** (`ReworkedBeaconsTuning.PAIRED_RANGE_MULTIPLIER`, `PAIRED_VERTICAL_MARGIN`).
   - **Beam as status light (owner):** a pair shows a beam connecting the two beacons, floor to ceiling. A blocked beam means the pair is off.
   - Paired beacons trade vanilla's full-height column for a wide, height-limited box that fits mines, bases and crypts.
 
@@ -138,7 +138,7 @@ Technical choices, not leaves: change them when a better way turns up.
 
 **Pulse.**
 
-- `BeaconLogic`: pair check every 20 ticks on both sides (the client needs it for the beam); pulse every 80 ticks on the server after vanilla's tick (vanilla still scans the sky beam and counts the pyramid).
+- `BeaconLogic`: pair check every 20 ticks (`ReworkedBeaconsTuning.PAIR_CHECK_TICKS`) on both sides (the client needs it for the beam); pulse every 80 ticks (`PULSE_TICKS`) on the server after vanilla's tick (vanilla still scans the sky beam and counts the pyramid).
 - Effects from the standalone payload are ambient with visible particles, vanilla style; spectators are not affected *(agent's choice)*.
 - Vanilla's beacon activate, deactivate and ambient sounds play for pairs as for sky beacons.
 

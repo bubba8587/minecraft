@@ -3,7 +3,7 @@ type: mod
 minecraft: "26.3"
 status: active
 modrinth:
-requires: [Fabric API]
+requires: [Fabric API, Bubba's Reworked Mobs, Bubba's Reworked Beacons, Bubba's Infused Gems, Bubba's World Tweaks]
 side: client and server
 ---
 # Bubba's Totems & Artifacts
@@ -44,7 +44,7 @@ side: client and server
 - [[Totem of Fortification]]: stops explosions from breaking blocks.
 - [[Totem of Growth]]: makes plants grow faster and plants dropped seeds.
 - [[Totem of Seeking]]: points toward a random structure or biome, then a new one once the player finds it.
-- [[Totem of the Beginning]]: slowly returns the ground around its user to how it was first generated (reusable, with a cooldown; needs Bubba's Reworked Mobs).
+- [[Totem of the Beginning]]: slowly returns the ground around its user to how it was first generated (reusable, with a cooldown).
 - [[Totem of the End]]: endermen treat its holder as one of their own; teleports its user to the block they aim at.
 - [[Totem of Herding]]: animals follow its holder; in a beacon, they stay in the area.
 - [[Totem of Clear Skies]]: ends a storm; in a beacon, keeps rain, snow and lightning off the area.
@@ -82,14 +82,14 @@ side: client and server
 ## Installation
 
 - Installs like any Fabric mod (see [[Installing Fabric Mods]]).
-- Needed on both the server and every player's game.
+- Needed on both the server and every player's game, together with [[Bubba's Reworked Mobs]], [[Bubba's Reworked Beacons]], [[Bubba's Infused Gems]] and [[Bubba's World Tweaks]] (and the mods they need in turn).
 - The items are in the creative inventory under the **Bubba's Totems & Artifacts** tab.
 
 ## Textures
 
 - The mod comes with vanilla-style 16x textures.
 - 32x textures, in the style of Faithful 32x, come in a separate resource pack, **Bubba's Mods 32x**, which covers all of Bubba's mods (see [[Installing Resource Packs]]).
-- Put it above Faithful 32x if that pack is in use.
+- **Bubba's Mods 32x** goes above Faithful 32x when both are used.
 
 ## Compatibility
 

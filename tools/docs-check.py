@@ -198,7 +198,7 @@ def main():
 				if p != index_path and not in_index and not folder_listed:
 					errors.append(f"docs/README.md doesn't list {rel}")
 				size = os.path.getsize(p)
-				if size > DOC_MAX_BYTES and not name.startswith("README") and name != "glossary.md":
+				if size > DOC_MAX_BYTES and name != "glossary.md":
 					warnings.append(f"{rel}: {size // 1000} KB, over the {DOC_MAX_BYTES // 1000} KB budget: split it into a folder")
 				if "/reports/" in rel and time.time() - os.path.getmtime(p) > REPORT_MAX_DAYS * 86400:
 					warnings.append(f"{rel}: a docs report older than {REPORT_MAX_DAYS} days: merge it and delete it")

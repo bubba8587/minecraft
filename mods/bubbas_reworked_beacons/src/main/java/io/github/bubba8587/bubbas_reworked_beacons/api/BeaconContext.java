@@ -1,6 +1,7 @@
 // dte:C5
 package io.github.bubba8587.bubbas_reworked_beacons.api;
 
+import io.github.bubba8587.bubbas_reworked_beacons.ReworkedBeaconsTuning;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
@@ -13,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 /** One beacon as a payload sees it. */
 public final class BeaconContext {
 	/** Ticks between pulses: vanilla's 4 seconds. */
-	public static final int PULSE_TICKS = 80;
+	public static final int PULSE_TICKS = ReworkedBeaconsTuning.PULSE_TICKS;
 
 	private final Level level;
 	private final BlockPos pos;
@@ -85,13 +86,7 @@ public final class BeaconContext {
 
 	/** Pyramid layers to Gem Power cap: 1 layer I, 2 up to III, 3 up to V, 4 VI. */
 	public static int powerCapFor(int levels) {
-		return switch (Math.max(0, Math.min(levels, 4))) {
-			case 0 -> 0;
-			case 1 -> 1;
-			case 2 -> 3;
-			case 3 -> 5;
-			default -> 6;
-		};
+		return ReworkedBeaconsTuning.powerCap(levels);
 	}
 
 	/** Vanilla's range: 20 / 30 / 40 / 50 blocks for 1-4 layers. */
@@ -101,7 +96,7 @@ public final class BeaconContext {
 
 	/** A pair reaches 3x vanilla's range sideways: 60 / 90 / 120 / 150. */
 	public static int pairedRange(int levels) {
-		return 3 * skyRange(levels);
+		return ReworkedBeaconsTuning.PAIRED_RANGE_MULTIPLIER * skyRange(levels);
 	}
 
 	/** Vanilla's beacon area. */
@@ -112,8 +107,8 @@ public final class BeaconContext {
 	/** A pair's area. */
 	public static AABB pairedArea(BlockPos floor, int floorLevels, int ceilingY, int ceilingLevels, int levels) {
 		int r = pairedRange(levels);
-		int minY = floor.getY() - floorLevels - 10;
-		int maxY = ceilingY + ceilingLevels + 10;
+		int minY = floor.getY() - floorLevels - ReworkedBeaconsTuning.PAIRED_VERTICAL_MARGIN;
+		int maxY = ceilingY + ceilingLevels + ReworkedBeaconsTuning.PAIRED_VERTICAL_MARGIN;
 		return new AABB(floor.getX() - r, minY, floor.getZ() - r, floor.getX() + 1 + r, maxY + 1, floor.getZ() + 1 + r);
 	}
 }

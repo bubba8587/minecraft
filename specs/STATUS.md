@@ -1,7 +1,7 @@
 <!-- dte:A3 -->
 # Status board
 
-Every feature of every project, and where it stands. Last checked against the code on `develop`: 2026-12-04.
+Every feature of every project, and where it stands. Last checked against the code on `develop`: 2026-12-08.
 
 | Mark | Means |
 |---|---|
@@ -19,7 +19,7 @@ Every feature of every project, and where it stands. Last checked against the co
 - Each line is one short phrase and a link to the spec section.
 - Owner decisions still open are in each spec's "Open" section, not here.
 
-Nothing is released yet: every mod is 0.1.0 in `develop`.
+Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes datapack 1.1.0). Our mods require each other (B22 oneModSet), so they release in waves ([releasing.md](releasing.md#release-waves)).
 
 ## Bubba's Reworked Mobs
 
@@ -50,7 +50,9 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: noble crypt burial goods ([§](graveyards.md#noble-crypt-loot))
 - built: desert and snowy yards ([§](graveyards.md#desert-and-snowy-yards))
 - built: will-o'-wisps ([§](graveyards.md#will-o-wisps))
-- built: noble dead in gemmed armor (with Infused Gems) ([§](graveyards.md#noble-dead-in-gemmed-armor))
+- built: noble dead in gemmed armor (Infused Gems) ([§](graveyards.md#noble-dead-in-gemmed-armor))
+- built: a Warding statue (Totems & Artifacts) among each crypt wing's sleepers, with a clear aisle past it ([§](graveyards.md#warding-statues-in-crypts))
+- built: `graveyard place` and `graveyard build` commands, recorded as real crypt yards ([§](graveyards.md#command))
 - dropped: standalone hillside crypts (owner, 2026-12-04) ([§](graveyards.md#crypts-underground))
 
 **Monster camps** ([spec](monster-camps/README.md))
@@ -127,7 +129,8 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 
 ## Bubba's Totems & Artifacts ([spec](totems-artifacts/README.md))
 - built: Grave Talisman, glows near undead, in crypt chests ([§](totems-artifacts/grave-talisman.md))
-- built: Totem of Warding, held and in a beacon ([§](totems-artifacts/warding.md))
+- built: Totem of Warding, held and in a beacon; a monster inside a ward walks out the nearest open side ([§](totems-artifacts/warding.md))
+- built: linked Warding statues: 12 to 40 blocks apart they form walls, and a closed loop wards its inside ([§](totems-artifacts/warding.md#statue-links-owner-2026-12-06))
 - built: Totem of Keeping ([§](totems-artifacts/keeping.md))
 - built: Totem of Gathering: held; in a beacon, a floating ring of items and XP for a side hopper ([§](totems-artifacts/gathering.md))
 - built: Totem of Fortification ([§](totems-artifacts/fortification.md))
@@ -138,10 +141,11 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: Totem of the North Wind: a rocket boost while gliding; in a beacon or as a statue, for gliders in the area ([§](totems-artifacts/north-wind.md))
 - built: Totem of the Beginning: a reusable pulse with a cooldown and per-block odds; beacons and statues pulse the ground directly every 60 s ([§](totems-artifacts/beginning.md))
 - built: Totem of the End ([§](totems-artifacts/end.md))
-- built: a statue for every totem, giving its totem's effect in a small radius ([§](totems-artifacts/statues.md))
+- built: a statue for every totem, standing on a floor, giving its totem's effect in a small radius; pick block gives its totem ([§](totems-artifacts/statues.md))
 - built: relic map shreds, combined into relic maps that lead to seeded relic vaults; vaults behind some noble crypts ([§](totems-artifacts/relics.md))
-- built: the Chisel: carves vanilla's enchanting runes into block faces (shaded in the block's own texture), glowing white when powered or solved; a picked rune shows on its slot and middle-click copies a face's rune ([§](totems-artifacts/chisel.md))
-- built: rune panels open named relic vaults (vanilla vault blocks); the map shows the code; checked end to end (craft the map, chisel the code, the vault pays out) ([§](totems-artifacts/relics.md#the-rune-panel))
+- built: the Chisel: carves vanilla's enchanting runes into block faces (shaded in the block's own texture), glowing white when powered or solved; a picked rune (or None, which clears a face) shows on its slot and middle-click copies a face's rune ([§](totems-artifacts/chisel.md))
+- built: rune panels open named relic vaults (vanilla vault blocks); the map shows the code, some cells start carved, and enchanting glyphs fly from a solved panel into its vaults; checked end to end (craft the map, chisel the code, the vault pays out) ([§](totems-artifacts/relics.md#the-rune-panel))
+- built: relic vaults are a prize, not a treasure room: a few chests, a pedestal weapon or statue, a gem (Infused Gems) ([§](totems-artifacts/relics.md))
 - parked: Grave Talisman as a rare sleeper drop ([§](totems-artifacts/grave-talisman.md))
 
 ## Bubba's Infused Gems ([spec](effect-gems/README.md))
@@ -188,23 +192,23 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - built: Soulfire Lava: Nether-only cyan pools in Soul Sand Valleys, Soulfire burning & arrow ignition, 40,000-tick fuel, dripstone conversion of full lava cauldrons, soul bubbles over soul sand, Blaze → Soulfire Blaze conversion, and Crying Obsidian / Obsidian / Magma generators ([§](world-tweaks/soulfire-lava.md))
 - built: lava fishing in lava and Soulfire Lava, with six lava fish (recoloured vanilla fish and a drawn Bonefish) and their own catch tables ([§](world-tweaks/lava-fishing.md))
 - built: bubble art redrawn from vanilla lava, soot plume, slow and sparse bubbles ([§](world-tweaks/lava.md#art))
-- built: Parasitic ([§](world-tweaks/parasitic.md))
+- built: Parasitic: rare (table, books, random loot), mends with health, never with True Unbreaking ([§](world-tweaks/parasitic.md))
 - built: deep-sea fortresses ([§](world-tweaks/deepsea-fortresses.md))
 - built: Amethyst Golem: records note blocks, sings them back on its jukebox, whole-song tuning, dances to discs, wind chime when empty, four name-tag variants ([§](world-tweaks/amethyst-golem.md))
 - built: Scuttler Golem (sculk ant): carries a whole barrel underground from a pickup to a drop-off; stations are a placeholder ([§](world-tweaks/scuttler-golem.md))
 - built: Stoker Golem (chiseled polished blackstone): works furnaces, smokers, and blast furnaces from nearby chests ([§](world-tweaks/stoker-golem.md))
-- built: Tether Golem (Lodestone cave-diver): hovers in Shulker-bullet cardinal steps, trails a tidy End Rod return line, requires clear-top Lodestones (red-orange trail when blocked), shuttles leashed cargo between up to 4 remembered Lodestones (players swing free on the lead; legs can be re-recorded), with its own sounds ([§](world-tweaks/tether-golem.md))
-- built: Rope & Swinging Vines: Loom-woven (1 Wool → 2 Rope, 1 Vine → 1 Swinging Vine), up to 64 blocks, grabbed not climbed as ladders, steady Tripwire Hook signal, sagging spans, rigid pendulum swinging at the rope's true length, and natural canopy vines with snap odds ([§](world-tweaks/ropes-and-vines.md))
+- built: Tether Golem (Lodestone cave-diver): hovers in Shulker-bullet cardinal steps, trails a tidy End Rod return line, requires clear-top Lodestones (red-orange trail when blocked), shuttles leashed cargo between up to 4 remembered Lodestones (players swing free on the lead; legs can be re-recorded), a mind on `Phases`, with its own sounds ([§](world-tweaks/tether-golem.md))
+- built: Rope & Swinging Vines: Loom-woven (1 Wool → 2 Rope, 1 Vine → 1 Swinging Vine), up to 64 blocks, grabbed not climbed as ladders, steady Tripwire Hook signal, sagging spans, rigid pendulum swinging at the rope's true length, and natural canopy vines with snap odds, common in jungles ([§](world-tweaks/ropes-and-vines.md))
 - built: The Glimmer: golden-yellow light-settling Allay (sneak + Glowstone Dust) with 5-state mind, open-space scorer, 3-stage light ramp (5 → 10 → 15), one spot per Glimmer, and no fear ([§](world-tweaks/glimmer.md))
-- parked: The Gust (wind-spirit idea; owner, 2026-12-04: write down for later due to balance difficulty)
+- parked: The Gust, a wind-spirit idea (owner, 2026-12-04: later, hard to balance; `BACKLOG.md`)
 
 ## Bubba's Wander ([spec](wanderings/README.md))
-- built: Wanderite item and Block of Wanderite ([§](wanderings/README.md#wanderite), [§](wanderings/README.md#block-of-wanderite))
-- built: sites recorded on their chunk, checked on any block change or a player standing in a ring, paying one Wanderite once with a chime tune ([§](wanderings/README.md#sites))
-- built: lone block (mossy cobblestone, sandstone, packed ice), dig pattern, cold campfire (hilltops, cave mouths, cave rooms), mushroom ring, stepping stones and complete the pattern above ground and in caves; flower ring, standing stones, trilithon, twin boulders, lily pad dive, flower pots on a bench and rune monoliths above ground; offering pedestals above ground and in caves; hanging bells chained under big cavern roofs and deep overhangs; rune patterns in caves; about 1 in 150 chunks each layer ([§](wanderings/README.md#where-sites-go))
-- built: wishing wells, flagpoles (with Reworked Mobs' resting dead) and look-throughs (with a peak variant; pumpkins on dry land only) as worldgen structures, and glide rings: aerial courses of 6 to 9 weathered rings off mountainsides, else a single cliff-edge ring, about 1 in 2,200 chunks ([§](wanderings/README.md#structures))
-- built: Wandering Explorer, Wandering Apothecary and Wandering Drover sharing the Wandering Trader spawn pool (40/20/20/20 %), visiting Reworked Mobs' trader posts when it is installed ([§](wanderings/README.md#wandering-visitors))
-- built: a Wanderite trade tier at the Wandering Trader and the three Wandering Visitors, 3 trades per visit ([§](wanderings/README.md#wanderite-trades))
+- built: Wanderite item and Block of Wanderite ([§](wanderings/wanderite.md#wanderite), [§](wanderings/wanderite.md#block-of-wanderite))
+- built: sites recorded on their chunk, checked on any block change or a player standing in a ring, paying one Wanderite once with a chime tune ([§](wanderings/sites.md#sites))
+- built: lone block (mossy cobblestone, sandstone, packed ice), dig pattern, cold campfire (hilltops, cave mouths, cave rooms), mushroom ring, stepping stones and complete the pattern above ground and in caves; flower ring, standing stones, trilithon, twin boulders, lily pad dive, flower pots on a bench and rune monoliths above ground; offering pedestals above ground and in caves; hanging bells chained under big cavern roofs and deep overhangs; rune patterns in caves; one land try per 400 chunks, one water try per 196 and one cave try per 289, spaced on vanilla's random-spread grid ([§](wanderings/sites.md#where-sites-go))
+- built: wishing wells, flagpoles (with Reworked Mobs' resting dead) and look-throughs (with a peak variant; pumpkins on dry land only) as worldgen structures, and glide rings: aerial courses of 6 to 9 weathered rings off mountainsides, else a single cliff-edge ring, about 1 in 6,900 chunks, each course paying once per world; no two structures within 64 blocks ([§](wanderings/structures.md))
+- built: Wandering Explorer, Wandering Apothecary and Wandering Drover sharing the Wandering Trader spawn pool (40/20/20/20 %), visiting Reworked Mobs' trader posts ([§](wanderings/visitors.md#wandering-visitors))
+- built: a Wanderite trade tier at the Wandering Trader and the three Wandering Visitors, 3 trades per visit ([§](wanderings/visitors.md#wanderite-trades))
 - built: Totems & Artifacts, Reworked Mobs and Infused Gems as dependencies (B22 oneModSet): rune patterns, the Explorer's relic map shred, trader post arrivals, the flagpole's resting dead, the Apothecary's gem trade ([§](wanderings/README.md#compatibility))
 - dropped: item frames, target blocks, polished stone in caves, flower counting or breaking in order, a treeline gap, desert wells, abandoned camps, a ring around a giant mushroom, waterfall plunges, anything in the Nether ([§](wanderings/README.md#kinds-still-to-build))
 
@@ -212,5 +216,8 @@ Nothing is released yet: every mod is 0.1.0 in `develop`.
 - in progress: the Minecraft 26.4 port, branch `deep_freeze` (worktree `../minecraft-deep_freeze`)
 - designed (low priority, owner): settings for every mod: game rules in a per-mod category, structure datapacks at world creation, optional Mod Menu button ([§](settings.md))
 - built: advancements for every mod, 136 in all, from one source file per mod ([§](advancements.md))
-- built: test world with stations for most features, and a natural world with examples of the rest; gaps listed in [testworld/stations.md](testworld/stations.md)
+- built: test world with stations for most features (the New Wing adds golems, ropes, the Glimmer, the wandering traders, lava fishing and Reworked Mining), and a natural world with examples of the rest; gaps listed in [testworld/stations.md](testworld/stations.md)
+- built: the whole set's tick budget: a busy scene report and a milestone check ([§](quality/tick-budget.md))
+- built: the playtest mirror, `tools/probe.py`: the owner's world rebuilt from a seed and position, with a screenshot ([§](quality.md))
+- built: release pipeline: tags publish from CI, release waves follow `depends`, the Extra Recipes datapack and pack release too ([§](releasing.md))
 - parked: compatibility tests before releases (`BACKLOG.md`, Repo)

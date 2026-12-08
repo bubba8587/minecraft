@@ -1,6 +1,7 @@
 // dte:C6
 package io.github.bubba8587.bubbas_totems_artifacts.test;
 
+import io.github.bubba8587.bubbas_totems_artifacts.totems.TotemsTuning;
 import io.github.bubba8587.bubbas_totems_artifacts.client.talisman.GraveTalismanGlow;
 import io.github.bubba8587.bubbas_totems_artifacts.talisman.GraveTalisman;
 import net.minecraft.client.CameraType;
@@ -51,7 +52,7 @@ public class GraveTalismanClientGameTest implements FabricClientGameTest {
 				mc.player.getAbilities().flying = true;
 				mc.player.onUpdateAbilities();
 			});
-			server.runCommand("tp @p %d.5 %d %d.5 -90 20".formatted(base.getX(), base.getY(), base.getZ()));
+			server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f -90 20", base.getX() + 0.5, base.getY(), base.getZ() + 0.5));
 			context.waitTicks(20);
 
 			expect(context, GraveTalisman.OFF);
@@ -96,7 +97,7 @@ public class GraveTalismanClientGameTest implements FabricClientGameTest {
 	/** Waits (a search runs every few ticks) until the client's glow level is {@code level}; fails after the default timeout. */
 	private static void expect(ClientGameTestContext context, int level) {
 		context.waitFor(mc -> GraveTalismanGlow.level() == level);
-		context.waitTicks(GraveTalisman.SEARCH_INTERVAL_TICKS + 3);
+		context.waitTicks(TotemsTuning.TALISMAN_SEARCH_INTERVAL_TICKS + 3);
 		int now = context.computeOnClient(mc -> GraveTalismanGlow.level());
 		if (now != level) {
 			throw new AssertionError("glow " + now + ", expected " + level);

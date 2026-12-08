@@ -17,7 +17,7 @@ An **Ancient Fabricator** is a deep-dark structure whose living warped roof drip
 ## Generation
 
 - Fabricators generate as their own structure in deep dark biomes. When one lands near an ancient city, a tunnel cuts straight into the city's outer ring; otherwise it stands alone with a winding entrance tunnel.
-- Fabricators can be found with a Fabricator Explorer Map from a cartographer, `/locate`, or a [[Totem of Seeking]] (with [[Bubba's Totems & Artifacts]]).
+- Fabricators can be found with a Fabricator Explorer Map from a cartographer, `/locate`, or a [[Totem of Seeking]].
 - Fabricators only appear in newly generated parts of a world.
 - Like an ancient city, a Fabricator is dark. The teleporter and the great dripper above it glow; most of the rest needs a torch.
 
@@ -81,7 +81,7 @@ Each of the three chests in the Warden's office holds:
 - paperwork;
 - valuables: diamonds, emeralds, gold, iron, echo shards and bottles o' enchanting;
 - always one treasure: a Swift Sneak book, a high-level enchanted book, a diamond tool or armor piece, an enchanted golden apple, a totem of undying, a netherite upgrade template, a recovery compass, a ward or silence armor trim, or a music disc;
-- with [[Bubba's Infused Gems]], sometimes a spare harmful gem as well.
+- sometimes a spare harmful [[Bubba's Infused Gems]] gem as well.
 
 Elsewhere:
 

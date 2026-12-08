@@ -37,7 +37,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
-/** One part of a structure site built from its seed: a wishing well, flagpole, arch or pumpkin (specs/wanderings/README.md). */
+/** One part of a structure site built from its seed: a wishing well, flagpole, arch or pumpkin (specs/wanderings/structures.md). */
 public class SitePiece extends StructurePiece {
 	/** Which part this piece builds. */
 	public enum Part {
@@ -288,7 +288,7 @@ public class SitePiece extends StructurePiece {
 			if (b.roll(dead, 17) < 0.5F) {
 				gear.put(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
 			}
-			RestingDead.place(b.level, g, aside, gear);
+			RestingDead.place(b.level, g, aside, b.roll(dead, 18), gear);
 		}
 	}
 

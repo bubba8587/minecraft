@@ -62,29 +62,29 @@ A **Wander site** is a small group of natural blocks, a few blocks across, that 
 | Cave site (try) | 289 | 272 |
 | Lone block (surface / cave) | 12,000 / 1,662 | 1,753 / 652 |
 | Dig pattern (surface / cave) | 6,000 / 1,662 | 1,239 / 652 |
-| Cold campfire (surface / cave) | 4,000 / 3,324 | 1,012 / 922 |
+| Cold campfire (surface / cave) | 4,000 / 3,323 | 1,012 / 922 |
 | Mushroom ring (surface / cave) | 3,000 / 2,216 | 876 / 753 |
 | Flower ring | 3,000 | 876 |
 | Standing stones | 3,000 | 876 |
 | Trilithon | 6,000 | 1,239 |
 | Twin boulders | 4,000 | 1,012 |
 | Lily pad dive (try) | 392 | 317 |
-| Stepping stones (surface try / cave) | 392 / 3,324 | 317 / 922 |
+| Stepping stones (surface try / cave) | 392 / 3,323 | 317 / 922 |
 | Flower pot bench | 12,000 | 1,753 |
 | Complete the pattern (surface / cave) | 6,000 / 2,216 | 1,239 / 753 |
-| Rune pattern (cave) | 3,324 | 922 |
+| Rune pattern (cave) | 3,323 | 922 |
 | Offering pedestals (surface / cave) | 6,000 / 6,647 | 1,239 / 1,304 |
 | Rune monolith | 12,000 | 1,753 |
-| Hanging bell (surface / cave) | 12,000 / 3,324 | 1,753 / 922 |
+| Hanging bell (surface / cave) | 12,000 / 3,323 | 1,753 / 922 |
 | Wishing well (try; built in about 2 in 5) | 1,156 | 544 |
 | Flagpole (try; summits only, about 1 in 25 built) | 100 | 160 |
-| Look-through (try; clear sightlines only, about half built on open plains, 1 in 10 overall) | 784 | 448 |
-| Glide rings (found; about two in three are courses) | 4,500 | 1,073 |
+| Look-through (try; clear sightlines only, more than half built on open plains, about 1 in 7 overall) | 784 | 448 |
+| Glide rings (found; about half are courses) | 6,900 | 1,329 |
 | Amethyst geode (vanilla) | 24 | 78 |
 | Desert well (vanilla) | 1,000 | 506 |
 | Village (vanilla, at most) | 1,156 | 544 |
 
-- Wishing wells, flagpoles and look-throughs are small structures with their own chances, on top of the surface sites: wells about 1 in 3,000 chunks, flagpoles 1 in 2,600, look-throughs about 1 in 1,900 on open plains (rarer elsewhere), gathered where their ground is (wells on lowland plains and forests, flagpoles on hill and mountain tops, look-throughs on open land and coasts; vanilla's desert well is 1 in 1,000). No two of them, and no glide rings, are ever within 64 blocks of each other, and no small site within 48 blocks of any of them.
+- Wishing wells, flagpoles and look-throughs are small structures with their own chances, on top of the surface sites: wells about 1 in 3,100 chunks, flagpoles 1 in 2,600, look-throughs about 1 in 1,300 on open plains (1 in 5,300 over the whole world), gathered where their ground is (wells on lowland plains and forests, flagpoles on hill and mountain tops, look-throughs on open land and coasts; vanilla's desert well is 1 in 1,000). No two of them, and no glide rings, are ever within 64 blocks of each other, and no small site within 48 blocks of any of them.
 - [[Glide Rings]] have their own grid too and are counted as found, not tried: gathered in hills and mountains. Hanging bells need a big open space under a solid roof, so most rolls find nothing and they are among the rarest sites.
 - A kind that finds no spot gives its chance to the others, so easy-to-place kinds (flower pot benches, rune monoliths, lone blocks) turn up more often than their first-roll row, while strict or biome-tied kinds turn up closer to theirs.
 
@@ -97,7 +97,7 @@ A **Wander site** is a small group of natural blocks, a few blocks across, that 
 
 ## Payout
 
-- A solved site pays one [[Wanderite]], which pops up out of the site: out of the gap that was opened, on top of whatever was put back or lit, out of the water at a dive, in front of a rune pattern's wall, over a wishing well's rim, or out of a look-through's arch. A [[Hanging Bell]] and [[Glide Rings]] put it straight into your inventory instead.
+- A solved site pays one [[Wanderite]], which pops up out of the site: out of the gap that was opened, on top of whatever was put back or lit, out of the water at a dive, in front of a rune pattern's wall, over a wishing well's rim, or out of a look-through's arch. A [[Hanging Bell]] and [[Glide Rings]] put it straight into the player's inventory instead.
 - A short rising tune plays: four note block chimes, the last doubled by a bell, heard about 16 blocks away.
 - Green sparkles, white end rod sparkles and wax sparkles burst from the site.
 - Each site pays once; solving it again does nothing.

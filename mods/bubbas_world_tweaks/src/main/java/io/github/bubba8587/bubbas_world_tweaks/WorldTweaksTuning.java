@@ -139,10 +139,16 @@ public final class WorldTweaksTuning {
 	public static final int SCUTTLER_UNLOADED_RECHECK_TICKS = 20;
 	/** How long a route click stays open (ticks). */
 	public static final int SCUTTLER_LINK_TICKS = 600;
+	/** A walk gives up after this long; a patch or station it can't path to this many times is skipped this long. */
+	public static final int SCUTTLER_WALK_TICKS = 400;
+	public static final int SCUTTLER_WALK_FAILS = 4;
+	public static final int SCUTTLER_BAD_PATCH_TICKS = 1200;
 	// --- Stoker Golem ---
 	/** How far it looks for chests and furnaces (the copper golem's 32 across, 8 up and down). */
 	public static final int STOKER_SEARCH_RADIUS = 32;
 	public static final int STOKER_SEARCH_HEIGHT = 8;
+	/** How close it must be to a chest or furnace to work it (vanilla's transport reach once a path is done). */
+	public static final double STOKER_REACH = 1.0;
 	/** Most items it carries from a chest to a furnace (the copper golem's 16). */
 	public static final int STOKER_CARRY = 16;
 	/** Ticks it works at a chest or furnace before the items move. */
@@ -347,4 +353,8 @@ public final class WorldTweaksTuning {
 	public static final double GLIMMER_LOOK_RANGE = 10.0;
 	public static final int GLIMMER_LOOK_GAP_MIN_TICKS = 80;
 	public static final int GLIMMER_LOOK_GAP_MAX_TICKS = 200;
+
+	// --- Deep-sea fortresses ---
+	/** Share of shipwreck map chests that hold a deep-sea fortress map. */
+	public static final float FORTRESS_SHIPWRECK_MAP_SHARE = 0.25F;
 }

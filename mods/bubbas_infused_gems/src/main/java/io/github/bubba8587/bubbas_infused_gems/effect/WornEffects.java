@@ -1,6 +1,7 @@
 // dte:C4
 package io.github.bubba8587.bubbas_infused_gems.effect;
 
+import io.github.bubba8587.bubbas_infused_gems.InfusedGemsTuning;
 import io.github.bubba8587.bubbas_infused_gems.BubbasInfusedGems;
 import io.github.bubba8587.bubbas_infused_gems.balance.Balance;
 import io.github.bubba8587.bubbas_infused_gems.registry.ModAttachments;
@@ -23,9 +24,6 @@ import net.minecraft.world.entity.player.Player;
 
 /** Armor gems on the wearer. */
 public final class WornEffects {
-	/** Always-on worn effects are re-applied for this long, checked this often. */
-	private static final int ALWAYS_ON_TICKS = 100;
-	private static final int ALWAYS_ON_REFRESH = 20;
 
 	private WornEffects() {
 	}
@@ -131,7 +129,7 @@ public final class WornEffects {
 
 	/** An effect instance the gems keep on: told apart from a real potion's. */
 	private static boolean isKept(MobEffectInstance inst) {
-		return inst.isAmbient() && !inst.isVisible() && !inst.isInfiniteDuration() && inst.getDuration() <= ALWAYS_ON_TICKS;
+		return inst.isAmbient() && !inst.isVisible() && !inst.isInfiniteDuration() && inst.getDuration() <= InfusedGemsTuning.ALWAYS_ON_TICKS;
 	}
 
 	/** Gear changed: a kept-on effect the gems no longer give goes at once. */
@@ -320,13 +318,13 @@ public final class WornEffects {
 			shellTick(entity);
 		}
 		// Harmful on/off gems that can't be partial
-		if (entity.tickCount % ALWAYS_ON_REFRESH == 0) {
+		if (entity.tickCount % InfusedGemsTuning.ALWAYS_ON_REFRESH == 0) {
 			for (Balance.EffectData e : b.effects.values()) {
 				if (t.has(e.key()) && keptOn(entity, e)) {
 					Holder<MobEffect> vanilla = ModEffects.vanilla(e.key());
 					MobEffectInstance now = vanilla == null ? null : entity.getEffect(vanilla);
-					if (vanilla != null && (now == null || (!now.isInfiniteDuration() && now.getDuration() < ALWAYS_ON_TICKS - ALWAYS_ON_REFRESH))) {
-						entity.addEffect(new MobEffectInstance(vanilla, ALWAYS_ON_TICKS, 0, true, false, true));
+					if (vanilla != null && (now == null || (!now.isInfiniteDuration() && now.getDuration() < InfusedGemsTuning.ALWAYS_ON_TICKS - InfusedGemsTuning.ALWAYS_ON_REFRESH))) {
+						entity.addEffect(new MobEffectInstance(vanilla, InfusedGemsTuning.ALWAYS_ON_TICKS, 0, true, false, true));
 					}
 				}
 			}

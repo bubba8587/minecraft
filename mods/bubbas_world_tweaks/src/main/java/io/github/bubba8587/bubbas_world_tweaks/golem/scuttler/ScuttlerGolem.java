@@ -61,10 +61,6 @@ public class ScuttlerGolem extends AbstractGolem {
 	/** What it does next: after a walk or a beat, or what it retries while waiting (saved by ordinal). */
 	private enum Then { SINK, DELIVER, GO_SINK, GO_STATION, IDLE, PUT_BACK }
 
-	/** A walk gives up after this long; a patch or station it can't path to this many times is skipped this long. */
-	private static final int WALK_TICKS = 400;
-	private static final int WALK_FAILS = 4;
-	private static final int BAD_PATCH_TICKS = 1200;
 	/** Steps toward a patch's middle once on it: close enough (squared), or this many ticks at most. */
 	private static final double CENTRED_SQ = 0.04;
 	private static final int CENTRE_TICKS = 20;
@@ -79,7 +75,7 @@ public class ScuttlerGolem extends AbstractGolem {
 
 	private final Phases<State> mind = Phases.of("scuttler", State.class)
 			.openEnded(State.IDLE, "waits by its pickup for a ready barrel")
-			.limit(State.GOING, WorldTweaksTuning.SCUTTLER_PAUSE_TICKS + WALK_TICKS, State.WAITING)
+			.limit(State.GOING, WorldTweaksTuning.SCUTTLER_PAUSE_TICKS + WorldTweaksTuning.SCUTTLER_WALK_TICKS, State.WAITING)
 			.limit(State.SINKING, WorldTweaksTuning.SCUTTLER_PAUSE_TICKS + WorldTweaksTuning.SCUTTLER_SINK_TICKS + WorldTweaksTuning.SCUTTLER_CHECK_TICKS,
 					State.SURFACING)
 			.limit(State.SURFACING, WorldTweaksTuning.SCUTTLER_SURFACE_TICKS + WorldTweaksTuning.SCUTTLER_CHECK_TICKS, State.WAITING)
@@ -105,9 +101,9 @@ public class ScuttlerGolem extends AbstractGolem {
 	private boolean returning;
 	private int centring;
 	private @Nullable Entity startledBy;
-	private final Attempts<BlockPos> patchWalks = new Attempts<>(WALK_FAILS, BAD_PATCH_TICKS);
-	private final Attempts<BlockPos> stationWalks = new Attempts<>(WALK_FAILS, BAD_PATCH_TICKS);
-	private final Attempts<BlockPos> homeWalks = new Attempts<>(WALK_FAILS, BAD_PATCH_TICKS);
+	private final Attempts<BlockPos> patchWalks = new Attempts<>(WorldTweaksTuning.SCUTTLER_WALK_FAILS, WorldTweaksTuning.SCUTTLER_BAD_PATCH_TICKS);
+	private final Attempts<BlockPos> stationWalks = new Attempts<>(WorldTweaksTuning.SCUTTLER_WALK_FAILS, WorldTweaksTuning.SCUTTLER_BAD_PATCH_TICKS);
+	private final Attempts<BlockPos> homeWalks = new Attempts<>(WorldTweaksTuning.SCUTTLER_WALK_FAILS, WorldTweaksTuning.SCUTTLER_BAD_PATCH_TICKS);
 
 	public ScuttlerGolem(EntityType<? extends ScuttlerGolem> type, Level level) {
 		super(type, level);

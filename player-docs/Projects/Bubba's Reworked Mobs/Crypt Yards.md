@@ -61,20 +61,20 @@ Each yard is in one state:
 - **Family vault:**
   - a candlelit stone brick room, skeletons and zombies in niches along both walls;
   - a small altar with a chest of the family's things: gold nuggets, some iron, sometimes an emerald, a name tag or an enchanted book;
-  - with [[Bubba's Totems & Artifacts]], sometimes a [[Grave Talisman]].
+  - sometimes a [[Grave Talisman]].
 - **Noble crypt** (medium and large yards):
   - polished andesite and chiseled stone, an entry hall, and a pillared chamber with a sarcophagus holding an armored sleeper under a stone lid;
   - two side halls lined with niches of sleepers, a little under half of them in full iron, chainmail or gold armor, some armed;
-  - with [[Bubba's Infused Gems]], some of them wear gemmed gear ([[Noble Finery]]).
+  - some of them wear gemmed gear ([[Noble Finery]]).
 
 ### Noble crypt loot
 
 - **Chests:** gold, emeralds, iron, sometimes a golden apple or diamonds, enchanted books and enchanted gear.
 - **Burial goods** (one per chest): a high-level enchanted book, a worn but strongly enchanted diamond sword or chestplate, or enchanted gold armor; rarely an enchanted golden apple, a Totem of Undying or music disc 13.
-- **With [[Bubba's Totems & Artifacts]]:** a [[Grave Talisman]] (one chest in four) and a [[Totem of Warding]] (about one in eight).
+- **From [[Bubba's Totems & Artifacts]]:** a [[Grave Talisman]] (one chest in four) and a [[Totem of Warding]] (about one in eight).
 - **With [[Bubba's Reworked Mining]]:** a True Unbreaking book (one chest in five).
 
-### With Bubba's Totems & Artifacts
+### Totems & Artifacts in crypts
 
 - **Warding statues:**
   - Crypts often have a [[Totem Statue|Totem of Warding statue]] standing among the sleepers, facing the way in.

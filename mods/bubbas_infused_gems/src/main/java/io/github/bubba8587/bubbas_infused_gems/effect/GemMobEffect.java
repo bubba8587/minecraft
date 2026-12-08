@@ -1,6 +1,7 @@
 // dte:C4
 package io.github.bubba8587.bubbas_infused_gems.effect;
 
+import io.github.bubba8587.bubbas_infused_gems.InfusedGemsTuning;
 import java.util.List;
 import java.util.function.BiConsumer;
 
@@ -22,7 +23,6 @@ import net.minecraft.world.entity.player.Player;
 
 /** A gem's hit-applied effect. */
 public class GemMobEffect extends MobEffect {
-	private static final int DAMAGE_INTERVAL = 10;
 	private final String key;
 	private final List<Balance.Attr> attrs;
 	private final boolean wet;
@@ -111,7 +111,7 @@ public class GemMobEffect extends MobEffect {
 	public boolean shouldApplyEffectTickThisTick(int tickCount, int amplification) {
 		return switch (this.key) {
 			case "regeneration", "hunger", "conduit_power", "saturation" -> true;
-			case "poison", "wither" -> tickCount % DAMAGE_INTERVAL == 0;
+			case "poison", "wither" -> tickCount % InfusedGemsTuning.DAMAGE_INTERVAL == 0;
 			default -> false;
 		};
 	}
@@ -132,12 +132,12 @@ public class GemMobEffect extends MobEffect {
 				}
 			}
 			case "poison" -> {
-				float dmg = (float) Math.min(e.hitUnit() * p * DAMAGE_INTERVAL / 20.0, mob.getHealth() - 1.0F);
+				float dmg = (float) Math.min(e.hitUnit() * p * InfusedGemsTuning.DAMAGE_INTERVAL / 20.0, mob.getHealth() - 1.0F);
 				if (dmg > 0.0F && !mob.is(EntityTypeTags.IGNORES_POISON_AND_REGEN)) {
 					mob.hurtServer(level, mob.damageSources().magic(), dmg);
 				}
 			}
-			case "wither" -> mob.hurtServer(level, mob.damageSources().wither(), (float) (e.hitUnit() * p * DAMAGE_INTERVAL / 20.0));
+			case "wither" -> mob.hurtServer(level, mob.damageSources().wither(), (float) (e.hitUnit() * p * InfusedGemsTuning.DAMAGE_INTERVAL / 20.0));
 			case "conduit_power" -> WornEffects.wetTick(mob);
 			case "saturation" -> {
 				if (mob instanceof Player player) {

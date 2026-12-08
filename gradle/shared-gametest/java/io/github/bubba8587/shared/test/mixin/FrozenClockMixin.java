@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Test isolation (specs/quality.md "Test isolation"): clock and weather stand still on the game test server. */
+/** Test isolation (specs/quality/test-isolation.md): clock and weather stand still on the game test server. */
 @Mixin(GameTestServer.class)
 abstract class FrozenClockMixin {
 	@Inject(method = "startTests", at = @At("HEAD"))

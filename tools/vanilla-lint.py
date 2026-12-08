@@ -10,6 +10,8 @@ without a way out (specs/mob-behavior.md, specs/vanilla-subsystems.md).
 The baseline is a ratchet: old hits are listed for fixing, new code can't add any. A hit that is right on purpose
 (a mob hanging on a thread turns instantly) is explained in the mob's spec under "Not vanilla, and why" and stays in
 the baseline; fixing one lowers the baseline (run --baseline and commit it).
+
+Shapes that look like a hit but are not one are skipped, each for a stated reason (NOT_A_HIT below).
 """
 import os
 import re
@@ -48,6 +50,40 @@ RENDER_DISTANCE = re.compile(r"renderDistance\(\)\.set\(")
 JDK_RANDOM = re.compile(r"new (java\.util\.)?Random\(|\bjava\.util\.Random\b|^import java\.util\.Random;")
 LIGHT_READ = re.compile(r"\.(canSeeSky|getBrightness|getRawBrightness|getMaxLocalRawBrightness)\(|\binCave\(")
 
+# Shapes the rules would flag that are not the mistake they describe, and why.
+NOT_A_HIT = {
+	"worldgen": "block-scan and random-spot in structure and world generation: nested loops there build a shape or sample a "
+		"layout and a random heading lays out a piece; neither is a mob searching for or walking to a place",
+	"new-entity": "random-spot placing a new entity (snapTo / addFreshEntity nearby): a summon or spawn offset, as vanilla's "
+		"own summons pick theirs, not a place for a mob to go",
+	"ray": "random-spot as a ray's direction (level.clip nearby): a cast, not a destination",
+	"spawn-facing": "instant-turn right after a spawn: the facing a new entity starts with, not a turn",
+	"polled-light": "light-wait for a read polled every tick (succeedWhen / onEachTick) or only printed in a message: "
+		"polling is the wait, and a message decides nothing",
+}
+WORLDGEN = re.compile(r"\bWorldGenLevel\b|\bGenerationContext\b|\bextends (Structure|StructurePiece|\w*Feature)\b")
+NEW_ENTITY = re.compile(r"\.snapTo\(|addFreshEntity\(")
+RAY = re.compile(r"\.clip\(")
+SPAWNED = re.compile(r"addFreshEntity\(|\.snapTo\(|\bspawn\w*\(", re.I)
+POLL_CALL = re.compile(r"\b(succeedWhen|onEachTick|succeedOnTickWhen)\s*$")
+IN_MESSAGE = re.compile(r"(^\s*\+|\"\s*\+)\s*[\w.()]*?\.(canSeeSky|getBrightness|getRawBrightness|getMaxLocalRawBrightness)\(")
+
+
+def polled_lines(lines):
+	"""Per line, whether it sits inside the argument list of a polling call (succeedWhen, onEachTick)."""
+	stack, out = [], []
+	for line in lines:
+		code = re.sub(r'"(\\.|[^"\\])*"', '""', line)
+		inside = any(stack)
+		for k, ch in enumerate(code):
+			if ch == "(":
+				stack.append(POLL_CALL.search(code[:k]) is not None)
+				inside = inside or stack[-1]
+			elif ch == ")" and stack:
+				stack.pop()
+		out.append(inside)
+	return out
+
 
 def broadcast_follows(lines, i):
 	"""broadcastOptions() on line i or later in the same block (the lambda or method that set the distance)."""
@@ -77,10 +113,11 @@ def scan(path):
 		lines = open(path, encoding="utf-8").read().split("\n")
 		hits = []
 		waits_for_light = "SettledLight.now(" in "\n".join(lines) or "ClientGameTest" in rel
+		polled = polled_lines(lines)
 		for i, line in enumerate(lines):
 			if line.strip().startswith("//"):
 				continue
-			if LIGHT_READ.search(line) and not waits_for_light:
+			if LIGHT_READ.search(line) and not waits_for_light and not polled[i] and not IN_MESSAGE.search(line):
 				hits.append((rel, i + 1, "light-wait"))
 			if NEG_COORD.search(line):
 				hits.append((rel, i + 1, "neg-coord"))
@@ -95,6 +132,10 @@ def scan(path):
 	text = "\n".join(lines)
 	hits = list(jdk_random)
 	ai_file = re.search(r"extends \w*Goal\b|Mind\b|class \w*(Goal|Mind|Lurk|Ai)\b", text) is not None
+	worldgen = WORLDGEN.search(text) is not None
+
+	def near(pattern, i, before, after):
+		return any(pattern.search(l) for l in lines[max(0, i - before):i + after + 1])
 
 	def hit(i, rule):
 		hits.append((rel, i + 1, rule))
@@ -108,13 +149,14 @@ def scan(path):
 			hit(i, "phases")
 		if ai_file and LIFE_FLAG.search(line):
 			hit(i, "life-flag")
-		if "setYRot(" in line and any("setYHeadRot(" in l for l in lines[max(0, i - 4):i + 5]):
+		if "setYRot(" in line and any("setYHeadRot(" in l for l in lines[max(0, i - 4):i + 5]) and not near(SPAWNED, i, 3, -1):
 			hit(i, "instant-turn")
 		if PLAYER_LOOP.search(line) and any("distanceTo" in l for l in lines[i:i + 5]):
 			hit(i, "player-loop")
-		if FOR_XYZ.search(line) and any(FOR_XYZ.search(l) for l in lines[i + 1:i + 3]):
+		if FOR_XYZ.search(line) and any(FOR_XYZ.search(l) for l in lines[i + 1:i + 3]) and not worldgen:
 			hit(i, "block-scan")
-		if RANDOM_SPOT.search(line) and not SPAWN_PATH.search(rel):
+		if RANDOM_SPOT.search(line) and not SPAWN_PATH.search(rel) and not worldgen \
+				and not near(NEW_ENTITY, i, 6, 6) and not near(RAY, i, 0, 6):
 			hit(i, "random-spot")
 		if REPATH.search(line) and any("moveTo" in l for l in lines[i:i + 3]):
 			hit(i, "repath")

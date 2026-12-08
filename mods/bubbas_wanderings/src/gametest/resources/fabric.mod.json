@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "bubbas_wanderings-test",
 	"version": "1.0.0",
-	"name": "Bubba's Wanderings Tests",
+	"name": "Bubba's Wander Tests",
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [

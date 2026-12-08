@@ -15,7 +15,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
 
 /**
- * Server time per tick for a tick budget (specs/quality.md "Tick budget"): each whole server tick's time (the server's
+ * Server time per tick for a tick budget (specs/quality/tick-budget.md): each whole server tick's time (the server's
  * own tick times), entity and block entity ticks by type ({@code TickCostMixin}), and optionally the server thread's
  * stacks sampled about every half millisecond, so a slow tick shows what it was doing.
  */

@@ -32,7 +32,7 @@ The **Totem of Keeping** is an artifact that saves its holder's belongings once,
   - After respawning, the player sees the Totem of Keeping fill the screen and the message "Your Totem of Keeping saved your inventory".
 - With the `keep_inventory` game rule already on, the totem is not used.
 - Does nothing in a beacon.
-- With [[Bubba's Reworked Mobs]], it does not work against a death from [[Soulfire]] (its burning, soul fire or a soul campfire): it is not used and the player's things drop as normal.
+- It does not work against a death from [[Soulfire]] (its burning, soul fire or a soul campfire): it is not used and the player's things drop as normal.
   - A player with [[Soulguard]] is kept as usual.
   - A Totem of Undying is skipped the same way.
 

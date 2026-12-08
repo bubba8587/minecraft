@@ -17,12 +17,13 @@
 - **Creepers** do not spawn randomly at all. Each player has one watching creeper at night instead (see [[Creepers]]).
 - **Endermen** in the overworld mostly spawn near enderman cairns, and only a few anywhere (see [[Endermen]]).
 - **Drowned** can still spawn naturally once the reduced limit is full, as long as fewer than five drowned are within about 48 blocks of the spot, so up to five gather near a player by the water (see [[Drowned]]).
+- **Pillager outposts** do not keep spawning pillagers. Each holds a fixed band of pillagers instead, and the ground around it spawns monsters as its biome does (see [[Monster Camps#Pillager outposts]]).
 
 ## Unchanged
 
 Monsters from the following keep their normal spawning:
 
-- witch huts, ocean monuments, pillager outposts and Nether fortresses (except pillager outposts, which now hold a fixed band of pillagers instead; see [[Monster Camps#Pillager outposts]]);
+- witch huts, ocean monuments and Nether fortresses;
 - spawners, trial spawners and raids.
 
 ## Game rules
@@ -35,6 +36,6 @@ Monsters from the following keep their normal spawning:
 
 *Main article: [[Totem of Warding]]*
 
-- With [[Bubba's Totems & Artifacts]] and [[Bubba's Reworked Beacons]], no monsters spawn naturally inside the area of a beacon holding a Totem of Warding, phantoms included.
+- No monsters spawn naturally inside the area of a [[Bubba's Reworked Beacons]] beacon holding a [[Bubba's Totems & Artifacts]] Totem of Warding, phantoms included.
 - Spawners, trial spawners, raids and bosses spawn as normal, but any monster that ends up inside a ward is pushed out.
 - No monster can enter a ward.

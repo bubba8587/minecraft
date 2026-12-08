@@ -35,14 +35,14 @@ Every statue works on the blocks within 5 of it, all the time:
 
 | Statue | Effect |
 |---|---|
-| [[Totem of Warding]] | Monsters keep out, and sleeping undead stay asleep. Warding statues 12 to 40 blocks apart link into walls monsters can't cross, and a closed loop of them wards its inside (see [[Totem of Warding#Linked statues]]). Found standing in crypts with [[Bubba's Reworked Mobs]]. |
+| [[Totem of Warding]] | Monsters keep out, and sleeping undead stay asleep. Warding statues 12 to 40 blocks apart link into walls monsters can't cross, and a closed loop of them wards its inside (see [[Totem of Warding#Linked statues]]). Found standing in [[Crypt Yards|crypts]]. |
 | [[Totem of Gathering]] | Dropped items and experience fly to the statue and circle it in a ring; a hopper placed next to the statue collects the items. |
 | [[Totem of Fortification]] | Explosions don't break blocks. |
 | [[Totem of Growth]] | Plants grow twice as fast, and dropped seeds get planted. |
 | [[Totem of Herding]] | Animals stay put, like a small pasture. |
 | [[Totem of Clear Skies]] | No rain, snow or lightning. |
 | [[Totem of the North Wind]] | Gliding players get a gust of wind every 5 seconds. |
-| [[Totem of the Beginning]] | Once a minute, some of the dug-out ground comes back to how it was generated (with [[Bubba's Reworked Mobs]]). |
+| [[Totem of the Beginning]] | Once a minute, some of the dug-out ground comes back to how it was generated. |
 | [[Totem of Seeking]] | Fills in a map put inside it, then pops it back out (see [[Totem of Seeking#Filling maps]]). |
 | [[Totem of Keeping]], [[Totem of the End]] | Nothing. |
 

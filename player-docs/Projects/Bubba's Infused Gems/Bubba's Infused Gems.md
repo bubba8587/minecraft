@@ -3,7 +3,7 @@ type: mod
 minecraft: "26.3"
 status: active
 modrinth:
-requires: [Fabric API]
+requires: [Fabric API, Bubba's Reworked Beacons, Bubba's World Tweaks]
 side: client and server
 ---
 # Bubba's Infused Gems
@@ -62,7 +62,7 @@ side: client and server
 ## Installation
 
 - Installed like any Fabric mod (see [[Installing Fabric Mods]]).
-- Needed on both the server and every player's game.
+- Needed on both the server and every player's game, together with [[Bubba's Reworked Beacons]] and [[Bubba's World Tweaks]] (and the mods they need in turn).
 - Ready-made Infused Gems and Gems are in the creative inventory under **Bubba's Infused Gems**.
 - The [[Bubba Test World]] has a Gems station.
 
@@ -74,9 +74,10 @@ side: client and server
 
 ## Compatibility
 
-- Requires Fabric API, [[Bubba's Reworked Beacons]] and [[Bubba's World Tweaks]] (gems in its lava fishing treasure).
+- Requires Fabric API.
+- Requires [[Bubba's Reworked Beacons]]: a Gem can be placed in a beacon, which gives the gem's effects to every living thing in its area; the beacon then does not take the plain base-gem payments (see [[Gem Effects#In beacons]]).
+- Requires [[Bubba's World Tweaks]]: gems turn up in its [[Lava Fishing|lava fishing]] treasure.
 - Mods that also give armor effects (such as trim-effect mods) can be installed alongside it; how their effects combine with gem effects has not been checked.
-- [[Bubba's Reworked Beacons]]: a Gem can be placed in a beacon, which gives the gem's effects to every living thing in its area; the beacon then does not take the plain base-gem payments. *Main article: [[Gem Effects#In beacons]]*
 
 ## See also
 

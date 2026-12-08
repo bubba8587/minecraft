@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -39,10 +40,8 @@ public final class LavaGeysers {
 			}
 			long step = level.getGameTime() / WorldTweaksTuning.GEYSER_CHECK_TICKS;
 			LongOpenHashSet visited = new LongOpenHashSet();
-			for (ServerPlayer player : level.players()) {
-				if (!player.isSpectator()) {
-					checkAround(level, player, step, visited);
-				}
+			for (ServerPlayer player : level.getPlayers(EntitySelector.NO_SPECTATORS)) {
+				checkAround(level, player, step, visited);
 			}
 		});
 	}

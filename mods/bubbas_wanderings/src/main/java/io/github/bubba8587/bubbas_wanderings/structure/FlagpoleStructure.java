@@ -15,7 +15,7 @@ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStruct
 
 /**
  * A flagpole on the highest ground around, high up; half of them also look down to a pumpkin in the valley through a small
- * stone frame beside the pole (specs/wanderings/README.md).
+ * stone frame beside the pole (specs/wanderings/structures.md).
  */
 public class FlagpoleStructure extends Structure implements Landmarks.Planned {
 	public static final MapCodec<FlagpoleStructure> CODEC = simpleCodec(FlagpoleStructure::new);

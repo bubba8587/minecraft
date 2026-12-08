@@ -30,7 +30,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 
-/** The shared site system: record a site on its chunk, check it when its blocks change or a player stands in it, pay once (specs/wanderings/README.md). */
+/** The shared site system: record a site on its chunk, check it when its blocks change or a player stands in it, pay once (specs/wanderings/sites.md). */
 public final class Sites {
 	private Sites() {
 	}

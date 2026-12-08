@@ -10,7 +10,7 @@
 > | **Built from** | Stone, cobblestone, mossy cobblestone and andesite (sandstone in deserts and on beaches, red sandstone in badlands), with their slabs and stairs; a carved pumpkin |
 > | **Solved by** | Looking at the pumpkin through the arch with a Spyglass |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | Tried once per 28 by 28 chunks (about every 450 blocks), then needs a clear sightline, often from a rise looking down: about 1 in 1,800 chunks on open plains, rarer elsewhere. Pumpkins are always at least 15 chunks (about 230 blocks) apart, and nothing else from this mod comes within 64 blocks |
+> | **Rarity** | Tried once per 28 by 28 chunks (about every 450 blocks), then needs a clear sightline, often from a rise looking down: about 1 in 1,300 chunks on open plains, rarer elsewhere. Pumpkins are always at least 15 chunks (about 230 blocks) apart, and nothing else from this mod comes within 64 blocks |
 
 A **look-through** is a natural stone arch with a carved pumpkin far off in the distance, framed by its opening.
 
@@ -20,7 +20,7 @@ A **look-through** is a natural stone arch with a carved pumpkin far off in the 
 - The pumpkin sits 100 to 120 blocks away on the front edge of a lopsided boulder (leaning behind or beside it), facing the arch.
 - It only generates where nothing blocks the line between the arch's opening and the pumpkin, never across forests and never near a village.
 - **From the peak:** some [[Flagpole]]s (roughly 1 in 10, where the summit has a clear view down) have a small stone frame a few blocks from the pole and a pumpkin 100 to 120 blocks away, at least 15 blocks below.
-- **Render distance:** at the default 12 chunks you see about 190 blocks, so every pumpkin is in view. Below 8 chunks (128 blocks) the farthest pumpkins aren't there to see, and can't be solved until you turn it up.
+- **Render distance:** at the default 12 chunks the player sees about 190 blocks, so every pumpkin is in view. Below 8 chunks (128 blocks) the farthest pumpkins aren't there to see, and can't be solved until it is turned up.
 
 ## Solving
 

@@ -42,7 +42,7 @@ Part of the [Reworked Mobs: spiders spec](README.md).
 
 ## Not vanilla, and why
 
-- **Strand anchors** come from random rays out of a web's centre (`SpunWeb.spin`): web geometry, not a place for a mob to go, so `tools/vanilla-lint.py`'s random-spot hit there stays in its baseline.
+- **Strand anchors** come from random rays out of a web's centre (`SpunWeb.spin`): web geometry, not a place for a mob to go, so `tools/vanilla-lint.py` skips it as a ray (`NOT_A_HIT`).
 
 ## Strand hitboxes
 

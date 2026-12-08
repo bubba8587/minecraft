@@ -1,6 +1,7 @@
 // dte:C3
 package io.github.bubba8587.bubbas_extra_recipes.registry;
 
+import io.github.bubba8587.bubbas_extra_recipes.ExtraRecipesTuning;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableSource;
 import net.minecraft.core.Holder;
@@ -32,12 +33,9 @@ public final class ModItems {
 	/** assets/bubbas_extra_recipes/equipment/glider.json: the wings drawn on the player. */
 	public static final ResourceKey<EquipmentAsset> GLIDER_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, BubbasExtraRecipes.id("glider"));
 
-	/** Glider durability. */
-	public static final int GLIDER_DURABILITY = 324;
-
 	/** The Glider. */
 	public static final Item GLIDER = register("glider", new Item.Properties()
-			.durability(GLIDER_DURABILITY)
+			.durability(ExtraRecipesTuning.GLIDER_DURABILITY)
 			.repairable(Items.PHANTOM_MEMBRANE)
 			.rarity(Rarity.UNCOMMON)
 			.component(DataComponents.GLIDER, Unit.INSTANCE)

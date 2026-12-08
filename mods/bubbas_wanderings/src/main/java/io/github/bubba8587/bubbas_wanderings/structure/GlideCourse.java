@@ -55,7 +55,7 @@ public final class GlideCourse {
 		return i < 0 ? -1 : axis(rings, i);
 	}
 
-	/** A course for the start chunk: ring centres, launch first, or null with no launch or too few rings (specs/wanderings). */
+	/** A course for the start chunk: ring centres, launch first, or null with no launch or too few rings (specs/wanderings/structures.md). */
 	public static @Nullable List<BlockPos> plan(Plans.Terrain t, RandomSource random, ChunkPos chunk) {
 		Vec3 h = dir(random.nextInt(8));
 		int midX = chunk.getMiddleBlockX();

@@ -25,10 +25,10 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 
 - `../specs/mob-behavior.md`: every mob mind in every mod (Phases, the player-action table, traces).
 - `../specs/vanilla-subsystems.md`: vanilla's systems to use instead of hand-rolling.
-- `../specs/quality.md`: which test, reports, test suites, speed, CI, isolation, flaky tests.
+- `../specs/quality.md`: which test, reports, test suites, speed, CI, flaky tests; its parts: [tick budget](../specs/quality/tick-budget.md) (the busy scene), [test isolation](../specs/quality/test-isolation.md) (shared test code, test-writing rules, flakes found and fixed).
 - `../specs/build.md`: the Gradle build, shared code, scripts.
 - `../specs/textures.md`: 16x and 32x textures, credits, `texcheck.py`.
-- `../specs/prior-art.md`, `../specs/knowledge-base.md`, `../specs/compat.md`, `../specs/settings.md`, `../specs/copy-strings.md`, `../specs/advancements.md`: repo-wide rules for prior art, the knowledge base, compatibility, settings, player-facing text and advancements.
+- `../specs/prior-art.md`, `../specs/knowledge-base.md`, `../specs/compat.md`, `../specs/settings.md`, `../specs/copy-strings.md`, `../specs/advancements.md`: repo-wide rules for prior art, the knowledge base, compatibility, settings, player-facing text and advancements (one page per mod in `../specs/advancements/`).
 - `../specs/releasing.md`, `../specs/player-docs.md`, `../specs/pack-testing.md`, `../specs/reference-projects.md`, `../specs/posters.md`: releases, the player docs vault, pack tests, refmod/refpack, posters.
 
 ## Project specs
@@ -40,7 +40,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 - Reworked Mining (C7): `../specs/reworked-mining.md`.
 - World Tweaks (C8): `../specs/world-tweaks/`.
 - Extra Recipes (C2, C3): `../specs/extra-recipes.md`, `../specs/extra-recipes-mod.md`.
-- Wanderings (started, no leaf yet): `../specs/wanderings/` (puzzle sites, Wanderite, the Wandering Visitors and the Wanderite trades).
+- Wander (started, no leaf yet): `../specs/wanderings/`: [README](../specs/wanderings/README.md) (owner's rules, parts, compatibility, not vanilla and why), [sites](../specs/wanderings/sites.md), [structures](../specs/wanderings/structures.md), [Wanderite](../specs/wanderings/wanderite.md), [numbers](../specs/wanderings/numbers.md), [Visitors and trades](../specs/wanderings/visitors.md), [tests](../specs/wanderings/tests.md).
 - The test world: `../specs/testworld/`.
 
 ## Knowledge: Minecraft 26.3, Fabric, packs
@@ -63,7 +63,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `gradle/`, `build.gradle`, `settings.gradle`, `mods/*/build.gradle` | `../specs/build.md`, `../specs/quality.md` |
 | any recipe, `advancement/recipes/`, `tools/recipe-unlocks.py`, `tools/recipe-unlocks.json` | `../specs/build.md` "Recipe book unlocks" (the gate table) |
 | `gradle/shared-main/` (Phases, Attempts, Travel) | `../specs/mob-behavior.md`, `../specs/build.md` "Shared code" |
-| `gradle/shared-gametest/` (Report, MobTrace, isolation, TickRecorder, NamesGameTest, PickBlockGameTest) | `../specs/quality.md` "Reports", "Test isolation", "Tick budget", "Shared pick-block check" |
+| `gradle/shared-gametest/` (Report, MobTrace, isolation, TickRecorder, NamesGameTest, PickBlockGameTest) | `../specs/quality.md` "Reports", "Shared pick-block check"; `../specs/quality/test-isolation.md`, `../specs/quality/tick-budget.md` |
 | `mods/*/src/gametest/`, `mods/*/src/test/` | `../specs/quality.md` |
 | `mods/bubbas_reworked_mobs/.../undead/`, `sense/`, `meter/`, `display/`, `loot/`, `grip/` | `../specs/undead/`; `sense/Warded`: `../specs/mob-behavior.md` rule 10 |
 | `.../grave/` | `../specs/graveyards.md` |
@@ -78,9 +78,11 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `mods/bubbas_totems_artifacts/` | `../specs/totems-artifacts/` (one file per totem) |
 | `mods/bubbas_infused_gems/`, `tools/gem-balance.py`, `tools/gem-textures.py` | `../specs/effect-gems/` |
 | `mods/bubbas_reworked_beacons/` | `../specs/reworked-beacons.md` |
-| `mods/bubbas_wanderings/` | `../specs/wanderings/` (sites, Wanderite, numbers: `python3 tools/report.py bubbas_wanderings density`) |
+| `mods/bubbas_wanderings/` (start here: `../specs/wanderings/README.md`), `site/` | `../specs/wanderings/sites.md`; numbers: `../specs/wanderings/numbers.md` (`python3 tools/report.py bubbas_wanderings`) |
+| `mods/bubbas_wanderings/` `structure/` | `../specs/wanderings/structures.md` |
 | `mods/bubbas_reworked_mining/` | `../specs/reworked-mining.md` (the curve's numbers: `python3 tools/report.py mining curve`) |
-| `mods/bubbas_wanderings/` (sites, `wanderer/`, `trade/`), `tools/wanderer-textures.py` | `../specs/wanderings/` |
+| `mods/bubbas_wanderings/` `wanderer/`, `trade/`, `tools/wanderer-textures.py` | `../specs/wanderings/visitors.md` |
+| `mods/bubbas_wanderings/` `registry/` (Wanderite, its block), `advancements.json` | `../specs/wanderings/wanderite.md` |
 | `mods/bubbas_world_tweaks/` | `../specs/world-tweaks/` (golems, ropes/vines, glimmer, lava, generators, fortress, parasitic) |
 | `mods/bubbas_extra_recipes/`, `datapacks/` | `../specs/extra-recipes-mod.md`, `../specs/extra-recipes.md`, `../specs/pack-testing.md` |
 | `mods/testworldshots/`, `testworlds/`, `tools/build-testworld.py` | `../specs/testworld/` |
