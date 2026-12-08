@@ -7,9 +7,6 @@
 		"minecraft:monument",
 		"minecraft:fortress",
 		"minecraft:pillager_outpost",
-		{
-			"id": "bubbas_world_tweaks:deepsea_fortress",
-			"required": false
-		}
+		"bubbas_world_tweaks:deepsea_fortress"
 	]
 }

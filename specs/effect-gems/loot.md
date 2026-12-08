@@ -9,7 +9,7 @@ Part of the [Bubba's Infused Gems spec](README.md).
 - `ARMOR_SHARE` 20 % and `WEAPON_SHARE` 15 % of a level's rolls are gemmed gear; the rest are loose gems. Weapon gems are harmful `WEAPON_HARMFUL_SHARE` 75 % of the time, any gem otherwise (owner: they hit the player).
 - `LOOT_PLACES`: 40 vanilla tables, chance per opening 4-20 %, found-only gems listed per place.
 - `MOB_GEMS`, first matching row wins, per armor piece or weapon (owner: farms of ordinary mobs give little, harder areas keep more; no other farm limits, since there are too many gems to farm a chosen one):
-  - mobs spawning inside `HARD_AREA_STRUCTURES` (ancient city, bastion, end city, mansion, monument, fortress, pillager outpost, and World Tweaks' deepsea fortress; a `location` check on the spawn position against the structure tag `bubbas_infused_gems:gem_hard_areas`, where our other mods' structures are optional entries so the modifier still loads without them): 7 %, hard;
+  - mobs spawning inside `HARD_AREA_STRUCTURES` (ancient city, bastion, end city, mansion, monument, fortress, pillager outpost, and World Tweaks' deepsea fortress; a `location` check on the spawn position against the structure tag `bubbas_infused_gems:gem_hard_areas`): 7 %, hard;
   - raid mobs: 7 %, hard;
   - piglins elsewhere: 1.5 %, rare;
   - every other mob: 1 %, common.

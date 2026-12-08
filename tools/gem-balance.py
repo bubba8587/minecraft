@@ -810,7 +810,7 @@ LOOT_PLACES = [
 # Owner (2026-11-15, review C): ordinary spawns are rare, harder areas keep more. The first matching row applies.
 HARD_AREA_STRUCTURES = ["minecraft:ancient_city", "minecraft:bastion_remnant", "minecraft:end_city", "minecraft:mansion",
 	"minecraft:monument", "minecraft:fortress", "minecraft:pillager_outpost", "bubbas_world_tweaks:deepsea_fortress"]
-# Written as a structure tag, so a structure from another of our mods is an optional entry (the predicate still loads without it)
+# Written as a structure tag; World Tweaks is in Infused Gems' depends (B22 oneModSet)
 HARD_AREA_TAG = "bubbas_infused_gems:gem_hard_areas"
 MOB_GEMS_HARD_AREA = 0.07     # mobs spawning in those structures
 MOB_GEMS_RAID = 0.07          # raid mobs
@@ -2107,8 +2107,7 @@ def loot_files():
 	for place in LOOT_PLACES:
 		files[LOOT_INJECT_DIR / f"{place[0]}.json"] = inject_table(*place)
 	files[MODIFIER_DIR / "mob_gear.json"] = mob_gear_modifier()
-	files[STRUCTURE_TAG_DIR / (HARD_AREA_TAG.split(":")[1] + ".json")] = {"values": [s if s.startswith("minecraft:") else {"id": s, "required": False}
-		for s in HARD_AREA_STRUCTURES]}
+	files[STRUCTURE_TAG_DIR / (HARD_AREA_TAG.split(":")[1] + ".json")] = {"values": HARD_AREA_STRUCTURES}
 	tables, level, chance = TRIAL_EQUIPMENT
 	files[MODIFIER_DIR / "trial_chamber_gear.json"] = {"type": "minecraft:sequence", "functions": gear_functions(level, chance)}
 	return files

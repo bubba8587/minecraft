@@ -84,10 +84,7 @@ public final class WornEffects {
 		}
 	}
 
-	/**
-	 * Absorption gems just put on: the shield fills at once, but within the refill time only by the share that is new since
-	 * the last equip-fill, so taking gear off and on again adds nothing. Equipping is not being hurt: no wait starts.
-	 */
+	/** Absorption gems just put on: the equip-fill, throttled to the share new since the last one. */
 	private static void equipFill(LivingEntity entity) {
 		int refill = (int) Balance.get().effect("absorption").wornNumber("refill_ticks", 600);
 		double share = shieldShare(entity);
