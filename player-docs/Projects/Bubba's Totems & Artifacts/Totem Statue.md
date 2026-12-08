@@ -5,7 +5,7 @@
 > [!infobox] Totem Statue
 > | | |
 > |---|---|
-> | **Type** | Block (decorative) |
+> | **Type** | Block |
 > | **Obtained** | Placed from a totem; on the pedestals of some [[Relic Vaults|relic vaults]]; not in the creative inventory |
 > | **Drops** | The totem it was made from |
 > | **Tool** | Any (pickaxe fastest) |
@@ -13,7 +13,7 @@
 
 A **totem statue** is a totem set down in the world: a small, chunky figure of the totem on a dark stone plinth, in the totem's own colors and look.
 
-- Every totem has one, and each gives a small version of its totem's effect within 5 blocks of it (see below).
+- Every totem has one. Most statues give a small version of their totem's effect within 5 blocks (see below); the Totem of Keeping's and the Totem of the End's statues have no effect.
 - Some statues glow faintly at night: the Totem of the Beginning's and the Totem of the End's eyes, and the Totem of Fortification's visor.
 - The look is a first version in this early test release.
 
@@ -35,7 +35,7 @@ Every statue works on the blocks within 5 of it, all the time:
 
 | Statue | Effect |
 |---|---|
-| [[Totem of Warding]] | Monsters keep out, and sleeping undead stay asleep. Found standing in crypts with [[Bubba's Reworked Mobs]]. |
+| [[Totem of Warding]] | Monsters keep out, and sleeping undead stay asleep. Warding statues 12 to 40 blocks apart link into walls monsters can't cross, and a closed loop of them wards its inside (see [[Totem of Warding#Linked statues]]). Found standing in crypts with [[Bubba's Reworked Mobs]]. |
 | [[Totem of Gathering]] | Dropped items and experience fly to the statue and circle it in a ring; a hopper placed next to the statue collects the items. |
 | [[Totem of Fortification]] | Explosions don't break blocks. |
 | [[Totem of Growth]] | Plants grow twice as fast, and dropped seeds get planted. |

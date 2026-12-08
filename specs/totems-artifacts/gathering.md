@@ -16,7 +16,7 @@ Part of the [Bubba's Totems & Artifacts spec](README.md).
 - **A hopper against any side of the beacon,** into a chest, collects the items as they come round: its pickup space (11/16 to 2 blocks above it) is where the ring passes. Vanilla's hopper does the collecting. No chest insertion anywhere for Gathering.
 - Items in the ring never despawn. XP orbs stay until a player comes within 2.5 blocks (`RING_XP_RELEASE_DISTANCE`), then fly to them as usual.
 - At most 48 members (`RING_MAX_MEMBERS`); new ones join every half second (`RING_COLLECT_TICKS` 10) at `RING_FLY_SPEED` 0.4. When the beacon stops, the ring lapses after about 5 s and everything falls.
-- Beacon text: "Dropped items and experience circle the beacon".
+- Beacon text: "Dropped items and XP orbit the beacon".
 - The ring's slot motion is hand-rolled: vanilla has nothing that orbits entities (`specs/vanilla-subsystems.md`).
 
 ## Statue ring

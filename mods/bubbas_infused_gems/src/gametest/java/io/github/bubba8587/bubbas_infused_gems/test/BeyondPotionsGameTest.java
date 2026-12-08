@@ -29,6 +29,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.SculkSensorBlock;
 import net.minecraft.world.level.block.state.properties.SculkSensorPhase;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -96,6 +97,34 @@ public class BeyondPotionsGameTest {
 			GemHits.apply(helper.getLevel(), other, attacker, attacker, List.of(new GemHits.Entry("weaving", Balance.get().cap, false)));
 		}
 		helper.assertBlockPresent(Blocks.SHORT_GRASS, grass);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void weavingFollowsMobGriefing(GameTestHelper helper) {
+		Zombie attacker = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 3));
+		pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500.0);
+		pig.setHealth(500.0F);
+		GameRules rules = helper.getLevel().getGameRules();
+		boolean was = rules.get(GameRules.MOB_GRIEFING);
+		boolean webbed = false;
+		try {
+			rules.set(GameRules.MOB_GRIEFING, false, helper.getLevel().getServer());
+			check(helper, GemActions.webAllowed(helper.getLevel(), player), "a player's Weaving hit blocked by mobGriefing");
+			check(helper, !GemActions.webAllowed(helper.getLevel(), attacker), "a mob's Weaving hit ignores mobGriefing");
+			for (int t = 0; t < 60; t++) {
+				pig.damageCooldownTime = 0;
+				GemHits.apply(helper.getLevel(), pig, attacker, attacker, List.of(new GemHits.Entry("weaving", Balance.get().cap, false)));
+			}
+			for (BlockPos at : BlockPos.betweenClosed(pig.blockPosition().offset(-2, -1, -2), pig.blockPosition().offset(2, 1, 2))) {
+				webbed |= helper.getLevel().getBlockState(at).is(Blocks.COBWEB);
+			}
+		} finally {
+			rules.set(GameRules.MOB_GRIEFING, was, helper.getLevel().getServer());
+		}
+		check(helper, !webbed, "a mob's Weaving hit placed webs with mobGriefing off");
 		helper.succeed();
 	}
 
