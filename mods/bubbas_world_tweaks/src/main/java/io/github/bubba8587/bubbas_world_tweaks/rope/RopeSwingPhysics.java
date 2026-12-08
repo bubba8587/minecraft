@@ -19,6 +19,8 @@ import org.jspecify.annotations.Nullable;
 /** Inelastic pendulum constraint for players swinging on a Rope or Swinging Vine (zero bounce/spring). */
 public final class RopeSwingPhysics {
 	private static final Map<Integer, Integer> ACTIVE_BY_PLAYER = new ConcurrentHashMap<>();
+	/** Sideways speed vanilla keeps each tick in plain air (LivingEntity.travelInAir), which swingDrag replaces. */
+	public static final double VANILLA_AIR_DRAG = 0.91;
 
 	private RopeSwingPhysics() {
 	}
@@ -49,9 +51,23 @@ public final class RopeSwingPhysics {
 		return null;
 	}
 
-	/** Whether the player is off the ground with nothing else holding them up, so the rope carries their weight. */
+	/** Whether the player is off the ground in plain air with nothing else holding them up, so the rope carries their weight. */
 	public static boolean isHanging(Player player) {
-		return !player.onGround() && !player.onClimbable() && !player.isInWater() && !player.getAbilities().flying;
+		return !player.onGround() && !player.onClimbable() && !player.isInWater() && !player.isInLava() && !player.getAbilities().flying
+				&& !player.isFallFlying();
+	}
+
+	/** No gliding on a rope or lead: holding one ends a glide (and {@code tryToStartFallFlying} refuses a new one). */
+	public static void endGlide(Player player) {
+		if (player.isFallFlying()) {
+			player.stopFallFlying();
+		}
+	}
+
+	/** Hanging in plain air, a swing keeps ROPE_SWING_DRAG of its sideways speed a tick instead of vanilla air's 0.91. */
+	private static Vec3 swingDrag(Vec3 vel) {
+		double keep = WorldTweaksTuning.ROPE_SWING_DRAG / VANILLA_AIR_DRAG;
+		return new Vec3(vel.x * keep, vel.y, vel.z * keep);
 	}
 
 	/** Keeps a carried rope's end within its reach: along the ground on foot, any way in the air. False when the rope cannot reach where the player stands. */
@@ -90,6 +106,7 @@ public final class RopeSwingPhysics {
 		double handOffset = player.getBbHeight() * 0.75;
 		Vec3 toPlayer = player.position().add(0.0, handOffset, 0.0).subtract(anchor);
 		double dist = toPlayer.length();
+		endGlide(player);
 		if (dist <= length || dist < 1.0e-4) {
 			return;
 		}
@@ -102,8 +119,7 @@ public final class RopeSwingPhysics {
 			vel = vel.subtract(rHat.scale(outward));
 		}
 		if (isHanging(player)) {
-			double keep = WorldTweaksTuning.ROPE_SWING_DRAG / 0.91;
-			vel = new Vec3(vel.x * keep, vel.y, vel.z * keep);
+			vel = swingDrag(vel);
 		}
 		player.setDeltaMovement(vel);
 		player.resetFallDistance();
@@ -124,7 +140,6 @@ public final class RopeSwingPhysics {
 		return allowed.distanceToSqr(wanted) < 1.0e-6;
 	}
 
-	/** Called at the end of Player.tick on both client and server. */
 	/** Called at the end of Player.tick on both client and server. */
 	public static void tick(Player player) {
 		tick(player, false);
@@ -151,6 +166,7 @@ public final class RopeSwingPhysics {
 			wantJump = clientJumping;
 		}
 
+		endGlide(player);
 		boolean flying = player.getAbilities().flying;
 		boolean hanging = isHanging(player);
 		boolean letGo = wantShift && wantJump;
@@ -239,8 +255,7 @@ public final class RopeSwingPhysics {
 
 			// Hanging, the air barely slows a swing
 			if (hanging) {
-				double keep = WorldTweaksTuning.ROPE_SWING_DRAG / 0.91;
-				vel = new Vec3(vel.x * keep, vel.y, vel.z * keep);
+				vel = swingDrag(vel);
 			}
 
 			// Pumping: a push only adds to a swing already going that way, or starts one from rest at the bottom

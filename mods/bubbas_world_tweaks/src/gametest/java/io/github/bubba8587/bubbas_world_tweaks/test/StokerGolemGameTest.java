@@ -3,12 +3,17 @@ package io.github.bubba8587.bubbas_world_tweaks.test;
 
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolems;
+import java.util.Map;
+
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -108,6 +113,53 @@ public class StokerGolemGameTest {
 				"no beef in the smoker yet"));
 	}
 
+	/** Something this furnace can never cook, left in its input slot, goes to a chest so the furnace works again. */
+	public static void stuckInputIsCleared(GameTestHelper helper) {
+		floor(helper);
+		ChestBlockEntity chest = chest(helper, new ItemStack(Items.RAW_IRON), new ItemStack(Items.COAL));
+		helper.setBlock(FURNACE, Blocks.FURNACE);
+		AbstractFurnaceBlockEntity furnace = helper.getBlockEntity(FURNACE, AbstractFurnaceBlockEntity.class);
+		furnace.setItem(0, new ItemStack(Items.DIRT, 3));
+		golem(helper);
+		helper.succeedWhen(() -> {
+			helper.assertTrue(count(chest, Items.DIRT) == 3, "dirt still blocking the furnace");
+			helper.assertTrue(count(chest, Items.IRON_INGOT) == 1, "no iron ingot in the chest yet");
+		});
+	}
+
+	/**
+	 * With Extra Recipes (-PwithRecipes): Synthetic Diamond Ore (the same item as Deepslate Diamond Ore, told apart by a component)
+	 * never goes into a furnace, one left in a furnace is taken out, and natural ore beside it still smelts.
+	 */
+	public static void syntheticOreNeverCooks(GameTestHelper helper) {
+		if (!FabricLoader.getInstance().isModLoaded("bubbas_extra_recipes")) {
+			helper.succeed();
+			return;
+		}
+		floor(helper);
+		ItemStack synthetic = new ItemStack(Items.DEEPSLATE_DIAMOND_ORE);
+		synthetic.set(DataComponents.BLOCK_STATE, new BlockItemStateProperties(Map.of("synthetic", "true")));
+		ChestBlockEntity chest = chest(helper, synthetic.copy(), new ItemStack(Items.DEEPSLATE_DIAMOND_ORE), new ItemStack(Items.COAL, 2));
+		helper.setBlock(FURNACE, Blocks.FURNACE);
+		helper.setBlock(SMOKER, Blocks.BLAST_FURNACE);
+		AbstractFurnaceBlockEntity furnace = helper.getBlockEntity(FURNACE, AbstractFurnaceBlockEntity.class);
+		AbstractFurnaceBlockEntity blast = helper.getBlockEntity(SMOKER, AbstractFurnaceBlockEntity.class);
+		blast.setItem(0, synthetic.copy());
+		golem(helper);
+		helper.onEachTick(() -> helper.assertTrue(!ItemStack.isSameItemSameComponents(furnace.getItem(0), synthetic),
+				"synthetic ore loaded into the furnace"));
+		helper.succeedWhen(() -> {
+			helper.assertTrue(count(chest, Items.DIAMOND) == 1, "natural ore not smelted into a diamond yet");
+			int syntheticInChest = 0;
+			for (int i = 0; i < chest.getContainerSize(); i++) {
+				if (ItemStack.isSameItemSameComponents(chest.getItem(i), synthetic)) {
+					syntheticInChest += chest.getItem(i).getCount();
+				}
+			}
+			helper.assertTrue(syntheticInChest == 2, "synthetic ore in the chest: " + syntheticInChest + " of 2");
+		});
+	}
+
 	// --- milestone tests (the core suite runs smeltsIronChestToChest) ---
 
 	@GameTest
@@ -123,5 +175,15 @@ public class StokerGolemGameTest {
 	@GameTest(maxTicks = 800)
 	public void stokerFoodGoesToSmoker(GameTestHelper helper) {
 		foodGoesToSmoker(helper);
+	}
+
+	@GameTest(maxTicks = 1200)
+	public void stokerStuckInputIsCleared(GameTestHelper helper) {
+		stuckInputIsCleared(helper);
+	}
+
+	@GameTest(maxTicks = 2000)
+	public void stokerSyntheticOreNeverCooks(GameTestHelper helper) {
+		syntheticOreNeverCooks(helper);
 	}
 }

@@ -64,7 +64,6 @@ public class BubbasReworkedMobs implements ModInitializer {
 		io.github.bubba8587.bubbas_reworked_mobs.soulfire.Soulfire.initialize();
 		io.github.bubba8587.bubbas_reworked_mobs.meter.Meters.initialize();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-			io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Phases.clearAll();
 			io.github.bubba8587.bubbas_reworked_mobs.enderman.TargetWorld.clearOverrides();
 			io.github.bubba8587.bubbas_reworked_mobs.enderman.CairnSites.clearAll();
 		});
