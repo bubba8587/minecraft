@@ -125,6 +125,22 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 				}
 				n++;
 			}
+			// Glide rings: a grounded stone ring, a floating diagonal sandstone ring and a floating flat red sandstone ring.
+			int[][] rings = {{0, 0, 0}, {7, 1, 1}, {io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.VERTICAL, 2, 1}};
+			String[] names = {"structures-glide-ring", "structures-glide-ring-diagonal", "structures-glide-ring-flat"};
+			for (int i = 0; i < rings.length; i++) {
+				int[] ring = rings[i];
+				BlockPos g = base.offset(-60 - 40 * i, 0, 40);
+				BlockPos centre = g.above(ring[2] == 1 ? 12 : 4);
+				server.runOnServer(s -> {
+					ServerLevel level = s.overworld();
+					island(level, g, 7, 3, false);
+					new io.github.bubba8587.bubbas_wanderings.structure.GlideRingPiece(centre, centre, ring[0], ring[1], ring[2] == 1, 21L, List.of()).buildNow(level);
+				});
+				Vec3 c = Vec3.atCenterOf(centre);
+				Vec3 eye = ring[0] == io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.VERTICAL ? c.add(-7, 6, -7) : c.add(-6, 1.5, -10);
+				shot(context, sp, server, eye, c, names[i]);
+			}
 		}
 	}
 
