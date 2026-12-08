@@ -31,18 +31,18 @@ public final class WanderingsTuning {
 	/** No small site within this many blocks horizontally of an Enderman Cairn site candidate (Reworked Mobs). */
 	public static final int CAIRN_MARGIN = 48;
 	/** Columns a chunk tries for its site's kind before falling back to the next kind. */
-	public static final int COLUMN_TRIES = 12;
+	public static final int COLUMN_TRIES = 20;
 
-	/** Surface kind weights (out of 20, with the later kinds below). */
-	public static final int SURFACE_LONE_WEIGHT = 3;
+	/** Surface kind weights (total 32 with the later kinds below): weighted by geometric difficulty so strict footprints try first and easy 1x1/1x3 sites act as fallback. */
+	public static final int SURFACE_LONE_WEIGHT = 1;
 	public static final int SURFACE_DIG_WEIGHT = 2;
-	public static final int SURFACE_CAMPFIRE_WEIGHT = 2;
-	public static final int SURFACE_MUSHROOM_RING_WEIGHT = 2;
-	public static final int SURFACE_FLOWER_RING_WEIGHT = 2;
-	public static final int SURFACE_STANDING_STONES_WEIGHT = 2;
-	public static final int SURFACE_TRILITHON_WEIGHT = 1;
-	public static final int SURFACE_TWIN_BOULDERS_WEIGHT = 2;
-	/** Cave kind weights (out of 20, with the later kinds below). */
+	public static final int SURFACE_CAMPFIRE_WEIGHT = 3;
+	public static final int SURFACE_MUSHROOM_RING_WEIGHT = 4;
+	public static final int SURFACE_FLOWER_RING_WEIGHT = 4;
+	public static final int SURFACE_STANDING_STONES_WEIGHT = 4;
+	public static final int SURFACE_TRILITHON_WEIGHT = 3;
+	public static final int SURFACE_TWIN_BOULDERS_WEIGHT = 3;
+	/** Cave kind weights (total 23 with the later kinds below). */
 	public static final int CAVE_LONE_WEIGHT = 4;
 	public static final int CAVE_DIG_WEIGHT = 4;
 	public static final int CAVE_CAMPFIRE_WEIGHT = 2;
@@ -63,7 +63,7 @@ public final class WanderingsTuning {
 
 	/** Fairy rings: the ring's radius (2 = 12 mushrooms or flowers around a 3 by 3 middle). */
 	public static final int FAIRY_RING_RADIUS = 2;
-	/** Standing stones and fallen stones: how far each one's ground may sit above or below the middle's (rings and boulders stand on flat ground). */
+	/** Surface fairy rings, standing stones and fallen stones: how far each one's ground may sit above or below the middle's (cave rings and boulders stand on flat ground). */
 	public static final int GROUND_STEP = 1;
 	/** Standing stones: the ring's radius (8 pillars) and the pillars' height range. */
 	public static final int STONE_RING_RADIUS = 3;
@@ -115,8 +115,8 @@ public final class WanderingsTuning {
 	public static final int WATER_LILY_DIVE_WEIGHT = 1;
 	public static final int WATER_STEPPING_STONES_WEIGHT = 1;
 	/** Flower pots on a bench, complete the pattern (surface weights; the pattern also in caves), cave stepping stones, rune pattern (caves, with Totems & Artifacts). */
-	public static final int SURFACE_FLOWER_POTS_WEIGHT = 2;
-	public static final int SURFACE_PATTERN_WEIGHT = 2;
+	public static final int SURFACE_FLOWER_POTS_WEIGHT = 1;
+	public static final int SURFACE_PATTERN_WEIGHT = 3;
 	public static final int CAVE_STEPPING_STONES_WEIGHT = 2;
 	public static final int CAVE_PATTERN_WEIGHT = 3;
 	public static final int CAVE_RUNE_PATTERN_WEIGHT = 2;
@@ -241,7 +241,7 @@ public final class WanderingsTuning {
 
 	/** New site weights: offering pedestals, surface rune monoliths, hanging bells (rare above ground). */
 	public static final int SURFACE_OFFERING_WEIGHT = 2;
-	public static final int SURFACE_MONOLITH_WEIGHT = 2;
+	public static final int SURFACE_MONOLITH_WEIGHT = 1;
 	public static final int SURFACE_BELL_WEIGHT = 1;
 	public static final int CAVE_OFFERING_WEIGHT = 1;
 	public static final int CAVE_BELL_WEIGHT = 2;

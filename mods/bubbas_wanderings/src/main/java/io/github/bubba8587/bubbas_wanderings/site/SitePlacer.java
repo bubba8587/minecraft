@@ -336,7 +336,7 @@ public final class SitePlacer {
 		return cells;
 	}
 
-	/** A fairy ring around column (x, z) on flat grass or dirt in a forest, taiga or swamp (mushrooms, on podzol) or a meadow or plains (flowers). */
+	/** A fairy ring around column (x, z) on grass or dirt in a forest, taiga or swamp (mushrooms, on podzol) or a meadow or plains (flowers), following a gentle slope. */
 	private static Site surfaceRing(WorldGenLevel level, RandomSource random, Site.Kind kind, int x, int z) {
 		boolean mushrooms = kind == Site.Kind.MUSHROOM_RING;
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -346,7 +346,7 @@ public final class SitePlacer {
 		}
 		List<BlockPos> spots = new ArrayList<>();
 		for (int[] o : ring(WanderingsTuning.FAIRY_RING_RADIUS)) {
-			BlockPos spot = surfaceFloor(level, x + o[0], z + o[1], y, 0);
+			BlockPos spot = surfaceFloor(level, x + o[0], z + o[1], y, WanderingsTuning.GROUND_STEP);
 			if (spot == null || !soil(level.getBlockState(spot.below()))) {
 				return null;
 			}
@@ -394,15 +394,13 @@ public final class SitePlacer {
 		return new Site(Site.Kind.MUSHROOM_RING, centre);
 	}
 
-	/** A ring of eight pillars around column (x, z), one knocked over inwards: its blocks lie in a row from its gap. */
+	/** A ring of eight pillars around column (x, z), one knocked over (in, out, left or right): its blocks lie in a row from its gap. */
 	private static Site standingStones(WorldGenLevel level, RandomSource random, int x, int z) {
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		int height = WanderingsTuning.STONE_MIN_HEIGHT + random.nextInt(WanderingsTuning.STONE_MAX_HEIGHT - WanderingsTuning.STONE_MIN_HEIGHT + 1);
 		int r = WanderingsTuning.STONE_RING_RADIUS;
 		int diagonal = Math.round(r * Mth.SQRT_OF_TWO / 2);
-		int fallen = 2 * random.nextInt(4);
-		List<BlockPos> pillars = new ArrayList<>();
-		BlockPos gap = null;
+		BlockPos[] ring = new BlockPos[COMPASS.length];
 		for (int i = 0; i < COMPASS.length; i++) {
 			int[] step = COMPASS[i];
 			int out = i % 2 == 0 ? r : diagonal;
@@ -410,25 +408,45 @@ public final class SitePlacer {
 			if (base == null || !openColumn(level, base, height)) {
 				return null;
 			}
-			if (i == fallen) {
-				gap = base;
-			} else {
-				pillars.add(base);
+			ring[i] = base;
+		}
+		int start = random.nextInt(4);
+		int fallStart = random.nextInt(4);
+		int fallen = -1;
+		List<BlockPos> lying = null;
+		outer:
+		for (int t = 0; t < 4; t++) {
+			int candidate = 2 * ((start + t) % 4);
+			BlockPos gap = ring[candidate];
+			for (int d = 0; d < 4; d++) {
+				int[] dir = COMPASS[2 * ((fallStart + d) % 4)];
+				List<BlockPos> spots = new ArrayList<>();
+				for (int k = 1; k <= height; k++) {
+					BlockPos spot = surfaceFloor(level, gap.getX() + dir[0] * k, gap.getZ() + dir[1] * k, y, WanderingsTuning.GROUND_STEP);
+					if (spot == null) {
+						spots = null;
+						break;
+					}
+					spots.add(spot);
+				}
+				if (spots != null) {
+					fallen = candidate;
+					lying = spots;
+					break outer;
+				}
 			}
 		}
-		int[] in = COMPASS[fallen];
-		List<BlockPos> lying = new ArrayList<>();
-		for (int k = 1; k <= height; k++) {
-			BlockPos spot = surfaceFloor(level, gap.getX() - in[0] * k, gap.getZ() - in[1] * k, y, WanderingsTuning.GROUND_STEP);
-			if (spot == null) {
-				return null;
-			}
-			lying.add(spot);
+		if (lying == null) {
+			return null;
 		}
+		BlockPos gap = ring[fallen];
 		Stones.Palette palette = Stones.of(level, gap);
-		for (BlockPos base : pillars) {
-			for (int i = 0; i < height; i++) {
-				stone(level, base.above(i), pick(palette.pillars(), random));
+		for (int i = 0; i < ring.length; i++) {
+			if (i == fallen) {
+				continue;
+			}
+			for (int j = 0; j < height; j++) {
+				stone(level, ring[i].above(j), pick(palette.pillars(), random));
 			}
 		}
 		for (BlockPos spot : lying) {
@@ -442,18 +460,43 @@ public final class SitePlacer {
 	private static Site trilithon(WorldGenLevel level, RandomSource random, int x, int z) {
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		int height = WanderingsTuning.TRILITHON_HEIGHT;
-		boolean alongX = random.nextBoolean();
-		int side = random.nextBoolean() ? 2 : -2;
-		List<BlockPos> row = new ArrayList<>();
-		List<BlockPos> lintel = new ArrayList<>();
-		for (int a = -1; a <= 1; a++) {
-			BlockPos base = surfaceFloor(level, x + (alongX ? a : 0), z + (alongX ? 0 : a), y, 0);
-			BlockPos spot = surfaceFloor(level, x + (alongX ? a : side), z + (alongX ? side : a), y, WanderingsTuning.GROUND_STEP);
-			if (base == null || spot == null || !openColumn(level, base, height + 1)) {
-				return null;
+		boolean firstX = random.nextBoolean();
+		int firstSide = random.nextBoolean() ? 2 : -2;
+		List<BlockPos> row = null;
+		List<BlockPos> lintel = null;
+		outer:
+		for (boolean alongX : new boolean[] {firstX, !firstX}) {
+			List<BlockPos> bases = new ArrayList<>();
+			for (int a = -1; a <= 1; a++) {
+				BlockPos base = surfaceFloor(level, x + (alongX ? a : 0), z + (alongX ? 0 : a), y, 0);
+				if (base == null || !openColumn(level, base, height + 1)) {
+					bases = null;
+					break;
+				}
+				bases.add(base);
 			}
-			row.add(base);
-			lintel.add(spot);
+			if (bases == null) {
+				continue;
+			}
+			for (int side : new int[] {firstSide, -firstSide}) {
+				List<BlockPos> spots = new ArrayList<>();
+				for (int a = -1; a <= 1; a++) {
+					BlockPos spot = surfaceFloor(level, x + (alongX ? a : side), z + (alongX ? side : a), y, WanderingsTuning.GROUND_STEP);
+					if (spot == null) {
+						spots = null;
+						break;
+					}
+					spots.add(spot);
+				}
+				if (spots != null) {
+					row = bases;
+					lintel = spots;
+					break outer;
+				}
+			}
+		}
+		if (row == null) {
+			return null;
 		}
 		Stones.Palette palette = Stones.of(level, row.get(1));
 		for (BlockPos base : List.of(row.getFirst(), row.getLast())) {
@@ -532,7 +575,8 @@ public final class SitePlacer {
 		}
 		BlockPos pos = new BlockPos(x, h, z);
 		BlockState ground = level.getBlockState(pos.below());
-		boolean natural = soil(ground) || ground.is(BlockTags.SAND) || ground.is(BlockTags.BASE_STONE_OVERWORLD) || ground.is(BlockTags.TERRACOTTA);
+		boolean natural = soil(ground) || ground.is(BlockTags.SAND) || ground.is(BlockTags.BASE_STONE_OVERWORLD) || ground.is(BlockTags.TERRACOTTA)
+				|| ground.is(Blocks.GRAVEL) || ground.is(Blocks.SNOW_BLOCK) || ground.is(Blocks.CALCITE);
 		return natural && open(level, pos) && ground.getFluidState().isEmpty() && sturdy(level, pos.below()) ? pos : null;
 	}
 
@@ -1022,9 +1066,10 @@ public final class SitePlacer {
 	/** A pattern laid into flat grass, dirt or sand round column (x, z). */
 	private static Site surfacePattern(WorldGenLevel level, RandomSource random, int x, int z) {
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-		List<BlockPos> cells = patternCells(new BlockPos(x, y - 1, z));
+		boolean diamond = random.nextBoolean();
+		List<BlockPos> shape = patternShape(new BlockPos(x, y - 1, z), diamond);
 		boolean sand = false;
-		for (BlockPos cell : cells) {
+		for (BlockPos cell : shape) {
 			BlockState ground = level.getBlockState(cell);
 			if (level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cell.getX(), cell.getZ()) != y
 					|| !(soil(ground) || ground.is(BlockTags.SAND)) || !ground.getFluidState().isEmpty() || !sturdy(level, cell.below())) {
@@ -1032,20 +1077,21 @@ public final class SitePlacer {
 			}
 			sand |= ground.is(BlockTags.SAND);
 		}
-		return pattern(level, random, cells, pickDifferent(sand ? SAND_PATTERNS : DIRT_PATTERNS, random, level, cells), true);
+		return pattern(level, random, shape, pickDifferent(sand ? SAND_PATTERNS : DIRT_PATTERNS, random, level, shape), true);
 	}
 
 	/** A pattern laid into a flat cave floor of stone or dirt. */
 	private static Site cavePattern(WorldGenLevel level, RandomSource random, BlockPos pos) {
-		List<BlockPos> cells = patternCells(pos.below());
-		for (BlockPos cell : cells) {
+		boolean diamond = random.nextBoolean();
+		List<BlockPos> shape = patternShape(pos.below(), diamond);
+		for (BlockPos cell : shape) {
 			BlockState ground = level.getBlockState(cell);
 			if (!level.getBlockState(cell.above()).isAir() || !(ground.is(BlockTags.BASE_STONE_OVERWORLD) || soil(ground))
 					|| !sturdy(level, cell) || !sturdy(level, cell.below())) {
 				return null;
 			}
 		}
-		return pattern(level, random, cells, pickDifferent(CAVE_PATTERNS, random, level, cells), false);
+		return pattern(level, random, shape, pickDifferent(CAVE_PATTERNS, random, level, shape), false);
 	}
 
 	/** The pattern's cells, row by row: a square of the pattern's size round this block. */
@@ -1060,31 +1106,35 @@ public final class SitePlacer {
 		return cells;
 	}
 
-	/** Lays a sparse shape (a diamond or a plus) of one ground block into the ground, one of its cells left as plain ground; its ref is a laid cell. */
-	private static Site pattern(WorldGenLevel level, RandomSource random, List<BlockPos> cells, Block block, boolean surface) {
-		int n = WanderingsTuning.PATTERN_SIZE;
-		boolean diamond = random.nextBoolean();
-		List<Integer> shape = new ArrayList<>();
-		for (int k = 0; k < cells.size(); k++) {
-			int di = k % n - n / 2;
-			int dj = k / n - n / 2;
-			if (diamond ? Math.abs(di) + Math.abs(dj) == n / 2 : di == 0 || dj == 0) {
-				shape.add(k);
+	/** The shape's cells only: a diamond of 8 or a plus of 9 in the pattern's square. */
+	private static List<BlockPos> patternShape(BlockPos centre, boolean diamond) {
+		int half = WanderingsTuning.PATTERN_SIZE / 2;
+		List<BlockPos> shape = new ArrayList<>();
+		for (int dj = -half; dj <= half; dj++) {
+			for (int di = -half; di <= half; di++) {
+				if (diamond ? Math.abs(di) + Math.abs(dj) == half : di == 0 || dj == 0) {
+					shape.add(centre.offset(di, 0, dj));
+				}
 			}
 		}
-		int odd = shape.get(random.nextInt(shape.size()));
-		int ref = shape.get((shape.indexOf(odd) + 1) % shape.size());
-		for (int k : shape) {
+		return shape;
+	}
+
+	/** Lays a sparse shape (a diamond or a plus) of one ground block into the ground, one of its cells left as plain ground; its ref is a laid cell. */
+	private static Site pattern(WorldGenLevel level, RandomSource random, List<BlockPos> shape, Block block, boolean surface) {
+		int odd = random.nextInt(shape.size());
+		int ref = (odd + 1) % shape.size();
+		for (int k = 0; k < shape.size(); k++) {
 			if (k == odd) {
 				continue;
 			}
-			BlockPos cell = cells.get(k);
+			BlockPos cell = shape.get(k);
 			if (surface) {
 				clearPlant(level, cell.above());
 			}
 			level.setBlock(cell, block.defaultBlockState(), Block.UPDATE_CLIENTS);
 		}
-		return new Site(Site.Kind.PATTERN, cells.get(odd), cells.get(ref));
+		return new Site(Site.Kind.PATTERN, shape.get(odd), shape.get(ref));
 	}
 
 	/** A row or grid of chisel runes on a natural stone wall beside this cave floor, repeating, one face left blank. */
