@@ -57,3 +57,4 @@ Each with the default that stands until the owner says otherwise.
 - **Infinite jukebox:** the Ancient Fabricator office jukebox loops with it.
 - **Bogged camp weeds:** 26.4 stops light from breaking mushrooms, so the brown mushroom weeds that can die in daylight on 26.3 stop doing so; nothing to change.
 - **Wanderings snowy stones (`site/Stones.SNOWY`):** add 26.4's calcite variants and calcite slabs/stairs (and to `standing_stones` / `lintel_stones` tags) once on 26.4.
+- **Wanderings look-through looks (owner, 2026-12-07):** in tundra biomes (snowy plains, ice spikes, snowy slopes and the like) build the arch of snow bricks and their stairs/slabs (`ModStructures.stone`, `SitePiece` FULL/SLABS/STAIRS); 26.3 has no snow bricks in `Blocks` (check 26.4, else the nearest vanilla stand-in, told to the owner). Scatter a couple of plain pumpkins near the carved one, off the sightline (the pumpkin piece, `SitePiece.pumpkin`).
