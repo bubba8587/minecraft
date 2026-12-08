@@ -15,7 +15,7 @@ Verified latest majors on 2026-11-14 (by `git ls-remote --tags`):
 Fabric API's own CI (branch 26.3) still uses checkout@v6, setup-java@v5 and upload-artifact@v7, so either generation works.
 
 `gradle/actions/setup-gradle@v6` gotchas:
-- The default cache provider is "enhanced", a proprietary `gradle-actions-caching` library. It is free for public repos and a "Free Preview" for private repos. Set `cache-provider: basic` (MIT, built on `actions/cache`) to avoid licensing questions.
+- The default cache provider is "enhanced", a proprietary `gradle-actions-caching` library. It is free for public repos and a "Free Preview" for private repos. Set `cache-provider: basic` (MIT, built on `actions/cache`) to avoid licensing questions. Basic's key hashes `**/*.gradle*`, `**/gradle-wrapper.properties`, `gradle/*.versions.toml` and `**/versions.properties` with no restore keys, so versions kept in `gradle.properties` (ours) never change it; we use `cache-provider: external` with `actions/cache/restore` and `save` (v6) keyed on `gradle.properties` too.
 - `setup-gradle` **validates the wrapper by default** (`validate-wrappers`), so a separate `wrapper-validation` step is optional.
 - Use `cache-read-only` on non-default branches (the default already does this for non-default branches).
 

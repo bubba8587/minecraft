@@ -3,7 +3,7 @@ type: mod
 minecraft: "26.3"
 status: active
 modrinth:
-requires: [Fabric API, Bubba's Totems & Artifacts]
+requires: [Fabric API, Bubba's Totems & Artifacts, Bubba's Reworked Mobs, Bubba's Infused Gems]
 side: client and server
 ---
 # Bubba's Wander
@@ -26,7 +26,7 @@ side: client and server
 
 ## Wander sites
 
-*Main article: [[Puzzle Sites]]*
+*Main article: [[Wander Sites]]*
 
 - A site is a few blocks that look slightly wrong; putting them right pays one Wanderite, with a short chiming tune and a burst of sparkles.
 - A wrong move never ruins a site: only how its blocks are now counts, so the player can always try again.
@@ -94,7 +94,7 @@ side: client and server
 ## Installation
 
 - Installs like any Fabric mod (see [[Installing Fabric Mods]]).
-- Needed on both the server and every player's game, together with [[Bubba's Totems & Artifacts]].
+- Needed on both the server and every player's game, together with [[Bubba's Totems & Artifacts]], [[Bubba's Reworked Mobs]] and [[Bubba's Infused Gems]] (and the mods they need in turn).
 - The Wanderite is in the creative inventory's **Ingredients** tab after the emerald, the Block of Wanderite in **Building Blocks** after the block of emerald, and the visitors' spawn eggs in **Spawn Eggs** after the Wandering Trader's.
 
 ## Textures
@@ -106,12 +106,12 @@ side: client and server
 ## Compatibility
 
 - Requires [[Bubba's Totems & Artifacts]]: its [[Chisel]] carves [[Rune Pattern|rune patterns]], and the Wandering Explorer sometimes sells a [[Relic Maps|relic map shred]].
-- With [[Bubba's Reworked Mobs]], the Wandering Visitors also come to its [[Trader Posts]].
-- With [[Bubba's Infused Gems]], the Wandering Apothecary also sells a gem for Wanderite.
+- Requires [[Bubba's Reworked Mobs]]: the Wandering Visitors also come to its [[Trader Posts]].
+- Requires [[Bubba's Infused Gems]]: the Wandering Apothecary also sells a gem for Wanderite.
 
 ## See also
 
-- [[Puzzle Sites]]
+- [[Wander Sites]]
 - [[Wanderite Trades]]
 - [[Installing Fabric Mods]]
 - [[Home]]

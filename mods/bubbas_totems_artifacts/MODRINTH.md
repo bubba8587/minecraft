@@ -23,6 +23,11 @@ Find new Totems throughout the world for utility in your hand, placed as a statu
 
 - Find Relic Map shreds in chests. Piece the right ones together to form a map leading to rare Relic Vaults, which commonly hold Totems and socketed armor and weapons. [Requires Infused Gems]
 - Cartographers also sell map shreds, and master cartographers sell complete maps. Every world generates one vault per relic.
+- A named vault's treasure is locked behind a **rune panel** on its wall: the finished map shows the runes, and carving the last right one with a Chisel lights the panel and opens the vaults.
+
+## Chisel
+
+- Crafted from an iron ingot and a stick. Carves the enchanting table's runes onto any block face as darker patterns in the block's own colours, which glow when the block is redstone-powered.
 
 ## Installing
 

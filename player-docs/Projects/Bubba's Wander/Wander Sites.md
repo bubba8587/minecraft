@@ -1,6 +1,6 @@
 # Wander Sites
 
-*Part of [[Bubba's Wanderings|Bubba's Wander]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Wander site
 > | | |
@@ -105,4 +105,4 @@ A **Wander site** is a small group of natural blocks, a few blocks across, that 
 ## See also
 
 - [[Wanderite]]
-- [[Bubba's Wanderings]]
+- [[Bubba's Wander]]

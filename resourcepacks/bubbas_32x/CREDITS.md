@@ -42,11 +42,40 @@ What changed: each lava pixel is mapped by brightness onto vanilla soul fire's c
 
 What changed: the golems are drawn at 32x by our scripts; only surface grain and colours come from these textures.
 
+### Bubba's World Tweaks: lava fish
+
+| Our texture (`assets/bubbas_world_tweaks/textures/`) | Derived from (Faithful 32x, `assets/minecraft/textures/`) |
+|---|---|
+| `item/magma_cod.png` | `item/cod.png` |
+| `item/ember_salmon.png`, `item/soul_salmon.png` | `item/salmon.png` |
+| `item/blaze_puffer.png`, `item/ghost_puffer.png` | `item/pufferfish.png` |
+
+What changed: each colour region mapped by brightness onto a magma, crust or soul ramp, with near-white eyes in a dark socket; the pixels, outline and shading are Faithful 32x's. (The Bonefish is drawn at 32x by our script.)
+
+### Bubba's World Tweaks: The Glimmer
+
+| Our texture (`assets/bubbas_world_tweaks/textures/`) | Derived from (Faithful 32x, `assets/minecraft/textures/`) |
+|---|---|
+| `entity/glimmer/glimmer_stage0.png` to `glimmer_stage3.png` | `entity/allay/allay.png` |
+| `item/glimmer_spawn_egg.png` | `item/allay_spawn_egg.png` |
+
+What changed: the Allay's blues hue-shifted to four strengths of yellow; the pixels and shading are Faithful 32x's.
+
+### Bubba's World Tweaks: Rope and Swinging Vines
+
+| Our texture (`assets/bubbas_world_tweaks/textures/`) | Derived from (Faithful 32x, `assets/minecraft/textures/`) |
+|---|---|
+| `item/rope.png` | `item/lead.png` (recoloured to hemp, its loop drawn twice as a coil) |
+| `item/swinging_vine.png` | `block/twisting_vines.png` (teal turned jungle green) |
+| `block/hanging_vine.png`, `hanging_vine_end.png`, `hanging_vine_drape.png` | `block/vine.png` (one strand cut out, its end, and the vine hung as a ragged curtain) |
+
+What changed: as listed; `block/hanging_rope.png` and `hanging_vine_stem.png` are drawn by our script.
+
 ### Bubba's Reworked Mobs: biome creeper skins
 
 | Our texture (`assets/bubbas_reworked_mobs/textures/`) | Derived from (Faithful 32x, `assets/minecraft/textures/`) |
 |---|---|
-| `entity/creeper/biome/*.png` (all 19) | `entity/creeper/creeper.png` |
+| `entity/creeper/biome/*.png` (all 20) | `entity/creeper/creeper.png` |
 | `entity/creeper/biome/{oak,birch,spruce,jungle,acacia,dark_oak,mangrove,cherry,pale_oak,poplar}.png` | colours of `block/<name>_log.png` |
 | `entity/creeper/biome/plains.png`, `meadow.png` | colours of `block/grass_block_top.png` (biome grass tint applied) |
 | `entity/creeper/biome/{sand,red_sand,snow,stone,deepslate,sulfur}.png`, `dripstone.png`, `mushroom_stem.png` | colours of `block/{sand,red_sand,snow,stone,deepslate,sulfur}.png`, `block/dripstone_block.png`, `block/mushroom_stem.png` |
@@ -104,6 +133,17 @@ What changed: each region recoloured by lightness onto one of the recipe's mater
 | `block/totem_statue_undying.png` (front elevation quadrant) | `item/totem_of_undying.png`  |
 
 What changed: the outer silhouette outline is stripped onto the 3D statue's front elevation; the sculpted back and side tiles are our own.
+
+### Bubba's Wanderings: Wanderite and the wandering visitors
+
+| Our texture (`assets/bubbas_wanderings/textures/`) | Derived from (Faithful 32x, `assets/minecraft/textures/`) |
+|---|---|
+| `item/wanderite.png` | `item/emerald.png` (laid on its side, four rows shorter and one column narrower, mapped by brightness onto a red ramp) |
+| `block/wanderite_block.png` | `block/emerald_block.png` (transposed, same red ramp) |
+| `entity/wanderer/wandering_explorer.png`, `wandering_apothecary.png`, `wandering_drover.png` | `entity/wandering_trader/wandering_trader.png` (the cloak's blues recoloured to each visitor's colours) |
+| `item/wandering_explorer_spawn_egg.png`, `wandering_apothecary_spawn_egg.png`, `wandering_drover_spawn_egg.png` | `item/wandering_trader_spawn_egg.png` (same recolour) |
+
+The pixels, outlines and shading are Faithful 32x's.
 
 Website: https://faithfulpack.net
 Used under the Faithful License: https://faithfulpack.net/license

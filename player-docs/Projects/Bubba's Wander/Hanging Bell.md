@@ -1,11 +1,11 @@
 # Hanging Bell
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Hanging Bell
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] |
+> | **Type** | [[Wander Sites|Wander site]] |
 > | **Generates** | Chained to the roof of big caverns; rarely under a high overhang, on a hilltop or beside a lone flower or chair |
 > | **Built from** | A bell, up to 3 iron chains |
 > | **Solved by** | Ringing the bell, by hand or with a projectile |
@@ -25,4 +25,4 @@ A **hanging bell** dangles on a chain from the roof of a big open space.
 
 ## See also
 
-- [[Puzzle Sites]]
+- [[Wander Sites]]

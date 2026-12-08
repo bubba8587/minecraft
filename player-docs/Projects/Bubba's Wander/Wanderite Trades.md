@@ -1,6 +1,6 @@
 # Wanderite Trades
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Wanderite trades
 > | | |

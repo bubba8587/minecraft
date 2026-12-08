@@ -1,6 +1,6 @@
 # Block of Wanderite
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Block of Wanderite
 > | | |

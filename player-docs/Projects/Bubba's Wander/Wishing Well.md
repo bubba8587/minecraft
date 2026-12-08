@@ -1,11 +1,11 @@
 # Wishing Well
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Wishing well
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] (a small structure) |
+> | **Type** | [[Wander Sites|Wander site]] (a small structure) |
 > | **Generates** | Above ground, on dry, even ground in plains, meadows, forests (including dappled forests and pale gardens), taigas, groves, snowy plains, ice spikes, savannas, sparse jungles, wooded badlands, cherry groves and windswept forests; the frame is the local wood |
 > | **Built from** | Mossy cobblestone, cobblestone and stone; a wooden frame on most |
 > | **Solved by** | Dropping a gold nugget into the water at the bottom |
@@ -30,4 +30,4 @@ A **wishing well** is an old round stone well with a deep, dry shaft and a littl
 
 ## See also
 
-- [[Puzzle Sites]]
+- [[Wander Sites]]

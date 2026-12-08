@@ -1,16 +1,16 @@
 # Trilithon
 
-*Part of [[Bubba's Wanderings]].*
+*Part of [[Bubba's Wander]].*
 
 > [!infobox] Trilithon
 > | | |
 > |---|---|
-> | **Type** | [[Puzzle Sites|Puzzle site]] |
+> | **Type** | [[Wander Sites|Wander site]] |
 > | **Generates** | Above ground, on flat ground |
 > | **Built from** | Biome-matched stone and slabs (sandstone in deserts, red sandstone in badlands, calcite and diorite in snow, mossy stone elsewhere) |
 > | **Solved by** | Clearing the fallen lintel and bridging the pillars' tops |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 9,800 chunks |
+> | **Rarity** | 1 in 6,000 chunks |
 
 A **trilithon** is two stone pillars standing a block apart whose lintel has fallen beside them.
 
@@ -18,7 +18,7 @@ A **trilithon** is two stone pillars standing a block apart whose lintel has fal
 
 - Two pillars 3 blocks tall, a block apart, in biome-matched stone (sandstone, smooth, cut and chiseled sandstone in deserts and on beaches; red sandstone variants in badlands; calcite, diorite, stone and cobblestone in snowy biomes; stone, mossy cobblestone and cobblestone elsewhere).
 - The fallen lintel lies on the ground 2 blocks to one side, as a row of three blocks or three slabs (about half the time each).
-- Rarity, next to vanilla: see [[Puzzle Sites#Rarity]].
+- Rarity, next to vanilla: see [[Wander Sites#Rarity]].
 
 ## Solving
 
@@ -30,4 +30,4 @@ A **trilithon** is two stone pillars standing a block apart whose lintel has fal
 ## See also
 
 - [[Standing Stones]]
-- [[Puzzle Sites]]
+- [[Wander Sites]]

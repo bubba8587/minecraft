@@ -1,4 +1,4 @@
-Adds lava geysers, lava fishing, new stone generators, the Parasitic enchantment, deep-sea fortresses, four buildable golems, Ropes & Swinging Vines, and The Glimmer.
+Adds lava geysers, Soulfire Lava, lava fishing, new stone generators, the Parasitic enchantment, deep-sea fortresses, four buildable golems, Ropes & Swinging Vines, and The Glimmer.
 
 ## Lava bubbles and geysers
 
@@ -7,6 +7,12 @@ Adds lava geysers, lava fishing, new stone generators, the Parasitic enchantment
 - Each magma vent erupts on its own fixed cycle (quiet for 80 seconds to 3 minutes, then a 3-second plume of black smoke, sparks, and a low rumble) so you can time eruptions.
 - Standing, falling, or gliding over an erupting lava geyser lifts you upward, and both lava and sulfur geysers add a horizontal speed boost. Circle a plume to gain altitude.
 - Lava geysers work in existing worlds right away—Nether lava seas already generate with magma underneath.
+
+## Soulfire Lava
+
+- Small glowing cyan pools of **Soulfire Lava** in Soul Sand Valleys. It evaporates outside the Nether, except inside cauldrons.
+- Its flames are soul fire: Fire Resistance alone doesn't fully protect you, and a Totem of Undying won't save you from it (Reworked Mobs' Soulguard does).
+- A bucket smelts 200 items. It renews by dripping into already-full lava cauldrons, bubbles over soul sand, and mixes with regular lava into Crying Obsidian, Obsidian, or Magma Blocks.
 
 ## Buildable golems
 
@@ -56,8 +62,8 @@ None of these spawn naturally; build them like iron or copper golems.
 
 - **Extra Recipes**: the Glider can ride geysers across the Nether, and the netherrack generator pairs with Quartz Shards for renewable quartz.
 
-Source and issues: [GitHub](https://github.com/bubba8587/minecraft). License: MIT.
-
 ## Advancements
 
 - Its own advancement tab covers the geysers, stone generators, Deep-Sea Fortresses, Parasitic, lava fishing, every golem, the Glimmer, and ropes and vines, with a few hidden ones.
+
+Source and issues: [GitHub](https://github.com/bubba8587/minecraft). License: MIT.

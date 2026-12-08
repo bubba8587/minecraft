@@ -120,7 +120,7 @@ Source: `mods/bubbas_reworked_mobs/advancements.json` (`python3 tools/advancemen
 | **Purple Patch** | Find a finished enderman cairn | task | — | `purpur_pillar` | Wild Things |
 | **No Refunds** | Trade an item at a cairn's trade pad | task | — | `ender_pearl` | Purple Patch |
 | **Dirt Cheap** | Receive dirt back from a cairn trade | task, hidden | — | `dirt` | No Refunds |
-| **Open for Business** | Trade with a Wandering Trader or one of its fellow wanderers (Bubba's Wanderings) at a trader post | task | — | `emerald` | Wild Things |
+| **Open for Business** | Trade with a Wandering Trader or one of its fellow wanderers (Bubba's Wander) at a trader post | task | — | `emerald` | Wild Things |
 
 <details><summary>Triggers (Wild Things — 15 total: 6 V, 9 C)</summary>
 

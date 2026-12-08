@@ -3,7 +3,7 @@
 	"id": "${mod_id}",
 	"version": "${version}",
 	"name": "Bubba's World Tweaks",
-	"description": "Lava geysers, new stone generators, the Parasitic enchantment, deep-sea fortresses, and three new golems (Amethyst, Scuttler, and Stoker).",
+	"description": "Lava geysers, Soulfire Lava, lava fishing, new stone generators, the Parasitic enchantment, deep-sea fortresses, four buildable golems, Ropes and Swinging Vines, and the Glimmer.",
 	"authors": [
 		"bubba8587"
 	],

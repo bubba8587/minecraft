@@ -3,14 +3,13 @@
 vanilla's sprites at 16x, Faithful 32x's own sprites (tools/faithful32.py) at 32x. Skins and spawn eggs alike."""
 
 import colorsys
-import io
 import sys
-import zipfile
 from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import faithful32  # noqa: E402
+import vanilla_jar  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RES16 = ROOT / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures"
@@ -25,12 +24,7 @@ VARIANTS = [
 
 
 def load_vanilla(suffix: str) -> Image.Image:
-    for jar in (ROOT / ".gradle/loom-cache").rglob("minecraft-clientOnly-*.jar"):
-        with zipfile.ZipFile(jar) as zf:
-            for name in zf.namelist():
-                if name.endswith(suffix):
-                    return Image.open(io.BytesIO(zf.read(name))).convert("RGBA")
-    raise FileNotFoundError(f"Could not find vanilla {suffix} in loom cache")
+    return vanilla_jar.open_image(suffix)
 
 
 def load_faithful(rel: str) -> Image.Image:
