@@ -51,6 +51,10 @@ public final class Sites {
 				chunk.setAttached(ModAttachments.SITES, sites.stream().filter(s -> !box.isInside(s.pos())).toList());
 			}
 		});
+		List<Long> courses = level.getAttached(ModAttachments.SOLVED_COURSES);
+		if (courses != null && courses.stream().anyMatch(c -> box.isInside(BlockPos.of(c)))) {
+			level.setAttached(ModAttachments.SOLVED_COURSES, courses.stream().filter(c -> !box.isInside(BlockPos.of(c))).toList());
+		}
 	}
 
 	/** The sites recorded on the chunk holding this position. */

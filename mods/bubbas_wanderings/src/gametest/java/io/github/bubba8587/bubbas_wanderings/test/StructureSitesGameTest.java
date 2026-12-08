@@ -282,6 +282,32 @@ public class StructureSitesGameTest {
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
 		checkHeld(helper, player, 2, "completing all three course rings without touching ground");
 		land(player);
+		for (BlockPos r : all) {
+			Sites.add(level.getChunkAt(r), new Site(Site.Kind.GLIDE_ARCH, r1, r, Direction.EAST, all));
+		}
+		for (BlockPos r : all) {
+			player.snapTo(r.getX() + 0.5, r.getY() + 0.5 - mid, r.getZ() + 0.5);
+			io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		}
+		checkHeld(helper, player, 2, "re-flying the paid course through ring entries left unsolved (their chunks unloaded when it paid)");
+		land(player);
+
+		BlockPos q1 = helper.absolutePos(MID.above(3).west(4).south(6));
+		BlockPos q2 = helper.absolutePos(MID.above(3).south(6));
+		List<BlockPos> pair = List.of(q1, q2);
+		for (BlockPos r : pair) {
+			Sites.add(level.getChunkAt(r), new Site(Site.Kind.GLIDE_ARCH, q1, r, Direction.EAST, pair));
+		}
+		player.snapTo(q1.getX() + 0.5, q1.getY() + 0.5 - mid, q1.getZ() + 0.5);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		BlockPos ladder = helper.absolutePos(MID.south(8));
+		level.setBlock(ladder, Blocks.LADDER.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+		player.snapTo(ladder.getX() + 0.5, ladder.getY(), ladder.getZ() + 0.5);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		player.snapTo(q2.getX() + 0.5, q2.getY() + 0.5 - mid, q2.getZ() + 0.5);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		checkHeld(helper, player, 2, "grabbing a ladder between two course rings");
+		land(player);
 
 		// A course heading north-east: its rings face the diagonal, read from their neighbours.
 		List<BlockPos> diag = new java.util.ArrayList<>();

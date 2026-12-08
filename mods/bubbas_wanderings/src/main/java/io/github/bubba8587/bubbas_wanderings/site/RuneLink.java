@@ -1,6 +1,7 @@
 // dte:B15
 package io.github.bubba8587.bubbas_wanderings.site;
 
+import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
 import io.github.bubba8587.bubbas_wanderings.compat.TotemsRunes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -85,15 +86,30 @@ public final class RuneLink {
 			return;
 		}
 		if (site.kind() == Site.Kind.RUNE_MONOLITH) {
-			for (Direction d : Direction.Plane.HORIZONTAL) {
-				LINK.glowAndVanish(level, site.pos(), d, payAt);
-				LINK.glowAndVanish(level, site.ref(), d, payAt);
+			for (BlockPos pillar : new BlockPos[] {site.pos(), site.ref()}) {
+				for (Direction d : Direction.Plane.HORIZONTAL) {
+					monolithSide(level, pillar, d, payAt);
+				}
 			}
 			return;
 		}
 		Direction face = site.runeFace(level);
 		if (face != null) {
 			LINK.glowAndVanish(level, site.pos(), face, payAt);
+		}
+	}
+
+	/** One side of a monolith pillar: each unbroken run of carved faces up its column lights and vanishes (a rune scraped off splits a run). */
+	private static void monolithSide(ServerLevel level, BlockPos cell, Direction face, BlockPos payAt) {
+		boolean inRun = false;
+		int reach = WanderingsTuning.MONOLITH_HEIGHT;
+		for (int dy = -reach; dy <= reach; dy++) {
+			BlockPos p = cell.above(dy);
+			boolean carved = LINK.at(level, p, face) >= 0;
+			if (carved && !inRun) {
+				LINK.glowAndVanish(level, p, face, payAt);
+			}
+			inRun = carved;
 		}
 	}
 }

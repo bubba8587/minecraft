@@ -34,6 +34,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 
 /** Spacing between Wander structures, and between them and small sites (specs/wanderings/README.md, "Spacing"). */
 public final class Landmarks {
@@ -85,6 +86,13 @@ public final class Landmarks {
 
 	public static void initialize() {
 		ServerLevelEvents.LOAD.register((server, level) -> STATES.put(level.getChunkSource().getGenerator(), level.getChunkSource().getGeneratorState()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> forget());
+	}
+
+	/** Drops every cached plan: the next world may share the seed but not the generator, biomes or datapacks. */
+	public static void forget() {
+		CHECKED.clear();
+		STATES.clear();
 	}
 
 	/**

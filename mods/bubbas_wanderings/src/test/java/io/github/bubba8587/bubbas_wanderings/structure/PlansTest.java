@@ -146,7 +146,7 @@ class PlansTest {
 	 */
 	@Test
 	void neighbouringCellsPumpkinsKeepTheSeparation() {
-		int separation = 5;
+		int separation = lookThroughSeparation();
 		Plans.Terrain flat = dry((x, z) -> 70);
 		for (int seed = 0; seed < 100; seed++) {
 			Plans.Look a = Plans.look(flat, RandomSource.create(seed), 0, 0, SEA);
@@ -155,6 +155,17 @@ class PlansTest {
 			assertNotNull(b);
 			int gap = Math.max(Math.abs((b.pumpkin().getX() >> 4) - (a.pumpkin().getX() >> 4)), Math.abs((b.pumpkin().getZ() >> 4) - (a.pumpkin().getZ() >> 4)));
 			assertTrue(gap >= separation, "seed " + seed + ": pumpkins " + gap + " chunks apart");
+		}
+	}
+
+	/** The look-through structure set's separation, read from its shipped JSON. */
+	private static int lookThroughSeparation() {
+		try (var in = PlansTest.class.getResourceAsStream("/data/bubbas_wanderings/worldgen/structure_set/look_throughs.json")) {
+			assertNotNull(in, "look_throughs.json on the test classpath");
+			var json = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+			return json.getAsJsonObject("placement").get("separation").getAsInt();
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
 		}
 	}
 
