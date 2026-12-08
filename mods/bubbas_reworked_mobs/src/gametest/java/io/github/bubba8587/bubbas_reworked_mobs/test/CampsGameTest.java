@@ -299,19 +299,9 @@ public class CampsGameTest {
 		helper.assertTrue(above >= 2, "shade above ground (lean-tos, towers), found " + above);
 		// A zombie on the tunnel's stairs can walk down into the room. (The tunnel surfaces just past this small test
 		// field's barrier wall; the whole walk from the surface is checked on a natural camp in the client part camps.)
-		Mob walker = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-		BlockPos start = piece.tunnelStep(2);
-		walker.snapTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0.0F, 0.0F);
-		level.addFreshEntity(walker);
-		BlockPos roomCell = piece.roomSpot();
-		helper.runAfterDelay(1, () -> {
-			walker.setOnGround(true); // a mob in the air plans no path
-			var path = walker.getNavigation().createPath(roomCell, 0);
-			walker.discard();
-			helper.assertTrue(path != null && path.canReach(), "the room should be reachable down its tunnel from the surface: "
-					+ (path == null ? "no path" : "ends at " + path.getEndNode() + " target " + roomCell.toShortString()));
-			helper.succeed();
-		});
+		String down = Walks.zombie(level, piece.tunnelStep(2), piece.roomSpot(), 1.0, 0);
+		helper.assertTrue(down == null, "the room should be reachable down its tunnel from the surface: " + down);
+		helper.succeed();
 	}
 
 	/**
@@ -350,22 +340,10 @@ public class CampsGameTest {
 					}
 					BlockPos target = piece.fireSide();
 					for (double scale : new double[] { 1.0, CampTuning.LEADER_SCALE }) {
-						net.minecraft.world.entity.monster.zombie.Zombie walker = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level,
-								net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-						walker.setBaby(false);
-						walker.getAttribute(Attributes.SCALE).setBaseValue(scale);
-						walker.refreshDimensions();
-						BlockPos start = piece.roomSpot();
-						walker.snapTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0.0F, 0.0F);
-						level.addFreshEntity(walker);
-						walker.setOnGround(true);
-						var path = walker.getNavigation().createPath(target, 1);
-						walker.discard();
+						String up = Walks.zombie(level, piece.roomSpot(), target, scale, 1);
 						tried++;
-						if (path == null || !path.canReach()) {
-							stuck.add(kind.id() + "/" + size.id() + "/" + s + (scale > 1.0 ? " leader-sized" : "") + " "
-									+ (path == null ? "no path" : "ends at " + path.getEndNode().asBlockPos().subtract(start).toShortString()) + " target "
-									+ target.subtract(start).toShortString() + " top " + mouth(level, piece));
+						if (up != null) {
+							stuck.add(kind.id() + "/" + size.id() + "/" + s + (scale > 1.0 ? " leader-sized" : "") + " " + up + " top " + mouth(level, piece));
 						}
 					}
 				}
@@ -377,64 +355,102 @@ public class CampsGameTest {
 	}
 
 	/**
-	 * The field reset puts back every block a camp reads or carves, under the field and round it, so a camp built on it
-	 * comes out the same each time, here once chunk by chunk forwards and once backwards (two seeds, every kind and size;
-	 * blocks compared, not their states: a wall's or fence's sides at a chunk edge follow build order, as in worldgen).
+	 * Nether outpost rooms, the deepest: a zombie and a leader-sized one in the room can path up to the fire's open
+	 * side, every size, seeds 100 to 139 (the long walk past a fire on the far side of the tunnel).
 	 */
 	@GameTest(structure = FIELD, maxTicks = 20)
-	public void aResetFieldBuildsTheSameCampEveryTime(GameTestHelper helper) {
+	public void outpostRoomWalksUpToTheFireOnManySeeds(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos at = helper.absolutePos(new BlockPos(16, 8, 24));
+		List<String> stuck = new ArrayList<>();
+		int tried = 0;
+		for (CampTuning.Size size : CampTuning.Size.values()) {
+			for (long seed = 100; seed < 140; seed++) {
+				resetField(helper);
+				long s = seed * 104729L + CampKind.PIGLIN.ordinal() * 31L + size.ordinal();
+				CampPiece piece = CampCommand.build(level, at, CampKind.PIGLIN, size, s);
+				for (double scale : new double[] { 1.0, CampTuning.LEADER_SCALE }) {
+					String up = Walks.zombie(level, piece.roomSpot(), piece.fireSide(), scale, 1);
+					tried++;
+					if (up != null) {
+						stuck.add(size.id() + "/" + s + (scale > 1.0 ? " leader-sized " : " ") + up);
+					}
+				}
+			}
+		}
+		resetField(helper);
+		helper.assertTrue(stuck.isEmpty(), stuck.size() + " faults in " + tried + " walks up to the fire: " + stuck.subList(0, Math.min(4, stuck.size())));
+		helper.succeed();
+	}
+
+	/**
+	 * A camp comes out block for block the same however its chunks fall and whatever order they build in, on a field
+	 * reset each time (every kind and size, two seeds): built whole, then cut into slices {@link #SLICE} blocks wide,
+	 * built forwards and backwards, then the same with the edges moved one block over, so every two neighbouring
+	 * columns stand either side of an edge in some build, in both orders. The edges are placed from the camp, not the
+	 * world. Blocks compared, not their states: a fence's sides at a chunk edge follow build order, as in worldgen.
+	 */
+	@GameTest(structure = FIELD, maxTicks = 20)
+	public void campsBuildTheSameInAnyChunkOrder(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos at = helper.absolutePos(new BlockPos(16, 8, 24));
 		List<String> diffs = new ArrayList<>();
+		String[] builds = { "whole", "forwards", "backwards", "shifted forwards", "shifted backwards" };
 		for (CampKind kind : CampKind.values()) {
 			for (CampTuning.Size size : CampTuning.Size.values()) {
 				for (long seed = 0; seed < 2; seed++) {
 					long s = seed * 104729L + kind.ordinal() * 31L + size.ordinal();
-					java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> first = new java.util.HashMap<>();
-					BoundingBox box = null;
-					for (int order = 0; order < 2; order++) {
+					java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> whole = new java.util.HashMap<>();
+					for (int build = 0; build < builds.length; build++) {
 						resetField(helper);
 						io.github.bubba8587.shared.test.SettledLight.now(helper);
 						int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 1;
 						CampPiece piece = new CampPiece(s, new BlockPos(at.getX(), ground, at.getZ()), kind, size, CampCommand.liveGround(level));
-						box = piece.getBoundingBox();
-						List<net.minecraft.world.level.ChunkPos> chunks = new ArrayList<>();
-						for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
-							for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
-								chunks.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+						BoundingBox box = piece.getBoundingBox();
+						int width = build == 0 ? Integer.MAX_VALUE / 4 : SLICE;
+						int shift = build >= 3 ? SLICE / 2 : 0;
+						int ox = at.getX() + shift;
+						int oz = at.getZ() + shift;
+						List<BoundingBox> slices = new ArrayList<>();
+						for (int x = build == 0 ? box.minX() : ox + Math.floorDiv(box.minX() - ox, width) * width; x <= box.maxX(); x += width) {
+							for (int z = build == 0 ? box.minZ() : oz + Math.floorDiv(box.minZ() - oz, width) * width; z <= box.maxZ(); z += width) {
+								slices.add(new BoundingBox(x, level.getMinY(), z, Math.min(x + width - 1, box.maxX()), level.getMaxY(), Math.min(z + width - 1, box.maxZ())));
 							}
 						}
-						if (order == 1) {
-							java.util.Collections.reverse(chunks);
+						if (build == 2 || build == 4) {
+							java.util.Collections.reverse(slices);
 						}
-						for (net.minecraft.world.level.ChunkPos chunk : chunks) {
-							BoundingBox chunkBox = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ());
-							piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), chunkBox, chunk, at);
+						for (BoundingBox slice : slices) {
+							piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), slice,
+									new net.minecraft.world.level.ChunkPos(slice.minX() >> 4, slice.minZ() >> 4), at);
 						}
 						int n = 0;
 						List<String> few = new ArrayList<>();
 						for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 							var st = level.getBlockState(p);
-							if (order == 0) {
-								first.put(p.immutable(), st);
-							} else if (first.get(p).getBlock() != st.getBlock()) {
+							if (build == 0) {
+								whole.put(p.immutable(), st);
+							} else if (whole.get(p).getBlock() != st.getBlock()) {
 								n++;
 								if (few.size() < 6) {
-									few.add(p.subtract(at).toShortString() + " " + first.get(p).getBlock().getDescriptionId().replaceFirst("^.*[.]", "") + "->" + st.getBlock().getDescriptionId().replaceFirst("^.*[.]", ""));
+									few.add(p.subtract(at).toShortString() + " " + whole.get(p).getBlock().getDescriptionId().replaceFirst("^.*[.]", "") + "->" + st.getBlock().getDescriptionId().replaceFirst("^.*[.]", ""));
 								}
 							}
 						}
-						if (order == 1 && n > 0) {
-							diffs.add(kind.id() + "/" + size.id() + "/" + s + ": " + n + " blocks differ, e.g. " + few);
+						if (n > 0) {
+							diffs.add(kind.id() + "/" + size.id() + "/" + s + " " + builds[build] + ": " + n + " blocks differ, e.g. " + few);
 						}
 					}
 				}
 			}
 		}
 		resetField(helper);
-		helper.assertTrue(diffs.isEmpty(), diffs.size() + " camps came out differently the second time: " + diffs.subList(0, Math.min(3, diffs.size())));
+		helper.assertTrue(diffs.isEmpty(), diffs.size() + " camp builds differ from the camp built whole: " + diffs.subList(0, Math.min(4, diffs.size())));
 		helper.succeed();
 	}
+
+	/** Slice width for the chunk-order test: two, so two builds put an edge between every two neighbouring columns. */
+	private static final int SLICE = 2;
 
 	/**
 	 * Stables: every large camp and some medium ones have one (none small, none in Nether outposts); its
@@ -1128,18 +1144,9 @@ public class CampsGameTest {
 		helper.assertTrue(loose.isEmpty(), what + ": blocks that would pop off: " + loose.subList(0, Math.min(12, loose.size())));
 		List<String> fences = fenceFaults(level, piece.getBoundingBox());
 		helper.assertTrue(fences.isEmpty(), what + ": fence faults " + fences.subList(0, Math.min(8, fences.size())));
-		Mob walker = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-		walker.snapTo(e[0].getX() + 0.5, e[0].getY(), e[0].getZ() + 0.5, 0.0F, 0.0F);
-		level.addFreshEntity(walker);
-		long s = seed;
-		helper.runAfterDelay(1, () -> {
-			walker.setOnGround(true);
-			var path = walker.getNavigation().createPath(e[1], 0);
-			walker.discard();
-			helper.assertTrue(path != null && path.canReach(), what + " (seed " + s + ") should be walkable from " + e[0].toShortString() + " to "
-					+ e[1].toShortString() + ": " + (path == null ? "no path" : "ends at " + path.getEndNode()));
-			helper.succeed();
-		});
+		String walk = Walks.zombie(level, e[0], e[1], 1.0, 0);
+		helper.assertTrue(walk == null, what + " (seed " + seed + ") should be walkable from " + e[0].toShortString() + " to " + e[1].toShortString() + ": " + walk);
+		helper.succeed();
 	}
 
 	// --- Nether outposts ----------------------------------------------------------------------------

@@ -14,6 +14,12 @@ public final class CommandBuilds {
 	private CommandBuilds() {
 	}
 
+	/**
+	 * A piece's block writes: as worldgen's region makes them, without neighbour shape updates, so a piece built now
+	 * comes out as worldgen builds it, whatever order its chunks go in.
+	 */
+	public static final int PIECE_FLAGS = net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
+
 	/** Builds {@code piece} over every chunk it touches, each chunk's pending block entities made real first. */
 	public static void buildNow(ServerLevel level, StructurePiece piece, BlockPos pivot) {
 		BoundingBox box = piece.getBoundingBox();

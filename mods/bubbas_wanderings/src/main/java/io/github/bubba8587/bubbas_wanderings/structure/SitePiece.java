@@ -429,7 +429,7 @@ public class SitePiece extends StructurePiece {
 
 		void put(BlockPos p, BlockState state) {
 			if (inside(p)) {
-				level.setBlock(p, state, Block.UPDATE_CLIENTS);
+				level.setBlock(p, state, io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
 			}
 		}
 

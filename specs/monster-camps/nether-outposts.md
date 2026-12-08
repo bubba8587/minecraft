@@ -81,6 +81,6 @@ In `CampTuning`, `NetherOutpostStructure` and the structure set: spacing 22 / se
 
 ## Tests
 
-- Milestone `CampsGameTest`: `netherOutpostBiomes`, `outpostRosterAndPennedHoglins`, `outpostGateCanBeWalkedThrough`, `outpostRampCanBeClimbed`, `outpostPortalRoomCanBeReached`, `outpostPortalsMatchTheirState`. The other camp tests include the piglin kind automatically: `campPiecesNeverOverlap` (gate and pen are footprints too), `campFencesEndCleanly`, `everyCampBlockIsSupported` (minus the dark check).
+- Milestone `CampsGameTest`: `netherOutpostBiomes`, `outpostRosterAndPennedHoglins`, `outpostGateCanBeWalkedThrough`, `outpostRampCanBeClimbed`, `outpostPortalRoomCanBeReached`, `outpostPortalsMatchTheirState`, `outpostRoomWalksUpToTheFireOnManySeeds` (room to fire, seeds 100-139). The other camp tests include the piglin kind automatically: `campPiecesNeverOverlap` (gate and pen are footprints too), `campFencesEndCleanly`, `everyCampBlockIsSupported` (minus the dark check).
 - Client part `outposts` (`OutpostsClientGameTest`, seed 20261116): see [tests](tests.md).
 - Natural test world: `tools/build-naturalworld.py` has a "Nether outpost (piglins)" sign. It is found with `camp locate piglin` run in the Nether, its chunks are force-loaded there, the sign teleports into the Nether, and Nether chunks are pruned like overworld ones. Seed 20261122: -1032 -213 (y 63).

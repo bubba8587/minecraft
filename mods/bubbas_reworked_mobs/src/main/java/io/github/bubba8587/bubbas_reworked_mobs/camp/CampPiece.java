@@ -1470,6 +1470,7 @@ public class CampPiece extends StructurePiece {
 			int x = wt.x + cells[i][0];
 			int z = wt.z + cells[i][1];
 			int y = cy + heights[i];
+			boolean underStair = random.nextInt(3) == 0; // drawn for every cell, in this chunk or not
 			b.clearCover(x, z);
 			int g = b.ground(x, z);
 			if (g == Integer.MIN_VALUE) {
@@ -1484,7 +1485,7 @@ public class CampPiece extends StructurePiece {
 				int[] next = cells[(i + 1) % 24];
 				Direction up = Direction.getApproximateNearest(next[0] - cells[i][0], 0, next[1] - cells[i][1]);
 				b.put(x, y, z, kind.woodStairs().setValue(StairBlock.FACING, up));
-				if (y - 1 > g && random.nextInt(3) == 0) {
+				if (y - 1 > g && underStair) {
 					b.put(x, y - 1, z, kind.woodStairs().setValue(StairBlock.FACING, up.getOpposite()).setValue(StairBlock.HALF, Half.TOP));
 				}
 				int[] wall = ringInner(cells[i]);
@@ -2065,13 +2066,6 @@ public class CampPiece extends StructurePiece {
 		return plan.stairsClockwise ? plan.stairs.getClockWise() : plan.stairs.getCounterClockWise();
 	}
 
-	/** Sets a portal or frame block without shape updates (a portal half-built across a chunk edge would otherwise go out). */
-	private static void quiet(ClippedBuild b, BlockPos at, BlockState state) {
-		if (b.inside(at.getX(), at.getY(), at.getZ())) {
-			b.level().setBlock(at, state, net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
-		}
-	}
-
 	/** The room's ruined Nether portal (specs/monster-camps/nether-outposts.md). */
 	private void portalFrame(ClippedBuild b) {
 		Portal state = portal();
@@ -2100,14 +2094,15 @@ public class CampPiece extends StructurePiece {
 			if (block.is(Blocks.CRYING_OBSIDIAN)) {
 				crying--;
 			}
-			quiet(b, at, block);
+			b.put(at.getX(), at.getY(), at.getZ(), block);
 		}
 		BlockState inside = state == Portal.LIT
 				? Blocks.NETHER_PORTAL.defaultBlockState().setValue(net.minecraft.world.level.block.NetherPortalBlock.AXIS, along.getAxis())
 				: Blocks.AIR.defaultBlockState();
 		for (int u = 1; u <= 2; u++) {
 			for (int v = 1; v <= 3; v++) {
-				quiet(b, base.relative(along, u).above(v), inside);
+				BlockPos in = base.relative(along, u).above(v);
+				b.put(in.getX(), in.getY(), in.getZ(), inside);
 			}
 		}
 		// the ruin at its foot, on the room floor in front

@@ -133,7 +133,7 @@ public class GlideRingPiece extends StructurePiece {
 				if (au == 3 || av == 3) {
 					if (av == 3 && au == 2) {
 						level.setBlock(p, pick(SLABS.get(s), p, 2).defaultBlockState().setValue(SlabBlock.TYPE, v > 0 ? SlabType.BOTTOM : SlabType.TOP),
-								Block.UPDATE_CLIENTS);
+								io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
 					} else if (!rim(level, chunkBB, p, s, v < 0)) {
 						continue;
 					}
@@ -144,9 +144,9 @@ public class GlideRingPiece extends StructurePiece {
 					Direction in = u < 0 ? side : side.getOpposite();
 					Half half = v > 0 ? Half.TOP : Half.BOTTOM;
 					BlockState st = pick(STAIRS.get(s), p, 3).defaultBlockState().setValue(StairBlock.FACING, in).setValue(StairBlock.HALF, half);
-					level.setBlock(p, st, Block.UPDATE_CLIENTS);
+					level.setBlock(p, st, io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
 				} else {
-					level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+					level.setBlock(p, Blocks.AIR.defaultBlockState(), io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
 				}
 			}
 		}
@@ -167,7 +167,7 @@ public class GlideRingPiece extends StructurePiece {
 			}
 			double r = Math.sqrt(Math.pow(p.getX() - center.getX(), 2) + Math.pow(p.getZ() - center.getZ(), 2));
 			if (r < WanderingsTuning.GLIDE_RING_RADIUS) {
-				level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+				level.setBlock(p, Blocks.AIR.defaultBlockState(), io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
 			} else if (p.getY() == center.getY() && r <= DIAGONAL_OUTER) {
 				rim(level, chunkBB, p, s, true);
 			}
@@ -191,7 +191,7 @@ public class GlideRingPiece extends StructurePiece {
 					}
 					double r = Math.sqrt(w * w + dy * dy);
 					if (r < WanderingsTuning.GLIDE_RING_RADIUS) {
-						level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+						level.setBlock(p, Blocks.AIR.defaultBlockState(), io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
 					} else if ((band == 0 || band == 1) && r <= DIAGONAL_OUTER) {
 						if (!rim(level, chunkBB, p, s, dy < 0)) {
 							continue;
@@ -221,7 +221,7 @@ public class GlideRingPiece extends StructurePiece {
 		} else {
 			state = pick(FULL.get(s), p, 1).defaultBlockState();
 		}
-		level.setBlock(p, state, Block.UPDATE_CLIENTS);
+		level.setBlock(p, state, io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
 		if (floating && lower && state.isSolidRender() && roll(p, 7) < WanderingsTuning.GLIDE_RING_RUBBLE) {
 			int hang = 1 + (int) (roll(p, 8) * WanderingsTuning.GLIDE_RING_RUBBLE_MAX);
 			for (int i = 1; i <= hang; i++) {
@@ -231,7 +231,7 @@ public class GlideRingPiece extends StructurePiece {
 				}
 				BlockState rubble = i == hang ? pick(SLABS.get(s), q, 9).defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP)
 						: pick(FULL.get(s), q, 1).defaultBlockState();
-				level.setBlock(q, rubble, Block.UPDATE_CLIENTS);
+				level.setBlock(q, rubble, io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
 			}
 		}
 		return true;
@@ -252,7 +252,7 @@ public class GlideRingPiece extends StructurePiece {
 			if (here.isSolidRender() && here.getFluidState().isEmpty()) {
 				return;
 			}
-			level.setBlock(p, pick(FULL.get(s), p, 4).defaultBlockState(), Block.UPDATE_CLIENTS);
+			level.setBlock(p, pick(FULL.get(s), p, 4).defaultBlockState(), io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
 		}
 	}
 

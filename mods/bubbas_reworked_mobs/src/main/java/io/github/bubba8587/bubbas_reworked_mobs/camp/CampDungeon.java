@@ -847,7 +847,7 @@ public final class CampDungeon {
 			int y = BlockPos.getY(pos);
 			int z = BlockPos.getZ(pos);
 			int s = CampTuning.LAVA_SEAL;
-			if (y > sealTop && e.getIntValue() == 0 || !b.inside(x - s, y, z - s) && !b.inside(x + s, y, z + s) && !b.inside(x - s, y, z + s) && !b.inside(x + s, y, z - s)) {
+			if (y > sealTop && e.getIntValue() == 0 || !b.within(x, z, s)) {
 				continue; // the surface tunnel's open top, or too far from this chunk
 			}
 			Room room = room(layout, e.getIntValue());
