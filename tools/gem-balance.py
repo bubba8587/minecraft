@@ -104,6 +104,7 @@ MATERIALS = {
 	"iron":      (0.87, "durability x15, chest 6, enchantability 9"),
 	"diamond":   (0.93, "durability x33, chest 8, toughness 2"),
 	"netherite": (1.00, "durability x37, chest 8, toughness 3, knockback resistance 0.1"),
+	"quartz":    (0.87, "Reworked Mining's quartz set: durability x13, chest 6, enchantability 9, an iron-tier set, so iron's factor"),
 }
 MAIN_LADDER = ["leather", "copper", "chainmail", "iron", "diamond", "netherite"]
 # The turtle helmet takes no gems for now (owner, question 3): the mod's not_socketable tag refuses it.
@@ -121,7 +122,12 @@ WEAPON_MATERIALS = {
 	"iron":      (0.87, "durability 250, enchantability 14"),
 	"diamond":   (0.93, "durability 1561, enchantability 10"),
 	"netherite": (1.00, "durability 2031, enchantability 15"),
+	"quartz":    (0.87, "Reworked Mining's quartz tools: durability 220, enchantability 14, iron tier, so iron's factor"),
 }
+# Materials from our other mods (B22 oneModSet): not in vanilla's source, read from the mod's code by check_mod_gear
+MODDED_MATERIALS = {"quartz"}
+# Socketable gear from our mods that matches no material on purpose: it counts as a lone iron piece
+UNMATCHED_GEAR = {"captains_helm": "Reworked Mobs' one-off captain's helm, a helmet alone"}
 WEAPON_LADDER = ["wood", "stone", "copper", "iron", "diamond", "netherite"]
 WEAPON_FIXED = {  # no material: diamond-level, since they can't be upgraded to netherite (open question)
 	"bow":      (0.93, "no material; ranged, keeps its distance"),
@@ -803,14 +809,16 @@ LOOT_PLACES = [
 # other mob, level, chance per piece)
 # Owner (2026-11-15, review C): ordinary spawns are rare, harder areas keep more. The first matching row applies.
 HARD_AREA_STRUCTURES = ["minecraft:ancient_city", "minecraft:bastion_remnant", "minecraft:end_city", "minecraft:mansion",
-	"minecraft:monument", "minecraft:fortress", "minecraft:pillager_outpost"]
+	"minecraft:monument", "minecraft:fortress", "minecraft:pillager_outpost", "bubbas_world_tweaks:deepsea_fortress"]
+# Written as a structure tag, so a structure from another of our mods is an optional entry (the predicate still loads without it)
+HARD_AREA_TAG = "bubbas_infused_gems:gem_hard_areas"
 MOB_GEMS_HARD_AREA = 0.07     # mobs spawning in those structures
 MOB_GEMS_RAID = 0.07          # raid mobs
 MOB_GEMS_PIGLIN = 0.015       # piglins elsewhere
 MOB_GEMS_ORDINARY = 0.01      # every other mob with spawn armor or a weapon
 MOB_GEMS = [
-	("Mobs spawning in ancient cities, bastions, end cities, woodland mansions, ocean monuments, nether fortresses and pillager outposts",
-		{"minecraft:location": {"structures": HARD_AREA_STRUCTURES}}, "hard", MOB_GEMS_HARD_AREA),
+	("Mobs spawning in ancient cities, bastions, end cities, woodland mansions, ocean monuments, nether fortresses, pillager outposts and deepsea fortresses",
+		{"minecraft:location": {"structures": "#" + HARD_AREA_TAG}}, "hard", MOB_GEMS_HARD_AREA),
 	("Raid mobs (pillagers, vindicators... in a raid)", {"minecraft:type_specific/raider": {"has_raid": True}}, "hard", MOB_GEMS_RAID),
 	("Raid captains (the same rate)", {"minecraft:type_specific/raider": {"has_raid": True, "is_captain": True}}, "hard", MOB_GEMS_RAID),
 	("Piglins elsewhere", {"minecraft:entity_type": "minecraft:piglin"}, "rare", MOB_GEMS_PIGLIN),
@@ -975,7 +983,7 @@ SRC_EXPECT_FILES = {
 	"world/entity/ai/attributes/Attributes.java": [r'"attribute\.name\.jump_strength", 0\.42F', r'"attribute\.name\.gravity", 0\.08'],
 	"world/item/component/Consumables.java": [r"HUNGER, 300, 2", r"ABSORPTION, 2400, 3"],
 	"world/item/equipment/ArmorMaterials.java": [r"ArmorMaterial COPPER", r"ArmorMaterial TURTLE_SCUTE", r"ArmorMaterial NETHERITE"],
-	"world/item/ToolMaterial.java": [rf"ToolMaterial {m.upper()} = " for m in WEAPON_MATERIALS],
+	"world/item/ToolMaterial.java": [rf"ToolMaterial {m.upper()} = " for m in WEAPON_MATERIALS if m not in MODDED_MATERIALS],
 	"world/item/Items.java": [r"POTION_DURATION_SCALE, 0\.125F", r"Item PRISMARINE_SHARD", r"Item NAUTILUS_SHELL", r"Item HEART_OF_THE_SEA",
 		r"Item ECHO_SHARD", r"Item SHULKER_SHELL", r"Item SPECTRAL_ARROW", r"Item GLOWSTONE_DUST", r"Item ENCHANTED_GOLDEN_APPLE", r"Item SUSPICIOUS_STEW", r"Item NETHERITE_SPEAR", r"Item WOODEN_SPEAR", r"Item MACE",
 		r"Item TRIDENT", r"Item CROSSBOW"],
@@ -2008,7 +2016,8 @@ DATA = MOD / "data" / MOD_ID
 LOOT_GEMS_DIR = DATA / "loot_table" / "gems"
 LOOT_INJECT_DIR = DATA / "loot_table" / "inject"
 MODIFIER_DIR = DATA / "item_modifier"
-GENERATED_DIRS = [RECIPE_DIR, LOOT_GEMS_DIR, LOOT_INJECT_DIR, MODIFIER_DIR]
+STRUCTURE_TAG_DIR = DATA / "tags" / "worldgen" / "structure"
+GENERATED_DIRS = [RECIPE_DIR, LOOT_GEMS_DIR, LOOT_INJECT_DIR, MODIFIER_DIR, STRUCTURE_TAG_DIR]
 VANILLA_DATA = ROOT / "build" / "mcsrc" / MC_VER / "vanilla" / "data" / "minecraft"
 ARMOR_PIECES = ["helmet", "chestplate", "leggings", "boots"]
 INFUSION_LEVEL = {b: i + 1 for i, (b, _, _, _) in enumerate(BASE_GEMS)}
@@ -2098,6 +2107,8 @@ def loot_files():
 	for place in LOOT_PLACES:
 		files[LOOT_INJECT_DIR / f"{place[0]}.json"] = inject_table(*place)
 	files[MODIFIER_DIR / "mob_gear.json"] = mob_gear_modifier()
+	files[STRUCTURE_TAG_DIR / (HARD_AREA_TAG.split(":")[1] + ".json")] = {"values": [s if s.startswith("minecraft:") else {"id": s, "required": False}
+		for s in HARD_AREA_STRUCTURES]}
 	tables, level, chance = TRIAL_EQUIPMENT
 	files[MODIFIER_DIR / "trial_chamber_gear.json"] = {"type": "minecraft:sequence", "functions": gear_functions(level, chance)}
 	return files
@@ -2116,6 +2127,22 @@ def loot_quality(level, craftable):
 	else:
 		vmax = vmin = 1.0
 	return vmin * min(bs) * min(grades), vmax * max(bs) * max(grades)
+
+def check_mod_gear(errors, notes):
+	"""Every armor piece, sword, axe and spear our mods register has a material here, or the gems on it lose set bonuses."""
+	prefixes = {"gold": "golden", "wood": "wooden"}
+	armor = [prefixes.get(m, m) + "_" for m in MATERIALS]
+	weapon = [prefixes.get(m, m) + "_" for m in WEAPON_MATERIALS]
+	seen = 0
+	for f in sorted((ROOT / "mods").glob("bubbas_*/src/main/java/**/*.java")):
+		text = f.read_text(encoding="utf-8")
+		for name, kind in re.findall(r'register\(\s*"(\w+)"[^;]*?\.(humanoidArmor|sword|axe|spear)\(', text, re.S):
+			seen += 1
+			known = armor if kind == "humanoidArmor" else weapon
+			if name not in UNMATCHED_GEAR and not any(name.startswith(p) for p in known):
+				errors.append(f"gear: {f.relative_to(ROOT)} registers {name} ({kind}) with no gem material; add it to "
+					+ ("MATERIALS" if kind == "humanoidArmor" else "WEAPON_MATERIALS") + " or UNMATCHED_GEAR")
+	notes.append(f"gear: {seen} armor pieces and weapons from our mods, each with a gem material (or listed as unmatched)")
 
 def check_loot(errors, notes):
 	found = [k for k in GEM_EFFECTS if E[k]["source"][0] == "found"]
@@ -2218,6 +2245,7 @@ def main():
 	errors, notes = run_checks()
 	check_export(errors)
 	check_loot(errors, notes)
+	check_mod_gear(errors, notes)
 	for n in notes:
 		print("ok   " + n)
 	if errors:

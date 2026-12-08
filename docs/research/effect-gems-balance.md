@@ -77,6 +77,7 @@ The form is the potion's form, fixed at brewing; nothing raises it later (owner:
 | copper | 0.79 | durability x11, chest 4, enchantability 8 (26.x copper armor) |
 | chainmail | 0.83 | durability x15, chest 5, enchantability 12 |
 | iron | 0.87 | durability x15, chest 6, enchantability 9 |
+| quartz | 0.87 | Reworked Mining's quartz set: durability x13, chest 6, enchantability 9, an iron-tier set, so iron's factor |
 | diamond | 0.93 | durability x33, chest 8, toughness 2 |
 | gold | 0.93 | durability x7, chest 5, enchantability 25: diamond-level magic bonus (owner, question 2) |
 | netherite | 1.00 | durability x37, chest 8, toughness 3, knockback resistance 0.1 |
@@ -102,6 +103,7 @@ Yes for consistency: the same gem is stronger in a better weapon, exactly as in 
 | stone | 0.79 | durability 131, enchantability 5 |
 | copper | 0.83 | durability 190, enchantability 13 (26.x copper tools) |
 | iron | 0.87 | durability 250, enchantability 14 |
+| quartz | 0.87 | Reworked Mining's quartz tools: durability 220, enchantability 14, iron tier, so iron's factor |
 | bow | 0.93 | no material; ranged, keeps its distance |
 | crossbow | 0.93 | no material; ranged |
 | diamond | 0.93 | durability 1561, enchantability 10 |
@@ -226,7 +228,7 @@ Each armor piece and weapon a mob spawns with gets gems with the chance below; t
 
 | Who | Level | Chance per armor piece or weapon | Gems |
 |---|---|---|---|
-| Mobs spawning in ancient cities, bastions, end cities, woodland mansions, ocean monuments, nether fortresses and pillager outposts | hard | 7% | 1-2 |
+| Mobs spawning in ancient cities, bastions, end cities, woodland mansions, ocean monuments, nether fortresses, pillager outposts and deepsea fortresses | hard | 7% | 1-2 |
 | Raid mobs (pillagers, vindicators... in a raid) | hard | 7% | 1-2 |
 | Raid captains (the same rate) | hard | 7% | 1-2 |
 | Piglins elsewhere | rare | 1.5% | 1 |
@@ -581,8 +583,8 @@ Worn (armor) effects are attribute modifiers, data components or small tick and 
 - every ladder step (Gem Power level, armor, weapon material, run, grade, potion variant) is at least +4% on the one below; Gem Power VI (nether star) and netherite are the only bests; each tier's odds add up to 100%
 - a gem's own strength reaches 1.0 only from the strongest potion (lingering) or source item + tier 3 + Gem Power VI (nether star), for every craftable gem, so every one can reach the cap (owner); a found-only gem is perfect only from ominous loot at Gem Power VI and tier 3
 - all 40 status effects in 26.3 are classified: 33 craftable gems, 6 found-only gems, 1 drawback-only, 4 not gems
-- 707,281 armor layouts x gem counts enumerated: only full contiguous netherite with 12 gems reaches 0.9; next best 0.874
-- 18,821 weapons x gem combinations enumerated: only a netherite weapon with 2 perfect gems reaches 0.9; next best weapon or gem count with perfect gems 0.837
+- 1,185,921 armor layouts x gem counts enumerated: only full contiguous netherite with 12 gems reaches 0.9; next best 0.874
+- 20,532 weapons x gem combinations enumerated: only a netherite weapon with 2 perfect gems reaches 0.9; next best weapon or gem count with perfect gems 0.837
 - from the best armor build and the best weapon build, every single step down (potion, base, tier, material, run, one gem fewer, a material-less weapon) loses at least 0.025
 - weakest single armor gem (normal potion, Gem Power I, tier 1, lone leather piece) = 0.016; early armor kit (iron set, 4 Gem Power II tier-1 gems) = 0.087-0.109; weakest weapon gem (wooden sword, Gem Power I, tier 1) = 0.058; early weapon (iron sword, 1 Gem Power II tier-1 gem) = 0.085-0.106
 - stacking: 25,000 random armor and weapon stacks never pass 0.9 x their strongest gem; adding a gem never lowers a total; 12 tier-1 armor gems lose to 4 tier-3 in every set, and 2 tier-1 weapon gems lose to 1 tier-3 on every weapon
@@ -593,6 +595,7 @@ Worn (armor) effects are attribute modifiers, data components or small tick and 
 - rolls: each of the 39 gems has one roll table; 'other' pools 11-24 effects, all the main effect's kind and never itself; drawback pools 5-21 effects, all the opposite kind, none on the never-drawback list, and none a direct opposite (13 inverse pairs, the owner's 12 included)
 - weapons: per hit, potency rises with strength to the strongest potion's level at the perfect weapon (owner, 2026-11-15); a hit lasts at most 8 s (the best weapon), less below it, never under its floor (owner); a real tipped arrow and a gem of the same effect don't add, the stronger level applies
 - loot: 40 vanilla tables get one extra roll (chance 4%-20%); each level's best gem beats the level below; only ominous vaults give perfect gems (any effect, Gem Power VI, tier 3), with a drawback except 5% of the time; nowhere else gives a craftable gem Gem Power VI; every found-only gem is listed at exactly the levels its source names; every table and item exists in 26.3
+- gear: 7 armor pieces and weapons from our mods, each with a gem material (or listed as unmatched)
 
 ## Open questions for the owner
 

@@ -9,6 +9,8 @@ import com.google.gson.JsonObject;
 
 import io.github.bubba8587.bubbas_infused_gems.BubbasInfusedGems;
 import io.github.bubba8587.bubbas_infused_gems.balance.Balance;
+import io.github.bubba8587.bubbas_infused_gems.registry.ModAttachments;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableSource;
 import net.minecraft.core.Holder;
@@ -18,6 +20,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
@@ -49,6 +52,7 @@ public final class GemLoot {
 	}
 
 	public static void initialize() {
+		ServerEntityEvents.ENTITY_LOAD.register(GemLoot::onEntityLoad);
 		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, BubbasInfusedGems.id("random_gem"), RandomGemFunction.MAP_CODEC);
 		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, BubbasInfusedGems.id("socket_random_gems"), SocketRandomGemsFunction.MAP_CODEC);
 		JsonObject raw = Balance.get().raw;
@@ -89,9 +93,22 @@ public final class GemLoot {
 		}
 	}
 
+	/** A mob equipped off the server thread (world generation) rolls its gear's gems once it loads, on the server thread. */
+	private static void onEntityLoad(Entity entity, ServerLevel level) {
+		if (entity instanceof Mob mob && mob.hasAttached(ModAttachments.PENDING_SPAWN_GEMS)) {
+			mob.removeAttached(ModAttachments.PENDING_SPAWN_GEMS);
+			gemSpawnGear(mob);
+		}
+	}
+
 	/** After a mob's spawn armor and weapons are chosen: each piece may get gems. */
 	public static void gemSpawnGear(Mob mob) {
 		if (!(mob.level() instanceof ServerLevel level)) {
+			return;
+		}
+		if (!level.getServer().isSameThread()) {
+			// World generation: the modifier's structure check would load chunks from a worker thread
+			mob.setAttached(ModAttachments.PENDING_SPAWN_GEMS, true);
 			return;
 		}
 		Optional<? extends Holder<LootItemFunction>> modifier = level.getServer().reloadableRegistries().lookup()

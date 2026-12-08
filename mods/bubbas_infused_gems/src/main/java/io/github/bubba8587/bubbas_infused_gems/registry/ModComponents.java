@@ -26,6 +26,9 @@ public final class ModComponents {
 	public static final DataComponentType<net.minecraft.resources.ResourceKey<net.minecraft.world.item.equipment.EquipmentAsset>> HIDDEN_ASSET = register("hidden_asset",
 			b -> b.persistent(net.minecraft.resources.ResourceKey.codec(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID))
 					.networkSynchronized(net.minecraft.resources.ResourceKey.streamCodec(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID)));
+	/** The item a hidden piece was hidden on: a piece upgraded or changed since gets its new item's own look back. */
+	public static final DataComponentType<net.minecraft.core.Holder<net.minecraft.world.item.Item>> HIDDEN_ITEM = register("hidden_item",
+			b -> b.persistent(net.minecraft.world.item.Item.CODEC).networkSynchronized(net.minecraft.world.item.Item.STREAM_CODEC));
 
 	private ModComponents() {
 	}

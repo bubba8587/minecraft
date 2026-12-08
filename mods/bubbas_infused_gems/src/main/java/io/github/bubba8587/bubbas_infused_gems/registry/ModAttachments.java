@@ -17,6 +17,12 @@ public final class ModAttachments {
 	/** On a wearer: game time of the last Absorption equip-fill. */
 	public static final AttachmentType<Long> LAST_EQUIP_FILL = AttachmentRegistry.create(BubbasInfusedGems.id("last_equip_fill"),
 			builder -> builder.persistent(Codec.LONG).copyOnDeath());
+	/** On a wearer: the biggest gem shield share filled on equip since the last equip-fill time. */
+	public static final AttachmentType<Double> EQUIP_FILL_SHARE = AttachmentRegistry.create(BubbasInfusedGems.id("equip_fill_share"),
+			builder -> builder.persistent(Codec.DOUBLE).copyOnDeath());
+	/** On a mob equipped during world generation: its spawn gear still rolls gems when it first loads into the world. */
+	public static final AttachmentType<Boolean> PENDING_SPAWN_GEMS = AttachmentRegistry.createPersistent(BubbasInfusedGems.id("pending_spawn_gems"),
+			Codec.BOOL);
 	/** Gems received from Reworked Beacons, with their end times. */
 	public static final AttachmentType<java.util.List<io.github.bubba8587.bubbas_infused_gems.effect.GemBeacons.Received>> BEACON_GEMS =
 			AttachmentRegistry.create(BubbasInfusedGems.id("beacon_gems"), builder -> builder.syncWith(

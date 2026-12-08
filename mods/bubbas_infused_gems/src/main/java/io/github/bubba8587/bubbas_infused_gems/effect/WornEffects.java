@@ -3,6 +3,7 @@ package io.github.bubba8587.bubbas_infused_gems.effect;
 
 import io.github.bubba8587.bubbas_infused_gems.BubbasInfusedGems;
 import io.github.bubba8587.bubbas_infused_gems.balance.Balance;
+import io.github.bubba8587.bubbas_infused_gems.registry.ModAttachments;
 import io.github.bubba8587.bubbas_infused_gems.registry.ModEffects;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -79,24 +80,44 @@ public final class WornEffects {
 		}
 		double absorptionNow = g.bubbas$wornGems().value("absorption");
 		if (absorptionNow > absorptionBefore + 1e-9) {
-			int refill = (int) Balance.get().effect("absorption").wornNumber("refill_ticks", 600);
-			long now = entity.level().getGameTime();
-			Long last = entity.getAttached(io.github.bubba8587.bubbas_infused_gems.registry.ModAttachments.LAST_EQUIP_FILL);
-			if (last == null || now - last >= refill || now < last) {
-				fillShield(entity);
-				entity.setAttached(io.github.bubba8587.bubbas_infused_gems.registry.ModAttachments.LAST_EQUIP_FILL, now);
-			} else {
-				g.bubbas$setLastHurtTick(entity.tickCount);
-				AbsorptionCooldown.start(entity, refill);
-			}
+			equipFill(entity);
 		}
+	}
+
+	/**
+	 * Absorption gems just put on: the shield fills at once, but within the refill time only by the share that is new since
+	 * the last equip-fill, so taking gear off and on again adds nothing. Equipping is not being hurt: no wait starts.
+	 */
+	private static void equipFill(LivingEntity entity) {
+		int refill = (int) Balance.get().effect("absorption").wornNumber("refill_ticks", 600);
+		double share = shieldShare(entity);
+		long now = entity.level().getGameTime();
+		Long last = entity.getAttached(ModAttachments.LAST_EQUIP_FILL);
+		Double filled = entity.getAttached(ModAttachments.EQUIP_FILL_SHARE);
+		if (last == null || now - last >= refill || now < last) {
+			fillShield(entity);
+			entity.setAttached(ModAttachments.LAST_EQUIP_FILL, now);
+			entity.setAttached(ModAttachments.EQUIP_FILL_SHARE, share);
+			return;
+		}
+		double before = filled == null ? 0.0 : filled;
+		if (share > before + 1e-9) {
+			float target = (float) Math.min(Math.min(share, entity.getMaxAbsorption()), entity.getAbsorptionAmount() + (share - before));
+			if (entity.getAbsorptionAmount() < target) {
+				entity.setAbsorptionAmount(target);
+			}
+			entity.setAttached(ModAttachments.EQUIP_FILL_SHARE, share);
+		}
+	}
+
+	/** The shield the worn Absorption gems give, in health points. */
+	private static double shieldShare(LivingEntity entity) {
+		return Balance.get().effect("absorption").wornAttributes().getFirst().at(GemValues.rawWorn(entity, "absorption"));
 	}
 
 	/** Absorption gems fill the shield up to their own share only. */
 	public static void fillShield(LivingEntity entity) {
-		Balance.EffectData e = Balance.get().effect("absorption");
-		double share = e.wornAttributes().getFirst().at(GemValues.rawWorn(entity, "absorption"));
-		float target = (float) Math.min(share, entity.getMaxAbsorption());
+		float target = (float) Math.min(shieldShare(entity), entity.getMaxAbsorption());
 		if (entity.getAbsorptionAmount() < target) {
 			entity.setAbsorptionAmount(target);
 		}
@@ -153,7 +174,7 @@ public final class WornEffects {
 				}
 				if (s > 0.0 && amount != 0.0 && !wet) {
 					inst.addOrUpdateTransientModifier(new AttributeModifier(id, amount, operation(a.operation())));
-				} else if (!wet || s <= 0.0) {
+				} else if (!wet || GemValues.whole(entity, e.key()) <= 0.0) {
 					inst.removeModifier(id);
 				}
 			}
@@ -212,11 +233,12 @@ public final class WornEffects {
 		return BuiltInRegistries.ATTRIBUTE.get(Identifier.parse(name)).map(entity::getAttribute).orElse(null);
 	}
 
-	/** Conduit Power: its attributes only while in water or rain. */
+	/** Conduit Power: its attributes only while in water or rain, from armor or a hit, whichever is stronger. */
 	public static void wetTick(LivingEntity entity) {
 		Balance.EffectData e = Balance.get().effect("conduit_power");
-		double s = GemValues.rawWorn(entity, "conduit_power");
-		double f = Math.max(GemValues.vanillaFraction(entity, "conduit_power"), GemValues.hit(entity, "conduit_power"));
+		// The hit effect puts no attributes of its own on a wet-only effect: armor and hit both go through here
+		double s = GemValues.whole(entity, "conduit_power");
+		double f = GemValues.vanillaFraction(entity, "conduit_power");
 		boolean on = s > 0.0 && entity.isInWaterOrRain();
 		for (int i = 0; i < e.wornAttributes().size(); i++) {
 			Balance.Attr a = e.wornAttributes().get(i);

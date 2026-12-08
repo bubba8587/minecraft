@@ -48,12 +48,13 @@ public final class HiddenArmor {
 		return stack.has(ModComponents.HIDDEN_ASSET);
 	}
 
-	private static void hide(ItemStack stack) {
+	public static void hide(ItemStack stack) {
 		Equippable eq = stack.get(DataComponents.EQUIPPABLE);
 		if (stack.isEmpty() || isHidden(stack) || eq == null || eq.assetId().isEmpty()) {
 			return;
 		}
 		stack.set(ModComponents.HIDDEN_ASSET, eq.assetId().get());
+		stack.set(ModComponents.HIDDEN_ITEM, stack.typeHolder());
 		stack.set(DataComponents.EQUIPPABLE, with(eq, EMPTY));
 	}
 
@@ -64,10 +65,20 @@ public final class HiddenArmor {
 			return stack;
 		}
 		Equippable eq = stack.get(DataComponents.EQUIPPABLE);
-		if (eq != null) {
+		net.minecraft.core.Holder<net.minecraft.world.item.Item> hiddenOn = stack.get(ModComponents.HIDDEN_ITEM);
+		if (hiddenOn != null && stack.getItem() != hiddenOn.value()) {
+			// Changed item since (a smithing upgrade carries the components over): its own equippable
+			Equippable own = stack.getPrototype().get(DataComponents.EQUIPPABLE);
+			if (own != null) {
+				stack.set(DataComponents.EQUIPPABLE, own);
+			} else {
+				stack.remove(DataComponents.EQUIPPABLE);
+			}
+		} else if (eq != null) {
 			stack.set(DataComponents.EQUIPPABLE, with(eq, real));
 		}
 		stack.remove(ModComponents.HIDDEN_ASSET);
+		stack.remove(ModComponents.HIDDEN_ITEM);
 		return stack;
 	}
 

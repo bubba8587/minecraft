@@ -11,15 +11,7 @@
 						"entity": "this",
 						"predicate": {
 							"minecraft:location": {
-								"structures": [
-									"minecraft:ancient_city",
-									"minecraft:bastion_remnant",
-									"minecraft:end_city",
-									"minecraft:mansion",
-									"minecraft:monument",
-									"minecraft:fortress",
-									"minecraft:pillager_outpost"
-								]
+								"structures": "#bubbas_infused_gems:gem_hard_areas"
 							}
 						}
 					},
@@ -58,15 +50,7 @@
 						"entity": "this",
 						"predicate": {
 							"minecraft:location": {
-								"structures": [
-									"minecraft:ancient_city",
-									"minecraft:bastion_remnant",
-									"minecraft:end_city",
-									"minecraft:mansion",
-									"minecraft:monument",
-									"minecraft:fortress",
-									"minecraft:pillager_outpost"
-								]
+								"structures": "#bubbas_infused_gems:gem_hard_areas"
 							}
 						}
 					},
@@ -123,15 +107,7 @@
 											"entity": "this",
 											"predicate": {
 												"minecraft:location": {
-													"structures": [
-														"minecraft:ancient_city",
-														"minecraft:bastion_remnant",
-														"minecraft:end_city",
-														"minecraft:mansion",
-														"minecraft:monument",
-														"minecraft:fortress",
-														"minecraft:pillager_outpost"
-													]
+													"structures": "#bubbas_infused_gems:gem_hard_areas"
 												}
 											}
 										}
@@ -192,15 +168,7 @@
 											"entity": "this",
 											"predicate": {
 												"minecraft:location": {
-													"structures": [
-														"minecraft:ancient_city",
-														"minecraft:bastion_remnant",
-														"minecraft:end_city",
-														"minecraft:mansion",
-														"minecraft:monument",
-														"minecraft:fortress",
-														"minecraft:pillager_outpost"
-													]
+													"structures": "#bubbas_infused_gems:gem_hard_areas"
 												}
 											}
 										}
@@ -263,15 +231,7 @@
 											"entity": "this",
 											"predicate": {
 												"minecraft:location": {
-													"structures": [
-														"minecraft:ancient_city",
-														"minecraft:bastion_remnant",
-														"minecraft:end_city",
-														"minecraft:mansion",
-														"minecraft:monument",
-														"minecraft:fortress",
-														"minecraft:pillager_outpost"
-													]
+													"structures": "#bubbas_infused_gems:gem_hard_areas"
 												}
 											}
 										},
@@ -342,15 +302,7 @@
 											"entity": "this",
 											"predicate": {
 												"minecraft:location": {
-													"structures": [
-														"minecraft:ancient_city",
-														"minecraft:bastion_remnant",
-														"minecraft:end_city",
-														"minecraft:mansion",
-														"minecraft:monument",
-														"minecraft:fortress",
-														"minecraft:pillager_outpost"
-													]
+													"structures": "#bubbas_infused_gems:gem_hard_areas"
 												}
 											}
 										},
@@ -419,15 +371,7 @@
 											"entity": "this",
 											"predicate": {
 												"minecraft:location": {
-													"structures": [
-														"minecraft:ancient_city",
-														"minecraft:bastion_remnant",
-														"minecraft:end_city",
-														"minecraft:mansion",
-														"minecraft:monument",
-														"minecraft:fortress",
-														"minecraft:pillager_outpost"
-													]
+													"structures": "#bubbas_infused_gems:gem_hard_areas"
 												}
 											}
 										},
@@ -501,15 +445,7 @@
 											"entity": "this",
 											"predicate": {
 												"minecraft:location": {
-													"structures": [
-														"minecraft:ancient_city",
-														"minecraft:bastion_remnant",
-														"minecraft:end_city",
-														"minecraft:mansion",
-														"minecraft:monument",
-														"minecraft:fortress",
-														"minecraft:pillager_outpost"
-													]
+													"structures": "#bubbas_infused_gems:gem_hard_areas"
 												}
 											}
 										},
@@ -574,15 +510,7 @@
 									"entity": "this",
 									"predicate": {
 										"minecraft:location": {
-											"structures": [
-												"minecraft:ancient_city",
-												"minecraft:bastion_remnant",
-												"minecraft:end_city",
-												"minecraft:mansion",
-												"minecraft:monument",
-												"minecraft:fortress",
-												"minecraft:pillager_outpost"
-											]
+											"structures": "#bubbas_infused_gems:gem_hard_areas"
 										}
 									}
 								},
@@ -648,15 +576,7 @@
 									"entity": "this",
 									"predicate": {
 										"minecraft:location": {
-											"structures": [
-												"minecraft:ancient_city",
-												"minecraft:bastion_remnant",
-												"minecraft:end_city",
-												"minecraft:mansion",
-												"minecraft:monument",
-												"minecraft:fortress",
-												"minecraft:pillager_outpost"
-											]
+											"structures": "#bubbas_infused_gems:gem_hard_areas"
 										}
 									}
 								},

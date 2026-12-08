@@ -30,7 +30,7 @@ What else sets a gem's strength:
 
 - **Stacking:** gems of the same effect add up, each extra one counting a little less than the one before.
 - **Base gem:** the gem's Base Power level (its base gem) matters most: a full iron set of amethyst gems reaches about a third of the best, diamond-base gems in diamond armor about 70%, and prismarine-base gems in netherite 88%.
-- **Material:** the same gem is stronger in better armor or weapons, from leather and wood up to netherite. Gold counts like diamond, for its strong enchanting. Bows, crossbows, tridents and maces count like diamond.
+- **Material:** the same gem is stronger in better armor or weapons, from leather and wood up to netherite. Gold counts like diamond, for its strong enchanting. Bows, crossbows, tridents and maces count like diamond. Quartz armor and tools (Bubba's Reworked Mining) count like iron, and a matching quartz set gets the full-set bonus.
 - **Matching set:** armor pieces of the same material next to each other (helmet, chestplate, leggings, boots) add strength. A matching helmet and chestplate beat a matching helmet and boots; a full matching set is best.
 - **Drawbacks** are small and fixed, about a tenth of the effect's strongest potion level. Several of the same drawback add up a little, but stay weaker than the weakest real potion.
 
@@ -66,11 +66,11 @@ What else sets a gem's strength:
 | Invisibility | Mobs notice the wearer from closer the stronger the gems (at the best, 7% of the usual range); from about half strength the wearer is hidden on the locator bar. Only the perfect complete set makes the wearer truly invisible, and then the armor disappears too (held items still show). Taking off any piece, or removing a gem, brings the armor back at once, and armor that is dropped, stored or taken off always looks normal again. |
 | Slow Falling | Slower falling and less fall damage; the best build falls 1.8 times slower than the potion, with no fall damage |
 | Healing | Each survived hit or fall returns part of the lost health (up to about 27%) |
-| Absorption | A shield of extra health (up to 16, an enchanted golden apple's). It fills as soon as the gems are put on (or on joining the game), then refills 30 seconds after the wearer was last hurt. Swapping the armor off and on again does not refill it more than once every 30 seconds. While the shield waits to refill, the Absorption armor shows the usual cooldown sweep in the inventory and hotbar (like a wind charge after throwing). |
+| Absorption | A shield of extra health (up to 16, an enchanted golden apple's). It fills as soon as the gems are put on (or on joining the game), piece by piece as each piece goes on, then refills 30 seconds after the wearer was last hurt. Swapping the armor off and on again does not refill it more than once every 30 seconds. While the shield waits to refill, the Absorption armor shows the usual cooldown sweep in the inventory and hotbar (like a wind charge after throwing). |
 | Health Boost | More maximum health (up to +8, Health Boost II's; found gems only) |
 | Dolphin's Grace | Faster swimming; the best build gains 1.8 times the potion's swim speed |
 | Saturation | Restores food and saturation over time, like the potion but slower: a single weak gem about half a drumstick every 22 seconds, the best build about half a drumstick every second. The stronger the gems, the fuller they keep the food bar: weak gems only to about a third (7 of 20), a middling build to about two thirds, and only a perfect set all the way. So only a perfect set speeds up healing the way a full bar does. Weaker gems also give less saturation per food point |
-| Conduit Power | In water or rain: air lasts longer, faster mining underwater, clearer sight underwater (at the best build, air never runs out, as with a conduit) |
+| Conduit Power | In water or rain: air lasts longer, faster mining underwater, clearer sight underwater (at the best build, air never runs out, as with a conduit). A Conduit Power weapon gives its target the same while the hit lasts; with Conduit Power armor too, the stronger of the two applies |
 | Hero of the Village | Cheaper villager trades (up to 30% cheaper; found gems only) |
 | Luck | A little more luck, up to a bit more than a Luck potion (mostly found; a Luck potion also brews one) |
 

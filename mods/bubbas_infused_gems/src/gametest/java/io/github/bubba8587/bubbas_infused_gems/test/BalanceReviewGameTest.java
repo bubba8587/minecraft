@@ -142,12 +142,12 @@ public class BalanceReviewGameTest {
 		fresh.tickCount = 1000;
 		wear(fresh, "absorption");
 		close(fresh.getAbsorptionAmount(), share, 1e-3, helper, "equipping fills the shield at once (owner)");
+		WornEffects.afterDamage(fresh, fresh.damageSources().generic(), 14.0F);
 		fresh.setAbsorptionAmount(2.0F);
 		strip(fresh);
 		wear(fresh, "absorption");
 		WornEffects.tick(helper.getLevel(), fresh, WornEffects.of(fresh));
 		check(helper, fresh.getAbsorptionAmount() < share - 0.5, "a quick re-equip refilled the shield: " + fresh.getAbsorptionAmount());
-		check(helper, ((GemEntity) fresh).bubbas$lastHurtTick() == fresh.tickCount, "a quick re-equip did not start the usual wait");
 		fresh.tickCount += 600;
 		WornEffects.tick(helper.getLevel(), fresh, WornEffects.of(fresh));
 		close(fresh.getAbsorptionAmount(), share, 1e-3, helper, "refilled 30 s after the last damage");
@@ -173,6 +173,85 @@ public class BalanceReviewGameTest {
 		copy.setAbsorptionAmount(0.0F);
 		WornEffects.refresh(copy);
 		close(copy.getAbsorptionAmount(), 0.0, 1e-6, helper, "rejoining refilled the shield inside the throttle");
+		helper.succeed();
+	}
+
+	/** Absorption armor put on one piece at a time: each piece's share fills, and putting armor on starts no wait. */
+	@GameTest
+	public void absorptionPiecesPutOnOneByOneEachFill(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Gem g = GemKit.gem("absorption", 1.0);
+		double[] shares = new double[4];
+		for (int i = 0; i < 4; i++) {
+			player.setItemSlot(GemTotals.ARMOR[i], GemKit.socketed(BalanceGameTest.armor("netherite", PIECES[i]), g, g, g));
+			WornEffects.refresh(player);
+			shares[i] = Balance.get().effect("absorption").wornAttributes().getFirst().at(GemValues.rawWorn(player, "absorption"));
+			close(player.getAbsorptionAmount(), Math.min(shares[i], player.getMaxAbsorption()), 1e-3, helper,
+					"piece " + (i + 1) + " put on a tick later: shield " + player.getAbsorptionAmount() + " of " + shares[i]);
+			check(helper, ((GemEntity) player).bubbas$lastHurtTick() < player.tickCount - 600, "putting on piece " + (i + 1) + " started the refill wait");
+			check(helper, !player.getCooldowns().isOnCooldown(player.getItemBySlot(EquipmentSlot.CHEST)), "putting on piece " + (i + 1) + " showed a refill wait");
+		}
+		// Taking the set off and on again inside the 30 s adds nothing back
+		WornEffects.afterDamage(player, player.damageSources().generic(), 20.0F);
+		player.setAbsorptionAmount(0.0F);
+		strip(player);
+		for (int i = 0; i < 4; i++) {
+			player.setItemSlot(GemTotals.ARMOR[i], GemKit.socketed(BalanceGameTest.armor("netherite", PIECES[i]), g, g, g));
+			WornEffects.refresh(player);
+		}
+		close(player.getAbsorptionAmount(), 0.0, 1e-6, helper, "re-equipping the set piece by piece refilled the shield");
+		GemKit.remove(helper, player);
+		helper.succeed();
+	}
+
+	/** Conduit Power from a hit works in water, and a stronger hit never takes away the wearer's own. */
+	@GameTest(maxTicks = 40)
+	public void conduitPowerHitWorksAndKeepsWornPower(GameTestHelper helper) {
+		BlockPos at = new BlockPos(1, 1, 1);
+		helper.setBlock(at, net.minecraft.world.level.block.Blocks.WATER);
+		helper.setBlock(at.above(), net.minecraft.world.level.block.Blocks.WATER);
+		helper.setBlock(new BlockPos(3, 1, 1), net.minecraft.world.level.block.Blocks.WATER);
+		helper.setBlock(new BlockPos(3, 2, 1), net.minecraft.world.level.block.Blocks.WATER);
+		Mob hitOnly = pig(helper, 1, 1);
+		hitOnly.addEffect(new MobEffectInstance(ModEffects.gem("conduit_power"), 200, 49));
+		Mob both = pig(helper, 3, 1);
+		Gem weak = GemKit.gem("conduit_power", 0.5);
+		both.setItemSlot(EquipmentSlot.CHEST, GemKit.socketed(Items.NETHERITE_CHESTPLATE, weak));
+		WornEffects.refresh(both);
+		both.addEffect(new MobEffectInstance(ModEffects.gem("conduit_power"), 200, 99));
+		net.minecraft.resources.Identifier wet = io.github.bubba8587.bubbas_infused_gems.BubbasInfusedGems.id("wet/conduit_power/0");
+		helper.succeedWhen(() -> {
+			var air = hitOnly.getAttribute(Attributes.OXYGEN_BONUS).getModifier(wet);
+			check(helper, air != null && air.amount() > 0.0, "a Conduit Power hit gave no air in water");
+			var mine = both.getAttribute(Attributes.OXYGEN_BONUS).getModifier(wet);
+			check(helper, mine != null && mine.amount() > 0.0, "a stronger Conduit Power hit took away the wearer's own");
+			double whole = GemValues.whole(both, "conduit_power");
+			close(mine.amount(), Balance.get().effect("conduit_power").wornAttributes().getFirst().at(whole), 1e-6, helper,
+					"worn and hit Conduit Power: the stronger applies");
+		});
+	}
+
+	/** Invisible armor upgraded at a smithing table comes out looking like its new material. */
+	@GameTest
+	public void hiddenArmorUpgradedKeepsItsNewLook(GameTestHelper helper) {
+		Gem perfect = GemKit.gem("invisibility", 1.0);
+		// A worn piece of the set, shift-clicked straight from the armor slot into the table
+		ItemStack hidden = GemKit.socketed(Items.DIAMOND_CHESTPLATE, perfect, perfect, perfect);
+		io.github.bubba8587.bubbas_infused_gems.effect.HiddenArmor.hide(hidden);
+		check(helper, io.github.bubba8587.bubbas_infused_gems.effect.HiddenArmor.isHidden(hidden), "the perfect Invisibility set is not hidden");
+		var input = new net.minecraft.world.item.crafting.SmithingRecipeInput(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), hidden,
+				new ItemStack(Items.NETHERITE_INGOT));
+		var recipe = helper.getLevel().recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMITHING, input, helper.getLevel())
+				.orElseThrow();
+		var result = new net.minecraft.world.inventory.ResultContainer();
+		result.setItem(0, recipe.value().assemble(input));
+		ItemStack out = result.getItem(0);
+		var eq = out.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+		check(helper, out.is(Items.NETHERITE_CHESTPLATE), "the upgrade made " + out);
+		check(helper, !io.github.bubba8587.bubbas_infused_gems.effect.HiddenArmor.isHidden(out), "the upgraded piece kept the hidden marker");
+		check(helper, eq != null && eq.equals(new ItemStack(Items.NETHERITE_CHESTPLATE).get(net.minecraft.core.component.DataComponents.EQUIPPABLE)),
+				"the upgraded netherite piece looks like " + (eq == null ? null : eq.assetId()));
+		check(helper, out.has(io.github.bubba8587.bubbas_infused_gems.registry.ModComponents.SOCKETED_GEMS), "the upgrade lost the gems");
 		helper.succeed();
 	}
 

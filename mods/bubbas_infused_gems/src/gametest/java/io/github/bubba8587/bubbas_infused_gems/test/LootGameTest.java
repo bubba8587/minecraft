@@ -326,6 +326,36 @@ public class LootGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * A mob equipped during world generation (a mansion's vindicators, a bastion's piglins) is equipped on a worker thread: its
+	 * gems wait until it loads into the world on the server thread, so the hard-area structure check never loads chunks off it.
+	 */
+	@GameTest(maxTicks = 100)
+	public void worldGenSpawnGearWaitsForTheServerThread(GameTestHelper helper) throws InterruptedException {
+		var level = helper.getLevel();
+		check(helper, level.getServer().reloadableRegistries().lookup().lookup(Registries.ITEM_MODIFIER)
+				.flatMap(r -> r.get(ResourceKey.create(Registries.ITEM_MODIFIER, Identifier.parse("bubbas_infused_gems:mob_gear")))).isPresent(),
+				"the mob gear modifier did not load");
+		var hardAreas = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
+				.get(net.minecraft.tags.TagKey.create(Registries.STRUCTURE, Identifier.parse("bubbas_infused_gems:gem_hard_areas")));
+		check(helper, hardAreas.isPresent() && hardAreas.get().size() >= 7, "the hard-area structure tag did not load: " + hardAreas);
+		Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.STRUCTURE);
+		BlockPos at = helper.absolutePos(new BlockPos(1, 1, 1));
+		zombie.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+		zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+		Thread worker = new Thread(() -> GemLoot.gemSpawnGear(zombie), "gem test world-gen worker");
+		worker.start();
+		worker.join(3000);
+		check(helper, !worker.isAlive(), "equipping on a world-gen thread waited on the server thread");
+		check(helper, zombie.hasAttached(io.github.bubba8587.bubbas_infused_gems.registry.ModAttachments.PENDING_SPAWN_GEMS),
+				"a mob equipped during world generation was not marked to roll its gems later");
+		level.addFreshEntity(zombie);
+		check(helper, !zombie.hasAttached(io.github.bubba8587.bubbas_infused_gems.registry.ModAttachments.PENDING_SPAWN_GEMS),
+				"the mob loaded into the world without rolling its gems");
+		zombie.discard();
+		helper.succeed();
+	}
+
 	/** A mob in gemmed armor gets the gems' effects. */
 	@GameTest(maxTicks = 200)
 	public void mobsInGemmedArmorGetTheirEffects(GameTestHelper helper) {

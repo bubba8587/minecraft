@@ -54,7 +54,7 @@ The model's early-game floors: weakest single gem 0.015, early kit band 0.08-0.3
 
 - Regeneration heal; Hunger exhaustion; Poison and Wither every 10 ticks.
 - Absorption refill (Absorption, below).
-- Conduit Power's wet-only modifiers (`wet/conduit_power/<i>`, on only in water or rain).
+- Conduit Power's wet-only modifiers (`wet/conduit_power/<i>`, on only in water or rain). Armor and hit share them: the hit effect puts no modifiers of its own, and `WornEffects.wetTick` (run by the armor tick and by the hit effect's tick) sets them from the stronger of the two (`GemValues.whole`) against vanilla's effect, so a hit works on a target without the armor and a stronger hit never removes the wearer's own. Test: `BalanceReviewGameTest.conduitPowerHitWorksAndKeepsWornPower`.
 - Kept-on vanilla effects: Glowing always (owner); Invisibility only at the perfect complete set (owner, Q33); Fire Resistance and Water Breathing at their perfect sets. Re-applied as ambient, particle-free effects for 100 ticks, checked every 20. A gear change that ends one removes it at once (told apart from a real potion's by being ambient, particle-free and at most 100 ticks long).
 
 **Hooks, by effect:**
@@ -81,11 +81,11 @@ The model's early-game floors: weakest single gem 0.015, early kit band 0.08-0.3
 
 **Absorption (owner, playtest).**
 
-- A new or bigger gem shield fills at once on equip, joining or respawning, but at most once per 30 s. Within that, re-equipping starts the normal 30 s wait instead, so swapping gear can't refill it.
+- A new or bigger gem shield fills at once on equip, joining or respawning. Within 30 s of that fill, putting on more Absorption gear fills only the share that is new since then (attachment `equip_fill_share`), so a set put on piece by piece fills piece by piece, and taking gear off and on again adds nothing. Equipping is not being hurt: it never starts the refill wait. Test: `BalanceReviewGameTest.absorptionPiecesPutOnOneByOneEachFill`.
 - Then it refills 30 s (600 ticks) after the last damage.
 - The refill (after damage and on equip) fills only up to the gems' own share, never a golden apple's part.
-- The equip-fill throttle is game time saved on the wearer (attachment `last_equip_fill`, kept on death), so rejoining or respawning doesn't refill inside it.
-- **The wait is shown (owner, B19):** on players, every armor piece carrying an Absorption gem (main or bonus) shares one item cooldown group (`effect/AbsorptionCooldown`, `mixin/ItemCooldownsMixin`). It is put on cooldown for the refill time on each damage and on a throttled equip, so vanilla's cooldown sweep (as on wind charges and ender pearls) runs over those pieces in the inventory and hotbar exactly while the shield waits. While it runs, those pieces can't be right-click equipped (fits the throttle). Mobs are unchanged. Test: `GemsEverywhereGameTest.absorptionRefillWaitShowsAsItemCooldown`.
+- The equip-fill throttle is game time and the share filled, saved on the wearer (attachments `last_equip_fill` and `equip_fill_share`, kept on death), so rejoining or respawning doesn't refill inside it.
+- **The wait is shown (owner, B19):** on players, every armor piece carrying an Absorption gem (main or bonus) shares one item cooldown group (`effect/AbsorptionCooldown`, `mixin/ItemCooldownsMixin`). It is put on cooldown for the refill time on each damage, so vanilla's cooldown sweep (as on wind charges and ender pearls) runs over those pieces in the inventory and hotbar exactly while the shield waits. While it runs, those pieces can't be right-click equipped. Mobs are unchanged. Test: `GemsEverywhereGameTest.absorptionRefillWaitShowsAsItemCooldown`.
 - A hit's Absorption fills the shield only when the effect is new.
 
 **Worn screen effects (owner, after playtest).** Worn Darkness, Blindness and Nausea put no vanilla effect on the wearer. Instead the wearer's own client draws s of the effect's strongest look, steady, from its own gem totals. (A re-applied vanilla effect made the screen fully dark and blink as vanilla's pulse and fade restarted.)
@@ -130,12 +130,12 @@ Never added; the stronger applies, with no state of our own to go stale.
 
 The perfect set's wearer is fully invisible, armor included. Done by editing the worn items the vanilla way (the owner's choice over a render hook, to keep vanilla mechanics):
 
-- While the set is complete on a living wearer (`HiddenArmor.active`: Invisibility's worn total at `full_at`), each worn piece's `minecraft:equippable` points at the mod's empty equipment asset `bubbas_infused_gems:empty`. Every other equippable field is kept, and the real asset id is kept in the item component `bubbas_infused_gems:hidden_asset`.
+- While the set is complete on a living wearer (`HiddenArmor.active`: Invisibility's worn total at `full_at`), each worn piece's `minecraft:equippable` points at the mod's empty equipment asset `bubbas_infused_gems:empty`. Every other equippable field is kept, and the real asset id is kept in the item component `bubbas_infused_gems:hidden_asset`, the item it was hidden on in `bubbas_infused_gems:hidden_item`.
 - `assets/bubbas_infused_gems/equipment/empty.json`: 26.3's codec needs a non-empty layer map, so it has a single pig-saddle layer, a layer type humanoid armor never draws.
 - The armor, trim and elytra layers all draw nothing for it, on every client, from the item data alone. Held items still show (vanilla). The wearer's own inventory preview shows the armor hidden too (same item data).
 - **Restored the moment the set stops hiding it:**
   - `WornEffects.refresh` (every armor change, including a gem removed or a piece off) restores all worn pieces.
   - A marked stack restores itself on its tick unless it is still worn by an entity with the set active (`ItemStack.inventoryTick`: inventory, hotbar, a piece taken off, a piece picked up from a chest).
   - On the ground, on its first tick (`ItemEntity.tick`; death drops).
-  - Crafting, smithing, anvil and grindstone outputs are cleaned (`ResultContainer.setItem`).
+  - Crafting, smithing, anvil and grindstone outputs are cleaned (`ResultContainer.setItem`). A result that is a different item (a smithing upgrade carries the input's components over: hidden diamond into netherite) gets its own item's equippable back, not the hidden asset. Test: `BalanceReviewGameTest.hiddenArmorUpgradedKeepsItsNewLook`.
 - Tests: `TopEndGameTest` (set completes: all four hidden, other equippable fields kept; one piece off: all restore, and the removed piece restores in the inventory; back on: hidden again; a marked piece from a chest after pickup, on the ground and in an output container; a mob's guaranteed drops on death all visible). Client part `invisible` (a perfect-set zombie shows only its sword; a near-perfect set under a vanilla Invisibility potion shows its armor).

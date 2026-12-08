@@ -1,0 +1,15 @@
+{
+	"values": [
+		"minecraft:ancient_city",
+		"minecraft:bastion_remnant",
+		"minecraft:end_city",
+		"minecraft:mansion",
+		"minecraft:monument",
+		"minecraft:fortress",
+		"minecraft:pillager_outpost",
+		{
+			"id": "bubbas_world_tweaks:deepsea_fortress",
+			"required": false
+		}
+	]
+}

@@ -77,7 +77,8 @@
 		"gold": 0.93,
 		"iron": 0.87,
 		"diamond": 0.93,
-		"netherite": 1.0
+		"netherite": 1.0,
+		"quartz": 0.87
 	},
 	"helmet_only": [],
 	"run": {
@@ -94,6 +95,7 @@
 		"iron": 0.87,
 		"diamond": 0.93,
 		"netherite": 1.0,
+		"quartz": 0.87,
 		"bow": 0.93,
 		"crossbow": 0.93,
 		"trident": 0.93,
