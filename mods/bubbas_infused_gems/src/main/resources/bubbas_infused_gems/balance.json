@@ -81,6 +81,9 @@
 		"quartz": 0.87
 	},
 	"helmet_only": [],
+	"gear_materials": {
+		"bubbas_reworked_mobs:captains_helm": "netherite"
+	},
 	"run": {
 		"1": 0.85,
 		"2": 0.9,

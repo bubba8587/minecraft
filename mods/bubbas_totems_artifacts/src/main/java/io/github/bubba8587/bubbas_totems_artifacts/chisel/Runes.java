@@ -121,17 +121,31 @@ public final class Runes {
 		lightAll(level, face, lit, one, intoBlock);
 	}
 
+	/** A face of a block: a cell and its side (a key for many-face writes). */
+	public record Cell(BlockPos pos, Direction face) {
+	}
+
 	/**
 	 * Lights or puts out many faces' runes at once (a whole panel), each lit one toward its own target: one write, so one
 	 * sync to watching players, per chunk instead of one per rune.
 	 */
 	public static void lightAll(Level level, Direction face, boolean lit, java.util.Map<BlockPos, @Nullable BlockPos> towardByCell, boolean intoBlock) {
-		java.util.Map<Long, List<BlockPos>> byChunk = new java.util.LinkedHashMap<>();
-		for (BlockPos pos : towardByCell.keySet()) {
-			byChunk.computeIfAbsent(net.minecraft.world.level.ChunkPos.pack(pos), k -> new ArrayList<>()).add(pos);
+		java.util.Map<Cell, @Nullable BlockPos> byFace = new java.util.LinkedHashMap<>();
+		towardByCell.forEach((pos, toward) -> byFace.put(new Cell(pos, face), toward));
+		lightFaces(level, lit, byFace, intoBlock);
+	}
+
+	/** As lightAll, for faces on any sides (a monolith's columns): one write, so one sync, per chunk. */
+	public static void lightFaces(Level level, boolean lit, java.util.Map<Cell, @Nullable BlockPos> towardByFace, boolean intoBlock) {
+		java.util.Map<Long, Boolean> chunks = new java.util.LinkedHashMap<>();
+		java.util.Map<Long, BlockPos> any = new java.util.HashMap<>();
+		for (Cell cell : towardByFace.keySet()) {
+			long key = net.minecraft.world.level.ChunkPos.pack(cell.pos());
+			chunks.put(key, true);
+			any.putIfAbsent(key, cell.pos());
 		}
-		for (List<BlockPos> cells : byChunk.values()) {
-			ChunkAccess chunk = level.getChunkAt(cells.getFirst());
+		for (long key : chunks.keySet()) {
+			ChunkAccess chunk = level.getChunkAt(any.get(key));
 			List<Carving> old = chunk.getAttached(ModAttachments.RUNES);
 			if (old == null) {
 				continue;
@@ -139,10 +153,11 @@ public final class Runes {
 			List<Carving> list = new ArrayList<>(old.size());
 			boolean changed = false;
 			for (Carving c : old) {
-				Optional<BlockPos> target = lit && c.face() == face && towardByCell.containsKey(c.pos())
-						? Optional.ofNullable(towardByCell.get(c.pos())) : Optional.empty();
-				if (c.face() == face && towardByCell.containsKey(c.pos()) && (c.lit() != lit || !c.toward().equals(target) || c.intoBlock() != intoBlock)) {
-					list.add(new Carving(c.pos(), face, c.rune(), lit, target, intoBlock));
+				Cell cell = new Cell(c.pos(), c.face());
+				boolean named = towardByFace.containsKey(cell);
+				Optional<BlockPos> target = lit && named ? Optional.ofNullable(towardByFace.get(cell)) : Optional.empty();
+				if (named && (c.lit() != lit || !c.toward().equals(target) || c.intoBlock() != intoBlock)) {
+					list.add(new Carving(c.pos(), c.face(), c.rune(), lit, target, intoBlock));
 					changed = true;
 				} else {
 					list.add(c);
@@ -156,19 +171,28 @@ public final class Runes {
 
 	/** Clears many cells' runes on one face at once (a whole panel): one write, so one sync to watching players, per chunk. */
 	public static void clearAll(Level level, Direction face, java.util.Collection<BlockPos> cells) {
-		java.util.Map<Long, java.util.Set<BlockPos>> byChunk = new java.util.LinkedHashMap<>();
+		List<Cell> faces = new ArrayList<>(cells.size());
 		for (BlockPos pos : cells) {
-			byChunk.computeIfAbsent(net.minecraft.world.level.ChunkPos.pack(pos), k -> new java.util.HashSet<>()).add(pos);
+			faces.add(new Cell(pos, face));
 		}
-		for (java.util.Set<BlockPos> inChunk : byChunk.values()) {
-			ChunkAccess chunk = level.getChunkAt(inChunk.iterator().next());
+		clearFaces(level, faces);
+	}
+
+	/** As clearAll, for faces on any sides: one write, so one sync, per chunk. */
+	public static void clearFaces(Level level, java.util.Collection<Cell> faces) {
+		java.util.Map<Long, java.util.Set<Cell>> byChunk = new java.util.LinkedHashMap<>();
+		for (Cell cell : faces) {
+			byChunk.computeIfAbsent(net.minecraft.world.level.ChunkPos.pack(cell.pos()), k -> new java.util.HashSet<>()).add(cell);
+		}
+		for (java.util.Set<Cell> inChunk : byChunk.values()) {
+			ChunkAccess chunk = level.getChunkAt(inChunk.iterator().next().pos());
 			List<Carving> old = chunk.getAttached(ModAttachments.RUNES);
 			if (old == null) {
 				continue;
 			}
 			List<Carving> list = new ArrayList<>(old.size());
 			for (Carving c : old) {
-				if (!(c.face() == face && inChunk.contains(c.pos()))) {
+				if (!inChunk.contains(new Cell(c.pos(), c.face()))) {
 					list.add(c);
 				}
 			}

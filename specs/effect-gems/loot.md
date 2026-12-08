@@ -10,7 +10,7 @@ Part of the [Bubba's Infused Gems spec](README.md).
 - `LOOT_PLACES`: 40 vanilla tables, chance per opening 4-20 %, found-only gems listed per place.
 - World Tweaks' lava fishing treasure (`gameplay/fishing/lava/treasure`, via `crossmod/lava_fishing_treasure`): 8 % per treasure catch, a Fire Resistance gem (weight 2) or a Strength gem (weight 1), Base Power I-III, tier 1-2, any variant.
 - `MOB_GEMS`, first matching row wins, per armor piece or weapon (owner: farms of ordinary mobs give little, harder areas keep more; no other farm limits, since there are too many gems to farm a chosen one):
-  - mobs spawning inside `HARD_AREA_STRUCTURES` (ancient city, bastion, end city, mansion, monument, fortress, pillager outpost, and World Tweaks' deepsea fortress; a `location` check on the spawn position against the structure tag `bubbas_infused_gems:gem_hard_areas`): 7 %, hard;
+  - mobs spawning inside `HARD_AREA_STRUCTURES` (ancient city, bastion, end city, mansion, monument, fortress, pillager outpost; World Tweaks' Deep-Sea Fortress; our own hostile structures counted the same way: Reworked Mobs' monster camps, Nether outposts and crypt yards, and Totems & Artifacts' relic vaults; a `location` check on the spawn position against the structure tag `bubbas_infused_gems:gem_hard_areas`): 7 %, hard;
   - raid mobs: 7 %, hard;
   - piglins elsewhere: 1.5 %, rare;
   - every other mob: 1 %, common.
@@ -36,3 +36,51 @@ Part of the [Bubba's Infused Gems spec](README.md).
 - One mixin on `populateDefaultEquipmentSlots` of every class that chooses spawn equipment (Mob, Zombie, Drowned, ZombifiedPiglin, AbstractSkeleton, WitherSkeleton, Piglin, PiglinBrute, Pillager, Vindicator, Vex; overrides set weapons after or instead of Mob's armor) counts nesting depth and, when the outermost call returns, applies `mob_gear` to each armor and hand slot in an equipment loot context, rolled with the mob's own random (mobs placed by structure templates, such as mansion vindicators, spawn on world-gen threads, where the level's shared random crashes the game). Off the server thread (world generation) the roll waits: the mob is marked (attachment `pending_spawn_gems`, saved with it in the generating chunk) and rolls when it loads into the world (`ServerEntityEvents.ENTITY_LOAD`, server thread). Evaluating `mob_gear` there would run its structure check through `ServerChunkCache.getChunk` from the worker, which hands the call to the server thread and blocks until it runs: a stall, and a deadlock whenever the server thread waits on that worker. It also gives world-gen mobs the right structure answer, since their chunk is loaded by then. Test: `LootGameTest.worldGenSpawnGearWaitsForTheServerThread`. Piglins get their weapon in `finalizeSpawn` just before, so it is covered.
 - Raids hand out weapons later, in `applyRaidBuffs` (a vindicator's axe; a pillager's enchanted crossbow), so `RaiderGearMixin` gems a weapon that call puts in hand.
 - Mob gear drops with vanilla's equipment drop chances and keeps its gems (ominous trial mobs never drop theirs, as in vanilla). The worn system covers mobs as it does players.
+
+### Report: hard areas and the Captain's Helm
+
+`python3 tools/report.py gems hardAreas` (`InfusedGemsReports.hardAreas`): the structures the tag loaded, the mob gear rows and their chances, and the Captain's Helm's material next to netherite's and iron's.
+
+<!-- report:gems-hard-areas -->
+Structures whose mobs wear gems at the hard-area rate (`#bubbas_infused_gems:gem_hard_areas`, 12 loaded):
+
+| Structure | In the game |
+|---|---|
+| minecraft:ancient_city | loaded |
+| minecraft:bastion_remnant | loaded |
+| minecraft:end_city | loaded |
+| minecraft:mansion | loaded |
+| minecraft:monument | loaded |
+| minecraft:fortress | loaded |
+| minecraft:pillager_outpost | loaded |
+| bubbas_world_tweaks:deepsea_fortress | loaded |
+| bubbas_reworked_mobs:monster_camp | loaded |
+| bubbas_reworked_mobs:nether_outpost | loaded |
+| bubbas_reworked_mobs:crypt_yard | loaded |
+| bubbas_totems_artifacts:relic_vault | loaded |
+
+Each armor piece and weapon a mob spawns with gets gems with this chance (the first matching row; `mob_gear.json`):
+
+| Who | Gear | Chance per piece |
+|---|---|---|
+| {minecraft:location:{structures:#bubbas_infused_gems:gem_hard_areas}} | armor | 7% |
+| {minecraft:location:{structures:#bubbas_infused_gems:gem_hard_areas}} | weapon | 7% |
+| {minecraft:type_specific/raider:{has_raid:true}} | armor | 7% |
+| {minecraft:type_specific/raider:{has_raid:true}} | weapon | 7% |
+| {minecraft:type_specific/raider:{has_raid:true,is_captain:true}} | armor | 7% |
+| {minecraft:type_specific/raider:{has_raid:true,is_captain:true}} | weapon | 7% |
+| {minecraft:entity_type:minecraft:piglin} | armor | 1.5% |
+| {minecraft:entity_type:minecraft:piglin} | weapon | 1.5% |
+| every other mob | armor | 1% |
+| every other mob | weapon | 1% |
+
+A mob in full armor with a weapon (5 pieces) carries at least one gemmed piece 30.43% of the time in a hard area, 4.9% elsewhere (x6.21).
+
+Gear factor of a helmet's gems (material x matching run, at most 1.0); "with chest": a chestplate of the same material beside it.
+
+| Helmet | Material | Alone | With chest |
+|---|---|---|---|
+| Captain's Helm | netherite | 0.85 | 0.9 |
+| Netherite Helmet | netherite | 0.85 | 0.9 |
+| Iron Helmet | iron | 0.74 | 0.78 |
+<!-- /report:gems-hard-areas -->

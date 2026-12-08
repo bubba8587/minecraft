@@ -28,6 +28,9 @@
 			"io.github.bubba8587.bubbas_infused_gems.test.GemBeaconGameTest",
 			"io.github.bubba8587.bubbas_infused_gems.test.AdvancementGameTest"
 		],
+		"bubba-report-gametest": [
+			"io.github.bubba8587.bubbas_infused_gems.test.InfusedGemsReports"
+		],
 		"fabric-client-gametest": [
 			"io.github.bubba8587.bubbas_infused_gems.test.GemsClientGameTest"
 		]

@@ -277,6 +277,54 @@ public class RopeGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * A connected player's own client runs its rope: the server never pulls it, and when the client latched its grip lower than
+	 * the server did (a round trip later, mid-fall), the server's grip follows the client's hands out, up to the rope's length.
+	 */
+	@GameTest(maxTicks = 40)
+	public void theServerFollowsAConnectedPlayersGrip(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos leaf = helper.absolutePos(new BlockPos(2, 7, 2));
+		level.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+		RopeAnchorEntity rope = Ropes.ROPE_ANCHOR.create(level, EntitySpawnReason.COMMAND);
+		rope.configure(leaf, true, 5, 0, false);
+		level.addFreshEntity(rope);
+		rope.deployHanging();
+		var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
+				new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-client-player"), false);
+		ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
+		net.minecraft.network.Connection connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+		new io.netty.channel.embedded.EmbeddedChannel(connection);
+		level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+		try {
+			helper.assertTrue(RopeSwingPhysics.clientDrives(player), "a plain connected ServerPlayer is driven by its client");
+			helper.assertFalse(RopeSwingPhysics.clientDrives(helper.makeMockServerPlayerInLevel()), "a mock player is driven by the server");
+			Vec3 pt = rope.anchorPoint();
+			double hand = player.getBbHeight() * 0.75;
+			player.setPos(pt.x, pt.y - 3.0 - hand, pt.z);
+			player.setOnGround(false);
+			helper.assertTrue(rope.startSwing(player), "the rope should be grabbable in the air");
+			RopeSwingPhysics.tick(player);
+			helper.assertTrue(Math.abs(rope.grip() - 3.0) < 0.05, "the server latches the grip where the hands were, got " + rope.grip());
+			Vec3 lower = new Vec3(pt.x + 0.5, pt.y - 4.5 - hand, pt.z);
+			player.setPos(lower);
+			RopeSwingPhysics.tick(player);
+			helper.assertTrue(player.position().distanceTo(lower) < 1.0e-6, "the server leaves the client's position alone, moved to " + player.position());
+			double dist = lower.add(0.0, hand, 0.0).distanceTo(pt);
+			helper.assertTrue(Math.abs(rope.grip() - dist) < 0.05, "the server's grip follows the client's hands out to " + dist + ", got " + rope.grip());
+			player.setPos(pt.x, pt.y - 8.0 - hand, pt.z);
+			RopeSwingPhysics.tick(player);
+			helper.assertTrue(Math.abs(rope.grip() - rope.heldLength()) < 1.0e-6, "the grip never passes the rope's length, got " + rope.grip());
+			helper.assertTrue(RopeSwingPhysics.activeSwing(player) == rope, "a hand within reach keeps the rope");
+		} finally {
+			rope.stopSwing();
+			rope.discard();
+			level.getServer().getPlayerList().remove(player);
+			level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 3);
+		}
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 40)
 	public void aRopeNeverHaulsItsHolderThroughABlock(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();

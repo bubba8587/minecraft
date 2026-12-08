@@ -19,8 +19,6 @@ public final class ModCreativeTabs {
 					.icon(() -> new ItemStack(ModItems.TOTEM_OF_WARDING))
 					.title(Component.translatable("itemGroup." + BubbasTotemsArtifacts.MOD_ID))
 					.displayItems((params, output) -> {
-						output.accept(ModItems.GRAVE_TALISMAN);
-						output.accept(ModItems.CHISEL);
 						output.accept(ModItems.TOTEM_OF_WARDING);
 						output.accept(ModItems.TOTEM_OF_KEEPING);
 						output.accept(ModItems.TOTEM_OF_GATHERING);
@@ -32,6 +30,8 @@ public final class ModCreativeTabs {
 						output.accept(ModItems.TOTEM_OF_HERDING);
 						output.accept(ModItems.TOTEM_OF_CLEAR_SKIES);
 						output.accept(ModItems.TOTEM_OF_NORTH_WIND);
+						output.accept(ModItems.GRAVE_TALISMAN);
+						output.accept(ModItems.CHISEL);
 					})
 					.build());
 

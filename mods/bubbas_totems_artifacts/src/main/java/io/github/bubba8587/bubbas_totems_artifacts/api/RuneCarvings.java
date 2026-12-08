@@ -81,6 +81,21 @@ public final class RuneCarvings {
 		Runes.lightAll(level, face, lit, towardByCell, false);
 	}
 
+	/**
+	 * Lights or puts out runes on many faces, on any sides (a monolith's columns), each lit one's glyphs flying to its own
+	 * target spot itself, air or not: one sync per chunk for the lot.
+	 */
+	public static void lightFacesToSpot(Level level, boolean lit, java.util.Map<Face, @Nullable BlockPos> towardByFace) {
+		java.util.Map<Runes.Cell, @Nullable BlockPos> cells = new java.util.LinkedHashMap<>();
+		towardByFace.forEach((f, toward) -> cells.put(new Runes.Cell(f.pos(), f.face()), toward));
+		Runes.lightFaces(level, lit, cells, false);
+	}
+
+	/** Clears the runes on many faces, on any sides: one sync per chunk for the lot. */
+	public static void clearFaces(Level level, java.util.Collection<Face> faces) {
+		Runes.clearFaces(level, faces.stream().map(f -> new Runes.Cell(f.pos(), f.face())).toList());
+	}
+
 	/** Where a face's enchanting glyphs fly now, or null: a lit rune's target, while a block stands there if they fly into one. */
 	public static @Nullable BlockPos glyphsTo(Level level, BlockPos pos, Direction face) {
 		for (Runes.Carving c : level.getChunkAt(pos).getAttachedOrElse(ModAttachments.RUNES, List.of())) {

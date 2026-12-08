@@ -7,6 +7,10 @@
 		"minecraft:monument",
 		"minecraft:fortress",
 		"minecraft:pillager_outpost",
-		"bubbas_world_tweaks:deepsea_fortress"
+		"bubbas_world_tweaks:deepsea_fortress",
+		"bubbas_reworked_mobs:monster_camp",
+		"bubbas_reworked_mobs:nether_outpost",
+		"bubbas_reworked_mobs:crypt_yard",
+		"bubbas_totems_artifacts:relic_vault"
 	]
 }

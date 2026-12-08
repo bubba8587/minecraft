@@ -97,6 +97,19 @@ public class GlideRingPiece extends StructurePiece {
 		tag.putLongArray("Rings", raw);
 	}
 
+	/** Builds the whole ring now, chunk by chunk as worldgen would (tests and test-world tools). */
+	public void buildNow(net.minecraft.server.level.ServerLevel level) {
+		BoundingBox box = getBoundingBox();
+		for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+			for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
+				ChunkPos chunk = new ChunkPos(cx, cz);
+				BoundingBox chunkBox = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(),
+						chunk.getMaxBlockZ());
+				postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), chunkBox, chunk, center);
+			}
+		}
+	}
+
 	@Override
 	public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox chunkBB,
 			ChunkPos chunkPos, BlockPos referencePos) {

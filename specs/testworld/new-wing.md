@@ -19,3 +19,5 @@ Part of the [test world spec](README.md). Reached via the hub click sign at `(-5
 - **Lava Fishing & Reworked Mining** (`wing_mining_fishing.mcfunction`, x 166..184, z 6..24):
   - Regular Lava and Soulfire Lava pools with Fire Fishing & Soulguard rods and sample lava fish.
   - Stone/deepslate/ore test walls with every pickaxe tier (Wood through Netherite, including Quartz) and Quartz armor.
+
+Screenshot tour: the `newwing` part of `TestWorldShots` ([screenshots](screenshots.md)).
