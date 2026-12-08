@@ -10,7 +10,7 @@
 > | **Built from** | 1 mossy cobblestone, sandstone or packed ice |
 > | **Solved by** | Breaking the block |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 1200 chunks above ground, 1 in 750 in caves |
+> | **Rarity** | 1 in 1,600 chunks above ground, 1 in 800 in caves |
 
 A **lone block** is a single natural block sitting where it plainly does not belong.
 

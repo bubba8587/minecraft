@@ -30,7 +30,7 @@ side: client and server
 
 - A site is a few blocks that look slightly wrong; putting them right pays one Wanderite, with a short chiming tune and a burst of sparkles.
 - A wrong move never ruins a site: only how its blocks are now counts, so the player can always try again.
-- About one site every 200 blocks above ground, and as many in caves: about twice as rare as upper fossils (1 in 64 chunks).
+- At most one site about every 220 blocks above ground and every 190 in caves, never bunched up: no two above ground closer than about 110 blocks, and none within 48 blocks of a wishing well, flagpole, look-through or glide ring.
 
 | Site | Where | What to do |
 |---|---|---|

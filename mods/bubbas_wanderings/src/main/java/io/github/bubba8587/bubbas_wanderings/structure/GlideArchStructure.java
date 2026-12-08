@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
  * A large glide-through stone ring on a cliff rim or canyon edge, and rarely an aerial course of floating rings along
  * a sky path (specs/wanderings/README.md).
  */
-public class GlideArchStructure extends Structure {
+public class GlideArchStructure extends Structure implements Landmarks.Planned {
 	public static final MapCodec<GlideArchStructure> CODEC = simpleCodec(GlideArchStructure::new);
 
 	public GlideArchStructure(StructureSettings settings) {
@@ -25,6 +25,11 @@ public class GlideArchStructure extends Structure {
 
 	@Override
 	protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+		return Landmarks.spaced(context, Landmarks.Kind.GLIDE_ARCH, plan(context));
+	}
+
+	@Override
+	public Optional<GenerationStub> plan(GenerationContext context) {
 		ChunkPos chunk = context.chunkPos();
 		Plans.Terrain t = ModStructures.terrain(context);
 		var random = context.random();

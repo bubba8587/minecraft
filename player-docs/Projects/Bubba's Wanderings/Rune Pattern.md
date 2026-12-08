@@ -10,7 +10,7 @@
 > | **Built from** | [[Chisel]] runes from [[Bubba's Totems & Artifacts]] |
 > | **Solved by** | Carving the missing rune |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 1500 chunks (caves) |
+> | **Rarity** | 1 in 1,700 chunks (caves) |
 
 A **rune pattern** is a short row or small grid of carved runes on a cave wall, repeating in a pattern with one face left blank.
 

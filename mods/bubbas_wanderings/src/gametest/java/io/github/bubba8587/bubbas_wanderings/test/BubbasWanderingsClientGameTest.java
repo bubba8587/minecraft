@@ -345,6 +345,7 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 				sites.addAll(level.getChunk(cx, cz).getAttachedOrElse(ModAttachments.SITES, List.of()));
 			}
 		}
+		SpacingChecks.sites(level, sites);
 		Map<Site.Kind, int[]> counts = new EnumMap<>(Site.Kind.class);
 		List<Shot> shots = new ArrayList<>();
 		sites.sort(Comparator.comparingDouble(s -> s.pos().distSqr(BlockPos.ZERO)));

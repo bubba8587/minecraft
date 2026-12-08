@@ -10,7 +10,7 @@
 > | **Built from** | Biome-matched stone walls, a lantern |
 > | **Solved by** | Clearing the fallen lantern and putting a lantern on top of the pole |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | Tried once per 7 by 7 chunks (about every 110 blocks), about 1 in 1,200 chunks; only summits qualify, so they gather in hills and mountains |
+> | **Rarity** | Tried once per 7 by 7 chunks (about every 110 blocks), about 1 in 1,300 chunks; only summits qualify, so they gather in hills and mountains. Never within 64 blocks of another flagpole or another structure from this mod |
 
 A **flagpole** is a short stone pole standing on a summit, with the lantern that belongs on top of it lying on the ground beside it.
 

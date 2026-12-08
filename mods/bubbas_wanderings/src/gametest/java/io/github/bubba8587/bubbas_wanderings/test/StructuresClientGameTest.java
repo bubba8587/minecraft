@@ -502,6 +502,8 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 		var randomState = level.getChunkSource().randomState();
 		var sets = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
 		long chunks = (2L * SURVEY_CHUNKS + 1) * (2L * SURVEY_CHUNKS + 1);
+		List<SpacingChecks.Built> everyBuilt = new java.util.ArrayList<>();
+		int common = Integer.MAX_VALUE;
 		for (String name : List.of("wishing_wells", "flagpoles", "look_throughs", "glide_arches")) {
 			var set = sets.getValueOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, io.github.bubba8587.bubbas_wanderings.BubbasWanderings.id(name)));
 			var spread = (RandomSpreadStructurePlacement) set.placement();
@@ -511,6 +513,7 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 			int extra = 0;
 			java.util.Map<String, int[]> byBiome = new java.util.TreeMap<>();
 			int regions = Math.max(SURVEY_CHUNKS / spread.spacing(), SURVEY_MIN_REGIONS);
+			common = Math.min(common, regions * spread.spacing());
 			int high = 0;
 			int highCourses = 0;
 			for (int rx = -regions; rx <= regions; rx++) {
@@ -532,6 +535,8 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 					if (start.isValid()) {
 						built++;
 						tally[1]++;
+						everyBuilt.add(new SpacingChecks.Built(name, c.getWorldPosition(),
+								start.getPieces().stream().map(net.minecraft.world.level.levelgen.structure.StructurePiece::getBoundingBox).toList()));
 						if (start.getPieces().size() > 1 && (holder.value() instanceof io.github.bubba8587.bubbas_wanderings.structure.FlagpoleStructure || glide)) {
 							extra++;
 							highCourses += onHigh ? 1 : 0;
@@ -554,6 +559,8 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 				}
 			});
 		}
+		int edge = common * 16;
+		SpacingChecks.structures(everyBuilt.stream().filter(b -> Math.abs(b.start().getX()) <= edge && Math.abs(b.start().getZ()) <= edge).toList());
 		int[] heights = new int[(2 * SURVEY_CHUNKS + 1) * (2 * SURVEY_CHUNKS + 1)];
 		int i = 0;
 		for (int cx = -SURVEY_CHUNKS; cx <= SURVEY_CHUNKS; cx++) {

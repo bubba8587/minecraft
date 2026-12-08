@@ -10,7 +10,7 @@
 > | **Built from** | Two biome-matched stone pillars carved with [[Chisel]] runes |
 > | **Solved by** | Carving the missing rune on the blank face with a [[Chisel]] |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | About 1 in 1,900 chunks |
+> | **Rarity** | About 1 in 2,500 chunks |
 
 A **rune monolith** is a pair of tall stone pillars, about 6 blocks high and 3 or 4 blocks apart, carved with the same runes. One face on one pillar is blank.
 

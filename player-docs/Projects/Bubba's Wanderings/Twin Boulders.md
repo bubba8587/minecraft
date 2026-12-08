@@ -10,7 +10,7 @@
 > | **Built from** | Biome-matched stone (sandstone variants in deserts, red sandstone in badlands, calcite and diorite in snow, mossy stone elsewhere) |
 > | **Solved by** | Filling the gap with its twin's block |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 1800 chunks |
+> | **Rarity** | 1 in 2,500 chunks |
 
 **Twin boulders** are two identical small boulders a block apart, one of them missing a block that its twin has.
 

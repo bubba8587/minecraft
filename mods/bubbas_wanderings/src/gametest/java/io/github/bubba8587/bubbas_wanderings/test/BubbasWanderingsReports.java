@@ -28,14 +28,12 @@ public class BubbasWanderingsReports {
 		var access = helper.getLevel().registryAccess();
 		var sets = access.lookupOrThrow(Registries.STRUCTURE_SET);
 		var placed = access.lookupOrThrow(Registries.PLACED_FEATURE);
-		double surface = 1 / WanderingsTuning.SURFACE_CHUNK_CHANCE;
-		double water = 1 / WanderingsTuning.WATER_CHUNK_CHANCE;
-		double cave = 1 / WanderingsTuning.CAVE_CHUNK_CHANCE;
-		double both = 1 / (WanderingsTuning.SURFACE_CHUNK_CHANCE + WanderingsTuning.WATER_CHUNK_CHANCE + WanderingsTuning.CAVE_CHUNK_CHANCE);
+		double surface = (double) WanderingsTuning.SURFACE_SPACING * WanderingsTuning.SURFACE_SPACING;
+		double cave = (double) WanderingsTuning.CAVE_SPACING * WanderingsTuning.CAVE_SPACING;
+		double both = 1 / (1 / surface + 1 / cave);
 		List<List<String>> rows = new ArrayList<>();
-		rows.add(row("Surface site (ours)", surface, surface));
-		rows.add(row("Water site (ours, needs still water)", water, surface));
-		rows.add(row("Cave site (ours)", cave, surface));
+		rows.add(row("Surface or water site (ours, one try per " + WanderingsTuning.SURFACE_SPACING + "-chunk square)", surface, surface));
+		rows.add(row("Cave site (ours, one try per " + WanderingsTuning.CAVE_SPACING + "-chunk square)", cave, surface));
 		rows.add(row("Any site (ours)", both, surface));
 		for (var key : List.of(BuiltinStructureSets.VILLAGES, BuiltinStructureSets.PILLAGER_OUTPOSTS, BuiltinStructureSets.RUINED_PORTALS,
 				BuiltinStructureSets.SHIPWRECKS, BuiltinStructureSets.TRAIL_RUINS, BuiltinStructureSets.TRIAL_CHAMBERS,
@@ -50,15 +48,16 @@ public class BubbasWanderingsReports {
 					.ifPresent(r -> rows.add(row(name(key) + " (rarity filter)", r.chance(), surface)));
 		}
 		Report.named("bubbas_wanderings-density")
-				.line("How often a chunk tries for a site, next to vanilla structures and rare features (1 in N chunks).")
+				.line("How often a chunk tries for a site, next to vanilla structures and rare features (1 in N chunks). Small sites use vanilla's")
+				.line("random spread like a structure set: one try per square, neighbouring tries at least separation + 1 chunks apart.")
 				.line("Spacing: the typical distance between neighbours on a square grid, sqrt(N) chunks. A structure's row is its")
 				.line("most generous case, one attempt per region before biome checks; a site try can also fail to find a spot.")
 				.line("Ours: " + WanderingsTuning.COLUMN_TRIES + " columns per kind before falling back to another kind, rolled by weight.").blank()
 				.table(List.of("What", "1 in N chunks", "Spacing (blocks)", "Times as rare as a surface site"), rows).blank()
 				.line("How each layer's chance is shared: the kind a chunk rolls first, by weight. A kind that finds no spot (a ring")
 				.line("outside its biomes, stones on broken ground) falls back to another kind of the same layer rolled by weight from those")
-				.line("left, so the mix stays near the weights. The water layer's kinds fall back only to each other, and most of its tries")
-				.line("find no still water, so it places far fewer sites than it tries.").blank()
+				.line("left, so the mix stays near the weights. A surface square tries the water kinds first (most find no still water and")
+				.line("fall through to the land kinds), so the water and surface columns are the same tries, not extra ones.").blank()
 				.table(List.of("Kind", "Surface weight", "Surface: 1 in N chunks", "Water weight", "Water: 1 in N chunks", "Cave weight", "Cave: 1 in N chunks"),
 						kindRows()).write();
 		helper.succeed();
@@ -85,7 +84,8 @@ public class BubbasWanderingsReports {
 		String[] names = {"Lone block", "Dig pattern", "Cold campfire", "Mushroom ring", "Flower ring", "Standing stones", "Trilithon", "Twin boulders",
 				"Lily pad dive", "Stepping stones", "Flower pots on a bench", "Complete the pattern", "Rune pattern", "Offering pedestals", "Rune monolith",
 				"Hanging bell"};
-		float[] chances = {WanderingsTuning.SURFACE_CHUNK_CHANCE, WanderingsTuning.WATER_CHUNK_CHANCE, WanderingsTuning.CAVE_CHUNK_CHANCE};
+		float[] chances = {1F / (WanderingsTuning.SURFACE_SPACING * WanderingsTuning.SURFACE_SPACING), 1F / (WanderingsTuning.SURFACE_SPACING * WanderingsTuning.SURFACE_SPACING),
+				1F / (WanderingsTuning.CAVE_SPACING * WanderingsTuning.CAVE_SPACING)};
 		int[] totals = new int[3];
 		for (int[] k : w) {
 			for (int layer = 0; layer < 3; layer++) {
@@ -119,7 +119,7 @@ public class BubbasWanderingsReports {
 		var access = helper.getLevel().registryAccess();
 		var sets = access.lookupOrThrow(Registries.STRUCTURE_SET);
 		var placed = access.lookupOrThrow(Registries.PLACED_FEATURE);
-		double surface = 1 / WanderingsTuning.SURFACE_CHUNK_CHANCE;
+		double surface = (double) WanderingsTuning.SURFACE_SPACING * WanderingsTuning.SURFACE_SPACING;
 		List<List<String>> rows = new ArrayList<>();
 		for (String set : List.of("wishing_wells", "flagpoles", "look_throughs", "glide_arches")) {
 			StructureSet s = sets.getValueOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, io.github.bubba8587.bubbas_wanderings.BubbasWanderings.id(set)));

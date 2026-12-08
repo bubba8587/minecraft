@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
 /** A look-through: a stone arch framing a far carved pumpkin, started at the pumpkin (specs/wanderings/README.md). */
-public class LookThroughStructure extends Structure {
+public class LookThroughStructure extends Structure implements Landmarks.Planned {
 	public static final MapCodec<LookThroughStructure> CODEC = simpleCodec(LookThroughStructure::new);
 
 	public LookThroughStructure(StructureSettings settings) {
@@ -20,6 +20,11 @@ public class LookThroughStructure extends Structure {
 
 	@Override
 	protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+		return Landmarks.spaced(context, Landmarks.Kind.LOOK_THROUGH, plan(context));
+	}
+
+	@Override
+	public Optional<GenerationStub> plan(GenerationContext context) {
 		ChunkPos chunk = context.chunkPos();
 		var random = context.random();
 		long seed = random.nextLong();

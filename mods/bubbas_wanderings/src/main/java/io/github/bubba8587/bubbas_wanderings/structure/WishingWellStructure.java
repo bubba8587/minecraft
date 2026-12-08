@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
 /** A wishing well on dry, even ground inside one chunk (specs/wanderings/README.md). */
-public class WishingWellStructure extends Structure {
+public class WishingWellStructure extends Structure implements Landmarks.Planned {
 	public static final MapCodec<WishingWellStructure> CODEC = simpleCodec(WishingWellStructure::new);
 
 	public WishingWellStructure(StructureSettings settings) {
@@ -22,6 +22,11 @@ public class WishingWellStructure extends Structure {
 
 	@Override
 	protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+		return Landmarks.spaced(context, Landmarks.Kind.WISHING_WELL, plan(context));
+	}
+
+	@Override
+	public Optional<GenerationStub> plan(GenerationContext context) {
 		ChunkPos chunk = context.chunkPos();
 		var random = context.random();
 		int x0 = chunk.getMinBlockX() + 2 + random.nextInt(9);

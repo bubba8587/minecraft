@@ -3,12 +3,24 @@ package io.github.bubba8587.bubbas_wanderings;
 
 /** Every number the owner tunes by playing (specs/wanderings/README.md, "Numbers"). */
 public final class WanderingsTuning {
-	/** Chance a chunk tries for a surface site: 1 in 150. */
-	public static final float SURFACE_CHUNK_CHANCE = 1F / 150F;
-	/** Chance a chunk tries for a cave site: 1 in 150. */
-	public static final float CAVE_CHUNK_CHANCE = 1F / 150F;
-	/** Chance a chunk tries for a water site (lily pad dive or stepping stones): 1 in 100. */
-	public static final float WATER_CHUNK_CHANCE = 1F / 100F;
+	/** Surface and water sites: one try per square of this many chunks a side (vanilla's random spread), water kinds first. */
+	public static final int SURFACE_SPACING = 14;
+	/** Chunks kept between two neighbouring squares' tries: surface sites are never closer than about 8 chunks. */
+	public static final int SURFACE_SEPARATION = 7;
+	public static final int SURFACE_SALT = 20261210;
+	/** Cave sites: one try per square of this many chunks a side. */
+	public static final int CAVE_SPACING = 12;
+	/** Chunks kept between two neighbouring squares' cave tries: about 7 chunks apart at least. */
+	public static final int CAVE_SEPARATION = 6;
+	public static final int CAVE_SALT = 20261211;
+	/** A cave site within this many blocks under the surface (a cave mouth) is kept as far from surface sites and structures as they are. */
+	public static final int CAVE_SURFACE_DEPTH = 12;
+	/** No two different Wanderings structures' pieces within this many blocks of each other (the earlier-ranked kind is built). */
+	public static final int LANDMARK_SPACING = 64;
+	/** No surface or water site's chunk within this many blocks of a Wanderings structure's pieces. */
+	public static final int SITE_LANDMARK_MARGIN = 48;
+	/** How far, in chunks, a Wanderings structure's pieces reach from its start chunk (look-through arches and glide courses, 7). */
+	public static final int LANDMARK_PIECE_REACH = 8;
 	/** No small site within this many blocks of another structure's pieces (any village in its chunk refuses it outright). */
 	public static final int STRUCTURE_MARGIN = 8;
 	/** No small site within this many blocks horizontally of an Enderman Cairn site candidate (Reworked Mobs). */

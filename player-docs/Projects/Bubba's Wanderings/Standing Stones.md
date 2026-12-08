@@ -10,7 +10,7 @@
 > | **Built from** | Biome-matched stone (sandstone variants in deserts, red sandstone in badlands, calcite and diorite in snow, mossy stone elsewhere) |
 > | **Solved by** | Clearing the fallen blocks and rebuilding the pillar |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 1800 chunks |
+> | **Rarity** | 1 in 2,500 chunks |
 
 **Standing stones** are a ring of eight short stone pillars with one knocked over.
 

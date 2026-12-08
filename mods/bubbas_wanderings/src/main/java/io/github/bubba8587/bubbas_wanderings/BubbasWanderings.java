@@ -35,6 +35,7 @@ public class BubbasWanderings implements ModInitializer {
 		SiteFeatures.initialize();
 		Wanderers.initialize();
 		ModStructures.initialize();
+		io.github.bubba8587.bubbas_wanderings.structure.Landmarks.initialize();
 		ServerTickEvents.END_LEVEL_TICK.register(Sites::playTune);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Sites.dropTune());
 		RuneLink.initialize();

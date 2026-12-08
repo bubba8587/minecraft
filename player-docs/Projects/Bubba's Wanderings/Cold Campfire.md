@@ -10,7 +10,7 @@
 > | **Built from** | 1 unlit campfire |
 > | **Solved by** | Lighting it |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | 1 in 1800 chunks above ground, 1 in 1500 in caves |
+> | **Rarity** | 1 in 2,500 chunks above ground, 1 in 1,700 in caves |
 
 A **cold campfire** is an unlit campfire left somewhere lonely.
 

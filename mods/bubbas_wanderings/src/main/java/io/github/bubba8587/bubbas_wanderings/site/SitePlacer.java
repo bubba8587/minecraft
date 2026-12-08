@@ -122,9 +122,11 @@ public final class SitePlacer {
 
 	/** One chunk's cave site, the same way. */
 	public static Site cave(WorldGenLevel level, RandomSource random, int baseX, int baseZ) {
+		boolean deepOnly = SiteFeatures.crowdsSurface(level, baseX >> 4, baseZ >> 4)
+				|| io.github.bubba8587.bubbas_wanderings.structure.Landmarks.nearChunk(level, baseX >> 4, baseZ >> 4);
 		for (Site.Kind kind : order(CAVE_KINDS, random)) {
 			for (int i = 0; i < WanderingsTuning.COLUMN_TRIES; i++) {
-				Site site = cave(level, random, kind, column(baseX, kind, random), column(baseZ, kind, random));
+				Site site = cave(level, random, kind, column(baseX, kind, random), column(baseZ, kind, random), deepOnly);
 				if (site != null) {
 					return site;
 				}
@@ -178,11 +180,17 @@ public final class SitePlacer {
 
 	/** A cave site of this kind in column (x, z), on a random floor of it, or null. */
 	public static Site cave(WorldGenLevel level, RandomSource random, Site.Kind kind, int x, int z) {
+		return cave(level, random, kind, x, z, false);
+	}
+
+	/** The same, with {@code deepOnly} keeping it out of cave mouths and at least CAVE_SURFACE_DEPTH under the surface (a shallow one would crowd surface sites). */
+	private static Site cave(WorldGenLevel level, RandomSource random, Site.Kind kind, int x, int z, boolean deepOnly) {
+		int shallowest = deepOnly ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - WanderingsTuning.CAVE_SURFACE_DEPTH : Integer.MAX_VALUE;
 		if (kind == Site.Kind.STEPPING_STONES) {
 			BlockPos lake = caveLake(level, random, x, z);
-			return lake == null ? null : caveAt(level, random, kind, lake);
+			return lake == null || deepOnly && (lake.getY() >= shallowest || caveMouth(level, lake)) ? null : caveAt(level, random, kind, lake);
 		}
-		List<BlockPos> floors = floors(level, x, z);
+		List<BlockPos> floors = floors(level, x, z).stream().filter(f -> !deepOnly || f.getY() < shallowest && !caveMouth(level, f)).toList();
 		if (floors.isEmpty()) {
 			return null;
 		}
