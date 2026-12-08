@@ -944,6 +944,47 @@ public class CampsGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * Built chunk by chunk under a canopy, as worldgen does, no camp reads a chunk outside the write reach of the chunk
+	 * being built (vanilla logs "Detected unsafe terrain read during worldgen" for those).
+	 */
+	@GameTest(structure = FIELD, maxTicks = 20)
+	public void campBuildsReadOnlyInsideWorldgenReach(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		List<String> faults = new ArrayList<>();
+		int r = CampTuning.Size.LARGE.radius;
+		int cz = 12;
+		while (Math.floorMod(helper.absolutePos(new BlockPos(0, 0, cz)).getZ() - r - 1, 16) != 15) {
+			cz++; // the clearing starts on a chunk's last row, so it crosses the whole next chunk
+		}
+		long seed = 3L;
+		for (CampKind kind : CampKind.values()) {
+			if (kind.nether()) {
+				continue;
+			}
+			resetField(helper);
+			for (int x = 0; x < 32; x++) {
+				for (int z = 0; z < 48; z++) {
+					level.setBlock(helper.absolutePos(new BlockPos(x, 13, z)), Blocks.MANGROVE_LEAVES.defaultBlockState(),
+							net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+				}
+			}
+			CampPiece piece = new CampPiece(seed++, helper.absolutePos(new BlockPos(16, 7, cz)), kind, CampTuning.Size.LARGE);
+			BoundingBox box = piece.getBoundingBox();
+			for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+				for (int cZ = box.minZ() >> 4; cZ <= box.maxZ() >> 4; cZ++) {
+					net.minecraft.world.level.ChunkPos chunk = new net.minecraft.world.level.ChunkPos(cx, cZ);
+					BoundingBox chunkBox = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(),
+							level.getMaxY(), chunk.getMaxBlockZ());
+					piece.postProcess(ReachGuard.wrap(level, chunk, kind + " ", faults), level.structureManager(), level.getChunkSource().getGenerator(),
+							level.getRandom(), chunkBox, chunk, piece.getLocatorPosition());
+				}
+			}
+		}
+		helper.assertTrue(faults.isEmpty(), faults.size() + " reads past worldgen's reach, e.g. " + faults.subList(0, Math.min(4, faults.size())));
+		helper.succeed();
+	}
+
 	/** Fences whose sides don't match their neighbours, or that join nothing and touch no block at all. */
 	static List<String> fenceFaults(ServerLevel level, BoundingBox box) {
 		List<String> faults = new ArrayList<>();

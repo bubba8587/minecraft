@@ -82,9 +82,7 @@ public class ClippedBuild {
 
 	/** A neighbouring chunk's column: its leaves and vines over the ground go, where this chunk may write. */
 	private void clearCanopy(int x, int z) {
-		int cx = x >> 4;
-		int cz = z >> 4;
-		if (Math.abs(cx - (chunk.minX() >> 4)) > 1 || Math.abs(cz - (chunk.minZ() >> 4)) > 1) {
+		if (!inReach(x, z)) {
 			return;
 		}
 		int top = Math.max(level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
@@ -105,10 +103,18 @@ public class ClippedBuild {
 		}
 	}
 
+	/** Worldgen's write reach: this chunk and the ring of chunks round it, the most a piece may read or write. */
+	public boolean inReach(int x, int z) {
+		return Math.abs((x >> 4) - (chunk.minX() >> 4)) <= 1 && Math.abs((z >> 4) - (chunk.minZ() >> 4)) <= 1;
+	}
+
 	/** Wakes the leaves beside a replaced tree block so they decay as vanilla's do. */
 	private void wakeLeaves(BlockPos pos) {
 		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
 			BlockPos n = pos.relative(d);
+			if (!inReach(n.getX(), n.getZ())) {
+				continue;
+			}
 			BlockState leaf = level.getBlockState(n);
 			if (leaf.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock && !leaf.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
 					&& level.ensureCanWrite(n)) {

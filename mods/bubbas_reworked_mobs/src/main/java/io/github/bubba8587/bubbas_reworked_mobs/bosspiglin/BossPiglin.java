@@ -1097,8 +1097,7 @@ public class BossPiglin extends AbstractPiglin {
 	}
 
 	/**
-	 * Cornered: a bribe or a slap for the player who won't back off. A beat first (he stops and turns to them through his
-	 * look control, with a grunt before a slap), then it lands if they are still within reach (specs/boss-piglin.md).
+	 * Cornered: a bribe or a slap for a player who won't back off, after a beat (specs/boss-piglin.md).
 	 */
 	private class SlapGoal extends Goal {
 		private @Nullable Player at;
