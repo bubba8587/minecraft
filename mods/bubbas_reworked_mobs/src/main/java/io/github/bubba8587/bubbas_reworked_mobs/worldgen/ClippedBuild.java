@@ -261,15 +261,6 @@ public class ClippedBuild {
 	 * real first (specs/monster-camps/commands-and-code.md).
 	 */
 	public static void buildNow(net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.levelgen.structure.StructurePiece piece, BlockPos pivot) {
-		BoundingBox box = piece.getBoundingBox();
-		io.github.bubba8587.bubbas_reworked_mobs.world.LoadedBlockEntities.promotePending(level, box);
-		for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
-			for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
-				net.minecraft.world.level.ChunkPos chunk = new net.minecraft.world.level.ChunkPos(cx, cz);
-				BoundingBox chunkBox = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(),
-						chunk.getMaxBlockZ());
-				piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), chunkBox, chunk, pivot);
-			}
-		}
+		io.github.bubba8587.bubbas_reworked_mobs.shared.world.CommandBuilds.buildNow(level, piece, pivot);
 	}
 }

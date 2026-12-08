@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -60,21 +59,7 @@ public final class LoadedBlockEntities {
 	 * before overwriting blocks (specs/mob-factory/worldgen.md, "Placement").
 	 */
 	public static void promotePending(Level level, BoundingBox box) {
-		for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
-			for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
-				if (level.getChunk(cx, cz) instanceof LevelChunk loaded) {
-					promotePending(loaded);
-				}
-			}
-		}
-	}
-
-	private static void promotePending(LevelChunk chunk) {
-		if (chunk.getBlockEntitiesPos().size() != chunk.getBlockEntities().size()) {
-			for (BlockPos pos : chunk.getBlockEntitiesPos()) {
-				chunk.getBlockEntity(pos);
-			}
-		}
+		io.github.bubba8587.bubbas_reworked_mobs.shared.world.CommandBuilds.promotePending(level, box);
 	}
 
 	/** Visits every loaded block entity in the chunk range (pending ones made real first, if asked); false if a chunk was skipped as unloaded. */
@@ -88,7 +73,7 @@ public final class LoadedBlockEntities {
 					continue;
 				}
 				if (promote) {
-					promotePending(loaded);
+					io.github.bubba8587.bubbas_reworked_mobs.shared.world.CommandBuilds.promotePending(loaded);
 				}
 				for (BlockEntity entity : List.copyOf(loaded.getBlockEntities().values())) {
 					visitor.accept(entity);

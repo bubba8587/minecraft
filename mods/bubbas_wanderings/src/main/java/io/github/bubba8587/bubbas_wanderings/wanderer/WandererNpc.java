@@ -2,7 +2,6 @@
 package io.github.bubba8587.bubbas_wanderings.wanderer;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.item.Item;
@@ -46,7 +46,7 @@ public abstract class WandererNpc extends WanderingTrader {
 
 	protected static void addRandomSubset(MerchantOffers offers, List<MerchantOffer> pool, int count, RandomSource random) {
 		List<MerchantOffer> copy = new ArrayList<>(pool);
-		Collections.shuffle(copy, new java.util.Random(random.nextLong()));
+		Util.shuffle(copy, random);
 		for (int i = 0; i < Math.min(count, copy.size()); i++) {
 			MerchantOffer offer = copy.get(i);
 			if (offer != null) {
