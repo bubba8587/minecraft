@@ -80,7 +80,7 @@ side: client and server
 *Main article: [[Ropes and Swinging Vines]]*
 
 - Weave **Rope** (1 Wool → 2) and **Swinging Vines** (1 Vine → 1) in a Loom, hang them from Tripwire Hooks or leaves up to 64 blocks, tie sagging spans between two anchors, and grab on to climb and swing across gaps on a rope that never stretches.
-- Natural Swinging Vines generate between canopy leaves in Jungles, Swamps, Mangrove Swamps, and Lush Caves, with a chance of fragile vines snapping mid-swing.
+- Natural Swinging Vines generate between canopy leaves in Jungles, Swamps, and Mangrove Swamps, with a chance of fragile vines snapping mid-swing.
 
 ## The Glimmer
 

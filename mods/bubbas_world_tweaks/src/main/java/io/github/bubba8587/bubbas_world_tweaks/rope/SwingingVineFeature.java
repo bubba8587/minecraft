@@ -25,6 +25,8 @@ public final class SwingingVineFeature implements Feature {
 	private static final int MAX_SPAN = 12;
 	private static final int MAX_RISE = 4;
 	private static final int MAX_LINE_CHECKS = 64;
+	/** The deepest a curtain strip hangs, as a share of its depth (the renderer varies each strip -15% to +10%). */
+	private static final double CURTAIN_VARIATION_MAX = 1.1;
 
 	private SwingingVineFeature() {
 	}
@@ -62,7 +64,7 @@ public final class SwingingVineFeature implements Feature {
 					continue;
 				}
 				lines++;
-				if (!hasClearLine(level, a.below(), b.below())) {
+				if (!hasClearSpan(level, a, b)) {
 					continue;
 				}
 				RopeAnchorEntity entity = Ropes.ROPE_ANCHOR.create(level.getLevel(), EntitySpawnReason.CHUNK_GENERATION);
@@ -109,14 +111,24 @@ public final class SwingingVineFeature implements Feature {
 		return state.getCollisionShape(level, p).isEmpty() && state.getFluidState().isEmpty() && !state.is(BlockTags.LEAVES);
 	}
 
-	private static boolean hasClearLine(WorldGenLevel level, BlockPos a, BlockPos b) {
-		Vec3 start = Vec3.atCenterOf(a);
-		Vec3 end = Vec3.atCenterOf(b);
-		int steps = Math.max(4, (int) Math.ceil(start.distanceTo(end) * 2.0));
-		for (int i = 0; i <= steps; i++) {
-			Vec3 pt = start.lerp(end, (double) i / steps);
-			if (!open(level, BlockPos.containing(pt))) {
-				return false;
+	/** Room along the whole sagging vine, as it is drawn, and under it down to the bottom of its leaf curtain. */
+	public static boolean hasClearSpan(WorldGenLevel level, BlockPos a, BlockPos b) {
+		Vec3 start = new Vec3(a.getX() + 0.5, a.getY() + 0.08, a.getZ() + 0.5);
+		Vec3 end = new Vec3(b.getX() + 0.5, b.getY() + 0.08, b.getZ() + 0.5);
+		float sag = RopeAnchorEntity.spanSag(start.subtract(end).horizontalDistance());
+		int steps = Math.max(8, (int) Math.ceil(start.distanceTo(end) * 2.0));
+		for (int i = 1; i < steps; i++) {
+			float t = (float) i / steps;
+			Vec3 pt = start.lerp(end, t).add(0.0, -4.0 * t * (1.0 - t) * sag, 0.0);
+			double depth = RopeAnchorEntity.vineCurtainDepth(t) * CURTAIN_VARIATION_MAX;
+			for (double down = 0.0; ; down = Math.min(depth, down + 0.5)) {
+				BlockPos at = BlockPos.containing(pt.x, pt.y - down, pt.z);
+				if (!at.equals(a) && !at.equals(b) && !open(level, at)) {
+					return false;
+				}
+				if (down >= depth) {
+					break;
+				}
 			}
 		}
 		return true;

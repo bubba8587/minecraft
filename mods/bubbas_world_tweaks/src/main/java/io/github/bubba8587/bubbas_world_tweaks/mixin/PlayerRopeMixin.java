@@ -31,6 +31,10 @@ abstract class PlayerRopeMixin extends LivingEntity {
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void bubbas_world_tweaks$ropeSwing(CallbackInfo ci) {
 		Player player = (Player) (Object) this;
+		if (!player.canSimulateMovement()) {
+			// Other players on this client move as the server says: no pendulum of our own fighting it
+			return;
+		}
 		RopeSwingPhysics.tick(player, this.jumping);
 		TetherLead.tick(player);
 		if (!this.level().isClientSide() && (RopeSwingPhysics.holdsRope(player) || TetherLead.carrier(player) != null)) {

@@ -362,7 +362,11 @@ public class GlimmerEntity extends PathfinderMob {
 		return new Vec3(pos.getX() + 0.5, pos.getY() + 0.25, pos.getZ() + 0.5);
 	}
 
+	/** Air or a light, in a loaded chunk (a spot in an unloaded chunk is lost, never loaded to look). */
 	private boolean spotOpen(ServerLevel server, BlockPos pos) {
+		if (!server.isLoaded(pos)) {
+			return false;
+		}
 		BlockState state = server.getBlockState(pos);
 		return state.isAir() || state.is(Blocks.LIGHT);
 	}
@@ -581,20 +585,22 @@ public class GlimmerEntity extends PathfinderMob {
 			this.clearLightBlock();
 		}
 		BlockState cur = server.getBlockState(pos);
-		if (cur.isAir() || cur.is(Blocks.LIGHT)) {
-			server.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, Mth.clamp(level, 1, 15)), Block.UPDATE_ALL);
+		boolean own = cur.is(Blocks.LIGHT) && pos.equals(this.litPos);
+		if (cur.isAir() || own) {
+			BlockState light = Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, Mth.clamp(level, 1, 15))
+					.setValue(LightBlock.WATERLOGGED, own && cur.getValue(LightBlock.WATERLOGGED));
+			server.setBlock(pos, light, Block.UPDATE_ALL);
 			this.litPos = pos.immutable();
 		}
 	}
 
+	/** Its light goes out: now, or when its chunk next loads. */
 	private void clearLightBlock() {
-		if (this.litPos != null && !this.level().isClientSide() && this.level().isLoaded(this.litPos)) {
-			BlockState state = this.level().getBlockState(this.litPos);
-			if (state.is(Blocks.LIGHT)) {
-				this.level().setBlock(this.litPos, state.getFluidState().createLegacyBlock(), Block.UPDATE_ALL);
-			}
-		}
+		BlockPos lit = this.litPos;
 		this.litPos = null;
+		if (lit != null && this.level() instanceof ServerLevel server) {
+			GlimmerLights.putOut(server, lit);
+		}
 	}
 
 	@Override
@@ -624,6 +630,12 @@ public class GlimmerEntity extends PathfinderMob {
 		super.restoreFrom(oldEntity);
 		this.litPos = null;
 		this.targetPos = null;
+		if (!this.level().isClientSide()) {
+			this.mind.go(State.FOLLOWING, "changed dimension");
+			this.entityData.set(DATA_STATE, (byte) State.FOLLOWING.ordinal());
+		}
+		this.setLightStage(0);
+		this.stageTicks = 0;
 	}
 
 	@Override

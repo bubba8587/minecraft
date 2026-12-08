@@ -601,6 +601,25 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 		super.remove(reason);
 	}
 
+	/** Old copy after a dimension change: its jukebox claim is let go in the dimension it left. */
+	@Override
+	protected void removeAfterChangingDimensions() {
+		if (this.jukebox != null && this.level() instanceof ServerLevel level && level.getPoiManager().exists(this.jukebox, AmethystGolems::isJukeboxPoi)) {
+			level.getPoiManager().release(this.jukebox);
+		}
+		this.jukebox = null;
+		super.removeAfterChangingDimensions();
+	}
+
+	/** New copy after a dimension change: the old dimension's jukeboxes mean nothing here. */
+	@Override
+	public void restoreFrom(Entity oldEntity) {
+		super.restoreFrom(oldEntity);
+		this.jukebox = null;
+		this.discJukebox = null;
+		this.setDancing(false);
+	}
+
 	// --- Dancing ---
 
 	private void setDancing(boolean dancing) {
@@ -626,6 +645,9 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 	private boolean shouldStopDancing() {
 		if (this.discJukebox == null
 				|| !this.discJukebox.closerToCenterThan(this.position(), GameEvent.JUKEBOX_PLAY.value().notificationRadius())) {
+			return true;
+		}
+		if (!this.level().isLoaded(this.discJukebox)) {
 			return true;
 		}
 		BlockState state = this.level().getBlockState(this.discJukebox);

@@ -1,6 +1,8 @@
 // dte:C5
 package io.github.bubba8587.bubbas_reworked_beacons.test;
 
+import io.github.bubba8587.bubbas_reworked_beacons.api.BeaconSlots;
+
 import io.github.bubba8587.bubbas_reworked_beacons.api.BeaconAreas;
 import io.github.bubba8587.bubbas_reworked_beacons.api.BeaconContext;
 import io.github.bubba8587.bubbas_reworked_beacons.api.BeaconMode;
@@ -132,6 +134,20 @@ public class BeaconGameTest {
 		// The upside-down beacon alone is inert
 		helper.assertTrue(helper.getBlockEntity(ceiling, BeaconBlockEntity.class).getBeamSections().isEmpty(),
 				"upside-down beacon has a beam of its own");
+		helper.succeed();
+	}
+
+	/** Another mod can't fill an upside-down beacon: it has no slot to take the item back out of. */
+	@GameTest
+	public void anUpsideDownBeaconTakesNoItemFromAnotherMod(GameTestHelper helper) {
+		BlockPos hanging = new BlockPos(2, 3, 2);
+		BlockPos upright = new BlockPos(5, 1, 5);
+		helper.setBlock(hanging, Blocks.BEACON.defaultBlockState().setValue(HangingBeacon.UPSIDE_DOWN, true));
+		helper.setBlock(upright, Blocks.BEACON);
+		ItemStack item = new ItemStack(Items.DIAMOND);
+		helper.assertTrue(!BeaconSlots.setItem(helper.getLevel(), helper.absolutePos(hanging), item), "an upside-down beacon took an item");
+		helper.assertTrue(BeaconSlots.item(helper.getLevel(), helper.absolutePos(hanging)).isEmpty(), "an upside-down beacon holds an item");
+		helper.assertTrue(BeaconSlots.setItem(helper.getLevel(), helper.absolutePos(upright), item), "an upright beacon refused an item");
 		helper.succeed();
 	}
 

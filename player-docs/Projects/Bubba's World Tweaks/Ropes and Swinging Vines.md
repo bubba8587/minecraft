@@ -10,7 +10,7 @@
 > | **Crafted at** | Loom (slot 0 — no new slot needed) |
 > | **Recipes** | 1 Wool → 2 Rope · 1 Vine → 1 Swinging Vine |
 > | **Max vertical length** | 64 blocks (8 blocks per item) |
-> | **Natural generation** | Swinging Vines in Jungle, Swamp, Mangrove Swamp, and Lush Caves |
+> | **Natural generation** | Swinging Vines in Jungle, Swamp, and Mangrove Swamp |
 
 **Rope** and **Swinging Vines** are hanging vertical lines and sagging catenary spans you can grab by the end and swing across gaps on an inelastic pendulum—no springy rubber-band bounce.
 
@@ -47,7 +47,7 @@
 
 ## Natural canopy vines
 
-- **Swinging Vines** generate naturally between canopy leaf blocks in **Jungles**, **Swamps**, **Mangrove Swamps**, and **Lush Caves**: about one every 3 to 4 chunks in a jungle, at most one per chunk.
+- **Swinging Vines** generate naturally between canopy leaf blocks in **Jungles**, **Swamps**, and **Mangrove Swamps**: about one every 3 to 4 chunks in a jungle, at most one per chunk.
 - Some natural vines are sturdy and never break; others are fragile (`25%`, `50%`, or `100%` chance to snap after swinging for about a second, dropping nothing), so watch your landing.
 
 ## Advancements
