@@ -64,7 +64,7 @@
 
 ## Items and art
 
-- Spawn eggs `wither_captain_spawn_egg` and `soulfire_blaze_spawn_egg`: the Captain's egg is vanilla's wither skeleton egg with the Captain's Helm horns on top (`textures/item/wither_captain_spawn_egg.png`, 16x + 32x, `tools-local/make_captain_egg_texture.py`); the Soulfire Blaze's is vanilla's blaze egg recoloured onto the Soulfire Blaze's soul ramp by OKLab lightness (`textures/item/soulfire_blaze_spawn_egg.png`, 16x + 32x, same script; owner, 2026-11-25). All four items are in the Reworked Mobs creative tab.
+- Spawn eggs `wither_captain_spawn_egg` and `soulfire_blaze_spawn_egg`: the Captain's egg is vanilla's wither skeleton egg with the Captain's Helm horns on top (`textures/item/wither_captain_spawn_egg.png`, 16x + 32x, `tools-local/make_captain_egg_texture.py`); the Soulfire Blaze's is vanilla's blaze egg recoloured onto the Soulfire Blaze's soul ramp by OKLab lightness (`textures/item/soulfire_blaze_spawn_egg.png`, 16x + 32x, same script; owner, 2026-11-25). All four items are in the Reworked Mobs creative tab and beside their vanilla relatives: the Captain's egg after the wither skeleton egg and the Soulfire Blaze's after the blaze egg (Spawn Eggs), the Nether Star Shard after the nether star (Ingredients), the Captain's Helm after the turtle shell (Combat) ([robbing-and-mining](undead/robbing-and-mining.md) "Creative tab").
 - Textures (16x and 32x, B16) come from `mods/bubbas_reworked_mobs/tools-local/make_captain_textures.py`: Soulfire Blaze, Nether Star Shard, helm icon, helm worn layer, horn texture. Rows in `docs/art-todo.md`.
 
 ## Prior art
