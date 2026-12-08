@@ -152,4 +152,46 @@ public class BubbasWanderingsReports {
 		String path = key.identifier().getPath().replace('_', ' ');
 		return Character.toUpperCase(path.charAt(0)) + path.substring(1);
 	}
+
+	/** Every creative tab entry of ours with its vanilla neighbours, and any item of ours in no tab (all our mods are loaded with -PallOurMods). */
+	@GameTest
+	public void creativeTabs(GameTestHelper helper) {
+		var level = helper.getLevel();
+		net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(level.enabledFeatures(), true, level.registryAccess());
+		Report report = Report.named("creativeTabs");
+		java.util.Set<net.minecraft.world.item.Item> shown = new java.util.HashSet<>();
+		for (var tab : net.minecraft.world.item.CreativeModeTabs.tabs()) {
+			if (tab.getType() != net.minecraft.world.item.CreativeModeTab.Type.CATEGORY) {
+				continue;
+			}
+			List<net.minecraft.world.item.ItemStack> items = new ArrayList<>(tab.getDisplayItems());
+			String tabId = String.valueOf(net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab));
+			boolean ours = tabId.startsWith("bubbas_");
+			List<List<String>> rows = new ArrayList<>();
+			for (int i = 0; i < items.size(); i++) {
+				var stack = items.get(i);
+				shown.add(stack.getItem());
+				String id = String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()));
+				if (!ours && !id.startsWith("bubbas_")) {
+					continue;
+				}
+				String before = i > 0 ? String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(items.get(i - 1).getItem())) : "-";
+				String after = i + 1 < items.size() ? String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(items.get(i + 1).getItem())) : "-";
+				rows.add(List.of(String.valueOf(i), stack.getHoverName().getString(), id, ours ? "" : before + " / " + after));
+			}
+			if (!rows.isEmpty()) {
+				report.line("Tab " + tabId + " (" + tab.getDisplayName().getString() + ", " + items.size() + " entries)");
+				report.table(List.of("#", "Name", "Item", "Between"), rows);
+				report.blank();
+			}
+		}
+		for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+			String id = String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item));
+			if (id.startsWith("bubbas_") && !shown.contains(item)) {
+				report.flag("In no creative tab: " + id);
+			}
+		}
+		report.write();
+		helper.succeed();
+	}
 }
