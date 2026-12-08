@@ -21,4 +21,9 @@ public class StructuresMilestoneGameTest {
 	public void flagpoleBuilt(GameTestHelper helper) {
 		new StructureSitesGameTest().flagpoleBuilt(helper);
 	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 40)
+	public void glideRingBuilt(GameTestHelper helper) {
+		new StructureSitesGameTest().glideRingBuilt(helper);
+	}
 }

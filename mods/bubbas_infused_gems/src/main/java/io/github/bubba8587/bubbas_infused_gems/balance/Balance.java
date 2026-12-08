@@ -36,6 +36,8 @@ public final class Balance {
 	public final double weaponSplit;
 	public final List<Infusion> infusions = new ArrayList<>();
 	public final Map<String, Double> armorMaterials = new LinkedHashMap<>();
+	/** Gear whose name carries no material, by item id: the material whose numbers it copies. */
+	public final Map<String, String> gearMaterials = new LinkedHashMap<>();
 	public final Map<Integer, Double> run = new LinkedHashMap<>();
 	public final Map<String, Double> weaponMaterials = new LinkedHashMap<>();
 	public final Map<String, Double> grades = new LinkedHashMap<>();
@@ -150,6 +152,9 @@ public final class Balance {
 					i.get("item").getAsString(), i.get("factor").getAsDouble()));
 		}
 		o.getAsJsonObject("armor_materials").entrySet().forEach(e -> this.armorMaterials.put(e.getKey(), e.getValue().getAsDouble()));
+		if (o.has("gear_materials")) {
+			o.getAsJsonObject("gear_materials").entrySet().forEach(e -> this.gearMaterials.put(e.getKey(), e.getValue().getAsString()));
+		}
 		o.getAsJsonObject("run").entrySet().forEach(e -> this.run.put(Integer.parseInt(e.getKey()), e.getValue().getAsDouble()));
 		o.getAsJsonObject("weapon_materials").entrySet().forEach(e -> this.weaponMaterials.put(e.getKey(), e.getValue().getAsDouble()));
 		o.getAsJsonObject("grades").entrySet().forEach(e -> this.grades.put(e.getKey(), e.getValue().getAsDouble()));

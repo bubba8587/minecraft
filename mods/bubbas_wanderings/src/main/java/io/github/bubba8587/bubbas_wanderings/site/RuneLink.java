@@ -30,6 +30,9 @@ public final class RuneLink {
 
 		/** A solved pattern: its runes on this face around {@code centre} light up, glyphs flying to {@code toward}, then vanish. */
 		void glowAndVanish(ServerLevel level, BlockPos centre, Direction face, BlockPos toward);
+
+		/** A solved monolith: every carved side of these pillars' columns, within {@code reach} up or down, lights up and vanishes together. */
+		void glowAndVanishColumns(ServerLevel level, java.util.List<BlockPos> pillars, int reach, BlockPos toward);
 	}
 
 	private static final @Nullable Carvings LINK = new TotemsRunes();
@@ -86,30 +89,12 @@ public final class RuneLink {
 			return;
 		}
 		if (site.kind() == Site.Kind.RUNE_MONOLITH) {
-			for (BlockPos pillar : new BlockPos[] {site.pos(), site.ref()}) {
-				for (Direction d : Direction.Plane.HORIZONTAL) {
-					monolithSide(level, pillar, d, payAt);
-				}
-			}
+			LINK.glowAndVanishColumns(level, java.util.List.of(site.pos(), site.ref()), WanderingsTuning.MONOLITH_HEIGHT, payAt);
 			return;
 		}
 		Direction face = site.runeFace(level);
 		if (face != null) {
 			LINK.glowAndVanish(level, site.pos(), face, payAt);
-		}
-	}
-
-	/** One side of a monolith pillar: each unbroken run of carved faces up its column lights and vanishes (a rune scraped off splits a run). */
-	private static void monolithSide(ServerLevel level, BlockPos cell, Direction face, BlockPos payAt) {
-		boolean inRun = false;
-		int reach = WanderingsTuning.MONOLITH_HEIGHT;
-		for (int dy = -reach; dy <= reach; dy++) {
-			BlockPos p = cell.above(dy);
-			boolean carved = LINK.at(level, p, face) >= 0;
-			if (carved && !inRun) {
-				LINK.glowAndVanish(level, p, face, payAt);
-			}
-			inRun = carved;
 		}
 	}
 }

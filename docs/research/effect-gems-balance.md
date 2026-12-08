@@ -228,7 +228,7 @@ Each armor piece and weapon a mob spawns with gets gems with the chance below; t
 
 | Who | Level | Chance per armor piece or weapon | Gems |
 |---|---|---|---|
-| Mobs spawning in ancient cities, bastions, end cities, woodland mansions, ocean monuments, nether fortresses, pillager outposts and deepsea fortresses | hard | 7% | 1-2 |
+| Mobs spawning in ancient cities, bastions, end cities, woodland mansions, ocean monuments, nether fortresses, pillager outposts, deep-sea fortresses, monster camps, Nether outposts, crypt yards and relic vaults | hard | 7% | 1-2 |
 | Raid mobs (pillagers, vindicators... in a raid) | hard | 7% | 1-2 |
 | Raid captains (the same rate) | hard | 7% | 1-2 |
 | Piglins elsewhere | rare | 1.5% | 1 |

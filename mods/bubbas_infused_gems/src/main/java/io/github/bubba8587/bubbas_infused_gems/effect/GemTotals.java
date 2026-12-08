@@ -49,7 +49,12 @@ public record GemTotals(Map<String, Double> totals, Map<String, Integer> drawbac
 		if (stack.isEmpty()) {
 			return null;
 		}
-		String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+		var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+		String named = Balance.get().gearMaterials.get(id.toString());
+		if (named != null) {
+			return named;
+		}
+		String path = id.getPath();
 		for (String m : Balance.get().armorMaterials.keySet()) {
 			String prefix = m.equals("gold") ? "golden" : m;
 			if (path.startsWith(prefix + "_")) {

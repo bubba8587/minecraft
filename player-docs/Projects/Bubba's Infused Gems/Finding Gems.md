@@ -60,7 +60,7 @@
 
 | Mob | Chance per armor piece or weapon | Level |
 |---|---|---|
-| Mobs that spawn inside an ancient city, bastion, end city, woodland mansion, ocean monument, nether fortress, pillager outpost or deepsea fortress | 7% | Hard |
+| Mobs that spawn inside an ancient city, bastion, end city, woodland mansion, ocean monument, nether fortress, pillager outpost, Deep-Sea Fortress, monster camp, Nether outpost, crypt yard or relic vault | 7% | Hard |
 | Raid pillagers and vindicators | 7% | Hard |
 | Piglins anywhere else (armor, swords and crossbows) | 1.5% | Rare |
 | Every other mob that spawns with armor or a weapon: zombies, husks, drowned (tridents), skeletons and strays (bows) | 1% | Common |

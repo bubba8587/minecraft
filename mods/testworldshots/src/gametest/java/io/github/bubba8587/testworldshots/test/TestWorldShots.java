@@ -80,7 +80,7 @@ public class TestWorldShots implements FabricClientGameTest {
 	/**
 	 * Whether this part of the tour runs: `-PclientTests=cairns,creepers` photographs only those stations (each part
 	 * still loads the world, ~20 s); without the property (or with -PmilestoneTests alone) every part runs. Parts: hub,
-	 * preview, creepers, cairns, graveyard, loot, arena, crafting, tower, gems, grounds, showcase.
+	 * preview, creepers, cairns, graveyard, loot, arena, crafting, tower, gems, grounds, showcase, newwing.
 	 */
 	private static boolean part(String name) {
 		String only = System.getProperty("bubba.clientTests", "").trim();
@@ -216,6 +216,39 @@ public class TestWorldShots implements FabricClientGameTest {
 			shot("showcase_nest_cave", 27, -49.4, 241, 27, -41, 247);
 			shot("showcase_giant_grove", -33, -47, 233, -33, -46, 246);
 		}
+		if (part("newwing")) {
+			newWing();
+		}
+	}
+
+	/** The New Wing, east of the hub (x 112..184, z -24..26; specs/testworld/new-wing.md): each station, its signs and kit chests. */
+	private void newWing() {
+		shot("newwing_overview", 128, -38, 34, 150, -60, 0);
+		shot("newwing_signs", 135, -58.4, 4.5, 135, -59.5, 1);
+		// Golem Yard (x 112..142, z -24..0): Amethyst, Scuttler, Stoker, then the Tether Golem's gondola.
+		shot("newwing_golems_yard", 127, -48, 6, 126, -60, -10);
+		shot("newwing_golems_amethyst_stoker", 120.5, -57, 3, 120.5, -60, -5);
+		shot("newwing_golems_scuttler", 117.5, -55, -9, 117.5, -60, -17.5);
+		shot("newwing_golems_tether", 124, -50, -13, 134, -54, -12);
+		chest("newwing_golems_chest", 134, -60, -1);
+		// Rope and Swinging Vines course (x 146..180, z -24..0): loom bench, hook towers, jungle canopy.
+		shot("newwing_ropes_course", 158, -48, 6, 163, -55, -14);
+		shot("newwing_ropes_signs", 151, -58.2, 2.5, 151, -59.5, -2);
+		shot("newwing_ropes_towers", 157.5, -51, -6, 157.5, -52, -15);
+		shot("newwing_vines_canopy", 173, -52, 0, 173, -53, -14);
+		chest("newwing_ropes_chest", 151, -60, -2);
+		// The Glimmer Cave (x 112..132, z 6..26): its sign and kit, then inside the sealed room.
+		shot("newwing_glimmer_sign", 119, -58.4, 4, 119, -59.5, 7);
+		shot("newwing_glimmer_inside", 120.5, -57, 11.5, 120.5, -58, 16.5);
+		// Wanderers plaza (x 138..164, z 6..24): the four stalls and their signs.
+		shot("newwing_wanderers_plaza", 151, -54, 3, 151, -59, 14);
+		shot("newwing_wanderers_signs", 151, -57.6, 8, 151, -59.5, 12);
+		chest("newwing_wanderers_chest", 152, -60, 7);
+		// Lava fishing and Reworked Mining (x 166..184, z 6..24).
+		shot("newwing_lava_fishing", 171.5, -54, 6, 171.5, -61, 12.5);
+		chest("newwing_lava_fishing_chest", 170, -60, 7);
+		shot("newwing_mining_bench", 175.5, -54.5, 10, 181, -59, 15.5);
+		chest("newwing_mining_chest", 181, -60, 7);
 	}
 
 	/** Stone generators (x 40..45, z 96..106): mines each slot, pours lava in the crying obsidian bay's pit, checks what forms. */

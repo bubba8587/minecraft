@@ -65,7 +65,9 @@ XZ = re.compile(r"\[(-?\d+), (?:~|-?\d+), (-?\d+)\]")
 
 CAMP_KINDS = ["skeleton", "zombie", "husk", "stray", "bogged"]
 CAMP_SIGN_OFFSET = 3
-NETHER = "Nether outpost"  # the one example in the Nether: its locate, loading and sign run there
+NETHER = "Nether outpost"  # Nether examples: their locate, loading and sign run there
+SOULFIRE = "Soulfire Lava"
+NETHER_LABELS = (NETHER, SOULFIRE)
 IN_NETHER = "execute in minecraft:the_nether "
 
 
@@ -85,6 +87,15 @@ def check_camp_kinds(s, examples):
 def locate_at(s, x, z, what):
     """`locate <what>` from (x, z): the found (x, z), or None."""
     for l in ask(s, f"execute positioned {x} 0 {z} run locate {what}"):
+        m = XZ.search(l)
+        if m:
+            return int(m.group(1)), int(m.group(2))
+    return None
+
+
+def locate_nether(s, x, z, what):
+    """`locate <what>` in the Nether from (x, z): the found (x, z), or None."""
+    for l in ask(s, IN_NETHER + f"positioned {x} 64 {z} run locate {what}"):
         m = XZ.search(l)
         if m:
             return int(m.group(1)), int(m.group(2))
@@ -135,6 +146,14 @@ def find_examples(s):
     add("Cairn", "(endermen)", mod_locate(s, "cairn", r"Cairn site at (-?\d+) -?\d+ (-?\d+)"))
     add("Giant spiders", "old growth taiga", locate_at(s, 0, 0, "biome minecraft:old_growth_spruce_taiga")
         or locate_at(s, 0, 0, "biome minecraft:old_growth_pine_taiga"))
+    # Bubba's Wander structures (each pays once when solved; specs/wanderings/).
+    for name, label in (("wishing_well", "Wishing well"), ("flagpole", "Flagpole"), ("look_through", "Look-through"),
+                        ("glide_arch", "Glide ring")):
+        add(label, "(Wander)", locate_at(s, 0, 0, f"structure bubbas_wanderings:{name}"))
+    # World Tweaks: a Deep-Sea Fortress (the sign lands on the sea over it), and Soulfire Lava pools in a Nether soul
+    # sand valley (the sign drops the player on solid ground there, pools all round).
+    add("Deep-Sea", "Fortress", locate_at(s, 0, 0, "structure bubbas_world_tweaks:deepsea_fortress"))
+    add(SOULFIRE, "(soul sand valley)", locate_nether(s, 0, 0, "biome minecraft:soul_sand_valley"))
     return out
 
 
@@ -158,7 +177,7 @@ def wait_loaded_nether(s, x1, z1, x2, z2, secs=300):
 def load_around(s, examples):
     for l1, _, x, z, _ in examples:
         box = (x - LOAD_RADIUS, z - LOAD_RADIUS, x + LOAD_RADIUS, z + LOAD_RADIUS)
-        if l1 == NETHER:
+        if l1 in NETHER_LABELS:
             s._run([("load", IN_NETHER + "run forceload add %d %d %d %d" % box)], True, 40)
             wait_loaded_nether(s, *box)
             continue
@@ -184,7 +203,7 @@ def with_heights(s, examples):
     """Every example gets a fixed height, so its sign is a plain tp (a heightmap lookup at click time needs the chunk loaded)."""
     out = []
     for l1, l2, x, z, y in examples:
-        if y is None:
+        if y is None and l1 not in NETHER_LABELS:
             y = surface_y(s, x, z)
             print(f"  {l1} {l2}: surface y {y}")
         out.append((l1, l2, x, z, y))
@@ -208,7 +227,8 @@ def place_giants(s, examples):
 
 
 def sign_cmd(dx, l1, l2, x, z, y=None):
-    tp = (f"execute in minecraft:the_nether run tp @s {x} {y + 1} {z}" if l1 == NETHER
+    tp = (f"execute in minecraft:the_nether run spreadplayers {x} {z} 0 8 under 100 false @s" if l1 in NETHER_LABELS and y is None
+          else f"execute in minecraft:the_nether run tp @s {x} {y + 1} {z}" if l1 in NETHER_LABELS
           else f"tp @s {x} {y + 1} {z}" if y is not None
           else f"execute positioned {x} 0 {z} positioned over motion_blocking_no_leaves run tp @s ~ ~1 ~")
     return (f"execute positioned 0 0 0 positioned over motion_blocking_no_leaves run setblock ~{dx} ~ ~3 "

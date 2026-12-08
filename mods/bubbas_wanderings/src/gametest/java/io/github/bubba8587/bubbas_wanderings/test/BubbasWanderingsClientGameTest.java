@@ -218,7 +218,15 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 		});
 		built(context, sp, server, base.offset(80, 0, 210), "sites-lone-packed-ice", 1, "minecraft:desert", (level, c) -> loneUntil(level, c, Blocks.SAND, Blocks.PACKED_ICE));
 		built(context, sp, server, base.offset(120, 0, 210), "sites-lone-sandstone", 1, "minecraft:forest", (level, c) -> loneUntil(level, c, Blocks.GRASS_BLOCK, Blocks.SANDSTONE));
+		built(context, sp, server, base.offset(0, 0, 290), "sites-offering-pedestals", 3, "minecraft:plains",
+				(level, c) -> surfaceUntil(level, c, Blocks.GRASS_BLOCK, false, Site.Kind.OFFERING_PEDESTALS));
+		built(context, sp, server, base.offset(40, 0, 290), "sites-rune-monolith", 4, null,
+				(level, c) -> surfaceUntil(level, c, Blocks.GRASS_BLOCK, false, Site.Kind.RUNE_MONOLITH));
+		built(context, sp, server, base.offset(80, 0, 290), "sites-hanging-bell", 1, "minecraft:plains",
+				(level, c) -> surfaceUntil(level, c, Blocks.GRASS_BLOCK, true, Site.Kind.HANGING_BELL));
 		server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
+		cave(context, sp, server, base.offset(0, 0, 330), "sites-offering-pedestals-cave", Site.Kind.OFFERING_PEDESTALS, 0, 4, (level, c) -> c);
+		cave(context, sp, server, base.offset(40, 0, 330), "sites-hanging-bell-cave", Site.Kind.HANGING_BELL, 0, BELL_ROOM, (level, c) -> c);
 		cave(context, sp, server, base.offset(0, 0, 250), "sites-campfire-cave", Site.Kind.CAMPFIRE, 0, (level, c) -> c);
 		cave(context, sp, server, base.offset(40, 0, 250), "sites-pattern-cave", Site.Kind.PATTERN, 0, (level, c) -> c);
 		cave(context, sp, server, base.offset(80, 0, 250), "sites-stepping-stones-cave", Site.Kind.STEPPING_STONES, 1, (level, c) -> {
@@ -255,12 +263,21 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 	/** A cave site in a stone room: {@code floor} picks the floor (or lake surface) from the room's middle; a player's-eye shot of it. */
 	private static void cave(ClientGameTestContext context, TestSingleplayerContext sp, TestServerContext server, BlockPos at, String shot, Site.Kind kind, int seed,
 			java.util.function.BiFunction<ServerLevel, BlockPos, BlockPos> floor) {
+		cave(context, sp, server, at, shot, kind, seed, 4, floor);
+	}
+
+	/** A cave room's height for a hanging bell: a bell wants its chain and a clear drop under it. */
+	private static final int BELL_ROOM = 15;
+
+	/** A cave site in a stone room {@code height} + 1 blocks high (see the shorter form). */
+	private static void cave(ClientGameTestContext context, TestSingleplayerContext sp, TestServerContext server, BlockPos at, String shot, Site.Kind kind, int seed,
+			int height, java.util.function.BiFunction<ServerLevel, BlockPos, BlockPos> floor) {
 		BlockPos c = new BlockPos((at.getX() & ~15) + 8, Y, (at.getZ() & ~15) + 8);
 		Vec3[] eye = new Vec3[2];
 		server.runOnServer(s -> {
 			ServerLevel level = s.overworld();
-			BlockPos.betweenClosed(c.offset(-ROOM - 1, -3, -ROOM - 1), c.offset(ROOM + 1, 8, ROOM + 1)).forEach(p -> level.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState()));
-			BlockPos.betweenClosed(c.offset(-ROOM, 0, -ROOM), c.offset(ROOM, 4, ROOM)).forEach(p -> level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState()));
+			BlockPos.betweenClosed(c.offset(-ROOM - 1, -3, -ROOM - 1), c.offset(ROOM + 1, height + 4, ROOM + 1)).forEach(p -> level.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState()));
+			BlockPos.betweenClosed(c.offset(-ROOM, 0, -ROOM), c.offset(ROOM, height, ROOM)).forEach(p -> level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState()));
 			level.setBlockAndUpdate(c.offset(3, -1, -2), Blocks.ANDESITE.defaultBlockState());
 			level.setBlockAndUpdate(c.offset(-2, 4, 3), Blocks.TUFF.defaultBlockState());
 			BlockPos f = floor.apply(level, c);
@@ -273,7 +290,8 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 			}
 			Direction face = kind == Site.Kind.RUNE_PATTERN ? site.runeFace(level) : null;
 			Vec3 target = Vec3.atCenterOf(site.pos());
-			eye[0] = face != null ? target.add(face.getStepX() * 4.5, 0.6, face.getStepZ() * 4.5) : Vec3.atCenterOf(c).add(0, 2.2, -ROOM + 1.5);
+			eye[0] = face != null ? target.add(face.getStepX() * 4.5, 0.6, face.getStepZ() * 4.5)
+					: kind == Site.Kind.HANGING_BELL ? target.add(0, -2, -ROOM + 1.5) : Vec3.atCenterOf(c).add(0, 2.2, -ROOM + 1.5);
 			eye[1] = target;
 		});
 		Vec3 d = eye[1].subtract(eye[0]);
@@ -293,6 +311,21 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 
 	private static void water(ServerLevel level, BlockPos from, BlockPos to) {
 		BlockPos.betweenClosed(from, to).forEach(p -> level.setBlockAndUpdate(p, Blocks.WATER.defaultBlockState()));
+	}
+
+	/** A surface site of this kind on an island of this ground (with a 3 by 3 hill if asked), rolled until one fits. */
+	private static Site surfaceUntil(ServerLevel level, BlockPos c, net.minecraft.world.level.block.Block ground, boolean hill, Site.Kind kind) {
+		island(level, c, ground);
+		if (hill) {
+			BlockPos.betweenClosed(c.offset(-1, 1, -1), c.offset(1, 2, 1)).forEach(p -> level.setBlockAndUpdate(p, ground.defaultBlockState()));
+		}
+		for (int i = 0; i < 40; i++) {
+			Site site = SitePlacer.surface(level, RandomSource.create(i * 0x9E3779B97F4A7C15L), kind, c.getX(), c.getZ());
+			if (site != null) {
+				return site;
+			}
+		}
+		return null;
 	}
 
 	/** A lone block on a small hill of this ground, rolled until it is the wanted block. */

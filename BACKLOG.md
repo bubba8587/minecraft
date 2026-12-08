@@ -17,6 +17,7 @@ Each with the default that stands until the owner says otherwise.
 ## Agent work
 
 ### Bubba's Reworked Mobs
+- **Monster camp reads terrain 2 chunks out during features** (seen building the natural world, seed 20261122, 2026-12-08): vanilla logs "Detected unsafe terrain read during worldgen: reading from chunk [-105, 66] while generating chunk [-107, 67] (distance: 2, write radius: 1), step: features, structure monster_camp" 5 times at the bogged camp, which fails `tools/build-naturalworld.py`. A camp piece reads past its write radius; keep every read inside the chunk box ± 1 (`specs/monster-camps/README.md`).
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
 - **Ancient Fabricators:** a test world station.
@@ -25,7 +26,6 @@ Each with the default that stands until the owner says otherwise.
 - Player docs: a gem-in-beacon screen screenshot (client test) once the beacon screen is final.
 
 ### Bubba's World Tweaks
-- **Rope grip in multiplayer** (audit 2026-12-08, 2.3): the server and the holder's client each latch the grip themselves; the client latches when the grab reaches it, a round trip later, so mid-fall it holds 1-2 blocks lower than the server thinks, and the server's pull on the player and its taut count (vine snap, `rope_swung`, wall damage) disagree with what the player sees. Plan: the server follows the authoritative client's hand distance when hanging (no server-side pull on a real player), keeping server physics for mock players so `RopeGameTest` still drives it (`specs/world-tweaks/ropes-and-vines.md`, Grip).
 
 ### Test world
 - **Rope course station:** build a swing course in the test world. Owner's measured spacing (2026-12-04): a sprint-jump onto a 3-block rope carries to another 3-block rope with 11 blocks between them, so space the hooks from that and include one gap at that limit; also a long rope to climb and slide, a wall to swing into, a rope through water, and a hook over a drop for an Elytra leap.

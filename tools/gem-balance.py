@@ -127,7 +127,14 @@ WEAPON_MATERIALS = {
 # Materials from our other mods (B22 oneModSet): not in vanilla's source, read from the mod's code by check_mod_gear
 MODDED_MATERIALS = {"quartz"}
 # Socketable gear from our mods that matches no material on purpose: it counts as a lone iron piece
-UNMATCHED_GEAR = {"captains_helm": "Reworked Mobs' one-off captain's helm, a helmet alone"}
+UNMATCHED_GEAR = {}
+# Gear from our mods whose name carries no material, given the material whose numbers it copies: (item id, material, why).
+# check_mod_gear reads the item's code to confirm the copy.
+GEAR_MATERIAL = {
+	"captains_helm": ("bubbas_reworked_mobs:captains_helm", "netherite",
+		"Reworked Mobs' Wither Captain's helm: netherite's durability, defense, toughness and knockback resistance (ModItems.CAPTAINS_HELM_MATERIAL)",
+		r"CAPTAINS_HELM_MATERIAL = new [\w.]*ArmorMaterial\((?:\s*[\w.]*ArmorMaterials\.NETHERITE\.\w+\(\),){7}"),
+}
 WEAPON_LADDER = ["wood", "stone", "copper", "iron", "diamond", "netherite"]
 WEAPON_FIXED = {  # no material: diamond-level, since they can't be upgraded to netherite (open question)
 	"bow":      (0.93, "no material; ranged, keeps its distance"),
@@ -809,15 +816,18 @@ LOOT_PLACES = [
 # other mob, level, chance per piece)
 # Owner (2026-11-15, review C): ordinary spawns are rare, harder areas keep more. The first matching row applies.
 HARD_AREA_STRUCTURES = ["minecraft:ancient_city", "minecraft:bastion_remnant", "minecraft:end_city", "minecraft:mansion",
-	"minecraft:monument", "minecraft:fortress", "minecraft:pillager_outpost", "bubbas_world_tweaks:deepsea_fortress"]
-# Written as a structure tag; World Tweaks is in Infused Gems' depends (B22 oneModSet)
+	"minecraft:monument", "minecraft:fortress", "minecraft:pillager_outpost", "bubbas_world_tweaks:deepsea_fortress",
+	# Our own hostile structures, counted like vanilla's: monster camps, the Nether outpost, crypt yards and relic vaults
+	"bubbas_reworked_mobs:monster_camp", "bubbas_reworked_mobs:nether_outpost", "bubbas_reworked_mobs:crypt_yard",
+	"bubbas_totems_artifacts:relic_vault"]
+# Written as a structure tag; World Tweaks, Reworked Mobs and Totems & Artifacts are in Infused Gems' depends (B22 oneModSet)
 HARD_AREA_TAG = "bubbas_infused_gems:gem_hard_areas"
 MOB_GEMS_HARD_AREA = 0.07     # mobs spawning in those structures
 MOB_GEMS_RAID = 0.07          # raid mobs
 MOB_GEMS_PIGLIN = 0.015       # piglins elsewhere
 MOB_GEMS_ORDINARY = 0.01      # every other mob with spawn armor or a weapon
 MOB_GEMS = [
-	("Mobs spawning in ancient cities, bastions, end cities, woodland mansions, ocean monuments, nether fortresses, pillager outposts and deepsea fortresses",
+	("Mobs spawning in ancient cities, bastions, end cities, woodland mansions, ocean monuments, nether fortresses, pillager outposts, deep-sea fortresses, monster camps, Nether outposts, crypt yards and relic vaults",
 		{"minecraft:location": {"structures": "#" + HARD_AREA_TAG}}, "hard", MOB_GEMS_HARD_AREA),
 	("Raid mobs (pillagers, vindicators... in a raid)", {"minecraft:type_specific/raider": {"has_raid": True}}, "hard", MOB_GEMS_RAID),
 	("Raid captains (the same rate)", {"minecraft:type_specific/raider": {"has_raid": True, "is_captain": True}}, "hard", MOB_GEMS_RAID),
@@ -1959,6 +1969,7 @@ def export_data():
 		"infusion": [{"level": i + 1, "numeral": INFUSION[b], "base": b, "item": BASE_ITEMS[b], "factor": f}
 			for i, (b, _, f, _) in enumerate(BASE_GEMS)],
 		"armor_materials": {m: f for m, (f, _) in MATERIALS.items()}, "helmet_only": sorted(HELMET_ONLY),
+		"gear_materials": {item: m for item, m, *_ in GEAR_MATERIAL.values()},
 		"run": {str(k): v for k, v in RUN.items()},
 		"weapon_materials": WEAPON_ALL,
 		"grades": GRADES, "form_max_tier": FORM_MAX_TIER, "tier_min_shelves": {str(k): v for k, v in TIER_MIN_SHELVES.items()},
@@ -2138,9 +2149,14 @@ def check_mod_gear(errors, notes):
 		for name, kind in re.findall(r'register\(\s*"(\w+)"[^;]*?\.(humanoidArmor|sword|axe|spear)\(', text, re.S):
 			seen += 1
 			known = armor if kind == "humanoidArmor" else weapon
+			if name in GEAR_MATERIAL:
+				pattern = GEAR_MATERIAL[name][3]
+				if not re.search(pattern, text):
+					errors.append(f"gear: {name} in {f.relative_to(ROOT)} no longer copies {GEAR_MATERIAL[name][1]}'s numbers; fix GEAR_MATERIAL")
+				continue
 			if name not in UNMATCHED_GEAR and not any(name.startswith(p) for p in known):
 				errors.append(f"gear: {f.relative_to(ROOT)} registers {name} ({kind}) with no gem material; add it to "
-					+ ("MATERIALS" if kind == "humanoidArmor" else "WEAPON_MATERIALS") + " or UNMATCHED_GEAR")
+					+ ("MATERIALS" if kind == "humanoidArmor" else "WEAPON_MATERIALS") + ", GEAR_MATERIAL or UNMATCHED_GEAR")
 	notes.append(f"gear: {seen} armor pieces and weapons from our mods, each with a gem material (or listed as unmatched)")
 
 def check_loot(errors, notes):

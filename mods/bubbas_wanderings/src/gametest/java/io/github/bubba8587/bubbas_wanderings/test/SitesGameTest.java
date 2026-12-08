@@ -799,16 +799,23 @@ public class SitesGameTest {
 		helper.succeed();
 	}
 
-	/** Surface rune monolith: wrong rune pays nothing; matching a rotated twin face pays once and vanishes. */
+	/** Surface rune monolith: wrong rune pays nothing; matching a rotated twin face pays once, and every carved side of both pillars lights and vanishes together. */
 	public void runeMonolithPaysOnce(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos ref = helper.absolutePos(MID.west(2));
 		BlockPos blank = helper.absolutePos(MID.east(2));
 		helper.setBlock(MID.west(2), Blocks.STONE);
 		helper.setBlock(MID.east(2), Blocks.STONE);
+		helper.setBlock(MID.west(2).above(), Blocks.STONE);
+		helper.setBlock(MID.east(2).above(), Blocks.STONE);
 		var runes = RuneLink.get();
 		int want = 2;
 		runes.carve(level.getChunk(ref), ref, Direction.NORTH, want);
+		List<Object[]> others = List.of(new Object[] {ref, Direction.SOUTH}, new Object[] {ref.above(), Direction.NORTH}, new Object[] {blank, Direction.WEST},
+				new Object[] {blank.above(), Direction.EAST});
+		for (Object[] o : others) {
+			runes.carve(level.getChunk((BlockPos) o[0]), (BlockPos) o[0], (Direction) o[1], 5);
+		}
 		Sites.add(level.getChunkAt(blank), new Site(Site.Kind.RUNE_MONOLITH, blank, ref, Direction.EAST, List.of(ref.relative(Direction.NORTH))));
 		ItemStack chisel = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(RuneLink.TOTEMS, "chisel")));
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -822,7 +829,11 @@ public class SitesGameTest {
 		chisel.useOn(click);
 		check(helper, 1, "carving the matching rune on a rotated monolith face");
 		var lit = io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.near(level, ref, 0);
-		helper.assertTrue(lit.size() == 1 && lit.getFirst().lit(), "the twin's rune lights when the monolith is solved: " + lit);
+		helper.assertTrue(lit.size() == 2 && lit.stream().allMatch(f -> f.lit()), "the twin's runes light when the monolith is solved: " + lit);
+		for (Object[] o : others) {
+			var here = io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.near(level, (BlockPos) o[0], 0).stream().filter(f -> f.face() == o[1]).toList();
+			helper.assertTrue(here.size() == 1 && here.getFirst().lit(), "the rune on " + o[1] + " of " + o[0] + " lights too: " + here);
+		}
 		BlockPos glyphsTo = io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.glyphsTo(level, ref, Direction.NORTH);
 		helper.assertTrue(glyphsTo != null && level.getBlockState(glyphsTo).isAir(),
 				"the lit twin's glyphs fly to the air where the Wanderite popped out: " + glyphsTo);
@@ -830,6 +841,9 @@ public class SitesGameTest {
 		check(helper, 1, "carving on after it paid");
 		helper.runAfterDelay(io.github.bubba8587.bubbas_wanderings.WanderingsTuning.RUNE_GLOW_TICKS + 2, () -> {
 			helper.assertTrue(runes.at(level, ref, Direction.NORTH) < 0, "the twin's rune vanished after its glow");
+			for (Object[] o : others) {
+				helper.assertTrue(runes.at(level, (BlockPos) o[0], (Direction) o[1]) < 0, "the rune on " + o[1] + " of " + o[0] + " vanished too");
+			}
 			helper.succeed();
 		});
 	}
