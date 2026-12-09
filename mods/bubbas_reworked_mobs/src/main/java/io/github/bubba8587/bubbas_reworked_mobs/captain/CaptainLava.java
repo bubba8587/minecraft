@@ -113,10 +113,13 @@ final class CaptainLava {
 		input.read(PLACED_KEY, BlockPos.CODEC.listOf()).ifPresent(this.placed::addAll);
 	}
 
-	/** A floor spot round it, towards its target, clear for lava. */
+	/** Its first pool at its feet; the rest floor spots round it, towards its target, clear for lava. */
 	private @Nullable BlockPos findSpot(ServerLevel level) {
+		BlockPos feet = this.captain.blockPosition();
+		if (this.warned == 1 && clearForLava(level, feet)) {
+			return feet;
+		}
 		LivingEntity target = this.captain.getTarget();
-		double minSqr = CaptainTuning.LAVA_MIN_DISTANCE * CaptainTuning.LAVA_MIN_DISTANCE;
 		for (int i = 0; i < CaptainTuning.LAVA_TRIES; i++) {
 			Vec3 spot = target != null
 					? LandRandomPos.getPosTowards(this.captain, CaptainTuning.LAVA_RANGE, CaptainTuning.LAVA_RANGE_Y, target.position())
@@ -125,10 +128,7 @@ final class CaptainLava {
 				continue;
 			}
 			BlockPos pos = BlockPos.containing(spot);
-			if (pos.distToCenterSqr(this.captain.position()) < minSqr || this.warnings.stream().anyMatch(w -> w.pos().equals(pos))) {
-				continue;
-			}
-			if (clearForLava(level, pos)) {
+			if (this.warnings.stream().noneMatch(w -> w.pos().equals(pos)) && clearForLava(level, pos)) {
 				return pos;
 			}
 		}

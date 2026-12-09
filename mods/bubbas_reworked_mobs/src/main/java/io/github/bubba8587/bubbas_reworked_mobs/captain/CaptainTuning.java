@@ -63,10 +63,9 @@ public final class CaptainTuning {
 	public static final int LAVA_INTERVAL = 20;
 	/** Ticks a spot bubbles with souls before the lava wells up (its tell). */
 	public static final int LAVA_WARNING = 15;
-	/** Pools are found up to this far out (horizontal, vertical; vanilla LandRandomPos), towards its target, and no closer than LAVA_MIN_DISTANCE. */
-	public static final int LAVA_RANGE = 6;
+	/** The first pool is at its feet; the rest up to this far out (horizontal, vertical; vanilla LandRandomPos), towards its target. */
+	public static final int LAVA_RANGE = 4;
 	public static final int LAVA_RANGE_Y = 2;
-	public static final double LAVA_MIN_DISTANCE = 2.5;
 	/** Spots tried for each pool. */
 	public static final int LAVA_TRIES = 10;
 

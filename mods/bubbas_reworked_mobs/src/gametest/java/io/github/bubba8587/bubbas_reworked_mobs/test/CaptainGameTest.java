@@ -81,7 +81,7 @@ public class CaptainGameTest {
 		});
 	}
 
-	/** In the Nether its summoning wells up Soulfire Lava sources round it, never at its feet, and drains them when the phase ends. */
+	/** In the Nether its summoning wells up Soulfire Lava sources at its feet and round it, and drains them when the phase ends. */
 	@GameTest(maxTicks = 400)
 	public void summoningWellsUpSoulLavaAndDrainsIt(GameTestHelper helper) {
 		ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
@@ -113,12 +113,11 @@ public class CaptainGameTest {
 			for (BlockPos pos : captain.soulLava()) {
 				if (!seen.contains(pos)) {
 					helper.assertTrue(nether.getFluidState(pos).isSource() && nether.getFluidState(pos).is(FluidTags.LAVA), "no lava source at " + pos);
-					helper.assertTrue(pos.distToCenterSqr(captain.position()) >= CaptainTuning.LAVA_MIN_DISTANCE * CaptainTuning.LAVA_MIN_DISTANCE,
-							"lava welled up at its feet: " + pos);
 					seen.add(pos);
 				}
 			}
 			helper.assertTrue(!captain.isSummoning(), "still summoning");
+			helper.assertTrue(seen.contains(center), "no pool at its feet: " + seen);
 			helper.assertTrue(seen.size() >= CaptainTuning.LAVA_POOLS_MIN, "only " + seen.size() + " pools");
 			helper.assertTrue(captain.soulLava().isEmpty(), "not drained");
 			for (BlockPos pos : seen) {
