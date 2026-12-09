@@ -37,6 +37,7 @@ When it first fights a player, and again after it has taken about four hits, the
 - it stands still, leans its head back, spreads its arms and raises its sword, its arms slowly waving;
 - a swirling blue soul aura covers it and soul fire flames spiral up around it;
 - over a few seconds it summons one to three [[Soulfire Blaze|Soulfire Blazes]] in bursts of soul fire, a little above the ground beside it (lower under a low fortress ceiling, never inside the walls);
+- in the Nether, pools of [[Soulfire Lava]] well up around it, mostly on your side: souls bubble on a spot for a moment, then a pool bursts up and floods outward like Nether lava. When the summoning ends the pools drain away (bucket one up first and it's yours);
 - while summoning it takes only a quarter of the damage it normally takes, which makes it the moment to deal with the blazes;
 - a few seconds after the last blaze, it goes back to fighting normally.
 

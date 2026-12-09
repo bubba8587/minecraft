@@ -34,6 +34,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -76,6 +78,65 @@ public class CaptainGameTest {
 		helper.succeedWhen(() -> {
 			helper.assertTrue(captain.hasEngaged() && captain.isSummoning(), "not summoning");
 			helper.assertTrue(!captain.liveBlazes(helper.getLevel()).isEmpty(), "no Soulfire Blaze yet");
+		});
+	}
+
+	/** In the Nether its summoning wells up Soulfire Lava sources round it, never at its feet, and drains them when the phase ends. */
+	@GameTest(maxTicks = 400)
+	public void summoningWellsUpSoulLavaAndDrainsIt(GameTestHelper helper) {
+		ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+		helper.assertTrue(nether != null, "the test server should have a Nether");
+		BlockPos center = new BlockPos(40_008, 100, 40_008);
+		for (int cx = (center.getX() - 16) >> 4; cx <= (center.getX() + 16) >> 4; cx++) {
+			for (int cz = (center.getZ() - 16) >> 4; cz <= (center.getZ() + 16) >> 4; cz++) {
+				nether.setChunkForced(cx, cz, true);
+				int fx = cx;
+				int fz = cz;
+				TestCleanup.whenDone(helper, () -> nether.setChunkForced(fx, fz, false));
+			}
+		}
+		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-15, -1, -15), center.offset(15, 6, 15))) {
+			nether.setBlock(pos, pos.getY() == center.getY() - 1 ? Blocks.NETHER_BRICKS.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+		}
+		WitherCaptain captain = Captains.WITHER_CAPTAIN.create(nether, EntitySpawnReason.COMMAND);
+		captain.snapTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5, 0.0F, 0.0F);
+		captain.finalizeSpawn(nether, nether.getCurrentDifficultyAt(center), EntitySpawnReason.COMMAND, null);
+		captain.setPersistenceRequired();
+		nether.addFreshEntity(captain);
+		TestCleanup.whenDone(helper, () -> {
+			captain.liveBlazes(nether).forEach(SoulfireBlaze::discard);
+			captain.discard();
+		});
+		captain.startSummoning(nether);
+		List<BlockPos> seen = new ArrayList<>();
+		helper.succeedWhen(() -> {
+			for (BlockPos pos : captain.soulLava()) {
+				if (!seen.contains(pos)) {
+					helper.assertTrue(nether.getFluidState(pos).isSource() && nether.getFluidState(pos).is(FluidTags.LAVA), "no lava source at " + pos);
+					helper.assertTrue(pos.distToCenterSqr(captain.position()) >= CaptainTuning.LAVA_MIN_DISTANCE * CaptainTuning.LAVA_MIN_DISTANCE,
+							"lava welled up at its feet: " + pos);
+					seen.add(pos);
+				}
+			}
+			helper.assertTrue(!captain.isSummoning(), "still summoning");
+			helper.assertTrue(seen.size() >= CaptainTuning.LAVA_POOLS_MIN, "only " + seen.size() + " pools");
+			helper.assertTrue(captain.soulLava().isEmpty(), "not drained");
+			for (BlockPos pos : seen) {
+				helper.assertTrue(!nether.getFluidState(pos).isSource(), "a source left at " + pos);
+			}
+		});
+	}
+
+	/** Outside the Nether its summoning wells up no lava (soul wisps only), as a Soulfire Lava bucket evaporates there. */
+	@GameTest(maxTicks = 200)
+	public void noSoulLavaOutsideTheNether(GameTestHelper helper) {
+		TestFloors.stone(helper);
+		WitherCaptain captain = captain(helper, 4.5, 4.5);
+		captain.startSummoning(helper.getLevel());
+		helper.runAfterDelay(CaptainTuning.FIRST_LAVA_DELAY + CaptainTuning.LAVA_INTERVAL * 2 + CaptainTuning.LAVA_WARNING + 5, () -> {
+			helper.assertTrue(captain.soulLava().isEmpty(), "lava welled up in the Overworld");
+			helper.forEveryBlockInStructure(pos -> helper.assertTrue(!helper.getLevel().getFluidState(pos).is(FluidTags.LAVA), "lava at " + pos));
+			helper.succeed();
 		});
 	}
 

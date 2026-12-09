@@ -53,6 +53,23 @@ public final class CaptainTuning {
 	/** Its summoned blazes are looked for this far out (burning out on its death, the live count). */
 	public static final double BLAZE_LINK_RANGE = 48.0;
 
+	// --- soul lava in the summoning phase --------------------------------------------------------------
+
+	/** Soulfire Lava sources it wells up per phase, uniform between these (each floods up to 7 blocks out, as Nether lava does). */
+	public static final int LAVA_POOLS_MIN = 3;
+	public static final int LAVA_POOLS_MAX = 5;
+	/** Ticks from the phase starting to the first pool's warning, and between warnings. */
+	public static final int FIRST_LAVA_DELAY = 10;
+	public static final int LAVA_INTERVAL = 20;
+	/** Ticks a spot bubbles with souls before the lava wells up (its tell). */
+	public static final int LAVA_WARNING = 15;
+	/** Pools are found up to this far out (horizontal, vertical; vanilla LandRandomPos), towards its target, and no closer than LAVA_MIN_DISTANCE. */
+	public static final int LAVA_RANGE = 6;
+	public static final int LAVA_RANGE_Y = 2;
+	public static final double LAVA_MIN_DISTANCE = 2.5;
+	/** Spots tried for each pool. */
+	public static final int LAVA_TRIES = 10;
+
 	// --- warded off ------------------------------------------------------------------------------------
 
 	/** Warded off (an avoid target in its brain, or a ward's goal moving it): its tell, then at most this long before it is a plain wither skeleton again. */

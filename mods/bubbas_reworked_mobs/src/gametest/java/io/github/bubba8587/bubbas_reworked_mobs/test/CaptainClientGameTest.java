@@ -25,7 +25,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 /**
  * The Wither Captain by eye (specs/wither-captain.md; client part {@code captain}). On a blackstone platform in the
  * sky, night vision on. Shots: captain-summon-front, captain-summon-side (the summoning pose, aura and particles),
- * captain-normal, soulfire-blaze, helm-front, helm-side, helm-close (worn on an armour stand), helm-icon and helm-icon-32x (hotbar, with the spawn eggs), helm-player-front/side (third person).
+ * captain-normal, soulfire-blaze, helm-front, helm-side, helm-close (worn on an armour stand), helm-icon and helm-icon-32x (hotbar, with the spawn eggs), helm-player-front/side (third person), captain-lava and captain-lava-drained (a summoning captain in the Nether, mid-phase and 4.5 s after).
  */
 @SuppressWarnings("UnstableApiUsage")
 public class CaptainClientGameTest implements FabricClientGameTest {
@@ -141,6 +141,35 @@ public class CaptainClientGameTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			context.takeScreenshot("helm-player-side");
 			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+
+			// --- soul lava: a summoning captain in the Nether, mid-phase and drained ------------------------
+			server.runCommand("item replace entity @p armor.head with minecraft:air");
+			server.runCommand("gamemode spectator @p");
+			int ny = 100;
+			server.runCommand("execute in minecraft:the_nether run tp @p %d %d %d".formatted(x, ny + 8, z - 10));
+			context.waitTicks(20);
+			server.runCommand("execute in minecraft:the_nether run fill %d %d %d %d %d %d minecraft:air".formatted(x - 14, ny, z - 14, x + 14, ny + 8, z + 14));
+			server.runCommand("execute in minecraft:the_nether run fill %d %d %d %d %d %d minecraft:nether_bricks".formatted(x - 14, ny - 1, z - 14, x + 14, ny - 1, z + 14));
+			server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
+			WitherCaptain[] lavaCaptain = new WitherCaptain[1];
+			server.runOnServer(s -> {
+				ServerLevel nether = s.getLevel(net.minecraft.world.level.Level.NETHER);
+				WitherCaptain captain = Captains.WITHER_CAPTAIN.create(nether, EntitySpawnReason.COMMAND);
+				captain.snapTo(x + 0.5, ny, z + 0.5, 180.0F, 0.0F);
+				captain.finalizeSpawn(nether, nether.getCurrentDifficultyAt(captain.blockPosition()), EntitySpawnReason.COMMAND, null);
+				captain.setPersistenceRequired();
+				captain.setSilent(true);
+				nether.addFreshEntity(captain);
+				captain.startSummoning(nether);
+				lavaCaptain[0] = captain;
+			});
+			context.waitTicks(85);
+			server.runCommand("execute in minecraft:the_nether run tp @p %.2f %.2f %.2f 0 40".formatted(x + 0.5, ny + 8.0, z - 9.0));
+			context.waitTicks(5);
+			context.takeScreenshot("captain-lava");
+			context.waitFor(mc -> !lavaCaptain[0].isSummoning(), 400);
+			context.waitTicks(90);
+			context.takeScreenshot("captain-lava-drained");
 		}
 	}
 

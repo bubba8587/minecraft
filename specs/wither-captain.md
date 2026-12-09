@@ -16,7 +16,15 @@
   - takes 25 % damage;
   - stands still facing its target and doesn't attack (a priority-0 goal holding move, look and jump);
   - blazes appear 2-3.5 blocks out and 1.5 up, with a soul fire burst; under a low ceiling (a 3-high fortress corridor) 1, 0.5 or 0 up, the highest with room (8 spots tried, `SUMMON_TRIES`, each from `SUMMON_HEIGHT` down by `SUMMON_HEIGHT_STEP`); with no room round it, where it stands; sounds: evoker prepare-summon (low pitch) at the start, blaze shoot per blaze;
+  - wells up Soulfire Lava round it (below, "Soul lava");
   - synced as one boolean entity data (`summoning`); the client blends it 0-1 over 10 ticks.
+- **Soul lava** (`CaptainLava`, numbers in `CaptainTuning`; World Tweaks' [Soulfire Lava](world-tweaks/soulfire-lava.md), looked up by id, a required mod, B22):
+  - 3-5 pools a phase (uniform): the first spot warned 10 ticks in, then one every 20, while the phase lasts (a one-blaze phase, 90 ticks, fits 4);
+  - each spot is a floor spot up to 6 out and 2 up or down, towards its target (vanilla `LandRandomPos.getPosTowards`, or `getPos` with no target, which also keeps off lava, water and its home bounds), never within 2.5 of it, on air or a replaceable block (grass, fire, snow: `BlockState.canBeReplaced()`) with no fluid there, 10 tries;
+  - the tell: soul and soul fire flame particles bubble on the spot for 15 ticks, with a low soul escape sound; then a Soulfire Lava **source** wells up (lava bucket empty sound, soul fire burst). It flows as Nether lava does: up to 7 blocks out, a block every half second, and over edges as lavafalls. Lava in the way is skipped;
+  - **drained when the phase ends** (however it ends: done, warded, its death, discarded): each source it placed that is still there goes (a fizz), and the flow recedes as lava does, about 3.5 s. A player who buckets one up keeps it. The sources are saved with the captain; one unloaded mid-phase drains them on its next tick loaded;
+  - outside the Nether (a Soulfire Lava bucket evaporates there) or with `mobGriefing` off, each spot gets the tell and a fizz of soul wisps, no lava;
+  - the captain and its blazes are fire immune (and its helm carries Soulguard), so only the player is hurt: 6 every half second and Soulfire burning (`specs/soulfire.md`).
 - **Summoning look** (client):
   - **pose** (`CaptainPose`, blended over the vanilla pose by the summoning amount): head leaned back with a slow bob; both arms spread out to the sides, waving slowly up and down; the sword arm twisted so the blade points up from the outstretched hand, clear of the head;
   - **aura** (`CaptainAuraLayer`): the vanilla Wither's energy swirl over an inflated copy of the skeleton, posed like it. Soul-tinted by default (`CaptainAuraLayer.TINT = SOUL_TINT`; `VANILLA_TINT` is the Wither's own grey, a one-line switch);
@@ -34,13 +42,13 @@
 | State | Walks away 40 blocks | Stands still 60 s nearby | Sneaks / stays out of sight | Hides behind a wall | Hits it (melee) | Shoots it | Dies or logs out | Goes creative or spectator | Leashes, boats or pushes it into water | Walls off its target | A second player arrives | Day/night turns | Wards it (a Totem of Warding's pulse within 8, or a ward over it) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **NORMAL** | Vanilla wither skeleton: chases within its follow range (24) | Fights (vanilla melee); its first fight starts SUMMONING | Vanilla targeting | Vanilla: paths round | The first hit starts SUMMONING; later, 4 hits start it again | As melee | Vanilla: its target is gone | Vanilla drops the target | Can't be leashed (a monster); vanilla | Vanilla pathing | Vanilla nearest target | No change (wither skeletons don't burn) | WARDED |
-| **SUMMONING** (at most 10.5 s) | Summons on, facing its target; ends 3 s after its last blaze | As walks away | Summons on | Summons on | Takes a quarter of the damage; hits don't count toward the next phase | As melee | Summons on | Summons on | Can't be leashed; pushed, it stands where it lands | Summons on | Its blazes target its target | No change | WARDED: the summoning is broken off (blazes already summoned stay) |
+| **SUMMONING** (at most 10.5 s) | Summons on, facing its target, lava pools welling up towards them; ends 3 s after its last blaze, its lava drains | As walks away | Summons on | Summons on | Takes a quarter of the damage; hits don't count toward the next phase; the lava keeps coming | As melee | Summons on | Summons on | Can't be leashed; pushed, it stands where it lands | Summons on | Its blazes target its target | No change | WARDED: the summoning is broken off (blazes already summoned stay, its lava drains) |
 | **WARDED** (at most 10 s) | Backs off until the scare wears off, then NORMAL | As walks away | As walks away | As walks away | Keeps backing off: the scare wins; hits don't start a summoning | As melee | The holder's avoid target dropped: NORMAL | Keeps backing off (warding scares from any holder) | Can't be leashed; pushed, the ward's goal still moves it | Backs off round it | Backs off from the holder only | No change | A new pulse renews the scare |
 
 ### States (the `Phases` builder in words)
 
 - **NORMAL:** open-ended (plain wither skeleton AI). Its first fight (a targeted player within 16, or the first hit by any living thing) and every 4th hit after a phase → SUMMONING.
-- **SUMMONING:** limit `SUMMON_LIMIT` (210: the longest phase, three blazes and the linger, plus a second) → NORMAL; it normally ends itself 60 ticks after its last blaze. No beat: the prepare-summon sound is the tell, and the first blaze comes 30 ticks in. `SummonGoal` (priority 0: move, look, jump) holds it still facing its target. Leaving it, however it ends, clears the synced `summoning` flag and the hit count.
+- **SUMMONING:** wells up its lava pools as it summons (each with a 15-tick tell); leaving the state stops new pools, and the next tick not summoning drains the placed ones. Limit `SUMMON_LIMIT` (210: the longest phase, three blazes and the linger, plus a second) → NORMAL; it normally ends itself 60 ticks after its last blaze. No beat: the prepare-summon sound is the tell, and the first blaze comes 30 ticks in. `SummonGoal` (priority 0: move, look, jump) holds it still facing its target. Leaving it, however it ends, clears the synced `summoning` flag and the hit count.
 - **WARDED:** limit `WARDED_TICKS` (200) → NORMAL. Beat `WARDED_BEAT` (10): a low rattle, its head to the holder. Entered from either state when it is warded off (`specs/mob-behavior.md` rule 10, `sense/Warded`): an avoid target in its brain (a memory store it ticks itself; a Totem of Warding's pulse leaves the holder there for 5 s) or a goal above its own holding its legs (the ward's flee or walk-out goal outranks `SummonGoal`). A summoning in progress is broken off. No summoning starts and hits don't count while warded. Neither held any more: NORMAL.
 
 ## Soulfire Blazes
@@ -74,6 +82,7 @@
 ## Tests
 
 - **Core:** `captainSummonsWhenItFightsAPlayer` (body in `CaptainGameTest`).
+- **Milestone, soul lava:** `summoningWellsUpSoulLavaAndDrainsIt` (in a Nether arena at 40008, 100, 40008: at least 3 sources, none within 2.5 of it, all gone when the phase ends); `noSoulLavaOutsideTheNether`.
 - **Milestone `CaptainGameTest`:** the phase cuts damage to a quarter, summons 1-3, ends, and comes back after 4 hits; melee within 1.5x a wither skeleton's; 100 loot rolls (1-2 shards each, a helm and bones turn up; 100 player kills: a skull turns up; no skull without a player kill); four shards craft a star; a Soulfire Blaze shoots charges, never vanilla fireballs; a charge hits harder than a fireball; charges place soul fire on soul sand and fire on netherrack; a helm-wearing mob takes nothing in soul fire and is hurt in fire (with the Soulguard tests in `SoulfireGameTest`, which also checks the helm carries Soulguard I); summoned blazes burn out on the captain's death; `summonsBlazesClearOfALowCeiling` (in a 3-high, 3-wide corridor no blaze appears inside a block); `summonedBlazeKeepsBurningWhileItsCaptainIsUnloaded` (a captain unloaded far off keeps his blaze; a removed one's blaze burns out); no captain outside a fortress.
 - **Warded:** Totems & Artifacts' `WardingGameTest.pulseBreaksAWitherCaptainsSummoning`: a pulse takes a summoning captain to WARDED within 3 ticks, the summoning broken off, and it backs off.
 - **Client part `captain`** (`CaptainClientGameTest`): captain-summon-front/side, soulfire-blaze, helm-front/side/close (armour stand), captain-normal, helm-icon (hotbar).
@@ -83,6 +92,8 @@
 - Natural spawning in a real fortress: some wither skeleton spawns become captains, never two within 48 blocks.
 - Soulfire Blazes appear naturally in soul sand valleys.
 - A player (not a mob) wearing the helm takes no damage in soul fire and is hurt in fire. The current test uses pigs penned in glass, because test players don't take block effects server-side.
+- Client: the soul lava tell and pools round a summoning captain in the Nether.
+- A captain killed mid-phase drains its lava; one unloaded mid-phase drains it when it loads again.
 - Client: the summoning pose, aura and particles, a Soulfire Blaze, and the helm worn and as an icon, at 32x too.
 
 ## Open

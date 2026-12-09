@@ -72,6 +72,7 @@ public class WitherCaptain extends WitherSkeleton {
 	private float summonBlend;
 	private float summonBlendO;
 	private final Phases<Mind> mind;
+	private final CaptainLava lava = new CaptainLava(this);
 
 	public WitherCaptain(EntityType<? extends WitherCaptain> type, Level level) {
 		super(type, level);
@@ -84,6 +85,7 @@ public class WitherCaptain extends WitherSkeleton {
 				.onExit(Mind.SUMMONING, r -> {
 					this.entityData.set(DATA_SUMMONING, false);
 					this.hitsSinceSummon = 0;
+					this.lava.stop();
 				})
 				.onEnter(Mind.WARDED, r -> this.playSound(SoundEvents.WITHER_SKELETON_AMBIENT, 1.0F, 0.6F))
 				.start(Mind.NORMAL);
@@ -138,6 +140,7 @@ public class WitherCaptain extends WitherSkeleton {
 		super.addAdditionalSaveData(output);
 		output.putBoolean(ENGAGED_KEY, this.engaged);
 		output.putInt(HITS_KEY, this.hitsSinceSummon);
+		this.lava.save(output);
 	}
 
 	@Override
@@ -145,6 +148,7 @@ public class WitherCaptain extends WitherSkeleton {
 		super.readAdditionalSaveData(input);
 		this.engaged = input.getBooleanOr(ENGAGED_KEY, false);
 		this.hitsSinceSummon = input.getIntOr(HITS_KEY, 0);
+		this.lava.load(input);
 		if (this.hasCustomName()) {
 			this.bossEvent.setName(this.getDisplayName());
 		}
@@ -222,6 +226,8 @@ public class WitherCaptain extends WitherSkeleton {
 		}
 		if (this.mind.is(Mind.SUMMONING)) {
 			this.tickSummoning(level);
+		} else if (this.lava.hasPlaced()) {
+			this.lava.drain(level);
 		}
 		this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
 		if (this.tickCount % 10 == 0) {
@@ -254,6 +260,7 @@ public class WitherCaptain extends WitherSkeleton {
 		this.lastSummonTick = 0;
 		this.hitsSinceSummon = 0;
 		this.blazesToSummon = Mth.nextInt(this.random, CaptainTuning.BLAZES_MIN, CaptainTuning.BLAZES_MAX);
+		this.lava.start();
 		this.getNavigation().stop();
 		this.playSound(SoundEvents.EVOKER_PREPARE_SUMMON, 1.5F, 0.6F);
 	}
@@ -264,6 +271,7 @@ public class WitherCaptain extends WitherSkeleton {
 
 	private void tickSummoning(ServerLevel level) {
 		this.phaseTicks++;
+		this.lava.tick(level, this.phaseTicks);
 		if (this.blazesSummoned < this.blazesToSummon) {
 			if (this.phaseTicks >= CaptainTuning.FIRST_SUMMON_DELAY + this.blazesSummoned * CaptainTuning.SUMMON_INTERVAL) {
 				if (this.liveBlazes(level).size() < CaptainTuning.MAX_LIVE_BLAZES) {
@@ -284,6 +292,11 @@ public class WitherCaptain extends WitherSkeleton {
 
 	public int blazesToSummon() {
 		return this.blazesToSummon;
+	}
+
+	/** Its Soulfire Lava sources still out (tests). */
+	public List<net.minecraft.core.BlockPos> soulLava() {
+		return this.lava.placed();
 	}
 
 	private @Nullable SoulfireBlaze summonBlaze(ServerLevel level) {
@@ -331,6 +344,7 @@ public class WitherCaptain extends WitherSkeleton {
 			for (SoulfireBlaze blaze : this.liveBlazes(level)) {
 				blaze.burnOut(level);
 			}
+			this.lava.drain(level);
 		}
 		this.bossEvent.removeAllPlayers();
 	}
@@ -360,6 +374,9 @@ public class WitherCaptain extends WitherSkeleton {
 
 	@Override
 	public void remove(RemovalReason reason) {
+		if (reason.shouldDestroy() && !this.level().isClientSide()) {
+			this.lava.drain(this.level());
+		}
 		super.remove(reason);
 		this.bossEvent.removeAllPlayers();
 	}
