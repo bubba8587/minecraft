@@ -34,6 +34,9 @@ public class WishingWellStructure extends Structure implements Landmarks.Planned
 		Direction beam = random.nextBoolean() ? Direction.EAST : Direction.SOUTH;
 		long seed = random.nextLong();
 		Plans.Terrain t = ModStructures.terrain(context);
+		if (t.rough(x0 + 1, z0 + 1) + WanderingsTuning.ROUGH_SLACK <= context.chunkGenerator().getSeaLevel()) {
+			return Optional.empty();
+		}
 		int y0 = t.surface(x0 + 1, z0 + 1);
 		for (int i = 0; i < 4; i++) {
 			for (int k = 0; k < 4; k++) {

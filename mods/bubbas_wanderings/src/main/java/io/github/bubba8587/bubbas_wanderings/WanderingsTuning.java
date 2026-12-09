@@ -26,6 +26,9 @@ public final class WanderingsTuning {
 	public static final int SITE_LANDMARK_MARGIN = 48;
 	/** How far, in chunks, a Wander structure's pieces reach from its start chunk (look-through arches and glide courses, 7). */
 	public static final int LANDMARK_PIECE_REACH = 8;
+	/** Structure plans: blocks of error allowed for vanilla's surface estimate when screening, and exact climb steps to a summit's top. */
+	public static final int ROUGH_SLACK = 8;
+	public static final int SUMMIT_EXACT_STEPS = 6;
 	/** No small site within this many blocks of another structure's pieces (any village in its chunk refuses it outright). */
 	public static final int STRUCTURE_MARGIN = 8;
 	/** No small site within this many blocks horizontally of an Enderman Cairn site candidate (Reworked Mobs). */

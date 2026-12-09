@@ -1,8 +1,23 @@
 // dte:B15
 package io.github.bubba8587.bubbas_wanderings.structure;
 
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
+
 import io.github.bubba8587.bubbas_wanderings.BubbasWanderings;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -48,20 +63,85 @@ public final class ModStructures {
 	public static void initialize() {
 	}
 
-	/** The noise terrain a structure plans on, with look-through biomes as the open ones. */
+	/** Exact columns (surface and floor) and surface-estimate corners already worked out, per world's noise. */
+	private static final Map<RandomState, Map<Long, Long>> COLUMNS = Collections.synchronizedMap(new WeakHashMap<>());
+	private static final Map<RandomState, Map<Long, Float>> CORNERS = Collections.synchronizedMap(new WeakHashMap<>());
+	private static final int CACHE_LIMIT = 200_000;
+
+	/** The noise terrain a structure plans on, with look-through biomes as the open ones (specs/wanderings/README.md, "Planning cost"). */
 	static Plans.Terrain terrain(Structure.GenerationContext context) {
-		var generator = context.chunkGenerator();
-		var heights = context.heightAccessor();
-		var random = context.randomState();
+		ChunkGenerator generator = context.chunkGenerator();
+		LevelHeightAccessor heights = context.heightAccessor();
+		RandomState random = context.randomState();
+		DensitySampler estimate = generator instanceof NoiseBasedChunkGenerator noise
+				? random.getSampler(noise.generatorSettings().value().noiseRouter().chunkSurfaceLevel()) : null;
+		Map<Long, Long> columns = COLUMNS.computeIfAbsent(random, r -> new ConcurrentHashMap<>());
+		Map<Long, Float> corners = CORNERS.computeIfAbsent(random, r -> new ConcurrentHashMap<>());
 		return new Plans.Terrain() {
+			/** One noise column read for both heights: surface in the high half, floor in the low. */
+			private long column(int x, int z) {
+				long key = BlockPos.asLong(x, 0, z);
+				Long known = columns.get(key);
+				if (known != null) {
+					return known;
+				}
+				NoiseColumn column = generator.getBaseColumn(x, z, heights, random);
+				int surface = heights.getMinY();
+				int floor = heights.getMinY();
+				boolean surfaceFound = false;
+				for (int y = heights.getMaxY(); y >= heights.getMinY(); y--) {
+					BlockState state = column.getBlock(y);
+					if (!surfaceFound && Heightmap.Types.WORLD_SURFACE_WG.isOpaque().test(state)) {
+						surface = y + 1;
+						surfaceFound = true;
+					}
+					if (Heightmap.Types.OCEAN_FLOOR_WG.isOpaque().test(state)) {
+						floor = y + 1;
+						break;
+					}
+				}
+				long packed = (long) surface << 32 | floor & 0xFFFFFFFFL;
+				if (columns.size() > CACHE_LIMIT) {
+					columns.clear();
+				}
+				columns.put(key, packed);
+				return packed;
+			}
+
+			private float corner(int x, int z) {
+				long key = BlockPos.asLong(x, 0, z);
+				Float known = corners.get(key);
+				if (known != null) {
+					return known;
+				}
+				float value = estimate.sampleValue(SamplerContext.EMPTY_UNCACHED, x, 0, z);
+				if (corners.size() > CACHE_LIMIT) {
+					corners.clear();
+				}
+				corners.put(key, value);
+				return value;
+			}
+
 			@Override
 			public int surface(int x, int z) {
-				return generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, heights, random);
+				return (int) (column(x, z) >> 32);
 			}
 
 			@Override
 			public int floor(int x, int z) {
-				return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, heights, random);
+				return (int) column(x, z);
+			}
+
+			/** Vanilla's chunk surface estimate, sampled at 16-block corners and blended between them as vanilla does. */
+			@Override
+			public int rough(int x, int z) {
+				if (estimate == null) {
+					return surface(x, z);
+				}
+				int x0 = x & ~15;
+				int z0 = z & ~15;
+				return Mth.floor(Mth.lerp2((x - x0) / 16.0F, (z - z0) / 16.0F, corner(x0, z0), corner(x0 + 16, z0), corner(x0, z0 + 16),
+						corner(x0 + 16, z0 + 16)));
 			}
 
 			@Override

@@ -47,6 +47,9 @@ public class GlideArchStructure extends Structure implements Landmarks.Planned {
 		int sea = context.chunkGenerator().getSeaLevel();
 		int x = chunk.getBlockX(4 + random.nextInt(8));
 		int z = chunk.getBlockZ(4 + random.nextInt(8));
+		if (t.rough(x, z) + WanderingsTuning.ROUGH_SLACK <= sea + 2) {
+			return Optional.empty();
+		}
 		int y = t.surface(x, z);
 		if (y <= sea + 2 || t.floor(x, z) < y) {
 			return Optional.empty();

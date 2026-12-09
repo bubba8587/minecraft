@@ -20,11 +20,16 @@ public final class Plans {
 
 	/** The terrain a plan reads: worldgen heights before features, and whether a biome suits a sightline. */
 	public interface Terrain {
-		/** First free height over the top block, water included. */
+		/** First free height over the top block, water included (exact: a whole noise column). */
 		int surface(int x, int z);
 
-		/** First free height over solid ground (under any water). */
+		/** First free height over solid ground, under any water (exact, from the same column). */
 		int floor(int x, int z);
+
+		/** The ground's estimated height, within about ROUGH_SLACK (cheap: no caves, overhangs or jagged peaks). */
+		default int rough(int x, int z) {
+			return surface(x, z);
+		}
 
 		/** Whether a sightline may pass over this spot (no forests). */
 		boolean open(int x, int y, int z);
@@ -40,7 +45,7 @@ public final class Plans {
 
 	/** A dry summit at least {@code minY} high, climbed to from the chunk at {@code (minX, minZ)}, nothing higher within {@code radius}. */
 	public static @Nullable BlockPos summit(Terrain t, int minX, int minZ, int minY, int radius) {
-		if (t.surface(minX + 8, minZ + 8) < minY - 48) {
+		if (t.rough(minX + 8, minZ + 8) < minY - 48) {
 			return null;
 		}
 		int bx = minX;
@@ -48,7 +53,7 @@ public final class Plans {
 		int top = Integer.MIN_VALUE;
 		for (int x = minX + 1; x < minX + 16; x += 2) {
 			for (int z = minZ + 1; z < minZ + 16; z += 2) {
-				int h = t.surface(x, z);
+				int h = t.rough(x, z);
 				if (h > top) {
 					top = h;
 					bx = x;
@@ -63,7 +68,7 @@ public final class Plans {
 			int cz = bz;
 			for (int dx = -reach; dx <= reach; dx += reach) {
 				for (int dz = -reach; dz <= reach; dz += reach) {
-					int h = t.surface(cx + dx, cz + dz);
+					int h = t.rough(cx + dx, cz + dz);
 					if (h > top) {
 						top = h;
 						bx = cx + dx;
@@ -75,19 +80,43 @@ public final class Plans {
 				i = WanderingsTuning.FLAGPOLE_CLIMB_STEPS - 1;
 			}
 		}
-		if (top < minY || t.floor(bx, bz) != top) {
+		if (top + WanderingsTuning.ROUGH_SLACK < minY) {
 			return null;
 		}
 		for (int r = 2; r <= radius; r += 2) {
 			int points = Math.max(8, r * 3);
 			for (int i = 0; i < points; i++) {
 				double a = i * Math.PI * 2 / points;
-				if (t.surface(bx + Mth.floor(Math.cos(a) * r + 0.5), bz + Mth.floor(Math.sin(a) * r + 0.5)) > top) {
+				if (t.rough(bx + Mth.floor(Math.cos(a) * r + 0.5), bz + Mth.floor(Math.sin(a) * r + 0.5)) > top) {
 					return null;
 				}
 			}
 		}
-		return new BlockPos(bx, top, bz);
+		// Exact top near the estimate
+		int exact = t.surface(bx, bz);
+		for (int reach = 2; reach >= 1; reach--) {
+			for (int i = 0; i < WanderingsTuning.SUMMIT_EXACT_STEPS; i++) {
+				int cx = bx;
+				int cz = bz;
+				for (int dx = -reach; dx <= reach; dx += reach) {
+					for (int dz = -reach; dz <= reach; dz += reach) {
+						int h = t.surface(cx + dx, cz + dz);
+						if (h > exact) {
+							exact = h;
+							bx = cx + dx;
+							bz = cz + dz;
+						}
+					}
+				}
+				if (bx == cx && bz == cz) {
+					break;
+				}
+			}
+		}
+		if (exact < minY || t.floor(bx, bz) != exact) {
+			return null;
+		}
+		return new BlockPos(bx, exact, bz);
 	}
 
 	/** A look-through with its pumpkin in the start chunk, from vantage points (specs/wanderings/structures.md, "Look-through"). */
@@ -101,7 +130,7 @@ public final class Plans {
 			for (int k = 0; k < WanderingsTuning.LOOK_PUMPKIN_SPOTS; k++) {
 				int x = (chunkX << 4) + Mth.nextInt(random, 2, 13);
 				int z = (chunkZ << 4) + Mth.nextInt(random, 2, 13);
-				int g = t.surface(x, z);
+				int g = t.rough(x, z);
 				if (g > best) {
 					best = g;
 					px = x;
@@ -114,7 +143,7 @@ public final class Plans {
 				int az = inChunk(pz - Math.sin(a) * d, 3, 12);
 				if (Math.max(Math.abs((ax >> 4) - chunkX), Math.abs((az >> 4) - chunkZ)) <= 7
 						&& arches.stream().noneMatch(c -> c[0] == ax && c[1] == az)) {
-					arches.add(new int[] { ax, az, t.surface(ax, az) });
+					arches.add(new int[] { ax, az, t.rough(ax, az) });
 				}
 			}
 			arches.sort(Comparator.comparingInt((int[] c) -> c[2]).reversed());
@@ -167,14 +196,27 @@ public final class Plans {
 		if (dist < minDistance || dist > maxDistance) {
 			return null;
 		}
-		int ga = t.surface(ax, az);
-		if (t.floor(ax, az) != ga || ga <= seaLevel || !t.open(ax, ga, az)) {
-			return null;
-		}
 		Direction facing = Math.abs(px - ax) >= Math.abs(pz - az) ? (px > ax ? Direction.EAST : Direction.WEST) : (pz > az ? Direction.SOUTH : Direction.NORTH);
 		double major = Math.max(Math.abs(px - ax), Math.abs(pz - az));
 		double minor = Math.min(Math.abs(px - ax), Math.abs(pz - az));
 		if (minor > major * Math.tan(Math.toRadians(WanderingsTuning.LOOK_MAX_SKEW))) {
+			return null;
+		}
+		// Screen on the estimate
+		int slack = WanderingsTuning.ROUGH_SLACK;
+		int ra = t.rough(ax, az);
+		int rp = t.rough(px, pz);
+		if (ra + slack <= seaLevel || rp + 2 - slack > maxPumpkinY || !t.open(ax, ra, az) || !t.open(px, rp, pz)) {
+			return null;
+		}
+		Vec3 roughFrom = new Vec3(ax + 0.5, ra + 1.5, az + 0.5);
+		Vec3 roughTo = new Vec3(px + 0.5, rp + 2.5, pz + 0.5);
+		if (Math.abs(roughTo.y - roughFrom.y) > dist * WanderingsTuning.LOOK_MAX_SLOPE + 2 * slack || !sightline(t, roughFrom, roughTo, true)) {
+			return null;
+		}
+		// Confirm on exact columns.
+		int ga = t.surface(ax, az);
+		if (t.floor(ax, az) != ga || ga <= seaLevel) {
 			return null;
 		}
 		Direction side = facing.getClockWise();
@@ -198,27 +240,30 @@ public final class Plans {
 		int gp = t.surface(px, pz);
 		int fp = t.floor(px, pz);
 		int py = gp + 2;
-		if (fp < gp || py > maxPumpkinY || !t.open(px, gp, pz)) {
+		if (fp < gp || py > maxPumpkinY) {
 			return null;
 		}
 		Look look = new Look(new BlockPos(ax, ga, az), new BlockPos(px, py, pz), fp, facing, big);
 		Vec3 from = look.opening();
 		Vec3 to = new Vec3(px + 0.5, py + 0.5, pz + 0.5);
-		if (Math.abs(to.y - from.y) > dist * WanderingsTuning.LOOK_MAX_SLOPE || !sightline(t, from, to)) {
+		if (Math.abs(to.y - from.y) > dist * WanderingsTuning.LOOK_MAX_SLOPE || !sightline(t, from, to, false)) {
 			return null;
 		}
 		return look;
 	}
 
-	/** Whether the line between two points stays above the ground (and over open biomes) along its middle. */
-	static boolean sightline(Terrain t, Vec3 from, Vec3 to) {
+	/**
+	 * Whether the line between two points stays above the ground along its middle: on the estimate (less its slack, and over open
+	 * biomes only) when {@code rough}, else on exact columns.
+	 */
+	static boolean sightline(Terrain t, Vec3 from, Vec3 to, boolean rough) {
 		double len = Math.sqrt((to.x - from.x) * (to.x - from.x) + (to.z - from.z) * (to.z - from.z));
 		for (double s = WanderingsTuning.LOOK_LINE_SKIP_NEAR; s <= len - WanderingsTuning.LOOK_LINE_SKIP_FAR; s += WanderingsTuning.LOOK_LINE_STEP) {
 			Vec3 p = from.lerp(to, s / len);
 			int x = Mth.floor(p.x);
 			int z = Mth.floor(p.z);
-			int ground = t.surface(x, z);
-			if (p.y < ground + WanderingsTuning.LOOK_LINE_CLEARANCE || !t.open(x, ground, z)) {
+			int ground = rough ? t.rough(x, z) : t.surface(x, z);
+			if (rough ? p.y < ground - WanderingsTuning.ROUGH_SLACK || !t.open(x, ground, z) : p.y < ground + WanderingsTuning.LOOK_LINE_CLEARANCE) {
 				return false;
 			}
 		}

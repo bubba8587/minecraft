@@ -3,6 +3,7 @@ package io.github.bubba8587.bubbas_wanderings.structure;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntBinaryOperator;
 
 import io.github.bubba8587.bubbas_wanderings.WanderingsTuning;
 import net.minecraft.core.BlockPos;
@@ -64,6 +65,9 @@ public final class GlideCourse {
 		for (int back = WanderingsTuning.GLIDE_COURSE_LAUNCH_BACK_MIN; back <= WanderingsTuning.GLIDE_COURSE_LAUNCH_BACK_MAX && launch == null; back += 8) {
 			int x = (int) Math.floor(midX - h.x * back);
 			int z = (int) Math.floor(midZ - h.z * back);
+			if (t.rough(x, z) + WanderingsTuning.ROUGH_SLACK < WanderingsTuning.GLIDE_COURSE_LAUNCH_MIN_Y) {
+				continue;
+			}
 			int y = t.surface(x, z);
 			if (y < WanderingsTuning.GLIDE_COURSE_LAUNCH_MIN_Y || t.floor(x, z) < y) {
 				continue;
@@ -81,7 +85,8 @@ public final class GlideCourse {
 		rings.add(launch);
 		double yaw = Math.atan2(h.z, h.x);
 		// Off the mountainside first: straight out, level.
-		BlockPos first = fit(t, rings, step(Vec3.atCenterOf(launch), yaw, WanderingsTuning.GLIDE_LEG_MIN, 0), chunk);
+		IntBinaryOperator rough = t::rough;
+		BlockPos first = fit(rough, rings, step(Vec3.atCenterOf(launch), yaw, WanderingsTuning.GLIDE_LEG_MIN, 0), chunk);
 		if (first == null) {
 			return null;
 		}
@@ -122,7 +127,7 @@ public final class GlideCourse {
 				}
 				placed = new ArrayList<>(rings);
 				for (Vec3 leg : legs) {
-					BlockPos ring = fit(t, placed, leg, chunk);
+					BlockPos ring = fit(rough, placed, leg, chunk);
 					if (ring == null) {
 						placed = null;
 						break;
@@ -140,22 +145,38 @@ public final class GlideCourse {
 		while (rings.size() > count) {
 			rings.removeLast();
 		}
-		return rings.size() < WanderingsTuning.GLIDE_COURSE_MIN_RINGS ? null : List.copyOf(rings);
+		if (rings.size() < WanderingsTuning.GLIDE_COURSE_MIN_RINGS) {
+			return null;
+		}
+		// Settle on exact ground
+		List<BlockPos> settled = new ArrayList<>();
+		settled.add(launch);
+		for (int i = 1; i < rings.size(); i++) {
+			BlockPos ring = fit(t::surface, settled, Vec3.atCenterOf(rings.get(i)), chunk);
+			if (ring == null) {
+				break;
+			}
+			settled.add(ring);
+		}
+		return settled.size() < WanderingsTuning.GLIDE_COURSE_MIN_RINGS ? null : List.copyOf(settled);
 	}
 
-	/** A ring at this spot lifted clear of the ground under it and the path to it, or null out of reach, too high or too near another ring. */
-	private static @Nullable BlockPos fit(Plans.Terrain t, List<BlockPos> rings, Vec3 at, ChunkPos chunk) {
+	/**
+	 * A ring at this spot lifted clear of the ground under it and the path to it ({@code ground} heights), or null out of reach, too
+	 * high or too near another ring.
+	 */
+	private static @Nullable BlockPos fit(IntBinaryOperator groundAt, List<BlockPos> rings, Vec3 at, ChunkPos chunk) {
 		Vec3 from = Vec3.atCenterOf(rings.getLast());
 		double lift = 0;
 		int steps = Math.max(1, (int) Math.ceil(from.distanceTo(at) / 4));
 		for (int n = 1; n <= steps; n++) {
 			Vec3 p = from.lerp(at, n / (double) steps);
-			lift = Math.max(lift, t.surface((int) Math.floor(p.x), (int) Math.floor(p.z)) + WanderingsTuning.GLIDE_COURSE_PATH_CLEARANCE - p.y);
+			lift = Math.max(lift, groundAt.applyAsInt((int) Math.floor(p.x), (int) Math.floor(p.z)) + WanderingsTuning.GLIDE_COURSE_PATH_CLEARANCE - p.y);
 		}
 		int ground = Integer.MIN_VALUE;
 		for (int dx = -3; dx <= 3; dx += 3) {
 			for (int dz = -3; dz <= 3; dz += 3) {
-				ground = Math.max(ground, t.surface((int) Math.floor(at.x) + dx, (int) Math.floor(at.z) + dz));
+				ground = Math.max(ground, groundAt.applyAsInt((int) Math.floor(at.x) + dx, (int) Math.floor(at.z) + dz));
 			}
 		}
 		BlockPos ring = BlockPos.containing(at.x, Math.max(at.y + lift, ground + 3 + WanderingsTuning.GLIDE_COURSE_CLEARANCE), at.z);
