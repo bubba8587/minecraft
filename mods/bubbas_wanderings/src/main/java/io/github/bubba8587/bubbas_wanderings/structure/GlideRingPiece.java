@@ -117,6 +117,11 @@ public class GlideRingPiece extends StructurePiece {
 			addSite(level, chunkBB, Direction.UP);
 			return;
 		}
+		if (GlideCourse.isTilted(octant)) {
+			tilted(level, chunkBB, s);
+			addSite(level, chunkBB, Direction.from2DDataValue((octant - GlideCourse.TILTED) / 4));
+			return;
+		}
 		Direction facing = Direction.from2DDataValue(octant / 2);
 		if (octant % 2 == 1) {
 			diagonal(level, chunkBB, s);
@@ -181,7 +186,27 @@ public class GlideRingPiece extends StructurePiece {
 	}
 
 	/** A ring facing a diagonal: a two-block-thick band on the 45 degree plane, its opening cleared. */
-	private void diagonal(WorldGenLevel level, BoundingBox chunkBB, int s) {
+	/** A ring tilted 45 degrees up or down: a band on its plane 1.5 thick, its opening cleared through a wider slab. */
+	private void tilted(WorldGenLevel level, BoundingBox chunkBB, int s) {
+		Vec3 n = GlideCourse.dir(octant);
+		Vec3 across = new Vec3(-n.z, 0.0, n.x).normalize();
+		Vec3 up = n.cross(across);
+		for (BlockPos p : BlockPos.betweenClosed(center.offset(-4, -4, -4), center.offset(4, 4, 4))) {
+			if (!chunkBB.isInside(p)) {
+				continue;
+			}
+			Vec3 d = new Vec3(p.getX() - center.getX(), p.getY() - center.getY(), p.getZ() - center.getZ());
+			double a = d.dot(n);
+			double r = Math.hypot(d.dot(across), d.dot(up));
+			if (r < WanderingsTuning.GLIDE_RING_RADIUS && a >= -1.5 && a <= 2.1) {
+				level.setBlock(p, Blocks.AIR.defaultBlockState(), io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
+			} else if (r >= WanderingsTuning.GLIDE_RING_RADIUS && r <= DIAGONAL_OUTER && a >= -0.4 && a < 1.1) {
+				rim(level, chunkBB, p.immutable(), s, d.dot(up) < 0);
+			}
+		}
+	}
+
+		private void diagonal(WorldGenLevel level, BoundingBox chunkBB, int s) {
 		Vec3 n = GlideCourse.dir(octant);
 		for (int dx = -4; dx <= 4; dx++) {
 			for (int dz = -4; dz <= 4; dz++) {

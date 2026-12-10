@@ -16,7 +16,7 @@
 
 ## Generation
 
-- **Courses:** a first ring stands on a mountainside, then 5 to 8 more float out into the open air, 20 to 60 blocks apart. The path carves left and right, doubles back in hairpins, dives, and sometimes climbs straight up through a ring lying flat. Rings face the way the course flies through them, diagonals included.
+- **Courses:** a first ring stands on a mountainside, then 5 to 8 more float out into the open air, 20 to 60 blocks apart. The path carves left and right, doubles back in hairpins, climbs and dives through rings tilted to meet you, and sometimes goes straight up through a ring lying flat. Rings face the way the course flies through them, diagonals and tilts included.
 - **Single rings:** where no course fits, a lone ring stands on a cliff rim, canyon edge or sea stack with a drop of 8 or more blocks off one side.
 - A ring standing on the ground always has room behind it to take off from: it stands on a shelf where there is one, or the slope behind it is cut back into a short ramp. Courses never ask you to lean back over the top of a climb or dive: after a steep ring the next one is always ahead of you.
 - The rings are old: some blocks are missing, some are chipped to stairs or slabs, and floating rings trail rubble underneath.

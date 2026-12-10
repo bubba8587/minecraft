@@ -141,6 +141,25 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 				Vec3 eye = ring[0] == io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.VERTICAL ? c.add(-7, 6, -7) : c.add(-6, 1.5, -10);
 				shot(context, sp, server, eye, c, names[i]);
 			}
+			// Tilted rings: climbed through (snow brick) and dived through on a diagonal (stone), each along its path and from the side.
+			int[][] tilted = {{io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.tilted(0, false), 3},
+					{io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.tilted(3, true), 0}};
+			String[] tiltedNames = {"structures-glide-ring-tilted-up", "structures-glide-ring-tilted-down"};
+			for (int i = 0; i < tilted.length; i++) {
+				int[] ring = tilted[i];
+				BlockPos g = base.offset(-60 - 40 * i, 0, 90);
+				BlockPos centre = g.above(12);
+				server.runOnServer(s -> {
+					ServerLevel level = s.overworld();
+					island(level, g, 7, 3, false);
+					new io.github.bubba8587.bubbas_wanderings.structure.GlideRingPiece(centre, centre, ring[0], ring[1], true, 23L, List.of()).buildNow(level);
+				});
+				Vec3 c = Vec3.atCenterOf(centre);
+				Vec3 flown = io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.dir(ring[0]);
+				Vec3 across = new Vec3(-flown.z, 0.0, flown.x).normalize();
+				shot(context, sp, server, c.subtract(flown.scale(11)), c, tiltedNames[i] + "-along");
+				shot(context, sp, server, c.add(across.scale(11)), c, tiltedNames[i] + "-side");
+			}
 		}
 	}
 

@@ -20,16 +20,34 @@ public final class GlideCourse {
 	private static final int TRIES = 8;
 
 	private enum Move {
-		CARVE, STRAIGHT, HAIRPIN, VERTICAL, DIVE
+		CARVE, STRAIGHT, HAIRPIN, VERTICAL, DIVE, CLIMB
 	}
 
 	private GlideCourse() {
 	}
 
-	/** A facing as a unit vector: octants 0 to 7 (0 south, clockwise seen from above), or VERTICAL (up). */
+	/** The first tilted facing: TILTED + 2 * octant, plus 1 tilted down (flown through climbing or diving at 45 degrees). */
+	public static final int TILTED = 9;
+
+	/** A tilted facing: octant {@code octant}, tipped 45 degrees up or {@code down}. */
+	public static int tilted(int octant, boolean down) {
+		return TILTED + 2 * octant + (down ? 1 : 0);
+	}
+
+	/** Whether a facing is tilted (and, for one, which octant it leans toward and whether down). */
+	public static boolean isTilted(int facing) {
+		return facing >= TILTED;
+	}
+
+	/** A facing as a unit vector: octants 0 to 7 (0 south, clockwise seen from above), VERTICAL (up), or tilted 45 degrees. */
 	public static Vec3 dir(int facing) {
 		if (facing == VERTICAL) {
 			return new Vec3(0, 1, 0);
+		}
+		if (isTilted(facing)) {
+			Vec3 h = dir((facing - TILTED) / 2);
+			double c = Math.sqrt(0.5);
+			return new Vec3(h.x * c, (facing - TILTED) % 2 == 1 ? -c : c, h.z * c);
 		}
 		double yaw = Math.toRadians(facing * 45.0);
 		return new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
@@ -40,14 +58,15 @@ public final class GlideCourse {
 		return Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45.0), 8);
 	}
 
-	/** A course ring's facing: the path's direction through it, from its neighbours; VERTICAL past 60 degrees of pitch. */
+	/** A course ring's facing: the path's direction through it, from its neighbours; tilted from 22.5 degrees of pitch, VERTICAL past 67.5. */
 	public static int axis(List<BlockPos> rings, int i) {
 		BlockPos a = rings.get(Math.max(0, i - 1));
 		BlockPos b = rings.get(Math.min(rings.size() - 1, i + 1));
 		double dx = b.getX() - a.getX();
 		double dy = b.getY() - a.getY();
 		double dz = b.getZ() - a.getZ();
-		return Math.abs(dy) > Math.sqrt(3) * Math.hypot(dx, dz) ? VERTICAL : octant(dx, dz);
+		double pitch = Math.toDegrees(Math.atan2(Math.abs(dy), Math.hypot(dx, dz)));
+		return pitch > 67.5 ? VERTICAL : pitch > 22.5 ? tilted(octant(dx, dz), dy < 0) : octant(dx, dz);
 	}
 
 	/** The facing of the course ring centred at {@code ring}, or -1 if it isn't one of {@code rings}. */
@@ -125,8 +144,20 @@ public final class GlideCourse {
 							legs.add(p);
 						}
 					}
-					case DIVE -> legs.add(step(p, newYaw, WanderingsTuning.GLIDE_DIVE_LEG,
-							-between(random, WanderingsTuning.GLIDE_DIVE_DROP_MIN, WanderingsTuning.GLIDE_DIVE_DROP_MAX)));
+					case DIVE -> {
+						for (int k = 0; k < 2; k++) {
+							p = step(p, newYaw, WanderingsTuning.GLIDE_DIVE_LEG,
+									-between(random, WanderingsTuning.GLIDE_DIVE_DROP_MIN, WanderingsTuning.GLIDE_DIVE_DROP_MAX));
+							legs.add(p);
+						}
+					}
+					case CLIMB -> {
+						for (int k = 0; k < 2; k++) {
+							p = step(p, newYaw, WanderingsTuning.GLIDE_CLIMB_LEG,
+									between(random, WanderingsTuning.GLIDE_CLIMB_RISE_MIN, WanderingsTuning.GLIDE_CLIMB_RISE_MAX));
+							legs.add(p);
+						}
+					}
 				}
 				placed = new ArrayList<>(rings);
 				for (Vec3 leg : legs) {
@@ -273,8 +304,8 @@ public final class GlideCourse {
 
 	private static Move move(RandomSource random) {
 		int[] w = {WanderingsTuning.GLIDE_CARVE_WEIGHT, WanderingsTuning.GLIDE_STRAIGHT_WEIGHT, WanderingsTuning.GLIDE_HAIRPIN_WEIGHT,
-				WanderingsTuning.GLIDE_VERTICAL_WEIGHT, WanderingsTuning.GLIDE_DIVE_WEIGHT};
-		int roll = random.nextInt(w[0] + w[1] + w[2] + w[3] + w[4]);
+				WanderingsTuning.GLIDE_VERTICAL_WEIGHT, WanderingsTuning.GLIDE_DIVE_WEIGHT, WanderingsTuning.GLIDE_CLIMB_WEIGHT};
+		int roll = random.nextInt(java.util.Arrays.stream(w).sum());
 		for (int i = 0; i < w.length; i++) {
 			roll -= w[i];
 			if (roll < 0) {

@@ -297,6 +297,7 @@ public final class WanderingsTuning {
 	public static final int GLIDE_HAIRPIN_WEIGHT = 1;
 	public static final int GLIDE_VERTICAL_WEIGHT = 2;
 	public static final int GLIDE_DIVE_WEIGHT = 2;
+	public static final int GLIDE_CLIMB_WEIGHT = 1;
 	/** Carves and straights: distance to the next ring, a carve's turn in degrees, and their height change either way. */
 	public static final int GLIDE_LEG_MIN = 40;
 	public static final int GLIDE_LEG_MAX = 60;
@@ -312,9 +313,13 @@ public final class WanderingsTuning {
 	public static final int GLIDE_VERTICAL_RISE_MAX = 34;
 	public static final int GLIDE_VERTICAL_FORWARD = 5;
 	/** Dives: drop and distance. */
-	public static final int GLIDE_DIVE_DROP_MIN = 18;
-	public static final int GLIDE_DIVE_DROP_MAX = 28;
-	public static final int GLIDE_DIVE_LEG = 34;
+	public static final int GLIDE_DIVE_DROP_MIN = 17;
+	public static final int GLIDE_DIVE_DROP_MAX = 26;
+	public static final int GLIDE_DIVE_LEG = 24;
+	/** A climb: two rings each this far forward and this much higher (35 to 50 degrees up, so the middle one tilts). */
+	public static final int GLIDE_CLIMB_LEG = 24;
+	public static final int GLIDE_CLIMB_RISE_MIN = 17;
+	public static final int GLIDE_CLIMB_RISE_MAX = 28;
 	/** Least distance between any two rings of a course, and the highest a ring may sit. */
 	public static final int GLIDE_RING_GAP_MIN = 20;
 	public static final int GLIDE_RING_MAX_Y = 300;

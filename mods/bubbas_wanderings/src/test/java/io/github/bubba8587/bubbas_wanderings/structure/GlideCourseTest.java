@@ -153,6 +153,36 @@ class GlideCourseTest {
 		assertTrue(blocked * 10 <= courses, blocked + " of " + courses + " launch rings have the mountain in their back");
 	}
 
+	/** Across many courses every kind of ring is flown: level square and diagonal, tilted up and down (square and diagonal), and flat. */
+	@Test
+	void coursesFlyEveryKindOfRing() {
+		Plans.Terrain t = dry(bowl(8, 8));
+		java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
+		for (int seed = 0; seed < 400; seed++) {
+			List<BlockPos> rings = GlideCourse.plan(t, RandomSource.create(seed), CHUNK);
+			if (rings == null) {
+				continue;
+			}
+			for (int i = 0; i < rings.size(); i++) {
+				int o = GlideCourse.axis(rings, i);
+				String kind;
+				if (o == GlideCourse.VERTICAL) {
+					kind = "flat";
+				} else if (GlideCourse.isTilted(o)) {
+					int oct = (o - GlideCourse.TILTED) / 2;
+					kind = "tilted " + ((o - GlideCourse.TILTED) % 2 == 1 ? "down" : "up") + (oct % 2 == 1 ? " diagonal" : " square");
+				} else {
+					kind = "level" + (o % 2 == 1 ? " diagonal" : " square");
+				}
+				kinds.merge(kind, 1, Integer::sum);
+			}
+		}
+		System.out.println("[ring-kinds] " + kinds);
+		for (String kind : List.of("level square", "level diagonal", "tilted up square", "tilted up diagonal", "tilted down square", "tilted down diagonal", "flat")) {
+			assertTrue(kinds.getOrDefault(kind, 0) > 0, "no " + kind + " ring in 400 courses: " + kinds);
+		}
+	}
+
 	@Test
 	void flatLowlandHasNoLaunch() {
 		for (int seed = 0; seed < 50; seed++) {

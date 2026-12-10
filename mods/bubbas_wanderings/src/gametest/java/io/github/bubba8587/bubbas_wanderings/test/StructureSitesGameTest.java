@@ -235,14 +235,16 @@ public class StructureSitesGameTest {
 	}
 
 	/**
-	 * Glide rings: a grounded upright ring (footed down to the ground), a floating diagonal ring and a floating flat ring each build a
-	 * rim around a clear opening and record exactly one glide-arch site at their centre, facing the way it is flown through.
+	 * Glide rings: a grounded upright ring (footed down to the ground), a floating diagonal, a floating flat and two floating tilted
+	 * rings (climbed through square, dived through on a diagonal) each build a rim around an opening clear along the way it is
+	 * flown, and record exactly one glide-arch site at their centre, facing that way.
 	 */
 	public void glideRingBuilt(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos base = farSpot(helper, 4);
 		int ground = level.getMinY() + 120;
-		int[][] rings = {{GlideCourse.octant(0, 1), 0, 0}, {GlideCourse.octant(1, 1), 1, 1}, {GlideCourse.VERTICAL, 2, 1}};
+		int[][] rings = {{GlideCourse.octant(0, 1), 0, 0}, {GlideCourse.octant(1, 1), 1, 1}, {GlideCourse.VERTICAL, 2, 1},
+				{GlideCourse.tilted(0, false), 3, 1}, {GlideCourse.tilted(3, true), 0, 1}};
 		for (int i = 0; i < rings.length; i++) {
 			int octant = rings[i][0];
 			boolean floating = rings[i][2] == 1;
@@ -257,8 +259,13 @@ public class StructureSitesGameTest {
 			BlockPos.betweenClosed(c.offset(-6, 0, -6).atY(ground + 1), c.offset(6, 0, 6).atY(c.getY() + 6))
 					.forEach(p -> level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState()));
 			new GlideRingPiece(c, c, octant, rings[i][1], floating, 11L + i, List.of()).buildNow(level);
-			String what = (floating ? "floating " : "grounded ") + (octant == GlideCourse.VERTICAL ? "flat" : octant % 2 == 1 ? "diagonal" : "upright") + " ring";
-			helper.assertTrue(level.getBlockState(c).isAir(), "the " + what + "'s opening is clear");
+			String what = (floating ? "floating " : "grounded ") + (octant == GlideCourse.VERTICAL ? "flat" : GlideCourse.isTilted(octant) ? "tilted"
+					: octant % 2 == 1 ? "diagonal" : "upright") + " ring";
+			net.minecraft.world.phys.Vec3 n = GlideCourse.dir(octant);
+			for (double k = -1.5; k <= 1.5; k += 0.5) {
+				BlockPos along = BlockPos.containing(net.minecraft.world.phys.Vec3.atCenterOf(c).add(n.scale(k)));
+				helper.assertTrue(level.getBlockState(along).isAir(), "the " + what + "'s opening is clear " + k + " along its axis");
+			}
 			int rim = 0;
 			for (BlockPos p : BlockPos.betweenClosed(c.offset(-4, -4, -4), c.offset(4, 4, 4))) {
 				if (!level.getBlockState(p).isAir() && p.getY() > ground) {
@@ -273,7 +280,8 @@ public class StructureSitesGameTest {
 				}
 				helper.assertTrue(footed >= 3, "the grounded ring stands on the ground, " + footed + " of 5 foot blocks");
 			}
-			Direction face = octant == GlideCourse.VERTICAL ? Direction.UP : Direction.from2DDataValue(octant / 2);
+			Direction face = octant == GlideCourse.VERTICAL ? Direction.UP
+					: Direction.from2DDataValue((GlideCourse.isTilted(octant) ? (octant - GlideCourse.TILTED) / 2 : octant) / 2);
 			List<Site> found = sitesAround(level, c, 1, Site.Kind.GLIDE_ARCH);
 			helper.assertTrue(found.size() == 1 && found.getFirst().ref().equals(c) && found.getFirst().face() == face,
 					"one glide-arch site at the " + what + "'s centre facing " + face + ", got " + found);
