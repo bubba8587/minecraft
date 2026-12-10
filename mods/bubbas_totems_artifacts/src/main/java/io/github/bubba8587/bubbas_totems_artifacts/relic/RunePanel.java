@@ -109,15 +109,36 @@ public record RunePanel(List<BlockPos> cells, Direction face, List<Integer> rune
 		Runes.lightAll(level, face, lit, toward, true);
 	}
 
+	/** A player using a vault whose panel is solved and lit: it opens for them, as a trial vault does for a key (once per player, vanilla's rewarded list). */
+	public static boolean used(ServerLevel level, Player player, BlockPos vault) {
+		for (net.minecraft.world.level.ChunkPos c : (Iterable<net.minecraft.world.level.ChunkPos>) net.minecraft.world.level.ChunkPos.rangeClosed(
+				net.minecraft.world.level.ChunkPos.containing(vault), 1)::iterator) {
+			List<RunePanel> panels = level.hasChunk(c.x(), c.z()) ? level.getChunk(c.x(), c.z()).getAttached(ModAttachments.RUNE_PANELS) : null;
+			for (RunePanel panel : panels == null ? List.<RunePanel>of() : panels) {
+				if (panel.vaults.contains(vault) && panel.solved(level)) {
+					openOne(level, player, vault);
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	private void open(ServerLevel level, Player player) {
 		for (BlockPos pos : vaults) {
+			openOne(level, player, pos);
+		}
+	}
+
+	private static void openOne(ServerLevel level, Player player, BlockPos pos) {
+		{
 			BlockState state = level.getBlockState(pos);
 			if (!(state.getBlock() instanceof VaultBlock) || !(level.getBlockEntity(pos) instanceof VaultBlockEntity vault) || vault.getServerData() == null) {
-				continue;
+				return;
 			}
 			VaultState vs = state.getValue(VaultBlock.STATE);
 			if (vs == VaultState.UNLOCKING || vs == VaultState.EJECTING) {
-				continue;
+				return;
 			}
 			boolean woke = vs == VaultState.INACTIVE;
 			BlockState active = woke ? state.setValue(VaultBlock.STATE, VaultState.ACTIVE) : state;

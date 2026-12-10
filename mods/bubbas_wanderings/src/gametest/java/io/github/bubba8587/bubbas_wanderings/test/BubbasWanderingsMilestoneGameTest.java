@@ -8,6 +8,11 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 /** Milestone suite (specs/quality.md "Test suites"): worldgen of the water, bench and pattern sites, and sites kept out of structures; bodies in SitesGameTest. */
 public class BubbasWanderingsMilestoneGameTest {
 	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20, skyAccess = true)
+	public void aSolvedSitePaysEveryPlayerNear(GameTestHelper helper) {
+		new SitesGameTest().aSolvedSitePaysEveryPlayerNear(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20, skyAccess = true)
 	public void bellsHangOnlyUnderARealRoof(GameTestHelper helper) {
 		new SitesGameTest().bellsHangOnlyUnderARealRoof(helper);
 	}

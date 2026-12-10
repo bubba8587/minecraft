@@ -102,6 +102,36 @@ public class SitesGameTest {
 		helper.succeed();
 	}
 
+	/** Two players at a site: solving it pays each a Wanderite only they can pick up; a player 20 off and a creative one get none. */
+	public void aSolvedSitePaysEveryPlayerNear(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		helper.setBlock(MID, SitePlacer.LONE_BLOCK);
+		addSite(helper, Site.Kind.LONE_BLOCK, MID);
+		BlockPos abs = helper.absolutePos(MID);
+		ServerPlayer a = BusyScene.player(level, "site_a");
+		ServerPlayer b = BusyScene.player(level, "site_b");
+		ServerPlayer far = BusyScene.player(level, "site_far");
+		a.snapTo(abs.getX() + 2.5, abs.getY(), abs.getZ() + 0.5);
+		b.snapTo(abs.getX() - 2.5, abs.getY(), abs.getZ() + 0.5);
+		far.snapTo(abs.getX() + 20.5, abs.getY(), abs.getZ() + 0.5);
+		helper.makeMockServerPlayerInLevel().snapTo(abs.getX() + 0.5, abs.getY(), abs.getZ() + 3.5);
+		try {
+			helper.destroyBlock(MID);
+			var items = level.getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(2), e -> e.getItem().is(ModItems.WANDERITE));
+			helper.assertValueEqual(items.size(), 2, "Wanderite popped for two players near");
+			items.forEach(ItemEntity::setNoPickUpDelay);
+			for (ServerPlayer p : java.util.List.of(far, a, b)) {
+				items.forEach(e -> { if (e.isAlive()) { e.playerTouch(p); } });
+			}
+			helper.assertValueEqual(far.getInventory().countItem(ModItems.WANDERITE), 0, "the far player's take");
+			helper.assertValueEqual(a.getInventory().countItem(ModItems.WANDERITE), 1, "A's take (only their own)");
+			helper.assertValueEqual(b.getInventory().countItem(ModItems.WANDERITE), 1, "B's take");
+		} finally {
+			java.util.List.of(a, b, far).forEach(p -> level.getServer().getPlayerList().remove(p));
+		}
+		helper.succeed();
+	}
+
 	/** A lone block: breaking a neighbour pays nothing, breaking it pays once, a new one in its place pays nothing more. */
 	public void loneBlockPaysOnce(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();

@@ -64,7 +64,7 @@ A **relic vault** is a sealed underground treasure room belonging to a named rel
 - Some of the panel's runes may already be carved when the vault is found: up to 3 on a 2 x 2 panel, 2 to 5 on a 3 x 3. At least one is always left to carve.
 - When the last right rune is carved, the panel's runes light up, enchanting glyphs drift from them into the vaults, and the vaults open for the player who carved it and give out their loot.
 - A carving that doesn't match the map does nothing. Panel blocks can be broken and replaced with any full block: the runes just have to be carved in the right spots.
-- Like trial chamber vaults, each vault gives its loot once to each player. Another player opens it for themselves by carving one of the panel's runes again.
+- Like trial chamber vaults, each vault gives its loot once to each player. Once the panel is solved, anyone else just uses the vault to open it for themselves.
 - The pedestal's prize is not locked.
 
 ## Loot

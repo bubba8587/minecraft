@@ -295,7 +295,7 @@ final class BusyScene {
 	}
 
 	/** A survival player in the level (connected through a channel nobody reads: drained each tick), unhurtable but targetable. */
-	private static ServerPlayer player(ServerLevel level, String name) {
+	static ServerPlayer player(ServerLevel level, String name) {
 		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
 		ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {
 			@Override

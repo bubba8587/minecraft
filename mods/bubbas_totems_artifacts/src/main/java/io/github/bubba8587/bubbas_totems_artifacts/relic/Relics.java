@@ -57,6 +57,11 @@ public final class Relics {
 		Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, BubbasTotemsArtifacts.id("in_relic_vault"), InRelicVault.MAP_CODEC);
 		RelicLoot.initialize();
 		RelicCommand.initialize();
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) ->
+				level instanceof net.minecraft.server.level.ServerLevel server && !player.isSpectator() && hand == net.minecraft.world.InteractionHand.MAIN_HAND
+						&& level.getBlockState(hit.getBlockPos()).getBlock() instanceof net.minecraft.world.level.block.VaultBlock
+						&& RunePanel.used(server, player, hit.getBlockPos())
+						? net.minecraft.world.InteractionResult.SUCCESS : net.minecraft.world.InteractionResult.PASS);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> RelicSites.clear());
 		CreativeModeTabEvents.modifyOutputEvent(ModCreativeTabs.MAIN_KEY).register(output -> {
 			for (int size : RelicNames.SIZES) {

@@ -183,13 +183,17 @@ public final class Sites {
 		double x = at.x;
 		double y = at.y;
 		double z = at.z;
+		List<ServerPlayer> payees = payees(level, site, pos, player);
 		if (player != null) {
-			player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.WANDERITE), Prediction.SERVER_ONLY);
+			for (ServerPlayer payee : payees) {
+				payee.getInventory().placeItemBackInInventory(new ItemStack(ModItems.WANDERITE), Prediction.SERVER_ONLY);
+			}
+		} else if (payees.isEmpty()) {
+			popOut(level, site, x, y, z, null);
 		} else {
-			var motion = site.payMotion(level.getRandom());
-			ItemEntity item = new ItemEntity(level, x, y, z, new ItemStack(ModItems.WANDERITE), motion.x, motion.y, motion.z);
-			item.setDefaultPickUpDelay();
-			level.addFreshEntity(item);
+			for (ServerPlayer payee : payees) {
+				popOut(level, site, x, y, z, payee);
+			}
 		}
 		int[] notes = WanderingsTuning.SOLVE_TUNE;
 		for (int i = 0; i < notes.length; i++) {
@@ -199,6 +203,28 @@ public final class Sites {
 		level.sendParticles(ParticleTypes.END_ROD, x, y + 0.3, z, WanderingsTuning.SOLVE_SPARKLES, 0.2, 0.3, 0.2, WanderingsTuning.SOLVE_SPARKLE_SPEED);
 		level.sendParticles(ParticleTypes.WAX_ON, x, y + 0.3, z, WanderingsTuning.SOLVE_SPARKLES, 0.4, 0.4, 0.4, 0);
 		EventTrigger.awardIn(level, new AABB(pos).inflate(WanderingsTuning.SOLVE_CREDIT_RANGE), solvedEvent(site.kind()));
+	}
+
+	/** Everyone a solve pays, one Wanderite each: the solver and every survival or adventure player within SOLVE_CREDIT_RANGE (gliding too, for a glide ring). */
+	static List<ServerPlayer> payees(ServerLevel level, Site site, BlockPos pos, @org.jspecify.annotations.Nullable ServerPlayer solver) {
+		double r = WanderingsTuning.SOLVE_CREDIT_RANGE;
+		List<ServerPlayer> out = new ArrayList<>(level.getPlayers(p -> p != solver && p.isAlive() && !p.isSpectator() && !p.isCreative()
+				&& p.blockPosition().distSqr(pos) <= r * r && (site.kind() != Site.Kind.GLIDE_ARCH || p.isFallFlying())));
+		if (solver != null) {
+			out.addFirst(solver);
+		}
+		return out;
+	}
+
+	/** One Wanderite popping out of the site; only {@code owner} can pick it up, when given. */
+	private static void popOut(ServerLevel level, Site site, double x, double y, double z, @org.jspecify.annotations.Nullable ServerPlayer owner) {
+		var motion = site.payMotion(level.getRandom());
+		ItemEntity item = new ItemEntity(level, x, y, z, new ItemStack(ModItems.WANDERITE), motion.x, motion.y, motion.z);
+		item.setDefaultPickUpDelay();
+		if (owner != null) {
+			item.setTarget(owner.getUUID());
+		}
+		level.addFreshEntity(item);
 	}
 
 	/** The advancement event a solved site of this kind sends to the players around it. */

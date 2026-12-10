@@ -41,14 +41,14 @@ The rules every fighting mob follows, and where each is checked:
 - **Grabs:** while a giant or drowned holds a player, anyone's hits loosen its grip (S: `GiantSpiderGameTest.aSecondPlayersHitsFreeTheHeldOne`; the drowned's `DrownedGameTest` grip test frees a villager with a second player's axe).
 - **Helpers:** a giant's spiderlings come for each hit's attacker; the Wither Captain's blazes take the Captain's own target, not whoever is nearest.
 - **Credit:** a boss's kill advancement goes to every player who hurt it in its last minute and is within 64 when it dies (S: `aBossKillCreditsEveryoneInTheFight`; specs/advancements.md "Shared boss kills"); loot and ordinary kills stay vanilla (the killer).
-- **Strength:** bosses don't scale with player count (vanilla's bosses don't either); two to four players make the Wither Captain (120 health) and the Boss Piglin much easier. Judged in play (C).
+- **Strength:** health doesn't scale with player count (vanilla's bosses don't either), but the helpers do: the Wither Captain summons a blaze per fighter each beat (up to 3, live cap 4 + 2 per extra) and a giant spider calls 2 little spiders per fighter (up to 6, cap 4 + 2 per extra); tests `theCaptainSummonsMoreBlazesWithMorePlayers`, `aGiantSpiderCallsMoreSpiderlingsWithMorePlayers`. The Boss Piglin stays unscaled on purpose: it's a joke fight. Judged in play (C).
 - **Still to try (C):** two players knocked about by one mob at once (Wind Burst, a captain's blast); one player dying mid-fight while the other carries on; a held player whose rescuer logs out.
 
 ## Totems & Artifacts
 
 - S: **Totem of Keeping** keeps A's items on A's death and respawn only; logging out on the death screen still works; B sees the particle burst (C).
 - S: **Totem of Seeking**: each player's totem keeps its own target and found count.
-- S: **relic vaults**: one vault per name per world; each player opens each vault once; B re-carves one rune to open it for themselves.
+- S: **relic vaults**: one vault per name per world; each player opens each vault once, like a trial vault: once the panel is solved, B uses the vault to open it for themselves (`aSolvedVaultOpensOnceForEachPlayerWhoUsesIt`).
 - S: **North Wind** gusts every player gliding in the beacon's area; a vault rolls once per player.
 - S: **gathering ring and warding beacon** credit every player in the area.
 - C: a **warding statue**'s links show to the player who right-clicked it only, for 6 s; the ward pushes a ridden boat or minecart smoothly for its rider.
@@ -67,8 +67,8 @@ The rules every fighting mob follows, and where each is checked:
 
 ## Wander
 
-- S: each **site** pays once per world, whoever solves it; every player within 16 gets the Seen It All credit.
-- S: **glide courses**: progress is per player (A's rings don't count for B); landing, water, a ladder or a mount resets only that player; a course pays once per world, to the player who finishes it.
+- S: each **site** is solved once per world and pays every player within 16 one Wanderite each, claimed for them (`aSolvedSitePaysEveryPlayerNear`); every player within 16 gets the Seen It All credit.
+- S: **glide courses**: progress is per player (A's rings don't count for B); landing, water, a ladder or a mount resets only that player; a course pays once per world, to the player who finishes it and anyone gliding within 16 of them.
 - S/C: a **look-through** solves for the player scoping it; B standing in the line of sight blocks nothing (spec silent: check).
 - C: wanderers' trade screens work for both players at once.
 

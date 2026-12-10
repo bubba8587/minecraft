@@ -685,6 +685,44 @@ public class RelicMapsGameTest {
 		pedestalHoldsStatueOrWeapon(helper);
 	}
 
+	/** Like a trial vault: once the panel is solved, a second player opens the vault for themselves by using it; the carver can't again. */
+	@GameTest(structure = CRYPT_FIELD, maxTicks = 600)
+	public void aSolvedVaultOpensOnceForEachPlayerWhoUsesIt(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos door = helper.absolutePos(new BlockPos(16, 1, 14));
+		RelicVaultPiece piece = new RelicVaultPiece(RelicVaultPiece.Kind.SMALL, A, door, 42L);
+		piece.buildNow(level);
+		java.util.List<BlockPos> cells = piece.panelCells();
+		java.util.List<Integer> runes = io.github.bubba8587.bubbas_totems_artifacts.relic.RelicRunes.of(level.getSeed(), A, 4);
+		BlockPos vault = piece.chestSpots().getFirst();
+		BlockPos stand = cells.getLast().north();
+		net.minecraft.server.level.ServerPlayer a = helper.makeMockServerPlayerInLevel();
+		net.minecraft.server.level.ServerPlayer b = helper.makeMockServerPlayerInLevel();
+		a.snapTo(stand.getX() + 0.5, door.getY(), stand.getZ() + 0.5);
+		b.snapTo(stand.getX() + 0.5, door.getY(), stand.getZ() + 0.5);
+		java.util.function.Supplier<net.minecraft.world.level.block.entity.vault.VaultState> state =
+				() -> level.getBlockState(vault).getValue(net.minecraft.world.level.block.VaultBlock.STATE);
+		helper.runAtTickTime(20, () -> {
+			helper.assertTrue(!io.github.bubba8587.bubbas_totems_artifacts.relic.RunePanel.used(level, b, vault), "an unsolved panel's vault opened on use");
+			for (int i = 0; i < cells.size(); i++) {
+				io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes.set(level, cells.get(i), net.minecraft.core.Direction.NORTH, runes.get(i));
+			}
+			helper.assertTrue(io.github.bubba8587.bubbas_totems_artifacts.relic.RunePanel.used(level, a, vault), "a solved panel's vault didn't hear A");
+			helper.assertValueEqual(state.get(), net.minecraft.world.level.block.entity.vault.VaultState.UNLOCKING, "A's use");
+		});
+		boolean[] bTried = {false};
+		helper.onEachTick(() -> {
+			if (!bTried[0] && helper.getTick() > 40 && state.get() == net.minecraft.world.level.block.entity.vault.VaultState.ACTIVE) {
+				bTried[0] = true;
+				io.github.bubba8587.bubbas_totems_artifacts.relic.RunePanel.used(level, a, vault);
+				helper.assertValueEqual(state.get(), net.minecraft.world.level.block.entity.vault.VaultState.ACTIVE, "A's second use (already rewarded)");
+				io.github.bubba8587.bubbas_totems_artifacts.relic.RunePanel.used(level, b, vault);
+				helper.assertValueEqual(state.get(), net.minecraft.world.level.block.entity.vault.VaultState.UNLOCKING, "B's use");
+				helper.succeed();
+			}
+		});
+	}
+
 	@GameTest(maxTicks = 400)
 	public void puzzleEndToEndSmallTest(GameTestHelper helper) {
 		puzzleEndToEnd(helper, "gilded_owl", 4);
