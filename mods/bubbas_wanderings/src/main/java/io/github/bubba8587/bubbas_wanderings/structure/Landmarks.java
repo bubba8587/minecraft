@@ -105,8 +105,12 @@ public final class Landmarks {
 		}
 		World world = World.of(context);
 		List<BoundingBox> mine = boxes(stub.get());
-		if (crowdedByEarlierKinds(world, self, mine)
-				|| near(world, self, mine, WanderingsTuning.LANDMARK_SPACING, Stage.APART_FROM_OTHER_KINDS, context.chunkPos())) {
+		if (crowdedByEarlierKinds(world, self, mine)) {
+			Refusals.no("spacing: an earlier kind of Wander structure is near");
+			return Optional.empty();
+		}
+		if (near(world, self, mine, WanderingsTuning.LANDMARK_SPACING, Stage.APART_FROM_OTHER_KINDS, context.chunkPos())) {
+			Refusals.no("spacing: another Wander structure within " + WanderingsTuning.LANDMARK_SPACING);
 			return Optional.empty();
 		}
 		return stub;

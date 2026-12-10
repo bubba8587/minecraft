@@ -194,30 +194,30 @@ public final class Plans {
 	static @Nullable Look plan(Terrain t, int ax, int az, int px, int pz, int seaLevel, boolean big, int minDistance, int maxDistance, int maxPumpkinY) {
 		double dist = Math.sqrt((double) (px - ax) * (px - ax) + (double) (pz - az) * (pz - az));
 		if (dist < minDistance || dist > maxDistance) {
-			return null;
+			return Refusals.no("look-through: distance out of range");
 		}
 		Direction facing = Math.abs(px - ax) >= Math.abs(pz - az) ? (px > ax ? Direction.EAST : Direction.WEST) : (pz > az ? Direction.SOUTH : Direction.NORTH);
 		double major = Math.max(Math.abs(px - ax), Math.abs(pz - az));
 		double minor = Math.min(Math.abs(px - ax), Math.abs(pz - az));
 		if (minor > major * Math.tan(Math.toRadians(WanderingsTuning.LOOK_MAX_SKEW))) {
-			return null;
+			return Refusals.no("look-through: heading too skewed");
 		}
 		// Screen on the estimate
 		int slack = WanderingsTuning.ROUGH_SLACK;
 		int ra = t.rough(ax, az);
 		int rp = t.rough(px, pz);
 		if (ra + slack <= seaLevel || rp + 2 - slack > maxPumpkinY || !t.open(ax, ra, az) || !t.open(px, rp, pz)) {
-			return null;
+			return Refusals.no("look-through: rough: arch in sea, pumpkin too high or ground not open");
 		}
 		Vec3 roughFrom = new Vec3(ax + 0.5, ra + 1.5, az + 0.5);
 		Vec3 roughTo = new Vec3(px + 0.5, rp + 2.5, pz + 0.5);
 		if (Math.abs(roughTo.y - roughFrom.y) > dist * WanderingsTuning.LOOK_MAX_SLOPE + 2 * slack || !sightline(t, roughFrom, roughTo, true)) {
-			return null;
+			return Refusals.no("look-through: rough: too steep or sightline blocked");
 		}
 		// Confirm on exact columns.
 		int ga = t.surface(ax, az);
 		if (t.floor(ax, az) != ga || ga <= seaLevel) {
-			return null;
+			return Refusals.no("look-through: arch ground wet or not solid");
 		}
 		Direction side = facing.getClockWise();
 		int leg = big ? 2 : 1;
@@ -226,7 +226,7 @@ public final class Plans {
 			int lz = az + side.getStepZ() * s;
 			int g = t.surface(lx, lz);
 			if (t.floor(lx, lz) != g || Math.abs(g - ga) > WanderingsTuning.ARCH_GROUND_STEP) {
-				return null;
+				return Refusals.no("look-through: arch legs uneven");
 			}
 		}
 		for (int back = 2; back <= WanderingsTuning.LOOK_BEHIND; back++) {
@@ -234,20 +234,20 @@ public final class Plans {
 			int bz = az - facing.getStepZ() * back;
 			int g = t.surface(bx, bz);
 			if (t.floor(bx, bz) != g || Math.abs(g - ga) > 1) {
-				return null;
+				return Refusals.no("look-through: ground behind the arch uneven");
 			}
 		}
 		int gp = t.surface(px, pz);
 		int fp = t.floor(px, pz);
 		int py = gp + 2;
 		if (fp < gp || py > maxPumpkinY) {
-			return null;
+			return Refusals.no("look-through: pumpkin spot wet or too high");
 		}
 		Look look = new Look(new BlockPos(ax, ga, az), new BlockPos(px, py, pz), fp, facing, big);
 		Vec3 from = look.opening();
 		Vec3 to = new Vec3(px + 0.5, py + 0.5, pz + 0.5);
 		if (Math.abs(to.y - from.y) > dist * WanderingsTuning.LOOK_MAX_SLOPE || !sightline(t, from, to, false)) {
-			return null;
+			return Refusals.no("look-through: exact: too steep or sightline blocked");
 		}
 		return look;
 	}

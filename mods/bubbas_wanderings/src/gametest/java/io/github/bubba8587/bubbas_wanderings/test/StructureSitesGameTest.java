@@ -163,12 +163,19 @@ public class StructureSitesGameTest {
 		BlockPos a = helper.absolutePos(BlockPos.ZERO);
 		List<Site> found = List.of();
 		int tries = 0;
+		List<String> why = new ArrayList<>();
 		for (; tries < 8 && found.isEmpty(); tries++) {
 			BlockPos at = new BlockPos(a.getX() + 4000 + tries * 320, a.getY(), a.getZ() + 8000);
-			place(helper, "look_through", at, 7);
+			String said = place(helper, "look_through", at, 7);
 			found = sitesAround(level, at, 7, Site.Kind.LOOK_THROUGH);
+			if (found.isEmpty()) {
+				why.add(at.toShortString() + ": " + said);
+			}
 		}
-		helper.assertTrue(found.size() == 1, "one look-through site after " + tries + " spots, got " + found.size());
+		if (!why.isEmpty()) {
+			System.out.println("[look-through spots refused] " + String.join(" | ", why));
+		}
+		helper.assertTrue(found.size() == 1, "one look-through site after " + tries + " spots, got " + found.size() + "; " + why);
 		Site site = found.getFirst();
 		double d = Math.sqrt(site.pos().distToCenterSqr(Vec3.atCenterOf(site.ref())));
 		helper.assertTrue(d >= WanderingsTuning.LOOK_MIN_DISTANCE - 2 && d <= WanderingsTuning.LOOK_MAX_DISTANCE + 2, "the pumpkin is " + (int) d + " blocks off");
@@ -554,16 +561,18 @@ public class StructureSitesGameTest {
 		return new BlockPos(a.getX() + 4000 + n * 400, a.getY(), a.getZ() + 4000);
 	}
 
-	/** Runs /place structure at a spot, chunks loaded around it first (place structure only builds into loaded chunks). */
-	private static void place(GameTestHelper helper, String structure, BlockPos at, int chunks) {
+	/** Runs /place structure at a spot, chunks loaded around it first (place structure only builds into loaded chunks); returns what /place said and why our planners refused, for failure messages. */
+	private static String place(GameTestHelper helper, String structure, BlockPos at, int chunks) {
 		ServerLevel level = helper.getLevel();
 		for (int dx = -chunks; dx <= chunks; dx++) {
 			for (int dz = -chunks; dz <= chunks; dz++) {
 				level.getChunk((at.getX() >> 4) + dx, (at.getZ() >> 4) + dz);
 			}
 		}
-		level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput(),
+		io.github.bubba8587.bubbas_wanderings.structure.Refusals.listen();
+		var said = io.github.bubba8587.shared.test.TestCommands.runSaying(level.getServer().createCommandSourceStack().withLevel(level),
 				String.format(Locale.ROOT, "place structure bubbas_wanderings:%s %d %d %d", structure, at.getX(), at.getY(), at.getZ()));
+		return "/place " + said + "; refused: " + io.github.bubba8587.bubbas_wanderings.structure.Refusals.stop();
 	}
 
 	private static List<Site> sitesAround(ServerLevel level, BlockPos at, int chunks, Site.Kind kind) {

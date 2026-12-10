@@ -27,4 +27,44 @@ public final class TestCommands {
 		Commands.executeCommandInContext(counted, ec -> ExecutionContext.queueInitialCommandExecution(ec, command, chain, counted, CommandResultCallback.EMPTY));
 		return result[0];
 	}
+
+	/** A command's result value and everything it said back (successes and failures), for a test's failure message. */
+	public record Said(int value, java.util.List<String> lines) {
+		@Override
+		public String toString() {
+			return "result " + value + (lines.isEmpty() ? ", said nothing" : ", said: " + String.join(" / ", lines));
+		}
+	}
+
+	/** Runs the command, keeping what it says (unlike a suppressed source), so a failing test can say why. */
+	public static Said runSaying(CommandSourceStack source, String command) {
+		java.util.List<String> lines = new java.util.ArrayList<>();
+		CommandSourceStack listening = source.withSource(new net.minecraft.commands.CommandSource() {
+			@Override
+			public void sendSystemMessage(net.minecraft.network.chat.Component message) {
+				lines.add(message.getString());
+			}
+
+			@Override
+			public boolean acceptsSuccess() {
+				return true;
+			}
+
+			@Override
+			public boolean acceptsFailure() {
+				return true;
+			}
+
+			@Override
+			public boolean shouldInformAdmins() {
+				return false;
+			}
+		});
+		try {
+			return new Said(run(listening, command), lines);
+		} catch (CommandSyntaxException e) {
+			lines.add(e.getMessage());
+			return new Said(0, lines);
+		}
+	}
 }
