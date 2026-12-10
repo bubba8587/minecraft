@@ -57,8 +57,14 @@ def props():
 
 def modrinth_file(project, mc, version_number=None):
     """Download a Fabric version of a Modrinth project for mc; return its cached path."""
-    q = urllib.parse.urlencode({"game_versions": json.dumps([mc]), "loaders": json.dumps(["fabric"])})
-    versions = json.loads(fetch(f"https://api.modrinth.com/v2/project/{project}/version?{q}"))
+    q = urllib.parse.urlencode({"loaders": json.dumps(["fabric"])})
+    every = json.loads(fetch(f"https://api.modrinth.com/v2/project/{project}/version?{q}"))
+    versions = [v for v in every if mc in v["game_versions"]]
+    if not versions and not version_number:
+        # no build for the release yet: the newest for its release candidates or pre-releases
+        versions = [v for v in every if any(g.startswith(mc + "-") for g in v["game_versions"])]
+        if versions:
+            print(f"note: {project} has no Fabric build for {mc}; using {versions[0]['version_number']} for {versions[0]['game_versions']}")
     if version_number:
         versions = [v for v in versions if v["version_number"] == version_number]
     if not versions:
