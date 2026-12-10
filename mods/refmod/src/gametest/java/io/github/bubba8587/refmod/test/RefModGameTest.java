@@ -4,7 +4,7 @@ package io.github.bubba8587.refmod.test;
 import java.util.List;
 import java.util.Optional;
 
-import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.context.ContextChain;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.bubba8587.refmod.blockdata.BarrelTallies;
 import io.github.bubba8587.refmod.block.CounterBlockEntity;
@@ -21,7 +21,11 @@ import io.github.bubba8587.refmod.registry.ModEntities;
 import io.github.bubba8587.refmod.registry.ModItemComponents;
 import io.github.bubba8587.refmod.registry.ModItems;
 import io.github.bubba8587.refmod.registry.ModTags;
+import net.minecraft.commands.CommandResultCallback;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.execution.ExecutionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -231,8 +235,39 @@ public class RefModGameTest {
 
 	@GameTest
 	public void statsCommandPrintsAndGatesOtherPlayers(GameTestHelper helper) throws CommandSyntaxException {
-		// TODO 26.4: rewrite on Commands.parseBox()/performCommand (getDispatcher() is gone)
-		helper.fail("statsCommandPrintsAndGatesOtherPlayers: not yet ported to the 26.4 command API");
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setAttached(ModAttachments.LAMP_TOGGLES, 7);
+
+		CommandSourceStack self = player.createCommandSourceStack().withSuppressedOutput();
+		helper.assertValueEqual(run(self, "refmod stats"), 7, "own stats");
+
+		// Mock players all share one name, so select this one by tag (a UUID selector counts as "entities", not "players").
+		player.addTag("refmod_stats_target");
+		String other = "refmod stats @a[tag=refmod_stats_target,limit=1]";
+		String denial = null;
+		try {
+			parse(self, other);
+		} catch (CommandSyntaxException e) {
+			denial = "denied";
+		}
+		helper.assertValueEqual(denial, "denied", "non-op querying another player");
+
+		CommandSourceStack op = helper.getLevel().getServer().createCommandSourceStack().withSuppressedOutput();
+		helper.assertValueEqual(run(op, other), 7, "op stats for player");
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
+	private static ContextChain<CommandSourceStack> parse(CommandSourceStack source, String command) throws CommandSyntaxException {
+		return source.getServer().getCommands().parseBox().parse(command, ParseContext.of(source)).unpack();
+	}
+
+	private static int run(CommandSourceStack source, String command) throws CommandSyntaxException {
+		int[] result = {0};
+		CommandSourceStack counted = source.withCallback((success, value) -> result[0] = success ? value : 0);
+		ContextChain<CommandSourceStack> chain = parse(counted, command);
+		Commands.executeCommandInContext(counted, ec -> ExecutionContext.queueInitialCommandExecution(ec, command, chain, counted, CommandResultCallback.EMPTY));
+		return result[0];
 	}
 
 	// --- 12. Event: lamp breaks are counted ----------------------------------------------------

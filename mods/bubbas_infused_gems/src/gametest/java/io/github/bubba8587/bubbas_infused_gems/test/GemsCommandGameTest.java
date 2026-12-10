@@ -5,6 +5,8 @@ import static io.github.bubba8587.bubbas_infused_gems.test.GemKit.check;
 
 import java.util.List;
 
+import io.github.bubba8587.shared.test.TestCommands;
+
 import io.github.bubba8587.bubbas_infused_gems.registry.ModCommands;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -31,7 +33,11 @@ public class GemsCommandGameTest {
 				&& net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.RED).equals(c.getStyle().getColor())), "drawback not red:\n" + all);
 		check(helper, lines.stream().anyMatch(l -> l.contains("Poison") && l.contains("HP/s for")), "no weapon hit line:\n" + all);
 		check(helper, lines.stream().anyMatch(l -> l.contains("Target, on hit:")), "no weapon header:\n" + all);
-		// TODO 26.4: re-check that /gems is registered and needs no permission (the dispatcher is no longer exposed)
+		try {
+			TestCommands.parse(player.createCommandSourceStack(), "gems");
+		} catch (Exception e) {
+			helper.fail("/gems not registered or needs permission: " + e.getMessage());
+		}
 		GemKit.remove(helper, player);
 		helper.succeed();
 	}
@@ -41,7 +47,11 @@ public class GemsCommandGameTest {
 	public void kitGivesAPerfectSet(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-		// TODO 26.4: re-check that /gems kit is registered (the dispatcher is no longer exposed)
+		try {
+			TestCommands.parse(helper.getLevel().getServer().createCommandSourceStack(), "gems kit invisibility netherite");
+		} catch (Exception e) {
+			helper.fail("/gems kit not registered: " + e.getMessage());
+		}
 		try {
 			ModCommands.kit(player.createCommandSourceStack(), "invisibility", "netherite");
 		} catch (Exception e) {
