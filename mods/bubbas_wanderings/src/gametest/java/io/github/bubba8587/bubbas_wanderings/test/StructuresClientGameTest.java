@@ -627,7 +627,14 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 	 * How often each structure generates in a square around spawn (the real biome and terrain checks, as worldgen runs
 	 * them), and the terrain's heights next to the flagpole's minimum.
 	 */
+	/** Grounded glide rings the survey picked to show: the farthest slid and one that needed a ramp. */
+	private static final List<io.github.bubba8587.bubbas_wanderings.structure.GlideRingPiece> LAUNCH_EXAMPLES = new java.util.ArrayList<>();
+
 	private static void survey(ServerLevel level) {
+		LAUNCH_EXAMPLES.clear();
+		int[] launch = new int[5]; // grounded rings, clear where found, slid, slid total, still a ramp
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRingPiece[] farthest = new io.github.bubba8587.bubbas_wanderings.structure.GlideRingPiece[1];
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRingPiece[] ramped = new io.github.bubba8587.bubbas_wanderings.structure.GlideRingPiece[1];
 		var generator = level.getChunkSource().getGenerator();
 		var state = level.getChunkSource().getGeneratorState();
 		var randomState = level.getChunkSource().randomState();
@@ -663,6 +670,23 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 					boolean onHigh = glide && generator.getFirstFreeHeight(c.getMiddleBlockX(), c.getMiddleBlockZ(), net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG,
 							level, randomState) >= io.github.bubba8587.bubbas_wanderings.WanderingsTuning.GLIDE_COURSE_LAUNCH_MIN_Y;
 					high += onHigh ? 1 : 0;
+					if (start != null && glide && start.getPieces().getFirst() instanceof io.github.bubba8587.bubbas_wanderings.structure.GlideRingPiece ring) {
+						launch[0]++;
+						if (ring.ramp()) {
+							launch[4]++;
+							if (ramped[0] == null) {
+								ramped[0] = ring;
+							}
+						} else if (ring.slid() > 0) {
+							launch[2]++;
+							launch[3] += ring.slid();
+							if (farthest[0] == null || ring.slid() > farthest[0].slid()) {
+								farthest[0] = ring;
+							}
+						} else {
+							launch[1]++;
+						}
+					}
 					if (start != null) {
 						built++;
 						tally[1]++;
@@ -680,6 +704,14 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 					100.0 * built / attempts, built == 0 ? Double.POSITIVE_INFINITY : area / built,
 					extra > 0 ? ", " + extra + (name.equals("glide_arches") ? " of them aerial courses (1 in " + Math.round(area / extra) + " chunks)" : " with a look-through from the peak") : ""));
 			if (name.equals("glide_arches")) {
+				System.out.println(String.format(Locale.ROOT, "[structures]   glide ring footings: %d grounded rings; %d had room behind where found, %d slid forward to it (%.1f blocks on average), %d still cut a ramp",
+						launch[0], launch[1], launch[2], launch[2] == 0 ? 0.0 : launch[3] / (double) launch[2], launch[4]));
+				if (farthest[0] != null) {
+					LAUNCH_EXAMPLES.add(farthest[0]);
+				}
+				if (ramped[0] != null) {
+					LAUNCH_EXAMPLES.add(ramped[0]);
+				}
 				System.out.println(String.format(Locale.ROOT, "[structures]   glide_arches tries whose chunk is at y%d+: %d of %d, %d of them aerial courses",
 						io.github.bubba8587.bubbas_wanderings.WanderingsTuning.GLIDE_COURSE_LAUNCH_MIN_Y, high, attempts, highCourses));
 			}

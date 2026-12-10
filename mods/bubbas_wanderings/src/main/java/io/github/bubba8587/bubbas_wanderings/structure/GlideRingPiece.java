@@ -56,6 +56,9 @@ public class GlideRingPiece extends StructurePiece {
 	private final boolean floating;
 	private final long seed;
 	private final List<BlockPos> allRings;
+	/** A grounded ring's placing: how far it slid forward to room behind it, and whether it still needed a ramp cut. */
+	private int slid;
+	private boolean ramp;
 
 	public GlideRingPiece(BlockPos center, BlockPos courseStart, int octant, int style, boolean floating, long seed, List<BlockPos> allRings) {
 		super(ModStructures.GLIDE_RING_PIECE, 0, new BoundingBox(center.getX() - 4, center.getY() - 8, center.getZ() - 4,
@@ -77,6 +80,8 @@ public class GlideRingPiece extends StructurePiece {
 		this.style = tag.getIntOr("Style", 0);
 		this.floating = tag.getBooleanOr("Floating", false);
 		this.seed = tag.getLongOr("Seed", 0L);
+		this.slid = tag.getIntOr("Slid", 0);
+		this.ramp = tag.getBooleanOr("Ramp", false);
 		long[] raw = tag.getLongArray("Rings").orElse(new long[0]);
 		List<BlockPos> rings = new ArrayList<>(raw.length);
 		for (long v : raw) {
@@ -93,6 +98,8 @@ public class GlideRingPiece extends StructurePiece {
 		tag.putInt("Style", style);
 		tag.putBoolean("Floating", floating);
 		tag.putLong("Seed", seed);
+		tag.putInt("Slid", slid);
+		tag.putBoolean("Ramp", ramp);
 		long[] raw = new long[allRings.size()];
 		for (int i = 0; i < allRings.size(); i++) {
 			raw[i] = allRings.get(i).asLong();
@@ -100,11 +107,26 @@ public class GlideRingPiece extends StructurePiece {
 		tag.putLongArray("Rings", raw);
 	}
 
-	BlockPos center() {
+	/** Records how this grounded ring was placed (survey numbers): slid this far, and whether its runway still needed a ramp. */
+	public GlideRingPiece placed(int slid, boolean ramp) {
+		this.slid = slid;
+		this.ramp = ramp;
+		return this;
+	}
+
+	public int slid() {
+		return slid;
+	}
+
+	public boolean ramp() {
+		return ramp;
+	}
+
+	public BlockPos center() {
 		return center;
 	}
 
-	int facing() {
+	public int facing() {
 		return octant;
 	}
 

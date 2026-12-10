@@ -77,6 +77,16 @@ public final class GlideCourse {
 
 	/** A course for the start chunk: ring centres, launch first, or null with no launch or too few rings (specs/wanderings/structures.md). */
 	public static @Nullable List<BlockPos> plan(Plans.Terrain t, RandomSource random, ChunkPos chunk) {
+		Course course = planCourse(t, random, chunk);
+		return course == null ? null : course.rings();
+	}
+
+	/** A planned course: its rings, launch first, and where the launch stood before it slid ({@link #slide}). */
+	public record Course(List<BlockPos> rings, BlockPos firstSpot) {
+	}
+
+	/** {@link #plan}, keeping where the launch ring was first found. */
+	public static @Nullable Course planCourse(Plans.Terrain t, RandomSource random, ChunkPos chunk) {
 		Vec3 h = dir(random.nextInt(8));
 		int midX = chunk.getMiddleBlockX();
 		int midZ = chunk.getMiddleBlockZ();
@@ -99,6 +109,7 @@ public final class GlideCourse {
 		if (launch == null) {
 			return null;
 		}
+		BlockPos firstSpot = launch;
 		launch = slide(t, launch, h.x, h.z, (x, y, z) -> y >= WanderingsTuning.GLIDE_COURSE_LAUNCH_MIN_Y && t.floor(x, z) >= y
 				&& y - t.surface((int) Math.floor(x + h.x * WanderingsTuning.GLIDE_COURSE_LAUNCH_LOOK), (int) Math.floor(z + h.z * WanderingsTuning.GLIDE_COURSE_LAUNCH_LOOK))
 				>= WanderingsTuning.GLIDE_COURSE_LAUNCH_DROP);
@@ -199,7 +210,7 @@ public final class GlideCourse {
 				break;
 			}
 		}
-		return settled.size() < WanderingsTuning.GLIDE_COURSE_MIN_RINGS ? null : List.copyOf(settled);
+		return settled.size() < WanderingsTuning.GLIDE_COURSE_MIN_RINGS ? null : new Course(List.copyOf(settled), firstSpot);
 	}
 
 	/** A spot test for a slid ring: its column and surface height. */
@@ -224,7 +235,7 @@ public final class GlideCourse {
 	}
 
 	/** Whether the ground over the GLIDE_LAUNCH_RUNWAY blocks behind a ring footed at y rises at most 1 per block. */
-	static boolean runway(Plans.Terrain t, int x, int y, int z, double ux, double uz) {
+	public static boolean runway(Plans.Terrain t, int x, int y, int z, double ux, double uz) {
 		for (int k = 1; k <= WanderingsTuning.GLIDE_LAUNCH_RUNWAY; k++) {
 			if (t.surface((int) Math.floor(x + 0.5 - ux * k), (int) Math.floor(z + 0.5 - uz * k)) > y + k) {
 				return false;
