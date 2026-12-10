@@ -1,5 +1,5 @@
 {
-  "parent": "bubbas_reworked_mobs:wild/root",
+  "parent": "bubbas_reworked_mobs:wild/spider_lair",
   "criteria": {
     "giant_spider": {
       "trigger": "minecraft:player_killed_entity",

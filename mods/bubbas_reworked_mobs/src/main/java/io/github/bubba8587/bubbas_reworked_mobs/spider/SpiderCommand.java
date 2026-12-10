@@ -18,7 +18,11 @@ public final class SpiderCommand {
 	public static LiteralArgumentBuilder<CommandSourceStack> build() {
 		return Commands.literal("spider")
 				.then(Commands.literal("nest").executes(SpiderCommand::nest))
-				.then(Commands.literal("giant").executes(SpiderCommand::giant));
+				.then(Commands.literal("giant").executes(SpiderCommand::giant))
+				.then(Commands.literal("lair").executes(c -> lair(c, LairPiece.Wood.JUNGLE))
+						.then(Commands.literal("jungle").executes(c -> lair(c, LairPiece.Wood.JUNGLE)))
+						.then(Commands.literal("spruce").executes(c -> lair(c, LairPiece.Wood.SPRUCE)))
+						.then(Commands.literal("pine").executes(c -> lair(c, LairPiece.Wood.PINE))));
 	}
 
 	private static int nest(CommandContext<CommandSourceStack> c) {
@@ -51,5 +55,25 @@ public final class SpiderCommand {
 		int total = strands;
 		c.getSource().sendSuccess(() -> Component.literal("Giant spider at " + at.toShortString() + ", " + total + " web strands spun."), true);
 		return 1;
+	}
+
+	private static int lair(CommandContext<CommandSourceStack> c, LairPiece.Wood wood) {
+		ServerLevel level = c.getSource().getLevel();
+		BlockPos at = BlockPos.containing(c.getSource().getPosition());
+		LairPiece piece = build(level, at, wood, level.getRandom().nextLong());
+		c.getSource().sendSuccess(() -> Component.literal("Built a giant spider lair round " + piece.centre().toShortString() + "."), true);
+		return 1;
+	}
+
+	/** Builds and registers a lair centred at {@code at}, its trees on the ground there (the command, tests). */
+	public static LairPiece build(ServerLevel level, BlockPos at, LairPiece.Wood wood, long seed) {
+		int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 1;
+		BlockPos centre = new BlockPos(at.getX(), y, at.getZ());
+		java.util.function.IntBinaryOperator footing = (x, z) -> level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+		var trees = LairPiece.plan(seed, centre, footing);
+		LairPiece piece = new LairPiece(seed, centre, wood, trees, LairPiece.extras(seed, centre, footing), (int) Math.floorMod(seed >>> 7, trees.size()));
+		io.github.bubba8587.bubbas_reworked_mobs.worldgen.ClippedBuild.buildNow(level, piece, centre);
+		SpiderLairs.register(level, piece);
+		return piece;
 	}
 }

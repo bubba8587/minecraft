@@ -86,13 +86,15 @@ Source: `mods/bubbas_reworked_mobs/advancements.json` (`python3 tools/advancemen
 | **Reeds Have Eyes** | Spring the ambush of a bogged lurking in hiding | task | — | `sugar_cane` | Wild Things |
 | **Drop In Anytime** | Get snatched by a spider dropping from a cave nest | task | — | `string` | Wild Things |
 | **That's a Wrap** | Cut yourself—or someone else—out of a silk cocoon | task | — | `shears` | Drop In Anytime |
-| **Itsy Bitsy** | Defeat a giant spider | goal | — | `spider_eye` | Wild Things |
+| **Walk Into My Parlour** | Step into a giant spider's lair | task | — | `cobweb` | Wild Things |
+| **Itsy Bitsy** | Defeat a giant spider | goal | — | `spider_eye` | Walk Into My Parlour |
+| **Spring Cleaning** | Tear down every web in a giant spider's lair | goal | — | `shears` | Itsy Bitsy |
 | **Purple Patch** | Find a finished enderman cairn | task | — | `purpur_pillar` | Wild Things |
 | **No Refunds** | Trade an item at a cairn's trade pad | task | — | `ender_pearl` | Purple Patch |
 | **Dirt Cheap** | Receive dirt back from a cairn trade | task, hidden | — | `dirt` | No Refunds |
 | **Open for Business** | Trade with a Wandering Trader or one of its fellow wanderers (Bubba's Wander) at a trader post | task | — | `emerald` | Wild Things |
 
-<details><summary>Triggers (Wild Things — 15 total: 6 V, 9 C)</summary>
+<details><summary>Triggers (Wild Things — 17 total: 6 V, 11 C)</summary>
 
 - `wild/root`: **V** `tick`
 - `wild/peekaboo`: **C** `creeper_hid` (the player's look lands on a watching creeper at its peek spot, which slides to its hidden side)
@@ -104,7 +106,9 @@ Source: `mods/bubbas_reworked_mobs/advancements.json` (`python3 tools/advancemen
 - `wild/bogged_ambush`: **C** `bogged_ambush` (a bogged in LURK ambushes this player; awarded at the ambush, so the description says "spring", not "survive")
 - `wild/drop_in`: **V** `started_riding` vehicle `bubbas_reworked_mobs:nest_spider`
 - `wild/cocoon`: **C** `cocoon_cut` (the player whose hit or shears frees a `silk_cocoon`)
+- `wild/spider_lair`: **V** `location` in structure `bubbas_reworked_mobs:spider_lair`
 - `wild/giant_spider`: **V** `player_killed_entity` `bubbas_reworked_mobs:giant_spider`
+- `wild/clear_lair`: **C** `lair_cleared` (the lair's last web comes down: players within 8 blocks of the lair, `SpiderLairs.cleared`)
 - `wild/cairn`: **C** `cairn_found` (players within 24 blocks of a cairn found complete by the glow check)
 - `wild/cairn_trade`: **C** `cairn_trade` (the item is taken; players within 64 blocks, since the pad trades only with nobody within 16)
 - `wild/dirt_cheap`: **C** `cairn_trade_dirt` (the answer is dirt; same players)

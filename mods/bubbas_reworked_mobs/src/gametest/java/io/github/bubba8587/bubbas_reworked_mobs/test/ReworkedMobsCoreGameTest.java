@@ -71,6 +71,11 @@ public class ReworkedMobsCoreGameTest {
 		new SpiderGameTest().sleeperDropsLatchesAndReelsUp(helper);
 	}
 
+	@GameTest(structure = SpiderLairGameTest.FIELD, skyAccess = true, maxTicks = 20)
+	public void spiderLairWakesWithWebsAndItsGiant(GameTestHelper helper) {
+		new SpiderLairGameTest().lairWakesWithWebsAndItsGiant(helper);
+	}
+
 	// --- monster camps (specs/monster-camps/README.md) ---
 
 	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 80)

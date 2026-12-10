@@ -190,6 +190,25 @@ public final class SpiderTerritories {
 		return null;
 	}
 
+	/** Claims the given 2x2-chunk square for {@code owner} with {@code webs} (home first), over any claim there (a lair's giant). */
+	public static Territory claimSquare(ServerLevel level, UUID owner, int minX, int minZ, List<WebSpot> webs) {
+		Claims claims = claims(level);
+		Territory had = claims.byOwner.get(owner);
+		if (had != null) {
+			claims.remove(had);
+		}
+		Territory t = new Territory(owner, minX, minZ, webs, Optional.empty());
+		for (long c : t.chunks()) {
+			Territory other = claims.byChunk.get(c);
+			if (other != null) {
+				claims.remove(other);
+			}
+		}
+		claims.put(t);
+		save(level);
+		return t;
+	}
+
 	public static void addWeb(ServerLevel level, Territory t, SpunWeb web) {
 		t.webs.add(new WebSpot(web.getUUID(), BlockPos.containing(web.position())));
 		save(level);

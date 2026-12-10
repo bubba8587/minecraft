@@ -259,6 +259,7 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			builder.add("structure.bubbas_reworked_mobs.nether_outpost", "Nether Outpost");
 			builder.add("structure.bubbas_reworked_mobs.trader_post", "Trader Post");
 			builder.add("structure.bubbas_reworked_mobs.ancient_fabricator", "Ancient Fabricator");
+			builder.add("structure.bubbas_reworked_mobs.spider_lair", "Giant Spider Lair");
 			builder.add("tag.item.bubbas_reworked_mobs.sleeper_harvest_tools", "Sleeper Harvest Tools");
 			builder.add("tag.item.bubbas_reworked_mobs.preferred_on_wake", "Weapons Woken Undead Prefer");
 			// Wither Captain (specs/wither-captain.md)

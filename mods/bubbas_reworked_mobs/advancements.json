@@ -634,11 +634,43 @@
 			"event": "cocoon_cut"
 		},
 		{
+			"id": "wild/spider_lair",
+			"title": "Walk Into My Parlour",
+			"description": "Step into a giant spider's lair",
+			"icon": "cobweb",
+			"parent": "wild/root",
+			"criteria": {
+				"lair": {
+					"trigger": "minecraft:location",
+					"conditions": {
+						"player": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:location": {
+									"structures": "bubbas_reworked_mobs:spider_lair"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "wild/clear_lair",
+			"title": "Spring Cleaning",
+			"description": "Tear down every web in a giant spider's lair",
+			"icon": "shears",
+			"parent": "wild/giant_spider",
+			"frame": "goal",
+			"event": "lair_cleared"
+		},
+		{
 			"id": "wild/giant_spider",
 			"title": "Itsy Bitsy",
 			"description": "Defeat a giant spider",
 			"icon": "spider_eye",
-			"parent": "wild/root",
+			"parent": "wild/spider_lair",
 			"frame": "goal",
 			"criteria": {
 				"giant_spider": {

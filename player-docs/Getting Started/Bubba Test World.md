@@ -63,7 +63,7 @@ This tutorial describes the **Bubba Test World**, a ready-made creative world wi
   - a shipwreck with its sleeping crew;
   - an [[Ancient Fabricators|Ancient Fabricator]];
   - an enderman cairn;
-  - an old-growth taiga where giant spiders live, with one giant spider always placed there.
+  - a giant spider lair.
 
 ## Gem testing grounds
 

@@ -139,7 +139,7 @@ side: client and server
 
 - Spiders climb walls and ceilings.
 - Cobweb nests cling to the ceilings of tall cave rooms. When a player walks underneath, a spider drops on a thread; if it lands on the player, it reels them up and cocoons them.
-- Giant spiders roam old-growth taiga and jungles, webbing the trees and snatching livestock into their own webs.
+- Giant spiders live in lairs in jungles and old-growth taigas: rings of giant trees under a roof of cobweb. They web the trees and snatch livestock, and a lair keeps getting new giants until every web in it is torn down.
 
 ## Monster camps
 
@@ -216,7 +216,7 @@ side: client and server
 *Main article: [[Reworked Mobs Commands]]*
 
 - Game rules control the spawn cut, watcher creepers, cairn endermen and visible meters.
-- Operator commands put items on display and find or build cairns, graveyards, camps, trader posts, Fabricators, spider nests and giant spiders.
+- Operator commands put items on display and find or build cairns, graveyards, camps, trader posts, Fabricators, spider nests, giant spiders and their lairs.
 
 ## Installation
 

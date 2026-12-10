@@ -75,6 +75,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 **Spiders** ([spec](spiders/README.md))
 - built: cave nests, dropping and latching spiders ([§](spiders/nests.md))
 - built: giant spiders ([§](spiders/giants.md))
+- built: giant spider lairs: giants come only from them (no natural spawning); vanilla giant trees with a high web roof, woken, refilled and cleared like camps ([§](spiders/lairs.md))
 - built: spun webs ([§](spiders/webs.md))
 - built: cocoons ([§](spiders/cocoons.md))
 - built: spider minds with a way out: giants walk steadily (no more spinning on the spot), rest in their web by day, give up a walled-off perch instead of climbing through blocks; nest spiders hiss before they drop; creative players are let go ([§](spiders/giants.md))

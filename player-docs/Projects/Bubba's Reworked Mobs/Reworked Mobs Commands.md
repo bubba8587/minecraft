@@ -103,8 +103,9 @@
 
 *Main article: [[Spiders]]*
 
-- Builds spider nests and giant spiders.
+- Builds spider nests, giant spiders and giant spider lairs.
 - Requires operator permission; intended for building and testing.
 
 - `spider nest` builds a cobweb nest on the ceiling above the player. It needs a tall enough room within 40 blocks above.
 - `spider giant` summons a giant spider at the player's position, which does not despawn, and has it spin its webs.
+- `spider lair [jungle|spruce|pine]` builds a giant spider lair centred where the player stands; it wakes when a survival player comes near.

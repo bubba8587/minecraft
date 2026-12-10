@@ -9,7 +9,7 @@
 > | **Location** | Ceilings of tall cave rooms, all overworld biomes |
 > | **Contains** | Cobwebs, 2-4 sleeping spiders |
 
-**Spiders** in [[Bubba's Reworked Mobs]] are mostly vanilla, with a ceiling ambush in caves and giant spiders in old forests added.
+**Spiders** in [[Bubba's Reworked Mobs]] are mostly vanilla, with a ceiling ambush in caves and giant spiders lurking in web-choked lairs in the tall forests added.
 
 - They climb walls and walk on ceilings through the Stormie's Spiders mod, which Reworked Mobs needs.
 
@@ -52,7 +52,7 @@
 
 - Nest spiders and giant spiders are spiders through and through: Bane of Arthropods hits them harder and Poison doesn't touch them.
 
-- Roam **old-growth taigas** and **jungles**, at nearly twice the size of a standard spider.
+- Live only in [lairs](#lairs), at nearly twice the size of a standard spider. They never spawn anywhere else and don't despawn.
 - Spin large tangled webs between tree trunks as they patrol, anchored with cobwebs.
 - snatch livestock and carry it up to the center of the nearest web they spun themselves, where it hangs cocooned below them (with none of their own webs nearby, they haul it up a trunk instead);
 - remember up to six webs of their own, and ignore webs other spiders spun;
@@ -64,6 +64,23 @@
 - call little spiders, small and weak, when hurt;
 - drop extra string and spider eyes;
 - get knocked off a perch or out of a web by a [[Totem of Warding]]'s pulse or ward (no fall damage): a giant drops what it carries and keeps away until the scare is over (a cocoon inside a ward it gives up).
+
+## Lairs
+
+> [!infobox] Giant spider lair
+> | | |
+> |---|---|
+> | **Type** | Structure |
+> | **Location** | Jungles, bamboo jungles, old-growth pine and spruce taigas |
+> | **Contains** | A giant spider, cobwebs, spun webs, cocooned animals, bones |
+
+- A **lair** is a ring of six to eight giant trees (giant jungle trees in jungles, giant spruces or pines in the old-growth taigas) round a small glade, with smaller trees scattered outside.
+- High overhead, about 17 blocks up, a sagging roof of cobweb is strung across the glade between the trees, with strands of web hanging down from it. Webs fill the gaps between the trunks up to that roof, but one gap is open at ground level as the way in.
+- The glade floor is podzol and coarse dirt, littered with cobwebs, bones, skulls and mushrooms.
+- When a player comes within about 48 blocks, the lair wakes: big spun webs go up between the trees and over the glade, two cocooned animals hang from the web roof, and its giant spider comes out to hold the lair as its territory.
+- Kill the giant and leave any web standing, and another giant moves in: each day nobody is within about 96 blocks there's a 1 in 3 chance one is waiting for the next visitor.
+- **Tear down every spun web** (three hits, shears or fire each, including any new ones the giant spun) and the lair is cleared for good: the silk bursts into a cloud of drifting ash and no giant ever comes back.
+- Advancements: **Walk Into My Parlour** for stepping into a lair, **Itsy Bitsy** for killing a giant spider, and **Spring Cleaning** for clearing a lair.
 
 ## Webs
 
@@ -85,7 +102,7 @@
 - **Smaller spiders settle in the subsidiary webs:** spiders, cave spiders and the giant's little spiders that are inside a territory go to one of its subsidiary webs (not the home web), at most 2 per web, and hang around under it.
   - Every so often one climbs up and **rests in the middle of the web**, then lets itself back down.
   - Hitting it (or it spotting a target) makes it drop out and fight.
-- When the giant dies, its territory is freed and another giant can take the forest.
+- When the giant dies, its territory is freed until the lair's next giant comes.
 
 ## See also
 

@@ -50,7 +50,7 @@ One page per mod, each advancement with its frame, trigger and hook:
 
 | Mod | Standalone | Cross-mod | Vanilla triggers | Custom triggers |
 |---|---:|---:|---:|---:|
-| Reworked Mobs (2 tabs) | 38 | 3 | 19 | 22 |
+| Reworked Mobs (2 tabs) | 40 | 3 | 20 | 23 |
 | Totems & Artifacts | 20 | 3 | 10 | 13 |
 | Infused Gems | 12 | 1 | 3 | 10 |
 | World Tweaks | 17 | 2 | 7 | 12 |
@@ -58,7 +58,7 @@ One page per mod, each advancement with its frame, trigger and hook:
 | Reworked Mining | 9 | 0 | 5 | 4 |
 | Extra Recipes | 8 | 0 | 7 | 1 |
 | Wander | 1 | 0 | 1 | 0 |
-| **Total** | **110** | **9** | **54** | **65** |
+| **Total** | **112** | **9** | **55** | **66** |
 
 ## Owner calls (settled 2026-12-04: "go for it", drafted defaults)
 

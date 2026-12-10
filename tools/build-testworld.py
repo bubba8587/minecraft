@@ -61,7 +61,7 @@ def java():
 def gradle_build():
     java()  # sets JAVA_HOME for Gradle if it can
     gw = ROOT / ("gradlew.bat" if os.name == "nt" else "gradlew")
-    tasks = [f":{m}:assemble" for m in MODS]
+    tasks = [f":{m}:assemble" for m in MODS] + [":stormiesspiders:assemble"]
     print(f"building {', '.join(MODS)}")
     if subprocess.run([str(gw), *tasks, "--console=plain", "-q"], cwd=ROOT).returncode:
         sys.exit("mod build failed")
@@ -79,15 +79,13 @@ def mod_jars():
 
 
 def library_jars():
-    """Required outside mods (B9), taken from the Gradle cache the mod builds fill. Stormie's Spiders is pinned by
-    Modrinth version id in gradle/stormies-spiders.gradle (Reworked Mobs depends on it)."""
-    vid = re.search(r"stormies-spiders:(\w+)", (ROOT / "gradle" / "stormies-spiders.gradle").read_text(encoding="utf-8")).group(1)
-    gradle_home = Path(os.environ.get("GRADLE_USER_HOME", str(Path.home() / ".gradle")))
-    cache = gradle_home / "caches" / "modules-2" / "files-2.1" / "maven.modrinth" / "stormies-spiders" / vid
-    found = sorted(cache.glob("*/*.jar"))
+    """Required outside mods (B9): Stormie's Spiders, built from source in vendor/stormies-spiders
+    (gradle/stormies-spiders.gradle) while upstream has no build for our Minecraft version."""
+    mc = packtest.props()["minecraft_version"]
+    found = [j for j in (ROOT / "vendor" / "stormies-spiders" / "build" / "libs").glob(f"stormiespiders-*+{mc}-*.jar") if "sources" not in j.name]
     if not found:
-        sys.exit(f"Stormie's Spiders {vid} not in the Gradle cache; run ./gradlew :bubbas_reworked_mobs:build once")
-    return [found[0]]
+        sys.exit(f"no Stormie's Spiders jar for {mc}; run ./gradlew :stormiesspiders:assemble (or without --no-build)")
+    return [max(found, key=os.path.getmtime)]
 
 
 def function_lines(fid, seen=()):

@@ -16,17 +16,16 @@ A second test world from normal generation, for seeing our things where the game
      - the pillager outpost and a shipwreck (vanilla `/locate`);
      - a trader post with `trader_post locate`;
      - an Ancient Fabricator with `ancient_fabricator locate`, and a cairn with `cairn locate`;
-     - old-growth spruce (or pine) taiga for giant spiders.
+     - a giant spider lair (`/locate structure bubbas_reworked_mobs:spider_lair`).
      - Bubba's Wander structures: a wishing well, a flagpole, a look-through and a glide ring (vanilla `/locate structure bubbas_wanderings:<name>`);
      - a Deep-Sea Fortress (`/locate structure bubbas_world_tweaks:deepsea_fortress`);
      - Soulfire Lava: a soul sand valley in the Nether (`/locate biome`, run in the Nether), where its pools generate (a feature, not locatable itself).
   2. It force-loads 24 blocks around each example (Nether chunks in the Nether).
   3. It re-runs `camp locate <kind>` from each camp's own centre and fails the build unless that returns the same camp ("camp sign <kind>: camp at x z confirmed <kind>"). `camp list` stays empty on a headless server, since camps register only when a player is near.
   4. It reads each spot's surface height while its chunks are loaded (a marker summoned `positioned over motion_blocking_no_leaves`), so every sign is a plain `tp @s X Y Z`. A heightmap lookup at click time did nothing, because the spot's chunks aren't loaded from spawn.
-  5. It places one persistent giant spider (`spider giant`, 5 blocks east of the taiga example), so one is always there to see.
-  6. It lays a polished andesite platform at world spawn with a click sign per example that teleports there.
-  7. It saves, then keeps only fully generated chunks in the region files. `/locate` leaves many part-generated chunks behind (most of the size), and they'd finish generating on a visit anyway: at last measure (2026-12-08) it kept 1318 full chunks and dropped 15,448, for a 12.3 MB world.
-  8. The found spots are written to `SPOTS.txt` in the world.
+  5. It lays a polished andesite platform at world spawn with a click sign per example that teleports there.
+  6. It saves, then keeps only fully generated chunks in the region files. `/locate` leaves many part-generated chunks behind (most of the size), and they'd finish generating on a visit anyway: at last measure (2026-12-08) it kept 1318 full chunks and dropped 15,448, for a 12.3 MB world.
+  7. The found spots are written to `SPOTS.txt` in the world.
 - **Where signs land:**
   - camps: 3 blocks south of the fire;
   - "Nether outpost (piglins)": into the Nether, 3 blocks south of the fire;

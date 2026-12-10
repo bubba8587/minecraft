@@ -36,6 +36,12 @@ public final class Spiders {
 			EntityType.Builder.<SilkCocoon>of(SilkCocoon::new, MobCategory.MISC).sized(0.6F, 0.6F).clientTrackingRange(8).updateInterval(5)
 					.noSummon());
 
+	public static final net.minecraft.world.level.levelgen.structure.StructureType<LairStructure> LAIR = Registry.register(
+			BuiltInRegistries.STRUCTURE_TYPE, BubbasReworkedMobs.id("spider_lair"), () -> LairStructure.CODEC);
+	public static final net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType LAIR_PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE,
+			BubbasReworkedMobs.id("spider_lair"), (net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.ContextlessType) LairPiece::new);
+	public static final ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> LAIR_KEY = ResourceKey.create(Registries.STRUCTURE,
+			BubbasReworkedMobs.id("spider_lair"));
 	public static final ResourceKey<PlacedFeature> NEST_FEATURE = ResourceKey.create(Registries.PLACED_FEATURE, BubbasReworkedMobs.id("spider_nest"));
 
 	private Spiders() {
@@ -49,15 +55,13 @@ public final class Spiders {
 	public static void initialize() {
 		FabricDefaultAttributeRegistry.register(NEST_SPIDER, Spider.createAttributes());
 		FabricDefaultAttributeRegistry.register(GIANT_SPIDER, GiantSpider.createAttributes());
-		net.minecraft.world.entity.SpawnPlacements.register(GIANT_SPIDER, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
-				net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, GiantSpider::checkGiantSpawnRules);
-		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_PINE_TAIGA,
-				net.minecraft.world.level.biome.Biomes.OLD_GROWTH_SPRUCE_TAIGA, net.minecraft.world.level.biome.Biomes.JUNGLE), MobCategory.MONSTER, GIANT_SPIDER, SpiderTuning.GIANT_SPAWN_WEIGHT, 1, 1);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK.register(SpiderTerritories::tick);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK.register(SpiderLairs::tick);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
 			var reason = entity.getRemovalReason();
 			if (entity instanceof GiantSpider && reason != null && reason.shouldDestroy()) {
 				SpiderTerritories.release(level, entity.getUUID());
+				SpiderLairs.giantGone(level, entity);
 			} else if (entity instanceof GiantSpider && reason != null && reason.shouldSave()) {
 				SpiderTerritories.unloaded(level, entity);
 			}

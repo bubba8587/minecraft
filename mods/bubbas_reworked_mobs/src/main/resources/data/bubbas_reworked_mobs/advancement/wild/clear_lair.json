@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/giant_spider",
+  "criteria": {
+    "lair_cleared": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "lair_cleared"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:shears"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.clear_lair.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.clear_lair.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "lair_cleared"
+    ]
+  ]
+}

@@ -667,24 +667,4 @@ public class GiantSpiderGameTest {
 			helper.succeed();
 		});
 	}
-
-	/** Giant spiders are in the monster spawns of old-growth pine and spruce taiga and jungle, and of no other biome tried. */
-	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM, maxTicks = 5)
-	public void giantsSpawnOnlyInTheirForests(GameTestHelper helper) {
-		var biomes = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
-		java.util.function.Predicate<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>> spawns = key -> biomes.getValueOrThrow(key)
-				.getAttributes().applyModifier(net.minecraft.world.attribute.EnvironmentAttributes.NATURAL_MOB_SPAWNS, net.minecraft.world.level.biome.MobSpawnSettings.EMPTY)
-				.getMobsInCategory(net.minecraft.world.entity.MobCategory.MONSTER).unwrap().stream()
-				.anyMatch(w -> w.value().type() == Spiders.GIANT_SPIDER);
-		for (var key : List.of(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_PINE_TAIGA, net.minecraft.world.level.biome.Biomes.OLD_GROWTH_SPRUCE_TAIGA,
-				net.minecraft.world.level.biome.Biomes.JUNGLE)) {
-			helper.assertTrue(spawns.test(key), "no giants in " + key.identifier());
-		}
-		for (var key : List.of(net.minecraft.world.level.biome.Biomes.PLAINS, net.minecraft.world.level.biome.Biomes.FOREST, net.minecraft.world.level.biome.Biomes.TAIGA,
-				net.minecraft.world.level.biome.Biomes.DARK_FOREST, net.minecraft.world.level.biome.Biomes.BIRCH_FOREST, net.minecraft.world.level.biome.Biomes.DESERT,
-				net.minecraft.world.level.biome.Biomes.SWAMP, net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA)) {
-			helper.assertTrue(!spawns.test(key), "giants in " + key.identifier());
-		}
-		helper.succeed();
-	}
 }

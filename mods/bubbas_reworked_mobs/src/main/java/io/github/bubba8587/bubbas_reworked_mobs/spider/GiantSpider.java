@@ -1320,14 +1320,4 @@ public class GiantSpider extends Spider implements Gripper {
 		// tasks aren't saved: it reloads roaming, on the ground
 		setNoGravity(false);
 	}
-
-	/** Spawn rule: monster rules, and no other giant within GIANT_SPACING (how many roam a forest). */
-	public static boolean checkGiantSpawnRules(EntityType<GiantSpider> type, net.minecraft.world.level.ServerLevelAccessor level,
-			EntitySpawnReason reason, BlockPos pos, net.minecraft.util.RandomSource random) {
-		if (!Monster.checkMonsterSpawnRules(type, level, reason, pos, random)) {
-			return false;
-		}
-		double r = SpiderTuning.GIANT_SPACING;
-		return level.getEntitiesOfClass(GiantSpider.class, new AABB(pos).inflate(r, 64.0, r)).isEmpty();
-	}
 }

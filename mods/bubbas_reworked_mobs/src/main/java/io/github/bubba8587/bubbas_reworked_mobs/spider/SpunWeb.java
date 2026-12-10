@@ -383,6 +383,19 @@ public class SpunWeb extends Entity {
 				.anyMatch(state -> state.is(BlockTags.FIRE) || state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA));
 	}
 
+	/** Comes down: a puff of silk along every strand. */
+	private void tearDown(ServerLevel level) {
+		var silk = new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.COBWEB.defaultBlockState());
+		for (Strand s : strands()) {
+			for (double t = 0.0; t <= 1.0; t += 0.25) {
+				Vec3 p = position().add(s.a().lerp(s.b(), t));
+				level.sendParticles(silk, p.x, p.y, p.z, 2, 0.1, 0.1, 0.1, 0.05);
+			}
+		}
+		level.sendParticles(ParticleTypes.WHITE_ASH, getX(), getY(), getZ(), 30, 1.5, 1.0, 1.5, 0.01);
+		discard();
+	}
+
 	private void burn(ServerLevel level) {
 		level.sendParticles(ParticleTypes.SMOKE, getX(), getY(), getZ(), 20, 1.0, 1.0, 1.0, 0.02);
 		level.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6F, 1.6F);
@@ -426,7 +439,7 @@ public class SpunWeb extends Entity {
 		hits++;
 		level.playSound(null, getX(), getY(), getZ(), SoundEvents.WOOL.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 0.5F, 1.8F);
 		if (hits >= SpiderTuning.WEB_HITS_TO_CUT) {
-			discard();
+			tearDown(level);
 		} else {
 			setTear(tear() + SpiderTuning.WEB_TEAR_PER_HIT);
 		}
@@ -446,7 +459,7 @@ public class SpunWeb extends Entity {
 			Vec3 cut = location == null ? position() : position().add(location);
 			level.addFreshEntity(new ItemEntity(level, cut.x, cut.y, cut.z,
 					new ItemStack(Items.STRING, SpiderTuning.WEB_SHEAR_STRING)));
-			discard();
+			tearDown(level);
 		}
 		return InteractionResult.SUCCESS;
 	}

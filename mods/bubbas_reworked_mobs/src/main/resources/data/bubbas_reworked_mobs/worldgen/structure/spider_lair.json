@@ -1,0 +1,7 @@
+{
+  "type": "bubbas_reworked_mobs:spider_lair",
+  "biomes": "#bubbas_reworked_mobs:has_structure/spider_lair",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none"
+}

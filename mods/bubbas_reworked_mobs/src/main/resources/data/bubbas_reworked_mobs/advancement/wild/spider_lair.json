@@ -1,0 +1,35 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/root",
+  "criteria": {
+    "lair": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "bubbas_reworked_mobs:spider_lair"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:cobweb"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.spider_lair.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.spider_lair.description"
+    }
+  },
+  "requirements": [
+    [
+      "lair"
+    ]
+  ]
+}

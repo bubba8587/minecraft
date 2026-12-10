@@ -7,7 +7,7 @@ Part of the [Reworked Mobs: spiders spec](README.md).
 - **Webs between the trees:** cobweb spans strung between trunks in the canopy and between trees, marking their territory.
 - Owner's reference: a giant spider lair in a dark forest (the classic fantasy giant-spider lair). Inspiration only, not a recreation of anything.
 - **Size (owner): "not too giant."** Roughly 1.5-2x a vanilla spider (builder tunes; it must still fit between the trees).
-- **It roams** the old forest. It doesn't sit in one lair.
+- **It roams** the forest round its [lair](lairs.md) (owner, 2026-12-10: giants come only from lairs, which hold them to a 2x2-chunk territory).
 - **It spins new webs** as it goes: cobweb spans between nearby trunks and in the canopy, so its territory fills in over time (capped, so a forest isn't buried).
 - **Holding pose (owner):** hauling or holding a catch, a spider stays oriented to its surface: **upside down** under a branch, canopy or web anchor (preferred stopping spots), **sideways** on a trunk. It never flips upright while holding.
 - **It snatches livestock** (passive mobs: sheep, pigs, cows, chickens, goats...) and hauls them up into its webs, where they're stuck and it feeds. This reuses the grab, pulling up into the web.
@@ -19,8 +19,8 @@ Part of the [Reworked Mobs: spiders spec](README.md).
 
 ### Player-facing behaviour
 
-- **Giant spiders** live in old-growth pine and spruce taiga and in jungles (owner: tall jungles too; spawn weight 30, owner: "pretty rare, buff this a bit"; Reworked Mobs' monster spawn cut also applies to them). About 1.75x a normal spider (vanilla's scale attribute); they still fit between the trees. They:
-  - spawn like other monsters, in the dark, and never within 48 blocks of another giant;
+- **Giant spiders** come only from [lairs](lairs.md) (owner, 2026-12-10: no natural spawning), in jungles, bamboo jungles and old-growth pine and spruce taiga. About 1.75x a normal spider (vanilla's scale attribute); they still fit between the trees. They:
+  - stay put (persistent) and hold the lair's 2x2 chunks as their territory;
   - roam the forest;
   - every 20-40 s while roaming, spin a web between two nearby tree trunks. They stop once 5 webs are within 12 blocks;
   - snatch livestock: any passive animal they reach (pig, sheep, cow, chicken, goat; not tamed pets) is grabbed and hauled up a trunk into a web. It's stuck there in a cobweb while the giant feeds;
@@ -37,7 +37,7 @@ Part of the [Reworked Mobs: spiders spec](README.md).
 
 | What | Value |
 |---|---|
-| Giant | scale 1.75, health 40, attack 5, speed 0.3, step height 1, spawn weight 30 (monster), spacing 48 |
+| Giant | scale 1.75, health 40, attack 5, speed 0.3, step height 1; no natural spawns (lairs only) |
 | Snatch and lure | sees animals 16 blocks off; lure radius 10; lure ignored for 100 ticks after a player hurt it |
 | Haul and feed | larder search 14; web 4-7 above the trunk base; climb 0.15/tick; gives up hauling after 300 ticks or 5 failed paths; waits 600 ticks; feeds at most 1200 ticks, a 3-damage bite every 40 |
 | Mind | beat 10 ticks (grab, coming down, a fight, heading back); fights near its cocoon at most 200 ticks, 60 unseen; climbs at most 240 ticks; gives the cocoon up after 3 failed returns in a row; turns 30°/tick walking, 15°/tick on its perch |
@@ -68,7 +68,7 @@ Part of the [Reworked Mobs: spiders spec](README.md).
   - Checked: a survival player walking 18 blocks through a web strung across a lane between two stone posts takes at least 20 ticks longer than in the open lane beside it (85 ticks open, 130 through the web on 2026-11-30; the web slows on the player's own game; prints `[web-walk]`).
   - Scenes: a five-trunk spruce clearing with three giant webs (close, far, under the canopy, at an angle, torn) and a dark cave nest (torchlight, night vision, close), at 16x and 32x.
   - All screenshots looked at. The owner saw trees close, trees far and the torch-lit cave.
-- **Milestone:** `giantsSpawnOnlyInTheirForests`, `spinningStopsAtTheAreaCap`, `fireBurnsAWeb`, `aBrokenGripDropsTheAnimal`, `websTearWithAge` (the objectives of this part, each a test now; [the giant's mind](#reports-and-tests) has the rest).
+- **Milestone:** `spinningStopsAtTheAreaCap`, `fireBurnsAWeb`, `aBrokenGripDropsTheAnimal`, `websTearWithAge` (the objectives of this part, each a test now; [the giant's mind](#reports-and-tests) has the rest).
 
 ## Waiting by the cocoon (owner)
 
@@ -168,7 +168,7 @@ A giant spider by a lone spruce snatches a pig; a survival player stands in the 
 | 460 | giant web rest IDLE for 0 ticks<br>giant spider FEED for 31 ticks / t0 ROAM->HAUL (snatched Pig) / t21 HAUL->CLIMB (at the foot of its perch) / t46 CLIMB->WAIT (cocooned its catch) / t166 WAIT->DESCEND (finished) / t210 DESCEND->PROWL (down by its perch) / t211 PROWL->FIGHT (a foe: test-player) / t341 FIGHT->RETURN (its foe is no foe now) / t404 RETURN->REMOUNT (at the foot of its perch) / t429 REMOUNT->FEED (back at its cocoon) | BusyGoal | 7.5 4.6 3.6 | - | 8.02 | done |
 <!-- /report:giant-cocoon-trace -->
 
-- Milestone `GiantSpiderGameTest`: `haulsToItsOwnWebCentre`, `remembersItsWebsAcrossSaves`, `leavesItsPerchAndComesBackToFeed`; `walledOffFromItsPerchGivesUp` (glass cell across the room: gives up within its tries, stays in the cell, gives the cocoon up after its third give-up); `wandersAtItsWebWithoutSpinning` (a minute at the playtest spot: under `WANDER_TURN_LIMIT` degrees a block and `WANDER_FLIP_LIMIT` flips); `restsInItsWebByDay` (up at the hub by day, down at nightfall); `aBrokenGripDropsTheAnimal`; `spinningStopsAtTheAreaCap`; `fireBurnsAWeb`; `websTearWithAge`; `giantsSpawnOnlyInTheirForests`. `CocoonGameTest.spiderComesBackToFeed` skips the prowl too. Warded (Totems & Artifacts' `WardingGameTest`): `pulseBringsAPerchedGiantSpiderDown` (waiting on its perch, a pulse takes it to WARDED within 3 ticks; within the 5 s scare it is down and farther from the holder; then WARDED→RETURN), `wardOverAGiantSpiderWithACatchSendsItOut` (a ward put up over it hauling a pig: it drops the pig and walks out).
+- Milestone `GiantSpiderGameTest`: `haulsToItsOwnWebCentre`, `remembersItsWebsAcrossSaves`, `leavesItsPerchAndComesBackToFeed`; `walledOffFromItsPerchGivesUp` (glass cell across the room: gives up within its tries, stays in the cell, gives the cocoon up after its third give-up); `wandersAtItsWebWithoutSpinning` (a minute at the playtest spot: under `WANDER_TURN_LIMIT` degrees a block and `WANDER_FLIP_LIMIT` flips); `restsInItsWebByDay` (up at the hub by day, down at nightfall); `aBrokenGripDropsTheAnimal`; `spinningStopsAtTheAreaCap`; `fireBurnsAWeb`; `websTearWithAge`. `CocoonGameTest.spiderComesBackToFeed` skips the prowl too. Warded (Totems & Artifacts' `WardingGameTest`): `pulseBringsAPerchedGiantSpiderDown` (waiting on its perch, a pulse takes it to WARDED within 3 ticks; within the 5 s scare it is down and farther from the holder; then WARDED→RETURN), `wardOverAGiantSpiderWithACatchSendsItOut` (a ward put up over it hauling a pig: it drops the pig and walks out).
 - Reports `MobsReports.giantTurning` and the trace `giantCocoon` (`python3 tools/report.py mobs giantTurning`, `giantCocoon`), above.
 - Client part `webs`: shots `giant-cocoon-own-web-hub`, `giant-prowls-below-its-web`.
 - Test scenes fill the 2-block gap under a test structure's floor (`GiantSpiderGameTest.fillGapUnder`): vanilla's spot pickers take the ground under a floating floor for walkable ground, and a stroll there can't be reached.

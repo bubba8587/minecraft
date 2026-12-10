@@ -16,6 +16,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.factory.Fabricators;
 import io.github.bubba8587.bubbas_reworked_mobs.grave.Wisps;
 import io.github.bubba8587.bubbas_reworked_mobs.meter.Meters;
 import io.github.bubba8587.bubbas_reworked_mobs.soulfire.Soulfire;
+import io.github.bubba8587.bubbas_reworked_mobs.spider.SpiderLairs;
 import io.github.bubba8587.bubbas_reworked_mobs.spider.SpiderTerritories;
 
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -42,6 +43,7 @@ public final class ModAttachments {
 			Wisps.FOUND,
 			Meters.METER,
 			Soulfire.SOUL_BURNING,
+			SpiderLairs.SAVED,
 			SpiderTerritories.SAVED);
 
 	private ModAttachments() {

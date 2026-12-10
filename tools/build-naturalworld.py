@@ -144,8 +144,7 @@ def find_examples(s):
     add("Shipwreck", "with crew", locate_at(s, 0, 0, "structure minecraft:shipwreck"))
     add("Fabricator", "(ancient city)", mod_locate(s, "ancient_fabricator", r"pad at (-?\d+) (-?\d+) (-?\d+)"))
     add("Cairn", "(endermen)", mod_locate(s, "cairn", r"Cairn site at (-?\d+) -?\d+ (-?\d+)"))
-    add("Giant spiders", "old growth taiga", locate_at(s, 0, 0, "biome minecraft:old_growth_spruce_taiga")
-        or locate_at(s, 0, 0, "biome minecraft:old_growth_pine_taiga"))
+    add("Giant spider", "lair", locate_at(s, 0, 0, "structure bubbas_reworked_mobs:spider_lair"))
     # Bubba's Wander structures (each pays once when solved; specs/wanderings/).
     for name, label in (("wishing_well", "Wishing well"), ("flagpole", "Flagpole"), ("look_through", "Look-through"),
                         ("glide_arch", "Glide ring")):
@@ -210,22 +209,6 @@ def with_heights(s, examples):
     return out
 
 
-GIANT_OFFSET = 5
-
-
-def place_giants(s, examples):
-    """A persistent giant spider at the taiga example, so one is always there to see (giants spawn only in the dark, and rarely)."""
-    for l1, _, x, z, _ in examples:
-        if l1 != "Giant spiders":
-            continue
-        lines = ask(s, f"execute positioned {x + GIANT_OFFSET} 0 {z} positioned over motion_blocking_no_leaves "
-                       "run bubbas_reworked_mobs spider giant")
-        if any("Giant spider at" in l for l in lines):
-            print(f"  giant spider placed by {x} {z}")
-        else:
-            s.problems.append(f"no giant spider placed at the taiga example {x} {z}")
-
-
 def sign_cmd(dx, l1, l2, x, z, y=None):
     tp = (f"execute in minecraft:the_nether run spreadplayers {x} {z} 0 8 under 100 false @s" if l1 in NETHER_LABELS and y is None
           else f"execute in minecraft:the_nether run tp @s {x} {y + 1} {z}" if l1 in NETHER_LABELS
@@ -248,7 +231,6 @@ def build(seed, jars, timeout):
     camps = load_around(s, examples)
     check_camp_kinds(s, examples)
     examples = with_heights(s, examples)
-    place_giants(s, examples)
     width = len(examples)
     # Spawn: a stone platform at world spawn (0, 0) with a sign per example in a row to the south.
     half = width + 1
@@ -300,7 +282,7 @@ def prune_regions(world):
                             scheme = body[0]
                             payload = gzip.decompress(body[1:]) if scheme == 1 else zlib.decompress(body[1:]) if scheme == 2 else body[1:]
                             _, root = nbt.loads(payload)
-                            st = root.value.get("Status")
+                            st = root.value.get("status") or root.value.get("Status")  # "Status" before 26.x
                             full = st is not None and st.value == "minecraft:full"
                         except Exception:
                             full = False
@@ -331,6 +313,8 @@ def prune_regions(world):
                     data += blob
                 mca.write_bytes(bytes(header) + bytes(ts_table) + bytes(data))
     print(f"kept {kept} full chunks, dropped {dropped} part-generated ones")
+    if kept < 100:
+        sys.exit(f"only {kept} full chunks kept: the chunk format changed? (the status field is read in prune_regions)")
 
 
 def copy_world(mc, jars, seed, examples, camps):

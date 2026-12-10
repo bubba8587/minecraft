@@ -37,7 +37,7 @@ if (-not $env:JAVA_HOME) {
 
 Push-Location $root
 try {
-	$tasks = @($Mods | ForEach-Object { ':' + $_ + ':assemble' })
+	$tasks = @($Mods | ForEach-Object { ':' + $_ + ':assemble' }) + @(':stormiesspiders:assemble')
 	& .\gradlew.bat @tasks --console=plain -q
 	if ($LASTEXITCODE -ne 0) { throw "Build failed." }
 } finally { Pop-Location }
@@ -81,21 +81,13 @@ if (-not $hasMatchingFapi) {
 	if ((Get-FileHash $dest -Algorithm SHA512).Hash.ToLower() -ne $f.hashes.sha512) { Remove-Item $dest; throw "Fabric API checksum mismatch." }
 }
 
-# Stormie's Spiders (required by Reworked Mobs), pinned by version ID in gradle/stormies-spiders.gradle.
+# Stormie's Spiders (required by Reworked Mobs), built from source in vendor/stormies-spiders (gradle/stormies-spiders.gradle).
 if ($Mods -contains "bubbas_reworked_mobs") {
-	$stormiesLine = (Get-Content (Join-Path $root "gradle\stormies-spiders.gradle") | Select-String 'stormies-spiders:(\w+)').Matches[0]
-	if ($stormiesLine) {
-		$vid = $stormiesLine.Groups[1].Value
-		$sv = Invoke-RestMethod "https://api.modrinth.com/v2/version/$vid" -Headers $ua
-		$sf = $sv.files | Where-Object primary | Select-Object -First 1
-		if (-not $sf) { $sf = $sv.files | Select-Object -First 1 }
-		$sdest = Join-Path $target $sf.filename
-		if (-not (Test-Path $sdest)) {
-			Get-ChildItem $target -Filter "*stormies*spiders*.jar" | Remove-Item -Confirm:$false
-			Invoke-WebRequest $sf.url -OutFile $sdest -Headers $ua
-			if ((Get-FileHash $sdest -Algorithm SHA512).Hash.ToLower() -ne $sf.hashes.sha512) { Remove-Item $sdest; throw "Stormie's Spiders checksum mismatch." }
-		}
-	}
+	$stormies = Get-ChildItem (Join-Path $root "vendor\stormies-spiders\build\libs") -Filter "stormiespiders-*.jar" |
+		Where-Object { $_.Name -notmatch "sources" -and $_.Name -like "*+$mcVersion-*.jar" } | Sort-Object LastWriteTime | Select-Object -Last 1
+	if (-not $stormies) { throw "No Stormie's Spiders jar for $mcVersion in vendor\stormies-spiders\build\libs." }
+	Get-ChildItem $target -Filter "*stormies*spiders*.jar" | Remove-Item -Confirm:$false
+	Copy-Item $stormies.FullName -Destination $target
 }
 
 Write-Output "Installed into '$Profile':"

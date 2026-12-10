@@ -94,9 +94,6 @@ public final class SpiderTuning {
 	public static final double GIANT_HEALTH = 40.0;
 	public static final double GIANT_ATTACK = 5.0;
 	public static final double GIANT_SPEED = 0.3;
-	/** Spawning: weight among the biome's monsters, and never within this many blocks of another giant. */
-	public static final int GIANT_SPAWN_WEIGHT = 30;
-	public static final double GIANT_SPACING = 48.0;
 
 	public static final double LURE_RADIUS = 10.0;
 	/** A player who hurt it in the last this many ticks isn't dropped for livestock. */
@@ -269,4 +266,51 @@ public final class SpiderTuning {
 	public static final float COCOON_FEED_BITE_DAMAGE = 3.0F;
 	/** Cocoon hangs this far below the spider holding it. */
 	public static final double COCOON_DROP_BELOW = 0.15;
+
+	// --- giant spider lairs (specs/spiders/lairs.md) ------------------------------------------------------
+
+	/** Giant trees round the glade, how far out (blocks from the centre, give or take LAIR_TREE_JITTER), and how unevenly spaced (fractions of an even gap). */
+	public static final int LAIR_TREES_MIN = 6;
+	public static final int LAIR_TREES_MAX = 8;
+	public static final double LAIR_TREE_RING = 11.0;
+	public static final double LAIR_TREE_JITTER = 2.0;
+	public static final double LAIR_TREE_SPACING_JITTER = 0.6;
+	/** Ordinary trees scattered round the outside of the ring, and how far out. */
+	public static final int LAIR_EXTRA_TREES_MIN = 3;
+	public static final int LAIR_EXTRA_TREES_MAX = 6;
+	public static final double LAIR_EXTRA_RING_MIN = 14.0;
+	public static final double LAIR_EXTRA_RING_MAX = 18.0;
+	/** A lair tree's trunk reaches at least this far over the glade floor (vanilla's giant trees: jungle 10-31, spruce and pine 13-30). */
+	public static final int LAIR_TREE_MIN_HEIGHT = 22;
+	/** How far out from the centre the lair builds (its trees' crowns); worldgen lets a piece write 16-31 out from its chunk. */
+	public static final int LAIR_REACH = 22;
+	/** The glade's radius; the web roof's height over its floor, how far it sags in the middle, and how full it is. */
+	public static final int LAIR_GLADE = 7;
+	public static final int LAIR_ROOF = 17;
+	public static final int LAIR_ROOF_SAG = 3;
+	public static final double LAIR_ROOF_FILL = 0.6;
+	/** The most a lair's ground may rise or fall across it. */
+	public static final int LAIR_MAX_SLOPE = 5;
+	/** Web curtains between neighbouring trees: fill grows from 0.35x low down to 1.35x at the roof; the way in is open below this height. */
+	public static final double LAIR_CURTAIN_FILL = 0.4;
+	public static final int LAIR_WAY_IN_HEIGHT = 7;
+	/** Cobweb chances: per glade floor block, round a trunk, a strand hanging from the roof (and its longest run). */
+	public static final double LAIR_FLOOR_WEBS = 0.07;
+	public static final double LAIR_TRUNK_WEBS = 0.14;
+	public static final double LAIR_HANGING_WEBS = 0.1;
+	public static final int LAIR_HANGING_RUN = 6;
+	/** Spun webs strung when it wakes: one per gap between trees, plus these under the canopy. */
+	public static final int LAIR_GLADE_WEBS = 4;
+	/** Cocoons hanging in a lair when it wakes. */
+	public static final int LAIR_COCOONS = 2;
+	/** A player this close (blocks, sideways) wakes the lair: webs strung, giant out. */
+	public static final double LAIR_TRIGGER_RANGE = 48.0;
+	/** Nobody within this many blocks counts as away (the daily refill check). */
+	public static final double LAIR_AWAY_RANGE = 96.0;
+	/** Chance a day that a lair with its giant dead and a web standing gets a new giant while everyone is away. */
+	public static final float LAIR_RESET_CHANCE = 1.0F / 3.0F;
+	/** Ticks between lair checks. */
+	public static final int LAIR_CHECK_TICKS = 20;
+	/** Advancement reach round the lair's square (blocks). */
+	public static final double LAIR_ADVANCEMENT_MARGIN = 8.0;
 }
