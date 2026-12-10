@@ -111,4 +111,24 @@ public class ReworkedMobsCoreGameTest {
 	public void campLookoutFiresBackFromItsPost(GameTestHelper helper) {
 		new CampMindsGameTest().watchtowerLookoutHoldsItsPostWhenShot(helper);
 	}
+
+	// --- vanilla tag parity (specs/quality.md "Vanilla tag parity") ---
+
+	/** Our mob types sit in every vanilla tag their vanilla kin does: the Captain is undead, nest spiders arthropods, Soulfire Blazes hurt by frost. */
+	@GameTest
+	public void ourMobsShareTheirKinsVanillaTags(GameTestHelper helper) {
+		java.util.Map<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<?>> kin = new java.util.HashMap<>();
+		for (io.github.bubba8587.bubbas_reworked_mobs.undead.UndeadVariant v : io.github.bubba8587.bubbas_reworked_mobs.undead.UndeadVariant.values()) {
+			kin.put(io.github.bubba8587.bubbas_reworked_mobs.registry.ModEntities.woken(v), net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+					.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(v.wokenId().substring("woken_".length()))));
+		}
+		kin.put(io.github.bubba8587.bubbas_reworked_mobs.captain.Captains.WITHER_CAPTAIN, net.minecraft.world.entity.EntityTypes.WITHER_SKELETON);
+		kin.put(io.github.bubba8587.bubbas_reworked_mobs.captain.Captains.SOULFIRE_BLAZE, net.minecraft.world.entity.EntityTypes.BLAZE);
+		kin.put(io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders.NEST_SPIDER, net.minecraft.world.entity.EntityTypes.SPIDER);
+		kin.put(io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders.GIANT_SPIDER, net.minecraft.world.entity.EntityTypes.SPIDER);
+		kin.put(io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins.BOSS_PIGLIN, net.minecraft.world.entity.EntityTypes.PIGLIN_BRUTE);
+		kin.put(io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins.ZOMBIFIED_BOSS_PIGLIN, net.minecraft.world.entity.EntityTypes.ZOMBIFIED_PIGLIN);
+		io.github.bubba8587.shared.test.VanillaTagParity.check(helper, "bubbas_reworked_mobs", kin, java.util.Set.of(), java.util.Map.of());
+		helper.succeed();
+	}
 }

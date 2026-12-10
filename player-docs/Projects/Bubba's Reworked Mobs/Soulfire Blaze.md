@@ -13,6 +13,8 @@
 
 A **Soulfire Blaze** is a blue blaze that burns with soul fire, summoned by the [[Wither Captain]] and found, rarely, in soul sand valleys.
 
+- Like a blaze, it takes no fall damage, and freezing (powder snow, the Freezing effect) hurts it five times as much.
+
 ## Spawning
 
 - A [[Wither Captain]] summons one to three at a time while it is summoning. These burn out in a puff of soul fire, with no drops, when their captain dies.

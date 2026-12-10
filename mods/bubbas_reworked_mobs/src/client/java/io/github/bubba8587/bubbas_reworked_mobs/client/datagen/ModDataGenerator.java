@@ -140,9 +140,24 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			builder(EntityTypeTags.BURN_IN_DAYLIGHT).add(skeleton, zombie, stray, drowned, frostbite);
 			// Frostbites walk on powder snow and brittle ice (vanilla's own tags for it).
 			builder(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS).add(frostbite);
-			builder(EntityTypeTags.DOES_NOT_BREAK_BRITTLE_ICE).add(frostbite);
+			builder(EntityTypeTags.DOES_NOT_BREAK_BRITTLE_ICE).add(frostbite, stray);
+			builder(EntityTypeTags.AXOLOTL_ALWAYS_HOSTILES).add(drowned);
 			builder(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE).addTag(ModTags.WOKEN_UNDEAD);
 			builder(ModTags.DOES_NOT_WAKE_SLEEPERS).forceAddTag(EntityTypeTags.UNDEAD);
+			// Our own mob types join every tag vanilla lists their vanilla kin in (VanillaTagParityGameTest).
+			ResourceKey<EntityType<?>> captain = io.github.bubba8587.bubbas_reworked_mobs.captain.Captains.WITHER_CAPTAIN.builtInRegistryHolder().key();
+			ResourceKey<EntityType<?>> soulBlaze = io.github.bubba8587.bubbas_reworked_mobs.captain.Captains.SOULFIRE_BLAZE.builtInRegistryHolder().key();
+			ResourceKey<EntityType<?>> nestSpider = io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders.NEST_SPIDER.builtInRegistryHolder().key();
+			ResourceKey<EntityType<?>> giantSpider = io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders.GIANT_SPIDER.builtInRegistryHolder().key();
+			builder(EntityTypeTags.SKELETONS).add(captain);
+			builder(EntityTypeTags.BURN_IN_DAYLIGHT).add(captain);
+			builder(EntityTypeTags.IMMUNE_TO_WITHER).add(captain);
+			builder(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES).add(soulBlaze);
+			builder(EntityTypeTags.FALL_DAMAGE_IMMUNE).add(soulBlaze);
+			builder(EntityTypeTags.ARTHROPOD).add(nestSpider, giantSpider);
+			builder(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE).add(nestSpider, giantSpider);
+			builder(EntityTypeTags.DISMOUNTS_UNDERWATER).add(nestSpider, giantSpider);
+			builder(EntityTypeTags.IMMUNE_TO_POISON).add(nestSpider, giantSpider);
 		}
 
 		private static ResourceKey<EntityType<?>> key(UndeadVariant variant) {

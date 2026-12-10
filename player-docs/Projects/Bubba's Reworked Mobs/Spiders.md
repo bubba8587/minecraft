@@ -50,6 +50,8 @@
 
 ## Giant spiders
 
+- Nest spiders and giant spiders are spiders through and through: Bane of Arthropods hits them harder and Poison doesn't touch them.
+
 - Roam **old-growth taigas** and **jungles**, at nearly twice the size of a standard spider.
 - Spin large tangled webs between tree trunks as they patrol, anchored with cobwebs.
 - snatch livestock and carry it up to the center of the nearest web they spun themselves, where it hangs cocooned below them (with none of their own webs nearby, they haul it up a trunk instead);

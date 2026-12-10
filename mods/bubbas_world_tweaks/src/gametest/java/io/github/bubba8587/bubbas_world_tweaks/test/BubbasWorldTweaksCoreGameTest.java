@@ -70,4 +70,17 @@ public class BubbasWorldTweaksCoreGameTest {
 	public void soulfireLavaMakesCryingObsidian(GameTestHelper helper) {
 		new SoulfireLavaGameTest().regularLavaMeetsSoulfireSourceMakesCryingObsidian(helper);
 	}
+
+	/** Our golems sit in every vanilla tag a golem does (fall damage immune); the Glimmer has no vanilla kin. */
+	@GameTest
+	public void ourMobsShareTheirKinsVanillaTags(GameTestHelper helper) {
+		java.util.Map<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<?>> kin = java.util.Map.of(
+				io.github.bubba8587.bubbas_world_tweaks.golem.AmethystGolems.AMETHYST_GOLEM, net.minecraft.world.entity.EntityTypes.IRON_GOLEM,
+				io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolems.STOKER_GOLEM, net.minecraft.world.entity.EntityTypes.IRON_GOLEM,
+				io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolems.SCUTTLER_GOLEM, net.minecraft.world.entity.EntityTypes.IRON_GOLEM,
+				io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolems.TETHER_GOLEM, net.minecraft.world.entity.EntityTypes.IRON_GOLEM);
+		io.github.bubba8587.shared.test.VanillaTagParity.check(helper, "bubbas_world_tweaks", kin,
+				java.util.Set.of(io.github.bubba8587.bubbas_world_tweaks.glimmer.Glimmers.GLIMMER), java.util.Map.of());
+		helper.succeed();
+	}
 }

@@ -14,6 +14,8 @@
 
 A **Wither Captain** is a rare, larger wither skeleton that leads the garrison of a Nether fortress.
 
+- It's undead like any wither skeleton: Smite hits it harder, Healing hurts it, Harming heals it, and Poison and Wither don't touch it.
+
 - It wears a horned blackstone helm and shows a blue boss bar.
 - It calls up [[Soulfire Blaze|Soulfire Blazes]] to fight beside it.
 

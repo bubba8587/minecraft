@@ -161,4 +161,15 @@ public class BubbasWanderingsCoreGameTest {
 	public void glideArchAndCoursePayOnce(GameTestHelper helper) {
 		new StructureSitesGameTest().glideArchAndCoursePayOnce(helper);
 	}
+
+	/** Our wanderers sit in every vanilla tag the wandering trader does. */
+	@GameTest
+	public void ourMobsShareTheirKinsVanillaTags(GameTestHelper helper) {
+		java.util.Map<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<?>> kin = java.util.Map.of(
+				io.github.bubba8587.bubbas_wanderings.wanderer.Wanderers.WANDERING_EXPLORER, net.minecraft.world.entity.EntityTypes.WANDERING_TRADER,
+				io.github.bubba8587.bubbas_wanderings.wanderer.Wanderers.WANDERING_APOTHECARY, net.minecraft.world.entity.EntityTypes.WANDERING_TRADER,
+				io.github.bubba8587.bubbas_wanderings.wanderer.Wanderers.WANDERING_DROVER, net.minecraft.world.entity.EntityTypes.WANDERING_TRADER);
+		io.github.bubba8587.shared.test.VanillaTagParity.check(helper, "bubbas_wanderings", kin, java.util.Set.of(), java.util.Map.of());
+		helper.succeed();
+	}
 }
