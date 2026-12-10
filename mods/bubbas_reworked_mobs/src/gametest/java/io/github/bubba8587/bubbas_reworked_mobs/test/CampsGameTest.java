@@ -72,20 +72,30 @@ public class CampsGameTest {
 		Object[][] cases = {
 				{ Biomes.DESERT, CampKind.HUSK }, { Biomes.BADLANDS, CampKind.HUSK }, { Biomes.WOODED_BADLANDS, CampKind.HUSK },
 				{ Biomes.ERODED_BADLANDS, CampKind.HUSK }, { Biomes.SWAMP, CampKind.BOGGED }, { Biomes.MANGROVE_SWAMP, CampKind.BOGGED },
-				{ Biomes.SNOWY_PLAINS, CampKind.STRAY }, { Biomes.SNOWY_TAIGA, CampKind.STRAY }, { Biomes.ICE_SPIKES, CampKind.STRAY },
+				{ Biomes.SNOWY_PLAINS, CampKind.STRAY /* or FROSTBITE */ }, { Biomes.SNOWY_TAIGA, CampKind.STRAY }, { Biomes.ICE_SPIKES, CampKind.STRAY },
 				{ Biomes.GROVE, CampKind.STRAY }, { Biomes.SNOWY_SLOPES, CampKind.STRAY }, { Biomes.JAGGED_PEAKS, CampKind.STRAY },
 				{ Biomes.FROZEN_PEAKS, CampKind.STRAY }, { Biomes.PLAINS, null }, { Biomes.FOREST, null }, { Biomes.TAIGA, null },
 				{ Biomes.SAVANNA, null }, { Biomes.WINDSWEPT_HILLS, null }, { Biomes.STONY_PEAKS, null }, { Biomes.CHERRY_GROVE, null } };
 		RandomSource random = RandomSource.create(1);
+		java.util.Set<CampKind> cold = java.util.EnumSet.noneOf(CampKind.class);
 		for (Object[] c : cases) {
 			@SuppressWarnings("unchecked")
 			var key = (ResourceKey<Biome>) c[0];
 			for (int i = 0; i < 8; i++) {
 				CampKind kind = CampKind.forBiome(biomes.getOrThrow(key), random);
-				boolean ok = c[1] == null ? kind == CampKind.SKELETON || kind == CampKind.ZOMBIE : kind == c[1];
+				boolean ok;
+				if (c[1] == null) {
+					ok = kind == CampKind.SKELETON || kind == CampKind.ZOMBIE;
+				} else if (c[1] == CampKind.STRAY) {
+					ok = kind == CampKind.STRAY || kind == CampKind.FROSTBITE;
+					cold.add(kind);
+				} else {
+					ok = kind == c[1];
+				}
 				helper.assertTrue(ok, "%s gave a %s camp".formatted(key.identifier(), kind.id()));
 			}
 		}
+		helper.assertTrue(cold.size() == 2, "snowy biomes should give both Stray and Frostbite camps, got " + cold);
 		helper.succeed();
 	}
 
@@ -1097,7 +1107,7 @@ public class CampsGameTest {
 				boolean has = state.getValue(io.github.bubba8587.bubbas_reworked_mobs.worldgen.ClippedBuild.propertyOf(d));
 				any |= has;
 				if (want != has) {
-					faults.add("side " + d.getName() + " @" + pos.toShortString());
+					faults.add("side " + d.getName() + " @" + pos.toShortString() + " next to " + ns.getBlock().getDescriptionId() + (want ? " (should connect)" : " (should not)"));
 				}
 			}
 			boolean touches = false;

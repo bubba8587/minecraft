@@ -37,6 +37,7 @@ RULES = {
 	"render-distance": "renderDistance().set( with no broadcastOptions() after it in the same block: the server keeps sending chunks for the old distance",
 	"late-attachment": "an AttachmentType its mod's registry/ModAttachments.java doesn't name: registered too late, saved worlds drop it on load",
 	"jdk-random": "java.util.Random in mod code: use RandomSource (RandomSource.create(seed); Util.shuffle for shuffles)",
+	"noise-column-block": "a NoiseColumn block used without a null check: since 26.4 getBlock returns null for solid ground; use isSolid/isEmpty, or check for null",
 	"command-arg": "a Brigadier argument type or a bare lambda as a command suggestion: 26.4 refuses both when the server starts; use net.minecraft.commands.arguments.*Argument and SuggestLiteralString or ServerOnlyCustomSuggestion",
 	"light-wait":"a game test reads light with no SettledLight.now in its file: the light thread can lag hundreds of ticks, so wait for it, not for a tick (specs/quality.md)",
 }
@@ -50,6 +51,7 @@ REPATH = re.compile(r"getNavigation\(\)\.isDone\(\) \|\|")
 NEG_COORD = re.compile(r"%d\.\d")
 RENDER_DISTANCE = re.compile(r"renderDistance\(\)\.set\(")
 JDK_RANDOM = re.compile(r"new (java\.util\.)?Random\(|\bjava\.util\.Random\b|^import java\.util\.Random;")
+NOISE_COLUMN_BLOCK = re.compile(r"\b\w*[cC]olumn\.getBlock\([^)]*\)\.")
 COMMAND_ARG = re.compile(r"\b(Integer|Long|Double|Float|Bool|String)ArgumentType\.(integer|longArg|doubleArg|floatArg|bool|word|string|greedyString)\(|\.suggests\((\(\w+, \w+\) ->|[\w.]+::)")
 LIGHT_READ = re.compile(r"\.(canSeeSky|getBrightness|getRawBrightness|getMaxLocalRawBrightness)\(|\binCave\(")
 
@@ -176,6 +178,8 @@ def scan(path):
 	lines = open(path, encoding="utf-8").read().split("\n")
 	jdk_random = [(rel, i + 1, "jdk-random") for i, line in enumerate(lines)
 			if JDK_RANDOM.search(line) and not line.strip().startswith(("//", "*"))]
+	jdk_random += [(rel, i + 1, "noise-column-block") for i, line in enumerate(lines)
+			if NOISE_COLUMN_BLOCK.search(line) and not line.strip().startswith(("//", "*"))]
 	jdk_random += [(rel, i + 1, "command-arg") for i, line in enumerate(lines)
 			if COMMAND_ARG.search(line) and not line.strip().startswith(("//", "*"))]
 	if SKIP_PATH.search(rel):

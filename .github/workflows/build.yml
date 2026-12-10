@@ -49,6 +49,10 @@ jobs:
       - name: Quick checks (textures, vanilla-lint, recipe unlocks, advancements, gem balance, docs, DTE validate)
         run: bash tools/ci-checks.sh
       - run: ./gradlew build $MILESTONE --stacktrace
+      - name: Generated files match datagen
+        run: |
+          ./gradlew runDatagen --stacktrace
+          git diff --exit-code --ignore-cr-at-eol -- 'mods/*/src/main/generated' || { echo "::error::a generated file is stale: run ./gradlew :<mod>:runDatagen and commit"; exit 1; }
       - name: Upload reports on failure
         if: failure()
         uses: actions/upload-artifact@v7

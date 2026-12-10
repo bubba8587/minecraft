@@ -242,7 +242,7 @@ public enum CampKind {
 			case SKELETON, ZOMBIE -> roll < 0.5F ? Blocks.SHORT_GRASS.defaultBlockState() : Blocks.FERN.defaultBlockState();
 			case HUSK -> Blocks.DEAD_BUSH.defaultBlockState();
 			case STRAY, FROSTBITE -> Blocks.SNOW.defaultBlockState();
-			case BOGGED -> roll < 0.5F ? Blocks.BROWN_MUSHROOM.defaultBlockState() : Blocks.MOSS_CARPET.defaultBlockState();
+			case BOGGED -> roll < 0.5F ? Blocks.RED_MUSHROOM.defaultBlockState() : Blocks.MOSS_CARPET.defaultBlockState();
 			case PIGLIN -> roll < 0.6F ? Blocks.CRIMSON_ROOTS.defaultBlockState() : Blocks.NETHER_SPROUTS.defaultBlockState();
 		};
 	}

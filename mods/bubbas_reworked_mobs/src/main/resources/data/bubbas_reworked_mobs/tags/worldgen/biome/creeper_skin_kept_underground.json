@@ -1,6 +1,7 @@
 {
 	"values": [
 		"minecraft:dripstone_caves",
-		"minecraft:sulfur_caves"
+		"minecraft:sulfur_caves",
+		"minecraft:ice_caves"
 	]
 }

@@ -91,11 +91,11 @@ public final class ModStructures {
 				boolean surfaceFound = false;
 				for (int y = heights.getMaxY(); y >= heights.getMinY(); y--) {
 					BlockState state = column.getBlock(y);
-					if (!surfaceFound && Heightmap.Types.WORLD_SURFACE_WG.isOpaque().test(state)) {
+					if (!surfaceFound && (state == null || Heightmap.Types.WORLD_SURFACE_WG.isOpaque().test(state))) {
 						surface = y + 1;
 						surfaceFound = true;
 					}
-					if (Heightmap.Types.OCEAN_FLOOR_WG.isOpaque().test(state)) {
+					if (state == null || Heightmap.Types.OCEAN_FLOOR_WG.isOpaque().test(state)) {
 						floor = y + 1;
 						break;
 					}

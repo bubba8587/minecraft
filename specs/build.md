@@ -89,6 +89,7 @@ Our mods are one set (B22 oneModSet): a mod that uses another of ours lists it i
 - **Who requires whom** (2026-12-07): Extra Recipes → World Tweaks; Infused Gems → Reworked Beacons, World Tweaks; Reworked Mining → Reworked Mobs, World Tweaks; Reworked Mobs → Reworked Beacons, Infused Gems, Totems & Artifacts, World Tweaks (+ Stormie's Spiders); Totems & Artifacts → Reworked Mobs, Reworked Beacons, Infused Gems, World Tweaks; Wander → Totems & Artifacts, Reworked Mobs, Infused Gems; World Tweaks → Reworked Mobs, Extra Recipes. Reworked Beacons requires none.
 - **All of them:** `-PallOurMods` puts every `bubbas_*` mod's jar on the run, required or not (the playtest mirror, `tools/probe.py`, uses it so Reworked Mining loads with Wander).
 - **Datagen** runs only the mod's own generators (`fabric-api.datagen.modid`), not those of the mods it brings along.
+- **Stale generated files:** CI reruns `runDatagen` after the build and fails if anything under `mods/*/src/main/generated` changes, so a generated file edited by hand or merged from another branch is caught. Fix: `./gradlew :<mod>:runDatagen` and commit.
 - **Check:** `python3 tools/one-mod-set.py` (in `tools/ci-checks.sh`) refuses a `bubbas_*` mod under `suggests`/`recommends`, an `isModLoaded("bubbas_…")`, a load condition or `requires_mods` naming one of ours, main code or data naming one of ours that `depends` doesn't list, and game tests naming one that isn't on their test game.
 
 ## Shared code

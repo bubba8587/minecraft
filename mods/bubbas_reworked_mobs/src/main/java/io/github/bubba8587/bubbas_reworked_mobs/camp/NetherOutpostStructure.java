@@ -92,25 +92,22 @@ public class NetherOutpostStructure extends Structure {
 
 	/** Solid ground at y with {@code headroom} blocks of air over it. */
 	private static boolean floor(NoiseColumn column, int y, int headroom) {
-		if (!solid(column.getBlock(y))) {
+		if (!column.isSolid(y)) {
 			return false;
 		}
 		for (int dy = 1; dy <= headroom; dy++) {
-			if (!column.getBlock(y + dy).isAir()) {
+			if (!column.isEmpty(y + dy)) {
 				return false;
 			}
 		}
 		return true;
 	}
 
-	private static boolean solid(BlockState state) {
-		return !state.isAir() && state.getFluidState().isEmpty();
-	}
-
 	/** Lava anywhere from 8 below the floor (the room) up past it. */
 	private static boolean lavaNear(NoiseColumn column, int y) {
 		for (int dy = -9; dy <= 2; dy++) {
-			if (!column.getBlock(y + dy).getFluidState().isEmpty()) {
+			BlockState state = column.getBlock(y + dy);
+			if (state != null && !state.getFluidState().isEmpty()) {
 				return true;
 			}
 		}

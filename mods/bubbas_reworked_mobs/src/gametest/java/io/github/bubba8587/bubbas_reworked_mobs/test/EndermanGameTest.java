@@ -1,7 +1,6 @@
 // dte:C1,D2
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
-import net.minecraft.world.level.levelgen.NoiseColumn;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -144,10 +143,11 @@ public class EndermanGameTest {
 		long started = System.nanoTime();
 		TerrainOracle.TerrainChunk chunk = TerrainOracle.getNow(level, at.getX() >> 4, at.getZ() >> 4);
 		System.out.printf("[endermen] flat terrain chunk in %.2f ms%n", (System.nanoTime() - started) / 1e6);
-		NoiseColumn column = level.getChunkSource().getGenerator().getBaseColumn(at.getX(), at.getZ(), level, level.getChunkSource().randomState());
 		for (int y = level.getMinY(); y < level.getMinY() + 16; y++) {
 			BlockPos pos = at.atY(y);
-			helper.assertTrue(chunk.state(pos) == column.getBlock(y), "oracle and generator disagree at y " + y + ": " + chunk.state(pos) + " vs " + column.getBlock(y));
+			BlockState generated = ((net.minecraft.world.level.levelgen.FlatLevelSource) level.getChunkSource().getGenerator()).getBaseColumn(at.getX(), at.getZ(), level, level.getChunkSource().randomState()).isSolid(y)
+					? null : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+			helper.assertTrue(generated == null ? !chunk.state(pos).isAir() : chunk.state(pos).isAir(), "oracle and generator disagree at y " + y + ": " + chunk.state(pos));
 		}
 		helper.assertTrue(chunk.state(at.atY(level.getMinY())).is(Blocks.BEDROCK), "the flat world's bottom should be bedrock");
 		helper.assertTrue(chunk.state(at.atY(level.getMaxY() - 1)).isAir(), "the sky should be air");

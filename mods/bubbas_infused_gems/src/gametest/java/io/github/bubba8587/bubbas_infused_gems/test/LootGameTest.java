@@ -338,7 +338,7 @@ public class LootGameTest {
 				"the mob gear modifier did not load");
 		var hardAreas = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
 				.get(net.minecraft.tags.TagKey.create(Registries.STRUCTURE, Identifier.parse("bubbas_infused_gems:gem_hard_areas")));
-		check(helper, hardAreas.isPresent() && hardAreas.get().size() == 8, "the hard-area structure tag did not load: " + hardAreas);
+		check(helper, hardAreas.isPresent() && hardAreas.get().size() >= 8 && hardAreas.get().stream().anyMatch(h -> h.is(Identifier.parse("minecraft:ancient_city"))), "the hard-area structure tag did not load: " + hardAreas);
 		Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.STRUCTURE);
 		BlockPos at = helper.absolutePos(new BlockPos(1, 1, 1));
 		zombie.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);

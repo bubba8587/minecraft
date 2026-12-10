@@ -21,6 +21,8 @@
 		"PointedDripstoneSoulLavaMixin",
 		"LavaCauldronSoulDripMixin",
 		"FishingHookLavaMixin",
+		"EntityFluidSoulLavaMixin",
+		"MagmaCubeSoulLavaMixin",
 		"LoomMenuBannerSlotMixin",
 		"LoomMenuRopeMixin",
 		"PlayerRopeMixin",

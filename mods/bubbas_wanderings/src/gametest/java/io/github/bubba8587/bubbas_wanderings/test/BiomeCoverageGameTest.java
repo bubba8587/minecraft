@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 
 /** Every Overworld biome is either in each biome-tagged site's list or left out of it on purpose; wood and ring flowers follow the biome. */
 public class BiomeCoverageGameTest {
-	private static final Set<String> UNDERGROUND = Set.of("dripstone_caves", "lush_caves", "deep_dark", "sulfur_caves");
+	private static final Set<String> UNDERGROUND = Set.of("dripstone_caves", "lush_caves", "deep_dark", "sulfur_caves", "ice_caves");
 	private static final Set<String> WATER = Set.of("river", "frozen_river", "warm_ocean", "lukewarm_ocean", "deep_lukewarm_ocean", "ocean", "deep_ocean",
 			"cold_ocean", "deep_cold_ocean", "frozen_ocean", "deep_frozen_ocean");
 	private static final Set<String> PEAKS = Set.of("stony_peaks", "jagged_peaks", "frozen_peaks", "snowy_slopes");

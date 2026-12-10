@@ -28,7 +28,7 @@ Vanilla 26.3 has no single "in a cave" check; it decides per purpose. Sunburn an
 - When it stops being due (night, or cover overhead), the mind's LEAVE goes back to WATCH.
 
 **Skins** ([biome skins](biome-skins.md#how-its-built)):
-- Picked once in `ENTITY_LOAD` (every spawn path). First rule: in a dimension with sky light (`dimensionType().hasSkyLight()`: the overworld, not the Nether or End), a creeper whose block position is in a cave (`WatcherSpawning.inCave`, sky light 0) gets an underground skin, unless its biome is in the biome tag `bubbas_reworked_mobs:creeper_skin_kept_underground` (dripstone_caves, sulfur_caves), which keep their own skin.
+- Picked once in `ENTITY_LOAD` (every spawn path). First rule: in a dimension with sky light (`dimensionType().hasSkyLight()`: the overworld, not the Nether or End), a creeper whose block position is in a cave (`WatcherSpawning.inCave`, sky light 0) gets an underground skin, unless its biome is in the biome tag `bubbas_reworked_mobs:creeper_skin_kept_underground` (dripstone_caves, sulfur_caves, ice_caves), which keep their own skin.
 - Underground skin: `deepslate` when the ground block (0.2 below its feet) is in block tag `bubbas_reworked_mobs:creeper_deepslate_ground` (deepslate, cobbled/polished deepslate and their stairs, slabs and walls, deepslate bricks and tiles (plain, cracked, stairs, slabs, walls), chiseled, infested and reinforced deepslate, the 8 deepslate ores) or below y 0; else `stone`.
 - Elsewhere the biome rule ([biome skins](biome-skins.md)) applies.
 - Code: `CreeperSkins.pick`, `CreeperSkins.undergroundSkin`, `STONE`, `DEEPSLATE`, `DEEPSLATE_GROUND`, `KEPT_UNDERGROUND`.
@@ -48,7 +48,7 @@ Vanilla 26.3 has no single "in a cave" check; it decides per purpose. Sunburn an
 
 ## Builder's choices (owner to review)
 
-2. (builder) Dripstone caves and sulfur caves keep their own skins underground (tag `creeper_skin_kept_underground`, data only); lush caves and deep dark creepers take stone/deepslate. Add a biome to the tag to keep its skin underground.
+2. (builder) Dripstone, sulfur and ice caves keep their own skins underground (ice caves take the snow skin) (tag `creeper_skin_kept_underground`, data only); lush caves and deep dark creepers take stone/deepslate. Add a biome to the tag to keep its skin underground.
 3. (builder) The deepslate layer is "below y 0"; above it, deepslate-family ground still gives deepslate.
 4. (builder) The underground rule applies only in dimensions with sky light (overworld); Nether and End creepers keep their biome rule (vanilla look).
 5. (builder) A spot it fails to reach in 2 tries is skipped for 10 s (`FAILED_SPOT_TICKS` 200).

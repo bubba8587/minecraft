@@ -423,7 +423,7 @@ public final class SitePlacer {
 				List<BlockPos> spots = new ArrayList<>();
 				for (int k = 1; k <= height; k++) {
 					BlockPos spot = surfaceFloor(level, gap.getX() + dir[0] * k, gap.getZ() + dir[1] * k, y, WanderingsTuning.GROUND_STEP);
-					if (spot == null || spot.getX() >> 4 != x >> 4 || spot.getZ() >> 4 != z >> 4) {
+					if (spot == null || spot.getX() >> 4 != gap.getX() >> 4 || spot.getZ() >> 4 != gap.getZ() >> 4) {
 						spots = null;
 						break;
 					}

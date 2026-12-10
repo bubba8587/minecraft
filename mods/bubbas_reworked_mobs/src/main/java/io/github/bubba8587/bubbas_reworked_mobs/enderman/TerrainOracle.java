@@ -3,7 +3,6 @@ package io.github.bubba8587.bubbas_reworked_mobs.enderman;
 
 import net.minecraft.world.level.biome.CachedChunkBiomeResolver;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
-import net.minecraft.world.level.levelgen.NoiseColumn;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -51,21 +50,25 @@ public final class TerrainOracle {
 	/** One regenerated chunk: what was there at generation, its top solid block per column, and structure boxes. */
 	public static final class TerrainChunk {
 		private final @Nullable ChunkAccess chunk;
-		private final @Nullable NoiseColumn column;
+		private final @Nullable List<@Nullable BlockState> layers;
+		private final int minY;
 		private final int[] surface;
 		private final List<BoundingBox> structures;
 
-		TerrainChunk(@Nullable ChunkAccess chunk, @Nullable NoiseColumn column, int[] surface, List<BoundingBox> structures) {
+		TerrainChunk(@Nullable ChunkAccess chunk, @Nullable List<@Nullable BlockState> layers, int minY, int[] surface, List<BoundingBox> structures) {
 			this.chunk = chunk;
-			this.column = column;
+			this.layers = layers;
+			this.minY = minY;
 			this.surface = surface;
 			this.structures = structures;
 		}
 
 		/** The generated block here (the position must be in this chunk). */
 		public BlockState state(BlockPos pos) {
-			if (column != null) {
-				return column.getBlock(pos.getY());
+			if (layers != null) {
+				int i = pos.getY() - minY;
+				BlockState layer = i >= 0 && i < layers.size() ? layers.get(i) : null;
+				return layer == null ? Blocks.AIR.defaultBlockState() : layer;
 			}
 			return chunk.getBlockState(pos);
 		}
@@ -199,19 +202,19 @@ public final class TerrainOracle {
 					java.util.concurrent.locks.LockSupport.parkNanos(MIN_BUILD_MILLIS * 1_000_000L);
 				}
 				TerrainChunk result;
-				if (generator instanceof FlatLevelSource) {
-					NoiseColumn column = generator.getBaseColumn(pos.getMinBlockX(), pos.getMinBlockZ(), level, randomState);
+				if (generator instanceof FlatLevelSource flat) {
+					List<@Nullable BlockState> layers = flat.settings().getLayers();
 					int top = level.getMinY() - 1;
-					for (int y = level.getMaxY(); y >= level.getMinY(); y--) {
-						BlockState state = column.getBlock(y);
-						if (!state.isAir() && state.getFluidState().isEmpty()) {
-							top = y;
+					for (int i = layers.size() - 1; i >= 0; i--) {
+						BlockState state = layers.get(i);
+						if (state != null && !state.isAir() && state.getFluidState().isEmpty()) {
+							top = level.getMinY() + i;
 							break;
 						}
 					}
 					int[] surface = new int[256];
 					java.util.Arrays.fill(surface, top);
-					result = new TerrainChunk(null, column, surface, boxes);
+					result = new TerrainChunk(null, layers, level.getMinY(), surface, boxes);
 				} else {
 					result = regenerate(level, generator, randomState, seed, pos, starts, boxes);
 				}
@@ -304,7 +307,7 @@ public final class TerrainOracle {
 				surface[x | z << 4] = top;
 			}
 		}
-		return new TerrainChunk(chunk, null, surface, boxes);
+		return new TerrainChunk(chunk, null, 0, surface, boxes);
 	}
 
 	/** A structure manager that answers only from structure starts gathered beforehand on the main thread. */

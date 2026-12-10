@@ -44,7 +44,8 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntPr
 /** Soulfire Lava registrations: fluid, block, cauldron, bucket, and Soul Sand Valley pools. */
 public final class SoulfireLava {
 	private static final ResourceKey<Item> BUCKET_KEY = ResourceKey.create(Registries.ITEM, BubbasWorldTweaks.id("soulfire_lava_bucket"));
-	public static final FlowingFluid STILL = Registry.register(BuiltInRegistries.FLUID, BubbasWorldTweaks.id("soulfire_lava"),
+	public static final ResourceKey<Fluid> KEY = ResourceKey.create(Registries.FLUID, BubbasWorldTweaks.id("soulfire_lava"));
+	public static final FlowingFluid STILL = Registry.register(BuiltInRegistries.FLUID, KEY,
 			new SoulfireLavaFluid(Fluid.Properties.of()
 					.bucketItem(BUCKET_KEY)
 					.soundEvent(SoundEvents.BUCKET_FILL_LAVA)
