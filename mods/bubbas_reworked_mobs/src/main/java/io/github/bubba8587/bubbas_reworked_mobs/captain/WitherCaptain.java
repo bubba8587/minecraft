@@ -274,7 +274,9 @@ public class WitherCaptain extends WitherSkeleton {
 		this.lava.tick(level, this.phaseTicks);
 		if (this.blazesSummoned < this.blazesToSummon) {
 			if (this.phaseTicks >= CaptainTuning.FIRST_SUMMON_DELAY + this.blazesSummoned * CaptainTuning.SUMMON_INTERVAL) {
-				if (this.liveBlazes(level).size() < CaptainTuning.MAX_LIVE_BLAZES) {
+				int perBeat = this.blazesPerBeat(level);
+				int cap = CaptainTuning.MAX_LIVE_BLAZES + CaptainTuning.LIVE_BLAZES_PER_EXTRA_PLAYER * (perBeat - 1);
+				for (int i = 0; i < perBeat && this.liveBlazes(level).size() < cap; i++) {
 					this.summonBlaze(level);
 				}
 				this.blazesSummoned++;
@@ -285,7 +287,14 @@ public class WitherCaptain extends WitherSkeleton {
 		}
 	}
 
-	/** Blazes it summoned this phase (tests). */
+	/** Blazes each summon beat calls: one per player fighting it (hurt it in the last minute, within its boss bar's range, or its target), 1 to BLAZES_PER_BEAT_MAX. */
+	public int blazesPerBeat(ServerLevel level) {
+		var fighters = io.github.bubba8587.bubbas_reworked_mobs.advancement.SharedKillCredit.fighters(this, CaptainTuning.BOSS_BAR_RANGE);
+		int count = fighters.size() + (this.getTarget() instanceof net.minecraft.server.level.ServerPlayer target && !fighters.contains(target) ? 1 : 0);
+		return Math.clamp(count, 1, CaptainTuning.BLAZES_PER_BEAT_MAX);
+	}
+
+	/** Summon beats it has had this phase (tests). */
 	public int blazesSummoned() {
 		return this.blazesSummoned;
 	}

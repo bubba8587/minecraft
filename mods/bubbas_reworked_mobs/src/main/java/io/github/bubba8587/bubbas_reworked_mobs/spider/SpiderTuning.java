@@ -183,6 +183,10 @@ public final class SpiderTuning {
 	public static final int SPIDERLINGS_PER_CALL = 2;
 	public static final int SPIDERLINGS_CAP = 4;
 	public static final int SPIDERLING_COOLDOWN_TICKS = 200;
+	/** More players, more spiderlings: per call and cap scale with the players fighting it (hurt it in the last minute, within this range), up to this many. */
+	public static final double SPIDERLING_FIGHTER_RANGE = 32.0;
+	public static final int SPIDERLING_FIGHTERS_MAX = 3;
+	public static final int SPIDERLINGS_CAP_PER_EXTRA_PLAYER = 2;
 	public static final double SPIDERLING_SCALE = 0.5;
 	public static final double SPIDERLING_HEALTH = 6.0;
 	public static final double SPIDERLING_ATTACK = 1.0;

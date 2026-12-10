@@ -45,7 +45,8 @@ When it first fights a player, and again after it has taken about four hits, the
 
 Limits:
 
-- It summons no more blazes while four of its blazes are alive.
+- With more players fighting it, it summons more: one blaze per player each time (up to three at once).
+- It summons no more blazes while four of its blazes are alive (two more for each extra player).
 - Its summoned blazes burn out when it dies.
 - A [[Totem of Warding]] pulse stops its summoning (blazes already called stay) and sends it back like any monster; while warded it doesn't start a new summoning.
 

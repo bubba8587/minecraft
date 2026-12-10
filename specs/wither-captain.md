@@ -11,8 +11,9 @@
 - **Normal phase:** plain wither skeleton AI.
 - **Summoning phase:**
   - starts on its first fight (it targets a player within 16 blocks, or is first hit by any living thing; it then turns persistent so it won't despawn mid-fight), and again after 4 hits taken in the normal phase;
-  - summons 1-3 Soulfire Blazes (uniform): the first at 30 ticks, then every 50; the phase ends 60 ticks after the last. A whole phase lasts 2.5-9.5 s;
-  - no summons while 4 of its blazes are alive;
+  - has 1-3 summon beats (uniform): the first at 30 ticks, then every 50; the phase ends 60 ticks after the last. A whole phase lasts 2.5-9.5 s;
+  - more players, more blazes: each beat summons one blaze per player fighting it (hurt it in the last minute and within its 32-block boss bar range, or its target; the shared kill credit list), 1 to 3 (`BLAZES_PER_BEAT_MAX`), so two players face 2-6 a phase and three or more 3-9;
+  - no summons while 4 of its blazes are alive, plus 2 for each extra fighter (4, 6, 8);
   - takes 25 % damage;
   - stands still facing its target and doesn't attack (a priority-0 goal holding move, look and jump);
   - blazes appear 2-3.5 blocks out and 1.5 up, with a soul fire burst; under a low ceiling (a 3-high fortress corridor) 1, 0.5 or 0 up, the highest with room (8 spots tried, `SUMMON_TRIES`, each from `SUMMON_HEIGHT` down by `SUMMON_HEIGHT_STEP`); with no room round it, where it stands; sounds: evoker prepare-summon (low pitch) at the start, blaze shoot per blaze;

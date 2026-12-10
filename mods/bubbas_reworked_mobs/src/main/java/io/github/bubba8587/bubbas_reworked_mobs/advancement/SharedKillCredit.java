@@ -61,6 +61,24 @@ public final class SharedKillCredit {
 		return null;
 	}
 
+	/** Who is fighting a boss: survival or adventure players in its level who hurt it in the window and are within {@code range}. */
+	public static List<ServerPlayer> fighters(LivingEntity boss, double range) {
+		Map<UUID, Long> hits = HITS.get(boss);
+		if (hits == null || !(boss.level() instanceof ServerLevel level)) {
+			return new java.util.ArrayList<>();
+		}
+		long now = level.getGameTime();
+		List<ServerPlayer> out = new java.util.ArrayList<>();
+		hits.forEach((id, at) -> {
+			ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
+			if (player != null && now - at <= WINDOW_TICKS && player.level() == level && player.isAlive() && !player.isSpectator()
+					&& !player.isCreative() && player.distanceToSqr(boss) <= range * range) {
+				out.add(player);
+			}
+		});
+		return out;
+	}
+
 	/** On a boss's death: its kill advancement to every player who hurt it in the window and is within RANGE. */
 	static void credit(LivingEntity victim) {
 		Map<UUID, Long> hits = HITS.remove(victim);

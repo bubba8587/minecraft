@@ -61,7 +61,7 @@
 - **rest in their web by day:** with nothing to do, a giant climbs up to the middle of its home web and waits there until dusk. Anything it wants (an animal below, a player who hits it) brings it straight down;
 - walk steadily round their webs, without spinning on the spot at trunks and ledges;
 - go after a nearby animal before a player, so livestock makes good bait (a prowling giant still fights players in the dark or when hurt, but takes no more animals);
-- call little spiders, small and weak, when hurt;
+- call little spiders, small and weak, when hurt (more of them when more players are fighting it);
 - drop extra string and spider eyes;
 - get knocked off a perch or out of a web by a [[Totem of Warding]]'s pulse or ward (no fall damage): a giant drops what it carries and keeps away until the scare is over (a cocoon inside a ward it gives up).
 

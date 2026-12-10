@@ -135,6 +135,50 @@ public class MultiplayerGameTest {
 		});
 	}
 
+	/** More fighters, more blazes: one per beat for one player, two once a second has hurt it; a player who only stands near doesn't count. */
+	@GameTest(structure = FIELD, maxTicks = 60)
+	public void theCaptainSummonsMoreBlazesWithMorePlayers(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		WitherCaptain captain = helper.spawn(Captains.WITHER_CAPTAIN, new Vec3(24.5, 8.0, 24.5));
+		captain.setPersistenceRequired();
+		ServerPlayer a = player(helper, GameType.SURVIVAL, 24.5, 18.5);
+		ServerPlayer b = player(helper, GameType.SURVIVAL, 30.5, 24.5);
+		player(helper, GameType.SURVIVAL, 18.5, 24.5);
+		helper.runAfterDelay(5, () -> captain.hurtServer(level, level.damageSources().playerAttack(a), 2.0F));
+		helper.runAfterDelay(10, () -> helper.assertValueEqual(captain.blazesPerBeat(level), 1, "one fighter, one blaze a beat"));
+		helper.runAfterDelay(35, () -> captain.hurtServer(level, level.damageSources().playerAttack(b), 2.0F));
+		helper.runAfterDelay(40, () -> {
+			helper.assertValueEqual(captain.blazesPerBeat(level), 2, "two fighters, two a beat");
+			captain.discard();
+			helper.succeed();
+		});
+	}
+
+	/** More fighters, more spiderlings: the first call (one fighter) brings 2; once both have hurt it, a call brings 4, some at each. */
+	@GameTest(structure = FIELD, maxTicks = 300)
+	public void aGiantSpiderCallsMoreSpiderlingsWithMorePlayers(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		GiantSpider giant = helper.spawn(Spiders.GIANT_SPIDER, new Vec3(24.5, 8.0, 24.5));
+		giant.setPersistenceRequired();
+		ServerPlayer a = player(helper, GameType.SURVIVAL, 24.5, 14.5);
+		ServerPlayer b = player(helper, GameType.SURVIVAL, 14.5, 24.5);
+		java.util.function.Supplier<java.util.List<net.minecraft.world.entity.monster.spider.Spider>> smalls = () -> level.getEntitiesOfClass(
+				net.minecraft.world.entity.monster.spider.Spider.class, giant.getBoundingBox().inflate(24.0),
+				s -> s != giant && s.entityTags().contains(GiantSpider.SPIDERLING_TAG));
+		helper.runAfterDelay(5, () -> giant.hurtServer(level, level.damageSources().playerAttack(a), 1.0F));
+		helper.runAfterDelay(10, () -> helper.assertValueEqual(smalls.get().size(), 2, "one fighter, two spiderlings"));
+		helper.runAfterDelay(35, () -> giant.hurtServer(level, level.damageSources().playerAttack(b), 1.0F));
+		helper.runAfterDelay(5 + 200 + 10, () -> giant.hurtServer(level, level.damageSources().playerAttack(a), 1.0F));
+		helper.runAfterDelay(5 + 200 + 15, () -> {
+			var all = smalls.get();
+			helper.assertValueEqual(all.size(), 6, "two fighters, four more (cap 6)");
+			helper.assertTrue(all.stream().anyMatch(s -> s.getTarget() == b), "some go after the other player");
+			all.forEach(net.minecraft.world.entity.Entity::discard);
+			giant.discard();
+			helper.succeed();
+		});
+	}
+
 	/** Every shared-kill boss names an advancement that exists, with that criterion. */
 	@GameTest(structure = FIELD, maxTicks = 1)
 	public void everySharedKillAdvancementExists(GameTestHelper helper) {

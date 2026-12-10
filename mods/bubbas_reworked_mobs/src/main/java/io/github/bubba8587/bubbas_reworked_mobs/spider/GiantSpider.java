@@ -1251,7 +1251,11 @@ public class GiantSpider extends Spider implements Gripper {
 			return 0;
 		}
 		int alive = level.getEntitiesOfClass(Spider.class, getBoundingBox().inflate(16.0), s -> s.entityTags().contains(SPIDERLING_TAG)).size();
-		int count = Math.min(SpiderTuning.SPIDERLINGS_PER_CALL, SpiderTuning.SPIDERLINGS_CAP - alive);
+		List<net.minecraft.server.level.ServerPlayer> fighters = io.github.bubba8587.bubbas_reworked_mobs.advancement.SharedKillCredit.fighters(this, SpiderTuning.SPIDERLING_FIGHTER_RANGE);
+		fighters.remove(attacker);
+		int many = Math.clamp(fighters.size() + 1, 1, SpiderTuning.SPIDERLING_FIGHTERS_MAX);
+		int count = Math.min(SpiderTuning.SPIDERLINGS_PER_CALL * many,
+				SpiderTuning.SPIDERLINGS_CAP + SpiderTuning.SPIDERLINGS_CAP_PER_EXTRA_PLAYER * (many - 1) - alive);
 		int made = 0;
 		for (int i = 0; i < count; i++) {
 			Spider small = EntityTypes.SPIDER.create(level, EntitySpawnReason.MOB_SUMMONED);
@@ -1265,7 +1269,9 @@ public class GiantSpider extends Spider implements Gripper {
 			small.addTag(SPIDERLING_TAG);
 			Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
 			small.snapTo(getX() + side.getStepX() * 1.5, getY(), getZ() + side.getStepZ() * 1.5, side.toYRot(), 0.0F);
-			small.setTarget(attacker);
+			// the hitter first, then the other fighters in turn
+			int who = i % many;
+			small.setTarget(who == 0 || fighters.isEmpty() ? attacker : fighters.get((who - 1) % fighters.size()));
 			level.addFreshEntity(small);
 			made++;
 		}

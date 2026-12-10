@@ -42,6 +42,10 @@ public final class CaptainTuning {
 	public static final float SUMMONING_DAMAGE_FACTOR = 0.25F;
 	/** No more summons while this many of its blazes are alive. */
 	public static final int MAX_LIVE_BLAZES = 4;
+	/** More players, more blazes: each summon beat calls one per player fighting it (hurt it in the last minute, within BOSS_BAR_RANGE), up to this many. */
+	public static final int BLAZES_PER_BEAT_MAX = 3;
+	/** Each player past the first raises MAX_LIVE_BLAZES by this much. */
+	public static final int LIVE_BLAZES_PER_EXTRA_PLAYER = 2;
 	/** Summoned blazes appear this far out (horizontal, blocks) and this far up. */
 	public static final double SUMMON_RADIUS_MIN = 2.0;
 	public static final double SUMMON_RADIUS_MAX = 3.5;
