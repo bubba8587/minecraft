@@ -77,16 +77,6 @@ public final class GlideCourse {
 
 	/** A course for the start chunk: ring centres, launch first, or null with no launch or too few rings (specs/wanderings/structures.md). */
 	public static @Nullable List<BlockPos> plan(Plans.Terrain t, RandomSource random, ChunkPos chunk) {
-		Course course = planCourse(t, random, chunk);
-		return course == null ? null : course.rings();
-	}
-
-	/** A planned course: its rings, launch first, and where the launch stood before it slid ({@link #slide}). */
-	public record Course(List<BlockPos> rings, BlockPos firstSpot) {
-	}
-
-	/** {@link #plan}, keeping where the launch ring was first found. */
-	public static @Nullable Course planCourse(Plans.Terrain t, RandomSource random, ChunkPos chunk) {
 		Vec3 h = dir(random.nextInt(8));
 		int midX = chunk.getMiddleBlockX();
 		int midZ = chunk.getMiddleBlockZ();
@@ -109,10 +99,6 @@ public final class GlideCourse {
 		if (launch == null) {
 			return null;
 		}
-		BlockPos firstSpot = launch;
-		launch = slide(t, launch, h.x, h.z, (x, y, z) -> y >= WanderingsTuning.GLIDE_COURSE_LAUNCH_MIN_Y && t.floor(x, z) >= y
-				&& y - t.surface((int) Math.floor(x + h.x * WanderingsTuning.GLIDE_COURSE_LAUNCH_LOOK), (int) Math.floor(z + h.z * WanderingsTuning.GLIDE_COURSE_LAUNCH_LOOK))
-				>= WanderingsTuning.GLIDE_COURSE_LAUNCH_DROP);
 		int count = between(random, WanderingsTuning.GLIDE_COURSE_MIN_RINGS, WanderingsTuning.GLIDE_COURSE_MAX_RINGS);
 		List<BlockPos> rings = new ArrayList<>();
 		rings.add(launch);
@@ -210,38 +196,7 @@ public final class GlideCourse {
 				break;
 			}
 		}
-		return settled.size() < WanderingsTuning.GLIDE_COURSE_MIN_RINGS ? null : new Course(List.copyOf(settled), firstSpot);
-	}
-
-	/** A spot test for a slid ring: its column and surface height. */
-	public interface Footing {
-		boolean ok(int x, int y, int z);
-	}
-
-	/** A grounded ring slid forward along (fx, fz) to the first spot still {@code ok} with a {@link #runway}, else where it was. */
-	public static BlockPos slide(Plans.Terrain t, BlockPos ring, double fx, double fz, Footing ok) {
-		double len = Math.hypot(fx, fz);
-		double ux = fx / len;
-		double uz = fz / len;
-		for (int s = 0; s <= WanderingsTuning.GLIDE_LAUNCH_SLIDE; s++) {
-			int x = (int) Math.floor(ring.getX() + 0.5 + ux * s);
-			int z = (int) Math.floor(ring.getZ() + 0.5 + uz * s);
-			int y = t.surface(x, z);
-			if ((s == 0 || ok.ok(x, y, z)) && runway(t, x, y, z, ux, uz)) {
-				return s == 0 ? ring : new BlockPos(x, y + 3, z);
-			}
-		}
-		return ring;
-	}
-
-	/** Whether the ground over the GLIDE_LAUNCH_RUNWAY blocks behind a ring footed at y rises at most 1 per block. */
-	public static boolean runway(Plans.Terrain t, int x, int y, int z, double ux, double uz) {
-		for (int k = 1; k <= WanderingsTuning.GLIDE_LAUNCH_RUNWAY; k++) {
-			if (t.surface((int) Math.floor(x + 0.5 - ux * k), (int) Math.floor(z + 0.5 - uz * k)) > y + k) {
-				return false;
-			}
-		}
-		return true;
+		return settled.size() < WanderingsTuning.GLIDE_COURSE_MIN_RINGS ? null : List.copyOf(settled);
 	}
 
 	/** Whether an elytra can fly the rings in order: round steep legs, no level heading turns past 90 degrees (specs/wanderings/structures.md). */

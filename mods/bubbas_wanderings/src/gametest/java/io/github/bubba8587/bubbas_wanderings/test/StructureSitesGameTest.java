@@ -300,31 +300,6 @@ public class StructureSitesGameTest {
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
 	}
 
-	/** A grounded ring with a steep slope (2 up per block) at its back gets a ramp cut behind it: over the 4 blocks behind, 5 wide, the ground rises at most 1 per block. */
-	public void groundedRingCutsARampBehindIt(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
-		for (int k = 1; k <= 6; k++) {
-			for (int x = 5; x <= 15; x++) {
-				for (int y = 2; y <= 1 + 2 * k; y++) {
-					helper.setBlock(new BlockPos(x, y, 8 - k), Blocks.STONE);
-				}
-			}
-		}
-		BlockPos c = helper.absolutePos(new BlockPos(10, 4, 8));
-		new GlideRingPiece(c, c, GlideCourse.octant(0, 1), 0, false, 5L, List.of()).buildNow(level);
-		int foot = c.getY() - 3;
-		for (int k = 1; k <= io.github.bubba8587.bubbas_wanderings.WanderingsTuning.GLIDE_LAUNCH_RUNWAY; k++) {
-			for (int u = -2; u <= 2; u++) {
-				for (int y = foot + k + 1; y <= foot + k + 4; y++) {
-					BlockPos p = new BlockPos(c.getX() + u, y, c.getZ() - k);
-					helper.assertTrue(level.getBlockState(p).isAir(), "the ramp " + k + " behind the ring, " + u + " across, is blocked at " + (y - foot) + " up: " + level.getBlockState(p));
-				}
-			}
-		}
-		helper.assertTrue(!level.getBlockState(new BlockPos(c.getX(), foot + 1, c.getZ() - 1)).isAir(), "the ramp keeps its ground: 1 up, 1 behind");
-		helper.succeed();
-	}
-
 	/**
 	 * A heavily overgrown floating ring (the test world's plains: moss, plants, vines, lichen) keeps its flight path clear;
 	 * a bare ring grows nothing.

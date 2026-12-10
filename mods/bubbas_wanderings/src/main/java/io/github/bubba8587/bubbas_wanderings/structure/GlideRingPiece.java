@@ -56,13 +56,10 @@ public class GlideRingPiece extends StructurePiece {
 	private final boolean floating;
 	private final long seed;
 	private final List<BlockPos> allRings;
-	/** A grounded ring's placing: how far it slid forward to room behind it, and whether it still needed a ramp cut. */
-	private int slid;
-	private boolean ramp;
 
 	public GlideRingPiece(BlockPos center, BlockPos courseStart, int octant, int style, boolean floating, long seed, List<BlockPos> allRings) {
 		super(ModStructures.GLIDE_RING_PIECE, 0, new BoundingBox(center.getX() - 4, center.getY() - 8, center.getZ() - 4,
-				center.getX() + 4, center.getY() + 9, center.getZ() + 4));
+				center.getX() + 4, center.getY() + 5, center.getZ() + 4));
 		this.center = center.immutable();
 		this.courseStart = courseStart.immutable();
 		this.octant = octant;
@@ -80,8 +77,6 @@ public class GlideRingPiece extends StructurePiece {
 		this.style = tag.getIntOr("Style", 0);
 		this.floating = tag.getBooleanOr("Floating", false);
 		this.seed = tag.getLongOr("Seed", 0L);
-		this.slid = tag.getIntOr("Slid", 0);
-		this.ramp = tag.getBooleanOr("Ramp", false);
 		long[] raw = tag.getLongArray("Rings").orElse(new long[0]);
 		List<BlockPos> rings = new ArrayList<>(raw.length);
 		for (long v : raw) {
@@ -98,28 +93,11 @@ public class GlideRingPiece extends StructurePiece {
 		tag.putInt("Style", style);
 		tag.putBoolean("Floating", floating);
 		tag.putLong("Seed", seed);
-		tag.putInt("Slid", slid);
-		tag.putBoolean("Ramp", ramp);
 		long[] raw = new long[allRings.size()];
 		for (int i = 0; i < allRings.size(); i++) {
 			raw[i] = allRings.get(i).asLong();
 		}
 		tag.putLongArray("Rings", raw);
-	}
-
-	/** Records how this grounded ring was placed (survey numbers): slid this far, and whether its runway still needed a ramp. */
-	public GlideRingPiece placed(int slid, boolean ramp) {
-		this.slid = slid;
-		this.ramp = ramp;
-		return this;
-	}
-
-	public int slid() {
-		return slid;
-	}
-
-	public boolean ramp() {
-		return ramp;
 	}
 
 	public BlockPos center() {
@@ -156,9 +134,6 @@ public class GlideRingPiece extends StructurePiece {
 
 	private void build(WorldGenLevel level, BoundingBox chunkBB) {
 		int s = Math.min(Math.max(0, style), FULL.size() - 1);
-		if (!floating && octant != GlideCourse.VERTICAL) {
-			ramp(level, chunkBB);
-		}
 		if (octant == GlideCourse.VERTICAL) {
 			flat(level, chunkBB, s);
 			addSite(level, chunkBB, Direction.UP);
@@ -320,25 +295,7 @@ public class GlideRingPiece extends StructurePiece {
 		return (h >>> 40) / (float) (1L << 24);
 	}
 
-	/** Behind a grounded ring: the ground over GLIDE_LAUNCH_RUNWAY blocks, 5 wide, cut to rise at most 1 per block, so a player can take off through it. */
-	private void ramp(WorldGenLevel level, BoundingBox chunkBB) {
-		Vec3 f = GlideCourse.dir(octant);
-		int foot = center.getY() - 3;
-		for (int k = 1; k <= WanderingsTuning.GLIDE_LAUNCH_RUNWAY; k++) {
-			for (int u = -2; u <= 2; u++) {
-				int x = (int) Math.floor(center.getX() + 0.5 - f.x * k - f.z * u);
-				int z = (int) Math.floor(center.getZ() + 0.5 - f.z * k + f.x * u);
-				for (int y = foot + k + 1; y <= getBoundingBox().maxY(); y++) {
-					BlockPos p = new BlockPos(x, y, z);
-					if (chunkBB.isInside(p) && !level.getBlockState(p).isAir()) {
-						level.setBlock(p, Blocks.AIR.defaultBlockState(), io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
-					}
-				}
-			}
-		}
-	}
-
-		private void fillDown(WorldGenLevel level, BoundingBox chunkBB, BlockPos start, int s) {
+	private void fillDown(WorldGenLevel level, BoundingBox chunkBB, BlockPos start, int s) {
 		for (int n = 0; n < 6; n++) {
 			BlockPos p = start.below(n);
 			if (!chunkBB.isInside(p)) {

@@ -119,41 +119,6 @@ class GlideCourseTest {
 		assertTrue(bad.isEmpty(), bad.size() + " lean-backs, e.g. " + bad.subList(0, Math.min(6, bad.size())));
 	}
 
-	/**
-	 * On a terraced mountain (shelves 6 deep, risers 5 high) a launch ring slides forward onto a shelf where the slope behind
-	 * it doesn't climb into its opening (at most 1 up per block over the 4 blocks behind its foot), without losing courses.
-	 */
-	@Test
-	void launchRingsHaveRoomBehindThem() {
-		IntBinaryOperator h = (x, z) -> 70 + 5 * (Math.max(0, (int) Math.sqrt((double) (x - 8) * (x - 8) + (double) (z - 8) * (z - 8)) - 30) / 6);
-		Plans.Terrain t = dry(h);
-		int courses = 0;
-		int blocked = 0;
-		for (int seed = 0; seed < 400; seed++) {
-			List<BlockPos> rings = GlideCourse.plan(t, RandomSource.create(seed), CHUNK);
-			if (rings == null) {
-				continue;
-			}
-			courses++;
-			BlockPos launch = rings.getFirst();
-			BlockPos next = rings.get(1);
-			double dx = next.getX() - launch.getX();
-			double dz = next.getZ() - launch.getZ();
-			double len = Math.hypot(dx, dz);
-			int foot = launch.getY() - 3;
-			for (int k = 1; k <= WanderingsTuning.GLIDE_LAUNCH_RUNWAY; k++) {
-				if (h.applyAsInt((int) Math.floor(launch.getX() + 0.5 - dx / len * k), (int) Math.floor(launch.getZ() + 0.5 - dz / len * k)) > foot + k) {
-					blocked++;
-					break;
-				}
-			}
-		}
-		System.out.println("[launch-runway] " + courses + " courses, " + blocked + " with the slope behind climbing into the ring");
-		assertTrue(courses > 20, "courses " + courses);
-		assertTrue(blocked * 10 <= courses, blocked + " of " + courses + " launch rings have the mountain in their back");
-	}
-
-	/** Across many courses every kind of ring is flown: level square and diagonal, tilted up and down (square and diagonal), and flat. */
 	@Test
 	void coursesFlyEveryKindOfRing() {
 		Plans.Terrain t = dry(bowl(8, 8));
