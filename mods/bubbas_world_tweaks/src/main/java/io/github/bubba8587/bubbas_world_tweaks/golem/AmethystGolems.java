@@ -42,7 +42,7 @@ public final class AmethystGolems {
 
 	private static final ResourceKey<Item> EGG_KEY = ResourceKey.create(Registries.ITEM, BubbasWorldTweaks.id("amethyst_golem_spawn_egg"));
 	public static final Item AMETHYST_GOLEM_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, EGG_KEY,
-			new SpawnEggItem(new Item.Properties().spawnEgg(AMETHYST_GOLEM).setId(EGG_KEY)));
+			new SpawnEggItem(new Item.Properties().spawns(AMETHYST_GOLEM).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG).setId(EGG_KEY)));
 
 	/** Its singing chime: vanilla's amethyst shimmer at full volume. */
 	public static final SoundEvent SING = Registry.register(BuiltInRegistries.SOUND_EVENT, BubbasWorldTweaks.id("entity.amethyst_golem.sing"),
@@ -52,7 +52,7 @@ public final class AmethystGolems {
 	public static final ResourceKey<PoiType> JUKEBOX_POI = ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, BubbasWorldTweaks.id("golem_jukebox"));
 
 	static {
-		PoiTypes.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, JUKEBOX_POI,
+		PoiTypes.register(JUKEBOX_POI,
 				ImmutableSet.copyOf(Blocks.JUKEBOX.getStateDefinition().getPossibleStates()), 1, 1);
 	}
 

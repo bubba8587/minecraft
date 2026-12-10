@@ -43,15 +43,15 @@ public final class Wanderers {
 
 	private static final ResourceKey<Item> EXPLORER_EGG_KEY = ResourceKey.create(Registries.ITEM, BubbasWanderings.id("wandering_explorer_spawn_egg"));
 	public static final Item WANDERING_EXPLORER_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, EXPLORER_EGG_KEY,
-			new SpawnEggItem(new Item.Properties().spawnEgg(WANDERING_EXPLORER).setId(EXPLORER_EGG_KEY)));
+			new SpawnEggItem(new Item.Properties().spawns(WANDERING_EXPLORER).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG).setId(EXPLORER_EGG_KEY)));
 
 	private static final ResourceKey<Item> APOTHECARY_EGG_KEY = ResourceKey.create(Registries.ITEM, BubbasWanderings.id("wandering_apothecary_spawn_egg"));
 	public static final Item WANDERING_APOTHECARY_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, APOTHECARY_EGG_KEY,
-			new SpawnEggItem(new Item.Properties().spawnEgg(WANDERING_APOTHECARY).setId(APOTHECARY_EGG_KEY)));
+			new SpawnEggItem(new Item.Properties().spawns(WANDERING_APOTHECARY).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG).setId(APOTHECARY_EGG_KEY)));
 
 	private static final ResourceKey<Item> DROVER_EGG_KEY = ResourceKey.create(Registries.ITEM, BubbasWanderings.id("wandering_drover_spawn_egg"));
 	public static final Item WANDERING_DROVER_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, DROVER_EGG_KEY,
-			new SpawnEggItem(new Item.Properties().spawnEgg(WANDERING_DROVER).setId(DROVER_EGG_KEY)));
+			new SpawnEggItem(new Item.Properties().spawns(WANDERING_DROVER).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG).setId(DROVER_EGG_KEY)));
 
 	private Wanderers() {
 	}

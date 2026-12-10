@@ -19,9 +19,10 @@ import net.minecraft.world.item.ItemStack;
 /** A held relic map: its rune code inked in its corner. */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 abstract class RelicMapRunesMixin {
-	@Inject(method = "renderMap", at = @At("TAIL"))
-	private void bubbas_totems_artifacts$runes(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, ItemStack itemStack, boolean mainHand,
+	@Inject(method = "submitMap", at = @At("TAIL"))
+	private void bubbas_totems_artifacts$runes(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, boolean mainHand,
 			FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {
+		ItemStack itemStack = mainHand ? state.mainHandItem : state.offHandItem;
 		List<Integer> runes = itemStack.get(Relics.RUNES);
 		if (runes != null && !runes.isEmpty()) {
 			RelicMapRunes.submit(runes, poseStack, collector, lightCoords);

@@ -22,8 +22,8 @@ public final class ScuttlerGolemAnimations {
 	/** Poses the model from a freshly reset pose. */
 	public static void apply(ScuttlerGolemModel model, ScuttlerGolemRenderState state) {
 		float t = state.ageInTicks;
-		model.head.yRot = Mth.clamp(state.yRot, -40.0F, 40.0F) * DEG * 0.5F;
-		model.head.xRot = Mth.clamp(state.xRot, -30.0F, 30.0F) * DEG * 0.3F;
+		model.head.yRot = Math.clamp(state.yRot, -40.0F, 40.0F) * DEG * 0.5F;
+		model.head.xRot = Math.clamp(state.xRot, -30.0F, 30.0F) * DEG * 0.3F;
 		ribPose(model, state.carrying);
 		idle(model, t);
 		float speed = Math.min(state.walkAnimationSpeed * 1.5F, 1.0F);

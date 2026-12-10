@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.material.Fluids;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -43,10 +44,10 @@ public abstract class FishingHookLavaMixin {
 	}
 
 	@WrapOperation(method = "catchingFish",
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"))
-	private boolean bubbas_world_tweaks$lavaSplashes(BlockState state, Object block, Operation<Boolean> original) {
-		return original.call(state, block) || block == Blocks.WATER && state.getFluidState().is(FluidTags.LAVA)
-				&& LavaFishing.canFish((Entity) (Object) this, state.getFluidState());
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Ljava/lang/Object;)Z"))
+	private boolean bubbas_world_tweaks$lavaSplashes(FluidState fluid, Object type, Operation<Boolean> original) {
+		return original.call(fluid, type) || type == Fluids.WATER && fluid.is(FluidTags.LAVA)
+				&& LavaFishing.canFish((Entity) (Object) this, fluid);
 	}
 
 	@WrapOperation(method = "catchingFish",

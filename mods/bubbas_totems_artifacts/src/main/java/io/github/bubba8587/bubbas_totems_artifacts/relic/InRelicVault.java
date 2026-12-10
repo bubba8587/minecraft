@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  * Loot condition {@code bubbas_totems_artifacts:in_relic_vault}: the origin stands in a relic vault's room, whichever
  * structure holds the vault (a named vault's own, or a noble crypt yard's). Used by Dig Here on vanilla's location trigger.
  */
-public record InRelicVault() implements LootItemCondition {
+public record InRelicVault() implements LootItemCondition.ContextUser {
 	public static final InRelicVault INSTANCE = new InRelicVault();
 	public static final MapCodec<InRelicVault> MAP_CODEC = MapCodec.unit(INSTANCE);
 
@@ -32,8 +32,12 @@ public record InRelicVault() implements LootItemCondition {
 	}
 
 	@Override
-	public Set<ContextKey<?>> getReferencedContextParams() {
+	public Set<ContextKey<?>> requiredContextParams() {
 		return Set.of(LootContextParams.ORIGIN);
+	}
+
+	@Override
+	public void validate(net.minecraft.world.level.storage.loot.ValidationContext context) {
 	}
 
 	@Override

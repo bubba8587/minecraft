@@ -303,7 +303,7 @@ public class RopeAnchorEntity extends Entity {
 				// Unhooked from too far off to hold: the end drops and sways down
 				this.goHome();
 				this.settleFrom(farOffset.length() > this.heldLength() ? farOffset.normalize().scale(this.heldLength()) : farOffset);
-				this.level().playSound(null, player.blockPosition(), this.isVine() ? SoundEvents.VINE_STEP : SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 0.8F, 1.1F);
+				this.level().playSound(null, player.blockPosition(), this.isVine() ? SoundEvents.VINE.stepSound().orElseThrow().value() : SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 0.8F, 1.1F);
 				return true;
 			}
 		}
@@ -318,7 +318,7 @@ public class RopeAnchorEntity extends Entity {
 		this.grip = -1.0;
 		this.holderSpeed = 0.0;
 		RopeSwingPhysics.registerSwing(player, this);
-		this.level().playSound(null, player.blockPosition(), this.isVine() ? SoundEvents.VINE_STEP : SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 0.8F, 1.1F);
+		this.level().playSound(null, player.blockPosition(), this.isVine() ? SoundEvents.VINE.stepSound().orElseThrow().value() : SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 0.8F, 1.1F);
 		return true;
 	}
 
@@ -571,7 +571,7 @@ public class RopeAnchorEntity extends Entity {
 		this.entityData.set(DATA_MODE, MODE_SPANNED);
 		this.setHookState(this.anchorPos(), true);
 		this.setHookState(imm, true);
-		this.level().playSound(null, imm, this.isVine() ? SoundEvents.VINE_PLACE : SoundEvents.LEAD_TIED, SoundSource.BLOCKS, 0.9F, 1.0F);
+		this.level().playSound(null, imm, this.isVine() ? SoundEvents.VINE.placeSound().orElseThrow().value() : SoundEvents.LEAD_TIED, SoundSource.BLOCKS, 0.9F, 1.0F);
 		return true;
 	}
 
@@ -615,7 +615,7 @@ public class RopeAnchorEntity extends Entity {
 			if (!player.getAbilities().instabuild && !player.addItem(stack)) {
 				Block.popResource(this.level(), player.blockPosition(), stack);
 			}
-			this.level().playSound(null, player.blockPosition(), this.isVine() ? SoundEvents.VINE_BREAK : SoundEvents.WOOL_BREAK, SoundSource.PLAYERS, 0.8F, 1.1F);
+			this.level().playSound(null, player.blockPosition(), this.isVine() ? SoundEvents.VINE.breakSound().orElseThrow().value() : SoundEvents.WOOL.breakSound().orElseThrow().value(), SoundSource.PLAYERS, 0.8F, 1.1F);
 		} else {
 			BlockPos pos = this.anchorPos();
 			Block.popResource(this.level(), pos, stack);
@@ -645,7 +645,7 @@ public class RopeAnchorEntity extends Entity {
 			Vec3 pt = a.lerp(b, i / 8.0);
 			server.sendParticles(particle, pt.x, pt.y, pt.z, 3, 0.12, 0.12, 0.12, 0.04);
 		}
-		server.playSound(null, holder.blockPosition(), SoundEvents.VINE_BREAK, SoundSource.BLOCKS, 1.0F, 0.8F);
+		server.playSound(null, holder.blockPosition(), SoundEvents.VINE.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 0.8F);
 		server.playSound(null, holder.blockPosition(), SoundEvents.LEAD_BREAK, SoundSource.BLOCKS, 0.8F, 1.2F);
 		this.discard();
 	}

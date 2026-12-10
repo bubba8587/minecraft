@@ -9,6 +9,7 @@ import io.github.bubba8587.bubbas_world_tweaks.client.glimmer.GlimmerRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.client.golem.stoker.StokerGolemRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.client.rope.RopeAnchorRenderer;
 import io.github.bubba8587.bubbas_world_tweaks.lava.LavaGeysers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import io.github.bubba8587.bubbas_world_tweaks.lava.ModParticles;
 import io.github.bubba8587.bubbas_world_tweaks.soullava.SoulfireLava;
 import net.fabricmc.api.ClientModInitializer;
@@ -25,8 +26,8 @@ public class BubbasWorldTweaksClient implements ClientModInitializer {
 		ParticleProviderRegistry.getInstance().register(ModParticles.LAVA_BUBBLE, LavaBubbleParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.SOUL_LAVA_BUBBLE, LavaBubbleParticle.Provider::soul);
 		ParticleProviderRegistry.getInstance().register(ModParticles.LAVA_GEYSER_PLUME, LavaGeyserPlumeParticle.Provider::new);
-		EntityRenderers.register(LavaGeysers.LAVA_GEYSER, NoopRenderer::new);
-		FluidRenderingRegistry.register(SoulfireLava.STILL, SoulfireLava.FLOWING, new FluidModel.Unbaked(
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, LavaGeysers.LAVA_GEYSER, NoopRenderer::new);
+		FluidRenderingRegistry.register(SoulfireLava.STILL, new FluidModel.Unbaked(
 				new Material(BubbasWorldTweaks.id("block/soulfire_lava_still")),
 				new Material(BubbasWorldTweaks.id("block/soulfire_lava_flow")),
 				null, null));

@@ -10,10 +10,11 @@
 // runtime classpath and is handed to the loader as a mod with -Dfabric.addMods. In a normal mods folder (players, the
 // owner's profile) none of this applies.
 //
-// Pinned by Modrinth version ID: the version number 3.3.1-fabric is shared with a 1.21.1 build, and the maven serves
-// that one for the number (docs/knowledge/libraries/README.md).
+// Built from source in vendor/stormies-spiders while upstream has no build for our Minecraft version (its README says
+// when to switch back). Upstream builds are pinned by Modrinth version ID: a version number like 3.3.1-fabric is shared
+// across Minecraft versions, and the maven serves the wrong one for the number (docs/knowledge/libraries/README.md).
 if (project.ext.has('stormiesSpidersCoords')) return
-ext.stormiesSpidersCoords = 'maven.modrinth:stormies-spiders:jTOAPFV5'
+ext.stormiesSpidersCoords = rootProject.project(':stormiesspiders')
 
 configurations {
 	stormiesSpiders { transitive = false }

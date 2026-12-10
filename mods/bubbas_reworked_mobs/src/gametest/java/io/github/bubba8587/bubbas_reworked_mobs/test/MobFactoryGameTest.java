@@ -666,8 +666,8 @@ public class MobFactoryGameTest {
 		var preset = registries.lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)
 				.getOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.NORMAL);
 		var gen = (net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator) preset.value().overworld().orElseThrow().generator();
-		var randomState = net.minecraft.world.level.levelgen.RandomState.create(
-				registries.lookupOrThrow(net.minecraft.core.registries.Registries.NOISE), seed, gen.generatorSettings().value());
+		var randomState = net.minecraft.world.level.levelgen.RandomState.createForGenerator(
+				registries.lookupOrThrow(net.minecraft.core.registries.Registries.NOISE), seed, gen, level);
 		var climate = randomState.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED);
 		int found = 0;
 		io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorPiece sample = null;
@@ -676,8 +676,8 @@ public class MobFactoryGameTest {
 				var chunk = placement.getPotentialStructureChunk(seed, gx * placement.spacing(), gz * placement.spacing());
 				var start = structure.value().generate(structure, net.minecraft.world.level.Level.OVERWORLD, registries, gen,
 						gen.getBiomeSource(), climate, randomState, level.getServer().getStructureTemplateManager(),
-						seed, chunk, 0, level, structure.value().biomes()::contains);
-				if (start.isValid() && !start.getPieces().isEmpty()
+						seed, chunk, level, structure.value().biomes()::contains);
+				if (start != null && !start.getPieces().isEmpty()
 						&& start.getPieces().getFirst() instanceof io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorPiece piece) {
 					found++;
 					if (sample == null) {
@@ -692,7 +692,7 @@ public class MobFactoryGameTest {
 		helper.assertTrue(found > 0, "at least one Ancient Fabricator structure generated in 25x25 cells");
 		// Round-trip both standalone and city-linked pieces through NBT.
 		var ctx = new net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext(
-				level.getServer().getResourceManager(), registries, level.getServer().getStructureTemplateManager());
+				registries, level.getServer().getStructureTemplateManager());
 		for (FabricatorSite s : List.of(sample.site(),
 				FabricatorSites.forCity(new BlockPos(100, FabricatorSites.DECK_Y, 200), 999L, FactoryDesign.Mob.CREEPER, new BlockPos(250, -51, 200)))) {
 			var p = new io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorPiece(s);

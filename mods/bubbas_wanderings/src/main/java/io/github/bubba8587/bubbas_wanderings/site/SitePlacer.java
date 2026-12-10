@@ -1055,7 +1055,7 @@ public final class SitePlacer {
 			}
 			for (long ref : entry.getValue()) {
 				StructureStart start = level.getChunk(ChunkPos.getX(ref), ChunkPos.getZ(ref), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(entry.getKey());
-				if (start != null && start.isValid() && start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().intersects(around))) {
+				if (start != null && start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().intersects(around))) {
 					return false;
 				}
 			}

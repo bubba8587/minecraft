@@ -83,8 +83,8 @@ public class RunePickerScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		int gridWidth = COLUMNS * CELL + (COLUMNS - 1) * GAP;
 		int left = (this.width - gridWidth) / 2;
 		int top = this.height / 2 - CELL - GAP;

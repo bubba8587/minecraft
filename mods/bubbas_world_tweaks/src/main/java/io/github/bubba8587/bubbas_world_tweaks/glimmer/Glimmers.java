@@ -38,7 +38,7 @@ public final class Glimmers {
 
 	private static final ResourceKey<Item> EGG_KEY = ResourceKey.create(Registries.ITEM, BubbasWorldTweaks.id("glimmer_spawn_egg"));
 	public static final Item GLIMMER_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, EGG_KEY,
-			new SpawnEggItem(new Item.Properties().spawnEgg(GLIMMER).setId(EGG_KEY)));
+			new SpawnEggItem(new Item.Properties().spawns(GLIMMER).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG).setId(EGG_KEY)));
 
 	private Glimmers() {
 	}

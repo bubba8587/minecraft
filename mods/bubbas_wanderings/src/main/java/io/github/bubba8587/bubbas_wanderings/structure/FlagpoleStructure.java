@@ -26,7 +26,7 @@ public class FlagpoleStructure extends Structure implements Landmarks.Planned {
 
 	/** A summit is claimed only from its own placement cell, so tries from two cells never pole the same peak. */
 	private static boolean sameCell(GenerationContext context, ChunkPos start, ChunkPos summit) {
-		var set = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).getValue(ModStructures.FLAGPOLES_SET);
+		var set = context.registryAccess().get(ModStructures.FLAGPOLES_SET).map(net.minecraft.core.Holder::value).orElse(null);
 		if (set == null || !(set.placement() instanceof RandomSpreadStructurePlacement spread)) {
 			return true;
 		}

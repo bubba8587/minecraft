@@ -54,7 +54,7 @@ public class NoDropClientGameTest implements FabricClientGameTest {
 			});
 
 			List<Heard> heard = new ArrayList<>();
-			SoundEventListener listener = (sound, events, range) -> heard.add(new Heard(sound.getIdentifier().toString(), sound.getPitch()));
+			SoundEventListener listener = (sound, events, range, loaded) -> heard.add(new Heard(sound.getIdentifier().toString(), sound.getPitch()));
 			context.runOnClient(mc -> mc.getSoundManager().addListener(listener));
 
 			for (boolean x32 : new boolean[] {false, true}) {

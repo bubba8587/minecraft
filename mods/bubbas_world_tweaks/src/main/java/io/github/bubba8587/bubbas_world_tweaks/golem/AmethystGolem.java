@@ -517,7 +517,7 @@ public class AmethystGolem extends AbstractGolem implements VibrationSystem {
 		this.entityData.set(DATA_RECORDING, false);
 		if (this.take.isEmpty()) {
 			this.song = GolemSong.EMPTY;
-			this.cue(level, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.6F, ParticleTypes.SMOKE, 6);
+			this.cue(level, SoundEvents.AMETHYST_CLUSTER.breakSound().orElseThrow().value(), 0.6F, ParticleTypes.SMOKE, 6);
 		} else {
 			int first = GolemSong.packedTick(this.take.getInt(0));
 			int[] packed = new int[this.take.size()];

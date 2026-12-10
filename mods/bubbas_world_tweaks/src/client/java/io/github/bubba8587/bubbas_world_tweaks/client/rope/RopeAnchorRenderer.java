@@ -1,6 +1,7 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.client.rope;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
@@ -51,7 +52,7 @@ public class RopeAnchorRenderer extends EntityRenderer<RopeAnchorEntity, RopeAnc
 	}
 
 	public static void initialize() {
-		EntityRenderers.register(Ropes.ROPE_ANCHOR, RopeAnchorRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Ropes.ROPE_ANCHOR, RopeAnchorRenderer::new);
 	}
 
 	@Override

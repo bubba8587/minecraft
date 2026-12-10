@@ -11,8 +11,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.cauldron.CauldronInteractions;
-import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -24,7 +24,6 @@ import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.InsideBlockEffectType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.DispensibleContainerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,22 +31,30 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 
 /** Soulfire Lava registrations: fluid, block, cauldron, bucket, and Soul Sand Valley pools. */
 public final class SoulfireLava {
-	public static final FlowingFluid STILL = Registry.register(BuiltInRegistries.FLUID,
-			BubbasWorldTweaks.id("soulfire_lava"), new SoulfireLavaFluid.Source());
-	public static final FlowingFluid FLOWING = Registry.register(BuiltInRegistries.FLUID,
-			BubbasWorldTweaks.id("flowing_soulfire_lava"), new SoulfireLavaFluid.Flowing());
+	private static final ResourceKey<Item> BUCKET_KEY = ResourceKey.create(Registries.ITEM, BubbasWorldTweaks.id("soulfire_lava_bucket"));
+	public static final FlowingFluid STILL = Registry.register(BuiltInRegistries.FLUID, BubbasWorldTweaks.id("soulfire_lava"),
+			new SoulfireLavaFluid(Fluid.Properties.of()
+					.bucketItem(BUCKET_KEY)
+					.soundEvent(SoundEvents.BUCKET_FILL_LAVA)
+					.dripParticle(ParticleTypes.SOUL_FIRE_FLAME)
+					.explosionResistance(100.0F)
+					.randomTicking()
+					.drag(0.5F)
+					.fogType(FogType.LAVA)
+					.fallDistanceMultiplier(0.5F)
+					.dripstoneTransferProbability(WorldTweaksTuning.SOUL_LAVA_DRIP_CHANCE)));
 
 	public static final CauldronInteraction.Dispatcher CAULDRON_INTERACTIONS = new CauldronInteraction.Dispatcher();
 
@@ -65,7 +72,6 @@ public final class SoulfireLava {
 					.lightLevel(state -> 10)
 					.setId(CAULDRON_KEY)));
 
-	private static final ResourceKey<Item> BUCKET_KEY = ResourceKey.create(Registries.ITEM, BubbasWorldTweaks.id("soulfire_lava_bucket"));
 	private static final ResourceKey<ContextIntProvider> FUEL_PROVIDER = ResourceKey.create(Registries.CONTEXT_INT_PROVIDER,
 			BubbasWorldTweaks.id("cooking/time_soulfire_lava_bucket"));
 	public static final Item BUCKET = Registry.register(BuiltInRegistries.ITEM, BUCKET_KEY,
@@ -73,6 +79,7 @@ public final class SoulfireLava {
 					.craftRemainder(Items.BUCKET)
 					.stacksTo(1)
 					.cookingFuel(FUEL_PROVIDER)
+					.dispensed(DispenseBehaviorIds.FILLED_BUCKET)
 					.setId(BUCKET_KEY)));
 
 	public static final ResourceKey<PlacedFeature> POOL_PLACED = ResourceKey.create(Registries.PLACED_FEATURE,
@@ -86,7 +93,7 @@ public final class SoulfireLava {
 	}
 
 	public static boolean isSoulfireLava(Fluid fluid) {
-		return fluid == STILL || fluid == FLOWING;
+		return fluid == STILL;
 	}
 
 	/** Lava that isn't Soulfire Lava (Soulfire Lava is in #minecraft:lava, so vanilla treats it as lava). */
@@ -110,7 +117,7 @@ public final class SoulfireLava {
 	}
 
 	public static boolean isRegularLava(Fluid fluid) {
-		return fluid.is(FluidTags.LAVA) && !isSoulfireLava(fluid);
+		return fluid.builtInRegistryHolder().is(FluidTags.LAVA) && !isSoulfireLava(fluid);
 	}
 
 	/** True when Soul Sand sits under this Soulfire Lava surface, at most SOUL_BUBBLE_DEPTH blocks down through Soulfire Lava. */
@@ -133,7 +140,6 @@ public final class SoulfireLava {
 		Item.BY_BLOCK.put(CAULDRON, Items.CAULDRON);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, BubbasWorldTweaks.id("soulfire_lava_pool"), SoulfireLavaPoolFeature.CODEC);
 		registerCauldronInteractions();
-		registerDispenserBehavior();
 		BiomeModifications.addFeature(BiomeSelectors.includeByKey(Biomes.SOUL_SAND_VALLEY),
 				GenerationStep.Decoration.LAKES, POOL_PLACED);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
@@ -153,23 +159,5 @@ public final class SoulfireLava {
 		((CauldronDispatcherAccessor) (Object) CAULDRON_INTERACTIONS).bubbas_world_tweaks$put(Items.BUCKET,
 				(state, level, pos, player, hand, stack) -> CauldronInteractions.fillBucket(
 						state, level, pos, player, hand, stack, new ItemStack(BUCKET), s -> true, SoundEvents.BUCKET_FILL_LAVA));
-	}
-
-	private static void registerDispenserBehavior() {
-		DispenserBlock.registerBehavior(BUCKET, new DefaultDispenseItemBehavior() {
-			private final DefaultDispenseItemBehavior fallback = new DefaultDispenseItemBehavior();
-
-			@Override
-			public ItemStack execute(BlockSource source, ItemStack stack) {
-				DispensibleContainerItem item = (DispensibleContainerItem) stack.getItem();
-				BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
-				Level level = source.level();
-				if (item.emptyContents(null, level, target, null)) {
-					item.checkExtraContent(null, level, stack, target);
-					return consumeWithRemainder(source, stack, new ItemStack(Items.BUCKET));
-				}
-				return fallback.dispense(source, stack);
-			}
-		});
 	}
 }

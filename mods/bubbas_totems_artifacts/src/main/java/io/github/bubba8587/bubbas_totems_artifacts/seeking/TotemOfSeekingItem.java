@@ -143,7 +143,7 @@ public class TotemOfSeekingItem extends io.github.bubba8587.bubbas_totems_artifa
 			return true;
 		}
 		return d <= (double) TotemsTuning.SEEK_ARRIVE_INSIDE * TotemsTuning.SEEK_ARRIVE_INSIDE
-				&& level.structureManager().getStructureWithPieceAt(here, s -> s.is(kind.id())).isValid();
+				&& level.structureManager().getStructureWithPieceAt(here, s -> s.is(kind.id())) != null;
 	}
 
 	/** Whether the biome is anywhere in this block column. */

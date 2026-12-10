@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "bubbas_world_tweaks:soulfire_lava",
-    "bubbas_world_tweaks:flowing_soulfire_lava"
+    "bubbas_world_tweaks:soulfire_lava"
   ]
 }

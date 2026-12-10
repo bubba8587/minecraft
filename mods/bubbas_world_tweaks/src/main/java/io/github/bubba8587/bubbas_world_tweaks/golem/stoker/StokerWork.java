@@ -53,6 +53,14 @@ public final class StokerWork {
 	}
 
 	public record Chest(BlockPos pos, Container container) {
+		/** A chest vanilla's item transport would use (a double chest as one), or null. */
+		public static @org.jspecify.annotations.Nullable Chest of(TransportItemsBetweenContainers.@org.jspecify.annotations.Nullable TransportItemTarget target, net.minecraft.world.level.Level level) {
+			if (target == null || !(target.state().getBlock() instanceof ChestBlock block)) {
+				return null;
+			}
+			Container container = ChestBlock.getContainer(block, target.state(), level, target.pos(), false);
+			return container == null ? null : new Chest(target.pos(), container);
+		}
 	}
 
 	public record Furnace(BlockPos pos, AbstractFurnaceBlockEntity entity, RecipeType<? extends AbstractCookingRecipe> type) {
@@ -108,8 +116,9 @@ public final class StokerWork {
 					}
 					TransportItemsBetweenContainers.TransportItemTarget target = TransportItemsBetweenContainers.TransportItemTarget
 							.tryCreatePossibleTarget(entity, level);
-					if (target != null) {
-						chests.add(new Chest(pos, target.container()));
+					Chest chest = Chest.of(target, level);
+					if (chest != null) {
+						chests.add(chest);
 					}
 				} else if (entity instanceof AbstractFurnaceBlockEntity furnace) {
 					furnaces.add(new Furnace(pos, furnace, StokerCooking.typeOf(furnace)));

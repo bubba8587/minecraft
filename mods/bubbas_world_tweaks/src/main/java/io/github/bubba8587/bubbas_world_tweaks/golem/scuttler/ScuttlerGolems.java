@@ -37,7 +37,7 @@ public final class ScuttlerGolems {
 
 	private static final ResourceKey<Item> EGG_KEY = ResourceKey.create(Registries.ITEM, BubbasWorldTweaks.id("scuttler_golem_spawn_egg"));
 	public static final Item SCUTTLER_GOLEM_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, EGG_KEY,
-			new SpawnEggItem(new Item.Properties().spawnEgg(SCUTTLER_GOLEM).setId(EGG_KEY)));
+			new SpawnEggItem(new Item.Properties().spawns(SCUTTLER_GOLEM).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG).setId(EGG_KEY)));
 
 	/** Pumpkin spot in front of two sculk blocks in a line, and the full build with a carved pumpkin or jack o'lantern. */
 	private static @Nullable BlockPattern base;

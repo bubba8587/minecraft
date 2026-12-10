@@ -28,19 +28,19 @@ public final class CampCommand {
 
 	public static LiteralArgumentBuilder<CommandSourceStack> build() {
 		return Commands.literal("camp")
-				.then(Commands.literal("build").then(Commands.argument("kind", StringArgumentType.word())
-						.then(Commands.argument("size", StringArgumentType.word()).executes(c -> place(c, c.getSource().getLevel().getRandom().nextLong()))
-								.then(Commands.argument("seed", LongArgumentType.longArg()).executes(c -> place(c, LongArgumentType.getLong(c, "seed")))))))
+				.then(Commands.literal("build").then(Commands.argument("kind", net.minecraft.commands.arguments.StringArgument.word())
+						.then(Commands.argument("size", net.minecraft.commands.arguments.StringArgument.word()).executes(c -> place(c, c.getSource().getLevel().getRandom().nextLong()))
+								.then(Commands.argument("seed", net.minecraft.commands.arguments.LongArgument.longArg()).executes(c -> place(c, LongArgumentType.getLong(c, "seed")))))))
 				.then(Commands.literal("reset").executes(c -> {
 					int n = CampSites.resetCheck(c.getSource().getLevel(), true);
 					c.getSource().sendSuccess(() -> Component.literal("Reset " + n + " camp(s)."), true);
 					return n;
 				}))
 				.then(Commands.literal("patrol").executes(c -> patrol(c, null, null))
-						.then(Commands.argument("kind", StringArgumentType.word()).executes(c -> patrol(c, StringArgumentType.getString(c, "kind"), null))
+						.then(Commands.argument("kind", net.minecraft.commands.arguments.StringArgument.word()).executes(c -> patrol(c, StringArgumentType.getString(c, "kind"), null))
 								.then(Commands.literal("mounted").executes(c -> patrol(c, StringArgumentType.getString(c, "kind"), true)))
 								.then(Commands.literal("foot").executes(c -> patrol(c, StringArgumentType.getString(c, "kind"), false)))))
-				.then(Commands.literal("locate").then(Commands.argument("kind", StringArgumentType.word()).executes(CampCommand::locate)))
+				.then(Commands.literal("locate").then(Commands.argument("kind", net.minecraft.commands.arguments.StringArgument.word()).executes(CampCommand::locate)))
 				.then(Commands.literal("list").executes(c -> {
 					var all = CampSites.all(c.getSource().getLevel());
 					for (CampSite site : all) {
@@ -141,7 +141,7 @@ public final class CampCommand {
 					ChunkPos chunk = placement.getPotentialStructureChunk(seed, gx * placement.spacing(), gz * placement.spacing());
 					ChunkAccess access = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS, true);
 					StructureStart start = access == null ? null : access.getStartForStructure(structure);
-					if (start != null && start.isValid() && start.getPieces().getFirst() instanceof CampPiece piece && piece.kind() == kind) {
+					if (start != null && start.getPieces().getFirst() instanceof CampPiece piece && piece.kind() == kind) {
 						double dx = piece.centre().getX() - at.getX();
 						double dz = piece.centre().getZ() - at.getZ();
 						if (dx * dx + dz * dz < bestD) {

@@ -1,6 +1,7 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.client.golem.stoker;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolems;
@@ -31,7 +32,7 @@ public class StokerGolemRenderer extends MobRenderer<StokerGolem, StokerGolemRen
 
 	public static void initialize() {
 		ModelLayerRegistry.registerModelLayer(LAYER, StokerGolemModel::createBodyLayer);
-		EntityRenderers.register(StokerGolems.STOKER_GOLEM, StokerGolemRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, StokerGolems.STOKER_GOLEM, StokerGolemRenderer::new);
 	}
 
 	@Override

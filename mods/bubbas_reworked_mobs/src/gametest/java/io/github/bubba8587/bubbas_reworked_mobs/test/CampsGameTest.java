@@ -168,7 +168,7 @@ public class CampsGameTest {
 	public void outpostIsACampOfPillagers(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos corner = helper.absolutePos(new BlockPos(8, 7, 16));
-		var template = level.getStructureTemplateManager().getOrCreate(net.minecraft.resources.Identifier.withDefaultNamespace("pillager_outpost/watchtower"));
+		var template = level.getStructureTemplateManager().getOrEmpty(net.minecraft.resources.Identifier.withDefaultNamespace("pillager_outpost/watchtower"));
 		var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings();
 		template.placeInWorld(level, corner, corner, settings, RandomSource.create(1L), 2);
 		BoundingBox tower = template.getBoundingBox(settings, corner);

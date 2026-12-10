@@ -236,7 +236,7 @@ public class ProbeClientGameTest implements FabricClientGameTest {
 							String id = String.valueOf(structures.getKey(ref.getKey()));
 							ChunkAccess startChunk = level.getChunkSource().getChunk(c.x(), c.z(), ChunkStatus.STRUCTURE_STARTS, true);
 							StructureStart start = startChunk == null ? null : startChunk.getStartForStructure(ref.getKey());
-							if (start != null && start.isValid()) {
+							if (start != null) {
 								out.add(describe(id + "@" + c.x() + "," + c.z(), id, start, at));
 							}
 						}

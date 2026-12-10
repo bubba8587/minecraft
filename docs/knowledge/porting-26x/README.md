@@ -13,7 +13,7 @@ See also `../toolchain/README.md` (build script changes in detail) and `../mixin
 - [to-26-1.md](to-26-1.md): 1.21.11 -> 26.1: platform and toolchain, notable vanilla changes, new Fabric API.
 - [to-26-2.md](to-26-2.md): 26.1 -> 26.2: Fabric and vanilla changes.
 - [to-26-3.md](to-26-3.md): 26.2 -> 26.3 "Wilderness Bound": Fabric API removals and additions, vanilla changes.
-- [snapshots-26-4.md](snapshots-26-4.md): 26.4 snapshots in progress.
+- [to-26-4.md](to-26-4.md): 26.3 -> 26.4 "Deep Freeze".
 - [yarn-to-mojang.md](yarn-to-mojang.md): Yarn -> Mojang name cheat sheet (core, world, entities, items/blocks, data/network, menus, rendering, frequent methods).
 
 ## TL;DR porting order

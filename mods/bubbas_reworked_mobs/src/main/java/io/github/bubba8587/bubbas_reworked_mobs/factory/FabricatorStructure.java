@@ -39,7 +39,7 @@ public class FabricatorStructure extends Structure {
 		ChunkPos chunk = context.chunkPos();
 		int ox = chunk.getMiddleBlockX();
 		int oz = chunk.getMiddleBlockZ();
-		Holder<Biome> biome = context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(ox), QuartPos.fromBlock(-27), QuartPos.fromBlock(oz));
+		Holder<Biome> biome = context.noiseBiomeResolver().getNoiseBiome(QuartPos.fromBlock(ox), QuartPos.fromBlock(-27), QuartPos.fromBlock(oz));
 		if (!context.validBiome().test(biome)) {
 			return Optional.empty();
 		}

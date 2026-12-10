@@ -416,7 +416,7 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 
 	private StokerWork.@Nullable Chest chestAt(ServerLevel level, BlockPos pos) {
 		TransportItemsBetweenContainers.TransportItemTarget target = TransportItemsBetweenContainers.TransportItemTarget.tryCreatePossibleTarget(pos, level);
-		return target == null || !(target.state().getBlock() instanceof ChestBlock) ? null : new StokerWork.Chest(pos, target.container());
+		return StokerWork.Chest.of(target, level);
 	}
 
 	private StokerWork.@Nullable Furnace furnaceAt(ServerLevel level, BlockPos pos) {
@@ -568,7 +568,7 @@ public class StokerGolem extends AbstractGolem implements ContainerUser {
 
 	@Override
 	protected void playStepSound(BlockPos pos, BlockState state) {
-		this.playSound(SoundEvents.BASALT_STEP, 0.6F, 0.9F);
+		this.playSound(SoundEvents.BASALT.stepSound().orElseThrow().value(), 0.6F, 0.9F);
 	}
 
 	// --- Goals ---

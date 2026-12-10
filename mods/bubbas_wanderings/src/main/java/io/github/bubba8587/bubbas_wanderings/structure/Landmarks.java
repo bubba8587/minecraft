@@ -68,7 +68,7 @@ public final class Landmarks {
 	}
 
 	/** What one level's structure generation shares with every start it plans. */
-	private record World(RegistryAccess registries, ChunkGenerator generator, BiomeSource biomes, Climate.Sampler climate, RandomState random,
+	private record World(net.minecraft.core.HolderGetter.Provider registries, ChunkGenerator generator, BiomeSource biomes, Climate.Sampler climate, RandomState random,
 			StructureTemplateManager templates, long seed, LevelHeightAccessor heights, @Nullable ChunkGeneratorStructureState state) {
 		static World of(Structure.GenerationContext context) {
 			return new World(context.registryAccess(), context.chunkGenerator(), context.biomeSource(), context.climateSampler(), context.randomState(),
@@ -148,7 +148,7 @@ public final class Landmarks {
 	 * boxes; with {@code before}, only starts earlier than that chunk in chunk order count.
 	 */
 	private static boolean near(World world, Kind kind, List<BoundingBox> mine, int margin, Stage stage, @Nullable ChunkPos before) {
-		StructureSet set = world.registries().lookupOrThrow(Registries.STRUCTURE_SET).getValue(kind.set);
+		StructureSet set = world.registries().get(kind.set).map(net.minecraft.core.Holder::value).orElse(null);
 		if (set == null || !(set.placement() instanceof RandomSpreadStructurePlacement spread)) {
 			return false;
 		}
@@ -196,7 +196,7 @@ public final class Landmarks {
 			return known;
 		}
 		List<BoundingBox> boxes = List.of();
-		Structure structure = world.registries().lookupOrThrow(Registries.STRUCTURE).getValue(kind.structure);
+		Structure structure = world.registries().get(kind.structure).map(net.minecraft.core.Holder::value).orElse(null);
 		if (structure != null && (world.state() == null || spread.isStructureChunk(world.state(), start.x(), start.z()))) {
 			Structure.GenerationContext context = new Structure.GenerationContext(world.registries(), world.generator(), world.biomes(),
 					world.climate(), world.random(), world.templates(), world.seed(), start, world.heights(), structure.biomes()::contains);

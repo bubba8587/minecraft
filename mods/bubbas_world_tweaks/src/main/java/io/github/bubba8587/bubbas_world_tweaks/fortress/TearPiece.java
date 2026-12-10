@@ -62,7 +62,7 @@ public class TearPiece extends StructurePiece {
 				Math.max(box.minZ(), chunkBB.minZ()), Math.min(box.maxX(), chunkBB.maxX()), Math.min(box.maxY(), chunkBB.maxY()),
 				Math.min(box.maxZ(), chunkBB.maxZ()))) {
 			Vec3 p = Vec3.atCenterOf(pos);
-			double t = lengthSq == 0 ? 0 : Mth.clamp(p.subtract(a).dot(ab) / lengthSq, 0.0, 1.0);
+			double t = lengthSq == 0 ? 0 : Math.clamp(p.subtract(a).dot(ab) / lengthSq, 0.0, 1.0);
 			double taper = Math.sin(Math.PI * t);
 			double reach = radius * (0.35 + 0.65 * taper) + RAGGED * Math.floorMod(Mth.getSeed(pos), 100L) / 100.0;
 			if (p.distanceToSqr(a.add(ab.scale(t))) > reach * reach || !FortressBlocks.erodes(level.getBlockState(pos))) {

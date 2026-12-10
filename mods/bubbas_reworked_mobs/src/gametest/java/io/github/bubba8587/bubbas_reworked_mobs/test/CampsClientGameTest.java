@@ -528,7 +528,7 @@ public class CampsClientGameTest implements FabricClientGameTest {
 				cells++;
 				var access = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS, true);
 				StructureStart start = access == null ? null : access.getStartForStructure(structure);
-				if (start != null && start.isValid() && start.getPieces().getFirst() instanceof CampPiece piece) {
+				if (start != null && start.getPieces().getFirst() instanceof CampPiece piece) {
 					byKind.computeIfAbsent(piece.kind(), k -> new ArrayList<>()).add(piece);
 				}
 			}

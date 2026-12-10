@@ -139,7 +139,7 @@ public final class FabricatorSites {
 						}
 						var access = level.getChunk(chunk.x(), chunk.z(), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS, load);
 						var start = access == null ? null : access.getStartForStructure(structure);
-						if (start != null && start.isValid() && !start.getPieces().isEmpty()
+						if (start != null && !start.getPieces().isEmpty()
 								&& start.getPieces().getFirst() instanceof FabricatorPiece piece) {
 							FabricatorSite site = piece.site();
 							if (horizontalDistSqr(site.origin(), pos) <= r2) {

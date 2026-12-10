@@ -36,7 +36,7 @@ abstract class LiquidBlockGeneratorMixin {
 			cir.setReturnValue(true);
 			return;
 		}
-		if (!this.fluid.is(FluidTags.LAVA)) {
+		if (!this.fluid.builtInRegistryHolder().is(FluidTags.LAVA)) {
 			return;
 		}
 		for (Direction dir : LiquidBlock.POSSIBLE_FLOW_DIRECTIONS) {
@@ -58,10 +58,10 @@ abstract class LiquidBlockGeneratorMixin {
 		return true;
 	}
 
-	/** The block formed. */
+	/** The block formed (lava's cobblestone, obsidian and basalt; water's brittle ice passes through unchanged). */
 	@WrapOperation(method = "shouldSpreadLiquid",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z"),
-			require = 2, allow = 2)
+			require = 3, allow = 3)
 	private boolean bubbas_world_tweaks$generatorStone(Level level, BlockPos pos, BlockState state, Operation<Boolean> original) {
 		return original.call(level, pos, StoneGenerators.replace(level, pos, state));
 	}

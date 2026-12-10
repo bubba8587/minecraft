@@ -1069,7 +1069,7 @@ public class BossPiglinGameTest {
 		ServerLevel level = helper.getLevel();
 		TestFloors.stone(helper);
 		ItemStack egg = new ItemStack(io.github.bubba8587.bubbas_reworked_mobs.registry.ModItems.ZOMBIFIED_BOSS_PIGLIN_SPAWN_EGG);
-		helper.assertTrue(net.minecraft.world.item.SpawnEggItem.getType(egg) == BossPiglins.ZOMBIFIED_BOSS_PIGLIN, "the egg's type");
+		helper.assertTrue(net.minecraft.world.item.SpawnEggItem.spawnsEntity(egg, BossPiglins.ZOMBIFIED_BOSS_PIGLIN), "the egg's type");
 		ServerPlayer player = TestPlayers.connected(helper, net.minecraft.world.level.GameType.CREATIVE);
 		TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
 		TestCleanup.whenDone(helper, () -> zombifiedBosses(helper).forEach(Entity::discard));

@@ -192,8 +192,8 @@ public class BossPiglinModel extends AbstractPiglinModel<BossPiglinRenderState> 
 	@Override
 	public void setupAnim(BossPiglinRenderState state) {
 		super.setupAnim(state);
-		float seat = Mth.clamp(state.seated, 0.0F, 1.0F);
-		float flee = Mth.clamp(state.fleeing, 0.0F, 1.0F);
+		float seat = Math.clamp(state.seated, 0.0F, 1.0F);
+		float flee = Math.clamp(state.fleeing, 0.0F, 1.0F);
 		float walk = state.walkAnimationSpeed * (1.0F - seat);
 		float phase = state.walkAnimationPos * 0.6662F;
 		float t = state.ageInTicks;
@@ -229,14 +229,14 @@ public class BossPiglinModel extends AbstractPiglinModel<BossPiglinRenderState> 
 			sit(this.leftArm, SEAT_ARM_X + 0.03F * Mth.sin(t * 0.05F), 0.0F, -SEAT_ARM_Z, seat);
 			this.head.xRot += SEAT_HEAD_X * seat;
 		}
-		float urge = Mth.clamp(state.urging, 0.0F, 1.0F) * seat;
+		float urge = Math.clamp(state.urging, 0.0F, 1.0F) * seat;
 		if (urge > 0.0F) {
 			bodyX = Mth.lerp(urge, bodyX, URGE_LEAN);
 			this.rightArm.xRot = Mth.lerp(urge, this.rightArm.xRot, URGE_ARM_X + URGE_JAB * Mth.sin(t * URGE_JAB_SPEED));
-			this.rightArm.yRot = Mth.lerp(urge, this.rightArm.yRot, Mth.clamp(state.yRot * Mth.DEG_TO_RAD, -URGE_ARM_YAW_MAX, URGE_ARM_YAW_MAX));
+			this.rightArm.yRot = Mth.lerp(urge, this.rightArm.yRot, Math.clamp(state.yRot * Mth.DEG_TO_RAD, -URGE_ARM_YAW_MAX, URGE_ARM_YAW_MAX));
 			this.rightArm.zRot = Mth.lerp(urge, this.rightArm.zRot, ARM_OUT);
 		}
-		float cheer = Mth.clamp(state.cheering, 0.0F, 1.0F) * seat;
+		float cheer = Math.clamp(state.cheering, 0.0F, 1.0F) * seat;
 		if (cheer > 0.0F) {
 			lift -= Mth.abs(Mth.sin(t * CHEER_SPEED)) * CHEER_BOUNCE * cheer;
 			float wave = Mth.sin(t * CHEER_SPEED * 2.0F) * CHEER_ARM_WAVE;

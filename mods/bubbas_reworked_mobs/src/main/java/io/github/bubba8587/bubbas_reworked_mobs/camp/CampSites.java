@@ -318,7 +318,7 @@ public final class CampSites {
 				continue;
 			}
 			StructureStart start = startChunk.getStartForStructure(structure);
-			if (start == null || !start.isValid()) {
+			if (start == null) {
 				continue;
 			}
 			if (isOutpost) {
@@ -349,7 +349,7 @@ public final class CampSites {
 		Structure outpost = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(BuiltinStructures.PILLAGER_OUTPOST);
 		ChunkAccess chunk = outpost == null ? null : level.getChunk(ChunkPos.getX(id), ChunkPos.getZ(id), ChunkStatus.STRUCTURE_STARTS, false);
 		StructureStart start = chunk == null ? null : chunk.getStartForStructure(outpost);
-		return start == null || !start.isValid() ? null : tallest(start);
+		return start == null ? null : tallest(start);
 	}
 
 	// --- the outpost's boss -----------------------------------------------------------------------

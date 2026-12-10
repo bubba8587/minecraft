@@ -29,3 +29,7 @@ file('mods').eachDir { dir ->
 	include ":${dir.name}"
 	project(":${dir.name}").projectDir = dir
 }
+
+// Stormie's Spiders built from source while upstream has no build for our Minecraft version (vendor/stormies-spiders/README.md).
+include ':stormiesspiders'
+project(':stormiesspiders').projectDir = file('vendor/stormies-spiders')

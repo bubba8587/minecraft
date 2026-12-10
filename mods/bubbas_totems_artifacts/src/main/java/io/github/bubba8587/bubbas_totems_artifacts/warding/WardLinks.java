@@ -78,7 +78,7 @@ public final class WardLinks {
 	public static void initialize() {
 		Set<BlockState> states = ModBlocks.TOTEM_STATUE.getStateDefinition().getPossibleStates().stream()
 				.filter(s -> s.getValue(TotemStatueBlock.TOTEM) == TotemType.WARDING).collect(ImmutableSet.toImmutableSet());
-		PoiTypes.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, STATUE_POI, states, 0, 1);
+		PoiTypes.register(STATUE_POI, states, 0, 1);
 		ServerTickEvents.END_LEVEL_TICK.register(WardLinks::tick);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> SHOWN.clear());
 	}

@@ -318,8 +318,8 @@ public class MobsReports {
 				var chunk = placement.getPotentialStructureChunk(seed, gx * placement.spacing(), gz * placement.spacing());
 				var start = structure.value().generate(structure, net.minecraft.world.level.Level.OVERWORLD, registries, gen.generator(),
 						gen.generator().getBiomeSource(), climate, gen.randomState(), level.getServer().getStructureTemplateManager(),
-						seed, chunk, 0, level, structure.value().biomes()::contains);
-				if (start.isValid()) {
+						seed, chunk, level, structure.value().biomes()::contains);
+				if (start != null) {
 					posts++;
 				}
 				if (biomes.getNoiseBiome(chunk.getMiddleBlockX() >> 2, 72 >> 2, chunk.getMiddleBlockZ() >> 2).is(tag)) {
@@ -452,8 +452,8 @@ public class MobsReports {
 				.getOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.NORMAL);
 		var stem = preset.value().overworld().orElseThrow();
 		var gen = (net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator) stem.generator();
-		var randomState = net.minecraft.world.level.levelgen.RandomState.create(
-				registries.lookupOrThrow(net.minecraft.core.registries.Registries.NOISE), seed, gen.generatorSettings().value());
+		var randomState = net.minecraft.world.level.levelgen.RandomState.createForGenerator(
+				registries.lookupOrThrow(net.minecraft.core.registries.Registries.NOISE), seed, gen, level);
 		return new OverworldGen(gen, randomState, seed);
 	}
 
@@ -475,8 +475,8 @@ public class MobsReports {
 				cells++;
 				var start = structure.value().generate(structure, net.minecraft.world.level.Level.OVERWORLD, registries, gen.generator(),
 						gen.generator().getBiomeSource(), climate, gen.randomState(), level.getServer().getStructureTemplateManager(),
-						gen.seed(), chunk, 0, level, structure.value().biomes()::contains);
-				if (start.isValid() && start.getPieces().getFirst() instanceof io.github.bubba8587.bubbas_reworked_mobs.camp.CampPiece piece) {
+						gen.seed(), chunk, level, structure.value().biomes()::contains);
+				if (start != null && start.getPieces().getFirst() instanceof io.github.bubba8587.bubbas_reworked_mobs.camp.CampPiece piece) {
 					byKind.computeIfAbsent(piece.kind(), k -> new java.util.ArrayList<>()).add(piece);
 				}
 			}

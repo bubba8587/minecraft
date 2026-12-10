@@ -480,8 +480,8 @@ public class RelicMapsGameTest {
 		var randomState = level.getChunkSource().randomState();
 		var start = holder.value().generate(holder, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
 				randomState.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), level.getSeed(),
-				net.minecraft.world.level.ChunkPos.containing(at), 0, level, b -> true);
-		if (!start.isValid()) {
+				net.minecraft.world.level.ChunkPos.containing(at), level, b -> true);
+		if (start == null) {
 			throw new IllegalStateException("no " + key.identifier() + " at " + at);
 		}
 		io.github.bubba8587.bubbas_totems_artifacts.shared.world.BuiltStructures.record(level, key, start.getChunkPos(), start.getPieces());
@@ -555,7 +555,7 @@ public class RelicMapsGameTest {
 				helper.assertTrue(primeShown(level, piece), kind + " seed " + seed + ": the " + piece.prime() + " isn't on the pedestal");
 				if (piece.prime() == RelicVaultPiece.Prime.STATUE) {
 					BlockPos top = piece.pedestal();
-					List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(top), level, top, null);
+					List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(top), level, top, null, null, ItemStack.EMPTY);
 					helper.assertTrue(drops.stream().anyMatch(d -> d.is(piece.primeStatue().item())), kind + ": breaking the statue gives " + drops);
 				} else {
 					ItemStack weapon = primeWeapon(level, piece);

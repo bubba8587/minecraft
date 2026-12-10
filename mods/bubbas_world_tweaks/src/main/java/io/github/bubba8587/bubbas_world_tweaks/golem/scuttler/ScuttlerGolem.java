@@ -823,17 +823,17 @@ public class ScuttlerGolem extends AbstractGolem {
 
 	@Override
 	protected void playStepSound(BlockPos pos, BlockState blockState) {
-		this.playSound(SoundEvents.SCULK_BLOCK_STEP, 0.3F, 1.2F);
+		this.playSound(SoundEvents.SCULK.stepSound().orElseThrow().value(), 0.3F, 1.2F);
 	}
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return SoundEvents.SCULK_BLOCK_HIT;
+		return SoundEvents.SCULK.hitSound().orElseThrow().value();
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return SoundEvents.SCULK_BLOCK_BREAK;
+		return SoundEvents.SCULK.breakSound().orElseThrow().value();
 	}
 
 	// --- Death ---

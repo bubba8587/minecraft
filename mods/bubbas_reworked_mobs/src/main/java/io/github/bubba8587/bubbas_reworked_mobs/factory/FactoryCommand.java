@@ -1,6 +1,7 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.factory;
 
+import net.minecraft.commands.suggestions.SuggestionContext;
 import java.util.Arrays;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -11,7 +12,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -27,22 +27,22 @@ public final class FactoryCommand {
 		return Commands.literal("ancient_fabricator")
 				.then(Commands.literal("locate").executes(FactoryCommand::locate))
 				.then(Commands.literal("here")
-						.then(Commands.argument("mob", StringArgumentType.word()).suggests(FactoryCommand::mobs)
+						.then(Commands.argument("mob", net.minecraft.commands.arguments.StringArgument.word()).suggests(mobs())
 								.executes(c -> place(c, BlockPos.containing(c.getSource().getPosition()), c.getSource().getLevel().getRandom().nextLong(), 0))
-								.then(Commands.argument("seed", LongArgumentType.longArg())
+								.then(Commands.argument("seed", net.minecraft.commands.arguments.LongArgument.longArg())
 										.executes(c -> place(c, BlockPos.containing(c.getSource().getPosition()), LongArgumentType.getLong(c, "seed"), 0)))))
 				.then(Commands.literal("build")
 						.then(Commands.argument("pos", BlockPosArgument.blockPos())
-								.then(Commands.argument("mob", StringArgumentType.word()).suggests(FactoryCommand::mobs)
-										.then(Commands.argument("seed", LongArgumentType.longArg())
-												.then(Commands.argument("turns", IntegerArgumentType.integer(0, 3))
+								.then(Commands.argument("mob", net.minecraft.commands.arguments.StringArgument.word()).suggests(mobs())
+										.then(Commands.argument("seed", net.minecraft.commands.arguments.LongArgument.longArg())
+												.then(Commands.argument("turns", net.minecraft.commands.arguments.IntegerArgument.integer(0, 3))
 														.executes(c -> place(c, BlockPosArgument.getBlockPos(c, "pos"), LongArgumentType.getLong(c, "seed"),
 																IntegerArgumentType.getInteger(c, "turns"))))))));
 	}
 
-	private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> mobs(
-			CommandContext<CommandSourceStack> c, com.mojang.brigadier.suggestion.SuggestionsBuilder b) {
-		return SharedSuggestionProvider.suggest(Arrays.stream(FactoryDesign.Mob.values()).map(FactoryDesign.Mob::id), b);
+	private static com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> mobs() {
+		return net.minecraft.commands.suggestions.SuggestLiteralString.suggestLiteral(
+				Arrays.stream(FactoryDesign.Mob.values()).map(FactoryDesign.Mob::id).toArray(String[]::new));
 	}
 
 	private static int locate(CommandContext<CommandSourceStack> c) {

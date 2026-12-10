@@ -27,7 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -259,7 +259,7 @@ public final class Seeker {
 		private final BlockPos origin;
 		private final List<BlockPos> skip;
 		private final Holder<Biome> biome;
-		private final BiomeResolver resolver;
+		private final NoiseBiomeResolver resolver;
 		private final Iterator<BlockPos.MutableBlockPos> spiral;
 		private final int[] ys;
 		private @Nullable BlockPos best;
@@ -321,12 +321,10 @@ public final class Seeker {
 		 * saved chunk is being read. Land not generated yet: true (the generator will make what the noise says).
 		 */
 		private @Nullable Boolean savedHas(BlockPos at) {
-			int qx = QuartPos.fromBlock(at.getX());
-			int qz = QuartPos.fromBlock(at.getZ());
 			ChunkAccess loaded = this.level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(at.getX()), SectionPos.blockToSectionCoord(at.getZ()));
 			if (loaded != null) {
-				for (int qy = QuartPos.fromBlock(this.level.getMinY()); qy <= QuartPos.fromBlock(this.level.getMaxY()); qy++) {
-					if (loaded.getNoiseBiome(qx, qy, qz).is(this.biome)) {
+				for (int y = this.level.getMinY(); y <= this.level.getMaxY(); y += 4) {
+					if (loaded.getBiome(at.getX(), y, at.getZ()).is(this.biome)) {
 						return true;
 					}
 				}
@@ -356,8 +354,8 @@ public final class Seeker {
 					continue;
 				}
 				any = true;
-				for (int qy = 0; qy < 4; qy++) {
-					if (biomes.get().get(qx & 3, qy, qz & 3).is(this.biome)) {
+				for (int y = 0; y < 16; y += 4) {
+					if (biomes.get().get(at.getX() & 15, y, at.getZ() & 15).is(this.biome)) {
 						return true;
 					}
 				}
@@ -372,7 +370,7 @@ public final class Seeker {
 
 		/** The highest spot of the biome in this column at or below the ground, if any. */
 		private @Nullable BlockPos grounded(int x, int z) {
-			int ground = this.level.getChunkSource().getGenerator().getBaseHeight(x, z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG,
+			int ground = this.level.getChunkSource().getGenerator().getFirstFreeHeight(x, z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG,
 					this.level, this.level.getChunkSource().randomState());
 			for (int y = ground; y > this.level.getMinY(); y -= TotemsTuning.SEEK_BIOME_STEP_GROUND) {
 				if (is(x, y, z)) {

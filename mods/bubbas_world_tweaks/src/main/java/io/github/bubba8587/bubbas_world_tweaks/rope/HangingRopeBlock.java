@@ -56,7 +56,7 @@ public class HangingRopeBlock extends Block implements SimpleWaterloggedBlock {
 
 	@Override
 	protected FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
 	}
 
 	/** Whether a rope can hang through this block: air, water, or its own block. */

@@ -31,7 +31,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import com.mojang.serialization.MapCodec;
@@ -47,13 +47,13 @@ public final class Ropes {
 	private static final ResourceKey<Block> HANGING_ROPE_KEY = ResourceKey.create(Registries.BLOCK, BubbasWorldTweaks.id("hanging_rope"));
 	public static final Block HANGING_ROPE = Registry.register(BuiltInRegistries.BLOCK, HANGING_ROPE_KEY,
 			new HangingRopeBlock(false, BlockBehaviour.Properties.of()
-					.mapColor(MapColor.WOOL).noCollision().instabreak().sound(SoundType.WOOL)
+					.mapColor(MapColor.WOOL).noCollision().instabreak().sound(BlockSoundSets.WOOL)
 					.pushReaction(PushReaction.POPPED).setId(HANGING_ROPE_KEY)));
 
 	private static final ResourceKey<Block> HANGING_VINE_KEY = ResourceKey.create(Registries.BLOCK, BubbasWorldTweaks.id("hanging_vine"));
 	public static final Block HANGING_VINE = Registry.register(BuiltInRegistries.BLOCK, HANGING_VINE_KEY,
 			new HangingRopeBlock(true, BlockBehaviour.Properties.of()
-					.mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.VINE)
+					.mapColor(MapColor.PLANT).noCollision().instabreak().sound(BlockSoundSets.VINE)
 					.pushReaction(PushReaction.POPPED).setId(HANGING_VINE_KEY)));
 
 	private static final ResourceKey<Item> ROPE_KEY = ResourceKey.create(Registries.ITEM, BubbasWorldTweaks.id("rope"));
@@ -137,7 +137,7 @@ public final class Ropes {
 					if (!player.getAbilities().instabuild) {
 						held.shrink(1);
 					}
-					level.playSound(null, pos, vine ? SoundEvents.VINE_PLACE : SoundEvents.LEAD_TIED, SoundSource.BLOCKS, 0.9F, 1.15F);
+					level.playSound(null, pos, vine ? SoundEvents.VINE.placeSound().orElseThrow().value() : SoundEvents.LEAD_TIED, SoundSource.BLOCKS, 0.9F, 1.15F);
 					return InteractionResult.SUCCESS;
 				}
 				return InteractionResult.PASS;
@@ -153,7 +153,7 @@ public final class Ropes {
 				if (!player.getAbilities().instabuild) {
 					held.shrink(1);
 				}
-				level.playSound(null, pos, vine ? SoundEvents.VINE_PLACE : SoundEvents.LEAD_TIED, SoundSource.BLOCKS, 0.9F, 1.0F);
+				level.playSound(null, pos, vine ? SoundEvents.VINE.placeSound().orElseThrow().value() : SoundEvents.LEAD_TIED, SoundSource.BLOCKS, 0.9F, 1.0F);
 				return InteractionResult.SUCCESS;
 			}
 			return InteractionResult.PASS;

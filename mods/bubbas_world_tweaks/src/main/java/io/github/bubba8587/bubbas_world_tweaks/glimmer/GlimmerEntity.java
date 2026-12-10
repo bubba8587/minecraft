@@ -168,7 +168,7 @@ public class GlimmerEntity extends PathfinderMob {
 	}
 
 	private void setLightStage(int stage) {
-		int clamped = Mth.clamp(stage, 0, 3);
+		int clamped = Math.clamp(stage, 0, 3);
 		if (this.lightStage() != clamped) {
 			this.entityData.set(DATA_STAGE, (byte) clamped);
 		}
@@ -201,7 +201,7 @@ public class GlimmerEntity extends PathfinderMob {
 	}
 
 	@Override
-	protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+	protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
 	}
 
 	@Override
@@ -587,7 +587,7 @@ public class GlimmerEntity extends PathfinderMob {
 		BlockState cur = server.getBlockState(pos);
 		boolean own = cur.is(Blocks.LIGHT) && pos.equals(this.litPos);
 		if (cur.isAir() || own) {
-			BlockState light = Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, Mth.clamp(level, 1, 15))
+			BlockState light = Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, Math.clamp(level, 1, 15))
 					.setValue(LightBlock.WATERLOGGED, own && cur.getValue(LightBlock.WATERLOGGED));
 			server.setBlock(pos, light, Block.UPDATE_ALL);
 			this.litPos = pos.immutable();

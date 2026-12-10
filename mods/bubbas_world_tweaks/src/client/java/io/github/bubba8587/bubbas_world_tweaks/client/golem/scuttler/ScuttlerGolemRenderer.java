@@ -1,6 +1,7 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.client.golem.scuttler;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolem;
@@ -49,7 +50,7 @@ public class ScuttlerGolemRenderer extends MobRenderer<ScuttlerGolem, ScuttlerGo
 
 	public static void initialize() {
 		ModelLayerRegistry.registerModelLayer(LAYER, ScuttlerGolemModel::createBodyLayer);
-		EntityRenderers.register(ScuttlerGolems.SCUTTLER_GOLEM, ScuttlerGolemRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ScuttlerGolems.SCUTTLER_GOLEM, ScuttlerGolemRenderer::new);
 	}
 
 	@Override

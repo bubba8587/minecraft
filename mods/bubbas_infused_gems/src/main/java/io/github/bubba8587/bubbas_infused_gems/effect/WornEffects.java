@@ -280,7 +280,7 @@ public final class WornEffects {
 		GemBeacons.expire(entity);
 		Balance b = Balance.get();
 		double regen = GemValues.worn(entity, "regeneration");
-		if (regen > 0.0 && entity.getHealth() < entity.getMaxHealth() && !entity.is(EntityTypeTags.IGNORES_POISON_AND_REGEN)) {
+		if (regen > 0.0 && entity.getHealth() < entity.getMaxHealth() && !entity.is(EntityTypeTags.IMMUNE_TO_REGENERATION)) {
 			entity.heal((float) (b.effect("regeneration").wornNumber("heal_per_second", 0.8) * regen / 20.0));
 		}
 		double saturation = GemValues.worn(entity, "saturation");
@@ -291,9 +291,16 @@ public final class WornEffects {
 		if (hunger > 0.0 && entity instanceof Player player) {
 			player.causeFoodExhaustion((float) (b.effect("hunger").wornNumber("exhaustion_per_tick", 0.015) * hunger));
 		}
+		double freezing = GemValues.worn(entity, "freezing");
+		if (freezing > 0.0 && entity.canFreeze()) {
+			int held = (int) (b.effect("freezing").wornNumber("frozen_share", 0.9) * freezing * entity.getTicksRequiredToFreeze());
+			if (entity.getTicksFrozen() < held) {
+				entity.setTicksFrozen(Math.min(held, entity.getTicksFrozen() + 4));
+			}
+		}
 		if (entity.tickCount % 10 == 0) {
 			double poison = GemValues.worn(entity, "poison");
-			if (poison > 0.0 && !entity.is(EntityTypeTags.IGNORES_POISON_AND_REGEN)) {
+			if (poison > 0.0 && !entity.is(EntityTypeTags.IMMUNE_TO_POISON)) {
 				float dmg = (float) Math.min(b.effect("poison").wornNumber("damage_per_second", 1.667) * poison / 2.0, entity.getHealth() - 1.0F);
 				if (dmg > 0.0F) {
 					entity.hurtServer(level, entity.damageSources().magic(), dmg);

@@ -1,6 +1,7 @@
 // dte:B15
 package io.github.bubba8587.bubbas_wanderings.client.wanderer;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import io.github.bubba8587.bubbas_wanderings.BubbasWanderings;
 import io.github.bubba8587.bubbas_wanderings.wanderer.Wanderers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -23,9 +24,9 @@ public class WandererRenderer extends WanderingTraderRenderer {
 	}
 
 	public static void initialize() {
-		EntityRenderers.register(Wanderers.WANDERING_EXPLORER, c -> new WandererRenderer(c, EXPLORER_TEX));
-		EntityRenderers.register(Wanderers.WANDERING_APOTHECARY, c -> new WandererRenderer(c, APOTHECARY_TEX));
-		EntityRenderers.register(Wanderers.WANDERING_DROVER, c -> new WandererRenderer(c, DROVER_TEX));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Wanderers.WANDERING_EXPLORER, c -> new WandererRenderer(c, EXPLORER_TEX));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Wanderers.WANDERING_APOTHECARY, c -> new WandererRenderer(c, APOTHECARY_TEX));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Wanderers.WANDERING_DROVER, c -> new WandererRenderer(c, DROVER_TEX));
 	}
 
 	@Override

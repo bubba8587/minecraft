@@ -676,7 +676,7 @@ public class GiantSpider extends Spider implements Gripper {
 			setPos(to);
 			return true;
 		}
-		setPos(getX() + Mth.clamp(d.x, -0.08, 0.08), getY() + Mth.clamp(d.y, -speed, speed), getZ() + Mth.clamp(d.z, -0.08, 0.08));
+		setPos(getX() + Math.clamp(d.x, -0.08, 0.08), getY() + Math.clamp(d.y, -speed, speed), getZ() + Math.clamp(d.z, -0.08, 0.08));
 		return false;
 	}
 
@@ -900,8 +900,8 @@ public class GiantSpider extends Spider implements Gripper {
 				setClimbing(false);
 				if (landing != null) {
 					Vec3 v = getDeltaMovement();
-					setDeltaMovement(Mth.clamp(landing.x - getX(), -SpiderTuning.WARDED_DROP_SIDEWAYS, SpiderTuning.WARDED_DROP_SIDEWAYS), v.y,
-							Mth.clamp(landing.z - getZ(), -SpiderTuning.WARDED_DROP_SIDEWAYS, SpiderTuning.WARDED_DROP_SIDEWAYS));
+					setDeltaMovement(Math.clamp(landing.x - getX(), -SpiderTuning.WARDED_DROP_SIDEWAYS, SpiderTuning.WARDED_DROP_SIDEWAYS), v.y,
+							Math.clamp(landing.z - getZ(), -SpiderTuning.WARDED_DROP_SIDEWAYS, SpiderTuning.WARDED_DROP_SIDEWAYS));
 				}
 			}
 		}

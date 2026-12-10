@@ -1,6 +1,7 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.client.golem.tether;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolems;
@@ -28,7 +29,7 @@ public class TetherGolemRenderer extends MobRenderer<TetherGolem, TetherGolemRen
 
 	public static void initialize() {
 		ModelLayerRegistry.registerModelLayer(LAYER, TetherGolemModel::createBodyLayer);
-		EntityRenderers.register(TetherGolems.TETHER_GOLEM, TetherGolemRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, TetherGolems.TETHER_GOLEM, TetherGolemRenderer::new);
 	}
 
 	@Override

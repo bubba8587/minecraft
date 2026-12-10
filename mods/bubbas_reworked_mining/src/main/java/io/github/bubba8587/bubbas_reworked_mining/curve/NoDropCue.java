@@ -44,7 +44,7 @@ public final class NoDropCue {
 		played++;
 		RandomSource random = level.getRandom();
 		float pitch = Mth.lerp(random.nextFloat(), MiningTuning.NO_DROP_CUE_PITCH_MIN, MiningTuning.NO_DROP_CUE_PITCH_MAX);
-		level.playSound(null, pos, SoundEvents.IRON_HIT, SoundSource.BLOCKS, MiningTuning.NO_DROP_CUE_VOLUME, pitch);
+		level.playSound(null, pos, SoundEvents.IRON.hitSound().orElseThrow().value(), SoundSource.BLOCKS, MiningTuning.NO_DROP_CUE_VOLUME, pitch);
 
 		Vec3 normal = face.getUnitVec3();
 		Vec3 hit = hitPoint(player, pos, face);

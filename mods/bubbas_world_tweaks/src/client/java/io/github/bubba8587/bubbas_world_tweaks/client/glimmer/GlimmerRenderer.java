@@ -1,6 +1,7 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.client.glimmer;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import io.github.bubba8587.bubbas_world_tweaks.BubbasWorldTweaks;
 import io.github.bubba8587.bubbas_world_tweaks.glimmer.GlimmerEntity;
 import io.github.bubba8587.bubbas_world_tweaks.glimmer.Glimmers;
@@ -26,7 +27,7 @@ public class GlimmerRenderer extends MobRenderer<GlimmerEntity, GlimmerRenderSta
 	}
 
 	public static void initialize() {
-		EntityRenderers.register(Glimmers.GLIMMER, GlimmerRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Glimmers.GLIMMER, GlimmerRenderer::new);
 	}
 
 	@Override

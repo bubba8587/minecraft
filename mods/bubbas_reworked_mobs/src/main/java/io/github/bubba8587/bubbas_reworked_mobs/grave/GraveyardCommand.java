@@ -23,17 +23,17 @@ public final class GraveyardCommand {
 				.then(Commands.literal("place")
 						.executes(c -> place(c, true, c.getSource().getLevel().getRandom().nextLong()))
 						.then(Commands.literal("crypt").executes(c -> place(c, true, c.getSource().getLevel().getRandom().nextLong()))
-								.then(Commands.argument("seed", LongArgumentType.longArg()).executes(c -> place(c, true, LongArgumentType.getLong(c, "seed")))))
+								.then(Commands.argument("seed", net.minecraft.commands.arguments.LongArgument.longArg()).executes(c -> place(c, true, LongArgumentType.getLong(c, "seed")))))
 						.then(Commands.literal("nocrypt").executes(c -> place(c, false, c.getSource().getLevel().getRandom().nextLong()))
-								.then(Commands.argument("seed", LongArgumentType.longArg()).executes(c -> place(c, false, LongArgumentType.getLong(c, "seed"))))))
+								.then(Commands.argument("seed", net.minecraft.commands.arguments.LongArgument.longArg()).executes(c -> place(c, false, LongArgumentType.getLong(c, "seed"))))))
 				.then(Commands.literal("build").then(kinds()));
 	}
 
 	/** {@code build <lone|small|medium|large> <kept|overgrown|sunken|collapsed|nearly_gone> <none|pauper|family|noble>}. */
 	private static com.mojang.brigadier.builder.ArgumentBuilder<CommandSourceStack, ?> kinds() {
-		var sizeArg = Commands.argument("size", com.mojang.brigadier.arguments.StringArgumentType.word());
-		var stateArg = Commands.argument("state", com.mojang.brigadier.arguments.StringArgumentType.word());
-		var cryptArg = Commands.argument("crypt", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(GraveyardCommand::buildKinds);
+		var sizeArg = Commands.argument("size", net.minecraft.commands.arguments.StringArgument.word());
+		var stateArg = Commands.argument("state", net.minecraft.commands.arguments.StringArgument.word());
+		var cryptArg = Commands.argument("crypt", net.minecraft.commands.arguments.StringArgument.word()).executes(GraveyardCommand::buildKinds);
 		return sizeArg.then(stateArg.then(cryptArg));
 	}
 

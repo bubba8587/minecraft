@@ -25,7 +25,7 @@ public final class CairnCommand {
 				.then(Commands.literal("build").executes(CairnCommand::buildNearest))
 				.then(Commands.literal("builders").executes(CairnCommand::builders))
 				.then(Commands.literal("here").executes(c -> here(c, c.getSource().getLevel().getRandom().nextLong()))
-						.then(Commands.argument("seed", LongArgumentType.longArg()).executes(c -> here(c, LongArgumentType.getLong(c, "seed")))));
+						.then(Commands.argument("seed", net.minecraft.commands.arguments.LongArgument.longArg()).executes(c -> here(c, LongArgumentType.getLong(c, "seed")))));
 	}
 
 	private static int locate(CommandContext<CommandSourceStack> c) {

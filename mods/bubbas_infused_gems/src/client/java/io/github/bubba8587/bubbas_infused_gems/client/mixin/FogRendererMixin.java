@@ -19,13 +19,13 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class FogRendererMixin {
 	@ModifyReturnValue(method = "setupFog", at = @At("RETURN"))
 	private FogData bubbas$gemFog(FogData fog, Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount,
-			ClientLevel level) {
+			ClientLevel level, boolean shouldCreateBossFog) {
 		if (!(camera.entity() instanceof LivingEntity entity)) {
 			return fog;
 		}
 		float render = renderDistanceInChunks * 16;
-		double blind = entity.hasEffect(MobEffects.BLINDNESS) ? 0.0 : Mth.clamp(GemValues.whole(entity, "blindness"), 0.0, 1.0);
-		double dark = entity.hasEffect(MobEffects.DARKNESS) ? 0.0 : Mth.clamp(GemValues.whole(entity, "darkness"), 0.0, 1.0);
+		double blind = entity.hasEffect(MobEffects.BLINDNESS) ? 0.0 : Math.clamp(GemValues.whole(entity, "blindness"), 0.0, 1.0);
+		double dark = entity.hasEffect(MobEffects.DARKNESS) ? 0.0 : Math.clamp(GemValues.whole(entity, "darkness"), 0.0, 1.0);
 		if (blind > 0.0) {
 			float d = Mth.lerp((float) blind, render, 5.0F);
 			apply(fog, d, 0.25F, 0.8F);

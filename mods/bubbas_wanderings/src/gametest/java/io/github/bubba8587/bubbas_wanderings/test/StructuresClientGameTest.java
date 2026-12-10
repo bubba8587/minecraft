@@ -390,8 +390,8 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 					}
 					var start = holder.value().generate(holder, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
 							randomState.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), randomState,
-							level.getStructureTemplateManager(), state.getLevelSeed(), c, 0, level, b -> holder.value().biomes().contains(b));
-					if (!start.isValid() || (start.getPieces().size() > 1) != course) {
+							level.getStructureTemplateManager(), state.getLevelSeed(), c, level, b -> holder.value().biomes().contains(b));
+					if (start == null || (start.getPieces().size() > 1) != course) {
 						continue;
 					}
 					BoundingBox box = start.getBoundingBox();
@@ -539,16 +539,16 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 					if (!spread.isStructureChunk(state, c.x(), c.z())) {
 						continue;
 					}
-					String biome = level.getUncachedNoiseBiome(c.getMiddleBlockX() >> 2, 64 >> 2, c.getMiddleBlockZ() >> 2).unwrapKey().orElseThrow().identifier().getPath();
+					String biome = level.getUncachedBiome(c.getMiddleBlockX(), 64, c.getMiddleBlockZ()).unwrapKey().orElseThrow().identifier().getPath();
 					int[] tally = byBiome.computeIfAbsent(biome, b -> new int[2]);
 					tally[0]++;
 					var start = holder.value().generate(holder, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
-							randomState.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), state.getLevelSeed(), c, 0, level, b -> holder.value().biomes().contains(b));
+							randomState.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), state.getLevelSeed(), c, level, b -> holder.value().biomes().contains(b));
 					boolean glide = holder.value() instanceof io.github.bubba8587.bubbas_wanderings.structure.GlideArchStructure;
-					boolean onHigh = glide && generator.getBaseHeight(c.getMiddleBlockX(), c.getMiddleBlockZ(), net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG,
+					boolean onHigh = glide && generator.getFirstFreeHeight(c.getMiddleBlockX(), c.getMiddleBlockZ(), net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG,
 							level, randomState) >= io.github.bubba8587.bubbas_wanderings.WanderingsTuning.GLIDE_COURSE_LAUNCH_MIN_Y;
 					high += onHigh ? 1 : 0;
-					if (start.isValid()) {
+					if (start != null) {
 						built++;
 						tally[1]++;
 						everyBuilt.add(new SpacingChecks.Built(name, c.getWorldPosition(),
@@ -581,7 +581,7 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 		int i = 0;
 		for (int cx = -SURVEY_CHUNKS; cx <= SURVEY_CHUNKS; cx++) {
 			for (int cz = -SURVEY_CHUNKS; cz <= SURVEY_CHUNKS; cz++) {
-				heights[i++] = generator.getBaseHeight(cx * 16 + 8, cz * 16 + 8, Heightmap.Types.WORLD_SURFACE_WG, level, randomState) - 1;
+				heights[i++] = generator.getFirstFreeHeight(cx * 16 + 8, cz * 16 + 8, Heightmap.Types.WORLD_SURFACE_WG, level, randomState) - 1;
 			}
 		}
 		Arrays.sort(heights);

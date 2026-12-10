@@ -1,6 +1,7 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.client.golem;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import io.github.bubba8587.bubbas_world_tweaks.golem.AmethystGolem;
@@ -33,7 +34,7 @@ public class AmethystGolemRenderer extends MobRenderer<AmethystGolem, AmethystGo
 
 	public static void initialize() {
 		ModelLayerRegistry.registerModelLayer(LAYER, AmethystGolemModel::createBodyLayer);
-		EntityRenderers.register(AmethystGolems.AMETHYST_GOLEM, AmethystGolemRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, AmethystGolems.AMETHYST_GOLEM, AmethystGolemRenderer::new);
 	}
 
 	@Override

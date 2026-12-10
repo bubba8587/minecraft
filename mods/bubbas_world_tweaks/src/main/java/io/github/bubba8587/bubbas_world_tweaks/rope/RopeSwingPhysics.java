@@ -248,7 +248,7 @@ public final class RopeSwingPhysics {
 			dist = toPlayer.length();
 		}
 		if (grabbed || !hanging) {
-			rope.setGrip(Mth.clamp(dist, minGrip, full));
+			rope.setGrip(Math.clamp(dist, minGrip, full));
 			if (grabbed && hanging && !follow) {
 				// Grabbed short of its end, the rope takes some of the speed
 				player.setDeltaMovement(player.getDeltaMovement().scale(1.0 - WorldTweaksTuning.ROPE_GRAB_DAMPING * (1.0 - rope.grip() / full)));
@@ -263,9 +263,9 @@ public final class RopeSwingPhysics {
 		}
 		if (wantJump != wantShift) {
 			if (wantJump) {
-				rope.setGrip(Mth.clamp(Math.min(rope.grip(), dist + WorldTweaksTuning.ROPE_CLIMB_DOWN) - WorldTweaksTuning.ROPE_CLIMB_UP, minGrip, full));
+				rope.setGrip(Math.clamp(Math.min(rope.grip(), dist + WorldTweaksTuning.ROPE_CLIMB_DOWN) - WorldTweaksTuning.ROPE_CLIMB_UP, minGrip, full));
 			} else {
-				rope.setGrip(Mth.clamp(Math.min(rope.grip(), dist) + WorldTweaksTuning.ROPE_CLIMB_DOWN, minGrip, full));
+				rope.setGrip(Math.clamp(Math.min(rope.grip(), dist) + WorldTweaksTuning.ROPE_CLIMB_DOWN, minGrip, full));
 				Vec3 v = player.getDeltaMovement();
 				if (v.y < -WorldTweaksTuning.ROPE_CLIMB_DOWN && !follow) {
 					player.setDeltaMovement(v.x, -WorldTweaksTuning.ROPE_CLIMB_DOWN, v.z);

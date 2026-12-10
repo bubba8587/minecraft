@@ -295,7 +295,7 @@ public class TetherGolem extends AbstractGolem {
 	}
 
 	@Override
-	protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+	protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
 	}
 
 	@Override
@@ -813,7 +813,7 @@ public class TetherGolem extends AbstractGolem {
 			return;
 		}
 		if (this.tickCount % WorldTweaksTuning.TETHER_WINCH_SOUND_TICKS == 0) {
-			this.playSound(SoundEvents.CHAIN_STEP, 0.5F, 0.8F + this.random.nextFloat() * 0.2F);
+			this.playSound(SoundEvents.CHAIN.stepSound().orElseThrow().value(), 0.5F, 0.8F + this.random.nextFloat() * 0.2F);
 		}
 		if (this.path.isEmpty()) {
 			int dest = this.transitTargetIndex >= 0 && this.transitTargetIndex < this.stations.size() ? this.transitTargetIndex : this.stationIndex;
@@ -1168,7 +1168,7 @@ public class TetherGolem extends AbstractGolem {
 		if (this.stations.isEmpty()) {
 			input.read("base", BlockPos.CODEC).ifPresent(p -> this.stations.add(p.immutable()));
 		}
-		this.stationIndex = this.stations.isEmpty() ? 0 : Mth.clamp(input.getIntOr("station_index", 0), 0, this.stations.size() - 1);
+		this.stationIndex = this.stations.isEmpty() ? 0 : Math.clamp(input.getIntOr("station_index", 0), 0, this.stations.size() - 1);
 		this.legs.clear();
 		input.getIntArray("legs").ifPresent(this::decodeLegs);
 		this.closingLeg = null;

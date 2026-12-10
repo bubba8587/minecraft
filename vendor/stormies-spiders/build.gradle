@@ -1,0 +1,38 @@
+// dte:C1
+// Stormie's Spiders, built from source for the Minecraft version upstream hasn't released yet (README.md here).
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+
+version = "3.3.1+${project.minecraft_version}-bubba"
+group = 'win.demistorm.stormiespiders'
+base { archivesName = 'stormiespiders' }
+
+loom {
+	accessWidenerPath = file('src/main/resources/stormiespiders.accesswidener')
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def props = [
+		version             : project.version,
+		loader_version      : project.loader_version,
+		minecraft_dependency: "~${project.minecraft_version}",
+	]
+	inputs.properties props
+	filesMatching('fabric.mod.json') { expand props }
+}
+
+java {
+	toolchain { languageVersion = JavaLanguageVersion.of(project.java_version as int) }
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = project.java_version as int
+	options.encoding = 'UTF-8'
+}

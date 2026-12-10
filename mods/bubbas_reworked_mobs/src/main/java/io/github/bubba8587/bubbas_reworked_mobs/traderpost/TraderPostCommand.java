@@ -22,7 +22,7 @@ public final class TraderPostCommand {
 	public static LiteralArgumentBuilder<CommandSourceStack> build() {
 		return Commands.literal("trader_post")
 				.then(Commands.literal("build").executes(c -> place(c, c.getSource().getLevel().getRandom().nextLong()))
-						.then(Commands.argument("seed", LongArgumentType.longArg()).executes(c -> place(c, LongArgumentType.getLong(c, "seed")))))
+						.then(Commands.argument("seed", net.minecraft.commands.arguments.LongArgument.longArg()).executes(c -> place(c, LongArgumentType.getLong(c, "seed")))))
 				.then(Commands.literal("locate").executes(TraderPostCommand::locate))
 				.then(Commands.literal("arrive").executes(TraderPostCommand::arrive));
 	}

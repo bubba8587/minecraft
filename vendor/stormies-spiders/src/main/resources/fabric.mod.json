@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "stormiespiders",
+	"version": "${version}",
+	"name": "Stormie's Spiders",
+	"description": "Spiders that actually climb. Local 26.4 build of Stormie's Spiders for Bubba's dev runs (vendor/stormies-spiders/README.md).",
+	"authors": [
+		"Halfstorm"
+	],
+	"contact": {
+		"homepage": "https://modrinth.com/mod/stormies-spiders",
+		"sources": "https://github.com/demistorm/stormies-spiders",
+		"issues": "https://github.com/demistorm/stormies-spiders/issues"
+	},
+	"license": "LGPL-2.1-or-later",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"win.demistorm.stormiespiders.StormiesSpiders"
+		],
+		"client": [
+			"win.demistorm.stormiespiders.fabric.FabricClientSetup"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=${loader_version}",
+		"fabric-api": "*",
+		"minecraft": "${minecraft_dependency}",
+		"java": ">=25"
+	},
+	"mixins": [
+		"stormiespiders.mixins.json"
+	],
+	"accessWidener": "stormiespiders.accesswidener"
+}

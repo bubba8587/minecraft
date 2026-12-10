@@ -3,22 +3,17 @@ package io.github.bubba8587.bubbas_world_tweaks.soullava;
 
 import io.github.bubba8587.bubbas_world_tweaks.lava.ModParticles;
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
-import java.util.Optional;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.InsideBlockEffectType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -27,28 +22,15 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import org.jspecify.annotations.Nullable;
 
 /** Soulfire Lava fluid: Nether-speed lava with Soulfire burning, fire spread, and regular-lava reactions. */
-public abstract class SoulfireLavaFluid extends FlowingFluid {
-	@Override
-	public Fluid getFlowing() {
-		return SoulfireLava.FLOWING;
-	}
-
-	@Override
-	public Fluid getSource() {
-		return SoulfireLava.STILL;
-	}
-
-	@Override
-	public Item getBucket() {
-		return SoulfireLava.BUCKET;
+public class SoulfireLavaFluid extends FlowingFluid {
+	public SoulfireLavaFluid(Fluid.Properties properties) {
+		super(properties);
 	}
 
 	@Override
@@ -131,11 +113,6 @@ public abstract class SoulfireLavaFluid extends FlowingFluid {
 	}
 
 	@Override
-	public @Nullable ParticleOptions getDripParticle() {
-		return ParticleTypes.SOUL_FIRE_FLAME;
-	}
-
-	@Override
 	protected void beforeDestroyingBlock(LevelAccessor level, BlockPos pos, BlockState state) {
 		fizz(level, pos);
 	}
@@ -151,18 +128,13 @@ public abstract class SoulfireLavaFluid extends FlowingFluid {
 	}
 
 	@Override
-	public boolean isSame(Fluid fluid) {
-		return fluid == SoulfireLava.STILL || fluid == SoulfireLava.FLOWING;
-	}
-
-	@Override
 	public int getDropOff(LevelReader level) {
 		return 1;
 	}
 
 	@Override
-	public boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction dir) {
-		return state.getHeight(level, pos) >= 0.44444445F && SoulfireLava.isRegularLava(fluid);
+	public boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, FluidState other, Direction dir) {
+		return state.getHeight(level, pos) >= 0.44444445F && SoulfireLava.isRegularLava(other);
 	}
 
 	@Override
@@ -189,50 +161,5 @@ public abstract class SoulfireLavaFluid extends FlowingFluid {
 
 	static void fizz(LevelAccessor level, BlockPos pos) {
 		level.levelEvent(1501, pos, 0);
-	}
-
-	@Override
-	protected boolean isRandomlyTicking() {
-		return true;
-	}
-
-	@Override
-	protected float getExplosionResistance() {
-		return 100.0F;
-	}
-
-	@Override
-	public Optional<SoundEvent> getPickupSound() {
-		return Optional.of(SoundEvents.BUCKET_FILL_LAVA);
-	}
-
-	public static class Flowing extends SoulfireLavaFluid {
-		@Override
-		protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
-			super.createFluidStateDefinition(builder);
-			builder.add(LEVEL);
-		}
-
-		@Override
-		public int getAmount(FluidState state) {
-			return state.getValue(LEVEL);
-		}
-
-		@Override
-		public boolean isSource(FluidState state) {
-			return false;
-		}
-	}
-
-	public static class Source extends SoulfireLavaFluid {
-		@Override
-		public int getAmount(FluidState state) {
-			return 8;
-		}
-
-		@Override
-		public boolean isSource(FluidState state) {
-			return true;
-		}
 	}
 }

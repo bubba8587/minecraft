@@ -383,7 +383,7 @@ public class TotemsGameTest {
 		helper.assertTrue(first.isPresent(), "no " + biome.id() + " found around a " + biome.id() + " test world");
 		double min = TotemsTuning.SEEK_MIN_DISTANCE;
 		helper.assertTrue(flat(first.get(), here) >= min, "found " + first.get() + ", closer than " + min + " to " + here);
-		int ground = level.getChunkSource().getGenerator().getBaseHeight(first.get().getX(), first.get().getZ(),
+		int ground = level.getChunkSource().getGenerator().getFirstFreeHeight(first.get().getX(), first.get().getZ(),
 				net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
 		helper.assertTrue(first.get().getY() <= ground, "found " + first.get() + " in the air above the ground at " + ground);
 		Optional<BlockPos> second = Seeker.lookupNow(level, biome, here, List.of(first.get()));

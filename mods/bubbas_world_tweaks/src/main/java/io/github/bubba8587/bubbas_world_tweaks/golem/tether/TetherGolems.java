@@ -29,7 +29,7 @@ public final class TetherGolems {
 
 	private static final ResourceKey<Item> EGG_KEY = ResourceKey.create(Registries.ITEM, BubbasWorldTweaks.id("tether_golem_spawn_egg"));
 	public static final Item TETHER_GOLEM_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, EGG_KEY,
-			new SpawnEggItem(new Item.Properties().spawnEgg(TETHER_GOLEM).setId(EGG_KEY)));
+			new SpawnEggItem(new Item.Properties().spawns(TETHER_GOLEM).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG).setId(EGG_KEY)));
 
 
 	private TetherGolems() {

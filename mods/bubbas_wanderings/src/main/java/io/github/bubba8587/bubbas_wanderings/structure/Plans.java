@@ -280,6 +280,6 @@ public final class Plans {
 	static int inChunk(double v, int lo, int hi) {
 		int b = Mth.floor(v);
 		int base = b & ~15;
-		return base + Mth.clamp(b - base, lo, hi);
+		return base + Math.clamp(b - base, lo, hi);
 	}
 }
