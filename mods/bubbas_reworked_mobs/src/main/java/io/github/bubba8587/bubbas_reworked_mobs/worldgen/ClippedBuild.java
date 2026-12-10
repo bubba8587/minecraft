@@ -258,6 +258,21 @@ public class ClippedBuild {
 	}
 
 	/** A fence state with its sides set from its real neighbours. */
+	/** A fence drawn after the tidy, joined to its real neighbours: here, or in a chunk next door built earlier. */
+	public void rejoinFence(BlockPos at) {
+		if (inside(at.getX(), at.getY(), at.getZ())) {
+			put(at.getX(), at.getY(), at.getZ(), joined(at, level.getBlockState(at)));
+		} else if (inReach(at.getX(), at.getZ()) && level.ensureCanWrite(at)) {
+			BlockState there = level.getBlockState(at);
+			if (there.getBlock() instanceof net.minecraft.world.level.block.FenceBlock) {
+				BlockState fixed = joined(at, there);
+				if (fixed != there) {
+					level.setBlock(at, fixed, FLAGS);
+				}
+			}
+		}
+	}
+
 	public BlockState joined(BlockPos pos, BlockState state) {
 		net.minecraft.world.level.block.FenceBlock fence = (net.minecraft.world.level.block.FenceBlock) state.getBlock();
 		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
