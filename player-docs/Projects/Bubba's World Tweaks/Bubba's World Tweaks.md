@@ -25,7 +25,6 @@ side: client and server
 - Fishing rods work in lava, with their own catch.
 - Adds the Parasitic enchantment.
 - Flooded fortresses sit on the floor of the deep oceans.
-- Every tree grows taller and wider.
 - Adds four golems the player can build: one that sings, one that carries barrels, one that tends furnaces and one that lays return lines between Lodestones.
 
 ## Lava bubbles and geysers
@@ -67,13 +66,6 @@ side: client and server
 *Main article: [[Deep-Sea Fortresses]]*
 
 - Flooded fortresses on deep-ocean floors, with a Nether fortress's layout in stone brick and prismarine, drowned and guardians, ocean loot in barrels, a conduit shrine and bubble lifts.
-
-## Taller trees
-
-*Main article: [[Taller Trees]]*
-
-- Every tree grows 3 to 6 blocks taller than in vanilla, with leaves reaching 1 block further out; bushes keep their size.
-- Leaves decay at vanilla's distance; a fresh tree leaves out the few outermost leaves that would sit too far from a log.
 
 ## Golems
 

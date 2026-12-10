@@ -204,7 +204,6 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - built: Tether Golem (Lodestone cave-diver): hovers in Shulker-bullet cardinal steps, trails a tidy End Rod return line, requires clear-top Lodestones (red-orange trail when blocked), shuttles leashed cargo between up to 4 remembered Lodestones (players swing free on the lead; legs can be re-recorded), a mind on `Phases`, with its own sounds ([§](world-tweaks/tether-golem.md))
 - built: Rope & Swinging Vines: Loom-woven (1 Wool → 2 Rope, 1 Vine → 1 Swinging Vine), up to 64 blocks, grabbed not climbed as ladders, steady Tripwire Hook signal, sagging spans, rigid pendulum swinging at the rope's true length, and natural canopy vines with snap odds, common in jungles ([§](world-tweaks/ropes-and-vines.md))
 - built: The Glimmer: golden-yellow light-settling Allay (sneak + Glowstone Dust) with 5-state mind, open-space scorer, 3-stage light ramp (5 → 10 → 15), one spot per Glimmer, and no fear ([§](world-tweaks/glimmer.md))
-- built: taller trees: every tree but bushes 3 to 6 blocks taller, leaves 1 wider, far leaves trimmed instead of decaying ([§](world-tweaks/taller-trees.md))
 - parked: The Gust, a wind-spirit idea (owner, 2026-12-04: later, hard to balance; `BACKLOG.md`)
 
 ## Bubba's Wander ([spec](wanderings/README.md))

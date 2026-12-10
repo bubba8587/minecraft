@@ -25,9 +25,7 @@
 		"MagmaCubeSoulLavaMixin",
 		"LoomMenuBannerSlotMixin",
 		"LoomMenuRopeMixin",
-		"PlayerRopeMixin",
-		"TreeFeatureTallerMixin",
-		"BlobFoliageDeepCrownMixin"
+		"PlayerRopeMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

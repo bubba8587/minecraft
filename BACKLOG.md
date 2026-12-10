@@ -56,3 +56,4 @@ Each with the default that stands until the owner says otherwise.
 - **More golems:** `docs/research/golem-ideas.md` ("not bad but I'm not convinced on any"; the Drainer "a possibility").
 - **Mob Factories as farms:** crypts, war camps, bigger dungeons with spawners (2026-11-16).
 - **Camp pieces** ("camps are fine as they are", 2026-11-30): two-chamber rooms, loot themed per camp kind, bridges to outcrops or skull tops, ramps up outcrops, nether fossil bones near skulls, leveling rough high ground (`specs/monster-camps/README.md`, "Big pieces").
+- Reworked Mobs: `creeper_minds_game_test_backs_off_in_the_open_without_zig_zagging` failed once in a full milestone build (kept 19 off, wants about 12); passed in the run before. Likely a flake (C1).
