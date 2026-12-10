@@ -39,6 +39,7 @@ RULES = {
 	"jdk-random": "java.util.Random in mod code: use RandomSource (RandomSource.create(seed); Util.shuffle for shuffles)",
 	"noise-column-block": "a NoiseColumn block used without a null check: since 26.4 getBlock returns null for solid ground; use isSolid/isEmpty, or check for null",
 	"command-arg": "a Brigadier argument type or a bare lambda as a command suggestion: 26.4 refuses both when the server starts; use net.minecraft.commands.arguments.*Argument and SuggestLiteralString or ServerOnlyCustomSuggestion",
+	"shadow-collection-mutate": "a mixin adds to or removes from a vanilla static collection it shadows: vanilla can make it immutable in any release (26.4's FogRenderer did); mark it @Mutable and assign a new copy",
 	"light-wait":"a game test reads light with no SettledLight.now in its file: the light thread can lag hundreds of ticks, so wait for it, not for a tick (specs/quality.md)",
 }
 
@@ -49,6 +50,7 @@ FOR_XYZ = re.compile(r"for \(int (d|o)?[xyz]\w* = -")
 RANDOM_SPOT = re.compile(r"nextDouble\(\) \* (Math\.PI \* 2|Mth\.TWO_PI|2(\.0)? \* Math\.PI)|nextFloat\(\) \* (Math\.PI \* 2|Mth\.TWO_PI|2(\.0)?F? \* (float\) )?Math\.PI)")
 REPATH = re.compile(r"getNavigation\(\)\.isDone\(\) \|\|")
 NEG_COORD = re.compile(r"%d\.\d")
+SHADOW_COLLECTION = re.compile(r"\bstatic (?:final )?(?:java\.util\.)?(?:List|Map|Set|Collection|Deque)<.*>\s+(\w+);")
 RENDER_DISTANCE = re.compile(r"renderDistance\(\)\.set\(")
 JDK_RANDOM = re.compile(r"new (java\.util\.)?Random\(|\bjava\.util\.Random\b|^import java\.util\.Random;")
 NOISE_COLUMN_BLOCK = re.compile(r"\b\w*[cC]olumn\.getBlock\([^)]*\)\.")
@@ -150,7 +152,7 @@ def broadcast_follows(lines, i):
 
 def java_files():
 	for mod in sorted(os.listdir(os.path.join(ROOT, "mods"))):
-		for part in ("main", "gametest"):
+		for part in ("main", "client", "gametest"):
 			src = os.path.join(ROOT, "mods", mod, "src", part, "java")
 			for dirpath, _, files in os.walk(src):
 				for f in files:
@@ -182,6 +184,17 @@ def scan(path):
 			if NOISE_COLUMN_BLOCK.search(line) and not line.strip().startswith(("//", "*"))]
 	jdk_random += [(rel, i + 1, "command-arg") for i, line in enumerate(lines)
 			if COMMAND_ARG.search(line) and not line.strip().startswith(("//", "*"))]
+	shadowed = set()
+	for i, line in enumerate(lines):
+		if line.strip() == "@Shadow":
+			for l in lines[i + 1:i + 4]:
+				m = SHADOW_COLLECTION.search(l)
+				if m:
+					shadowed.add(m.group(1))
+	for name in shadowed:
+		mutate = re.compile(r"\b" + re.escape(name) + r"\.(add|addFirst|addLast|addAll|put|putAll|remove|removeIf|clear|set)\(")
+		jdk_random += [(rel, i + 1, "shadow-collection-mutate") for i, line in enumerate(lines)
+				if mutate.search(line) and not line.strip().startswith(("//", "*"))]
 	if SKIP_PATH.search(rel):
 		return jdk_random
 	text = "\n".join(lines)

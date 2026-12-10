@@ -1180,7 +1180,8 @@ public class CreeperGameTest {
 				if (++walked[0] == 16 + 60) {
 					helper.assertTrue(mind.lastNoticedApproach() >= 0, "it should have run from the player");
 					helper.assertTrue(distance > CreeperTuning.COMFORT_DISTANCE + 2.0, "it should have run past the open-ground distance, at " + distance
-							+ ": " + io.github.bubba8587.shared.test.MobTrace.minds(creeper));
+							+ ": " + mind.phases().get() + " / " + io.github.bubba8587.shared.test.MobTrace.minds(creeper) + " / at " + creeper.position()
+							+ ", player at " + player.position() + ", path " + creeper.getNavigation().getPath());
 					off[0] = 0;
 				}
 				return;

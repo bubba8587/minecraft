@@ -83,6 +83,7 @@ public class BubbasWanderingsClientGameTest implements FabricClientGameTest {
 			shoot(context, sp, server, base.offset(0, 0, 80), Site.Kind.MUSHROOM_RING, false, "minecraft:dark_forest", "sites-mushroom-ring");
 			shoot(context, sp, server, base.offset(30, 0, 80), Site.Kind.FLOWER_RING, false, "minecraft:meadow", "sites-flower-ring");
 			shoot(context, sp, server, base.offset(60, 0, 80), Site.Kind.STANDING_STONES, false, null, "sites-standing-stones");
+			shoot(context, sp, server, base.offset(90, 0, 80), Site.Kind.STANDING_STONES, false, "minecraft:snowy_plains", "sites-standing-stones-snowy");
 			shoot(context, sp, server, base.offset(0, 0, 120), Site.Kind.TRILITHON, false, null, "sites-trilithon");
 			shoot(context, sp, server, base.offset(30, 0, 120), Site.Kind.TWIN_BOULDERS, false, null, "sites-twin-boulders");
 			newKinds(context, sp, server, base);

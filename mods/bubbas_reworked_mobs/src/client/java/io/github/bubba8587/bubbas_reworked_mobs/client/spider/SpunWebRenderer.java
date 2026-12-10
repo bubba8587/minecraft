@@ -3,7 +3,7 @@ package io.github.bubba8587.bubbas_reworked_mobs.client.spider;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
+import net.minecraft.util.RandomSource;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.bubba8587.bubbas_reworked_mobs.spider.SpunWeb;
@@ -73,7 +73,7 @@ public class SpunWebRenderer extends EntityRenderer<SpunWeb, SpunWebRenderer.Sta
 	private static List<PixelStrands.Pixel> build(SpunWeb web, Level level, double texel) {
 		List<PixelStrands.Pixel> out = new ArrayList<>();
 		Vec3 hub = web.position();
-		Random rnd = new Random(web.lookSeed());
+		RandomSource rnd = RandomSource.create(web.lookSeed());
 		float tear = web.tear();
 		for (SpunWeb.Strand s : web.strands()) {
 			// A few heavy guy-lines two texels wide; the rest one texel.
@@ -99,7 +99,7 @@ public class SpunWebRenderer extends EntityRenderer<SpunWeb, SpunWebRenderer.Sta
 	}
 
 	/** A snapped half: hangs from its anchor, out a little and then down under its weight. */
-	private static List<Vec3> drape(Vec3 anchor, Vec3 brk, Random rnd) {
+	private static List<Vec3> drape(Vec3 anchor, Vec3 brk, RandomSource rnd) {
 		double len = anchor.distanceTo(brk) * (0.45 + rnd.nextDouble() * 0.25);
 		Vec3 flat = brk.subtract(anchor).multiply(1.0, 0.0, 1.0);
 		Vec3 side = flat.lengthSqr() < 1.0E-6 ? Vec3.ZERO : flat.normalize();

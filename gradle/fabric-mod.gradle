@@ -294,6 +294,8 @@ tasks.matching { it.name == 'runClientGameTest' }.configureEach { t ->
 		// The poster camera's world is kept between runs (specs/posters.md); everything else starts from none.
 		clientSaves.listFiles()?.each { if (!(keepPosterWorld && it.name == 'poster-world')) it.deleteDir() }
 	}
+	// Software rendering (xvfb, CI): 26.4's Vulkan backend skips CPU devices unless told otherwise
+	t.jvmArgs('-Drenderpearl.vulkan.allowcpudevice=true')
 	if (clientTestsFilter.isPresent()) {
 		t.jvmArgs("-Dbubba.clientTests=${clientTestsFilter.get()}")
 	}

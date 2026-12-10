@@ -81,7 +81,7 @@ public class CampsClientGameTest implements FabricClientGameTest {
 				int k = i;
 				tp(context, server, at.getX() + 0.5, at.getY() + 30, at.getZ() - 20.5, 0, 50);
 				sp.getConnection().waitForChunksRender();
-				CampPiece piece = server.computeOnServer(s -> CampCommand.build(s.overworld(), at, kinds[k], sizes[k], 100L + k));
+				CampPiece piece = server.computeOnServer(s -> CampCommand.build(s.overworld(), at, kinds[k], sizes[k % sizes.length], 100L + k));
 				centres.add(piece.centre());
 				pieces.add(piece);
 			}

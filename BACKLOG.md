@@ -17,6 +17,7 @@ Each with the default that stands until the owner says otherwise.
 ## Agent work
 
 ### Bubba's Reworked Mobs
+- **Flaky on 26.4: `CreeperGameTest.afterRunningOffInTheOpenItPauses`** (2 of 6 full milestone runs, never alone): a creeper run at in the open sometimes stops 11-12 blocks off instead of past 14. Its failure message now prints the mind, positions and path; find where the run-off ends early (`specs/quality/test-isolation.md`).
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
 - **Ancient Fabricators:** a test world station.
@@ -28,7 +29,6 @@ Each with the default that stands until the owner says otherwise.
 ### Bubba's World Tweaks
 
 ### Bubba's Wanderings
-- **Wanderings look-through looks (owner, 2026-12-07):** in tundra biomes (snowy plains, ice spikes, snowy slopes and the like) build the arch of snow bricks and their stairs/slabs (`ModStructures.stone`, `SitePiece` FULL/SLABS/STAIRS); 26.4 has them (`Blocks.SNOW_BRICKS`, `SNOW_BRICK_SLAB`, `SNOW_BRICK_STAIRS`). Scatter a couple of plain pumpkins near the carved one, off the sightline (the pumpkin piece, `SitePiece.pumpkin`).
 
 ### Test world
 - **Rope course station:** build a swing course in the test world. Owner's measured spacing (2026-12-04): a sprint-jump onto a 3-block rope carries to another 3-block rope with 11 blocks between them, so space the hooks from that and include one gap at that limit; also a long rope to climb and slide, a wall to swing into, a rope through water, and a hook over a drop for an Elytra leap.

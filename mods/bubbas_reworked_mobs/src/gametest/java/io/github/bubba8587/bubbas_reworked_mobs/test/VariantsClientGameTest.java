@@ -60,9 +60,15 @@ public class VariantsClientGameTest implements FabricClientGameTest {
 			server.runCommand("setblock %d %d %d minecraft:ice".formatted(x + 3, y, z - 2));
 			server.runCommand("setblock %d %d %d minecraft:ice".formatted(x + 4, y, z - 2));
 			server.runCommand("fill %d %d %d %d %d %d minecraft:ice".formatted(x + 2, y - 1, z - 2, x + 2, y - 1, z - 2));
+			// A frostbite beside them: one in the open, one frozen in ice.
+			server.runCommand("setblock %d %d %d bubbas_reworked_mobs:frostbite_sleeper[pose=sitting,facing=south]".formatted(x + 7, y, z - 6));
+			server.runCommand("setblock %d %d %d bubbas_reworked_mobs:frostbite_sleeper[pose=lying,facing=east]".formatted(x + 7, y - 1, z - 2));
+			server.runCommand("setblock %d %d %d minecraft:ice".formatted(x + 7, y, z - 2));
+			server.runCommand("setblock %d %d %d minecraft:ice".formatted(x + 8, y, z - 2));
+			server.runCommand("setblock %d %d %d minecraft:ice".formatted(x + 6, y - 1, z - 2));
 			context.waitTicks(10);
 
-			tp(context, server, x + 0.5, y + 2.0, z + 1.5, 180, 25);
+			tp(context, server, x + 1.5, y + 2.5, z + 3.5, 180, 25);
 			context.takeScreenshot("variants-sleepers");
 			tp(context, server, x + 0.5, y + 2.5, z + 3.5, 180, 30);
 			context.takeScreenshot("variants-buried");
@@ -73,6 +79,7 @@ public class VariantsClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("variants-husk-burst");
 			// The stray: its ice cracks (the warning), then it breaks free.
 			wake(server, new BlockPos(x + 3, y - 1, z - 2));
+			wake(server, new BlockPos(x + 7, y - 1, z - 2));
 			context.waitTicks(4);
 			context.takeScreenshot("variants-stray-crack");
 			context.waitTicks(30);

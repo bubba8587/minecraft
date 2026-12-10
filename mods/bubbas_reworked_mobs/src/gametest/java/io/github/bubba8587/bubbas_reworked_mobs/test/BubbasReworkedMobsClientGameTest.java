@@ -112,22 +112,22 @@ public class BubbasReworkedMobsClientGameTest implements FabricClientGameTest {
 
 	/** Sleeper items as vanilla heads: in the hotbar and hand, dropped, and in item frames. */
 	private static void sleeperIcons(ClientGameTestContext context, TestServerContext server, BlockPos base) {
-		String[] kinds = {"skeleton", "zombie", "husk", "stray"};
+		String[] kinds = java.util.Arrays.stream(io.github.bubba8587.bubbas_reworked_mobs.undead.UndeadVariant.values()).map(v -> v.sleeperId().replace("_sleeper", "")).toArray(String[]::new);
 		for (int i = 0; i < kinds.length; i++) {
 			server.runCommand("item replace entity @p hotbar.%d with %s:%s_sleeper".formatted(i, ID, kinds[i]));
 		}
 		BlockPos wall = base.offset(-8, 0, 6);
-		server.runCommand("fill %d %d %d %d %d %d minecraft:stone".formatted(wall.getX(), wall.getY(), wall.getZ(), wall.getX() + 4, wall.getY() + 2, wall.getZ()));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:stone".formatted(wall.getX(), wall.getY(), wall.getZ(), wall.getX() + kinds.length, wall.getY() + 2, wall.getZ()));
 		for (int i = 0; i < kinds.length; i++) {
-			server.runCommand("summon minecraft:item_frame %d %d %d {Facing:2b,Fixed:1b,Item:{id:\"%s:%s_sleeper\",count:1}}"
-					.formatted(wall.getX() + i, wall.getY() + 1, wall.getZ() - 1, ID, kinds[i]));
+			server.runCommand("summon minecraft:item_frame %d %d %d {block_pos:[I;%d,%d,%d],Facing:2b,Fixed:1b,Item:{id:\"%s:%s_sleeper\",count:1}}"
+					.formatted(wall.getX() + i, wall.getY() + 1, wall.getZ() - 1, wall.getX() + i, wall.getY() + 1, wall.getZ() - 1, ID, kinds[i]));
 			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:item %.2f %d %.2f {NoGravity:1b,PickupDelay:32767,Age:-32768,Item:{id:\"%s:%s_sleeper\",count:1}}", wall.getX() + i + 0.5, wall.getY(), wall.getZ() - 2 + 0.5, ID, kinds[i]));
 		}
 		context.waitTicks(10);
 		context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(2)); // husk in hand
-		view(context, server, wall.getX() + 2.0, wall.getY() - 0.2, wall.getZ() - 4.5, 0.0F, 10.0F, "sleeper-icons-frames-hotbar");
-		context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(3)); // stray in hand
-		view(context, server, wall.getX() + 1.5, wall.getY() + 0.3, wall.getZ() - 3.2, 0.0F, 35.0F, "sleeper-icons-dropped-close");
+		view(context, server, wall.getX() + kinds.length / 2.0, wall.getY() - 0.2, wall.getZ() - 4.5, 0.0F, 10.0F, "sleeper-icons-frames-hotbar");
+		context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(4)); // stray in hand
+		view(context, server, wall.getX() + kinds.length / 2.0, wall.getY() + 0.3, wall.getZ() - 3.2, 0.0F, 35.0F, "sleeper-icons-dropped-close");
 		context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(8));
 	}
 

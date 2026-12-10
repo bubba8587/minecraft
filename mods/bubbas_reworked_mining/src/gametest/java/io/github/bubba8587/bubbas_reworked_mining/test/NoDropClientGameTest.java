@@ -117,7 +117,6 @@ public class NoDropClientGameTest implements FabricClientGameTest {
 			if (mc.gui.hud.isHidden() != hideHud) {
 				mc.gui.hud.toggle();
 			}
-			mc.gui.toastManager().clear();
 		});
 		context.waitTicks(20);
 		int before = NoDropCue.played();

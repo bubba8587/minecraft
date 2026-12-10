@@ -61,7 +61,7 @@ public class SleeperPlacingClientGameTest implements FabricClientGameTest {
 				use(p, SleeperItem.form(ModItems.sleeper(UndeadVariant.STRAY), true), ceiling, Direction.DOWN);
 			});
 			server.runCommand("gamemode spectator @p");
-			context.waitTicks(120); // the advancement toast fades
+			context.waitTicks(10);
 
 			tp(context, server, x + 0.5, y + 2.5, z + 2.5, 180, 25);
 			context.takeScreenshot("sleeperplace-front");

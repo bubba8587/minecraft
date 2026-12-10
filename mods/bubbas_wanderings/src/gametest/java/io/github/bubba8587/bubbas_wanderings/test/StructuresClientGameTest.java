@@ -100,10 +100,10 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 				new SitePiece(SitePiece.Part.FLAGPOLE, pole.above(), pole.above(), Direction.WEST, 0, 5L).buildNow(level);
 			});
 			shot(context, sp, server, Vec3.atCenterOf(pole).add(5, 4, -6), Vec3.atCenterOf(pole).add(0, 2, 0), "structures-flagpole");
-			// Arches (big stone, small stone, big sandstone), each with its pumpkin on a boulder.
+			// Arches (big stone, small stone, big sandstone, big snow brick), each with its pumpkin on a boulder.
 			int n = 0;
 			for (Object[] arch : new Object[][] {{SitePiece.Part.ARCH, SitePiece.STONE}, {SitePiece.Part.SMALL_ARCH, SitePiece.STONE},
-					{SitePiece.Part.ARCH, SitePiece.SANDSTONE}}) {
+					{SitePiece.Part.ARCH, SitePiece.SANDSTONE}, {SitePiece.Part.ARCH, SitePiece.SNOW}}) {
 				SitePiece.Part part = (SitePiece.Part) arch[0];
 				int stone = (int) arch[1];
 				BlockPos a = base.offset(0, 0, -40 - 40 * n);
@@ -116,7 +116,7 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 					new SitePiece(SitePiece.Part.PUMPKIN, pumpkin, p.above(1), Direction.WEST, stone, 13L).buildNow(level);
 					new SitePiece(part, a.above(), pumpkin, Direction.EAST, stone, 17L).buildNow(level);
 				});
-				String name = "structures-" + (part == SitePiece.Part.ARCH ? "arch" : "small-arch") + (stone == SitePiece.SANDSTONE ? "-sandstone" : "");
+				String name = "structures-" + (part == SitePiece.Part.ARCH ? "arch" : "small-arch") + (stone == SitePiece.SANDSTONE ? "-sandstone" : stone == SitePiece.SNOW ? "-snow" : "");
 				shot(context, sp, server, Vec3.atCenterOf(a).add(-5, 3, -6), Vec3.atCenterOf(a).add(0, 2.5, 0), name);
 				shot(context, sp, server, Vec3.atCenterOf(a).add(-7, 2.6, 0.01), Vec3.atCenterOf(pumpkin), name + "-behind");
 				shot(context, sp, server, Vec3.atCenterOf(pumpkin).add(-5, 2, -5), Vec3.atCenterOf(pumpkin), "structures-pumpkin" + (n == 0 ? "" : "-" + n));

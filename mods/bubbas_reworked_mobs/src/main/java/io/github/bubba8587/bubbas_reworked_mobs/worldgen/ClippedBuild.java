@@ -49,7 +49,7 @@ public class ClippedBuild {
 		return level.getFluidState(pos).isEmpty() ? pos.getY() : Integer.MIN_VALUE;
 	}
 
-	/** Clearing scans this far up a column at most (the tallest trees), and stops after this much open air. */
+	/** Clearing scans this far up a column at most (the tallest trees); past this much open air it takes only logs and leaves. */
 	private static final int CLEAR_SCAN = 48;
 	private static final int CLEAR_OPEN = 8;
 
@@ -72,15 +72,19 @@ public class ClippedBuild {
 			return;
 		}
 		// up from the ground until clear sky: no heightmap, since a finished chunk's worldgen heightmaps are stale
+		// past an open gap only tree parts go: a branch overhanging from a neighbouring trunk
 		int open = 0;
-		for (int y = g + 1; y <= g + CLEAR_SCAN && y < level.getMaxY() && open < CLEAR_OPEN; y++) {
+		for (int y = g + 1; y <= g + CLEAR_SCAN && y < level.getMaxY(); y++) {
 			BlockState state = level.getBlockState(new BlockPos(x, y, z));
 			if (state.isAir()) {
 				open++;
 				continue;
 			}
-			open = 0;
-			if (inside(x, y, z) && cover(state)) {
+			boolean tree = state.is(net.minecraft.tags.BlockTags.LOGS) || state.is(net.minecraft.tags.BlockTags.LEAVES);
+			if (open < CLEAR_OPEN) {
+				open = 0;
+			}
+			if (inside(x, y, z) && (open < CLEAR_OPEN ? cover(state) : tree && !placed.contains(new BlockPos(x, y, z)))) {
 				put(x, y, z, Blocks.AIR.defaultBlockState());
 			}
 		}
@@ -88,6 +92,7 @@ public class ClippedBuild {
 
 	private final java.util.Set<BlockPos> fences = new java.util.HashSet<>();
 	private final java.util.Set<BlockPos> plants = new java.util.HashSet<>();
+	private final java.util.Set<BlockPos> placed = new java.util.HashSet<>();
 
 	/** A neighbouring chunk's column: its leaves and vines over the ground go, where this chunk may write. */
 	private void clearCanopy(int x, int z) {
@@ -137,6 +142,9 @@ public class ClippedBuild {
 			BlockPos pos = new BlockPos(x, y, z);
 			BlockState was = level.getBlockState(pos);
 			level.setBlock(pos, state, FLAGS);
+			if (!state.isAir()) {
+				placed.add(pos);
+			}
 			if (was != state && (was.is(net.minecraft.tags.BlockTags.LOGS) || was.is(net.minecraft.tags.BlockTags.LEAVES))) {
 				wakeLeaves(pos);
 			}

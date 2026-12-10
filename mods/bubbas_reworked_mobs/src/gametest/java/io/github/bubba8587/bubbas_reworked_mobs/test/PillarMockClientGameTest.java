@@ -159,7 +159,6 @@ public class PillarMockClientGameTest implements FabricClientGameTest {
 	private static void shot(ClientGameTestContext context, TestSingleplayerContext sp, TestServerContext server, double x, double y, double z, float yaw, float pitch, String name) {
 		tp(context, sp, server, x, y, z, yaw, pitch);
 		context.waitTicks(10);
-		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.takeScreenshot(name);
 	}
 

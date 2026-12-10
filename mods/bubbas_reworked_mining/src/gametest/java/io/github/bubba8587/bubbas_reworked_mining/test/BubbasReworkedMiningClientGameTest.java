@@ -73,7 +73,6 @@ public class BubbasReworkedMiningClientGameTest implements FabricClientGameTest 
 				for (int slot : new int[] {1, 0}) {
 					select(context, server, slot);
 					context.waitTicks(30);
-					context.runOnClient(mc -> mc.gui.toastManager().clear());
 					context.takeScreenshot((slot == 1 ? "quartz-held-pickaxe" : "quartz-held-sword") + suffix);
 				}
 				server.runOnServer(s -> {
@@ -113,7 +112,6 @@ public class BubbasReworkedMiningClientGameTest implements FabricClientGameTest 
 			if (mc.gui.hud.isHidden() == shown) {
 				mc.gui.hud.toggle();
 			}
-			mc.gui.toastManager().clear();
 		});
 	}
 

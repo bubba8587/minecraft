@@ -3,7 +3,7 @@ package io.github.bubba8587.bubbas_reworked_mobs.client.spider;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
+import net.minecraft.util.RandomSource;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.bubba8587.bubbas_reworked_mobs.spider.SilkCocoon;
@@ -67,7 +67,7 @@ public class SilkCocoonRenderer extends EntityRenderer<SilkCocoon, SilkCocoonRen
 	private static List<PixelStrands.Pixel> build(SilkCocoon cocoon, Entity victim, double texel) {
 		List<PixelStrands.Pixel> out = new ArrayList<>();
 		Vec3 base = cocoon.position();
-		Random rnd = new Random(cocoon.getUUID().hashCode());
+		RandomSource rnd = RandomSource.create(cocoon.getUUID().hashCode());
 		double keep = Math.max(0.15, cocoon.silk() / SpiderTuning.COCOON_SILK);
 		Vec3 up = new Vec3(0.0, 1.0, 0.0);
 		Vec3 axis;
