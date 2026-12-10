@@ -44,24 +44,6 @@ public final class TestCleanup {
 		}
 	}
 
-	/** Blocks a test built over its own area (camps rise 22 above their floor): no other test's area is above it. */
-	public static void clearAbove(ServerLevel level, BoundingBox box) {
-		int top = Math.min(box.maxY() + ABOVE, level.getMaxY());
-		net.minecraft.core.BlockPos.MutableBlockPos at = new net.minecraft.core.BlockPos.MutableBlockPos();
-		net.minecraft.world.level.block.state.BlockState air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
-		for (int x = box.minX(); x <= box.maxX(); x++) {
-			for (int z = box.minZ(); z <= box.maxZ(); z++) {
-				for (int y = box.maxY() + 1; y <= top; y++) {
-					if (!level.getBlockState(at.set(x, y, z)).isAir()) {
-						level.setBlock(at, air, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
-					}
-				}
-			}
-		}
-	}
-
-	private static final int ABOVE = 32;
-
 	/** Called by {@code TestAreaCleanupMixin} once {@code info} is done. */
 	public static void run(GameTestInfo info) {
 		List<Runnable> actions;

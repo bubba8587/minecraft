@@ -62,7 +62,7 @@ public class CampMindsGameTest {
 	}
 
 	/** A camp zombie that drowns into a drowned stays a camp member: its camp tags (vanilla's) and its home (ours), and its mind runs. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 100)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 100)
 	public void convertedMemberKeepsItsCampAndHome(GameTestHelper helper) {
 		Zombie zombie = campZombie(helper, HOME, HOME);
 		zombie.addTag(CampTuning.FLOOR_TAG + ":0");
@@ -80,7 +80,7 @@ public class CampMindsGameTest {
 	 * Lured past the leash, a camp zombie walks home ignoring the player; hit, it turns and fights within a second and
 	 * lands a blow; once the player is no foe (creative), it walks home again within a second.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 400)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 400)
 	public void hitWhileWalkingHomeFightsBack(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		Zombie zombie = campZombie(helper, LURED, HOME);
@@ -129,7 +129,7 @@ public class CampMindsGameTest {
 	 * Chasing a player past its 32-block leash, a camp zombie stops at the edge and stares: no target, no steps, its
 	 * head on the player after the beat, for 2-4 s; then it walks home.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 400)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 400)
 	public void atItsLeashItStaresThenWalksHome(GameTestHelper helper) {
 		ServerPlayer[] player = new ServerPlayer[1];
 		Zombie zombie = chasingAtTheLeash(helper, player);
@@ -169,7 +169,7 @@ public class CampMindsGameTest {
 	}
 
 	/** Staring at the leash, a camp zombie chases again once the player steps back inside the leash (23.5 from home). */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 300)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 300)
 	public void staringItChasesAPlayerWhoComesBack(GameTestHelper helper) {
 		ServerPlayer[] player = new ServerPlayer[1];
 		Zombie zombie = chasingAtTheLeash(helper, player);
@@ -193,7 +193,7 @@ public class CampMindsGameTest {
 	 * Walled off from home (glass all round it), a camp zombie gives up within about 5 s of walking (stranded, well
 	 * inside its 60 s limit), stays put for its stranded time, then tries again.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 900)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 900)
 	public void walledOffFromHomeGivesUp(GameTestHelper helper) {
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
@@ -253,7 +253,7 @@ public class CampMindsGameTest {
 	 * A patrol leader with no companion near goes alone (it no longer stops for life); once one is back beside it, it
 	 * patrols again when its alone time is up and hands its step to the companion.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:patrol_walk", structure = CampsGameTest.FIELD, maxTicks = 700)
+	@GameTest(environment = "bubbas_reworked_mobs-test:patrol_walk", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 700)
 	public void aLonePatrolMemberPatrolsAgainLater(GameTestHelper helper) {
 		Zombie leader = patrolZombie(helper, helper.absoluteVec(new Vec3(16.5, 8.0, 24.5)), true);
 		Zombie[] follower = new Zombie[1];
@@ -290,7 +290,7 @@ public class CampMindsGameTest {
 	 * A ranged camp member at its 32-block leash keeps its target and shoots while staring without stepping further,
 	 * then drops its target and walks home.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 400)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 400)
 	public void rangedMemberShootsWhileStaringWithoutAdvancing(GameTestHelper helper) {
 		Mob skeleton = campSkeleton(helper, LURED, HOME, 4);
 		ServerPlayer player = player(helper, new Vec3(16.5, 8.0, 44.5));

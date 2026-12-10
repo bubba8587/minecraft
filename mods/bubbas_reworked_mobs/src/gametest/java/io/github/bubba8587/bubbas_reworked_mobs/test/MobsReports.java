@@ -130,7 +130,7 @@ public class MobsReports {
 	}
 
 	/** A camp zombie lured past its leash stares, walks home, is hit and fights back, then walks home once the player is no foe. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 1500)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 1500)
 	public void walkingHome(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		Zombie zombie = CampMindsGameTest.campZombie(helper, CampMindsGameTest.LURED, CampMindsGameTest.HOME);

@@ -1,6 +1,7 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
+import io.github.bubba8587.shared.test.TestWalls;
 import io.github.bubba8587.bubbas_reworked_mobs.grave.CryptYardPiece;
 import io.github.bubba8587.bubbas_reworked_mobs.grave.GraveyardCommand;
 import io.github.bubba8587.bubbas_reworked_mobs.grave.Wisps;
@@ -13,9 +14,9 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /** Will-o-wisps: a yard counts as found once a player walks into it. Milestone. */
 public class WispsGameTest {
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 100)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 100)
 	public void walkingIntoAYardFindsIt(GameTestHelper helper) {
-		CryptYardPiece piece = GraveyardCommand.build(helper.getLevel(), helper.absolutePos(new BlockPos(16, 7, 2)), false, 51L, 15, 13);
+		CryptYardPiece piece = TestWalls.inside(helper, GraveyardCommand.build(helper.getLevel(), helper.absolutePos(new BlockPos(16, 7, 2)), false, 51L, 15, 13));
 		long id = ChunkPos.containing(piece.gate()).pack();
 		helper.assertTrue(Wisps.yards(helper.getLevel()).containsKey(id), "the built yard is registered");
 		ServerPlayer player = TestPlayers.survival(helper);

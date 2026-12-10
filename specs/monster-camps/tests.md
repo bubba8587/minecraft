@@ -34,7 +34,7 @@ The server tests' "a zombie can walk from A to B" checks plan one path with `Wal
 
 - **Client part `patrols`** (`PatrolsClientGameTest`): at night, foot patrols (`patrol-foot-zombie`, `-skeleton`) and mounted ones (`patrol-mounted-zombie`, `-skeleton`, `-husk`), front and `-side`, close enough to see the banner and spears; prints how far a mounted leader rides in 100 ticks. Part `campsurvey` (only when named) prints just the frequency survey and patrol territory coverage.
 - **Core:** `ReworkedMobsCoreGameTest.campRosterAppearsWithALeader` (body in `CampsGameTest.rosterAppearsWithALeader`): a survival player near a small skeleton camp makes 3 + 1 appear: exactly one leader, larger, tougher, iron chestplate, no banner.
-- **Milestone `CampsGameTest`** (on their own deep 32 x 48 field, `camp_field`, so the camp box doesn't spill into neighbouring tests):
+- **Milestone `CampsGameTest`** (on their own 48 x 48 field, `camp_field`, with sky access; every camp they build is checked to stay inside the test's walls, `specs/quality/test-isolation.md`):
   - `bannersAreTheKey`: break every banner → disarmed, roster removal counted, never resets; another kind's banner doesn't arm it; put the kind's banner back → re-armed, resets at the next check;
   - `aLitFireQuietsTheCamp`: lit campfire, no roster; fire out, roster appears; lit again after clearing, no reset;
   - `campsHaveShadeAndARoom`: every shade spot is roofed, at least 4 are in the room and 2 above ground; a zombie on the tunnel's stairs can walk down into the room (`roomSpot()`);

@@ -1,6 +1,7 @@
 // dte:C1,B15
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
+import io.github.bubba8587.shared.test.TestWalls;
 import java.util.List;
 
 import io.github.bubba8587.bubbas_reworked_mobs.grave.CryptYardPiece;
@@ -46,7 +47,7 @@ public class GravesGameTest {
 		ServerLevel level = helper.getLevel();
 		// 19 wide (six grave columns) so that graves skipped at a chunk border, which falls differently wherever the
 		// test field is, still leave several.
-		CryptYardPiece piece = GraveyardCommand.build(level, helper.absolutePos(new BlockPos(11, 0, 1)), false, 4242L, 19, 13);
+		CryptYardPiece piece = TestWalls.inside(helper, GraveyardCommand.build(level, helper.absolutePos(new BlockPos(11, 0, 1)), false, 4242L, 19, 13));
 		BoundingBox box = piece.getBoundingBox();
 		int stones = 0;
 		int sleepers = 0;
@@ -186,14 +187,14 @@ public class GravesGameTest {
 	}
 
 	/** Every block of a built yard (with a crypt) can stay where it is: no candle, lantern, sign or plant without support. */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 20)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 20)
 	public void everyYardBlockIsSupported(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		List<String> loose = new java.util.ArrayList<>();
 		for (YardKinds.Wealth wealth : YardKinds.Wealth.values()) {
 			io.github.bubba8587.shared.test.SettledLight.now(helper); // light the weeds are placed by
-			CryptYardPiece piece = GraveyardCommand.build(level, helper.absolutePos(new BlockPos(16, 7, 1)), 900L + wealth.ordinal(), 15, 13, true,
-					YardKinds.State.OVERGROWN, wealth);
+			CryptYardPiece piece = TestWalls.inside(helper, GraveyardCommand.build(level, helper.absolutePos(new BlockPos(16, 7, 1)), 900L + wealth.ordinal(), 15, 13, true,
+					YardKinds.State.OVERGROWN, wealth));
 			loose.addAll(CampsGameTest.unsupported(helper, piece.getBoundingBox()));
 		}
 		helper.assertTrue(loose.isEmpty(), "blocks that would pop off: " + loose.subList(0, Math.min(12, loose.size())));
@@ -205,7 +206,7 @@ public class GravesGameTest {
 	 * command build (ClippedBuild.buildNow: yards, camps, trader posts) leaves no pending block entity for vanilla to
 	 * promote onto its new blocks later (its "DUMMY block entity" warning).
 	 */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 20)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 20)
 	public void commandBuildsLeaveNoPendingBlockEntities(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos gate = helper.absolutePos(new BlockPos(16, 7, 1));
@@ -220,18 +221,18 @@ public class GravesGameTest {
 		tag.putString("id", "DUMMY");
 		chunk.setBlockEntityNbt(tag);
 		helper.assertTrue(chunk.getBlockEntitiesPos().size() > chunk.getBlockEntities().size(), "set up: a pending block entity under the yard");
-		GraveyardCommand.build(level, gate, 77L, 15, 13, true, YardKinds.State.OVERGROWN, YardKinds.Wealth.FAMILY);
+		TestWalls.inside(helper, GraveyardCommand.build(level, gate, 77L, 15, 13, true, YardKinds.State.OVERGROWN, YardKinds.Wealth.FAMILY));
 		helper.assertValueEqual(chunk.getBlockEntitiesPos().size(), chunk.getBlockEntities().size(), "block entities with pending ones left");
 		helper.succeed();
 	}
 
 	/** A crypt built with nothing round it is closed in: from the inside, open space never leaks out past the crypt's walls, floor or roof. */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 20)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 20)
 	public void cryptsAreClosedInWithoutGround(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		for (YardKinds.Wealth wealth : YardKinds.Wealth.values()) {
-			CryptYardPiece piece = GraveyardCommand.build(level, helper.absolutePos(new BlockPos(16, 7, 1)), 1900L + wealth.ordinal(), 15, 13, true,
-					YardKinds.State.OVERGROWN, wealth);
+			CryptYardPiece piece = TestWalls.inside(helper, GraveyardCommand.build(level, helper.absolutePos(new BlockPos(16, 7, 1)), 1900L + wealth.ordinal(), 15, 13, true,
+					YardKinds.State.OVERGROWN, wealth));
 			net.minecraft.world.level.levelgen.structure.BoundingBox box = piece.getBoundingBox();
 			int top = piece.gate().getY() - 2;
 			java.util.ArrayDeque<BlockPos> open = new java.util.ArrayDeque<>(List.of(piece.vaultCentre()));
@@ -255,7 +256,7 @@ public class GravesGameTest {
 	 * Warding statues in crypt wings (specs/graveyards.md): every wealth's crypts plan statue spots; without Bubba's
 	 * Totems & Artifacts none is placed and the crypt builds as before.
 	 */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 20)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 20)
 	public void cryptWardStatueSpots(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos gate = helper.absolutePos(new BlockPos(16, 7, 1));
@@ -275,7 +276,7 @@ public class GravesGameTest {
 	 * A crypt yard cut by chunk borders builds block for block and chest for chest the same as the same yard built in one
 	 * go, whichever chunks hold its chests (each wealth, two seeds): every chunk makes the same random choices.
 	 */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 20)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 20)
 	public void cryptYardIsTheSameAcrossChunkBorders(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos gate = helper.absolutePos(new BlockPos(16, 7, 1));

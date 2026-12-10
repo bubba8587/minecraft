@@ -17,7 +17,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 /** Drowned sleepers in shipwrecks. Milestone. */
 public class ShipwreckCrewGameTest {
 	/** A vanilla full shipwreck, built as worldgen builds it, carries a drowned crew below decks. */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 20)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 20)
 	public void shipwrecksHaveADrownedCrew(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos at = helper.absolutePos(new BlockPos(12, 8, 6));

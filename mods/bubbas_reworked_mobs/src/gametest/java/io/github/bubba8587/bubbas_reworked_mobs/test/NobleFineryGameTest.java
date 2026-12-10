@@ -1,6 +1,7 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
+import io.github.bubba8587.shared.test.TestWalls;
 import io.github.bubba8587.bubbas_reworked_mobs.grave.CryptYardPiece;
 import io.github.bubba8587.bubbas_reworked_mobs.grave.GraveyardCommand;
 import io.github.bubba8587.bubbas_reworked_mobs.grave.YardKinds;
@@ -15,11 +16,11 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /** Noble dead in gemmed armor (Infused Gems): some of them. Milestone. */
 public class NobleFineryGameTest {
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 20)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 20)
 	public void nobleDeadWearGems(GameTestHelper helper) {
 		var level = helper.getLevel();
-		CryptYardPiece piece = GraveyardCommand.build(level, helper.absolutePos(new BlockPos(16, 7, 1)), 71L, 15, 13, true, YardKinds.State.OVERGROWN,
-				YardKinds.Wealth.NOBLE);
+		CryptYardPiece piece = TestWalls.inside(helper, GraveyardCommand.build(level, helper.absolutePos(new BlockPos(16, 7, 1)), 71L, 15, 13, true, YardKinds.State.OVERGROWN,
+				YardKinds.Wealth.NOBLE));
 		BoundingBox box = piece.getBoundingBox();
 		int armoured = 0;
 		int gemmed = 0;

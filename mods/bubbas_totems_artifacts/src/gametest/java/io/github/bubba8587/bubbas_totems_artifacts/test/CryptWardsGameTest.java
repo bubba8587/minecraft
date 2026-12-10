@@ -83,8 +83,8 @@ public class CryptWardsGameTest {
 				while (spots(level, gate, seed, wealth).size() < wings) {
 					seed++;
 				}
-				var piece = io.github.bubba8587.bubbas_reworked_mobs.grave.GraveyardCommand.build(level, gate, seed, 15, 13, true,
-						io.github.bubba8587.bubbas_reworked_mobs.grave.YardKinds.State.OVERGROWN, wealth);
+				var piece = io.github.bubba8587.shared.test.TestWalls.inside(helper, io.github.bubba8587.bubbas_reworked_mobs.grave.GraveyardCommand.build(level, gate, seed, 15, 13, true,
+						io.github.bubba8587.bubbas_reworked_mobs.grave.YardKinds.State.OVERGROWN, wealth));
 				var spots = piece.wardSpots();
 				helper.assertTrue(spots.size() == wings, wealth + ": " + spots.size() + " statue spots, expected " + wings);
 				List<BlockPos> placed = new ArrayList<>();

@@ -1,6 +1,7 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
+import io.github.bubba8587.shared.test.TestWalls;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,7 +44,7 @@ public class TraderPostGameTest {
 		for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY() - 1, box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 			level.setBlock(pos, pos.getY() == c.getY() - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
 		}
-		return TraderPostCommand.build(level, c, seed);
+		return TestWalls.inside(helper, TraderPostCommand.build(level, c, seed));
 	}
 
 	/** The first seed (from {@code from}) whose plan has this many pens and a wagon or not. */
@@ -57,7 +58,7 @@ public class TraderPostGameTest {
 		throw helper.assertionException("no seed with " + pens + " pens, wagon " + wagon);
 	}
 
-	@GameTest(structure = FIELD, maxTicks = 1)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 1)
 	public void traderPostBiomes(GameTestHelper helper) {
 		var biomes = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
 		TagKey<Biome> tag = TagKey.create(Registries.BIOME, io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs.id("has_structure/trader_post"));
@@ -73,7 +74,7 @@ public class TraderPostGameTest {
 		helper.succeed();
 	}
 
-	@GameTest(structure = FIELD, maxTicks = 1)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 1)
 	public void postPiecesNeverOverlap(GameTestHelper helper) {
 		List<String> faults = new ArrayList<>();
 		for (long seed = 0; seed < 300; seed++) {
@@ -96,7 +97,7 @@ public class TraderPostGameTest {
 		helper.succeed();
 	}
 
-	@GameTest(structure = FIELD, maxTicks = 5)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 5)
 	public void everyPostBlockIsSupportedAndFencesEndCleanly(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		List<String> faults = new ArrayList<>();
@@ -119,7 +120,7 @@ public class TraderPostGameTest {
 	 * The trader's cache: some posts and not others, an oxidized copper chest with its loot table, one under the
 	 * floor beneath the stall's rug, covered (no tell), its lid free to open.
 	 */
-	@GameTest(structure = FIELD, maxTicks = 5)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 5)
 	public void somePostsHideACache(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		int with = 0;
@@ -141,7 +142,7 @@ public class TraderPostGameTest {
 		helper.succeed();
 	}
 
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void postCanBeWalkedThrough(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		TraderPostPiece piece = post(helper, seedWith(helper, 2, true, 0));
@@ -167,7 +168,7 @@ public class TraderPostGameTest {
 		});
 	}
 
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 60)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 60)
 	public void traderArrivesWithLlamasPenned(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		for (int pens : new int[] { 2, 1 }) {
@@ -194,7 +195,7 @@ public class TraderPostGameTest {
 		helper.succeed();
 	}
 
-	@GameTest(structure = FIELD, maxTicks = 40)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 40)
 	public void tetheredLlamasLeaveWhenTheirStayIsUp(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		TraderPostPiece piece = post(helper, seedWith(helper, 2, false, 0));
@@ -220,7 +221,7 @@ public class TraderPostGameTest {
 		});
 	}
 
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void vanillaPlacementWithoutANearbyPost(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		TraderPostPiece piece = post(helper, 5L);

@@ -59,7 +59,7 @@ public class CampPatrolsGameTest {
 	private static final int FAR = 10;
 
 	private static CampSite camp(GameTestHelper helper, CampKind kind, long seed) {
-		CampPiece piece = CampCommand.build(helper.getLevel(), helper.absolutePos(CENTRE), kind, CampTuning.Size.SMALL, seed);
+		CampPiece piece = CampsGameTest.build(helper, helper.absolutePos(CENTRE), kind, CampTuning.Size.SMALL, seed);
 		for (CampSite site : CampSites.all(helper.getLevel())) {
 			if (site.centre().equals(piece.centre())) {
 				return site;
@@ -106,7 +106,7 @@ public class CampPatrolsGameTest {
 	}
 
 	/** At night a player in an armed camp's territory gets a patrol of its kind, size-scaled, led by one banner carrier. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 5)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 5)
 	public void patrolSpawnsFromAnArmedCamp(GameTestHelper helper) {
 		CampSite site = camp(helper, CampKind.SKELETON, 21L);
 		ServerPlayer player = player(helper);
@@ -131,7 +131,7 @@ public class CampPatrolsGameTest {
 	}
 
 	/** No patrol from a disarmed camp (banners broken) or one quieted by a lit fire. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 5)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 5)
 	public void noPatrolFromADisarmedOrQuietCamp(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampSite site = camp(helper, CampKind.ZOMBIE, 23L);
@@ -159,7 +159,7 @@ public class CampPatrolsGameTest {
 	}
 
 	/** Outside every territory there is no camp to send one, and a ward round the player stops the spawn. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 5)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 5)
 	public void noPatrolOutsideTerritoryOrInAWard(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampSite site = camp(helper, CampKind.SKELETON, 25L);
@@ -179,7 +179,7 @@ public class CampPatrolsGameTest {
 	}
 
 	/** The leader's map (its drop chance aside) is a filled map centred on its camp with the camp marked; it never drops its banner. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 20)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 20)
 	public void leaderDropsAMapNotItsBanner(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampSite site = camp(helper, CampKind.ZOMBIE, 27L);
@@ -207,7 +207,7 @@ public class CampPatrolsGameTest {
 	}
 
 	/** On the move, the members keep within reach of the leader (its own batch: no other test's players to chase). */
-	@GameTest(environment = "bubbas_reworked_mobs-test:patrol_walk", structure = CampsGameTest.FIELD, maxTicks = 600)
+	@GameTest(environment = "bubbas_reworked_mobs-test:patrol_walk", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 600)
 	public void membersStayNearTheLeader(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampSite site = camp(helper, CampKind.ZOMBIE, 29L);
@@ -235,7 +235,7 @@ public class CampPatrolsGameTest {
 	}
 
 	/** A mounted patrol has riders: zombies on zombie horses, skeletons on skeleton horses, husks on camel husks with a parched. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 5)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 5)
 	public void mountedPatrolHasRiders(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampSite site = camp(helper, CampKind.HUSK, 31L);
@@ -285,7 +285,7 @@ public class CampPatrolsGameTest {
 	 * patrol is still the camp's; once that patrol is gone it sends another. An old save (no patrol field) reads as no
 	 * patrol. Own environment: the reload swaps every camp of the level for its saved copy.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:patrol_save", structure = CampsGameTest.FIELD, maxTicks = 5)
+	@GameTest(environment = "bubbas_reworked_mobs-test:patrol_save", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 5)
 	public void patrolStateSurvivesAReload(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampSite site = camp(helper, CampKind.SKELETON, 35L);
@@ -343,7 +343,7 @@ public class CampPatrolsGameTest {
 	 * the ground, so no light reaches the spawn spots (patrols also need block light 8 or less): the ward alone keeps
 	 * them off. With two of the four spawn squares warded patrols still come, on the other side; with all four, none.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 5)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 5)
 	public void noPatrolSpawnsInAFireWard(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		ServerPlayer player = player(helper);
@@ -394,7 +394,7 @@ public class CampPatrolsGameTest {
 	}
 
 	/** A dying patrol leader can drop its camp map. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 5)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 5)
 	public void leadersCanDropAMap(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampSite site = farCamp(helper, CampKind.ZOMBIE, -90);
@@ -419,7 +419,7 @@ public class CampPatrolsGameTest {
 	}
 
 	/** A patrol walking a strip of land between two lakes for 300 ticks never steps into the water (its steps are vanilla land spots). */
-	@GameTest(environment = "bubbas_reworked_mobs-test:patrol_walk", structure = CampsGameTest.FIELD, maxTicks = 600)
+	@GameTest(environment = "bubbas_reworked_mobs-test:patrol_walk", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 600)
 	public void patrolBesideALakeStaysDry(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		for (int x = 1; x <= 30; x++) {
@@ -458,7 +458,7 @@ public class CampPatrolsGameTest {
 	}
 
 	/** A skeleton patrol's leader burns in full daylight like its followers: its banner is in its off-hand, not on its head. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_noon", structure = CampsGameTest.FIELD, maxTicks = 300)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_noon", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 300)
 	public void skeletonLeaderBurnsInDaylight(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampSite site = farCamp(helper, CampKind.SKELETON, -100);

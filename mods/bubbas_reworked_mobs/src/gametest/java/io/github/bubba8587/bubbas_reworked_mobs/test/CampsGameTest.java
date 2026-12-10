@@ -1,6 +1,7 @@
 // dte:C1,B15,B17,B21
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
+import io.github.bubba8587.shared.test.TestWalls;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,10 +41,22 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 public class CampsGameTest {
 	/** A deep 32 x 48 field (crypt yards fit too): camps (box out to 10 from the centre, room 5 down) stay inside it, away from other tests. */
 	static final String FIELD = "bubbas_reworked_mobs-test:camp_field";
+	/** Room for a large camp moved through all 16 offsets to the chunk grid. */
+	static final String WIDE_FIELD = "bubbas_reworked_mobs-test:camp_field_wide";
+
+	/** Builds a camp in a test, failing it unless the camp stays inside the test's barrier walls (specs/quality/test-isolation.md). */
+	static CampPiece build(GameTestHelper helper, BlockPos at, CampKind kind, CampTuning.Size size, long seed) {
+		int top = helper.getLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 1;
+		helper.assertFalse(helper.getLevel().getBlockState(new BlockPos(at.getX(), top, at.getZ())).is(net.minecraft.world.level.block.Blocks.BARRIER),
+				"the camp would stand on the test's barrier roof: give its @GameTest skyAccess = true");
+		CampPiece piece = CampCommand.build(helper.getLevel(), at, kind, size, seed);
+		TestWalls.assertInside(helper, piece.getBoundingBox(), "a " + size.id() + " " + kind.id() + " camp");
+		return piece;
+	}
 	private static final BlockPos CENTRE = new BlockPos(16, 8, 16);
 
 	private static CampPiece camp(GameTestHelper helper, CampKind kind, long seed) {
-		return CampCommand.build(helper.getLevel(), helper.absolutePos(CENTRE), kind, CampTuning.Size.SMALL, seed);
+		return CampsGameTest.build(helper, helper.absolutePos(CENTRE), kind, CampTuning.Size.SMALL, seed);
 	}
 
 	private static CampSite site(GameTestHelper helper, CampPiece piece) {
@@ -66,7 +79,7 @@ public class CampsGameTest {
 	}
 
 	/** Every camp biome gives its kind: husks in desert and badlands, bogged in swamps, strays in every snowy one, else skeleton or zombie. */
-	@GameTest(structure = FIELD, maxTicks = 1)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 1)
 	public void campKindFollowsTheBiome(GameTestHelper helper) {
 		var biomes = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
 		Object[][] cases = {
@@ -138,7 +151,7 @@ public class CampsGameTest {
 	 * Breaking every banner stops a cleared camp for good (it never resets); a banner of another kind put in the area
 	 * doesn't arm it, but putting one of its own banners back re-arms it, and it resets at the next check.
 	 */
-	@GameTest(structure = FIELD, maxTicks = 40)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 40)
 	public void bannersAreTheKey(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = camp(helper, CampKind.ZOMBIE, 11L);
@@ -174,7 +187,7 @@ public class CampsGameTest {
 	 * the roster appear once (captain plus {@link CampTuning#OUTPOST_ROSTER}, lookouts on the top floor); its banners
 	 * are the key (all gone: disarmed, no reset; one back: re-armed, sure to reset); one with no banner gets one.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = FIELD, maxTicks = 120)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = FIELD, skyAccess = true, maxTicks = 120)
 	public void outpostIsACampOfPillagers(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos corner = helper.absolutePos(new BlockPos(8, 7, 16));
@@ -238,7 +251,7 @@ public class CampsGameTest {
 	 * Lighting a fire quiets a camp (owner): with a lit campfire in its area the roster doesn't appear and the camp
 	 * doesn't reset; put the fire out and both work again.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = FIELD, maxTicks = 120)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = FIELD, skyAccess = true, maxTicks = 120)
 	public void aLitFireQuietsTheCamp(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = camp(helper, CampKind.SKELETON, 17L);
@@ -281,10 +294,10 @@ public class CampsGameTest {
 	}
 
 	/** Every camp has shade to spare: the underground room (all its floor cells usable) plus the lean-to and the towers. */
-	@GameTest(structure = FIELD, maxTicks = 80)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 80)
 	public void campsHaveShadeAndARoom(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		CampPiece piece = CampCommand.build(level, helper.absolutePos(CENTRE), CampKind.ZOMBIE, CampTuning.Size.SMALL, 23L);
+		CampPiece piece = CampsGameTest.build(helper, helper.absolutePos(CENTRE), CampKind.ZOMBIE, CampTuning.Size.SMALL, 23L);
 		CampSite site = site(helper, piece);
 		io.github.bubba8587.shared.test.SettledLight.now(helper);
 		shadeCounted(helper, level, piece, site);
@@ -319,10 +332,10 @@ public class CampsGameTest {
 	 * the clearing beside the fire, every kind and size, several seeds each (the field is put back between camps), and
 	 * once each on land rising round the camp.
 	 */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void zombieCanClimbOutOfTheRoom(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		BlockPos at = helper.absolutePos(new BlockPos(16, 8, 24));
+		BlockPos at = helper.absolutePos(new BlockPos(24, 8, 24));
 		List<String> stuck = new ArrayList<>();
 		int tried = 0;
 		for (CampKind kind : CampKind.values()) {
@@ -336,7 +349,7 @@ public class CampsGameTest {
 						bowl(helper); // land rising round the camp
 					}
 					long s = seed * 104729L + kind.ordinal() * 31L + size.ordinal();
-					CampPiece piece = CampCommand.build(level, at, kind, size, s);
+					CampPiece piece = CampsGameTest.build(helper, at, kind, size, s);
 					for (int k = 1; k <= 2; k++) {
 						BlockPos past = piece.tunnelTop().relative(piece.stairsOut(), k);
 						boolean flush = !level.getBlockState(past).getCollisionShape(level, past).isEmpty()
@@ -368,17 +381,17 @@ public class CampsGameTest {
 	 * Nether outpost rooms, the deepest: a zombie and a leader-sized one in the room can path up to the fire's open
 	 * side, every size, seeds 100 to 139 (the long walk past a fire on the far side of the tunnel).
 	 */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void outpostRoomWalksUpToTheFireOnManySeeds(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		BlockPos at = helper.absolutePos(new BlockPos(16, 8, 24));
+		BlockPos at = helper.absolutePos(new BlockPos(24, 8, 24));
 		List<String> stuck = new ArrayList<>();
 		int tried = 0;
 		for (CampTuning.Size size : CampTuning.Size.values()) {
 			for (long seed = 100; seed < 140; seed++) {
 				resetField(helper);
 				long s = seed * 104729L + CampKind.PIGLIN.ordinal() * 31L + size.ordinal();
-				CampPiece piece = CampCommand.build(level, at, CampKind.PIGLIN, size, s);
+				CampPiece piece = CampsGameTest.build(helper, at, CampKind.PIGLIN, size, s);
 				for (double scale : new double[] { 1.0, CampTuning.LEADER_SCALE }) {
 					String up = Walks.zombie(level, piece.roomSpot(), piece.fireSide(), scale, 1);
 					tried++;
@@ -400,10 +413,10 @@ public class CampsGameTest {
 	 * columns stand either side of an edge in some build, in both orders. The edges are placed from the camp, not the
 	 * world. Blocks compared, not their states: a fence's sides at a chunk edge follow build order, as in worldgen.
 	 */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void campsBuildTheSameInAnyChunkOrder(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		BlockPos at = helper.absolutePos(new BlockPos(16, 8, 24));
+		BlockPos at = helper.absolutePos(new BlockPos(24, 8, 24));
 		List<String> diffs = new ArrayList<>();
 		String[] builds = { "whole", "forwards", "backwards", "shifted forwards", "shifted backwards" };
 		for (CampKind kind : CampKind.values()) {
@@ -417,6 +430,7 @@ public class CampsGameTest {
 						int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 1;
 						CampPiece piece = new CampPiece(s, new BlockPos(at.getX(), ground, at.getZ()), kind, size, CampCommand.liveGround(level));
 						BoundingBox box = piece.getBoundingBox();
+						TestWalls.assertInside(helper, box, "a " + size.id() + " " + kind.id() + " camp");
 						int width = build == 0 ? Integer.MAX_VALUE / 4 : SLICE;
 						int shift = build >= 3 ? SLICE / 2 : 0;
 						int ox = at.getX() + shift;
@@ -468,10 +482,10 @@ public class CampsGameTest {
 	 * tether post, persistent, under the roof and off the roster. They are re-made only when the stable has none and
 	 * its post stands.
 	 */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void stablesHoldTetheredMounts(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		BlockPos at = helper.absolutePos(new BlockPos(16, 8, 24));
+		BlockPos at = helper.absolutePos(new BlockPos(24, 8, 24));
 		int medium = 0;
 		int mediumWith = 0;
 		List<String> largeWithout = new ArrayList<>();
@@ -500,7 +514,7 @@ public class CampsGameTest {
 				continue;
 			}
 			resetField(helper);
-			CampPiece piece = CampCommand.build(level, at, kind, CampTuning.Size.LARGE, 17L + kind.ordinal());
+			CampPiece piece = CampsGameTest.build(helper, at, kind, CampTuning.Size.LARGE, 17L + kind.ordinal());
 			CampSite site = site(helper, piece);
 			helper.assertTrue(site.hasStable() && piece.hasStable(), "a large camp's site knows its stable");
 			BlockPos post = piece.tetherPosts().getFirst();
@@ -546,17 +560,17 @@ public class CampsGameTest {
 	 * outside is marked to decay (vanilla's leaf distance 7) within 2 s; an oak just outside keeps its trunk and the
 	 * canopy over its own ground, but nothing of it hangs over the clearing.
 	 */
-	@GameTest(structure = FIELD, maxTicks = 60)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 60)
 	public void campClearsTheTreesInItsClearing(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		BlockPos at = helper.absolutePos(new BlockPos(16, 8, 24));
+		BlockPos at = helper.absolutePos(new BlockPos(24, 8, 24));
 		resetField(helper);
 		int r = CampTuning.Size.SMALL.radius;
 		BlockPos inside = at.offset(r - 2, 0, -2);
 		BlockPos outside = at.offset(-r - 3, 0, 1);
 		tree(level, inside, Blocks.BIRCH_LOG, Blocks.BIRCH_LEAVES);
 		tree(level, outside, Blocks.OAK_LOG, Blocks.OAK_LEAVES);
-		CampCommand.build(level, at, CampKind.ZOMBIE, CampTuning.Size.SMALL, 7L);
+		CampsGameTest.build(helper, at, CampKind.ZOMBIE, CampTuning.Size.SMALL, 7L);
 		List<String> faults = new ArrayList<>();
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-r - 7, 0, -r - 7), at.offset(r + 7, 16, r + 7))) {
 			double d = Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ());
@@ -593,10 +607,10 @@ public class CampsGameTest {
 	}
 
 	/** Chest tiers: the winding tower's chest in its core and the skull rock's (full and half-buried) at its back, each with its loot table. */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void towerAndSkullChestsHoldTheirLoot(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		BlockPos at = helper.absolutePos(new BlockPos(16, 8, 24));
+		BlockPos at = helper.absolutePos(new BlockPos(24, 8, 24));
 		record Case(String what, java.util.function.Function<CampPiece, BlockPos> chest, java.util.function.Predicate<CampPiece> wants, net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> loot) {
 		}
 		List<Case> cases = List.of(new Case("winding tower", CampPiece::windingChest, p -> p.windingChest() != null, io.github.bubba8587.bubbas_reworked_mobs.camp.Camps.CAMP_TOWER_LOOT),
@@ -609,7 +623,7 @@ public class CampsGameTest {
 					helper.assertTrue(++seed < 2000, "no large camp with a " + c.what());
 				}
 				resetField(helper);
-				CampPiece piece = CampCommand.build(level, at, kind, CampTuning.Size.LARGE, seed);
+				CampPiece piece = CampsGameTest.build(helper, at, kind, CampTuning.Size.LARGE, seed);
 				BlockPos chest = c.chest().apply(piece);
 				helper.assertTrue(level.getBlockEntity(chest) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity box && c.loot().equals(box.getLootTable()),
 						c.what() + " (" + kind.id() + " seed " + seed + "): a chest with " + c.loot().identifier() + " at " + chest.toShortString() + ", found "
@@ -690,22 +704,22 @@ public class CampsGameTest {
 
 	/** Re-reads the worldgen surface heightmap camps build from (a live chunk keeps it as first read). */
 	private static void reprimeSurface(GameTestHelper helper) {
-		BlockPos a = helper.absolutePos(new BlockPos(-MARGIN, 0, -MARGIN));
-		BlockPos b = helper.absolutePos(new BlockPos(31 + MARGIN, 0, 47 + MARGIN));
-		for (int cx = Math.min(a.getX(), b.getX()) >> 4; cx <= Math.max(a.getX(), b.getX()) >> 4; cx++) {
-			for (int cz = Math.min(a.getZ(), b.getZ()) >> 4; cz <= Math.max(a.getZ(), b.getZ()) >> 4; cz++) {
+		BoundingBox f = TestWalls.area(helper);
+		for (int cx = f.minX() >> 4; cx <= f.maxX() >> 4; cx++) {
+			for (int cz = f.minZ() >> 4; cz <= f.maxZ() >> 4; cz++) {
 				net.minecraft.world.level.levelgen.Heightmap.primeHeightmaps(helper.getLevel().getChunk(cx, cz),
 						java.util.EnumSet.of(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG));
 			}
 		}
 	}
 
-	/** Raises the field's ground round its middle (16, 24): a block per two blocks out past 6, three at most. */
+	/** Raises the field's ground round its middle: a block per two blocks out past 6, three at most. */
 	private static void bowl(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		for (int x = 0; x < 32; x++) {
-			for (int z = 0; z < 48; z++) {
-				int raise = Math.clamp((int) (Math.hypot(x - 16, z - 24) - 6.0) / 2, 0, 3);
+		BoundingBox f = TestWalls.area(helper);
+		for (int x = 0; x < f.getXSpan(); x++) {
+			for (int z = 0; z < f.getZSpan(); z++) {
+				int raise = Math.clamp((int) (Math.hypot(x - f.getXSpan() / 2, z - f.getZSpan() / 2) - 6.0) / 2, 0, 3);
 				for (int y = 8; y <= 7 + raise; y++) {
 					level.setBlock(helper.absolutePos(new BlockPos(x, y - 1, z)), Blocks.DIRT.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
 					level.setBlock(helper.absolutePos(new BlockPos(x, y, z)), Blocks.GRASS_BLOCK.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
@@ -715,20 +729,18 @@ public class CampsGameTest {
 		reprimeSurface(helper);
 	}
 
-	/** Round the field: the gap vanilla's test grid leaves between test areas (5 blocks), short of the next test's area. */
-	private static final int MARGIN = 5;
 	/** Under the field (its bottom is y 0): as deep as a camp's dungeon floors reach below its ground at y 7. */
 	private static final int UNDER = 20;
 
 	/**
 	 * Puts the camp field back as it was (stone, dirt, grass, air above), down through every block a camp's dungeon
-	 * reads or carves, clears what camps left round it, and removes the entities on it; never past {@link #MARGIN},
-	 * where another test stands.
+	 * reads or carves, and removes the entities on it; never past the test's walls, where another test stands.
 	 */
 	static void resetField(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		for (int x = -MARGIN; x < 32 + MARGIN; x++) {
-			for (int z = -MARGIN; z < 48 + MARGIN; z++) {
+		BoundingBox f = TestWalls.area(helper);
+		for (int x = 0; x < f.getXSpan(); x++) {
+			for (int z = 0; z < f.getZSpan(); z++) {
 				for (int y = -UNDER; y < 32; y++) {
 					var state = y < 5 ? Blocks.STONE.defaultBlockState() : y < 7 ? Blocks.DIRT.defaultBlockState() : y == 7 ? Blocks.GRASS_BLOCK.defaultBlockState()
 							: Blocks.AIR.defaultBlockState();
@@ -739,8 +751,8 @@ public class CampsGameTest {
 				}
 			}
 		}
-		BoundingBox box = new BoundingBox(helper.absolutePos(new BlockPos(-MARGIN, -UNDER, -MARGIN))).encapsulate(helper.absolutePos(new BlockPos(31 + MARGIN, 31, 47 + MARGIN)));
-		BoundingBox field = new BoundingBox(helper.absolutePos(new BlockPos(0, 0, 0))).encapsulate(helper.absolutePos(new BlockPos(31, 31, 47)));
+		BoundingBox box = new BoundingBox(f.minX(), f.minY() - UNDER, f.minZ(), f.maxX(), f.minY() + 31, f.maxZ());
+		BoundingBox field = new BoundingBox(f.minX(), f.minY(), f.minZ(), f.maxX(), f.minY() + 31, f.maxZ());
 		// the margin: only this field's camp mobs
 		for (Entity e : level.getEntitiesOfClass(Entity.class, net.minecraft.world.phys.AABB.of(box), e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
 			boolean ours = field.isInside(e.blockPosition()) || !(e instanceof net.minecraft.world.entity.Mob mob)
@@ -753,7 +765,7 @@ public class CampsGameTest {
 	}
 
 	/** At noon the roster appears in shade, and a camp zombie burning in the sun takes cover (vanilla's sun goals). */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_noon", structure = FIELD, maxTicks = 300)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_noon", structure = FIELD, skyAccess = true, maxTicks = 300)
 	public void exposedCampMobsSeekShade(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = camp(helper, CampKind.ZOMBIE, 29L);
@@ -787,7 +799,7 @@ public class CampsGameTest {
 	 * shade); given a survival player in the sun as a target, their paths reach the sun and the zombie walks out into
 	 * it; with the target gone, the skeleton's paths stop at the shade again.
 	 */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_chase_noon", structure = FIELD, maxTicks = 500)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_chase_noon", structure = FIELD, skyAccess = true, maxTicks = 500)
 	public void campMobsChaseIntoTheSun(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		for (int x = 4; x <= 10; x++) {
@@ -896,7 +908,7 @@ public class CampsGameTest {
 	 * skulls) is placed without it, so no block update pops it off. And camps are dark (owner, 2026-11-22: no fire, no
 	 * light at all): no block in one gives off light. One camp of each kind.
 	 */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void everyCampBlockIsSupported(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		List<String> loose = new ArrayList<>();
@@ -905,7 +917,7 @@ public class CampsGameTest {
 		for (CampKind kind : CampKind.values()) {
 			resetField(helper); // bare ground for each camp
 			io.github.bubba8587.shared.test.SettledLight.now(helper); // light the weeds are placed by
-			CampPiece piece = CampCommand.build(level, helper.absolutePos(CENTRE), kind, CampTuning.Size.SMALL, seed++);
+			CampPiece piece = CampsGameTest.build(helper, helper.absolutePos(CENTRE), kind, CampTuning.Size.SMALL, seed++);
 			unsupported(helper, piece.getBoundingBox()).forEach(s -> loose.add(kind.id() + ": " + s));
 			BoundingBox box = piece.getBoundingBox();
 			for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
@@ -923,16 +935,16 @@ public class CampsGameTest {
 	 * The fence tidy of the next chunk built keeps a lone post standing on the ground just over its edge (a stable's
 	 * tether post) and removes a fence there that touches no block; each of the four sides of a chunk border.
 	 */
-	@GameTest(structure = FIELD, maxTicks = 1)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 1)
 	public void fenceTidyKeepsALonePostOverTheChunkEdge(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		BoundingBox area = BoundingBox.fromCorners(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(31, 31, 47)));
+		BoundingBox area = TestWalls.area(helper);
 		net.minecraft.world.level.block.state.BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
 		List<String> faults = new ArrayList<>();
 		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
 			BlockPos post = null;
-			for (int x = 2; x < 30 && post == null; x++) {
-				for (int z = 2; z < 46 && post == null; z++) {
+			for (int x = 2; x < area.getXSpan() - 2 && post == null; x++) {
+				for (int z = 2; z < area.getZSpan() - 2 && post == null; z++) {
 					BlockPos p = helper.absolutePos(new BlockPos(x, 8, z));
 					if (!net.minecraft.world.level.ChunkPos.containing(p).equals(net.minecraft.world.level.ChunkPos.containing(p.relative(d)))) {
 						post = p;
@@ -960,17 +972,17 @@ public class CampsGameTest {
 	}
 
 	/** Test isolation: a finished test's area wipe forgets the camps built in it, so a later test never finds them. */
-	@GameTest(structure = FIELD, maxTicks = 1)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 1)
 	public void aWipedTestAreaForgetsItsCamps(GameTestHelper helper) {
 		CampSite site = site(helper, camp(helper, CampKind.ZOMBIE, 5L));
 		io.github.bubba8587.shared.test.TestCleanup.wipeArea(helper.getLevel(),
-				BoundingBox.fromCorners(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(31, 31, 47))));
+				TestWalls.area(helper));
 		helper.assertTrue(CampSites.get(helper.getLevel(), site.id()) == null, "the camp is still registered after its area was wiped");
 		helper.succeed();
 	}
 
 	/** Camp footprint plan: no two pieces' footprints overlap or touch, for 32 seeds of every kind and size. */
-	@GameTest(structure = FIELD, maxTicks = 5)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 5)
 	public void campPiecesNeverOverlap(GameTestHelper helper) {
 		List<String> clashes = new ArrayList<>();
 		BlockPos at = helper.absolutePos(CENTRE);
@@ -1000,32 +1012,32 @@ public class CampsGameTest {
 	}
 
 	/** The skull rock: a zombie before its mouth can walk inside. */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void skullRockCanBeWalkedInto(GameTestHelper helper) {
 		walkable(helper, CampKind.SKELETON, p -> p.skullInside() == null || p.skullBuried() ? null : new BlockPos[] { p.skullMouth(), p.skullInside() }, "skull rock");
 	}
 
 	/** The half-buried skull rock: a zombie before one eye socket can walk inside. */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void buriedSkullCanBeWalkedInto(GameTestHelper helper) {
 		walkable(helper, CampKind.STRAY, p -> !p.skullBuried() ? null : new BlockPos[] { p.skullMouth(), p.skullInside() }, "buried skull");
 	}
 
 	/** The ribcage: a zombie at one end of its path can walk under the ribs to the other. */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void ribcagePathRunsUnderTheRibs(GameTestHelper helper) {
 		walkable(helper, CampKind.BOGGED, CampPiece::ribcageEnds, "ribcage");
 	}
 
 	/** Fences and chains in built camps: fence sides joined where a neighbour takes them, no lone rail, no chain end hanging in air. */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void campFencesEndCleanly(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		List<String> faults = new ArrayList<>();
 		long seed = 3L;
 		for (CampKind kind : CampKind.values()) {
 			resetField(helper); // bare ground for each camp
-			CampPiece piece = CampCommand.build(level, helper.absolutePos(new BlockPos(16, 8, 24)), kind, CampTuning.Size.LARGE, seed++);
+			CampPiece piece = CampsGameTest.build(helper, helper.absolutePos(new BlockPos(24, 8, 24)), kind, CampTuning.Size.LARGE, seed++);
 			faults.addAll(fenceFaults(level, piece.getBoundingBox()));
 		}
 		helper.assertTrue(faults.isEmpty(), faults.size() + " fence faults, e.g. " + faults.subList(0, Math.min(8, faults.size())));
@@ -1033,15 +1045,15 @@ public class CampsGameTest {
 	}
 
 	/** An outpost built at every offset to the chunk grid, along x and along z: its fences join across every chunk border (the throne is built after the fence tidy). */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = WIDE_FIELD, skyAccess = true, maxTicks = 20)
 	public void outpostFencesJoinAtEveryChunkOffset(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		List<String> faults = new ArrayList<>();
 		for (int axis = 0; axis < 2; axis++) {
 			for (int d = -8; d < 8; d++) {
 				resetField(helper);
-				BlockPos at = helper.absolutePos(new BlockPos(16 + (axis == 0 ? d : 0), 8, 24 + (axis == 1 ? d : 0)));
-				CampPiece piece = CampCommand.build(level, at, CampKind.PIGLIN, CampTuning.Size.LARGE, 0L);
+				BlockPos at = helper.absolutePos(new BlockPos(32 + (axis == 0 ? d : 0), 8, 32 + (axis == 1 ? d : 0)));
+				CampPiece piece = CampsGameTest.build(helper, at, CampKind.PIGLIN, CampTuning.Size.LARGE, 0L);
 				for (String f : fenceFaults(level, piece.getBoundingBox())) {
 					faults.add("centre " + piece.centre().toShortString() + ": " + f);
 				}
@@ -1055,12 +1067,12 @@ public class CampsGameTest {
 	 * Built chunk by chunk under a canopy, as worldgen does, no camp reads a chunk outside the write reach of the chunk
 	 * being built (vanilla logs "Detected unsafe terrain read during worldgen" for those).
 	 */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = WIDE_FIELD, skyAccess = true, maxTicks = 20)
 	public void campBuildsReadOnlyInsideWorldgenReach(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		List<String> faults = new ArrayList<>();
 		int r = CampTuning.Size.LARGE.radius;
-		int cz = 12;
+		int cz = 24;
 		while (Math.floorMod(helper.absolutePos(new BlockPos(0, 0, cz)).getZ() - r - 1, 16) != 15) {
 			cz++; // the clearing starts on a chunk's last row, so it crosses the whole next chunk
 		}
@@ -1070,14 +1082,15 @@ public class CampsGameTest {
 				continue;
 			}
 			resetField(helper);
-			for (int x = 0; x < 32; x++) {
-				for (int z = 0; z < 48; z++) {
+			for (int x = 0; x < 64; x++) {
+				for (int z = 0; z < 64; z++) {
 					level.setBlock(helper.absolutePos(new BlockPos(x, 13, z)), Blocks.MANGROVE_LEAVES.defaultBlockState(),
 							net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
 				}
 			}
-			CampPiece piece = new CampPiece(seed++, helper.absolutePos(new BlockPos(16, 7, cz)), kind, CampTuning.Size.LARGE);
+			CampPiece piece = new CampPiece(seed++, helper.absolutePos(new BlockPos(32, 7, cz)), kind, CampTuning.Size.LARGE);
 			BoundingBox box = piece.getBoundingBox();
+			TestWalls.assertInside(helper, box, "a large " + kind.id() + " camp");
 			for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
 				for (int cZ = box.minZ() >> 4; cZ <= box.maxZ() >> 4; cZ++) {
 					net.minecraft.world.level.ChunkPos chunk = new net.minecraft.world.level.ChunkPos(cx, cZ);
@@ -1141,19 +1154,19 @@ public class CampsGameTest {
 	}
 
 	/** The winding tower: a zombie at the foot of its stair can climb it to the top. */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void windingTowerCanBeClimbed(GameTestHelper helper) {
 		walkable(helper, CampKind.ZOMBIE, p -> p.windingTop() == null ? null : new BlockPos[] { p.windingFoot(), p.windingTop() }, "winding tower");
 	}
 
 	/** A tower ramp: a zombie at its foot can walk up onto the platform. */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void towerRampCanBeClimbed(GameTestHelper helper) {
 		walkable(helper, CampKind.HUSK, CampPiece::rampEnds, "ramp");
 	}
 
 	/** A bridge: a zombie on one tower's platform can walk across to the other's. */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void bridgeJoinsTwoTowers(GameTestHelper helper) {
 		walkable(helper, CampKind.STRAY, CampPiece::bridgeEnds, "bridge");
 	}
@@ -1161,13 +1174,13 @@ public class CampsGameTest {
 	/** Builds the first large camp of this kind that has the piece, checks nothing in it would pop off and a zombie can path from one end to the other. */
 	private static void walkable(GameTestHelper helper, CampKind kind, java.util.function.Function<CampPiece, BlockPos[]> ends, String what) {
 		ServerLevel level = helper.getLevel();
-		BlockPos at = helper.absolutePos(new BlockPos(16, 8, 24));
+		BlockPos at = helper.absolutePos(new BlockPos(24, 8, 24));
 		long seed = 0;
 		while (ends.apply(new CampPiece(seed, at, kind, CampTuning.Size.LARGE)) == null) {
 			helper.assertTrue(++seed < 2000, "no large camp with a " + what);
 		}
 		io.github.bubba8587.shared.test.SettledLight.now(helper); // light the weeds are placed by
-		CampPiece piece = CampCommand.build(level, at, kind, CampTuning.Size.LARGE, seed);
+		CampPiece piece = CampsGameTest.build(helper, at, kind, CampTuning.Size.LARGE, seed);
 		BlockPos[] e = ends.apply(piece);
 		List<String> loose = unsupported(helper, piece.getBoundingBox());
 		helper.assertTrue(loose.isEmpty(), what + ": blocks that would pop off: " + loose.subList(0, Math.min(12, loose.size())));
@@ -1181,7 +1194,7 @@ public class CampsGameTest {
 	// --- Nether outposts ----------------------------------------------------------------------------
 
 	/** Nether outposts may only be placed in crimson forests and the Nether wastes. */
-	@GameTest(structure = FIELD, maxTicks = 1)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 1)
 	public void netherOutpostBiomes(GameTestHelper helper) {
 		var registries = helper.getLevel().registryAccess();
 		var structure = registries.lookupOrThrow(Registries.STRUCTURE).getValueOrThrow(io.github.bubba8587.bubbas_reworked_mobs.camp.Camps.OUTPOST_KEY);
@@ -1196,10 +1209,10 @@ public class CampsGameTest {
 	}
 
 	/** An outpost's roster: piglins with a brute leader in enchanted gold; its hoglins appear in their pen, one leashed, and stay penned. */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = FIELD, maxTicks = 200)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = FIELD, skyAccess = true, maxTicks = 200)
 	public void outpostRosterAndPennedHoglins(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		CampPiece piece = CampCommand.build(level, helper.absolutePos(new BlockPos(16, 8, 24)), CampKind.PIGLIN, CampTuning.Size.MEDIUM, 5L);
+		CampPiece piece = CampsGameTest.build(helper, helper.absolutePos(new BlockPos(24, 8, 24)), CampKind.PIGLIN, CampTuning.Size.MEDIUM, 5L);
 		CampSite site = site(helper, piece);
 		helper.assertTrue(!piece.tetherPosts().isEmpty(), "an outpost has a hoglin pen");
 		ServerPlayer player = TestPlayers.survival(helper);
@@ -1244,24 +1257,24 @@ public class CampsGameTest {
 	}
 
 	/** An outpost: a mob can walk in through its gate, up a ramp onto a tower, and down the tunnel to the portal room. */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void outpostGateCanBeWalkedThrough(GameTestHelper helper) {
 		walkable(helper, CampKind.PIGLIN, CampPiece::gateEnds, "gate");
 	}
 
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void outpostRampCanBeClimbed(GameTestHelper helper) {
 		walkable(helper, CampKind.PIGLIN, CampPiece::rampEnds, "outpost ramp");
 	}
 
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void outpostPortalRoomCanBeReached(GameTestHelper helper) {
 		walkable(helper, CampKind.PIGLIN, p -> new BlockPos[] { p.tunnelStep(3), p.portalBase().relative(p.portalAlong(), 1).relative(p.portalStairs(), 2) },
 				"portal room");
 	}
 
 	/** The portal: a lit one is a whole obsidian frame filled with portal; an unlit one whole and empty; a broken one missing a block or two. */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void outpostPortalsMatchTheirState(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		java.util.EnumSet<CampPiece.Portal> seen = java.util.EnumSet.noneOf(CampPiece.Portal.class);
@@ -1271,7 +1284,7 @@ public class CampsGameTest {
 				continue;
 			}
 			resetField(helper);
-			CampPiece piece = CampCommand.build(level, helper.absolutePos(CENTRE), CampKind.PIGLIN, CampTuning.Size.SMALL, seed);
+			CampPiece piece = CampsGameTest.build(helper, helper.absolutePos(CENTRE), CampKind.PIGLIN, CampTuning.Size.SMALL, seed);
 			int frame = 0;
 			int inner = 0;
 			for (int u = 0; u <= 3; u++) {

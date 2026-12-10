@@ -60,7 +60,7 @@ public class BossPiglinGameTest {
 		while (portal != null && new CampPiece(seed, at, CampKind.PIGLIN, CampTuning.Size.MEDIUM).portal() != portal) {
 			seed++;
 		}
-		return CampCommand.build(helper.getLevel(), at, CampKind.PIGLIN, CampTuning.Size.MEDIUM, seed);
+		return CampsGameTest.build(helper, at, CampKind.PIGLIN, CampTuning.Size.MEDIUM, seed);
 	}
 
 	private static CampSite site(GameTestHelper helper, CampPiece piece) {
@@ -101,7 +101,7 @@ public class BossPiglinGameTest {
 	}
 
 	/** Chased toward the edge of a high ledge with a lava lake below, a fleeing boss runs off it into the lava. */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 300)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 300)
 	public void chasedOffACliffIntoLava(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		// the field's grass (y 7) is the ledge; beside it a pit 6 deep with a lava lake at its bottom (the field's ceiling is barriers at y 14)
@@ -149,7 +149,7 @@ public class BossPiglinGameTest {
 	}
 
 	/** Thrones only in medium and large Nether outposts, and every one of those has one. */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 1)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 1)
 	public void thronesInMediumAndLargeOutposts(GameTestHelper helper) {
 		BlockPos at = helper.absolutePos(OUTPOST);
 		List<String> wrong = new ArrayList<>();
@@ -173,7 +173,7 @@ public class BossPiglinGameTest {
 	 * Seated and harmless while its roster lives (a gold-wearing player right by it is never touched); once the last
 	 * member dies it stands and moves away from the player.
 	 */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 240)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 240)
 	public void seatedWhileTheRosterLivesThenFlees(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
@@ -203,7 +203,7 @@ public class BossPiglinGameTest {
 	}
 
 	/** Seated, his head follows a player behind the throne only as far as a neck turns (75 degrees either side of his seat). */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 200)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 200)
 	public void seatedHeadTurnsNoFurtherThanItsNeck(GameTestHelper helper) {
 		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
 		CampSite site = site(helper, piece);
@@ -259,7 +259,7 @@ public class BossPiglinGameTest {
 	 * Hit on his throne while his roster lives, he stands within a second and punches the player; once the player is
 	 * no foe (creative) he lets go within a second, walks back and sits on his throne again.
 	 */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 700)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 700)
 	public void hitOnHisThroneHeStandsAndFights(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
@@ -304,7 +304,7 @@ public class BossPiglinGameTest {
 	 * check the pulse itself): seated, fighting or walking back, he leaves the state within a tick or two, and when the
 	 * scare wears off he heads back and sits down again.
 	 */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 600)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 600)
 	public void wardedOffHeLeavesEveryStateThenSitsAgain(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BossPiglin boss = BossPiglins.BOSS_PIGLIN.create(level, EntitySpawnReason.COMMAND);
@@ -354,7 +354,7 @@ public class BossPiglinGameTest {
 	 * A roster that is only in unloaded chunks (removed the way a chunk unload removes them, so still on the outpost's
 	 * list) doesn't keep him seated: he waits out the chunk-loading grace, then stands and flees.
 	 */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 300)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 300)
 	public void standsWhenHisRosterIsOnlyInUnloadedChunks(GameTestHelper helper) {
 		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
 		CampSite site = site(helper, piece);
@@ -382,7 +382,7 @@ public class BossPiglinGameTest {
 	 * With a lit portal: if a path from its throne fits him he walks into the portal and is gone, dropping nothing;
 	 * if he is too wide for the tunnel (intended, owner) he gives up on the portal with a grunt and keeps fleeing.
 	 */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 900)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 900)
 	public void headsForALitPortal(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = outpost(helper, CampPiece.Portal.LIT);
@@ -417,7 +417,7 @@ public class BossPiglinGameTest {
 	}
 
 	/** A fleeing boss that reaches a lit portal (put beside it in the room) steps in and is gone, dropping nothing. */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 200)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 200)
 	public void escapesWhenItReachesTheLitPortal(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = outpost(helper, CampPiece.Portal.LIT);
@@ -443,7 +443,7 @@ public class BossPiglinGameTest {
 	}
 
 	/** With an unlit portal it keeps fleeing round the outpost and never leaves. */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 300)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 300)
 	public void staysWhenThePortalIsUnlit(GameTestHelper helper) {
 		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
 		CampSite site = site(helper, piece);
@@ -509,7 +509,7 @@ public class BossPiglinGameTest {
 	}
 
 	/** Its outpost's reset brings it back seated: a new one when it's gone, the same one sat back down while it lives. */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 100)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 100)
 	public void comesBackWithTheRoster(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
@@ -543,7 +543,7 @@ public class BossPiglinGameTest {
 	 * The outpost remembers its boss: one that wandered 60 blocks past it is still the one sat back down on a reset (no
 	 * second boss); one gone with his chunk loaded is replaced; one off in unloaded chunks leaves the throne empty.
 	 */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 200)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 200)
 	public void oneBossWhenHeWanderedFar(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
@@ -598,7 +598,7 @@ public class BossPiglinGameTest {
 	// --- going home, claiming thrones, seated reactions, cushion thrones, the boss bar (owner, 2026-11-30) ------
 
 	/** His roster dead and nobody near for the quiet minute, he walks home and sits alone; a player within 16 gets him up again. */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 500)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 500)
 	public void goesHomeAfterTheQuietMinuteAndGetsUpForAPlayer(GameTestHelper helper) {
 		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
 		CampSite site = site(helper, piece);
@@ -636,7 +636,7 @@ public class BossPiglinGameTest {
 	}
 
 	/** On a roster reset with a survival player within 32 he walks back to the throne instead of being snapped onto it. */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 500)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 500)
 	public void walksBackOnAResetWithAPlayerNear(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
@@ -673,7 +673,7 @@ public class BossPiglinGameTest {
 	 * An egg or command boss with no outpost, put near a free outpost throne (its roster spawned and its own boss gone for good,
 	 * so the camp tick can't bring a boss of its own), adopts the outpost and sits on it; the roster's seating finds him.
 	 */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 400)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 400)
 	public void eggBossClaimsAFreeThrone(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
@@ -697,7 +697,7 @@ public class BossPiglinGameTest {
 	}
 
 	/** An egg boss doesn't claim a throne whose outpost has a living boss. */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 200)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 200)
 	public void eggBossLeavesAThroneWithALivingBoss(GameTestHelper helper) {
 		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
 		CampSite site = site(helper, piece);
@@ -734,7 +734,7 @@ public class BossPiglinGameTest {
 	}
 
 	/** While a guard has a player as its target he urges it on (the urging pose); when none does, he stops. */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 200)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 200)
 	public void urgesHisGuardsOnWhileOneTargetsAPlayer(GameTestHelper helper) {
 		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
 		CampSite site = site(helper, piece);
@@ -775,7 +775,7 @@ public class BossPiglinGameTest {
 	}
 
 	/** A guard hitting a player sets him cheering in his seat for CHEER_TICKS, then he stops. */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 200)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 200)
 	public void cheersWhenAGuardHitsAPlayer(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
@@ -822,7 +822,7 @@ public class BossPiglinGameTest {
 	 * An egg boss claims a 2 x 2 cushion square and sits on it facing away from the blocks behind it; a player right
 	 * next to him doesn't get him up; one cushion broken, he stands.
 	 */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 400)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 400)
 	public void claimsACushionThroneFacingAwayFromItsBackrest(GameTestHelper helper) {
 		List<net.minecraft.world.entity.decoration.Cushion> square = cushions(helper, 10, 20);
 		for (int x = 10; x <= 11; x++) {
@@ -864,7 +864,7 @@ public class BossPiglinGameTest {
 	}
 
 	/** A boss whose outpost owns him (his throne standing) never takes a cushion throne. */
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 300)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 300)
 	public void outpostBossIgnoresACushionThrone(GameTestHelper helper) {
 		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
 		CampSite site = site(helper, piece);

@@ -109,7 +109,7 @@ public class CampDungeonGameTest {
 	}
 
 	static CampPiece build(GameTestHelper helper, CampKind kind, CampTuning.Size size, long seed) {
-		return CampCommand.build(helper.getLevel(), helper.absolutePos(CENTRE), kind, size, seed);
+		return CampsGameTest.build(helper, helper.absolutePos(CENTRE), kind, size, seed);
 	}
 
 	static CampSite site(GameTestHelper helper, CampPiece piece) {

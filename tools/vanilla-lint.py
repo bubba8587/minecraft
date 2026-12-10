@@ -40,6 +40,7 @@ RULES = {
 	"noise-column-block": "a NoiseColumn block used without a null check: since 26.4 getBlock returns null for solid ground; use isSolid/isEmpty, or check for null",
 	"command-arg": "a Brigadier argument type or a bare lambda as a command suggestion: 26.4 refuses both when the server starts; use net.minecraft.commands.arguments.*Argument and SuggestLiteralString or ServerOnlyCustomSuggestion",
 	"shadow-collection-mutate": "a mixin adds to or removes from a vanilla static collection it shadows: vanilla can make it immutable in any release (26.4's FogRenderer did); mark it @Mutable and assign a new copy",
+	"test-walls": "a server game test builds a camp, trader post or crypt yard without checking it stays inside the test's barrier walls: wrap the build in TestWalls.inside (specs/quality/test-isolation.md)",
 	"light-wait":"a game test reads light with no SettledLight.now in its file: the light thread can lag hundreds of ticks, so wait for it, not for a tick (specs/quality.md)",
 }
 
@@ -55,6 +56,7 @@ RENDER_DISTANCE = re.compile(r"renderDistance\(\)\.set\(")
 JDK_RANDOM = re.compile(r"new (java\.util\.)?Random\(|\bjava\.util\.Random\b|^import java\.util\.Random;")
 NOISE_COLUMN_BLOCK = re.compile(r"\b\w*[cC]olumn\.getBlock\([^)]*\)\.")
 COMMAND_ARG = re.compile(r"\b(Integer|Long|Double|Float|Bool|String)ArgumentType\.(integer|longArg|doubleArg|floatArg|bool|word|string|greedyString)\(|\.suggests\((\(\w+, \w+\) ->|[\w.]+::)")
+TEST_BUILD = re.compile(r"\b(CampCommand|TraderPostCommand|GraveyardCommand)\.build\(")
 LIGHT_READ = re.compile(r"\.(canSeeSky|getBrightness|getRawBrightness|getMaxLocalRawBrightness)\(|\binCave\(")
 
 # Shapes the rules would flag that are not the mistake they describe, and why.
@@ -174,6 +176,8 @@ def scan(path):
 				hits.append((rel, i + 1, "light-wait"))
 			if NEG_COORD.search(line):
 				hits.append((rel, i + 1, "neg-coord"))
+			if TEST_BUILD.search(line) and "ClientGameTest" not in rel and not any("TestWalls." in l for l in lines[max(0, i - 1):i + 3]):
+				hits.append((rel, i + 1, "test-walls"))
 			if RENDER_DISTANCE.search(line) and not broadcast_follows(lines, i):
 				hits.append((rel, i + 1, "render-distance"))
 		return hits

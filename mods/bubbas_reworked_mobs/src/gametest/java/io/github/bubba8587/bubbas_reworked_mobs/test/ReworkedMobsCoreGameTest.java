@@ -73,7 +73,7 @@ public class ReworkedMobsCoreGameTest {
 
 	// --- monster camps (specs/monster-camps/README.md) ---
 
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 80)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 80)
 	public void campRosterAppearsWithALeader(GameTestHelper helper) {
 		new CampsGameTest().rosterAppearsWithALeader(helper);
 	}
@@ -94,7 +94,7 @@ public class ReworkedMobsCoreGameTest {
 
 	// --- the Boss Piglin (specs/boss-piglin.md) ---
 
-	@GameTest(structure = CampsGameTest.FIELD, maxTicks = 60)
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 60)
 	public void outpostThroneHasASeatedBoss(GameTestHelper helper) {
 		new BossPiglinGameTest().mediumOutpostHasASeatedBoss(helper);
 	}
@@ -107,7 +107,7 @@ public class ReworkedMobsCoreGameTest {
 	}
 
 	/** A watchtower lookout answers a hit with its bow from its post (the bow range patch runs here). */
-	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, maxTicks = 200)
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 200)
 	public void campLookoutFiresBackFromItsPost(GameTestHelper helper) {
 		new CampMindsGameTest().watchtowerLookoutHoldsItsPostWhenShot(helper);
 	}

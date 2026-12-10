@@ -182,6 +182,11 @@ final class BusyScene {
 			return o.offset(x, y, z);
 		}
 
+		/** The scene's own square, far from the test grid. */
+		net.minecraft.world.level.levelgen.structure.BoundingBox area() {
+			return new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX(), level.getMinY(), o.getZ(), o.getX() + SIZE - 1, level.getMaxY(), o.getZ() + SIZE - 1);
+		}
+
 		/** One tick of the players and the noise sources. */
 		void drive(int tick) {
 			// Note blocks: a redstone block beside each, on for 5 ticks of every 30
@@ -324,7 +329,8 @@ final class BusyScene {
 
 	/** A medium skeleton camp, its roster spawned. */
 	private static void camp(Scene s) {
-		CampPiece piece = CampCommand.build(s.level, s.at(24, 0, 22), CampKind.SKELETON, CampTuning.Size.MEDIUM, 11L);
+		CampPiece piece = io.github.bubba8587.shared.test.TestWalls.inside(s.area(),
+				CampCommand.build(s.level, s.at(24, 0, 22), CampKind.SKELETON, CampTuning.Size.MEDIUM, 11L));
 		for (CampSite site : CampSites.all(s.level)) {
 			if (site.centre().equals(piece.centre())) {
 				s.notes.add("camp roster " + CampRoster.spawn(s.level, site).size());

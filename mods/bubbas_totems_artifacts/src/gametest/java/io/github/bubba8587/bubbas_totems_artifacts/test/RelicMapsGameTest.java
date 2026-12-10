@@ -734,8 +734,8 @@ public class RelicMapsGameTest {
 				seed++;
 				helper.assertTrue(seed < 200, "no noble crypt seed under 200 has a vault");
 			}
-			var crypt = io.github.bubba8587.bubbas_reworked_mobs.grave.GraveyardCommand.build(level, gate, seed, 15, 13, true,
-					io.github.bubba8587.bubbas_reworked_mobs.grave.YardKinds.State.OVERGROWN, noble);
+			var crypt = io.github.bubba8587.shared.test.TestWalls.inside(helper, io.github.bubba8587.bubbas_reworked_mobs.grave.GraveyardCommand.build(level, gate, seed, 15, 13, true,
+					io.github.bubba8587.bubbas_reworked_mobs.grave.YardKinds.State.OVERGROWN, noble));
 			var extra = io.github.bubba8587.bubbas_reworked_mobs.api.Crypts.attachments(crypt);
 			helper.assertTrue(extra.size() == 1 && extra.getFirst() instanceof RelicVaultPiece, "the crypt's attachment: " + extra);
 			RelicVaultPiece vault = (RelicVaultPiece) extra.getFirst();
