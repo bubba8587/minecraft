@@ -1,6 +1,8 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
+import io.github.bubba8587.shared.test.PlayerInput;
+import io.github.bubba8587.shared.test.PlayerInput.Keys;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.List;
@@ -80,12 +82,24 @@ public class BubbasReworkedMobsGameTest {
 		return player;
 	}
 
-	/** Walks the player along +z through Entity#move, which emits a step game event about once per block. */
-	private static void walk(ServerPlayer player, int moves) {
-		for (int i = 0; i < moves; i++) {
-			player.setOnGround(true);
-			player.move(MoverType.SELF, new Vec3(0.0, 0.0, 0.25));
-		}
+	/** The sleeper at SLEEPER is about to wake, or already has (its block gone). */
+	private static boolean wokeOrWaking(GameTestHelper helper) {
+		return !(helper.getLevel().getBlockEntity(helper.absolutePos(SLEEPER)) instanceof SleeperBlockEntity sleeper) || sleeper.isWakePending();
+	}
+
+	/** Walks the player south (+z) for {@code ticks} ticks on held keys (a step game event about once per block), then runs {@code then}. */
+	private static void walk(GameTestHelper helper, ServerPlayer player, int ticks, Runnable then) {
+		int[] walked = {0};
+		helper.onEachTick(() -> {
+			if (walked[0] < ticks) {
+				walked[0]++;
+				PlayerInput.face(player, 0.0F);
+				PlayerInput.tick(player, Keys.WALK);
+				if (walked[0] == ticks) {
+					then.run();
+				}
+			}
+		});
 	}
 
 	/**
@@ -181,12 +195,13 @@ public class BubbasReworkedMobsGameTest {
 		TestFloors.stone(helper);
 		ServerPlayer player = standingPlayer(helper, new BlockPos(4, 1, 1), false);
 		placeSleeper(helper, UndeadVariant.SKELETON, SLEEPER, SleeperPose.SITTING, ALWAYS);
-		walk(player, 12);
-		helper.assertTrue(helper.getBlockEntity(SLEEPER, SleeperBlockEntity.class).isWakePending(), "footsteps did not wake the sleeper");
-		helper.succeedWhen(() -> {
-			helper.assertBlockPresent(Blocks.AIR, SLEEPER);
-			helper.assertEntityPresent(ModEntities.woken(UndeadVariant.SKELETON), SLEEPER, 1.0);
-			TestPlayers.remove(helper, player);
+		walk(helper, player, 16, () -> {
+			helper.assertTrue(wokeOrWaking(helper), "footsteps did not wake the sleeper");
+			helper.succeedWhen(() -> {
+				helper.assertBlockPresent(Blocks.AIR, SLEEPER);
+				helper.assertEntityPresent(ModEntities.woken(UndeadVariant.SKELETON), SLEEPER, 1.0);
+				TestPlayers.remove(helper, player);
+			});
 		});
 	}
 
@@ -217,14 +232,13 @@ public class BubbasReworkedMobsGameTest {
 		}
 		ServerPlayer player = standingPlayer(helper, new BlockPos(5, 1, 1), false);
 		String[] woke = watchWake(helper, placeSleeper(helper, UndeadVariant.ZOMBIE, SLEEPER, SleeperPose.LYING, ALWAYS));
-		walk(player, 16);
-		helper.runAfterDelay(20, () -> {
+		walk(helper, player, 20, () -> helper.runAfterDelay(20, () -> {
 			helper.assertTrue(woke[0].equals("nothing"), "the sleeper woke: " + woke[0]);
 			helper.assertBlockPresent(ModBlocks.sleeper(UndeadVariant.ZOMBIE), SLEEPER);
 			helper.assertFalse(helper.getBlockEntity(SLEEPER, SleeperBlockEntity.class).isWakePending(), "heard through wool");
 			TestPlayers.remove(helper, player);
 			helper.succeed();
-		});
+		}));
 	}
 
 	@GameTest(environment = "bubbas_reworked_mobs-test:hearing_placed", maxTicks = 100)
@@ -237,12 +251,13 @@ public class BubbasReworkedMobsGameTest {
 		helper.getBlockEntity(SLEEPER, SleeperBlockEntity.class).setSensitivity(ALWAYS);
 		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		// Walk at once: its own placement must not count as a noise to it.
-		walk(player, 12);
-		helper.assertTrue(helper.getBlockEntity(SLEEPER, SleeperBlockEntity.class).isWakePending(), "placed sleeper did not hear the steps");
-		helper.succeedWhen(() -> {
-			helper.assertBlockPresent(Blocks.AIR, SLEEPER);
-			helper.assertEntityPresent(ModEntities.woken(UndeadVariant.ZOMBIE), SLEEPER, 1.0);
-			TestPlayers.remove(helper, player);
+		walk(helper, player, 16, () -> {
+			helper.assertTrue(wokeOrWaking(helper), "placed sleeper did not hear the steps");
+			helper.succeedWhen(() -> {
+				helper.assertBlockPresent(Blocks.AIR, SLEEPER);
+				helper.assertEntityPresent(ModEntities.woken(UndeadVariant.ZOMBIE), SLEEPER, 1.0);
+				TestPlayers.remove(helper, player);
+			});
 		});
 	}
 

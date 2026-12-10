@@ -1,6 +1,8 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
+import io.github.bubba8587.shared.test.PlayerInput;
+import io.github.bubba8587.shared.test.PlayerInput.Keys;
 import java.util.List;
 import java.util.function.IntFunction;
 
@@ -25,7 +27,6 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -44,8 +45,6 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
  */
 public class SleeperNoiseGameTest {
 	private static final String FIELD = "bubbas_reworked_mobs-test:hearing_field";
-	private static final double WALK = 0.216;
-	private static final double SPRINT = 0.28;
 
 	// --- helpers --------------------------------------------------------------------------------
 
@@ -67,7 +66,7 @@ public class SleeperNoiseGameTest {
 
 	/** A stretch of a test: move (or stand, motion null) for some ticks, then report. */
 	private record Phase(int ticks, @org.jspecify.annotations.Nullable ServerPlayer player, @org.jspecify.annotations.Nullable SleeperBlockEntity sleeper,
-			@org.jspecify.annotations.Nullable IntFunction<Vec3> motion, java.util.function.Consumer<Run> end) {
+			@org.jspecify.annotations.Nullable IntFunction<Keys> motion, java.util.function.Consumer<Run> end) {
 	}
 
 	/**
@@ -94,8 +93,7 @@ public class SleeperNoiseGameTest {
 			}
 			state[0]++;
 			if (current.motion() != null) {
-				current.player().setOnGround(true);
-				current.player().move(MoverType.SELF, current.motion().apply(state[0]));
+				PlayerInput.tick(current.player(), current.motion().apply(state[0]));
 			}
 			if (current.sleeper() != null) {
 				peak[0] = Math.max(peak[0], current.sleeper().getDisturbance(helper.getLevel().getGameTime()));
@@ -114,8 +112,8 @@ public class SleeperNoiseGameTest {
 		});
 	}
 
-	/** Moves the player by {@code motion.apply(tick)} once a tick for {@code ticks} ticks (from 1), after anything queued before. */
-	private static void drive(GameTestHelper helper, ServerPlayer player, SleeperBlockEntity sleeper, int ticks, IntFunction<Vec3> motion,
+	/** Holds the keys {@code motion.apply(tick)} once a tick for {@code ticks} ticks (from 1), after anything queued before. */
+	private static void drive(GameTestHelper helper, ServerPlayer player, SleeperBlockEntity sleeper, int ticks, IntFunction<Keys> motion,
 			java.util.function.Consumer<Run> done) {
 		enqueue(helper, new Phase(ticks, player, sleeper, motion, done));
 	}
@@ -125,8 +123,12 @@ public class SleeperNoiseGameTest {
 		enqueue(helper, new Phase(ticks, null, null, null, run -> action.run()));
 	}
 
-	private static IntFunction<Vec3> straight(double speed) {
-		return tick -> new Vec3(speed, 0.0, 0.0);
+	/** Facing east (+x), holding {@code keys}. */
+	private static IntFunction<Keys> straight(ServerPlayer player, Keys keys) {
+		return tick -> {
+			PlayerInput.face(player, -90.0F);
+			return keys;
+		};
 	}
 
 	// --- reckless play close by wakes them fast ---------------------------------------------------
@@ -146,13 +148,13 @@ public class SleeperNoiseGameTest {
 		BlockPos pos = new BlockPos(12, 1, 8);
 		SleeperBlockEntity sleeper = sleeper(helper, UndeadVariant.ZOMBIE, pos);
 		ServerPlayer player = at(helper, TestPlayers.survival(helper), 18.5, 8.5);
-		player.setSprinting(true);
 		Vec3 centre = helper.absoluteVec(new Vec3(12.5, 1.0, 8.5));
 		double radius = 6.0;
-		IntFunction<Vec3> circle = tick -> {
-			double angle = tick * SPRINT / radius;
-			Vec3 target = centre.add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius);
-			return target.subtract(player.position());
+		IntFunction<Keys> circle = tick -> {
+			// sprinting round, steering at a point a little ahead on the circle
+			double angle = Math.atan2(player.getZ() - centre.z, player.getX() - centre.x) + 0.5;
+			PlayerInput.face(player, centre.add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius));
+			return Keys.SPRINT;
 		};
 		drive(helper, player, sleeper, 40, circle, run -> {
 			helper.assertTrue(run.wokeAt() > 0 && run.wokeAt() <= 30, "sprinting circles at 6 blocks: woke at tick " + run.wokeAt() + " (want <= 30)");
@@ -170,10 +172,16 @@ public class SleeperNoiseGameTest {
 	public void sprintingPastWakes(GameTestHelper helper) {
 		SleeperBlockEntity sleeper = sleeper(helper, UndeadVariant.SKELETON, new BlockPos(12, 1, 2));
 		ServerPlayer player = at(helper, TestPlayers.survival(helper), 0.5, 8.5);
-		player.setSprinting(true);
-		drive(helper, player, sleeper, 80, straight(SPRINT), run -> {
-			int passed3 = (int) Math.ceil((15.5 - 0.5) / SPRINT); // the tick the player is 3 blocks past the sleeper
-			helper.assertTrue(run.wokeAt() > 0 && run.wokeAt() <= passed3, "sprint pass at 6: woke at tick " + run.wokeAt() + " (want <= " + passed3 + ")");
+		double pastX = helper.absoluteVec(new Vec3(15.5, 1.0, 8.5)).x;
+		int[] passed3 = {-1};
+		IntFunction<Keys> sprint = straight(player, Keys.SPRINT);
+		drive(helper, player, sleeper, 80, tick -> {
+			if (passed3[0] < 0 && player.getX() >= pastX) {
+				passed3[0] = tick; // 3 blocks past the sleeper
+			}
+			return sprint.apply(tick);
+		}, run -> {
+			helper.assertTrue(run.wokeAt() > 0 && run.wokeAt() <= passed3[0], "sprint pass at 6: woke at tick " + run.wokeAt() + " (want <= " + passed3[0] + ")");
 			TestPlayers.remove(helper, player);
 			helper.succeed();
 		});
@@ -270,7 +278,7 @@ public class SleeperNoiseGameTest {
 		SleeperBlockEntity sleeper = sleeper(helper, UndeadVariant.SKELETON, new BlockPos(12, 1, 2));
 		ServerPlayer player = at(helper, helper.makeMockServerPlayerInLevel(), 6.5, 5.5); // 6 blocks before, 3 out
 		helper.assertTrue(player.isCreative() && !player.getAbilities().flying, "creative player on foot");
-		drive(helper, player, sleeper, 70, straight(WALK), run -> {
+		drive(helper, player, sleeper, 70, straight(player, Keys.WALK), run -> {
 			helper.assertTrue(run.wokeAt() > 0 && run.wokeAt() <= 50, "walk pass at 3: woke at tick " + run.wokeAt() + " (want <= 50)");
 			later(helper, 10, () -> {
 				Monster mob = (Monster) helper.findOneEntity(ModEntities.woken(UndeadVariant.SKELETON));
@@ -286,12 +294,11 @@ public class SleeperNoiseGameTest {
 	public void walkingAt7OrSprintingAt11DoesNotWake(GameTestHelper helper) {
 		SleeperBlockEntity sleeper = sleeper(helper, UndeadVariant.ZOMBIE, new BlockPos(12, 1, 2));
 		ServerPlayer player = at(helper, TestPlayers.survival(helper), 0.5, 9.5);
-		drive(helper, player, sleeper, 100, straight(WALK), walk -> {
+		drive(helper, player, sleeper, 100, straight(player, Keys.WALK), walk -> {
 			helper.assertTrue(walk.wokeAt() < 0, "walking past at 7 woke it (peak " + walk.peak() + ")");
 			helper.assertTrue(walk.peak() > 0.0F, "it heard nothing at all: the test can't tell");
 			at(helper, player, 0.5, 13.5);
-			player.setSprinting(true);
-			drive(helper, player, sleeper, 80, straight(SPRINT), sprint -> {
+			drive(helper, player, sleeper, 80, straight(player, Keys.SPRINT), sprint -> {
 				helper.assertTrue(sprint.wokeAt() < 0, "sprinting past at 11 woke it (peak " + sprint.peak() + ")");
 				TestPlayers.remove(helper, player);
 				helper.succeed();
@@ -304,12 +311,10 @@ public class SleeperNoiseGameTest {
 	public void sneakingPastAt2IsSilent(GameTestHelper helper) {
 		SleeperBlockEntity sleeper = sleeper(helper, UndeadVariant.ZOMBIE, new BlockPos(12, 1, 2));
 		ServerPlayer player = at(helper, TestPlayers.survival(helper), 0.5, 4.5);
-		player.setShiftKeyDown(true);
-		drive(helper, player, sleeper, 70, straight(0.065), sneak -> { // vanilla sneaking speed
+		drive(helper, player, sleeper, 70, straight(player, Keys.SNEAK), sneak -> {
 			helper.assertTrue(player.isSteppingCarefully(), "player not sneaking");
 			helper.assertTrue(sneak.wokeAt() < 0 && sneak.peak() == 0.0F, "sneaking was heard (peak " + sneak.peak() + ")");
-			player.setShiftKeyDown(false);
-			drive(helper, player, sleeper, 60, straight(WALK), walk -> {
+			drive(helper, player, sleeper, 60, straight(player, Keys.WALK), walk -> {
 				helper.assertTrue(walk.wokeAt() > 0, "walking the same path 2 blocks out did not wake it (peak " + walk.peak() + ")");
 				TestPlayers.remove(helper, player);
 				helper.succeed();
@@ -325,10 +330,12 @@ public class SleeperNoiseGameTest {
 	public void smallNoisesSettle(GameTestHelper helper) {
 		SleeperBlockEntity sleeper = sleeper(helper, UndeadVariant.SKELETON, new BlockPos(12, 1, 2));
 		ServerPlayer player = at(helper, TestPlayers.survival(helper), 11.0, 7.5);
-		drive(helper, player, sleeper, 8, straight(WALK), step -> { // 1.7 blocks: exactly one footstep
+		double startX = player.getX();
+		IntFunction<Keys> walk = straight(player, Keys.WALK);
+		drive(helper, player, sleeper, 20, tick -> player.getX() - startX < 1.7 ? walk.apply(tick) : Keys.NONE, step -> { // 1.7 blocks: exactly one footstep
 			helper.assertTrue(step.peak() > 0.0F && step.peak() < UndeadTuning.STIR_THRESHOLD, "one step at 5 blocks: meter " + step.peak());
 			at(helper, player, 0.5, 7.5);
-			drive(helper, player, sleeper, 100, straight(WALK), pass -> {
+			drive(helper, player, sleeper, 100, straight(player, Keys.WALK), pass -> {
 				helper.assertTrue(pass.wokeAt() < 0, "walking past at 5 woke it (peak " + pass.peak() + ")");
 				helper.assertTrue(pass.peak() >= UndeadTuning.STIR_THRESHOLD, "walking past at 5 should stir it: peak " + pass.peak());
 				long settled = helper.getLevel().getGameTime() + 200;
@@ -352,8 +359,7 @@ public class SleeperNoiseGameTest {
 		}
 		SleeperBlockEntity sleeper = sleeper(helper, UndeadVariant.SKELETON, new BlockPos(12, 1, 2));
 		ServerPlayer player = at(helper, TestPlayers.survival(helper), 0.5, 7.5);
-		player.setSprinting(true);
-		drive(helper, player, sleeper, 80, straight(SPRINT), run -> {
+		drive(helper, player, sleeper, 80, straight(player, Keys.SPRINT), run -> {
 			helper.assertTrue(run.wokeAt() < 0, "heard through 2 blocks of stone (peak " + run.peak() + ")");
 			helper.assertTrue(run.peak() > 0.0F, "heard nothing at all: the test can't tell");
 			TestPlayers.remove(helper, player);

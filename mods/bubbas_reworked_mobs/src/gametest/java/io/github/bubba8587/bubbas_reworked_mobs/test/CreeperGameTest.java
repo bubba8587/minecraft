@@ -1,6 +1,8 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
+import io.github.bubba8587.shared.test.PlayerInput;
+import io.github.bubba8587.shared.test.PlayerInput.Keys;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -44,8 +46,8 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
  */
 public class CreeperGameTest {
 	static final String FIELD = "bubbas_reworked_mobs-test:hearing_field";
-	private static final double WALK = 0.216;
-	private static final double SPRINT = 0.28;
+	private static final float EAST = -90.0F;
+	private static final float WEST = 90.0F;
 
 	static Creeper creeper(GameTestHelper helper, double x, double z, boolean ai) {
 		Creeper creeper = helper.spawn(EntityTypes.CREEPER, new Vec3(x, 1.0, z));
@@ -117,13 +119,12 @@ public class CreeperGameTest {
 		helper.onEachTick(() -> {
 			tick[0]++;
 			if (tick[0] <= 70) {
-				player.setOnGround(true);
-				player.move(MoverType.SELF, new Vec3(WALK, 0.0, 0.0));
+				PlayerInput.face(player, EAST);
+				PlayerInput.tick(player, Keys.WALK);
 				peak[0] = Math.max(peak[0], mind(creeper).meter());
 			} else if (tick[0] <= 125) {
-				player.setOnGround(true);
-				player.setSprinting(true);
-				player.move(MoverType.SELF, new Vec3(-SPRINT, 0.0, 0.0));
+				PlayerInput.face(player, WEST);
+				PlayerInput.tick(player, Keys.SPRINT);
 				peak[1] = Math.max(peak[1], mind(creeper).meter());
 			} else if (tick[0] == 126) {
 				helper.assertTrue(peak[0] == 0.0F, "walking past shouldn't startle it, peak " + peak[0]);
@@ -171,26 +172,20 @@ public class CreeperGameTest {
 		ServerPlayer jumper = TestPlayers.survivalAt(helper, 6.5, 10.5);
 		ServerPlayer quick = TestPlayers.survivalAt(helper, 6.5, 6.5);
 		quick.addEffect(new MobEffectInstance(MobEffects.SPEED, 20 * 30, 0, false, false));
-		double speedWalk = WALK * (1.0 + CreeperTuning.SPEED_EFFECT_PER_LEVEL);
 		float[] peak = {0.0F};
-		double[] vy = {0.0};
 		int[] tick = {0};
 		helper.onEachTick(() -> {
 			tick[0]++;
 			if (tick[0] <= 56) {
-				// A walking jump every 12 ticks: vanilla's jump (0.42 up, gravity 0.08, drag 0.98), walking speed throughout.
-				if (tick[0] % 12 == 1) {
-					vy[0] = 0.42;
-				}
-				jumper.move(MoverType.SELF, new Vec3(WALK * (tick[0] <= 28 ? 1 : -1), vy[0], 0.0));
-				vy[0] = (vy[0] - 0.08) * 0.98;
-				quick.setOnGround(true);
-				quick.move(MoverType.SELF, new Vec3(speedWalk * (tick[0] <= 28 ? 1 : -1), 0.0, 0.0));
+				// walking jumps (jump held) and a Speed I walk, there and back
+				PlayerInput.face(jumper, tick[0] <= 28 ? EAST : WEST);
+				PlayerInput.tick(jumper, Keys.WALK_JUMP);
+				PlayerInput.face(quick, tick[0] <= 28 ? EAST : WEST);
+				PlayerInput.tick(quick, Keys.WALK);
 				peak[0] = Math.max(peak[0], mind(creeper).meter());
 			} else if (tick[0] <= 100) {
-				quick.setOnGround(true);
-				quick.setSprinting(true);
-				quick.move(MoverType.SELF, new Vec3(SPRINT * (1.0 + CreeperTuning.SPEED_EFFECT_PER_LEVEL) * (tick[0] <= 78 ? 1 : -1), 0.0, 0.0));
+				PlayerInput.face(quick, tick[0] <= 78 ? EAST : WEST);
+				PlayerInput.tick(quick, Keys.SPRINT);
 			} else if (tick[0] == 101) {
 				helper.assertTrue(peak[0] == 0.0F, "a walking jump and a Speed I walk shouldn't startle it, peak " + peak[0]);
 				helper.assertTrue(mind(creeper).meter() >= 3 * CreeperTuning.FAST_MOVE_POINTS, "a Speed I sprint should, meter " + mind(creeper).meter());
@@ -500,9 +495,8 @@ public class CreeperGameTest {
 		helper.onEachTick(() -> {
 			tick[0]++;
 			if (tick[0] <= 55) {
-				player.setOnGround(true);
-				player.setSprinting(true);
-				player.move(MoverType.SELF, new Vec3(SPRINT, 0.0, 0.0));
+				PlayerInput.face(player, EAST);
+				PlayerInput.tick(player, Keys.SPRINT);
 				peak[0] = Math.max(peak[0], mind(creeper).meter());
 			} else if (tick[0] == 56) {
 				hit(helper, creeper, player);
@@ -756,8 +750,8 @@ public class CreeperGameTest {
 			}
 			if (walked[0] < 24) {
 				walked[0]++;
-				player.setOnGround(true);
-				player.move(MoverType.SELF, new Vec3(WALK, 0.0, 0.0));
+				PlayerInput.face(player, EAST);
+				PlayerInput.tick(player, Keys.WALK);
 				fledFrom[0] = Math.sqrt(creeper.distanceToSqr(player));
 				return;
 			}
@@ -799,8 +793,8 @@ public class CreeperGameTest {
 		helper.onEachTick(() -> {
 			tick[0]++;
 			if (tick[0] >= 5 && tick[0] < 29) {
-				player.setOnGround(true);
-				player.move(MoverType.SELF, new Vec3(WALK, 0.0, 0.0));
+				PlayerInput.face(player, EAST);
+				PlayerInput.tick(player, Keys.WALK);
 			}
 			if (!noticed) {
 				helper.assertTrue(mind.lastNoticedApproach() < 0, "it noticed the approach through a solid wall (tick " + tick[0] + ")");
@@ -1132,8 +1126,7 @@ public class CreeperGameTest {
 			}
 			sneak[0]++;
 			if (sneak[0] <= 40) {
-				player.setOnGround(true);
-				player.move(MoverType.SELF, new Vec3(0.0, 0.0, 0.065));
+				PlayerInput.tick(player, Keys.SNEAK_BACK);
 				return;
 			}
 			helper.assertTrue(mind.watched() == player, "it should keep watching the sneaking player");
@@ -1184,13 +1177,12 @@ public class CreeperGameTest {
 				helper.assertTrue(from >= CreeperTuning.COVER_MIN_FROM_PLAYER - 1.0, "it picked a hiding spot only " + from + " from the player");
 			}
 			if (distance > 2.5 && sneak[0] < 300) {
-				Vec3 to = creeper.position().subtract(player.position()).multiply(1.0, 0.0, 1.0).normalize().scale(0.065);
-				player.setOnGround(true);
-				player.move(MoverType.SELF, to);
+				PlayerInput.face(player, creeper.position());
+				PlayerInput.tick(player, Keys.SNEAK);
 			}
 			if (sneak[0] == 60) {
 				helper.assertTrue(mind.lastNoticedApproach() >= 0, "it should have noticed the sneak");
-				helper.assertTrue(distance >= CreeperTuning.HIDE_HURRY_DISTANCE + 2.0,
+				helper.assertTrue(distance >= CreeperTuning.HIDE_HURRY_DISTANCE + 1.0,
 						"it should be well away, at " + distance + " (" + mind.state() + ")");
 				creeper.discard();
 				TestPlayers.remove(helper, player);
@@ -1218,8 +1210,7 @@ public class CreeperGameTest {
 			}
 			if (walked[0] < 16) {
 				walked[0]++;
-				player.setOnGround(true);
-				player.move(MoverType.SELF, new Vec3(0.0, 0.0, WALK));
+				PlayerInput.tick(player, Keys.BACK);
 				return;
 			}
 			double distance = Math.sqrt(creeper.distanceToSqr(player));

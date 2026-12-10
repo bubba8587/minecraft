@@ -1,6 +1,8 @@
 // dte:C1,B17
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
+import io.github.bubba8587.shared.test.PlayerInput;
+import io.github.bubba8587.shared.test.PlayerInput.Keys;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -248,19 +250,21 @@ public class CreeperMindsGameTest {
 		Creeper creeper = helper.spawn(EntityTypes.CREEPER, new Vec3(16.5, 8.0, 14.5));
 		creeper.setPersistenceRequired();
 		player[0] = player(helper, new Vec3(16.5, 8.0, 6.5), 180.0F);
+		// walks backwards at it drawing a bow
+		player[0].setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW));
+		player[0].startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
 		mind(creeper).watch(player[0], helper.getLevel().getGameTime());
 		int[] tick = {0};
 		helper.onEachTick(() -> {
 			if (tick[0]++ < walkTicks) {
-				player[0].setOnGround(true);
-				player[0].move(MoverType.SELF, new Vec3(0.0, 0.0, 0.09));
+				PlayerInput.tick(player[0], Keys.BACK);
 			}
 		});
 		return creeper;
 	}
 
 	/**
-	 * In the open, a player keeps closing in slowly: it backs off in clean steps (one spot each, kept till reached) and
+	 * In the open, a player walks at it drawing a bow (too slow to make it run): it backs off in clean steps (one spot each, kept till reached) and
 	 * holds between them; it never zig-zags (no turn over 60 degrees inside a step).
 	 */
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_open_backoff", structure = WIDE, maxTicks = 400)
