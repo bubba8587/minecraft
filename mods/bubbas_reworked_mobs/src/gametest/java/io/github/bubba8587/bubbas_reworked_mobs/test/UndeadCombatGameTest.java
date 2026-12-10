@@ -102,29 +102,33 @@ public class UndeadCombatGameTest {
 	}
 
 	/**
-	 * Smite XXV makes the kill chance 100 % (4 % per level), so this is deterministic. Our zombie (80 health, far more
-	 * than the weak hit deals) dies to the purge damage type; a vanilla zombie with lots of health and a pig survive.
+	 * Smite C makes the kill chance 100 % (1 % per level), so this is deterministic. Every undead dies to the purge
+	 * damage type however much health it has (ours, a vanilla zombie, the Wither Captain); a boss (the Wither) and a pig don't.
 	 */
 	@GameTest
-	public void smiteKillsOurUndeadOutrightOnly(GameTestHelper helper) {
+	public void smiteKillsUndeadOutrightButNotBosses(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		player.setItemInHand(InteractionHand.MAIN_HAND, smiteSword(helper, 25));
+		player.setItemInHand(InteractionHand.MAIN_HAND, smiteSword(helper, 100));
 		Monster ours = helper.spawnWithNoFreeWill(ModEntities.woken(UndeadVariant.ZOMBIE), new BlockPos(2, 1, 2));
 		Mob vanilla = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(4, 1, 2));
 		vanilla.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
 		vanilla.setHealth(1000.0F);
-		Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(6, 1, 2));
+		Mob captain = helper.spawnWithNoFreeWill(io.github.bubba8587.bubbas_reworked_mobs.captain.Captains.WITHER_CAPTAIN, new BlockPos(6, 1, 2));
+		Mob wither = helper.spawnWithNoFreeWill(EntityTypes.WITHER, new BlockPos(2, 1, 6));
+		Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(6, 1, 6));
 
-		player.attack(ours);
-		helper.assertTrue(ours.isDeadOrDying(), "our zombie survived a certain Smite kill (health " + ours.getHealth() + ")");
-		DamageSource last = ours.getLastDamageSource();
-		helper.assertTrue(last != null && UndeadCombat.isPurge(last), "killed by " + last);
-		helper.assertTrue(last.getEntity() == player, "the kill is credited to the player");
-
-		player.attack(vanilla);
-		helper.assertTrue(vanilla.isAlive() && vanilla.getHealth() < 1000.0F, "vanilla zombie: hit but not purged");
+		for (Mob undead : new Mob[] { ours, vanilla, captain }) {
+			player.attack(undead);
+			helper.assertTrue(undead.isDeadOrDying(), undead.getType() + " survived a certain Smite kill (health " + undead.getHealth() + ")");
+			DamageSource last = undead.getLastDamageSource();
+			helper.assertTrue(last != null && UndeadCombat.isPurge(last), "killed by " + last);
+			helper.assertTrue(last.getEntity() == player, "the kill is credited to the player");
+		}
+		player.attack(wither);
+		helper.assertTrue(wither.isAlive(), "the Wither (a boss) was purged");
 		player.attack(pig);
 		helper.assertTrue(pig.isAlive(), "a pig was purged");
+		wither.discard();
 		helper.getLevel().getServer().getPlayerList().remove(player);
 		helper.succeed();
 	}

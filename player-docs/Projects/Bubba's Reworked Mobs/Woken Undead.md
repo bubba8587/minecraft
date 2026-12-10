@@ -46,7 +46,7 @@ A **woken undead** is a skeleton, zombie, husk, stray or Frostbite that has woke
 *Main article: [[Fighting the Undead]]*
 
 - Repeated fist hits from a woken undead shred armor.
-- Smite can destroy one in a single hit.
+- Smite can destroy one in a single hit (a small chance, as for any undead).
 - Arrows do a quarter of their damage to woken skeletons.
 - Headshots do double damage to woken zombies.
 

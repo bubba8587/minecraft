@@ -20,8 +20,8 @@ public final class UndeadTuning {
 	public static final int FIST_STREAK_WINDOW_TICKS = 60;
 	/** Extra armor durability per fist hit by streak length (1st hit, 2nd, 3rd, 4th and later), spread over the worn pieces. */
 	public static final int[] FIST_STREAK_ARMOR_WEAR = {0, 1, 3, 6};
-	/** Smite's chance per level to kill one of our undead outright (level V = 20 %). */
-	public static final float SMITE_KILL_CHANCE_PER_LEVEL = 0.04F;
+	/** Smite's chance per level to kill an undead outright, bosses aside (level V = 5 %). */
+	public static final float SMITE_KILL_CHANCE_PER_LEVEL = 0.01F;
 	/** Arrows deal this fraction of their damage to our skeletons (arrows pass between the bones). */
 	public static final float SKELETON_ARROW_DAMAGE_FACTOR = 0.25F;
 	/** Arrows that hit a zombie's head deal this many times their damage. */

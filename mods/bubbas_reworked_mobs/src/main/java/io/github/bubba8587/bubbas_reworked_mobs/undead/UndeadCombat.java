@@ -49,7 +49,7 @@ import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
 
 /** Combat rules for our woken undead only (specs/undead/tuning.md). */
 public final class UndeadCombat {
-	/** Smite's outright kill. Bypasses armor, the hit cooldown (the sword hit just set it), enchantments and resistance. */
+	/** Smite's outright kill of an undead (not a boss). Bypasses armor, the hit cooldown (the sword hit just set it), enchantments and resistance. */
 	public static final ResourceKey<DamageType> PURGED = ResourceKey.create(Registries.DAMAGE_TYPE, BubbasReworkedMobs.id("purged"));
 
 	/** Each undead's current fist streak (one victim at a time). Weak keys: a dead or unloaded mob's entry goes with it. */
@@ -83,7 +83,9 @@ public final class UndeadCombat {
 							new PlaySoundEffect(List.of(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ZOMBIE_VILLAGER_CURE)), ConstantFloat.of(1.0F), ConstantFloat.of(1.4F)),
 							new DamageEntity(LevelBasedValue.constant(10000.0F), LevelBasedValue.constant(10000.0F), damageTypes.getOrThrow(PURGED))),
 					LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS,
-									EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(entityTypes, ModTags.WOKEN_UNDEAD)))
+									EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(entityTypes, net.minecraft.tags.EntityTypeTags.UNDEAD)))
+							.and(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity()
+									.entityType(EntityTypePredicate.of(entityTypes, net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags.BOSSES))).invert())
 							.and(LootItemRandomChanceCondition.randomChance(
 									ContextFloatProviders.forEnchantmentLevel(LevelBasedValue.perLevel(UndeadTuning.SMITE_KILL_CHANCE_PER_LEVEL)))));
 		});

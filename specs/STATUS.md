@@ -33,7 +33,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - built: robbing sleepers ([§](undead/robbing-and-mining.md))
 - built: mining and placing sleepers with Silk Touch ([§](undead/robbing-and-mining.md#mining-and-placing-sleepers))
 - built: loot on display, buried loot, undead grab loot ([§](undead/loot-displays.md))
-- built: woken undead: armor-shred streaks, Smite kills, arrow rules, zombie shamble, drifting into groups ([§](undead/tuning.md))
+- built: woken undead: armor-shred streaks, Smite kills (any undead but bosses), arrow rules, zombie shamble, drifting into groups ([§](undead/tuning.md))
 - built: light and bells calm or wake sleepers ([§](undead/calming-and-api.md))
 - built: natural monster spawns cut to 15 % ([§](undead/natural-spawning.md))
 - built: back to sleep at dawn ([§](undead/dawn.md))

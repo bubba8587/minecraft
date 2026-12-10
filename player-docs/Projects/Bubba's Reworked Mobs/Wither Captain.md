@@ -6,7 +6,7 @@
 > | | |
 > |---|---|
 > | **Type** | Hostile mob, mini-boss |
-> | **Health** | 80 (four times a wither skeleton) |
+> | **Health** | 120 (six times a wither skeleton) |
 > | **Attack** | A little more than a wither skeleton, inflicts Wither |
 > | **Spawns** | Rarely, in Nether fortresses |
 > | **Summons** | 1-3 [[Soulfire Blaze\|Soulfire Blazes]] at a time |
@@ -14,7 +14,7 @@
 
 A **Wither Captain** is a rare, larger wither skeleton that leads the garrison of a Nether fortress.
 
-- It's undead like any wither skeleton: Smite hits it harder, Healing hurts it, Harming heals it, and Poison and Wither don't touch it.
+- It's undead like any wither skeleton: Smite hits it harder (and now and then destroys it outright), Healing hurts it, Harming heals it, and Poison and Wither don't touch it.
 
 - It wears a horned blackstone helm and shows a blue boss bar.
 - It calls up [[Soulfire Blaze|Soulfire Blazes]] to fight beside it.

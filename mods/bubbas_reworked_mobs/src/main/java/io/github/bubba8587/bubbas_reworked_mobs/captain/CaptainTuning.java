@@ -12,7 +12,7 @@ public final class CaptainTuning {
 	// --- the captain ----------------------------------------------------------------------------------
 
 	/** Wither skeleton: 20 health. */
-	public static final double CAPTAIN_HEALTH = 80.0;
+	public static final double CAPTAIN_HEALTH = 120.0;
 	/** Wither skeleton: 4 (set in its finalizeSpawn), plus the stone sword. */
 	public static final double CAPTAIN_ATTACK_DAMAGE = 5.0;
 	/** Size against a wither skeleton (the scale attribute: model and hitbox). */

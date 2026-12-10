@@ -13,15 +13,15 @@
 
 ## Smite
 
-- Each level of Smite gives a chance to destroy a woken undead in one hit, in a burst of soul fire.
+- Each level of Smite gives a chance to destroy any undead in one hit, in a burst of soul fire: woken undead, vanilla zombies and skeletons, wither skeletons, phantoms, the [[Wither Captain]]. Bosses (the Wither) are never destroyed this way.
 
 | Smite level | Chance per hit |
 |---|---|
-| I | 4% |
-| II | 8% |
-| III | 12% |
-| IV | 16% |
-| V | 20% |
+| I | 1% |
+| II | 2% |
+| III | 3% |
+| IV | 4% |
+| V | 5% |
 
 ## Arrows
 

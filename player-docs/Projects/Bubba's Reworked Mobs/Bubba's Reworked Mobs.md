@@ -56,7 +56,7 @@ side: client and server
 *Main article: [[Fighting the Undead]]*
 
 - Repeated fist hits shred armor.
-- Smite can destroy a woken undead in one hit.
+- Smite can destroy any undead but a boss in one hit, now and then.
 - Arrows do little to skeletons.
 - Headshots do double damage to zombies.
 
