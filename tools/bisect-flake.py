@@ -37,7 +37,8 @@ def run(mod, selectors, test):
 	flt = ",".join(f"{mod}-test:{s}" for s in selectors)
 	cmd = ["./gradlew", f":{mod}:runGameTest", f"-PgametestFilter={flt}", "-PrerunGametests", "-PmilestoneTests", "-q"]
 	env = dict(os.environ)
-	env.setdefault("JAVA_HOME", "/opt/jdk25")
+	if Path("/opt/jdk25").is_dir():
+		env["JAVA_HOME"] = "/opt/jdk25"
 	p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env=env)
 	out = p.stdout + p.stderr
 	failed = re.search(rf"{re.escape(mod)}-test:{re.escape(test)}\S* failed at", out) is not None

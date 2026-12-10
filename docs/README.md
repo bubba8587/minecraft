@@ -63,7 +63,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `gradle/`, `build.gradle`, `settings.gradle`, `mods/*/build.gradle` | `../specs/build.md`, `../specs/quality.md` |
 | any recipe, `advancement/recipes/`, `tools/recipe-unlocks.py`, `tools/recipe-unlocks.json` | `../specs/build.md` "Recipe book unlocks" (the gate table) |
 | `gradle/shared-main/` (Phases, Attempts, Travel) | `../specs/mob-behavior.md`, `../specs/build.md` "Shared code" |
-| `gradle/shared-gametest/` (Report, MobTrace, isolation, TickRecorder, NamesGameTest, PickBlockGameTest) | `../specs/quality.md` "Reports", "Shared pick-block check"; `../specs/quality/test-isolation.md`, `../specs/quality/tick-budget.md` |
+| `gradle/shared-gametest/` (Report, MobTrace, isolation, TickRecorder, NamesGameTest, PickBlockGameTest, multi-selector filters), `tools/bisect-flake.py` | `../specs/quality.md` "Reports", "Bisecting a flake", "Shared pick-block check"; `../specs/quality/test-isolation.md`, `../specs/quality/tick-budget.md` |
 | `mods/*/src/gametest/`, `mods/*/src/test/` | `../specs/quality.md` |
 | `mods/bubbas_reworked_mobs/.../undead/`, `sense/`, `meter/`, `display/`, `loot/`, `grip/` | `../specs/undead/`; `sense/Warded`: `../specs/mob-behavior.md` rule 10 |
 | `.../grave/` | `../specs/graveyards.md` |
