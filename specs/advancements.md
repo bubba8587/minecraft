@@ -18,6 +18,7 @@
   - **C** = one shared custom trigger per mod (`<modid>:event` with a string event key, e.g. `rob_sleeper`), fired at an existing hook.
 - **Each mod ships only its own advancements.** A cross-mod advancement lives in the mod that uses the other one, which lists it in `fabric.mod.json` `depends` (B22 oneModSet), so it always loads; no load conditions.
 - **Icons:** Every advancement reuses an existing item or block icon (no new textures needed).
+- **Shared boss kills** (builder, 2026-12-10; like vanilla's Ender Dragon, which credits everyone in the fight): the kill advancements of Reworked Mobs' bosses (Wither Captain, Boss Piglin, giant spider, camp leader) go to every player who hurt the boss in its last minute (`SharedKillCredit.WINDOW_TICKS` 1200) and is within 64 blocks of it when it dies, not only the killer (`advancement/SharedKillCredit`; `MultiplayerGameTest.aBossKillCreditsEveryoneInTheFight`, `everySharedKillAdvancementExists`). Ordinary kills stay vanilla: the killer only.
 
 ## Tab layout
 

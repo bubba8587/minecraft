@@ -32,6 +32,18 @@ Setup for the real test: a dedicated server and two clients, every mod on both, 
 - C: **drowned meters** and **soul burning** show on both clients, including for a player who logs in after it started.
 - C: **woken zombie gait** looks right on the other player's client (clock-synced).
 
+## Combat with two or more players (Reworked Mobs)
+
+The rules every fighting mob follows, and where each is checked:
+
+- **Who it fights:** most of our fighting mobs follow the latest fair hitter (camp mobs fighting back, a giant guarding its cocoon, the boss piglin; the first two only since 2026-12-10, found by these tests). Roaming giants and plain monsters keep vanilla's first target. A creative or spectator player never holds a mob's attention (each mind's fair-foe test).
+- **Invulnerability:** vanilla's half second after a hit ignores another hit of the same strength, from any player; two players swinging together land about one hit, not two (tests space their hits 25 ticks apart).
+- **Grabs:** while a giant or drowned holds a player, anyone's hits loosen its grip (S: `GiantSpiderGameTest.aSecondPlayersHitsFreeTheHeldOne`; the drowned's `DrownedGameTest` grip test frees a villager with a second player's axe).
+- **Helpers:** a giant's spiderlings come for each hit's attacker; the Wither Captain's blazes take the Captain's own target, not whoever is nearest.
+- **Credit:** a boss's kill advancement goes to every player who hurt it in its last minute and is within 64 when it dies (S: `aBossKillCreditsEveryoneInTheFight`; specs/advancements.md "Shared boss kills"); loot and ordinary kills stay vanilla (the killer).
+- **Strength:** bosses don't scale with player count (vanilla's bosses don't either); two to four players make the Wither Captain (120 health) and the Boss Piglin much easier. Judged in play (C).
+- **Still to try (C):** two players knocked about by one mob at once (Wind Burst, a captain's blast); one player dying mid-fight while the other carries on; a held player whose rescuer logs out.
+
 ## Totems & Artifacts
 
 - S: **Totem of Keeping** keeps A's items on A's death and respawn only; logging out on the death screen still works; B sees the particle burst (C).

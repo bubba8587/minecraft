@@ -208,6 +208,8 @@ side: client and server
 
 ## Advancements
 
+- **Bosses are shared:** when a Wither Captain, Boss Piglin, giant spider or camp leader dies, everyone who hurt it in its last minute and is still nearby gets its advancement, not only whoever landed the last hit.
+
 - Two tabs of their own: **Restless Dead** (sleeping undead, crypts, monster camps, Fabricators, the Nether's captains and Soulfire) and **Wild Things** (creepers, drowned, bogged, spiders, cairns and trader posts).
 - Each one points at something the mod does, like robbing a sleeper without waking it or crouching to calm a hissing creeper; a few stay hidden until earned.
 

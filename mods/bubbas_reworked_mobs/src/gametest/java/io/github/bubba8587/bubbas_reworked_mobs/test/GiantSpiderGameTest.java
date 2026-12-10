@@ -587,6 +587,35 @@ public class GiantSpiderGameTest {
 		});
 	}
 
+	/** It grabs player A; player B's hits loosen its grip ("anyone's hit loosens the grip") until it lets A go. */
+	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM, maxTicks = 300)
+	public void aSecondPlayersHitsFreeTheHeldOne(GameTestHelper helper) {
+		trunks(helper);
+		ServerLevel level = helper.getLevel();
+		GiantSpider giant = giant(helper, 4.5, 2.5);
+		giant.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500.0);
+		giant.setHealth(500.0F);
+		ServerPlayer held = TestPlayers.survivalAt(helper, 4.5, 3.5);
+		ServerPlayer rescuer = TestPlayers.survivalAt(helper, 4.5, 6.5);
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> {
+			TestPlayers.remove(helper, held);
+			TestPlayers.remove(helper, rescuer);
+		});
+		helper.assertTrue(giant.snatch(level, held), "no snatch");
+		rescuer.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+		int[] hits = {0};
+		long[] lastHit = {-100};
+		helper.onEachTick(() -> {
+			held.setHealth(held.getMaxHealth());
+			if (helper.getTick() - lastHit[0] >= 12 && held.getVehicle() == giant) {
+				giant.hurtServer(level, level.damageSources().playerAttack(rescuer), 9.0F);
+				lastHit[0] = helper.getTick();
+				hits[0]++;
+			}
+		});
+		helper.succeedWhen(() -> helper.assertTrue(held.getVehicle() == null && hits[0] >= 1, "player A is still held after " + hits[0] + " of B's hits: " + giant.mind()));
+	}
+
 	/** Letting go with a recoil shoves the held player up off its back, and the shove is sent to the player's own game (vanilla's knockback flag). */
 	@GameTest(environment = SpiderGameTest.ENV, structure = SpiderGameTest.ROOM, maxTicks = 5)
 	public void letGoShoveReachesTheHeldPlayer(GameTestHelper helper) {

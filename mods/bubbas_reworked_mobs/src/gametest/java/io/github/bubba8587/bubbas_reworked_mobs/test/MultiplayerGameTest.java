@@ -112,4 +112,37 @@ public class MultiplayerGameTest {
 			helper.succeed();
 		});
 	}
+
+	/** Two players fight a Wither Captain and A kills it: both get the kill advancement; a player who only watched doesn't. */
+	@GameTest(structure = FIELD, maxTicks = 80)
+	public void aBossKillCreditsEveryoneInTheFight(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		WitherCaptain captain = helper.spawn(Captains.WITHER_CAPTAIN, new Vec3(24.5, 8.0, 24.5));
+		captain.setPersistenceRequired();
+		ServerPlayer a = player(helper, GameType.SURVIVAL, 24.5, 18.5);
+		ServerPlayer b = player(helper, GameType.SURVIVAL, 30.5, 24.5);
+		ServerPlayer watcher = player(helper, GameType.SURVIVAL, 18.5, 24.5);
+		var advancement = level.getServer().getAdvancements().get(io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs.id("dead/wither_captain"));
+		helper.runAfterDelay(5, () -> captain.hurtServer(level, level.damageSources().playerAttack(a), 2.0F));
+		helper.runAfterDelay(30, () -> captain.hurtServer(level, level.damageSources().playerAttack(b), 2.0F));
+		helper.runAfterDelay(55, () -> captain.hurtServer(level, level.damageSources().playerAttack(a), 1000.0F));
+		helper.runAfterDelay(65, () -> {
+			helper.assertTrue(!captain.isAlive(), "the Captain should be dead");
+			helper.assertTrue(a.getAdvancements().getOrStartProgress(advancement).isDone(), "the killer gets it");
+			helper.assertTrue(b.getAdvancements().getOrStartProgress(advancement).isDone(), "the other fighter gets it");
+			helper.assertTrue(!watcher.getAdvancements().getOrStartProgress(advancement).isDone(), "a player who only watched doesn't");
+			helper.succeed();
+		});
+	}
+
+	/** Every shared-kill boss names an advancement that exists, with that criterion. */
+	@GameTest(structure = FIELD, maxTicks = 1)
+	public void everySharedKillAdvancementExists(GameTestHelper helper) {
+		for (var boss : io.github.bubba8587.bubbas_reworked_mobs.advancement.SharedKillCredit.BOSSES) {
+			var holder = helper.getLevel().getServer().getAdvancements().get(boss.advancement());
+			helper.assertTrue(holder != null && holder.value().criteria().containsKey(boss.criterion()),
+					"no advancement " + boss.advancement() + " with criterion " + boss.criterion());
+		}
+		helper.succeed();
+	}
 }
