@@ -24,3 +24,4 @@ setblock 0 -56 2 minecraft:light[level=15]
 setblock 0 -56 8 minecraft:light[level=15]
 setblock 6 -56 2 minecraft:light[level=15]
 setblock 6 -56 8 minecraft:light[level=15]
+setblock 3 -60 5 minecraft:oak_sign[rotation=0]{allow_op_features:1b,front_text:{messages:[{text:"Spider Lair",bold:true,color:"dark_purple",click_event:{action:"run_command",command:"tp @s 189.5 -60 0.5 -90 0"}},{text:"its giant comes"},{text:"out: careful"},{text:"click to go",color:"gray"}]}}

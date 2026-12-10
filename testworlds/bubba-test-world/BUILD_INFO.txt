@@ -1,4 +1,4 @@
-built: 2026-12-10T20:48:52+00:00
+built: 2026-12-10T20:54:51+00:00
 minecraft: 26.4
 mods: bubbas_reworked_mobs-0.1.0+26.4.jar, bubbas_extra_recipes-0.1.0+26.4.jar, bubbas_infused_gems-0.1.0+26.4.jar, bubbas_reworked_beacons-0.1.0+26.4.jar, bubbas_totems_artifacts-0.1.0+26.4.jar, bubbas_reworked_mining-0.1.0+26.4.jar, bubbas_world_tweaks-0.1.0+26.4.jar, bubbas_wanderings-0.1.0+26.4.jar, stormiespiders-3.3.1+26.4-bubba.jar
 builder: testworlds/builder (python tools/build-testworld.py); spec: specs/testworld/README.md
