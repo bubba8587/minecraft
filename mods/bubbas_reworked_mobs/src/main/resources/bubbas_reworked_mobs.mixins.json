@@ -23,6 +23,8 @@
 		"CampMemberMixin",
 		"LookoutBowRangeMixin",
 		"LookoutCrossbowRangeMixin",
+		"LookoutRangedGoalRangeMixin",
+		"LookoutThrowRangeMixin",
 		"FireWardMixin",
 		"HoglinHuntInvoker",
 		"MapCentreInvoker",

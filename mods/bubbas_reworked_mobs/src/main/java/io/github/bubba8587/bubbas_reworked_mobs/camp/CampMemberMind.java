@@ -14,7 +14,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.entity.monster.zombie.RangedZombie;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import org.jspecify.annotations.Nullable;
 
 /** A camp member's mind (specs/monster-camps/minds.md). */
@@ -37,7 +39,6 @@ public final class CampMemberMind {
 	private static final TargetingConditions FOE = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
 
 	private final Mob mob;
-	private final boolean ranged;
 	private final Phases<State> phases;
 	private final Attempts<BlockPos> homeTries = new Attempts<>(CampTuning.WALK_HOME_TRIES, CampTuning.STRANDED_TICKS);
 	private int hurtSeen;
@@ -57,9 +58,16 @@ public final class CampMemberMind {
 
 	public CampMemberMind(Mob mob) {
 		this.mob = mob;
-		this.ranged = mob instanceof RangedAttackMob;
 		this.hurtSeen = mob.getLastHurtByMobTimestamp();
 		this.phases = phases(new SplittableRandom(mob.getRandom().nextLong())).track(mob);
+	}
+
+	/** Whether it can shoot now: a ranged mob holding its ranged weapon (a Frostbite without Ice Balls only brawls). */
+	private boolean ranged() {
+		if (this.mob instanceof RangedZombie thrower) {
+			return this.mob.getMainHandItem().is(thrower.getRangedWeaponType());
+		}
+		return this.mob instanceof RangedAttackMob && this.mob.isHolding(stack -> stack.getItem() instanceof ProjectileWeaponItem);
 	}
 
 	/** The states, their limits and beats (specs/monster-camps/minds.md, "States"). */
@@ -146,7 +154,7 @@ public final class CampMemberMind {
 			return true;
 		}
 		if (this.phases.is(State.STARING)) {
-			return this.ranged && target == this.watched;
+			return this.ranged() && target == this.watched;
 		}
 		if (this.guard != null) {
 			return this.guard.sees(this.mob.blockPosition()) && this.mob.isWithinHome(target.blockPosition());
@@ -270,7 +278,7 @@ public final class CampMemberMind {
 			case WATCH_HITTER -> {
 				this.watched = hit;
 				this.watchedUnseen = 0;
-				if (this.ranged) {
+				if (this.ranged()) {
 					this.mob.setTarget(hit);
 					this.mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, hit);
 				}
@@ -440,7 +448,7 @@ public final class CampMemberMind {
 			case STARING -> {
 				this.watchedUnseen = 0;
 				this.glareTicks = 0;
-				if (this.ranged && this.watched != null) {
+				if (this.ranged() && this.watched != null) {
 					this.mob.setTarget(this.watched);
 					this.mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, this.watched);
 				} else {

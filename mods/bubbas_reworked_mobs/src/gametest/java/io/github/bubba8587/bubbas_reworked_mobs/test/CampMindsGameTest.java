@@ -371,4 +371,43 @@ public class CampMindsGameTest {
 				})
 				.thenSucceed();
 	}
+
+	/**
+	 * A Frostbite watchtower lookout throws Ice Balls at a player past vanilla's 16-block throw, within the lookout's
+	 * 24, without leaving its post.
+	 */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 300)
+	public void frostbiteLookoutThrowsFromItsPost(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Mob lookout = helper.spawn(EntityTypes.FROSTBITE, HOME);
+		lookout.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ICE_BALL));
+		lookout.addTag(CampTuning.CAMP_TAG);
+		lookout.addTag(CampTuning.LOOKOUT_TAG);
+		lookout.setHomeTo(helper.absolutePos(HOME), 2);
+		lookout.setPersistenceRequired();
+		lookout.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(CampTuning.LOOKOUT_RANGE);
+		ServerPlayer player = player(helper, new Vec3(16.5, 8.0, 23.5));
+		Vec3 post = lookout.position();
+		boolean[] threw = new boolean[1];
+		String[] fault = new String[1];
+		helper.onEachTick(() -> {
+			if (fault[0] == null && lookout.position().distanceTo(post) > 0.5) {
+				fault[0] = "walked off its post: " + lookout.position().distanceTo(post);
+			}
+			if (!level.getEntitiesOfClass(net.minecraft.world.entity.projectile.throwableitemprojectile.IceBall.class, lookout.getBoundingBox().inflate(32),
+					ball -> ball.getOwner() == lookout).isEmpty()) {
+				threw[0] = true;
+			}
+		});
+		helper.startSequence()
+				.thenIdle(5)
+				.thenExecute(() -> lookout.setTarget(player))
+				.thenIdle(120)
+				.thenExecute(() -> {
+					helper.assertTrue(player.distanceTo(lookout) > 16.0F, "the player stands past vanilla's throw: " + player.distanceTo(lookout));
+					helper.assertTrue(fault[0] == null, "holding its post: " + fault[0]);
+					helper.assertTrue(threw[0], "lookout throws Ice Balls from its post: " + MobTrace.minds(lookout));
+				})
+				.thenSucceed();
+	}
 }

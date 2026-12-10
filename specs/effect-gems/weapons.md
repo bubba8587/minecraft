@@ -9,7 +9,7 @@ Part of the [Bubba's Infused Gems spec](README.md).
 - **Scaled effects** apply gem mob effects `bubbas_infused_gems:gem_<effect>` (Turtle Master: its own effect). Amplifier = potency in 1 % steps; vanilla icon via `HudMixin` (Turtle Master shows Resistance's); "Poison 46%" in the inventory.
   - Potency: (s / 0.90)^0.5 of the strongest potion's level, so the perfect weapon matches it on the target (Poison II, Slowness IV...).
   - Duration: `GemHits.duration`, at most 8 s, floors from the JSON (Q15).
-- **On/off harmful effects** apply the vanilla effect for s/cap of 8 s, floored (Nausea and Glowing: their dials below). Freezing is one: the hit gives vanilla's Freezing effect, which leather armor, fire and freeze-immune mobs shrug off as in vanilla.
+- **On/off harmful effects** apply the vanilla effect for s/cap of 8 s, floored (Nausea and Glowing: their dials below). Freezing is one: the hit gives vanilla's Freezing effect, which leather armor, fire and freeze-immune mobs (vanilla's `immune_to_freezing` tag: every undead, polar bears, snow golems) shrug off as in vanilla.
 - **Healing and Harming** strike every hit (`GemHits.strike`), resetting the target's damage cooldown first so the hit's own cooldown doesn't swallow the strike. Harming's strike uses its own damage type `bubbas_infused_gems:gem_strike` (indirect magic, in `#bypasses_cooldown` and `#bypasses_armor`) and restores the target's hit cooldown and `lastHurt` after, so clicks during the cooldown land nothing and trigger no gems.
 - A target immune to the vanilla effect gets nothing.
 - **Drawbacks** go on the target for 3 s (`DRAWBACK_HIT_S`), refreshed by each hit.

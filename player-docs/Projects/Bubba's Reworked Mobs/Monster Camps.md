@@ -55,7 +55,7 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
   - Half of them are **half-buried**, with only the top of the skull and the eyes showing; the way in is through one eye.
   - A chest stands at the back inside the skull.
   - Pikes, rock piles and a banner stand round its sides and back, so the skull sits inside the camp.
-- **Winding towers:** a tall log tower, 12 to 14 blocks high, with a wooden stair winding round the outside and an archer on the railed top.
+- **Winding towers:** a tall log tower, 12 to 14 blocks high, with a wooden stair winding round the outside and a lookout on the railed top.
   - An archer's stash lies on the tower's sealed ground floor: it can be seen through the slit windows, and the player has to break in to reach it.
 - **Ribcage arches:** a giant bone spine with ribs curling down to the ground, and a path running under it.
 - Any camp's towers can have a **ramp** of wooden stairs up to the platform.
@@ -100,7 +100,7 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
 ## The roster
 
 - The camp's monsters appear when a player comes within about 48 blocks, day or night.
-- Some stand guard above ground: archers man the towers first, the rest stand round the fire (by day in the shade, or down in the top room when there isn't enough shade).
+- Some stand guard above ground: lookouts man the towers first (archers, or in Frostbite camps Frostbites with Ice Balls, who throw from up to 24 blocks away instead of the usual 16), the rest stand round the fire (by day in the shade, or down in the top room when there isn't enough shade).
 - The others guard the floors below, at least two monsters on each floor, and the leader waits in its hall at the bottom, day and night.
 - **Guards defend their own floor.** They follow the player down to the floors below theirs, but never up: if the player runs back up the stairs, they stop at the foot of them (archers keep shooting). A guard hit from up the stairs turns to look at the player, but it stays on its floor. So only the monsters above ground ever chase the player out into the sun.
 - They stay at their camp and never despawn. Zombie camps have no babies and no chicken jockeys.

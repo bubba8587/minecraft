@@ -71,6 +71,11 @@ public enum CampKind {
 		return this != ZOMBIE && this != HUSK && this != FROSTBITE;
 	}
 
+	/** Whether its towers are manned: archers, or Frostbites throwing Ice Balls. */
+	public boolean lookouts() {
+		return this.archers() || this == FROSTBITE;
+	}
+
 	/** Whether its mobs burn by day (patrols only at night). */
 	public boolean burns() {
 		return this != HUSK && this != PIGLIN;

@@ -686,18 +686,24 @@ public class CampDungeonGameTest {
 	 */
 	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep", structure = DEEP, skyAccess = true, maxTicks = 60)
 	public void rosterSplitByFloor(GameTestHelper helper) {
-		rosterSplit(helper);
+		rosterSplit(helper, CampKind.SKELETON);
+	}
+
+	/** A Frostbite camp mans its towers too, each lookout holding Ice Balls to throw. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep", structure = DEEP, skyAccess = true, maxTicks = 60)
+	public void frostbiteLookoutsManTheTowers(GameTestHelper helper) {
+		rosterSplit(helper, CampKind.FROSTBITE);
 	}
 
 	@GameTest(environment = "bubbas_reworked_mobs-test:camp_deep_noon", structure = DEEP, skyAccess = true, maxTicks = 60)
 	public void rosterSplitByFloorAtNoon(GameTestHelper helper) {
-		rosterSplit(helper);
+		rosterSplit(helper, CampKind.SKELETON);
 	}
 
-	private static void rosterSplit(GameTestHelper helper) {
+	private static void rosterSplit(GameTestHelper helper, CampKind kind) {
 		ServerLevel level = helper.getLevel();
 		resetDeep(helper);
-		CampPiece piece = build(helper, CampKind.SKELETON, CampTuning.Size.LARGE, 13L);
+		CampPiece piece = build(helper, kind, CampTuning.Size.LARGE, 13L);
 		CampSite site = site(helper, piece);
 		helper.runAfterDelay(20, () -> {
 			List<Mob> roster = CampRoster.spawn(level, site);
@@ -716,6 +722,7 @@ public class CampDungeonGameTest {
 				if (mob.entityTags().contains(CampTuning.LOOKOUT_TAG)) {
 					lookouts++;
 					post = 0;
+					helper.assertTrue(mob.isHolding(s -> s.is(Items.BOW) || s.is(Items.ICE_BALL)), "a lookout holds something to shoot: " + mob.getMainHandItem());
 				}
 				helper.assertTrue(post >= 0, "every member has a post: " + mob);
 				got[post]++;
@@ -730,7 +737,8 @@ public class CampDungeonGameTest {
 			}
 			helper.assertTrue(java.util.Arrays.equals(got, want), "posts " + java.util.Arrays.toString(got) + ", want " + java.util.Arrays.toString(want));
 			helper.assertTrue(roster.size() == CampTuning.rosterTotal(CampTuning.Size.LARGE, site.planned()), "a large camp's roster of " + roster.size());
-			helper.assertTrue(lookouts == Math.min(site.towerCount(), posts[0]), "archers man the towers first: " + lookouts);
+			helper.assertTrue(site.towerCount() > 0, "the seed builds towers");
+			helper.assertTrue(lookouts == Math.min(site.towerCount(), posts[0]), "lookouts man the towers first: " + lookouts);
 			roster.forEach(Entity::discard);
 			resetDeep(helper);
 			helper.succeed();

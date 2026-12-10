@@ -44,7 +44,7 @@ What else sets a gem's strength:
 ### Undead
 
 - As with potions, Healing and Harming are reversed on undead, in armor and on weapons: a Healing gem worn by a zombie makes hits on it hurt more, and a Harming weapon heals undead targets.
-- Undead ignore Poison and Regeneration gems, spiders ignore Poison, and wither skeletons ignore Wither.
+- Undead ignore Poison, Regeneration and Freezing gems, spiders ignore Poison, and wither skeletons ignore Wither. Polar bears and snow golems ignore Freezing too.
 - The `/gems` command shows the player's combined totals. *Main article: [[Infused Gems Commands]]*
 
 ## In armor
@@ -123,7 +123,7 @@ What else sets a gem's strength:
 | Blindness, Darkness, Infested | The effect itself, for longer the stronger the gem (Blindness 2 to 8 seconds) |
 | Nausea | The effect itself: 4 seconds with a weak gem, 6 with a good one, 10 with the best |
 | Glowing | The effect itself: 10 seconds with a weak gem, 30 with a good one, 60 with the best |
-| Freezing | The Freezing effect, for longer the stronger the gem (2 to 8 seconds). Leather armor and fire protect against it, as in vanilla |
+| Freezing | The Freezing effect, for longer the stronger the gem (2 to 8 seconds). Leather armor and fire protect against it, and undead ignore it, as in vanilla |
 | Levitation | The target floats up: slowly for 3 seconds with a weak gem (0.3 blocks a second), faster and longer with stronger ones, up to 1.8 blocks a second for 6 seconds with the best (twice a shulker bullet's speed). Coming down hurts |
 | Wind Burst | Throws the target up and away like a wind charge; even a weak gem throws it about half a block |
 | Weaving | A chance to web the target with a real cobweb: 10% with a weak gem, 25% with a good one, 50% with the best, which drops 2 to 3 webs around it. A mob's hit places webs only when the `mobGriefing` game rule is on, as with the Weaving potion |

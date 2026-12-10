@@ -20,6 +20,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.zombie.RangedZombie;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -60,7 +61,7 @@ public final class CampRoster {
 			mobs.add(leader);
 		}
 		for (int i = 0; i < count; i++) {
-			boolean lookout = kind.archers() && tower < site.towers.size();
+			boolean lookout = kind.lookouts() && tower < site.towers.size();
 			BlockPos at = lookout ? site.towers.get(tower++) : groundSpot(level, site, ground++);
 			EntityType<? extends Mob> type = kind.nether() ? EntityTypes.PIGLIN_BRUTE : kind.mob();
 			Mob mob = one(level, site, kind, type, at, random, false, lookout);
@@ -128,7 +129,7 @@ public final class CampRoster {
 		int ground = 1;
 		int next = 0;
 		for (int i = 0; i < count[0]; i++) {
-			boolean lookout = kind.archers() && tower < site.towers.size();
+			boolean lookout = kind.lookouts() && tower < site.towers.size();
 			BlockPos at;
 			int shelter = -1;
 			for (int k = 0; k < shelters.size() && !lookout && shelter < 0; k++) {
@@ -509,7 +510,7 @@ public final class CampRoster {
 		} else if (leader) {
 			lead(level, mob, kind);
 		} else {
-			gear(mob, kind, random);
+			gear(mob, kind, random, lookout);
 		}
 		if (!level.addFreshEntity(mob)) {
 			return null;
@@ -517,7 +518,11 @@ public final class CampRoster {
 		return mob;
 	}
 
-	private static void gear(Mob mob, CampKind kind, RandomSource random) {
+	private static void gear(Mob mob, CampKind kind, RandomSource random, boolean lookout) {
+		if (lookout && mob instanceof RangedZombie thrower) {
+			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(thrower.getRangedWeaponType()));
+			return;
+		}
 		if (!kind.archers() && mob.getMainHandItem().isEmpty() && random.nextFloat() < CampTuning.MEMBER_WEAPON) {
 			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(random.nextBoolean() ? Items.STONE_SWORD : Items.STONE_AXE));
 		}
