@@ -1,6 +1,6 @@
 <!-- dte:A2,A1 -->
 
-# Build files: Loom plugin IDs, canonical 26.3 build files, dependency configurations
+# Build files: Loom plugin IDs, canonical 26.x build files, dependency configurations
 
 Part of [Fabric toolchain](README.md): scope, sources and the other parts are there.
 
@@ -27,7 +27,7 @@ pluginManagement {
 plugins { id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0' } // optional: auto-download JDK 25
 ```
 
-## Canonical 26.3 build files
+## Canonical 26.x build files (current: 26.4)
 
 `gradle.properties` (repo root):
 
@@ -36,10 +36,10 @@ org.gradle.jvmargs=-Xmx3G
 org.gradle.parallel=true
 org.gradle.caching=true
 org.gradle.configuration-cache=true   # example-mod and fapi enable it; Loom 1.19 supports it
-loom_version=1.19.4
-minecraft_version=26.3
+loom_version=1.19.7
+minecraft_version=26.4
 loader_version=0.20.1
-fabric_api_version=0.166.2+26.3
+fabric_api_version=0.169.3+26.4
 ```
 
 `build.gradle` (single-project form; src: example-mod `build.gradle`, repo `gradle/fabric-mod.gradle`):
@@ -111,7 +111,7 @@ Configuration constants come from loom-jar `Constants$Configurations`.
 
 | Configuration | Meaning |
 |---|---|
-| `minecraft` | `"com.mojang:minecraft:26.3"`. Required. |
+| `minecraft` | `"com.mojang:minecraft:26.4"`. Required. |
 | `implementation` / `api` / `compileOnly` / `runtimeOnly` | Plain Gradle. Use these for mods too; nothing is remapped. |
 | `localRuntime` | Like `runtimeOnly`, but not exposed to dependents or published. Use it for dev-only mods (ModMenu and the like). |
 | `include` | Jar-in-jar. Non-transitive. In no-remap Loom the nested jars are added to `jar` (task `processIncludeJars`), not to `remapJar`. A plain library jar (one without `fabric.mod.json`) is auto-wrapped in a generated mod jar whose id derives from the coordinates. Other jar tasks (`shadowJar`) do not get included jars. |

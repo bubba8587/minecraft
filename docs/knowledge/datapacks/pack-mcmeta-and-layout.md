@@ -21,7 +21,7 @@ Source: `src: net/minecraft/server/packs/metadata/pack/PackMetadataSection.java`
 ```
 - A format is `major` or `[major, minor]`. `min_format: 121` means `121.0`. `max_format: 121` means `121.*`, because the top codec fills in `Integer.MAX_VALUE` for the minor (`PackFormat.TOP_CODEC`). Write `[121, 0]` to pin the exact minor.
 - `description` is a text component in JSON form (string, object or array).
-- To cover every 26.x release: `"min_format": 101, "max_format": 121` (26.1 = 101.1, 26.2 = 107.1, 26.3 = 121.0; 26.4 snapshot 8 = 127.0). This only works if the content is compatible, and in practice 26.3 broke most loot/worldgen JSON, so use overlays.
+- To cover every 26.x release: `"min_format": 101, "max_format": 121` (26.1 = 101.1, 26.2 = 107.1, 26.3 = 121.0; 26.4 = 129.0). This only works if the content is compatible, and in practice 26.3 broke most loot/worldgen JSON, so use overlays.
 - `lastPreMinorVersion(SERVER_DATA) = 81`. The validation rules in `IntermediaryFormat.validate`:
   - min_format > 81: `supported_formats` is an **error** ("deprecated starting from pack format 82"). `pack_format` is optional but must lie in range if present.
   - min_format ≤ 81 (supporting old clients too): you **must** also give `supported_formats: [min, ≥81]`, and `pack_format` must be in range. `supported_formats[0]` must equal the min_format major.

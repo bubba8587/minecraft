@@ -20,11 +20,11 @@ Sources used (short names): `loom-jar` = `~/.gradle/caches/modules-2/files-2.1/n
 
 | Thing | Version | Where it is pinned |
 |---|---|---|
-| Minecraft | 26.3 (data pack 121.0, resource pack 97.1, `java_version: 25` in `version.json`) | `gradle.properties: minecraft_version` |
-| Fabric Loom | 1.19.4 (maven.fabricmc.net latest release; `1.19-SNAPSHOT` also published) | `gradle.properties: loom_version` |
+| Minecraft | 26.4 (data pack 129.0, resource pack 104.0, `java_version: 25` in `version.json`) | `gradle.properties: minecraft_version` |
+| Fabric Loom | 1.19.7 (latest 1.19 release; 1.19.4 cannot set up 26.4; `1.20.0-alpha` builds also published) | `gradle.properties: loom_version` |
 | Gradle | 9.8.2 | `gradle/wrapper/gradle-wrapper.properties` |
 | Fabric Loader | 0.20.1 (bundles Mixin `net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7`, MixinExtras 0.5.5, ASM 9.10.1) | `loader_version` |
-| Fabric API | 0.166.2+26.3 (26.4 snapshot builds exist: `0.166.2+26.4`) | `fabric_api_version` |
+| Fabric API | 0.169.3+26.4 | `fabric_api_version` |
 | Java | 25 for compile, run and the Gradle daemon JVM | toolchain + `options.release` |
 
 Historic minimums (from the Fabric blog): 26.1 needed Loom 1.15 / Gradle 9.4 / Loader 0.18.4; 26.2 needed Loom 1.17 / Gradle 9.5.1 / Loader 0.19.3; 26.3 was announced with Loom 1.17 / Gradle 9.6 / Loader 0.19.5. Class tweakers need Loader >= 0.18.0 and Loom >= 1.12. Enum extension needs Loader >= 0.19.0 and Loom >= 1.16 (the 26.2 blog says 1.17). The property-based run-config DSL needs Loom >= 1.17.
