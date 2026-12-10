@@ -351,6 +351,11 @@ public class WitherCaptain extends WitherSkeleton {
 
 	// --- boss bar ----------------------------------------------------------------------------------------
 
+	/** The players its boss bar shows to now. */
+	public java.util.Collection<ServerPlayer> bossBarPlayers() {
+		return List.copyOf(this.bossEvent.getPlayers());
+	}
+
 	private void updateBossBarPlayers(ServerLevel level) {
 		// Vanilla's raid bar: the players in range now, against those the bar shows.
 		List<ServerPlayer> near = this.isAlive()

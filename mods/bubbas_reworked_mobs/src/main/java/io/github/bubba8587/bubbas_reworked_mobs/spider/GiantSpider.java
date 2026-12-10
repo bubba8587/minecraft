@@ -500,7 +500,7 @@ public class GiantSpider extends Spider implements Gripper {
 			case WAIT, FEED -> tickPerch(level, hit);
 			case DESCEND -> tickDescend();
 			case PROWL -> tickProwl(level);
-			case FIGHT -> tickFight(level);
+			case FIGHT -> tickFight(level, hit);
 			case RETURN -> tickReturn(level, hit);
 			case REMOUNT -> tickRemount(level, hit);
 			case WARDED -> tickWarded();
@@ -822,7 +822,10 @@ public class GiantSpider extends Spider implements Gripper {
 		}
 	}
 
-	private void tickFight(ServerLevel level) {
+	private void tickFight(ServerLevel level, @Nullable LivingEntity hit) {
+		if (hit != null && hit != getTarget()) {
+			setTarget(hit); // the latest hitter is its foe
+		}
 		LivingEntity foe = getTarget() != null ? getTarget() : getLastHurtByMob();
 		String lost = lostFoe(level, foe);
 		if (lost != null) {

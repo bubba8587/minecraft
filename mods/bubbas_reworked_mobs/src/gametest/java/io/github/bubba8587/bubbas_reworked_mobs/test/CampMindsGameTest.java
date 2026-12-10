@@ -76,6 +76,24 @@ public class CampMindsGameTest {
 		helper.succeedWhen(() -> helper.assertTrue(state(drowned) != null, "its camp mind runs: " + MobTrace.minds(drowned)));
 	}
 
+	/** Fighting back at player A, a camp zombie turns on player B when B hits it ("a hit from the other makes that one its foe"). */
+	@GameTest(environment = "bubbas_reworked_mobs-test:camp_night", structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 400)
+	public void aHitFromASecondPlayerMakesThemTheFoe(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Zombie zombie = campZombie(helper, LURED, HOME);
+		ServerPlayer a = player(helper, new Vec3(16.5, 8.0, 42.5));
+		ServerPlayer b = player(helper, new Vec3(22.5, 8.0, 40.5));
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(state(zombie) == CampMemberMind.State.WALKING_HOME && !settling(zombie), "it walks home: " + MobTrace.minds(zombie)))
+				.thenExecute(() -> zombie.hurtServer(level, level.damageSources().playerAttack(a), 1.0F))
+				.thenWaitUntil(() -> helper.assertTrue(state(zombie) == CampMemberMind.State.FIGHTING_BACK && zombie.getTarget() == a,
+						"hit by A, it fights A: " + MobTrace.minds(zombie)))
+				.thenIdle(25) // past vanilla's half second of invulnerability after A's hit
+				.thenExecute(() -> zombie.hurtServer(level, level.damageSources().playerAttack(b), 1.0F))
+				.thenWaitUntil(() -> helper.assertTrue(zombie.getTarget() == b, "hit by B, it turns on B: " + zombie.getTarget() + " " + MobTrace.minds(zombie)))
+				.thenSucceed();
+	}
+
 	/**
 	 * Lured past the leash, a camp zombie walks home ignoring the player; hit, it turns and fights within a second and
 	 * lands a blow; once the player is no foe (creative), it walks home again within a second.

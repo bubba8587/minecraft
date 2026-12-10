@@ -18,14 +18,14 @@ Setup for the real test: a dedicated server and two clients, every mod on both, 
 
 ## Reworked Mobs
 
-- S: **creepers** watch the first player within 24; a hit from B makes B the target; whoever lit the hiss keeps it; one leaving by day can't vanish while either player sees it; A logging out sends it idle. Creeper spawn tries run per player.
+- S: **creepers** watch the first player within 24; a hit from B makes B the target (tested: `MultiplayerGameTest.aCreeperTurnsOnTheSecondPlayerWhoHitsIt`); whoever lit the hiss keeps it; one leaving by day can't vanish while either player sees it; A logging out sends it idle (tested: `aCreepersPlayerLoggingOutSendsItIdle`). Creeper spawn tries run per player.
 - S: **endermen and cairns**: breaking a cairn block angers caretakers at that player only; during a trade, either player within 16 keeps it quiet; a second player changes nothing else.
 - S: **drowned**: one watcher keeps both safe from a lurker; it lunges at the nearest back turned; in a hunt it keeps its victim and hunts the other after; while it drags A, B's hits count.
-- S: **spiders**: a giant fighting A turns on B when B hits it; a nest spider latches onto whoever it lands on and targets that player or the one who disturbed it; a lair wakes for any survival player within 48 and rolls a new giant only while everyone is 96+ away.
-- S: **camps, patrols, outposts**: the roster appears when either player comes within 48; while fighting back a hit from the other player makes them the foe; tower guards take the latest hitter; a camp resets only while nobody is within 96.
+- S: **spiders**: a giant fighting A near its cocoon turns on B when B hits it (tested: `aGiantSpiderTurnsOnTheOtherPlayerWhoHitsIt`; found broken 2026-12-10 and fixed; roaming, it keeps vanilla's first target, as its spec says); a nest spider latches onto whoever it lands on and targets that player or the one who disturbed it; a lair wakes for any survival player within 48 and rolls a new giant only while everyone is 96+ away.
+- S: **camps, patrols, outposts**: the roster appears when either player comes within 48; while fighting back a hit from the other player makes them the foe (tested: `CampMindsGameTest.aHitFromASecondPlayerMakesThemTheFoe`; found broken 2026-12-10 and fixed); tower guards take the latest hitter; a camp resets only while nobody is within 96.
 - S: **trader posts**: the 3-day call cooldown is per post, so A's try counts for B too; no try while a wanderer is there; the daily trader is still sent to a post within 96 of whichever player vanilla picked.
 - S: **sleeping undead**: a woken mob targets its waker only if that waker is in survival or adventure (creative steps wake but aren't targeted); husk sleepers blind any survival player within 4; an ambusher goes off when any player turns their back within 10.
-- S: **Wither Captain**: both players within 32 (not spectators) see the boss bar; its blazes target its current target.
+- S: **Wither Captain**: both players within 32 (not spectators) see the boss bar (tested: `theCaptainsBossBarShowsToEveryPlayerNear`); its blazes target its current target.
 - S: **boss piglin**: a hit from the other player makes them his foe; a warded piglin backs off from the holder only.
 - S: **Fabricators** run while any non-spectator player is within 64; waking the Warden angers it at that player.
 - S/C: **graveyards**: once A walks into a yard, its wisps stop showing for A but still show for B, who hasn't found it (S for the per-player state, C to see it).
@@ -70,6 +70,6 @@ Setup for the real test: a dedicated server and two clients, every mod on both, 
 
 ## What an agent can mock and what it can't
 
-- **Can (S):** every per-player decision runs on the server: targeting, who gets paid or credited, per-player progress, shared cooldowns, logout and login, two players far apart. Server game tests already create real connected players; two or three in one test cover these lines. Batch them per mod into a milestone suite (`<Mod>MultiplayerGameTest`).
+- **Can (S):** every per-player decision runs on the server: targeting, who gets paid or credited, per-player progress, shared cooldowns, logout and login, two players far apart. Server game tests already create real connected players; two or three in one test cover these lines. Batch them per mod into a milestone suite (`MultiplayerGameTest`; Reworked Mobs has the first four, 2026-12-10).
 - **Can partly:** one client game test joining its own integrated server with a second fake connected player on it shows what one client sees of another player (renders, particles, boss bars). It can't show the second client's own view.
 - **Can't (C):** two real clients with their own movement (ropes, glider, gem totals), mod-mismatch handshakes, lag and packet timing, and what each player's screen shows. That's the real test.

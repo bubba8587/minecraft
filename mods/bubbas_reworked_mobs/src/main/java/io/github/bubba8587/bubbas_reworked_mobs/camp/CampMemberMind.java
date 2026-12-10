@@ -361,6 +361,7 @@ public final class CampMemberMind {
 	private void fightBack(ServerLevel level, @Nullable LivingEntity hit) {
 		if (hit != null) {
 			this.attacker = hit;
+			this.mob.setTarget(hit); // the latest hitter is its foe
 		}
 		LivingEntity target = this.mob.getTarget();
 		LivingEntity foe = target != null ? target : this.attacker;
