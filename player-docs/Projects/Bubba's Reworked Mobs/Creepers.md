@@ -63,7 +63,7 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
   - A player who walks or runs toward it, even from inside a house through a window, makes it flinch for a moment, then run (faster than a sprint) to a hiding spot farther away, for example back to the tree it started from.
   - It has to see the player coming (glass doesn't stop it, walls and leaves do), so while it's tucked fully behind its cover it won't notice.
   - It waits about 10 seconds before creeping closer again.
-- **Sneaking up:** a player who sneaks toward a creeper makes it walk back behind cover farther away and stay hidden.
+- **Sneaking up:** a player who sneaks toward a creeper makes it walk back behind cover farther away and stay hidden. It only hides behind cover at least 8 blocks from the player, so a player who got right up to it can't be dodged round the tree next to them, and from within about 4 blocks it hurries away instead of walking.
 - **On open ground** with nothing at all to hide behind: it stays about 12 blocks off and stares. It edges back while the player looks at it (then holds still, staring, about 16 blocks off), and backs away if the player comes closer than about 10 blocks. It backs off in straight steps, pausing between them, rather than weaving from side to side.
 - **Building its own cover:** in open fields with no cover, and only with the `mobGriefing` game rule on, it makes some.
   - It digs up two surface blocks near it, one at a time, carries each on its head, and stacks them into a 2-high pillar to hide behind, then peeks from behind it like it does behind a tree.

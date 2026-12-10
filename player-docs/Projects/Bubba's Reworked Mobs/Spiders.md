@@ -75,9 +75,9 @@
 > | **Contains** | A giant spider, cobwebs, spun webs, cocooned animals, bones |
 
 - A **lair** is a ring of six to eight giant trees (giant jungle trees in jungles, giant spruces or pines in the old-growth taigas) round a small glade, with smaller trees scattered outside.
-- High overhead, about 17 blocks up, a sagging roof of cobweb is strung across the glade between the trees, with strands of web hanging down from it. Webs fill the gaps between the trunks up to that roof, but one gap is open at ground level as the way in.
-- The glade floor is podzol and coarse dirt, littered with cobwebs, bones, skulls and mushrooms.
-- When a player comes within about 48 blocks, the lair wakes: big spun webs go up between the trees and over the glade, two cocooned animals hang from the web roof, and its giant spider comes out to hold the lair as its territory.
+- High overhead, about 17 blocks up, cobweb hangs over the glade like an upside-down dome: almost solid at the top in the middle, thinning out toward the trees and downward, with strands of web hanging from it, longest in the middle. Thinner webs fill the gaps between the trunks, but one gap is open at ground level as the way in.
+- The glade floor is podzol and coarse dirt, littered with cobwebs (thickest in the middle), bones, skulls and mushrooms.
+- When a player comes within about 48 blocks, the lair wakes: big spun webs go up between the trees and crowd round the middle of the glade, two cocooned animals hang from the web overhead, and its giant spider comes out to hold the lair as its territory: the 3x3 square of chunks (48x48 blocks) centred on the lair.
 - Kill the giant and leave any web standing, and another giant moves in: each day nobody is within about 96 blocks there's a 1 in 3 chance one is waiting for the next visitor.
 - **Tear down every spun web** (three hits, shears or fire each, including any new ones the giant spun) and the lair is cleared for good: the silk bursts into a cloud of drifting ash and no giant ever comes back.
 - Advancements: **Walk Into My Parlour** for stepping into a lair, **Itsy Bitsy** for killing a giant spider, and **Spring Cleaning** for clearing a lair.
@@ -93,7 +93,7 @@
 
 ## Territories
 
-- A giant spider's first web is its **home web**, and it claims the forest round it as its **territory**: a 2x2 square of chunks (32x32 blocks) with the home web near the middle.
+- A giant spider's first web is its **home web**, and it claims the forest round it as its **territory**: a 2x2 square of chunks (32x32 blocks) with the home web near the middle. A lair's giant holds the bigger 3x3 square round its lair instead.
 - It then spins up to **4 more webs** inside its territory, spread out between the trees, for 5 webs in its patch of forest.
   - While it still has webs to spin it roams the whole territory.
   - Once all 5 are up it stays round its home web.
