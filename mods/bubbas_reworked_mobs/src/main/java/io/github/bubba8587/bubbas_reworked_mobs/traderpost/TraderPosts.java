@@ -137,7 +137,7 @@ public final class TraderPosts {
 		return meeting.isPresent();
 	}
 
-	/** A trader arrives at the post, its two llamas tethered in the pens; null when the post isn't loaded or the spot is blocked. */
+	/** A trader arrives at the post, its two animals (llamas unless a mod brings others) tethered in the pens; null when the post isn't loaded or the spot is blocked. */
 	public static @Nullable WanderingTrader arrive(ServerLevel level, TraderPostPiece post) {
 		BlockPos spot = post.traderSpot();
 		List<BlockPos> llamaSpots = post.llamaSpots();
@@ -159,18 +159,23 @@ public final class TraderPosts {
 			if (!standable(level, at)) {
 				continue;
 			}
-			TraderLlama llama = EntityTypes.TRADER_LLAMA.spawn(level, at, EntitySpawnReason.EVENT);
-			if (llama == null) {
+			net.minecraft.world.entity.Mob animal = TraderPostArrivals.companion(level, trader, at, i);
+			if (animal == null) {
+				animal = EntityTypes.TRADER_LLAMA.spawn(level, at, EntitySpawnReason.EVENT);
+			}
+			if (animal == null) {
 				continue;
 			}
 			BlockPos fence = posts.get(i);
 			if (level.getBlockState(fence).is(BlockTags.FENCES)) {
-				llama.setDespawnDelay(STAY_TICKS - 1);
-				llama.addTag(TETHER_TAG);
-				llama.addTag(TETHER_PREFIX + fence.asLong());
-				llama.setLeashedTo(LeashFenceKnotEntity.getOrCreateKnot(level, fence), true);
+				if (animal instanceof TraderLlama llama) {
+					llama.setDespawnDelay(STAY_TICKS - 1);
+				}
+				animal.addTag(TETHER_TAG);
+				animal.addTag(TETHER_PREFIX + fence.asLong());
+				animal.setLeashedTo(LeashFenceKnotEntity.getOrCreateKnot(level, fence), true);
 			} else {
-				llama.setLeashedTo(trader, true);
+				animal.setLeashedTo(trader, true);
 			}
 		}
 		return trader;

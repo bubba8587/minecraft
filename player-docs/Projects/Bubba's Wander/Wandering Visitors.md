@@ -12,7 +12,8 @@
 
 The **Wandering Visitors** are three specialist travelers that share the vanilla Wandering Trader's spawns.
 
-- Each looks like a Wandering Trader in its own colours and comes with two llamas, like the Wandering Trader.
+- Each looks like a Wandering Trader in its own colours and brings two animals on leads: the **Explorer** two mules carrying chests, the **Drover** a goat and a frog, and the **Apothecary** two trader llamas like the Wandering Trader's.
+- The animals leave with their visitor. Lead one away or tie it up somewhere else and it's yours to keep, as with trader llamas.
 - They also visit [[Bubba's Reworked Mobs]]' [[Trader Posts]].
 
 ## Spawning

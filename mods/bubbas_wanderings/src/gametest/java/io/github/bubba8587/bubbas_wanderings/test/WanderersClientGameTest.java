@@ -1,6 +1,8 @@
 // dte:B15
 package io.github.bubba8587.bubbas_wanderings.test;
 
+import java.util.List;
+
 import io.github.bubba8587.bubbas_wanderings.registry.ModItems;
 import io.github.bubba8587.bubbas_wanderings.wanderer.Wanderers;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -29,7 +31,8 @@ public class WanderersClientGameTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		boolean lineup = ClientTests.run("wanderers");
 		boolean trades = ClientTests.run("wanderitetrades");
-		if (!lineup && !trades) {
+		boolean herd = ClientTests.run("wanderersherd");
+		if (!lineup && !trades && !herd) {
 			return;
 		}
 		try (TestSingleplayerContext sp = context.worldBuilder()
@@ -47,6 +50,9 @@ public class WanderersClientGameTest implements FabricClientGameTest {
 			}
 			if (trades) {
 				trades(context, server, sp);
+			}
+			if (herd) {
+				herd(context, server);
 			}
 		}
 	}
@@ -76,6 +82,55 @@ public class WanderersClientGameTest implements FabricClientGameTest {
 		aimAt(context, x, y + 1.15, z + 1.0, x, y + 1.65, z - 4.4);
 		context.waitTicks(10);
 		context.takeScreenshot("wanderers-lineup");
+	}
+
+	/** Each wanderer as it arrives: its two animals on leads behind it (trader llamas, the Explorer's chested mules, the Drover's goat and frog), on a grass field; one shot each and all four. */
+	private static void herd(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("gamemode spectator @p");
+		BlockPos origin = context.computeOnClient(mc -> mc.player.blockPosition());
+		int x = origin.getX();
+		int y = origin.getY() + 20;
+		int z = origin.getZ() + 20;
+		server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(x - 24, y, z - 10, x + 24, y + 10, z + 10));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:grass_block".formatted(x - 24, y - 1, z - 10, x + 24, y - 1, z + 10));
+		List<EntityType<? extends WanderingTrader>> types = List.of(EntityTypes.WANDERING_TRADER, Wanderers.WANDERING_EXPLORER, Wanderers.WANDERING_APOTHECARY,
+				Wanderers.WANDERING_DROVER);
+		String[] names = {"trader", "explorer", "apothecary", "drover"};
+		server.runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			for (int i = 0; i < types.size(); i++) {
+				double gx = x - 15 + i * 10;
+				WanderingTrader trader = types.get(i).create(level, EntitySpawnReason.EVENT);
+				trader.snapTo(gx + 0.5, y, z + 0.5, 180.0F, 0.0F);
+				trader.setYHeadRot(180.0F);
+				trader.setNoAi(true);
+				trader.setDespawnDelay(48000);
+				level.addFreshEntity(trader);
+				for (int k = 0; k < 2; k++) {
+					BlockPos spot = BlockPos.containing(gx + 0.5 + (k == 0 ? -2.4 : 2.4), y, z + 1.8);
+					net.minecraft.world.entity.Mob animal = io.github.bubba8587.bubbas_wanderings.wanderer.WandererCompanions.spawn(level, trader, spot, k);
+					if (animal == null) {
+						animal = EntityTypes.TRADER_LLAMA.create(level, EntitySpawnReason.EVENT);
+						animal.snapTo(spot.getX() + 0.5, y, spot.getZ() + 0.5, 180.0F, 0.0F);
+						level.addFreshEntity(animal);
+						animal.setLeashedTo(trader, true);
+					}
+					animal.setYRot(180.0F);
+					animal.setYHeadRot(180.0F);
+					animal.setNoAi(true);
+				}
+			}
+		});
+		context.waitTicks(20);
+		for (int i = 0; i < names.length; i++) {
+			double gx = x - 15 + i * 10 + 0.5;
+			aimAt(context, gx, y + 0.9, z + 1.2, gx + 2.5, y + 2.2, z - 5.0);
+			context.waitTicks(10);
+			context.takeScreenshot("wanderersherd-" + names[i]);
+		}
+		aimAt(context, x, y + 0.5, z + 1.5, x, y + 7.0, z - 16.0);
+		context.waitTicks(10);
+		context.takeScreenshot("wanderersherd-all");
 	}
 
 	/** Opens each trader's trade screen, scrolled to the bottom (its Wanderite trades), with the last one picked. */

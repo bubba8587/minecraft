@@ -34,6 +34,7 @@ public class BubbasWanderings implements ModInitializer {
 		EventTrigger.register();
 		SiteFeatures.initialize();
 		Wanderers.initialize();
+		io.github.bubba8587.bubbas_wanderings.wanderer.WandererCompanions.initialize();
 		ModStructures.initialize();
 		io.github.bubba8587.bubbas_wanderings.structure.Landmarks.initialize();
 		ServerTickEvents.END_LEVEL_TICK.register(Sites::playTune);

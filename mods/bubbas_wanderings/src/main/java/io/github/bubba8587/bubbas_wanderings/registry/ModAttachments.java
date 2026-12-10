@@ -19,6 +19,9 @@ public final class ModAttachments {
 	public static final AttachmentType<List<Long>> SOLVED_COURSES = AttachmentRegistry.createPersistent(BubbasWanderings.id("solved_courses"),
 			Codec.LONG.listOf());
 
+	/** On a wanderer's companion animal: its ticks left before it leaves (wanderer/WandererCompanions). */
+	public static final AttachmentType<Integer> COMPANION_STAY = AttachmentRegistry.createPersistent(BubbasWanderings.id("companion_stay"), Codec.INT);
+
 	private ModAttachments() {
 	}
 
