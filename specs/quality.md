@@ -161,6 +161,12 @@ Open, oldest first. Each was seen to fail and then pass on a rerun. Since 2026-1
 - Reworked Mobs, `CreeperMindsGameTest.backsOffInTheOpenWithoutZigZagging` (2026-12-10: twice in full builds, 19 and 21.7 off where it wants about 12, so it ran off (FLEE: escape to 16 in 10-block steps) though the scene's player closes at 1.8 a second, under the 2 that makes it run). Its distance message now carries the mind trace: read the next failure.
 - Reworked Mobs, `SpiderGameTest.hitsBreakTheGrip` (once in 9 full runs on 2026-12-10): the player still had a vehicle after the spider was gone. The message now names it ([quality/test-isolation.md](quality/test-isolation.md)).
 
+## Bisecting a flake
+
+- `python3 tools/bisect-flake.py <mod> <test id> [--runs 4] [--start-runs 6]`: runs the test alone, then beside every game test class of its mod, then beside halves, keeping the half it still fails beside, until one class is left; it prints each step. A step fails once the test fails in any of its runs. It stops early if the test fails alone (not an interaction), never fails beside everything (too rare at these counts), or fails beside neither half (it takes both, or it's rarer than the runs catch).
+- It works because a game test filter can list several selectors separated by commas (`-PgametestFilter='mod-test:a_*,mod-test:b_*'`), any of which a test may match (the shared test mixin `TestSelectionListMixin`).
+- Cost: about one suite run per step at its size, so roughly log2(classes) halvings of 4 runs each; for Reworked Mobs (45 classes) budget about an hour, in the background.
+
 ## Vanilla tag parity
 
 - Every mob a published mod registers names its vanilla kin, or says it has none, in its mod's core test `ourMobsShareTheirKinsVanillaTags` (`gradle/shared-gametest/.../VanillaTagParity`). The test fails for an unlisted mob and for each vanilla entity type tag (undead, arthropod, fall damage immune, freeze hurts extra, ...) its kin is in and it isn't; a gap kept on purpose goes in the call's `skip` with its reason.
