@@ -80,6 +80,9 @@ public final class GlideCourse {
 		if (launch == null) {
 			return null;
 		}
+		launch = slide(t, launch, h.x, h.z, (x, y, z) -> y >= WanderingsTuning.GLIDE_COURSE_LAUNCH_MIN_Y && t.floor(x, z) >= y
+				&& y - t.surface((int) Math.floor(x + h.x * WanderingsTuning.GLIDE_COURSE_LAUNCH_LOOK), (int) Math.floor(z + h.z * WanderingsTuning.GLIDE_COURSE_LAUNCH_LOOK))
+				>= WanderingsTuning.GLIDE_COURSE_LAUNCH_DROP);
 		int count = between(random, WanderingsTuning.GLIDE_COURSE_MIN_RINGS, WanderingsTuning.GLIDE_COURSE_MAX_RINGS);
 		List<BlockPos> rings = new ArrayList<>();
 		rings.add(launch);
@@ -134,6 +137,9 @@ public final class GlideCourse {
 					}
 					placed.add(ring);
 				}
+				if (placed != null && !flyable(placed)) {
+					placed = null;
+				}
 			}
 			if (placed == null) {
 				break;
@@ -157,8 +163,80 @@ public final class GlideCourse {
 				break;
 			}
 			settled.add(ring);
+			if (!flyable(settled)) {
+				settled.removeLast();
+				break;
+			}
 		}
 		return settled.size() < WanderingsTuning.GLIDE_COURSE_MIN_RINGS ? null : List.copyOf(settled);
+	}
+
+	/** A spot test for a slid ring: its column and surface height. */
+	public interface Footing {
+		boolean ok(int x, int y, int z);
+	}
+
+	/** A grounded ring slid forward along (fx, fz) to the first spot still {@code ok} with a {@link #runway}, else where it was. */
+	public static BlockPos slide(Plans.Terrain t, BlockPos ring, double fx, double fz, Footing ok) {
+		double len = Math.hypot(fx, fz);
+		double ux = fx / len;
+		double uz = fz / len;
+		for (int s = 0; s <= WanderingsTuning.GLIDE_LAUNCH_SLIDE; s++) {
+			int x = (int) Math.floor(ring.getX() + 0.5 + ux * s);
+			int z = (int) Math.floor(ring.getZ() + 0.5 + uz * s);
+			int y = t.surface(x, z);
+			if ((s == 0 || ok.ok(x, y, z)) && runway(t, x, y, z, ux, uz)) {
+				return s == 0 ? ring : new BlockPos(x, y + 3, z);
+			}
+		}
+		return ring;
+	}
+
+	/** Whether the ground over the GLIDE_LAUNCH_RUNWAY blocks behind a ring footed at y rises at most 1 per block. */
+	static boolean runway(Plans.Terrain t, int x, int y, int z, double ux, double uz) {
+		for (int k = 1; k <= WanderingsTuning.GLIDE_LAUNCH_RUNWAY; k++) {
+			if (t.surface((int) Math.floor(x + 0.5 - ux * k), (int) Math.floor(z + 0.5 - uz * k)) > y + k) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Whether an elytra can fly the rings in order: round steep legs, no level heading turns past 90 degrees (specs/wanderings/structures.md). */
+	static boolean flyable(List<BlockPos> rings) {
+		int n = rings.size() - 1;
+		for (int i = 0; i < n; i++) {
+			if (!steep(rings, i) || i > 0 && steep(rings, i - 1)) {
+				continue;
+			}
+			int end = i;
+			while (end + 1 < n && steep(rings, end + 1)) {
+				end++;
+			}
+			for (int a = Math.max(0, i - 1); a <= Math.min(n - 1, end + 1); a++) {
+				for (int b = a + 1; b <= Math.min(n - 1, end + 1); b++) {
+					BlockPos a0 = rings.get(a);
+					BlockPos a1 = rings.get(a + 1);
+					BlockPos b0 = rings.get(b);
+					BlockPos b1 = rings.get(b + 1);
+					double ax = a1.getX() - a0.getX();
+					double az = a1.getZ() - a0.getZ();
+					double bx = b1.getX() - b0.getX();
+					double bz = b1.getZ() - b0.getZ();
+					if (Math.hypot(ax, az) >= 1.0 && Math.hypot(bx, bz) >= 1.0 && ax * bx + az * bz < 0.0) {
+						return false;
+					}
+				}
+			}
+		}
+		return true;
+	}
+
+	/** Whether the leg from ring {@code i} to the next climbs or dives past 60 degrees. */
+	private static boolean steep(List<BlockPos> rings, int i) {
+		BlockPos a = rings.get(i);
+		BlockPos b = rings.get(i + 1);
+		return Math.abs(b.getY() - a.getY()) > Math.sqrt(3) * Math.hypot(b.getX() - a.getX(), b.getZ() - a.getZ());
 	}
 
 	/**

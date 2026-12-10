@@ -34,6 +34,11 @@ public class StructuresMilestoneGameTest {
 		new StructureSitesGameTest().siteBuildLeavesNoPendingBlockEntities(helper);
 	}
 
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void groundedRingCutsARampBehindIt(GameTestHelper helper) {
+		new StructureSitesGameTest().groundedRingCutsARampBehindIt(helper);
+	}
+
 	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 60)
 	public void realGlideThroughARingPays(GameTestHelper helper) {
 		new StructureSitesGameTest().realGlideThroughARingPays(helper);

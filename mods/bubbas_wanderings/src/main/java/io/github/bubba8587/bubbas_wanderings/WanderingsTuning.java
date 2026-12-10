@@ -282,6 +282,9 @@ public final class WanderingsTuning {
 	/** Aerial courses: launch ground height and the drop ahead of it (within LOOK blocks), and how far behind the start chunk the launch may be. */
 	public static final int GLIDE_COURSE_LAUNCH_MIN_Y = 100;
 	public static final int GLIDE_COURSE_LAUNCH_DROP = 4;
+	/** A launch or cliff ring slides up to GLIDE_LAUNCH_SLIDE blocks forward to stand where the ground over the GLIDE_LAUNCH_RUNWAY blocks behind it rises at most 1 per block. */
+	public static final int GLIDE_LAUNCH_RUNWAY = 4;
+	public static final int GLIDE_LAUNCH_SLIDE = 8;
 	public static final int GLIDE_COURSE_LAUNCH_LOOK = 24;
 	public static final int GLIDE_COURSE_LAUNCH_BACK_MIN = 40;
 	public static final int GLIDE_COURSE_LAUNCH_BACK_MAX = 104;

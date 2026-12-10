@@ -59,7 +59,7 @@ public class GlideRingPiece extends StructurePiece {
 
 	public GlideRingPiece(BlockPos center, BlockPos courseStart, int octant, int style, boolean floating, long seed, List<BlockPos> allRings) {
 		super(ModStructures.GLIDE_RING_PIECE, 0, new BoundingBox(center.getX() - 4, center.getY() - 8, center.getZ() - 4,
-				center.getX() + 4, center.getY() + 5, center.getZ() + 4));
+				center.getX() + 4, center.getY() + 9, center.getZ() + 4));
 		this.center = center.immutable();
 		this.courseStart = courseStart.immutable();
 		this.octant = octant;
@@ -109,6 +109,9 @@ public class GlideRingPiece extends StructurePiece {
 	public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox chunkBB,
 			ChunkPos chunkPos, BlockPos referencePos) {
 		int s = Math.min(Math.max(0, style), FULL.size() - 1);
+		if (!floating && octant != GlideCourse.VERTICAL) {
+			ramp(level, chunkBB);
+		}
 		if (octant == GlideCourse.VERTICAL) {
 			flat(level, chunkBB, s);
 			addSite(level, chunkBB, Direction.UP);
@@ -245,7 +248,25 @@ public class GlideRingPiece extends StructurePiece {
 		return (h >>> 40) / (float) (1L << 24);
 	}
 
-	private void fillDown(WorldGenLevel level, BoundingBox chunkBB, BlockPos start, int s) {
+	/** Behind a grounded ring: the ground over GLIDE_LAUNCH_RUNWAY blocks, 5 wide, cut to rise at most 1 per block, so a player can take off through it. */
+	private void ramp(WorldGenLevel level, BoundingBox chunkBB) {
+		Vec3 f = GlideCourse.dir(octant);
+		int foot = center.getY() - 3;
+		for (int k = 1; k <= WanderingsTuning.GLIDE_LAUNCH_RUNWAY; k++) {
+			for (int u = -2; u <= 2; u++) {
+				int x = (int) Math.floor(center.getX() + 0.5 - f.x * k - f.z * u);
+				int z = (int) Math.floor(center.getZ() + 0.5 - f.z * k + f.x * u);
+				for (int y = foot + k + 1; y <= getBoundingBox().maxY(); y++) {
+					BlockPos p = new BlockPos(x, y, z);
+					if (chunkBB.isInside(p) && !level.getBlockState(p).isAir()) {
+						level.setBlock(p, Blocks.AIR.defaultBlockState(), io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
+					}
+				}
+			}
+		}
+	}
+
+		private void fillDown(WorldGenLevel level, BoundingBox chunkBB, BlockPos start, int s) {
 		for (int n = 0; n < 6; n++) {
 			BlockPos p = start.below(n);
 			if (!chunkBB.isInside(p)) {

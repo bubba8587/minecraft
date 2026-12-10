@@ -59,8 +59,10 @@ public class GlideArchStructure extends Structure implements Landmarks.Planned {
 			Direction d = Direction.from2DDataValue((startDir + i) % 4);
 			int ahead = t.surface(x + d.getStepX() * 14, z + d.getStepZ() * 14);
 			if (y - ahead >= WanderingsTuning.GLIDE_MIN_DROP) {
-				BlockPos center = new BlockPos(x, y + 3, z);
-				int style = ModStructures.stone(ModStructures.biome(context, x, y, z));
+				BlockPos center = GlideCourse.slide(t, new BlockPos(x, y + 3, z), d.getStepX(), d.getStepZ(),
+						(sx, sy, sz) -> sy > sea + 2 && t.floor(sx, sz) >= sy
+								&& sy - t.surface(sx + d.getStepX() * 14, sz + d.getStepZ() * 14) >= WanderingsTuning.GLIDE_MIN_DROP);
+				int style = ModStructures.stone(ModStructures.biome(context, center.getX(), center.getY() - 3, center.getZ()));
 				int octant = GlideCourse.octant(d.getStepX(), d.getStepZ());
 				return Optional.of(new GenerationStub(center, b -> b.addPiece(new GlideRingPiece(center, center, octant, style, false, seed, List.of()))));
 			}

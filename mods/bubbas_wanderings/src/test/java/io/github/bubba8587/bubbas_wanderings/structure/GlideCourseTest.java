@@ -63,6 +63,96 @@ class GlideCourseTest {
 		assertEquals(5, GlideCourse.octant(1, -1), "north-east");
 	}
 
+	/**
+	 * An elytra pitches only between straight down and straight up: round a steep leg (past 60 degrees), the level headings
+	 * of the legs before, through and after it stay within 90 degrees, so no course asks the player to lean back over the top.
+	 */
+	@Test
+	void noCourseAsksTheFlyerToLeanBackOverAClimbOrDive() {
+		Plans.Terrain t = dry(bowl(8, 8));
+		int steep = 0;
+		java.util.List<String> bad = new java.util.ArrayList<>();
+		for (int seed = 0; seed < 400; seed++) {
+			List<BlockPos> rings = GlideCourse.plan(t, RandomSource.create(seed), CHUNK);
+			if (rings == null) {
+				continue;
+			}
+			int n = rings.size() - 1;
+			double[] dx = new double[n];
+			double[] dy = new double[n];
+			double[] dz = new double[n];
+			boolean[] isSteep = new boolean[n];
+			for (int i = 0; i < n; i++) {
+				dx[i] = rings.get(i + 1).getX() - rings.get(i).getX();
+				dy[i] = rings.get(i + 1).getY() - rings.get(i).getY();
+				dz[i] = rings.get(i + 1).getZ() - rings.get(i).getZ();
+				isSteep[i] = Math.abs(dy[i]) > Math.sqrt(3) * Math.hypot(dx[i], dz[i]);
+			}
+			for (int i = 0; i < n; i++) {
+				if (!isSteep[i] || i > 0 && isSteep[i - 1]) {
+					continue;
+				}
+				steep++;
+				int end = i;
+				while (end + 1 < n && isSteep[end + 1]) {
+					end++;
+				}
+				java.util.List<Integer> window = new java.util.ArrayList<>();
+				for (int k = Math.max(0, i - 1); k <= Math.min(n - 1, end + 1); k++) {
+					if (Math.hypot(dx[k], dz[k]) >= 1.0) {
+						window.add(k);
+					}
+				}
+				for (int a = 0; a < window.size(); a++) {
+					for (int b = a + 1; b < window.size(); b++) {
+						int ka = window.get(a);
+						int kb = window.get(b);
+						double cos = (dx[ka] * dx[kb] + dz[ka] * dz[kb]) / (Math.hypot(dx[ka], dz[ka]) * Math.hypot(dx[kb], dz[kb]));
+						if (cos < -1.0E-9) {
+							bad.add("seed " + seed + ": legs " + ka + " and " + kb + " round the steep leg " + i + " turn " + Math.round(Math.toDegrees(Math.acos(cos))) + " degrees");
+						}
+					}
+				}
+			}
+		}
+		assertTrue(steep > 0, "no course had a climb or dive steep enough to check");
+		assertTrue(bad.isEmpty(), bad.size() + " lean-backs, e.g. " + bad.subList(0, Math.min(6, bad.size())));
+	}
+
+	/**
+	 * On a terraced mountain (shelves 6 deep, risers 5 high) a launch ring slides forward onto a shelf where the slope behind
+	 * it doesn't climb into its opening (at most 1 up per block over the 4 blocks behind its foot), without losing courses.
+	 */
+	@Test
+	void launchRingsHaveRoomBehindThem() {
+		IntBinaryOperator h = (x, z) -> 70 + 5 * (Math.max(0, (int) Math.sqrt((double) (x - 8) * (x - 8) + (double) (z - 8) * (z - 8)) - 30) / 6);
+		Plans.Terrain t = dry(h);
+		int courses = 0;
+		int blocked = 0;
+		for (int seed = 0; seed < 400; seed++) {
+			List<BlockPos> rings = GlideCourse.plan(t, RandomSource.create(seed), CHUNK);
+			if (rings == null) {
+				continue;
+			}
+			courses++;
+			BlockPos launch = rings.getFirst();
+			BlockPos next = rings.get(1);
+			double dx = next.getX() - launch.getX();
+			double dz = next.getZ() - launch.getZ();
+			double len = Math.hypot(dx, dz);
+			int foot = launch.getY() - 3;
+			for (int k = 1; k <= WanderingsTuning.GLIDE_LAUNCH_RUNWAY; k++) {
+				if (h.applyAsInt((int) Math.floor(launch.getX() + 0.5 - dx / len * k), (int) Math.floor(launch.getZ() + 0.5 - dz / len * k)) > foot + k) {
+					blocked++;
+					break;
+				}
+			}
+		}
+		System.out.println("[launch-runway] " + courses + " courses, " + blocked + " with the slope behind climbing into the ring");
+		assertTrue(courses > 20, "courses " + courses);
+		assertTrue(blocked * 10 <= courses, blocked + " of " + courses + " launch rings have the mountain in their back");
+	}
+
 	@Test
 	void flatLowlandHasNoLaunch() {
 		for (int seed = 0; seed < 50; seed++) {
