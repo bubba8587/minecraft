@@ -178,6 +178,43 @@ public class SpiderLairGameTest {
 		});
 	}
 
+	/** Every giant tree stands, forced, even on ground heaped up under its footing and with a boulder in its trunk's way; no web hangs off a missing tree. */
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
+	public void everyGiantTreeStandsOnRoughGround(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		resetField(helper);
+		BlockPos at = helper.absolutePos(CENTRE);
+		int ground = at.getY() - 1;
+		BlockPos centre = new BlockPos(at.getX(), ground, at.getZ());
+		long seed = 77L;
+		var trees = LairPiece.plan(seed, centre, (x, z) -> ground);
+		for (int i = 0; i < trees.size(); i++) {
+			LairPiece.Tree t = trees.get(i);
+			for (int dx = -1; dx <= 2; dx++) {
+				for (int dz = -1; dz <= 2; dz++) {
+					int heap = (i + dx + dz) % 3;
+					for (int y = 1; y <= heap; y++) {
+						level.setBlock(new BlockPos(t.x() + dx, ground + y, t.z() + dz), Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+					}
+				}
+			}
+			level.setBlock(new BlockPos(t.x(), ground + 6, t.z() + 1), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+		}
+		LairPiece piece = new LairPiece(seed, centre, LairPiece.Wood.JUNGLE, trees, List.of(), 0);
+		TestWalls.assertInside(helper, piece.getBoundingBox(), "a lair");
+		io.github.bubba8587.bubbas_reworked_mobs.worldgen.ClippedBuild.buildNow(level, piece, centre);
+		for (LairPiece.Tree t : trees) {
+			int logs = 0;
+			for (int y = ground; y <= ground + 40; y++) {
+				logs += level.getBlockState(new BlockPos(t.x(), y, t.z())).is(Blocks.JUNGLE_LOG) ? 1 : 0;
+			}
+			helper.assertTrue(logs >= io.github.bubba8587.bubbas_reworked_mobs.spider.SpiderTuning.LAIR_TREE_MIN_HEIGHT - 3,
+					"the giant at " + t.x() + " " + t.z() + " has only " + logs + " logs");
+		}
+		resetField(helper);
+		helper.succeed();
+	}
+
 	/** A lair comes out block for block the same whole or built in 16-wide slices, forwards and backwards, edges shifted by 8 (worldgen's chunk order). */
 	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void lairsBuildTheSameInAnyChunkOrder(GameTestHelper helper) {

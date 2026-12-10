@@ -284,23 +284,30 @@ public final class SpiderTuning {
 	public static final int LAIR_TREE_MIN_HEIGHT = 22;
 	/** How far out from the centre the lair builds (its trees' crowns); worldgen lets a piece write 16-31 out from its chunk. */
 	public static final int LAIR_REACH = 22;
-	/** The glade's radius; the web roof's height over its floor, how far it sags in the middle, and how full it is. */
+	/** The glade's radius; the top of the web dome over its floor. */
 	public static final int LAIR_GLADE = 7;
 	public static final int LAIR_ROOF = 17;
-	public static final int LAIR_ROOF_SAG = 3;
-	public static final double LAIR_ROOF_FILL = 0.6;
+	/** Cobweb fill out and down from the dome's top middle: this full there, this at the edge, falling off by this power of the distance left. */
+	public static final double LAIR_WEB_CORE_FILL = 0.95;
+	public static final double LAIR_WEB_EDGE_FILL = 0.08;
+	public static final double LAIR_WEB_FALLOFF = 1.6;
+	/** The web dome's depth under its top, and how full the layer above the top is, as a share of the top's. */
+	public static final int LAIR_WEB_DEPTH = 6;
+	public static final double LAIR_WEB_ABOVE_FILL = 0.15;
 	/** The most a lair's ground may rise or fall across it. */
 	public static final int LAIR_MAX_SLOPE = 5;
-	/** Web curtains between neighbouring trees: fill grows from 0.35x low down to 1.35x at the roof; the way in is open below this height. */
-	public static final double LAIR_CURTAIN_FILL = 0.4;
+	/** Web curtains between neighbouring trees, out at the lair's edge: fill grows from 0.35x low down to 1.35x at the roof; the way in is open below this height. */
+	public static final double LAIR_CURTAIN_FILL = 0.22;
 	public static final int LAIR_WAY_IN_HEIGHT = 7;
-	/** Cobweb chances: per glade floor block, round a trunk, a strand hanging from the roof (and its longest run). */
+	/** Cobweb chances: per glade floor block (twice this in the middle, none at the edge), round a trunk, a strand hanging from the roof at full fill (and its longest run, in the middle). */
 	public static final double LAIR_FLOOR_WEBS = 0.07;
-	public static final double LAIR_TRUNK_WEBS = 0.14;
-	public static final double LAIR_HANGING_WEBS = 0.1;
+	public static final double LAIR_TRUNK_WEBS = 0.09;
+	public static final double LAIR_HANGING_WEBS = 0.16;
 	public static final int LAIR_HANGING_RUN = 6;
-	/** Spun webs strung when it wakes: one per gap between trees, plus these under the canopy. */
-	public static final int LAIR_GLADE_WEBS = 4;
+	/** Spun webs strung when it wakes: one per gap between trees, plus these close round the home web. */
+	public static final int LAIR_GLADE_WEBS = 6;
+	/** How far out the glade webs hang round the home web. */
+	public static final double LAIR_GLADE_WEB_RING = 3.0;
 	/** Cocoons hanging in a lair when it wakes. */
 	public static final int LAIR_COCOONS = 2;
 	/** A player this close (blocks, sideways) wakes the lair: webs strung, giant out. */

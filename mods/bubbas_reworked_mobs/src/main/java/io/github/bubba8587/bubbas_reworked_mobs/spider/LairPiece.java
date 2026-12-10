@@ -157,7 +157,7 @@ public class LairPiece extends StructurePiece {
 		return new BlockPos((a.x() + b.x()) / 2 + 1, centre.getY() + 1, (a.z() + b.z()) / 2 + 1);
 	}
 
-	/** The web roof's height over the glade floor at its edge (it sags toward the middle). */
+	/** The web dome's top, over the glade floor. */
 	public int roof() {
 		return centre.getY() + SpiderTuning.LAIR_ROOF;
 	}
@@ -226,8 +226,9 @@ public class LairPiece extends StructurePiece {
 		// The trees: vanilla's giants, each grown from a seed picked so it stands tall enough, and ordinary ones outside.
 		var features = level.registryAccess().lookupOrThrow(Registries.FEATURE);
 		Feature feature = features.getValueOrThrow(wood.feature);
+		boolean[] grown = new boolean[trees.size()];
 		for (int i = 0; i < trees.size(); i++) {
-			grow(b, generator, feature, trees.get(i), i);
+			grown[i] = grow(b, generator, feature, trees.get(i), i);
 		}
 		Feature small = features.getValueOrThrow(wood.small);
 		for (int i = 0; i < extras.size(); i++) {
@@ -245,18 +246,20 @@ public class LairPiece extends StructurePiece {
 					continue;
 				}
 				double d = noise(x, 1, z, 2);
-				if (d < SpiderTuning.LAIR_FLOOR_WEBS) {
+				double out = Math.sqrt(Mth.square(x - cx) + Mth.square(z - cz)) / glade;
+				if (noise(x, 2, z, 12) < SpiderTuning.LAIR_FLOOR_WEBS * 2.0 * (1.0 - out)) {
 					b.putIfAir(x, g + 1, z, Blocks.COBWEB.defaultBlockState());
-				} else if (d < SpiderTuning.LAIR_FLOOR_WEBS + 0.02) {
+				} else if (d < 0.02) {
 					b.put(x, g, z, Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, noise(x, 2, z, 3) < 0.5 ? Direction.Axis.X : Direction.Axis.Z));
-				} else if (d < SpiderTuning.LAIR_FLOOR_WEBS + 0.025) {
+				} else if (d < 0.025) {
 					b.putIfAir(x, g + 1, z, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, (int) (noise(x, 3, z, 4) * 16)));
-				} else if (d < SpiderTuning.LAIR_FLOOR_WEBS + 0.045) {
+				} else if (d < 0.045) {
 					b.putIfAir(x, g + 1, z, Blocks.BROWN_MUSHROOM.defaultBlockState());
 				}
 			}
 		}
-		// The webs, high in the trees: a sagging roof over the glade, strands hanging from it, curtains between the trunks.
+		// The webs, high in the trees: an upside-down dome, near solid at its top middle and thinning out and down,
+		// a light scatter above it, and strands hanging from it, longest in the middle.
 		int roof = roof();
 		double reach = SpiderTuning.LAIR_TREE_RING + SpiderTuning.LAIR_TREE_JITTER + 2.0;
 		double inner = SpiderTuning.LAIR_TREE_RING - 1.5;
@@ -266,27 +269,43 @@ public class LairPiece extends StructurePiece {
 				if (d > reach) {
 					continue;
 				}
-				int sag = d < inner ? (int) Math.round(SpiderTuning.LAIR_ROOF_SAG * (1.0 - d / inner)) : 0;
-				int y = roof - sag;
-				double fill = d < inner ? SpiderTuning.LAIR_ROOF_FILL : SpiderTuning.LAIR_ROOF_FILL * 0.6;
-				if (noise(x, y, z, 5) < fill) {
-					web(b, x, y, z);
-				}
-				if (noise(x, y + 1, z, 6) < fill * 0.45) {
+				double fill = webFill(d / reach);
+				int y = roof;
+				if (noise(x, y + 1, z, 6) < fill * SpiderTuning.LAIR_WEB_ABOVE_FILL) {
 					web(b, x, y + 1, z);
 				}
-				if (d < inner - 1.0 && noise(x, y - 1, z, 7) < SpiderTuning.LAIR_HANGING_WEBS) {
-					int run = 1 + (int) (noise(x, y - 2, z, 8) * SpiderTuning.LAIR_HANGING_RUN);
+				for (int k = 0; k <= SpiderTuning.LAIR_WEB_DEPTH; k++) {
+					double e = Math.sqrt(Mth.square(d / reach) + Mth.square((double) k / SpiderTuning.LAIR_WEB_DEPTH));
+					if (noise(x, y - k, z, 5 + k) < webFill(e)) {
+						web(b, x, y - k, z);
+					}
+				}
+				if (d < inner && noise(x, y - 1, z, 7) < SpiderTuning.LAIR_HANGING_WEBS * fill) {
+					int run = 1 + (int) (noise(x, y - 2, z, 8) * SpiderTuning.LAIR_HANGING_RUN * (1.0 - d / inner));
 					for (int k = 1; k <= run; k++) {
 						web(b, x, y - k, z);
 					}
 				}
 			}
 		}
+		// webs only on trees that stand
 		for (int i = 0; i < trees.size(); i++) {
-			trunkWebs(b, trees.get(i));
-			curtain(b, trees.get(i), trees.get((i + 1) % trees.size()), i, i == entrance);
+			int next = (i + 1) % trees.size();
+			if (grown[i]) {
+				trunkWebs(b, trees.get(i));
+			}
+			if (grown[i] && grown[next]) {
+				curtain(b, trees.get(i), trees.get(next), i, i == entrance);
+			}
 		}
+	}
+
+	/** How full a web layer is at {@code f} of the way out (0 the middle, 1 the edge): near solid, falling away. */
+	private static double webFill(double f) {
+		if (f >= 1.0) {
+			return 0.0;
+		}
+		return SpiderTuning.LAIR_WEB_EDGE_FILL + (SpiderTuning.LAIR_WEB_CORE_FILL - SpiderTuning.LAIR_WEB_EDGE_FILL) * Math.pow(1.0 - f, SpiderTuning.LAIR_WEB_FALLOFF);
 	}
 
 	/** Within 2 blocks of a giant's trunk. */
@@ -299,14 +318,22 @@ public class LairPiece extends StructurePiece {
 		return false;
 	}
 
-	/** Grows one of vanilla's giant trees on the trunk spot, cleared first so the forest can't stunt it. */
-	private void grow(ClippedBuild b, ChunkGenerator generator, Feature feature, Tree t, int index) {
+	/**
+	 * Grows one giant, forced: stood on the highest of its four ground columns, on a 2x2 of podzol with dirt packed
+	 * under it, and if vanilla still refuses, the trunk's way cleared and grown again. Whether it stands.
+	 */
+	private boolean grow(ClippedBuild b, ChunkGenerator generator, Feature feature, Tree t, int index) {
+		int ground = t.y;
+		for (int dx = 0; dx <= 1; dx++) {
+			for (int dz = 0; dz <= 1; dz++) {
+				ground = Math.max(ground, b.ground(t.x + dx, t.z + dz));
+			}
+		}
 		for (int x = t.x - 1; x <= t.x + 2; x++) {
 			for (int z = t.z - 1; z <= t.z + 2; z++) {
 				b.clearCover(x, z);
 			}
 		}
-		int ground = t.y;
 		// a neighbour's hanging vines would stop vanilla growing it
 		for (int x = t.x - 2; x <= t.x + 3; x++) {
 			for (int z = t.z - 2; z <= t.z + 3; z++) {
@@ -317,23 +344,50 @@ public class LairPiece extends StructurePiece {
 				}
 			}
 		}
+		// the 2x2 footing
 		for (int dx = 0; dx <= 1; dx++) {
 			for (int dz = 0; dz <= 1; dz++) {
 				b.put(t.x + dx, ground, t.z + dz, Blocks.PODZOL.defaultBlockState());
+				for (int y = ground - 1; y >= ground - 6 && b.inside(t.x + dx, y, t.z + dz)
+						&& b.level().getBlockState(new BlockPos(t.x + dx, y, t.z + dz)).canBeReplaced(); y--) {
+					b.put(t.x + dx, y, t.z + dz, Blocks.DIRT.defaultBlockState());
+				}
 			}
 		}
 		long pick = seed * 31L + index * 1009L;
+		int height = t.height;
 		if (feature instanceof TreeFeature tree) {
 			for (int k = 0; k < 64; k++) {
-				if (tree.trunkPlacer().getTreeHeight(RandomSource.create(seed * 31L + index * 1009L + k)) >= t.height) {
+				int h = tree.trunkPlacer().getTreeHeight(RandomSource.create(seed * 31L + index * 1009L + k));
+				if (h >= t.height) {
 					pick = seed * 31L + index * 1009L + k;
+					height = h;
 					break;
 				}
 			}
 		}
-		if (!feature.place(b.level(), generator, RandomSource.create(pick), new BlockPos(t.x, ground + 1, t.z))) {
-			io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs.LOGGER.debug("A spider lair's tree at {} {} {} didn't grow", t.x, ground + 1, t.z);
+		BlockPos at = new BlockPos(t.x, ground + 1, t.z);
+		if (feature.place(b.level(), generator, RandomSource.create(pick), at)) {
+			return true;
 		}
+		// the trunk's way cleared of anything but wood and leaves
+		for (int x = t.x - 2; x <= t.x + 3; x++) {
+			for (int z = t.z - 2; z <= t.z + 3; z++) {
+				for (int y = ground + 1; y <= ground + height + 2; y++) {
+					if (b.inside(x, y, z)) {
+						BlockState state = b.level().getBlockState(new BlockPos(x, y, z));
+						if (!state.isAir() && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES)) {
+							b.put(x, y, z, Blocks.AIR.defaultBlockState());
+						}
+					}
+				}
+			}
+		}
+		if (feature.place(b.level(), generator, RandomSource.create(pick), at)) {
+			return true;
+		}
+		io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs.LOGGER.warn("A spider lair's tree at {} didn't grow", at);
+		return false;
 	}
 
 	/** Cobwebs clinging round a trunk, more of them higher up. */

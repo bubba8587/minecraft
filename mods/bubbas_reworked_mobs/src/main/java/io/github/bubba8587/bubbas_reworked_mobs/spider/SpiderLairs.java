@@ -258,7 +258,7 @@ public final class SpiderLairs {
 		return changed;
 	}
 
-	/** Strings the lair's webs: one in every gap between trees, the home web high over the glade, more under the canopy. */
+	/** Strings the lair's webs, crowded in the middle: the home web high over the glade, more close round it, one in every gap between trees. */
 	private static void dress(ServerLevel level, Lair lair) {
 		RandomSource random = RandomSource.create(lair.seed ^ 0x51DE4L);
 		int roof = lair.centre.getY() + SpiderTuning.LAIR_ROOF;
@@ -271,7 +271,7 @@ public final class SpiderLairs {
 				hub = new Vec3(cx, roof - 6.5, cz);
 			} else {
 				double a = random.nextDouble() * Math.PI * 2.0;
-				hub = new Vec3(cx + Math.cos(a) * 4.5, roof - 9.5 + random.nextInt(5), cz + Math.sin(a) * 4.5);
+				hub = new Vec3(cx + Math.cos(a) * SpiderTuning.LAIR_GLADE_WEB_RING, roof - 9.5 + random.nextInt(4), cz + Math.sin(a) * SpiderTuning.LAIR_GLADE_WEB_RING);
 			}
 			SpunWeb web = SpunWeb.spin(level, hub, lair.seed + i, SpiderTuning.NEST_WEB_RAYS, 0.4, SpiderTuning.NEST_WEB_REACH, List.of(),
 					SpiderTuning.NEST_WEB_STRANDS, 0.05F, SpiderTuning.TREE_WEB_TIE_OFFS);
