@@ -51,8 +51,8 @@ public class WardingGameTest {
 		zombie.setTarget(player);
 
 		totem.inventoryTick(helper.getLevel(), player, EquipmentSlot.MAINHAND);
-		helper.assertTrue(player.getCooldowns().isOnCooldown(totem), "no cooldown sweep after a pulse");
-		helper.assertTrue(WardFleeGoal.isScared(zombie), "zombie within 8 blocks was not scared");
+		helper.assertTrue(player.getCooldowns().isOnCooldown(totem), "no cooldown sweep after a pulse: player " + io.github.bubba8587.shared.test.Explain.entity(helper, player));
+		helper.assertTrue(WardFleeGoal.isScared(zombie), "zombie within 8 blocks was not scared: " + io.github.bubba8587.shared.test.Explain.entity(helper, zombie) + ", " + zombie.distanceTo(player) + " from the holder");
 
 		double start = zombie.distanceTo(player);
 		helper.runAfterDelay(40, () -> {
@@ -124,7 +124,7 @@ public class WardingGameTest {
 					for (int i = 0; i < mobs.size(); i++) {
 						var mob = mobs.get(i);
 						helper.assertTrue(mob.distanceTo(player) > start[i] + 2.0, mob.getType().toShortString() + " did not run: " + start[i] + " -> "
-								+ mob.distanceTo(player) + ", activity " + mob.getBrain().getActiveNonCoreActivity() + ", target " + mob.getTarget());
+								+ mob.distanceTo(player) + ", activity " + mob.getBrain().getActiveNonCoreActivity() + ", target " + mob.getTarget() + "; " + io.github.bubba8587.shared.test.Explain.entity(helper, mob));
 					}
 				})
 				.thenSucceed();
@@ -268,7 +268,7 @@ public class WardingGameTest {
 		helper.onEachTick(() -> player.snapTo(at.x, at.y, at.z, 90.0F, 0.0F));
 		var giant = TestSupport.Mobs.giantSpider(helper, new Vec3(13.5, 1.0, 12.5));
 		var pig = helper.spawn(EntityTypes.PIG, new Vec3(13.5, 1.0, 13.5));
-		helper.assertTrue(TestSupport.Mobs.giantSnatches(helper, giant, pig), "no snatch");
+		helper.assertTrue(TestSupport.Mobs.giantSnatches(helper, giant, pig), "no snatch: giant " + io.github.bubba8587.shared.test.Explain.entity(helper, giant) + ", pig " + io.github.bubba8587.shared.test.Explain.entity(helper, pig));
 		double[] start = new double[2];
 		helper.startSequence()
 				.thenWaitUntil(() -> helper.assertTrue(TestSupport.Mobs.giantTask(giant).equals("WAIT"), "cocoons the pig: " + TestSupport.Mobs.minds(giant)))
@@ -309,7 +309,7 @@ public class WardingGameTest {
 		ServerLevel level = helper.getLevel();
 		var giant = TestSupport.Mobs.giantSpider(helper, new Vec3(12.5, 1.0, 12.5));
 		var pig = helper.spawn(EntityTypes.PIG, new Vec3(12.5, 1.0, 13.5));
-		helper.assertTrue(TestSupport.Mobs.giantSnatches(helper, giant, pig), "no snatch");
+		helper.assertTrue(TestSupport.Mobs.giantSnatches(helper, giant, pig), "no snatch: giant " + io.github.bubba8587.shared.test.Explain.entity(helper, giant) + ", pig " + io.github.bubba8587.shared.test.Explain.entity(helper, pig));
 		AABB area = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(4, 0, 4))), Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(16, 8, 20))));
 		Object key = new Object();
 		helper.startSequence()
@@ -386,7 +386,7 @@ public class WardingGameTest {
 		helper.startSequence()
 				.thenIdle(3)
 				.thenExecute(() -> {
-					helper.assertTrue(TestSupport.Mobs.webSpiderResting(spider), "spider should be resting in its web before pulse");
+					helper.assertTrue(TestSupport.Mobs.webSpiderResting(spider), "spider should be resting in its web before pulse: " + io.github.bubba8587.shared.test.Explain.entity(helper, spider));
 					start[0] = Math.hypot(spider.getX() - at.x, spider.getZ() - at.z);
 					start[1] = spider.getY();
 					totem.inventoryTick(helper.getLevel(), player, EquipmentSlot.MAINHAND);
@@ -475,9 +475,9 @@ public class WardingGameTest {
 		Wards.put(level, key, area, true, 400);
 		BlockPos inside = helper.absolutePos(new BlockPos(5, 1, 8));
 		BlockPos outside = helper.absolutePos(new BlockPos(20, 1, 8));
-		helper.assertTrue(Wards.blocksNaturalSpawn(level, EntityTypes.ZOMBIE, inside), "zombie may spawn inside a ward");
-		helper.assertFalse(Wards.blocksNaturalSpawn(level, EntityTypes.COW, inside), "a ward stopped a cow");
-		helper.assertFalse(Wards.blocksNaturalSpawn(level, EntityTypes.ZOMBIE, outside), "a ward stopped a spawn outside it");
+		helper.assertTrue(Wards.blocksNaturalSpawn(level, EntityTypes.ZOMBIE, inside), "zombie may spawn inside a ward at " + helper.relativePos(inside).toShortString() + ", warded " + Wards.isWarded(level, inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5));
+		helper.assertFalse(Wards.blocksNaturalSpawn(level, EntityTypes.COW, inside), "a ward stopped a cow, wards " + Wards.isWarded(level, inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5));
+		helper.assertFalse(Wards.blocksNaturalSpawn(level, EntityTypes.ZOMBIE, outside), "a ward stopped a spawn outside it at " + helper.relativePos(outside).toShortString() + ", warded " + Wards.isWarded(level, outside.getX() + 0.5, outside.getY(), outside.getZ() + 0.5));
 
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(8, 1, 8));
 		helper.succeedWhen(() -> {

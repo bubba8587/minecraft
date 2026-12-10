@@ -136,7 +136,7 @@ public class CampsGameTest {
 					helper.assertTrue(!(mob.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem() instanceof net.minecraft.world.item.BannerItem), "no banner on the leader");
 				}
 			}
-			helper.assertTrue(leaders == 1, "one leader, found " + leaders);
+			helper.assertTrue(leaders == 1, "one leader, found " + leaders + "; members: " + site.members().stream().map(helper.getLevel()::getEntity).map(e -> e == null ? "(not loaded)" : io.github.bubba8587.shared.test.Explain.entity(helper, e)).toList());
 			helper.getLevel().getServer().getPlayerList().remove(player);
 			for (var uuid : site.members()) {
 				Entity e = helper.getLevel().getEntity(uuid);
@@ -516,7 +516,7 @@ public class CampsGameTest {
 			resetField(helper);
 			CampPiece piece = CampsGameTest.build(helper, at, kind, CampTuning.Size.LARGE, 17L + kind.ordinal());
 			CampSite site = site(helper, piece);
-			helper.assertTrue(site.hasStable() && piece.hasStable(), "a large camp's site knows its stable");
+			helper.assertTrue(site.hasStable() && piece.hasStable(), "a large camp's site knows its stable: site " + site.hasStable() + ", piece " + piece.hasStable() + ", " + kind.id());
 			BlockPos post = piece.tetherPosts().getFirst();
 			helper.assertTrue(level.getBlockState(post).getBlock() instanceof net.minecraft.world.level.block.FenceBlock, kind.id() + ": the stable's tether post stands at "
 					+ helper.relativePos(post).toShortString() + ", found " + level.getBlockState(post) + " over " + level.getBlockState(post.below()) + ", camp centre "
@@ -529,23 +529,23 @@ public class CampsGameTest {
 				helper.assertTrue(type == kind.undeadMount() || type == net.minecraft.world.entity.EntityTypes.HORSE || type == net.minecraft.world.entity.EntityTypes.DONKEY,
 						kind.id() + " stable holds " + type);
 				helper.assertTrue(mount instanceof net.minecraft.world.entity.Leashable l && l.getLeashHolder() instanceof net.minecraft.world.entity.decoration.LeashFenceKnotEntity knot
-						&& knot.getPos().equals(post), "a stable mount is leashed to the post");
-				helper.assertTrue(mount.isPersistenceRequired(), "a stable mount is persistent");
-				helper.assertTrue(!site.members().contains(mount.getUUID()), "a stable mount isn't on the roster");
+						&& knot.getPos().equals(post), "a stable mount is leashed to the post " + post.toShortString() + ": " + io.github.bubba8587.shared.test.Explain.entity(helper, mount) + " leash " + (mount instanceof net.minecraft.world.entity.Leashable l2 ? l2.getLeashHolder() : null));
+				helper.assertTrue(mount.isPersistenceRequired(), "a stable mount is persistent: " + io.github.bubba8587.shared.test.Explain.entity(helper, mount));
+				helper.assertTrue(!site.members().contains(mount.getUUID()), "a stable mount isn't on the roster: " + io.github.bubba8587.shared.test.Explain.entity(helper, mount));
 				helper.assertTrue(io.github.bubba8587.bubbas_reworked_mobs.camp.CampShade.covered(level, BlockPos.containing(mount.getX(), mount.getEyeY(), mount.getZ())), "a stable mount stands under the roof: " + type + " at " + mount.blockPosition().subtract(post).toShortString() + " from the post, facing "
 						+ piece.stableFacing() + ", centre " + piece.centre().subtract(post).toShortString());
 			}
 			roster.forEach(Entity::discard);
 			CampRoster.spawn(level, site).forEach(Entity::discard);
-			helper.assertTrue(mounts(level, post).size() == mounts.size(), "mounts aren't re-made while the stable has some");
+			helper.assertTrue(mounts(level, post).size() == mounts.size(), "mounts aren't re-made while the stable has some: " + mounts(level, post).size() + " vs " + mounts.size());
 			mounts.forEach(Entity::discard);
 			CampRoster.spawn(level, site).forEach(Entity::discard);
 			List<Mob> again = mounts(level, post);
-			helper.assertTrue(!again.isEmpty(), "an empty stable is restocked with the roster");
+			helper.assertTrue(!again.isEmpty(), "an empty stable is restocked with the roster: post " + level.getBlockState(post).getBlock() + ", site stable " + site.hasStable());
 			again.forEach(Entity::discard);
 			level.setBlock(post, Blocks.AIR.defaultBlockState(), 3);
 			CampRoster.spawn(level, site).forEach(Entity::discard);
-			helper.assertTrue(mounts(level, post).isEmpty(), "no mounts once the tether post is gone");
+			helper.assertTrue(mounts(level, post).isEmpty(), "no mounts once the tether post is gone: " + mounts(level, post).stream().map(m -> io.github.bubba8587.shared.test.Explain.entity(helper, m)).toList());
 		}
 		resetField(helper);
 		helper.succeed();
@@ -789,7 +789,7 @@ public class CampsGameTest {
 		walker.snapTo(open.getX() + 0.5, open.getY(), open.getZ() + 0.5, 0.0F, 0.0F);
 		walker.igniteForSeconds(8.0F);
 		helper.succeedWhen(() -> {
-			helper.assertTrue(!level.canSeeSky(BlockPos.containing(walker.getX(), walker.getEyeY(), walker.getZ())), "the burning zombie should take cover");
+			helper.assertTrue(!level.canSeeSky(BlockPos.containing(walker.getX(), walker.getEyeY(), walker.getZ())), "the burning zombie should take cover: " + io.github.bubba8587.shared.test.Explain.entity(helper, walker));
 			roster.forEach(Entity::discard);
 		});
 	}
@@ -977,7 +977,7 @@ public class CampsGameTest {
 		CampSite site = site(helper, camp(helper, CampKind.ZOMBIE, 5L));
 		io.github.bubba8587.shared.test.TestCleanup.wipeArea(helper.getLevel(),
 				TestWalls.area(helper));
-		helper.assertTrue(CampSites.get(helper.getLevel(), site.id()) == null, "the camp is still registered after its area was wiped");
+		helper.assertTrue(CampSites.get(helper.getLevel(), site.id()) == null, "the camp is still registered after its area was wiped: centre " + site.centre().toShortString() + ", area " + TestWalls.area(helper));
 		helper.succeed();
 	}
 
@@ -1139,7 +1139,9 @@ public class CampsGameTest {
 				boolean has = state.getValue(io.github.bubba8587.bubbas_reworked_mobs.worldgen.ClippedBuild.propertyOf(d));
 				any |= has;
 				if (want != has) {
-					faults.add("side " + d.getName() + " @" + pos.toShortString() + " next to " + ns.getBlock().getDescriptionId() + (want ? " (should connect)" : " (should not)"));
+					boolean across = (pos.getX() >> 4) != (n.getX() >> 4) || (pos.getZ() >> 4) != (n.getZ() >> 4);
+					faults.add("side " + d.getName() + " @" + pos.toShortString() + " next to " + ns.getBlock().getDescriptionId() + (want ? " (should connect)" : " (should not)")
+							+ (across ? " across a chunk border, neighbour chunk " + (level.getChunkSource().getChunkNow(n.getX() >> 4, n.getZ() >> 4) == null ? "not loaded" : "loaded") : ""));
 				}
 			}
 			boolean touches = false;
@@ -1214,14 +1216,14 @@ public class CampsGameTest {
 		ServerLevel level = helper.getLevel();
 		CampPiece piece = CampsGameTest.build(helper, helper.absolutePos(new BlockPos(24, 8, 24)), CampKind.PIGLIN, CampTuning.Size.MEDIUM, 5L);
 		CampSite site = site(helper, piece);
-		helper.assertTrue(!piece.tetherPosts().isEmpty(), "an outpost has a hoglin pen");
+		helper.assertTrue(!piece.tetherPosts().isEmpty(), "an outpost has a hoglin pen: built " + piece.getBoundingBox());
 		ServerPlayer player = TestPlayers.survival(helper);
 		Vec3 at = helper.absoluteVec(new Vec3(2.5, 8.0, 2.5));
 		player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		BlockPos post = piece.tetherPosts().getFirst();
 		net.minecraft.world.phys.AABB pen = new net.minecraft.world.phys.AABB(post).inflate(1.9, 2.0, 1.9);
 		helper.runAfterDelay(60, () -> {
-			helper.assertTrue(site.spawned() && site.members().size() == CampTuning.Size.MEDIUM.roster + 1, "roster of " + site.members().size());
+			helper.assertTrue(site.spawned() && site.members().size() == CampTuning.Size.MEDIUM.roster + 1, "roster of " + site.members().size() + ", spawned " + site.spawned());
 			int leaders = 0;
 			for (var uuid : site.members()) {
 				Entity e = level.getEntity(uuid);
@@ -1232,17 +1234,18 @@ public class CampsGameTest {
 				if (CampRoster.isLeader((Mob) e)) {
 					leaders++;
 					helper.assertTrue(e.getType() == net.minecraft.world.entity.EntityTypes.PIGLIN_BRUTE && ((Mob) e).getMaxHealth() > 50.0F
-							&& ((Mob) e).getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(Items.GOLDEN_CHESTPLATE), "the leader is a geared brute");
+							&& ((Mob) e).getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(Items.GOLDEN_CHESTPLATE), "the leader is a geared brute: " + io.github.bubba8587.shared.test.Explain.entity(helper, e));
 				}
 			}
-			helper.assertTrue(leaders <= 1 && site.members().stream().map(level::getEntity).filter(java.util.Objects::nonNull).count() >= CampTuning.Size.MEDIUM.roster, "one leader, found " + leaders);
+			helper.assertTrue(leaders <= 1 && site.members().stream().map(level::getEntity).filter(java.util.Objects::nonNull).count() >= CampTuning.Size.MEDIUM.roster, "one leader, found " + leaders + "; members: " + site.members().stream().map(helper.getLevel()::getEntity).map(e -> e == null ? "(not loaded)" : io.github.bubba8587.shared.test.Explain.entity(helper, e)).toList());
 			var hoglins = level.getEntitiesOfClass(net.minecraft.world.entity.monster.hoglin.Hoglin.class, pen.inflate(8.0),
 					h -> h.entityTags().contains(CampRoster.LIVESTOCK_TAG));
-			helper.assertTrue(hoglins.size() == 2, "a medium outpost keeps two hoglins, found " + hoglins.size());
-			helper.assertTrue(hoglins.stream().anyMatch(h -> h.isLeashed()), "one hoglin is leashed to the tether post");
+			helper.assertTrue(hoglins.size() == 2, "a medium outpost keeps two hoglins, found " + hoglins.size() + ": " + hoglins.stream().map(h -> io.github.bubba8587.shared.test.Explain.entity(helper, h)).toList());
+			helper.assertTrue(hoglins.stream().anyMatch(h -> h.isLeashed()), "one hoglin is leashed to the tether post " + post.toShortString() + " ("
+					+ level.getBlockState(post).getBlock() + "): " + hoglins.stream().map(h -> io.github.bubba8587.shared.test.Explain.entity(helper, h)).toList());
 			for (var h : hoglins) {
-				helper.assertTrue(pen.contains(h.position()), "hoglin stays in its pen: " + h.blockPosition().toShortString() + " pen " + post.toShortString());
-				helper.assertTrue(!h.canBeHunted(), "outpost hoglins are not hunted");
+				helper.assertTrue(pen.contains(h.position()), "hoglin stays in its pen: " + h.blockPosition().toShortString() + " pen " + post.toShortString() + "; " + io.github.bubba8587.shared.test.Explain.entity(helper, h));
+				helper.assertTrue(!h.canBeHunted(), "outpost hoglins are not hunted: " + io.github.bubba8587.shared.test.Explain.entity(helper, h));
 			}
 			level.getServer().getPlayerList().remove(player);
 			for (var uuid : site.members()) {

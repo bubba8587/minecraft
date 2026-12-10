@@ -204,7 +204,7 @@ public class StructureSitesGameTest {
 		List<Site> found = sitesAround(level, origin, 1, Site.Kind.WISHING_WELL);
 		helper.assertTrue(found.size() == 1, "one wishing well site, got " + found.size());
 		BlockPos mouth = SitePiece.wellMouth(origin);
-		helper.assertTrue(found.getFirst().pos().equals(mouth), "the site is the mouth");
+		helper.assertTrue(found.getFirst().pos().equals(mouth), "the site is the mouth " + mouth.toShortString() + ", got " + found.getFirst().pos().toShortString());
 		int water = 0;
 		int dry = 0;
 		for (int y = origin.getY() - 1; y >= origin.getY() - WanderingsTuning.WELL_DEPTH; y--) {

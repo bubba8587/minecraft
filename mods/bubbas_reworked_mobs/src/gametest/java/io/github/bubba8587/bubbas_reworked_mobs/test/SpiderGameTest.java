@@ -110,8 +110,8 @@ public class SpiderGameTest {
 			}
 		});
 		helper.succeedWhen(() -> {
-			helper.assertTrue(spider.isRemoved(), "still holding, grip " + spider.grip() + " after " + hits[0] + " hits");
-			helper.assertTrue(player.getVehicle() == null, "player still held by " + player.getVehicle());
+			helper.assertTrue(spider.isRemoved(), "still holding, grip " + spider.grip() + " after " + hits[0] + " hits; " + io.github.bubba8587.shared.test.Explain.entity(helper, spider));
+			helper.assertTrue(player.getVehicle() == null, "player still held by " + io.github.bubba8587.shared.test.Explain.entity(helper, player.getVehicle()) + "; player " + io.github.bubba8587.shared.test.Explain.entity(helper, player));
 			helper.assertTrue(hits[0] >= 3, "broke free too easily: " + hits[0] + " hits");
 			helper.assertTrue(player.getY() > helper.absoluteVec(Vec3.ZERO).y + 5.0, "freed too low to matter: " + (player.getY() - helper.absoluteVec(Vec3.ZERO).y));
 		});

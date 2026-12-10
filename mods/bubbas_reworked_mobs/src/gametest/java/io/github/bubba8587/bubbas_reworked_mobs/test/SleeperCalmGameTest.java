@@ -41,12 +41,12 @@ public class SleeperCalmGameTest {
 	/** Milestone: with a glowstone block next to it (light 14) a sleeper takes noise x0.7, through the real light engine. */
 	public void strongLightCalmsSleepers(GameTestHelper helper) {
 		// The rule (block light at the calm level or more: x0.7; below it, or dark, none), then the real thing.
-		helper.assertTrue(SleeperBlockEntity.lightCalm(UndeadTuning.LIGHT_CALM_LEVEL) == UndeadTuning.LIGHT_CALM_FACTOR, "light at the calm level should calm");
-		helper.assertTrue(SleeperBlockEntity.lightCalm(UndeadTuning.LIGHT_CALM_LEVEL - 1) == 1.0F, "light below it should not");
-		helper.assertTrue(SleeperBlockEntity.lightCalm(0) == 1.0F, "dark should not");
+		helper.assertTrue(SleeperBlockEntity.lightCalm(UndeadTuning.LIGHT_CALM_LEVEL) == UndeadTuning.LIGHT_CALM_FACTOR, "light at the calm level should calm" + ", got x" + SleeperBlockEntity.lightCalm(UndeadTuning.LIGHT_CALM_LEVEL));
+		helper.assertTrue(SleeperBlockEntity.lightCalm(UndeadTuning.LIGHT_CALM_LEVEL - 1) == 1.0F, "light below it should not" + ", got x" + SleeperBlockEntity.lightCalm(UndeadTuning.LIGHT_CALM_LEVEL - 1));
+		helper.assertTrue(SleeperBlockEntity.lightCalm(0) == 1.0F, "dark should not" + ", got x" + SleeperBlockEntity.lightCalm(0));
 		BlockPos pos = new BlockPos(4, 1, 4);
 		SleeperBlockEntity sleeper = sleeper(helper, pos);
-		helper.assertTrue(sleeper.effectiveSensitivity(helper.getLevel()) == 1.0F, "dark sleeper not at full sensitivity");
+		helper.assertTrue(sleeper.effectiveSensitivity(helper.getLevel()) == 1.0F, "dark sleeper not at full sensitivity: x" + sleeper.effectiveSensitivity(helper.getLevel()) + ", block light " + helper.getLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, helper.absolutePos(pos)));
 		// Place the lamp a second in: placed on tick 0 of a freshly generated test chunk, the light engine sometimes
 		// never lights it (block light 0 for the whole run; seen on the creepers-era base too). While light hasn't
 		// arrived, re-place it every second.

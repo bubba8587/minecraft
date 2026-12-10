@@ -895,7 +895,8 @@ public class CampDungeonGameTest {
 		Mob leader = scene.leader();
 		int past = (int) CampTuning.CHASE_LEASH + 2;
 		scene.playerAt(past);
-		helper.assertTrue(!scene.area().sees(scene.player().blockPosition()), "the player starts past the leash");
+		helper.assertTrue(!scene.area().sees(scene.player().blockPosition()), "the player starts past the leash: player " + helper.relativePos(scene.player().blockPosition()).toShortString()
+				+ ", leader " + io.github.bubba8587.shared.test.Explain.entity(helper, leader));
 		int[] count = new int[4];
 		Object[] last = {io.github.bubba8587.bubbas_reworked_mobs.camp.CampMemberMind.State.HOME};
 		helper.onEachTick(() -> {

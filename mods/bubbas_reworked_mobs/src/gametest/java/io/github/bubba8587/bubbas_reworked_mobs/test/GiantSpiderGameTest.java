@@ -401,7 +401,7 @@ public class GiantSpiderGameTest {
 				new SpunWeb.Strand(new Vec3(-3, -3, 0), new Vec3(3, 3, 0))));
 		level.addFreshEntity(other);
 		Pig pig = pig(helper, 4.5, 3.5);
-		helper.assertTrue(giant.snatch(level, pig), "no snatch");
+		helper.assertTrue(giant.snatch(level, pig), "no snatch: giant " + io.github.bubba8587.shared.test.Explain.entity(helper, giant) + ", pig " + io.github.bubba8587.shared.test.Explain.entity(helper, pig));
 		helper.assertTrue(giant.webLarder(), "not taken to a web");
 		helper.assertValueEqual(giant.larder(), BlockPos.containing(own.position()), "larder");
 		helper.succeedWhen(() -> {
@@ -437,7 +437,7 @@ public class GiantSpiderGameTest {
 		ServerLevel level = helper.getLevel();
 		GiantSpider giant = giant(helper, 4.5, 2.5);
 		Pig pig = pig(helper, 4.5, 3.5);
-		helper.assertTrue(giant.snatch(level, pig), "no snatch");
+		helper.assertTrue(giant.snatch(level, pig), "no snatch: giant " + io.github.bubba8587.shared.test.Explain.entity(helper, giant) + ", pig " + io.github.bubba8587.shared.test.Explain.entity(helper, pig));
 		double[] farthest = {0.0};
 		boolean[] grounded = {false};
 		helper.onEachTick(() -> {
@@ -451,10 +451,10 @@ public class GiantSpiderGameTest {
 			}
 		});
 		helper.succeedWhen(() -> {
-			helper.assertTrue(grounded[0], "never came down off its perch");
+			helper.assertTrue(grounded[0], "never came down off its perch: " + io.github.bubba8587.shared.test.Explain.entity(helper, giant));
 			helper.assertTrue(farthest[0] >= 3.0, "only wandered " + farthest[0]);
 			helper.assertTrue(giant.task() == GiantSpider.Task.FEED, "task " + giant.task());
-			helper.assertTrue(pig.getLastHurtByMob() == giant, "not bitten yet");
+			helper.assertTrue(pig.getLastHurtByMob() == giant, "not bitten yet: pig " + io.github.bubba8587.shared.test.Explain.entity(helper, pig) + ", giant " + io.github.bubba8587.shared.test.Explain.entity(helper, giant));
 		});
 	}
 
@@ -470,7 +470,7 @@ public class GiantSpiderGameTest {
 		ServerLevel level = helper.getLevel();
 		GiantSpider giant = giant(helper, 4.5, 2.5);
 		Pig pig = pig(helper, 4.5, 3.5);
-		helper.assertTrue(giant.snatch(level, pig), "no snatch");
+		helper.assertTrue(giant.snatch(level, pig), "no snatch: giant " + io.github.bubba8587.shared.test.Explain.entity(helper, giant) + ", pig " + io.github.bubba8587.shared.test.Explain.entity(helper, pig));
 		long[] at = new long[1];
 		Vec3[] cell = new Vec3[1];
 		int giveUp = SpiderTuning.GIANT_BEAT + SpiderTuning.PERCH_TRIES * (SpiderTuning.PERCH_PAUSE_TICKS + 40) + 40;
@@ -568,7 +568,7 @@ public class GiantSpiderGameTest {
 		giant.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500.0);
 		giant.setHealth(500.0F);
 		Pig pig = pig(helper, 4.5, 3.5);
-		helper.assertTrue(giant.snatch(level, pig), "no snatch");
+		helper.assertTrue(giant.snatch(level, pig), "no snatch: giant " + io.github.bubba8587.shared.test.Explain.entity(helper, giant) + ", pig " + io.github.bubba8587.shared.test.Explain.entity(helper, pig));
 		ServerPlayer player = TestPlayers.survivalAt(helper, 4.5, 6.5);
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
 		int[] hits = {0};
@@ -601,7 +601,7 @@ public class GiantSpiderGameTest {
 			TestPlayers.remove(helper, held);
 			TestPlayers.remove(helper, rescuer);
 		});
-		helper.assertTrue(giant.snatch(level, held), "no snatch");
+		helper.assertTrue(giant.snatch(level, held), "no snatch: giant " + io.github.bubba8587.shared.test.Explain.entity(helper, giant) + ", held " + io.github.bubba8587.shared.test.Explain.entity(helper, held));
 		rescuer.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
 		int[] hits = {0};
 		long[] lastHit = {-100};
@@ -624,7 +624,7 @@ public class GiantSpiderGameTest {
 		GiantSpider giant = giant(helper, 4.5, 2.5);
 		ServerPlayer player = TestPlayers.survivalAt(helper, 4.5, 3.5);
 		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
-		helper.assertTrue(giant.snatch(level, player), "no snatch");
+		helper.assertTrue(giant.snatch(level, player), "no snatch: giant " + io.github.bubba8587.shared.test.Explain.entity(helper, giant) + ", player " + io.github.bubba8587.shared.test.Explain.entity(helper, player));
 		player.syncVelocity = false;
 		double before = player.getDeltaMovement().y;
 		giant.letGo(true);
@@ -655,7 +655,7 @@ public class GiantSpiderGameTest {
 		}
 		helper.assertValueEqual(spinFree(giant, level), 0, "strands spun at the cap");
 		webs.getFirst().discard();
-		helper.assertTrue(spinFree(giant, level) > 0, "one under the cap, it should spin");
+		helper.assertTrue(spinFree(giant, level) > 0, "one under the cap, it should spin: " + webs.size() + " strands, " + io.github.bubba8587.shared.test.Explain.entity(helper, giant));
 		helper.succeed();
 	}
 

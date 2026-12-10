@@ -228,9 +228,9 @@ public class CampPatrolsGameTest {
 		});
 		helper.succeedWhen(() -> {
 			double worst = spread.stream().mapToDouble(Double::doubleValue).max().orElse(0.0);
-			helper.assertTrue(worst <= CampTuning.PATROL_COMPANION_RANGE, "members stay within reach, worst " + worst);
+			helper.assertTrue(worst <= CampTuning.PATROL_COMPANION_RANGE, "members stay within reach, worst " + worst + "; leader " + io.github.bubba8587.shared.test.Explain.entity(helper, leader) + "; members " + patrol.stream().map(m -> io.github.bubba8587.shared.test.Explain.entity(helper, m)).toList());
 			helper.assertTrue(leader.isAlive(), "the leader is still there: " + leader.getRemovalReason());
-			helper.assertTrue(leader.position().distanceTo(start) > 8.0, "the leader walks: moved " + leader.position().distanceTo(start));
+			helper.assertTrue(leader.position().distanceTo(start) > 8.0, "the leader walks: moved " + leader.position().distanceTo(start) + "; " + io.github.bubba8587.shared.test.Explain.entity(helper, leader));
 		});
 	}
 
@@ -239,7 +239,7 @@ public class CampPatrolsGameTest {
 	public void mountedPatrolHasRiders(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CampSite site = camp(helper, CampKind.HUSK, 31L);
-		helper.assertTrue(!CampPatrols.campHasStable(site), "a small camp has no stable");
+		helper.assertTrue(!CampPatrols.campHasStable(site), "a small camp has no stable: " + site.id() + " stable " + site.hasStable());
 		Object[][] cases = { { CampKind.ZOMBIE, EntityTypes.ZOMBIE_HORSE }, { CampKind.SKELETON, EntityTypes.SKELETON_HORSE },
 				{ CampKind.HUSK, EntityTypes.CAMEL_HUSK } };
 		int x = 6;
@@ -247,16 +247,16 @@ public class CampPatrolsGameTest {
 			CampKind kind = (CampKind) c[0];
 			CampSite kindSite = kind == CampKind.HUSK ? site : registerOff(helper, new CampPiece(1L, site.centre().offset(x * 100, 0, 0), kind,
 					CampTuning.Size.LARGE));
-			helper.assertTrue(kind == CampKind.HUSK || CampPatrols.campHasStable(kindSite), "a large camp has a stable");
+			helper.assertTrue(kind == CampKind.HUSK || CampPatrols.campHasStable(kindSite), "a large camp has a stable: " + kind.id() + " " + kindSite.id() + " stable " + kindSite.hasStable());
 			List<Mob> patrol = CampPatrols.spawn(level, kindSite, helper.absolutePos(new BlockPos(x, 8, 38)), helper.absolutePos(new BlockPos(x, 8, 30)), true,
 					RandomSource.create(4));
 			TestCleanup.whenDone(helper, () -> discard(helper, patrol));
 			Mob leader = patrol.stream().filter(m -> m.entityTags().contains(CampTuning.PATROL_LEADER_TAG)).findFirst().orElseThrow();
 			helper.assertTrue(leader.getType() == kind.mob() && leader.getVehicle() != null && leader.getVehicle().getType() == c[1],
 					kind.id() + " leader rides " + c[1] + ": " + leader.getVehicle());
-			helper.assertTrue(leader.getVehicle().entityTags().contains(CampTuning.PATROL_MOUNT_TAG), "the mount is tagged");
+			helper.assertTrue(leader.getVehicle().entityTags().contains(CampTuning.PATROL_MOUNT_TAG), "the mount is tagged: " + leader.getVehicle().entityTags());
 			if (kind == CampKind.HUSK) {
-				helper.assertTrue(leader.getVehicle().getPassengers().stream().anyMatch(p -> p.getType() == EntityTypes.PARCHED), "a parched rides behind");
+				helper.assertTrue(leader.getVehicle().getPassengers().stream().anyMatch(p -> p.getType() == EntityTypes.PARCHED), "a parched rides behind: passengers " + leader.getVehicle().getPassengers().stream().map(p -> p.getType().toShortString()).toList());
 			}
 			x += 10;
 		}
@@ -297,24 +297,34 @@ public class CampPatrolsGameTest {
 
 		reload(level, saved);
 		CampSite back = CampSites.get(level, site.id());
-		helper.assertTrue(back != null && back != site, "the camp is read back from its save");
+		helper.assertTrue(back != null && back != site, "the camp is read back from its save: got " + back + ", camps " + CampSites.all(level).size());
 		helper.assertTrue(back.patrol() != null && back.patrol().members().equals(patrol.stream().map(Entity::getUUID).toList())
 				&& back.patrol().spawnedAt() == site.patrol().spawnedAt(), "its patrol is saved: " + back.patrol() + " vs " + site.patrol());
-		helper.assertTrue(tryUntil(helper, player).isEmpty(), "no second patrol while the cooldown runs, after a reload");
+		List<Mob> second = tryUntil(helper, player);
+		TestCleanup.whenDone(helper, () -> discard(helper, second));
+		helper.assertTrue(second.isEmpty(), "no second patrol while the cooldown runs, after a reload: " + patrolOf(second) + ", camp patrol " + back.patrol());
 
 		reload(level, withPatrol(saved, site.id(), level.getGameTime() - CampTuning.PATROL_COOLDOWN - 1));
-		helper.assertTrue(tryUntil(helper, player).isEmpty(), "cooldown over: the live patrol, reloaded, still holds the camp's next one back");
+		List<Mob> held = tryUntil(helper, player);
+		TestCleanup.whenDone(helper, () -> discard(helper, held));
+		helper.assertTrue(held.isEmpty(), "cooldown over: the live patrol, reloaded, still holds the camp's next one back: " + patrolOf(held)
+				+ ", live " + patrol.stream().filter(Entity::isAlive).count() + " of " + patrol.size());
 		discard(helper, patrol);
 		List<Mob> next = tryUntil(helper, player);
 		TestCleanup.whenDone(helper, () -> discard(helper, next));
-		helper.assertTrue(!next.isEmpty(), "cooldown over and the patrol gone: the camp sends another");
+		helper.assertTrue(!next.isEmpty(), "cooldown over and the patrol gone: the camp sends another; camp patrol " + CampSites.get(level, site.id()).patrol());
 
 		reload(level, withPatrol(saved, site.id(), null));
-		helper.assertTrue(CampSites.get(level, site.id()).patrol() == null, "an old save has no patrol");
+		helper.assertTrue(CampSites.get(level, site.id()).patrol() == null, "an old save has no patrol: " + CampSites.get(level, site.id()).patrol());
 		List<Mob> old = tryUntil(helper, player);
 		TestCleanup.whenDone(helper, () -> discard(helper, old));
-		helper.assertTrue(!old.isEmpty(), "an old save reads as no patrol, cooldown over");
+		helper.assertTrue(!old.isEmpty(), "an old save reads as no patrol, cooldown over; camp patrol " + CampSites.get(level, site.id()).patrol());
 		helper.succeed();
+	}
+
+	/** Which camp a patrol came from, for a failure message. */
+	private static String patrolOf(List<Mob> patrol) {
+		return patrol.isEmpty() ? "none" : patrol.size() + " sent, tags " + patrol.getFirst().entityTags() + " at " + patrol.getFirst().blockPosition().toShortString();
 	}
 
 	private static void reload(ServerLevel level, Tag saved) {

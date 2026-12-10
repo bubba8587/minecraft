@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 run() { echo "== $*"; "$@"; }
 run python3 tools/texcheck.py
 run python3 tools/vanilla-lint.py --check
+run python3 tools/flaky-messages.py
 run python3 tools/one-mod-set.py
 run python3 tools/mod-metadata.py
 run python3 tools/recipe-unlocks.py --check

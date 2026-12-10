@@ -38,8 +38,8 @@ public class CryptWardsGameTest {
 		helper.runAtTickTime(5, () -> {
 			boom(helper, near.south(3));
 			boom(helper, far.south(3));
-			helper.assertFalse(Crypts.wakePending(helper, near), "a sleeper 5 blocks from a warding statue woke");
-			helper.assertTrue(Crypts.wakePending(helper, far), "a sleeper 7 blocks from a warding statue didn't wake");
+			helper.assertFalse(Crypts.wakePending(helper, near), "a sleeper 5 blocks from a warding statue woke: near " + helper.relativePos(near).toShortString() + ", far " + helper.relativePos(far).toShortString());
+			helper.assertTrue(Crypts.wakePending(helper, far), "a sleeper 7 blocks from a warding statue didn't wake: far " + helper.relativePos(far).toShortString() + " block " + helper.getLevel().getBlockState(far).getBlock());
 			helper.succeed();
 		});
 	}

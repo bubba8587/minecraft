@@ -68,10 +68,10 @@ public class EndermanTotemsGameTest {
 		helper.setBlock(new BlockPos(12, -2, 12), Blocks.OAK_PLANKS);
 
 		BlockPos centre = helper.absolutePos(new BlockPos(12, 1, 8));
-		helper.assertTrue(Endermen.restoreAround(level, centre, 6, 1), "the ripple didn't start");
+		helper.assertTrue(Endermen.restoreAround(level, centre, 6, 1), "the ripple didn't start at " + helper.relativePos(centre).toShortString() + ", running " + Ripples.running(level, centre));
 		helper.runAtTickTime(30, () -> {
 			try {
-				helper.assertFalse(Ripples.running(level, centre), "the ripple is still running");
+				helper.assertFalse(Ripples.running(level, centre), "the ripple is still running at tick " + helper.getTick());
 				helper.assertBlockPresent(Blocks.GRASS_BLOCK, new BlockPos(14, 0, 8));
 				helper.assertBlockPresent(Blocks.STONE, new BlockPos(14, -1, 8));
 				for (int y = 1; y <= 3; y++) {
@@ -187,7 +187,7 @@ public class EndermanTotemsGameTest {
 		long builtBefore = TerrainOracle.CHUNKS_BUILT.get();
 		long startedNanos = System.nanoTime();
 		boolean[] printed = { false };
-		helper.assertTrue(Endermen.pulseAround(level, centre, r, 2, 0.0F, 0.0F, null), "the pulse didn't start");
+		helper.assertTrue(Endermen.pulseAround(level, centre, r, 2, 0.0F, 0.0F, null), "the pulse didn't start at " + helper.relativePos(centre).toShortString() + ", running " + Ripples.running(level, centre));
 		helper.succeedWhen(() -> {
 			helper.assertFalse(Ripples.running(level, centre), "the pulse is still running");
 			Ripples.Progress p = Ripples.progress(level, centre);
@@ -267,7 +267,7 @@ public class EndermanTotemsGameTest {
 				if (pulse == 1) {
 					firstPulse[0] = filled(helper, 0, -1, -3);
 				}
-				helper.assertTrue(Endermen.pulseAround(level, centre, 7, 1, 0.12F, 0.012F, null), "the pulse didn't start");
+				helper.assertTrue(Endermen.pulseAround(level, centre, 7, 1, 0.12F, 0.012F, null), "the pulse didn't start at " + helper.relativePos(centre).toShortString() + ", running " + Ripples.running(level, centre));
 			});
 		}
 		helper.runAtTickTime(330, () -> {
@@ -302,7 +302,7 @@ public class EndermanTotemsGameTest {
 		BlockPos centre = helper.absolutePos(new BlockPos(12, 1, 8));
 		helper.setBlock(new BlockPos(12, -2, 8), Blocks.STONE);
 		helper.setBlock(new BlockPos(18, -3, 8), Blocks.OAK_PLANKS);
-		helper.assertTrue(Endermen.pulseAround(level, centre, 7, 1, 1.0F, 1.0F, null), "the pulse didn't start");
+		helper.assertTrue(Endermen.pulseAround(level, centre, 7, 1, 1.0F, 1.0F, null), "the pulse didn't start at " + helper.relativePos(centre).toShortString() + ", running " + Ripples.running(level, centre));
 		helper.runAtTickTime(20, () -> {
 			helper.assertBlockPresent(Blocks.GRASS_BLOCK, new BlockPos(10, 0, 8));
 			helper.assertBlockPresent(Blocks.IRON_ORE, new BlockPos(10, -2, 8));
@@ -310,7 +310,7 @@ public class EndermanTotemsGameTest {
 			helper.assertBlockPresent(Blocks.AIR, new BlockPos(18, 0, 8));
 			helper.setBlock(new BlockPos(10, 0, 8), Blocks.AIR);
 			helper.setBlock(new BlockPos(10, -2, 8), Blocks.AIR);
-			helper.assertTrue(Endermen.pulseAround(level, centre, 7, 1, 1.0F, 1.0F, null), "the second pulse didn't start");
+			helper.assertTrue(Endermen.pulseAround(level, centre, 7, 1, 1.0F, 1.0F, null), "the second pulse didn't start, running " + Ripples.running(level, centre));
 		});
 		helper.runAtTickTime(40, () -> {
 			try {

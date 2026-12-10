@@ -191,8 +191,8 @@ public class BossPiglinGameTest {
 		helper.startSequence()
 				.thenIdle(50)
 				.thenExecute(() -> {
-					helper.assertTrue(boss.isSeated() && boss.position().distanceTo(seat) < 0.1, "seated while its roster lives");
-					helper.assertTrue(player.getHealth() == player.getMaxHealth() && boss.getLastHurtMob() == null, "harmless while seated");
+					helper.assertTrue(boss.isSeated() && boss.position().distanceTo(seat) < 0.1, "seated while its roster lives: seated " + boss.isSeated() + ", " + boss.position().distanceTo(seat) + " off the seat; " + io.github.bubba8587.shared.test.Explain.entity(helper, boss));
+					helper.assertTrue(player.getHealth() == player.getMaxHealth() && boss.getLastHurtMob() == null, "harmless while seated: player hp " + player.getHealth() + ", boss last hurt " + boss.getLastHurtMob());
 					clear(helper, site);
 				})
 				.thenWaitUntil(() -> helper.assertTrue(!boss.isSeated() && boss.isFleeing(), "stands once the roster is gone"))
@@ -562,7 +562,7 @@ public class BossPiglinGameTest {
 				.thenWaitUntil(() -> helper.assertTrue(level.areEntitiesLoaded(farChunk.pack()), "the far chunk isn't loaded yet"))
 				.thenExecute(() -> {
 					first.snapTo(far.getX() + 0.5, far.getY(), far.getZ() + 0.5, 0.0F, 0.0F);
-					helper.assertTrue(level.getEntity(first.getUUID()) == first, "the boss is loaded where he wandered");
+					helper.assertTrue(level.getEntity(first.getUUID()) == first, "the boss is loaded where he wandered: " + io.github.bubba8587.shared.test.Explain.entity(helper, first) + ", entity ticking " + level.isPositionEntityTicking(first.blockPosition()));
 					TestCleanup.whenDone(helper, first::discard);
 					CampSites.resetCheck(level, site, true);
 					roster(helper, site);
@@ -578,7 +578,7 @@ public class BossPiglinGameTest {
 					CampSites.resetCheck(level, site, true);
 					roster(helper, site);
 					second[0] = boss(helper, site);
-					helper.assertTrue(second[0] != first && second[0].isSeated(), "gone with his chunk loaded: a new boss on the throne");
+					helper.assertTrue(second[0] != first && second[0].isSeated(), "gone with his chunk loaded: a new boss on the throne; got " + (second[0] == null ? "none" : io.github.bubba8587.shared.test.Explain.entity(helper, second[0])));
 					clear(helper, site);
 				})
 				.thenWaitUntil(() -> helper.assertTrue(second[0].isFleeing(), "the new boss stands"))
@@ -590,7 +590,7 @@ public class BossPiglinGameTest {
 					second[0].remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
 					CampSites.resetCheck(level, site, true);
 					roster(helper, site);
-					helper.assertTrue(BossPiglin.of(level, site).isEmpty(), "a boss made while the outpost's boss is off in unloaded chunks");
+					helper.assertTrue(BossPiglin.of(level, site).isEmpty(), "a boss made while the outpost's boss is off in unloaded chunks: " + BossPiglin.of(level, site).stream().map(b -> io.github.bubba8587.shared.test.Explain.entity(helper, b)).toList());
 				})
 				.thenSucceed();
 	}

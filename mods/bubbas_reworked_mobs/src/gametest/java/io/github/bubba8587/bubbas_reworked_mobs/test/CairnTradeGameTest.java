@@ -35,7 +35,7 @@ public class CairnTradeGameTest {
 		helper.assertTrue(level.getBlockState(spot.below()).is(Blocks.PURPUR_BLOCK), "pad centre is " + level.getBlockState(spot.below()));
 		helper.assertTrue(site.at(spot) == null, "the item spot is a design block");
 		LootDisplays.place(level, spot, DisplayPlacement.GROUND, Direction.NORTH, new ItemStack(Items.ROTTEN_FLESH));
-		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "no enderman came to stare");
+		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "no enderman came to stare" + ": " + tradeState(helper, site, spot));
 		java.util.List<Enderman> takers = level.getEntitiesOfClass(Enderman.class, new AABB(spot).inflate(4.0),
 				e -> e.entityTags().contains(CairnTrades.TAKER_TAG));
 		helper.assertTrue(takers.size() == 1, takers.size() + " staring endermen");
@@ -89,13 +89,21 @@ public class CairnTradeGameTest {
 		EndermanGameTest.keepLoaded(helper, 24, () -> staredAtThenHit(helper));
 	}
 
+	/** The trade as it stands, for a failure message: its step, the pad's offer, the endermen near the cairn. */
+	static String tradeState(GameTestHelper helper, CairnSite site, BlockPos spot) {
+		ServerLevel level = helper.getLevel();
+		return "step " + CairnTrades.step(level, site) + ", offer on pad " + LootDisplays.hasItemAt(level, spot) + ", endermen near: "
+				+ level.getEntitiesOfClass(Enderman.class, new AABB(site.origin()).inflate(24.0), e -> true).stream()
+						.map(e -> io.github.bubba8587.shared.test.Explain.entity(helper, e) + (e.entityTags().contains(CairnTrades.TAKER_TAG) ? " (taker)" : "")).toList();
+	}
+
 	private static void staredAtThenHit(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CairnSite site = EndermanGameTest.site(helper, new BlockPos(16, 1, 8), 1234L);
 		site.buildAll(level);
 		BlockPos spot = site.tradeSpot();
 		LootDisplays.place(level, spot, DisplayPlacement.GROUND, Direction.NORTH, new ItemStack(Items.ROTTEN_FLESH));
-		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "no enderman came to stare");
+		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "no enderman came to stare" + ": " + tradeState(helper, site, spot));
 		Enderman taker = level.getEntitiesOfClass(Enderman.class, new AABB(spot).inflate(4.0), e -> e.entityTags().contains(CairnTrades.TAKER_TAG)).getFirst();
 		net.minecraft.server.level.ServerPlayer player = TestPlayers.survivalAt(helper, 4.5, 4.5);
 		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> TestPlayers.remove(helper, player));
@@ -108,9 +116,9 @@ public class CairnTradeGameTest {
 					"still staring after a hit: " + io.github.bubba8587.shared.test.MobTrace.minds(taker));
 			helper.assertTrue(taker.getTarget() == player, "a hit enderman should turn on its attacker, target " + taker.getTarget());
 			CairnTrades.hurryStare(level, site);
-			helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.NONE, "the trade went ahead");
-			helper.assertTrue(LootDisplays.hasItemAt(level, spot), "the offer should stay on the pad");
-			helper.assertFalse(taker.entityTags().contains(CairnTrades.TAKER_TAG), "the hit enderman should be an ordinary caretaker now");
+			helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.NONE, "the trade went ahead" + ": " + tradeState(helper, site, spot));
+			helper.assertTrue(LootDisplays.hasItemAt(level, spot), "the offer should stay on the pad" + ": " + tradeState(helper, site, spot));
+			helper.assertFalse(taker.entityTags().contains(CairnTrades.TAKER_TAG), "the hit enderman should be an ordinary caretaker now" + ": " + tradeState(helper, site, spot));
 			helper.succeed();
 		});
 	}
@@ -127,7 +135,7 @@ public class CairnTradeGameTest {
 		site.buildAll(level);
 		BlockPos spot = site.tradeSpot();
 		LootDisplays.place(level, spot, DisplayPlacement.GROUND, Direction.NORTH, new ItemStack(Items.ROTTEN_FLESH));
-		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "no enderman came to stare");
+		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "no enderman came to stare" + ": " + tradeState(helper, site, spot));
 		Enderman taker = level.getEntitiesOfClass(Enderman.class, new AABB(spot).inflate(4.0), e -> e.entityTags().contains(CairnTrades.TAKER_TAG)).getFirst();
 		Object ward = new Object();
 		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanWards.remove(level, ward));
@@ -138,12 +146,12 @@ public class CairnTradeGameTest {
 			io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind mind = io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind.of(taker);
 			helper.assertTrue(!mind.is(io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanMind.State.TRADE),
 					"still staring into a ward: " + io.github.bubba8587.shared.test.MobTrace.minds(taker));
-			helper.assertTrue(!taker.isNoAi() && taker.isAlive(), "the enderman should be free to walk");
-			helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.NONE, "a warded pad trades");
-			helper.assertFalse(taker.entityTags().contains(CairnTrades.TAKER_TAG), "the enderman should be an ordinary caretaker now");
-			helper.assertTrue(LootDisplays.hasItemAt(level, spot), "the offer should stay on the pad");
+			helper.assertTrue(!taker.isNoAi() && taker.isAlive(), "the enderman should be free to walk" + ": " + tradeState(helper, site, spot));
+			helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.NONE, "a warded pad trades" + ": " + tradeState(helper, site, spot));
+			helper.assertFalse(taker.entityTags().contains(CairnTrades.TAKER_TAG), "the enderman should be an ordinary caretaker now" + ": " + tradeState(helper, site, spot));
+			helper.assertTrue(LootDisplays.hasItemAt(level, spot), "the offer should stay on the pad" + ": " + tradeState(helper, site, spot));
 			io.github.bubba8587.bubbas_reworked_mobs.enderman.EndermanWards.remove(level, ward);
-			helper.assertTrue(CairnTrades.step(level, site) != CairnTrades.Step.NONE, "once the ward is gone the offer should trade again");
+			helper.assertTrue(CairnTrades.step(level, site) != CairnTrades.Step.NONE, "once the ward is gone the offer should trade again" + ": " + tradeState(helper, site, spot));
 			helper.succeed();
 		});
 	}
@@ -156,7 +164,7 @@ public class CairnTradeGameTest {
 		site.buildAll(level);
 		BlockPos spot = site.tradeSpot();
 		LootDisplays.place(level, spot, DisplayPlacement.GROUND, Direction.NORTH, new ItemStack(Items.ROTTEN_FLESH));
-		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "no enderman came to stare");
+		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.STARING, "no enderman came to stare" + ": " + tradeState(helper, site, spot));
 		CairnTrades.hurryStare(level, site);
 		helper.assertTrue(CairnTrades.step(level, site) == CairnTrades.Step.TAKEN, "the item wasn't taken");
 		LootDisplays.place(level, spot, DisplayPlacement.GROUND, Direction.NORTH, new ItemStack(Items.BONE));

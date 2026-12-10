@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * A failed test's surroundings, one "FAILURE CONTEXT" log line (specs/quality/test-isolation.md): entities within
- * 40 blocks, block entities within 10, night, player count.
+ * 40 blocks, block entities within 10, night, player count, and the test diary (waits, removals, players, pace, chunks, light).
  */
 @Mixin(GameTestInfo.class)
 abstract class FailureContextMixin {
@@ -50,7 +50,8 @@ abstract class FailureContextMixin {
 						}
 					});
 			System.out.println("FAILURE CONTEXT " + self.id() + " tick " + self.getTick() + " night " + self.getLevel().isDarkOutside() + " players "
-					+ self.getLevel().getServer().getPlayerList().getPlayerCount() + " | entities: " + entities + " | block entities: " + blockEntities);
+					+ self.getLevel().getServer().getPlayerList().getPlayerCount() + " | failed with: " + error.getDescription().getString()
+					+ " | entities: " + entities + " | block entities: " + blockEntities + io.github.bubba8587.shared.test.TestDiary.forFailure(self, box));
 		} catch (RuntimeException e) {
 			System.out.println("FAILURE CONTEXT " + self.id() + " unavailable: " + e);
 		}

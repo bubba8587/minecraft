@@ -97,7 +97,8 @@ public class SoulfireGameTest {
 	public void soulCampfireSetsSoulBurning(GameTestHelper helper) {
 		TestFloors.stone(helper);
 		Pig pig = penned(helper, 2, 2, Blocks.STONE, litSoulCampfire());
-		helper.succeedWhen(() -> helper.assertTrue(pig.isOnFire() && SoulBurning.isSoulBurning(pig), "not soul-burning yet"));
+		helper.succeedWhen(() -> helper.assertTrue(pig.isOnFire() && SoulBurning.isSoulBurning(pig), "not soul-burning yet: on fire " + pig.isOnFire()
+				+ ", soul " + SoulBurning.isSoulBurning(pig) + ", " + io.github.bubba8587.shared.test.Explain.entity(helper, pig)));
 	}
 
 	/** Soul fire sets Soulfire burning; walking into ordinary fire keeps it Soulfire. */

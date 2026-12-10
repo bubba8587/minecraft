@@ -436,7 +436,7 @@ public class DrownedGameTest {
 		helper.succeedWhen(() -> {
 			face(player, 90.0F, 0.0F);
 			DrownedMind mind = mind(drowned);
-			helper.assertTrue(mind.state() == DrownedMind.State.LURK, "should reach a lurk spot, state " + mind.state() + " at " + helper.relativeVec(drowned.position()));
+			helper.assertTrue(mind.state() == DrownedMind.State.LURK, "should reach a lurk spot, state " + mind.state() + " at " + helper.relativeVec(drowned.position()) + "; " + io.github.bubba8587.shared.test.Explain.entity(helper, drowned));
 			Vec3 rel = helper.relativeVec(drowned.position());
 			// Any 2-deep column within 3 blocks of land is a spot: by the bank (facing -x) or by the pool's side walls,
 			// which are 1-block piers you can stand on (facing +z or -z). Flaky until 2026-11-16: this asserted the bank.

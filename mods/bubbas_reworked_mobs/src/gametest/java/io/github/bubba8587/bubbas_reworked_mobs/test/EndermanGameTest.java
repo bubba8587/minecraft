@@ -341,7 +341,7 @@ public class EndermanGameTest {
 		helper.succeedWhen(() -> {
 			helper.assertTrue(setDowns[0] == 0, "it set the dirt down " + setDowns[0] + " ticks (it would only pick it back up)");
 			helper.assertTrue(jumped[0] >= EndermanTuning.LEAVE_DISTANCE_MIN - 2, "it should teleport well away first, went " + jumped[0]);
-			helper.assertTrue(enderman.isRemoved(), "it should have left with the dirt, still holds " + enderman.getCarriedBlock());
+			helper.assertTrue(enderman.isRemoved(), "it should have left with the dirt, still holds " + enderman.getCarriedBlock() + "; " + io.github.bubba8587.shared.test.Explain.entity(helper, enderman));
 			removeBuilt(level, site);
 			restore.run();
 		});
@@ -360,7 +360,7 @@ public class EndermanGameTest {
 		enderman.setCarriedBlock(site.at(spot));
 		mind(helper, enderman).go(EndermanMind.State.DELIVER, spot, "test: deliver this block");
 		helper.succeedWhen(() -> {
-			helper.assertTrue(site.complete(level), "the builder should have finished the cairn");
+			helper.assertTrue(site.complete(level), "the builder should have finished the cairn: " + site.standing(level) + " of " + site.size() + " standing; " + io.github.bubba8587.shared.test.Explain.entity(helper, enderman));
 			helper.assertTrue(enderman.getCarriedBlock() == null, "it should have put its block in");
 			removeBuilt(level, site);
 			enderman.discard();
@@ -454,8 +454,11 @@ public class EndermanGameTest {
 			helper.assertTrue(leftWithWanted.isEmpty(), "a builder left with a block its cairn still needs: " + leftWithWanted);
 			helper.assertTrue(worstIdle[0] <= 100, "a builder stood idle holding its block for " + worstIdle[0] + " ticks");
 			helper.assertTrue(builders.size() == missing.size() && site.complete(level),
-					"the cairn (radius " + site.radius() + ") should be finished: " + site.standing(level) + " of " + site.size() + " standing, " + setDowns[0] + " set down");
-			helper.assertTrue(setDowns[0] > 0, "out of order, some builders should have set their block down");
+					"the cairn (radius " + site.radius() + ") should be finished: " + site.standing(level) + " of " + site.size() + " standing, " + setDowns[0] + " set down, "
+							+ builders.stream().filter(Enderman::isAlive).count() + " of " + builders.size() + " builders alive (" + missing.size() + " wanted); cairn base "
+							+ level.getBlockState(site.origin()).getBlock() + ", sites registered here " + CairnSites.near(level, site.origin(), 4).size()
+							+ "; builders: " + builders.stream().limit(6).map(b -> io.github.bubba8587.shared.test.Explain.entity(helper, b) + " carrying " + b.getCarriedBlock()).toList());
+			helper.assertTrue(setDowns[0] > 0, "out of order, some builders should have set their block down: " + builders.size() + " builders, longest idle carry " + worstIdle[0]);
 			System.out.println("[relay] cairn of " + site.size() + " blocks, " + missing.size() + " brought, finished at tick " + helper.getTick()
 					+ ", " + setDowns[0] + " set down, longest idle carry " + worstIdle[0] + " ticks, farthest carrier " + Math.round(farthestCarrier[0]) + " blocks out");
 			restore.run();

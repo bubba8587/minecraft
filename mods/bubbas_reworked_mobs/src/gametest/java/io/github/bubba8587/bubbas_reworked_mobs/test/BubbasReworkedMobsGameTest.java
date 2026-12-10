@@ -235,7 +235,7 @@ public class BubbasReworkedMobsGameTest {
 		walk(helper, player, 20, () -> helper.runAfterDelay(20, () -> {
 			helper.assertTrue(woke[0].equals("nothing"), "the sleeper woke: " + woke[0]);
 			helper.assertBlockPresent(ModBlocks.sleeper(UndeadVariant.ZOMBIE), SLEEPER);
-			helper.assertFalse(helper.getBlockEntity(SLEEPER, SleeperBlockEntity.class).isWakePending(), "heard through wool");
+			helper.assertFalse(helper.getBlockEntity(SLEEPER, SleeperBlockEntity.class).isWakePending(), "heard through wool: " + woke[0] + ", player " + helper.relativePos(player.blockPosition()).toShortString());
 			TestPlayers.remove(helper, player);
 			helper.succeed();
 		}));

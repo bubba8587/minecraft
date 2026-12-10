@@ -4,6 +4,8 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"FailureContextMixin",
+		"SequenceWaitMixin",
+		"EntityRemovalMixin",
 		"TestSelectionListMixin",
 		"FrozenClockMixin",
 		"GameTestHelperAccessor",

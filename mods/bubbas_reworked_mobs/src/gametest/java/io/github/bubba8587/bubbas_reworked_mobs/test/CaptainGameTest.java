@@ -85,7 +85,7 @@ public class CaptainGameTest {
 	@GameTest(maxTicks = 400)
 	public void summoningWellsUpSoulLavaAndDrainsIt(GameTestHelper helper) {
 		ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
-		helper.assertTrue(nether != null, "the test server should have a Nether");
+		helper.assertTrue(nether != null, "the test server should have a Nether, levels " + helper.getLevel().getServer().levelKeys());
 		BlockPos center = new BlockPos(40_008, 100, 40_008);
 		for (int cx = (center.getX() - 16) >> 4; cx <= (center.getX() + 16) >> 4; cx++) {
 			for (int cz = (center.getZ() - 16) >> 4; cz <= (center.getZ() + 16) >> 4; cz++) {
@@ -116,10 +116,10 @@ public class CaptainGameTest {
 					seen.add(pos);
 				}
 			}
-			helper.assertTrue(!captain.isSummoning(), "still summoning");
+			helper.assertTrue(!captain.isSummoning(), "still summoning: " + io.github.bubba8587.shared.test.Explain.entity(helper, captain));
 			helper.assertTrue(seen.contains(center), "no pool at its feet: " + seen);
 			helper.assertTrue(seen.size() >= CaptainTuning.LAVA_POOLS_MIN, "only " + seen.size() + " pools");
-			helper.assertTrue(captain.soulLava().isEmpty(), "not drained");
+			helper.assertTrue(captain.soulLava().isEmpty(), "not drained: " + captain.soulLava().size() + " pools left, " + io.github.bubba8587.shared.test.Explain.entity(helper, captain));
 			for (BlockPos pos : seen) {
 				helper.assertTrue(!nether.getFluidState(pos).isSource(), "a source left at " + pos);
 			}
@@ -183,7 +183,7 @@ public class CaptainGameTest {
 					float lost = before - captain.getHealth();
 					helper.assertTrue(Math.abs(lost - 8.0F * CaptainTuning.SUMMONING_DAMAGE_FACTOR) < 0.01F, "took " + lost + " of 8");
 				})
-				.thenWaitUntil(() -> helper.assertTrue(!captain.isSummoning(), "still summoning"))
+				.thenWaitUntil(() -> helper.assertTrue(!captain.isSummoning(), "still summoning: " + io.github.bubba8587.shared.test.Explain.entity(helper, captain)))
 				.thenExecute(() -> {
 					int n = captain.blazesSummoned();
 					helper.assertTrue(n >= CaptainTuning.BLAZES_MIN && n <= CaptainTuning.BLAZES_MAX, "summoned " + n);

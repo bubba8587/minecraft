@@ -545,13 +545,13 @@ public class CreeperGameTest {
 		player.setYHeadRot(180.0F);
 		ServerLevel level = helper.getLevel();
 		helper.assertTrue(io.github.bubba8587.bubbas_reworked_mobs.creeper.WatcherSpawning.blocksVanillaSpawn(level, EntityTypes.CREEPER),
-				"vanilla's random creeper spawns should be blocked");
+				"vanilla's random creeper spawns should be blocked: day " + level.isBrightOutside());
 		Creeper[] spawned = {null};
 		helper.onEachTick(() -> {
 			if (spawned[0] == null) {
 				spawned[0] = io.github.bubba8587.bubbas_reworked_mobs.creeper.WatcherSpawning.trySpawnFor(level, player);
 				if (spawned[0] != null) {
-					helper.assertTrue(!CoverFinder.clear(level, player.getEyePosition(), spawned[0].getEyePosition()), "it should spawn out of sight");
+					helper.assertTrue(!CoverFinder.clear(level, player.getEyePosition(), spawned[0].getEyePosition()), "it should spawn out of sight: " + io.github.bubba8587.shared.test.Explain.entity(helper, spawned[0]) + ", player eye " + helper.relativeVec(player.getEyePosition()));
 				}
 				return;
 			}
@@ -562,8 +562,8 @@ public class CreeperGameTest {
 			helper.assertTrue(angle > CreeperTuning.SPAWN_OUTSIDE_VIEW_HALF_ANGLE - 5.0, "spawned in view (" + angle + " degrees)");
 			double distance = Math.sqrt(creeper.distanceToSqr(player));
 			helper.assertTrue(distance >= CreeperTuning.SPAWN_MIN_DISTANCE - 1.5 && distance <= CreeperTuning.SPAWN_MAX_DISTANCE + 1.5, "distance " + distance);
-			helper.assertTrue(mind(creeper).watched() == player, "it should be watching its player");
-			helper.assertTrue(io.github.bubba8587.bubbas_reworked_mobs.creeper.WatcherSpawning.watchersOf(level, player) == 1, "one watcher");
+			helper.assertTrue(mind(creeper).watched() == player, "it should be watching its player, watches " + mind(creeper).watched() + "; " + io.github.bubba8587.shared.test.Explain.entity(helper, creeper));
+			helper.assertTrue(io.github.bubba8587.bubbas_reworked_mobs.creeper.WatcherSpawning.watchersOf(level, player) == 1, "one watcher, got " + io.github.bubba8587.bubbas_reworked_mobs.creeper.WatcherSpawning.watchersOf(level, player));
 			for (int i = 0; i < 20; i++) {
 				Creeper second = io.github.bubba8587.bubbas_reworked_mobs.creeper.WatcherSpawning.trySpawnFor(level, player);
 				if (second != null) {
@@ -901,12 +901,13 @@ public class CreeperGameTest {
 		ServerPlayer player = TestPlayers.survivalAt(helper, 12.5, 1.5, 180.0F);
 		ServerLevel level = helper.getLevel();
 		io.github.bubba8587.shared.test.SettledLight.now(helper);
-		helper.assertTrue(WatcherSpawning.inCave(level, player.blockPosition()), "the roofed field is a cave (sky light 0)");
+		helper.assertTrue(WatcherSpawning.inCave(level, player.blockPosition()), "the roofed field is a cave (sky light 0): sky light " + level.getBrightness(net.minecraft.world.level.LightLayer.SKY, player.blockPosition())
+				+ " at " + helper.relativePos(player.blockPosition()).toShortString() + ", can see sky " + level.canSeeSky(player.blockPosition()));
 		Creeper[] spawned = {null};
 		int[] since = {0};
 		helper.onEachTick(() -> {
 			if (spawned[0] == null) {
-				helper.assertTrue(level.isBrightOutside(), "it should be day");
+				helper.assertTrue(level.isBrightOutside(), "it should be day: sky darken " + level.getSkyDarken() + ", dark outside " + level.isDarkOutside());
 				spawned[0] = WatcherSpawning.trySpawnFor(level, player);
 				if (spawned[0] != null) {
 					Creeper creeper = spawned[0];
@@ -917,8 +918,8 @@ public class CreeperGameTest {
 				return;
 			}
 			Creeper creeper = spawned[0];
-			helper.assertTrue(!creeper.isRemoved(), "a cave watcher shouldn't leave by day");
-			helper.assertTrue(!mind(creeper).leaving(), "a cave watcher shouldn't start leaving by day");
+			helper.assertTrue(!creeper.isRemoved(), "a cave watcher shouldn't leave by day: " + io.github.bubba8587.shared.test.Explain.entity(helper, creeper));
+			helper.assertTrue(!mind(creeper).leaving(), "a cave watcher shouldn't start leaving by day: " + io.github.bubba8587.shared.test.Explain.entity(helper, creeper));
 			if (++since[0] == 80) {
 				creeper.discard();
 				TestPlayers.remove(helper, player);
@@ -954,12 +955,12 @@ public class CreeperGameTest {
 			}
 			BlockPos cell = helper.absolutePos(new BlockPos(5, 1, 13));
 			if (tick == 65) {
-				helper.assertTrue(level.canSeeSky(cell), "the open field should see the sky");
+				helper.assertTrue(level.canSeeSky(cell), "the open field should see the sky" + " (sky light " + level.getBrightness(net.minecraft.world.level.LightLayer.SKY, cell) + ", block " + level.getBlockState(cell.above(2)).getBlock() + " two up)");
 				helper.setBlock(new BlockPos(5, 3, 13), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
 				io.github.bubba8587.shared.test.SettledLight.now(helper);
 			}
-			helper.assertTrue(!level.canSeeSky(cell), "under leaves it can't see the sky (vanilla)");
-			helper.assertTrue(!WatcherSpawning.inCave(level, cell), "under leaves it isn't a cave (sky light reaches it)");
+			helper.assertTrue(!level.canSeeSky(cell), "under leaves it can't see the sky (vanilla)" + " (sky light " + level.getBrightness(net.minecraft.world.level.LightLayer.SKY, cell) + ", block " + level.getBlockState(cell.above(2)).getBlock() + " two up)");
+			helper.assertTrue(!WatcherSpawning.inCave(level, cell), "under leaves it isn't a cave (sky light reaches it)" + " (sky light " + level.getBrightness(net.minecraft.world.level.LightLayer.SKY, cell) + ", block " + level.getBlockState(cell.above(2)).getBlock() + " two up)");
 			TestPlayers.remove(helper, player);
 			helper.succeed();
 		});
@@ -982,7 +983,8 @@ public class CreeperGameTest {
 		io.github.bubba8587.shared.test.SettledLight.now(helper);
 		helper.assertTrue(WatcherSpawning.inCave(level, helper.absolutePos(new BlockPos(2, 1, 2)))
 				&& WatcherSpawning.inCave(level, helper.absolutePos(new BlockPos(5, 1, 2))) && WatcherSpawning.inCave(level, helper.absolutePos(new BlockPos(3, 1, 13))),
-				"the roofed field goes dark (sky light 0)");
+				"the roofed field goes dark (sky light 0): sky light " + java.util.stream.Stream.of(new BlockPos(2, 1, 2), new BlockPos(5, 1, 2), new BlockPos(3, 1, 13))
+						.map(p -> p.toShortString() + "=" + level.getBrightness(net.minecraft.world.level.LightLayer.SKY, helper.absolutePos(p))).toList());
 		skinsInAndOutOfTheCave(helper, level);
 	}
 
@@ -1216,7 +1218,8 @@ public class CreeperGameTest {
 			double distance = Math.sqrt(creeper.distanceToSqr(player));
 			if (off[0] < 0) {
 				if (++walked[0] == 16 + 60) {
-					helper.assertTrue(mind.lastNoticedApproach() >= 0, "it should have run from the player");
+					helper.assertTrue(mind.lastNoticedApproach() >= 0, "it should have run from the player: " + mind.phases().get() + " / " + io.github.bubba8587.shared.test.Explain.entity(helper, creeper)
+							+ " / player " + io.github.bubba8587.shared.test.Explain.entity(helper, player));
 					helper.assertTrue(distance > CreeperTuning.COMFORT_DISTANCE + 2.0, "it should have run past the open-ground distance, at " + distance
 							+ ": " + mind.phases().get() + " / " + io.github.bubba8587.shared.test.MobTrace.minds(creeper) + " / at " + creeper.position()
 							+ ", player at " + player.position() + ", path " + creeper.getNavigation().getPath());

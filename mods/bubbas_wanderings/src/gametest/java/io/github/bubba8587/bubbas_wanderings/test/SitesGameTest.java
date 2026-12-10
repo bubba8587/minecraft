@@ -871,7 +871,8 @@ public class SitesGameTest {
 				x = rel;
 			}
 		}
-		helper.assertTrue(x >= 0, "a column whose ring touches a chunk border with room to fall across it");
+		helper.assertTrue(x >= 0, "a column whose ring touches a chunk border with room to fall across it: test corner x " + helper.absolutePos(BlockPos.ZERO).getX()
+				+ " (" + (helper.absolutePos(BlockPos.ZERO).getX() & 15) + " in its chunk), ring " + r + ", fall reach " + out);
 		BlockPos column = helper.absolutePos(new BlockPos(x, 2, 10));
 		int placed = 0;
 		for (int seed = 0; seed < 64; seed++) {
@@ -886,7 +887,8 @@ public class SitesGameTest {
 						"seed " + seed + ": fallen stone " + f.toShortString() + " outside the chunk of the site at " + site.pos().toShortString());
 			}
 		}
-		helper.assertTrue(placed > 0, "some standing stones were built");
+		helper.assertTrue(placed > 0, "some standing stones were built: none of 64 seeds placed at " + helper.relativePos(column).toShortString() + ", ground "
+				+ level.getBlockState(column.below()).getBlock() + " under " + level.getBlockState(column).getBlock() + ", surface y " + level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, column.getX(), column.getZ()));
 		helper.succeed();
 	}
 
