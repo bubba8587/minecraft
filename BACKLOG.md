@@ -17,13 +17,9 @@ Each with the default that stands until the owner says otherwise.
 ## Agent work
 
 ### Bubba's Reworked Mobs
-- **Flaky in the full suite only: `CampDungeonGameTest.leaderLeavesAPlayerPastItsLeashAlone`** (2026-12-10: the leader walked out of its hall and back, 29 ticks off home; 5/5 alone): look for a neighbouring test's mob or player in its hall (`specs/quality/test-isolation.md`).
-- **Flaky: `CreeperMindsGameTest.backsOffInTheOpenWithoutZigZagging`** (twice in full builds on 2026-12-10: 19 and 21.7 off, wants about 12; passes alone). Its distance message now carries the mind trace: read the next failure.
-- **Flaky: `SpiderGameTest.hitsBreakTheGrip`** (once in 9 full runs on 2026-12-10): the player still had a vehicle after the spider was gone. The message now names it; read the next failure (`specs/quality/test-isolation.md`).
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
 - **Ancient Fabricators:** a test world station.
-- **Flake `soulCampfireSetsSoulBurning`** (core; `specs/quality.md`, "Flaky tests"): no mechanism found yet; next, loops of the core suite beside the camp tests.
 
 ### Bubba's Reworked Beacons
 - Player docs: a gem-in-beacon screen screenshot (client test) once the beacon screen is final.
