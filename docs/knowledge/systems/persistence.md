@@ -120,7 +120,7 @@ public class ClaimsData extends SavedData {
 
 // client sync of BE data (needed for renderers / client logic)
 @Override public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
-@Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveCustomOnly(registries); }
+@Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) { return saveCustomOnly(registries); }   // 26.4: HolderGetter.Provider
 
 void setProgress(int p) {
     progress = p;

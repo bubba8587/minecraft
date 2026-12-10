@@ -15,6 +15,7 @@ The registry list comes from `src: net/minecraft/resources/RegistryDataLoader.ja
 - [mob-variants.md](mob-variants.md): Mob variants and sound variants, `sulfur_cube_archetype` (26.2).
 - [villager-trading.md](villager-trading.md): Villager trading (26.1): `villager_trade`, `trade_set`.
 - [block-interactions-and-numbers.md](block-interactions-and-numbers.md): `block_transformer`, `context_int_provider`/`context_float_provider`, `slot_source` (26.3), and where predicate, item modifier, loot table, advancement and recipe shapes live.
+- New in 26.4 (world registries, synced; not yet given their own page; src: `RegistryDataLoader.java:155-156`, jar `block_sound_set/`, `dispense_behavior/`): `block_sound_set` (`{"break_sound", "step_sound", "place_sound", "hit_sound", "fall_sound"}` sound ids, optional `volume`/`pitch`; blocks point at one by key, `amethyst` was renamed `amethyst_block`) and `dispense_behavior` (a list of behaviours, e.g. `[{"type": "minecraft:spawn_mob"}]` or `shoot_projectile` with `offset`/`power`/`scale`/`uncertainty`; items point at one through the `minecraft:dispense_behavior` component).
 - [chat-ui-misc.md](chat-ui-misc.md): `chat_type`, `dialog`, `trial_spawner`, `test_environment`/`test_instance`.
 
 ## Conventions used by almost every codec

@@ -67,7 +67,7 @@ Also:
 
 ## Creative mode, sensitivity, the woken mob
 
-- **Creative mode** (the owner tests in creative): vanilla's `Player.getMovementEmission` emits steps and landings for any player on foot, creative included, and none while flying (`abilities.flying`). A creative player's steps wake sleepers like a survival player's (tested), but a woken undead never targets a creative or spectator player. A player's landing is checked from its movement packets (`doCheckFallDamage`) and heard on the server like any step.
+- **Creative mode** (the owner tests in creative): vanilla's `Player.getMovementEmission` emits steps and landings for any player on foot, creative included, and none while flying (`abilities.flying`). A creative player's steps wake sleepers like a survival player's (tested), but a woken undead never targets a creative or spectator player. A player's landing is checked from its movement packets (`updateFallDistanceAndCheckFallDamageForClientControlledEntity`) and heard on the server like any step.
 - **Sensitivity:** each sleeper has a `sensitivity` (block entity NBT, default 1) that multiplies every noise: 0 never wakes (decor, warded), large always wakes (traps). Strong light and keep-asleep areas (the `api.Sleepers` hook, used by Totems & Artifacts' full-pyramid wards) scale it at read time (see [calming sleepers](calming-and-api.md)).
 - Robbing keeps its own per-theft chance (see [robbing](robbing-and-mining.md)), multiplied by `sensitivity`.
 - **The woken mob** is persistent (never despawns, outside the mob cap), keeps the sleeper's custom name and always drops its gear. One that wakes empty-handed grabs what's lying within 3 blocks, weapons first (see [grabbing what's lying around](loot-displays.md#grabbing-whats-lying-around)).

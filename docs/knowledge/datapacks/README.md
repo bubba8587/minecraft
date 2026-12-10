@@ -1,8 +1,10 @@
 <!-- dte:A2,A1 -->
-# Vanilla data packs for Minecraft Java 26.3 (data pack format 121.0)
+# Vanilla data packs for Minecraft Java 26.4 (data pack format 129.0)
 
 Scope: how to write, load, test and debug vanilla data packs (pack.mcmeta, folder layout, functions/macros, every command, selectors, components-in-commands, loot/predicates/item modifiers, advancements, recipes, tags, game tests, tooling, headless server testing). Per-registry JSON shapes are in `../datapack-registries/README.md`.
 Verified 2026-11-14 against the 26.3 release (`version.json`: `world_version` 5023, `data_major` 121, `data_minor` 0, `resource_major` 97, `resource_minor` 1), decompiled source in `build/mcsrc/26.3/common`, vanilla data in `build/mcsrc/26.3/vanilla/data/minecraft` (both unpacked by `tools/mcsrc.py`; first written against a temporary copy in `/tmp/claude-0/mcsrc`), and the minecraft.wiki changelogs for 26.1/26.2/26.3.
+
+26.4 (format 129.0, `world_version` 5136) changes are listed in [../porting-26x/to-26-4.md](../porting-26x/to-26-4.md) (new `block_sound_set` and `dispense_behavior` registries, `/effect` with mob effect tags, block-accurate `/fillbiome`, the `pattern` argument type); `build/mcsrc/26.4` holds the current source and data.
 
 Path shorthand: `src:` = `build/mcsrc/26.3/common/`, `jar:` = `build/mcsrc/26.3/vanilla/data/minecraft/` (run `python3 tools/mcsrc.py` to create them).
 Packed shapes in this file were load-tested on the vanilla 26.3 server by `datapacks/refpack` (`tools/packload.py`) on 2026-11-14 where marked "verified on the server".

@@ -25,7 +25,7 @@ Design:
 How it's built (`grave/GravestoneBlock`, `GravestoneBlockEntity`; client `client/grave/GravestoneRenderer`):
 - **Block:** `GravestoneBlock extends StandingSignBlock` with a stone `WoodType` named `bubbas_gravestone`.
   - Not registered with `WoodType.register`, so vanilla builds no sign sprite materials for it.
-  - Stone sounds (`BlockSetType.STONE`, `SoundType.STONE`); strength 1.5 / 6, pickaxe required, no occlusion; can't respawn in it.
+  - Stone sounds (`BlockSetType.STONE`, `BlockSoundSets.STONE`); strength 1.5 / 6, pickaxe required, no occlusion; can't respawn in it.
   - Its own block entity type `bubbas_reworked_mobs:gravestone` and its own ticker.
   - Shapes: cardinal rotations get the exact stone and plinth (12 x 14 x 4 on 14 x 2 x 6); diagonal rotations a 9 x 9 column.
 - **Block entity:** `GravestoneBlockEntity extends SignBlockEntity`: max line width 60 (a sign's is 90), line height 10. `carve(SignText, registries)` sets the front text by loading it like a save, because vanilla's `setText` notifies the level and worldgen's block entities have none yet.

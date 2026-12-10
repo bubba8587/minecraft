@@ -32,7 +32,7 @@ Keys accepted by the 0.20.1 parser (src: loader-jar `V1ModMetadataParser` string
     { "config": "example-mod.client.mixins.json", "environment": "client" }
   ],
   "accessWidener": "example-mod.classtweaker",                  // class tweaker or access widener, one file
-  "depends":    { "fabricloader": ">=0.20.1", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" },
+  "depends":    { "fabricloader": ">=0.20.1", "minecraft": "~26.4", "java": ">=25", "fabric-api": "*" },
   "recommends": { "modmenu": "*" },        // missing -> warning
   "suggests":   { "emi": "*" },            // metadata only
   "breaks":     { "badmod": "<2.0" },      // present -> hard crash
@@ -61,7 +61,7 @@ Built-in dependency ids: `minecraft`, `java`, `fabricloader`, `mixinextras` (nes
 - Shorter versions are padded with zeros (`26.1` == `26.1.0`). Anything after `+` is ignored, so `0.166.2+26.3` == `0.166.2+26.4` for comparison purposes. **Never use the FAPI version to pin an MC version.**
 - Pre-releases: append `-` to include them, e.g. `>26.2- <26.2` matches only 26.2 snapshots. MC version normalisation: `26.1` becomes `26.1.0`, `26.1-snapshot-1` becomes `26.1-alpha.1`, and week snapshots `26w14a` become `26.1.1-alpha.26.14.a`. RCs and pres become `-rc.N` / `-beta.N`.
 - Non-SemVer versions are compared as strings, and then `<`/`>` are not allowed.
-- Recommended for a 26.3 mod: `"minecraft": "~26.3"`, or `">=26.3 <26.4-"` to exclude snapshots.
+- Recommended for a 26.4 mod: `"minecraft": "~26.4"`, or `">=26.4 <26.5-"` to exclude snapshots. This repo writes `"${minecraft_dependency}"` (default `~<minecraft_version>`; `~26.4-` while on a pre-release).
 - The test tool is https://dexman545.github.io/outlet-database/floaderValidator.
 - Users can override dependencies without editing jars via `config/fabric_loader_dependencies.json` (`{"version":1,"overrides":{...}}`; src: loader-jar `DependencyOverrides`). There is also the system property `-Dfabric.debug.replaceVersion=modid:1.0.0`.
 

@@ -7,6 +7,7 @@ Most random natural mob spawning has been heavily reduced and replaced by enemy 
 - Woken undead pick up nearby weapons.
 - Sneak or walk on wool to stay quiet. Mine a sleeper with Silk Touch to pick it up and place it elsewhere.
 - Woken undead are tougher and slower than vanilla. Smite hits hard, arrows deal reduced damage to skeletons, and headshots deal double damage to zombies.
+- Frostbites can be found as Sleeping Undead, frozen in ice in Ice Caves, as well as in Monster Camps in cold biomes.
 
 ## Graveyards
 

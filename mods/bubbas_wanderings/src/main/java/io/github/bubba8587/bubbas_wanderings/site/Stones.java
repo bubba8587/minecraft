@@ -37,9 +37,9 @@ public final class Stones {
 			List.of(Blocks.RED_SANDSTONE, Blocks.RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE, Blocks.CHISELED_RED_SANDSTONE));
 
 	public static final Palette SNOWY = new Palette(
-			List.of(Blocks.CALCITE, Blocks.CALCITE, Blocks.DIORITE, Blocks.STONE, Blocks.COBBLESTONE),
-			List.of(Blocks.DIORITE_SLAB, Blocks.STONE_SLAB, Blocks.COBBLESTONE_SLAB),
-			List.of(Blocks.CALCITE, Blocks.CALCITE, Blocks.DIORITE, Blocks.STONE, Blocks.COBBLESTONE));
+			List.of(Blocks.CALCITE, Blocks.CALCITE, Blocks.POLISHED_CALCITE, Blocks.POLISHED_CALCITE_BRICKS, Blocks.CALCITE_PILLAR, Blocks.DIORITE),
+			List.of(Blocks.CALCITE_SLAB, Blocks.POLISHED_CALCITE_SLAB, Blocks.POLISHED_CALCITE_BRICK_SLAB, Blocks.DIORITE_SLAB),
+			List.of(Blocks.CALCITE, Blocks.CALCITE, Blocks.CALCITE, Blocks.POLISHED_CALCITE, Blocks.DIORITE));
 
 	private Stones() {
 	}

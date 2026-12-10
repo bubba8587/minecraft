@@ -90,7 +90,7 @@ private boolean modifyNonOverlayCheck(boolean original, @Local(name = "relativeB
 @Expression("this.getFluidHeight(WATER)")
 @ModifyExpressionValue(method = "aiStep", at = @At("MIXINEXTRAS:EXPRESSION"))
 ```
-(src: fapi content-registries `fluid/LivingEntityMixin.java`)
+(src: fapi content-registries `fluid/LivingEntityMixin.java`, 26.3; in 26.4 `aiStep` no longer makes this call, so read it as syntax only)
 
 - `@Definition` takes `id` plus one of `method[]`, `field[]`, `type[]` or `local[]` (`@Local`), and optionally `remap`. `@Expression` takes `value[]` and `id`.
 - `?` is a wildcard. Expressions can match calls, field accesses, `instanceof`, casts, `new`, arithmetic, comparisons, array access and literals.

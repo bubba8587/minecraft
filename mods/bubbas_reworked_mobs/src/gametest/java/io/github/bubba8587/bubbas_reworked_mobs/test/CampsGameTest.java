@@ -906,7 +906,7 @@ public class CampsGameTest {
 			resetField(helper); // bare ground for each camp
 			io.github.bubba8587.shared.test.SettledLight.now(helper); // light the weeds are placed by
 			CampPiece piece = CampCommand.build(level, helper.absolutePos(CENTRE), kind, CampTuning.Size.SMALL, seed++);
-			loose.addAll(unsupported(helper, piece.getBoundingBox()));
+			unsupported(helper, piece.getBoundingBox()).forEach(s -> loose.add(kind.id() + ": " + s));
 			BoundingBox box = piece.getBoundingBox();
 			for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 				if (!kind.nether() && level.getBlockState(pos).getLightEmission() > 0) {
@@ -1287,8 +1287,11 @@ public class CampsGameTest {
 		for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 			var state = level.getBlockState(pos);
 			if (!state.isAir() && !state.canSurvive(level, pos)) {
-				loose.add(state.getBlock().getDescriptionId().replaceFirst("^.*[.]", "") + "@" + pos.toShortString() + " on "
-						+ level.getBlockState(pos.below()).getBlock().getDescriptionId().replaceFirst("^.*[.]", ""));
+				StringBuilder column = new StringBuilder();
+				for (int dy = -4; dy < 0; dy++) {
+					column.append(' ').append(level.getBlockState(pos.above(dy)).getBlock().getDescriptionId().replaceFirst("^.*[.]", ""));
+				}
+				loose.add(state.getBlock().getDescriptionId().replaceFirst("^.*[.]", "") + "@" + pos.toShortString() + " on" + column);
 			}
 		}
 		return loose;

@@ -15,7 +15,7 @@ Which file is used comes from the item stack's `minecraft:item_model` component 
 | `oversized_in_gui` | bool | `false`. When true, the GUI does not clip the model to the 16x16 slot. |
 | `swap_animation_scale` | float | `1.0` |
 
-## Model types (`ItemModels.ID_MAPPER`, src: client `renderer/item/ItemModels.java`)
+## Model types (`BuiltInClientRegistries.ITEM_MODEL_TYPE`, src: client `renderer/item/ItemModels.java`)
 
 Every type except `empty` and `bundle/selected_item` accepts an optional `transformation`. This is either a 16-float row matrix or `{"translation":[3], "left_rotation":quat, "scale":[3], "right_rotation":quat}` (src: common `com/mojang/math/Transformation.java#EXTENDED_CODEC`).
 - A quaternion is `[x,y,z,w]` or `{"angle":rad,"axis":[x,y,z]}`.
@@ -142,12 +142,12 @@ Example, jar `items/grass_block.json`:
 
 ## Mods adding new types
 
-These are `public static final LateBoundIdMapper` and Fabric's transitive access widener makes them accessible:
-- `ItemModels.ID_MAPPER`
-- `ItemTintSources.ID_MAPPER`
-- `ConditionalItemModelProperties.ID_MAPPER`
-- `SelectItemModelProperties.ID_MAPPER`
-- `RangeSelectItemModelProperties.ID_MAPPER`
-- `SpecialModelRenderers.ID_MAPPER`
+26.4 removed the `ID_MAPPER`s; each type has a client registry in `BuiltInClientRegistries` (src: client `core/registries/BuiltInClientRegistries.java`):
+- `ITEM_MODEL_TYPE` (was `ItemModels.ID_MAPPER`)
+- `ITEM_TINT_SOURCE_TYPE` (was `ItemTintSources.ID_MAPPER`)
+- `CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE`
+- `SELECT_ITEM_MODEL_PROPERTY_TYPE` (values are `SelectItemModelProperty.Type`)
+- `RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE`
+- `SPECIAL_MODEL_RENDERER_TYPE`
 
-Call `.put(Identifier, MapCodec)` during client init, as in fabric-api testmod `fabric-rendering-v1/src/testmodClient/.../SpecialBlockRendererTest.java`: `SpecialModelRenderers.ID_MAPPER.put(RENDERER_ID, Unbaked.MAP_CODEC)`.
+Register during client init: `Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, id, MyTint.MAP_CODEC)` (in-tree: `bubbas_infused_gems` `BubbasInfusedGemsClient`, `bubbas_totems_artifacts` `GraveTalismanGlow`).

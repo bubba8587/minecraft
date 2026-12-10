@@ -23,7 +23,7 @@ Owner's design:
 ## Frostbites
 
 - **Frostbite sleepers** ("Sleeping Frostbite", block and item `frostbite_sleeper`) lie, sit or lie face down like zombie sleepers, with mud sounds and packed-ice particles. The woken mob is `woken_frostbite` ("Frostbite").
-- **Waking:** a Frostbite shatters the ice round it as it wakes, with the stray's glass-break sound, ice shards and snowflakes. It has no crack warning: `SleeperBlockEntity.scheduleWake` gives the warning and the 1.5 s delay to strays only, so a Frostbite breaks free at once.
+- **Waking:** as a stray does: the ice cracks first (the warning) and the Frostbite breaks free 1.5 seconds later, shattering the ice round it with the glass-break sound, ice shards and snowflakes (`UndeadVariant.frozen()`).
 - **Fights like vanilla's Frostbite, in melee only:** a hit gives the target Freezing for 3 s, powder snow doesn't slow it, and it has the Frostbite's sounds. It doesn't throw Ice Balls (vanilla's throw needs its ranged AI). Otherwise it is a woken zombie: same stats, shamble and loot grabbing, and it burns by day.
 - **Ice Caves:** in 12 % of Ice Caves chunks one Frostbite sleeper lies on the cave floor, frozen in clear ice (ice on top and in every open side, so it shows through). It tries 6 random columns of the chunk, each searched from y 40 down to -50 for an open spot (2 air over a sturdy floor) inside the Ice Caves biome. 30 % lie face down, the rest on their backs, facing a random way.
 - **Woken zombies stay zombies in powder snow:** 26.4 turns a zombie that freezes into a vanilla Frostbite; a woken zombie (and so every woken zombie-kind mob) never converts, as it never converts in water.
@@ -78,7 +78,7 @@ Every state but IDLE also ends (to IDLE) when it is riding something, and when a
 |---|---|---|
 | Husk burst blinds within | 4 blocks | `UndeadTuning.HUSK_BLIND_RADIUS` |
 | Blindness | 40 ticks (2 s) | `UndeadTuning.HUSK_BLIND_TICKS` |
-| Stray crack warning | 30 ticks (1.5 s) | `UndeadTuning.STRAY_CRACK_TICKS` |
+| Stray and Frostbite crack warning | 30 ticks (1.5 s) | `UndeadTuning.STRAY_CRACK_TICKS` |
 | Desert crypt sleepers | 70 % husk, 30 % skeleton | `YardKinds.Climate.crypt` |
 | Snowy crypt sleepers | 70 % stray, 30 % zombie | same |
 | Frostbite hit | Freezing, 60 ticks (3 s) | `WokenFrostbite.doHurtTarget` |
@@ -115,7 +115,7 @@ Every state but IDLE also ends (to IDLE) when it is riding something, and when a
 - Client: `WokenZombieRenderer(context, texture)` and `WokenSkeletonRenderer.stray(context)` (stray body/armor layers + `SkeletonClothingLayer`); `SleeperRenderer` has HUSK/STRAY/FROSTBITE posed models. The Frostbite sleeper uses `ModelLayers.FROSTBITE` with its outer layer (`frostbite_outer_layer.png`); the woken Frostbite is `WokenZombieRenderer` with `frostbite.png` and no outer layer.
 - Tags: woken husk/stray/frostbite are in `#woken_undead`, `#grabs_loot`, `#zombies`/`#skeletons`; the woken Frostbite is also in vanilla `#powder_snow_walkable_mobs` and `#does_not_break_brittle_ice`. `#burn_in_daylight` lists skeleton, zombie, stray, drowned, frostbite explicitly (not the whole woken tag), so husks don't burn.
 - Ice Caves: `undead/FrozenFrostbiteFeature`, feature and placed feature `bubbas_reworked_mobs:frozen_frostbite`, added to `minecraft:ice_caves` at underground decoration (`UndeadCombat`).
-- Breakout: `undead/sleeper/SleeperBreakout`. `breakOut` runs in `SleeperWaking.wake` before the mob is added; `crack` runs in `SleeperBlockEntity.scheduleWake` for strays and raises the delay to at least `STRAY_CRACK_TICKS`.
+- Breakout: `undead/sleeper/SleeperBreakout`. `breakOut` runs in `SleeperWaking.wake` before the mob is added; `crack` runs in `SleeperBlockEntity.scheduleWake` for frozen variants (`UndeadVariant.frozen()`: strays and Frostbites) and raises the delay to at least `STRAY_CRACK_TICKS`.
 - Graveyards: `YardKinds.Climate` (TEMPERATE/DESERT/SNOWY) from the biome at the yard's centre in `CryptYardStructure`; saved in the piece tag as `Climate`; `CryptYardPiece.climate()`. `Build.encase` puts sand/ice over a husk/stray crypt niche; `Build.resting(…, variant, …)` places a yard grave's resting dead.
 - Bogged:
   - `bogged/BoggedLurk`: the mind (above), one per bogged in a WeakHashMap. Numbers in `bogged/BoggedTuning`. Test hooks: `lurkAt`, `travelTo`, `isLurking`, `state`, `spot`.
@@ -125,7 +125,7 @@ Every state but IDLE also ends (to IDLE) when it is riding something, and when a
 
 ## Tests
 
-- `UndeadVariantsGameTest`: `huskBurstsOutOfSandAndBlinds`, `strayCracksItsIceBeforeBreakingFree` (still frozen 20 ticks in, free by 40), `wokenStrayInPowderSnowStaysAWokenStray` (160 ticks in a powder snow shaft: still ours, not shaking, no vanilla stray), `wokenSkeletonFreezesIntoAWokenStray` (vanilla's conversion started early ends in a woken stray), `boggedLurksWhileWatchedAndAmbushesAnAvertedBack` (milestone), `boggedGivesUpASpotItCantReach` (milestone: sent to a pool walled in by glass with a survival player standing by, it gives the spot up within its travel limit for can't-get-there and doesn't go back to it).
+- `UndeadVariantsGameTest`: `huskBurstsOutOfSandAndBlinds`, `strayCracksItsIceBeforeBreakingFree` and `frostbiteCracksItsIceBeforeBreakingFree` (still frozen 20 ticks in, free by 40), `wokenStrayInPowderSnowStaysAWokenStray` (160 ticks in a powder snow shaft: still ours, not shaking, no vanilla stray), `wokenSkeletonFreezesIntoAWokenStray` (vanilla's conversion started early ends in a woken stray), `boggedLurksWhileWatchedAndAmbushesAnAvertedBack` (milestone), `boggedGivesUpASpotItCantReach` (milestone: sent to a pool walled in by glass with a survival player standing by, it gives the spot up within its travel limit for can't-get-there and doesn't go back to it).
 - Objectives without a test yet: hit on its way to a spot, it ambushes; pushed off its spot, it walks back; a spot filled in, it finds another.
 - The `GravesGameTest` yard core test expects the yard climate's resting kind.
 - Client part `variants` (`VariantsClientGameTest`), screenshots: `variants-sleepers` (husk and stray sleepers sitting and lying), `variants-buried` (sand over a husk, clear ice over a stray), `variants-husk-burst` (sand cloud, husk rising out of its trench), `variants-stray-crack` (ice shards, still frozen), `variants-stray-free` (ice shattered, stray standing), `variants-woken` (woken husk and stray, the stray's ragged clothes showing), `variants-bogged` (one bogged crouched under a reedy pool's surface, one standing on the bank).

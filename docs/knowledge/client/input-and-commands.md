@@ -45,6 +45,6 @@ ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> d
         }))));
 ```
 - `FabricClientCommandSource`: `sendFeedback(Component)`, `sendError(Component)`, `getClient()`, `getPlayer()` (`LocalPlayer`), `getLevel()` (`ClientLevel`), `getEntity()`, `getPosition()`, `getRotation()`, `getMeta(String)`, `attended()`.
-- Registry-backed arguments need `buildContext` (e.g. `ItemArgument.item(buildContext)`).
+- Brigadier types (`IntegerArgumentType`, `StringArgumentType`) are fine in client commands (Fabric's own client `help` uses `StringArgumentType.greedyString()` in 26.4); server commands must use vanilla `SerializableArgument`s instead ([server commands](../systems/commands-text.md#common-argument-types-264-names)). Vanilla registry-backed arguments take no `buildContext` in 26.4 (`ItemArgument.item()`).
 - `ClientCommands.refreshCommandCompletions()` after a `requires(...)` condition changes; `ClientCommands.getActiveDispatcher()` for the live dispatcher.
 - Client commands shadow server commands of the same name; they are executed locally when typed in chat. Verified: typing `/demo 5` via gametest input ran the command (feedback appeared in chat).

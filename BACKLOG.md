@@ -28,7 +28,6 @@ Each with the default that stands until the owner says otherwise.
 ### Bubba's World Tweaks
 
 ### Bubba's Wanderings
-- **Wanderings snowy stones (`site/Stones.SNOWY`):** add 26.4's calcite variants and calcite slabs/stairs (and to `standing_stones` / `lintel_stones` tags).
 - **Wanderings look-through looks (owner, 2026-12-07):** in tundra biomes (snowy plains, ice spikes, snowy slopes and the like) build the arch of snow bricks and their stairs/slabs (`ModStructures.stone`, `SitePiece` FULL/SLABS/STAIRS); 26.4 has them (`Blocks.SNOW_BRICKS`, `SNOW_BRICK_SLAB`, `SNOW_BRICK_STAIRS`). Scatter a couple of plain pumpkins near the carved one, off the sightline (the pumpkin piece, `SitePiece.pumpkin`).
 
 ### Test world

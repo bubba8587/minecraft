@@ -7,7 +7,7 @@ Part of [Game content in code](README.md): scope, sources and the other parts ar
 ## Food and consumables
 
 ```java
-// docsref/item/ModItems.java (valid on 26.3)
+// docsref/item/ModItems.java (checked on 26.4)
 public static final Consumable POISON_CONSUMABLE = Consumables.defaultFood()
     .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.POISON, 6 * 20, 1), 1.0f)).build();
 public static final FoodProperties POISON_FOOD = new FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).alwaysEdible().build();

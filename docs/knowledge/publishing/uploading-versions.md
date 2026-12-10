@@ -16,8 +16,8 @@ Auth header: `Authorization: mrp_xxx...` (the PAT itself, **no `Bearer`**). Scop
   "project_id": "AABBCCDD",
   "file_parts": ["file"],
   "primary_file": "file",
-  "name": "My Mod 1.2.0 for 26.3",
-  "version_number": "1.2.0+26.3",
+  "name": "My Mod 1.2.0 for 26.4",
+  "version_number": "1.2.0+26.4",
   "changelog": "### Added\n- ...",
   "game_versions": ["26.3"],
   "version_type": "release",
@@ -89,7 +89,7 @@ Related endpoints:
 - Separate files for the same mod version across loaders can share `version_number`. Terralith has three versions all numbered `2.6.5+26.3`, for datapack, neoforge and fabric. Minotaur's README note "will fail if Modrinth has this version already" is stale.
 - File names must be unique **within** a version.
 - `version_type`: `alpha` for snapshot (`26.4-snapshot-N`) builds, `beta` for pre-1.0 or experimental builds, and `release` otherwise.
-- `fabric.mod.json` `depends.minecraft`: the repo uses `"~${minecraft_version}"`, which for `26.3` means `>=26.3 <26.4`. Use `">=26.3 <26.4"` for explicit ranges, or `"26.3.x"`. Patch releases like `26.3.1` usually work, but list them in `game_versions` only after testing.
+- `fabric.mod.json` `depends.minecraft`: the repo uses `"${minecraft_dependency}"` (`gradle/fabric-mod.gradle`, default `~<minecraft_version>`), which for `26.4` means `>=26.4 <26.5`; on a pre-release set `minecraft_dependency=~26.4-` in `gradle.properties` (Fabric normalises `26.4-pre-1` to `26.4-pre.1`, which `~26.4` refuses). Use `">=26.4 <26.5"` for explicit ranges, or `"26.4.x"`. Patch releases like `26.4.1` usually work, but list them in `game_versions` only after testing.
 - Changelogs: keep `CHANGELOG.md` in Keep-a-Changelog format (`## [1.2.0] - 2026-11-14` / `### Added|Changed|Fixed|Removed`). Extract the current section in Gradle (see `github-actions.md#changelog-into-gradle-alternative-to-the-awk-step`) and pass it as the Modrinth changelog (Markdown).
 
 ## Uploading datapacks
@@ -101,7 +101,7 @@ mypack-1.0.0+26.3.zip
 ├── pack.png         (optional, 64x64 or larger, square)
 └── data/<namespace>/...
 ```
-- 26.3 data pack format is **121.0**; vanilla built-in packs use `"min_format": 121, "max_format": 121` (src: vanilla-jar `data/minecraft/datapacks/*/pack.mcmeta`, `version.json` `pack_version.data_major=121`).
+- 26.4 data pack format is **129.0** (26.3 was 121.0); use `"min_format": 129, "max_format": 129` (src: 26.4 `version.json` `pack_version.data_major=129`).
 - The old `pack_format` and `supported_formats` keys are pre-1.21.9.
 - On Modrinth: loaders `["datapack"]`, `game_versions ["26.3"]`, environment `server_only`. Categories come from the mod list (e.g. `worldgen`, `game-mechanics`).
 
@@ -114,7 +114,7 @@ mypack-1.0.0+26.3.zip
 
 ## Uploading resource packs
 
-- Zip with `pack.mcmeta` (`"min_format": 97.1, "max_format": 97.1` for 26.3, resource pack format 97.1 per `version.json` `resource_major=97, resource_minor=1`) and `assets/`.
+- Zip with `pack.mcmeta` (`"min_format": 104, "max_format": 104` for 26.4, resource pack format 104.0 per `version.json` `resource_major=104, resource_minor=0`; 26.3 was 97.1) and `assets/`.
 - Modrinth loaders `["minecraft"]`, with resource pack categories and features plus one `resolutions` tag.
 - Don't bundle unmodified vanilla assets.
 - A mod can declare a resource pack dependency with `file_types: {"pack": "required-resource-pack"}` on an additional file. That field exists for server resource-pack style setups; most mods put assets in the jar instead.

@@ -13,7 +13,7 @@ Part of the [Reworked Mobs: endermen spec](README.md).
 
 What endermen think belongs at a block: a cairn's design where a cairn site covers it, else natural terrain as first generated. Never stored.
 - **Natural terrain** is regenerated per chunk from the seed by running the world's own generator into a scratch `ProtoChunk`:
-  - biomes (`fillBiomesFromNoise` with a caching resolver), then `NoiseBasedChunkGenerator.buildTerrain` (noise fill with aquifers, surface rules, carvers);
+  - biomes (`chunk.fillBiomes(new CachedChunkBiomeResolver(...))` over a caching noise resolver, per block in 26.4), then `NoiseBasedChunkGenerator.buildTerrain` (noise fill with aquifers, surface rules, carvers);
   - structures' terrain adaptation (the "beard" around villages and the like) is reproduced: the structure starts referenced by the real chunk are handed to the generator. They're read on the main thread only from start chunks already loaded (`getChunk(..., STRUCTURE_STARTS, false)`, as `CampSites.register` does); a start chunk that isn't loaded is fetched with `getChunkFuture`, called from a background thread so the main thread never waits, and the chunk is regenerated once it arrives;
   - superflat worlds use their layer column; other generators have no target (endermen leave terrain alone).
 - Runs on one low-priority worker thread (`brm-target-world`) and never blocks the server: a lookup in a chunk that isn't ready yet answers "no opinion" and queues it. Per-level LRU cache of 96 chunks (~50-100 KB each).

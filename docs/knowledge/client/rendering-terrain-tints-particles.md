@@ -31,7 +31,7 @@ BlockColorRegistry.register(List.of(new BlockTintSource() {
 }), ModBlocks.MY_BLOCK);
 ```
   Vanilla helpers: `BlockTintSources.grass()`, `grassBlock()`, `foliage()`, `dryFoliage()`, `water()`, `doubleTallGrass()`, `constant(argb)` (src: client `color/block/BlockColors.java`). Custom biome-blended resolver: `ColorResolverRegistry.register(ColorResolver)` then `level.getBlockTint(pos, resolver)`. Terrain-particle tint opt-out: `ParticleRenderEvents.ALLOW_TERRAIN_PARTICLE_TINT`.
-- Items: no Java registry. Tints are declared in the item model definition, `"tints": [ {"type": "minecraft:dye", "default": -6265536}, ... ]`; types: `constant` (`value`), `dye`, `grass` (`temperature`, `downfall`), `firework`, `potion`, `team`, `custom_model_data` (`index`, `default`) (src: client `color/item/ItemTintSources.java`). Custom item tint types: implement `ItemTintSource` (+ `MapCodec`) and register `ItemTintSources.ID_MAPPER.put(id, MAP_CODEC)` in client init (`ExtraCodecs.LateBoundIdMapper`, public `put`). Same pattern for custom item-model properties: `ConditionalItemModelProperties.ID_MAPPER`, `RangeSelectItemModelProperties.ID_MAPPER`, `SelectItemModelProperties.ID_MAPPER` and item model types `ItemModels.ID_MAPPER` (all `public static final`).
+- Items: no Java registry. Tints are declared in the item model definition, `"tints": [ {"type": "minecraft:dye", "default": -6265536}, ... ]`; types: `constant` (`value`), `dye`, `grass` (`temperature`, `downfall`), `firework`, `potion`, `team`, `custom_model_data` (`index`, `default`) (src: client `color/item/ItemTintSources.java`). Custom item tint types: implement `ItemTintSource` (+ `MapCodec`) and `Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, id, MAP_CODEC)` in client init (26.4; the `ID_MAPPER`s are gone). Same pattern for custom item-model properties (`CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE`, `RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE`, `SELECT_ITEM_MODEL_PROPERTY_TYPE`) and item model types (`ITEM_MODEL_TYPE`).
 
 ## Particles (fabric-particles-v1, client)
 
@@ -56,13 +56,13 @@ class GlowParticle extends SingleQuadParticle {
 
 26.1 introduced vanilla `FluidModel`; most fluids need only a model:
 ```java
-FluidRenderingRegistry.register(ModFluids.STILL, ModFluids.FLOWING, new FluidModel.Unbaked(
+FluidRenderingRegistry.register(ModFluids.ACID_FLUID, new FluidModel.Unbaked(   // 26.4: one fluid, no flowing twin
         new Material(Identifier.fromNamespaceAndPath("modid", "block/acid_still")),
         new Material(Identifier.fromNamespaceAndPath("modid", "block/acid_flow")),
         null,                                   // @Nullable overlay material (e.g. behind glass)
         _ -> 0xFF55FF55));                      // @Nullable BlockTintSource (functional: color(BlockState))
 ```
-- Overloads: `register(fluid, model[, FluidRenderHandler])`, `register(still, flow, model[, handler])`. `FluidRenderHandler#renderFluid(FluidRenderer, BlockPos, BlockAndTintGetter, FluidRenderer.Output, BlockState, FluidState)` only for custom geometry (default delegates to vanilla). `setBlockTransparency(block, bool)` controls overlay texture use next to a block. Layer comes from sprite transparency or `Material` `forceTranslucent`. (src: fapi:fabric-rendering-fluids-v1, testmodClient `FabricFluidRenderingTestModClient.java`, client `renderer/block/FluidModel.java`)
+- Overloads (26.4): `register(fluid, model[, FluidRenderHandler])`; the `(still, flow, ...)` forms are gone with flowing fluid types. `FluidRenderHandler#renderFluid(FluidRenderer, BlockPos, BlockAndTintGetter, FluidRenderer.Output, BlockState, FluidState)` only for custom geometry (default delegates to vanilla). `setBlockTransparency(block, bool)` controls overlay texture use next to a block. Layer comes from sprite transparency or `Material` `forceTranslucent`. (src: fapi:fabric-rendering-fluids-v1, testmodClient `FabricFluidRenderingTestModClient.java`, client `renderer/block/FluidModel.java`)
 - Sodium depends on `fabric-rendering-fluids-v1` and honors registered handlers.
 
 ## Texture atlases and sprite sources

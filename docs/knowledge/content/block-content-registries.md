@@ -31,7 +31,7 @@ BlockTransformerHelper.registerHoe(BlockTransformer.BlockTransformData.builder(
 // Modify any transformer (e.g. another mod's):
 BlockTransformerEvents.MODIFY.register((key, transforms, source, registries) -> {
     if (source.isBuiltIn() && key == SomeMod.CHISEL) transforms.add(BlockTransformer.BlockTransformData.builder(
-        BlockPredicate.matchesBlocks(Blocks.NETHER_BRICKS), Blocks.CRACKED_NETHER_BRICKS).sound(Holder.direct(SoundEvents.NETHER_BRICKS_HIT)).build());
+        BlockPredicate.matchesBlocks(Blocks.NETHER_BRICKS), Blocks.CRACKED_NETHER_BRICKS).sound(SoundEvents.NETHER_BRICKS.hitSound().orElseThrow()).build());
 });
 ```
 - Your own new transformer: JSON in `data/<ns>/block_transformer/<id>.json` (a list of transform data), then give items `.delayedComponent(DataComponents.BLOCK_TRANSFORMER, ctx -> ctx.getOrThrow(MY_TRANSFORMER_KEY))` or via `DefaultItemComponentEvents` (fapi testmod gives all `#minecraft:pickaxes` a custom transformer). `BlockTransformData` JSON fields: `block_state_provider` (required; usually `minecraft:rule_based` with `rules: [{if_true: <block predicate>, then: <state provider>}]`), `sound`, `particle`, `disallowed_faces`, `loot`, `drop_strategy`, `update_from_neighbors` (default true), `transform_type`, `consume_on_use` (default true), `item_damage_per_use` (default 0) (src: common core/component/BlockTransformer.java:123-155). Vanilla axe rules use `{"type":"minecraft:copy_properties","source":{...}}` to keep the `axis`.

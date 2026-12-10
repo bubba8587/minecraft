@@ -48,21 +48,25 @@ public class SitePiece extends StructurePiece {
 	public static final int STONE = 0;
 	public static final int SANDSTONE = 1;
 	public static final int RED_SANDSTONE = 2;
+	public static final int SNOW = 3;
 	/** Natural stone blocks and their slabs and stairs, by style. */
 	private static final List<List<Block>> FULL = List.of(
 			List.of(Blocks.STONE, Blocks.STONE, Blocks.STONE, Blocks.STONE, Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE, Blocks.ANDESITE),
 			List.of(Blocks.SANDSTONE, Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.CHISELED_SANDSTONE),
-			List.of(Blocks.RED_SANDSTONE, Blocks.RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE, Blocks.CHISELED_RED_SANDSTONE));
+			List.of(Blocks.RED_SANDSTONE, Blocks.RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE, Blocks.CHISELED_RED_SANDSTONE),
+			List.of(Blocks.SNOW_BRICKS));
 	private static final List<List<Block>> SLABS = List.of(
 			List.of(Blocks.STONE_SLAB, Blocks.STONE_SLAB, Blocks.STONE_SLAB, Blocks.STONE_SLAB, Blocks.MOSSY_COBBLESTONE_SLAB, Blocks.MOSSY_COBBLESTONE_SLAB,
 					Blocks.COBBLESTONE_SLAB, Blocks.ANDESITE_SLAB),
 			List.of(Blocks.SANDSTONE_SLAB, Blocks.SMOOTH_SANDSTONE_SLAB, Blocks.CUT_SANDSTONE_SLAB),
-			List.of(Blocks.RED_SANDSTONE_SLAB, Blocks.SMOOTH_RED_SANDSTONE_SLAB, Blocks.CUT_RED_SANDSTONE_SLAB));
+			List.of(Blocks.RED_SANDSTONE_SLAB, Blocks.SMOOTH_RED_SANDSTONE_SLAB, Blocks.CUT_RED_SANDSTONE_SLAB),
+			List.of(Blocks.SNOW_BRICK_SLAB));
 	private static final List<List<Block>> STAIRS = List.of(
 			List.of(Blocks.STONE_STAIRS, Blocks.STONE_STAIRS, Blocks.STONE_STAIRS, Blocks.STONE_STAIRS, Blocks.MOSSY_COBBLESTONE_STAIRS,
 					Blocks.MOSSY_COBBLESTONE_STAIRS, Blocks.COBBLESTONE_STAIRS, Blocks.ANDESITE_STAIRS),
 			List.of(Blocks.SANDSTONE_STAIRS, Blocks.SMOOTH_SANDSTONE_STAIRS),
-			List.of(Blocks.RED_SANDSTONE_STAIRS, Blocks.SMOOTH_RED_SANDSTONE_STAIRS));
+			List.of(Blocks.RED_SANDSTONE_STAIRS, Blocks.SMOOTH_RED_SANDSTONE_STAIRS),
+			List.of(Blocks.SNOW_BRICK_STAIRS));
 	/** Well rim and lining: mostly mossy cobblestone and cobblestone. */
 	private static final List<Block> WELL_STONE = List.of(Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE,
 			Blocks.COBBLESTONE, Blocks.COBBLESTONE, Blocks.STONE);
@@ -71,11 +75,13 @@ public class SitePiece extends StructurePiece {
 	private static final List<List<Block>> POLE = List.of(
 			List.of(Blocks.COBBLESTONE_WALL, Blocks.MOSSY_COBBLESTONE_WALL),
 			List.of(Blocks.SANDSTONE_WALL),
-			List.of(Blocks.RED_SANDSTONE_WALL));
+			List.of(Blocks.RED_SANDSTONE_WALL),
+			List.of(Blocks.SNOW_BRICK_WALL));
 	private static final List<List<Block>> FOOT = List.of(
 			List.of(Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.STONE, Blocks.MOSSY_COBBLESTONE),
 			List.of(Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.CHISELED_SANDSTONE),
-			List.of(Blocks.RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE, Blocks.CHISELED_RED_SANDSTONE));
+			List.of(Blocks.RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE, Blocks.CHISELED_RED_SANDSTONE),
+			List.of(Blocks.SNOW_BRICKS));
 	/** The well's ring: a rounded 4 by 4 around its 2 by 2 shaft. */
 	private static final Set<Long> WELL_RING = Set.of(cell(1, 0), cell(2, 0), cell(0, 1), cell(3, 1), cell(0, 2), cell(3, 2), cell(1, 3), cell(2, 3));
 	private static final Set<Long> WELL_SHAFT = Set.of(cell(1, 1), cell(2, 1), cell(1, 2), cell(2, 2));
@@ -354,11 +360,38 @@ public class SitePiece extends StructurePiece {
 		if (b.inside(origin)) {
 			b.put(origin, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(CarvedPumpkinBlock.FACING, facing));
 		}
+		plainPumpkins(b);
+	}
+
+	/** Spots for plain pumpkins, {behind, beside} the carved one: never in front, where the sightline runs. */
+	private static final int[][] PLAIN_PUMPKIN_SPOTS = {{2, -2}, {2, 2}, {1, -3}, {1, 3}, {3, -1}, {3, 1}, {0, -3}, {0, 3}};
+
+	/** A couple of plain pumpkins on the ground near the carved one, behind or beside it. */
+	private void plainPumpkins(Build b) {
+		Direction back = facing.getOpposite();
+		Direction side = facing.getClockWise();
+		int first = (int) (b.roll(origin, 50) * PLAIN_PUMPKIN_SPOTS.length);
+		int second = (first + 1 + (int) (b.roll(origin, 51) * (PLAIN_PUMPKIN_SPOTS.length - 1))) % PLAIN_PUMPKIN_SPOTS.length;
+		for (int i : new int[] {first, second}) {
+			int[] spot = PLAIN_PUMPKIN_SPOTS[i];
+			BlockPos col = origin.relative(back, spot[0]).relative(side, spot[1]);
+			if (!b.inside(col) || col.getX() >> 4 != origin.getX() >> 4 || col.getZ() >> 4 != origin.getZ() >> 4) {
+				continue;
+			}
+			BlockPos at = b.ground(col);
+			if (b.level.getBlockState(at.below()).canBeReplaced() && b.level.getBlockState(at.below()).getFluidState().isEmpty()) {
+				at = at.below();
+			}
+			BlockState below = b.level.getBlockState(at.below());
+			if (at.getY() <= origin.getY() && below.isFaceSturdy(b.level, at.below(), Direction.UP) && below.getFluidState().isEmpty()) {
+				b.put(at, Blocks.PUMPKIN.defaultBlockState());
+			}
+		}
 	}
 
 	/** Land: a lopsided boulder, its bulk behind or beside the pumpkin, never above the pumpkin's floor. */
 	private void leaningBoulder(Build b) {
-		int s = Math.min(style & 3, FULL.size() - 1);
+		int s = (style & 3) == SNOW ? STONE : Math.min(style & 3, FULL.size() - 1);
 		Direction back = facing.getOpposite();
 		float turn = b.roll(origin, 32);
 		Direction lean = turn < 0.4F ? back : turn < 0.7F ? back.getClockWise() : back.getCounterClockWise();

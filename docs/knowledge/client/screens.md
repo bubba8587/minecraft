@@ -4,7 +4,7 @@
 
 Part of [Client-side modding](README.md): scope, sources and the other parts are there.
 
-(src: client `gui/screens/Screen.java`, `gui/components/*`; reference fabric-docs `reference/latest/src/client/java/com/example/docs/rendering/screens/*` updated to 26.3 names below)
+(src: client `gui/screens/Screen.java`, `gui/components/*`; reference fabric-docs `reference/latest/src/client/java/com/example/docs/rendering/screens/*` updated to 26.4 names below)
 
 ```java
 public class DemoScreen extends Screen {
@@ -20,8 +20,8 @@ public class DemoScreen extends Screen {
                 .bounds(width / 2 - 50, 90, 100, 20).build());
     }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractRenderState(g, mouseX, mouseY, a);       // background + widgets
+    @Override public void extractRenderState(GuiGraphicsExtractor g) {   // 26.4: mouse via g.mouseX()/mouseY()
+        super.extractRenderState(g);                          // background + widgets
         g.centeredText(font, title, width / 2, 20, 0xFFFFFFFF);
     }
 
@@ -32,11 +32,11 @@ public class DemoScreen extends Screen {
 ```
 - Fields: `minecraft`, `font`, `width`, `height`, `title`. Lifecycle: `init()`, `tick()`, `removed()`, `added()`, `onClose()`, `resize(w, h)`, `rebuildWidgets()`, `shouldCloseOnEsc()`, `isPauseScreen()`, `isInGameUi()`.
 - Adding: `addRenderableWidget(w)` (drawn + interactive), `addRenderableOnly(r)`, `addWidget(listener)`, `removeWidget`, `clearWidgets`.
-- Background hooks: `extractBackground(...)`, `extractBlurredBackground(g)`, `extractMenuBackground(g)`, `extractTransparentBackground(g)`, `extractPanorama(g, a)`.
+- Background hooks: `extractBackground(g)`, `extractBlurredBackground(g)`, `extractMenuBackground(g)`, `extractTransparentBackground(g)`, `extractPanorama(g)` (26.4: all take only the extractor).
 - Input methods take event records: `keyPressed(KeyEvent)` (`key()`, `keycode()`, `modifiers()`), `mouseClicked(MouseButtonEvent, boolean doubleClick)`, `mouseReleased(MouseButtonEvent)`, `mouseDragged(MouseButtonEvent, dx, dy)`, `mouseScrolled(x, y, scrollX, scrollY)`, `charTyped(CharacterEvent)` (`codepoint()`, `codepointAsString()`).
-- Widgets (`net.minecraft.client.gui.components`): `Button` (`Button.builder(msg, onPress).bounds(x, y, w, h).pos/size/width/tooltip(Tooltip.create(...)).build()`; subclass `Button.Plain`), `EditBox` (`getValue`, `setValue`, `setResponder`, `setMaxLength`, `setHint(Component)`, `addFormatter(EditBox.TextFormatter)`, `setTextColor`, `setBordered`; no `setFilter` in 26.3), `MultiLineEditBox`, `Checkbox`, `CycleButton`, `AbstractSliderButton`, `StringWidget`, `MultiLineTextWidget`, `ImageButton`, `SpriteIconButton`, `ObjectSelectionList`/`ContainerObjectSelectionList`, `ImageWidget`, `ItemDisplayWidget`, `PlayerFaceWidget`, tabs (`tabs/*`), layouts (`gui/layouts/*`: `LinearLayout`, `GridLayout`, `HeaderAndFooterLayout`, `FrameLayout`).
-- Custom widget: `extends AbstractWidget`, implement `protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a)` and `protected void updateWidgetNarration(NarrationElementOutput out)`; `isHovered()`, `getX()/getY()`, `width/height`.
-- **Custom text-input widgets (SDL, 26.3):** notify the IME/text-input manager when focus changes or typing silently breaks: `Minecraft.getInstance().onTextInputFocusChange(this, focused)` (vanilla `EditBox` already does). (src: client `gui/components/EditBox.java:539`, fabric blog 26.3)
+- Widgets (`net.minecraft.client.gui.components`): `Button` (`Button.builder(msg, onPress).bounds(x, y, w, h).pos/size/width/tooltip(Tooltip.create(...)).build()`; subclass `Button.Plain`), `EditBox` (`getValue`, `setValue`, `setResponder`, `setMaxLength`, `setHint(Component)`, `addFormatter(EditBox.TextFormatter)`, `setTextColor`, `setBordered`; no `setFilter`), `MultiLineEditBox`, `Checkbox`, `CycleButton`, `AbstractSliderButton`, `StringWidget`, `MultiLineTextWidget`, `ImageButton`, `SpriteIconButton`, `ObjectSelectionList`/`ContainerObjectSelectionList`, `ImageWidget`, `ItemDisplayWidget`, `PlayerFaceWidget`, tabs (`tabs/*`), layouts (`gui/layouts/*`: `LinearLayout`, `GridLayout`, `HeaderAndFooterLayout`, `FrameLayout`).
+- Custom widget: `extends AbstractWidget`, implement `protected void extractWidgetRenderState(GuiGraphicsExtractor g)` and `protected void updateWidgetNarration(NarrationElementOutput out)`; `isHovered()`, `getX()/getY()`, `width/height`.
+- **Custom text-input widgets (SDL, since 26.3):** notify the IME/text-input manager when focus changes or typing silently breaks: `Minecraft.getInstance().onTextInputFocusChange(this, focused)` (vanilla `EditBox` already does). (src: client `gui/components/EditBox.java:539`, fabric blog 26.3)
 - Verified at runtime: the screen above with `EditBox` + `Button` + `blitSprite(..."widget/button"...)` + `blit(...dispenser.png...)` rendered correctly and accepted typed characters.
 
 ## Adding to / listening on vanilla screens (fabric-screen-api-v1)
@@ -47,7 +47,7 @@ ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> 
     if (screen instanceof TitleScreen) {
         Screens.getWidgets(screen).add(Button.builder(Component.literal("Demo"),
                 b -> client.gui.setScreen(new DemoScreen(Component.literal("Demo"), screen))).bounds(4, 4, 60, 20).build());
-        ScreenEvents.afterExtract(screen).register((s, g, mouseX, mouseY, tickProgress) -> { /* draw on top */ });
+        ScreenEvents.afterExtract(screen).register((s, g) -> { /* draw on top */ });   // 26.4: (Screen, GuiGraphicsExtractor)
         ScreenKeyboardEvents.allowKeyPress(screen).register((s, keyEvent) -> true);   // false cancels
     }
 });
@@ -67,13 +67,13 @@ public class DirtChestScreen extends AbstractContainerScreen<DirtChestMenu> {
         super(menu, inv, title);                       // or (menu, inv, title, imageWidth, imageHeight)
         this.titleLabelX = (this.imageWidth - this.font.width(this.title)) / 2;
     }
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractBackground(g, mouseX, mouseY, a);
-        g.blit(RenderPipelines.GUI_TEXTURED, BG, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
+    @Override public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
+        g.blit(GuiPipeline.TEXTURED, BG, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
     }
 }
 // ClientModInitializer:
-MenuScreens.register(ModMenuTypes.DIRT_CHEST, DirtChestScreen::new);
+MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, ModMenuTypes.DIRT_CHEST, DirtChestScreen::new);
 ```
-- Fields: `imageWidth/imageHeight` (default 176x166, final, set via constructor), `leftPos/topPos`, `titleLabelX/Y`, `inventoryLabelX/Y`, `menu`, `hoveredSlot`. Hooks: `extractContents`, `extractLabels(g, x, y)`, `extractSlots`, `extractSlot`, `extractTooltip`, `extractCarriedItem`, `containerTick()`, `slotClicked(...)`.
-- `MenuScreens.register` is private in vanilla, made public by `fabric-transitive-access-wideners-v1` (no Fabric wrapper class; Fabric's old `HandledScreens` is gone). Extended menus with open data are in `fabric-menu-api-v1` (common side: `ExtendedMenuType`, see that module).
+- Fields: `imageWidth/imageHeight` (default 176x166, final, set via constructor), `leftPos/topPos`, `titleLabelX/Y`, `inventoryLabelX/Y`, `menu`, `hoveredSlot`. Hooks (26.4, extractor only): `extractContents(g)`, `extractLabels(g)`, `extractSlots(g)`, `extractCarriedItem(g)`, `containerTick()`, `slotClicked(...)`.
+- `MenuScreens.register(registry, type, factory)` (26.4: takes `BuiltInClientRegistries.MENU_SCREEN`, cast to `WritableRegistry`) is private in vanilla, made public by `fabric-transitive-access-wideners-v1` (no Fabric wrapper class; Fabric's old `HandledScreens` is gone). Extended menus with open data are in `fabric-menu-api-v1` (common side: `ExtendedMenuType`, see that module).

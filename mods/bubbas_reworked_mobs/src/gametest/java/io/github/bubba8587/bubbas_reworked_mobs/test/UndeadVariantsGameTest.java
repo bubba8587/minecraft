@@ -55,17 +55,26 @@ public class UndeadVariantsGameTest {
 
 	@GameTest(maxTicks = 80)
 	public void strayCracksItsIceBeforeBreakingFree(GameTestHelper helper) {
+		cracksItsIceBeforeBreakingFree(helper, UndeadVariant.STRAY);
+	}
+
+	@GameTest(maxTicks = 80)
+	public void frostbiteCracksItsIceBeforeBreakingFree(GameTestHelper helper) {
+		cracksItsIceBeforeBreakingFree(helper, UndeadVariant.FROSTBITE);
+	}
+
+	private static void cracksItsIceBeforeBreakingFree(GameTestHelper helper, UndeadVariant variant) {
 		TestFloors.stone(helper);
-		SleeperBlockEntity stray = sleeper(helper, UndeadVariant.STRAY);
+		SleeperBlockEntity sleeper = sleeper(helper, variant);
 		helper.setBlock(SLEEPER.above(), Blocks.PACKED_ICE);
-		stray.scheduleWake(helper.getLevel(), null, null, 1);
+		sleeper.scheduleWake(helper.getLevel(), null, null, 1);
 		helper.runAfterDelay(UndeadTuning.STRAY_CRACK_TICKS - 10, () -> {
 			// The warning: still frozen a second after it was woken.
-			helper.assertBlockPresent(ModBlocks.sleeper(UndeadVariant.STRAY), SLEEPER);
+			helper.assertBlockPresent(ModBlocks.sleeper(variant), SLEEPER);
 			helper.assertBlockPresent(Blocks.PACKED_ICE, SLEEPER.above());
 		});
 		helper.runAfterDelay(UndeadTuning.STRAY_CRACK_TICKS + 10, () -> {
-			helper.assertEntityPresent(ModEntities.woken(UndeadVariant.STRAY));
+			helper.assertEntityPresent(ModEntities.woken(variant));
 			helper.assertBlockPresent(Blocks.AIR, SLEEPER.above());
 			helper.succeed();
 		});

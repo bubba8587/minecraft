@@ -108,7 +108,7 @@ Gotchas:
 
 `ValueInput`: `read(name, Codec<T>)` -> `Optional<T>`, `read(MapCodec)` (deprecated), `child(name)` Optional / `childOrEmpty(name)`, `childrenList(name)` / `childrenListOrEmpty`, `list(name, codec)` / `listOrEmpty`, `getBooleanOr`, `getByteOr`, `getShortOr` (returns int), `getInt` Optional / `getIntOr`, `getLong` / `getLongOr`, `getFloatOr`, `getDoubleOr`, `getString` / `getStringOr`, `getIntArray`, `lookup()` (deprecated HolderLookup.Provider). Fabric adds: `keySet()`, `contains(key)`, `getOptionalLongArray`, `getOptionalByteArray`.
 
-Codec-based reads/writes are registry-aware automatically (the TagValueInput/Output carry a `HolderLookup.Provider` and use `RegistryOps`), so `output.store("item", ItemStack.CODEC, stack)` just works.
+Codec-based reads/writes are registry-aware automatically (the TagValueInput/Output carry a `HolderGetter.Provider` (26.4) and use `RegistryOps`), so `output.store("item", ItemStack.CODEC, stack)` just works.
 
 ```java
 public class ChargerBlockEntity extends BlockEntity {

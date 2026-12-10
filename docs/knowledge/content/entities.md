@@ -19,7 +19,7 @@ Part of [Game content in code](README.md): scope, sources and the other parts ar
 ## Registering an entity type
 
 ```java
-// docsref/entity/ModEntityTypes.java (valid on 26.3)
+// docsref/entity/ModEntityTypes.java (checked on 26.4)
 public static final ResourceKey<EntityType<?>> MINI_GOLEM_KEY = ResourceKey.create(Registries.ENTITY_TYPE, ExampleMod.id("mini_golem"));
 
 public static final EntityType<MiniGolemEntity> MINI_GOLEM = register(MINI_GOLEM_KEY,

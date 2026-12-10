@@ -54,7 +54,7 @@ Two variants:
    @Mixin(FlowingFluid.class)
    abstract class FlowingFluidMixin extends Fluid implements BucketEmptySoundGetter {
        @Override public Optional<SoundEvent> example_mod$getBucketEmptySound() {
-           return Optional.of(this.is(FluidTags.LAVA) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY);
+           return Optional.of(this.builtInRegistryHolder().is(FluidTags.LAVA) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY);   // 26.4: no Fluid.is(TagKey)
        }
    }
    ```

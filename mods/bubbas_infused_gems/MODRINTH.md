@@ -6,6 +6,7 @@ Say goodbye to time-limited potions—with Infused Gems, you can distill a potio
 - Armor takes 3 gems a piece and weapons take 2. In armor a gem works on you; in a weapon it works on whatever you hit.
 - Some gems are brewed with rare items instead of potions.
 - Some gems can only be found as loot.
+- A new Freezing Gem, brewed from the new Freezing Potion.
 - Gems found throughout the world may come with minor secondary or tertiary effects, good or bad.
 - Socket a full set of 12 perfect Nether Star-based gems into Netherite armor for the strongest results.
 - A grindstone removes gems from gear, and gems drop when gear breaks, so they are never lost.

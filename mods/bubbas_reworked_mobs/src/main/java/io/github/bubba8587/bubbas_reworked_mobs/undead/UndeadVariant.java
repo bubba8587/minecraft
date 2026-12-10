@@ -98,6 +98,11 @@ public enum UndeadVariant {
 		};
 	}
 
+	/** Whether it sleeps frozen in ice: it cracks the ice as a warning and breaks free a moment later. */
+	public boolean frozen() {
+		return this == STRAY || this == FROSTBITE;
+	}
+
 	/** Whether its woken mob is a skeleton (bow, arrows) rather than a zombie. */
 	public boolean isSkeleton() {
 		return this == SKELETON || this == STRAY;

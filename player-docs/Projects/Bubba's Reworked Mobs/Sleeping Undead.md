@@ -52,7 +52,7 @@ A **sleeping undead** is a dormant skeleton, zombie, husk, stray, drowned or Fro
 ### Frostbites
 
 - A **sleeping Frostbite** lies frozen in clear ice on the floor of the Ice Caves, often face down, and shows through the ice.
-- When it wakes, the ice round it shatters and the Frostbite breaks free at once.
+- When something wakes it, the ice cracks first, as a stray's does, and the Frostbite breaks free a moment later, shattering the ice round it.
 - A woken Frostbite fights in melee only: each hit gives the target the Freezing effect for 3 seconds, and powder snow doesn't slow it. It doesn't throw Ice Balls.
 - Like other woken zombies, it burns by day.
 

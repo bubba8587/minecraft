@@ -82,13 +82,16 @@ public class SoulfireLavaGameTest {
 		helper.succeed();
 	}
 
-	/** Vanilla treats Soulfire Lava as lava: entities are in lava and mobs don't path into it. */
+	/** Vanilla treats Soulfire Lava as lava: entities are in lava, its current pushes as Nether lava's does, and mobs don't path into it. */
 	@GameTest(maxTicks = 40)
 	public void soulfireLavaIsLavaToVanilla(GameTestHelper helper) {
 		helper.setBlock(SLOT.below(), Blocks.STONE);
 		helper.setBlock(SLOT, SoulfireLava.BLOCK);
 		helper.assertTrue(helper.getLevel().getFluidState(helper.absolutePos(SLOT)).is(FluidTags.LAVA), "Soulfire Lava should be in #minecraft:lava");
 		helper.assertFalse(helper.getBlockState(SLOT).isPathfindable(PathComputationType.LAND), "mobs should not path into Soulfire Lava");
+		var nether = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+		helper.assertTrue(nether != null && SoulfireLava.STILL.getFlowScale(helper.getLevel()) == net.minecraft.world.level.material.Fluids.LAVA.getFlowScale(nether),
+				"Soulfire Lava's current should push as hard as Nether lava's");
 		Strider strider = helper.spawn(EntityTypes.STRIDER, SLOT);
 		helper.runAfterDelay(10, () -> {
 			helper.assertTrue(strider.isInLava(), "a strider in Soulfire Lava should be in lava");

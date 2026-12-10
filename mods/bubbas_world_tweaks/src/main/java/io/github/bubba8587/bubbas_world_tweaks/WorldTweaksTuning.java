@@ -176,6 +176,8 @@ public final class WorldTweaksTuning {
 	// --- Soulfire Lava ---
 	/** Pointed dripstone conversion chance per random tick (~2x vanilla lava dripstone rate). */
 	public static final float SOUL_LAVA_DRIP_CHANCE = 0.1171875F;
+	/** How hard Soulfire Lava's current pushes entities: vanilla lava's in the Nether (0.007; overworld lava 0.0023, water 0.014). */
+	public static final double SOUL_LAVA_FLOW_SCALE = 0.007;
 	/** How deep under a Soulfire Lava surface Soul Sand still makes it bubble (same chance and timing as lava over magma). */
 	public static final int SOUL_BUBBLE_DEPTH = 4;
 

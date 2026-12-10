@@ -6,28 +6,28 @@ Part of [Resource packs](README.md): scope, sources and the other parts are ther
 
 ## What a resource pack can still override
 
-Pipelines are Java objects (`RenderPipeline`, built in client `net/minecraft/client/renderer/RenderPipelines.java`). They fix blend state, depth state, vertex format, bind-group layouts (uniform and sampler names) and shader **defines**. A pack cannot change any of that.
+Pipelines are Java objects (`RenderPipeline`, built in client `net/minecraft/client/renderer/pipeline/RenderPipelines.java` (26.4; on demand per parameters and OIT stage)). They fix blend state, depth state, vertex format, bind-group layouts (uniform and sampler names) and shader **defines**. A pack cannot change any of that.
 
 A pack **can** replace the GLSL source a pipeline references:
 - `withVertexShader("core/terrain")` -> `assets/minecraft/shaders/core/terrain.vsh`;
 - fragment -> `.fsh`;
 - includes -> `shaders/include/*.glsl`.
 
-The loader collects every file under `shaders/` ending `.vsh`/`.fsh` keyed by `ns:path-without-extension`, plus `shaders/include/**.glsl` (src: client `renderer/ShaderManager.java#loadConfigs`). A failed compile falls back or crashes, depending on whether the pipeline is required or optional (`RenderPipelines.registerOptional`).
+The loader collects every file under `shaders/` ending `.vsh`/`.fsh` keyed by `ns:path-without-extension`, plus `shaders/include/**.glsl` (src: client `renderer/ShaderManager.java#loadConfigs`). A failed compile falls back or crashes, depending on whether the pipeline is required or optional. 26.4 also changed terrain vertex packing (`terrain.vsh` reads a texel buffer) and OIT now uses subpasses: core-shader overrides from 26.3 break (list checked against the 26.4 jar).
 
 The jar has these core shaders:
-- `block`, `terrain`, `entity`, `item`, `particle`, `text`, `glint`, `gui`, `clouds`, `sky`, `stars`, `panorama`, `lightmap`, `world_border`;
-- `position*` variants, `screenquad`;
-- `blit_screen`, `blit_depth`, `integrate_depth`;
+- `block`, `terrain`, `entity`, `item`, `particle`, `text`, `glint`, `gui`, `clouds`, `sky`, `sky_occluder`, `stars`, `panorama`, `lightmap`, `world_border`, `debug_point`;
+- `position*` variants, `screentriangle` (26.4; was `screenquad`);
+- `blit_screen`, `blit_clouds`, `blit_depth_bounds`, `integrate_depth`;
 - `animate_sprite*`;
 - `oit_composite`, `oit_depth_bounds_cull`;
 - `rendertype_{beacon_beam,crumbling,end_portal,entity_shadow,leash,lightning,lines,outline,water_mask}`.
 
-Includes: `animation_sprite chunksection dynamictransforms fog globals light matrix oit oit_add_transmittance oit_common oit_depth_bounds oit_depth_sample oit_sample projection sample_lightmap terrainglobals texture_sampling`. Post shaders: `bits blit box_blur color_convolve entity_outline_box_blur entity_sobel invert rotscale spiderclip`.
+Includes: `animation_sprite chunksection dynamictransforms fog fullscreen_triangle globals light matrix oit oit_add_transmittance oit_common oit_depth_bounds oit_depth_sample oit_sample projection sample_lightmap terrainglobals texture_sampling`. Post shaders: `bits blit box_blur color_convolve entity_outline_box_blur entity_sobel invert rotscale spiderclip`.
 
 ## GLSL rules in 26.3 (shaderc path)
 
-Source: client `com/mojang/renderpearl/frontend/shaders/GlslCompiler.java`, `backend/opengl/GlPipelineRecompiler.java`.
+Source: client `com/mojang/blaze3d/pipeline/GlslCompiler.java` (26.4; was `renderpearl/frontend/shaders`), `com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java`.
 
 Compilation path:
 - Source goes through `shaderc_compile_into_spv` with target env Vulkan 1.2, `auto_bind_uniforms`, and the pipeline defines added as macros.
@@ -45,7 +45,7 @@ Header and includes:
 Inputs, outputs and built-ins:
 - Every `in`/`out` needs `layout(location = N)`. Vertex-to-fragment varyings are linked **by location only**.
 - Vertex attribute names must match the vertex format: `Position`, `Color`, `UV0`, `UV1`, `UV2`, `UV3`, `Normal`, `LineWidth`, `ChunkPosition`, `ChunkVisibility` (src: client `DefaultVertexFormat.java`).
-- Use Vulkan-style built-ins: `gl_VertexIndex` (see jar `core/screenquad.vsh`) and `gl_InstanceIndex`. `RENDERPEARL_INSTANCE_INDEX_INCLUDES_BASE_INSTANCE` tells you which instance-index semantics apply.
+- Use Vulkan-style built-ins: `gl_VertexIndex` (see jar `include/fullscreen_triangle.glsl`) and `gl_InstanceIndex`. `RENDERPEARL_INSTANCE_INDEX_INCLUDES_BASE_INSTANCE` tells you which instance-index semantics apply.
 
 Uniforms and samplers:
 - Non-opaque uniforms must live in `layout(std140) uniform <Name> { ... };` blocks whose names match the pipeline's bind groups.
@@ -77,7 +77,7 @@ Top level:
 - `passes`: list.
 
 Each pass:
-- `vertex_shader` and `fragment_shader` (shader IDs, e.g. `minecraft:core/screenquad`, `minecraft:post/blit`).
+- `vertex_shader` and `fragment_shader` (shader IDs, e.g. `minecraft:core/screentriangle`, `minecraft:post/blit`).
 - `output` (target ID).
 - `inputs`. Each input is either:
   - `{sampler_name, target, use_depth_buffer=false, bilinear=false}`, or

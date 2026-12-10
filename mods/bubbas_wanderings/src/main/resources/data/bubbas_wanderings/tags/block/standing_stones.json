@@ -13,6 +13,9 @@
 		"minecraft:red_sandstone",
 		"minecraft:smooth_red_sandstone",
 		"minecraft:cut_red_sandstone",
-		"minecraft:chiseled_red_sandstone"
+		"minecraft:chiseled_red_sandstone",
+		"minecraft:polished_calcite",
+		"minecraft:polished_calcite_bricks",
+		"minecraft:calcite_pillar"
 	]
 }

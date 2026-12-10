@@ -55,6 +55,7 @@ public final class ModStructures {
 	public static final ResourceKey<Structure> LOOK_THROUGH_KEY = ResourceKey.create(Registries.STRUCTURE, BubbasWanderings.id("look_through"));
 	public static final ResourceKey<Structure> GLIDE_ARCH_KEY = ResourceKey.create(Registries.STRUCTURE, BubbasWanderings.id("glide_arch"));
 	/** Biomes a look-through's arch, pumpkin and sightline may cross: open land, shores and water, no forests. */
+	public static final TagKey<Biome> SNOW_BRICK_BIOMES = TagKey.create(Registries.BIOME, BubbasWanderings.id("snow_brick_structures"));
 	public static final TagKey<Biome> LOOK_THROUGH_BIOMES = TagKey.create(Registries.BIOME, BubbasWanderings.id("has_look_through"));
 
 	private ModStructures() {
@@ -155,10 +156,13 @@ public final class ModStructures {
 		return context.noiseBiomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
 	}
 
-	/** Arch and pumpkin stone for the biome: sandstone in deserts and on beaches, red sandstone in badlands, stone elsewhere. */
+	/** Arch and pumpkin stone for the biome: sandstone in deserts and on beaches, red sandstone in badlands, snow bricks in tundra, stone elsewhere. */
 	static int stone(Holder<Biome> biome) {
 		if (biome.is(BiomeTags.IS_BADLANDS)) {
 			return SitePiece.RED_SANDSTONE;
+		}
+		if (biome.is(SNOW_BRICK_BIOMES)) {
+			return SitePiece.SNOW;
 		}
 		return biome.is(Biomes.DESERT) || biome.is(Biomes.BEACH) ? SitePiece.SANDSTONE : SitePiece.STONE;
 	}

@@ -36,12 +36,12 @@ Animals also need the spawn block in `#minecraft:animals_spawnable_on` (data) fo
 
 ### Spawn egg
 
-`new Item.Properties().spawnEgg(ModEntityTypes.MINI_GOLEM)` with `SpawnEggItem::new`, add to `CreativeModeTabs.SPAWN_EGGS` (`items.md#spawn-eggs-block-items-buckets-misc-item-types`).
+`new Item.Properties().spawns(ModEntityTypes.MINI_GOLEM).dispensed(DispenseBehaviorIds.SPAWN_EGG)` with `SpawnEggItem::new`, add to `CreativeModeTabs.SPAWN_EGGS` (`items.md#spawn-eggs-block-items-buckets-misc-item-types`).
 
 ## Projectiles
 
 ```java
-// docsref/projectile/HotTaterEntity.java + HotTaterItem.java (valid on 26.3)
+// docsref/projectile/HotTaterEntity.java + HotTaterItem.java (signatures checked on 26.4)
 public class HotTaterEntity extends ThrowableItemProjectile {   // ...projectile.throwableitemprojectile
     public HotTaterEntity(EntityType<? extends ThrowableItemProjectile> type, Level level) { super(type, level); }
     public HotTaterEntity(Level level, LivingEntity owner, ItemStack stack) { super(ModEntityTypes.HOT_TATER, owner, level, stack); }
@@ -53,7 +53,7 @@ public class HotTaterEntity extends ThrowableItemProjectile {   // ...projectile
 }
 // type: EntityType.Builder.<HotTaterEntity>of(HotTaterEntity::new, MobCategory.MISC).sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10)
 
-public class HotTaterItem extends Item implements ProjectileItem {            // ProjectileItem => dispenser support
+public class HotTaterItem extends Item implements ProjectileItem {            // + .dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE) on its Properties => dispenser support
     @Override public Projectile asProjectile(Level level, Position pos, ItemStack stack, Direction dir) {
         return new HotTaterEntity(level, pos.x(), pos.y(), pos.z(), stack);
     }
@@ -66,7 +66,7 @@ public class HotTaterItem extends Item implements ProjectileItem {            //
     }
 }
 ```
-Other bases: `ThrowableProjectile`, `AbstractArrow` (`projectile.arrow`), `AbstractHurtingProjectile` (`projectile.hurtingprojectile`, fireballs). `Projectile.spawnProjectileUsingShoot(...)`, `spawnProjectile(projectile, level, stack[, Consumer])`. Client: `EntityRenderers.register(ModEntityTypes.HOT_TATER, ThrownItemRenderer::new)` (client/renderer/entity/EntityRenderers.java, access-widened by Fabric).
+Other bases: `ThrowableProjectile`, `AbstractArrow` (`projectile.arrow`), `AbstractHurtingProjectile` (`projectile.hurtingprojectile`, fireballs). `Projectile.spawnProjectileUsingShoot(...)`, `spawnProjectile(projectile, level, stack[, Consumer])`. Client: `EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntityTypes.HOT_TATER, ThrownItemRenderer::new)` (26.4) (client/renderer/entity/EntityRenderers.java, access-widened by Fabric).
 
 ## Fabric entity events (fapi fabric-entity-events-v1)
 
@@ -80,7 +80,7 @@ Other bases: `ThrowableProjectile`, `AbstractArrow` (`projectile.arrow`), `Abstr
 
 ## Client rendering pointers (see client doc)
 
-- `EntityRenderers.register(type, Renderer::new)` in a `ClientModInitializer`.
+- `EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, Renderer::new)` in a `ClientModInitializer` (26.4 form).
 - Model layers: `ModelLayerRegistry.registerModelLayer(ModelLayerLocation, TexturedLayerDefinitionProvider)` (renamed from `EntityModelLayerRegistry` in 26.1).
 - Renderers use render states: `MobRenderer<E, S extends LivingEntityRenderState, M>` with `createRenderState()`, `extractRenderState(entity, state, partialTick)`, `getTextureLocation(S)` (docsref client `entity/renderer/MiniGolemEntityRenderer.java`). Baby/adult model split changed in 26.1 (primer "Entity Textures and Adult/Baby Models").
 - Textures `assets/<ns>/textures/entity/...`; extra layers: `LivingEntityRenderLayerRegistrationCallback` (renamed from `LivingEntityFeatureRendererRegistrationCallback`).

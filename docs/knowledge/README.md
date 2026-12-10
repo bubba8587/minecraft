@@ -1,7 +1,7 @@
 <!-- dte:A2,A1 -->
 # Knowledge base
 
-Reference notes for building Fabric mods, datapacks and resource packs on **Minecraft 26.3** (Fabric Loader 0.20.1, Fabric API 0.166.2+26.3, Loom 1.19.4, Java 25, data pack format 121.0, resource pack format 97.1). Written 2026-11-14 by research agents working from the decompiled 26.3 source, Fabric API's 26.3 branch, vanilla data files and current docs. Claims carry `(src: ...)` pointers. `UNVERIFIED` marks the few that couldn't be checked.
+Reference notes for building Fabric mods, datapacks and resource packs on **Minecraft 26.4** (Fabric Loader 0.20.1, Fabric API 0.169.3+26.4, Loom 1.19.7, Java 25, data pack format 129.0, resource pack format 104.0). Written 2026-11-14 against 26.3 and ported to 26.4 using [porting-26x/to-26-4.md](porting-26x/to-26-4.md) and `build/mcsrc/26.4`; a page or claim marked 26.3 was verified there. Research agents worked from the decompiled 26.3 source, Fabric API's 26.3 branch, vanilla data files and current docs. Claims carry `(src: ...)` pointers. `UNVERIFIED` marks the few that couldn't be checked.
 
 These notes are a map, not the territory. Check names against the source before relying on them (`specs/knowledge-base.md`), and fix a note when the source disagrees.
 

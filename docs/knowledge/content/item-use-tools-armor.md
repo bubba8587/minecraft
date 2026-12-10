@@ -25,7 +25,7 @@ void onCraftedBy(ItemStack, Player); boolean isFoil(ItemStack); boolean isBarVis
 ```
 Continuous use: in `use` call `player.startUsingItem(hand); return InteractionResult.CONSUME;` and give `getUseDuration` > 0 (or just use a `Consumable` component).
 
-Example (docsref/item/custom/LightningStick.java, valid on 26.3):
+Example (docsref/item/custom/LightningStick.java, checked on 26.4):
 ```java
 @Override public InteractionResult use(Level level, Player user, InteractionHand hand) {
     if (level.isClientSide()) return InteractionResult.PASS;            // isClientSide() is a method
@@ -55,11 +55,11 @@ GUIDITE_SHOVEL  = register(ids.SHOVEL,  Item::new, new Item.Properties().shovel(
 GUIDITE_HOE     = register(ids.HOE,     Item::new, new Item.Properties().hoe(GUIDITE, -2.0F, -1.0F));
 GUIDITE_SPEAR   = register(ids.SPEAR,   Item::new, new Item.Properties().spear(GUIDITE, 0.95F, 0.95F, 0.6F, 2.5F, 11.0F, 6.75F, 5.1F, 11.25F, 4.6F)); // = vanilla IRON_SPEAR numbers
 ```
-- `pickaxe/axe/hoe/shovel` = `tool(material, BlockTags.MINEABLE_WITH_X, dmg, speed, disableBlocking)` + for axe/hoe/shovel a delayed `BLOCK_TRANSFORMER` pointing at `BlockTransformers.AXE/HOE/SHOVEL` (that is how stripping/tilling/pathing works in 26.3). Axes set `disableBlockingSeconds = 5`.
+- `pickaxe/axe/hoe/shovel` = `tool(material, BlockTags.MINEABLE_WITH_X, dmg, speed, disableBlocking)` + for axe/hoe/shovel a delayed `BLOCK_TRANSFORMER` pointing at `BlockTransformers.AXE/HOE/SHOVEL` (that is how stripping/tilling/pathing works since 26.3). Axes set `disableBlockingSeconds = 5`.
 - Attack damage/speed args are added to the player base (1 dmg, 4.0 speed) via `ATTRIBUTE_MODIFIERS` with ids `Item.BASE_ATTACK_DAMAGE_ID` / `BASE_ATTACK_SPEED_ID`.
 - The block tag (`incorrect_for_*`) must exist as data (`data/<ns>/tags/block/incorrect_for_guidite_tool.json`), typically including `#minecraft:incorrect_for_iron_tool` etc. Item tags `minecraft:pickaxes`, `swords`, ... are what enchantments and vanilla checks use: add your tools to them.
 - Components directly: `new Tool(List<Tool.Rule> rules, float defaultMiningSpeed, int damagePerBlock, boolean canDestroyBlocksInCreative)` with `Tool.Rule.minesAndDrops(HolderSet<Block>, speed)`, `deniesDrops(...)`, `overrideSpeed(...)`; `new Weapon(int itemDamagePerAttack, float disableBlockingForSeconds)`; `KineticWeapon`, `PiercingWeapon`, `AttackRange`, `SwingAnimation` (spears, 1.21.11+).
-- Shield (docsref/item/ModItems.java, valid on 26.3): `ShieldItem::new` with `.durability(336).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).repairable(tag).equippableUnswappable(EquipmentSlot.OFFHAND).delayedComponent(DataComponents.BLOCKS_ATTACKS, ctx -> new BlocksAttacks(0.25F, 1.0F, List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)), new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F), Optional.of(ctx.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)), Optional.of(SoundEvents.SHIELD_BLOCK), Optional.of(SoundEvents.SHIELD_BREAK))).component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK)`. Any item with `BLOCKS_ATTACKS` blocks on use.
+- Shield (docsref/item/ModItems.java, matches vanilla `Items.SHIELD` on 26.4): `ShieldItem::new` with `.durability(336).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).repairable(tag).equippableUnswappable(EquipmentSlot.OFFHAND).dispensed(DispenseBehaviorIds.EQUIPMENT).delayedComponent(DataComponents.BLOCKS_ATTACKS, ctx -> new BlocksAttacks(0.25F, 1.0F, List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)), new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F), Optional.of(ctx.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)), Optional.of(SoundEvents.SHIELD_BLOCK), Optional.of(SoundEvents.SHIELD_BREAK))).component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK)`. Any item with `BLOCKS_ATTACKS` blocks on use.
 - Tweak a builder-made component in place: `Item.Properties#modifyComponent(DataComponents.TOOL, (orig, registries, key) -> new Tool(...))` (fapi testmod `ModifyComponentsInPropertiesTestSetup`).
 
 ## Armor / equipment

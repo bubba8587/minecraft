@@ -87,6 +87,7 @@ public class ClippedBuild {
 	}
 
 	private final java.util.Set<BlockPos> fences = new java.util.HashSet<>();
+	private final java.util.Set<BlockPos> plants = new java.util.HashSet<>();
 
 	/** A neighbouring chunk's column: its leaves and vines over the ground go, where this chunk may write. */
 	private void clearCanopy(int x, int z) {
@@ -144,7 +145,16 @@ public class ClippedBuild {
 			} else {
 				fences.remove(pos);
 			}
+			if (needsGround(state)) {
+				plants.add(pos);
+			}
 		}
+	}
+
+	/** Plants, carpets and snow layers: they need the block under them. */
+	private static boolean needsGround(BlockState state) {
+		return state.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock || state.getBlock() instanceof net.minecraft.world.level.block.SnowLayerBlock
+				|| state.getBlock() instanceof net.minecraft.world.level.block.CarpetBlock;
 	}
 
 	/** No block on any of its six sides. */
@@ -157,8 +167,15 @@ public class ClippedBuild {
 		return true;
 	}
 
-	/** Fence pass after a piece is built (specs/monster-camps/layout.md "Fence tidy"). */
+	/** Fence and plant pass after a piece is built (specs/monster-camps/layout.md "Fence tidy"). */
 	public void tidyFences(BoundingBox piece) {
+		for (BlockPos pos : plants) {
+			BlockState state = level.getBlockState(pos);
+			if (needsGround(state) && !state.canSurvive(level, pos)) {
+				level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
+			}
+		}
+		plants.clear();
 		boolean removed = true;
 		while (removed) {
 			removed = false;

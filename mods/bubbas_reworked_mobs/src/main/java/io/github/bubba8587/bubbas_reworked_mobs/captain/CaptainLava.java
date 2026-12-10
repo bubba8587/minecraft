@@ -59,9 +59,9 @@ final class CaptainLava {
 	/** One summoning tick: warn the next spot, well up those whose warning is over. */
 	void tick(ServerLevel level, int phaseTicks) {
 		if (this.warned < this.pools && phaseTicks >= CaptainTuning.FIRST_LAVA_DELAY + this.warned * CaptainTuning.LAVA_INTERVAL) {
-			this.warned++;
 			BlockPos spot = this.findSpot(level);
 			if (spot != null) {
+				this.warned++;
 				this.warnings.add(new Warning(spot, phaseTicks + CaptainTuning.LAVA_WARNING));
 				level.playSound(null, spot, SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 1.2F, 0.6F);
 			}
@@ -116,7 +116,7 @@ final class CaptainLava {
 	/** Its first pool at its feet; the rest floor spots round it, towards its target, clear for lava. */
 	private @Nullable BlockPos findSpot(ServerLevel level) {
 		BlockPos feet = this.captain.blockPosition();
-		if (this.warned == 1 && clearForLava(level, feet)) {
+		if (this.warned == 0 && clearForLava(level, feet)) {
 			return feet;
 		}
 		LivingEntity target = this.captain.getTarget();

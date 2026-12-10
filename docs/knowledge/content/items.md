@@ -52,10 +52,10 @@ Vanilla tab keys: `BUILDING_BLOCKS, COLORED_BLOCKS, NATURAL_BLOCKS, FUNCTIONAL_B
 
 ## Spawn eggs, block items, buckets, misc item types
 
-- Spawn egg: `register(ids.MINI_GOLEM_SPAWN_EGG, SpawnEggItem::new, new Item.Properties().spawnEgg(ModEntityTypes.MINI_GOLEM))` (sets `ENTITY_DATA` + feature flags). The entity type must be initialized first (class-load order). Spawn egg colours are no longer item properties: give it an item model/texture like any item (client doc).
+- Spawn egg: `register(ids.MINI_GOLEM_SPAWN_EGG, SpawnEggItem::new, new Item.Properties().spawns(ModEntityTypes.MINI_GOLEM).dispensed(DispenseBehaviorIds.SPAWN_EGG))` (26.4; `spawnEgg(type)` is gone; `spawns` sets `ENTITY_DATA` + feature flags, `dispensed` gives dispenser support; vanilla `Items.registerSpawnEgg`). Check an egg's type with `SpawnEggItem.spawnsEntity(stack, type)` (was `getType`). The entity type must be initialized first (class-load order). Spawn egg colours are no longer item properties: give it an item model/texture like any item (client doc).
 - Block item: `new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey))`. Without `useBlockDescriptionPrefix()` the name key is `item.<ns>.<path>` instead of `block.<ns>.<path>`. Vanilla `Items.registerItem` calls `blockItem.registerBlocks(Item.BY_BLOCK, item)`; Fabric's registry-sync `BlockItemTracker` does this for you on `Registry.register`, so `block.asItem()` works. Variants: `DoubleHighBlockItem`, `StandingAndWallBlockItem`, `PlaceOnWaterBlockItem`, `ScaffoldingBlockItem`, `HangingSignItem`, `GameMasterBlockItem`.
-- Bucket for a custom fluid: `props -> new BucketItem(ModFluids.ACID_STILL, props)` with `.craftRemainder(Items.BUCKET).stacksTo(1)` (docsref).
-- Projectile items: implement `ProjectileItem#asProjectile(Level, Position, ItemStack, Direction)` for dispenser support (see entities doc).
+- Bucket for a custom fluid: `props -> new BucketItem(ModFluids.ACID_FLUID, props)` with `.craftRemainder(Items.BUCKET).stacksTo(1).dispensed(DispenseBehaviorIds.FILLED_BUCKET)` (vanilla `Items.LAVA_BUCKET`).
+- Projectile items: implement `ProjectileItem#asProjectile(Level, Position, ItemStack, Direction)` and give the item `.dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE)` for dispenser support (26.4: dispensers are data-driven; `DispenserBlock.registerProjectileBehavior` is gone) (see entities doc).
 - Dye: `.component(DataComponents.DYE, DyeColor.RED)` + tags `minecraft:dyes`, `wolf_collar_dyes`, `cat_collar_dyes`, `loom_dyes` (26.1).
 - Music disc: `.jukeboxPlayable(ResourceKey<JukeboxSong>)` + `data/<ns>/jukebox_song/<id>.json` (data-driven only).
 

@@ -75,7 +75,7 @@ public class Drake extends PathfinderMob implements GeoEntity {
     }
     @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
 }
-// client: EntityRenderers.register(MY_TYPE, ctx -> new GeoEntityRenderer<>(ctx, MY_TYPE));  // class GeoEntityRenderer<T extends Entity & GeoAnimatable, R extends EntityRenderState>
+// client: EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, MY_TYPE, ctx -> new GeoEntityRenderer<>(ctx, MY_TYPE));  // class GeoEntityRenderer<T extends Entity & GeoAnimatable, R extends EntityRenderState>
 //     or new GeoEntityRenderer<>(ctx, new DefaultedEntityGeoModel<>(Identifier.fromNamespaceAndPath("mymod", "drake")))
 ```
 Asset layout for `DefaultedEntityGeoModel(mymod:drake)`: `assets/mymod/geckolib/models/entity/drake.geo.json`, `assets/mymod/geckolib/animations/entity/drake.animation.json`, `assets/mymod/textures/entity/drake.png` (src: `cache/GeckoLibResources.java` `MODELS_PATH = geckolib/models`, `ANIMATIONS_PATH = geckolib/animations`; `model/DefaultedGeoModel.java`). `RawAnimation` methods: `begin()`, `thenPlay`, `thenLoop`, `thenWait(ticks)`, `thenPlayAndHold`, `thenPlayXTimes`, `then(name, LoopType)`. The handler returns `PlayState.CONTINUE`, `PAUSE` or `STOP`. GeckoLib 5 renders through render states (`EntityRenderState`). Its wiki pages "What's a RenderState?" and "Updating from GeckoLib4" are at wiki.geckolib.com/docs/geckolib5.

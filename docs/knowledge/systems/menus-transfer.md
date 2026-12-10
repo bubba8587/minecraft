@@ -32,8 +32,8 @@ public class GrinderMenu extends AbstractContainerMenu {
         checkContainerSize(container, 2); checkContainerDataCount(data, 2);
         this.container = container; this.data = data;
         container.startOpen(inv.player);
-        addSlot(new Slot(container, 0, 56, 35));
-        addSlot(new Slot(container, 1, 116, 35) { @Override public boolean mayPlace(ItemStack s) { return false; } });
+        addSlot(new Slot(container, 0, 56, 35, Slot.Section.INPUT));      // 26.4: a Section for keyboard navigation and narration
+        addSlot(new Slot(container, 1, 116, 35, Slot.Section.RESULT) { @Override public boolean mayPlace(ItemStack s) { return false; } });
         addStandardInventorySlots(inv, 8, 84);
         addDataSlots(data);
     }
@@ -56,7 +56,7 @@ public class GrinderMenu extends AbstractContainerMenu {
 }
 ```
 - Plain menu type: `public static final MenuType<GrinderMenu> GRINDER = Registry.register(BuiltInRegistries.MENU, id("grinder"), new MenuType<>(GrinderMenu::new, FeatureFlags.VANILLA_SET));` (src: MenuType.java:56, fabric testmod `MenuTest`).
-- Client screen: `MenuScreens.register(ModMenus.GRINDER, GrinderScreen::new)` in client init (src: client gui/screens/MenuScreens.java:59).
+- Client screen: `MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, ModMenus.GRINDER, GrinderScreen::new)` in client init (26.4; src: client gui/screens/MenuScreens.java:63).
 - Opening: `player.openMenu(MenuProvider)` returns `OptionalInt` (server only; no-op on client). Block: `state.getMenuProvider(level, pos)` / BE implementing `MenuProvider`; `new SimpleMenuProvider((id, inv, p) -> new GrinderMenu(id, inv, container, data), Component.translatable("container.mymod.grinder"))`.
 - Sync: slots auto-sync; `ContainerData` / `DataSlot` values sync as SIGNED SHORTS (`ClientboundContainerSetDataPacket` writes `writeShort`), so values outside -32768..32767 get truncated: split ints into two slots or send a custom packet. (src: common network/protocol/game/ClientboundContainerSetDataPacket.java)
 - Block entity side: implement `ContainerData` as an anonymous class reading BE fields (vanilla `AbstractFurnaceBlockEntity.dataAccess`).

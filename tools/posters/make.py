@@ -2,6 +2,7 @@
 """Renders the promo posters (specs/posters.md): python3 tools/posters/make.py [name ...] -> build/posters/<name>.png.
 Every line of text comes from specs/copy-strings.md through copytext.line (the owner's exact wording).
 Shots come from the poster camera (mods/postershots/build/run/posters/shots), icons from tools/posters/icons.py."""
+import re
 import sys
 from PIL import Image, ImageDraw, ImageFilter
 from layouts import *
@@ -47,8 +48,9 @@ def text_block(mod, key, maxw, scale):
 	"""One approved string (and its requirement note) wrapped to maxw at that scale."""
 	text, note = line(mod, key)
 	soon = None
-	if text.startswith("[Coming in 26.4]:"):
-		soon, text = "[Coming in 26.4]:", text[len("[Coming in 26.4]:"):].strip()
+	m = re.match(r"(\[Coming in [^\]]+\]:)\s*", text)
+	if m:
+		soon, text = m.group(1), text[m.end():]
 	lines = wrap(text, scale, maxw)
 	lh = 10 * scale + 2
 	h = len(lines) * lh + (lh if soon else 0) + ((10 * 2 + 8) if note else 0)

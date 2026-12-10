@@ -1,10 +1,10 @@
 <!-- dte:A2,A1 -->
 
-# Commands, permissions and text Components on 26.3
+# Commands, permissions and text Components on 26.4
 
 Part of [Systems](README.md): scope, sources and the other parts are there.
 
-Scope: Brigadier commands via fabric-command-api-v2, vanilla permission sets, fabric-permission-api-v1, client commands, `Component`/`Style`/`ClickEvent`/`HoverEvent` for MC 26.3 / Fabric API 0.166.2+26.3. Verified 2026-11-14 against decompiled 26.3 (`net/minecraft/commands/**`, `net/minecraft/server/permissions/**`, `net/minecraft/network/chat/**`), fabric-api 26.3 sources/testmods, Brigadier 1.3.11.
+Scope: Brigadier commands via fabric-command-api-v2, vanilla permission sets, fabric-permission-api-v1, client commands, `Component`/`Style`/`ClickEvent`/`HoverEvent` for MC 26.4 / Fabric API 0.169.3+26.4. Verified against decompiled 26.4 (`net/minecraft/commands/**`, `net/minecraft/server/permissions/**`, `net/minecraft/network/chat/**`) and the fabric-command-api-v2 4.0.4 jar (26.4); text sections first checked on 26.3.
 
 ## Registering server commands
 
@@ -13,21 +13,21 @@ CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection)
     // dispatcher: CommandDispatcher<CommandSourceStack>; buildContext: CommandBuildContext (registry access for args)
     // selection: Commands.CommandSelection (ALL / DEDICATED / INTEGRATED); fields includeDedicated / includeIntegrated (widened by Fabric)
     dispatcher.register(Commands.literal("home")
-        .requires(Commands.hasPermission(Commands.LEVEL_ALL))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL))
         .executes(ctx -> goHome(ctx.getSource(), ctx.getSource().getPlayerOrException()))
         .then(Commands.literal("set")
             .executes(ctx -> setHome(ctx.getSource())))
         .then(Commands.argument("target", EntityArgument.player())
-            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+            .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
             .executes(ctx -> goHome(ctx.getSource(), EntityArgument.getPlayer(ctx, "target")))));
 });
 ```
 (src: fabric-api fabric-command-api-v2 api/command/v2/CommandRegistrationCallback.java: `void register(CommandDispatcher<CommandSourceStack>, CommandBuildContext, Commands.CommandSelection)`)
-- `Commands.literal(String)` and `Commands.argument(String, ArgumentType<T>)` (src: common net/minecraft/commands/Commands.java:443-447). Static-import them.
+- `Commands.literal(String)` and `Commands.argument(String, ArgumentType<T>)` (src: common net/minecraft/commands/Commands.java:375-381). Static-import them.
 - Return value of `executes` = result int; `Command.SINGLE_SUCCESS` (1). Throw `CommandSyntaxException` for user errors (`new SimpleCommandExceptionType(Component.literal("...")).create()`, `DynamicCommandExceptionType`).
 - Fires on every datapack reload (`/reload`) as well as server start, so registration must be idempotent and side-effect free.
 - Redirects/aliases: `CommandNode<CommandSourceStack> node = dispatcher.register(...); dispatcher.register(Commands.literal("h").redirect(node));` (redirect does not carry `executes` for zero-arg; add `.executes` on the alias too).
-- A `.requires(...)` on an argument node hides it from sources that fail the check: `/home <target>` from a non-op then fails to parse with `CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument()`, while `/home` alone still runs. Testing from a gametest: `server.getCommands().getDispatcher().execute("home x", source)` returns the `executes` int or throws; sources: `player.createCommandSourceStack()` (that player's permissions) and `server.createCommandSourceStack()` (all permissions), plus `.withSuppressedOutput()` (verified by refmod gametest `statsCommandPrintsAndGatesOtherPlayers`).
+- A `.requires(...)` on an argument node hides it from sources that fail the check: `/home <target>` from a non-op then fails to parse with `CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument()`, while `/home` alone still runs. Testing from a gametest: `Commands.getDispatcher()` is gone in 26.4; parse with `server.getCommands().parseBox().parse("home x", ParseContext.of(source)).unpack()` (throws for an unknown or forbidden command) and run with `getCommands().performPrefixedCommand(source, "home x")`; the result value comes through `source.withCallback(...)` (`gradle/shared-gametest` `TestCommands.parse`/`run` wrap both); sources: `player.createCommandSourceStack()` (that player's permissions) and `server.createCommandSourceStack()` (all permissions), plus `.withSuppressedOutput()` (verified by refmod gametest `statsCommandPrintsAndGatesOtherPlayers`).
 - `EntityArgument.player()`/`players()` reject a UUID: a UUID selector sets `includesEntities`, so it fails with "Only players may be affected by this command, but the provided selector includes entities". Use a name or an `@a[...]`/`@p` selector (src: common commands/arguments/selector/EntitySelectorParser.java `parseNameOrUUID`, EntityArgument.java:116).
 
 ### CommandSourceStack essentials (src: common net/minecraft/commands/CommandSourceStack.java)
@@ -35,39 +35,30 @@ CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection)
 `getServer()`, `getLevel()` (ServerLevel), `getPosition()` (Vec3), `getRotation()`, `getEntity()` (@Nullable), `getEntityOrException()`, `getPlayer()` (@Nullable ServerPlayer), `getPlayerOrException()`, `isPlayer()`, `permissions()` (PermissionSet), `withPermission(...)`, `withPosition/withLevel/withEntity...`.
 Feedback: `sendSuccess(Supplier<Component> msg, boolean broadcastToOps)`, `sendFailure(Component)`, `sendSystemMessage(Component)`.
 
-### Common argument types (26.3 names)
+### Common argument types (26.4 names)
 
-Brigadier: `IntegerArgumentType.integer(min,max)` / `getInteger`, `LongArgumentType`, `FloatArgumentType`, `DoubleArgumentType`, `BoolArgumentType.bool()` / `getBool`, `StringArgumentType.word() / string() / greedyString()` / `getString`.
-Vanilla (`net.minecraft.commands.arguments`): `EntityArgument.entity()/entities()/player()/players()` + `getEntity/getEntities/getPlayer/getPlayers`; `GameProfileArgument.gameProfile()` + `getGameProfiles` (returns `Collection<NameAndId>`); `coordinates.BlockPosArgument.blockPos()` + `getLoadedBlockPos(ctx, name)` / `getBlockPos`; `coordinates.Vec3Argument.vec3()` + `getVec3`; `item.ItemArgument.item(buildContext)` + `getItem` (ItemInput); `blocks.BlockStateArgument.block(buildContext)`; `ComponentArgument.textComponent(buildContext)` + `getResolvedComponent`; `DimensionArgument.dimension()` + `getDimension` (ServerLevel); `IdentifierArgument.id()` + `getId` (was ResourceLocationArgument); `ResourceArgument.resource(buildContext, Registries.X)` + `getResource`/`getSummonableEntityType`; `ResourceKeyArgument`, `ResourceOrTagArgument`, `UuidArgument.uuid()`, `TimeArgument`, `MessageArgument.message()`, `CompoundTagArgument`, `NbtPathArgument`, `ParticleArgument`, `HexColorArgument`, `StringRepresentableArgument`.
+Server commands are serialized in 26.4: every argument must be a vanilla `SerializableArgument` and every `.suggests` a `CustomSuggestion`. A raw Brigadier `IntegerArgumentType`/`StringArgumentType`/... or a bare suggestion lambda compiles, then stops the server at startup (`Invalid argument type` / `Invalid suggestion type`; `tools/vanilla-lint.py` rule `command-arg`). (src: common commands/arguments/SerializableArgument.java `castOrThrow`, commands/suggestions/CustomSuggestion.java)
+
+Numbers and strings (`net.minecraft.commands.arguments`): `IntegerArgument.integer([min[, max]])` / `getInteger`, `LongArgument.longArg(...)` / `getLong`, `FloatArgument.floatArg(...)` / `getFloat`, `DoubleArgument.doubleArg(...)` / `getDouble`, `BooleanArgument.bool()` / `getBool`, `StringArgument.word() / string() / greedyString()` / `getString`.
+Vanilla (`net.minecraft.commands.arguments`): `EntityArgument.entity()/entities()/player()/players()` + `getEntity/getEntities/getPlayer/getPlayers`; `GameProfileArgument.gameProfile()` + `getGameProfiles` (returns `Collection<NameAndId>`); `coordinates.BlockPosArgument.blockPos()` + `getLoadedBlockPos(ctx, name)` / `getBlockPos`; `coordinates.Vec3Argument.vec3()` + `getVec3`; `item.ItemArgument.item()` + `getItem` (ItemInput); `blocks.BlockStateArgument.block()`; `ComponentArgument.textComponent()` + `getResolvedComponent`; `DimensionArgument.dimension()` + `getDimension` (ServerLevel); `IdentifierArgument.id()` + `getId` (was ResourceLocationArgument); `ResourceArgument.resource(Registries.X)` + `getResource`/`getSummonableEntityType`; `ResourceOrTagArgument.resourceOrTag(Registries.X)`, `UuidArgument.uuid()`, `TimeArgument`, `MessageArgument.message()`, `CompoundTagArgument`, `NbtPathArgument`, `ParticleArgument`, `HexColorArgument`, `StringRepresentableArgument`.
 
 ### Suggestions
 
 ```java
-Commands.argument("warp", StringArgumentType.word())
-    .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(WarpData.get(ctx.getSource().getServer()).names(), builder))
-// vanilla providers: .suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES))
-// ids: SharedSuggestionProvider.suggestResource(Iterable<Identifier>, builder)
+Commands.argument("size", StringArgument.word())
+    .suggests(SuggestLiteralString.suggestLiteral("small", "grand"))       // fixed list, sent to the client
+Commands.argument("warp", StringArgument.word())
+    .suggests(((ServerOnlyCustomSuggestion) (server, ctx, builder) ->
+        SuggestionContext.suggest(WarpData.get(server).names(), builder)).toBrigadier())   // computed on the server
+// same thing: SuggestionProviders.serverOnly((server, ctx, builder) -> ...)
+// ids: SuggestionContext.suggestResource(Iterable<Identifier>, builder)
 ```
-(src: common commands/SharedSuggestionProvider.java:137-270, commands/synchronization/SuggestionProviders.java: `ASK_SERVER, AVAILABLE_SOUNDS, SUMMONABLE_ENTITIES, POST_EFFECTS`, `cast(...)`). Custom server-side suggestions on a vanilla argument type work with vanilla clients (client asks server via `ASK_SERVER`).
+(src: common commands/suggestions/SuggestLiteralString.java, ServerOnlyCustomSuggestion.java, SuggestionProviders.java, SuggestionContext.java:219-360; `SharedSuggestionProvider` is gone). A `ServerOnlyCustomSuggestion` serializes as `AskServer`, so it works with vanilla clients (in-tree: `bubbas_infused_gems` `ModCommands`, `bubbas_totems_artifacts` `RelicCommand`).
 
-### Custom ArgumentType
+### Custom argument types
 
-```java
-public class ColorArgument implements ArgumentType<Color> {
-    @Override public Color parse(StringReader reader) throws CommandSyntaxException { ... }
-    @Override public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> ctx, SuggestionsBuilder b) {
-        return SharedSuggestionProvider.suggest(NAMES, b);
-    }
-    @Override public Collection<String> getExamples() { return NAMES; }
-}
-// in onInitialize (common):
-ArgumentTypeRegistry.registerArgumentType(Identifier.fromNamespaceAndPath("mymod", "color"),
-        ColorArgument.class, SingletonArgumentInfo.contextFree(ColorArgument::new));
-// or SingletonArgumentInfo.contextAware(buildContext -> new ColorArgument(buildContext))
-```
-(src: fabric-api api/command/v2/ArgumentTypeRegistry.java; testmod CustomArgumentTest.java, argument/SmileyArgumentType.java)
-- Argument types are serialized into the command tree sent to clients and live in synced registry `BuiltInRegistries.COMMAND_ARGUMENT_TYPE`: clients without your mod cannot connect (Fabric registry sync disconnects vanilla clients). For server-only mods, build commands from vanilla argument types (e.g. `StringArgumentType` + custom parsing + `.suggests`).
-- Args with parameters need a full `ArgumentTypeInfo<A, T extends ArgumentTypeInfo.Template<A>>` (`serializeToNetwork`, `deserializeFromNetwork`, `serializeToJson`, `unpack`). (src: common commands/synchronization/ArgumentTypeInfo.java)
+Fabric's `ArgumentTypeRegistry` is gone in 26.4 (not in fabric-command-api-v2 4.0.4). A server argument is a vanilla `SerializableArgument<T>` (`parse(StringReader, ParseContext)`, `listSuggestions(...)`, `type()`; use it through `toBrigadier()`) whose `SerializableArgument.Type` (map codec + stream codec; `singletonType(instance)` for no parameters) is registered in `BuiltInRegistries.COMMAND_ARGUMENT_TYPE`, as `SerializableArgumentTypes.bootstrap` does for vanilla's. (src: common commands/arguments/SerializableArgument.java, SerializableArgumentTypes.java; not yet used in this repo)
+- The registry is synced into the command tree sent to clients: clients without your mod cannot connect (Fabric registry sync disconnects vanilla clients). Prefer vanilla arguments (e.g. `StringArgument.word()` + custom parsing + a suggestion).
 
 Entity selector options: `EntitySelectorOptionRegistry.register(Identifier, Component description, EntitySelectorOptions.Modifier, Predicate<EntitySelectorParser> canUse)` / `registerNonRepeatable(...)`; `FabricEntitySelectorParser` (was FabricEntitySelectorReader).
 
@@ -77,10 +68,10 @@ Entity selector options: `EntitySelectorOptionRegistry.register(Identifier, Comp
 - `PermissionLevel` enum: `ALL(0), MODERATORS(1), GAMEMASTERS(2), ADMINS(3), OWNERS(4)`; `isEqualOrHigherThan`, `byId(int)`, `CODEC` (names), `INT_CODEC`.
 - `Permission`: `Permission.HasCommandLevel(PermissionLevel)`, `Permission.Atom.create("name")` / `create(Identifier)`. Constants in `Permissions`: `COMMANDS_MODERATOR, COMMANDS_GAMEMASTER, COMMANDS_ADMIN, COMMANDS_OWNER, COMMANDS_ENTITY_SELECTORS, CHAT_SEND_MESSAGES, CHAT_SEND_COMMANDS, CHAT_RECEIVE_PLAYER_MESSAGES, CHAT_RECEIVE_SYSTEM_MESSAGES`.
 - `PermissionSet` (`boolean hasPermission(Permission)`, `NO_PERMISSIONS`, `ALL_PERMISSIONS`, `union`); `PermissionSetSupplier` (`PermissionSet permissions()`) implemented by `CommandSourceStack` and `ServerPlayer`.
-- `PermissionCheck` (`check(PermissionSet)`, data-driven via `BuiltInRegistries.PERMISSION_CHECK_TYPE`): `Commands.LEVEL_ALL / LEVEL_MODERATORS / LEVEL_GAMEMASTERS / LEVEL_ADMINS / LEVEL_OWNERS`.
+- `PermissionCheck` (`check(PermissionSet)`, data-driven via `BuiltInRegistries.PERMISSION_CHECK_TYPE`): `CommandPermissionLevels.LEVEL_ALL / LEVEL_MODERATORS / LEVEL_GAMEMASTERS / LEVEL_ADMINS / LEVEL_OWNERS` (in `Commands` before 26.4).
 - Usage:
 ```java
-.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))               // vanilla commands use this
+.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))  // vanilla commands use this
 .requires(src -> src.permissions().hasPermission(Permissions.COMMANDS_MODERATOR))
 if (serverPlayer.permissions().hasPermission(Permissions.COMMANDS_ADMIN)) { ... }
 server.getProfilePermissions(nameAndId)  // LevelBasedPermissionSet for offline profiles; .level()
@@ -134,7 +125,8 @@ ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> {
 ```
 (src: fabric-api fabric-command-api-v2/src/client/.../ClientCommands.java, FabricClientCommandSource.java)
 - `ClientCommands` (was `ClientCommandManager`): `literal`, `argument`, `getActiveDispatcher()`, `refreshCommandCompletions()`.
-- `FabricClientCommandSource`: `sendFeedback`, `sendError`, `getClient()`, `getPlayer()` (LocalPlayer), `getLevel()` (ClientLevel), `getEntity()`, `getPosition()`, `getRotation()`, `getMeta(String)`, `attended()`.
+- Client command arguments are not serialized: Brigadier types (`IntegerArgumentType.integer()`, `StringArgumentType.greedyString()`) still work there (Fabric's own client `help` command uses `StringArgumentType.greedyString()` in 26.4). The server rule above applies only to `CommandRegistrationCallback` commands.
+- `FabricClientCommandSource` (extends `SuggestionContext` in 26.4): `sendFeedback`, `sendError`, `getClient()`, `getPlayer()` (LocalPlayer), `getLevel()` (ClientLevel), `getEntity()`, `getPosition()`, `getRotation()`, `getMeta(String)`, `attended()`.
 - Client commands run on the client game thread (keep them light). Precedence between a client command and a same-named server command is explicitly unspecified (Fabric intends server commands to win in future): pick unique names. Gate destructive/privileged client commands with `attended()`. (src: ClientCommands.java javadoc)
 
 ## Text: Component, Style, events

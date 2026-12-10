@@ -143,6 +143,11 @@ public class SoulfireLavaFluid extends FlowingFluid {
 	}
 
 	@Override
+	public double getFlowScale(Level level) {
+		return WorldTweaksTuning.SOUL_LAVA_FLOW_SCALE;
+	}
+
+	@Override
 	protected boolean canConvertToSource(ServerLevel level) {
 		return false;
 	}
