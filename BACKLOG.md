@@ -17,7 +17,7 @@ Each with the default that stands until the owner says otherwise.
 ## Agent work
 
 ### Bubba's Reworked Mobs
-- **Flaky on 26.4: `CreeperGameTest.afterRunningOffInTheOpenItPauses`** (2 of 6 full milestone runs, never alone): a creeper run at in the open sometimes stops 11-12 blocks off instead of past 14. Its failure message now prints the mind, positions and path; find where the run-off ends early (`specs/quality/test-isolation.md`).
+- **Flaky: `SpiderGameTest.hitsBreakTheGrip`** (once in 9 full runs on 2026-12-10): the player still had a vehicle after the spider was gone. The message now names it; read the next failure (`specs/quality/test-isolation.md`).
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
 - **Ancient Fabricators:** a test world station.

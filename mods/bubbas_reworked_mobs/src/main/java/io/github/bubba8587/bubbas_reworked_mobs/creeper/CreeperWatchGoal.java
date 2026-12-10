@@ -517,6 +517,8 @@ public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener
 
 	// --- steps and searches ---------------------------------------------------------------------------
 
+	private int emptyAway;
+
 	/** A step away from the target: the most directly away of a few vanilla away-spots, kept until reached or given up. */
 	private StepResult stepAway(LivingEntity target, int range, double speed, long now) {
 		if (step != null && step.subtract(creeper.position()).horizontalDistance() < CreeperTuning.STEP_REACHED) {
@@ -526,8 +528,14 @@ public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener
 		if (step == null) {
 			step = awaySpot(target, range, now);
 			if (step == null) {
+				// a random search: an empty roll is tried again for a moment before it counts
+				if (++emptyAway < CreeperTuning.AWAY_RETRY_TICKS) {
+					return StepResult.MOVING;
+				}
+				emptyAway = 0;
 				return StepResult.NO_SPOT;
 			}
+			emptyAway = 0;
 			stepKey = BlockPos.containing(step);
 			toStep.startNew();
 		}

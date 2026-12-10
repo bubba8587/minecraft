@@ -86,6 +86,8 @@ public final class CreeperTuning {
 	public static final int STEP_FORGET_TICKS = 100;
 	/** Away spots (vanilla's DefaultRandomPos) compared per step: the most directly away wins. */
 	public static final int AWAY_CANDIDATES = 5;
+	/** Ticks of empty away-spot searches in a row before a step away counts as nowhere to go. */
+	public static final int AWAY_RETRY_TICKS = 10;
 	/** A step counts as reached this close (horizontal). */
 	public static final double STEP_REACHED = 1.2;
 

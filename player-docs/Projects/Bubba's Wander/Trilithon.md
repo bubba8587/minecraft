@@ -16,7 +16,7 @@ A **trilithon** is two stone pillars standing a block apart whose lintel has fal
 
 ## Generation
 
-- Two pillars 3 blocks tall, a block apart, in biome-matched stone (sandstone, smooth, cut and chiseled sandstone in deserts and on beaches; red sandstone variants in badlands; calcite, diorite, stone and cobblestone in snowy biomes; stone, mossy cobblestone and cobblestone elsewhere).
+- Two pillars 3 blocks tall, a block apart, in biome-matched stone (sandstone, smooth, cut and chiseled sandstone in deserts and on beaches; red sandstone variants in badlands; calcite, polished calcite, polished calcite bricks, calcite pillars and diorite in snowy biomes; stone, mossy cobblestone and cobblestone elsewhere).
 - The fallen lintel lies on the ground 2 blocks to one side, as a row of three blocks or three slabs (about half the time each).
 - Rarity, next to vanilla: see [[Wander Sites#Rarity]].
 

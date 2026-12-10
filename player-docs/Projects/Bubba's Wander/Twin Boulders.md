@@ -16,7 +16,7 @@
 
 ## Generation
 
-- Each boulder is a 2 by 2 of blocks with one more block on top, built from biome-matched stone (sandstone, smooth, cut and chiseled sandstone in deserts and on beaches; red sandstone variants in badlands; calcite, diorite, stone and cobblestone in snowy biomes; mossy cobblestone, cobblestone and stone elsewhere).
+- Each boulder is a 2 by 2 of blocks with one more block on top, built from biome-matched stone (sandstone, smooth, cut and chiseled sandstone in deserts and on beaches; red sandstone variants in badlands; calcite, polished calcite, polished calcite bricks, calcite pillars and diorite in snowy biomes; mossy cobblestone, cobblestone and stone elsewhere).
 - Both boulders are built block for block the same, except for the one gap.
 - Rarity, next to vanilla: see [[Wander Sites#Rarity]].
 

@@ -7,7 +7,7 @@
 > |---|---|
 > | **Type** | [[Wander Sites|Wander site]] (a structure) |
 > | **Generates** | Aerial courses launching off mountainsides (ground at height 100 or more); single rings on cliff edges and sea stacks |
-> | **Built from** | Weathered biome-matched stone: stone, cobble and andesite; sandstone in deserts; red sandstone in badlands |
+> | **Built from** | Weathered biome-matched stone: stone, cobble and andesite; sandstone in deserts; red sandstone in badlands; snow bricks in snowy biomes |
 > | **Solved by** | Flying through every ring with an Elytra (or a Glider) without touching the ground or water |
 > | **Pays** | 1 [[Wanderite]], once |
 > | **Rarity** | About 1 in 6,900 chunks; about half are full courses (1 in 13,000 chunks). Courses gather in hills and mountains. Nothing else from this mod comes within 64 blocks of a ring |

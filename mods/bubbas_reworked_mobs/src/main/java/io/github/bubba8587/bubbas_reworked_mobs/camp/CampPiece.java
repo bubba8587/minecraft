@@ -832,9 +832,18 @@ public class CampPiece extends StructurePiece {
 			}
 		}
 		// fence sides from their real neighbours (the throne is built after the fence tidy)
+		// and a neighbouring chunk's, built earlier, whose throne block lands here
 		for (BlockPos at : throneFences) {
 			if (b.inside(at.getX(), at.getY(), at.getZ())) {
 				b.put(at.getX(), at.getY(), at.getZ(), b.joined(at, b.level().getBlockState(at)));
+			} else if (b.inReach(at.getX(), at.getZ()) && b.level().ensureCanWrite(at)) {
+				BlockState there = b.level().getBlockState(at);
+				if (there.getBlock() instanceof net.minecraft.world.level.block.FenceBlock) {
+					BlockState fixed = b.joined(at, there);
+					if (fixed != there) {
+						b.level().setBlock(at, fixed, ClippedBuild.FLAGS);
+					}
+				}
 			}
 		}
 		io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins.placeCushions(b.level(), new BlockPos(t.x, y0 + 1, t.z), t.facing,

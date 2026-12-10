@@ -1032,6 +1032,25 @@ public class CampsGameTest {
 		helper.succeed();
 	}
 
+	/** An outpost built at every offset to the chunk grid, along x and along z: its fences join across every chunk border (the throne is built after the fence tidy). */
+	@GameTest(structure = FIELD, maxTicks = 20)
+	public void outpostFencesJoinAtEveryChunkOffset(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		List<String> faults = new ArrayList<>();
+		for (int axis = 0; axis < 2; axis++) {
+			for (int d = -8; d < 8; d++) {
+				resetField(helper);
+				BlockPos at = helper.absolutePos(new BlockPos(16 + (axis == 0 ? d : 0), 8, 24 + (axis == 1 ? d : 0)));
+				CampPiece piece = CampCommand.build(level, at, CampKind.PIGLIN, CampTuning.Size.LARGE, 0L);
+				for (String f : fenceFaults(level, piece.getBoundingBox())) {
+					faults.add("centre " + piece.centre().toShortString() + ": " + f);
+				}
+			}
+		}
+		helper.assertTrue(faults.isEmpty(), faults.size() + " fence faults, e.g. " + faults.subList(0, Math.min(4, faults.size())));
+		helper.succeed();
+	}
+
 	/**
 	 * Built chunk by chunk under a canopy, as worldgen does, no camp reads a chunk outside the write reach of the chunk
 	 * being built (vanilla logs "Detected unsafe terrain read during worldgen" for those).
@@ -1153,7 +1172,7 @@ public class CampsGameTest {
 		List<String> loose = unsupported(helper, piece.getBoundingBox());
 		helper.assertTrue(loose.isEmpty(), what + ": blocks that would pop off: " + loose.subList(0, Math.min(12, loose.size())));
 		List<String> fences = fenceFaults(level, piece.getBoundingBox());
-		helper.assertTrue(fences.isEmpty(), what + ": fence faults " + fences.subList(0, Math.min(8, fences.size())));
+		helper.assertTrue(fences.isEmpty(), what + " (seed " + seed + ", centre " + piece.centre().toShortString() + "): fence faults " + fences.subList(0, Math.min(8, fences.size())));
 		String walk = Walks.zombie(level, e[0], e[1], 1.0, 0);
 		helper.assertTrue(walk == null, what + " (seed " + seed + ") should be walkable from " + e[0].toShortString() + " to " + e[1].toShortString() + ": " + walk);
 		helper.succeed();

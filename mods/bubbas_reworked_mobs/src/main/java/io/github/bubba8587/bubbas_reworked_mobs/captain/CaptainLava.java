@@ -128,16 +128,30 @@ final class CaptainLava {
 				continue;
 			}
 			BlockPos pos = BlockPos.containing(spot);
-			if (this.warnings.stream().noneMatch(w -> w.pos().equals(pos)) && clearForLava(level, pos)) {
+			if (this.free(level, pos)) {
 				return pos;
+			}
+		}
+		// its own lava spreading over the floor (vanilla's land search shuns lava): a floor spot under the flow
+		for (BlockPos pos : BlockPos.randomBetweenClosed(this.captain.getRandom(), CaptainTuning.LAVA_TRIES,
+				feet.getX() - CaptainTuning.LAVA_RANGE, feet.getY(), feet.getZ() - CaptainTuning.LAVA_RANGE,
+				feet.getX() + CaptainTuning.LAVA_RANGE, feet.getY(), feet.getZ() + CaptainTuning.LAVA_RANGE)) {
+			if (this.free(level, pos) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)) {
+				return pos.immutable();
 			}
 		}
 		return null;
 	}
 
+	private boolean free(Level level, BlockPos pos) {
+		return this.warnings.stream().noneMatch(w -> w.pos().equals(pos)) && clearForLava(level, pos);
+	}
+
+	/** Open, or only lava flowing over it: never a source. */
 	private static boolean clearForLava(Level level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
-		return level.getFluidState(pos).isEmpty() && state.canBeReplaced();
+		var fluid = level.getFluidState(pos);
+		return (fluid.isEmpty() || !fluid.isSource() && fluid.is(net.minecraft.tags.FluidTags.LAVA)) && state.canBeReplaced();
 	}
 
 	/** The lava wells up: a source in the Nether with mob griefing on; soul wisps anywhere else (the bucket's rule). */
