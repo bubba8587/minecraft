@@ -25,7 +25,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 
 - `../specs/mob-behavior.md`: every mob mind in every mod (Phases, the player-action table, traces).
 - `../specs/vanilla-subsystems.md`: vanilla's systems to use instead of hand-rolling.
-- `../specs/quality.md`: which test, reports, test suites, speed, CI, flaky tests; its parts: [tick budget](../specs/quality/tick-budget.md) (the busy scene), [test isolation](../specs/quality/test-isolation.md) (shared test code, test-writing rules, flakes found and fixed).
+- `../specs/quality.md`: which test, reports, test suites, speed, CI, flaky tests; its parts: [tick budget](../specs/quality/tick-budget.md) (the busy scene), [test isolation](../specs/quality/test-isolation.md) (shared test code, test-writing rules, flakes found and fixed), [multiplayer test plan](../specs/quality/multiplayer.md) (what to try with two players, and which an agent can check in a server test).
 - `../specs/build.md`: the Gradle build, shared code, scripts.
 - `../specs/textures.md`: 16x and 32x textures, credits, `texcheck.py`.
 - `../specs/prior-art.md`, `../specs/knowledge-base.md`, `../specs/compat.md`, `../specs/settings.md`, `../specs/copy-strings.md`, `../specs/advancements.md`: repo-wide rules for prior art, the knowledge base, compatibility, settings, player-facing text and advancements (one page per mod in `../specs/advancements/`).
