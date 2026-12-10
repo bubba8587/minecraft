@@ -275,6 +275,11 @@ public final class WanderingsTuning {
 	public static final float GLIDE_RING_CHIP = 0.2F;
 	public static final float GLIDE_RING_RUBBLE = 0.18F;
 	public static final int GLIDE_RING_RUBBLE_MAX = 3;
+	/** Share of a badlands ring's full blocks that are banded terracotta (the rest red sandstone). */
+	public static final float GLIDE_RING_TERRACOTTA = 0.7F;
+	/** Ring dressing: the share of rings bare, lightly and heavily overgrown (the rest heavy). */
+	public static final float GLIDE_DRESS_BARE = 0.45F;
+	public static final float GLIDE_DRESS_LIGHT = 0.35F;
 	public static final double GLIDE_RING_RADIUS = 2.6;
 	/** Glide rings: a pass crosses the ring's plane with the body's centre this close to the ring's (the opening's edge, 2.5, less half a player's width); the longest tick move counted (longer: a teleport). */
 	public static final double GLIDE_PASS_RADIUS = 2.2;

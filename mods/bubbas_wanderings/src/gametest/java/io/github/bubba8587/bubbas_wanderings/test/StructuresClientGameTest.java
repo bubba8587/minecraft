@@ -160,6 +160,26 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 				shot(context, sp, server, c.subtract(flown.scale(11)), c, tiltedNames[i] + "-along");
 				shot(context, sp, server, c.add(across.scale(11)), c, tiltedNames[i] + "-side");
 			}
+			// Overgrown rings by biome (heavy dressing), each floating over its own biome.
+			long heavy = 0;
+			while (io.github.bubba8587.bubbas_wanderings.structure.GlideRingDressing.intensity(heavy) != 2) {
+				heavy++;
+			}
+			long heavySeed = heavy;
+			String[] biomes = {"plains", "cherry_grove", "snowy_slopes", "badlands", "desert"};
+			for (int i = 0; i < biomes.length; i++) {
+				BlockPos centre = base.offset(-60 - 30 * i, 12, 140);
+				String biome = biomes[i];
+				server.runCommand(String.format(Locale.ROOT, "fillbiome %d %d %d %d %d %d minecraft:%s", centre.getX() - 8, centre.getY() - 10, centre.getZ() - 8,
+						centre.getX() + 8, centre.getY() + 8, centre.getZ() + 8, biome));
+				server.runOnServer(s -> {
+					ServerLevel level = s.overworld();
+					int style = io.github.bubba8587.bubbas_wanderings.structure.ModStructures.stone(level.getBiome(centre));
+					new io.github.bubba8587.bubbas_wanderings.structure.GlideRingPiece(centre, centre, 0, style, true, heavySeed, List.of()).buildNow(level);
+				});
+				Vec3 c = Vec3.atCenterOf(centre);
+				shot(context, sp, server, c.add(-7, -1, -9), c, "structures-glide-ring-overgrown-" + biome);
+			}
 		}
 	}
 

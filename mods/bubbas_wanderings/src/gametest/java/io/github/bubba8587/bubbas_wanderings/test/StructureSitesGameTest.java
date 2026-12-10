@@ -325,6 +325,49 @@ public class StructureSitesGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * A heavily overgrown floating ring (the test world's plains: moss, plants, vines, lichen) keeps its flight path clear;
+	 * a bare ring grows nothing.
+	 */
+	public void glideRingsOvergrowOutsideTheFlightPath(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		long heavy = 0;
+		long bare = 0;
+		while (io.github.bubba8587.bubbas_wanderings.structure.GlideRingDressing.intensity(heavy) != 2) {
+			heavy++;
+		}
+		while (io.github.bubba8587.bubbas_wanderings.structure.GlideRingDressing.intensity(bare) != 0) {
+			bare++;
+		}
+		BlockPos base = farSpot(helper, 6);
+		int[] growth = new int[2];
+		for (int i = 0; i < 2; i++) {
+			BlockPos c = base.offset(i * 32, 0, 0).atY(level.getMinY() + 140);
+			for (int cx = -1; cx <= 1; cx++) {
+				for (int cz = -1; cz <= 1; cz++) {
+					level.getChunk((c.getX() >> 4) + cx, (c.getZ() >> 4) + cz);
+				}
+			}
+			BlockPos.betweenClosed(c.offset(-8, -8, -8), c.offset(8, 8, 8)).forEach(p -> level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState()));
+			new GlideRingPiece(c, c, GlideCourse.octant(0, 1), 0, true, i == 0 ? heavy : bare, List.of()).buildNow(level);
+			for (BlockPos p : BlockPos.betweenClosed(c.offset(-6, -8, -6), c.offset(6, 6, 6))) {
+				net.minecraft.world.level.block.state.BlockState st = level.getBlockState(p);
+				if (st.is(Blocks.MOSS_BLOCK) || st.is(Blocks.MOSS_CARPET) || st.is(Blocks.VINE) || st.is(Blocks.GLOW_LICHEN) || st.is(Blocks.SHORT_GRASS)
+						|| st.is(Blocks.FERN) || st.is(Blocks.CAVE_VINES) || st.is(Blocks.CAVE_VINES_PLANT) || st.is(Blocks.PALE_HANGING_MOSS)
+						|| st.is(net.minecraft.tags.BlockTags.LEAVES) || st.is(Blocks.FIREFLY_BUSH)) {
+					growth[i]++;
+				}
+				net.minecraft.world.phys.Vec3 d = net.minecraft.world.phys.Vec3.atCenterOf(p).subtract(net.minecraft.world.phys.Vec3.atCenterOf(c));
+				if (Math.hypot(d.x, d.y) < io.github.bubba8587.bubbas_wanderings.WanderingsTuning.GLIDE_RING_RADIUS && Math.abs(d.z) <= 2.5) {
+					helper.assertTrue(st.isAir(), "the flight path through the " + (i == 0 ? "overgrown" : "bare") + " ring is blocked at " + p.subtract(c).toShortString() + ": " + st);
+				}
+			}
+		}
+		helper.assertTrue(growth[0] >= 8, "a heavily overgrown ring grows something, got " + growth[0]);
+		helper.assertTrue(growth[1] == 0, "a bare ring grows nothing, got " + growth[1]);
+		helper.succeed();
+	}
+
 	/** Real elytra flight (vanilla's glide physics, no keys held): launched through a ring's opening pays once; the same glide 4 blocks to its side pays nothing. */
 	public void realGlideThroughARingPays(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
@@ -485,6 +528,7 @@ public class StructureSitesGameTest {
 	}
 
 	/** A spot far from every test area for one milestone test's structure (n keeps one test's spots apart). */
+	/** A spot 4,000 blocks out, 400 more per {@code n}: each test that builds far away has its own n (0 to 6 taken). */
 	private static BlockPos farSpot(GameTestHelper helper, int n) {
 		BlockPos a = helper.absolutePos(BlockPos.ZERO);
 		return new BlockPos(a.getX() + 4000 + n * 400, a.getY(), a.getZ() + 4000);

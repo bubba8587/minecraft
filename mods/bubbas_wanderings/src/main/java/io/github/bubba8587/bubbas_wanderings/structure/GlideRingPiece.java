@@ -100,6 +100,26 @@ public class GlideRingPiece extends StructurePiece {
 		tag.putLongArray("Rings", raw);
 	}
 
+	BlockPos center() {
+		return center;
+	}
+
+	int facing() {
+		return octant;
+	}
+
+	boolean floating() {
+		return floating;
+	}
+
+	long seed() {
+		return seed;
+	}
+
+	int style() {
+		return style;
+	}
+
 	/** Builds the whole ring now, chunk by chunk as worldgen would (tests and test-world tools). */
 	public void buildNow(net.minecraft.server.level.ServerLevel level) {
 		io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.buildNow(level, this, center);
@@ -108,6 +128,11 @@ public class GlideRingPiece extends StructurePiece {
 	@Override
 	public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox chunkBB,
 			ChunkPos chunkPos, BlockPos referencePos) {
+		build(level, chunkBB);
+		GlideRingDressing.dress(this, level, chunkBB);
+	}
+
+	private void build(WorldGenLevel level, BoundingBox chunkBB) {
 		int s = Math.min(Math.max(0, style), FULL.size() - 1);
 		if (!floating && octant != GlideCourse.VERTICAL) {
 			ramp(level, chunkBB);
@@ -250,7 +275,7 @@ public class GlideRingPiece extends StructurePiece {
 							.setValue(StairBlock.HALF, lower ? Half.TOP : Half.BOTTOM)
 					: pick(SLABS.get(s), p, 2).defaultBlockState().setValue(SlabBlock.TYPE, lower ? SlabType.TOP : SlabType.BOTTOM);
 		} else {
-			state = pick(FULL.get(s), p, 1).defaultBlockState();
+			state = full(s, p, 1).defaultBlockState();
 		}
 		level.setBlock(p, state, io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
 		if (floating && lower && state.isSolidRender() && roll(p, 7) < WanderingsTuning.GLIDE_RING_RUBBLE) {
@@ -261,7 +286,7 @@ public class GlideRingPiece extends StructurePiece {
 					break;
 				}
 				BlockState rubble = i == hang ? pick(SLABS.get(s), q, 9).defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP)
-						: pick(FULL.get(s), q, 1).defaultBlockState();
+						: full(s, q, 1).defaultBlockState();
 				level.setBlock(q, rubble, io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
 			}
 		}
@@ -301,8 +326,31 @@ public class GlideRingPiece extends StructurePiece {
 			if (here.isSolidRender() && here.getFluidState().isEmpty()) {
 				return;
 			}
-			level.setBlock(p, pick(FULL.get(s), p, 4).defaultBlockState(), io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
+			level.setBlock(p, full(s, p, 4).defaultBlockState(), io.github.bubba8587.bubbas_wanderings.shared.world.CommandBuilds.PIECE_FLAGS);
 		}
+	}
+
+	/** Badlands rings' terracotta bands, by height, as the mesa cliffs stripe. */
+	private static final List<Block> BANDS = List.of(Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.ORANGE),
+			Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.ORANGE), Blocks.TERRACOTTA,
+			Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.YELLOW), Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.ORANGE),
+			Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.BROWN), Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.RED),
+			Blocks.TERRACOTTA, Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.WHITE),
+			Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY), Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.ORANGE));
+
+	/** A full block of the ring's stone; badlands rings are mostly terracotta banded by height. */
+	private Block full(int s, BlockPos p, int salt) {
+		if (s == SitePiece.RED_SANDSTONE && roll(p, 20 + salt) < WanderingsTuning.GLIDE_RING_TERRACOTTA) {
+			return BANDS.get(Math.floorMod(p.getY(), BANDS.size()));
+		}
+		return pick(FULL.get(s), p, salt);
+	}
+
+	/** Whether a block is part of this ring (its stone, chips, terracotta, or moss grown on it). */
+	boolean ringBlock(BlockState state) {
+		int s = Math.min(Math.max(0, style), FULL.size() - 1);
+		Block b = state.getBlock();
+		return FULL.get(s).contains(b) || STAIRS.get(s).contains(b) || SLABS.get(s).contains(b) || BANDS.contains(b) || b == Blocks.MOSS_BLOCK;
 	}
 
 	private <T> T pick(List<T> list, BlockPos p, int salt) {

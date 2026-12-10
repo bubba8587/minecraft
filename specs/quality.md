@@ -170,6 +170,7 @@ Open, oldest first. Each was seen to fail and then pass on a rerun. Since 2026-1
 - It works because a game test filter can list several selectors separated by commas (`-PgametestFilter='mod-test:a_*,mod-test:b_*'`), any of which a test may match (the shared test mixin `TestSelectionListMixin`).
 - Cost: about one suite run per step at its size, so roughly log2(classes) halvings of 4 runs each; for Reworked Mobs (45 classes) budget about an hour, in the background.
 - Wanderings, `StructuresMilestoneGameTest.lookThroughPlaced` (once in a full build on 2026-12-10: "one look-through site, got 0" at tick 0; 2 of 2 alone). Its `/place structure` far out may meet another test's site or an unloaded chunk; bisect if it recurs.
+- Wanderings, `BubbasWanderingsMilestoneGameTest.standingStonesStayInTheirChunk` (once in a full build on 2026-12-10: "a column whose ring touches a chunk border with room to fall across it" at tick 0; 2 of 2 alone).
 
 ## Vanilla tag parity
 

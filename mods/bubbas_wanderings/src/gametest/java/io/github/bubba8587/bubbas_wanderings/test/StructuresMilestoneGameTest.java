@@ -35,6 +35,11 @@ public class StructuresMilestoneGameTest {
 	}
 
 	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
+	public void glideRingsOvergrowOutsideTheFlightPath(GameTestHelper helper) {
+		new StructureSitesGameTest().glideRingsOvergrowOutsideTheFlightPath(helper);
+	}
+
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 20)
 	public void groundedRingCutsARampBehindIt(GameTestHelper helper) {
 		new StructureSitesGameTest().groundedRingCutsARampBehindIt(helper);
 	}
@@ -44,7 +49,7 @@ public class StructuresMilestoneGameTest {
 		new StructureSitesGameTest().realGlideThroughARingPays(helper);
 	}
 
-	/** Every biome glide arches spawn in, and the stone they're built of there; a biome in the tag but not here (or here but not in the tag) fails. */
+	/** Every biome glide arches spawn in, and the stone they're built of there (and, below, how they overgrow); a biome in the tag but not here (or here but not in the tag) fails. */
 	private static final java.util.Map<String, Integer> GLIDE_ARCH_STONE = java.util.Map.ofEntries(
 			java.util.Map.entry("badlands", SitePiece.RED_SANDSTONE), java.util.Map.entry("eroded_badlands", SitePiece.RED_SANDSTONE),
 			java.util.Map.entry("wooded_badlands", SitePiece.RED_SANDSTONE),
@@ -60,6 +65,29 @@ public class StructuresMilestoneGameTest {
 			java.util.Map.entry("ocean", SitePiece.STONE), java.util.Map.entry("deep_ocean", SitePiece.STONE), java.util.Map.entry("cold_ocean", SitePiece.STONE),
 			java.util.Map.entry("deep_cold_ocean", SitePiece.STONE), java.util.Map.entry("lukewarm_ocean", SitePiece.STONE), java.util.Map.entry("deep_lukewarm_ocean", SitePiece.STONE));
 
+	/** How rings overgrow in each biome they spawn in (GlideRingDressing.Theme names); every biome in the stone table is here too. */
+	private static final java.util.Map<String, String> GLIDE_ARCH_THEME = themes();
+
+	private static java.util.Map<String, String> themes() {
+		java.util.Map<String, String> m = new java.util.HashMap<>();
+		for (String b : java.util.List.of("snowy_plains", "snowy_beach", "snowy_slopes", "frozen_river", "frozen_peaks", "jagged_peaks", "grove", "frozen_ocean", "deep_frozen_ocean")) {
+			m.put(b, "SNOW");
+		}
+		for (String b : java.util.List.of("badlands", "eroded_badlands", "wooded_badlands", "desert", "beach", "warm_ocean", "savanna", "savanna_plateau", "windswept_savanna")) {
+			m.put(b, "DRY");
+		}
+		for (String b : java.util.List.of("ocean", "deep_ocean", "cold_ocean", "deep_cold_ocean", "lukewarm_ocean", "deep_lukewarm_ocean")) {
+			m.put(b, "SEA");
+		}
+		m.put("mushroom_fields", "MUSHROOM");
+		m.put("cherry_grove", "CHERRY");
+		m.put("meadow", "MEADOW");
+		for (String b : java.util.List.of("plains", "sunflower_plains", "stony_shore", "windswept_hills", "windswept_gravelly_hills", "windswept_forest", "stony_peaks", "river")) {
+			m.put(b, "LUSH");
+		}
+		return m;
+	}
+
 	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 1)
 	public void everyGlideArchBiomeHasItsStone(GameTestHelper helper) {
 		var biomes = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
@@ -72,6 +100,10 @@ public class StructuresMilestoneGameTest {
 			int got = ModStructures.stone(holder);
 			if (want == null || want != got) {
 				wrong.add(id + " builds " + got + (want == null ? " (not in the table)" : ", want " + want));
+			}
+			String theme = io.github.bubba8587.bubbas_wanderings.structure.GlideRingDressing.theme(holder, got).name();
+			if (!theme.equals(GLIDE_ARCH_THEME.get(id))) {
+				wrong.add(id + " overgrows " + theme + ", want " + GLIDE_ARCH_THEME.get(id));
 			}
 		});
 		for (String id : GLIDE_ARCH_STONE.keySet()) {
