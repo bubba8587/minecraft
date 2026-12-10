@@ -15,9 +15,11 @@ Part of the [test world spec](README.md). Reached via the hub click sign at `(-5
 - **The Glimmer Cave** (`wing_glimmer.mcfunction`, x 112..132, z 6..26):
   - Sealed dark deepslate brick room (`x 114..126, z 10..22`) with oak door, live Glimmer inside, kit chest (Allay spawn eggs, Glowstone Dust, Glimmer spawn eggs).
 - **Wandering NPCs Plaza** (`wing_wanderers.mcfunction`, x 138..164, z 6..24):
-  - Spruce boardwalk with labeled stalls for **Wandering Explorer**, **Wandering Apothecary**, **Wandering Drover**, and vanilla **Wandering Trader**, plus a chest stocked with emeralds, maps, banners, reagents, pastoral goods, spawn eggs, Wanderite and Blocks of Wanderite (for the Wanderite trade tier).
+  - Spruce boardwalk with labeled stalls for **Wandering Explorer**, **Wandering Apothecary**, **Wandering Drover**, and vanilla **Wandering Trader**, each with the two animals it brings on leads (the Explorer's chested mules, the Drover's goat and frog, trader llamas for the other two; leashed to the NPC by UUID, so they stay while it does), plus a chest stocked with emeralds, maps, banners, reagents, pastoral goods, spawn eggs, Wanderite and Blocks of Wanderite (for the Wanderite trade tier).
 - **Lava Fishing & Reworked Mining** (`wing_mining_fishing.mcfunction`, x 166..184, z 6..24):
   - Regular Lava and Soulfire Lava pools with Fire Fishing & Soulguard rods and sample lava fish.
   - Stone/deepslate/ore test walls with every pickaxe tier (Wood through Netherite, including Quartz) and Quartz armor.
+
+- **Spider lair** (`lair.mcfunction`, x 193..237, z -25..19, own forceload `188 -30 242 24`): a jungle lair built by `spider lair` at (215, -60, -3), with a path and sign at its west edge (192, 2). Its giant comes out when a player walks near.
 
 Screenshot tour: the `newwing` part of `TestWorldShots` ([screenshots](screenshots.md)).

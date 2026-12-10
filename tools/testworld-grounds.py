@@ -778,13 +778,26 @@ info(26, -60, 64, stand(8), "Beacon Yard", "dark_aqua", "put a gem in;", "the py
 for x in (21, 29, 37):
     for z in (66, 74, 86):
         c(f"setblock {x} -55 {z} minecraft:light[level=15]")
+# the yard's wall, a gate at the path (x 27..28) and open to the east where the light-calm rings are (z 78..92)
+c("fill 19 -60 63 38 -60 63 minecraft:stone_brick_wall")
+c("fill 27 -60 63 28 -60 63 minecraft:air")
+c("fill 19 -60 87 38 -60 87 minecraft:stone_brick_wall")
+c("fill 19 -60 64 19 -60 86 minecraft:stone_brick_wall")
+c("fill 38 -60 64 38 -60 77 minecraft:stone_brick_wall")
 
 # poison trap
+# its area's edge (x -60..-20, z 68..108) walled in see-through lime glass, 2 high, open at the entrance (x -37..-34)
+c("forceload add -64 64 -49 111")
+c("fill -60 -60 68 -20 -59 68 minecraft:lime_stained_glass")
+c("fill -37 -60 68 -34 -59 68 minecraft:air")
+c("fill -60 -60 108 -20 -59 108 minecraft:lime_stained_glass")
+c("fill -60 -60 69 -60 -59 107 minecraft:lime_stained_glass")
+c("fill -20 -60 69 -20 -59 107 minecraft:lime_stained_glass")
 POISON = '{"bubbas_reworked_beacons:item":{id:"bubbas_infused_gems:gem",count:1,components:{"bubbas_infused_gems:gem":{effect:"minecraft:poison",infusion:6,tier:3,main:1.0f}}}}'
 c("fill -41 -60 87 -39 -60 89 minecraft:iron_block")
 c(f"setblock -40 -59 88 minecraft:beacon{POISON}")
 path(-36, 52, -35, 66)
-sign(-36, -60, 67, stand(8), [("DANGER", "dark_red", True), "Poison beacon:", "past this sign", "all is poisoned"])
+sign(-36, -60, 67, stand(8), [("DANGER", "dark_red", True), "Poison beacon:", "inside the lime", "glass: poisoned"])
 sign(-19, -60, 84, stand(12), [("DANGER", "dark_red", True), "Poison beacon", "zone to the", "west"])
 c("fill -44 -60 79 -36 -60 83 minecraft:oak_fence outline")
 c('summon minecraft:pig -42.5 -60 81.5 {Tags:["tw_trap"],NoAI:1b,Silent:1b,PersistenceRequired:1b}')

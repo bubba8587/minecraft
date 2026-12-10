@@ -80,7 +80,7 @@ public class TestWorldShots implements FabricClientGameTest {
 	/**
 	 * Whether this part of the tour runs: `-PclientTests=cairns,creepers` photographs only those stations (each part
 	 * still loads the world, ~20 s); without the property (or with -PmilestoneTests alone) every part runs. Parts: hub,
-	 * preview, creepers, cairns, graveyard, loot, arena, crafting, tower, gems, grounds, showcase, newwing.
+	 * creepers, cairns, graveyard, loot, arena, crafting, tower, gems, grounds, showcase, newwing.
 	 */
 	private static boolean part(String name) {
 		String only = System.getProperty("bubba.clientTests", "").trim();
@@ -95,11 +95,6 @@ public class TestWorldShots implements FabricClientGameTest {
 			shot("hub_signs_left", -3, -58.6, 6.2, -3, -59.5, 3.5);
 			shot("hub_signs_right", 4.5, -58.6, 6.2, 4.5, -59.5, 3.5);
 			shot("hub_fresh_copy_sign", 7.5, -58.6, 7.2, 7.5, -59.5, 5.5);
-		}
-		if (part("preview")) {
-			shot("cairn_front", 12.5, -53, 5.5, 12.5, -53.5, -7);
-			shot("cairn_angle", 3.5, -51.5, 1, 12.5, -54, -7);
-			shot("cairn_side", 24, -51.5, -12, 12.5, -54, -7);
 		}
 		if (part("creepers")) {
 			// Creeper grove: x 52..82, z -14..16, east of the gems station; signs on the viewing strip x 52..56.
@@ -202,7 +197,7 @@ public class TestWorldShots implements FabricClientGameTest {
 		}
 		if (part("showcase")) {
 			// Showcase (far south): totems strip, lava and geyser, then the plateau's yards, camps and spiders.
-			shot("showcase_strip", -16, -55, 95, -36, -60.5, 101);
+			shot("showcase_strip", 4, -55, 94, -11, -60.5, 101);
 			shot("showcase_lava", 18, -56, 92, 18, -61.5, 100.5);
 			shot("showcase_geyser", 34, -56, 93, 34, -61.5, 100);
 			generators();
@@ -214,7 +209,6 @@ public class TestWorldShots implements FabricClientGameTest {
 			shot("showcase_camp_skeleton", -34, -45, 199, -34, -51, 212);
 			shot("showcase_camp_bogged", 39, -45, 199, 39, -51, 212);
 			shot("showcase_nest_cave", 27, -49.4, 241, 27, -41, 247);
-			shot("showcase_giant_grove", -33, -47, 233, -33, -46, 246);
 		}
 		if (part("newwing")) {
 			newWing();
@@ -243,6 +237,10 @@ public class TestWorldShots implements FabricClientGameTest {
 		// Wanderers plaza (x 138..164, z 6..24): the four stalls and their signs.
 		shot("newwing_wanderers_plaza", 151, -54, 3, 151, -59, 14);
 		shot("newwing_wanderers_signs", 151, -57.6, 8, 151, -59.5, 12);
+		shot("newwing_wanderers_animals", 151, -56, 24, 151, -59.5, 15);
+		// The spider lair east of the wing (lair.mcfunction): from its way in, and up from its glade.
+		shot("newwing_spider_lair", 190, -46, -3, 215, -50, -3);
+		shot("newwing_spider_lair_glade", 215.5, -58.4, -6.5, 215.5, -44, -3);
 		chest("newwing_wanderers_chest", 152, -60, 7);
 		// Lava fishing and Reworked Mining (x 166..184, z 6..24).
 		shot("newwing_lava_fishing", 171.5, -54, 6, 171.5, -61, 12.5);

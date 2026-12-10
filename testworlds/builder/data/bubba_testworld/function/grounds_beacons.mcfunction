@@ -34,10 +34,21 @@ setblock 29 -55 86 minecraft:light[level=15]
 setblock 37 -55 66 minecraft:light[level=15]
 setblock 37 -55 74 minecraft:light[level=15]
 setblock 37 -55 86 minecraft:light[level=15]
+fill 19 -60 63 38 -60 63 minecraft:stone_brick_wall
+fill 27 -60 63 28 -60 63 minecraft:air
+fill 19 -60 87 38 -60 87 minecraft:stone_brick_wall
+fill 19 -60 64 19 -60 86 minecraft:stone_brick_wall
+fill 38 -60 64 38 -60 77 minecraft:stone_brick_wall
+forceload add -64 64 -49 111
+fill -60 -60 68 -20 -59 68 minecraft:lime_stained_glass
+fill -37 -60 68 -34 -59 68 minecraft:air
+fill -60 -60 108 -20 -59 108 minecraft:lime_stained_glass
+fill -60 -60 69 -60 -59 107 minecraft:lime_stained_glass
+fill -20 -60 69 -20 -59 107 minecraft:lime_stained_glass
 fill -41 -60 87 -39 -60 89 minecraft:iron_block
 setblock -40 -59 88 minecraft:beacon{"bubbas_reworked_beacons:item":{id:"bubbas_infused_gems:gem",count:1,components:{"bubbas_infused_gems:gem":{effect:"minecraft:poison",infusion:6,tier:3,main:1.0f}}}}
 fill -36 -61 52 -35 -61 66 minecraft:dirt_path replace minecraft:grass_block
-setblock -36 -60 67 minecraft:oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:[{text:"DANGER",bold:true,color:"dark_red"},{text:"Poison beacon:"},{text:"past this sign"},{text:"all is poisoned"}]}}
+setblock -36 -60 67 minecraft:oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:[{text:"DANGER",bold:true,color:"dark_red"},{text:"Poison beacon:"},{text:"inside the lime"},{text:"glass: poisoned"}]}}
 setblock -19 -60 84 minecraft:oak_sign[rotation=12]{is_waxed:1b,front_text:{messages:[{text:"DANGER",bold:true,color:"dark_red"},{text:"Poison beacon"},{text:"zone to the"},{text:"west"}]}}
 fill -44 -60 79 -36 -60 83 minecraft:oak_fence outline
 summon minecraft:pig -42.5 -60 81.5 {Tags:["tw_trap"],NoAI:1b,Silent:1b,PersistenceRequired:1b}

@@ -3,7 +3,7 @@
 
 Part of the [test world spec](README.md).
 
-- **Beacon yard** x 20..37, z 64..86 (path x 27..28 from avenue C, z 52..68; info sign at (26, 64)). Sky beacons on iron pyramids, beacon on top, all starting empty:
+- **Beacon yard** x 20..37, z 64..86 (path x 27..28 from avenue C, z 52..68; info sign at (26, 64)), walled in by a stone brick wall on x 19 and 38 and z 63 and 87, with a gate at the path (x 27..28) and open on the east at z 78..92 toward the light-calm rings, whose west-facing signs must stay readable and clickable. Sky beacons on iron pyramids, beacon on top, all starting empty:
 
   | Layers | Centre | Beacon | Sign | Chest |
   |---|---|---|---|---|
@@ -15,7 +15,7 @@ Part of the [test world spec](README.md).
   - Each sign: layers, "up to Power I/III/V/VI", range 20/30/40/50.
   - Each chest: finished gems of Speed, Regeneration, Jump Boost, Night Vision, Strength, Resistance, Fire Resistance, Slow Falling, Haste, perfect (Base Power VI, top row) and Base Power V (second row); plus amethyst shards, quartz, diamonds and nether stars, the standalone payments. Infused Gems switches those payments off, so they show the "no" case.
 - **Poison trap zone:** a 1-layer sky beacon at (-40, -59, 88) loaded with a perfect Poison gem (block entity NBT `"bubbas_reworked_beacons:item"`), capped to Base Power I.
-  - Its area is x -60..-20, z 68..108, full height; nothing else is in it.
+  - Its area is x -60..-20, z 68..108, full height, edged exactly by a 2-high lime stained glass wall (open at the entrance, x -37..-34 on z 68), so you see when you step in; its west strip (x -64..-49) is forceloaded for the build. Nothing else is in it: the showcase's Herding pen, which stood inside it at x -46..-36 and was being poisoned, moved east to x -16..-6 (2026-12-10).
   - A NoAI pig, cow and zombie (tag `tw_trap`) in an oak fence pen x -44..-36, z 79..83 show it (the zombie, being undead, ignores Poison).
   - Warning signs at (-36, 67) (end of a path x -36..-35 from avenue C) and (-19, 84) (facing east).
 - **Bell lane** x 31..46, z 54 (row 3 east): a floor bell at (31, -60, 54), zombie sleepers lying at x 34, 40, 46 (3, 9 and 15 blocks: all inside the ~19-block wake radius).

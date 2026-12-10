@@ -4,13 +4,13 @@ forceload add -48 96 47 259
 # Flat strip z 96..106: every totem, a Herding pen, World Tweaks lava, a sulfur geyser and the stone generators
 setblock 7 -60 100 minecraft:chest[facing=north]{CustomName:"Every totem",Items:[{Slot:0b,id:"bubbas_totems_artifacts:totem_of_herding",count:1},{Slot:1b,id:"bubbas_totems_artifacts:totem_of_clear_skies",count:1},{Slot:2b,id:"bubbas_totems_artifacts:totem_of_gathering",count:1},{Slot:3b,id:"bubbas_totems_artifacts:totem_of_growth",count:1},{Slot:4b,id:"bubbas_totems_artifacts:totem_of_keeping",count:1},{Slot:5b,id:"bubbas_totems_artifacts:totem_of_seeking",count:1},{Slot:6b,id:"bubbas_totems_artifacts:totem_of_fortification",count:1},{Slot:7b,id:"bubbas_totems_artifacts:totem_of_warding",count:1},{Slot:8b,id:"bubbas_totems_artifacts:totem_of_the_beginning",count:1},{Slot:9b,id:"bubbas_totems_artifacts:totem_of_the_end",count:1},{Slot:10b,id:"bubbas_totems_artifacts:grave_talisman",count:1},{Slot:11b,id:"bubbas_totems_artifacts:totem_of_north_wind",count:1},{Slot:12b,id:"bubbas_totems_artifacts:chisel",count:1},{Slot:13b,id:"bubbas_totems_artifacts:relic_map_shred",count:1},{Slot:18b,id:"minecraft:wheat_seeds",count:32},{Slot:19b,id:"minecraft:oak_sapling",count:16},{Slot:20b,id:"minecraft:sugar_cane",count:16}]}
 setblock 7 -60 99 minecraft:oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:[{text:"Showcase",bold:true,color:"dark_purple"},"totems here;","pen W, lava E,","yards S on hill"]}}
-fill -46 -60 97 -36 -60 105 minecraft:oak_fence hollow
-fill -45 -60 98 -37 -60 104 minecraft:air
-summon minecraft:sheep -43 -60 100
-summon minecraft:sheep -41 -60 102
-summon minecraft:sheep -39 -60 100
-summon minecraft:cow -41 -60 99
-setblock -41 -60 96 minecraft:oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:[{text:"Herding pen",bold:true,color:"dark_purple"},"hold a Totem","of Herding",""]}}
+fill -16 -60 97 -6 -60 105 minecraft:oak_fence hollow
+fill -15 -60 98 -7 -60 104 minecraft:air
+summon minecraft:sheep -13 -60 100
+summon minecraft:sheep -11 -60 102
+summon minecraft:sheep -9 -60 100
+summon minecraft:cow -11 -60 99
+setblock -11 -60 96 minecraft:oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:[{text:"Herding pen",bold:true,color:"dark_purple"},"hold a Totem","of Herding",""]}}
 fill 13 -61 96 23 -61 105 minecraft:stone_bricks
 fill 14 -63 97 22 -63 104 minecraft:magma_block
 fill 14 -62 97 22 -61 104 minecraft:lava
@@ -109,18 +109,5 @@ fill 19 -52 239 35 -38 253 minecraft:stone hollow
 fill 26 -51 239 28 -49 239 minecraft:air
 execute positioned 27 -51 246 run bubbas_reworked_mobs spider nest
 setblock 27 -51 236 minecraft:oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:[{text:"Spider nest",bold:true,color:"dark_purple"},"in the cave:","walk under it","and look up"]}}
-# Spruce grove with a giant spider: six 10-high trunks 5 apart
-fill -40 -43 241 -36 -41 245 minecraft:spruce_leaves[persistent=true] keep
-fill -38 -51 243 -38 -42 243 minecraft:spruce_log
-fill -40 -43 246 -36 -41 250 minecraft:spruce_leaves[persistent=true] keep
-fill -38 -51 248 -38 -42 248 minecraft:spruce_log
-fill -35 -43 241 -31 -41 245 minecraft:spruce_leaves[persistent=true] keep
-fill -33 -51 243 -33 -42 243 minecraft:spruce_log
-fill -35 -43 246 -31 -41 250 minecraft:spruce_leaves[persistent=true] keep
-fill -33 -51 248 -33 -42 248 minecraft:spruce_log
-fill -30 -43 241 -26 -41 245 minecraft:spruce_leaves[persistent=true] keep
-fill -28 -51 243 -28 -42 243 minecraft:spruce_log
-fill -30 -43 246 -26 -41 250 minecraft:spruce_leaves[persistent=true] keep
-fill -28 -51 248 -28 -42 248 minecraft:spruce_log
-execute positioned -33 -51 246 run bubbas_reworked_mobs spider giant
-setblock -33 -51 236 minecraft:oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:[{text:"Giant spider",bold:true,color:"dark_purple"},"its webs slow","you; it takes","livestock"]}}
+# Giant spiders come only from lairs: the lair is east of the New Wing (lair.mcfunction)
+setblock -33 -51 236 minecraft:oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:[{text:"Giant spiders",bold:true,color:"dark_purple"},"live in lairs:","east of the","New Wing"]}}
