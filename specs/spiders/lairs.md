@@ -27,7 +27,7 @@ Part of the [Reworked Mobs: spiders spec](README.md). Giant spiders come only fr
 - **Woken** (a survival or adventure player within 48 blocks, every chunk of the lair loaded), the first time:
   - its **spun webs** go up, crowded in the middle: the home web 10 up over the centre, 6 more 3 out round it (8-11 up), one across every gap between trees (the giant's 5-web cap doesn't apply to these);
   - **2 cocooned animals** (pig, sheep or chicken) hang from the web roof;
-  - **its giant comes out** in the glade: persistent (never despawns), holding the lair's 2x2 chunks as its [territory](territories.md) with the lair's webs as its own.
+  - **its giant comes out** in the glade: persistent (never despawns), holding the 3x3 chunks centred on the lair's as its [territory](territories.md) (its whole 22-block reach) with the lair's webs as its own.
 - **Coming back** (like a camp): a lair with no giant and at least one web standing rolls each new day, while nobody is within 96 blocks, a 1 in 3 chance of a new giant, which comes out the next time someone is near.
 - **Clearing it:** tearing down every web (3 hits, shears or fire each; the giant's own new webs count too) clears the lair for good. A cleared lair never gets another giant. The cue: a low spider death shriek and a vault powering down, a burst of silk, 600 flakes of drifting white ash and a ring of puffs round the glade. Any web torn down anywhere now puffs silk along its strands.
 - **Advancements** (Wild tab): *Walk Into My Parlour* (step into a lair; vanilla's location trigger on the structure), *Itsy Bitsy* (slay a giant spider; now under it), *Spring Cleaning* (goal: tear down every web in a lair; everyone within 8 blocks of the lair's square).

@@ -44,6 +44,7 @@ public final class SpiderTerritories {
 				UUIDUtil.CODEC.fieldOf("owner").forGetter(t -> t.owner),
 				Codec.INT.fieldOf("min_x").forGetter(t -> t.minX),
 				Codec.INT.fieldOf("min_z").forGetter(t -> t.minZ),
+				Codec.INT.optionalFieldOf("span", 2).forGetter(t -> t.span),
 				WebSpot.CODEC.listOf().fieldOf("webs").forGetter(t -> List.copyOf(t.webs)),
 				Codec.LONG.optionalFieldOf("last_seen").forGetter(t -> t.lastSeen)).apply(i, Territory::new));
 
@@ -51,15 +52,18 @@ public final class SpiderTerritories {
 		/** Chunk coordinates of the square's lowest corner chunk. */
 		public final int minX;
 		public final int minZ;
+		/** The square's width in chunks: 2 for a nest's giant, 3 round a lair. */
+		public final int span;
 		final List<WebSpot> webs;
 		int missingTicks;
 		/** The chunk its giant was last seen in (packed), if it has been seen. */
 		Optional<Long> lastSeen;
 
-		Territory(UUID owner, int minX, int minZ, List<WebSpot> webs, Optional<Long> lastSeen) {
+		Territory(UUID owner, int minX, int minZ, int span, List<WebSpot> webs, Optional<Long> lastSeen) {
 			this.owner = owner;
 			this.minX = minX;
 			this.minZ = minZ;
+			this.span = span;
 			this.webs = new ArrayList<>(webs);
 			this.lastSeen = lastSeen;
 		}
@@ -71,16 +75,20 @@ public final class SpiderTerritories {
 		public boolean contains(BlockPos pos) {
 			int cx = pos.getX() >> 4;
 			int cz = pos.getZ() >> 4;
-			return cx >= minX && cx <= minX + 1 && cz >= minZ && cz <= minZ + 1;
+			return cx >= minX && cx < minX + span && cz >= minZ && cz < minZ + span;
 		}
 
 		/** The square's block box from {@code minY} to {@code maxY}. */
 		public AABB box(double minY, double maxY) {
-			return new AABB(minX << 4, minY, minZ << 4, (minX + 2) << 4, maxY, (minZ + 2) << 4);
+			return new AABB(minX << 4, minY, minZ << 4, (minX + span) << 4, maxY, (minZ + span) << 4);
 		}
 
 		long[] chunks() {
-			return new long[] {ChunkPos.pack(minX, minZ), ChunkPos.pack(minX + 1, minZ), ChunkPos.pack(minX, minZ + 1), ChunkPos.pack(minX + 1, minZ + 1)};
+			long[] out = new long[span * span];
+			for (int i = 0; i < out.length; i++) {
+				out[i] = ChunkPos.pack(minX + i % span, minZ + i / span);
+			}
+			return out;
 		}
 	}
 
@@ -119,7 +127,7 @@ public final class SpiderTerritories {
 			List<Territory> saved = l.getAttached(SAVED);
 			if (saved != null) {
 				for (Territory t : saved) {
-					claims.put(new Territory(t.owner, t.minX, t.minZ, t.webs, t.lastSeen));
+					claims.put(new Territory(t.owner, t.minX, t.minZ, t.span, t.webs, t.lastSeen));
 				}
 			}
 			return claims;
@@ -172,7 +180,7 @@ public final class SpiderTerritories {
 		int oz = pz == cz ? cz - 1 : cz;
 		int[][] squares = {{px, pz}, {ox, pz}, {px, oz}, {ox, oz}};
 		for (int[] sq : squares) {
-			Territory t = new Territory(owner, sq[0], sq[1], List.of(new WebSpot(home.getUUID(), hub)), Optional.of(ChunkPos.pack(hub)));
+			Territory t = new Territory(owner, sq[0], sq[1], 2, List.of(new WebSpot(home.getUUID(), hub)), Optional.of(ChunkPos.pack(hub)));
 			boolean free = true;
 			for (long c : t.chunks()) {
 				Territory other = claims.byChunk.get(c);
@@ -191,13 +199,13 @@ public final class SpiderTerritories {
 	}
 
 	/** Claims the given 2x2-chunk square for {@code owner} with {@code webs} (home first), over any claim there (a lair's giant). */
-	public static Territory claimSquare(ServerLevel level, UUID owner, int minX, int minZ, List<WebSpot> webs) {
+	public static Territory claimSquare(ServerLevel level, UUID owner, int minX, int minZ, int span, List<WebSpot> webs) {
 		Claims claims = claims(level);
 		Territory had = claims.byOwner.get(owner);
 		if (had != null) {
 			claims.remove(had);
 		}
-		Territory t = new Territory(owner, minX, minZ, webs, Optional.empty());
+		Territory t = new Territory(owner, minX, minZ, span, webs, Optional.empty());
 		for (long c : t.chunks()) {
 			Territory other = claims.byChunk.get(c);
 			if (other != null) {

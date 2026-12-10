@@ -86,7 +86,7 @@ if ($Mods -contains "bubbas_reworked_mobs") {
 	$stormies = Get-ChildItem (Join-Path $root "vendor\stormies-spiders\build\libs") -Filter "stormiespiders-*.jar" |
 		Where-Object { $_.Name -notmatch "sources" -and $_.Name -like "*+$mcVersion-*.jar" } | Sort-Object LastWriteTime | Select-Object -Last 1
 	if (-not $stormies) { throw "No Stormie's Spiders jar for $mcVersion in vendor\stormies-spiders\build\libs." }
-	Get-ChildItem $target -Filter "*stormies*spiders*.jar" | Remove-Item -Confirm:$false
+	Get-ChildItem $target -Filter "*stormie*spiders*.jar" | Remove-Item -Confirm:$false
 	Copy-Item $stormies.FullName -Destination $target
 }
 

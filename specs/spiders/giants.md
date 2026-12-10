@@ -7,7 +7,7 @@ Part of the [Reworked Mobs: spiders spec](README.md).
 - **Webs between the trees:** cobweb spans strung between trunks in the canopy and between trees, marking their territory.
 - Owner's reference: a giant spider lair in a dark forest (the classic fantasy giant-spider lair). Inspiration only, not a recreation of anything.
 - **Size (owner): "not too giant."** Roughly 1.5-2x a vanilla spider (builder tunes; it must still fit between the trees).
-- **It roams** the forest round its [lair](lairs.md) (owner, 2026-12-10: giants come only from lairs, which hold them to a 2x2-chunk territory).
+- **It roams** the forest round its [lair](lairs.md) (owner, 2026-12-10: giants come only from lairs, which hold them to a 3x3-chunk territory centred on the lair).
 - **It spins new webs** as it goes: cobweb spans between nearby trunks and in the canopy, so its territory fills in over time (capped, so a forest isn't buried).
 - **Holding pose (owner):** hauling or holding a catch, a spider stays oriented to its surface: **upside down** under a branch, canopy or web anchor (preferred stopping spots), **sideways** on a trunk. It never flips upright while holding.
 - **It snatches livestock** (passive mobs: sheep, pigs, cows, chickens, goats...) and hauls them up into its webs, where they're stuck and it feeds. This reuses the grab, pulling up into the web.
@@ -20,7 +20,7 @@ Part of the [Reworked Mobs: spiders spec](README.md).
 ### Player-facing behaviour
 
 - **Giant spiders** come only from [lairs](lairs.md) (owner, 2026-12-10: no natural spawning), in jungles, bamboo jungles and old-growth pine and spruce taiga. About 1.75x a normal spider (vanilla's scale attribute); they still fit between the trees. They:
-  - stay put (persistent) and hold the lair's 2x2 chunks as their territory;
+  - stay put (persistent) and hold the lair's 3x3 chunks as their territory;
   - roam the forest;
   - every 20-40 s while roaming, spin a web between two nearby tree trunks. They stop once 5 webs are within 12 blocks;
   - snatch livestock: any passive animal they reach (pig, sheep, cow, chicken, goat; not tamed pets) is grabbed and hauled up a trunk into a web. It's stuck there in a cobweb while the giant feeds;

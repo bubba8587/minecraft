@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Giant spider lairs (specs/spiders/lairs.md). Milestone; the wake test is core (through ReworkedMobsCoreGameTest). */
 public class SpiderLairGameTest {
-	/** A 48 x 48 field: a lair's box reaches 16 out from its centre. */
+	/** A 48 x 48 field: a lair's box reaches LAIR_REACH (22) out from its centre. */
 	static final String FIELD = "bubbas_reworked_mobs-test:camp_field";
 	private static final BlockPos CENTRE = new BlockPos(24, 8, 24);
 	private static final int TOP = 48;
@@ -116,6 +116,10 @@ public class SpiderLairGameTest {
 		helper.assertTrue(SpiderLairs.isLairGiant(giant), "untagged");
 		SpiderTerritories.Territory t = SpiderTerritories.of(level, giant.getUUID());
 		helper.assertTrue(t != null && t.webs().size() == lair.webs().size(), "the giant doesn't hold the lair's webs as its territory");
+		for (LairPiece.Tree tree : piece.trees()) {
+			helper.assertTrue(t.contains(new BlockPos(tree.x(), tree.y(), tree.z())) && t.contains(new BlockPos(tree.x() + 1, tree.y(), tree.z() + 1)),
+					"the giant's territory leaves out its tree at " + tree.x() + " " + tree.z());
+		}
 		helper.assertFalse(SpiderLairs.wake(level, lair), "a second wake did something");
 		helper.assertValueEqual(giants(helper).size(), 1, "giants after a second wake");
 		SpiderLairs.forgetIn(level, TestWalls.area(helper));

@@ -18,7 +18,7 @@ Owner's design. Ordinary spiders stay **mostly vanilla**. What's new is a ceilin
 - [Giant spiders](giants.md): the owner's design and step 2 as built: roaming, spinning, snatching livestock, little spiders, waiting and prowling, own webs, resting in its web by day; its mind and player-action table.
 - [Lairs](lairs.md): where giants come from: a ring of vanilla's giant trees with a web roof high over a glade, woken by a player, a new giant while a web stands, cleared for good when every web is down.
 - [Stormie's Spiders, rear-first reel, fall fix](stormies.md).
-- [Territories](territories.md): a giant claims 2x2 chunks of forest with a home web and four subsidiary webs where small spiders settle.
+- [Territories](territories.md): a giant claims 2x2 chunks of forest (3x3 round a lair) with a home web and four subsidiary webs where small spiders settle.
 - [Milestone test objectives](tests.md); each part also lists its own tests and objectives without a test.
 
 ## Open

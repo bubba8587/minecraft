@@ -56,7 +56,7 @@ RENDER_DISTANCE = re.compile(r"renderDistance\(\)\.set\(")
 JDK_RANDOM = re.compile(r"new (java\.util\.)?Random\(|\bjava\.util\.Random\b|^import java\.util\.Random;")
 NOISE_COLUMN_BLOCK = re.compile(r"\b\w*[cC]olumn\.getBlock\([^)]*\)\.")
 COMMAND_ARG = re.compile(r"\b(Integer|Long|Double|Float|Bool|String)ArgumentType\.(integer|longArg|doubleArg|floatArg|bool|word|string|greedyString)\(|\.suggests\((\(\w+, \w+\) ->|[\w.]+::)")
-TEST_BUILD = re.compile(r"\b(CampCommand|TraderPostCommand|GraveyardCommand)\.build\(")
+TEST_BUILD = re.compile(r"\b(CampCommand|TraderPostCommand|GraveyardCommand|SpiderCommand)\.build\(")
 LIGHT_READ = re.compile(r"\.(canSeeSky|getBrightness|getRawBrightness|getMaxLocalRawBrightness)\(|\binCave\(")
 
 # Shapes the rules would flag that are not the mistake they describe, and why.

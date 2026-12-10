@@ -40,7 +40,7 @@ Owner: "really want these giant spiders to be able to take over a chunk of fores
 
 | What | Value |
 |---|---|
-| Territory | 2x2 chunks; home web + 4 subsidiary (`TERRITORY_WEBS` 5); webs at least 6 apart sideways |
+| Territory | 2x2 chunks (a lair's giant: 3x3 centred on the lair, `Territory.span`); home web + 4 subsidiary (`TERRITORY_WEBS` 5); webs at least 6 apart sideways |
 | Spinning while building | every 200-400 ticks (normal 400-800) |
 | Claim retry | every 200 ticks |
 | Release | on death/removal; or giant known gone 6000 ticks: not loaded, with its last-seen chunk loaded (checked every 200) |

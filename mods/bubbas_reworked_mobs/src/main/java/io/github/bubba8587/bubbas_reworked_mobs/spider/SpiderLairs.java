@@ -120,13 +120,13 @@ public final class SpiderLairs {
 			return List.copyOf(webs);
 		}
 
-		/** The giant's territory square: the lair's chunk and the next ones east and south (2x2 chunks). */
+		/** The giant's territory square: the lair's chunk and every one round it (3x3 chunks, centred on the lair). */
 		int minChunkX() {
-			return SectionPos.blockToSectionCoord(centre.getX());
+			return SectionPos.blockToSectionCoord(centre.getX()) - 1;
 		}
 
 		int minChunkZ() {
-			return SectionPos.blockToSectionCoord(centre.getZ());
+			return SectionPos.blockToSectionCoord(centre.getZ()) - 1;
 		}
 
 		/** Everything the lair stands in: the chunks round its centre's. */
@@ -357,7 +357,7 @@ public final class SpiderLairs {
 			return false;
 		}
 		liveWebs(level, lair);
-		SpiderTerritories.claimSquare(level, giant.getUUID(), lair.minChunkX(), lair.minChunkZ(), lair.webs);
+		SpiderTerritories.claimSquare(level, giant.getUUID(), lair.minChunkX(), lair.minChunkZ(), 3, lair.webs);
 		if (!lair.webs.isEmpty() && level.getEntity(lair.webs.getFirst().id()) instanceof SpunWeb home) {
 			giant.rememberWeb(home);
 		}
@@ -383,7 +383,8 @@ public final class SpiderLairs {
 			SpiderTerritories.Territory t = SpiderTerritories.of(level, lair.giant);
 			if (t != null) {
 				for (SpiderTerritories.WebSpot spot : t.webs()) {
-					if (lair.webs.stream().noneMatch(s -> s.id().equals(spot.id()))) {
+					if (lair.webs.stream().noneMatch(s -> s.id().equals(spot.id()))
+							&& level.getEntity(spot.id()) instanceof SpunWeb web && !web.isRemoved()) {
 						lair.webs.add(spot);
 						changed = true;
 					}
