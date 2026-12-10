@@ -117,6 +117,42 @@ public class TraderPostGameTest {
 	}
 
 	/**
+	 * Walking onto a post may call a wanderer: an unlucky roll still starts the post's cooldown; a lucky roll in the cooldown
+	 * calls nobody; once it's over a lucky roll calls one behind the counter; with one there, no roll is spent; and vanilla's
+	 * own daily trader timer and odds never change.
+	 */
+	@GameTest(structure = "bubbas_reworked_mobs-test:camp_field", maxTicks = 20)
+	public void visitingAPostMayCallAWanderer(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		var vanilla = level.getServer().getDataStorage().computeIfAbsent(net.minecraft.world.level.saveddata.WanderingTraderData.TYPE);
+		int delay = vanilla.spawnDelay();
+		int chance = vanilla.spawnChance();
+		TraderPostPiece piece = post(helper, seedWith(helper, 2, false, 0));
+		level.setAttached(io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.SAVED, List.of());
+		helper.assertValueEqual(io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.visit(level, piece, 0.99F),
+				io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.Visit.UNLUCKY, "an unlucky roll");
+		Long until = io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.cooldownUntil(level, piece);
+		helper.assertTrue(until != null && until == level.getGameTime() + io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.COOLDOWN_TICKS,
+				"the post cools down " + io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.COOLDOWN_DAYS + " days after a try, got " + until);
+		helper.assertValueEqual(io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.visit(level, piece, 0.0F),
+				io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.Visit.COOLING_DOWN, "a lucky roll while it cools down");
+		level.setAttached(io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.SAVED, List.of());
+		helper.assertValueEqual(io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.visit(level, piece, 0.0F),
+				io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.Visit.CALLED, "a lucky roll once the cooldown is over");
+		List<WanderingTrader> traders = level.getEntitiesOfClass(WanderingTrader.class, new AABB(piece.traderSpot()).inflate(3.0));
+		helper.assertTrue(traders.size() == 1 && traders.getFirst().getDespawnDelay() == TraderPosts.STAY_TICKS, "one wanderer behind the counter, got " + traders.size());
+		level.setAttached(io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.SAVED, List.of());
+		helper.assertValueEqual(io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.visit(level, piece, 0.0F),
+				io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.Visit.TRADER_THERE, "a visit while a wanderer is at the post");
+		helper.assertTrue(io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.cooldownUntil(level, piece) == null, "a visit with a wanderer there spends no try");
+		helper.assertTrue(vanilla.spawnDelay() == delay && vanilla.spawnChance() == chance, "vanilla's daily trader timer and odds are untouched");
+		AABB around = new AABB(piece.centre()).inflate(24.0);
+		level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, around, e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(e -> e.discard());
+		level.setAttached(io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostVisits.SAVED, List.of());
+		helper.succeed();
+	}
+
+	/**
 	 * The trader's cache: some posts and not others, an oxidized copper chest with its loot table, one under the
 	 * floor beneath the stall's rug, covered (no tell), its lid free to open.
 	 */

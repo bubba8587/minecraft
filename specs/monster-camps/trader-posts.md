@@ -71,6 +71,14 @@ A wandering trader's market square: a striped wool stall, llama pens, a hitching
 - **No griefing:** `spawn_overrides` for the monster category, `piece` box, empty list (vanilla's mechanism): no natural monster spawns inside. Light from lanterns, candles and the fire. Endermen already leave structure pieces alone (`EndermanTuning.STRUCTURE_MARGIN`).
 - Between visits the post stands empty and intact.
 
+## Calling a trader (`TraderPostVisits`)
+
+- **Owner (2026-12-10):** finding a post means something: walking onto its plaza may call a wanderer there, apart from vanilla's daily trader (which already comes near the player, so a post that only redirects it adds little).
+- Once a second (`CHECK_TICKS` 20), for every overworld player who isn't a spectator: the nearest post within 32 whose start chunk is loaded (`TraderPosts.nearest(..., load = false)`), if the player's column is on its plaza.
+- **A try:** skipped while any entity in `#bubbas_reworked_mobs:trader_post_traders` is within 8 of the plaza (no try spent); else the post's cooldown starts (`COOLDOWN_DAYS` 3, 72,000 ticks, per post on the level's clock, saved as `trader_post_visits` on the level) and `CHANCE` 50% calls one through `TraderPosts.arrive` (the same arrival as the redirect: the chosen type behind the counter, two llamas penned, vanilla's 48,000-tick stay), with vanilla's trader-reappeared sound and a puff of cloud. A blocked arrival still spends the try.
+- **Vanilla untouched:** the call never touches `WanderingTraderData` (vanilla's 24,000-tick spawn delay and 25-75% chance) or its one-trader bookkeeping, so natural traders come exactly as before. Vanilla's daily roll brings a trader about once every 2 to 3 weeks of play (2.5 to 7.5% a day); a post visited whenever it's due calls one about every 6 days (50% every 3 days).
+- Test: `TraderPostGameTest.visitingAPostMayCallAWanderer` (an unlucky try starts the cooldown; a lucky one in it calls nobody; after it a lucky one calls a wanderer behind the counter; none is spent while one is there; vanilla's timer and odds unchanged). Not covered: the once-a-second plaza check finding a post under a player, which needs a worldgen post (test posts are built by command, so the structure lookup finds none).
+
 ## Commands
 
 - `/bubbas_reworked_mobs trader_post build [seed]`

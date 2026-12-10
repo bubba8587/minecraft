@@ -68,6 +68,7 @@ public final class TraderPosts {
 	}
 
 	public static void initialize() {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK.register(TraderPostVisits::tick);
 	}
 
 	/**

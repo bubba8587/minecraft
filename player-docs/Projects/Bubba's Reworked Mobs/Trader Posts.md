@@ -44,6 +44,7 @@ A **trader post** is a small market square where the wandering trader sets up wh
 - A village bell within 48 blocks of the player still takes priority, as in vanilla.
 - The visitor stays around the post, within about 12 blocks of it, for its usual two days, then leaves with its llamas.
 - A llama a player leads away or ties up elsewhere stays behind, as trader llamas do in vanilla.
+- **Calling a visitor:** stepping onto a post's plaza has a **1 in 2 chance** of calling a visitor there at once, behind the counter with its llamas, with a chime and a puff of smoke. Win or lose, that post can't be tried again for **3 in-game days**, and nothing happens while a visitor is already there. This is on top of the natural visitors, which keep coming exactly as often as before.
 
 ## Commands
 
