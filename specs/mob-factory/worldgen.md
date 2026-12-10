@@ -21,7 +21,7 @@ Part of the [Reworked Mobs: Ancient Fabricators spec](README.md).
 - **First run:** what worldgen can't do waits for the first time a player comes near (`Fabricators.prepare`, saved), and for the blocks it touches (pad, lamps, jukebox, Warden spot, floor beacon) to be loaded: it never loads a chunk, and tries again each tick until they are:
   - shriekers in loaded chunks are set to can't-summon (worldgen already did its own; this catches sites built before it did);
   - the pad and its lamps are cleared of sculk;
-  - the jukebox gets disc 13;
+  - the jukebox gets disc 13 (it loops: the empty chest on top puts it in playlist mode);
   - the Warden is spawned;
   - with Reworked Beacons, the floor beacon is loaded.
 - **Saved data:** hand-placed Fabricators (`here`/`build`) are **saved with the world** (`bubbas_reworked_mobs:fabricator_sites`) and run like natural ones. Per-site state (prepared, Warden spawned, beacon loaded, broken) is in `bubbas_reworked_mobs:fabricator_states`.

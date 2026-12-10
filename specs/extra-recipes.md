@@ -11,7 +11,7 @@
 - **No elytra recipe:** that recipe makes the Glider in the companion mod (`specs/extra-recipes-mod.md`).
 - **New recipes only:** every recipe was checked against vanilla 26.3 data; none has a vanilla recipe of the same type.
 - **Names and lore** on results (`minecraft:item_name`, `minecraft:lore`) are plain-string text components.
-- **Pack format:** `pack.mcmeta` targets data pack format 121 (26.3). Bump with each Minecraft release.
+- **Pack format:** `pack.mcmeta` targets data pack format 129 (26.4). Bump with each Minecraft release.
 
 ## Recipes
 

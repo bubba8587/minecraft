@@ -9,6 +9,7 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
   - husk: brown with a yellow skull and hem;
   - stray: light blue with a white skull and icicle fringe;
   - bogged: grey with a green murk rising and a lime skull;
+  - frostbite: cyan with a white skull and a light blue jagged hem;
   - piglin: Nether outposts, below.
 - **Break every banner of the camp's kind and it stops for good.** Kill the roster but leave a banner standing, and the camp comes back.
 - **The cleared cue (owner):** the moment a camp's last banner goes (any camp: overworld, Nether outpost, pillager outpost; seen within a second, on the banner check), a vault's power-down sound and a bell's resonance play at its centre (volume 3, heard about 48 blocks), and a ring of soul flames (2 blocks wide) rises there with campfire signal smoke and loose souls; a smaller burst at each underground floor's banner (`CampCleared`, `CampTuning.CLEARED_*`). Not for an outpost's first look, when it had no banner to begin with.

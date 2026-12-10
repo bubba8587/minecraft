@@ -1,6 +1,6 @@
 ---
 type: mod
-minecraft: "26.3"
+minecraft: "26.4"
 status: active
 modrinth:
 requires: [Fabric API, Bubba's Totems & Artifacts, Bubba's Reworked Mobs, Bubba's Infused Gems]
@@ -12,7 +12,7 @@ side: client and server
 > | | |
 > |---|---|
 > | **Type** | Fabric mod |
-> | **Minecraft** | 26.3 |
+> | **Minecraft** | 26.4 |
 > | **Version** | 0.1.0 |
 > | **Requires** | Fabric API, [[Bubba's Totems & Artifacts]], [[Bubba's Reworked Mobs]], [[Bubba's Infused Gems]] |
 > | **Side** | Client and server |

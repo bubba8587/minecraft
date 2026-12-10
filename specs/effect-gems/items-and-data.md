@@ -51,7 +51,7 @@ Details:
 - **Beacon screen:** the gem's "+"/"-" effect lines (no level rows), then the beacon's own lines.
 - `/gems` keeps real values and the bracketed share ([the /gems command](command.md)).
 - An inventory screen of combined effects is parked in `BACKLOG.md`; `/gems` covers it for now.
-- The creative tab holds a Base Power VI Infused Gem (lingering, or item form for item-sourced gems) and a perfect Gem of each of the 39 gem effects (`balance.json` has 40; Bad Luck is drawback-only).
+- The creative tab holds a Base Power VI Infused Gem (lingering, or item form for item-sourced gems) and a perfect Gem of each of the 40 gem effects (`balance.json` has 41; Bad Luck is drawback-only).
 
 ## Color
 

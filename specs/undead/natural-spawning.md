@@ -10,4 +10,5 @@ Owner confirmed: the cut applies everywhere (surface, caves, Nether, End), monst
 - One hook does both jobs, and it only ever says no, so it composes with other spawn mods.
 - The per-player cap is left at vanilla's; in multiplayer the cut global cap is what binds.
 - Other categories, light rules, spawners, trial spawners and raids are untouched.
+- 26.4's natural Frostbite spawns and its wider Stray spawns are in the monster category, so the cut covers them too.
 - Wards (Totems & Artifacts) refuse natural monster spawns with their own mixin on the same method (`specs/totems-artifacts/warding.md`).

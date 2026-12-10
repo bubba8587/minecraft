@@ -24,4 +24,3 @@ These do what the thing does, not just apply its potion (`effect/GemActions`; nu
 - **Breeze** (breeze rod; `bubbas_infused_gems:breeze`), worn: `Entity.deflection` for the wearer returns a breeze's deflection (reverse, breeze deflect sound) with chance s/cap. Wind charges get through, as `Breeze.deflection` does (Q17).
 - **Chance gems at the top end (owner: "projectile immunity isn't damage immunity"):** worn Ender and Breeze chances are s / 0.90, so the perfect set is certain. Measured: 300 of 300 dispenser arrows and every skeleton arrow deflected; 200 of 200 arrows blinked away from; other damage still lands. Worn Ender and Breeze read only the worn total.
 - On a weapon, Silence gives the target the effect for the hit's seconds (pointless, but allowed); Ender and Breeze on a weapon have their own dials ([weapons](weapons.md)).
-- Frost waits for the next Minecraft drop's freezing effect.

@@ -5,14 +5,14 @@
 > [!infobox] Woken undead
 > | | |
 > |---|---|
-> | **Variants** | Skeleton, zombie, husk, stray |
+> | **Variants** | Skeleton, zombie, husk, stray, Frostbite |
 > | **Health** | 40 (20 hearts), twice a vanilla skeleton or zombie |
 > | **Attack** | Weak fists; repeated hits shred armor |
 > | **Speed** | Slower than vanilla |
 > | **Despawns** | No |
 > | **Drops** | Its gear, always |
 
-A **woken undead** is a skeleton, zombie, husk or stray that has woken from sleep: much tougher and slower than a vanilla one, easy to run from and hard to kill.
+A **woken undead** is a skeleton, zombie, husk, stray or Frostbite that has woken from sleep: much tougher and slower than a vanilla one, easy to run from and hard to kill.
 
 ## Spawning
 
@@ -31,7 +31,8 @@ A **woken undead** is a skeleton, zombie, husk or stray that has woken from slee
   - Woken skeletons stagger toward the player with both arms reaching out.
 - **Groups:** idle woken zombies slowly drift together into groups.
 - **Husks and strays:** woken husks don't burn by day and their bare-handed hits cause Hunger; woken strays shoot Slowness arrows, as in vanilla. See [[Sleeping Undead#Husks and strays]].
-- **Water and powder snow:** a woken zombie stays a woken zombie under water, and a woken stray never freezes in powder snow. A woken skeleton stuck in powder snow freezes into a woken stray (about 7 seconds in the snow, then 15 seconds shaking), never a vanilla one.
+- **Frostbites:** woken Frostbites freeze what they hit for 3 seconds and walk through powder snow; they don't throw Ice Balls. See [[Sleeping Undead#Frostbites]].
+- **Water and powder snow:** a woken zombie stays a woken zombie under water and in powder snow (it never becomes a Frostbite), and a woken stray never freezes in powder snow. A woken skeleton stuck in powder snow freezes into a woken stray (about 7 seconds in the snow, then 15 seconds shaking), never a vanilla one.
 - **Back to sleep:** survivors of the night lie down again at dawn; see [[Sleeping Undead]].
 
 ### Picking up loot

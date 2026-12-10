@@ -11,7 +11,7 @@ Background research:
 ## Scope and variants
 
 - **Only this mod's undead change:** our own entity types (woken sleepers and the rare natural spawns), tagged as undead. Vanilla zombies and skeletons elsewhere (other mods' spawners and structures) stay vanilla, and AI or animation mods that target vanilla classes don't override ours.
-- **Built:** skeleton, zombie, husk, stray and drowned sleepers, each sitting, lying and face down (`UndeadVariant`). Drowned sleepers only in shipwrecks; elsewhere drowned are their own segment (`specs/drowned/README.md`). Bogged are not sleepers: they lurk ([variants](variants.md)).
+- **Built:** skeleton, zombie, husk, stray, drowned and Frostbite sleepers, each sitting, lying and face down (`UndeadVariant`). Frostbites lie frozen in ice in Ice Caves ([variants](variants.md#frostbites)). Drowned sleepers only in shipwrecks; elsewhere drowned are their own segment (`specs/drowned/README.md`). Bogged are not sleepers: they lurk ([variants](variants.md)).
 - **Ideas, not designed:** parched, wither skeleton, zombie villager.
 - **Not yet:** zombified piglin, skeleton/zombie horses, camel husk, zombie nautilus.
 - One sleeper block per variant (or a variant property), each with its own 16x and 32x textures.
@@ -22,7 +22,7 @@ Background research:
 - [Dormant undead are real blocks](sleeper-blocks.md): the sleeper block and block entity, rendering, item icons.
 - [Hearing and waking](hearing-and-waking.md): the disturbance meter, the noise table, what it adds up to, the woken mob, waking in tight spots.
 - [Robbing, mining and placing sleepers](robbing-and-mining.md): taking gear, Silk Touch, sleeper items and forms, face-down sleepers.
-- [Undead variants](variants.md): husks buried in sand, strays frozen in ice, bogged that lurk.
+- [Undead variants](variants.md): husks buried in sand, strays frozen in ice, Frostbites frozen in Ice Caves, bogged that lurk.
 - [Drowned sleepers in shipwrecks](shipwrecks.md).
 - [Back to sleep at dawn](dawn.md): survivors of the night lie down again somewhere dim.
 - [Fire as a weak ward](fire-ward.md): lit fires keep idle fire-fearing mobs away.

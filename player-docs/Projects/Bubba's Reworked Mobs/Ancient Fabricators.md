@@ -55,6 +55,7 @@ Stopping and using it:
 - Below the deck lie terraces, ruined arches, a small hut, stairs going down every way, and chests buried in the rubble.
 - A causeway leads from the tunnel to the deck.
 - The Warden's office has a sunken archive and a loft.
+- A jukebox in the office plays music disc 13 on a loop: an empty chest sits on top of it, which makes it a playlist jukebox that replays its disc. Discs put in the chest join the playlist.
 
 ## The Warden
 

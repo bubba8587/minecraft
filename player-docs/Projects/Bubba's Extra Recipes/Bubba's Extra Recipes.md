@@ -1,6 +1,6 @@
 ---
 type: datapack
-minecraft: "26.3"
+minecraft: "26.4"
 status: active
 modrinth:
 requires: [Fabric API, Bubba's World Tweaks] # companion mod only; the datapack needs nothing
@@ -11,7 +11,7 @@ requires: [Fabric API, Bubba's World Tweaks] # companion mod only; the datapack 
 > | | |
 > |---|---|
 > | **Type** | Datapack; optional Fabric mod |
-> | **Minecraft** | 26.3 |
+> | **Minecraft** | 26.4 |
 > | **Version** | Datapack 1.1.0; mod 0.1.0 |
 > | **Requires** | Nothing (datapack); Fabric API and [[Bubba's World Tweaks]] (mod) |
 > | **Side** | Server only (datapack); client and server (mod) |

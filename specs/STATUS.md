@@ -29,6 +29,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - built: waking in tight spots ([§](undead/hearing-and-waking.md#waking-in-tight-spots))
 - built: husk sleepers burst from sand, stray sleepers crack out of ice ([§](undead/variants.md))
 - built: bogged lurk in water instead of sleeping ([§](undead/variants.md))
+- built: Frostbite sleepers frozen in clear ice in Ice Caves; woken, their hits freeze ([§](undead/variants.md#frostbites))
 - built: robbing sleepers ([§](undead/robbing-and-mining.md))
 - built: mining and placing sleepers with Silk Touch ([§](undead/robbing-and-mining.md#mining-and-placing-sleepers))
 - built: loot on display, buried loot, undead grab loot ([§](undead/loot-displays.md))
@@ -66,6 +67,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - built: camps as mini dungeons: floors under the camp, guards posted per floor ([§](monster-camps/dungeons.md))
 - built: pillager outposts as camps: no endless spawning, a captain and 6 pillagers, the watchtower banners as the key ([§](monster-camps/banners-and-resets.md#pillager-outposts-are-camps-of-pillagers-owner))
 - built: explorer maps from cartographers to graveyards, camps and Fabricators (the Fabricator map marks the Fabricator itself) ([§](monster-camps/placement-and-maps.md#maps-owner))
+- built: Frostbite camps: half the camps in cold biomes, ice masonry floors, cyan banners ([§](monster-camps/camp-basics.md))
 - built: Nether outposts, the piglin kind: crimson forest and Nether wastes, gilded gate, hoglin pen, portal room ([§](monster-camps/nether-outposts.md))
 - built: trader posts; the wandering trader and its three specialist visitors arrive at nearby posts with their llamas penned ([§](monster-camps/trader-posts.md)); the visitors come from Bubba's Wander through the `TraderPostArrivals` hook
 - dropped: overworld piglin outposts (owner: vanilla zombification) ([§](monster-camps/nether-outposts.md))
@@ -108,7 +110,8 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - built: a Fabricator beside every ancient city: look, teleporter, hidden spawner, Warden, debuffs, loot ([§](mob-factory/running.md))
 - built: secrets and the lower city ([§](mob-factory/secrets.md))
 - built: Fabricators as real structures with their own placement grid in deep dark biomes, linking to nearby ancient cities when within reach; `/locate`, explorer maps and Seeking point straight at them ([§](mob-factory/real-structures.md))
-- parked: why challenge a Fabricator, office jukebox loop, totem of spawning ([§](mob-factory/README.md#parked))
+- built: the office jukebox loops disc 13 through vanilla's jukebox playlist (an empty chest on top) ([§](mob-factory/design.md))
+- parked: why challenge a Fabricator, totem of spawning ([§](mob-factory/README.md#parked))
 
 **Wither Captain** ([spec](wither-captain.md))
 - built: Wither Captain: boss bar, summoning phase with pose, aura and particles, rare in fortresses ([§](wither-captain.md#the-wither-captain))
@@ -149,7 +152,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - parked: Grave Talisman as a rare sleeper drop ([§](totems-artifacts/grave-talisman.md))
 
 ## Bubba's Infused Gems ([spec](effect-gems/README.md))
-- built: brew, enchant, socket and grind gems; 39 effects worn and on weapons ([§](effect-gems/stations.md))
+- built: brew, enchant, socket and grind gems; 40 effects worn and on weapons ([§](effect-gems/stations.md))
 - built: gems beyond potions: Wind Burst, Weaving, Oozing, Silence, Ender, Breeze ([§](effect-gems/beyond-potions.md))
 - built: gem inversion at the brewing stand ([§](effect-gems/stations.md#gem-inversion-owner))
 - built: Turtle Master shell up only while sneaking ([§](effect-gems/balance.md#owners-answers-to-the-balance-models-questions-2026-11-14))
@@ -157,7 +160,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - built: loot gems and gemmed mob gear ([§](effect-gems/loot.md))
 - built: gems in Reworked Beacons ([§](effect-gems/beacons.md))
 - built: `/gems` and `/gems kit` ([§](effect-gems/command.md))
-- parked: Frost gem, waiting for vanilla's freezing effect ([§](effect-gems/README.md#open))
+- built: the Freezing gem, brewed from the Freezing potion: worn, a chill that slows but never freezes solid; on a weapon, vanilla Freezing ([§](effect-gems/stations.md#brewing))
 - parked: per-weapon tuning; Silence and Breeze on weapons ([§](effect-gems/README.md#open))
 
 ## Bubba's Reworked Beacons ([spec](reworked-beacons.md))
@@ -214,7 +217,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - dropped: item frames, target blocks, polished stone in caves, flower counting or breaking in order, a treeline gap, desert wells, abandoned camps, a ring around a giant mushroom, waterfall plunges, anything in the Nether ([§](wanderings/README.md#kinds-still-to-build))
 
 ## Repo
-- in progress: the Minecraft 26.4 port, branch `deep_freeze` (worktree `../minecraft-deep_freeze`)
+- built: every project is on Minecraft 26.4 ([§](build.md))
 - designed (low priority, owner): settings for every mod: game rules in a per-mod category, structure datapacks at world creation, optional Mod Menu button ([§](settings.md))
 - built: advancements for every mod, 136 in all, from one source file per mod ([§](advancements.md))
 - built: test world with stations for most features (the New Wing adds golems, ropes, the Glimmer, the wandering traders, lava fishing and Reworked Mining), and a natural world with examples of the rest; gaps listed in [testworld/stations.md](testworld/stations.md)

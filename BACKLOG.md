@@ -27,6 +27,10 @@ Each with the default that stands until the owner says otherwise.
 
 ### Bubba's World Tweaks
 
+### Bubba's Wanderings
+- **Wanderings snowy stones (`site/Stones.SNOWY`):** add 26.4's calcite variants and calcite slabs/stairs (and to `standing_stones` / `lintel_stones` tags).
+- **Wanderings look-through looks (owner, 2026-12-07):** in tundra biomes (snowy plains, ice spikes, snowy slopes and the like) build the arch of snow bricks and their stairs/slabs (`ModStructures.stone`, `SitePiece` FULL/SLABS/STAIRS); 26.4 has them (`Blocks.SNOW_BRICKS`, `SNOW_BRICK_SLAB`, `SNOW_BRICK_STAIRS`). Scatter a couple of plain pumpkins near the carved one, off the sightline (the pumpkin piece, `SitePiece.pumpkin`).
+
 ### Test world
 - **Rope course station:** build a swing course in the test world. Owner's measured spacing (2026-12-04): a sprint-jump onto a 3-block rope carries to another 3-block rope with 11 blocks between them, so space the hooks from that and include one gap at that limit; also a long rope to climb and slide, a wall to swing into, a rope through water, and a hook over a drop for an Elytra leap.
 - **Backup copies float at y 198** (playtest item 11): the cairn yard and creeper grove copies. Use a small reset datapack left enabled (structure templates would need two 51-wide templates plus the world's `generated/` folder).
@@ -53,12 +57,3 @@ Each with the default that stands until the owner says otherwise.
 - **More golems:** `docs/research/golem-ideas.md` ("not bad but I'm not convinced on any"; the Drainer "a possibility").
 - **Mob Factories as farms:** crypts, war camps, bigger dungeons with spawners (2026-11-16).
 - **Camp pieces** ("camps are fine as they are", 2026-11-30): two-chamber rooms, loot themed per camp kind, bridges to outcrops or skull tops, ramps up outcrops, nether fossil bones near skulls, leveling rough high ground (`specs/monster-camps/README.md`, "Big pieces").
-
-## When we move to 26.4
-
-- **Frostbites** as Sleeping Undead, frozen in ice in Ice Caves, and in cold-biome Monster Camps (promised on posters as [Coming in 26.4], `specs/copy-strings.md`).
-- **Freezing gem** from 26.4's Freezing potion, brewed; worn, it lets the wearer walk on powder snow without freezing; on a weapon, hits slowly freeze the target (promised on posters).
-- **Infinite jukebox:** the Ancient Fabricator office jukebox loops with it.
-- **Bogged camp weeds:** 26.4 stops light from breaking mushrooms, so the brown mushroom weeds that can die in daylight on 26.3 stop doing so; nothing to change.
-- **Wanderings snowy stones (`site/Stones.SNOWY`):** add 26.4's calcite variants and calcite slabs/stairs (and to `standing_stones` / `lintel_stones` tags) once on 26.4.
-- **Wanderings look-through looks (owner, 2026-12-07):** in tundra biomes (snowy plains, ice spikes, snowy slopes and the like) build the arch of snow bricks and their stairs/slabs (`ModStructures.stone`, `SitePiece` FULL/SLABS/STAIRS); 26.3 has no snow bricks in `Blocks` (check 26.4, else the nearest vanilla stand-in, told to the owner). Scatter a couple of plain pumpkins near the carved one, off the sightline (the pumpkin piece, `SitePiece.pumpkin`).

@@ -52,7 +52,7 @@ The model's early-game floors: weakest single gem 0.015, early kit band 0.08-0.3
 
 **Per tick, only for entities with gems:**
 
-- Regeneration heal; Hunger exhaustion; Poison and Wither every 10 ticks.
+- Regeneration heal; Hunger exhaustion; Freezing chill; Poison and Wither every 10 ticks.
 - Absorption refill (Absorption, below).
 - Conduit Power's wet-only modifiers (`wet/conduit_power/<i>`, on only in water or rain). Armor and hit share them: the hit effect puts no modifiers of its own, and `WornEffects.wetTick` (run by the armor tick and by the hit effect's tick) sets them from the stronger of the two (`GemValues.whole`) against vanilla's effect, so a hit works on a target without the armor and a stronger hit never removes the wearer's own. Test: `BalanceReviewGameTest.conduitPowerHitWorksAndKeepsWornPower`.
 - Kept-on vanilla effects: Glowing always (owner); Invisibility only at the perfect complete set (owner, Q33); Fire Resistance and Water Breathing at their perfect sets. Re-applied as ambient, particle-free effects for 100 ticks, checked every 20. A gear change that ends one removes it at once (told apart from a real potion's by being ambient, particle-free and at most 100 ticks long).
@@ -62,6 +62,7 @@ The model's early-game floors: weakest single gem 0.015, early kit band 0.08-0.3
 - **Resistance and Turtle Master:** at `getDamageAfterMagicAbsorb`, the strongest reduction of the two and a vanilla Resistance. Turtle Master's movement slowness shares the `worn/slowness` attribute path (`WornEffects.updateSlowness`), taking the stronger of Slowness gems, Turtle Master gems, and vanilla Slowness.
 - **Fire Resistance:** same hook, on damage tagged `is_fire`.
 - **Harming (worn):** same hook, on attacks and falls.
+- **Freezing (worn):** the wearer is held at `frozen_share` (0.9) x s of the way to frozen (vanilla's frozen ticks, raised by up to 4 a tick and never past that share): slowed and shaking like someone in powder snow, but never frozen solid, so no freeze damage. Anything that stops vanilla freezing stops it (`canFreeze`: leather armor, being on fire, freeze-immune mobs, spectators).
 - **Healing and Infested:** after damage (`ServerLivingEntityEvents.AFTER_DAMAGE`). Infested calls vanilla's `onMobHurt` with chance s.
 - **Wind Charged, Weaving and Oozing at death:** `AFTER_DEATH`, vanilla's `onMobRemoved` with chance s, not on top of the real effect.
 - **Slow Falling and Levitation:** at `getEffectiveGravity`. Slow Falling keeps the lower of vanilla's gravity (0.01 with the potion) and the gems'.

@@ -1,10 +1,11 @@
 <!-- dte:C1,B15,B17,B18,B19,D2 -->
-# Undead: undead variants (husks, strays, bogged)
+# Undead: undead variants (husks, strays, frostbites, bogged)
 
 Part of the [Reworked Mobs: undead spec](README.md).
 
 Owner's design:
 - **Husks** (deserts) and **strays** (snow) are sleepers too, for crypts and camps. Husks lie buried in sand and burst out in a puff of sand that briefly blinds (particles plus a short effect). Strays lie frozen in ice or packed snow that cracks as a warning before they break free.
+- **Frostbites** (Ice Caves) are sleepers too: frozen in clear ice on the cave floor, they shatter it when they wake.
 - **Bogged are not sleepers** (owner): they act like the reworked drowned (`specs/drowned/README.md`): lurking in swamp water and mud, moving unseen, ambushing from the reeds.
 - **Drowned sleepers** only in shipwrecks (see [shipwrecks](shipwrecks.md)). Sunken graveyards: no (owner).
 - Resting dead in yard graves never wake (`specs/graveyards.md`).
@@ -18,6 +19,14 @@ Owner's design:
   - Snowy (base temperature under 0.15): strays in the crypts (70 % strays, 30 % zombies), frozen in clear ice in the niches, and resting strays in the graves.
   - Everywhere else: skeletons and zombies.
   - Grave plots are coarse or rooted dirt in every climate (owner: no sand, snow or mud on grave tops).
+
+## Frostbites
+
+- **Frostbite sleepers** ("Sleeping Frostbite", block and item `frostbite_sleeper`) lie, sit or lie face down like zombie sleepers, with mud sounds and packed-ice particles. The woken mob is `woken_frostbite` ("Frostbite").
+- **Waking:** a Frostbite shatters the ice round it as it wakes, with the stray's glass-break sound, ice shards and snowflakes. It has no crack warning: `SleeperBlockEntity.scheduleWake` gives the warning and the 1.5 s delay to strays only, so a Frostbite breaks free at once.
+- **Fights like vanilla's Frostbite, in melee only:** a hit gives the target Freezing for 3 s, powder snow doesn't slow it, and it has the Frostbite's sounds. It doesn't throw Ice Balls (vanilla's throw needs its ranged AI). Otherwise it is a woken zombie: same stats, shamble and loot grabbing, and it burns by day.
+- **Ice Caves:** in 12 % of Ice Caves chunks one Frostbite sleeper lies on the cave floor, frozen in clear ice (ice on top and in every open side, so it shows through). It tries 6 random columns of the chunk, each searched from y 40 down to -50 for an open spot (2 air over a sturdy floor) inside the Ice Caves biome. 30 % lie face down, the rest on their backs, facing a random way.
+- **Woken zombies stay zombies in powder snow:** 26.4 turns a zombie that freezes into a vanilla Frostbite; a woken zombie (and so every woken zombie-kind mob) never converts, as it never converts in water.
 
 ## Bogged
 
@@ -72,6 +81,10 @@ Every state but IDLE also ends (to IDLE) when it is riding something, and when a
 | Stray crack warning | 30 ticks (1.5 s) | `UndeadTuning.STRAY_CRACK_TICKS` |
 | Desert crypt sleepers | 70 % husk, 30 % skeleton | `YardKinds.Climate.crypt` |
 | Snowy crypt sleepers | 70 % stray, 30 % zombie | same |
+| Frostbite hit | Freezing, 60 ticks (3 s) | `WokenFrostbite.doHurtTarget` |
+| Ice Caves chunks with a Frostbite | 12 % | `UndeadTuning.FROZEN_FROSTBITE_CHUNK_CHANCE` |
+| Ice Caves search | 6 columns, y 40 down to -50 | `UndeadTuning.FROZEN_FROSTBITE_COLUMN_TRIES`, `_MAX_Y`, `_MIN_Y` |
+| Ice Caves Frostbites face down | 30 % | `FrozenFrostbiteFeature.place` |
 | Bogged notice range | 32 blocks | `BoggedTuning.NOTICE_RANGE` |
 | Hiding spot distance from player | 5-14 blocks (best 8), within 24 of the bogged, ±6 in height | `BoggedTuning.SPOT_*` |
 | Ambush: back turned within / too close | 10 / 4 blocks; "back turned" = more than 100° off their view | `BoggedTuning.AMBUSH_RANGE`, `TOO_CLOSE`, `BACK_TURNED_HALF_ANGLE` |
@@ -91,14 +104,17 @@ Every state but IDLE also ends (to IDLE) when it is riding something, and when a
 - Stray niches use **clear ice** (not packed ice) so players see the stray frozen inside. Ice can melt next to strong light, but crypts are candle-lit (owner: not too well lit), so it stays.
 - The bogged hides fully underwater in 2-deep water (its shape is just visible).
 - The bogged's lurk mind is not saved: after a reload it finds a spot again.
-- What a husk or stray breaks out of: the block over the sleeper (and two up), its four sides, and the four sides of the block over it (so a lying one's foot end is freed). Only sand-like blocks (sand, red sand, sandstone slab, suspicious sand) for husks and ice-like blocks (ice, packed/blue ice, snow block, powder snow) for strays.
+- Ice Caves Frostbites lie in clear ice, as stray niches do, so they show through.
+- What a husk or stray breaks out of: the block over the sleeper (and two up), its four sides, and the four sides of the block over it (so a lying one's foot end is freed). Only sand-like blocks (sand, red sand, sandstone slab, suspicious sand) for husks and ice-like blocks (ice, packed/blue ice, snow block, powder snow) for strays and Frostbites.
 
 ## Code
 
-- `UndeadVariant` has HUSK, STRAY and DROWNED (block, item, woken entity each). `isSkeleton()` = SKELETON or STRAY (bows, robbing weapon choice in crypt gear).
+- `UndeadVariant` has HUSK, STRAY, DROWNED and FROSTBITE (block, item, woken entity each). A new variant goes last. `isSkeleton()` = SKELETON or STRAY (bows, robbing weapon choice in crypt gear).
+- `WokenFrostbite extends WokenZombie` (Frostbite sounds, Freezing on hit, `makeStuckInBlock` skips powder snow). `WokenZombie.convertsWhenFreezing` is false, as `convertsInWater`.
 - `WokenHusk extends WokenZombie` (no sun sensitivity, husk sounds, Hunger on bare-handed hit); `WokenStray extends WokenSkeleton` (stray sounds, Slowness arrows). Built on the skeleton class, they would freeze into vanilla strays in powder snow: `mixin/SkeletonFreezeMixin` turns vanilla's freeze off for the woken stray and points a woken skeleton's freeze at the woken stray type (specs/undead/tuning.md).
-- Client: `WokenZombieRenderer(context, texture)` and `WokenSkeletonRenderer.stray(context)` (stray body/armor layers + `SkeletonClothingLayer`); `SleeperRenderer` has HUSK/STRAY posed models.
-- Tags: woken husk/stray are in `#woken_undead`, `#grabs_loot`, `#zombies`/`#skeletons`. `#burn_in_daylight` lists skeleton, zombie, stray explicitly (not the whole woken tag), so husks don't burn.
+- Client: `WokenZombieRenderer(context, texture)` and `WokenSkeletonRenderer.stray(context)` (stray body/armor layers + `SkeletonClothingLayer`); `SleeperRenderer` has HUSK/STRAY/FROSTBITE posed models. The Frostbite sleeper uses `ModelLayers.FROSTBITE` with its outer layer (`frostbite_outer_layer.png`); the woken Frostbite is `WokenZombieRenderer` with `frostbite.png` and no outer layer.
+- Tags: woken husk/stray/frostbite are in `#woken_undead`, `#grabs_loot`, `#zombies`/`#skeletons`; the woken Frostbite is also in vanilla `#powder_snow_walkable_mobs` and `#does_not_break_brittle_ice`. `#burn_in_daylight` lists skeleton, zombie, stray, drowned, frostbite explicitly (not the whole woken tag), so husks don't burn.
+- Ice Caves: `undead/FrozenFrostbiteFeature`, feature and placed feature `bubbas_reworked_mobs:frozen_frostbite`, added to `minecraft:ice_caves` at underground decoration (`UndeadCombat`).
 - Breakout: `undead/sleeper/SleeperBreakout`. `breakOut` runs in `SleeperWaking.wake` before the mob is added; `crack` runs in `SleeperBlockEntity.scheduleWake` for strays and raises the delay to at least `STRAY_CRACK_TICKS`.
 - Graveyards: `YardKinds.Climate` (TEMPERATE/DESERT/SNOWY) from the biome at the yard's centre in `CryptYardStructure`; saved in the piece tag as `Climate`; `CryptYardPiece.climate()`. `Build.encase` puts sand/ice over a husk/stray crypt niche; `Build.resting(…, variant, …)` places a yard grave's resting dead.
 - Bogged:

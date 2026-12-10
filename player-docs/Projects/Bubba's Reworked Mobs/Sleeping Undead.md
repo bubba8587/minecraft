@@ -5,14 +5,14 @@
 > [!infobox] Sleeping undead
 > | | |
 > |---|---|
-> | **Variants** | Sleeping Skeleton, Sleeping Zombie, Sleeping Husk, Sleeping Stray, Sleeping Drowned |
+> | **Variants** | Sleeping Skeleton, Sleeping Zombie, Sleeping Husk, Sleeping Stray, Sleeping Drowned, Sleeping Frostbite |
 > | **Poses** | Sitting slumped, lying on its back, or lying face down |
 > | **Behavior** | Motionless until woken |
 > | **Gear** | Often a weapon and armor |
 > | **Mined with** | Silk Touch pickaxe (drops the body) |
 > | **Wakes into** | [[Woken Undead\|Woken undead]] |
 
-A **sleeping undead** is a dormant skeleton, zombie, husk, stray or drowned that lies motionless in the world until noise wakes it.
+A **sleeping undead** is a dormant skeleton, zombie, husk, stray, drowned or Frostbite that lies motionless in the world until noise wakes it.
 
 - Sleeping undead sit slumped, lie on their backs or lie face down.
 - They often hold a weapon and wear armor.
@@ -22,6 +22,7 @@ A **sleeping undead** is a dormant skeleton, zombie, husk, stray or drowned that
 
 - **Crypts:** sleeping undead lie in the crypts under [[Crypt Yards]]: mostly husks in desert yards, mostly strays in snowy ones, skeletons and zombies elsewhere.
 - **Shipwrecks:** sleeping drowned lie between the decks of shipwrecks; see [[Shipwreck Crew]].
+- **Ice Caves:** a sleeping Frostbite sometimes lies on the floor of an Ice Caves cave, frozen in clear ice (about one in eight Ice Caves chunks); see [[#Frostbites]].
 - **Creative mode:** every kind, sleeping or as a statue ("Sleeping Skeleton", "Skeleton Statue" and so on), is in the **Bubba's Reworked Mobs** tab. Where it is placed decides its pose (see Placing).
 
 ## Behavior
@@ -48,6 +49,13 @@ A **sleeping undead** is a dormant skeleton, zombie, husk, stray or drowned that
   - When something wakes it, the ice **cracks first** with a glassy sound and shards, and the stray breaks free about a second and a half later.
   - Woken strays shoot Slowness arrows.
 
+### Frostbites
+
+- A **sleeping Frostbite** lies frozen in clear ice on the floor of the Ice Caves, often face down, and shows through the ice.
+- When it wakes, the ice round it shatters and the Frostbite breaks free at once.
+- A woken Frostbite fights in melee only: each hit gives the target the Freezing effect for 3 seconds, and powder snow doesn't slow it. It doesn't throw Ice Balls.
+- Like other woken zombies, it burns by day.
+
 ## Robbing
 
 - Using a sleeping undead with an empty hand takes one item from it: the weapon first, then the armor from the head down, one piece per use.
@@ -63,7 +71,7 @@ A **sleeping undead** is a dormant skeleton, zombie, husk, stray or drowned that
 | Tool | Drops |
 |---|---|
 | Silk Touch pickaxe | The body, as a sleeping-undead item that can be placed again |
-| Anything else | A bone (skeleton, stray) or rotten flesh (zombie, husk, drowned) |
+| Anything else | A bone (skeleton, stray) or rotten flesh (zombie, husk, drowned, Frostbite) |
 
 - In either case, the weapon and armor drop as separate items.
 - The item keeps whether it is a statue, and so does picking the block with the middle mouse button in Creative mode. The pose is not kept: where the item is placed next decides it.

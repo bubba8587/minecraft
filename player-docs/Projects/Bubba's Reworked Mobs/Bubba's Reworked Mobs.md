@@ -1,6 +1,6 @@
 ---
 type: mod
-minecraft: "26.3"
+minecraft: "26.4"
 status: active
 modrinth:
 requires: [Fabric API, Stormie's Spiders, Bubba's Reworked Beacons, Bubba's Infused Gems, Bubba's Totems & Artifacts, Bubba's World Tweaks]
@@ -12,7 +12,7 @@ side: client and server
 > | | |
 > |---|---|
 > | **Type** | Fabric mod |
-> | **Minecraft** | 26.3 |
+> | **Minecraft** | 26.4 |
 > | **Version** | 0.1.0 (early test) |
 > | **Requires** | Fabric API, Stormie's Spiders, [[Bubba's Reworked Beacons]], [[Bubba's Infused Gems]], [[Bubba's Totems & Artifacts]], [[Bubba's World Tweaks]] |
 > | **Side** | Client and server |
@@ -33,7 +33,7 @@ side: client and server
 
 *Main article: [[Sleeping Undead]]*
 
-- Skeletons, zombies, husks, strays and drowned sit or lie motionless, often armed and armored.
+- Skeletons, zombies, husks, strays, drowned and Frostbites sit or lie motionless, often armed and armored. Frostbites lie frozen in ice in the Ice Caves.
 - They can be robbed, dug up with a Silk Touch pickaxe, and placed again as traps or decoration.
 
 ## Waking
@@ -145,7 +145,7 @@ side: client and server
 
 *Main articles: [[Monster Camps]], [[Camp Patrols]]*
 
-- Dark camps of skeletons, zombies, husks, strays or bogged, each with a leader.
+- Dark camps of skeletons, zombies, husks, strays, Frostbites or bogged, each with a leader.
 - Breaking every banner clears a camp permanently; leaving one lets it refill; a lit fire quiets it.
 - Armed camps send patrols over the land around them at night (see [[Camp Patrols]]).
 - Bigger camps keep a stable of mounts.

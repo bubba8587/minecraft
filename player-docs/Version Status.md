@@ -1,6 +1,6 @@
 # Version Status
 
-**Current Minecraft version: 26.3** (released 2026-09-15)
+**Current Minecraft version: 26.4** (released December 2026)
 
 **Version Status** lists the Minecraft version the projects target and any project paused on it.
 

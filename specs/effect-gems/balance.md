@@ -3,7 +3,7 @@
 
 Part of the [Bubba's Infused Gems spec](README.md).
 
-The numbers live in `tools/gem-balance.py`. It reads vanilla facts from the 26.3 source, checks every rule and generates `docs/research/effect-gems-balance.md` (and `build/gem-balance.html` for the browser): `python tools/gem-balance.py`. The generated page is the current model and lists the owner's answers to its questions; the decisions in this spec stand.
+The numbers live in `tools/gem-balance.py`. It reads the Minecraft version from `gradle.properties` and vanilla facts from that version's source (`build/mcsrc/<version>`, found in the main checkout when run from a worktree; it reads 26.4's `MobEffectIds`), checks every rule and generates `docs/research/effect-gems-balance.md` (and `build/gem-balance.html` for the browser): `python tools/gem-balance.py`. The generated page is the current model and lists the owner's answers to its questions; the decisions in this spec stand.
 
 In short:
 
@@ -13,7 +13,7 @@ In short:
 - **Gem strength:** potion x Base Power factor x enchant grade x material x matching run ([strength](design.md#strength)). Grades: weak 0.50, medium 0.75, strongest 1.00.
 - **Drawbacks** are fixed and small: one weak drawback is 10 % of the effect's strongest level (`DRAWBACK_ONE`), a medium one 15 % (the grade ratio); drawbacks of one effect add up saturating under 20 % (`DRAWBACK_CAP`, `drawback_sum`).
 - **Healing** returns at most 25 % of each non-lethal hit at 0.90 (26.9 % at 1.0).
-- **Every 26.3 status effect is classified** as a craftable gem (from a potion or a vanilla item that carries the effect), a found-only gem, drawback-only (Bad Luck: too little effect to be worth a slot), or not a gem (`NOT_GEMS`, e.g. Bad Omen). Turtle Master is a combined gem of its own.
+- **Every 26.4 status effect is classified** as a craftable gem (from a potion or a vanilla item that carries the effect), a found-only gem, drawback-only (Bad Luck: too little effect to be worth a slot), or not a gem (`NOT_GEMS`, e.g. Bad Omen). Turtle Master is a combined gem of its own.
 
 ## Owner's answers to the balance model's questions (2026-11-14)
 

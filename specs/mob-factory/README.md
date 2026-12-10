@@ -1,9 +1,7 @@
 <!-- dte:C1,B15,B17,B19 -->
 # Reworked Mobs: Ancient Fabricators (spec)
 
-**Status: built** (look, mechanics, real-structure worldgen, secrets and lower city, office loot). Not built:
-- a test world station;
-- the looping office jukebox (waits for vanilla's infinite jukebox).
+**Status: built** (look, mechanics, real-structure worldgen, secrets and lower city, office loot, the looping office jukebox). Not built: a test world station.
 
 An underground factory in the deep dark (linked by a tunnel when an ancient city happens to sit nearby): a living warped growth on the ceiling drips deactivated mobs onto a teleporter pad, which sends them up to the surface, where they wake as reworked mobs. It makes mob farming possible again after the spawn cut. The owner's idea and design calls apply to every part: [design.md](design.md).
 
@@ -33,7 +31,6 @@ Lives in Reworked Mobs, built from vanilla blocks (B15). Its two halves are a re
 - Owner to review the builder's choices (look, mechanics, secrets), in particular whether the causeway should be broken in the middle and whether the reject-pit tell is too hidden.
 - **Test world station:** not built. Idea: a zombie Fabricator built with `ancient_fabricator build` under the hub, reached by a ladder shaft with a sign; the tour photographs the overview and the face wall.
 - **Flaky tests** (`BACKLOG.md`): `breakingTheHiddenSpawnerStopsItForGood`, `fabricatorSendsItUpAndItWakesReworked` and `wardenWakesWhenItHearsAPlayerAtTheMachine` failed now and then before the per-site test isolation; watch whether it's fixed.
-- **Office jukebox loop:** when we move to the release with vanilla's infinite jukebox.
 
 ## Milestone test objectives
 

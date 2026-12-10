@@ -18,6 +18,8 @@ All mods are subprojects under `mods/`, datapacks live under `datapacks/` and re
   - the Java toolchain and the sources jar;
   - game tests: `fabricApi.configureTests` with a `gametest` source set, the core/milestone suites, and the client test gate (`specs/quality.md` "Test suites").
 - **Mod versions** are `<mod_version>+<minecraft_version>`.
+- **The Minecraft range in `fabric.mod.json`** comes from `${minecraft_dependency}`, which `gradle/fabric-mod.gradle` sets to `~<minecraft_version>` unless `gradle.properties` sets `minecraft_dependency`. It is for snapshots and pre-releases: Fabric reads `26.4-pre-1` as `26.4-pre.1`, so `~26.4-pre-1` matches nothing and no mod loads; a pre-release needs a range such as `minecraft_dependency=~26.4-`. On a full release, leave it unset.
+- **Pack formats** follow the Minecraft version: every datapack's `pack.mcmeta` is `min_format`/`max_format` 129 and every resource pack's (the 32x packs included) 104, the 26.4 formats. Bump them with each release (`docs/process/porting.md`).
 
 ## Author bubba8587, Java packages under io.github.bubba8587
 

@@ -3,7 +3,7 @@
 
 Part of the [Reworked Mobs: monster camps spec](README.md).
 
-- `/bubbas_reworked_mobs camp build <kind> <size> [seed]`: kinds skeleton, zombie, husk, stray, bogged, piglin; sizes small, medium, large.
+- `/bubbas_reworked_mobs camp build <kind> <size> [seed]`: kinds skeleton, zombie, husk, stray, bogged, piglin, frostbite; sizes small, medium, large.
 - `camp reset`: runs the daily reset now, for sure, whoever is near.
 - `camp list`: every known camp and outpost, armed or not, spawned or waiting, members alive.
 - `camp patrol [kind] [mounted|foot]`: a patrol at you now ([patrols](patrols.md)).
@@ -11,7 +11,7 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 
 ## Builder's choices
 
-- Camp mobs are vanilla mobs (skeleton, zombie, husk, stray, bogged) with a home radius at the camp; camp bogged don't lurk.
+- Camp mobs are vanilla mobs (skeleton, zombie, husk, stray, bogged, frostbite) with a home radius at the camp; camp bogged don't lurk.
 - A camp's banner check reads the block entities of the chunks its box touches (only while a player is within 96 blocks), not the world blocks; nothing is scanned.
 - The roster spawns even with a creative player near (only spectators don't count), so building or inspecting a camp shows it.
 - Re-arming makes the next daily check certain rather than spawning the roster instantly in front of the player (the "never refills while someone is there" rule).
@@ -23,7 +23,7 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 ## Code
 
 - `camp/`:
-  - `CampKind` (mob, banner, materials, `forBiome`), `CampTuning` (sizes and numbers), `CampStructure` (placement checks);
+  - `CampKind` (mob, banner, materials, `forBiome`; `CampPiece` saves the kind by its position in the enum, tag `Kind`, so a new kind always goes last: FROSTBITE is after PIGLIN), `CampTuning` (sizes and numbers), `CampStructure` (placement checks);
   - `CampPiece` (code-built layout; the plan from the seed before any world read; `towerSpots()`, `groundSpots()`);
   - `CampBanners` (patterns, `paint`, `matches`, `standsIn`);
   - `CampSite` (saved state: id = start chunk, kind or null for outposts, box, centre, size, tower and ground spots, spawned, armed, rearmed, members; a pillager outpost's `tower`, its tallest piece, read again from the start chunk for outposts saved before it was kept);

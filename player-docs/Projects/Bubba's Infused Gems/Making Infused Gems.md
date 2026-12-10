@@ -63,7 +63,7 @@ An **Infused Gem** is a gem brewed with a potion in a brewing stand, carrying th
 
 ## Supported potions
 
-- Every potion brews a gem: Swiftness, Strength, Leaping, Regeneration, Turtle Master, Fire Resistance, Water Breathing, Night Vision, Invisibility, Slow Falling, Luck, Healing, Poison, Slowness, Weakness, Harming, Wind Charged, Weaving, Oozing and Infested. So do the items in the table above.
+- Every potion brews a gem: Swiftness, Strength, Leaping, Regeneration, Turtle Master, Fire Resistance, Water Breathing, Night Vision, Invisibility, Slow Falling, Luck, Healing, Poison, Slowness, Weakness, Harming, Wind Charged, Weaving, Oozing, Infested and Freezing. So do the items in the table above.
 
 - A Wind Charged potion makes a **Wind Burst** gem.
 - A Turtle Master potion makes a **Turtle Master** gem, which gives its Resistance and its Slowness together.

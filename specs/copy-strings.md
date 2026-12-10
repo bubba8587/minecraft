@@ -14,7 +14,7 @@ How to use it:
 - **No splash text** on posters (the yellow tilted Minecraft-title text). Not allowed anywhere.
 - **"Bubba's" only where required** (project title, package/mod ID): inside body copy, use short names ("Infused Gems", "Reworked Mobs").
 - **Never mention the art** (textures, models, placeholder art, how finished it looks).
-- **[Coming in 26.4]** marks a feature planned for the 26.4 port. Leave those off current Modrinth pages until 26.4 ships.
+- **Only what the current build has.** A feature planned for a later Minecraft version gets a `[Coming in <version>]:` tag and stays off Modrinth pages until that version ships and the feature is built; drop the tag then. No line carries one now.
 - **Cross-mod requirements** carry a bracketed note when shown standalone (e.g., `[Requires Reworked Beacons]`).
 
 ## Reworked Mobs
@@ -38,12 +38,12 @@ Descriptive strings:
 - Will-o'-wisps lead you to nearby graveyards.
 - Graveyard structures often contain crypts with sleeping undead soldiers and valuable loot.
 
-- [Coming in 26.4]: Frostbites can be found as Sleeping Undead, frozen in ice in Ice Caves, as well as in Monster Camps in cold biomes.
+- Frostbites can be found as Sleeping Undead, frozen in ice in Ice Caves, as well as in Monster Camps in cold biomes.
 
 Feature names: Sleeping Undead, Crypt Yards, Ancient Fabricators, Enderman Cairns, Monster Camps, Trader Posts, Giant Spiders, Watcher Creepers, Will-o'-Wisps, Wither Captain, Soulfire Blaze, Boss Piglin.
 
 ### Not allowed
-- The looping Ancient Fabricator jukebox (26.4): not for posters or marketing.
+- The looping Ancient Fabricator jukebox: not for posters or marketing.
 - Subtitles: "Mobs that live somewhere", "Monsters come from places now", "Fewer monsters. Better ones.", "The overworld fights back, quietly", "A rework of Minecraft's mobs, one family at a time".
 - Blurbs: "The dead sleep in crypt yards. Make noise and they get up.", "Creepers watch. Endermen build. Something hums below.", "Every graveyard is a dungeon. Every crypt is asleep. Keep it that way.", "That creeper's been watching you for three nights. It's fine. Just don't run.", "The water's edge was never safe. Now it's personal.", "Look up before you mine that cave.", "Monsters don't just appear in the dark anymore. They come from somewhere, and you can go there."
 - Splashes: "Shhh, they're sleeping!", "It's watching you...", "Don't turn your back on the water.", "Mind the ceiling."
@@ -75,7 +75,7 @@ Feature names: Totems, Artifacts, Grave Talisman, every "Totem of ..." name, Tot
 
 ### Not allowed
 - Any mention of the art (see All projects).
-- No [Coming in 26.4] lines (no Relic Map shreds in Ice Cave chests).
+- Relic Map shreds in Ice Cave chests (not built).
 - Generic hype openers like "Rare totems can be found throughout the world, and do things potions and enchantments can't."
 
 ## Infused Gems
@@ -93,7 +93,7 @@ Descriptive strings:
 - Some gems can only be found as loot.
 - Place a gem in a Beacon to apply its effect to everything in range. [Requires Reworked Beacons] This overrides vanilla Beacon behavior.
 
-- [Coming in 26.4]: A new Freezing Gem, brewed from the new Freezing Potion.
+- A new Freezing Gem, brewed from the new Freezing Potion.
 
 Feature names: Infused Gems, Gems.
 
@@ -136,7 +136,7 @@ Descriptive strings:
 Feature names: Reworked Mining, Rare Finds, True Unbreaking, Quartz Tools, Quartz Armor.
 
 ### Not allowed
-- No [Coming in 26.4] lines (no Ice Cave rare finds).
+- Ice Cave rare finds (not built).
 - Replaced drafts: "Tools are now a real progression...", "Netherite now mines faster than vanilla.", "Efficiency and Unbreaking are worth chasing...", "Find the rare True Unbreaking enchantment in chests...", "Quartz tools and armor: a white set about as strong as iron..."
 
 ## World Tweaks

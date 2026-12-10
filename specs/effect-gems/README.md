@@ -52,7 +52,6 @@ Owner decisions still pending (built as described in the parts until decided; pa
 - Ender on a weapon: whether to exempt bosses (the Wither, Ender Dragon, Warden) from the blink.
 - Silence on a weapon ("quiet kills", deafening players) and Breeze on a weapon: revisit after playtesting.
 - Gem strength in a beacon (`BEACON_SHARE` 0.5): approved for now, revisit after playtesting.
-- Frost gem: waits for the Minecraft drop that adds a real freezing effect.
 - Compatibility with trim-effect mods (TrimEffects, Trim Resonance, BetterTrims): how their effects stack with gems.
 - Minor review notes: inverting can craft found-only effects as mains; worn Infested is permanent.
 - Not done: person-made textures; a client screenshot of the beacon screen holding a gem.

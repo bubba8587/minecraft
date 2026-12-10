@@ -67,6 +67,6 @@ All numbers are local blocks.
     - **enderman:** black concrete, **crying obsidian** eye bars.
 - **The Warden's tower (the office, owner):** a deepslate-brick tower from the floor to the ceiling on the +x side (x 14..23, set into the cavern wall), with tile bands.
   - **Split-level office:** a double-height main floor by the window; a sunken **archive** (x 20..22, floor y 4) with the **three filing chests** in wall nooks (x 23, z -2/0/2; they hold the office loot); a **loft** (floor y 9) with a rail, wool, carpet and a lectern, reached by a stair along the north wall.
-  - Furnishings: gray wool and carpet; a **desk** (a lectern, a polished deepslate slab desktop with a candle, a tile-stair chair); a **jukebox with music disc 13**; a sculk catalyst grown in at one corner; one soul lantern.
+  - Furnishings: gray wool and carpet; a **desk** (a lectern, a polished deepslate slab desktop with a candle, a tile-stair chair); a **jukebox with music disc 13** and an empty chest on top of it (the playlist that loops the disc); a sculk catalyst grown in at one corner; one soul lantern.
   - A **5-wide, 5-tall open window** framed in chiseled deepslate looks over the deck; under it a ledge on upside-down stairs with tile walls and a soul lantern; stairs lead down to a walkway beside the deck.
   - The **Warden** stands just inside the window, looking out over the platform (passive until woken: [the Warden](running.md#the-warden-f8)).

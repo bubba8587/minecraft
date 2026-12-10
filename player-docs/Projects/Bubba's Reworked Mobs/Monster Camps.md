@@ -22,11 +22,11 @@ A **monster camp** is a dark, trodden clearing held by a band of monsters.
 |---|---|
 | Skeleton, zombie | Most biomes |
 | Husk | Deserts and badlands |
-| Stray | Snowy biomes |
+| Stray or Frostbite (half each) | Snowy and other cold biomes |
 | Bogged | Swamps and mangroves |
 | Piglin ([[#Nether outposts]]) | Crimson forests and the Nether wastes |
 
-- Each kind is built from its own materials: for example, husk camps use acacia and sandstone, stray camps spruce and packed ice, and bogged camps mangrove wood and mud bricks.
+- Each kind is built from its own materials: for example, husk camps use acacia and sandstone, stray camps spruce and packed ice, Frostbite camps spruce with snow bricks and packed ice bricks below ground, and bogged camps mangrove wood and mud bricks.
 
 ## Sizes
 
@@ -65,7 +65,7 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
 
 - Every large camp and about half of medium camps have a **stable**: a small roofed pen of the camp's wood, with log corner posts, a plank back wall, a fence rail with a gate facing the fire, a slab roof and hay bales at the back.
 - Inside, one or two mounts are tied with leads to a post at the back:
-  - sometimes the camp's undead mount: a zombie horse (zombie camps), a skeleton horse (skeleton, stray and bogged camps) or a camel husk (husk camps);
+  - sometimes the camp's undead mount: a zombie horse (zombie and Frostbite camps), a skeleton horse (skeleton, stray and bogged camps) or a camel husk (husk camps);
   - sometimes a captive living horse or donkey.
 - Clicking the lead knot on the post takes all the leads at once, so the player can lead the animals home, as with any leashed animal.
 - The undead mounts stay in the shade of the roof; a zombie horse led out into the sun burns like any other zombie horse.
@@ -104,7 +104,7 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
 - The others guard the floors below, at least two monsters on each floor, and the leader waits in its hall at the bottom, day and night.
 - **Guards defend their own floor.** They follow the player down to the floors below theirs, but never up: if the player runs back up the stairs, they stop at the foot of them (archers keep shooting). A guard hit from up the stairs turns to look at the player, but it stays on its floor. So only the monsters above ground ever chase the player out into the sun.
 - They stay at their camp and never despawn. Zombie camps have no babies and no chicken jockeys.
-- They wear armor about as often as ordinary monsters do (rarely), and some zombies and husks carry stone swords or axes.
+- They wear armor about as often as ordinary monsters do (rarely), and some zombies, husks and Frostbites carry stone swords or axes.
 - Above ground they guard their camp rather than hunt the player down: chased more than about 32 blocks from camp, one gives up and walks back.
   - Hit it on the way back and it turns and fights the player, for up to about 10 seconds, then heads home again.
   - Hit one from outside the camp (an arrow from beyond the clearing, say) and it comes after the player too, rather than ignoring them.
@@ -115,7 +115,7 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
 **The leader:**
 
 - The same kind of monster, a bit bigger and much tougher, with more than twice the health.
-- Wears an iron helmet and chestplate and carries an iron axe (zombies and husks) or a strong bow (skeletons, strays and bogged).
+- Wears an iron helmet and chestplate and carries an iron axe (zombies, husks and Frostbites) or a strong bow (skeletons, strays and bogged).
 - Does not carry a banner (a patrol's leader does; see [[Camp Patrols]]).
 - Drops its weapon half the time, and each armor piece one time in five.
 
@@ -171,7 +171,7 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
 
 - Camps never stand near villages, and need fairly flat, dry ground.
 - There are roughly three camps in every 1000 by 1000 blocks. A skeleton or zombie camp is usually a few hundred blocks away.
-- Husk, stray and bogged camps are only found in their own biomes, and piglin outposts only in the Nether.
+- Husk, stray, Frostbite and bogged camps are only found in their own biomes, and piglin outposts only in the Nether.
 - Cartographers sell a Monster Camp Explorer Map (see [[Explorer Maps]]).
 - The leader of a camp's patrol sometimes (1 in 4) drops a map to its camp (see [[Camp Patrols]]).
 - Operators can find and build camps with `/bubbas_reworked_mobs camp` (see [[Reworked Mobs Commands]]).

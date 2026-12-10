@@ -32,7 +32,7 @@ Part of the [Reworked Mobs: Ancient Fabricators spec](README.md).
   - **less sculk** than the first look, and sculk detailing that follows **real ancient cities** (patches with veins creeping up walls and edges, sparse catalysts and shriekers, sensors by walkways, cracking);
   - **dark like an ancient city:** the pad and the dripper glow out of the gloom; a torch is needed to explore. The floor beacon keeps its light; the face wall stays dark until a player brings light.
   - Owner on the result: "I like the look so far."
-- **The office:** **chests** (loot) and a **jukebox with a weird music disc that's always playing**. Looping waits for vanilla's infinite jukebox (in current snapshots); no workaround now, so it plays once.
+- **The office:** **chests** (loot) and a **jukebox with a weird music disc that's always playing**. It loops through vanilla 26.4's jukebox playlist: an empty single chest sits on the jukebox, and a jukebox in playlist mode with no other disc in the chest replays its own. The chest is in plain view; players can open it and put discs in to make their own playlist.
 - **Loot:** fine as built, then buffed ("there's a whole-ass warden, it should be rewarding"). The Warden itself stays vanilla.
 - **Spare parts:** the office chests have a chance of the gems that power the debuff beacon.
 - **Iron and beacons as loot:** the 68 iron blocks and two beacons are fine.

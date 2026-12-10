@@ -88,6 +88,7 @@ What else sets a gem's strength:
 | Nausea | The wearer's screen wobbles, more the stronger the gems |
 | Levitation | The wearer keeps rising, slower than the potion: from about 0.15 blocks per second for one gem to about 0.45 at the best build (the potion is about 0.9). Sneaking doesn't stop it. Falling (off a cliff, after a jump) works as usual, only a little slower, until the fall slows and the rise takes over; taking the armor off drops the wearer, with fall damage as usual. |
 | Infested | A chance of silverfish each time the wearer is hurt |
+| Freezing | The wearer is chilled part of the way to frozen (up to 90% at the best build): slowed and shaking as in powder snow, but never frozen solid and never hurt by the cold. Leather armor or being on fire stops it |
 
 ## Gems beyond potions
 
@@ -122,6 +123,7 @@ What else sets a gem's strength:
 | Blindness, Darkness, Infested | The effect itself, for longer the stronger the gem (Blindness 2 to 8 seconds) |
 | Nausea | The effect itself: 4 seconds with a weak gem, 6 with a good one, 10 with the best |
 | Glowing | The effect itself: 10 seconds with a weak gem, 30 with a good one, 60 with the best |
+| Freezing | The Freezing effect, for longer the stronger the gem (2 to 8 seconds). Leather armor and fire protect against it, as in vanilla |
 | Levitation | The target floats up: slowly for 3 seconds with a weak gem (0.3 blocks a second), faster and longer with stronger ones, up to 1.8 blocks a second for 6 seconds with the best (twice a shulker bullet's speed). Coming down hurts |
 | Wind Burst | Throws the target up and away like a wind charge; even a weak gem throws it about half a block |
 | Weaving | A chance to web the target with a real cobweb: 10% with a weak gem, 25% with a good one, 50% with the best, which drops 2 to 3 webs around it. A mob's hit places webs only when the `mobGriefing` game rule is on, as with the Weaving potion |
