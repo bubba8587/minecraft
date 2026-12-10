@@ -6,6 +6,9 @@
 		"minecraft:snowy_beach",
 		"minecraft:frozen_peaks",
 		"minecraft:jagged_peaks",
-		"minecraft:frozen_river"
+		"minecraft:frozen_river",
+		"minecraft:grove",
+		"minecraft:frozen_ocean",
+		"minecraft:deep_frozen_ocean"
 	]
 }

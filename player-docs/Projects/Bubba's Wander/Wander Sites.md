@@ -79,7 +79,7 @@ A **Wander site** is a small group of natural blocks, a few blocks across, that 
 | Wishing well (try; built in about 2 in 5) | 1,156 | 544 |
 | Flagpole (try; summits only, about 1 in 25 built) | 100 | 160 |
 | Look-through (try; clear sightlines only, more than half built on open plains, about 1 in 7 overall) | 784 | 448 |
-| Glide rings (found; about half are courses) | 6,900 | 1,329 |
+| Glide rings (found; more than half are courses) | 6,000 | 1,239 |
 | Amethyst geode (vanilla) | 24 | 78 |
 | Desert well (vanilla) | 1,000 | 506 |
 | Village (vanilla, at most) | 1,156 | 544 |

@@ -1,6 +1,7 @@
 // dte:B15
 package io.github.bubba8587.bubbas_wanderings.test;
 
+import io.github.bubba8587.shared.test.PlayerInput;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -280,6 +281,55 @@ public class StructureSitesGameTest {
 		helper.succeed();
 	}
 
+	/** Two glide ticks carrying the player's middle across {@code ring}'s plane (facing {@code face}) at its centre: 1.5 before, then 1.5 after. */
+	private static void through(ServerPlayer player, BlockPos ring, Direction face) {
+		double mid = player.getBbHeight() * 0.5;
+		Vec3 c = Vec3.atCenterOf(ring);
+		Vec3 n = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ()).scale(1.5);
+		player.snapTo(c.x - n.x, c.y - n.y - mid, c.z - n.z);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		player.snapTo(c.x + n.x, c.y + n.y - mid, c.z + n.z);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+	}
+
+	/** Real elytra flight (vanilla's glide physics, no keys held): launched through a ring's opening pays once; the same glide 4 blocks to its side pays nothing. */
+	public void realGlideThroughARingPays(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos ring = helper.absolutePos(MID.above(5).south(1));
+		Sites.add(level.getChunkAt(ring), new Site(Site.Kind.GLIDE_ARCH, ring, ring, Direction.SOUTH, List.of()));
+		ServerPlayer through = glider(helper, ring, 0.0);
+		ServerPlayer beside = glider(helper, ring, 4.0);
+		int[] tick = {0};
+		helper.onEachTick(() -> {
+			if (++tick[0] > 16) {
+				return;
+			}
+			for (ServerPlayer p : List.of(through, beside)) {
+				PlayerInput.tick(p, PlayerInput.Keys.NONE);
+				io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(p);
+			}
+			if (tick[0] == 16) {
+				helper.assertTrue(through.getZ() > ring.getZ() + 3, "the glider should be past the ring, at z " + (through.getZ() - ring.getZ()) + " y " + (through.getY() - ring.getY()));
+				checkHeld(helper, through, 1, "gliding through the ring's opening");
+				checkHeld(helper, beside, 0, "gliding past 4 blocks to the ring's side");
+				helper.succeed();
+			}
+		});
+	}
+
+	/** A player with an elytra gliding south at 1.2 blocks a tick, 10 blocks before {@code ring} and {@code side} blocks east of its centre. */
+	private static ServerPlayer glider(GameTestHelper helper, BlockPos ring, double side) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ELYTRA));
+		double mid = player.getBbHeight() * 0.5;
+		player.snapTo(ring.getX() + 0.5 + side, ring.getY() + 1.0 - mid, ring.getZ() + 0.5 - 10.0, 0.0F, 0.0F);
+		PlayerInput.face(player, 0.0F);
+		player.setOnGround(false);
+		player.startFallFlying();
+		player.setDeltaMovement(0.0, 0.0, 1.2);
+		return player;
+	}
+
 	/** Glide arch and aerial course: gliding through a single ring pays once, straight into the inventory; a course requires all rings without touching ground; diagonal rings count only through their opening. */
 	public void glideArchAndCoursePayOnce(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
@@ -314,29 +364,23 @@ public class StructureSitesGameTest {
 		for (BlockPos r : all) {
 			Sites.add(level.getChunkAt(r), new Site(Site.Kind.GLIDE_ARCH, r1, r, Direction.EAST, all));
 		}
-		player.snapTo(r1.getX() + 0.5, r1.getY() + 0.5 - mid, r1.getZ() + 0.5);
-		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
-		player.snapTo(r2.getX() + 0.5, r2.getY() + 0.5 - mid, r2.getZ() + 0.5);
-		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		through(player, r1, Direction.EAST);
+		through(player, r2, Direction.EAST);
 		checkHeld(helper, player, 1, "gliding through two of three course rings");
 		player.setOnGround(true);
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
 		player.setOnGround(false);
-		player.snapTo(r3.getX() + 0.5, r3.getY() + 0.5 - mid, r3.getZ() + 0.5);
-		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		through(player, r3, Direction.EAST);
 		checkHeld(helper, player, 1, "hitting the third ring after touching ground");
-		player.snapTo(r1.getX() + 0.5, r1.getY() + 0.5 - mid, r1.getZ() + 0.5);
-		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
-		player.snapTo(r2.getX() + 0.5, r2.getY() + 0.5 - mid, r2.getZ() + 0.5);
-		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		through(player, r1, Direction.EAST);
+		through(player, r2, Direction.EAST);
 		checkHeld(helper, player, 2, "completing all three course rings without touching ground");
 		land(player);
 		for (BlockPos r : all) {
 			Sites.add(level.getChunkAt(r), new Site(Site.Kind.GLIDE_ARCH, r1, r, Direction.EAST, all));
 		}
 		for (BlockPos r : all) {
-			player.snapTo(r.getX() + 0.5, r.getY() + 0.5 - mid, r.getZ() + 0.5);
-			io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+			through(player, r, Direction.EAST);
 		}
 		checkHeld(helper, player, 2, "re-flying the paid course through ring entries left unsolved (their chunks unloaded when it paid)");
 		land(player);
@@ -347,14 +391,12 @@ public class StructureSitesGameTest {
 		for (BlockPos r : pair) {
 			Sites.add(level.getChunkAt(r), new Site(Site.Kind.GLIDE_ARCH, q1, r, Direction.EAST, pair));
 		}
-		player.snapTo(q1.getX() + 0.5, q1.getY() + 0.5 - mid, q1.getZ() + 0.5);
-		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		through(player, q1, Direction.EAST);
 		BlockPos ladder = helper.absolutePos(MID.south(8));
 		level.setBlock(ladder, Blocks.LADDER.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
 		player.snapTo(ladder.getX() + 0.5, ladder.getY(), ladder.getZ() + 0.5);
 		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
-		player.snapTo(q2.getX() + 0.5, q2.getY() + 0.5 - mid, q2.getZ() + 0.5);
-		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(player);
+		through(player, q2, Direction.EAST);
 		checkHeld(helper, player, 2, "grabbing a ladder between two course rings");
 		land(player);
 

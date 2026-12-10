@@ -1,6 +1,6 @@
 {
 	"type": "bubbas_wanderings:glide_arch",
-	"biomes": "#bubbas_wanderings:has_look_through",
+	"biomes": "#bubbas_wanderings:has_glide_arch",
 	"step": "surface_structures",
 	"terrain_adaptation": "none",
 	"spawn_overrides": {}

@@ -276,8 +276,8 @@ public final class WanderingsTuning {
 	public static final float GLIDE_RING_RUBBLE = 0.18F;
 	public static final int GLIDE_RING_RUBBLE_MAX = 3;
 	public static final double GLIDE_RING_RADIUS = 2.6;
-	/** Glide rings: half-length of the counted cylinder in front of and behind a ring, and the longest tick move swept (longer: a teleport). */
-	public static final double GLIDE_RING_DEPTH = 2.0;
+	/** Glide rings: a pass crosses the ring's plane with the body's centre this close to the ring's (the opening's edge, 2.5, less half a player's width); the longest tick move counted (longer: a teleport). */
+	public static final double GLIDE_PASS_RADIUS = 2.2;
 	public static final double GLIDE_MAX_SWEEP = 8.0;
 	/** Aerial courses: launch ground height and the drop ahead of it (within LOOK blocks), and how far behind the start chunk the launch may be. */
 	public static final int GLIDE_COURSE_LAUNCH_MIN_Y = 100;

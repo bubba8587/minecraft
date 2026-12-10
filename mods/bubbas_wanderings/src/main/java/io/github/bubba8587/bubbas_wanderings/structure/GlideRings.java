@@ -107,41 +107,26 @@ public final class GlideRings {
 		return face == null ? null : new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
 	}
 
-	/** Whether the move prev→cur touches the cylinder along the ring's axis (a unit vector; none: a sphere around the centre). */
+	/**
+	 * Whether the move prev→cur crosses the ring's plane (normal {@code axis}) inside its opening: the crossing point within
+	 * GLIDE_PASS_RADIUS of the centre. No plane (no axis), no move, or a move past GLIDE_MAX_SWEEP (a teleport) never counts.
+	 */
 	static boolean passesThrough(Vec3 prev, Vec3 cur, Vec3 ring, @Nullable Vec3 axis) {
-		double r = WanderingsTuning.GLIDE_RING_RADIUS;
-		double depth = WanderingsTuning.GLIDE_RING_DEPTH;
-		if (axis == null) {
-			return cur.distanceToSqr(ring) <= r * r;
+		if (axis == null || prev.distanceToSqr(cur) > WanderingsTuning.GLIDE_MAX_SWEEP * WanderingsTuning.GLIDE_MAX_SWEEP) {
+			return false;
 		}
-		if (prev.distanceToSqr(cur) > WanderingsTuning.GLIDE_MAX_SWEEP * WanderingsTuning.GLIDE_MAX_SWEEP) {
-			prev = cur;
-		}
-		Vec3 n = axis;
 		Vec3 p0 = prev.subtract(ring);
 		Vec3 p1 = cur.subtract(ring);
-		double a0 = p0.dot(n);
-		double a1 = p1.dot(n);
-		double lo = 0.0;
-		double hi = 1.0;
-		if (Math.abs(a1 - a0) < 1.0E-6) {
-			if (Math.abs(a0) > depth) {
-				return false;
-			}
-		} else {
-			double tA = (-depth - a0) / (a1 - a0);
-			double tB = (depth - a0) / (a1 - a0);
-			lo = Math.max(lo, Math.min(tA, tB));
-			hi = Math.min(hi, Math.max(tA, tB));
-			if (lo > hi) {
-				return false;
-			}
+		double a0 = p0.dot(axis);
+		double a1 = p1.dot(axis);
+		boolean crosses = a0 < 0.0 && a1 >= 0.0 || a0 > 0.0 && a1 <= 0.0;
+		if (!crosses) {
+			return false;
 		}
-		Vec3 r0 = p0.subtract(n.scale(a0));
-		Vec3 dr = p1.subtract(n.scale(a1)).subtract(r0);
-		double len = dr.lengthSqr();
-		double t = len < 1.0E-9 ? lo : Math.clamp(-r0.dot(dr) / len, lo, hi);
-		return r0.add(dr.scale(t)).lengthSqr() <= r * r;
+		Vec3 at = p0.add(p1.subtract(p0).scale(a0 / (a0 - a1)));
+		Vec3 radial = at.subtract(axis.scale(at.dot(axis)));
+		double r = WanderingsTuning.GLIDE_PASS_RADIUS;
+		return radial.lengthSqr() <= r * r;
 	}
 
 	private static void hitCourseRing(ServerLevel level, ServerPlayer player, Site site, BlockPos ringPos) {

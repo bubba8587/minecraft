@@ -6,11 +6,11 @@
 > | | |
 > |---|---|
 > | **Type** | [[Wander Sites|Wander site]] (a structure) |
-> | **Generates** | Aerial courses launching off mountainsides (ground at height 100 or more); single rings on cliff edges and sea stacks |
-> | **Built from** | Weathered biome-matched stone: stone, cobble and andesite; sandstone in deserts; red sandstone in badlands; snow bricks in snowy biomes |
+> | **Generates** | Aerial courses launching off mountainsides (ground at height 100 or more); single rings on cliff edges and sea stacks. Open land, coasts and oceans, hills and mountains (peaks, slopes, groves, cherry groves, windswept forests) and badlands |
+> | **Built from** | Weathered biome-matched stone: stone, cobble and andesite; sandstone in deserts, on beaches and in warm oceans; red sandstone in badlands; snow bricks in snowy biomes, groves and frozen oceans |
 > | **Solved by** | Flying through every ring with an Elytra (or a Glider) without touching the ground or water |
 > | **Pays** | 1 [[Wanderite]], once |
-> | **Rarity** | About 1 in 6,900 chunks; about half are full courses (1 in 13,000 chunks). Courses gather in hills and mountains. Nothing else from this mod comes within 64 blocks of a ring |
+> | **Rarity** | About 1 in 6,000 chunks; more than half are full courses (1 in 10,000 chunks). Courses gather in hills and mountains. Nothing else from this mod comes within 64 blocks of a ring |
 
 **Glide rings** are big, crumbling stone rings, about 7 blocks across, standing on cliff edges or floating in the sky in a line to fly through.
 
@@ -23,6 +23,7 @@
 ## Solving
 
 - Fly through the opening of every ring in the course, in any order, without landing or touching water. Fireworks are fine.
+- A ring only counts when you fly all the way through its opening, from one side to the other, with your whole body inside the hole. Swooping into the space in front of it and pulling away, skimming along its face, or clipping through a gap in its crumbling rim doesn't count.
 - Landing, touching water or lava, grabbing a ladder or vine, or mounting anything resets the player's progress on that course. Each course pays once per world. The Wanderite goes straight into the player's inventory on clearing the last ring (dropped at their feet if it is full).
 
 ## See also

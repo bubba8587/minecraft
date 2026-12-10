@@ -27,7 +27,6 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -56,6 +55,8 @@ public final class ModStructures {
 	public static final ResourceKey<Structure> GLIDE_ARCH_KEY = ResourceKey.create(Registries.STRUCTURE, BubbasWanderings.id("glide_arch"));
 	/** Biomes a look-through's arch, pumpkin and sightline may cross: open land, shores and water, no forests. */
 	public static final TagKey<Biome> SNOW_BRICK_BIOMES = TagKey.create(Registries.BIOME, BubbasWanderings.id("snow_brick_structures"));
+	public static final TagKey<Biome> SANDSTONE_BIOMES = TagKey.create(Registries.BIOME, BubbasWanderings.id("sandstone_structures"));
+	public static final TagKey<Biome> GLIDE_ARCH_BIOMES = TagKey.create(Registries.BIOME, BubbasWanderings.id("has_glide_arch"));
 	public static final TagKey<Biome> LOOK_THROUGH_BIOMES = TagKey.create(Registries.BIOME, BubbasWanderings.id("has_look_through"));
 
 	private ModStructures() {
@@ -157,14 +158,14 @@ public final class ModStructures {
 	}
 
 	/** Arch and pumpkin stone for the biome: sandstone in deserts and on beaches, red sandstone in badlands, snow bricks in tundra, stone elsewhere. */
-	static int stone(Holder<Biome> biome) {
+	public static int stone(Holder<Biome> biome) {
 		if (biome.is(BiomeTags.IS_BADLANDS)) {
 			return SitePiece.RED_SANDSTONE;
 		}
 		if (biome.is(SNOW_BRICK_BIOMES)) {
 			return SitePiece.SNOW;
 		}
-		return biome.is(Biomes.DESERT) || biome.is(Biomes.BEACH) ? SitePiece.SANDSTONE : SitePiece.STONE;
+		return biome.is(SANDSTONE_BIOMES) ? SitePiece.SANDSTONE : SitePiece.STONE;
 	}
 
 }
