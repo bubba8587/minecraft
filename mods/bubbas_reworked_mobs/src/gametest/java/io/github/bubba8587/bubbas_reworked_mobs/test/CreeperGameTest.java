@@ -1152,6 +1152,53 @@ public class CreeperGameTest {
 		});
 	}
 
+	/** Sneaked right up to from behind, by a lone tree trunk, it hurries well away instead of circling the trunk next to the player. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_sneak_open", structure = WIDE, maxTicks = 300)
+	public void sneakedUpOnBehindATrunkItGetsAway(GameTestHelper helper) {
+		for (int y = 8; y <= 13; y++) {
+			helper.setBlock(new BlockPos(16, y, 24), Blocks.OAK_LOG);
+		}
+		Creeper creeper = wideCreeper(helper, 16.5, 25.6);
+		ServerPlayer player = widePlayer(helper, 16.5, 12.5);
+		CreeperMind mind = mind(creeper);
+		helper.runAtTickTime(2, () -> mind.watch(player, helper.getLevel().getGameTime()));
+		int[] sneak = {-1};
+		Object[] lastSpot = {null};
+		helper.onEachTick(() -> {
+			double distance = Math.sqrt(creeper.distanceToSqr(player));
+			if (sneak[0] < 0) {
+				if (helper.getTick() > 40 && mind.spotReached()) {
+					sneak[0] = 0;
+					player.setShiftKeyDown(true);
+					Vec3 behind = creeper.position().add(0.0, 0.0, 3.5);
+					player.snapTo(behind.x, behind.y, behind.z, 180.0F, 0.0F);
+					player.setYHeadRot(180.0F);
+				}
+				return;
+			}
+			sneak[0]++;
+			CoverFinder.PeekSpot spot = mind.spot();
+			if (mind.is(CreeperMind.State.HIDE) && spot != null && spot != lastSpot[0]) {
+				lastSpot[0] = spot;
+				double from = Vec3.atBottomCenterOf(spot.cell()).distanceTo(player.position());
+				helper.assertTrue(from >= CreeperTuning.COVER_MIN_FROM_PLAYER - 1.0, "it picked a hiding spot only " + from + " from the player");
+			}
+			if (distance > 2.5 && sneak[0] < 300) {
+				Vec3 to = creeper.position().subtract(player.position()).multiply(1.0, 0.0, 1.0).normalize().scale(0.065);
+				player.setOnGround(true);
+				player.move(MoverType.SELF, to);
+			}
+			if (sneak[0] == 60) {
+				helper.assertTrue(mind.lastNoticedApproach() >= 0, "it should have noticed the sneak");
+				helper.assertTrue(distance >= CreeperTuning.HIDE_HURRY_DISTANCE + 2.0,
+						"it should be well away, at " + distance + " (" + mind.state() + ")");
+				creeper.discard();
+				TestPlayers.remove(helper, player);
+				helper.succeed();
+			}
+		});
+	}
+
 	/** Run off in the open, it stays off for the pause after a flee instead of walking straight back. */
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_open_flee", structure = WIDE, maxTicks = 500)
 	public void afterRunningOffInTheOpenItPauses(GameTestHelper helper) {

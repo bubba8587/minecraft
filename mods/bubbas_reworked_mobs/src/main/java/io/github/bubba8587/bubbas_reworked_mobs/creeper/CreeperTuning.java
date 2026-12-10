@@ -190,6 +190,10 @@ public final class CreeperTuning {
 	public static final double FLEE_SPEED = 1.4;
 	/** The spot it runs to is at least this much farther than it is now, at most this much, best near the preferred gain. */
 	public static final double FLEE_MIN_GAIN = 3.0;
+	/** Cover it runs or hides to is at least this far from the player, however close the player came. */
+	public static final double COVER_MIN_FROM_PLAYER = 8.0;
+	/** A sneaker closer than this sends it to its hiding spot at its running speed. */
+	public static final double HIDE_HURRY_DISTANCE = 4.0;
 	/** With no farther cover found, a running creeper keeps backing away until at least this far from the player. */
 	public static final double FLEE_ESCAPE_DISTANCE = 16.0;
 	public static final double FLEE_MAX_GAIN = 14.0;

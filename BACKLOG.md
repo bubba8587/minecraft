@@ -17,6 +17,8 @@ Each with the default that stands until the owner says otherwise.
 ## Agent work
 
 ### Bubba's Reworked Mobs
+- **Flaky in the full suite only: `CampDungeonGameTest.leaderLeavesAPlayerPastItsLeashAlone`** (2026-12-10: the leader walked out of its hall and back, 29 ticks off home; 5/5 alone): look for a neighbouring test's mob or player in its hall (`specs/quality/test-isolation.md`).
+- **Flaky: `CreeperMindsGameTest.backsOffInTheOpenWithoutZigZagging`** (twice in full builds on 2026-12-10: 19 and 21.7 off, wants about 12; passes alone). Its distance message now carries the mind trace: read the next failure.
 - **Flaky: `SpiderGameTest.hitsBreakTheGrip`** (once in 9 full runs on 2026-12-10): the player still had a vehicle after the spider was gone. The message now names it; read the next failure (`specs/quality/test-isolation.md`).
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
@@ -56,4 +58,3 @@ Each with the default that stands until the owner says otherwise.
 - **More golems:** `docs/research/golem-ideas.md` ("not bad but I'm not convinced on any"; the Drainer "a possibility").
 - **Mob Factories as farms:** crypts, war camps, bigger dungeons with spawners (2026-11-16).
 - **Camp pieces** ("camps are fine as they are", 2026-11-30): two-chamber rooms, loot themed per camp kind, bridges to outcrops or skull tops, ramps up outcrops, nether fossil bones near skulls, leveling rough high ground (`specs/monster-camps/README.md`, "Big pieces").
-- Reworked Mobs: `creeper_minds_game_test_backs_off_in_the_open_without_zig_zagging` failed once in a full milestone build (kept 19 off, wants about 12); passed in the run before. Owner saw the same in play: a creeper snuck up on (creative) didn't run away, just pathed slowly round the tree trunk next to it (C1).

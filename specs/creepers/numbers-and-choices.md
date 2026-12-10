@@ -31,7 +31,7 @@ Part of the [Reworked Mobs: creepers spec](README.md).
 | Leaving | day and under the sky only; starts 10 s-2.5 min after daylight (2x faster if not looked at for 30 s); gone with 20 % + 5 % per second since last looked at, per second, when no player within 128 sees it |
 | Peekaboo look cone | 25 degrees round any of 5 body points |
 | Slide speed | 0.08 blocks a tick |
-| Sneak notice | 18 blocks; with no cover, backs off to 16 and holds |
+| Sneak notice | 18 blocks; hides at least 8 from the player (running there when the sneaker is within 4); with no cover, backs off to 16 and holds |
 | Watcher spawning | every 10 s per player; at night anywhere vanilla allows, by day only out from under the sky (caves, cover); 15-21 blocks, outside 70 degrees of view, never within 48 blocks of another watcher |
 | Unreachable spot skipped | after 2 failed path tries (10-tick pause between) or its state's limit: 200 ticks (10 s), `FAILED_SPOT_TICKS` |
 

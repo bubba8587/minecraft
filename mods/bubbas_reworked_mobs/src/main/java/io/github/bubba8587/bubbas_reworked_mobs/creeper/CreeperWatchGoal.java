@@ -315,7 +315,7 @@ public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener
 				walkingTo = spot;
 				toSpot.startNew();
 			}
-			double speed = mind.is(State.FLEE) ? CreeperTuning.FLEE_SPEED : CreeperTuning.WATCH_SPEED;
+			double speed = mind.is(State.FLEE) || mind.is(State.HIDE) && distance < CreeperTuning.HIDE_HURRY_DISTANCE ? CreeperTuning.FLEE_SPEED : CreeperTuning.WATCH_SPEED;
 			if (toSpot.tick(creeper, spot.cell(), Vec3.atBottomCenterOf(spot.cell()), speed, now, 0) == Travel.Step.GAVE_UP) {
 				mind.spot = null;
 				walkingTo = null;
@@ -347,7 +347,7 @@ public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener
 				if (distance >= CreeperTuning.FLEE_ESCAPE_DISTANCE) {
 					creeper.getNavigation().stop();
 					step = null;
-				} else if (stepAway(target, 8, CreeperTuning.WATCH_SPEED, now).failed()) {
+				} else if (stepAway(target, 8, distance < CreeperTuning.HIDE_HURRY_DISTANCE ? CreeperTuning.FLEE_SPEED : CreeperTuning.WATCH_SPEED, now).failed()) {
 					creeper.getNavigation().stop();
 				}
 			}
@@ -605,10 +605,14 @@ public final class CreeperWatchGoal extends Goal implements CreeperMind.Listener
 		Predicate<BlockPos> skip = cell -> toSpot.skipped(cell, now);
 		double far = CreeperTuning.WATCH_RANGE - 1.0;
 		return switch (mind.state()) {
-			case HIDE -> find(eye, distance + 1.5, distance + 8.0, distance + 4.0, skip, now);
+			case HIDE -> {
+				double min = Math.max(distance + 1.5, CreeperTuning.COVER_MIN_FROM_PLAYER);
+				yield find(eye, min, min + 6.5, min + 2.5, skip, now);
+			}
 			case FLEE -> {
-				double max = Math.min(far, Math.max(CreeperTuning.PEEK_MAX_DISTANCE, distance + CreeperTuning.FLEE_MAX_GAIN));
-				yield find(eye, distance + CreeperTuning.FLEE_MIN_GAIN, max, Math.min(max, distance + CreeperTuning.FLEE_PREFERRED_GAIN), skip, now);
+				double min = Math.max(distance + CreeperTuning.FLEE_MIN_GAIN, CreeperTuning.COVER_MIN_FROM_PLAYER);
+				double max = Math.min(far, Math.max(Math.max(CreeperTuning.PEEK_MAX_DISTANCE, distance + CreeperTuning.FLEE_MAX_GAIN), min + 4.0));
+				yield find(eye, min, max, Math.clamp(distance + CreeperTuning.FLEE_PREFERRED_GAIN, min, max), skip, now);
 			}
 			case LEAVE -> {
 				for (CoverFinder.PeekSpot spot : CoverFinder.findAll(creeper.level(), body(), creeper.blockPosition(), eye,
