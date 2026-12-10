@@ -180,6 +180,82 @@ public class StructuresClientGameTest implements FabricClientGameTest {
 				Vec3 c = Vec3.atCenterOf(centre);
 				shot(context, sp, server, c.add(-7, -1, -9), c, "structures-glide-ring-overgrown-" + biome);
 			}
+			// More overgrowth: other biomes heavy, plains light, a tilted and a diagonal ring heavy, and one from below.
+			long light = 0;
+			while (io.github.bubba8587.bubbas_wanderings.structure.GlideRingDressing.intensity(light) != 1) {
+				light++;
+			}
+			long lightSeed = light;
+			String[][] more = {{"meadow", "0", "h"}, {"mushroom_fields", "0", "h"}, {"ocean", "0", "h"}, {"savanna", "0", "h"}, {"grove", "0", "h"},
+					{"frozen_ocean", "0", "h"}, {"plains", "0", "l"}, {"lush_tilted", "t", "h"}, {"cherry_diagonal", "d", "h"}};
+			for (int i = 0; i < more.length; i++) {
+				BlockPos centre = base.offset(-60 - 30 * i, 12, 190);
+				String name = more[i][0];
+				String biome = name.equals("lush_tilted") ? "plains" : name.equals("cherry_diagonal") ? "cherry_grove" : name;
+				int facing = more[i][1].equals("t") ? io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.tilted(0, false) : more[i][1].equals("d") ? 1 : 0;
+				long ringSeed = more[i][2].equals("h") ? heavySeed : lightSeed;
+				server.runCommand(String.format(Locale.ROOT, "fillbiome %d %d %d %d %d %d minecraft:%s", centre.getX() - 8, centre.getY() - 10, centre.getZ() - 8,
+						centre.getX() + 8, centre.getY() + 8, centre.getZ() + 8, biome));
+				server.runOnServer(s -> {
+					ServerLevel level = s.overworld();
+					int style = io.github.bubba8587.bubbas_wanderings.structure.ModStructures.stone(level.getBiome(centre));
+					new io.github.bubba8587.bubbas_wanderings.structure.GlideRingPiece(centre, centre, facing, style, true, ringSeed, List.of()).buildNow(level);
+				});
+				Vec3 c = Vec3.atCenterOf(centre);
+				String label = "structures-glide-ring-overgrown-" + name + (more[i][2].equals("l") ? "-light" : "");
+				shot(context, sp, server, c.add(-7, 1, -9), c, label);
+				if (name.equals("lush_tilted") || name.equals("meadow")) {
+					shot(context, sp, server, c.add(-5, -9, -6), c, label + "-below");
+				}
+			}
+			// Mountainsides: a steep slope (the ring cuts a ramp behind it) and terraces (the ring slides forward onto a shelf).
+			for (int scene = 0; scene < 2; scene++) {
+				BlockPos foot = base.offset(-60 - 50 * scene, 0, 250);
+				BlockPos[] placed = new BlockPos[1];
+				boolean terraced = scene == 1;
+				server.runOnServer(s -> {
+					ServerLevel level = s.overworld();
+					for (int x = -8; x <= 8; x++) {
+						for (int dz = -20; dz <= 10; dz++) {
+							int top = dz >= 0 ? 0 : terraced ? 5 * ((-dz + 5) / 6) : 2 * -dz;
+							for (int y = -4; y <= top; y++) {
+								level.setBlockAndUpdate(foot.offset(x, y, dz), (y == top ? Blocks.GRASS_BLOCK : Blocks.STONE).defaultBlockState());
+							}
+						}
+					}
+					io.github.bubba8587.bubbas_wanderings.structure.Plans.Terrain t = new io.github.bubba8587.bubbas_wanderings.structure.Plans.Terrain() {
+						@Override
+						public int surface(int x, int z) {
+							return level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+						}
+
+						@Override
+						public int floor(int x, int z) {
+							return surface(x, z);
+						}
+
+						@Override
+						public boolean open(int x, int y, int z) {
+							return true;
+						}
+					};
+					// first spot: on the slope 9 blocks back, just in front of a riser on the terraces
+					BlockPos first = foot.offset(0, 0, -9);
+					first = first.atY(t.surface(first.getX(), first.getZ()) + 3);
+					BlockPos at = terraced ? io.github.bubba8587.bubbas_wanderings.structure.GlideCourse.slide(t, first, 0, 1, (x, y, z) -> true) : first;
+					if (terraced) {
+						level.setBlockAndUpdate(first.below(3), Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState());
+					}
+					new io.github.bubba8587.bubbas_wanderings.structure.GlideRingPiece(at, at, 0, 0, false, 31L, List.of()).buildNow(level);
+					placed[0] = at;
+					System.out.println("[structures] mountain " + (terraced ? "terraces" : "steep") + ": first spot " + first.subtract(foot).toShortString()
+							+ ", ring at " + at.subtract(foot).toShortString());
+				});
+				Vec3 c = Vec3.atCenterOf(placed[0]);
+				String name = "structures-glide-launch-" + (terraced ? "terraces" : "steep");
+				shot(context, sp, server, c.add(13, 6, 13), c, name + "-front");
+				shot(context, sp, server, c.add(9, 9, -2), c, name + "-side");
+			}
 		}
 	}
 
