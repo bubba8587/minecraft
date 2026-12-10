@@ -87,7 +87,7 @@ public final class WanderingsTuning {
 	public static final int SOLVE_PARTICLES = 24;
 	public static final int SOLVE_SPARKLES = 8;
 	public static final double SOLVE_SPARKLE_SPEED = 0.05;
-	/** Players within this many blocks of a solved site are paid a Wanderite each and get its advancement credit. */
+	/** Players within this many blocks of a solved site get its advancement credit. */
 	public static final double SOLVE_CREDIT_RANGE = 16.0;
 
 	/** Wandering trader spawn pool (out of 10): the vanilla Wandering Trader, then the Explorer, Apothecary and Drover. */
