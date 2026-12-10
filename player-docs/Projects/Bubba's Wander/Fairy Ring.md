@@ -10,7 +10,7 @@
 > | **Generates** | Mushroom rings above ground and in caves; flower rings above ground |
 > | **Built from** | 12 small mushrooms or flowers of one kind |
 > | **Solved by** | Standing in the middle |
-> | **Pays** | 1 [[Wanderite]], once |
+> | **Pays** | 1 [[Wanderite]], once per player |
 > | **Rarity** | Each variant 1 in 3,000 chunks above ground; mushroom rings 1 in 2,200 in caves |
 
 A **fairy ring** is a ring of 12 mushrooms or flowers of one kind around an empty 3 by 3 middle, on flat ground.

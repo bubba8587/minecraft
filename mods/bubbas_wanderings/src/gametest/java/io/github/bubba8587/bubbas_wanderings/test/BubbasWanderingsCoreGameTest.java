@@ -127,7 +127,7 @@ public class BubbasWanderingsCoreGameTest {
 		new SitesGameTest().runePatternPaysOnce(helper);
 	}
 
-	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 120)
+	@GameTest(structure = SitesGameTest.FIELD, maxTicks = 260)
 	public void wishingWellPaysOnce(GameTestHelper helper) {
 		new StructureSitesGameTest().wishingWellPaysOnce(helper);
 	}

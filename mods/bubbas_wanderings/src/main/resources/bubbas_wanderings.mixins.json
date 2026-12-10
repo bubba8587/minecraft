@@ -8,6 +8,8 @@
 		"BiomeFreezeMixin",
 		"CompanionStayMixin",
 		"EntitySplashMixin",
+		"ItemThrowerAccessor",
+		"OfferingMergeMixin",
 		"ServerLevelMixin",
 		"ServerPlayerMixin",
 		"WanderingTraderSpawnerMixin",

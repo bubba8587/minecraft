@@ -51,9 +51,9 @@ public final class Sites {
 				chunk.setAttached(ModAttachments.SITES, sites.stream().filter(s -> !box.isInside(s.pos())).toList());
 			}
 		});
-		List<Long> courses = level.getAttached(ModAttachments.SOLVED_COURSES);
-		if (courses != null && courses.stream().anyMatch(c -> box.isInside(BlockPos.of(c)))) {
-			level.setAttached(ModAttachments.SOLVED_COURSES, courses.stream().filter(c -> !box.isInside(BlockPos.of(c))).toList());
+		var runs = level.getAttached(ModAttachments.COURSE_RUNS);
+		if (runs != null && runs.stream().anyMatch(r -> box.isInside(r.course()))) {
+			level.setAttached(ModAttachments.COURSE_RUNS, runs.stream().filter(r -> !box.isInside(r.course())).toList());
 		}
 	}
 
@@ -65,7 +65,7 @@ public final class Sites {
 	/** After any block change on the server: every unsolved site that watches this block and is now solved pays out. */
 	public static void blockChanged(ServerLevel level, BlockPos pos, BlockState old, BlockState now) {
 		if (old != now || io.github.bubba8587.bubbas_reworked_mobs.api.Crypts.isDisplay(now)) {
-			solveWhere(level, pos, site -> site.watches(pos) && site.solvedIn(level));
+			solveWhere(level, pos, null, site -> site.watches(pos) && site.solvedIn(level));
 		}
 	}
 
@@ -73,13 +73,13 @@ public final class Sites {
 	public static void playerChecked(ServerPlayer player) {
 		if (EntitySelector.NO_SPECTATORS.test(player)) {
 			BlockPos feet = player.blockPosition();
-			solveWhere(player.level(), feet, site -> site.solvedByStandingAt(feet));
+			solveWhere(player.level(), feet, player, site -> site.solvedByStandingAt(feet));
 		}
 	}
 
 	/** After a Chisel carving (Totems & Artifacts): an unsolved rune pattern or monolith whose blank this is pays out. */
 	public static void runeCarved(ServerLevel level, BlockPos pos, Direction face) {
-		solveWhere(level, pos, site -> (site.kind() == Site.Kind.RUNE_PATTERN || site.kind() == Site.Kind.RUNE_MONOLITH)
+		solveWhere(level, pos, null, site -> (site.kind() == Site.Kind.RUNE_PATTERN || site.kind() == Site.Kind.RUNE_MONOLITH)
 				&& site.watches(pos) && face == site.runeFace(level) && site.solvedIn(level));
 	}
 
@@ -96,7 +96,7 @@ public final class Sites {
 		}
 		for (int i = 0; i < sites.size(); i++) {
 			Site site = sites.get(i);
-			if (!site.solved() && site.kind() == Site.Kind.HANGING_BELL && site.pos().equals(pos)) {
+			if (!site.doneFor(player) && site.kind() == Site.Kind.HANGING_BELL && site.pos().equals(pos)) {
 				level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.05);
 				solveForPlayer(level, chunk, i, player);
 			}
@@ -120,12 +120,12 @@ public final class Sites {
 	public static void playerSplashed(ServerPlayer player, double fall) {
 		if (EntitySelector.NO_SPECTATORS.test(player)) {
 			BlockPos feet = player.blockPosition();
-			solveWhere(player.level(), feet, site -> site.solvedByDivingAt(feet, fall));
+			solveWhere(player.level(), feet, player, site -> site.solvedByDivingAt(feet, fall));
 		}
 	}
 
 	/** Solves every unsolved site that {@code solves} accepts, on the loaded chunks within {@link Site#REACH} of {@code pos}: a site's blocks can cross into the next chunk. */
-	private static void solveWhere(ServerLevel level, BlockPos pos, Predicate<Site> solves) {
+	private static void solveWhere(ServerLevel level, BlockPos pos, @Nullable ServerPlayer player, Predicate<Site> solves) {
 		int r = Site.REACH;
 		for (int cx = (pos.getX() - r) >> 4; cx <= (pos.getX() + r) >> 4; cx++) {
 			for (int cz = (pos.getZ() - r) >> 4; cz <= (pos.getZ() + r) >> 4; cz++) {
@@ -136,8 +136,8 @@ public final class Sites {
 				}
 				for (int i = 0; i < sites.size(); i++) {
 					Site site = sites.get(i);
-					if (!site.solved() && solves.test(site)) {
-						solve(level, chunk, i);
+					if (!site.doneFor(player) && solves.test(site)) {
+						solveForPlayer(level, chunk, i, player);
 					}
 				}
 			}
@@ -149,11 +149,11 @@ public final class Sites {
 		solveForPlayer(level, chunk, i, null);
 	}
 
-	/** Marks site i solved and pays into {@code player}'s inventory when given (hanging bells, glide arches), else at the site. */
+	/** Marks site i solved (for {@code player}, on a replayable kind) and pays it. */
 	public static void solveForPlayer(ServerLevel level, LevelChunk chunk, int i, @org.jspecify.annotations.Nullable ServerPlayer player) {
 		List<Site> list = new ArrayList<>(chunk.getAttachedOrElse(ModAttachments.SITES, List.of()));
 		Site site = list.get(i);
-		list.set(i, site.asSolved());
+		list.set(i, site.solvedBy(player));
 		chunk.setAttached(ModAttachments.SITES, List.copyOf(list));
 		chunk.markUnsaved();
 		if (site.kind() == Site.Kind.OFFERING_PEDESTALS) {
@@ -176,24 +176,24 @@ public final class Sites {
 		}
 	}
 
-	/** A Wanderite pops out of the site (or goes straight into {@code player}'s inventory, dropped at them if it's full) with a short rising chime tune and a burst of sparkles. */
-	private static void pay(ServerLevel level, Site site, @org.jspecify.annotations.Nullable ServerPlayer player) {
-		BlockPos pos = player != null ? player.blockPosition() : site.payAt(level);
-		var at = player != null ? player.position().add(0, 0.5, 0) : site.payPoint(pos);
+	/** A Wanderite pops out of the site (claimed for {@code player} on a replayable kind), or into their inventory for bells and glide rings (dropped at them if full), with a short rising chime tune and a burst of sparkles. */
+	public static void pay(ServerLevel level, Site site, @org.jspecify.annotations.Nullable ServerPlayer player) {
+		boolean inHand = player != null && (site.kind() == Site.Kind.HANGING_BELL || site.kind() == Site.Kind.GLIDE_ARCH);
+		BlockPos pos = inHand ? player.blockPosition() : site.payAt(level);
+		var at = inHand ? player.position().add(0, 0.5, 0) : site.payPoint(pos);
 		double x = at.x;
 		double y = at.y;
 		double z = at.z;
-		List<ServerPlayer> payees = payees(level, site, pos, player);
-		if (player != null) {
-			for (ServerPlayer payee : payees) {
-				payee.getInventory().placeItemBackInInventory(new ItemStack(ModItems.WANDERITE), Prediction.SERVER_ONLY);
-			}
-		} else if (payees.isEmpty()) {
-			popOut(level, site, x, y, z, null);
+		if (inHand) {
+			player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.WANDERITE), Prediction.SERVER_ONLY);
 		} else {
-			for (ServerPlayer payee : payees) {
-				popOut(level, site, x, y, z, payee);
+			var motion = site.payMotion(level.getRandom());
+			ItemEntity item = new ItemEntity(level, x, y, z, new ItemStack(ModItems.WANDERITE), motion.x, motion.y, motion.z);
+			item.setDefaultPickUpDelay();
+			if (player != null && site.kind().replayable()) {
+				item.setTarget(player.getUUID());
 			}
+			level.addFreshEntity(item);
 		}
 		int[] notes = WanderingsTuning.SOLVE_TUNE;
 		for (int i = 0; i < notes.length; i++) {
@@ -203,28 +203,6 @@ public final class Sites {
 		level.sendParticles(ParticleTypes.END_ROD, x, y + 0.3, z, WanderingsTuning.SOLVE_SPARKLES, 0.2, 0.3, 0.2, WanderingsTuning.SOLVE_SPARKLE_SPEED);
 		level.sendParticles(ParticleTypes.WAX_ON, x, y + 0.3, z, WanderingsTuning.SOLVE_SPARKLES, 0.4, 0.4, 0.4, 0);
 		EventTrigger.awardIn(level, new AABB(pos).inflate(WanderingsTuning.SOLVE_CREDIT_RANGE), solvedEvent(site.kind()));
-	}
-
-	/** Everyone a solve pays, one Wanderite each: the solver and every survival or adventure player within SOLVE_CREDIT_RANGE (gliding too, for a glide ring). */
-	static List<ServerPlayer> payees(ServerLevel level, Site site, BlockPos pos, @org.jspecify.annotations.Nullable ServerPlayer solver) {
-		double r = WanderingsTuning.SOLVE_CREDIT_RANGE;
-		List<ServerPlayer> out = new ArrayList<>(level.getPlayers(p -> p != solver && p.isAlive() && !p.isSpectator() && !p.isCreative()
-				&& p.blockPosition().distSqr(pos) <= r * r && (site.kind() != Site.Kind.GLIDE_ARCH || p.isFallFlying())));
-		if (solver != null) {
-			out.addFirst(solver);
-		}
-		return out;
-	}
-
-	/** One Wanderite popping out of the site; only {@code owner} can pick it up, when given. */
-	private static void popOut(ServerLevel level, Site site, double x, double y, double z, @org.jspecify.annotations.Nullable ServerPlayer owner) {
-		var motion = site.payMotion(level.getRandom());
-		ItemEntity item = new ItemEntity(level, x, y, z, new ItemStack(ModItems.WANDERITE), motion.x, motion.y, motion.z);
-		item.setDefaultPickUpDelay();
-		if (owner != null) {
-			item.setTarget(owner.getUUID());
-		}
-		level.addFreshEntity(item);
 	}
 
 	/** The advancement event a solved site of this kind sends to the players around it. */

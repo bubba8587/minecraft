@@ -52,6 +52,12 @@ public final class WishingWells {
 		return false;
 	}
 
+	/** Who threw an item (its thrower's id, or null): vanilla's merge keeps only one, so offerings with different throwers aren't merged. */
+	public static java.util.@org.jspecify.annotations.Nullable UUID thrower(ItemEntity item) {
+		var ref = ((io.github.bubba8587.bubbas_wanderings.mixin.ItemThrowerAccessor) item).bubbas$thrower();
+		return ref == null ? null : ref.getUUID();
+	}
+
 	/** Whenever an item is in a water block (vanilla's entity-inside-fluid check): an offering in an unsolved well's water pays. */
 	public static void itemInWater(ServerLevel level, BlockPos water, ItemEntity item) {
 		if (item.isRemoved()) {
@@ -65,9 +71,10 @@ public final class WishingWells {
 				if (sites == null) {
 					continue;
 				}
+				net.minecraft.server.level.ServerPlayer thrower = item.getOwner() instanceof net.minecraft.server.level.ServerPlayer p ? p : null;
 				for (int i = 0; i < sites.size(); i++) {
 					Site site = sites.get(i);
-					if (site.solved() || !site.wellWater(water)) {
+					if (site.doneFor(thrower) || !site.wellWater(water)) {
 						continue;
 					}
 					ItemStack stack = item.getItem();
@@ -82,7 +89,7 @@ public final class WishingWells {
 					}
 					ItemStack rest = stack.copy();
 					rest.shrink(1);
-					Sites.solve(level, chunk, i);
+					Sites.solveForPlayer(level, chunk, i, thrower);
 					if (rest.isEmpty()) {
 						item.discard();
 					} else {

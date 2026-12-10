@@ -15,9 +15,9 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 public final class ModAttachments {
 	/** On a chunk: the puzzle sites whose block is in it (site/Sites). */
 	public static final AttachmentType<List<Site>> SITES = AttachmentRegistry.createPersistent(BubbasWanderings.id("sites"), Site.CODEC.listOf());
-	/** On a level: the aerial glide courses that have paid, by their first ring's position (structure/GlideRings). */
-	public static final AttachmentType<List<Long>> SOLVED_COURSES = AttachmentRegistry.createPersistent(BubbasWanderings.id("solved_courses"),
-			Codec.LONG.listOf());
+	/** On a level: who has flown each aerial glide course, by its first ring's position (structure/GlideRings). */
+	public static final AttachmentType<List<io.github.bubba8587.bubbas_wanderings.structure.GlideRings.Run>> COURSE_RUNS = AttachmentRegistry.createPersistent(
+			BubbasWanderings.id("course_runs"), io.github.bubba8587.bubbas_wanderings.structure.GlideRings.Run.CODEC.listOf());
 
 	/** On a wanderer's companion animal: its ticks left before it leaves (wanderer/WandererCompanions). */
 	public static final AttachmentType<Integer> COMPANION_STAY = AttachmentRegistry.createPersistent(BubbasWanderings.id("companion_stay"), Codec.INT);

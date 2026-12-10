@@ -52,6 +52,7 @@ public class StructureSitesGameTest {
 		Sites.add(helper.getLevel().getChunkAt(mouth), new Site(Site.Kind.WISHING_WELL, mouth, helper.absolutePos(waterTop)));
 		Vec3 drop = new Vec3(MID.getX() + 1.0, MID.getY() + 0.6, MID.getZ() + 1.0);
 		ItemEntity stick = helper.spawnItem(Items.STICK, drop);
+		ServerPlayer[] thrower = new ServerPlayer[1];
 		helper.startSequence()
 				.thenIdle(30)
 				.thenExecute(() -> {
@@ -67,7 +68,29 @@ public class StructureSitesGameTest {
 					helper.spawnItem(Items.GOLD_NUGGET, drop);
 				})
 				.thenIdle(30)
-				.thenExecute(() -> check(helper, 1, "another nugget after it paid"))
+				.thenExecute(() -> {
+					check(helper, 1, "another nugget after it paid");
+					helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(2), e -> e.getItem().is(Items.GOLD_NUGGET)).forEach(ItemEntity::discard);
+					helper.spawnItem(Items.GOLD_NUGGET, drop).setThrower(thrower[0] = helper.makeMockServerPlayerInLevel());
+				})
+				.thenIdle(30)
+				.thenExecute(() -> {
+					check(helper, 2, "a player's own nugget, once the well paid for nobody");
+					helper.spawnItem(Items.GOLD_NUGGET, drop).setThrower(thrower[0]);
+				})
+				.thenIdle(30)
+				.thenExecute(() -> {
+					check(helper, 2, "the same player's second nugget");
+					helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(2), e -> e.getItem().is(Items.GOLD_NUGGET)).forEach(ItemEntity::discard);
+					Vec3 rim = drop.add(0, 2.5, 0);
+					for (int k = 0; k < 2; k++) {
+						ItemEntity n = helper.spawnItem(Items.GOLD_NUGGET, rim);
+						n.setDeltaMovement(Vec3.ZERO);
+						n.setThrower(helper.makeMockServerPlayerInLevel());
+					}
+				})
+				.thenIdle(30)
+				.thenExecute(() -> check(helper, 4, "two players' nuggets thrown in together"))
 				.thenSucceed();
 	}
 
@@ -127,16 +150,25 @@ public class StructureSitesGameTest {
 		check(helper, 1, "scoping at the pumpkin through the arch");
 		look(helper, player, behind, pumpkin, true, 0);
 		check(helper, 1, "scoping again");
+		ServerPlayer other = helper.makeMockServerPlayerInLevel();
+		look(helper, other, behind, pumpkin, true, 0);
+		check(helper, 2, "a second player scoping it");
 		helper.succeed();
 	}
 
 	/** Milestone: a look-through placed by /place structure: an arch with an open middle, a carved pumpkin 100 to 120 blocks off facing it, a clear line between. */
 	public void lookThroughPlaced(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		BlockPos at = farSpot(helper, 0);
-		place(helper, "look_through", at, 7);
-		List<Site> found = sitesAround(level, at, 7, Site.Kind.LOOK_THROUGH);
-		helper.assertTrue(found.size() == 1, "one look-through site, got " + found.size());
+		// a look-through needs high ground and a clear sightline, so not every spot fits: try a few, as worldgen does
+		BlockPos a = helper.absolutePos(BlockPos.ZERO);
+		List<Site> found = List.of();
+		int tries = 0;
+		for (; tries < 8 && found.isEmpty(); tries++) {
+			BlockPos at = new BlockPos(a.getX() + 4000 + tries * 320, a.getY(), a.getZ() + 8000);
+			place(helper, "look_through", at, 7);
+			found = sitesAround(level, at, 7, Site.Kind.LOOK_THROUGH);
+		}
+		helper.assertTrue(found.size() == 1, "one look-through site after " + tries + " spots, got " + found.size());
 		Site site = found.getFirst();
 		double d = Math.sqrt(site.pos().distToCenterSqr(Vec3.atCenterOf(site.ref())));
 		helper.assertTrue(d >= WanderingsTuning.LOOK_MIN_DISTANCE - 2 && d <= WanderingsTuning.LOOK_MAX_DISTANCE + 2, "the pumpkin is " + (int) d + " blocks off");
@@ -435,6 +467,19 @@ public class StructureSitesGameTest {
 		}
 		checkHeld(helper, player, 2, "re-flying the paid course through ring entries left unsolved (their chunks unloaded when it paid)");
 		land(player);
+		ServerPlayer other = helper.makeMockServerPlayerInLevel();
+		other.startFallFlying();
+		other.setOnGround(false);
+		other.snapTo(single.getX() + 0.5, single.getY() + 0.5 - mid, single.getZ() - 3.0);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(other);
+		other.snapTo(single.getX() + 0.5, single.getY() + 0.5 - mid, single.getZ() + 4.0);
+		io.github.bubba8587.bubbas_wanderings.structure.GlideRings.tick(other);
+		checkHeld(helper, other, 1, "a second player through the single ring the first was paid for");
+		for (BlockPos r : all) {
+			through(other, r, Direction.EAST);
+		}
+		checkHeld(helper, other, 2, "the second player flying the course the first was paid for");
+		land(other);
 
 		BlockPos q1 = helper.absolutePos(MID.above(3).west(4).south(6));
 		BlockPos q2 = helper.absolutePos(MID.above(3).south(6));

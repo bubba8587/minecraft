@@ -67,9 +67,9 @@ The rules every fighting mob follows, and where each is checked:
 
 ## Wander
 
-- S: each **site** is solved once per world and pays every player within 16 one Wanderite each, claimed for them (`aSolvedSitePaysEveryPlayerNear`); every player within 16 gets the Seen It All credit.
-- S: **glide courses**: progress is per player (A's rings don't count for B); landing, water, a ladder or a mount resets only that player; a course pays once per world, to the player who finishes it and anyone gliding within 16 of them.
-- S/C: a **look-through** solves for the player scoping it; B standing in the line of sight blocks nothing (spec silent: check).
+- S: a rebuild or placing **site** pays once per world, whoever solves it; a replayable one (rings, dives, wells, look-throughs, bells, glide rings and courses) pays each player once, its Wanderite claimed for them; every player within 16 gets the Seen It All credit.
+- S: **glide courses**: progress is per player (A's rings don't count for B); landing, water, a ladder or a mount resets only that player; a course pays each player once, when they finish it (`glideArchAndCoursePayOnce`).
+- S/C: a **look-through** pays each player who scopes it once; B standing in the line of sight blocks nothing (spec silent: check).
 - C: wanderers' trade screens work for both players at once.
 
 ## Infused Gems, Reworked Beacons, Reworked Mining, Extra Recipes

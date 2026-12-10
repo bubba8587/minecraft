@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  * A puzzle site: kind, solving block, optional reference block, solved flag, rune wall face (or glide ring axis), and fallen blocks to clear
  * (specs/wanderings/sites.md).
  */
-public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nullable Direction face, List<BlockPos> fallen) {
+public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nullable Direction face, List<BlockPos> fallen, List<java.util.UUID> solvers) {
 	/** Blocks a standing stone is rebuilt from. */
 	public static final TagKey<Block> STANDING_STONES = TagKey.create(Registries.BLOCK, BubbasWanderings.id("standing_stones"));
 	/** Blocks a trilithon's lintel is put back with: the standing stones and their slabs. */
@@ -46,8 +46,13 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nulla
 			BlockPos.CODEC.optionalFieldOf("ref").forGetter(s -> s.ref.equals(s.pos) ? Optional.empty() : Optional.of(s.ref)),
 			Codec.BOOL.optionalFieldOf("solved", false).forGetter(Site::solved),
 			Direction.CODEC.optionalFieldOf("face").forGetter(s -> Optional.ofNullable(s.face)),
-			BlockPos.CODEC.listOf().optionalFieldOf("fallen", List.of()).forGetter(Site::fallen))
-			.apply(i, (kind, pos, ref, solved, face, fallen) -> new Site(kind, pos, ref.orElse(pos), solved, face.orElse(null), List.copyOf(fallen))));
+			BlockPos.CODEC.listOf().optionalFieldOf("fallen", List.of()).forGetter(Site::fallen),
+			net.minecraft.core.UUIDUtil.CODEC.listOf().optionalFieldOf("solvers", List.of()).forGetter(Site::solvers))
+			.apply(i, (kind, pos, ref, solved, face, fallen, solvers) -> new Site(kind, pos, ref.orElse(pos), solved, face.orElse(null), List.copyOf(fallen), List.copyOf(solvers))));
+
+	public Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nullable Direction face, List<BlockPos> fallen) {
+		this(kind, pos, ref, solved, face, fallen, List.of());
+	}
 
 	public Site(Kind kind, BlockPos pos) {
 		this(kind, pos, pos);
@@ -73,7 +78,22 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nulla
 	}
 
 	public Site asSolved() {
-		return new Site(kind, pos, ref, true, face, fallen);
+		return new Site(kind, pos, ref, true, face, fallen, solvers);
+	}
+
+	/** Solved by this player: a replayable kind records them (each player once), any other is solved for good. */
+	public Site solvedBy(net.minecraft.world.entity.player.@Nullable Player player) {
+		if (!kind.replayable() || player == null) {
+			return asSolved();
+		}
+		List<java.util.UUID> more = new java.util.ArrayList<>(solvers);
+		more.add(player.getUUID());
+		return new Site(kind, pos, ref, solved, face, fallen, List.copyOf(more));
+	}
+
+	/** Whether it has paid this player already: a replayable kind pays each player once (no player: once for nobody), any other once in all. */
+	public boolean doneFor(net.minecraft.world.entity.player.@Nullable Player player) {
+		return kind.replayable() && player != null ? solvers.contains(player.getUUID()) : solved;
 	}
 
 	/** A rune pattern's wall face: the stored one, or for a site saved without it, the side its ref cell carries a rune. */
@@ -268,6 +288,14 @@ public record Site(Kind kind, BlockPos pos, BlockPos ref, boolean solved, @Nulla
 		GLIDE_ARCH;
 
 		public static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
+
+		/** Solving leaves nothing changed, so it pays each player once: rings, dives, wells, look-throughs, bells, glide rings. */
+		public boolean replayable() {
+			return switch (this) {
+				case MUSHROOM_RING, FLOWER_RING, LILY_DIVE, WISHING_WELL, LOOK_THROUGH, HANGING_BELL, GLIDE_ARCH -> true;
+				default -> false;
+			};
+		}
 
 		@Override
 		public String getSerializedName() {

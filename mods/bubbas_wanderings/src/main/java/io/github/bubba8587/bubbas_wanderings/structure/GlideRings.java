@@ -80,7 +80,7 @@ public final class GlideRings {
 				}
 				for (int i = 0; i < sites.size(); i++) {
 					Site site = sites.get(i);
-					if (site.solved() || site.kind() != Site.Kind.GLIDE_ARCH || !site.fallen().isEmpty() && courseSolved(level, site.pos())) {
+					if (site.kind() != Site.Kind.GLIDE_ARCH || (site.fallen().isEmpty() ? site.doneFor(player) : courseSolved(level, site.pos(), player))) {
 						continue;
 					}
 					BlockPos ringPos = site.fallen().isEmpty() ? site.pos() : site.ref();
@@ -150,55 +150,26 @@ public final class GlideRings {
 		}
 	}
 
-	/** Whether this course (by its first ring) has paid: kept on the level, since its rings' chunks are not all loaded when it pays. */
-	public static boolean courseSolved(ServerLevel level, BlockPos course) {
-		return level.getAttachedOrElse(ModAttachments.SOLVED_COURSES, List.of()).contains(course.asLong());
+	/** One player's paid run of a course (by its first ring). */
+	public record Run(BlockPos course, java.util.UUID player) {
+		public static final com.mojang.serialization.Codec<Run> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
+				BlockPos.CODEC.fieldOf("course").forGetter(Run::course),
+				net.minecraft.core.UUIDUtil.CODEC.fieldOf("player").forGetter(Run::player)).apply(i, Run::new));
 	}
 
-	/** Records the course as paid on the level, marks its loaded ring entries solved and pays the player once. */
+	/** Whether this course has paid this player: kept on the level, since its rings' chunks are not all loaded when it pays. */
+	public static boolean courseSolved(ServerLevel level, BlockPos course, ServerPlayer player) {
+		return level.getAttachedOrElse(ModAttachments.COURSE_RUNS, List.of()).contains(new Run(course, player.getUUID()));
+	}
+
+	/** Records the player's run on the level and pays them, once per player per course. */
 	private static void solveCourse(ServerLevel level, Site anyRing, ServerPlayer player) {
-		if (courseSolved(level, anyRing.pos())) {
+		if (courseSolved(level, anyRing.pos(), player)) {
 			return;
 		}
-		List<Long> paid = new ArrayList<>(level.getAttachedOrElse(ModAttachments.SOLVED_COURSES, List.of()));
-		paid.add(anyRing.pos().asLong());
-		level.setAttached(ModAttachments.SOLVED_COURSES, List.copyOf(paid));
-		LevelChunk payChunk = null;
-		int payIndex = -1;
-		Set<Long> seen = new HashSet<>();
-		for (BlockPos ring : anyRing.fallen()) {
-			int cx = ring.getX() >> 4;
-			int cz = ring.getZ() >> 4;
-			if (!seen.add((((long) cx) << 32) | (cz & 0xffffffffL))) {
-				continue;
-			}
-			LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
-			List<Site> list = chunk == null ? null : chunk.getAttached(ModAttachments.SITES);
-			if (list == null) {
-				continue;
-			}
-			List<Site> copy = null;
-			for (int i = 0; i < list.size(); i++) {
-				Site s = list.get(i);
-				if (!s.solved() && s.kind() == Site.Kind.GLIDE_ARCH && s.pos().equals(anyRing.pos())) {
-					if (payChunk == null) {
-						payChunk = chunk;
-						payIndex = i;
-					} else {
-						if (copy == null) {
-							copy = new ArrayList<>(list);
-						}
-						copy.set(i, s.asSolved());
-					}
-				}
-			}
-			if (copy != null) {
-				chunk.setAttached(ModAttachments.SITES, List.copyOf(copy));
-				chunk.markUnsaved();
-			}
-		}
-		if (payChunk != null) {
-			Sites.solveForPlayer(level, payChunk, payIndex, player);
-		}
+		List<Run> runs = new ArrayList<>(level.getAttachedOrElse(ModAttachments.COURSE_RUNS, List.of()));
+		runs.add(new Run(anyRing.pos().immutable(), player.getUUID()));
+		level.setAttached(ModAttachments.COURSE_RUNS, List.copyOf(runs));
+		Sites.pay(level, anyRing, player);
 	}
 }

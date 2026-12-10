@@ -16,7 +16,7 @@
 ## Obtaining
 
 - Each solved Wander site pays one Wanderite, which pops up out of the site with a chiming tune and a burst of sparkles.
-- Each site pays once; new sites appear only in newly generated chunks.
+- Each site pays once (rings, dives, wells, look-throughs, bells and glide rings: once per player); new sites appear only in newly generated chunks.
 - 9 can be crafted back out of a [[Block of Wanderite]].
 
 ## Usage

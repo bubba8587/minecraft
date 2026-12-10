@@ -40,8 +40,8 @@ public final class Lookouts {
 				}
 				for (int i = 0; i < sites.size(); i++) {
 					Site site = sites.get(i);
-					if (site.kind() == Site.Kind.LOOK_THROUGH && !site.solved() && seesThrough(level, site, eye, look, player)) {
-						Sites.solve(level, chunk, i);
+					if (site.kind() == Site.Kind.LOOK_THROUGH && !site.doneFor(player) && seesThrough(level, site, eye, look, player)) {
+						Sites.solveForPlayer(level, chunk, i, player);
 						return;
 					}
 				}
