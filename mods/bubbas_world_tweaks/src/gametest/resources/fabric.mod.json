@@ -24,7 +24,8 @@
 			"io.github.bubba8587.bubbas_world_tweaks.test.TetherGolemGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.RopeGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.GlimmerGameTest",
-			"io.github.bubba8587.bubbas_world_tweaks.test.AdvancementGameTest"
+			"io.github.bubba8587.bubbas_world_tweaks.test.AdvancementGameTest",
+			"io.github.bubba8587.bubbas_world_tweaks.test.BiomeBandsGameTest"
 		],
 		"bubba-report-gametest": [
 			"io.github.bubba8587.bubbas_world_tweaks.test.WorldTweaksReports"

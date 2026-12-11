@@ -1,6 +1,8 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks;
 
+import io.github.bubba8587.bubbas_world_tweaks.biome.BiomeBands;
+
 /** Every number the owner tunes by playing. */
 public final class WorldTweaksTuning {
 	private WorldTweaksTuning() {
@@ -359,4 +361,15 @@ public final class WorldTweaksTuning {
 	// --- Deep-sea fortresses ---
 	/** Share of shipwreck map chests that hold a deep-sea fortress map. */
 	public static final float FORTRESS_SHIPWRECK_MAP_SHARE = 0.25F;
+
+	// --- Biome bands (biome/BiomeBands) ---
+	/** Share of jungle land kept (owner: half), of savanna land (owner: a tenth; the most disliked), of ice spikes and frozen ocean land (owner: half). Desert and badlands: vanilla. */
+	public static final double JUNGLE_KEEP = 0.5;
+	public static final double SAVANNA_KEEP = 0.1;
+	public static final double FROZEN_KEEP = 0.5;
+	/** The band edges that give those shares (vanilla -0.45, 0.2, -0.1), measured by report biomeBands. */
+	public static final float FROZEN_EDGE = -0.58F;
+	public static final float WARM_EDGE = 0.34F;
+	public static final float WARM_DRY_EDGE = -0.35F;
+	public static final BiomeBands.Edges BIOME_EDGES = BiomeBands.edges(FROZEN_EDGE, WARM_EDGE, WARM_DRY_EDGE);
 }

@@ -22,6 +22,12 @@ public class BubbasWorldTweaksCoreGameTest {
 		new LavaGameTest().lavaGeyserLiftsAndBoosts(helper);
 	}
 
+	/** Biome bands: savanna, jungle and frozen shares on target; the live world uses the banded table. */
+	@GameTest(maxTicks = 1)
+	public void biomeSharesHitTheOwnersTargets(GameTestHelper helper) {
+		new BiomeBandsGameTest().biomeSharesHitTheOwnersTargets(helper);
+	}
+
 	/** Advancements: every one loads. */
 	@GameTest
 	public void everyAdvancementLoads(GameTestHelper helper) {

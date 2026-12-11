@@ -25,6 +25,7 @@ Other golem ideas pitched to the owner and not picked (2026-11-27/28): magma gol
 - [Tether Golem](tether-golem.md): a hovering Lodestone cave-diver that trails a tidy End Rod return path and shuttles leashed cargo between up to 4 remembered Lodestones.
 - [Rope & Swinging Vines](ropes-and-vines.md): Loom-woven climbable Rope and Swinging Vines with Tripwire Hook redstone, sagging catenary spans, inelastic pendulum swinging, and natural canopy vines.
 - [The Glimmer](glimmer.md): a golden-yellow light-settling Allay variant that seeks open overhead space in dark rooms and ramps up to full light level 15.
+- [Biome bands](biome-bands.md): savanna, jungle, ice spikes and frozen oceans turn up less often (the warm and frozen climate bands narrowed); desert and badlands as vanilla.
 - [Milestone test objectives](tests.md).
 
 ## Open (owner)

@@ -25,6 +25,7 @@ side: client and server
 - Fishing rods work in lava, with their own catch.
 - Adds the Parasitic enchantment.
 - Flooded fortresses sit on the floor of the deep oceans.
+- Savannas, jungles, ice spikes and frozen oceans turn up less often.
 - Adds four golems the player can build: one that sings, one that carries barrels, one that tends furnaces and one that lays return lines between Lodestones.
 
 ## Lava bubbles and geysers
@@ -66,6 +67,12 @@ side: client and server
 *Main article: [[Deep-Sea Fortresses]]*
 
 - Flooded fortresses on deep-ocean floors, with a Nether fortress's layout in stone brick and prismarine, drowned and guardians, ocean loot in barrels, a conduit shrine and bubble lifts.
+
+## Fewer savannas and jungles
+
+*Main article: [[Biome Changes]]*
+
+- Savannas are about a tenth as common as usual; jungles, ice spikes and frozen oceans about half. Forests, plains and other mild biomes fill in. Deserts and badlands are as common as ever.
 
 ## Golems
 
