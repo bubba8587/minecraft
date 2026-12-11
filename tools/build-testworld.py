@@ -154,9 +154,9 @@ def prepare_server(srv, jars, with_builder):
 class Server:
     """A server process driven through its console; send() checks each command's reply."""
 
-    def __init__(self, srv, launcher, timeout):
+    def __init__(self, srv, launcher, timeout, xmx="2G"):
         self.srv, self.log, self.problems, self._stopping = srv, [], [], False
-        self.proc = subprocess.Popen([java(), "-Xmx2G", "-jar", str(launcher), "nogui"], cwd=srv,
+        self.proc = subprocess.Popen([java(), f"-Xmx{xmx}", "-jar", str(launcher), "nogui"], cwd=srv,
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                      text=True, encoding="utf-8", errors="replace", bufsize=1)
         self.lines = queue.Queue()

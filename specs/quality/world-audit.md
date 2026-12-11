@@ -1,0 +1,27 @@
+<!-- dte:A2 -->
+# World audit: every Bubba's mod on a real server, and a real source for everything
+
+`python3 tools/world-audit.py` (about 8 minutes) builds every published mod, Stormie's Spiders and the internal `mods/worldaudit` (never published), starts a real Fabric dedicated server (the production launcher, Fabric API, a normal world at the natural world's seed, 4 GB), runs `/worldaudit run`, then summons each mob of ours in a loaded spot for 30 s, stops, and reads the whole server log. It answers "does it show up at least once in a real generated world", never how often (spawn rates, odds and rarity are the owner's to judge in play, CLAUDE.md "Some things are the owner's to play").
+
+Output: the summary on the console, and `build/worldaudit/report.json` (our items, enchantments, mobs, structures, blocks seen in the world, item variants, notes), `all-finds.json` (every item seen, vanilla's too, with up to 12 sources each) and `console.log`.
+
+## What it does (`WorldAudit`, one job a server tick so loaded chunks can unload)
+
+- **Structures:** every structure in the registry (ours: 3 instances; vanilla's: 1), located with vanilla's search in each dimension whose biomes it can use; a structure on a custom placement (relic vaults) is found by asking its placement chunk by chunk, as worldgen does. Each one's chunks (its start's box, up to 15 x 15) are generated in full and scanned: containers, vaults and brushable blocks (their loot tables), items already in containers, item frames and displays, mobs and their gear, and blocks of ours.
+- **Plain ground:** 7 x 7 chunks at each dimension's spawn, the outer End and natural examples of several biomes (17 x 17 of Soul Sand Valley, with how much of it is that biome), scanned the same way; a bucket is used on the first source block of each of our fluids found.
+- **A stand-in player** (Fabric's `FakePlayer`, added to the level) stands 10 s at every instance found of each camp, outpost, lair, crypt yard, trader post, fabricator and deep-sea fortress, so what comes when a player is near (rosters, the Boss Piglin, giants) comes; then everything near is recorded. In a real Nether fortress it runs vanilla's natural spawner 4000 times with the player 30 blocks off (captains come through our spawn rule there).
+- **Natural spawns:** each possible biome's spawn list at a real spot of it, and every structure's spawn overrides.
+- **Loot tables:** all of them (1580), each rolled with a full context of its kind (chests 3000 times, mob and gameplay tables 600, block tables 40 each with a pickaxe, a Silk Touch pickaxe and shears), our loot changes included. Each find is labelled by how the world reaches the table: a container in a named structure, a mob drop (seen, spawns naturally, or not seen), a block drop, a gameplay table, or "a table not seen on a real container". Explorer maps skip their map search while rolling.
+- **Trades:** every profession at every level 40 times (villager types in turn), the wandering trader and every other merchant 200 times.
+- **Crafting:** every recipe followed from what was found plus every vanilla item, until nothing new comes. Special recipes with no display (gem infusion, relic shreds) are listed, not followed.
+
+## Made by players, or spawned by our code
+
+Things the world never places itself list how they come, what they need from the world (checked in the report) and the game test that proves the mechanism (`MADE` in `tools/world-audit.py`): infused gems (brewing), rope and swinging vines (loom), the four golems and the Glimmer, woken undead (sleepers wake), the zombified Boss Piglin, cocoons, the wanderers (vanilla's trader spawner), Soulfire Charges.
+
+## Last run (2026-12-11, seed 20261122)
+
+- Server: started in 13 s with all eight mods; 0 errors in the log.
+- Structures: every one of ours found (3 each; relic vaults through their placement).
+- Items: all 63 of ours have a source except as noted in the run's summary; all six of our enchantments come on books from real chests (Fire Fishing, Soulflame, Soulfire Aspect and Soulguard from Nether outpost rooms, True Unbreaking from ancient cities, Parasitic from camp halls).
+- Mobs: Wither Captains came from vanilla's natural spawner in a real fortress (4 in 4000 tries); giant spiders and cocoons when a player stood at a lair; lava geysers by a Nether outpost.

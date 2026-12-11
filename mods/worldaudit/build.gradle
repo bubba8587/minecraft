@@ -1,0 +1,10 @@
+// dte:A2
+// Internal tool (never published): loaded only into tools/world-audit.py's real server beside every Bubba's mod, its
+// /worldaudit command looks for a real source of everything the mods add in the generated world. See specs/quality/world-audit.md.
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+apply from: rootProject.file('gradle/fabric-mod.gradle')
+
+dependencies {
+}

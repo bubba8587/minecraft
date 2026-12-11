@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${version}",
+	"name": "World Audit",
+	"description": "Internal tool: finds a real source in a generated world for everything Bubba's mods add.",
+	"authors": [
+		"bubba8587"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"io.github.bubba8587.worldaudit.WorldAudit"
+		]
+	},
+	"mixins": [
+		"worldaudit.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=${loader_version}",
+		"minecraft": "${minecraft_dependency}",
+		"java": ">=${java_version}",
+		"fabric-api": "*"
+	}
+}
