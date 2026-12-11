@@ -30,7 +30,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /** Biome bands: each disliked biome family's share of the overworld's surface against vanilla's, on fixed seeds. */
 public class BiomeBandsGameTest {
-	static final Set<ResourceKey<Biome>> SAVANNA = Set.of(Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.WINDSWEPT_SAVANNA);
+	static final Set<ResourceKey<Biome>> SAVANNA = Set.of(Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU);
 	static final Set<ResourceKey<Biome>> JUNGLE = Set.of(Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE);
 	static final Set<ResourceKey<Biome>> FROZEN = Set.of(Biomes.ICE_SPIKES, Biomes.FROZEN_OCEAN, Biomes.DEEP_FROZEN_OCEAN);
 	static final Set<ResourceKey<Biome>> HOT = Set.of(Biomes.DESERT, Biomes.BADLANDS, Biomes.WOODED_BADLANDS, Biomes.ERODED_BADLANDS);

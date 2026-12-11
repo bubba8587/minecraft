@@ -48,11 +48,6 @@ public final class BiomeBands {
 		}
 	}
 
-	/** Whether vanilla's band indices are savanna's (warm, the two driest steps): the only place windswept savanna stays. */
-	public static boolean savannaClimate(int temperatureIndex, int humidityIndex) {
-		return temperatureIndex == 3 && humidityIndex < 2;
-	}
-
 	/** Whether a vanilla temperature range lies inside vanilla's warm band. */
 	public static boolean warm(Climate.Parameter temperature) {
 		return temperature.min() >= Climate.quantizeCoord(VANILLA.temperature()[3]) && temperature.max() <= Climate.quantizeCoord(VANILLA.temperature()[4]);

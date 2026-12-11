@@ -52,7 +52,7 @@ public class WorldTweaksReports {
 						+ " blocks (" + points.size() + " samples). Shares in percent of all samples, ours (vanilla, x ratio).")
 				.blank();
 		java.util.List<java.util.List<String>> families = new java.util.ArrayList<>();
-		families.add(java.util.List.of("savanna family", Report.vs(100 * BiomeBandsGameTest.of(ours, BiomeBandsGameTest.SAVANNA) / total, 100 * BiomeBandsGameTest.of(vanilla, BiomeBandsGameTest.SAVANNA) / total), "x" + WorldTweaksTuning.SAVANNA_KEEP));
+		families.add(java.util.List.of("savanna and savanna plateau", Report.vs(100 * BiomeBandsGameTest.of(ours, BiomeBandsGameTest.SAVANNA) / total, 100 * BiomeBandsGameTest.of(vanilla, BiomeBandsGameTest.SAVANNA) / total), "x" + WorldTweaksTuning.SAVANNA_KEEP));
 		families.add(java.util.List.of("jungle family", Report.vs(100 * BiomeBandsGameTest.of(ours, BiomeBandsGameTest.JUNGLE) / total, 100 * BiomeBandsGameTest.of(vanilla, BiomeBandsGameTest.JUNGLE) / total), "x" + WorldTweaksTuning.JUNGLE_KEEP));
 		families.add(java.util.List.of("ice spikes and frozen oceans", Report.vs(100 * BiomeBandsGameTest.of(ours, BiomeBandsGameTest.FROZEN) / total, 100 * BiomeBandsGameTest.of(vanilla, BiomeBandsGameTest.FROZEN) / total), "x" + WorldTweaksTuning.FROZEN_KEEP));
 		families.add(java.util.List.of("desert and badlands", Report.vs(100 * BiomeBandsGameTest.of(ours, BiomeBandsGameTest.HOT) / total, 100 * BiomeBandsGameTest.of(vanilla, BiomeBandsGameTest.HOT) / total), "x1"));

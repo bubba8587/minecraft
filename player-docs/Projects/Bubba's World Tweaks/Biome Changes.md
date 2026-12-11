@@ -13,12 +13,11 @@
 
 | Biome | How common, compared with vanilla |
 |---|---|
-| Savanna, Savanna Plateau, Windswept Savanna | about a tenth |
+| Savanna, Savanna Plateau | about a tenth |
 | Jungle, Sparse Jungle, Bamboo Jungle | about half |
 | Ice Spikes, Frozen Ocean, Deep Frozen Ocean | about half |
-| Desert, Badlands | the same |
+| Desert, Badlands, Windswept Savanna | the same |
 
 - The world is a little milder: hot-and-humid and frozen climates are rarer. Forests, plains, birch and dark forests, meadows and cherry groves are a bit more common.
 - Lukewarm oceans, mangrove swamps, snowy plains and snowy taigas are rarer too, since they share those climates.
-- Windswept Savanna only appears where a savanna would; other windswept hills keep the biome around them.
 - Chunks that were already generated keep their biomes, so in an existing world, old and new land can meet at a sharp edge.
