@@ -1183,9 +1183,11 @@ public class CreeperGameTest {
 				PlayerInput.tick(player, Keys.SNEAK);
 			}
 			if (sneak[0] == 60) {
-				helper.assertTrue(mind.lastNoticedApproach() >= 0, "it should have noticed the sneak");
+				helper.assertTrue(mind.lastNoticedApproach() >= 0, "it should have noticed the sneak: " + mind.phases().get() + " / "
+						+ io.github.bubba8587.shared.test.Explain.entity(helper, creeper));
 				helper.assertTrue(distance >= CreeperTuning.HIDE_HURRY_DISTANCE + 1.0,
-						"it should be well away, at " + distance + " (" + mind.state() + ")");
+						"it should be well away, at " + distance + " (" + mind.state() + "): " + mind.phases().get() + " / "
+								+ io.github.bubba8587.shared.test.Explain.entity(helper, creeper) + " / player " + io.github.bubba8587.shared.test.Explain.entity(helper, player));
 				creeper.discard();
 				TestPlayers.remove(helper, player);
 				helper.succeed();

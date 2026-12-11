@@ -709,8 +709,13 @@ public class CampPiece extends StructurePiece {
 					double ds = Math.sqrt((x - plan.skull.x) * (x - plan.skull.x) + (z - plan.skull.z) * (z - plan.skull.z));
 					d = Math.min(d, ds - Plan.SKULL_YARD_CLEARING + r);
 				}
-				if (b instanceof NetherBuild nether && d <= r + 1.5) {
+				if (b instanceof NetherBuild nether && d <= r + NetherOutpostStructure.EDGE + 1.5) {
 					nether.seal(x, z, centre.getY() - 9, centre.getY() + HEADROOM);
+				}
+				if (b instanceof NetherBuild nether && d > r + 0.5 && d <= r + NetherOutpostStructure.EDGE) {
+					// land clearing round the clearing: gate, rampart and pen ground levelled, walls cut back
+					levelWalk(nether, x, z, 0.0F);
+					nether.carve(x, z, domeTop(x, z, d, r));
 				}
 				if (d > r + 0.5) {
 					continue;
@@ -721,8 +726,9 @@ public class CampPiece extends StructurePiece {
 				float weed = column.nextFloat();
 				b.clearCover(x, z);
 				if (b instanceof NetherBuild nether) {
-					nether.carve(x, z, centre.getY() + HEADROOM);
+					nether.carve(x, z, domeTop(x, z, d, r));
 					levelWalk(nether, x, z, what);
+					nether.carve(x, z, domeTop(x, z, d, r)); // a column that was solid rock gets its full headroom too
 				}
 				int g = b.ground(x, z);
 				if (g == Integer.MIN_VALUE) {
@@ -1095,6 +1101,15 @@ public class CampPiece extends StructurePiece {
 	static final int SKULL_SHELF_MAX_RISE = 8;
 	/** How high a Nether outpost clears its clearing above its ground. */
 	static final int HEADROOM = 12;
+	/** A Nether outpost's carved roof rises this much more over its centre than at its rim, a rough dome rather than a flat slab. */
+	static final int DOME_RISE = 8;
+
+	/** The carved roof over a column of a Nether outpost: HEADROOM at the rim, DOME_RISE more at the centre, 0 to 2 rougher per column. */
+	private int domeTop(int x, int z, double d, int r) {
+		double t = Math.min(1.0, d / (r + NetherOutpostStructure.EDGE));
+		int rough = (int) (Math.floorMod(x * 734287L + z * 912931L + seed, 3L));
+		return centre.getY() + HEADROOM + (int) Math.round(DOME_RISE * (1.0 - t * t)) + rough;
+	}
 
 	private static char skullFace(int u, int dy) {
 		if (u < -6 || u > 6 || dy < 0 || dy > 12) {

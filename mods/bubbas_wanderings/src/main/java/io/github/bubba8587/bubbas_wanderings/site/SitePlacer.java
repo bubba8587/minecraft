@@ -109,7 +109,19 @@ public final class SitePlacer {
 	}
 
 	private static Site surfaceLayer(WorldGenLevel level, RandomSource random, WeightedList<Site.Kind> kinds, int baseX, int baseZ) {
-		for (Site.Kind kind : order(kinds, random)) {
+		List<Site.Kind> order = new ArrayList<>(order(kinds, random));
+		if (kinds == SURFACE_KINDS && random.nextFloat() < WanderingsTuning.RING_IN_ITS_BIOME_FIRST) {
+			// a fairy ring's own biome: that ring first
+			int x = baseX + 8;
+			int z = baseZ + 8;
+			Holder<Biome> biome = level.getBiome(new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z));
+			Site.Kind ring = biome.is(FLOWER_RING_BIOMES) ? Site.Kind.FLOWER_RING : biome.is(MUSHROOM_RING_BIOMES) ? Site.Kind.MUSHROOM_RING : null;
+			if (ring != null) {
+				order.remove(ring);
+				order.addFirst(ring);
+			}
+		}
+		for (Site.Kind kind : order) {
 			for (int i = 0; i < WanderingsTuning.COLUMN_TRIES; i++) {
 				Site site = surface(level, random, kind, column(baseX, kind, random), column(baseZ, kind, random));
 				if (site != null) {

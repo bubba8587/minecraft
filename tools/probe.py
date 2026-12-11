@@ -38,6 +38,7 @@ def main():
 	ap.add_argument("--radius", type=int, default=12, help="chunks around --pos to list structures and sites in")
 	ap.add_argument("--render", type=int, default=8, help="render distance in chunks (each step up costs generation time)")
 	ap.add_argument("--fov", type=int, default=70)
+	ap.add_argument("--dim", default="minecraft:overworld", help="dimension, e.g. minecraft:the_nether")
 	ap.add_argument("--size", default="1280x720")
 	ap.add_argument("--out", default=DEFAULT_OUT)
 	ap.add_argument("--log", action="store_true", help="print the Gradle output tail even on success")
@@ -51,7 +52,7 @@ def main():
 	params = os.path.join(probe_dir, "probe.json")
 	with open(params, "w") as f:
 		json.dump({"seed": a.seed, "x": a.pos[0], "y": a.pos[1], "z": a.pos[2], "yaw": a.rot[0], "pitch": a.rot[1],
-			"radius": a.radius, "render": a.render, "fov": a.fov, "width": width, "height": height}, f)
+			"radius": a.radius, "render": a.render, "dim": a.dim, "fov": a.fov, "width": width, "height": height}, f)
 	shots = os.path.join(run_dir, "screenshots")
 	shutil.rmtree(shots, ignore_errors=True)
 

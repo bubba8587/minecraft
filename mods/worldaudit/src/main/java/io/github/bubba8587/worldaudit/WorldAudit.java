@@ -87,12 +87,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * {@code /worldaudit run}: in a real generated world, a source for everything Bubba's mods add (specs/quality/world-audit.md).
- * Structures located and their chunks generated; the loot tables of the containers there, every entity, block, fishing and
- * gameplay table rolled; trades of every profession, level and the wanderers; crafting from all of that. Writes
- * worldaudit/report.json in the server folder.
- */
+/** {@code /worldaudit}: a real source in a generated world for everything Bubba's mods add (specs/quality/world-audit.md). */
 public final class WorldAudit implements ModInitializer {
 	/** True while tables are rolled (explorer maps skip their search). */
 	public static volatile boolean rolling;
@@ -114,6 +109,9 @@ public final class WorldAudit implements ModInitializer {
 	private final Map<String, Set<String>> blocksSeen = new TreeMap<>();
 	private final List<String> notes = new ArrayList<>();
 	private final Set<String> namespaces = new TreeSet<>();
+	/** Wander puzzle sites found: kind to how many and where the first was. */
+	private final Map<String, int[]> siteCounts = new TreeMap<>();
+	private final Map<String, String> siteFirst = new TreeMap<>();
 	/** Where each found structure stands (first instance): its level and a spot a player could stand at. */
 	private final Map<String, List<Pair<ServerLevel, BoundingBox>>> spots = new TreeMap<>();
 	/** Structures a player visits so their own player-near spawning runs. */
@@ -128,7 +126,17 @@ public final class WorldAudit implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
-				Commands.literal("worldaudit").then(Commands.literal("run").executes(c -> {
+				Commands.literal("worldaudit").then(Commands.literal("sites")
+						.then(Commands.argument("biome", net.minecraft.commands.arguments.StringArgument.word())
+								.then(Commands.argument("radius", net.minecraft.commands.arguments.IntegerArgument.integer(1, 80)).executes(c -> {
+									new WorldAudit().siteSurvey(c.getSource(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "biome"),
+											com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "radius"));
+									return 1;
+								}))))
+				.then(Commands.literal("outposts").executes(c -> {
+					outposts(c.getSource());
+					return 1;
+				})).then(Commands.literal("run").executes(c -> {
 					new WorldAudit().run(c.getSource());
 					return 1;
 				}))));
@@ -158,6 +166,7 @@ public final class WorldAudit implements ModInitializer {
 		WORK.add(() -> say(source, "worldaudit structures " + (System.currentTimeMillis() - mark[0]) / 1000 + " s"));
 		WORK.add(() -> step(source, "natural spawns", () -> naturalSpawns(server)));
 		WORK.add(() -> step(source, "natural areas", () -> naturalAreas(server)));
+		WORK.add(() -> wanderSurvey(source, server));
 		WORK.add(() -> {
 			for (String id : VISITS) {
 				for (int i = 0; i < spots.getOrDefault(id, List.of()).size(); i++) {
@@ -250,24 +259,18 @@ public final class WorldAudit implements ModInitializer {
 			return null;
 		}
 		ChunkPos o = ChunkPos.containing(origin);
-		for (int r = 0; r <= SEARCH_RADIUS_CHUNKS; r++) {
-			for (int dx = -r; dx <= r; dx++) {
-				for (int dz = -r; dz <= r; dz++) {
-					if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
-						continue;
-					}
-					int x = o.x() + dx;
-					int z = o.z() + dz;
-					if (skip.indexOf(((x << 4) + 8) + ",") >= 0) {
-						continue;
-					}
-					for (var p : placements) {
-						if (p.isStructureChunk(state, x, z)) {
-							StructureStart start = level.getChunk(x, z, ChunkStatus.STRUCTURE_STARTS, true).getStartForStructure(structure);
-							if (start != null && !start.getPieces().isEmpty()) {
-								return Pair.of(new BlockPos((x << 4) + 8, 64, (z << 4) + 8), holder);
-							}
-						}
+		for (BlockPos.MutableBlockPos sp : BlockPos.spiralAround(new BlockPos(o.x(), 0, o.z()), SEARCH_RADIUS_CHUNKS, net.minecraft.core.Direction.EAST,
+				net.minecraft.core.Direction.SOUTH)) {
+			int x = sp.getX();
+			int z = sp.getZ();
+			if (skip.indexOf(((x << 4) + 8) + ",") >= 0) {
+				continue;
+			}
+			for (var p : placements) {
+				if (p.isStructureChunk(state, x, z)) {
+					StructureStart start = level.getChunk(x, z, ChunkStatus.STRUCTURE_STARTS, true).getStartForStructure(structure);
+					if (start != null && !start.getPieces().isEmpty()) {
+						return Pair.of(new BlockPos((x << 4) + 8, 64, (z << 4) + 8), holder);
 					}
 				}
 			}
@@ -405,14 +408,11 @@ public final class WorldAudit implements ModInitializer {
 			if (near != null) {
 				int r = biome.equals("soul_sand_valley") ? 8 : 3;
 				area(nether, near.getFirst(), "natural " + biome, r);
-				int in = 0;
-				int all = 0;
-				for (int dx = -r * 16; dx <= r * 16; dx += 8) {
-					for (int dz = -r * 16; dz <= r * 16; dz += 8) {
-						all++;
-						in += nether.getBiome(near.getFirst().offset(dx, 0, dz)).is(ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(biome))) ? 1 : 0;
-					}
-				}
+				BlockPos centre = near.getFirst();
+				var key = ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(biome));
+				List<ChunkPos> chunks = ChunkPos.rangeClosed(ChunkPos.containing(centre), r).toList();
+				int all = chunks.size();
+				int in = (int) chunks.stream().filter(cp -> nether.getBiome(cp.getMiddleBlockPosition(centre.getY())).is(key)).count();
 				notes.add("natural " + biome + " area: " + (2 * r + 1) + "x" + (2 * r + 1) + " chunks, " + (100 * in / all) + "% of it that biome at y " + near.getFirst().getY());
 			} else {
 				notes.add("no " + biome + " found near nether spawn");
@@ -446,6 +446,123 @@ public final class WorldAudit implements ModInitializer {
 		}
 	}
 
+	// ---- Wander's puzzle sites, read off the chunks they are recorded on
+
+	private static final Pattern SITE_KIND = Pattern.compile("kind=([A-Z_]+)");
+
+	private void sites(net.minecraft.world.level.chunk.ChunkAccess chunk, String label) {
+		var type = net.fabricmc.fabric.impl.attachment.AttachmentRegistryImpl.get(Identifier.fromNamespaceAndPath("bubbas_wanderings", "sites"));
+		Object list = type == null ? null : chunk.getAttached(type);
+		if (!(list instanceof List<?> sites)) {
+			return;
+		}
+		for (Object site : sites) {
+			Matcher m = SITE_KIND.matcher(String.valueOf(site));
+			if (m.find()) {
+				String kind = m.group(1).toLowerCase(Locale.ROOT);
+				siteCounts.computeIfAbsent(kind, k -> new int[1])[0]++;
+				siteFirst.putIfAbsent(kind, label + " chunk " + chunk.getPos().x() + "," + chunk.getPos().z());
+			}
+		}
+	}
+
+	/** {@code /worldaudit sites <biome> <radius>}: Wander sites in a square of chunks round the nearest such biome, a job a row. */
+	private void siteSurvey(CommandSourceStack source, String biome, int r) {
+		ServerLevel level = source.getServer().overworld();
+		var near = level.findClosestBiome3d(b -> b.is(ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(biome))), BlockPos.ZERO.atY(64), 6400, 32, 32);
+		if (near == null) {
+			say(source, "worldaudit sites: no " + biome);
+			return;
+		}
+		ChunkPos c = ChunkPos.containing(near.getFirst());
+		int[] inBiome = {0};
+		var key = ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(biome));
+		for (int x = c.x() - r; x <= c.x() + r; x++) {
+			int row = x;
+			WORK.add(() -> {
+				for (int z = c.z() - r; z <= c.z() + r; z++) {
+					var chunk = level.getChunk(row, z, ChunkStatus.FEATURES, true);
+					sites(chunk, biome);
+					if (level.getBiome(new ChunkPos(row, z).getMiddleBlockPosition(70)).is(key)) {
+						inBiome[0]++;
+					}
+				}
+			});
+		}
+		WORK.add(() -> {
+			Map<String, Integer> counts = new TreeMap<>();
+			siteCounts.forEach((k, v) -> counts.put(k, v[0]));
+			say(source, "worldaudit sites " + biome + ": " + (2 * r + 1) * (2 * r + 1) + " chunks (" + inBiome[0] + " of them " + biome + ") round "
+					+ near.getFirst().getX() + "," + near.getFirst().getZ() + ": " + counts + "; first " + siteFirst);
+		});
+	}
+
+	/** Chunks generated to features (where sites are placed) round spawn and in each flower ring and mushroom ring biome, a job a row. */
+	private void wanderSurvey(CommandSourceStack source, MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		List<Runnable> jobs = new ArrayList<>();
+		java.util.function.BiConsumer<BlockPos, Integer> square = (at, r) -> {
+			ChunkPos c = ChunkPos.containing(at);
+			for (int x = c.x() - r; x <= c.x() + r; x++) {
+				int row = x;
+				jobs.add(() -> {
+					for (int z = c.z() - r; z <= c.z() + r; z++) {
+						sites(level.getChunk(row, z, ChunkStatus.FEATURES, true), "overworld");
+					}
+				});
+			}
+		};
+		square.accept(BlockPos.ZERO, 20);
+		for (String biome : List.of("plains", "sunflower_plains", "meadow", "flower_forest", "birch_forest", "cherry_grove", "savanna", "swamp",
+				"forest", "taiga", "dark_forest", "desert", "snowy_plains", "badlands", "jungle", "windswept_hills", "stony_peaks")) {
+			var near = level.findClosestBiome3d(b -> b.is(ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(biome))), BlockPos.ZERO.atY(64), 6400, 32, 32);
+			if (near != null) {
+				square.accept(near.getFirst(), 8);
+			} else {
+				notes.add("wander survey: no " + biome + " found");
+			}
+		}
+		jobs.add(() -> say(source, "worldaudit wander survey done"));
+		for (int i = jobs.size() - 1; i >= 0; i--) {
+			WORK.addFirst(jobs.get(i));
+		}
+	}
+
+	// ---- outposts: every Nether outpost candidate chunk in 8 x 8 km round origin, which get one and how big
+
+	private static void outposts(CommandSourceStack source) {
+		MinecraftServer server = source.getServer();
+		ServerLevel level = server.getLevel(Level.NETHER);
+		var registry = server.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		Holder<Structure> holder = registry.getOrThrow(ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("bubbas_reworked_mobs", "nether_outpost")));
+		var state = level.getChunkSource().getGeneratorState();
+		var placement = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) state.getPlacementsForStructure(holder).getFirst();
+		int spacing = placement.spacing();
+		int cells = 4000 / 16 / spacing;
+		int candidates = 0;
+		Map<Integer, Integer> widths = new TreeMap<>();
+		List<String> where = new ArrayList<>();
+		for (int gx = -cells; gx <= cells; gx++) {
+			for (int gz = -cells; gz <= cells; gz++) {
+				ChunkPos c = placement.getPotentialStructureChunk(state.getLevelSeed(), gx * spacing, gz * spacing);
+				if (!placement.isStructureChunk(state, c.x(), c.z())) {
+					continue;
+				}
+				candidates++;
+				StructureStart start = level.getChunk(c.x(), c.z(), ChunkStatus.STRUCTURE_STARTS, true).getStartForStructure(holder.value());
+				if (start != null && !start.getPieces().isEmpty()) {
+					widths.merge(start.getBoundingBox().getXSpan(), 1, Integer::sum);
+					if (where.size() < 12) {
+						BlockPos cen = start.getPieces().getFirst().getLocatorPosition();
+						where.add(start.getBoundingBox().getXSpan() + "@" + cen.getX() + "," + cen.getY() + "," + cen.getZ());
+					}
+				}
+			}
+		}
+		int built = widths.values().stream().mapToInt(Integer::intValue).sum();
+		say(source, "worldaudit outposts: " + candidates + " candidate chunks in 8x8 km, " + built + " outposts; by box width (small 31, medium 33, large 39): " + widths + "; first: " + where);
+	}
+
 	// ---- visits: a stand-in player at a structure, so what comes when a player is near comes
 
 	private void visit(CommandSourceStack source, String id, int which) {
@@ -453,9 +570,7 @@ public final class WorldAudit implements ModInitializer {
 		ServerLevel level = spot.getFirst();
 		BoundingBox box = spot.getSecond();
 		BlockPos centre = box.getCenter();
-		int y = level.dimension() == Level.OVERWORLD
-				? level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centre.getX(), centre.getZ())
-				: box.minY() + 2;
+		int[] yy = {box.minY() + 2};
 		ChunkPos c = ChunkPos.containing(centre);
 		List<Runnable> jobs = new ArrayList<>();
 		FakePlayer[] who = new FakePlayer[1];
@@ -465,8 +580,12 @@ public final class WorldAudit implements ModInitializer {
 					level.setChunkForced(x, z, true);
 				}
 			}
+			level.getChunk(c.x(), c.z());
+			if (level.dimension() == Level.OVERWORLD) {
+				yy[0] = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centre.getX(), centre.getZ());
+			}
 			FakePlayer p = FakePlayer.get(level);
-			p.snapTo(centre.getX() + 0.5, y, centre.getZ() + 0.5, 0.0F, 0.0F);
+			p.snapTo(centre.getX() + 0.5, yy[0], centre.getZ() + 0.5, 0.0F, 0.0F);
 			level.addNewPlayer(p);
 			who[0] = p;
 		});
@@ -480,7 +599,7 @@ public final class WorldAudit implements ModInitializer {
 			for (Entity e : level.getEntitiesOfClass(Entity.class, area, e -> !(e instanceof FakePlayer))) {
 				came.merge(key(e.getType()), 1, Integer::sum);
 			}
-			notes.add("visit " + id + " #" + (which + 1) + " at " + centre.getX() + "," + y + "," + centre.getZ() + ": " + came);
+			notes.add("visit " + id + " #" + (which + 1) + " at " + centre.getX() + "," + yy[0] + "," + centre.getZ() + ": " + came);
 			for (Entity e : level.getEntitiesOfClass(Entity.class, area, e -> !(e instanceof FakePlayer))) {
 				entitiesSeen.computeIfAbsent(key(e.getType()), k -> new TreeSet<>()).add("came when a player stood at " + id);
 				if (e instanceof LivingEntity l) {
@@ -902,6 +1021,9 @@ public final class WorldAudit implements ModInitializer {
 		out.put("container_tables", containerTables);
 		out.put("variants", variants);
 		out.put("notes", notes);
+		Map<String, Object> wander = new TreeMap<>();
+		siteCounts.forEach((k, v) -> wander.put(k, v[0] + " found, first in " + siteFirst.get(k)));
+		out.put("wander_sites", wander);
 		out.put("namespaces", namespaces);
 		try {
 			Path dir = server.getServerDirectory().resolve("worldaudit");

@@ -35,6 +35,8 @@ public final class WanderingsTuning {
 	public static final int CAIRN_MARGIN = 48;
 	/** Columns a chunk tries for its site's kind before falling back to the next kind. */
 	public static final int COLUMN_TRIES = 20;
+	/** A surface try whose chunk is in a fairy ring's biome puts that ring first this often (else the kinds' weights alone). */
+	public static final float RING_IN_ITS_BIOME_FIRST = 0.5F;
 
 	/** Surface kind weights (total 30 with the later kinds below): weighted by geometric difficulty so strict footprints try first and easy 1x1/1x3 sites act as fallback. */
 	public static final int SURFACE_LONE_WEIGHT = 1;

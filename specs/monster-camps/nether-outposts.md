@@ -15,21 +15,20 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 
 - `CampKind.PIGLIN` (`camp locate piglin`, `camp build piglin <size> [seed]`). The same `CampPiece`, footprint plan, roster, refill and banner rules as overworld camps.
 - Structure type `bubbas_reworked_mobs:nether_outpost` (`NetherOutpostStructure`): finds its own floor under the ceiling and builds the PIGLIN kind of `CampPiece`.
-- Structure set `nether_outposts`: random spread, spacing 22, separation 8 chunks, salt 20261124, kept 3 chunks from `minecraft:nether_complexes` (bastions and fortresses). Terrain rejects many candidates, so outposts are much rarer than camps: seed 20261116 had 5 outposts within 2000 blocks of 5 points.
+- Structure set `nether_outposts`: random spread, spacing 22, separation 8 chunks, salt 20261124, kept 3 chunks from `minecraft:nether_complexes` (bastions and fortresses). Terrain still rejects most candidates (lava, chasms, no floor at the centre): on seed 20261122, 78 of the 490 candidate chunks in 8 x 8 km of real Nether get an outpost (31 small, 29 medium, 18 large; before the land clearing of 2026-12-11, 28: 13, 13 and 2), counted by `python3 tools/world-audit.py --outposts`.
 - Biome tag `has_structure/nether_outpost`: crimson_forest and nether_wastes. Not basalt deltas (too jagged for a level clearing); not soul sand valley or warped forest (piglins don't spawn there in vanilla, and warped fungus repels them).
 
 ## Placement under a ceiling
 
 All from noise columns, before any block exists:
-- The centre column is scanned for floors at least 10 above the lava sea (y >= 42): solid ground with 12 air above it, below the generation depth (so never the bedrock roof). One floor is picked at random.
-- Columns every 3 blocks out to radius + 4 (the gate, rampart and pen stand at the edge) each need a floor within ±5 with 5 air above it.
-- Floor spread across the outpost at most 5 (`MAX_SLOPE`).
-- No lava from 9 below to 2 above any sampled floor.
+- The centre column is scanned for floors at least 10 above the lava sea (y >= 42): solid ground with 6 air above it (`CENTRE_HEADROOM`; the build carves the rest), low enough that the carved roof stays clear of the bedrock roof. One floor is picked at random.
+- Columns every 3 blocks out to radius + 4 (the gate, rampart and pen stand at the edge) each need solid ground somewhere from the floor down `SUPPORT_DEPTH` (6): the build fills up to the floor from there and cuts any wall above it back (land clearing, owner 2026-12-11). A column over a chasm deeper than that refuses the spot.
+- No lava from 9 below to 2 above the floor in any sampled column.
 
 ## Building under a ceiling
 
 `NetherBuild`, a `ClippedBuild` whose ground is the surface nearest the outpost's height (a lava surface counts as no ground):
-- The clearing is levelled to the outpost's height (fill under, cut over, natural floor blocks kept), with headroom carved 12 up.
+- The clearing, and the ring past it out to radius + 4 (gate, rampart, pen), is levelled to the outpost's height (fill under, cut over, natural floor blocks kept); a column of solid rock is cut down to the floor too. The roof is carved as a rough dome: 12 over the floor at the rim, 8 more over the centre, 0 to 2 rougher per column (`CampPiece.domeTop`), so a clearing cut into rock reads as a cave, not a flat slab (probe shots, 2026-12-11).
 - Lava within radius + 1.5, from 9 below to 12 above, is sealed to blackstone (lava springs come before our generation step).
 - A level walkway runs round the stair tunnel to its mouth, and a 5-wide approach leads out of the gate.
 
@@ -77,7 +76,7 @@ All from noise columns, before any block exists:
 
 ## Numbers for the owner to playtest
 
-In `CampTuning`, `NetherOutpostStructure` and the structure set: spacing 22 / separation 8; floor at least 10 above the lava sea, headroom 12, slope 5; brute chance 25 %; hoglins 1/2/3; portal 40/30/30.
+In `CampTuning`, `NetherOutpostStructure` and the structure set: spacing 22 / separation 8; floor at least 10 above the lava sea, centre headroom 6, support depth 6, carved roof 12 rising 8 to the centre; brute chance 25 %; hoglins 1/2/3; portal 40/30/30.
 
 ## Tests
 

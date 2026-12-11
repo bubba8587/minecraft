@@ -70,6 +70,7 @@ def main(argv):
         if a == "--no-build": build = False
         elif a == "--keep": keep = True
         elif a == "--seed": seed = int(next(it))
+        elif a == "--outposts" or a.startswith("--sites="): pass
         else: sys.exit(__doc__)
     tw.java()
     if build:
@@ -83,6 +84,21 @@ def main(argv):
     t0 = time.time()
     s = tw.Server(WORK, launcher, 600, xmx="4G")
     print(f"server started in {time.time() - t0:.0f} s")
+    sites = [a for a in sys.argv if a.startswith("--sites=")]
+    if sites:
+        for spec in sites[0][8:].split(","):
+            biome, r = spec.split(":")
+            for l in ask(s, f"worldaudit sites {biome} {r}", lambda l: "worldaudit sites " in l and ": " in l.split("worldaudit sites ", 1)[1], 3600):
+                if "worldaudit sites " in l and "System chat" in l:
+                    print(l.split("]: ", 1)[-1])
+        s.stop()
+        return
+    if "--outposts" in sys.argv:
+        for l in ask(s, "worldaudit outposts", lambda l: "worldaudit outposts:" in l, 1800):
+            if "worldaudit outposts:" in l:
+                print(l.split("]: ", 1)[-1])
+        s.stop()
+        return
     ask(s, "worldaudit run", lambda l: "worldaudit done" in l, 5400)
     report = json.loads((WORK / "worldaudit" / "report.json").read_text())
     # Smoke: every mob of ours summoned in a loaded spot, ticking for 30 s, then removed.
@@ -170,6 +186,15 @@ def summary(r, log):
     for k, v in r["entities"].items():
         how = "seen: " + v["seen"][0] if v["seen"] else "natural: " + ", ".join(v["natural"][:3]) if v["natural"] else "MADE (above)" if k in MADE else "NOT SEEN"
         print(f"  {k}: {how[:150]}")
+    print(f"\n== Wander puzzle sites in the surveyed chunks")
+    for k, v in r.get("wander_sites", {}).items():
+        print(f"  {k}: {v}")
+    src = (ROOT / "mods/bubbas_wanderings/src/main/java/io/github/bubba8587/bubbas_wanderings/site/Site.java").read_text()
+    enum = src[src.index("public enum Kind"):]
+    kinds = [k.lower() for k in re.findall(r"^\t\t([A-Z_]+)[,;]", enum, re.M)]
+    for k in kinds:
+        if k not in r.get("wander_sites", {}):
+            print(f"  {k}: NONE FOUND")
     print(f"\n== notes")
     for n in r["notes"]:
         print(f"  {n[:200]}")

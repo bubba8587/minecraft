@@ -58,6 +58,8 @@ public class ProbeClientGameTest implements FabricClientGameTest {
 	private static final int DOWNLOAD_TIMEOUT_TICKS = 12000;
 	/** How often the wait for chunks checks, and how long no new chunk may arrive before it gives up, in client ticks. */
 	private static final int POLL_TICKS = 100;
+	/** The dimension looked at (the probe file's "dim", else the Overworld). */
+	private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> LEVEL = net.minecraft.world.level.Level.OVERWORLD;
 	private static final int STALL_TICKS = 2400;
 	/** Longest wait for the arrived chunks to render, in client ticks. */
 	private static final int RENDER_TIMEOUT_TICKS = 1200;
@@ -88,6 +90,8 @@ public class ProbeClientGameTest implements FabricClientGameTest {
 		int fov = p.get("fov").getAsInt();
 		int width = p.get("width").getAsInt();
 		int height = p.get("height").getAsInt();
+		String dim = p.has("dim") ? p.get("dim").getAsString() : "minecraft:overworld";
+		LEVEL = net.minecraft.resources.ResourceKey.create(Registries.DIMENSION, net.minecraft.resources.Identifier.parse(dim));
 		context.getInput().resizeWindow(WAIT_WIDTH, WAIT_HEIGHT);
 		log("mods: " + String.join(", ", FabricLoader.getInstance().getAllMods().stream()
 				.filter(m -> m.getContainingMod().isEmpty())
@@ -111,7 +115,7 @@ public class ProbeClientGameTest implements FabricClientGameTest {
 			server.runCommand("time set noon");
 			server.runCommand("weather clear");
 			server.runCommand("gamemode spectator @p");
-			server.runCommand(String.format(Locale.ROOT, "tp @p %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
+			server.runCommand(String.format(Locale.ROOT, "execute in %s run tp @p %.2f %.2f %.2f %.1f %.1f", dim, x, y, z, yaw, pitch));
 			context.runOnClient(mc -> {
 				mc.options.fov().set(fov);
 				mc.options.renderDistance().set(render);
@@ -128,7 +132,7 @@ public class ProbeClientGameTest implements FabricClientGameTest {
 			}
 			BlockPos eye = BlockPos.containing(x, y + 1.62, z);
 			log(server.computeOnServer(s -> {
-				ServerLevel level = s.overworld();
+				ServerLevel level = s.getLevel(LEVEL);
 				return String.format(Locale.ROOT, "camera block %s, ground (world surface) at y %d, biome %s",
 						BuiltInRegistries.BLOCK.getKey(level.getBlockState(eye).getBlock()).toString(),
 						level.getHeight(Heightmap.Types.WORLD_SURFACE, eye.getX(), eye.getZ()), level.getBiome(eye).getRegisteredName());
@@ -139,7 +143,7 @@ public class ProbeClientGameTest implements FabricClientGameTest {
 			log(String.format(Locale.ROOT, "screenshot at %.2f %.2f %.2f facing %.1f / %.1f, fov %d, render distance %d", x, y, z, yaw, pitch, fov, render));
 
 			BlockPos at = BlockPos.containing(x, y, z);
-			server.runOnServer(s -> sets(s.overworld()));
+			server.runOnServer(s -> sets(s.getLevel(LEVEL)));
 			starts(server, at, radius);
 			sites(server, at, radius);
 		}
@@ -175,7 +179,7 @@ public class ProbeClientGameTest implements FabricClientGameTest {
 			lastMissing = missing.size();
 			if (stalled >= STALL_TICKS) {
 				String where = server.computeOnServer(s -> {
-					var source = s.overworld().getChunkSource();
+					var source = s.getLevel(LEVEL).getChunkSource();
 					List<ChunkStatus> statuses = ChunkStatus.getStatusList();
 					StringBuilder b = new StringBuilder();
 					for (ChunkPos c : missing.subList(0, Math.min(12, missing.size()))) {
@@ -222,7 +226,7 @@ public class ProbeClientGameTest implements FabricClientGameTest {
 		for (int dx = -radius; dx <= radius; dx++) {
 			int row = dx;
 			List<Found> rowFound = server.computeOnServer(s -> {
-				ServerLevel level = s.overworld();
+				ServerLevel level = s.getLevel(LEVEL);
 				var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
 				List<Found> out = new ArrayList<>();
 				for (int dz = -radius; dz <= radius; dz++) {
@@ -278,7 +282,7 @@ public class ProbeClientGameTest implements FabricClientGameTest {
 		for (int dx = -radius; dx <= radius; dx++) {
 			int row = dx;
 			lines.addAll(server.computeOnServer(s -> {
-				ServerLevel level = s.overworld();
+				ServerLevel level = s.getLevel(LEVEL);
 				List<String> out = new ArrayList<>();
 				for (int dz = -radius; dz <= radius; dz++) {
 					var chunk = level.getChunk(centre.x() + row, centre.z() + dz);
