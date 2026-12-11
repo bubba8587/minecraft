@@ -24,7 +24,9 @@ Things the world never places itself list how they come, what they need from the
 
 ## Last run (2026-12-11, seed 20261122)
 
-- Server: started in 13 s with all eight mods; 0 errors in the log.
-- Structures: every one of ours found (3 each; relic vaults through their placement).
-- Items: all 63 of ours have a source except as noted in the run's summary; all six of our enchantments come on books from real chests (Fire Fishing, Soulflame, Soulfire Aspect and Soulguard from Nether outpost rooms, True Unbreaking from ancient cities, Parasitic from camp halls).
-- Mobs: Wither Captains came from vanilla's natural spawner in a real fortress (4 in 4000 tries); giant spiders and cocoons when a player stood at a lair; lava geysers by a Nether outpost.
+- Server: starts in about 12 s with all eight mods; 0 errors in the log, 0 warnings naming our mods.
+- Structures: every one of ours found, 3 each (relic vaults through their placement).
+- Items: all 63 of ours have a real source (spawn eggs aside). All six of our enchantments come on books from real chests: Fire Fishing, Soulflame, Soulfire Aspect and Soulguard from Nether outpost rooms, True Unbreaking from ancient cities, Parasitic from camp halls. Sleepers come from Silk Touch on real sleepers, the Soulfire Lava Bucket from a real Soul Sand Valley pool.
+- Mobs: Wither Captains from vanilla's natural spawner in a real fortress (4 in 4000 tries); the Boss Piglin at 2 of 3 outposts visited (the third small, no throne); giants and cocoons at every lair; camp rosters at every camp; a Drover at a trader post; lava geysers by an outpost. Not met in the world: a woken stray (no snowy crypt among the three yards scanned; its waking is the test's).
+- Wander sites: the general survey met 14 of the 20 kinds; mushroom and flower rings, dig patterns, standing stones, lily dives and rune monoliths are rare enough (one land try per 20 x 20 chunks, shared by 13 kinds) to need a targeted survey: `--sites=flower_forest:30` found 3 flower rings after the ring-first rule (0 before), `--sites=plains:30` 3 mushroom rings and standing stones.
+- Nether outposts (`--outposts`): 78 in 8 x 8 km (31 small, 29 medium, 18 large) after their land clearing, 28 before.
