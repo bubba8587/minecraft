@@ -9,7 +9,7 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
   - **stray** or **frostbite** in cold biomes (base temperature under 0.15), half each: the same coin that picks skeletons or zombies elsewhere picks strays or Frostbites, so the random stream is unchanged. Both build in spruce with snow and packed ice on the surface; strays go down into stone, packed ice and diorite, Frostbites into ice masonry (below);
   - **bogged** in swamps and mangroves (mangrove wood, mud bricks);
   - **skeleton** or **zombie** everywhere else (spruce or dark oak, stone or mossy cobble).
-  - Zombie and husk camps have zombie heads; the others (Frostbite camps too) skulls.
+  - Zombie, husk and Frostbite camps have zombie heads (vanilla has no Frostbite head); skeleton, stray and bogged camps skeleton skulls; Nether outposts piglin heads (`CampKind.skull()`, a switch over every kind, so a new kind must pick one).
   - **Frostbite camps** are vanilla 26.4 Frostbites. Their towers are manned by Frostbites holding Ice Balls (lookouts, as archers in other camps); the rest carry stone swords and axes like zombies (vanilla still hands a quarter of them Ice Balls) and the leader an iron axe; patrols ride zombie horses and the stable keeps them. Their dungeon floors are ice masonry of their own: middle-floor walls packed ice, snow bricks, packed ice bricks and some stone; hall walls packed ice bricks, snow bricks, blue ice and chiseled packed ice (a tenth bone, as every hall); floors packed ice, snow block and stone (the hall: packed ice bricks, packed ice, snow bricks); the hall's dais slabs and tunnel stairs packed ice brick.
 - **Sizes** (`CampTuning.Size`):
 

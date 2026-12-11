@@ -52,6 +52,9 @@ public class CampsClientGameTest implements FabricClientGameTest {
 		if (ClientTests.named("campnatural")) {
 			natural(context);
 		}
+		if (ClientTests.named("camptowers")) {
+			towers(context);
+		}
 		boolean all = ClientTests.run("camps");
 		if (all || ClientTests.named("campdungeon")) {
 			dungeon(context);
@@ -563,6 +566,44 @@ public class CampsClientGameTest implements FabricClientGameTest {
 	/** Feature names to shoot (system property camps.features, comma-separated), or null for all. */
 	private static final java.util.Set<String> CLIENT_FEATURES = System.getProperty("camps.features") == null ? null
 			: java.util.Set.of(System.getProperty("camps.features").split(","));
+
+	/** Only when named: a large Frostbite camp's towers (posts, no rails) and a pike's head, close up. */
+	private static void towers(ClientGameTestContext context) {
+		try (TestSingleplayerContext sp = context.worldBuilder().adjustSettings(s -> s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE)).create()) {
+			sp.getConnection().waitForChunksRender();
+			TestServerContext server = sp.getServer();
+			setup(server);
+			BlockPos at = context.computeOnClient(mc -> mc.player.blockPosition()).offset(0, 0, 40);
+			long seed = 0;
+			while (new CampPiece(seed, at, CampKind.FROSTBITE, CampTuning.Size.LARGE).windingTop() == null
+					|| new CampPiece(seed, at, CampKind.FROSTBITE, CampTuning.Size.LARGE).towerSpots().size() < 3) {
+				seed++;
+			}
+			long sd = seed;
+			tp(context, server, at.getX() + 0.5, at.getY() + 30, at.getZ() - 20.5, 0, 50);
+			sp.getConnection().waitForChunksRender();
+			CampPiece piece = server.computeOnServer(s -> CampCommand.build(s.overworld(), at, CampKind.FROSTBITE, CampTuning.Size.LARGE, sd));
+			List<BlockPos> spots = piece.towerSpots();
+			for (int i = 0; i < spots.size(); i++) {
+				BlockPos t = spots.get(i);
+				tp(context, server, t.getX() + 0.5, t.getY() + 1.0, t.getZ() + 6.5, 180, 12);
+				context.takeScreenshot("camptowers-frostbite-tower" + i);
+			}
+			BlockPos head = server.computeOnServer(s -> {
+				for (BlockPos p : BlockPos.betweenClosedStream(piece.getBoundingBox()).map(BlockPos::immutable).toList()) {
+					if (s.overworld().getBlockState(p).is(net.minecraft.world.level.block.Blocks.ZOMBIE_HEAD)
+							|| s.overworld().getBlockState(p).is(net.minecraft.world.level.block.Blocks.SKELETON_SKULL)) {
+						return p;
+					}
+				}
+				return null;
+			});
+			if (head != null) {
+				tp(context, server, head.getX() + 0.5, head.getY() + 0.8, head.getZ() + 2.5, 180, 15);
+				context.takeScreenshot("camptowers-frostbite-head");
+			}
+		}
+	}
 
 	private static void setup(TestServerContext server) {
 		server.runCommand("gamerule send_command_feedback false");

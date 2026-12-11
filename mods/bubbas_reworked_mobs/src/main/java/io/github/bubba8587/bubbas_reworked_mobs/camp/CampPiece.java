@@ -980,8 +980,8 @@ public class CampPiece extends StructurePiece {
 					continue;
 				}
 				Direction edgeSide = dx == 3 ? Direction.EAST : dx == 0 ? Direction.WEST : dz == 0 ? Direction.NORTH : Direction.SOUTH;
-				if (ci == ladderCorner || (!corner && (railGone[i] || t.opens(edgeSide)))) {
-					continue; // where the ladder, a ramp or a bridge comes up, and gaps
+				if (ci == ladderCorner || (!corner && (railGone[i] || t.opens(edgeSide) || kind.shootsFromTowers()))) {
+					continue; // where the ladder, a ramp or a bridge comes up, gaps, and the lookouts' line of fire
 				}
 				// Connected railing along the edge.
 				boolean alongX = dz == 0 || dz == 3;
@@ -990,7 +990,7 @@ public class CampPiece extends StructurePiece {
 						&& !railAt(t, alongX ? dx + 1 : dx, alongX ? dz : dz + 1, ladderCorner, railGone)) {
 					continue; // no lone rail segment
 				}
-				b.put(x, top + 1, z, fence(alongX && dx < 3, alongZ && dz < 3, alongX && dx > 0, alongZ && dz > 0));
+				b.put(x, top + 1, z, kind.shootsFromTowers() ? kind.fence() : fence(alongX && dx < 3, alongZ && dz < 3, alongX && dx > 0, alongZ && dz > 0));
 				if (t.roof && corner) {
 					b.put(x, top + 2, z, kind.fence());
 					b.put(x, top + 3, z, kind.fence()); // roof posts tall enough to clear a banner
@@ -1520,7 +1520,7 @@ public class CampPiece extends StructurePiece {
 					for (int y = top + 1; y <= top + 3; y++) {
 						b.put(x, y, z, kind.fence());
 					}
-				} else if (rim && !open) {
+				} else if (rim && !open && !kind.shootsFromTowers()) {
 					boolean alongX = Math.abs(dz) == 2;
 					b.put(x, top + 1, z, fence(alongX, !alongX, alongX, !alongX));
 				}

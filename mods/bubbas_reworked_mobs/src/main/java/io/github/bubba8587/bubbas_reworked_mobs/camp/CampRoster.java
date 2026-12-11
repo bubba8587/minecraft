@@ -358,7 +358,7 @@ public final class CampRoster {
 
 	/** By day (burning kinds): the surface shade spots, then room 1's cells; null by night. */
 	private static @Nullable List<BlockPos> dayShade(ServerLevel level, CampSite site, List<BlockPos> room1) {
-		if (!CampShade.sunBurns(level, site.centre) || site.kind == CampKind.HUSK) {
+		if (!CampShade.sunBurns(level, site.centre) || !site.kind.burns()) {
 			return null;
 		}
 		List<BlockPos> out = new ArrayList<>();
@@ -452,7 +452,7 @@ public final class CampRoster {
 
 	private static BlockPos groundSpot(ServerLevel level, CampSite site, int i) {
 		// By day, the shade instead (in order: the room first, then the lean-to and under the towers).
-		if (CampShade.sunBurns(level, site.centre) && site.kind != CampKind.HUSK) {
+		if (CampShade.sunBurns(level, site.centre) && site.kind.burns()) {
 			int seen = 0;
 			for (BlockPos spot : site.shade) {
 				BlockPos at = CampShade.resolve(level, spot);

@@ -76,6 +76,11 @@ public enum CampKind {
 		return this.archers() || this == FROSTBITE;
 	}
 
+	/** Whether its tower lookouts shoot: their towers have corner posts but no rails, which would catch the shots. */
+	public boolean shootsFromTowers() {
+		return this.lookouts() && !this.nether();
+	}
+
 	/** Whether its mobs burn by day (patrols only at night). */
 	public boolean burns() {
 		return this != HUSK && this != PIGLIN;
@@ -235,10 +240,11 @@ public enum CampKind {
 
 	/** Skulls on the outcrops and pikes. */
 	public BlockState skull() {
-		if (this == PIGLIN) {
-			return Blocks.PIGLIN_HEAD.defaultBlockState();
-		}
-		return this == ZOMBIE || this == HUSK ? Blocks.ZOMBIE_HEAD.defaultBlockState() : Blocks.SKELETON_SKULL.defaultBlockState();
+		return switch (this) {
+			case PIGLIN -> Blocks.PIGLIN_HEAD.defaultBlockState();
+			case ZOMBIE, HUSK, FROSTBITE -> Blocks.ZOMBIE_HEAD.defaultBlockState();
+			case SKELETON, STRAY, BOGGED -> Blocks.SKELETON_SKULL.defaultBlockState();
+		};
 	}
 
 	/** A scrap of plant life round the camp's edge. */

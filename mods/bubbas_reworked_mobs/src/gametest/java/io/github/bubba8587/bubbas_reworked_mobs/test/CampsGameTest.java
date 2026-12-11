@@ -14,9 +14,11 @@ import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSite;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampTuning;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -1171,6 +1173,53 @@ public class CampsGameTest {
 	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
 	public void bridgeJoinsTwoTowers(GameTestHelper helper) {
 		walkable(helper, CampKind.STRAY, CampPiece::bridgeEnds, "bridge");
+	}
+
+	/**
+	 * Milestone. Every tower a lookout shoots from (each shooting kind's stilt towers and winding tower) leaves its line of
+	 * fire open: an Ice Ball thrown (vanilla's aim, from eye height less 0.1) straight out from the spot at a player on the
+	 * ground 12 blocks off clears the platform's edge, the rails included.
+	 */
+	@GameTest(structure = FIELD, skyAccess = true, maxTicks = 20)
+	public void lookoutsHaveALineOfFire(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos at = helper.absolutePos(new BlockPos(24, 8, 24));
+		List<String> faults = new ArrayList<>();
+		int checked = 0;
+		for (CampKind kind : CampKind.values()) {
+			if (!kind.shootsFromTowers()) {
+				continue;
+			}
+			long seed = 0;
+			while (true) {
+				CampPiece plan = new CampPiece(seed, at, kind, CampTuning.Size.LARGE);
+				if (plan.windingTop() != null && plan.towerSpots().size() >= 2) {
+					break;
+				}
+				helper.assertTrue(++seed < 2000, "no large " + kind.id() + " camp with towers and a winding tower");
+			}
+			resetField(helper);
+			CampPiece piece = CampsGameTest.build(helper, at, kind, CampTuning.Size.LARGE, seed);
+			double feet = piece.centre().getY() + 1.0;
+			for (BlockPos spot : piece.towerSpots()) {
+				Vec3 from = new Vec3(spot.getX() + 0.5, spot.getY() + EntityTypes.FROSTBITE.getDimensions().eyeHeight() - 0.1, spot.getZ() + 0.5);
+				for (Direction d : Direction.Plane.HORIZONTAL) {
+					double reach = 12.0;
+					Vec3 aim = new Vec3(d.getStepX() * reach, feet + 0.6 - from.y + reach * 0.12, d.getStepZ() * reach);
+					Vec3 to = from.add(aim.scale(3.0 / reach));
+					net.minecraft.world.phys.BlockHitResult hit = level.clip(new net.minecraft.world.level.ClipContext(from, to,
+							net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+							net.minecraft.world.phys.shapes.CollisionContext.empty()));
+					checked++;
+					if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && hit.getBlockPos().getY() >= spot.getY()) {
+						faults.add(kind.id() + " " + spot.toShortString() + " " + d.getName() + ": " + level.getBlockState(hit.getBlockPos()).getBlock().getName().getString());
+					}
+				}
+			}
+		}
+		helper.assertTrue(checked > 0, "no tower spots checked");
+		helper.assertTrue(faults.isEmpty(), faults.size() + " shots caught at the tower's edge, e.g. " + faults.subList(0, Math.min(8, faults.size())));
+		helper.succeed();
 	}
 
 	/** Builds the first large camp of this kind that has the piece, checks nothing in it would pop off and a zombie can path from one end to the other. */
