@@ -21,7 +21,8 @@ Status words: **ok** (checked), **easy win** (small change, queued or done), **t
 | Lithostitched (terrain oracle) | Its clay-band hook on `NoiseBasedChunkGenerator.buildTerrain` reads `carverBiomeRegion.registryAccess()` without a null check; our terrain oracle builds terrain with no region, so it crashed the server (2026-11-23). Fixed: `mixin/compat/LithostitchedBandsMixin` (MixinSquared `@TargetHandler`, applied only when Lithostitched is loaded) hands its handler the server's registries; and a failed regeneration now counts as unknown terrain instead of crashing. Checked by client part `oracle` with `-PextraMods=<lithostitched jar>`: 144 of 144 columns match. | ok |
 | Towns & Towers, Explorify | More structures: ours could land on theirs. Server load and camp tests checked (2026-12-03, Towns & Towers `1.13.13` + Cristel Lib `3.1.13` and Explorify `v1.6.6`): pass. | ok (server) |
 | Xaero's Minimap and World Map | Our helper entities (webs, cocoons, displays) may show as radar dots. | later |
-| Continuity, Visuality, AmbientSounds | Visual or sound only. | n/a |
+| Continuity, Visuality | Visual only. Visuality 0.7.15 (26.3) loads on 26.4 but its amethyst mixin fails; use 0.8.0+26.4. | n/a |
+| AmbientSounds | Sound only. 6.3.11 (26.3) declares `>=26.3` but crashes on 26.4 (`Mth.clamp(double,double,double)` removed); disabled until a 26.4 build. A declared range is not proof a jar runs. | blocked (no 26.4 build) |
 | Collective, CreativeCore, Cloth Config, Placeholder API, Silk, Fabric Language Kotlin, Villager Names, Status Effect Bars | Libraries or unrelated. | n/a |
 
 ## Widely used mods worth planning for
