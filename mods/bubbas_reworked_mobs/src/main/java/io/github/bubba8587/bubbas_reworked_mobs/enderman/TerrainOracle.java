@@ -159,11 +159,11 @@ public final class TerrainOracle {
 		return future.join();
 	}
 
-	/** The server's registries on the worker thread, for worldgen mods whose terrain hooks expect a region (mixin/compat). */
-	private static final ThreadLocal<@Nullable RegistryAccess> REGISTRIES = new ThreadLocal<>();
+	/** The server's registries, for worldgen mods whose terrain hooks expect a region (mixin/compat). */
+	private static volatile @Nullable RegistryAccess registries;
 
 	public static @Nullable RegistryAccess registries() {
-		return REGISTRIES.get();
+		return registries;
 	}
 
 	/** Whether a regeneration failure was logged already (one warning per run, not one per chunk). */
@@ -282,12 +282,8 @@ public final class TerrainOracle {
 		long t1 = System.nanoTime();
 		// Surface rules read this chunk's own biomes
 		java.util.Set<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> possible = chunk.collectBiomesInPalette(new java.util.HashSet<>());
-		REGISTRIES.set(level.registryAccess());
-		try {
-			generator.buildTerrain(chunk, Blender.empty(), randomState, structures, null, possible).join();
-		} finally {
-			REGISTRIES.remove();
-		}
+		registries = level.registryAccess();
+		generator.buildTerrain(chunk, Blender.empty(), randomState, structures, null, possible).join();
 		long t2 = System.nanoTime();
 		if (PROFILE) {
 			BubbasReworkedMobs.LOGGER.info("[target-world] chunk {}: biomes {} ms, terrain {} ms", pos, (t1 - t0) / 1000000, (t2 - t1) / 1000000);

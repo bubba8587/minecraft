@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # dte:B20
-"""Fetch Modrinth 26.3 Fabric mods into build/compat-mods/ and run our game tests with them loaded (-PextraMods).
+"""Fetch Modrinth Fabric mods for our Minecraft version into build/compat-mods/ and run our game tests with them loaded (-PextraMods).
 
     python3 tools/compat-test.py <mod> <slug> [slug...] [--milestone] [--filter=<sel>] [--client=<parts>]
 
