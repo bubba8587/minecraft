@@ -5,6 +5,7 @@
 	"mixins": [
 		"BrainAccessor",
 		"EndermanKinMixin",
+		"GatherMotionTickMixin",
 		"ItemEntityAccessor",
 		"KeepingDeathSourceMixin",
 		"LevelChunkRunesMixin",

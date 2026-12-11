@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments;
 import io.github.bubba8587.bubbas_totems_artifacts.totems.TotemsTuning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -79,8 +80,12 @@ public final class GatheringRing {
 	public static void put(ServerLevel level, BlockPos beacon, AABB area, int lifetimeTicks, double radius, double height) {
 		Ring ring = RINGS.computeIfAbsent(level, l -> new HashMap<>()).computeIfAbsent(beacon.immutable(), Ring::new);
 		ring.area = area;
+		boolean resized = ring.radius != radius || ring.height != height;
 		ring.radius = radius;
 		ring.height = height;
+		if (resized) {
+			assignSlots(ring);
+		}
 		ring.expiresAt = level.getGameTime() + lifetimeTicks;
 	}
 
@@ -102,13 +107,6 @@ public final class GatheringRing {
 		return ring == null ? List.of() : List.copyOf(ring.members);
 	}
 
-	/** Where the ring is at time for member index of count. */
-	private static Vec3 slot(Ring ring, long time, int index, int count) {
-		double angle = time * (2.0 * Math.PI / TotemsTuning.RING_PERIOD_TICKS) + index * (2.0 * Math.PI / Math.max(1, count));
-		Vec3 c = ring.centre();
-		return new Vec3(c.x + Math.cos(angle) * ring.radius, c.y, c.z + Math.sin(angle) * ring.radius);
-	}
-
 	private static void tick(ServerLevel level) {
 		Map<BlockPos, Ring> rings = RINGS.get(level);
 		if (rings == null || rings.isEmpty()) {
@@ -123,7 +121,9 @@ public final class GatheringRing {
 				it.remove();
 				continue;
 			}
-			ring.members.removeIf(e -> !e.isAlive());
+			if (ring.members.removeIf(e -> !e.isAlive())) {
+				assignSlots(ring);
+			}
 			if ((now + ring.beacon.hashCode()) % TotemsTuning.RING_COLLECT_TICKS == 0 && ring.members.size() < TotemsTuning.RING_MAX_MEMBERS) {
 				if (taken == null) {
 					taken = new HashSet<>();
@@ -138,13 +138,11 @@ public final class GatheringRing {
 	}
 
 	private static void collect(ServerLevel level, Ring ring, Set<Entity> taken) {
-		if (ring.members.size() >= TotemsTuning.RING_MAX_MEMBERS) {
-			return;
-		}
+		int before = ring.members.size();
 		for (Entity e : level.getEntities((Entity) null, ring.area, e -> !taken.contains(e)
 				&& (e instanceof ItemEntity item && Gathering.pullable(item, null) || e instanceof ExperienceOrb && EntitySelector.ENTITY_STILL_ALIVE.test(e)))) {
 			if (ring.members.size() >= TotemsTuning.RING_MAX_MEMBERS) {
-				return;
+				break;
 			}
 			ring.members.add(e);
 			taken.add(e);
@@ -155,37 +153,52 @@ public final class GatheringRing {
 				io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.awardIn(level, ring.area, "gathering_ring_active");
 			}
 		}
+		if (ring.members.size() != before) {
+			assignSlots(ring);
+		}
 	}
 
-	private static void steer(ServerLevel level, Ring ring, long now) {
+	/** Gives every member its slot; GatherMotion flies it there on both sides. */
+	private static void assignSlots(Ring ring) {
 		int count = ring.members.size();
 		Vec3 centre = ring.centre();
 		for (int i = 0; i < count; i++) {
 			Entity e = ring.members.get(i);
+			GatherMotion.RingSlot slot = new GatherMotion.RingSlot(centre, ring.radius, i, count);
+			if (!slot.equals(e.getAttached(ModAttachments.RING_SLOT))) {
+				e.setAttached(ModAttachments.RING_SLOT, slot);
+			}
+		}
+	}
+
+	private static void steer(ServerLevel level, Ring ring, long now) {
+		boolean left = false;
+		for (Iterator<Entity> it = ring.members.iterator(); it.hasNext(); ) {
+			Entity e = it.next();
 			if (e instanceof ExperienceOrb && level.getNearestPlayer(e.getX(), e.getY(), e.getZ(), TotemsTuning.RING_XP_RELEASE_DISTANCE, EntitySelector.NO_SPECTATORS) instanceof Player) {
 				e.removeTag(RING_MEMBER_TAG);
+				e.removeAttached(ModAttachments.RING_SLOT);
 				e.setNoGravity(false);
-				ring.members.remove(i);
-				i--;
-				count--;
+				it.remove();
+				left = true;
 				continue;
 			}
-			Vec3 target = slot(ring, now + 1, i, count);
-			Vec3 to = target.subtract(e.position());
-			double distance = to.length();
-			Vec3 velocity = distance > TotemsTuning.RING_FLY_SPEED ? to.scale(TotemsTuning.RING_FLY_SPEED / distance) : to;
-			e.setDeltaMovement(velocity);
-			e.needsSync = true;
-			if (distance > 2.0 && now % 4 == 0) {
+			GatherMotion.RingSlot slot = e.getAttached(ModAttachments.RING_SLOT);
+			if (slot != null && now % 4 == 0 && e.position().distanceToSqr(GatherMotion.slot(slot, now)) > 4.0) {
 				level.sendParticles(ParticleTypes.REVERSE_PORTAL, e.getX(), e.getY() + 0.15, e.getZ(), 1, 0.05, 0.05, 0.05, 0.0);
 			}
 		}
-		if (now % 20 == 0 && count > 0) {
+		if (left) {
+			assignSlots(ring);
+		}
+		if (now % 20 == 0 && !ring.members.isEmpty()) {
+			Vec3 centre = ring.centre();
 			level.sendParticles(ParticleTypes.ENCHANT, centre.x, centre.y, centre.z, 3, ring.radius, 0.1, ring.radius, 0.0);
 		}
 	}
 
 	private static void restore(Entity e) {
+		e.removeAttached(ModAttachments.RING_SLOT);
 		e.setNoGravity(false);
 		if (e instanceof ItemEntity item) {
 			item.setExtendedLifetime();

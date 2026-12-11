@@ -49,6 +49,7 @@ A UUID that `getEntity` can't find is either gone for good or only unloaded with
 | Sounds and game events | vanilla `SoundEvents` where one fits; `GameEvent` and vibrations for "this is loud" (sculk already listens). |
 | Data that should be tweakable | data-driven loot tables, tags, recipes, advancements and structures before Java code. Loot changes use `LootTableEvents.MODIFY` keyed on table ids. |
 | Item behavior | data components (`DataComponents`) before NBT-style custom storage. |
+| Steady motion we give a non-living entity (items, XP orbs flying somewhere) | the XP orb's way: the motion runs in the entity's own tick on client and server from state the client has (a synced attachment), so the client draws it smoothly; never server-set velocity with `needsSync` every tick, which streams positions and stutters (Totem of Gathering, `GatherMotion`). One-off pushes keep `needsSync`, or `syncVelocity` for a player. |
 
 ## When vanilla doesn't fit
 

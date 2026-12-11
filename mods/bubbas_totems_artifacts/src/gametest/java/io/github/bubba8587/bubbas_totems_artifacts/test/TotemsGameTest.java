@@ -223,7 +223,7 @@ public class TotemsGameTest {
 			helper.getLevel().addFreshEntity(e);
 		}
 		helper.assertTrue(Gathering.pull(helper.getLevel(), stand) == 1, "pulled something other than the one item it should");
-		helper.assertTrue(other.getDeltaMovement().lengthSqr() > 0.0, "someone else's throw wasn't pulled");
+		helper.assertTrue(other.hasAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.PULLED_BY), "someone else's throw wasn't pulled");
 		helper.succeed();
 	}
 

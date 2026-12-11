@@ -140,6 +140,62 @@ public class TotemsClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("totems-gathering-after");
 			server.runCommand("kill @e[type=item]");
 
+			// --- Gathering with a full inventory: the client draws the items where the server has them, without jumps ---
+			server.runCommand("gamemode survival @p");
+			server.runOnServer(s -> {
+				ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+				for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+					p.getInventory().setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+				}
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.TOTEM_OF_GATHERING));
+			});
+			for (int i = 0; i < drops.length; i++) {
+				double angle = Math.PI * (0.25 + 0.5 * i / (drops.length - 1));
+				server.runCommand("summon item %.2f %d %.2f {Item:{id:\"%s\",count:1},Motion:[0.0,0.0,0.0]}".formatted(base.getX() + 0.5 + Math.cos(angle) * 6.5,
+						base.getY(), base.getZ() + 0.5 + Math.sin(angle) * 6.5, drops[i]));
+			}
+			java.util.Map<Integer, net.minecraft.world.phys.Vec3> before = new java.util.HashMap<>();
+			java.util.Map<Integer, net.minecraft.world.phys.Vec3> step = new java.util.HashMap<>();
+			double flyJerk = 0.0;
+			double hoverMove = 0.0;
+			double hoverGap = 0.0;
+			for (int t = 0; t < 80; t++) {
+				context.waitTick();
+				java.util.Map<Integer, net.minecraft.world.phys.Vec3> onServer = server.computeOnServer(s -> positions(s.overworld(), s.getPlayerList().getPlayers().getFirst()));
+				java.util.Map<Integer, net.minecraft.world.phys.Vec3> onClient = context.computeOnClient(mc -> positions(mc.level, mc.player));
+				for (java.util.Map.Entry<Integer, net.minecraft.world.phys.Vec3> e : onClient.entrySet()) {
+					net.minecraft.world.phys.Vec3 last = before.get(e.getKey());
+					net.minecraft.world.phys.Vec3 move = last == null ? null : e.getValue().subtract(last);
+					net.minecraft.world.phys.Vec3 lastMove = step.get(e.getKey());
+					if (t < 50 && move != null && lastMove != null) {
+						flyJerk = Math.max(flyJerk, move.subtract(lastMove).length());
+					}
+					if (t >= 50 && move != null) {
+						hoverMove = Math.max(hoverMove, move.length());
+						net.minecraft.world.phys.Vec3 there = onServer.get(e.getKey());
+						if (there != null) {
+							hoverGap = Math.max(hoverGap, there.distanceTo(e.getValue()));
+						}
+					}
+					if (move != null) {
+						step.put(e.getKey(), move);
+					}
+					before.put(e.getKey(), e.getValue());
+				}
+				if (t == 6) {
+					context.takeScreenshot("totems-gathering-full-pulling");
+				}
+			}
+			context.takeScreenshot("totems-gathering-full-held");
+			System.out.printf(java.util.Locale.ROOT, "GATHERING full inventory: %d items, worst change of step in flight %.3f, worst step hovering %.3f, worst client-server gap hovering %.3f%n",
+					before.size(), flyJerk, hoverMove, hoverGap);
+			if (before.size() != drops.length || hoverMove > 0.02 || hoverGap > 0.3 || flyJerk > 0.35) {
+				throw new AssertionError("gathering with a full inventory: %d items, change of step %.3f, hovering step %.3f, gap %.3f".formatted(before.size(), flyJerk, hoverMove, hoverGap));
+			}
+			server.runCommand("kill @e[type=item]");
+			server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().clearContent());
+			server.runCommand("gamemode creative @p");
+
 			// --- Gathering ring round a beacon, a side hopper into a chest ---
 			server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
 			server.runCommand("gamemode spectator @p");
@@ -245,5 +301,14 @@ public class TotemsClientGameTest implements FabricClientGameTest {
 			context.waitFor(mc -> mc.gui.overlay() == null, 1200);
 			context.waitTicks(5);
 		}
+	}
+
+	/** Dropped items within 12 blocks of the player, by entity id. */
+	private static java.util.Map<Integer, net.minecraft.world.phys.Vec3> positions(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player) {
+		java.util.Map<Integer, net.minecraft.world.phys.Vec3> out = new java.util.HashMap<>();
+		for (net.minecraft.world.entity.item.ItemEntity item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(12.0))) {
+			out.put(item.getId(), item.position());
+		}
+		return out;
 	}
 }
