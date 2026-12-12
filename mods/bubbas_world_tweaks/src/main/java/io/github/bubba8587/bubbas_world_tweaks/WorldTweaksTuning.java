@@ -372,4 +372,7 @@ public final class WorldTweaksTuning {
 	public static final float WARM_EDGE = 0.34F;
 	public static final float WARM_DRY_EDGE = -0.35F;
 	public static final BiomeBands.Edges BIOME_EDGES = BiomeBands.edges(FROZEN_EDGE, WARM_EDGE, WARM_DRY_EDGE);
+
+	/** Extra rows of player inventory above vanilla's 3 (9 slots each). */
+	public static final int INVENTORY_EXTRA_ROWS = 2;
 }

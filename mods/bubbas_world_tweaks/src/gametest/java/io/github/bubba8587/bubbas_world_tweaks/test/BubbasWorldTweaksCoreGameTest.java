@@ -89,4 +89,20 @@ public class BubbasWorldTweaksCoreGameTest {
 				java.util.Set.of(io.github.bubba8587.bubbas_world_tweaks.glimmer.Glimmers.GLIMMER), java.util.Map.of());
 		helper.succeed();
 	}
+
+	/** Inventory rows: 54 main slots, equipment in place, extra rows filled by pickups and shift-click, and saved. */
+	@GameTest
+	public void inventoryHasExtraRows(GameTestHelper helper) {
+		InventoryRowsGameTest.slotsAndEquipment(helper);
+	}
+
+	@GameTest
+	public void itemsReachExtraRows(GameTestHelper helper) {
+		InventoryRowsGameTest.itemsReachExtraRows(helper);
+	}
+
+	@GameTest
+	public void extraRowsSave(GameTestHelper helper) {
+		InventoryRowsGameTest.extraRowsSave(helper);
+	}
 }

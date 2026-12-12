@@ -26,6 +26,7 @@ side: client and server
 - Adds the Parasitic enchantment.
 - Flooded fortresses sit on the floor of the deep oceans.
 - Savannas, jungles, ice spikes and frozen oceans turn up less often.
+- The player inventory has 2 more rows.
 - Adds four golems the player can build: one that sings, one that carries barrels, one that tends furnaces and one that lays return lines between Lodestones.
 
 ## Lava bubbles and geysers
@@ -73,6 +74,12 @@ side: client and server
 *Main article: [[Biome Changes]]*
 
 - Savannas are about a tenth as common as usual; jungles, ice spikes and frozen oceans about half. Forests, plains and other mild biomes fill in. Deserts and badlands are as common as ever.
+
+## Bigger inventory
+
+*Main article: [[Bigger Inventory]]*
+
+- 2 more rows of inventory (45 slots plus the hotbar), on every container screen and in creative.
 
 ## Golems
 

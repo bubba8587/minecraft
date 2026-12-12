@@ -4,7 +4,13 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"LoomScreenRopeMixin",
-		"SoulfireLavaFogMixin"
+		"SoulfireLavaFogMixin",
+		"inventory.BookEditScreenExtraRowsMixin",
+		"inventory.ContainerScreenExtraRowsMixin",
+		"inventory.CreativeScreenExtraRowsMixin",
+		"inventory.GuiGraphicsExtraRowsMixin",
+		"inventory.RecipeBookScreenExtraRowsMixin",
+		"inventory.ScreenBackgroundExtraRowsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

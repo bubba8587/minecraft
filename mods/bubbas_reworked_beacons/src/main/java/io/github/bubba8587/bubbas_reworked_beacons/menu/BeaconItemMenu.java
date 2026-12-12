@@ -85,8 +85,10 @@ public class BeaconItemMenu extends AbstractContainerMenu {
 		if (slot.hasItem()) {
 			ItemStack stack = slot.getItem();
 			clicked = stack.copy();
+			int end = this.slots.size();
+			int hotbar = end - 9;
 			if (slotIndex == 0) {
-				if (!this.moveItemStackTo(stack, 1, 37, true)) {
+				if (!this.moveItemStackTo(stack, 1, end, true)) {
 					return ItemStack.EMPTY;
 				}
 				slot.onQuickCraft(stack, clicked);
@@ -94,11 +96,11 @@ public class BeaconItemMenu extends AbstractContainerMenu {
 				if (!this.moveItemStackTo(stack, 0, 1, false)) {
 					return ItemStack.EMPTY;
 				}
-			} else if (slotIndex < 28) {
-				if (!this.moveItemStackTo(stack, 28, 37, false)) {
+			} else if (slotIndex < hotbar) {
+				if (!this.moveItemStackTo(stack, hotbar, end, false)) {
 					return ItemStack.EMPTY;
 				}
-			} else if (!this.moveItemStackTo(stack, 1, 28, false)) {
+			} else if (!this.moveItemStackTo(stack, 1, hotbar, false)) {
 				return ItemStack.EMPTY;
 			}
 			if (stack.isEmpty()) {

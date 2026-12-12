@@ -26,7 +26,26 @@
 		"MagmaCubeSoulLavaMixin",
 		"LoomMenuBannerSlotMixin",
 		"LoomMenuRopeMixin",
-		"PlayerRopeMixin"
+		"PlayerRopeMixin",
+		"inventory.BeaconMenuExtraRowsMixin",
+		"inventory.BrewingStandMenuExtraRowsMixin",
+		"inventory.CartographyTableMenuExtraRowsMixin",
+		"inventory.ContainerMenuExtraRowsMixin",
+		"inventory.CrafterMenuExtraRowsMixin",
+		"inventory.CraftingMenuExtraRowsMixin",
+		"inventory.DispenserMenuExtraRowsMixin",
+		"inventory.EnchantmentMenuExtraRowsMixin",
+		"inventory.FabricPlayerStorageExtraRowsMixin",
+		"inventory.FurnaceMenuExtraRowsMixin",
+		"inventory.GrindstoneMenuExtraRowsMixin",
+		"inventory.InventoryExtraRowsMixin",
+		"inventory.InventoryMenuExtraRowsMixin",
+		"inventory.ItemCombinerMenuExtraRowsMixin",
+		"inventory.LoomMenuExtraRowsMixin",
+		"inventory.MerchantMenuExtraRowsMixin",
+		"inventory.MountMenuExtraRowsMixin",
+		"inventory.ServerPacketExtraRowsMixin",
+		"inventory.StonecutterMenuExtraRowsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
