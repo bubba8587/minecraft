@@ -103,6 +103,8 @@
   "structure.minecraft.village_savanna": "Savanna Village",
   "structure.minecraft.village_snowy": "Snowy Village",
   "structure.minecraft.village_taiga": "Taiga Village",
+  "message.bubbas_totems_artifacts.whistle_none": "None of your mounts are close enough to hear",
+  "message.bubbas_totems_artifacts.whistle_no_room": "No room behind you for your mounts",
   "advancements.bubbas_totems_artifacts.root.title": "Totems & Artifacts",
   "advancements.bubbas_totems_artifacts.root.description": "Find a totem or the Grave Talisman",
   "advancements.bubbas_totems_artifacts.grave_talisman.title": "Dead Reckoning",

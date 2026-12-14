@@ -39,17 +39,17 @@ Part of the [Bubba's Totems & Artifacts spec](README.md).
 
 ## Statues give their totem's effect
 
-A statue gives a weaker form of its totem's area effect in an **11x11x11 box** round it: radius 5 for every statue (owner; one constant `TotemsTuning.STATUE_RADIUS`, so `StatueEffects.area(pos, type)` is the same box for every type).
+A statue gives a weaker form of its totem's area effect in an **11x11x11 box** round it: radius 5 (owner; `TotemsTuning.STATUE_RADIUS`). **Exception: Herding** (owner, 2026-12-14: a pasture shouldn't be so small) reaches 12 across and 6 up or down, a 25x13x25 box (`HERDING_STATUE_RADIUS`, `HERDING_STATUE_HEIGHT`; `StatueEffects.area(pos, type)`). Warding keeps 5; its reach comes from statue links.
 
 - **Rhythm** (`statue/StatueEffects`): a scheduled block tick every 20 ticks (`STATUE_PULSE_TICKS`), no block entity. `onPlace` starts it; statues from older saves restart from a random tick. Each pulse refreshes its area for 40 ticks under a `Source(pos)` key, so it never collides with a beacon's.
 
-| Statue | Effect within 5 blocks |
+| Statue | Effect (within 5 blocks unless said) |
 |---|---|
 | Warding | monsters keep out, and sleepers never wake (`Wards.put(..., keepsSleepersAsleep = true, ...)`), like a full-pyramid beacon ward (owner). Statues 12-40 apart link into walls, and a closed loop wards its inside (see [Totem of Warding](warding.md#statue-links-owner-2026-12-06)). Reworked Mobs crypts place these statues (`specs/graveyards.md`, "Warding statues in crypts"). |
 | Gathering | dropped items and XP circle the statue in a ring a side hopper collects (see [Totem of Gathering](gathering.md#statue-ring)) |
 | Fortification | no blast damage to blocks |
 | Growth | plants grow twice as fast, plus planting |
-| Herding | a small pasture |
+| Herding | a pasture without fences, 12 across and 6 up or down (25x25 vs a 1-layer beacon's 41x41) |
 | Clear Skies | no rain, snow or lightning |
 | North Wind | gliders get a gust every 5 s (builder's choice, see [Totem of the North Wind](north-wind.md)) |
 | The Beginning | an area pulse every 60 s (see [Totem of the Beginning](beginning.md)) |

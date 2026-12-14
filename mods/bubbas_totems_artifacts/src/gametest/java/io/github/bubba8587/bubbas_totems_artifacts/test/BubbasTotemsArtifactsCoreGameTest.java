@@ -83,6 +83,11 @@ public class BubbasTotemsArtifactsCoreGameTest {
 		new NewTotemsGameTest().herdingPastureKeepsLivestockIn(helper);
 	}
 
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	public void herdingWhistleBringsOwnMounts(GameTestHelper helper) {
+		new NewTotemsGameTest().herdingWhistleBringsOwnMounts(helper);
+	}
+
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
 	public void clearSkiesKeepsRainOff(GameTestHelper helper) {
 		new NewTotemsGameTest().clearSkiesKeepsRainOff(helper);

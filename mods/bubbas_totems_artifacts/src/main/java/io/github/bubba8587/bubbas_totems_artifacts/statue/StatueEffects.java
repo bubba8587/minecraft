@@ -33,6 +33,9 @@ public final class StatueEffects {
 
 	/** The statue's area for its type. */
 	public static AABB area(BlockPos pos, TotemType type) {
+		if (type == TotemType.HERDING) {
+			return new AABB(pos).inflate(TotemsTuning.HERDING_STATUE_RADIUS, TotemsTuning.HERDING_STATUE_HEIGHT, TotemsTuning.HERDING_STATUE_RADIUS);
+		}
 		return area(pos);
 	}
 

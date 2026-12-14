@@ -261,7 +261,7 @@ public class NewTotemsGameTest {
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
 	public void statuesPulseTheirArea(GameTestHelper helper) {
 		BlockPos growth = new BlockPos(3, 1, 8);
-		BlockPos herding = new BlockPos(9, 1, 8);
+		BlockPos herding = new BlockPos(8, 1, 8);
 		helper.setBlock(growth, TotemStatueBlock.stateFor(TotemType.GROWTH));
 		helper.setBlock(herding, TotemStatueBlock.stateFor(TotemType.HERDING));
 		helper.setBlock(new BlockPos(15, 1, 8), TotemStatueBlock.stateFor(TotemType.KEEPING));
@@ -270,7 +270,35 @@ public class NewTotemsGameTest {
 		helper.succeedWhen(() -> {
 			helper.assertTrue(inArea(level, TotemAreas.Kind.GROWTH, helper.absolutePos(growth.offset(2, 0, 2))), "no growth area");
 			helper.assertFalse(inArea(level, TotemAreas.Kind.GROWTH, helper.absolutePos(growth.offset(TotemsTuning.STATUE_RADIUS + 2, 0, 0))), "growth area too big");
-			helper.assertTrue(inArea(level, TotemAreas.Kind.HERDING, helper.absolutePos(herding.offset(-3, 0, 0))), "no pasture");
+			helper.assertTrue(inArea(level, TotemAreas.Kind.HERDING, helper.absolutePos(herding.offset(TotemsTuning.HERDING_STATUE_RADIUS, 0, 0))), "pasture smaller than its radius");
+			helper.assertFalse(inArea(level, TotemAreas.Kind.HERDING, helper.absolutePos(herding.offset(TotemsTuning.HERDING_STATUE_RADIUS + 2, 0, 0))), "pasture too big");
+		});
+	}
+
+	/** Whistle: the player's own horse and donkey land behind them (facing east, so west of them) on separate spots; a wild horse stays. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	public void herdingWhistleBringsOwnMounts(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		net.minecraft.server.level.ServerPlayer player = TestSupport.survivalPlayer(helper);
+		Vec3 at = helper.absoluteVec(new Vec3(20.5, 1.0, 8.5));
+		player.snapTo(at.x, at.y, at.z, -90.0F, 0.0F);
+		var horse = helper.spawn(EntityTypes.HORSE, new BlockPos(2, 1, 4));
+		var donkey = helper.spawn(EntityTypes.DONKEY, new BlockPos(2, 1, 12));
+		var wild = helper.spawn(EntityTypes.HORSE, new BlockPos(2, 1, 8));
+		horse.tameWithName(player);
+		donkey.tameWithName(player);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems.TOTEM_OF_HERDING));
+		player.getMainHandItem().use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+		helper.assertTrue(player.getCooldowns().isOnCooldown(player.getMainHandItem()), "no cooldown after a whistle");
+		helper.runAfterDelay(TotemsTuning.WHISTLE_ARRIVE_TICK + 2, () -> {
+			for (var mount : java.util.List.of(horse, donkey)) {
+				double behind = player.getX() - mount.getX();
+				helper.assertTrue(behind >= 2.0 && mount.distanceTo(player) <= 9.0,
+						mount.getType().toShortString() + " didn't land behind the player: " + mount.position() + " vs " + player.position());
+			}
+			helper.assertTrue(horse.distanceTo(donkey) >= 1.5, "horse and donkey landed on one spot");
+			helper.assertTrue(helper.relativeVec(wild.position()).x < 4.0, "a wild horse came to the whistle");
+			helper.succeed();
 		});
 	}
 }

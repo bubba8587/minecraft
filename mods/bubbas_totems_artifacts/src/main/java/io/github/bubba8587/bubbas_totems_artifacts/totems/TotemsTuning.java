@@ -77,8 +77,26 @@ public final class TotemsTuning {
 	public static final int END_WATER_TELEPORT_TRIES = 64;
 	/** Pasture: range of a herder who can lead livestock out. */
 	public static final double HERD_LEAD_OUT_RANGE = 10.0;
-	/** Statue area radius, every statue type. */
+	/** Statue area radius, every statue type but Herding. */
 	public static final int STATUE_RADIUS = 5;
+	/** Herding statue: its pasture reaches this far across and this far up and down. */
+	public static final int HERDING_STATUE_RADIUS = 12;
+	public static final int HERDING_STATUE_HEIGHT = 6;
+	/** Herding whistle: owned mounts within this many blocks across (and up or down) come. */
+	public static final double WHISTLE_RANGE = 128.0;
+	public static final double WHISTLE_RANGE_Y = 64.0;
+	/** Herding whistle: at most this many mounts come per whistle. */
+	public static final int WHISTLE_MAX_MOUNTS = 6;
+	/** Herding whistle: cooldown after mounts came, and after a whistle nothing answered. */
+	public static final int WHISTLE_COOLDOWN_TICKS = 600;
+	public static final int WHISTLE_MISS_COOLDOWN_TICKS = 40;
+	/** Herding whistle: the tune (flute notes, 0-24, and the tick each plays on) and the tick mounts arrive. */
+	public static final int[] WHISTLE_NOTES = {18, 25, 20};
+	public static final int[] WHISTLE_NOTE_TICKS = {0, 3, 8};
+	public static final int WHISTLE_ARRIVE_TICK = 14;
+	/** Herding whistle: mounts land this far behind the player (blocks, nearest first), within this angle of straight behind. */
+	public static final int[] WHISTLE_DISTANCES = {5, 4, 6, 3, 7, 8};
+	public static final int WHISTLE_MAX_ANGLE = 75;
 	/** Statue pulse interval. */
 	public static final int STATUE_PULSE_TICKS = 20;
 	/** Growth statue extra random ticks. */
