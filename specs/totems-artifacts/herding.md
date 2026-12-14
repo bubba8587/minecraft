@@ -9,11 +9,37 @@ Part of the [Bubba's Totems & Artifacts spec](README.md).
   - A lead still pulls them out, and so does a player holding the totem within 10 blocks (`HERD_LEAD_OUT_RANGE`; `getNearestPlayer` with `EntitySelector.NO_SPECTATORS`).
   - Beacon text: "Keeps animals inside the area".
 - **Statue pasture:** 12 across, 6 up or down (25x13x25), the one statue with its own radius (see [statues](statues.md#statues-give-their-totems-effect)). Next to vanilla: a 1-layer beacon reaches 20 (41x41); the other statues 5 (11x11).
-- **Whistle (used, owner 2026-12-14, after The Witcher 3's horse whistle):** `herding/HerdingWhistle`, numbers in `TotemsTuning` ("Herding whistle").
-  - Right-click (not sneaking; sneak-on-block still places the statue) plays three flute notes over 8 ticks (`WHISTLE_NOTES`, `WHISTLE_NOTE_TICKS`; volume 3, heard 48 blocks), and at tick 14 (`WHISTLE_ARRIVE_TICK`) the player's mounts land behind them with a poof and their ambient sound.
-  - **Mounts:** `Saddleable` and `OwnableEntity`, owner is the player (horses, donkeys, mules, llamas, camels, nautiluses, tamed skeleton/zombie horses with an owner); grown, alive, not leashed, ridden, riding, or ordered to sit. Within 128 across, 64 up or down (`WHISTLE_RANGE`, `WHISTLE_RANGE_Y`; only loaded entities, `getEntitiesOfClass`), nearest 6 (`WHISTLE_MAX_MOUNTS`). Re-found at arrival, so a mount ridden off meanwhile stays.
-  - **Landing spot** (`spotBehind`): behind the player's facing, distances 5, 4, 6, 3, 7, 8, straight back first then swinging out 25, 50, 75 degrees to either side, then 0, +-1, +-2, +-3 in height. A spot passes vanilla's pet-teleport test (`TamableAnimal.canTeleportTo`: WALKABLE path type, not on leaves, no collision), or for a swimmer (`WaterBoundPathNavigation`) water; mounts keep 2 blocks (or their width + 0.5) apart. A mount with no spot stays; if none came, "No room behind you for your mounts". The mount faces the player and doesn't walk to them (no new mob state).
-  - **Cooldown:** 600 ticks (30 s) when mounts are coming (`WHISTLE_COOLDOWN_TICKS`); 40 when none are in range, with "None of your mounts are close enough to hear" (`WHISTLE_MISS_COOLDOWN_TICKS`). Vanilla: a goat horn 7 s, an ender pearl 1 s; pets teleport to an owner only past 12 blocks.
-  - Test: `herdingWhistleBringsOwnMounts` (core): an owned horse and donkey land behind a player facing east, apart; a wild horse stays.
+- **Whistle (owner, 2026-12-14, after The Witcher 3's horse whistle):** `herding/HerdingWhistle`, numbers in `TotemsTuning` ("Herding whistle", "Whistled mount"). See [Whistle](#whistle) below.
 - **Art:** a spruce ram-headed idol with a gold bell (item and statue are builder art).
 - Doesn't overlap a gem effect.
+
+## Whistle
+
+- **Binding:** using the totem on a mount (`UseEntityCallback`, before the mount's own interaction, so it doesn't ride or open its inventory) binds that one mount to that totem (`ModComponents.BOUND_MOUNT`: its UUID and name; the tooltip says "Whistles for <name>"). Bindable: a grown saddleable mount the player owns (`Saddleable` and `OwnableEntity`: horses, donkeys, mules, llamas, camels, nautiluses), or any grown harnessed happy ghast (vanilla gives them no owner, so the binding is what makes it yours). Anything else passes to vanilla. Binding again replaces it; a statue made from the totem drops an unbound one.
+- **Use** (right-click, not on a mount; sneak-on-block still places the statue): three flute notes over 8 ticks (`WHISTLE_NOTES`, `WHISTLE_NOTE_TICKS`; volume 3, heard 48 blocks). At tick 14 (`WHISTLE_ARRIVE_TICK`) the bound mount answers if it is loaded, in this dimension, within 128 across and 64 up or down (`WHISTLE_RANGE`, `WHISTLE_RANGE_Y`), and free (not leashed, ridden, carried, told to sit).
+  - Within 24 blocks (`WHISTLE_WALK_RANGE`) it walks over. Farther, it first jumps to a spot behind the player (`spotBehind`: distances 10, 8, 12, 6, 4, straight back then 25, 50, 75 degrees to either side, then 0, +-1, +-2, +-3 in height; a spot passes vanilla's pet-teleport test, `TamableAnimal.canTeleportTo`: WALKABLE, not on leaves, no collision; a swimmer needs water, a flier open air) and walks from there.
+  - **Cooldown:** 80 ticks (4 s) when it answered (`WHISTLE_COOLDOWN_TICKS`); 20 when nothing could (`WHISTLE_MISS_COOLDOWN_TICKS`) with a message: none bound, "<name> is out of earshot", or "No room behind you for <name>". Vanilla: a goat horn 7 s, an ender pearl 1 s.
+- **Pastures** don't hold a mount that is answering (`Herding.keepsIn`).
+
+### The whistled mount's mind (`herding/WhistleMind`)
+
+Phases `whistled mount`: IDLE (open-ended: vanilla moves it), HEED (10-tick beat, `WHISTLE_HEED_TICKS`: stops, looks at the player, plays its ambient sound), then COME (limit 300 ticks, `WHISTLE_COME_TICKS`, falling back to IDLE). Leaving COME, however it ends, stops its navigation and clears a brain mount's walk target, look target and can't-reach memory: vanilla is back in charge.
+
+- **Overriding wander, then restoring it:** a goal mount (horses, donkeys, mules, llamas) gets a hold goal at priority 0 (`WHISTLE_GOAL_PRIORITY`; above its float, panic, caravan, tempt, stroll and look goals, below a ward's -1) holding MOVE and LOOK while the mind isn't IDLE; the mind steers its navigation through `Travel`. A brain mount (camels, nautiluses, happy ghasts) gets the player as its `WALK_TARGET` (its stroll needs that memory empty, so it waits) and `LOOK_TARGET`; a sitting camel stands. The goal stays registered and idle afterwards; nothing is removed or replaced.
+- **Coming:** paths to the player with `Travel` (3 tries, a 10-tick pause), re-pathing every 20 ticks to follow a moving player, at 1.6 farther than 8 blocks and 1.0 within (`WHISTLE_RUN_SPEED`, `WHISTLE_TROT_SPEED`; a horse strolls at 0.7, is tempted at 1.25); brain mounts at twice that (`WHISTLE_BRAIN_SPEED_SCALE`; a camel strolls at 2.0). Arrives within 2.5 blocks plus half its width (`WHISTLE_ARRIVE`) and goes IDLE.
+- **Can't get there** (`Travel` gives up, or a brain mount can't reach its walk target for 40 ticks): once per whistle it jumps behind the player and tries again; after that it goes IDLE.
+- **Re-checks every tick in HEED and COME:** player present, alive, in this level, not a spectator, within 1.5x the whistle range; the mount not hurt, leashed, ridden, carried or told to sit.
+
+| State | Walks away 40 blocks | Stands still | Sneaks / out of sight | Hides behind a wall | Hits it / shoots it | Dies or logs out | Creative / spectator | Leashes, rides or boats it | Walls off the path | Second player | Day/night | Whistles again |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HEED | comes after the beat | comes | comes (it heard) | comes | IDLE, vanilla panic | IDLE | creative: comes; spectator: IDLE | IDLE | comes, then as COME | ignored | no change | keeps heeding |
+| COME | follows (re-paths every 20 ticks) until 300 ticks, then IDLE | arrives, IDLE | follows | paths round; if it can't, one jump behind, then IDLE | IDLE, vanilla panic | IDLE | creative: keeps coming; spectator: IDLE | IDLE (riding it is arriving) | one jump behind, then IDLE | ignored | no change | keeps coming |
+| IDLE | vanilla | vanilla | vanilla | vanilla | vanilla | vanilla | vanilla | vanilla | vanilla | vanilla | vanilla | HEED |
+
+Tests (`NewTotemsGameTest`): `herdingWhistleCallsItsBoundMount` (core: only the bound horse walks to the player and goes IDLE; another owned donkey stays), `herdingWhistleBindsOnlyYourMounts`, `herdingWhistleFarMountLandsBehind`, `herdingWhistleHitMountStopsComing`, `herdingWhistleCamelWalksIn` (a brain mount). In a 17-block test both the horse and the camel arrive at tick 91 after the whistle (10-tick heed, about 4 s walking).
+
+### Not vanilla, and why
+
+- The landing-spot search behind the player: vanilla's pet teleport picks a random spot within 3 blocks of the owner; the whistle wants it behind the camera and farther out, so it tries spots in a fixed order and uses vanilla's own spot test for each.
+- The whistle tune's note timing is a small per-level tick list; vanilla has no scheduled-sound system.
+

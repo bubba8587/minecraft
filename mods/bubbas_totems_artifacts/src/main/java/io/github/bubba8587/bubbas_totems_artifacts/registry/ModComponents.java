@@ -42,6 +42,13 @@ public final class ModComponents {
 			BubbasTotemsArtifacts.id("chisel_rune"),
 			DataComponentType.<Integer>builder().persistent(Codec.intRange(ChiselPick.NONE, ChiselTuning.RUNES - 1)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+	/** Totem of Herding: the mount its whistle calls. */
+	public static final DataComponentType<io.github.bubba8587.bubbas_totems_artifacts.herding.HerdingWhistle.BoundMount> BOUND_MOUNT = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			BubbasTotemsArtifacts.id("bound_mount"),
+			DataComponentType.<io.github.bubba8587.bubbas_totems_artifacts.herding.HerdingWhistle.BoundMount>builder()
+					.persistent(io.github.bubba8587.bubbas_totems_artifacts.herding.HerdingWhistle.BoundMount.CODEC)
+					.networkSynchronized(io.github.bubba8587.bubbas_totems_artifacts.herding.HerdingWhistle.BoundMount.STREAM_CODEC).build());
+
 	private ModComponents() {
 	}
 

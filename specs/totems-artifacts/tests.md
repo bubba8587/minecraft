@@ -33,7 +33,7 @@ Second checks of the same artifacts, milestone (each with its own `@GameTest` in
 - `TotemsGameTest.seekingStatueTakesAMap`: an empty map goes into a Seeking statue and the statue holds it; a second is refused while it works. (The fill itself is milestone: `TotemsGameTest.seekingStatueFillsAMap`, the map pops out with over 90 % of its pixels drawn; its 24000-tick limit is generous because the fill waits on world generation of the map's area while the test server spins through ticks as fast as it can: about 5600 ticks in 17 s locally, about 340 ticks of real play.)
 - `NewTotemsGameTest.gatheringRingFeedsASideHopper`: an item 6 blocks out ends up in a chest through a side hopper.
 - `NewTotemsGameTest.statuesPulseTheirArea`: the Growth statue sets a `STATUE_RADIUS` area and the Herding statue a `HERDING_STATUE_RADIUS` one, nothing past radius + 2; Keeping none.
-- `NewTotemsGameTest.herdingWhistleBringsOwnMounts` (core): a used Totem of Herding brings the player's own horse and donkey behind them on separate spots; a wild horse stays.
+- Herding whistle: `NewTotemsGameTest.herdingWhistleCallsItsBoundMount` (core), `herdingWhistleBindsOnlyYourMounts`, `herdingWhistleFarMountLandsBehind`, `herdingWhistleHitMountStopsComing`, `herdingWhistleCamelWalksIn` (see [herding](herding.md#whistle)).
 - `RelicMapsGameTest.vaultBuildsSealedWithPartwayStair`: every vault kind builds sealed (flood fill stays inside), iron door, the stair climbs 7 and (named) stops at stone, chests, stands, cushions, the pedestal prize the seed says.
 
 ## Milestone

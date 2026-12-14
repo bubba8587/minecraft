@@ -31,7 +31,7 @@ public final class Herding {
 
 	/** Pasture edge for pathfinding: blocks livestock from leaving its own pasture. */
 	public static boolean keepsIn(Mob mob, int x, int y, int z) {
-		if (!(mob.level() instanceof ServerLevel level) || !isLivestock(mob) || mob.isLeashed()) {
+		if (!(mob.level() instanceof ServerLevel level) || !isLivestock(mob) || mob.isLeashed() || WhistleMind.answering(mob)) {
 			return false;
 		}
 		TotemAreas.Area pasture = pastureOf(level, mob.position());

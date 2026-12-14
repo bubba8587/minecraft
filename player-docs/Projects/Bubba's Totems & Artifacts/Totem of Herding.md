@@ -28,10 +28,12 @@ The **Totem of Herding** is an artifact for moving and keeping animals.
 
 ### Whistle
 
-- Using the totem (right-click) plays a short whistled tune and calls the player's own mounts: tamed horses, donkeys, mules, llamas, camels and nautiluses that the player tamed, within 128 blocks.
-- Up to 6 mounts come, nearest first. Each appears a few blocks behind the player, facing them, in a safe spot with room to stand (a nautilus needs water).
-- Mounts that are tied to a lead, carrying a rider, babies, or told to sit stay where they are.
-- After mounts come, the totem has a 30-second cooldown. If none are in range, a message says so and the cooldown is 2 seconds.
+- Using the totem on one of the player's mounts binds it to that totem: a tamed horse, donkey, mule, llama, camel or nautilus the player tamed, or any happy ghast wearing a harness. The tooltip shows which mount the totem whistles for. Using it on another mount switches to that one.
+- Using the totem (right-click) plays a short whistled tune and calls the bound mount, if it is within 128 blocks.
+- A mount within 24 blocks turns to the player and walks over. A farther one appears a few blocks behind the player and walks the rest of the way. If it can't find a way, it appears behind the player once and tries again.
+- When it arrives, it goes back to behaving normally. Hitting it, leading it, or riding it also ends the call.
+- A mount on a lead, carrying a rider, or told to sit doesn't come.
+- The whistle has a 4-second cooldown.
 
 ### In a beacon
 

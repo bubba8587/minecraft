@@ -4,6 +4,8 @@ package io.github.bubba8587.bubbas_totems_artifacts.test;
 import io.github.bubba8587.bubbas_totems_artifacts.gathering.GatheringRing;
 import io.github.bubba8587.bubbas_totems_artifacts.growth.Growth;
 import io.github.bubba8587.bubbas_totems_artifacts.herding.Herding;
+import io.github.bubba8587.bubbas_totems_artifacts.herding.HerdingWhistle;
+import io.github.bubba8587.bubbas_totems_artifacts.herding.WhistleMind;
 import io.github.bubba8587.bubbas_totems_artifacts.skies.ClearSkies;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.StatueEffects;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock;
@@ -275,30 +277,109 @@ public class NewTotemsGameTest {
 		});
 	}
 
-	/** Whistle: the player's own horse and donkey land behind them (facing east, so west of them) on separate spots; a wild horse stays. */
-	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
-	public void herdingWhistleBringsOwnMounts(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
+	private static net.minecraft.server.level.ServerPlayer whistler(GameTestHelper helper, double x, float yaw) {
 		net.minecraft.server.level.ServerPlayer player = TestSupport.survivalPlayer(helper);
-		Vec3 at = helper.absoluteVec(new Vec3(20.5, 1.0, 8.5));
-		player.snapTo(at.x, at.y, at.z, -90.0F, 0.0F);
+		Vec3 at = helper.absoluteVec(new Vec3(x, 1.0, 8.5));
+		player.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		return player;
+	}
+
+	private static ItemStack herdingTotem(net.minecraft.server.level.ServerPlayer player) {
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems.TOTEM_OF_HERDING));
+		return player.getMainHandItem();
+	}
+
+	/** Whistle: only the bound horse walks over to the player and then is vanilla's again; another owned donkey stays. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 300)
+	public void herdingWhistleCallsItsBoundMount(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		var player = whistler(helper, 20.5, -90.0F);
 		var horse = helper.spawn(EntityTypes.HORSE, new BlockPos(2, 1, 4));
 		var donkey = helper.spawn(EntityTypes.DONKEY, new BlockPos(2, 1, 12));
-		var wild = helper.spawn(EntityTypes.HORSE, new BlockPos(2, 1, 8));
 		horse.tameWithName(player);
 		donkey.tameWithName(player);
-		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems.TOTEM_OF_HERDING));
-		player.getMainHandItem().use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
-		helper.assertTrue(player.getCooldowns().isOnCooldown(player.getMainHandItem()), "no cooldown after a whistle");
-		helper.runAfterDelay(TotemsTuning.WHISTLE_ARRIVE_TICK + 2, () -> {
-			for (var mount : java.util.List.of(horse, donkey)) {
-				double behind = player.getX() - mount.getX();
-				helper.assertTrue(behind >= 2.0 && mount.distanceTo(player) <= 9.0,
-						mount.getType().toShortString() + " didn't land behind the player: " + mount.position() + " vs " + player.position());
-			}
-			helper.assertTrue(horse.distanceTo(donkey) >= 1.5, "horse and donkey landed on one spot");
-			helper.assertTrue(helper.relativeVec(wild.position()).x < 4.0, "a wild horse came to the whistle");
-			helper.succeed();
+		ItemStack totem = herdingTotem(player);
+		helper.assertTrue(HerdingWhistle.bind(player, totem, horse), "couldn't bind an owned horse");
+		totem.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+		helper.assertTrue(player.getCooldowns().isOnCooldown(totem), "no cooldown after a whistle");
+		helper.succeedWhen(() -> {
+			helper.assertTrue(helper.relativeVec(donkey.position()).x < 6.0, "the unbound donkey came");
+			double reach = TotemsTuning.WHISTLE_ARRIVE + horse.getBbWidth() * 0.5 + 0.5;
+			helper.assertTrue(horse.distanceTo(player) <= reach, "horse hasn't arrived: " + horse.distanceTo(player) + " away, " + WhistleMind.stateOf(horse));
+			helper.assertTrue(WhistleMind.stateOf(horse) == WhistleMind.State.IDLE, "horse still answering after arriving");
+		});
+	}
+
+	/** Binding: your grown tamed mounts and any harnessed happy ghast; not wild, someone else's, a foal or a bare ghast. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void herdingWhistleBindsOnlyYourMounts(GameTestHelper helper) {
+		var player = whistler(helper, 20.5, -90.0F);
+		var other = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+		var mine = helper.spawn(EntityTypes.HORSE, new BlockPos(2, 1, 2));
+		var wild = helper.spawn(EntityTypes.HORSE, new BlockPos(5, 1, 2));
+		var theirs = helper.spawn(EntityTypes.HORSE, new BlockPos(8, 1, 2));
+		var foal = helper.spawn(EntityTypes.HORSE, new BlockPos(11, 1, 2));
+		var ghast = helper.spawn(EntityTypes.HAPPY_GHAST, new BlockPos(4, 2, 10));
+		var bare = helper.spawn(EntityTypes.HAPPY_GHAST, new BlockPos(12, 2, 10));
+		mine.tameWithName(player);
+		theirs.tameWithName(other);
+		foal.tameWithName(player);
+		foal.setBaby(true);
+		ghast.setItemSlot(net.minecraft.world.entity.EquipmentSlot.BODY, new ItemStack(Items.HARNESS.white()));
+		helper.assertTrue(HerdingWhistle.bindable(mine, player), "own horse not bindable");
+		helper.assertFalse(HerdingWhistle.bindable(wild, player), "wild horse bindable");
+		helper.assertFalse(HerdingWhistle.bindable(theirs, player), "another player's horse bindable");
+		helper.assertFalse(HerdingWhistle.bindable(foal, player), "a foal bindable");
+		helper.assertTrue(HerdingWhistle.bindable(ghast, player), "harnessed happy ghast not bindable");
+		helper.assertFalse(HerdingWhistle.bindable(bare, player), "happy ghast without a harness bindable");
+		ItemStack totem = herdingTotem(player);
+		helper.assertFalse(HerdingWhistle.bind(player, totem, wild), "bound a wild horse");
+		helper.assertTrue(totem.get(io.github.bubba8587.bubbas_totems_artifacts.registry.ModComponents.BOUND_MOUNT) == null, "a refused bind marked the totem");
+		helper.succeed();
+	}
+
+	/** A far mount jumps to a spot behind the player's facing (facing east, so west of them), then walks in. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void herdingWhistleFarMountLandsBehind(GameTestHelper helper) {
+		var player = whistler(helper, 14.5, -90.0F);
+		var horse = helper.spawn(EntityTypes.HORSE, new BlockPos(20, 1, 3));
+		helper.assertTrue(HerdingWhistle.teleportBehind(helper.getLevel(), player, horse), "no spot behind the player");
+		double behind = player.getX() - horse.getX();
+		helper.assertTrue(behind >= 3.0 && behind <= 12.5, "landed " + behind + " behind the player");
+		helper.succeed();
+	}
+
+	/** Hit while coming, the mount stops answering within a second and vanilla's panic takes it. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 100)
+	public void herdingWhistleHitMountStopsComing(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		var player = whistler(helper, 20.5, -90.0F);
+		var horse = helper.spawn(EntityTypes.HORSE, new BlockPos(2, 1, 8));
+		horse.tameWithName(player);
+		WhistleMind.of(horse).call(player, false);
+		helper.runAfterDelay(TotemsTuning.WHISTLE_HEED_TICKS + 10, () -> {
+			helper.assertTrue(WhistleMind.stateOf(horse) == WhistleMind.State.COME, "not coming: " + WhistleMind.stateOf(horse));
+			horse.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+			helper.runAfterDelay(20, () -> {
+				helper.assertTrue(WhistleMind.stateOf(horse) == WhistleMind.State.IDLE, "still coming after being hit");
+				helper.succeed();
+			});
+		});
+	}
+
+	/** A brain-driven mount (a camel) walks in on its walk target, then strolls again as vanilla. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 400)
+	public void herdingWhistleCamelWalksIn(GameTestHelper helper) {
+		var player = whistler(helper, 20.5, -90.0F);
+		var camel = helper.spawn(EntityTypes.CAMEL, new BlockPos(3, 1, 8));
+		camel.tameWithName(player);
+		WhistleMind.of(camel).call(player, false);
+		helper.succeedWhen(() -> {
+			double reach = TotemsTuning.WHISTLE_ARRIVE + camel.getBbWidth() * 0.5 + 0.5;
+			helper.assertTrue(camel.distanceTo(player) <= reach, "camel hasn't arrived: " + camel.distanceTo(player) + " away, " + WhistleMind.stateOf(camel));
+			helper.assertTrue(WhistleMind.stateOf(camel) == WhistleMind.State.IDLE, "camel still answering");
+			helper.assertFalse(camel.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET)
+					&& WhistleMind.stateOf(camel) == WhistleMind.State.IDLE && camel.distanceTo(player) > reach, "walk target left behind");
 		});
 	}
 }

@@ -82,21 +82,37 @@ public final class TotemsTuning {
 	/** Herding statue: its pasture reaches this far across and this far up and down. */
 	public static final int HERDING_STATUE_RADIUS = 12;
 	public static final int HERDING_STATUE_HEIGHT = 6;
-	/** Herding whistle: owned mounts within this many blocks across (and up or down) come. */
+	/** Herding whistle: the bound mount answers within this many blocks across (and up or down); within the walk range it walks, farther it jumps behind the player first. */
 	public static final double WHISTLE_RANGE = 128.0;
 	public static final double WHISTLE_RANGE_Y = 64.0;
-	/** Herding whistle: at most this many mounts come per whistle. */
-	public static final int WHISTLE_MAX_MOUNTS = 6;
-	/** Herding whistle: cooldown after mounts came, and after a whistle nothing answered. */
-	public static final int WHISTLE_COOLDOWN_TICKS = 600;
-	public static final int WHISTLE_MISS_COOLDOWN_TICKS = 40;
-	/** Herding whistle: the tune (flute notes, 0-24, and the tick each plays on) and the tick mounts arrive. */
+	public static final double WHISTLE_WALK_RANGE = 24.0;
+	/** Herding whistle: cooldown after the mount answered, and after a whistle nothing answered. */
+	public static final int WHISTLE_COOLDOWN_TICKS = 80;
+	public static final int WHISTLE_MISS_COOLDOWN_TICKS = 20;
+	/** Herding whistle: the tune (flute notes, 0-24, and the tick each plays on) and the tick the mount answers. */
 	public static final int[] WHISTLE_NOTES = {18, 25, 20};
 	public static final int[] WHISTLE_NOTE_TICKS = {0, 3, 8};
 	public static final int WHISTLE_ARRIVE_TICK = 14;
-	/** Herding whistle: mounts land this far behind the player (blocks, nearest first), within this angle of straight behind. */
-	public static final int[] WHISTLE_DISTANCES = {5, 4, 6, 3, 7, 8};
+	/** Herding whistle: a jumping mount lands this far behind the player (blocks, in order tried), within this angle of straight behind. */
+	public static final int[] WHISTLE_DISTANCES = {10, 8, 12, 6, 4};
 	public static final int WHISTLE_MAX_ANGLE = 75;
+	/** Whistled mount: the heed beat, the coming limit, and arrival (blocks from the player, past half its width). */
+	public static final int WHISTLE_HEED_TICKS = 10;
+	public static final int WHISTLE_COME_TICKS = 300;
+	public static final double WHISTLE_ARRIVE = 2.5;
+	/** Whistled mount: speed modifiers (a horse strolls at 0.7, is tempted at 1.25, panics at 1.2), trotting within this many blocks. */
+	public static final double WHISTLE_RUN_SPEED = 1.6;
+	public static final double WHISTLE_TROT_SPEED = 1.0;
+	public static final double WHISTLE_TROT_WITHIN = 8.0;
+	/** Whistled brain mounts (camels, nautiluses): walk target speed per goal speed (a camel strolls at 2.0, is tempted at 2.5). */
+	public static final float WHISTLE_BRAIN_SPEED_SCALE = 2.0F;
+	/** Whistled mount: path tries, pause between them, re-path interval to a moving player, and a brain mount's can't-reach wait. */
+	public static final int WHISTLE_TRIES = 3;
+	public static final int WHISTLE_RETRY_PAUSE = 10;
+	public static final int WHISTLE_REPATH_TICKS = 20;
+	public static final int WHISTLE_STALL_TICKS = 40;
+	/** Whistled mount's hold goal priority: above every mount goal (FloatGoal 0 holds only JUMP), below a ward's -1. */
+	public static final int WHISTLE_GOAL_PRIORITY = 0;
 	/** Statue pulse interval. */
 	public static final int STATUE_PULSE_TICKS = 20;
 	/** Growth statue extra random ticks. */
