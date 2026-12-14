@@ -49,23 +49,4 @@ public class ChiselItem extends Item {
 		return player.isSecondaryUseActive() ? InteractionResult.SUCCESS : InteractionResult.PASS;
 	}
 
-	@Override
-	@SuppressWarnings("deprecation")
-	public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display,
-			java.util.function.Consumer<net.minecraft.network.chat.Component> builder, net.minecraft.world.item.TooltipFlag flag) {
-		int rune = ChiselPick.chosen(stack);
-		if (rune == ChiselPick.CYCLE) {
-			builder.accept(net.minecraft.network.chat.Component.translatable("item.bubbas_totems_artifacts.chisel.cycles")
-					.withStyle(net.minecraft.ChatFormatting.GRAY));
-		} else if (rune == ChiselPick.NONE) {
-			builder.accept(net.minecraft.network.chat.Component.translatable("item.bubbas_totems_artifacts.chisel.clears")
-					.withStyle(net.minecraft.ChatFormatting.GRAY));
-		} else {
-			builder.accept(net.minecraft.network.chat.Component.translatable("item.bubbas_totems_artifacts.chisel.carves",
-					net.minecraft.network.chat.Component.literal(String.valueOf((char) ('a' + rune)))
-							.withStyle(s -> s.withFont(new net.minecraft.network.chat.FontDescription.Resource(
-									net.minecraft.resources.Identifier.withDefaultNamespace("alt"))).withColor(net.minecraft.ChatFormatting.WHITE)))
-					.withStyle(net.minecraft.ChatFormatting.GRAY));
-		}
-	}
 }
