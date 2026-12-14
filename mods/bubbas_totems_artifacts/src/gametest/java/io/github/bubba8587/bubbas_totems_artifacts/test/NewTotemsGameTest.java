@@ -382,4 +382,26 @@ public class NewTotemsGameTest {
 					&& WhistleMind.stateOf(camel) == WhistleMind.State.IDLE && camel.distanceTo(player) > reach, "walk target left behind");
 		});
 	}
+
+	/** A nautilus whistled by a player on land swims to the water nearest them and stops there; with no water near, there is nowhere to meet. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 400)
+	public void herdingWhistleNautilusMeetsAtTheShore(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, 1, 2), new BlockPos(11, 3, 14))) {
+			boolean rim = pos.getX() == 0 || pos.getX() == 11 || pos.getZ() == 2 || pos.getZ() == 14;
+			helper.setBlock(pos, rim ? Blocks.STONE.defaultBlockState() : pos.getY() <= 2 ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState());
+		}
+		var player = whistler(helper, 15.5, -90.0F);
+		var nautilus = helper.spawn(EntityTypes.NAUTILUS, new BlockPos(2, 1, 8));
+		nautilus.tame(player);
+		helper.assertTrue(HerdingWhistle.waterNear(level, whistler(helper, 23.5, -90.0F), nautilus) == null, "found water 12 blocks from the pool's edge");
+		BlockPos meet = HerdingWhistle.waterNear(level, player, nautilus);
+		helper.assertTrue(helper.absolutePos(new BlockPos(10, 1, 8)).equals(meet), "meeting spot isn't the pool's near edge: " + meet + " vs " + helper.absolutePos(new BlockPos(10, 1, 8)));
+		WhistleMind.of(nautilus).call(player, false);
+		helper.succeedWhen(() -> {
+			helper.assertTrue(WhistleMind.stateOf(nautilus) == WhistleMind.State.IDLE, "nautilus still answering: " + nautilus.position());
+			helper.assertTrue(helper.relativeVec(nautilus.position()).x >= 7.0, "nautilus stopped short of the shore: " + helper.relativeVec(nautilus.position()));
+			helper.assertTrue(nautilus.isInWater(), "nautilus left the water");
+		});
+	}
 }

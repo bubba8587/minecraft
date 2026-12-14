@@ -131,8 +131,29 @@ public final class HerdingWhistle {
 			note(level, player, TotemsTuning.WHISTLE_NOTES[0]);
 			return false;
 		}
+		if (swimmer(mount) && !player.isInWater() && waterNear(level, player, mount) == null) {
+			player.sendOverlayMessage(Component.translatable("message.bubbas_totems_artifacts.whistle_no_water", bound.name()));
+			note(level, player, TotemsTuning.WHISTLE_NOTES[0]);
+			return false;
+		}
 		WHISTLES.add(new Whistle(player, bound.id(), level.getGameTime()));
 		return true;
+	}
+
+	/** A mount that lives in water (a nautilus): it comes only through water. */
+	public static boolean swimmer(Mob mount) {
+		return mount.getNavigation() instanceof WaterBoundPathNavigation;
+	}
+
+	/** The nearest water block near the player that the swimmer fits in, or null (vanilla's nearest-first search). */
+	public static @Nullable BlockPos waterNear(ServerLevel level, ServerPlayer player, Mob mount) {
+		int r = TotemsTuning.WHISTLE_SHORE_RANGE;
+		for (BlockPos pos : BlockPos.withinManhattan(player.blockPosition(), r)) {
+			if (Math.abs(pos.getY() - player.getBlockY()) <= TotemsTuning.WHISTLE_SHORE_RANGE_Y && canStand(level, mount, pos)) {
+				return pos.immutable();
+			}
+		}
+		return null;
 	}
 
 	/** The bound mount, if it is in this level, loaded, within range and free to come. */
@@ -199,9 +220,12 @@ public final class HerdingWhistle {
 		return true;
 	}
 
-	/** Moves the mount to a free spot behind the player, as vanilla's pet teleport does (snapTo, navigation stopped); false if there is none. */
+	/** Moves the mount to a free spot behind the player (a swimmer: else the nearest water it fits in), as vanilla's pet teleport does (snapTo, navigation stopped); false if there is none. */
 	public static boolean teleportBehind(ServerLevel level, ServerPlayer player, Mob mount) {
 		BlockPos spot = spotBehind(level, player, mount);
+		if (spot == null && swimmer(mount)) {
+			spot = waterNear(level, player, mount);
+		}
 		if (spot == null) {
 			return false;
 		}

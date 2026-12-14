@@ -11,6 +11,7 @@ import io.github.bubba8587.bubbas_totems_artifacts.shared.ai.Phases;
 import io.github.bubba8587.bubbas_totems_artifacts.shared.ai.Travel;
 import io.github.bubba8587.bubbas_totems_artifacts.totems.TotemsTuning;
 import io.github.bubba8587.bubbas_totems_artifacts.warding.WardFleeGoal;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.animal.camel.Camel;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** A whistled mount's mind: heed, come, then vanilla again (specs/totems-artifacts/herding.md). */
@@ -38,6 +40,9 @@ public final class WhistleMind {
 	private @Nullable ServerPlayer player;
 	private boolean teleported;
 	private long repathAt;
+	private long meetCheckAt;
+	/** A swimmer whose player is out of the water meets them at this water block near them. */
+	private @Nullable BlockPos meetAt;
 
 	private WhistleMind(Mob mob) {
 		this.mob = mob;
@@ -84,6 +89,8 @@ public final class WhistleMind {
 		boolean same = caller == player && !phases.is(State.IDLE);
 		player = caller;
 		teleported = cameByTeleport;
+		meetAt = null;
+		meetCheckAt = 0;
 		if (!same) {
 			phases.go(State.HEED, "whistled");
 		}
@@ -112,8 +119,23 @@ public final class WhistleMind {
 		if (phases.settling() || phases.is(State.HEED)) {
 			return;
 		}
+		long now = level.getGameTime();
+		if (HerdingWhistle.swimmer(mob) && now >= meetCheckAt) {
+			meetCheckAt = now + TotemsTuning.WHISTLE_REPATH_TICKS;
+			BlockPos meet = player.isInWater() ? null : HerdingWhistle.waterNear(level, player, mob);
+			if (meet == null && !player.isInWater()) {
+				phases.go(State.IDLE, "no water near the player");
+				return;
+			}
+			if (!java.util.Objects.equals(meet, meetAt)) {
+				meetAt = meet;
+				travel.startNew();
+				clearBrainWalk();
+			}
+		}
 		double reach = TotemsTuning.WHISTLE_ARRIVE + mob.getBbWidth() * 0.5;
-		if (mob.distanceToSqr(player) <= reach * reach) {
+		if (mob.distanceToSqr(player) <= reach * reach
+				|| meetAt != null && mob.distanceToSqr(Vec3.atCenterOf(meetAt)) <= TotemsTuning.WHISTLE_SHORE_ARRIVE * TotemsTuning.WHISTLE_SHORE_ARRIVE) {
 			travel.arrived();
 			phases.go(State.IDLE, "arrived");
 			return;
@@ -157,7 +179,8 @@ public final class WhistleMind {
 		if (now >= repathAt) {
 			repathAt = now + TotemsTuning.WHISTLE_REPATH_TICKS;
 		}
-		Travel.Step step = travel.tick(mob, "player", player.position(), speed(), now);
+		Vec3 target = meetAt != null ? Vec3.atBottomCenterOf(meetAt) : player.position();
+		Travel.Step step = travel.tick(mob, "player", target, speed(), now);
 		if (step == Travel.Step.GAVE_UP) {
 			cantGetThere(level);
 		}
@@ -174,7 +197,10 @@ public final class WhistleMind {
 			return;
 		}
 		if (!brain.hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
-			brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(player, false), (float) speed() * TotemsTuning.WHISTLE_BRAIN_SPEED_SCALE, 2));
+			float speed = (float) speed() * TotemsTuning.WHISTLE_BRAIN_SPEED_SCALE;
+			brain.setMemory(MemoryModuleType.WALK_TARGET, meetAt != null
+					? new WalkTarget(meetAt, speed, 1)
+					: new WalkTarget(new EntityTracker(player, false), speed, 2));
 		}
 		brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(player, true));
 	}

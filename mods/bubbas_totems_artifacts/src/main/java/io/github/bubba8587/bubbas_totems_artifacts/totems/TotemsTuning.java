@@ -111,6 +111,10 @@ public final class TotemsTuning {
 	public static final int WHISTLE_RETRY_PAUSE = 10;
 	public static final int WHISTLE_REPATH_TICKS = 20;
 	public static final int WHISTLE_STALL_TICKS = 40;
+	/** Whistled swimmer (a nautilus) with its player out of the water: it meets them at the nearest water within this many blocks (Manhattan; and this far up or down), arriving within this many blocks of it. */
+	public static final int WHISTLE_SHORE_RANGE = 10;
+	public static final int WHISTLE_SHORE_RANGE_Y = 4;
+	public static final double WHISTLE_SHORE_ARRIVE = 2.0;
 	/** Whistled mount's hold goal priority: above every mount goal (FloatGoal 0 holds only JUMP), below a ward's -1. */
 	public static final int WHISTLE_GOAL_PRIORITY = 0;
 	/** Statue pulse interval. */

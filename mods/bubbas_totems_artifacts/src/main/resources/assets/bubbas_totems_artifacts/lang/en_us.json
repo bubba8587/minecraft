@@ -109,6 +109,7 @@
   "message.bubbas_totems_artifacts.whistle_bound": "This totem now whistles for %s",
   "item.bubbas_totems_artifacts.totem_of_herding.unbound": "Use on your mount to whistle for it",
   "item.bubbas_totems_artifacts.totem_of_herding.bound": "Whistles for %s",
+  "message.bubbas_totems_artifacts.whistle_no_water": "No water near you for %s",
   "advancements.bubbas_totems_artifacts.root.title": "Totems & Artifacts",
   "advancements.bubbas_totems_artifacts.root.description": "Find a totem or the Grave Talisman",
   "advancements.bubbas_totems_artifacts.grave_talisman.title": "Dead Reckoning",
