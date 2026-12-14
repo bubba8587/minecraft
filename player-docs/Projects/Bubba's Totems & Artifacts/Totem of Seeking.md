@@ -42,6 +42,7 @@ The **Totem of Seeking** is a compass-like artifact that points toward a random 
   - Right at the spot (within 24 blocks), it also counts if the biome is anywhere above or below the player, so a cave biome can be found from the surface there.
 - When the player finds a target:
   - Totem particles burst around the player and a chime plays.
+  - A message shows what was found and the count, for example "Found: Jungle Temple (4/32)".
   - The totem picks the next target from where the player is standing.
 
 ### Memory
@@ -50,6 +51,7 @@ The **Totem of Seeking** is a compass-like artifact that points toward a random 
   - A remembered structure is not picked again: the totem skips structures within 64 blocks of a remembered find. Other structures of the same kind can still be picked.
   - A remembered biome is only picked again at least 384 blocks from where it was found.
 - After 32 finds, the oldest is forgotten.
+- The tooltip shows how full the memory is, for example "Found: 4/32".
 
 ## Statue
 

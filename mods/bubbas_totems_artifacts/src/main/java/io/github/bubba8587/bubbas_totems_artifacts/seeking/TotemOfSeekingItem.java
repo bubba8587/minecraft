@@ -4,16 +4,19 @@ package io.github.bubba8587.bubbas_totems_artifacts.seeking;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModComponents;
 import io.github.bubba8587.bubbas_totems_artifacts.totems.TotemsTuning;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +26,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.LodestoneTracker;
+import net.minecraft.world.item.component.TooltipDisplay;
 import org.jspecify.annotations.Nullable;
 
 /** The Totem of Seeking: points to a random structure or biome; reaching it records the find and picks the next. */
@@ -152,11 +157,12 @@ public class TotemOfSeekingItem extends io.github.bubba8587.bubbas_totems_artifa
 		return false;
 	}
 
-	/** The find: totem particles and a chime. */
+	/** The find: totem particles, a chime and its name with the count. */
 	private static void celebrate(ServerLevel level, ServerPlayer player, SeekKinds.Kind kind, ItemStack stack) {
 		level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.0, player.getZ(), 50, 0.5, 0.8, 0.5, 0.35);
 		level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.0F);
 		level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.4F);
+		player.sendOverlayMessage(Component.translatable("message.bubbas_totems_artifacts.seeking_found", SeekKinds.name(kind), count(stack), TotemsTuning.SEEK_MEMORY));
 	}
 
 	/** Recorded finds, oldest first. */
@@ -177,4 +183,9 @@ public class TotemOfSeekingItem extends io.github.bubba8587.bubbas_totems_artifa
 		}
 	}
 
+	@Override
+	@SuppressWarnings("deprecation")
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
+		builder.accept(Component.translatable("item.bubbas_totems_artifacts.totem_of_seeking.found", count(stack), TotemsTuning.SEEK_MEMORY).withStyle(ChatFormatting.GRAY));
+	}
 }
