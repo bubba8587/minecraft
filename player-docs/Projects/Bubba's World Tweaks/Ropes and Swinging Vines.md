@@ -37,7 +37,7 @@
 - **Right-click the bottom end** of a hanging line—or either end of a span—to grab and hold it.
 - While holding an end, **right-click another valid anchor** (a Tripwire Hook for Rope; a Tripwire Hook or Leaves for Swinging Vine) to tie a sagging **catenary span** between them.
 - Holding a rope, the player can still walk, jump, climb ladders, and fly in Creative. The rope never stretches: on foot or flying, its end stops at the rope's length. A rope can be taken from up to about a block and a half past its end, and the player is pulled in to it.
-- To string a rope between two hooks, carry its end to the second hook and right-click it. If the hooks are too far apart for that rope, a message says by how much.
+- To string a rope between two hooks, carry its end to the second hook and right-click it. If the hooks are too far apart for that rope, it snaps back with a puff of smoke.
 - Step off an edge while holding the end to **swing** on a rigid pendulum:
   - Use **WASD** to pump momentum mid-swing.
   - Swing into a wall fast enough and it hurts, just as gliding into one does. Ropes pass through blocks, but they never pull the player through one.

@@ -114,26 +114,23 @@ public final class HerdingWhistle {
 				NoteBlock.getPitchFromNote(TotemsTuning.WHISTLE_NOTES[TotemsTuning.WHISTLE_NOTES.length - 1]));
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, mob.getX(), mob.getY() + mob.getBbHeight(), mob.getZ(), 6,
 				mob.getBbWidth() * 0.4, 0.3, mob.getBbWidth() * 0.4, 0.0);
-		player.sendOverlayMessage(Component.translatable("message.bubbas_totems_artifacts.whistle_bound", mob.getName()));
 		return true;
 	}
 
-	/** Use: true when the bound mount heard it (the cooldown), false when there is none to hear. */
+	/** Use: true when the bound mount heard it (the cooldown), false (a failed note) when there is none to hear. */
 	public static boolean whistle(ServerLevel level, ServerPlayer player, ItemStack stack) {
 		BoundMount bound = stack.get(ModComponents.BOUND_MOUNT);
 		if (bound == null) {
-			player.sendOverlayMessage(Component.translatable("message.bubbas_totems_artifacts.whistle_unbound"));
+			fail(level, player);
 			return false;
 		}
 		Mob mount = mount(level, player, bound.id());
 		if (mount == null) {
-			player.sendOverlayMessage(Component.translatable("message.bubbas_totems_artifacts.whistle_none", bound.name()));
-			note(level, player, TotemsTuning.WHISTLE_NOTES[0]);
+			fail(level, player);
 			return false;
 		}
 		if (swimmer(mount) && !player.isInWater() && waterNear(level, player, mount) == null) {
-			player.sendOverlayMessage(Component.translatable("message.bubbas_totems_artifacts.whistle_no_water", bound.name()));
-			note(level, player, TotemsTuning.WHISTLE_NOTES[0]);
+			fail(level, player);
 			return false;
 		}
 		WHISTLES.add(new Whistle(player, bound.id(), level.getGameTime()));
@@ -199,6 +196,13 @@ public final class HerdingWhistle {
 		});
 	}
 
+	/** Nothing will come: one low, short note and a puff of smoke, as vanilla's failed taming. */
+	private static void fail(ServerLevel level, ServerPlayer player) {
+		note(level, player, TotemsTuning.WHISTLE_FAIL_NOTE);
+		Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.6));
+		level.sendParticles(ParticleTypes.SMOKE, at.x, at.y - 0.2, at.z, 6, 0.1, 0.1, 0.1, 0.01);
+	}
+
 	private static void note(ServerLevel level, ServerPlayer player, int note) {
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.NOTE_BLOCK_FLUTE, SoundSource.PLAYERS,
 				3.0F, NoteBlock.getPitchFromNote(note));
@@ -213,7 +217,7 @@ public final class HerdingWhistle {
 		double walk = TotemsTuning.WHISTLE_WALK_RANGE;
 		boolean jumps = mount.distanceToSqr(player) > walk * walk;
 		if (jumps && !teleportBehind(level, player, mount)) {
-			player.sendOverlayMessage(Component.translatable("message.bubbas_totems_artifacts.whistle_no_room", mount.getName()));
+			fail(level, player);
 			return false;
 		}
 		WhistleMind.of(mount).call(player, jumps);

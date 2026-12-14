@@ -28,12 +28,13 @@ The **Totem of Herding** is an artifact for moving and keeping animals.
 
 ### Whistle
 
-- Using the totem on one of the player's mounts binds it to that totem: a tamed horse, donkey, mule, llama, camel or nautilus the player tamed, or any happy ghast wearing a harness. The tooltip shows which mount the totem whistles for. Using it on another mount switches to that one.
+- Using the totem on one of the player's mounts binds it to that totem: a tamed horse, donkey, mule, llama, camel or nautilus the player tamed, or any happy ghast wearing a harness. A flute note and green sparkles show it worked. Using it on another mount switches to that one.
 - Using the totem (right-click) plays a short whistled tune and calls the bound mount, if it is within 128 blocks.
 - A mount within 24 blocks turns to the player and walks over. A farther one appears a few blocks behind the player and walks the rest of the way. If it can't find a way, it appears behind the player once and tries again.
 - When it arrives, it goes back to behaving normally. Hitting it, leading it, or riding it also ends the call.
-- A nautilus stays in the water: it swims to the player if they are in the water, or to the water nearest them (within about 10 blocks) if they are on land. With no water that close, the whistle says so and the nautilus stays put.
+- A nautilus stays in the water: it swims to the player if they are in the water, or to the water nearest them (within about 10 blocks) if they are on land. With no water that close, the whistle fails and the nautilus stays put.
 - A mount on a lead, carrying a rider, or told to sit doesn't come.
+- If nothing can come (no bound mount, too far away, or no room), the whistle plays one low note with a puff of smoke.
 - The whistle has a 4-second cooldown.
 
 ### In a beacon

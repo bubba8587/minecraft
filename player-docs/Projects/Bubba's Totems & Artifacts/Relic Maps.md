@@ -60,7 +60,6 @@ A **relic map shred** is a torn piece of an old map; shreds of the same relic pu
 - Every shred names its relic, such as **"Wondrous Crab Relic Map (1/9)"** or **"Egregious Zealot Relic Map (2/4)"**.
 - A name is one of eight words (Wondrous, Egregious, Forgotten, Gilded, Sunken, Whispering, Crooked, Radiant) and one of eight things (Crab, Zealot, Lantern, Serpent, Crown, Owl, Anvil, Bell): 64 names.
 - Each name comes as a four-piece map and a nine-piece map, which lead to different places: 128 maps in every world.
-- The tooltip shows only the pieces it holds ("2 of 4 pieces").
 
 ## Usage
 

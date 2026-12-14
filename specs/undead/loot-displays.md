@@ -36,7 +36,7 @@ Weapons near sleepers, and other loot, are shown with a dedicated block rather t
 
 `LootDisplays`:
 - **Empty main hand** takes `ground`, `wall` and `stuck` displays: pickup sound and the quiet `minecraft:item_interact_finish` game event, which vanilla ignores while sneaking, so sneaking makes taking a displayed item silent (owner confirmed). Holding anything else does nothing to the display.
-- **Buried** ignores an empty hand (an action-bar hint says to dig) and needs a shovel (`#minecraft:shovels`). Digging costs the shovel 1 durability and plays the ground's break sound plus `minecraft:block_destroy`, which sleepers hear three times as well as the quiet event (0.3 vs 0.1 base).
+- **Buried** answers an empty hand with a gravel brushing sound and a few particles of the ground under it, no text (owner, 2026-12-14) and needs a shovel (`#minecraft:shovels`). Digging costs the shovel 1 durability and plays the ground's break sound plus `minecraft:block_destroy`, which sleepers hear three times as well as the quiet event (0.3 vs 0.1 base).
 - **Breaking** drops the item. Other placements break at once like a flower; `buried` mines like packed dirt (hardness 0.8, fast with a shovel; the block is in `#minecraft:mineable/shovel`). A waterlogged display leaves its water behind.
 
 ## Grabbing what's lying around

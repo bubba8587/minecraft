@@ -11,7 +11,6 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -21,13 +20,6 @@ public class TotemOfTheBeginningItem extends io.github.bubba8587.bubbas_totems_a
 		super(properties);
 	}
 
-	@Override
-	@SuppressWarnings("deprecation")
-	public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display,
-			java.util.function.Consumer<net.minecraft.network.chat.Component> builder, net.minecraft.world.item.TooltipFlag flag) {
-		builder.accept(net.minecraft.network.chat.Component.translatable("item.bubbas_totems_artifacts.totem_of_the_beginning.use")
-				.withStyle(net.minecraft.ChatFormatting.GRAY));
-	}
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {

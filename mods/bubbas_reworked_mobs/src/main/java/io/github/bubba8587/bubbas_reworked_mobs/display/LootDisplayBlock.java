@@ -8,7 +8,6 @@ import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
@@ -133,12 +132,14 @@ public class LootDisplayBlock extends BaseEntityBlock implements SimpleWaterlogg
 		return itemStack.isEmpty() ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.PASS;
 	}
 
-	/** Empty hand: take the item (buried loot only shows a hint: it needs a shovel). */
+	/** Empty hand: take the item (buried loot only scrapes: it needs a shovel). */
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
 		if (state.getValue(PLACEMENT) == DisplayPlacement.BURIED) {
-			if (!level.isClientSide()) {
-				player.sendOverlayMessage(Component.translatable(LootDisplays.BURIED_HINT));
+			if (level instanceof ServerLevel serverLevel) {
+				serverLevel.playSound(null, pos, net.minecraft.sounds.SoundEvents.BRUSH_GRAVEL, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.0F);
+				serverLevel.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
+						serverLevel.getBlockState(pos.below())), pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, 8, 0.25, 0.05, 0.25, 0.0);
 			}
 			return InteractionResult.SUCCESS;
 		}

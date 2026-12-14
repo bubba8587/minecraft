@@ -41,7 +41,7 @@ A **Scuttler Golem** is a small sculk ant that carries a whole barrel, with ever
 3. Right-click the drop-off sculk.
 
 - A line above the hotbar says what to click next, and each step clicks like sculk; a finished route plays the sculk catalyst bloom.
-- Clicking the wrong barrel or sculk, or a station with no sculk patch near it, shows a red hint and ends the setup; right-click the golem to start again.
+- Clicking the wrong barrel or sculk, or a station with no sculk patch near it, makes a stop click with a puff of smoke and ends the setup; right-click the golem to start again.
 - Any other click (another block, sneaking, or with an item in hand) ends the setup and works as normal.
 - When the route is set, sculk sparks show the patch it will use at each end.
 - A golem carrying a barrel can't be given a new route until it has delivered it.

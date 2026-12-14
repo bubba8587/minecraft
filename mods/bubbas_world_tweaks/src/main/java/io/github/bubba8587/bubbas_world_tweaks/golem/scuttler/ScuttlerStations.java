@@ -14,7 +14,6 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -266,7 +265,7 @@ public final class ScuttlerStations {
 		LINKS.remove(player.getUUID());
 		showPatch(level, patchNear(level, link.pickup(), link.pickup(), pos));
 		showPatch(level, patchNear(level, pos, link.pickup(), pos));
-		tell(level, player, "route_set", false, SoundEvents.SCULK_CATALYST_BLOOM, 1.0F);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.PLAYERS, 1.0F, 1.0F);
 		return InteractionResult.SUCCESS;
 	}
 
@@ -292,9 +291,14 @@ public final class ScuttlerStations {
 		LINKS.clear();
 	}
 
+	/** A setup step: its prompt and sound; a refusal (warn): the sound and a puff of smoke, no text. */
 	private static void tell(ServerLevel level, Player player, String key, boolean warn, SoundEvent sound, float pitch) {
-		Component text = Component.translatable("message.bubbas_world_tweaks.scuttler." + key);
-		player.sendOverlayMessage(warn ? text.copy().withStyle(ChatFormatting.RED) : text);
+		if (warn) {
+			net.minecraft.world.phys.Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.8));
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, at.x, at.y - 0.2, at.z, 6, 0.1, 0.1, 0.1, 0.01);
+		} else {
+			player.sendOverlayMessage(Component.translatable("message.bubbas_world_tweaks.scuttler." + key));
+		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, pitch);
 	}
 }

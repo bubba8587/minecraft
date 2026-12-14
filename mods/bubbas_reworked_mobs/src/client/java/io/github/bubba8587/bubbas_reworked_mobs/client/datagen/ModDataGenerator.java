@@ -231,7 +231,6 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			builder.add(ModBlocks.GRAVESTONE, "Gravestone");
 			builder.add("gravestone.edit", "Edit Gravestone");
 			builder.add("item.bubbas_reworked_mobs.fabricator_heart", "Fabricator Heart");
-			builder.add(LootDisplays.BURIED_HINT, "It's buried. Dig it up with a shovel.");
 			String display = "commands." + BubbasReworkedMobs.MOD_ID + ".display.";
 			builder.add(display + "success", "Put %s on display (%s) at %s, %s, %s");
 			builder.add(display + "not_looking", "Look at a block within 20 blocks");

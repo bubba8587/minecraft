@@ -5,7 +5,7 @@ Part of the [Bubba's Totems & Artifacts spec](README.md).
 
 Owner's design (C6 detail, spec not leaf). Player page: `Totem of the Beginning.md`. The ground-reverting itself lives in Reworked Mobs: `specs/endermen/ripple-and-pulse.md`, "The pulse" and "Cairn gifts, the ripple and the nexus".
 
-- **Item:** `bubbas_totems_artifacts:totem_of_the_beginning`, `stacksTo(1)`, `Rarity.RARE` (aqua name, a step above the other totems: it is a once-ever cairn gift), in the creative tab after Seeking. Never used up. Tooltip: "Use to gradually restore nearby terrain".
+- **Item:** `bubbas_totems_artifacts:totem_of_the_beginning`, `stacksTo(1)`, `Rarity.RARE` (aqua name, a step above the other totems: it is a once-ever cairn gift), in the creative tab after Seeking. Never used up.
 - **Use:** the ground within 8 blocks ripples back toward how it generated over about 3 seconds (7 ticks a block), then a 60-second item cooldown sweep.
   - The pulse is a cylinder, as far up and down as out, from the player's feet.
   - Outside the overworld it does nothing (PASS) and sets no cooldown, with no message. The client shows the use animation only in the overworld.

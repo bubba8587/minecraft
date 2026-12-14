@@ -29,7 +29,6 @@ import org.jspecify.annotations.Nullable;
  * breaking").
  */
 public final class LootDisplays {
-	public static final String BURIED_HINT = "block." + BubbasReworkedMobs.MOD_ID + ".loot_display.buried_hint";
 
 	private LootDisplays() {
 	}

@@ -5,7 +5,7 @@ Part of the [Bubba's Totems & Artifacts spec](README.md).
 
 Owner's design; *(builder's choice)* marks what the owner didn't pick.
 
-- **Item:** `bubbas_totems_artifacts:totem_of_north_wind`, one per stack, uncommon, found only. Look: a pale packed-ice idol with an icicle crown, blowing a gust from puffed cheeks, a snowflake on the chest. Tooltip: "Use while gliding for a flight boost".
+- **Item:** `bubbas_totems_artifacts:totem_of_north_wind`, one per stack, uncommon, found only. Look: a pale packed-ice idol with an icicle crown, blowing a gust from puffed cheeks, a snowflake on the chest.
 - **Used while gliding** (anything that makes the player fall-fly: Elytra, or Bubba's Extra Recipes' Glider): a firework rocket boost, then a 5 s item cooldown sweep (owner set the cooldown). Not used up. Not gliding: PASS, nothing happens, no cooldown. Near terrain too: a sneaking glider's click on a block never sets the statue down (`TotemStatueBlock.placeFrom` passes while fall-flying), so vanilla's `Minecraft.startUseItem` goes on from `useItemOn` to `use()` (a SUCCESS or FAIL there would end the click).
   - The gust is vanilla's rocket boost: an attached `FireworkRocketEntity(level, stack, player)` spawned with `Projectile.spawnProjectile`, as `FireworkRocketItem.use` does. The stack is a rocket with `Fireworks(NORTH_WIND_FLIGHT, no explosions)`, so it never explodes or hurts; the entity is silent.
   - On the Glider the push is the Glider's weaker rocket boost: Extra Recipes' `FireworkRocketGliderMixin` scales any attached rocket, so no compat code is needed here.

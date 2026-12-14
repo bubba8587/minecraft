@@ -93,6 +93,8 @@ public final class TotemsTuning {
 	public static final int[] WHISTLE_NOTES = {18, 25, 20};
 	public static final int[] WHISTLE_NOTE_TICKS = {0, 3, 8};
 	public static final int WHISTLE_ARRIVE_TICK = 14;
+	/** Herding whistle: the one low note played when nothing will come. */
+	public static final int WHISTLE_FAIL_NOTE = 6;
 	/** Herding whistle: a jumping mount lands this far behind the player (blocks, in order tried), within this angle of straight behind. */
 	public static final int[] WHISTLE_DISTANCES = {10, 8, 12, 6, 4};
 	public static final int WHISTLE_MAX_ANGLE = 75;

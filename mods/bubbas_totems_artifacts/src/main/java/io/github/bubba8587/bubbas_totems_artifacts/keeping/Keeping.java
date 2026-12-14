@@ -5,7 +5,6 @@ import io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
@@ -49,7 +48,6 @@ public final class Keeping {
 				ServerPlayNetworking.send(newPlayer, KeptPayload.INSTANCE);
 				io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(newPlayer, "keeping_saved");
 				newPlayer.level().playSound(null, newPlayer.getX(), newPlayer.getY(), newPlayer.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.6F, 1.2F);
-				newPlayer.sendSystemMessage(Component.translatable("message.bubbas_totems_artifacts.kept"), true);
 			}
 		});
 	}

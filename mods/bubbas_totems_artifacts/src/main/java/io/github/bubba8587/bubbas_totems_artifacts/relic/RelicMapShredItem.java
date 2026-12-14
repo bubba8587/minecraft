@@ -1,10 +1,8 @@
 // dte:C6
 package io.github.bubba8587.bubbas_totems_artifacts.relic;
 
-import java.util.function.Consumer;
 
 import io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -12,8 +10,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import org.jspecify.annotations.Nullable;
 
 /** Relic Map shred: pieces of one map, put together in a crafting grid; complete, it turns into the map. */
@@ -36,22 +32,6 @@ public class RelicMapShredItem extends Item {
 		return Component.translatable(KEY + ".named", RelicNames.display(shred.name()), shred.count(), shred.size());
 	}
 
-	@Override
-	@SuppressWarnings("deprecation")
-	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
-		RelicShred shred = stack.get(Relics.SHRED);
-		if (shred == null) {
-			return;
-		}
-		if (shred.unnamed()) {
-			return;
-		}
-		if (shred.complete()) {
-			builder.accept(Component.translatable(KEY + ".whole").withStyle(ChatFormatting.GOLD));
-		} else {
-			builder.accept(Component.translatable(KEY + ".pieces", shred.count(), shred.size()).withStyle(ChatFormatting.GRAY));
-		}
-	}
 
 	@Override
 	public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {

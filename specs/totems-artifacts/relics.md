@@ -12,7 +12,7 @@ Owner's design (C6 detail, spec not leaf): torn **relic map shreds** turn up in 
 ## The shred item
 
 - One item, `bubbas_totems_artifacts:relic_map_shred`, stacks to 16, uncommon. Data component `bubbas_totems_artifacts:relic_shred` = `{name, size, count}` (name like `wondrous_crab`, size 4 or 9, count 1..size).
-- Item name "<Name> Relic Map (<count>/<size>)", e.g. "Wondrous Crab Relic Map (1/9)". Tooltip: "2 of 4 pieces" only (owner: no lore or hint lines); a whole one says "Map complete. Hold to reveal its destination."
+- Item name "<Name> Relic Map (<count>/<size>)", e.g. "Wondrous Crab Relic Map (1/9)". No tooltip (owner: no lore or hint lines; the name already has the count).
 - **Names:** 8 adjectives x 8 nouns = 64 names; with the two sizes, 128 maps per world.
   - Adjectives: Wondrous, Egregious, Forgotten, Gilded, Sunken, Whispering, Crooked, Radiant.
   - Nouns: Crab, Zealot, Lantern, Serpent, Crown, Owl, Anvil, Bell.

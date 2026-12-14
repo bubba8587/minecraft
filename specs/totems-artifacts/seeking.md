@@ -9,7 +9,7 @@ Part of the [Bubba's Totems & Artifacts spec](README.md).
 - **Structures:** every structure whose structure set uses a random-spread or concentric-rings placement in this dimension (vanilla's and other mods', e.g. deep-sea fortresses, crypt yards, monster camps; relic vaults use their own placement, so the maps stay the way to them), excluding any structure tagged `#c:hidden_from_locator_selection` (`SeekKinds.HIDDEN`, used by Wander to keep its puzzle structures out of the locator pool; a saved target that becomes hidden rerolls on the next check). A random structure set first, then a random structure in it, so the five village kinds or seven ruined portal kinds don't crowd out the rest.
 - **Biomes:** every biome the dimension's biome source can make, never the one under the holder.
 - **No POIs** (owner): vanilla only knows POIs in chunks that have generated.
-- **Mystery** (owner): the tooltip shows only the count; the target's name appears when it is found.
+- **Mystery** (owner): nothing names the target; no tooltip (owner, 2026-12-14: no totem tooltips).
 - No target kind possible (e.g. a single-biome flat world without structures): no target, the needle spins.
 - No beacon form (owner: none for now; a new beacon mechanic may come later). The statue fills maps (below).
 
@@ -30,8 +30,8 @@ Part of the [Bubba's Totems & Artifacts spec](README.md).
   - Structure: within 24 blocks of its spot horizontally (`SEEK_ARRIVE`), or inside one of its pieces within 160 (`SEEK_ARRIVE_INSIDE`).
   - Biome: standing in that biome within 48 blocks of its spot (`SEEK_ARRIVE_BIOME`), so a cave biome means going down.
   - Biome, safety net: within 24 blocks of its spot with the biome anywhere in the player's column (sampled every 4 blocks).
-- **On a find:** totem-of-undying particles around the player, an amethyst resonate and a soft level-up chime, and the action bar "Found: Jungle Temple (4/32)". Then the next target is picked from there.
-- **Memory:** components `bubbas_totems_artifacts:seeking_target` (kind, picking spot, found position) and `seeking_found` (kind and position of each find, oldest first). Up to 32 finds (`SEEK_MEMORY`); past that the oldest is forgotten. Tooltip: "Found: 4/32".
+- **On a find:** totem-of-undying particles around the player, an amethyst resonate and a soft level-up chime (no text: owner, 2026-12-14). Then the next target is picked from there.
+- **Memory:** components `bubbas_totems_artifacts:seeking_target` (kind, picking spot, found position) and `seeking_found` (kind and position of each find, oldest first). Up to 32 finds (`SEEK_MEMORY`); past that the oldest is forgotten.
 - Old saves: `seeking_type` and `seeking_beacon_until` stay registered (unused) so older totems and compasses still load.
 - Names: biomes use their own names; structures use `structure.<ns>.<path>` (the key other locator mods read; ours adds vanilla's, e.g. "Jungle Temple", "Plains Village", "Ruined Portal"), else the id in title case.
 

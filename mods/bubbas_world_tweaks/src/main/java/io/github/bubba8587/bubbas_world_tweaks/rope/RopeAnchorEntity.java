@@ -3,11 +3,9 @@ package io.github.bubba8587.bubbas_world_tweaks.rope;
 
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
-import java.util.List;
 import java.util.UUID;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,7 +35,6 @@ import net.minecraft.world.level.block.TripWireHookBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -553,9 +550,9 @@ public class RopeAnchorEntity extends Entity {
 		double dist = Math.sqrt(imm.distSqr(this.anchorPos()));
 		Entity holder = this.level().getEntity(this.holderId());
 		if (dist > this.ropeLength() + 1.5) {
-			if (holder instanceof Player player) {
-				player.sendOverlayMessage(Component.translatable("message.bubbas_world_tweaks.rope_too_short",
-						(int) Math.ceil(dist), this.ropeLength()));
+			if (this.level() instanceof net.minecraft.server.level.ServerLevel server) {
+				server.playSound(null, imm, net.minecraft.sounds.SoundEvents.LEAD_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.2F);
+				server.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, imm.getX() + 0.5, imm.getY() + 0.5, imm.getZ() + 0.5, 6, 0.15, 0.15, 0.15, 0.01);
 			}
 			return false;
 		}

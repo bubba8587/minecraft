@@ -67,7 +67,5 @@ public class ChiselItem extends Item {
 									net.minecraft.resources.Identifier.withDefaultNamespace("alt"))).withColor(net.minecraft.ChatFormatting.WHITE)))
 					.withStyle(net.minecraft.ChatFormatting.GRAY));
 		}
-		builder.accept(net.minecraft.network.chat.Component.translatable("item.bubbas_totems_artifacts.chisel.pick_hint")
-				.withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
 	}
 }
