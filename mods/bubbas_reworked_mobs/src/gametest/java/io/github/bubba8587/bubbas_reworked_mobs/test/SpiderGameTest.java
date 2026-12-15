@@ -90,6 +90,48 @@ public class SpiderGameTest {
 		});
 	}
 
+	/**
+	 * A nest refills only back to the spiders it started with: one that dropped and is still alive counts, one that's
+	 * gone frees its spot (owner bug: dozens of spiders under one nest).
+	 */
+	@GameTest(environment = SpiderGameTest.ENV, structure = ROOM, maxTicks = 300)
+	public void aNestRefillsOnlyBackToItsStartingCount(GameTestHelper helper) {
+		NestSpider first = nest(helper);
+		ServerLevel level = helper.getLevel();
+		SpiderNest nest = level.getEntitiesOfClass(SpiderNest.class, helper.getBounds()).getFirst();
+		java.util.function.IntSupplier alive = () -> level.getEntitiesOfClass(Spider.class, helper.getBounds(), Spider::isAlive).size();
+		java.util.function.IntSupplier refillMany = () -> {
+			int hung = 0;
+			for (int i = 0; i < 20; i++) {
+				hung += nest.refill(level) ? 1 : 0;
+			}
+			return hung;
+		};
+		int[] stage = {0};
+		helper.onEachTick(() -> {
+			if (stage[0] == 0 && helper.getTick() >= 1) {
+				refillMany.getAsInt();
+				helper.assertTrue(alive.getAsInt() == SpiderTuning.NEST_SLEEPERS_MIN,
+						"a nest that started with one is kept at the least a nest starts with: " + alive.getAsInt());
+				first.drop(null);
+				stage[0] = 1;
+			} else if (stage[0] == 1 && first.isRemoved()) {
+				List<Spider> dropped = level.getEntitiesOfClass(Spider.class, helper.getBounds(), s -> s.getType() == EntityTypes.SPIDER);
+				helper.assertTrue(dropped.size() == 1, "the dropped one isn't a vanilla spider: " + dropped.size());
+				int hung = refillMany.getAsInt();
+				helper.assertTrue(hung == 0 && alive.getAsInt() == SpiderTuning.NEST_SLEEPERS_MIN,
+						"refilled past its start while the dropped one lives: " + hung + " hung, " + alive.getAsInt() + " alive");
+				dropped.getFirst().discard();
+				stage[0] = 2;
+			} else if (stage[0] == 2) {
+				int hung = refillMany.getAsInt();
+				helper.assertTrue(hung == 1 && alive.getAsInt() == SpiderTuning.NEST_SLEEPERS_MIN,
+						"a gone spider didn't free exactly one spot: " + hung + " hung, " + alive.getAsInt() + " alive");
+				helper.succeed();
+			}
+		});
+	}
+
 	/** Hitting a spider that holds you loosens its grip, slowly; at 0 it lets go and becomes a vanilla spider. */
 	@GameTest(environment = SpiderGameTest.ENV, structure = ROOM, maxTicks = 400)
 	public void hitsBreakTheGrip(GameTestHelper helper) {

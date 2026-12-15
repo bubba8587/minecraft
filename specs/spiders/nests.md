@@ -4,7 +4,7 @@
 Part of the [Reworked Mobs: spiders spec](README.md).
 
 - **A web nest clings to the ceiling of tall cave rooms** (worldgen). It's **decently common**, and only at the **top of tall rooms**, so there's a long drop under it. Cobweb blocks for the sticky core (owner: string looks bad in game), plus the spun webs below.
-- **Sleeper spiders** hang still in the nest, like the sleeping undead (`specs/undead/README.md`). The nest occasionally gains a new one over time (owner: "should occasionally spawn from it"), capped per nest.
+- **Sleeper spiders** hang still in the nest, like the sleeping undead (`specs/undead/README.md`). The nest occasionally gains a new one over time (owner: "should occasionally spawn from it"), but only back up to the 2-3 it started with: its spiders that dropped and are still alive count (owner: "spawns up to the 2-3 it started with").
 - **The drop:** when a player walks underneath, a sleeper **drops fast, vertically oriented (head down), with a thread attached** up to the nest, to hit them once.
   - **It misses:** it **hangs on its thread for about a second** at the bottom of the drop (owner: the animation looks better), then the thread breaks and it becomes a **normal spider** on the ground.
   - **It lands the hit:** it **latches on** (owner: not expected to be very likely, since it has to actually hit). It reuses the drowned grab (`specs/drowned/README.md`, `drowned/DrownedMind`), but pulls **upward**: it reels the victim **up the thread into the nest**, where it keeps attacking among the cobwebs.
@@ -24,7 +24,7 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
 | Height band | y -52 to 56 |
 | "Tall room" | at least 10 blocks of air under the ceiling, and open air 3 blocks out on all four sides, 2 below the ceiling |
 | Cobwebs per nest | 9-15 within 3 blocks of the middle (a few hang a second block down near the middle) |
-| Sleepers | 2-3 at worldgen, cap 4 |
+| Sleepers | 2-3 at worldgen; refills back to that many of its spiders alive, dropped ones included |
 | Trigger | a non-spectator player within 2.5 blocks horizontally, anywhere below the nest; checked every 4 ticks; 40-tick gap between drops |
 | Drop | 0.9 blocks a tick, straight down; bite 4 |
 | Miss | stops 1 block above the floor (or level with the target), hangs 20 ticks, then snaps |
@@ -49,7 +49,7 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
 ### How it's built
 
 - `spider/NestSpider` (extends vanilla `Spider`, implements `grip/Gripper`): its mind ([below](#the-nest-spiders-mind)) is synced to the client with the thread's anchor. It moves itself during the drop and reel (no AI means no physics of its own).
-- `spider/SpiderNest`: the brain entity, invisible and untouchable at the nest's centre just under the ceiling. Every `NEST_SCAN_TICKS` (4) one box query for players below; with one there it drops the sleeper hanging closest above them. Now and then, with nobody near, it hangs a new sleeper up to the cap. It goes when its cobwebs are mined out. Not a mob: no AI, no mob cap, nothing rendered.
+- `spider/SpiderNest`: the brain entity, invisible and untouchable at the nest's centre just under the ceiling. Every `NEST_SCAN_TICKS` (4) one box query for players below; with one there it drops the sleeper hanging closest above them. It keeps a list of its spiders (hanging, or dropped and turned vanilla, handed over at the conversion) and forgets one only when it's surely gone (`world/Absence`, as a lair does its giant). Now and then, with nobody near, it hangs a new sleeper while fewer are alive than it started with. A nest from before the list counts every spider in its room the first time it's loaded and keeps 2-3. It goes when its cobwebs are mined out. Not a mob: no AI, no mob cap, nothing rendered.
 - `spider/SpiderNestFeature`: worldgen, once per chunk (empty placement list, so the origin is the chunk's corner) rolling `NEST_CHUNK_CHANCE`; a few random columns are searched top-down for a ceiling with a long open drop under it and open air around it.
 - `grip/Gripper`: a marker interface, so the shared grip mixins apply to spiders as well as drowned: `PlayerGripMixin`, `ProjectileUtilGripMixin`, `HeldVictimPoseMixin` and `GrabbedHintMixin`. These four drowned-era mixins check `Drowned || Gripper`.
 - Client: `client/spider/NestSpiderRenderer` (vanilla spider model; upside down asleep; head down dropping and dangling; head up reeling; the thread line). The brain uses `NoopRenderer`.
@@ -64,6 +64,7 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
   - `heldPlayerGoingCreativeIsLetGo` (held on the thread, a player who goes creative is let go within a second; the spider dangles).
   - `cocoonedPlayerGoingCreativeIsLetOut` (a cocooned player who goes creative drops out within a second).
   - `releasePushReachesTheHeldPlayer` (a broken grip pushes the hanging player off at `RECOIL_SPEED`, out the way the spider faces since the victim hangs straight under it, with vanilla's knockback flag `syncVelocity` set so the player's own game moves).
+  - `aNestRefillsOnlyBackToItsStartingCount` (refills stop at its starting count; a dropped spider still alive holds its spot; a gone one frees exactly one).
   - `nestsGenerateAtTheTopOfTallRooms` (cobwebs, one brain and at least 2 sleepers in a 14-high room; none under a 5-high ceiling).
 - Client part `spiders`: spider-nest, spider-nest-close, spider-drop, spider-dangle, spider-latch, spider-held, spider-held-below. Checked by eye:
   - Sleepers hang upside down in the cobwebs.
@@ -71,7 +72,7 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
   - The missed spider dangles above the floor.
   - The pig hangs below the spider as it's reeled up, and is held in the nest among the webs.
 - Milestone objectives (no test yet):
-  - Refill adds a sleeper only with no player near, up to the cap.
+  - Refill adds a sleeper only with no player near.
   - A mined-out nest's brain goes away.
   - A shot sleeper drops on its shooter.
 

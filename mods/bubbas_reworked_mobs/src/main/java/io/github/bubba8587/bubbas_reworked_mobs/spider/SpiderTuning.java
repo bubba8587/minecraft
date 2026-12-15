@@ -26,10 +26,9 @@ public final class SpiderTuning {
 	public static final int NEST_WEBS_MIN = 9;
 	public static final int NEST_WEBS_MAX = 15;
 	public static final int NEST_RADIUS = 3;
-	/** Sleepers a new nest starts with, and the most it ever holds. */
+	/** Sleepers a new nest starts with; it only refills back up to that many of its spiders alive, dropped ones included. */
 	public static final int NEST_SLEEPERS_MIN = 2;
 	public static final int NEST_SLEEPERS_MAX = 3;
-	public static final int NEST_SLEEPER_CAP = 4;
 
 	// --- cave nests: the ambush -----------------------------------------------------------------------
 

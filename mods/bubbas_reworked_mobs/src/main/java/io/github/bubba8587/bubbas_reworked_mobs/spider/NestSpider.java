@@ -332,6 +332,7 @@ public class NestSpider extends Spider implements Gripper {
 			spider.setNoGravity(false);
 			spider.setPersistenceRequired();
 			spider.resetFallDistance(); // only a real fall after release hurts
+			SpiderNest.handOff(level, this, spider);
 			if (foe instanceof Player player && canHold(level, spider, player)) {
 				spider.setTarget(player);
 			}

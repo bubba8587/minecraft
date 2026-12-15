@@ -1,15 +1,23 @@
 // dte:C1
 package io.github.bubba8587.bubbas_reworked_mobs.spider;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.bubba8587.bubbas_reworked_mobs.world.Absence;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -21,6 +29,17 @@ import org.jspecify.annotations.Nullable;
 
 /** The brain of one cave nest (specs/spiders/nests.md "How it's built"). */
 public class SpiderNest extends Entity {
+	/** One of its spiders, hanging or dropped, and where it was last seen. */
+	private record Member(UUID id, BlockPos lastAt) {
+		static final Codec<Member> CODEC = RecordCodecBuilder.create(i -> i.group(
+				UUIDUtil.CODEC.fieldOf("id").forGetter(Member::id),
+				BlockPos.CODEC.fieldOf("at").forGetter(Member::lastAt)).apply(i, Member::new));
+	}
+
+	/** Its spiders still alive; null until it has counted the ones it started with. */
+	private @Nullable List<Member> members;
+	/** How many it started with: it refills only back up to this. */
+	private int budget;
 	/** How deep below the nest it looks (the room's height, measured at worldgen; generous for old nests). */
 	private int depth = 32;
 	private int cooldown;
@@ -116,13 +135,59 @@ public class SpiderNest extends Entity {
 			discard();
 			return;
 		}
-		if (sleepers(level).size() >= SpiderTuning.NEST_SLEEPER_CAP || random.nextFloat() >= SpiderTuning.REFILL_CHANCE) {
-			return;
+		if (counted(level) && random.nextFloat() < SpiderTuning.REFILL_CHANCE) {
+			refill(level);
+		}
+	}
+
+	/**
+	 * Hangs a new sleeper if fewer of its spiders are alive than it started with and no player is near; true if it did.
+	 */
+	public boolean refill(ServerLevel level) {
+		if (!counted(level)) {
+			return false;
+		}
+		recount(level);
+		if (members.size() >= budget) {
+			return false;
 		}
 		if (level.getNearestPlayer(getX(), getY(), getZ(), SpiderTuning.REFILL_QUIET_RADIUS, false) != null) {
-			return;
+			return false;
 		}
-		hang(level, this, random.nextInt());
+		return hang(level, this, random.nextInt()) != null;
+	}
+
+	/** Whether it has counted its starting spiders, counting them now if its surroundings are loaded. */
+	private boolean counted(ServerLevel level) {
+		if (members == null && Absence.aroundLoaded(level, chunkPosition())) {
+			countStarters(level);
+		}
+		return members != null;
+	}
+
+	/** Its first count: every spider in its room is its own, and it keeps that many (2-3 from worldgen). */
+	private void countStarters(ServerLevel level) {
+		members = new ArrayList<>();
+		for (Spider spider : level.getEntitiesOfClass(Spider.class, triggerBox().inflate(SpiderTuning.NEST_RADIUS), Entity::isAlive)) {
+			members.add(new Member(spider.getUUID(), spider.blockPosition()));
+		}
+		budget = Math.clamp(members.size(), SpiderTuning.NEST_SLEEPERS_MIN, SpiderTuning.NEST_SLEEPERS_MAX);
+	}
+
+	/** Forgets its spiders that are surely gone (killed, or not loaded while everything round their last spot is). */
+	private void recount(ServerLevel level) {
+		members.replaceAll(m -> level.getEntity(m.id()) instanceof Entity e && e.isAlive() ? new Member(m.id(), e.blockPosition()) : m);
+		members.removeIf(m -> level.getEntity(m.id()) instanceof Entity e ? !e.isAlive() : Absence.surelyGone(level, m.id(), m.lastAt()));
+	}
+
+	/** {@code from} became {@code to} (its thread snapped): the nest it hung in keeps counting it. */
+	public static void handOff(ServerLevel level, NestSpider from, Entity to) {
+		AABB near = new AABB(BlockPos.containing(from.anchor())).inflate(SpiderTuning.NEST_RADIUS + 2.0);
+		for (SpiderNest nest : level.getEntitiesOfClass(SpiderNest.class, near)) {
+			if (nest.members != null && nest.members.removeIf(m -> m.id().equals(from.getUUID()))) {
+				nest.members.add(new Member(to.getUUID(), to.blockPosition()));
+			}
+		}
 	}
 
 	private boolean enoughWebs(ServerLevel level) {
@@ -162,6 +227,9 @@ public class SpiderNest extends Entity {
 				return null;
 			}
 			level.addFreshEntity(spider);
+			if (nest.members != null) {
+				nest.members.add(new Member(spider.getUUID(), spider.blockPosition()));
+			}
 			return spider;
 		}
 		return null;
@@ -186,11 +254,17 @@ public class SpiderNest extends Entity {
 	protected void addAdditionalSaveData(ValueOutput output) {
 		output.putInt("Depth", depth);
 		output.putInt("Cooldown", cooldown);
+		if (members != null) {
+			output.store("Members", Member.CODEC.listOf(), List.copyOf(members));
+			output.putInt("Budget", budget);
+		}
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		depth = input.getIntOr("Depth", 32);
 		cooldown = input.getIntOr("Cooldown", 0);
+		members = input.read("Members", Member.CODEC.listOf()).<List<Member>>map(ArrayList::new).orElse(null);
+		budget = input.getIntOr("Budget", SpiderTuning.NEST_SLEEPERS_MAX);
 	}
 }
