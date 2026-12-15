@@ -28,7 +28,7 @@ final class TestSupport {
 	private TestSupport() {
 	}
 
-	/** A real survival-mode player on a fake connection (remove it from the player list when done). */
+	/** A real survival-mode player on a fake connection, taken off the player list when its test is done, pass or fail. */
 	static ServerPlayer survivalPlayer(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-survivor"), false);
@@ -42,6 +42,11 @@ final class TestSupport {
 		new EmbeddedChannel(connection);
 		level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
 		GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> {
+			if (level.getServer().getPlayerList().getPlayer(player.getUUID()) == player) {
+				level.getServer().getPlayerList().remove(player);
+			}
+		});
 		return player;
 	}
 

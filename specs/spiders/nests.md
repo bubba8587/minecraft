@@ -30,7 +30,7 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
 | Miss | stops 1 block above the floor (or level with the target), hangs 20 ticks, then snaps |
 | Reel | 0.12 blocks a tick up the thread (a 13-block room takes about 5 s) |
 | Grip | starts 50, +0.2 a tick, full 100; bites 3-8 % a tick, 2-4 damage (from a fresh grip to a full one); a hit loosens it by the drowned's points (`DrownedMind.gripPoints`) x 0.45 (`GRIP_HIT_FACTOR`, see [harder to escape](cocoons.md#harder-to-escape-owner)) |
-| Refill | checked every 200 ticks, 4 % chance, only with no player within 12 blocks |
+| Refill | checked every 200 ticks, 4 % chance, only with no player within 12 blocks of the nest or of the room below it |
 
 ### Builder's choices
 
@@ -49,7 +49,7 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
 ### How it's built
 
 - `spider/NestSpider` (extends vanilla `Spider`, implements `grip/Gripper`): its mind ([below](#the-nest-spiders-mind)) is synced to the client with the thread's anchor. It moves itself during the drop and reel (no AI means no physics of its own).
-- `spider/SpiderNest`: the brain entity, invisible and untouchable at the nest's centre just under the ceiling. Every `NEST_SCAN_TICKS` (4) one box query for players below; with one there it drops the sleeper hanging closest above them. It keeps a list of its spiders (hanging, or dropped and turned vanilla, handed over at the conversion) and forgets one only when it's surely gone (`world/Absence`, as a lair does its giant). Now and then, with nobody near, it hangs a new sleeper while fewer are alive than it started with. A nest from before the list counts every spider in its room the first time it's loaded and keeps 2-3. It goes when its cobwebs are mined out. Not a mob: no AI, no mob cap, nothing rendered.
+- `spider/SpiderNest`: the brain entity, invisible and untouchable at the nest's centre just under the ceiling. Every `NEST_SCAN_TICKS` (4) one box query for players below; with one there it drops the sleeper hanging closest above them. It keeps a list of its spiders (hanging, or dropped and turned vanilla, handed over at the conversion) and forgets one only when it's surely gone (`world/Absence`, as a lair does its giant). Now and then, with nobody in or near its room (the 12 blocks are measured from the whole drop below it, not only from the ceiling), it hangs a new sleeper while fewer are alive than it started with. A new sleeper goes in one of the 9 spots round the centre, under the ceiling, only where its own body (Stormie's size) is clear of blocks and two steps from any other sleeper, worldgen's spacing (`NestSpider.fits`; worldgen checks the same). A sleeper's anchor is a block position (`DATA_ANCHOR`): a float lost the half block far from spawn. A nest from before the list counts every spider in its room the first time it's loaded and keeps 2-3. It goes when its cobwebs are mined out. Not a mob: no AI, no mob cap, nothing rendered.
 - `spider/SpiderNestFeature`: worldgen, once per chunk (empty placement list, so the origin is the chunk's corner) rolling `NEST_CHUNK_CHANCE`; a few random columns are searched top-down for a ceiling with a long open drop under it and open air around it.
 - `grip/Gripper`: a marker interface, so the shared grip mixins apply to spiders as well as drowned: `PlayerGripMixin`, `ProjectileUtilGripMixin`, `HeldVictimPoseMixin` and `GrabbedHintMixin`. These four drowned-era mixins check `Drowned || Gripper`.
 - Client: `client/spider/NestSpiderRenderer` (vanilla spider model; upside down asleep; head down dropping and dangling; head up reeling; the thread line). The brain uses `NoopRenderer`.
@@ -65,6 +65,9 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
   - `cocoonedPlayerGoingCreativeIsLetOut` (a cocooned player who goes creative drops out within a second).
   - `releasePushReachesTheHeldPlayer` (a broken grip pushes the hanging player off at `RECOIL_SPEED`, out the way the spider faces since the victim hangs straight under it, with vanilla's knockback flag `syncVelocity` set so the player's own game moves).
   - `aNestRefillsOnlyBackToItsStartingCount` (refills stop at its starting count; a dropped spider still alive holds its spot; a gone one frees exactly one).
+  - `aNestDoesNotRefillWithAPlayerInItsRoom` (a player on the floor of a 14-high room, out of drop reach and over 12 blocks from the nest, still stops refills).
+  - `aNestOnlyHangsSleepersWhereTheyFit` (none while every spot is rock; then one in the only open spot).
+  - `aSleeperHurtByNoOneStaysAsleep` (suffocation damage doesn't drop it).
   - `nestsGenerateAtTheTopOfTallRooms` (cobwebs, one brain and at least 2 sleepers in a 14-high room; none under a 5-high ceiling).
 - Client part `spiders`: spider-nest, spider-nest-close, spider-drop, spider-dangle, spider-latch, spider-held, spider-held-below. Checked by eye:
   - Sleepers hang upside down in the cobwebs.
@@ -94,7 +97,7 @@ When the thread snaps the spider turns into a vanilla spider (persistent, no fal
 
 ### States (the `Phases` builder in words)
 
-- **SLEEPING:** open-ended (asleep: no AI, no gravity, held at its anchor). Its `SpiderNest` drops it on a survival player under the nest (`EntitySelector.NO_CREATIVE_OR_SPECTATOR`, skipping warded players and warded sleepers); a hit drops it on the attacker unless warded. Entering it lets go of anything held and hangs it back at its anchor.
+- **SLEEPING:** open-ended (asleep: no AI, no gravity, held at its anchor). Its `SpiderNest` drops it on a survival player under the nest (`EntitySelector.NO_CREATIVE_OR_SPECTATOR`, skipping warded players and warded sleepers); a hit from an attacker drops it on them unless warded; damage from no one (suffocating, fire, drowning) hurts it but doesn't wake it. Entering it lets go of anything held and hangs it back at its anchor.
 - **DROPPING:** limit `DROP_TICKS` (120) → DANGLING. Beat `DROP_BEAT` (5): it hangs still, hissing, then lets go. Falls `DROP_SPEED` (0.9) a tick with collision; latches onto a player or animal it lands on if they're grabbable (`TargetingConditions.forCombat()` without sight, visible, not riding or ridden); just above the floor or level with its target: DANGLING.
 - **REELING:** limit `REEL_TICKS` (600) → DANGLING. Each tick: the victim still rides it and is still holdable by the same combat test (a player who goes creative or spectator is let go); the grip tightens and it bites; at its anchor it cocoons the victim: WAITING.
 - **DANGLING:** limit `MISS_DANGLE_TICKS + DANGLE_GRACE_TICKS` (60) → SLEEPING. Entering it lets go of a victim (pushed off after a broken grip). After `MISS_DANGLE_TICKS` (20) the thread snaps and it is a vanilla spider; the limit only catches a spider that can't be converted.

@@ -8,6 +8,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Phases;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -29,13 +30,16 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
-import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 import win.demistorm.stormiespiders.common.entity.mob.Orientation;
 
 /** A spider of a cave nest and its mind (specs/spiders/nests.md). */
 public class NestSpider extends Spider implements Gripper {
+	/** Whether a sleeper, hung at its anchor, has room: its body clear of blocks (not hung inside the rock). */
+	public static boolean fits(net.minecraft.world.level.CollisionGetter level, NestSpider spider) {
+		return level.noBlockCollision(null, spider.getBoundingBox().deflate(1.0E-4));
+	}
+
 	/** A new sleeper hung from {@code anchor} facing {@code yaw}, not yet added to the level. */
 	public static @Nullable NestSpider hanging(Level level, Vec3 anchor, float yaw) {
 		NestSpider spider = Spiders.NEST_SPIDER.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
@@ -60,7 +64,7 @@ public class NestSpider extends Spider implements Gripper {
 
 	private static final EntityDataAccessor<Byte> DATA_PHASE = SynchedEntityData.defineId(NestSpider.class, EntityDataSerializers.BYTE);
 	/** Where its thread is tied: the nest ceiling right above where it slept. */
-	private static final EntityDataAccessor<Vector3fc> DATA_ANCHOR = SynchedEntityData.defineId(NestSpider.class, EntityDataSerializers.VECTOR3);
+	private static final EntityDataAccessor<BlockPos> DATA_ANCHOR = SynchedEntityData.defineId(NestSpider.class, EntityDataSerializers.BLOCK_POS);
 
 	/** Vanilla's combat rules for who it latches onto and keeps holding: no creative or spectator players, not in peaceful. */
 	private static final TargetingConditions GRAB = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
@@ -118,7 +122,7 @@ public class NestSpider extends Spider implements Gripper {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_PHASE, (byte) Phase.SLEEPING.ordinal());
-		builder.define(DATA_ANCHOR, new Vector3f());
+		builder.define(DATA_ANCHOR, BlockPos.ZERO);
 	}
 
 	/** Its phase as both sides see it. */
@@ -131,9 +135,10 @@ public class NestSpider extends Spider implements Gripper {
 		return phases;
 	}
 
+	/** Where its thread is tied: the middle of the underside of the ceiling block it hangs from. */
 	public Vec3 anchor() {
-		Vector3fc a = entityData.get(DATA_ANCHOR);
-		return new Vec3(a.x(), a.y(), a.z());
+		BlockPos ceiling = entityData.get(DATA_ANCHOR);
+		return new Vec3(ceiling.getX() + 0.5, ceiling.getY(), ceiling.getZ() + 0.5);
 	}
 
 	public @Nullable LivingEntity victim() {
@@ -151,7 +156,7 @@ public class NestSpider extends Spider implements Gripper {
 
 	/** Puts it to sleep hanging from the ceiling at {@code anchor} (the ceiling block's underside). */
 	public void hangFrom(Vec3 anchor) {
-		entityData.set(DATA_ANCHOR, new Vector3f((float) anchor.x, (float) anchor.y, (float) anchor.z));
+		entityData.set(DATA_ANCHOR, BlockPos.containing(anchor));
 		go(Phase.SLEEPING, "hung in its nest");
 		sleep();
 	}
@@ -430,9 +435,9 @@ public class NestSpider extends Spider implements Gripper {
 			if (source.getEntity() instanceof Player player) {
 				lastHeld = player;
 			}
-		} else if (phases.is(Phase.SLEEPING)) {
+		} else if (phases.is(Phase.SLEEPING) && source.getEntity() instanceof LivingEntity attacker) {
 			// woken by a hit (an arrow from below): it drops on whoever shot it
-			drop(source.getEntity() instanceof LivingEntity attacker ? attacker : null);
+			drop(attacker);
 		} else if (victim != null && source.getEntity() != null) {
 			grip -= DrownedMind.gripPoints(level, source.getWeaponItem(), damage) * SpiderTuning.GRIP_HIT_FACTOR;
 			if (grip <= 0.0F) {
@@ -497,17 +502,14 @@ public class NestSpider extends Spider implements Gripper {
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
-		Vector3fc a = entityData.get(DATA_ANCHOR);
-		output.putFloat("NestAnchorX", a.x());
-		output.putFloat("NestAnchorY", a.y());
-		output.putFloat("NestAnchorZ", a.z());
+		output.store("NestAnchor", BlockPos.CODEC, entityData.get(DATA_ANCHOR));
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
-		entityData.set(DATA_ANCHOR, new Vector3f(input.getFloatOr("NestAnchorX", (float) getX()),
-				input.getFloatOr("NestAnchorY", (float) getY() + getBbHeight()), input.getFloatOr("NestAnchorZ", (float) getZ())));
+		entityData.set(DATA_ANCHOR, input.read("NestAnchor", BlockPos.CODEC).orElseGet(() -> BlockPos.containing(input.getFloatOr("NestAnchorX", (float) getX()),
+				input.getFloatOr("NestAnchorY", (float) (getY() + getBbHeight())), input.getFloatOr("NestAnchorZ", (float) getZ()))));
 		// saved mid-drop or mid-hold (the victim isn't kept): back to sleep where its thread is tied
 		go(Phase.SLEEPING, "loaded");
 		sleep();

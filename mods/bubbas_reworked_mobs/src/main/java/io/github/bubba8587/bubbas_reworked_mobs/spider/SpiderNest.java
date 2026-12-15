@@ -141,7 +141,8 @@ public class SpiderNest extends Entity {
 	}
 
 	/**
-	 * Hangs a new sleeper if fewer of its spiders are alive than it started with and no player is near; true if it did.
+	 * Hangs a new sleeper if fewer of its spiders are alive than it started with and no player is in or near its room
+	 * (the whole drop below it, not just round the nest); true if it did.
 	 */
 	public boolean refill(ServerLevel level) {
 		if (!counted(level)) {
@@ -151,7 +152,7 @@ public class SpiderNest extends Entity {
 		if (members.size() >= budget) {
 			return false;
 		}
-		if (level.getNearestPlayer(getX(), getY(), getZ(), SpiderTuning.REFILL_QUIET_RADIUS, false) != null) {
+		if (!level.getEntitiesOfClass(ServerPlayer.class, triggerBox().inflate(SpiderTuning.REFILL_QUIET_RADIUS), ServerPlayer::isAlive).isEmpty()) {
 			return false;
 		}
 		return hang(level, this, random.nextInt()) != null;
@@ -197,17 +198,20 @@ public class SpiderNest extends Entity {
 				.atLeastMatched(SpiderTuning.NEST_MIN_WEBS_ALIVE);
 	}
 
-	/**
-	 * Hangs a new sleeper in this nest: under a ceiling block within the nest's radius (the first free spot from a
-	 * seeded pick). Returns it, or null if there was no room.
-	 */
+	/** Hangs a new sleeper round the nest's centre where it fits (specs/spiders/nests.md); null if there's no room. */
 	public static @Nullable NestSpider hang(Level level, SpiderNest nest, int seed) {
 		BlockPos centre = nest.blockPosition();
 		net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create(seed);
-		for (int tries = 0; tries < 8; tries++) {
-			int dx = rnd.nextInt(3) - 1;
-			int dz = rnd.nextInt(3) - 1;
-			BlockPos at = centre.offset(dx, 0, dz);
+		List<BlockPos> spots = new ArrayList<>();
+		BlockPos.betweenClosed(centre.offset(-1, 0, -1), centre.offset(1, 0, 1)).forEach(p -> spots.add(p.immutable()));
+		net.minecraft.util.Util.shuffle(spots, rnd);
+		List<BlockPos> taken = level.getEntitiesOfClass(NestSpider.class, nest.nestBox()).stream().map(s -> BlockPos.containing(s.anchor())).toList();
+		for (BlockPos spot : spots) {
+			// Spaced like worldgen's sleepers: none right beside another (diagonal is fine)
+			if (taken.stream().anyMatch(t -> Math.abs(t.getX() - spot.getX()) + Math.abs(t.getZ() - spot.getZ()) < 2)) {
+				continue;
+			}
+			BlockPos at = spot;
 			// Walk up to the ceiling.
 			int up = 0;
 			while (up < 3 && !level.getBlockState(at.above()).isCollisionShapeFullBlock(level, at.above())) {
@@ -218,13 +222,12 @@ public class SpiderNest extends Entity {
 				continue;
 			}
 			Vec3 anchor = new Vec3(at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5);
-			AABB room = new AABB(anchor.x - 0.6, anchor.y - 1.0, anchor.z - 0.6, anchor.x + 0.6, anchor.y, anchor.z + 0.6);
-			if (!level.getEntitiesOfClass(NestSpider.class, room).isEmpty()) {
-				continue;
-			}
 			NestSpider spider = NestSpider.hanging(level, anchor, rnd.nextFloat() * 360.0F);
 			if (spider == null) {
 				return null;
+			}
+			if (!NestSpider.fits(level, spider)) {
+				continue;
 			}
 			level.addFreshEntity(spider);
 			if (nest.members != null) {

@@ -173,6 +173,9 @@ public record SpiderNestFeature() implements Feature {
 			if (spider == null) {
 				return;
 			}
+			if (!NestSpider.fits(level, spider)) {
+				continue;
+			}
 			level.addFreshEntity(spider);
 			used.add(spot);
 		}

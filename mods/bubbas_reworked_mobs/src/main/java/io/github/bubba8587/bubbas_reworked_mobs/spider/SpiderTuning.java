@@ -38,7 +38,7 @@ public final class SpiderTuning {
 	public static final double TRIGGER_RADIUS = 2.5;
 	/** Ticks between two drops from the same nest. */
 	public static final int DROP_COOLDOWN_TICKS = 40;
-	/** Refill: checked every this many ticks, with this chance, only with no player within REFILL_QUIET_RADIUS. */
+	/** Refill: checked every this many ticks, with this chance, only with no player within REFILL_QUIET_RADIUS of the nest or the room below it. */
 	public static final int REFILL_CHECK_TICKS = 200;
 	public static final float REFILL_CHANCE = 0.04F;
 	public static final double REFILL_QUIET_RADIUS = 12.0;

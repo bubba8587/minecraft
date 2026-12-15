@@ -17,8 +17,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Real players for server game tests, shared by every test class. The helper's own in-level mock player is creative,
  * which monsters, Wardens and debuffs ignore; these are connected players on the server's player list (so messages,
- * the player list and targeting work). Take each one off again with {@link #remove}: a failed test leaves its players
- * in the level otherwise.
+ * the player list and targeting work). One made with a helper is taken off when its test is done, pass or fail; a
+ * leftover player sets off the next test placed there (a nest drops on it, a mob chases it).
  */
 final class TestPlayers {
 	private TestPlayers() {
@@ -26,7 +26,13 @@ final class TestPlayers {
 
 	/** A survival player in the level, at the level's spawn until moved. */
 	static ServerPlayer survival(GameTestHelper helper) {
-		return survival(helper.getLevel());
+		ServerPlayer player = survival(helper.getLevel());
+		removeWhenDone(helper, player);
+		return player;
+	}
+
+	private static void removeWhenDone(GameTestHelper helper, ServerPlayer player) {
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> remove(player));
 	}
 
 	/** A survival player in {@code level} (client tests, which have no helper). */
@@ -64,6 +70,7 @@ final class TestPlayers {
 		ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
 		join(level, player, cookie);
 		player.setGameMode(mode);
+		removeWhenDone(helper, player);
 		return player;
 	}
 
@@ -72,7 +79,10 @@ final class TestPlayers {
 	}
 
 	static void remove(ServerPlayer player) {
-		player.level().getServer().getPlayerList().remove(player);
+		var list = player.level().getServer().getPlayerList();
+		if (list.getPlayer(player.getUUID()) == player) {
+			list.remove(player);
+		}
 	}
 
 	/** The packets the server sent each test player, in a channel nobody reads: drain it to count them. */

@@ -91,13 +91,13 @@ public class SpiderGameTest {
 	}
 
 	/**
-	 * A nest refills only back to the spiders it started with: one that dropped and is still alive counts, one that's
+	 * A nest refills only back to the spiders it started with (its own batch: no other test's player near): one that dropped and is still alive counts, one that's
 	 * gone frees its spot (owner bug: dozens of spiders under one nest).
 	 */
-	@GameTest(environment = SpiderGameTest.ENV, structure = ROOM, maxTicks = 300)
+	@GameTest(environment = "bubbas_reworked_mobs-test:spider_refill", structure = ROOM, maxTicks = 300)
 	public void aNestRefillsOnlyBackToItsStartingCount(GameTestHelper helper) {
-		NestSpider first = nest(helper);
 		ServerLevel level = helper.getLevel();
+		NestSpider first = nest(helper);
 		SpiderNest nest = level.getEntitiesOfClass(SpiderNest.class, helper.getBounds()).getFirst();
 		java.util.function.IntSupplier alive = () -> level.getEntitiesOfClass(Spider.class, helper.getBounds(), Spider::isAlive).size();
 		java.util.function.IntSupplier refillMany = () -> {
@@ -107,12 +107,18 @@ public class SpiderGameTest {
 			}
 			return hung;
 		};
+		// A nest first counts its spiders once everything round it is loaded: hold the chunks round it, wait for them
+		net.minecraft.world.level.ChunkPos home = nest.chunkPosition();
+		net.minecraft.world.level.ChunkPos.rangeClosed(home, 1).forEach(c -> level.setChunkForced(c.x(), c.z(), true));
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper,
+				() -> net.minecraft.world.level.ChunkPos.rangeClosed(home, 1).forEach(c -> level.setChunkForced(c.x(), c.z(), false)));
 		int[] stage = {0};
 		helper.onEachTick(() -> {
-			if (stage[0] == 0 && helper.getTick() >= 1) {
+			if (stage[0] == 0 && io.github.bubba8587.bubbas_reworked_mobs.world.Absence.aroundLoaded(level, home)) {
 				refillMany.getAsInt();
 				helper.assertTrue(alive.getAsInt() == SpiderTuning.NEST_SLEEPERS_MIN,
-						"a nest that started with one is kept at the least a nest starts with: " + alive.getAsInt());
+						"a nest that started with one is kept at the least a nest starts with: " + alive.getAsInt() + "; players "
+								+ level.players().stream().map(p -> p.getName().getString() + " " + p.position().subtract(nest.position())).toList());
 				first.drop(null);
 				stage[0] = 1;
 			} else if (stage[0] == 1 && first.isRemoved()) {
@@ -130,6 +136,72 @@ public class SpiderGameTest {
 				helper.succeed();
 			}
 		});
+	}
+
+	/**
+	 * A player on the floor of its room, off to the side (out of reach of a drop, more than 12 blocks from the nest up
+	 * on the ceiling), still keeps the nest from refilling (owner bug: nests refilled and dropped again all visit long).
+	 */
+	@GameTest(environment = SpiderGameTest.ENV, structure = ROOM, maxTicks = 40)
+	public void aNestDoesNotRefillWithAPlayerInItsRoom(GameTestHelper helper) {
+		nest(helper);
+		ServerLevel level = helper.getLevel();
+		SpiderNest nest = level.getEntitiesOfClass(SpiderNest.class, helper.getBounds()).getFirst();
+		ServerPlayer player = TestPlayers.survivalAt(helper, 4.5, 4.5 + 3.5);
+		helper.runAfterDelay(2, () -> {
+			helper.assertTrue(player.distanceTo(nest) > SpiderTuning.REFILL_QUIET_RADIUS, "the player should stand beyond the old 12-block check");
+			for (int i = 0; i < 20; i++) {
+				helper.assertFalse(nest.refill(level), "refilled with a player in its room");
+			}
+			helper.succeed();
+		});
+	}
+
+	/**
+	 * Damage from no one (suffocating, drowning, fire) doesn't make a sleeper drop: only a player below or an attacker
+	 * does (owner bug: sleepers hung inside the rock suffocated and dropped on nobody).
+	 */
+	@GameTest(environment = SpiderGameTest.ENV, structure = ROOM, maxTicks = 80)
+	public void aSleeperHurtByNoOneStaysAsleep(GameTestHelper helper) {
+		NestSpider spider = nest(helper);
+		helper.runAfterDelay(5, () -> spider.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inWall(), 3.0F));
+		helper.onEachTick(() -> {
+			if (!spider.isRemoved() && !spider.sleeping()) {
+				helper.fail("woke on tick " + helper.getTick() + ": " + spider.mind().history() + "; last damage " + spider.getLastDamageSource());
+			}
+		});
+		helper.runAfterDelay(60, () -> {
+			helper.assertTrue(spider.getHealth() < spider.getMaxHealth(), "never hurt");
+			helper.assertTrue(!spider.isRemoved() && spider.sleeping(), "gone or awake: " + (spider.isRemoved() ? "gone" : spider.phase().toString()));
+			helper.succeed();
+		});
+	}
+
+	/**
+	 * A nest never hangs a sleeper inside the rock (owner bug: on a bumpy ceiling one in six spots was solid rock):
+	 * none while every spot round it is stone, then one in the only spot left open.
+	 */
+	@GameTest(environment = SpiderGameTest.ENV, structure = ROOM, maxTicks = 20)
+	public void aNestOnlyHangsSleepersWhereTheyFit(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (int dx = -2; dx <= 2; dx++) {
+			for (int dz = -2; dz <= 2; dz++) {
+				helper.setBlock(TOP.offset(dx, 0, dz), Blocks.STONE);
+			}
+		}
+		SpiderNest nest = Spiders.SPIDER_NEST.create(level, EntitySpawnReason.STRUCTURE);
+		Vec3 centre = helper.absoluteVec(Vec3.atCenterOf(TOP));
+		nest.setPos(centre.x, centre.y, centre.z);
+		level.addFreshEntity(nest);
+		for (int seed = 0; seed < 20; seed++) {
+			helper.assertTrue(SpiderNest.hang(level, nest, seed) == null, "hung a sleeper inside the rock (seed " + seed + ")");
+		}
+		helper.setBlock(TOP.east(), Blocks.AIR);
+		NestSpider hung = SpiderNest.hang(level, nest, 7);
+		helper.assertTrue(hung != null, "no sleeper in the one open spot");
+		helper.assertTrue(hung.blockPosition().equals(helper.absolutePos(TOP.east())), "hung at " + hung.blockPosition() + ", not in the open spot "
+				+ helper.absolutePos(TOP.east()));
+		helper.succeed();
 	}
 
 	/** Hitting a spider that holds you loosens its grip, slowly; at 0 it lets go and becomes a vanilla spider. */
