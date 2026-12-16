@@ -26,4 +26,18 @@ public final class RuneGroove {
 	public static boolean cut(boolean[][] glyph, int x, int y) {
 		return x >= 0 && y >= 0 && x < glyph.length && y < glyph[x].length && glyph[x][y];
 	}
+
+	/** Halo opacity for an uncut pixel bordering a lit rune: cardinal neighbour, diagonal-only corner, or 0. */
+	public static double haloOpacity(boolean[][] glyph, int x, int y) {
+		if (cut(glyph, x, y)) {
+			return 0.0;
+		}
+		if (cut(glyph, x - 1, y) || cut(glyph, x + 1, y) || cut(glyph, x, y - 1) || cut(glyph, x, y + 1)) {
+			return ChiselTuning.LIT_HALO_OPACITY;
+		}
+		if (cut(glyph, x - 1, y - 1) || cut(glyph, x + 1, y - 1) || cut(glyph, x - 1, y + 1) || cut(glyph, x + 1, y + 1)) {
+			return ChiselTuning.LIT_HALO_CORNER_OPACITY;
+		}
+		return 0.0;
+	}
 }

@@ -7,6 +7,9 @@ public final class ChiselTuning {
 	public static final int RUNES = 26;
 	/** A lit rune: a white layer over the block at this opacity, normal blend, glowing (emissive). */
 	public static final double LIT_OPACITY = 0.45;
+	/** Soft white halo on pixels bordering a lit rune: cardinal neighbours and diagonal-only corners. */
+	public static final double LIT_HALO_OPACITY = 0.14;
+	public static final double LIT_HALO_CORNER_OPACITY = 0.06;
 	/** A lit panel rune sends an enchanting glyph to its vault on 1 tick in this many (vanilla's bookshelf to table: 16, so a 3 x 3 panel sends about one a tick, like a full enchanting setup). */
 	public static final int PARTICLE_CHANCE = 8;
 	/** Glyphs fly only from runes within this many blocks of the player. */

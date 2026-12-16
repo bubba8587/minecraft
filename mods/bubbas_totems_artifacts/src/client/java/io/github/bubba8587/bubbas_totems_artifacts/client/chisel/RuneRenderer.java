@@ -104,10 +104,12 @@ public final class RuneRenderer {
 			PoseStack poseStack = context.poseStack();
 			context.submitNodeCollector().submitCustomGeometry(poseStack, CARVE, (pose, buffer) -> {
 				for (Pixel p : pixels) {
-					quad(buffer, pose, p, p.carve(), 255);
+					if (p.carve() != null) {
+						quad(buffer, pose, p, p.carve(), 255);
+					}
 				}
 			});
-			// After the carving (order 1): a lit rune's white over the carved block.
+			// After the carving (order 1): a lit rune's white core and soft 1-pixel halo over the block.
 			context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, GLOW, (pose, buffer) -> {
 				for (Pixel p : pixels) {
 					if (p.glow()[3] > 0) {
@@ -196,10 +198,13 @@ public final class RuneRenderer {
 		float oz = (float) (pos.getZ() - cam.z);
 		int cell = c.rune() + 1;
 		boolean[][] lip = RuneGroove.lip(glyph);
-		for (int gy = 0; gy <= TALL; gy++) {
-			for (int gx = 0; gx <= wide; gx++) {
+		int minG = lit > 0.0F ? -1 : 0;
+		for (int gy = minG; gy <= TALL; gy++) {
+			for (int gx = minG; gx <= wide; gx++) {
 				boolean cut = RuneGroove.cut(glyph, gx, gy);
-				if (!cut && !lip[gx][gy]) {
+				boolean isLip = gx >= 0 && gy >= 0 && lip[gx][gy];
+				double halo = lit > 0.0F ? RuneGroove.haloOpacity(glyph, gx, gy) : 0.0;
+				if (!cut && !isLip && halo <= 0.0) {
 					continue;
 				}
 				float row = TALL - gy - 1;
@@ -214,12 +219,13 @@ public final class RuneRenderer {
 				if (quad == null) {
 					continue;
 				}
-				int[] carve = new int[3];
+				int[] carve = null;
 				int[] glow = new int[4];
-				// The font texel drawn through: the pixel's own, or for the lip a cut neighbour's (the font is clear off the glyph).
+				// The font texel drawn through: the pixel's own, or an adjacent cut pixel's (the font is clear off the glyph).
 				int fx = gx;
 				int fy = gy;
 				if (cut) {
+					carve = new int[3];
 					TextureAtlasSprite sprite = quad.materialInfo().sprite();
 					Texture texture = texture(sprite.contents());
 					int tint = tint(level, state, pos, quad);
@@ -233,16 +239,20 @@ public final class RuneRenderer {
 					}
 					glow[3] = Math.clamp(Math.round((float) ChiselTuning.LIT_OPACITY * lit * strength * 255.0F), 0, 255);
 				} else {
-					float multiply = 1.0F + (float) ChiselTuning.LIP * (1.0F - lit) * strength;
-					Arrays.fill(carve, Math.clamp(Math.round(multiply * 127.5F), 0, 255));
-					if (RuneGroove.cut(glyph, gx, gy - 1)) {
-						fy = gy - 1;
-					} else if (RuneGroove.cut(glyph, gx - 1, gy)) {
-						fx = gx - 1;
-					} else {
-						fx = gx - 1;
-						fy = gy - 1;
+					if (isLip) {
+						carve = new int[3];
+						float multiply = 1.0F + (float) ChiselTuning.LIP * (1.0F - lit) * strength;
+						Arrays.fill(carve, Math.clamp(Math.round(multiply * 127.5F), 0, 255));
 					}
+					if (halo > 0.0) {
+						glow[0] = 255;
+						glow[1] = 255;
+						glow[2] = 255;
+						glow[3] = Math.clamp(Math.round((float) halo * lit * strength * 255.0F), 0, 255);
+					}
+					int[] src = adjacentCut(glyph, gx, gy);
+					fx = src[0];
+					fy = src[1];
 				}
 				float[] xyz = new float[12];
 				for (int k = 0; k < 4; k++) {
@@ -423,6 +433,20 @@ public final class RuneRenderer {
 	/** Up, as seen looking at the face from outside (north for the top and bottom). */
 	private static Vector3f up(Direction face) {
 		return face.getAxis() == Direction.Axis.Y ? new Vector3f(0, 0, -1) : new Vector3f(0, 1, 0);
+	}
+
+	private static final int[][] NEIGHBORS = {
+			{ 0, -1 }, { -1, 0 }, { 1, 0 }, { 0, 1 },
+			{ -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 }
+	};
+
+	private static int[] adjacentCut(boolean[][] glyph, int gx, int gy) {
+		for (int[] d : NEIGHBORS) {
+			if (RuneGroove.cut(glyph, gx + d[0], gy + d[1])) {
+				return new int[] { gx + d[0], gy + d[1] };
+			}
+		}
+		return new int[] { gx, gy };
 	}
 
 	private static void quad(VertexConsumer buffer, PoseStack.Pose pose, Pixel p, int[] rgb, int alpha) {

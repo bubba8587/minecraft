@@ -48,6 +48,19 @@ class RunesTest {
 	}
 
 	@Test
+	void haloSurroundsCutPixelsWithSofterCorners() {
+		boolean[][] dot = new boolean[][] { { true } };
+		assertEquals(0.0, RuneGroove.haloOpacity(dot, 0, 0), 1e-6, "never on the cut itself");
+		assertEquals(ChiselTuning.LIT_HALO_OPACITY, RuneGroove.haloOpacity(dot, 1, 0), 1e-6, "right");
+		assertEquals(ChiselTuning.LIT_HALO_OPACITY, RuneGroove.haloOpacity(dot, -1, 0), 1e-6, "left");
+		assertEquals(ChiselTuning.LIT_HALO_OPACITY, RuneGroove.haloOpacity(dot, 0, 1), 1e-6, "below");
+		assertEquals(ChiselTuning.LIT_HALO_OPACITY, RuneGroove.haloOpacity(dot, 0, -1), 1e-6, "above");
+		assertEquals(ChiselTuning.LIT_HALO_CORNER_OPACITY, RuneGroove.haloOpacity(dot, 1, 1), 1e-6, "diagonal corner");
+		assertEquals(ChiselTuning.LIT_HALO_CORNER_OPACITY, RuneGroove.haloOpacity(dot, -1, -1), 1e-6, "top-left corner");
+		assertEquals(0.0, RuneGroove.haloOpacity(dot, 2, 0), 1e-6, "two pixels away");
+	}
+
+	@Test
 	void runesFadeOnlyNearTheDrawRange() {
 		assertEquals(1.0F, ChiselTuning.strength(ChiselTuning.FADE_START), 1e-6);
 		assertEquals(0.0F, ChiselTuning.strength(ChiselTuning.DRAW_RANGE), 1e-6);
