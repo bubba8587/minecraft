@@ -339,8 +339,8 @@ public class GolemShowcaseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		server.runOnServer(s -> {
 			net.minecraft.server.level.ServerLevel level = s.overworld();
-			TestScuttlerRunes.carve(level, patch1, net.minecraft.core.Direction.UP, 2);
-			TestScuttlerRunes.carve(level, patch2, net.minecraft.core.Direction.UP, 2);
+			TestScuttlerRunes.carvePatch(level, patch1, 2);
+			TestScuttlerRunes.carvePatch(level, patch2, 2);
 			TestScuttlerRunes.carve(level, pickup.above(3), net.minecraft.core.Direction.DOWN, 0);
 			TestScuttlerRunes.carve(level, dropoff.above(3), net.minecraft.core.Direction.DOWN, 0);
 			scuttlerGolem(s).assignHomePatch(level, patch1);

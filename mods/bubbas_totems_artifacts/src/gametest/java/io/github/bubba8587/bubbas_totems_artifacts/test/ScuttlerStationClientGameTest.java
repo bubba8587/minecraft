@@ -144,10 +144,11 @@ public class ScuttlerStationClientGameTest implements FabricClientGameTest {
 				level.setBlock(p1.offset(dx, 0, dz), Blocks.SCULK.defaultBlockState(), 3);
 			}
 		}
-		// Carve 3-rune patch address on patch 1 (glows immediately on dark sculk!).
+		// Carve 4-rune patch address on patch 1 (all 4 sculk blocks carved; glows immediately!).
 		carve(level, p1.offset(0, 0, 0), Direction.UP, 0);
 		carve(level, p1.offset(1, 0, 0), Direction.UP, 10);
 		carve(level, p1.offset(0, 0, 1), Direction.UP, 17);
+		carve(level, p1.offset(1, 0, 1), Direction.UP, 23);
 
 		// 6 barrels sitting on the floor around the room (back wall, left wall, right wall) + 1 empty drop-off spot.
 		BlockPos[] barrelSpots = {
@@ -187,10 +188,11 @@ public class ScuttlerStationClientGameTest implements FabricClientGameTest {
 	}
 
 	private static void linkPartner(ServerLevel level, BlockPos p2) {
-		// Same 3-rune multiset {0, 10, 17} in rotated corners!
+		// Same 4-rune multiset {0, 10, 17, 23} in rotated corners!
 		carve(level, p2.offset(1, 0, 1), Direction.UP, 17);
 		carve(level, p2.offset(0, 0, 1), Direction.UP, 0);
 		carve(level, p2.offset(1, 0, 0), Direction.UP, 10);
+		carve(level, p2.offset(0, 0, 0), Direction.UP, 23);
 		carve(level, p2.offset(0, 4, -3), Direction.DOWN, 4);
 	}
 

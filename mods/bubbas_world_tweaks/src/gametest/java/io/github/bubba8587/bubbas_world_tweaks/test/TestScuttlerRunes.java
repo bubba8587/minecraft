@@ -50,6 +50,19 @@ public final class TestScuttlerRunes implements ScuttlerRunes.Provider {
 		ScuttlerRunes.onCarved(level, null, pos.immutable(), face);
 	}
 
+	/** Carves all 4 top faces of a 2x2 sculk patch (NW, NE, SW, SE). */
+	public static void carvePatch(ServerLevel level, BlockPos corner, int nw, int ne, int sw, int se) {
+		carve(level, corner, Direction.UP, nw);
+		carve(level, corner.offset(1, 0, 0), Direction.UP, ne);
+		carve(level, corner.offset(0, 0, 1), Direction.UP, sw);
+		carve(level, corner.offset(1, 0, 1), Direction.UP, se);
+	}
+
+	/** Carves all 4 top faces of a 2x2 sculk patch with the same rune. */
+	public static void carvePatch(ServerLevel level, BlockPos corner, int rune) {
+		carvePatch(level, corner, rune, rune, rune, rune);
+	}
+
 	public static boolean isLit(BlockPos pos, Direction face) {
 		Entry e = INSTANCE.entries.get(new Key(pos.immutable(), face));
 		return e != null && e.lit();

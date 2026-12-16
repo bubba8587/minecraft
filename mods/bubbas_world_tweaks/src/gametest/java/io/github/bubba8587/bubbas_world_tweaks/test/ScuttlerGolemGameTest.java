@@ -54,8 +54,8 @@ public class ScuttlerGolemGameTest {
 				helper.setBlock(DROPOFF_PATCH.offset(dx, 0, dz), Blocks.SCULK);
 			}
 		}
-		TestScuttlerRunes.carve(level, helper.absolutePos(PICKUP_PATCH), Direction.UP, patchRune);
-		TestScuttlerRunes.carve(level, helper.absolutePos(DROPOFF_PATCH.offset(1, 0, 1)), Direction.UP, patchRune);
+		TestScuttlerRunes.carvePatch(level, helper.absolutePos(PICKUP_PATCH), patchRune, patchRune + 1, patchRune + 2, patchRune + 3);
+		TestScuttlerRunes.carvePatch(level, helper.absolutePos(DROPOFF_PATCH), patchRune + 3, patchRune + 2, patchRune + 1, patchRune);
 		TestScuttlerRunes.carve(level, helper.absolutePos(PICKUP_CEILING), Direction.DOWN, 0);
 		TestScuttlerRunes.carve(level, helper.absolutePos(DROPOFF_CEILING), Direction.DOWN, 0);
 

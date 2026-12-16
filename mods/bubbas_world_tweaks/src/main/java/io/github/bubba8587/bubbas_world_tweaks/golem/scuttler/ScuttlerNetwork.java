@@ -224,6 +224,7 @@ public class ScuttlerNetwork extends SavedData {
 				this.setDirty();
 				this.refreshAddressGlow(level, oldAddr);
 			}
+			this.refreshPatchGlow(level, corner);
 			return;
 		}
 		List<Integer> barrels = distinctBarrelRunes(level, corner);

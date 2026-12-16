@@ -82,14 +82,26 @@ public final class ScuttlerStations {
 		return List.of(corner.immutable(), corner.offset(1, 0, 0), corner.offset(0, 0, 1), corner.offset(1, 0, 1));
 	}
 
-	/** Rotation-free patch address: sorted list of the 1-4 runes carved on top of the 2x2 sculk patch. */
+	/** How many of the 4 sculk blocks in this 2x2 patch currently have a top rune carved (0 to 4). */
+	public static int carvedCount(Level level, BlockPos corner) {
+		int count = 0;
+		for (BlockPos pos : patchBlocks(corner)) {
+			if (ScuttlerRunes.at(level, pos, Direction.UP) >= 0) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	/** Rotation-free patch address: sorted list of all 4 runes carved on top of the 2x2 sculk patch, or empty if any block is blank. */
 	public static List<Integer> patchAddress(Level level, BlockPos corner) {
 		List<Integer> runes = new ArrayList<>(4);
 		for (BlockPos pos : patchBlocks(corner)) {
 			int r = ScuttlerRunes.at(level, pos, Direction.UP);
-			if (r >= 0) {
-				runes.add(r);
+			if (r < 0) {
+				return List.of();
 			}
+			runes.add(r);
 		}
 		runes.sort(Integer::compareTo);
 		return List.copyOf(runes);
@@ -104,7 +116,7 @@ public final class ScuttlerStations {
 			if (!isPatch(level, corner)) {
 				continue;
 			}
-			int count = patchAddress(level, corner).size();
+			int count = carvedCount(level, corner);
 			if (count > bestCount || count == bestCount && (best == null || corner.compareTo(best) < 0)) {
 				best = corner.immutable();
 				bestCount = count;

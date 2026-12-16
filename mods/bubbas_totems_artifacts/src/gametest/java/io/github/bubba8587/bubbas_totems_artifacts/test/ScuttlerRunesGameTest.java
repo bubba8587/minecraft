@@ -58,10 +58,13 @@ public class ScuttlerRunesGameTest {
 		BlockPos absPickupCeil = helper.absolutePos(pickupCeil);
 		BlockPos absDropoffCeil = helper.absolutePos(dropoffCeil);
 
-		// 1) Carve patch 1: sculk runes glow immediately until assigned & linked.
+		// 1) Carve patch 1 (all 4 runes): sculk runes glow immediately until assigned & linked.
 		chisel(level, absP1, Direction.UP, 3);
 		chisel(level, absP1.offset(1, 0, 0), Direction.UP, 11);
-		helper.assertTrue(isLit(level, absP1, Direction.UP), "freshly carved sculk patch rune should glow");
+		chisel(level, absP1.offset(0, 0, 1), Direction.UP, 15);
+		helper.assertTrue(isLit(level, absP1, Direction.UP), "partially carved sculk patch rune should glow");
+		chisel(level, absP1.offset(1, 0, 1), Direction.UP, 21);
+		helper.assertTrue(isLit(level, absP1, Direction.UP), "freshly carved 4-rune sculk patch should glow");
 
 		// 2) Carve ceiling rune over pickup: glows briefly and aims enchanting glyphs down at the barrel spot.
 		chisel(level, absPickupCeil, Direction.DOWN, 5);
@@ -69,9 +72,11 @@ public class ScuttlerRunesGameTest {
 		helper.assertTrue(absPickup.equals(RuneCarvings.glyphsTo(level, absPickupCeil, Direction.DOWN)),
 				"ceiling rune glyphs should aim at the floor barrel spot");
 
-		// 3) Carve matching address on patch 2 (rotated corners) + matching ceiling rune over drop-off.
+		// 3) Carve matching 4-rune address on patch 2 (rotated corners) + matching ceiling rune over drop-off.
 		chisel(level, absP2.offset(0, 0, 1), Direction.UP, 11);
 		chisel(level, absP2.offset(1, 0, 1), Direction.UP, 3);
+		chisel(level, absP2.offset(0, 0, 0), Direction.UP, 21);
+		chisel(level, absP2.offset(1, 0, 0), Direction.UP, 15);
 		chisel(level, absDropoffCeil, Direction.DOWN, 5);
 
 		// 4) Spawn Scuttler on patch 1: once assigned and linked, both patches dim.

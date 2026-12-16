@@ -449,16 +449,18 @@ final class BusyScene {
 		set(s, dropoff.above(4), Blocks.STONE);
 		for (int dx = 0; dx <= 1; dx++) {
 			for (int dz = 0; dz <= 1; dz++) {
-				set(s, patch1.offset(dx, 0, dz), Blocks.SCULK);
-				set(s, patch2.offset(dx, 0, dz), Blocks.SCULK);
+				BlockPos p1 = patch1.offset(dx, 0, dz);
+				BlockPos p2 = patch2.offset(dx, 0, dz);
+				set(s, p1, Blocks.SCULK);
+				set(s, p2, Blocks.SCULK);
+				io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.carve(level, p1, Direction.UP, 0);
+				io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.carve(level, p2, Direction.UP, 0);
+				io.github.bubba8587.bubbas_world_tweaks.api.ScuttlerRunes.onCarved(level, null, p1, Direction.UP);
+				io.github.bubba8587.bubbas_world_tweaks.api.ScuttlerRunes.onCarved(level, null, p2, Direction.UP);
 			}
 		}
-		io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.carve(level, patch1, Direction.UP, 0);
-		io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.carve(level, patch2, Direction.UP, 0);
 		io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.carve(level, pickup.above(3), Direction.DOWN, 1);
 		io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.carve(level, dropoff.above(4), Direction.DOWN, 1);
-		io.github.bubba8587.bubbas_world_tweaks.api.ScuttlerRunes.onCarved(level, null, patch1, Direction.UP);
-		io.github.bubba8587.bubbas_world_tweaks.api.ScuttlerRunes.onCarved(level, null, patch2, Direction.UP);
 		io.github.bubba8587.bubbas_world_tweaks.api.ScuttlerRunes.onCarved(level, null, pickup.above(3), Direction.DOWN);
 		io.github.bubba8587.bubbas_world_tweaks.api.ScuttlerRunes.onCarved(level, null, dropoff.above(4), Direction.DOWN);
 		if (level.getBlockEntity(pickup) instanceof BarrelBlockEntity barrel) {

@@ -60,11 +60,11 @@ public class ScuttlerRouteGameTest {
 		helper.setBlock(DROPOFF_CEILING, Blocks.STONE);
 		if (pickupPatch) {
 			patch(helper, PICKUP_PATCH, Blocks.SCULK);
-			TestScuttlerRunes.carve(level, helper.absolutePos(PICKUP_PATCH), Direction.UP, patchRune);
+			TestScuttlerRunes.carvePatch(level, helper.absolutePos(PICKUP_PATCH), patchRune);
 		}
 		if (dropoffPatch) {
 			patch(helper, DROPOFF_PATCH, Blocks.SCULK);
-			TestScuttlerRunes.carve(level, helper.absolutePos(DROPOFF_PATCH.offset(1, 0, 1)), Direction.UP, patchRune);
+			TestScuttlerRunes.carvePatch(level, helper.absolutePos(DROPOFF_PATCH), patchRune);
 		}
 		TestScuttlerRunes.carve(level, helper.absolutePos(PICKUP_CEILING), Direction.DOWN, 0);
 		TestScuttlerRunes.carve(level, helper.absolutePos(DROPOFF_CEILING), Direction.DOWN, 0);
@@ -131,7 +131,7 @@ public class ScuttlerRouteGameTest {
 		floor(helper);
 		BlockPos p = new BlockPos(8, 0, 8);
 		patch(helper, p, Blocks.SCULK);
-		TestScuttlerRunes.carve(level, helper.absolutePos(p), Direction.UP, 2);
+		TestScuttlerRunes.carvePatch(level, helper.absolutePos(p), 2);
 
 		// Valid: height 2 (barrel y=1, ceiling y=3) at dist 2; height 5 (ceiling y=6) at dist 5.
 		BlockPos cMin = new BlockPos(6, 3, 8);
@@ -154,7 +154,7 @@ public class ScuttlerRouteGameTest {
 		helper.succeed();
 	}
 
-	/** Sculk patch runes glow when carved and unassigned, dim once a Scuttler is assigned and a partner exists, and glow again if unstaffed. */
+	/** Sculk patch requires all 4 runes carved; glows while partial/unlinked, dims once 4-rune partner & Scuttler exist, glows again if unstaffed. */
 	@GameTest(structure = DeepseaTestPieces.YARD, maxTicks = 80)
 	public void sculkRunesGlowUntilAssignedAndLinked(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
@@ -165,27 +165,36 @@ public class ScuttlerRouteGameTest {
 		patch(helper, p1, Blocks.SCULK);
 		patch(helper, p2, Blocks.SCULK);
 
-		// 1) Carve patch 1: glows immediately on dark sculk.
+		// 1) Carve only 3 runes on patch 1: glows on dark sculk, not a complete address yet.
 		TestScuttlerRunes.carve(level, helper.absolutePos(p1), Direction.UP, 7);
 		TestScuttlerRunes.carve(level, helper.absolutePos(p1.offset(1, 0, 0)), Direction.UP, 9);
-		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p1), Direction.UP), "freshly carved sculk rune should glow");
+		TestScuttlerRunes.carve(level, helper.absolutePos(p1.offset(0, 0, 1)), Direction.UP, 11);
+		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p1), Direction.UP), "partially carved sculk rune should glow");
+		helper.assertTrue(ScuttlerStations.patchAddress(level, helper.absolutePos(p1)).isEmpty(), "3 runes should not form a complete patch address");
 
-		// 2) Assign Scuttler to patch 1, still no partner: stays glowing.
+		// Carve the 4th rune on patch 1 and assign Scuttler (still no partner -> stays glowing).
+		TestScuttlerRunes.carve(level, helper.absolutePos(p1.offset(1, 0, 1)), Direction.UP, 13);
 		ScuttlerGolem golem = helper.spawn(ScuttlerGolems.SCUTTLER_GOLEM, p1.above());
 		golem.setNoAi(true);
 		golem.assignHomePatch(level, helper.absolutePos(p1));
-		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p1), Direction.UP), "unlinked patch should stay glowing");
+		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p1), Direction.UP), "unlinked 4-rune patch should stay glowing");
 
-		// 3) Carve matching address on patch 2 in a rotated/different order: both patches dim!
+		// 2) Carve only 3 of the 4 matching runes on patch 2: still incomplete, both patches stay glowing!
+		TestScuttlerRunes.carve(level, helper.absolutePos(p2), Direction.UP, 13);
+		TestScuttlerRunes.carve(level, helper.absolutePos(p2.offset(1, 0, 0)), Direction.UP, 11);
 		TestScuttlerRunes.carve(level, helper.absolutePos(p2.offset(0, 0, 1)), Direction.UP, 9);
+		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p1), Direction.UP), "patch 1 should stay glowing until partner has all 4 runes");
+		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p2), Direction.UP), "incomplete partner patch should glow");
+
+		// 3) Carve the 4th matching rune on patch 2 (rotated order): both patches link and dim!
 		TestScuttlerRunes.carve(level, helper.absolutePos(p2.offset(1, 0, 1)), Direction.UP, 7);
 		helper.assertFalse(TestScuttlerRunes.isLit(helper.absolutePos(p1), Direction.UP), "patch 1 should dim once assigned and linked");
-		helper.assertFalse(TestScuttlerRunes.isLit(helper.absolutePos(p2.offset(0, 0, 1)), Direction.UP), "patch 2 should dim once linked to a staffed patch");
+		helper.assertFalse(TestScuttlerRunes.isLit(helper.absolutePos(p2), Direction.UP), "patch 2 should dim once linked to a staffed patch");
 
 		// 4) Remove Scuttler: both patches glow again!
 		golem.discard();
 		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p1), Direction.UP), "patch 1 should glow again when unstaffed");
-		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p2.offset(0, 0, 1)), Direction.UP), "patch 2 should glow again when unstaffed");
+		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p2), Direction.UP), "patch 2 should glow again when unstaffed");
 		helper.succeed();
 	}
 
@@ -237,7 +246,7 @@ public class ScuttlerRouteGameTest {
 					helper.assertFalse(golem.isCarrying(), "lifted a barrel it has no patch to take through");
 					helper.assertBlockPresent(Blocks.BARREL, PICKUP);
 					patch(helper, PICKUP_PATCH, Blocks.SCULK);
-					TestScuttlerRunes.carve(level, helper.absolutePos(PICKUP_PATCH), Direction.UP, partnerRune);
+					TestScuttlerRunes.carvePatch(level, helper.absolutePos(PICKUP_PATCH), partnerRune);
 				})
 				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "never dug in once the patch was there"))
 				.thenExecute(() -> ScuttlerTransit.get(helper.getLevel()).forget(golem.getUUID()))
