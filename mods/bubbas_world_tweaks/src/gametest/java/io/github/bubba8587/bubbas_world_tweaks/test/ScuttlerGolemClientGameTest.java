@@ -179,20 +179,30 @@ public class ScuttlerGolemClientGameTest implements FabricClientGameTest {
 		shot(context, gx, y, gz, -60.0F, 2.6, 1.2, 22.0F, "scuttler-carrying-side");
 		shot(context, gx, y, gz, 140.0F, 2.2, 1.6, 35.0F, "scuttler-carrying-back");
 
-		// A route: pickup barrel on sculk to the west, drop-off sculk to the east, a 2x2 sculk patch under the golem and one by the drop-off
+		// Two rune-matched 2x2 sculk patches and ceiling rune blocks over pickup and drop-off spots
 		BlockPos pickup = new BlockPos(x - 3, y, z);
-		BlockPos dropoff = new BlockPos(x + 3, y - 1, z);
-		server.runCommand("setblock %d %d %d minecraft:sculk".formatted(pickup.getX(), pickup.getY() - 1, pickup.getZ()));
+		BlockPos dropoff = new BlockPos(x + 3, y, z);
+		BlockPos patch1 = new BlockPos(x - 1, y - 1, z - 1);
+		BlockPos patch2 = new BlockPos(x + 1, y - 1, z + 1);
 		server.runCommand("setblock %d %d %d minecraft:barrel[facing=up]".formatted(pickup.getX(), pickup.getY(), pickup.getZ()));
-		server.runCommand("setblock %d %d %d minecraft:sculk".formatted(dropoff.getX(), dropoff.getY(), dropoff.getZ()));
-		server.runCommand("fill %d %d %d %d %d %d minecraft:sculk".formatted(x - 1, y - 1, z - 1, x, y - 1, z));
-		server.runCommand("fill %d %d %d %d %d %d minecraft:sculk".formatted(x + 1, y - 1, z + 1, x + 2, y - 1, z + 2));
+		server.runCommand("setblock %d %d %d minecraft:stone".formatted(pickup.getX(), pickup.getY() + 3, pickup.getZ()));
+		server.runCommand("setblock %d %d %d minecraft:stone".formatted(dropoff.getX(), dropoff.getY() + 3, dropoff.getZ()));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:sculk".formatted(patch1.getX(), patch1.getY(), patch1.getZ(), patch1.getX() + 1, patch1.getY(), patch1.getZ() + 1));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:sculk".formatted(patch2.getX(), patch2.getY(), patch2.getZ(), patch2.getX() + 1, patch2.getY(), patch2.getZ() + 1));
 		server.runOnServer(s -> {
+			net.minecraft.server.level.ServerLevel level = s.overworld();
+			TestScuttlerRunes.carve(level, patch1, net.minecraft.core.Direction.UP, 1);
+			TestScuttlerRunes.carve(level, patch2, net.minecraft.core.Direction.UP, 1);
+			TestScuttlerRunes.carve(level, pickup.above(3), net.minecraft.core.Direction.DOWN, 0);
+			TestScuttlerRunes.carve(level, dropoff.above(3), net.minecraft.core.Direction.DOWN, 0);
+			if (level.getBlockEntity(pickup) instanceof net.minecraft.world.Container barrel) {
+				for (int i = 0; i < barrel.getContainerSize(); i++) {
+					barrel.setItem(i, new ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 64));
+				}
+			}
 			ScuttlerGolem g = golem(s);
-			ItemStack held = g.carried();
 			g.setCarried(ItemStack.EMPTY);
-			g.setRoute(pickup, dropoff);
-			g.setCarried(held);
+			g.assignHomePatch(level, patch1);
 		});
 		waitFor(context, server, g -> g.phase() == ScuttlerGolem.State.SINKING && g.sunk(0.0F) > 0.0F, "never started sinking");
 		context.waitTicks(MID_TICKS);

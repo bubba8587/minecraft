@@ -442,14 +442,25 @@ final class BusyScene {
 		BlockPos pickup = b.offset(1, 2, 1);
 		BlockPos dropoff = b.offset(6, 1, 6);
 		set(s, pickup.below(), Blocks.SCULK);
+		BlockPos patch1 = b.offset(2, 0, 1);
+		BlockPos patch2 = b.offset(4, 0, 6);
 		set(s, pickup, Blocks.BARREL);
-		set(s, dropoff, Blocks.SCULK);
+		set(s, pickup.above(3), Blocks.STONE);
+		set(s, dropoff.above(4), Blocks.STONE);
 		for (int dx = 0; dx <= 1; dx++) {
 			for (int dz = 0; dz <= 1; dz++) {
-				set(s, b.offset(2 + dx, 0, 1 + dz), Blocks.SCULK);
-				set(s, b.offset(4 + dx, 0, 6 + dz), Blocks.SCULK);
+				set(s, patch1.offset(dx, 0, dz), Blocks.SCULK);
+				set(s, patch2.offset(dx, 0, dz), Blocks.SCULK);
 			}
 		}
+		io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.carve(level, patch1, Direction.UP, 0);
+		io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.carve(level, patch2, Direction.UP, 0);
+		io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.carve(level, pickup.above(3), Direction.DOWN, 1);
+		io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.carve(level, dropoff.above(4), Direction.DOWN, 1);
+		io.github.bubba8587.bubbas_world_tweaks.api.ScuttlerRunes.onCarved(level, null, patch1, Direction.UP);
+		io.github.bubba8587.bubbas_world_tweaks.api.ScuttlerRunes.onCarved(level, null, patch2, Direction.UP);
+		io.github.bubba8587.bubbas_world_tweaks.api.ScuttlerRunes.onCarved(level, null, pickup.above(3), Direction.DOWN);
+		io.github.bubba8587.bubbas_world_tweaks.api.ScuttlerRunes.onCarved(level, null, dropoff.above(4), Direction.DOWN);
 		if (level.getBlockEntity(pickup) instanceof BarrelBlockEntity barrel) {
 			for (int i = 0; i < barrel.getContainerSize(); i++) {
 				barrel.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
@@ -459,7 +470,7 @@ final class BusyScene {
 		BlockPos sAt = b.offset(2, 1, 1);
 		scuttler.snapTo(sAt.getX() + 0.5, sAt.getY(), sAt.getZ() + 0.5, 0.0F, 0.0F);
 		level.addFreshEntity(scuttler);
-		scuttler.setRoute(pickup, dropoff);
+		scuttler.assignHomePatch(level, patch1);
 		// Tether, cycling between two lodestones with a pig on its lead
 		BlockPos lodeA = s.at(70, 0, 58);
 		BlockPos lodeB = s.at(74, 0, 62);

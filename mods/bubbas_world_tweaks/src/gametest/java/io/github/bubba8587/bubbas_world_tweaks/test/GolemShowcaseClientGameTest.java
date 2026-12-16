@@ -313,8 +313,9 @@ public class GolemShowcaseClientGameTest implements FabricClientGameTest {
 		int y = server.computeOnServer(s -> surface(s.overworld(), x, z));
 		pad(server, x - 2, z - 2, x + 4, z + 2, y);
 		BlockPos pickup = new BlockPos(x, y, z);
-		server.runCommand("setblock %d %d %d minecraft:sculk".formatted(x, y - 1, z));
+		BlockPos patch1 = new BlockPos(x + 2, y - 1, z);
 		server.runCommand("setblock %d %d %d minecraft:barrel[facing=up]".formatted(x, y, z));
+		server.runCommand("setblock %d %d %d minecraft:stone".formatted(x, y + 3, z));
 		server.runCommand("fill %d %d %d %d %d %d minecraft:sculk".formatted(x + 2, y - 1, z, x + 3, y - 1, z + 1));
 		server.runOnServer(s -> {
 			if (s.overworld().getBlockEntity(pickup) instanceof net.minecraft.world.Container barrel) {
@@ -326,8 +327,9 @@ public class GolemShowcaseClientGameTest implements FabricClientGameTest {
 
 		int dy = server.computeOnServer(s -> surface(s.overworld(), dx, dz));
 		pad(server, dx - 2, dz - 1, dx + 4, dz + 3, dy);
-		BlockPos dropoff = new BlockPos(dx, dy - 1, dz);
-		server.runCommand("setblock %d %d %d minecraft:sculk".formatted(dx, dy - 1, dz));
+		BlockPos dropoff = new BlockPos(dx, dy, dz);
+		BlockPos patch2 = new BlockPos(dx + 2, dy - 1, dz);
+		server.runCommand("setblock %d %d %d minecraft:stone".formatted(dx, dy + 3, dz));
 		server.runCommand("fill %d %d %d %d %d %d minecraft:sculk".formatted(dx + 2, dy - 1, dz, dx + 3, dy - 1, dz + 1));
 		server.runCommand("setblock %d %d %d minecraft:barrel[facing=up]".formatted(dx - 1, dy, dz + 1));
 		server.runCommand("setblock %d %d %d minecraft:lantern".formatted(dx - 1, dy + 1, dz + 1));
@@ -336,9 +338,12 @@ public class GolemShowcaseClientGameTest implements FabricClientGameTest {
 		server.runCommand("summon bubbas_world_tweaks:scuttler_golem %.1f %d %.1f {Rotation:[90f,0f]}".formatted(x + 3.0, y, z + 1.0));
 		context.waitTicks(5);
 		server.runOnServer(s -> {
-			if (!scuttlerGolem(s).setRoute(pickup, dropoff)) {
-				throw new AssertionError("scuttler route refused");
-			}
+			net.minecraft.server.level.ServerLevel level = s.overworld();
+			TestScuttlerRunes.carve(level, patch1, net.minecraft.core.Direction.UP, 2);
+			TestScuttlerRunes.carve(level, patch2, net.minecraft.core.Direction.UP, 2);
+			TestScuttlerRunes.carve(level, pickup.above(3), net.minecraft.core.Direction.DOWN, 0);
+			TestScuttlerRunes.carve(level, dropoff.above(3), net.minecraft.core.Direction.DOWN, 0);
+			scuttlerGolem(s).assignHomePatch(level, patch1);
 		});
 
 		// Hauling the barrel to its patch

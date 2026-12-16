@@ -129,18 +129,24 @@ public final class WorldTweaksTuning {
 	public static final int SCUTTLER_SURFACE_TICKS = 30;
 	/** The beat it stands still between surfacing, setting down, picking up and sinking. */
 	public static final int SCUTTLER_PAUSE_TICKS = 25;
-	/** How far from a station (across, and up or down) its 2x2 sculk patch may be. */
-	public static final int SCUTTLER_PATCH_RADIUS = 4;
+	/** How far from a 2x2 sculk patch (across, and up or down) its barrel stations may sit. */
+	public static final int SCUTTLER_STATION_RADIUS = 5;
+	public static final int SCUTTLER_PATCH_RADIUS = 5;
+	/** Ceiling rune height above a barrel's floor spot (min 2 = 1 air block above barrel; max 5 = 4 air blocks). */
+	public static final int SCUTTLER_CEILING_MIN = 2;
+	public static final int SCUTTLER_CEILING_MAX = 5;
+	/** Maximum barrel stations managed per 2x2 sculk patch. */
+	public static final int SCUTTLER_MAX_BARRELS = 8;
+	/** How long a freshly carved ceiling rune glows to confirm registration (ticks). */
+	public static final int SCUTTLER_CARVE_GLOW_TICKS = 40;
 	/** How long it waits with a barrel (at a blocked drop-off, for a patch, to put it back) before bringing it back or setting it down beside itself. */
 	public static final int SCUTTLER_RETURN_TICKS = 400;
 	public static final int SCUTTLER_PATCH_HEIGHT = 2;
-	/** How close to its pickup it must stand to take the barrel; farther than the walk limit it travels underground instead. */
+	/** How close to its barrel spot it must stand to lift or set it down. */
 	public static final double SCUTTLER_REACH = 2.5;
-	/** How often it checks its pickup, a blocked drop-off, and an unloaded arrival chunk (ticks). */
+	/** How often it checks its stations, a blocked drop-off, and an unloaded arrival chunk (ticks). */
 	public static final int SCUTTLER_CHECK_TICKS = 10;
 	public static final int SCUTTLER_UNLOADED_RECHECK_TICKS = 20;
-	/** How long a route click stays open (ticks). */
-	public static final int SCUTTLER_LINK_TICKS = 600;
 	/** A walk gives up after this long; a patch or station it can't path to this many times is skipped this long. */
 	public static final int SCUTTLER_WALK_TICKS = 400;
 	public static final int SCUTTLER_WALK_FAILS = 4;

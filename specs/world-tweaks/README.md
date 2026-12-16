@@ -32,7 +32,7 @@ Other golem ideas pitched to the owner and not picked (2026-11-27/28): magma gol
 ## Open (owner)
 
 - Amethyst Golem numbers: recording cap 5 min, beat 1 s, wind chime floor 2.
-- Scuttler Golem stations (the placeholder in [its part](scuttler-golem.md)) and hitbox width.
+- Scuttler Golem hitbox width.
 - How often a magma spot bubbles and erupts, and the boost numbers (all builder's starting values in [lava](lava.md)).
 - Whether the bubbles should be brighter (they're subtle from a medium distance).
 - Deep-sea fortresses: [its open items](deepsea-fortresses.md#open-items).

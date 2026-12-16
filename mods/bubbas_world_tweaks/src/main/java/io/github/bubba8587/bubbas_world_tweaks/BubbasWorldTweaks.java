@@ -5,7 +5,7 @@ import io.github.bubba8587.bubbas_world_tweaks.fortress.DeepseaFortresses;
 import io.github.bubba8587.bubbas_world_tweaks.glimmer.Glimmers;
 import io.github.bubba8587.bubbas_world_tweaks.golem.AmethystGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolems;
-import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations;
+import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerNetwork;
 import io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerCooking;
 import io.github.bubba8587.bubbas_world_tweaks.golem.stoker.StokerGolems;
@@ -51,14 +51,13 @@ public class BubbasWorldTweaks implements ModInitializer {
 		Glimmers.initialize();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			StokerCooking.clearCache();
-			ScuttlerStations.clearAll();
+			ScuttlerNetwork.clearTransient();
 			RopeSwingPhysics.clearAll();
 			TetherLead.clearAll();
 			io.github.bubba8587.bubbas_world_tweaks.lava.GeyserRides.clearAll();
 		});
 		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> StokerCooking.clearCache());
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-			ScuttlerStations.clearPlayer(handler.player.getUUID());
 			RopeSwingPhysics.unregisterSwing(handler.player);
 			TetherLead.unregister(handler.player);
 			io.github.bubba8587.bubbas_world_tweaks.lava.GeyserRides.clearPlayer(handler.player.getUUID());

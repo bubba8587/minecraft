@@ -56,6 +56,7 @@ public class BubbasTotemsArtifacts implements ModInitializer {
 		TotemsLoot.initialize();
 		io.github.bubba8587.bubbas_totems_artifacts.relic.Relics.initialize();
 		io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselPick.initialize();
+		io.github.bubba8587.bubbas_totems_artifacts.compat.ScuttlerRunesBridge.initialize();
 		// Cairn offering and enderman kinship, through Reworked Mobs.
 		SleeperHook.get().setUpEndermen(() -> new ItemStack(ModItems.TOTEM_OF_THE_BEGINNING), TotemOfTheEndItem::held);
 	}

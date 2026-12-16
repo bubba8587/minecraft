@@ -1,69 +1,248 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.golem.scuttler;
 
-import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.function.Predicate;
 
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
+import io.github.bubba8587.bubbas_world_tweaks.api.ScuttlerRunes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Placeholder stations: what counts as a pickup and a drop-off, when a barrel is ready, where the golem stands,
- * and the click-click-click route setup.
+ * Rune-addressed Scuttler stations: 2x2 sculk patches carved with 1-4 runes as patch addresses, ceiling runes 2-5
+ * blocks above floor barrel spots within 5 blocks of a patch, ready-barrel checks, and stand spots.
  */
 public final class ScuttlerStations {
 	private static final String DELIVERED_KEY = "bubbas_world_tweaks:scuttler_delivered";
 	private static final String DELIVERED_POWERED_KEY = "bubbas_world_tweaks:scuttler_delivered_powered";
-	private static final Map<UUID, Link> LINKS = new HashMap<>();
+
+	/** One rune-marked barrel spot under a ceiling block. */
+	public record BarrelStation(int rune, BlockPos ceiling, BlockPos spot) {
+	}
 
 	private ScuttlerStations() {
 	}
 
-	/** A route being set: which golem, the pickup once clicked, and when the setup lapses. */
-	private record Link(UUID golem, ResourceKey<Level> dimension, @Nullable BlockPos pickup, long expires) {
+	// --- 2x2 Sculk patches & addresses ---
+
+	private static final BlockPos[] PATCH_OFFSETS = {
+			BlockPos.ZERO, new BlockPos(1, 0, 0), new BlockPos(0, 0, 1), new BlockPos(1, 0, 1)
+	};
+	private static final BlockPos[] CORNER_OFFSETS = {
+			BlockPos.ZERO, new BlockPos(-1, 0, 0), new BlockPos(0, 0, -1), new BlockPos(-1, 0, -1)
+	};
+
+	/** Whether all four blocks of the 2x2 patch are still sculk (even if temporarily covered on top). */
+	public static boolean hasSculkBase(Level level, BlockPos corner) {
+		for (BlockPos off : PATCH_OFFSETS) {
+			if (!level.getBlockState(corner.offset(off)).is(Blocks.SCULK)) {
+				return false;
+			}
+		}
+		return true;
 	}
 
-	// --- Stations ---
-
-	/** Pickup: a barrel standing on a sculk block (the barrel's position). */
-	public static boolean isPickup(Level level, BlockPos barrel) {
-		return level.getBlockState(barrel).is(Blocks.BARREL) && level.getBlockState(barrel.below()).is(Blocks.SCULK);
+	/** A valid 2x2 sculk patch: four level sculk blocks with nothing solid or liquid above each. */
+	public static boolean isPatch(Level level, BlockPos corner) {
+		for (BlockPos off : PATCH_OFFSETS) {
+			BlockPos pos = corner.offset(off);
+			if (!level.getBlockState(pos).is(Blocks.SCULK)) {
+				return false;
+			}
+			BlockState above = level.getBlockState(pos.above());
+			if (!above.getCollisionShape(level, pos.above()).isEmpty() || !above.getFluidState().isEmpty()) {
+				return false;
+			}
+		}
+		return true;
 	}
 
-	/** Drop-off: a bare sculk block with air above (the sculk's position). */
-	public static boolean isDropoff(Level level, BlockPos sculk) {
-		return level.getBlockState(sculk).is(Blocks.SCULK) && level.getBlockState(sculk.above()).isAir();
+	/** The 4 sculk block positions of a 2x2 patch from its north-west corner. */
+	public static List<BlockPos> patchBlocks(BlockPos corner) {
+		return List.of(corner.immutable(), corner.offset(1, 0, 0), corner.offset(0, 0, 1), corner.offset(1, 0, 1));
 	}
+
+	/** Rotation-free patch address: sorted list of the 1-4 runes carved on top of the 2x2 sculk patch. */
+	public static List<Integer> patchAddress(Level level, BlockPos corner) {
+		List<Integer> runes = new ArrayList<>(4);
+		for (BlockPos pos : patchBlocks(corner)) {
+			int r = ScuttlerRunes.at(level, pos, Direction.UP);
+			if (r >= 0) {
+				runes.add(r);
+			}
+		}
+		runes.sort(Integer::compareTo);
+		return List.copyOf(runes);
+	}
+
+	/** Best valid 2x2 sculk patch containing {@code sculkPos} (most carved top runes, then NW corner order). */
+	public static @Nullable BlockPos findPatchContaining(Level level, BlockPos sculkPos) {
+		BlockPos best = null;
+		int bestCount = -1;
+		for (BlockPos off : CORNER_OFFSETS) {
+			BlockPos corner = sculkPos.offset(off);
+			if (!isPatch(level, corner)) {
+				continue;
+			}
+			int count = patchAddress(level, corner).size();
+			if (count > bestCount || count == bestCount && (best == null || corner.compareTo(best) < 0)) {
+				best = corner.immutable();
+				bestCount = count;
+			}
+		}
+		return best;
+	}
+
+	/** Nearest valid 2x2 sculk patch within {@code radius}; prefers patches with a carved address when {@code requireCarved} is false. */
+	public static @Nullable BlockPos findNearestPatch(Level level, BlockPos centre, int radius, boolean requireCarved, Predicate<BlockPos> skip) {
+		Set<BlockPos> seen = new HashSet<>();
+		BlockPos bestCarved = null;
+		double bestCarvedDist = Double.MAX_VALUE;
+		BlockPos bestAny = null;
+		double bestAnyDist = Double.MAX_VALUE;
+		for (BlockPos pos : BlockPos.betweenClosed(
+				centre.offset(-radius, -WorldTweaksTuning.SCUTTLER_PATCH_HEIGHT, -radius),
+				centre.offset(radius, WorldTweaksTuning.SCUTTLER_PATCH_HEIGHT, radius))) {
+			if (!level.getBlockState(pos).is(Blocks.SCULK)) {
+				continue;
+			}
+			for (BlockPos off : CORNER_OFFSETS) {
+				BlockPos corner = pos.offset(off).immutable();
+				if (!seen.add(corner) || skip.test(corner) || !isPatch(level, corner)) {
+					continue;
+				}
+				double d = corner.offset(1, 0, 1).distSqr(centre);
+				boolean carved = !patchAddress(level, corner).isEmpty();
+				if (carved && d < bestCarvedDist) {
+					bestCarved = corner;
+					bestCarvedDist = d;
+				}
+				if (!requireCarved && d < bestAnyDist) {
+					bestAny = corner;
+					bestAnyDist = d;
+				}
+			}
+		}
+		return bestCarved != null ? bestCarved : bestAny;
+	}
+
+	// --- Ceiling-above-barrel stations ---
 
 	/**
-	 * The pickup's barrel is ready to go: full (comparator 15) or powered. One a Scuttler delivered waits for its contents to
+	 * Resolves the ground-level barrel spot directly under a ceiling block (2 to 5 blocks down, with at least 1 air
+	 * block above the barrel and a sturdy floor under it), or null if blocked or too far.
+	 */
+	public static @Nullable BlockPos barrelSpotUnder(Level level, BlockPos ceilingPos) {
+		if (!level.getBlockState(ceilingPos.below()).isAir()) {
+			return null;
+		}
+		for (int dy = WorldTweaksTuning.SCUTTLER_CEILING_MIN; dy <= WorldTweaksTuning.SCUTTLER_CEILING_MAX; dy++) {
+			BlockPos spot = ceilingPos.below(dy);
+			BlockState at = level.getBlockState(spot);
+			BlockPos floor = spot.below();
+			BlockState below = level.getBlockState(floor);
+			if (at.is(Blocks.BARREL)) {
+				return below.isFaceSturdy(level, floor, Direction.UP) ? spot.immutable() : null;
+			}
+			if (at.isAir()) {
+				if (below.is(Blocks.BARREL) || below.isAir()) {
+					continue;
+				}
+				if (below.isFaceSturdy(level, floor, Direction.UP)) {
+					return spot.immutable();
+				}
+				return null;
+			}
+			return null;
+		}
+		return null;
+	}
+
+	/** Whether {@code barrelSpot} is within 5 blocks horizontally (and ±2 vertically) of the 2x2 patch, and not on top of it. */
+	public static boolean inStationRange(BlockPos patchCorner, BlockPos barrelSpot) {
+		int minX = patchCorner.getX();
+		int maxX = patchCorner.getX() + 1;
+		int minZ = patchCorner.getZ();
+		int maxZ = patchCorner.getZ() + 1;
+		int dx = barrelSpot.getX() < minX ? minX - barrelSpot.getX() : Math.max(0, barrelSpot.getX() - maxX);
+		int dz = barrelSpot.getZ() < minZ ? minZ - barrelSpot.getZ() : Math.max(0, barrelSpot.getZ() - maxZ);
+		if (Math.max(dx, dz) > WorldTweaksTuning.SCUTTLER_STATION_RADIUS) {
+			return false;
+		}
+		if (dx == 0 && dz == 0 && barrelSpot.getY() == patchCorner.getY() + 1) {
+			return false;
+		}
+		return Math.abs(barrelSpot.getY() - (patchCorner.getY() + 1)) <= WorldTweaksTuning.SCUTTLER_PATCH_HEIGHT;
+	}
+
+	/** Up to 8 rune-marked barrel spots around a 2x2 sculk patch, sorted deterministically by distance then position. */
+	public static List<BarrelStation> barrelStations(Level level, BlockPos patchCorner) {
+		int scan = WorldTweaksTuning.SCUTTLER_STATION_RADIUS + WorldTweaksTuning.SCUTTLER_CEILING_MAX + WorldTweaksTuning.SCUTTLER_PATCH_HEIGHT + 1;
+		List<ScuttlerRunes.Face> faces = ScuttlerRunes.near(level, patchCorner, scan);
+		List<BarrelStation> found = new ArrayList<>();
+		for (ScuttlerRunes.Face f : faces) {
+			if (f.face() != Direction.DOWN || f.rune() < 0) {
+				continue;
+			}
+			BlockPos spot = barrelSpotUnder(level, f.pos());
+			if (spot != null && inStationRange(patchCorner, spot)) {
+				found.add(new BarrelStation(f.rune(), f.pos().immutable(), spot));
+			}
+		}
+		double cx = patchCorner.getX() + 1.0;
+		double cz = patchCorner.getZ() + 1.0;
+		found.sort(Comparator
+				.comparingDouble((BarrelStation s) -> {
+					double ddx = s.spot().getX() + 0.5 - cx;
+					double ddz = s.spot().getZ() + 0.5 - cz;
+					return ddx * ddx + ddz * ddz;
+				})
+				.thenComparing(BarrelStation::spot));
+		Map<BlockPos, BarrelStation> deduped = new LinkedHashMap<>();
+		for (BarrelStation s : found) {
+			if (deduped.size() >= WorldTweaksTuning.SCUTTLER_MAX_BARRELS) {
+				break;
+			}
+			deduped.putIfAbsent(s.spot(), s);
+		}
+		return List.copyOf(deduped.values());
+	}
+
+	/** Whether a barrel spot is empty and ready to receive a barrel. */
+	public static boolean isEmptySpot(Level level, BlockPos spot) {
+		BlockPos floor = spot.below();
+		return level.getBlockState(spot).isAir() && level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP);
+	}
+
+	/** Whether a barrel stands at {@code spot}. */
+	public static boolean hasBarrel(Level level, BlockPos spot) {
+		return level.getBlockState(spot).is(Blocks.BARREL);
+	}
+
+	// --- Ready barrel & delivered mark ---
+
+	/**
+	 * The barrel is ready to go: full (comparator 15) or powered. One a Scuttler delivered waits for its contents to
 	 * change or for power to come on (having been off since it arrived).
 	 */
 	public static boolean isReady(Level level, BlockPos pos) {
@@ -109,7 +288,6 @@ public final class ScuttlerStations {
 		barrel.setChanged();
 	}
 
-	/** A barrel's contents as one number. */
 	private static int contents(BarrelBlockEntity barrel) {
 		int hash = 1;
 		for (int slot = 0; slot < barrel.getContainerSize(); slot++) {
@@ -119,49 +297,9 @@ public final class ScuttlerStations {
 		return hash;
 	}
 
-	/** Where a barrel sits at a drop-off. */
-	public static BlockPos barrelSpot(BlockPos dropoff) {
-		return dropoff.above();
-	}
+	// --- Particles & stand spots ---
 
-	/**
-	 * The nearest 2x2 patch of open sculk near a station, as its north-west corner block (see {@link #isPatch}), skipping corners
-	 * {@code skip} rules out.
-	 */
-	public static @Nullable BlockPos patchNear(Level level, BlockPos station, BlockPos pickup, BlockPos dropoff, Predicate<BlockPos> skip) {
-		return level.findBlocksInBoxByManhattanDistance(station, WorldTweaksTuning.SCUTTLER_PATCH_RADIUS, WorldTweaksTuning.SCUTTLER_PATCH_HEIGHT)
-				.filterState(state -> state.is(Blocks.SCULK))
-				.findFirst((pos, state) -> !skip.test(pos) && isPatch(level, pos, pickup, dropoff))
-				.map(BlockPos::immutable)
-				.orElse(null);
-	}
-
-	public static @Nullable BlockPos patchNear(Level level, BlockPos station, BlockPos pickup, BlockPos dropoff) {
-		return patchNear(level, station, pickup, dropoff, pos -> false);
-	}
-
-	/**
-	 * A patch: four sculk blocks level with each other, {@code corner} the north-west one, with room to stand on each (nothing solid
-	 * or liquid above), and neither the pickup's sculk nor the drop-off among them.
-	 */
-	public static boolean isPatch(Level level, BlockPos corner, BlockPos pickup, BlockPos dropoff) {
-		BlockPos pickupSculk = pickup.below();
-		for (int dx = 0; dx <= 1; dx++) {
-			for (int dz = 0; dz <= 1; dz++) {
-				BlockPos pos = corner.offset(dx, 0, dz);
-				if (pos.equals(pickupSculk) || pos.equals(dropoff) || !level.getBlockState(pos).is(Blocks.SCULK)) {
-					return false;
-				}
-				BlockState above = level.getBlockState(pos.above());
-				if (!above.getCollisionShape(level, pos.above()).isEmpty() || !above.getFluidState().isEmpty()) {
-					return false;
-				}
-			}
-		}
-		return true;
-	}
-
-	/** Sculk charge sparks over a patch, so the player sees which one a route uses. */
+	/** Sculk charge sparks over a patch. */
 	public static void showPatch(ServerLevel level, @Nullable BlockPos corner) {
 		if (corner == null) {
 			return;
@@ -170,7 +308,7 @@ public final class ScuttlerStations {
 				0.01);
 	}
 
-	/** A free spot beside a station's barrel (level with it, then one lower, then one higher), or above it. */
+	/** A free spot beside a barrel (level with it, then one lower, then one higher), or above it. */
 	public static BlockPos standSpot(Level level, BlockPos barrel) {
 		for (int dy : new int[] {0, -1, 1}) {
 			for (Direction dir : Direction.Plane.HORIZONTAL) {
@@ -183,7 +321,7 @@ public final class ScuttlerStations {
 		return barrel.above();
 	}
 
-	/** Every free spot beside a station's barrel (level with it, one lower or one higher). */
+	/** Every free spot beside a barrel (level with it, one lower or one higher). */
 	public static Set<BlockPos> standSpots(Level level, BlockPos barrel) {
 		Set<BlockPos> spots = new HashSet<>();
 		for (int dy : new int[] {0, -1, 1}) {
@@ -202,103 +340,5 @@ public final class ScuttlerStations {
 		BlockState below = level.getBlockState(spot.below());
 		return at.getCollisionShape(level, spot).isEmpty() && at.getFluidState().isEmpty()
 				&& below.isFaceSturdy(level, spot.below(), Direction.UP);
-	}
-
-	// --- Route setup ---
-
-	/** Right-click on the golem: the next two block clicks set its pickup and drop-off. */
-	public static void startLink(ServerLevel level, Player player, ScuttlerGolem golem) {
-		if (golem.isCarrying()) {
-			tell(level, player, "busy", true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
-			return;
-		}
-		LINKS.put(player.getUUID(), new Link(golem.getUUID(), level.dimension(), null,
-				level.getGameTime() + WorldTweaksTuning.SCUTTLER_LINK_TICKS));
-		tell(level, player, "pick_pickup", false, SoundEvents.SCULK_CLICKING, 1.0F);
-	}
-
-	/** Block clicks during route setup (specs/world-tweaks/scuttler-golem.md "Route clicks"). */
-	public static InteractionResult onUseBlock(Player player, Level world, InteractionHand hand, BlockHitResult hit) {
-		if (!(world instanceof ServerLevel level) || hand != InteractionHand.MAIN_HAND) {
-			return InteractionResult.PASS;
-		}
-		Link link = LINKS.get(player.getUUID());
-		if (link == null) {
-			return InteractionResult.PASS;
-		}
-		BlockPos pos = hit.getBlockPos();
-		BlockState state = level.getBlockState(pos);
-		if (level.getGameTime() > link.expires() || player.isSecondaryUseActive() || !player.getMainHandItem().isEmpty()
-				|| !state.is(Blocks.BARREL) && !state.is(Blocks.SCULK)) {
-			LINKS.remove(player.getUUID());
-			return InteractionResult.PASS;
-		}
-		if (!level.dimension().equals(link.dimension())) {
-			return fail(level, player, "other_dimension");
-		}
-		if (link.pickup() == null) {
-			if (!isPickup(level, pos)) {
-				return fail(level, player, "not_pickup");
-			}
-			if (patchNear(level, pos, pos, pos.below()) == null) {
-				return fail(level, player, "no_pickup_patch");
-			}
-			LINKS.put(player.getUUID(), new Link(link.golem(), link.dimension(), pos.immutable(), link.expires()));
-			tell(level, player, "pick_dropoff", false, SoundEvents.SCULK_CLICKING, 1.3F);
-			return InteractionResult.SUCCESS;
-		}
-		if (!isDropoff(level, pos)) {
-			return fail(level, player, "not_dropoff");
-		}
-		if (patchNear(level, pos, link.pickup(), pos) == null) {
-			return fail(level, player, "no_dropoff_patch");
-		}
-		if (patchNear(level, link.pickup(), link.pickup(), pos) == null) {
-			return fail(level, player, "no_pickup_patch");
-		}
-		if (!(level.getEntity(link.golem()) instanceof ScuttlerGolem golem)) {
-			return fail(level, player, "golem_gone");
-		}
-		if (!golem.setRoute(link.pickup(), pos.immutable())) {
-			return fail(level, player, "busy");
-		}
-		LINKS.remove(player.getUUID());
-		showPatch(level, patchNear(level, link.pickup(), link.pickup(), pos));
-		showPatch(level, patchNear(level, pos, link.pickup(), pos));
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.PLAYERS, 1.0F, 1.0F);
-		return InteractionResult.SUCCESS;
-	}
-
-	/** A wrong station click: the hint, and the setup ends (only this one click is used up). */
-	private static InteractionResult fail(ServerLevel level, Player player, String key) {
-		LINKS.remove(player.getUUID());
-		tell(level, player, key, true, SoundEvents.SCULK_CLICKING_STOP, 0.8F);
-		return InteractionResult.SUCCESS;
-	}
-
-	/** Whether this player is setting a route (tests). */
-	public static boolean isLinking(Player player) {
-		return LINKS.containsKey(player.getUUID());
-	}
-
-	/** Drops one player's pending route setup (disconnect). */
-	public static void clearPlayer(UUID player) {
-		LINKS.remove(player);
-	}
-
-	/** Drops all pending route setups (server stop). */
-	public static void clearAll() {
-		LINKS.clear();
-	}
-
-	/** A setup step: its prompt and sound; a refusal (warn): the sound and a puff of smoke, no text. */
-	private static void tell(ServerLevel level, Player player, String key, boolean warn, SoundEvent sound, float pitch) {
-		if (warn) {
-			net.minecraft.world.phys.Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.8));
-			level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, at.x, at.y - 0.2, at.z, 6, 0.1, 0.1, 0.1, 0.01);
-		} else {
-			player.sendOverlayMessage(Component.translatable("message.bubbas_world_tweaks.scuttler." + key));
-		}
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, pitch);
 	}
 }

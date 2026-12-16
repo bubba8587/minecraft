@@ -29,55 +29,39 @@ A **Scuttler Golem** is a small sculk ant that carries a whole barrel, with ever
 
 ### Stations
 
-- **Pickup:** a barrel standing on a sculk block.
-- **Drop-off:** a bare sculk block with air above it.
-- **Sculk patch:** each station needs a 2x2 patch of sculk blocks, with nothing solid above it, within 4 blocks. The golem can only dig in and come up through these patches.
-- Both must be in the golem's dimension.
+Scuttler Golems route barrels automatically using **Chisel** runes (from [[Bubba's Totems & Artifacts]]):
 
-### Setting a route
+- **Sculk patch address:** lay a **2x2 patch of sculk blocks** flush in the floor with nothing solid or liquid above it, and carve **1 to 4 runes** onto its top faces. Matching the same set of runes on two 2x2 sculk patches anywhere in the same dimension links them together, regardless of rotation or corner order.
+- **Ceiling barrel spots:** carve **1 rune** on the **underside** of any full ceiling block **2 to 5 blocks above the floor** (leaving at least 1 air block above the barrel) within **5 blocks** of the 2x2 patch. The floor block directly underneath that ceiling rune is that rune's barrel spot — barrels sit right on the ground.
+- One Scuttler Golem manages up to **8 barrel spots** around its 2x2 sculk patch.
+- **Assigning a Scuttler:** build or lead a Scuttler Golem beside a carved 2x2 sculk patch and it automatically adopts that patch. No click-linking is needed.
 
-1. Right-click the golem with an empty hand.
-2. Right-click the pickup barrel. The barrel doesn't open.
-3. Right-click the drop-off sculk.
+### Rune glow
 
-- A line above the hotbar says what to click next, and each step clicks like sculk; a finished route plays the sculk catalyst bloom.
-- Clicking the wrong barrel or sculk, or a station with no sculk patch near it, makes a stop click with a puff of smoke and ends the setup; right-click the golem to start again.
-- Any other click (another block, sneaking, or with an item in hand) ends the setup and works as normal.
-- When the route is set, sculk sparks show the patch it will use at each end.
-- A golem carrying a barrel can't be given a new route until it has delivered it.
-- The setup lapses after 30 seconds.
+- **Sculk patch runes** glow bright white on the dark sculk from the moment you carve them until the route is ready (a Scuttler is assigned and a matching partner patch exists). Once ready and idle, they dim — then light up again whenever a Scuttler is actively sinking into or surfacing from that patch, or if the route becomes unstaffed.
+- **Ceiling runes** stay dim while idle. When freshly carved within range of a patch, they glow for 2 seconds with enchanting glyphs drifting down to the floor spot below (plus a sculk click) to confirm the spot, and glow again while a Scuttler is actively picking up or delivering there.
 
 ## Behavior
 
-- With a route, it stays beside its pickup, walking back to it if it wanders off.
-- When the pickup barrel is **full** (every slot a full stack, a comparator's 15) or gets a **redstone signal**, it lifts the whole barrel off the sculk and carries it on its back. The barrel's contents, name and lock go with it.
+- With a home patch, it stays near the 2x2 sculk patch and checks up to 8 rune-marked barrel spots within 5 blocks.
+- When a barrel under a ceiling rune is **full** (every slot a full stack, a comparator's 15) or gets a **redstone signal**, and a matching-address partner patch has an **empty** floor spot under the same ceiling rune, the Scuttler walks over, lifts the whole barrel (keeping its contents, name and lock), sinks into its 2x2 patch, and travels underground to the partner patch.
+- **Two-way routes:** stations have no fixed pickup or drop-off side. A delivered barrel waits until its contents change or it gets a fresh redstone pulse, so two-way routes never bounce barrels back and forth.
 - **Underground travel:**
-  - it walks onto the sculk patch by its pickup and digs in, in sculk crumbs and soul wisps, and is gone after about 1.5 seconds;
-  - it comes up through the sculk patch by the drop-off after about the time it would take to walk there (at least 2 seconds);
-  - the trip doesn't depend on the chunks in between being loaded; if the drop-off's area isn't loaded when it is due, it comes up as soon as the area loads.
-- It climbs out, walks to the drop-off and sets the barrel on the sculk with its lid up, then digs back in at the same patch and returns empty through the patch by its pickup.
-- It pauses for a moment between each step.
-- If a patch it needs is missing or it can't reach it, it tries another patch nearby, or waits until one is there.
-- It doesn't pick up a barrel while its drop-off is blocked or either station has no sculk patch, so it never sets off with a barrel it can't deliver.
-- If it has lifted the barrel and a patch goes missing before it digs in, it waits about 20 seconds, then puts the barrel back on the pickup.
-- If the patch by the drop-off is covered when it is due, it stays underground until the patch is clear.
-- If the drop-off is still occupied by the last barrel, or its sculk is gone, it waits beside it tapping a leg and sets the barrel down as soon as the spot is clear.
-- If the drop-off is still blocked after about 20 seconds, it brings the barrel back and sets it on the pickup again.
-- If it can't set the barrel back on the pickup either (the spot is taken or the pickup's sculk is gone), it waits about 20 seconds more, then sets the barrel down on a free spot beside itself, with everything still inside. It never holds on to a barrel permanently.
-- If it can't walk to a station it needs, it treats it as blocked: it brings the barrel back, or sets it down beside itself.
+  - it walks onto its 2x2 sculk patch and digs in, in sculk crumbs and soul wisps, and is gone after about 1.5 seconds;
+  - it comes up through the destination 2x2 sculk patch after about the time it would take to walk there (at least 2 seconds);
+  - the trip doesn't depend on the chunks in between being loaded; if the destination isn't loaded when it is due, it comes up as soon as that chunk loads.
+- It pauses for a moment between every step (lifting, sinking, surfacing, and setting down).
+- If the arrival patch is covered when it is due, it stays underground until the patch is clear.
+- If the destination floor spot is occupied when it arrives, it waits beside it tapping a leg and sets the barrel down as soon as the spot clears.
+- If the drop-off stays blocked after about 20 seconds, it brings the barrel back and puts it on its original spot — or, if that spot is also blocked after another 20 seconds, sets it down on a free spot beside itself so it never holds on to a barrel permanently.
 - **Hit:** it stops, looks at whoever hit it, and runs off for about 3 seconds, then carries on with its trip. Halfway into the ground or climbing out, it finishes first.
-- **On a lead or in a boat:** it stops and holds on to its barrel; let go, it carries on. Pulled on a lead while digging in, it climbs back out.
-- If it is away from its pickup with nothing to carry and can't walk back, it goes home underground through the patch by its drop-off.
+- **On a lead or in a boat:** it stops and holds on to its barrel; let go near a different carved 2x2 patch while empty and it adopts the new patch. Pulled on a lead while digging in, it climbs back out.
 - Its steps, digging and block changes are ordinary vibrations: sculk sensors and wardens hear them.
 
 ## Drops
 
 - Nothing of its own.
 - If it dies carrying a barrel, the barrel drops as an item with all its contents inside; placing it gives them back.
-
-## Notes
-
-- The pickup and drop-off rules are an early version and may change.
 
 ## See also
 

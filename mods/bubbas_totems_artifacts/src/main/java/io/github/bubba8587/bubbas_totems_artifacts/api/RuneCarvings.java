@@ -37,9 +37,21 @@ public final class RuneCarvings {
 		void carved(ServerLevel level, @Nullable Player player, BlockPos pos, Direction face);
 	}
 
+	/** After a block's runes are cleared by breaking or replacing it, on the server. */
+	@FunctionalInterface
+	public interface Cleared {
+		void cleared(ServerLevel level, BlockPos pos);
+	}
+
 	public static final Event<Carved> CARVED = EventFactory.createArrayBacked(Carved.class, listeners -> (level, player, pos, face) -> {
 		for (Carved l : listeners) {
 			l.carved(level, player, pos, face);
+		}
+	});
+
+	public static final Event<Cleared> CLEARED = EventFactory.createArrayBacked(Cleared.class, listeners -> (level, pos) -> {
+		for (Cleared l : listeners) {
+			l.cleared(level, pos);
 		}
 	});
 

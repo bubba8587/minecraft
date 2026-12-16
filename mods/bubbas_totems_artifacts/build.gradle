@@ -10,6 +10,8 @@ dependencies {
 	// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.
 	compileOnly project(':bubbas_reworked_mobs')
 	compileOnly project(':bubbas_reworked_beacons')
+	compileOnly project(':bubbas_world_tweaks')
 	gametestCompileOnly project(':bubbas_reworked_mobs')
 	gametestCompileOnly project(':bubbas_reworked_beacons')
+	gametestCompileOnly project(':bubbas_world_tweaks')
 }

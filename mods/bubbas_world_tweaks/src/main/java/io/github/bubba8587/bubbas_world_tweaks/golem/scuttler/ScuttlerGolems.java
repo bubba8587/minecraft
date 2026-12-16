@@ -25,7 +25,6 @@ import org.jspecify.annotations.Nullable;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 
 /** Scuttler Golem registration, build pattern and event hooks. */
@@ -50,9 +49,11 @@ public final class ScuttlerGolems {
 		FabricDefaultAttributeRegistry.register(SCUTTLER_GOLEM, ScuttlerGolem.createAttributes());
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS)
 				.register(output -> output.insertAfter(Items.COPPER_GOLEM_SPAWN_EGG, SCUTTLER_GOLEM_SPAWN_EGG));
-		ServerTickEvents.END_LEVEL_TICK.register(ScuttlerTransit::tick);
+		ServerTickEvents.END_LEVEL_TICK.register(level -> {
+			ScuttlerTransit.tick(level);
+			ScuttlerNetwork.tick(level);
+		});
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> ScuttlerTransit.chunkLoaded(level, chunk.getPos().pack()));
-		UseBlockCallback.EVENT.register(ScuttlerStations::onUseBlock);
 	}
 
 	public static BlockPattern basePattern() {

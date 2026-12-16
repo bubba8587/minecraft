@@ -81,7 +81,7 @@ public class GolemActionGameTest {
 				.thenWaitUntil(() -> helper.assertTrue(golem.isCarrying(), "did not take the barrel"))
 				.thenExecute(() -> {
 					helper.setBlock(ScuttlerRouteGameTest.DROPOFF.above(), Blocks.BARREL);
-					helper.setBlock(ScuttlerRouteGameTest.PICKUP.below(), Blocks.STONE);
+					helper.setBlock(ScuttlerRouteGameTest.PICKUP, Blocks.STONE);
 				})
 				.thenWaitUntil(() -> helper.assertTrue(ScuttlerRouteGameTest.inTransit(helper, golem), "never dug in"))
 				.thenExecute(() -> ScuttlerTransit.get(level).arriveNow(level, golem.getUUID()))

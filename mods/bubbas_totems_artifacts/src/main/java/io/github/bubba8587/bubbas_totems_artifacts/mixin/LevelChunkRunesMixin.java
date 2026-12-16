@@ -25,6 +25,7 @@ public abstract class LevelChunkRunesMixin {
 		if (old != null && !old.is(state.getBlock()) && level instanceof ServerLevel server && self.hasAttached(ModAttachments.RUNES)) {
 			if (Runes.clear(self, pos)) {
 				io.github.bubba8587.bubbas_totems_artifacts.relic.RunePanel.cleared(server, pos);
+				io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings.CLEARED.invoker().cleared(server, pos);
 			}
 		}
 	}

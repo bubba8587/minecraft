@@ -22,9 +22,9 @@ public class WorldTweaksReports {
 		ScuttlerGolem golem = ScuttlerRouteGameTest.route(helper, true, true);
 		MobTrace trace = MobTrace.start(helper, "scuttler_sculk_broken",
 				"Scuttler lifts a full barrel; at tick 40 the player covers the drop-off's patch and breaks the pickup's sculk.", golem, null, 20)
-				.at(40, "player covers the drop-off patch and breaks the pickup's sculk", () -> {
+				.at(40, "player covers the drop-off patch and blocks the pickup spot", () -> {
 					ScuttlerRouteGameTest.patch(helper, ScuttlerRouteGameTest.DROPOFF_PATCH.above(), Blocks.STONE);
-					helper.setBlock(ScuttlerRouteGameTest.PICKUP.below(), Blocks.STONE);
+					helper.setBlock(ScuttlerRouteGameTest.PICKUP, Blocks.STONE);
 				});
 		helper.startSequence()
 				.thenWaitUntil(() -> helper.assertTrue(golem.isCarrying(), "did not take the barrel"))

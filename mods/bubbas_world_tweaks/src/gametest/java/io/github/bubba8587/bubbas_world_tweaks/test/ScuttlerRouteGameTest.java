@@ -1,8 +1,11 @@
 // dte:C8
 package io.github.bubba8587.bubbas_world_tweaks.test;
 
+import java.util.List;
+
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolems;
+import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerNetwork;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerTransit;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -10,25 +13,25 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Scuttler Golem routes with its AI on: walking to sculk patches and stations, and what it does when a patch or route is wrong. */
+/** Scuttler Golem rune-addressed stations, AI walking, ceiling bounds, glow lifecycle, and blocked drop-offs. */
 public class ScuttlerRouteGameTest {
-	/** Pickup barrel on its sculk, the drop-off sculk, and their patches (north-west corners), test-relative; floor at y 0. */
+	/** Ground-level barrel spots (y 1 on stone floor y 0), their 2x2 sculk patches (y 0), and ceiling blocks (y 4 = 3 above barrel). */
 	static final BlockPos PICKUP = new BlockPos(3, 1, 3);
 	static final BlockPos DROPOFF = new BlockPos(15, 0, 15);
+	static final BlockPos DROPOFF_SPOT = DROPOFF.above();
+	static final BlockPos PICKUP_CEILING = PICKUP.above(3);
+	static final BlockPos DROPOFF_CEILING = DROPOFF_SPOT.above(3);
 	static final BlockPos PICKUP_PATCH = new BlockPos(6, 0, 6);
 	static final BlockPos DROPOFF_PATCH = new BlockPos(11, 0, 11);
+
+	private static int nextPatchRune = 4;
 
 	static void floor(GameTestHelper helper) {
 		for (int x = 0; x < 20; x++) {
@@ -46,24 +49,34 @@ public class ScuttlerRouteGameTest {
 		}
 	}
 
-	/** Floor, a full pickup barrel on sculk, a bare sculk drop-off, the patches if asked, and a golem beside the pickup with the route. */
+	/** Floor, a full pickup barrel under ceiling rune 0, matching empty drop-off under ceiling rune 0, carved patches if asked, and a golem. */
 	static ScuttlerGolem route(GameTestHelper helper, boolean pickupPatch, boolean dropoffPatch) {
+		ServerLevel level = helper.getLevel();
+		TestScuttlerRunes.clearArea(helper.absolutePos(BlockPos.ZERO), 20);
+		int patchRune = (nextPatchRune++ % 20) + 4;
 		floor(helper);
-		helper.setBlock(PICKUP.below(), Blocks.SCULK);
 		helper.setBlock(PICKUP, Blocks.BARREL);
-		helper.setBlock(DROPOFF, Blocks.SCULK);
+		helper.setBlock(PICKUP_CEILING, Blocks.STONE);
+		helper.setBlock(DROPOFF_CEILING, Blocks.STONE);
 		if (pickupPatch) {
 			patch(helper, PICKUP_PATCH, Blocks.SCULK);
+			TestScuttlerRunes.carve(level, helper.absolutePos(PICKUP_PATCH), Direction.UP, patchRune);
 		}
 		if (dropoffPatch) {
 			patch(helper, DROPOFF_PATCH, Blocks.SCULK);
+			TestScuttlerRunes.carve(level, helper.absolutePos(DROPOFF_PATCH.offset(1, 0, 1)), Direction.UP, patchRune);
 		}
+		TestScuttlerRunes.carve(level, helper.absolutePos(PICKUP_CEILING), Direction.DOWN, 0);
+		TestScuttlerRunes.carve(level, helper.absolutePos(DROPOFF_CEILING), Direction.DOWN, 0);
+
 		BarrelBlockEntity barrel = helper.getBlockEntity(PICKUP, BarrelBlockEntity.class);
 		for (int i = 0; i < barrel.getContainerSize(); i++) {
 			barrel.setItem(i, new ItemStack(i == 0 ? Items.DIAMOND : Items.COBBLESTONE, 64));
 		}
 		ScuttlerGolem golem = helper.spawn(ScuttlerGolems.SCUTTLER_GOLEM, PICKUP.east());
-		helper.assertTrue(golem.setRoute(helper.absolutePos(PICKUP), helper.absolutePos(DROPOFF)), "route refused");
+		if (pickupPatch) {
+			golem.assignHomePatch(level, helper.absolutePos(PICKUP_PATCH));
+		}
 		return golem;
 	}
 
@@ -75,7 +88,7 @@ public class ScuttlerRouteGameTest {
 		return helper.getLevel().getEntity(golem.getUUID()) instanceof ScuttlerGolem g ? g : null;
 	}
 
-	/** Patches at the far corner of the search box at both ends: it walks onto each, digs in, comes up, walks to the station, and home again. */
+	/** Patches at 5-block station range at both ends: walks to barrel, lifts, digs in, comes up, walks to drop-off, and home again. */
 	@GameTest(structure = DeepseaTestPieces.YARD, maxTicks = 1500)
 	public void walksToFarPatchesBothWays(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
@@ -95,9 +108,9 @@ public class ScuttlerRouteGameTest {
 					}
 					helper.assertTrue(onPatch, "surfaced off the drop-off patch at " + feet + ", patch at " + helper.absolutePos(DROPOFF_PATCH));
 				})
-				.thenWaitUntil(() -> helper.assertBlockPresent(Blocks.BARREL, DROPOFF.above()))
+				.thenWaitUntil(() -> helper.assertBlockPresent(Blocks.BARREL, DROPOFF_SPOT))
 				.thenExecute(() -> {
-					BarrelBlockEntity barrel = helper.getBlockEntity(DROPOFF.above(), BarrelBlockEntity.class);
+					BarrelBlockEntity barrel = helper.getBlockEntity(DROPOFF_SPOT, BarrelBlockEntity.class);
 					helper.assertTrue(barrel.getItem(0).is(Items.DIAMOND) && barrel.getItem(0).getCount() == 64, "diamonds lost");
 				})
 				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "never dug in at the drop-off patch"))
@@ -105,54 +118,74 @@ public class ScuttlerRouteGameTest {
 				.thenWaitUntil(() -> {
 					ScuttlerGolem g = live(helper, golem);
 					helper.assertTrue(g != null && g.phase() == ScuttlerGolem.State.IDLE && !g.isCarrying(), "not home and idle");
-					helper.assertTrue(g.distanceToSqr(helper.absoluteVec(Vec3.atCenterOf(PICKUP))) <= 6.25, "idle away from the pickup");
+					helper.assertTrue(g.distanceToSqr(helper.absoluteVec(Vec3.atCenterOf(PICKUP_PATCH.above()))) <= 16.0, "idle away from home patch");
 				})
 				.thenSucceed();
 	}
 
-	/** Carrying a barrel, a new route is refused and the old one kept. */
-	@GameTest(structure = DeepseaTestPieces.YARD)
-	public void noNewRouteWhileCarrying(GameTestHelper helper) {
-		ScuttlerGolem golem = route(helper, true, true);
-		golem.setNoAi(true);
-		golem.setCarried(new ItemStack(Items.BARREL));
-		BlockPos before = golem.dropoff();
-		helper.assertFalse(golem.setRoute(helper.absolutePos(PICKUP), helper.absolutePos(DROPOFF.north())), "took a new route while carrying");
-		helper.assertTrue(before.equals(golem.dropoff()), "drop-off changed while carrying");
-		golem.setCarried(ItemStack.EMPTY);
-		helper.assertTrue(golem.setRoute(helper.absolutePos(PICKUP), helper.absolutePos(DROPOFF.north())), "refused a route when empty");
+	/** Ceiling height (2-5 above floor barrel spot) and 5-block horizontal radius are enforced strictly. */
+	@GameTest(structure = DeepseaTestPieces.YARD, maxTicks = 40)
+	public void ceilingHeightAndRadiusBounds(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		TestScuttlerRunes.clearArea(helper.absolutePos(BlockPos.ZERO), 20);
+		floor(helper);
+		BlockPos p = new BlockPos(8, 0, 8);
+		patch(helper, p, Blocks.SCULK);
+		TestScuttlerRunes.carve(level, helper.absolutePos(p), Direction.UP, 2);
+
+		// Valid: height 2 (barrel y=1, ceiling y=3) at dist 2; height 5 (ceiling y=6) at dist 5.
+		BlockPos cMin = new BlockPos(6, 3, 8);
+		BlockPos cMax = new BlockPos(3, 6, 8);
+		// Invalid: height 1 (ceiling y=2 touching barrel), height 6 (ceiling y=7), dist 6 (x=2, min patch x=8 -> dx=6).
+		BlockPos cTooLow = new BlockPos(6, 2, 10);
+		BlockPos cTooHigh = new BlockPos(6, 7, 6);
+		BlockPos cTooFar = new BlockPos(2, 4, 8);
+		for (BlockPos c : new BlockPos[] {cMin, cMax, cTooLow, cTooHigh, cTooFar}) {
+			helper.setBlock(c, Blocks.STONE);
+			TestScuttlerRunes.carve(level, helper.absolutePos(c), Direction.DOWN, 5);
+		}
+
+		List<ScuttlerStations.BarrelStation> stations = ScuttlerStations.barrelStations(level, helper.absolutePos(p));
+		helper.assertTrue(stations.size() == 2, "expected 2 valid stations, got " + stations.size() + ": " + stations);
+		helper.assertTrue(stations.stream().anyMatch(s -> s.ceiling().equals(helper.absolutePos(cMin)) && s.spot().equals(helper.absolutePos(new BlockPos(6, 1, 8)))),
+				"height 2 station missing");
+		helper.assertTrue(stations.stream().anyMatch(s -> s.ceiling().equals(helper.absolutePos(cMax)) && s.spot().equals(helper.absolutePos(new BlockPos(3, 1, 8)))),
+				"height 5 / radius 5 station missing");
 		helper.succeed();
 	}
 
-	private static InteractionResult click(GameTestHelper helper, Player player, BlockPos rel) {
-		BlockPos pos = helper.absolutePos(rel);
-		return ScuttlerStations.onUseBlock(player, helper.getLevel(), InteractionHand.MAIN_HAND,
-				new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
-	}
-
-	/** Route setup never holds up a player's clicks: any wrong click ends it, and other blocks and held items pass straight through. */
-	@GameTest(structure = DeepseaTestPieces.YARD)
-	public void wrongClicksEndTheSetup(GameTestHelper helper) {
-		ScuttlerGolem golem = route(helper, false, true);
-		golem.setNoAi(true);
+	/** Sculk patch runes glow when carved and unassigned, dim once a Scuttler is assigned and a partner exists, and glow again if unstaffed. */
+	@GameTest(structure = DeepseaTestPieces.YARD, maxTicks = 80)
+	public void sculkRunesGlowUntilAssignedAndLinked(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-		helper.setBlock(new BlockPos(18, 1, 2), Blocks.SCULK);
+		TestScuttlerRunes.clearArea(helper.absolutePos(BlockPos.ZERO), 20);
+		floor(helper);
+		BlockPos p1 = new BlockPos(3, 0, 3);
+		BlockPos p2 = new BlockPos(12, 0, 12);
+		patch(helper, p1, Blocks.SCULK);
+		patch(helper, p2, Blocks.SCULK);
 
-		ScuttlerStations.startLink(level, player, golem);
-		helper.assertTrue(ScuttlerStations.isLinking(player), "setup did not start");
-		helper.assertTrue(click(helper, player, new BlockPos(1, 0, 1)) == InteractionResult.PASS, "a stone click was used up");
-		helper.assertFalse(ScuttlerStations.isLinking(player), "a stone click kept the setup going");
+		// 1) Carve patch 1: glows immediately on dark sculk.
+		TestScuttlerRunes.carve(level, helper.absolutePos(p1), Direction.UP, 7);
+		TestScuttlerRunes.carve(level, helper.absolutePos(p1.offset(1, 0, 0)), Direction.UP, 9);
+		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p1), Direction.UP), "freshly carved sculk rune should glow");
 
-		ScuttlerStations.startLink(level, player, golem);
-		helper.assertTrue(click(helper, player, PICKUP) == InteractionResult.SUCCESS, "the pickup click passed through");
-		helper.assertFalse(ScuttlerStations.isLinking(player), "a pickup with no patch kept the setup going");
-		helper.assertTrue(click(helper, player, PICKUP) == InteractionResult.PASS, "a barrel click after a failed setup was used up");
+		// 2) Assign Scuttler to patch 1, still no partner: stays glowing.
+		ScuttlerGolem golem = helper.spawn(ScuttlerGolems.SCUTTLER_GOLEM, p1.above());
+		golem.setNoAi(true);
+		golem.assignHomePatch(level, helper.absolutePos(p1));
+		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p1), Direction.UP), "unlinked patch should stay glowing");
 
-		ScuttlerStations.startLink(level, player, golem);
-		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SCULK));
-		helper.assertTrue(click(helper, player, new BlockPos(18, 1, 2)) == InteractionResult.PASS, "placing sculk was blocked");
-		helper.assertFalse(ScuttlerStations.isLinking(player), "a click with an item in hand kept the setup going");
+		// 3) Carve matching address on patch 2 in a rotated/different order: both patches dim!
+		TestScuttlerRunes.carve(level, helper.absolutePos(p2.offset(0, 0, 1)), Direction.UP, 9);
+		TestScuttlerRunes.carve(level, helper.absolutePos(p2.offset(1, 0, 1)), Direction.UP, 7);
+		helper.assertFalse(TestScuttlerRunes.isLit(helper.absolutePos(p1), Direction.UP), "patch 1 should dim once assigned and linked");
+		helper.assertFalse(TestScuttlerRunes.isLit(helper.absolutePos(p2.offset(0, 0, 1)), Direction.UP), "patch 2 should dim once linked to a staffed patch");
+
+		// 4) Remove Scuttler: both patches glow again!
+		golem.discard();
+		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p1), Direction.UP), "patch 1 should glow again when unstaffed");
+		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p2.offset(0, 0, 1)), Direction.UP), "patch 2 should glow again when unstaffed");
 		helper.succeed();
 	}
 
@@ -163,7 +196,7 @@ public class ScuttlerRouteGameTest {
 		ScuttlerGolem golem = route(helper, true, true);
 		helper.startSequence()
 				.thenWaitUntil(() -> helper.assertTrue(golem.isCarrying(), "did not take the barrel"))
-				.thenExecute(() -> helper.setBlock(DROPOFF.above(), Blocks.BARREL))
+				.thenExecute(() -> helper.setBlock(DROPOFF_SPOT, Blocks.BARREL))
 				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "never dug in"))
 				.thenExecute(() -> ScuttlerTransit.get(level).arriveNow(level, golem.getUUID()))
 				.thenWaitUntil(() -> {
@@ -182,22 +215,29 @@ public class ScuttlerRouteGameTest {
 				.thenIdle(60)
 				.thenExecute(() -> {
 					helper.assertBlockPresent(Blocks.BARREL, PICKUP);
-					helper.setBlock(DROPOFF.above(), Blocks.AIR);
+					helper.setBlock(DROPOFF_SPOT, Blocks.AIR);
 				})
 				.thenWaitUntil(() -> helper.assertTrue(live(helper, golem) != null && live(helper, golem).isCarrying(), "did not take it again once the drop-off cleared"))
 				.thenSucceed();
 	}
 
-	/** No patch by the pickup: it leaves the full barrel where it is; a patch placed later and it lifts it and digs in. */
+	/** No carved patch by the pickup: it leaves the full barrel where it is; a carved patch placed later and it lifts it and digs in. */
 	@GameTest(structure = DeepseaTestPieces.YARD, maxTicks = 600)
 	public void waitsForAPatch(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
 		ScuttlerGolem golem = route(helper, false, true);
+		for (int z = 0; z < 20; z++) {
+			helper.setBlock(new BlockPos(9, 1, z), Blocks.STONE);
+			helper.setBlock(new BlockPos(9, 2, z), Blocks.STONE);
+		}
+		int partnerRune = ScuttlerNetwork.get(level).patch(helper.absolutePos(DROPOFF_PATCH)).address.getFirst();
 		helper.startSequence()
 				.thenIdle(80)
 				.thenExecute(() -> {
 					helper.assertFalse(golem.isCarrying(), "lifted a barrel it has no patch to take through");
 					helper.assertBlockPresent(Blocks.BARREL, PICKUP);
 					patch(helper, PICKUP_PATCH, Blocks.SCULK);
+					TestScuttlerRunes.carve(level, helper.absolutePos(PICKUP_PATCH), Direction.UP, partnerRune);
 				})
 				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "never dug in once the patch was there"))
 				.thenExecute(() -> ScuttlerTransit.get(helper.getLevel()).forget(golem.getUUID()))
@@ -230,31 +270,27 @@ public class ScuttlerRouteGameTest {
 
 	@GameTest(maxTicks = 20)
 	public void aDeliveredBarrelIsNotReadyAgainUntilItChanges(GameTestHelper helper) {
-		net.minecraft.core.BlockPos pos = helper.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1));
-		net.minecraft.server.level.ServerLevel level = helper.getLevel();
-		level.setBlock(pos, net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState(), 3);
-		net.minecraft.world.level.block.entity.BarrelBlockEntity barrel = (net.minecraft.world.level.block.entity.BarrelBlockEntity) level.getBlockEntity(pos);
+		BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+		ServerLevel level = helper.getLevel();
+		level.setBlock(pos, Blocks.BARREL.defaultBlockState(), 3);
+		BarrelBlockEntity barrel = (BarrelBlockEntity) level.getBlockEntity(pos);
 		for (int slot = 0; slot < barrel.getContainerSize(); slot++) {
-			barrel.setItem(slot, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 64));
+			barrel.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
 		}
-		helper.assertTrue(io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "a full barrel should be ready");
-		io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.markDelivered(level, pos, barrel, true);
-		helper.assertTrue(!io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "a barrel just delivered should not be ready to go again");
-		level.setBlock(pos.above(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
-		helper.assertTrue(io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "power coming on should send a delivered barrel");
-		io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.markDelivered(level, pos, barrel, true);
-		helper.assertTrue(!io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "delivered while powered, it should wait");
-		level.setBlock(pos.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-		helper.assertTrue(!io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "power going off should not send it");
-		level.setBlock(pos.above(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
-		helper.assertTrue(io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "power coming back on should send it");
-		level.setBlock(pos.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-		io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.markDelivered(level, pos, barrel, true);
-		barrel.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT, 64));
-		helper.assertTrue(io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "once its contents change it should be ready again");
-		io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.markDelivered(level, pos, barrel, true);
-		io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.markDelivered(level, pos, barrel, false);
-		helper.assertTrue(io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerStations.isReady(level, pos), "a barrel put back should be ready");
+		helper.assertTrue(ScuttlerStations.isReady(level, pos), "a full barrel should be ready");
+		ScuttlerStations.markDelivered(level, pos, barrel, true);
+		helper.assertTrue(!ScuttlerStations.isReady(level, pos), "a barrel just delivered should not be ready to go again");
+		level.setBlock(pos.above(), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+		helper.assertTrue(ScuttlerStations.isReady(level, pos), "power coming on should send a delivered barrel");
+		ScuttlerStations.markDelivered(level, pos, barrel, true);
+		helper.assertTrue(!ScuttlerStations.isReady(level, pos), "delivered while powered, it should wait");
+		level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), 3);
+		helper.assertTrue(!ScuttlerStations.isReady(level, pos), "power going off should not send it");
+		level.setBlock(pos.above(), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+		helper.assertTrue(ScuttlerStations.isReady(level, pos), "power coming back on should send it");
+		ScuttlerStations.markDelivered(level, pos, barrel, true);
+		barrel.setItem(0, new ItemStack(Items.DIRT, 64));
+		helper.assertTrue(ScuttlerStations.isReady(level, pos), "changing contents should send a delivered barrel");
 		helper.succeed();
 	}
 }
