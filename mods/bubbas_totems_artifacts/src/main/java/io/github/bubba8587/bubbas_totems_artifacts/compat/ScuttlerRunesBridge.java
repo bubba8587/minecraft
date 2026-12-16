@@ -25,6 +25,11 @@ public final class ScuttlerRunesBridge {
 			}
 
 			@Override
+			public void set(Level level, BlockPos pos, Direction face, int rune) {
+				Runes.set(level, pos, face, rune);
+			}
+
+			@Override
 			public List<ScuttlerRunes.Face> near(Level level, BlockPos centre, int radius) {
 				return RuneCarvings.near(level, centre, radius).stream()
 						.map(f -> new ScuttlerRunes.Face(f.pos(), f.face(), f.rune(), f.lit()))

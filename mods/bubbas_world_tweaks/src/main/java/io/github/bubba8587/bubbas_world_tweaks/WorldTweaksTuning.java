@@ -139,6 +139,10 @@ public final class WorldTweaksTuning {
 	public static final int SCUTTLER_MAX_BARRELS = 8;
 	/** How long a freshly carved ceiling rune glows to confirm registration (ticks). */
 	public static final int SCUTTLER_CARVE_GLOW_TICKS = 40;
+	/** Strict 1-to-1 pairing: at most two 2x2 sculk patches may share an address; a third is reassigned after this grace delay (ticks). */
+	public static final int SCUTTLER_MAX_PATCHES_PER_ADDRESS = 2;
+	public static final int SCUTTLER_CONFLICT_DELAY_TICKS = 25;
+	public static final int SCUTTLER_RUNE_COUNT = 16;
 	/** How long it waits with a barrel (at a blocked drop-off, for a patch, to put it back) before bringing it back or setting it down beside itself. */
 	public static final int SCUTTLER_RETURN_TICKS = 400;
 	public static final int SCUTTLER_PATCH_HEIGHT = 2;

@@ -64,6 +64,21 @@ public class ScuttlerNetwork extends SavedData {
 	private record TimedGlow(ResourceKey<Level> dimension, BlockPos pos, Direction face, long expiresAt) {
 	}
 
+	private record PendingConflict(ResourceKey<Level> dimension, BlockPos corner, long resolveAt) {
+	}
+
+	/** Curated 2x2 rune patterns (NW, NE, SW, SE) used when reassigning a conflicting third patch. */
+	private static final int[][] SUGGESTED_PATTERNS = {
+			{ 1, 2, 2, 1 }, { 3, 5, 5, 3 }, { 4, 7, 7, 4 }, { 6, 9, 9, 6 },
+			{ 8, 11, 11, 8 }, { 10, 13, 13, 10 }, { 12, 15, 15, 12 }, { 2, 14, 14, 2 },
+			{ 1, 4, 7, 10 }, { 2, 5, 8, 11 }, { 3, 6, 9, 12 }, { 4, 8, 12, 15 },
+			{ 0, 5, 10, 15 }, { 1, 6, 11, 14 }, { 2, 7, 9, 13 }, { 3, 4, 11, 15 },
+			{ 5, 5, 12, 12 }, { 6, 6, 13, 13 }, { 7, 7, 14, 14 }, { 8, 8, 15, 15 },
+			{ 1, 1, 9, 9 }, { 2, 2, 10, 10 }, { 3, 3, 11, 11 }, { 4, 4, 13, 13 },
+			{ 0, 3, 6, 14 }, { 0, 7, 11, 13 }, { 1, 3, 12, 14 }, { 2, 6, 10, 15 },
+			{ 5, 8, 9, 14 }, { 6, 7, 10, 12 }, { 4, 9, 13, 15 }, { 1, 8, 12, 13 }
+	};
+
 	public static final Codec<ScuttlerNetwork> CODEC = PatchEntry.CODEC.listOf()
 			.xmap(ScuttlerNetwork::new, data -> List.copyOf(data.patches.values()))
 			.fieldOf("patches").codec();
@@ -71,6 +86,7 @@ public class ScuttlerNetwork extends SavedData {
 			ScuttlerNetwork::new, CODEC, null);
 
 	private static final List<TimedGlow> TEMP_GLOWS = new ArrayList<>();
+	private static final List<PendingConflict> PENDING_CONFLICTS = new ArrayList<>();
 	private static final Map<ResourceKey<Level>, Map<BlockPos, Set<UUID>>> ACTIVE_PATCHES = new HashMap<>();
 	private static final Map<ResourceKey<Level>, Map<BlockPos, Set<UUID>>> ACTIVE_CEILINGS = new HashMap<>();
 
@@ -89,29 +105,46 @@ public class ScuttlerNetwork extends SavedData {
 		return level.getDataStorage().computeIfAbsent(TYPE);
 	}
 
-	/** Drops transient glow timers and active traversal sets on server stop. */
+	/** Drops transient glow timers, pending conflict reassignments, and active traversal sets on server stop. */
 	public static void clearTransient() {
 		TEMP_GLOWS.clear();
+		PENDING_CONFLICTS.clear();
 		ACTIVE_PATCHES.clear();
 		ACTIVE_CEILINGS.clear();
 	}
 
-	/** Expires temporary confirmation glows on freshly carved ceiling runes. */
+	/** Expires temporary confirmation glows on ceiling runes and resolves delayed patch-address conflicts. */
 	public static void tick(ServerLevel level) {
-		if (TEMP_GLOWS.isEmpty()) {
-			return;
-		}
 		long now = level.getGameTime();
 		ResourceKey<Level> dim = level.dimension();
-		Iterator<TimedGlow> it = TEMP_GLOWS.iterator();
-		while (it.hasNext()) {
-			TimedGlow g = it.next();
-			if (g.dimension().equals(dim) && g.expiresAt() <= now) {
-				it.remove();
-				if (level.isLoaded(g.pos()) && !isCeilingActive(level, g.pos())) {
-					Map<BlockPos, @Nullable BlockPos> one = new HashMap<>();
-					one.put(g.pos(), null);
-					ScuttlerRunes.lightAll(level, g.face(), false, one, false);
+		if (!TEMP_GLOWS.isEmpty()) {
+			Iterator<TimedGlow> it = TEMP_GLOWS.iterator();
+			while (it.hasNext()) {
+				TimedGlow g = it.next();
+				if (g.dimension().equals(dim) && g.expiresAt() <= now) {
+					it.remove();
+					if (level.isLoaded(g.pos()) && !isCeilingActive(level, g.pos())) {
+						Map<BlockPos, @Nullable BlockPos> one = new HashMap<>();
+						one.put(g.pos(), null);
+						ScuttlerRunes.lightAll(level, g.face(), false, one, false);
+					}
+				}
+			}
+		}
+		if (!PENDING_CONFLICTS.isEmpty()) {
+			List<BlockPos> due = new ArrayList<>();
+			Iterator<PendingConflict> it = PENDING_CONFLICTS.iterator();
+			while (it.hasNext()) {
+				PendingConflict c = it.next();
+				if (c.dimension().equals(dim) && c.resolveAt() <= now) {
+					it.remove();
+					due.add(c.corner());
+				}
+			}
+			if (!due.isEmpty()) {
+				ScuttlerNetwork net = get(level);
+				for (BlockPos corner : due) {
+					net.resolveConflict(level, corner);
 				}
 			}
 		}
@@ -210,6 +243,7 @@ public class ScuttlerNetwork extends SavedData {
 		PatchEntry old = this.patches.get(corner);
 		List<Integer> oldAddr = old != null ? old.address : List.of();
 		if (!ScuttlerStations.hasSculkBase(level, corner)) {
+			cancelConflict(level.dimension(), corner);
 			if (old != null) {
 				this.patches.remove(corner);
 				this.setDirty();
@@ -219,6 +253,7 @@ public class ScuttlerNetwork extends SavedData {
 		}
 		List<Integer> address = ScuttlerStations.patchAddress(level, corner);
 		if (address.isEmpty()) {
+			cancelConflict(level.dimension(), corner);
 			if (old != null) {
 				this.patches.remove(corner);
 				this.setDirty();
@@ -227,6 +262,17 @@ public class ScuttlerNetwork extends SavedData {
 			this.refreshPatchGlow(level, corner);
 			return;
 		}
+		if (this.countOthersWithAddress(corner, address) >= WorldTweaksTuning.SCUTTLER_MAX_PATCHES_PER_ADDRESS) {
+			if (old != null) {
+				this.patches.remove(corner);
+				this.setDirty();
+				this.refreshAddressGlow(level, oldAddr);
+			}
+			this.refreshPatchGlow(level, corner);
+			scheduleConflict(level.dimension(), corner, level.getGameTime() + WorldTweaksTuning.SCUTTLER_CONFLICT_DELAY_TICKS);
+			return;
+		}
+		cancelConflict(level.dimension(), corner);
 		List<Integer> barrels = distinctBarrelRunes(level, corner);
 		if (old == null) {
 			this.patches.put(corner.immutable(), new PatchEntry(corner.immutable(), address, Optional.empty(), barrels));
@@ -239,6 +285,85 @@ public class ScuttlerNetwork extends SavedData {
 			this.refreshAddressGlow(level, oldAddr);
 		}
 		this.refreshAddressGlow(level, address);
+	}
+
+	private int countOthersWithAddress(BlockPos corner, List<Integer> address) {
+		int count = 0;
+		for (PatchEntry other : this.patches.values()) {
+			if (!other.corner.equals(corner) && other.address.equals(address)) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	private Set<List<Integer>> usedAddresses() {
+		Set<List<Integer>> used = new HashSet<>();
+		for (PatchEntry e : this.patches.values()) {
+			if (!e.address.isEmpty()) {
+				used.add(e.address);
+			}
+		}
+		return used;
+	}
+
+	private static void scheduleConflict(ResourceKey<Level> dim, BlockPos corner, long resolveAt) {
+		cancelConflict(dim, corner);
+		PENDING_CONFLICTS.add(new PendingConflict(dim, corner.immutable(), resolveAt));
+	}
+
+	private static void cancelConflict(ResourceKey<Level> dim, BlockPos corner) {
+		PENDING_CONFLICTS.removeIf(c -> c.dimension().equals(dim) && c.corner().equals(corner));
+	}
+
+	private void resolveConflict(ServerLevel level, BlockPos corner) {
+		if (!level.isLoaded(corner) || !ScuttlerStations.hasSculkBase(level, corner)) {
+			return;
+		}
+		List<Integer> address = ScuttlerStations.patchAddress(level, corner);
+		if (address.isEmpty() || this.countOthersWithAddress(corner, address) < WorldTweaksTuning.SCUTTLER_MAX_PATCHES_PER_ADDRESS) {
+			return;
+		}
+		int[] pattern = pickUnusedPattern(this.usedAddresses());
+		if (pattern == null) {
+			return;
+		}
+		List<BlockPos> blocks = ScuttlerStations.patchBlocks(corner);
+		for (int i = 0; i < blocks.size(); i++) {
+			BlockPos p = blocks.get(i);
+			ScuttlerRunes.set(level, p, Direction.UP, pattern[i]);
+			level.sendParticles(ParticleTypes.SCULK_SOUL, p.getX() + 0.5, p.getY() + 1.05, p.getZ() + 0.5, 3, 0.2, 0.1, 0.2, 0.03);
+			level.sendParticles(ParticleTypes.SMOKE, p.getX() + 0.5, p.getY() + 1.05, p.getZ() + 0.5, 4, 0.2, 0.08, 0.2, 0.02);
+			level.sendParticles(ParticleTypes.SCULK_CHARGE_POP, p.getX() + 0.5, p.getY() + 1.05, p.getZ() + 0.5, 3, 0.2, 0.08, 0.2, 0.02);
+		}
+		level.playSound(null, corner.getX() + 1.0, corner.getY() + 1.0, corner.getZ() + 1.0,
+				SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.BLOCKS, 0.6F, 1.25F);
+		this.syncPatch(level, corner);
+	}
+
+	/** First unused 2x2 rune pattern (NW, NE, SW, SE): tries the curated list, then scans all 4-rune combos. */
+	public static int @Nullable [] pickUnusedPattern(Set<List<Integer>> usedAddresses) {
+		for (int[] pattern : SUGGESTED_PATTERNS) {
+			List<Integer> sorted = List.of(pattern[0], pattern[1], pattern[2], pattern[3]).stream().sorted().toList();
+			if (!usedAddresses.contains(sorted)) {
+				return pattern.clone();
+			}
+		}
+		int n = WorldTweaksTuning.SCUTTLER_RUNE_COUNT;
+		int total = n * n * n * n;
+		for (int code = 0; code < total; code++) {
+			int d = code % n;
+			int c = (code / n) % n;
+			int b = (code / (n * n)) % n;
+			int a = code / (n * n * n);
+			if (a > b || b > c || c > d) {
+				continue;
+			}
+			if (!usedAddresses.contains(List.of(a, b, c, d))) {
+				return new int[] { a, b, c, d };
+			}
+		}
+		return null;
 	}
 
 	/** Refreshes the cached barrel rune list for a registered patch. */
@@ -450,6 +575,7 @@ public class ScuttlerNetwork extends SavedData {
 	/** Clears all registered patches (tests). */
 	public void clearAllPatches() {
 		this.patches.clear();
+		PENDING_CONFLICTS.clear();
 		this.setDirty();
 	}
 

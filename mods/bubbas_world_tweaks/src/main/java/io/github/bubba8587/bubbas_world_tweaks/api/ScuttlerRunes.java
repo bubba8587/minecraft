@@ -27,6 +27,8 @@ public final class ScuttlerRunes {
 	public interface Provider {
 		int at(Level level, BlockPos pos, Direction face);
 
+		void set(Level level, BlockPos pos, Direction face, int rune);
+
 		List<Face> near(Level level, BlockPos centre, int radius);
 
 		void lightAll(Level level, Direction face, boolean lit, Map<BlockPos, @Nullable BlockPos> towardByCell, boolean intoBlock);
@@ -47,6 +49,11 @@ public final class ScuttlerRunes {
 
 	public static int at(Level level, BlockPos pos, Direction face) {
 		return provider.at(level, pos, face);
+	}
+
+	/** Writes a rune directly onto a block face without firing the player-carve hook. */
+	public static void set(Level level, BlockPos pos, Direction face, int rune) {
+		provider.set(level, pos, face, rune);
 	}
 
 	public static List<Face> near(Level level, BlockPos centre, int radius) {
@@ -76,6 +83,10 @@ public final class ScuttlerRunes {
 		@Override
 		public int at(Level level, BlockPos pos, Direction face) {
 			return BLANK;
+		}
+
+		@Override
+		public void set(Level level, BlockPos pos, Direction face, int rune) {
 		}
 
 		@Override

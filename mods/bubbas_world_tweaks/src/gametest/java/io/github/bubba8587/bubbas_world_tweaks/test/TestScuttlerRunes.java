@@ -75,6 +75,16 @@ public final class TestScuttlerRunes implements ScuttlerRunes.Provider {
 	}
 
 	@Override
+	public void set(Level level, BlockPos pos, Direction face, int rune) {
+		Key k = new Key(pos.immutable(), face);
+		if (rune < 0) {
+			this.entries.remove(k);
+		} else {
+			this.entries.put(k, new Entry(rune, false, null));
+		}
+	}
+
+	@Override
 	public List<ScuttlerRunes.Face> near(Level level, BlockPos centre, int radius) {
 		List<ScuttlerRunes.Face> out = new ArrayList<>();
 		for (var entry : this.entries.entrySet()) {

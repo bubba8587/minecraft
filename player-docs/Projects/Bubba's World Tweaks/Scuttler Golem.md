@@ -31,7 +31,7 @@ A **Scuttler Golem** is a small sculk ant that carries a whole barrel, with ever
 
 Scuttler Golems route barrels automatically using **Chisel** runes (from [[Bubba's Totems & Artifacts]]):
 
-- **Sculk patch address:** lay a **2x2 patch of sculk blocks** flush in the floor with nothing solid or liquid above it, and carve **all 4 runes** onto its top faces. Matching the same 4 runes on two 2x2 sculk patches anywhere in the same dimension links them together, regardless of rotation or corner order.
+- **Sculk patch address:** lay a **2x2 patch of sculk blocks** flush in the floor with nothing solid or liquid above it, and carve **all 4 runes** onto its top faces. Matching the same 4 runes on two 2x2 sculk patches anywhere in the same dimension links them as a **1-to-1 pair**, regardless of rotation or corner order. If you carve an address already used by a linked pair, after a brief moment the new patch shrieks, puffs smoke, and automatically rewrites its own 4 runes to an unused pattern for you.
 - **Ceiling barrel spots:** carve **1 rune** on the **underside** of any full ceiling block **2 to 5 blocks above the floor** (leaving at least 1 air block above the barrel) within **5 blocks** of the 2x2 patch. The floor block directly underneath that ceiling rune is that rune's barrel spot — barrels sit right on the ground.
 - One Scuttler Golem manages up to **8 barrel spots** around its 2x2 sculk patch.
 - **Assigning a Scuttler:** build or lead a Scuttler Golem beside a carved 2x2 sculk patch and it automatically adopts that patch. No click-linking is needed.

@@ -3,6 +3,7 @@ package io.github.bubba8587.bubbas_world_tweaks.test;
 
 import java.util.List;
 
+import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolems;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerNetwork;
@@ -196,6 +197,63 @@ public class ScuttlerRouteGameTest {
 		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p1), Direction.UP), "patch 1 should glow again when unstaffed");
 		helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p2), Direction.UP), "patch 2 should glow again when unstaffed");
 		helper.succeed();
+	}
+
+	/** Strict 1-to-1 pairs: a 3rd patch carving a taken address is overwritten with an unused pattern after the grace delay unless edited away first. */
+	@GameTest(structure = DeepseaTestPieces.YARD, maxTicks = 120)
+	public void thirdPatchWithTakenAddressIsReassigned(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		TestScuttlerRunes.clearArea(helper.absolutePos(BlockPos.ZERO), 20);
+		floor(helper);
+		BlockPos p1 = new BlockPos(2, 0, 2);
+		BlockPos p2 = new BlockPos(8, 0, 2);
+		BlockPos p3 = new BlockPos(14, 0, 2);
+		BlockPos p4 = new BlockPos(2, 0, 10);
+		patch(helper, p1, Blocks.SCULK);
+		patch(helper, p2, Blocks.SCULK);
+		patch(helper, p3, Blocks.SCULK);
+		patch(helper, p4, Blocks.SCULK);
+
+		// Pair p1 and p2 on [4, 4, 4, 4].
+		TestScuttlerRunes.carvePatch(level, helper.absolutePos(p1), 4);
+		TestScuttlerRunes.carvePatch(level, helper.absolutePos(p2), 4);
+		List<Integer> taken = List.of(4, 4, 4, 4);
+		ScuttlerNetwork net = ScuttlerNetwork.get(level);
+		helper.assertTrue(net.patch(helper.absolutePos(p1)) != null && net.patch(helper.absolutePos(p1)).address.equals(taken), "p1 should register");
+		helper.assertTrue(net.patch(helper.absolutePos(p2)) != null && net.patch(helper.absolutePos(p2)).address.equals(taken), "p2 should register");
+
+		// Carve p3 and p4 with the same taken address: neither registers immediately.
+		TestScuttlerRunes.carvePatch(level, helper.absolutePos(p3), 4);
+		TestScuttlerRunes.carvePatch(level, helper.absolutePos(p4), 4);
+		helper.assertTrue(net.patch(helper.absolutePos(p3)) == null, "p3 should not register under a taken pair address");
+		helper.assertTrue(net.patch(helper.absolutePos(p4)) == null, "p4 should not register under a taken pair address");
+
+		helper.startSequence()
+				.thenIdle(10)
+				.thenExecute(() -> {
+					// Edit p4 within the grace window -> cancels conflict and registers its own address [4, 4, 4, 5].
+					TestScuttlerRunes.carve(level, helper.absolutePos(p4), Direction.UP, 5);
+					helper.assertTrue(net.patch(helper.absolutePos(p4)) != null
+							&& net.patch(helper.absolutePos(p4)).address.equals(List.of(4, 4, 4, 5)),
+							"p4 should cancel conflict and register once edited");
+				})
+				.thenIdle(WorldTweaksTuning.SCUTTLER_CONFLICT_DELAY_TICKS)
+				.thenExecute(() -> {
+					// p3 was left on the taken address -> overwritten with a fresh unused 4-rune address and lit.
+					List<Integer> reassigned = ScuttlerStations.patchAddress(level, helper.absolutePos(p3));
+					helper.assertTrue(reassigned.size() == 4, "p3 should have 4 runes after reassignment");
+					helper.assertFalse(reassigned.equals(taken), "p3 should no longer have the taken address");
+					helper.assertFalse(reassigned.equals(List.of(4, 4, 4, 5)), "p3 should not collide with p4's address");
+					helper.assertTrue(net.patch(helper.absolutePos(p3)) != null
+							&& net.patch(helper.absolutePos(p3)).address.equals(reassigned),
+							"p3 should register under its reassigned address");
+					helper.assertTrue(TestScuttlerRunes.isLit(helper.absolutePos(p3), Direction.UP), "reassigned p3 should glow");
+					// Original pair and edited p4 remain intact.
+					helper.assertTrue(net.patch(helper.absolutePos(p1)).address.equals(taken), "p1 should remain intact");
+					helper.assertTrue(net.patch(helper.absolutePos(p2)).address.equals(taken), "p2 should remain intact");
+					helper.assertTrue(net.patch(helper.absolutePos(p4)).address.equals(List.of(4, 4, 4, 5)), "p4 should remain intact");
+				})
+				.thenSucceed();
 	}
 
 	/** The drop-off stays blocked: it waits a while, brings the barrel back and sets it on the pickup, and won't lift it again until the drop-off is clear. */
