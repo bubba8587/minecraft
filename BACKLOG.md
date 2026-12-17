@@ -50,6 +50,7 @@ Each with the default that stands until the owner says otherwise.
 - **Silence on a weapon** ("quiet kills", deafening players) and **Breeze on a weapon** (revisit after playtesting): `docs/research/effect-gems-strength-proposal.md` Q20/Q21.
 - **Totem of Seeking in a beacon:** a new, unique beacon mechanic is welcome when one comes up.
 - **The Gust** (2026-12-04, "write down for later": hard to balance): a wind-spirit idea for World Tweaks.
+- **Infused Gems base gems** (2026-12-17, "don't worry about them now"; `specs/effect-gems/design.md` "One item, Base Power levels"): quartz is plentiful from day one (Extra Recipes blasts andesite, diorite and granite into Quartz Shards), so it isn't a "first Nether trip" II; prismarine shards are farmable by the thousand from guardians, so they aren't harder than diamond (V). Owner floated emerald and Wanderite; echo shard is out (never renewable, while Wither Captains make nether stars renewable, so it can't sit below VI). Candidate ladder: amethyst, emerald, ender pearl, diamond, Wanderite, nether star.
 - **More golems:** `docs/research/golem-ideas.md` ("not bad but I'm not convinced on any"; the Drainer "a possibility").
 - **Mob Factories as farms:** crypts, war camps, bigger dungeons with spawners (2026-11-16).
 - **Camp pieces** ("camps are fine as they are", 2026-11-30): two-chamber rooms, loot themed per camp kind, bridges to outcrops or skull tops, ramps up outcrops, nether fossil bones near skulls, leveling rough high ground (`specs/monster-camps/README.md`, "Big pieces").
