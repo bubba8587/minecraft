@@ -46,7 +46,7 @@ jobs:
           cache-provider: external
       - name: Resolve Gradle plugins (retried)
         run: bash tools/ci-gradle-resolve.sh
-      - name: Quick checks (textures, vanilla-lint, recipe unlocks, advancements, gem balance, docs, DTE validate)
+      - name: Quick checks (textures, vanilla-lint, recipe unlocks, advancements, gem balance, docs, DTE validate and coverage)
         run: bash tools/ci-checks.sh
       - run: ./gradlew build $MILESTONE --stacktrace
       # --no-parallel: two client datagen runs started together crashed the JVM (SIGBUS loading native libraries).

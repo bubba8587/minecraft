@@ -1,4 +1,5 @@
 <!-- dte:C8,B15,B17 -->
+<!-- covers: tools/glimmer-textures.py -->
 # World Tweaks: The Glimmer (built)
 
 Part of the [Bubba's World Tweaks spec](README.md).

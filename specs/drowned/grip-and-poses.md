@@ -1,4 +1,5 @@
 <!-- dte:C1,B17,B18,B19 -->
+<!-- covers: tools/drowned-danger.py -->
 # Reworked Mobs: drowned — grip, poses, and meters
 
 Part of the [drowned spec](README.md).

@@ -1,4 +1,5 @@
 <!-- dte:C1,B15,B17,B21 -->
+<!-- covers: tools/camp-loot.py -->
 # Monster camps: chest tiers (owner, 2026-11-25; reworked 2026-11-29)
 
 Part of the [Reworked Mobs: monster camps spec](README.md).

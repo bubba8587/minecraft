@@ -1,3 +1,5 @@
+<!-- dte:B9 -->
+<!-- covers: tools/vanilla-lint-baseline.txt -->
 # Use vanilla subsystems (spec, owner)
 
 **The rule (owner): when vanilla already has a system for a job, our mods use it rather than hand-rolling their own.** This covers finding entities, players, blocks and places; mob movement; and cooldowns, sounds, loot and tags. Vanilla's systems are tuned, well tested and handle edge cases we'd miss (creative and spectator players, unloaded chunks, throttling). They also behave the way players already expect.

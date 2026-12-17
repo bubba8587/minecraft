@@ -1,5 +1,5 @@
 <!-- dte:A2,B1,B10,A1,B17 -->
-<!-- covers: build.gradle, settings.gradle, gradle.properties, gradlew, gradlew.bat, gradle/*, gradle/wrapper/*, mods/*/build.gradle, mods/*/gradle.properties -->
+<!-- covers: build.gradle, settings.gradle, gradle.properties, gradlew, gradlew.bat, gradle/*, gradle/wrapper/*, mods/*/build.gradle, mods/*/gradle.properties, tools/advancements.py, tools/recipe-unlocks.py, tools/recipe-unlocks.json -->
 # Build
 
 ## Every mod and pack lives in this one repo under one Gradle build

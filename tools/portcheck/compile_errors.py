@@ -1,3 +1,4 @@
+# dte:B10
 import sys, re
 L = open(sys.argv[1], encoding='utf-8-sig', errors='replace').read().splitlines()
 seen = set(); out = []

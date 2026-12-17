@@ -1,4 +1,5 @@
 <!-- dte:C8,B15,B17 -->
+<!-- covers: mods/bubbas_world_tweaks/* -->
 # Bubba's World Tweaks (spec)
 
 **Status: built.** Player pages: `player-docs/Projects/Bubba's World Tweaks/`.

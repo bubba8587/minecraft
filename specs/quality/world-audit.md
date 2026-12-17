@@ -1,4 +1,5 @@
 <!-- dte:A2 -->
+<!-- covers: mods/worldaudit/**, tools/world-audit.py -->
 # World audit: every Bubba's mod on a real server, and a real source for everything
 
 `python3 tools/world-audit.py` (about 8 minutes) builds every published mod, Stormie's Spiders and the internal `mods/worldaudit` (never published), starts a real Fabric dedicated server (the production launcher, Fabric API, a normal world at the natural world's seed, 4 GB), runs `/worldaudit run`, then summons each mob of ours in a loaded spot for 30 s, stops, and reads the whole server log. It answers "does it show up at least once in a real generated world", never how often (spawn rates, odds and rarity are the owner's to judge in play, CLAUDE.md "Some things are the owner's to play").

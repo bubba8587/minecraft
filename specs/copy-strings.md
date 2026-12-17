@@ -1,5 +1,5 @@
 <!-- dte:A3 -->
-<!-- covers: tools/posters/make.py -->
+<!-- covers: tools/posters/make.py, docs/research/store-text-drafts-* -->
 # Poster and marketing copy (spec)
 
 Rules and approved copy for posters, Modrinth pages (`mods/<mod>/MODRINTH.md`), and social posts. The guardrails below exist mainly to keep generic AI/hype copy out of player-facing marketing. READMEs and player docs follow `specs/player-docs.md`.

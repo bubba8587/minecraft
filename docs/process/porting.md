@@ -1,4 +1,5 @@
 <!-- dte:B10 -->
+<!-- covers: tools/portcheck/* -->
 # A new Minecraft release (B10 alwaysLatest)
 
 The repo always targets the latest non-snapshot release and moves promptly when one comes out, even if some things have to be switched off for a while. On a new release:

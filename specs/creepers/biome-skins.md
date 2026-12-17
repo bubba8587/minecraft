@@ -1,4 +1,5 @@
 <!-- dte:C1,B17,B18,B19,D2 -->
+<!-- covers: tools/creeper-biome-textures.py -->
 # Creepers: biome skins
 
 Part of the [Reworked Mobs: creepers spec](README.md).

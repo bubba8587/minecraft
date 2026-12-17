@@ -1,4 +1,5 @@
 <!-- dte:B15,B16,B22 -->
+<!-- covers: tools/wanderer-textures.py -->
 # Bubba's Wander: Wandering Visitors and Wanderite trades
 
 Part of the [Bubba's Wander spec](README.md).

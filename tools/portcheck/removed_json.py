@@ -1,3 +1,4 @@
+# dte:B10
 """Keys (and string values that look like ids) vanilla stopped using between two versions, per folder; then which of our JSON files still use them."""
 import json, pathlib, re, sys
 from collections import defaultdict

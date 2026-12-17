@@ -12,5 +12,9 @@ dte.cfg
 # package.json
 # tsconfig*.json
 why: repository housekeeping files; no decision governs them
+README.md
 .gitignore
 LICENSE
+why: point-in-time research read for background (docs/README.md); its open findings live in BACKLOG.md or a spec
+docs/research/audit-*-2026-11-29.md
+docs/research/cinematic-placement.md

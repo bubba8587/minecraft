@@ -1,3 +1,4 @@
+<!-- dte:B22 -->
 # The grand strings, and the gaps between them (2026-12-07)
 
 A high-level read of all eight mods as one set (B22 oneModSet): the threads that already run through several mods, and the places where a thread stops short.

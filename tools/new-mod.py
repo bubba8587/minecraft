@@ -202,7 +202,9 @@ public class {cls}Reports {{
 """)
     spec = ROOT / "specs" / (modid.removeprefix("bubbas_").replace("_", "-") + ".md")
     if not spec.exists():
-        write(spec, f"""# {name} (spec)
+        write(spec, f"""<!-- dte:B22 -->
+<!-- covers: mods/{modid}/* -->
+# {name} (spec)
 
 **Status: started.** Mod id `{modid}`. One paragraph: what it adds for players and why.
 

@@ -1,4 +1,5 @@
 <!-- dte:C7 -->
+<!-- covers: mods/bubbas_reworked_mining/*, docs/research/mining-nodrop-* -->
 # Bubba's Reworked Mining (spec)
 
 **Status: built** (mod 0.1.0, not released): the curve for every vanilla tool, stronger Efficiency and Unbreaking, rare finds, True Unbreaking, the quartz set. Numbers are first-pass, for the owner to tune by playing. Every number is in `MiningTuning`. **(builder)** marks the builder's own choices; the owner may change any of them.

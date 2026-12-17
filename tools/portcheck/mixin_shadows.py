@@ -1,3 +1,4 @@
+# dte:B10
 """List @Shadow members whose name no longer appears anywhere in the target class's source (or its superclass chain by name)."""
 import pathlib, re, sys
 

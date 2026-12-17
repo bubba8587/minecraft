@@ -1,3 +1,4 @@
+# dte:B10
 """For every mixin-targeted method, compare its declared signatures between two decompiled versions."""
 import pathlib, re, sys
 

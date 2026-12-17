@@ -1,5 +1,5 @@
 <!-- dte:A4 -->
-<!-- covers: mods/onesuite/** -->
+<!-- covers: mods/onesuite/**, tools/bisect-flake.py, docs/patches/* -->
 # Quality
 
 ## Every mod has automated game tests that must pass before release
@@ -134,7 +134,7 @@ The owner never runs builds or tests; agents keep this loop fast unprompted (CLA
 `.github/workflows/build.yml`, test-lite:
 
 - **Every push and pull request:**
-  - mods: `texcheck.py`, `vanilla-lint.py --check`, `recipe-unlocks.py --check`, `advancements.py --check`, `docs-check.py` (links, the docs index, comments are labels), then `./gradlew build` (core server game tests, every published mod's on one server: `mods/onesuite`);
+  - mods: `texcheck.py`, `vanilla-lint.py --check`, `recipe-unlocks.py --check`, `advancements.py --check`, `docs-check.py` (links, the docs index, comments are labels), the decision tree's `validate` and `coverage --check` (every file cites a leaf, is in a spec's `covers:`, or is excluded with a reason in `.dtecoverage`), then `./gradlew build` (core server game tests, every published mod's on one server: `mods/onesuite`);
   - packs: `pack.py check`, `packload.py`, `packtest.py` (under a minute together).
   - `packtest.py` downloads PackTest from Modrinth for our Minecraft version; with no build for the release yet it takes the newest for that release's release candidates or pre-releases and says so (2026-12-10: PackTest 2.10.0-beta-1, made for 26.4-rc-1, runs all 20 pack tests on 26.4).
 - **Release tags (`<project>/v*`) and manual runs (workflow_dispatch):** the mods job adds `-PmilestoneTests` (every server game test), and the client game test job runs every mod's client tests and the test world tour, on Xvfb with software Vulkan.

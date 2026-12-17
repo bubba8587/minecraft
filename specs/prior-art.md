@@ -1,4 +1,5 @@
 <!-- dte:A1,A2 -->
+<!-- covers: docs/research/prior-art-all-* -->
 # Prior art
 
 ## Reuse existing mods, libraries and tools before building anything new
