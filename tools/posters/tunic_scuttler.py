@@ -16,6 +16,7 @@ sys.path.insert(0, str(REPO / "tools"))
 sys.path.insert(0, str(HERE / "model3d"))
 
 from tunic_stoker import _b64_png, _sga_img_tag, _vanilla_item_uri  # noqa: E402
+from browser import chrome  # noqa: E402
 
 
 def _pad_2x2_html(B: dict[str, str], tile_px: int = 58) -> str:
@@ -532,7 +533,7 @@ def render_scuttler_poster(out_png: Path) -> Path:
     html_out.write_text(html, encoding="utf-8")
 
     cmd = [
-        "/usr/bin/google-chrome",
+        chrome(),
         "--headless=new", "--no-sandbox", "--disable-gpu-sandbox", "--hide-scrollbars",
         "--force-device-scale-factor=2", "--window-size=1920,1240",
         f"--screenshot={out_png}", f"file://{html_out}",

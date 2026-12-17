@@ -22,6 +22,7 @@ sys.path.insert(0, str(REPO / "tools"))
 sys.path.insert(0, str(HERE / "model3d"))
 
 from tunic_stoker import _b64_png, _sga_img_tag, _vanilla_item_uri  # noqa: E402
+from browser import chrome  # noqa: E402
 
 IG_TEX = REPO / "mods/bubbas_infused_gems/src/main/resources/assets/bubbas_infused_gems/textures/item"
 
@@ -482,7 +483,7 @@ def render_gems_poster() -> Path:
     html_path.write_text(html, encoding="utf-8")
 
     cmd = [
-        "/usr/bin/google-chrome",
+        chrome(),
         "--headless=new", "--no-sandbox", "--disable-gpu-sandbox", "--hide-scrollbars",
         "--force-device-scale-factor=2", "--window-size=1920,1240",
         f"--screenshot={png_path}", f"file://{html_path}",

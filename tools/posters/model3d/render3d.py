@@ -13,6 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageFilter
 
 from java_to_bbmodel import export_stoker_golem
+from browser import chrome  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -141,7 +142,7 @@ window.__JOBS__ = {json.dumps(jobs)};
         html_path.write_text(html, encoding="utf-8")
 
         cmd = [
-            "/usr/bin/google-chrome",
+            chrome(),
             "--headless=new",
             "--no-sandbox",
             "--disable-gpu-sandbox",

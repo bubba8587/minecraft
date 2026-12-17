@@ -29,6 +29,7 @@ from java_to_bbmodel import export_stoker_golem  # noqa: E402
 from render3d import STOKER_POSES, render_poses_headless  # noqa: E402
 from render_blocks import build_all_block_specs, render_blocks_headless  # noqa: E402
 from tunic_filter import apply_tunic_filter  # noqa: E402
+from browser import chrome  # noqa: E402
 
 
 def _b64_png(path: Path) -> str:
@@ -734,7 +735,7 @@ def render_poster(out_png: Path, force_rerender_3d: bool = False) -> Path:
     html_out.write_text(html, encoding="utf-8")
 
     cmd = [
-        "/usr/bin/google-chrome",
+        chrome(),
         "--headless=new",
         "--no-sandbox",
         "--disable-gpu-sandbox",

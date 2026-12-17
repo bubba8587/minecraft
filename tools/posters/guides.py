@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+# dte:A3
+"""Build the field guides: TUNIC-style booklet spreads, one per flagship feature (specs/posters.md, "Field guides").
+
+    python3 tools/posters/guides.py                  every model and block render, then every spread
+    python3 tools/posters/guides.py stoker gems      only these spreads (renders still run first)
+    python3 tools/posters/guides.py --no-renders     reuse the renders from the last run
+    python3 tools/posters/guides.py --list           the spread names
+
+Spreads land in build/posters/<name>_poster.png (3840x2480); each run overwrites the last.
+"""
+from __future__ import annotations
+
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+
+# Renders the spreads read from build/posters/ (order matters: blocks first)
+RENDERS = ["render_blocks", "render_carved_blocks", "render_vault_blocks", "render_golems", "render_tether",
+           "render_totems", "render_bosses"]
+SPREADS = {
+    "amethyst": "tunic_amethyst", "stoker": "tunic_stoker", "scuttler": "tunic_scuttler", "tether": "tunic_tether",
+    "wither_captain": "tunic_wither_captain", "boss_piglin": "tunic_boss_piglin",
+    "totems": "tunic_totems", "gems": "tunic_gems", "relic_vaults": "tunic_relic_vaults", "wander": "tunic_wander",
+}
+
+
+def run(script: Path) -> bool:
+    start = time.time()
+    res = subprocess.run([sys.executable, str(script)], cwd=REPO, capture_output=True, text=True)
+    status = "ok" if res.returncode == 0 else "FAILED"
+    print(f"{status:6} {script.stem} ({time.time() - start:.0f} s)")
+    if res.returncode != 0:
+        print((res.stdout + res.stderr).strip()[-2000:])
+    return res.returncode == 0
+
+
+def main(argv: list[str]) -> int:
+    if "--list" in argv:
+        print("\n".join(SPREADS))
+        return 0
+    wanted = [a for a in argv if not a.startswith("--")] or list(SPREADS)
+    unknown = [w for w in wanted if w not in SPREADS]
+    if unknown:
+        print(f"unknown spread(s) {', '.join(unknown)}; --list names them")
+        return 2
+    ok = True
+    if "--no-renders" not in argv:
+        for r in RENDERS:
+            ok &= run(HERE / "model3d" / f"{r}.py")
+    for name in wanted:
+        ok &= run(HERE / f"{SPREADS[name]}.py")
+    print("spreads in", REPO / "build" / "posters")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

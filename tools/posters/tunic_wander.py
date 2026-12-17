@@ -23,6 +23,7 @@ sys.path.insert(0, str(HERE / "model3d"))
 import vanilla_jar  # noqa: E402
 from tunic_stoker import _b64_png, _sga_img_tag, _vanilla_item_uri  # noqa: E402
 from tunic_gems import _tint_gem_uri  # noqa: E402
+from browser import chrome  # noqa: E402
 
 W_TEX = REPO / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures"
 TA_TEX = REPO / "mods/bubbas_totems_artifacts/src/main/resources/assets/bubbas_totems_artifacts/textures/item"
@@ -515,7 +516,7 @@ def render_wander_poster() -> Path:
     html_path.write_text(html, encoding="utf-8")
 
     cmd = [
-        "/usr/bin/google-chrome",
+        chrome(),
         "--headless=new", "--no-sandbox", "--disable-gpu-sandbox", "--hide-scrollbars",
         "--force-device-scale-factor=2", "--window-size=1920,1240",
         f"--screenshot={png_path}", f"file://{html_path}",

@@ -14,6 +14,7 @@ sys.path.insert(0, str(REPO / "tools"))
 sys.path.insert(0, str(HERE / "model3d"))
 
 from tunic_stoker import _b64_png, _sga_img_tag, _vanilla_item_uri  # noqa: E402
+from browser import chrome  # noqa: E402
 
 
 def build_tether_html(renders: dict[str, Path], blocks: dict[str, Path]) -> str:
@@ -716,7 +717,7 @@ def render_tether_poster() -> Path:
     html_path.write_text(html, encoding="utf-8")
 
     cmd = [
-        "/usr/bin/google-chrome",
+        chrome(),
         "--headless=new",
         "--no-sandbox",
         "--disable-gpu-sandbox",

@@ -15,6 +15,7 @@ sys.path.insert(0, str(REPO / "tools"))
 import vanilla_jar  # noqa: E402
 from render_blocks import _blank_glow, _img_to_data_url, _tex16, render_blocks_headless  # noqa: E402
 from tunic_filter import apply_tunic_filter  # noqa: E402
+from browser import chrome  # noqa: E402
 
 
 def _sga_glyph_mask(ch: str) -> Image.Image:
@@ -173,7 +174,7 @@ window.__BLOCK_JOBS__ = {json.dumps(jobs)};
         hp = Path(tmp) / "run_carved.html"
         hp.write_text(html, encoding="utf-8")
         res = subprocess.run([
-            "/usr/bin/google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu-sandbox",
+            chrome(), "--headless=new", "--no-sandbox", "--disable-gpu-sandbox",
             "--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist",
             "--virtual-time-budget=10000", "--dump-dom", f"file://{hp}",
         ], capture_output=True, text=True, check=True)

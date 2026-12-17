@@ -21,6 +21,7 @@ sys.path.insert(0, str(REPO / "tools"))
 
 import vanilla_jar  # noqa: E402
 from tunic_filter import apply_tunic_filter  # noqa: E402
+from browser import chrome  # noqa: E402
 
 VIEWER_HTML = HERE / "viewer.html"
 
@@ -236,7 +237,7 @@ window.__BLOCK_JOBS__ = {json.dumps(jobs)};
         html_path = Path(tmp) / "run_blocks.html"
         html_path.write_text(html, encoding="utf-8")
         cmd = [
-            "/usr/bin/google-chrome",
+            chrome(),
             "--headless=new",
             "--no-sandbox",
             "--disable-gpu-sandbox",
