@@ -1,0 +1,105 @@
+// dte:C6
+package io.github.bubba8587.bubbas_totems_artifacts.thebeginning;
+
+import io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts;
+import io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings;
+import io.github.bubba8587.bubbas_totems_artifacts.registry.ModBlocks;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+
+/** Wiring for The Beginning dimension, 14-rune gates, Weathered Gates, Finality, and Apparitions. */
+public final class TheBeginning {
+	public static final StructureType<WeatheredGateStructure> WEATHERED_GATE_TYPE = Registry.register(
+			BuiltInRegistries.STRUCTURE_TYPE, BubbasTotemsArtifacts.id("weathered_gate"), () -> WeatheredGateStructure.CODEC);
+	public static final StructurePieceType WEATHERED_GATE_PIECE = Registry.register(
+			BuiltInRegistries.STRUCTURE_PIECE, BubbasTotemsArtifacts.id("weathered_gate"),
+			(StructurePieceType.ContextlessType) WeatheredGatePiece::new);
+
+	private TheBeginning() {
+	}
+
+	public static void initialize() {
+		// 14-rune white gate detection and glowing runes inside The Beginning
+		RuneCarvings.CARVED.register(BeginningGates::onRuneCarved);
+
+		// Dimension visits reveal patterns in The Beginning; entering The Beginning ensures sanctuary is built
+		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> {
+			if (BeginningTuning.isBeginning(destination)) {
+				BeginningSanctuary.ensureReady(destination);
+			} else {
+				BeginningSanctuary.onDimensionVisited(destination.getServer(), destination.dimension().identifier());
+			}
+		});
+
+		// Per-world tick: self-healing & void rescue in The Beginning, temporary portal expiry, Apparition spawns
+		ServerTickEvents.END_LEVEL_TICK.register(level -> {
+			if (BeginningTuning.isBeginning(level)) {
+				BeginningSelfHeal.tick(level);
+			} else {
+				BeginningState state = BeginningState.get(level.getServer());
+				state.removeExpiredTempPortals(level.dimension().identifier(), level.getGameTime(), pos -> {
+					if (level.getBlockState(pos).is(ModBlocks.BEGINNING_PORTAL)) {
+						level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+					}
+				});
+				ApparitionSpawner.tick(level);
+			}
+		});
+
+		// Self-healing sanctuary breaks: intercept drops and schedule ripple restore
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, blockState, blockEntity) -> {
+			if (level instanceof ServerLevel serverLevel && BeginningSelfHeal.onPlayerBreaking(serverLevel, pos, blockState)) {
+				serverLevel.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+				return false;
+			}
+			return true;
+		});
+
+		// Collapse non-temporary Beginning Portals when a frame block is broken outside The Beginning
+		PlayerBlockBreakEvents.AFTER.register((level, player, pos, blockState, blockEntity) -> {
+			if (level instanceof ServerLevel serverLevel && !BeginningTuning.isBeginning(serverLevel)) {
+				BeginningGates.collapseBrokenPortalsNear(serverLevel, pos);
+			}
+		});
+
+		// Right-clicking a plinth in The Beginning without sneaking tells the player which totem belongs there
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (hand != InteractionHand.MAIN_HAND || player.isSpectator() || player.isSecondaryUseActive()
+					|| !(level instanceof ServerLevel serverLevel) || !BeginningTuning.isBeginning(serverLevel)) {
+				return InteractionResult.PASS;
+			}
+			BeginningSanctuaryBuilder.Plinth plinth = BeginningSanctuaryBuilder.plinthForBlock(hit.getBlockPos());
+			if (plinth != null && player instanceof ServerPlayer sp) {
+				sp.sendOverlayMessage(Component.translatable("message.bubbas_totems_artifacts.plinth_hint",
+						new ItemStack(plinth.type().item()).getHoverName()));
+				return InteractionResult.SUCCESS;
+			}
+			return InteractionResult.PASS;
+		});
+
+		// Apparition death dissolve particles
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> ApparitionSpawner.onDeath(entity));
+
+		// Flush self-heal restores and clear transient timers on server stop
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			BeginningSelfHeal.flushAndClear(BeginningSanctuary.level(server));
+			ApparitionSpawner.clear();
+		});
+	}
+}

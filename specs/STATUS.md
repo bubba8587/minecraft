@@ -157,6 +157,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - built: the Chisel: carves vanilla's enchanting runes into block faces (shaded in the block's own texture), glowing white when powered or solved; a picked rune (or None, which clears a face) shows on its slot and middle-click copies a face's rune ([§](totems-artifacts/chisel.md))
 - built: rune panels open named relic vaults (vanilla vault blocks); the map shows the code, some cells start carved, and enchanting glyphs fly from a solved panel into its vaults; checked end to end (craft the map, chisel the code, the vault pays out) ([§](totems-artifacts/relics.md#the-rune-panel))
 - built: relic vaults are a prize, not a treasure room: a few chests, a pedestal weapon or statue, a gem (Infused Gems) ([§](totems-artifacts/relics.md))
+- built: The Beginning dimension: serene floating nexus, self-healing sanctuary, void rescue, 14-rune white gates, Weathered Ruined Gates, double-back dimension linking, Finality 5th bridge, Totem of Unending, and Gem-Armored Apparitions ([§](totems-artifacts/the-beginning.md))
 - parked: Grave Talisman as a rare sleeper drop ([§](totems-artifacts/grave-talisman.md))
 
 ## Bubba's Infused Gems ([spec](effect-gems/README.md))

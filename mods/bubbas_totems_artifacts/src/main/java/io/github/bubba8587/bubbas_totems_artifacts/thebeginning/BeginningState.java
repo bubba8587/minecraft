@@ -1,0 +1,174 @@
+// dte:C6
+package io.github.bubba8587.bubbas_totems_artifacts.thebeginning;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * World-wide persistent progression for The Beginning dimension, stored in the Overworld's SavedData
+ * (specs/totems-artifacts/the-beginning.md).
+ */
+public class BeginningState extends SavedData {
+	/** A temporary portal opened by the Totem of Unending. */
+	public record TempPortal(Identifier dimension, List<BlockPos> blocks, long expiresAt) {
+		public static final Codec<TempPortal> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Identifier.CODEC.fieldOf("dimension").forGetter(TempPortal::dimension),
+				BlockPos.CODEC.listOf().fieldOf("blocks").forGetter(TempPortal::blocks),
+				Codec.LONG.fieldOf("expires_at").forGetter(TempPortal::expiresAt)
+		).apply(i, TempPortal::new));
+	}
+
+	public static final Codec<BeginningState> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.BOOL.optionalFieldOf("sanctuary_built", false).forGetter(s -> s.sanctuaryBuilt),
+			Codec.BOOL.optionalFieldOf("finality_unlocked", false).forGetter(s -> s.finalityUnlocked),
+			Identifier.CODEC.listOf().optionalFieldOf("revealed", List.of()).forGetter(s -> List.copyOf(s.revealed)),
+			Identifier.CODEC.listOf().optionalFieldOf("linked", List.of()).forGetter(s -> List.copyOf(s.linked)),
+			Codec.unboundedMap(Identifier.CODEC, BlockPos.CODEC).optionalFieldOf("return_gates", Map.of()).forGetter(s -> Map.copyOf(s.returnGates)),
+			TempPortal.CODEC.listOf().optionalFieldOf("temp_portals", List.of()).forGetter(s -> List.copyOf(s.tempPortals))
+	).apply(i, BeginningState::new));
+
+	public static final SavedDataType<BeginningState> TYPE = new SavedDataType<>(
+			BubbasTotemsArtifacts.id("the_beginning"), BeginningState::new, CODEC, null);
+
+	private boolean sanctuaryBuilt;
+	private boolean finalityUnlocked;
+	private final Set<Identifier> revealed = new LinkedHashSet<>();
+	private final Set<Identifier> linked = new LinkedHashSet<>();
+	private final Map<Identifier, BlockPos> returnGates = new HashMap<>();
+	private final List<TempPortal> tempPortals = new ArrayList<>();
+
+	public BeginningState() {
+	}
+
+	private BeginningState(boolean sanctuaryBuilt, boolean finalityUnlocked, List<Identifier> revealed,
+			List<Identifier> linked, Map<Identifier, BlockPos> returnGates, List<TempPortal> tempPortals) {
+		this.sanctuaryBuilt = sanctuaryBuilt;
+		this.finalityUnlocked = finalityUnlocked;
+		this.revealed.addAll(revealed);
+		this.linked.addAll(linked);
+		this.returnGates.putAll(returnGates);
+		this.tempPortals.addAll(tempPortals);
+	}
+
+	public static BeginningState get(MinecraftServer server) {
+		return server.overworld().getDataStorage().computeIfAbsent(TYPE);
+	}
+
+	public boolean isSanctuaryBuilt() {
+		return sanctuaryBuilt;
+	}
+
+	public void markSanctuaryBuilt() {
+		if (!sanctuaryBuilt) {
+			sanctuaryBuilt = true;
+			setDirty();
+		}
+	}
+
+	public boolean isFinalityUnlocked() {
+		return finalityUnlocked;
+	}
+
+	public boolean unlockFinality() {
+		if (finalityUnlocked) {
+			return false;
+		}
+		finalityUnlocked = true;
+		setDirty();
+		return true;
+	}
+
+	public boolean isRevealed(Identifier dimension) {
+		return revealed.contains(dimension);
+	}
+
+	public boolean reveal(Identifier dimension) {
+		if (revealed.add(dimension)) {
+			setDirty();
+			return true;
+		}
+		return false;
+	}
+
+	public boolean isLinked(Identifier dimension) {
+		return linked.contains(dimension);
+	}
+
+	public boolean link(Identifier dimension) {
+		boolean changed = revealed.add(dimension);
+		if (linked.add(dimension)) {
+			changed = true;
+		}
+		if (changed) {
+			setDirty();
+		}
+		return changed;
+	}
+
+	/** Whether all currently available vanilla dimensions (Overworld, Nether, End) are linked. */
+	public boolean allAvailableDimensionsLinked() {
+		return isLinked(BeginningTuning.OVERWORLD_ID)
+				&& isLinked(BeginningTuning.NETHER_ID)
+				&& isLinked(BeginningTuning.END_ID);
+	}
+
+	public void setReturnGate(Identifier dimension, BlockPos pos) {
+		returnGates.put(dimension, pos.immutable());
+		setDirty();
+	}
+
+	public @Nullable BlockPos getReturnGate(Identifier dimension) {
+		return returnGates.get(dimension);
+	}
+
+	public List<TempPortal> tempPortals() {
+		return tempPortals;
+	}
+
+	public void addTempPortal(Identifier dimension, List<BlockPos> blocks, long expiresAt) {
+		tempPortals.add(new TempPortal(dimension, List.copyOf(blocks), expiresAt));
+		setDirty();
+	}
+
+	public boolean isTempPortalBlock(Identifier dimension, BlockPos pos) {
+		for (TempPortal tp : tempPortals) {
+			if (tp.dimension().equals(dimension) && tp.blocks().contains(pos)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public boolean removeExpiredTempPortals(Identifier dimension, long gameTime, java.util.function.Consumer<BlockPos> onExpire) {
+		boolean changed = false;
+		var it = tempPortals.iterator();
+		while (it.hasNext()) {
+			TempPortal tp = it.next();
+			if (tp.dimension().equals(dimension) && gameTime >= tp.expiresAt()) {
+				for (BlockPos pos : tp.blocks()) {
+					onExpire.accept(pos);
+				}
+				it.remove();
+				changed = true;
+			}
+		}
+		if (changed) {
+			setDirty();
+		}
+		return changed;
+	}
+}

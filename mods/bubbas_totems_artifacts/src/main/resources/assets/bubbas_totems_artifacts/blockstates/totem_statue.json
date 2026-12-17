@@ -179,6 +179,21 @@
 		"facing=west,totem=undying": {
 			"model": "bubbas_totems_artifacts:block/totem_statue_undying",
 			"y": 270
+		},
+		"facing=north,totem=unending": {
+			"model": "bubbas_totems_artifacts:block/totem_statue_unending"
+		},
+		"facing=east,totem=unending": {
+			"model": "bubbas_totems_artifacts:block/totem_statue_unending",
+			"y": 90
+		},
+		"facing=south,totem=unending": {
+			"model": "bubbas_totems_artifacts:block/totem_statue_unending",
+			"y": 180
+		},
+		"facing=west,totem=unending": {
+			"model": "bubbas_totems_artifacts:block/totem_statue_unending",
+			"y": 270
 		}
 	}
 }

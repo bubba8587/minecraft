@@ -147,7 +147,8 @@ public final class RuneRenderer {
 	/** How lit a carving is this frame: eased toward 1 while its panel is solved or its block is powered, toward 0 otherwise. */
 	private static float lit(ClientLevel level, Runes.Carving c, float step, Map<LitKey, Float> seen) {
 		LitKey key = new LitKey(c.pos(), c.face());
-		float target = c.lit() || level.hasNeighborSignal(c.pos()) ? 1.0F : 0.0F;
+		float target = c.lit() || level.hasNeighborSignal(c.pos())
+				|| io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningTuning.isBeginning(level) ? 1.0F : 0.0F;
 		float was = LIT.getOrDefault(key, target);
 		float now = was < target ? Math.min(target, was + step) : Math.max(target, was - step);
 		if (now > 0.0F) {

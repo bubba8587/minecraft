@@ -30,6 +30,7 @@ public final class ModCreativeTabs {
 						output.accept(ModItems.TOTEM_OF_HERDING);
 						output.accept(ModItems.TOTEM_OF_CLEAR_SKIES);
 						output.accept(ModItems.TOTEM_OF_NORTH_WIND);
+						output.accept(ModItems.TOTEM_OF_UNENDING);
 						output.accept(ModItems.GRAVE_TALISMAN);
 						output.accept(ModItems.CHISEL);
 					})

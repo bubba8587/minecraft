@@ -67,6 +67,11 @@ public final class ModItems {
 	/** Totem of the North Wind (northwind/NorthWind): used while gliding, a rocket boost; in a beacon or as a statue, gliders get it. */
 	public static final Item TOTEM_OF_NORTH_WIND = registerNew("totem_of_north_wind", io.github.bubba8587.bubbas_totems_artifacts.northwind.TotemOfNorthWindItem::new, totem());
 
+	/** Totem of Unending (thebeginning/TotemOfUnendingItem): capstone reward on Finality Island. */
+	public static final Item TOTEM_OF_UNENDING = registerNew("totem_of_unending",
+			io.github.bubba8587.bubbas_totems_artifacts.thebeginning.TotemOfUnendingItem::new,
+			new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
 	/** Chisel (chisel/ChiselItem): used on a block face, carves a rune there; again, the next rune. */
 	public static final Item CHISEL = registerNew("chisel", io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselItem::new,
 			new Item.Properties().stacksTo(1));

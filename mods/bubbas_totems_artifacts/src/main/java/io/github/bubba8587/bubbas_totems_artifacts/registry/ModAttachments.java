@@ -28,6 +28,9 @@ public final class ModAttachments {
 	/** On a gathering ring member: its slot (gathering/GatherMotion). */
 	public static final AttachmentType<GatherMotion.RingSlot> RING_SLOT = AttachmentRegistry.create(BubbasTotemsArtifacts.id("ring_slot"),
 			builder -> builder.syncWith(GatherMotion.RingSlot.STREAM_CODEC, AttachmentSyncPredicate.all()));
+	/** On a hostile mob spawned by the Totem of Unending: drops nothing and dissolves on death. */
+	public static final AttachmentType<Boolean> APPARITION = AttachmentRegistry.createPersistent(BubbasTotemsArtifacts.id("apparition"),
+			com.mojang.serialization.Codec.BOOL);
 
 	private ModAttachments() {
 	}
