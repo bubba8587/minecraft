@@ -61,41 +61,12 @@ def _jitter(seed: str):
     return lambda amount: rnd.uniform(-amount, amount)
 
 
-def note(text: str, left: float, top: float, size: int = 30, rotate: float = -3.0, width: int | None = None,
-         arrow_to: tuple[float, float] | None = None, ink: str = INK) -> str:
-    """A ballpoint note at (left, top) on the spread (px); arrow_to draws a hand-drawn arrow from it to that point."""
+def note(text: str, left: float, top: float, size: int = 30, rotate: float = -3.0, width: int | None = None, ink: str = INK) -> str:
+    """A ballpoint note at (left, top) on the spread (px)."""
     w = f"width:{width}px;" if width else "white-space:nowrap;"
     out = (f'<div class="pen-note" style="left:{left}px; top:{top}px; font-size:{size}px; color:{ink}; {w}'
            f' transform:rotate({rotate}deg); transform-origin:left top;">{text}</div>')
-    if arrow_to:
-        out += arrow((left + 10, top + size * 1.25), arrow_to, seed=text, ink=ink)
     return out
-
-
-def arrow(start: tuple[float, float], end: tuple[float, float], seed: str = "a", ink: str = INK) -> str:
-    """A loose curved ballpoint arrow from start to end (spread px)."""
-    j = _jitter(seed)
-    (x0, y0), (x1, y1) = start, end
-    mx, my = (x0 + x1) / 2 + (y1 - y0) * 0.18 + j(6), (y0 + y1) / 2 - (x1 - x0) * 0.18 + j(6)
-    ang = math.atan2(y1 - my, x1 - mx)
-    h1 = (x1 - 16 * math.cos(ang - 0.45), y1 - 16 * math.sin(ang - 0.45))
-    h2 = (x1 - 16 * math.cos(ang + 0.42), y1 - 16 * math.sin(ang + 0.42))
-    return (f'<svg class="pen-svg" style="left:0; top:0;" width="1" height="1">'
-            f'<path d="M{x0:.0f},{y0:.0f} Q{mx:.0f},{my:.0f} {x1:.0f},{y1:.0f} M{h1[0]:.0f},{h1[1]:.0f} L{x1:.0f},{y1:.0f}'
-            f' L{h2[0]:.0f},{h2[1]:.0f}" fill="none" stroke="{ink}" stroke-width="2.6" stroke-linecap="round"'
-            f' stroke-linejoin="round"/></svg>')
-
-
-def circle(cx: float, cy: float, rx: float, ry: float, seed: str = "c", ink: str = INK) -> str:
-    """A quick hand-drawn ring round something (overshoots its start, as a pen does)."""
-    j = _jitter(seed)
-    pts = []
-    for i in range(27):
-        t = i / 24 * 2 * math.pi + 0.3
-        pts.append((cx + (rx + j(rx * 0.06)) * math.cos(t), cy + (ry + j(ry * 0.06)) * math.sin(t)))
-    d = "M" + " L".join(f"{x:.0f},{y:.0f}" for x, y in pts)
-    return (f'<svg class="pen-svg" style="left:0; top:0;" width="1" height="1"><path d="{d}" fill="none" stroke="{ink}"'
-            f' stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
 def page_ref(spread: str) -> str:
@@ -113,3 +84,40 @@ def print_layer() -> str:
             '<stop offset="100%" stop-color="#C9BFA8" stop-opacity="0.8"/></radialGradient>'
             '<rect width="1836" height="1172" filter="url(#grain)"/><rect width="1836" height="1172" fill="url(#wear)"/>'
             '<rect width="1836" height="1172" fill="#F3E9D2" opacity="0.18"/></svg>')
+
+
+def print_finish(png: Path, strength: float = 0.35, period: float = 3.2) -> None:
+    """Finish a rendered spread like a printed page (TUNIC's manual up close): soften the edges a touch, screen every
+    colour as CMYK halftone dots at the usual angles (C 15, M 75, Y 0, K 45 degrees), blend that with the image so
+    pixel art keeps its detail, then lay on a warm paper cast, a faint canvas weave and grain. Overwrites png."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    im = Image.open(png).convert("RGB").filter(ImageFilter.GaussianBlur(0.45))
+    rgb = np.asarray(im, dtype=np.float32) / 255.0
+    h, w, _ = rgb.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+
+    c, m, y = 1 - rgb[..., 0], 1 - rgb[..., 1], 1 - rgb[..., 2]
+    k = np.minimum(np.minimum(c, m), y)
+    scale = np.where(k < 0.999, 1 - k, 1)
+    inks = {"c": ((c - k) / scale, 15), "m": ((m - k) / scale, 75), "y": ((y - k) / scale, 0), "k": (k, 45)}
+    screened = {}
+    for name, (amount, angle) in inks.items():
+        a = math.radians(angle)
+        u = xx * math.cos(a) + yy * math.sin(a)
+        v = -xx * math.sin(a) + yy * math.cos(a)
+        cell = (np.cos(2 * math.pi * u / period) + np.cos(2 * math.pi * v / period)) / 4 + 0.5  # 1 at dot centres
+        screened[name] = np.clip((amount - (1 - cell)) * 4.0, 0, 1)  # no ink where there's no colour
+        del u, v, cell
+    ks = screened["k"]
+    half = np.stack([(1 - screened["c"]) * (1 - ks), (1 - screened["m"]) * (1 - ks), (1 - screened["y"]) * (1 - ks)], axis=-1)
+    out = rgb * (1 - strength) + half * strength
+    del half, screened
+
+    rnd = np.random.default_rng(7)
+    weave = 1 - 0.018 * (0.5 + 0.5 * np.sin(2 * math.pi * xx / 7.0)) * (0.5 + 0.5 * np.sin(2 * math.pi * yy / 7.0))
+    grain = 1 - rnd.random((h, w), dtype=np.float32) * 0.03
+    paper = np.array([0.985, 0.968, 0.93], dtype=np.float32)
+    out = out * (weave * grain)[..., None] * paper
+    Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(png)

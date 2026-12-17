@@ -7,8 +7,8 @@ Layers, all true to specs/world-tweaks/amethyst-golem.md and client/golem/Amethy
   details    every pose is the animation's own (waiting for the beat on its jukebox, listening, singing, dancing,
              chiming); the score strip it records is the same strip it sings; 16 listening, 8 wind chime, 6 hearts;
              25 pitches (0-24) that wrap; built from a carved pumpkin on one amethyst block;
-  secrets    shown, never said: three golems on three jukeboxes start the same song on the same beat (a choir);
-             a golem with no song chimes at vibrations (a door), not at footsteps;
+  no secrets a curious little friend, so the page teaches warmly and invents no mystery: three golems on three
+             jukeboxes starting one song on one beat is shown as what it is (a choir);
   cipher     enchanting-table text that says real things to whoever decodes it.
 """
 from __future__ import annotations
@@ -178,7 +178,7 @@ def build_amethyst_html(R: dict[str, str], B: dict[str, str], I: dict[str, str])
     </div>
     <div class="abs blurb" style="left:56px; top:150px; width:400px;">
       <div class="blurb-head">AMETHYST GOLEM</div>
-      Learns a tune by ear, every note and when it came, and sings it back on its jukebox. Keeps one song at a time.
+      Golem of amethyst that copies any tune played on note blocks. Knows one song but never tires of it.
     </div>
     <div class="abs" style="left:60px; top:372px; width:440px;">
       {cipher(["IT NEVER SPAWNS ON ITS OWN", "BREAK IT AND IT DROPS NOTHING", "ONE GOLEM TO EACH [JUKEBOX]", "IT CLAIMS THE NEAREST FREE ONE", "AND STANDS ON IT TO SING"])}
@@ -216,10 +216,6 @@ def build_amethyst_html(R: dict[str, str], B: dict[str, str], I: dict[str, str])
       <img class="abs" src="{R['amethyst_chime']}" style="left:192px; top:74px; width:128px;" />
       <svg class="abs" style="left:196px; top:62px;" width="120" height="40"><text x="10" y="30" font-size="30" font-weight="900" fill="#6484A8" stroke="{INK}" stroke-width="1.4" paint-order="stroke">♪</text><text x="70" y="22" font-size="22" font-weight="900" fill="#B9A8D6" stroke="{INK}" stroke-width="1.2" paint-order="stroke">♪</text></svg>
       <div class="abs" style="left:24px; top:292px; width:320px;">{cipher(["WITH NO SONG YET IT RINGS", "AT WHAT IT FEELS NEARBY"], 2, (70, 100, 140))}</div>
-      <!-- owner's pen: footsteps don't set it off (vibration frequency 1, below its floor of 2) -->
-      <svg class="abs" style="left:30px; top:226px; z-index:9;" width="130" height="60" viewBox="0 0 130 60"><g fill="none" stroke="{gb.INK}" stroke-width="2.4" stroke-linecap="round" filter="url(#penWobble)">
-        <ellipse cx="22" cy="36" rx="7" ry="11" transform="rotate(-15 22 36)"/><ellipse cx="46" cy="24" rx="7" ry="11" transform="rotate(-15 46 24)"/>
-        <ellipse cx="70" cy="36" rx="7" ry="11" transform="rotate(-15 70 36)"/><path d="M4,8 L92,56 M92,8 L4,56" stroke-width="2.8"/></g></svg>
     </div>
 
     <svg class="corner" style="left:0;" viewBox="0 0 96 96"><polygon points="0,0 96,96 0,96" fill="#9EB2C8" stroke="#242834" stroke-width="3"/>
@@ -234,8 +230,7 @@ def build_amethyst_html(R: dict[str, str], B: dict[str, str], I: dict[str, str])
     <div class="card" style="left:56px; top:40px; width:806px; height:470px; overflow:visible;">
       <div class="card-head">{head("RECORD AND SING")}<span style="color:#fff; font-weight:900;">♫</span></div>
       <div class="abs" style="left:26px; top:54px;">{cipher(["CLICK WITH AN EMPTY HAND", "PLAY ANY [NOTE BLOCK] NEAR IT"], 2)}</div>
-      <div class="abs" style="left:420px; top:54px;">{cipher(["CLICK AGAIN TO KEEP THE SONG", "IT STOPS ITSELF AT FIVE MINUTES"], 2)}</div>
-      <div class="abs" style="left:26px; top:134px;">{cipher(["A MOB HEAD SINGS THE MIDDLE NOTE"], 2, (150, 110, 190))}</div>
+      <div class="abs" style="left:420px; top:54px;">{cipher(["CLICK AGAIN TO KEEP THE SONG", "FIVE MINUTES AT MOST"], 2)}</div>
       <img class="abs px" src="{B['note_block']}" style="left:26px; top:250px; width:108px;" />
       <div class="abs" style="left:132px; top:266px;">{arcs(60)}</div>
       <div class="abs" style="left:196px; top:178px; display:flex; gap:10px; align-items:center;">{mouse(mark="start")}<span style="color:#8A7CA8; font-weight:900;">…</span>{mouse(mark="stop")}</div>
@@ -273,7 +268,7 @@ def build_amethyst_html(R: dict[str, str], B: dict[str, str], I: dict[str, str])
       <img class="abs px" src="{I['music_disc_cat']}" style="left:54px; top:122px; width:40px;" />
       <div class="abs" style="left:124px; top:164px;">{arcs(48)}</div>
       <img class="abs" src="{R['amethyst_dancing']}" style="left:196px; top:118px; width:120px;" />
-      <div class="abs" style="left:26px; top:54px;">{cipher(["A DISC NEARBY", "AND IT DANCES TILL IT ENDS"], 2, (70, 100, 140))}</div>
+      <div class="abs" style="left:26px; top:54px;">{cipher(["A DISC NEARBY", "AND IT DANCES"], 2, (70, 100, 140))}</div>
     </div>
 
     <svg class="corner" style="right:0;" viewBox="0 0 96 96"><polygon points="96,0 96,96 0,96" fill="#9EB2C8" stroke="#242834" stroke-width="3"/>
@@ -281,7 +276,6 @@ def build_amethyst_html(R: dict[str, str], B: dict[str, str], I: dict[str, str])
   </section>
 </div>
 {gb.render_notes(NOTES)}
-{gb.print_layer()}
 </body></html>
 """
 
@@ -304,6 +298,7 @@ def render_amethyst_poster(out_png: Path) -> Path:
     subprocess.run([chrome(), "--headless=new", "--no-sandbox", "--disable-gpu-sandbox", "--hide-scrollbars",
                     "--force-device-scale-factor=2", "--window-size=1920,1240", f"--screenshot={out_png}", f"file://{html_out}"],
                    check=True, capture_output=True)
+    gb.print_finish(out_png)
     with Image.open(out_png) as im:
         print(f"Rendered Amethyst Golem spread: {out_png} ({im.size[0]}x{im.size[1]})")
     return out_png
