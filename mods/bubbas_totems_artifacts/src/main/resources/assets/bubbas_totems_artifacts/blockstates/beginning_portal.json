@@ -1,0 +1,10 @@
+{
+	"variants": {
+		"axis=x": {
+			"model": "bubbas_totems_artifacts:block/beginning_portal_ns"
+		},
+		"axis=z": {
+			"model": "bubbas_totems_artifacts:block/beginning_portal_ew"
+		}
+	}
+}

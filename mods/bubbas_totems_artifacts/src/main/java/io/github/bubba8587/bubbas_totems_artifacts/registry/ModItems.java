@@ -56,6 +56,11 @@ public final class ModItems {
 	public static final Item TOTEM_OF_THE_END = registerNew("totem_of_the_end", TotemOfTheEndItem::new,
 			new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
 
+	/** Totem of Unending (unending/TotemOfUnendingItem): Finality reward; summons a Beginning Gate, saves from death into The Beginning, draws Apparitions. */
+	public static final Item TOTEM_OF_UNENDING = registerNew("totem_of_unending",
+			io.github.bubba8587.bubbas_totems_artifacts.unending.TotemOfUnendingItem::new,
+			new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
 	// Herding and Clear Skies.
 
 	/** Totem of Herding (herding/Herding): held, livestock follow you; in a beacon or as a statue, a pasture. */

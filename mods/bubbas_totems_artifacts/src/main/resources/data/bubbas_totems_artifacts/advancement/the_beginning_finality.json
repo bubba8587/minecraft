@@ -1,0 +1,31 @@
+{
+  "parent": "bubbas_totems_artifacts:enter_the_beginning",
+  "criteria": {
+    "the_beginning_finality": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "the_beginning_finality"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:totem_of_unending"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.the_beginning_finality.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.the_beginning_finality.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "the_beginning_finality"
+    ]
+  ],
+  "rewards": {
+    "experience": 200
+  }
+}

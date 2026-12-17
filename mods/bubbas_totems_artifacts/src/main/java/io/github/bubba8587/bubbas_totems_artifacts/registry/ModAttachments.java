@@ -28,6 +28,10 @@ public final class ModAttachments {
 	/** On a gathering ring member: its slot (gathering/GatherMotion). */
 	public static final AttachmentType<GatherMotion.RingSlot> RING_SLOT = AttachmentRegistry.create(BubbasTotemsArtifacts.id("ring_slot"),
 			builder -> builder.syncWith(GatherMotion.RingSlot.STREAM_CODEC, AttachmentSyncPredicate.all()));
+	/** On the Overworld: The Beginning dimension progression and gate links (nexus/BeginningState). */
+	public static final AttachmentType<io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningState.Saved> BEGINNING_STATE =
+			AttachmentRegistry.createPersistent(BubbasTotemsArtifacts.id("beginning_state"),
+					io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningState.Saved.CODEC);
 
 	private ModAttachments() {
 	}

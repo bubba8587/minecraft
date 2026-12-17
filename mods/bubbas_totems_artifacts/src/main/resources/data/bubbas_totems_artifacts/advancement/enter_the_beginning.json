@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_totems_artifacts:beginning",
+  "criteria": {
+    "enter_the_beginning": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "enter_the_beginning"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:chisel"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.enter_the_beginning.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.enter_the_beginning.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "enter_the_beginning"
+    ]
+  ]
+}

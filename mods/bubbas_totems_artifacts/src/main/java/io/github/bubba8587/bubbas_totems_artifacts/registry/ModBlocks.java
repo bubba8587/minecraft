@@ -20,6 +20,13 @@ public final class ModBlocks {
 			new TotemStatueBlock(BlockBehaviour.Properties.of().setId(STATUE_KEY).mapColor(MapColor.STONE).sound(BlockSoundSets.STONE)
 					.strength(1.0F).noOcclusion().pushReaction(PushReaction.POPPED)));
 
+	private static final ResourceKey<Block> BEGINNING_PORTAL_KEY = ResourceKey.create(Registries.BLOCK, BubbasTotemsArtifacts.id("beginning_portal"));
+	public static final io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningPortalBlock BEGINNING_PORTAL = Registry.register(BuiltInRegistries.BLOCK,
+			BEGINNING_PORTAL_KEY,
+			new io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningPortalBlock(
+					BlockBehaviour.Properties.of().setId(BEGINNING_PORTAL_KEY).mapColor(MapColor.QUARTZ).sound(BlockSoundSets.GLASS)
+							.noCollision().strength(-1.0F, 3600000.0F).lightLevel(s -> 15).noLootTable()));
+
 	private ModBlocks() {
 	}
 

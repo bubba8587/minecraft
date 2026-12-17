@@ -107,4 +107,9 @@ public class BubbasTotemsArtifactsCoreGameTest {
 	public void relicShredsCombineOnlySameNameAndSize(GameTestHelper helper) {
 		new RelicMapsGameTest().shredsCombineOnlySameNameAndSize(helper);
 	}
+
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	public void runeGateSanctuaryFinalityAndApparitions(GameTestHelper helper) {
+		new TheBeginningGameTest().runeGateSanctuaryFinalityAndApparitions(helper);
+	}
 }
