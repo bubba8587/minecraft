@@ -1,5 +1,4 @@
 {
-	"ambientocclusion": false,
 	"textures": {
 		"particle": "bubbas_totems_artifacts:block/beginning_portal",
 		"portal": "bubbas_totems_artifacts:block/beginning_portal"
@@ -11,8 +10,8 @@
 			"shade": false,
 			"light_emission": 15,
 			"faces": {
-				"east": { "uv": [0, 0, 16, 16], "texture": "#portal" },
-				"west": { "uv": [0, 0, 16, 16], "texture": "#portal" }
+				"east": {"uv": [0, 0, 16, 16], "texture": "#portal"},
+				"west": {"uv": [0, 0, 16, 16], "texture": "#portal"}
 			}
 		}
 	]

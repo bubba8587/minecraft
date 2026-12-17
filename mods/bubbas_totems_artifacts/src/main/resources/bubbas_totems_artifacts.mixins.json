@@ -3,7 +3,7 @@
 	"package": "io.github.bubba8587.bubbas_totems_artifacts.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"BeginningBlockPlaceMixin",
+		"BlockItemPlaceMixin",
 		"BrainAccessor",
 		"EndermanKinMixin",
 		"GatherMotionTickMixin",
@@ -11,8 +11,10 @@
 		"KeepingDeathSourceMixin",
 		"LevelChunkRunesMixin",
 		"LevelPrecipitationMixin",
+		"LivingEntityUnendingMixin",
 		"MobAccessor",
 		"MobTickMixin",
+		"MonsterApparitionMixin",
 		"PhantomSpawnerMixin",
 		"PlayerKeepingMixin",
 		"ServerExplosionMixin",
@@ -22,7 +24,6 @@
 		"SwimNodeEvaluatorMixin",
 		"TemptGoalMixin",
 		"TemptingSensorMixin",
-		"UnendingDeathMixin",
 		"WalkNodeEvaluatorMixin",
 		"WardSpawnStateMixin"
 	],

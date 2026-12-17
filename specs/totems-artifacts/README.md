@@ -37,7 +37,7 @@ Previews (client test screenshots, still current): `docs/previews/totems/`
 - [Totem statue](statues.md): the one shared statue block, each statue's area effect, totem art, the Totem of Undying statue.
 - [Relic maps and relic vaults](relics.md): shreds, combined maps, cartographer trades, seeded vaults, crypt vaults, the rune panel that opens a vault.
 - [The Chisel](chisel.md): carves vanilla's enchanting runes on any full block face; shaded in the block's texture, glowing white when powered or solved.
-- [The Beginning & Totem of Unending](the-beginning.md): a tiny open-air floating nexus dimension entered via 14-rune pure-white portals, linking all dimensions, culminating in Finality and the Totem of Unending.
+- [The Beginning dimension](the-beginning.md): serene floating nexus dimension, 14-rune white gates, double-back dimension linking, Finality sanctuary, Totem of Unending, and Gem-Armored Apparitions.
 - [Links to other mods, moved pieces, tooling](independence.md): what this mod takes from the Bubba's mods it requires.
 - [Milestone test objectives](tests.md).
 

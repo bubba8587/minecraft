@@ -1,0 +1,14 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"salt": 85871414,
+		"spacing": 28,
+		"separation": 12
+	},
+	"structures": [
+		{
+			"structure": "bubbas_totems_artifacts:weathered_gate",
+			"weight": 1
+		}
+	]
+}

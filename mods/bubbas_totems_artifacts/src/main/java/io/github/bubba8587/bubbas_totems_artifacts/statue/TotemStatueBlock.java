@@ -161,6 +161,10 @@ public class TotemStatueBlock extends HorizontalDirectionalBlock {
 		if (!player.getAbilities().mayBuild || !player.mayUseItemAt(pos, use.getClickedFace(), use.getItemInHand())) {
 			return InteractionResult.FAIL;
 		}
+		if (level instanceof ServerLevel serverLevel && !io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary.canPlaceStatue(
+				serverLevel, pos, type, player instanceof ServerPlayer sp ? sp : null)) {
+			return InteractionResult.FAIL;
+		}
 		BlockState state = stateFor(type).setValue(FACING, context.getHorizontalDirection().getOpposite());
 		if (!state.canSurvive(level, pos) || !level.isUnobstructed(state, pos, CollisionContext.placementContext(player))
 				|| !level.setBlock(pos, state, Block.UPDATE_ALL_IMMEDIATE)) {
@@ -170,15 +174,13 @@ public class TotemStatueBlock extends HorizontalDirectionalBlock {
 		if (player instanceof ServerPlayer serverPlayer) {
 			CriteriaTriggers.PLACED_BLOCK.trigger(serverPlayer, pos, stack);
 		}
+		if (level instanceof ServerLevel serverLevel) {
+			io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary.onStatuePlaced(serverLevel, pos, type);
+		}
 		BlockSoundSet sound = state.getSounds(level);
 		sound.placeSound().ifPresent(s -> level.playSound(player, pos, s, SoundSource.BLOCKS, (sound.volume() + 1.0F) / 2.0F, sound.pitch() * 0.8F));
 		level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, state));
 		stack.consume(1, player);
-		if (level instanceof ServerLevel serverLevel
-				&& serverLevel.dimension().equals(io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningTuning.THE_BEGINNING)) {
-			io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningSanctuary.onStatuePlaced(serverLevel, pos, type,
-					player instanceof ServerPlayer sp ? sp : null);
-		}
 		return InteractionResult.SUCCESS;
 	}
 }

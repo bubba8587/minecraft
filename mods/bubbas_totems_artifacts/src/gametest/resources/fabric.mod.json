@@ -22,6 +22,7 @@
 			"io.github.bubba8587.bubbas_totems_artifacts.test.RelicMapsGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.NorthWindGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.ScuttlerRunesGameTest",
+			"io.github.bubba8587.bubbas_totems_artifacts.test.TheBeginningGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.AdvancementGameTest"
 		],
 		"fabric-client-gametest": [
