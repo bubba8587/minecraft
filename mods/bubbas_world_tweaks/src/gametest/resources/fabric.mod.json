@@ -25,7 +25,8 @@
 			"io.github.bubba8587.bubbas_world_tweaks.test.RopeGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.GlimmerGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.AdvancementGameTest",
-			"io.github.bubba8587.bubbas_world_tweaks.test.BiomeBandsGameTest"
+			"io.github.bubba8587.bubbas_world_tweaks.test.BiomeBandsGameTest",
+			"io.github.bubba8587.bubbas_world_tweaks.test.BrewingBookGameTest"
 		],
 		"bubba-report-gametest": [
 			"io.github.bubba8587.bubbas_world_tweaks.test.WorldTweaksReports"
@@ -43,7 +44,8 @@
 			"io.github.bubba8587.bubbas_world_tweaks.test.GlimmerClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.VineSurveyClientGameTest",
 			"io.github.bubba8587.bubbas_world_tweaks.test.GolemShowcaseClientGameTest",
-			"io.github.bubba8587.bubbas_world_tweaks.test.InventoryRowsClientGameTest"
+			"io.github.bubba8587.bubbas_world_tweaks.test.InventoryRowsClientGameTest",
+			"io.github.bubba8587.bubbas_world_tweaks.test.BrewingBookClientGameTest"
 		]
 	},
 	"mixins": [

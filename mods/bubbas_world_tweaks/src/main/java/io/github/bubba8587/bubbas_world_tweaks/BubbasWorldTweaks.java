@@ -49,6 +49,7 @@ public class BubbasWorldTweaks implements ModInitializer {
 		TetherGolems.initialize();
 		Ropes.initialize();
 		Glimmers.initialize();
+		io.github.bubba8587.bubbas_world_tweaks.brewing.BrewingBook.initialize();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			StokerCooking.clearCache();
 			ScuttlerNetwork.clearTransient();
@@ -56,7 +57,12 @@ public class BubbasWorldTweaks implements ModInitializer {
 			TetherLead.clearAll();
 			io.github.bubba8587.bubbas_world_tweaks.lava.GeyserRides.clearAll();
 		});
-		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> StokerCooking.clearCache());
+		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> {
+			StokerCooking.clearCache();
+			if (success) {
+				io.github.bubba8587.bubbas_world_tweaks.brewing.BrewingBook.syncAll(server);
+			}
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			RopeSwingPhysics.unregisterSwing(handler.player);
 			TetherLead.unregister(handler.player);

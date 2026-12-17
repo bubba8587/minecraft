@@ -39,6 +39,7 @@ public class BubbasWorldTweaksClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry.register(
 				java.util.List.of(net.minecraft.client.color.block.BlockTintSources.foliage()), io.github.bubba8587.bubbas_world_tweaks.rope.Ropes.HANGING_VINE);
 		GlimmerRenderer.initialize();
+		io.github.bubba8587.bubbas_world_tweaks.client.brewing.BrewingBookClient.initialize();
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			io.github.bubba8587.bubbas_world_tweaks.rope.RopeSwingPhysics.clearClient();
 			io.github.bubba8587.bubbas_world_tweaks.golem.tether.TetherLead.clearClient();
