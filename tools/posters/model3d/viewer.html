@@ -184,6 +184,11 @@ function buildModelGeometry(modelSpec, pose = {}) {
     const mMC = getMat(pname);
     const mWorld = mat4.mul(MC_TO_WORLD, mMC);
     for (const b of p.boxes) {
+      // Block-model quads (block_model.py): explicit corners in model space, a normal and a pixel UV rect
+      if (b.quads) {
+        for (const q of b.quads) pushQuad(mWorld, q.p[0], q.p[1], q.p[2], q.p[3], q.n, q.uv[0], q.uv[1], q.uv[2], q.uv[3]);
+        continue;
+      }
       const [u, v] = b.uv;
       const [x0, y0, z0] = b.origin;
       const [w, h, d] = b.size;

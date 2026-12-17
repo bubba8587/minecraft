@@ -182,8 +182,8 @@ def build_all_block_specs() -> dict[str, dict]:
     return specs
 
 
-def render_blocks_headless(out_raw: Path, out_tunic: Path, size: int = 512) -> dict[str, Path]:
-    specs = build_all_block_specs()
+def render_blocks_headless(out_raw: Path, out_tunic: Path, size: int = 512, specs: dict[str, dict] | None = None) -> dict[str, Path]:
+    specs = specs if specs is not None else build_all_block_specs()
     viewer_src = VIEWER_HTML.read_text(encoding="utf-8")
 
     jobs = []

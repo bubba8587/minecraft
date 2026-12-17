@@ -234,7 +234,6 @@ def build_amethyst_html(renders: dict[str, Path], blocks: dict[str, Path]) -> st
         <div style="width:2px; height:22px; background:#B4A4CC;"></div>
         <div style="display:flex; align-items:center; gap:6px;">
           <img class="blk" src="{B['jukebox']}" style="width:26px; height:26px;" alt="Jukebox" />
-          <img class="px-item" src="{disc_uri}" style="width:24px; height:24px;" alt="Music Disc" />
           <span style="color:#8C4EC4;">♫</span>
         </div>
       </div>
@@ -292,9 +291,8 @@ def build_amethyst_html(renders: dict[str, Path], blocks: dict[str, Path]) -> st
             </pattern>
             <rect width="820" height="670" fill="url(#agrid)"/>
 
-            <!-- Isometric lilac-stone floor stage grounding Note Block, Listening Golem, and Jukebox! -->
+            <!-- Floor under the note block and the listening golem (the jukebox is its own ground) -->
             <polygon points="104,452 240,392 430,452 294,512" fill="#E6DCF4" stroke="#5D4A82" stroke-width="2.5"/>
-            <polygon points="484,548 642,482 786,548 628,614" fill="#E6DCF4" stroke="#5D4A82" stroke-width="2.5"/>
 
             <!-- Sound wave arcs from Note Block to Listening Golem -->
             <g fill="none" stroke="#8C4EC4" stroke-width="3.6" stroke-linecap="round">
@@ -328,11 +326,17 @@ def build_amethyst_html(renders: dict[str, Path], blocks: dict[str, Path]) -> st
           <!-- Enlarged 3D Listening Amethyst Golem (Center-Left) -->
           <img src="{listen_uri}" style="position:absolute; left:210px; top:146px; width:220px; height:auto; z-index:10;" alt="Listening" />
 
-          <!-- Enlarged 3D Singing Amethyst Golem standing on 3D Jukebox + Floating Music Disc to distinguish from Note Block! -->
+          <!-- Enlarged 3D Singing Amethyst Golem standing on 3D Jukebox  -->
           <img src="{sing_uri}" style="position:absolute; right:88px; top:112px; width:246px; height:auto; z-index:12;" alt="Singing" />
           <img class="blk" src="{B['jukebox']}" style="position:absolute; right:116px; top:432px; width:176px; height:176px; z-index:10;" alt="Jukebox" />
-          <div style="position:absolute; right:52px; top:476px; z-index:14; background:#FFFFFF; border:2.5px solid #242034; border-radius:999px; padding:6px;">
-            <img class="px-item" src="{disc_uri}" style="width:42px; height:42px;" alt="Music Disc" />
+          <!-- Empty hand right-click starts recording, a second click stops it -->
+          <div style="position:absolute; left:262px; top:96px; z-index:14; display:flex; align-items:center; gap:4px; background:#FFFFFF; border:2.5px solid #242034; border-radius:10px; padding:5px 8px;">
+            <svg width="24" height="30" viewBox="0 0 24 30">
+              <rect x="2" y="2" width="20" height="26" rx="9" fill="#FFFFFF" stroke="#242034" stroke-width="2.2"/>
+              <path d="M12,2 L12,13 L22,13 L22,11 C22,5 18,2 12,2 Z" fill="#8C4EC4" stroke="#242034" stroke-width="2"/>
+              <line x1="2" y1="13" x2="22" y2="13" stroke="#242034" stroke-width="2"/>
+            </svg>
+            <span style="font-size:20px; font-weight:900; color:#C4344C;">&#9679;</span>
           </div>
         </div>
       </div>

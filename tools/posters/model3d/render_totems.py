@@ -224,73 +224,10 @@ def build_station_block_spec(name: str, top: str, bottom: str, front: str, side:
 
 
 def build_brewing_stand_spec() -> dict:
-    """Real 3D vanilla Brewing Stand: 3 stone base pads + central blaze rod + 3 hanging brew arms."""
-    base_im = vanilla_jar.open_image("textures/block/brewing_stand_base.png").convert("RGBA").crop((0, 0, 16, 16))
-    rod_im = vanilla_jar.open_image("textures/block/brewing_stand.png").convert("RGBA").crop((0, 0, 16, 16))
-
-    # Build 64x64 atlas: y=0..32 stone base, y=32..64 rod/arms (sampled from brewing_stand.png)
-    atlas = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    for xy in ((16, 0), (32, 0), (0, 16), (16, 16), (32, 16), (48, 16)):
-        atlas.paste(base_im, xy)
-    # Central blaze rod solid yellow-orange patch + dark iron arm patch
-    rod_patch = Image.new("RGBA", (16, 16), (242, 198, 56, 255))
-    # Sample real pixels from rod_im for the central blaze rod (x=7..9)
-    for y in range(16):
-        for x in range(16):
-            px = rod_im.getpixel((7 + (x % 2), y))
-            if px[3] > 20:
-                rod_patch.putpixel((x, y), px)
-    for xy in ((16, 32), (32, 32), (0, 48), (16, 48), (32, 48), (48, 48)):
-        atlas.paste(rod_patch, xy)
-
-    # Extra iron/bottle colors in (0, 0) unused corner of atlas:
-    # (2, 2): dark iron bracket, (6, 2): cyan-tinted glass bottle, (10, 2): glowing potion liquid
-    iron_im = Image.new("RGBA", (4, 4), (92, 82, 76, 255))
-    glass_im = Image.new("RGBA", (4, 4), (170, 224, 240, 255))
-    liq_im = Image.new("RGBA", (4, 4), (72, 212, 245, 255))
-    atlas.paste(iron_im, (2, 2))
-    atlas.paste(glass_im, (6, 2))
-    atlas.paste(liq_im, (10, 2))
-
-    glow = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    for xy in ((16, 32), (32, 32), (0, 48), (16, 48), (32, 48), (48, 48)):
-        glow.paste(rod_patch, xy)
-    glow.paste(liq_im, (10, 2))
-
-    boxes = [
-        # 3 stone tripod base feet (exact vanilla Brewing Stand geometry!)
-        {"uv": [0, 0], "uv_size": [16, 16, 16], "origin": [-7.0, -2.0, -3.0], "size": [6.0, 2.0, 6.0]},
-        {"uv": [0, 0], "uv_size": [16, 16, 16], "origin": [1.0, -2.0, -7.0], "size": [6.0, 2.0, 6.0]},
-        {"uv": [0, 0], "uv_size": [16, 16, 16], "origin": [1.0, -2.0, 1.0], "size": [6.0, 2.0, 6.0]},
-        # Central golden blaze rod
-        {"uv": [0, 32], "uv_size": [16, 16, 16], "origin": [-1.2, -14.5, -1.2], "size": [2.4, 14.5, 2.4]},
-        # 3 iron arms extending from top of blaze rod over the 3 base pads
-        {"uv": [3.5, 3.5], "uv_size": [0, 0, 0], "origin": [-5.5, -12.5, -0.7], "size": [5.5, 1.4, 1.4]},
-        {"uv": [3.5, 3.5], "uv_size": [0, 0, 0], "origin": [0.0, -12.5, -4.5], "size": [4.5, 1.4, 1.4]},
-        {"uv": [3.5, 3.5], "uv_size": [0, 0, 0], "origin": [0.0, -12.5, 3.1], "size": [4.5, 1.4, 1.4]},
-        # 3 glowing potion bottles suspended under the arms
-        {"uv": [11.5, 3.5], "uv_size": [0, 0, 0], "origin": [-5.5, -7.5, -1.8], "size": [3.6, 4.5, 3.6]},
-        {"uv": [7.5, 3.5], "uv_size": [0, 0, 0], "origin": [-4.8, -10.5, -1.1], "size": [2.2, 3.0, 2.2]},
-        {"uv": [11.5, 3.5], "uv_size": [0, 0, 0], "origin": [2.2, -7.5, -5.8], "size": [3.6, 4.5, 3.6]},
-        {"uv": [7.5, 3.5], "uv_size": [0, 0, 0], "origin": [2.9, -10.5, -5.1], "size": [2.2, 3.0, 2.2]},
-        {"uv": [11.5, 3.5], "uv_size": [0, 0, 0], "origin": [2.2, -7.5, 2.2], "size": [3.6, 4.5, 3.6]},
-        {"uv": [7.5, 3.5], "uv_size": [0, 0, 0], "origin": [2.9, -10.5, 2.9], "size": [2.2, 3.0, 2.2]},
-    ]
-    return {
-        "name": "brewing_stand_3d",
-        "texture_size": [64, 64],
-        "parts": {
-            "root": {
-                "name": "root",
-                "parent": None,
-                "offset": [0.0, 24.0, 0.0],
-                "rotation": [0.0, 0.0, 0.0],
-                "boxes": boxes,
-            }
-        },
-        "texture": _to_uri(atlas),
-        "glow_texture": _to_uri(glow),
-    }
+    """Vanilla's brewing stand with all three bottles in, from the game's own block models."""
+    from block_model import block_model_spec
+    spec = block_model_spec("brewing_stand_3d", ["brewing_stand", "brewing_stand_bottle0", "brewing_stand_bottle1", "brewing_stand_bottle2"])
+    return spec
 
 
 def main() -> None:
