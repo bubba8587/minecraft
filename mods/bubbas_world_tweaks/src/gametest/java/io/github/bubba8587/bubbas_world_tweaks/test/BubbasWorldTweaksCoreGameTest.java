@@ -105,4 +105,10 @@ public class BubbasWorldTweaksCoreGameTest {
 	public void extraRowsSave(GameTestHelper helper) {
 		InventoryRowsGameTest.extraRowsSave(helper);
 	}
+
+	/** Brewing Stand recipe book: a click on a brewable recipe moves its reagent and a bottle into the open stand. */
+	@GameTest
+	public void brewingBookFillsAStand(GameTestHelper helper) {
+		BrewingBookGameTest.fillsAStand(helper);
+	}
 }

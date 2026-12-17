@@ -211,7 +211,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - built: Rope & Swinging Vines: Loom-woven (1 Wool → 2 Rope, 1 Vine → 1 Swinging Vine), up to 64 blocks, grabbed not climbed as ladders, steady Tripwire Hook signal, sagging spans, rigid pendulum swinging at the rope's true length, and natural canopy vines with snap odds, common in jungles ([§](world-tweaks/ropes-and-vines.md))
 - built: The Glimmer: golden-yellow light-settling Allay (sneak + Glowstone Dust) with 5-state mind, open-space scorer, 3-stage light ramp (5 → 10 → 15), one spot per Glimmer, and no fear ([§](world-tweaks/glimmer.md))
 - built: two extra inventory rows on every screen, creative included ([§](world-tweaks/inventory-rows.md))
-- built: Brewing Stand recipe book with tabs (All, Potions, Gems & Modded), search, brewable filter, ghost preview, and click/shift-click auto-fill ([§](world-tweaks/brewing-book.md))
+- built: Brewing Stand recipe book with tabs (All, Potions, Gems & Modded), search, brewable filter, vanilla ghost slots, click/shift-click fill of complete brews, and vanilla's narrow-screen overlay ([§](world-tweaks/brewing-book.md))
 - parked: The Gust, a wind-spirit idea (owner, 2026-12-04: later, hard to balance; `BACKLOG.md`)
 
 ## Bubba's Wander ([spec](wanderings/README.md))
