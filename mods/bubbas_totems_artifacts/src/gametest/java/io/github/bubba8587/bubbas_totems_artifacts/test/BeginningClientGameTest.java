@@ -36,7 +36,9 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 			server.runCommand("gamerule send_command_feedback false");
 			server.runCommand("gamemode spectator @p");
 
-			// Build sanctuary, link all available dimensions, place all 11 outer statues + Beginning statue to trigger Finality.
+			context.runOnClient(mc -> mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY));
+
+			// Build sanctuary, link all available dimensions, place all 11 outer statues (facing inward) + Beginning statue to trigger Finality.
 			server.runOnServer(s -> {
 				ServerLevel beginning = s.getLevel(BeginningTuning.THE_BEGINNING);
 				if (beginning == null) {
@@ -49,22 +51,20 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 					}
 				}
 				BeginningSanctuary.syncGates(beginning);
-				BlockPos[] ring = {
-						new BlockPos(2, BeginningTuning.SANCTUARY_Y + 2, -6), new BlockPos(5, BeginningTuning.SANCTUARY_Y + 2, -5),
-						new BlockPos(6, BeginningTuning.SANCTUARY_Y + 2, -2), new BlockPos(6, BeginningTuning.SANCTUARY_Y + 2, 2),
-						new BlockPos(5, BeginningTuning.SANCTUARY_Y + 2, 5), new BlockPos(2, BeginningTuning.SANCTUARY_Y + 2, 6),
-						new BlockPos(-2, BeginningTuning.SANCTUARY_Y + 2, 6), new BlockPos(-5, BeginningTuning.SANCTUARY_Y + 2, 5),
-						new BlockPos(-6, BeginningTuning.SANCTUARY_Y + 2, 2), new BlockPos(-6, BeginningTuning.SANCTUARY_Y + 2, -2),
-						new BlockPos(-5, BeginningTuning.SANCTUARY_Y + 2, -5)
-				};
 				for (int i = 0; i < BeginningSanctuary.RING_TOTEMS.size(); i++) {
-					beginning.setBlock(ring[i], TotemStatueBlock.stateFor(BeginningSanctuary.RING_TOTEMS.get(i)), 3);
+					BlockPos top = BeginningSanctuary.RING_PLINTH_TOPS[i];
+					Direction inward = Math.abs(top.getX()) >= Math.abs(top.getZ())
+							? (top.getX() > 0 ? Direction.WEST : Direction.EAST)
+							: (top.getZ() > 0 ? Direction.NORTH : Direction.SOUTH);
+					beginning.setBlock(top, TotemStatueBlock.stateFor(BeginningSanctuary.RING_TOTEMS.get(i))
+							.setValue(TotemStatueBlock.FACING, inward), 3);
 				}
-				beginning.setBlock(BeginningSanctuary.HEART_ALTAR_STATUE, TotemStatueBlock.stateFor(TotemType.BEGINNING), 3);
+				beginning.setBlock(BeginningSanctuary.HEART_ALTAR_STATUE, TotemStatueBlock.stateFor(TotemType.BEGINNING)
+						.setValue(TotemStatueBlock.FACING, Direction.SOUTH), 3);
 				BeginningSanctuary.onStatuePlaced(beginning, BeginningSanctuary.HEART_ALTAR_STATUE, TotemType.BEGINNING, null);
 
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-				player.teleport(new TeleportTransition(beginning, new Vec3(24.0, 102.0, 24.0), Vec3.ZERO, 135.0F, 35.0F, TeleportTransition.DO_NOTHING));
+				player.teleport(new TeleportTransition(beginning, new Vec3(26.0, 102.0, 26.0), Vec3.ZERO, 135.0F, 32.0F, TeleportTransition.DO_NOTHING));
 			});
 			context.waitTicks(20);
 			sp.getConnection().waitForChunksRender();
@@ -75,7 +75,7 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				ServerLevel beginning = s.getLevel(BeginningTuning.THE_BEGINNING);
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-				player.teleport(new TeleportTransition(beginning, new Vec3(0.0, 82.0, -11.0), Vec3.ZERO, 180.0F, 4.0F, TeleportTransition.DO_NOTHING));
+				player.teleport(new TeleportTransition(beginning, new Vec3(0.0, 82.0, -11.5), Vec3.ZERO, 180.0F, 4.0F, TeleportTransition.DO_NOTHING));
 			});
 			context.waitTicks(15);
 			context.takeScreenshot("beginning-gate");
@@ -84,7 +84,7 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				ServerLevel beginning = s.getLevel(BeginningTuning.THE_BEGINNING);
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-				player.teleport(new TeleportTransition(beginning, new Vec3(0.5, 83.2, 8.5), Vec3.ZERO, 180.0F, 12.0F, TeleportTransition.DO_NOTHING));
+				player.teleport(new TeleportTransition(beginning, new Vec3(0.5, 83.2, 8.8), Vec3.ZERO, 180.0F, 11.0F, TeleportTransition.DO_NOTHING));
 			});
 			context.waitTicks(15);
 			context.takeScreenshot("beginning-sanctum");
@@ -93,7 +93,7 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				ServerLevel beginning = s.getLevel(BeginningTuning.THE_BEGINNING);
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-				player.teleport(new TeleportTransition(beginning, new Vec3(9.0, 88.0, -21.0), Vec3.ZERO, 152.0F, -10.0F, TeleportTransition.DO_NOTHING));
+				player.teleport(new TeleportTransition(beginning, new Vec3(10.0, 89.0, -24.0), Vec3.ZERO, 152.0F, -6.0F, TeleportTransition.DO_NOTHING));
 			});
 			context.waitTicks(15);
 			context.takeScreenshot("beginning-finality");

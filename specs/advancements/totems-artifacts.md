@@ -32,8 +32,12 @@ Built: source `mods/bubbas_totems_artifacts/advancements.json` (`python3 tools/a
 | **Green Thumb** | Let a Totem of Growth plant a dropped seed on its own | task | — | `totem_of_growth` | Totems & Artifacts |
 | **Blast Proof** | Save blocks from an explosion with a Totem of Fortification | task | — | `totem_of_fortification` | Totems & Artifacts |
 | **Pied Piper** | Lead livestock with a Totem of Herding | task | — | `totem_of_herding` | Totems & Artifacts |
+| **The Space Before** | Carve all fourteen runes of a Beginning Gate and step into The Beginning | goal | — | `chisel` | Back to Square One |
+| **Across the Void** | Double back to the Nether or the End, carve its fourteen-rune gate, and link it to The Beginning | goal | — | `gilded_blackstone` | The Space Before |
+| **And So It Begins** | Link every dimension, set every Totem Statue on its plinth, and crown the Heart Altar with the Totem of the Beginning | challenge | 200 | `totem_of_unending` | Across the Void |
+| **The Far Shore** | Be pulled back to The Beginning by a Totem of Unending instead of dying | challenge | — | `totem_of_unending` | And So It Begins |
 
-<details><summary>Triggers (Totems & Artifacts — 23 total: 10 V, 13 C; 3 cross-mod)</summary>
+<details><summary>Triggers (Totems & Artifacts — 27 total: 10 V, 17 C; 3 cross-mod)</summary>
 
 - `root`: **V** `inventory_changed`, any of the Grave Talisman and the eleven totems
 - `grave_talisman`: **V** `inventory_changed` `grave_talisman` (its glow is worked out on the client only, so the server can't see it light up)
@@ -58,5 +62,9 @@ Built: source `mods/bubbas_totems_artifacts/advancements.json` (`python3 tools/a
 - `growth_plant`: **C** `growth_planted` (`Growth.plant`: players near when a dropped seed is auto-planted)
 - `fortification_save`: **C** `fortification_saved` (`Fortification.protect`: players within 24 blocks when an explosion's blocks are saved)
 - `herding_lead`: **C** `herding_led` (`TemptGoalMixin` for goal-driven livestock, `TemptingSensorMixin` for brain-driven ones such as goats, camels and armadillos: when livestock follow a player holding a Totem of Herding)
+- `enter_the_beginning`: **C** `enter_the_beginning` (`BeginningNexus.onPortalTouch`, when stepping into The Beginning)
+- `link_another_dimension`: **C** `link_another_dimension` (`BeginningNexus.onPortalTouch`, when stepping through a non-Overworld Beginning Gate)
+- `the_beginning_finality`: **C** `the_beginning_finality` (`BeginningSanctuary.triggerFinality`, when crowning the Heart Altar after all 11 other statues and all available dimension gates)
+- `unending_saved`: **C** `unending_saved` (`Unending.trySaveToBeginning`, when rescued from fatal damage into The Beginning)
 
 </details>

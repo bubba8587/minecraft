@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_totems_artifacts:enter_the_beginning",
+  "criteria": {
+    "link_another_dimension": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "link_another_dimension"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:gilded_blackstone"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.link_another_dimension.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.link_another_dimension.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "link_another_dimension"
+    ]
+  ]
+}

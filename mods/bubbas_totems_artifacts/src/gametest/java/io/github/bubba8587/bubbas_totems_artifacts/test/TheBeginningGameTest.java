@@ -92,16 +92,8 @@ public class TheBeginningGameTest {
 		helper.assertTrue(beginning.getBlockState(netherGate.center()).is(ModBlocks.BEGINNING_PORTAL),
 				"Nether white portal did not light after link");
 
-		BlockPos[] ring = {
-				new BlockPos(2, BeginningTuning.SANCTUARY_Y + 2, -6), new BlockPos(5, BeginningTuning.SANCTUARY_Y + 2, -5),
-				new BlockPos(6, BeginningTuning.SANCTUARY_Y + 2, -2), new BlockPos(6, BeginningTuning.SANCTUARY_Y + 2, 2),
-				new BlockPos(5, BeginningTuning.SANCTUARY_Y + 2, 5), new BlockPos(2, BeginningTuning.SANCTUARY_Y + 2, 6),
-				new BlockPos(-2, BeginningTuning.SANCTUARY_Y + 2, 6), new BlockPos(-5, BeginningTuning.SANCTUARY_Y + 2, 5),
-				new BlockPos(-6, BeginningTuning.SANCTUARY_Y + 2, 2), new BlockPos(-6, BeginningTuning.SANCTUARY_Y + 2, -2),
-				new BlockPos(-5, BeginningTuning.SANCTUARY_Y + 2, -5)
-		};
 		for (int i = 0; i < BeginningSanctuary.RING_TOTEMS.size(); i++) {
-			beginning.setBlock(ring[i], TotemStatueBlock.stateFor(BeginningSanctuary.RING_TOTEMS.get(i)), 3);
+			beginning.setBlock(BeginningSanctuary.RING_PLINTH_TOPS[i], TotemStatueBlock.stateFor(BeginningSanctuary.RING_TOTEMS.get(i)), 3);
 		}
 		beginning.setBlock(BeginningSanctuary.HEART_ALTAR_STATUE, TotemStatueBlock.stateFor(TotemType.BEGINNING), 3);
 		helper.assertTrue(BeginningSanctuary.onStatuePlaced(beginning, BeginningSanctuary.HEART_ALTAR_STATUE, TotemType.BEGINNING, null),

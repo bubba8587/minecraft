@@ -448,11 +448,20 @@
 			"event": "enter_the_beginning"
 		},
 		{
+			"id": "link_another_dimension",
+			"title": "Across the Void",
+			"description": "Double back to the Nether or the End, carve its fourteen-rune gate, and link it to The Beginning",
+			"icon": "gilded_blackstone",
+			"parent": "enter_the_beginning",
+			"frame": "goal",
+			"event": "link_another_dimension"
+		},
+		{
 			"id": "the_beginning_finality",
 			"title": "And So It Begins",
 			"description": "Link every dimension, set every Totem Statue on its plinth, and crown the Heart Altar with the Totem of the Beginning",
 			"icon": "bubbas_totems_artifacts:totem_of_unending",
-			"parent": "enter_the_beginning",
+			"parent": "link_another_dimension",
 			"frame": "challenge",
 			"xp": 200,
 			"event": "the_beginning_finality"
