@@ -68,6 +68,7 @@ The Beginning is the book's Far Shore: met at the very start, understood only at
 - **The book is the ring.** The sanctuary's 11 plinths and Heart Altar are the book's 12 artifacts, each already taught on its own page; the Beginning's pages draw the ring with each plinth pointing back to where its totem was found, so finishing the ring is finishing the book.
 - **Fragments before the chapter.** Ruined gates (5 to 7 of 14 runes) appear as fogged fragments on the Wide World pages; the reader collects the method, never a pattern (patterns are per world, so the book can only teach how to read one).
 - **Never spelled out:** the double-back (a dimension's pattern appears inside the Beginning, carried home by hand), Finality's fifth bridge behind the North Gate, and Unending's price are hinted in pictures and cipher, as the manual hides its own ending.
+- **Paths you can't see** (owner idea): the Beginning's invisible barrier pathways are drawn in the book as a dashed trail of footprints across empty sky, met long before the reader can walk them.
 - **No invented story.** The world's own objects (the totems, the gates, the four dimensions) and the previous owner's notes carry it.
 
 ## Type

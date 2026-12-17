@@ -62,6 +62,10 @@ A tiny, serene floating nexus dimension inspired by TUNIC's Far Shore, uniting t
   - On death, Apparitions **drop nothing** (zero loot, zero XP) and dissolve in a burst of white and soul particles.
   - Stashing the Totem of Unending in a chest or placing it as a statue immediately pauses Apparition spawns.
 
+## Ideas (owner, not built)
+
+- **Invisible pathways** (owner, 2026-12-17): walkable paths of barrier blocks out over the void, found by feel or by a hint, in the spirit of TUNIC's hidden routes. The field guide hints them before the player can find them (`specs/field-guide.md`, "The Beginning").
+
 ## Numbers (`BeginningTuning`)
 
 | Constant | Value | Notes |
