@@ -653,6 +653,8 @@ def build_tether_html(renders: dict[str, Path], blocks: dict[str, Path]) -> str:
               <div class="ctrl-row" style="justify-content:space-between;">
                 <img class="mini-item" src="{lead_uri}" alt="Lead" />
                 <span style="font-weight:900;font-size:16px;">+</span>
+                <svg width="22" height="30" viewBox="0 0 22 30" aria-label="You or a leashed mob"><rect x="6" y="1" width="10" height="10" fill="#E8F2F6" stroke="#0E1A24" stroke-width="2"/><rect x="4" y="12" width="14" height="10" fill="#E8F2F6" stroke="#0E1A24" stroke-width="2"/><rect x="5" y="22" width="5" height="7" fill="#E8F2F6" stroke="#0E1A24" stroke-width="2"/><rect x="12" y="22" width="5" height="7" fill="#E8F2F6" stroke="#0E1A24" stroke-width="2"/></svg>
+                <span style="font-weight:900;font-size:16px;">/</span>
                 <img class="mini-item" src="{boat_uri}" alt="Boat" />
                 <span class="arrow-bold" style="font-size:18px;">&#10140;</span>
                 <span class="num-chip">A&#8596;B</span>

@@ -292,13 +292,7 @@ def build_scuttler_html(renders: dict[str, Path], blocks: dict[str, Path], chise
             <img class="px-item" src="{redstone_uri}" style="width:24px; height:24px;" alt="Redstone" />
             <span style="color:#8BF2C4;">&#10003;</span>
           </div>
-          <div class="stat-div"></div>
-          <div class="stat-item">
-            <svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="#4AE8F0" stroke-width="2.6" stroke-linecap="round">
-              <path d="M3,11 Q7,4 11,11 T19,11 T24,11"/>
-              <path d="M6,17 Q10,12 14,17" opacity="0.7"/>
-            </svg>
-          </div>
+
         </div>
 
         <!-- Horizontal 3-Block Ant Build Pattern (high-contrast sage-parchment interior, no macOS dots!) -->
@@ -356,8 +350,12 @@ def build_scuttler_html(renders: dict[str, Path], blocks: dict[str, Path], chise
                     <line x1="2" y1="13" x2="22" y2="13" stroke="#08161E" stroke-width="2"/>
                   </svg>
                   <img class="px-item" src="{chisel_uri}" style="width:32px; height:32px;" alt="Chisel" />
+                  <span style="font-size:18px; font-weight:900; color:#08161E;">×4</span>
                 </div>
-                <img class="blk" src="{B['sculk']}" style="width:74px; height:74px;" alt="Plain Sculk" />
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <img class="blk" src="{B['sculk']}" style="width:64px; height:64px;" alt="Sculk" />
+                  <span style="font-size:20px; font-weight:900; color:#08161E;">×4</span>
+                </div>
               </div>
 
               <!-- Directional transformation arrow (never '=') -->

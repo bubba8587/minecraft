@@ -496,7 +496,7 @@ def build_booklet_html(renders: dict[str, Path], blocks: dict[str, Path]) -> str
           </div>
           <div class="stat-div"></div>
           <div class="stat-item">
-            <img class="blk" src="{B['chest']}" style="width:26px; height:26px;" alt="Chest" />
+            <img class="px-item" src="{IT['raw_iron']}" style="width:26px; height:26px;" alt="Items per trip" />
             <span>×16</span>
           </div>
           <div class="stat-div"></div>
@@ -514,7 +514,7 @@ def build_booklet_html(renders: dict[str, Path], blocks: dict[str, Path]) -> str
         <div class="build-box">
           <div class="build-box-head">
             {sga_build}
-            <img class="px-item" src="{IT['coal']}" style="width:22px; height:22px;" alt="Coal" />
+            <img class="blk" src="{B['carved_pumpkin']}" style="width:22px; height:22px;" alt="Pumpkin" />
           </div>
           <div class="build-box-body">
             <!-- Real 3D Carved Pumpkin on Chiseled Polished Blackstone -->
