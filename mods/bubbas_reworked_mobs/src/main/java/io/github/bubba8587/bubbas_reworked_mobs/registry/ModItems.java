@@ -34,6 +34,8 @@ public final class ModItems {
 
 	/** Gravestone block item (placing opens the text editor, like a sign); stacks to 16 like signs. */
 	public static final BlockItem GRAVESTONE;
+	/** Budding Slime block item (Creative/building; survival breaking drops nothing). */
+	public static final BlockItem BUDDING_SLIME;
 
 	static {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, BubbasReworkedMobs.id("gravestone"));
@@ -42,6 +44,9 @@ public final class ModItems {
 							.component(net.minecraft.core.component.DataComponents.TOOLTIP_DISPLAY, net.minecraft.world.item.component.TooltipDisplay.DEFAULT
 									.withHidden(net.minecraft.core.component.DataComponents.BLOCK_STATE, true))
 							.setId(key)));
+		ResourceKey<Item> budKey = ResourceKey.create(Registries.ITEM, BubbasReworkedMobs.id("budding_slime"));
+		BUDDING_SLIME = Registry.register(BuiltInRegistries.ITEM, budKey,
+				new BlockItem(ModBlocks.BUDDING_SLIME, new Item.Properties().useBlockDescriptionPrefix().setId(budKey)));
 	}
 
 	// --- Wither Captain (specs/wither-captain.md) ---

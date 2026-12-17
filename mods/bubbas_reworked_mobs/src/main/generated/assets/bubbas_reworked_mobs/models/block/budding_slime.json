@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "bubbas_reworked_mobs:block/budding_slime"
+  }
+}

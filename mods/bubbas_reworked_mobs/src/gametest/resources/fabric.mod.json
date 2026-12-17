@@ -50,6 +50,7 @@
 			"io.github.bubba8587.bubbas_reworked_mobs.test.SoulfireGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.PhasingGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.BiomeCreeperGameTest",
+			"io.github.bubba8587.bubbas_reworked_mobs.test.SlimeGeodeGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.AdvancementGameTest"
 		],
 		"bubba-report-gametest": [
@@ -92,7 +93,8 @@
 			"io.github.bubba8587.bubbas_reworked_mobs.test.BossPiglinClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.ZombifiedBossPiglinClientGameTest",
 			"io.github.bubba8587.bubbas_reworked_mobs.test.SoulfireClientGameTest",
-			"io.github.bubba8587.bubbas_reworked_mobs.test.PhasingClientGameTest"
+			"io.github.bubba8587.bubbas_reworked_mobs.test.PhasingClientGameTest",
+			"io.github.bubba8587.bubbas_reworked_mobs.test.SlimeGeodeClientGameTest"
 		]
 	},
 	"mixins": [

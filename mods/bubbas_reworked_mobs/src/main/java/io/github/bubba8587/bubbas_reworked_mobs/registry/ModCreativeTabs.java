@@ -34,6 +34,7 @@ public final class ModCreativeTabs {
 							output.accept(SleeperItem.form(ModItems.sleeper(variant), true));
 						}
 						output.accept(ModItems.GRAVESTONE);
+						output.accept(ModItems.BUDDING_SLIME);
 						// Wither Captain
 						output.accept(ModItems.WITHER_CAPTAIN_SPAWN_EGG);
 						output.accept(ModItems.CAPTAINS_HELM);
@@ -70,5 +71,6 @@ public final class ModCreativeTabs {
 		after(CreativeModeTabs.TOOLS_AND_UTILITIES, Items.ENDER_EYE, Phasing.EYE_OF_THE_SOUL);
 		after(CreativeModeTabs.COMBAT, Items.TURTLE_HELMET, ModItems.CAPTAINS_HELM);
 		after(CreativeModeTabs.FUNCTIONAL_BLOCKS, Items.WARPED_HANGING_SIGN, ModItems.GRAVESTONE);
+		after(CreativeModeTabs.NATURAL_BLOCKS, Items.BUDDING_AMETHYST, ModItems.BUDDING_SLIME);
 	}
 }

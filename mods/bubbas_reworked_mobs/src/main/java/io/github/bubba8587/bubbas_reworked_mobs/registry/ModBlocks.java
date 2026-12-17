@@ -25,6 +25,8 @@ public final class ModBlocks {
 	public static final LootDisplayBlock LOOT_DISPLAY;
 	/** Gravestone (grave/GravestoneBlock): a standing sign in stone (specs/graveyards.md; B15, owner-approved). */
 	public static final io.github.bubba8587.bubbas_reworked_mobs.grave.GravestoneBlock GRAVESTONE;
+	/** Budding Slime (slime/BuddingSlimeBlock): unmovable geode spawner block that drops nothing (specs/slimes.md). */
+	public static final io.github.bubba8587.bubbas_reworked_mobs.slime.BuddingSlimeBlock BUDDING_SLIME;
 
 	static {
 		for (UndeadVariant variant : UndeadVariant.values()) {
@@ -44,6 +46,11 @@ public final class ModBlocks {
 		GRAVESTONE = Registry.register(BuiltInRegistries.BLOCK, graveKey, new io.github.bubba8587.bubbas_reworked_mobs.grave.GravestoneBlock(
 				BlockBehaviour.Properties.of().setId(graveKey).mapColor(MapColor.STONE).strength(1.5F, 6.0F).requiresCorrectToolForDrops()
 						.noOcclusion().isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p, box) -> false)));
+		ResourceKey<Block> budKey = ResourceKey.create(Registries.BLOCK, BubbasReworkedMobs.id("budding_slime"));
+		BUDDING_SLIME = Registry.register(BuiltInRegistries.BLOCK, budKey, new io.github.bubba8587.bubbas_reworked_mobs.slime.BuddingSlimeBlock(
+				BlockBehaviour.Properties.of().setId(budKey).mapColor(MapColor.GRASS)
+						.sound(net.minecraft.world.level.block.sounds.BlockSoundSets.SLIME_BLOCK)
+						.strength(1.5F).noLootTable().pushReaction(PushReaction.POPPED)));
 	}
 
 	private ModBlocks() {

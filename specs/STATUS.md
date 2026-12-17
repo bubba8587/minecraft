@@ -131,6 +131,12 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - built: Soulflame and Soulfire Aspect, soul sand valley skeletons with Soulflame bows ([§](soulfire.md#soulflame-and-soulfire-aspect-owner-2026-12-03))
 - built: Eye of the Soul and Phasing ([§](soulfire.md#eye-of-the-soul-phasing-owner-2026-11-25))
 
+**Slimes & Slime Geodes** ([spec](slimes.md))
+- built: half-open Slime Geodes (underground and aboveground in Swamps) with mud/honey/slime layers and Budding Slime blocks ([§](slimes.md))
+- built: first-visit initial Slime spawns, weighted Small Slime budding cap, and geode clearing when all Budding Slime blocks are broken ([§](slimes.md))
+- built: Slime damage immunities (plain weapons/fists bounce off; vulnerable to water, Splash Water Bottles, fire, magic, and enchanted/gemmed weapons) ([§](slimes.md))
+- built: Slime same-size merging up to size 8 Largest Slime, and Largest Slime non-boss mob absorption (+10% scale up to +100%, +8 max HP) ([§](slimes.md))
+
 ## Bubba's Totems & Artifacts ([spec](totems-artifacts/README.md))
 - built: Grave Talisman, glows near undead, in crypt chests ([§](totems-artifacts/grave-talisman.md))
 - built: Totem of Warding, held and in a beacon; a monster inside a ward walks out the nearest open side ([§](totems-artifacts/warding.md))

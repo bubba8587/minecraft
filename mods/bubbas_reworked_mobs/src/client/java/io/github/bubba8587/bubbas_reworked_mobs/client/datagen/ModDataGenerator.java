@@ -294,6 +294,8 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			// Eye of the Soul (specs/soulfire.md)
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.soulfire.phasing.Phasing.EYE_OF_THE_SOUL, "Eye of the Soul");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.soulfire.phasing.Phasing.PHASING.value().getDescriptionId(), "Phasing");
+			// Slime Geodes (specs/slimes.md)
+			builder.add(ModBlocks.BUDDING_SLIME, "Budding Slime");
 			advancements(builder);
 		}
 	}
@@ -314,6 +316,8 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			particleOnly(gen, ModBlocks.sleeper(UndeadVariant.FROSTBITE), TextureMapping.getBlockTexture(Blocks.PACKED_ICE));
 			// Loot on display: the renderer draws the item; break particles are neutral iron.
 			particleOnly(gen, ModBlocks.LOOT_DISPLAY, TextureMapping.getBlockTexture(Blocks.IRON_BLOCK));
+			// Budding Slime: full cube with slime-veined budding texture.
+			gen.createTrivialCube(ModBlocks.BUDDING_SLIME);
 			// Gravestones: 16 rotations like a standing sign, from four hand-made models (models/block/gravestone_rot_0..3,
 			// turned 0, 22.5, 45 and 67.5 degrees) each turned by quarter turns, as vanilla's sign blockstates are.
 			gen.blockStateOutput.accept(net.minecraft.client.data.models.blockstates.MultiVariantGenerator.dispatch(ModBlocks.GRAVESTONE)
