@@ -3,6 +3,7 @@ package io.github.bubba8587.bubbas_totems_artifacts.registry;
 
 import io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningPortalBlock;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
-/** Registered blocks: the totem statue only, placed by the totems (specs/totems-artifacts/statues.md). */
+/** Registered blocks: the totem statue and the Beginning Portal pane (specs/totems-artifacts/statues.md, the-beginning.md). */
 public final class ModBlocks {
 	private static final ResourceKey<Block> STATUE_KEY = ResourceKey.create(Registries.BLOCK, BubbasTotemsArtifacts.id("totem_statue"));
 	public static final TotemStatueBlock TOTEM_STATUE = Registry.register(BuiltInRegistries.BLOCK, STATUE_KEY,
@@ -21,11 +22,9 @@ public final class ModBlocks {
 					.strength(1.0F).noOcclusion().pushReaction(PushReaction.POPPED)));
 
 	private static final ResourceKey<Block> BEGINNING_PORTAL_KEY = ResourceKey.create(Registries.BLOCK, BubbasTotemsArtifacts.id("beginning_portal"));
-	public static final io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningPortalBlock BEGINNING_PORTAL = Registry.register(BuiltInRegistries.BLOCK,
-			BEGINNING_PORTAL_KEY,
-			new io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningPortalBlock(
-					BlockBehaviour.Properties.of().setId(BEGINNING_PORTAL_KEY).mapColor(MapColor.QUARTZ).sound(BlockSoundSets.GLASS)
-							.noCollision().strength(-1.0F, 3600000.0F).lightLevel(s -> 15).noLootTable()));
+	public static final BeginningPortalBlock BEGINNING_PORTAL = Registry.register(BuiltInRegistries.BLOCK, BEGINNING_PORTAL_KEY,
+			new BeginningPortalBlock(BlockBehaviour.Properties.of().setId(BEGINNING_PORTAL_KEY).noCollision()
+					.strength(-1.0F).sound(BlockSoundSets.GLASS).lightLevel(s -> 15).pushReaction(PushReaction.IMMOVEABLE).noLootTable()));
 
 	private ModBlocks() {
 	}

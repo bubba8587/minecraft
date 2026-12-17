@@ -109,7 +109,7 @@ public class BubbasTotemsArtifactsCoreGameTest {
 	}
 
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
-	public void runeGateSanctuaryFinalityAndApparitions(GameTestHelper helper) {
-		new TheBeginningGameTest().runeGateSanctuaryFinalityAndApparitions(helper);
+	public void fourteenRuneGateIgnitesAndCollapses(GameTestHelper helper) {
+		new TheBeginningGameTest().fourteenRuneGateIgnitesAndCollapses(helper);
 	}
 }

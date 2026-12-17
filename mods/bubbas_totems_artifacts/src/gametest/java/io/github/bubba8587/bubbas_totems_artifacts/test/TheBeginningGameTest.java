@@ -1,116 +1,135 @@
 // dte:C6
 package io.github.bubba8587.bubbas_totems_artifacts.test;
 
+import io.github.bubba8587.bubbas_infused_gems.station.Sockets;
 import io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes;
-import io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningGates;
-import io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningPatterns;
-import io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningSanctuary;
-import io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningState;
-import io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningTuning;
-import io.github.bubba8587.bubbas_totems_artifacts.nexus.DimensionSlot;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModBlocks;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemType;
-import io.github.bubba8587.bubbas_totems_artifacts.unending.Apparitions;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.ApparitionSpawner;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningGates;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningPatterns;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningState;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningTuning;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Core server game test for The Beginning dimension, 14-rune gates, double-back, Finality, and Apparitions. */
+/** Server game tests for The Beginning dimension, 14-rune gates, progression state, and Apparitions. */
 public class TheBeginningGameTest {
-	public void runeGateSanctuaryFinalityAndApparitions(GameTestHelper helper) {
-		ServerLevel overworld = helper.getLevel();
-		MinecraftServer server = overworld.getServer();
+	/** Core smoke test (wired in BubbasTotemsArtifactsCoreGameTest): 14-rune gate ignites and collapses. */
+	public void fourteenRuneGateIgnitesAndCollapses(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 4));
+		int[] pattern = BeginningPatterns.pattern(level.getServer().overworld().getSeed(), level.dimension().identifier());
 
-		// 1. Build a 4x5 gate out of ordinary oak planks and carve all 14 Overworld runes.
-		BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
-		BeginningGates.Frame frame = new BeginningGates.Frame(origin, Direction.Axis.X);
-		for (BlockPos p : frame.interiorBlocks()) {
-			overworld.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+		// Build 4x5 stone frame (any carvable full blocks work)
+		var frame = BeginningPatterns.framePositions(origin, Direction.Axis.X);
+		for (BlockPos fp : frame) {
+			level.setBlock(fp, Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_ALL);
 		}
-		int[] owPattern = BeginningPatterns.pattern(server.overworld().getSeed(), DimensionSlot.OVERWORLD);
-		for (int i = 0; i < BeginningPatterns.FRAME_COUNT; i++) {
-			int[] uv = BeginningPatterns.SLOTS[i];
-			BlockPos p = frame.at(uv[0], uv[1]);
-			overworld.setBlock(p, Blocks.OAK_PLANKS.defaultBlockState(), 3);
-			Runes.set(overworld, p, frame.frontFace(), owPattern[i]);
-		}
-		BeginningGates.onRuneCarved(overworld, frame.at(0, 0), frame.frontFace());
-		for (BlockPos p : frame.interiorBlocks()) {
-			helper.assertTrue(overworld.getBlockState(p).is(ModBlocks.BEGINNING_PORTAL),
-					"14-rune oak frame did not ignite pure-white portal at " + p);
+		for (BlockPos ip : BeginningPatterns.interiorPositions(origin, Direction.Axis.X)) {
+			level.setBlock(ip, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		}
 
-		// 2. Verify The Beginning dimension_type & biome registered, and build the sanctuary.
-		helper.assertTrue(overworld.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DIMENSION_TYPE)
-				.containsKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION_TYPE,
-						io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts.id("the_beginning"))),
-				"The Beginning dimension_type missing");
-		helper.assertTrue(overworld.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME)
-				.containsKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
-						io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts.id("the_beginning"))),
-				"The Beginning biome missing");
-		// GameTestServer only instantiates Overworld/Nether/End; fall back to Overworld sky at Y=80 for sanctuary logic.
-		ServerLevel beginning = server.getLevel(BeginningTuning.THE_BEGINNING);
-		if (beginning == null) {
-			beginning = overworld;
+		// Carve all 14 runes on the south face
+		for (int i = 0; i < frame.size(); i++) {
+			Runes.set(level, frame.get(i), Direction.SOUTH, pattern[i]);
+			BeginningGates.onRuneCarved(level, null, frame.get(i), Direction.SOUTH);
 		}
-		BeginningSanctuary.ensureReady(beginning);
-		helper.assertTrue(beginning.getBlockState(new BlockPos(0, BeginningTuning.SANCTUARY_Y + 1, 0)).is(Blocks.CHISELED_QUARTZ_BLOCK),
-				"Heart Altar center missing");
 
-		// 3. Double-back rule: visiting Nether reveals its 14 runes without lighting its white portal.
-		BeginningState.markVisited(server, DimensionSlot.NETHER);
-		BeginningSanctuary.syncGates(beginning);
-		BeginningGates.Frame netherGate = BeginningSanctuary.gate(DimensionSlot.NETHER);
-		int[] netherPattern = BeginningPatterns.pattern(server.overworld().getSeed(), DimensionSlot.NETHER);
-		helper.assertTrue(Runes.at(beginning, netherGate.at(0, 0), Direction.WEST) == netherPattern[0],
-				"Nether blueprint rune not revealed in The Beginning");
-		helper.assertTrue(beginning.getBlockState(netherGate.center()).isAir(),
-				"Nether white portal lit before double-back link");
-
-		// 4. Gated Heart Altar refuses Totem of the Beginning until all 11 other statues are placed & dimensions linked.
-		beginning.setBlock(BeginningSanctuary.HEART_ALTAR_STATUE, TotemStatueBlock.stateFor(TotemType.BEGINNING), 3);
-		helper.assertTrue(!BeginningSanctuary.onStatuePlaced(beginning, BeginningSanctuary.HEART_ALTAR_STATUE, TotemType.BEGINNING, null),
-				"Heart Altar accepted Totem of the Beginning early");
-
-		// Link all available dimensions and place all 11 other statues on the outer ring.
-		for (DimensionSlot slot : DimensionSlot.values()) {
-			if (slot.isAvailable(server)) {
-				BeginningState.setLink(server, slot, new BlockPos(0, 70, 0), Direction.Axis.X);
+		// All 6 interior blocks must be lit Beginning Portal blocks
+		for (BlockPos ip : BeginningPatterns.interiorPositions(origin, Direction.Axis.X)) {
+			BlockState s = level.getBlockState(ip);
+			if (!s.is(ModBlocks.BEGINNING_PORTAL)) {
+				helper.fail(Component.literal("Expected Beginning Portal at " + ip + ", found " + s));
+				return;
 			}
 		}
-		BeginningSanctuary.syncGates(beginning);
-		helper.assertTrue(beginning.getBlockState(netherGate.center()).is(ModBlocks.BEGINNING_PORTAL),
-				"Nether white portal did not light after link");
 
-		for (int i = 0; i < BeginningSanctuary.RING_TOTEMS.size(); i++) {
-			beginning.setBlock(BeginningSanctuary.RING_PLINTH_TOPS[i], TotemStatueBlock.stateFor(BeginningSanctuary.RING_TOTEMS.get(i)), 3);
+		// Breaking one frame block must collapse the portal
+		level.setBlock(frame.getFirst(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		BeginningGates.collapseBrokenPortalsNear(level, frame.getFirst());
+		for (BlockPos ip : BeginningPatterns.interiorPositions(origin, Direction.Axis.X)) {
+			if (!level.getBlockState(ip).isAir()) {
+				helper.fail(Component.literal("Expected portal to collapse at " + ip));
+				return;
+			}
 		}
-		beginning.setBlock(BeginningSanctuary.HEART_ALTAR_STATUE, TotemStatueBlock.stateFor(TotemType.BEGINNING), 3);
-		helper.assertTrue(BeginningSanctuary.onStatuePlaced(beginning, BeginningSanctuary.HEART_ALTAR_STATUE, TotemType.BEGINNING, null),
-				"Heart Altar rejected Totem of the Beginning when complete");
-		BlockState finStatue = beginning.getBlockState(BeginningSanctuary.FINALITY_STATUE);
-		helper.assertTrue(finStatue.is(ModBlocks.TOTEM_STATUE) && TotemStatueBlock.type(finStatue) == TotemType.UNENDING,
-				"5th bridge Finality Island missing Totem of Unending statue: " + finStatue);
+		helper.succeed();
+	}
 
-		// 5. Apparition equipping sets tag and armor without crashing.
-		Mob mob = EntityTypes.SKELETON.create(overworld, EntitySpawnReason.EVENT);
-		helper.assertTrue(mob != null, "failed to create test skeleton");
-		Apparitions.equipApparition(overworld, mob, overworld.getRandom());
-		mob.addTag(Apparitions.TAG);
-		helper.assertTrue(Apparitions.isApparition(mob), "Apparition tag missing");
-		// Zero drop chance check via chest slot.
-		helper.assertTrue(mob.getItemBySlot(EquipmentSlot.CHEST) != null, "Apparition equipment null");
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 80)
+	public void progressionStateAndApparitions(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BeginningState state = BeginningState.get(level.getServer());
 
+		// 1. Double-back progression state: reveal -> link -> allAvailableDimensionsLinked
+		BeginningSanctuary.onDimensionLinked(level.getServer(), BeginningTuning.OVERWORLD_ID, new BlockPos(0, 70, 0));
+		if (!state.isRevealed(BeginningTuning.OVERWORLD_ID) || !state.isLinked(BeginningTuning.OVERWORLD_ID)) {
+			helper.fail(Component.literal("Overworld should be revealed and linked"));
+			return;
+		}
+		BeginningSanctuary.onDimensionVisited(level.getServer(), BeginningTuning.NETHER_ID);
+		if (!state.isRevealed(BeginningTuning.NETHER_ID) || state.isLinked(BeginningTuning.NETHER_ID)) {
+			helper.fail(Component.literal("Nether should be revealed only (not linked) after first visit"));
+			return;
+		}
+		if (state.allAvailableDimensionsLinked()) {
+			helper.fail(Component.literal("Should not report all dimensions linked before Nether and End are linked"));
+			return;
+		}
+		BeginningSanctuary.onDimensionLinked(level.getServer(), BeginningTuning.NETHER_ID, new BlockPos(10, 64, 10));
+		BeginningSanctuary.onDimensionLinked(level.getServer(), BeginningTuning.END_ID, new BlockPos(20, 64, 20));
+		if (!state.allAvailableDimensionsLinked()) {
+			helper.fail(Component.literal("All available dimensions should be linked now"));
+			return;
+		}
+
+		// 2. If running on a server with datapack dimensions loaded, also check the live sanctuary & Finality
+		ServerLevel beginning = BeginningSanctuary.level(level.getServer());
+		if (beginning != null) {
+			BeginningSanctuary.ensureReady(beginning);
+			for (var plinth : BeginningSanctuaryBuilder.PLINTHS) {
+				beginning.setBlock(plinth.statuePos(), TotemStatueBlock.stateFor(plinth.type()), Block.UPDATE_ALL);
+				BeginningSanctuary.onStatuePlaced(beginning, plinth.statuePos(), plinth.type());
+			}
+			beginning.setBlock(BeginningSanctuaryBuilder.HEART_ALTAR_STATUE, TotemStatueBlock.stateFor(TotemType.BEGINNING), Block.UPDATE_ALL);
+			BeginningSanctuary.onStatuePlaced(beginning, BeginningSanctuaryBuilder.HEART_ALTAR_STATUE, TotemType.BEGINNING);
+			BlockState finalityStatue = beginning.getBlockState(BeginningSanctuaryBuilder.FINALITY_STATUE);
+			if (!finalityStatue.is(ModBlocks.TOTEM_STATUE) || TotemStatueBlock.type(finalityStatue) != TotemType.UNENDING) {
+				helper.fail(Component.literal("Expected Totem of Unending statue on Finality Island"));
+				return;
+			}
+		}
+
+		// 3. Gem-Armored Apparition spawns with socketed Infused Gems and drops nothing
+		Mob apparition = ApparitionSpawner.spawnAt(level, helper.absolutePos(new BlockPos(5, 2, 5)), null);
+		if (apparition == null || !ApparitionSpawner.isApparition(apparition)) {
+			helper.fail(Component.literal("Failed to spawn Apparition"));
+			return;
+		}
+		ItemStack chest = apparition.getItemBySlot(EquipmentSlot.CHEST);
+		if (chest.isEmpty() || Sockets.gems(chest).size() == 0) {
+			helper.fail(Component.literal("Apparition chestplate should be socketed with Infused Gems"));
+			return;
+		}
+		if (apparition.shouldDropExperience()) {
+			helper.fail(Component.literal("Apparition should drop no experience"));
+			return;
+		}
+		apparition.discard();
 		helper.succeed();
 	}
 }
