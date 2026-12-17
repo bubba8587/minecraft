@@ -37,7 +37,7 @@ from tunic_gems import SPEED, _tint_gem_uri  # noqa: E402
 
 NOTES: list = []
 PAGES = book.pages("wander")
-LINKS = {"rune_sites": "relic_vaults", "apothecary_gems": "gems", "flagpole_dead": "undead", "post_wanderers": "camps"}
+LINKS = {"rune_sites": "relic_vaults", "apothecary_gems": "gems", "flagpole_dead": "undead", "post_wanderers": "camps", "wanderite_beacon_base": "beacons_mining"}
 TITLE_FONT = HERE / "assets/fonts/Oranienbaum-Regular.ttf"
 
 WA = REPO / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures"
@@ -257,6 +257,7 @@ def build_html() -> str:
     </svg>
     <img class="abs px" src="{wanderite}" style="left:656px; top:170px; width:136px;" />
     <img class="abs px" src="{wblock}" style="left:796px; top:300px; width:48px;" />
+    <div class="abs" style="left:790px; top:354px;">{page_tab(book.page("beacons_mining"))}</div>
     <div class="abs" style="left:60px; top:346px; display:flex; align-items:center; gap:14px;">{gk.arcs(40, T.accent)}{gk.cipher(["IT PAYS WITH A RISING TUNE"], deep)}</div>
     <div class="abs" style="left:470px; top:358px; display:flex; align-items:center; gap:6px;">
       <svg width="26" height="26" viewBox="0 0 26 26"><rect x="1.5" y="1.5" width="23" height="23" rx="3" fill="#2E5A5E" stroke="#E8C878" stroke-width="2.4"/>

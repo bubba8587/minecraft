@@ -37,7 +37,8 @@ PAGES = book.pages("totems")
 LINKS = {"warding_captain": "wither_captain", "warding_piglin": "boss_piglin", "warding_sleepers": "undead",
          "talisman_glow": "undead", "crypt_warding": "graveyards", "pedestal_statue": "relic_vaults",
          "keeping_soulfire": "soulfire", "fortification_blast": "creepers_drowned",
-         "crypt_talisman": "graveyards", "camp_warding": "camps"}
+         "crypt_talisman": "graveyards", "camp_warding": "camps",
+         "totems_in_beacons": "beacons_mining"}
 
 NOTES: list = []
 
@@ -275,6 +276,7 @@ def build_html() -> str:
     {gk.card(546, 448, 316, 400, "BEACON", f'<img class="px" src="{gk.item("nether_star")}" style="width:22px;" />', body=f'''
       <img class="abs px" src="{beacon[0]}" style="left:98px; top:64px; width:120px;" />
       <img class="abs px" src="{ta("totem_of_warding")}" style="left:136px; top:44px; width:44px; z-index:6;" />
+      <div class="abs" style="left:232px; top:52px;">{page_tab("beacons_mining")}</div>
       <div class="abs" style="left:20px; top:206px; width:280px; display:flex; flex-wrap:wrap; gap:4px 10px; justify-content:center;">{beacon_icons}</div>
       <div class="abs" style="left:20px; top:298px;">{gk.cipher(["ONE LAYER IS ENOUGH", "ITS RANGE FEELS IT"], deep)}</div>''')}
 

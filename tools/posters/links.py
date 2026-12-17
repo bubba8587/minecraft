@@ -129,6 +129,21 @@ LINKS: list[Link] = [
     Link('graveyard_map', 'camps', 'graveyards',
          'apprentice cartographers sell Graveyard and Monster Camp Explorer Maps (8 emeralds and a compass)',
          'specs/monster-camps/placement-and-maps.md'),
+    Link('wanderite_beacon_base', 'beacons_mining', 'wander',
+         'a Block of Wanderite works as beacon base',
+         'specs/wanderings/wanderite.md (beacon_base_blocks)'),
+    Link('gems_in_beacons', 'beacons_mining', 'gems',
+         'a gem in the beacon slot gives its effect to everything in range at half strength',
+         'specs/effect-gems/beacons.md (BEACON_SHARE)'),
+    Link('totems_in_beacons', 'beacons_mining', 'totems',
+         'eight totems work in the beacon slot, Warding warding the whole area',
+         'specs/reworked-beacons.md; specs/totems-artifacts/shared-mechanics.md'),
+    Link('true_unbreaking_crypts', 'beacons_mining', 'graveyards',
+         'True Unbreaking books lie in 20 % of noble crypt chests, their main source',
+         'specs/reworked-mining.md "True Unbreaking" (TRUE_UNBREAKING_LOOT)'),
+    Link('haste_mining', 'beacons_mining', 'gems',
+         'Haste gems and gem mining speed stack on top of the mining curve',
+         'specs/reworked-mining.md'),
 ]
 
 

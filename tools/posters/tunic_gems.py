@@ -38,7 +38,8 @@ import book  # noqa: E402
 PAGES = book.pages("gems")
 LINKS = {"star_shards": "wither_captain", "noble_gems": "graveyards", "vault_weapon_gems": "relic_vaults",
          "silence_gem": "undead", "apothecary_gems": "wander", "lava_treasure_gems": "lava_fishing",
-         "blindness_creeper": "creepers_drowned"}
+         "blindness_creeper": "creepers_drowned",
+         "gems_in_beacons": "beacons_mining", "haste_mining": "beacons_mining"}
 MOBS = REPO / "mods/bubbas_reworked_mobs/src/main/resources/assets/bubbas_reworked_mobs/textures"
 WA = REPO / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures"
 IG_TEX = REPO / "mods/bubbas_infused_gems/src/main/resources/assets/bubbas_infused_gems/textures/item"
@@ -265,6 +266,7 @@ def build_html() -> str:
       <img class="abs px" src="{beacon[0]}" style="left:30px; top:66px; width:120px;" />
       <img class="abs px" src="{gem_speed}" style="left:68px; top:40px; width:44px; z-index:6;" />
       <div class="abs" style="left:176px; top:96px; display:flex; gap:6px;">{px(I["zombie_spawn_egg"], 40)}<span class="kw" style="font-size:17px;">+ YOU</span></div>
+      <div class="abs" style="left:300px; top:44px;">{page_tab("beacons_mining", ink)}</div>
       <div class="abs" style="left:18px; top:226px;">{gk.cipher(["ALL IN RANGE FEEL IT", "MONSTERS TOO", "AT HALF A FULL SET"], (110, 64, 120))}</div>''')}
 
     {gk.card(464, 338, 398, 318, "BETTER ARMOR", px(I["netherite_chestplate"], 22), body=f'''
@@ -282,7 +284,7 @@ def build_html() -> str:
     {gk.card(56, 916, 806, 1132 - 916, "TAKING THEM OUT", px(gem_speed, 22), alt=True, body=f'''
       <div class="abs" style="left:24px; top:70px; display:flex; align-items:center; gap:8px;">{px(I["diamond_chestplate"], 48)}{arrow}{px(gem_speed, 36)}{px(gem_speed, 36)}</div>
       <div class="abs" style="left:24px; top:136px;">{gk.cipher(["THE [GRINDSTONE] GIVES THEM BACK", "BROKEN GEAR DROPS ITS GEMS"], deep)}</div>
-      <div class="abs" style="left:440px; top:76px; display:flex; align-items:center; gap:10px;">{px(gem_haste, 52)}{gk.cipher(["[HASTE] IS ONLY FOUND"], (110, 64, 120))}</div>''')}
+      <div class="abs" style="left:440px; top:76px; display:flex; align-items:center; gap:10px;">{px(gem_haste, 52)}{gk.cipher(["[HASTE] IS ONLY FOUND"], (110, 64, 120))}{page_tab("beacons_mining", ink, late=True)}</div>''')}
     """
     return gk.spread("Infused Gems", T, PAGES, left, right, NOTES)
 

@@ -43,7 +43,8 @@ from tunic_gems import _tint_gem_uri  # noqa: E402
 from tunic_relic_vaults import STEPS  # noqa: E402
 
 LINKS = {"crypt_vault": "relic_vaults", "crypt_warding": "totems", "noble_gems": "gems", "crypt_shreds": "relic_vaults",
-         "crypt_talisman": "totems", "crypt_sleepers": "undead", "graveyard_map": "camps"}
+         "crypt_talisman": "totems", "crypt_sleepers": "undead", "graveyard_map": "camps",
+         "true_unbreaking_crypts": "beacons_mining"}
 
 NOTES = [
     gb.Note("why can't I see<br>them anymore?", 350, 372, size=30, rotate=-5.0,
@@ -475,7 +476,7 @@ def crypts_card(left: float, top: float, w: float, h: float) -> str:
         ("FAMILY", ["stone_bricks", "mossy_stone_bricks", "polished_andesite"], ("S", "M", "L"), "~6", "65%", "3-6",
          ["candle", "gold_nugget", "iron_ingot"], "15%", "35%", ""),
         ("NOBLE", ["polished_andesite", "chiseled_stone_bricks", "stone_bricks"], ("M", "L"), "~11", "85% ×3", "2 × 3-6 +1",
-         ["gold_ingot", "diamond", "golden_apple", "totem_of_undying"], "25%", "50%", "12%"),
+         ["gold_ingot", "diamond", "golden_apple", "enchanted_book"], "25%", "50%", "12%"),
     ]
     lab_w = 120
     cw = (w - lab_w - 70) / 3
@@ -502,6 +503,7 @@ def crypts_card(left: float, top: float, w: float, h: float) -> str:
     tab_x = w - 60
     out += [f'<div class="abs" style="left:{tab_x}px; top:{rows_y[k] + 6}px;">{page_tab(s_)}</div>'
             for k, s_ in (("dead", "undead"), ("statue", "totems"), ("talisman", "totems"), ("shred", "relic_vaults"))]
+    out.append(f'<div class="abs" style="left:{tab_x}px; top:{rows_y["chest"] + 6}px;">{page_tab("beacons_mining", late=True)}</div>')
     out.append(f'<div class="abs" style="left:{lab_w + 20}px; top:{h - 32}px;">{gk.cipher(["THE BIGGER THE YARD, THE RICHER ITS CRYPT"], DEEP)}</div>')
     return gk.card(left, top, w, h, "THREE CRYPTS", "", body="".join(out))
 

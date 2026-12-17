@@ -57,7 +57,7 @@ RUNNING: list[Entry] = [
     Entry((36, 37), "V. The Nether", "lava_fishing", "Lava fishing", "Soulfire Lava", "corner title", "built", "tunic_lava_fishing", out='lava_fishing', unlock=('first lava catch', 'first Soulfire Lava catch')),
     Entry((38, 39), "VI. Treasures & Tools", "totems", "Totems & Artifacts", "Totems & Artifacts", "banner (chapter)", "built", "tunic_totems", out='totems_artifacts', unlock=('first totem or artifact', 'first statue set down')),
     Entry((40, 41), "VI. Treasures & Tools", "gems", "Infused Gems", "Infused Gems", "icon banner", "built", "tunic_gems", out='infused_gems', unlock=('first gem', 'first gem set in gear')),
-    Entry((42, 43), "VI. Treasures & Tools", "beacons_mining", "Beacons", "Mining", "bestiary cards", "missing", out='', unlock=('first beacon payload', 'first rare find in stone')),
+    Entry((42, 43), "VI. Treasures & Tools", "beacons_mining", "Beacons", "Mining", "item cards", "built", "tunic_beacons_mining", out='beacons_mining', unlock=('first beacon payload', 'first rare find in stone')),
     Entry((44, 45), "Back", "secrets", "Hidden Secrets", "Hidden Secrets", "banner (chapter)", "planned", out='', unlock=('a secret found', 'five secrets found')),
     Entry((46, 47), "Back", "checklists", "Seen It All", "The 64 relic names", "none", "built", "tunic_checklists", out='checklists', unlock=('first Wander site', 'first relic name')),
     Entry((48, 49), "Back", "memo", "Memo", "Memo", "none", "planned", out='', unlock=('always', '')),
