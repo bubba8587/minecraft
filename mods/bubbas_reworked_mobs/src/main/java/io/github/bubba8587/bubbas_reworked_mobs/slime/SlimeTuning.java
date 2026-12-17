@@ -28,11 +28,23 @@ public final class SlimeTuning {
 	public static final float HONEY_SHARE = 0.65F;
 	public static final float MUD_SHARE = 0.55F;
 	public static final float PACKED_MUD_SHARE = 0.35F;
+	/** Surface geodes: how far past the shell the earth mound eases out, how ragged its edge is, and the deepest drop it fills. */
+	public static final int MOUND_REACH = 12;
+	public static final double MOUND_RAGGEDNESS = 0.3;
+	public static final int MOUND_MAX_DROP = 4;
+	/** Where (cosine from the mouth's direction) the mound starts dropping to the mouth's sill, and where it's fully down. */
+	public static final double MOUND_FRONT_FROM = 0.05;
+	public static final double MOUND_FRONT_FULL = 0.45;
+	/** Mud seeping into the ground or rock round the shell: how far, and its share right at the shell. */
+	public static final int SEEP_REACH = 4;
+	public static final double SEEP_SHARE = 0.7;
 	/** Slimes placed in the cavity when the geode generates (persistent, so they wait for a player). */
 	public static final int INITIAL_SLIME_MIN = 2;
 	public static final int INITIAL_SLIME_MAX = 3;
 	/** Budding Slime spawns on a random tick only with a player this close (blocks). */
 	public static final double BUD_PLAYER_RADIUS = 28.0;
+	/** A player this close who can see a Budding Slime has found the geode (advancement). */
+	public static final double FIND_RADIUS = 24.0;
 	/** Half-size of the box round a Budding Slime in which its geode's slimes are counted. */
 	public static final double BUD_COUNT_RADIUS = GEODE_MAX_RADIUS + 10.0;
 	public static final double BUD_SPAWN_SPEED = 0.18;

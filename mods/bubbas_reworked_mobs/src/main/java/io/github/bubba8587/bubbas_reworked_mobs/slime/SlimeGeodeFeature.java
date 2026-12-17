@@ -73,7 +73,11 @@ public record SlimeGeodeFeature(boolean surface) implements Feature {
 			}
 		}
 		Direction openDir = HORIZONTAL[random.nextInt(HORIZONTAL.length)];
-		return buildGeode(level, centre, radius, openDir, random) != null;
+		if (buildGeode(level, centre, radius, openDir, random) == null) {
+			return false;
+		}
+		SlimeGeodeBlend.blend(level, centre, radius, openDir, this.surface, random);
+		return true;
 	}
 
 	/** A built Slime Geode: its Budding Slime blocks and the slimes placed in it. */
@@ -96,7 +100,7 @@ public record SlimeGeodeFeature(boolean surface) implements Feature {
 			int dx = pos.getX() - centre.getX();
 			int dy = pos.getY() - centre.getY();
 			int dz = pos.getZ() - centre.getZ();
-			double d = shellDistance(pos, dx, dy, dz);
+			double d = shellDistance(pos, centre);
 			if (d > outerR) {
 				continue;
 			}
@@ -148,12 +152,7 @@ public record SlimeGeodeFeature(boolean surface) implements Feature {
 				case HONEY -> random.nextFloat() < SlimeTuning.HONEY_SHARE
 						? Blocks.HONEY_BLOCK.defaultBlockState()
 						: Blocks.HONEYCOMB_BLOCK.defaultBlockState();
-				case MUD -> {
-					float roll = random.nextFloat();
-					yield roll < SlimeTuning.MUD_SHARE ? Blocks.MUD.defaultBlockState()
-							: roll < SlimeTuning.MUD_SHARE + SlimeTuning.PACKED_MUD_SHARE ? Blocks.PACKED_MUD.defaultBlockState()
-							: Blocks.MUDDY_MANGROVE_ROOTS.defaultBlockState();
-				}
+				case MUD -> mud(random);
 			};
 			level.setBlock(pos, state, Block.UPDATE_CLIENTS);
 			if (e.getValue() == Layer.LINING) {
@@ -211,8 +210,23 @@ public record SlimeGeodeFeature(boolean surface) implements Feature {
 		return placed;
 	}
 
-	private static double shellDistance(BlockPos pos, int dx, int dy, int dz) {
-		double dist = Math.sqrt((double) dx * dx + (double) dy * dy + (double) dz * dz);
+	/** One block of the outer rind's mix. */
+	static BlockState mud(RandomSource random) {
+		float roll = random.nextFloat();
+		return roll < SlimeTuning.MUD_SHARE ? Blocks.MUD.defaultBlockState()
+				: roll < SlimeTuning.MUD_SHARE + SlimeTuning.PACKED_MUD_SHARE ? Blocks.PACKED_MUD.defaultBlockState()
+				: Blocks.MUDDY_MANGROVE_ROOTS.defaultBlockState();
+	}
+
+	/** Whether {@code pos} is part of the geode: its shell, cavity or mouth. */
+	static boolean inShell(BlockPos pos, BlockPos centre, int radius) {
+		return shellDistance(pos, centre) <= radius && Math.abs(pos.getX() - centre.getX()) <= radius
+				&& Math.abs(pos.getY() - centre.getY()) <= radius && Math.abs(pos.getZ() - centre.getZ()) <= radius;
+	}
+
+	/** Distance from the centre with the shell's wobble. */
+	static double shellDistance(BlockPos pos, BlockPos centre) {
+		double dist = Math.sqrt(pos.distSqr(centre));
 		double wobble = ((((pos.getX() * 73 + pos.getY() * 19 + pos.getZ() * 37) & 15) / 15.0) - 0.5) * SlimeTuning.SHELL_WOBBLE;
 		return dist + wobble;
 	}

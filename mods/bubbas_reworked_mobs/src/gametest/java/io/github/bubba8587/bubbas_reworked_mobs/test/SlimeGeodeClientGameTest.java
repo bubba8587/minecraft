@@ -1,7 +1,12 @@
 // dte:C1,B15,B17
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import io.github.bubba8587.bubbas_reworked_mobs.registry.ModBlocks;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeAccess;
+import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeGeodeBlend;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeGeodeFeature;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeGeodes;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeTuning;
@@ -11,17 +16,31 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.cubemob.Slime;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
-/** Visual showcase of a half-open Slime Geode, Budding Slime, and a size-8 Largest Slime ({@code -PclientTests=slime_geode}). */
+/**
+ * Visual showcase of a half-open Slime Geode, Budding Slime, and a size-8 Largest Slime ({@code -PclientTests=slime_geode}),
+ * and one as generated in a natural swamp from four sides and one underground, to judge their terrain blending ({@code slime_geode_swamp}, only when named).
+ */
 @SuppressWarnings("UnstableApiUsage")
 public class SlimeGeodeClientGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (ClientTests.named("slime_geode_swamp")) {
+			swamp(context);
+		}
 		if (!ClientTests.run("slime_geode")) {
 			return;
 		}
@@ -76,6 +95,82 @@ public class SlimeGeodeClientGameTest implements FabricClientGameTest {
 					centre.getX() + 0.5, centre.getY() - 2.0, centre.getZ() + 3.0);
 			context.takeScreenshot("slime-geode-3-overview");
 		}
+	}
+
+	/** Generates swamps of a fixed seed until one holds a surface geode, and shoots it. */
+	private static void swamp(ClientGameTestContext context) {
+		try (TestSingleplayerContext sp = context.worldBuilder().adjustSettings(s -> {
+			s.setWorldType(new WorldCreationUiState.WorldTypeEntry(
+					s.getSettings().worldgenLoadContext().lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL)));
+			s.setSeed("20261116");
+		}).create()) {
+			Geode geode = sp.getServer().computeOnServer(s -> {
+				s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), "time set noon");
+				s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), "weather clear");
+				return find(s.overworld());
+			});
+			if (geode == null) {
+				throw new AssertionError("no surface geode within the searched swamps");
+			}
+			System.out.println("[slime_geode_swamp] " + geode);
+			BlockPos c = geode.centre();
+			int i = 0;
+			for (double[] side : new double[][] { { 0, 26 }, { 26, 0 }, { 0, -26 }, { -26, 0 } }) {
+				placeCamera(sp, context, c.getX() + side[0] + 0.5, c.getY() + 13.0, c.getZ() + side[1] + 0.5, c.getX() + 0.5, c.getY() - 2.0, c.getZ() + 0.5);
+				sp.getConnection().waitForChunksRender();
+				context.takeScreenshot("slime-geode-swamp-" + i++);
+			}
+			// Underground: one opening onto a cave cut into the rock below
+			BlockPos deep = new BlockPos(c.getX(), 10, c.getZ());
+			sp.getServer().runOnServer(s -> {
+				ServerLevel level = s.overworld();
+				for (BlockPos p : BlockPos.betweenClosed(deep.offset(-14, -10, -14), deep.offset(14, 10, 22))) {
+					boolean cave = p.distSqr(deep.offset(0, 0, 12)) < 81.0;
+					level.setBlock(p, (cave ? Blocks.AIR : Blocks.STONE).defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
+				SlimeGeodeFeature.buildGeode(level, deep, 8, Direction.SOUTH, level.getRandom());
+				SlimeGeodeBlend.blend(level, deep, 8, Direction.SOUTH, false, level.getRandom());
+				s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), "effect give @a night_vision infinite 0 true");
+			});
+			placeCamera(sp, context, deep.getX() + 4.5, deep.getY() + 2.0, deep.getZ() + 19.0, deep.getX() + 0.5, deep.getY(), deep.getZ());
+			sp.getConnection().waitForChunksRender();
+			context.takeScreenshot("slime-geode-underground");
+		}
+	}
+
+	/** A geode's rough middle: the average of its Budding Slime. */
+	private record Geode(BlockPos centre, int buds) {
+	}
+
+	private static Geode find(ServerLevel level) {
+		for (int[] from : new int[][] { { 0, 0 }, { 3000, 0 }, { -3000, 0 }, { 0, 3000 }, { 0, -3000 } }) {
+			var swamp = level.findClosestBiome3d(b -> b.is(Biomes.SWAMP), new BlockPos(from[0], 64, from[1]), 6400, 32, 64);
+			if (swamp == null) {
+				continue;
+			}
+			ChunkPos middle = ChunkPos.containing(swamp.getFirst());
+			for (int r = 0; r <= 12; r++) {
+				for (int x = -r; x <= r; x++) {
+					for (int z = -r; z <= r; z++) {
+						if (Math.max(Math.abs(x), Math.abs(z)) != r) {
+							continue;
+						}
+						LevelChunk chunk = level.getChunk(middle.x() + x, middle.z() + z);
+						List<BlockPos> buds = new ArrayList<>();
+						chunk.findBlocks(state -> state.is(ModBlocks.BUDDING_SLIME), (pos, state) -> {
+							if (pos.getY() > 58) {
+								buds.add(pos.immutable());
+							}
+						});
+						if (!buds.isEmpty()) {
+							int y = (int) buds.stream().mapToInt(BlockPos::getY).average().orElse(64);
+							return new Geode(new BlockPos(chunk.getPos().getMinBlockX() + 8, y, chunk.getPos().getMinBlockZ() + 8), buds.size());
+						}
+					}
+				}
+			}
+		}
+		return null;
 	}
 
 	private static void placeCamera(TestSingleplayerContext sp, ClientGameTestContext context,

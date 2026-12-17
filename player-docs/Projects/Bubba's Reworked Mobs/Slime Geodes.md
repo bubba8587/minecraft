@@ -7,12 +7,18 @@
 ## Slime Geodes
 
 - **Where they generate:** deep underground across the Overworld, and occasionally **aboveground in Swamps and Mangrove Swamps** (perched above the waterline so Slimes don't spawn drowning).
+- **Settled into the land:** a swamp geode sits in a grassy mound, with the ground leading up to its open side so you can walk in. Around every geode, mud seeps a few blocks into the ground or rock: a hint when you're digging near one.
 - **Layers:** an outer crust of Mud, Packed Mud, and Muddy Mangrove Roots; a sticky middle rind of Honey and Honeycomb Blocks; and an inner lining of Slime Blocks studded with **Budding Slime** blocks.
 - **Who's home:** every geode starts with 2 or 3 Slimes of mixed sizes waiting inside.
 - **Budding Slime:** pistons break it and it drops nothing (like Budding Amethyst). While you're within about 28 blocks, the Budding Slime blocks spit out Small Slimes every few seconds until the geode holds **8** Small, **4** Medium, **2** Large, or **1** Largest Slime's worth. They stay quiet while a Largest Slime is within 48 blocks.
 - **Can I take one home?** No: like Budding Amethyst, it can't be picked up, even with Silk Touch. In creative you can place one anywhere and it works the same.
 - **Clearing a geode:** break every Budding Slime block inside and it never spawns again.
-- **Rarity:** about 1 chunk in 110 underground and 1 swamp chunk in 55 (an Amethyst Geode is 1 chunk in 24). Geodes never cut through structures and never form where they'd flood.
+- **Rarity:** about 1 chunk in 110 underground and 1 swamp chunk in 55 (an Amethyst Geode is 1 chunk in 24). Geodes never replace chests or spawners and never form where they'd flood.
+
+## Advancements
+
+- **Ooze There?** Find a Slime Geode (get within 24 blocks and look at its Budding Slime).
+- **The Bigger They Are:** Defeat a Largest Slime. Everyone who helped gets it.
 
 ## Reworked Slimes
 

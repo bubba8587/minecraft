@@ -26,6 +26,7 @@ public class BuddingSlimeBlock extends Block {
 
 	@Override
 	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		SlimeGeodes.awardFinders(level, pos);
 		if (SlimeGeodes.budMaySpawn(level, pos)) {
 			spawnSmallSlime(level, pos, random);
 		}

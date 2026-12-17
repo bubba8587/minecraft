@@ -1,0 +1,27 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/root",
+  "criteria": {
+    "slime_geode_found": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "slime_geode_found"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_reworked_mobs:budding_slime"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.slime_geode.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.slime_geode.description"
+    }
+  },
+  "requirements": [
+    [
+      "slime_geode_found"
+    ]
+  ]
+}

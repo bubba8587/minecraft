@@ -92,9 +92,11 @@ Source: `mods/bubbas_reworked_mobs/advancements.json` (`python3 tools/advancemen
 | **Purple Patch** | Find a finished enderman cairn | task | — | `purpur_pillar` | Wild Things |
 | **No Refunds** | Trade an item at a cairn's trade pad | task | — | `ender_pearl` | Purple Patch |
 | **Dirt Cheap** | Receive dirt back from a cairn trade | task, hidden | — | `dirt` | No Refunds |
+| **Ooze There?** | Find a Slime Geode | task | — | `budding_slime` | Wild Things |
+| **The Bigger They Are** | Defeat a Largest Slime | goal | — | `slime_block` | Ooze There? |
 | **Open for Business** | Trade with a Wandering Trader or one of its fellow wanderers (Bubba's Wander) at a trader post | task | — | `emerald` | Wild Things |
 
-<details><summary>Triggers (Wild Things — 17 total: 6 V, 11 C)</summary>
+<details><summary>Triggers (Wild Things — 19 total: 7 V, 12 C)</summary>
 
 - `wild/root`: **V** `tick`
 - `wild/peekaboo`: **C** `creeper_hid` (the player's look lands on a watching creeper at its peek spot, which slides to its hidden side)
@@ -112,6 +114,8 @@ Source: `mods/bubbas_reworked_mobs/advancements.json` (`python3 tools/advancemen
 - `wild/cairn`: **C** `cairn_found` (players within 24 blocks of a cairn found complete by the glow check)
 - `wild/cairn_trade`: **C** `cairn_trade` (the item is taken; players within 64 blocks, since the pad trades only with nobody within 16)
 - `wild/dirt_cheap`: **C** `cairn_trade_dirt` (the answer is dirt; same players)
+- `wild/slime_geode`: **C** `slime_geode_found` (a player within 24 blocks who can see a Budding Slime, on its random tick: `SlimeGeodes.awardFinders`)
+- `wild/largest_slime`: **V** `player_killed_entity` `minecraft:slime` of size 8 or more (`type_specific/cube_mob`)
 - `wild/trader_post`: **V** `villager_trade` with a `wandering_trader`, player `location` inside `bubbas_reworked_mobs:trader_post`
 
 </details>

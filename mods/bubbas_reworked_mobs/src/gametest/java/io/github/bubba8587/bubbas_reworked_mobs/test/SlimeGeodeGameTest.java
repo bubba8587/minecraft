@@ -6,6 +6,7 @@ import java.util.List;
 import io.github.bubba8587.bubbas_reworked_mobs.registry.ModBlocks;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeAccess;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeCombat;
+import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeGeodeBlend;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeGeodeFeature;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.BuddingSlimeBlock;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeGeodes;
@@ -15,10 +16,12 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.bubba8587.bubbas_infused_gems.gem.SocketedGems;
 import io.github.bubba8587.bubbas_infused_gems.registry.ModComponents;
+import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
 import io.github.bubba8587.bubbas_reworked_mobs.factory.FabricatorLink;
 import io.github.bubba8587.bubbas_reworked_mobs.spider.GiantSpider;
 import io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
@@ -46,7 +49,7 @@ public class SlimeGeodeGameTest {
 	private static final String FIELD = "bubbas_reworked_mobs-test:camp_field";
 
 	/** Geode builds its layers and buds, places its starting slimes, buds only under the cap and with a player near. */
-	@GameTest(structure = FIELD, maxTicks = 80)
+	@GameTest(environment = "bubbas_reworked_mobs-test:slime_buds", structure = FIELD, maxTicks = 80)
 	public void geodeBuildsAndBudsUnderItsCap(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos centre = helper.absolutePos(new BlockPos(24, 12, 24));
@@ -80,8 +83,80 @@ public class SlimeGeodeGameTest {
 		helper.succeed();
 	}
 
-	/** A Largest Slime near a geode keeps every bud quiet, and two Large slimes won't form a second one. */
+	/** A surface geode gets a mound: no gap under it, risen ground behind, the mouth open, untouched ground past its reach. */
 	@GameTest(structure = FIELD, maxTicks = 40)
+	public void surfaceGeodeIsMoundedIntoTheGround(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		int radius = 7;
+		int floor = 8;
+		for (int x = 4; x <= 44; x++) {
+			for (int z = 4; z <= 44; z++) {
+				helper.setBlock(new BlockPos(x, floor - 1, z), Blocks.DIRT);
+				helper.setBlock(new BlockPos(x, floor, z), Blocks.GRASS_BLOCK);
+			}
+		}
+		BlockPos rel = new BlockPos(24, floor + 4, 24);
+		BlockPos centre = helper.absolutePos(rel);
+		SlimeGeodeFeature.Built geode = SlimeGeodeFeature.buildGeode(level, centre, radius, Direction.SOUTH, level.getRandom());
+		helper.assertTrue(geode != null, "geode should build on dry ground");
+		SlimeGeodeBlend.blend(level, centre, radius, Direction.SOUTH, true, level.getRandom());
+		// Behind: ground up to the widest point, right against the shell
+		BlockPos behind = centre.offset(0, 0, -(radius + 1));
+		helper.assertFalse(level.getBlockState(behind.below()).isAir(), "ground should rise against the shell behind");
+		helper.assertTrue(level.getBlockState(behind.above()).isAir(), "the mound should stop at the widest point");
+		// Under the overhang: no air between ground and shell
+		for (int y = floor + 1; y < rel.getY(); y++) {
+			helper.assertFalse(level.getBlockState(helper.absolutePos(new BlockPos(24, y, 24 - radius))).isAir(), "air gap under the shell at y " + y);
+		}
+		// In front: the mouth open at the sill, ground just below it
+		BlockPos sill = centre.offset(0, -(radius / 3), radius + 1);
+		helper.assertTrue(level.getBlockState(sill).isAir() && level.getBlockState(sill.above(2)).isAir(), "the mouth should stay open");
+		helper.assertFalse(level.getBlockState(sill.below()).isAir(), "ground should meet the mouth's sill");
+		// Past its reach: as it was
+		BlockPos far = helper.absolutePos(new BlockPos(24, floor, 24 - radius - SlimeTuning.MOUND_REACH - 1));
+		helper.assertTrue(level.getBlockState(far).is(Blocks.GRASS_BLOCK) && level.getBlockState(far.above()).isAir(), "ground past the mound is untouched");
+		helper.succeed();
+	}
+
+	/** Seeing a Budding Slime finds the geode, through a wall doesn't; killing a size 8 Slime is its own advancement. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:slime_largest", structure = FIELD, maxTicks = 40)
+	public void findingAGeodeAndKillingALargestSlimeAward(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos bud = new BlockPos(12, 10, 12);
+		helper.setBlock(bud, ModBlocks.BUDDING_SLIME);
+		for (int y = 8; y <= 13; y++) {
+			for (int z = 9; z <= 15; z++) {
+				helper.setBlock(new BlockPos(15, y, z), Blocks.STONE);
+			}
+		}
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		AdvancementHolder found = level.getServer().getAdvancements().get(BubbasReworkedMobs.id("wild/slime_geode"));
+		AdvancementHolder killed = level.getServer().getAdvancements().get(BubbasReworkedMobs.id("wild/largest_slime"));
+		player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(18, 9, 12))));
+		SlimeGeodes.awardFinders(level, helper.absolutePos(bud));
+		helper.assertFalse(player.getAdvancements().getOrStartProgress(found).isDone(), "found through a wall");
+		player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(8, 9, 12))));
+		SlimeGeodes.awardFinders(level, helper.absolutePos(bud));
+		helper.assertTrue(player.getAdvancements().getOrStartProgress(found).isDone(), "seeing a Budding Slime should find the geode");
+
+		for (int size : new int[] { 4, SlimeTuning.LARGEST_SIZE }) {
+			Slime slime = helper.spawn(EntityTypes.SLIME, new BlockPos(30, 9, 30));
+			slime.setSize(size, true);
+			slime.setNoAi(true);
+			ItemStack sword = new ItemStack(Items.IRON_SWORD);
+			sword.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 1);
+			player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+			slime.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+			helper.assertTrue(slime.isDeadOrDying(), "size " + size + " should die");
+			helper.assertTrue(player.getAdvancements().getOrStartProgress(killed).isDone() == (size >= SlimeTuning.LARGEST_SIZE),
+					"wrong Largest Slime credit for size " + size);
+		}
+		TestPlayers.remove(helper, player);
+		helper.succeed();
+	}
+
+	/** A Largest Slime near a geode keeps every bud quiet, and two Large slimes won't form a second one. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:slime_quiet", structure = FIELD, maxTicks = 40)
 	public void oneLargestSlimeKeepsBudsAndMergesQuiet(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos bud = helper.absolutePos(new BlockPos(12, 8, 12));
@@ -175,7 +250,7 @@ public class SlimeGeodeGameTest {
 	}
 
 	/** Absorb growth stops at 10 mobs: 2x scale and +80 max health. */
-	@GameTest(structure = FIELD, maxTicks = 20)
+	@GameTest(environment = "bubbas_reworked_mobs-test:slime_largest", structure = FIELD, maxTicks = 20)
 	public void absorbGrowthIsCapped(GameTestHelper helper) {
 		Slime largest = helper.spawn(EntityTypes.SLIME, new BlockPos(12, 8, 12));
 		largest.setSize(SlimeTuning.LARGEST_SIZE, true);
@@ -244,7 +319,7 @@ public class SlimeGeodeGameTest {
 	}
 
 	/** Largest Slime (size 8) absorbs a non-boss mob and gains +0.10 SCALE and +8 MAX_HEALTH; bosses are excluded. */
-	@GameTest(structure = FIELD, maxTicks = 120)
+	@GameTest(environment = "bubbas_reworked_mobs-test:slime_largest", structure = FIELD, maxTicks = 120)
 	public void largestSlimeAbsorbsMobAndGrowsScaleAndHealth(GameTestHelper helper) {
 		Slime largest = helper.spawn(EntityTypes.SLIME, new BlockPos(12, 8, 12));
 		largest.setSize(SlimeTuning.LARGEST_SIZE, true);

@@ -1,0 +1,39 @@
+{
+  "parent": "bubbas_reworked_mobs:wild/slime_geode",
+  "criteria": {
+    "largest_slime": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:slime",
+            "minecraft:type_specific/cube_mob": {
+              "size": {
+                "min": 8
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:slime_block"
+    },
+    "title": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.largest_slime.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_reworked_mobs.wild.largest_slime.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "largest_slime"
+    ]
+  ]
+}

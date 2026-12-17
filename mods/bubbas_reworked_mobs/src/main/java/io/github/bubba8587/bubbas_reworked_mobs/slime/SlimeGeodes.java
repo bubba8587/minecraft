@@ -1,11 +1,14 @@
 // dte:C1,B15,B17
 package io.github.bubba8587.bubbas_reworked_mobs.slime;
 
+import io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.cubemob.Slime;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -45,6 +48,17 @@ public final class SlimeGeodes {
 				SlimeTuning.LARGEST_EXCLUSION_RADIUS * 2.0, SlimeTuning.LARGEST_EXCLUSION_RADIUS * 2.0);
 		return !level.getEntitiesOfClass(Slime.class, box,
 				s -> s.isAlive() && s.getSize() >= SlimeTuning.LARGEST_SIZE).isEmpty();
+	}
+
+	/** Credits every near player who can see the Budding Slime at {@code bud} with finding its geode. */
+	public static void awardFinders(ServerLevel level, BlockPos bud) {
+		Vec3 centre = Vec3.atCenterOf(bud);
+		for (ServerPlayer player : level.getPlayers(p -> p.isAlive() && p.position().closerThan(centre, SlimeTuning.FIND_RADIUS))) {
+			ClipContext sight = new ClipContext(player.getEyePosition(), centre, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player);
+			if (level.clip(sight).getBlockPos().equals(bud)) {
+				EventTrigger.award(player, "slime_geode_found");
+			}
+		}
 	}
 
 	/** Whether the Budding Slime at {@code bud} may spawn now: mobs allowed, a player near, the geode under its cap. */

@@ -133,6 +133,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 
 **Slimes & Slime Geodes** ([spec](slimes.md))
 - built: half-open Slime Geodes (underground and aboveground in Swamps) with mud/honey/slime layers and Budding Slime blocks ([§](slimes.md))
+- built: geodes blend into the land: a walk-in earth mound round swamp ones, mud seeping into the ground or rock round all ([§](slimes.md))
 - built: starting Slimes placed with the geode, Budding Slime spawning on vanilla random ticks under a weighted cap, one Largest Slime per 48 blocks, and geodes that stop for good once every bud is broken ([§](slimes.md))
 - built: Slime damage rules (plain hits and shots bounce off; water, Splash Water Bottles, fire, magic, enchanted or gemmed weapons, and the world hurt) ([§](slimes.md))
 - built: Slime same-size merging up to size 8 Largest Slime, and Largest Slime non-boss mob absorption (kills the mob; +10% scale and +8 max HP per mob, up to 10; never kept mobs or bosses) ([§](slimes.md))
@@ -227,7 +228,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 ## Repo
 - built: every project is on Minecraft 26.4 ([§](build.md))
 - designed (low priority, owner): settings for every mod: game rules in a per-mod category, structure datapacks at world creation, optional Mod Menu button ([§](settings.md))
-- built: advancements for every mod, 136 in all, from one source file per mod ([§](advancements.md))
+- built: advancements for every mod, 140 in all, from one source file per mod ([§](advancements.md))
 - built: test world with stations for most features (the New Wing adds golems, ropes, the Glimmer, the wandering traders, lava fishing and Reworked Mining), and a natural world with examples of the rest; gaps listed in [testworld/stations.md](testworld/stations.md)
 - built: the whole set's tick budget: a busy scene report and a milestone check ([§](quality/tick-budget.md))
 - built: the playtest mirror, `tools/probe.py`: the owner's world rebuilt from a seed and position, with a screenshot ([§](quality.md))

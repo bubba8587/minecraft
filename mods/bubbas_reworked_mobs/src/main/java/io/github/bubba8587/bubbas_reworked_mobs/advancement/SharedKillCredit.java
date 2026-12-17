@@ -11,13 +11,16 @@ import java.util.function.Predicate;
 import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
 import io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins;
 import io.github.bubba8587.bubbas_reworked_mobs.captain.Captains;
+import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeTuning;
 import io.github.bubba8587.bubbas_reworked_mobs.spider.Spiders;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.cubemob.Slime;
 
 /**
  * A boss's kill advancement goes to every player who hurt it in its last minute and is still near when it dies, not
@@ -32,6 +35,8 @@ public final class SharedKillCredit {
 			new Boss(e -> e.getType() == Captains.WITHER_CAPTAIN, BubbasReworkedMobs.id("dead/wither_captain"), "captain"),
 			new Boss(e -> e.getType() == BossPiglins.BOSS_PIGLIN, BubbasReworkedMobs.id("dead/boss_piglin"), "boss_piglin"),
 			new Boss(e -> e.getType() == Spiders.GIANT_SPIDER, BubbasReworkedMobs.id("wild/giant_spider"), "giant_spider"),
+			new Boss(e -> e instanceof Slime slime && slime.getType() == EntityTypes.SLIME && slime.getSize() >= SlimeTuning.LARGEST_SIZE,
+					BubbasReworkedMobs.id("wild/largest_slime"), "largest_slime"),
 			new Boss(e -> e.entityTags().contains("bubbas_reworked_mobs.camp.leader"), BubbasReworkedMobs.id("dead/camp_leader"), "leader"));
 	/** How long a hit counts toward the kill, and how near the player must be when it dies. */
 	public static final int WINDOW_TICKS = 1200;

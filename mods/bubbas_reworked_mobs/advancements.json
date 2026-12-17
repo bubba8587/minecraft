@@ -713,6 +713,41 @@
 			"event": "cairn_trade_dirt"
 		},
 		{
+			"id": "wild/slime_geode",
+			"title": "Ooze There?",
+			"description": "Find a Slime Geode",
+			"icon": "bubbas_reworked_mobs:budding_slime",
+			"parent": "wild/root",
+			"event": "slime_geode_found"
+		},
+		{
+			"id": "wild/largest_slime",
+			"title": "The Bigger They Are",
+			"description": "Defeat a Largest Slime",
+			"icon": "slime_block",
+			"parent": "wild/slime_geode",
+			"frame": "goal",
+			"criteria": {
+				"largest_slime": {
+					"trigger": "minecraft:player_killed_entity",
+					"conditions": {
+						"entity": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "minecraft:slime",
+								"minecraft:type_specific/cube_mob": {
+									"size": {
+										"min": 8
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
 			"id": "wild/trader_post",
 			"title": "Open for Business",
 			"description": "Trade with a Wandering Trader or one of its fellow wanderers at a trader post",

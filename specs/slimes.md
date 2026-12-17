@@ -28,12 +28,24 @@ Half-open Slime Geodes (underground and occasionally aboveground in Swamps), Bud
   - Size 8+ Slimes hunt the nearest absorbable mob within 14 blocks (vanilla `TargetingConditions`, line of sight). Never absorbed: players, Slimes/Magma Cubes, Armor Stands, bosses (`#c:bosses`, Ender Dragon, Wither, Warden, Elder Guardian, Wither Captain, Boss Piglin, Giant Spider), and anything a player keeps (tamed, named or leashed) or that carries a rider.
   - Absorbing **kills** the mob as a slime attack (death message, drops, totems work); a mob that survives isn't absorbed. Each absorbed mob grants permanent **+0.10** `Attributes.SCALE` and **+8** `Attributes.MAX_HEALTH` (heals 8 HP), both capped at 10 mobs.
 
+## Terrain blending
+
+`SlimeGeodeBlend`, right after a geode is built, before trees and grass generate (so they grow on it):
+
+- **Mound (surface geodes):** earth rises to the shell's widest point behind and beside it, closes the gap under the ball, and eases out to nothing 8-12 blocks past the shell with a ragged edge. In front it drops to the mouth's sill, so a player walks in. It climbs at most 1.5 blocks per block. Each column keeps its own surface (mud stays mud); bare dirt and pond beds that become land grow grass. It only raises natural ground (soil, stone, sand, gravel, clay), never ground already higher, and doesn't fill drops deeper than 4 below the geode.
+- **Mud seep (every geode):** soil and natural stone within 4 blocks of the shell turn into the rind's mud mix, 70% right at the shell thinning to none. Ores and built blocks are left alone.
+
+## Advancements
+
+**Ooze There?** (find a Slime Geode) goes to a player within 24 blocks who can see a Budding Slime, checked on the bud's random tick (with 4-14 buds, within seconds of looking in; any difficulty, capped or not). **The Bigger They Are** (goal) is for defeating a Slime of size 8 or more, shared like a boss kill with everyone who hurt it. Table and triggers: `specs/advancements/reworked-mobs.md`.
+
 ## Numbers next to vanilla
 
 | | Ours | Vanilla |
 |---|---|---|
 | Geode odds per chunk | 1 in 110 underground (Y −32..36), 1 in 55 in swamp chunks | Amethyst Geode 1 in 24 (Y −58..30) |
 | Geode radius | 7–9 | Amethyst Geode about 5–6 |
+| Mound past the shell | 8-12 blocks | Villages and other structures blend land out to 12 |
 | Spawner tick | vanilla random tick: each bud about every 68 s (`randomTickSpeed` 3), so a geode's 4–14 buds spawn about every 17 s to 5 s while under its cap | Budding Amethyst: same random tick, grows a bud 1 time in 5 |
 | Slimes per geode | 8 Small or 4 Medium or 2 Large or 1 Largest at most | Slime chunk: up to 4 per spawn attempt below Y 40 |
 | Largest Slime health | 64, up to 144 after 10 mobs | Large Slime 16; Ravager 100; Wither 300 |
@@ -42,6 +54,7 @@ Half-open Slime Geodes (underground and occasionally aboveground in Swamps), Bud
 ## Not vanilla, and why
 
 - **Geode builder** (`SlimeGeodeFeature`): vanilla's `minecraft:geode` feature makes a closed blob with a crack at most 5 wide; the owner's geode is half open with a mouth a third of its size, which its crack settings can't make. It keeps vanilla's rules: `#features_cannot_replace`, no fluid in the cavity.
+- **Mound and seep** (`SlimeGeodeBlend`): vanilla's land blending (`terrain_adaptation`, the Beardifier) only works for structures, while terrain noise is made; a geode is a feature placed afterwards.
 - **Placement rolls** stay in the feature (one roll per chunk, one Y), so `SlimeTuning` holds the odds with the rest of the numbers.
 
 ## Mind (`SlimeMind`, `Phases`)
@@ -63,4 +76,4 @@ The mind ticks from the slime's own tick, every tick in every state (limits, bea
 
 ## Milestone test objectives
 
-`SlimeGeodeGameTest`: a geode builds with buds, an open mouth and persistent starting slimes; buds spawn only with a player near and stop at the cap; a Largest Slime nearby quiets buds and blocks a second Largest; merging (core) and absorbing work, kept mobs and bosses are never absorbed, and absorb growth stops at 10; a blocked merge gives up within its limit and a hit cancels it; plain arrows bounce while cactus, suffocation, explosions and gemmed swords hurt; fists and plain swords bounce while enchantments, fire and splash water hurt.
+`SlimeGeodeGameTest`: a surface geode is mounded in (no gap under it, the mouth open, far ground untouched); seeing a bud finds the geode and a wall blocks it; a size 8 kill awards and a size 4 doesn't; a geode builds with buds, an open mouth and persistent starting slimes; buds spawn only with a player near and stop at the cap; a Largest Slime nearby quiets buds and blocks a second Largest; merging (core) and absorbing work, kept mobs and bosses are never absorbed, and absorb growth stops at 10; a blocked merge gives up within its limit and a hit cancels it; plain arrows bounce while cactus, suffocation, explosions and gemmed swords hurt; fists and plain swords bounce while enchantments, fire and splash water hurt.
