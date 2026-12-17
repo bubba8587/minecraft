@@ -2,8 +2,11 @@
 package io.github.bubba8587.bubbas_reworked_mobs.test;
 
 import java.util.List;
+import java.util.Map;
 
 import io.github.bubba8587.bubbas_reworked_mobs.registry.ModBlocks;
+import io.github.bubba8587.bubbas_reworked_mobs.shared.world.BuiltStructures;
+import io.github.bubba8587.bubbas_reworked_mobs.shared.world.StructurePieces;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeAccess;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeCombat;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeGeodeBlend;
@@ -31,6 +34,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.sheep.Sheep;
@@ -41,7 +46,16 @@ import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.phys.Vec3;
 
 /** Slime Geodes, Budding Slime, Slime damage immunities, merging up to Largest Slime, and Largest Slime mob absorption. */
@@ -115,6 +129,31 @@ public class SlimeGeodeGameTest {
 		// Past its reach: as it was
 		BlockPos far = helper.absolutePos(new BlockPos(24, floor, 24 - radius - SlimeTuning.MOUND_REACH - 1));
 		helper.assertTrue(level.getBlockState(far).is(Blocks.GRASS_BLOCK) && level.getBlockState(far.above()).isAir(), "ground past the mound is untouched");
+		helper.succeed();
+	}
+
+	/** A structure's piece anywhere in a geode's reach, mound included, keeps the geode away; one past it doesn't. */
+	@GameTest(structure = FIELD, maxTicks = 20)
+	public void geodesKeepOffStructures(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos centre = helper.absolutePos(new BlockPos(24, 12, 24));
+		BlockPos hut = centre.offset(15, 0, 0);
+		StructurePiece piece = new StructurePiece(StructurePieceType.BURIED_TREASURE_PIECE, 0, new BoundingBox(hut)) {
+			@Override
+			protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+			}
+
+			@Override
+			public void postProcess(WorldGenLevel l, StructureManager s, ChunkGenerator g, RandomSource r, BoundingBox b, ChunkPos c, BlockPos p) {
+			}
+		};
+		ChunkPos home = ChunkPos.containing(hut);
+		BuiltStructures.record(level, BuiltinStructures.BURIED_TREASURE, home, List.of(piece));
+		boolean mound = StructurePieces.touch(level, SlimeGeodeFeature.footprint(centre, 7, true));
+		boolean shell = StructurePieces.touch(level, SlimeGeodeFeature.footprint(centre, 7, false));
+		level.getChunk(home.x(), home.z()).setAllStarts(Map.of());
+		helper.assertTrue(mound, "a surface geode's mound should keep off a structure 15 blocks away");
+		helper.assertFalse(shell, "an underground geode of radius 7 doesn't reach 15 blocks");
 		helper.succeed();
 	}
 

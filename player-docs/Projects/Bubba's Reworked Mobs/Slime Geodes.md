@@ -13,7 +13,7 @@
 - **Budding Slime:** pistons break it and it drops nothing (like Budding Amethyst). While you're within about 28 blocks, the Budding Slime blocks spit out Small Slimes every few seconds until the geode holds **8** Small, **4** Medium, **2** Large, or **1** Largest Slime's worth. They stay quiet while a Largest Slime is within 48 blocks.
 - **Can I take one home?** No: like Budding Amethyst, it can't be picked up, even with Silk Touch. In creative you can place one anywhere and it works the same.
 - **Clearing a geode:** break every Budding Slime block inside and it never spawns again.
-- **Rarity:** about 1 chunk in 110 underground and 1 swamp chunk in 55 (an Amethyst Geode is 1 chunk in 24). Geodes never replace chests or spawners and never form where they'd flood.
+- **Rarity:** about 1 chunk in 110 underground and 1 swamp chunk in 55 (an Amethyst Geode is 1 chunk in 24). Geodes never form on or beside a structure (villages, witch huts, mineshafts and so on), or where they'd flood.
 
 ## Advancements
 

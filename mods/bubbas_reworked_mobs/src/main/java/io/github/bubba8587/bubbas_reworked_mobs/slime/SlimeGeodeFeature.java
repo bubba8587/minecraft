@@ -10,6 +10,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.bubba8587.bubbas_reworked_mobs.registry.ModBlocks;
+import io.github.bubba8587.bubbas_reworked_mobs.shared.world.StructurePieces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /** Half-open Slime Geode feature (specs/slimes.md): mud outer shell, honey middle layer, slime inner lining with Budding Slime. */
@@ -72,12 +74,23 @@ public record SlimeGeodeFeature(boolean surface) implements Feature {
 				return false;
 			}
 		}
+		if (StructurePieces.touch(level, footprint(centre, radius, this.surface))) {
+			return false;
+		}
 		Direction openDir = HORIZONTAL[random.nextInt(HORIZONTAL.length)];
 		if (buildGeode(level, centre, radius, openDir, random) == null) {
 			return false;
 		}
 		SlimeGeodeBlend.blend(level, centre, radius, openDir, this.surface, random);
 		return true;
+	}
+
+	/** Everything a geode may change: its shell and, on the surface, its mound. */
+	public static BoundingBox footprint(BlockPos centre, int radius, boolean surface) {
+		int out = radius + (surface ? SlimeTuning.MOUND_REACH : 0);
+		int down = radius + (surface ? SlimeTuning.MOUND_MAX_DROP : 0);
+		return new BoundingBox(centre.getX() - out, centre.getY() - down, centre.getZ() - out,
+				centre.getX() + out, centre.getY() + radius, centre.getZ() + out);
 	}
 
 	/** A built Slime Geode: its Budding Slime blocks and the slimes placed in it. */

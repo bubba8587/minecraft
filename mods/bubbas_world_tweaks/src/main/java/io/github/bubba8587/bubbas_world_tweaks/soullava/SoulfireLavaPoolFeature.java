@@ -2,6 +2,7 @@
 package io.github.bubba8587.bubbas_world_tweaks.soullava;
 
 import com.mojang.serialization.MapCodec;
+import io.github.bubba8587.bubbas_world_tweaks.shared.world.StructurePieces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -9,6 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /** Small glowing Soulfire Lava pool in Soul Sand Valleys with a Soul Sand floor. */
 public record SoulfireLavaPoolFeature() implements Feature {
@@ -43,6 +45,10 @@ public record SoulfireLavaPoolFeature() implements Feature {
 					}
 				}
 			}
+		}
+		if (StructurePieces.touch(level, new BoundingBox(center.getX() - radius, center.getY() - 2, center.getZ() - radius,
+				center.getX() + radius, center.getY() + 2, center.getZ() + radius))) {
+			return false;
 		}
 		BlockState lava = SoulfireLava.BLOCK.defaultBlockState();
 		BlockState floor = Blocks.SOUL_SAND.defaultBlockState();

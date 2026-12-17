@@ -18,7 +18,6 @@ Each with the default that stands until the owner says otherwise.
 
 ### Bubba's Reworked Mobs
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
-- **Slime Geodes can overlap structures:** only unbreakable blocks, chests and spawners are protected, so a swamp geode could cut into a village house or witch hut (`specs/slimes.md`). Fix: skip a chunk a surface structure reaches.
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
 - **Ancient Fabricators:** a test world station.
 
