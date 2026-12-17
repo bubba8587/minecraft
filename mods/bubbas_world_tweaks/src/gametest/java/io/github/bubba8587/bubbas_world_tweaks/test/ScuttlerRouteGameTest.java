@@ -304,6 +304,14 @@ public class ScuttlerRouteGameTest {
 			helper.setBlock(new BlockPos(9, 1, z), Blocks.STONE);
 			helper.setBlock(new BlockPos(9, 2, z), Blocks.STONE);
 		}
+		// pen round the pickup and its patch
+		for (int i = 0; i < 9; i++) {
+			for (int y = 1; y <= 2; y++) {
+				helper.setBlock(new BlockPos(0, y, i), Blocks.STONE);
+				helper.setBlock(new BlockPos(i, y, 0), Blocks.STONE);
+				helper.setBlock(new BlockPos(i, y, 9), Blocks.STONE);
+			}
+		}
 		int partnerRune = ScuttlerNetwork.get(level).patch(helper.absolutePos(DROPOFF_PATCH)).address.getFirst();
 		helper.startSequence()
 				.thenIdle(80)
