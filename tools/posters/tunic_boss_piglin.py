@@ -22,7 +22,7 @@ from tunic_stoker import _b64_png, _sga_img_tag, _vanilla_item_uri  # noqa: E402
 import guidebook as gb  # noqa: E402
 
 NOTES = [
-    gb.Note("why won't he fit the tunnel??", 986, 800, size=34, rotate=-1.5, dark=True,
+    gb.Note("why won't he fit the tunnel??", 986, 800, size=48, rotate=-1.5, dark=True,
             source='specs/boss-piglin.md "Too fat for the tunnel": his 1.8-wide body never fits the 2-wide stair tunnel'),
 ]
 from browser import chrome  # noqa: E402

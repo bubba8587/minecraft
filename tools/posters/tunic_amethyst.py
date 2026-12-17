@@ -19,7 +19,7 @@ from tunic_stoker import _b64_png, _sga_img_tag, _vanilla_item_uri  # noqa: E402
 import guidebook as gb  # noqa: E402
 
 NOTES = [
-    gb.Note("two golems, same song...?", 1000, 1020, size=34, rotate=-2.5,
+    gb.Note("two golems, same song...?", 1000, 1020, size=48, rotate=-2.5,
             source='specs/world-tweaks/amethyst-golem.md "Synced starts": golems with the same song stay in step'),
 ]
 from browser import chrome  # noqa: E402

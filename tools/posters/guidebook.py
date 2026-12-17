@@ -10,7 +10,7 @@ import random
 from dataclasses import dataclass
 from pathlib import Path
 
-FONT = Path(__file__).resolve().parent / "assets" / "fonts" / "PatrickHand-Regular.ttf"  # SIL OFL 1.1, OFL.txt beside it
+FONT = Path(__file__).resolve().parent / "assets" / "fonts" / "ReenieBeanie.ttf"  # Reenie Beanie, SIL OFL 1.1, OFL.txt beside it
 INK = "#2346B0"  # ballpoint blue
 GEL = "#A9CBFF"  # pale gel pen, for dark pages
 
@@ -46,7 +46,7 @@ def font_css() -> str:
     data = base64.b64encode(FONT.read_bytes()).decode("ascii")
     return ("@font-face { font-family: 'Ballpoint'; src: url(data:font/ttf;base64," + data + ") format('truetype'); }\n"
             ".pen-note { position:absolute; z-index:60; font-family:'Ballpoint', cursive; color:" + INK + "; line-height:1.05;"
-            " pointer-events:none; opacity:0.9; filter:url(#penWobble); }\n"
+            " pointer-events:none; opacity:0.92; -webkit-text-stroke:0.5px currentColor; filter:url(#penWobble); }\n"
             ".pen-svg { position:absolute; z-index:59; pointer-events:none; overflow:visible; opacity:0.85; filter:url(#penWobble); }\n")
 
 
