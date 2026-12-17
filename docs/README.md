@@ -5,7 +5,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 
 ## Start here (a new agent, in this order)
 
-1. `../CLAUDE.md`: standing orders, the verification ladder, commands.
+1. `../CLAUDE.md`: standing orders, the verification ladder, commands. `../AGENTS.md` points other harnesses (Antigravity, Codex, Cursor) at it and at the skills.
 2. `glossary.md`: the repo's coined words (sleeper, cairn, plateau, core vs milestone...). Read it before the specs or their words won't parse.
 3. `../specs/STATUS.md`: every feature of every project and where it stands.
 4. `dte.md`: the decision tree: what is a leaf (rarely) and what is a spec (nearly everything).
@@ -43,7 +43,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 - Wander (started, no leaf yet): `../specs/wanderings/`: [README](../specs/wanderings/README.md) (owner's rules, parts, compatibility, not vanilla and why), [sites](../specs/wanderings/sites.md), [structures](../specs/wanderings/structures.md), [Wanderite](../specs/wanderings/wanderite.md), [numbers](../specs/wanderings/numbers.md), [Visitors and trades](../specs/wanderings/visitors.md), [tests](../specs/wanderings/tests.md).
 - The test world: `../specs/testworld/`.
 
-## Knowledge: Minecraft 26.3, Fabric, packs
+## Knowledge: Minecraft 26.4, Fabric, packs
 
 `knowledge/README.md` is the index (a "start here" table, then one folder per topic: toolchain, mixins, porting-26x, content, systems, client, testing-debugging, datapacks, datapack-registries, resourcepacks, libraries, reference-mods, no-new-blocks, item-keyed-block-drops, publishing). `knowledge/` holds every file under it.
 

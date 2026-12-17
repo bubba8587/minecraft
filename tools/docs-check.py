@@ -11,6 +11,8 @@ Errors (exit 1):
   - a `#anchor` on such a path that matches no heading in the target;
   - a live doc under docs/ or specs/ that docs/README.md doesn't name (the index lists every doc);
   - CLAUDE.md over its line budget (it is a pointer map, not a manual);
+  - README.md or the docs index naming another Minecraft version than gradle.properties, or README.md
+    missing a project section for a bubbas_* mod;
   - a code comment in main or client sources (mods/*/src/main, mods/*/src/client, gradle/shared-main) that
     isn't a label (DTE B38): a date in it (history belongs to git), or a comment block over
     COMMENT_MAX_WORDS words (WHY goes in a leaf, HOW in the spec). License headers are skipped.
@@ -136,6 +138,26 @@ def comment_errors():
 	return errors
 
 
+def drift_errors():
+	"""README.md and the docs index name the Minecraft version gradle.properties targets; README.md links every bubbas_* mod."""
+	errors = []
+	props = open(os.path.join(ROOT, "gradle.properties"), encoding="utf-8").read()
+	m = re.search(r"^minecraft_version=(\d+\.\d+)", props, re.M)
+	if not m:
+		return errors
+	version = m.group(1)
+	for rel, pattern in (("README.md", r"\*\*Minecraft (\d+\.\d+)"), ("docs/README.md", r"Knowledge: Minecraft (\d+\.\d+)"), ("CLAUDE.md", r"Knowledge\*\* \(`docs/knowledge/README.md`\): Minecraft (\d+\.\d+)")):
+		text = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+		for found in re.findall(pattern, text):
+			if found != version:
+				errors.append(f"{rel}: says Minecraft {found}, gradle.properties targets {version}")
+	readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+	for mod in sorted(os.listdir(os.path.join(ROOT, "mods"))):
+		if mod.startswith("bubbas_") and f"(mods/{mod})" not in readme:
+			errors.append(f"README.md: no project section linking mods/{mod}")
+	return errors
+
+
 def main():
 	show_sizes = "--sizes" in sys.argv
 	errors, warnings = [], []
@@ -209,6 +231,7 @@ def main():
 		errors.append(f"CLAUDE.md: {n} lines, over its {CLAUDE_MD_MAX_LINES}-line budget: move detail to the doc it points at")
 
 	errors += comment_errors()
+	errors += drift_errors()
 
 	errors = [e + " (a leaf: fix the wording and log it, vendor/dte/SPEC.md R6)" if e.startswith("decisions/") else e for e in errors]
 	try:

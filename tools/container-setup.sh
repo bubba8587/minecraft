@@ -5,22 +5,30 @@
 # Maven Central rate-limits us, a Gradle init script that uses Google's Central mirror.
 set -euo pipefail
 
-if [ ! -x /opt/jdk25/bin/java ]; then
+# JDK in /opt/jdk25, or ~/.local/jdk25 when /opt isn't writable (a non-root VM)
+JDK=/opt/jdk25
+if [ ! -x "$JDK/bin/java" ] && ! mkdir -p "$JDK" 2>/dev/null; then JDK="$HOME/.local/jdk25"; fi
+if [ ! -x "$JDK/bin/java" ]; then
 	arch="$(uname -m)"
 	case "$arch" in
 		x86_64) ad_arch=x64 ;;
 		aarch64|arm64) ad_arch=aarch64 ;;
 		*) echo "unsupported arch: $arch" >&2; exit 1 ;;
 	esac
-	mkdir -p /opt/jdk25
+	mkdir -p "$JDK"
 	curl -fsSL --max-time 120 "https://api.adoptium.net/v3/binary/latest/25/ga/linux/${ad_arch}/jdk/hotspot/normal/eclipse" \
-		| tar xz --strip-components=1 -C /opt/jdk25
+		| tar xz --strip-components=1 -C "$JDK"
 fi
 
-if command -v apt-get >/dev/null && [ "$(id -u)" = 0 ]; then
+# Software Vulkan + Xvfb: apt-get as root, or through passwordless sudo
+APT=""
+if [ "$(id -u)" = 0 ]; then APT="apt-get"; elif sudo -n apt-get --version >/dev/null 2>&1; then APT="sudo -n apt-get"; fi
+if command -v apt-get >/dev/null && [ -n "$APT" ]; then
 	if ! dpkg -s mesa-vulkan-drivers xvfb libvulkan1 >/dev/null 2>&1; then
-		apt-get update -qq && apt-get install -y -qq xvfb mesa-vulkan-drivers libvulkan1 >/dev/null
+		$APT update -qq && $APT install -y -qq xvfb mesa-vulkan-drivers libvulkan1 >/dev/null
 	fi
+elif command -v apt-get >/dev/null; then
+	echo "warning: no root or passwordless sudo, so xvfb and mesa-vulkan-drivers weren't installed (client game tests need them)" >&2
 fi
 
 if [ "${CENTRAL_MIRROR:-auto}" != off ]; then
@@ -43,4 +51,4 @@ GRADLE
 		echo "Maven Central answered $code; installed the Google mirror init script"
 	fi
 fi
-echo "ready: export JAVA_HOME=/opt/jdk25"
+echo "ready: export JAVA_HOME=$JDK"

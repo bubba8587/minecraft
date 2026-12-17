@@ -10,7 +10,8 @@ Refused:
   - isModLoaded("bubbas_...") in any code (main, client, game tests);
   - a fabric:load_conditions naming one of our mods, in resources or generated data, or in advancements.json requires_mods;
   - a mod's main or client code or data naming another of our mods' ids that its `depends` doesn't list;
-  - a mod's game tests naming one of our mods that isn't on its test game (its `depends`, and theirs in turn).
+  - a mod's game tests naming one of our mods that isn't on its test game (its `depends`, and theirs in turn);
+  - a loop in the build.gradle compile edges (compileOnly/implementation/api project(':...')).
 """
 import json
 import os
@@ -22,6 +23,7 @@ MODS = os.path.join(ROOT, "mods")
 OPTIONAL_KEYS = ("suggests", "recommends")
 IS_LOADED = re.compile(r'(?:isModLoaded|allModsLoaded|anyModLoaded)\(\s*"(bubbas_[a-z0-9_]+)"')
 TEXT = (".java", ".json", ".mcfunction", ".gradle")
+COMPILE_EDGE = re.compile(r"^\s*(?:compileOnly|implementation|api)\s*\(?\s*project\(\s*['\"]:([a-z0-9_]+)['\"]", re.M)
 
 
 def fabric_json(mod):
@@ -54,6 +56,29 @@ def load_conditions(node):
 			yield from load_conditions(v)
 
 
+def compile_loops():
+	edges = {}
+	for mod in sorted(os.listdir(MODS)):
+		path = os.path.join(MODS, mod, "build.gradle")
+		if os.path.exists(path):
+			edges[mod] = COMPILE_EDGE.findall(open(path, encoding="utf-8").read())
+	loops, state = [], {}
+
+	def visit(mod, stack):
+		state[mod] = "open"
+		for dep in edges.get(mod, ()):
+			if state.get(dep) == "open":
+				loops.append(stack[stack.index(dep):] + [dep])
+			elif dep not in state:
+				visit(dep, stack + [dep])
+		state[mod] = "done"
+
+	for mod in edges:
+		if mod not in state:
+			visit(mod, [mod])
+	return [f"build.gradle compile loop: {' -> '.join(loop)}: reach one of them by id in the registries instead (specs/build.md \"Our mods as dependencies\")" for loop in loops]
+
+
 def main():
 	ours = {}
 	for mod in sorted(os.listdir(MODS)):
@@ -63,8 +88,8 @@ def main():
 		if data and mod_id and mod_id.group(1).startswith("bubbas_"):
 			ours[mod_id.group(1)] = (mod, data)
 	ids = set(ours)
+	problems = compile_loops()
 	mention = re.compile(r"\b(" + "|".join(sorted(ids, key=len, reverse=True)) + r")\b")
-	problems = []
 
 	def depends(mod_id):
 		return {d for d in (ours[mod_id][1].get("depends") or {}) if d in ids}

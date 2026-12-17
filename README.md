@@ -1,6 +1,6 @@
 # Bubba's Minecraft Mods
 
-A set of Fabric mods, a datapack, and a 32x resource pack for **Minecraft 26.3**. The mods are made as one set: a mod that builds on another requires it, and Modrinth installs them together.
+A set of Fabric mods, a datapack, and a 32x resource pack for **Minecraft 26.4**. The mods are made as one set: a mod that builds on another requires it, and Modrinth installs them together.
 
 <table>
   <tr>
@@ -29,7 +29,7 @@ Replaces most random natural mob spawning with structured encounters and reworke
 - **Creepers, Drowned & Spiders:** Creepers hide behind cover to watch you, stack cover pillars in open ground, and calm down if you crouch while they hiss. Drowned lurk at shorelines and drag players and livestock into deep water. Cave spiders drop from ceiling nests and bind targets in silk cocoons, and giant spiders prowl tall forests.
 - **Caretaker Endermen:** Endermen repair damaged terrain, build cairns that point toward the nearest stronghold, and trade items on finished cairn pads.
 - **Bosses, Ancient Fabricators & Soulfire:** Ancient Fabricators generate beside ancient cities with teleporters, hidden spawners, and the Warden's office. Fight the **Boss Piglin** on Nether outposts and the **Wither Captain** in Nether fortresses, craft Eyes of the Soul to phase through solid blocks, and find **Soulguard** to survive Soulfire.
-- **Trader Posts & Wandering Visitors:** Market squares visited by the Wandering Trader plus three new specialist travelers (**Wandering Explorer**, **Wandering Apothecary**, and **Wandering Drover**) sharing the trader spawn pool.
+- **Trader Posts:** Market squares where the Wandering Trader (and, with Bubba's Wander, its three specialist visitors) arrives with its llamas penned.
 
 ### [Bubba's Totems & Artifacts](mods/bubbas_totems_artifacts)
 Adds eleven utility totems, the Grave Talisman, totem statues, and underground Relic Vaults.
@@ -54,6 +54,13 @@ Adds lava fishing, four buildable golems, Ropes & Swinging Vines, The Glimmer, D
 - **Ropes, Swinging Vines & The Glimmer:** Weave **Rope** and **Swinging Vines** in a Loom, hang them from Tripwire Hooks or leaves, grab on to climb and swing on a rope that never stretches, and string spans between two anchors (with natural canopy vines in Jungle, Swamp, Mangrove, and Lush Caves). Sneak + use Glowstone Dust on an Allay to create **The Glimmer**, a golden companion that settles as a light where you stop in the dark; several Glimmers spread out, each to its own spot.
 - **Deep-Sea Fortresses:** Underwater strongholds with conduit courtyards, bubble lifts, and treasure, located by dolphins or explorer maps.
 - **Other tweaks:** Erupting lava geysers with glider updrafts, Soulfire Lava pools and dripstone cauldrons (40,000-tick furnace fuel), floor-chosen stone generators (deepslate, end stone, blackstone, netherrack, soul sand and soul soil), crying obsidian from lava meeting Soulfire Lava, and the **Parasitic** mending enchantment.
+
+### [Bubba's Wander](mods/bubbas_wanderings)
+Small puzzles hidden all over the world, above ground and in caves: notice something out of place, put it right, and a **Wanderite** pops out.
+
+- **Wander Sites:** Lone odd blocks, mushroom and flower rings, standing stones, stepping stones, offering pedestals, hanging bells under cavern roofs, rune patterns and more, each a few blocks of natural vanilla blocks, and every one can be retried.
+- **Wander Structures:** Wishing wells, flagpoles, look-throughs, and rare glide-ring courses off mountainsides for Elytra flights.
+- **Wandering Visitors & Wanderite Trades:** The **Wandering Explorer**, **Wandering Apothecary**, and **Wandering Drover** share the Wandering Trader's spawn pool, and all four traders sell a top trade tier for Wanderite.
 
 ### [Bubba's Reworked Beacons](mods/bubbas_reworked_beacons)
 Replaces the vanilla beacon menu with a single unconsumed item slot and underground beam pairs.
