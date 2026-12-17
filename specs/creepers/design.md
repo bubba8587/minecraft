@@ -42,7 +42,7 @@ Charged creepers keep vanilla's suicide-bomber behavior.
 
 ## Owner answers
 
-- **C1 fuse:** a full meter starts vanilla's 1.5 s hiss and swell. During the hiss it **defuses** if nothing attacks it and the target either **sneaks** or **moves outside its trigger range**. A player who hears the hiss, crouches and backs up is safe.
+- **C1 fuse:** a full meter starts vanilla's 1.5 s hiss and swell. During the hiss it **defuses** if nothing attacks it and the target either **sneaks** or **moves outside its trigger range**. A player who hears the hiss, crouches and backs up is safe. Owner, 2026-12-17: "the expectation was vanilla's ability to stop the hiss, mostly": vanilla's exits (beyond 7, out of sight) work even after a hit; a hit takes away only the sneak.
 - **C2 watching:** it **never stops watching a player** within aggro range (24 blocks, widened by the owner from vanilla's 16; see [numbers](numbers-and-choices.md)). The meter still drains when nothing startles it (that is the calming down).
 - **C3 fast movement:** **any living thing moving faster than a walk within about 6 blocks** startles it: panicking animals, hopping rabbits, running horses and mobs, and players sprinting, gliding (elytra or Glider) or riding. Being knocked toward it (e.g. by Wind Burst) counts too (B18: the same rule for everyone).
 - **C4 projectiles:** projectiles flying close past it (near-misses) startle it, not just hits. So rapid things like snowballs set it off from afar; to kill one without an explosion, slay it in melee or one-shot it with a strong bow.

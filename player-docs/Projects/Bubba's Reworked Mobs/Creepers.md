@@ -92,8 +92,8 @@ A **creeper** in [[Bubba's Reworked Mobs]] is a nervous watcher rather than a hu
 ### Hissing
 
 - A full meter makes the creeper hiss and swell as normal.
-- During the hiss it defuses if the player who set it off crouches or backs away beyond 7 blocks. Something else startling it during the hiss doesn't change who that is.
-- This works however it was set off, including by the player's own hit. It does not work if something hits it once it is already hissing.
+- During the hiss it defuses, as normal, if the player who set it off backs away beyond 7 blocks or gets out of its sight (behind a wall). Crouching defuses it too. Something else startling it during the hiss doesn't change who that is.
+- All of this works however it was set off, including by the player's own hit. Hitting it once it is already hissing means crouching no longer works, but backing away or hiding still does.
 - A defused creeper stays jumpy for a while.
 - Flint and steel lights a creeper as normal.
 

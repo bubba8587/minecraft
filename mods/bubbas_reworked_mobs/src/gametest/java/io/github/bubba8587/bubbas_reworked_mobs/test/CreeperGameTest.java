@@ -354,7 +354,7 @@ public class CreeperGameTest {
 
 	/**
 	 * A full meter hisses (vanilla swell); lit by near-misses, the target sneaking defuses it, and so does backing out of
-	 * range. A hit during the hiss stops a sneak defusing it.
+	 * range. A hit during the hiss stops a sneak defusing it, but backing out of range still works (vanilla).
 	 */
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_fuse", structure = FIELD, maxTicks = 140)
 	public void fullMeterHissesAndDefuses(GameTestHelper helper) {
@@ -395,7 +395,12 @@ public class CreeperGameTest {
 					at[0] = helper.getTick();
 				})
 				.thenExecuteAfter(10, () -> {
-					helper.assertTrue(mind(creeper).isFusing() && creeper.getSwellDir() > 0, "a hit during the hiss means no defusing");
+					helper.assertTrue(mind(creeper).isFusing() && creeper.getSwellDir() > 0, "a hit during the hiss means sneaking doesn't defuse it");
+					player.setShiftKeyDown(false);
+					besides(player, creeper, CreeperTuning.DEFUSE_RANGE + 2.0);
+				})
+				.thenExecuteAfter(3, () -> {
+					helper.assertTrue(!mind(creeper).isFusing() && creeper.getSwellDir() < 0, "hit or not, backing out of range defuses it (vanilla)");
 					creeper.discard();
 					TestPlayers.remove(helper, player);
 				})
@@ -419,6 +424,41 @@ public class CreeperGameTest {
 				})
 				.thenExecuteAfter(3, () -> {
 					helper.assertTrue(!mind(creeper).isFusing() && creeper.getSwellDir() < 0, "lit by a hit 2.5 blocks off, crouching defuses it: " + mind(creeper).phases());
+					creeper.discard();
+					TestPlayers.remove(helper, player);
+				})
+				.thenSucceed();
+	}
+
+	/** Vanilla's other way out: hit during the hiss, sneaking no longer helps, but breaking its line of sight still defuses it. */
+	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_lit_by_hit", structure = FIELD, maxTicks = 100)
+	public void aHissDefusesOutOfSightEvenWhenHit(GameTestHelper helper) {
+		Creeper creeper = creeper(helper, 12.5, 8.5, true);
+		creeper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100.0);
+		creeper.setHealth(100.0F);
+		creeper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0);
+		ServerPlayer player = TestPlayers.survivalAt(helper, 12.5, 11.0);
+		helper.startSequence()
+				.thenExecuteAfter(3, () -> hit(helper, creeper, player))
+				.thenExecuteAfter(11, () -> hit(helper, creeper, player))
+				.thenExecuteAfter(11, () -> {
+					hit(helper, creeper, player);
+					helper.assertTrue(mind(creeper).isFusing(), "three hits light it, meter " + mind(creeper).meter());
+				})
+				.thenExecuteAfter(11, () -> {
+					hit(helper, creeper, player);
+					player.setShiftKeyDown(true);
+				})
+				.thenExecuteAfter(2, () -> {
+					helper.assertTrue(mind(creeper).isFusing() && creeper.getSwellDir() > 0, "hit while it hisses, sneaking doesn't defuse it: " + mind(creeper).phases());
+					for (int x = 11; x <= 13; x++) {
+						for (int y = 1; y <= 3; y++) {
+							helper.setBlock(new BlockPos(x, y, 10), Blocks.STONE);
+						}
+					}
+				})
+				.thenExecuteAfter(3, () -> {
+					helper.assertTrue(!mind(creeper).isFusing() && creeper.getSwellDir() < 0, "a wall between them defuses it (vanilla): " + mind(creeper).phases());
 					creeper.discard();
 					TestPlayers.remove(helper, player);
 				})
