@@ -74,6 +74,11 @@ def build_totems_html() -> str:
         "sapling": _block_tex_uri("textures/block/oak_sapling.png"),
         "bone": _vanilla_item_uri("bone"),
         "sword": _vanilla_item_uri("diamond_sword"),
+        "diamond": _vanilla_item_uri("diamond"),
+        "book": _vanilla_item_uri("enchanted_book"),
+        "flesh": _vanilla_item_uri("rotten_flesh"),
+        "grass": _block_tex_uri("textures/block/grass_block_side.png"),
+        "bricks": _block_tex_uri("textures/block/stone_bricks.png"),
     }
 
     # SGA labels for the 12 catalog entries + right page headers
@@ -103,7 +108,7 @@ def build_totems_html() -> str:
         row(T["warding"], "WARDING",
             f'<svg width="36" height="36" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#52C8E8" stroke="#1E1828" stroke-width="2"/><path d="M8,8 L16,16 M16,8 L8,16" stroke="#1E1828" stroke-width="2.4"/></svg>'
             f'<span class="cue-arr">&#8592;&#8594;</span>'
-            f'<img class="px-item" src="{V["bone"]}" width="38" height="38" />'),
+            f'<img class="px-item" src="{V["flesh"]}" width="38" height="38" />'),
         row(T["keeping"], "KEEPING",
             f'<img class="blk" src="{chest_3d}" style="width:44px;height:44px;" />'
             f'<span class="cue-arr">&#10140;</span>'
@@ -113,7 +118,9 @@ def build_totems_html() -> str:
             f'<img class="px-item" src="{V["hopper"]}" width="40" height="40" />'),
         row(T["fortification"], "FORTIFY",
             f'<img class="px-item" src="{V["tnt"]}" width="38" height="38" />'
-            f'<span class="no-chip">&#10005;</span>'),
+            f'<span class="cue-arr">&#10140;</span>'
+            f'<img class="px-item" src="{V["bricks"]}" width="38" height="38" />'
+            f'<span class="ok-chip">&#10003;</span>'),
         row(T["growth"], "GROWTH",
             f'<img class="px-item" src="{V["seeds"]}" width="38" height="38" />'
             f'<span class="cue-arr">&#10140;</span>'
@@ -140,7 +147,7 @@ def build_totems_html() -> str:
             f'<svg width="42" height="30" viewBox="0 0 30 22"><path d="M3,8 Q14,3 25,8 M5,15 Q16,11 27,15" fill="none" stroke="#48A8C8" stroke-width="3.2" stroke-linecap="round"/></svg>'),
         row(T["beginning"], "BEGINNING",
             f'<svg width="36" height="36" viewBox="0 0 26 26"><path d="M19,7 A8,8 0 1,0 21,15" fill="none" stroke="#368A56" stroke-width="3.2" stroke-linecap="round"/><polygon points="21,3 22,10 15,8" fill="#368A56"/></svg>'
-            f'<img class="px-item" src="{V["sapling"]}" width="38" height="38" />'),
+            f'<img class="px-item" src="{V["grass"]}" width="38" height="38" />'),
         row(T["end"], "OF THE END",
             f'<img class="px-item" src="{V["pearl"]}" width="38" height="38" />'
             f'<span class="cue-arr">&#10140;</span>'
@@ -446,7 +453,7 @@ def build_totems_html() -> str:
           <div style="display:flex; align-items:center; gap:12px; background:#F4EFE4; border:2.5px solid #C8BEA8; border-radius:12px; padding:14px 16px;">
             <div style="display:flex; gap:8px; background:#FAF7F0; border:2.5px solid #221C2C; border-radius:10px; padding:10px;">
               <img class="px-item" src="{T['shred4']}" style="width:56px; height:56px;" alt="Shred" />
-              <img class="px-item" src="{T['shred9']}" style="width:56px; height:56px;" alt="Shred" />
+              <span style="align-self:center; font-size:24px; font-weight:900; color:#3A2E22;">×4</span>
             </div>
             <svg width="44" height="28" viewBox="0 0 38 24"><path d="M2,12 L26,12 M20,5 L28,12 L20,19" fill="none" stroke="#8A5C28" stroke-width="4.2" stroke-linecap="round"/></svg>
             <img class="px-item" src="{T['map_whole']}" style="width:76px; height:76px; background:#FAF7F0; border:2.5px solid #221C2C; border-radius:10px; padding:7px;" alt="Relic Map" />
@@ -459,8 +466,9 @@ def build_totems_html() -> str:
             <img class="px-item" src="{T['chisel']}" style="width:72px; height:72px; background:#FAF7F0; border:2.5px solid #221C2C; border-radius:10px; padding:7px;" alt="Chisel" />
             <svg width="44" height="28" viewBox="0 0 38 24"><path d="M2,12 L26,12 M20,5 L28,12 L20,19" fill="none" stroke="#8A5C28" stroke-width="4.2" stroke-linecap="round"/></svg>
             <div style="display:flex; align-items:center; gap:10px; background:#232030; border:3px solid #D8A838; border-radius:10px; padding:10px 16px;">
-              <img class="px-item" src="{T['warding']}" style="width:58px; height:58px;" alt="Relic" />
-              <img class="px-item" src="{V['sword']}" style="width:58px; height:58px;" alt="Vault Weapon" />
+              <img class="px-item" src="{V['diamond']}" style="width:52px; height:52px;" alt="Diamonds" />
+              <img class="px-item" src="{V['book']}" style="width:52px; height:52px;" alt="Enchanted book" />
+              <img class="px-item" src="{T['warding']}" style="width:52px; height:52px;" alt="Sometimes a totem" />
             </div>
           </div>
         </div>

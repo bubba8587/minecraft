@@ -73,7 +73,7 @@ def build_wander_html() -> str:
         ("LONE BLOCK", True),
         ("DIG X", False),
         ("CAMPFIRE", True),
-        ("FAIRY RING", False),
+        ("MUSHROOM RING", False),
         ("STONES", False),
         ("TRILITHON", False),
         ("BOULDERS", False),
@@ -82,6 +82,7 @@ def build_wander_html() -> str:
         ("FLOWER POT", False),
     ]
     right_checks = [
+        ("FLOWER RING", False),
         ("PATTERN", False),
         ("RUNE WALL", False),
         ("WISHING WELL", True),
@@ -106,9 +107,9 @@ def build_wander_html() -> str:
                 f'<div class="chk-row">{box_svg}'
                 f'<div class="chk-line">{sga(label, (248, 222, 126), 2)}</div></div>'
             )
-        # Slot 20 (Row 10, Right Column): iconic TUNIC p.49 ballpoint-pen "100%" scribble cleanly seated!
+        # The ballpoint "100%" scribble, over the bottom right corner (all 20 kinds fill the grid)
         out.append(
-            '<div class="chk-row" style="justify-content:flex-end; padding-right:8px;">'
+            '<div style="position:absolute; right:150px; bottom:-34px; z-index:30;">'
             '<svg width="164" height="52" viewBox="0 0 164 52">'
             '<g transform="rotate(-7 82 26)">'
             '<rect x="8" y="6" width="148" height="40" rx="18" fill="none" stroke="#8CE4FF" stroke-width="2.6" stroke-dasharray="10 5" opacity="0.82"/>'
@@ -410,17 +411,16 @@ def build_wander_html() -> str:
           </div>
         </div>
 
-        <!-- 6. Rune Monolith / Flagpole / Bell -->
+        <!-- 6. Hanging Bell: ring it -->
         <div class="vig-card">
           <div class="vig-head moss">
-            {sga("CARVE AND RING", (255, 250, 236), 2)}
+            {sga("RING THE BELL", (255, 250, 236), 2)}
             <img class="px-item" src="{wanderite}" width="24" height="24" />
           </div>
           <div class="vig-body" style="padding:10px 16px;">
             <div style="display:flex; align-items:center; gap:10px; background:#F6EFE0; border:2.5px solid #C2B69E; border-radius:10px; padding:12px 14px;">
-              <img class="px-item" src="{chisel}" style="width:58px; height:58px;" alt="Chisel" />
-              <img class="px-item" src="{V['lantern']}" style="width:58px; height:58px;" alt="Flagpole Lantern" />
               <img class="px-item" src="{V['bell']}" style="width:58px; height:58px;" alt="Hanging Bell" />
+              <span style="font-size:26px; font-weight:900; color:#366844;">&#9835;</span>
             </div>
             <svg width="44" height="28" viewBox="0 0 38 24"><path d="M2,12 L26,12 M19,5 L29,12 L19,19" fill="none" stroke="#366844" stroke-width="4.5" stroke-linecap="round"/></svg>
             <img class="px-item" src="{wanderite}" style="width:62px; height:62px;" />
@@ -452,10 +452,10 @@ def build_wander_html() -> str:
 
         <div style="position:relative; z-index:8; display:flex; align-items:center; justify-content:space-between; border-bottom:2.8px solid #E0B848; padding-bottom:10px;">
           {sga_check_hdr}
-          <span style="font-family:'Bitstream Charter',Georgia,serif; font-size:30px; font-weight:900; color:#F8DC78;">19</span>
+          <span style="font-family:'Bitstream Charter',Georgia,serif; font-size:30px; font-weight:900; color:#F8DC78;">20</span>
         </div>
 
-        <!-- Locked 10-Row x 2-Column Grid (19 checkboxes aligned row-for-row + 100% in Row 10 Right!) -->
+        <!-- Locked 10-Row x 2-Column Grid (20 site kinds, as the Seen It All advancement counts them) -->
         <div class="chk-grid" style="position:relative; z-index:8;">
           {render_check_items()}
         </div>

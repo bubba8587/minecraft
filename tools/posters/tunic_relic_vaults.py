@@ -333,7 +333,7 @@ def build_relic_vaults_html() -> str:
       <div class="m-card" style="flex:1; margin-bottom:20px;">
         <div class="m-head">
           {sga_dig}
-          <span style="color:#FF927A; font-weight:900; font-size:15px;">Y &minus;12</span>
+          <span style="color:#FF927A; font-weight:900; font-size:15px;">12 &darr;</span>
         </div>
         <div class="m-body" style="flex:1; justify-content:space-between; padding:16px 20px; gap:18px;">
           <!-- Left: Rich TUNIC p.40-style Illustrated Held Relic Map (2x2 runes + contours + compass rose + Red X!) -->
@@ -379,7 +379,7 @@ def build_relic_vaults_html() -> str:
             </div>
           </div>
 
-          <!-- Right: Subterranean Cross-Section Diagram (Surface Red X -> Stone -> Deepslate -> Buried Vault at Y -12!) -->
+          <!-- Right: Subterranean Cross-Section Diagram (Surface Red X -> Stone -> Deepslate -> Buried Vault 12 blocks under the ground) -->
           <div style="position:relative; flex:1; height:356px; background:#23283A; border:3.5px solid #161426; border-radius:8px; overflow:hidden;">
             <svg style="position:absolute; inset:0; width:100%; height:100%;" viewBox="0 0 380 356">
               <!-- Sky & Grass surface -->
@@ -404,7 +404,7 @@ def build_relic_vaults_html() -> str:
               <!-- Dashed downward digging arrow inside the shaft -->
               <line x1="190" y1="120" x2="190" y2="210" stroke="#F4DA84" stroke-width="5" stroke-dasharray="9 6" stroke-linecap="round"/>
               <polygon points="178,202 190,224 202,202" fill="#F4DA84"/>
-              <!-- Buried glowing Relic Vault chamber at Y -12! -->
+              <!-- Buried Relic Vault chamber, 12 blocks under the ground -->
               <rect x="66" y="230" width="248" height="106" rx="6" fill="#23283C" stroke="#5CE8FF" stroke-width="3.5"/>
               <!-- White quartz floor inside buried chamber -->
               <rect x="70" y="316" width="240" height="16" fill="#EAE4D6"/>
@@ -412,7 +412,7 @@ def build_relic_vaults_html() -> str:
               <rect x="172" y="246" width="36" height="36" rx="4" fill="#162834" stroke="#5CE8FF" stroke-width="2.5"/>
               <rect x="178" y="252" width="10" height="10" fill="#62F2FF"/><rect x="192" y="252" width="10" height="10" fill="#62F2FF"/>
               <rect x="178" y="266" width="10" height="10" fill="#62F2FF"/><rect x="192" y="266" width="10" height="10" fill="#62F2FF"/>
-              <!-- Depth bracket Y -12 -->
+              <!-- Depth bracket: 12 blocks down -->
               <line x1="26" y1="62" x2="26" y2="230" stroke="#F4DA84" stroke-width="2.5" stroke-dasharray="5 5"/>
               <line x1="18" y1="62" x2="34" y2="62" stroke="#F4DA84" stroke-width="2.5"/>
               <line x1="18" y1="230" x2="34" y2="230" stroke="#F4DA84" stroke-width="2.5"/>
@@ -423,7 +423,6 @@ def build_relic_vaults_html() -> str:
             <span class="grid-badge" style="position:absolute; left:36px; top:130px; font-size:17px; padding:4px 10px; z-index:8;">&minus;12</span>
             <!-- Mini 3D Vault seated inside the buried chamber! -->
             <img class="blk" src="{vault_3d}" style="position:absolute; left:84px; bottom:28px; width:64px; height:64px; z-index:8;" alt="Vault" />
-            <img class="blk" src="{chest_3d}" style="position:absolute; right:86px; bottom:28px; width:56px; height:56px; z-index:8;" alt="Chest" />
           </div>
         </div>
       </div>
