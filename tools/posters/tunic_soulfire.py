@@ -35,7 +35,7 @@ import vanilla_jar  # noqa: E402
 
 PAGES = book.pages("soulfire")
 LINKS = {"captain_soul_lava": "wither_captain", "captains_helm": "wither_captain", "keeping_soulfire": "totems",
-         "stoker_soul_lava": "stoker"}
+         "stoker_soul_lava": "stoker", "soul_lava_rod": "lava_fishing", "ghost_puffer_phasing": "lava_fishing"}
 
 MOBS = REPO / "mods/bubbas_reworked_mobs/src/main/resources/assets/bubbas_reworked_mobs/textures"
 TWEAKS = REPO / "mods/bubbas_world_tweaks/src/main/resources/assets/bubbas_world_tweaks/textures"
@@ -225,6 +225,7 @@ def build_html() -> str:
     furnace, brewing, chest = gk.block("furnace_on"), gk.block("brewing_stand"), gk.block("chest")
     tl, tr = gutter_title()
     captain, totems, stoker = book.page("wither_captain"), book.page("totems"), book.page("stoker")
+    pools = book.pages("lava_fishing")[1]
     arrow = gk.arrow(SOUL, 44)
     arrow_d = gk.arrow("#2A6E86", 40)
 
@@ -282,7 +283,7 @@ def build_html() -> str:
     <!-- Soulguard: where it's found, what it does -->
     {gk.card(56, 150, 420, 270, "SOULGUARD", "", overflow=True, body=f'''
       <div class="abs" style="left:18px; top:52px;">{gk.cipher(["NO [TABLE] TEACHES IT", "FOUND IN [NETHER] CHESTS"], DEEP)}</div>
-      <div class="abs" style="left:18px; top:116px;">{row(f'<img src="{chest[0]}" style="width:58px;" />', arrow_d, sprite(I["book"], 40), num("1 : 25", 21), sprite(I["rod_fishing"], 36), num("1 : 25", 21), gap=7)}</div>
+      <div class="abs" style="left:18px; top:116px;">{row(f'<img src="{chest[0]}" style="width:58px;" />', arrow_d, sprite(I["book"], 40), num("1 : 25", 21), sprite(I["rod_fishing"], 36), num("1 : 25", 21), page_tab(pools), gap=7)}</div>
       <div class="abs" style="left:18px; top:180px;">{row(sprite(I["soul_fire"], 34), cross(24, "#2A6E86"), sprite(I["soul_lava"], 34, f"border:2px solid {t.ink};"), cross(24, "#2A6E86"), gap=4)}</div>
       <div class="abs" style="left:190px; top:180px;">{gk.cipher(["THE SOUL CANNOT", "TOUCH YOU"], DUSK)}</div>
       <div class="abs" style="left:330px; top:-30px; z-index:8;">{sprite(I["helm"], 70, "filter:drop-shadow(0 0 7px #9C70FF);")}</div>
@@ -302,7 +303,7 @@ def build_html() -> str:
       <div class="abs" style="left:18px; top:54px;">{row(sprite(I["powder"], 40), plus(), sprite(I["pearl"], 40), arrow_d, sprite(I["eye"], 50), gap=8)}</div>
       <div class="abs" style="left:18px; top:106px;">{row(gk.mouse(t), sprite(I["eye"], 34), arrow_d, effect(I["phasing"], 28), num("10s"), gap=8)}</div>
       <div class="abs" style="left:18px; top:152px;">{row(sprite(I["eye"], 30), num("×16", 20), sprite(I["clock"], 30), num("15s", 20), gap=8)}</div>
-      <div class="abs" style="left:596px; top:362px;">{row(sprite(I["puffer"], 36), arrow_d, effect(I["phasing"], 24), num("3s", 20), gap=8)}</div>
+      <div class="abs" style="left:576px; top:362px;">{row(sprite(I["puffer"], 36), arrow_d, effect(I["phasing"], 24), num("3s", 20), page_tab(pools), gap=8)}</div>
       <div class="abs" style="left:336px; top:318px;">{gk.cipher(["ANY BLOCK YOU", "COULD BREAK IS", "[SCAFFOLDING] TO YOU"], DEEP)}</div>
       <img class="abs" src="{phasing[0]}" style="left:330px; top:44px; width:240px; z-index:6;" />
       <div class="abs" style="left:500px; top:276px;">{row(sprite(I["bedrock"], 30, f"border:2px solid {t.ink};"), tick(24, "#2A6E86"), gap=4)}</div>

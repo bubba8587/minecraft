@@ -54,7 +54,7 @@ RUNNING: list[Entry] = [
     Entry((30, 31), "V. The Nether", "boss_piglin", "Boss Piglin", "Boss Piglin", "warning plaque", "built", "tunic_boss_piglin", out='boss_piglin', unlock=('first Nether outpost', 'the Boss Piglin flees')),
     Entry((32, 33), "V. The Nether", "wither_captain", "Wither Captain", "Wither Captain", "red title on a dark splash", "built", "tunic_wither_captain", out='wither_captain', unlock=('first Wither Captain seen', 'first Wither Captain killed')),
     Entry((34, 35), "V. The Nether", "soulfire", "Soulfire", "Soulfire", "title across the gutter", "built", "tunic_soulfire", out='soulfire', unlock=('first soul burning', 'first Eye of the Soul or Soulguard')),
-    Entry((36, 37), "V. The Nether", "lava_fishing", "Lava fishing", "Soulfire Lava", "corner title", "missing", out='', unlock=('first lava catch', 'first Soulfire Lava catch')),
+    Entry((36, 37), "V. The Nether", "lava_fishing", "Lava fishing", "Soulfire Lava", "corner title", "built", "tunic_lava_fishing", out='lava_fishing', unlock=('first lava catch', 'first Soulfire Lava catch')),
     Entry((38, 39), "VI. Treasures & Tools", "totems", "Totems & Artifacts", "Totems & Artifacts", "banner (chapter)", "built", "tunic_totems", out='totems_artifacts', unlock=('first totem or artifact', 'first statue set down')),
     Entry((40, 41), "VI. Treasures & Tools", "gems", "Infused Gems", "Infused Gems", "icon banner", "built", "tunic_gems", out='infused_gems', unlock=('first gem', 'first gem set in gear')),
     Entry((42, 43), "VI. Treasures & Tools", "beacons_mining", "Beacons", "Mining", "bestiary cards", "missing", out='', unlock=('first beacon payload', 'first rare find in stone')),

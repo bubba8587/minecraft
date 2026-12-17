@@ -81,6 +81,18 @@ LINKS: list[Link] = [
     Link('silence_gem', 'gems', 'undead',
          "a worn Silence gem drops step sounds, which sleepers don't hear",
          'specs/effect-gems/beyond-potions.md; specs/undead/hearing-and-waking.md'),
+    Link('soul_lava_rod', 'lava_fishing', 'soulfire',
+         'fishing Soulfire Lava needs a Soulguard rod; its treasure holds soul blaze rods and all three soul books',
+         'specs/world-tweaks/lava-fishing.md rod table and loot'),
+    Link('ghost_puffer_phasing', 'lava_fishing', 'soulfire',
+         'eating a Ghost Puffer gives 3 s of Phasing',
+         'specs/world-tweaks/lava-fishing.md "Puffers have a use" (GHOST_PUFFER_PHASING_TICKS)'),
+    Link('lava_treasure_gems', 'lava_fishing', 'gems',
+         'lava treasure has an 8 % roll for a Fire Resistance or Strength gem',
+         'specs/effect-gems/loot.md; Infused Gems crossmod/lava_fishing_treasure.json'),
+    Link('lava_treasure_quartz', 'lava_fishing', 'beacons_mining',
+         'quartz tools and armour are lava fishing treasure',
+         'specs/reworked-mining.md (LAVA_FISHING_QUARTZ_GEAR_WEIGHT); specs/world-tweaks/lava-fishing.md loot'),
 ]
 
 

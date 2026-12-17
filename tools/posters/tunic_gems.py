@@ -37,7 +37,7 @@ import book  # noqa: E402
 
 PAGES = book.pages("gems")
 LINKS = {"star_shards": "wither_captain", "noble_gems": "graveyards", "vault_weapon_gems": "relic_vaults",
-         "silence_gem": "undead", "apothecary_gems": "wander"}
+         "silence_gem": "undead", "apothecary_gems": "wander", "lava_treasure_gems": "lava_fishing"}
 MOBS = REPO / "mods/bubbas_reworked_mobs/src/main/resources/assets/bubbas_reworked_mobs/textures"
 WA = REPO / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures"
 IG_TEX = REPO / "mods/bubbas_infused_gems/src/main/resources/assets/bubbas_infused_gems/textures/item"
@@ -131,7 +131,7 @@ def icon_banner(T, gem: str) -> str:
 
 
 def found_row(T, gem_uri: str) -> str:
-    """Where a gem is found before one is ever made: the Apothecary's stall, the noble dead, a vault's pedestal."""
+    """Where a gem is found before one is ever made: the Apothecary's stall, the noble dead, a vault's pedestal, lava."""
     import guidekit as gk
     from tunic_totems import arrow_box, page_tab
     px = lambda uri, w, extra="": f'<img class="px" src="{uri}" style="width:{w}px;{extra}" />'  # noqa: E731
@@ -153,8 +153,11 @@ def found_row(T, gem_uri: str) -> str:
               f'<img class="px" src="{sword}" style="position:absolute; left:4px; top:8px; width:48px; transform:rotate(135deg);'
               f' filter:grayscale(1) brightness(.22) contrast(1.3);" />'
               f'<span style="position:absolute; left:18px; top:12px;">{glint(20)}</span></div>{page_tab("relic_vaults", T.ink, late=True)}</div>')
-    return (f'<div class="abs" style="left:60px; top:296px; display:flex; align-items:flex-end; gap:34px;">'
-            f'{apothecary}{noble}{weapon}</div>')
+    fire_gem = _tint_gem_uri("gem", (0xFF, 0x99, 0x00))
+    lava = (f'<div style="display:flex; align-items:center; gap:6px;">{px(gk.item("fishing_rod"), 34)}'
+            f'{px(fire_gem, 30, " filter:drop-shadow(0 0 4px #fff);")}{page_tab("lava_fishing", T.ink)}</div>')
+    return (f'<div class="abs" style="left:60px; top:296px; display:flex; align-items:flex-end; gap:28px;">'
+            f'{apothecary}{noble}{weapon}{lava}</div>')
 
 
 def build_html() -> str:
