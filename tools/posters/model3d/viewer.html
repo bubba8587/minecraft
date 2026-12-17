@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Minecraft Entity 3D Studio Viewer</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+</head>
+<body>
+<canvas id="glcanvas"></canvas>
+<script>
+// Minimal, zero-dependency WebGL2 studio renderer for Minecraft Java EntityModels.
+// Supports exact Minecraft CubeListBuilder box-UV mapping, nearest-neighbor 16x pixel art,
+// alpha cutout (e.g. barred furnace door), unshaded emissive glow layer + soft bloom,
+// hierarchical ModelPart poses, and orthographic or perspective studio cameras.
+
+const mat4 = {
+  identity() {
+    return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+  },
+  mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      for (let r = 0; r < 4; r++) {
+        o[c*4+r] =
+          a[0*4+r]*b[c*4+0] +
+          a[1*4+r]*b[c*4+1] +
+          a[2*4+r]*b[c*4+2] +
+          a[3*4+r]*b[c*4+3];
+      }
+    }
+    return o;
+  },
+  translate(m, x, y, z) {
+    const t = mat4.identity();
+    t[12] = x; t[13] = y; t[14] = z;
+    return mat4.mul(m, t);
+  },
+  rotX(m, a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    const r = new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]);
+    return mat4.mul(m, r);
+  },
+  rotY(m, a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    const r = new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
+    return mat4.mul(m, r);
+  },
+  rotZ(m, a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    const r = new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]);
+    return mat4.mul(m, r);
+  },
+  perspective(fovyRad, aspect, near, far) {
+    const f = 1.0 / Math.tan(fovyRad / 2);
+    const nf = 1 / (near - far);
+    return new Float32Array([
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, (2 * far * near) * nf, 0
+    ]);
+  },
+  ortho(left, right, bottom, top, near, far) {
+    const lr = 1 / (left - right);
+    const bt = 1 / (bottom - top);
+    const nf = 1 / (near - far);
+    return new Float32Array([
+      -2 * lr, 0, 0, 0,
+      0, -2 * bt, 0, 0,
+      0, 0, 2 * nf, 0,
+      (left + right) * lr, (top + bottom) * bt, (far + near) * nf, 1
+    ]);
+  },
+  lookAt(eye, target, up) {
+    let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+    let zl = Math.hypot(zx, zy, zz); zx /= zl; zy /= zl; zz /= zl;
+    let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+    let xl = Math.hypot(xx, xy, xz); xx /= xl; xy /= xl; xz /= xl;
+    let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+    return new Float32Array([
+      xx, yx, zx, 0,
+      xy, yy, zy, 0,
+      xz, yz, zz, 0,
+      -(xx*eye[0] + xy*eye[1] + xz*eye[2]),
+      -(yx*eye[0] + yy*eye[1] + yz*eye[2]),
+      -(zx*eye[0] + zy*eye[1] + zz*eye[2]),
+      1
+    ]);
+  }
+};
+
+function transformPoint(m, p) {
+  const x = p[0], y = p[1], z = p[2];
+  return [
+    m[0]*x + m[4]*y + m[8]*z + m[12],
+    m[1]*x + m[5]*y + m[9]*z + m[13],
+    m[2]*x + m[6]*y + m[10]*z + m[14],
+  ];
+}
+
+function transformNormal(m, n) {
+  const x = n[0], y = n[1], z = n[2];
+  const nx = m[0]*x + m[4]*y + m[8]*z;
+  const ny = m[1]*x + m[5]*y + m[9]*z;
+  const nz = m[2]*x + m[6]*y + m[10]*z;
+  const l = Math.hypot(nx, ny, nz) || 1;
+  return [nx / l, ny / l, nz / l];
+}
+
+// Convert MC Y-down, -Z-front space to standard Y-up, +Z-front world space:
+// (x, y, z) -> (x, 24 - y, -z)
+const MC_TO_WORLD = new Float32Array([
+  1,  0,  0, 0,
+  0, -1,  0, 0,
+  0,  0, -1, 0,
+  0, 24,  0, 1
+]);
+
+function buildModelGeometry(modelSpec, pose = {}) {
+  const [texW, texH] = modelSpec.texture_size;
+  const parts = modelSpec.parts;
+
+  // Compute hierarchical MC matrices
+  const worldMats = {};
+  function getMat(name) {
+    if (worldMats[name]) return worldMats[name];
+    const p = parts[name];
+    let m = p.parent ? getMat(p.parent) : mat4.identity();
+    const [ox, oy, oz] = p.offset;
+    m = mat4.translate(m, ox, oy, oz);
+    const pr = pose[name] || {};
+    const rx = (p.rotation[0] || 0) + (pr.xRot || 0);
+    const ry = (p.rotation[1] || 0) + (pr.yRot || 0);
+    const rz = (p.rotation[2] || 0) + (pr.zRot || 0);
+    // Minecraft ModelPart.translateAndRotate order: Z, then Y, then X
+    if (rz) m = mat4.rotZ(m, rz);
+    if (ry) m = mat4.rotY(m, ry);
+    if (rx) m = mat4.rotX(m, rx);
+    worldMats[name] = m;
+    return m;
+  }
+
+  const positions = [];
+  const normals = [];
+  const uvs = [];
+  const indices = [];
+  let vtx = 0;
+
+  function pushQuad(mWorld, p0, p1, p2, p3, nMC, u0, v0, u1, v1) {
+    // Tiny inward epsilon on UVs to avoid bleeding across adjacent texels
+    const epsU = 0.0005;
+    const epsV = 0.0005;
+    const ua = u0 / texW + epsU, ub = u1 / texW - epsU;
+    const va = v0 / texH + epsV, vb = v1 / texH - epsV;
+
+    const pts = [p0, p1, p2, p3].map(p => transformPoint(mWorld, p));
+    const nW = transformNormal(mWorld, nMC);
+    const qUvs = [[ua, va], [ub, va], [ub, vb], [ua, vb]];
+
+    for (let i = 0; i < 4; i++) {
+      positions.push(...pts[i]);
+      normals.push(...nW);
+      uvs.push(...qUvs[i]);
+    }
+    indices.push(vtx, vtx+1, vtx+2, vtx, vtx+2, vtx+3);
+    vtx += 4;
+  }
+
+  for (const [pname, p] of Object.entries(parts)) {
+    const mMC = getMat(pname);
+    const mWorld = mat4.mul(MC_TO_WORLD, mMC);
+    for (const b of p.boxes) {
+      const [u, v] = b.uv;
+      const [x0, y0, z0] = b.origin;
+      const [w, h, d] = b.size;
+      const [uw, uh, ud] = b.uv_size || b.size;
+      const x1 = x0 + w, y1 = y0 + h, z1 = z0 + d;
+
+      // Exact Minecraft CubeListBuilder box-UV rects (using uv_size for CubeDeformation):
+      // front (-Z): (u+ud, v+ud, uw, uh)
+      pushQuad(mWorld, [x0,y0,z0], [x1,y0,z0], [x1,y1,z0], [x0,y1,z0], [0,0,-1], u+ud, v+ud, u+ud+uw, v+ud+uh);
+      // back (+Z): (u+2ud+uw, v+ud, uw, uh)
+      pushQuad(mWorld, [x1,y0,z1], [x0,y0,z1], [x0,y1,z1], [x1,y1,z1], [0,0,1], u+2*ud+uw, v+ud, u+2*ud+2*uw, v+ud+uh);
+      // right (-X): (u, v+ud, ud, uh)
+      pushQuad(mWorld, [x0,y0,z1], [x0,y0,z0], [x0,y1,z0], [x0,y1,z1], [-1,0,0], u, v+ud, u+ud, v+ud+uh);
+      // left (+X): (u+ud+uw, v+ud, ud, uh)
+      pushQuad(mWorld, [x1,y0,z0], [x1,y0,z1], [x1,y1,z1], [x1,y1,z0], [1,0,0], u+ud+uw, v+ud, u+2*ud+uw, v+ud+uh);
+      // top (-Y): (u+ud, v, uw, ud)
+      pushQuad(mWorld, [x0,y0,z1], [x1,y0,z1], [x1,y0,z0], [x0,y0,z0], [0,-1,0], u+ud, v, u+ud+uw, v+ud);
+      // bottom (+Y): (u+ud+uw, v, uw, ud)
+      pushQuad(mWorld, [x0,y1,z0], [x1,y1,z0], [x1,y1,z1], [x0,y1,z1], [0,1,0], u+ud+uw, v, u+ud+2*uw, v+ud);
+    }
+  }
+
+  return {
+    positions: new Float32Array(positions),
+    normals: new Float32Array(normals),
+    uvs: new Float32Array(uvs),
+    indices: new Uint16Array(indices),
+  };
+}
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+function createProgram(gl, vsSrc, fsSrc) {
+  const compile = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(s));
+    }
+    return s;
+  };
+  const p = gl.createProgram();
+  gl.attachShader(p, compile(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(p));
+  }
+  return p;
+}
+
+function createPixelTexture(gl, img) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  return t;
+}
+
+const VS = `#version 300 es
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+layout(location=2) in vec2 aUv;
+uniform mat4 uProj;
+uniform mat4 uView;
+out vec3 vNorm;
+out vec3 vWorldPos;
+out vec2 vUv;
+void main() {
+  vWorldPos = aPos;
+  vNorm = aNorm;
+  vUv = aUv;
+  gl_Position = uProj * uView * vec4(aPos, 1.0);
+}`;
+
+const FS = `#version 300 es
+precision highp float;
+in vec3 vNorm;
+in vec3 vWorldPos;
+in vec2 vUv;
+uniform sampler2D uBaseTex;
+uniform sampler2D uGlowTex;
+uniform float uGlowStrength;
+uniform vec3 uCamPos;
+out vec4 outColor;
+
+void main() {
+  vec4 base = texture(uBaseTex, vUv);
+  if (base.a < 0.5) discard;
+
+  vec3 N = normalize(vNorm);
+  if (!gl_FrontFacing) N = -N;
+
+  // Crisp studio 3-point lighting tailored for dark polished blackstone + gold accents
+  vec3 keyDir = normalize(vec3(0.55, 0.80, 0.65));
+  vec3 fillDir = normalize(vec3(-0.75, 0.35, 0.45));
+  vec3 rimDir = normalize(vec3(-0.35, 0.65, -0.85));
+
+  float key = max(dot(N, keyDir), 0.0);
+  float fill = max(dot(N, fillDir), 0.0);
+  float rim = max(dot(N, rimDir), 0.0);
+
+  // Subtle hemisphere ambient + warm fire bounce on downward-facing surfaces near belly
+  float hemi = 0.5 + 0.5 * N.y;
+  vec3 amb = mix(vec3(0.42, 0.38, 0.40), vec3(0.62, 0.60, 0.64), hemi);
+
+  // Warm firebox bounce light when lit
+  vec3 firePos = vec3(0.0, 6.5, 5.5);
+  vec3 toFire = firePos - vWorldPos;
+  float fireDist = length(toFire);
+  float fireAtten = uGlowStrength * 0.42 / (1.0 + 0.035 * fireDist * fireDist);
+  float fireDiff = max(dot(N, normalize(toFire)), 0.0);
+  vec3 fireBounce = vec3(1.0, 0.52, 0.14) * fireAtten * (0.35 + 0.65 * fireDiff);
+
+  vec3 lit = base.rgb * (
+    amb * 0.78 +
+    vec3(1.05, 1.00, 0.94) * key * 0.58 +
+    vec3(0.68, 0.74, 0.86) * fill * 0.28 +
+    vec3(1.00, 0.88, 0.72) * rim * 0.24
+  ) + base.rgb * fireBounce;
+
+  // Subtle top/edge lift so blackstone reads cleanly on warm parchment paper
+  lit = clamp(lit * 1.12, 0.0, 1.0);
+
+  // Emissive glow overlay (unshaded eyes/firebox/flue/hot bar edges)
+  vec4 glow = texture(uGlowTex, vUv);
+  float gA = glow.a * uGlowStrength;
+  vec3 finalRgb = mix(lit, min(glow.rgb * 1.25, vec3(1.0)), gA);
+
+  outColor = vec4(finalRgb, 1.0);
+}`;
+
+const SHADOW_VS = `#version 300 es
+layout(location=0) in vec2 aPos;
+uniform mat4 uProj;
+uniform mat4 uView;
+out vec2 vLocal;
+void main() {
+  vLocal = aPos;
+  gl_Position = uProj * uView * vec4(aPos.x * 11.0, -0.02, aPos.y * 11.0, 1.0);
+}`;
+
+const SHADOW_FS = `#version 300 es
+precision highp float;
+in vec2 vLocal;
+uniform float uShadowAlpha;
+out vec4 outColor;
+void main() {
+  float r = length(vLocal);
+  float a = smoothstep(1.0, 0.18, r) * uShadowAlpha;
+  outColor = vec4(0.16, 0.12, 0.10, a);
+}`;
+
+window.renderEntityModel = async function(config) {
+  const {
+    modelSpec,
+    pose = {},
+    glow = 1.0,
+    yawDeg = 32,
+    pitchDeg = 18,
+    distance = 44,
+    target = [0, 10.5, 0],
+    ortho = false,
+    orthoScale = 14.5,
+    fovDeg = 30,
+    width = 1024,
+    height = 1024,
+    shadowAlpha = 0.24,
+  } = config;
+
+  const canvas = document.getElementById('glcanvas');
+  canvas.width = width;
+  canvas.height = height;
+
+  const gl = canvas.getContext('webgl2', {
+    alpha: true,
+    antialias: true,
+    premultipliedAlpha: false,
+    preserveDrawingBuffer: true,
+  });
+  if (!gl) throw new Error('WebGL2 not available');
+
+  const [baseImg, glowImg] = await Promise.all([
+    loadImage(modelSpec.texture),
+    loadImage(modelSpec.glow_texture),
+  ]);
+
+  const baseTex = createPixelTexture(gl, baseImg);
+  const glowTex = createPixelTexture(gl, glowImg);
+
+  const prog = createProgram(gl, VS, FS);
+  const shadowProg = createProgram(gl, SHADOW_VS, SHADOW_FS);
+
+  const geo = buildModelGeometry(modelSpec, pose);
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+
+  const bindBuf = (loc, data, size) => {
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+  };
+  bindBuf(0, geo.positions, 3);
+  bindBuf(1, geo.normals, 3);
+  bindBuf(2, geo.uvs, 2);
+
+  const ib = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geo.indices, gl.STATIC_DRAW);
+
+  // Shadow quad VAO
+  const shadowVao = gl.createVertexArray();
+  gl.bindVertexArray(shadowVao);
+  const sb = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, sb);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, 1,1, -1,-1, 1,1, -1,1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  // Camera
+  const yaw = yawDeg * Math.PI / 180;
+  const pitch = pitchDeg * Math.PI / 180;
+  const eye = [
+    target[0] + distance * Math.cos(pitch) * Math.sin(yaw),
+    target[1] + distance * Math.sin(pitch),
+    target[2] + distance * Math.cos(pitch) * Math.cos(yaw),
+  ];
+  const view = mat4.lookAt(eye, target, [0, 1, 0]);
+  const aspect = width / height;
+  const proj = ortho
+    ? mat4.ortho(-orthoScale * aspect, orthoScale * aspect, -orthoScale, orthoScale, 0.1, 200)
+    : mat4.perspective(fovDeg * Math.PI / 180, aspect, 0.1, 200);
+
+  gl.viewport(0, 0, width, height);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+  // 1. Soft studio contact shadow on y = 0
+  if (shadowAlpha > 0) {
+    gl.depthMask(false);
+    gl.useProgram(shadowProg);
+    gl.bindVertexArray(shadowVao);
+    gl.uniformMatrix4fv(gl.getUniformLocation(shadowProg, 'uProj'), false, proj);
+    gl.uniformMatrix4fv(gl.getUniformLocation(shadowProg, 'uView'), false, view);
+    gl.uniform1f(gl.getUniformLocation(shadowProg, 'uShadowAlpha'), shadowAlpha);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    gl.depthMask(true);
+  }
+
+  // 2. Model mesh
+  gl.useProgram(prog);
+  gl.bindVertexArray(vao);
+  gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uProj'), false, proj);
+  gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uView'), false, view);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uGlowStrength'), glow);
+  gl.uniform3fv(gl.getUniformLocation(prog, 'uCamPos'), eye);
+
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, baseTex);
+  gl.uniform1i(gl.getUniformLocation(prog, 'uBaseTex'), 0);
+
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, glowTex);
+  gl.uniform1i(gl.getUniformLocation(prog, 'uGlowTex'), 1);
+
+  gl.drawElements(gl.TRIANGLES, geo.indices.length, gl.UNSIGNED_SHORT, 0);
+  gl.finish();
+
+  return canvas.toDataURL('image/png');
+};
+</script>
+</body>
+</html>
