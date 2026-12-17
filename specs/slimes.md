@@ -3,6 +3,8 @@
 
 Part of [Bubba's Reworked Mobs](undead/README.md).
 
+Every Slime gets the rework, wherever it came from (geodes, swamps, slime chunks, spawn eggs, split pieces; owner, 2026-12-17); only the geode, its Budding Slime and its cap are geode-only. Magma Cubes are untouched.
+
 Half-open Slime Geodes (underground and occasionally aboveground in Swamps), Budding Slime blocks that spit out Small Slimes, Slime merging up to a boss-sized Largest Slime (size 8), damage immunities (vulnerable to water, fire, magic, and enchanted weapons), and Largest Slime mob absorption.
 
 ## Design (owner, 2026-12-16)

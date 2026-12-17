@@ -16,6 +16,8 @@
 
 ## Reworked Slimes
 
+These rules apply to every Slime in the world, not just geode ones: swamp and slime-chunk Slimes too. Magma Cubes are unchanged.
+
 - **Damage rules:**
   - Bare fists, unenchanted melee weapons, and unenchanted arrows bounce harmlessly off Slimes with a squishy thud. That goes for mobs too: Iron Golems and Wolves can't hurt them.
   - Slimes take full damage from **water** (standing in water slowly dissolves them, and **Splash / Lingering Water Bottles** deal burst damage), **fire** (fire, lava, campfires, Soulfire, Fire Aspect, Flame), **magic** (potions, Thorns, Evoker fangs), and **any enchanted weapon or weapon with a socketed gem**.
