@@ -46,8 +46,9 @@ import vanilla_jar  # noqa: E402
 
 PAGES = book.pages("beacons_mining")
 LINKS = {"lava_treasure_quartz": "lava_fishing", "blast_finds": "creepers_drowned", "wanderite_beacon_base": "wander",
-         "gems_in_beacons": "gems", "totems_in_beacons": "totems", "true_unbreaking_crypts": "graveyards", "haste_mining": "gems"}
-PROPOSED_LINKS = {"fabricator_pair": "fabricators"}
+         "gems_in_beacons": "gems", "totems_in_beacons": "totems", "true_unbreaking_crypts": "graveyards", "haste_mining": "gems",
+         "fabricator_pair": "fabricators"}
+PROPOSED_LINKS: dict = {}
 
 MINING = REPO / "mods/bubbas_reworked_mining/src/main/resources/assets/bubbas_reworked_mining/textures/item"
 TA_TEX = REPO / "mods/bubbas_totems_artifacts/src/main/resources/assets/bubbas_totems_artifacts/textures/item"

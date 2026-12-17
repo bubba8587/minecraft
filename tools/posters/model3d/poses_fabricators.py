@@ -482,12 +482,12 @@ def splash() -> FScene:
     cells, meta = design()
     grow_sculk(cells, meta)
     _lit_count(cells, meta, 5)
-    s = FScene("fab_splash", cells, floor=0.13)
+    s = FScene("fab_splash", cells, floor=0.24)
     s.build()
     fb, cb = meta["floor_beacon"], meta["ceiling_beacon"]
     s.beam(fb[0], fb[2], fb[1] + 1, cb[1])
     pad = meta["pad"]
-    s.mob("zombie", "limp", (pad[0], pad[1], pad[2]), yaw=0.0)
+    s.mob("zombie", "limp", (pad[0], pad[1], pad[2]), yaw=math.pi / 2)
     w = meta["warden"]
     s.warden(w, -math.pi / 2)
     return s
@@ -506,7 +506,7 @@ def section() -> FScene:
         if x >= 13:
             return z > 2
         return z > sp[2]
-    s = FScene("fab_section", cells, floor=0.34, cut=cut, section=0.62)
+    s = FScene("fab_section", cells, floor=0.5, cut=cut, section=0.78)
     s.build()
     fb, cb = meta["floor_beacon"], meta["ceiling_beacon"]
     s.beam(fb[0], fb[2], fb[1] + 1, cb[1])
@@ -517,8 +517,8 @@ def section() -> FScene:
 
 # cameras in game blocks: eye and target (perspective), or a view direction (ortho); width x height in pixels
 CAMERAS = {
-    "fab_splash": dict(eye=(-7.0, 3.4, 11.5), target=(2.5, 7.5, -5.0), fov=72, size=(1500, 1900), scale=0.25),
-    "fab_section": dict(eye=(-9.0, 12.0, 60.0), target=(1.0, 8.0, 0.0), ortho=31.0, size=(1800, 1800), scale=0.25),
+    "fab_splash": dict(eye=(-10.0, 3.6, 12.5), target=(4.0, 7.5, -4.0), fov=74, size=(1500, 1900), scale=0.25),
+    "fab_section": dict(eye=(-3.5, 10.5, 12.0), target=(1.0, 8.0, 0.0), ortho=25.0, size=(1800, 1800), scale=0.25),
 }
 SCENES = {"fab_splash": splash, "fab_section": section}
 
@@ -545,6 +545,8 @@ def _layers(spec: dict, eye, look, ortho: bool, per: int = 15000) -> list[dict]:
     out = []
     for n, chunk in enumerate(chunks):
         root = {**spec["parts"]["root"], "boxes": [{"quads": [{k: v for k, v in q.items() if k in ("p", "n", "uv")} for _, q in chunk]}]}
+        if n == len(chunks) - 1:
+            root["boxes"] += spec["parts"]["root"]["boxes"][1:]
         parts = {"root": root, **(others if n == len(chunks) - 1 else {})}
         out.append({**spec, "parts": parts})
     return out
@@ -587,6 +589,29 @@ def _browser(jobs: list[dict]) -> dict:
     if i < 0 or payload.startswith("ERR"):
         raise RuntimeError(f"fabricator render failed: {payload[:400] or res.stderr[:400]}")
     return {k: Image.open(io.BytesIO(base64.b64decode(v.split(",", 1)[1]))).convert("RGBA") for k, v in json.loads(payload).items()}
+
+
+def project(name: str, pt) -> tuple[float, float]:
+    """Where a game point lands in a render (pixels of its uncropped image)."""
+    cam = CAMERAS[name]
+    s, (w, h) = cam["scale"], cam["size"]
+    e, t, p = _world(cam["eye"], s), _world(cam["target"], s), _world(pt, s)
+    f = [e[i] - t[i] for i in range(3)]
+    ln = math.sqrt(sum(v * v for v in f))
+    f = [v / ln for v in f]
+    r = [f[2], 0.0, -f[0]]
+    ln = math.sqrt(sum(v * v for v in r))
+    r = [v / ln for v in r]
+    u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]]
+    d = [p[i] - e[i] for i in range(3)]
+    x, y, z = (sum(d[i] * v[i] for i in range(3)) for v in (r, u, f))
+    if "ortho" in cam:
+        half = cam["ortho"] * 16 * s
+        nx, ny = x / (half * w / h), y / half
+    else:
+        k = 1 / math.tan(math.radians(cam["fov"]) / 2)
+        nx, ny = k * x / (-z) / (w / h), k * y / (-z)
+    return (nx + 1) / 2 * w, (1 - ny) / 2 * h
 
 
 def render(only: set[str] | None = None) -> dict:

@@ -147,6 +147,15 @@ LINKS: list[Link] = [
     Link('warding_spiders', 'spiders_slimes', 'totems',
          'nest spiders never drop on a warded player, and a warded giant lets go of its catch and backs off',
          'specs/spiders/nests.md; specs/spiders/giants.md (WARDED)'),
+    Link('fabricator_pair', 'fabricators', 'beacons_mining',
+         "a Fabricator's two halves are a paired beacon holding a Mining Fatigue gem; its Heart works in any beacon",
+         'specs/mob-factory/running.md "Debuffs"; specs/reworked-beacons.md'),
+    Link('fabricator_shreds', 'fabricators', 'relic_vaults',
+         'Fabricator office chests hold relic map shreds (25 %)',
+         'specs/totems-artifacts/relics.md shred table (RelicTuning)'),
+    Link('fabricator_map', 'fabricators', 'camps',
+         'expert cartographers sell a Fabricator explorer map (20 emeralds and a compass)',
+         'specs/monster-camps/placement-and-maps.md'),
 ]
 
 

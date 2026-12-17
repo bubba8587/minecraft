@@ -47,7 +47,8 @@ from poses_camps import banner_flag  # noqa: E402
 
 PAGES = book.pages("camps")
 LINKS = {"camp_shreds": "relic_vaults", "camp_warding": "totems", "camp_fire_ward": "undead",
-         "nether_outposts": "boss_piglin", "post_wanderers": "wander", "graveyard_map": "graveyards"}
+         "nether_outposts": "boss_piglin", "post_wanderers": "wander", "graveyard_map": "graveyards",
+         "fabricator_map": "fabricators"}
 TITLE_FONT = HERE / "assets/fonts/Oranienbaum-Regular.ttf"
 TA_TEX = REPO / "mods/bubbas_totems_artifacts/src/main/resources/assets/bubbas_totems_artifacts/textures/item"
 WA_TEX = REPO / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures/item"
@@ -257,7 +258,7 @@ def build_html() -> str:
     HX, HY, HW = 22, 166, 540
     compass = jar("item/compass_16")
     cartographer = row(sprite(gk.item("emerald"), 26), num("8", 19), f'<span class="kw" style="font-size:18px;">+</span>', sprite(compass, 26),
-                       gk.arrow(RUST, 30), sprite(I["filled_map"], 32), page_tab(book.page("graveyards")), gap=6)
+                       gk.arrow(RUST, 30), sprite(I["filled_map"], 32), page_tab(book.page("graveyards")), page_tab(book.page("fabricators")), gap=6)
     statue = gk.render("tr_statue_warding")[0]
     statues = "".join(f'<img class="abs" src="{statue}" style="left:{x}px; top:{y}px; width:19px;" />' for x, y in ((2, -6), (58, -6), (2, 34), (58, 34)))
     ward_box = (f'<div style="position:relative; width:78px; height:74px;">'
