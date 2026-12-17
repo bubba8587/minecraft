@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # dte:A3
-"""Field guide spread, pages 20-21: Totems & Artifacts (specs/posters.md "Field guides").
+"""Field guide spread: Totems & Artifacts, the Treasures & Tools chapter opener (specs/posters.md "Field guides";
+its place in the book: specs/field-guide.md, pages from book.pages("totems")).
 
 Every line is true to specs/totems-artifacts/ (README, shared-mechanics, statues, warding and each totem's page):
   catalog     the twelve artifacts, what each does held, and where each is found (shared-mechanics "How totems are
@@ -10,18 +11,32 @@ Every line is true to specs/totems-artifacts/ (README, shared-mechanics, statues
   beacon      eight totems go in a beacon, one layer is enough (Reworked Beacons payloads);
   secrets     real ones only: the Beginning is in no chest (a once-ever cairn offering); Warding statues 12 to 40
               apart link into a wall and a closed ring wards all inside, shown by right-clicking one (warding.md
-              "Statue links"); the Clear Skies totem ends a storm with a lightning strike on its holder.
+              "Statue links"); the Clear Skies totem ends a storm with a lightning strike on its holder;
+  links       halves only (LINKS), each in or beside its artifact's entry: Warding's pulse on sleepers, the Boss
+              Piglin and the Wither Captain, its statue in crypt aisles; the Grave Talisman near sleepers; Keeping
+              and Soulfire; a statue on a relic vault's pedestal.
 """
 from __future__ import annotations
 
+import base64
+import io
 import sys
 from pathlib import Path
+
+from PIL import Image, ImageEnhance
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import book  # noqa: E402
 import guidekit as gk  # noqa: E402
 from guidekit import REPO  # noqa: E402
+import vanilla_jar  # noqa: E402
+
+PAGES = book.pages("totems")
+LINKS = {"warding_captain": "wither_captain", "warding_piglin": "boss_piglin", "warding_sleepers": "undead",
+         "talisman_glow": "undead", "crypt_warding": "graveyards", "pedestal_statue": "relic_vaults",
+         "keeping_soulfire": "soulfire"}
 
 NOTES: list = []
 
@@ -60,14 +75,111 @@ def ta(name: str) -> str:
     return gk.b64(TA_TEX / f"{name}.png")
 
 
-def entry(icon: str, name: str, does: str, found: str) -> str:
+def _uri(im: Image.Image) -> str:
+    buf = io.BytesIO()
+    im.save(buf, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+# ---------- link halves ----------
+
+def page_tab(subject: str, ink: str = T.ink, late: bool = False) -> str:
+    """The manual's cross-reference: a little page with its number (from the book; late: the spread's right page) and a pointer."""
+    n = book.pages(subject)[1 if late else 0]
+    return (f'<span style="display:inline-flex; align-items:center; gap:2px; font:900 15px Liberation Sans; color:{ink};">'
+            f'<span style="border:2px solid {ink}; border-radius:3px; padding:0 4px; background:#fff;">{n}</span>'
+            f'<svg width="9" height="12" viewBox="0 0 9 12"><polygon points="0,0 9,6 0,12" fill="{ink}"/></svg></span>')
+
+
+def arrow_box(subject: str, word: str) -> str:
+    """A black box with a cipher word and the page, pointing off the page (TUNIC's map exits)."""
+    return (f'<span style="display:inline-flex; align-items:center; gap:7px; height:30px; padding:0 22px 0 9px; background:#16141A;'
+            f' clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);'
+            f' font:900 17px Liberation Sans; color:#fff;">{gk._sga_img_tag(word, (255, 255, 255), scale=2, opacity=.95)}'
+            f'p.{book.page(subject)}</span>')
+
+
+def silhouette(uri: str, w: float, extra: str = "") -> str:
+    """A thing the page can't show yet: its shape in shadow with a "?"."""
+    return (f'<span style="position:relative; display:inline-block; width:{w}px; {extra}">'
+            f'<img src="{uri}" style="width:{w}px; display:block; filter:grayscale(1) brightness(.22) contrast(1.3);" />'
+            f'<span style="position:absolute; left:0; right:0; top:28%; text-align:center; font:900 {max(18, w * .42):.0f}px Liberation Serif;'
+            f' color:#F3F0E6;">?</span></span>')
+
+
+def crypt_aisle(w: int, h: int) -> str:
+    """A crypt aisle seen from its door (the Sleeping Dead's own render), fogged, a statue's shadow standing in it."""
+    im = Image.open(gk.RENDERS / "undead_splash.png").convert("RGBA").crop((420, 420, 1380, 1380))
+    bg = Image.new("RGBA", im.size, (12, 15, 14, 255))
+    bg.alpha_composite(im)
+    pic = ImageEnhance.Brightness(ImageEnhance.Color(bg.convert("RGB")).enhance(.75)).enhance(.85)
+    statue = gk.render("tr_statue_warding")[0]
+    sw = h * .5
+    return (f'<div style="position:relative; width:{w}px; height:{h}px; border:2.4px solid {T.ink}; border-radius:4px; overflow:hidden; background:#0C0F0E;">'
+            f'<img src="{_uri(pic)}" style="position:absolute; left:0; top:{-(w - h) / 2:.0f}px; width:{w}px;" />'
+            f'<img src="{statue}" style="position:absolute; left:{w / 2 - sw * .34:.0f}px; top:{h * .30:.0f}px; width:{sw * .68:.0f}px;'
+            f' filter:brightness(0);" />'
+            f'<div style="position:absolute; inset:0; background-image:radial-gradient(circle, {T.paper} 46%, transparent 52%); background-size:5px 5px;'
+            f' -webkit-mask-image:radial-gradient(ellipse 60% 62% at 50% 56%, transparent 48%, rgba(0,0,0,.7) 86%, #000 100%);"></div>'
+            f'</div>')
+
+
+def ward_halves() -> str:
+    """Under Warding: where its statue stands, and what its pulse reaches on other pages."""
+    sk = gk.render("undead_lying_zombie")[0]
+    piglin = gk.render("boss_piglin_throne")[0]
+    captain = gk.render("wither_captain_summon")[0]
+    cell = lambda pic, tab: (f'<div style="display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3px; height:96px;">'  # noqa: E731
+                             f'{pic}{tab}</div>')
+    return (f'<div style="display:flex; align-items:flex-end; gap:10px; margin:-6px 0 0 66px;">'
+            f'<div style="display:flex; flex-direction:column; align-items:flex-start; gap:4px;">{crypt_aisle(100, 66)}'
+            f'<span style="margin-left:-6px;">{arrow_box("graveyards", "CRYPT")}</span></div>'
+            + cell(f'<img src="{sk}" style="width:80px;" />', page_tab("undead"))
+            + cell(silhouette(piglin, 50), page_tab("boss_piglin"))
+            + cell(silhouette(captain, 48), page_tab("wither_captain"))
+            + '</div>')
+
+
+def entry(icon: str, name: str, does: str, found: str, aside: str = "", height: int = 94) -> str:
     deep = T.deep
-    return (f'<div style="display:flex; gap:12px; align-items:flex-start; height:108px;">'
+    return (f'<div style="position:relative; display:flex; gap:12px; align-items:flex-start; height:{height}px;">'
             f'<div style="flex:none; width:58px; height:58px; background:{T.card}; border:2.4px solid {T.border}; border-radius:8px;'
-            f' display:flex; align-items:center; justify-content:center;"><img class="px" src="{ta(icon)}" style="width:44px;" /></div>'
+            f' display:flex; align-items:center; justify-content:center;">{icon}</div>'
             f'<div><div class="kw" style="color:{T.ink}; font-size:18px;">{name}</div>'
             f'<div>{gk.cipher([does], deep)}</div>'
-            f'<div style="opacity:.75;">{gk.cipher([found], (150, 112, 46))}</div></div></div>')
+            f'<div style="opacity:.75;">{gk.cipher([found], (150, 112, 46))}</div></div>{aside}</div>')
+
+
+def catalog_entry(e: tuple[str, str, str, str]) -> str:
+    """One artifact, and beside it the halves of what it meets on other pages."""
+    tex, name = e[0], e[1]
+    icon = f'<img class="px" src="{ta(tex)}" style="width:44px;" />'
+    if tex == "totem_of_keeping":
+        soul = _uri(vanilla_jar.open_image("textures/block/soul_fire_0.png").convert("RGBA").crop((0, 0, 16, 16)))
+        aside = (f'<div class="abs" style="left:186px; top:-6px; display:flex; align-items:center; gap:4px;">'
+                 f'<img class="px" src="{soul}" style="width:30px;" /><span class="num" style="font-size:24px; color:{T.ink};">?</span>'
+                 f'{page_tab("soulfire")}</div>')
+        return entry(icon, *e[1:], aside=aside)
+    if tex.startswith("grave_talisman"):
+        icon = f'<img class="px" src="{ta(tex)}" style="width:44px; filter:drop-shadow(0 0 6px #FFE08A) drop-shadow(0 0 3px #FFE08A);" />'
+        sk = gk.render("undead_lying_zombie")[0]
+        aside = (f'<div class="abs" style="left:70px; top:84px; display:flex; align-items:flex-end; gap:8px;">'
+                 f'<img src="{sk}" style="width:84px;" />{page_tab("undead")}</div>')
+        return entry(icon, *e[1:], aside=aside, height=150)
+    if tex == "totem_of_warding":
+        return entry(icon, *e[1:], height=74) + f'<div style="height:112px;">{ward_halves()}</div>'
+    return entry(icon, *e[1:])
+
+
+def pedestal() -> str:
+    """A statue's shadow on a vault pedestal (the room's chiseled quartz), and where it stands."""
+    (buri, (bw, bh)), (suri, (sw, sh)) = gk.block("chiseled_quartz_iso"), gk.render("tr_statue_warding")
+    w, fw = 70, 40
+    feet = 0.24 * w * bh / bw
+    fh = fw * sh / sw
+    return (f'<div style="position:relative; width:{w}px; height:{fh + w * bh / bw - feet:.0f}px;">'
+            f'<img class="px" src="{buri}" style="position:absolute; left:0; bottom:0; width:{w}px;" />'
+            f'<span style="position:absolute; left:{(w - fw) / 2:.0f}px; top:0;">{silhouette(suri, fw)}</span></div>')
 
 
 def ward_ring() -> str:
@@ -102,26 +214,28 @@ def build_html() -> str:
     hero = gk.render("tr_statue_beginning")
     statues = {s: gk.render(f"tr_statue_{s}") for s in LINEUP}
     beacon = gk.block("beacon")
-    cat_l = "".join(entry(*e) for e in CATALOG[:6])
-    cat_r = "".join(entry(*e) for e in CATALOG[6:])
+    cat_l = "".join(catalog_entry(e) for e in CATALOG[:6])
+    cat_r = "".join(catalog_entry(e) for e in CATALOG[6:])
 
     left = f"""
-    {gk.ribbon("TOTEMS &amp; ARTIFACTS", T, left=120, width=670)}
+    {gk.ribbon("TREASURES &amp; TOOLS", T, left=120, width=670)}
     <div class="abs" style="left:60px; top:150px; width:470px;">
       {gk.cipher(["OLD THINGS THAT STILL WORK", "FOUND AND NEVER MADE", "HOLD ONE IN EITHER HAND", "ANY CREATURE CAN HOLD ONE", "AND IT WORKS FOR THEM TOO"], deep)}
     </div>
     <svg class="abs" style="left:0; top:0;" width="918" height="1172" viewBox="0 0 918 1172">
-      <circle cx="700" cy="268" r="140" fill="#E6F0E8" stroke="{T.accent}" stroke-width="2.2" stroke-dasharray="10,7"/>
+      <circle cx="716" cy="268" r="132" fill="#E6F0E8" stroke="{T.accent}" stroke-width="2.2" stroke-dasharray="10,7"/>
     </svg>
-    {gk.img(hero[0], 622, 132, 160)}
+    {gk.img(hero[0], 642, 140, 150)}
     <div class="abs" style="left:60px; top:312px;">{gk.cipher(["[KEEPING] AND [SEEKING] WORK", "FROM ANYWHERE YOU CARRY THEM"], deep)}</div>
     <img class="abs px" src="{ta("totem_of_keeping")}" style="left:470px; top:318px; width:40px;" />
     <img class="abs px" src="{ta("totem_of_seeking_04")}" style="left:516px; top:318px; width:40px;" />
 
-    <div class="abs" style="left:56px; top:424px; width:806px; height:2px; background:{T.border}; opacity:.5;"></div>
-    <div class="abs" style="left:56px; top:446px; width:400px;">{cat_l}</div>
-    <div class="abs" style="left:476px; top:446px; width:400px;">{cat_r}</div>
-    <div class="dash" style="left:458px; top:446px; height:640px;"></div>
+    <div class="abs" style="left:56px; top:428px; width:806px; height:2px; background:{T.border}; opacity:.5;"></div>
+    <div class="abs" style="left:56px; top:404px; z-index:3; background:{T.card}; border:2.6px solid {T.border}; border-radius:6px;
+      padding:4px 14px; font:900 24px Liberation Sans; letter-spacing:1px; color:{ink};">TOTEMS &amp; ARTIFACTS</div>
+    <div class="abs" style="left:56px; top:462px; width:400px;">{cat_l}</div>
+    <div class="abs" style="left:476px; top:462px; width:400px;">{cat_r}</div>
+    <div class="dash" style="left:458px; top:462px; height:650px;"></div>
     """
 
     lineup = []
@@ -140,7 +254,8 @@ def build_html() -> str:
       <div class="abs" style="left:24px; top:136px; display:flex; align-items:center; gap:8px; background:{T.card}; border:2.4px solid {ink}; border-radius:10px; padding:6px 10px;">{gk.mouse(T, sneak=True)}<img class="px" src="{ta("totem_of_growth")}" style="width:40px;" /></div>
       <div class="abs" style="left:46px; top:206px;">{gk.arrow(T.accent, 60)}</div>
       <div class="abs" style="left:76px; top:84px; width:720px; height:290px;">{"".join(lineup)}</div>
-      <div class="abs" style="left:24px; top:338px;">{gk.cipher(["[KEEPING] AND [THE END] STATUES ONLY STAND"], deep)}</div>''')}
+      <div class="abs" style="left:24px; top:338px;">{gk.cipher(["[KEEPING] AND [THE END] STATUES ONLY STAND"], deep)}</div>
+      <div class="abs" style="left:600px; top:112px; display:flex; align-items:flex-end; gap:8px;">{pedestal()}{page_tab("relic_vaults", late=True)}</div>''')}
 
     {gk.card(56, 448, 470, 400, "WARDS THAT JOIN", f'<img class="px" src="{ta("totem_of_warding")}" style="width:22px;" />', alt=True, body=f'''
       <div class="abs" style="left:30px; top:62px;">{ward_ring()}</div>
@@ -164,7 +279,7 @@ def build_html() -> str:
       <img class="abs px" src="{ta("totem_of_clear_skies")}" style="left:436px; top:144px; width:32px; z-index:6;" />
     </div>
     """
-    return gk.spread("Totems & Artifacts", T, (20, 21), left, right, NOTES)
+    return gk.spread("Totems & Artifacts", T, PAGES, left, right, NOTES)
 
 
 def render_totems_poster(out_png: Path = REPO / "build/posters/totems_artifacts_poster.png") -> Path:
