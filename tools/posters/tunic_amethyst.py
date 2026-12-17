@@ -180,7 +180,7 @@ def build_amethyst_html(R: dict[str, str], B: dict[str, str], I: dict[str, str])
     </div>
     <div class="abs blurb" style="left:56px; top:150px; width:400px;">
       <div class="blurb-head">AMETHYST GOLEM</div>
-      Golem of amethyst that copies any tune played on note blocks. Knows one song but never tires of it.
+      Golem of amethyst that copies any note block tune. Knows one song but never tires of it.
     </div>
     <div class="abs" style="left:60px; top:372px; width:440px;">
       {cipher(["IT NEVER SPAWNS ON ITS OWN", "BREAK IT AND IT DROPS NOTHING", "ONE GOLEM TO EACH [JUKEBOX]", "IT CLAIMS THE NEAREST FREE ONE", "AND STANDS ON IT TO SING"])}
