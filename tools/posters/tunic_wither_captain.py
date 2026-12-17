@@ -81,6 +81,7 @@ def build_wither_captain_html(renders: dict[str, Path]) -> str:
     soul_bucket_uri = _soulfire_lava_bucket_uri()
     soul_lava_uri = _soulfire_lava_tile_uri()
     soul_fire_uri = _vanilla_frame0_uri("textures/block/soul_fire_0.png")
+    wither_effect_uri = _vanilla_frame0_uri("textures/mob_effect/wither.png")
     totem_uri = _vanilla_item_uri("totem_of_undying")
     nether_star_uri = _vanilla_item_uri("nether_star")
 
@@ -91,7 +92,7 @@ def build_wither_captain_html(renders: dict[str, Path]) -> str:
     sga_scroll_4 = _sga_img_tag("SOULFIRE LAVA", (26, 98, 134), scale=2, opacity=0.92)
     sga_sub = _sga_img_tag("GARRISON LEADER", (110, 232, 248), scale=2, opacity=0.90)
 
-    sga_h1 = _sga_img_tag("SOULFIRE BLAZE", (218, 238, 248), scale=2, opacity=0.94)
+    sga_h1 = _sga_img_tag("SUMMONING", (218, 238, 248), scale=2, opacity=0.94)
     sga_h2 = _sga_img_tag("SOULFIRE", (218, 238, 248), scale=2, opacity=0.94)
     sga_h3 = _sga_img_tag("TROPHIES", (218, 238, 248), scale=2, opacity=0.94)
     sga_nototem = _sga_img_tag("NO TOTEM", (255, 152, 140), scale=2, opacity=0.92)
@@ -276,11 +277,11 @@ def build_wither_captain_html(renders: dict[str, Path]) -> str:
         <div class="scroll-stats">
           <div class="scroll-stat">
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.6-9.2C.9 8.6 3.1 5 6.8 5c2.1 0 3.8 1.2 5.2 2.9C13.4 6.2 15.1 5 17.2 5c3.7 0 5.9 3.6 4.4 6.8C19.5 16.3 12 21 12 21z" fill="#D43B32" stroke="#101218" stroke-width="1.8"/></svg>
-            <span>120</span>
+            <span>×60</span>
           </div>
           <div class="scroll-stat">
             <img class="px-item" src="{sword_uri}" style="width:24px; height:24px;" alt="Sword" />
-            <img class="px-item" src="{soul_fire_uri}" style="width:24px; height:24px;" alt="Soulfire" />
+            <img class="px-item" src="{wither_effect_uri}" style="width:24px; height:24px;" alt="Wither" />
           </div>
         </div>
       </div>
@@ -314,19 +315,6 @@ def build_wither_captain_html(renders: dict[str, Path]) -> str:
         <ellipse cx="305" cy="970" rx="198" ry="42" fill="#186C96" stroke="#5CE8FF" stroke-width="3"/>
         <ellipse cx="305" cy="970" rx="135" ry="24" fill="#5CE8FF" opacity="0.65"/>
 
-        <!-- Translucent cyan SHIELD BARRIER DOME around the summoning Captain! -->
-        <path d="M 118,920 C 118,555 492,555 492,920" fill="rgba(76, 224, 248, 0.11)" stroke="#5CE8FF" stroke-width="3.5" stroke-dasharray="12 8"/>
-        <path d="M 148,918 C 148,600 462,600 462,918" fill="none" stroke="#B6FCFF" stroke-width="1.8" opacity="0.55"/>
-
-        <!-- Glowing cyan tether beams linking BOTH Soulfire Blazes directly to the Captain's shield dome! -->
-        <line x1="145" y1="415" x2="225" y2="625" stroke="#0C141C" stroke-width="10" stroke-linecap="round"/>
-        <line x1="145" y1="415" x2="225" y2="625" stroke="#48DCF4" stroke-width="5.5" stroke-linecap="round"/>
-        <line x1="145" y1="415" x2="225" y2="625" stroke="#D8FDFF" stroke-width="2" stroke-linecap="round"/>
-
-        <line x1="455" y1="360" x2="380" y2="625" stroke="#0C141C" stroke-width="10" stroke-linecap="round"/>
-        <line x1="455" y1="360" x2="380" y2="625" stroke="#48DCF4" stroke-width="5.5" stroke-linecap="round"/>
-        <line x1="455" y1="360" x2="380" y2="625" stroke="#D8FDFF" stroke-width="2" stroke-linecap="round"/>
-
         <!-- Shield emblem crest right on top of the barrier dome! -->
         <g transform="translate(279, 582)">
           <rect x="0" y="0" width="52" height="32" rx="6" fill="#12202C" stroke="#5CE8FF" stroke-width="2.5"/>
@@ -335,7 +323,7 @@ def build_wither_captain_html(renders: dict[str, Path]) -> str:
         </g>
       </svg>
 
-      <!-- Two Real 3D Soulfire Blazes channeling the shield -->
+      <!-- Two summoned Soulfire Blazes -->
       <img src="{blaze_uri}" style="position:absolute; left:52px; top:270px; width:168px; height:auto; z-index:10;" alt="Soulfire Blaze" />
       <img src="{blaze_uri}" style="position:absolute; left:382px; top:215px; width:152px; height:auto; z-index:10;" alt="Soulfire Blaze" />
 
@@ -344,16 +332,18 @@ def build_wither_captain_html(renders: dict[str, Path]) -> str:
 
       <!-- TUNIC p.37 Signature 3 Stacked Printed Callout Boxes (SGA headers, crisp 16x icons, tight layout!) -->
       <div class="p37-col">
-        <!-- Box 1: SOULFIRE BLAZE + 1/4 DMG shield -->
+        <!-- Box 1: while summoning he takes a quarter damage; each beat calls 1-3 blazes (one per player fighting him) -->
         <div class="p37-box">
           <div class="p37-head">
             {sga_h1}
-            <span style="font-size:18px; font-weight:900; color:#5CE8FF;">×1–3</span>
+            <img class="px-item" src="{soul_fire_uri}" style="width:22px; height:22px;" alt="Summoning" />
           </div>
           <div class="p37-body">
             <div style="display:flex; align-items:center; justify-content:space-around; width:100%;">
-              <img src="{blaze_uri}" style="width:82px; height:auto;" alt="Blaze" />
-              <span style="font-size:24px; font-weight:900; color:#5CE8FF;">&#10140;</span>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+                <img src="{blaze_uri}" style="width:70px; height:auto;" alt="Blaze" />
+                <span style="font-size:17px; font-weight:900; color:#5CE8FF;">×1–3 / player</span>
+              </div>
               <div style="display:flex; flex-direction:column; align-items:center; gap:5px; background:#142533; border:2.5px solid #5CE8FF; border-radius:8px; padding:8px 14px;">
                 <svg width="26" height="30" viewBox="0 0 16 18"><path d="M8 1 L14.5 3.8 L13.5 10.5 C12.8 14 8 17 8 17 C8 17 3.2 14 2.5 10.5 L1.5 3.8 Z" fill="#5CE8FF" stroke="#0C141C" stroke-width="1.5"/></svg>
                 <span style="font-size:18px; font-weight:900; color:#E8FAFF;">¼ DMG</span>

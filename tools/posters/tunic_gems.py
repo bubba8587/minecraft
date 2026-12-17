@@ -46,6 +46,24 @@ def _tint_gem_uri(kind: str, rgb: tuple[int, int, int]) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+def _potion_uri(rgb: tuple[int, int, int]) -> str:
+    """Vanilla's potion bottle with its liquid overlay tinted, as the game draws a potion of that colour."""
+    import vanilla_jar
+    bottle = vanilla_jar.open_image("assets/minecraft/textures/item/potion.png").convert("RGBA")
+    overlay = vanilla_jar.open_image("assets/minecraft/textures/item/potion_overlay.png").convert("RGBA")
+    tr, tg, tb = rgb
+    px = overlay.load()
+    for y in range(overlay.height):
+        for x in range(overlay.width):
+            r, g, b, a = px[x, y]
+            if a > 0:
+                px[x, y] = (r * tr // 255, g * tg // 255, b * tb // 255, a)
+    bottle.alpha_composite(overlay)
+    buf = io.BytesIO()
+    bottle.save(buf, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
 def build_gems_html() -> str:
     # Real 3D isometric station blocks
     brew_3d = _b64_png(REPO / "build/posters/blocks_tunic/brewing_stand.png")
@@ -56,6 +74,7 @@ def build_gems_html() -> str:
     # Real tinted 16x mod Gems & Infused Gems (authentic MC potion colors!)
     g_swift = _tint_gem_uri("gem", (112, 224, 245))
     g_str = _tint_gem_uri("gem", (228, 72, 62))
+    g_poison = _tint_gem_uri("gem", (135, 163, 99))
     g_regen = _tint_gem_uri("gem", (236, 114, 184))
     g_haste = _tint_gem_uri("gem", (245, 206, 68))
     g_night = _tint_gem_uri("gem", (102, 118, 242))
@@ -63,12 +82,14 @@ def build_gems_html() -> str:
     ig_swift = _tint_gem_uri("infused_gem", (112, 224, 245))
 
     # Vanilla 16x items
-    potion_uri = _vanilla_item_uri("potion")
+    potion_uri = _potion_uri((112, 224, 245))
     gapple_uri = _vanilla_item_uri("golden_apple")
     lapis_uri = _vanilla_item_uri("lapis_lazuli")
     amethyst_uri = _vanilla_item_uri("amethyst_shard")
     diamond_uri = _vanilla_item_uri("diamond")
-    emerald_uri = _vanilla_item_uri("emerald")
+    quartz_uri = _vanilla_item_uri("quartz")
+    pearl_uri = _vanilla_item_uri("ender_pearl")
+    prismarine_uri = _vanilla_item_uri("prismarine_shard")
     star_uri = _vanilla_item_uri("nether_star")
     chest_uri = _vanilla_item_uri("diamond_chestplate")
     sword_uri = _vanilla_item_uri("diamond_sword")
@@ -323,7 +344,7 @@ def build_gems_html() -> str:
           <div style="display:flex; align-items:center; gap:12px;">
             <img class="px-item" src="{sword_uri}" style="width:54px; height:54px;" alt="Weapon" />
             <span style="font-size:24px; font-weight:900; color:#E2BE5C;">+</span>
-            <img class="px-item" src="{g_str}" style="width:44px; height:44px;" alt="Gem" />
+            <img class="px-item" src="{g_poison}" style="width:44px; height:44px;" alt="Poison gem" />
           </div>
           {sga_weapon}
         </div>
@@ -359,7 +380,7 @@ def build_gems_html() -> str:
           <img class="px-item" src="{blaze_uri}" style="width:28px; height:28px;" alt="Fuel" />
         </div>
         <div class="step-body" style="padding:16px 24px;">
-          <!-- Inputs: Potion / Golden Apple + Base Gems (Amethyst -> Emerald -> Diamond -> Nether Star) -->
+          <!-- Inputs: Potion / Golden Apple + one of the six base gems -->
           <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
             <div style="display:flex; align-items:center; gap:12px; background:#DFD5BE; border:2.5px solid #221C2C; border-radius:10px; padding:12px 18px;">
               <img class="px-item" src="{potion_uri}" style="width:62px; height:62px;" alt="Potion" />
@@ -367,10 +388,12 @@ def build_gems_html() -> str:
               <img class="px-item" src="{gapple_uri}" style="width:60px; height:60px;" alt="Golden Apple" />
             </div>
             <div style="display:flex; align-items:center; gap:10px; background:#DFD5BE; border:2.5px solid #221C2C; border-radius:10px; padding:10px 14px;">
-              <img class="px-item" src="{amethyst_uri}" style="width:48px; height:48px;" alt="Amethyst" />
-              <img class="px-item" src="{emerald_uri}" style="width:48px; height:48px;" alt="Emerald" />
-              <img class="px-item" src="{diamond_uri}" style="width:48px; height:48px;" alt="Diamond" />
-              <img class="px-item" src="{star_uri}" style="width:48px; height:48px;" alt="Nether Star" />
+              <img class="px-item" src="{amethyst_uri}" style="width:36px; height:36px;" alt="Amethyst" />
+              <img class="px-item" src="{quartz_uri}" style="width:36px; height:36px;" alt="Quartz" />
+              <img class="px-item" src="{pearl_uri}" style="width:36px; height:36px;" alt="Ender Pearl" />
+              <img class="px-item" src="{diamond_uri}" style="width:36px; height:36px;" alt="Diamond" />
+              <img class="px-item" src="{prismarine_uri}" style="width:36px; height:36px;" alt="Prismarine" />
+              <img class="px-item" src="{star_uri}" style="width:36px; height:36px;" alt="Nether Star" />
             </div>
           </div>
 

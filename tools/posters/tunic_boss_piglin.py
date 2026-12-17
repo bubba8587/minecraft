@@ -57,6 +57,8 @@ def build_boss_piglin_html(renders: dict[str, Path]) -> str:
     crossbow_uri = _vanilla_item_uri("crossbow_standby")
     snout_uri = _vanilla_item_uri("snout_armor_trim_smithing_template")
     portal_uri = _nether_portal_sprite_uri()
+    pearl_uri = _vanilla_item_uri("ender_pearl")
+    string_uri = _vanilla_item_uri("string")
     gilded_uri = _gilded_blackstone_uri()
 
     # SGA rune headers (strictly consistent: English mob title only!)
@@ -66,7 +68,7 @@ def build_boss_piglin_html(renders: dict[str, Path]) -> str:
     sga_h3 = _sga_img_tag("CORNERED", (250, 224, 152), scale=2, opacity=0.96)
     sga_h4 = _sga_img_tag("ROYAL LOOT", (250, 224, 152), scale=2, opacity=0.96)
     sga_c1 = _sga_img_tag("CHEERS HIS GUARDS", (72, 42, 46), scale=2, opacity=0.86)
-    sga_c2 = _sga_img_tag("FLEES TO PORTAL", (72, 42, 46), scale=2, opacity=0.86)
+    sga_c2 = _sga_img_tag("LAST GUARD FALLS", (72, 42, 46), scale=2, opacity=0.86)
     sga_c3 = _sga_img_tag("BRIBE THEN SLAP", (72, 42, 46), scale=2, opacity=0.86)
 
     return f"""<!DOCTYPE html>
@@ -217,7 +219,7 @@ def build_boss_piglin_html(renders: dict[str, Path]) -> str:
         <div class="plaque-stats">
           <div class="p-stat">
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.6-9.2C.9 8.6 3.1 5 6.8 5c2.1 0 3.8 1.2 5.2 2.9C13.4 6.2 15.1 5 17.2 5c3.7 0 5.9 3.6 4.4 6.8C19.5 16.3 12 21 12 21z" fill="#E0483E" stroke="#12080A" stroke-width="1.8"/></svg>
-            <span>60</span>
+            <span>×35</span>
           </div>
           <div class="p-stat">
             <img class="px-item" src="{helm_uri}" style="width:24px; height:24px;" alt="Gold Armor" />
@@ -225,7 +227,7 @@ def build_boss_piglin_html(renders: dict[str, Path]) -> str:
           </div>
           <div class="p-stat">
             <img class="px-item" src="{gold_uri}" style="width:24px; height:24px;" alt="Gold" />
-            <span>×1</span>
+            <span>×2–5</span>
           </div>
         </div>
       </div>
@@ -309,7 +311,7 @@ def build_boss_piglin_html(renders: dict[str, Path]) -> str:
       <div class="royal-panel" style="min-height:326px;">
         <div class="rp-head">
           {sga_h2}
-          <img class="px-item" src="{sword_uri}" style="width:24px; height:24px;" alt="Threat" />
+          <img class="px-item" src="{crossbow_uri}" style="width:24px; height:24px;" alt="Guards" />
         </div>
         <div class="rp-body" style="padding-left:272px; justify-content:center;">
           <!-- Bastion floor tile perspective -->
@@ -320,8 +322,9 @@ def build_boss_piglin_html(renders: dict[str, Path]) -> str:
             <!-- Dashed panic sprint trail with exclamation cue -->
             <div style="display:flex; flex-direction:column; align-items:center; gap:8px; flex:1;">
               <div style="display:inline-flex; align-items:center; gap:8px; background:#481520; color:#FFE27A; border:2.5px solid #221014; border-radius:8px; padding:4px 14px; font-size:24px; font-weight:900;">
-                <span>!</span>
-                <img class="px-item" src="{sword_uri}" style="width:30px; height:30px;" alt="Danger" />
+                <img class="px-item" src="{sword_uri}" style="width:30px; height:30px;" alt="Guards" />
+                <img class="px-item" src="{crossbow_uri}" style="width:30px; height:30px;" alt="Guards" />
+                <span style="color:#FF6A5A;">✕</span>
               </div>
               <svg width="260" height="44" viewBox="0 0 260 44">
                 <path d="M8,22 L232,22" fill="none" stroke="#8C222A" stroke-width="6" stroke-linecap="round" stroke-dasharray="14,10"/>
@@ -345,19 +348,22 @@ def build_boss_piglin_html(renders: dict[str, Path]) -> str:
         <div class="royal-panel">
           <div class="rp-head">
             {sga_h3}
-            <img class="px-item" src="{gold_uri}" style="width:22px; height:22px;" alt="Gold" />
+            <img class="px-item" src="{pearl_uri}" style="width:22px; height:22px;" alt="Barter" />
           </div>
           <div class="rp-body" style="align-items:center; justify-content:center; gap:12px;">
             <div style="display:flex; align-items:center; justify-content:center; gap:14px; width:100%;">
               <!-- Step 1: 1st time throws Gold Ingot -->
               <div style="display:flex; flex-direction:column; align-items:center; gap:4px; background:#E2D5BC; border:2.5px solid #8C6622; border-radius:10px; padding:10px 14px;">
                 <span style="font-size:17px; font-weight:900; color:#6E1824;">1st</span>
-                <img class="px-item" src="{gold_uri}" style="width:52px; height:52px;" alt="Gold Bribe" />
+                <div style="display:flex; gap:4px;">
+                  <img class="px-item" src="{pearl_uri}" style="width:40px; height:40px;" alt="Barter roll" />
+                  <img class="px-item" src="{string_uri}" style="width:40px; height:40px;" alt="Barter roll" />
+                </div>
               </div>
               <svg width="42" height="26" viewBox="0 0 42 26"><path d="M2,13 L30,13 M22,5 L34,13 L22,21" fill="none" stroke="#8C222A" stroke-width="4.5" stroke-linecap="round"/></svg>
               <!-- Step 2: 2nd time swings back! -->
               <div style="display:flex; flex-direction:column; align-items:center; gap:4px; background:#E2D5BC; border:2.5px solid #8C222A; border-radius:10px; padding:10px 14px;">
-                <span style="font-size:17px; font-weight:900; color:#8C222A;">2nd</span>
+                <span style="font-size:17px; font-weight:900; color:#8C222A;">2nd+</span>
                 <svg width="52" height="52" viewBox="0 0 46 46">
                   <polygon points="23,2 28,14 41,10 33,21 44,30 30,31 32,44 22,34 12,42 15,29 3,26 14,19 9,7 20,14"
                            fill="#FFE27A" stroke="#28161A" stroke-width="2.6" stroke-linejoin="round"/>
