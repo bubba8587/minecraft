@@ -6,6 +6,7 @@
     python3 tools/posters/guides.py stoker gems      only these spreads (renders still run first)
     python3 tools/posters/guides.py --no-renders     reuse the renders from the last run
     python3 tools/posters/guides.py --list           the spread names
+    python3 tools/posters/guides.py --notes          every margin note with the spec line that makes it true
 
 Spreads land in build/posters/<name>_poster.png (3840x2480); each run overwrites the last.
 """
@@ -42,6 +43,13 @@ def run(script: Path) -> bool:
 def main(argv: list[str]) -> int:
     if "--list" in argv:
         print("\n".join(SPREADS))
+        return 0
+    if "--notes" in argv:
+        import importlib
+        sys.path.insert(0, str(HERE))
+        for name, module in SPREADS.items():
+            for n in getattr(importlib.import_module(module), "NOTES", []):
+                print(f"{name}: {n.text}\n    because {n.source}")
         return 0
     wanted = [a for a in argv if not a.startswith("--")] or list(SPREADS)
     unknown = [w for w in wanted if w not in SPREADS]

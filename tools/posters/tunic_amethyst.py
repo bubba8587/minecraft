@@ -17,6 +17,11 @@ sys.path.insert(0, str(HERE / "model3d"))
 import vanilla_jar  # noqa: E402
 from tunic_stoker import _b64_png, _sga_img_tag, _vanilla_item_uri  # noqa: E402
 import guidebook as gb  # noqa: E402
+
+NOTES = [
+    gb.Note("two golems, same song...?", 1000, 1020, size=34, rotate=-2.5,
+            source='specs/world-tweaks/amethyst-golem.md "Synced starts": golems with the same song stay in step'),
+]
 from browser import chrome  # noqa: E402
 
 
@@ -388,15 +393,7 @@ def build_amethyst_html(renders: dict[str, Path], blocks: dict[str, Path]) -> st
     </svg>
   </div>
 </div>
-<!-- A previous owner's notes (guidebook.py): each one true in the mod -->
-<div style="position:absolute; left:42px; top:34px; width:1836px; height:1172px; pointer-events:none;">
-  {gb.pen_defs()}
-  {gb.note("no song yet? it chimes<br>along to noises nearby", 640, 600, size=27, rotate=-4)}
-  {gb.note("a disc playing nearby?<br>it stops &amp; dances!", 990, 652, size=27, rotate=-2)}
-  {gb.circle(458, 878, 46, 24, seed="sixteen")}
-  {gb.note("blocks it can hear!", 504, 826, size=25, rotate=-5)}
-  {gb.note("same song = they sing in time.<br>a row of jukeboxes = a choir!", 1000, 1010, size=31, rotate=-2.5)}
-</div>
+{gb.render_notes(NOTES)}
 </body>
 </html>
 """

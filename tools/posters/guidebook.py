@@ -1,13 +1,13 @@
 # dte:A3
-"""What makes the field guides one book (specs/posters.md, "Field guides"): a previous owner's ballpoint notes in the
-margins (true tips, often a little secret) and page references between spreads.
-
-Every note's claim must hold in the mod: check it against the spec and code before adding it, as for the pictures."""
+"""A previous owner's pen notes in the field guides' margins (specs/posters.md, "Field guides"): at most one or two a
+spread, and mostly questions, pointing at something true in the mod without spelling it out. Each spread lists its
+notes as NOTES = [Note(...)], every one with the spec line that makes it true; `guides.py --notes` prints them."""
 from __future__ import annotations
 
 import base64
 import math
 import random
+from dataclasses import dataclass
 from pathlib import Path
 
 FONT = Path(__file__).resolve().parent / "assets" / "fonts" / "PatrickHand-Regular.ttf"  # SIL OFL 1.1, OFL.txt beside it
@@ -17,6 +17,28 @@ GEL = "#A9CBFF"  # pale gel pen, for dark pages
 # Page numbers of each spread, so notes can send the reader to another page
 PAGES = {"stoker": 14, "scuttler": 16, "tether": 18, "totems": 20, "gems": 22, "relic_vaults": 24, "wander": 26,
          "amethyst": 12, "wither_captain": 36, "boss_piglin": 38}
+
+
+@dataclass(frozen=True)
+class Note:
+    """One margin note: its text (HTML), where on the spread (px from the booklet's top left), and why it's true."""
+    text: str
+    left: float
+    top: float
+    source: str  # the spec (and line) that makes it true, e.g. 'specs/boss-piglin.md "Too fat for the tunnel"'
+    size: int = 30
+    rotate: float = -3.0
+    dark: bool = False  # pale gel ink for dark pages
+
+
+def render_notes(notes: list[Note]) -> str:
+    """The notes layer, over the booklet (1836 x 1172 at 42, 34 on the 1920 x 1240 desk)."""
+    for n in notes:
+        if not n.source.strip():
+            raise ValueError(f"note {n.text!r} has no source: every note says why it's true")
+    body = "".join(note(n.text, n.left, n.top, size=n.size, rotate=n.rotate, ink=GEL if n.dark else INK) for n in notes)
+    return ('<div style="position:absolute; left:42px; top:34px; width:1836px; height:1172px; pointer-events:none;">'
+            + pen_defs() + body + "</div>")
 
 
 def font_css() -> str:
