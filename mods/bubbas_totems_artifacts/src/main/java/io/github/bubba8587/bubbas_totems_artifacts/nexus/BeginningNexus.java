@@ -107,6 +107,9 @@ public final class BeginningNexus {
 			BlockPos anchor = frame.map(BeginningGates.Frame::center).orElse(pos);
 			BeginningState.setLink(server, slot, anchor, axis);
 			BeginningSanctuary.syncGates(beginning);
+			if (slot != DimensionSlot.OVERWORLD) {
+				EventTrigger.award(player, "link_another_dimension");
+			}
 		}
 		BeginningState.setPortalCooldown(player.getUUID(), now);
 		Vec3 dest = BeginningSanctuary.arrivalPos(slot);

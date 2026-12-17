@@ -34,7 +34,7 @@ SPREADS = {
     "undead": "tunic_undead", "lava_fishing": "tunic_lava_fishing",
     "creepers_drowned": "tunic_creepers_drowned", "graveyards": "tunic_graveyards",
     "camps": "tunic_camps", "beacons_mining": "tunic_beacons_mining",
-    "spiders_slimes": "tunic_spiders_slimes",
+    "spiders_slimes": "tunic_spiders_slimes", "beginning": "tunic_beginning",
 }
 
 

@@ -55,7 +55,7 @@ public final class CreeperFuseGoal extends Goal implements io.github.bubba8587.b
 	public void tick() {
 		CreeperMind mind = mind();
 		LivingEntity target = mind.startler();
-		String calm = mind.wasHitDuringFuse() ? null : calmsDown(target);
+		String calm = calmsDown(target, mind.wasHitDuringFuse());
 		if (calm != null) {
 			mind.defuse(calm);
 			return;
@@ -66,19 +66,22 @@ public final class CreeperFuseGoal extends Goal implements io.github.bubba8587.b
 		}
 	}
 
-	/** Why the hiss calms down (C1), or null if it doesn't. */
-	private String calmsDown(LivingEntity target) {
+	/** Why the hiss calms down (C1), or null if it doesn't: vanilla SwellGoal's exits always, sneaking only if not hit since it began. */
+	private String calmsDown(LivingEntity target, boolean hit) {
 		if (target == null || target.isRemoved() || !(creeper.level() instanceof ServerLevel level) || !STILL_THERE.test(level, creeper, target)) {
 			return "whoever lit it is gone";
 		}
-		if (target.isShiftKeyDown()) {
+		if (creeper.distanceToSqr(target) > CreeperTuning.DEFUSE_RANGE * CreeperTuning.DEFUSE_RANGE) {
+			return target.getName().getString() + " is out of range";
+		}
+		if (!creeper.getSensing().hasLineOfSight(target)) {
+			return target.getName().getString() + " is out of sight";
+		}
+		if (!hit && target.isShiftKeyDown()) {
 			if (target instanceof net.minecraft.server.level.ServerPlayer player) {
 				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "creeper_defused");
 			}
 			return target.getName().getString() + " sneaks";
-		}
-		if (creeper.distanceToSqr(target) > CreeperTuning.DEFUSE_RANGE * CreeperTuning.DEFUSE_RANGE) {
-			return target.getName().getString() + " is out of range";
 		}
 		return null;
 	}

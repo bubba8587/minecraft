@@ -1,5 +1,5 @@
 {
-  "parent": "bubbas_totems_artifacts:enter_the_beginning",
+  "parent": "bubbas_totems_artifacts:link_another_dimension",
   "criteria": {
     "the_beginning_finality": {
       "trigger": "bubbas_totems_artifacts:event",

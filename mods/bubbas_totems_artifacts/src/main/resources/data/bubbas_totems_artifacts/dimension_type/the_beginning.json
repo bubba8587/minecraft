@@ -1,5 +1,5 @@
 {
-  "ambient_light": 0.25,
+  "ambient_light": 0.28,
   "coordinate_scale": 1.0,
   "has_ceiling": false,
   "has_ender_dragon_fight": false,
@@ -13,10 +13,12 @@
   "monster_spawn_light_level": 0,
   "skybox": "overworld",
   "attributes": {
-    "minecraft:visual/sky_color": "#1a4e66",
-    "minecraft:visual/fog_color": "#1e5f74",
-    "minecraft:visual/cloud_height": 56.0,
-    "minecraft:visual/cloud_color": "#ccd6f2f6",
+    "minecraft:visual/sky_color": "#163f54",
+    "minecraft:visual/fog_color": "#1d586e",
+    "minecraft:visual/cloud_height": 64.0,
+    "minecraft:visual/cloud_color": "#e6dff7fa",
+    "minecraft:visual/cloud_fog_end_distance": 180.0,
+    "minecraft:visual/star_brightness": 0.45,
     "minecraft:gameplay/bed_rule": {
       "can_set_spawn": "never",
       "can_sleep": "never",

@@ -49,6 +49,14 @@ side: client and server
 - [[Totem of Herding]]: animals follow its holder; in a beacon, they stay in the area.
 - [[Totem of Clear Skies]]: ends a storm, but lightning strikes whoever used it, or its statue instead; in a beacon, keeps the weather off the area and can end storms by itself.
 - [[Totem of the North Wind]]: gives a gliding player a gust of wind, like a firework rocket; in a beacon, gliders in the area get a gust every 5 seconds.
+- [[Totem of Unending]]: earned through Finality in [[The Beginning]]; opens temporary Beginning Gates, rescues its carrier from fatal damage into The Beginning, and draws gem-armored Apparitions while carried.
+
+## The Beginning
+
+*Main article: [[The Beginning]]*
+
+- A quiet, open-air floating nexus dimension entered through a 4×5 frame carved with 14 secret runes discovered on weathered Ruined Beginning Gates.
+- Connects every dimension through standing pure-white rune gates once visited and doubled back to, and holds plinths for every [[Totem Statue]] plus the central Heart Altar for the [[Totem of the Beginning]].
 
 ## Totem statues
 
