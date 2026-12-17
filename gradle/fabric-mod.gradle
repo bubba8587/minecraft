@@ -244,7 +244,20 @@ def fingerprintOf = { FileCollection fc ->
 	fc.asFileTree.files.sort { it.path }.each { f -> md.update("${f.path}|${f.length()}|${f.lastModified()}\n".bytes) }
 	md.digest().encodeHex().toString()
 }
+// One server for every mod (mods/onesuite, specs/quality.md "One server for every mod"): a root `build`, `check` or
+// `runGameTest` (core suite), or any :onesuite: task, runs every published mod's server game tests together on one
+// server, so the mod's own runGameTest stands aside (unless one of this mod's tasks is named, like :<mod>:build).
+def requestedTasks = gradle.startParameter.taskNames
+def fromRoot = gradle.startParameter.currentDir == rootProject.projectDir
+def oneServerAuto = fromRoot && !milestoneTests && requestedTasks.any { it in ['build', 'check', 'runGameTest'] }
+def oneServer = project.name.startsWith('bubbas_') && rootProject.findProject(':onesuite') != null
+		&& (oneServerAuto || requestedTasks.any { it.startsWith(':onesuite:') })
+		&& !requestedTasks.any { it.startsWith("${project.path}:") }
+ext.oneServerAuto = oneServerAuto
 tasks.matching { it.name == 'runGameTest' }.configureEach { t ->
+	if (oneServer) {
+		t.onlyIf('runs with every other mod on one server (:onesuite:runGameTest)') { false }
+	}
 	def gametestFilter = providers.gradleProperty('gametestFilter')
 	t.inputs.files(gametestInputs).withPropertyName('gametestFingerprintInputs')
 	t.inputs.property('gametestSuite', suite)

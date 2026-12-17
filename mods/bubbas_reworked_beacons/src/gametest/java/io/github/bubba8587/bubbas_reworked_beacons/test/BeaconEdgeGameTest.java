@@ -26,14 +26,14 @@ public class BeaconEdgeGameTest {
 		ServerLevel level = helper.getLevel();
 		BlockPos abs = helper.absolutePos(floor);
 		BeaconLogic.updatePair(level, abs, rb);
-		rb.bubba$setItem(new ItemStack(Items.AMETHYST_SHARD));
+		rb.bubba$setItem(new ItemStack(TestEffectPayload.SPEED));
 
 		BeaconLogic.pulse(level, abs, rb);
 		helper.assertValueEqual(rb.bubba$edgeFlash(), 0, "first pulse after loading shows nothing");
 		BeaconLogic.pulse(level, abs, rb);
 		helper.assertValueEqual(rb.bubba$edgeFlash(), 0, "an unchanged pulse shows nothing");
 
-		rb.bubba$setItem(new ItemStack(Items.QUARTZ));
+		rb.bubba$setItem(new ItemStack(TestEffectPayload.HASTE));
 		BeaconLogic.pulse(level, abs, rb);
 		helper.assertValueEqual(rb.bubba$edgeFlash(), BeaconLogic.EDGE_FLASH_TICKS, "a new item shows the corners");
 

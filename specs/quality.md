@@ -1,4 +1,5 @@
 <!-- dte:A4 -->
+<!-- covers: mods/onesuite/** -->
 # Quality
 
 ## Every mod has automated game tests that must pass before release
@@ -81,6 +82,16 @@ The owner, for speed: "For things that you are confident in, write down the test
 - `runClientGameTest` is skipped unless `-PclientTests=<names>` or `-PmilestoneTests` is given.
 - The configuration cache and the skip-unchanged fingerprint are measured speedups: don't undo either without measuring.
 
+### One server for every mod (`mods/onesuite`)
+
+Every published mod's core suite on ONE game test server, instead of a server boot per mod (B22 oneModSet: the mods are tested together, the way players run them).
+
+- **When it runs:** a root `./gradlew build`, `check` or `runGameTest` (what CI runs on every push) runs `:onesuite:runGameTest`, and the published mods' own `runGameTest` stand aside. `./gradlew :<mod>:build` (one mod, the everyday loop) is unchanged: its own server, its own tests, the mods it requires. Naming any of a mod's tasks always runs that mod's own server.
+- **How:** `mods/onesuite` (internal, never published) puts every `bubbas_*` mod's jar on its game, plus each mod's test mod as a jar of its gametest output (suites already picked by `-PmilestoneTests`). The shared code in `gradle/shared-gametest/` is compiled into every test mod; only the first keeps the shared core tests (they check every loaded mod) and the shared test mixin config (Fabric refuses one config named by two mods).
+- **By hand:** `./gradlew :onesuite:runGameTest [-PmilestoneTests] [-PgametestFilter=<selector>]`; the selector needs a namespace (`*:*scuttler*`, `bubbas_reworked_beacons-test:*`). `tools/bisect-flake.py onesuite ...` works as for a mod.
+- **Milestone runs stay a server per mod for now:** a root build with `-PmilestoneTests` (release tags) runs each mod's own server, until the milestone suite is clean on one server (`BACKLOG.md`). 894 milestone tests run on one server in about 220 s.
+- **What it found on day one** (tests that had never run with the whole set installed): rows in [quality/flakes-fixed.md](quality/flakes-fixed.md#one-server-for-every-mod).
+
 ## Speed
 
 The owner never runs builds or tests; agents keep this loop fast unprompted (CLAUDE.md). Timings with a warm Gradle daemon; "cloud" is the cloud container, "PC" the owner's PC.
@@ -111,9 +122,10 @@ The owner never runs builds or tests; agents keep this loop fast unprompted (CLA
 | Full server suites with shared test isolation | - | Mining 13 in 26 s, Extra Recipes 16 in 19 s, Beacons 7 in 18 s, Gems 80 in 24 s, World Tweaks 38 in 24 s, Totems 70 in 27 s (40 s with Mobs and Beacons), Mobs 278 in 68 s | whole build, `-PmilestoneTests -PrerunGametests` (cloud, 2026-11-30) |
 | Number-measuring Mobs checks (camp density, patrol coverage, trader posts, Fabricator light, cairn pace) | client parts (`campsurvey`, `traderposts`, `factories`, `cairnsim`: 60 s to hours) | server reports via `tools/report.py mobs <name>` (~45-55 s each, no client boot, auto-updates specs) | `MobsReports` evaluates normal-overworld `Structure.generate` in memory and live `EndermanTuning` (cloud, 2026-12-03) |
 | `build -PmilestoneTests -PrerunGametests` per mod with every Bubba's mod it requires on the test game (B22 oneModSet) | each mod alone: Beacons 15, Recipes 16, Gems 20, Mining 20, World Tweaks 22, Wander 44, Totems 48, Mobs 128 s | Beacons 23, Recipes 24, Gems 24, Mining 27, World Tweaks 23-32, Wander 32, Totems 29-49, Mobs 121 s | the other mods' jars are built once and reused; Beacons has no Bubba's dependency and still went 15 to 23 s, so most of the rise is the machine (cloud, 2026-12-07) |
+| Every server game test in the repo, warm (`./gradlew runGameTest -PrerunGametests`, what `./gradlew build` adds after compiling) | 193 s: 11 servers, one per mod and internal project | 77 s: one server for the 8 published mods (107 tests, about 38 s alone) plus refmod, packcheck and worldaudit | `mods/onesuite`, above (cloud, 4 cores, 2026-12-17); in CI the game tests took about 3.5 of the build step's 4 minutes |
 
 **Next candidates:**
-- run the game tests of several mods in one server boot;
+- the milestone suite on one server too (`BACKLOG.md`);
 - a smaller or void test world for packload;
 - reuse the packload world between runs;
 - cache the client game test's world.
@@ -123,7 +135,7 @@ The owner never runs builds or tests; agents keep this loop fast unprompted (CLA
 `.github/workflows/build.yml`, test-lite:
 
 - **Every push and pull request:**
-  - mods: `texcheck.py`, `vanilla-lint.py --check`, `recipe-unlocks.py --check`, `advancements.py --check`, `docs-check.py` (links, the docs index, comments are labels), then `./gradlew build` (core server game tests);
+  - mods: `texcheck.py`, `vanilla-lint.py --check`, `recipe-unlocks.py --check`, `advancements.py --check`, `docs-check.py` (links, the docs index, comments are labels), then `./gradlew build` (core server game tests, every published mod's on one server: `mods/onesuite`);
   - packs: `pack.py check`, `packload.py`, `packtest.py` (under a minute together).
   - `packtest.py` downloads PackTest from Modrinth for our Minecraft version; with no build for the release yet it takes the newest for that release's release candidates or pre-releases and says so (2026-12-10: PackTest 2.10.0-beta-1, made for 26.4-rc-1, runs all 20 pack tests on 26.4).
 - **Release tags (`<project>/v*`) and manual runs (workflow_dispatch):** the mods job adds `-PmilestoneTests` (every server game test), and the client game test job runs every mod's client tests and the test world tour, on Xvfb with software Vulkan.
@@ -142,7 +154,7 @@ A structure piece built by a test or command (`CommandBuilds.buildNow`) writes i
 
 ## Test isolation
 
-The vanilla game test server does not isolate tests; the shared code in `gradle/shared-gametest/` does (area wipes, the frozen clock, no despawns, `SettledLight`, `TestCleanup`, `TickingChunks`). That code, the rules for writing a test, and the flakes found and fixed in Reworked Mobs and Totems & Artifacts: [quality/test-isolation.md](quality/test-isolation.md).
+The vanilla game test server does not isolate tests; the shared code in `gradle/shared-gametest/` does (area wipes, the frozen clock, no despawns, `SettledLight`, `TestCleanup`, `TickingChunks`). That code and the rules for writing a test: [quality/test-isolation.md](quality/test-isolation.md); the flakes found and fixed, with their causes: [quality/flakes-fixed.md](quality/flakes-fixed.md).
 
 ## Flaky tests
 

@@ -17,7 +17,8 @@
 			"io.github.bubba8587.bubbas_reworked_beacons.test.BubbasReworkedBeaconsClientGameTest"
 		],
 		"bubbas_reworked_beacons:payload": [
-			"io.github.bubba8587.bubbas_reworked_beacons.test.TestPayload"
+			"io.github.bubba8587.bubbas_reworked_beacons.test.TestPayload",
+			"io.github.bubba8587.bubbas_reworked_beacons.test.TestEffectPayload"
 		]
 	}
 }

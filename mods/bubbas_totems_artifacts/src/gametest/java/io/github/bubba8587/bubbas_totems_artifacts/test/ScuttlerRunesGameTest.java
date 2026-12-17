@@ -2,10 +2,14 @@
 package io.github.bubba8587.bubbas_totems_artifacts.test;
 
 import io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings;
+import io.github.bubba8587.bubbas_totems_artifacts.compat.ScuttlerRunesBridge;
+import io.github.bubba8587.bubbas_world_tweaks.api.ScuttlerRunes;
 import io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolem;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerGolems;
+import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerNetwork;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerTransit;
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,8 +31,12 @@ public class ScuttlerRunesGameTest {
 		return RuneCarvings.near(level, pos, 0).stream().anyMatch(f -> f.pos().equals(pos) && f.face() == face && f.lit());
 	}
 
-	@GameTest(maxTicks = 600)
+	@GameTest(environment = "bubbas_totems_artifacts-test:scuttler_runes", maxTicks = 600)
 	public void chiselRunesDriveScuttlerDeliveryAndGlow(GameTestHelper helper) {
+		// The real rune backend: World Tweaks' tests swap in their in-memory one (own batch, so none runs beside this)
+		ScuttlerRunes.register(ScuttlerRunesBridge.PROVIDER);
+		// Its patches leave the Scuttler network with its area, whichever mod's tests ran first
+		TestCleanup.onAreaWipe(ScuttlerNetwork::forgetIn);
 		ServerLevel level = helper.getLevel();
 		for (int x = 0; x <= 7; x++) {
 			for (int z = 0; z <= 7; z++) {

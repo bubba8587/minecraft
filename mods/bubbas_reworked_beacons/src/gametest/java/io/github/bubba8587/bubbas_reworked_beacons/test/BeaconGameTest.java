@@ -56,6 +56,12 @@ public class BeaconGameTest {
 		pyramid(helper, beacon, 1, -1, Blocks.IRON_BLOCK);
 		helper.setBlock(beacon, Blocks.BEACON);
 		beaconAt(helper, beacon).bubba$setItem(new ItemStack(Items.AMETHYST_SHARD));
+		// With Infused Gems installed, gems replace the standalone payments (specs/reworked-beacons.md)
+		if (Payloads.all().stream().noneMatch(p -> p instanceof StandalonePayload)) {
+			helper.assertTrue(Payloads.find(new ItemStack(Items.AMETHYST_SHARD)) == null, "an amethyst shard still pays with gems installed");
+			helper.succeed();
+			return;
+		}
 		LivingEntity pig = helper.spawn(EntityTypes.PIG, new BlockPos(1, 2, 1));
 		helper.succeedWhen(() -> {
 			MobEffectInstance speed = pig.getEffect(MobEffects.SPEED);
@@ -109,7 +115,7 @@ public class BeaconGameTest {
 		helper.setBlock(ceiling, Blocks.BEACON.defaultBlockState().setValue(HangingBeacon.UPSIDE_DOWN, true));
 		pyramid(helper, ceiling, 2, 1, Blocks.GOLD_BLOCK);
 		ReworkedBeacon rb = beaconAt(helper, floor);
-		rb.bubba$setItem(new ItemStack(Items.AMETHYST_SHARD));
+		rb.bubba$setItem(new ItemStack(TestEffectPayload.SPEED));
 		BlockPos abs = helper.absolutePos(floor);
 
 		BeaconLogic.updatePair(helper.getLevel(), abs, rb);

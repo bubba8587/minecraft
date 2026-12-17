@@ -1,0 +1,78 @@
+// dte:A2,B22
+// Internal harness (never published): every published mod's server game tests on ONE game test server, instead of a
+// server boot per mod. specs/quality.md "One server for every mod".
+//   ./gradlew build                        (root, core suite: this runs, and the published mods' own runGameTest stand aside)
+//   ./gradlew :onesuite:runGameTest [-PmilestoneTests] [-PgametestFilter=<selector>]
+// A root build with -PmilestoneTests still runs a server per mod until the milestone suite is clean here (BACKLOG.md).
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+apply from: rootProject.file('gradle/fabric-mod.gradle')
+// Reworked Mobs requires Stormie's Spiders (loaded as a mod by this script).
+apply from: rootProject.file('gradle/stormies-spiders.gradle')
+
+// Every published mod of ours that settings.gradle includes (a disabled mod is left out there).
+def modsUnderTest = rootProject.subprojects.findAll { it.name.startsWith('bubbas_') }*.name.sort()
+modsUnderTest.each { evaluationDependsOn(":${it}") }
+
+// The mods, as their built jars, read from a private copy (another build rewriting a jar mid-run breaks the game).
+def modJars = files(modsUnderTest.collect { m -> rootProject.project(":${m}").tasks.named('jar').flatMap { it.archiveFile } })
+def snapshotDir = layout.buildDirectory.dir('modsUnderTest')
+def snapshotJars = tasks.register('snapshotModJars', Sync) {
+	from modJars
+	into snapshotDir
+}
+
+// Each mod's test mod (its gametest output, suites already picked by -PmilestoneTests) as a jar. The shared test code
+// is compiled into every one of them; only the first keeps the shared core tests and the shared test mixin config
+// (Fabric refuses two mods naming the same mixin config, and the shared tests check every loaded mod anyway).
+def sharedCoreTests = ['io.github.bubba8587.shared.test.NamesGameTest', 'io.github.bubba8587.shared.test.PickBlockGameTest']
+def sharedMixins = 'bubbas_shared_test.mixins.json'
+def testJarsDir = layout.buildDirectory.dir('testMods')
+def testJars = modsUnderTest.collect { m ->
+	def p = rootProject.project(":${m}")
+	def gametest = p.sourceSets.gametest
+	def keepShared = m == modsUnderTest[0]
+	def jsonIn = new File(gametest.output.resourcesDir, 'fabric.mod.json')
+	def jsonDir = layout.buildDirectory.dir("testModJson/${m}")
+	def json = tasks.register("testModJson_${m}") { t ->
+		t.dependsOn(":${m}:processGametestResources")
+		t.inputs.file(jsonIn)
+		t.inputs.property('keepShared', keepShared)
+		t.outputs.dir(jsonDir)
+		def out = jsonDir.get().asFile
+		t.doLast {
+			def data = new groovy.json.JsonSlurper().parse(jsonIn)
+			if (!keepShared) {
+				data.entrypoints['fabric-gametest'] = (data.entrypoints['fabric-gametest'] ?: []) - sharedCoreTests
+				if (data.mixins != null) data.mixins = data.mixins - sharedMixins
+			}
+			out.mkdirs()
+			new File(out, 'fabric.mod.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(data)) + '\n'
+		}
+	}
+	tasks.register("testModJar_${m}", Jar) { j ->
+		j.dependsOn(":${m}:checkTestMixinClasses")
+		j.archiveFileName = "${m}-test.jar"
+		j.destinationDirectory = testJarsDir
+		j.from(gametest.output) { exclude 'fabric.mod.json' }
+		j.from(json)
+		j.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	}
+}
+
+dependencies {
+	runtimeOnly files(snapshotDir.map { d -> d.asFileTree }) {
+		builtBy snapshotJars
+	}
+	runtimeOnly files(testJars.collect { t -> t.flatMap { it.archiveFile } }) {
+		builtBy testJars
+	}
+}
+
+tasks.matching { it.name == 'runClientGameTest' }.configureEach { enabled = false }
+def named = gradle.startParameter.taskNames.any { it.startsWith(':onesuite:') }
+def auto = oneServerAuto
+tasks.matching { it.name == 'runGameTest' }.configureEach { t ->
+	t.onlyIf('a root build, core suite, or a :onesuite: task by name') { auto || named }
+}

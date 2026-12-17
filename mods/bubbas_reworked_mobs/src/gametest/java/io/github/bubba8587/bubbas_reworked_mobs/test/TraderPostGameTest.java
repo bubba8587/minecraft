@@ -5,12 +5,14 @@ import io.github.bubba8587.shared.test.TestWalls;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.github.bubba8587.bubbas_reworked_mobs.api.TraderPostArrivals;
 import io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostCommand;
 import io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPostPiece;
 import io.github.bubba8587.bubbas_reworked_mobs.traderpost.TraderPosts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
@@ -26,6 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
@@ -35,6 +38,24 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 public class TraderPostGameTest {
 	private static final String FIELD = CampsGameTest.FIELD;
 	private static final BlockPos CENTRE = new BlockPos(16, 8, 24);
+	/** Llama tests: the vanilla Wandering Trader arrives even with Bubba's Wander's visitors in the pool. */
+	private static final Identifier VANILLA_PHASE = Identifier.fromNamespaceAndPath("bubbas_reworked_mobs-test", "vanilla_trader");
+	private static boolean vanillaOnly;
+
+	static {
+		TraderPostArrivals.CHOOSE_TYPE.addPhaseOrdering(VANILLA_PHASE, Event.DEFAULT_PHASE);
+		TraderPostArrivals.CHOOSE_TYPE.register(VANILLA_PHASE, (level, random) -> vanillaOnly ? EntityTypes.WANDERING_TRADER : null);
+	}
+
+	/** Runs an arrival with the vanilla Wandering Trader, whichever mods add visitors. */
+	private static <T> T vanillaTrader(java.util.function.Supplier<T> arrival) {
+		vanillaOnly = true;
+		try {
+			return arrival.get();
+		} finally {
+			vanillaOnly = false;
+		}
+	}
 
 	/** Builds a post on a cleared field (whatever an earlier build left above the floor is taken away first). */
 	private static TraderPostPiece post(GameTestHelper helper, long seed) {
@@ -209,7 +230,7 @@ public class TraderPostGameTest {
 		ServerLevel level = helper.getLevel();
 		for (int pens : new int[] { 2, 1 }) {
 			TraderPostPiece piece = post(helper, seedWith(helper, pens, false, 0));
-			WanderingTrader trader = TraderPosts.redirectTo(level, piece.centre().offset(40, 0, 0), piece);
+			WanderingTrader trader = vanillaTrader(() -> TraderPosts.redirectTo(level, piece.centre().offset(40, 0, 0), piece));
 			helper.assertTrue(trader != null, "a trader should arrive at a post 40 blocks from the player (" + pens + " pens)");
 			helper.assertTrue(trader.blockPosition().closerThan(piece.traderSpot(), 1.5), "the trader arrives behind the counter, at " + trader.blockPosition());
 			helper.assertTrue(trader.getDespawnDelay() == TraderPosts.STAY_TICKS, "vanilla's stay");
@@ -235,7 +256,7 @@ public class TraderPostGameTest {
 	public void tetheredLlamasLeaveWhenTheirStayIsUp(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		TraderPostPiece piece = post(helper, seedWith(helper, 2, false, 0));
-		WanderingTrader trader = TraderPosts.arrive(level, piece);
+		WanderingTrader trader = vanillaTrader(() -> TraderPosts.arrive(level, piece));
 		helper.assertTrue(trader != null, "a trader arrives");
 		AABB around = piece.penInsides().stream().reduce(AABB::minmax).orElseThrow().inflate(4.0);
 		List<TraderLlama> llamas = level.getEntitiesOfClass(TraderLlama.class, around);
