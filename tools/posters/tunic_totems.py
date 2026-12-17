@@ -39,7 +39,8 @@ LINKS = {"warding_captain": "wither_captain", "warding_piglin": "boss_piglin", "
          "keeping_soulfire": "soulfire", "fortification_blast": "creepers_drowned",
          "crypt_talisman": "graveyards", "camp_warding": "camps",
          "totems_in_beacons": "beacons_mining",
-         "warding_spiders": "spiders_slimes"}
+         "warding_spiders": "spiders_slimes",
+         "cairn_beginning": "endermen", "end_kin": "endermen"}
 
 NOTES: list = []
 
@@ -157,6 +158,12 @@ def catalog_entry(e: tuple[str, str, str, str]) -> str:
     """One artifact, and beside it the halves of what it meets on other pages."""
     tex, name = e[0], e[1]
     icon = f'<img class="px" src="{ta(tex)}" style="width:44px;" />'
+    if tex in ("totem_of_the_end", "totem_of_the_beginning"):
+        face = _uri(vanilla_jar.open_image("textures/entity/enderman/enderman.png").convert("RGBA").crop((8, 8, 16, 16)))
+        aside = (f'<div class="abs" style="left:236px; top:-6px; display:flex; align-items:center; gap:4px;">'
+                 f'<img class="px" src="{face}" style="width:26px;" /><span class="num" style="font-size:22px; color:{T.ink};">?</span>'
+                 f'{page_tab("endermen", late=True)}</div>')
+        return entry(icon, *e[1:], aside=aside)
     if tex == "totem_of_keeping":
         soul = _uri(vanilla_jar.open_image("textures/block/soul_fire_0.png").convert("RGBA").crop((0, 0, 16, 16)))
         aside = (f'<div class="abs" style="left:186px; top:-6px; display:flex; align-items:center; gap:4px;">'

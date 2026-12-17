@@ -581,7 +581,7 @@ def stats(n: int = 2000) -> None:
 
 # ---------- blockstates and the scene ----------
 
-DEFAULTS = {"shape": "straight", "type": "bottom", "snowy": "false", "waterlogged": "false", "up": "true", "north": "none",
+DEFAULTS = {"axis": "y", "facing": "north", "shape": "straight", "type": "bottom", "snowy": "false", "waterlogged": "false", "up": "true", "north": "none",
             "east": "none", "south": "none", "west": "none", "half": "bottom", "moisture": "0", "lit": "false"}
 GLASSY = ("glass", "leaves")
 
@@ -593,9 +593,7 @@ def _blockstate(block: str) -> dict:
 
 def models_for(block: str, props: dict) -> list[tuple[str, int, int]]:
     """The jar's blockstate: (model, x, y) for a block with these properties (defaults filled in)."""
-    st = {**DEFAULTS, **{k: str(v) for k, v in props.items()}}
-    if block in ("end_rod",):
-        st.setdefault("facing", "up")
+    st = {**DEFAULTS, **({"facing": "up"} if block == "end_rod" else {}), **{k: str(v) for k, v in props.items()}}
     bs = _blockstate(block)
     out = []
     if "variants" in bs:
@@ -968,30 +966,19 @@ def one(name: str, **kw) -> EScene:
     return s
 
 
-def offering() -> EScene:
-    """A finished cairn's foot (its footing's edge) and the offering lying in the grass two blocks out."""
-    s = EScene("en_offer")
-    s.ground(-1, 4, -2, 2, depth=1)
-    for z in (-2, -1, 0, 1, 2):
-        s.block((-1, -1, z), "end_stone_bricks" if z % 3 else "end_stone")
-    s.block((-1, 0, 0), "purpur_pillar", axis="y")
-    s.lay((2, 0, 0), item_tex("totem_of_the_beginning"), -25, size=14)
-    return s
-
-
 def scenes():
-    big = dict(yawDeg=-35, pitchDeg=32, distance=110, target=[0, 22, 0], ortho=True, orthoScale=62)
-    formcam = dict(yawDeg=-35, pitchDeg=24, distance=110, target=[0, 30, 0], ortho=True, orthoScale=52)
-    growcam = dict(yawDeg=-35, pitchDeg=30, distance=110, target=[0, 20, 0], ortho=True, orthoScale=40)
-    padcam = dict(yawDeg=-35, pitchDeg=34, distance=110, target=[0, 12, 0], ortho=True, orthoScale=22)
-    small = dict(yawDeg=-35, pitchDeg=26, distance=110, target=[0, 10, 0], ortho=True, orthoScale=26)
-    figure = dict(yawDeg=-25, pitchDeg=10, distance=110, target=[0, -4, 0], ortho=True, orthoScale=26)
+    big = dict(yawDeg=-35, pitchDeg=32, distance=110, target=[0, 34, 0], ortho=True, orthoScale=104)
+    formcam = dict(yawDeg=-35, pitchDeg=24, distance=110, target=[0, 58, 0], ortho=True, orthoScale=78)
+    growcam = dict(yawDeg=-35, pitchDeg=30, distance=110, target=[0, 30, 0], ortho=True, orthoScale=74)
+    padcam = dict(yawDeg=-35, pitchDeg=30, distance=110, target=[0, 26, 0], ortho=True, orthoScale=66)
+    small = dict(yawDeg=-35, pitchDeg=26, distance=110, target=[0, 22, 0], ortho=True, orthoScale=42)
+    figure = dict(yawDeg=-25, pitchDeg=10, distance=110, target=[0, 22, 0], ortho=True, orthoScale=34)
     out = [(hero(), big, 0.5, 1800)]
     out += [(form(f), formcam, 0.5, 700) for f in FORMS]
     out += [(stage(k), growcam, 0.5, 800) for k in range(4)]
     out += [(pad("en_pad_item", "rotten_flesh"), padcam, 1.0, 700), (pad("en_pad_stare", "rotten_flesh", "stare"), padcam, 1.0, 700),
             (pad("en_pad_gone", None), padcam, 1.0, 700), (pad("en_pad_answer", "ender_pearl", "courier"), padcam, 1.0, 700)]
-    out += [(mend(), small, 1.0, 800), (trample(), small, 1.0, 800), (offering(), small, 1.0, 700)]
+    out += [(mend(), small, 1.0, 800), (trample(), small, 1.0, 800)]
     out += [(one("en_angry", creepy=True), figure, 1.0, 700), (one("en_busy", carry="purpur_pillar"), figure, 1.0, 700),
             (one("en_calm"), figure, 1.0, 700)]
     return out

@@ -25,7 +25,7 @@ REPO = HERE.parents[1]
 RENDERS = ["render_blocks", "render_carved_blocks", "render_vault_blocks", "render_golems", "render_tether",
            "render_totems", "render_bosses", "poses_stoker", "poses_scuttler", "poses_tether",
            "poses_wither_captain", "poses_boss_piglin",
-           "poses_treasures", "poses_gems", "poses_soulfire", "poses_undead", "poses_lava_fishing", "poses_creepers_drowned", "poses_graveyards", "poses_camps", "poses_beacons_mining", "poses_spiders_slimes", "poses_fabricators"]
+           "poses_treasures", "poses_gems", "poses_soulfire", "poses_undead", "poses_lava_fishing", "poses_creepers_drowned", "poses_graveyards", "poses_camps", "poses_beacons_mining", "poses_spiders_slimes", "poses_fabricators", "poses_endermen"]
 SPREADS = {
     "amethyst": "tunic_amethyst", "stoker": "tunic_stoker", "scuttler": "tunic_scuttler", "tether": "tunic_tether",
     "wither_captain": "tunic_wither_captain", "boss_piglin": "tunic_boss_piglin",
@@ -35,7 +35,7 @@ SPREADS = {
     "creepers_drowned": "tunic_creepers_drowned", "graveyards": "tunic_graveyards",
     "camps": "tunic_camps", "beacons_mining": "tunic_beacons_mining",
     "spiders_slimes": "tunic_spiders_slimes", "beginning": "tunic_beginning",
-    "fabricators": "tunic_fabricators",
+    "fabricators": "tunic_fabricators", "endermen": "tunic_endermen",
 }
 
 

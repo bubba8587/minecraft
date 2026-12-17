@@ -156,6 +156,12 @@ LINKS: list[Link] = [
     Link('fabricator_map', 'fabricators', 'camps',
          'expert cartographers sell a Fabricator explorer map (20 emeralds and a compass)',
          'specs/monster-camps/placement-and-maps.md'),
+    Link('cairn_beginning', 'endermen', 'totems',
+         'three in ten finished cairns leave a Totem of the Beginning, once ever',
+         'specs/endermen/ripple-and-pulse.md "Cairn offerings" (OFFERING_SHARE); specs/totems-artifacts/beginning.md'),
+    Link('end_kin', 'endermen', 'totems',
+         'held, the Totem of the End makes endermen treat you as kin, cairn anger included',
+         'specs/totems-artifacts/end.md'),
 ]
 
 
