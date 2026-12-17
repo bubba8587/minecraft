@@ -29,6 +29,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jspecify.annotations.Nullable;
@@ -113,7 +114,7 @@ public class ScuttlerNetwork extends SavedData {
 		ACTIVE_CEILINGS.clear();
 	}
 
-	/** Expires temporary confirmation glows on ceiling runes and resolves delayed patch-address conflicts. */
+	/** Expires carve glows, resolves due address conflicts, and every so often re-checks rune glows against the network. */
 	public static void tick(ServerLevel level) {
 		long now = level.getGameTime();
 		ResourceKey<Level> dim = level.dimension();
@@ -148,6 +149,46 @@ public class ScuttlerNetwork extends SavedData {
 				}
 			}
 		}
+		if (now % WorldTweaksTuning.SCUTTLER_GLOW_SWEEP_TICKS == 0) {
+			get(level).sweepGlows(level);
+		}
+	}
+
+	/** Puts every loaded registered patch's runes, and its stations' ceiling runes, in the glow the network says they have. */
+	private void sweepGlows(ServerLevel level) {
+		int scan = stationScan();
+		for (PatchEntry e : List.copyOf(this.patches.values())) {
+			if (!ScuttlerStations.stationsLoaded(level, e.corner)) {
+				continue;
+			}
+			this.refreshPatchGlow(level, e.corner);
+			Map<BlockPos, @Nullable BlockPos> stray = new HashMap<>();
+			for (ScuttlerRunes.Face f : ScuttlerRunes.near(level, e.corner, scan)) {
+				if (f.face() == Direction.DOWN && f.lit() && !isCeilingActive(level, f.pos()) && !hasTempGlow(level, f.pos())
+						&& isStationCeiling(level, e.corner, f.pos())) {
+					stray.put(f.pos(), null);
+				}
+			}
+			ScuttlerRunes.lightAll(level, Direction.DOWN, false, stray, false);
+		}
+	}
+
+	private static boolean isStationCeiling(ServerLevel level, BlockPos corner, BlockPos ceiling) {
+		BlockPos spot = ScuttlerStations.barrelSpotUnder(level, ceiling);
+		return spot != null && ScuttlerStations.inStationRange(corner, spot);
+	}
+
+	private static boolean hasTempGlow(ServerLevel level, BlockPos pos) {
+		for (TimedGlow g : TEMP_GLOWS) {
+			if (g.dimension().equals(level.dimension()) && g.pos().equals(pos)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static int stationScan() {
+		return WorldTweaksTuning.SCUTTLER_STATION_RADIUS + WorldTweaksTuning.SCUTTLER_CEILING_MAX + WorldTweaksTuning.SCUTTLER_PATCH_HEIGHT + 1;
 	}
 
 	// --- Rune carve & clear hooks ---
@@ -164,7 +205,6 @@ public class ScuttlerNetwork extends SavedData {
 	/** Called when a block with runes is broken or replaced. */
 	public static void onCleared(ServerLevel level, BlockPos pos) {
 		ScuttlerNetwork net = get(level);
-		// Re-check any registered patch that contained pos or is within station range of pos.
 		List<BlockPos> affected = new ArrayList<>();
 		int ceilingSpan = WorldTweaksTuning.SCUTTLER_STATION_RADIUS + WorldTweaksTuning.SCUTTLER_CEILING_MAX + 2;
 		for (BlockPos corner : net.patches.keySet()) {
@@ -184,24 +224,25 @@ public class ScuttlerNetwork extends SavedData {
 	private void handleCeilingCarve(ServerLevel level, BlockPos ceilingPos) {
 		int rune = ScuttlerRunes.at(level, ceilingPos, Direction.DOWN);
 		BlockPos spot = rune >= 0 ? ScuttlerStations.barrelSpotUnder(level, ceilingPos) : null;
-		BlockPos nearPatch = spot != null
-				? ScuttlerStations.findNearestPatch(level, spot, WorldTweaksTuning.SCUTTLER_STATION_RADIUS, false, p -> false)
-				: null;
-		if (nearPatch != null && spot != null && ScuttlerStations.inStationRange(nearPatch, spot)) {
-			this.refreshBarrels(level, nearPatch);
-			// Brief confirmation glow with enchanting glyphs dropping to the barrel spot + sculk click.
-			Map<BlockPos, @Nullable BlockPos> one = new HashMap<>();
-			one.put(ceilingPos.immutable(), spot);
-			ScuttlerRunes.lightAll(level, Direction.DOWN, true, one, false);
-			TEMP_GLOWS.removeIf(g -> g.dimension().equals(level.dimension()) && g.pos().equals(ceilingPos) && g.face() == Direction.DOWN);
-			TEMP_GLOWS.add(new TimedGlow(level.dimension(), ceilingPos.immutable(), Direction.DOWN,
-					level.getGameTime() + WorldTweaksTuning.SCUTTLER_CARVE_GLOW_TICKS));
-			level.sendParticles(ParticleTypes.SCULK_CHARGE_POP, spot.getX() + 0.5, spot.getY() + 0.15, spot.getZ() + 0.5, 8, 0.2, 0.05, 0.2, 0.01);
-			level.playSound(null, ceilingPos.getX() + 0.5, ceilingPos.getY() + 0.5, ceilingPos.getZ() + 0.5,
-					SoundEvents.SCULK_CLICKING, SoundSource.BLOCKS, 0.8F, 1.2F);
-			return;
+		if (spot != null) {
+			BlockPos served = this.servingPatch(level, ceilingPos, spot);
+			if (served != null) {
+				this.refreshBarrels(level, served);
+				Map<BlockPos, @Nullable BlockPos> one = new HashMap<>();
+				one.put(ceilingPos.immutable(), spot);
+				ScuttlerRunes.lightAll(level, Direction.DOWN, true, one, false);
+				TEMP_GLOWS.removeIf(g -> g.dimension().equals(level.dimension()) && g.pos().equals(ceilingPos) && g.face() == Direction.DOWN);
+				TEMP_GLOWS.add(new TimedGlow(level.dimension(), ceilingPos.immutable(), Direction.DOWN,
+						level.getGameTime() + WorldTweaksTuning.SCUTTLER_CARVE_GLOW_TICKS));
+				level.sendParticles(ParticleTypes.SCULK_CHARGE_POP, spot.getX() + 0.5, spot.getY() + 0.15, spot.getZ() + 0.5, 8, 0.2, 0.05, 0.2, 0.01);
+				level.playSound(null, ceilingPos.getX() + 0.5, ceilingPos.getY() + 0.5, ceilingPos.getZ() + 0.5,
+						SoundEvents.SCULK_CLICKING, SoundSource.BLOCKS, 0.8F, 1.2F);
+				return;
+			}
+			if (ScuttlerStations.findNearestPatch(level, spot, WorldTweaksTuning.SCUTTLER_STATION_RADIUS, false, p -> false) != null) {
+				this.notServed(level, ceilingPos);
+			}
 		}
-		// Rune cleared or moved out of range: refresh any nearby registered patch's cached barrel list.
 		int span = WorldTweaksTuning.SCUTTLER_STATION_RADIUS + WorldTweaksTuning.SCUTTLER_CEILING_MAX + 2;
 		for (BlockPos corner : List.copyOf(this.patches.keySet())) {
 			if (Math.abs(ceilingPos.getX() - corner.getX()) <= span && Math.abs(ceilingPos.getZ() - corner.getZ()) <= span) {
@@ -210,9 +251,50 @@ public class ScuttlerNetwork extends SavedData {
 		}
 	}
 
-	/** Re-syncs the 2x2 sculk patch containing {@code sculkPos} (and removes stale overlapping entries). */
+	/** A carved 2x2 patch whose stations (at most 8) include this ceiling rune, registered ones first; null if none serves it. */
+	private @Nullable BlockPos servingPatch(ServerLevel level, BlockPos ceilingPos, BlockPos spot) {
+		List<BlockPos> candidates = new ArrayList<>();
+		for (BlockPos corner : this.patches.keySet()) {
+			if (ScuttlerStations.inStationRange(corner, spot)) {
+				candidates.add(corner);
+			}
+		}
+		BlockPos nearest = ScuttlerStations.findNearestPatch(level, spot, WorldTweaksTuning.SCUTTLER_STATION_RADIUS, true, p -> false);
+		if (nearest != null && !candidates.contains(nearest)) {
+			candidates.add(nearest);
+		}
+		for (BlockPos corner : candidates) {
+			if (!ScuttlerStations.stationsLoaded(level, corner)) {
+				continue;
+			}
+			for (ScuttlerStations.BarrelStation s : ScuttlerStations.barrelStations(level, corner)) {
+				if (s.ceiling().equals(ceilingPos)) {
+					return corner;
+				}
+			}
+		}
+		return null;
+	}
+
+	/** A ceiling rune by a patch that won't serve it (past the 8 spots, or out of range): stays dim, with a puff of smoke. */
+	private void notServed(ServerLevel level, BlockPos ceilingPos) {
+		TEMP_GLOWS.removeIf(g -> g.dimension().equals(level.dimension()) && g.pos().equals(ceilingPos) && g.face() == Direction.DOWN);
+		if (!isCeilingActive(level, ceilingPos)) {
+			Map<BlockPos, @Nullable BlockPos> one = new HashMap<>();
+			one.put(ceilingPos.immutable(), null);
+			ScuttlerRunes.lightAll(level, Direction.DOWN, false, one, false);
+		}
+		level.sendParticles(ParticleTypes.SMOKE, ceilingPos.getX() + 0.5, ceilingPos.getY() - 0.1, ceilingPos.getZ() + 0.5, 8, 0.2, 0.05, 0.2, 0.01);
+		level.playSound(null, ceilingPos.getX() + 0.5, ceilingPos.getY() + 0.5, ceilingPos.getZ() + 0.5,
+				SoundEvents.SCULK_CLICKING_STOP, SoundSource.BLOCKS, 0.8F, 0.7F);
+	}
+
+	/** Re-syncs the 2x2 sculk patch containing {@code sculkPos} after a carve (restarting any conflict grace window there). */
 	public void syncSculkBlock(ServerLevel level, BlockPos sculkPos) {
 		Set<List<Integer>> addressesToRefresh = new HashSet<>();
+		for (BlockPos off : new BlockPos[] {BlockPos.ZERO, new BlockPos(-1, 0, 0), new BlockPos(0, 0, -1), new BlockPos(-1, 0, -1)}) {
+			cancelConflict(level.dimension(), sculkPos.offset(off));
+		}
 		for (BlockPos existing : List.copyOf(this.patches.keySet())) {
 			if (contains(existing, sculkPos)) {
 				PatchEntry e = this.patches.get(existing);
@@ -237,54 +319,71 @@ public class ScuttlerNetwork extends SavedData {
 
 	/** Re-validates a patch at {@code corner}, updating its address, cached barrels, and glow state. */
 	public void syncPatch(ServerLevel level, BlockPos corner) {
-		if (!level.isLoaded(corner)) {
+		if (!ScuttlerStations.patchLoaded(level, corner)) {
 			return;
 		}
 		PatchEntry old = this.patches.get(corner);
 		List<Integer> oldAddr = old != null ? old.address : List.of();
 		if (!ScuttlerStations.hasSculkBase(level, corner)) {
 			cancelConflict(level.dimension(), corner);
-			if (old != null) {
-				this.patches.remove(corner);
-				this.setDirty();
-				this.refreshAddressGlow(level, oldAddr);
-			}
+			this.drop(level, corner, oldAddr);
+			return;
+		}
+		BlockPos overlap = this.registeredOverlap(corner);
+		if (overlap != null) {
+			cancelConflict(level.dimension(), corner);
+			this.drop(level, corner, oldAddr);
+			this.refreshPatchGlow(level, overlap);
 			return;
 		}
 		List<Integer> address = ScuttlerStations.patchAddress(level, corner);
 		if (address.isEmpty()) {
 			cancelConflict(level.dimension(), corner);
-			if (old != null) {
-				this.patches.remove(corner);
-				this.setDirty();
-				this.refreshAddressGlow(level, oldAddr);
-			}
+			this.drop(level, corner, oldAddr);
 			this.refreshPatchGlow(level, corner);
 			return;
 		}
 		if (this.countOthersWithAddress(corner, address) >= WorldTweaksTuning.SCUTTLER_MAX_PATCHES_PER_ADDRESS) {
-			if (old != null) {
-				this.patches.remove(corner);
-				this.setDirty();
-				this.refreshAddressGlow(level, oldAddr);
-			}
+			this.drop(level, corner, oldAddr);
 			this.refreshPatchGlow(level, corner);
-			scheduleConflict(level.dimension(), corner, level.getGameTime() + WorldTweaksTuning.SCUTTLER_CONFLICT_DELAY_TICKS);
+			if (!isConflictPending(level.dimension(), corner)) {
+				PENDING_CONFLICTS.add(new PendingConflict(level.dimension(), corner.immutable(),
+						level.getGameTime() + WorldTweaksTuning.SCUTTLER_CONFLICT_DELAY_TICKS));
+			}
 			return;
 		}
 		cancelConflict(level.dimension(), corner);
-		List<Integer> barrels = distinctBarrelRunes(level, corner);
+		List<Integer> barrels = ScuttlerStations.stationsLoaded(level, corner) ? distinctBarrelRunes(level, corner)
+				: old != null ? old.barrelRunes : List.of();
 		if (old == null) {
 			this.patches.put(corner.immutable(), new PatchEntry(corner.immutable(), address, Optional.empty(), barrels));
-		} else {
+			this.setDirty();
+		} else if (!old.address.equals(address) || !old.barrelRunes.equals(barrels)) {
 			old.address = address;
 			old.barrelRunes = barrels;
+			this.setDirty();
 		}
-		this.setDirty();
 		if (!oldAddr.isEmpty() && !oldAddr.equals(address)) {
 			this.refreshAddressGlow(level, oldAddr);
 		}
 		this.refreshAddressGlow(level, address);
+	}
+
+	private void drop(ServerLevel level, BlockPos corner, List<Integer> oldAddr) {
+		if (this.patches.remove(corner) != null) {
+			this.setDirty();
+			this.refreshAddressGlow(level, oldAddr);
+		}
+	}
+
+	/** Another registered patch sharing a block with this one, or null. */
+	private @Nullable BlockPos registeredOverlap(BlockPos corner) {
+		for (BlockPos other : this.patches.keySet()) {
+			if (!other.equals(corner) && ScuttlerStations.overlaps(other, corner)) {
+				return other;
+			}
+		}
+		return null;
 	}
 
 	private int countOthersWithAddress(BlockPos corner, List<Integer> address) {
@@ -307,9 +406,13 @@ public class ScuttlerNetwork extends SavedData {
 		return used;
 	}
 
-	private static void scheduleConflict(ResourceKey<Level> dim, BlockPos corner, long resolveAt) {
-		cancelConflict(dim, corner);
-		PENDING_CONFLICTS.add(new PendingConflict(dim, corner.immutable(), resolveAt));
+	private static boolean isConflictPending(ResourceKey<Level> dim, BlockPos corner) {
+		for (PendingConflict c : PENDING_CONFLICTS) {
+			if (c.dimension().equals(dim) && c.corner().equals(corner)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static void cancelConflict(ResourceKey<Level> dim, BlockPos corner) {
@@ -317,14 +420,16 @@ public class ScuttlerNetwork extends SavedData {
 	}
 
 	private void resolveConflict(ServerLevel level, BlockPos corner) {
-		if (!level.isLoaded(corner) || !ScuttlerStations.hasSculkBase(level, corner)) {
+		if (!ScuttlerStations.patchLoaded(level, corner) || !ScuttlerStations.hasSculkBase(level, corner)) {
 			return;
 		}
 		List<Integer> address = ScuttlerStations.patchAddress(level, corner);
-		if (address.isEmpty() || this.countOthersWithAddress(corner, address) < WorldTweaksTuning.SCUTTLER_MAX_PATCHES_PER_ADDRESS) {
+		if (address.isEmpty() || this.registeredOverlap(corner) != null
+				|| this.countOthersWithAddress(corner, address) < WorldTweaksTuning.SCUTTLER_MAX_PATCHES_PER_ADDRESS) {
+			this.syncPatch(level, corner);
 			return;
 		}
-		int[] pattern = pickUnusedPattern(this.usedAddresses());
+		int[] pattern = pickUnusedPattern(this.usedAddresses(), ScuttlerRunes.runeCount());
 		if (pattern == null) {
 			return;
 		}
@@ -341,15 +446,15 @@ public class ScuttlerNetwork extends SavedData {
 		this.syncPatch(level, corner);
 	}
 
-	/** First unused 2x2 rune pattern (NW, NE, SW, SE): tries the curated list, then scans all 4-rune combos. */
-	public static int @Nullable [] pickUnusedPattern(Set<List<Integer>> usedAddresses) {
+	/** First unused 2x2 rune pattern (NW, NE, SW, SE) of runes 0 to {@code runeCount} - 1: the curated list, then every 4-rune combo. */
+	public static int @Nullable [] pickUnusedPattern(Set<List<Integer>> usedAddresses, int runeCount) {
 		for (int[] pattern : SUGGESTED_PATTERNS) {
 			List<Integer> sorted = List.of(pattern[0], pattern[1], pattern[2], pattern[3]).stream().sorted().toList();
-			if (!usedAddresses.contains(sorted)) {
+			if (sorted.getLast() < runeCount && !usedAddresses.contains(sorted)) {
 				return pattern.clone();
 			}
 		}
-		int n = WorldTweaksTuning.SCUTTLER_RUNE_COUNT;
+		int n = runeCount;
 		int total = n * n * n * n;
 		for (int code = 0; code < total; code++) {
 			int d = code % n;
@@ -368,7 +473,7 @@ public class ScuttlerNetwork extends SavedData {
 
 	/** Refreshes the cached barrel rune list for a registered patch. */
 	public void refreshBarrels(ServerLevel level, BlockPos corner) {
-		if (!level.isLoaded(corner)) {
+		if (!ScuttlerStations.stationsLoaded(level, corner)) {
 			return;
 		}
 		PatchEntry entry = this.patches.get(corner);
@@ -393,18 +498,31 @@ public class ScuttlerNetwork extends SavedData {
 
 	// --- Scuttler assignment & traversal glow ---
 
-	/** Assigns a Scuttler to its home patch (creating/syncing the entry if carved) and updates patch glow. */
-	public void assignScuttler(ServerLevel level, BlockPos corner, UUID scuttlerId) {
-		this.syncPatch(level, corner);
+	/** Whether this Scuttler may take the patch: nobody holds it, it does, or its holder is gone (not loaded, not underground). */
+	public boolean canClaim(ServerLevel level, BlockPos corner, UUID scuttlerId) {
 		PatchEntry entry = this.patches.get(corner);
-		if (entry == null) {
-			return;
+		if (entry == null || entry.scuttler.isEmpty() || entry.scuttler.get().equals(scuttlerId)) {
+			return true;
 		}
-		if (entry.scuttler.isEmpty() || !entry.scuttler.get().equals(scuttlerId)) {
+		UUID holder = entry.scuttler.get();
+		boolean present = level.getEntity(holder) instanceof ScuttlerGolem g && g.isAlive() && corner.equals(g.homePatch())
+				|| ScuttlerTransit.get(level).find(holder) != null;
+		return !present;
+	}
+
+	/** Assigns a Scuttler to its home patch (creating/syncing the entry if carved); false if another Scuttler holds it. */
+	public boolean assignScuttler(ServerLevel level, BlockPos corner, UUID scuttlerId) {
+		this.syncPatch(level, corner);
+		if (!this.canClaim(level, corner, scuttlerId)) {
+			return false;
+		}
+		PatchEntry entry = this.patches.get(corner);
+		if (entry != null && (entry.scuttler.isEmpty() || !entry.scuttler.get().equals(scuttlerId))) {
 			entry.scuttler = Optional.of(scuttlerId);
 			this.setDirty();
 			this.refreshAddressGlow(level, entry.address);
 		}
+		return true;
 	}
 
 	/** Unassigns a Scuttler from its home patch (on death, lead away, or reassignment) and updates patch glow. */
@@ -477,7 +595,7 @@ public class ScuttlerNetwork extends SavedData {
 		return byCeiling != null && !byCeiling.getOrDefault(ceiling, Set.of()).isEmpty();
 	}
 
-	/** Whether a patch is fully set up: has at least one partner with the same address, and at least one of them has a Scuttler. */
+	/** Whether a patch is fully set up: a partner with the same address exists and one of the pair has a Scuttler (it carries both ways). */
 	public boolean isSystemReady(BlockPos corner) {
 		PatchEntry entry = this.patches.get(corner);
 		if (entry == null || entry.address.isEmpty()) {
@@ -488,9 +606,7 @@ public class ScuttlerNetwork extends SavedData {
 		for (PatchEntry other : this.patches.values()) {
 			if (!other.corner.equals(corner) && other.address.equals(entry.address)) {
 				hasPartner = true;
-				if (other.scuttler.isPresent()) {
-					staffed = true;
-				}
+				staffed |= other.scuttler.isPresent();
 			}
 		}
 		return hasPartner && staffed;
@@ -508,12 +624,9 @@ public class ScuttlerNetwork extends SavedData {
 		}
 	}
 
-	/**
-	 * Updates the top sculk runes of {@code corner}: glowing while unassigned/unlinked OR while a Scuttler is
-	 * actively traversing it; dim once assigned and linked while idle.
-	 */
+	/** Lights a patch's top runes while it isn't set up or a Scuttler is digging through it; dims them otherwise. */
 	public void refreshPatchGlow(ServerLevel level, BlockPos corner) {
-		if (!level.isLoaded(corner)) {
+		if (!ScuttlerStations.patchLoaded(level, corner)) {
 			return;
 		}
 		boolean shouldLit = isPatchTraversing(level, corner) || !this.isSystemReady(corner);
@@ -572,11 +685,19 @@ public class ScuttlerNetwork extends SavedData {
 		return this.patches.get(corner);
 	}
 
-	/** Clears all registered patches (tests). */
-	public void clearAllPatches() {
-		this.patches.clear();
-		PENDING_CONFLICTS.clear();
-		this.setDirty();
+	/** Forgets every patch, pending conflict, glow timer and traveller inside {@code box} (tests clean up with it). */
+	public static void forgetIn(ServerLevel level, BoundingBox box) {
+		ResourceKey<Level> dim = level.dimension();
+		ScuttlerNetwork net = get(level);
+		if (net.patches.keySet().removeIf(box::isInside)) {
+			net.setDirty();
+		}
+		PENDING_CONFLICTS.removeIf(c -> c.dimension().equals(dim) && box.isInside(c.corner()));
+		TEMP_GLOWS.removeIf(g -> g.dimension().equals(dim) && box.isInside(g.pos()));
+		for (Map<BlockPos, Set<UUID>> byPos : List.of(ACTIVE_PATCHES.getOrDefault(dim, new HashMap<>()), ACTIVE_CEILINGS.getOrDefault(dim, new HashMap<>()))) {
+			byPos.keySet().removeIf(box::isInside);
+		}
+		ScuttlerTransit.get(level).forgetIn(box);
 	}
 
 	private static boolean contains(BlockPos corner, BlockPos pos) {

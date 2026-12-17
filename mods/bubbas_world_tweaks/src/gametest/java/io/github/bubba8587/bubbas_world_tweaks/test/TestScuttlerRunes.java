@@ -7,10 +7,13 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.bubba8587.bubbas_world_tweaks.api.ScuttlerRunes;
+import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerNetwork;
+import io.github.bubba8587.shared.test.TestCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /** In-memory ScuttlerRunes backend for World Tweaks standalone game tests (Totems & Artifacts provides the real one). */
@@ -23,15 +26,34 @@ public final class TestScuttlerRunes implements ScuttlerRunes.Provider {
 
 	private static final TestScuttlerRunes INSTANCE = new TestScuttlerRunes();
 	private final Map<Key, Entry> entries = new HashMap<>();
+	/** The Chisel's backend it stands in for: the rune count comes from there. */
+	private ScuttlerRunes.@Nullable Provider chisel;
 
 	private TestScuttlerRunes() {
 	}
 
 	public static TestScuttlerRunes install() {
 		if (ScuttlerRunes.provider() != INSTANCE) {
+			INSTANCE.chisel = ScuttlerRunes.provider();
 			ScuttlerRunes.register(INSTANCE);
+			TestCleanup.onAreaWipe(TestScuttlerRunes::forgetIn);
 		}
 		return INSTANCE;
+	}
+
+	/** Forgets the runes and the Scuttler network's patches inside a finished test's area. */
+	public static void forgetIn(ServerLevel level, BoundingBox box) {
+		INSTANCE.entries.keySet().removeIf(k -> box.isInside(k.pos()));
+		ScuttlerNetwork.forgetIn(level, box);
+	}
+
+	/** Lights or dims one rune directly, as a stale glow left from before a restart would be. */
+	public static void setLit(BlockPos pos, Direction face, boolean lit) {
+		Key k = new Key(pos.immutable(), face);
+		Entry old = INSTANCE.entries.get(k);
+		if (old != null) {
+			INSTANCE.entries.put(k, new Entry(old.rune(), lit, null));
+		}
 	}
 
 	public static void clearArea(BlockPos origin, int size) {
@@ -66,6 +88,11 @@ public final class TestScuttlerRunes implements ScuttlerRunes.Provider {
 	public static boolean isLit(BlockPos pos, Direction face) {
 		Entry e = INSTANCE.entries.get(new Key(pos.immutable(), face));
 		return e != null && e.lit();
+	}
+
+	@Override
+	public int runeCount() {
+		return this.chisel != null ? this.chisel.runeCount() : 0;
 	}
 
 	@Override

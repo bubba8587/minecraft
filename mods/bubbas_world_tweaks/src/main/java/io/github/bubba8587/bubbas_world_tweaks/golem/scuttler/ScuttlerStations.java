@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Rune-addressed Scuttler stations: 2x2 sculk patches carved with 1-4 runes as patch addresses, ceiling runes 2-5
+ * Rune-addressed Scuttler stations: 2x2 sculk patches carved with all 4 runes as patch addresses, ceiling runes 2-5
  * blocks above floor barrel spots within 5 blocks of a patch, ready-barrel checks, and stand spots.
  */
 public final class ScuttlerStations {
@@ -125,37 +125,54 @@ public final class ScuttlerStations {
 		return best;
 	}
 
-	/** Nearest valid 2x2 sculk patch within {@code radius}; prefers patches with a carved address when {@code requireCarved} is false. */
+	/** Nearest clear 2x2 sculk patch within {@code radius}: a carved one (all 4 runes) first, then any unless {@code requireCarved}. */
 	public static @Nullable BlockPos findNearestPatch(Level level, BlockPos centre, int radius, boolean requireCarved, Predicate<BlockPos> skip) {
-		Set<BlockPos> seen = new HashSet<>();
-		BlockPos bestCarved = null;
-		double bestCarvedDist = Double.MAX_VALUE;
-		BlockPos bestAny = null;
-		double bestAnyDist = Double.MAX_VALUE;
-		for (BlockPos pos : BlockPos.betweenClosed(
-				centre.offset(-radius, -WorldTweaksTuning.SCUTTLER_PATCH_HEIGHT, -radius),
-				centre.offset(radius, WorldTweaksTuning.SCUTTLER_PATCH_HEIGHT, radius))) {
-			if (!level.getBlockState(pos).is(Blocks.SCULK)) {
-				continue;
-			}
-			for (BlockPos off : CORNER_OFFSETS) {
-				BlockPos corner = pos.offset(off).immutable();
-				if (!seen.add(corner) || skip.test(corner) || !isPatch(level, corner)) {
-					continue;
-				}
-				double d = corner.offset(1, 0, 1).distSqr(centre);
-				boolean carved = !patchAddress(level, corner).isEmpty();
-				if (carved && d < bestCarvedDist) {
-					bestCarved = corner;
-					bestCarvedDist = d;
-				}
-				if (!requireCarved && d < bestAnyDist) {
-					bestAny = corner;
-					bestAnyDist = d;
-				}
-			}
+		if (!level.hasChunksAt(centre.offset(-radius - 1, 0, -radius - 1), centre.offset(radius + 1, 0, radius + 1))) {
+			return null;
 		}
-		return bestCarved != null ? bestCarved : bestAny;
+		BlockPos carved = nearestPatch(level, centre, radius, c -> !skip.test(c) && !patchAddress(level, c).isEmpty());
+		if (carved != null || requireCarved) {
+			return carved;
+		}
+		return nearestPatch(level, centre, radius, c -> !skip.test(c));
+	}
+
+	private static @Nullable BlockPos nearestPatch(Level level, BlockPos centre, int radius, Predicate<BlockPos> accept) {
+		BlockPos[] best = {null};
+		double[] bestDist = {Double.MAX_VALUE};
+		Set<BlockPos> seen = new HashSet<>();
+		level.findBlocksInBoxByManhattanDistance(centre, radius, WorldTweaksTuning.SCUTTLER_PATCH_HEIGHT)
+				.filterState(state -> state.is(Blocks.SCULK))
+				.forEach((pos, state) -> {
+					for (BlockPos off : CORNER_OFFSETS) {
+						BlockPos corner = pos.offset(off);
+						if (!seen.add(corner) || !isPatch(level, corner) || !accept.test(corner)) {
+							continue;
+						}
+						double d = corner.offset(1, 0, 1).distSqr(centre);
+						if (d < bestDist[0]) {
+							best[0] = corner.immutable();
+							bestDist[0] = d;
+						}
+					}
+				});
+		return best[0];
+	}
+
+	/** Whether the 2x2 patch's own blocks are all in loaded chunks. */
+	public static boolean patchLoaded(Level level, BlockPos corner) {
+		return level.hasChunksAt(corner, corner.offset(1, 0, 1));
+	}
+
+	/** Whether every block its barrel stations could use is in loaded chunks. */
+	public static boolean stationsLoaded(Level level, BlockPos corner) {
+		int r = WorldTweaksTuning.SCUTTLER_STATION_RADIUS + 1;
+		return level.hasChunksAt(corner.offset(-r, 0, -r), corner.offset(r + 1, 0, r + 1));
+	}
+
+	/** Whether two 2x2 patches share a block. */
+	public static boolean overlaps(BlockPos a, BlockPos b) {
+		return a.getY() == b.getY() && Math.abs(a.getX() - b.getX()) <= 1 && Math.abs(a.getZ() - b.getZ()) <= 1;
 	}
 
 	// --- Ceiling-above-barrel stations ---
@@ -345,6 +362,15 @@ public final class ScuttlerStations {
 			}
 		}
 		return spots;
+	}
+
+	/** Where a Scuttler stranded under a dead patch comes up: the nearest free spot by it, else the top of its column. */
+	public static BlockPos besideSpot(Level level, BlockPos corner) {
+		BlockPos middle = corner.offset(1, 1, 1);
+		return level.findBlocksInBoxByManhattanDistance(middle, 3, 2)
+				.findFirst((pos, state) -> canStand(level, pos) && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty())
+				.map(BlockPos::immutable)
+				.orElseGet(() -> level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle));
 	}
 
 	private static boolean canStand(Level level, BlockPos spot) {

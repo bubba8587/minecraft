@@ -20,6 +20,11 @@ public final class ScuttlerRunesBridge {
 	public static void initialize() {
 		ScuttlerRunes.register(new ScuttlerRunes.Provider() {
 			@Override
+			public int runeCount() {
+				return RuneCarvings.RUNES;
+			}
+
+			@Override
 			public int at(Level level, BlockPos pos, Direction face) {
 				return RuneCarvings.at(level, pos, face);
 			}

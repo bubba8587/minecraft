@@ -131,7 +131,6 @@ public final class WorldTweaksTuning {
 	public static final int SCUTTLER_PAUSE_TICKS = 25;
 	/** How far from a 2x2 sculk patch (across, and up or down) its barrel stations may sit. */
 	public static final int SCUTTLER_STATION_RADIUS = 5;
-	public static final int SCUTTLER_PATCH_RADIUS = 5;
 	/** Ceiling rune height above a barrel's floor spot (min 2 = 1 air block above barrel; max 5 = 4 air blocks). */
 	public static final int SCUTTLER_CEILING_MIN = 2;
 	public static final int SCUTTLER_CEILING_MAX = 5;
@@ -142,7 +141,8 @@ public final class WorldTweaksTuning {
 	/** Strict 1-to-1 pairing: at most two 2x2 sculk patches may share an address; a third is reassigned after this grace delay (ticks). */
 	public static final int SCUTTLER_MAX_PATCHES_PER_ADDRESS = 2;
 	public static final int SCUTTLER_CONFLICT_DELAY_TICKS = 25;
-	public static final int SCUTTLER_RUNE_COUNT = 16;
+	/** How often patch and ceiling rune glows are re-checked against what the network knows (ticks). */
+	public static final int SCUTTLER_GLOW_SWEEP_TICKS = 100;
 	/** How long it waits with a barrel (at a blocked drop-off, for a patch, to put it back) before bringing it back or setting it down beside itself. */
 	public static final int SCUTTLER_RETURN_TICKS = 400;
 	public static final int SCUTTLER_PATCH_HEIGHT = 2;
@@ -151,6 +151,8 @@ public final class WorldTweaksTuning {
 	/** How often it checks its stations, a blocked drop-off, and an unloaded arrival chunk (ticks). */
 	public static final int SCUTTLER_CHECK_TICKS = 10;
 	public static final int SCUTTLER_UNLOADED_RECHECK_TICKS = 20;
+	/** Underground with no clear patch by its destination this long (loaded ticks), it comes up beside the dead patch. */
+	public static final int SCUTTLER_STRANDED_TICKS = 400;
 	/** A walk gives up after this long; a patch or station it can't path to this many times is skipped this long. */
 	public static final int SCUTTLER_WALK_TICKS = 400;
 	public static final int SCUTTLER_WALK_FAILS = 4;

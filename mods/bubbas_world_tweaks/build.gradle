@@ -3,9 +3,10 @@ plugins {
 }
 apply from: rootProject.file('gradle/fabric-mod.gradle')
 
-// Requires Bubba's Reworked Mobs (Soulfire, Soulguard, Soulfire Blazes: soullava/SoulfireHook) and Extra Recipes (the
-// glider's geyser rides) (B22 oneModSet; fabric.mod.json depends, which also puts them on the dev game's classpath:
-// gradle/bubbas-deps.gradle). Compiled against Reworked Mobs.
+// Requires Bubba's Reworked Mobs (Soulfire, Soulguard, Soulfire Blazes: soullava/SoulfireHook), Extra Recipes (the
+// glider's geyser rides) and Totems & Artifacts (the Chisel runes of Scuttler stations, through api/ScuttlerRunes) (B22
+// oneModSet; fabric.mod.json depends, which also puts them on the dev game's classpath: gradle/bubbas-deps.gradle).
+// Compiled against Reworked Mobs only: Totems & Artifacts compiles against this mod.
 dependencies {
 	// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.
 	compileOnly project(':bubbas_reworked_mobs')

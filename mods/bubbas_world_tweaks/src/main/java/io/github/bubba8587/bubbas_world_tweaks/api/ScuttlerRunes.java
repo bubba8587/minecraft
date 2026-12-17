@@ -12,10 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Hook for chiselled runes used by Scuttler Golem stations. Totems & Artifacts registers its implementation on init
- * (avoiding a circular dependency while keeping the mods one set).
- */
+/** Hook for chiselled runes used by Scuttler Golem stations; Totems & Artifacts registers its implementation on init. */
 public final class ScuttlerRunes {
 	public static final int BLANK = -1;
 
@@ -25,6 +22,9 @@ public final class ScuttlerRunes {
 
 	/** Backend supplied by Totems & Artifacts (or a test stub). */
 	public interface Provider {
+		/** How many different runes the Chisel carves (runes are 0 to this - 1). */
+		int runeCount();
+
 		int at(Level level, BlockPos pos, Direction face);
 
 		void set(Level level, BlockPos pos, Direction face, int rune);
@@ -45,6 +45,10 @@ public final class ScuttlerRunes {
 
 	public static Provider provider() {
 		return provider;
+	}
+
+	public static int runeCount() {
+		return provider.runeCount();
 	}
 
 	public static int at(Level level, BlockPos pos, Direction face) {
@@ -77,8 +81,14 @@ public final class ScuttlerRunes {
 		ScuttlerNetwork.onCleared(level, pos);
 	}
 
+	/** Blank runes until Totems & Artifacts registers its backend. */
 	private enum NoOp implements Provider {
 		INSTANCE;
+
+		@Override
+		public int runeCount() {
+			return 0;
+		}
 
 		@Override
 		public int at(Level level, BlockPos pos, Direction face) {

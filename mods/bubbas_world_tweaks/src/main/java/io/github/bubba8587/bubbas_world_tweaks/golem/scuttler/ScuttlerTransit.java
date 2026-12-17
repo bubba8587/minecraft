@@ -39,24 +39,28 @@ public class ScuttlerTransit extends SavedData {
 				UUIDUtil.CODEC.fieldOf("id").forGetter(t -> t.id),
 				CompoundTag.CODEC.fieldOf("golem").forGetter(t -> t.golem),
 				BlockPos.CODEC.fieldOf("target").forGetter(t -> t.target),
-				Codec.LONG.fieldOf("arrival").forGetter(t -> t.arrival)
+				Codec.LONG.fieldOf("arrival").forGetter(t -> t.arrival),
+				Codec.LONG.optionalFieldOf("stuck_since", -1L).forGetter(t -> t.stuckSince)
 		).apply(i, Traveller::new));
 
 		public final UUID id;
 		public final CompoundTag golem;
-		/** The patch (its corner sculk) it was sent to; it surfaces on a clear patch by its destination, this one if still clear. */
+		/** The patch (its corner sculk) it was sent to; it surfaces there, on another clear patch by it, or beside it once stranded. */
 		public final BlockPos target;
 		public final long arrival;
+		/** First loaded tick it found nowhere clear to come up (-1 while it hasn't). */
+		long stuckSince;
 		/** Next tick to try surfacing (the arrival tick, later while the chunk is unloaded). */
 		long nextCheck;
 		/** Counted in {@code waitingChunks}. */
 		boolean parked;
 
-		Traveller(UUID id, CompoundTag golem, BlockPos target, long arrival) {
+		Traveller(UUID id, CompoundTag golem, BlockPos target, long arrival, long stuckSince) {
 			this.id = id;
 			this.golem = golem;
 			this.target = target;
 			this.arrival = arrival;
+			this.stuckSince = stuckSince;
 			this.nextCheck = arrival;
 		}
 	}
@@ -114,7 +118,7 @@ public class ScuttlerTransit extends SavedData {
 			tag = output.buildResult();
 		}
 		long arrival = level.getGameTime() + tripTicks(Math.sqrt(golem.blockPosition().distSqr(target)));
-		get(level).add(new Traveller(golem.getUUID(), tag, target.immutable(), arrival));
+		get(level).add(new Traveller(golem.getUUID(), tag, target.immutable(), arrival, -1L));
 		golem.discard();
 		return true;
 	}
@@ -142,6 +146,24 @@ public class ScuttlerTransit extends SavedData {
 		}
 	}
 
+	/** Makes this scuttler due now, as if it had found nowhere clear to come up for the whole time limit (tests drive the clock with it). */
+	public void strandNow(ServerLevel level, UUID id) {
+		Traveller t = this.find(id);
+		if (t != null) {
+			t.stuckSince = level.getGameTime() - WorldTweaksTuning.SCUTTLER_STRANDED_TICKS;
+			this.arriveNow(level, id);
+		}
+	}
+
+	/** Drops every traveller headed inside {@code box} (tests clean up with it). */
+	public void forgetIn(net.minecraft.world.level.levelgen.structure.BoundingBox box) {
+		for (Traveller t : List.copyOf(this.travellers)) {
+			if (box.isInside(t.target)) {
+				this.forget(t.id);
+			}
+		}
+	}
+
 	/** Drops a traveller and what it carries (tests clean up with it). */
 	public void forget(UUID id) {
 		Traveller t = this.find(id);
@@ -164,9 +186,14 @@ public class ScuttlerTransit extends SavedData {
 			BlockPos spot = t.target;
 			long chunk = ChunkPos.pack(spot);
 			data.unpark(t, chunk);
-			if (level.isPositionEntityTicking(spot) && surface(level, t)) {
-				data.setDirty();
-				continue;
+			if (level.isPositionEntityTicking(spot)) {
+				if (t.stuckSince < 0) {
+					t.stuckSince = now;
+				}
+				if (surface(level, t, now - t.stuckSince >= WorldTweaksTuning.SCUTTLER_STRANDED_TICKS)) {
+					data.setDirty();
+					continue;
+				}
 			}
 			t.nextCheck = now + WorldTweaksTuning.SCUTTLER_UNLOADED_RECHECK_TICKS;
 			t.parked = true;
@@ -205,19 +232,26 @@ public class ScuttlerTransit extends SavedData {
 		}
 	}
 
-	/** Back up on a clear patch by its destination; false (stays under, tried again shortly) when there is none clear or it can't load. */
-	private static boolean surface(ServerLevel level, Traveller t) {
+	/**
+	 * Back up on a clear patch by its destination, or once {@code stranded} beside the dead patch; false (stays under, tried
+	 * again shortly) when there is nowhere yet or it can't load.
+	 */
+	private static boolean surface(ServerLevel level, Traveller t, boolean stranded) {
 		Entity entity = EntityType.loadEntityRecursive(t.golem, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true), e -> e);
 		if (!(entity instanceof ScuttlerGolem golem)) {
 			LOGGER.error("Scuttler {} in transit could not be loaded; keeping its data", t.id);
 			return false;
 		}
 		BlockPos corner = golem.arrivalPatch(level);
-		if (corner == null) {
+		if (corner != null) {
+			golem.snapTo(corner.getX() + 1.0, corner.getY() + 1.0, corner.getZ() + 1.0, golem.getYRot(), golem.getXRot());
+		} else if (stranded) {
+			BlockPos spot = ScuttlerStations.besideSpot(level, t.target);
+			golem.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, golem.getYRot(), golem.getXRot());
+		} else {
 			return false;
 		}
-		golem.snapTo(corner.getX() + 1.0, corner.getY() + 1.0, corner.getZ() + 1.0, golem.getYRot(), golem.getXRot());
-		golem.surfacing(level);
+		golem.surfacing(level, corner);
 		return level.addFreshEntity(golem);
 	}
 }

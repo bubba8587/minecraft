@@ -107,12 +107,16 @@ public class ScuttlerGolem extends AbstractGolem {
 	private @Nullable BlockPos patch;
 	/** Bringing the barrel back to its pickup spot after the drop-off stayed blocked. */
 	private boolean returning;
+	/** The barrel it carries was lifted at the far patch and goes home (the return trip). */
+	private boolean homeward;
 	private int centring;
 	private @Nullable Entity startledBy;
-	/** Transient glow markers held by this entity so we always release them cleanly. */
+	/** The patch and ceiling rune it keeps lit. */
 	private @Nullable BlockPos litPatch;
 	private @Nullable BlockPos litCeiling;
 	private boolean enteringTransit;
+	/** Loaded while digging in or coming up: its patch glow is put back on the next tick. */
+	private boolean relightPatch;
 
 	private final Attempts<BlockPos> patchWalks = new Attempts<>(WorldTweaksTuning.SCUTTLER_WALK_FAILS, WorldTweaksTuning.SCUTTLER_BAD_PATCH_TICKS);
 	private final Attempts<BlockPos> stationWalks = new Attempts<>(WorldTweaksTuning.SCUTTLER_WALK_FAILS, WorldTweaksTuning.SCUTTLER_BAD_PATCH_TICKS);
@@ -191,19 +195,16 @@ public class ScuttlerGolem extends AbstractGolem {
 		return this.homePatch;
 	}
 
-	/** Assigns this Scuttler to a 2x2 sculk patch (NW corner) and updates patch glow. */
+	/** Assigns this Scuttler to a 2x2 sculk patch (NW corner) and updates patch glow; left homeless if another Scuttler holds it. */
 	public void assignHomePatch(ServerLevel level, @Nullable BlockPos corner) {
 		BlockPos nextHome = corner == null ? null : corner.immutable();
-		if (java.util.Objects.equals(this.homePatch, nextHome)) {
-			if (nextHome != null) {
-				ScuttlerNetwork.get(level).assignScuttler(level, nextHome, this.getUUID());
-			}
-			return;
+		ScuttlerNetwork net = ScuttlerNetwork.get(level);
+		if (!java.util.Objects.equals(this.homePatch, nextHome)) {
+			net.unassignScuttler(level, this.homePatch, this.getUUID());
+			this.homePatch = nextHome;
 		}
-		ScuttlerNetwork.get(level).unassignScuttler(level, this.homePatch, this.getUUID());
-		this.homePatch = nextHome;
-		if (this.homePatch != null) {
-			ScuttlerNetwork.get(level).assignScuttler(level, this.homePatch, this.getUUID());
+		if (this.homePatch != null && !net.assignScuttler(level, this.homePatch, this.getUUID())) {
+			this.homePatch = null;
 		}
 	}
 
@@ -259,6 +260,7 @@ public class ScuttlerGolem extends AbstractGolem {
 		this.jobDropoffSpot = null;
 		this.jobDropoffCeiling = null;
 		this.returning = false;
+		this.homeward = false;
 		this.patch = null;
 	}
 
@@ -285,6 +287,12 @@ public class ScuttlerGolem extends AbstractGolem {
 		}
 		State state = this.mind.state();
 		int ticks = this.mind.ticksIn();
+		if (this.relightPatch) {
+			this.relightPatch = false;
+			if (state == State.SINKING || state == State.SURFACING) {
+				this.setLitPatch(level, this.patch != null ? this.patch : ScuttlerStations.findPatchContaining(level, this.blockPosition().below()));
+			}
+		}
 		if (this.held() && state != State.HELD && state != State.STARTLED && state != State.SURFACING) {
 			if (state == State.SINKING && ticks > WorldTweaksTuning.SCUTTLER_PAUSE_TICKS) {
 				this.surfaceEarly(level, ticks - WorldTweaksTuning.SCUTTLER_PAUSE_TICKS);
@@ -370,7 +378,7 @@ public class ScuttlerGolem extends AbstractGolem {
 	private void afterReleased(ServerLevel level) {
 		if (!this.isCarrying()) {
 			BlockPos near = ScuttlerStations.findNearestPatch(level, this.blockPosition(), WorldTweaksTuning.SCUTTLER_STATION_RADIUS, true, p -> false);
-			if (near != null && !near.equals(this.homePatch)) {
+			if (near != null && !near.equals(this.homePatch) && ScuttlerNetwork.get(level).canClaim(level, near, this.getUUID())) {
 				this.clearJob(level);
 				this.assignHomePatch(level, near);
 				this.go(State.IDLE, "adopted new patch");
@@ -389,14 +397,30 @@ public class ScuttlerGolem extends AbstractGolem {
 
 	// --- Patch & destination helpers ---
 
+	/** The patch by the carried barrel's pickup spot. */
+	private @Nullable BlockPos barrelFrom() {
+		return this.homeward ? this.jobDestPatch : this.homePatch;
+	}
+
+	/** The patch by the carried barrel's drop-off spot. */
+	private @Nullable BlockPos barrelTo() {
+		return this.homeward ? this.homePatch : this.jobDestPatch;
+	}
+
 	/** Which 2x2 patch this leg is heading to underground. */
 	private @Nullable BlockPos targetPatch() {
-		return this.isCarrying() && !this.returning ? this.jobDestPatch : this.homePatch;
+		if (!this.isCarrying()) {
+			return this.homePatch;
+		}
+		return this.returning ? this.barrelFrom() : this.barrelTo();
 	}
 
 	/** Which 2x2 patch this leg is departing from. */
 	private @Nullable BlockPos originPatch() {
-		return this.isCarrying() && !this.returning ? this.homePatch : this.jobDestPatch;
+		if (!this.isCarrying()) {
+			return this.jobDestPatch;
+		}
+		return this.returning ? this.barrelTo() : this.barrelFrom();
 	}
 
 	/** Every chunk within {@code radius} of pos is loaded, so looking there loads nothing. */
@@ -406,29 +430,46 @@ public class ScuttlerGolem extends AbstractGolem {
 
 	private boolean patchAtOtherEnd(ServerLevel level) {
 		BlockPos to = this.targetPatch();
-		return to != null && (!areaLoaded(level, to, 2) || ScuttlerStations.isPatch(level, to));
+		return to != null && (!areaLoaded(level, to, 2) || this.arrivalPatch(level) != null);
 	}
 
-	/** Where it comes up at the end of a trip: the target 2x2 patch if still intact and clear, else null to stay under. */
+	/** Where it comes up at the end of a trip: the target 2x2 patch if intact and clear, else the nearest other clear one by it (not the one it left), else null. */
 	public @Nullable BlockPos arrivalPatch(ServerLevel level) {
 		BlockPos to = this.targetPatch();
 		if (to == null || !areaLoaded(level, to, 2)) {
 			return null;
 		}
-		return ScuttlerStations.isPatch(level, to) ? to : null;
+		if (ScuttlerStations.isPatch(level, to)) {
+			return to;
+		}
+		BlockPos from = this.originPatch();
+		return ScuttlerStations.findNearestPatch(level, to, WorldTweaksTuning.SCUTTLER_STATION_RADIUS, false, p -> p.equals(from));
+	}
+
+	/** The patch it digs in through: the leg's origin if intact and reachable, else the nearest other clear patch by it. */
+	private @Nullable BlockPos sinkPatch(ServerLevel level) {
+		BlockPos origin = this.originPatch();
+		long now = level.getGameTime();
+		if (origin != null && areaLoaded(level, origin, 2) && ScuttlerStations.isPatch(level, origin) && !this.patchWalks.skipped(origin, now)) {
+			return origin;
+		}
+		return ScuttlerStations.findNearestPatch(level, this.blockPosition(), WorldTweaksTuning.SCUTTLER_STATION_RADIUS, false,
+				p -> p.equals(origin) || this.patchWalks.skipped(p, now));
 	}
 
 	private boolean canRedeliver(ServerLevel level) {
-		if (this.homePatch == null || this.jobDestPatch == null || this.jobRune < 0 || !ScuttlerStations.isPatch(level, this.homePatch)) {
+		BlockPos from = this.barrelFrom();
+		BlockPos to = this.barrelTo();
+		if (from == null || to == null || this.jobRune < 0 || !ScuttlerStations.isPatch(level, from)) {
 			return false;
 		}
-		if (!areaLoaded(level, this.jobDestPatch, WorldTweaksTuning.SCUTTLER_STATION_RADIUS + 2)) {
+		if (!areaLoaded(level, to, WorldTweaksTuning.SCUTTLER_STATION_RADIUS + 2)) {
 			return true;
 		}
-		if (!ScuttlerStations.isPatch(level, this.jobDestPatch)) {
+		if (!ScuttlerStations.isPatch(level, to)) {
 			return false;
 		}
-		return this.findMatchingEmptyAt(level, this.jobDestPatch, this.jobRune) != null;
+		return this.findMatchingEmptyAt(level, to, this.jobRune) != null;
 	}
 
 	private ScuttlerStations.@Nullable BarrelStation findMatchingEmptyAt(ServerLevel level, BlockPos patchCorner, int rune) {
@@ -444,20 +485,17 @@ public class ScuttlerGolem extends AbstractGolem {
 
 	private void afterSurfacing(ServerLevel level) {
 		if (this.next == Then.GO_SINK) {
-			// Surfaced early on a lead or aborted travel.
 			this.act(level, Then.GO_SINK);
 			return;
 		}
 		if (!this.isCarrying()) {
-			// Returned home empty after a delivery: settle into IDLE (with its 25-tick beat).
 			this.clearJob(level);
 			this.go(State.IDLE, "home from delivery");
 			return;
 		}
 		if (!this.returning) {
-			// Arrived at destination patch with a barrel: resolve the matching empty ceiling spot live.
-			if (this.jobDestPatch != null && this.jobRune >= 0) {
-				ScuttlerStations.BarrelStation match = this.findMatchingEmptyAt(level, this.jobDestPatch, this.jobRune);
+			if (this.barrelTo() != null && this.jobRune >= 0) {
+				ScuttlerStations.BarrelStation match = this.findMatchingEmptyAt(level, this.barrelTo(), this.jobRune);
 				if (match != null) {
 					this.jobDropoffSpot = match.spot();
 					this.jobDropoffCeiling = match.ceiling();
@@ -470,7 +508,6 @@ public class ScuttlerGolem extends AbstractGolem {
 			this.setLitCeiling(level, this.jobDropoffCeiling, this.jobDropoffSpot);
 			this.walkTo(null, Then.DELIVER);
 		} else {
-			// Returned to home patch with an undelivered barrel: walk to original pickup spot to put it back.
 			this.walkTo(null, Then.PUT_BACK);
 		}
 	}
@@ -479,11 +516,11 @@ public class ScuttlerGolem extends AbstractGolem {
 		switch (what) {
 			case PICK_UP -> this.tryPickUp(level);
 			case GO_SINK -> {
-				BlockPos origin = this.originPatch();
-				if (origin == null || !areaLoaded(level, origin, 2) || !ScuttlerStations.isPatch(level, origin)) {
-					this.waitFor(Then.GO_SINK, "no intact origin patch");
+				BlockPos through = this.sinkPatch(level);
+				if (through == null) {
+					this.waitFor(Then.GO_SINK, "no intact patch to dig in through");
 				} else {
-					this.walkTo(origin, Then.SINK);
+					this.walkTo(through, Then.SINK);
 				}
 			}
 			case SINK -> {
@@ -653,8 +690,7 @@ public class ScuttlerGolem extends AbstractGolem {
 			this.patch = null;
 			this.waitFor(Then.GO_SINK, givenUp ? "can't reach the patch" : "walk to the patch ran out of time");
 		} else if (!this.isCarrying()) {
-			this.clearJob(level);
-			this.go(State.IDLE, "can't reach the barrel");
+			this.dropPickup(level, "can't reach the barrel");
 		} else if (givenUp) {
 			this.stationBlocked(level);
 		} else {
@@ -742,32 +778,35 @@ public class ScuttlerGolem extends AbstractGolem {
 			this.act(level, Then.GO_SINK);
 			return;
 		}
+		ScuttlerNetwork net = ScuttlerNetwork.get(level);
 		if (this.homePatch == null) {
-			BlockPos near = ScuttlerStations.findNearestPatch(level, this.blockPosition(), WorldTweaksTuning.SCUTTLER_STATION_RADIUS, true, p -> false);
-			if (near != null) {
-				this.assignHomePatch(level, near);
-			} else {
+			BlockPos near = ScuttlerStations.findNearestPatch(level, this.blockPosition(), WorldTweaksTuning.SCUTTLER_STATION_RADIUS, true,
+					p -> !net.canClaim(level, p, this.getUUID()));
+			if (near == null) {
+				return;
+			}
+			this.assignHomePatch(level, near);
+			if (this.homePatch == null) {
 				return;
 			}
 		}
 		if (!areaLoaded(level, this.homePatch, WorldTweaksTuning.SCUTTLER_STATION_RADIUS + 2)) {
+			this.sinkHome(level);
 			return;
 		}
 		if (!ScuttlerStations.isPatch(level, this.homePatch) || ScuttlerStations.patchAddress(level, this.homePatch).isEmpty()) {
 			this.assignHomePatch(level, null);
 			return;
 		}
-		// Keep home patch assignment live in the network (handles reloads cleanly).
-		ScuttlerNetwork net = ScuttlerNetwork.get(level);
-		net.assignScuttler(level, this.homePatch, this.getUUID());
+		this.assignHomePatch(level, this.homePatch);
+		if (this.homePatch == null) {
+			return;
+		}
 
 		double homeRange = WorldTweaksTuning.SCUTTLER_STATION_RADIUS + 2.0;
 		if (this.distanceToSqr(patchMiddle(this.homePatch)) > homeRange * homeRange) {
 			if (this.homeWalks.skipped(this.homePatch, level.getGameTime())) {
-				BlockPos nearPatch = ScuttlerStations.findNearestPatch(level, this.blockPosition(), WorldTweaksTuning.SCUTTLER_STATION_RADIUS, false, p -> false);
-				if (nearPatch != null) {
-					this.walkTo(nearPatch, Then.SINK);
-				}
+				this.sinkHome(level);
 			}
 			return;
 		}
@@ -788,6 +827,7 @@ public class ScuttlerGolem extends AbstractGolem {
 			this.jobDropoffSpot = dest.spot();
 			this.jobDropoffCeiling = dest.ceiling();
 			this.returning = false;
+			this.homeward = false;
 			this.setLitCeiling(level, this.jobPickupCeiling, this.jobPickupSpot);
 			if (this.atBarrelSpot()) {
 				this.next = Then.PICK_UP;
@@ -799,30 +839,93 @@ public class ScuttlerGolem extends AbstractGolem {
 		}
 	}
 
+	/** Empty and away from a home it can't walk to (or whose chunks aren't loaded): digs in through a clear patch by it and comes up at home. */
+	private void sinkHome(ServerLevel level) {
+		long now = level.getGameTime();
+		BlockPos through = ScuttlerStations.findNearestPatch(level, this.blockPosition(), WorldTweaksTuning.SCUTTLER_STATION_RADIUS, false,
+				p -> p.equals(this.homePatch) || this.patchWalks.skipped(p, now));
+		if (through != null) {
+			this.clearJob(level);
+			this.walkTo(through, Then.SINK);
+		}
+	}
+
 	private void tryPickUp(ServerLevel level) {
+		BlockPos from = this.barrelFrom();
 		if (this.homePatch == null || this.jobPickupSpot == null || this.jobDestPatch == null || this.jobRune < 0
 				|| !ScuttlerStations.hasBarrel(level, this.jobPickupSpot) || !ScuttlerStations.isReady(level, this.jobPickupSpot)
-				|| !ScuttlerStations.isPatch(level, this.homePatch)) {
-			this.clearJob(level);
-			this.go(State.IDLE, "barrel no longer ready");
+				|| from == null || !ScuttlerStations.isPatch(level, from)) {
+			this.dropPickup(level, "barrel no longer ready");
 			return;
 		}
 		if (!this.atBarrelSpot()) {
 			this.walkTo(null, Then.PICK_UP);
 			return;
 		}
-		ScuttlerNetwork.Destination dest = ScuttlerNetwork.get(level).findDestination(level, this.homePatch, this.jobRune);
-		if (dest == null) {
-			this.clearJob(level);
-			this.go(State.IDLE, "destination no longer available");
+		ScuttlerNetwork.Destination dest = ScuttlerNetwork.get(level).findDestination(level, from, this.jobRune);
+		if (dest == null || this.homeward && !dest.patchCorner().equals(this.homePatch)) {
+			this.dropPickup(level, "destination no longer available");
 			return;
 		}
-		this.jobDestPatch = dest.patchCorner();
+		if (!this.homeward) {
+			this.jobDestPatch = dest.patchCorner();
+		}
 		this.jobDropoffSpot = dest.spot();
 		this.jobDropoffCeiling = dest.ceiling();
 		this.takeBarrel(level, this.jobPickupSpot);
 		this.setLitCeiling(level, null, null);
 		this.act(level, Then.GO_SINK);
+	}
+
+	/** Gives up lifting: at home it rests; at the far patch it heads home empty. */
+	private void dropPickup(ServerLevel level, String reason) {
+		if (!this.homeward) {
+			this.clearJob(level);
+			this.go(State.IDLE, reason);
+			return;
+		}
+		this.setLitCeiling(level, null, null);
+		this.homeward = false;
+		this.jobRune = ScuttlerRunes.BLANK;
+		this.jobPickupSpot = null;
+		this.jobPickupCeiling = null;
+		this.jobDropoffSpot = null;
+		this.jobDropoffCeiling = null;
+		this.act(level, Then.GO_SINK);
+	}
+
+	/** Just delivered at the far patch: a ready barrel there whose rune has a spot at home rides back with it; true if it found one. */
+	private boolean takeReturnLoad(ServerLevel level) {
+		BlockPos far = this.jobDestPatch;
+		if (far == null || this.homePatch == null || !ScuttlerStations.isPatch(level, far)) {
+			return false;
+		}
+		ScuttlerNetwork net = ScuttlerNetwork.get(level);
+		for (ScuttlerStations.BarrelStation station : ScuttlerStations.barrelStations(level, far)) {
+			if (!ScuttlerStations.hasBarrel(level, station.spot()) || !ScuttlerStations.isReady(level, station.spot())) {
+				continue;
+			}
+			ScuttlerNetwork.Destination dest = net.findDestination(level, far, station.rune());
+			if (dest == null || !dest.patchCorner().equals(this.homePatch)) {
+				continue;
+			}
+			this.homeward = true;
+			this.returning = false;
+			this.jobRune = station.rune();
+			this.jobPickupSpot = station.spot();
+			this.jobPickupCeiling = station.ceiling();
+			this.jobDropoffSpot = dest.spot();
+			this.jobDropoffCeiling = dest.ceiling();
+			this.setLitCeiling(level, this.jobPickupCeiling, this.jobPickupSpot);
+			if (this.atBarrelSpot()) {
+				this.next = Then.PICK_UP;
+				this.go(State.SETTING_DOWN, "at a ready barrel for the trip home");
+			} else {
+				this.walkTo(null, Then.PICK_UP);
+			}
+			return true;
+		}
+		return false;
 	}
 
 	/** Lifts the barrel at {@code pos} with everything in it. */
@@ -841,9 +944,9 @@ public class ScuttlerGolem extends AbstractGolem {
 
 	/** Sets the barrel down on the matching empty drop-off spot; waits if occupied. */
 	private void tryDeliver(ServerLevel level) {
-		if (this.jobDestPatch != null && this.jobRune >= 0
+		if (this.barrelTo() != null && this.jobRune >= 0
 				&& (this.jobDropoffSpot == null || !ScuttlerStations.isEmptySpot(level, this.jobDropoffSpot))) {
-			ScuttlerStations.BarrelStation fresh = this.findMatchingEmptyAt(level, this.jobDestPatch, this.jobRune);
+			ScuttlerStations.BarrelStation fresh = this.findMatchingEmptyAt(level, this.barrelTo(), this.jobRune);
 			if (fresh != null) {
 				this.jobDropoffSpot = fresh.spot();
 				this.jobDropoffCeiling = fresh.ceiling();
@@ -865,7 +968,12 @@ public class ScuttlerGolem extends AbstractGolem {
 		this.setLitCeiling(level, null, null);
 		io.github.bubba8587.bubbas_world_tweaks.advancement.EventTrigger.awardNear(level, this.position(),
 				WorldTweaksTuning.ADVANCEMENT_WITNESS_RADIUS, "scuttler_delivered");
-		this.act(level, Then.GO_SINK);
+		if (this.homeward) {
+			this.clearJob(level);
+			this.go(State.IDLE, "brought a barrel home");
+		} else if (!this.takeReturnLoad(level)) {
+			this.act(level, Then.GO_SINK);
+		}
 	}
 
 	/** Back at the home patch with an undelivered barrel: puts it back at its original floor spot, or waits. */
@@ -882,8 +990,8 @@ public class ScuttlerGolem extends AbstractGolem {
 			this.waitFor(Then.PUT_BACK, "the barrel can't be placed");
 			return;
 		}
-		this.clearJob(level);
-		this.go(State.IDLE, "put it back");
+		this.returning = false;
+		this.dropPickup(level, "put it back");
 	}
 
 	private boolean setDown(ServerLevel level, BlockPos spot, boolean delivered) {
@@ -949,15 +1057,12 @@ public class ScuttlerGolem extends AbstractGolem {
 		}
 	}
 
-	/** Called on the reloaded golem just before it is added back on the target patch. */
-	public void surfacing(ServerLevel level) {
-		BlockPos target = this.targetPatch();
+	/** Called on the reloaded golem just before it is added back, on {@code corner} (null: stranded beside its dead patch). */
+	public void surfacing(ServerLevel level, @Nullable BlockPos corner) {
 		this.next = Then.GO_STATION;
 		this.patch = null;
-		this.go(State.SURFACING, "arrived");
-		if (target != null) {
-			this.setLitPatch(level, target);
-		}
+		this.go(State.SURFACING, corner != null ? "arrived" : "stranded: came up beside the patch");
+		this.setLitPatch(level, corner);
 		BlockPos look = this.isCarrying() && !this.returning ? this.jobDropoffSpot : this.jobPickupSpot;
 		if (look != null) {
 			this.lookAt(EntityAnchorArgument.Anchor.FEET, Vec3.atCenterOf(look));
@@ -1012,11 +1117,30 @@ public class ScuttlerGolem extends AbstractGolem {
 		if (this.level() instanceof ServerLevel level) {
 			this.setLitPatch(level, null);
 			this.setLitCeiling(level, null, null);
-			if (!this.enteringTransit && reason.shouldDestroy()) {
+			if (!this.enteringTransit && (reason.shouldDestroy() || reason == RemovalReason.CHANGED_DIMENSION)) {
 				ScuttlerNetwork.get(level).unassignScuttler(level, this.homePatch, this.getUUID());
 			}
 		}
 		super.remove(reason);
+	}
+
+	/** Through a portal: drops its home patch and job. */
+	@Override
+	public void restoreFrom(Entity old) {
+		super.restoreFrom(old);
+		if (!old.level().dimension().equals(this.level().dimension())) {
+			this.homePatch = null;
+			this.jobDestPatch = null;
+			this.jobRune = ScuttlerRunes.BLANK;
+			this.jobPickupSpot = null;
+			this.jobPickupCeiling = null;
+			this.jobDropoffSpot = null;
+			this.jobDropoffCeiling = null;
+			this.returning = false;
+			this.homeward = false;
+			this.patch = null;
+			this.next = Then.IDLE;
+		}
 	}
 
 	@Override
@@ -1150,6 +1274,7 @@ public class ScuttlerGolem extends AbstractGolem {
 		output.putLong("phase_age", this.level().getGameTime() - this.entityData.get(DATA_PHASE_START));
 		output.putInt("next", this.next.ordinal());
 		output.putBoolean("returning", this.returning);
+		output.putBoolean("homeward", this.homeward);
 		output.storeNullable("patch", BlockPos.CODEC, this.patch);
 	}
 
@@ -1168,6 +1293,7 @@ public class ScuttlerGolem extends AbstractGolem {
 		int then = input.getIntOr("next", Then.IDLE.ordinal());
 		this.next = then >= 0 && then < THENS.length ? THENS[then] : Then.IDLE;
 		this.returning = input.getBooleanOr("returning", false);
+		this.homeward = input.getBooleanOr("homeward", false);
 		this.patch = input.read("patch", BlockPos.CODEC).orElse(null);
 		State state = phase >= 0 && phase < STATES.length ? STATES[phase] : State.IDLE;
 		if (state == State.SINKING || state == State.SURFACING) {
@@ -1178,6 +1304,7 @@ public class ScuttlerGolem extends AbstractGolem {
 	}
 
 	private void resume(State state, int ticks, long age) {
+		this.relightPatch = true;
 		this.mind.resume(state, ticks, "loaded");
 		this.entityData.set(DATA_PHASE, state.ordinal());
 		this.entityData.set(DATA_PHASE_START, this.level().getGameTime() - age);
