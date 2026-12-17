@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 # dte:A3
-"""Field guide spread, pages 26-27: Bubba's Wander (specs/posters.md "Field guides").
+"""Field guide spread: Wander, the sites and the visitors (specs/posters.md "Field guides", specs/field-guide.md: a corner
+title, WANDER / SMALL THINGS OUT OF PLACE).
 
-It teaches and hints only by showing; every line is true to specs/wanderings/ (README, sites, wanderite, visitors):
+It teaches and hints only by showing; every line is true to specs/wanderings/ (README, sites, structures, visitors):
   sites      small things out of place, above ground and in caves; any try can be retried; a solved site pays one
              Wanderite with a rising four-note tune; six kinds drawn from their real blocks, each with what solves it
              (dig pattern, mushroom ring, twin boulders, stepping stones, pots on a bench, cold campfire);
   wanderite  red, the emerald laid on its side; its block;
-  checklist  "Seen It All", the challenge with one criterion per kind: all 20 kinds;
+  up high    a summit flagpole (y 100 and up) whose lantern lies 2 off; three in four have a resting skeleton beside
+             (structures.md), drawn dark with a "?" and a tab to the Sleeping Dead;
+  down deep  a cave rune pattern: runes repeat along the stone, one face blank, carved with the Chisel (sites.md), with
+             a tab to the Relic Vaults' rune panel;
   visitors   the Wandering Trader, Explorer, Apothecary and Drover each show 3 Wanderite trades per visit; real rows
-             and prices (visitors.md "Wanderite trades").
+             and prices (visitors.md "Wanderite trades"); the Apothecary's gems 3 and 4, with a tab to Infused Gems.
+The "Seen It All" checklist of every kind is in the back of the book (tunic_checklists.py).
 """
 from __future__ import annotations
 
@@ -23,12 +28,17 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import book  # noqa: E402
 import guidekit as gk  # noqa: E402
 from guidekit import REPO  # noqa: E402
 import vanilla_jar  # noqa: E402
-from tunic_gems import _tint_gem_uri  # noqa: E402,F401  (kept importable for other spreads)
+from poses_treasures import rune_face  # noqa: E402
+from tunic_gems import SPEED, _tint_gem_uri  # noqa: E402
 
 NOTES: list = []
+PAGES = book.pages("wander")
+LINKS = {"rune_sites": "relic_vaults", "apothecary_gems": "gems", "flagpole_dead": "undead"}
+TITLE_FONT = HERE / "assets/fonts/Oranienbaum-Regular.ttf"
 
 WA = REPO / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures"
 TA_TEX = REPO / "mods/bubbas_totems_artifacts/src/main/resources/assets/bubbas_totems_artifacts/textures/item"
@@ -144,24 +154,86 @@ def campfire() -> str:
             f'<img class="px" src="{gk.item("flint_and_steel")}" style="position:absolute; left:140px; top:4px; width:40px;" /></div>')
 
 
-KINDS = [("lone block", "block/mossy_cobblestone"), ("dig pattern", "block/coarse_dirt"), ("cold campfire", "i:campfire"),
-         ("mushroom ring", "block/red_mushroom"), ("flower ring", "block/poppy"), ("standing stones", "block/calcite"),
-         ("trilithon", "block/stone"), ("twin boulders", "block/cobblestone"), ("lily pad dive", "lily"),
-         ("stepping stones", "block/andesite"), ("pots on a bench", "i:flower_pot"), ("complete the pattern", "block/podzol_top"),
-         ("rune pattern", "chisel"), ("wishing well", "i:gold_nugget"), ("flagpole", "i:lantern"), ("look-through", "i:spyglass"),
-         ("offering pedestals", "block/smooth_stone"), ("rune monolith", "block/sandstone"), ("hanging bell", "i:bell"),
-         ("glide-through arch", "i:elytra")]
-DONE = {0, 1, 3, 7, 10, 13, 18}   # a player part way there
+def page_tab(n: int) -> str:
+    """The manual's cross-reference: a little page with its number and a pointer."""
+    return (f'<span style="display:inline-flex; align-items:center; gap:2px; font:900 15px Liberation Sans; color:{T.ink};">'
+            f'<span style="border:2px solid {T.ink}; border-radius:3px; padding:0 4px; background:#fff;">{n}</span>'
+            f'<svg width="9" height="12" viewBox="0 0 9 12"><polygon points="0,0 9,6 0,12" fill="{T.ink}"/></svg></span>')
 
 
-def kind_icon(ref: str) -> str:
-    if ref.startswith("i:"):
-        return gk.item(ref[2:])
-    if ref == "lily":
-        return tex("block/lily_pad", (32, 128, 48))
-    if ref == "chisel":
-        return gk.b64(TA_TEX / "chisel.png")
-    return tex(ref)
+def font_css() -> str:
+    data = base64.b64encode(TITLE_FONT.read_bytes()).decode("ascii")
+    return ("<style>@font-face { font-family:'Oranienbaum'; src:url(data:font/ttf;base64," + data + ") format('truetype'); }"
+            f".ctitle {{ position:absolute; z-index:12; font-family:'Oranienbaum',serif; line-height:.9; color:{T.ink}; white-space:nowrap; }}</style>")
+
+
+def corner_title() -> str:
+    """WANDER in the top corner, its plain subtitle under, as the manual's place names."""
+    return ('<div class="ctitle" style="left:56px; top:30px; font-size:128px; letter-spacing:4px;">WANDER</div>'
+            f'<div class="ctitle" style="left:62px; top:150px; font-size:30px; letter-spacing:3px; color:{T.head};">SMALL THINGS OUT OF PLACE</div>')
+
+
+def wall_post(uri: str, x: float, y: float, s: int) -> str:
+    """A wall's post side on: the middle half of a block."""
+    return (f'<div style="position:absolute; left:{x + s / 4}px; top:{y}px; width:{s / 2}px; height:{s}px; background:url({uri});'
+            f' background-size:{s}px; background-position:-{s / 4}px 0; image-rendering:pixelated; box-shadow:inset 0 0 0 1.5px rgba(30,24,22,.55);"></div>')
+
+
+def flagpole() -> str:
+    """A summit flagpole side on: a pole of cobblestone walls, its lantern lying 2 blocks off, someone lying 2 blocks
+    the other side (drawn dark: the Sleeping Dead's page), the summit above y 100."""
+    s = 38
+    g, gs, d = tex("block/grass_block_top", GRASS), tex("block/grass_block_side"), tex("block/dirt")
+    st, cob, mos = tex("block/stone"), tex("block/cobblestone"), tex("block/mossy_cobblestone")
+    cells = {}
+    for x in range(1, 8):
+        cells[(x, 6)] = gs
+    for x in range(0, 9):
+        cells[(x, 7)] = gs if x in (0, 8) else d
+        cells[(x, 8)] = st if x % 3 else d
+    out = [f'<div style="position:relative; width:{9 * s}px; height:{9 * s}px;">', tiles(cells, 9, 9, s)]
+    for i, y in enumerate((5, 4, 3, 2)):
+        out.append(wall_post(mos if i == 1 else cob, 4 * s, y * s, s))
+    lantern = gk.item("lantern")
+    skel = gk.render("undead_lying_skeleton")
+    sw = int(2.4 * s)
+    out.append(f'<img class="px" src="{lantern}" style="position:absolute; left:{6 * s + 2}px; top:{5 * s + 6}px; width:{s}px; transform:rotate(80deg);" />')
+    out.append(f'<img class="px" src="{lantern}" style="position:absolute; left:{4 * s}px; top:{1 * s}px; width:{s}px; opacity:.28;" />')
+    out.append(f'<svg style="position:absolute; left:0; top:0; overflow:visible;" width="{9 * s}" height="{9 * s}">'
+               f'<rect x="{4 * s + 2}" y="{s + 2}" width="{s - 4}" height="{s - 4}" fill="none" stroke="{T.accent}" stroke-width="2.4" stroke-dasharray="6,4"/>'
+               f'<path d="M{6.6 * s},{5.1 * s} C{6.8 * s},{3 * s} {6.2 * s},{1.6 * s} {5.15 * s},{1.5 * s}" fill="none" stroke="{T.accent}" stroke-width="3" stroke-dasharray="7,5"/>'
+               f'<polygon points="{5.05 * s},{1.5 * s} {5.45 * s},{1.25 * s} {5.45 * s},{1.75 * s}" fill="{T.accent}"/>'
+               f'<line x1="-6" y1="{7.5 * s}" x2="{9 * s + 6}" y2="{7.5 * s}" stroke="{T.ink}" stroke-width="2.2" stroke-dasharray="8,6"/>'
+               f'<text x="{9 * s - 4}" y="{7.5 * s - 8}" text-anchor="end" font-family="Liberation Sans" font-weight="900" font-size="22" fill="#fff"'
+               f' stroke="{T.ink}" stroke-width="4" paint-order="stroke">Y 100 ↑</text></svg>')
+    out.append(f'<img src="{skel[0]}" style="position:absolute; left:{0.7 * s}px; top:{6 * s - sw * skel[1][1] / skel[1][0] + 20}px; width:{sw}px;'
+               f' filter:grayscale(.6) brightness(.9); opacity:.62;" />')
+    out.append(f'<div style="position:absolute; left:{0.2 * s}px; top:{4.3 * s}px; width:{3.2 * s}px; height:{2 * s}px;'
+               f' background:radial-gradient(ellipse 50% 50% at 50% 55%, rgba(252,250,245,.55), rgba(252,250,245,0));"></div>')
+    out.append(f'<div style="position:absolute; left:{1.45 * s}px; top:{3.2 * s}px; font:400 64px/1 Oranienbaum, serif; color:{T.head};">?</div>')
+    out.append(f'<div style="position:absolute; left:{0.2 * s}px; top:{4.1 * s}px;">{page_tab(book.page("undead"))}</div>')
+    out.append("</div>")
+    return "".join(out)
+
+
+RUNE_ROW = "DMSDM"   # 3 runes repeating; the sixth face is blank, and wants S
+
+
+def rune_wall() -> str:
+    """A cave rune pattern side on: stone around a row of carved runes, the last face blank."""
+    s = 60
+    plain = {k: _png(rune_face(k, "", "blank")) for k in ("stone", "andesite")}
+    cells = {}
+    for y in range(3):
+        for x in range(6):
+            cells[(x, y)] = plain["andesite" if (x * 7 + y * 3) % 5 == 0 else "stone"]
+    for x, ch in enumerate(RUNE_ROW):
+        cells[(x, 1)] = _png(rune_face("stone", ch, "carved"))
+    grid = (f'<div style="position:absolute; left:0; top:0; width:{6 * s}px; height:{3 * s}px;'
+            f' background-image:linear-gradient(to right, rgba(20,18,24,.28) 1.5px, transparent 1.5px), linear-gradient(rgba(20,18,24,.28) 1.5px, transparent 1.5px);'
+            f' background-size:{s}px {s}px;"></div>'
+            f'<div style="position:absolute; left:{5 * s + 3}px; top:{s + 3}px; width:{s - 6}px; height:{s - 6}px; border:2.4px dashed #F4E6C0; box-sizing:border-box;"></div>')
+    return f'<div style="position:relative;">{tiles(cells, 6, 3, s)}{grid}</div>'
 
 
 def build_html() -> str:
@@ -176,16 +248,20 @@ def build_html() -> str:
           <div class="abs" style="left:14px; top:254px;">{gk.cipher([line], deep)}</div>''')
 
     left = f"""
-    {gk.ribbon("WANDER", T)}
-    <div class="abs" style="left:60px; top:146px; width:520px;">
-      {gk.cipher(["SMALL THINGS OUT OF PLACE", "ALL OVER THE WORLD", "ON HILLS AND DOWN IN CAVES", "PUT ONE RIGHT FOR [WANDERITE]", "A WRONG TRY CAN BE TRIED AGAIN"], deep)}
+    {corner_title()}
+    <div class="abs" style="left:60px; top:196px; width:520px;">
+      {gk.cipher(["ALL OVER THE WORLD", "ON HILLS AND DOWN IN CAVES", "PUT ONE RIGHT FOR [WANDERITE]", "A WRONG TRY CAN BE TRIED AGAIN"], deep)}
     </div>
     <svg class="abs" style="left:0; top:0;" width="918" height="1172" viewBox="0 0 918 1172">
       <circle cx="724" cy="238" r="112" fill="#F6E6E0" stroke="{T.accent}" stroke-width="2.2" stroke-dasharray="10,7"/>
     </svg>
     <img class="abs px" src="{wanderite}" style="left:656px; top:170px; width:136px;" />
     <img class="abs px" src="{wblock}" style="left:796px; top:300px; width:48px;" />
-    <div class="abs" style="left:60px; top:336px; display:flex; align-items:center; gap:14px;">{gk.arcs(40, T.accent)}{gk.cipher(["IT PAYS WITH A RISING TUNE"], deep)}</div>
+    <div class="abs" style="left:60px; top:346px; display:flex; align-items:center; gap:14px;">{gk.arcs(40, T.accent)}{gk.cipher(["IT PAYS WITH A RISING TUNE"], deep)}</div>
+    <div class="abs" style="left:470px; top:358px; display:flex; align-items:center; gap:6px;">
+      <svg width="26" height="26" viewBox="0 0 26 26"><rect x="1.5" y="1.5" width="23" height="23" rx="3" fill="#2E5A5E" stroke="#E8C878" stroke-width="2.4"/>
+        <g stroke="{T.accent}" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="20" y2="20"/><line x1="20" y1="6" x2="6" y2="20"/></g></svg>
+      {page_tab(book.page("checklists"))}</div>
 
     {vignette(56, 420, "DIG", dig_pattern(), "DIG THE MIDDLE")}
     {vignette(332, 420, "RING", mushroom_ring(), "STAND IN IT", True)}
@@ -195,42 +271,35 @@ def build_html() -> str:
     {vignette(608, 744, "EMBERS", campfire(), "LIGHT IT", True)}
     """
 
-    rows = []
-    for i, (name, ref) in enumerate(KINDS):
-        # as in the manual: a kind you have found reads plain, one still to find stays in cipher
-        label = (f'<span class="kw" style="font-size:16px; color:#F4E6C0; text-transform:uppercase;">{name}</span>' if i in DONE
-                 else gk.cipher([name.upper().replace("-", " ")], (232, 214, 170)).replace("margin:6px 0", "margin:0"))
-        mark = (f'<svg width="26" height="26" viewBox="0 0 26 26" style="position:absolute; left:0; top:0;"><g stroke="{T.accent}" stroke-width="3.4" stroke-linecap="round">'
-                f'<line x1="5" y1="5" x2="21" y2="21"/><line x1="21" y1="5" x2="5" y2="21"/></g></svg>') if i in DONE else ""
-        rows.append(f'<div style="display:flex; align-items:center; gap:10px; height:44px; border-bottom:1.6px solid rgba(232,200,120,.45);">'
-                    f'<div style="position:relative; flex:none; width:26px; height:26px; border:2.4px solid #E8C878; border-radius:3px;">{mark}</div>'
-                    f'{px(kind_icon(ref), 26)}{label}</div>')
-    checklist = (f'<div class="abs" style="left:56px; top:40px; width:806px; height:600px; background:#2E5A5E; border:2.6px solid #1E3436; border-radius:10px;'
-                 f' box-shadow:inset 0 0 0 7px #2E5A5E, inset 0 0 0 9px #E8C878;">'
-                 f'<div class="abs" style="left:0; width:806px; top:26px; display:flex; justify-content:center; align-items:center; gap:12px;">'
-                 f'{gk.cipher(["[SEEN IT ALL]"], (232, 200, 120))}</div>'
-                 f'<div class="abs" style="left:52px; top:90px; width:330px;">{"".join(rows[:10])}</div>'
-                 f'<div class="abs" style="left:424px; top:90px; width:330px;">{"".join(rows[10:])}</div></div>')
-
     egg = lambda n: gk.b64(WA / f"item/{n}_spawn_egg.png")  # noqa: E731
+    gem_rare, gem_travel = _tint_gem_uri("gem", (196, 76, 214)), _tint_gem_uri("gem", SPEED)
     visitors = [(gk.item("wandering_trader_spawn_egg"), "TRADER", [(gk.item("music_disc_pigstep"), 4)]),
                 (egg("wandering_explorer"), "EXPLORER", [(gk.item("coast_armor_trim_smithing_template"), 4)]),
-                (egg("wandering_apothecary"), "APOTHECARY", [(gk.item("golden_apple"), 6), (gk.item("potion"), 2)]),
+                (egg("wandering_apothecary"), "APOTHECARY", [(gk.item("golden_apple"), 6), (gk.item("potion"), 2), (gem_rare, 3), (gem_travel, 4)]),
                 (egg("wandering_drover"), "DROVER", [(gk.item("axolotl_bucket"), 3), (gk.item("goat_horn"), 2), (gk.item("sniffer_egg"), 2)])]
     vis_html = ""
     for i, (e, name, trades) in enumerate(visitors):
         t = "".join(f'<div style="display:flex; align-items:center; gap:4px;">{px(it, 42)}<span class="kw" style="font-size:18px; color:{ink};">{n}</span>{px(wanderite, 24)}</div>' for it, n in trades)
-        vis_html += (f'<div class="abs" style="left:{18 + i * 196}px; top:58px; width:180px; display:flex; flex-direction:column; align-items:center; gap:8px;">'
-                     f'{px(e, 64)}<span class="kw" style="font-size:16px; color:{ink};">{name}</span>{t}</div>')
+        vis_html += (f'<div class="abs" style="left:{18 + i * 196}px; top:62px; width:180px; display:flex; flex-direction:column; align-items:center; gap:8px;">'
+                     f'{px(e, 72)}<span class="kw" style="font-size:16px; color:{ink};">{name}</span>{t}</div>')
+    vis_html += f'<div class="abs" style="left:{18 + 2 * 196 + 150}px; top:{62 + 72 + 8 + 20 + 8 + 2 * 50 + 30}px;">{page_tab(book.page("gems"))}</div>'
 
     right = f"""
-    {checklist}
-    <div class="abs" style="left:80px; top:660px;">{gk.cipher(["ONE OF EACH KIND AND YOU HAVE SEEN IT ALL"], deep)}</div>
-    {gk.card(56, 724, 806, 408, "WANDERING VISITORS", px(wanderite, 22), alt=True, body=f'''
+    {gk.card(56, 44, 395, 590, "SUMMIT", px(gk.item("lantern"), 22), body=f'''
+      <div class="abs" style="left:26px; top:70px;">{flagpole()}</div>
+      <div class="abs" style="left:22px; top:456px;">{gk.cipher(["ON THE HIGHEST HILLTOPS", "A POLE HAS LOST ITS LIGHT", "SOMEONE OFTEN RESTS BESIDE IT"], deep)}</div>''')}
+    {gk.card(467, 44, 395, 590, "DEEP", px(gk.b64(TA_TEX / "chisel.png"), 22), alt=True, overflow=True, body=f'''
+      <div class="abs" style="left:0; top:40px; width:390px; height:398px; background:#1D1B22;"></div>
+      <div class="abs" style="left:15px; top:112px; box-shadow:0 0 0 3px #0E0D12, 0 0 26px 10px #0E0D12;">{rune_wall()}</div>
+      <div class="abs" style="left:{15 + 5 * 60 + 14}px; top:{112 + 60 + 2}px; font:400 60px/1 Oranienbaum, serif; color:#F4E6C0;">?</div>
+      <div class="abs" style="left:210px; top:340px; display:flex; align-items:center; gap:8px;">{gk.mouse(T)}{px(gk.b64(TA_TEX / "chisel.png"), 46)}{page_tab(book.pages("relic_vaults")[1])}</div>
+      <div class="abs" style="left:22px; top:456px;">{gk.cipher(["DOWN IN CAVES ONLY", "RUNES REPEAT ALONG THE STONE", "CARVE THE ONE THAT IS MISSING"], deep)}</div>''')}
+    {gk.card(56, 654, 806, 478, "WANDERING VISITORS", px(wanderite, 22), alt=True, body=f'''
       {vis_html}
-      <div class="abs" style="left:22px; top:316px;">{gk.cipher(["EACH SHOWS THREE [WANDERITE] TRADES A VISIT", "RARE THINGS FOR A FEW RED STONES"], deep)}</div>''')}
+      <div class="abs" style="left:22px; top:382px;">{gk.cipher(["EACH SHOWS THREE [WANDERITE] TRADES A VISIT", "RARE THINGS FOR A FEW RED STONES"], deep)}</div>''')}
     """
-    return gk.spread("Wander", T, (26, 27), left, right, NOTES)
+    html = gk.spread("Wander", T, PAGES, left, right, NOTES)
+    return html.replace("</head>", font_css() + "</head>", 1)
 
 
 def render_wander_poster(out_png: Path = REPO / "build/posters/wander_puzzles_poster.png") -> Path:

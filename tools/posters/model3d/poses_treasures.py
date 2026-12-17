@@ -6,6 +6,7 @@ Writes tr_* renders into build/posters/renders_tunic and build/posters/blocks_tu
 from __future__ import annotations
 
 import base64
+import colorsys
 import io
 import sys
 from pathlib import Path
@@ -38,25 +39,63 @@ def _glyph(ch: str) -> Image.Image:
     return font.crop(((c % 16) * 8, (c // 16) * 8, (c % 16) * 8 + 8, (c // 16) * 8 + 8)).getchannel("A")
 
 
-def _cell(ch: str, state: str) -> tuple[Image.Image, Image.Image]:
-    """One polished tuff face with a rune: state blank, carved (darker, the block's own colours) or lit (white)."""
-    tex = "deepslate_tiles" if state == "tile" else "polished_tuff"
-    face = vanilla_jar.open_image(f"textures/block/{tex}.png").convert("RGBA").crop((0, 0, 16, 16))
-    glow = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    if state in ("blank", "tile"):
-        return face, glow
-    m = _glyph(ch).resize((16, 16), Image.Resampling.NEAREST)
-    px, gp, mp = face.load(), glow.load(), m.load()
+def _carve_mult(rgb: tuple[int, int, int]) -> tuple[float, float, float]:
+    """The carving's multiply colour for one texel (chisel.md "Colour"): 1 - 0.6 + 0.6 x lightness80%(0.95 x texel)."""
+    r, g, b = (0.95 * v / 255 for v in rgb)
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    c = colorsys.hls_to_rgb(h, l * 0.8, s)
+    return tuple(0.4 + 0.6 * v for v in c)
+
+
+def rune_face(block: str, ch: str, state: str = "carved") -> Image.Image:
+    """One 16x block face with a Chisel rune as the game draws it (chisel.md): the enchanting letter one font pixel per
+    texel, centred; carved darker in the block's own colours with a lit lip below and right; lit, the block's colour
+    under 45 % white with a soft halo. state: blank, carved or lit."""
+    face = vanilla_jar.open_image(f"textures/block/{block}.png").convert("RGBA").crop((0, 0, 16, 16))
+    if state == "blank" or not ch:
+        return face
+    g = _glyph(ch)
+    box = g.point(lambda v: 255 if v > 128 else 0).getbbox()
+    gw, gh = box[2] - box[0], box[3] - box[1]
+    ox, oy = (16 - gw) // 2 - box[0], (16 - gh) // 2 - box[1]
+    gp = g.load()
+    stroke = {(x + ox, y + oy) for y in range(8) for x in range(8) if gp[x, y] > 128}
+    px = face.load()
+    out = face.copy()
+    op = out.load()
     for y in range(16):
         for x in range(16):
-            if mp[x, y] > 128:
-                X, Y = min(15, x + 2), min(15, y + 1)
+            r, gg, b, a = px[x, y]
+            if (x, y) in stroke:
                 if state == "lit":
-                    px[X, Y] = (246, 250, 255, 255)
-                    gp[X, Y] = (255, 255, 255, 255)
+                    op[x, y] = tuple(int(v + (255 - v) * 0.45) for v in (r, gg, b)) + (a,)
                 else:
-                    r, g, b, _ = px[X, Y]
-                    px[X, Y] = (int(r * 0.42), int(g * 0.42), int(b * 0.46), 255)
+                    m = _carve_mult((r, gg, b))
+                    op[x, y] = (int(r * m[0]), int(gg * m[1]), int(b * m[2]), a)
+                continue
+            card = any((x - dx, y - dy) in stroke for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1)))
+            diag = any((x - dx, y - dy) in stroke for dx, dy in ((1, 1), (-1, -1), (1, -1), (-1, 1)))
+            if state == "lit" and (card or diag):
+                k = 0.14 if card else 0.06
+                op[x, y] = tuple(int(v + (255 - v) * k) for v in (r, gg, b)) + (a,)
+            elif state == "carved" and any((x - dx, y - dy) in stroke for dx, dy in ((1, 0), (0, 1), (1, 1))):
+                op[x, y] = tuple(min(255, int(v * 1.08)) for v in (r, gg, b)) + (a,)
+    return out
+
+
+def _cell(ch: str, state: str) -> tuple[Image.Image, Image.Image]:
+    """One polished tuff face with a rune (blank, carved or lit), or a deepslate tile between cells; and its glow layer."""
+    glow = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    if state == "tile":
+        return vanilla_jar.open_image("textures/block/deepslate_tiles.png").convert("RGBA").crop((0, 0, 16, 16)), glow
+    face = rune_face("polished_tuff", ch, state)
+    if state == "lit":
+        base = rune_face("polished_tuff", ch, "blank").load()
+        fp, gp = face.load(), glow.load()
+        for y in range(16):
+            for x in range(16):
+                if fp[x, y][:3] != base[x, y][:3]:
+                    gp[x, y] = fp[x, y]
     return face, glow
 
 
@@ -95,7 +134,7 @@ def _small(states: str) -> list[list[tuple[str, str]]]:
 
 
 PANELS = {
-    "tr_panel_found": _small("bcbb"),      # as found: one rune already carved (0 to 3 are)
+    "tr_panel_found": _small("cbbc"),      # as found: two runes already carved (0 to 3 are)
     "tr_panel_solved": _small("llll"),     # every rune right: all light
 }
 

@@ -30,7 +30,7 @@ SPREADS = {
     "amethyst": "tunic_amethyst", "stoker": "tunic_stoker", "scuttler": "tunic_scuttler", "tether": "tunic_tether",
     "wither_captain": "tunic_wither_captain", "boss_piglin": "tunic_boss_piglin",
     "totems": "tunic_totems", "gems": "tunic_gems", "relic_vaults": "tunic_relic_vaults", "wander": "tunic_wander",
-    "soulfire": "tunic_soulfire",
+    "soulfire": "tunic_soulfire", "checklists": "tunic_checklists",
 }
 
 
