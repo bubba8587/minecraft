@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # dte:A3,C8
-"""Field guide spread, pages 36-37: the Wither Captain (specs/posters.md "Field guides"), built with guidekit.
+"""Field guide spread: the Wither Captain (specs/posters.md "Field guides", specs/field-guide.md: a red title on a dark
+splash, no ribbon), built with guidekit.
 
 Layers, all true to specs/wither-captain.md, specs/soulfire.md, CaptainTuning, CaptainPose and the loot table:
   pictures   the captain mid-swing (vanilla SkeletonModel's aggressive swing), the call (CaptainPose's summoning pose,
@@ -11,7 +12,8 @@ Layers, all true to specs/wither-captain.md, specs/soulfire.md, CaptainTuning, C
   secrets    real ones, shown and coded, never spelled out: a bucket keeps the soul lava that otherwise drains; outside
              the Nether only the warning comes; his blazes burn out when he dies; a Totem of Warding breaks the call;
              soul fire takes a Totem of Undying for nothing, and his helm carries Soulguard;
-  cipher     enchanting-table text that says real things to whoever decodes it.
+  cipher     enchanting-table text that says real things to whoever decodes it;
+  links      Warding breaks the call and star shards (home here); his soul lava and helm (home on Soulfire) (LINKS).
 """
 from __future__ import annotations
 
@@ -22,7 +24,12 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
+import book  # noqa: E402
 import guidekit as gk  # noqa: E402
+
+PAGES = book.pages("wither_captain")
+LINKS = {"warding_captain": "totems", "captain_soul_lava": "soulfire", "captains_helm": "soulfire", "star_shards": "gems"}
+TITLE_FONT = HERE / "assets/fonts/Oranienbaum-Regular.ttf"
 
 NOTES: list = []  # this spread's secrets are in its pictures and its cipher
 
@@ -67,6 +74,21 @@ def cross(size: int = 40, color: str = "#E0483E") -> str:
             f'stroke-width="6" stroke-linecap="round"/></svg>')
 
 
+def page_tab(n: int, ink: str = "#1C2228", bg: str = "#fff") -> str:
+    """The manual's cross-reference: a little page with its number and a pointer."""
+    return (f'<span style="display:inline-flex; align-items:center; gap:2px; font:900 15px Liberation Sans; color:{ink};">'
+            f'<span style="border:2px solid {ink}; border-radius:3px; padding:0 4px; background:{bg}; color:#1C2228;">{n}</span>'
+            f'<svg width="9" height="12" viewBox="0 0 9 12"><polygon points="0,0 9,6 0,12" fill="{ink}"/></svg></span>')
+
+
+def font_css() -> str:
+    import base64
+    data = base64.b64encode(TITLE_FONT.read_bytes()).decode("ascii")
+    return ("<style>@font-face { font-family:'Oranienbaum'; src:url(data:font/ttf;base64," + data + ") format('truetype'); }"
+            ".splash { position:absolute; z-index:7; font-family:'Oranienbaum',serif; font-size:112px; line-height:.92;"
+            " letter-spacing:2px; color:#A8342C; white-space:nowrap; }</style>")
+
+
 def beats() -> str:
     """The call's clock: the first beat at 1.5 s, then every 2.5 s, 1-3 beats, ending 3 s after the last."""
     w, s = 380, 380 / 9.5
@@ -97,8 +119,9 @@ def build_html() -> str:
     skin.save(buf, format="PNG")
     skull = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
     wither = "data:image/png;base64," + base64.b64encode(vanilla_jar.read_bytes("textures/mob_effect/wither.png")).decode("ascii")
+    totems, soulfire, gems = book.page("totems"), book.page("soulfire"), book.page("gems")
     global HERO_W, HERO_H, CALL_W
-    HERO_W = 360
+    HERO_W = 400
     HERO_H = int(HERO_W * hero[1][1] / hero[1][0])
     CALL_W = 760
 
@@ -108,17 +131,16 @@ def build_html() -> str:
       <polygon points="600,0 918,0 918,120 800,640 860,640 780,800 420,800 500,640 440,640" fill="#22424C"/>
       <polygon points="690,0 918,0 918,40 812,470 856,470 760,760 590,760 640,470 600,470" fill="#3A7482"/>
     </svg>
-    {gk.ribbon("WITHER CAPTAIN", t)}
-    {gk.blurb("WITHER CAPTAIN", "Officer of the fortress dead, in a horned helm. When pressed, he stops and calls for blazes of soul fire.", 56, 150, 400)}
-    <div class="abs" style="left:60px; top:372px; width:430px; z-index:7;">
+    <div class="splash" style="left:58px; top:70px;">WITHER<br/>CAPTAIN</div>
+    <div class="abs" style="left:60px; top:330px; width:430px; z-index:7;">
       {gk.cipher(["ONE IN FIFTY OF THE DEAD", "BORN IN A [FORTRESS]", "RISES A CAPTAIN", "NEVER TWO WITHIN FORTY EIGHT"], LIGHT)}
     </div>
-    <div class="abs" style="left:60px; top:560px; width:430px; z-index:7;">
+    <div class="abs" style="left:60px; top:530px; width:430px; z-index:7;">
       {gk.cipher(["HIS BLADE IS STONE", "HIS CUT IS [WITHER]", "HIS BANNER IS A BAR OF BLUE"], LILAC)}
     </div>
 
     <!-- hero: at rest, sword in hand -->
-    <img class="abs" src="{hero[0]}" style="left:{700 - HERO_W // 2}px; top:{772 - HERO_H}px; width:{HERO_W}px; z-index:6;" />
+    <img class="abs" src="{hero[0]}" style="left:{680 - HERO_W // 2}px; top:{772 - HERO_H}px; width:{HERO_W}px; z-index:6;" />
 
     <!-- numbers, no words -->
     <div class="strip" style="left:56px; top:762px; width:806px; height:62px; z-index:8;">
@@ -136,8 +158,10 @@ def build_html() -> str:
       <img class="abs" src="{alone[0]}" style="left:452px; top:50px; width:180px;" />
       <div class="abs" style="left:650px; top:62px; display:flex; flex-direction:column; align-items:center; gap:0;">
         {sprite(I['stone_sword'], 40)}<span class="num" style="font-size:36px;">¼</span></div>
-      <div class="abs" style="left:640px; top:166px; display:flex; align-items:center; gap:6px;">
-        {sprite(M['warding'], 40)}{cross(30, "#2C7480")}</div>
+      <div class="abs" style="left:614px; top:160px; display:flex; align-items:center; gap:4px;">
+        {sprite(M['warding'], 40)}{gk.arcs(34, "#2C7480")}
+        <div style="position:relative; width:36px; height:36px;">{sprite(M['rod'], 36)}<div style="position:absolute; left:2px; top:2px;">{cross(32)}</div></div>
+        {page_tab(totems)}</div>
     ''')}
     """
 
@@ -155,7 +179,8 @@ def build_html() -> str:
       <div class="abs" style="left:0; top:0; background:{t.head}; border:2.6px solid {t.border}; border-radius:8px; padding:6px 14px;">{gk.head("SOUL LAVA")}</div>
       <div class="abs" style="left:470px; top:2px;">{gk.cipher(["IT WELLS AT HIS FEET", "THEN CREEPS TOWARD YOU"], LIGHT)}</div>
       <div class="abs" style="left:0; top:96px; display:flex; align-items:center; gap:14px;">
-        {sprite(M['lava'], 92, "border:2.6px solid #0E0F14;")}{gk.arrow(SOUL)}
+        <div style="position:relative;">{sprite(M['lava'], 92, "border:2.6px solid #0E0F14;")}
+          <div style="position:absolute; left:26px; top:100px;">{page_tab(soulfire, "#EAF6F8")}</div></div>{gk.arrow(SOUL)}
         <div style="display:flex; flex-direction:column; align-items:center;">{sprite(M['lava'], 46, "opacity:.4;")}<span class="num" style="font-size:20px;">3.5s</span></div>
       </div>
       <div class="abs" style="left:330px; top:110px; display:flex; align-items:center; gap:12px;">
@@ -170,7 +195,7 @@ def build_html() -> str:
       <div class="abs" style="left:30px; top:62px; display:flex; align-items:center; gap:14px;">
         <div style="position:relative;">{sprite(I['totem_of_undying'], 70)}<div style="position:absolute; left:16px; top:16px;">{cross(40)}</div></div>
         {gk.arrow("#5A4880", 44)}
-        {sprite(M['helm'], 70, "filter:drop-shadow(0 0 7px #9C70FF);")}
+        {sprite(M['helm'], 70, "filter:drop-shadow(0 0 7px #9C70FF);")}{page_tab(soulfire)}
       </div>
       <div class="abs" style="left:24px; top:160px;">{gk.cipher(["SOUL FIRE TAKES A [TOTEM]", "FOR NOTHING", "HIS [HELM] KNOWS [SOULGUARD]"], DUSK)}</div>
     ''')}
@@ -180,11 +205,12 @@ def build_html() -> str:
       <div class="abs" style="left:24px; top:62px; display:flex; align-items:center; gap:8px;">
         {sprite(M['shard'], 48)}<span class="num">×1–2</span></div>
       <div class="abs" style="left:24px; top:132px; display:flex; align-items:center; gap:8px;">
-        {sprite(M['shard'], 36)}<span class="num">×4</span>{gk.arrow(SOUL, 44)}{sprite(I['nether_star'], 48)}</div>
+        {sprite(M['shard'], 36)}<span class="num">×4</span>{gk.arrow(SOUL, 44)}{sprite(I['nether_star'], 48)}{page_tab(gems)}</div>
       <div class="abs" style="left:24px; top:204px;">{gk.cipher(["A STAR THE SLOW WAY", "NO [WITHER] NEEDED"], DEEP)}</div>
     ''')}
     """
-    return gk.spread("Wither Captain", t, (36, 37), left, right, NOTES)
+    html = gk.spread("Wither Captain", t, PAGES, left, right, NOTES)
+    return html.replace("</head>", font_css() + "</head>", 1)
 
 
 def render_wither_captain_poster(out_png: Path) -> Path:

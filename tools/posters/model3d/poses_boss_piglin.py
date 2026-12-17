@@ -114,7 +114,8 @@ def _uri(im: Image.Image) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def piglin_spec(pos: dict, cape: list, cape_len: float, throne: bool = False, alone_cushions: bool = False) -> dict:
+def piglin_spec(pos: dict, cape: list, cape_len: float, throne: bool = False, alone_cushions: bool = False,
+                throne_seat: tuple[float, float, float] | None = None) -> dict:
     """The boss with the game's part positions and cape; with the throne (or a bare 2x2 cushion square) under him."""
     spec = copy.deepcopy(build_boss_piglin_spec())
     for part, p in pos.items():
@@ -124,7 +125,7 @@ def piglin_spec(pos: dict, cape: list, cape_len: float, throne: bool = False, al
         "boxes": [{"uv": [0, 160], "origin": [-10.0, 0.0, -1.0], "size": [20.0, 20.0 * cape_len, 1.0], "uv_size": [20.0, 20.0, 1.0]}],
     }
     if throne or alone_cushions:
-        _add_throne(spec, full=throne)
+        _add_throne(spec, full=throne, seat=throne_seat)
     return spec
 
 
@@ -170,11 +171,11 @@ def _place(p, cell, seat=SEAT):
     return [-(cx + 0.5 - ex) * S + p[0] * k, 24.0 - (cy - ey) * S + p[1] * k, (cz + 0.5 - ez) * S + p[2] * k]
 
 
-def _add_throne(spec: dict, full: bool) -> None:
+def _add_throne(spec: dict, full: bool, seat: tuple[float, float, float] | None = None) -> None:
     base = Image.open(io.BytesIO(base64.b64decode(spec["texture"].split(",", 1)[1]))).convert("RGBA")
     bw, bh = base.size
     colours = ["purple"] * 4 if full else MIXED
-    seat = SEAT if full else CUSHION_SEAT
+    seat = seat or (SEAT if full else CUSHION_SEAT)
     cushions = [vanilla_jar.open_image(f"textures/entity/cushion/{c}_cushion.png") for c in colours]
     quads, slots = [], []
     if full:
@@ -224,7 +225,10 @@ MOMENTS = {
     "boss_piglin_cheering": dict(seat=1.0, cheer=1.0, t=2.0),
     "boss_piglin_fleeing": dict(flee=1.0, walk=1.0, phase=math.pi / 4),
     "boss_piglin_cushions": dict(seat=1.0, t=0.0),
+    "boss_piglin_warded": dict(flee=1.0, walk=1.0, phase=math.pi / 4),
 }
+# warded: he has backed off his throne, which stands empty behind him (WARDED in specs/boss-piglin.md)
+WARDED_SEAT = (-1.4, 0.0, -1.0)
 
 
 def jobs() -> list[dict]:
@@ -232,14 +236,17 @@ def jobs() -> list[dict]:
     for name, m in MOMENTS.items():
         pose, pos, cape, cape_len = anim(**m)
         seated = m.get("seat", 0) > 0
-        spec = piglin_spec(pos, cape, cape_len, throne=(name != "boss_piglin_cushions" and seated),
-                           alone_cushions=(name == "boss_piglin_cushions"))
+        warded = name == "boss_piglin_warded"
+        spec = piglin_spec(pos, cape, cape_len, throne=(name != "boss_piglin_cushions" and seated) or warded,
+                           alone_cushions=(name == "boss_piglin_cushions"), throne_seat=WARDED_SEAT if warded else None)
         cam = {"yawDeg": 30, "pitchDeg": 14, "distance": 150 if seated else 96, "target": [0, 8.0 if seated else 13.5, 4.0 if seated else 0],
                "fovDeg": 28}
         if name in ("boss_piglin_urging", "boss_piglin_cheering"):
             cam.update(distance=130, target=[0, 10.0, 3.0])
         if name == "boss_piglin_cushions":
             cam.update(distance=120, target=[0, 14.0, 4.0], pitchDeg=24)
+        if warded:
+            cam.update(yawDeg=-40, pitchDeg=14, distance=170, target=[-13.0, 14.0, -14.0], fovDeg=32)
         if name == "boss_piglin_fleeing":
             cam.update(yawDeg=-52, pitchDeg=8, distance=108)
         out.append({"name": name, "modelSpec": spec, "pose": pose, "glow": 0.0, **cam})
