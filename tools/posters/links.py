@@ -102,6 +102,15 @@ LINKS: list[Link] = [
     Link('blast_finds', 'creepers_drowned', 'beacons_mining',
          'explosions in stone and deepslate can drop rare finds at the no-Fortune odds',
          'specs/reworked-mining.md "Rare finds in plain stone"'),
+    Link('crypt_shreds', 'graveyards', 'relic_vaults',
+         'crypt chests hold relic map shreds (pauper 15 %, family 35 %, noble 50 %)',
+         'specs/totems-artifacts/relics.md shred table (RelicTuning)'),
+    Link('crypt_talisman', 'graveyards', 'totems',
+         'family and noble crypt chests hold the Grave Talisman (15 % / 25 %)',
+         'specs/graveyards.md; TotemsTuning.TALISMAN_LOOT'),
+    Link('crypt_sleepers', 'graveyards', 'undead',
+         'crypts are full of the sleeping dead, who wake as anywhere else (the resting dead of the yards never wake)',
+         'specs/graveyards.md "Crypt sleepers"; "The resting dead"'),
 ]
 
 

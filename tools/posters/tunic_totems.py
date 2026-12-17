@@ -36,7 +36,8 @@ import vanilla_jar  # noqa: E402
 PAGES = book.pages("totems")
 LINKS = {"warding_captain": "wither_captain", "warding_piglin": "boss_piglin", "warding_sleepers": "undead",
          "talisman_glow": "undead", "crypt_warding": "graveyards", "pedestal_statue": "relic_vaults",
-         "keeping_soulfire": "soulfire", "fortification_blast": "creepers_drowned"}
+         "keeping_soulfire": "soulfire", "fortification_blast": "creepers_drowned",
+         "crypt_talisman": "graveyards"}
 
 NOTES: list = []
 
@@ -91,12 +92,12 @@ def page_tab(subject: str, ink: str = T.ink, late: bool = False) -> str:
             f'<svg width="9" height="12" viewBox="0 0 9 12"><polygon points="0,0 9,6 0,12" fill="{ink}"/></svg></span>')
 
 
-def arrow_box(subject: str, word: str) -> str:
-    """A black box with a cipher word and the page, pointing off the page (TUNIC's map exits)."""
+def arrow_box(subject: str, word: str, late: bool = False) -> str:
+    """A black box with a cipher word and the page, pointing off the page (TUNIC's map exits); late: the spread's right page."""
     return (f'<span style="display:inline-flex; align-items:center; gap:7px; height:30px; padding:0 22px 0 9px; background:#16141A;'
             f' clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);'
             f' font:900 17px Liberation Sans; color:#fff;">{gk._sga_img_tag(word, (255, 255, 255), scale=2, opacity=.95)}'
-            f'p.{book.page(subject)}</span>')
+            f'p.{book.pages(subject)[1 if late else 0]}</span>')
 
 
 def silhouette(uri: str, w: float, extra: str = "") -> str:
@@ -133,7 +134,7 @@ def ward_halves() -> str:
                              f'{pic}{tab}</div>')
     return (f'<div style="display:flex; align-items:flex-end; gap:10px; margin:-6px 0 0 66px;">'
             f'<div style="display:flex; flex-direction:column; align-items:flex-start; gap:4px;">{crypt_aisle(100, 66)}'
-            f'<span style="margin-left:-6px;">{arrow_box("graveyards", "CRYPT")}</span></div>'
+            f'<span style="margin-left:-6px;">{arrow_box("graveyards", "CRYPT", late=True)}</span></div>'
             + cell(f'<img src="{sk}" style="width:80px;" />', page_tab("undead"))
             + cell(silhouette(piglin, 50), page_tab("boss_piglin"))
             + cell(silhouette(captain, 48), page_tab("wither_captain"))
@@ -164,7 +165,7 @@ def catalog_entry(e: tuple[str, str, str, str]) -> str:
         icon = f'<img class="px" src="{ta(tex)}" style="width:44px; filter:drop-shadow(0 0 6px #FFE08A) drop-shadow(0 0 3px #FFE08A);" />'
         sk = gk.render("undead_lying_zombie")[0]
         aside = (f'<div class="abs" style="left:70px; top:84px; display:flex; align-items:flex-end; gap:8px;">'
-                 f'<img src="{sk}" style="width:84px;" />{page_tab("undead")}</div>')
+                 f'<img src="{sk}" style="width:84px;" />{page_tab("undead")}{page_tab("graveyards", late=True)}</div>')
         return entry(icon, *e[1:], aside=aside, height=150)
     if tex == "totem_of_fortification":
         face = _uri(vanilla_jar.open_image("textures/entity/creeper/creeper.png").convert("RGBA").crop((8, 8, 16, 16)))

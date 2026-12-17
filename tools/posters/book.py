@@ -42,7 +42,7 @@ RUNNING: list[Entry] = [
     Entry((6, 7), "I. The Wide World", "camps", "Monster camps", "Trader posts", "warning plaque", "missing", out='', unlock=('first monster camp seen', 'a trader post with a visitor')),
     Entry((8, 9), "I. The Wide World", "creepers_drowned", "Creepers", "Drowned", "bestiary cards", "built", "tunic_creepers_drowned", out='creepers_drowned', unlock=('first watcher creeper', 'first drowned grab')),
     Entry((10, 11), "II. Beneath", "undead", "The Sleeping Dead", "The Sleeping Dead", "splash + scroll label", "built", "tunic_undead", out='sleeping_undead', unlock=('first sleeper heard stirring', 'first sleeper woken')),
-    Entry((12, 13), "II. Beneath", "graveyards", "Graveyards: crypt yards", "Crypts, the crypt vault in fog", "corner title, map", "missing", out='', unlock=('first crypt yard', 'first noble crypt')),
+    Entry((12, 13), "II. Beneath", "graveyards", "Graveyards: crypt yards", "Crypts, the crypt vault in fog", "corner title, map", "built", "tunic_graveyards", out='graveyards', unlock=('first crypt yard', 'first noble crypt')),
     Entry((14, 15), "II. Beneath", "relic_vaults", "Relic Vaults: maps", "Relic Vaults: the room", "title across the gutter", "built", "tunic_relic_vaults", out='relic_vaults', unlock=('first relic map shred', 'first relic vault opened')),
     Entry((16, 17), "II. Beneath", "spiders_slimes", "Spiders", "Slime geodes", "bestiary cards", "missing", out='', unlock=('first spider nest', 'first slime geode')),
     Entry((18, 19), "II. Beneath", "endermen", "Endermen and cairns", "Endermen and cairns", "corner title", "missing", out='', unlock=('first cairn', 'first cairn trade')),

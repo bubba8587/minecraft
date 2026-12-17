@@ -40,6 +40,7 @@ from tunic_gems import _tint_gem_uri  # noqa: E402
 from tunic_wander import wall_post  # noqa: E402
 
 LINKS = {
+    "crypt_sleepers": "graveyards",
     "vault_guard": "relic_vaults",
     "warding_sleepers": "totems",
     "talisman_glow": "totems",
@@ -90,6 +91,11 @@ def num(text: str, color: str = T.ink, size: int = 26) -> str:
 
 def kw(text: str, size: int = 15, color: str = T.ink) -> str:
     return f'<span class="kw" style="font-size:{size}px; color:{color};">{text}</span>'
+
+
+def page_tab_late(subject: str) -> str:
+    """A tab to the spread's right page."""
+    return page_tab(subject).replace(f">{book.page(subject)}<", f">{book.pages(subject)[1]}<", 1)
 
 
 def page_tab(subject: str) -> str:
@@ -248,6 +254,7 @@ def build_html() -> str:
       {gk.cipher(["UNDER THE OLD YARDS", "THE DEAD LIE AS [BLOCKS]", "NOISE WAKES THEM", "AND NEVER DICE"], PALE)}
     </div>
     {scroll_label("The Sleeping Dead", 470, 36, 370)}
+    <div class="abs" style="left:782px; top:132px; z-index:9; padding:3px 5px; background:#E9E2CC; border-radius:4px;">{page_tab_late("graveyards")}</div>
     <div class="abs" style="left:40px; top:540px; width:250px; height:170px; z-index:10; border:2.6px solid #0A0C0B; border-radius:4px;
       overflow:hidden; background:#0C0F0E;">
       <img src="{guard_crop()}" style="position:absolute; left:0; top:-10px; width:250px; filter:brightness(.85);" />

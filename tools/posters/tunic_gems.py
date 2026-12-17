@@ -149,7 +149,7 @@ def found_row(T, gem_uri: str) -> str:
              f'<div style="position:relative; width:112px; height:62px;">'
              f'<img src="{sleeper}" style="position:absolute; left:0; top:4px; width:112px; filter:grayscale(1) brightness(.22) contrast(1.3);" />'
              f'<span style="position:absolute; left:46px; top:6px;">{px(gk.item("iron_chestplate"), 26)}</span>'
-             f'<span style="position:absolute; left:66px; top:0;">{glint(12)}</span></div>{arrow_box("graveyards", "CRYPT")}</div>')
+             f'<span style="position:absolute; left:66px; top:0;">{glint(12)}</span></div>{arrow_box("graveyards", "CRYPT", late=True)}</div>')
     weapon = (f'<div style="display:flex; align-items:flex-end; gap:6px;"><div style="position:relative; width:56px; height:70px;">'
               f'<img class="px" src="{sword}" style="position:absolute; left:4px; top:8px; width:48px; transform:rotate(135deg);'
               f' filter:grayscale(1) brightness(.22) contrast(1.3);" />'

@@ -25,14 +25,14 @@ REPO = HERE.parents[1]
 RENDERS = ["render_blocks", "render_carved_blocks", "render_vault_blocks", "render_golems", "render_tether",
            "render_totems", "render_bosses", "poses_stoker", "poses_scuttler", "poses_tether",
            "poses_wither_captain", "poses_boss_piglin",
-           "poses_treasures", "poses_gems", "poses_soulfire", "poses_undead", "poses_lava_fishing", "poses_creepers_drowned"]
+           "poses_treasures", "poses_gems", "poses_soulfire", "poses_undead", "poses_lava_fishing", "poses_creepers_drowned", "poses_graveyards"]
 SPREADS = {
     "amethyst": "tunic_amethyst", "stoker": "tunic_stoker", "scuttler": "tunic_scuttler", "tether": "tunic_tether",
     "wither_captain": "tunic_wither_captain", "boss_piglin": "tunic_boss_piglin",
     "totems": "tunic_totems", "gems": "tunic_gems", "relic_vaults": "tunic_relic_vaults", "wander": "tunic_wander",
     "soulfire": "tunic_soulfire", "checklists": "tunic_checklists",
     "undead": "tunic_undead", "lava_fishing": "tunic_lava_fishing",
-    "creepers_drowned": "tunic_creepers_drowned",
+    "creepers_drowned": "tunic_creepers_drowned", "graveyards": "tunic_graveyards",
 }
 
 
