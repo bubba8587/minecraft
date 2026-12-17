@@ -1,9 +1,14 @@
 // dte:C1,B17,B18
 package io.github.bubba8587.bubbas_reworked_mobs.slime;
 
-import io.github.bubba8587.bubbas_infused_gems.gem.SocketedGems;
-import io.github.bubba8587.bubbas_infused_gems.registry.ModComponents;
+import java.util.Optional;
+import java.util.function.Supplier;
+
+import com.google.common.base.Suppliers;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -24,6 +29,10 @@ import org.jspecify.annotations.Nullable;
 
 /** Slime damage rules (specs/slimes.md): hits and shots need fire, magic, water, an enchantment or a gem; the world hurts as in vanilla. */
 public final class SlimeCombat {
+	/** Infused Gems' socketed_gems component, set only while a weapon holds a gem (read by id: no compile cycle). */
+	private static final Supplier<Optional<DataComponentType<?>>> SOCKETED_GEMS = Suppliers.memoize(() ->
+			BuiltInRegistries.DATA_COMPONENT_TYPE.getOptional(Identifier.fromNamespaceAndPath("bubbas_infused_gems", "socketed_gems")));
+
 	private SlimeCombat() {
 	}
 
@@ -74,7 +83,7 @@ public final class SlimeCombat {
 		if (stack.isEnchanted()) {
 			return true;
 		}
-		return stack.getOrDefault(ModComponents.SOCKETED_GEMS, SocketedGems.EMPTY).size() > 0;
+		return SOCKETED_GEMS.get().map(stack::has).orElse(false);
 	}
 
 	/** Squishy bounce feedback when a plain weapon or fist fails to hurt a Slime. */
