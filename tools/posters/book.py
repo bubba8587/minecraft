@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+# dte:A3
+"""The field guide as a book: running order, page numbers and openings (specs/field-guide.md).
+
+    python3 tools/posters/book.py                    print the running order
+    python3 tools/posters/book.py flatplan           the whole book on one sheet: build/posters/book/flatplan.png
+    python3 tools/posters/book.py states <subject>   one spread as the reader can meet it: left only, right only, both
+"""
+from __future__ import annotations
+
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+POSTERS = REPO / "build" / "posters"
+OUT = POSTERS / "book"
+# A spread PNG's page boxes (3840 x 2480: the booklet at 2x)
+LEFT_BOX = (84, 68, 1920, 2412)
+RIGHT_BOX = (1920, 68, 3756, 2412)
+
+
+@dataclass(frozen=True)
+class Entry:
+    pages: tuple[int, int]
+    chapter: str
+    subject: str
+    left: str
+    right: str
+    opens: str
+    status: str
+    module: str = ""
+    out: str = ""
+    unlock: tuple[str, str] = ("", "")
+
+
+# Running order
+RUNNING: list[Entry] = [
+    Entry((2, 3), "Front", "front", "Contents", "The Beginning and the End", "banner; old book", "planned", out='', unlock=('opening the book', 'finding the Beginning or the End')),
+    Entry((4, 5), "I. The Wide World", "wander", "Wander: sites", "Wander: visitors, Wanderite", "corner title", "built", "tunic_wander", out='wander_puzzles', unlock=('first Wander site solved', 'meeting a Wandering Visitor')),
+    Entry((6, 7), "I. The Wide World", "camps", "Monster camps", "Trader posts", "warning plaque", "missing", out='', unlock=('first monster camp seen', 'a trader post with a visitor')),
+    Entry((8, 9), "I. The Wide World", "creepers_drowned", "Creepers", "Drowned", "bestiary cards", "missing", out='', unlock=('first watcher creeper', 'first drowned grab')),
+    Entry((10, 11), "II. Beneath", "undead", "The Sleeping Dead", "The Sleeping Dead", "splash + scroll label", "building", "tunic_undead", out='sleeping_undead', unlock=('first sleeper heard stirring', 'first sleeper woken')),
+    Entry((12, 13), "II. Beneath", "graveyards", "Graveyards: crypt yards", "Crypts, the crypt vault in fog", "corner title, map", "missing", out='', unlock=('first crypt yard', 'first noble crypt')),
+    Entry((14, 15), "II. Beneath", "relic_vaults", "Relic Vaults: maps", "Relic Vaults: the room", "title across the gutter", "built", "tunic_relic_vaults", out='relic_vaults', unlock=('first relic map shred', 'first relic vault opened')),
+    Entry((16, 17), "II. Beneath", "spiders_slimes", "Spiders", "Slime geodes", "bestiary cards", "missing", out='', unlock=('first spider nest', 'first slime geode')),
+    Entry((18, 19), "II. Beneath", "endermen", "Endermen and cairns", "Endermen and cairns", "corner title", "missing", out='', unlock=('first cairn', 'first cairn trade')),
+    Entry((20, 21), "III. The Deep Dark", "fabricators", "Ancient Fabricators", "Ancient Fabricators", "splash", "missing", out='', unlock=('first Fabricator seen', 'its secrets found')),
+    Entry((22, 23), "IV. Helpers", "amethyst", "Amethyst Golem", "Amethyst Golem", "banner (chapter)", "built", "tunic_amethyst", out='amethyst_golem', unlock=('first Amethyst Golem', 'first song sung back')),
+    Entry((24, 25), "IV. Helpers", "stoker", "Stoker Golem", "Stoker Golem", "none: name card", "built", "tunic_stoker", out='stoker_golem', unlock=('first Stoker Golem', 'first furnace it works')),
+    Entry((26, 27), "IV. Helpers", "scuttler", "Scuttler Golem", "Scuttler Golem", "scroll label on a scene", "built", "tunic_scuttler", out='scuttler_golem', unlock=('first Scuttler Golem', 'first barrel carried')),
+    Entry((28, 29), "IV. Helpers", "tether", "Tether Golem", "Tether Golem", "corner title", "built", "tunic_tether", out='tether_golem', unlock=('first Tether Golem', 'first trip home on its line')),
+    Entry((30, 31), "V. The Nether", "boss_piglin", "Boss Piglin", "Boss Piglin", "warning plaque", "built", "tunic_boss_piglin", out='boss_piglin', unlock=('first Nether outpost', 'the Boss Piglin flees')),
+    Entry((32, 33), "V. The Nether", "wither_captain", "Wither Captain", "Wither Captain", "red title on a dark splash", "built", "tunic_wither_captain", out='wither_captain', unlock=('first Wither Captain seen', 'first Wither Captain killed')),
+    Entry((34, 35), "V. The Nether", "soulfire", "Soulfire", "Soulfire", "title across the gutter", "building", "tunic_soulfire", out='soulfire', unlock=('first soul burning', 'first Eye of the Soul or Soulguard')),
+    Entry((36, 37), "V. The Nether", "lava_fishing", "Lava fishing", "Soulfire Lava", "corner title", "missing", out='', unlock=('first lava catch', 'first Soulfire Lava catch')),
+    Entry((38, 39), "VI. Treasures & Tools", "totems", "Totems & Artifacts", "Totems & Artifacts", "banner (chapter)", "built", "tunic_totems", out='totems_artifacts', unlock=('first totem or artifact', 'first statue set down')),
+    Entry((40, 41), "VI. Treasures & Tools", "gems", "Infused Gems", "Infused Gems", "icon banner", "built", "tunic_gems", out='infused_gems', unlock=('first gem', 'first gem set in gear')),
+    Entry((42, 43), "VI. Treasures & Tools", "beacons_mining", "Beacons", "Mining", "bestiary cards", "missing", out='', unlock=('first beacon payload', 'first rare find in stone')),
+    Entry((44, 45), "Back", "secrets", "Hidden Secrets", "Hidden Secrets", "banner (chapter)", "planned", out='', unlock=('a secret found', 'five secrets found')),
+    Entry((46, 47), "Back", "checklists", "Seen It All", "The 64 relic names", "none", "planned", out='', unlock=('first Wander site', 'first relic name')),
+    Entry((48, 49), "Back", "memo", "Memo", "Memo", "none", "planned", out='', unlock=('always', '')),
+]
+
+BY_SUBJECT = {e.subject: e for e in RUNNING}
+
+
+def pages(subject: str) -> tuple[int, int]:
+    return BY_SUBJECT[subject].pages
+
+
+def page(subject: str) -> int:
+    return BY_SUBJECT[subject].pages[0]
+
+
+def page_images(e: Entry):
+    """The left and right page of a built spread, or None for each if it isn't built."""
+    from PIL import Image
+    png = POSTERS / f"{e.out}_poster.png"
+    if not e.out or not png.exists():
+        return None, None
+    im = Image.open(png).convert("RGB")
+    return im.crop(LEFT_BOX), im.crop(RIGHT_BOX)
+
+
+def locked_page(size: tuple[int, int], number: int, label: str = ""):
+    """A page the reader hasn't unlocked: blank paper and its number."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", size, (226, 220, 206))
+    d = ImageDraw.Draw(im)
+    d.text((size[0] // 2, size[1] - 60), str(number), fill=(150, 144, 132), anchor="mm", font_size=size[1] // 30)
+    if label:
+        d.text((size[0] // 2, size[1] // 2), label, fill=(170, 164, 150), anchor="mm", font_size=size[1] // 40)
+    return im
+
+
+def states(subject: str) -> list[Path]:
+    """Left only, right only and both, side by side as the reader meets them."""
+    from PIL import Image
+    e = BY_SUBJECT[subject]
+    left, right = page_images(e)
+    if left is None:
+        raise SystemExit(f"{subject}: no built spread (build/posters/{e.out}_poster.png)")
+    OUT.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for tag, (a, b) in {"left": (left, None), "right": (None, right), "both": (left, right)}.items():
+        a = a or locked_page(left.size, e.pages[0])
+        b = b or locked_page(right.size, e.pages[1])
+        im = Image.new("RGB", (a.width + b.width, a.height))
+        im.paste(a, (0, 0))
+        im.paste(b, (a.width, 0))
+        path = OUT / f"{e.pages[0]}-{e.pages[1]}_{tag}.png"
+        im.save(path)
+        paths.append(path)
+    return paths
+
+
+def flatplan() -> Path:
+    """Every page in running order, built pages as their art, the rest as labelled slots, links listed under."""
+    from PIL import Image, ImageDraw
+    import links
+    pw, ph, cols = 230, 294, 4
+    rows = (len(RUNNING) + cols - 1) // cols
+    cell_w, cell_h = 2 * pw + 40, ph + 120
+    sheet = Image.new("RGB", (cols * cell_w + 40, rows * cell_h + 40), (24, 22, 28))
+    d = ImageDraw.Draw(sheet)
+    shown = {}
+    for e in RUNNING:
+        if e.module and (REPO / "tools" / "posters" / f"{e.module}.py").exists():
+            sys.path.insert(0, str(REPO / "tools" / "posters"))
+            try:
+                shown[e.subject] = getattr(__import__(e.module), "LINKS", {})
+            except Exception:
+                shown[e.subject] = {}
+    for i, e in enumerate(RUNNING):
+        x, y = 40 + (i % cols) * cell_w, 30 + (i // cols) * cell_h
+        left, right = page_images(e)
+        for k, (img, n, text) in enumerate(((left, e.pages[0], e.left), (right, e.pages[1], e.right))):
+            tile = img.resize((pw, ph)) if img is not None else locked_page((pw, ph), n, "")
+            if img is None:
+                td = ImageDraw.Draw(tile)
+                td.multiline_text((pw // 2, ph // 2 - 20), "\n".join(_wrap(text, 22)), fill=(120, 114, 104), anchor="mm", align="center", font_size=17)
+            sheet.paste(tile, (x + k * pw, y))
+            d.text((x + k * pw + 4, y + ph + 6), f"{n}: {e.unlock[k]}"[:34], fill=(170, 170, 180), font_size=13)
+        d.text((x, y + ph + 26), f"{e.chapter} | {e.status} | {e.opens}"[:62], fill=(230, 200, 120), font_size=14)
+        mine = [l for l in links.LINKS if e.subject in (l.a, l.b)]
+        tags = [("+" if l.id in shown.get(e.subject, {}) else "-") + l.id for l in mine]
+        for j, line in enumerate(_wrap(" ".join(tags), 60)[:3]):
+            d.text((x, y + ph + 46 + j * 18), line, fill=(140, 200, 160), font_size=13)
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / "flatplan.png"
+    sheet.save(path)
+    return path
+
+
+def _wrap(text: str, width: int) -> list[str]:
+    out, line = [], ""
+    for w in text.split():
+        if len(line) + len(w) + 1 > width and line:
+            out.append(line)
+            line = w
+        else:
+            line = f"{line} {w}".strip()
+    return out + ([line] if line else [])
+
+
+def main() -> int:
+    if sys.argv[1:2] == ["flatplan"]:
+        print(flatplan())
+        return 0
+    if sys.argv[1:2] == ["states"]:
+        for path in states(sys.argv[2]):
+            print(path)
+        return 0
+    chapter = ""
+    for e in RUNNING:
+        if e.chapter != chapter:
+            chapter = e.chapter
+            print(f"\n{chapter}")
+        print(f"  {e.pages[0]:>2}-{e.pages[1]:<2} {e.status:9} {e.left} | {e.right}   ({e.opens})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

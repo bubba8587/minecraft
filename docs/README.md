@@ -89,7 +89,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `mods/bubbas_world_tweaks/` | `../specs/world-tweaks/` (golems, ropes/vines, glimmer, lava, generators, fortress, parasitic, biome bands, inventory rows); `brewing/`, `client/brewing/`, `BrewingStandRecipeBookMixin`: `../specs/world-tweaks/brewing-book.md` |
 | `mods/bubbas_extra_recipes/`, `datapacks/` | `../specs/extra-recipes-mod.md`, `../specs/extra-recipes.md`, `../specs/pack-testing.md` |
 | `mods/testworldshots/`, `testworlds/`, `tools/build-testworld.py` | `../specs/testworld/` |
-| `mods/postershots/`, `tools/posters/` | `../specs/posters.md`, `../specs/copy-strings.md` |
+| `mods/postershots/`, `tools/posters/` | `../specs/posters.md`, `../specs/field-guide.md`, `../specs/copy-strings.md` |
 | `mods/refmod/`, `datapacks/refpack/` | `../specs/reference-projects.md` |
 | any texture, `tools/*-textures.py`, `tools/pixelart.py`, `tools/faithful32.py`, `tools/vanilla_jar.py`, `resourcepacks/` | `../specs/textures.md`, `art-todo.md` |
 | `decisions/`, `tools/dte.py`, `vendor/dte/` | `dte.md` |

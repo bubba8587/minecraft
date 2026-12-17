@@ -10,13 +10,14 @@ import random
 from dataclasses import dataclass
 from pathlib import Path
 
+import book
+
 FONT = Path(__file__).resolve().parent / "assets" / "fonts" / "ReenieBeanie.ttf"  # Reenie Beanie, SIL OFL 1.1, OFL.txt beside it
 INK = "#2346B0"  # ballpoint blue
 GEL = "#A9CBFF"  # pale gel pen, for dark pages
 
-# Page numbers of each spread, so notes can send the reader to another page
-PAGES = {"stoker": 14, "scuttler": 16, "tether": 18, "totems": 20, "gems": 22, "relic_vaults": 24, "wander": 26,
-         "amethyst": 12, "wither_captain": 36, "boss_piglin": 38}
+# Page numbers of each spread, from the book's running order
+PAGES = {e.subject: e.pages[0] for e in book.RUNNING}
 
 
 @dataclass(frozen=True)

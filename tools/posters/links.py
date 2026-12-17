@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+# dte:A3
+"""Links between field guide spreads: real places where one feature meets another in game (specs/posters.md, "Links").
+
+Each spread shows its half of a link (a matching drawing, a fogged part, a page tab) and names it in its module's
+`LINKS = {"<id>": "<partner spread>"}`. `python3 tools/posters/guides.py --links` prints them and checks both halves.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Link:
+    id: str
+    a: str
+    b: str
+    what: str
+    source: str
+
+
+# Registry
+LINKS: list[Link] = [
+    Link('crypt_vault', 'graveyards', 'relic_vaults',
+         "35 % of noble crypts hide a small relic vault whose stair starts behind the crypt's far wall",
+         'specs/graveyards.md "Crypt vaults behind noble crypts"; specs/totems-artifacts/relics.md room table'),
+    Link('crypt_warding', 'graveyards', 'totems',
+         "a Warding statue stands in each crypt wing's aisle (noble 85 %, family 65 %, pauper 35 %)",
+         'specs/graveyards.md "Warding statues in crypts" (GraveTuning.CRYPT_STATUE_*)'),
+    Link('noble_gems', 'graveyards', 'gems',
+         'the noble dead wear gemmed finery and fight in it',
+         'specs/graveyards.md "Noble dead in gemmed armor" (NOBLE_GEM_CHANCE)'),
+    Link('vault_guard', 'relic_vaults', 'undead',
+         'a sitting skeleton sleeper guards the named vaults',
+         'specs/totems-artifacts/relics.md room table, "Sitting guard"'),
+    Link('vault_weapon_gems', 'relic_vaults', 'gems',
+         'the pedestal weapon carries gems (two in a grand vault)',
+         'specs/totems-artifacts/relics.md "Relic vaults: the room" (socket_random_gems)'),
+    Link('pedestal_statue', 'relic_vaults', 'totems',
+         'half the pedestals hold a working totem statue; only grand vaults the Beginning or the End',
+         'specs/totems-artifacts/relics.md (PRIME_STATUE_CHANCE)'),
+    Link('rune_sites', 'wander', 'relic_vaults',
+         'rune pattern sites are solved by carving the matching runes with the Chisel',
+         'specs/wanderings/sites.md rune patterns; specs/totems-artifacts/relics.md "The rune panel"'),
+    Link('scuttler_runes', 'scuttler', 'relic_vaults',
+         'Scuttler stations are addressed with Chisel runes',
+         'specs/world-tweaks/scuttler-golem.md (ScuttlerRunesBridge); specs/totems-artifacts/relics.md "The rune panel"'),
+    Link('warding_sleepers', 'totems', 'undead',
+         'a Warding pulse calms sleepers within 8; a statue keeps them asleep',
+         'specs/totems-artifacts/warding.md (PULSE_CALM_POINTS); statues.md'),
+    Link('talisman_glow', 'totems', 'undead',
+         'the Grave Talisman glows near sleepers and any undead (40 / 24 / 12 blocks)',
+         'specs/totems-artifacts/grave-talisman.md (TALISMAN_RANGE)'),
+    Link('warding_captain', 'totems', 'wither_captain',
+         "a Warding pulse or ward breaks the Captain's summoning",
+         'specs/wither-captain.md player-action table (WARDED_TICKS); WardingGameTest.pulseBreaksAWitherCaptainsSummoning'),
+    Link('warding_piglin', 'totems', 'boss_piglin',
+         'warded, the Boss Piglin leaves his throne, backs off and comes back to sit',
+         'specs/boss-piglin.md; wardedOffHeLeavesEveryStateThenSitsAgain'),
+    Link('keeping_soulfire', 'soulfire', 'totems',
+         'a Soulfire death skips the Totem of Keeping and of Undying, unless you wear Soulguard',
+         'specs/soulfire.md "Totems"; TotemsGameTest.keepingSkippedOnSoulfireDeath'),
+    Link('captain_soul_lava', 'wither_captain', 'soulfire',
+         'the Captain wells up Soulfire Lava; a blaze in it becomes a Soulfire Blaze',
+         'specs/wither-captain.md "Soul lava"; specs/world-tweaks/soulfire-lava.md (blazeTransformsIntoSoulfireBlaze)'),
+    Link('captains_helm', 'wither_captain', 'soulfire',
+         "the Captain's Helm carries Soulguard I",
+         'specs/wither-captain.md "Captain\'s Helm"; specs/soulfire.md "Soulguard"'),
+    Link('star_shards', 'wither_captain', 'gems',
+         'four Nether Star Shards make a star, a second way to Base Power VI',
+         'specs/wither-captain.md "Nether Star Shard"; specs/effect-gems/design.md'),
+    Link('stoker_soul_lava', 'stoker', 'soulfire',
+         'a Stoker burns a Soulfire Lava bucket like any lava bucket, twice as long',
+         'specs/world-tweaks/soulfire-lava.md; specs/world-tweaks/stoker-golem.md'),
+    Link('apothecary_gems', 'wander', 'gems',
+         'the Apothecary sells gems for Wanderite',
+         'specs/wanderings/visitors.md Wanderite table (PRICE_EFFECT_GEM, PRICE_SPECIAL_GEM)'),
+    Link('flagpole_dead', 'wander', 'undead',
+         '75 % of summit flagpoles have a resting skeleton beside them',
+         'specs/wanderings/structures.md (FLAGPOLE_RESTING_DEAD_CHANCE)'),
+    Link('silence_gem', 'gems', 'undead',
+         "a worn Silence gem drops step sounds, which sleepers don't hear",
+         'specs/effect-gems/beyond-potions.md; specs/undead/hearing-and-waking.md'),
+]
+
+
+def by_id() -> dict[str, Link]:
+    return {link.id: link for link in LINKS}
+
+
+def check(spread_links: dict[str, dict[str, str]]) -> tuple[list[str], list[str]]:
+    """Errors (a broken or unregistered half) and open links (the partner spread isn't built yet)."""
+    errors, open_ = [], []
+    reg = by_id()
+    for spread, shown in spread_links.items():
+        for lid, partner in shown.items():
+            link = reg.get(lid)
+            if link is None:
+                errors.append(f"{spread}: link '{lid}' is not in tools/posters/links.py")
+            elif {spread, partner} != {link.a, link.b}:
+                errors.append(f"{spread}: link '{lid}' joins {link.a} and {link.b}, not {spread} and {partner}")
+    for link in LINKS:
+        for side, other in ((link.a, link.b), (link.b, link.a)):
+            if side not in spread_links:
+                open_.append(f"{link.id}: no {side} spread yet (its other half is on {other})")
+            elif link.id not in spread_links[side]:
+                errors.append(f"{side}: doesn't show its half of '{link.id}' ({link.what})")
+    return errors, sorted(set(open_))

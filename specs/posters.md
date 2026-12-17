@@ -78,6 +78,8 @@ Everything is built from vanilla textures, the mods' own textures and in-game sc
 
 ## Field guides (`tools/posters/guides.py`)
 
+The spreads are pages of one book; its running order, page openings, links between pages and how an incomplete book is judged: [field-guide.md](field-guide.md).
+
 Ten two-page spreads in the spirit of TUNIC's instruction booklet, one per flagship feature, as pages of one imagined book: Amethyst Golem p.12, Stoker p.14, Scuttler p.16, Tether p.18, Totems & Artifacts p.20, Infused Gems p.22, Relic Vaults p.24, Wander p.26, Wither Captain p.36, Boss Piglin p.38 (`guidebook.PAGES`). Agent-made images: for social posts and friends, never on Modrinth or project pages (B14).
 
 - **Build:** `python3 tools/posters/guides.py [name ...] [--no-renders]` (about 4 minutes for all, half of it the Boss Piglin poses; one spread with `--no-renders` about 15 s; `--list` names them) renders the 3D models and blocks, then each spread, into `build/posters/*_poster.png` (named by subject, e.g. `totems` writes `totems_artifacts_poster.png`) (3840x2480). It needs Chrome or Chromium (`model3d/browser.py` finds one; `CHROME=` overrides).

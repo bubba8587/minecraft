@@ -7,6 +7,7 @@
     python3 tools/posters/guides.py --no-renders     reuse the renders from the last run
     python3 tools/posters/guides.py --list           the spread names
     python3 tools/posters/guides.py --notes          every margin note with the spec line that makes it true
+    python3 tools/posters/guides.py --links          every link between spreads; fails if a half is missing
 
 Spreads land in build/posters/<name>_poster.png (3840x2480); each run overwrites the last.
 """
@@ -53,6 +54,19 @@ def main(argv: list[str]) -> int:
             for n in getattr(importlib.import_module(module), "NOTES", []):
                 print(f"{name}: {n.text}\n    because {n.source}")
         return 0
+    if "--links" in argv:
+        import importlib
+        sys.path.insert(0, str(HERE))
+        import links
+        shown = {name: getattr(importlib.import_module(module), "LINKS", {}) for name, module in SPREADS.items()}
+        for link in links.LINKS:
+            print(f"{link.id}: {link.a} <-> {link.b}: {link.what}\n    because {link.source}")
+        errors, open_ = links.check(shown)
+        for o in open_:
+            print("open  ", o)
+        for e in errors:
+            print("ERROR ", e)
+        return 1 if errors else 0
     wanted = [a for a in argv if not a.startswith("--")] or list(SPREADS)
     unknown = [w for w in wanted if w not in SPREADS]
     if unknown:

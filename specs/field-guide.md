@@ -1,0 +1,72 @@
+<!-- dte:A3 -->
+# The field guide as a book (spec)
+
+**Status: designed** (2026-12-17; the agent's design from the owner's direction: "design the whole book at a meta level, then fit each spread into it"). How a single spread is drawn lives in [posters.md](posters.md#field-guides-toolspostersguidespy); this file is the book above the spreads: what order the pages come in, how each page opens, and how pages lead to each other.
+
+## What the book is for
+
+TUNIC's manual is read out of order. You find pages one at a time, a thing half seen on one page only makes sense when you turn up another, and you keep flipping back. Ours should read the same way:
+- **Places in the order you'd travel them**, with the creatures and treasures found there (TUNIC's spine: West Garden, Overworld, Under the Well...). Things you make (golems) and things you carry (totems, gems) get their own chapters, as TUNIC's "Treasures & Tools" does.
+- **Links are drawn, not explained.** Where one feature really meets another in game, each page shows its half (below). A reader who knows only one page sees a "?"; with both, they fit.
+- **Missing pages stay missing.** A page planned here and not yet made is left out of the printed book, as TUNIC's pages are before you find them; links to it still point at its number.
+
+## Later: an in-game book (owner)
+
+The book will become an in-game book whose pages unlock with advancements; nothing of that is built now, but the design holds to it:
+- **Each page stands alone.** A spread may show with one page unlocked and its neighbour still blank, so no page depends on the page facing it to make sense, and a title across the gutter is drawn so either half still reads.
+- **A link's half is the locked view.** Before its partner unlocks, a page's half of a link (the fog, the "?", the arrow box to a page you don't have) is all you know, which is how the book should feel.
+- **Unlocks follow play.** Each page names in the running order what it is about, so its advancement can be the first meeting with that thing (finding a crypt, holding a relic shred, seeing a Soulfire Blaze); the advancements themselves are chosen when the book goes in game (`specs/advancements.md`).
+
+## Running order
+
+The order is data in `tools/posters/book.py` (`python3 tools/posters/book.py` prints it): chapter, page numbers, what each page holds, how it opens, what unlocks each page, and whether it is built. Page numbers come only from there.
+
+- **Chapters:** Front (contents, an old-book page on the Beginning and the End); I. The Wide World (Wander, monster camps and trader posts, creepers and drowned); II. Beneath (the Sleeping Dead, graveyards and crypts, relic vaults, spiders and slime geodes, endermen and cairns); III. The Deep Dark (Ancient Fabricators); IV. Helpers (the four golems); V. The Nether (Boss Piglin, Wither Captain, Soulfire, lava fishing); VI. Treasures & Tools (totems, gems, beacons and mining); Back (Hidden Secrets, the checklists, memo pages).
+- **A chapter is not a spread:** a subject may start on a right page or share a spread (Creepers | Drowned), as TUNIC's Swamp | Cathedral does.
+- **Refitting a built spread** keeps its drawings and cards; only its opening, page numbers, link halves and anything the plan moves change (Wander's checklist goes to p.46).
+
+## How a page opens
+
+Only a chapter's first page carries a banner (Contents, Helpers, Treasures & Tools, Hidden Secrets). Everything else opens one of these ways, chosen in the running order above so neighbours differ:
+- **Corner title:** a condensed serif in a corner, a small "THE" above, an optional cipher or plain subtitle under ("THE CATHEDRAL", "THE SWAMP / OLD BURYING GROUND").
+- **Title across the gutter:** a large stencil-weight title over the fold, when a map or section runs across both pages ("UNDER THE WELL & BENEATH THE EARTH").
+- **Splash:** a full-bleed screenshot or dark scene filling a page, with a red or pale title laid straight on it, or no title ("BOSS OF THE SCAVENGERS").
+- **Scroll label:** a small ribbon set off-centre on top of a picture ("Fortress of the Eastern Vault").
+- **Warning plaque:** a dark plaque across the top with one plain sentence ("This zone is extremely dangerous...").
+- **Icon banner:** a section ribbon that holds an icon and cipher, no name (TUNIC's controls pages).
+- **None:** the page continues the last one; its subject is named only by a bestiary card.
+- **Old book:** sepia paper, engraved picture, old-style type, for lore.
+
+## How pages lead to each other
+
+A link is a real place where two features meet in game (`tools/posters/links.py`, each with the spec line that makes it true). Each page shows its half with one of these, as TUNIC does:
+- **A label in the drawing** with the page: "WELL (P.29)".
+- **An arrow box** off the edge of a map or section: a black box with cipher and "p.14", pointing out of the page.
+- **An edge sign**: "TO OVERWORLD", an arrow at a map's edge.
+- **A matching half**: the same thing drawn at the same scale on both pages, shown whole on its home page and fogged, cut off or silhouetted with a "?" on the other.
+- **A "???" card**: a bestiary card for something the page can't explain yet ("BOSS: ??? Blocks the way. Will kill you."), whose answer is on another page.
+- **The Hidden Secrets pages** list every secret with the page that hints it, mostly in cipher.
+- **Page tabs** (the small "▢20▶"), for plain cross-references.
+
+### The links the book draws
+
+`tools/posters/links.py` holds them, each with the spec line that makes it true: only links a player would stumble on, between subjects both in the running order. `python3 tools/posters/guides.py --links` lists them and fails on a half that isn't shown; the flatplan lists each page's links, `+` shown and `-` not yet. A link to a missing page waits for that page.
+
+## Judging an incomplete book
+
+The reader never sees a "finished" spread first: they meet one page, often with its neighbour still blank, and may hold a page for hours before its partner unlocks. So a page is never judged as the best-case poster alone:
+- **Three states of every spread:** `python3 tools/posters/book.py states <subject>` renders left only, right only and both, the missing page blank. Each state has to read; an early page that only makes sense with its late partner is wrong, and so is a title or drawing that breaks when half of it is blank.
+- **The early half asks, the late half answers.** A spread's two pages usually unlock at different times (the running order's unlocks), so the early page holds what you know when you first meet the thing, and the late page what you learn by doing it.
+- **The whole book:** `python3 tools/posters/book.py flatplan` lays every page in order (built pages as art, the rest as labelled slots, links underneath). Check a change there too: neighbouring openings differ, chapter openers stand out, and each link's two halves exist.
+- **Some of it is meant to be missing.** A "?" whose answer is in a page not yet made is not a defect to fill in; it is the book working.
+
+## Type
+
+- Titles: **Oranienbaum** (condensed high-contrast serif, OFL), the corner and gutter titles; **IM Fell English** (OFL) on old-book pages. Each is bundled in `tools/posters/assets/fonts/` with its licence when a page first uses it, like Reenie Beanie.
+- Body and cards: the spreads' existing monospace and sans; cipher: the Standard Galactic Alphabet; notes: Reenie Beanie.
+
+## How it's built
+
+- `tools/posters/book.py`: the running order, page numbers and unlocks (above), `flatplan` and `states`; outputs in gitignored `build/posters/book/`, overwritten each run.
+- `tools/posters/links.py`: the link registry and its check, run by `guides.py --links`.
+- Subject modules keep building their own two pages with `guidekit.py`, and name the links they draw in `LINKS = {"<id>": "<partner subject>"}`. The kit is not bent to fit the book: openings that only the book needs are drawn in the subject's module or in book-level helpers, never by changing what the kit's existing pieces do.
