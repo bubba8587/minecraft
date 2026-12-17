@@ -75,3 +75,14 @@ Scene scripts used for the current posters are kept in `tools/posters/scenes/` (
 - `sheet.py`: a contact sheet of shots for picking: `python3 tools/posters/sheet.py out.png "glob[,glob]" [cols]`.
 
 Everything is built from vanilla textures, the mods' own textures and in-game screenshots; no 32x textures.
+
+## Field guides (`tools/posters/guides.py`)
+
+Ten two-page spreads in the spirit of TUNIC's instruction booklet, one per flagship feature, as pages of one imagined book: Amethyst Golem p.12, Stoker p.14, Scuttler p.16, Tether p.18, Totems & Artifacts p.20, Infused Gems p.22, Relic Vaults p.24, Wander p.26, Wither Captain p.36, Boss Piglin p.38 (`guidebook.PAGES`). Agent-made images: for social posts and friends, never on Modrinth or project pages (B14).
+
+- **Build:** `python3 tools/posters/guides.py [name ...] [--no-renders]` (about 2 minutes for all; `--list` names them) renders the 3D models and blocks, then each spread, into `build/posters/<name>_poster.png` (3840x2480). It needs Chrome or Chromium (`model3d/browser.py` finds one; `CHROME=` overrides).
+- **Every claim is true in the mod.** Each picture, number and arrow is checked against the spec and code before it ships, as the 2026-12-17 audit did (wrong health, an emerald base gem, a blaze shield the Wither Captain doesn't have, a mixed-size shred combine, 19 of 20 Wander sites). Health shows as hearts (health / 2).
+- **Pictures teach; words are a cipher.** Headings and captions are real English in Minecraft's enchanting-table alphabet (`_sga_img_tag`), decodable like TUNIC's script but never needed: the pictures carry the teaching, a verb at a time, in sequence. Latin text is only numbers and short labels.
+- **Real game art.** Mobs, golems and blocks are 3D renders of the real models and textures (`model3d/`): entity models from the mod's Java model classes, vanilla blocks from the game jar's own block models (`model3d/block_model.py`: every element, per-face UV and rotation). Nothing invented to stand in for a game object.
+- **A previous owner's notes** (`guidebook.py`): blue ballpoint notes in the margins (pale gel ink on dark pages), in Patrick Hand (SIL OFL 1.1, `assets/fonts/`, embedded so every machine renders the same). Each is a true tip a player would only find by playing (the choir trick, the Boss Piglin too fat for his tunnel), checked like the pictures; rings and arrows point at what they mean; `page_ref` sends the reader to another page of the book.
+- **Floors and planes** drawn in SVG never sit under a 3D render they can't match in angle; a render stands on its own block or on nothing.

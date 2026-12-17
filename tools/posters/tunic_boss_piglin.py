@@ -19,6 +19,7 @@ sys.path.insert(0, str(HERE / "model3d"))
 
 import vanilla_jar  # noqa: E402
 from tunic_stoker import _b64_png, _sga_img_tag, _vanilla_item_uri  # noqa: E402
+import guidebook as gb  # noqa: E402
 from browser import chrome  # noqa: E402
 
 
@@ -194,6 +195,7 @@ def build_boss_piglin_html(renders: dict[str, Path]) -> str:
     position: absolute; inset: 0; pointer-events: none; z-index: 50;
     opacity: 0.08; mix-blend-mode: multiply;
   }}
+{gb.font_css()}
 </style>
 </head>
 <body>
@@ -406,6 +408,15 @@ def build_boss_piglin_html(renders: dict[str, Path]) -> str:
       <rect width="1836" height="1172" filter="url(#pgrain)"/>
     </svg>
   </div>
+</div>
+<!-- A previous owner's notes (guidebook.py): each one true in the mod -->
+<div style="position:absolute; left:42px; top:34px; width:1836px; height:1172px; pointer-events:none;">
+  {gb.pen_defs()}
+  {gb.note("the other boss: " + gb.page_ref("wither_captain"), 70, 232, size=27, rotate=-3, ink=gb.GEL)}
+  {gb.note("hit him while his guards live: he fights ~10 s, then sits back down", 986, 362, size=27, rotate=-1.5, ink=gb.GEL)}
+  {gb.note("too fat for the stair tunnel!! he gets stuck &amp; gives up on the portal", 986, 796, size=27, rotate=-1.5, ink=gb.GEL)}
+  {gb.note("only bribes once. then: slaps", 990, 1108, size=24, rotate=-1.5, ink=gb.GEL)}
+  {gb.note("armour ~1 in 2, snout trim ~1 in 3", 1462, 1108, size=24, rotate=-1.5, ink=gb.GEL)}
 </div>
 </body>
 </html>
