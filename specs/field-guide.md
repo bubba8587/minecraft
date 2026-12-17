@@ -8,6 +8,7 @@
 TUNIC's manual is read out of order. You find pages one at a time, a thing half seen on one page only makes sense when you turn up another, and you keep flipping back. Ours should read the same way:
 - **Places in the order you'd travel them**, with the creatures and treasures found there (TUNIC's spine: West Garden, Overworld, Under the Well...). Things you make (golems) and things you carry (totems, gems) get their own chapters, as TUNIC's "Treasures & Tools" does.
 - **Links are drawn, not explained.** Where one feature really meets another in game, each page shows its half (below). A reader who knows only one page sees a "?"; with both, they fit.
+- **A guide to the world, not to a modpack** (owner). The book never says what a mod changed; it explores the world as it now is. Our mods are vanilla-esque, so a little vanilla belongs where it is highly relevant (a Deepsea Fortress set beside a Nether Fortress, plain fire beside soul fire), sparingly and never as filler.
 - **Missing pages stay missing.** A page planned here and not yet made is left out of the printed book, as TUNIC's pages are before you find them; links to it still point at its number.
 
 ## Later: an in-game book (owner)
