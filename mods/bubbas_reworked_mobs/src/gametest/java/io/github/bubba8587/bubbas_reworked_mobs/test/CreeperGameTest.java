@@ -402,9 +402,9 @@ public class CreeperGameTest {
 				.thenSucceed();
 	}
 
-	/** Bug: the hit that lit the hiss didn't count as a hit during it, so hit-hit-hit then sneak killed every creeper safely. Lit by a hit from close by, sneaking doesn't save you. */
+	/** Bug: the hit that lit the hiss counted as a hit during it, so a creeper lit the usual way (chase or hits, then one more hit) could never be defused. Lit by a hit, crouching saves you (a hit once it hisses is fullMeterHissesAndDefuses). */
 	@GameTest(environment = "bubbas_reworked_mobs-test:creeper_lit_by_hit", structure = FIELD, maxTicks = 80)
-	public void aHissLitByAHitIgnoresSneaking(GameTestHelper helper) {
+	public void aHissLitByAHitDefusesOnSneak(GameTestHelper helper) {
 		Creeper creeper = creeper(helper, 12.5, 8.5, true);
 		creeper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100.0);
 		creeper.setHealth(100.0F);
@@ -417,8 +417,8 @@ public class CreeperGameTest {
 					helper.assertTrue(mind(creeper).isFusing(), "three hits light it, meter " + mind(creeper).meter());
 					player.setShiftKeyDown(true);
 				})
-				.thenExecuteAfter(12, () -> {
-					helper.assertTrue(mind(creeper).isFusing() && creeper.getSwellDir() > 0, "lit by a hit 2.5 blocks off, sneaking doesn't defuse it: " + mind(creeper).phases());
+				.thenExecuteAfter(3, () -> {
+					helper.assertTrue(!mind(creeper).isFusing() && creeper.getSwellDir() < 0, "lit by a hit 2.5 blocks off, crouching defuses it: " + mind(creeper).phases());
 					creeper.discard();
 					TestPlayers.remove(helper, player);
 				})
