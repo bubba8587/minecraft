@@ -80,9 +80,9 @@ def left_page(R: dict, B: dict, I: dict) -> str:
     c = lambda lines, col=T.deep: gk.cipher(lines, col)  # noqa: E731
     arrow = gk.arrow(T.accent)
     return f"""
-    {gk.blurb("STOKER GOLEM", "Furnace on stubby legs that tends the furnaces near it.", 56, 72, 400)}
+    {gk.blurb("STOKER GOLEM", "Furnace on stubby legs that tends nearby furnaces.", 56, 72, 400)}
     <div class="abs" style="left:60px; top:318px; width:440px;">
-      {c(["A WALKING FURNACE", "IT WORKS EVERY [FURNACE]", "[SMOKER] AND [BLAST FURNACE]", "NEAR IT FROM THE [CHESTS]", "FIRE CANNOT HURT IT",
+      {c(["A WALKING FURNACE", "IT WORKS NEARBY [FURNACES]", "[SMOKERS] AND [BLAST FURNACES]", "FROM NEARBY [CHESTS]", "FIRE CANNOT HURT IT",
           "SMOKE RISES FROM ITS CROWN", "WHILE ITS DOOR GLOWS", "IT DROPS ONLY WHAT IT CARRIES"])}
     </div>
 

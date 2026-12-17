@@ -34,6 +34,16 @@ SPREADS = {
 }
 
 
+def declared_links(path: Path) -> dict:
+    """A spread's LINKS dict, read from its source without importing it (no PIL needed)."""
+    import ast
+    for node in ast.parse(path.read_text()).body:
+        target = node.target if isinstance(node, ast.AnnAssign) else (node.targets[0] if isinstance(node, ast.Assign) else None)
+        if isinstance(target, ast.Name) and target.id == "LINKS" and node.value is not None:
+            return ast.literal_eval(node.value)
+    return {}
+
+
 def run(script: Path) -> bool:
     start = time.time()
     res = subprocess.run([sys.executable, str(script)], cwd=REPO, capture_output=True, text=True)
@@ -59,7 +69,7 @@ def main(argv: list[str]) -> int:
         import importlib
         sys.path.insert(0, str(HERE))
         import links
-        shown = {name: getattr(importlib.import_module(module), "LINKS", {}) for name, module in SPREADS.items()}
+        shown = {name: declared_links(HERE / f"{module}.py") for name, module in SPREADS.items()}
         for link in links.LINKS:
             print(f"{link.id}: {link.a} <-> {link.b}: {link.what}\n    because {link.source}")
         errors, open_ = links.check(shown)

@@ -131,7 +131,7 @@ def left_page(R: dict, B: dict, I: dict) -> str:
     <!-- its scroll label -->
     <div class="abs" style="left:556px; top:80px; z-index:12;">{scroll("The Barrel Road")}</div>
 
-    {gk.blurb("SCUTTLER GOLEM", "Ant of sculk that carries whole barrels under the ground.", 56, 434, 392)}
+    {gk.blurb("SCUTTLER GOLEM", "Ant of sculk that carries whole barrels underground.", 56, 434, 392)}
 
     <div class="strip" style="left:56px; top:652px; width:806px; height:62px;">
       {gk.heart_row(10, T.ink)}

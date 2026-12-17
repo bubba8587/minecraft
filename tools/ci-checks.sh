@@ -15,6 +15,7 @@ run python3 tools/recipe-unlocks.py --check
 run python3 tools/advancements.py --check
 run python3 tools/gem-balance.py --check
 run python3 tools/posters/copytext.py
+run python3 tools/posters/guides.py --links
 run python3 tools/docs-check.py
 DTE_RING=B run python3 tools/dte.py validate --as B
 # Every file cites a leaf, is built to a spec's covers:, or sits under a reason in .dtecoverage (docs/dte.md)

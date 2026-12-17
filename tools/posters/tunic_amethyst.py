@@ -231,7 +231,7 @@ def build_amethyst_html(R: dict[str, str], B: dict[str, str], I: dict[str, str])
     <!-- record: empty hand click to start, play note blocks, click again to stop; it sings back pitch and timing -->
     <div class="card" style="left:56px; top:40px; width:806px; height:470px; overflow:visible;">
       <div class="card-head">{head("RECORD AND SING")}<span style="color:#fff; font-weight:900;">♫</span></div>
-      <div class="abs" style="left:26px; top:54px;">{cipher(["CLICK WITH AN EMPTY HAND", "PLAY ANY [NOTE BLOCK] NEAR IT"], 2)}</div>
+      <div class="abs" style="left:26px; top:54px;">{cipher(["CLICK WITH AN EMPTY HAND", "PLAY ANY NEARBY [NOTE BLOCK]"], 2)}</div>
       <div class="abs" style="left:420px; top:54px;">{cipher(["CLICK AGAIN TO KEEP THE SONG", "FIVE MINUTES AT MOST"], 2)}</div>
       <img class="abs px" src="{B['note_block']}" style="left:26px; top:250px; width:108px;" />
       <div class="abs" style="left:132px; top:266px;">{arcs(60)}</div>
