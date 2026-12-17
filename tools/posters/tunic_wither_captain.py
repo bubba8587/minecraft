@@ -1,466 +1,194 @@
 #!/usr/bin/env python3
-"""Generate an authentic TUNIC p.36-37 (The Librarian & Boss of the Scavengers) 2-page boss spread
-for the Wither Captain, using 16x 3D renders, real Minecraft SGA runes, real 16x vanilla Soul Fire
-& Soulfire Lava textures, Blaze-to-Captain shield beams, and zero blurred shadows.
+# dte:A3,C8
+"""Field guide spread, pages 36-37: the Wither Captain (specs/posters.md "Field guides"), built with guidekit.
+
+Layers, all true to specs/wither-captain.md, specs/soulfire.md, CaptainTuning, CaptainPose and the loot table:
+  pictures   the captain mid-swing (vanilla SkeletonModel's aggressive swing), the call (CaptainPose's summoning pose,
+             two Soulfire Blazes 2-3.5 out and 1.5 up), the soul lava and its bucket, the spoils;
+  numbers    60 hearts (120 health), base attack 5 with Wither, a quarter of the damage while calling, 1-3 blazes a
+             beat for each fighter, 4 live at most (+2 a fighter), 3-5 pools, 1-2 shards, 4 shards a star, helm 1 in 4,
+             skull 32% (+4% a Looting level), 1 in 50 fortress wither skeletons, never two within 48;
+  secrets    real ones, shown and coded, never spelled out: a bucket keeps the soul lava that otherwise drains; outside
+             the Nether only the warning comes; his blazes burn out when he dies; a Totem of Warding breaks the call;
+             soul fire takes a Totem of Undying for nothing, and his helm carries Soulguard;
+  cipher     enchanting-table text that says real things to whoever decodes it.
 """
 from __future__ import annotations
 
-import base64
-import io
-import subprocess
 import sys
 from pathlib import Path
-from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-sys.path.insert(0, str(REPO / "tools"))
-sys.path.insert(0, str(HERE / "model3d"))
+sys.path.insert(0, str(HERE))
 
-import vanilla_jar  # noqa: E402
-from tunic_stoker import _b64_png, _sga_img_tag, _vanilla_item_uri  # noqa: E402
-from browser import chrome  # noqa: E402
+import guidekit as gk  # noqa: E402
 
-RM_TEX = REPO / "mods/bubbas_reworked_mobs/src/main/resources/assets/bubbas_reworked_mobs/textures"
+NOTES: list = []  # this spread's secrets are in its pictures and its cipher
+
+MOBS = REPO / "mods/bubbas_reworked_mobs/src/main/resources/assets/bubbas_reworked_mobs/textures"
+TWEAKS = REPO / "mods/bubbas_world_tweaks/src/main/resources/assets/bubbas_world_tweaks/textures"
+TOTEMS = REPO / "mods/bubbas_totems_artifacts/src/main/resources/assets/bubbas_totems_artifacts/textures"
+
+SOUL = "#5FE0EA"          # soul fire
+WITHER = "#8A6CC4"
+THEME = gk.Theme(
+    ink="#1C2228", accent=SOUL, deep=(28, 92, 104), head="#2C7480", head2="#5A4880", border="#0E1218",
+    card="#D6DED6", paper="#15161F",
+    wash=("radial-gradient(ellipse 55% 42% at 70% 34%, rgba(64,190,210,.20), transparent 70%),"
+          " radial-gradient(ellipse 60% 50% at 20% 80%, rgba(110,80,170,.22), transparent 70%),"
+          " radial-gradient(ellipse 50% 40% at 80% 85%, rgba(40,120,140,.16), transparent 70%)"),
+    trim="linear-gradient(to right,#2C7480,#5A4880 50%,#2C7480)", corner="#3F6A78", dark=True)
+DEEP = THEME.deep          # cipher on the scrolls
+DUSK = (84, 60, 140)       # second scroll colour, the wither purple
+LIGHT = (132, 220, 232)    # cipher on the dark page
+LILAC = (196, 178, 236)
 
 
-def _im_to_uri(im: Image.Image) -> str:
+def tex(path: Path, crop: tuple[int, int, int, int] | None = None) -> str:
+    """A texture file (or a crop of it) as a data uri."""
+    import base64
+    import io
+    from PIL import Image
+    im = Image.open(path).convert("RGBA")
+    if crop:
+        im = im.crop(crop)
     buf = io.BytesIO()
     im.save(buf, format="PNG")
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def _vanilla_frame0_uri(path: str) -> str:
-    im = vanilla_jar.open_image(path).convert("RGBA")
-    if im.height > 16 and im.width == 16:
-        im = im.crop((0, 0, 16, 16))
-    return _im_to_uri(im)
+def sprite(uri: str, w: int, extra: str = "") -> str:
+    return f'<img class="px" src="{uri}" style="width:{w}px; {extra}" />'
 
 
-def _soulfire_lava_bucket_uri() -> str:
-    """Recolor the warm orange-yellow lava pixels of vanilla 16x lava_bucket.png into cyan Soulfire Lava."""
-    im = vanilla_jar.open_image("textures/item/lava_bucket.png").convert("RGBA")
-    px = im.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            r, g, b, a = px[x, y]
-            if a > 0 and r > b + 35:
-                # Warm lava pixel -> bright cyan soulfire lava
-                lum = (r * 0.55 + g * 0.45) / 255.0
-                nr = int(min(255, 40 + lum * 135))
-                ng = int(min(255, 160 + lum * 95))
-                nb = int(min(255, 200 + lum * 55))
-                px[x, y] = (nr, ng, nb, a)
-    return _im_to_uri(im)
+def cross(size: int = 40, color: str = "#E0483E") -> str:
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 40 40"><path d="M8,8 L32,32 M32,8 L8,32" stroke="{color}" '
+            f'stroke-width="6" stroke-linecap="round"/></svg>')
 
 
-def _soulfire_lava_tile_uri() -> str:
-    """Recolor frame 0 of vanilla 16x lava_still.png into glowing cyan Soulfire Lava."""
-    im = vanilla_jar.open_image("textures/block/lava_still.png").convert("RGBA").crop((0, 0, 16, 16))
-    px = im.load()
-    for y in range(16):
-        for x in range(16):
-            r, g, b, a = px[x, y]
-            lum = (r * 0.5 + g * 0.4 + b * 0.1) / 255.0
-            nr = int(min(255, 22 + lum * 130))
-            ng = int(min(255, 130 + lum * 125))
-            nb = int(min(255, 180 + lum * 75))
-            px[x, y] = (nr, ng, nb, a)
-    return _im_to_uri(im)
+def beats() -> str:
+    """The call's clock: the first beat at 1.5 s, then every 2.5 s, 1-3 beats, ending 3 s after the last."""
+    w, s = 380, 380 / 9.5
+    ticks = "".join(f'<line x1="{x * s:.0f}" y1="22" x2="{x * s:.0f}" y2="30" stroke="#6C8A96" stroke-width="1.6"/>' for x in range(10))
+    dots = "".join(f'<circle cx="{t * s:.0f}" cy="26" r="{9 if i == 0 else 8}" fill="{SOUL if i == 0 else "none"}" stroke="{SOUL}" '
+                   f'stroke-width="3" {"" if i == 0 else "stroke-dasharray=\"4,3\""}/>' for i, t in enumerate((1.5, 4.0, 6.5)))
+    end = f'<line x1="{9.5 * s:.0f}" y1="10" x2="{9.5 * s:.0f}" y2="42" stroke="{WITHER}" stroke-width="4"/>'
+    return (f'<svg width="{w + 10}" height="52" viewBox="-5 0 {w + 10} 52"><line x1="0" y1="26" x2="{w}" y2="26" stroke="#6C8A96" '
+            f'stroke-width="2.4"/>{ticks}{dots}{end}</svg>')
 
 
-def build_wither_captain_html(renders: dict[str, Path]) -> str:
-    hero_uri = _b64_png(renders["wither_captain_hero"])
-    summon_uri = _b64_png(renders["wither_captain_summon"])
-    blaze_uri = _b64_png(renders["soulfire_blaze"])
+def build_html() -> str:
+    t = THEME
+    hero = gk.render("wither_captain_idle")
+    call = gk.render("wither_captain_summoning")
+    alone = gk.render("wither_captain_alone")
+    I = {k: gk.item(k) for k in ("stone_sword", "nether_star", "totem_of_undying", "bucket", "netherite_ingot")}
+    M = {"shard": tex(MOBS / "item/nether_star_shard.png"), "helm": tex(MOBS / "item/captains_helm.png"),
+         "rod": tex(MOBS / "item/soul_blaze_rod.png"), "charge": tex(MOBS / "item/soul_fire_charge.png"),
+         "lava_bucket": tex(TWEAKS / "item/soulfire_lava_bucket.png"),
+         "lava": tex(TWEAKS / "block/soulfire_lava_still.png", (0, 0, 16, 16)),
+         "warding": tex(TOTEMS / "item/totem_of_warding.png")}
+    import vanilla_jar
+    import base64
+    import io
+    skin = vanilla_jar.open_image("textures/entity/skeleton/wither_skeleton.png").crop((8, 8, 16, 16))
+    buf = io.BytesIO()
+    skin.save(buf, format="PNG")
+    skull = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    wither = "data:image/png;base64," + base64.b64encode(vanilla_jar.read_bytes("textures/mob_effect/wither.png")).decode("ascii")
+    global HERO_W, HERO_H, CALL_W
+    HERO_W = 360
+    HERO_H = int(HERO_W * hero[1][1] / hero[1][0])
+    CALL_W = 760
 
-    shard_uri = _b64_png(RM_TEX / "item/nether_star_shard.png")
-    helm_uri = _b64_png(RM_TEX / "item/captains_helm.png")
-    sword_uri = _vanilla_item_uri("stone_sword")
-    bucket_uri = _vanilla_item_uri("bucket")
-    soul_bucket_uri = _soulfire_lava_bucket_uri()
-    soul_lava_uri = _soulfire_lava_tile_uri()
-    soul_fire_uri = _vanilla_frame0_uri("textures/block/soul_fire_0.png")
-    wither_effect_uri = _vanilla_frame0_uri("textures/mob_effect/wither.png")
-    totem_uri = _vanilla_item_uri("totem_of_undying")
-    nether_star_uri = _vanilla_item_uri("nether_star")
-
-    # Real Minecraft SGA rune headers (strictly consistent with spreads 1-4: English mob title only!)
-    sga_scroll_1 = _sga_img_tag("NETHER FORTRESS", (26, 36, 44), scale=2, opacity=0.88)
-    sga_scroll_2 = _sga_img_tag("GARRISON LEADER", (26, 36, 44), scale=2, opacity=0.82)
-    sga_scroll_3 = _sga_img_tag("SUMMONS BLAZES", (26, 36, 44), scale=2, opacity=0.82)
-    sga_scroll_4 = _sga_img_tag("SOULFIRE LAVA", (26, 98, 134), scale=2, opacity=0.92)
-    sga_sub = _sga_img_tag("GARRISON LEADER", (110, 232, 248), scale=2, opacity=0.90)
-
-    sga_h1 = _sga_img_tag("SUMMONING", (218, 238, 248), scale=2, opacity=0.94)
-    sga_h2 = _sga_img_tag("SOULFIRE", (218, 238, 248), scale=2, opacity=0.94)
-    sga_h3 = _sga_img_tag("TROPHIES", (218, 238, 248), scale=2, opacity=0.94)
-    sga_nototem = _sga_img_tag("NO TOTEM", (255, 152, 140), scale=2, opacity=0.92)
-    sga_soulguard = _sga_img_tag("SOULGUARD", (126, 242, 255), scale=2, opacity=0.95)
-
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<title>Wither Captain — TUNIC Boss Spread</title>
-<style>
-  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  html, body {{
-    width: 1920px; height: 1240px; overflow: hidden;
-    background: #0D0E13;
-    font-family: 'Liberation Sans', 'DejaVu Sans', sans-serif;
-    color: #E6F2F8;
-    -webkit-font-smoothing: antialiased;
-  }}
-  .desk {{
-    width: 1920px; height: 1240px; background: #0D0E13;
-    display: flex; align-items: center; justify-content: center;
-    padding: 34px 42px;
-  }}
-  /* Full-bleed matte obsidian-charcoal TUNIC p.36-37 Boss Spread */
-  .booklet {{
-    position: relative; width: 1836px; height: 1172px;
-    display: grid; grid-template-columns: 1fr 1fr;
-    background: #14161F; border-radius: 3px; border: 2px solid #06070A;
-    overflow: hidden;
-  }}
-  .page {{
-    position: relative; height: 100%; overflow: hidden;
-    display: flex; flex-direction: column;
-  }}
-  .page-left {{ background: #141520; }}
-  .page-right {{ background: #161923; }}
-
-  .gutter-shadow {{
-    position: absolute; top: 0; bottom: 0; left: 50%; width: 52px;
-    transform: translateX(-50%);
-    background: linear-gradient(to right, transparent, rgba(0,0,0,0.25) 30%, rgba(0,0,0,0.65) 50%, rgba(0,0,0,0.25) 70%, transparent);
-    pointer-events: none; z-index: 40;
-  }}
-  .staple {{
-    position: absolute; left: 50%; transform: translateX(-50%);
-    width: 6px; height: 44px; border-radius: 3px;
-    background: linear-gradient(to right, #5A5E68, #D8DCE6 45%, #7E8490 85%, #3A3E48);
-    border: 1px solid #1E2028; z-index: 45;
-  }}
-  .staple.top {{ top: 270px; }}
-  .staple.bot {{ bottom: 270px; }}
-
-  .corner-num {{
-    position: absolute; bottom: 0; width: 96px; height: 96px; z-index: 35; pointer-events: none;
-  }}
-  .page-left .corner-num {{ left: 0; }}
-  .page-right .corner-num {{ right: 0; }}
-
-  .px-item {{ image-rendering: pixelated; display: block; }}
-
-  /* TUNIC p.36 Signature Rolled Vertical Scroll with grounded stat footer inside! */
-  .scroll-card {{
-    position: absolute; top: 38px; left: 38px; z-index: 20;
-    width: 288px;
-    background: #A9B5AE;
-    border: 3px solid #1C2224;
-    border-radius: 8px;
-    padding: 18px 18px 16px 18px;
-    display: flex; flex-direction: column; gap: 11px;
-  }}
-  .scroll-rod {{
-    position: absolute; left: -12px; right: -12px; height: 14px;
-    background: #7A8882; border: 2.5px solid #1C2224; border-radius: 7px;
-  }}
-  .scroll-rod.top {{ top: -7px; }}
-  .scroll-rod.bot {{ bottom: -7px; }}
-
-  .boss-bar {{
-    width: 100%; height: 12px;
-    background: #1A2430; border: 2px solid #0C1218; border-radius: 2px;
-    overflow: hidden;
-  }}
-  .boss-bar-fill {{
-    width: 100%; height: 100%;
-    background: linear-gradient(to right, #2A9ED8, #5CE8FF);
-  }}
-  .scroll-stats {{
-    border-top: 2px solid #63736D;
-    padding-top: 10px;
-    display: flex; align-items: center; justify-content: space-between;
-  }}
-  .scroll-stat {{
-    display: flex; align-items: center; gap: 6px;
-    font-size: 19px; font-weight: 900; color: #162024;
-  }}
-
-  /* TUNIC p.37 Right-Column Stacked Printed Callout Boxes (tight, zero dead voids!) */
-  .p37-col {{
-    position: absolute; top: 44px; right: 38px; bottom: 102px;
-    width: 306px; z-index: 18;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
-  }}
-  .p37-box {{
-    background: #1C222E;
-    border: 3px solid #7C8F9C;
-    border-radius: 8px;
-    overflow: hidden;
-    display: flex; flex-direction: column;
-  }}
-  .p37-head {{
-    padding: 9px 14px;
-    background: #273242;
-    border-bottom: 2.5px solid #7C8F9C;
-    display: flex; align-items: center; justify-content: space-between;
-  }}
-  .p37-body {{
-    padding: 14px 14px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 10px;
-  }}
-
-  /* Subtle printed paper grain overlay */
-  .paper-grain {{
-    position: absolute; inset: 0; pointer-events: none; z-index: 50;
-    opacity: 0.085; mix-blend-mode: overlay;
-  }}
-</style>
-</head>
-<body>
-<div class="desk">
-  <div class="booklet">
-    <div class="gutter-shadow"></div>
-    <div class="staple top"></div>
-    <div class="staple bot"></div>
-
-    <!-- ==================== LEFT PAGE (36 — TUNIC p.36 LIBRARIAN STORM PLATE) ==================== -->
-    <div class="page page-left">
-      <svg style="position:absolute; inset:0; width:100%; height:100%; z-index:2;" viewBox="0 0 918 1172" xmlns="http://www.w3.org/2000/svg">
-        <!-- Stormy purple-indigo sky bands (TUNIC p.36 flat offset print!) -->
-        <polygon points="0,0 590,0 320,1172 0,1172" fill="#201A34"/>
-        <polygon points="590,0 918,0 918,1172 320,1172" fill="#171C2E"/>
-        <!-- Atmospheric lightning spotlight cone -->
-        <polygon points="730,0 845,0 600,980 280,980" fill="#2A4460" opacity="0.28"/>
-        <!-- Jagged electric soul-cyan lightning bolt -->
-        <polygon points="745,0 792,0 622,400 712,400 500,965 568,468 486,468" fill="#52E4F8" stroke="#0C121C" stroke-width="3"/>
-        <polygon points="758,0 778,0 612,388 688,388 532,835 582,452 510,452" fill="#CCF8FF"/>
-        <!-- Subtle diagonal rain/ash streaks -->
-        <g stroke="#52E4F8" stroke-width="2" opacity="0.24">
-          <line x1="820" y1="160" x2="778" y2="290"/>
-          <line x1="160" y1="450" x2="128" y2="555"/>
-          <line x1="850" y1="620" x2="808" y2="750"/>
-          <line x1="250" y1="740" x2="220" y2="835"/>
-        </g>
-        <!-- Ink-textured Nether Fortress stone platform (replaces flat neon trapezoid!) -->
-        <polygon points="150,1045 270,928 730,928 840,1045" fill="#2B2330" stroke="#0C0D12" stroke-width="4"/>
-        <polygon points="150,1045 840,1045 840,1072 150,1072" fill="#1A151E" stroke="#0C0D12" stroke-width="3.5"/>
-        <!-- Fortress stone brick seams & cyan soul cracks -->
-        <g stroke="#141019" stroke-width="2.5">
-          <line x1="210" y1="986" x2="785" y2="986"/>
-          <line x1="360" y1="928" x2="320" y2="1045"/>
-          <line x1="500" y1="928" x2="500" y2="1045"/>
-          <line x1="640" y1="928" x2="680" y2="1045"/>
-        </g>
-        <polyline points="355,986 430,972 520,992 618,974" fill="none" stroke="#48D8F0" stroke-width="3" opacity="0.78"/>
-      </svg>
-
-      <!-- TUNIC p.36 Signature Rolled Scroll (with grounded stats inside, zero floating pills!) -->
-      <div class="scroll-card">
-        <div class="scroll-rod top"></div>
-        <div class="scroll-rod bot"></div>
-        <div style="font-family:'Bitstream Charter',Georgia,serif; font-size:22px; font-weight:900; letter-spacing:0.06em; color:#141A1E; border-bottom:2px solid #5D6E68; padding-bottom:6px;">
-          WITHER CAPTAIN
-        </div>
-        <div class="boss-bar"><div class="boss-bar-fill"></div></div>
-        <div style="display:flex; flex-direction:column; gap:7px; margin-top:2px;">
-          {sga_scroll_1}
-          {sga_scroll_2}
-          {sga_scroll_3}
-          {sga_scroll_4}
-        </div>
-        <div class="scroll-stats">
-          <div class="scroll-stat">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.6-9.2C.9 8.6 3.1 5 6.8 5c2.1 0 3.8 1.2 5.2 2.9C13.4 6.2 15.1 5 17.2 5c3.7 0 5.9 3.6 4.4 6.8C19.5 16.3 12 21 12 21z" fill="#D43B32" stroke="#101218" stroke-width="1.8"/></svg>
-            <span>×60</span>
-          </div>
-          <div class="scroll-stat">
-            <img class="px-item" src="{sword_uri}" style="width:24px; height:24px;" alt="Sword" />
-            <img class="px-item" src="{wither_effect_uri}" style="width:24px; height:24px;" alt="Wither" />
-          </div>
-        </div>
-      </div>
-
-      <!-- HUGE Flat-Printed 3D Wither Captain Hero with 3D Stone Sword -->
-      <img src="{hero_uri}" style="position:absolute; left:52%; bottom:120px; transform:translateX(-46%); width:485px; height:auto; z-index:12;" alt="Wither Captain" />
-
-      <!-- Diagonal Corner Page Triangle 36 -->
-      <svg class="corner-num" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="0,0 96,96 0,96" fill="#9AA4B0" stroke="#181C24" stroke-width="3"/>
-        <text x="30" y="80" text-anchor="middle"
-              font-family="Liberation Sans, sans-serif" font-size="34" font-weight="900"
-              fill="#FFFFFF" stroke="#181C24" stroke-width="5" paint-order="stroke">36</text>
-      </svg>
-    </div>
-
-    <!-- ==================== RIGHT PAGE (37 — TUNIC p.37 BOSS OF THE SCAVENGERS LAYOUT) ==================== -->
-    <div class="page page-right">
-      <!-- Bold Crimson-Red Condensed Serif Title Floating Directly on Obsidian (TUNIC p.37!) -->
-      <div style="position:absolute; top:44px; left:46px; z-index:16; display:flex; flex-direction:column; gap:10px;">
-        <div style="font-family:'Bitstream Charter',Georgia,serif; font-size:48px; font-weight:900; line-height:1.0; letter-spacing:0.04em; color:#C83630;">
-          WITHER<br/>CAPTAIN
-        </div>
-        {sga_sub}
-      </div>
-
-      <!-- Dramatic Summoning Scene: Blaze-to-Captain Shield Beams + Barrier Dome + Fortress Stone Floor! -->
-      <svg style="position:absolute; left:0; top:0; width:600px; height:1172px; z-index:5;" viewBox="0 0 600 1172" xmlns="http://www.w3.org/2000/svg">
-        <!-- Nether fortress stone disc + glowing Soulfire Lava fissures underneath -->
-        <ellipse cx="305" cy="970" rx="238" ry="58" fill="#2A2230" stroke="#0C0D12" stroke-width="4"/>
-        <ellipse cx="305" cy="970" rx="198" ry="42" fill="#186C96" stroke="#5CE8FF" stroke-width="3"/>
-        <ellipse cx="305" cy="970" rx="135" ry="24" fill="#5CE8FF" opacity="0.65"/>
-
-        <!-- Shield emblem crest right on top of the barrier dome! -->
-        <g transform="translate(279, 582)">
-          <rect x="0" y="0" width="52" height="32" rx="6" fill="#12202C" stroke="#5CE8FF" stroke-width="2.5"/>
-          <path d="M13 6 L20 8.8 L19 16 C18.2 19.5 13 23 13 23 C13 23 7.8 19.5 7 16 L6 8.8 Z" fill="#5CE8FF" stroke="#0C141C" stroke-width="1.4"/>
-          <text x="26" y="21" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="900" fill="#E8FAFF">¼</text>
-        </g>
-      </svg>
-
-      <!-- Two summoned Soulfire Blazes -->
-      <img src="{blaze_uri}" style="position:absolute; left:52px; top:270px; width:168px; height:auto; z-index:10;" alt="Soulfire Blaze" />
-      <img src="{blaze_uri}" style="position:absolute; left:382px; top:215px; width:152px; height:auto; z-index:10;" alt="Soulfire Blaze" />
-
-      <!-- 3D Wither Captain in Summoning Pose raising Stone Sword -->
-      <img src="{summon_uri}" style="position:absolute; left:108px; bottom:185px; width:400px; height:auto; z-index:12;" alt="Summoning" />
-
-      <!-- TUNIC p.37 Signature 3 Stacked Printed Callout Boxes (SGA headers, crisp 16x icons, tight layout!) -->
-      <div class="p37-col">
-        <!-- Box 1: while summoning he takes a quarter damage; each beat calls 1-3 blazes (one per player fighting him) -->
-        <div class="p37-box">
-          <div class="p37-head">
-            {sga_h1}
-            <img class="px-item" src="{soul_fire_uri}" style="width:22px; height:22px;" alt="Summoning" />
-          </div>
-          <div class="p37-body">
-            <div style="display:flex; align-items:center; justify-content:space-around; width:100%;">
-              <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
-                <img src="{blaze_uri}" style="width:70px; height:auto;" alt="Blaze" />
-                <span style="font-size:17px; font-weight:900; color:#5CE8FF;">×1–3 / player</span>
-              </div>
-              <div style="display:flex; flex-direction:column; align-items:center; gap:5px; background:#142533; border:2.5px solid #5CE8FF; border-radius:8px; padding:8px 14px;">
-                <svg width="26" height="30" viewBox="0 0 16 18"><path d="M8 1 L14.5 3.8 L13.5 10.5 C12.8 14 8 17 8 17 C8 17 3.2 14 2.5 10.5 L1.5 3.8 Z" fill="#5CE8FF" stroke="#0C141C" stroke-width="1.5"/></svg>
-                <span style="font-size:18px; font-weight:900; color:#E8FAFF;">¼ DMG</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Box 2: SOULFIRE LAVA (bucketable!) + Real Minecraft Soul Fire flame negates Totem of Undying! -->
-        <div class="p37-box">
-          <div class="p37-head">
-            {sga_h2}
-            <img class="px-item" src="{soul_fire_uri}" style="width:22px; height:22px;" alt="Soul Fire" />
-          </div>
-          <div class="p37-body" style="gap:12px;">
-            <!-- Real 16x Soulfire Lava tile + Empty Bucket -> Soulfire Lava Bucket -->
-            <div style="display:flex; align-items:center; justify-content:center; gap:10px; width:100%;">
-              <img class="px-item" src="{soul_lava_uri}" style="width:44px; height:44px; border:2.5px solid #5CE8FF; border-radius:4px;" alt="Soulfire Lava" />
-              <span style="font-size:20px; font-weight:900; color:#5CE8FF;">+</span>
-              <img class="px-item" src="{bucket_uri}" style="width:44px; height:44px;" alt="Bucket" />
-              <span style="font-size:20px; font-weight:900; color:#5CE8FF;">&#10140;</span>
-              <img class="px-item" src="{soul_bucket_uri}" style="width:46px; height:46px;" alt="Soulfire Lava Bucket" />
-            </div>
-            <!-- Real Minecraft Soul Fire flame -> crossed-out Totem of Undying! -->
-            <div style="width:100%; border-top:2px solid #2F3E4E; padding-top:12px; display:flex; flex-direction:column; align-items:center; gap:7px;">
-              <div style="display:flex; align-items:center; gap:14px;">
-                <img class="px-item" src="{soul_fire_uri}" style="width:48px; height:48px;" alt="Soul Fire" />
-                <span style="font-size:22px; font-weight:900; color:#FF7666;">&#10140;</span>
-                <div style="position:relative; width:50px; height:50px; display:flex; align-items:center; justify-content:center;">
-                  <img class="px-item" src="{totem_uri}" style="width:46px; height:46px; opacity:0.88;" alt="Totem of Undying" />
-                  <svg style="position:absolute; inset:0; width:50px; height:50px;" viewBox="0 0 46 46">
-                    <line x1="6" y1="6" x2="40" y2="40" stroke="#101218" stroke-width="8" stroke-linecap="round"/>
-                    <line x1="40" y1="6" x2="6" y2="40" stroke="#101218" stroke-width="8" stroke-linecap="round"/>
-                    <line x1="6" y1="6" x2="40" y2="40" stroke="#F04A4A" stroke-width="4.5" stroke-linecap="round"/>
-                    <line x1="40" y1="6" x2="6" y2="40" stroke="#F04A4A" stroke-width="4.5" stroke-linecap="round"/>
-                  </svg>
-                </div>
-              </div>
-              {sga_nototem}
-            </div>
-          </div>
-        </div>
-
-        <!-- Box 3: TROPHIES (4x Nether Star Shard -> Nether Star; Captain's Helm -> Soulguard!) -->
-        <div class="p37-box">
-          <div class="p37-head">
-            {sga_h3}
-            <img class="px-item" src="{nether_star_uri}" style="width:22px; height:22px;" alt="Nether Star" />
-          </div>
-          <div class="p37-body" style="gap:12px;">
-            <!-- 4x Nether Star Shard -> Nether Star -->
-            <div style="display:flex; align-items:center; justify-content:center; gap:10px; width:100%;">
-              <div style="display:flex; align-items:center; gap:5px; background:#141C26; border:2px solid #4A5E70; border-radius:6px; padding:4px 8px;">
-                <img class="px-item" src="{shard_uri}" style="width:44px; height:44px;" alt="Nether Star Shard" />
-                <span style="font-size:20px; font-weight:900; color:#EEF6FF;">&times;4</span>
-              </div>
-              <span style="font-size:22px; font-weight:900; color:#5CE8FF;">&#10140;</span>
-              <img class="px-item" src="{nether_star_uri}" style="width:50px; height:50px;" alt="Nether Star" />
-            </div>
-            <!-- Captain's Helm -> Soulguard (Real Soul Fire + Totem ✓) -->
-            <div style="width:100%; border-top:2px solid #2F3E4E; padding-top:12px; display:flex; flex-direction:column; align-items:center; gap:7px;">
-              <div style="display:flex; align-items:center; justify-content:center; gap:10px;">
-                <div style="background:#2A1F3E; border:2.5px solid #A876F5; border-radius:8px; padding:4px;">
-                  <img class="px-item" src="{helm_uri}" style="width:44px; height:44px;" alt="Captain's Helm" />
-                </div>
-                <span style="font-size:22px; font-weight:900; color:#5CE8FF;">&#10140;</span>
-                <div style="display:flex; align-items:center; gap:6px; background:#142A36; border:2.5px solid #5CE8FF; border-radius:8px; padding:5px 9px;">
-                  <img class="px-item" src="{soul_fire_uri}" style="width:30px; height:30px;" alt="Soul Fire" />
-                  <img class="px-item" src="{totem_uri}" style="width:30px; height:30px;" alt="Totem works" />
-                  <span style="font-size:20px; font-weight:900; color:#7AF0B8;">&#10003;</span>
-                </div>
-              </div>
-              {sga_soulguard}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Diagonal Corner Page Triangle 37 -->
-      <svg class="corner-num" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="96,0 96,96 0,96" fill="#9AA4B0" stroke="#181C24" stroke-width="3"/>
-        <text x="66" y="80" text-anchor="middle"
-              font-family="Liberation Sans, sans-serif" font-size="34" font-weight="900"
-              fill="#FFFFFF" stroke="#181C24" stroke-width="5" paint-order="stroke">37</text>
-      </svg>
-    </div>
-
-    <svg class="paper-grain" width="1836" height="1172" viewBox="0 0 1836 1172" xmlns="http://www.w3.org/2000/svg">
-      <filter id="pgrain"><feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
-      <rect width="1836" height="1172" filter="url(#pgrain)"/>
+    left = f"""
+    <!-- soul light falling on him, as the manual lights its bosses -->
+    <svg class="abs" style="left:0; top:0; z-index:0;" width="918" height="1172" viewBox="0 0 918 1172">
+      <polygon points="600,0 918,0 918,120 800,640 860,640 780,800 420,800 500,640 440,640" fill="#22424C"/>
+      <polygon points="690,0 918,0 918,40 812,470 856,470 760,760 590,760 640,470 600,470" fill="#3A7482"/>
     </svg>
-  </div>
-</div>
-</body>
-</html>
-"""
+    {gk.ribbon("WITHER CAPTAIN", t)}
+    {gk.blurb("WITHER CAPTAIN", "Officer of the fortress dead, in a horned helm. When pressed, he stops and calls for blazes of soul fire.", 56, 150, 400)}
+    <div class="abs" style="left:60px; top:372px; width:430px; z-index:7;">
+      {gk.cipher(["ONE IN FIFTY OF THE DEAD", "BORN IN A [FORTRESS]", "RISES A CAPTAIN", "NEVER TWO WITHIN FORTY EIGHT"], LIGHT)}
+    </div>
+    <div class="abs" style="left:60px; top:560px; width:430px; z-index:7;">
+      {gk.cipher(["HIS BLADE IS STONE", "HIS CUT IS [WITHER]", "HIS BANNER IS A BAR OF BLUE"], LILAC)}
+    </div>
+
+    <!-- hero: at rest, sword in hand -->
+    <img class="abs" src="{hero[0]}" style="left:{700 - HERO_W // 2}px; top:{772 - HERO_H}px; width:{HERO_W}px; z-index:6;" />
+
+    <!-- numbers, no words -->
+    <div class="strip" style="left:56px; top:762px; width:806px; height:62px; z-index:8;">
+      {gk.heart_row(60, "#0E0F14")}
+      <div style="display:flex; align-items:center; gap:8px;">{sprite(I['stone_sword'], 34)}<span class="num">+5</span>{sprite(wither, 30)}</div>
+      <div style="display:flex; align-items:center; gap:8px;">{sprite(skull, 28)}<span class="num">1 : 3</span></div>
+      <div style="display:flex; align-items:center; gap:8px;">{sprite(M['helm'], 34)}<span class="num">1 : 4</span></div>
+    </div>
+
+    <!-- the call: when, how long, and what breaks it -->
+    {gk.card(56, 852, 806, 264, "THE CALL", sprite(M['rod'], 22), body=f'''
+      <div class="abs" style="left:24px; top:52px;">{gk.cipher(["AT FIRST SIGHT", "AND AFTER EVERY [4] HITS", "HE STANDS AND CALLS"], DEEP)}</div>
+      <div class="abs" style="left:24px; top:168px;">{beats()}</div>
+      <div class="abs" style="left:24px; top:216px;">{gk.cipher(["ONE BLAZE A BEAT FOR EACH OF YOU"], DUSK)}</div>
+      <img class="abs" src="{alone[0]}" style="left:452px; top:50px; width:180px;" />
+      <div class="abs" style="left:650px; top:62px; display:flex; flex-direction:column; align-items:center; gap:0;">
+        {sprite(I['stone_sword'], 40)}<span class="num" style="font-size:36px;">¼</span></div>
+      <div class="abs" style="left:640px; top:166px; display:flex; align-items:center; gap:6px;">
+        {sprite(M['warding'], 40)}{cross(30, "#2C7480")}</div>
+    ''')}
+    """
+
+    right = f"""
+    <!-- the call itself: two of a beat's blazes, 2-3.5 out and 1.5 up -->
+    {gk.card(56, 40, 806, 470, "SOUL BLAZES", sprite(M['charge'], 22), overflow=True, body=f'''
+      <div class="abs" style="left:24px; top:52px;">{gk.cipher(["THEY APPEAR AROUND HIM", "NO MORE THAN [4] AT ONCE"], DEEP)}</div>
+      <div class="abs" style="left:470px; top:52px;">{gk.cipher(["TWO MORE FOR EACH", "FIGHTER WHO JOINS"], DEEP)}</div>
+      <img class="abs" src="{call[0]}" style="left:20px; top:104px; width:{CALL_W}px; z-index:6;" />
+      <div class="abs" style="left:470px; top:410px;">{gk.cipher(["WHEN HE FALLS", "THEY [BURN OUT]"], DUSK)}</div>
+    ''')}
+
+    <!-- soul lava: wells up at his feet, then toward you; drains when the call ends -->
+    <div class="abs" style="left:56px; top:540px; width:806px; height:260px;">
+      <div class="abs" style="left:0; top:0; background:{t.head}; border:2.6px solid {t.border}; border-radius:8px; padding:6px 14px;">{gk.head("SOUL LAVA")}</div>
+      <div class="abs" style="left:470px; top:2px;">{gk.cipher(["IT WELLS AT HIS FEET", "THEN CREEPS TOWARD YOU"], LIGHT)}</div>
+      <div class="abs" style="left:0; top:96px; display:flex; align-items:center; gap:14px;">
+        {sprite(M['lava'], 92, "border:2.6px solid #0E0F14;")}{gk.arrow(SOUL)}
+        <div style="display:flex; flex-direction:column; align-items:center;">{sprite(M['lava'], 46, "opacity:.4;")}<span class="num" style="font-size:20px;">3.5s</span></div>
+      </div>
+      <div class="abs" style="left:330px; top:110px; display:flex; align-items:center; gap:12px;">
+        {sprite(I['bucket'], 64)}{gk.arrow(SOUL)}{sprite(M['lava_bucket'], 64)}
+      </div>
+      <div class="abs" style="left:330px; top:200px;">{gk.cipher(["WHAT YOU CARRY OFF IS YOURS"], LILAC)}</div>
+      <div class="abs" style="left:620px; top:92px;">{gk.cipher(["OUTSIDE THE", "[NETHER] ONLY", "THE WARNING"], LIGHT)}</div>
+    </div>
+
+    <!-- soul fire and the totems -->
+    {gk.card(56, 820, 400, 296, "SOULFIRE", sprite(M['charge'], 22), alt=True, body=f'''
+      <div class="abs" style="left:30px; top:62px; display:flex; align-items:center; gap:14px;">
+        <div style="position:relative;">{sprite(I['totem_of_undying'], 70)}<div style="position:absolute; left:16px; top:16px;">{cross(40)}</div></div>
+        {gk.arrow("#5A4880", 44)}
+        {sprite(M['helm'], 70, "filter:drop-shadow(0 0 7px #9C70FF);")}
+      </div>
+      <div class="abs" style="left:24px; top:160px;">{gk.cipher(["SOUL FIRE TAKES A [TOTEM]", "FOR NOTHING", "HIS [HELM] KNOWS [SOULGUARD]"], DUSK)}</div>
+    ''')}
+
+    <!-- spoils -->
+    {gk.card(476, 820, 386, 296, "SPOILS", sprite(M['shard'], 22), body=f'''
+      <div class="abs" style="left:24px; top:62px; display:flex; align-items:center; gap:8px;">
+        {sprite(M['shard'], 48)}<span class="num">×1–2</span></div>
+      <div class="abs" style="left:24px; top:132px; display:flex; align-items:center; gap:8px;">
+        {sprite(M['shard'], 36)}<span class="num">×4</span>{gk.arrow(SOUL, 44)}{sprite(I['nether_star'], 48)}</div>
+      <div class="abs" style="left:24px; top:204px;">{gk.cipher(["A STAR THE SLOW WAY", "NO [WITHER] NEEDED"], DEEP)}</div>
+    ''')}
+    """
+    return gk.spread("Wither Captain", t, (36, 37), left, right, NOTES)
 
 
 def render_wither_captain_poster(out_png: Path) -> Path:
-    tunic_dir = REPO / "build/posters/renders_tunic"
-    renders = {k: tunic_dir / f"{k}.png" for k in ("wither_captain_hero", "wither_captain_summon", "soulfire_blaze")}
-
-    html = build_wither_captain_html(renders)
-    out_png.parent.mkdir(parents=True, exist_ok=True)
-    html_out = out_png.with_suffix(".html")
-    html_out.write_text(html, encoding="utf-8")
-
-    cmd = [
-        chrome(),
-        "--headless=new", "--no-sandbox", "--disable-gpu-sandbox", "--hide-scrollbars",
-        "--force-device-scale-factor=2", "--window-size=1920,1240",
-        f"--screenshot={out_png}", f"file://{html_out}",
-    ]
-    subprocess.run(cmd, check=True, capture_output=True)
-    with Image.open(out_png) as im:
-        print(f"Rendered Wither Captain spread: {out_png} ({im.size[0]}x{im.size[1]})")
-    return out_png
+    return gk.render_spread(build_html(), out_png)
 
 
 if __name__ == "__main__":
