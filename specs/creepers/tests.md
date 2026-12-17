@@ -9,7 +9,7 @@ Part of the [Reworked Mobs: creepers spec](README.md).
   - `hitsFillTheMeterAndItDrains` (two hits linger 13 s, gone by ~16 s; three hits light it; hits 12 ticks apart, past vanilla's hurt immunity);
   - `chasedThenHitOnceLightsIt` (80 ticks of `chased` reach the cap without lighting it; one hit then does);
   - `fullMeterHissesAndDefuses` (lit by four of the player's snowballs flying past: sneaking defuses it, then backing out of range; then a hit during the hiss means sneaking no longer saves the player);
-  - `aHissLitByAHitIgnoresSneaking` (three hits from 2.5 blocks light it; sneaking then doesn't defuse it);
+  - `aHissLitByAHitDefusesOnSneak` (three hits from 2.5 blocks light it; sneaking then defuses it);
   - `aHissLitFromBeyondItsRangeDefuses` (three arrows from 12 blocks: it defuses, owner's archers rule);
   - `theHissTargetStaysWhoeverLitIt` (a cow running past mid-hiss doesn't become the target; the player who lit it sneaks: it defuses);
   - `walkingJumpsAndSpeedIDontStartle` (a walking jump and a Speed I walk within 6 blocks: meter 0; a Speed I sprint startles it);

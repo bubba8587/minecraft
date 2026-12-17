@@ -303,9 +303,6 @@ public final class CreeperMind {
 			hitDuringHiss = true;
 		}
 		startle(points, attacker);
-		if (!hissing && phases.is(State.HISS) && attacker.distanceToSqr(creeper) <= CreeperTuning.DEFUSE_RANGE * CreeperTuning.DEFUSE_RANGE) {
-			hitDuringHiss = true;
-		}
 		if (attacker instanceof LivingEntity living && creeper.level() instanceof ServerLevel level && inWatch(level, living)) {
 			watch(living, gameTime);
 			shotBy = shot && !phases.is(State.HISS) ? living : null;

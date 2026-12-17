@@ -13,7 +13,7 @@ Part of the [Reworked Mobs: creepers spec](README.md).
 | Fast movement | horizontally faster than 0.24 blocks/tick (walk 0.216, sprint 0.28), +20 % per level of the mover's Speed effect, or vertically faster than 0.5, within 6 blocks: +8 per 4-tick scan per mover (sprinting circles set it off in ~3.3 s) |
 | Near-miss | path within 2 blocks, +25 once per projectile (four snowballs) |
 | After defusing | meter 60 |
-| Defuse range | 7 blocks (vanilla); a hit from within 7 that lights it counts as a hit during the hiss |
+| Defuse range | 7 blocks (vanilla); only hits after the hiss starts stop a defuse, not the one that lights it |
 | Time limits | SEEK 400, APPROACH 300, FLEE 300, HIDE 600, BACK_OFF 100, CLOSE_IN 200, BUILD 900, LEAVE 1200, HISS 60 ticks; beats 5 (SEEK, FLEE, HIDE, BACK_OFF, CLOSE_IN), 10 (LEAVE) |
 | Field of view / notice speed / watch range | 120 degrees / 0.03 blocks/tick / 24 blocks (vanilla's visibility: sneaking 80 %, invisible ~2, creeper head 50 %); paths up to 32 while watching, vanilla's 16 otherwise |
 | Non-player watched for | 15 s |
