@@ -22,6 +22,7 @@ The bodies live in the milestone classes below and are called from the core clas
 - `endLandingRules` (body in `BeginningEndGameTest`): top face, side with room, side without room → floor in front, slab top, fire on top → nowhere, bottom face → floor under it, miss → nowhere.
 - `herdingPastureKeepsLivestockIn`: a cow is blocked at the pasture edge, not inside; a zombie never.
 - `clearSkiesKeepsRainOff`: an area column gets no precipitation while it rains; outside does.
+- `clearSkiesEndsStorms`: a click on the statue ends the storm and spares the player; the totem's use ends it for 5 health, isn't used up and doesn't strike twice; a 4-layer beacon ends it in time.
 - `northWindGustsGlidersOnly`: see [Totem of the North Wind](north-wind.md).
 - `chiselCyclesRunesAndBreakingClearsThem` (also a picked rune: one click carves, a second blanks): see [the Chisel](chisel.md#tests).
 - `runePanelOpensVaults` (body in `RelicMapsGameTest`): a small named vault's 2 x 2 tuff panel (the corners of a 3 x 3), at most 3 runes given and each right, the map's code equals the panel's; the vault is awake but shut with 3 right, and unlocks when a chisel click carves the 4th.
@@ -67,6 +68,7 @@ Second checks of the same artifacts, milestone (each with its own `@GameTest` in
 - `totems` (`TotemsClientGameTest`): every totem in the hotbar at 16x and 32x; Gathering before/pulling/after; the beacon ring (`totems-gathering-ring`, `-later`: items orbiting, one entering the side hopper) and the statue ring (`totems-gathering-statue-ring`); Seeking held facing its found structure (needle up) and turned 90 degrees (needle to the side), 16x and 32x, with the result checked against vanilla /locate in that world; the Beginning and the End in the hotbar and held in first person (`totems-hotbar`, `totems-held-beginning`, `totems-held-end`, and their `-32x`); `totems-beginning-pulse` (revert puffs on grass).
 - `statues` (`StatuesClientGameTest`): all 11 statues in a row, close pairs and at night, each at 32x too.
 - `northwind`: see [Totem of the North Wind](north-wind.md).
+- `clearskies`: real clicks in a thunderstorm: lightning on the statue (`clearskies-statue`), then on the holder (`clearskies-held`).
 - `relics` (`RelicsClientGameTest`): `relics-inventory(-32x)`, `relics-tooltip(-32x)`, `relics-map` (finished map in hand), `relics-vault-grand-door/-panel/-panel-solved/-panel-lit/-back/-side/-pedestal/-pedestal-close/-stair` (grand built with a weapon seed), `relics-vault-small-door/-panel/-panel-solved/-panel-lit/-pedestal/-pedestal-close` (statue seed), `relics-crypt-wall/-stair/-vault`.
 - `crypts` (`CryptWardsClientGameTest`): `crypt-wards-family`, `-noble`, `-noble-west`, `-noble-east`.
 - Reworked Mobs part `endermen` (real default-preset world, seed 20261116): a ripple dry run (`Ripples.dryRun`, changes nothing) at spawn and 40 blocks east of each of the three nearest cairns, radius 24: **0 changes on untouched ground at all four**. Control: after digging a 3x3x3 hole and stacking a 3-high dirt pillar at spawn it finds exactly 30 (9 air→grass, 18 air→dirt, 3 dirt→air). Printed as `[endermen] ripple dry run ...`.

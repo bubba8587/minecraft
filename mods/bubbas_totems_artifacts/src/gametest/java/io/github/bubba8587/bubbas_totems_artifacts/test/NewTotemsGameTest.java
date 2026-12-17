@@ -6,7 +6,9 @@ import io.github.bubba8587.bubbas_totems_artifacts.growth.Growth;
 import io.github.bubba8587.bubbas_totems_artifacts.herding.Herding;
 import io.github.bubba8587.bubbas_totems_artifacts.herding.HerdingWhistle;
 import io.github.bubba8587.bubbas_totems_artifacts.herding.WhistleMind;
+import io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems;
 import io.github.bubba8587.bubbas_totems_artifacts.skies.ClearSkies;
+import io.github.bubba8587.bubbas_totems_artifacts.skies.StormEnding;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.StatueEffects;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemType;
@@ -15,17 +17,23 @@ import net.minecraft.core.BlockPos;
 import io.github.bubba8587.bubbas_totems_artifacts.totems.TotemsTuning;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.saveddata.WeatherData;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -257,6 +265,54 @@ public class NewTotemsGameTest {
 			}
 			helper.succeed();
 		});
+	}
+
+	/** Core: the totem's use ends the storm and hits the user; its statue ends it and spares the clicker; a beacon ends it by chance. */
+	public void clearSkiesEndsStorms(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos statue = new BlockPos(4, 1, 8);
+		helper.setBlock(statue, TotemStatueBlock.stateFor(TotemType.CLEAR_SKIES));
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		player.snapTo(helper.absoluteVec(new Vec3(5.5, 1.0, 8.5)));
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		ItemStack totem = new ItemStack(ModItems.TOTEM_OF_CLEAR_SKIES);
+		player.setItemInHand(InteractionHand.MAIN_HAND, totem);
+		WeatherData weather = level.getServer().getWeatherData();
+		float before = level.getRainLevel(1.0F);
+		try {
+			storm(level);
+			player.gameMode.useItemOn(player, level, totem, InteractionHand.MAIN_HAND,
+					new BlockHitResult(helper.absoluteVec(new Vec3(4.8, 1.5, 8.5)), Direction.EAST, helper.absolutePos(statue), false));
+			helper.assertFalse(weather.isRaining() || weather.isThundering(), "a click on the statue didn't end the storm");
+			helper.assertTrue(player.getHealth() == player.getMaxHealth(), "the statue's lightning hurt the player");
+			helper.assertTrue(helper.getBlockState(statue).getBlock() instanceof TotemStatueBlock, "the statue is gone");
+
+			storm(level);
+			helper.assertTrue(totem.use(level, player, InteractionHand.MAIN_HAND).consumesAction(), "the totem did nothing in a storm");
+			helper.assertFalse(weather.isRaining() || weather.isThundering(), "the totem didn't end the storm");
+			helper.assertTrue(player.getHealth() == player.getMaxHealth() - 5.0F, "lightning should take 5 health, left " + player.getHealth());
+			helper.assertTrue(player.getMainHandItem().is(ModItems.TOTEM_OF_CLEAR_SKIES), "the totem was used up");
+			helper.assertFalse(totem.use(level, player, InteractionHand.MAIN_HAND).consumesAction(), "a second use while the rain fades struck again");
+
+			storm(level);
+			int pulses = 0;
+			while (!StormEnding.byBeacon(level, 4, level.getRandom()) && pulses < 2000) {
+				pulses++;
+			}
+			helper.assertFalse(weather.isRaining(), "a 4-layer beacon never ended the storm");
+			helper.assertFalse(StormEnding.byBeacon(level, 4, level.getRandom()), "a beacon ended clear weather");
+		} finally {
+			level.getServer().setWeatherParameters(0, 0, false, false);
+			level.setRainLevel(before);
+			player.discard();
+		}
+		helper.succeed();
+	}
+
+	private static void storm(ServerLevel level) {
+		level.getServer().setWeatherParameters(0, 6000, true, true);
+		level.setRainLevel(1.0F);
 	}
 
 	/** Growth and Herding statues set their areas, nothing past radius + 2; Keeping none. */

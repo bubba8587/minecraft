@@ -30,7 +30,7 @@ Previews (client test screenshots, still current): `docs/previews/totems/`
 - [Totem of Growth](growth.md): extra random ticks for plants, and plants dropped seeds.
 - [Totem of Seeking](seeking.md): a compass to random structures and biomes; its statue fills maps.
 - [Totem of Herding](herding.md): livestock follow; a pasture without fences; bound to a mount, it whistles it to you.
-- [Totem of Clear Skies](clear-skies.md): ends rain; no weather in its area.
+- [Totem of Clear Skies](clear-skies.md): ends a storm for a lightning strike, on you or on its statue; no weather in its area.
 - [Totem of the North Wind](north-wind.md): a gust for gliders.
 - [Totem of the Beginning](beginning.md): the ground ripples back toward how it generated.
 - [Totem of the End](end.md): endermen treat the holder as kin; aimed teleport.

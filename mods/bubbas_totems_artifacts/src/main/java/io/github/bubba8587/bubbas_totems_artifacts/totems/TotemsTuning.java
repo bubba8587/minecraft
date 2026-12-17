@@ -119,6 +119,8 @@ public final class TotemsTuning {
 	public static final double WHISTLE_SHORE_ARRIVE = 2.0;
 	/** Whistled mount's hold goal priority: above every mount goal (FloatGoal 0 holds only JUMP), below a ward's -1. */
 	public static final int WHISTLE_GOAL_PRIORITY = 0;
+	/** Clear Skies in a beacon: chance per pyramid layer, each 4-second pulse, to end a storm (10 minutes on average per layer, shared). */
+	public static final float CLEAR_SKIES_BEACON_CHANCE = 1.0F / 150.0F;
 	/** Statue pulse interval. */
 	public static final int STATUE_PULSE_TICKS = 20;
 	/** Growth statue extra random ticks. */

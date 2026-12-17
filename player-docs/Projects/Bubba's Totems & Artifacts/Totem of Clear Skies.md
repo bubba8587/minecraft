@@ -21,8 +21,8 @@ The **Totem of Clear Skies** is an artifact that keeps the weather off.
 
 ## Usage
 
-- Used while it rains or storms, it ends the weather at once.
-- Not used up and has no cooldown; it can be used again the next time it rains.
+- Used while it rains or storms, it ends the weather for the whole world, and **lightning strikes the player**: 2.5 hearts, less with armor.
+- Not used up; it can be used again the next time it rains, for the same price.
 - In clear weather, using it does nothing.
 
 ### In a beacon
@@ -30,12 +30,22 @@ The **Totem of Clear Skies** is an artifact that keeps the weather off.
 - In a [[Bubba's Reworked Beacons]] beacon, no rain, snow or lightning falls anywhere in the beacon's area, from the sky to the ground.
 - Snow does not pile up and cauldrons do not fill.
 - Ice still forms in cold places.
-- The beacon screen reads "Prevents rain, snow, and lightning in range".
+- The beacon can also end the weather for the whole world by itself, with no lightning. The more layers its pyramid has, the sooner that tends to happen:
+
+| Pyramid | Ends the weather after, on average |
+|---|---|
+| 1 layer | 10 minutes |
+| 2 layers | 5 minutes |
+| 3 layers | 3 minutes 20 seconds |
+| 4 layers | 2 minutes 30 seconds |
+
+- Rain normally lasts 10 to 20 minutes.
 
 ## Statue
 
 - Sneaking and using the totem on a block sets it down as a [[Totem Statue]].
-- No rain, snow or lightning falls within 5 blocks of the statue.
+- **Right-clicking the statue** while it rains or storms ends the weather for the whole world. The lightning strikes the statue, which is not harmed, and nobody nearby is hurt.
+- No rain, snow or natural lightning falls within 5 blocks of the statue.
 - Mining the statue gives the totem back.
 
 ## See also

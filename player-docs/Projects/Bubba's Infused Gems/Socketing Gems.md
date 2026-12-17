@@ -45,5 +45,5 @@
 
 *Main article: [[Gem Effects]]*
 
-- When socketed armor or a weapon breaks, its gems drop on the ground where it broke.
+- When socketed armor or a weapon breaks, its gems drop on the ground where it broke. The same goes for a slain mob's gear that is too worn out to drop.
 - Gems are never lost.

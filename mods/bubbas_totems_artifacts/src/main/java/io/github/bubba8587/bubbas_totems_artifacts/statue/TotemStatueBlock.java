@@ -101,6 +101,12 @@ public class TotemStatueBlock extends HorizontalDirectionalBlock {
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+		if (type(state) == TotemType.CLEAR_SKIES) {
+			boolean ended = level instanceof ServerLevel server && player instanceof ServerPlayer clicker
+					? io.github.bubba8587.bubbas_totems_artifacts.skies.StormEnding.byStatue(server, pos, clicker)
+					: level.isRaining();
+			return ended ? InteractionResult.SUCCESS : InteractionResult.PASS;
+		}
 		if (type(state) != TotemType.WARDING) {
 			return InteractionResult.PASS;
 		}

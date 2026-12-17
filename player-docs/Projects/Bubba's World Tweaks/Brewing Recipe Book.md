@@ -11,7 +11,7 @@
 > | **Lists** | Every brewing recipe on the server, modded ones included |
 > | **Side** | Client and server |
 
-The **brewing recipe book** is the green recipe book button on the Brewing Stand screen. It opens a book like the crafting table's that lists every brewing recipe.
+The **brewing recipe book** is the green recipe book button on the Brewing Stand screen. It opens a book like the crafting table's that lists every brewing recipe (gem inversion only for gems the player has).
 
 ## Using it
 
@@ -25,7 +25,7 @@ The **brewing recipe book** is the green recipe book button on the Brewing Stand
 
 - Each recipe shows its result. Hovering shows the result's tooltip, the bottle and reagent it needs, and what a click does.
 - A green slot can be brewed now: the reagent and at least one matching bottle are in the inventory or the stand. A red slot is missing something.
-- Gem recipes show a real gem: the inversion recipe shows a gem that can be inverted and the gem it turns into.
+- Gem inversion is listed only while the player has a gem that can be inverted, in the inventory or the stand: one recipe per gem, showing what that gem turns into. Clicking it uses that gem.
 
 ## Filling the stand
 

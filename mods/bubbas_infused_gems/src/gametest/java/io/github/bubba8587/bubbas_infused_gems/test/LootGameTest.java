@@ -380,7 +380,22 @@ public class LootGameTest {
 		});
 	}
 
-	/** Gemmed mob armor drops with vanilla's drop chance and keeps its gems. */
+	/** Vanilla throws away mob gear that would drop with no durability left; its gems still drop. */
+	@GameTest
+	public void wornOutMobArmorDropsItsGems(GameTestHelper helper) {
+		Zombie zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
+		ItemStack helmet = GemKit.socketed(Items.IRON_HELMET, GemKit.gem("speed", 0.3));
+		helmet.setDamageValue(helmet.getMaxDamage());
+		check(helper, zombie.spawnAtLocation(helper.getLevel(), helmet) == null, "vanilla drops worn-out gear now: this rule can go");
+		List<ItemEntity> gems = helper.getLevel().getEntitiesOfClass(ItemEntity.class, zombie.getBoundingBox().inflate(3),
+				e -> e.getItem().is(io.github.bubba8587.bubbas_infused_gems.registry.ModItems.GEM));
+		check(helper, gems.size() == 1, "gems dropped: " + gems.size());
+		gems.forEach(ItemEntity::discard);
+		zombie.discard();
+		helper.succeed();
+	}
+
+	/** Gemmed mob armor drops with vanilla's drop chance and keeps its gems (worn out, 3 % of the time, only the gem drops). */
 	@GameTest(maxTicks = 100)
 	public void droppedMobArmorKeepsItsGems(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -391,6 +406,13 @@ public class LootGameTest {
 		helper.runAfterDelay(2, () -> {
 			AABB box = new AABB(helper.absolutePos(new BlockPos(1, 1, 1))).inflate(3);
 			List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, box, e -> e.getItem().is(Items.IRON_HELMET));
+			if (drops.isEmpty()) {
+				check(helper, !helper.getLevel().getEntitiesOfClass(ItemEntity.class, box,
+						e -> e.getItem().is(io.github.bubba8587.bubbas_infused_gems.registry.ModItems.GEM)).isEmpty(), "neither the helmet nor its gem dropped");
+				GemKit.remove(helper, player);
+				helper.succeed();
+				return;
+			}
 			check(helper, drops.size() == 1 && Sockets.list(drops.getFirst().getItem()).size() == 1
 					&& Sockets.list(drops.getFirst().getItem()).getFirst().key().equals("speed"), "helmet dropped without its gem: " + drops);
 			GemKit.remove(helper, player);

@@ -68,11 +68,12 @@ public final class BrewingBook {
 		}
 	}
 
-	/** Fill request for the open Brewing Stand. */
-	public record FillPayload(Identifier recipeId, boolean fillAll) implements CustomPacketPayload {
+	/** Fill request for the open Brewing Stand; {@code bottle} is the one to use, or empty for any that matches. */
+	public record FillPayload(Identifier recipeId, ItemStack bottle, boolean fillAll) implements CustomPacketPayload {
 		public static final Type<FillPayload> TYPE = new Type<>(BubbasWorldTweaks.id("brewing_book_fill"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, FillPayload> CODEC = StreamCodec.composite(
 				Identifier.STREAM_CODEC, FillPayload::recipeId,
+				ItemStack.OPTIONAL_STREAM_CODEC, FillPayload::bottle,
 				ByteBufCodecs.BOOL, FillPayload::fillAll,
 				FillPayload::new);
 
@@ -97,7 +98,7 @@ public final class BrewingBook {
 		PayloadTypeRegistry.serverboundPlay().register(FillPayload.TYPE, FillPayload.CODEC);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sendTo(handler.player, server));
 		ServerPlayNetworking.registerGlobalReceiver(FillPayload.TYPE, (payload, context) ->
-				fillMenu(context.player(), context.server(), payload.recipeId(), payload.fillAll()));
+				fillMenu(context.player(), context.server(), payload.recipeId(), payload.bottle(), payload.fillAll()));
 	}
 
 	public static void sendTo(ServerPlayer player, MinecraftServer server) {
@@ -153,6 +154,30 @@ public final class BrewingBook {
 		return null;
 	}
 
+	/** The bottle a click on this entry uses: the shown one for a sampled recipe, or empty for any that matches. */
+	public static ItemStack bottleFor(Entry entry) {
+		return entry.recipe() instanceof SampledBrewingRecipe ? entry.input() : ItemStack.EMPTY;
+	}
+
+	/** What the book lists for an entry: a sampled recipe shows each different bottle the player has and what it really becomes. */
+	public static List<Entry> shownFor(Entry entry, Level level, List<ItemStack> inv, BrewingStandMenu menu) {
+		if (!(entry.recipe() instanceof SampledBrewingRecipe)) {
+			return List.of(entry);
+		}
+		List<ItemStack> held = new ArrayList<>(inv);
+		for (int b = 0; b < BOTTLE_SLOTS; b++) {
+			held.add(menu.getSlot(b).getItem());
+		}
+		List<Entry> out = new ArrayList<>();
+		for (ItemStack stack : held) {
+			BrewingInput brew = new BrewingInput(stack, entry.reagent());
+			if (!stack.isEmpty() && out.stream().noneMatch(e -> ItemStack.isSameItemSameComponents(e.input(), stack)) && entry.recipe().matches(brew, level)) {
+				out.add(new Entry(entry.recipeId(), entry.recipe(), stack.copyWithCount(1), entry.reagent(), entry.recipe().assemble(brew), entry.modded()));
+			}
+		}
+		return out;
+	}
+
 	/** The stacks an ingredient displays (custom ingredients included), each potion of a potion filter applied. */
 	public static List<ItemStack> sampleStacks(PotionIngredient ingredient, ContextMap context) {
 		List<ItemStack> shown = ingredient.ingredient().display().resolveForStacks(context);
@@ -169,11 +194,8 @@ public final class BrewingBook {
 		return out;
 	}
 
-	/**
-	 * What a fill would move, using the recipe's own match; null unless a brew can really start (a matching reagent and
-	 * at least one matching bottle in or going into the stand). Client and server both ask this.
-	 */
-	public static @Nullable Plan plan(BrewingRecipe recipe, Level level, List<ItemStack> inv, BrewingStandMenu menu, int wantBottles) {
+	/** What a fill would move, or null unless a brew can really start. {@code only}: the one bottle to use, or empty for any that matches. */
+	public static @Nullable Plan plan(BrewingRecipe recipe, ItemStack only, Level level, List<ItemStack> inv, BrewingStandMenu menu, int wantBottles) {
 		ItemStack standReagent = menu.getSlot(REAGENT_SLOT).getItem();
 		int reagentFrom = -1;
 		boolean clearReagent = false;
@@ -196,7 +218,7 @@ public final class BrewingBook {
 			ItemStack bottle = menu.getSlot(b).getItem();
 			if (bottle.isEmpty()) {
 				empty++;
-			} else if (recipe.matches(new BrewingInput(bottle, usedReagent), level)) {
+			} else if (wanted(bottle, only) && recipe.matches(new BrewingInput(bottle, usedReagent), level)) {
 				ready = true;
 			}
 		}
@@ -204,7 +226,7 @@ public final class BrewingBook {
 		int want = Math.min(wantBottles, empty);
 		for (int i = 0; i < inv.size() && from.size() < want; i++) {
 			ItemStack stack = inv.get(i);
-			if (stack.isEmpty() || !recipe.matches(new BrewingInput(stack, usedReagent), level) || !menu.getSlot(0).mayPlace(stack)) {
+			if (stack.isEmpty() || !wanted(stack, only) || !recipe.matches(new BrewingInput(stack, usedReagent), level) || !menu.getSlot(0).mayPlace(stack)) {
 				continue;
 			}
 			for (int k = 0; k < stack.getCount() && from.size() < want; k++) {
@@ -217,8 +239,12 @@ public final class BrewingBook {
 		return new Plan(reagentFrom, clearReagent, List.copyOf(from));
 	}
 
+	private static boolean wanted(ItemStack bottle, ItemStack only) {
+		return only.isEmpty() || ItemStack.isSameItemSameComponents(bottle, only);
+	}
+
 	/** Server: moves a whole brew from the player's inventory into their open Brewing Stand, or nothing. */
-	public static boolean fillMenu(ServerPlayer player, MinecraftServer server, Identifier recipeId, boolean fillAll) {
+	public static boolean fillMenu(ServerPlayer player, MinecraftServer server, Identifier recipeId, ItemStack bottle, boolean fillAll) {
 		if (!(player.containerMenu instanceof BrewingStandMenu menu)) {
 			return false;
 		}
@@ -228,7 +254,7 @@ public final class BrewingBook {
 		}
 		Inventory inventory = player.getInventory();
 		List<ItemStack> inv = inventory.getNonEquipmentItems();
-		Plan plan = plan(recipe, player.level(), inv, menu, fillAll ? BOTTLE_SLOTS : 1);
+		Plan plan = plan(recipe, bottle, player.level(), inv, menu, fillAll ? BOTTLE_SLOTS : 1);
 		if (plan == null) {
 			return false;
 		}

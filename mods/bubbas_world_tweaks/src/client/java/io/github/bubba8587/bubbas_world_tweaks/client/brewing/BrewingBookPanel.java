@@ -163,7 +163,7 @@ public final class BrewingBookPanel {
 		boolean onlyBrewable = BrewingBookClient.isBrewableOnly();
 		List<BrewingBook.Entry> next = new ArrayList<>();
 		List<Boolean> nextBrewable = new ArrayList<>();
-		for (BrewingBook.Entry e : BrewingBookClient.entries()) {
+		for (BrewingBook.Entry e : this.listed()) {
 			if (tab == BrewingBookClient.Tab.POTIONS && e.modded() || tab == BrewingBookClient.Tab.MODDED && !e.modded()) {
 				continue;
 			}
@@ -182,6 +182,15 @@ public final class BrewingBookPanel {
 		this.page = Math.min(this.page, Math.max(0, (this.filtered.size() - 1) / PER_PAGE));
 	}
 
+	private List<BrewingBook.Entry> listed() {
+		if (this.mc.player == null || this.mc.level == null) {
+			return List.of();
+		}
+		List<ItemStack> inv = this.mc.player.getInventory().getNonEquipmentItems();
+		return BrewingBookClient.entries().stream()
+				.flatMap(e -> BrewingBook.shownFor(e, this.mc.level, inv, this.screen.getMenu()).stream()).toList();
+	}
+
 	private static boolean matchesQuery(BrewingBook.Entry e, String query) {
 		return e.output().getHoverName().getString().toLowerCase(Locale.ROOT).contains(query)
 				|| e.input().getHoverName().getString().toLowerCase(Locale.ROOT).contains(query)
@@ -193,7 +202,7 @@ public final class BrewingBookPanel {
 		if (this.mc.player == null || this.mc.level == null) {
 			return false;
 		}
-		return BrewingBook.plan(e.recipe(), this.mc.level, this.mc.player.getInventory().getNonEquipmentItems(), this.screen.getMenu(), 1) != null;
+		return BrewingBook.plan(e.recipe(), BrewingBook.bottleFor(e), this.mc.level, this.mc.player.getInventory().getNonEquipmentItems(), this.screen.getMenu(), 1) != null;
 	}
 
 	public void render(GuiGraphicsExtractor g, int mouseX, int mouseY) {
@@ -350,7 +359,7 @@ public final class BrewingBookPanel {
 		BrewingBook.Entry entry = this.filtered.get(idx);
 		if (this.brewable.get(idx)) {
 			this.ghost.clear();
-			ClientPlayNetworking.send(new BrewingBook.FillPayload(entry.recipeId(), all));
+			ClientPlayNetworking.send(new BrewingBook.FillPayload(entry.recipeId(), BrewingBook.bottleFor(entry), all));
 		} else if (this.mc.level != null) {
 			this.ghost.show(entry, this.screen.getMenu(), SlotDisplayContext.fromLevel(this.mc.level));
 		}

@@ -61,7 +61,7 @@ public final class ModItems {
 	/** Totem of Herding (herding/Herding): held, livestock follow you; in a beacon or as a statue, a pasture. */
 	public static final Item TOTEM_OF_HERDING = registerNew("totem_of_herding", io.github.bubba8587.bubbas_totems_artifacts.herding.TotemOfHerdingItem::new, totem());
 
-	/** Totem of Clear Skies (skies/ClearSkies): used, ends a storm; in a beacon or as a statue, no weather in the area. */
+	/** Totem of Clear Skies (skies/ClearSkies): used, ends a storm and the holder is struck; as a statue, the statue is struck; in a beacon, a chance to end storms. */
 	public static final Item TOTEM_OF_CLEAR_SKIES = registerNew("totem_of_clear_skies", io.github.bubba8587.bubbas_totems_artifacts.skies.TotemOfClearSkiesItem::new, totem());
 
 	/** Totem of the North Wind (northwind/NorthWind): used while gliding, a rocket boost; in a beacon or as a statue, gliders get it. */

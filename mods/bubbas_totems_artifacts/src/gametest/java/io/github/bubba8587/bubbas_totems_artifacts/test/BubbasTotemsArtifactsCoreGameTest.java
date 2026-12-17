@@ -93,6 +93,11 @@ public class BubbasTotemsArtifactsCoreGameTest {
 		new NewTotemsGameTest().clearSkiesKeepsRainOff(helper);
 	}
 
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void clearSkiesEndsStorms(GameTestHelper helper) {
+		new NewTotemsGameTest().clearSkiesEndsStorms(helper);
+	}
+
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
 	public void northWindGustsGlidersOnly(GameTestHelper helper) {
 		new NorthWindGameTest().usedWhileGlidingBoosts(helper);

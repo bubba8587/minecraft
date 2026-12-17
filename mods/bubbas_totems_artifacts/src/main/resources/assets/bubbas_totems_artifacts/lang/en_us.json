@@ -1,6 +1,7 @@
 {
   "beacon.bubbas_totems_artifacts.beginning": "Gradually restores terrain in range every 60s",
   "beacon.bubbas_totems_artifacts.clear_skies": "Prevents rain, snow, and lightning in range",
+  "beacon.bubbas_totems_artifacts.clear_skies_storms": "Can end storms, sooner with more layers",
   "beacon.bubbas_totems_artifacts.fortify": "Prevents explosions from breaking blocks",
   "beacon.bubbas_totems_artifacts.gather": "Dropped items and XP orbit the beacon",
   "beacon.bubbas_totems_artifacts.growth": "Crops and saplings grow %sx as fast",

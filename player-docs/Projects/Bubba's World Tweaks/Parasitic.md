@@ -23,6 +23,16 @@
   - the enchanting table, as rarely as Silk Touch, Thorns or Infinity;
   - librarians' enchanted books, at an ordinary price;
   - enchanted items in chest loot and fishing.
+- At the enchanting table it has no special requirement: any unenchanted item with durability can get it. More bookshelves give higher levels:
+
+| Level cost | Parasitic level | Chance on a diamond pickaxe | On a diamond chestplate | On a diamond sword |
+|---|---|---|---|---|
+| 8 | I | 10% | 6% | 4% |
+| 15 | I or II | 10% | 11% | 5% |
+| 20 | II | 13% | 14% | 6% |
+| 30 (15 bookshelves) | III | 18% | 22% | 7% |
+
+- On a plain book it is much rarer, about 1%.
 - It never appears on the gear mobs spawn with or on the enchanted tools, weapons and armor villagers sell.
 
 ## How it works

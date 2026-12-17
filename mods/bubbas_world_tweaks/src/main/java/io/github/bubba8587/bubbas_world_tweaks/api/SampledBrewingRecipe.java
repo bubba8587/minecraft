@@ -6,8 +6,8 @@ import java.util.List;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * A brewing recipe whose real inputs can't be read off its ingredients (its {@code matches} checks more), naming sample
- * inputs the Brewing Stand recipe book shows (specs/world-tweaks/brewing-book.md, "Samples").
+ * A brewing recipe whose result depends on the bottle put in, naming sample inputs it matches. The Brewing Stand recipe
+ * book shows it only for bottles the player has (specs/world-tweaks/brewing-book.md, "Samples").
  */
 public interface SampledBrewingRecipe {
 	List<ItemStack> sampleInputs();

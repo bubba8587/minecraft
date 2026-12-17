@@ -33,11 +33,11 @@ public class BrewingBookGameTest {
 		}
 		player.getInventory().add(new ItemStack(Items.BLAZE_POWDER, 4));
 
-		helper.assertTrue(BrewingBook.fillMenu(player, server, strength.recipeId(), false), "a click should fill the stand");
+		helper.assertTrue(BrewingBook.fillMenu(player, server, strength.recipeId(), ItemStack.EMPTY, false), "a click should fill the stand");
 		helper.assertTrue(be.getItem(3).is(Items.BLAZE_POWDER) && be.getItem(3).getCount() == 1, "reagent slot: " + be.getItem(3));
 		helper.assertTrue(be.getItem(0).is(Items.POTION) && be.getItem(1).isEmpty(), "a click fills one bottle");
 
-		helper.assertTrue(BrewingBook.fillMenu(player, server, strength.recipeId(), true), "Shift should fill the rest");
+		helper.assertTrue(BrewingBook.fillMenu(player, server, strength.recipeId(), ItemStack.EMPTY, true), "Shift should fill the rest");
 		helper.assertTrue(be.getItem(3).getCount() == 4, "Shift stacks the reagent: " + be.getItem(3));
 		helper.assertTrue(be.getItem(1).is(Items.POTION) && be.getItem(2).is(Items.POTION), "Shift fills all three bottles");
 		helper.succeed();
@@ -65,7 +65,7 @@ public class BrewingBookGameTest {
 		ServerPlayer player = playerAt(helper, be);
 		player.getInventory().add(new ItemStack(Items.BLAZE_POWDER, 4));
 		player.getInventory().add(PotionContents.createItemStack(Items.POTION, Potions.WATER));
-		helper.assertFalse(BrewingBook.fillMenu(player, server, strength.recipeId(), true), "fill moved items for an incomplete brew");
+		helper.assertFalse(BrewingBook.fillMenu(player, server, strength.recipeId(), ItemStack.EMPTY, true), "fill moved items for an incomplete brew");
 		helper.assertTrue(be.getItem(3).isEmpty() && be.getItem(0).isEmpty(), "the stand should stay empty");
 		helper.succeed();
 	}
@@ -79,7 +79,7 @@ public class BrewingBookGameTest {
 		ServerPlayer player = playerAt(helper, be);
 		player.getInventory().add(PotionContents.createItemStack(Items.POTION, Potions.AWKWARD));
 		player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.BLAZE_POWDER, 4));
-		helper.assertFalse(BrewingBook.fillMenu(player, server, strength.recipeId(), false), "fill took the offhand's reagent");
+		helper.assertFalse(BrewingBook.fillMenu(player, server, strength.recipeId(), ItemStack.EMPTY, false), "fill took the offhand's reagent");
 		helper.assertTrue(player.getOffhandItem().getCount() == 4 && be.getItem(3).isEmpty(), "offhand changed");
 		helper.succeed();
 	}
@@ -97,7 +97,7 @@ public class BrewingBookGameTest {
 		player.getInventory().add(water.copy());
 		player.getInventory().add(new ItemStack(Items.NETHER_WART, 8));
 		for (BrewingBook.Entry e : wart) {
-			helper.assertTrue(BrewingBook.plan(e.recipe(), helper.getLevel(), player.getInventory().getNonEquipmentItems(),
+			helper.assertTrue(BrewingBook.plan(e.recipe(), ItemStack.EMPTY, helper.getLevel(), player.getInventory().getNonEquipmentItems(),
 					(BrewingStandMenu) player.containerMenu, 1) != null, e.recipeId() + " (" + e.output().getHoverName().getString() + ") is not brewable");
 		}
 		helper.succeed();
@@ -113,7 +113,7 @@ public class BrewingBookGameTest {
 		ServerPlayer player = playerAt(helper, be);
 		player.getInventory().add(PotionContents.createItemStack(Items.POTION, Potions.AWKWARD));
 		player.getInventory().add(new ItemStack(Items.BLAZE_POWDER));
-		helper.assertTrue(BrewingBook.fillMenu(player, server, strength.recipeId(), false), "fill refused");
+		helper.assertTrue(BrewingBook.fillMenu(player, server, strength.recipeId(), ItemStack.EMPTY, false), "fill refused");
 		helper.assertTrue(be.getItem(3).is(Items.BLAZE_POWDER), "reagent slot: " + be.getItem(3));
 		helper.assertTrue(player.getInventory().countItem(Items.SUGAR) == 2, "the sugar should be back in the inventory");
 		helper.succeed();

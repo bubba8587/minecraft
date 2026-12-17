@@ -47,7 +47,7 @@ side: client and server
 - [[Totem of the Beginning]]: slowly returns the ground around its user to how it was first generated (reusable, with a cooldown).
 - [[Totem of the End]]: endermen treat its holder as one of their own; teleports its user to the block they aim at.
 - [[Totem of Herding]]: animals follow its holder; in a beacon, they stay in the area.
-- [[Totem of Clear Skies]]: ends a storm; in a beacon, keeps rain, snow and lightning off the area.
+- [[Totem of Clear Skies]]: ends a storm, but lightning strikes whoever used it, or its statue instead; in a beacon, keeps the weather off the area and can end storms by itself.
 - [[Totem of the North Wind]]: gives a gliding player a gust of wind, like a firework rocket; in a beacon, gliders in the area get a gust every 5 seconds.
 
 ## Totem statues
