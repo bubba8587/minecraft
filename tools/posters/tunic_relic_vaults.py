@@ -40,7 +40,7 @@ from tunic_gems import _tint_gem_uri  # noqa: E402,F401  (kept importable for ot
 NOTES: list = []
 PAGES = book.pages("relic_vaults")
 LINKS = {"crypt_vault": "graveyards", "vault_guard": "undead", "vault_weapon_gems": "gems", "pedestal_statue": "totems",
-         "rune_sites": "wander", "scuttler_runes": "scuttler", "crypt_shreds": "graveyards"}
+         "rune_sites": "wander", "scuttler_runes": "scuttler", "crypt_shreds": "graveyards", "camp_shreds": "camps"}
 TITLE_FONT = HERE / "assets/fonts/Oranienbaum-Regular.ttf"
 WA_TEX = REPO / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures/item"
 
@@ -360,7 +360,7 @@ def build_html() -> str:
     <div class="abs num" style="left:778px; top:284px; color:{T.head};">/9</div>
     <div class="abs" style="left:64px; top:322px;">{gk.cipher(["[CARTOGRAPHER]S SELL THEM TOO"], deep)}</div>
     <img class="abs px" src="{emerald}" style="left:440px; top:322px; width:30px;" />
-    <div class="abs" style="left:510px; top:322px; display:flex; align-items:center; gap:8px;">{gk.cipher(["AND [CRYPTS]"], deep)}{page_tab(book.pages("graveyards")[1])}</div>
+    <div class="abs" style="left:510px; top:322px; display:flex; align-items:center; gap:8px;">{gk.cipher(["AND [CRYPTS]"], deep)}{page_tab(book.pages("graveyards")[1])}{gk.cipher(["[CAMPS]"], deep)}{page_tab(book.page("camps"))}</div>
 
     {gk.card(56, 380, 806, 282, "ONLY ITS OWN", f'<img class="px" src="{filled}" style="width:22px;" />', body=f'''
       <div class="abs" style="left:24px; top:56px;">{combine(shred(shred4, "GILDED OWL", "1/4") + plus + shred(shred4, "GILDED OWL", "2/4"), ok)}</div>

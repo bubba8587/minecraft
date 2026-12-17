@@ -40,6 +40,7 @@ from tunic_gems import _tint_gem_uri  # noqa: E402
 from tunic_wander import wall_post  # noqa: E402
 
 LINKS = {
+    "camp_fire_ward": "camps",
     "crypt_sleepers": "graveyards",
     "vault_guard": "relic_vaults",
     "warding_sleepers": "totems",
@@ -327,7 +328,7 @@ def build_html() -> str:
         {px(B["torch"], 32)}{num("12+", size=20)}{gk.arrow(T.accent, 28)}{num("×0.7", size=20)}</div>
       <div class="abs" style="left:16px; top:98px; display:flex; align-items:center; gap:8px;">{px(I["bell"], 32)}{bell_reach()}</div>
       <div class="abs" style="left:16px; top:150px; display:flex; align-items:center; gap:8px;">{px(I["campfire"], 30)}{num("6", size=20)}
-        {gk.cipher(["KEEPS THE [IDLE] AWAY"], BROWN)}</div>
+        {gk.cipher(["KEEPS THE [IDLE] AWAY"], BROWN)}{page_tab("camps")}</div>
       <div class="abs" style="left:16px; top:192px; display:flex; align-items:center; gap:8px;">
         <img src="{warding[0]}" style="width:40px; margin-top:-14px;" />{num("8", size=20)}{num("−40", T.accent, 20)}{page_tab("totems")}</div>''')}
 

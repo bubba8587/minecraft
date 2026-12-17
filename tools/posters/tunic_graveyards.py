@@ -43,8 +43,7 @@ from tunic_gems import _tint_gem_uri  # noqa: E402
 from tunic_relic_vaults import STEPS  # noqa: E402
 
 LINKS = {"crypt_vault": "relic_vaults", "crypt_warding": "totems", "noble_gems": "gems", "crypt_shreds": "relic_vaults",
-         "crypt_talisman": "totems", "crypt_sleepers": "undead"}
-PROPOSED_LINKS = {"graveyard_map": "camps"}
+         "crypt_talisman": "totems", "crypt_sleepers": "undead", "graveyard_map": "camps"}
 
 NOTES = [
     gb.Note("why can't I see<br>them anymore?", 350, 372, size=30, rotate=-5.0,

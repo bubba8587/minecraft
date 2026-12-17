@@ -37,7 +37,7 @@ from tunic_gems import SPEED, _tint_gem_uri  # noqa: E402
 
 NOTES: list = []
 PAGES = book.pages("wander")
-LINKS = {"rune_sites": "relic_vaults", "apothecary_gems": "gems", "flagpole_dead": "undead"}
+LINKS = {"rune_sites": "relic_vaults", "apothecary_gems": "gems", "flagpole_dead": "undead", "post_wanderers": "camps"}
 TITLE_FONT = HERE / "assets/fonts/Oranienbaum-Regular.ttf"
 
 WA = REPO / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures"
@@ -296,7 +296,8 @@ def build_html() -> str:
       <div class="abs" style="left:22px; top:456px;">{gk.cipher(["DOWN IN CAVES ONLY", "RUNES REPEAT ALONG THE STONE", "CARVE THE ONE THAT IS MISSING"], deep)}</div>''')}
     {gk.card(56, 654, 806, 478, "WANDERING VISITORS", px(wanderite, 22), alt=True, body=f'''
       {vis_html}
-      <div class="abs" style="left:22px; top:382px;">{gk.cipher(["EACH SHOWS THREE [WANDERITE] TRADES A VISIT", "RARE THINGS FOR A FEW RED STONES"], deep)}</div>''')}
+      <div class="abs" style="left:22px; top:382px;">{gk.cipher(["EACH SHOWS THREE [WANDERITE] TRADES A VISIT", "RARE THINGS FOR A FEW RED STONES"], deep)}</div>
+      <div class="abs" style="left:22px; top:438px; display:flex; align-items:center; gap:8px;">{gk.cipher(["THEY STOP AT [TRADER POSTS]"], deep)}{page_tab(book.pages("camps")[1])}</div>''')}
     """
     html = gk.spread("Wander", T, PAGES, left, right, NOTES)
     return html.replace("</head>", font_css() + "</head>", 1)

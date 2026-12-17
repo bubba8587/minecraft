@@ -39,7 +39,7 @@ class Entry:
 RUNNING: list[Entry] = [
     Entry((2, 3), "Front", "front", "Contents", "The Beginning and the End", "banner; old book", "planned", out='', unlock=('opening the book', 'finding the Beginning or the End')),
     Entry((4, 5), "I. The Wide World", "wander", "Wander: sites", "Wander: visitors, Wanderite", "corner title", "built", "tunic_wander", out='wander_puzzles', unlock=('first Wander site solved', 'meeting a Wandering Visitor')),
-    Entry((6, 7), "I. The Wide World", "camps", "Monster camps", "Trader posts", "warning plaque", "missing", out='', unlock=('first monster camp seen', 'a trader post with a visitor')),
+    Entry((6, 7), "I. The Wide World", "camps", "Monster camps", "Trader posts", "warning plaque", "built", "tunic_camps", out='monster_camps', unlock=('first monster camp seen', 'a trader post with a visitor')),
     Entry((8, 9), "I. The Wide World", "creepers_drowned", "Creepers", "Drowned", "bestiary cards", "built", "tunic_creepers_drowned", out='creepers_drowned', unlock=('first watcher creeper', 'first drowned grab')),
     Entry((10, 11), "II. Beneath", "undead", "The Sleeping Dead", "The Sleeping Dead", "splash + scroll label", "built", "tunic_undead", out='sleeping_undead', unlock=('first sleeper heard stirring', 'first sleeper woken')),
     Entry((12, 13), "II. Beneath", "graveyards", "Graveyards: crypt yards", "Crypts, the crypt vault in fog", "corner title, map", "built", "tunic_graveyards", out='graveyards', unlock=('first crypt yard', 'first noble crypt')),

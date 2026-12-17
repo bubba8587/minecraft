@@ -37,7 +37,7 @@ PAGES = book.pages("totems")
 LINKS = {"warding_captain": "wither_captain", "warding_piglin": "boss_piglin", "warding_sleepers": "undead",
          "talisman_glow": "undead", "crypt_warding": "graveyards", "pedestal_statue": "relic_vaults",
          "keeping_soulfire": "soulfire", "fortification_blast": "creepers_drowned",
-         "crypt_talisman": "graveyards"}
+         "crypt_talisman": "graveyards", "camp_warding": "camps"}
 
 NOTES: list = []
 
@@ -174,7 +174,11 @@ def catalog_entry(e: tuple[str, str, str, str]) -> str:
                  f'{page_tab("creepers_drowned")}</div>')
         return entry(icon, *e[1:], aside=aside)
     if tex == "totem_of_warding":
-        return entry(icon, *e[1:], height=74) + f'<div style="height:112px;">{ward_halves()}</div>'
+        skull = _uri(vanilla_jar.open_image("textures/entity/skeleton/skeleton.png").convert("RGBA").crop((8, 8, 16, 16)))
+        aside = (f'<div class="abs" style="left:236px; top:-6px; display:flex; align-items:center; gap:4px;">'
+                 f'<img class="px" src="{skull}" style="width:28px;" /><span class="kw" style="font-size:15px; color:{T.ink};">CAMPS</span>'
+                 f'{page_tab("camps")}</div>')
+        return entry(icon, *e[1:], aside=aside, height=74) + f'<div style="height:112px;">{ward_halves()}</div>'
     return entry(icon, *e[1:])
 
 

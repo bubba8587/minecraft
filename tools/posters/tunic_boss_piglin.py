@@ -32,7 +32,7 @@ import guidekit as gk  # noqa: E402
 import vanilla_jar  # noqa: E402
 
 PAGES = book.pages("boss_piglin")
-LINKS = {"warding_piglin": "totems"}
+LINKS = {"warding_piglin": "totems", "nether_outposts": "camps"}
 MOBS = REPO / "mods/bubbas_reworked_mobs/src/main/resources/assets/bubbas_reworked_mobs/textures"
 TOTEMS = REPO / "mods/bubbas_totems_artifacts/src/main/resources/assets/bubbas_totems_artifacts/textures"
 PLAQUE = ("The outposts of the Nether are kept by brutes, who care nothing for gold. "
@@ -109,6 +109,7 @@ def plaque(face: str) -> str:
         box-shadow:inset 0 0 0 3px #4A3236; display:flex; align-items:center; justify-content:center; padding:8px 14px;">
         <div style="font-family:'Courier 10 Pitch','Liberation Mono',monospace; font-size:18px; line-height:1.45; color:#E6D6C0;
           text-align:center;">{PLAQUE}</div></div>
+      <div class="abs" style="right:16px; bottom:-16px; z-index:10; padding:3px 5px; background:#E6D6C0; border-radius:4px;">{page_tab(book.page("camps"))}</div>
       <div class="abs" style="left:363px; top:-26px; width:64px; height:48px; background:#C8962A; border:2.6px solid #120C0A;
         border-radius:6px; display:flex; align-items:center; justify-content:center;">{sprite(face, 50)}</div>
     </div>"""
