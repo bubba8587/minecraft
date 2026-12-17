@@ -437,6 +437,34 @@
 			"icon": "bubbas_totems_artifacts:totem_of_herding",
 			"parent": "root",
 			"event": "herding_led"
+		},
+		{
+			"id": "enter_the_beginning",
+			"title": "The Space Before",
+			"description": "Carve all fourteen runes of a Beginning Gate and step into The Beginning",
+			"icon": "bubbas_totems_artifacts:chisel",
+			"parent": "beginning",
+			"frame": "goal",
+			"event": "enter_the_beginning"
+		},
+		{
+			"id": "the_beginning_finality",
+			"title": "And So It Begins",
+			"description": "Link every dimension, set every Totem Statue on its plinth, and crown the Heart Altar with the Totem of the Beginning",
+			"icon": "bubbas_totems_artifacts:totem_of_unending",
+			"parent": "enter_the_beginning",
+			"frame": "challenge",
+			"xp": 200,
+			"event": "the_beginning_finality"
+		},
+		{
+			"id": "unending_saved",
+			"title": "The Far Shore",
+			"description": "Be pulled back to The Beginning by a Totem of Unending instead of dying",
+			"icon": "bubbas_totems_artifacts:totem_of_unending",
+			"parent": "the_beginning_finality",
+			"frame": "challenge",
+			"event": "unending_saved"
 		}
 	]
 }

@@ -174,6 +174,11 @@ public class TotemStatueBlock extends HorizontalDirectionalBlock {
 		sound.placeSound().ifPresent(s -> level.playSound(player, pos, s, SoundSource.BLOCKS, (sound.volume() + 1.0F) / 2.0F, sound.pitch() * 0.8F));
 		level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, state));
 		stack.consume(1, player);
+		if (level instanceof ServerLevel serverLevel
+				&& serverLevel.dimension().equals(io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningTuning.THE_BEGINNING)) {
+			io.github.bubba8587.bubbas_totems_artifacts.nexus.BeginningSanctuary.onStatuePlaced(serverLevel, pos, type,
+					player instanceof ServerPlayer sp ? sp : null);
+		}
 		return InteractionResult.SUCCESS;
 	}
 }

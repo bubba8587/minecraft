@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "bubbas_totems_artifacts:ruined_beginning_gate",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 84192735,
+    "spacing": 28,
+    "separation": 12
+  }
+}

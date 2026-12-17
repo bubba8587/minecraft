@@ -403,6 +403,7 @@ public class RelicVaultPiece extends StructurePiece {
 		random.nextFloat();
 		List<TotemType> types = new ArrayList<>(List.of(TotemType.values()));
 		types.remove(TotemType.UNDYING);
+		types.remove(TotemType.UNENDING);
 		if (kind != Kind.GRAND) {
 			types.remove(TotemType.BEGINNING);
 			types.remove(TotemType.END);

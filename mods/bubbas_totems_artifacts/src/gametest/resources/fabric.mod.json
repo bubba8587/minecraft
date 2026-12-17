@@ -36,7 +36,8 @@
 			"io.github.bubba8587.bubbas_totems_artifacts.test.RelicsClientGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.NorthWindClientGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.ClearSkiesClientGameTest",
-			"io.github.bubba8587.bubbas_totems_artifacts.test.ScuttlerStationClientGameTest"
+			"io.github.bubba8587.bubbas_totems_artifacts.test.ScuttlerStationClientGameTest",
+			"io.github.bubba8587.bubbas_totems_artifacts.test.BeginningClientGameTest"
 		]
 	}
 }

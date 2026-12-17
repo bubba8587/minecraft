@@ -27,6 +27,7 @@ public final class ModCreativeTabs {
 						output.accept(ModItems.TOTEM_OF_SEEKING);
 						output.accept(ModItems.TOTEM_OF_THE_BEGINNING);
 						output.accept(ModItems.TOTEM_OF_THE_END);
+						output.accept(ModItems.TOTEM_OF_UNENDING);
 						output.accept(ModItems.TOTEM_OF_HERDING);
 						output.accept(ModItems.TOTEM_OF_CLEAR_SKIES);
 						output.accept(ModItems.TOTEM_OF_NORTH_WIND);

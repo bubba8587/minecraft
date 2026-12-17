@@ -11,6 +11,7 @@
   "beacon.bubbas_totems_artifacts.ward_sleepers": "Keeps sleeping undead asleep",
   "beacon.bubbas_totems_artifacts.ward_sleepers_needs": "4 layers: keeps sleeping undead asleep",
   "block.bubbas_totems_artifacts.totem_statue": "Totem Statue",
+  "block.bubbas_totems_artifacts.beginning_portal": "Beginning Portal",
   "item.bubbas_totems_artifacts.chisel": "Chisel",
   "screen.bubbas_totems_artifacts.rune_picker": "Pick a rune",
   "screen.bubbas_totems_artifacts.rune_picker.cycle": "Cycle",
@@ -31,6 +32,7 @@
   "item.bubbas_totems_artifacts.totem_of_seeking": "Totem of Seeking",
   "item.bubbas_totems_artifacts.totem_of_the_beginning": "Totem of the Beginning",
   "item.bubbas_totems_artifacts.totem_of_the_end": "Totem of the End",
+  "item.bubbas_totems_artifacts.totem_of_unending": "Totem of Unending",
   "item.bubbas_totems_artifacts.totem_of_warding": "Totem of Warding",
   "itemGroup.bubbas_totems_artifacts": "Bubba's Totems & Artifacts",
   "relic.bubbas_totems_artifacts.adjective.crooked": "Crooked",
@@ -96,6 +98,7 @@
   "item.bubbas_totems_artifacts.totem_of_seeking.found": "Found: %s/%s",
   "message.bubbas_totems_artifacts.seeking_found": "Found: %s (%s/%s)",
   "jei.bubbas_totems_artifacts.relic_shreds": "Combine two or more Relic Map Shreds from the same Relic Vault in any crafting grid (or Crafter) to piece the map together. Once complete, use it to reveal the Relic Map and its rune code.",
+  "structure.bubbas_totems_artifacts.ruined_beginning_gate": "Ruined Beginning Gate",
   "advancements.bubbas_totems_artifacts.root.title": "Totems & Artifacts",
   "advancements.bubbas_totems_artifacts.root.description": "Find a totem or the Grave Talisman",
   "advancements.bubbas_totems_artifacts.grave_talisman.title": "Dead Reckoning",
@@ -141,5 +144,11 @@
   "advancements.bubbas_totems_artifacts.fortification_save.title": "Blast Proof",
   "advancements.bubbas_totems_artifacts.fortification_save.description": "Save blocks from an explosion with a Totem of Fortification",
   "advancements.bubbas_totems_artifacts.herding_lead.title": "Pied Piper",
-  "advancements.bubbas_totems_artifacts.herding_lead.description": "Lead livestock with a Totem of Herding"
+  "advancements.bubbas_totems_artifacts.herding_lead.description": "Lead livestock with a Totem of Herding",
+  "advancements.bubbas_totems_artifacts.enter_the_beginning.title": "The Space Before",
+  "advancements.bubbas_totems_artifacts.enter_the_beginning.description": "Carve all fourteen runes of a Beginning Gate and step into The Beginning",
+  "advancements.bubbas_totems_artifacts.the_beginning_finality.title": "And So It Begins",
+  "advancements.bubbas_totems_artifacts.the_beginning_finality.description": "Link every dimension, set every Totem Statue on its plinth, and crown the Heart Altar with the Totem of the Beginning",
+  "advancements.bubbas_totems_artifacts.unending_saved.title": "The Far Shore",
+  "advancements.bubbas_totems_artifacts.unending_saved.description": "Be pulled back to The Beginning by a Totem of Unending instead of dying"
 }
