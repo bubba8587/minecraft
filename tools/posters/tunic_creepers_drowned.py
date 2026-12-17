@@ -9,7 +9,7 @@ Creepers (left page), true to specs/creepers/ and CreeperTuning:
              a creeper carrying a dug grass block on its head and the 2-high pillar it builds, dents on the far side;
              the swelling hiss and a sneaking player who defuses it; biome skins from their own blocks;
   numbers    startle meter 100: a hit +40, a near miss +25, fast movement +8 a scan within 6, a chase at most 60,
-             drains 5 a second; hiss 1.5 s, defused at 7 blocks or by sneaking (back to 60); watch range 24 (vanilla
+             drains 5 a second; hiss 1.5 s, defused at 7 blocks, out of sight or by sneaking (back to 60); watch range 24 (vanilla
              16); 10 hearts;
   secrets    on open ground it builds its own cover; cave creepers stay by day.
 Drowned (right page), true to specs/drowned/ and DrownedTuning:
@@ -368,7 +368,7 @@ def build_html() -> str:
       <div class="abs" style="left:24px; top:440px;">{fig("cd_hiss", 40)}</div>
       <div class="abs" style="left:70px; top:446px;">{arcs(RED, 28)}</div>
       <div class="abs" style="left:116px; top:430px;">{fig("cd_sneak", 44)}</div>
-      <div class="abs" style="left:172px; top:448px;">{row(kw("OR", 14), num("7+", 22), kw("BLOCKS", 14), gk.arrow(T.ink, 24), num("60", 22), gap=6)}</div>
+      <div class="abs" style="left:172px; top:448px;">{row(kw("OR", 14), num("7+", 22), kw("· A WALL", 14), gk.arrow(T.ink, 24), num("60", 22), gap=6)}</div>
       <div class="abs" style="left:250px; top:374px;">{row(px(I["blind_gem"], 30), gk.arrow(T.ink, 22), px(I["blind"], 24, "background:#1E2630; padding:2px; border-radius:4px;"), tab(book.page("gems")), gap=5)}</div>
       <div class="abs" style="left:250px; top:410px;">{row(num("↓", 20), arcs(RED, 20), cross(18), gap=5)}</div>''')}
 
