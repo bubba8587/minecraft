@@ -38,7 +38,8 @@ LINKS = {"warding_captain": "wither_captain", "warding_piglin": "boss_piglin", "
          "talisman_glow": "undead", "crypt_warding": "graveyards", "pedestal_statue": "relic_vaults",
          "keeping_soulfire": "soulfire", "fortification_blast": "creepers_drowned",
          "crypt_talisman": "graveyards", "camp_warding": "camps",
-         "totems_in_beacons": "beacons_mining"}
+         "totems_in_beacons": "beacons_mining",
+         "warding_spiders": "spiders_slimes"}
 
 NOTES: list = []
 
@@ -176,9 +177,10 @@ def catalog_entry(e: tuple[str, str, str, str]) -> str:
         return entry(icon, *e[1:], aside=aside)
     if tex == "totem_of_warding":
         skull = _uri(vanilla_jar.open_image("textures/entity/skeleton/skeleton.png").convert("RGBA").crop((8, 8, 16, 16)))
+        spider = _uri(vanilla_jar.open_image("textures/entity/spider/spider.png").convert("RGBA").crop((40, 12, 48, 20)))
         aside = (f'<div class="abs" style="left:236px; top:-6px; display:flex; align-items:center; gap:4px;">'
-                 f'<img class="px" src="{skull}" style="width:28px;" /><span class="kw" style="font-size:15px; color:{T.ink};">CAMPS</span>'
-                 f'{page_tab("camps")}</div>')
+                 f'<img class="px" src="{skull}" style="width:28px;" />{page_tab("camps")}'
+                 f'<img class="px" src="{spider}" style="width:28px; margin-left:6px;" />{page_tab("spiders_slimes")}</div>')
         return entry(icon, *e[1:], aside=aside, height=74) + f'<div style="height:112px;">{ward_halves()}</div>'
     return entry(icon, *e[1:])
 

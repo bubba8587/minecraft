@@ -144,6 +144,9 @@ LINKS: list[Link] = [
     Link('haste_mining', 'beacons_mining', 'gems',
          'Haste gems and gem mining speed stack on top of the mining curve',
          'specs/reworked-mining.md'),
+    Link('warding_spiders', 'spiders_slimes', 'totems',
+         'nest spiders never drop on a warded player, and a warded giant lets go of its catch and backs off',
+         'specs/spiders/nests.md; specs/spiders/giants.md (WARDED)'),
 ]
 
 

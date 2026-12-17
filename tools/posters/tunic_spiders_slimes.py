@@ -47,8 +47,7 @@ import vanilla_jar  # noqa: E402
 from tunic_creepers_drowned import _uri, jar, cross  # noqa: E402
 
 PAGES = book.pages("spiders_slimes")
-LINKS: dict[str, str] = {}
-PROPOSED_LINKS = {"warding_spiders": "totems", "weaving_webs": "gems", "gem_slimes": "gems"}
+LINKS = {"warding_spiders": "totems"}
 
 TA_TEX = REPO / "mods/bubbas_totems_artifacts/src/main/resources/assets/bubbas_totems_artifacts/textures/item"
 IG_TEX = REPO / "mods/bubbas_infused_gems/src/main/resources/assets/bubbas_infused_gems/textures/item"
@@ -70,7 +69,7 @@ SLIME_HEAD = "#5C8A34"
 SLIME_HEAD2 = "#9A7428"
 
 NOTES = [
-    gb.Note("it went for the pig...?", 470, 1128, size=27, rotate=-2.0,
+    gb.Note("it went for the pig...?", 520, 1128, size=27, rotate=-2.0,
             source='specs/spiders/giants.md "go for nearby livestock before players, and turn from a player to an animal '
                    'close by" (LURE_RADIUS 10)'),
     gb.Note("it ate the zombie and got BIGGER??", 1240, 1132, size=27, rotate=-2.0,
@@ -308,13 +307,13 @@ def build_html() -> str:
       <div class="abs" style="left:12px; top:148px;">{row(px(I["spider_eye"], 20), num("×0.5", 17), hearts("3", 17), num("2", 17),
           kw("A CALL", 12), num("≤4", 17), px(I["clock_00"], 18), num("10s", 17), gap=5)}</div>
       <div class="abs" style="left:8px; top:182px;">{fig("ss_lure", 140)}</div>
-      <div class="abs" style="left:158px; top:180px;">{gk.cipher(["LAIRS IN [TALL] FORESTS", "UNDER A WEB DOME [17] UP", "TEAR EVERY WEB DOWN"], DEEP)}</div>
+      <div class="abs" style="left:158px; top:180px;">{gk.cipher(["LAIRS IN [TALL] FORESTS", "A WEB DOME [17] UP", "TEAR EVERY WEB DOWN"], DEEP)}</div>
       <div class="abs" style="left:158px; top:262px;">{row(px(I["cobweb"], 22), num("×3", 16), px(I["shears"], 22), px(I["string"], 20),
           num("2", 16), px(I["flint_and_steel"], 22), gap=4)}</div>''')}
 
     <!-- links: warding, weaving -->
-    {at(64, 1126, row(px(I["warding"], 28), gk.arcs(24, T.accent), spider_face(18), num("↑", 17), tab(totems), gap=4), z=8)}
-    {at(250, 1126, row(px(I["weaving"], 24), px(I["cobweb"], 20), gk.arrow(T.accent, 20), px(I["steve"], 18, f"border:2px solid {T.ink};"),
+    {at(120, 1126, row(px(I["warding"], 28), gk.arcs(24, T.accent), spider_face(18), num("↑", 17), tab(totems), gap=4), z=8)}
+    {at(300, 1126, row(px(I["weaving"], 24), px(I["cobweb"], 20), gk.arrow(T.accent, 20), px(I["steve"], 18, f"border:2px solid {T.ink};"),
         tab(gems), gap=4), z=8)}
     """
 
@@ -324,13 +323,12 @@ def build_html() -> str:
     geo = gk.render("ss_geode")
     layer = lambda b, label, pct: col(px(I[b], 34, f"border:2px solid {SLIME_INK};"), kw(label, 12, SLIME_INK), num(pct, 15, SLIME_INK), gap=1)  # noqa: E731
     sizes = [(1, "½"), (2, "2"), (4, "8"), (8, "32")]
-    block_px = 18   # a block in the merge rows: the slime renders share one ortho scale, 160 px a block
+    block_px = 11   # a block in the merge rows: the slime renders share one ortho scale, 160 px a block
     fig_w = lambda n: gk.render(f"ss_slime{n}")[1][0] * block_px / 160  # noqa: E731
     merge = ""
     for a, b in ((1, 2), (2, 4), (4, 8)):
         merge += row(fig(f"ss_slime{a}", fig_w(a)), num("+", 18, SLIME_INK), fig(f"ss_slime{a}", fig_w(a)), gk.arrow(SLIME_HEAD, 24),
                      fig(f"ss_slime{b}", fig_w(b)), gap=5, align="flex-end")
-    cap = row(*[col(row(*[slime_face(w)] * n, gap=2), gap=0) for n, w in ((8, 12), (4, 18), (2, 26), (1, 36))], gap=0)
     cap = "".join([
         row(*[slime_face(12)] * 8, gap=2), num("=", 18, SLIME_INK), row(*[slime_face(17)] * 4, gap=2), num("=", 18, SLIME_INK),
         row(*[slime_face(24)] * 2, gap=2), num("=", 18, SLIME_INK), slime_face(34)])
