@@ -77,7 +77,7 @@ def build_relic_vaults_html() -> str:
     # True-isometric (yaw 45, pitch 30, fov 16) 3D renders
     vault_3d = _b64_png(REPO / "build/posters/blocks_tunic/vault_iso.png")
     chest_3d = _b64_png(REPO / "build/posters/blocks_tunic/chest.png")
-    vault_shot_uri = _cel_shade_screenshot_uri(REPO / "docs/showcase/relic-vault.png", 740, 510)
+    vault_shot_uri = _cel_shade_screenshot_uri(HERE / "assets/relic_vault_real.png", 740, 510)
 
     # 16x Relic Map & Artifact icons
     shred4 = _b64_png(TA_TEX / "relic_map_shred_4.png")
@@ -505,16 +505,9 @@ def build_relic_vaults_html() -> str:
         </div>
 
         <div style="position:relative; flex:1; background:#E6DAC0; border:2.5px solid #96825C; border-radius:8px; padding:14px 16px 14px 16px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
-          <!-- Framed Cel-Shaded Straight-On In-Game Relic Vault Shot (shadow-lifted slate-indigo!) -->
+          <!-- Framed Cel-Shaded Straight-On In-Game Relic Vault Shot (real carved runes behind pedestal!) -->
           <div style="position:relative; width:100%; flex:1; min-height:500px; border:4px solid #161426; border-radius:16px; overflow:hidden; background:#242A3E;">
             <img src="{vault_shot_uri}" style="width:100%; height:100%; object-fit:cover; display:block;" alt="Relic Vault Interior" />
-            <!-- Glowing 2x2 Carved Deepslate Rune Panel seated directly on the back wall behind the pedestal! -->
-            <div style="position:absolute; top:27.5%; left:50%; transform:translateX(-50%); display:grid; grid-template-columns:28px 28px; gap:3px; background:#232838; border:3px solid #141824; box-shadow:0 0 0 2px #5CE8FF; border-radius:2px; padding:4px;">
-              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#1A2C38;border:1.5px solid #4AE8FF;">{r_w_lit}</div>
-              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#1A2C38;border:1.5px solid #4AE8FF;">{r_a_lit}</div>
-              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#1A2C38;border:1.5px solid #4AE8FF;">{r_r_lit}</div>
-              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#1A2C38;border:1.5px solid #4AE8FF;">{r_d_lit}</div>
-            </div>
           </div>
 
           <!-- Grounded Pedestal Prize + Framed 2x2/3x3 Pill + Vault Loot -->
