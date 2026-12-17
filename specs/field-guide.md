@@ -22,9 +22,9 @@ The book will become an in-game book whose pages unlock with advancements; nothi
 
 The order is data in `tools/posters/book.py` (`python3 tools/posters/book.py` prints it): chapter, page numbers, what each page holds, how it opens, what unlocks each page, and whether it is built. Page numbers come only from there.
 
-- **Chapters:** Front (contents, an old-book page on the Beginning and the End); I. The Wide World (Wander, monster camps and trader posts, creepers and drowned); II. Beneath (the Sleeping Dead, graveyards and crypts, relic vaults, spiders and slime geodes, endermen and cairns); III. The Deep Dark (Ancient Fabricators); IV. Helpers (the four golems); V. The Nether (Boss Piglin, Wither Captain, Soulfire, lava fishing); VI. Treasures & Tools (totems, gems, beacons and mining); Back (Hidden Secrets, the checklists, memo pages).
+- **Chapters:** Front (contents, an old-book page on the Beginning and the End); I. The Wide World (Wander, monster camps and trader posts, creepers and drowned); II. Beneath (the Sleeping Dead, graveyards and crypts, relic vaults, spiders and slime geodes, endermen and cairns); III. The Deep Dark (Ancient Fabricators); IV. Helpers (the four golems); V. The Nether (Boss Piglin, Wither Captain, Soulfire, lava fishing); VI. Treasures & Tools (totems, gems, beacons and mining); VII. The Beginning (printed as "???" in the contents until it unlocks); Back (Hidden Secrets, the checklists, memo pages).
 - **A chapter is not a spread:** a subject may start on a right page or share a spread (Creepers | Drowned), as TUNIC's Swamp | Cathedral does.
-- **Refitting a built spread** keeps its drawings and cards; only its opening, page numbers, link halves and anything the plan moves change (Wander's checklist goes to p.46).
+- **Refitting a built spread** keeps its drawings and cards; only its opening, page numbers, link halves and anything the plan moves change (Wander's checklist went to the back pages).
 
 ## How a page opens
 
@@ -65,7 +65,7 @@ The reader never sees a "finished" spread first: they meet one page, often with 
 
 The Beginning is the book's Far Shore: met at the very start, understood only at the end. It is not a story (owner: "don't overdo it on the Beginning as having lore"); it is what ties the four dimensions together, the reason to gather every totem, and a NewGame+ of sorts. Direction, to grow with the dimension itself (`specs/totems-artifacts/the-beginning.md`):
 - **Seen first, understood last.** The front old-book page (p.3) shows the sanctuary before the reader can know what it is; the chapter's own pages unlock last.
-- **The book is the ring.** The sanctuary's 11 plinths and Heart Altar are the book's 12 artifacts, each already taught on its own page; the Beginning's pages draw the ring with each plinth pointing back to where its totem was found, so finishing the ring is finishing the book.
+- **The book is the ring.** The sanctuary's 11 plinths hold the ten other Totems & Artifacts totems and vanilla's Totem of Undying, and the Heart Altar holds the Beginning (the Grave Talisman has no plinth). Each is already met on its own page; the Beginning's pages draw the ring with each plinth pointing back to where its totem was found, so finishing the ring is finishing the book.
 - **Fragments before the chapter.** Ruined gates (5 to 7 of 14 runes) appear as fogged fragments on the Wide World pages; the reader collects the method, never a pattern (patterns are per world, so the book can only teach how to read one).
 - **Never spelled out:** the double-back (a dimension's pattern appears inside the Beginning, carried home by hand), Finality's fifth bridge behind the North Gate, and Unending's price are hinted in pictures and cipher, as the manual hides its own ending.
 - **Paths you can't see** (owner idea): the Beginning's invisible barrier pathways are drawn in the book as a dashed trail of footprints across empty sky, met long before the reader can walk them.

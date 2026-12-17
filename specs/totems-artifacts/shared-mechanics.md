@@ -26,7 +26,7 @@ One extra pool per table and totem, added on top of the normal loot, through `Lo
 | Clear Skies | igloo 12 %, desert village house 6 %, shipwreck supply 5 %, trial vaults |
 | North Wind | trial chamber vaults 12 % normal, 24 % ominous (owner: trial chambers are its source, and players will want several for beacon and statue flight routes); also relic vault chests and pedestals |
 | The End | end city treasure 5 % |
-| The Beginning | no chest table: a once-ever cairn offering (see [Totem of the Beginning](beginning.md)) |
+| The Beginning | relic vault chests (weight 1) and grand relic vault pedestals, and a once-ever cairn offering (see [Totem of the Beginning](beginning.md)) |
 | Grave Talisman | Reworked Mobs family vault 15 %, noble crypt 25 % (`TALISMAN_LOOT`) |
 
 "Trial vaults" is `TotemsTuning.TRIAL_CHANCE` 0.7 % per normal trial chamber vault opening and `TRIAL_CHANCE_OMINOUS` 1.4 % per ominous one (owner, 2026-11-26: North Wind is the trial chamber totem, the rest are rare extras there; a vault opening gives any totem about 20 %, ominous 40 %, and about 60 % of those are North Wind), for each of those seven totems; vaults roll per player, like all trial vault loot. Warding and North Wind keep their own vault odds; the Beginning and the End are not in trial chambers.
