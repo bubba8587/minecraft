@@ -195,13 +195,14 @@ public class TotemStatueGameTest {
 		BlockPos inside = helper.absolutePos(new BlockPos(6, 1, 8));
 		BlockPos outside = helper.absolutePos(new BlockPos(12, 1, 12));
 		helper.runAtTickTime(25, () -> {
+			String statues = "statues at 25 ticks: " + java.util.Arrays.stream(corners).map(c -> c.toShortString() + " " + helper.getBlockState(c).getBlock()).toList();
 			helper.assertTrue(io.github.bubba8587.bubbas_totems_artifacts.warding.Wards.blocksNaturalSpawn(level, net.minecraft.world.entity.EntityTypes.ZOMBIE, inside),
-					"the triangle's inside isn't warded");
+					"the triangle's inside isn't warded: warded " + io.github.bubba8587.bubbas_totems_artifacts.warding.Wards.isWarded(level, inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5) + ", " + statues);
 			helper.assertFalse(io.github.bubba8587.bubbas_totems_artifacts.warding.Wards.isWarded(level, outside.getX() + 0.5, outside.getY(), outside.getZ() + 0.5),
-					"outside the triangle is warded");
+					"outside the triangle is warded (a ward from another plot reaching in?): " + statues);
 			helper.setBlock(corners[2], Blocks.AIR);
 			helper.assertFalse(io.github.bubba8587.bubbas_totems_artifacts.warding.Wards.isWarded(level, inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5),
-					"the loop's ward outlived a broken statue");
+					"the loop's ward outlived a broken statue: corner " + corners[2].toShortString() + " now " + helper.getBlockState(corners[2]).getBlock());
 			helper.succeed();
 		});
 	}
