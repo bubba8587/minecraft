@@ -46,6 +46,10 @@
 		"bubbas_totems_artifacts": "*",
 		"bubbas_world_tweaks": "*"
 	},
+	"suggests": {
+		"jei": "*",
+		"emi": "*"
+	},
 	"custom": {
 		"modmenu": {
 			"parent": {

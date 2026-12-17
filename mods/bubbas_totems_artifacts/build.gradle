@@ -6,10 +6,6 @@ apply from: rootProject.file('gradle/fabric-mod.gradle')
 // Requires Bubba's Reworked Mobs, Reworked Beacons, Infused Gems and World Tweaks (B22 oneModSet; fabric.mod.json
 // depends, which also puts them on the dev game's classpath: gradle/bubbas-deps.gradle). Compiled against Reworked
 // Mobs' api/Sleepers (compat/ReworkedMobsSleepers) and Reworked Beacons' payload API (compat/WardingBeaconPayload).
-repositories {
-	maven { url = 'https://maven.blamejared.com/' }
-}
-
 dependencies {
 	// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.
 	compileOnly project(':bubbas_reworked_mobs')

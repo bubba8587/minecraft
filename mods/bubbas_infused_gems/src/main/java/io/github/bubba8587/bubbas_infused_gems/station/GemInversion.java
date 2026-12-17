@@ -70,6 +70,15 @@ public final class GemInversion {
 		return out;
 	}
 
+	/** A gem that inverts, for recipe books and viewers: Speed at Infusion VI, strongest, with a Strength bonus and Hunger. */
+	public static ItemStack sampleInput() {
+		Balance b = Balance.get();
+		Gem gem = new Gem(GemText.holder("speed"), 6, 3, (float) (b.infusion(6).factor() * b.grades.get("strongest")),
+				Optional.of(new Gem.Roll(GemText.holder("strength"), 0.5F)),
+				Optional.of(new Gem.Roll(GemText.holder("hunger"), (float) b.drawbackOne)));
+		return GemEnchanting.finished(gem);
+	}
+
 	public static String describe(Gem gem) {
 		return GemText.key(gem.effect());
 	}
