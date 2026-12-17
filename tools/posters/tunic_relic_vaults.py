@@ -1,580 +1,336 @@
 #!/usr/bin/env python3
-"""Generate an authentic TUNIC p.39 (The Swamp Map) + p.43 (Holy Cross Puzzle) 2-page spread
-for Relic Shreds -> Relic Maps -> Relic Vaults (p.24–25).
-Uses strictly 16x textures, exact 45/30 true-isometric 3D Vault/Quartz/Statue renders,
-real Minecraft SGA runes, and zero blurred shadows.
+# dte:A3
+"""Field guide spread, pages 24-25: Relic Maps and Relic Vaults (specs/posters.md "Field guides").
+
+Every picture and cipher line is true to specs/totems-artifacts/relics.md and chisel.md:
+  shreds      64 names (8 x 8), two sizes; shreds combine only with their own name and size; whole, a filled map
+              with a red X on the vault's door; apprentice cartographers sell shreds;
+  where       /4 vaults 400-2400 blocks from the world's middle, /9 1600-4800, never under an ocean; no /locate;
+  dig         floor 12 under the ground, a 7-step stair, a stone wall after its top landing (no way in from above);
+  the room    the real in-game screenshot (assets/relic_vault_real.png, a grand vault): 3 x 3 rune panel, pedestal,
+              two vault blocks, the sitting guard;
+  secret      the held map shows the code in its top-left corner, faded (RelicMapRunesMixin); carve it with the Chisel,
+              some runes already carved; all right, the runes light and each vault opens once per player; trial keys
+              don't fit; the pedestal prize is free to take; only grand vaults may hold the Beginning or the End.
 """
 from __future__ import annotations
 
-import base64
 import io
-import subprocess
+import math
+import random
 import sys
 from pathlib import Path
-from PIL import Image, ImageChops, ImageEnhance, ImageFilter, ImageOps
+
+from PIL import Image, ImageEnhance
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[1]
-sys.path.insert(0, str(REPO / "tools"))
-sys.path.insert(0, str(HERE / "model3d"))
+sys.path.insert(0, str(HERE))
 
-from tunic_stoker import _b64_png, _sga_img_tag, _vanilla_item_uri  # noqa: E402
-from tunic_gems import _tint_gem_uri  # noqa: E402
-from browser import chrome  # noqa: E402
+import guidekit as gk  # noqa: E402
+from guidekit import REPO  # noqa: E402
+import vanilla_jar  # noqa: E402
+from sga import _sga_img_tag  # noqa: E402
+from tunic_gems import _tint_gem_uri  # noqa: E402,F401  (kept importable for other spreads)
+
+NOTES: list = []
 
 TA_TEX = REPO / "mods/bubbas_totems_artifacts/src/main/resources/assets/bubbas_totems_artifacts/textures/item"
+CODE = "VKRE"  # the small vault's code, the same as poses_treasures.CODE's panel
+
+T = gk.Theme(
+    ink="#1E2234", accent="#C08A2E", deep=(46, 62, 112), head="#3E5288", head2="#8A5A2E", border="#2A3660",
+    card="#FBF9F3", paper="#F1EEE6",
+    wash=("radial-gradient(ellipse 60% 45% at 24% 26%, rgba(176,196,236,.55), transparent 70%),"
+          " radial-gradient(ellipse 55% 50% at 78% 74%, rgba(232,206,150,.45), transparent 70%),"
+          " radial-gradient(ellipse 40% 30% at 70% 14%, rgba(200,214,236,.4), transparent 70%)"),
+    trim="linear-gradient(to right,#2E3E78,#C08A2E 50%,#2E3E78)", corner="#8E9CC0")
 
 
-def _cel_shade_screenshot_uri(src_path: Path, out_w: int = 740, out_h: int = 510) -> str:
-    """Apply a crisp TUNIC manual cel-shade + dark ink contour + halftone print filter
-    using pure PIL (like TUNIC p.40 & p.44 framed screenshots), lifting dark Deepslate
-    shadows into rich slate-indigo so zero detail crushes to pure black.
-    """
-    im = Image.open(src_path).convert("RGB")
-    src_ar = im.width / im.height
-    dst_ar = out_w / out_h
-    if src_ar > dst_ar:
-        nw = int(im.height * dst_ar)
-        x0 = (im.width - nw) // 2
-        im = im.crop((x0, 0, x0 + nw, im.height))
-    else:
-        nh = int(im.width / dst_ar)
-        y0 = (im.height - nh) // 2
-        im = im.crop((0, y0, im.width, y0 + nh))
-    im = im.resize((out_w, out_h), Image.Resampling.LANCZOS)
-
-    # 1. Lift shadows strongly with gamma 0.56 + TUNIC slate-indigo floor (#262C42) and soften pure-white floor blowout
-    r_lut = [int(38 + ((i / 255.0) ** 0.56) * 204) for i in range(256)]
-    g_lut = [int(44 + ((i / 255.0) ** 0.56) * 198) for i in range(256)]
-    b_lut = [int(66 + ((i / 255.0) ** 0.56) * 178) for i in range(256)]
-    im = im.point(r_lut + g_lut + b_lut)
-
-    # 2. Warm saturation boost + 4-bit cel posterization (preserves Deepslate brick & chest detail!)
-    im = ImageEnhance.Color(im).enhance(1.32)
-    smooth = im.filter(ImageFilter.MedianFilter(size=3))
-    cel = ImageOps.posterize(smooth, bits=4)
-
-    # 3. Crisp dark comic ink edges via luminance FIND_EDGES
-    edges = smooth.convert("L").filter(ImageFilter.FIND_EDGES)
-    edges = edges.point(lambda p: 255 if p > 54 else (int((p - 26) * 9.0) if p > 26 else 0))
-    ink = Image.new("RGB", (out_w, out_h), (24, 24, 42))
-    out = Image.composite(ink, cel, edges)
-
-    # 4. Subtle 45-degree halftone print dot texture
-    ht = Image.new("L", (out_w, out_h), 255)
-    hp = ht.load()
-    for y in range(0, out_h, 4):
-        off = 2 if (y // 4) % 2 else 0
-        for x in range(off, out_w, 4):
-            hp[x, y] = 238
-    out = ImageChops.multiply(out, ht.convert("RGB"))
-
+def _png_uri(im: Image.Image) -> str:
+    import base64
     buf = io.BytesIO()
-    out.save(buf, format="PNG")
+    im.save(buf, format="PNG")
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def build_relic_vaults_html() -> str:
-    # True-isometric (yaw 45, pitch 30, fov 16) 3D renders
-    vault_3d = _b64_png(REPO / "build/posters/blocks_tunic/vault_iso.png")
-    chest_3d = _b64_png(REPO / "build/posters/blocks_tunic/chest.png")
-    vault_shot_uri = _cel_shade_screenshot_uri(HERE / "assets/relic_vault_real.png", 740, 510)
-
-    # 16x Relic Map & Artifact icons
-    shred4 = _b64_png(TA_TEX / "relic_map_shred_4.png")
-    shred9 = _b64_png(TA_TEX / "relic_map_shred_9.png")
-    map_whole = _b64_png(TA_TEX / "relic_map_shred_whole.png")
-    chisel = _b64_png(TA_TEX / "chisel.png")
-    totem_end = _b64_png(TA_TEX / "totem_of_the_end.png")
-    gem_gold = _tint_gem_uri("gem", (245, 206, 68))
-
-    # 16x Vanilla icons
-    emerald = _vanilla_item_uri("emerald")
-    pickaxe = _vanilla_item_uri("iron_pickaxe")
-    trial_key = _vanilla_item_uri("trial_key")
-    nsword = _vanilla_item_uri("netherite_sword")
-    diamond = _vanilla_item_uri("diamond")
-    ebook = _vanilla_item_uri("enchanted_book")
-
-    # Real Minecraft SGA runes
-    sga_sub = _sga_img_tag("TORN MAPS AND RUNES", (236, 208, 134), scale=2, opacity=0.94)
-    sga_find = _sga_img_tag("FIND SHREDS", (246, 240, 224), scale=2, opacity=0.95)
-    sga_craft = _sga_img_tag("COMBINE MAP", (246, 240, 224), scale=2, opacity=0.95)
-    sga_dig = _sga_img_tag("DIG AT MARK", (246, 240, 224), scale=2, opacity=0.95)
-    sga_panel = _sga_img_tag("CARVE RUNE PANEL", (255, 250, 236), scale=3, opacity=0.96)
-    sga_chamber = _sga_img_tag("VAULT CHAMBER", (255, 250, 236), scale=3, opacity=0.96)
-
-    # Individual glowing SGA runes for the 2x2 map corner & wall panel (W, A, R, D)
-    r_w_dark = _sga_img_tag("W", (42, 34, 52), scale=3, opacity=0.94)
-    r_a_dark = _sga_img_tag("A", (42, 34, 52), scale=3, opacity=0.94)
-    r_r_dark = _sga_img_tag("R", (42, 34, 52), scale=3, opacity=0.94)
-    r_d_dark = _sga_img_tag("D", (42, 34, 52), scale=3, opacity=0.94)
-
-    r_w_lit = _sga_img_tag("W", (126, 248, 255), scale=3, opacity=1.0)
-    r_a_lit = _sga_img_tag("A", (126, 248, 255), scale=3, opacity=1.0)
-    r_r_lit = _sga_img_tag("R", (126, 248, 255), scale=3, opacity=1.0)
-    r_d_lit = _sga_img_tag("D", (126, 248, 255), scale=3, opacity=1.0)
-
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<title>Relic Vaults — TUNIC Map &amp; Puzzle Spread</title>
-<style>
-  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  html, body {{
-    width: 1920px; height: 1240px; overflow: hidden;
-    background: #12101A;
-    font-family: 'Liberation Sans', 'DejaVu Sans', sans-serif;
-    color: #241E2C;
-    -webkit-font-smoothing: antialiased;
-  }}
-  .desk {{
-    width: 1920px; height: 1240px; background: #12101A;
-    display: flex; align-items: center; justify-content: center;
-    padding: 34px 42px;
-  }}
-  /* TUNIC p.39 Royal Indigo + Torn Parchment Dungeon Map Spread */
-  .booklet {{
-    position: relative; width: 1836px; height: 1172px;
-    display: grid; grid-template-columns: 1fr 1fr;
-    background: #2C2E62; border-radius: 3px; border: 2px solid #0B0A14;
-    overflow: hidden;
-  }}
-  .page {{
-    position: relative; height: 100%;
-    padding: 32px 40px 38px 40px;
-    display: flex; flex-direction: column; overflow: hidden;
-  }}
-  .page-left {{
-    padding-right: 46px; gap: 16px;
-    background: linear-gradient(160deg, #353874 0%, #262958 55%, #1B1D42 100%);
-  }}
-  .page-right {{
-    padding: 28px 34px 32px 44px;
-    background: linear-gradient(160deg, #2D3064 0%, #21234E 65%, #181A3B 100%);
-  }}
-
-  .gutter-shadow {{
-    position: absolute; top: 0; bottom: 0; left: 50%; width: 52px;
-    transform: translateX(-50%);
-    background: linear-gradient(to right, transparent, rgba(8,8,18,0.20) 30%, rgba(4,4,12,0.56) 50%, rgba(8,8,18,0.20) 70%, transparent);
-    pointer-events: none; z-index: 40;
-  }}
-  .staple {{
-    position: absolute; left: 50%; transform: translateX(-50%);
-    width: 6px; height: 44px; border-radius: 3px;
-    background: linear-gradient(to right, #7A7686, #EAE6F2 45%, #9692A4 85%, #423E4E);
-    border: 1px solid #201E28; z-index: 45;
-  }}
-  .staple.top {{ top: 270px; }}
-  .staple.bot {{ bottom: 270px; }}
-
-  .corner-num {{
-    position: absolute; bottom: 0; width: 92px; height: 92px; z-index: 35; pointer-events: none;
-  }}
-  .page-left .corner-num {{ left: 0; }}
-  .page-right .corner-num {{ right: 0; }}
-
-  .px-item {{ image-rendering: pixelated; display: block; }}
-  .blk {{ display: block; object-fit: contain; }}
-
-  /* Left-page TUNIC p.39 parchment callout cards */
-  .m-card {{
-    position: relative; z-index: 10;
-    background: #EFE7D4;
-    border: 3px solid #161426;
-    border-radius: 10px;
-    overflow: hidden;
-    display: flex; flex-direction: column;
-  }}
-  .m-head {{
-    background: #1D1F42;
-    border-bottom: 3px solid #161426;
-    padding: 8px 16px;
-    display: flex; align-items: center; justify-content: space-between;
-  }}
-  .m-body {{
-    padding: 12px 18px;
-    display: flex; align-items: center; justify-content: space-around;
-    gap: 10px;
-  }}
-  .grid-badge {{
-    display: inline-flex; align-items: center; justify-content: center;
-    background: #1D1F42; color: #F4DA84;
-    border: 2px solid #121020; border-radius: 6px;
-    font-size: 16px; font-weight: 900; padding: 3px 9px;
-  }}
-
-  /* Right-page TUNIC p.39 Antique Parchment Map Sheet */
-  .parchment-sheet {{
-    position: relative; z-index: 10;
-    flex: 1;
-    background: #EFE7D3;
-    border: 3.5px solid #161426;
-    border-radius: 6px;
-    padding: 18px 20px 22px 20px;
-    display: flex; flex-direction: column; gap: 16px;
-    box-shadow: inset 0 0 0 6px #EFE7D3, inset 0 0 0 9px #B8A378;
-  }}
-  .sec-banner {{
-    background: #2C2E62;
-    border: 2.5px solid #161426;
-    border-radius: 6px;
-    padding: 7px 16px;
-    display: flex; align-items: center; justify-content: space-between;
-  }}
-  .rune-cell {{
-    width: 48px; height: 48px;
-    background: #2C303A;
-    border: 2.5px solid #14161E;
-    border-radius: 4px;
-    display: flex; align-items: center; justify-content: center;
-  }}
-  .rune-cell.lit {{
-    background: #1A2C38;
-    border-color: #5CE8FF;
-  }}
-  .map-rune-cell {{
-    width: 34px; height: 34px;
-    background: #E2D5B5;
-    border: 2px solid #6E5C3E;
-    border-radius: 3px;
-    display: flex; align-items: center; justify-content: center;
-  }}
-  .paper-grain {{
-    position: absolute; inset: 0; pointer-events: none; z-index: 50;
-    opacity: 0.08; mix-blend-mode: multiply;
-  }}
-</style>
-</head>
-<body>
-<div class="desk">
-  <div class="booklet">
-    <div class="gutter-shadow"></div>
-    <div class="staple top"></div>
-    <div class="staple bot"></div>
-
-    <!-- ==================== LEFT PAGE (24 — SHREDS -> RELIC MAP -> DIG DOWN) ==================== -->
-    <section class="page page-left">
-      <div style="position:relative; z-index:12; display:flex; flex-direction:column; gap:6px;">
-        <div style="font-family:'Bitstream Charter',Georgia,serif; font-size:52px; font-weight:900; letter-spacing:3px; color:#F6E4B4; -webkit-text-stroke:2.5px #141224; paint-order:stroke fill; line-height:1;">
-          RELIC VAULTS
-        </div>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <img class="px-item" src="{map_whole}" width="26" height="26" />
-          {sga_sub}
-        </div>
-      </div>
-
-      <!-- STEP 1: FIND SHREDS (Chests & Cartographers) -->
-      <div class="m-card">
-        <div class="m-head">
-          {sga_find}
-          <span style="color:#F4DA84; font-weight:900; font-size:15px;">4 / 9</span>
-        </div>
-        <div class="m-body">
-          <div style="display:flex; align-items:center; gap:12px;">
-            <img class="blk" src="{chest_3d}" style="width:54px; height:54px;" alt="Chest" />
-            <span style="font-size:22px; font-weight:900; color:#585072;">/</span>
-            <img class="px-item" src="{emerald}" style="width:46px; height:46px;" alt="Cartographer" />
-          </div>
-          <svg width="56" height="28" viewBox="0 0 56 28"><path d="M4,14 L38,14 M30,5 L44,14 L30,23" fill="none" stroke="#2C2E62" stroke-width="5" stroke-linecap="round"/></svg>
-          <div style="display:flex; align-items:center; gap:14px;">
-            <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
-              <img class="px-item" src="{shred4}" style="width:50px; height:50px;" alt="4-piece shred" />
-              <span class="grid-badge">1/4</span>
-            </div>
-            <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
-              <img class="px-item" src="{shred9}" style="width:50px; height:50px;" alt="9-piece shred" />
-              <span class="grid-badge">1/9</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- STEP 2: COMBINE MATCHING SHREDS INTO WHOLE RELIC MAP (4-piece Small vs 9-piece Grand) -->
-      <div class="m-card">
-        <div class="m-head">
-          {sga_craft}
-          <span style="color:#A6C4FF; font-weight:900; font-size:15px;">2×2 · 3×3</span>
-        </div>
-        <div class="m-body" style="flex-direction:column; gap:10px; padding:12px 20px;">
-          <!-- 4-piece Small Vault Map -->
-          <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
-            <div style="display:flex; align-items:center; gap:6px;">
-              <img class="px-item" src="{shred4}" style="width:42px; height:42px;" />
-              <span style="font-size:20px; font-weight:900; color:#2C2E62;">&times;4</span>
-            </div>
-            <svg width="48" height="24" viewBox="0 0 48 24"><path d="M4,12 L34,12 M27,5 L38,12 L27,19" fill="none" stroke="#2C2E62" stroke-width="4.5" stroke-linecap="round"/></svg>
-            <img class="px-item" src="{map_whole}" style="width:48px; height:48px;" />
-            <span class="grid-badge">2&times;2</span>
-            <img class="blk" src="{vault_3d}" style="width:44px; height:44px;" alt="1 Vault" />
-          </div>
-          <div style="width:100%; height:2px; background:#D4C5A6;"></div>
-          <!-- 9-piece Grand Vault Map -->
-          <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
-            <div style="display:flex; align-items:center; gap:6px;">
-              <img class="px-item" src="{shred9}" style="width:42px; height:42px;" />
-              <span style="font-size:20px; font-weight:900; color:#7A421E;">&times;9</span>
-            </div>
-            <svg width="48" height="24" viewBox="0 0 48 24"><path d="M4,12 L34,12 M27,5 L38,12 L27,19" fill="none" stroke="#7A421E" stroke-width="4.5" stroke-linecap="round"/></svg>
-            <img class="px-item" src="{map_whole}" style="width:48px; height:48px;" />
-            <span class="grid-badge" style="background:#7A421E;">3&times;3</span>
-            <div style="display:flex; gap:2px;">
-              <img class="blk" src="{vault_3d}" style="width:42px; height:42px;" alt="Vault 1" />
-              <img class="blk" src="{vault_3d}" style="width:42px; height:42px;" alt="Vault 2" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- STEP 3: HELD RELIC MAP + SUBTERRANEAN CROSS-SECTION (Dig Down -12 Blocks!) -->
-      <div class="m-card" style="flex:1; margin-bottom:20px;">
-        <div class="m-head">
-          {sga_dig}
-          <span style="color:#FF927A; font-weight:900; font-size:15px;">12 &darr;</span>
-        </div>
-        <div class="m-body" style="flex:1; justify-content:space-between; padding:16px 20px; gap:18px;">
-          <!-- Left: Rich TUNIC p.40-style Illustrated Held Relic Map (2x2 runes + contours + compass rose + Red X!) -->
-          <div style="position:relative; width:356px; height:356px; flex-shrink:0; background:#E6D6B0; border:3.5px solid #3C2F20; border-radius:8px; padding:12px; box-shadow:inset 0 0 0 4px #D4C194;">
-            <svg style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;" viewBox="0 0 356 356">
-              <!-- Inked map border ticks -->
-              <rect x="10" y="10" width="336" height="336" fill="none" stroke="#8C764C" stroke-width="1.5" stroke-dasharray="10 6"/>
-              <!-- Layered terrain contours & river -->
-              <path d="M 16,220 Q 112,175 198,236 T 340,198" fill="none" stroke="#9C8458" stroke-width="2.6" stroke-dasharray="7 5"/>
-              <path d="M 20,268 Q 124,232 216,278 T 338,252" fill="none" stroke="#9C8458" stroke-width="2.2" opacity="0.75"/>
-              <path d="M 18,312 Q 140,288 240,322 T 338,302" fill="none" stroke="#9C8458" stroke-width="1.8" opacity="0.55"/>
-              <path d="M 166,24 Q 232,76 212,148 T 318,166" fill="none" stroke="#6E94A8" stroke-width="10" opacity="0.58" stroke-linecap="round"/>
-              <path d="M 166,24 Q 232,76 212,148 T 318,166" fill="none" stroke="#9DC4D8" stroke-width="3.5" opacity="0.7" stroke-linecap="round"/>
-              <!-- Hand-drawn pine / hill silhouettes -->
-              <g stroke="#7A6542" stroke-width="2.2" fill="#B8A878" opacity="0.75">
-                <polygon points="56,192 68,168 80,192"/>
-                <polygon points="80,198 92,174 104,198"/>
-                <polygon points="274,78 288,52 302,78"/>
-                <polygon points="298,86 310,64 322,86"/>
-              </g>
-              <!-- Subtle compass rose in bottom-left corner -->
-              <g transform="translate(56, 298)" stroke="#4A3A24" stroke-width="1.8" fill="none">
-                <circle cx="0" cy="0" r="22" opacity="0.65"/>
-                <polygon points="0,-20 5,-4 0,-8 -5,-4" fill="#A8382C"/>
-                <polygon points="0,20 5,4 0,8 -5,4" fill="#4A3A24"/>
-                <polygon points="-20,0 -4,-5 -8,0 -4,5" fill="#4A3A24"/>
-                <polygon points="20,0 4,-5 8,0 4,5" fill="#4A3A24"/>
-              </g>
-              <!-- Dotted trail leading to Red X -->
-              <path d="M 104,132 Q 162,158 206,204" fill="none" stroke="#8A3428" stroke-width="3" stroke-dasharray="6 6" opacity="0.8"/>
-              <!-- Bold Red X marking the buried vault door! -->
-              <line x1="210" y1="202" x2="268" y2="260" stroke="#241616" stroke-width="13" stroke-linecap="round"/>
-              <line x1="268" y1="202" x2="210" y2="260" stroke="#241616" stroke-width="13" stroke-linecap="round"/>
-              <line x1="210" y1="202" x2="268" y2="260" stroke="#D8382C" stroke-width="7.5" stroke-linecap="round"/>
-              <line x1="268" y1="202" x2="210" y2="260" stroke="#D8382C" stroke-width="7.5" stroke-linecap="round"/>
-            </svg>
-            <!-- Top-left corner: the map's 2x2 SGA rune code! -->
-            <div style="position:relative; z-index:4; display:grid; grid-template-columns:36px 36px; gap:4px; width:84px; background:#C9B486; border:2.5px solid #4A3A24; border-radius:4px; padding:4px;">
-              <div class="map-rune-cell">{r_w_dark}</div>
-              <div class="map-rune-cell">{r_a_dark}</div>
-              <div class="map-rune-cell">{r_r_dark}</div>
-              <div class="map-rune-cell">{r_d_dark}</div>
-            </div>
-          </div>
-
-          <!-- Right: Subterranean Cross-Section Diagram (Surface Red X -> Stone -> Deepslate -> Buried Vault 12 blocks under the ground) -->
-          <div style="position:relative; flex:1; height:356px; background:#23283A; border:3.5px solid #161426; border-radius:8px; overflow:hidden;">
-            <svg style="position:absolute; inset:0; width:100%; height:100%;" viewBox="0 0 380 356">
-              <!-- Sky & Grass surface -->
-              <rect x="0" y="0" width="380" height="62" fill="#B8D2DC"/>
-              <rect x="0" y="54" width="380" height="18" fill="#5E9C4A" stroke="#161426" stroke-width="2.5"/>
-              <!-- Dirt layer -->
-              <rect x="0" y="72" width="380" height="36" fill="#8B6342" stroke="#161426" stroke-width="2"/>
-              <!-- Stone layer -->
-              <rect x="0" y="108" width="380" height="96" fill="#787C86" stroke="#161426" stroke-width="2"/>
-              <!-- Deepslate layer -->
-              <rect x="0" y="204" width="380" height="152" fill="#3B4052" stroke="#161426" stroke-width="2"/>
-              <!-- Subtle brick lines in stone & deepslate -->
-              <g stroke="#242836" stroke-width="1.5" opacity="0.45">
-                <line x1="0" y1="140" x2="380" y2="140"/><line x1="0" y1="172" x2="380" y2="172"/>
-                <line x1="0" y1="238" x2="380" y2="238"/><line x1="0" y1="274" x2="380" y2="274"/><line x1="0" y1="312" x2="380" y2="312"/>
-              </g>
-              <!-- Dug vertical shaft straight down from the Red X! -->
-              <rect x="166" y="54" width="48" height="180" fill="#1D2030" stroke="#161426" stroke-width="2.5"/>
-              <!-- Surface Red X marker -->
-              <line x1="174" y1="20" x2="206" y2="48" stroke="#D8382C" stroke-width="6.5" stroke-linecap="round"/>
-              <line x1="206" y1="20" x2="174" y2="48" stroke="#D8382C" stroke-width="6.5" stroke-linecap="round"/>
-              <!-- Dashed downward digging arrow inside the shaft -->
-              <line x1="190" y1="120" x2="190" y2="210" stroke="#F4DA84" stroke-width="5" stroke-dasharray="9 6" stroke-linecap="round"/>
-              <polygon points="178,202 190,224 202,202" fill="#F4DA84"/>
-              <!-- Buried Relic Vault chamber, 12 blocks under the ground -->
-              <rect x="66" y="230" width="248" height="106" rx="6" fill="#23283C" stroke="#5CE8FF" stroke-width="3.5"/>
-              <!-- White quartz floor inside buried chamber -->
-              <rect x="70" y="316" width="240" height="16" fill="#EAE4D6"/>
-              <!-- Glowing cyan rune panel on back wall -->
-              <rect x="172" y="246" width="36" height="36" rx="4" fill="#162834" stroke="#5CE8FF" stroke-width="2.5"/>
-              <rect x="178" y="252" width="10" height="10" fill="#62F2FF"/><rect x="192" y="252" width="10" height="10" fill="#62F2FF"/>
-              <rect x="178" y="266" width="10" height="10" fill="#62F2FF"/><rect x="192" y="266" width="10" height="10" fill="#62F2FF"/>
-              <!-- Depth bracket: 12 blocks down -->
-              <line x1="26" y1="62" x2="26" y2="230" stroke="#F4DA84" stroke-width="2.5" stroke-dasharray="5 5"/>
-              <line x1="18" y1="62" x2="34" y2="62" stroke="#F4DA84" stroke-width="2.5"/>
-              <line x1="18" y1="230" x2="34" y2="230" stroke="#F4DA84" stroke-width="2.5"/>
-            </svg>
-            <!-- Pickaxe in the shaft -->
-            <img class="px-item" src="{pickaxe}" style="position:absolute; left:50%; top:66px; transform:translateX(-50%); width:50px; height:50px; z-index:8;" alt="Dig" />
-            <!-- Depth pill -->
-            <span class="grid-badge" style="position:absolute; left:36px; top:130px; font-size:17px; padding:4px 10px; z-index:8;">&minus;12</span>
-            <!-- Mini 3D Vault seated inside the buried chamber! -->
-            <img class="blk" src="{vault_3d}" style="position:absolute; left:84px; bottom:28px; width:64px; height:64px; z-index:8;" alt="Vault" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Corner Page Triangle 24 -->
-      <svg class="corner-num" viewBox="0 0 92 92">
-        <polygon points="0,92 0,0 92,92" fill="#9E96B4" stroke="#141224" stroke-width="3"/>
-        <text x="16" y="76" font-family="Liberation Sans, sans-serif" font-size="30" font-weight="900" fill="#FFFFFF" stroke="#141224" stroke-width="4" paint-order="stroke">24</text>
-      </svg>
-    </section>
-
-    <!-- ==================== RIGHT PAGE (25 — TUNIC p.39 PARCHMENT VAULT MAP & RUNE PANEL) ==================== -->
-    <section class="page page-right">
-      <div class="parchment-sheet">
-
-        <!-- TOP SECTION: RUNE PANEL PUZZLE (Copy Map Runes with Chisel -> Opens Vault without Key!) -->
-        <div class="sec-banner">
-          {sga_panel}
-          <img class="px-item" src="{chisel}" style="width:26px; height:26px;" alt="Chisel" />
-        </div>
-
-        <div style="position:relative; display:flex; align-items:center; justify-content:space-between; padding:12px 18px; background:#E6DAC0; border:2.5px solid #96825C; border-radius:8px;">
-          <!-- 1. Map Rune Code -->
-          <div style="display:grid; grid-template-columns:36px 36px; gap:5px; background:#C9B486; border:2.5px solid #4A3A24; border-radius:6px; padding:6px;">
-            <div class="map-rune-cell">{r_w_dark}</div>
-            <div class="map-rune-cell">{r_a_dark}</div>
-            <div class="map-rune-cell">{r_r_dark}</div>
-            <div class="map-rune-cell">{r_d_dark}</div>
-          </div>
-
-          <!-- Right-click + Chisel action -->
-          <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
-            <div style="display:flex; align-items:center; gap:6px; background:#FAF5E8; border:2.5px solid #241E2C; border-radius:8px; padding:5px 9px;">
-              <svg width="20" height="26" viewBox="0 0 24 30">
-                <rect x="2" y="2" width="20" height="26" rx="9" fill="#FFFFFF" stroke="#241E2C" stroke-width="2.2"/>
-                <path d="M12,2 L12,13 L22,13 L22,11 C22,5 18,2 12,2 Z" fill="#4AD8F0" stroke="#241E2C" stroke-width="2"/>
-                <line x1="2" y1="13" x2="22" y2="13" stroke="#241E2C" stroke-width="2"/>
-              </svg>
-              <img class="px-item" src="{chisel}" style="width:36px; height:36px;" alt="Chisel" />
-            </div>
-            <svg width="64" height="22" viewBox="0 0 64 22"><path d="M4,11 L48,11 M40,4 L52,11 L40,18" fill="none" stroke="#2C2E62" stroke-width="4.5" stroke-linecap="round"/></svg>
-          </div>
-
-          <!-- 2. Glowing Carved Deepslate Wall Panel -->
-          <div style="display:grid; grid-template-columns:48px 48px; gap:5px; background:#1A1D24; border:3px solid #5CE8FF; border-radius:6px; padding:7px;">
-            <div class="rune-cell lit">{r_w_lit}</div>
-            <div class="rune-cell lit">{r_a_lit}</div>
-            <div class="rune-cell lit">{r_r_lit}</div>
-            <div class="rune-cell lit">{r_d_lit}</div>
-          </div>
-
-          <!-- Glowing enchanting glyphs drifting from Panel to Vault! -->
-          <svg width="86" height="44" viewBox="0 0 86 44">
-            <path d="M4,22 L66,22" stroke="#1E8BA8" stroke-width="4.5" stroke-dasharray="7 5" stroke-linecap="round"/>
-            <polygon points="60,12 78,22 60,32" fill="#1E8BA8"/>
-            <circle cx="24" cy="10" r="3.5" fill="#4AE8FF" stroke="#1A2C38" stroke-width="1.5"/>
-            <circle cx="46" cy="34" r="3.5" fill="#4AE8FF" stroke="#1A2C38" stroke-width="1.5"/>
-          </svg>
-
-          <!-- 3. Real 3D Isometric Trial Chamber Vault + Large Bold No-Trial-Key Badge! -->
-          <div style="position:relative; display:flex; flex-direction:column; align-items:center; gap:6px;">
-            <img class="blk" src="{vault_3d}" style="width:106px; height:106px;" alt="Vault" />
-            <div style="position:relative; display:flex; align-items:center; gap:8px; background:#FAF5E8; border:3px solid #C4322C; border-radius:8px; padding:4px 12px;">
-              <div style="position:relative; width:36px; height:36px;">
-                <img class="px-item" src="{trial_key}" style="width:36px; height:36px;" alt="No Trial Key" />
-                <svg style="position:absolute; inset:-4px; width:44px; height:44px;" viewBox="0 0 44 44">
-                  <circle cx="22" cy="22" r="18" fill="none" stroke="#D83228" stroke-width="4"/>
-                  <line x1="9" y1="35" x2="35" y2="9" stroke="#D83228" stroke-width="4.5" stroke-linecap="round"/>
-                </svg>
-              </div>
-              <span style="color:#C4322C; font-weight:900; font-size:24px; line-height:1;">&#10005;</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- BOTTOM SECTION: STRAIGHT-ON CEL-SHADED VAULT VIEW (TUNIC p.40 / p.44 framed shot!) -->
-        <div class="sec-banner" style="background:#6E2832;">
-          {sga_chamber}
-          <img class="px-item" src="{totem_end}" style="width:26px; height:26px;" alt="Relic" />
-        </div>
-
-        <div style="position:relative; flex:1; background:#E6DAC0; border:2.5px solid #96825C; border-radius:8px; padding:14px 16px 14px 16px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
-          <!-- Framed Cel-Shaded Straight-On In-Game Relic Vault Shot (real carved runes behind pedestal!) -->
-          <div style="position:relative; width:100%; flex:1; min-height:500px; border:4px solid #161426; border-radius:16px; overflow:hidden; background:#242A3E;">
-            <img src="{vault_shot_uri}" style="width:100%; height:100%; object-fit:cover; display:block;" alt="Relic Vault Interior" />
-          </div>
-
-          <!-- Grounded Pedestal Prize + Framed 2x2/3x3 Pill + Vault Loot -->
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
-            <div style="display:flex; align-items:center; gap:10px; background:#FAF5E8; border:2.5px solid #241E2C; border-radius:10px; padding:9px 16px;">
-              <img class="px-item" src="{totem_end}" style="width:46px; height:46px;" alt="Totem Statue" />
-              <span style="font-size:22px; font-weight:900; color:#6E2832;">/</span>
-              <img class="px-item" src="{nsword}" style="width:46px; height:46px;" alt="Enchanted Weapon" />
-              <img class="px-item" src="{gem_gold}" style="width:32px; height:32px; margin-left:-6px;" alt="Gem" />
-            </div>
-
-            <!-- Framed TUNIC p.39 blue ballpoint-pen "previous owner" 2x2 / 3x3 note -->
-            <div style="background:#FAF5E8; border:2.5px solid #3854A8; border-radius:10px; padding:6px 14px; display:flex; align-items:center;">
-              <svg width="114" height="38" viewBox="0 0 114 38">
-                <g transform="translate(4, 5) rotate(-3)" stroke="#2F4EA6" fill="none" stroke-width="2.5">
-                  <rect x="0" y="0" width="26" height="26" rx="2"/>
-                  <line x1="13" y1="0" x2="13" y2="26"/><line x1="0" y1="13" x2="26" y2="13"/>
-                  <text x="36" y="20" font-family="Liberation Sans, sans-serif" font-size="20" font-weight="900" fill="#2F4EA6" stroke="none">/ 3&times;3</text>
-                </g>
-              </svg>
-            </div>
-
-            <div style="display:flex; align-items:center; gap:10px; background:#232030; border:2.5px solid #D8A838; border-radius:10px; padding:9px 16px;">
-              <img class="px-item" src="{diamond}" style="width:42px; height:42px;" alt="Diamond" />
-              <img class="px-item" src="{ebook}" style="width:42px; height:42px;" alt="Enchanted Book" />
-              <img class="px-item" src="{gem_gold}" style="width:42px; height:42px;" alt="Infused Gem" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Corner Page Triangle 25 -->
-      <svg class="corner-num" viewBox="0 0 92 92">
-        <polygon points="92,92 92,0 0,92" fill="#9E96B4" stroke="#141224" stroke-width="3"/>
-        <text x="44" y="76" font-family="Liberation Sans, sans-serif" font-size="30" font-weight="900" fill="#FFFFFF" stroke="#141224" stroke-width="4" paint-order="stroke">25</text>
-      </svg>
-    </section>
-
-    <svg class="paper-grain" width="1836" height="1172" viewBox="0 0 1836 1172" xmlns="http://www.w3.org/2000/svg">
-      <filter id="pgrain"><feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
-      <rect width="1836" height="1172" filter="url(#pgrain)"/>
-    </svg>
-  </div>
-</div>
-</body>
-</html>
-"""
+def tex(name: str) -> str:
+    return _png_uri(vanilla_jar.open_image(f"textures/{name}.png").convert("RGBA").crop((0, 0, 16, 16)))
 
 
-def render_relic_vaults_poster() -> Path:
-    html = build_relic_vaults_html()
-    out_dir = REPO / "build/posters"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    html_path = out_dir / "relic_vaults_poster.html"
-    png_path = out_dir / "relic_vaults_poster.png"
-    html_path.write_text(html, encoding="utf-8")
+def ta(name: str) -> str:
+    return gk.b64(TA_TEX / f"{name}.png")
 
-    cmd = [
-        chrome(),
-        "--headless=new", "--no-sandbox", "--disable-gpu-sandbox", "--hide-scrollbars",
-        "--force-device-scale-factor=2", "--window-size=1920,1240",
-        f"--screenshot={png_path}", f"file://{html_path}",
-    ]
-    subprocess.run(cmd, check=True, capture_output=True)
-    with Image.open(png_path) as im:
-        print(f"Rendered Relic Vaults spread: {png_path} ({im.size[0]}x{im.size[1]})")
-    return png_path
+
+def _glyph(ch: str) -> Image.Image:
+    font = vanilla_jar.open_image("textures/font/ascii_sga.png")
+    c = ord(ch)
+    return font.crop(((c % 16) * 8, (c // 16) * 8, (c % 16) * 8 + 8, (c // 16) * 8 + 8)).getchannel("A")
+
+
+def relic_map(px: int = 128, runes: bool = True) -> str:
+    """A finished relic map as vanilla draws it: explorer-map land and water, the red X on the vault's door, and
+    (held in hand) the code in faded ink in its top-left corner. Pixel art, 128 map pixels."""
+    rnd = random.Random(24)
+    bg = vanilla_jar.open_image("textures/map/map_background.png").convert("RGBA").resize((px + 16, px + 16), Image.Resampling.NEAREST)
+    m = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+    p = m.load()
+    lake = [(rnd.uniform(0, px), rnd.uniform(0, px), rnd.uniform(14, 30)) for _ in range(3)]
+    lake = [(96, 30, 26), (112, 52, 20), (22, 104, 22)]
+    for y in range(px):
+        for x in range(px):
+            river = abs(x - (64 + 22 * math.sin(y / 17.0))) < 3.2 and y > 40
+            water = river or any((x - cx) ** 2 + (y - cy) ** 2 < r * r for cx, cy, r in lake)
+            if water:
+                p[x, y] = (88, 112, 172, 255) if (x + y) % 4 else (70, 92, 150, 255)
+            else:
+                p[x, y] = (196, 156, 96, 255) if (x - y) % 6 < 2 else (214, 182, 124, 255)
+    # outline the water (vanilla's explorer maps darken the shore)
+    q = m.copy().load()
+    for y in range(1, px - 1):
+        for x in range(1, px - 1):
+            if q[x, y][2] > 140 and any(q[x + dx, y + dy][2] < 140 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                p[x, y] = (46, 58, 96, 255)
+    x_img = vanilla_jar.open_image("textures/map/decorations/red_x.png").convert("RGBA").resize((14, 14), Image.Resampling.NEAREST)
+    m.alpha_composite(x_img, (84, 82))
+    if runes:
+        ink = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+        for i, ch in enumerate(CODE):
+            g = _glyph(ch)
+            col = Image.new("RGBA", (8, 8), (40, 30, 30, int(255 * 0.56)))
+            ink.paste(col, (6 + (i % 2) * 10, 6 + (i // 2) * 10), g)
+        m.alpha_composite(ink)
+    bg.alpha_composite(m, (8, 8))
+    return _png_uri(bg)
+
+
+def ring_map() -> str:
+    """Where the vaults are, from above: /4 between 400 and 2400 blocks of the world's middle, /9 between 1600 and 4800;
+    none under an ocean."""
+    s = 360
+    c = s / 2
+    k = 170 / 4800
+    r = lambda b: b * k  # noqa: E731
+    out = [f'<svg width="{s}" height="{s}" viewBox="0 0 {s} {s}" style="overflow:visible">',
+           f'<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+           f'<line x1="0" y1="0" x2="0" y2="7" stroke="#B88A36" stroke-width="2.2" opacity=".55"/></pattern>'
+           f'<pattern id="hatch2" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">'
+           f'<line x1="0" y1="0" x2="0" y2="9" stroke="#3E5288" stroke-width="2" opacity=".45"/></pattern></defs>']
+    out.append(f'<path d="M{c},{c - r(4800)} a{r(4800)},{r(4800)} 0 1,0 0.01,0 M{c},{c - r(1600)} a{r(1600)},{r(1600)} 0 1,1 -0.01,0" fill="url(#hatch2)" fill-rule="evenodd" stroke="{T.head}" stroke-width="2.4"/>')
+    out.append(f'<path d="M{c},{c - r(2400)} a{r(2400)},{r(2400)} 0 1,0 0.01,0 M{c},{c - r(400)} a{r(400)},{r(400)} 0 1,1 -0.01,0" fill="url(#hatch)" fill-rule="evenodd" stroke="{T.accent}" stroke-width="2.4"/>')
+    # an ocean: no vault under it
+    ox, oy = c + 108, c - 72
+    out.append(f'<path d="M{ox - 40},{oy + 4} C{ox - 44},{oy - 30} {ox - 6},{oy - 46} {ox + 24},{oy - 34} C{ox + 52},{oy - 22} {ox + 50},{oy + 22} {ox + 26},{oy + 38} '
+               f'C{ox + 4},{oy + 52} {ox - 36},{oy + 40} {ox - 40},{oy + 4} Z" fill="#8CA6D4" stroke="{T.ink}" stroke-width="2"/>')
+    # sites (seeded): none in the ocean
+    for ang, dist in ((200, 900), (320, 1900), (80, 1300), (150, 2100), (20, 3600), (250, 4100), (110, 2900), (290, 3700), (190, 3000)):
+        a = math.radians(ang)
+        x, y = c + r(dist) * math.cos(a), c + r(dist) * math.sin(a)
+        out.append(f'<g stroke="#B0302C" stroke-width="3.2" stroke-linecap="round"><line x1="{x - 5}" y1="{y - 5}" x2="{x + 5}" y2="{y + 5}"/>'
+                   f'<line x1="{x - 5}" y1="{y + 5}" x2="{x + 5}" y2="{y - 5}"/></g>')
+    out.append(f'<circle cx="{c}" cy="{c}" r="4" fill="{T.ink}"/>')
+    lab = lambda x, y, t, col: (f'<text x="{x}" y="{y}" font-family="Liberation Sans" font-weight="900" font-size="16" fill="{col}" '  # noqa: E731
+                                f'stroke="{T.card}" stroke-width="4.5" paint-order="stroke">{t}</text>')
+    out.append(lab(c - 34, c - r(2400) - 8, "400-2400", T.accent))
+    out.append(lab(c - 40, c + r(4800) - 10, "1600-4800", T.head))
+    out.append('</svg>')
+    return "".join(out)
+
+
+def section() -> str:
+    """The way down, side on, in real block textures: ground, 12 blocks to the vault's floor, a 7-step stair from the
+    door that ends at a stone wall below the surface, so the way in is to dig."""
+    S = 16
+    cols, rows = 26, 13
+    t = {k: tex(f"block/{k}") for k in ("grass_block_side", "dirt", "stone", "stone_bricks", "mossy_stone_bricks",
+                                         "cracked_stone_bricks", "deepslate_tiles", "polished_deepslate", "polished_diorite",
+                                         "quartz_block_bottom", "chiseled_quartz_block", "vault_front_on", "iron_door_bottom",
+                                         "iron_door_top", "polished_tuff", "red_wool")}
+    sea = _png_uri(vanilla_jar.open_image("textures/block/sea_lantern.png").convert("RGBA").crop((0, 0, 16, 16)))
+    grid: dict[tuple[int, int], str] = {}
+    for y in range(rows):
+        for x in range(cols):
+            grid[(x, y)] = "grass_block_side" if y == 0 else "dirt" if y <= 2 else "stone"
+    floor = 12
+    room_x0, room_x1 = 14, 25          # walls at 14 and 25
+    for x in range(room_x0, room_x1 + 1):
+        grid[(x, 7)] = "deepslate_tiles"
+        grid[(x, floor)] = "polished_diorite" if x % 2 else "quartz_block_bottom"
+        for y in range(8, floor):
+            grid[(x, y)] = "deepslate_tiles" if x in (room_x0, room_x1) else None
+    grid[(room_x0, floor)] = grid[(room_x1, floor)] = "polished_deepslate"
+    for x in (17, 20, 23):
+        grid[(x, 7)] = "sea"
+    grid[(room_x0, 10)] = "iron_door_top"
+    grid[(room_x0, 11)] = "iron_door_bottom"
+    grid[(20, 11)] = "chiseled_quartz_block"
+    grid[(24, 11)] = "vault_front_on"
+    for y in (9, 10):
+        grid[(room_x1, y)] = "polished_tuff"
+    # landing at the door, then 7 steps up toward the west, then the top landing and its wall
+    steps = ["stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks", "stone_bricks", "mossy_stone_bricks", "stone_bricks", "cracked_stone_bricks"]
+    grid[(13, floor)] = "stone_bricks"
+    for y in range(9, floor):
+        grid[(13, y)] = None
+    for k in range(1, 8):
+        x = 13 - k
+        fy = floor - k
+        grid[(x, fy)] = steps[k - 1]
+        for y in range(fy - 3, fy):
+            grid[(x, y)] = None
+        for y in range(fy + 1, floor + 1):
+            grid[(x, y)] = "stone"
+    top = floor - 7
+    grid[(5, top)] = "stone_bricks"
+    for y in range(top - 3, top):
+        grid[(5, y)] = None
+    for y in range(top - 3, top + 1):
+        grid[(4, y)] = "stone_bricks"           # the wall after the top landing
+    cells = []
+    for (x, y), k in grid.items():
+        if k is None:
+            cells.append(f'<div class="abs" style="left:{x * S}px; top:{y * S}px; width:{S}px; height:{S}px; background:#2B2E3E;"></div>')
+        else:
+            uri = sea if k == "sea" else t[k]
+            cells.append(f'<img class="abs px" src="{uri}" style="left:{x * S}px; top:{y * S}px; width:{S}px; height:{S}px;" />')
+    red = "".join(f'<img class="abs px" src="{t["red_wool"]}" style="left:{x * S}px; top:{floor * S - 2}px; width:{S}px; height:3px;" />' for x in range(15, 20))
+    w, h = cols * S, rows * S
+    over = (f'<svg class="abs" style="left:0; top:-26px; overflow:visible;" width="{w}" height="{h + 26}">'
+            f'<g stroke="#B0302C" stroke-width="4" stroke-linecap="round"><line x1="{13.5 * S - 6}" y1="{26 + 2}" x2="{13.5 * S + 6}" y2="{26 + 14}"/>'
+            f'<line x1="{13.5 * S - 6}" y1="{26 + 14}" x2="{13.5 * S + 6}" y2="{26 + 2}"/></g>'
+            f'<line x1="{13.5 * S}" y1="{26 + S}" x2="{13.5 * S}" y2="{26 + 9 * S}" stroke="#F4E6B0" stroke-width="3" stroke-dasharray="6,5"/>'
+            f'<line x1="{cols * S + 12}" y1="{26}" x2="{cols * S + 12}" y2="{26 + floor * S}" stroke="{T.ink}" stroke-width="2.4"/>'
+            f'<line x1="{cols * S + 6}" y1="{26}" x2="{cols * S + 18}" y2="{26}" stroke="{T.ink}" stroke-width="2.4"/>'
+            f'<line x1="{cols * S + 6}" y1="{26 + floor * S}" x2="{cols * S + 18}" y2="{26 + floor * S}" stroke="{T.ink}" stroke-width="2.4"/>'
+            f'<text x="{cols * S + 24}" y="{26 + 7 * S}" font-family="Liberation Sans" font-weight="900" font-size="26" fill="{T.ink}">12</text>'
+            f'<text x="{1.6 * S}" y="{26 + 4.4 * S}" font-family="Liberation Sans" font-weight="900" font-size="22" fill="#F4E6B0" stroke="{T.ink}" stroke-width="4" paint-order="stroke">7</text>'
+            f'</svg>')
+    return (f'<div class="abs" style="width:{w}px; height:{h}px; border:2.4px solid {T.ink}; box-sizing:content-box;">'
+            f'{"".join(cells)}{red}{over}</div>')
+
+
+def screenshot() -> str:
+    """The real grand vault, as played, lightly lifted for print."""
+    im = Image.open(HERE / "assets/relic_vault_real.png").convert("RGB").crop((60, 70, 1220, 720))
+    im = im.point([int(30 + ((i / 255) ** 0.72) * 222) for i in range(256)] * 3)
+    im = ImageEnhance.Color(im).enhance(1.12)
+    im = im.resize((806, int(806 * im.height / im.width)), Image.Resampling.LANCZOS)
+    return _png_uri(im)
+
+
+def page_tab(n: int) -> str:
+    """The manual's cross-reference: a little page with its number and a pointer, as TUNIC's own."""
+    return (f'<span style="display:inline-flex; align-items:center; gap:2px; font:900 15px Liberation Sans; color:{T.ink};">'
+            f'<span style="border:2px solid {T.ink}; border-radius:3px; padding:0 4px; background:#fff;">{n}</span>'
+            f'<svg width="9" height="12" viewBox="0 0 9 12"><polygon points="0,0 9,6 0,12" fill="{T.ink}"/></svg></span>')
+
+
+def tag(n: int, x: float, y: float, tx: float, ty: float, text: str) -> str:
+    """A numbered leader on the screenshot: a dot at (x, y), a label at (tx, ty)."""
+    return (f'<svg class="abs" style="left:0; top:0; overflow:visible; z-index:8;" width="1" height="1"><line x1="{x}" y1="{y}" x2="{tx}" y2="{ty}" '
+            f'stroke="#FFF6DC" stroke-width="2.4"/><circle cx="{x}" cy="{y}" r="5" fill="#FFF6DC" stroke="{T.ink}" stroke-width="2"/></svg>'
+            f'<div class="abs kw" style="left:{tx - 10}px; top:{ty - 15}px; z-index:9; background:#FFF6DC; color:{T.ink}; border:2.2px solid {T.ink};'
+            f' border-radius:5px; padding:2px 8px; font-size:17px;">{text}</div>')
+
+
+def build_html() -> str:
+    deep, ink = T.deep, T.ink
+    shred4, shred9, whole, chisel = ta("relic_map_shred_4"), ta("relic_map_shred_9"), ta("relic_map_shred_whole"), ta("chisel")
+    emerald, key, nsword, filled = gk.item("emerald"), gk.item("trial_key"), gk.item("netherite_sword"), gk.item("filled_map")
+    found, solved, vault = gk.block("tr_panel_found"), gk.block("tr_panel_solved"), gk.block("vault_iso")
+    st_end = gk.render("tr_statue_end")
+    arrow = gk.arrow(T.accent)
+    lbl = lambda s: f'<span class="kw" style="font-size:15px; color:{ink};">{s}</span>'  # noqa: E731
+    ok = f'<svg width="30" height="30" viewBox="0 0 30 30"><path d="M5,16 L12,23 L25,7" fill="none" stroke="#3C8A4A" stroke-width="5" stroke-linecap="round"/></svg>'
+    no = f'<svg width="30" height="30" viewBox="0 0 30 30"><g stroke="#B0302C" stroke-width="5" stroke-linecap="round"><line x1="6" y1="6" x2="24" y2="24"/><line x1="6" y1="24" x2="24" y2="6"/></g></svg>'
+    plus = f'<span style="font:900 30px Liberation Sans; color:{ink};">+</span>'
+
+    def shred(uri: str, name: str, frac: str) -> str:
+        return (f'<div style="display:flex; flex-direction:column; align-items:center; gap:2px;"><img class="px" src="{uri}" style="width:58px;" />'
+                f'{lbl(name)}<span class="kw" style="font-size:15px; color:{T.accent};">{frac}</span></div>')
+
+    combine = lambda items, mark: (f'<div style="display:flex; align-items:center; gap:12px;">{items}{mark}</div>')  # noqa: E731
+    adjs = "WONDROUS EGREGIOUS FORGOTTEN GILDED SUNKEN WHISPERING CROOKED RADIANT".split()
+    nouns = "CRAB ZEALOT LANTERN SERPENT CROWN OWL ANVIL BELL".split()
+    names = (f'<div style="display:grid; grid-template-columns:auto 12px auto; column-gap:4px; row-gap:3px; align-items:center;">'
+             + "".join(f'<span class="kw" style="font-size:13px; letter-spacing:0; color:{ink}; text-align:right;">{a}</span>'
+                       f'<span style="font:700 13px Liberation Sans; color:#8C8A9C; text-align:center;">{"×" if i == 3 else ""}</span>'
+                       f'<span class="kw" style="font-size:13px; letter-spacing:0; color:{ink};">{n}</span>' for i, (a, n) in enumerate(zip(adjs, nouns)))
+             + '</div>')
+
+    left = f"""
+    {gk.ribbon("RELIC VAULTS", T)}
+    <div class="abs" style="left:60px; top:146px; width:540px;">
+      {gk.cipher(["TORN [RELIC MAP] SHREDS LIE IN OLD CHESTS", "EACH SHRED NAMES ONE RELIC", "SIXTY FOUR NAMES IN EVERY WORLD", "EACH NAME AND SIZE HAS ONE VAULT", "AND NO COMPASS POINTS THERE"], deep)}
+    </div>
+    <img class="abs px" src="{shred4}" style="left:640px; top:150px; width:104px; transform:rotate(-8deg);" />
+    <img class="abs px" src="{shred9}" style="left:752px; top:196px; width:84px; transform:rotate(7deg);" />
+    <div class="abs num" style="left:676px; top:258px; color:{T.accent};">/4</div>
+    <div class="abs num" style="left:778px; top:284px; color:{T.head};">/9</div>
+    <div class="abs" style="left:64px; top:322px;">{gk.cipher(["[CARTOGRAPHER]S SELL THEM TOO"], deep)}</div>
+    <img class="abs px" src="{emerald}" style="left:440px; top:322px; width:30px;" />
+
+    {gk.card(56, 380, 806, 282, "ONLY ITS OWN", f'<img class="px" src="{filled}" style="width:22px;" />', body=f'''
+      <div class="abs" style="left:24px; top:56px;">{combine(shred(shred4, "GILDED OWL", "1/4") + plus + shred(shred4, "GILDED OWL", "2/4"), ok)}</div>
+      <div class="abs" style="left:24px; top:160px;">{combine(shred(shred4, "GILDED OWL", "1/4") + plus + shred(shred9, "GILDED OWL", "1/9"), no)}</div>
+      <div class="abs" style="left:322px; top:56px;">{combine(shred(shred4, "GILDED OWL", "1/4") + plus + shred(shred4, "SUNKEN BELL", "1/4"), no)}</div>
+      <div class="abs" style="left:322px; top:172px;">{gk.cipher(["SAME NAME AND SIZE", "WHOLE IT BECOMES A [MAP]"], deep)}</div>
+      <div class="abs" style="left:626px; top:54px; padding-left:12px; border-left:2px dashed {T.border};">{names}</div>''')}
+
+    <div class="abs" style="left:66px; top:704px; width:330px; height:330px; transform:rotate(-3deg); z-index:6;">
+      <img class="px" src="{relic_map()}" style="width:330px; box-shadow:0 0 0 2.6px {ink};" />
+    </div>
+    <div class="abs" style="left:70px; top:1050px; width:380px;">{gk.cipher(["THE [X] IS THE VAULT DOOR"], deep)}</div>
+
+    <div class="abs" style="left:470px; top:690px; background:{T.head}; border:2.6px solid {T.border}; border-radius:8px; padding:6px 14px;">{gk.head("WHERE")}</div>
+    <div class="abs" style="left:490px; top:716px;">{ring_map()}</div>
+    <div class="abs" style="left:530px; top:1078px; width:380px;">{gk.cipher(["NEVER UNDER THE SEA"], deep)}</div>
+    """
+
+    shot = screenshot()
+    sh = int(806 * 650 / 1160)
+    c1 = sh + 66
+    c2 = c1 + 318 + 18
+    right = f"""
+    <div class="abs" style="left:56px; top:42px; width:806px; height:{sh}px; border:2.6px solid {ink}; border-radius:6px; overflow:hidden; box-sizing:content-box;">
+      <img src="{shot}" style="width:806px; display:block;" />
+    </div>
+    <div class="abs" style="left:56px; top:42px;">
+      {tag(1, 384, 208, 330, 34, "RUNE PANEL")}
+      {tag(2, 403, 268, 500, 34, "PEDESTAL")}
+      {tag(3, 646, 271, 680, 34, "VAULT")}
+      {tag(4, 302, 257, 130, 34, "GUARD")}
+    </div>
+    {gk.blurb("SLEEPING GUARD", "Skeleton left to sit with the treasure. Sleeps until someone makes too much noise.", 512, sh - 104, 372)}
+
+    {gk.card(56, c1, 806, 318, "CARVE THE CODE", f'<img class="px" src="{chisel}" style="width:24px;" />', overflow=True, body=f'''
+      <div class="abs" style="left:22px; top:52px;">{gk.cipher(["THE [MAP] IN YOUR HAND KNOWS IT", "SOME RUNES ARE CARVED ALREADY"], deep)}</div>
+      <div class="abs" style="left:456px; top:52px;">{gk.cipher(["ALL RIGHT AND THEY LIGHT", "EACH [VAULT] OPENS ONCE FOR YOU", "A [TRIAL KEY] DOES NOT FIT"], deep)}</div>
+      <img class="abs px" src="{relic_map(runes=True)}" style="left:22px; top:168px; width:118px; transform:rotate(-4deg);" />
+      <div class="abs" style="left:146px; top:212px;">{gk.arrow("#B9A88A", 40)}</div>
+      <img class="abs" src="{found[0]}" style="left:192px; top:150px; width:150px;" />
+      <div class="abs" style="left:350px; top:190px; display:flex; flex-direction:column; align-items:center; gap:4px;">{gk.mouse(T)}<img class="px" src="{chisel}" style="width:40px;" /></div>
+      <div class="abs" style="left:406px; top:212px;">{arrow}</div>
+      <img class="abs" src="{solved[0]}" style="left:466px; top:150px; width:150px;" />
+      <div class="abs" style="left:626px; top:212px;">{arrow}</div>
+      <img class="abs px" src="{vault[0]}" style="left:688px; top:160px; width:96px;" />
+      <div class="abs" style="left:700px; top:266px; display:flex; align-items:center; gap:2px;"><img class="px" src="{key}" style="width:32px;" />{no}</div>''')}
+
+    {gk.card(56, c2, 500, 1132 - c2, "DIG", f'<img class="px" src="{gk.item("iron_pickaxe")}" style="width:22px;" />', body=f'''
+      <div class="abs" style="left:16px; top:50px;">{section()}</div>''')}
+
+    {gk.card(576, c2, 286, 1132 - c2, "PEDESTAL", f'<img class="px" src="{nsword}" style="width:22px;" />', alt=True, body=f'''
+      <img class="abs" src="{st_end[0]}" style="left:28px; top:52px; width:70px;" />
+      <span class="abs num" style="left:110px; top:84px; color:{ink};">/</span>
+      <img class="abs px" src="{nsword}" style="left:134px; top:74px; width:56px;" />
+      <div class="abs" style="left:100px; top:134px;">{page_tab(20)}</div>
+      <div class="abs" style="left:186px; top:128px;">{page_tab(22)}</div>
+      <div class="abs" style="left:18px; top:160px;">{gk.cipher(["FREE TO TAKE", "ONLY A [/9] MAY HOLD", "[BEGINNING] OR [END]"], deep)}</div>''')}
+    """
+    return gk.spread("Relic Vaults", T, (24, 25), left, right, NOTES)
+
+
+def render_relic_vaults_poster(out_png: Path = REPO / "build/posters/relic_vaults_poster.png") -> Path:
+    return gk.render_spread(build_html(), out_png)
 
 
 if __name__ == "__main__":
