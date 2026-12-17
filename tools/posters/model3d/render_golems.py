@@ -320,6 +320,32 @@ window.__JOBS__ = {json.dumps(jobs)};
     return written
 
 
+# Amethyst Golem poses (radians), each the animation's own numbers at one moment:
+# waitForBeat (amount 1, breath 0); listen (t at sin 0); sing (pitch 0.5, end of a note's 1.5 tick attack, sway 0.69);
+# dance (beat at the top of the sway); chime (a wind-chime note with no song: jaw and crystal flick only)
+_NOTE_FLICK = {"jaw": {"xRot": 0.55}, "crystal_center": {"xRot": 0.022}, "crystal_left": {"zRot": -0.082},
+               "crystal_right": {"zRot": 0.101}, "crystal_back": {"xRot": 0.029}}
+AMETHYST_POSES = {
+    "amethyst_waiting": {
+        "head": {"xRot": 0.2, "yRot": 0.04}, "body": {"xRot": 0.04},
+        "right_arm": {"xRot": -0.75, "yRot": -0.55, "zRot": -0.1}, "left_arm": {"xRot": -0.75, "yRot": 0.55, "zRot": 0.1},
+    },
+    "amethyst_listening": {
+        "head": {"xRot": 0.12, "zRot": 0.32}, "right_arm": {"xRot": -2.5, "zRot": 0.55}, "left_arm": {"xRot": -0.25},
+    },
+    "amethyst_singing": {
+        **_NOTE_FLICK,
+        "head": {"xRot": -0.43, "zRot": 0.083}, "body": {"zRot": 0.069},
+        "right_arm": {"xRot": -0.25, "zRot": 0.419}, "left_arm": {"xRot": -0.25, "zRot": -0.281},
+    },
+    "amethyst_dancing": {
+        "head": {"xRot": 0.25, "zRot": -0.2}, "body": {"zRot": 0.18}, "crystals": {"yRot": 0.15},
+        "right_arm": {"zRot": 2.3}, "left_arm": {"zRot": -2.3}, "right_leg": {"xRot": -0.4},
+    },
+    "amethyst_chime": {**_NOTE_FLICK, "head": {"yRot": 0.3}},
+}
+
+
 def render_amethyst_and_scuttler() -> dict[str, Path]:
     models_dir = REPO / "build/posters/models"
     models_dir.mkdir(parents=True, exist_ok=True)
@@ -336,44 +362,10 @@ def render_amethyst_and_scuttler() -> dict[str, Path]:
     )
 
     jobs = [
-        # --- Amethyst Golem poses ---
-        {
-            "name": "amethyst_hero",
-            "modelSpec": am_spec,
-            "pose": {
-                "head": {"xRot": -0.05, "yRot": 0.14},
-                "right_arm": {"xRot": -0.22, "zRot": 0.16},
-                "left_arm": {"xRot": 0.12, "zRot": -0.14},
-                "right_leg": {"xRot": 0.12},
-                "left_leg": {"xRot": -0.10},
-            },
-            "glow": 0.0,
-            "yawDeg": 30, "pitchDeg": 18, "distance": 54, "target": [0, 10.5, 0], "fovDeg": 28,
-        },
-        {
-            "name": "amethyst_listening",
-            "modelSpec": am_spec,
-            "pose": {
-                "head": {"xRot": 0.05, "yRot": -0.22, "zRot": 0.24},
-                "right_arm": {"xRot": -1.65, "yRot": -0.25, "zRot": 0.35},
-                "left_arm": {"xRot": 0.15, "zRot": -0.12},
-            },
-            "glow": 0.0,
-            "yawDeg": -28, "pitchDeg": 17, "distance": 54, "target": [0, 10.5, 0], "fovDeg": 28,
-        },
-        {
-            "name": "amethyst_singing",
-            "modelSpec": am_spec,
-            "pose": {
-                "body": {"zRot": -0.06},
-                "head": {"xRot": -0.22, "yRot": 0.08, "zRot": 0.06},
-                "jaw": {"xRot": 0.52},
-                "right_arm": {"xRot": -2.15, "zRot": 0.38},
-                "left_arm": {"xRot": -2.15, "zRot": -0.38},
-            },
-            "glow": 0.0,
-            "yawDeg": 28, "pitchDeg": 18, "distance": 56, "target": [0, 11.0, 0], "fovDeg": 28,
-        },
+        # --- Amethyst Golem poses, from client/golem/AmethystGolemAnimations at one moment each ---
+        *[{"name": name, "modelSpec": am_spec, "pose": pose, "glow": 0.0,
+           "yawDeg": 30, "pitchDeg": 18, "distance": 74, "target": [0, 11.5, 0], "fovDeg": 28}
+          for name, pose in AMETHYST_POSES.items()],
         # --- Scuttler Golem poses ---
         {
             "name": "scuttler_hero",

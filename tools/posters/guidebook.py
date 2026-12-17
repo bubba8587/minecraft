@@ -101,3 +101,15 @@ def circle(cx: float, cy: float, rx: float, ry: float, seed: str = "c", ink: str
 def page_ref(spread: str) -> str:
     """'see p.24' for another spread, in the note's own hand."""
     return f"see p.{PAGES[spread]}"
+
+
+def print_layer() -> str:
+    """Printed-booklet texture over a spread: paper grain, a faint warm cast and darker worn edges, as a scanned page."""
+    return ('<svg style="position:absolute; left:42px; top:34px; width:1836px; height:1172px; pointer-events:none; z-index:80;'
+            ' mix-blend-mode:multiply; opacity:0.55" viewBox="0 0 1836 1172">'
+            '<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>'
+            '<feColorMatrix values="0 0 0 0 0.55  0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0.35 0"/></filter>'
+            '<radialGradient id="wear" cx="50%" cy="50%" r="75%"><stop offset="70%" stop-color="#fff" stop-opacity="0"/>'
+            '<stop offset="100%" stop-color="#C9BFA8" stop-opacity="0.8"/></radialGradient>'
+            '<rect width="1836" height="1172" filter="url(#grain)"/><rect width="1836" height="1172" fill="url(#wear)"/>'
+            '<rect width="1836" height="1172" fill="#F3E9D2" opacity="0.18"/></svg>')
