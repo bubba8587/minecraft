@@ -508,12 +508,12 @@ def build_relic_vaults_html() -> str:
           <!-- Framed Cel-Shaded Straight-On In-Game Relic Vault Shot (shadow-lifted slate-indigo!) -->
           <div style="position:relative; width:100%; flex:1; min-height:500px; border:4px solid #161426; border-radius:16px; overflow:hidden; background:#242A3E;">
             <img src="{vault_shot_uri}" style="width:100%; height:100%; object-fit:cover; display:block;" alt="Relic Vault Interior" />
-            <!-- Subtle TUNIC glowing cyan Rune Panel overlay cue on the back wall -->
-            <div style="position:absolute; top:20px; left:50%; transform:translateX(-50%); display:grid; grid-template-columns:28px 28px; gap:4px; background:rgba(16,24,34,0.90); border:2.5px solid #5CE8FF; border-radius:6px; padding:5px;">
-              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#1A2C38;border-radius:3px;">{r_w_lit}</div>
-              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#1A2C38;border-radius:3px;">{r_a_lit}</div>
-              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#1A2C38;border-radius:3px;">{r_r_lit}</div>
-              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#1A2C38;border-radius:3px;">{r_d_lit}</div>
+            <!-- Glowing 2x2 Carved Deepslate Rune Panel seated directly on the back wall behind the pedestal! -->
+            <div style="position:absolute; top:27.5%; left:50%; transform:translateX(-50%); display:grid; grid-template-columns:28px 28px; gap:3px; background:#232838; border:3px solid #141824; box-shadow:0 0 0 2px #5CE8FF; border-radius:2px; padding:4px;">
+              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#1A2C38;border:1.5px solid #4AE8FF;">{r_w_lit}</div>
+              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#1A2C38;border:1.5px solid #4AE8FF;">{r_a_lit}</div>
+              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#1A2C38;border:1.5px solid #4AE8FF;">{r_r_lit}</div>
+              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#1A2C38;border:1.5px solid #4AE8FF;">{r_d_lit}</div>
             </div>
           </div>
 
