@@ -86,11 +86,11 @@ The owner, for speed: "For things that you are confident in, write down the test
 
 Every published mod's core suite on ONE game test server, instead of a server boot per mod (B22 oneModSet: the mods are tested together, the way players run them).
 
-- **When it runs:** a root `./gradlew build`, `check` or `runGameTest` (what CI runs on every push) runs `:onesuite:runGameTest`, and the published mods' own `runGameTest` stand aside. `./gradlew :<mod>:build` (one mod, the everyday loop) is unchanged: its own server, its own tests, the mods it requires. Naming any of a mod's tasks always runs that mod's own server.
+- **When it runs:** a root `./gradlew build`, `check` or `runGameTest`, with or without `-PmilestoneTests` (what CI runs on every push and on release tags), runs `:onesuite:runGameTest`, and the published mods' own `runGameTest` stand aside. `./gradlew :<mod>:build` (one mod, the everyday loop) is unchanged: its own server, its own tests, the mods it requires. Naming any of a mod's tasks always runs that mod's own server.
 - **How:** `mods/onesuite` (internal, never published) puts every `bubbas_*` mod's jar on its game, plus each mod's test mod as a jar of its gametest output (suites already picked by `-PmilestoneTests`). The shared code in `gradle/shared-gametest/` is compiled into every test mod; only the first keeps the shared core tests (they check every loaded mod) and the shared test mixin config (Fabric refuses one config named by two mods).
 - **By hand:** `./gradlew :onesuite:runGameTest [-PmilestoneTests] [-PgametestFilter=<selector>]`; the selector needs a namespace (`*:*scuttler*`, `bubbas_reworked_beacons-test:*`). `tools/bisect-flake.py onesuite ...` works as for a mod.
-- **Milestone runs stay a server per mod for now:** a root build with `-PmilestoneTests` (release tags) runs each mod's own server, until the milestone suite is clean on one server (`BACKLOG.md`). 894 milestone tests run on one server in about 220 s.
-- **What it found on day one** (tests that had never run with the whole set installed): rows in [quality/flakes-fixed.md](quality/flakes-fixed.md#one-server-for-every-mod).
+- **Milestone suite:** 894 tests on one server in about 240 s, 3 of 3 full runs clean; a server per mod took 337-361 s and 1 of 2 runs had a flake (2026-12-17).
+- **What it found** (tests that had never run with the whole set installed, or depended on where they landed): rows in [quality/flakes-fixed.md](quality/flakes-fixed.md#one-server-for-every-mod).
 
 ## Speed
 
@@ -125,7 +125,6 @@ The owner never runs builds or tests; agents keep this loop fast unprompted (CLA
 | Every server game test in the repo, warm (`./gradlew runGameTest -PrerunGametests`, what `./gradlew build` adds after compiling) | 193 s: 11 servers, one per mod and internal project | 77 s: one server for the 8 published mods (107 tests, about 38 s alone) plus refmod, packcheck and worldaudit | `mods/onesuite`, above (cloud, 4 cores, 2026-12-17); in CI the game tests took about 3.5 of the build step's 4 minutes |
 
 **Next candidates:**
-- the milestone suite on one server too (`BACKLOG.md`);
 - a smaller or void test world for packload;
 - reuse the packload world between runs;
 - cache the client game test's world.
@@ -178,6 +177,8 @@ Open, oldest first. Each was seen to fail and then pass on a rerun. Since 2026-1
 - Reworked Mobs, `CreeperMindsGameTest.backsOffInTheOpenWithoutZigZagging` (2026-12-10: twice in full builds, 19 and 21.7 off where it wants about 12, so it ran off (FLEE: escape to 16 in 10-block steps) though the scene's player closes at 1.8 a second, under the 2 that makes it run). Its distance message now carries the mind trace: read the next failure. Bisected on 2026-12-10 (`tools/bisect-flake.py`, 3 runs a half): failed beside every class on the first run, passed 3 of 3 beside each half, so no single class breaks it; most likely the load of a big suite, so low priority. Since then its player walks at it drawing a bow on held keys (0.86 a second, well under the 2 that makes it run) instead of a made-up 1.8, so a stretched measuring window can no longer tip it over.
 - Reworked Mobs, `GiantSpiderGameTest.wandersAtItsWebWithoutSpinning` (once in 2 full milestone builds on 2026-12-16, 3 of 3 alone): "turned 174.58 degrees a block walking" where the limit is 150. Not explained.
 - Reworked Mobs, `SpiderGameTest.hitsBreakTheGrip` (once in 9 full runs on 2026-12-10): the player still had a vehicle after the spider was gone. The message now names it ([quality/test-isolation.md](quality/test-isolation.md)).
+- Reworked Mobs, `BossPiglinGameTest.claimsACushionThroneFacingAwayFromItsBackrest` (once in a full milestone run on one server, 2026-12-17; 4 of 4 runs of the boss tests alone): HOMING to the cushion throne from t40, then "no path to his throne" at t200, 3 blocks from the seat with nothing in the way the failure context shows. Not explained.
+- Reworked Mobs, `SpiderTerritoryGameTest.deathReleasesTheTerritory` (once in 2 full milestone runs, a server per mod, 2026-12-17): "territory still held on tick 102". Not investigated.
 - Reworked Mobs, `CreeperGameTest.sneakedUpOnBehindATrunkItGetsAway` (once in a full milestone build on 2026-12-11, 3 of 3 alone): "should be well away, at 4.6 (HIDE)" on tick 101. The diary: the creeper went WATCH, SEEK, WATCH, then HIDE at t43 ("sneaked up on") and was still walking its path 58 ticks later; server ticks 1 ms mean, every chunk ticking, no light work. So it fled too slowly (or the long way), not stuck or starved. Next: read its path in the trace.
 
 ## Bisecting a flake

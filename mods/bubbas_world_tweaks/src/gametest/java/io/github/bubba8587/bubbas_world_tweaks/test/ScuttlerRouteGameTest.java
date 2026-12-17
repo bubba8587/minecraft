@@ -39,7 +39,6 @@ public class ScuttlerRouteGameTest {
 	static final BlockPos PICKUP_PATCH = new BlockPos(6, 0, 6);
 	static final BlockPos DROPOFF_PATCH = new BlockPos(11, 0, 11);
 
-	private static int nextPatchRune = 4;
 
 	static void floor(GameTestHelper helper) {
 		for (int x = 0; x < 20; x++) {
@@ -61,18 +60,18 @@ public class ScuttlerRouteGameTest {
 	static ScuttlerGolem route(GameTestHelper helper, boolean pickupPatch, boolean dropoffPatch) {
 		ServerLevel level = helper.getLevel();
 		TestScuttlerRunes.clearArea(helper.absolutePos(BlockPos.ZERO), 20);
-		int patchRune = (nextPatchRune++ % 20) + 4;
+		int[] address = TestScuttlerRunes.uniqueAddress();
 		floor(helper);
 		helper.setBlock(PICKUP, Blocks.BARREL);
 		helper.setBlock(PICKUP_CEILING, Blocks.STONE);
 		helper.setBlock(DROPOFF_CEILING, Blocks.STONE);
 		if (pickupPatch) {
 			patch(helper, PICKUP_PATCH, Blocks.SCULK);
-			TestScuttlerRunes.carvePatch(level, helper.absolutePos(PICKUP_PATCH), patchRune);
+			TestScuttlerRunes.carvePatch(level, helper.absolutePos(PICKUP_PATCH), address);
 		}
 		if (dropoffPatch) {
 			patch(helper, DROPOFF_PATCH, Blocks.SCULK);
-			TestScuttlerRunes.carvePatch(level, helper.absolutePos(DROPOFF_PATCH), patchRune);
+			TestScuttlerRunes.carvePatch(level, helper.absolutePos(DROPOFF_PATCH), address);
 		}
 		TestScuttlerRunes.carve(level, helper.absolutePos(PICKUP_CEILING), Direction.DOWN, 0);
 		TestScuttlerRunes.carve(level, helper.absolutePos(DROPOFF_CEILING), Direction.DOWN, 0);
@@ -86,6 +85,25 @@ public class ScuttlerRouteGameTest {
 			golem.assignHomePatch(level, helper.absolutePos(PICKUP_PATCH));
 		}
 		return golem;
+	}
+
+	/** The network's view of the route's patches and the golem's home, for a failure message. */
+	static String patchState(GameTestHelper helper, ScuttlerGolem golem, BlockPos... patches) {
+		ServerLevel level = helper.getLevel();
+		ScuttlerNetwork net = ScuttlerNetwork.get(level);
+		BlockPos home = golem.homePatch();
+		StringBuilder out = new StringBuilder("golem at " + helper.relativeVec(golem.position()) + ", home " + (home == null ? "none"
+				: helper.relativePos(home).toShortString() + " (a patch " + ScuttlerStations.isPatch(level, home) + ")"));
+		for (BlockPos rel : patches) {
+			BlockPos abs = helper.absolutePos(rel);
+			ScuttlerNetwork.PatchEntry e = net.patch(abs);
+			out.append(" | patch ").append(rel.toShortString()).append(": carved ").append(ScuttlerStations.patchAddress(level, abs))
+					.append(", network ").append(e == null ? "none" : e.address + " held by " + e.scuttler.map(u -> u.equals(golem.getUUID()) ? "this golem" : u.toString()).orElse("nobody"))
+					.append(", claimable ").append(net.canClaim(level, abs, golem.getUUID()));
+		}
+		out.append(" | nearest carved patch ").append(java.util.Optional.ofNullable(ScuttlerStations.findNearestPatch(level, golem.blockPosition(),
+				io.github.bubba8587.bubbas_world_tweaks.WorldTweaksTuning.SCUTTLER_STATION_RADIUS, true, c -> false)).map(c -> helper.relativePos(c).toShortString()).orElse("none"));
+		return out.toString();
 	}
 
 	static boolean inTransit(GameTestHelper helper, ScuttlerGolem golem) {
@@ -299,7 +317,12 @@ public class ScuttlerRouteGameTest {
 	@GameTest(structure = DeepseaTestPieces.YARD, maxTicks = 600)
 	public void waitsForAPatch(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		ScuttlerGolem golem = route(helper, false, true);
+		ScuttlerGolem golem = route(helper, false, false);
+		// The partner patch past the homeless golem's adoption reach from anywhere in its pen (a closer one it takes as home)
+		BlockPos farDropoff = new BlockPos(16, 0, 16);
+		patch(helper, farDropoff, Blocks.SCULK);
+		int[] address = TestScuttlerRunes.uniqueAddress();
+		TestScuttlerRunes.carvePatch(level, helper.absolutePos(farDropoff), address);
 		for (int z = 0; z < 20; z++) {
 			helper.setBlock(new BlockPos(9, 1, z), Blocks.STONE);
 			helper.setBlock(new BlockPos(9, 2, z), Blocks.STONE);
@@ -312,16 +335,15 @@ public class ScuttlerRouteGameTest {
 				helper.setBlock(new BlockPos(i, y, 9), Blocks.STONE);
 			}
 		}
-		int partnerRune = ScuttlerNetwork.get(level).patch(helper.absolutePos(DROPOFF_PATCH)).address.getFirst();
 		helper.startSequence()
 				.thenIdle(80)
 				.thenExecute(() -> {
 					helper.assertFalse(golem.isCarrying(), "lifted a barrel it has no patch to take through");
 					helper.assertBlockPresent(Blocks.BARREL, PICKUP);
 					patch(helper, PICKUP_PATCH, Blocks.SCULK);
-					TestScuttlerRunes.carvePatch(level, helper.absolutePos(PICKUP_PATCH), partnerRune);
+					TestScuttlerRunes.carvePatch(level, helper.absolutePos(PICKUP_PATCH), address);
 				})
-				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "never dug in once the patch was there"))
+				.thenWaitUntil(() -> helper.assertTrue(inTransit(helper, golem), "never dug in once the patch was there: " + patchState(helper, golem, PICKUP_PATCH, farDropoff)))
 				.thenExecute(() -> ScuttlerTransit.get(helper.getLevel()).forget(golem.getUUID()))
 				.thenSucceed();
 	}

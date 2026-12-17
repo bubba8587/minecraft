@@ -1,9 +1,8 @@
 // dte:A2,B22
 // Internal harness (never published): every published mod's server game tests on ONE game test server, instead of a
 // server boot per mod. specs/quality.md "One server for every mod".
-//   ./gradlew build                        (root, core suite: this runs, and the published mods' own runGameTest stand aside)
+//   ./gradlew build [-PmilestoneTests]     (root: this runs, and the published mods' own runGameTest stand aside)
 //   ./gradlew :onesuite:runGameTest [-PmilestoneTests] [-PgametestFilter=<selector>]
-// A root build with -PmilestoneTests still runs a server per mod until the milestone suite is clean here (BACKLOG.md).
 plugins {
 	id 'net.fabricmc.fabric-loom'
 }
@@ -74,5 +73,5 @@ tasks.matching { it.name == 'runClientGameTest' }.configureEach { enabled = fals
 def named = gradle.startParameter.taskNames.any { it.startsWith(':onesuite:') }
 def auto = oneServerAuto
 tasks.matching { it.name == 'runGameTest' }.configureEach { t ->
-	t.onlyIf('a root build, core suite, or a :onesuite: task by name') { auto || named }
+	t.onlyIf('a root build, or a :onesuite: task by name') { auto || named }
 }

@@ -863,7 +863,7 @@ public class CampDungeonGameTest {
 		helper.assertTrue(leader != null, "the camp has a leader");
 		BoundingBox hall = site.floors().getLast().room();
 		BlockPos spot = site.floors().getLast().spot();
-		int dir = helper.relativePos(new BlockPos(hall.maxX(), spot.getY(), spot.getZ())).getX() + 18 < SPAN ? 1 : -1;
+		int dir = hall.maxX() - helper.absolutePos(BlockPos.ZERO).getX() + 18 < SPAN ? 1 : -1;
 		int mouthX = dir > 0 ? hall.maxX() : hall.minX();
 		for (int i = -3; i <= 16; i++) {
 			// as wide as the hall for the first 6 past it, so the leader sees in from anywhere in the hall

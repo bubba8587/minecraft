@@ -245,11 +245,11 @@ def fingerprintOf = { FileCollection fc ->
 	md.digest().encodeHex().toString()
 }
 // One server for every mod (mods/onesuite, specs/quality.md "One server for every mod"): a root `build`, `check` or
-// `runGameTest` (core suite), or any :onesuite: task, runs every published mod's server game tests together on one
-// server, so the mod's own runGameTest stands aside (unless one of this mod's tasks is named, like :<mod>:build).
+// `runGameTest`, or any :onesuite: task, runs every published mod's server game tests together on one server, so the
+// mod's own runGameTest stands aside (unless one of this mod's tasks is named, like :<mod>:build).
 def requestedTasks = gradle.startParameter.taskNames
 def fromRoot = gradle.startParameter.currentDir == rootProject.projectDir
-def oneServerAuto = fromRoot && !milestoneTests && requestedTasks.any { it in ['build', 'check', 'runGameTest'] }
+def oneServerAuto = fromRoot && requestedTasks.any { it in ['build', 'check', 'runGameTest'] }
 def oneServer = project.name.startsWith('bubbas_') && rootProject.findProject(':onesuite') != null
 		&& (oneServerAuto || requestedTasks.any { it.startsWith(':onesuite:') })
 		&& !requestedTasks.any { it.startsWith("${project.path}:") }

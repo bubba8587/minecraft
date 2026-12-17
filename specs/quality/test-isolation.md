@@ -29,6 +29,8 @@ Rules:
 - A test player made with a helper (Reworked Mobs' `TestPlayers`, Totems' `TestSupport.survivalPlayer`) is taken off the player list when its test is done, pass or fail (`TestCleanup.whenDone`). Left behind, a survival player stood where a later test's spider nest was and set it off, or counted as "a player near" for another test's nest.
 - Tests stand millions of blocks from spawn (x and z up to about 13 million). A float there can't hold a half block (floats step by 1.0 past 8.4 million), so a position kept in a float, such as a synced `Vector3f`, lands on a block edge; keep positions as doubles or block positions (`NestSpider`'s anchor once did this: its sleeper hung between two columns in some tests).
 - Every published mod's core tests also run together on one server (`mods/onesuite`), so a test can't assume another of our mods is absent: check the live mode, or ask the mod's hook for the vanilla behaviour (Beacons' `TestEffectPayload`, `TraderPostGameTest.vanillaTrader`).
+- `RelativePosMixin`: `helper.relativePos` returns the real offset (vanilla's negates it for an unrotated test).
+- Records shared world-wide (Scuttler patch addresses, rune links) can tie two tests together: give each test its own key (`TestScuttlerRunes.uniqueAddress`), never one drawn from a small set that repeats.
 - A test that swaps something server-wide (a backend, a listener's answer) puts it back when done; otherwise the tests that need the real one set it themselves, in their own environment (`ScuttlerRunesGameTest`).
 - Open flakes are listed under [Flaky tests](../quality.md#flaky-tests); a flake is a bug (`docs/process/fixing.md`).
 

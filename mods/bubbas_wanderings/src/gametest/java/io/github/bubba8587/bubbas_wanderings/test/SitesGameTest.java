@@ -862,21 +862,26 @@ public class SitesGameTest {
 		ServerLevel level = helper.getLevel();
 		int r = WanderingsTuning.STONE_RING_RADIUS;
 		int out = r + WanderingsTuning.STONE_MAX_HEIGHT;
-		int x = -1;
-		for (int rel = r; rel <= 19 - r && x < 0; rel++) {
-			int edge = helper.absolutePos(new BlockPos(rel, 0, 0)).getX() & 15;
-			boolean eastEdge = edge == 15 - r && rel + out <= 19;
-			boolean westEdge = edge == r && rel - out >= 0;
-			if (eastEdge || westEdge) {
-				x = rel;
-			}
+		// A column whose ring touches a chunk border, along x or else z (where the area sits on the chunk grid decides)
+		boolean alongX = true;
+		int at = borderColumn(helper.absolutePos(BlockPos.ZERO).getX(), r, out, 0);
+		if (at < 0) {
+			at = borderColumn(helper.absolutePos(BlockPos.ZERO).getZ(), r, out, 0);
+			alongX = at < 0;
 		}
-		helper.assertTrue(x >= 0, "a column whose ring touches a chunk border with room to fall across it: test corner x " + helper.absolutePos(BlockPos.ZERO).getX()
-				+ " (" + (helper.absolutePos(BlockPos.ZERO).getX() & 15) + " in its chunk), ring " + r + ", fall reach " + out);
-		BlockPos column = helper.absolutePos(new BlockPos(x, 2, 10));
+		if (at < 0) {
+			at = borderColumn(helper.absolutePos(BlockPos.ZERO).getX(), r, out, 1);
+		}
+		helper.assertTrue(at >= 0, "a column whose ring touches a chunk border with room to fall across it: test corner " + helper.absolutePos(BlockPos.ZERO).toShortString()
+				+ ", ring " + r + ", fall reach " + out);
+		BlockPos column = helper.absolutePos(alongX ? new BlockPos(at, 2, 10) : new BlockPos(10, 2, at));
 		int placed = 0;
 		for (int seed = 0; seed < 64; seed++) {
-			wipe(helper, 0, 19, 10 - out, 10 + out);
+			if (alongX) {
+				wipe(helper, 0, 19, 10 - out, 10 + out);
+			} else {
+				wipe(helper, 10 - out, 10 + out, 0, 19);
+			}
 			Site site = SitePlacer.surface(level, RandomSource.create(seed), Site.Kind.STANDING_STONES, column.getX(), column.getZ());
 			if (site == null) {
 				continue;
@@ -890,6 +895,17 @@ public class SitesGameTest {
 		helper.assertTrue(placed > 0, "some standing stones were built: none of 64 seeds placed at " + helper.relativePos(column).toShortString() + ", ground "
 				+ level.getBlockState(column.below()).getBlock() + " under " + level.getBlockState(column).getBlock() + ", surface y " + level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, column.getX(), column.getZ()));
 		helper.succeed();
+	}
+
+	/** A spot along one axis of the 20-wide field (from its corner {@code origin}) whose stone ring touches a chunk border, the fall reach inside the field give or take {@code slack}; -1 if none. */
+	private static int borderColumn(int origin, int r, int out, int slack) {
+		for (int rel = r; rel <= 19 - r; rel++) {
+			int edge = (origin + rel) & 15;
+			if ((edge == 15 - r && rel + out <= 19 + slack) || (edge == r && rel - out >= -slack)) {
+				return rel;
+			}
+		}
+		return -1;
 	}
 
 	/**

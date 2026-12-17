@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import io.github.bubba8587.bubbas_world_tweaks.api.ScuttlerRunes;
 import io.github.bubba8587.bubbas_world_tweaks.golem.scuttler.ScuttlerNetwork;
@@ -78,6 +79,31 @@ public final class TestScuttlerRunes implements ScuttlerRunes.Provider {
 		carve(level, corner.offset(1, 0, 0), Direction.UP, ne);
 		carve(level, corner.offset(0, 0, 1), Direction.UP, sw);
 		carve(level, corner.offset(1, 0, 1), Direction.UP, se);
+	}
+
+	private static final AtomicInteger NEXT_ADDRESS = new AtomicInteger();
+
+	/**
+	 * A patch address no other test's patch shares while both live (patches with one address pair up world-wide): rune 0, which
+	 * no fixed test address uses, and three different runes, a new set each call (2300 before it repeats).
+	 */
+	public static int[] uniqueAddress() {
+		int n = NEXT_ADDRESS.getAndIncrement() % 2300;
+		for (int a = 1; a <= 23; a++) {
+			for (int b = a + 1; b <= 24; b++) {
+				for (int c = b + 1; c <= 25; c++) {
+					if (n-- == 0) {
+						return new int[] {0, a, b, c};
+					}
+				}
+			}
+		}
+		throw new IllegalStateException();
+	}
+
+	/** Carves a 2x2 sculk patch's 4 top faces with an address (NW, NE, SW, SE). */
+	public static void carvePatch(ServerLevel level, BlockPos corner, int[] address) {
+		carvePatch(level, corner, address[0], address[1], address[2], address[3]);
 	}
 
 	/** Carves all 4 top faces of a 2x2 sculk patch with the same rune. */

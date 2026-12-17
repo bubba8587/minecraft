@@ -160,17 +160,22 @@ public class SpiderTerritoryGameTest {
 		roomTrunks(helper);
 		ServerLevel level = helper.getLevel();
 		GiantSpider giant = giant(helper, 4.5, 2.5);
-		helper.assertTrue(giant.spin(level) >= 3, "no home web");
+		int spun = giant.spin(level);
+		helper.assertTrue(spun >= 3, "no home web: spun " + spun + " at " + helper.relativeVec(giant.position()));
 		java.util.UUID id = giant.getUUID();
-		helper.assertTrue(SpiderTerritories.of(level, id) != null, "no territory");
+		helper.assertTrue(SpiderTerritories.of(level, id) != null, "no territory after spinning " + spun + ": " + SpiderTerritories.all(level).size() + " claimed in the level");
 		giant.kill(level);
 		helper.succeedWhen(() -> {
-			helper.assertTrue(giant.isRemoved(), "not gone yet");
-			helper.assertTrue(SpiderTerritories.of(level, id) == null, "territory still held");
+			helper.assertTrue(giant.isRemoved(), "not gone yet: dying " + giant.isDeadOrDying() + ", death time " + giant.deathTime);
+			SpiderTerritories.Territory held = SpiderTerritories.of(level, id);
+			helper.assertTrue(held == null, "territory still held: giant removed (" + giant.getRemovalReason() + "), in the level now "
+					+ level.getEntity(id) + ", owner gone " + (held != null && SpiderTerritories.ownerGone(level, held)) + ", last seen " + (held == null ? "-" : SpiderTerritories.lastSeen(held)));
 			GiantSpider next = giant(helper, 4.5, 2.5);
-			boolean claimed = next.spin(level) > 0 && next.territory() != null;
+			int nextSpun = next.spin(level);
+			boolean claimed = nextSpun > 0 && next.territory() != null;
+			SpiderTerritories.Territory there = SpiderTerritories.at(level, next.blockPosition());
 			next.discard();
-			helper.assertTrue(claimed, "the next giant couldn't claim there");
+			helper.assertTrue(claimed, "the next giant couldn't claim there: spun " + nextSpun + ", the chunk held by " + (there == null ? "nobody" : there.owner));
 		});
 	}
 

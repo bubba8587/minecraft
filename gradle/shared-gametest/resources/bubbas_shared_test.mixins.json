@@ -14,7 +14,8 @@
 		"TestDespawnMixin",
 		"TickCostMixin",
 		"BlockEntityTickCostMixin",
-		"ServerTickCostMixin"
+		"ServerTickCostMixin",
+		"RelativePosMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
