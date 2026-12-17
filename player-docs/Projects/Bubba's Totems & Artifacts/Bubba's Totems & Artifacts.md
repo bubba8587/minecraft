@@ -102,6 +102,8 @@ side: client and server
 | [[Bubba's Infused Gems]] | The weapon on a relic vault's pedestal carries gems, the vault guard's chestplate and sword carry gems, and vault chests also hold rare gems. |
 | [[Bubba's World Tweaks]] | Relic map shreds are also found in deep-sea fortress chests. |
 
+- With JEI or EMI installed, the Relic Map Shred has a page explaining how shreds combine. Neither is needed.
+
 ## See also
 
 - [[Installing Fabric Mods]]

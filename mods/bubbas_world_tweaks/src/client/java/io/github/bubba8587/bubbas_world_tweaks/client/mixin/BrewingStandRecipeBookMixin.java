@@ -8,6 +8,7 @@ import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.BrewingStandScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -18,9 +19,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Adds a vanilla-style recipe book toggle button and side panel to BrewingStandScreen. */
+/** Brewing Stand screen: the recipe book toggle and panel, laid out and drawn as vanilla's AbstractRecipeBookScreen does. */
 @Mixin(BrewingStandScreen.class)
 abstract class BrewingStandRecipeBookMixin extends AbstractContainerScreen<BrewingStandMenu> {
 	@Unique
@@ -34,59 +36,85 @@ abstract class BrewingStandRecipeBookMixin extends AbstractContainerScreen<Brewi
 
 	@Inject(method = "init", at = @At("TAIL"))
 	private void bwt$initBrewingBook(CallbackInfo ci) {
-		this.bwt$updateLayout();
-		BrewingStandScreen self = (BrewingStandScreen) (Object) this;
-		this.bwt$bookPanel = new BrewingBookPanel(self, this.font, this.leftPos - BrewingBookPanel.WIDTH - 4, this.topPos);
-		this.bwt$bookPanel.reposition(this.leftPos - BrewingBookPanel.WIDTH - 4, this.topPos);
-		this.addRenderableWidget(this.bwt$bookPanel.searchBox());
-		this.bwt$bookButton = new ImageButton(this.leftPos + 135, this.topPos + 35, 20, 18,
-				RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
+		BrewingBookPanel panel = new BrewingBookPanel((BrewingStandScreen) (Object) this, this.font);
+		if (this.bwt$bookPanel != null) {
+			// Search kept across a resize.
+			panel.searchBox().setValue(this.bwt$bookPanel.searchBox().getValue());
+		}
+		this.bwt$bookPanel = panel;
+		BrewingBookClient.setPanel(panel);
+		this.bwt$bookButton = new ImageButton(0, 0, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
 			BrewingBookClient.toggleOpen();
-			this.bwt$updateLayout();
-			if (this.bwt$bookButton != null) {
-				this.bwt$bookButton.setPosition(this.leftPos + 135, this.topPos + 35);
-			}
-			if (this.bwt$bookPanel != null) {
-				this.bwt$bookPanel.reposition(this.leftPos - BrewingBookPanel.WIDTH - 4, this.topPos);
-			}
+			this.bwt$layout();
+			panel.tick();
 		});
 		this.addRenderableWidget(this.bwt$bookButton);
+		this.bwt$layout();
+		panel.tick();
 	}
 
+	/** Vanilla's recipe book layout: beside the stand on a wide screen, over it on a narrow one. */
 	@Unique
-	private void bwt$updateLayout() {
-		int centered = (this.width - this.imageWidth) / 2;
-		this.leftPos = (BrewingBookClient.isOpen() && this.width >= 379) ? centered + 77 : centered;
+	private void bwt$layout() {
+		boolean open = BrewingBookClient.isOpen();
+		boolean narrow = this.width < BrewingBookPanel.NARROW_WIDTH;
+		this.leftPos = open && !narrow ? 177 + (this.width - this.imageWidth - 200) / 2 : (this.width - this.imageWidth) / 2;
 		this.updateScreenPositions();
+		if (this.bwt$bookButton != null) {
+			this.bwt$bookButton.setPosition(this.leftPos + 135, this.topPos + 35);
+		}
+		if (this.bwt$bookPanel != null) {
+			int bookX = (this.width - BrewingBookPanel.WIDTH) / 2 - (narrow ? 0 : 86);
+			this.bwt$bookPanel.layout(bookX, (this.height - BrewingBookPanel.HEIGHT) / 2, narrow);
+		}
 	}
 
-	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "extractBackground", at = @At("STORE"), ordinal = 0)
+	@ModifyVariable(method = "extractBackground", at = @At("STORE"), ordinal = 0)
 	private int bwt$useLeftPos(int original) {
 		return this.leftPos;
 	}
 
-	@Inject(method = "extractBackground", at = @At("TAIL"))
-	private void bwt$renderBrewingBook(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-		if (this.bwt$bookPanel != null) {
-			this.bwt$bookPanel.render(graphics, graphics.mouseX(), graphics.mouseY());
-			this.bwt$bookPanel.renderGhost(graphics, this.leftPos, this.topPos);
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		BrewingBookPanel panel = this.bwt$bookPanel;
+		if (panel == null || !BrewingBookClient.isOpen()) {
+			super.extractRenderState(graphics);
+			return;
 		}
+		if (!panel.isOverlay()) {
+			this.extractContents(graphics);
+			panel.renderGhost(graphics, this.leftPos, this.topPos);
+		}
+		graphics.nextStratum();
+		panel.render(graphics, graphics.mouseX(), graphics.mouseY());
+		graphics.nextStratum();
+		this.extractCarriedItem(graphics);
+		panel.renderTooltip(graphics, graphics.mouseX(), graphics.mouseY());
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		super.extractRenderState(graphics);
+	protected void containerTick() {
+		super.containerTick();
 		if (this.bwt$bookPanel != null) {
-			this.bwt$bookPanel.renderTooltip(graphics, graphics.mouseX(), graphics.mouseY());
+			this.bwt$bookPanel.tick();
 		}
 	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (this.bwt$bookPanel != null && this.bwt$bookPanel.mouseClicked(event)) {
+		BrewingBookPanel panel = this.bwt$bookPanel;
+		if (panel != null && panel.mouseClicked(event, doubleClick)) {
+			if (!BrewingBookClient.isOpen()) {
+				this.bwt$layout();
+			}
 			return true;
 		}
 		return super.mouseClicked(event, doubleClick);
+	}
+
+	@Override
+	protected boolean hasClickedOutside(double mouseX, double mouseY) {
+		return super.hasClickedOutside(mouseX, mouseY) && (this.bwt$bookPanel == null || !this.bwt$bookPanel.isMouseOver(mouseX, mouseY));
 	}
 
 	@Override
@@ -95,5 +123,22 @@ abstract class BrewingStandRecipeBookMixin extends AbstractContainerScreen<Brewi
 			return true;
 		}
 		return super.keyPressed(event);
+	}
+
+	@Override
+	public boolean charTyped(CharacterEvent event) {
+		if (this.bwt$bookPanel != null && this.bwt$bookPanel.charTyped(event)) {
+			return true;
+		}
+		return super.charTyped(event);
+	}
+
+	@Override
+	public void removed() {
+		super.removed();
+		if (this.bwt$bookPanel != null) {
+			this.bwt$bookPanel.onClosed();
+			BrewingBookClient.clearPanel(this.bwt$bookPanel);
+		}
 	}
 }

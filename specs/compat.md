@@ -74,12 +74,14 @@ Names added:
 
 ### Recipe viewers
 
-Our three special recipes (`bubbas_totems_artifacts:relic_shreds`, `bubbas_infused_gems:socket`, and `bubbas_infused_gems:invert_gem`) are documented for recipe viewers with zero runtime dependencies:
+Our three special recipes (`bubbas_totems_artifacts:relic_shreds`, `bubbas_infused_gems:socket`, `bubbas_infused_gems:invert_gem`) are explained to recipe viewers without depending on any of them. Both viewers are declared in `fabric.mod.json` `suggests` and as `modrinth_optional=jei,emi` (`specs/releasing.md`). Our own Brewing Stand book shows every brewing recipe, inversion included ([world-tweaks/brewing-book.md](world-tweaks/brewing-book.md)).
 
-- **JEI plugins** (optional `clientCompileOnly` against `mezz.jei:jei-26.4-fabric-api:32.5.0.10`, registered via `jei_mod_plugin` entrypoint so they load only when JEI — or an REI/EMI JEI bridge — is installed):
-  - `TotemsJeiPlugin`: info page on `Relics.RELIC_MAP_SHRED` explaining how to combine matching Relic Map Shreds in a crafting grid or Crafter.
-  - `InfusedGemsJeiPlugin`: info pages on `ModItems.GEM` explaining Smithing Table socketing (no template) + Grindstone extraction and Brewing Stand inversion, plus a visual Brewing Stand recipe for Gem + Fermented Spider Eye.
-- **EMI JSON info pages** (pure data-driven `assets/<modid>/emi/recipe/additions/*.json` using `emi:info`, sharing the same translation keys): `relic_shreds.json` (`bubbas_totems_artifacts`), `socket_gem.json`, and `invert_gem.json` (`bubbas_infused_gems`).
+- **JEI** (`jei_mod_plugin` entrypoints, compiled against `mezz.jei:jei-26.4-fabric-api:32.5.0.10` with `clientCompileOnly`, from the BlameJared maven declared in `gradle/fabric-mod.gradle`; Fabric only loads the entrypoint when JEI is installed):
+  - `TotemsJeiPlugin`: an information page on the Relic Map Shred (combine shreds of one vault in any crafting grid or a Crafter).
+  - `InfusedGemsJeiPlugin`: information pages on the gem (socketing at a Smithing Table, removing at a Grindstone, inversion at a Brewing Stand) and one brewing recipe showing a real inversion: `GemInversion.sampleInput()` (Speed, Infusion VI, strongest, Strength bonus, Hunger) with a Fermented Spider Eye, to `GemInversion.invert` of it.
+- **EMI** reads JSON recipe additions only from the `emi` namespace (its `EmiDataLoader` skips every other namespace), so ours live at `assets/emi/recipe/additions/<modid>/`: `bubbas_totems_artifacts/relic_shreds.json`, `bubbas_infused_gems/socket_gem.json` and `invert_gem.json`, each an `emi:info` page using the same lang keys as JEI.
+- **Both installed:** EMI only reads JEI plugins when JEI itself is installed (its JEMI bridge); there is no bridge for EMI alone. JEMI copies JEI's information pages, so with both our JEI plugins skip their information pages when `emi` is loaded and EMI's own JSON pages show them once. JEI's own overlay then lacks them (EMI is the one players see when both are in). JEMI doesn't copy brewing recipes into EMI's brewing category, so the inversion example shows only in JEI.
+- Not run with either viewer yet (neither is in the owner's profile): `python3 tools/compat-test.py bubbas_infused_gems jei emi --client=<part>` is the check before release.
 
 ## Our own mods together
 

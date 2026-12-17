@@ -6,8 +6,9 @@ import java.util.List;
 import io.github.bubba8587.bubbas_world_tweaks.brewing.BrewingBook;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import org.jspecify.annotations.Nullable;
 
-/** Client-side state for the Brewing Stand recipe book: synced recipes, open toggle, active tab, and brewable filter. */
+/** Brewing Stand recipe book, client state: the synced catalog, open, tab and brewable filter. */
 public final class BrewingBookClient {
 	public enum Tab {
 		ALL,
@@ -16,21 +17,33 @@ public final class BrewingBookClient {
 	}
 
 	private static List<BrewingBook.Entry> entries = List.of();
+	private static int version;
 	private static boolean open;
 	private static Tab tab = Tab.ALL;
 	private static boolean brewableOnly;
+	private static @Nullable BrewingBookPanel panel;
 
 	private BrewingBookClient() {
 	}
 
 	public static void initialize() {
 		ClientPlayNetworking.registerGlobalReceiver(BrewingBook.SyncPayload.TYPE, (payload, context) ->
-				context.client().execute(() -> entries = List.copyOf(payload.entries())));
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> entries = List.of());
+				context.client().execute(() -> setEntries(payload.entries())));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> setEntries(List.of()));
 	}
 
 	public static List<BrewingBook.Entry> entries() {
 		return entries;
+	}
+
+	private static void setEntries(List<BrewingBook.Entry> value) {
+		entries = List.copyOf(value);
+		version++;
+	}
+
+	/** Bumped on every catalog sync, so an open book refreshes. */
+	public static int version() {
+		return version;
 	}
 
 	public static boolean isOpen() {
@@ -59,5 +72,20 @@ public final class BrewingBookClient {
 
 	public static void toggleBrewableOnly() {
 		brewableOnly = !brewableOnly;
+	}
+
+	/** The open Brewing Stand's book, if any (client tests read it). */
+	public static @Nullable BrewingBookPanel panel() {
+		return panel;
+	}
+
+	public static void setPanel(BrewingBookPanel value) {
+		panel = value;
+	}
+
+	public static void clearPanel(BrewingBookPanel value) {
+		if (panel == value) {
+			panel = null;
+		}
 	}
 }

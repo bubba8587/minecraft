@@ -5,13 +5,11 @@ apply from: rootProject.file('gradle/fabric-mod.gradle')
 
 // Requires Bubba's Reworked Beacons (specs/reworked-beacons.md, "Payload API") and World Tweaks (B22 oneModSet;
 // fabric.mod.json depends, which also puts them on the dev game's classpath: gradle/bubbas-deps.gradle). Compiled
-// against Reworked Beacons' API; compat/GemBeaconPayload is its payload entrypoint.
-repositories {
-	maven { url = 'https://maven.blamejared.com/' }
-}
-
+// against Reworked Beacons' API (compat/GemBeaconPayload is its payload entrypoint) and World Tweaks' api/SampledBrewingRecipe.
 dependencies {
 	compileOnly project(':bubbas_reworked_beacons')
+	compileOnly project(':bubbas_world_tweaks')
 	clientCompileOnly 'mezz.jei:jei-26.4-fabric-api:32.5.0.10'
 	gametestCompileOnly project(':bubbas_reworked_beacons')
+	gametestCompileOnly project(':bubbas_world_tweaks')
 }

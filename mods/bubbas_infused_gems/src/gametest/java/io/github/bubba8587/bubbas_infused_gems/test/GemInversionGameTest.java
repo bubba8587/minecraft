@@ -95,4 +95,33 @@ public class GemInversionGameTest {
 		});
 	}
 
+	/**
+	 * World Tweaks' brewing book shows inversion with a gem that really inverts and its real result, stews with their
+	 * effects, and a click with a plain gem moves nothing.
+	 */
+	@GameTest
+	public void brewingBookShowsRealGemBrews(GameTestHelper helper) {
+		var server = helper.getLevel().getServer();
+		var entries = io.github.bubba8587.bubbas_world_tweaks.brewing.BrewingBook.collectRecipes(server);
+		var invert = entries.stream().filter(e -> e.recipeId().getPath().equals("invert_gem")).findFirst().orElse(null);
+		check(helper, invert != null, "invert_gem is missing from the brewing book");
+		check(helper, GemInversion.canInvert(invert.input()), "the book's inversion sample does not invert");
+		check(helper, ItemStack.matches(invert.output(), GemInversion.invert(invert.input())), "the book shows another inversion result");
+		var stew = entries.stream().filter(e -> e.input().is(Items.SUSPICIOUS_STEW)).findFirst().orElse(null);
+		check(helper, stew != null && stew.input().has(net.minecraft.core.component.DataComponents.SUSPICIOUS_STEW_EFFECTS),
+				"stew infusions show a plain stew: " + (stew == null ? "none" : stew.input()));
+		check(helper, stew.output().has(ModComponents.INFUSED_GEM), "a stew infusion shows a gem with no infusion: " + stew.output());
+
+		BlockPos pos = new BlockPos(1, 1, 1);
+		helper.setBlock(pos, Blocks.BREWING_STAND);
+		BrewingStandBlockEntity stand = helper.getBlockEntity(pos, BrewingStandBlockEntity.class);
+		var player = helper.makeMockServerPlayerInLevel();
+		player.openMenu(stand);
+		player.getInventory().add(new ItemStack(io.github.bubba8587.bubbas_infused_gems.registry.ModItems.GEM));
+		player.getInventory().add(new ItemStack(Items.FERMENTED_SPIDER_EYE));
+		check(helper, !io.github.bubba8587.bubbas_world_tweaks.brewing.BrewingBook.fillMenu(player, server, invert.recipeId(), false),
+				"a plain gem was moved for inversion");
+		check(helper, stand.getItem(0).isEmpty() && stand.getItem(3).isEmpty(), "the stand should stay empty");
+		helper.succeed();
+	}
 }

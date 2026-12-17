@@ -78,6 +78,7 @@ side: client and server
 - Requires [[Bubba's Reworked Beacons]]: a Gem can be placed in a beacon, which gives the gem's effects to every living thing in its area; the beacon then does not take the plain base-gem payments (see [[Gem Effects#In beacons]]).
 - Requires [[Bubba's World Tweaks]]: gems turn up in its [[Lava Fishing|lava fishing]] treasure.
 - Mods that also give armor effects (such as trim-effect mods) can be installed alongside it; how their effects combine with gem effects has not been checked.
+- With JEI or EMI installed, the gem has pages explaining socketing and inversion, and JEI shows an inversion at the Brewing Stand. Neither is needed.
 
 ## See also
 

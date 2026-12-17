@@ -27,6 +27,7 @@ Other golem ideas pitched to the owner and not picked (2026-11-27/28): magma gol
 - [The Glimmer](glimmer.md): a golden-yellow light-settling Allay variant that seeks open overhead space in dark rooms and ramps up to full light level 15.
 - [Biome bands](biome-bands.md): savanna, jungle, ice spikes and frozen oceans turn up less often (the warm and frozen climate bands narrowed); desert and badlands as vanilla.
 - [Extra inventory rows](inventory-rows.md): two more rows of player inventory, shown on every container screen and in creative.
+- [Brewing Stand recipe book](brewing-book.md): vanilla's recipe book on the Brewing Stand, with tabs, search, a brewable filter, click to fill and ghost slots.
 - [Milestone test objectives](tests.md).
 
 ## Open (owner)

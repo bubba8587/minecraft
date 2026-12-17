@@ -81,6 +81,12 @@ side: client and server
 
 - 2 more rows of inventory (45 slots plus the hotbar), on every container screen and in creative.
 
+## Brewing recipe book
+
+*Main article: [[Brewing Recipe Book]]*
+
+- A recipe book on the Brewing Stand screen listing every brewing recipe, modded ones included, with tabs, search and a brewable filter; a click fills the stand.
+
 ## Golems
 
 - Built like vanilla golems, with a carved pumpkin or jack o'lantern; none spawn naturally.
