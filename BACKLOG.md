@@ -45,7 +45,6 @@ Each with the default that stands until the owner says otherwise.
 
 ## Parked by the owner
 
-- **Slime merging** (decent idea, not now): slimes that bump into each other merge.
 - **Not now (2026-11-24):** World Tweaks environment ideas (rain puddles, mudslides, sandstorms, mountain wind, avalanches); calming sleepers with a "lull" game event tag; the Grave Talisman as a rare find on sleepers; mob spawner tweaks.
 - **An inventory screen for gems** (2026-11-25; `/gems` covers it for now): beside the 4 armor slots, 12 rows (3 per piece, one per socket) with blank outlines for empty sockets, plus a recessed summary panel of the combined effects.
 - **Silence on a weapon** ("quiet kills", deafening players) and **Breeze on a weapon** (revisit after playtesting): `docs/research/effect-gems-strength-proposal.md` Q20/Q21.
