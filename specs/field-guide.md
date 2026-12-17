@@ -61,6 +61,15 @@ The reader never sees a "finished" spread first: they meet one page, often with 
 - **The whole book:** `python3 tools/posters/book.py flatplan` lays every page in order (built pages as art, the rest as labelled slots, links underneath). Check a change there too: neighbouring openings differ, chapter openers stand out, and each link's two halves exist.
 - **Some of it is meant to be missing.** A "?" whose answer is in a page not yet made is not a defect to fill in; it is the book working.
 
+## The Beginning (owner: a long-running project; the secret at the end of the book)
+
+The Beginning is the book's Far Shore: met at the very start, understood only at the end, and the place where the rest of the book's half-seen things resolve (owner: it "should neatly wrap up the entire modpack's lore"). Direction, to grow with the dimension itself (`specs/totems-artifacts/the-beginning.md`):
+- **Seen first, understood last.** The front old-book page (p.3) shows the sanctuary before the reader can know what it is; the chapter's own pages unlock last and reread the front page.
+- **The book is the ring.** The sanctuary's 11 plinths and Heart Altar are the book's 12 artifacts, each already taught on its own page; the Beginning's pages draw the ring with each plinth pointing back to where its totem was found, so finishing the ring is finishing the book.
+- **Fragments before the chapter.** Ruined gates (5 to 7 of 14 runes) appear as fogged fragments on the Wide World pages; the reader collects the method, never a pattern (patterns are per world, so the book can only teach how to read one).
+- **Never spelled out:** the double-back (a dimension's pattern appears inside the Beginning, carried home by hand), Finality's fifth bridge behind the North Gate, and Unending's price are hinted in pictures and cipher, as the manual hides its own ending.
+- **Lore comes from the owner.** No story is invented for the book; until the owner gives one, the world's own objects (the totems, the gates, the four dimensions) and the previous owner's notes carry it.
+
 ## Type
 
 - Titles: **Oranienbaum** (condensed high-contrast serif, OFL), the corner and gutter titles; **IM Fell English** (OFL) on old-book pages. Each is bundled in `tools/posters/assets/fonts/` with its licence when a page first uses it, like Reenie Beanie.
