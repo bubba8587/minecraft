@@ -94,6 +94,7 @@
   "structure.minecraft.village_taiga": "Taiga Village",
   "item.bubbas_totems_artifacts.totem_of_seeking.found": "Found: %s/%s",
   "message.bubbas_totems_artifacts.seeking_found": "Found: %s (%s/%s)",
+  "jei.bubbas_totems_artifacts.relic_shreds": "Combine two or more Relic Map Shreds from the same Relic Vault in any crafting grid (or Crafter) to piece the map together. Once complete, use it to reveal the Relic Map and its rune code.",
   "advancements.bubbas_totems_artifacts.root.title": "Totems & Artifacts",
   "advancements.bubbas_totems_artifacts.root.description": "Find a totem or the Grave Talisman",
   "advancements.bubbas_totems_artifacts.grave_talisman.title": "Dead Reckoning",

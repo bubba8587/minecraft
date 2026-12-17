@@ -31,6 +31,9 @@
 			"io.github.bubba8587.bubbas_totems_artifacts.compat.HerdingBeaconPayload",
 			"io.github.bubba8587.bubbas_totems_artifacts.compat.ClearSkiesBeaconPayload",
 			"io.github.bubba8587.bubbas_totems_artifacts.compat.NorthWindBeaconPayload"
+		],
+		"jei_mod_plugin": [
+			"io.github.bubba8587.bubbas_totems_artifacts.client.compat.TotemsJeiPlugin"
 		]
 	},
 	"mixins": [

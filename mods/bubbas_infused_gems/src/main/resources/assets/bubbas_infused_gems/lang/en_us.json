@@ -66,6 +66,8 @@
 	"tag.item.bubbas_infused_gems.socketable_armor": "Socketable Armor",
 	"tag.item.bubbas_infused_gems.socketable_weapons": "Socketable Weapons",
 	"tag.item.bubbas_infused_gems.not_socketable": "Not Socketable",
+	"jei.bubbas_infused_gems.socket": "Socket a finished Gem into armor or a weapon at a Smithing Table (no template needed). Use a Grindstone to strip socketed gems back out.",
+	"jei.bubbas_infused_gems.invert": "Brew a finished Gem that has a drawback with a Fermented Spider Eye at a Brewing Stand to invert its main effect and drawback.",
 	"advancements.bubbas_infused_gems.root.title": "Infused Gems",
 	"advancements.bubbas_infused_gems.root.description": "Get an Infused Gem, brewed from a potion and a base gem",
 	"advancements.bubbas_infused_gems.enchant.title": "Cut Above the Rest",

@@ -24,6 +24,9 @@
 		],
 		"bubbas_reworked_beacons:payload": [
 			"io.github.bubba8587.bubbas_infused_gems.compat.GemBeaconPayload"
+		],
+		"jei_mod_plugin": [
+			"io.github.bubba8587.bubbas_infused_gems.client.compat.InfusedGemsJeiPlugin"
 		]
 	},
 	"mixins": [

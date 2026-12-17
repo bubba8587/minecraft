@@ -74,12 +74,12 @@ Names added:
 
 ### Recipe viewers
 
-None is in the owner's profile, so nothing could be run. From reading our recipes:
+Our three special recipes (`bubbas_totems_artifacts:relic_shreds`, `bubbas_infused_gems:socket`, and `bubbas_infused_gems:invert_gem`) are documented for recipe viewers with zero runtime dependencies:
 
-- `bubbas_totems_artifacts:relic_shreds` (`RelicShredRecipe`, a `CustomRecipe`: combining relic map shreds) is a special crafting recipe. Recipe viewers generally skip special recipes, so it won't show.
-- `bubbas_infused_gems:socket` (`SocketRecipe`, smithing with no template, `isSpecial` true, output worked out from the inputs) probably shows badly or not at all.
-- `bubbas_infused_gems:invert_gem` (`InvertGemRecipe`, a 26.3 `BrewingRecipe` whose result depends on the gem) probably shows a gem going to a gem.
-- **Later:** run with EMI (and JEI) loaded. If they're missing, add a small soft-dependency plugin per viewer, or EMI's info pages, showing an example. That's more than an easy win without the viewer APIs at hand.
+- **JEI plugins** (optional `clientCompileOnly` against `mezz.jei:jei-26.4-fabric-api:32.5.0.10`, registered via `jei_mod_plugin` entrypoint so they load only when JEI — or an REI/EMI JEI bridge — is installed):
+  - `TotemsJeiPlugin`: info page on `Relics.RELIC_MAP_SHRED` explaining how to combine matching Relic Map Shreds in a crafting grid or Crafter.
+  - `InfusedGemsJeiPlugin`: info pages on `ModItems.GEM` explaining Smithing Table socketing (no template) + Grindstone extraction and Brewing Stand inversion, plus a visual Brewing Stand recipe for Gem + Fermented Spider Eye.
+- **EMI JSON info pages** (pure data-driven `assets/<modid>/emi/recipe/additions/*.json` using `emi:info`, sharing the same translation keys): `relic_shreds.json` (`bubbas_totems_artifacts`), `socket_gem.json`, and `invert_gem.json` (`bubbas_infused_gems`).
 
 ## Our own mods together
 

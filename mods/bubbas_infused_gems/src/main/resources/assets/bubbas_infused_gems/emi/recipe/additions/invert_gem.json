@@ -1,0 +1,7 @@
+{
+  "type": "emi:info",
+  "stacks": [
+    "item:bubbas_infused_gems:gem"
+  ],
+  "text": "jei.bubbas_infused_gems.invert"
+}
