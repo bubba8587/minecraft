@@ -5,6 +5,7 @@
     python3 tools/posters/book.py                    print the running order
     python3 tools/posters/book.py flatplan           the whole book on one sheet: build/posters/book/flatplan.png
     python3 tools/posters/book.py states <subject>   one spread as the reader can meet it: left only, right only, both
+    python3 tools/posters/book.py pdf                every built spread in running order: build/posters/book/field_guide.pdf
 """
 from __future__ import annotations
 
@@ -153,6 +154,17 @@ def flatplan() -> Path:
     return path
 
 
+def pdf() -> Path:
+    """The built spreads in running order, one spread a page; pages not yet made are left out."""
+    from PIL import Image
+    spreads = [Image.open(POSTERS / f"{e.out}_poster.png").convert("RGB").resize((2880, 1860), Image.LANCZOS)
+               for e in RUNNING if e.out and (POSTERS / f"{e.out}_poster.png").exists()]
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / "field_guide.pdf"
+    spreads[0].save(path, save_all=True, append_images=spreads[1:], resolution=150, quality=85)
+    return path
+
+
 def _wrap(text: str, width: int) -> list[str]:
     out, line = [], ""
     for w in text.split():
@@ -167,6 +179,9 @@ def _wrap(text: str, width: int) -> list[str]:
 def main() -> int:
     if sys.argv[1:2] == ["flatplan"]:
         print(flatplan())
+        return 0
+    if sys.argv[1:2] == ["pdf"]:
+        print(pdf())
         return 0
     if sys.argv[1:2] == ["states"]:
         for path in states(sys.argv[2]):
