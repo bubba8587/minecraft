@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # dte:A3,C8
-"""Field guide spread, pages 12-13: the Amethyst Golem (specs/posters.md "Field guides").
+"""Field guide spread: the Amethyst Golem, the Helpers chapter opener (specs/posters.md "Field guides").
 
 Layers, all true to specs/world-tweaks/amethyst-golem.md and client/golem/AmethystGolemAnimations:
   pictures   record (empty-hand click to start, again to stop), sing on its jukebox, tune, build, dance to a disc;
@@ -26,8 +26,10 @@ sys.path.insert(0, str(HERE / "model3d"))
 
 from tunic_stoker import _b64_png, _sga_img_tag, _vanilla_item_uri  # noqa: E402
 from browser import chrome  # noqa: E402
+import book  # noqa: E402
 import guidebook as gb  # noqa: E402
 
+PAGES = book.pages("amethyst")
 NOTES: list = []  # this spread's secrets are in its pictures
 
 INK = "#232030"
@@ -131,7 +133,7 @@ def build_amethyst_html(R: dict[str, str], B: dict[str, str], I: dict[str, str])
     beat_x = [70, 290, 510]  # three golems, three jukeboxes
 
     return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8" /><title>Amethyst Golem, pages 12-13</title>
+<html lang="en"><head><meta charset="utf-8" /><title>Amethyst Golem, pages {PAGES[0]}-{PAGES[1]}</title>
 <style>
   * {{ box-sizing:border-box; margin:0; padding:0; }}
   html, body {{ width:1920px; height:1240px; overflow:hidden; background:#141318; color:{INK};
@@ -164,7 +166,7 @@ def build_amethyst_html(R: dict[str, str], B: dict[str, str], I: dict[str, str])
 <div class="booklet">
   <div class="gutter"></div>
 
-  <!-- ===== PAGE 12: what it is ===== -->
+  <!-- ===== left page: what it is ===== -->
   <section class="page">
     <div class="trim" style="top:0"></div><div class="trim" style="bottom:0"></div>
     <div class="abs" style="left:150px; top:34px;">
@@ -219,10 +221,10 @@ def build_amethyst_html(R: dict[str, str], B: dict[str, str], I: dict[str, str])
     </div>
 
     <svg class="corner" style="left:0;" viewBox="0 0 96 96"><polygon points="0,0 96,96 0,96" fill="#9EB2C8" stroke="#242834" stroke-width="3"/>
-      <text x="30" y="80" text-anchor="middle" font-size="34" font-weight="900" fill="#fff" stroke="#242834" stroke-width="5" paint-order="stroke">12</text></svg>
+      <text x="30" y="80" text-anchor="middle" font-size="34" font-weight="900" fill="#fff" stroke="#242834" stroke-width="5" paint-order="stroke">{PAGES[0]}</text></svg>
   </section>
 
-  <!-- ===== PAGE 13: what it does ===== -->
+  <!-- ===== right page: what it does ===== -->
   <section class="page">
     <div class="trim" style="top:0"></div><div class="trim" style="bottom:0"></div>
 
@@ -272,7 +274,7 @@ def build_amethyst_html(R: dict[str, str], B: dict[str, str], I: dict[str, str])
     </div>
 
     <svg class="corner" style="right:0;" viewBox="0 0 96 96"><polygon points="96,0 96,96 0,96" fill="#9EB2C8" stroke="#242834" stroke-width="3"/>
-      <text x="66" y="80" text-anchor="middle" font-size="34" font-weight="900" fill="#fff" stroke="#242834" stroke-width="5" paint-order="stroke">13</text></svg>
+      <text x="66" y="80" text-anchor="middle" font-size="34" font-weight="900" fill="#fff" stroke="#242834" stroke-width="5" paint-order="stroke">{PAGES[1]}</text></svg>
   </section>
 </div>
 {gb.render_notes(NOTES)}

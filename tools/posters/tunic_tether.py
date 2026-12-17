@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # dte:A3,C8
-"""Field guide spread, pages 18-19: the Tether Golem (specs/posters.md "Field guides").
+"""Field guide spread: the Tether Golem (specs/posters.md "Field guides"; specs/field-guide.md: a corner title).
 
 Layers, all true to specs/world-tweaks/tether-golem.md, WorldTweaksTuning.TETHER_*, TetherGolem.mobInteract and
 client/golem/tether/TetherGolemModel.setupAnim:
@@ -23,9 +23,15 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 sys.path.insert(0, str(HERE / "model3d"))
+sys.path.insert(0, str(HERE))
 
 import vanilla_jar  # noqa: E402
+import book  # noqa: E402
 import guidekit as gk  # noqa: E402
+from tunic_stoker import title_css  # noqa: E402
+
+PAGES = book.pages("tether")
+LINKS: dict = {}
 
 NOTES: list = []  # a helper: its page teaches, it keeps no secrets
 
@@ -82,17 +88,20 @@ def left_page(R: dict, B: dict, I: dict) -> str:
     m = gk.mouse(T)
     sm = gk.mouse(T, sneak=True)
     return f"""
-    {gk.ribbon("TETHER GOLEM", T)}
-    {gk.blurb("TETHER GOLEM", "Little lodestone that follows you into the dark. Always knows the way home.", 56, 150, 400)}
-    <div class="abs" style="left:60px; top:352px; width:440px;">
+    <div class="abs" style="left:60px; top:104px; width:440px;">
       {c(["IT FLOATS AND NEVER FALLS", "IT BREATHES UNDER WATER", "IT NEVER CROSSES [LAVA]", "BEHIND IT A LINE OF LIGHT",
           "RUNS BACK TO ITS [LODESTONE]", "ITS BANDS SPIN FAST AS IT FOLLOWS"])}
     </div>
 
     <svg class="abs" style="left:0; top:0;" width="918" height="1172" viewBox="0 0 918 1172">
-      <circle cx="676" cy="356" r="196" fill="#E4F0F8" stroke="{T.accent}" stroke-width="2.2" stroke-dasharray="10,7"/>
+      <circle cx="676" cy="336" r="196" fill="#E4F0F8" stroke="{T.accent}" stroke-width="2.2" stroke-dasharray="10,7"/>
     </svg>
-    {hover(B, R['tether_follow_a'], 604, 380, 144, 180, 24)}
+    {hover(B, R['tether_follow_a'], 604, 360, 144, 180, 24)}
+
+    <!-- corner title -->
+    <div class="abs oran" style="left:58px; top:460px; color:{T.ink};">
+      <div style="font-size:34px; letter-spacing:2px; margin-left:3px;">THE</div>
+      <div style="font-size:80px; letter-spacing:1px; margin-top:-2px;">TETHER GOLEM</div></div>
 
     <div class="strip" style="left:56px; top:640px; width:806px; height:62px;">
       {gk.heart_row(10, T.ink)}
@@ -177,8 +186,8 @@ def render_tether_poster(out_png: Path = REPO / "build/posters/tether_golem_post
     B = {k: gk.block(k) for k in ("lodestone", "carved_pumpkin_iso", "stone_iso")}
     I = {k: gk.item(k) for k in ("clock_00", "lead", "oak_boat", "lava_bucket", "water_bucket")}
     I["steve"] = steve_face()
-    html = gk.spread("Tether Golem", T, (18, 19), left_page(R, B, I), right_page(R, B, I), NOTES)
-    return gk.render_spread(html, out_png)
+    html = gk.spread("Tether Golem", T, PAGES, left_page(R, B, I), right_page(R, B, I), NOTES)
+    return gk.render_spread(html.replace("</head>", title_css() + "</head>", 1), out_png)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # dte:A3,C8
-"""Field guide spread, pages 14-15: the Stoker Golem (specs/posters.md "Field guides").
+"""Field guide spread: the Stoker Golem (specs/posters.md "Field guides"; specs/field-guide.md: no title, the page
+continues the Helpers chapter and only its name card names it).
 
 Layers, all true to specs/world-tweaks/stoker-golem.md, WorldTweaksTuning.STOKER_* and client/golem/stoker/StokerGolemAnimations:
   pictures   one round (rummage in a chest, carry, stoke a furnace with its own door open), which furnace gets what,
@@ -8,7 +9,8 @@ Layers, all true to specs/world-tweaks/stoker-golem.md, WorldTweaksTuning.STOKER
   details    every pose is the animation's own (model3d/poses_stoker.py); 10 hearts; 32 blocks; 16 a trip;
              6 blocks round home; built from a carved pumpkin on chiseled polished blackstone;
   no secrets a helper, so the page teaches warmly and invents no mystery;
-  cipher     enchanting-table text that says real things to whoever decodes it.
+  cipher     enchanting-table text that says real things to whoever decodes it;
+  links      a Soulfire Lava bucket in its fuel row, tab to Soulfire (LINKS).
 
 Also re-exports the shared sga helpers (other spreads import them from here).
 """
@@ -20,10 +22,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "tools"))
+sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "model3d"))
 
 from sga import _b64_png, _img_data_url, _vanilla_item_uri, _sga_text_uri, _sga_img_tag  # noqa: E402,F401
+import book  # noqa: E402
 import guidekit as gk  # noqa: E402
+
+PAGES = book.pages("stoker")
+LINKS = {"stoker_soul_lava": "soulfire"}
+TWEAKS = REPO / "mods/bubbas_world_tweaks/src/main/resources/assets/bubbas_world_tweaks/textures"
 
 NOTES: list = []  # a helper: its page teaches, it keeps no secrets
 
@@ -46,6 +54,21 @@ def mark(ok: bool, s: int = 30) -> str:
             f'<path d="M10,10 L20,20 M20,10 L10,20" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg>')
 
 
+def page_tab(n: int, ink: str = "#2A2024") -> str:
+    """The manual's cross-reference: a little page with its number and a pointer."""
+    return (f'<span style="display:inline-flex; align-items:center; gap:2px; font:900 15px Liberation Sans; color:{ink};">'
+            f'<span style="border:2px solid {ink}; border-radius:3px; padding:0 4px; background:#fff;">{n}</span>'
+            f'<svg width="9" height="12" viewBox="0 0 9 12"><polygon points="0,0 9,6 0,12" fill="{ink}"/></svg></span>')
+
+
+def title_css() -> str:
+    """Oranienbaum (OFL, assets/fonts) embedded for the book's titles and labels."""
+    import base64
+    data = base64.b64encode((HERE / "assets/fonts/Oranienbaum-Regular.ttf").read_bytes()).decode("ascii")
+    return ("<style>@font-face { font-family:'Oranienbaum'; src:url(data:font/ttf;base64," + data + ") format('truetype'); }"
+            ".oran { font-family:'Oranienbaum',serif; line-height:1; white-space:nowrap; }</style>")
+
+
 def flame(s: int = 34) -> str:
     """Burned: a flame."""
     return (f'<svg width="{s}" height="{s}" viewBox="0 0 34 34"><path d="M17,3 C21,10 28,13 27,22 C26,29 21,32 17,32 C12,32 7,29 7,22 '
@@ -57,17 +80,16 @@ def left_page(R: dict, B: dict, I: dict) -> str:
     c = lambda lines, col=T.deep: gk.cipher(lines, col)  # noqa: E731
     arrow = gk.arrow(T.accent)
     return f"""
-    {gk.ribbon("STOKER GOLEM", T)}
-    {gk.blurb("STOKER GOLEM", "Furnace on stubby legs that tends the furnaces near it. Never burns a log it could cook.", 56, 150, 400)}
-    <div class="abs" style="left:60px; top:368px; width:440px;">
+    {gk.blurb("STOKER GOLEM", "Furnace on stubby legs that tends the furnaces near it. Never burns a log it could cook.", 56, 72, 400)}
+    <div class="abs" style="left:60px; top:318px; width:440px;">
       {c(["A WALKING FURNACE", "IT WORKS EVERY [FURNACE]", "[SMOKER] AND [BLAST FURNACE]", "NEAR IT FROM THE [CHESTS]", "FIRE CANNOT HURT IT",
           "SMOKE RISES FROM ITS CROWN", "WHILE ITS DOOR GLOWS", "IT DROPS ONLY WHAT IT CARRIES"])}
     </div>
 
     <svg class="abs" style="left:0; top:0;" width="918" height="1172" viewBox="0 0 918 1172">
-      <circle cx="668" cy="372" r="196" fill="#FBE6D2" stroke="{T.accent}" stroke-width="2.2" stroke-dasharray="10,7"/>
+      <circle cx="668" cy="352" r="196" fill="#FBE6D2" stroke="{T.accent}" stroke-width="2.2" stroke-dasharray="10,7"/>
     </svg>
-    {gk.img(R['stoker_idle'][0], 568, 184, 210, z=6)}
+    {gk.img(R['stoker_idle'][0], 568, 164, 210, z=6)}
 
     <div class="strip" style="left:56px; top:640px; width:806px; height:62px;">
       {gk.heart_row(10, T.ink)}
@@ -100,7 +122,9 @@ def right_page(R: dict, B: dict, I: dict) -> str:
     row = lambda icon, dest, label, top: (  # noqa: E731
         f'<div class="abs" style="left:26px; top:{top}px; display:flex; align-items:center; gap:12px;">{icon}{gk.arrow(T.accent, 42)}'
         f'<img class="px" src="{B[dest][0]}" style="width:56px;" /><span style="margin-left:6px;">{c([label], SLATE)}</span></div>')
-    fuels = "".join(f'<img class="px" src="{I[k]}" style="width:40px;" />' for k in ("coal", "charcoal", "blaze_rod", "lava_bucket", "stick"))
+    fuel = lambda k: f'<img class="px" src="{I[k]}" style="width:36px;" />'  # noqa: E731
+    fuels = ("".join(fuel(k) for k in ("coal", "charcoal", "blaze_rod", "lava_bucket", "soul_lava_bucket"))
+             + page_tab(book.page("soulfire")) + fuel("stick"))
     return f"""
     {gk.card(40, 40, 838, 452, "ONE TRIP", f'<img class="px" src="{I["raw_iron"]}" style="width:22px;" />', overflow=True, body=f'''
       <div class="abs" style="left:26px; top:54px;">{c(["UP TO SIXTEEN FROM A [CHEST]", "THEN A DIFFERENT ITEM NEXT"])}</div>
@@ -123,7 +147,7 @@ def right_page(R: dict, B: dict, I: dict) -> str:
       <div class="abs" style="left:26px; top:252px;">{c(["A BUSY [SMOKER] SENDS", "FOOD TO A [FURNACE]"], SLATE)}</div>''')}
 
     {gk.card(474, 520, 404, 330, "FUEL", f'<img class="px" src="{I["coal"]}" style="width:22px;" />', body=f'''
-      <div class="abs" style="left:26px; top:58px; display:flex; gap:8px; align-items:center;">{fuels}{flame()}</div>
+      <div class="abs" style="left:22px; top:60px; display:flex; gap:7px; align-items:center;">{fuels}{flame(32)}</div>
       <div class="abs" style="left:26px; top:112px;">{c(["ONLY WHAT CANNOT COOK", "IS BURNED AND ONLY", "ENOUGH TO FINISH"])}</div>
       <div class="abs" style="left:26px; top:232px; display:flex; gap:12px; align-items:center;">
         <img class="px" src="{B['oak_log'][0]}" style="width:52px;" />{gk.arrow(T.accent, 46)}<img class="px" src="{I['charcoal']}" style="width:44px;" />
@@ -150,7 +174,8 @@ def render_stoker_poster(out_png: Path) -> Path:
     B = {k: gk.block(k) for k in ("carved_pumpkin", "chiseled_polished_blackstone", "chest", "copper_chest", "barrel",
                                   "furnace_on", "smoker_on", "blast_furnace_on", "oak_log", "cobblestone", "stone", "smooth_stone")}
     I = {k: gk.item(k) for k in ("raw_iron", "beef", "coal", "charcoal", "blaze_rod", "lava_bucket", "stick")}
-    html = gk.spread("Stoker Golem", T, (14, 15), left_page(R, B, I), right_page(R, B, I), NOTES)
+    I["soul_lava_bucket"] = gk.b64(TWEAKS / "item/soulfire_lava_bucket.png")
+    html = gk.spread("Stoker Golem", T, PAGES, left_page(R, B, I), right_page(R, B, I), NOTES)
     return gk.render_spread(html, out_png)
 
 
