@@ -36,7 +36,7 @@ import vanilla_jar  # noqa: E402
 PAGES = book.pages("totems")
 LINKS = {"warding_captain": "wither_captain", "warding_piglin": "boss_piglin", "warding_sleepers": "undead",
          "talisman_glow": "undead", "crypt_warding": "graveyards", "pedestal_statue": "relic_vaults",
-         "keeping_soulfire": "soulfire"}
+         "keeping_soulfire": "soulfire", "fortification_blast": "creepers_drowned"}
 
 NOTES: list = []
 
@@ -166,6 +166,12 @@ def catalog_entry(e: tuple[str, str, str, str]) -> str:
         aside = (f'<div class="abs" style="left:70px; top:84px; display:flex; align-items:flex-end; gap:8px;">'
                  f'<img src="{sk}" style="width:84px;" />{page_tab("undead")}</div>')
         return entry(icon, *e[1:], aside=aside, height=150)
+    if tex == "totem_of_fortification":
+        face = _uri(vanilla_jar.open_image("textures/entity/creeper/creeper.png").convert("RGBA").crop((8, 8, 16, 16)))
+        aside = (f'<div class="abs" style="left:236px; top:-6px; display:flex; align-items:center; gap:4px;">'
+                 f'<img class="px" src="{face}" style="width:28px;" /><span class="num" style="font-size:24px; color:{T.ink};">?</span>'
+                 f'{page_tab("creepers_drowned")}</div>')
+        return entry(icon, *e[1:], aside=aside)
     if tex == "totem_of_warding":
         return entry(icon, *e[1:], height=74) + f'<div style="height:112px;">{ward_halves()}</div>'
     return entry(icon, *e[1:])

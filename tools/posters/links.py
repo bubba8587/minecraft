@@ -93,6 +93,15 @@ LINKS: list[Link] = [
     Link('lava_treasure_quartz', 'lava_fishing', 'beacons_mining',
          'quartz tools and armour are lava fishing treasure',
          'specs/reworked-mining.md (LAVA_FISHING_QUARTZ_GEAR_WEIGHT); specs/world-tweaks/lava-fishing.md loot'),
+    Link('fortification_blast', 'creepers_drowned', 'totems',
+         'near a Totem of Fortification (held, a statue or in a beacon) explosions break no blocks',
+         'specs/totems-artifacts/fortification.md (FORTIFY_RADIUS)'),
+    Link('blindness_creeper', 'creepers_drowned', 'gems',
+         'a Blindness gem hit blinds a creeper: its meter only drains and a hiss defuses',
+         'specs/creepers/senses-and-fuse.md "Blindness"; specs/effect-gems/weapons.md'),
+    Link('blast_finds', 'creepers_drowned', 'beacons_mining',
+         'explosions in stone and deepslate can drop rare finds at the no-Fortune odds',
+         'specs/reworked-mining.md "Rare finds in plain stone"'),
 ]
 
 

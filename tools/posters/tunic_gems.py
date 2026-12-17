@@ -37,7 +37,8 @@ import book  # noqa: E402
 
 PAGES = book.pages("gems")
 LINKS = {"star_shards": "wither_captain", "noble_gems": "graveyards", "vault_weapon_gems": "relic_vaults",
-         "silence_gem": "undead", "apothecary_gems": "wander", "lava_treasure_gems": "lava_fishing"}
+         "silence_gem": "undead", "apothecary_gems": "wander", "lava_treasure_gems": "lava_fishing",
+         "blindness_creeper": "creepers_drowned"}
 MOBS = REPO / "mods/bubbas_reworked_mobs/src/main/resources/assets/bubbas_reworked_mobs/textures"
 WA = REPO / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures"
 IG_TEX = REPO / "mods/bubbas_infused_gems/src/main/resources/assets/bubbas_infused_gems/textures/item"
@@ -235,6 +236,11 @@ def build_html() -> str:
     <div class="abs" style="left:572px; top:652px; z-index:9;">{gk.arrow(T.head2, 50)}</div>
     """
 
+    import vanilla_jar
+    from tunic_creepers_drowned import blindness_jewel, gem as jewel_gem
+    blind_gem = jewel_gem(blindness_jewel())
+    creeper_face = _png(vanilla_jar.open_image("textures/entity/creeper/creeper.png").convert("RGBA").crop((8, 8, 16, 16)))
+    blind_icon = _png(vanilla_jar.open_image("textures/mob_effect/blindness.png").convert("RGBA"))
     who = lambda x, icon, to, lines: (f'<div class="abs" style="left:{x}px; top:60px; width:240px; display:flex; flex-direction:column; align-items:center; gap:10px;">'  # noqa: E731
                                       f'<div style="display:flex; align-items:center; gap:8px;">{icon}{arrow}{to}</div>{gk.cipher(lines, deep)}</div>')
     tiers = [("iron_chestplate", 40), ("diamond_chestplate", 60), ("golden_chestplate", 60), ("netherite_chestplate", 80)]
@@ -244,7 +250,9 @@ def build_html() -> str:
     right = f"""
     {gk.card(56, 40, 806, 280, "WHO IT REACHES", px(gem_speed, 22), body=f'''
       {who(18, px(I["diamond_chestplate"], 54), '<span class="kw" style="font-size:17px;">YOU</span>', ["WORN IT WORKS", "ON THE WEARER"])}
-      {who(282, px(I["diamond_sword"], 54), px(I["zombie_spawn_egg"], 40), ["ON A BLADE IT", "WORKS ON WHAT IT HITS"])}
+      {who(282, f'<span style="display:inline-flex; align-items:center; gap:2px;">{px(blind_gem, 26)}{px(I["diamond_sword"], 50)}</span>',
+           f'<span style="display:inline-flex; align-items:center; gap:4px;">{px(creeper_face, 34)}{px(blind_icon, 22)}{page_tab("creepers_drowned", ink)}</span>',
+           ["ON A BLADE IT", "WORKS ON WHAT IT HITS"])}
       {who(546, px(I["bow"], 54), px(_tipped_arrow_uri(POISON), 44), ["A BOW TIPS", "EVERY ARROW"])}
       <div class="abs" style="left:46px; top:198px; display:flex; align-items:center; gap:8px;">
         {px(_tint_gem_uri("gem", SILENCE), 32)}{"".join(crossed(px(I["leather_boots"], 24), i % 2 == 1) for i in range(4))}{gk.arrow(T.accent, 28)}
