@@ -5,7 +5,8 @@ apply from: rootProject.file('gradle/fabric-mod.gradle')
 
 // Requires Stormie's Spiders and Bubba's Reworked Beacons, Infused Gems, Totems & Artifacts and World Tweaks (B22
 // oneModSet; fabric.mod.json depends, which also puts them on the dev game's classpath: gradle/bubbas-deps.gradle).
-// Compiled against Reworked Beacons only (compat/FabricatorBeaconPayload, its payload entrypoint; specs/mob-factory/README.md).
+// Compiled against Reworked Beacons (compat/FabricatorBeaconPayload, its payload entrypoint; specs/mob-factory/README.md)
+// and Infused Gems (slime/SlimeCombat reads a weapon's socketed gems; specs/slimes.md).
 // Totems & Artifacts reaches sleepers through this mod's api/Sleepers and this mod never compiles against it
 // (specs/totems-artifacts/independence.md), so the two have no compile-time cycle.
 dependencies {
@@ -17,6 +18,8 @@ dependencies {
 	compileOnly stormiesSpidersCoords
 	compileOnly project(':bubbas_reworked_beacons')
 	gametestCompileOnly project(':bubbas_reworked_beacons')
+	compileOnly project(':bubbas_infused_gems')
+	gametestCompileOnly project(':bubbas_infused_gems')
 }
 
 // Datagen: `./gradlew :bubbas_reworked_mobs:runDatagen` writes src/main/generated (committed, added to main resources).

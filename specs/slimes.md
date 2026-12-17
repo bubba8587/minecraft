@@ -7,22 +7,39 @@ Half-open Slime Geodes (underground and occasionally aboveground in Swamps), Bud
 
 ## Design (owner, 2026-12-16)
 
-- **Slime Geodes:** larger than vanilla Amethyst Geodes (radius 7–9), **half open** so players can peer or walk straight into the cavity. Shell layers from outside in: **Mud / Packed Mud** (outer rind), **Honey / Honeycomb** (middle layer), **Slime Blocks** (inner lining) studded with **Budding Slime** (`bubbas_reworked_mobs:budding_slime`) blocks facing the cavity.
-- **Placement:** underground in Overworld caves/rock, and occasionally **aboveground in Swamps** (`swamp`, `mangrove_swamp`), kept above water level so Slimes do not spawn drowning.
-- **Budding Slime:** unmovable (`PushReaction.DESTROY`), drops nothing (like Budding Amethyst), and periodically spits out a **Small Slime** into an adjacent air space.
-- **Geode lifecycle:**
-  - **First visit:** when a non-spectator player approaches within 28 blocks for the first time, the geode marks itself visited and spawns **2–3 randomly sized Slimes** (Small, Medium, or Large) inside the cavity.
-  - **Ongoing cap (inverse weighting, max 1 Largest):** thereafter, Budding Slime blocks only spit out Small Slimes while the geode's **weighted slime count** nearby is under **8** (`Small = 1`, `Medium = 2`, `Large = 4`, `Largest = 8` — so at most 8 Small, 4 Medium, 2 Large, or **1 Largest** Slime). Two Large slimes also will not merge into a second Largest Slime while a Largest Slime is already nearby (`LARGEST_EXCLUSION_RADIUS = 28`).
-  - **Destroying a geode:** once visited and every Budding Slime block in the geode is broken, the geode is permanently cleared.
+- **Slime Geodes:** larger than vanilla Amethyst Geodes (radius 7–9), **half open** so players can peer or walk straight into the cavity. Shell layers from outside in: **Mud / Packed Mud / Muddy Mangrove Roots** (outer rind), **Honey / Honeycomb** (middle layer), **Slime Blocks** (inner lining) studded with **Budding Slime** (`bubbas_reworked_mobs:budding_slime`) blocks facing the cavity.
+- **Placement:** underground in Overworld caves/rock, and occasionally **aboveground in Swamps** (`swamp`, `mangrove_swamp`) above the waterline. A geode never replaces unbreakable blocks or anything in `#minecraft:features_cannot_replace` (trial chamber and ancient city chests and spawners), and is skipped where its cavity or mouth would hold or touch water or lava (no flooded geodes).
+- **Starting slimes:** a geode generates with **2–3 randomly sized Slimes** (Small, Medium or Large, within the cap below) in its cavity. They're persistent, like vanilla structure mobs, so they're there when a player first finds it.
+- **Budding Slime:** a new block, kept on purpose (B15 fewNewBlocks): it's the geode's spawner, works like Budding Amethyst, and a player has to find and break each one to stop a geode, which a vanilla Slime Block can't show. Pistons pop it (`PushReaction.POPPED`, 26.4's name for vanilla's push-destroy) and it drops nothing, like Budding Amethyst. On each vanilla random tick it spits a **Small Slime** into an open face, when: mob spawning is on (not Peaceful, `spawnMonsters` true), a player is within **28** blocks, the **weighted slime count** within 19 blocks is under **8** (`Small = 1`, `Medium = 2`, `Large = 4`, `Largest = 8`: at most 8 Small, 4 Medium, 2 Large, or 1 Largest), and no Largest Slime lives within **48** blocks.
+- **Clearing a geode:** break every Budding Slime and it stops for good. No record is kept: a geode with no buds simply has nothing left to spawn from.
 - **Slime damage rules:**
-  - **Invulnerable** to bare fists, plain unenchanted weapons, and unenchanted projectiles (0 damage, squishy bounce sound, slime particles, light knockback).
-  - **Vulnerable** (full damage) to: **water** (standing in water dissolves them for 1 HP/s; Splash/Lingering Water Bottles deal 4 burst damage), **fire** (fire, lava, campfires, Soulfire, Fire Aspect, Flame), **magic** (potions, Thorns, Evoker fangs, sonic boom), and **any enchanted weapon or enchanted projectile** (plus Infused Gems).
+  - A **hit or shot** needs fire, magic, water, an enchantment or a gem. Bare hands (anyone's, mobs' included: B18), plain unenchanted weapons and plain projectiles deal 0 damage with a squishy bounce, light knockback and slime particles, at most once per second.
+  - **Vulnerable** (full damage) to: **water** (standing in water dissolves them for 1 HP/s; Splash/Lingering Water Bottles deal 4 burst damage within 4 blocks, credited to the thrower), **fire** (fire, lava, campfires, Soulfire, Fire Aspect, Flame, burning projectiles), **magic** (potions, Thorns, Evoker fangs, sonic boom), **any enchanted weapon or projectile**, and **any weapon with a socketed Infused Gem**.
+  - **Everything that isn't a hit or a shot hurts as in vanilla:** suffocation, cramming, cactus, berry bushes, explosions, falling blocks, lightning. Iron golems and wolves fight bare-handed, so they can't hurt slimes.
 - **Slime merging & Largest Slime:**
-  - Slimes of size **1** (Small), **2** (Medium), or **4** (Large) occasionally enter a `MERGING` phase to hop toward another same-size Slime nearby and fuse into the next size (`1+1 → 2`, `2+2 → 4`, `4+4 → 8`).
-  - **Largest Slime (size 8):** ~4.1 blocks wide, boss-like; splits normally on death (into 2–4 Large slimes of size 4 via vanilla `size / 2`).
+  - Slimes of size **1** (Small), **2** (Medium), or **4** (Large) occasionally enter `MERGING` to hop toward a same-size Slime nearby and fuse into the next size (`1+1 → 2`, `2+2 → 4`, `4+4 → 8`). This is every Slime's behaviour, swamp and slime-chunk ones too.
+  - A slime merges only once it's a minute old (`MERGE_MIN_AGE_TICKS = 1200`), so a killed Largest Slime's 2–4 Large pieces can't re-form one at once. Named, leashed, riding and NoAI slimes never merge or get merged.
+  - **At most one Largest Slime within 48 blocks:** two Large slimes won't merge while a Largest lives within 48 blocks, and buds stay quiet while one is that near. A Largest that wanders farther away lets the geode refill, and a second can form there.
+  - **Largest Slime (size 8):** ~4.1 blocks wide, 64 HP (vanilla's size² rule), splits normally on death (into 2–4 Large slimes via vanilla `size / 2`).
 - **Largest Slime absorption:**
-  - Size 8+ Slimes actively hunt nearby non-boss living mobs (excluding players, Slimes/Magma Cubes, Armor Stands, and bosses: Ender Dragon, Wither, Warden, Elder Guardian, Wither Captain, Boss Piglin).
-  - Absorbing a mob consumes it and grants permanent attribute modifiers: **+0.10** `Attributes.SCALE` (capped at `+1.0`, i.e., 2× scale) and **+8** `Attributes.MAX_HEALTH` (and heals 8 HP).
+  - Size 8+ Slimes hunt the nearest absorbable mob within 14 blocks (vanilla `TargetingConditions`, line of sight). Never absorbed: players, Slimes/Magma Cubes, Armor Stands, bosses (`#c:bosses`, Ender Dragon, Wither, Warden, Elder Guardian, Wither Captain, Boss Piglin, Giant Spider), and anything a player keeps (tamed, named or leashed) or that carries a rider.
+  - Absorbing **kills** the mob as a slime attack (death message, drops, totems work); a mob that survives isn't absorbed. Each absorbed mob grants permanent **+0.10** `Attributes.SCALE` and **+8** `Attributes.MAX_HEALTH` (heals 8 HP), both capped at 10 mobs.
+
+## Numbers next to vanilla
+
+| | Ours | Vanilla |
+|---|---|---|
+| Geode odds per chunk | 1 in 110 underground (Y −32..36), 1 in 55 in swamp chunks | Amethyst Geode 1 in 24 (Y −58..30) |
+| Geode radius | 7–9 | Amethyst Geode about 5–6 |
+| Spawner tick | vanilla random tick: each bud about every 68 s (`randomTickSpeed` 3), so a geode's 4–14 buds spawn about every 17 s to 5 s while under its cap | Budding Amethyst: same random tick, grows a bud 1 time in 5 |
+| Slimes per geode | 8 Small or 4 Medium or 2 Large or 1 Largest at most | Slime chunk: up to 4 per spawn attempt below Y 40 |
+| Largest Slime health | 64, up to 144 after 10 mobs | Large Slime 16; Ravager 100; Wither 300 |
+| Largest Slime width | 4.1 blocks, up to 8.2 | Large Slime 2.04 |
+
+## Not vanilla, and why
+
+- **Geode builder** (`SlimeGeodeFeature`): vanilla's `minecraft:geode` feature makes a closed blob with a crack at most 5 wide; the owner's geode is half open with a mouth a third of its size, which its crack settings can't make. It keeps vanilla's rules: `#features_cannot_replace`, no fluid in the cavity.
+- **Placement rolls** stay in the feature (one roll per chunk, one Y), so `SlimeTuning` holds the odds with the rest of the numbers.
 
 ## Mind (`SlimeMind`, `Phases`)
 
@@ -34,7 +51,13 @@ Half-open Slime Geodes (underground and occasionally aboveground in Swamps), Bud
 | WARDED | leaves once clear | leaves once clear | leaves once clear | leaves once clear | takes damage | bounces off | leaves once clear | leaves once clear | water dissolves | leaves once clear | leaves once clear | nothing | stays WARDED up to 10 s |
 
 Per state:
-- **IDLE**: open-ended resting state. Every 60 ticks (`Every`): size 1/2/4 rolls merge chance (`0.25`) for a nearby same-size Slime; size 8+ scans within 14 blocks for absorbable prey.
-- **MERGING**: beat 10 ticks, limit 160 ticks, fallback `IDLE`, cooldown 200 ticks. Re-checks every tick: partner alive, same size, within 14 blocks, not leashed/riding, not warded.
-- **ABSORBING**: beat 12 ticks, limit 200 ticks, fallback `IDLE`, cooldown 120 ticks. Re-checks every tick: prey alive, absorbable, within 18 blocks, not leashed/riding, not warded.
+The mind ticks from the slime's own tick, every tick in every state (limits, beats, ward, re-checks), so a state ends on time even when its goal can't run (in water the float goal holds the move flags). The goal only steers and finishes the merge or absorb. A NoAI slime drops back to IDLE.
+
+- **IDLE**: open-ended resting state. Every 60 ticks (`Every`): size 1/2/4 rolls merge chance (`0.25`) for a nearby same-size Slime; size 8+ looks for prey within 14 blocks.
+- **MERGING**: beat 10 ticks, limit 160 ticks, fallback `IDLE`, cooldown 200 ticks. Re-checks every tick: partner can merge (alive, old enough, not kept), same size, within 14 blocks, this slime not leashed/riding, not warded.
+- **ABSORBING**: beat 12 ticks, limit 200 ticks, fallback `IDLE`, cooldown 120 ticks. Re-checks every tick: prey absorbable, within 18 blocks, not leashed/riding, not warded.
 - **WARDED**: beat 10 ticks, limit 200 ticks, fallback `IDLE`. Hands control to `Warded.mover`.
+
+## Milestone test objectives
+
+`SlimeGeodeGameTest`: a geode builds with buds, an open mouth and persistent starting slimes; buds spawn only with a player near and stop at the cap; a Largest Slime nearby quiets buds and blocks a second Largest; merging (core) and absorbing work, kept mobs and bosses are never absorbed, and absorb growth stops at 10; a blocked merge gives up within its limit and a hit cancels it; plain arrows bounce while cactus, suffocation, explosions and gemmed swords hurt; fists and plain swords bounce while enchantments, fire and splash water hurt.

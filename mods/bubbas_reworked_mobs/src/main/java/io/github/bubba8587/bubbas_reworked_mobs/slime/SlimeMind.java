@@ -9,9 +9,11 @@ import io.github.bubba8587.bubbas_reworked_mobs.BubbasReworkedMobs;
 import io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglin;
 import io.github.bubba8587.bubbas_reworked_mobs.captain.WitherCaptain;
 import io.github.bubba8587.bubbas_reworked_mobs.sense.Warded;
+import io.github.bubba8587.bubbas_reworked_mobs.spider.GiantSpider;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Every;
 import io.github.bubba8587.bubbas_reworked_mobs.shared.ai.Phases;
 import io.github.bubba8587.bubbas_reworked_mobs.undead.FireWard;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -19,11 +21,14 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -46,6 +51,8 @@ public final class SlimeMind {
 
 	private static final Identifier ABSORB_SCALE_ID = BubbasReworkedMobs.id("slime_absorbed_scale");
 	private static final Identifier ABSORB_HEALTH_ID = BubbasReworkedMobs.id("slime_absorbed_health");
+	private static final TargetingConditions PREY = TargetingConditions.forNonCombat()
+			.range(SlimeTuning.ABSORB_SEARCH_RADIUS).selector((entity, level) -> canAbsorb(entity));
 
 	private final Phases<State> phases;
 	private final Every scan;
@@ -99,20 +106,39 @@ public final class SlimeMind {
 		return -1;
 	}
 
-	/** Whether a Largest Slime can absorb {@code entity} (excludes players, slimes/magma cubes, armor stands, and bosses). */
+	/** Whether a Largest Slime can absorb {@code entity}: not players, slimes, bosses, or anything a player keeps. */
 	public static boolean canAbsorb(LivingEntity entity) {
-		if (!entity.isAlive() || entity.isInvulnerable()) {
+		if (!entity.isAlive() || entity.isInvulnerable() || isKept(entity) || entity.isVehicle()) {
 			return false;
 		}
 		return !(entity instanceof Player)
 				&& !(entity instanceof AbstractCubeMob)
 				&& !(entity instanceof ArmorStand)
+				&& !entity.is(ConventionalEntityTypeTags.BOSSES)
 				&& !(entity instanceof EnderDragon)
 				&& !(entity instanceof WitherBoss)
 				&& !(entity instanceof Warden)
 				&& !(entity instanceof ElderGuardian)
 				&& !(entity instanceof WitherCaptain)
-				&& !(entity instanceof BossPiglin);
+				&& !(entity instanceof BossPiglin)
+				&& !(entity instanceof GiantSpider);
+	}
+
+	/** A mob a player keeps: tamed, named, or leashed. */
+	public static boolean isKept(LivingEntity entity) {
+		if (entity.hasCustomName()) {
+			return true;
+		}
+		if (entity instanceof OwnableEntity ownable && ownable.getOwnerReference() != null) {
+			return true;
+		}
+		return entity instanceof Leashable leashable && leashable.isLeashed();
+	}
+
+	/** Whether {@code slime} may merge: old enough, free, and not a kept or display slime. */
+	public static boolean canMerge(Slime slime) {
+		return slime.isAlive() && !slime.isNoAi() && !isKept(slime) && !slime.isPassenger()
+				&& slime.tickCount >= SlimeTuning.MERGE_MIN_AGE_TICKS;
 	}
 
 	/** Called when the slime takes valid damage: interrupts merging or absorption back to IDLE. */
@@ -122,27 +148,58 @@ public final class SlimeMind {
 		}
 	}
 
-	/** Server-side tick for IDLE scans and ward checks. */
+	/** Server tick, every tick in every state: limits, ward, re-checks of the target, and IDLE scans. */
 	public void tick(ServerLevel level, Slime slime) {
-		if (!slime.isAlive() || slime.isNoAi()) {
+		if (!slime.isAlive()) {
 			return;
 		}
+		if (slime.isNoAi()) {
+			if (!this.phases.is(State.IDLE)) {
+				this.phases.go(State.IDLE, "no ai");
+			}
+			return;
+		}
+		this.phases.tick();
 		if (Warded.mover(slime, 0) != null) {
 			if (!this.phases.is(State.WARDED)) {
 				this.phases.go(State.WARDED, "warded");
 			}
-			this.phases.tick();
 			return;
 		}
 		if (this.phases.is(State.WARDED)) {
 			this.phases.go(State.IDLE, "ward clear");
 		}
-		if (this.phases.is(State.IDLE) && !slime.isLeashed() && !slime.isPassenger()) {
-			this.phases.tick();
-			if (this.scan.due(level.getGameTime())) {
-				this.scanForAction(level, slime);
-			}
+		if (this.phases.is(State.MERGING) || this.phases.is(State.ABSORBING)) {
+			this.recheck(level, slime);
+			return;
 		}
+		if (this.phases.is(State.IDLE) && !slime.isLeashed() && !slime.isPassenger() && this.scan.due(level.getGameTime())) {
+			this.scanForAction(level, slime);
+		}
+	}
+
+	/** The acting states' world check: drops back to IDLE once the target or the slime can't go on. */
+	private void recheck(ServerLevel level, Slime slime) {
+		if (slime.isLeashed() || slime.isPassenger()) {
+			this.phases.go(State.IDLE, "restrained");
+			return;
+		}
+		Entity target = this.target(level);
+		if (this.phases.is(State.MERGING)) {
+			if (!(target instanceof Slime partner) || !canMerge(partner)
+					|| partner.getSize() != slime.getSize()
+					|| slime.distanceToSqr(partner) > SlimeTuning.MERGE_MAX_RANGE * SlimeTuning.MERGE_MAX_RANGE) {
+				this.phases.go(State.IDLE, "partner gone");
+			}
+		} else if (!(target instanceof LivingEntity prey) || !canAbsorb(prey)
+				|| slime.getSize() < SlimeTuning.LARGEST_SIZE
+				|| slime.distanceToSqr(prey) > SlimeTuning.ABSORB_MAX_RANGE * SlimeTuning.ABSORB_MAX_RANGE) {
+			this.phases.go(State.IDLE, "prey gone");
+		}
+	}
+
+	private @Nullable Entity target(ServerLevel level) {
+		return this.targetId != null ? level.getEntity(this.targetId) : null;
 	}
 
 	private void scanForAction(ServerLevel level, Slime slime) {
@@ -156,8 +213,8 @@ public final class SlimeMind {
 			}
 		}
 		int nextSize = nextMergeSize(size);
-		if (nextSize > 0 && this.phases.ready(State.MERGING)
-				&& (nextSize < SlimeTuning.LARGEST_SIZE || !hasLargestNearby(level, slime))
+		if (nextSize > 0 && this.phases.ready(State.MERGING) && canMerge(slime)
+				&& (nextSize < SlimeTuning.LARGEST_SIZE || !SlimeGeodes.largestNear(level, slime.position()))
 				&& slime.getRandom().nextFloat() < SlimeTuning.MERGE_CHANCE) {
 			Slime partner = findMergePartner(level, slime);
 			if (partner != null) {
@@ -167,19 +224,12 @@ public final class SlimeMind {
 		}
 	}
 
-	/** Whether any Largest Slime (size 8+) already exists within LARGEST_EXCLUSION_RADIUS. */
-	public static boolean hasLargestNearby(ServerLevel level, Slime self) {
-		AABB box = self.getBoundingBox().inflate(SlimeTuning.LARGEST_EXCLUSION_RADIUS);
-		return !level.getEntitiesOfClass(Slime.class, box,
-				s -> s != self && s.isAlive() && s.getSize() >= SlimeTuning.LARGEST_SIZE).isEmpty();
-	}
-
 	private static @Nullable Slime findMergePartner(ServerLevel level, Slime self) {
 		AABB box = self.getBoundingBox().inflate(SlimeTuning.MERGE_SEARCH_RADIUS, 4.0, SlimeTuning.MERGE_SEARCH_RADIUS);
 		Slime best = null;
 		double bestDist = Double.MAX_VALUE;
 		for (Slime other : level.getEntitiesOfClass(Slime.class, box,
-				s -> s != self && s.isAlive() && s.getSize() == self.getSize() && !s.isLeashed() && !s.isPassenger())) {
+				s -> s != self && s.getSize() == self.getSize() && canMerge(s))) {
 			double d = self.distanceToSqr(other);
 			if (d < bestDist) {
 				bestDist = d;
@@ -191,16 +241,8 @@ public final class SlimeMind {
 
 	private static @Nullable LivingEntity findAbsorbTarget(ServerLevel level, Slime self) {
 		AABB box = self.getBoundingBox().inflate(SlimeTuning.ABSORB_SEARCH_RADIUS, 5.0, SlimeTuning.ABSORB_SEARCH_RADIUS);
-		LivingEntity best = null;
-		double bestDist = Double.MAX_VALUE;
-		for (LivingEntity candidate : level.getEntitiesOfClass(LivingEntity.class, box, SlimeMind::canAbsorb)) {
-			double d = self.distanceToSqr(candidate);
-			if (d < bestDist) {
-				bestDist = d;
-				best = candidate;
-			}
-		}
-		return best;
+		return level.getNearestEntity(level.getNearbyEntities(LivingEntity.class, PREY, self, box),
+				self.getX(), self.getY(), self.getZ());
 	}
 
 	/** Forces this slime into MERGING with {@code partner} (tests). */
@@ -219,7 +261,7 @@ public final class SlimeMind {
 		double dx = target.getX() - slime.getX();
 		double dz = target.getZ() - slime.getZ();
 		float desiredYaw = (float) (Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
-		float steppedYaw = Mth.approachDegrees(slime.getYRot(), desiredYaw, 16.0F);
+		float steppedYaw = Mth.approachDegrees(slime.getYRot(), desiredYaw, SlimeTuning.STEER_TURN_DEGREES);
 		slime.getLookControl().setLookAt(target, 16.0F, 16.0F);
 		if (slime instanceof SlimeAccess access) {
 			access.brm$steerSlime(steppedYaw, speed);
@@ -228,7 +270,7 @@ public final class SlimeMind {
 
 	private void completeMerge(ServerLevel level, Slime self, Slime partner) {
 		int next = nextMergeSize(self.getSize());
-		if (next <= 0 || (next >= SlimeTuning.LARGEST_SIZE && hasLargestNearby(level, self))) {
+		if (next <= 0 || (next >= SlimeTuning.LARGEST_SIZE && SlimeGeodes.largestNear(level, self.position()))) {
 			this.phases.go(State.IDLE, "max size");
 			return;
 		}
@@ -250,7 +292,11 @@ public final class SlimeMind {
 		double px = prey.getX();
 		double py = prey.getY(0.5);
 		double pz = prey.getZ();
-		prey.discard();
+		prey.hurtServer(level, level.damageSources().mobAttack(self), Float.MAX_VALUE);
+		if (prey.isAlive()) {
+			this.phases.go(State.IDLE, "prey survived");
+			return;
+		}
 		this.absorbedCount++;
 		applyAbsorbModifiers(self, this.absorbedCount);
 		self.heal((float) SlimeTuning.ABSORB_HEALTH_STEP);
@@ -262,7 +308,7 @@ public final class SlimeMind {
 		this.phases.go(State.IDLE, "absorbed");
 	}
 
-	/** Applies permanent scale (+10% per mob, capped at +100%) and max-health (+8 per mob) attribute modifiers. */
+	/** Applies the permanent scale and max-health growth of {@code count} absorbed mobs, each capped. */
 	public static void applyAbsorbModifiers(Slime slime, int count) {
 		AttributeInstance scale = slime.getAttribute(Attributes.SCALE);
 		if (scale != null) {
@@ -278,7 +324,8 @@ public final class SlimeMind {
 			hp.removeModifier(ABSORB_HEALTH_ID);
 			if (count > 0) {
 				hp.addPermanentModifier(new AttributeModifier(ABSORB_HEALTH_ID,
-						count * SlimeTuning.ABSORB_HEALTH_STEP, AttributeModifier.Operation.ADD_VALUE));
+						Math.min(count, SlimeTuning.ABSORB_MAX_HEALTH_STACKS) * SlimeTuning.ABSORB_HEALTH_STEP,
+						AttributeModifier.Operation.ADD_VALUE));
 			}
 		}
 	}
@@ -310,27 +357,18 @@ public final class SlimeMind {
 		}
 
 		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
 		public void tick() {
 			if (!(this.slime.level() instanceof ServerLevel level)) {
 				return;
 			}
-			this.mind.phases.tick();
 			State state = this.mind.state();
-			if (state != State.MERGING && state != State.ABSORBING) {
-				return;
-			}
-			if (this.slime.isLeashed() || this.slime.isPassenger()) {
-				this.mind.phases.go(State.IDLE, "restrained");
-				return;
-			}
-			Entity target = this.mind.targetId != null ? level.getEntity(this.mind.targetId) : null;
-			if (state == State.MERGING) {
-				if (!(target instanceof Slime partner) || !partner.isAlive()
-						|| partner.getSize() != this.slime.getSize()
-						|| this.slime.distanceToSqr(partner) > SlimeTuning.MERGE_MAX_RANGE * SlimeTuning.MERGE_MAX_RANGE) {
-					this.mind.phases.go(State.IDLE, "partner gone");
-					return;
-				}
+			Entity target = this.mind.target(level);
+			if (state == State.MERGING && target instanceof Slime partner) {
 				if (this.mind.phases.settling()) {
 					this.slime.getLookControl().setLookAt(partner, 12.0F, 12.0F);
 					if (this.slime.tickCount % 4 == 0) {
@@ -339,22 +377,16 @@ public final class SlimeMind {
 					}
 					return;
 				}
-				this.mind.steerToward(this.slime, partner, 1.15);
+				this.mind.steerToward(this.slime, partner, SlimeTuning.MERGE_STEER_SPEED);
 				if (this.slime.getBoundingBox().inflate(SlimeTuning.MERGE_TOUCH_MARGIN).intersects(partner.getBoundingBox())) {
 					this.mind.completeMerge(level, this.slime, partner);
 				}
-			} else if (state == State.ABSORBING) {
-				if (!(target instanceof LivingEntity prey) || !canAbsorb(prey)
-						|| this.slime.getSize() < SlimeTuning.LARGEST_SIZE
-						|| this.slime.distanceToSqr(prey) > SlimeTuning.ABSORB_MAX_RANGE * SlimeTuning.ABSORB_MAX_RANGE) {
-					this.mind.phases.go(State.IDLE, "prey gone");
-					return;
-				}
+			} else if (state == State.ABSORBING && target instanceof LivingEntity prey) {
 				if (this.mind.phases.settling()) {
 					this.slime.getLookControl().setLookAt(prey, 12.0F, 12.0F);
 					return;
 				}
-				this.mind.steerToward(this.slime, prey, 1.25);
+				this.mind.steerToward(this.slime, prey, SlimeTuning.ABSORB_STEER_SPEED);
 				if (this.slime.getBoundingBox().inflate(SlimeTuning.ABSORB_TOUCH_MARGIN).intersects(prey.getBoundingBox())) {
 					this.mind.completeAbsorb(level, this.slime, prey);
 				}

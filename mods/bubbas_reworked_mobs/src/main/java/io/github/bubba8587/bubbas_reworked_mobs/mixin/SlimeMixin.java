@@ -4,6 +4,7 @@ package io.github.bubba8587.bubbas_reworked_mobs.mixin;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeAccess;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeCombat;
 import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeMind;
+import io.github.bubba8587.bubbas_reworked_mobs.slime.SlimeTuning;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -24,6 +25,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class SlimeMixin extends AbstractCubeMob implements SlimeAccess {
 	@Unique
 	private @Nullable SlimeMind brm$mind;
+	@Unique
+	private int brm$lastBounce = Integer.MIN_VALUE / 2;
 
 	protected SlimeMixin(EntityType<? extends AbstractCubeMob> type, Level level) {
 		super(type, level);
@@ -64,7 +67,10 @@ abstract class SlimeMixin extends AbstractCubeMob implements SlimeAccess {
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		Slime self = (Slime) (Object) this;
 		if (!SlimeCombat.isVulnerableTo(source)) {
-			SlimeCombat.playBounce(level, self, source);
+			if (this.tickCount - this.brm$lastBounce >= SlimeTuning.BOUNCE_COOLDOWN_TICKS || this.tickCount < this.brm$lastBounce) {
+				this.brm$lastBounce = this.tickCount;
+				SlimeCombat.playBounce(level, self, source);
+			}
 			return false;
 		}
 		boolean hurt = super.hurtServer(level, source, amount);

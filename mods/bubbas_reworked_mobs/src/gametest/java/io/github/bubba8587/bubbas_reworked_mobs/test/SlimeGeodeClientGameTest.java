@@ -67,7 +67,7 @@ public class SlimeGeodeClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("slime-geode-1-exterior");
 
 			// Shot 2: Looking straight into the half-open cavity at the Slime & Budding Slime walls and slimes inside.
-			placeCamera(sp, context, centre.getX() - 2.5, centre.getY() - 1.5, centre.getZ() + 10.5,
+			placeCamera(sp, context, centre.getX() + 0.5, centre.getY() - 2.5, centre.getZ() + 7.0,
 					centre.getX() + 0.5, centre.getY() - 1.5, centre.getZ() - 2.0);
 			context.takeScreenshot("slime-geode-2-cavity");
 

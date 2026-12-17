@@ -19,18 +19,28 @@ public final class SlimeTuning {
 	public static final float BUD_SHARE = 0.12F;
 	public static final int MIN_BUDS = 4;
 	public static final int MAX_BUDS = 14;
-	/** Distance at which a player's first approach wakes a geode and spawns its initial Slimes. */
-	public static final double VISIT_RADIUS = 28.0;
+	/** Geode shell: inner cavity, slime lining and honey layer radii (outer radius minus these), and the mouth. */
+	public static final double CAVITY_INSET = 2.6;
+	public static final double LINING_INSET = 1.4;
+	public static final double HONEY_INSET = 0.9;
+	public static final double SHELL_WOBBLE = 0.55;
+	public static final double MOUTH_FORWARD_SHARE = 0.22;
+	public static final float HONEY_SHARE = 0.65F;
+	public static final float MUD_SHARE = 0.55F;
+	public static final float PACKED_MUD_SHARE = 0.35F;
+	/** Slimes placed in the cavity when the geode generates (persistent, so they wait for a player). */
 	public static final int INITIAL_SLIME_MIN = 2;
 	public static final int INITIAL_SLIME_MAX = 3;
-	/** Ticks between budding spawn checks per loaded geode (8 seconds). */
-	public static final int BUD_CHECK_INTERVAL = 160;
+	/** Budding Slime spawns on a random tick only with a player this close (blocks). */
+	public static final double BUD_PLAYER_RADIUS = 28.0;
+	/** Half-size of the box round a Budding Slime in which its geode's slimes are counted. */
+	public static final double BUD_COUNT_RADIUS = GEODE_MAX_RADIUS + 10.0;
+	public static final double BUD_SPAWN_SPEED = 0.18;
+	public static final double BUD_SPAWN_LIFT = 0.22;
 	/** Inverse-size weighted slime cap per geode (Small=1, Medium=2, Large=4, Largest=8 -> max 8 Small, 4 Medium, 2 Large, or 1 Largest). */
 	public static final int MAX_WEIGHTED_SLIMES = 8;
-	/** Extra search margin outside a geode's radius when counting its slimes. */
-	public static final double SLIME_COUNT_MARGIN = 10.0;
-	/** Radius within which at most one Largest Slime may form by merging. */
-	public static final double LARGEST_EXCLUSION_RADIUS = 28.0;
+	/** Radius within which at most one Largest Slime may form by merging, and within which buds stay quiet while one lives. */
+	public static final double LARGEST_EXCLUSION_RADIUS = 48.0;
 
 	// --- Slime sizes & combat ---
 	/** New boss-like Largest Slime size (vanilla sizes are 1, 2, 4). */
@@ -40,6 +50,12 @@ public final class SlimeTuning {
 	public static final float WATER_DISSOLVE_DAMAGE = 1.0F;
 	/** Burst damage dealt by a Splash or Lingering Water Bottle. */
 	public static final float SPLASH_WATER_DAMAGE = 4.0F;
+	public static final double SPLASH_WATER_RADIUS = 4.0;
+	/** Shortest gap between two bounce effects (vanilla's hurt cooldown). */
+	public static final int BOUNCE_COOLDOWN_TICKS = 20;
+	/** Knockback of a bounced hit. */
+	public static final double BOUNCE_PUSH = 0.22;
+	public static final double BOUNCE_LIFT = 0.12;
 
 	// --- Slime merging & absorption AI ---
 	/** Interval (ticks) between IDLE checks for merging or absorption targets. */
@@ -52,6 +68,11 @@ public final class SlimeTuning {
 	public static final int MERGE_BEAT_TICKS = 10;
 	public static final int MERGE_LIMIT_TICKS = 160;
 	public static final int MERGE_COOLDOWN_TICKS = 200;
+	/** A slime must be this old (ticks) before it merges, so a killed Largest Slime's pieces can't re-form at once. */
+	public static final int MERGE_MIN_AGE_TICKS = 1200;
+	public static final double MERGE_STEER_SPEED = 1.15;
+	/** Most degrees a merging or absorbing slime turns per tick. */
+	public static final float STEER_TURN_DEGREES = 16.0F;
 
 	/** Largest Slime (size 8+) mob absorption parameters. */
 	public static final double ABSORB_SEARCH_RADIUS = 14.0;
@@ -60,10 +81,12 @@ public final class SlimeTuning {
 	public static final int ABSORB_BEAT_TICKS = 12;
 	public static final int ABSORB_LIMIT_TICKS = 200;
 	public static final int ABSORB_COOLDOWN_TICKS = 120;
-	/** Permanent attribute growth per absorbed mob (+10% scale up to +100%, +8 max HP). */
+	public static final double ABSORB_STEER_SPEED = 1.25;
+	/** Permanent attribute growth per absorbed mob (+10% scale and +8 max HP, both up to 10 mobs: 2x scale, 144 HP). */
 	public static final double ABSORB_SCALE_STEP = 0.10;
 	public static final int ABSORB_MAX_SCALE_STACKS = 10;
 	public static final double ABSORB_HEALTH_STEP = 8.0;
+	public static final int ABSORB_MAX_HEALTH_STACKS = 10;
 
 	/** Warded state beat and cap. */
 	public static final int WARDED_BEAT_TICKS = 10;

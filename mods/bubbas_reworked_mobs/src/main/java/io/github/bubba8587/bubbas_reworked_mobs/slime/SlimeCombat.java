@@ -1,7 +1,10 @@
 // dte:C1,B17,B18
 package io.github.bubba8587.bubbas_reworked_mobs.slime;
 
+import io.github.bubba8587.bubbas_infused_gems.gem.SocketedGems;
+import io.github.bubba8587.bubbas_infused_gems.registry.ModComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -11,19 +14,24 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.cubemob.Slime;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
-/** Slime damage rules (specs/slimes.md): invulnerable to plain weapons/fists; vulnerable to water, fire, magic, and enchanted weapons. */
+/** Slime damage rules (specs/slimes.md): hits and shots need fire, magic, water, an enchantment or a gem; the world hurts as in vanilla. */
 public final class SlimeCombat {
 	private SlimeCombat() {
 	}
 
 	/** Whether this damage source can hurt a Slime (Magma Cubes are separate and unaffected). */
 	public static boolean isVulnerableTo(DamageSource source) {
+		if (source.is(DamageTypeTags.IS_EXPLOSION)) {
+			return true;
+		}
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
 				|| source.is(DamageTypeTags.IS_FIRE)
 				|| source.is(DamageTypes.DROWN)
@@ -39,6 +47,9 @@ public final class SlimeCombat {
 		if (direct instanceof LivingEntity attacker) {
 			return isEnchantedOrGemmed(attacker.getMainHandItem());
 		}
+		if (direct instanceof Projectile && !(direct instanceof AbstractArrow)) {
+			return direct.isOnFire();
+		}
 		if (direct instanceof AbstractArrow arrow) {
 			if (arrow.isOnFire()) {
 				return true;
@@ -52,8 +63,8 @@ public final class SlimeCombat {
 			}
 			return false;
 		}
-		// Environmental non-weapon damage (e.g. suffocation/cramming/cactus/fall/lightning/explosion): allow lightning & magic only.
-		return source.is(DamageTypes.LIGHTNING_BOLT);
+		// Everything that is not a hit or a shot
+		return true;
 	}
 
 	private static boolean isEnchantedOrGemmed(ItemStack stack) {
@@ -63,13 +74,7 @@ public final class SlimeCombat {
 		if (stack.isEnchanted()) {
 			return true;
 		}
-		// Any Infused Gem component attached to the weapon counts as magical.
-		for (var type : stack.getComponents().keySet()) {
-			if (type.toString().contains("bubbas_effect_gems")) {
-				return true;
-			}
-		}
-		return false;
+		return stack.getOrDefault(ModComponents.SOCKETED_GEMS, SocketedGems.EMPTY).size() > 0;
 	}
 
 	/** Squishy bounce feedback when a plain weapon or fist fails to hurt a Slime. */
@@ -83,7 +88,7 @@ public final class SlimeCombat {
 			Vec3 push = slime.position().subtract(attacker.position());
 			double horiz = Math.hypot(push.x, push.z);
 			if (horiz > 1e-4) {
-				slime.push(push.x / horiz * 0.22, 0.12, push.z / horiz * 0.22);
+				slime.push(push.x / horiz * SlimeTuning.BOUNCE_PUSH, SlimeTuning.BOUNCE_LIFT, push.z / horiz * SlimeTuning.BOUNCE_PUSH);
 			}
 		}
 	}
@@ -101,11 +106,14 @@ public final class SlimeCombat {
 	}
 
 	/** Burst water damage when a Splash or Lingering Water Bottle hits near Slimes. */
-	public static void splashWater(ServerLevel level, Vec3 impact, @org.jspecify.annotations.Nullable Entity owner, Entity potion) {
-		AABB box = AABB.ofSize(impact, 8.0, 4.0, 8.0);
+	public static void splashWater(ServerLevel level, Vec3 impact, @Nullable Entity owner, Entity potion) {
+		double r = SlimeTuning.SPLASH_WATER_RADIUS;
+		AABB box = AABB.ofSize(impact, r * 2.0, r, r * 2.0);
+		DamageSource water = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
+				.getOrThrow(DamageTypes.DROWN), potion, owner);
 		for (Slime slime : level.getEntitiesOfClass(Slime.class, box, Entity::isAlive)) {
-			if (slime.distanceToSqr(impact) <= 16.0) {
-				slime.hurtServer(level, level.damageSources().drown(), SlimeTuning.SPLASH_WATER_DAMAGE);
+			if (slime.distanceToSqr(impact) <= r * r) {
+				slime.hurtServer(level, water, SlimeTuning.SPLASH_WATER_DAMAGE);
 				level.sendParticles(ParticleTypes.SPLASH, slime.getX(), slime.getY(0.5), slime.getZ(),
 						14, slime.getBbWidth() * 0.4, slime.getBbHeight() * 0.3, slime.getBbWidth() * 0.4, 0.08);
 			}

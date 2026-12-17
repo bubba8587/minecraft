@@ -14,7 +14,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
  * suite runs it once); the annotation (environment, structure, ticks) is the one it had there. Everything else in this
  * source set is the milestone suite, registered only with -PmilestoneTests. Objectives: the "Milestone test objectives"
  * of specs/undead/README.md, creepers/README.md, endermen/README.md, drowned/README.md, mob-factory/README.md, graveyards.md, spiders/README.md and
- * monster-camps/README.md, wither-captain.md, soulfire.md.
+ * monster-camps/README.md, wither-captain.md, soulfire.md, slimes.md.
  */
 public class ReworkedMobsCoreGameTest {
 	// Test isolation: registries that outlive a finished test's area
@@ -135,5 +135,12 @@ public class ReworkedMobsCoreGameTest {
 		kin.put(io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.BossPiglins.ZOMBIFIED_BOSS_PIGLIN, net.minecraft.world.entity.EntityTypes.ZOMBIFIED_PIGLIN);
 		io.github.bubba8587.shared.test.VanillaTagParity.check(helper, "bubbas_reworked_mobs", kin, java.util.Set.of(), java.util.Map.of());
 		helper.succeed();
+	}
+
+	// --- slimes (specs/slimes.md) ---
+
+	@GameTest(structure = "bubbas_reworked_mobs-test:camp_field", maxTicks = 120)
+	public void sameSizeSlimesMergeUpToLargestSlime(GameTestHelper helper) {
+		new SlimeGeodeGameTest().sameSizeSlimesMergeUpToLargestSlime(helper);
 	}
 }

@@ -16,15 +16,19 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Budding Slime block (specs/slimes.md): embedded in Slime Geodes like Budding Amethyst;
- * unmovable, drops nothing, and periodically spits out Small Slimes into an adjacent air space.
- */
+/** Budding Slime block (specs/slimes.md): Slime Geode spawner on vanilla random ticks, like Budding Amethyst. */
 public class BuddingSlimeBlock extends Block {
 	private static final Direction[] DIRECTIONS = Direction.values();
 
 	public BuddingSlimeBlock(Properties properties) {
 		super(properties);
+	}
+
+	@Override
+	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		if (SlimeGeodes.budMaySpawn(level, pos)) {
+			spawnSmallSlime(level, pos, random);
+		}
 	}
 
 	/** Spawns one Small Slime into a random open face beside this bud; returns it or null if boxed in. */
@@ -42,7 +46,8 @@ public class BuddingSlimeBlock extends Block {
 			}
 			slime.setSize(1, true);
 			slime.setPos(spot.getX() + 0.5, spot.getY() + 0.1, spot.getZ() + 0.5);
-			slime.setDeltaMovement(dir.getStepX() * 0.18, Math.max(0.15, dir.getStepY() * 0.22), dir.getStepZ() * 0.18);
+			slime.setDeltaMovement(dir.getStepX() * SlimeTuning.BUD_SPAWN_SPEED,
+					Math.max(SlimeTuning.BUD_SPAWN_SPEED, dir.getStepY() * SlimeTuning.BUD_SPAWN_LIFT), dir.getStepZ() * SlimeTuning.BUD_SPAWN_SPEED);
 			level.addFreshEntity(slime);
 			level.playSound(null, budPos, SoundEvents.SLIME_SQUISH, SoundSource.BLOCKS, 0.85F, 1.35F);
 			level.sendParticles(ParticleTypes.ITEM_SLIME, spot.getX() + 0.5, spot.getY() + 0.35, spot.getZ() + 0.5,

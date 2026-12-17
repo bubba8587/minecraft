@@ -133,9 +133,9 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 
 **Slimes & Slime Geodes** ([spec](slimes.md))
 - built: half-open Slime Geodes (underground and aboveground in Swamps) with mud/honey/slime layers and Budding Slime blocks ([§](slimes.md))
-- built: first-visit initial Slime spawns, weighted Small Slime budding cap, and geode clearing when all Budding Slime blocks are broken ([§](slimes.md))
-- built: Slime damage immunities (plain weapons/fists bounce off; vulnerable to water, Splash Water Bottles, fire, magic, and enchanted/gemmed weapons) ([§](slimes.md))
-- built: Slime same-size merging up to size 8 Largest Slime, and Largest Slime non-boss mob absorption (+10% scale up to +100%, +8 max HP) ([§](slimes.md))
+- built: starting Slimes placed with the geode, Budding Slime spawning on vanilla random ticks under a weighted cap, one Largest Slime per 48 blocks, and geodes that stop for good once every bud is broken ([§](slimes.md))
+- built: Slime damage rules (plain hits and shots bounce off; water, Splash Water Bottles, fire, magic, enchanted or gemmed weapons, and the world hurt) ([§](slimes.md))
+- built: Slime same-size merging up to size 8 Largest Slime, and Largest Slime non-boss mob absorption (kills the mob; +10% scale and +8 max HP per mob, up to 10; never kept mobs or bosses) ([§](slimes.md))
 
 ## Bubba's Totems & Artifacts ([spec](totems-artifacts/README.md))
 - built: Grave Talisman, glows near undead, in crypt chests ([§](totems-artifacts/grave-talisman.md))
