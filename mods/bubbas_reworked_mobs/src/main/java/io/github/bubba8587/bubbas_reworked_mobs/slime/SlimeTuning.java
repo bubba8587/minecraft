@@ -25,10 +25,12 @@ public final class SlimeTuning {
 	public static final int INITIAL_SLIME_MAX = 3;
 	/** Ticks between budding spawn checks per loaded geode (8 seconds). */
 	public static final int BUD_CHECK_INTERVAL = 160;
-	/** Weighted slime population cap per geode (Small=1, Medium=2, Large=4, Largest=8). */
-	public static final int MAX_WEIGHTED_SLIMES = 10;
+	/** Inverse-size weighted slime cap per geode (Small=1, Medium=2, Large=4, Largest=8 -> max 8 Small, 4 Medium, 2 Large, or 1 Largest). */
+	public static final int MAX_WEIGHTED_SLIMES = 8;
 	/** Extra search margin outside a geode's radius when counting its slimes. */
 	public static final double SLIME_COUNT_MARGIN = 10.0;
+	/** Radius within which at most one Largest Slime may form by merging. */
+	public static final double LARGEST_EXCLUSION_RADIUS = 28.0;
 
 	// --- Slime sizes & combat ---
 	/** New boss-like Largest Slime size (vanilla sizes are 1, 2, 4). */

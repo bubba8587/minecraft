@@ -155,7 +155,9 @@ public final class SlimeMind {
 				return;
 			}
 		}
-		if (nextMergeSize(size) > 0 && this.phases.ready(State.MERGING)
+		int nextSize = nextMergeSize(size);
+		if (nextSize > 0 && this.phases.ready(State.MERGING)
+				&& (nextSize < SlimeTuning.LARGEST_SIZE || !hasLargestNearby(level, slime))
 				&& slime.getRandom().nextFloat() < SlimeTuning.MERGE_CHANCE) {
 			Slime partner = findMergePartner(level, slime);
 			if (partner != null) {
@@ -163,6 +165,13 @@ public final class SlimeMind {
 				this.phases.go(State.MERGING, "merge partner");
 			}
 		}
+	}
+
+	/** Whether any Largest Slime (size 8+) already exists within LARGEST_EXCLUSION_RADIUS. */
+	public static boolean hasLargestNearby(ServerLevel level, Slime self) {
+		AABB box = self.getBoundingBox().inflate(SlimeTuning.LARGEST_EXCLUSION_RADIUS);
+		return !level.getEntitiesOfClass(Slime.class, box,
+				s -> s != self && s.isAlive() && s.getSize() >= SlimeTuning.LARGEST_SIZE).isEmpty();
 	}
 
 	private static @Nullable Slime findMergePartner(ServerLevel level, Slime self) {
@@ -219,7 +228,7 @@ public final class SlimeMind {
 
 	private void completeMerge(ServerLevel level, Slime self, Slime partner) {
 		int next = nextMergeSize(self.getSize());
-		if (next <= 0) {
+		if (next <= 0 || (next >= SlimeTuning.LARGEST_SIZE && hasLargestNearby(level, self))) {
 			this.phases.go(State.IDLE, "max size");
 			return;
 		}

@@ -12,7 +12,7 @@ Half-open Slime Geodes (underground and occasionally aboveground in Swamps), Bud
 - **Budding Slime:** unmovable (`PushReaction.DESTROY`), drops nothing (like Budding Amethyst), and periodically spits out a **Small Slime** into an adjacent air space.
 - **Geode lifecycle:**
   - **First visit:** when a non-spectator player approaches within 28 blocks for the first time, the geode marks itself visited and spawns **2–3 randomly sized Slimes** (Small, Medium, or Large) inside the cavity.
-  - **Ongoing cap:** thereafter, Budding Slime blocks only spit out Small Slimes while the geode's **weighted slime count** nearby is under its cap (Small = 1, Medium = 2, Large = 4, Largest = 8; cap = 10), so merging never lets a geode over-spawn.
+  - **Ongoing cap (inverse weighting, max 1 Largest):** thereafter, Budding Slime blocks only spit out Small Slimes while the geode's **weighted slime count** nearby is under **8** (`Small = 1`, `Medium = 2`, `Large = 4`, `Largest = 8` — so at most 8 Small, 4 Medium, 2 Large, or **1 Largest** Slime). Two Large slimes also will not merge into a second Largest Slime while a Largest Slime is already nearby (`LARGEST_EXCLUSION_RADIUS = 28`).
   - **Destroying a geode:** once visited and every Budding Slime block in the geode is broken, the geode is permanently cleared.
 - **Slime damage rules:**
   - **Invulnerable** to bare fists, plain unenchanted weapons, and unenchanted projectiles (0 damage, squishy bounce sound, slime particles, light knockback).

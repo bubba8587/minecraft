@@ -17,10 +17,11 @@ class SlimeLogicTest {
 	}
 
 	@Test
-	void weightedSlimeCountMatchesMergeEquivalents() {
-		assertEquals(1, SlimeGeodes.slimeWeight(1));
-		assertEquals(2, SlimeGeodes.slimeWeight(2));
-		assertEquals(4, SlimeGeodes.slimeWeight(4));
-		assertEquals(8, SlimeGeodes.slimeWeight(SlimeTuning.LARGEST_SIZE));
+	void weightedSlimeCountMatchesInverseCap() {
+		assertEquals(8, SlimeTuning.MAX_WEIGHTED_SLIMES);
+		assertEquals(8, SlimeTuning.MAX_WEIGHTED_SLIMES / SlimeGeodes.slimeWeight(1), "max 8 Small");
+		assertEquals(4, SlimeTuning.MAX_WEIGHTED_SLIMES / SlimeGeodes.slimeWeight(2), "max 4 Medium");
+		assertEquals(2, SlimeTuning.MAX_WEIGHTED_SLIMES / SlimeGeodes.slimeWeight(4), "max 2 Large");
+		assertEquals(1, SlimeTuning.MAX_WEIGHTED_SLIMES / SlimeGeodes.slimeWeight(SlimeTuning.LARGEST_SIZE), "max 1 Largest");
 	}
 }

@@ -9,7 +9,7 @@
 - **Where they generate:** deep underground across the Overworld, and occasionally **aboveground in Swamps and Mangrove Swamps** (perched above the waterline so Slimes don't spawn drowning).
 - **Layers:** an outer crust of Mud, Packed Mud, and Muddy Mangrove Roots; a sticky middle rind of Honey and Honeycomb Blocks; and an inner lining of Slime Blocks studded with **Budding Slime** blocks.
 - **First visit:** approaching a Slime Geode for the first time wakes it and spawns a few randomly sized Slimes inside the cavity.
-- **Budding Slime:** unmovable by pistons and drops nothing when broken (like Budding Amethyst). While a visited geode has Budding Slime blocks left, they periodically spit out Small Slimes up to the geode's weighted population cap (counting both Small Slimes and the larger Slimes they have merged into).
+- **Budding Slime:** unmovable by pistons and drops nothing when broken (like Budding Amethyst). While a visited geode has Budding Slime blocks left, they periodically spit out Small Slimes up to the geode's inverse-size cap (**8** Small, **4** Medium, **2** Large, or **1** Largest Slime's worth — at most 1 Largest Slime at a time).
 - **Clearing a geode:** visit it once and break every Budding Slime block inside to permanently clear it.
 
 ## Reworked Slimes

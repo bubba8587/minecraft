@@ -187,9 +187,14 @@ public final class SlimeGeodes extends SavedData {
 		}
 		RandomSource random = level.getRandom();
 		int count = SlimeTuning.INITIAL_SLIME_MIN + random.nextInt(SlimeTuning.INITIAL_SLIME_MAX - SlimeTuning.INITIAL_SLIME_MIN + 1);
-		for (int i = 0; i < count; i++) {
+		int budget = SlimeTuning.MAX_WEIGHTED_SLIMES;
+		for (int i = 0; i < count && budget > 0; i++) {
 			int size = INITIAL_SIZES[random.nextInt(INITIAL_SIZES.length)];
+			while (slimeWeight(size) > budget && size > 1) {
+				size /= 2;
+			}
 			spawnInsideCavity(level, geode, size, random);
+			budget -= slimeWeight(size);
 		}
 		this.setDirty();
 	}
