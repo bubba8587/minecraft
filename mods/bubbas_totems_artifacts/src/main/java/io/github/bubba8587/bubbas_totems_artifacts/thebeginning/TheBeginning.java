@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,27 +19,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ArmorStandItem;
-import net.minecraft.world.item.BoatItem;
-import net.minecraft.world.item.BucketItem;
-import net.minecraft.world.item.EndCrystalItem;
-import net.minecraft.world.item.FireChargeItem;
-import net.minecraft.world.item.FlintAndSteelItem;
-import net.minecraft.world.item.HangingEntityItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.MinecartItem;
-import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CarvedPumpkinBlock;
-import net.minecraft.world.level.block.DispenserBlock;
-import net.minecraft.world.level.block.Fallable;
-import net.minecraft.world.level.block.TntBlock;
-import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
@@ -53,27 +34,6 @@ public final class TheBeginning {
 			(StructurePieceType.ContextlessType) WeatheredGatePiece::new);
 
 	private TheBeginning() {
-	}
-
-	/** Items that would leave something in the sanctuary that self-healing can't take back. */
-	public static boolean refusedInBeginning(Level level, ItemStack stack) {
-		if (!BeginningTuning.isBeginning(level)) {
-			return false;
-		}
-		Item item = stack.getItem();
-		if (item instanceof BucketItem || item instanceof SpawnEggItem || item instanceof BoatItem
-				|| item instanceof MinecartItem || item instanceof ArmorStandItem || item instanceof EndCrystalItem
-				|| item instanceof HangingEntityItem || item instanceof FlintAndSteelItem || item instanceof FireChargeItem
-				|| stack.is(Items.BONE_MEAL)) {
-			return true;
-		}
-		// Blocks that summon (Wither, golems), move or drop other blocks, or fall
-		if (item instanceof BlockItem blockItem) {
-			Block block = blockItem.getBlock();
-			return block instanceof Fallable || block instanceof PistonBaseBlock || block instanceof DispenserBlock
-					|| block instanceof TntBlock || block instanceof CarvedPumpkinBlock || stack.is(Items.WITHER_SKELETON_SKULL);
-		}
-		return false;
 	}
 
 	public static void initialize() {
@@ -122,28 +82,12 @@ public final class TheBeginning {
 			}
 		});
 
-		// Self-healing sanctuary breaks: intercept drops and schedule ripple restore
-		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, blockState, blockEntity) -> {
-			if (level instanceof ServerLevel serverLevel && BeginningSelfHeal.onPlayerBreaking(serverLevel, pos, blockState)) {
-				// No shape updates: a lantern, dripstone or chain hanging from it stays put (and drops nothing) until it heals
-				serverLevel.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-				return false;
-			}
-			return true;
-		});
-
 		// Collapse non-temporary Beginning Portals when a frame block is broken outside The Beginning
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, blockState, blockEntity) -> {
 			if (level instanceof ServerLevel serverLevel && !BeginningTuning.isBeginning(serverLevel)) {
 				BeginningGates.collapseBrokenPortalsNear(serverLevel, pos);
 			}
 		});
-
-		// The sanctuary takes no fluids, fire, vehicles, mobs or decorations: those items do nothing there
-		UseBlockCallback.EVENT.register((player, level, hand, hit) -> refusedInBeginning(level, player.getItemInHand(hand))
-				? InteractionResult.FAIL : InteractionResult.PASS);
-		UseItemCallback.EVENT.register((player, level, hand) -> refusedInBeginning(level, player.getItemInHand(hand))
-				? InteractionResult.FAIL : InteractionResult.PASS);
 
 		// A save cooldown still running when a player logs back in shows as the item's sweep again
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -169,7 +113,7 @@ public final class TheBeginning {
 			return InteractionResult.PASS;
 		});
 
-		// Flush self-heal restores and clear transient timers on server stop
+		// Flush waiting heals and clear transient timers on server stop
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			BeginningSelfHeal.flushAndClear(BeginningSanctuary.level(server));
 			EchoSpawner.clear();

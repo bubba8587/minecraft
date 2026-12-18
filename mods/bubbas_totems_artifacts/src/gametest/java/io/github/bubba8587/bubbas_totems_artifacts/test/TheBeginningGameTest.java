@@ -353,7 +353,40 @@ public class TheBeginningGameTest {
 		helper.succeed();
 	}
 
-	/** Bugs: only player breaks healed; slab-on-slab and spots waiting to heal ate the placed block; restart kept placed blocks. */
+	/** Players outside creative can't change The Beginning (Adventure mode's rules); only totem statues go on and off its plinths. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void playersCannotChangeTheSanctuary(GameTestHelper helper) {
+		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
+		helper.assertTrue(beginning != null, MISSING);
+		BeginningSanctuary.ensureReady(beginning);
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		BlockPos spawn = BeginningSanctuaryBuilder.PLAZA_SPAWN;
+		player.teleportTo(beginning, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, java.util.Set.of(), 0.0F, 0.0F, false);
+		BlockPos plaza = spawn.below();
+		helper.assertTrue(player.blockActionRestricted(beginning, plaza, net.minecraft.world.level.GameType.SURVIVAL), "a survival player could break the plaza");
+		helper.assertFalse(player.mayBuild(), "a survival player may build");
+		helper.assertFalse(player.mayUseItemAt(plaza, net.minecraft.core.Direction.UP, new ItemStack(Items.WATER_BUCKET)), "a bucket works on the plaza");
+		helper.assertTrue(player.mayUseItemAt(plaza, net.minecraft.core.Direction.UP, new ItemStack(ModItems.TOTEM_OF_UNENDING)), "a totem can't be set down");
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 4));
+		var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(plaza).add(0, 0.5, 0), net.minecraft.core.Direction.UP, plaza, false);
+		var result = player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+		helper.assertFalse(result.consumesAction(), "stone was placed on the plaza: " + result);
+		helper.assertTrue(beginning.getBlockState(spawn).isAir() && player.getMainHandItem().getCount() == 4, "the stone went down");
+		helper.assertTrue(io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningUntouchable.mayBreak(
+				io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock.stateFor(io.github.bubba8587.bubbas_totems_artifacts.statue.TotemType.UNDYING)),
+				"a statue can't be taken off");
+		helper.assertFalse(io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningUntouchable.mayBreak(
+				io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock.stateFor(io.github.bubba8587.bubbas_totems_artifacts.statue.TotemType.SIFTING)),
+				"the Sifting statue can be taken off");
+		player.getAbilities().instabuild = true;
+		helper.assertFalse(player.blockActionRestricted(beginning, plaza, net.minecraft.world.level.GameType.CREATIVE), "creative is held too");
+		player.getAbilities().instabuild = false;
+		helper.assertFalse(player.blockActionRestricted(helper.getLevel(), helper.absolutePos(BlockPos.ZERO), net.minecraft.world.level.GameType.SURVIVAL),
+				"the Overworld is held");
+		helper.succeed();
+	}
+
+	/** Whatever changed a sanctuary block anyway (a creative player, a command) ripples back, a plinth with its rune; a heal waiting at stop lands. */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = BeginningTuning.SELF_HEAL_TICKS + BeginningTuning.SANCTUARY_SWEEP_TICKS + 80)
 	public void sanctuaryHealsEverything(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
@@ -373,53 +406,16 @@ public class TheBeginningGameTest {
 				}
 			}
 		});
-		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		helper.assertTrue(TheBeginning.refusedInBeginning(beginning, new ItemStack(Items.WATER_BUCKET)), "water bucket allowed in The Beginning");
-		helper.assertTrue(TheBeginning.refusedInBeginning(beginning, new ItemStack(Items.ARMOR_STAND)), "armour stand allowed in The Beginning");
-		helper.assertFalse(TheBeginning.refusedInBeginning(level, new ItemStack(Items.WATER_BUCKET)), "water bucket refused outside The Beginning");
-
-		// A placed block still pending when the server stops comes down and goes back
-		BlockPos loose = new BlockPos(5, BeginningTuning.PLAZA_Y + 3, 5);
-		beginning.setBlock(loose, Blocks.DIRT.defaultBlockState(), Block.UPDATE_ALL);
-		BeginningSelfHeal.onPlayerPlaced(beginning, loose, player, new ItemStack(Items.DIRT));
-		BeginningSelfHeal.flushAndClear(beginning);
-		helper.assertTrue(beginning.getBlockState(loose).isAir(), "a placed block outlived the server stop");
-		helper.assertTrue(player.getInventory().countItem(Items.DIRT) == 1, "the stopped server kept the placed dirt");
-
-		// Blown away with no player: a plaza block and a plinth (its rune comes back too)
 		BlockPos plaza = new BlockPos(3, BeginningTuning.PLAZA_Y, 1);
 		BlockState plazaState = BeginningSanctuaryBuilder.canonical(plaza, false);
 		BeginningSanctuaryBuilder.Plinth plinth = BeginningSanctuaryBuilder.PLINTHS.getFirst();
 		beginning.setBlock(plaza, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		beginning.setBlock(plinth.plinthPos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-
-		// A slab placed onto a sanctuary slab (a double slab) comes back and the sanctuary slab stays
-		BlockPos slab = BeginningSanctuaryBuilder.sanctuaryLayout().entrySet().stream()
-				.filter(e -> e.getValue().getBlock() instanceof SlabBlock && e.getValue().getValue(SlabBlock.TYPE) != SlabType.DOUBLE
-						&& e.getKey().getX() >= -16 && e.getKey().getX() < 16 && e.getKey().getZ() >= -16 && e.getKey().getZ() < 16)
-				.map(java.util.Map.Entry::getKey).findFirst().orElseThrow();
-		BlockState slabState = BeginningSanctuaryBuilder.canonical(slab, false);
-		helper.assertTrue(slabState != null && slabState.getBlock() instanceof SlabBlock, "no sanctuary slab: " + slabState);
-		net.minecraft.world.item.Item slabItem = slabState.getBlock().asItem();
-		beginning.setBlock(slab, slabState.setValue(SlabBlock.TYPE, SlabType.DOUBLE), Block.UPDATE_ALL);
-		BeginningSelfHeal.onPlayerPlaced(beginning, slab, player, new ItemStack(slabItem));
-
-		// A block placed into a spot waiting to heal comes back
-		BlockPos broken = new BlockPos(-3, BeginningTuning.PLAZA_Y, 1);
-		BlockState brokenState = beginning.getBlockState(broken);
-		helper.assertTrue(BeginningSelfHeal.onPlayerBreaking(beginning, broken, brokenState), "a sanctuary break was not intercepted");
-		beginning.setBlock(broken, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
-		BeginningSelfHeal.onPlayerPlaced(beginning, broken, player, new ItemStack(Items.COBBLESTONE));
-
 		helper.succeedWhen(() -> {
 			helper.assertTrue(beginning.getBlockState(plaza).equals(plazaState), "the plaza block did not heal");
 			helper.assertTrue(beginning.getBlockState(plinth.plinthPos()).equals(BeginningSanctuaryBuilder.canonical(plinth.plinthPos(), false)),
 					"the plinth did not heal");
 			helper.assertTrue(Runes.at(beginning, plinth.plinthPos(), plinth.runeFace()) == plinth.runeId(), "the plinth's rune did not come back");
-			helper.assertTrue(beginning.getBlockState(slab).equals(slabState), "the sanctuary slab was not put back as it was");
-			helper.assertTrue(player.getInventory().countItem(slabItem) == 1, "the placed slab did not come back");
-			helper.assertTrue(beginning.getBlockState(broken).equals(brokenState), "the broken block did not heal");
-			helper.assertTrue(player.getInventory().countItem(Items.COBBLESTONE) == 1, "the block placed into a healing spot was lost");
 		});
 	}
 
@@ -435,8 +431,8 @@ public class TheBeginningGameTest {
 		BeginningSanctuaryBuilder.Plinth sifting = BeginningSanctuaryBuilder.siftingPlinth();
 		helper.assertTrue(beginning.getBlockState(sifting.statuePos()).equals(BeginningSanctuaryBuilder.siftingStatue()),
 				"no Sifting statue: " + beginning.getBlockState(sifting.statuePos()));
-		helper.assertTrue(BeginningSelfHeal.onPlayerBreaking(beginning, sifting.statuePos(), BeginningSanctuaryBuilder.siftingStatue()),
-				"breaking the Sifting statue isn't caught by self-healing");
+		helper.assertFalse(io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningUntouchable.mayBreak(BeginningSanctuaryBuilder.siftingStatue()),
+				"a player may take the Sifting statue off");
 
 		// South: a stub, no gate or platform
 		int y = BeginningTuning.PLAZA_Y;
@@ -461,66 +457,7 @@ public class TheBeginningGameTest {
 		helper.succeed();
 	}
 
-	/** Every hanging detail stands as built, and stays put when a player breaks what it hangs from. */
-	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
-	public void hangingDetailsHold(GameTestHelper helper) {
-		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
-		helper.assertTrue(beginning != null, MISSING);
-		BeginningSanctuary.ensureReady(beginning);
 
-		// Every hanging or standing detail is in place as built
-		int details = 0;
-		for (var e : BeginningSanctuaryBuilder.sanctuaryLayout().entrySet()) {
-			BlockState s = e.getValue();
-			if (s.is(Blocks.POINTED_DRIPSTONE) || s.is(Blocks.PEARLESCENT_FROGLIGHT) || s.is(Blocks.IRON_CHAIN) || s.is(Blocks.HANGING_ROOTS)
-					|| s.is(Blocks.WEEPING_VINES) || s.is(Blocks.CHORUS_FLOWER) || s.is(Blocks.END_ROD)) {
-				details++;
-				helper.assertTrue(beginning.getBlockState(e.getKey()).is(s.getBlock()), "a detail popped off at " + e.getKey() + ": "
-						+ beginning.getBlockState(e.getKey()));
-			}
-		}
-		helper.assertTrue(details > 10, "only " + details + " details");
-
-		// A player breaking what hanging roots hang from leaves them hanging (no shape update, so nothing pops off or drops)
-		BlockPos hanging = BeginningSanctuaryBuilder.sanctuaryLayout().entrySet().stream()
-				.filter(e -> e.getValue().is(Blocks.HANGING_ROOTS) && BeginningSanctuaryBuilder.canonical(e.getKey().above(), false) != null)
-				.map(java.util.Map.Entry::getKey).findFirst().orElseThrow();
-		BlockPos support = hanging.above();
-		BlockState supportState = beginning.getBlockState(support);
-		helper.assertTrue(BeginningSelfHeal.onPlayerBreaking(beginning, support, supportState), "the support break was not intercepted");
-		beginning.setBlock(support, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-		helper.assertTrue(beginning.getBlockState(hanging).is(Blocks.HANGING_ROOTS), "the roots fell when their support broke");
-		helper.assertTrue(beginning.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-				new net.minecraft.world.phys.AABB(hanging).inflate(3)).isEmpty(), "something dropped under the island");
-		beginning.setBlock(support, supportState, Block.UPDATE_ALL);
-		helper.succeed();
-	}
-
-	/** Bug: an explosion in The Beginning dropped sanctuary blocks as items; now they vanish with no drop and heal. */
-	@GameTest(structure = TestSupport.FIELD, maxTicks = BeginningTuning.SELF_HEAL_TICKS + BeginningTuning.SANCTUARY_SWEEP_TICKS + 80)
-	public void explosionsDropNothingAndHeal(GameTestHelper helper) {
-		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
-		helper.assertTrue(beginning != null, MISSING);
-		BeginningSanctuary.ensureReady(beginning);
-		int y = BeginningTuning.PLAZA_Y;
-		BlockPos centre = new BlockPos(0, y, -BeginningTuning.PLAZA_RADIUS - 8);
-		java.util.Map<BlockPos, BlockState> around = new java.util.HashMap<>();
-		BlockPos.betweenClosed(centre.offset(-2, -2, -2), centre.offset(2, 1, 2)).forEach(p -> {
-			BlockState c = BeginningSanctuaryBuilder.canonical(p, false);
-			if (c != null) {
-				around.put(p.immutable(), c);
-			}
-		});
-		beginning.explode(null, centre.getX() + 0.5, y + 1.0, centre.getZ() + 0.5, 4.0F, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
-		net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(centre).inflate(8);
-		helper.assertTrue(beginning.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box).isEmpty(),
-				"the explosion dropped sanctuary blocks");
-		helper.assertTrue(beginning.getBlockState(centre).isAir() && BeginningSelfHeal.isPending(centre), "the explosion left the deck or didn't queue its heal");
-		helper.succeedWhen(() -> {
-			helper.assertTrue(beginning.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box).isEmpty(), "something dropped later");
-			around.forEach((p, c) -> helper.assertTrue(beginning.getBlockState(p).is(c.getBlock()), "not healed at " + p));
-		});
-	}
 
 	/** Bug: the sanctuary gates' runes must all be lit on the server (the client also lights them), keystones blank. */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
@@ -670,105 +607,8 @@ public class TheBeginningGameTest {
 		return level.getEntitiesOfClass(ItemEntity.class, box);
 	}
 
-	/** Bug: a golem or Wither could be built in The Beginning; items that summon, push, drop or fall are refused, and placed blocks always come back once. */
-	@GameTest(structure = TestSupport.FIELD, maxTicks = BeginningTuning.SELF_HEAL_TICKS + 60)
-	public void summonsAreRefusedAndPlacedBlocksAlwaysComeBack(GameTestHelper helper) {
-		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
-		helper.assertTrue(beginning != null, MISSING);
-		BeginningSanctuary.ensureReady(beginning);
-		for (var item : List.of(Items.WITHER_SKELETON_SKULL, Items.CARVED_PUMPKIN, Items.JACK_O_LANTERN, Items.PISTON, Items.STICKY_PISTON,
-				Items.TNT, Items.DISPENSER, Items.DROPPER, Items.SAND, Items.ANVIL, Items.DRAGON_EGG, Items.CONCRETE_POWDER.asList().getFirst(), Items.BONE_MEAL)) {
-			helper.assertTrue(TheBeginning.refusedInBeginning(beginning, new ItemStack(item)), item + " is allowed in The Beginning");
-		}
-		helper.assertFalse(TheBeginning.refusedInBeginning(beginning, new ItemStack(Items.IRON_BLOCK)), "iron blocks are refused");
-		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		// An iron block that vanished (burned, say) and a wall torch still standing (its item is the torch) both come back, once
-		BlockPos taken = new BlockPos(-5, BeginningTuning.PLAZA_Y + 3, 5);
-		BlockPos torch = new BlockPos(-5, BeginningTuning.PLAZA_Y + 3, 7);
-		beginning.setBlock(taken, Blocks.IRON_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
-		BeginningSelfHeal.onPlayerPlaced(beginning, taken, player, new ItemStack(Items.IRON_BLOCK));
-		beginning.setBlock(taken, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-		beginning.setBlock(torch, Blocks.WALL_TORCH.defaultBlockState(), Block.UPDATE_CLIENTS);
-		BeginningSelfHeal.onPlayerPlaced(beginning, torch, player, new ItemStack(Items.TORCH));
-		helper.runAfterDelay(BeginningTuning.SELF_HEAL_TICKS + 5, () -> {
-			helper.assertTrue(player.getInventory().countItem(Items.IRON_BLOCK) == 1, "the vanished iron block should come back once: "
-					+ player.getInventory().countItem(Items.IRON_BLOCK));
-			helper.assertTrue(player.getInventory().countItem(Items.TORCH) == 1, "the wall torch didn't come back");
-			helper.assertTrue(beginning.getBlockState(torch).isAir(), "the wall torch is still there");
-			helper.succeed();
-		});
-	}
 
-	/**
-	 * Bugs: a Wither's or a lost support's break dropped sanctuary blocks, which then healed (infinite blocks); a stray
-	 * block was restored forever when broken, or blown up with drops.
-	 */
-	@GameTest(structure = TestSupport.FIELD, maxTicks = BeginningTuning.SELF_HEAL_TICKS + BeginningTuning.SANCTUARY_SWEEP_TICKS + 80)
-	public void destroyedAndStrayBlocksDropNothing(GameTestHelper helper) {
-		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
-		helper.assertTrue(beginning != null, MISSING);
-		BeginningSanctuary.ensureReady(beginning);
-		int y = BeginningTuning.PLAZA_Y;
-		BlockPos deck = BeginningSanctuaryBuilder.sanctuaryLayout().keySet().stream()
-				.filter(p -> p.getY() == y && p.getZ() == 0 && p.getX() >= BeginningTuning.PLAZA_RADIUS + 1 && p.getX() <= BeginningTuning.PLAZA_RADIUS + 4)
-				.findFirst().orElseThrow();
-		BlockState deckState = BeginningSanctuaryBuilder.canonical(deck, false);
-		AABB box = new AABB(deck).inflate(4, 8, 4);
-		helper.assertTrue(beginning.destroyBlock(deck, true, null), "the deck wasn't destroyed");
-		helper.assertTrue(beginning.getBlockState(deck).isAir() && BeginningSelfHeal.isPending(deck), "the deck is still there or not healing");
 
-		// Stray blocks (pushed off their spot, or fallen there) vanish with no drop, however they go, and stay gone
-		BlockPos destroyed = deck.above(3);
-		BlockPos broken = deck.above(4);
-		BlockPos blown = deck.above(5);
-		for (BlockPos p : List.of(destroyed, broken, blown)) {
-			helper.assertTrue(BeginningSanctuaryBuilder.canonical(p, true) == null && beginning.getBlockState(p).isAir(), "not open air at " + p);
-			beginning.setBlock(p, Blocks.EMERALD_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
-		}
-		beginning.destroyBlock(destroyed, true, null);
-		helper.assertTrue(BeginningSelfHeal.onPlayerBreaking(beginning, broken, Blocks.EMERALD_BLOCK.defaultBlockState()), "a stray break wasn't caught");
-		beginning.setBlock(broken, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-		helper.assertTrue(BeginningSelfHeal.onExplosion(beginning, net.minecraft.world.level.Explosion.BlockInteraction.DESTROY, List.of(blown)).isEmpty(),
-				"a stray block was left to the explosion's drops");
-		for (BlockPos p : List.of(destroyed, broken, blown)) {
-			helper.assertTrue(beginning.getBlockState(p).isAir() && !BeginningSelfHeal.isPending(p), "a stray block stays or heals at " + p);
-		}
-		helper.assertTrue(itemsIn(beginning, box).isEmpty(), "something dropped: " + itemsIn(beginning, box));
-		helper.succeedWhen(() -> {
-			helper.assertTrue(beginning.getBlockState(deck).is(deckState.getBlock()), "the deck didn't heal");
-			for (BlockPos p : List.of(destroyed, broken, blown)) {
-				helper.assertTrue(beginning.getBlockState(p).isAir(), "a stray block came back at " + p);
-			}
-			helper.assertTrue(itemsIn(beginning, box).isEmpty(), "something dropped later");
-		});
-	}
-
-	/** Bug: scaffolding was tracked at the clicked spot, not where it extended to, so the extended piece stayed for good. */
-	@GameTest(structure = TestSupport.FIELD, maxTicks = BeginningTuning.SELF_HEAL_TICKS + 60)
-	public void scaffoldingIsTrackedWhereItLands(GameTestHelper helper) {
-		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
-		helper.assertTrue(beginning != null, MISSING);
-		BeginningSanctuary.ensureReady(beginning);
-		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		BlockPos base = new BlockPos(-5, BeginningTuning.PLAZA_Y + 1, -2);
-		helper.assertTrue(BeginningSanctuaryBuilder.canonical(base.below(), false) != null && beginning.getBlockState(base).isAir()
-				&& beginning.getBlockState(base.above()).isAir(), "no open plaza spot at " + base);
-		ItemStack stack = new ItemStack(Items.SCAFFOLDING, 2);
-		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-		BlockItem item = (BlockItem) Items.SCAFFOLDING;
-		item.place(new BlockPlaceContext(beginning, player, InteractionHand.MAIN_HAND, stack,
-				new BlockHitResult(Vec3.atCenterOf(base.below()).add(0.0, 0.5, 0.0), Direction.UP, base.below(), false)));
-		helper.assertTrue(beginning.getBlockState(base).is(Blocks.SCAFFOLDING) && BeginningSelfHeal.isPending(base), "the first scaffolding isn't tracked");
-		// Clicking its side extends the column upward
-		item.place(new BlockPlaceContext(beginning, player, InteractionHand.MAIN_HAND, stack,
-				new BlockHitResult(Vec3.atCenterOf(base).add(0.0, 0.0, -0.5), Direction.NORTH, base, false)));
-		helper.assertTrue(beginning.getBlockState(base.above()).is(Blocks.SCAFFOLDING) && BeginningSelfHeal.isPending(base.above()),
-				"the extended scaffolding isn't tracked where it went");
-		helper.succeedWhen(() -> {
-			helper.assertTrue(beginning.getBlockState(base).isAir() && beginning.getBlockState(base.above()).isAir(), "scaffolding still stands");
-			helper.assertTrue(player.getInventory().countItem(Items.SCAFFOLDING) == 2, "scaffolding back: " + player.getInventory().countItem(Items.SCAFFOLDING));
-		});
-	}
 
 	/** The Chisel does nothing to the sanctuary's own blocks (its plinth and gate runes). */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
@@ -786,7 +626,7 @@ public class TheBeginningGameTest {
 		BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(plinth.plinthPos()).relative(plinth.runeFace(), 0.5), plinth.runeFace(),
 				plinth.plinthPos(), false);
 		InteractionResult result = chisel.useOn(new UseOnContext(beginning, player, InteractionHand.MAIN_HAND, chisel, hit));
-		helper.assertTrue(result == InteractionResult.FAIL, "the chisel was not refused: " + result);
+		helper.assertFalse(result.consumesAction(), "the chisel carved in The Beginning: " + result);
 		helper.assertTrue(Runes.at(beginning, plinth.plinthPos(), plinth.runeFace()) == before, "the plinth's rune changed");
 		helper.succeed();
 	}

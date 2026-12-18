@@ -28,11 +28,6 @@ public class ChiselItem extends Item {
 		if (!Runes.carvable(level, pos, state) || (player != null && !player.mayUseItemAt(pos.relative(face), face, context.getItemInHand()))) {
 			return InteractionResult.PASS;
 		}
-		// The Beginning's own blocks (gate runes, plinth runes) can't be recarved
-		if (io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningTuning.isBeginning(level)
-				&& io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder.canonical(pos, true) != null) {
-			return InteractionResult.FAIL;
-		}
 		if (!level.isClientSide()) {
 			boolean back = player != null && player.isSecondaryUseActive();
 			Runes.set(level, pos, face, Runes.click(Runes.at(level, pos, face), ChiselPick.chosen(context.getItemInHand()), back));

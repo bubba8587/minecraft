@@ -8,7 +8,7 @@
 > | **Type** | Dimension |
 > | **Entry** | 5×5 frame carved with 14 secret runes |
 > | **Hostile mobs** | None |
-> | **Buildable** | No (self-healing; Totem Statues on plinths endure) |
+> | **Buildable** | No (untouchable; only Totem Statues go on and off their plinths) |
 > | **Reward** | [[Totem of Unending]] (Finality) |
 
 **The Beginning** is a quiet floating nexus dimension hanging in a blank white void above a layer of clouds, connecting every dimension through pure-white rune gates and housing a sanctuary for every [[Totem Statue]].
@@ -41,13 +41,11 @@
 - Until Finality the sky is a blank, brilliant white with no sun, moon or stars. The far islands fade into the white, and pale gray clouds drift below the isles.
 - When Finality is reached the white fades away over a few seconds and opens onto deep space: a galaxy wraps all the way round, above and below the islands, with a bright band of stars, a glowing core in the north-east and soft violet and teal nebulae. It stays that way for good, for everyone in the world.
 
-## Self-healing sanctuary
+## An untouchable sanctuary
 
-- Any block placed in The Beginning (other than valid Totem Statues on their plinths) breaks after 3 seconds and returns to the player's inventory (or drops nearby if full). It always comes back, even if something broke it in the meantime.
-- Any sanctuary block destroyed, by a player, an explosion or anything else, drops nothing and ripples back into place after 3 seconds.
-- A loose block that isn't part of the sanctuary and isn't on its way back to someone breaks without dropping anything, and stays gone.
-- Buckets, fire, boats, minecarts, armor stands, end crystals, item frames, paintings and spawn eggs do nothing in The Beginning, and neither do wither skeleton skulls, carved pumpkins and jack o'lanterns (no Withers or golems), pistons, dispensers, droppers, TNT, blocks that fall (sand, gravel, concrete powder, anvils, the dragon egg) or bone meal.
-- The [[Chisel]] can't carve the sanctuary's own blocks: its gate and plinth runes stay as they are.
+- Nothing in The Beginning can be broken, built on or changed, as in Adventure mode: blocks don't crack, you can't place any, and buckets, fire, spawn eggs, the [[Chisel]] and other items do nothing to its blocks.
+- The one exception is the totems: you can set a totem down as its statue on its own plinth, and take it back off. The Totem of Sifting's statue stays where it stands.
+- Nothing spawns there, and only players can come through its gates.
 - Nothing in the sanctuary grows or spreads.
 - Falling off an island blinks the player safely back to the central plaza without fall damage.
 
