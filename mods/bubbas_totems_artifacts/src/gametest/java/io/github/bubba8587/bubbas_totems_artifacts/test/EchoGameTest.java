@@ -53,7 +53,10 @@ public class EchoGameTest {
 		player.setYHeadRot(yaw);
 	}
 
-	/** The carrier's armour, socketed and glinting, and their skin are copied; it holds the Echo Sword and glows (core). */
+	/**
+	 * The carrier's armour (glint and gems kept for the look, the gems doing nothing; Protection left off, so its toughness is its own) and their skin are copied;
+	 * it holds the Echo Sword and glows, and nothing makes it invisible (core).
+	 */
 	public void echoMirrorsItsCarrier(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		ServerPlayer player = carrier(helper, new BlockPos(4, 1, 4), 0.0F);
@@ -61,13 +64,27 @@ public class EchoGameTest {
 		chest.set(io.github.bubba8587.bubbas_infused_gems.registry.ModComponents.SOCKETED_GEMS, Sockets.gems(chest).with(GEMS.roll(level.getRandom())));
 		chest.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 		player.setItemSlot(EquipmentSlot.CHEST, chest);
-		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
+		ItemStack helmet = new ItemStack(Items.NETHERITE_HELMET);
+		var enchantments = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+		helmet.enchant(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROTECTION), 4);
+		helmet.enchant(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING), 3);
+		player.setItemSlot(EquipmentSlot.HEAD, helmet);
 		EchoEntity echo = EchoSpawner.spawnAt(level, helper.absolutePos(new BlockPos(4, 1, 12)), player);
 		helper.assertTrue(echo != null, "no Echo spawned");
-		helper.assertTrue(ItemStack.matches(echo.getItemBySlot(EquipmentSlot.CHEST), chest), "the chestplate (gems, glint) wasn't copied: "
-				+ echo.getItemBySlot(EquipmentSlot.CHEST));
-		helper.assertTrue(Sockets.gems(echo.getItemBySlot(EquipmentSlot.CHEST)).size() > 0, "its gems weren't copied");
-		helper.assertTrue(echo.getItemBySlot(EquipmentSlot.HEAD).is(Items.NETHERITE_HELMET), "the helmet wasn't copied");
+		ItemStack echoChest = echo.getItemBySlot(EquipmentSlot.CHEST);
+		helper.assertTrue(echoChest.is(Items.DIAMOND_CHESTPLATE) && Boolean.TRUE.equals(echoChest.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE)),
+				"the chestplate (glint) wasn't copied: " + echoChest);
+		helper.assertTrue(Sockets.gems(echoChest).size() > 0, "its gems weren't copied (the look)");
+		helper.assertTrue(io.github.bubba8587.bubbas_infused_gems.effect.GemTotals.ofArmor(echo).isEmpty(), "its gems should do nothing on an Echo");
+		helper.assertTrue(!io.github.bubba8587.bubbas_infused_gems.effect.GemTotals.ofArmor(player).isEmpty(), "the carrier's gems still work");
+		ItemStack echoHelmet = echo.getItemBySlot(EquipmentSlot.HEAD);
+		helper.assertTrue(echoHelmet.is(Items.NETHERITE_HELMET), "the helmet wasn't copied");
+		helper.assertTrue(net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(
+				enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROTECTION), echoHelmet) == 0, "Protection should be left off");
+		helper.assertTrue(net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(
+				enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING), echoHelmet) == 3, "other enchantments stay");
+		echo.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY, 200));
+		helper.assertFalse(echo.isInvisible(), "an Echo is never invisible while it can be seen (the stare needs its body)");
 		helper.assertTrue(echo.getItemBySlot(EquipmentSlot.LEGS).isEmpty(), "bare legs stay bare");
 		helper.assertTrue(ItemStack.matches(echo.getMainHandItem(), EchoEntity.sword()), "it should hold the Echo Sword: " + echo.getMainHandItem());
 		helper.assertTrue(Ghostly.isGhostly(echo), "it should be ghostly");
@@ -152,6 +169,16 @@ public class EchoGameTest {
 		helper.assertTrue(stone.getCount() == 4, "two blocks paid by charge, the third by the stack: " + stone.getCount() + " left");
 		helper.assertTrue(UnendingCharge.get(player.getOffhandItem()) == 0, "the bar should be drained");
 		helper.assertTrue(!player.getOffhandItem().isBarVisible(), "an empty bar isn't shown");
+		// Totem in the main hand, blocks in the offhand: a charged totem passes the click on to the blocks
+		ItemStack charged = new ItemStack(ModItems.TOTEM_OF_UNENDING);
+		UnendingCharge.set(charged, 5);
+		player.setItemInHand(InteractionHand.MAIN_HAND, charged);
+		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.STONE, 5));
+		helper.assertTrue(charged.use(level, player, InteractionHand.MAIN_HAND) == net.minecraft.world.InteractionResult.PASS,
+				"a charged totem beside blocks should leave the click to the blocks, not open a gate");
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+		helper.assertTrue(player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND) != net.minecraft.world.InteractionResult.PASS,
+				"an empty totem still answers the click itself");
 		helper.succeed();
 	}
 
@@ -219,6 +246,44 @@ public class EchoGameTest {
 						+ echo.position() + ", entities ticking there " + beginning.areEntitiesActuallyLoadedAndTicking(net.minecraft.world.level.ChunkPos.containing(echo.blockPosition())) + ")");
 				helper.assertTrue(echo.mind().is(EchoMind.State.ATTACK), "and still be fighting: " + echo.mind().state());
 				echo.discard();
+			});
+		});
+	}
+
+	/**
+	 * The fighting Finality Echo is pulled back behind its carrier by the level's check, even from a chunk where it isn't
+	 * ticking (no chunk forced round it here).
+	 */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 200)
+	public void finalityEchoStepsBackInFromAnUntickedChunk(GameTestHelper helper) {
+		ServerLevel beginning = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary.level(helper.getLevel().getServer());
+		if (beginning == null) {
+			helper.succeed();
+			return;
+		}
+		io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary.ensureReady(beginning);
+		BlockPos plaza = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder.PLAZA_SPAWN;
+		// Only the plaza ticks: the far spot the Echo is put in is never forced
+		TickingChunks.thenStart(helper, beginning, TickingChunks.of(new AABB(plaza).inflate(8.0)), () -> {
+			ServerPlayer player = TestSupport.survivalPlayer(helper);
+			player.getInventory().setItem(8, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+			player.teleport(new net.minecraft.world.level.portal.TeleportTransition(beginning, Vec3.atBottomCenterOf(plaza), Vec3.ZERO, 0.0F, 0.0F,
+					net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING));
+			EchoEntity echo = EchoSpawner.spawnWaiting(beginning, player);
+			helper.assertTrue(echo != null, "no Finality Echo spawned");
+			TestCleanup.whenDone(helper, echo::discard);
+			echo.hurtServer(beginning, beginning.damageSources().playerAttack(player), 1.0F);
+			BlockPos far = plaza.offset(400, 0, 400);
+			boolean[] sent = {false};
+			helper.succeedWhen(() -> {
+				helper.assertTrue(echo.mind().is(EchoMind.State.ATTACK) && !echo.mind().settling(), "waiting for the fight, state=" + echo.mind().state());
+				if (!sent[0]) {
+					sent[0] = true;
+					echo.snapTo(far.getX() + 0.5, far.getY(), far.getZ() + 0.5, 0.0F, 0.0F);
+				}
+				helper.assertFalse(echo.isRemoved(), "the Finality Echo was removed: " + echo.getRemovalReason());
+				helper.assertTrue(echo.distanceTo(player) < 6.0, "waiting for it to step back in behind its carrier, " + echo.distanceTo(player) + " away");
+				helper.assertTrue(echo.mind().is(EchoMind.State.ATTACK), "and still be fighting: " + echo.mind().state());
 			});
 		});
 	}

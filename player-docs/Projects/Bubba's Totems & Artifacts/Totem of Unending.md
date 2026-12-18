@@ -36,13 +36,13 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 
 ### Echoes
 
-- While carried anywhere in a survival or adventure player's inventory outside [[The Beginning]] (above Peaceful difficulty), the player's **Echoes** come for them every 45 to 75 seconds (up to 2 within 32 blocks).
-- An Echo is a ghostly copy of the player who carries the totem: their own skin, a copy of the armor they wore when it appeared (trims, enchantment shine and socketed gems included), and an [[Echo Gear|Echo Sword]] made of echo shard (only for the look: it never drops). Its body is pale white and half see-through, glowing from within (by day a pale ghost, at night a glowing one), and it sheds soft white motes.
+- While carried anywhere in a survival or adventure player's inventory outside [[The Beginning]] (above Peaceful difficulty), the player's **Echoes** come for them every 45 to 75 seconds (up to 2 within 48 blocks).
+- An Echo is a ghostly copy of the player who carries the totem: their own skin, a copy of the armor they wore when it appeared (trims, enchantment shine and socketed gems included, but its gems do nothing and its Protection enchantments are left off, so it is never as hard to hurt as you are), and an [[Echo Gear|Echo Sword]] made of echo shard (only for the look: it never drops). Its body is pale white and half see-through, glowing from within (by day a pale ghost, at night a glowing one), and it sheds soft white motes.
 - It creeps toward its player. **Look straight at it** and it freezes, then vanishes. A moment later it steps out right behind its player, with a low sigh you can hear at your back, and attacks. Once it is back, looking at it again changes nothing: turn and fight.
 - Only its own player's gaze makes it vanish. Friends see it plainly and can fight it; it never attacks anyone but its player. A hit while it is still creeping up makes it vanish too.
-- Left unwatched for 30 to 45 seconds, it vanishes and comes back behind its player anyway. If it can't reach its player for 12 seconds in a fight (up a pillar, across a gap), it vanishes and tries again from behind.
+- Left unwatched for 30 to 45 seconds, it vanishes and comes back behind its player anyway. If it can't reach its player for 12 seconds in a fight (up a pillar, across a gap), it vanishes and tries again from behind. It vanishes at most twice; after that, out of reach, it fades away.
 - It only reappears somewhere its player can see and a mob could stand, never in water; a player swimming deep or flying high has a few seconds of peace before it gives up and fades.
-- Echoes are tough: 30 health plus whatever armor you wear, 9 damage a hit on Normal, and they shrug off half of any knockback. They resist ordinary physical hits (taking a third), take triple damage from an [[Echo Gear|Echo Sword]]'s echo strike, and Smite works on them. They don't burn in daylight, don't drown, and take no fall damage.
+- Echoes are tough: 30 health plus the armor you wear (without its Protection), 9 damage a hit on Normal, and they shrug off half of any knockback. They resist ordinary physical hits (taking two thirds after armor), take triple damage from an [[Echo Gear|Echo Sword]]'s echo strike, and Smite works on them. They don't burn in daylight, don't drown, and take no fall damage. Nothing turns them invisible: you can always see the one you need to look at.
 - An Echo fades away if its player dies, leaves, changes dimension, switches to creative or spectator, or gets more than 48 blocks away. Echoes can't follow a player through a Beginning Portal.
 - Wards don't stop Echoes: a Totem of Warding, Warding statues and their walls don't hold, push or scare them, and fire doesn't keep them back. An Echo is your own ghost, not a monster from outside.
 - Slain by a player, an Echo drops 1 or 2 **echo shards** (no experience), bursts into white wisps, and earns **Mirror Match**. The ghostly mobs of haunted camps drop nothing.
@@ -50,15 +50,15 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 
 ### The first Totem of Unending
 
-- The totem waiting on Finality Island has an empty bar. Taking it calls the player's own Echo, right in front of them, facing them. It stands and watches. Staring doesn't make this one vanish.
+- The totem waiting on Finality Island has an empty bar. Taking it calls the player's own Echo, right in front of them, facing them. It only comes on Finality Island: being saved by the totem and landing on the plaza never calls it. It stands and watches. Staring doesn't make this one vanish.
 - Once the player moves more than 6 blocks from where they stood, or hits it, or 2 minutes pass, it attacks.
 - In [[The Beginning]] it never gives up: falling off and being blinked back to the plaza doesn't shake it, it steps back in behind you (or beside you, if there's no room behind) and fights on until it is slain or you leave The Beginning. It never vanishes.
-- Slain by a player, this Finality Echo drops the **[[Echo Gear|Echo Upgrade]]** smithing template (once per world, placed safely on solid ground if beaten over the void) and earns **Face Yourself**. If you die, log out, or leave before beating it, it waits for you again next time you return to The Beginning with the totem.
+- Slain by a player, this Finality Echo gives the **[[Echo Gear|Echo Upgrade]]** smithing template straight into the player's inventory (once per world; with a full inventory it lands at their feet and never despawns) and earns **Face Yourself**. If you die, log out, or leave before beating it, it waits for you again next time you return to The Beginning with the totem.
 
 ### The Unending charge
 
 - Every Echo its own player slays adds **16** to a pale cyan bar on the totem (like a durability bar). Every ghostly mob of a haunted camp a player slays adds **4**. A full bar is **576**, nine stacks.
-- With the totem in one hand and a block in the other, each block placed uses 1 charge instead of the block. When the bar is empty, blocks are used up as normal.
+- With the totem in one hand and a block in the other, each block placed uses 1 charge instead of the block. While it has charge, right-clicking with the totem next to blocks places the block instead of opening a gate. When the bar is empty, blocks are used up as normal.
 - The charge stays on the totem, wherever it goes. It isn't spent in creative mode or in [[The Beginning]] (blocks placed there come back to you anyway).
 
 ## See also

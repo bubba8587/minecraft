@@ -44,6 +44,11 @@ public final class EchoSpawner {
 					.noSave().notInPeaceful());
 
 	private static final Map<UUID, Long> NEXT_SPAWN_TICK = new HashMap<>();
+	/**
+	 * Finality Echoes in The Beginning, each with whether it was fighting when last checked (references: the level finds
+	 * entities by UUID only where they are loaded). In play there is one at a time.
+	 */
+	private static final Map<EchoEntity, Boolean> FINALITY_ECHOES = new java.util.LinkedHashMap<>();
 
 	private EchoSpawner() {
 	}
@@ -55,6 +60,8 @@ public final class EchoSpawner {
 
 	public static void initialize() {
 		FabricDefaultAttributeRegistry.register(ECHO, EchoEntity.createAttributes());
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+				NEXT_SPAWN_TICK.remove(handler.player.getUUID()));
 		// A ghostly mob that isn't an Echo (a haunted camp's) slain by a player charges their Totem of Unending
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (!(entity instanceof EchoEntity) && SleeperHook.get().isGhostly(entity)) {
@@ -67,7 +74,7 @@ public final class EchoSpawner {
 		});
 	}
 
-	/** Each tick on levels other than The Beginning: carriers get Echoes on their rhythm. */
+	/** Each tick on levels other than The Beginning: carriers get Echoes on their rhythm; a player who stops carrying loses their timer. */
 	public static void tick(ServerLevel level) {
 		if (BeginningTuning.isBeginning(level) || level.getDifficulty() == Difficulty.PEACEFUL) {
 			return;
@@ -76,8 +83,14 @@ public final class EchoSpawner {
 		if (now % 20 != 0) {
 			return;
 		}
-		List<ServerPlayer> carriers = level.getPlayers(p -> EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p) && p.isAlive()
-				&& TotemOfUnendingItem.findInInventory(p) != null);
+		List<ServerPlayer> carriers = new java.util.ArrayList<>();
+		for (ServerPlayer player : level.players()) {
+			if (isCarrier(player)) {
+				carriers.add(player);
+			} else {
+				NEXT_SPAWN_TICK.remove(player.getUUID());
+			}
+		}
 		for (ServerPlayer player : carriers) {
 			long due = NEXT_SPAWN_TICK.getOrDefault(player.getUUID(), 0L);
 			if (due == 0L) {
@@ -95,9 +108,9 @@ public final class EchoSpawner {
 		}
 	}
 
-	/** The carrier's live Echoes within the check range. */
+	/** The carrier's live Echoes within the range an Echo of theirs lives in. */
 	public static List<EchoEntity> echoesOf(ServerLevel level, ServerPlayer player) {
-		AABB box = player.getBoundingBox().inflate(EchoTuning.CHECK_RANGE);
+		AABB box = player.getBoundingBox().inflate(EchoTuning.LOSE_RANGE);
 		return level.getEntitiesOfClass(EchoEntity.class, box, echo -> player.getUUID().equals(echo.carrierId()));
 	}
 
@@ -143,29 +156,69 @@ public final class EchoSpawner {
 
 	// --- the Finality Echo ---
 
-	/**
-	 * In The Beginning, after Finality: a player carrying a Totem of Unending meets the Finality Echo until it is
-	 * defeated once per world. It stands in front of them and waits.
-	 */
+	/** In The Beginning: the fighting Finality Echo kept by its carrier, and a carrier by the pedestal meets it. */
 	public static void tickFinality(ServerLevel beginning) {
+		if (beginning.getGameTime() % EchoTuning.STEP_IN_CHECK_TICKS == 0) {
+			keepFinalityClose(beginning);
+		}
 		if (beginning.getGameTime() % 10 != 0 || beginning.getDifficulty() == Difficulty.PEACEFUL) {
 			return;
 		}
 		trySpawnFinality(beginning);
 	}
 
-	/** Spawns the Finality Echo if Finality is unlocked, it has not yet been defeated, and none is already alive. */
+	/**
+	 * The fighting Finality Echo steps back in behind a far-off carrier whether or not its chunk is ticking; one unloaded
+	 * with its chunk mid-fight comes back behind its carrier, fighting.
+	 */
+	static void keepFinalityClose(ServerLevel beginning) {
+		if (FINALITY_ECHOES.isEmpty()) {
+			return;
+		}
+		List<EchoEntity> unloadedMidFight = new java.util.ArrayList<>();
+		var it = FINALITY_ECHOES.entrySet().iterator();
+		while (it.hasNext()) {
+			var entry = it.next();
+			EchoEntity echo = entry.getKey();
+			if (echo.level() != beginning) {
+				continue;
+			}
+			if (!echo.isRemoved()) {
+				entry.setValue(echo.fighting());
+				echo.stepBackInIfFar();
+				continue;
+			}
+			it.remove();
+			Entity.RemovalReason reason = echo.getRemovalReason();
+			if (entry.getValue() && (reason == Entity.RemovalReason.UNLOADED_TO_CHUNK || reason == Entity.RemovalReason.UNLOADED_WITH_PLAYER)) {
+				unloadedMidFight.add(echo);
+			}
+		}
+		for (EchoEntity echo : unloadedMidFight) {
+			UUID carrierId = echo.carrierId();
+			if (carrierId == null || !finalityOpen(beginning) || !(beginning.getPlayerByUUID(carrierId) instanceof ServerPlayer carrier) || !isCarrier(carrier)) {
+				continue;
+			}
+			EchoEntity back = spawnWaiting(beginning, carrier);
+			if (back != null) {
+				back.mind().resumeFight("back in the fight after its chunk unloaded");
+				FINALITY_ECHOES.put(back, true);
+				back.stepBackInIfFar();
+			}
+		}
+	}
+
+	/** Spawns the Finality Echo if Finality is unlocked, it has not yet been defeated, none is already alive, and a carrier stands by the pedestal. */
 	public static @Nullable EchoEntity trySpawnFinality(ServerLevel beginning) {
-		ServerLevel overworld = beginning.getServer().overworld();
-		if (Boolean.TRUE.equals(overworld.getAttached(ModAttachments.FINALITY_ECHO_MET))
-				|| !BeginningState.get(beginning.getServer()).isFinalityUnlocked()) {
+		if (!finalityOpen(beginning)) {
 			return null;
 		}
-		if (!beginning.getEntities(ECHO, EchoEntity::isFinality).isEmpty()) {
+		if (FINALITY_ECHOES.keySet().stream().anyMatch(e -> !e.isRemoved()) || !beginning.getEntities(ECHO, EchoEntity::isFinality).isEmpty()) {
 			return null;
 		}
+		Vec3 pedestal = Vec3.atBottomCenterOf(BeginningSanctuaryBuilder.FINALITY_PEDESTAL);
 		for (ServerPlayer player : beginning.players()) {
-			if (EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player) && player.isAlive() && TotemOfUnendingItem.findInInventory(player) != null) {
+			if (isCarrier(player) && player.position().closerThan(pedestal, EchoTuning.FINALITY_SPAWN_RANGE)) {
 				EchoEntity echo = spawnWaiting(beginning, player);
 				if (echo != null) {
 					return echo;
@@ -173,6 +226,16 @@ public final class EchoSpawner {
 			}
 		}
 		return null;
+	}
+
+	/** Finality unlocked and its Echo not yet defeated in this world. */
+	private static boolean finalityOpen(ServerLevel beginning) {
+		return !Boolean.TRUE.equals(beginning.getServer().overworld().getAttached(ModAttachments.FINALITY_ECHO_MET))
+				&& BeginningState.get(beginning.getServer()).isFinalityUnlocked();
+	}
+
+	private static boolean isCarrier(ServerPlayer player) {
+		return EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player) && player.isAlive() && TotemOfUnendingItem.findInInventory(player) != null;
 	}
 
 	/** The Finality Echo: in front of {@code player}, facing them, waiting until they move off the spot. */
@@ -198,6 +261,9 @@ public final class EchoSpawner {
 		echo.setTarget(player);
 		if (!level.addFreshEntity(echo)) {
 			return null;
+		}
+		if (BeginningTuning.isBeginning(level)) {
+			FINALITY_ECHOES.put(echo, false);
 		}
 		level.sendParticles(ParticleTypes.END_ROD, x, spot.getY() + 1.0, z, 40, 0.4, 0.9, 0.4, 0.04);
 		level.sendParticles(ParticleTypes.WHITE_ASH, x, spot.getY() + 1.0, z, 50, 0.5, 0.9, 0.5, 0.02);
@@ -227,5 +293,6 @@ public final class EchoSpawner {
 
 	public static void clear() {
 		NEXT_SPAWN_TICK.clear();
+		FINALITY_ECHOES.clear();
 	}
 }

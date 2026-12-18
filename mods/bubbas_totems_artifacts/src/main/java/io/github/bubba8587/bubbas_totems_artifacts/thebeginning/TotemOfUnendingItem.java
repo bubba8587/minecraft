@@ -24,6 +24,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -61,6 +62,11 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 			return InteractionResult.PASS;
 		}
 		if (BeginningTuning.isBeginning(level)) {
+			return InteractionResult.PASS;
+		}
+		// Charged, with blocks in the other hand: the right-click is for building (UnendingCharge), not a gate
+		ItemStack other = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+		if (other.getItem() instanceof BlockItem && UnendingCharge.get(stack) > 0) {
 			return InteractionResult.PASS;
 		}
 		if (!(level instanceof ServerLevel serverLevel)) {

@@ -46,7 +46,7 @@ class EchoMindTest {
 	}
 
 	private static Senses with(boolean stared, boolean hurt, boolean inReach) {
-		return new Senses(true, stared, hurt, inReach, false, false, false);
+		return new Senses(true, stared, hurt, inReach, false, false);
 	}
 
 	/** Ticks until the mind is in {@code state}, failing after {@code max}. */
@@ -90,7 +90,7 @@ class EchoMindTest {
 		EchoMind mind = new EchoMind(new FakeBody(), new SplittableRandom(2), null, false);
 		mind.tick(with(false, false, true));
 		assertEquals(State.ATTACK, mind.state());
-		run(mind, new Senses(true, true, false, true, true, false, false), 100);
+		run(mind, new Senses(true, true, false, true, true, false), 100);
 		assertEquals(State.ATTACK, mind.state());
 	}
 
@@ -123,26 +123,48 @@ class EchoMindTest {
 	}
 
 	@Test
-	void outOfReachInTheFightItVanishesOnceThenWaitsOutItsCooldown() {
+	void outOfReachInTheFightItVanishesAgainThenFades() {
 		FakeBody body = new FakeBody();
 		EchoMind mind = new EchoMind(body, new SplittableRandom(6), null, false);
 		mind.tick(with(true, false, false));
 		until(mind, Senses.quiet(), State.ATTACK, EchoTuning.SEEN_TICKS + EchoTuning.HIDDEN_MAX_TICKS);
 		// Landing hits keeps it fighting
-		run(mind, new Senses(true, false, false, true, true, false, false), 60);
+		run(mind, new Senses(true, false, false, true, true, false), 60);
 		assertEquals(State.ATTACK, mind.state());
 		// No contact: it vanishes again, but not before its last vanish has cooled down
 		int ticks = until(mind, Senses.quiet(), State.SEEN, EchoTuning.NO_CONTACT_TICKS + EchoTuning.VANISH_COOLDOWN_MAX_TICKS);
 		assertTrue(ticks >= EchoTuning.NO_CONTACT_TICKS, "only after a long spell with no contact: " + ticks);
 		until(mind, Senses.quiet(), State.ATTACK, EchoTuning.SEEN_TICKS + EchoTuning.HIDDEN_MAX_TICKS);
 		run(mind, Senses.quiet(), EchoTuning.NO_CONTACT_TICKS);
-		assertEquals(State.ATTACK, mind.state(), "the last vanish is still cooling down");
-		assertEquals(2, body.vanished);
+		assertEquals(State.FADE, mind.state(), "out of reach after its last vanish, it fades");
+		assertEquals(EchoTuning.MAX_VANISHES, body.vanished);
+	}
+
+	@Test
+	void outOfReachAfterItsLastVanishItFadesInsteadOfLooping() {
+		FakeBody body = new FakeBody();
+		EchoMind mind = new EchoMind(body, new SplittableRandom(14), null, false);
+		mind.tick(with(true, false, false));
+		Senses landing = new Senses(true, false, false, true, true, false);
+		for (int vanish = 1; vanish <= EchoTuning.MAX_VANISHES; vanish++) {
+			until(mind, Senses.quiet(), State.ATTACK, EchoTuning.SEEN_TICKS + EchoTuning.HIDDEN_MAX_TICKS);
+			assertEquals(vanish, mind.vanishes());
+			// Fighting long enough for the vanish to cool down keeps it in ATTACK
+			run(mind, landing, EchoTuning.VANISH_COOLDOWN_MAX_TICKS);
+			assertEquals(State.ATTACK, mind.state());
+			if (vanish < EchoTuning.MAX_VANISHES) {
+				until(mind, Senses.quiet(), State.SEEN, EchoTuning.NO_CONTACT_TICKS + 1);
+			}
+		}
+		int ticks = until(mind, Senses.quiet(), State.FADE, EchoTuning.NO_CONTACT_TICKS + 1);
+		assertEquals(EchoTuning.NO_CONTACT_TICKS, ticks, "out of reach after its last vanish, it fades");
+		assertEquals(EchoTuning.MAX_VANISHES, body.vanished);
+		until(mind, Senses.quiet(), State.GONE, EchoTuning.FADE_TICKS);
 	}
 
 	@Test
 	void everyStateFadesWhenTheCarrierIsGone() {
-		Senses gone = new Senses(false, false, false, false, false, false, false);
+		Senses gone = new Senses(false, false, false, false, false, false);
 		for (boolean waiting : new boolean[] {false, true}) {
 			EchoMind mind = new EchoMind(new FakeBody(), new SplittableRandom(7), null, waiting);
 			mind.tick(gone);
@@ -169,7 +191,7 @@ class EchoMindTest {
 		assertEquals(State.WAIT, mind.state());
 		run(mind, with(true, false, true), 200);
 		assertEquals(State.WAIT, mind.state(), "stares and closeness don't end the wait");
-		mind.tick(new Senses(true, false, false, false, false, true, false));
+		mind.tick(new Senses(true, false, false, false, false, true));
 		assertEquals(State.ATTACK, mind.state());
 	}
 
@@ -184,23 +206,19 @@ class EchoMindTest {
 	}
 
 	@Test
-	void theFinalityEchoNeverLeavesTheFightButStepsBackInWhenFarOrStuck() {
+	void theFinalityEchoNeverLeavesTheFightButStepsBackInWhenStuck() {
 		FakeBody body = new FakeBody();
 		EchoMind mind = new EchoMind(body, new SplittableRandom(13), null, true);
-		mind.tick(new Senses(true, false, false, false, false, true, false));
+		mind.tick(new Senses(true, false, false, false, false, true));
 		assertEquals(State.ATTACK, mind.state());
 		run(mind, Senses.quiet(), EchoTuning.ATTACK_BEAT);
-		// A void rescue blinks the carrier to the plaza: far off, it steps back in behind them at once
-		mind.tick(new Senses(true, false, false, false, false, false, true));
-		assertEquals(1, body.spotAsks);
-		assertEquals(State.ATTACK, mind.state());
 		// Long past a hunting Echo's fight limit and with no contact, it stays fighting and keeps re-closing
 		run(mind, Senses.quiet(), EchoTuning.ATTACK_MAX_TICKS * 2);
 		assertEquals(State.ATTACK, mind.state());
 		assertTrue(body.spotAsks > 2, "out of reach it repositions: " + body.spotAsks);
 		assertEquals(0, body.vanished, "it never vanishes");
 		// It still fades when its carrier leaves
-		mind.tick(new Senses(false, false, false, false, false, false, false));
+		mind.tick(new Senses(false, false, false, false, false, false));
 		assertEquals(State.FADE, mind.state());
 	}
 

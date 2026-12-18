@@ -19,6 +19,8 @@ public final class ModTags {
 	public static final TagKey<Item> SLEEPER_HARVEST_TOOLS = TagKey.create(Registries.ITEM, BubbasReworkedMobs.id("sleeper_harvest_tools"));
 	/** Weapons a mob in {@link #GRABS_LOOT} reaches for first when it wakes (before any other item lying around). */
 	public static final TagKey<Item> PREFERRED_ON_WAKE = TagKey.create(Registries.ITEM, BubbasReworkedMobs.id("preferred_on_wake"));
+	/** Weapons that hurt slimes even plain (unenchanted, ungemmed), as magic does: another Bubba's mod adds its own. */
+	public static final TagKey<Item> HURTS_SLIMES = TagKey.create(Registries.ITEM, BubbasReworkedMobs.id("hurts_slimes"));
 	/** Mobs that grab whatever is lying around (loot displays, loose items): on waking and, when idle, by walking to it. */
 	/** Never taken by a Fabricator's teleporter. */
 	public static final TagKey<EntityType<?>> FABRICATOR_IGNORES = TagKey.create(Registries.ENTITY_TYPE, BubbasReworkedMobs.id("fabricator_ignores"));

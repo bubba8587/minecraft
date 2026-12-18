@@ -7,9 +7,8 @@ public final class EchoTuning {
 	/** Ticks between spawn attempts round a carrier (45-75 s). */
 	public static final int INTERVAL_MIN_TICKS = 900;
 	public static final int INTERVAL_MAX_TICKS = 1500;
-	/** Live Echoes a carrier can have within CHECK_RANGE. */
+	/** Live Echoes a carrier can have within LOSE_RANGE (as far as an Echo of theirs lives). */
 	public static final int MAX_NEARBY = 2;
-	public static final double CHECK_RANGE = 32.0;
 	/** Spawn ring round the carrier. */
 	public static final int SPAWN_MIN_DIST = 10;
 	public static final int SPAWN_MAX_DIST = 22;
@@ -39,12 +38,18 @@ public final class EchoTuning {
 	public static final double STRIKE_RANGE = 2.5;
 
 	// --- the mind (ticks) ---
+	/** The Finality Echo comes only to a carrier this near the Finality pedestal (the island is 7 blocks in radius). */
+	public static final double FINALITY_SPAWN_RANGE = 12.0;
 	/** The Finality Echo waits at most this long (2 min), then attacks anyway. */
 	public static final int WAIT_MAX_TICKS = 2400;
 	/** The Finality Echo attacks once its carrier is this far from where they took the totem (the island is 7 blocks in radius). */
 	public static final double LEAVE_DISTANCE = 6.0;
 	/** In The Beginning the Finality Echo steps back in behind its carrier once this far off (or fallen below the void line). */
 	public static final double REPOSITION_RANGE = 16.0;
+	/** Ticks between the level's checks that the fighting Finality Echo is near its carrier (it runs even where the Echo isn't ticking). */
+	public static final int STEP_IN_CHECK_TICKS = 5;
+	/** Ticks between searches for a spot behind the carrier while one is wanted (each search tries up to 216 spots). */
+	public static final int SPOT_SEARCH_TICKS = 5;
 	/** It stands this far in front of the carrier. */
 	public static final double WAIT_SPAWN_DISTANCE = 3.0;
 	public static final int STALK_MIN_TICKS = 600;
@@ -65,6 +70,8 @@ public final class EchoTuning {
 	/** After a vanish it can't vanish again for this long. */
 	public static final int VANISH_COOLDOWN_MIN_TICKS = 200;
 	public static final int VANISH_COOLDOWN_MAX_TICKS = 300;
+	/** Vanishes in one Echo's life; out of reach after that, it fades instead of vanishing again. */
+	public static final int MAX_VANISHES = 2;
 	public static final int FADE_TICKS = 20;
 
 	// --- the spot behind ---
@@ -84,8 +91,8 @@ public final class EchoTuning {
 	public static final float STRIKE_DAMAGE_FRACTION = 1.0F / 3.0F;
 	/** The echo's pull toward the attacker: vanilla's own melee knockback strength, reversed. */
 	public static final double STRIKE_PULL = 0.4;
-	/** What an Echo takes of normal physical damage (melee, projectiles, explosions, falling blocks). */
-	public static final float PHYSICAL_DAMAGE_TAKEN = 1.0F / 3.0F;
+	/** What an Echo takes of normal physical damage (melee, projectiles, explosions, falling blocks), after its copied armor. */
+	public static final float PHYSICAL_DAMAGE_TAKEN = 2.0F / 3.0F;
 	/** What an Echo takes of an echo strike. */
 	public static final float STRIKE_DAMAGE_TAKEN = 3.0F;
 

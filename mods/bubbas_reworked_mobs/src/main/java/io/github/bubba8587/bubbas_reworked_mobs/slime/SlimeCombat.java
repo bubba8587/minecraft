@@ -27,7 +27,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Slime damage rules (specs/slimes.md): hits and shots need fire, magic, water, an enchantment or a gem; the world hurts as in vanilla. */
+/** Slime damage rules (specs/slimes.md): hits and shots need fire, magic, water, an enchantment, a gem or a magic weapon; the world hurts as in vanilla. */
 public final class SlimeCombat {
 	/** Infused Gems' socketed_gems component, set only while a weapon holds a gem (read by id: no compile cycle). */
 	private static final Supplier<Optional<DataComponentType<?>>> SOCKETED_GEMS = Suppliers.memoize(() ->
@@ -80,7 +80,7 @@ public final class SlimeCombat {
 		if (stack.isEmpty()) {
 			return false;
 		}
-		if (stack.isEnchanted()) {
+		if (stack.isEnchanted() || stack.is(io.github.bubba8587.bubbas_reworked_mobs.registry.ModTags.HURTS_SLIMES)) {
 			return true;
 		}
 		return SOCKETED_GEMS.get().map(stack::has).orElse(false);

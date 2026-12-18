@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -61,10 +63,12 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 	private boolean hurtThisTick;
 	private boolean landedThisTick;
 	private final Every repath;
+	private final Every spotSearch;
 
 	public EchoEntity(EntityType<? extends EchoEntity> type, Level level) {
 		super(type, level);
 		this.repath = new Every(10, new SplittableRandom(this.getRandom().nextLong()));
+		this.spotSearch = new Every(EchoTuning.SPOT_SEARCH_TICKS, new SplittableRandom(this.getRandom().nextLong()));
 		this.xpReward = 0;
 		for (EquipmentSlot slot : EquipmentSlot.values()) {
 			this.setDropChance(slot, 0.0F);
@@ -97,12 +101,12 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 
 	// --- set-up ---
 
-	/** Makes it the carrier's Echo: their skin, a copy of their armor (trims, glint and gems), the Echo Sword, the glow. */
+	/** Makes it the carrier's Echo: their skin, a copy of their armor (material, trims, glint, gems), the Echo Sword, the glow. */
 	public void mirror(ServerPlayer carrier) {
 		this.carrierId = carrier.getUUID();
 		this.entityData.set(DATA_PROFILE, ResolvableProfile.createResolved(carrier.getGameProfile()));
 		for (EquipmentSlot slot : ARMOR) {
-			this.setItemSlot(slot, carrier.getItemBySlot(slot).copy());
+			this.setItemSlot(slot, mirroredArmor(carrier.getItemBySlot(slot)));
 		}
 		this.setItemSlot(EquipmentSlot.MAINHAND, sword());
 		for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -110,6 +114,15 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		}
 		SleeperHook.get().markGhostly(this);
 		this.setPersistenceRequired();
+	}
+
+	/** A copy of a worn armor piece without its Protection-family enchantments (its gems stay for the look and do nothing on an Echo). */
+	public static ItemStack mirroredArmor(ItemStack worn) {
+		ItemStack copy = worn.copy();
+		if (!copy.isEmpty()) {
+			EnchantmentHelper.updateEnchantments(copy, enchantments -> enchantments.removeIf(e -> e.is(EnchantmentTags.ARMOR_EXCLUSIVE)));
+		}
+		return copy;
 	}
 
 	/** The Echo Sword, for the look: without its attack modifiers, so the Echo's damage stays its own. */
@@ -171,13 +184,11 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		boolean bound = this.waiting && BeginningTuning.isBeginning(level);
 		boolean valid = carrier != null && carrier.isAlive() && carrier.level() == level && FAIR.test(level, this, carrier)
 				&& (bound || this.distanceToSqr(carrier) <= EchoTuning.LOSE_RANGE * EchoTuning.LOSE_RANGE);
-		boolean far = valid && bound && (this.distanceToSqr(carrier) > EchoTuning.REPOSITION_RANGE * EchoTuning.REPOSITION_RANGE
-				|| this.getY() < BeginningTuning.VOID_RESCUE_Y);
 		boolean stared = valid && mind.is(EchoMind.State.STALK) && !this.isHidden()
 				&& this.isLookingAtMe(carrier, EchoTuning.STARE_CONE, true, false, this.getEyeY(), this.getY() + this.getBbHeight() * 0.5);
 		boolean inReach = valid && this.distanceToSqr(carrier) <= EchoTuning.STRIKE_RANGE * EchoTuning.STRIKE_RANGE && this.hasLineOfSight(carrier);
 		boolean leaving = valid && this.anchor != null && carrier.position().distanceToSqr(this.anchor) > EchoTuning.LEAVE_DISTANCE * EchoTuning.LEAVE_DISTANCE;
-		mind.tick(new EchoMind.Senses(valid, stared, this.hurtThisTick, inReach, this.landedThisTick, leaving, far));
+		mind.tick(new EchoMind.Senses(valid, stared, this.hurtThisTick, inReach, this.landedThisTick, leaving));
 		this.hurtThisTick = false;
 		this.landedThisTick = false;
 		if (valid && this.getTarget() != carrier) {
@@ -201,8 +212,35 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		setHidden(true);
 	}
 
+	/** The mind's ask, every {@link EchoTuning#SPOT_SEARCH_TICKS} ticks at most. */
 	@Override
 	public boolean reappearBehind() {
+		return this.spotSearch.due(this.level().getGameTime()) && stepIn();
+	}
+
+	/**
+	 * The fighting Finality Echo, from the level's tick (so it runs where the Echo isn't ticking): with its carrier more than
+	 * {@link EchoTuning#REPOSITION_RANGE} off or itself below the void line, it steps back in behind them. Returns whether it did.
+	 */
+	public boolean stepBackInIfFar() {
+		if (!this.waiting || this.mind == null || !this.mind.is(EchoMind.State.ATTACK) || this.mind.settling()) {
+			return false;
+		}
+		ServerPlayer carrier = carrier();
+		if (carrier == null || !carrier.isAlive() || carrier.level() != this.level()) {
+			return false;
+		}
+		boolean far = this.distanceToSqr(carrier) > EchoTuning.REPOSITION_RANGE * EchoTuning.REPOSITION_RANGE
+				|| this.getY() < BeginningTuning.VOID_RESCUE_Y;
+		return far && stepIn();
+	}
+
+	/** Whether it is fighting now (server side). */
+	public boolean fighting() {
+		return this.mind != null && this.mind.is(EchoMind.State.ATTACK);
+	}
+
+	private boolean stepIn() {
 		ServerPlayer carrier = carrier();
 		if (carrier == null || !(this.level() instanceof ServerLevel level)) {
 			return false;
@@ -272,6 +310,12 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		this.setInvisible(hidden);
 	}
 
+	/** Unseen only while hidden: no potion or gem makes it invisible, since the stare needs its body. */
+	@Override
+	public boolean isInvisible() {
+		return this.isHidden();
+	}
+
 	// --- hits ---
 
 	@Override
@@ -300,36 +344,33 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		return this.waiting;
 	}
 
-	/** The Finality Echo, slain by a player, leaves the Echo Upgrade template on solid ground (the Wither's shape for its star). */
+	/** The Finality Echo, slain by a player, puts the Echo Upgrade template straight into the killer's inventory (the only source). */
 	@Override
 	protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
 		super.dropCustomDeathLoot(level, source, killedByPlayer);
 		if (this.waiting && killedByPlayer) {
-			ItemStack stack = new ItemStack(io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE);
-			ItemEntity template;
-			if (hasSolidGroundBelow(level, this.blockPosition())) {
-				template = this.spawnAtLocation(level, stack);
-			} else {
-				ServerPlayer killer = resolveKiller(source);
-				double x;
-				double y;
-				double z;
-				if (killer != null && killer.level() == level && hasSolidGroundBelow(level, killer.blockPosition())) {
-					x = killer.getX();
-					y = killer.getY() + 0.25;
-					z = killer.getZ();
-				} else {
-					BlockPos spawn = BeginningSanctuaryBuilder.PLAZA_SPAWN;
-					x = spawn.getX() + 0.5;
-					y = spawn.getY() + 0.5;
-					z = spawn.getZ() + 0.5;
-				}
-				template = new ItemEntity(level, x, y, z, stack, 0.0, 0.1, 0.0);
-				level.addFreshEntity(template);
-			}
-			if (template != null) {
-				template.setExtendedLifetime();
-			}
+			giveTemplate(level, resolveKiller(source));
+		}
+	}
+
+	/** Into the killer's inventory; full, at their feet (or on the plaza if they stand over the void), never despawning. */
+	private void giveTemplate(ServerLevel level, @Nullable ServerPlayer killer) {
+		ItemStack stack = new ItemStack(io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE);
+		if (killer != null && killer.getInventory().add(stack) && stack.isEmpty()) {
+			return;
+		}
+		ItemEntity template;
+		if (killer != null && killer.level() == level && hasSolidGroundBelow(level, killer.blockPosition())) {
+			template = killer.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		} else if (killer == null && hasSolidGroundBelow(level, this.blockPosition())) {
+			template = this.spawnAtLocation(level, stack);
+		} else {
+			BlockPos spawn = BeginningSanctuaryBuilder.PLAZA_SPAWN;
+			template = new ItemEntity(level, spawn.getX() + 0.5, spawn.getY() + 0.5, spawn.getZ() + 0.5, stack, 0.0, 0.1, 0.0);
+			level.addFreshEntity(template);
+		}
+		if (template != null) {
+			template.setUnlimitedLifetime();
 		}
 	}
 
