@@ -8,6 +8,7 @@ Jars, first that has the file: Loom's global cache `$GRADLE_USER_HOME/caches/fab
 minecraft-client.jar` (GRADLE_USER_HOME defaults to ~/.gradle), then any `minecraft-clientOnly-*.jar` in this
 checkout's `.gradle/loom-cache/` (absent in a fresh worktree). Any mod build (`./gradlew :<mod>:build`) fills them.
 """
+import functools
 import io
 import os
 import zipfile
@@ -34,15 +35,22 @@ def client_jars():
 	yield from sorted((ROOT / ".gradle" / "loom-cache").rglob("minecraft-clientOnly-*.jar"))
 
 
+@functools.lru_cache(maxsize=None)
+def _open(jar):
+	"""A jar opened once per process (reading the central directory of a client jar takes about 0.3 s)."""
+	zf = zipfile.ZipFile(jar)
+	return zf, zf.namelist()
+
+
 def read_bytes(suffix):
 	"""The bytes of the first jar entry ending in suffix ("textures/item/lead.png")."""
 	searched = []
 	for jar in client_jars():
 		searched.append(str(jar))
-		with zipfile.ZipFile(jar) as zf:
-			for name in zf.namelist():
-				if name.endswith(suffix):
-					return zf.read(name)
+		zf, names = _open(jar)
+		for name in names:
+			if name.endswith(suffix):
+				return zf.read(name)
 	raise FileNotFoundError(f"vanilla {suffix} not found in {searched or 'any Minecraft client jar'}; build any mod once")
 
 

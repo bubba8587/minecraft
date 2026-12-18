@@ -4,20 +4,24 @@
 pages from book.pages("beginning"), a corner title on the left page only, the right page unlabelled).
 
 Seen first on the front old-book page (p.3), understood here. Not lore: it ties the dimensions together and is the
-reason to gather every totem. True to BeginningSanctuaryBuilder, BeginningPatterns, BeginningTuning, ApparitionSpawner:
-  left (unlocks on the first Beginning Gate entered): the sanctuary's plan from above (plaza radius 11, the 12 plinths
-             three to a quadrant, the Heart Altar, 3-wide bridges out to three gates, the south quadrant crumbling
-             into the void with no sign), each plinth the player fills tagged with the page of the totem it waits
-             for (the book is the ring; vanilla's Undying on Soulfire's page), the Sifting statue already standing
-             untagged with the spread's one note on it, a numbered key in cipher, edge signs to the three linked
-             worlds; the gates 5 wide, 14 runes and two plain keystones round a 3x3 opening;
-             the double-back as pictures only: a world's dark gate, the world visited, its runes glowing at home, a
-             copy carved there from its own stone; placed blocks come back (3 s), a fall lands you in the middle.
-  right (unlocks at Finality): the ring filled (twelve and the Beginning on the Heart Altar), the stub fading out; behind the north gate, steps
-             climbing into fog (the fifth bridge, faint); the Totem of Unending whole; its two uses as pictures
-             (a pocket gate for 30 s; a killing blow leaves 2 hearts, then 5 minutes of cooldown); its price drawn
+reason to gather every totem. The sanctuary is drawn from the mod's own layout (poses_beginning.layout), so it is the
+one the game builds. True to BeginningIsles, BeginningSanctuaryBuilder, BeginningPatterns, BeginningTuning,
+BeginningSky, BeginningGlimmers, ApparitionSpawner:
+  left (unlocks on the first Beginning Gate entered): the plan from above on the white of the void (the octagonal quartz
+             core, the 12 dark plinths three to a quadrant, the Heart Altar, the four lit rays, the bridges in floating
+             pieces with the barrier gaps between them traced as a dashed deck you can't see, the south dissolving with no
+             sign), each plinth the player fills tagged with the page of the totem it waits for (the book is the ring;
+             vanilla's Undying on Soulfire's page), the Sifting statue already standing untagged with the spread's one
+             note on it, two wild Glimmers glimpsed (sketched, unnamed), a numbered key in cipher, edge signs to the three
+             linked worlds; the gates 5 wide, 14 runes and two plain keystones round a 3x3 opening; the double-back as
+             pictures only: a world's dark gate, the world visited, its runes glowing at home, a copy carved there from its
+             own stone; placed blocks come back (3 s), a fall lands you in the middle.
+  right (unlocks at Finality): the ring filled (twelve and the Keeper of Layers on the Heart Altar), the stub fading out;
+             behind the north gate, broken steps climbing into a night sky that was white before (the fifth bridge, faint;
+             the sky the real galaxy texture's north face, unexplained); the Totem of Unending whole; its two uses as
+             pictures (a pocket gate for 30 s; a killing blow leaves 2 hearts, then 5 minutes of cooldown); its price drawn
              plainly: gem-armoured Apparitions, 2 at most within 32 blocks, dropping nothing.
-Never spelled out in plain English: the double-back, the fifth bridge, Unending's price.
+Never spelled out in plain English: the double-back, the fifth bridge, the sky's change, Unending's price.
 Halves of links (LINKS), small tabs only: each plinth to the page of its totem (Totems; Undying on Soulfire), Overworld to
 Wander (weathered gates), the altar's key row to the cairn's offering (Endermen) and the grand vault pedestal (Relic
 Vaults), the Chisel's ×14 to the rune panel (Relic Vaults), the Apparitions' gems to Infused Gems.
@@ -38,6 +42,9 @@ import book  # noqa: E402
 import guidekit as gk  # noqa: E402
 from guidebook import Note  # noqa: E402
 from guidekit import REPO  # noqa: E402
+
+sys.path.insert(0, str(HERE / "model3d"))
+import poses_beginning as pb  # noqa: E402
 from tunic_front import engrave  # noqa: E402
 from tunic_gems import _tint_gem_uri  # noqa: E402
 
@@ -47,7 +54,7 @@ LINKS = {"sanctuary_seen_first": "front", "ring_plinths": "totems", "undying_pli
          "heart_offering": "endermen", "grand_pedestal_plinth": "relic_vaults"}
 PROPOSED_LINKS: dict = {}
 NOTES = [
-    Note("who put this one here?", 172, 680,
+    Note("who put this one here?", 150, 668,
          'specs/totems-artifacts/the-beginning.md "Sanctuary layout": the Sifting statue stands from the start',
          size=26, rotate=-9),
 ]
@@ -67,8 +74,9 @@ T = gk.Theme(
 PLINTHS = [("warding", 3, -8), ("keeping", 6, -6), ("gathering", 8, -3), ("fortification", 8, 3), ("growth", 6, 6),
            ("seeking", 3, 8), ("end", -6, 6), ("herding", -8, 3), ("clear_skies", -8, -3), ("north_wind", -6, -6),
            ("undying", -3, -8)]   # the Sifting plinth (-3, 8) has its statue from the start: no tab
-# the top-down render: content centre and pixels per block (poses_beginning bg_sanctuary_top, orthoScale 70)
-MAP_HALF = 22.5
+# the plan's crop: blocks shown each side of the altar (the first two bridge pieces, two gaps, the dissolving south)
+MAP_HALF = 27.0
+TA_ENV = REPO / "mods/bubbas_totems_artifacts/src/main/resources/assets/bubbas_totems_artifacts/textures/environment"
 
 
 def ta(name: str) -> str:
@@ -98,11 +106,13 @@ def page_tab(n, ink: str = T.ink, bg: str = "#fff") -> str:
 
 
 def map_crop() -> tuple[str, float]:
-    """The plan cropped to MAP_HALF blocks round the centre, and its pixels per block."""
+    """The plan cropped to MAP_HALF blocks round the altar's centre, and its pixels per block (the render's edges are
+    the layout's own extent, poses_beginning.plan_extent)."""
     im = Image.open(gk.RENDERS / "bg_sanctuary_top.png").convert("RGBA")
     l, t, r, b = im.getbbox()
-    ppb = (r - l) / 81.0
-    cx, cy = (l + r) / 2, t + (r - l) / 2   # north and west reach 40 blocks; the south crumbles short
+    x0, x1, z0, z1 = pb.plan_extent()
+    ppb = (r - l) / (x1 - x0 + 1)
+    cx, cy = l + (0.5 - x0) * ppb, t + (0.5 - z0) * ppb
     h = MAP_HALF * ppb
     return _uri(im.crop((round(cx - h), round(cy - h), round(cx + h), round(cy + h)))), ppb
 
@@ -161,6 +171,28 @@ def left_page() -> str:
     tabs.append(f'<div class="abs" style="left:{sx - 15:.0f}px; top:{sy - 19:.0f}px; z-index:8;">{sprite(ta("totem_of_sifting"), 30)}</div>')
     ax, ay = at(0, 0)
     key = gk.cipher(["ELEVEN FIRST"], T.deep)
+    # the barrier gaps: a dashed deck where the bridge goes on unseen (each gap's run of cells, inside the crop)
+    gaps, seen = [], set()
+    cells = set(pb.bridge_gaps())
+    for c in sorted(cells):
+        if c in seen:
+            continue
+        run, todo = [], [c]
+        while todo:
+            q = todo.pop()
+            if q in seen or q not in cells:
+                continue
+            seen.add(q)
+            run.append(q)
+            todo += [(q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1)]
+        x0, x1 = min(q[0] for q in run), max(q[0] for q in run) + 1
+        z0, z1 = min(q[1] for q in run), max(q[1] for q in run) + 1
+        if max(abs(x0), abs(x1), abs(z0), abs(z1)) > MAP_HALF:
+            continue
+        (l, t), (r, b) = at(x0 - 0.5, z0 - 0.5), at(x1 - 0.5, z1 - 0.5)
+        gaps.append(f'<rect x="{l - mx:.1f}" y="{t - my:.1f}" width="{r - l:.1f}" height="{b - t:.1f}" fill="none" stroke="{T.border}"'
+                    f' stroke-width="2" stroke-dasharray="6 5" opacity=".7"/>')
+    glim = gk.sketch("bg_glimmer", seed=4, weight=3.2, line="#1E282C")[0]
     return f"""
     {font_css()}
     <div class="abs" style="left:56px; top:36px; z-index:9;">
@@ -170,6 +202,9 @@ def left_page() -> str:
     <div class="abs" style="left:{mx - 22}px; top:{my - 22}px; width:{size + 44}px; height:{size + 44}px; border:3px solid {T.border};
       border-radius:10px; background:radial-gradient(circle at 50% 50%, #F6FAF8 30%, #D6E6EA 80%); z-index:3;"></div>
     <img class="abs" src="{uri}" style="left:{mx}px; top:{my}px; width:{size}px; z-index:4;" />
+    <svg class="abs" style="left:{mx}px; top:{my}px; z-index:5;" width="{size}" height="{size}" viewBox="0 0 {size} {size}">{''.join(gaps)}</svg>
+    <img class="abs" src="{glim}" style="left:{at(4.6, 2.2)[0]:.0f}px; top:{at(4.6, 2.2)[1]:.0f}px; width:60px; z-index:7; transform:scaleX(-1);" />
+    <img class="abs" src="{glim}" style="left:{at(-6.2, -2.6)[0]:.0f}px; top:{at(-6.2, -2.6)[1]:.0f}px; width:48px; z-index:7;" />
     {''.join(tabs)}
     <div class="abs" style="left:{ax + 26:.0f}px; top:{ay - 50:.0f}px; z-index:8;"><span class="keyn">1</span></div>
     <div class="abs" style="left:{at(2.0, -6.0)[0] - 14:.0f}px; top:{at(2.0, -6.0)[1] - 14:.0f}px; z-index:8;"><span class="keyn">2</span></div>
@@ -193,6 +228,19 @@ def left_page() -> str:
     """
 
 
+def sky_glimpse(height: int = 240) -> str:
+    """The top of the page in the sky after Finality: the galaxy texture's north face (-Z, where Finality lies; the warm
+    core of the band), fading down into the white the sky was before. Nothing says so."""
+    sky = Image.open(TA_ENV / "beginning_galaxy.png").convert("RGBA")
+    f = sky.width // 3
+    face = sky.crop((2 * f, f, 3 * f, 2 * f)).crop((0, 0, f, round(f * height / 918)))
+    face = face.resize((918, height), Image.NEAREST)
+    fade = Image.linear_gradient("L").resize((918, height)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    fade = fade.point(lambda v: min(255, int(v * 1.5)))
+    face.putalpha(fade)
+    return f'<img class="abs" src="{_uri(face)}" style="left:0; top:0; width:918px; height:{height}px; z-index:2;" />'
+
+
 def right_page() -> str:
     ring = Image.open(gk.RENDERS / "bg_ring_full.png").convert("RGBA")
     ring = ring.crop((0, 0, ring.width, int(ring.height * 0.74)))
@@ -207,15 +255,16 @@ def right_page() -> str:
     statue = gk.render("bg_statue_unending")
     pocket = gk.render("bg_pocket")
     gems = "".join(sprite(_tint_gem_uri("infused_gem", c), 30) for c in ((124, 175, 198), (147, 36, 35), (31, 31, 161)))
-    steps = "".join(f'<rect x="{372 + i * 0}" y="{150 - i * 13}" width="{30 - i * 1.6:.0f}" height="12" fill="none"'
-                    f' stroke="#2B4A58" stroke-width="2" stroke-dasharray="5 4" opacity="{0.55 - i * 0.05:.2f}"/>' for i in range(8))
+    # the fifth bridge: steps rising north, some missing (Finality's bridge has barrier gaps on its level runs)
+    steps = "".join(f'<rect x="{386 - i * 0.8:.1f}" y="{168 - i * 15}" width="{30 - i * 1.6:.0f}" height="12" fill="none"'
+                    f' stroke="#DCE2FF" stroke-width="2" stroke-dasharray="5 4" opacity="{0.8 - i * 0.06:.2f}"/>'
+                    for i in range(10) if i not in (3, 6, 7))
     return f"""
-    <div class="abs" style="left:0; top:0; width:918px; height:250px; z-index:2;
-      background:linear-gradient(to bottom, rgba(214,228,232,.95), rgba(214,228,232,0));"></div>
+    {sky_glimpse()}
     <svg class="abs" style="left:66px; top:16px; z-index:6;" width="800" height="200" viewBox="0 0 800 200">{steps}
       </svg>
     <img class="abs" src="{_uri(ring)}" style="left:{459 - rw / 2:.0f}px; top:170px; width:{rw}px; z-index:4;" />
-    <div class="abs" style="left:60px; top:186px; z-index:7;">{gk.cipher(["TWELVE AND ONE"], T.deep)}</div>
+    <div class="abs" style="left:56px; top:236px; z-index:7;">{gk.cipher(["TWELVE AND ONE"], T.deep)}</div>
 
     {gk.card(56, 170 + rh + 20, 806, 1110 - (170 + rh + 20), "UNENDING", f'<img class="px" src="{ta("totem_of_unending")}" style="width:22px;" />', alt=True, body=f'''
       {gk.img(statue[0], 30, 52, 96)}

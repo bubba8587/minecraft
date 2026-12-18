@@ -6,10 +6,11 @@ book.pages("front")).
   p.2 Contents   a banner (a chapter's first page), the chapters and their pages from book.py's running order, as
                  TUNIC's p.2 lists them; an entry not built yet prints "???", and chapter VII prints "???" whole.
   p.3 old book   sepia paper, an engraved picture and IM Fell English, as TUNIC's p.3: the sanctuary from high up at an
-                 angle, as the Beginning's first entry finds it (BeginningSanctuaryBuilder: the plaza, the empty plinths
-                 at their real spots, the Heart Altar, three bridges to three gates with only the north one open, the
-                 south bridge breaking off into the void, clouds below), drawn as line and hatching by
-                 poses_beginning.engraved_sanctuary.
+                 angle, as the Beginning's first entry finds it, block for block from the mod's own layout
+                 (poses_beginning.layout: the octagonal core with its drums and spire hanging below, the empty plinths, the
+                 Heart Altar, bridges in floating pieces to three natural gate islands with only the north gate open, the
+                 south dissolving into the void), drawn as line and hatching by poses_beginning.engraved_sanctuary, an
+                 engraver's clouds below.
                  Cipher only, no lore, no page tab: the reader can't get there yet. Its partner half is the plan on the
                  Beginning's own page (link sanctuary_seen_first).
 """

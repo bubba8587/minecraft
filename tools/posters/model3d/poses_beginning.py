@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
 # dte:A3
 """Renders for the Beginning's field-guide pages and the front old-book page (specs/posters.md "Field guides"): the
-sanctuary as BeginningSanctuaryBuilder lays it (plaza, the 12 plinths at their real spots, the Heart Altar, bridges,
-platforms, three gates, the dissolving south), Rune Gates 5 wide (14 rune slots, two plain keystones, a 3x3 opening) with the Chisel's real rune
-faces (poses_treasures.rune_face) and the portal pane's own texture, statues from their block models, an Apparition
-on the vanilla skeleton mesh in armour.
+sanctuary block for block as the mod lays it (BeginningSanctuaryBuilder.sanctuaryLayout() and finalityLayout(), dumped
+by running the mod's own classes, so the pictures follow the layout and can't drift from it): the octagonal quartz core
+and its drums, the 12 plinths and their runes, the Sifting statue, the bridges broken by barrier gaps (barriers draw as
+nothing, as in game), the natural gate islands, the dissolving south. Rune Gates 5 wide (14 rune slots, two plain
+keystones, a 3x3 opening) with the Chisel's real rune faces lit as the Beginning lights them, the portal pane's own
+texture, statues from their block models, an Apparition on the vanilla skeleton mesh in armour.
 
   python3 tools/posters/model3d/poses_beginning.py [name ...]   # -> build/posters/renders_tunic/bg_*.png
 """
 from __future__ import annotations
 
+import functools
+import glob
+import hashlib
 import math
+import os
 import random
+import subprocess
 import sys
 from pathlib import Path
 
@@ -22,6 +29,7 @@ REPO = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "tools"))
 
+import poses_fabricators as pf  # noqa: E402
 import poses_graveyards as pg  # noqa: E402
 from block_model import _FACES  # noqa: E402
 from poses_graveyards import GScene, YAW, _decode  # noqa: E402
@@ -36,33 +44,121 @@ Y = 0  # the plaza (PLAZA_Y 64) as cell y 0
 # BeginningSanctuaryBuilder.PLINTHS: statue id, plinth (x, z), rune face, accent block, rune id
 PLINTHS = [
     ("warding", 3, -8, "south", "iron_block", 22), ("keeping", 6, -6, "south", "crying_obsidian", 10),
-    ("gathering", 8, -3, "west", "oxidized_copper", 6), ("fortification", 8, 3, "west", "polished_blackstone", 5),
+    ("gathering", 8, -3, "west", "waxed_oxidized_copper", 6), ("fortification", 8, 3, "west", "polished_blackstone", 5),
     ("growth", 6, 6, "north", "moss_block", 17), ("seeking", 3, 8, "north", "lapis_block", 18),
     ("sifting", -3, 8, "north", "warped_wart_block", 24), ("end", -6, 6, "north", "purpur_block", 4),
     ("herding", -8, 3, "east", "red_wool", 7), ("clear_skies", -8, -3, "east", "quartz_block", 2),
     ("north_wind", -6, -6, "south", "packed_ice", 13), ("undying", -3, -8, "south", "gold_block", 20),
 ]
 SIFTING_STANDS = "sifting"   # BeginningSanctuaryBuilder.siftingStatue: on its plinth from the start, facing south
-SOUTH_STUB_END = 26          # BeginningTuning.SOUTH_STUB_END
-# buildDissolvingSouth's loose fragments: x, y from the plaza, z
-FRAGMENTS = [(2, 1, 16), (-2, -1, 18), (1, -2, 20), (-3, 1, 21), (3, -1, 23), (0, 2, 24), (-1, -3, 25), (2, 3, 27),
-             (-2, 1, 28), (1, -2, 30)]
-# BeginningSanctuaryBuilder.GATES: cardinal, origin (x, z), axis, frame, keystone/accent, deck, trim
-GATES = {
-    "north": ((-2, -37), "x", "mossy_stone_bricks", "emerald_block", "stone_bricks", "mossy_stone_bricks"),
-    "east": ((37, -2), "z", "polished_blackstone", "gilded_blackstone", "polished_blackstone_bricks", "polished_blackstone"),
-    "west": ((-37, -2), "z", "purpur_block", "amethyst_block", "end_stone_bricks", "purpur_block"),
-    "south": ((-2, 37), "x", "prismarine_bricks", "brain_coral_block", "oxidized_cut_copper", "prismarine_bricks"),
-}
-# BeginningSanctuaryBuilder.GATES: the accent block's corners and each gate's plain keystone
-KEYSTONE_FOR = {"emerald_block": "chiseled_stone_bricks", "gilded_blackstone": "chiseled_polished_blackstone",
-                "amethyst_block": "end_stone_bricks", "brain_coral_block": "dark_prismarine"}
+# BeginningSanctuaryBuilder.GATES: cardinal, origin (x, z) at cell y 1, axis, island centre (x, z)
+GATES = {"north": ((-2, -37), "x", (0, -36)), "east": ((37, -2), "z", (36, 0)), "west": ((-37, -2), "z", (-36, 0))}
 # BeginningPatterns (5 wide): the 14 rune slots in pattern order, the two keystones, the 3x3 opening
 RUNE_SLOTS = [(0, 0), (1, 0), (3, 0), (4, 0), (4, 1), (4, 2), (4, 3), (4, 4), (3, 4), (1, 4), (0, 4), (0, 3), (0, 2), (0, 1)]
 KEYSTONES = [(2, 0), (2, 4)]
 INTERIOR = [(u, v) for u in (1, 2, 3) for v in (1, 2, 3)]
 # one world's patterns (per world in game; any 14 letters stand for one)
-PATTERN = {"north": "qhxbmrtekafwzn", "east": "lpgudyocvsjhia", "west": "tkarnebzwqgmyf", "south": "dwohuxczibrlpe"}
+PATTERN = {"north": "qhxbmrtekafwzn", "east": "lpgudyocvsjhia", "west": "tkarnebzwqgmyf"}
+BEGINNING_LIT = 0.85   # ChiselTuning.BEGINNING_LIT_OPACITY: a lit rune's white layer inside the Beginning
+
+
+# ---- the layout, from the mod's own classes ----
+TA_MOD = REPO / "mods/bubbas_totems_artifacts"
+LAYOUT_SRC = TA_MOD / "src/main/java/io/github/bubba8587/bubbas_totems_artifacts/thebeginning"
+LAYOUT_CLS = TA_MOD / "build/classes/java/main/io/github/bubba8587/bubbas_totems_artifacts/thebeginning"
+LAYOUT_JAVA = r"""
+import java.io.PrintWriter;
+import java.lang.reflect.Field;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder;
+
+public class BeginningDump {
+  public static void main(String[] a) throws Exception {
+    net.minecraft.SharedConstants.tryDetectVersion();
+    net.minecraft.server.Bootstrap.bootStrap();
+    // the mod's blocks register on first use, after vanilla froze the registries (Fabric's loader unfreezes them in game)
+    Field frozen = MappedRegistry.class.getDeclaredField("frozen"), holders = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
+    frozen.setAccessible(true); holders.setAccessible(true);
+    for (var reg : BuiltInRegistries.REGISTRY) {
+      if (reg instanceof MappedRegistry<?> m) { frozen.setBoolean(m, false); holders.set(m, new java.util.IdentityHashMap<>()); }
+    }
+    try (PrintWriter w = new PrintWriter(a[0])) {
+      for (var e : BeginningSanctuaryBuilder.sanctuaryLayout().entrySet()) { BlockPos b = e.getKey(); w.println("s " + b.getX() + "," + b.getY() + "," + b.getZ() + " " + BlockStateParser.serialize(e.getValue())); }
+      for (var e : BeginningSanctuaryBuilder.finalityLayout().entrySet()) { BlockPos b = e.getKey(); w.println("f " + b.getX() + "," + b.getY() + "," + b.getZ() + " " + BlockStateParser.serialize(e.getValue())); }
+    }
+  }
+}
+"""
+
+
+def _dump() -> Path:
+    """The layout dump, keyed by the compiled classes (rebuilt first when a source is newer than its class)."""
+    srcs = sorted(LAYOUT_SRC.glob("*.java"))
+    stale = not LAYOUT_CLS.exists() or any(not (LAYOUT_CLS / (j.stem + ".class")).exists()
+                                           or (LAYOUT_CLS / (j.stem + ".class")).stat().st_mtime < j.stat().st_mtime for j in srcs)
+    if stale:
+        env = {**os.environ, "JAVA_HOME": "/opt/jdk25"} if Path("/opt/jdk25").exists() else None
+        subprocess.run([str(REPO / "gradlew"), "-q", ":bubbas_totems_artifacts:compileJava"], cwd=REPO, check=True, env=env)
+    h = hashlib.sha1()
+    for c in sorted(LAYOUT_CLS.glob("*.class")):
+        h.update(c.read_bytes())
+    raw = REPO / "build/posters/blocks_raw"
+    out = raw / f"beginning_layout_{h.hexdigest()[:12]}.txt"
+    if out.exists():
+        return out
+    for old in raw.glob("beginning_layout_*.txt"):
+        old.unlink()
+    work = raw / "beginning_dump"
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "BeginningDump.java").write_text(LAYOUT_JAVA, encoding="utf-8")
+    home = Path(os.environ.get("GRADLE_USER_HOME", Path.home() / ".gradle"))
+    mc = sorted(glob.glob(str(home / "caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.4/*-26.4.jar")))
+    libs = [j for j in glob.glob(str(home / "caches/modules-2/files-2.1/**/*.jar"), recursive=True)
+            if "sources" not in j and any(k in j for k in ("mojang", "guava", "gson", "fastutil", "jspecify", "log4j", "slf4j", "commons",
+                                                         "joml", "netty", "jopt", "jtracy", "icu4j", "oshi", "jna", "lz4", "fabric"))]
+    cp = os.pathsep.join([mc[0], str(TA_MOD / "build/classes/java/main"), *libs])
+    java = Path("/opt/jdk25" if Path("/opt/jdk25").exists() else os.environ.get("JAVA_HOME", "")) / "bin"
+    subprocess.run([str(java / "javac"), "-cp", cp, "-d", str(work), str(work / "BeginningDump.java")], check=True, capture_output=True)
+    tmp = out.with_suffix(".part")
+    subprocess.run([str(java / "java"), "-cp", f"{work}{os.pathsep}{cp}", "BeginningDump", str(tmp)], check=True, capture_output=True)
+    tmp.rename(out)
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def layout() -> tuple[dict, dict]:
+    """(sanctuary, finality): cell (x, y from the plaza, z) -> (block name, props), as the mod's layouts hold them."""
+    sanct, fin = {}, {}
+    for line in _dump().read_text(encoding="utf-8").splitlines():
+        which, pos, state = line.split(" ", 2)
+        name, _, rest = state.partition("[")
+        props = dict(kv.split("=") for kv in rest.rstrip("]").split(",")) if rest else {}
+        x, y, z = (int(v) for v in pos.split(","))
+        (sanct if which == "s" else fin)[(x, y - 64, z)] = (name.split(":", 1)[1] if name.startswith("minecraft:") else name, props)
+    return sanct, fin
+
+
+def plan_extent() -> tuple[int, int, int, int]:
+    """(min x, max x, min z, max z) of the sanctuary's layout: the plan render's edges, in blocks."""
+    sanct = layout()[0]
+    return (min(p[0] for p in sanct), max(p[0] for p in sanct), min(p[2] for p in sanct), max(p[2] for p in sanct))
+
+
+def bridge_gaps() -> list[tuple[int, int]]:
+    """The barrier cells at deck height (x, z): the bridges' invisible walkway (BeginningIsles.isGapStep)."""
+    return sorted((p[0], p[2]) for p, c in layout()[0].items() if c[0] == "barrier" and p[1] == 0)
+
+
+def gate_blocks(card: str) -> tuple[str, str, str, str]:
+    """(frame, corner, keystone, deck) of a gate as the layout builds it."""
+    sanct = layout()[0]
+    (ox, oz), axis, (cx, cz) = GATES[card]
+    at = (lambda u, v: (ox + u, 1 + v, oz)) if axis == "x" else (lambda u, v: (ox, 1 + v, oz + u))
+    return sanct[at(1, 0)][0], sanct[at(0, 0)][0], sanct[at(2, 0)][0], sanct[(cx + 1, 0, cz + 1)][0]
+
 
 for b in ("smooth_quartz", "quartz_block", "calcite", "polished_deepslate", "sea_lantern", "emerald_block",
           "amethyst_block", "quartz_bricks", "chiseled_quartz_block", "iron_block", "crying_obsidian", "oxidized_copper",
@@ -70,12 +166,45 @@ for b in ("smooth_quartz", "quartz_block", "calcite", "polished_deepslate", "sea
           "polished_blackstone_bricks", "end_stone_bricks", "oxidized_cut_copper", "prismarine_bricks", "gilded_blackstone",
           "brain_coral_block", "deepslate_tiles", "snow_block", "warped_wart_block"):
     pg.FULL.add(b)
+for b in ("purpur_pillar", "chiseled_tuff_bricks", "waxed_oxidized_copper"):
+    pg.FULL.add(b)
 
 
+@functools.lru_cache(maxsize=None)
 def _tex(block: str) -> Image.Image:
     from vanilla_jar import open_image
     im = open_image(f"textures/block/{block}.png").convert("RGBA")
     return im.crop((0, 0, im.width, im.width)).resize((16, 16), Image.NEAREST)
+
+
+@functools.lru_cache(maxsize=None)
+def _face_tex(block: str, face: str) -> str:
+    """The texture name (under textures/block) a full block's model puts on face (cube_all, cube_column, bottom-top)."""
+    _, textures = pg._resolved(block)
+    keys = {"up": ("up", "top", "end", "all", "side"), "down": ("down", "bottom", "end", "all", "side")}.get(face, (face, "side", "all"))
+    for k in keys:
+        if k in textures:
+            return _sprite_tex("#" + k, textures).split("/", 1)[1]
+    return block
+
+
+def _beginning_lit(block: str, lit: Image.Image) -> Image.Image:
+    """A lit rune face as the Beginning draws it: the glyph's texels under BEGINNING_LIT white instead of 45 %."""
+    base = vanilla_jar_face(block)
+    out = lit.copy()
+    bp, lp, op = base.load(), lit.load(), out.load()
+    for yy in range(16):
+        for xx in range(16):
+            if lp[xx, yy][:3] != bp[xx, yy][:3]:
+                r, g, b, a = bp[xx, yy]
+                op[xx, yy] = tuple(int(v + (255 - v) * BEGINNING_LIT) for v in (r, g, b)) + (a,)
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def vanilla_jar_face(block: str) -> Image.Image:
+    from vanilla_jar import open_image
+    return open_image(f"textures/block/{block}.png").convert("RGBA").crop((0, 0, 16, 16))
 
 
 class BScene(GScene):
@@ -103,17 +232,18 @@ class BScene(GScene):
 
     def rune_block(self, cell, block: str, runes: dict[str, tuple[str, str]]) -> None:
         """A full block of block, its faces in runes (face: (letter, blank / carved / lit)) carved as the Chisel does."""
-        plain = self._img(_tex(block))
         faces = {}
         for f in ("north", "south", "east", "west", "up", "down"):
+            tex = _face_tex(block, f)
             ch, state = runes.get(f, ("", "blank"))
             if not ch or state == "blank":
-                faces[f] = plain
+                faces[f] = self._img(_tex(tex))
                 continue
-            im = rune_face(block, ch, state)
+            im = rune_face(tex, ch, state)
             glow = None
             if state == "lit":
-                base, lit = _tex(block).load(), im.load()
+                im = _beginning_lit(tex, im)
+                base, lit = _tex(tex).load(), im.load()
                 glow = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
                 gp = glow.load()
                 for yy in range(16):
@@ -157,7 +287,7 @@ class BScene(GScene):
         return out
 
 
-def gate(s: BScene, origin, axis: str, frame: str, key: str, pattern: str, state: str) -> None:
+def gate(s: BScene, origin, axis: str, frame: str, key: str, keystone: str, pattern: str, state: str) -> None:
     """A standing Rune Gate: state dark (blank frame), lit (its pattern glowing, no portal) or open (glowing, portal)."""
     for i, (u, v) in enumerate(RUNE_SLOTS):
         cell = (origin[0] + u, Y + 1 + v, origin[1]) if axis == "x" else (origin[0], Y + 1 + v, origin[1] + u)
@@ -167,138 +297,133 @@ def gate(s: BScene, origin, axis: str, frame: str, key: str, pattern: str, state
         s.rune_block(cell, key if corner else frame, {f: (pattern[i], st) for f in faces})
     for u, v in KEYSTONES:
         cell = (origin[0] + u, Y + 1 + v, origin[1]) if axis == "x" else (origin[0], Y + 1 + v, origin[1] + u)
-        s.put(cell, KEYSTONE_FOR.get(key, key))
+        s.put(cell, keystone)
     if state == "open":
         for u, v in INTERIOR:
             s.portal((origin[0] + u, Y + 1 + v, origin[1]) if axis == "x" else (origin[0], Y + 1 + v, origin[1] + u), axis)
 
 
-def crumble(x: int, y: int, z: int, salt: int) -> float:
-    """BeginningSanctuaryBuilder.crumble: a fixed 0..1 value per block (Java long arithmetic)."""
-    m = (1 << 64) - 1
-    h = ((x * 73856093) ^ (y * 19349663) ^ (z * 83492791) ^ (salt * 2654435761)) & m
-    h ^= h >> 13
-    h = (h * 0x5bd1e995) & m
-    h ^= h >> 15
-    return ((h >> 8) & 0xFFFF) / 65536.0
+def _sprite_tex(ref, textures: dict) -> str:
+    """poses_graveyards._tex, also reading 26.4's texture objects ({"sprite": ..., "force_translucent": true}: glass)."""
+    for _ in range(10):
+        if isinstance(ref, dict):
+            ref = ref.get("sprite", "")
+        if not ref.startswith("#"):
+            break
+        ref = textures.get(ref[1:], "")
+    if isinstance(ref, dict):
+        ref = ref.get("sprite", "")
+    return ref if ":" in ref else "minecraft:" + ref
 
 
-def dissolving_south() -> tuple[set, list[tuple[int, int, int, str, str]]]:
-    """BeginningSanctuaryBuilder.buildDissolvingSouth: (plaza rim cells it removes, blocks it puts as (x, y from the
-    plaza, z, block, shape full / bottom / top / stairs_east / stairs_west)); rim slabs replace their rim block."""
-    r, removed, out = 11, set(), []
-    for dx in range(-7, 8):
-        for dz in range(6, r + 1):
-            d = math.hypot(dx, dz)
-            if abs(dx) <= 1 or d < r - 0.8 or d > r + 0.35:
-                continue
-            c = crumble(dx, 64, dz, 1)
-            if c < 0.28:
-                removed.add((dx, dz))
-            elif c < 0.55:
-                out.append((dx, 0, dz, "polished_deepslate", "bottom"))
-    for z in range(r, SOUTH_STUB_END + 1):
-        t = max(0, z - (r + 2)) / (SOUTH_STUB_END - (r + 2))
-        for side in (-1, 0, 1):
-            centre = side == 0
-            keep = 1.0 - 0.85 * t if centre else 1.0 - 1.35 * t
-            if crumble(side, 64, z, 2) >= keep:
-                continue
-            slab = crumble(side, 64, z, 3) < t * 0.9
-            lamp = (z - r) % 7 == 3
-            if centre:
-                out.append((side, 0, z, "sea_lantern" if lamp and not slab else "smooth_quartz", "bottom" if slab else "full"))
-                if not slab and crumble(0, 63, z, 4) < 1.0 - t:
-                    out.append((side, -1, z, "polished_deepslate", "top"))
-            else:
-                out.append((side, 0, z, "polished_deepslate", "bottom" if slab else "full"))
-    for i, (x, y, z) in enumerate(FRAGMENTS):
-        k = i % 4
-        if k == 0:
-            out.append((x, y, z, "polished_deepslate", "full" if i < 5 else "bottom"))
-        elif k == 1:
-            out.append((x, y, z, "smooth_quartz", "bottom"))
-        elif k == 2:
-            out.append((x, y, z, "smooth_quartz", "full") if i < 5 else (x, y, z, "polished_deepslate", "top"))
-        else:
-            out.append((x, y, z, "smooth_quartz", "stairs_east" if i % 8 == 3 else "stairs_west"))
-    return removed, out
+pf._tex = _sprite_tex   # the fabricator scene's own resolver, which this scene's glass needs
+GRASS_TINTED = ("grass_block_top", "grass_block_side_overlay", "short_grass")
 
 
-def sanctuary(name: str, gates: dict[str, str], statues: bool, beginning: bool = False, south: str = "stub") -> BScene:
-    """BeginningSanctuaryBuilder.buildSanctuary, top layer: plaza, altar, plinths (the Sifting statue always standing),
-    bridges, platforms, gates; south "stub" (no gate: the south quadrant dissolving into the void, dissolving_south) or
-    "gate" (the old layout-1 Sift gate on its platform)."""
-    s = BScene(name)
-    r = 11
-    for dx in range(-r, r + 1):
-        for dz in range(-r, r + 1):
-            d = math.hypot(dx, dz)
-            if d > r + 0.35:
-                continue
-            if d >= r - 0.8:
-                f = "polished_deepslate"
-            elif dx == 0 or dz == 0:
-                f = "sea_lantern" if 5 in (abs(dx), abs(dz)) else "smooth_quartz"
-            elif abs(d - 8.0) < 0.75:
-                f = "calcite"
-            else:
-                f = "smooth_quartz" if (dx + dz) % 2 == 0 else "quartz_block"
-            s.put((dx, Y, dz), f)
-            s.put((dx, Y - 1, dz), "polished_deepslate")
-    for dx in (-1, 0, 1):
-        for dz in (-1, 0, 1):
-            corner = abs(dx) == 1 and abs(dz) == 1
-            s.put((dx, Y + 1, dz), "amethyst_block" if corner else ("emerald_block" if dx == dz == 0 else "quartz_bricks"))
-    s.put((0, Y + 2, 0), "chiseled_quartz_block")
-    for x, z in ((2, 0), (-2, 0), (0, 2), (0, -2)):
-        s.put((x, Y, z), "emerald_block")
+class LScene(pf.FScene):
+    """The layout block for block (full blockstates, daylight: the white void lights everything), plus BScene's rune
+    faces, portal panes and statues."""
+
+    def __init__(self, name: str, cells: dict):
+        super().__init__(name, dict(cells), floor=1.0)
+        self.extra: list = []
+
+    _quads = BScene._quads
+    rune_block = BScene.rune_block
+    portal = BScene.portal
+    statue_of = BScene.statue_of
+
+    def _img(self, im, glow=None):
+        return self._atlas(im, glow)
+
+    def _atlas(self, im: Image.Image, glow: Image.Image | None = None) -> tuple[int, int]:
+        """Each image with a 1 px border of its own edge texels, so a face sampled at its tile's edge never picks up
+        the neighbouring tile."""
+        def pad(src):
+            out = Image.new("RGBA", (src.width + 2, src.height + 2), (0, 0, 0, 0))
+            for dx, dy in ((0, 1), (2, 1), (1, 0), (1, 2), (0, 0), (2, 0), (0, 2), (2, 2), (1, 1)):
+                out.paste(src, (dx, dy))
+            return out
+        x, y = super()._atlas(pad(im), pad(glow) if glow is not None else None)
+        return x + 1, y + 1
+
+    # vanilla's flat face shading (ModelBlockRenderer: up 1.0, north and south 0.8, east and west 0.6, down 0.5)
+    SHADE = {(0, 1, 0): 1.0, (0, -1, 0): 0.5, (0, 0, 1): 0.8, (0, 0, -1): 0.8, (1, 0, 0): 0.6, (-1, 0, 0): 0.6}
+
+    def _face_light(self, p, d, on_edge: bool) -> float:
+        return self.SHADE.get(tuple(d), 1.0)
+
+    def add(self, fn, *args, **kw) -> None:
+        self.extra.append((fn, args, kw))
+
+    def _tile(self, ref: str, k: float, emissive: bool):
+        key = (ref, round(k, 2), emissive)
+        if key not in self.tiles and ref.rsplit("/", 1)[-1] in GRASS_TINTED:
+            from PIL import ImageChops
+            im = ImageChops.multiply(pg._image(ref), Image.new("RGBA", (16, 16), (*(min(255, int(c * 1.1)) for c in pg.GRASS), 255)))
+            self.tiles[key] = self._atlas(im)
+        return super()._tile(ref, k, emissive)
+
+    def build(self) -> None:
+        super().build()
+        for fn, args, kw in self.extra:
+            fn(*args, **kw)
+
+    def spec(self, scale: float = 1.0) -> dict:
+        self.build()
+        return pf._scaled(super().spec(), scale)
+
+
+def sanctuary(name: str, gates: dict[str, str], statues: bool, beginning: bool = False, finality: bool = False) -> LScene:
+    """The sanctuary as the layout holds it: the plinths' runes lit (every rune glows in the Beginning), the Sifting
+    statue where the layout stands it; each gate dark (blank frame), lit (its pattern glowing) or open (and its pane);
+    statues: every other plinth filled, facing the altar; beginning: the Totem of the Beginning on the Heart Altar;
+    finality: the fifth bridge and Finality Island too, the Totem of Unending on its pedestal."""
+    sanct, fin = layout()
+    cells = {p: c for p, c in sanct.items() if c[0] != "barrier"}
+    if finality:
+        cells.update({p: c for p, c in fin.items() if c[0] != "barrier"})
+    standing = [(p, c[1]) for p, c in cells.items() if c[0].endswith(":totem_statue")]
+    for p, _ in standing:
+        del cells[p]
+    runes = {}
+    for statue, x, z, face, _accent, rid in PLINTHS:
+        runes[(x, Y + 1, z)] = (cells.pop((x, Y + 1, z))[0], {face: (chr(97 + rid), "lit")})
+    for card, ((ox, oz), axis, _c) in GATES.items():
+        st = gates.get(card, "dark")
+        faces = ("north", "south") if axis == "x" else ("east", "west")
+        for i, (u, v) in enumerate(RUNE_SLOTS):
+            cell = (ox + u, Y + 1 + v, oz) if axis == "x" else (ox, Y + 1 + v, oz + u)
+            runes[cell] = (cells.pop(cell)[0], {f: (PATTERN[card][i], "blank" if st == "dark" else "lit") for f in faces})
+    s = LScene(name, cells)
+    for cell, (block, faces) in runes.items():
+        s.rune_block(cell, block, faces)
+    for card, ((ox, oz), axis, _c) in GATES.items():
+        if gates.get(card) == "open":
+            for u, v in INTERIOR:
+                s.portal((ox + u, Y + 1 + v, oz) if axis == "x" else (ox, Y + 1 + v, oz + u), axis)
+    for p, props in standing:
+        s.statue_of(p, props.get("totem", "sifting"), props.get("facing", "south"))
+    if statues:
+        for statue, x, z, face, *_ in PLINTHS:
+            if statue != SIFTING_STANDS:
+                s.statue_of((x, Y + 2, z), statue, face)   # looking in toward the altar, as its rune does
     if beginning:
         s.statue_of((0, Y + 3, 0), "beginning", "south")
-    for statue, x, z, face, accent, rid in PLINTHS:
-        s.put((x, Y, z), accent)
-        s.rune_block((x, Y + 1, z), "chiseled_stone_bricks", {face: (chr(97 + rid), "lit")})
-        if statue == SIFTING_STANDS:
-            s.statue_of((x, Y + 2, z), statue, "south")
-        elif statues:
-            s.statue_of((x, Y + 2, z), statue, "north")
-    for step in range(11, 33):
-        lamp = (step - 11) % 7 == 3
-        for side in (-1, 0, 1):
-            f = ("sea_lantern" if lamp else "smooth_quartz") if side == 0 else "polished_deepslate"
-            arms = ((side, -step), (side, step), (step, side), (-step, side)) if south == "gate" else ((side, -step), (step, side), (-step, side))
-            for cx, cz in arms:
-                s.put((cx, Y, cz), f)
-    if south != "gate":
-        removed, pieces = dissolving_south()
-        for x, z in removed:
-            s.put((x, Y, z), None)
-        models = {"full": "{b}", "bottom": "{b}_slab", "top": "{b}_slab_top", "stairs_east": "{b}_stairs", "stairs_west": "{b}_stairs"}
-        for x, y, z, block, shape in pieces:
-            model = models[shape].format(b=block) if block != "sea_lantern" else block
-            s.put((x, Y + y, z), model, turn=2 if shape == "stairs_west" else 0)
-    for card, (origin, axis, frame, key, deck, trim) in GATES.items():
-        if card == "south" and south != "gate":
-            continue
-        sx, sz = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}[card]
-        cx, cz = 36 * sx, 36 * sz
-        for dx in range(-4, 5):
-            for dz in range(-4, 5):
-                edge, corner = 4 in (abs(dx), abs(dz)), abs(dx) == 4 and abs(dz) == 4
-                f = key if corner else (trim if edge else ("sea_lantern" if dx == dz == 0 else deck))
-                s.put((cx + dx, Y, cz + dz), f)
-        gate(s, origin, axis, frame, key, PATTERN[card], gates.get(card, "dark"))
+    if finality:
+        s.statue_of((0, 74 - 64 + 2, -74), "unending", "south")
     return s
 
 
-def lone_gate(name: str, card: str, state: str, frame: str | None = None, key: str | None = None, floor: str = "stone") -> BScene:
-    """One gate, axis X, on a strip of floor."""
+def lone_gate(name: str, card: str, state: str, frame: str | None = None, key: str | None = None, keystone: str | None = None,
+              floor: str | None = None) -> BScene:
+    """One gate, axis X, on a strip of floor; its blocks as the layout builds that gate unless given."""
     s = BScene(name)
-    _, _, f0, k0, deck, _ = GATES[card]
+    f0, k0, ks0, deck = gate_blocks(card)
     for u in range(-1, 6):
         for z in (-1, 0, 1):
-            s.put((u, Y, z), floor if floor else deck)
-    gate(s, (0, 0), "x", frame or f0, key or k0, PATTERN[card], state)
+            s.put((u, Y, z), floor or deck)
+    gate(s, (0, 0), "x", frame or f0, key or k0, keystone or ks0, PATTERN[card], state)
     return s
 
 
@@ -322,6 +447,31 @@ def pocket() -> BScene:
     return s
 
 
+WT_ENTITY = REPO / "mods/bubbas_world_tweaks/src/main/resources/assets/bubbas_world_tweaks/textures/entity"
+
+
+def glimmer() -> BScene:
+    """A wild Glimmer, hovering: vanilla's AllayModel.createBodyLayer (26.4) under the Glimmer's own texture, wings
+    spread as AllayModel holds them flying (x 0.436, y -/+0.611)."""
+    s = BScene("bg_glimmer")
+    ox, oy = s._atlas(Image.open(WT_ENTITY / "glimmer/glimmer_stage0.png").convert("RGBA"))
+
+    def part(name, parent, offset, rot, boxes):
+        s.parts[name] = {"name": name, "parent": parent, "offset": list(offset), "rotation": list(rot), "boxes": boxes}
+
+    def box(uv, origin, size, g=0.0):
+        return {"uv": [uv[0] + ox, uv[1] + oy], "origin": [origin[i] - g for i in range(3)],
+                "size": [max(0.02, size[i] + 2 * g) for i in range(3)], "uv_size": list(size)}
+    part("g_root", "root", (0, 23.5, 0), (0, 0, 0), [])
+    part("g_head", "g_root", (0, -3.99, 0), (0, 0, 0), [box((0, 0), (-2.5, -5, -2.5), (5, 5, 5))])
+    part("g_body", "g_root", (0, -4, 0), (0, 0, 0), [box((0, 10), (-1.5, 0, -1), (3, 4, 2)), box((0, 16), (-1.5, 0, -1), (3, 5, 2), -0.2)])
+    part("g_rarm", "g_body", (-1.75, 0.5, 0), (0, 0, 0), [box((23, 0), (-0.75, -0.5, -1), (1, 4, 2), -0.01)])
+    part("g_larm", "g_body", (1.75, 0.5, 0), (0, 0, 0), [box((23, 6), (-0.25, -0.5, -1), (1, 4, 2), -0.01)])
+    part("g_rwing", "g_body", (-0.5, 0, 0.6), (0.436, -0.611, 0), [box((16, 14), (0, 1, 0), (0, 5, 8))])
+    part("g_lwing", "g_body", (0.5, 0, 0.6), (0.436, 0.611, 0), [box((16, 14), (0, 1, 0), (0, 5, 8))])
+    return s
+
+
 def statue(name: str, which: str) -> BScene:
     s = BScene(name)
     s.statue_of((0, 0, 0), which, "north")
@@ -338,133 +488,99 @@ def scenes():
         (sanctuary("bg_sanctuary_top", first, False), top, 0.1, 1800),
         (sanctuary("bg_sanctuary_bird", first, False), bird, 0.1, 1800),
         (sanctuary("bg_ring_full", {"north": "open", "east": "open", "west": "open"}, True, True), ring, 0.3, 1600),
-        (lone_gate("bg_gate_north_open", "north", "open", floor="stone_bricks"), g, 1.0, 900),
-        (lone_gate("bg_gate_west_dark", "west", "dark", floor="end_stone_bricks"), g, 1.0, 900),
-        (lone_gate("bg_gate_west_lit", "west", "lit", floor="end_stone_bricks"), g, 1.0, 900),
-        (lone_gate("bg_gate_copy", "west", "open", frame="end_stone_bricks", key="end_stone_bricks", floor="end_stone"), g, 1.0, 900),
+                (lone_gate("bg_gate_west_dark", "west", "dark"), g, 1.0, 900),
+        (lone_gate("bg_gate_west_lit", "west", "lit"), g, 1.0, 900),
+        (lone_gate("bg_gate_copy", "west", "open", frame="end_stone_bricks", key="end_stone_bricks", keystone="end_stone_bricks",
+                   floor="end_stone"), g, 1.0, 900),
         (apparition(), dict(yawDeg=-25, pitchDeg=8, distance=120, target=[0, 16, 0], fovDeg=24), 1.0, 900),
-        (statue("bg_statue_unending", "unending"), dict(yawDeg=45, pitchDeg=30, distance=108, target=[0, 6.5, 0], fovDeg=16), 1.0, 900),
+        (statue("bg_statue_unending", "unending"), dict(yawDeg=-22, pitchDeg=22, distance=108, target=[0, 6.5, 0], fovDeg=16), 1.0, 900),
+        (glimmer(), dict(yawDeg=-30, pitchDeg=10, distance=120, target=[0, 6, 0], fovDeg=9), 1.0, 600),
         (pocket(), dict(yawDeg=200, pitchDeg=12, distance=150, target=[-8, 40, 0], ortho=True, orthoScale=56), 1.0, 900),
     ]
 
 
-# ---- the engraved sanctuary (front old-book page): BeginningSanctuaryBuilder's blocks drawn as line and hatching ----
-CLOUDS = [(-22, -20, -18, 5, 3), (20, -21, -22, 6, 3), (-24, -19, 16, 5, 4), (22, -20, 20, 6, 3), (0, -22, -24, 5, 3),
-          (0, -22, 24, 5, 3), (-26, -21, 0, 4, 5), (26, -21, 0, 4, 5), (-14, -22, -46, 5, 4), (14, -22, -46, 5, 4),
-          (-10, -19, -68, 5, 3), (10, -19, -68, 5, 3)]   # buildClouds clusters: x, y (CLOUD_Y 44 from the plaza), z, rx, rz
+# ---- the engraved sanctuary (front old-book page): the layout's blocks drawn as line and hatching ----
 # a material's tone on top faces (0 bare paper .. 4 dense cross-hatch); side faces add 1 or 2
-ENGRAVE_TONE = {"quartz": 0, "calcite": 1, "deep": 3, "lamp": 0, "emerald": 2, "amethyst": 2, "qbrick": 0, "cquartz": 1,
-                "accent": 2, "plinth": 1, "frame": 1, "corner": 2, "keystone": 0, "deck": 1, "trim": 2, "pcorner": 3,
-                "cloud": 0, "tiles": 3, "statue": 1}
+ENGRAVE_TONE = {"quartz": 0, "pillar": 0, "cquartz": 1, "glass": 1, "lamp": 0, "gold": 2, "emerald": 2, "plinth": 3,
+                "accent": 2, "frame": 1, "corner": 2, "keystone": 0, "deck": 1, "earth": 2, "stone": 2, "dark": 3,
+                "endstone": 1, "obsidian": 4, "statue": 1}
+# the layout's blocks by material (first matching word in the block's name)
+ENGRAVE_MAT = [("chiseled_quartz", "cquartz"), ("quartz", None), ("glass", "glass"), ("sea_lantern", "lamp"),
+               ("froglight", "lamp"), ("shroomlight", "lamp"), ("gold_block", "gold"), ("emerald_block", "emerald"),
+               ("chiseled_tuff_bricks", "plinth"), ("obsidian", "obsidian"), ("end_stone", "endstone"), ("purpur", "endstone"),
+               ("blackstone", "dark"), ("basalt", "dark"), ("netherrack", "dark"), ("magma", "dark"), ("nether_gold", "dark"),
+               ("nylium", "earth"), ("deepslate", "dark"), ("dirt", "earth"), ("grass_block", "earth"), ("moss", "earth"),
+               ("stone", "stone"), ("cobblestone", "stone"), ("tuff", "stone"), ("ore", "stone")]
+PLANTS = ("short_grass", "roots", "fungus", "cornflower", "lily_of_the_valley", "chorus", "vines", "end_rod", "dripstone",
+          "iron_chain", "hanging_roots")
+def _engrave_mat(name: str, cell, gate_cells: dict, accents: set) -> str:
+    if cell in gate_cells:
+        return gate_cells[cell]
+    if cell in accents:
+        return "accent"
+    if "quartz_pillar" in name:
+        return "pillar"
+    for word, mat in ENGRAVE_MAT:
+        if word in name:
+            return mat or "quartz"
+    return "stone"
 
 
-def sanctuary_boxes(gates: dict[str, str], south: str = "stub") -> list[tuple]:
-    """computeSanctuaryLayout as boxes (x0, y0, z0, x1, y1, z1, material, kind, rune face): kind block, slab, portal
-    (an open gate's pane) or void (a dark gate's empty opening, drawn as shadow)."""
-    out: dict = {}
-
-    def put(x, y, z, m, rune=None):
-        out[(x, y, z)] = (x, y, z, x + 1, y + 1, z + 1, m, "block", rune)
-    r = 11
-    for dx in range(-r, r + 1):
-        for dz in range(-r, r + 1):
-            d = math.hypot(dx, dz)
-            if d > r + 0.35:
-                continue
-            if d >= r - 0.8:
-                m = "deep"
-            elif dx == 0 or dz == 0:
-                m = "lamp" if 5 in (abs(dx), abs(dz)) else "quartz"
-            elif abs(d - 8.0) < 0.75:
-                m = "calcite"
-            else:
-                m = "quartz"
-            put(dx, Y, dz, m)
-            if d <= r - 1.5:
-                put(dx, Y - 1, dz, "deep")
-            if d <= 5.2:
-                put(dx, Y - 2, dz, "tiles")
-    put(0, Y - 3, 0, "amethyst")
-    put(0, Y - 4, 0, "lamp")
-    for dx in (-1, 0, 1):
-        for dz in (-1, 0, 1):
-            corner = abs(dx) == 1 and abs(dz) == 1
-            put(dx, Y + 1, dz, "amethyst" if corner else ("emerald" if dx == dz == 0 else "qbrick"))
-    put(0, Y + 2, 0, "cquartz")
-    for x, z in ((2, 0), (-2, 0), (0, 2), (0, -2)):
-        put(x, Y, z, "emerald")
-    for _, x, z, face, _, _ in PLINTHS:
-        put(x, Y, z, "accent")
-        put(x, Y + 1, z, "plinth", face)
-    extra = []
-    for step in range(11, 33):
-        lamp = (step - 11) % 7 == 3
-        for side in (-1, 0, 1):
-            m = ("lamp" if lamp else "quartz") if side == 0 else "deep"
-            arms = ((side, -step), (side, step), (step, side), (-step, side)) if south == "gate" else ((side, -step), (step, side), (-step, side))
-            for cx, cz in arms:
-                put(cx, Y, cz, m)
-                if side == 0:
-                    extra.append((cx, Y - 0.5, cz, cx + 1, Y, cz + 1, "deep", "slab", None))
-    if south != "gate":
-        removed, pieces = dissolving_south()
-        for x, z in removed:
-            out.pop((x, Y, z), None)
-        for x, y, z, block, shape in pieces:
-            m = {"polished_deepslate": "deep", "smooth_quartz": "quartz", "sea_lantern": "lamp"}[block]
-            yy = Y + y
-            if shape == "full":
-                put(x, yy, z, m)
-                continue
-            out.pop((x, yy, z), None)
-            if shape == "top":
-                extra.append((x, yy + 0.5, z, x + 1, yy + 1, z + 1, m, "slab", None))
-            else:
-                extra.append((x, yy, z, x + 1, yy + 0.5, z + 1, m, "slab", None))
-            if shape == "stairs_east":
-                extra.append((x + 0.5, yy + 0.5, z, x + 1, yy + 1, z + 1, m, "slab", None))
-            elif shape == "stairs_west":
-                extra.append((x, yy + 0.5, z, x + 0.5, yy + 1, z + 1, m, "slab", None))
-        for statue, x, z, *_ in PLINTHS:
-            if statue == SIFTING_STANDS:
-                extra.append((x + 0.2, Y + 2, z + 0.2, x + 0.8, Y + 2.95, z + 0.8, "statue", "slab", None))
-                extra.append((x + 0.3, Y + 2.95, z + 0.3, x + 0.7, Y + 3.4, z + 0.7, "statue", "slab", None))
-    for card, (origin, axis, frame, key, deck, trim) in GATES.items():
-        if card == "south" and south != "gate":
-            continue
-        sx, sz = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}[card]
-        cx, cz = 36 * sx, 36 * sz
-        for dx in range(-4, 5):
-            for dz in range(-4, 5):
-                edge, corner = 4 in (abs(dx), abs(dz)), abs(dx) == 4 and abs(dz) == 4
-                put(cx + dx, Y, cz + dz, "pcorner" if corner else ("trim" if edge else ("lamp" if dx == dz == 0 else "deck")))
-                if abs(dx) <= 3 and abs(dz) <= 3:
-                    put(cx + dx, Y - 1, cz + dz, "deep")
-        state = gates.get(card, "dark")
-        face = {"north": "south", "south": "north", "east": "west", "west": "east"}[card]
-        at = (lambda u, v: (origin[0] + u, Y + 1 + v, origin[1])) if axis == "x" else (lambda u, v: (origin[0], Y + 1 + v, origin[1] + u))
+def sanctuary_boxes(gates: dict[str, str]) -> list[tuple]:
+    """The layout as boxes (x0, y0, z0, x1, y1, z1, material, kind, rune face): kind block, slab, portal (an open
+    gate's pane) or void (a dark gate's empty opening, drawn as shadow). Barriers draw as nothing; thin hanging and
+    standing details (roots, vines, chains, plants, end rods) are left to the engraver's eye; the statue a small block."""
+    sanct = layout()[0]
+    gate_cells, faces = {}, {}
+    for card, ((ox, oz), axis, _c) in GATES.items():
+        at = (lambda u, v: (ox + u, 1 + v, oz)) if axis == "x" else (lambda u, v: (ox, 1 + v, oz + u))
+        face = {"north": "south", "east": "west", "west": "east"}[card]
         for u, v in RUNE_SLOTS:
-            corner = u in (0, 4) and v in (0, 4)
-            put(*at(u, v), "corner" if corner else "frame", face if state != "dark" else None)
+            gate_cells[at(u, v)] = "corner" if u in (0, 4) and v in (0, 4) else "frame"
+            if gates.get(card, "dark") != "dark":
+                faces[at(u, v)] = face
         for u, v in KEYSTONES:
-            put(*at(u, v), "keystone")
-        x0, y0, z0 = at(1, 1)
+            gate_cells[at(u, v)] = "keystone"
+    for _, x, z, face, _a, _r in PLINTHS:
+        faces[(x, 1, z)] = face
+    accents = {(x, 0, z) for _, x, z, *_ in PLINTHS}
+    out: dict = {}
+    extra = []
+    for (x, y, z), (name, props) in sanct.items():
+        if name == "barrier" or any(w in name for w in PLANTS):
+            continue
+        if name.endswith(":totem_statue"):
+            extra.append((x + 0.2, y, z + 0.2, x + 0.8, y + 0.95, z + 0.8, "statue", "slab", None))
+            extra.append((x + 0.3, y + 0.95, z + 0.3, x + 0.7, y + 1.4, z + 0.7, "statue", "slab", None))
+            continue
+        m = _engrave_mat(name, (x, y, z), gate_cells, accents)
+        if name.endswith("_wall"):
+            extra.append((x + 0.25, y, z + 0.25, x + 0.75, y + 1, z + 0.75, m, "slab", None))
+        elif name.endswith("_slab") and props.get("type") != "double":
+            lo = y + (0.5 if props.get("type") == "top" else 0)
+            extra.append((x, lo, z, x + 1, lo + 0.5, z + 1, m, "slab", None))
+        elif name.endswith("_stairs"):
+            top = props.get("half") == "top"
+            lo = y + (0.5 if top else 0)
+            extra.append((x, lo, z, x + 1, lo + 0.5, z + 1, m, "slab", None))
+            hy = y if top else y + 0.5
+            f = props.get("facing", "north")
+            bx = {"north": (x, z, x + 1, z + 0.5), "south": (x, z + 0.5, x + 1, z + 1),
+                  "west": (x, z, x + 0.5, z + 1), "east": (x + 0.5, z, x + 1, z + 1)}[f]
+            extra.append((bx[0], hy, bx[1], bx[2], hy + 0.5, bx[3], m, "slab", None))
+        else:
+            out[(x, y, z)] = (x, y, z, x + 1, y + 1, z + 1, m, "block", faces.get((x, y, z)))
+    for card, ((ox, oz), axis, _c) in GATES.items():
+        state = gates.get(card, "dark")
+        x0, y0, z0 = (ox + 1, 2, oz) if axis == "x" else (ox, 2, oz + 1)
         if axis == "x":
             extra.append((x0, y0, z0 + 0.375, x0 + 3, y0 + 3, z0 + 0.625, card, "portal" if state == "open" else "void", None))
         else:
             extra.append((x0 + 0.375, y0, z0, x0 + 0.625, y0 + 3, z0 + 3, card, "portal" if state == "open" else "void", None))
-    for cx, cy, cz, rx, rz in CLOUDS:
-        for dx in range(-rx, rx + 1):
-            for dz in range(-rz, rz + 1):
-                n = dx * dx / (rx * rx) + dz * dz / (rz * rz)
-                if n <= 1.0:
-                    put(cx + dx, cy, cz + dz, "cloud")
-                    if n <= 0.35:
-                        put(cx + dx, cy + 1, cz + dz, "cloud")
     return list(out.values()) + extra
 
 
-EDGE_GROUP = {"calcite": "quartz"}   # materials drawn as one surface (the calcite ring is hatched, not outlined)
+EDGE_GROUP: dict = {}   # materials drawn as one surface (none: each material ends in a line)
 GATE_MATS = {"frame", "corner", "keystone", "north", "east", "west", "south"}
 _NORMALS = {"up": (0, 1, 0), "down": (0, -1, 0), "north": (0, 0, -1), "south": (0, 0, 1), "east": (1, 0, 0), "west": (-1, 0, 0)}
 
@@ -483,13 +599,13 @@ def _hatch_defs(ink: str) -> str:
     return "".join(out)
 
 
-def engraved_sanctuary(gates: dict[str, str] | None = None, south: str = "stub", yaw: float = 40.0, pitch: float = 38.0, width: float = 790.0,
+def engraved_sanctuary(gates: dict[str, str] | None = None, yaw: float = 40.0, pitch: float = 28.0, width: float = 790.0,
                        ink: str = "rgb(58,40,26)", out: Path | None = None) -> Path:
-    """The sanctuary as an old-book engraving (SVG): an orthographic bird's-eye from the south-south-west, every visible
+    """The sanctuary as an old-book engraving (SVG): an orthographic bird's-eye from the south-west, low enough to show the drums and spire hanging under the core, every visible
     face hatched by its tone and lit side, outlines only where a surface or material ends, lit runes as notches on the
-    open gate, the open gate's pane white with rays, the dark gates' openings in shadow, the real clouds below."""
+    open gate, the open gate's pane white with rays, the dark gates' openings in shadow; the clouds below are the page's own."""
     gates = gates if gates is not None else {"north": "open"}
-    boxes = sanctuary_boxes(gates, south)
+    boxes = sanctuary_boxes(gates)
     cells = {(int(b[0]), int(b[1]), int(b[2])): b for b in boxes if b[7] == "block"}
     f, t = math.radians(yaw), math.radians(pitch)
     view = (-math.sin(f) * math.cos(t), math.sin(t), math.cos(f) * math.cos(t))
@@ -533,7 +649,7 @@ def engraved_sanctuary(gates: dict[str, str] | None = None, south: str = "stub",
                 if name != "up":
                     k = (n[0] * view[0] + n[2] * view[2]) / math.hypot(view[0], view[2])
                     tone += 1 if k > 0.7 else 2
-                tone = min(tone, 1 if mat == "cloud" else 4)
+                tone = min(tone, 4)
                 kk = "t" if name == "up" else "s"
                 fill = "#fff" if tone == 0 else (f"url(#{kk}{tone})" + (f"|url(#{kk}{tone}x)" if tone >= 3 else ""))
             edges = []
@@ -556,24 +672,13 @@ def engraved_sanctuary(gates: dict[str, str] | None = None, south: str = "stub",
                 extra = ("notch", notch)
             faces.append((dz + (0.001 if kind in ("portal", "void") else 0), poly, fill, edges, extra, mat))
     faces.sort(key=lambda q: q[0])
-    pts = [proj(p) for q in faces if q[5] != "cloud" for p in q[1]]
+    pts = [proj(p) for q in faces for p in q[1]]
     minx, maxx = min(p[0] for p in pts), max(p[0] for p in pts)
     miny, maxy = min(p[1] for p in pts), max(p[1] for p in pts)
     pad = 6.0
     sc = (width - 2 * pad) / (maxx - minx)
     h = (maxy - miny) * sc + 2 * pad
     lo_x, hi_x, lo_y, hi_y = minx - pad / sc, maxx + pad / sc, miny - pad / sc, maxy + pad / sc
-    cut = set()
-    for i, (cx, cy, cz, rx, rz) in enumerate(CLOUDS):
-        ends = [proj((cx + a, cy + b, cz + c)) for a in (-rx, rx + 1) for b in (0, 2) for c in (-rz, rz + 1)]
-        if min(e[0] for e in ends) < lo_x or max(e[0] for e in ends) > hi_x or min(e[1] for e in ends) < lo_y or max(e[1] for e in ends) > hi_y:
-            cut.add(i)
-
-    def in_cut(poly):
-        x, y, z = (sum(p[k] for p in poly) / 4 for k in range(3))
-        return any(abs(x - cx) <= rx + 1 and abs(z - cz) <= rz + 1 and cy <= y <= cy + 2 for i, (cx, cy, cz, rx, rz) in enumerate(CLOUDS) if i in cut)
-    faces = [q for q in faces if q[5] != "cloud" or not in_cut(q[1])]
-
     def xy(p):
         u, v = proj(p)
         return (u - minx) * sc + pad, (v - miny) * sc + pad
@@ -598,11 +703,12 @@ def engraved_sanctuary(gates: dict[str, str] | None = None, south: str = "stub",
             body.append(f'<path d="{d}" fill="{fl}"{stroke}/>')
         for pa, pb in edges:
             (a1, b1), (a2, b2) = xy(pa), xy(pb)
-            body.append(f'<line x1="{a1:.1f}" y1="{b1:.1f}" x2="{a2:.1f}" y2="{b2:.1f}" stroke="{ink}" stroke-width="{1.5 if mat in GATE_MATS else (0.8 if mat == "cloud" else 1.1)}" stroke-linecap="round"/>')
+            body.append(f'<line x1="{a1:.1f}" y1="{b1:.1f}" x2="{a2:.1f}" y2="{b2:.1f}" stroke="{ink}" stroke-width="{1.5 if mat in GATE_MATS else 1.1}" stroke-linecap="round"/>')
         if extra:
             body.append(f'<path d="{path(extra[1])}" fill="#fff" stroke="{ink}" stroke-width="0.8"/>')
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.0f}" height="{h:.0f}" viewBox="0 0 {width:.0f} {h:.0f}" style="overflow:visible">'
-           f'<defs>{_hatch_defs(ink)}</defs>{"".join(body)}</svg>')
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.0f}" height="{h:.0f}" viewBox="0 0 {width:.0f} {h:.0f}">'
+           f'<defs>{_hatch_defs(ink)}<clipPath id="eng"><rect width="{width:.0f}" height="{h:.0f}"/></clipPath></defs>'
+           f'<g clip-path="url(#eng)">{"".join(body)}</g></svg>')
     out = out or REPO / "build/posters/renders_tunic/bg_sanctuary_engraved.svg"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(svg, encoding="utf-8")
