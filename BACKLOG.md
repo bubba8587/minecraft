@@ -43,8 +43,6 @@ Each with the default that stands until the owner says otherwise.
 - **Rebuild the grandfathered upscaled 32x textures** (specs/textures.md "No scripted upscales"): from Faithful 32x or drawn at 32x, then take each script off `UPSCALE_GRANDFATHERED` in `tools/texcheck.py`: relics, talismans, statues and totem fallback icons (Totems and Artifacts). Off limits for now (owner, 2026-12-03): don't redesign Totems & Artifacts art until the owner says so; bug fixes are fine.
 - **Before each release with Faithful-derived 32x art:** the Faithful 32x credit and links (Faithful License, https://faithfulpack.net) on the Modrinth listing (`MODRINTH.md`) and player docs page of Extra Recipes, Reworked Mining, Reworked Mobs, Totems & Artifacts, Wanderings and World Tweaks, and on the Bubba's Mods 32x release; the per-texture list is `resourcepacks/bubbas_32x/CREDITS.md`.
 
-- The Beginning: runes on the sanctuary's gates look dark in the client screenshot, though the spec says every rune glows inside the Beginning; check RuneRenderer's always-lit path there.
-
 ## Parked by the owner
 
 - **Not now (2026-11-24):** World Tweaks environment ideas (rain puddles, mudslides, sandstorms, mountain wind, avalanches); calming sleepers with a "lull" game event tag; the Grave Talisman as a rare find on sleepers; mob spawner tweaks.
