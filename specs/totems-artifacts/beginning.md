@@ -59,4 +59,4 @@ Found only as a once-ever offering at some complete cairns (Reworked Mobs; `spec
 
 - `compat/SleeperHook` has `restoreAround` and `setUpEndermen(offering, kin)`; `ReworkedMobsSleepers` calls the Reworked Mobs api methods and ignores a `LinkageError` from an older Reworked Mobs. `BubbasTotemsArtifacts.onInitialize` calls `setUpEndermen` once.
 - Reworked Mobs' `pulseAround` does the reverting (`specs/endermen/ripple-and-pulse.md`, "The pulse").
-- Textures: `tools/totems-textures.py`; rows in `docs/art-todo.md`.
+- Textures: `tools/totems-textures.py` (item), `make_statue_textures.py` (statue): the Keeper of Layers, see [statues](statues.md#totem-of-the-beginning-art-the-keeper-of-layers); rows in `docs/art-todo.md`.

@@ -12,7 +12,7 @@
 > | **Requires** | [[Bubba's Reworked Mobs]] |
 > | **Works in a beacon** | Yes ([[Bubba's Reworked Beacons]]) |
 
-The **Totem of the Beginning** is a reusable artifact that slowly returns the ground around its user to how the world first generated it.
+The **Totem of the Beginning** is a reusable artifact that slowly returns the ground around its user to how the world first generated it. It is carved like a core sample of the world: a seedling on a cap of turf, then dirt with glowing emerald eyes, stone arms hugging an amethyst crystal, and deepslate at its foot.
 
 ## Obtaining
 
