@@ -33,6 +33,11 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import java.util.ArrayList;
+import java.util.List;
 
 /** A totem set down as a statue. */
 public class TotemStatueBlock extends HorizontalDirectionalBlock {
@@ -119,6 +124,29 @@ public class TotemStatueBlock extends HorizontalDirectionalBlock {
 	@Override
 	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
 		StatueEffects.removed(level, pos, type(state));
+		io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary.onStatueRemoved(level, pos);
+	}
+
+	/** The loot table's totem, as the totem it was set down from when that carried data (StatueStacks). */
+	@Override
+	protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+		List<ItemStack> drops = super.getDrops(state, params);
+		Vec3 origin = params.getOptionalParameter(LootContextParams.ORIGIN);
+		if (origin == null) {
+			return drops;
+		}
+		ItemStack kept = StatueStacks.take(params.getLevel(), BlockPos.containing(origin));
+		if (kept == null || !kept.is(type(state).item())) {
+			return drops;
+		}
+		List<ItemStack> out = new ArrayList<>(drops);
+		for (int i = 0; i < out.size(); i++) {
+			if (out.get(i).is(kept.getItem())) {
+				out.set(i, kept);
+				break;
+			}
+		}
+		return out;
 	}
 
 	/** Pick block: the statue's totem. */
@@ -146,10 +174,11 @@ public class TotemStatueBlock extends HorizontalDirectionalBlock {
 				: super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
 	}
 
-	/** A totem item used on a block: sneaking sets down its statue; a glider's click is always the totem's own use. */
+	/** A totem item used on a block: sneaking sets down its statue (off hand only with an empty main hand; never while gliding). */
 	public static InteractionResult placeFrom(UseOnContext use, TotemType type) {
 		Player player = use.getPlayer();
-		if (player == null || !player.isSecondaryUseActive() || player.isFallFlying()) {
+		if (player == null || !player.isSecondaryUseActive() || player.isFallFlying()
+				|| (use.getHand() == InteractionHand.OFF_HAND && !player.getMainHandItem().isEmpty())) {
 			return InteractionResult.PASS;
 		}
 		BlockPlaceContext context = new BlockPlaceContext(use);
@@ -171,6 +200,9 @@ public class TotemStatueBlock extends HorizontalDirectionalBlock {
 			return InteractionResult.FAIL;
 		}
 		ItemStack stack = context.getItemInHand();
+		if (!level.isClientSide()) {
+			StatueStacks.put(level, pos, stack);
+		}
 		if (player instanceof ServerPlayer serverPlayer) {
 			CriteriaTriggers.PLACED_BLOCK.trigger(serverPlayer, pos, stack);
 		}

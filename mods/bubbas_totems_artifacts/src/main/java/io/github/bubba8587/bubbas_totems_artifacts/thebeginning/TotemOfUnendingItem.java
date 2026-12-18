@@ -22,6 +22,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -193,6 +194,44 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 		beginning.sendParticles(ParticleTypes.END_ROD, dest.x, dest.y + 1.0, dest.z, 60, 0.8, 1.0, 0.8, 0.08);
 		player.sendOverlayMessage(Component.translatable("message.bubbas_totems_artifacts.unending_saved"));
 		io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "unending_saved");
+		return true;
+	}
+
+	/** A dropped Totem of Unending never despawns. */
+	public static void keepDropped(net.minecraft.world.entity.Entity entity) {
+		if (entity instanceof ItemEntity item && item.getItem().is(ModItems.TOTEM_OF_UNENDING)) {
+			item.setUnlimitedLifetime();
+		}
+	}
+
+	/**
+	 * A dropped Totem of Unending fallen out of the world stands again on Finality's pedestal, keeping its charge; if
+	 * the pedestal is taken, it lies on the plaza. Returns true when it was caught.
+	 */
+	public static boolean returnFromVoid(net.minecraft.world.entity.Entity entity) {
+		if (!(entity instanceof ItemEntity item) || !item.getItem().is(ModItems.TOTEM_OF_UNENDING)
+				|| !(item.level() instanceof ServerLevel from)) {
+			return false;
+		}
+		ServerLevel beginning = BeginningSanctuary.level(from.getServer());
+		if (beginning == null) {
+			return false;
+		}
+		ItemStack stack = item.getItem().copy();
+		item.discard();
+		BlockPos pedestal = BeginningSanctuaryBuilder.FINALITY_STATUE;
+		if (BeginningState.get(from.getServer()).isFinalityUnlocked() && stack.getCount() == 1 && beginning.getBlockState(pedestal).isAir()) {
+			beginning.setBlock(pedestal, io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock.stateFor(
+					io.github.bubba8587.bubbas_totems_artifacts.statue.TotemType.UNENDING)
+					.setValue(io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock.FACING, Direction.SOUTH), Block.UPDATE_ALL);
+			io.github.bubba8587.bubbas_totems_artifacts.statue.StatueStacks.put(beginning, pedestal, stack);
+			beginning.sendParticles(ParticleTypes.END_ROD, pedestal.getX() + 0.5, pedestal.getY() + 0.8, pedestal.getZ() + 0.5, 18, 0.35, 0.45, 0.35, 0.04);
+			return true;
+		}
+		BlockPos spawn = BeginningSanctuaryBuilder.PLAZA_SPAWN;
+		ItemEntity returned = new ItemEntity(beginning, spawn.getX() + 0.5, spawn.getY() + 0.5, spawn.getZ() + 0.5, stack, 0.0, 0.0, 0.0);
+		returned.setUnlimitedLifetime();
+		beginning.addFreshEntity(returned);
 		return true;
 	}
 

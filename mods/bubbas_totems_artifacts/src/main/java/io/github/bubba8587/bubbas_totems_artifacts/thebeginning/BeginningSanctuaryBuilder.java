@@ -11,6 +11,7 @@ import io.github.bubba8587.bubbas_totems_artifacts.registry.ModBlocks;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -158,6 +159,7 @@ public final class BeginningSanctuaryBuilder {
 		Map<BlockPos, BlockState> added = finalityLayout();
 		apply(level, added);
 		level.setBlock(FINALITY_STATUE, TotemStatueBlock.stateFor(TotemType.UNENDING).setValue(TotemStatueBlock.FACING, Direction.SOUTH), Block.UPDATE_ALL);
+		io.github.bubba8587.bubbas_totems_artifacts.statue.StatueStacks.put(level, FINALITY_STATUE, ItemStack.EMPTY);
 		return added;
 	}
 

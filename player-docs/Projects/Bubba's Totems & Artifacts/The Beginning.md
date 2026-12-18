@@ -23,6 +23,7 @@
 - Carving all 14 runes with a [[Chisel]] lights every rune white and opens a brilliant solid white **Beginning Portal** inside the frame. Breaking or blowing up a frame block, recarving a rune, or carving a keystone puts it out.
 - Only players can pass through a Beginning Portal; mobs stay on their side.
 - Stepping through the white portal brings the player into The Beginning.
+- Stepping back out puts the player beside the gate they came in by, on solid ground and never in water or lava. If that gate has been buried, flooded or undermined, they come out at the world's last-used gate for that dimension instead, or else at the dimension's spawn.
 
 ## Dimension travel
 
@@ -42,9 +43,12 @@
 
 ## Self-healing sanctuary
 
-- Any block placed in The Beginning (other than valid Totem Statues on their plinths) breaks after 3 seconds and returns to the player's inventory (or drops nearby if full).
-- Any sanctuary block destroyed, by a player, an explosion or anything else, drops nothing and ripples back into place after 3 seconds.
-- Buckets, fire, boats, minecarts, armor stands, end crystals, item frames, paintings and spawn eggs do nothing in The Beginning.
+- Any block placed in The Beginning (other than valid Totem Statues on their plinths) breaks after 3 seconds and returns to the player's inventory (or drops nearby if full). Only a block still standing comes back: one that something else took or broke in the meantime is gone.
+- Any sanctuary block destroyed, by a player, an explosion, a Wither or anything else, drops nothing and ripples back into place after 3 seconds.
+- A loose block that isn't part of the sanctuary and isn't on its way back to someone breaks without dropping anything, and stays gone.
+- Buckets, fire, boats, minecarts, armor stands, end crystals, item frames, paintings and spawn eggs do nothing in The Beginning, and neither do wither skeleton skulls, carved pumpkins and jack o'lanterns (no Withers or golems), pistons, dispensers, droppers, TNT, blocks that fall (sand, gravel, concrete powder, anvils, the dragon egg) or bone meal.
+- The [[Chisel]] can't carve the sanctuary's own blocks: its gate and plinth runes stay as they are.
+- Nothing in the sanctuary grows or spreads.
 - Falling off an island blinks the player safely back to the central plaza without fall damage.
 
 ## Finality
@@ -55,7 +59,8 @@
 - Attempting to place the [[Totem of the Beginning]] on the Heart Altar before the eleven other statues are on the ring and all available dimensions are linked returns the totem to the player's inventory.
 - Once every statue is in place and the [[Totem of the Beginning]] crowns the Heart Altar, a **fifth ascending bridge** appears behind the Overworld gate, climbing up to an elevated island holding the [[Totem of Unending]].
 - At that moment the white sky fades into a galaxy (see *The sky*).
-- After Finality, the player may take the other eleven Totem Statues back off their plinths; the fifth bridge remains open and The Beginning remains self-healing.
+- Everyone online hears it happen, wherever they are, and earns **And So It Begins**; a player who wasn't there earns it the next time they join or step into The Beginning.
+- After Finality, the player may take the other eleven Totem Statues back off their plinths (their plinth's rune dims again); the fifth bridge remains open and The Beginning remains self-healing.
 - Finality also turns every monster camp in the world haunted (see [[Haunted Camps]]).
 
 ## Advancements

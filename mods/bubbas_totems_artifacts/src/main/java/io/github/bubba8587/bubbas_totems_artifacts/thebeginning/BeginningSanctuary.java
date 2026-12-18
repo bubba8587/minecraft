@@ -182,6 +182,17 @@ public final class BeginningSanctuary {
 		}
 	}
 
+	/** Called after a Totem Statue leaves a spot in The Beginning: its plinth's rune goes back to its unfilled look. */
+	public static void onStatueRemoved(ServerLevel level, BlockPos pos) {
+		if (!BeginningTuning.isBeginning(level)) {
+			return;
+		}
+		BeginningSanctuaryBuilder.Plinth plinth = BeginningSanctuaryBuilder.plinthForStatue(pos);
+		if (plinth != null && BeginningState.get(level.getServer()).isSanctuaryBuilt()) {
+			BeginningSanctuaryBuilder.reapplyRunes(level, BeginningState.get(level.getServer()), plinth.plinthPos());
+		}
+	}
+
 	/** Counts how many of the 11 player-filled plinths (all but Sifting's) do NOT hold their matching Totem Statue. */
 	public static int countMissingPlinths(ServerLevel level) {
 		int missing = 0;
@@ -208,10 +219,18 @@ public final class BeginningSanctuary {
 				100, 6.0, 2.0, 6.0, 0.5);
 		level.playSound(null, center, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.AMBIENT, 1.0F, 1.0F);
 		level.playSound(null, center, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.2F, 0.85F);
-		level.players().forEach(player -> {
-			player.sendOverlayMessage(Component.translatable("message.bubbas_totems_artifacts.finality_unlocked"));
-			io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "the_beginning_finality");
+		// World-wide: every online player hears it and earns it; anyone else on joining or entering The Beginning
+		level.getServer().getPlayerList().getPlayers().forEach(player -> {
+			player.sendSystemMessage(Component.translatable("message.bubbas_totems_artifacts.finality_unlocked"));
+			awardFinalityIfReached(player);
 		});
+	}
+
+	/** Awards "And So It Begins" once this world has reached Finality. */
+	public static void awardFinalityIfReached(ServerPlayer player) {
+		if (BeginningState.get(player.level().getServer()).isFinalityUnlocked()) {
+			io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "the_beginning_finality");
+		}
 	}
 
 	private static void playRefuseSound(ServerLevel level, BlockPos pos) {

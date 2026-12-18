@@ -5,6 +5,7 @@ import io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts;
 import io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModBlocks;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -28,11 +29,18 @@ import net.minecraft.world.item.FlintAndSteelItem;
 import net.minecraft.world.item.HangingEntityItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.MinecartItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CarvedPumpkinBlock;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.Fallable;
+import net.minecraft.world.level.block.TntBlock;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
@@ -53,9 +61,19 @@ public final class TheBeginning {
 			return false;
 		}
 		Item item = stack.getItem();
-		return item instanceof BucketItem || item instanceof SpawnEggItem || item instanceof BoatItem
+		if (item instanceof BucketItem || item instanceof SpawnEggItem || item instanceof BoatItem
 				|| item instanceof MinecartItem || item instanceof ArmorStandItem || item instanceof EndCrystalItem
-				|| item instanceof HangingEntityItem || item instanceof FlintAndSteelItem || item instanceof FireChargeItem;
+				|| item instanceof HangingEntityItem || item instanceof FlintAndSteelItem || item instanceof FireChargeItem
+				|| stack.is(Items.BONE_MEAL)) {
+			return true;
+		}
+		// Blocks that summon (Wither, golems), move or drop other blocks, or fall
+		if (item instanceof BlockItem blockItem) {
+			Block block = blockItem.getBlock();
+			return block instanceof Fallable || block instanceof PistonBaseBlock || block instanceof DispenserBlock
+					|| block instanceof TntBlock || block instanceof CarvedPumpkinBlock || stack.is(Items.WITHER_SKELETON_SKULL);
+		}
+		return false;
 	}
 
 	public static void initialize() {
@@ -72,6 +90,7 @@ public final class TheBeginning {
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> {
 			if (BeginningTuning.isBeginning(destination)) {
 				BeginningSanctuary.ensureReady(destination);
+				BeginningSanctuary.awardFinalityIfReached(player);
 			} else {
 				BeginningSanctuary.onDimensionVisited(destination.getServer(), destination.dimension().identifier());
 			}
@@ -95,7 +114,7 @@ public final class TheBeginning {
 				EchoSpawner.tickFinality(level);
 			} else {
 				BeginningState state = BeginningState.get(level.getServer());
-				state.removeExpiredTempPortals(level.dimension().identifier(), level.getGameTime(), pos -> {
+				state.removeExpiredTempPortals(level.dimension().identifier(), level.getGameTime(), level::isLoaded, pos -> {
 					if (level.getBlockState(pos).is(ModBlocks.BEGINNING_PORTAL)) {
 						level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 					}
@@ -127,7 +146,13 @@ public final class TheBeginning {
 				? InteractionResult.FAIL : InteractionResult.PASS);
 
 		// A save cooldown still running when a player logs back in shows as the item's sweep again
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> TotemOfUnendingItem.restoreCooldownSweep(handler.player));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			TotemOfUnendingItem.restoreCooldownSweep(handler.player);
+			BeginningSanctuary.awardFinalityIfReached(handler.player);
+		});
+
+		// The one Totem of Unending is never lost: a dropped one never despawns (fire, lava, cactus and explosions: its damage_resistant)
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> TotemOfUnendingItem.keepDropped(entity));
 
 		// Right-clicking a plinth in The Beginning without sneaking tells the player which totem belongs there
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {

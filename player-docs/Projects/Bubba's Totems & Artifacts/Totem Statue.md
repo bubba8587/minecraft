@@ -22,6 +22,7 @@ A **totem statue** is a totem set down in the world: a small, chunky figure of t
 - The player sneaks and uses any totem on the top of a block.
 - A statue needs something solid under it, like a torch: it can't be set on the side of a wall, and it pops off as its totem if the block under it goes.
 - The statue appears on that block, facing the player, and the totem is used up (in Creative mode it is kept).
+- A totem in the off hand is only set down while the main hand is empty, so building with a block in the main hand never sets down the totem in the other hand.
 - A totem's cooldown does not stop it being placed.
 - Without sneaking, every totem works as usual and places nothing.
 - While gliding, a totem is never set down: using it near the ground or a wall works as usual, sneaking or not.
@@ -48,7 +49,7 @@ Every statue works on the blocks within 5 of it, all the time:
 
 ## Breaking
 
-- Mining a statue with any tool, or by hand, drops the totem it was made from.
+- Mining a statue with any tool, or by hand, drops the totem it was made from: the very same one, with its name, enchantments and the [[Totem of Unending]]'s charge.
 - A piston pushing the statue pops it off as its totem.
 - Taking away the block under a statue pops it off as its totem.
 

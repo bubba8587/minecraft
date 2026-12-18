@@ -155,15 +155,22 @@ public class BeginningPortalBlock extends Block implements Portal {
 			return null;
 		}
 		BeginningState state = BeginningState.get(beginning.getServer());
-		BlockPos saved = state.getReturnGate(entity.getUUID(), gate.dimensionId());
-		BlockPos destPos = saved != null ? findSafeExit(targetLevel, saved) : targetLevel.getRespawnData().pos();
+		BlockPos own = state.getReturnGate(entity.getUUID(), gate.dimensionId());
+		BlockPos shared = state.getReturnGate(gate.dimensionId());
+		BlockPos destPos = own != null ? safeExitNear(targetLevel, own) : null;
+		if (destPos == null && shared != null && !shared.equals(own)) {
+			destPos = safeExitNear(targetLevel, shared);
+		}
+		if (destPos == null) {
+			destPos = fallbackExit(targetLevel, entity);
+		}
 		Vec3 dest = new Vec3(destPos.getX() + 0.5, destPos.getY() + 0.1, destPos.getZ() + 0.5);
 		return new TeleportTransition(targetLevel, dest, Vec3.ZERO, entity.getYRot(), entity.getXRot(),
 				TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET));
 	}
 
-	/** Picks a clear 1x2 standing spot adjacent to the return gate so the player never spawns inside a wall. */
-	private static BlockPos findSafeExit(ServerLevel level, BlockPos gatePos) {
+	/** A safe standing spot beside the return gate (or in it), or null when there is none (the gate was buried or flooded). */
+	public static @Nullable BlockPos safeExitNear(ServerLevel level, BlockPos gatePos) {
 		// Step down to floor level of the portal interior if we recorded an upper interior block
 		BlockPos base = gatePos;
 		for (int i = 0; i < 3; i++) {
@@ -176,20 +183,45 @@ public class BeginningPortalBlock extends Block implements Portal {
 		}
 		for (Direction dir : Direction.Plane.HORIZONTAL) {
 			BlockPos beside = base.relative(dir);
-			if (isClear(level, beside)) {
+			if (isSafe(level, beside)) {
 				return beside;
 			}
 		}
-		return base;
+		return isSafe(level, base) ? base : null;
+	}
+
+	/** No gate to come out of: the End's spawn platform (as an End portal makes it), else the first safe spot down the spawn column. */
+	private static BlockPos fallbackExit(ServerLevel level, Entity entity) {
+		if (level.dimension() == Level.END) {
+			BlockPos spawn = ServerLevel.END_SPAWN_POINT;
+			if (!entity.isSpectator()) {
+				net.minecraft.world.level.levelgen.feature.EndPlatformFeature.createEndPlatform(level, spawn.below(), true);
+			}
+			return spawn;
+		}
+		BlockPos spawn = level.getRespawnData().pos();
+		int top = level.dimensionType().hasCeiling() ? level.getMinY() + level.dimensionType().logicalHeight() - 2
+				: level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn).getY();
+		for (int y = top; y > level.getMinY(); y--) {
+			BlockPos feet = new BlockPos(spawn.getX(), y, spawn.getZ());
+			if (isSafe(level, feet)) {
+				return feet;
+			}
+		}
+		return new BlockPos(spawn.getX(), top, spawn.getZ());
 	}
 
 	private static Block thisBlock() {
 		return io.github.bubba8587.bubbas_totems_artifacts.registry.ModBlocks.BEGINNING_PORTAL;
 	}
 
-	private static boolean isClear(ServerLevel level, BlockPos feet) {
-		return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
-				&& level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty();
+	/** Room to stand (no collision, no fluid, feet and head) on a sturdy floor. */
+	private static boolean isSafe(ServerLevel level, BlockPos feet) {
+		BlockPos head = feet.above();
+		BlockPos floor = feet.below();
+		return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty() && level.getFluidState(feet).isEmpty()
+				&& level.getBlockState(head).getCollisionShape(level, head).isEmpty() && level.getFluidState(head).isEmpty()
+				&& level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP);
 	}
 
 	@Override

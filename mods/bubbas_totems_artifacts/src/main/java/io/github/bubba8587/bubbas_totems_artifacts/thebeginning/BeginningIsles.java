@@ -1107,7 +1107,11 @@ final class BeginningIsles {
 
 	private static void weepingVines(Plan plan, BlockPos top, int length) {
 		for (int i = 0; i < length; i++) {
-			plan.detail(top.below(i), (i == length - 1 ? Blocks.WEEPING_VINES : Blocks.WEEPING_VINES_PLANT).defaultBlockState());
+			// The tip at full age, so it never grows (as the chorus flower at age 5)
+			plan.detail(top.below(i), i == length - 1
+					? Blocks.WEEPING_VINES.defaultBlockState().setValue(net.minecraft.world.level.block.GrowingPlantHeadBlock.AGE,
+							net.minecraft.world.level.block.GrowingPlantHeadBlock.MAX_AGE)
+					: Blocks.WEEPING_VINES_PLANT.defaultBlockState());
 		}
 	}
 
