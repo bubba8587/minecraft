@@ -68,6 +68,7 @@ _ORDER: list[dict] = [
     _E("VI. Treasures & Tools", "gems", "Infused Gems", "Infused Gems", "icon banner", "built", "tunic_gems", out='infused_gems', unlock=('first gem', 'first gem set in gear')),
     _E("VI. Treasures & Tools", "beacons_mining", "Beacons", "Mining", "item cards", "built", "tunic_beacons_mining", out='beacons_mining', unlock=('first beacon payload', 'first rare find in stone')),
     _E("VII. The Beginning", "beginning", "The Beginning", "Finality & Unending", "corner title", "built", "tunic_beginning", out='the_beginning', unlock=('first Beginning Gate entered', 'Finality unlocked')),
+    _E("VII. The Beginning", "after", "The world afterwards", "Your Echo", "galaxy corner strip", "built", "tunic_after", out='after', unlock=('Finality unlocked', 'first Echo slain')),
     _E("Back", "secrets", "Hidden Secrets", "Hidden Secrets", "banner (chapter)", "built", "tunic_secrets", out='hidden_secrets', unlock=('a secret found', 'five secrets found')),
     _E("Back", "checklists", "Seen It All", "The 64 relic names", "none", "built", "tunic_checklists", out='checklists', unlock=('first Wander site', 'first relic name')),
     _E("Back", "memo", "Memo", "Memo", "none", "built", "tunic_memo", out='memo', unlock=('always', '')),
@@ -186,8 +187,9 @@ MOD_PAGE_SIZE = (1024, 1312)
 MOD_PAGE_COLOURS = 256
 
 
-def export_mod() -> list[str]:
-    """Each built page as a paletted PNG in the mod, plus the pages index; unchanged pages are left untouched."""
+def export_mod(only: set[str] | None = None) -> list[str]:
+    """Each built page as a paletted PNG in the mod, plus the pages index; unchanged pages are left untouched.
+    When `only` is given, only those subjects are exported and all other committed pages and index entries are kept."""
     import io
     import json
     from PIL import Image
@@ -195,12 +197,38 @@ def export_mod() -> list[str]:
     blank = locked_page((900, 1200), 8)
     paper = blank.getpixel((0, 0))
     ink = min(blank.get_flattened_data(), key=sum)
+    existing_by_subject_side: dict[tuple[str, str], tuple[dict, bytes]] = {}
+    if only is not None and MOD_INDEX.exists():
+        old_pages = json.loads(MOD_INDEX.read_text(encoding="utf-8")).get("pages", [])
+        by_subj: dict[str, list[dict]] = {}
+        for p in old_pages:
+            by_subj.setdefault(p["subject"], []).append(p)
+        for subj, plist in by_subj.items():
+            plist.sort(key=lambda x: x["page"])
+            for k, p in enumerate(plist):
+                old_path = MOD_PAGES / f"p{p['page']:02d}.png"
+                if old_path.exists():
+                    existing_by_subject_side[(subj, "left" if k == 0 else "right")] = (p, old_path.read_bytes())
     pages, written, total = [], [], 0
     for e in RUNNING:
-        for k, img in enumerate(page_images(e)):
-            if img is None:
-                continue
+        selected = only is None or e.subject in only
+        imgs = page_images(e) if selected else (None, None)
+        for k, img in enumerate(imgs):
             n = e.pages[k]
+            side = "left" if k == 0 else "right"
+            if img is None:
+                if only is not None:
+                    prev_entry = existing_by_subject_side.get((e.subject, side))
+                    if prev_entry is not None:
+                        prev, data = prev_entry
+                        new_path = MOD_PAGES / f"p{n:02d}.png"
+                        if prev["page"] != n or not new_path.exists() or new_path.read_bytes() != data:
+                            new_path.write_bytes(data)
+                            written.append(f"{prev['page']:02d}->{n:02d}")
+                        total += len(data)
+                        pages.append({"page": n, "texture": f"bubbas_field_guide:field_guide/pages/{new_path.name}",
+                                      "subject": e.subject, "what": e.right if k else e.left, "unlock": e.unlock[k]})
+                continue
             small = img.convert("RGB").resize(MOD_PAGE_SIZE, Image.LANCZOS).quantize(
                 MOD_PAGE_COLOURS, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG)
             buf = io.BytesIO()
@@ -246,7 +274,13 @@ def main() -> int:
         print(pdf())
         return 0
     if sys.argv[1:2] == ["export-mod"]:
-        for line in export_mod():
+        only = None
+        if "--only" in sys.argv[2:]:
+            idx = sys.argv.index("--only")
+            only = set(sys.argv[idx + 1:])
+            if not only:
+                raise SystemExit("export-mod --only needs at least one subject")
+        for line in export_mod(only):
             print(line)
         return 0
     if sys.argv[1:2] == ["states"]:

@@ -81,6 +81,10 @@ SECRETS = [
         ("TWELVE AND ONE", "??"),
         ("THE NORTH DOOR IS NOT THE LAST", "??"),
         ("IT NEVER RUNS OUT BUT IT IS FOLLOWED", "??"),
+        ("TWO GATES MAKE ONE", "??"),
+        ("THE FOURTH SPOKE HAS A NAME", "??"),
+        ("DON'T LOOK AT IT", "??"),
+        ("FIRE KEEPS NO GHOST AWAY", "??"),
     ]),
 ]
 

@@ -105,14 +105,14 @@ def weathered_gate() -> LScene:
     return s
 
 
-QUARTZ_SWORD = REPO / "mods/bubbas_reworked_mining/src/main/resources/assets/bubbas_reworked_mining/textures/item/quartz_sword.png"
+ECHO_SWORD = REPO / "mods/bubbas_totems_artifacts/src/main/resources/assets/bubbas_totems_artifacts/textures/item/echo_sword.png"
 
 
 def echo() -> BScene:
-    """An Echo as EchoRenderer draws it: the player model in a copy of its carrier's armour (iron here), holding Reworked
-    Mining's quartz sword; the Gems page shows it only as a shadow."""
+    """An Echo as EchoRenderer draws it: the player model in a copy of its carrier's armour (iron here), holding the
+    Echo Sword; the Gems page shows it only as a shadow."""
     s = BScene("fr_echo")
-    s.mob("steve", "standing", (0, 0, 0), yaw=0.35, right=str(QUARTZ_SWORD))
+    s.mob("steve", "standing", (0, 0, 0), yaw=0.35, right=str(ECHO_SWORD))
     s.armour("iron", "hclf")
     return s
 

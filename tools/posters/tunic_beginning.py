@@ -52,7 +52,7 @@ from tunic_gems import _tint_gem_uri  # noqa: E402
 PAGES = book.pages("beginning")
 LINKS = {"sanctuary_seen_first": "front", "ring_plinths": "totems", "undying_plinth": "soulfire",
          "gate_runes": "relic_vaults", "echo_gems": "gems", "weathered_gates": "wander",
-         "heart_offering": "endermen", "grand_pedestal_plinth": "relic_vaults"}
+         "heart_offering": "endermen", "grand_pedestal_plinth": "relic_vaults", "sift_spoke": "after"}
 PROPOSED_LINKS: dict = {}
 # Reworked Mobs' shared ghostly look on an Echo (specs/ghostly.md): pale blue-white, see-through, lit from within
 GHOSTLY = "filter:grayscale(1) brightness(1.7) sepia(.2) hue-rotate(170deg) drop-shadow(0 0 6px #EAF4FF); opacity:.78;"
@@ -271,14 +271,14 @@ def right_page() -> str:
 
     {gk.card(56, 170 + rh + 20, 806, 1110 - (170 + rh + 20), "UNENDING", f'<img class="px" src="{ta("totem_of_unending")}" style="width:22px;" />', alt=True, body=f'''
       {gk.img(statue[0], 30, 52, 96)}
-      <div class="abs" style="left:140px; top:86px;">{sprite(ta("totem_of_unending"), 64)}</div>
-      <div class="abs" style="left:236px; top:56px; width:250px; height:150px; border-right:2px dashed {T.border};">
-        {gk.img(pocket[0], 0, 6, 150)}
-        <div class="abs" style="left:156px; top:30px; display:flex; flex-direction:column; gap:8px;">{gk.mouse(T)}<span style="white-space:nowrap;">{sweep("30 s", 0.6)}</span></div>
+      <div class="abs" style="left:134px; top:86px;">{sprite(ta("totem_of_unending"), 62)}</div>
+      <div class="abs" style="left:212px; top:56px; width:292px; height:150px; border-right:2px dashed {T.border};">
+        {gk.img(pocket[0], 0, 10, 138)}
+        <div class="abs" style="left:142px; top:30px; display:flex; flex-direction:column; gap:10px;">{gk.mouse(T)}<span style="white-space:nowrap;">{sweep("30 s", 0.6, size=38)}</span></div>
       </div>
-      <div class="abs" style="left:506px; top:62px; display:flex; flex-direction:column; gap:12px;">
+      <div class="abs" style="left:522px; top:62px; display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; align-items:center; gap:10px;">{gk.heart_row(0, T.ink)}{gk.arrow(T.head2, 40)}{gk.heart_row(1, T.ink)}</div>
-        <div style="display:flex; align-items:center; gap:10px;">{sprite(ta("totem_of_unending"), 34)}{sweep("5 min", 0.15)}</div>
+        <div style="display:flex; align-items:center; gap:10px;">{sprite(ta("totem_of_unending"), 34)}{sweep("5 min", 0.15, size=38)}</div>
       </div>
       <div class="abs" style="left:18px; top:226px; right:18px; bottom:16px; background:#232C30; border:3px solid #7A5A9A; border-radius:8px;">
         <img class="abs" src="{echo[0]}" style="left:34px; top:7px; width:70px; z-index:4; {GHOSTLY}" />
@@ -289,8 +289,8 @@ def right_page() -> str:
         <div class="abs" style="left:300px; top:20px; font:900 22px Liberation Sans; color:#E6DAF6;">32</div>
         <div class="abs" style="left:134px; top:20px; display:flex; flex-direction:column; align-items:center; gap:4px;">{gems}{page_tab(book.page("gems"), ink="#E6DAF6")}</div>
         <div class="abs" style="left:444px; top:110px; font:900 26px Liberation Sans; color:#E6DAF6;">×2</div>
-        <div class="abs" style="left:540px; top:100px; width:44px; height:44px; background:#8B8B8B; border:3px solid #373737;
-          display:flex; align-items:center; justify-content:center; font:900 22px Liberation Sans; color:#373737;">0</div>
+        <div class="abs" style="left:506px; top:98px; height:48px; padding:0 10px; background:#8B8B8B; border:3px solid #373737;
+          display:flex; align-items:center; gap:6px; font:900 20px Liberation Sans; color:#F2F6F4;">{sprite(gk.item("echo_shard"), 28)}<span>1–2</span></div>
       </div>''')}
     """
 

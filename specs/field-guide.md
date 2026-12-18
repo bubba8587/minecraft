@@ -73,12 +73,14 @@ Each page of the in-game book and what opens it (any one listed, unless a count 
 | 47 | Mining | first rare find in stone | "Lucky Strike" |
 | 48 | The Beginning | first Beginning Gate entered | "The Space Before" |
 | 49 | Finality & Unending | Finality unlocked | "And So It Begins" |
-| 50 | Hidden Secrets | a secret found | "Bodysnatcher", "Red Light, Green Light", "Skeletons in the Closet", "Factory Reset", "Quality Control", "Walk Through Walls", "You Can't Eat That", "Rain, Rain, Go Away", "Hang in There", "Diamond in the Rough" |
-| 51 | Hidden Secrets | five secrets found | 5 of: "Bodysnatcher", "Red Light, Green Light", "Skeletons in the Closet", "Factory Reset", "Quality Control", "Walk Through Walls", "You Can't Eat That", "Rain, Rain, Go Away", "Hang in There", "Diamond in the Rough" |
-| 52 | Seen It All | first Wander site | "Off the Beaten Path" |
-| 53 | The 64 relic names | first relic name | "Scrap Paper" |
-| 54 | Memo | always | always |
-| 55 | Memo |  | always |
+| 50 | The world afterwards | Finality unlocked | "And So It Begins" |
+| 51 | Your Echo | first Echo slain | `bubbas_field_guide:page/echo_slain` |
+| 52 | Hidden Secrets | a secret found | "Bodysnatcher", "Red Light, Green Light", "Skeletons in the Closet", "Factory Reset", "Quality Control", "Walk Through Walls", "You Can't Eat That", "Rain, Rain, Go Away", "Hang in There", "Diamond in the Rough" |
+| 53 | Hidden Secrets | five secrets found | 5 of: "Bodysnatcher", "Red Light, Green Light", "Skeletons in the Closet", "Factory Reset", "Quality Control", "Walk Through Walls", "You Can't Eat That", "Rain, Rain, Go Away", "Hang in There", "Diamond in the Rough" |
+| 54 | Seen It All | first Wander site | "Off the Beaten Path" |
+| 55 | The 64 relic names | first relic name | "Scrap Paper" |
+| 56 | Memo | always | always |
+| 57 | Memo |  | always |
 <!-- /report:bubbas_field_guide-pages -->
 
 ## Running order
@@ -134,25 +136,21 @@ The Beginning is the book's Far Shore: met at the very start, understood only at
 - **Paths you can't see** (owner idea): the Beginning's invisible barrier pathways are drawn in the book as a dashed trail of footprints across empty sky, met long before the reader can walk them.
 - **No invented story.** The world's own objects (the totems, the gates, the four dimensions) and the previous owner's notes carry it.
 
-### After Finality: the book's second reading (planned, 2026-12-18)
+### After Finality: the book's second reading ("After" spread built, 2026-12-18)
 
 The new Beginning content (white void → galaxy, Echoes, echoing camps, the Unending charge, the weathered gates' two halves, the upside-down cairn, "SIFT"; `specs/totems-artifacts/the-beginning.md`, `specs/monster-camps/`) shares one idea, carried only by objects: **the world remembers how it began, and after Finality it remembers you.** The Totem of the Beginning puts ground back as it began; Unending puts *you* back (every effect wiped, last heart); after Finality the camps come back as white echoes of themselves and your own likeness walks the world. Nothing in the book says this; the pages are arranged so a reader can notice it.
 
-**Planned pages.** They unlock only after Finality, so the book literally grows a second reading at the end.
-- **"After" spread** (VII, after Finality & Unending; corner title in pale ink on a galaxy strip, no name: the sky itself is the title).
-  - **Left: the world afterwards** (unlocks: the galaxy first seen, or the first echoing camp met). A white camp banner (circle plus cross) beside a sketched Beginning plan at the same scale and angle (matching half: ring and four spokes, one spoke with no gate). An echoing camp mob card with "???" hearts and a crossed-out campfire. Cipher: the banners must come down again.
-  - **Right: your Echo** (unlocks: your first Echo beaten). A bestiary card with no name, a pencil figure that is the reader's own silhouette (the player model, untextured), a quartz sword drawn whole. A three-panel strip: looked at → gone → behind you. The charge bar is drawn as an item bar on the Totem of Unending, with a placed block beside it whose stack count stays the same. At most one note: "it wore my armour...?".
-  - **The first Echo** is never shown. A single pencil figure stands at the far end of Finality's bridge on p.49, which is already built; draw it faintly when that page is next refit.
-- **Weathered gates half-page** (I. The Wide World, beside Wander; scroll label). The ruin on its dais with its runes glowing (from the client renders). Two ruins side by side, each with a different stretch of runes standing (its half plus a stray or two), and between them the frame whole, all as blank rune shapes, never a real pattern (patterns are per world). The back face is drawn plain. Unlocks: the first weathered gate's runes glow.
-- **The plaza's underside** (refit of p.48 or p.49): the cairn hanging upside down under the plaza, drawn at the same scale as the upright cairn on Endermen's page (matching half `cairn_inverted`). It is the hint the old Open question asked for: where the Heart Altar's key comes from.
+**Pages.**
+- **"After" spread (built, pp.50–51)** (`tools/posters/tunic_after.py`, Chapter VII right after Finality & Unending; galaxy corner strip, no title name).
+  - **Left (p.50, unlocks on Finality):** white haunted camp banner beside the sketched Beginning plan (ring and four spokes, south without a gate), echoing camp mob card (`???` hearts, crossed-out campfire), cipher `THE BANNERS MUST COME DOWN AGAIN`.
+  - **Right (p.51, unlocks on `page/echo_slain`):** unnamed ghostly Echo holding the **Echo Sword** (`fr_echo`), 3-panel stare → gone → behind strip, Unending charge bar beside a block stack that stays `64 → 64`, compact Echo Gear smithing hint, note `"it wore my armour...?"`.
+- **Still open (future, preserving existing `p02`–`p49` layouts for now):** weathered gates half-page; matching-half `echo_banner` / `cairn_inverted` links on camps/endermen pages.
 
-**Links to register in `tools/posters/links.py`** when the pages are built, each with its spec line:
-- `echo_banner`: camps ↔ beginning. The white banner's circle and cross is the sanctuary's ring and four spokes.
-- `cairn_inverted`: endermen ↔ beginning. The cairn under the plaza is the endermen's cairn, upside down.
-- `echo_quartz`: beacons_mining (quartz tools) ↔ beginning. The Echo's sword is quartz.
-- `sift_spoke`: the banner's fourth spoke ↔ the Sifting statue's "who put this one here?". The south has no gate, only "SIFT".
+**Links (`tools/posters/links.py`):**
+- `sift_spoke` (registered): beginning ↔ after. The haunted banner's fourth spoke points south where the Sifting statue stands with no gate, only "SIFT".
+- Future (not yet registered while `tunic_camps.py` / `tunic_endermen.py` are kept intact): `echo_banner`, `cairn_inverted`. (Echoes now hold the **Echo Sword**, not quartz, so `echo_quartz` is dropped.)
 
-**Hidden Secrets (pp.50-51), real mechanics only:**
+**Hidden Secrets (pp.52–53), real mechanics only:**
 - two gates make one (neighbouring gates keep different halves);
 - the fourth spoke has a name (SIFT at the stub);
 - don't look at it (Echoes vanish when stared at);

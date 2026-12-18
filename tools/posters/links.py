@@ -192,6 +192,9 @@ LINKS: list[Link] = [
          "the Echoes that hunt a Totem of Unending's carrier wear a copy of their gem-socketed armour, never dropped",
          'specs/totems-artifacts/echoes.md "What an Echo is" (EchoEntity.mirror: ItemStack.copy of each armour slot, '
          'Infused Gems sockets included; every equipment drop chance 0)'),
+    Link('sift_spoke', 'beginning', 'after',
+         "the haunted white banner's fourth spoke points south where the Sifting statue stands with no gate, only SIFT",
+         'specs/field-guide.md "After Finality"; specs/totems-artifacts/the-beginning.md; specs/monster-camps/haunted.md'),
     Link('cairn_shreds', 'endermen', 'relic_vaults',
          'a cairn trade sometimes brings back a relic map shred beside its answer (10 %)',
          'specs/totems-artifacts/relics.md shred table; specs/endermen/trading.md'),

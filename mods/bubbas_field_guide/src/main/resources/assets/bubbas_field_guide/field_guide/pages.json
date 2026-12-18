@@ -348,41 +348,55 @@
     {
       "page": 50,
       "texture": "bubbas_field_guide:field_guide/pages/p50.png",
+      "subject": "after",
+      "what": "The world afterwards",
+      "unlock": "Finality unlocked"
+    },
+    {
+      "page": 51,
+      "texture": "bubbas_field_guide:field_guide/pages/p51.png",
+      "subject": "after",
+      "what": "Your Echo",
+      "unlock": "first Echo slain"
+    },
+    {
+      "page": 52,
+      "texture": "bubbas_field_guide:field_guide/pages/p52.png",
       "subject": "secrets",
       "what": "Hidden Secrets",
       "unlock": "a secret found"
     },
     {
-      "page": 51,
-      "texture": "bubbas_field_guide:field_guide/pages/p51.png",
+      "page": 53,
+      "texture": "bubbas_field_guide:field_guide/pages/p53.png",
       "subject": "secrets",
       "what": "Hidden Secrets",
       "unlock": "five secrets found"
     },
     {
-      "page": 52,
-      "texture": "bubbas_field_guide:field_guide/pages/p52.png",
+      "page": 54,
+      "texture": "bubbas_field_guide:field_guide/pages/p54.png",
       "subject": "checklists",
       "what": "Seen It All",
       "unlock": "first Wander site"
     },
     {
-      "page": 53,
-      "texture": "bubbas_field_guide:field_guide/pages/p53.png",
+      "page": 55,
+      "texture": "bubbas_field_guide:field_guide/pages/p55.png",
       "subject": "checklists",
       "what": "The 64 relic names",
       "unlock": "first relic name"
     },
     {
-      "page": 54,
-      "texture": "bubbas_field_guide:field_guide/pages/p54.png",
+      "page": 56,
+      "texture": "bubbas_field_guide:field_guide/pages/p56.png",
       "subject": "memo",
       "what": "Memo",
       "unlock": "always"
     },
     {
-      "page": 55,
-      "texture": "bubbas_field_guide:field_guide/pages/p55.png",
+      "page": 57,
+      "texture": "bubbas_field_guide:field_guide/pages/p57.png",
       "subject": "memo",
       "what": "Memo",
       "unlock": ""
