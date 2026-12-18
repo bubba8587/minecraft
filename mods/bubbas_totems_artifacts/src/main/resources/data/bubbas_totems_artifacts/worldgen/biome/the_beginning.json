@@ -7,10 +7,18 @@
     "foliage_color": "#5ab89a",
     "grass_color": "#58c492"
   },
-  "attributes": {
-    "minecraft:visual/sky_color": "#1a4e66",
-    "minecraft:visual/fog_color": "#1e5f74"
-  },
   "carvers": [],
-  "features": [[], [], [], [], [], [], [], [], [], [], []]
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
 }

@@ -13,14 +13,13 @@
 	"monster_spawn_light_level": 0,
 	"skybox": "overworld",
 	"attributes": {
-		"minecraft:visual/sky_color": "#1a4e66",
-		"minecraft:visual/fog_color": "#1e5f74",
-		"minecraft:visual/cloud_color": "#cce4f5f8",
-		"minecraft:visual/cloud_height": 44.0,
-		"minecraft:visual/star_brightness": 0.75,
-		"minecraft:visual/sky_light_color": "#9ed6e4",
+		"minecraft:visual/sky_color": "#ffffff",
+		"minecraft:visual/fog_color": "#ffffff",
+		"minecraft:visual/cloud_color": "#e6c2cad6",
+		"minecraft:visual/star_brightness": 0.0,
+		"minecraft:visual/sky_light_color": "#ffffff",
 		"minecraft:visual/sky_light_factor": 0.85,
-		"minecraft:visual/ambient_light_color": "#285868",
+		"minecraft:visual/ambient_light_color": "#5c6066",
 		"minecraft:visual/has_sky_occluder": false,
 		"minecraft:gameplay/bed_rule": {
 			"can_set_spawn": "never",
@@ -28,6 +27,12 @@
 			"error_message": {
 				"translate": "message.bubbas_totems_artifacts.beginning_no_sleep"
 			}
-		}
-	}
+		},
+		"minecraft:visual/fog_start_distance": 24.0,
+		"minecraft:visual/fog_end_distance": 150.0,
+		"minecraft:visual/cloud_height": 44.0
+	},
+	"timelines": [
+		"bubbas_totems_artifacts:beginning_sky"
+	]
 }

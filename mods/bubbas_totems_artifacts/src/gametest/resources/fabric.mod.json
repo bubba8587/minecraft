@@ -23,6 +23,7 @@
 			"io.github.bubba8587.bubbas_totems_artifacts.test.NorthWindGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.ScuttlerRunesGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.TheBeginningGameTest",
+			"io.github.bubba8587.bubbas_totems_artifacts.test.BeginningSkyGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.AdvancementGameTest"
 		],
 		"fabric-client-gametest": [
@@ -38,7 +39,8 @@
 			"io.github.bubba8587.bubbas_totems_artifacts.test.NorthWindClientGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.ClearSkiesClientGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.ScuttlerStationClientGameTest",
-			"io.github.bubba8587.bubbas_totems_artifacts.test.BeginningClientGameTest"
+			"io.github.bubba8587.bubbas_totems_artifacts.test.BeginningClientGameTest",
+			"io.github.bubba8587.bubbas_totems_artifacts.test.BeginningSkyClientGameTest"
 		]
 	}
 }

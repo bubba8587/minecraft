@@ -11,7 +11,7 @@
 > | **Buildable** | No (self-healing; Totem Statues on plinths endure) |
 > | **Reward** | [[Totem of Unending]] (Finality) |
 
-**The Beginning** is a quiet, open-air floating nexus dimension suspended above a layer of clouds, connecting every dimension through pure-white rune gates and housing a sanctuary for every [[Totem Statue]].
+**The Beginning** is a quiet floating nexus dimension hanging in a blank white void above a layer of clouds, connecting every dimension through pure-white rune gates and housing a sanctuary for every [[Totem Statue]].
 
 ## Reaching The Beginning
 
@@ -32,6 +32,11 @@
 - After the player visits the Nether or The End the normal way for the first time, that dimension's full 14-rune pattern appears carved and glowing on its gate frame inside The Beginning (without a portal yet).
 - Doubling back to that dimension and building a copy 5×5 gate with those 14 runes ignites a white portal on that side; stepping through permanently ignites that dimension's white portal inside The Beginning, linking both sides.
 
+## The sky
+
+- Until Finality the sky is a blank, brilliant white with no sun, moon or stars. The far islands fade into the white, and pale grey clouds drift below the isles.
+- When Finality is reached the white fades away over a few seconds and opens onto deep space: a galaxy wraps all the way round, above and below the islands, with a bright band of stars, a glowing core in the north-east and soft violet and teal nebulae. It stays that way for good, for everyone in the world.
+
 ## Self-healing sanctuary
 
 - Any block placed in The Beginning (other than valid Totem Statues on their plinths) breaks after 3 seconds and returns to the player's inventory (or drops nearby if full).
@@ -46,6 +51,7 @@
 - An elevated quartz Heart Altar at the center, with gold and glowing froglight corners, is reserved for the [[Totem of the Beginning]].
 - Attempting to place the [[Totem of the Beginning]] on the Heart Altar before the eleven other statues are on the ring and all available dimensions are linked returns the totem to the player's inventory.
 - Once every statue is in place and the [[Totem of the Beginning]] crowns the Heart Altar, a **fifth ascending bridge** appears behind the Overworld gate, climbing up to an elevated island holding the [[Totem of Unending]].
+- At that moment the white sky fades into a galaxy (see *The sky*).
 - After Finality, the player may take the other eleven Totem Statues back off their plinths; the fifth bridge remains open and The Beginning remains self-healing.
 
 ## See also

@@ -203,6 +203,7 @@ public final class BeginningSanctuary {
 
 	private static void triggerFinality(ServerLevel level) {
 		BeginningSanctuaryBuilder.buildFinalityBridgeAndIsland(level);
+		BeginningSky.reveal(level.getServer());
 		// Radiant white ripple across plaza and north bridge
 		BlockPos center = BeginningSanctuaryBuilder.HEART_ALTAR_STATUE;
 		level.sendParticles(ParticleTypes.END_ROD, center.getX() + 0.5, center.getY() + 1.0, center.getZ() + 0.5,

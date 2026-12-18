@@ -57,6 +57,9 @@ public final class BeginningTuning {
 	public static final int APPARITION_MIN_DIST = 10;
 	public static final int APPARITION_MAX_DIST = 22;
 
+	/** Sky: the white void fades into the galaxy over this many ticks once Finality is reached (5 s); last keyframe of timeline beginning_sky. */
+	public static final int SKY_FADE_TICKS = 100;
+
 	/** Wild Glimmers kept living round the plaza. */
 	public static final int WILD_GLIMMERS = 5;
 

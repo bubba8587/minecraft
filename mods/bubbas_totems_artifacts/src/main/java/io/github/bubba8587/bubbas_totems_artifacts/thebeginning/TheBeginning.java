@@ -59,6 +59,9 @@ public final class TheBeginning {
 	}
 
 	public static void initialize() {
+		// The sky: white void before Finality, the galaxy after
+		BeginningSky.initialize();
+
 		// 14-rune white gate detection and glowing runes inside The Beginning
 		RuneCarvings.CARVED.register(BeginningGates::onRuneCarved);
 
@@ -74,6 +77,9 @@ public final class TheBeginning {
 		// Per-world tick: self-healing & void rescue in The Beginning, temporary portal expiry, Apparition spawns
 		ServerTickEvents.END_LEVEL_TICK.register(level -> {
 			if (BeginningTuning.isBeginning(level)) {
+				if (level.getGameTime() % BeginningTuning.SANCTUARY_SWEEP_TICKS == 0) {
+					BeginningSky.tick(level.getServer());
+				}
 				BeginningSelfHeal.tick(level);
 				BeginningGlimmers.tick(level);
 			} else {
