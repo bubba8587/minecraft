@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.UvMapping;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -24,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Ghostly entities (api/Ghostly): lit from within, the body drawn see-through and pale. */
+/** Ghostly entities (api/Ghostly): lit from within, the body drawn see-through, whitened and emissive. */
 @Mixin(LivingEntityRenderer.class)
 abstract class GhostlyRenderMixin<T extends LivingEntity, S extends LivingEntityRenderState> {
 	@Shadow
@@ -60,10 +61,9 @@ abstract class GhostlyRenderMixin<T extends LivingEntity, S extends LivingEntity
 			original.call(collector, model, state, poseStack, type, light, overlay, tint, uv, outline);
 			return;
 		}
-		// The see-through pale body, then the same body added on top as light: a white glow from within
-		original.call(collector, model, state, poseStack, type, light, overlay, ARGB.multiply(tint, GhostlyRendering.TINT), uv, outline);
-		@SuppressWarnings("unchecked")
-		S typed = (S) living;
-		original.call(collector, model, state, poseStack, RenderTypes.eyes(getTextureLocation(typed)), light, overlay, GhostlyRendering.GLOW, uv, 0);
+		// The see-through body, whitened through vanilla's white overlay (the creeper's flash) and drawn emissive
+		int overlayV = overlay >>> 16;
+		int whitened = OverlayTexture.pack(Math.max(overlay & 0xFFFF, GhostlyRendering.WHITE_U), overlayV);
+		original.call(collector, model, state, poseStack, type, light, whitened, ARGB.multiply(tint, GhostlyRendering.TINT), uv, outline);
 	}
 }

@@ -60,6 +60,7 @@ GENERATORS = [
 	(f"{TA}/make_talisman_textures.py", [], None),
 	(f"{TA}/make_beginning_textures.py", [], None),
 	(f"{TA}/make_chisel_textures.py", [], None),
+	(f"{TA}/make_echo_sword_textures.py", [], None),
 	("tools/warding-textures.py", [], None),
 	("tools/gem-textures.py", [], None),
 	("tools/tether-golem-textures.py", [], None),

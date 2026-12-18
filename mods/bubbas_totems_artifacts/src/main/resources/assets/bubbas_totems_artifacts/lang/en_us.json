@@ -14,6 +14,7 @@
   "block.bubbas_totems_artifacts.totem_statue": "Totem Statue",
   "entity.bubbas_totems_artifacts.echo": "Echo",
   "item.bubbas_totems_artifacts.chisel": "Chisel",
+  "item.bubbas_totems_artifacts.echo_sword": "Echo Sword",
   "screen.bubbas_totems_artifacts.rune_picker": "Pick a rune",
   "screen.bubbas_totems_artifacts.rune_picker.cycle": "Cycle",
   "screen.bubbas_totems_artifacts.rune_picker.none": "None",

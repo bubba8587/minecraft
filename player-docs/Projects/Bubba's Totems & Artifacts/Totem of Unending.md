@@ -37,14 +37,14 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 ### Echoes
 
 - While carried anywhere in a survival or adventure player's inventory outside [[The Beginning]] (above Peaceful difficulty), the player's **Echoes** come for them every 45 to 75 seconds (up to 2 within 32 blocks).
-- An Echo is a ghostly copy of the player who carries the totem: their own skin, a copy of the armor they wore when it appeared (trims, enchantment shine and socketed gems included), and a quartz sword. It glows white from within, its body half see-through, and sheds soft white motes.
+- An Echo is a ghostly copy of the player who carries the totem: their own skin, a copy of the armor they wore when it appeared (trims, enchantment shine and socketed gems included), and an Echo Sword made of echo shard (only for the look: it never drops). Its body is pale white and half see-through, glowing from within (by day a pale ghost, at night a glowing one), and it sheds soft white motes.
 - It creeps toward its player. **Look straight at it** and it freezes, then vanishes. A moment later it steps out right behind its player, with a low sigh you can hear at your back, and attacks. Once it is back, looking at it again changes nothing: turn and fight.
 - Only its own player's gaze makes it vanish. Friends see it plainly and can fight it; it never attacks anyone but its player. A hit while it is still creeping up makes it vanish too.
 - Left unwatched for 30 to 45 seconds, it vanishes and comes back behind its player anyway. If it can't reach its player for 12 seconds in a fight (up a pillar, across a gap), it vanishes and tries again from behind.
 - It only reappears somewhere its player can see and a mob could stand, never in water; a player swimming deep or flying high has a few seconds of peace before it gives up and fades.
 - Echoes are tough: 30 health plus whatever armor you wear, 9 damage a hit on Normal, and they shrug off half of any knockback. They don't burn in daylight, don't drown, take no fall damage, and Smite works on them.
 - An Echo fades away if its player dies, leaves, changes dimension, switches to creative or spectator, gets more than 48 blocks away, or stands it inside a ward. Echoes can't follow a player through a Beginning Portal.
-- Slain, an Echo drops no items and no experience and bursts into white wisps.
+- Slain by a player, an Echo drops 1 or 2 **echo shards** (no experience) and bursts into white wisps. The ghostly mobs of haunted camps drop nothing.
 - Stashing the totem in a container or setting it down as a decorative [[Totem Statue]] stops new Echoes; those already out carry on until they fade.
 - The gem-armored **Apparitions** of earlier versions are gone: any left in an old world dissolve as they load.
 

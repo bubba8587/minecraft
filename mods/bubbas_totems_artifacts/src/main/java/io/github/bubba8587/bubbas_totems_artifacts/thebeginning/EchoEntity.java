@@ -52,7 +52,6 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 	private static final EntityDataAccessor<Boolean> DATA_HIDDEN = SynchedEntityData.defineId(EchoEntity.class, EntityDataSerializers.BOOLEAN);
 	/** Vanilla's combat test (no creative or spectator carriers, not in peaceful), without sight or invisibility. */
 	private static final TargetingConditions FAIR = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
-	private static final net.minecraft.resources.Identifier QUARTZ_SWORD = net.minecraft.resources.Identifier.fromNamespaceAndPath("bubbas_reworked_mining", "quartz_sword");
 	private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
 	private @Nullable EchoMind mind;
@@ -101,7 +100,7 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 
 	// --- set-up ---
 
-	/** Makes it the carrier's Echo: their skin, a copy of their armour (trims, glint and gems), the quartz sword, the glow. */
+	/** Makes it the carrier's Echo: their skin, a copy of their armour (trims, glint and gems), the Echo Sword, the glow. */
 	public void mirror(ServerPlayer carrier) {
 		this.carrierId = carrier.getUUID();
 		this.entityData.set(DATA_PROFILE, ResolvableProfile.createResolved(carrier.getGameProfile()));
@@ -116,9 +115,9 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		this.setPersistenceRequired();
 	}
 
-	/** Reworked Mining's quartz sword, for the look (the Echo's damage is its own). */
+	/** The Echo Sword, for the look (the Echo's damage is its own). */
 	public static ItemStack sword() {
-		return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(QUARTZ_SWORD));
+		return new ItemStack(io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems.ECHO_SWORD);
 	}
 
 	/** The Finality Echo: it waits, watching, until its carrier moves {@link EchoTuning#LEAVE_DISTANCE} from {@code spot}. */
@@ -322,11 +321,6 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 
 	@Override
 	public boolean canBeLeashed() {
-		return false;
-	}
-
-	@Override
-	protected boolean shouldDropLoot(ServerLevel level) {
 		return false;
 	}
 
