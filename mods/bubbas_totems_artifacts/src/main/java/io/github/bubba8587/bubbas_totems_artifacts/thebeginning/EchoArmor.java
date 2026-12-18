@@ -23,13 +23,13 @@ import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 
-/** Echo Armour: a share of each armour-reduced hit echoes back at the attacker as true damage, and the wearer is pushed clear. */
+/** Echo Armor: a share of each armor-reduced hit echoes back at the attacker as true damage, and the wearer is pushed clear. */
 public final class EchoArmor {
-	/** The true damage echoed back (bypasses armour, like vanilla's sonic_boom). */
+	/** The true damage echoed back (bypasses armor, like vanilla's sonic_boom). */
 	public static final ResourceKey<DamageType> ECHO_RETURN = ResourceKey.create(Registries.DAMAGE_TYPE, BubbasTotemsArtifacts.id("echo_return"));
-	/** Every Echo Armour piece: what a wearer's pieces are counted from. */
+	/** Every Echo Armor piece: what a wearer's pieces are counted from. */
 	public static final TagKey<Item> ECHO_ARMOR = TagKey.create(Registries.ITEM, BubbasTotemsArtifacts.id("echo_armor"));
-	/** Repairs Echo Armour in an anvil: echo shards. */
+	/** Repairs Echo Armor in an anvil: echo shards. */
 	public static final TagKey<Item> REPAIRS_ECHO_ARMOR = TagKey.create(Registries.ITEM, BubbasTotemsArtifacts.id("repairs_echo_armor"));
 	public static final ResourceKey<EquipmentAsset> ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, BubbasTotemsArtifacts.id("echo"));
 	public static final ArmorMaterial MATERIAL = new ArmorMaterial(EchoArmorTuning.DURABILITY,
@@ -49,7 +49,7 @@ public final class EchoArmor {
 
 	// --- the world ---
 
-	/** Echo Armour pieces worn in the four armour slots. */
+	/** Echo Armor pieces worn in the four armor slots. */
 	public static int pieces(LivingEntity wearer) {
 		int n = 0;
 		for (EquipmentSlot slot : SLOTS) {
@@ -61,8 +61,8 @@ public final class EchoArmor {
 	}
 
 	/**
-	 * Echo Armour answers what armour answers: a hit with an attacker that armour reduces. The echo it sends back bypasses
-	 * armour, so it never sets off another echo (two wearers can't bounce a hit between them).
+	 * Echo Armor answers what armor answers: a hit with an attacker that armor reduces. The echo it sends back bypasses
+	 * armor, so it never sets off another echo (two wearers can't bounce a hit between them).
 	 */
 	public static boolean answers(LivingEntity wearer, DamageSource source) {
 		return !source.is(DamageTypeTags.BYPASSES_ARMOR) && source.getEntity() instanceof LivingEntity attacker && attacker != wearer;

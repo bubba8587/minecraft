@@ -33,7 +33,7 @@ A **fairy ring** is a ring of 12 mushrooms or flowers of one kind around an empt
 
 ## Solving
 
-- Stand on the centre block of the ring's 3 by 3 middle; jumping there counts too.
+- Stand on the center block of the ring's 3 by 3 middle; jumping there counts too.
 - The site checks about once a second, so the Wanderite may take a moment to appear.
 - The Wanderite pops up in the middle.
 - Standing anywhere else, even elsewhere in the middle, does nothing.

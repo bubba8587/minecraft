@@ -49,7 +49,7 @@ A **Stoker Golem** is a walking blackstone furnace that keeps the furnaces, smok
 
 ## Appearance
 
-- Shovelling at a furnace, it swings its furnace door open so the fire shows.
+- Shoveling at a furnace, it swings its furnace door open so the fire shows.
 - It digs in chests, carries items upright between its hands, and breathes slowly when idle.
 
 ## Compatibility

@@ -9,7 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Echo Armour: the wearer's knockback from a hit, vanilla's plus the set's share. */
+/** Echo Armor: the wearer's knockback from a hit, vanilla's plus the set's share. */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityEchoArmorMixin {
 	@WrapOperation(method = "dealDefaultKnockback",

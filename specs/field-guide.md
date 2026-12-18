@@ -143,7 +143,7 @@ The new Beginning content (white void → galaxy, Echoes, echoing camps, the Une
 **Pages.**
 - **"After" spread (built, pp.50–51)** (`tools/posters/tunic_after.py`, Chapter VII right after Finality & Unending; galaxy corner strip, no title name).
   - **Left (p.50, unlocks on Finality):** white haunted camp banner beside the sketched Beginning plan (ring and four spokes, south without a gate), echoing camp mob card (`???` hearts, crossed-out campfire), cipher `THE BANNERS MUST COME DOWN AGAIN`.
-  - **Right (p.51, unlocks on `page/echo_slain`):** unnamed ghostly Echo holding the **Echo Sword** (`fr_echo`), 3-panel stare → gone → behind strip, Unending charge bar beside a block stack that stays `64 → 64`, compact Echo Gear smithing hint, note `"it wore my armour...?"`.
+  - **Right (p.51, unlocks on `page/echo_slain`):** unnamed ghostly Echo holding the **Echo Sword** (`fr_echo`), 3-panel stare → gone → behind strip, Unending charge bar beside a block stack that stays `64 → 64`, compact Echo Gear smithing hint, note `"it wore my armor...?"`.
 - **Still open (future, preserving existing `p02`–`p49` layouts for now):** weathered gates half-page; matching-half `echo_banner` / `cairn_inverted` links on camps/endermen pages.
 
 **Links (`tools/posters/links.py`):**

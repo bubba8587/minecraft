@@ -16,7 +16,7 @@ A **haunted camp** is a monster camp that has turned ghostly after the world rea
 ## How camps turn
 
 - Once Finality is reached, **every camp in the world turns haunted**, each the first time a player comes within about 96 blocks of it.
-- A beacon-like hum and a soul's sigh sound across the camp, and white glints rise from its centre.
+- A beacon-like hum and a soul's sigh sound across the camp, and white glints rise from its center.
 - Each of the camp's banners becomes a **white banner with a gray ring and four spokes**, the shape of The Beginning seen from above. The pattern is the same in every world.
 - A camp the player had already cleared comes back: white banners go up where its banners once stood, unless something has been built in their place. If no banner can go back, the camp stays cleared.
 - Monsters already in the camp turn ghostly where they stand; a camp whose monsters were all killed fills up again at once, ghostly.

@@ -52,7 +52,7 @@ A **Wander site** is a small group of natural blocks, a few blocks across, that 
 
 ### Rarity
 
-- How often a chunk tries for each kind first, next to vanilla (1 in N chunks; spacing is the typical distance between neighbours). Tries are spread out on a grid, so sites are never closer than the minimums above:
+- How often a chunk tries for each kind first, next to vanilla (1 in N chunks; spacing is the typical distance between neighbors). Tries are spread out on a grid, so sites are never closer than the minimums above:
 
 | What | 1 in N chunks | Spacing (blocks) |
 |---|---|---|

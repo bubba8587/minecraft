@@ -15,11 +15,15 @@ Errors (exit 1):
     missing a project section for a bubbas_* mod;
   - a code comment in main or client sources (mods/*/src/main, mods/*/src/client, gradle/shared-main) that
     isn't a label (DTE B38): a date in it (history belongs to git), or a comment block over
-    COMMENT_MAX_WORDS words (WHY goes in a leaf, HOW in the spec). License headers are skipped.
+    COMMENT_MAX_WORDS words (WHY goes in a leaf, HOW in the spec). License headers are skipped;
+  - British spellings in player-facing text (lang/en_us.json, advancements.json, player-docs/**/*.md,
+    and handwritten Note(...) strings in tools/posters/tunic_*.py).
 Warnings: docs over the size budget (split them into a folder: specs/<topic>/README.md plus one file
 per part), and stale docs/reports/ files (a report is merged, then deleted).
 Rules: docs/README.md, "Keeping docs healthy".
 """
+import ast
+import glob
 import os
 import re
 import sys
@@ -158,6 +162,46 @@ def drift_errors():
 	return errors
 
 
+BRITISH_SPELLING_RE = re.compile(
+	r"\b(armour\w*|colour\w*|behaviour\w*|neighbour\w*|centre\w*|centred|chisell\w*|artefact\w*|"
+	r"defence\w*|offence\w*|travell\w*|cancell\w*|realis\w*|recognis\w*|organis\w*|grey\w*|"
+	r"harbour\w*|honour\w*|favour\w*|humour\w*|labour\w*|rumour\w*|sceptre\w*|flavour\w*|"
+	r"odour\w*|vapour\w*|vigour\w*|mould\w*|jewell\w*|marvell\w*|labell\w*|skilful|fulfil|"
+	r"woollen|plough\w*|ageing|calibre|metre\w*|theatre\w*|fibre\w*|lustre\w*|manoeuvre\w*|"
+	r"chequer\w*|levelled|levelling|signall\w*|fuell\w*|smoulder\w*|draught\w*|cosy|"
+	r"shovell\w*|modelling|modelled|focuss\w*|speciality|specialities|tunnelled|tunnelling|"
+	r"channelled|channelling|quarrell\w*)\b",
+	re.I,
+)
+
+
+def spelling_errors():
+	"""American English in player-facing files (lang/en_us.json, advancements.json, player-docs, Field Guide Note strings)."""
+	errors = []
+	for pattern in (
+		os.path.join(ROOT, "mods", "*", "src", "*", "resources", "assets", "*", "lang", "en_us.json"),
+		os.path.join(ROOT, "mods", "*", "advancements.json"),
+		os.path.join(ROOT, "player-docs", "**", "*.md"),
+	):
+		for path in sorted(glob.glob(pattern, recursive=True)):
+			rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+			for lineno, line in enumerate(open(path, encoding="utf-8"), 1):
+				for m in BRITISH_SPELLING_RE.finditer(line):
+					errors.append(f"{rel}:{lineno}: British spelling '{m.group(0)}' (use American English)")
+	for path in sorted(glob.glob(os.path.join(ROOT, "tools", "posters", "tunic_*.py"))):
+		rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+		tree = ast.parse(open(path, encoding="utf-8").read(), filename=rel)
+		for node in ast.walk(tree):
+			if not isinstance(node, ast.Call):
+				continue
+			fn = node.func
+			is_note = (isinstance(fn, ast.Name) and fn.id == "Note") or (isinstance(fn, ast.Attribute) and fn.attr == "Note")
+			if is_note and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+				for m in BRITISH_SPELLING_RE.finditer(node.args[0].value):
+					errors.append(f"{rel}:{node.lineno}: British spelling '{m.group(0)}' in Note(...) (use American English)")
+	return errors
+
+
 def main():
 	show_sizes = "--sizes" in sys.argv
 	errors, warnings = [], []
@@ -232,6 +276,7 @@ def main():
 
 	errors += comment_errors()
 	errors += drift_errors()
+	errors += spelling_errors()
 
 	errors = [e + " (a leaf: fix the wording and log it, vendor/dte/SPEC.md R6)" if e.startswith("decisions/") else e for e in errors]
 	try:

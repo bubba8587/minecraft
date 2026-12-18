@@ -102,7 +102,7 @@ Limits:
 ## Textures
 
 - The Wither Captain, its helm and the shard have vanilla-style 16x textures, with 32x versions in **Bubba's Mods 32x**.
-- The Wither Captain spawn egg is a wither skeleton egg with the Captain's Helm horns; the Soulfire Blaze spawn egg is a blaze egg in Soulfire colours. Both have 16x and 32x versions.
+- The Wither Captain spawn egg is a wither skeleton egg with the Captain's Helm horns; the Soulfire Blaze spawn egg is a blaze egg in Soulfire colors. Both have 16x and 32x versions.
 
 ## See also
 

@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * An Echo (specs/totems-artifacts/echoes.md): a ghostly copy of the player carrying the Totem of Unending, in their
- * skin and armour. It creeps up; stared at, it vanishes and comes back behind them, and then it fights.
+ * skin and armor. It creeps up; stared at, it vanishes and comes back behind them, and then it fights.
  */
 public class EchoEntity extends Monster implements EchoMind.Body {
 	private static final EntityDataAccessor<ResolvableProfile> DATA_PROFILE = SynchedEntityData.defineId(EchoEntity.class,
@@ -97,7 +97,7 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 
 	// --- set-up ---
 
-	/** Makes it the carrier's Echo: their skin, a copy of their armour (trims, glint and gems), the Echo Sword, the glow. */
+	/** Makes it the carrier's Echo: their skin, a copy of their armor (trims, glint and gems), the Echo Sword, the glow. */
 	public void mirror(ServerPlayer carrier) {
 		this.carrierId = carrier.getUUID();
 		this.entityData.set(DATA_PROFILE, ResolvableProfile.createResolved(carrier.getGameProfile()));

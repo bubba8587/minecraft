@@ -23,10 +23,10 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 /**
  * The Echo Sword's echo strike (specs/totems-artifacts/echoes.md, "The Echo Sword"): a player's hit lands again a beat
- * later, a third as hard, through armour, pulling the target toward them.
+ * later, a third as hard, through armor, pulling the target toward them.
  */
 public final class EchoStrike {
-	/** The echo's damage type: tagged like vanilla's sonic boom (through armour and enchantments), plus no hurt cooldown and no push. */
+	/** The echo's damage type: tagged like vanilla's sonic boom (through armor and enchantments), plus no hurt cooldown and no push. */
 	public static final ResourceKey<DamageType> ECHO_STRIKE = ResourceKey.create(Registries.DAMAGE_TYPE, BubbasTotemsArtifacts.id("echo_strike"));
 	/** Damage an Echo takes a third of. */
 	public static final TagKey<DamageType> ECHO_RESISTANT_TO = TagKey.create(Registries.DAMAGE_TYPE, BubbasTotemsArtifacts.id("echo_resistant_to"));
@@ -77,7 +77,7 @@ public final class EchoStrike {
 		}
 	}
 
-	/** The echo lands: through armour, outside the hurt cooldown (the player's next swing still lands in full), and pulls. */
+	/** The echo lands: through armor, outside the hurt cooldown (the player's next swing still lands in full), and pulls. */
 	private static void land(ServerLevel level, Pending p) {
 		LivingEntity target = p.target();
 		Player attacker = p.attacker();

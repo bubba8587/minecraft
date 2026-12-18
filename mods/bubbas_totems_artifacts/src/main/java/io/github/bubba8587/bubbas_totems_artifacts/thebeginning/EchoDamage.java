@@ -16,12 +16,12 @@ public final class EchoDamage {
 	private EchoDamage() {
 	}
 
-	/** The echo strike's damage for a sword hit of {@code hit} (the hit's damage before armour). */
+	/** The echo strike's damage for a sword hit of {@code hit} (the hit's damage before armor). */
 	public static float strike(float hit) {
 		return hit * EchoTuning.STRIKE_DAMAGE_FRACTION;
 	}
 
-	/** What an Echo takes of {@code damage} (after armour) of this kind. */
+	/** What an Echo takes of {@code damage} (after armor) of this kind. */
 	public static float echoTakes(float damage, Kind kind) {
 		return switch (kind) {
 			case PHYSICAL -> damage * EchoTuning.PHYSICAL_DAMAGE_TAKEN;

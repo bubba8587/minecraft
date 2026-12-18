@@ -30,6 +30,7 @@
 Pages read like minecraft.wiki articles, written for plain Obsidian (no plugins, no CSS snippets).
 
 - **Lead:** the first sentence names the subject in bold and says what it is: "A **sleeping undead** is a dormant skeleton or zombie that...". The overview page opens the same way with the project name ("**Bubba's Reworked Mobs** is a Fabric mod that..."). One short lead sentence, then sections of bullet points.
+- **American English** (owner, 2026-12-18): use American spellings (`armor`, `color`, `center`, `gray`, `neighbor`, `shoveling`, matching Minecraft's `en_us`).
 - **Voice:** encyclopedic, third person, present tense, neutral. "The player", not "you"; no jokes or exclamation marks.
   - Mod-only behavior is stated as plain fact about the mod, not as an edition note.
   - Early-version caveats ("placeholder art", "not yet") are stated once, plainly.

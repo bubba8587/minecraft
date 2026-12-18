@@ -22,7 +22,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerModelType;
 
-/** An Echo drawn as its carrier: vanilla's player model, skin, armour and held items; nothing while hidden. */
+/** An Echo drawn as its carrier: vanilla's player model, skin, armor and held items; nothing while hidden. */
 public class EchoRenderer extends LivingEntityRenderer<EchoEntity, AvatarRenderState, PlayerModel> {
 	private final PlayerModel wide;
 	private final PlayerModel slim;

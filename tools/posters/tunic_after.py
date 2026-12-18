@@ -9,7 +9,7 @@ Unlocks only after Finality: no title name, only the galaxy corner strip.
        campfire), and the cipher line "THE BANNERS MUST COME DOWN AGAIN".
   right (first Echo slain): unnamed ghostly Echo card holding the Echo Sword, 3-panel stare->gone->behind strip,
        Unending charge bar beside a block stack that stays 64 -> 64 (no charge numbers), compact Echo Gear smithing
-       hint, and one note: "it wore my armour...?".
+       hint, and one note: "it wore my armor...?".
 Kept out: charge numbers, the Finality Echo trigger, Sift details, and lore explanations.
 """
 from __future__ import annotations
@@ -39,8 +39,8 @@ PAGES = book.pages("after")
 LINKS = {"sift_spoke": "beginning"}
 PROPOSED_LINKS: dict = {}
 NOTES = [
-    Note("it wore my armour...?", 1430, 224,
-         'specs/totems-artifacts/echoes.md "What an Echo is": an Echo copies its carrier\'s armour slots',
+    Note("it wore my armor...?", 1430, 224,
+         'specs/totems-artifacts/echoes.md "What an Echo is": an Echo copies its carrier\'s armor slots',
          size=28, rotate=-5),
 ]
 
@@ -80,9 +80,9 @@ def haunted_banner_uri() -> str:
     """White Beginning camp banner matching HauntedCampRules.LAYERS (white base, gray cross, gray circle, white flower)."""
     sheet = vanilla_jar.open_image("textures/entity/banner/banner_base.png").convert("RGBA")
     layers = [("base", "white"), ("straight_cross", "gray"), ("circle", "gray"), ("flower", "white")]
-    for name, colour in layers:
+    for name, color in layers:
         mask = vanilla_jar.open_image(f"textures/entity/banner/{name}.png").convert("RGBA")
-        sheet.alpha_composite(_tint(mask, DYE[colour]))
+        sheet.alpha_composite(_tint(mask, DYE[color]))
     return _uri(sheet.crop((1, 1, 21, 41)))
 
 

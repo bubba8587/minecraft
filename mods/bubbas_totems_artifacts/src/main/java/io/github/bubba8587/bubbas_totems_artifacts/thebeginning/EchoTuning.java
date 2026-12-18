@@ -22,7 +22,7 @@ public final class EchoTuning {
 	public static final double ATTACK_DAMAGE = 9.0;
 	/** Movement speed attribute (zombie 0.23, vindicator 0.35). */
 	public static final double MOVEMENT_SPEED = 0.3;
-	/** Armour of its own under the copied set (zombie 2): none, it wears only what the carrier wears. */
+	/** Armor of its own under the copied set (zombie 2): none, it wears only what the carrier wears. */
 	public static final double BASE_ARMOR = 0.0;
 	public static final double KNOCKBACK_RESISTANCE = 0.5;
 	public static final double FOLLOW_RANGE = 48.0;
@@ -80,7 +80,7 @@ public final class EchoTuning {
 	// --- the Echo Sword's echo strike and Echoes' damage rules ---
 	/** Ticks from a player's sword hit to its echo: half of vanilla's 20-tick hurt cooldown, so the echo lands just as a second hit could, before the sword's next full swing (12.5 ticks). */
 	public static final int STRIKE_DELAY_TICKS = 10;
-	/** The echo's share of the hit it repeats (the hit's damage before armour). */
+	/** The echo's share of the hit it repeats (the hit's damage before armor). */
 	public static final float STRIKE_DAMAGE_FRACTION = 1.0F / 3.0F;
 	/** The echo's pull toward the attacker: vanilla's own melee knockback strength, reversed. */
 	public static final double STRIKE_PULL = 0.4;
