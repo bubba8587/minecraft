@@ -56,6 +56,8 @@ public class BubbasReworkedMobsClient implements ClientModInitializer {
 		io.github.bubba8587.bubbas_reworked_mobs.captain.client.CaptainClient.initialize();
 		io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.client.BossPiglinClient.initialize();
 		io.github.bubba8587.bubbas_reworked_mobs.soulfire.client.PhasingBlend.initialize();
+		// The ghostly white look (api/Ghostly): any marked living entity.
+		io.github.bubba8587.bubbas_reworked_mobs.client.ghostly.GhostlyRendering.initialize();
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
 				(handler, client) -> io.github.bubba8587.bubbas_reworked_mobs.client.spider.PixelStrands.clearCaches());
 	}

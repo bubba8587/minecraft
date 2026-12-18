@@ -23,14 +23,15 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 /** Chiselled runes: one per block face, kept on the chunk, saved and sent to every player who has the chunk. */
 public final class Runes {
 	/** A rune on one face of one block; lit in a solved panel, toward its target: into a block there, or the spot itself. */
-	public record Carving(BlockPos pos, Direction face, int rune, boolean lit, Optional<BlockPos> toward, boolean intoBlock) {
+	public record Carving(BlockPos pos, Direction face, int rune, boolean lit, Optional<BlockPos> toward, boolean intoBlock, boolean glowsNear) {
 		public static final Codec<Carving> CODEC = RecordCodecBuilder.create(i -> i.group(
 				BlockPos.CODEC.fieldOf("pos").forGetter(Carving::pos),
 				Direction.CODEC.fieldOf("face").forGetter(Carving::face),
 				Codec.intRange(0, ChiselTuning.RUNES - 1).fieldOf("rune").forGetter(Carving::rune),
 				Codec.BOOL.optionalFieldOf("lit", false).forGetter(Carving::lit),
 				BlockPos.CODEC.optionalFieldOf("toward").forGetter(Carving::toward),
-				Codec.BOOL.optionalFieldOf("into_block", true).forGetter(Carving::intoBlock)).apply(i, Carving::new));
+				Codec.BOOL.optionalFieldOf("into_block", true).forGetter(Carving::intoBlock),
+				Codec.BOOL.optionalFieldOf("glows_near", false).forGetter(Carving::glowsNear)).apply(i, Carving::new));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Carving> STREAM_CODEC = StreamCodec.composite(
 				BlockPos.STREAM_CODEC, Carving::pos,
 				Direction.STREAM_CODEC, Carving::face,
@@ -38,7 +39,13 @@ public final class Runes {
 				ByteBufCodecs.BOOL, Carving::lit,
 				ByteBufCodecs.optional(BlockPos.STREAM_CODEC), Carving::toward,
 				ByteBufCodecs.BOOL, Carving::intoBlock,
+				ByteBufCodecs.BOOL, Carving::glowsNear,
 				Carving::new);
+
+		/** A carving that doesn't glow as a player nears (every carving but a Weathered Ruined Gate's). */
+		public Carving(BlockPos pos, Direction face, int rune, boolean lit, Optional<BlockPos> toward, boolean intoBlock) {
+			this(pos, face, rune, lit, toward, intoBlock, false);
+		}
 
 		/** Where this rune's enchanting glyphs fly now: its target while lit, and while a block stands there if they fly into one. */
 		public Optional<BlockPos> glyphsTo(net.minecraft.world.level.BlockGetter level) {
@@ -99,6 +106,11 @@ public final class Runes {
 
 	/** Puts a rune on a face of a block in this chunk (worldgen too). */
 	public static void set(ChunkAccess chunk, BlockPos pos, Direction face, int rune) {
+		set(chunk, pos, face, rune, false);
+	}
+
+	/** As set, the rune glowing as a player nears if {@code glowsNear} (a Weathered Ruined Gate's). */
+	public static void set(ChunkAccess chunk, BlockPos pos, Direction face, int rune, boolean glowsNear) {
 		List<Carving> old = chunk.getAttached(ModAttachments.RUNES);
 		List<Carving> list = new ArrayList<>();
 		if (old != null) {
@@ -109,7 +121,7 @@ public final class Runes {
 			}
 		}
 		if (rune >= 0 && rune < ChiselTuning.RUNES) {
-			list.add(new Carving(pos.immutable(), face, rune, false, Optional.empty(), true));
+			list.add(new Carving(pos.immutable(), face, rune, false, Optional.empty(), true, glowsNear));
 		}
 		put(chunk, list);
 	}
@@ -157,7 +169,7 @@ public final class Runes {
 				boolean named = towardByFace.containsKey(cell);
 				Optional<BlockPos> target = lit && named ? Optional.ofNullable(towardByFace.get(cell)) : Optional.empty();
 				if (named && (c.lit() != lit || !c.toward().equals(target) || c.intoBlock() != intoBlock)) {
-					list.add(new Carving(c.pos(), c.face(), c.rune(), lit, target, intoBlock));
+					list.add(new Carving(c.pos(), c.face(), c.rune(), lit, target, intoBlock, c.glowsNear()));
 					changed = true;
 				} else {
 					list.add(c);

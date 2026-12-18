@@ -69,16 +69,17 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `mods/*/src/gametest/`, `mods/*/src/test/` | `../specs/quality.md` |
 | `mods/bubbas_reworked_mobs/.../undead/`, `sense/`, `meter/`, `display/`, `loot/`, `grip/` | `../specs/undead/`; `sense/Warded`: `../specs/mob-behavior.md` rule 10 |
 | `.../grave/` | `../specs/graveyards.md` |
-| `.../camp/`, `.../traderpost/` | `../specs/monster-camps/` |
+| `.../camp/`, `.../traderpost/` | `../specs/monster-camps/`; `camp/CampHaunting`, `HauntedCampRules`, `api/HauntedCamps`, `mixin/HauntedDropsMixin`: `../specs/monster-camps/haunted.md` |
 | `.../creeper/` | `../specs/creepers/` |
 | `.../enderman/` | `../specs/endermen/` |
 | `.../drowned/`, `.../bogged/` | `../specs/drowned/`, `../specs/undead/` (bogged) |
 | `.../spider/` | `../specs/spiders/` |
 | `.../slime/` | `../specs/slimes.md` |
 | `.../factory/` | `../specs/mob-factory/` |
+| `.../api/Ghostly`, `client/ghostly/`, `GhostlyRenderMixin` (the shared ghostly look) | `../specs/ghostly.md` |
 | `.../soulfire/`, `.../captain/`, `.../bosspiglin/` | `../specs/soulfire.md`, `../specs/wither-captain.md`, `../specs/boss-piglin.md` |
 | `.../spawn/`, `.../world/`, `.../worldgen/` | `../specs/undead/` (natural spawning, worldgen), the structure's spec |
-| `mods/bubbas_totems_artifacts/` | `../specs/totems-artifacts/` (one file per totem) |
+| `mods/bubbas_totems_artifacts/` | `../specs/totems-artifacts/` (one file per totem); `thebeginning/Echo*`, `UnendingCharge`, `client/echo/`: `../specs/totems-artifacts/echoes.md` |
 | `mods/bubbas_infused_gems/`, `tools/gem-balance.py`, `tools/gem-textures.py` | `../specs/effect-gems/` |
 | `mods/bubbas_reworked_beacons/` | `../specs/reworked-beacons.md` |
 | `mods/bubbas_wanderings/` (start here: `../specs/wanderings/README.md`), `site/` | `../specs/wanderings/sites.md`; numbers: `../specs/wanderings/numbers.md` (`python3 tools/report.py bubbas_wanderings`) |

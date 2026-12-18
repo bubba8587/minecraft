@@ -13,6 +13,8 @@ Our mods are one set (B22 oneModSet; `specs/build.md`, "Our mods as dependencies
 
 **The endermen hook** (Reworked Mobs `api.Endermen`; stable: add, don't change): `keepOut(ServerLevel, Object source, AABB area, int lifetimeTicks)` / `release(ServerLevel, Object source)` / `isKeptOut(Level, BlockPos)`. Every ward also keeps Reworked Mobs' endermen (their jobs and cairn spawning) out, through `SleeperHook.keepEndermenOut` / `releaseEndermen`.
 
+**The ghostly hook** (Reworked Mobs `api.Ghostly`; stable: add, don't change): `mark`, `isGhostly`, `burst`: the shared ghostly white look Echoes wear ([ghostly](../ghostly.md)), reached through `SleeperHook.markGhostly` / `isGhostly` / `ghostlyBurst`.
+
 **How this mod reaches Reworked Mobs:** through `compat/SleeperHook` (its one instance is `compat/ReworkedMobsSleepers`, the only class naming Reworked Mobs' API), so the seam stays in one place.
 
 **From the other mods:** sleepers for the talisman, the Totem of Warding and full wards; the Totem of the Beginning's ripple; relic shreds in Reworked Mobs' chests, crypt vaults, vault guards and point-down vault weapons (loot displays); totems in Reworked Beacons beacons; Infused Gems gems on vault weapons, guards and in vault chests; relic shreds in World Tweaks' deep-sea fortress chests.

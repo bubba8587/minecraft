@@ -110,6 +110,7 @@ public final class CampSites {
 		List<ServerPlayer> players = level.players().stream().filter(EntitySelector.NO_SPECTATORS).toList();
 		List<ServerPlayer> fighters = players.stream().filter(EntitySelector.NO_CREATIVE_OR_SPECTATOR).toList();
 		boolean changed = false;
+		boolean awake = CampHaunting.awakened(level.getServer());
 		for (ServerPlayer player : players) {
 			changed |= discover(level, player.chunkPosition());
 		}
@@ -123,8 +124,14 @@ public final class CampSites {
 				if (!site.tidied && tidy(level, site)) {
 					changed = true;
 				}
+				if (awake && !site.haunted && (!site.isOutpost() || site.tidied)) {
+					changed |= CampHaunting.haunt(level, site);
+				}
+				if (site.haunted && site.spawned) {
+					CampHaunting.ambient(level, site);
+				}
 			}
-			if (site.armed && !site.quiet && !site.spawned && nearest(fighters, site.centre) <= CampTuning.TRIGGER_RANGE
+			if (site.armed && !site.quieted() && !site.spawned && nearest(fighters, site.centre) <= CampTuning.TRIGGER_RANGE
 					&& level.getChunkSource().getChunkNow(site.centre.getX() >> 4, site.centre.getZ() >> 4) != null) {
 				if (site.isOutpost()) {
 					if (site.tower == null) {
@@ -134,7 +141,10 @@ public final class CampSites {
 						continue; // its watchtower's chunks first
 					}
 				}
-				CampRoster.spawn(level, site);
+				List<net.minecraft.world.entity.Mob> spawned = CampRoster.spawn(level, site);
+				if (site.haunted) {
+					spawned.forEach(mob -> CampHaunting.appear(level, mob));
+				}
 				changed = true;
 			}
 		}
@@ -176,7 +186,7 @@ public final class CampSites {
 
 	/** A cleared, armed, unquiet camp resets (by chance unless {@code sure}, or always when re-armed); true if it did. */
 	private static boolean tryReset(ServerLevel level, CampSite site, boolean sure) {
-		if (!site.spawned || !site.members.isEmpty() || !site.armed || site.quiet
+		if (!site.spawned || !site.members.isEmpty() || !site.armed || site.quieted()
 				|| !(sure || site.rearmed || level.getRandom().nextFloat() < CampTuning.RESET_CHANCE)) {
 			return false;
 		}
@@ -185,17 +195,30 @@ public final class CampSites {
 		return true;
 	}
 
+	/** Turns a camp haunted now, whether or not the world has reached Finality (the command, tests); false if its box isn't loaded. */
+	public static boolean haunt(ServerLevel level, CampSite site) {
+		boolean done = CampHaunting.haunt(level, site);
+		save(level);
+		return done;
+	}
+
 	/** Re-reads a camp's banners and fire now; returns whether its banners stand, null when its box isn't loaded. */
 	public static @Nullable Boolean recheck(ServerLevel level, CampSite site) {
 		refresh(level, site);
 		save(level);
-		return CampBanners.standsIn(level, site.box, site.kind);
+		return CampBanners.standsIn(level, site.box, site.kind, site.haunted || CampHaunting.awakened(level.getServer()));
 	}
 
 	/** Re-reads whether a camp's banners stand and a fire burns in it; true if either changed. */
 	private static boolean refresh(ServerLevel level, CampSite site) {
 		boolean changed = false;
-		Boolean stands = CampBanners.standsIn(level, site.box, site.kind);
+		boolean awake = CampHaunting.awakened(level.getServer());
+		List<net.minecraft.world.level.block.entity.BannerBlockEntity> banners = io.github.bubba8587.bubbas_reworked_mobs.world.LoadedBlockEntities.in(level,
+				net.minecraft.world.level.block.entity.BannerBlockEntity.class, site.box);
+		Boolean stands = banners == null ? null : banners.stream().anyMatch(banner -> CampHaunting.isKey(banner, site, awake));
+		if (banners != null) {
+			changed |= CampHaunting.remember(site, banners, awake);
+		}
 		if (stands != null && stands != site.armed) {
 			if (stands && site.spawned && site.members.isEmpty()) {
 				site.rearmed = true; // a banner put back in a cleared camp
@@ -215,7 +238,7 @@ public final class CampSites {
 		if (!site.isOutpost()) {
 			Boolean fire = CampBanners.litFireIn(level, site.box);
 			if (fire != null && fire != site.quiet) {
-				if (fire && site.armed) {
+				if (fire && site.armed && !site.haunted) {
 					io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardIn(level,
 							net.minecraft.world.phys.AABB.of(site.box).inflate(CampTuning.ADVANCEMENT_MARGIN), "camp_quieted");
 				}

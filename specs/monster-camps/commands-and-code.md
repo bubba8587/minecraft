@@ -5,6 +5,7 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 
 - `/bubbas_reworked_mobs camp build <kind> <size> [seed]`: kinds skeleton, zombie, husk, stray, bogged, piglin, frostbite; sizes small, medium, large.
 - `camp reset`: runs the daily reset now, for sure, whoever is near.
+- `camp haunt`: turns every camp within 96 blocks haunted now, Finality or not ([haunted camps](haunted.md)).
 - `camp list`: every known camp and outpost, armed or not, spawned or waiting, members alive.
 - `camp patrol [kind] [mounted|foot]`: a patrol at you now ([patrols](patrols.md)).
 - `camp locate <kind>`: the nearest camp of that kind ("Nearest <kind> camp at x y z, N blocks away."). It walks the camp structure set's spread grid ring by ring from where it runs, up to 6144 blocks, reading only each start chunk's structure start (`CampCommand.nearest`). Vanilla `/locate structure` returns the nearest camp of any kind, so it can't find a kind.

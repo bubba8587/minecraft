@@ -5,7 +5,7 @@ import io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts;
 import io.github.bubba8587.bubbas_totems_artifacts.api.RuneCarvings;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModBlocks;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -36,7 +36,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
-/** Wiring for The Beginning dimension, 14-rune gates, Weathered Gates, Finality, and Apparitions. */
+/** Wiring for The Beginning dimension, 14-rune gates, Weathered Gates, Finality, and Echoes. */
 public final class TheBeginning {
 	public static final StructureType<WeatheredGateStructure> WEATHERED_GATE_TYPE = Registry.register(
 			BuiltInRegistries.STRUCTURE_TYPE, BubbasTotemsArtifacts.id("weathered_gate"), () -> WeatheredGateStructure.CODEC);
@@ -65,6 +65,9 @@ public final class TheBeginning {
 		// 14-rune white gate detection and glowing runes inside The Beginning
 		RuneCarvings.CARVED.register(BeginningGates::onRuneCarved);
 
+		// Weathered gates: their rune zones cleared again once a new chunk's neighbours have all decorated
+		ServerChunkEvents.CHUNK_LOAD.register(WeatheredGatePiece::onChunkLoad);
+
 		// Dimension visits reveal patterns in The Beginning; entering The Beginning ensures sanctuary is built
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> {
 			if (BeginningTuning.isBeginning(destination)) {
@@ -74,14 +77,20 @@ public final class TheBeginning {
 			}
 		});
 
-		// Per-world tick: self-healing & void rescue in The Beginning, temporary portal expiry, Apparition spawns
+		// Echoes (EchoSpawner): the entity type, old Apparitions dissolving, ghostly kills charging the totem
+		EchoSpawner.initialize();
+
+		// Per-world tick: self-healing, void rescue, the SIFT title and the Finality Echo in The Beginning, temporary portal expiry, Echo spawns
 		ServerTickEvents.END_LEVEL_TICK.register(level -> {
+			EchoSpawner.tick(level);
 			if (BeginningTuning.isBeginning(level)) {
 				if (level.getGameTime() % BeginningTuning.SANCTUARY_SWEEP_TICKS == 0) {
 					BeginningSky.tick(level.getServer());
 				}
 				BeginningSelfHeal.tick(level);
 				BeginningGlimmers.tick(level);
+				BeginningSiftHint.tick(level);
+				EchoSpawner.tickFinality(level);
 			} else {
 				BeginningState state = BeginningState.get(level.getServer());
 				state.removeExpiredTempPortals(level.dimension().identifier(), level.getGameTime(), pos -> {
@@ -89,7 +98,6 @@ public final class TheBeginning {
 						level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 					}
 				});
-				ApparitionSpawner.tick(level);
 			}
 		});
 
@@ -134,13 +142,11 @@ public final class TheBeginning {
 			return InteractionResult.PASS;
 		});
 
-		// Apparition death dissolve particles
-		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> ApparitionSpawner.onDeath(entity));
-
 		// Flush self-heal restores and clear transient timers on server stop
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			BeginningSelfHeal.flushAndClear(BeginningSanctuary.level(server));
-			ApparitionSpawner.clear();
+			EchoSpawner.clear();
+			BeginningSiftHint.clear();
 		});
 	}
 }

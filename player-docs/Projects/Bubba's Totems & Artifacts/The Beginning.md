@@ -15,8 +15,10 @@
 
 ## Reaching The Beginning
 
-- Rare **Ruined Beginning Gates** generate on the Overworld surface as half-crumbled 5×5 stone frames, each keeping 5 to 7 of its 14 carved runes intact.
-- Piecing together a handful of ruined gates reveals the world's secret 14-rune Overworld pattern.
+- Rare **Ruined Beginning Gates** stand on the Overworld's dry land, never in the sea: half-crumbled 5×5 stone frames on worn stone platforms with paved ground around them, like a ruined portal's. They lie far apart, usually a long walk from one another.
+- Each ruin still shows a little over half of its 14 carved runes; where a stone has fallen or its carving has worn away to blank cobblestone, another gate keeps it. Ruins come in two kinds that keep opposite halves, so two neighbouring ruins that show different stretches together reveal the world's whole secret Overworld pattern.
+- The runes are carved on one side of each ruin, its front, and read left to right from there; the back is plain stone. Nothing grows or stands right in front of or behind a ruin's frame.
+- As you walk up to a ruin, its runes begin to glow, brightest when you stand close, and fade again as you leave.
 - A gate is a 5×5 ring of 16 full carvable blocks round a 3×3 opening: 14 rune stones and two plain keystones, at the middle of the bottom and the top, which must stay uncarved.
 - Carving all 14 runes with a [[Chisel]] lights every rune white and opens a brilliant solid white **Beginning Portal** inside the frame. Breaking or blowing up a frame block, recarving a rune, or carving a keystone puts it out.
 - Only players can pass through a Beginning Portal; mobs stay on their side.
@@ -24,13 +26,14 @@
 
 ## Dimension travel
 
-- The sanctuary is not a natural place: a stark quartz plaza with glowing glass rays floats over the void on a stack of quartz drums ringed with light and ending in a spire, and each gate stands on a small natural island of its own dimension's stone and ground.
+- The sanctuary is not a natural place: a stark quartz plaza with glowing glass rays floats over the void with an enderman cairn of purpur and end stone hanging upside down beneath it, and each gate stands on a small natural island of its own dimension's stone and ground.
 - Three narrow white bridges radiate from the central plaza to three standing dimension gates, each broken into pieces: the gaps between are invisible walkways you have to trust your feet to cross (a misstep only blinks you back to the plaza): **Overworld** (north, a grassy island of stone bricks and dirt), **The Nether** (east, blackstone over crimson and warped nylium, hung with weeping vines) and **The End** (west, end stone and purpur on an obsidian point).
-- To the south there is no gate: the plaza's edge wears away, and a broken bridge comes apart into the void, its last pieces drifting loose in the air.
+- To the south there is no gate: the plaza's edge wears away, and a broken bridge comes apart into the void, its last pieces drifting loose in the air. Walk out to its end and a single word fades in on the screen: **SIFT**.
 - Every carved rune inside The Beginning glows white permanently.
 - On the first visit from the Overworld, only the Overworld gate has a white portal; the other frames stand blank and dark.
 - After the player visits the Nether or The End the normal way for the first time, that dimension's full 14-rune pattern appears carved and glowing on its gate frame inside The Beginning (without a portal yet).
 - Doubling back to that dimension and building a copy 5×5 gate with those 14 runes ignites a white portal on that side; stepping through permanently ignites that dimension's white portal inside The Beginning, linking both sides.
+- Progress belongs to the whole world, not to one player: a gate revealed or linked by anyone is revealed or linked for everyone, Finality happens once per world, and there is one [[Totem of Unending]] per world. Only the way home is personal: each player steps back out where they themselves came in.
 
 ## The sky
 
@@ -53,6 +56,7 @@
 - Once every statue is in place and the [[Totem of the Beginning]] crowns the Heart Altar, a **fifth ascending bridge** appears behind the Overworld gate, climbing up to an elevated island holding the [[Totem of Unending]].
 - At that moment the white sky fades into a galaxy (see *The sky*).
 - After Finality, the player may take the other eleven Totem Statues back off their plinths; the fifth bridge remains open and The Beginning remains self-healing.
+- Finality also turns every monster camp in the world haunted (see [[Haunted Camps]]).
 
 ## See also
 

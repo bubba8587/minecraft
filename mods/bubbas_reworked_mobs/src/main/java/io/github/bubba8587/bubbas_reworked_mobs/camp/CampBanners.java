@@ -85,8 +85,14 @@ public final class CampBanners {
 
 	/** Whether a matching banner stands in the box, or null when part of the box isn't loaded. */
 	public static @Nullable Boolean standsIn(ServerLevel level, BoundingBox box, @Nullable CampKind kind) {
+		return standsIn(level, box, kind, false);
+	}
+
+	/** As {@link #standsIn(ServerLevel, BoundingBox, CampKind)}, the haunted banner counting too once camps haunt ({@code awake}). */
+	public static @Nullable Boolean standsIn(ServerLevel level, BoundingBox box, @Nullable CampKind kind, boolean awake) {
 		List<BannerBlockEntity> banners = LoadedBlockEntities.in(level, BannerBlockEntity.class, box);
-		return banners == null ? null : banners.stream().anyMatch(banner -> matches(banner, kind));
+		return banners == null ? null
+				: banners.stream().anyMatch(banner -> HauntedCampRules.isKey(matches(banner, kind), CampHaunting.isHauntedBanner(banner), awake));
 	}
 
 	/** Whether a lit campfire or soul campfire stands in the box, or null when part of the box isn't loaded. */

@@ -117,6 +117,46 @@ class BeginningIslesTest {
 	}
 
 	@Test
+	void cairnIsOneConnectedWideTree() {
+		int y = BeginningTuning.PLAZA_Y;
+		Set<Block> cairn = Set.of(Blocks.PURPUR_PILLAR, Blocks.PURPUR_BLOCK, Blocks.PURPUR_STAIRS, Blocks.END_ROD,
+				Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.PURPLE), Blocks.END_STONE_BRICKS, Blocks.END_STONE,
+				Blocks.END_STONE_BRICK_SLAB, Blocks.PURPUR_SLAB);
+		Set<BlockPos> parts = new java.util.HashSet<>();
+		layout().forEach((p, s) -> {
+			if (p.getY() <= y - 2 && Math.max(Math.abs(p.getX()), Math.abs(p.getZ())) <= 16 && cairn.contains(s.getBlock())) {
+				parts.add(p);
+			}
+		});
+		assertTrue(parts.size() > 150, "a small cairn: " + parts.size());
+		// Flood fill, face to face, from every part that hangs right under the soffit
+		java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+		Set<BlockPos> reached = new java.util.HashSet<>();
+		for (BlockPos p : parts) {
+			if (p.getY() == y - 2 && layout().containsKey(p.above())) {
+				queue.add(p);
+				reached.add(p);
+			}
+		}
+		while (!queue.isEmpty()) {
+			BlockPos p = queue.poll();
+			for (Direction d : Direction.values()) {
+				BlockPos n = p.relative(d);
+				if (parts.contains(n) && reached.add(n)) {
+					queue.add(n);
+				}
+			}
+		}
+		for (BlockPos p : parts) {
+			assertTrue(reached.contains(p), "a cairn part hangs free at " + p + ": " + layout().get(p));
+		}
+		int minX = parts.stream().mapToInt(BlockPos::getX).min().orElse(0), maxX = parts.stream().mapToInt(BlockPos::getX).max().orElse(0);
+		int minZ = parts.stream().mapToInt(BlockPos::getZ).min().orElse(0), maxZ = parts.stream().mapToInt(BlockPos::getZ).max().orElse(0);
+		System.out.println("Beginning cairn: " + parts.size() + " blocks, " + (maxX - minX + 1) + " x " + (maxZ - minZ + 1) + " wide");
+		assertTrue(maxX - minX >= 18 && maxZ - minZ >= 18, "a narrow cairn: " + (maxX - minX + 1) + " x " + (maxZ - minZ + 1));
+	}
+
+	@Test
 	void coldLightOnly() {
 		Map<BlockPos, BlockState> all = new java.util.HashMap<>(layout());
 		all.putAll(BeginningSanctuaryBuilder.finalityLayout());

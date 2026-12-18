@@ -1,0 +1,233 @@
+// dte:C6,B17,B19
+package io.github.bubba8587.bubbas_totems_artifacts.test;
+
+import java.util.List;
+import java.util.Optional;
+
+import io.github.bubba8587.bubbas_infused_gems.loot.GemRollSpec;
+import io.github.bubba8587.bubbas_infused_gems.station.Sockets;
+import io.github.bubba8587.bubbas_reworked_mobs.api.Ghostly;
+import io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments;
+import io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoEntity;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoMind;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoSpawner;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoTuning;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.UnendingCharge;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
+/** Echoes and the Unending charge (specs/totems-artifacts/echoes.md, "Tests"). */
+public class EchoGameTest {
+	private static final GemRollSpec GEMS = new GemRollSpec(Optional.empty(), List.of(2, 3, 4), List.of(1, 2), "normal", 0.0F, Optional.empty());
+
+	/** A survival carrier standing at {@code rel} facing {@code yaw}, with the Totem of Unending on the hotbar. */
+	private static ServerPlayer carrier(GameTestHelper helper, BlockPos rel, float yaw) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		place(helper, player, rel, yaw);
+		player.getInventory().setItem(8, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+		return player;
+	}
+
+	private static void place(GameTestHelper helper, ServerPlayer player, BlockPos rel, float yaw) {
+		Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(rel));
+		player.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		player.setYHeadRot(yaw);
+	}
+
+	/** The carrier's armour, socketed and glinting, and their skin are copied; it holds the quartz sword and glows (core). */
+	public void echoMirrorsItsCarrier(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = carrier(helper, new BlockPos(4, 1, 4), 0.0F);
+		ItemStack chest = new ItemStack(Items.DIAMOND_CHESTPLATE);
+		chest.set(io.github.bubba8587.bubbas_infused_gems.registry.ModComponents.SOCKETED_GEMS, Sockets.gems(chest).with(GEMS.roll(level.getRandom())));
+		chest.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		player.setItemSlot(EquipmentSlot.CHEST, chest);
+		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
+		EchoEntity echo = EchoSpawner.spawnAt(level, helper.absolutePos(new BlockPos(4, 1, 12)), player);
+		helper.assertTrue(echo != null, "no Echo spawned");
+		helper.assertTrue(ItemStack.matches(echo.getItemBySlot(EquipmentSlot.CHEST), chest), "the chestplate (gems, glint) wasn't copied: "
+				+ echo.getItemBySlot(EquipmentSlot.CHEST));
+		helper.assertTrue(Sockets.gems(echo.getItemBySlot(EquipmentSlot.CHEST)).size() > 0, "its gems weren't copied");
+		helper.assertTrue(echo.getItemBySlot(EquipmentSlot.HEAD).is(Items.NETHERITE_HELMET), "the helmet wasn't copied");
+		helper.assertTrue(echo.getItemBySlot(EquipmentSlot.LEGS).isEmpty(), "bare legs stay bare");
+		helper.assertTrue(ItemStack.matches(echo.getMainHandItem(), EchoEntity.sword()), "it should hold the quartz sword: " + echo.getMainHandItem());
+		helper.assertTrue(Ghostly.isGhostly(echo), "it should be ghostly");
+		helper.assertTrue(echo.profile().partialProfile().id().equals(player.getUUID())
+				&& echo.profile().name().map("test-survivor"::equals).orElse(false), "it should wear its carrier's skin: " + echo.profile());
+		helper.assertTrue(echo.mind().is(EchoMind.State.STALK), "a new Echo stalks");
+		echo.discard();
+		helper.succeed();
+	}
+
+	/** Stared at, it vanishes (no body, no hits), comes back behind the carrier, then attacks. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 200)
+	public void staredAtItVanishesAndComesBackBehind(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		// Facing south (+z) down the field, the Echo 7 blocks ahead
+		ServerPlayer player = carrier(helper, new BlockPos(8, 1, 5), 0.0F);
+		EchoEntity echo = EchoSpawner.spawnAt(level, helper.absolutePos(new BlockPos(8, 1, 12)), player);
+		helper.assertTrue(echo != null, "no Echo spawned");
+		boolean[] wasHidden = {false};
+		helper.succeedWhen(() -> {
+			place(helper, player, new BlockPos(8, 1, 5), 0.0F);
+			if (echo.isHidden()) {
+				wasHidden[0] = true;
+				helper.assertTrue(!echo.isPickable() && !echo.hurtServer(level, level.damageSources().playerAttack(player), 5.0F),
+						"a hidden Echo can't be hit");
+			}
+			helper.assertTrue(wasHidden[0], "waiting for it to vanish, state=" + echo.mind().state());
+			helper.assertTrue(!echo.isHidden(), "waiting for it to come back, state=" + echo.mind().state());
+			Vec3 look = player.getViewVector(1.0F);
+			Vec3 to = echo.position().subtract(player.position());
+			helper.assertTrue(to.dot(look) < 0.0, "it should come back behind the carrier, at " + to);
+			helper.assertTrue(to.horizontalDistance() <= 4.6, "close behind, at " + to.horizontalDistance());
+			helper.assertTrue(echo.mind().is(EchoMind.State.ATTACK) && !echo.mind().settling(), "then it attacks, state=" + echo.mind().state());
+			helper.assertTrue(player.getHealth() < player.getMaxHealth(), "waiting for its first hit");
+			echo.discard();
+		});
+	}
+
+	/** Slain by its carrier it drops nothing (no loot, no XP) and fills their totem's bar by one Echo's worth. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	public void slainEchoDropsNothingAndChargesTheTotem(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = carrier(helper, new BlockPos(4, 1, 4), 0.0F);
+		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
+		EchoEntity echo = EchoSpawner.spawnAt(level, helper.absolutePos(new BlockPos(10, 1, 10)), player);
+		helper.assertTrue(echo != null, "no Echo spawned");
+		ItemStack totem = player.getInventory().getItem(8);
+		helper.assertTrue(UnendingCharge.get(totem) == 0, "a new totem starts empty");
+		echo.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+		helper.assertTrue(echo.isDeadOrDying(), "it should die");
+		helper.runAfterDelay(5, () -> {
+			AABB box = new AABB(Vec3.atCenterOf(helper.absolutePos(new BlockPos(0, 0, 0))), Vec3.atCenterOf(helper.absolutePos(new BlockPos(23, 3, 15))));
+			helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, box).isEmpty(), "an Echo drops no items");
+			helper.assertTrue(level.getEntitiesOfClass(ExperienceOrb.class, box).isEmpty(), "an Echo drops no experience");
+			helper.assertTrue(UnendingCharge.get(totem) == EchoTuning.CHARGE_PER_ECHO, "its kill should add " + EchoTuning.CHARGE_PER_ECHO
+					+ " charge, has " + UnendingCharge.get(totem));
+			helper.assertTrue(totem.isBarVisible(), "the bar shows once there is charge");
+			helper.succeed();
+		});
+	}
+
+	/** A charged totem in the offhand pays for a placed block (the stack keeps its count); an empty one doesn't. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void chargedTotemPaysForPlacedBlocks(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		place(helper, player, new BlockPos(4, 1, 4), 0.0F);
+		ItemStack totem = new ItemStack(ModItems.TOTEM_OF_UNENDING);
+		UnendingCharge.set(totem, 2);
+		player.setItemInHand(InteractionHand.OFF_HAND, totem);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 5));
+		for (int i = 0; i < 3; i++) {
+			BlockPos rel = new BlockPos(6 + i, 0, 6);
+			BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(rel)).add(0, 0.5, 0), Direction.UP, helper.absolutePos(rel), false);
+			player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+			helper.assertBlockPresent(Blocks.STONE, rel.above());
+		}
+		ItemStack stone = player.getMainHandItem();
+		helper.assertTrue(stone.getCount() == 4, "two blocks paid by charge, the third by the stack: " + stone.getCount() + " left");
+		helper.assertTrue(UnendingCharge.get(player.getOffhandItem()) == 0, "the bar should be drained");
+		helper.assertTrue(!player.getOffhandItem().isBarVisible(), "an empty bar isn't shown");
+		helper.succeed();
+	}
+
+	/** The Finality Echo stands and watches through stares; when the carrier walks off it attacks. Hit, it attacks too. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 120)
+	public void finalityEchoWaitsUntilTheCarrierLeaves(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = carrier(helper, new BlockPos(4, 1, 8), -90.0F);
+		EchoEntity echo = EchoSpawner.spawnWaiting(level, player);
+		helper.assertTrue(echo != null, "no Finality Echo spawned");
+		helper.assertTrue(echo.position().x > player.getX() + 2.0, "it stands in front of the carrier");
+		helper.runAfterDelay(60, () -> {
+			helper.assertTrue(echo.mind().is(EchoMind.State.WAIT), "stared at, it keeps waiting: " + echo.mind().state());
+			helper.assertTrue(player.getHealth() == player.getMaxHealth(), "a waiting Echo doesn't attack");
+			place(helper, player, new BlockPos(4 - 0, 1, 8 + (int) EchoTuning.LEAVE_DISTANCE + 1), -90.0F);
+		});
+		helper.runAfterDelay(64, () -> {
+			helper.assertTrue(echo.mind().is(EchoMind.State.ATTACK), "the carrier walked off: it should attack, " + echo.mind().state());
+			echo.discard();
+			EchoEntity hit = EchoSpawner.spawnWaiting(level, player);
+			hit.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+			helper.runAfterDelay(2, () -> {
+				helper.assertTrue(hit.mind().is(EchoMind.State.ATTACK), "hit while waiting, it should attack: " + hit.mind().state());
+				hit.discard();
+				helper.succeed();
+			});
+		});
+	}
+
+	/** In The Beginning the Finality Echo, once fighting, follows its carrier through a void rescue and keeps fighting. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 200)
+	public void finalityEchoKeepsFightingThroughAVoidRescue(GameTestHelper helper) {
+		ServerLevel beginning = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary.level(helper.getLevel().getServer());
+		if (beginning == null) {
+			helper.succeed();
+			return;
+		}
+		io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary.ensureReady(beginning);
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.getInventory().setItem(8, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+		BlockPos landing = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder.GATES.getFirst().landingPos();
+		player.teleport(new net.minecraft.world.level.portal.TeleportTransition(beginning, Vec3.atBottomCenterOf(landing), Vec3.ZERO, 0.0F, 0.0F,
+				net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING));
+		EchoEntity echo = EchoSpawner.spawnWaiting(beginning, player);
+		helper.assertTrue(echo != null, "no Finality Echo spawned");
+		echo.hurtServer(beginning, beginning.damageSources().playerAttack(player), 1.0F);
+		boolean[] fell = {false};
+		helper.succeedWhen(() -> {
+			helper.assertTrue(!echo.isRemoved(), "the Finality Echo must not fade in The Beginning: " + echo.mind().state());
+			helper.assertTrue(echo.mind().is(EchoMind.State.ATTACK), "waiting for the fight, state=" + echo.mind().state());
+			if (!fell[0]) {
+				fell[0] = true;
+				// Off the edge: below the void line, the Beginning's rescue blinks the carrier back to the plaza
+				player.teleportTo(player.getX() + 3.0, 20.0, player.getZ());
+			}
+			helper.assertTrue(player.getY() > 60.0, "waiting for the void rescue, y=" + player.getY());
+			helper.assertTrue(echo.distanceTo(player) < 6.0, "it should step back in behind its carrier, " + echo.distanceTo(player) + " away");
+			helper.assertTrue(echo.mind().is(EchoMind.State.ATTACK), "and still be fighting: " + echo.mind().state());
+			echo.discard();
+		});
+	}
+
+	/** Old worlds: an Apparition that loads dissolves; a carrier who logs out leaves their Echo to fade. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 60)
+	public void oldApparitionsDissolveAndEchoesFadeWhenTheCarrierLeaves(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Zombie old = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.EVENT);
+		Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 1, 3)));
+		old.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		old.setAttached(ModAttachments.APPARITION, true);
+		level.addFreshEntity(old);
+		ServerPlayer player = carrier(helper, new BlockPos(12, 1, 4), 0.0F);
+		EchoEntity echo = EchoSpawner.spawnAt(level, helper.absolutePos(new BlockPos(20, 1, 12)), player);
+		level.getServer().getPlayerList().remove(player);
+		helper.succeedWhen(() -> {
+			helper.assertTrue(old.isRemoved(), "the old Apparition should dissolve");
+			helper.assertTrue(echo.isRemoved(), "an Echo whose carrier logged out should fade away, state=" + echo.mind().state());
+		});
+	}
+}

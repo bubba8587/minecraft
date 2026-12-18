@@ -30,6 +30,15 @@ public final class BeginningTuning {
 	public static final int FINALITY_ISLAND_Y = 74;
 	public static final int FINALITY_ISLAND_RADIUS = 7;
 
+	/** "SIFT" title at the end of the south stub: how far below the deck its last piece may sink, reach, check rate, cooldown, title timing. */
+	public static final int SIFT_HINT_STUB_DROP = 2;
+	public static final int SIFT_HINT_RADIUS = 6;
+	public static final int SIFT_HINT_CHECK_TICKS = 10;
+	public static final int SIFT_HINT_COOLDOWN_TICKS = 1200;
+	public static final int SIFT_HINT_FADE_IN_TICKS = 20;
+	public static final int SIFT_HINT_STAY_TICKS = 40;
+	public static final int SIFT_HINT_FADE_OUT_TICKS = 30;
+
 	/** Void rescue threshold. */
 	public static final int VOID_RESCUE_Y = 32;
 
@@ -45,17 +54,10 @@ public final class BeginningTuning {
 	public static final int TEMP_GATE_DURATION_TICKS = 600;
 	public static final int UNENDING_PORTAL_COOLDOWN_TICKS = 600;
 	public static final int UNENDING_SAVE_COOLDOWN_TICKS = 6000;
-	public static final float UNENDING_SAVE_HEALTH = 4.0F;
+	/** Health a fatal-blow rescue leaves (1 heart). */
+	public static final float UNENDING_SAVE_HEALTH = 2.0F;
 	/** Open-air spots a pocket gate needs out of its 3x3. */
 	public static final int UNENDING_POCKET_MIN_BLOCKS = 6;
-
-	/** Gem-armored Apparitions spawning around Totem of Unending holders. */
-	public static final int APPARITION_INTERVAL_MIN_TICKS = 900;
-	public static final int APPARITION_INTERVAL_MAX_TICKS = 1500;
-	public static final int APPARITION_MAX_NEARBY = 2;
-	public static final double APPARITION_CHECK_RANGE = 32.0;
-	public static final int APPARITION_MIN_DIST = 10;
-	public static final int APPARITION_MAX_DIST = 22;
 
 	/** Sky: the white void fades into the galaxy over this many ticks once Finality is reached (5 s); last keyframe of timeline beginning_sky. */
 	public static final int SKY_FADE_TICKS = 100;
@@ -63,9 +65,18 @@ public final class BeginningTuning {
 	/** Wild Glimmers kept living round the plaza. */
 	public static final int WILD_GLIMMERS = 5;
 
-	/** Weathered Ruined Gates in the Overworld. */
-	public static final int WEATHERED_GATE_MIN_RUNES = 5;
-	public static final int WEATHERED_GATE_MAX_RUNES = 7;
+	/** Weathered Ruined Gates in the Overworld: random_spread spacing and separation in chunks (structure_set weathered_gates holds the same). */
+	public static final int WEATHERED_GATE_SPACING = 64;
+	public static final int WEATHERED_GATE_SEPARATION = 24;
+	/** Runes in each of the pattern's two halves; a gate keeps all of one. */
+	public static final int WEATHERED_GATE_HALF = 7;
+	/** Stones a gate keeps from the other half. */
+	public static final int WEATHERED_GATE_MIN_EXTRA = 1;
+	public static final int WEATHERED_GATE_MAX_EXTRA = 3;
+	/** Deepest water or hollow below sea level a gate's ground is built up out of (by terrain adaptation) to stand above it. */
+	public static final int WEATHERED_GATE_MAX_RAISE = 6;
+	/** Blocks of clear air kept before and behind every gate face (owner rule). */
+	public static final int WEATHERED_GATE_RUNE_CLEARANCE = 2;
 
 	private BeginningTuning() {
 	}

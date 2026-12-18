@@ -1,7 +1,7 @@
 {
 	"type": "bubbas_totems_artifacts:weathered_gate",
-	"biomes": "#minecraft:is_overworld",
+	"biomes": "#bubbas_totems_artifacts:weathered_gate_ground",
 	"spawn_overrides": {},
 	"step": "surface_structures",
-	"terrain_adaptation": "beard_thin"
+	"terrain_adaptation": "beard_box"
 }

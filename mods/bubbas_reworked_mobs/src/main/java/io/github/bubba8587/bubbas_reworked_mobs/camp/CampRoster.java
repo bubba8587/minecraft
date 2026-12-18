@@ -320,6 +320,9 @@ public final class CampRoster {
 			mob.setItemSlot(EquipmentSlot.MAINHAND, crossbow);
 			mob.setDropChance(EquipmentSlot.MAINHAND, CampTuning.LEADER_WEAPON_DROP);
 		}
+		if (site.haunted) {
+			CampHaunting.mark(mob);
+		}
 		return level.addFreshEntity(mob) ? mob : null;
 	}
 
@@ -511,6 +514,9 @@ public final class CampRoster {
 			lead(level, mob, kind);
 		} else {
 			gear(mob, kind, random, lookout);
+		}
+		if (site.haunted) {
+			CampHaunting.mark(mob);
 		}
 		if (!level.addFreshEntity(mob)) {
 			return null;

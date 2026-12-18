@@ -12,6 +12,11 @@ public class BubbasTotemsArtifactsClient implements ClientModInitializer {
 		// Grave Talisman: glow level worked out on the client, read by the item model.
 		GraveTalismanGlow.initialize();
 
+		// Echoes: drawn as their carrier (the ghostly look is Reworked Mobs' shared layer).
+		net.minecraft.client.renderer.entity.EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER,
+				io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoSpawner.ECHO,
+				io.github.bubba8587.bubbas_totems_artifacts.client.echo.EchoRenderer::new);
+
 		// Totem of Keeping: the totem animation on respawn after a kept death.
 		KeepingEffect.initialize();
 

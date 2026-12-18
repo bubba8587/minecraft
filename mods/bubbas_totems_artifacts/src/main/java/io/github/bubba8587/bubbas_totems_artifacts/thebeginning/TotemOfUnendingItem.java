@@ -22,7 +22,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -36,6 +36,22 @@ import org.jspecify.annotations.Nullable;
 public class TotemOfUnendingItem extends StatueTotemItem {
 	public TotemOfUnendingItem(Properties properties) {
 		super(properties);
+	}
+
+	// Unending charge on vanilla's item bar (UnendingCharge)
+	@Override
+	public boolean isBarVisible(ItemStack stack) {
+		return UnendingCharge.get(stack) > 0;
+	}
+
+	@Override
+	public int getBarWidth(ItemStack stack) {
+		return UnendingCharge.barWidth(UnendingCharge.get(stack));
+	}
+
+	@Override
+	public int getBarColor(ItemStack stack) {
+		return EchoTuning.CHARGE_BAR_COLOR;
 	}
 
 	@Override
@@ -100,6 +116,23 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 		return out;
 	}
 
+	/** Finds a Totem of Unending in a hand or on the hotbar (where it saves from a fatal blow), or null. */
+	public static @Nullable ItemStack findInHandOrHotbar(Player player) {
+		for (InteractionHand hand : InteractionHand.values()) {
+			if (player.getItemInHand(hand).is(ModItems.TOTEM_OF_UNENDING)) {
+				return player.getItemInHand(hand);
+			}
+		}
+		var inv = player.getInventory();
+		for (int i = 0; i < Inventory.getSelectionSize(); i++) {
+			ItemStack stack = inv.getItem(i);
+			if (stack.is(ModItems.TOTEM_OF_UNENDING)) {
+				return stack;
+			}
+		}
+		return null;
+	}
+
 	/** Finds a Totem of Unending anywhere in the player's inventory (main, offhand, hotbar), or null. */
 	public static @Nullable ItemStack findInInventory(Player player) {
 		if (player.getOffhandItem().is(ModItems.TOTEM_OF_UNENDING)) {
@@ -115,12 +148,12 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 		return null;
 	}
 
-	/** Passive "Unending": a fatal blow sends the player to The Beginning instead (not the void or /kill; Overworld linked). */
+	/** Passive "Unending": a fatal blow sends the player to The Beginning instead (hand or hotbar; not the void or /kill; Overworld linked). */
 	public static boolean trySaveFromDeath(ServerPlayer player, DamageSource killingDamage) {
 		if (BeginningTuning.isBeginning(player.level()) || killingDamage.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			return false;
 		}
-		ItemStack totem = findInInventory(player);
+		ItemStack totem = findInHandOrHotbar(player);
 		if (totem == null || player.getCooldowns().isOnCooldown(totem) || saveCooldownLeft(player) > 0) {
 			return false;
 		}
@@ -131,16 +164,11 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 		}
 		BeginningSanctuary.ensureReady(beginning);
 
-		// Restore minimal health, clear fire and harmful effects, and start the visible cooldown sweep
+		// Last heart, every effect cleared, fire out, visible cooldown sweep
 		player.setHealth(BeginningTuning.UNENDING_SAVE_HEALTH);
+		player.removeAllEffects();
 		player.clearFire();
 		player.resetFallDistance();
-		List<MobEffectInstance> active = List.copyOf(player.getActiveEffects());
-		for (MobEffectInstance effect : active) {
-			if (!effect.getEffect().value().isBeneficial()) {
-				player.removeEffect(effect.getEffect());
-			}
-		}
 		player.getCooldowns().addCooldown(totem, BeginningTuning.UNENDING_SAVE_COOLDOWN_TICKS);
 		player.setAttached(ModAttachments.UNENDING_READY_AT, server.overworld().getGameTime() + BeginningTuning.UNENDING_SAVE_COOLDOWN_TICKS);
 

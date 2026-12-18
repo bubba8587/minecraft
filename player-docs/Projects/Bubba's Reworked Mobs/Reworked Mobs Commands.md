@@ -73,6 +73,7 @@
 - `camp locate <kind>` names the nearest camp of that kind within 6144 blocks and how far away it is. Run `camp locate piglin` in the Nether.
 - `camp list` lists the camps and outposts the game knows about, whether each still has a banner, and how many of its monsters are alive.
 - `camp reset` runs the daily refill check immediately, even with players nearby.
+- `camp haunt` turns every camp within about 96 blocks haunted immediately, whether or not Finality has been reached (see [[Haunted Camps]]).
 - `camp patrol [<kind>] [mounted|foot]` spawns a patrol 12–20 blocks from the player immediately, from the nearest camp of that kind (or the camp whose territory the player is in), regardless of time of day. `mounted` or `foot` chooses riders or walkers (see [[Camp Patrols]]).
 
 ### trader_post

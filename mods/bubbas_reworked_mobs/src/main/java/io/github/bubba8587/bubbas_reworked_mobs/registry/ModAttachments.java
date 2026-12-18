@@ -3,6 +3,8 @@ package io.github.bubba8587.bubbas_reworked_mobs.registry;
 
 import java.util.List;
 
+import io.github.bubba8587.bubbas_reworked_mobs.api.Ghostly;
+import io.github.bubba8587.bubbas_reworked_mobs.camp.CampHaunting;
 import io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites;
 import io.github.bubba8587.bubbas_reworked_mobs.creeper.CreeperPillar;
 import io.github.bubba8587.bubbas_reworked_mobs.creeper.WatcherSpawning;
@@ -44,6 +46,8 @@ public final class ModAttachments {
 			Wisps.FOUND,
 			Meters.METER,
 			Soulfire.SOUL_BURNING,
+			Ghostly.GHOSTLY,
+			CampHaunting.HAUNTED,
 			SpiderLairs.SAVED,
 			TraderPostVisits.SAVED,
 			SpiderTerritories.SAVED);

@@ -28,13 +28,17 @@ public final class ModAttachments {
 	/** On a gathering ring member: its slot (gathering/GatherMotion). */
 	public static final AttachmentType<GatherMotion.RingSlot> RING_SLOT = AttachmentRegistry.create(BubbasTotemsArtifacts.id("ring_slot"),
 			builder -> builder.syncWith(GatherMotion.RingSlot.STREAM_CODEC, AttachmentSyncPredicate.all()));
-	/** On a hostile mob spawned by the Totem of Unending: drops nothing and dissolves on death. */
+	/** Old worlds: on an Apparition, the mob Echoes replaced; one that loads dissolves (thebeginning/EchoSpawner). */
 	public static final AttachmentType<Boolean> APPARITION = AttachmentRegistry.createPersistent(BubbasTotemsArtifacts.id("apparition"),
 			com.mojang.serialization.Codec.BOOL);
 
 	/** On a player: the overworld game tick when their Totem of Unending can save them again (survives relogs and death). */
 	public static final AttachmentType<Long> UNENDING_READY_AT = AttachmentRegistry.create(BubbasTotemsArtifacts.id("unending_ready_at"),
 			builder -> builder.persistent(com.mojang.serialization.Codec.LONG).copyOnDeath());
+
+	/** On the Overworld: the Finality Echo has been met (the first Totem of Unending taken after Finality; once per world). */
+	public static final AttachmentType<Boolean> FINALITY_ECHO_MET = AttachmentRegistry.createPersistent(BubbasTotemsArtifacts.id("finality_echo_met"),
+			com.mojang.serialization.Codec.BOOL);
 
 	private ModAttachments() {
 	}

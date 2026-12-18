@@ -49,6 +49,12 @@ public final class ModComponents {
 					.persistent(io.github.bubba8587.bubbas_totems_artifacts.herding.HerdingWhistle.BoundMount.CODEC)
 					.networkSynchronized(io.github.bubba8587.bubbas_totems_artifacts.herding.HerdingWhistle.BoundMount.STREAM_CODEC).build());
 
+	/** Totem of Unending: its charge, one free placed block each (thebeginning/UnendingCharge). */
+	public static final DataComponentType<Integer> UNENDING_CHARGE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			BubbasTotemsArtifacts.id("unending_charge"),
+			DataComponentType.<Integer>builder().persistent(Codec.intRange(0, io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoTuning.CHARGE_CAPACITY))
+					.networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
 	private ModComponents() {
 	}
 

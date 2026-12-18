@@ -1,13 +1,11 @@
 // dte:C6
 package io.github.bubba8587.bubbas_totems_artifacts.test;
 
-import io.github.bubba8587.bubbas_infused_gems.station.Sockets;
 import io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModBlocks;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemType;
-import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.ApparitionSpawner;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningGates;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningGlimmers;
 import io.github.bubba8587.bubbas_world_tweaks.glimmer.GlimmerEntity;
@@ -16,6 +14,7 @@ import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctua
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningState;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSelfHeal;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSiftHint;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningTuning;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.TheBeginning;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.TotemOfUnendingItem;
@@ -24,6 +23,10 @@ import java.util.UUID;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -36,14 +39,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Server game tests for The Beginning dimension, 14-rune gates, progression state, and Apparitions. */
+/** Server game tests for The Beginning dimension, 14-rune gates and progression state. */
 public class TheBeginningGameTest {
 	/** Core smoke test (wired in BubbasTotemsArtifactsCoreGameTest): a 5x5, 14-rune gate ignites and collapses. */
 	public void fourteenRuneGateIgnitesAndCollapses(GameTestHelper helper) {
@@ -191,6 +192,92 @@ public class TheBeginningGameTest {
 		helper.succeed();
 	}
 
+	/** Owner, 2026-12-18: Unending saves only from a hand or the hotbar, leaves 1 heart and clears every effect. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	public void unendingSavesOnlyFromHandOrHotbar(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		if (BeginningSanctuary.level(level.getServer()) == null) {
+			helper.succeed();
+			return;
+		}
+		BeginningSanctuary.onDimensionLinked(level.getServer(), BeginningTuning.OVERWORLD_ID, helper.absolutePos(BlockPos.ZERO));
+		helper.assertTrue(BeginningTuning.UNENDING_SAVE_HEALTH == 2.0F, "a save should leave exactly 1 heart");
+
+		ServerPlayer hotbar = TestSupport.survivalPlayer(helper);
+		Inventory inv = hotbar.getInventory();
+		inv.setSelectedSlot(0);
+		inv.setItem(Inventory.getSelectionSize() + 11, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+		helper.assertFalse(TotemOfUnendingItem.trySaveFromDeath(hotbar, level.damageSources().generic()), "saved from the main inventory");
+		helper.assertTrue(hotbar.level() == level, "a refused save still moved the player");
+		inv.setItem(Inventory.getSelectionSize() + 11, ItemStack.EMPTY);
+		inv.setItem(5, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+		hotbar.addEffect(new MobEffectInstance(MobEffects.POISON, 400));
+		hotbar.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 400));
+		hotbar.addEffect(new MobEffectInstance(MobEffects.SPEED, 400));
+		helper.assertTrue(TotemOfUnendingItem.trySaveFromDeath(hotbar, level.damageSources().generic()), "not saved from the hotbar");
+		helper.assertTrue(hotbar.getHealth() == BeginningTuning.UNENDING_SAVE_HEALTH, "health after a save: " + hotbar.getHealth());
+		helper.assertTrue(hotbar.getActiveEffects().isEmpty(), "a save left effects on: " + hotbar.getActiveEffects());
+		helper.assertTrue(inv.getItem(5).is(ModItems.TOTEM_OF_UNENDING), "the totem was used up");
+
+		ServerPlayer offhand = TestSupport.survivalPlayer(helper);
+		offhand.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+		helper.assertTrue(TotemOfUnendingItem.trySaveFromDeath(offhand, level.damageSources().generic()), "not saved from the offhand");
+		helper.assertTrue(offhand.getHealth() == BeginningTuning.UNENDING_SAVE_HEALTH, "health after an offhand save: " + offhand.getHealth());
+
+		level.getServer().getPlayerList().remove(hotbar);
+		level.getServer().getPlayerList().remove(offhand);
+		helper.succeed();
+	}
+
+	/** Owner, 2026-12-18: walking out to the end of the south stub shows "SIFT" once per approach, with a cooldown. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 200)
+	public void siftTitleAtTheStubEnd(GameTestHelper helper) {
+		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
+		if (beginning == null) {
+			helper.succeed();
+			return;
+		}
+		BlockPos end = BeginningSiftHint.stubEnd();
+		helper.assertTrue(end.getX() == 0 && end.getZ() > BeginningTuning.PLAZA_RADIUS
+				&& end.getZ() < BeginningTuning.GATE_DISTANCE - BeginningTuning.PLATFORM_HALF
+				&& BeginningSanctuaryBuilder.sanctuaryLayout().containsKey(end), "the stub's end isn't on the south line: " + end);
+		BeginningSanctuary.ensureReady(beginning);
+
+		Vec3 out = new Vec3(end.getX() + 0.5, BeginningTuning.PLAZA_Y + 1, end.getZ() - 3 + 0.5);
+		BlockPos spawn = BeginningSanctuaryBuilder.PLAZA_SPAWN;
+		Vec3 plaza = new Vec3(spawn.getX() + 0.5, spawn.getY() + 0.1, spawn.getZ() + 0.5);
+		ServerPlayer walker = TestSupport.survivalPlayer(helper);
+		ServerPlayer stayer = TestSupport.survivalPlayer(helper);
+		walker.teleportTo(beginning, out.x, out.y, out.z, java.util.Set.of(), 0.0F, 0.0F, false);
+		stayer.teleportTo(beginning, plaza.x, plaza.y, plaza.z, java.util.Set.of(), 0.0F, 0.0F, false);
+
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(beginning.getEntitiesOfClass(ServerPlayer.class, BeginningSiftHint.zone()).contains(walker),
+						"the walker isn't found in the zone"))
+				.thenExecute(() -> {
+					BeginningSiftHint.clear();
+					long t = beginning.getGameTime();
+					List<ServerPlayer> first = BeginningSiftHint.check(beginning, t);
+					helper.assertTrue(first.contains(walker), "no SIFT at the stub's end");
+					helper.assertFalse(first.contains(stayer), "SIFT shown on the plaza");
+					helper.assertFalse(BeginningSiftHint.check(beginning, t + 10).contains(walker), "SIFT repeated while still there");
+					walker.teleportTo(beginning, plaza.x, plaza.y, plaza.z, java.util.Set.of(), 0.0F, 0.0F, false);
+					BeginningSiftHint.check(beginning, t + 20);
+					walker.teleportTo(beginning, out.x, out.y, out.z, java.util.Set.of(), 0.0F, 0.0F, false);
+					helper.assertFalse(BeginningSiftHint.check(beginning, t + 30).contains(walker), "SIFT repeated on a quick return");
+					walker.teleportTo(beginning, plaza.x, plaza.y, plaza.z, java.util.Set.of(), 0.0F, 0.0F, false);
+					BeginningSiftHint.check(beginning, t + 40);
+					walker.teleportTo(beginning, out.x, out.y, out.z, java.util.Set.of(), 0.0F, 0.0F, false);
+					List<ServerPlayer> later = BeginningSiftHint.check(beginning, t + BeginningTuning.SIFT_HINT_COOLDOWN_TICKS + 50);
+					helper.assertTrue(later.contains(walker), "no SIFT on a new approach after the cooldown");
+					helper.assertFalse(later.contains(stayer), "SIFT shown on the plaza after the cooldown");
+					BeginningSiftHint.clear();
+					helper.getLevel().getServer().getPlayerList().remove(walker);
+					helper.getLevel().getServer().getPlayerList().remove(stayer);
+				})
+				.thenSucceed();
+	}
+
 	/** Bug: return spots were world-wide, so one player's pocket gate moved everyone's exit. */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
 	public void returnGatesArePerPlayer(GameTestHelper helper) {
@@ -264,9 +351,12 @@ public class TheBeginningGameTest {
 		beginning.setBlock(plinth.plinthPos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 
 		// A slab placed onto a sanctuary slab (a double slab) comes back and the sanctuary slab stays
-		BlockPos slab = new BlockPos(2, BeginningTuning.PLAZA_Y, -BeginningTuning.PLAZA_RADIUS - 4);
+		BlockPos slab = BeginningSanctuaryBuilder.sanctuaryLayout().entrySet().stream()
+				.filter(e -> e.getValue().getBlock() instanceof SlabBlock && e.getValue().getValue(SlabBlock.TYPE) != SlabType.DOUBLE
+						&& e.getKey().getX() >= -16 && e.getKey().getX() < 16 && e.getKey().getZ() >= -16 && e.getKey().getZ() < 16)
+				.map(java.util.Map.Entry::getKey).findFirst().orElseThrow();
 		BlockState slabState = BeginningSanctuaryBuilder.canonical(slab, false);
-		helper.assertTrue(slabState != null && slabState.getBlock() instanceof SlabBlock, "no sanctuary slab on the bridge's lip: " + slabState);
+		helper.assertTrue(slabState != null && slabState.getBlock() instanceof SlabBlock, "no sanctuary slab: " + slabState);
 		net.minecraft.world.item.Item slabItem = slabState.getBlock().asItem();
 		beginning.setBlock(slab, slabState.setValue(SlabBlock.TYPE, SlabType.DOUBLE), Block.UPDATE_ALL);
 		BeginningSelfHeal.onPlayerPlaced(beginning, slab, player, new ItemStack(slabItem));
@@ -420,7 +510,7 @@ public class TheBeginningGameTest {
 		for (var e : BeginningSanctuaryBuilder.sanctuaryLayout().entrySet()) {
 			BlockState s = e.getValue();
 			if (s.is(Blocks.POINTED_DRIPSTONE) || s.is(Blocks.PEARLESCENT_FROGLIGHT) || s.is(Blocks.IRON_CHAIN) || s.is(Blocks.HANGING_ROOTS)
-					|| s.is(Blocks.WEEPING_VINES) || s.is(Blocks.CHORUS_FLOWER)) {
+					|| s.is(Blocks.WEEPING_VINES) || s.is(Blocks.CHORUS_FLOWER) || s.is(Blocks.END_ROD)) {
 				details++;
 				helper.assertTrue(beginning.getBlockState(e.getKey()).is(s.getBlock()), "a detail popped off at " + e.getKey() + ": "
 						+ beginning.getBlockState(e.getKey()));
@@ -428,18 +518,17 @@ public class TheBeginningGameTest {
 		}
 		helper.assertTrue(details > 10, "only " + details + " details");
 
-		// A player breaking a pier leaves its froglight hanging (no shape update, so nothing pops off or drops) until it heals
-		BlockPos chain = BeginningSanctuaryBuilder.sanctuaryLayout().entrySet().stream()
-				.filter(e -> e.getValue().is(Blocks.IRON_CHAIN) && BeginningSanctuaryBuilder.canonical(e.getKey().above(), false) != null
-						&& !BeginningSanctuaryBuilder.canonical(e.getKey().above(), false).is(Blocks.IRON_CHAIN))
+		// A player breaking what hanging roots hang from leaves them hanging (no shape update, so nothing pops off or drops)
+		BlockPos hanging = BeginningSanctuaryBuilder.sanctuaryLayout().entrySet().stream()
+				.filter(e -> e.getValue().is(Blocks.HANGING_ROOTS) && BeginningSanctuaryBuilder.canonical(e.getKey().above(), false) != null)
 				.map(java.util.Map.Entry::getKey).findFirst().orElseThrow();
-		BlockPos support = chain.above();
+		BlockPos support = hanging.above();
 		BlockState supportState = beginning.getBlockState(support);
-		helper.assertTrue(BeginningSelfHeal.onPlayerBreaking(beginning, support, supportState), "the pier break was not intercepted");
+		helper.assertTrue(BeginningSelfHeal.onPlayerBreaking(beginning, support, supportState), "the support break was not intercepted");
 		beginning.setBlock(support, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-		helper.assertTrue(beginning.getBlockState(chain).is(Blocks.IRON_CHAIN), "the chain fell when its support broke");
+		helper.assertTrue(beginning.getBlockState(hanging).is(Blocks.HANGING_ROOTS), "the roots fell when their support broke");
 		helper.assertTrue(beginning.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-				new net.minecraft.world.phys.AABB(chain).inflate(3)).isEmpty(), "something dropped under the pier");
+				new net.minecraft.world.phys.AABB(hanging).inflate(3)).isEmpty(), "something dropped under the island");
 		beginning.setBlock(support, supportState, Block.UPDATE_ALL);
 		helper.succeed();
 	}
@@ -509,7 +598,7 @@ public class TheBeginningGameTest {
 	}
 
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 80)
-	public void progressionStateAndApparitions(GameTestHelper helper) {
+	public void progressionStateAndFinality(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BeginningState state = BeginningState.get(level.getServer());
 
@@ -553,22 +642,6 @@ public class TheBeginningGameTest {
 			}
 		}
 
-		// 3. Gem-Armored Apparition spawns with socketed Infused Gems and drops nothing
-		Mob apparition = ApparitionSpawner.spawnAt(level, helper.absolutePos(new BlockPos(5, 2, 5)), null);
-		if (apparition == null || !ApparitionSpawner.isApparition(apparition)) {
-			helper.fail(Component.literal("Failed to spawn Apparition"));
-			return;
-		}
-		ItemStack chest = apparition.getItemBySlot(EquipmentSlot.CHEST);
-		if (chest.isEmpty() || Sockets.gems(chest).size() == 0) {
-			helper.fail(Component.literal("Apparition chestplate should be socketed with Infused Gems"));
-			return;
-		}
-		if (apparition.shouldDropExperience()) {
-			helper.fail(Component.literal("Apparition should drop no experience"));
-			return;
-		}
-		apparition.discard();
 		helper.succeed();
 	}
 

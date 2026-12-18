@@ -36,6 +36,19 @@ public final class CampCommand {
 					c.getSource().sendSuccess(() -> Component.literal("Reset " + n + " camp(s)."), true);
 					return n;
 				}))
+				.then(Commands.literal("haunt").executes(c -> {
+					net.minecraft.world.phys.Vec3 at = c.getSource().getPosition();
+					int n = 0;
+					for (CampSite site : CampSites.all(c.getSource().getLevel())) {
+						if (!site.haunted() && site.centre().distToCenterSqr(at) <= CampTuning.AWAY_RANGE * CampTuning.AWAY_RANGE
+								&& CampSites.haunt(c.getSource().getLevel(), site)) {
+							n++;
+						}
+					}
+					int count = n;
+					c.getSource().sendSuccess(() -> Component.literal("Haunted " + count + " camp(s)."), true);
+					return count;
+				}))
 				.then(Commands.literal("patrol").executes(c -> patrol(c, null, null))
 						.then(Commands.argument("kind", net.minecraft.commands.arguments.StringArgument.word()).executes(c -> patrol(c, StringArgumentType.getString(c, "kind"), null))
 								.then(Commands.literal("mounted").executes(c -> patrol(c, StringArgumentType.getString(c, "kind"), true)))

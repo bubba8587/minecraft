@@ -145,11 +145,14 @@ public final class RuneRenderer {
 		return out;
 	}
 
-	/** How lit a carving is this frame: eased toward 1 while its panel is solved or its block is powered, toward 0 otherwise. */
-	private static float lit(ClientLevel level, Runes.Carving c, float step, Map<LitKey, Float> seen) {
+	/**
+	 * How lit a carving is this frame: eased toward 1 while its panel is solved or its block is powered, toward how near the
+	 * viewer is for a weathered gate's rune, toward 0 otherwise.
+	 */
+	private static float lit(ClientLevel level, Runes.Carving c, double distance, float step, Map<LitKey, Float> seen) {
 		LitKey key = new LitKey(c.pos(), c.face());
 		float target = c.lit() || level.hasNeighborSignal(c.pos())
-				|| BeginningTuning.isBeginning(level) ? 1.0F : 0.0F;
+				|| BeginningTuning.isBeginning(level) ? 1.0F : c.glowsNear() ? ChiselTuning.gateGlow(distance) : 0.0F;
 		float was = LIT.getOrDefault(key, target);
 		float now = was < target ? Math.min(target, was + step) : Math.max(target, was - step);
 		if (now > 0.0F) {
@@ -194,7 +197,7 @@ public final class RuneRenderer {
 			corner[a.ordinal()] = (float) (sign > 0 ? low : low + size);
 		}
 		float strength = ChiselTuning.strength(Math.sqrt(distSq));
-		float lit = lit(level, c, step, seen);
+		float lit = lit(level, c, Math.sqrt(distSq), step, seen);
 		float litOpacity = (float) (BeginningTuning.isBeginning(level)
 				? ChiselTuning.BEGINNING_LIT_OPACITY : ChiselTuning.LIT_OPACITY);
 		float ox = (float) (pos.getX() - cam.x);

@@ -60,5 +60,7 @@ public class BubbasTotemsArtifacts implements ModInitializer {
 		io.github.bubba8587.bubbas_totems_artifacts.compat.ScuttlerRunesBridge.initialize();
 		// Cairn offering and enderman kinship, through Reworked Mobs.
 		SleeperHook.get().setUpEndermen(() -> new ItemStack(ModItems.TOTEM_OF_THE_BEGINNING), TotemOfTheEndItem::held);
+		// Haunted camps after Finality, through Reworked Mobs.
+		SleeperHook.get().setUpHauntedCamps(server -> io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningState.get(server).isFinalityUnlocked());
 	}
 }

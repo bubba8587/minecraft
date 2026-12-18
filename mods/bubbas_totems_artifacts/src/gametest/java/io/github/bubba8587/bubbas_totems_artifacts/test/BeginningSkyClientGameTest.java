@@ -93,6 +93,7 @@ public class BeginningSkyClientGameTest implements FabricClientGameTest {
 		shot(context, server, 19.5, BeginningTuning.PLAZA_Y - 8.0, 16.5, 130.0F, -10.0F, "beginningsky-" + sky + "-side");
 		shot(context, server, -33.5, BeginningTuning.PLAZA_Y + 3.0, 0.5, 270.0F, 6.0F, "beginningsky-" + sky + "-from-end");
 		shot(context, server, 14.5, BeginningTuning.PLAZA_Y + 2.0, 22.5, 150.0F, 12.0F, "beginningsky-" + sky + "-south-edge");
+		shot(context, server, 9.5, BeginningTuning.PLAZA_Y - 24.0, 12.5, 145.0F, -62.0F, "beginningsky-" + sky + "-below");
 	}
 
 

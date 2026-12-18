@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"BlockItemPlaceMixin",
+		"BlockItemUnendingMixin",
 		"BrainAccessor",
 		"EndermanKinMixin",
 		"GatherMotionTickMixin",
@@ -14,7 +15,6 @@
 		"LivingEntityUnendingMixin",
 		"MobAccessor",
 		"MobTickMixin",
-		"MonsterApparitionMixin",
 		"PhantomSpawnerMixin",
 		"PlayerKeepingMixin",
 		"ServerExplosionMixin",

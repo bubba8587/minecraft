@@ -135,6 +135,14 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
 - Putting the fire out or breaking it wakes the camp again.
 - This switches a camp off without breaking its banners.
 - A quieted or cleared camp sends no patrols.
+- A haunted camp ignores its fire (see [[#Haunted camps]]).
+
+## Haunted camps
+
+*Main article: [[Haunted Camps]]*
+
+- After the world reaches Finality in The Beginning, every camp turns haunted: white banners with a ring and four spokes, and a ghostly, tougher roster that drops nothing.
+- Break the white banners to clear it for good; a lit campfire no longer quiets it.
 
 ## Pillager outposts
 
@@ -178,6 +186,7 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
 
 ## See also
 
+- [[Haunted Camps]]
 - [[Camp Patrols]]
 - [[Boss Piglin]]
 - [[Monster Spawning]]

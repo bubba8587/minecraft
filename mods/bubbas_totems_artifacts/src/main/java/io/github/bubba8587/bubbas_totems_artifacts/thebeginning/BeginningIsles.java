@@ -120,6 +120,7 @@ final class BeginningIsles {
 		}
 		dissolvingSouth(plan);
 		lip(plan, 0, BeginningTuning.PLAZA_Y, 0, BeginningTuning.PLAZA_RADIUS, true);
+		plazaRods(plan);
 		plazaUnderside(plan);
 		for (BeginningSanctuaryBuilder.CardinalGate gate : BeginningSanctuaryBuilder.GATES) {
 			gateIsland(plan, gate);
@@ -226,20 +227,225 @@ final class BeginningIsles {
 		plan.put(BeginningSanctuaryBuilder.HEART_ALTAR_BASE, Blocks.CHISELED_QUARTZ_BLOCK);
 	}
 
-	/** The plaza's underside: four quartz drums stepping in, the second a glowing glass band, ending in a spire. */
-	private static void plazaUnderside(Plan plan) {
+	/** Upright end rods on the plaza rim, echoing the cairn below: the eight octagon corners and both sides of each bridge mouth. */
+	private static void plazaRods(Plan plan) {
 		int y = BeginningTuning.PLAZA_Y;
 		int r = BeginningTuning.PLAZA_RADIUS;
-		coreTiers(plan, 0, y, 0, new Drum[] {new Drum(r, 2, Drum.PILLARS), new Drum(8, 2, Drum.GLASS),
-				new Drum(5, 2, Drum.PILLARS), new Drum(2, 2, Drum.QUARTZ)}, 6, 4);
-		for (int dx = -r; dx <= r; dx++) {
-			for (int dz = -r; dz <= r; dz++) {
-				if (plazaGlass(dx, dz) && plan.has(new BlockPos(dx, y, dz))) {
-					plan.put(new BlockPos(dx, y - 1, dz), Blocks.SEA_LANTERN);
+		int c = (int) Math.round(r * 1.414) - r;
+		int[][] spots = {{r, c}, {c, r}, {2, r}, {r, 2}};
+		for (int[] spot : spots) {
+			for (int sx : new int[] {-1, 1}) {
+				for (int sz : new int[] {-1, 1}) {
+					BlockPos rim = new BlockPos(sx * spot[0], y, sz * spot[1]);
+					BlockState under = plan.blocks.get(rim);
+					if (under != null && under.is(Blocks.QUARTZ_PILLAR)) {
+						plan.detail(rim.above(), Blocks.END_ROD.defaultBlockState());
+					}
 				}
 			}
 		}
 	}
+
+	/** The plaza's underside: a quartz soffit lit along the glass rays, and an enderman cairn hanging upside down. */
+	private static void plazaUnderside(Plan plan) {
+		int y = BeginningTuning.PLAZA_Y;
+		int r = BeginningTuning.PLAZA_RADIUS;
+		// The soffit: one layer of quartz under the floor, upright pillars round its edge, sea lanterns under the rays
+		for (int dx = -r; dx <= r; dx++) {
+			for (int dz = -r; dz <= r; dz++) {
+				if (!oct(dx, dz, r) || !plan.has(new BlockPos(dx, y, dz))) {
+					continue;
+				}
+				plan.put(new BlockPos(dx, y - 1, dz), plazaGlass(dx, dz) ? Blocks.SEA_LANTERN
+						: octRim(dx, dz, r) ? Blocks.QUARTZ_PILLAR : BODY);
+			}
+		}
+		invertedCairn(plan, y - 2);
+	}
+
+	/**
+	 * An enderman cairn of the chorus form, grown bigger (longer runs, more trunks, branches and splits) by the real
+	 * cairns' grammar (Reworked Mobs' CairnDesign) from a fixed seed, in their End blocks, and hung upside down from
+	 * {@code top}.
+	 */
+	private static void invertedCairn(Plan plan, int top) {
+		// Footing: end stone bricks (end stone at the corners) with a worn rim of slabs, under the soffit
+		for (int dx = -6; dx <= 6; dx++) {
+			for (int dz = -6; dz <= 6; dz++) {
+				BlockPos p = new BlockPos(dx, top, dz);
+				if (oct(dx, dz, 4)) {
+					plan.put(p, octRim(dx, dz, 4) && Math.abs(dx) == Math.abs(dz) ? Blocks.END_STONE : Blocks.END_STONE_BRICKS);
+				} else if (oct(dx, dz, 5)) {
+					Block slab = ((dx + dz) & 1) == 0 ? Blocks.END_STONE_BRICK_SLAB : Blocks.PURPUR_SLAB;
+					plan.put(p, slab.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+				}
+			}
+		}
+		CairnTree tree = new CairnTree(CAIRN_SEED);
+		tree.grow();
+		// Grown upward from y = 0, then turned over under the footing
+		tree.blocks.forEach((pos, state) -> {
+			BlockState flipped = state;
+			if (state.getBlock() instanceof StairBlock) {
+				flipped = state.setValue(StairBlock.HALF, state.getValue(StairBlock.HALF) == Half.TOP ? Half.BOTTOM : Half.TOP);
+			} else if (state.is(Blocks.END_ROD)) {
+				flipped = state.setValue(net.minecraft.world.level.block.EndRodBlock.FACING, Direction.DOWN);
+			}
+			BlockPos at = new BlockPos(pos.getX(), top - 1 - pos.getY(), pos.getZ());
+			if (state.is(Blocks.END_ROD)) {
+				plan.detail(at, flipped);
+			} else {
+				plan.put(at, flipped);
+			}
+		});
+	}
+
+	/** The seed the plaza's cairn grows from (fixed, so every world has the same cairn). */
+	static final long CAIRN_SEED = 0x5EED_CA1FL;
+
+	/** A chorus cairn grown by the real cairns' rules, extended: trunks of pillar runs, knuckles, steps, branches, splits. */
+	private static final class CairnTree {
+		private static final Direction[] HORIZONTAL = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+		final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
+		private final net.minecraft.util.RandomSource random;
+		private boolean glassHung;
+
+		CairnTree(long seed) {
+			random = net.minecraft.util.RandomSource.create(seed);
+		}
+
+		void grow() {
+			// The main trunk in the middle; eight more round it in mirrored pairs, leaning outward as they descend.
+			// Every trunk starts one block up, in the footing's layer, so it meets the footing or the soffit face to face.
+			trunk(new BlockPos(0, -1, 0), 29, 3, null, 0, null);
+			int[][] starts = {{7, 1}, {-7, -1}, {1, -7}, {-1, 7}, {6, -6}, {-6, 6}, {6, 6}, {-6, -6}};
+			int[] heights = {22, 22, 20, 20, 15, 15, 13, 13};
+			for (int i = 0; i < starts.length; i++) {
+				int x = starts[i][0], z = starts[i][1];
+				Direction lean = Math.abs(x) >= Math.abs(z) ? (x > 0 ? Direction.EAST : Direction.WEST) : (z > 0 ? Direction.SOUTH : Direction.NORTH);
+				trunk(new BlockPos(x, -1, z), heights[i], 8, null, 1, lean);
+			}
+		}
+
+		private boolean free(BlockPos p) {
+			return !blocks.containsKey(p) && Math.max(Math.abs(p.getX()), Math.abs(p.getZ())) <= 16;
+		}
+
+		private boolean put(BlockPos p, BlockState s) {
+			if (!free(p)) {
+				return false;
+			}
+			blocks.put(p.immutable(), s);
+			return true;
+		}
+
+		private static BlockState pillar(Direction.Axis axis) {
+			return Blocks.PURPUR_PILLAR.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
+		}
+
+		/** One trunk: pillar runs of 2-4, a purpur knuckle, a sideways step on upside-down stairs; branches and splits. */
+		private void trunk(BlockPos start, int height, int wander, Direction last, int depth, Direction lean) {
+			BlockPos column = start;
+			int y = start.getY();
+			int end = start.getY() + height;
+			while (true) {
+				int run = 2 + random.nextInt(3);
+				for (int i = 0; i < run && y < end - 1; i++, y++) {
+					if (!put(column.atY(y), pillar(Direction.Axis.Y))) {
+						return;
+					}
+				}
+				BlockPos knuckle = column.atY(y);
+				if (!put(knuckle, Blocks.PURPUR_BLOCK.defaultBlockState())) {
+					return;
+				}
+				Direction step = y >= end - 1 ? null : pickStep(knuckle, last, start, wander, lean);
+				if (step == null) {
+					put(knuckle.above(), Blocks.END_ROD.defaultBlockState());
+					return;
+				}
+				if (y - start.getY() > 1 && random.nextFloat() < 0.85F) {
+					branch(knuckle, step);
+				}
+				// A split: a smaller trunk leaves the knuckle on the other side and climbs on its own
+				if (depth < 2 && y - start.getY() > 3 && end - y > 6 && random.nextFloat() < 0.4F) {
+					Direction side = step.getClockWise();
+					BlockPos splitAt = knuckle.relative(side);
+					if (free(splitAt) && free(splitAt.above())) {
+						put(splitAt, Blocks.PURPUR_STAIRS.defaultBlockState().setValue(StairBlock.FACING, side.getOpposite()).setValue(StairBlock.HALF, Half.TOP));
+						trunk(splitAt.above(), (end - y) / 2 + 2, 3, side, depth + 1, side);
+					}
+				}
+				BlockPos next = knuckle.relative(step);
+				if (!put(next, Blocks.PURPUR_STAIRS.defaultBlockState().setValue(StairBlock.FACING, step.getOpposite()).setValue(StairBlock.HALF, Half.TOP))) {
+					return;
+				}
+				column = next;
+				last = step;
+				y++;
+			}
+		}
+
+		/** A sideways step that doesn't double back, stays within {@code wander} of the trunk's start, onto free blocks; leaning first. */
+		private Direction pickStep(BlockPos knuckle, Direction last, BlockPos start, int wander, Direction lean) {
+			int offset = random.nextInt(4);
+			if (lean != null && random.nextFloat() < 0.85F) {
+				// Lean outward first, as the real cairns' leaning form does
+				offset = java.util.Arrays.asList(HORIZONTAL).indexOf(lean);
+			}
+			for (int i = 0; i < 4; i++) {
+				Direction d = HORIZONTAL[(offset + i) % 4];
+				if (last != null && d == last.getOpposite()) {
+					continue;
+				}
+				BlockPos next = knuckle.relative(d);
+				if (Math.abs(next.getX() - start.getX()) > wander || Math.abs(next.getZ() - start.getZ()) > wander) {
+					continue;
+				}
+				if (free(next) && free(next.above()) && free(next.above(2))) {
+					return d;
+				}
+			}
+			return null;
+		}
+
+		/** An arm of 1-4 out of a knuckle, rising 0-2 to an end rod flower; one glass pane hangs under the first. */
+		private void branch(BlockPos knuckle, Direction step) {
+			int offset = random.nextInt(4);
+			for (int i = 0; i < 4; i++) {
+				Direction d = HORIZONTAL[(offset + i) % 4];
+				if (d == step) {
+					continue;
+				}
+				int length = 1 + random.nextInt(4);
+				BlockPos end = knuckle.relative(d, length);
+				boolean clear = free(end) && free(end.above()) && free(end.above(2));
+				for (int k = 1; k < length; k++) {
+					clear &= free(knuckle.relative(d, k));
+				}
+				if (!clear) {
+					continue;
+				}
+				for (int k = 1; k < length; k++) {
+					put(knuckle.relative(d, k), pillar(d.getAxis()));
+				}
+				put(end, Blocks.PURPUR_BLOCK.defaultBlockState());
+				BlockPos tip = end;
+				int rise = random.nextInt(3);
+				for (int r = 0; r < rise && free(tip.above()); r++) {
+					tip = tip.above();
+					put(tip, pillar(Direction.Axis.Y));
+				}
+				put(tip.above(), Blocks.END_ROD.defaultBlockState());
+				if (!glassHung && free(end.below()) && end.getY() > 0) {
+					put(end.below(), Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.PURPLE).defaultBlockState());
+					glassHung = true;
+				}
+				return;
+			}
+		}
+	}
+
 
 	/** One drum of a core underside: a vertical wall of this radius and height, of pillars, glass over light, or quartz. */
 	private record Drum(int radius, int height, int kind) {
@@ -297,9 +503,27 @@ final class BeginningIsles {
 		return (i >= 5 && i <= 7) || (i >= 12 && i <= 15) || (i >= 19 && i <= 23);
 	}
 
-	/** A gate bridge's lamp steps: one in the middle of each visible segment. */
+	/** The first and last step of the visible piece a gate bridge step belongs to (the plaza's rim excluded). */
+	static int[] pieceOf(int step) {
+		int end = BeginningTuning.GATE_DISTANCE - BeginningTuning.PLATFORM_HALF - 1;
+		int lo = step, hi = step;
+		while (lo - 1 > BeginningTuning.PLAZA_RADIUS && !isGapStep(lo - 1)) {
+			lo--;
+		}
+		while (hi + 1 <= end && !isGapStep(hi + 1)) {
+			hi++;
+		}
+		return new int[] {lo, hi};
+	}
+
+	/** A gate bridge's lamp steps: the middle of each visible piece (both middle steps of an even one). */
 	static boolean isLampStep(int step) {
-		return step == 13 || step == 20 || step == 26;
+		if (isGapStep(step) || step <= BeginningTuning.PLAZA_RADIUS) {
+			return false;
+		}
+		int[] piece = pieceOf(step);
+		int twice = piece[0] + piece[1];
+		return 2 * step == twice || 2 * step == twice - 1 || 2 * step == twice + 1;
 	}
 
 	/**
@@ -310,7 +534,7 @@ final class BeginningIsles {
 		return (step >= 16 && step <= 17) || (step >= 22 && step <= 24) || (step >= 28 && step <= 31);
 	}
 
-	/** One 3-wide slice of a bridge: a thin quartz deck with a half-block lip, a glass lamp over a tucked-in sea lantern. */
+	/** One 3-wide slice of a bridge: a quartz deck with pillar edges, a glass lamp at the piece's middle, a keel and gap posts. */
 	private static void bridgeSlice(Plan plan, Direction out, int step, Identifier dim) {
 		int y = BeginningTuning.PLAZA_Y;
 		BlockPos c = new BlockPos(out.getStepX() * step, y, out.getStepZ() * step);
@@ -322,23 +546,34 @@ final class BeginningIsles {
 			return;
 		}
 		boolean lamp = isLampStep(step);
-		BlockState edge = Blocks.QUARTZ_PILLAR.defaultBlockState().setValue(RotatedPillarBlock.AXIS, out.getAxis());
+		BlockState along = Blocks.QUARTZ_PILLAR.defaultBlockState().setValue(RotatedPillarBlock.AXIS, out.getAxis());
 		for (int side = -1; side <= 1; side++) {
-			BlockPos p = c.relative(right, side);
-			if (side == 0) {
-				plan.put(p, lamp ? GLOW_GLASS : FIELD);
-				if (lamp) {
-					plan.put(p.below(), Blocks.SEA_LANTERN);
-				}
-			} else {
-				// Edges: quartz pillars laid along the bridge, chiseled where the lamp is and where a piece ends
-				boolean mark = lamp || isGapStep(step - 1) || isGapStep(step + 1);
-				plan.put(p, mark ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : edge);
-			}
+			plan.put(c.relative(right, side), side == 0 ? (lamp ? GLOW_GLASS.defaultBlockState() : FIELD.defaultBlockState()) : along);
 		}
-		if (step > BeginningTuning.PLAZA_RADIUS) {
+		if (step <= BeginningTuning.PLAZA_RADIUS) {
+			return;
+		}
+		int[] piece = pieceOf(step);
+		boolean first = step == piece[0], last = step == piece[1];
+		boolean gapBefore = first && isGapStep(step - 1), gapAfter = last && isGapStep(step + 1);
+		// Keel: a molding under each edge, a quartz keel under the middle stepping in at the piece's ends, the lamp's
+		// light set in it, and chiseled posts with end rods framing each gap
+		Direction toMiddle = gapBefore || first ? out : out.getOpposite();
+		boolean end = first || last;
+		for (int side : new int[] {-1, 1}) {
+			Direction in = side > 0 ? right.getOpposite() : right;
+			plan.put(c.relative(right, side).below(), stair(FIELD_STAIRS, in, Half.TOP));
+		}
+		plan.put(c.below(), lamp ? Blocks.SEA_LANTERN.defaultBlockState()
+				: end ? stair(FIELD_STAIRS, toMiddle, Half.TOP) : BODY.defaultBlockState());
+		if (!end) {
+			plan.put(c.below(2), Blocks.QUARTZ_PILLAR.defaultBlockState().setValue(RotatedPillarBlock.AXIS, out.getAxis()));
+		}
+		if (gapBefore || gapAfter) {
 			for (int side : new int[] {-2, 2}) {
-				plan.put(c.relative(right, side), FIELD_SLAB);
+				BlockPos post = c.relative(right, side);
+				plan.put(post, Blocks.CHISELED_QUARTZ_BLOCK);
+				plan.detail(post.above(), Blocks.END_ROD.defaultBlockState());
 			}
 		}
 	}
@@ -652,22 +887,34 @@ final class BeginningIsles {
 				}
 				continue;
 			}
-			boolean lamp = i % 5 == 2;
+			// The piece this step belongs to, between gaps: its lamp sits at its middle
+			int lo = i, hi = i;
+			while (lo > 0 && !isFinalityGap(lo - 1)) {
+				lo--;
+			}
+			while (hi < totalSteps && !isFinalityGap(hi + 1)) {
+				hi++;
+			}
+			boolean lamp = 2 * i == lo + hi || 2 * i == lo + hi - 1 || 2 * i == lo + hi + 1;
+			boolean gapEnd = (i == lo && lo > 0) || (i == hi && hi < totalSteps);
 			for (int side = -1; side <= 1; side++) {
 				BlockPos pos = new BlockPos(side, y, z);
 				plan.put(pos, side == 0 ? (lamp ? GLOW_GLASS.defaultBlockState() : FIELD.defaultBlockState())
-						: lamp ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState()
 						: Blocks.QUARTZ_PILLAR.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
 				if (side == 0 && rises) {
 					plan.put(pos.above(), stair(FIELD_STAIRS, Direction.NORTH, Half.BOTTOM));
 				}
-				if (side == 0 && lamp) {
-					plan.put(pos.below(), Blocks.SEA_LANTERN);
+				if (side == 0) {
+					plan.put(pos.below(), lamp ? Blocks.SEA_LANTERN.defaultBlockState() : BODY.defaultBlockState());
+				} else {
+					plan.put(pos.below(), stair(FIELD_STAIRS, side > 0 ? Direction.WEST : Direction.EAST, Half.TOP));
 				}
 			}
-			if (i > 2 && !rises) {
-				plan.put(new BlockPos(-2, y, z), FIELD_SLAB);
-				plan.put(new BlockPos(2, y, z), FIELD_SLAB);
+			if (gapEnd && !rises) {
+				for (int side : new int[] {-2, 2}) {
+					plan.put(new BlockPos(side, y, z), Blocks.CHISELED_QUARTZ_BLOCK);
+					plan.detail(new BlockPos(side, y + 1, z), Blocks.END_ROD.defaultBlockState());
+				}
 			}
 		}
 

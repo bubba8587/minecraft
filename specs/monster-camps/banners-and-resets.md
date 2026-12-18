@@ -26,7 +26,7 @@ Part of the [Reworked Mobs: monster camps spec](README.md).
 
 - **A lit campfire (or soul campfire) anywhere in a camp's area disables it** while it burns: the roster doesn't appear and the camp doesn't reset. This is the fire ward idea (`specs/undead/fire-ward.md`) applied to the whole camp, and the way to shut a camp down **without breaking its banners**.
 - Put the fire out (water, shovel) or break it, and the camp works again.
-- It only quiets camps whose mobs fear fire (all of ours do).
+- It only quiets camps whose mobs fear fire (all of ours do). A haunted camp (after Finality, [haunted camps](haunted.md)) ignores its fire.
 - Camps generate with their own campfire **unlit**, so they never quiet themselves.
 - Checked from the area's block entities, like the banners; saved as `quiet` on the camp.
 

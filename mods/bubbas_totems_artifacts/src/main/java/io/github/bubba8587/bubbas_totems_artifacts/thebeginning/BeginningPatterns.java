@@ -149,6 +149,19 @@ public final class BeginningPatterns {
 		return i;
 	}
 
+	/** A frame's horizontal axis when its face looks toward {@code front}. */
+	public static Direction.Axis axisFacing(Direction front) {
+		return front.getAxis() == Direction.Axis.Z ? Direction.Axis.X : Direction.Axis.Z;
+	}
+
+	/**
+	 * Rune slot holding pattern rune {@code i} so the pattern reads left to right from the {@code front} side:
+	 * mirrored when the viewer's right runs against u.
+	 */
+	public static int slotReadFrom(Direction front, int i) {
+		return front.getCounterClockWise().getAxisDirection() == Direction.AxisDirection.NEGATIVE ? mirrorSlot(i) : i;
+	}
+
 	/** The two faces perpendicular to a frame's horizontal axis. */
 	public static Direction[] facesFor(Direction.Axis axis) {
 		return axis == Direction.Axis.X

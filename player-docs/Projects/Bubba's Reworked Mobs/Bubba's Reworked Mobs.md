@@ -143,7 +143,7 @@ side: client and server
 
 ## Monster camps
 
-*Main articles: [[Monster Camps]], [[Camp Patrols]]*
+*Main articles: [[Monster Camps]], [[Camp Patrols]], [[Haunted Camps]]*
 
 - Dark camps of skeletons, zombies, husks, strays, Frostbites or bogged, each with a leader.
 - Breaking every banner clears a camp permanently; leaving one lets it refill; a lit fire quiets it.
@@ -151,6 +151,7 @@ side: client and server
 - Bigger camps keep a stable of mounts.
 - Chests by the fire, in the underground room, in winding towers and in skull rocks hold better loot, in that order.
 - Pillager outposts work like camps: a captain and 6 pillagers instead of endless spawning, and their banners are the key.
+- After Finality in The Beginning (Bubba's Totems & Artifacts), every camp turns haunted: white banners, a ghostly, tougher roster that drops nothing, and a fire that no longer quiets it (see [[Haunted Camps]]).
 - In the Nether, piglin brute outposts with hoglin pens and a portal room stand in crimson forests and the Nether wastes; bigger ones have a [[Boss Piglin]] on a throne.
 
 ## Trader posts

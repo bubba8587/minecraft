@@ -1,7 +1,7 @@
 <!-- dte:C1,B15,B17,B21 -->
 # Reworked Mobs: monster camps (spec)
 
-**Status: built.** Camps (mini dungeons since 2026-11-29), banner keys, leaders, daily resets, a lit fire quiets a camp, shade and the underground room, layout variety and big pieces, pillager outposts, maps from cartographers, Nether outposts (the piglin kind) and trader posts (a wandering trader's market square: not a monster camp, but it shares the camps' structure machinery).
+**Status: built.** Camps (mini dungeons since 2026-11-29), haunted camps after Finality, banner keys, leaders, daily resets, a lit fire quiets a camp, shade and the underground room, layout variety and big pieces, pillager outposts, maps from cartographers, Nether outposts (the piglin kind) and trader posts (a wandering trader's market square: not a monster camp, but it shares the camps' structure machinery).
 
 The owner's design started from the idea in `docs/research/camps-blood-moon-idea.md`; decisions made since win where they differ: the 15 % spawn cut stays, and there is **no blood moon** (owner).
 
@@ -27,6 +27,7 @@ The owner's design started from the idea in `docs/research/camps-blood-moon-idea
 - [How common, and maps](placement-and-maps.md): the structure set, biomes, measured density; cartographer maps to camps, crypt yards and Fabricators.
 - [Nether outposts](nether-outposts.md): the piglin kind under the Nether ceiling.
 - [Trader posts](trader-posts.md): a wandering trader's market square and its arrival.
+- [Haunted camps](haunted.md): the NG+ layer after The Beginning's Finality: white Beginning banners, a ghostly, tougher roster that drops nothing, the fire no longer quiets it, Unending charge per ghost.
 - [Commands, builder's choices, code](commands-and-code.md).
 - [Milestone test objectives](tests.md).
 

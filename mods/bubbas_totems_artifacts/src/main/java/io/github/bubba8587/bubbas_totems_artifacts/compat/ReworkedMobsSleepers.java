@@ -95,6 +95,11 @@ final class ReworkedMobsSleepers implements SleeperHook {
 	}
 
 	@Override
+	public void setUpHauntedCamps(Predicate<net.minecraft.server.MinecraftServer> finality) {
+		io.github.bubba8587.bubbas_reworked_mobs.api.HauntedCamps.awakenWhen(finality);
+	}
+
+	@Override
 	public double nearestSleeperSqr(Level level, Vec3 centre, double range) {
 		return Sleepers.nearestSqr(level, centre, range);
 	}
@@ -144,5 +149,20 @@ final class ReworkedMobsSleepers implements SleeperHook {
 		} catch (LinkageError e) {
 			return false;
 		}
+	}
+
+	@Override
+	public void markGhostly(Entity entity) {
+		io.github.bubba8587.bubbas_reworked_mobs.api.Ghostly.mark(entity);
+	}
+
+	@Override
+	public boolean isGhostly(Entity entity) {
+		return io.github.bubba8587.bubbas_reworked_mobs.api.Ghostly.isGhostly(entity);
+	}
+
+	@Override
+	public void ghostlyBurst(ServerLevel level, Entity entity) {
+		io.github.bubba8587.bubbas_reworked_mobs.api.Ghostly.burst(level, entity);
 	}
 }

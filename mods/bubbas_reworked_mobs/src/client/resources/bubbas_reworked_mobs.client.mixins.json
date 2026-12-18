@@ -11,6 +11,7 @@
 		"DrownedRendererMixin",
 		"EntityRenderDispatcherAccessor",
 		"EntityRenderStateMeterMixin",
+		"GhostlyRenderMixin",
 		"GrabbedHintMixin",
 		"GravestoneEditScreenMixin",
 		"HeldVictimPoseMixin",

@@ -174,7 +174,7 @@ public final class CampPatrols {
 
 	/** Whether a camp owns territory: an overworld camp, armed, not quieted by a fire. */
 	public static boolean ownsTerritory(CampSite site) {
-		return site.kind != null && !site.kind.nether() && site.armed && !site.quiet;
+		return site.kind != null && !site.kind.nether() && site.armed && !site.quieted();
 	}
 
 	/** The nearest camp whose territory holds {@code pos}, or null. Natural camps round it are registered first. */
@@ -326,6 +326,9 @@ public final class CampPatrols {
 		if (!members.isEmpty()) {
 			CampPatrolGoal.setTarget(members.getFirst(), target); // followers get the leader's steps
 		}
+		if (site.haunted) {
+			members.forEach(mob -> CampHaunting.appear(level, mob));
+		}
 		site.patrol = new CampSite.Patrol(members.stream().map(Entity::getUUID).toList(), level.getGameTime());
 		CampSites.save(level);
 		return members;
@@ -355,7 +358,7 @@ public final class CampPatrols {
 		}
 		if (leader) {
 			mob.addTag(CampTuning.PATROL_LEADER_TAG);
-			mob.setItemSlot(EquipmentSlot.OFFHAND, CampBanners.item(kind, level.registryAccess()));
+			mob.setItemSlot(EquipmentSlot.OFFHAND, site.haunted ? CampHaunting.banner(level.registryAccess()) : CampBanners.item(kind, level.registryAccess()));
 			mob.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
 			mob.setCanPickUpLoot(false);
 		}
@@ -396,6 +399,9 @@ public final class CampPatrols {
 		CampRoster.finalizeGrownOnFoot(level, mob, at, EntitySpawnReason.PATROL);
 		mob.addTag(CampTuning.PATROL_TAG);
 		mob.addTag(CampTuning.PATROL_TAG + ":" + site.id);
+		if (site.haunted) {
+			CampHaunting.mark(mob);
+		}
 		return mob;
 	}
 
@@ -404,7 +410,7 @@ public final class CampPatrols {
 	/** A patrol leader died: it drops a map of its camp (not its banner). */
 	public static void died(LivingEntity entity) {
 		if (!(entity instanceof Mob mob) || !mob.entityTags().contains(CampTuning.PATROL_LEADER_TAG) || !(mob.level() instanceof ServerLevel level)
-				|| !level.getGameRules().get(GameRules.MOB_DROPS)) {
+				|| !level.getGameRules().get(GameRules.MOB_DROPS) || CampHaunting.isHaunted(mob)) {
 			return;
 		}
 		if (level.getRandom().nextFloat() < CampTuning.PATROL_MAP_CHANCE) {

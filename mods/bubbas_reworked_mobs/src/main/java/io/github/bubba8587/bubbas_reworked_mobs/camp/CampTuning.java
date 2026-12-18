@@ -124,6 +124,18 @@ public final class CampTuning {
 	public static final float CLEARED_VOLUME = 3.0F;
 	public static final int CLEARED_SOULS = 30;
 	public static final double CLEARED_RING = 2.0;
+	/** Haunted camps: the cue when a camp turns haunted (volume, white glints rising at its centre). */
+	public static final float HAUNT_VOLUME = 3.0F;
+	public static final int HAUNT_GLINTS = 40;
+	/** Haunted camps: the chance per check (one second) a camp whispers. */
+	public static final float HAUNT_WHISPER_CHANCE = 1.0F / 12.0F;
+	public static final float HAUNT_WHISPER_VOLUME = 1.5F;
+	/** Haunted members: max health x1.5 (a zombie 20 to 30), +2 attack damage (3 to 5 on Normal), x1.1 speed. Look and toughness only, no new moves. */
+	public static final double HAUNTED_HEALTH = 0.5;
+	public static final double HAUNTED_DAMAGE = 2.0;
+	public static final double HAUNTED_SPEED = 0.1;
+	/** Haunted camps: banner spots remembered per camp (the most any camp has is 8, an outpost's tower). */
+	public static final int HAUNT_KEY_SPOTS = 16;
 	/** Pillager outposts: pillagers on the roster besides the captain, and how many of them keep watch on the tower top. */
 	public static final int OUTPOST_ROSTER = 6;
 	public static final int OUTPOST_LOOKOUTS = 2;

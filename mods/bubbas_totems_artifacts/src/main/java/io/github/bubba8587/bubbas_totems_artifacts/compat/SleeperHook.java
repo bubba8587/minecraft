@@ -20,6 +20,10 @@ public interface SleeperHook {
 		return Holder.HOOK;
 	}
 
+	/** Reworked Mobs' camps turn haunted once {@code finality} holds. */
+	default void setUpHauntedCamps(Predicate<net.minecraft.server.MinecraftServer> finality) {
+	}
+
 	/** Takes {@code points} off the disturbance meter of sleepers within {@code radius} (a held totem's pulse). */
 	default void calm(ServerLevel level, Vec3 centre, double radius, float points) {
 	}
@@ -97,6 +101,19 @@ public interface SleeperHook {
 	default boolean placeSittingSleeper(net.minecraft.world.level.LevelAccessor level, BlockPos pos, net.minecraft.core.Direction facing,
 			java.util.Map<net.minecraft.world.entity.EquipmentSlot, ItemStack> gear) {
 		return false;
+	}
+
+	/** Gives an entity Reworked Mobs' ghostly white look (api/Ghostly): pale, see-through, lit, white motes, a burst on death. */
+	default void markGhostly(Entity entity) {
+	}
+
+	/** Whether an entity has the ghostly look. */
+	default boolean isGhostly(Entity entity) {
+		return false;
+	}
+
+	/** The ghostly burst of white wisps where an entity stands (what a ghostly entity shows on death). */
+	default void ghostlyBurst(ServerLevel level, Entity entity) {
 	}
 
 	final class Holder {

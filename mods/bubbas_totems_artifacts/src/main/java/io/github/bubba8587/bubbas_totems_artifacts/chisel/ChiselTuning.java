@@ -28,6 +28,9 @@ public final class ChiselTuning {
 	public static final double LIP = 0.08;
 	/** Seconds a rune takes to light up or go out. */
 	public static final float LIGHT_SECONDS = 0.5F;
+	/** A Weathered Ruined Gate's runes wake as a player nears: unlit beyond GATE_GLOW_FAR blocks, fully lit by GATE_GLOW_NEAR. */
+	public static final double GATE_GLOW_FAR = 24.0;
+	public static final double GATE_GLOW_NEAR = 8.0;
 	/** Runes are at full strength out to this many blocks, then fade to nothing by DRAW_RANGE (no pop). */
 	public static final double FADE_START = 48.0;
 	/** Runes farther than this aren't drawn. */
@@ -50,5 +53,17 @@ public final class ChiselTuning {
 		}
 		double t = (distance - FADE_START) / (DRAW_RANGE - FADE_START);
 		return (float) (1.0 - t * t * (3.0 - 2.0 * t));
+	}
+
+	/** How lit a Weathered Ruined Gate's rune is with a player this far off (0..1): 0 beyond GATE_GLOW_FAR, 1 within GATE_GLOW_NEAR, smoothstep between. */
+	public static float gateGlow(double distance) {
+		if (distance <= GATE_GLOW_NEAR) {
+			return 1.0F;
+		}
+		if (distance >= GATE_GLOW_FAR) {
+			return 0.0F;
+		}
+		double t = (GATE_GLOW_FAR - distance) / (GATE_GLOW_FAR - GATE_GLOW_NEAR);
+		return (float) (t * t * (3.0 - 2.0 * t));
 	}
 }

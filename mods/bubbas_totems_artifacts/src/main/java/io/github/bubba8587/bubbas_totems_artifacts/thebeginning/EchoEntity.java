@@ -1,0 +1,421 @@
+// dte:C6,B17,B22
+package io.github.bubba8587.bubbas_totems_artifacts.thebeginning;
+
+import java.util.EnumSet;
+import java.util.SplittableRandom;
+import java.util.UUID;
+
+import io.github.bubba8587.bubbas_totems_artifacts.compat.SleeperHook;
+import io.github.bubba8587.bubbas_totems_artifacts.shared.ai.Every;
+import io.github.bubba8587.bubbas_totems_artifacts.warding.Wards;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * An Echo (specs/totems-artifacts/echoes.md): a ghostly copy of the player carrying the Totem of Unending, in their
+ * skin and armour. It creeps up; stared at, it vanishes and comes back behind them, and then it fights.
+ */
+public class EchoEntity extends Monster implements EchoMind.Body {
+	private static final EntityDataAccessor<ResolvableProfile> DATA_PROFILE = SynchedEntityData.defineId(EchoEntity.class,
+			EntityDataSerializers.RESOLVABLE_PROFILE);
+	private static final EntityDataAccessor<Boolean> DATA_HIDDEN = SynchedEntityData.defineId(EchoEntity.class, EntityDataSerializers.BOOLEAN);
+	/** Vanilla's combat test (no creative or spectator carriers, not in peaceful), without sight or invisibility. */
+	private static final TargetingConditions FAIR = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
+	private static final net.minecraft.resources.Identifier QUARTZ_SWORD = net.minecraft.resources.Identifier.fromNamespaceAndPath("bubbas_reworked_mining", "quartz_sword");
+	private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+	private @Nullable EchoMind mind;
+	private @Nullable UUID carrierId;
+	private @Nullable Vec3 anchor;
+	private boolean waiting;
+	private boolean hurtThisTick;
+	private boolean landedThisTick;
+	private boolean warded;
+	private final Every wardCheck;
+	private final Every repath;
+
+	public EchoEntity(EntityType<? extends EchoEntity> type, Level level) {
+		super(type, level);
+		this.wardCheck = new Every(EchoTuning.WARD_CHECK_TICKS, new SplittableRandom(this.getRandom().nextLong()));
+		this.repath = new Every(10, new SplittableRandom(this.getRandom().nextLong()));
+		this.xpReward = 0;
+		for (EquipmentSlot slot : EquipmentSlot.values()) {
+			this.setDropChance(slot, 0.0F);
+		}
+	}
+
+	public static AttributeSupplier.Builder createAttributes() {
+		return Monster.createMonsterAttributes()
+				.add(Attributes.MAX_HEALTH, EchoTuning.HEALTH)
+				.add(Attributes.ATTACK_DAMAGE, EchoTuning.ATTACK_DAMAGE)
+				.add(Attributes.MOVEMENT_SPEED, EchoTuning.MOVEMENT_SPEED)
+				.add(Attributes.ARMOR, EchoTuning.BASE_ARMOR)
+				.add(Attributes.KNOCKBACK_RESISTANCE, EchoTuning.KNOCKBACK_RESISTANCE)
+				.add(Attributes.FOLLOW_RANGE, EchoTuning.FOLLOW_RANGE);
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder entityData) {
+		super.defineSynchedData(entityData);
+		entityData.define(DATA_PROFILE, ResolvableProfile.Static.EMPTY);
+		entityData.define(DATA_HIDDEN, false);
+	}
+
+	@Override
+	protected void registerGoals() {
+		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(1, new HoldGoal());
+		this.goalSelector.addGoal(2, new FightGoal());
+	}
+
+	// --- set-up ---
+
+	/** Makes it the carrier's Echo: their skin, a copy of their armour (trims, glint and gems), the quartz sword, the glow. */
+	public void mirror(ServerPlayer carrier) {
+		this.carrierId = carrier.getUUID();
+		this.entityData.set(DATA_PROFILE, ResolvableProfile.createResolved(carrier.getGameProfile()));
+		for (EquipmentSlot slot : ARMOR) {
+			this.setItemSlot(slot, carrier.getItemBySlot(slot).copy());
+		}
+		this.setItemSlot(EquipmentSlot.MAINHAND, sword());
+		for (EquipmentSlot slot : EquipmentSlot.values()) {
+			this.setDropChance(slot, 0.0F);
+		}
+		SleeperHook.get().markGhostly(this);
+		this.setPersistenceRequired();
+	}
+
+	/** Reworked Mining's quartz sword, for the look (the Echo's damage is its own). */
+	public static ItemStack sword() {
+		return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(QUARTZ_SWORD));
+	}
+
+	/** The Finality Echo: it waits, watching, until its carrier moves {@link EchoTuning#LEAVE_DISTANCE} from {@code spot}. */
+	public void waitAt(Vec3 spot) {
+		this.waiting = true;
+		this.anchor = spot;
+		this.mind = null;
+	}
+
+	public ResolvableProfile profile() {
+		return this.entityData.get(DATA_PROFILE);
+	}
+
+	public boolean isHidden() {
+		return this.entityData.get(DATA_HIDDEN);
+	}
+
+	public @Nullable UUID carrierId() {
+		return this.carrierId;
+	}
+
+	/** Its mind, server side (made on first use, so a waiting Echo starts waiting). */
+	public EchoMind mind() {
+		if (this.mind == null) {
+			this.mind = new EchoMind(this, new SplittableRandom(this.getRandom().nextLong()), this, this.waiting);
+		}
+		return this.mind;
+	}
+
+	private @Nullable ServerPlayer carrier() {
+		if (this.carrierId == null || !(this.level() instanceof ServerLevel level)) {
+			return null;
+		}
+		Player player = level.getPlayerByUUID(this.carrierId);
+		return player instanceof ServerPlayer sp ? sp : null;
+	}
+
+	// --- the mind's tick ---
+
+	@Override
+	protected void customServerAiStep(ServerLevel level) {
+		super.customServerAiStep(level);
+		EchoMind mind = mind();
+		if (mind.is(EchoMind.State.GONE)) {
+			return;
+		}
+		if (this.isPassenger()) {
+			this.stopRiding();
+		}
+		ServerPlayer carrier = carrier();
+		// The Finality Echo in The Beginning follows its carrier anywhere there (a void rescue included): no distance limit
+		boolean bound = this.waiting && BeginningTuning.isBeginning(level);
+		boolean valid = carrier != null && carrier.isAlive() && carrier.level() == level && FAIR.test(level, this, carrier)
+				&& (bound || this.distanceToSqr(carrier) <= EchoTuning.LOSE_RANGE * EchoTuning.LOSE_RANGE);
+		boolean far = valid && bound && (this.distanceToSqr(carrier) > EchoTuning.REPOSITION_RANGE * EchoTuning.REPOSITION_RANGE
+				|| this.getY() < BeginningTuning.VOID_RESCUE_Y);
+		if (this.wardCheck.due(level.getGameTime())) {
+			this.warded = Wards.isWarded(level, this.getX(), this.getY() + 1.0, this.getZ());
+		}
+		boolean stared = valid && mind.is(EchoMind.State.STALK) && !this.isHidden()
+				&& this.isLookingAtMe(carrier, EchoTuning.STARE_CONE, true, false, this.getEyeY(), this.getY() + this.getBbHeight() * 0.5);
+		boolean inReach = valid && this.distanceToSqr(carrier) <= EchoTuning.STRIKE_RANGE * EchoTuning.STRIKE_RANGE && this.hasLineOfSight(carrier);
+		boolean leaving = valid && this.anchor != null && carrier.position().distanceToSqr(this.anchor) > EchoTuning.LEAVE_DISTANCE * EchoTuning.LEAVE_DISTANCE;
+		mind.tick(new EchoMind.Senses(valid, this.warded, stared, this.hurtThisTick, inReach, this.landedThisTick, leaving, far));
+		this.hurtThisTick = false;
+		this.landedThisTick = false;
+		if (valid && this.getTarget() != carrier) {
+			this.setTarget(carrier);
+		}
+		if (mind.is(EchoMind.State.FADE) && this.tickCount % 2 == 0) {
+			level.sendParticles(ParticleTypes.WHITE_ASH, this.getX(), this.getY() + 1.0, this.getZ(), 6, 0.3, 0.6, 0.3, 0.02);
+		}
+	}
+
+	// --- the body the mind moves ---
+
+	@Override
+	public void vanish() {
+		this.getNavigation().stop();
+		if (this.level() instanceof ServerLevel level) {
+			level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 16, 0.3, 0.6, 0.3, 0.02);
+			level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 1.0, this.getZ(), 10, 0.3, 0.6, 0.3, 0.03);
+			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.HOSTILE, 1.0F, 1.2F);
+		}
+		setHidden(true);
+	}
+
+	@Override
+	public boolean reappearBehind() {
+		ServerPlayer carrier = carrier();
+		if (carrier == null || !(this.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		BlockPos spot = spotBehind(level, carrier);
+		if (spot == null) {
+			return false;
+		}
+		double x = spot.getX() + 0.5;
+		double z = spot.getZ() + 0.5;
+		float yaw = (float) (Mth.atan2(carrier.getZ() - z, carrier.getX() - x) * Mth.RAD_TO_DEG) - 90.0F;
+		this.snapTo(x, spot.getY(), z, yaw, 0.0F);
+		this.setYHeadRot(yaw);
+		this.setYBodyRot(yaw);
+		this.getNavigation().stop();
+		setHidden(false);
+		level.sendParticles(ParticleTypes.END_ROD, x, spot.getY() + 1.0, z, 14, 0.3, 0.7, 0.3, 0.02);
+		level.sendParticles(ParticleTypes.WHITE_ASH, x, spot.getY() + 1.0, z, 30, 0.4, 0.8, 0.4, 0.02);
+		level.playSound(null, x, spot.getY(), z, SoundEvents.SOUL_ESCAPE, SoundSource.HOSTILE, 1.2F, 0.7F);
+		return true;
+	}
+
+	/** The first safe spot behind the carrier, or null: a place a mob can stand (vanilla's walkable test and room for its body), in clear sight of them, outside wards. */
+	private @Nullable BlockPos spotBehind(ServerLevel level, ServerPlayer carrier) {
+		Vec3 eye = carrier.getEyePosition();
+		for (BlockPos pos : EchoMind.behind(carrier.position(), carrier.getYRot())) {
+			if (!level.isLoaded(pos) || WalkNodeEvaluator.getPathTypeStatic(this, pos) != PathType.WALKABLE) {
+				continue;
+			}
+			Vec3 feet = new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+			if (!level.noCollision(this, this.getDimensions(this.getPose()).makeBoundingBox(feet))
+					|| Wards.isWarded(level, feet.x, feet.y + 1.0, feet.z)) {
+				continue;
+			}
+			Vec3 chest = feet.add(0.0, 1.2, 0.0);
+			if (level.clip(new ClipContext(eye, chest, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, carrier)).getType() == HitResult.Type.MISS) {
+				return pos;
+			}
+		}
+		return null;
+	}
+
+	@Override
+	public void dissolve() {
+		this.getNavigation().stop();
+		if (this.isHidden()) {
+			this.discard();
+			return;
+		}
+		if (this.level() instanceof ServerLevel level) {
+			level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 1.0, this.getZ(), 12, 0.3, 0.7, 0.3, 0.02);
+			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.SOUL_ESCAPE, SoundSource.HOSTILE, 0.8F, 1.4F);
+		}
+	}
+
+	@Override
+	public void remove() {
+		this.discard();
+	}
+
+	private void setHidden(boolean hidden) {
+		this.entityData.set(DATA_HIDDEN, hidden);
+		this.setInvisible(hidden);
+	}
+
+	// --- hits ---
+
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		if (this.mind != null && (this.mind.hidden() || this.mind.is(EchoMind.State.FADE))) {
+			return false;
+		}
+		boolean hurt = super.hurtServer(level, source, damage);
+		if (hurt) {
+			this.hurtThisTick = true;
+		}
+		return hurt;
+	}
+
+	@Override
+	public boolean doHurtTarget(ServerLevel level, Entity target) {
+		boolean hit = super.doHurtTarget(level, target);
+		if (hit) {
+			this.landedThisTick = true;
+		}
+		return hit;
+	}
+
+	/** Only its own carrier: other players' hits make it vanish, but it never turns on them. */
+	@Override
+	public boolean canAttack(LivingEntity target) {
+		return target.getUUID().equals(this.carrierId) && super.canAttack(target);
+	}
+
+	@Override
+	public void die(DamageSource source) {
+		super.die(source);
+		if (source.getEntity() instanceof ServerPlayer player && player.getUUID().equals(this.carrierId)) {
+			UnendingCharge.add(player, EchoTuning.CHARGE_PER_ECHO);
+		}
+	}
+
+	@Override
+	public boolean isPickable() {
+		return !this.isHidden() && super.isPickable();
+	}
+
+	@Override
+	public boolean isPushable() {
+		return !this.isHidden() && super.isPushable();
+	}
+
+	@Override
+	public boolean canBeLeashed() {
+		return false;
+	}
+
+	@Override
+	protected boolean shouldDropLoot(ServerLevel level) {
+		return false;
+	}
+
+	@Override
+	public boolean shouldDropExperience() {
+		return false;
+	}
+
+	@Override
+	protected int getBaseExperienceReward(ServerLevel level) {
+		return 0;
+	}
+
+	@Override
+	public boolean removeWhenFarAway(double distSqr) {
+		return false;
+	}
+
+	@Override
+	protected @Nullable SoundEvent getHurtSound(DamageSource source) {
+		return SoundEvents.PLAYER_HURT;
+	}
+
+	@Override
+	protected @Nullable SoundEvent getDeathSound() {
+		return null;
+	}
+
+	@Override
+	public float getVoicePitch() {
+		return 0.6F;
+	}
+
+	// --- goals ---
+
+	/** Every state but the fight: creeps toward the carrier while stalking, else stands; always turns its head to them. */
+	private final class HoldGoal extends Goal {
+		HoldGoal() {
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+		}
+
+		@Override
+		public boolean canUse() {
+			return !EchoEntity.this.level().isClientSide() && !mind().is(EchoMind.State.ATTACK) && !mind().is(EchoMind.State.GONE);
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
+		public void tick() {
+			EchoEntity echo = EchoEntity.this;
+			LivingEntity carrier = echo.getTarget();
+			EchoMind mind = mind();
+			boolean creeping = mind.is(EchoMind.State.STALK) && !mind.settling();
+			if (creeping && carrier != null) {
+				if (echo.repath.due(echo.level().getGameTime()) || echo.getNavigation().isDone()) {
+					echo.getNavigation().moveTo(carrier, EchoTuning.STALK_SPEED);
+				}
+			} else if (!echo.getNavigation().isDone()) {
+				echo.getNavigation().stop();
+			}
+			if (carrier != null && !mind.hidden()) {
+				echo.getLookControl().setLookAt(carrier, 30.0F, 30.0F);
+			}
+		}
+
+		@Override
+		public void stop() {
+			EchoEntity.this.getNavigation().stop();
+		}
+	}
+
+	/** The fight: vanilla's melee, once the beat is over. */
+	private final class FightGoal extends MeleeAttackGoal {
+		FightGoal() {
+			super(EchoEntity.this, EchoTuning.CHASE_SPEED, true);
+		}
+
+		@Override
+		public boolean canUse() {
+			return mind().is(EchoMind.State.ATTACK) && !mind().settling() && super.canUse();
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return mind().is(EchoMind.State.ATTACK) && super.canContinueToUse();
+		}
+	}
+}

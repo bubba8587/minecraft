@@ -18,6 +18,12 @@ public class BubbasTotemsArtifactsCoreGameTest {
 		new AdvancementGameTest().everyAdvancementLoads(helper);
 	}
 
+	/** Echoes: one spawns as its carrier, in their armour, with the quartz sword, ghostly. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void echoMirrorsItsCarrier(GameTestHelper helper) {
+		new EchoGameTest().echoMirrorsItsCarrier(helper);
+	}
+
 	@GameTest
 	public void sneakPlacesStatueAndBreakingGivesTotemBack(GameTestHelper helper) {
 		new TotemStatueGameTest().sneakPlacesStatueAndBreakingGivesTotemBack(helper);

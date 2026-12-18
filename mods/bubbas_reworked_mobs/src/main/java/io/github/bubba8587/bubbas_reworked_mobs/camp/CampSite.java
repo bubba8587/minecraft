@@ -12,6 +12,7 @@ import io.github.bubba8587.bubbas_reworked_mobs.bosspiglin.ThroneDesign;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
@@ -57,7 +58,7 @@ public final class CampSite {
 
 	/** The fields past the first fifteen (a record codec holds sixteen), saved at the same level. */
 	private record Extras(Optional<Throne> throne, List<Floor> floors, int planned, Optional<BlockPos> leader, boolean tidied, Optional<Patrol> patrol,
-			List<List<BlockPos>> shelters, Optional<Boss> boss, Optional<BoundingBox> tower) {
+			List<List<BlockPos>> shelters, Optional<Boss> boss, Optional<BoundingBox> tower, boolean haunted, List<Key> keys) {
 		static final com.mojang.serialization.MapCodec<Extras> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 				Throne.CODEC.optionalFieldOf("throne").forGetter(Extras::throne),
 				Floor.CODEC.listOf().optionalFieldOf("floors", List.of()).forGetter(Extras::floors),
@@ -67,12 +68,21 @@ public final class CampSite {
 				Patrol.CODEC.optionalFieldOf("patrol").forGetter(Extras::patrol),
 				BlockPos.CODEC.listOf().listOf().optionalFieldOf("shelters", List.of()).forGetter(Extras::shelters),
 				Boss.CODEC.optionalFieldOf("boss").forGetter(Extras::boss),
-				BoundingBox.CODEC.optionalFieldOf("tower").forGetter(Extras::tower)).apply(i, Extras::new));
+				BoundingBox.CODEC.optionalFieldOf("tower").forGetter(Extras::tower),
+				Codec.BOOL.optionalFieldOf("haunted", false).forGetter(Extras::haunted),
+				Key.CODEC.listOf().optionalFieldOf("keys", List.of()).forGetter(Extras::keys)).apply(i, Extras::new));
 
 		static Extras of(CampSite s) {
 			return new Extras(Optional.ofNullable(s.throne), s.floors, s.planned, Optional.ofNullable(s.leader), s.tidied, Optional.ofNullable(s.patrol), s.shelters,
-					Optional.ofNullable(s.boss), Optional.ofNullable(s.tower));
+					Optional.ofNullable(s.boss), Optional.ofNullable(s.tower), s.haunted, s.keys);
 		}
+	}
+
+	/** A spot where one of the camp's key banners stood, and the banner block as it stood (its rotation or facing). */
+	public record Key(BlockPos pos, BlockState state) {
+		public static final Codec<Key> CODEC = RecordCodecBuilder.create(i -> i.group(
+				BlockPos.CODEC.fieldOf("pos").forGetter(Key::pos),
+				BlockState.CODEC.fieldOf("state").forGetter(Key::state)).apply(i, Key::new));
 	}
 
 	/** A Nether outpost's living boss: who he is and where he was last loaded. */
@@ -135,6 +145,10 @@ public final class CampSite {
 	@Nullable Boss boss;
 	/** A pillager outpost's watchtower (its tallest piece), or null: not read yet (old saves) or none. */
 	@Nullable BoundingBox tower;
+	/** It has turned haunted (after Finality; for good). */
+	boolean haunted;
+	/** Where its key banners have stood, as seen while a player was near (haunting puts banners back there). */
+	final List<Key> keys;
 
 	private CampSite(long id, Optional<String> kind, BoundingBox box, BlockPos centre, int size, List<BlockPos> towers, List<BlockPos> ground,
 			List<BlockPos> shade, List<BlockPos> pens, boolean stable, boolean spawned, boolean armed, boolean rearmed, boolean quiet, List<UUID> members,
@@ -163,6 +177,8 @@ public final class CampSite {
 		this.patrol = extras.patrol().orElse(null);
 		this.boss = extras.boss().orElse(null);
 		this.tower = extras.tower().orElse(null);
+		this.haunted = extras.haunted();
+		this.keys = new ArrayList<>(extras.keys());
 	}
 
 	/** A camp, from its piece. */
@@ -171,7 +187,7 @@ public final class CampSite {
 				piece.shadeSpots(), piece.tetherPosts(), piece.hasStable(), false, true,
 				false, false, List.of(), new Extras(Optional.ofNullable(piece.throne()), floorsOf(piece), piece.layout() >= 2 && !piece.kind().nether() ? piece.floorsPlanned() : 0,
 						piece.floors().isEmpty() ? Optional.empty() : Optional.of(piece.floors().getLast().leaderSpot()), false, Optional.empty(),
-						piece.shelters(), Optional.empty(), Optional.empty()));
+						piece.shelters(), Optional.empty(), Optional.empty(), false, List.of()));
 	}
 
 	private static List<Floor> floorsOf(CampPiece piece) {
@@ -185,7 +201,8 @@ public final class CampSite {
 	/** A pillager outpost: its box and its watchtower's (null: none known). */
 	static CampSite outpost(long id, BoundingBox box, @Nullable BoundingBox tower) {
 		return new CampSite(id, Optional.empty(), box, box.getCenter(), 0, List.of(), List.of(), List.of(), List.of(), false, false, true, false, false, List.of(),
-				new Extras(Optional.empty(), List.of(), 0, Optional.empty(), false, Optional.empty(), List.of(), Optional.empty(), Optional.ofNullable(tower)));
+				new Extras(Optional.empty(), List.of(), 0, Optional.empty(), false, Optional.empty(), List.of(), Optional.empty(), Optional.ofNullable(tower), false,
+						List.of()));
 	}
 
 	public long id() {
@@ -221,6 +238,21 @@ public final class CampSite {
 	/** Whether a lit campfire burns in it (it's quiet: no roster, no reset). */
 	public boolean quiet() {
 		return quiet;
+	}
+
+	/** Whether its fire quiets it now: a lit campfire burns and it isn't haunted (a haunted camp ignores its fire). */
+	public boolean quieted() {
+		return HauntedCampRules.quieted(quiet, haunted);
+	}
+
+	/** Whether it has turned haunted. */
+	public boolean haunted() {
+		return haunted;
+	}
+
+	/** Where its key banners have stood. */
+	public List<Key> keys() {
+		return List.copyOf(keys);
 	}
 
 	/** Whether its roster has appeared since it last reset. */
