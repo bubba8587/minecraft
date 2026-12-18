@@ -223,7 +223,7 @@ public class CairnTradeGameTest {
 		helper.succeed();
 	}
 
-	/** Every answer is one real item, of many kinds; the rare discs and sniffer eggs can turn up. */
+	/** Every answer holds at least one real item, of many kinds; the rare discs and sniffer eggs can turn up. */
 	@GameTest(maxTicks = 5)
 	public void tradeTableAlwaysAnswers(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
@@ -235,14 +235,38 @@ public class CairnTradeGameTest {
 		int discs = 0;
 		int eggs = 0;
 		for (int i = 0; i < rolls; i++) {
-			ItemStack answer = CairnTrades.roll(level, by);
-			helper.assertFalse(answer.isEmpty(), "an empty answer");
+			java.util.List<ItemStack> rolled = CairnTrades.roll(level, by);
+			helper.assertFalse(rolled.isEmpty() || rolled.stream().anyMatch(ItemStack::isEmpty), "an empty answer: " + rolled);
+			ItemStack answer = rolled.getFirst();
 			seen.add(answer.getItem());
 			discs += rareDiscs.contains(answer.getItem()) ? 1 : 0;
 			eggs += answer.is(Items.SNIFFER_EGG) ? 1 : 0;
 		}
 		helper.assertTrue(seen.size() > 15, "only " + seen.size() + " kinds of answer in " + rolls + " rolls");
 		helper.assertTrue(discs > 0 && eggs > 0, discs + " rare discs and " + eggs + " sniffer eggs in " + rolls);
+		helper.succeed();
+	}
+
+	/** A trade table another mod adds a pool to hands over every stack: the first is laid on the pad, the rest drop there. */
+	@GameTest(structure = EndermanGameTest.FIELD, maxTicks = 5)
+	public void extendedTradeTableHandsOverEveryStack(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		CairnSite site = EndermanGameTest.site(helper, new BlockPos(16, 1, 8), 1234L);
+		site.buildAll(level);
+		BlockPos spot = site.tradeSpot();
+		helper.assertTrue(spot != null, "the cairn has no trade pad");
+		Enderman by = EntityTypes.ENDERMAN.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
+		java.util.List<ItemStack> rolled = CairnTrades.roll(level, by, net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+				net.minecraft.resources.Identifier.fromNamespaceAndPath("bubbas_reworked_mobs-test", "cairn_trade_extended")));
+		helper.assertTrue(rolled.size() == 2 && rolled.get(0).is(Items.EMERALD) && rolled.get(1).is(Items.PAPER), "the table rolled " + rolled);
+		CairnTrades.handOver(level, site, spot, spot, null, rolled);
+		helper.assertTrue(level.getBlockEntity(spot) instanceof LootDisplayBlockEntity d && d.getItem().is(Items.EMERALD), "the emerald isn't laid on the pad");
+		java.util.List<net.minecraft.world.entity.item.ItemEntity> dropped = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+				new AABB(spot).inflate(2.0));
+		helper.assertTrue(dropped.size() == 1 && dropped.getFirst().getItem().is(Items.PAPER), "dropped on the pad: " + dropped.stream().map(e -> e.getItem()).toList());
+		dropped.forEach(e -> e.discard());
+		LootDisplays.takeForMob(level, spot);
+		EndermanGameTest.removeBuilt(level, site);
 		helper.succeed();
 	}
 

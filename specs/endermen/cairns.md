@@ -56,7 +56,9 @@ Seven forms picked by seed: chorus, grove, spire, arch, canopy, henge, leaning (
 - `cairn here` sites in saved worlds keep their seed but get the new forms' design. Blocks of an old design that the new one doesn't want count as stray.
 - Seeds: the design uses `new LegacyRandomSource(seed)`, whose first roll barely changes between nearby seeds, so small hand-picked seeds tend to get the same form (11, 22, 33 and 44 are all canopies). Natural sites use full random seeds, so they're fine. For the test world, use large or mixed seeds to get variety. Left as is, because mixing the seed would redesign every existing cairn.
 
-### Numbers (2000 designs, checked in `EndermanGameTest.cairnDesignsVaryAndUseOnlyEndBlocks`)
+### Numbers (2000 designs, measured when the seven forms were made)
+
+Not reprinted by any test or report now (`EndermanGameTest.cairnDesignsVaryAndUseOnlyEndBlocks` checks blocks and variety, not shares), so these may have drifted with later design changes.
 
 | Form | Share | End blocks, average | At most |
 |---|---|---|---|

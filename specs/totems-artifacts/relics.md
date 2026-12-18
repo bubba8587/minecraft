@@ -45,7 +45,7 @@ Shred odds per chest (one roll each, `RelicTuning`; Reworked Mobs and World Twea
 | Reworked Mobs camp_hoard, camp_hoard_lesser (a dungeon's bottom hall) | 40 % (owner, 2026-11-30: the better defended, the likelier) |
 | Reworked Mobs fabricator_office (+ `_with_gems`) | 25 % |
 | Reworked Mobs nether_outpost / nether_outpost_room | 30 % / 35 % |
-| Reworked Mobs gameplay/enderman_trade (cairn trades) | 10 % |
+| Reworked Mobs gameplay/enderman_trade (cairn trades: the shred drops on the pad beside the answer) | 10 % |
 | World Tweaks deepsea_fortress | 35 % |
 
 ## Cartographers sell relic maps (owner, 2026-11-25)

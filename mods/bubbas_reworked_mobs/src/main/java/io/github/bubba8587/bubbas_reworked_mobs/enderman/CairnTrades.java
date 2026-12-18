@@ -255,14 +255,22 @@ public final class CairnTrades {
 		BlockPos stand = EndermanSpawning.spawnCell(level, spot.getX() + out.getStepX() * 2, spot.getY(), spot.getZ() + out.getStepZ() * 2);
 		Enderman courier = stand == null ? null
 				: NaturalSpawns.create(level, EntityTypes.ENDERMAN, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, out.getOpposite().toYRot());
-		ItemStack answer;
+		List<ItemStack> rolled = roll(level, courier != null ? courier : EntityTypes.ENDERMAN.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD));
+		handOver(level, site, spot, at, courier, rolled);
+	}
+
+	/**
+	 * The courier (or, with none, the vanish) hands over a rolled answer: the first stack is held and laid at {@code at},
+	 * and what's left of it and every other stack drop on the pad as plain items.
+	 */
+	public static void handOver(ServerLevel level, CairnSite site, BlockPos spot, @Nullable BlockPos at, @Nullable Enderman courier, List<ItemStack> rolled) {
+		ItemStack answer = rolled.getFirst();
 		if (courier == null) {
-			answer = roll(level, EntityTypes.ENDERMAN.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD));
 			vanishEffects(level, spot);
 		} else {
 			((EndermanAccess) courier).brm$markCairnSpawn();
 			((EndermanAccess) courier).brm$setHome(site.origin());
-			courier.setItemSlot(EquipmentSlot.MAINHAND, roll(level, courier));
+			courier.setItemSlot(EquipmentSlot.MAINHAND, answer);
 			level.addFreshEntity(courier);
 			level.sendParticles(ParticleTypes.PORTAL, courier.getX(), courier.getY() + 1.5, courier.getZ(), 40, 0.4, 1.0, 0.4, 0.3);
 			level.playSound(null, courier.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.0F, 1.0F);
@@ -275,22 +283,43 @@ public final class CairnTrades {
 		if (at != null) {
 			HandPlacing.lay(level, courier, at, answer);
 		}
-		if (!answer.isEmpty()) {
-			// the rest of the answer
-			level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, spot.getX() + 0.5, spot.getY() + 1.0, spot.getZ() + 0.5, answer.copyAndClear()));
+		// the rest of the answer
+		dropOnPad(level, spot, answer);
+		for (ItemStack extra : rolled.subList(1, rolled.size())) {
+			dropOnPad(level, spot, extra);
 		}
 	}
 
-	/** One answer from the trade table (always one item; an empty roll gives a poppy). */
-	public static ItemStack roll(ServerLevel level, @Nullable Enderman by) {
-		LootTable table = level.getServer().reloadableRegistries().getLootTable(TABLE);
+	/** A stack dropped on the pad as a plain item. */
+	private static void dropOnPad(ServerLevel level, BlockPos spot, ItemStack stack) {
+		if (!stack.isEmpty()) {
+			level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, spot.getX() + 0.5, spot.getY() + 1.0, spot.getZ() + 0.5, stack.copyAndClear()));
+		}
+	}
+
+	/**
+	 * One answer from the trade table: every stack it gives (other mods add pools to it), never empty; an empty roll gives a poppy.
+	 * The first stack is the one the courier holds and lays.
+	 */
+	public static List<ItemStack> roll(ServerLevel level, @Nullable Enderman by) {
+		return roll(level, by, TABLE);
+	}
+
+	/** One answer from {@code tableKey}, as {@link #roll(ServerLevel, Enderman)}. */
+	public static List<ItemStack> roll(ServerLevel level, @Nullable Enderman by, ResourceKey<LootTable> tableKey) {
+		List<ItemStack> answer = new java.util.ArrayList<>();
 		if (by != null) {
+			LootTable table = level.getServer().reloadableRegistries().getLootTable(tableKey);
 			LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.THIS_ENTITY, by).create(LootContextParamSets.PIGLIN_BARTER);
-			List<ItemStack> items = table.getRandomItems(params);
-			if (!items.isEmpty() && !items.getFirst().isEmpty()) {
-				return items.getFirst();
+			for (ItemStack stack : table.getRandomItems(params)) {
+				if (!stack.isEmpty()) {
+					answer.add(stack);
+				}
 			}
 		}
-		return new ItemStack(net.minecraft.world.item.Items.POPPY);
+		if (answer.isEmpty()) {
+			answer.add(new ItemStack(net.minecraft.world.item.Items.POPPY));
+		}
+		return answer;
 	}
 }
